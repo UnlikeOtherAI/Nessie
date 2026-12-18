@@ -1,8 +1,48 @@
 {
   "intro": [
-    "W poniedziałek ktoś zgłasza błąd. We wtorek ktoś pisze zgłoszenie, w czwartek programista się za nie bierze, przegląd czeka do następnego tygodnia, a potem nikt nie otwiera działającej strony, żeby sprawdzić, czy poprawka dotarła. Kod powstał w godzinę. Reszta to czekanie i przekazywanie pracy dalej.",
-    "Fabryka oprogramowania w Nessie ustawia całą tę drogę jednorazowo. Piszesz zgłoszenie i mówisz, po czym poznasz, że jest gotowe. Agenci piszą zmianę na komputerach należących do twojego zespołu, budują ją, przeglądają, testują i wracają do ciebie po decyzje, które należą do ciebie. Ta strona pokazuje, jak taką fabrykę złożyć, od pustego projektu do sprawdzonego wydania."
+    "Fabryka oprogramowania to zespół deweloperski złożony z agentów. Mówisz, co chcesz zbudować. CTO, agent, którego tworzysz, zamienia to na zgłoszenia i przekazuje je swojemu zespołowi: jeden agent pisze kod, drugi go recenzuje, a trzeci testuje. Pracują na twoich komputerach i przynoszą ci wynik do zatwierdzenia.",
+    "Razem przejmują około 90% tego, co zespół deweloperski robi przez cały tydzień: pisanie zgłoszeń, kodowanie, recenzje, testowanie, sprawdzanie nieudanych kontroli i upewnianie się, że poprawka naprawdę trafiła na działającą stronę. Zgłoszenie nie czeka już, aż programista znajdzie dla niego czas."
   ],
+  "flow": {
+    "label": "Od planu do sprawdzonego kodu",
+    "you": "Ty",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Opisujesz pracę."
+      },
+      {
+        "title": "Zgłoszenia",
+        "text": "CTO zapisuje je na tablicy."
+      },
+      {
+        "title": "Sesja",
+        "text": "Claude Code lub Codex pracuje na twoim komputerze."
+      },
+      {
+        "title": "Zatwierdzenie",
+        "text": "Odpowiadasz na jego pytania w T3 Code lub w Dev."
+      },
+      {
+        "title": "Przegląd",
+        "text": "Sprawdzasz wynik."
+      }
+    ]
+  },
+  "people": {
+    "title": "Twoi programiści wykonują pracę twórczą",
+    "text": [
+      "Twój zespół deweloperski zachowuje część, która wymaga ludzi: jak podejść do problemu, które rozwiązanie jest właściwe i czym ma stać się produkt. Poza tym prowadzi agentów i uczy ich, jak pracuje się w twojej firmie.",
+      "Gdy agent zrobi coś źle, programista mówi mu to zwykłymi słowami, tak jak powiedziałby nowemu koledze. Agent zapamiętuje poprawkę i od tej pory pracuje w ten sposób, więc ten sam błąd się nie powtórzy."
+    ]
+  },
+  "build": {
+    "title": "Jak to wszystko się łączy",
+    "text": [
+      "Sześć elementów tworzy jedną drogę od pomysłu do sprawdzonego wydania. Reszta tej strony pokazuje, jak je skonfigurować."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagram: Ty, u góry, ze strzałką w dół do Zgłoszeń. Projekt prowadzi do Zgłoszeń, Zgłoszenia do Przepływu pracy, a Przepływ pracy do Agentów. Agenci i Modele prowadzą do Komputerów, a z Komputerów strzałka wraca w górę do Zgłoszeń.",

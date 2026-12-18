@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Një gabim raportohet të hënën. Dikush shkruan biletën të martën, një zhvillues e merr të enjten, rishikimi pret javën e ardhshme, dhe askush nuk e hap më pas faqen live për të kontrolluar nëse ndreqja arriti. Kodi mori një orë. Pjesa tjetër ishte pritje dhe dorëzim nga njëri te tjetri.",
-    "Një fabrikë softueri në Nessie e ngre gjithë këtë rrugë vetëm një herë. Ju shkruani biletën dhe thoni si do ta dini që është e përfunduar. Agjentët shkruajnë ndryshimin në kompjuterët që zotëron ekipi juaj, e ndërtojnë, e rishikojnë, e testojnë dhe ju kthehen për vendimet që janë tuajat. Kjo faqe tregon si ta ngrini një të tillë, nga një projekt bosh deri te një publikim i kontrolluar."
+    "Fabrika e softuerit është një ekip zhvillimi i përbërë nga agjentë. Ju thoni çfarë doni të ndërtohet. CTO, një agjent që ju krijoni, e kthen këtë në bileta dhe ua jep ekipit të vet: një agjent shkruan kodin, një tjetër e rishikon atë dhe një i tretë e teston. Ata punojnë në kompjuterët tuaj dhe ju sjellin një rezultat për ta miratuar.",
+    "Së bashku marrin përsipër rreth 90% të asaj që bën një ekip zhvillimi gjatë gjithë javës: shkrimin e biletave, kodimin, rishikimin, testimin, ndjekjen e verifikimeve që dështojnë dhe sigurimin që ndreqja të arrijë vërtet në sajtin live. Një biletë nuk pret më derisa një zhvillues të ketë kohë për të."
   ],
+  "flow": {
+    "label": "Nga plani te kodi i shqyrtuar",
+    "you": "Ju",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plani",
+        "text": "Ju e përshkruani punën."
+      },
+      {
+        "title": "Biletat",
+        "text": "CTO i shkruan në tabelë."
+      },
+      {
+        "title": "Seanca",
+        "text": "Claude Code ose Codex punon në kompjuterin tuaj."
+      },
+      {
+        "title": "Miratimi",
+        "text": "Ju iu përgjigjeni pyetjeve të tij në T3 Code ose Dev."
+      },
+      {
+        "title": "Shqyrtimi",
+        "text": "Ju e kontrolloni rezultatin."
+      }
+    ]
+  },
+  "people": {
+    "title": "Zhvilluesit tuaj bëjnë punën krijuese",
+    "text": [
+      "Ekipi juaj i zhvillimit mban pjesën që kërkon njerëz: si t’i qasemi një problemi, cila zgjidhje është e duhura dhe çfarë duhet të bëhet produkti. Përveç kësaj, ata udhëheqin agjentët dhe u mësojnë si bëhen gjërat në kompaninë tuaj.",
+      "Kur një agjent bën diçka gabim, një zhvillues ia thotë me fjalë të thjeshta, ashtu si do t’i thoshte një kolegu të ri. Agjenti e mban mend korrigjimin dhe që nga ajo kohë punon kështu, që i njëjti gabim të mos përsëritet."
+    ]
+  },
+  "build": {
+    "title": "Si lidhen të gjitha",
+    "text": [
+      "Gjashtë pjesë formojnë një rrugë nga një ide deri te një publikim i verifikuar. Pjesa tjetër e kësaj faqeje tregon se si t’i konfiguroni."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagram: Ju, lart, me një shigjetë poshtë drejt Biletave. Projekti çon te Biletat, Biletat te Rrjedha e punës dhe Rrjedha e punës te Agjentët. Agjentët dhe Modelet çojnë të dy te Kompjuterët, dhe një shigjetë shkon nga Kompjuterët përsëri lart te Biletat.",

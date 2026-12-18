@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM agus cainéil custaiméirí"
         },
-        "development": {
-          "label": "Forbairt bogearraí"
-        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -146,7 +143,6 @@
       "title": "Réitigh",
       "sales": "Roinn díolacháin",
       "crm": "CRM agus cainéil custaiméirí",
-      "development": "Forbairt bogearraí",
       "softwareFactory": "Software Factory",
       "projectManagement": "Bainistíocht tionscadail",
       "localAi": "Do mhúnlaí IS féin",

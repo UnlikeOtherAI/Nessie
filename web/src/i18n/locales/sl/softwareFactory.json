@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Napaka se prijavi v ponedeljek. Nekdo napiše nalogo v torek, razvijalec jo prevzame v četrtek, pregled čaka naslednji teden, potem pa nihče ne odpre žive strani, da bi preveril, ali je popravek res prispel. Koda je vzela eno uro. Vse drugo je bilo čakanje in predajanje dela.",
-    "Programska tovarna v Nessieju to celotno pot enkrat nastavi. Vi napišete nalogo in povete, kako boste vedeli, da je končana. Agenti spremembo napišejo na računalnikih vaše ekipe, jo zgradijo, pregledajo, preizkusijo in se vrnejo k vam po odločitve, ki so vaše. Ta stran pokaže, kako jo sestaviti, od praznega projekta do preverjene izdaje."
+    "Programska tovarna je razvojna ekipa, sestavljena iz agentov. Povete, kaj želite zgraditi. CTO, agent, ki ga ustvarite, to pretvori v naloge in jih preda svoji ekipi: en agent piše kodo, drug jo pregleda, tretji pa preizkusi. Delajo na vaših računalnikih in vam predložijo rezultat v odobritev.",
+    "Skupaj prevzamejo okoli 90 % tega, kar razvojna ekipa počne ves teden: pisanje nalog, kodiranje, pregledovanje, testiranje, spremljanje neuspelih preverjanj in zagotavljanje, da popravek res pride na živo stran. Naloga ne čaka več, da bo razvijalec imel čas zanjo."
   ],
+  "flow": {
+    "label": "Od načrta do pregledane kode",
+    "you": "Vi",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Načrt",
+        "text": "Opišete delo."
+      },
+      {
+        "title": "Naloge",
+        "text": "CTO jih zapiše na tablo."
+      },
+      {
+        "title": "Seja",
+        "text": "Claude Code ali Codex dela na vašem računalniku."
+      },
+      {
+        "title": "Odobritev",
+        "text": "Na njegova vprašanja odgovorite v T3 Code ali Dev."
+      },
+      {
+        "title": "Pregled",
+        "text": "Preverite rezultat."
+      }
+    ]
+  },
+  "people": {
+    "title": "Vaši razvijalci opravljajo ustvarjalno delo",
+    "text": [
+      "Vaša razvojna ekipa obdrži del, ki zahteva ljudi: kako se lotiti problema, katera rešitev je prava in kaj naj izdelek postane. Poleg tega usmerja agente in jih uči, kako se stvari delajo v vašem podjetju.",
+      "Ko agent naredi napako, mu razvijalec to pove s preprostimi besedami, kot bi povedal novemu sodelavcu. Agent si popravek zapomni in od takrat dela tako, da se ista napaka ne ponovi."
+    ]
+  },
+  "build": {
+    "title": "Kako se vse sestavi",
+    "text": [
+      "Šest delov tvori eno pot od ideje do preverjene izdaje. Preostanek te strani kaže, kako jih nastaviti."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagram: Vi zgoraj, s puščico navzdol do Nalog. Projekt vodi do Nalog, Naloge do Delovnega toka, Delovni tok do Agentov. Agenti in Modeli vodijo do Računalnikov, puščica od Računalnikov pa se vrne gor do Nalog.",

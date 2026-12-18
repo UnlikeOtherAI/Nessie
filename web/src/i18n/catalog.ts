@@ -31,7 +31,6 @@ import type crm from './locales/en-gb/crm.json'
 import type teamFinance from './locales/en-gb/teamFinance.json'
 import type dashboardsGuide from './locales/en-gb/dashboardsGuide.json'
 import type demos from './locales/en-gb/demos.json'
-import type development from './locales/en-gb/development.json'
 import type developmentGuide from './locales/en-gb/developmentGuide.json'
 import type devGuide from './locales/en-gb/devGuide.json'
 import type docsChannels from './locales/en-gb/docsChannels.json'
@@ -103,7 +102,6 @@ export type Catalogs = {
   teamFinance: typeof teamFinance
   dashboardsGuide: typeof dashboardsGuide
   demos: typeof demos
-  development: typeof development
   developmentGuide: typeof developmentGuide
   devGuide: typeof devGuide
   docsChannels: typeof docsChannels

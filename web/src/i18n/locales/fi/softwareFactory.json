@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Vika ilmoitetaan maanantaina. Joku kirjoittaa tiketin tiistaina, kehittäjä ottaa sen torstaina, tarkastus odottaa seuraavaan viikkoon, eikä kukaan avaa julkaistua sivustoa jälkikäteen tarkistaakseen, että korjaus on perillä. Koodaukseen meni tunti. Loppu meni odottamiseen ja työn siirtelyyn.",
-    "Nessien ohjelmistotehdas rakentaa tämän koko polun kerran. Kirjoitat tiketin ja kerrot, miten tiedät sen olevan valmis. Agentit tekevät muutoksen tiimisi omistamilla koneilla, rakentavat sen, tarkastavat ja testaavat sen ja palaavat luoksesi niiden päätösten kohdalla, jotka kuuluvat sinulle. Tämä sivu näyttää, miten ohjelmistotehdas kootaan tyhjästä projektista valmiiseen, tarkistettuun julkaisuun."
+    "Ohjelmistotehdas on agenteista koostuva kehitystiimi. Kerrot, mitä halutaan rakentaa. CTO, agentti jonka luot, muuttaa sen tiketeiksi ja antaa ne omalle tiimilleen: yksi agentti kirjoittaa koodin, toinen tarkastaa sen ja kolmas testaa sen. Ne työskentelevät koneillasi ja tuovat sinulle tuloksen hyväksyttäväksi.",
+    "Yhdessä ne hoitavat noin 90 % siitä, mitä kehitystiimi tekee koko viikon: kirjoittavat tiketit, koodaavat, tarkastavat, testaavat, selvittävät epäonnistuneet tarkistukset ja varmistavat, että korjaus on todella päätynyt livesivustolle. Tiketti ei enää odota, että kehittäjällä on aikaa siihen."
   ],
+  "flow": {
+    "label": "Suunnitelmasta tarkistettuun koodiin",
+    "you": "Sinä",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Suunnitelma",
+        "text": "Sinä kuvaat työn."
+      },
+      {
+        "title": "Tiketit",
+        "text": "CTO kirjoittaa ne taululle."
+      },
+      {
+        "title": "Istunto",
+        "text": "Claude Code tai Codex työskentelee tietokoneellasi."
+      },
+      {
+        "title": "Hyväksyntä",
+        "text": "Vastaat sen kysymyksiin T3 Codessa tai Devissä."
+      },
+      {
+        "title": "Tarkistus",
+        "text": "Tarkistat tuloksen."
+      }
+    ]
+  },
+  "people": {
+    "title": "Kehittäjäsi tekevät luovan työn",
+    "text": [
+      "Kehitystiimisi säilyttää osuuden, joka vaatii ihmisiä: miten ongelmaan lähestytään, mikä ratkaisu on oikea ja mistä tuotteesta on tulossa. Lisäksi he ohjaavat agentteja ja opettavat, miten asioita tehdään yrityksessäsi.",
+      "Kun agentti tekee jotain väärin, kehittäjä kertoo sen kerran selkein sanoin, kuten kertoisi uudelle työkaverille. Agentti muistaa korjauksen ja toimii sen mukaan jatkossa, joten sama virhe ei toistu."
+    ]
+  },
+  "build": {
+    "title": "Miten osat liittyvät yhteen",
+    "text": [
+      "Kuusi osaa muodostaa yhden polun ideasta vahvistettuun julkaisuun. Loppu sivusta näyttää, miten ne pystytetään."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Kaavio: sinä ylhäällä, nuoli alas kohtaan Tiketit. Projekti johtaa Tiketeihin, Tiketit Työnkulkuun ja Työnkulku Agentteihin. Agentit ja Mallit johtavat molemmat Koneisiin, ja nuoli kulkee Koneista takaisin ylös Tiketteihin.",

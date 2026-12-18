@@ -202,15 +202,10 @@
       "title": "Delte dokumenter, som dine agenter kan arbejde i",
       "summary": "Saml teamets dokumenter, spreadsheets og filer ét sted, hvor agenter læser og skriver sammen med dig efter de samme adgangsregler."
     },
-    "development": {
-      "navLabel": "Softwareudvikling",
-      "title": "Softwareudvikling med en CTO-agent og dine egne computere",
-      "summary": "En agent skriver tickets og udvikler dem på dine egne maskiner gennem T3 Code eller Nessie Computer, og Dev følger hvert ticket, med dem, der har brug for dig, øverst."
-    },
     "softwareFactory": {
       "navLabel": "Softwarefabrik",
-      "title": "Sådan fungerer en softwarefabrik",
-      "summary": "Sæt et projekt op, så et ticket bliver skrevet, bygget, gennemgået, testet og tjekket på den live hjemmeside, med dig som den, der træffer beslutningerne. En trin-for-trin rundvisning fra et tomt projekt til en færdig release."
+      "title": "Softwarefabrik",
+      "summary": "En CTO-agent og dens team overtager omkring 90 % af dit udviklingsteams arbejde. Dine udviklere laver det kreative arbejde og lærer agenterne, hvordan du vil have tingene gjort."
     },
     "softwareFactoryGuide": {
       "navLabel": "Softwarefabrik",

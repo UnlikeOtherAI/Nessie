@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRMと顧客チャンネル"
         },
-        "development": {
-          "label": "ソフトウェア開発"
-        },
         "softwareFactory": {
           "label": "ソフトウェアファクトリー"
         },
@@ -146,7 +143,6 @@
       "title": "ソリューション",
       "sales": "営業部門",
       "crm": "CRMと顧客チャンネル",
-      "development": "ソフトウェア開発",
       "softwareFactory": "ソフトウェアファクトリー",
       "projectManagement": "プロジェクト管理",
       "localAi": "自分の AI モデル",

@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM og samskiptarásir viðskiptavina"
         },
-        "development": {
-          "label": "Hugbúnaðarþróun"
-        },
         "softwareFactory": {
           "label": "Hugbúnaðarverksmiðja"
         },
@@ -146,7 +143,6 @@
       "title": "Lausnir",
       "sales": "Söludeild",
       "crm": "CRM og samskiptarásir viðskiptavina",
-      "development": "Hugbúnaðarþróun",
       "softwareFactory": "Hugbúnaðarverksmiðja",
       "projectManagement": "Verkefnastjórnun",
       "localAi": "Eigin gervigreindarlíkön",

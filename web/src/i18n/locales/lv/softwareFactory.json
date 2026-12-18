@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Pirmdien tiek ziņots par kļūdu. Otrdien kāds uzraksta uzdevumu, ceturtdien to paņem izstrādātājs, pārskatīšana gaida līdz nākamajai nedēļai, un pēc tam neviens neatver tiešraides vietni, lai pārbaudītu, vai labojums ir nonācis. Kods prasīja stundu. Viss pārējais bija gaidīšana un nodošana no rokas rokā.",
-    "Software Factory programmā Nessie šo ceļu sagatavo vienreiz. Jūs uzrakstāt uzdevumu un pasakāt, kā sapratīsiet, ka tas ir pabeigts. Aģenti raksta izmaiņu datoros, kas pieder jūsu komandai, to uzbūvē, pārskata, pārbauda un atgriežas pie jums pēc lēmumiem, kas pieder jums. Šī lapa parāda, kā to salikt, sākot no tukša projekta un beidzot ar pārbaudītu izlaidi."
+    "Software Factory ir izstrādes komanda, ko veido aģenti. Jūs sakāt, ko vēlaties izveidot. CTO, aģents, ko izveidojat jūs, pārvērš to uzdevumos un nodod tos savai komandai: viens aģents raksta kodu, cits to pārskata, bet trešais to testē. Viņi strādā jūsu datoros un atnes rezultātu, ko apstiprināt.",
+    "Kopā tie pārņem aptuveni 90% no visa, ko izstrādes komanda dara visas nedēļas garumā: uzdevumu rakstīšanu, kodēšanu, pārskatīšanu, testēšanu, neizdevušos pārbaužu izsekošanu un to, lai labojums tiešām nonāk tiešraides vietnē. Uzdevums vairs negaida, kamēr izstrādātājam atradīsies laiks."
   ],
+  "flow": {
+    "label": "No plāna līdz pārskatītam kodam",
+    "you": "Jūs",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plāns",
+        "text": "Jūs aprakstāt darbu."
+      },
+      {
+        "title": "Uzdevumi",
+        "text": "CTO tos ieraksta dēlī."
+      },
+      {
+        "title": "Sesija",
+        "text": "Claude Code vai Codex strādā jūsu datorā."
+      },
+      {
+        "title": "Apstiprinājums",
+        "text": "Jūs atbildat uz tā jautājumiem T3 Code vai Dev."
+      },
+      {
+        "title": "Pārskatīšana",
+        "text": "Jūs pārbaudāt rezultātu."
+      }
+    ]
+  },
+  "people": {
+    "title": "Jūsu izstrādātāji veic radošo darbu",
+    "text": [
+      "Jūsu izstrādes komanda paliek ar daļu, kam vajadzīgi cilvēki: kā pieiet problēmai, kurš risinājums ir pareizais un kādam jākļūst produktam. Turklāt viņi vada aģentus un māca tiem, kā lietas tiek darītas jūsu uzņēmumā.",
+      "Kad aģents kaut ko izdara nepareizi, izstrādātājs to pasaka vienkāršos vārdos, kā teiktu jaunam kolēģim. Aģents iegaumē labojumu un no tā brīža strādā šādi, tāpēc tā pati kļūda vairs neatkārtojas."
+    ]
+  },
+  "build": {
+    "title": "Kā tas viss saistās",
+    "text": [
+      "Sešas daļas veido vienu ceļu no idejas līdz pārbaudītam laidienam. Pārējā šīs lapas daļā parādīts, kā tās iestatīt."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Attēls: Jūs augšā, bulta uz leju uz Uzdevumiem. Projekts ved uz Uzdevumiem, Uzdevumi uz Darbplūsmu un Darbplūsma uz Aģentiem. Gan Aģenti, gan Modeļi ved uz Datoriem, un bulta no Datoriem ved atpakaļ uz Uzdevumiem.",

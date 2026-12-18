@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Probleem teatatakse esmaspäeval. Keegi kirjutab pileti teisipäeval, arendaja võtab selle neljapäeval, ülevaatus ootab järgmist nädalat ja pärast ei ava keegi avaldatud saiti, et kontrollida, kas parandus jõudis kohale. Kood valmis tunniga. Ülejäänud aeg kulus ootamisele ja töö edasiandmisele.",
-    "Nessie tarkvaratehas seadistab kogu selle tee ühe korra. Sina kirjutad pileti ja ütled, kuidas teada saad, et see on valmis. Agendid teevad muudatuse sinu meeskonna arvutites, ehitavad selle, vaatavad üle, testivad ja tulevad sinu juurde tagasi nende otsuste juures, mis on sinu teha. See leht näitab, kuidas kokku panna tarkvaratehas tühjast projektist kuni kontrollitud väljalaskeni."
+    "Tarkvaratehas on arendusmeeskond, mis koosneb agentidest. Sa ütled, mida tahad ehitada. CTO, agent, mille sa loood, muudab selle piletiteks ja annab need oma meeskonnale: üks agent kirjutab koodi, teine vaatab selle üle ja kolmas testib seda. Nad töötavad sinu arvutites ja toovad sulle tulemuse, mida kinnitada.",
+    "Koos võtavad nad enda kanda umbes 90% kogu sellest, mida arendusmeeskond nädala jooksul teeb: piletite kirjutamine, kodeerimine, ülevaatamine, testimine, ebaõnnestunud kontrollide järgimine ja veendumine, et parandus jõuab tõesti avaldatud saidile. Pilet ei oota enam, kuni arendajal aega tekib."
   ],
+  "flow": {
+    "label": "Plaanist üle vaadatud koodini",
+    "you": "Sina",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plaan",
+        "text": "Sa kirjeldad töö."
+      },
+      {
+        "title": "Piletid",
+        "text": "CTO kirjutab need tahvlile."
+      },
+      {
+        "title": "Seanss",
+        "text": "Claude Code või Codex töötab sinu arvutis."
+      },
+      {
+        "title": "Kinnitus",
+        "text": "Vastad tema küsimustele T3 Code'is või Devis."
+      },
+      {
+        "title": "Ülevaatus",
+        "text": "Sa kontrollid tulemust."
+      }
+    ]
+  },
+  "people": {
+    "title": "Sinu arendajad teevad loovat tööd",
+    "text": [
+      "Sinu arendusmeeskond jätab endale osa, mis vajab inimesi: kuidas probleemile läheneda, milline lahendus on õige ja milliseks toode peab saama. Lisaks juhendavad nad agente ja õpetavad neile, kuidas sinu ettevõttes asju tehakse.",
+      "Kui agent midagi valesti teeb, ütleb arendaja talle lihtsate sõnadega, nagu ta ütleks uuele kolleegile. Agent jätab paranduse meelde ja töötab sellest peale nii, et sama viga ei kordu."
+    ]
+  },
+  "build": {
+    "title": "Kuidas see kokku käib",
+    "text": [
+      "Kuus osa moodustavad ühe tee ideest kontrollitud väljalaskeni. Lehe ülejäänud osa näitab, kuidas need seadistada."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Skeem: ülal sina, nool alla kohta Piletid. Projekt viib Piletiteni, Piletid Töövoogu ja Töövoog Agentideni. Agendid ja Mudelid viivad mõlemad Arvutiteni ning nool läheb Arvutitest tagasi üles Piletiteni.",

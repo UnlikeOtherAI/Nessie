@@ -17,7 +17,7 @@
     "title": "Čemu služi",
     "text": [
       "Softverska fabrika je projekat postavljen tako da tiket može ići od ideje do provjerenog izdanja a da ga niko ne mora ručno prosljeđivati dalje. Tok rada pokreće posao, programerske sesije na vašim računarima pišu, pregledaju i testiraju ga, a vi odlučujete na tačkama koje ste izabrali.",
-      "Ovaj vodič je postavlja od početka. Svaki dio ima i svoj vodič, povezan tamo gdje vam treba. Za ideju iza toga i razrađen primjer, pročitajte <article>Kako radi softverska fabrika</article>."
+      "Ovaj vodič vas vodi kroz postavljanje od početka. Svaki dio ima i svoj vodič, povezan tamo gdje vam treba. Šta softverska fabrika radi za vaš tim i primjer u praksi pročitajte u članku <article>Softverska fabrika</article>."
     ]
   },
   "where": {

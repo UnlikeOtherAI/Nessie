@@ -1,8 +1,48 @@
 {
   "intro": [
-    "A bug is reported on Monday. Somebody writes the ticket on Tuesday, a developer picks it up on Thursday, the review waits until the following week, and nobody opens the live site afterwards to check the fix arrived. The code took an hour. The rest was waiting and handing over.",
-    "A Software Factory in Nessie sets up that whole path once. You write the ticket and say how you will know it is done. Agents write the change on computers your team owns, build it, review it, test it and come back to you for the decisions that are yours. This page shows how to put one together, from an empty project to a checked release."
+    "A Software Factory is a development team made of agents. You say what you want built. The CTO, an agent you create, turns it into tickets and hands them to its own team: one agent writes the code, another reviews it and a third tests it. They work on your computers and bring you a result to approve.",
+    "Together they take over about 90% of what a development team does all week: writing tickets, coding, reviewing, testing, chasing failed checks and making sure the fix really reached the live site. A ticket no longer waits until a developer has time for it."
   ],
+  "flow": {
+    "label": "From a plan to reviewed code",
+    "you": "You",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "You describe the work."
+      },
+      {
+        "title": "Tickets",
+        "text": "The CTO writes them on the board."
+      },
+      {
+        "title": "Session",
+        "text": "Claude Code or Codex works on your computer."
+      },
+      {
+        "title": "Approval",
+        "text": "You answer its questions in T3 Code or Dev."
+      },
+      {
+        "title": "Review",
+        "text": "You check the result."
+      }
+    ]
+  },
+  "people": {
+    "title": "Your developers do the creative work",
+    "text": [
+      "Your dev team keeps the part that needs people: how to approach a problem, which solution is the right one and what the product should become. Beyond that, they guide the agents and teach them how things are done in your company.",
+      "When an agent gets something wrong, a developer tells it, in plain words, the way they would tell a new colleague. The agent remembers the correction and works that way from then on, so the same mistake does not happen again."
+    ]
+  },
+  "build": {
+    "title": "How it fits together",
+    "text": [
+      "Six parts make one path from an idea to a checked release. The rest of this page shows how to set them up."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagram: You, at the top, with an arrow down to Tickets. Project leads to Tickets, Tickets to Workflow and Workflow to Agents. Agents and Models both lead to Computers, and an arrow goes from Computers back up to Tickets.",

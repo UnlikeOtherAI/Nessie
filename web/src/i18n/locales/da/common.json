@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM og kundekanaler"
         },
-        "development": {
-          "label": "Softwareudvikling"
-        },
         "softwareFactory": {
           "label": "Softwarefabrik"
         },
@@ -146,7 +143,6 @@
       "title": "Løsninger",
       "sales": "Salgsafdeling",
       "crm": "CRM og kundekanaler",
-      "development": "Softwareudvikling",
       "softwareFactory": "Softwarefabrik",
       "projectManagement": "Projektstyring",
       "localAi": "Egne AI-modeller",

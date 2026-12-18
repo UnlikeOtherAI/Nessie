@@ -207,15 +207,10 @@
       "title": "Shared documents your agents can work in",
       "summary": "One place for your team’s documents, spreadsheets and files, where agents read and write beside you under the same access rules."
     },
-    "development": {
-      "navLabel": "Software development",
-      "title": "Software development with a CTO agent and your own computers",
-      "summary": "An agent writes the tickets and develops them on your own machines through T3 Code or Nessie Computer, and Dev follows every ticket, with the ones that need you first."
-    },
     "softwareFactory": {
       "navLabel": "Software Factory",
-      "title": "How a Software Factory works",
-      "summary": "Set up a project so that a ticket is written, built, reviewed, tested and checked on the live site, with you making the decisions. A step-by-step tour from an empty project to a finished release."
+      "title": "Software Factory",
+      "summary": "A CTO agent and its team take over about 90% of your dev team’s work. Your developers do the creative part and teach the agents how you want things done."
     },
     "softwareFactoryGuide": {
       "navLabel": "Software Factory",

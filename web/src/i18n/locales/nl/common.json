@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM en klantkanalen"
         },
-        "development": {
-          "label": "Softwareontwikkeling"
-        },
         "softwareFactory": {
           "label": "Softwarefabriek"
         },
@@ -146,7 +143,6 @@
       "title": "Oplossingen",
       "sales": "Verkoopafdeling",
       "crm": "CRM en klantkanalen",
-      "development": "Softwareontwikkeling",
       "softwareFactory": "Softwarefabriek",
       "projectManagement": "Projectmanagement",
       "localAi": "Eigen AI-modellen",

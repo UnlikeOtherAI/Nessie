@@ -1,8 +1,48 @@
 {
   "intro": [
-    "En bugg rapporteras på måndag. Någon skriver ärendet på tisdag, en utvecklare tar det på torsdag, granskningen väntar till nästa vecka, och ingen öppnar sedan den publicerade webbplatsen för att kontrollera att rättelsen kom fram. Koden tog en timme. Resten var väntan och överlämning.",
-    "En mjukvarufabrik i Nessie sätter upp hela den vägen en gång. Du skriver ärendet och anger hur du ska veta att det är klart. Agenter skriver ändringen på datorer som ditt team äger, bygger den, granskar den, testar den och återkommer till dig för de beslut som är dina. Den här sidan visar hur du sätter ihop en, från ett tomt projekt till en kontrollerad release."
+    "En mjukvarufabrik är ett utvecklingsteam bestående av agenter. Du säger vad som ska byggas. CTO:n, en agent som du skapar, omvandlar det till ärenden och lämnar dem till sitt eget team: en agent skriver koden, en annan granskar den och en tredje testar den. De arbetar på dina datorer och levererar ett resultat som du godkänner.",
+    "Tillsammans tar de över cirka 90 % av det ett utvecklingsteam gör under en vecka: skriver ärenden, kodar, granskar, testar, följer upp misslyckade kontroller och ser till att rättelsen verkligen nått den publicerade webbplatsen. Ett ärende väntar inte längre tills en utvecklare har tid för det."
   ],
+  "flow": {
+    "label": "Från en plan till granskad kod",
+    "you": "Du",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Du beskriver arbetet."
+      },
+      {
+        "title": "Ärenden",
+        "text": "CTO:n skriver dem på tavlan."
+      },
+      {
+        "title": "Session",
+        "text": "Claude Code eller Codex arbetar på din dator."
+      },
+      {
+        "title": "Godkännande",
+        "text": "Du svarar på dess frågor i T3 Code eller Dev."
+      },
+      {
+        "title": "Granskning",
+        "text": "Du kontrollerar resultatet."
+      }
+    ]
+  },
+  "people": {
+    "title": "Dina utvecklare gör det kreativa arbetet",
+    "text": [
+      "Ditt utvecklingsteam behåller den del som kräver människor: hur man närmar sig ett problem, vilken lösning som är rätt och vad produkten ska bli. Utöver det handleder de agenterna och lär dem hur saker görs i ditt företag.",
+      "När en agent gör fel säger en utvecklare till en gång, med enkla ord, precis som de skulle säga det till en ny kollega. Agenten minns rättelsen och arbetar på det sättet från och med då, så samma misstag upprepas inte."
+    ]
+  },
+  "build": {
+    "title": "Så hänger det ihop",
+    "text": [
+      "Sex delar bildar en väg från en idé till en verifierad release. Resten av sidan visar hur du sätter upp dem."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagram: Du, överst, med en pil ner till Ärenden. Projekt leder till Ärenden, Ärenden till Arbetsflöde och Arbetsflöde till Agenter. Agenter och Modeller leder båda till Datorer, och en pil går från Datorer tillbaka upp till Ärenden.",

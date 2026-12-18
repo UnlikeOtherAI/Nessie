@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Am Montag wird ein Fehler gemeldet. Am Dienstag schreibt jemand das Ticket, am Donnerstag nimmt es eine Entwicklerin oder ein Entwickler auf, das Review wartet bis zur folgenden Woche, und danach schaut niemand auf die Live-Seite, ob die Korrektur angekommen ist. Der Code war in einer Stunde fertig. Der Rest war Warten und Weitergeben.",
-    "Eine Softwarefabrik in Nessie richtet diesen ganzen Weg einmal ein. Sie schreiben das Ticket und legen fest, woran Sie erkennen, dass es erledigt ist. Agenten schreiben die Änderung auf Computern, die Ihrem Team gehören, bauen sie, prüfen sie, testen sie und kommen für die Entscheidungen, die bei Ihnen liegen, zu Ihnen zurück. Diese Seite zeigt, wie Sie eine solche Fabrik aufbauen, vom leeren Projekt bis zu einer geprüften Veröffentlichung."
+    "Eine Softwarefabrik ist ein Entwicklungsteam aus Agenten. Sie sagen, was gebaut werden soll. Der CTO, ein Agent, den Sie anlegen, macht daraus Tickets und übergibt sie an sein eigenes Team: Ein Agent schreibt den Code, ein zweiter prüft ihn und ein dritter testet ihn. Sie arbeiten auf Ihren Computern und liefern Ihnen ein Ergebnis zur Freigabe.",
+    "Zusammen übernehmen sie rund 90 % dessen, was ein Entwicklungsteam die ganze Woche über tut: Tickets schreiben, programmieren, prüfen, testen, fehlgeschlagene Checks verfolgen und sicherstellen, dass die Korrektur wirklich auf der Live-Seite angekommen ist. Ein Ticket wartet nicht mehr, bis ein Entwickler dafür Zeit hat."
   ],
+  "flow": {
+    "label": "Von einem Plan zu geprüftem Code",
+    "you": "Sie",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Sie beschreiben die Aufgabe."
+      },
+      {
+        "title": "Tickets",
+        "text": "Der CTO schreibt sie aufs Board."
+      },
+      {
+        "title": "Sitzung",
+        "text": "Claude Code oder Codex arbeitet auf Ihrem Computer."
+      },
+      {
+        "title": "Freigabe",
+        "text": "Sie beantworten seine Fragen in T3 Code oder Dev."
+      },
+      {
+        "title": "Review",
+        "text": "Sie prüfen das Ergebnis."
+      }
+    ]
+  },
+  "people": {
+    "title": "Ihre Entwickler machen die kreative Arbeit",
+    "text": [
+      "Ihr Entwicklungsteam behält den Teil, der Menschen braucht: wie ein Problem angegangen wird, welche Lösung die richtige ist und was das Produkt werden soll. Darüber hinaus leitet es die Agenten an und bringt ihnen bei, wie Dinge in Ihrem Unternehmen gemacht werden.",
+      "Wenn ein Agent etwas falsch macht, sagt ein Entwickler es ihm in klaren Worten, so wie er es einem neuen Kollegen sagen würde. Der Agent merkt sich die Korrektur und arbeitet von da an danach, sodass derselbe Fehler nicht noch einmal passiert."
+    ]
+  },
+  "build": {
+    "title": "So greift alles ineinander",
+    "text": [
+      "Sechs Teile bilden einen Weg von einer Idee zu einer geprüften Version. Der Rest dieser Seite zeigt, wie Sie sie einrichten."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagramm: Sie oben, mit einem Pfeil nach unten zu Tickets. Projekt führt zu Tickets, Tickets zu Workflow und Workflow zu Agenten. Agenten und Modelle führen beide zu Computern, und ein Pfeil geht von Computern zurück nach oben zu Tickets.",

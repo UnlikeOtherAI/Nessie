@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM और ग्राहक चैनल"
         },
-        "development": {
-          "label": "सॉफ़्टवेयर डेवलपमेंट"
-        },
         "softwareFactory": {
           "label": "सॉफ़्टवेयर फ़ैक्टरी"
         },
@@ -146,7 +143,6 @@
       "title": "समाधान",
       "sales": "सेल्स विभाग",
       "crm": "CRM और ग्राहक चैनल",
-      "development": "सॉफ़्टवेयर डेवलपमेंट",
       "softwareFactory": "सॉफ़्टवेयर फ़ैक्टरी",
       "projectManagement": "प्रोजेक्ट प्रबंधन",
       "localAi": "आपके अपने AI मॉडल",

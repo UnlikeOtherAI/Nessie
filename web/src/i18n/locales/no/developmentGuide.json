@@ -220,7 +220,7 @@
       "<strong>Hvert team står alene.</strong> En maskin koblet til ett team vises aldri i et annet, heller ikke for samme person.",
       "<strong>Å følge med starter ingenting.</strong> Åpne økten for å kontrollere statusen. Hvis datamaskinen ikke svarer, venter du på at den kobler seg til igjen før du sender inndata. Bruk <strong>Lukk</strong> hvis økten tilbyr det, og du vil avslutte økten."
     ],
-    "more": "Om å følge saker, maskiner og T3 Code, se <dev>Dev</dev>. For hvordan Nessie Computer holder en maskin trygg, se <computers>Nessie Computer</computers>. For å installere den, se <setup>Sett opp Nessie Computer</setup>. For hele bildet, les <article>Programvareutvikling med Nessie</article>."
+    "more": "Om å følge saker, maskiner og T3 Code, se <dev>Dev</dev>. For hvordan Nessie Computer holder en maskin trygg, se <computers>Nessie Computer</computers>. For å installere den, se <setup>Sett opp Nessie Computer</setup>."
   },
   "figures": {
     "session": {

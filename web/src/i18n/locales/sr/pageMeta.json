@@ -207,15 +207,10 @@
       "title": "Deljeni dokumenti na kojima vaši agenti mogu da rade",
       "summary": "Jedno mesto za dokumente, spreadsheete i datoteke vašeg tima, na kojem agenti čitaju i pišu zajedno sa vama prema istim pravilima pristupa."
     },
-    "development": {
-      "navLabel": "Razvoj softvera",
-      "title": "Razvoj softvera uz CTO agenta i vaše računare",
-      "summary": "Agent piše zadatke i razvija ih na vašim mašinama preko T3 Code-a ili aplikacije Nessie Computer, a Dev prati svaki zadatak, prvo one kojima ste potrebni."
-    },
     "softwareFactory": {
       "navLabel": "Softverska fabrika",
-      "title": "Kako radi softverska fabrika",
-      "summary": "Podesite projekat tako da se zadatak napiše, izgradi, pregleda, testira i proveri na sajtu uživo, a odluke donosite vi. Obilazak korak po korak, od praznog projekta do završenog izdanja."
+      "title": "Softverska fabrika",
+      "summary": "Agent CTO i njegov tim preuzimaju oko 90% posla vašeg razvojnog tima. Vaši programeri rade kreativni deo i uče agente kako želite da se stvari rade."
     },
     "softwareFactoryGuide": {
       "navLabel": "Softverska fabrika",

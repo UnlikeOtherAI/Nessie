@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Bug jiġi rrappurtat nhar it-Tnejn. Xi ħadd jikteb il-biljett nhar it-Tlieta, żviluppatur jieħdu nhar il-Ħamis, ir-reviżjoni tistenna l-ġimgħa ta’ wara, u mbagħad ħadd ma jiftaħ is-sit ħaj biex jiċċekkja jekk l-aġġustament wasalx. Il-kodiċi ħa siegħa. Il-bqija kien stennija u trasferiment minn id għal oħra.",
-    "Software Factory f’Nessie twaqqaf din it-triq kollha darba waħda. Int tikteb il-biljett u tgħid kif ser tkun taf li huwa lest. L-aġenti jiktbu l-bidla fuq kompjuters li jappartjenu lit-tim tiegħek, jibnuha, jirrevduha, jittestjawha u jerġgħu lura għandek għad-deċiżjonijiet li huma tiegħek. Din il-paġna turi kif twaqqaf waħda, minn proġett vojt sa rilaxx ivverifikat."
+    "Software Factory hija tim ta’ żvilupp magħmul minn aġenti. Tgħid x’trid li jinbena. Is-CTO, aġent li toħloq int, jibdel dan f’biljetti u jagħtihom lit-tim tiegħu: aġent wieħed jikteb il-kodiċi, ieħor jirrevedih u t-tielet jittestjah. Jaħdmu fuq il-kompjuters tiegħek u jġibulek riżultat biex tapprovah.",
+    "Flimkien jieħdu madwar 90% ta’ dak li jagħmel tim tal-iżvilupp matul il-ġimgħa: jikteb biljetti, jikkodifika, jirrevedi, jittestja, isegwi kontrolli li falliet, u jiżgura li l-aġġustament verament jasal fuq is-sit ħaj. Biljett ma jibqax jistenna sakemm iżviluppatur ikollu ħin għalih."
   ],
+  "flow": {
+    "label": "Minn pjan għal kodiċi rivedut",
+    "you": "Int",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Pjan",
+        "text": "Int tiddeskrivi x-xogħol."
+      },
+      {
+        "title": "Biljetti",
+        "text": "Is-CTO jikteb fuq il-bord."
+      },
+      {
+        "title": "Sessjoni",
+        "text": "Claude Code jew Codex jaħdem fuq il-kompjuter tiegħek."
+      },
+      {
+        "title": "Approvazzjoni",
+        "text": "Twieġeb il-mistoqsijiet tiegħu f’T3 Code jew Dev."
+      },
+      {
+        "title": "Reviżjoni",
+        "text": "Int tiċċekkja r-riżultat."
+      }
+    ]
+  },
+  "people": {
+    "title": "L-iżviluppaturi tiegħek jagħmlu x-xogħol kreattiv",
+    "text": [
+      "It-tim tal-iżvilupp tiegħek iżomm il-parti li teħtieġ nies: kif tapproċċja problema, liema soluzzjoni hija t-tajba u x’għandu jsir mill-prodott. Barra minn hekk, huma jiggwidaw l-aġenti u jgħallmuhom kif isiru l-affarijiet fil-kumpanija tiegħek.",
+      "Meta aġent jagħmel xi ħaġa ħażin, iżviluppatur jgħidlu, b’kliem sempliċi, bl-istess mod kif jgħid lil kollega ġdid. L-aġent jiftakar il-korrezzjoni u minn dakinhar ’il quddiem jaħdem skont dik, sabiex l-istess żball ma jerġax jiġri."
+    ]
+  },
+  "build": {
+    "title": "Kif jaqbdu flimkien",
+    "text": [
+      "Sitt partijiet jiffurmaw triq waħda minn idea sa rilaxx ivverifikat. Il-bqija ta’ din il-paġna juri kif twaqqafhom."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Dijagramma: Int fil-quċċata, bi vleġġa ’l isfel lejn il-Biljetti. Il-Proġett iwassal għall-Biljetti, il-Biljetti għall-Workflow u l-Workflow għall-Aġenti. Kemm l-Aġenti kif ukoll il-Mudelli jwasslu għall-Kompjuters, u vleġġa tmur mill-Kompjuters lura ’l fuq lejn il-Biljetti.",

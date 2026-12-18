@@ -207,15 +207,10 @@
       "title": "Dokumente të përbashkëta ku mund të punojnë agjentët tuaj",
       "summary": "Një vend për dokumentet, spreadsheet-et dhe skedarët e ekipit, ku agjentët lexojnë dhe shkruajnë pranë jush sipas të njëjtave rregulla qasjeje."
     },
-    "development": {
-      "navLabel": "Zhvillimi i softuerit",
-      "title": "Zhvillimi i softuerit me një agjent CTO dhe kompjuterët tuaj",
-      "summary": "Një agjent i shkruan biletat dhe i zhvillon në makinat tuaja përmes T3 Code ose Nessie Computer, dhe Dev ndjek çdo biletë, me ato që kanë nevojë për ju në krye."
-    },
     "softwareFactory": {
       "navLabel": "Fabrika e softuerit",
-      "title": "Si funksionon një fabrikë softueri",
-      "summary": "Ngrini një projekt ashtu që një biletë të shkruhet, të ndërtohet, të shqyrtohet, të testohet dhe të kontrollohet në faqen live, me ju që merrni vendimet. Një udhëzues hap pas hapi, nga një projekt bosh deri te një publikim i përfunduar."
+      "title": "Fabrika e softuerit",
+      "summary": "Një agjent CTO dhe ekipi i tij marrin përsipër rreth 90% të punës së ekipit tuaj të zhvillimit. Zhvilluesit tuaj bëjnë pjesën krijuese dhe u mësojnë agjentëve si doni që gjërat të bëhen."
     },
     "softwareFactoryGuide": {
       "navLabel": "Fabrika e softuerit",

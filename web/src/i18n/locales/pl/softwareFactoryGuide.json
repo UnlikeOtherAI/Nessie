@@ -17,7 +17,7 @@
     "title": "Do czego służy",
     "text": [
       "Fabryka oprogramowania to projekt skonfigurowany tak, aby zgłoszenie mogło przejść od pomysłu do sprawdzonego wydania bez ręcznego przekazywania go dalej. Przepływ pracy uruchamia pracę, sesje programistyczne na twoich komputerach piszą kod, przeglądają go i testują, a ty decydujesz w punktach, które wybierzesz.",
-      "Ten przewodnik prowadzi przez konfigurację od początku. Każda część ma też własny przewodnik, do którego odsyłamy tam, gdzie go potrzebujesz. Ideę i przykład w działaniu znajdziesz w <article>Jak działa fabryka oprogramowania</article>."
+      "Ten przewodnik prowadzi przez konfigurację od początku. Każda część ma też własny przewodnik, do którego odsyłamy tam, gdzie go potrzebujesz. Co fabryka robi dla twojego zespołu i przykład w działaniu znajdziesz w artykule <article>Fabryka oprogramowania</article>."
     ]
   },
   "where": {

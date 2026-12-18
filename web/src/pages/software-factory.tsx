@@ -5,9 +5,12 @@ import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
+import { AreaHero } from './area-visuals/area-hero'
+import { DevelopmentFlow } from './area-visuals/development-flow'
 import { GuideFigure, GuideSection } from './guide-section'
 
-// /software-factory: how a project, its tickets, a workflow, agents, models and
+// /software-factory, the development area's page: what a Software Factory does
+// for a development team, then how a project, its tickets, a workflow, agents, models and
 // computers make one path from a ticket to a checked release. The mechanics
 // are the ones in docs/standards/ticket-work.md, dev-section.md and the
 // workflow designer (packages/schemas/src/workflow-v2*); the step-by-step
@@ -35,9 +38,17 @@ export const SoftwareFactoryPage = () => {
   const { computers, figures, start, tickets, workflow } = copy
   return (
     <>
-      {copy.intro.map((text) => <p key={text}><Rich tags={tags} text={text} /></p>)}
-      <GuideFigure copy={figures.fit} picture={drawing('how-it-fits')} />
-      <Legend items={copy.fitLegend} />
+      <AreaHero area="development" />
+      {copy.intro.map((text) => <p key={text}>{text}</p>)}
+      <DevelopmentFlow />
+
+      <GuideSection copy={copy.people} id="your-developers" tags={tags} />
+      <p><Button href={contactUrl}>{start.cta}</Button></p>
+
+      <GuideSection copy={copy.build} id="how-it-fits" tags={tags}>
+        <GuideFigure copy={figures.fit} picture={drawing('how-it-fits')} />
+        <Legend items={copy.fitLegend} />
+      </GuideSection>
 
       <GuideSection copy={copy.what} id="who-does-what" tags={tags} />
 

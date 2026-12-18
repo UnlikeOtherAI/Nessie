@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Op maandag wordt een bug gemeld. Iemand schrijft het ticket op dinsdag, een ontwikkelaar pakt het op donderdag op, de review wacht tot de week erna, en daarna kijkt niemand op de live-site of de fix er echt is. De code kostte een uur. De rest was wachten en doorgeven.",
-    "Een softwarefabriek in Nessie zet dat hele traject één keer op. Jij schrijft het ticket en zegt hoe je weet dat het klaar is. Agents schrijven de wijziging op computers die jouw team beheert, bouwen die, reviewen die, testen die en komen bij jou terug voor de beslissingen die van jou zijn. Deze pagina laat zien hoe je er een opzet, van een leeg project tot een gecontroleerde release."
+    "Een softwarefabriek is een ontwikkelteam van agents. Jij zegt wat er gebouwd moet worden. De CTO, een agent die je aanmaakt, zet dat om in tickets en geeft ze aan zijn eigen team: één agent schrijft de code, een tweede reviewt hem en een derde test hem. Ze werken op je computers en leveren een resultaat dat je goedkeurt.",
+    "Samen nemen ze ongeveer 90% over van wat een ontwikkelteam de hele week doet: tickets schrijven, coderen, reviewen, testen, mislukte checks najagen en controleren dat de fix echt op de live site staat. Een ticket wacht niet meer tot een ontwikkelaar er tijd voor heeft."
   ],
+  "flow": {
+    "label": "Van plan naar gecontroleerde code",
+    "you": "Jij",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Jij beschrijft het werk."
+      },
+      {
+        "title": "Tickets",
+        "text": "De CTO schrijft ze op het bord."
+      },
+      {
+        "title": "Sessie",
+        "text": "Claude Code of Codex werkt op je computer."
+      },
+      {
+        "title": "Goedkeuring",
+        "text": "Je beantwoordt zijn vragen in T3 Code of Dev."
+      },
+      {
+        "title": "Controle",
+        "text": "Jij bekijkt het resultaat."
+      }
+    ]
+  },
+  "people": {
+    "title": "Je ontwikkelaars doen het creatieve werk",
+    "text": [
+      "Je ontwikkelteam houdt het deel dat mensen nodig heeft: hoe je een probleem aanpakt, welke oplossing de juiste is en wat het product moet worden. Daarnaast begeleiden ze de agents en leren ze hoe dingen in jouw bedrijf gaan.",
+      "Als een agent iets verkeerd doet, zegt een ontwikkelaar dat één keer in gewone woorden, zoals hij het tegen een nieuwe collega zou zeggen. De agent onthoudt de correctie en werkt vanaf dan zo, zodat dezelfde fout niet opnieuw gebeurt."
+    ]
+  },
+  "build": {
+    "title": "Hoe het samenhangt",
+    "text": [
+      "Zes onderdelen vormen één pad van een idee naar een geverifieerde release. De rest van deze pagina laat zien hoe je ze opzet."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagram: jij bovenaan, met een pijl naar beneden naar Tickets. Project leidt naar Tickets, Tickets naar Workflow en Workflow naar Agents. Agents en Modellen leiden beide naar Computers, en een pijl gaat van Computers terug omhoog naar Tickets.",

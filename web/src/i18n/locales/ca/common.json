@@ -65,9 +65,6 @@
         "teamFinance": {
           "label": "Finances de l’equip"
         },
-        "development": {
-          "label": "Desenvolupament de programari"
-        },
         "softwareFactory": {
           "label": "Fàbrica de programari"
         },
@@ -147,7 +144,6 @@
       "sales": "Departament de vendes",
       "crm": "CRM i canals de clients",
       "teamFinance": "Finances de l’equip",
-      "development": "Desenvolupament de programari",
       "softwareFactory": "Fàbrica de programari",
       "projectManagement": "Gestió de projectes",
       "localAi": "Models d’IA propis",

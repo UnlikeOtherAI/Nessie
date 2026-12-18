@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM ir klientų kanalai"
         },
-        "development": {
-          "label": "Programinės įrangos kūrimas"
-        },
         "softwareFactory": {
           "label": "Programinės įrangos gamykla"
         },
@@ -146,7 +143,6 @@
       "title": "Sprendimai",
       "sales": "Pardavimų skyrius",
       "crm": "CRM ir klientų kanalai",
-      "development": "Programinės įrangos kūrimas",
       "softwareFactory": "Programinės įrangos gamykla",
       "projectManagement": "Projektų valdymas",
       "localAi": "Nuosavi DI modeliai",

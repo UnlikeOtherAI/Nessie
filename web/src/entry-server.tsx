@@ -14,7 +14,7 @@ import { fill, loadedNamespace, loadNamespaces, namespacesOf, type CopyGetter } 
 import { DEFAULT_LOCALE, LOCALES, localeFor, type LocaleCode } from './i18n/locales'
 import { localizePath } from './i18n/paths'
 import { familyPages } from './family/pages'
-import { pages } from './pages/registry'
+import { movedPages, pages } from './pages/registry'
 import { SiteRoutes } from './routes'
 import { siteLocales, SITES, type Site } from './site'
 
@@ -31,6 +31,10 @@ export const searchablePages = (): SearchablePage[] =>
 export const canonicalPaths = (site: Site = 'main'): (string | null)[] => site === 'family'
   ? [...familyPages.map((page) => page.path), null]
   : ['/', ...pages.map((page) => page.path), null]
+
+/** Old addresses that forward to a page of nessie.works, in one language. */
+export const forwards = (code: LocaleCode): { from: string; to: string }[] =>
+  movedPages.map(({ from, to }) => ({ from: localizePath(from, code), to: localizePath(to, code) }))
 
 export type RenderedPage = {
   /** Where the file is served, in this language's own words. */

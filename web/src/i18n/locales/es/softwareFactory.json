@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Un error se notifica el lunes. Alguien escribe el ticket el martes, un desarrollador lo toma el jueves, la revisión espera a la semana siguiente y, después, nadie abre el sitio en vivo para comprobar que la corrección ha llegado. El código llevó una hora. Lo demás fue esperar y pasar el trabajo de mano en mano.",
-    "Una fábrica de software en Nessie prepara todo ese camino una sola vez. Tú escribes el ticket y dices cómo sabrás que está terminado. Los agentes escriben el cambio en ordenadores que tu equipo controla, lo compilan, lo revisan, lo prueban y vuelven a ti para las decisiones que son tuyas. Esta página muestra cómo montar una, desde un proyecto vacío hasta una publicación comprobada."
+    "Una fábrica de software es un equipo de desarrollo formado por agentes. Tú dices qué quieres construir. El CTO, un agente que creas tú, lo convierte en tickets y se los entrega a su propio equipo: un agente escribe el código, otro lo revisa y un tercero lo prueba. Trabajan en tus ordenadores y te traen un resultado para aprobar.",
+    "Juntos asumen alrededor del 90 % de lo que hace un equipo de desarrollo durante toda la semana: escribir tickets, programar, revisar, probar, perseguir las comprobaciones fallidas y asegurarse de que la corrección llega de verdad al sitio en vivo. Un ticket ya no espera a que un desarrollador tenga tiempo."
   ],
+  "flow": {
+    "label": "De un plan a código revisado",
+    "you": "Tú",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Describes el trabajo."
+      },
+      {
+        "title": "Tickets",
+        "text": "El CTO los escribe en el tablero."
+      },
+      {
+        "title": "Sesión",
+        "text": "Claude Code o Codex trabaja en tu ordenador."
+      },
+      {
+        "title": "Aprobación",
+        "text": "Respondes a sus preguntas en T3 Code o en Dev."
+      },
+      {
+        "title": "Revisión",
+        "text": "Compruebas el resultado."
+      }
+    ]
+  },
+  "people": {
+    "title": "Tus desarrolladores hacen el trabajo creativo",
+    "text": [
+      "Tu equipo de desarrollo conserva la parte que necesita personas: cómo abordar un problema, cuál es la solución correcta y en qué debe convertirse el producto. Además, guía a los agentes y les enseña cómo se hacen las cosas en tu empresa.",
+      "Cuando un agente se equivoca, un desarrollador se lo dice con palabras sencillas, como se lo diría a un compañero nuevo. El agente recuerda la corrección y trabaja de ese modo a partir de entonces, para que no vuelva a cometer el mismo error."
+    ]
+  },
+  "build": {
+    "title": "Cómo encaja todo",
+    "text": [
+      "Seis partes forman un camino desde una idea hasta una versión comprobada. El resto de esta página muestra cómo configurarlas."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagrama: arriba, Tú, con una flecha hacia abajo a Tickets. Proyecto lleva a Tickets, Tickets a Flujo de trabajo y Flujo de trabajo a Agentes. Agentes y Modelos llevan los dos a Ordenadores, y una flecha va de Ordenadores de vuelta hacia arriba, a Tickets.",

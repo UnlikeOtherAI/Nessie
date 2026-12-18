@@ -1,8 +1,48 @@
 {
   "intro": [
-    "V pondelok niekto nahlási chybu. V utorok niekto napíše tiket, vo štvrtok ho vezme vývojár, revízia čaká do budúceho týždňa a potom nikto neotvorí živý web, aby overil, že oprava naozaj dorazila. Kód zabral hodinu. Zvyšok bolo čakanie a odovzdávanie.",
-    "Softvérová fabrika v Nessie nastaví celú túto cestu raz a navždy. Napíšete tiket a poviete, podľa čoho spoznáte, že je hotový. Agenti napíšu zmenu na počítačoch, ktoré vlastní váš tím, zostavia ju, skontrolujú, otestujú a s rozhodnutiami, ktoré patria vám, sa vrátia k vám. Táto stránka ukazuje, ako fabriku zostaviť, od prázdneho projektu až po overené vydanie."
+    "Softvérová fabrika je vývojový tím zložený z agentov. Poviete, čo chcete vytvoriť. CTO, agent, ktorého si vytvoríte, to premení na tikety a odovzdá ich vlastnému tímu: jeden agent píše kód, ďalší ho kontroluje a tretí testuje. Pracujú na vašich počítačoch a prinesú vám výsledok na schválenie.",
+    "Spolu prevezmú asi 90 % toho, čo vývojový tím robí počas celého týždňa: písanie tiketov, kódovanie, kontrolu, testovanie, sledovanie neúspešných kontrol a overovanie, že sa oprava naozaj dostala na živý web. Tiket už nečaká, kým si vývojár nájde čas."
   ],
+  "flow": {
+    "label": "Od plánu po skontrolovaný kód",
+    "you": "Vy",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plán",
+        "text": "Opíšete prácu."
+      },
+      {
+        "title": "Tikety",
+        "text": "CTO ich napíše na nástenku."
+      },
+      {
+        "title": "Relácia",
+        "text": "Claude Code alebo Codex pracuje na vašom počítači."
+      },
+      {
+        "title": "Schválenie",
+        "text": "Na jeho otázky odpovedáte v T3 Code alebo Dev."
+      },
+      {
+        "title": "Kontrola",
+        "text": "Skontrolujete výsledok."
+      }
+    ]
+  },
+  "people": {
+    "title": "Vaši vývojári robia tvorivú prácu",
+    "text": [
+      "Váš vývojový tím si ponecháva časť, ktorá vyžaduje ľudí: ako pristúpiť k problému, ktoré riešenie je správne a čím sa má produkt stať. Okrem toho agentov usmerňuje a učí ich, ako sa veci robia vo vašej firme.",
+      "Keď agent niečo urobí zle, vývojár mu to povie prostými slovami, tak ako by to povedal novému kolegovi. Agent si opravu zapamätá a odvtedy podľa nej pracuje, takže sa tá istá chyba už nezopakuje."
+    ]
+  },
+  "build": {
+    "title": "Ako to do seba zapadá",
+    "text": [
+      "Šesť častí tvorí jednu cestu od nápadu k overenej verzii. Zvyšok tejto stránky ukazuje, ako ich nastaviť."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Schéma: Vy hore so šípkou dole k Tiketom. Projekt vedie k Tiketom, Tikety k Pracovnému postupu a Pracovný postup k Agentom. Agenti aj Modely vedú k Počítačom a šípka z Počítačov vedie späť hore k Tiketom.",

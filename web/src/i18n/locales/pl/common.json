@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM i kanały kontaktu z klientami"
         },
-        "development": {
-          "label": "Tworzenie oprogramowania"
-        },
         "softwareFactory": {
           "label": "Fabryka oprogramowania"
         },
@@ -146,7 +143,6 @@
       "title": "Rozwiązania",
       "sales": "Dział sprzedaży",
       "crm": "CRM i kanały kontaktu z klientami",
-      "development": "Tworzenie oprogramowania",
       "softwareFactory": "Fabryka oprogramowania",
       "projectManagement": "Zarządzanie projektami",
       "localAi": "Własne modele AI",

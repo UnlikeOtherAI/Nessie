@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM un klientu kanāli"
         },
-        "development": {
-          "label": "Programmatūras izstrāde"
-        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -146,7 +143,6 @@
       "title": "Risinājumi",
       "sales": "Pārdošanas nodaļa",
       "crm": "CRM un klientu kanāli",
-      "development": "Programmatūras izstrāde",
       "softwareFactory": "Software Factory",
       "projectManagement": "Projektu vadība",
       "localAi": "Savi MI modeļi",

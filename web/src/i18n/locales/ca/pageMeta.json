@@ -207,15 +207,10 @@
       "title": "Documents compartits on poden treballar els teus agents",
       "summary": "Un lloc per als documents, spreadsheets i fitxers de l’equip, on els agents poden llegir i escriure amb tu i amb les mateixes regles d’accés."
     },
-    "development": {
-      "navLabel": "Desenvolupament de programari",
-      "title": "Desenvolupar programari amb un agent CTO i els teus ordinadors",
-      "summary": "Un agent redacta els tiquets i els desenvolupa a les teves màquines amb T3 Code o Nessie Computer, i Dev segueix cada tiquet, primer els que t’esperen."
-    },
     "softwareFactory": {
       "navLabel": "Fàbrica de programari",
-      "title": "Com funciona una fàbrica de programari",
-      "summary": "Configura un projecte perquè un tiquet s’escrigui, es compili, es revisi, es provi i es comprovi al lloc en viu, amb tu prenent les decisions. Un recorregut pas a pas des d’un projecte buit fins a una publicació acabada."
+      "title": "Fàbrica de programari",
+      "summary": "Un agent CTO i el seu equip assumeixen aproximadament el 90 % de la feina del teu equip de desenvolupament. Els teus desenvolupadors fan la part creativa i ensenyen als agents com vols que es facin les coses."
     },
     "softwareFactoryGuide": {
       "navLabel": "Fàbrica de programari",

@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM ja asiakaskanavat"
         },
-        "development": {
-          "label": "Ohjelmistokehitys"
-        },
         "softwareFactory": {
           "label": "Ohjelmistotehdas"
         },
@@ -146,7 +143,6 @@
       "title": "Ratkaisut",
       "sales": "Myyntiosasto",
       "crm": "CRM ja asiakaskanavat",
-      "development": "Ohjelmistokehitys",
       "softwareFactory": "Ohjelmistotehdas",
       "projectManagement": "Projektinhallinta",
       "localAi": "Omat tekoälymallit",

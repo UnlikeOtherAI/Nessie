@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM и каналы связи с клиентами"
         },
-        "development": {
-          "label": "Разработка ПО"
-        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -146,7 +143,6 @@
       "title": "Решения",
       "sales": "Отдел продаж",
       "crm": "CRM и каналы связи с клиентами",
-      "development": "Разработка ПО",
       "softwareFactory": "Software Factory",
       "projectManagement": "Управление проектами",
       "localAi": "Собственные модели ИИ",

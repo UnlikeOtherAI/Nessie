@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Apie klaidą pranešama pirmadienį. Kas nors užduotį parašo antradienį, kūrėjas ją pasiima ketvirtadienį, peržiūra laukia iki kitos savaitės, o paskui niekas neatidaro veikiančios svetainės patikrinti, ar pataisa pasiekė vartotojus. Kodas užtruko valandą. Visa kita buvo laukimas ir perdavimas iš rankų į rankas.",
-    "Nessie programinės įrangos gamykla visą šį kelią nustato vieną kartą. Jūs parašote užduotį ir nurodote, kaip sužinosite, kad ji atlikta. Agentai rašo pakeitimą jūsų komandai priklausančiuose kompiuteriuose, jį sukuria, peržiūri, išbando ir grįžta pas jus dėl sprendimų, kurie priklauso jums. Šis puslapis parodo, kaip gamyklą surinkti: nuo tuščio projekto iki patikrinto leidimo."
+    "Programinės įrangos gamykla – tai iš agentų sudaryta kūrimo komanda. Jūs nurodote, ką norite sukurti. CTO – jūsų sukurtas agentas – paverčia tai užduotimis ir perduoda jas savo komandai: vienas agentas rašo kodą, kitas jį peržiūri, o trečias testuoja. Jie dirba jūsų kompiuteriuose ir atneša rezultatą, kurį galite patvirtinti.",
+    "Kartu jie perima apie 90% visko, ką kūrimo komanda nuveikia per savaitę: užduočių rašymą, kodavimą, peržiūrą, testavimą, nepavykusių patikrų sekimą ir įsitikinimą, kad taisymas tikrai pasiekia veikiančią svetainę. Užduotis nebelaukia, kol programuotojas turės laiko."
   ],
+  "flow": {
+    "label": "Nuo plano iki peržiūrėto kodo",
+    "you": "Jūs",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Planas",
+        "text": "Jūs aprašote darbą."
+      },
+      {
+        "title": "Užduotys",
+        "text": "CTO jas surašo lentoje."
+      },
+      {
+        "title": "Sesija",
+        "text": "Claude Code ar Codex dirba jūsų kompiuteryje."
+      },
+      {
+        "title": "Patvirtinimas",
+        "text": "Į jo klausimus atsakote T3 Code arba Dev."
+      },
+      {
+        "title": "Peržiūra",
+        "text": "Jūs patikrinate rezultatą."
+      }
+    ]
+  },
+  "people": {
+    "title": "Jūsų programuotojai atlieka kūrybinį darbą",
+    "text": [
+      "Jūsų kūrimo komanda pasilieka dalį, kuriai reikia žmonių: kaip spręsti problemą, koks sprendimas tinkamas ir kuo turi tapti produktas. Be to, jie vadovauja agentams ir moko juos, kaip daromi dalykai jūsų įmonėje.",
+      "Kai agentas ką nors padaro neteisingai, programuotojas tai pasako paprastais žodžiais, kaip pasakytų naujam kolegai. Agentas įsimena pataisymą ir nuo tol dirba taip, kad ta pati klaida nepasikartotų."
+    ]
+  },
+  "build": {
+    "title": "Kaip tai susiję",
+    "text": [
+      "Šeši elementai sudaro vieną kelią nuo idėjos iki patikrinto leidimo. Likusioje šio puslapio dalyje parodyta, kaip juos nustatyti."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Schema: Jūs viršuje, rodyklė žemyn į Užduotis. Projektas veda į Užduotis, Užduotys – į Darbo eigą, o Darbo eiga – į Agentus. Agentai ir Modeliai abu veda į Kompiuterius, o iš Kompiuterių rodyklė grįžta aukštyn į Užduotis.",

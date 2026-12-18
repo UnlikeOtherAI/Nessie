@@ -207,15 +207,10 @@
       "title": "Documentos partilhados onde os agentes podem trabalhar",
       "summary": "Um espaço para documentos, spreadsheets e ficheiros da equipa, onde os agentes leem e escrevem consigo segundo as mesmas regras de acesso."
     },
-    "development": {
-      "navLabel": "Desenvolvimento de software",
-      "title": "Desenvolvimento de software com um agente CTO e os seus próprios computadores",
-      "summary": "Um agente cria os tickets e desenvolve-os nas suas máquinas com o T3 Code ou o Nessie Computer, e o Dev acompanha cada ticket, primeiro os que precisam de si."
-    },
     "softwareFactory": {
       "navLabel": "Fábrica de software",
-      "title": "Como funciona uma fábrica de software",
-      "summary": "Configure um projeto para que um ticket seja escrito, compilado, revisto, testado e verificado no site em produção, com você a tomar as decisões. Uma visita passo a passo, de um projeto vazio a uma versão concluída."
+      "title": "Fábrica de software",
+      "summary": "Um agente CTO e a sua equipa assumem cerca de 90 % do trabalho da sua equipa de desenvolvimento. Os seus programadores fazem a parte criativa e ensinam aos agentes como quer que as coisas sejam feitas."
     },
     "softwareFactoryGuide": {
       "navLabel": "Fábrica de software",

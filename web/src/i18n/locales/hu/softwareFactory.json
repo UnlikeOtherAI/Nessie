@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Hétfőn jelentenek egy hibát. Kedden valaki megírja a jegyet, csütörtökön egy fejlesztő felveszi, az átnézés a következő hétig vár, utána pedig senki sem nyitja meg az élő oldalt, hogy ellenőrizze, megérkezett-e a javítás. A kód egy óra alatt elkészült. A többi várakozás és átadás volt.",
-    "A Nessie-ben a Software Factory egyszer felállítja ezt az egész útvonalat. Ön megírja a jegyet, és megmondja, miből fogja tudni, hogy kész. Ügynökök írják meg a változtatást a csapata gépein, megépítik, átnézik, tesztelik, és visszajönnek Önhöz azokban a döntésekben, amelyek az Önéi. Ez az oldal megmutatja, hogyan állíthat fel egyet az üres projekttől az ellenőrzött kiadásig."
+    "A Software Factory ügynökökből álló fejlesztőcsapat. Ön megmondja, mit szeretne megépíteni. A CTO, az Ön által létrehozott ügynök, ezt jegyekre bontja, és átadja a saját csapatának: az egyik ügynök megírja a kódot, a másik átnézi, a harmadik pedig tesztel. Az ügynökök az Ön gépein dolgoznak, és egy eredménnyel térnek vissza, amelyet jóváhagyhat.",
+    "Együtt átveszik a fejlesztőcsapat egész heti munkájának körülbelül 90%-át: a jegyek megírását, a kódolást, az átnézést, a tesztelést, a sikertelen ellenőrzések utánajárását, és annak biztosítását, hogy a javítás valóban eljusson az éles oldalra. A jegy már nem vár addig, amíg egy fejlesztőnek lesz rá ideje."
   ],
+  "flow": {
+    "label": "A tervtől az ellenőrzött kódig",
+    "you": "Ön",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Terv",
+        "text": "Ön leírja a munkát."
+      },
+      {
+        "title": "Jegyek",
+        "text": "A CTO felírja őket a táblára."
+      },
+      {
+        "title": "Munkamenet",
+        "text": "A Claude Code vagy a Codex az Ön számítógépén dolgozik."
+      },
+      {
+        "title": "Jóváhagyás",
+        "text": "A kérdéseire a T3 Code-ban vagy a Devben válaszol."
+      },
+      {
+        "title": "Ellenőrzés",
+        "text": "Ön átnézi az eredményt."
+      }
+    ]
+  },
+  "people": {
+    "title": "Az Ön fejlesztői végzik a kreatív munkát",
+    "text": [
+      "A fejlesztőcsapat megtartja azt a részt, amelyhez emberekre van szükség: hogyan közelítsenek meg egy problémát, melyik megoldás a helyes, és mivé váljon a termék. Ezen túl irányítják az ügynököket, és megtanítják nekik, hogyan mennek a dolgok a cégnél.",
+      "Ha egy ügynök valamit rosszul csinál, a fejlesztő egyszerű szavakkal megmondja neki, ahogyan egy új kollégának mondaná. Az ügynök megjegyzi a javítást, és attól kezdve úgy dolgozik, hogy ugyanaz a hiba ne ismétlődjön meg."
+    ]
+  },
+  "build": {
+    "title": "Hogyan illeszkedik össze",
+    "text": [
+      "Hat rész alkot egy utat az ötlettől az ellenőrzött kiadásig. Az oldal többi része megmutatja, hogyan állítsa be őket."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Ábra: Ön fent, nyíl vezet lefelé a Jegyekhez. A Projekt a Jegyekhez vezet, a Jegyek a Munkafolyamathoz, a Munkafolyamat az Ügynökökhöz. Az Ügynökök és a Modellek is a Gépekhez vezetnek, a Gépekről pedig nyíl mutat vissza a Jegyekhez.",

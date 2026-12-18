@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM dan kanal pelanggan"
         },
-        "development": {
-          "label": "Pengembangan perangkat lunak"
-        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -146,7 +143,6 @@
       "title": "Solusi",
       "sales": "Departemen penjualan",
       "crm": "CRM dan kanal pelanggan",
-      "development": "Pengembangan perangkat lunak",
       "softwareFactory": "Software Factory",
       "projectManagement": "Manajemen proyek",
       "localAi": "Model AI milik sendiri",

@@ -207,15 +207,10 @@
       "title": "Gedeelde documenten waarin je agents kunnen werken",
       "summary": "Eén plek voor documenten, spreadsheets en bestanden van je team. Agents lezen en schrijven ernaast onder dezelfde toegangsregels."
     },
-    "development": {
-      "navLabel": "Softwareontwikkeling",
-      "title": "Softwareontwikkeling met een CTO-agent en je eigen computers",
-      "summary": "Een agent schrijft de tickets en ontwikkelt ze op je eigen machines via T3 Code of Nessie Computer, en Dev volgt elk ticket, met die op jou wachten eerst."
-    },
     "softwareFactory": {
       "navLabel": "Softwarefabriek",
-      "title": "Hoe een softwarefabriek werkt",
-      "summary": "Zet een project zo op dat een ticket wordt geschreven, gebouwd, gereviewd, getest en op de live-site gecontroleerd, met jou aan het roer voor de beslissingen. Een stap-voor-stap rondleiding van een leeg project tot een afgeronde release."
+      "title": "Softwarefabriek",
+      "summary": "Een CTO-agent en zijn team nemen ongeveer 90% van het werk van je ontwikkelteam over. Je ontwikkelaars doen het creatieve deel en leren de agents hoe jij het wilt."
     },
     "softwareFactoryGuide": {
       "navLabel": "Softwarefabriek",

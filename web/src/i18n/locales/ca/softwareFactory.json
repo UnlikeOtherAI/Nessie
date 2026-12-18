@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Un dilluns s’informa d’un error. Algú escriu el tiquet el dimarts, un desenvolupador l’agafa el dijous, la revisió espera la setmana següent i, després, ningú no obre el lloc en viu per comprovar que la correcció ha arribat. El codi va trigar una hora. La resta va ser esperar i passar la feina de mà en mà.",
-    "Una fàbrica de programari a Nessie prepara tot aquest camí una sola vegada. Tu escrius el tiquet i dius com sabràs que està acabat. Els agents escriuen el canvi en ordinadors que controla el teu equip, el compilen, el revisen, el proven i tornen a tu per a les decisions que són teves. Aquesta pàgina mostra com muntar-ne una, des d’un projecte buit fins a una publicació comprovada."
+    "Una fàbrica de programari és un equip de desenvolupament format per agents. Tu dius què vols construir. El CTO, un agent que crees tu, ho converteix en tiquets i els lliura al seu propi equip: un agent escriu el codi, un altre el revisa i un tercer el prova. Treballen als teus ordinadors i et porten un resultat per aprovar.",
+    "Junts assumeixen aproximadament el 90 % del que fa un equip de desenvolupament durant la setmana: escriure tiquets, programar, revisar, provar, perseguir les comprovacions que fallen i assegurar-se que la correcció arriba de veritat al lloc en viu. Un tiquet ja no espera que un desenvolupador tingui temps."
   ],
+  "flow": {
+    "label": "Del pla al codi revisat",
+    "you": "Tu",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Pla",
+        "text": "Tu descrius la feina."
+      },
+      {
+        "title": "Tiquets",
+        "text": "El CTO els escriu al tauler."
+      },
+      {
+        "title": "Sessió",
+        "text": "Claude Code o Codex treballa al teu ordinador."
+      },
+      {
+        "title": "Aprovació",
+        "text": "Respons les seves preguntes a T3 Code o a Dev."
+      },
+      {
+        "title": "Revisió",
+        "text": "Tu comproves el resultat."
+      }
+    ]
+  },
+  "people": {
+    "title": "Els teus desenvolupadors fan la feina creativa",
+    "text": [
+      "El teu equip de desenvolupament es queda la part que necessita persones: com abordar un problema, quina solució és la correcta i què ha de ser el producte. A més, guia els agents i els ensenya com es fan les coses a la teva empresa.",
+      "Quan un agent s’equivoca, un desenvolupador li ho diu amb paraules senzilles, com ho diria a un company nou. L’agent recorda la correcció i treballa d’aquesta manera a partir d’aleshores, perquè no es torni a repetir el mateix error."
+    ]
+  },
+  "build": {
+    "title": "Com encaixa tot",
+    "text": [
+      "Sis parts formen un camí des d’una idea fins a una versió verificada. La resta d’aquesta pàgina mostra com configurar-les."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagrama: a dalt, Tu, amb una fletxa cap avall a Tiquets. Projecte porta a Tiquets, Tiquets a Flux de treball i Flux de treball a Agents. Agents i Models porten tots dos a Ordinadors, i una fletxa va d’Ordinadors cap amunt, de tornada a Tiquets.",

@@ -7,7 +7,6 @@ import { DocFigure } from './doc-media'
 import { FactoryLink } from './factory-link'
 
 const tags = linkTags({
-  article: '/development',
   boardSources: '/docs/board-sources',
   computers: '/docs/executors',
   dev: '/docs/dev',

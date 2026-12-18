@@ -220,7 +220,7 @@
       "<strong>Hvert team står alene.</strong> En computer forbundet til ét team dukker aldrig op i et andet, heller ikke for den samme person.",
       "<strong>Overvågning starter ikke noget.</strong> Åbn sessionen for at kontrollere dens status. Hvis computeren ikke svarer, skal du vente på, at den forbinder igen, før du sender input. Brug <strong>Luk</strong>, hvis sessionen tilbyder det, og du vil afslutte sessionen."
     ],
-    "more": "Om at følge tickets, maskiner og T3 Code, se <dev>Dev</dev>. Om hvordan Nessie Computer holder en maskine sikker, se <computers>Nessie Computer</computers>. For at installere den, se <setup>Opsæt Nessie Computer</setup>. For det større billede, læs <article>Softwareudvikling med Nessie</article>."
+    "more": "Om at følge tickets, maskiner og T3 Code, se <dev>Dev</dev>. Om hvordan Nessie Computer holder en maskine sikker, se <computers>Nessie Computer</computers>. For at installere den, se <setup>Opsæt Nessie Computer</setup>."
   },
   "figures": {
     "session": {

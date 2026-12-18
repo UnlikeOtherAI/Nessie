@@ -27,8 +27,7 @@ Sales:
 
 Development:
 
-- [Software development](https://nessie.works/development): a CTO agent writes the tickets and builds them on the team's own computers with Claude Code or Codex; a person answers every coding session.
-- [Software Factory](https://nessie.works/software-factory): how a project, tickets with Evals, a workflow, agents, models and the team's own computers take a ticket from assignment to a checked release, with a person approving it. Setup guide: https://nessie.works/docs/software-factory.
+- [Software Factory](https://nessie.works/software-factory): a CTO agent and its team of coding agents do most of a development team's work on the team's own computers, while the developers decide how problems should be solved and teach the agents. How a project, tickets with Evals, a workflow, agents, models and the team's own computers take a ticket from assignment to a checked release, with a person approving it. Setup guide: https://nessie.works/docs/software-factory.
 - [Project management](https://nessie.works/project-management): boards and tickets where people and agents work side by side; GitHub, Jira, Linear and Trello can be connected.
 - [Your own AI models](https://nessie.works/local-ai): Nessie Computer runs agents on a Codex or Claude Code plan the team already pays for, or on a model it hosts.
 

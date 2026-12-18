@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Un bug este raportat luni. Tichetul este scris marți, un dezvoltator îl preia joi, revizuirea așteaptă până în săptămâna următoare, iar după aceea nimeni nu verifică site-ul live ca să vadă dacă remedierea a ajuns. Codul a luat o oră. Restul a fost așteptare și predări de la unul la altul.",
-    "O Fabrică de software în Nessie configurează o singură dată întregul traseu. Dumneavoastră scrieți tichetul și spuneți cum veți ști că este gata. Agenții scriu modificarea pe computerele pe care le deține echipa dumneavoastră, o compilează, o revizuiesc, o testează și revin la dumneavoastră pentru deciziile care vă aparțin. Această pagină arată cum să puneți una la punct, de la un proiect gol până la o lansare verificată."
+    "O fabrica de software este o echipă de dezvoltare formată din agenți. Spuneți ce doriți să construiți. CTO-ul, un agent pe care îl creați dumneavoastră, îl transformă în tichete și le predă propriei echipe: un agent scrie codul, un altul îl revizuiește, iar un al treilea îl testează. Lucrează pe computerele dumneavoastră și vă aduc un rezultat spre aprobare.",
+    "Împreună preiau aproximativ 90% din ceea ce face o echipă de dezvoltare în fiecare săptămână: scriu tichete, programează, revizuiesc, testează, urmăresc verificările eșuate și se asigură că remedierea ajunge chiar pe site-ul live. Un tichet nu mai așteaptă până când un dezvoltator are timp pentru el."
   ],
+  "flow": {
+    "label": "De la un plan la cod revizuit",
+    "you": "Dvs.",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Descrieți lucrarea."
+      },
+      {
+        "title": "Tichete",
+        "text": "CTO le scrie pe panou."
+      },
+      {
+        "title": "Sesiune",
+        "text": "Claude Code sau Codex lucrează pe computerul dvs."
+      },
+      {
+        "title": "Aprobare",
+        "text": "Răspundeți la întrebările lui în T3 Code sau în Dev."
+      },
+      {
+        "title": "Revizuire",
+        "text": "Verificați rezultatul."
+      }
+    ]
+  },
+  "people": {
+    "title": "Dezvoltatorii dumneavoastră fac munca creativă",
+    "text": [
+      "Echipa dumneavoastră de dezvoltare păstrează partea care cere oameni: cum abordați o problemă, care soluție este cea corectă și ce trebuie să devină produsul. Pe lângă asta, îi ghidează pe agenți și le arată cum se fac lucrurile în compania dumneavoastră.",
+      "Când un agent greșește, un dezvoltator îi spune asta în cuvinte simple, așa cum i-ar spune unui coleg nou. Agentul reține corectura și lucrează de atunci în acel fel, astfel încât aceeași greșeală să nu se mai repete."
+    ]
+  },
+  "build": {
+    "title": "Cum se leagă totul",
+    "text": [
+      "Șase părți formează un drum de la o idee până la o versiune verificată. Restul acestei pagini arată cum le configurați."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagramă: dumneavoastră, sus, cu o săgeată în jos către Tichete. Proiect duce la Tichete, Tichete la Flux de lucru și Flux de lucru la Agenți. Agenți și Modele duc amândouă la Computere, iar o săgeată merge de la Computere înapoi în sus, către Tichete.",

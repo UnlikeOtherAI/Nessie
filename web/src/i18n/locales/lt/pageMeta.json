@@ -207,15 +207,10 @@
       "title": "Bendrinami dokumentai agentų darbui",
       "summary": "Viena vieta komandos dokumentams, spreadsheets ir failams, kur agentai skaito ir rašo kartu su jumis pagal tas pačias prieigos taisykles."
     },
-    "development": {
-      "navLabel": "Programinės įrangos kūrimas",
-      "title": "Programinės įrangos kūrimas su CTO agentu ir jūsų kompiuteriais",
-      "summary": "Agentas rašo užduotis ir kuria jas jūsų mašinose per T3 Code arba Nessie Computer, o Dev seka kiekvieną užduotį, pirmiausia tas, kurioms reikia jūsų."
-    },
     "softwareFactory": {
       "navLabel": "Programinės įrangos gamykla",
-      "title": "Kaip veikia programinės įrangos gamykla",
-      "summary": "Nustatykite projektą taip, kad užduoties darbas būtų parašytas, sukurtas, peržiūrėtas, išbandytas ir patikrintas veikiančioje svetainėje, o sprendimus priimtumėte jūs. Apžvalga žingsnis po žingsnio nuo tuščio projekto iki baigto leidimo."
+      "title": "Programinės įrangos gamykla",
+      "summary": "CTO agentas ir jo komanda perima apie 90% jūsų kūrimo komandos darbo. Jūsų programuotojai atlieka kūrybinę dalį ir moko agentus, kaip norite, kad viskas būtų daroma."
     },
     "softwareFactoryGuide": {
       "navLabel": "Programinės įrangos gamykla",

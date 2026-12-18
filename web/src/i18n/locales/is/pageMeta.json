@@ -202,15 +202,10 @@
       "title": "Sameiginleg skjöl sem umboðsmenn þínir geta unnið með",
       "summary": "Einn staður fyrir skjöl, spreadsheet og skrár teymisins þar sem umboðsmenn lesa og skrifa með þér samkvæmt sömu aðgangsreglum."
     },
-    "development": {
-      "navLabel": "Hugbúnaðarþróun",
-      "title": "Hugbúnaðarþróun með tæknistjóra-umboðsmanni og eigin tölvum",
-      "summary": "Umboðsmaður skrifar verkmiðana og þróar þá á þínum eigin vélum í gegnum T3 Code eða Nessie Computer, og Dev fylgist með hverjum verkmiða, þeim sem þarfnast þín fyrst."
-    },
     "softwareFactory": {
       "navLabel": "Hugbúnaðarverksmiðja",
-      "title": "Hvernig hugbúnaðarverksmiðja virkar",
-      "summary": "Settu upp verkefni þannig að verkmiði sé skrifaður, smíðaður, yfirfarinn, prófaður og athugaður á lifandi vefnum, þar sem þú tekur ákvarðanirnar. Skref fyrir skref ferð frá tómu verkefni til fullgerðrar útgáfu."
+      "title": "Hugbúnaðarverksmiðja",
+      "summary": "CTO-umboðsmaður og teymi hans taka við um 90% af vinnu þróunarteymisins þíns. Forritarar þínir sinna skapandi hlutanum og kenna umboðsmönnunum hvernig þú vilt hafa hlutina."
     },
     "softwareFactoryGuide": {
       "navLabel": "Hugbúnaðarverksmiðja",

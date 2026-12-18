@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM a zákaznícke kanály"
         },
-        "development": {
-          "label": "Vývoj softvéru"
-        },
         "softwareFactory": {
           "label": "Softvérová fabrika"
         },
@@ -146,7 +143,6 @@
       "title": "Riešenia",
       "sales": "Obchodné oddelenie",
       "crm": "CRM a zákaznícke kanály",
-      "development": "Vývoj softvéru",
       "softwareFactory": "Softvérová fabrika",
       "projectManagement": "Riadenie projektov",
       "localAi": "Vlastné modely AI",

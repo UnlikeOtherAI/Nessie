@@ -17,7 +17,7 @@
     "title": "Vad det är till för",
     "text": [
       "En mjukvarufabrik är ett projekt som är uppsatt så att ett ärende kan gå från en idé till en kontrollerad release utan att någon måste föra vidare det. Ett arbetsflöde startar arbetet, kodsessioner på dina datorer skriver, granskar och testar det, och du bestämmer vid de punkter du valt.",
-      "Den här guiden sätter upp en från början. Varje del har också en egen guide, länkad där du behöver den. För idén bakom den och ett genomarbetat exempel, läs <article>Så fungerar en mjukvarufabrik</article>."
+      "Den här guiden sätter upp en från början. Varje del har också en egen guide, länkad där du behöver den. Om vad den gör för ditt team och ett genomarbetat exempel, läs <article>Mjukvarufabrik</article>."
     ]
   },
   "where": {

@@ -220,7 +220,7 @@
       "<strong>Fiecare echipă este separată.</strong> Un computer conectat la o echipă nu apare niciodată în alta, nici măcar pentru aceeași persoană.",
       "<strong>Vizionarea nu pornește nimic.</strong> Deschideți sesiunea pentru a verifica starea acesteia. Dacă computerul nu răspunde, așteptați să se reconecteze înainte de a trimite intrarea. Utilizați <strong>Close</strong> dacă sesiunea o oferă și doriți să încheiați sesiunea."
     ],
-    "more": "Pentru urmărirea tichetelor, mașini și T3 Code, vedeți <dev>Dev</dev>. Pentru cum păstrează Nessie Computer în siguranță o mașină, vedeți <computers>Nessie Computer</computers>. Pentru instalare, vedeți <setup>Configurarea Nessie Computer</setup>. Pentru imaginea de ansamblu, citiți <article>Dezvoltarea de software cu Nessie</article>."
+    "more": "Pentru urmărirea tichetelor, mașini și T3 Code, vedeți <dev>Dev</dev>. Pentru cum păstrează Nessie Computer în siguranță o mașină, vedeți <computers>Nessie Computer</computers>. Pentru instalare, vedeți <setup>Configurarea Nessie Computer</setup>."
   },
   "figures": {
     "session": {

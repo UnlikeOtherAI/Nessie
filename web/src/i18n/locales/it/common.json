@@ -65,9 +65,6 @@
         "teamFinance": {
           "label": "Finanze del team"
         },
-        "development": {
-          "label": "Sviluppo software"
-        },
         "softwareFactory": {
           "label": "Fabbrica software"
         },
@@ -147,7 +144,6 @@
       "sales": "Reparto vendite",
       "crm": "CRM e canali con i clienti",
       "teamFinance": "Finanze del team",
-      "development": "Sviluppo software",
       "softwareFactory": "Fabbrica software",
       "projectManagement": "Gestione dei progetti",
       "localAi": "Modelli di IA propri",

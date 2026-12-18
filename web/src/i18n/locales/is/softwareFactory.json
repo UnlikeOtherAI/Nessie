@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Villa er tilkynnt á mánudegi. Einhver skrifar verkmiðann á þriðjudegi, forritari tekur hann upp á fimmtudegi, yfirferðin bíður þar til í næstu viku, og enginn skoðar lifandi vefinn á eftir til að athuga hvort lagfæringin hafi skilað sér. Kóðinn tók klukkutíma. Afgangurinn var bið og afhending.",
-    "Hugbúnaðarverksmiðja í Nessie setur upp alla þessa leið einu sinni. Þú skrifar verkmiðann og segir til um hvernig þú veist að hann sé búinn. Umboðsmenn skrifa breytinguna á tölvum sem teymið þitt á, byggja hana, yfirfara hana, prófa hana og koma aftur til þín vegna ákvarðana sem eru þínar. Þessi síða sýnir hvernig þú setur slíka verksmiðju upp, frá tómu verkefni til yfirfarinnar útgáfu."
+    "Hugbúnaðarverksmiðja er þróunarteymi úr umboðsmönnum. Þú segir hvað á að smíða. CTO, umboðsmaður sem þú býrð til, breytir því í verkmiða og afhendir þá eigin teymi sínu: einn umboðsmaður skrifar kóðann, annar yfirfer hann og sá þriðji prófar hann. Þeir vinna á tölvunum þínum og skila niðurstöðu sem þú samþykkir.",
+    "Saman taka þeir yfir um 90% af því sem þróunarteymi gerir alla vikuna: skrifa verkmiða, forrita, yfirfara, prófa, elta uppi misheppnaðar prófanir og tryggja að lagfæringin hafi raunverulega ratað á lifandi vefinn. Verkmiði bíður ekki lengur eftir að forritari hafi tíma fyrir hann."
   ],
+  "flow": {
+    "label": "Frá áætlun til yfirfarins kóða",
+    "you": "Þú",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Áætlun",
+        "text": "Þú lýsir verkinu."
+      },
+      {
+        "title": "Verkmiðar",
+        "text": "CTO skrifar þá á borðið."
+      },
+      {
+        "title": "Lota",
+        "text": "Claude Code eða Codex vinnur á tölvunni þinni."
+      },
+      {
+        "title": "Samþykki",
+        "text": "Þú svarar spurningum þess í T3 Code eða Dev."
+      },
+      {
+        "title": "Yfirferð",
+        "text": "Þú ferð yfir niðurstöðuna."
+      }
+    ]
+  },
+  "people": {
+    "title": "Forritarar þínir sinna skapandi vinnunni",
+    "text": [
+      "Þróunarteymið þitt heldur þeim hluta sem krefst fólks: hvernig nálgast á vandamál, hvaða lausn er sú rétta og hvað varan á að verða. Auk þess leiðbeina þeir umboðsmönnunum og kenna þeim hvernig hlutirnir eru gerðir í fyrirtækinu þínu.",
+      "Þegar umboðsmaður gerir eitthvað rangt segir forritari honum það einu sinni, með einföldum orðum, eins og hann myndi segja nýjum samstarfsmanni. Umboðsmaðurinn man leiðréttinguna og vinnur þannig upp frá því, svo sömu mistökin endurtaka sig ekki."
+    ]
+  },
+  "build": {
+    "title": "Hvernig þetta hangir saman",
+    "text": [
+      "Sex hlutar mynda eina leið frá hugmynd að staðfestri útgáfu. Restin af þessari síðu sýnir hvernig þú setur þá upp."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Mynd: Þú efst, með ör niður að Verkmiðar. Verkefni vísar á Verkmiðar, Verkmiðar á Verkflæði og Verkflæði á Umboðsmenn. Umboðsmenn og Líkön vísa bæði á Tölvur, og ör liggur frá Tölvum aftur upp að Verkmiðar.",

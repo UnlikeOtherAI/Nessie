@@ -220,7 +220,7 @@
       "<strong>Çdo ekip qëndron vetë.</strong> Një kompjuter i lidhur me një ekip nuk shfaqet kurrë në një tjetër, edhe për të njëjtin person.",
       "<strong>Shikimi nuk nis asgjë.</strong> Hapni seancën për të kontrolluar statusin. Nëse kompjuteri nuk përgjigjet, prisni të rilidhet para se të dërgoni të dhëna. Përdorni <strong>Mbyll</strong> nëse seanca e ofron dhe dëshironi ta përfundoni."
     ],
-    "more": "Për ndjekjen e biletave, makinave dhe T3 Code, shihni <dev>Dev</dev>. Si e mban Nessie Computer një makinë të sigurt, shihni <computers>Nessie Computer</computers>. Për instalimin, shihni <setup>Konfiguroni Nessie Computer</setup>. Për pamjen e plotë, lexoni <article>Zhvillimi i softuerit me Nessie</article>."
+    "more": "Për ndjekjen e biletave, makinave dhe T3 Code, shihni <dev>Dev</dev>. Si e mban Nessie Computer një makinë të sigurt, shihni <computers>Nessie Computer</computers>. Për instalimin, shihni <setup>Konfiguroni Nessie Computer</setup>."
   },
   "figures": {
     "session": {

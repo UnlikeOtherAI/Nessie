@@ -202,15 +202,10 @@
       "title": "Dokumen bersama untuk dikerjakan agen Anda",
       "summary": "Satukan dokumen, spreadsheet, dan berkas tim agar agen dapat membaca dan menulis bersama Anda dengan aturan akses yang sama."
     },
-    "development": {
-      "navLabel": "Pengembangan perangkat lunak",
-      "title": "Pengembangan perangkat lunak dengan agen CTO dan komputer Anda",
-      "summary": "Agen menulis tiket dan mengembangkannya di mesin Anda sendiri lewat T3 Code atau Nessie Computer, dan Dev mengikuti setiap tiket, dengan yang memerlukan Anda di urutan pertama."
-    },
     "softwareFactory": {
       "navLabel": "Software Factory",
-      "title": "Cara kerja Software Factory",
-      "summary": "Siapkan sebuah proyek agar tiket ditulis, dibangun, ditinjau, diuji, dan diperiksa di situs live, dengan Anda yang membuat keputusan. Tur langkah demi langkah dari proyek kosong sampai rilis yang selesai."
+      "title": "Software Factory",
+      "summary": "Agen CTO dan timnya mengambil alih sekitar 90% pekerjaan tim pengembang Anda. Pengembang Anda mengerjakan bagian yang kreatif dan mengajari agen cara Anda ingin segala sesuatu dikerjakan."
     },
     "softwareFactoryGuide": {
       "navLabel": "Software Factory",

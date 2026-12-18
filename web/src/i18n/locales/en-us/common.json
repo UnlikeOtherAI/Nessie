@@ -65,9 +65,6 @@
         "teamFinance": {
           "label": "Team finance"
         },
-        "development": {
-          "label": "Software development"
-        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -147,7 +144,6 @@
       "sales": "Sales department",
       "crm": "CRM and customer channels",
       "teamFinance": "Team finance",
-      "development": "Software development",
       "softwareFactory": "Software Factory",
       "projectManagement": "Project management",
       "localAi": "Your own AI models",

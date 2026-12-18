@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM ve müşteri kanalları"
         },
-        "development": {
-          "label": "Yazılım geliştirme"
-        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -146,7 +143,6 @@
       "title": "Çözümler",
       "sales": "Satış departmanı",
       "crm": "CRM ve müşteri kanalları",
-      "development": "Yazılım geliştirme",
       "softwareFactory": "Software Factory",
       "projectManagement": "Proje yönetimi",
       "localAi": "Kendi yapay zekâ modelleriniz",

@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM 与客户渠道"
         },
-        "development": {
-          "label": "软件开发"
-        },
         "softwareFactory": {
           "label": "软件工厂"
         },
@@ -146,7 +143,6 @@
       "title": "解决方案",
       "sales": "销售部门",
       "crm": "CRM 与客户渠道",
-      "development": "软件开发",
       "softwareFactory": "软件工厂",
       "projectManagement": "项目管理",
       "localAi": "自有 AI 模型",

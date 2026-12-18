@@ -17,7 +17,7 @@
     "title": "À quoi il sert",
     "text": [
       "Un atelier logiciel est un projet configuré pour qu’un ticket aille d’une idée à une version vérifiée sans que quelqu’un ait à le faire passer de main en main. Un flux de travail lance le travail, des sessions de programmation sur vos ordinateurs rédigent, relisent et testent la modification, et vous décidez aux étapes que vous avez choisies.",
-      "Ce guide en met un en place depuis le début. Chaque élément a aussi son propre guide, lié aux endroits où vous en avez besoin. Pour l’idée générale et un exemple détaillé, lisez <article>Comment fonctionne un atelier logiciel</article>."
+      "Ce guide en met un en place depuis le début. Chaque élément a aussi son propre guide, lié aux endroits où vous en avez besoin. Pour ce qu’il apporte à votre équipe et un exemple détaillé, lisez <article>Atelier logiciel</article>."
     ]
   },
   "where": {

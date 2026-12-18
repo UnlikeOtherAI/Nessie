@@ -207,15 +207,10 @@
       "title": "Zajednički dokumenti u kojima mogu raditi vaši agenti",
       "summary": "Jedno mjesto za timske dokumente, spreadsheeti i datoteke, gdje agenti čitaju i pišu uz vas prema istim pravilima pristupa."
     },
-    "development": {
-      "navLabel": "Razvoj softvera",
-      "title": "Razvoj softvera uz CTO agenta i vlastite računaloe",
-      "summary": "Agent piše zadatke i razvija ih na vašim strojevima preko T3 Codea ili Nessie Computera, a Dev prati svaki zadatak, prve one koji trebaju vas."
-    },
     "softwareFactory": {
       "navLabel": "Softverska tvornica",
-      "title": "Kako radi softverska tvornica",
-      "summary": "Postavite projekt tako da se zadatak napiše, izgradi, pregleda, testira i provjeri na živoj stranici, a vi donosite odluke. Vodič korak po korak od praznog projekta do gotovog izdanja."
+      "title": "Softverska tvornica",
+      "summary": "Agent CTO i njegov tim preuzimaju oko 90 % posla vašeg razvojnog tima. Vaši programeri rade kreativni dio i uče agente kako želite da se stvari rade."
     },
     "softwareFactoryGuide": {
       "navLabel": "Softverska tvornica",

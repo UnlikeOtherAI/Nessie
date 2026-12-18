@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM ja kliendikanalid"
         },
-        "development": {
-          "label": "Tarkvaraarendus"
-        },
         "softwareFactory": {
           "label": "Tarkvaratehas"
         },
@@ -146,7 +143,6 @@
       "title": "Lahendused",
       "sales": "Müügiosakond",
       "crm": "CRM ja kliendikanalid",
-      "development": "Tarkvaraarendus",
       "softwareFactory": "Tarkvaratehas",
       "projectManagement": "Projektijuhtimine",
       "localAi": "Oma tehisintellekti mudelid",

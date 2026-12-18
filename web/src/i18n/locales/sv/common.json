@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM och kundkanaler"
         },
-        "development": {
-          "label": "Mjukvaruutveckling"
-        },
         "softwareFactory": {
           "label": "Mjukvarufabrik"
         },
@@ -146,7 +143,6 @@
       "title": "Lösningar",
       "sales": "Säljavdelning",
       "crm": "CRM och kundkanaler",
-      "development": "Mjukvaruutveckling",
       "softwareFactory": "Mjukvarufabrik",
       "projectManagement": "Projektledning",
       "localAi": "Egna AI-modeller",

@@ -207,15 +207,10 @@
       "title": "Gemeinsame Dokumente für die Arbeit Ihrer Agenten",
       "summary": "Ein gemeinsamer Ort für Dokumente, Spreadsheets und Dateien Ihres Teams. Agenten lesen und schreiben dort unter denselben Zugriffsregeln wie Sie."
     },
-    "development": {
-      "navLabel": "Softwareentwicklung",
-      "title": "Softwareentwicklung mit CTO-Agent und eigenen Computern",
-      "summary": "Ein Agent schreibt die Tickets und entwickelt sie über T3 Code oder Nessie Computer auf Ihren Rechnern, und Dev verfolgt jedes Ticket – die, die auf Sie warten, zuerst."
-    },
     "softwareFactory": {
       "navLabel": "Softwarefabrik",
-      "title": "So funktioniert eine Softwarefabrik",
-      "summary": "Richten Sie ein Projekt so ein, dass ein Ticket geschrieben, gebaut, geprüft, getestet und auf der Live-Seite kontrolliert wird, und Sie treffen die Entscheidungen. Eine Schritt-für-Schritt-Führung vom leeren Projekt bis zu einer fertigen Veröffentlichung."
+      "title": "Softwarefabrik",
+      "summary": "Ein CTO-Agent und sein Team übernehmen rund 90 % der Arbeit Ihres Entwicklungsteams. Ihre Entwickler machen den kreativen Teil und bringen den Agenten bei, wie Sie Dinge umgesetzt haben möchten."
     },
     "softwareFactoryGuide": {
       "navLabel": "Softwarefabrik",

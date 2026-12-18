@@ -207,15 +207,10 @@
       "title": "Zdieľané dokumenty na spoluprácu s agentmi",
       "summary": "Jedno miesto pre tímové dokumenty, spreadsheety a súbory, kde agenti čítajú aj píšu popri vás podľa rovnakých pravidiel prístupu."
     },
-    "development": {
-      "navLabel": "Vývoj softvéru",
-      "title": "Vývoj softvéru s agentom CTO a vlastnými počítačmi",
-      "summary": "Agent napíše tikety a vyvíja ich na vašich vlastných strojoch cez T3 Code alebo Nessie Computer a Dev sleduje každý tiket, ako prvé tie, ktoré potrebujú vás."
-    },
     "softwareFactory": {
       "navLabel": "Softvérová fabrika",
-      "title": "Ako funguje softvérová fabrika",
-      "summary": "Nastavte projekt tak, aby sa tiket napísal, zostavil, skontroloval, otestoval a overil na živom webe, pričom rozhodnutia robíte vy. Krok za krokom od prázdneho projektu po hotové vydanie."
+      "title": "Softvérová fabrika",
+      "summary": "Agent CTO a jeho tím prevezmú asi 90 % práce vášho vývojového tímu. Vaši vývojári robia tvorivú časť a agentom vysvetľujú, ako chcete, aby sa veci robili."
     },
     "softwareFactoryGuide": {
       "navLabel": "Softvérová fabrika",

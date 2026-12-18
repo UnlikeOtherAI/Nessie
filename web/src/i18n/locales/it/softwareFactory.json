@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Un bug viene segnalato lunedì. Il ticket viene scritto martedì, uno sviluppatore lo prende giovedì, la revisione aspetta la settimana successiva e nessuno controlla poi il sito online per verificare che la correzione sia arrivata. Il codice ha richiesto un’ora. Il resto è stato attesa e passaggi di consegne.",
-    "Con una Fabbrica software in Nessie imposti una sola volta l’intero percorso. Tu scrivi il ticket e indichi come saprai che è completato. Gli agenti scrivono la modifica sui computer di proprietà del tuo team, la compilano, la rivedono, la testano e tornano da te per le decisioni che spettano a te. Questa pagina mostra come mettere in piedi una Fabbrica software, dal progetto vuoto a un rilascio verificato."
+    "Una fabbrica software è un team di sviluppo fatto di agenti. Tu dici cosa vuoi costruire. Il CTO, un agente che crei tu, lo trasforma in ticket e li affida al proprio team: un agente scrive il codice, un altro lo revisiona e un terzo lo testa. Lavorano sui tuoi computer e ti portano un risultato da approvare.",
+    "Insieme si fanno carico di circa il 90% di ciò che un team di sviluppo fa durante la settimana: scrivere ticket, programmare, revisionare, testare, inseguire i controlli falliti e verificare che la correzione sia davvero arrivata al sito online. Un ticket non aspetta più che uno sviluppatore abbia tempo."
   ],
+  "flow": {
+    "label": "Da un piano al codice rivisto",
+    "you": "Tu",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Piano",
+        "text": "Descrivi il lavoro."
+      },
+      {
+        "title": "Ticket",
+        "text": "Il CTO li scrive sulla bacheca."
+      },
+      {
+        "title": "Sessione",
+        "text": "Claude Code o Codex lavora sul tuo computer."
+      },
+      {
+        "title": "Approvazione",
+        "text": "Rispondi alle sue domande in T3 Code o in Dev."
+      },
+      {
+        "title": "Revisione",
+        "text": "Controlli il risultato."
+      }
+    ]
+  },
+  "people": {
+    "title": "I tuoi sviluppatori fanno il lavoro creativo",
+    "text": [
+      "Il tuo team di sviluppo mantiene la parte che richiede persone: come affrontare un problema, quale soluzione è quella giusta e cosa deve diventare il prodotto. Per il resto guida gli agenti e insegna loro come si fanno le cose nella tua azienda.",
+      "Quando un agente sbaglia, uno sviluppatore glielo dice con parole semplici, come farebbe con un collega nuovo. L’agente ricorda la correzione e da lì in poi lavora in quel modo, così lo stesso errore non si ripete."
+    ]
+  },
+  "build": {
+    "title": "Come si incastra tutto",
+    "text": [
+      "Sei parti formano un percorso che va da un’idea a una versione verificata. Il resto di questa pagina mostra come configurarle."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagramma: in alto tu, con una freccia verso Ticket. Progetto porta a Ticket, Ticket a Flusso di lavoro e Flusso di lavoro ad Agenti. Agenti e Modelli portano entrambi a Computer, e una freccia va da Computer di nuovo su verso Ticket.",

@@ -32,7 +32,6 @@ import {
   ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
 } from './crm-guides'
 import { DashboardsGuidePage } from './dashboards-guide'
-import { DevelopmentPage } from './development'
 import { DevelopmentGuidePage } from './development-guide'
 import { DevGuidePage } from './dev-guide'
 import { DictationPage } from './dictation'
@@ -140,6 +139,15 @@ function solutionArticle(path: string, key: Namespace & keyof Catalogs['pageMeta
   return { Component, copy: pageMetaCopy(key), group: 'solutions', namespaces: [key], path }
 }
 
+/**
+ * Addresses that were published and are now part of another page. Each is
+ * still written in every language, as a page that forwards the visitor and
+ * search engines (`scripts/prerender.mjs`).
+ */
+export const movedPages: readonly { from: string; to: string }[] = [
+  { from: '/development', to: '/software-factory' },
+]
+
 export const pages: Page[] = [
   {
     // The result, for someone deciding whether to talk to us; `/sales` below
@@ -208,7 +216,7 @@ export const pages: Page[] = [
   },
   solutionArticle('/project-management', 'projectManagement', ProjectManagementPage),
   solutionArticle('/shared-documents', 'sharedDocuments', SharedDocumentsPage),
-  solutionArticle('/development', 'development', DevelopmentPage),
+  // The development area's page.
   solutionArticle('/software-factory', 'softwareFactory', SoftwareFactoryPage),
   solutionArticle('/local-ai', 'localAi', LocalAiPage),
   {

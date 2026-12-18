@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Tuairiscítear fabht Dé Luain. Scríobhann duine éigin an ticéad Dé Máirt, glacann forbróir leis Déardaoin, fanann an t-athbhreithniú go dtí an tseachtain dár gcionn, agus ní osclaíonn éinne an suíomh beo ina dhiaidh sin chun a fhíorú gur shroich an deisiú é. Thóg an cód uair an chloig. Bhí an chuid eile ag fanacht agus ag tabhairt ó lámh go lámh.",
-    "Socraíonn Software Factory i Nessie an cosán iomlán sin uair amháin. Scríobhann tusa an ticéad agus deir tú conas a bheidh a fhios agat go bhfuil sé críochnaithe. Scríobhann gníomhairí an t-athrú ar ríomhairí de chuid d’fhoirne, tógann siad é, déanann siad athbhreithniú air, tástálann siad é agus tagann siad ar ais chugatsa le haghaidh na gcinntí atá le déanamh agatsa. Taispeánann an leathanach seo conas ceann a chur le chéile, ó thionscadal folamh go scaoileadh seiceáilte."
+    "Is foireann forbartha de ghníomhairí é Software Factory. Deir tú cad is mian leat a thógáil. Tiontaíonn an CTO, gníomhaire a chruthaíonn tú, é sin ina dticéid agus tugann dá fhoireann féin iad: scríobhann gníomhaire amháin an cód, athbhreithníonn gníomhaire eile é agus tástálann an tríú gníomhaire é. Oibríonn siad ar do ríomhairí agus tugann siad toradh chugat le ceadú.",
+    "Le chéile glacann siad thart ar 90% den obair a dhéanann foireann forbartha i rith na seachtaine: ticéid a scríobh, cód a scríobh, athbhreithniú a dhéanamh, tástáil a dhéanamh, seiceálacha a theip a leanúint, agus a chinntiú go sroicheann an leasú an suíomh beo i ndáiríre. Ní fhanann ticéad a thuilleadh go dtí go mbeidh am ag forbróir dó."
   ],
+  "flow": {
+    "label": "Ó phlean go cód athbhreithnithe",
+    "you": "Tusa",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plean",
+        "text": "Déanann tú cur síos ar an obair."
+      },
+      {
+        "title": "Ticéid",
+        "text": "Scríobhann an CTO ar an gclár iad."
+      },
+      {
+        "title": "Seisiún",
+        "text": "Oibríonn Claude Code nó Codex ar do ríomhaire."
+      },
+      {
+        "title": "Ceadú",
+        "text": "Freagraíonn tú a cheisteanna i T3 Code nó in Dev."
+      },
+      {
+        "title": "Athbhreithniú",
+        "text": "Seiceálann tú an toradh."
+      }
+    ]
+  },
+  "people": {
+    "title": "Déanann do fhorbróirí an obair chruthaitheach",
+    "text": [
+      "Coinníonn do fhoireann forbartha an chuid a theastaíonn daoine uaithi: conas cur chuige i leith fadhb, cé acu is é an réiteach ceart, agus cad is cóir don táirge a bheith. Chomh maith leis sin, treoraíonn siad na gníomhairí agus múineann siad dóibh conas a dhéantar rudaí i do chuideachta.",
+      "Nuair a dhéanann gníomhaire rud éigin mícheart, insíonn forbróir dó, i bhfocail shimplí, mar a déarfadh sé le comhghleacaí nua. Cuimhníonn an gníomhaire ar an gceartú agus oibríonn sé mar sin ón am sin i leith, ionas nach dtarlaíonn an earráid chéanna arís."
+    ]
+  },
+  "build": {
+    "title": "Conas a oibríonn na píosaí le chéile",
+    "text": [
+      "Déanann sé phíosa seo conair amháin ó smaoineamh go dtí scaoileadh seiceáilte. Taispeánann an chuid eile den leathanach seo conas iad a shocrú."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Léaráid: Tusa, ag an mbarr, le saighead síos go Ticéid. Téann Tionscadal go Ticéid, Ticéid go Sreabhadh oibre agus Sreabhadh oibre go Gníomhairí. Téann Gníomhairí agus Múnlaí araon go Ríomhairí, agus téann saighead ó Ríomhairí ar ais suas go Ticéid.",

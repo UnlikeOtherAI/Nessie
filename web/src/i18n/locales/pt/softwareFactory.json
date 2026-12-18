@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Um erro é reportado à segunda-feira. Alguém escreve o ticket na terça, um programador pega nele na quinta, a revisão fica à espera da semana seguinte, e ninguém abre depois o site em produção para confirmar que a correção chegou. O código levou uma hora. O resto foi espera e passagens de mão.",
-    "Uma fábrica de software no Nessie configura esse caminho completo uma única vez. Escreva o ticket e diga como vai saber que está concluído. Os agentes escrevem a alteração em computadores que a sua equipa controla, compilam-na, revêem-na, testam-na e voltam a si para as decisões que são suas. Esta página mostra como montar uma, desde um projeto vazio até uma versão verificada."
+    "Uma fábrica de software é uma equipa de desenvolvimento feita de agentes. Você diz o que quer construir. O CTO, um agente que você cria, transforma isso em tickets e entrega-os à sua própria equipa: um agente escreve o código, outro revê e um terceiro testa. Trabalham nos seus computadores e trazem-lhe um resultado para aprovar.",
+    "Em conjunto, assumem cerca de 90 % do que uma equipa de desenvolvimento faz ao longo da semana: escrever tickets, programar, rever, testar, acompanhar as validações falhadas e garantir que a correção chega mesmo ao site em produção. Um ticket deixa de esperar até que um programador tenha tempo."
   ],
+  "flow": {
+    "label": "De um plano a código revisto",
+    "you": "Você",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plano",
+        "text": "Você descreve o trabalho."
+      },
+      {
+        "title": "Tickets",
+        "text": "O CTO escreve-os no quadro."
+      },
+      {
+        "title": "Sessão",
+        "text": "O Claude Code ou o Codex trabalha no seu computador."
+      },
+      {
+        "title": "Aprovação",
+        "text": "Responde às perguntas dele no T3 Code ou no Dev."
+      },
+      {
+        "title": "Revisão",
+        "text": "Você verifica o resultado."
+      }
+    ]
+  },
+  "people": {
+    "title": "Os seus programadores fazem o trabalho criativo",
+    "text": [
+      "A sua equipa de desenvolvimento mantém a parte que precisa de pessoas: como abordar um problema, qual é a solução certa e o que o produto deve tornar-se. Para além disso, orienta os agentes e ensina-lhes como as coisas se fazem na sua empresa.",
+      "Quando um agente se engana, um programador diz-lho em palavras simples, como diria a um colega novo. O agente retém a correção e passa a trabalhar dessa forma, para que o mesmo erro não volte a acontecer."
+    ]
+  },
+  "build": {
+    "title": "Como tudo se encaixa",
+    "text": [
+      "Seis partes formam um caminho desde uma ideia até uma versão verificada. O resto desta página mostra como as configurar."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagrama: você, no topo, com uma seta para Tickets. Projeto leva a Tickets, Tickets a Fluxo de trabalho e Fluxo de trabalho a Agentes. Agentes e Modelos levam ambos a Computadores, e uma seta sobe de Computadores de volta a Tickets.",

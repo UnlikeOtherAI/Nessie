@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM i kanali komunikacije s kupcima"
         },
-        "development": {
-          "label": "Razvoj softvera"
-        },
         "softwareFactory": {
           "label": "Softverska fabrika"
         },
@@ -146,7 +143,6 @@
       "title": "Rješenja",
       "sales": "Prodajni odjel",
       "crm": "CRM i kanali komunikacije s kupcima",
-      "development": "Razvoj softvera",
       "softwareFactory": "Softverska fabrika",
       "projectManagement": "Upravljanje projektima",
       "localAi": "Vlastiti AI modeli",

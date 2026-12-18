@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Bir hata pazartesi günü bildirilir. Biri görevi salı günü yazar, bir geliştirici perşembe günü üstlenir, inceleme bir sonraki haftaya kalır ve kimse sonradan canlı siteyi açıp düzeltmenin gerçekten ulaşıp ulaşmadığına bakmaz. Kod bir saat sürdü. Geri kalanı beklemek ve işi elden ele devretmekle geçti.",
-    "Nessie’de bir Software Factory bu yolun tamamını bir kez kurar. Görevi siz yazarsınız ve bittiğini nasıl anlayacağınızı söylersiniz. Ajanlar, ekibinizin sahip olduğu bilgisayarlarda değişikliği yazar, derler, inceler, test eder ve sizin vermeniz gereken kararlar için size geri döner. Bu sayfa, boş bir projeden kontrol edilmiş bir sürüme kadar böyle bir yapının nasıl kurulacağını gösterir."
+    "Software Factory, ajanlardan oluşan bir geliştirme ekibidir. Ne yapılmasını istediğinizi söylersiniz. Sizin oluşturduğunuz bir ajan olan CTO bunu görevlere dönüştürür ve kendi ekibine verir: bir ajan kodu yazar, bir diğeri inceler, üçüncüsü test eder. Bilgisayarlarınızda çalışırlar ve onayınıza sunulacak bir sonuç getirirler.",
+    "Birlikte, geliştirme ekibinin bir hafta boyunca yaptığı işin yaklaşık %90’ını üstlenirler: görev yazmak, kodlamak, incelemek, test etmek, başarısız kontrolleri takip etmek ve düzeltmenin gerçekten canlı siteye ulaştığından emin olmak. Bir görev artık bir geliştiricinin zamanı olana kadar beklemez."
   ],
+  "flow": {
+    "label": "Plandan incelenmiş koda",
+    "you": "Siz",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "İşi siz anlatırsınız."
+      },
+      {
+        "title": "Görevler",
+        "text": "CTO bunları panoya yazar."
+      },
+      {
+        "title": "Oturum",
+        "text": "Claude Code veya Codex bilgisayarınızda çalışır."
+      },
+      {
+        "title": "Onay",
+        "text": "Sorularını T3 Code’da ya da Dev’de yanıtlarsınız."
+      },
+      {
+        "title": "İnceleme",
+        "text": "Sonucu siz kontrol edersiniz."
+      }
+    ]
+  },
+  "people": {
+    "title": "Geliştiricileriniz yaratıcı işi yapar",
+    "text": [
+      "Geliştirme ekibiniz, insan gerektiren kısmı elinde tutar: bir soruna nasıl yaklaşılacağı, hangi çözümün doğru olduğu ve ürünün nasıl olması gerektiği. Bunun dışında ajanlara yol gösterir ve şirketinizde işlerin nasıl yapıldığını onlara öğretirler.",
+      "Bir ajan yanlış bir şey yaptığında, bir geliştirici bunu yeni bir meslektaşına söyler gibi, sade bir dille söyler. Ajan düzeltmeyi hatırlar ve bundan sonra öyle çalışır; böylece aynı hata tekrarlanmaz."
+    ]
+  },
+  "build": {
+    "title": "Her şey nasıl bir araya gelir",
+    "text": [
+      "Altı parça, bir fikirden kontrol edilmiş bir sürüme giden tek bir yol oluşturur. Bu sayfanın geri kalanı bunların nasıl kurulacağını gösterir."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diyagram: en üstte Siz, aşağı bir okla Görevler’e bağlısınız. Proje Görevler’e, Görevler İş akışı’na, İş akışı da Ajanlar’a bağlanır. Ajanlar ve Modeller ikisi de Bilgisayarlar’a gider; Bilgisayarlar’dan bir ok yeniden Görevler’e döner.",

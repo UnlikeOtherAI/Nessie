@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Un bug est signalé le lundi. Quelqu’un rédige le ticket le mardi, un développeur le prend le jeudi, la relecture attend la semaine suivante, et personne ne vérifie ensuite sur le site en ligne que le correctif est bien arrivé. Le code a demandé une heure. Le reste a été de l’attente et des passages de relais.",
-    "Un atelier logiciel dans Nessie met en place tout ce parcours une seule fois. Vous rédigez le ticket et indiquez comment vous saurez qu’il est terminé. Les agents écrivent la modification sur des ordinateurs que votre équipe possède, la compilent, la relisent, la testent et reviennent vers vous pour les décisions qui vous reviennent. Cette page montre comment en monter un, d’un projet vide à une version vérifiée."
+    "Un atelier logiciel est une équipe de développement composée d’agents. Vous dites ce que vous voulez construire. Le CTO, un agent que vous créez, le transforme en tickets et les confie à sa propre équipe : un agent écrit le code, un autre le relit et un troisième le teste. Ils travaillent sur vos ordinateurs et vous rapportent un résultat à approuver.",
+    "Ensemble, ils prennent en charge environ 90 % de ce que fait une équipe de développement toute la semaine : rédiger les tickets, coder, relire, tester, relancer les vérifications échouées et s’assurer que la correction arrive bien sur le site en ligne. Un ticket n’attend plus qu’un développeur soit disponible."
   ],
+  "flow": {
+    "label": "Du plan au code relu",
+    "you": "Vous",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Vous décrivez le travail."
+      },
+      {
+        "title": "Tickets",
+        "text": "Le CTO les écrit sur le tableau."
+      },
+      {
+        "title": "Session",
+        "text": "Claude Code ou Codex travaille sur votre ordinateur."
+      },
+      {
+        "title": "Approbation",
+        "text": "Vous répondez à ses questions dans T3 Code ou Dev."
+      },
+      {
+        "title": "Revue",
+        "text": "Vous vérifiez le résultat."
+      }
+    ]
+  },
+  "people": {
+    "title": "Vos développeurs font le travail créatif",
+    "text": [
+      "Votre équipe de développement garde la part qui demande des humains : la manière d’aborder un problème, la bonne solution et ce que le produit doit devenir. Au-delà, elle guide les agents et leur apprend comment les choses se font dans votre entreprise.",
+      "Quand un agent se trompe, un développeur le lui dit en termes simples, comme il le dirait à un nouveau collègue. L’agent retient la correction et travaille ainsi à partir de là, pour que la même erreur ne se reproduise pas."
+    ]
+  },
+  "build": {
+    "title": "Comment tout s’articule",
+    "text": [
+      "Six éléments forment un chemin de l’idée à une version vérifiée. Le reste de cette page montre comment les configurer."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Schéma : vous, en haut, avec une flèche vers Tickets. Projet mène à Tickets, Tickets à Flux de travail et Flux de travail à Agents. Agents et Modèles mènent tous deux à Ordinateurs, et une flèche remonte d’Ordinateurs vers Tickets.",

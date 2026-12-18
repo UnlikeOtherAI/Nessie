@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM és ügyfélcsatornák"
         },
-        "development": {
-          "label": "Szoftverfejlesztés"
-        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -146,7 +143,6 @@
       "title": "Megoldások",
       "sales": "Értékesítési osztály",
       "crm": "CRM és ügyfélcsatornák",
-      "development": "Szoftverfejlesztés",
       "softwareFactory": "Software Factory",
       "projectManagement": "Projektmenedzsment",
       "localAi": "Saját MI-modellek",

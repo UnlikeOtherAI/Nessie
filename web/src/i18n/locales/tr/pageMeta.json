@@ -202,15 +202,10 @@
       "title": "Ajanlarınızın çalışabileceği paylaşılan belgeler",
       "summary": "Aynı erişim kuralları altında ajanların yanınızda okuyup yazabildiği ekip belgeleri, spreadsheet’leri ve dosyaları için tek yer."
     },
-    "development": {
-      "navLabel": "Yazılım geliştirme",
-      "title": "CTO ajanı ve kendi bilgisayarlarınızla yazılım geliştirme",
-      "summary": "Bir ajan görevleri yazar ve T3 Code ya da Nessie Computer ile kendi makinelerinizde geliştirir; Dev her görevi, sizi bekleyenler önde olacak şekilde izler."
-    },
     "softwareFactory": {
       "navLabel": "Software Factory",
-      "title": "Bir Software Factory nasıl çalışır",
-      "summary": "Bir projeyi, bir görevin yazılması, derlenmesi, incelenmesi, test edilmesi ve canlı sitede kontrol edilmesi için kurun; kararları siz verirsiniz. Boş bir projeden tamamlanmış bir sürüme kadar adım adım bir tur."
+      "title": "Software Factory",
+      "summary": "Bir CTO ajanı ve ekibi, geliştirme ekibinizin işinin yaklaşık %90’ını üstlenir. Geliştiricileriniz yaratıcı kısmı yapar ve ajanlara işlerin nasıl yapılmasını istediğinizi öğretir."
     },
     "softwareFactoryGuide": {
       "navLabel": "Software Factory",

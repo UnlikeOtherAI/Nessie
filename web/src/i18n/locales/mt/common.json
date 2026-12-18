@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM u kanali tal-klijenti"
         },
-        "development": {
-          "label": "Żvilupp tas-softwer"
-        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -146,7 +143,6 @@
       "title": "Soluzzjonijiet",
       "sales": "Dipartiment tal-bejgħ",
       "crm": "CRM u kanali tal-klijenti",
-      "development": "Żvilupp tas-softwer",
       "softwareFactory": "Software Factory",
       "projectManagement": "Ġestjoni tal-proġetti",
       "localAi": "Il-mudelli tal-IA tiegħek",

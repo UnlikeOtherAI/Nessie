@@ -1,8 +1,48 @@
 {
   "intro": [
-    "U ponedeljak se prijavi greška. Neko napiše zadatak u utorak, programer ga preuzme u četvrtak, pregled čeka do sledeće nedelje, a niko posle toga ne otvara sajt uživo da proveri da li je ispravka stigla. Kod je oduzeo sat vremena. Ostatak je bilo čekanje i predavanje s ruke na ruku.",
-    "Softverska fabrika u Nessieju podešava ceo taj put jednom. Vi napišete zadatak i kažete kako ćete znati da je završen. Agenti pišu izmenu na računarima koji pripadaju vašem timu, grade je, pregledaju, testiraju i vraćaju se vama za odluke koje su vaše. Ova stranica pokazuje kako da je sastavite, od praznog projekta do proverenog izdanja."
+    "Softverska fabrika je razvojni tim sastavljen od agenata. Vi kažete šta želite da se napravi. CTO, agent kog sami pravite, pretvara to u zadatke i predaje ih sopstvenom timu: jedan agent piše kod, drugi ga pregleda, a treći testira. Rade na vašim računarima i donose vam rezultat na odobravanje.",
+    "Zajedno preuzimaju oko 90% onoga što razvojni tim radi tokom cele nedelje: pisanje zadataka, kodiranje, pregledanje, testiranje, praćenje neuspelih provera i uveravanje da se ispravka zaista pojavi na sajtu uživo. Zadatak više ne čeka dok programer ne nađe vremena za njega."
   ],
+  "flow": {
+    "label": "Od plana do pregledanog koda",
+    "you": "Vi",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Vi opisujete posao."
+      },
+      {
+        "title": "Zadaci",
+        "text": "CTO ih piše na tabli."
+      },
+      {
+        "title": "Sesija",
+        "text": "Claude Code ili Codex radi na vašem računaru."
+      },
+      {
+        "title": "Odobrenje",
+        "text": "Na njegova pitanja odgovarate u T3 Code-u ili Dev-u."
+      },
+      {
+        "title": "Pregled",
+        "text": "Vi proveravate rezultat."
+      }
+    ]
+  },
+  "people": {
+    "title": "Vaši programeri rade kreativni posao",
+    "text": [
+      "Vaš razvojni tim zadržava deo koji traži ljude: kako pristupiti problemu, koje rešenje je ispravno i šta proizvod treba da postane. Pored toga, vodi agente i uči ih kako se stvari rade u vašoj kompaniji.",
+      "Kada agent nešto uradi pogrešno, programer mu to kaže jednostavnim rečima, kao što bi rekao novom kolegi. Agent zapamti ispravku i od tada radi tako da se ista greška ne ponovi."
+    ]
+  },
+  "build": {
+    "title": "Kako se sve uklapa",
+    "text": [
+      "Šest delova čini jedan put od ideje do proverene verzije. Ostatak ove stranice pokazuje kako ih podesiti."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Dijagram: Vi, na vrhu, sa strelicom ka Zadacima. Projekat vodi ka Zadacima, Zadaci ka Toku rada, a Tok rada ka Agentima. Agenti i Modeli vode ka Računarima, a strelica od Računara vraća se ka Zadacima.",

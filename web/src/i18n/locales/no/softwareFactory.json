@@ -1,8 +1,48 @@
 {
   "intro": [
-    "En feil blir meldt på mandag. Noen skriver saken på tirsdag, en utvikler tar den på torsdag, gjennomgangen venter til uka etter, og ingen åpner den publiserte siden etterpå for å sjekke at rettelsen kom fram. Koden tok en time. Resten var venting og overlevering.",
-    "En softwarefabrikk i Nessie setter opp hele den veien én gang. Du skriver saken og sier hvordan du vil vite at den er ferdig. Agenter skriver endringen på datamaskiner teamet ditt eier, bygger den, gjennomgår den, tester den og kommer tilbake til deg for avgjørelsene som er dine. Denne siden viser hvordan du setter en sammen, fra et tomt prosjekt til en kontrollert utgivelse."
+    "En softwarefabrikk er et utviklingsteam laget av agenter. Du sier hva som skal bygges. CTO-en, en agent du oppretter, gjør det om til saker og gir dem til sitt eget team: én agent skriver koden, en annen gjennomgår den, og en tredje tester den. De jobber på datamaskinene dine og leverer et resultat som du godkjenner.",
+    "Sammen tar de over omtrent 90 % av det et utviklingsteam gjør i løpet av uken: skriver saker, koder, gjennomgår, tester, følger opp mislykkede kontroller og sørger for at rettelsen faktisk kom ut på den publiserte siden. En sak venter ikke lenger til en utvikler får tid til den."
   ],
+  "flow": {
+    "label": "Fra en plan til gjennomgått kode",
+    "you": "Du",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Du beskriver arbeidet."
+      },
+      {
+        "title": "Saker",
+        "text": "CTO-en skriver dem på tavlen."
+      },
+      {
+        "title": "Økt",
+        "text": "Claude Code eller Codex jobber på datamaskinen din."
+      },
+      {
+        "title": "Godkjenning",
+        "text": "Du svarer på spørsmålene dens i T3 Code eller Dev."
+      },
+      {
+        "title": "Gjennomgang",
+        "text": "Du sjekker resultatet."
+      }
+    ]
+  },
+  "people": {
+    "title": "Utviklerne dine gjør det kreative arbeidet",
+    "text": [
+      "Utviklingsteamet ditt beholder delen som krever mennesker: hvordan man nærmer seg et problem, hvilken løsning som er den riktige, og hva produktet skal bli. Ut over det veileder de agentene og lærer dem hvordan ting gjøres i selskapet ditt.",
+      "Når en agent gjør noe feil, sier en utvikler fra én gang med enkle ord, slik de ville sagt det til en ny kollega. Agenten husker rettelsen og jobber slik fra da av, så den samme feilen skjer ikke igjen."
+    ]
+  },
+  "build": {
+    "title": "Slik henger det sammen",
+    "text": [
+      "Seks deler danner én vei fra en idé til en verifisert utgivelse. Resten av siden viser hvordan du setter dem opp."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagram: Du, øverst, med en pil ned til Saker. Prosjekt fører til Saker, Saker til Arbeidsflyt og Arbeidsflyt til Agenter. Agenter og Modeller peker begge til Datamaskiner, og en pil går fra Datamaskiner tilbake opp til Saker.",

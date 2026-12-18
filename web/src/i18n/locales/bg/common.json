@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM и канали за клиенти"
         },
-        "development": {
-          "label": "Разработка на софтуер"
-        },
         "softwareFactory": {
           "label": "Софтуерна фабрика"
         },
@@ -146,7 +143,6 @@
       "title": "Решения",
       "sales": "Търговски отдел",
       "crm": "CRM и канали за клиенти",
-      "development": "Разработка на софтуер",
       "softwareFactory": "Софтуерна фабрика",
       "projectManagement": "Управление на проекти",
       "localAi": "Собствени AI модели",

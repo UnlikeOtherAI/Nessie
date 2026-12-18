@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM і канали для клієнтів"
         },
-        "development": {
-          "label": "Розробка ПЗ"
-        },
         "softwareFactory": {
           "label": "Software Factory"
         },
@@ -146,7 +143,6 @@
       "title": "Рішення",
       "sales": "Відділ продажів",
       "crm": "CRM і канали для клієнтів",
-      "development": "Розробка ПЗ",
       "softwareFactory": "Software Factory",
       "projectManagement": "Керування проєктами",
       "localAi": "Власні моделі ШІ",

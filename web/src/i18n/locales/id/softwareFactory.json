@@ -1,8 +1,48 @@
 {
   "intro": [
-    "Sebuah bug dilaporkan pada hari Senin. Seseorang menulis tiketnya pada hari Selasa, seorang developer mengambilnya pada hari Kamis, tinjauannya menunggu sampai minggu berikutnya, dan tidak ada yang membuka situs live setelahnya untuk memastikan perbaikannya sudah sampai. Kodenya selesai dalam satu jam. Sisanya adalah menunggu dan serah terima.",
-    "Software Factory di Nessie menyiapkan seluruh jalur itu sekali saja. Anda menulis tiketnya dan menjelaskan bagaimana Anda akan tahu bahwa pekerjaannya selesai. Agen menulis perubahan di komputer yang dimiliki tim Anda, membangunnya, meninjaunya, mengujinya, lalu kembali kepada Anda untuk keputusan yang memang menjadi wewenang Anda. Halaman ini menunjukkan cara menyusunnya, dari proyek kosong sampai rilis yang sudah diperiksa."
+    "Software Factory adalah tim pengembangan yang terdiri dari agen. Anda menyampaikan apa yang ingin dibangun. CTO, agen yang Anda buat, mengubahnya menjadi tiket dan menyerahkannya ke timnya sendiri: satu agen menulis kode, agen lain meninjaunya, dan agen ketiga mengujinya. Mereka bekerja di komputer Anda dan membawa hasil untuk Anda setujui.",
+    "Bersama-sama, mereka mengambil alih sekitar 90% dari apa yang dilakukan tim pengembangan sepanjang minggu: menulis tiket, membuat kode, meninjau, menguji, mengejar pemeriksaan yang gagal, dan memastikan perbaikan benar-benar sampai ke situs live. Tiket tidak lagi menunggu sampai pengembang punya waktu untuknya."
   ],
+  "flow": {
+    "label": "Dari rencana hingga kode yang ditinjau",
+    "you": "Anda",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Rencana",
+        "text": "Anda menjelaskan pekerjaannya."
+      },
+      {
+        "title": "Tiket",
+        "text": "CTO menuliskannya di papan."
+      },
+      {
+        "title": "Sesi",
+        "text": "Claude Code atau Codex bekerja di komputer Anda."
+      },
+      {
+        "title": "Persetujuan",
+        "text": "Anda menjawab pertanyaannya di T3 Code atau Dev."
+      },
+      {
+        "title": "Tinjauan",
+        "text": "Anda memeriksa hasilnya."
+      }
+    ]
+  },
+  "people": {
+    "title": "Pengembang Anda mengerjakan pekerjaan kreatif",
+    "text": [
+      "Tim pengembang Anda mempertahankan bagian yang membutuhkan manusia: cara mendekati suatu masalah, solusi mana yang tepat, dan seperti apa seharusnya produk itu. Selain itu, mereka membimbing agen dan mengajari mereka cara segala sesuatu dikerjakan di perusahaan Anda.",
+      "Ketika agen melakukan kesalahan, seorang pengembang memberitahunya dengan kata-kata sederhana, seperti cara mereka memberi tahu rekan baru. Agen mengingat koreksi itu dan bekerja dengan cara tersebut sejak saat itu, sehingga kesalahan yang sama tidak terulang."
+    ]
+  },
+  "build": {
+    "title": "Bagaimana semuanya saling terhubung",
+    "text": [
+      "Enam bagian membentuk satu jalur dari ide hingga rilis yang telah diperiksa. Sisa halaman ini menunjukkan cara menyiapkannya."
+    ]
+  },
   "figures": {
     "fit": {
       "alt": "Diagram: Anda di bagian atas, dengan panah turun ke Tiket. Proyek mengarah ke Tiket, Tiket ke Alur kerja, dan Alur kerja ke Agen. Agen dan Model sama-sama mengarah ke Komputer, dan ada panah dari Komputer kembali ke atas, ke Tiket.",

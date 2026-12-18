@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM과 고객 채널"
         },
-        "development": {
-          "label": "소프트웨어 개발"
-        },
         "softwareFactory": {
           "label": "소프트웨어 팩토리"
         },
@@ -146,7 +143,6 @@
       "title": "솔루션",
       "sales": "영업 부서",
       "crm": "CRM과 고객 채널",
-      "development": "소프트웨어 개발",
       "softwareFactory": "소프트웨어 팩토리",
       "projectManagement": "프로젝트 관리",
       "localAi": "나만의 AI 모델",

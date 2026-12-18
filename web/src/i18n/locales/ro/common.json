@@ -65,9 +65,6 @@
         "teamFinance": {
           "label": "Finanțele echipei"
         },
-        "development": {
-          "label": "Dezvoltare software"
-        },
         "softwareFactory": {
           "label": "Fabrica de software"
         },
@@ -147,7 +144,6 @@
       "sales": "Departamentul de vânzări",
       "crm": "CRM și canale de comunicare cu clienții",
       "teamFinance": "Finanțele echipei",
-      "development": "Dezvoltare software",
       "softwareFactory": "Fabrica de software",
       "projectManagement": "Managementul proiectelor",
       "localAi": "Modele AI proprii",

@@ -62,9 +62,6 @@
         "crm": {
           "label": "CRM in komunikacijski kanali"
         },
-        "development": {
-          "label": "Razvoj programske opreme"
-        },
         "softwareFactory": {
           "label": "Programska tovarna"
         },
@@ -146,7 +143,6 @@
       "title": "Rešitve",
       "sales": "Prodajni oddelek",
       "crm": "CRM in komunikacijski kanali",
-      "development": "Razvoj programske opreme",
       "softwareFactory": "Programska tovarna",
       "projectManagement": "Vodenje projektov",
       "localAi": "Lastni modeli UI",
