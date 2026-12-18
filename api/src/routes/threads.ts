@@ -86,6 +86,9 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (!query) {
       return reply
     }
+    if (query.channelId && query.channelId.toLowerCase() !== thread.channel.id) {
+      return sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
+    }
     const page = await listThreadMessages(prisma, thread.id, {
       signedThreadRead: request.authenticatedWith === 'session',
       sourceActor: actorContext,

@@ -524,6 +524,11 @@ export const API_COMPONENTS = [
       'admin/src/components/features/channels/integration-result-surface.ts',
       'admin/src/facades/voice/gemini-live-protocol.ts',
       'admin/test/fixtures/agent-card-presenter.ts',
+      'api/src/services/selected-mention-tokens.ts',
+      // Enqueue sites enumerated by delegated-system-dm-enqueue-sites.test.ts.
+      'api/src/services/executor-run-launch.ts',
+      'api/src/services/integration-handoffs.ts',
+      'api/src/services/trigger-dispatch.ts',
     ],
     docsFixtures: [],
   },

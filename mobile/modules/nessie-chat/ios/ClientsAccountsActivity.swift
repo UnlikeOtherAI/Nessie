@@ -25,7 +25,7 @@ struct AccountsActivity: View {
                 if target.hasPrefix(prefix) {
                   navigate(accountsURL(base + "/threads/" + thread + "/replies/" + String(target.dropFirst(prefix.count)), historyQuery))
                 } else { navigate(target) }
-              })
+              }, activityOnly: true)
           } else { Text(accountsText("accounts.error")) }
         }
       } else if thread == nil {

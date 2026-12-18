@@ -10,6 +10,18 @@ import { threadKeys } from './keys'
 import { fetchThreadMessage, flattenThreadMessagePages, threadMessagesInfiniteQueryOptions } from './queries'
 import { invalidateThreadReadProjections } from './read-invalidation'
 
+/** Guests can use the room's own message read, without requesting agent or board metadata. */
+export const useGuestThreadRoom = (threadId?: string, channelId?: string) =>
+  useApiQuery<boolean>({
+    enabled: Boolean(threadId && channelId),
+    queryKey: threadKeys.roomAccess(threadId, channelId),
+    queryFn: async api => {
+      const params = new URLSearchParams({ channelId: channelId ?? '', limit: '1' })
+      await api.get(`/api/v1/messaging/threads/${threadId}/messages?${params}`)
+      return true
+    },
+  })
+
 export const useThreadMessages = (threadId?: string, options?: { refetchInterval?: number }) => {
   const apiClient = useApiClient()
   const query = useInfiniteQuery({

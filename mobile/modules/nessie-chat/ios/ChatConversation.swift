@@ -55,12 +55,13 @@ struct ChatConversation: View {
   /// The message a link asked to open at (`?message=`).
   let targetMessage: String?
   let directAgentID: String?
+  let activityOnly: Bool
   let conversationChanged: (Bool) -> Void
 
   init(
     api: ChatAPI, channel: ChatValue, thread: String, root: String?, agents: [ChatValue],
     mentions: ChatMentions, navigate: @escaping (String) -> Void, inline: Bool = false,
-    targetMessage: String? = nil, directAgentID: String? = nil,
+    targetMessage: String? = nil, directAgentID: String? = nil, activityOnly: Bool = false,
     conversationChanged: @escaping (Bool) -> Void = { _ in }
   ) {
     self.api = api
@@ -73,6 +74,7 @@ struct ChatConversation: View {
     self.inline = inline
     self.targetMessage = targetMessage
     self.directAgentID = directAgentID
+    self.activityOnly = activityOnly
     self.conversationChanged = conversationChanged
     var seed: ChatTranscriptPage?
     var seedIsFresh = false

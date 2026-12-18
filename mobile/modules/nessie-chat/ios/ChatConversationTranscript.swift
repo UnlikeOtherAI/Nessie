@@ -106,9 +106,15 @@ extension ChatConversation {
       }
     }
   }
-  var body: some View {
-    ChatThreadAccess(api: api, channel: channel, thread: thread) { gate in
-      verifiedTranscript(gate: gate)
+
+  @ViewBuilder var body: some View {
+    if activityOnly && channel["viewerCanPost"] == .flag(false) {
+      // Account Activity verified the exact thread through its endpoint.
+      verifiedTranscript(gate: nil)
+    } else {
+      ChatThreadAccess(api: api, channel: channel, thread: thread) { gate in
+        verifiedTranscript(gate: gate)
+      }
     }
   }
 
