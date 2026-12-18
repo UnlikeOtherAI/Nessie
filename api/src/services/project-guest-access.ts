@@ -13,6 +13,8 @@ import { guestEligibleProjectWhere, projectsInviterMayShare } from './guest-setu
 
 type Actor = { requestId: string; userId: string }
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+
 const projectRefs = async (
   db: Pick<PrismaClient, 'project'>,
   projectIds: readonly string[],
@@ -65,7 +67,7 @@ export const withGuestInvitationProjects = async (
   items: TeamInvitationRecord[],
 ): Promise<TeamInvitationRecord[]> => {
   const references = items.flatMap((item) => item.clientReference ? [item.clientReference] : [])
-    .filter((reference) => /^[0-9a-f-]{36}$/i.test(reference))
+    .filter((reference) => UUID.test(reference))
   if (references.length === 0) return items
   const stored = await prisma.projectGuestInvitation.findMany({
     where: { teamId, reference: { in: references } },
@@ -79,6 +81,26 @@ export const withGuestInvitationProjects = async (
     const projects = item.clientReference ? projectsByReference.get(item.clientReference) : undefined
     return projects ? { ...item, guest: { projects } } : item
   })
+}
+
+const UNUSED_INVITATION_MS = 90 * 24 * 60 * 60 * 1000
+
+/**
+ * Forgets which projects old invitations shared once nobody can use them: the
+ * ones UnlikeOtherAI no longer lists (declined, withdrawn, replaced) that have
+ * sat unused for 90 days. The wait is for somebody who accepted but has not
+ * opened Nessie yet; their projects are read here at their first sign-in.
+ */
+export const forgetUnusedGuestInvitations = async (
+  prisma: Pick<PrismaClient, 'projectGuestInvitation'>,
+  input: { teamId: string; listed: readonly TeamInvitationRecord[]; now?: Date },
+): Promise<void> => {
+  await prisma.projectGuestInvitation.deleteMany({ where: {
+    teamId: input.teamId,
+    createdAt: { lt: new Date((input.now ?? new Date()).getTime() - UNUSED_INVITATION_MS) },
+    reference: { notIn: input.listed.flatMap((item) =>
+      item.clientReference && UUID.test(item.clientReference) ? [item.clientReference] : []) },
+  } })
 }
 
 const removeFromProjectsInTransaction = async (

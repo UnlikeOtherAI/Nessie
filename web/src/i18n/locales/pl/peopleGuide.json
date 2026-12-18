@@ -97,7 +97,8 @@
     "guests": {
       "title": "Zaproś gościa do wybranych projektów",
       "text": [
-        "Gość to osoba spoza zespołu, na przykład klient lub wykonawca, która pracuje z Tobą tylko w wybranych projektach. W nich jest pełnoprawnym członkiem: pracuje na tablicach i zgłoszeniach, pisze zapisane tam dokumenty i publikuje w kanałach projektu. Niczego innego w zespole nie widzi. Gość zajmuje płatne miejsce, tak jak każdy członek."
+        "Gość to osoba spoza zespołu, na przykład klient lub wykonawca, która pracuje z Tobą tylko w wybranych projektach. W nich jest pełnoprawnym członkiem: pracuje na tablicach i zgłoszeniach, pisze zapisane tam dokumenty i publikuje w kanałach projektu. Niczego innego w zespole nie widzi. Gość zajmuje płatne miejsce, tak jak każdy członek.",
+        "Agenci odpowiadają gościowi tak jak każdemu innemu członkowi. Gdy agent czegoś szuka dla gościa, znajduje tylko to, co ten gość sam może otworzyć. Gość czyta też to, co agenci odpowiadają Tobie w kanałach projektu. Goście mogą również wyszukiwać, dołączać do połączeń i wysyłać wiadomości bezpośrednie do osób w swoich projektach."
       ],
       "steps": [
         "Otwórz projekt, potem <strong>Ustawienia</strong> → <strong>Osoby</strong>, i naciśnij <strong>Zaproś gościa</strong>. Albo w <strong>Administracja</strong> → <strong>Osoby</strong> naciśnij <strong>Zaproś osoby</strong> i wybierz <strong>Zaproś gościa</strong>.",

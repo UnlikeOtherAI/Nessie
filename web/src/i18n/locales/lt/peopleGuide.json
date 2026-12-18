@@ -97,7 +97,8 @@
     "guests": {
       "title": "Pakvieskite svečią į pasirinktus projektus",
       "text": [
-        "Svečias yra žmogus iš už komandos ribų, pavyzdžiui, klientas ar rangovas, kuris dirba su jumis tik pasirinktuose projektuose. Juose jis yra visateisis narys: dirba su lentomis ir užduotimis, rašo ten laikomus dokumentus ir rašo projekto kanaluose. Nieko kito komandoje jis nemato. Svečias užima mokamą vietą, kaip ir bet kuris narys."
+        "Svečias yra žmogus iš už komandos ribų, pavyzdžiui, klientas ar rangovas, kuris dirba su jumis tik pasirinktuose projektuose. Juose jis yra visateisis narys: dirba su lentomis ir užduotimis, rašo ten laikomus dokumentus ir rašo projekto kanaluose. Nieko kito komandoje jis nemato. Svečias užima mokamą vietą, kaip ir bet kuris narys.",
+        "Agentai svečiui atsako kaip ir bet kuriam kitam nariui. Kai agentas svečiui ko nors ieško, jis randa tik tai, ką tas svečias pats gali atidaryti. Svečias skaito ir tai, ką agentai projekto kanaluose atsako jums. Svečiai taip pat gali ieškoti, prisijungti prie skambučių ir siųsti tiesiogines žinutes savo projektų žmonėms."
       ],
       "steps": [
         "Atidarykite projektą, tada <strong>Nustatymai</strong> → <strong>Žmonės</strong>, ir paspauskite <strong>Kviesti svečią</strong>. Arba skiltyje <strong>Administravimas</strong> → <strong>Žmonės</strong> paspauskite <strong>Kviesti žmones</strong> ir pasirinkite <strong>Kviesti svečią</strong>.",

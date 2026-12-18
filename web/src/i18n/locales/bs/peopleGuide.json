@@ -97,7 +97,8 @@
     "guests": {
       "title": "Pozovite gosta u odabrane projekte",
       "text": [
-        "Gost je neko izvan tima, recimo klijent ili saradnik, ko radi s vama samo u odabranim projektima. U njima je punopravni član: radi na pločama i zadacima, piše dokumente koji su tamo i objavljuje u kanalima projekta. Ništa drugo u timu ne vidi. Gost zauzima plaćeno mjesto kao svaki član."
+        "Gost je neko izvan tima, recimo klijent ili saradnik, ko radi s vama samo u odabranim projektima. U njima je punopravni član: radi na pločama i zadacima, piše dokumente koji su tamo i objavljuje u kanalima projekta. Ništa drugo u timu ne vidi. Gost zauzima plaćeno mjesto kao svaki član.",
+        "Agenti odgovaraju gostu kao i svakom drugom članu. Kad agent nešto traži za gosta, nalazi samo ono što taj gost može otvoriti. Gost čita i ono što agenti odgovore vama u kanalima projekta. Gosti mogu i pretraživati, pridružiti se pozivima i slati direktne poruke ljudima u svojim projektima."
       ],
       "steps": [
         "Otvorite projekat, zatim <strong>Postavke</strong> → <strong>Ljudi</strong>, i pritisnite <strong>Pozovi gosta</strong>. Ili u <strong>Admin</strong> → <strong>Ljudi</strong> pritisnite <strong>Pozovi ljude</strong> i izaberite <strong>Pozovi gosta</strong>.",

@@ -97,7 +97,8 @@
     "guests": {
       "title": "Bjóða gesti í valin verkefni",
       "text": [
-        "Gestur er einhver utan teymisins, til dæmis viðskiptavinur eða verktaki, sem vinnur með ykkur aðeins í völdum verkefnum. Þar er hann fullgildur meðlimur: vinnur á töflum og verkbeiðnum, skrifar skjölin sem þar eru geymd og skrifar á rásir verkefnisins. Hann sér ekkert annað í teyminu. Gestur tekur greitt sæti eins og hver annar meðlimur."
+        "Gestur er einhver utan teymisins, til dæmis viðskiptavinur eða verktaki, sem vinnur með ykkur aðeins í völdum verkefnum. Þar er hann fullgildur meðlimur: vinnur á töflum og verkbeiðnum, skrifar skjölin sem þar eru geymd og skrifar á rásir verkefnisins. Hann sér ekkert annað í teyminu. Gestur tekur greitt sæti eins og hver annar meðlimur.",
+        "Umboðsmenn svara gesti eins og hverjum öðrum meðlimi. Þegar umboðsmaður leitar að einhverju fyrir gest finnur hann aðeins það sem gesturinn getur sjálfur opnað. Gestur les líka það sem umboðsmenn svara þér á rásum verkefnisins. Gestir geta einnig leitað, tekið þátt í símtölum og sent fólkinu í verkefnum sínum bein skilaboð."
       ],
       "steps": [
         "Opnaðu verkefnið, síðan <strong>Stillingar</strong> → <strong>Fólk</strong>, og ýttu á <strong>Bjóða gesti</strong>. Eða ýttu á <strong>Bjóða fólki</strong> í <strong>Stjórnun</strong> → <strong>Fólk</strong> og veldu <strong>Bjóða gesti</strong>.",

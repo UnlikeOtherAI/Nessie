@@ -97,7 +97,8 @@
     "guests": {
       "title": "Convidar un convidat a projectes triats",
       "text": [
-        "Un convidat és algú de fora de l’equip, com ara un client o un proveïdor, que treballa amb tu només en els projectes que triïs. En aquests projectes és un membre de ple dret: treballa als taulers i tiquets, escriu els documents que s’hi guarden i publica als canals del projecte. No veu res més de l’equip. Un convidat ocupa una plaça de pagament, com qualsevol membre."
+        "Un convidat és algú de fora de l’equip, com ara un client o un proveïdor, que treballa amb tu només en els projectes que triïs. En aquests projectes és un membre de ple dret: treballa als taulers i tiquets, escriu els documents que s’hi guarden i publica als canals del projecte. No veu res més de l’equip. Un convidat ocupa una plaça de pagament, com qualsevol membre.",
+        "Els agents responen a un convidat com a qualsevol altre membre. Quan un agent busca alguna cosa per a un convidat, només troba el que aquell convidat pot obrir. El convidat també llegeix el que els agents et responen als canals del projecte. Els convidats també poden cercar, unir-se a trucades i enviar missatges directes a les persones dels seus projectes."
       ],
       "steps": [
         "Obre el projecte, després <strong>Configuració</strong> → <strong>Persones</strong>, i prem <strong>Convida un convidat</strong>. O bé, a <strong>Admin</strong> → <strong>Persones</strong>, prem <strong>Convida persones</strong> i tria <strong>Convida un convidat</strong>.",

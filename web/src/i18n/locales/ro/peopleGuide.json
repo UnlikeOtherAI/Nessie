@@ -97,7 +97,8 @@
     "guests": {
       "title": "Invită un oaspete în proiectele alese",
       "text": [
-        "Un oaspete este cineva din afara echipei, de exemplu un client sau un colaborator, care lucrează cu voi doar în proiectele alese. În acestea este membru cu drepturi depline: lucrează pe panouri și tichete, scrie documentele păstrate acolo și scrie în canalele proiectului. Nu vede nimic altceva din echipă. Un oaspete ocupă un loc plătit, ca orice membru."
+        "Un oaspete este cineva din afara echipei, de exemplu un client sau un colaborator, care lucrează cu voi doar în proiectele alese. În acestea este membru cu drepturi depline: lucrează pe panouri și tichete, scrie documentele păstrate acolo și scrie în canalele proiectului. Nu vede nimic altceva din echipă. Un oaspete ocupă un loc plătit, ca orice membru.",
+        "Agenții îi răspund unui oaspete ca oricărui alt membru. Când un agent caută ceva pentru un oaspete, găsește doar ce poate deschide acel oaspete. Oaspetele citește și ce vă răspund agenții în canalele proiectului. Oaspeții pot, de asemenea, să caute, să participe la apeluri și să trimită mesaje directe persoanelor din proiectele lor."
       ],
       "steps": [
         "Deschideți proiectul, apoi <strong>Setări</strong> → <strong>Persoane</strong>, și apăsați <strong>Invită un oaspete</strong>. Sau, în <strong>Admin</strong> → <strong>Persoane</strong>, apăsați <strong>Invită persoane</strong> și alegeți <strong>Invită un oaspete</strong>.",

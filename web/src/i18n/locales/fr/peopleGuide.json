@@ -97,7 +97,8 @@
     "guests": {
       "title": "Inviter un invité dans des projets choisis",
       "text": [
-        "Un invité est une personne extérieure à l’équipe, par exemple un client ou un prestataire, qui travaille avec vous uniquement dans les projets choisis. Dans ces projets, c’est un membre à part entière : il travaille sur les tableaux et les tickets, rédige les documents qui y sont rangés et publie dans les canaux du projet. Il ne voit rien d’autre de l’équipe. Un invité occupe une place payante, comme tout membre."
+        "Un invité est une personne extérieure à l’équipe, par exemple un client ou un prestataire, qui travaille avec vous uniquement dans les projets choisis. Dans ces projets, c’est un membre à part entière : il travaille sur les tableaux et les tickets, rédige les documents qui y sont rangés et publie dans les canaux du projet. Il ne voit rien d’autre de l’équipe. Un invité occupe une place payante, comme tout membre.",
+        "Les agents répondent à un invité comme à tout autre membre. Quand un agent cherche quelque chose pour un invité, il ne trouve que ce que cet invité peut ouvrir. L’invité lit aussi ce que les agents vous répondent dans les canaux du projet. Les invités peuvent également faire des recherches, rejoindre des appels et envoyer des messages directs aux personnes de leurs projets."
       ],
       "steps": [
         "Ouvrez le projet, puis <strong>Paramètres</strong> → <strong>Personnes</strong>, et appuyez sur <strong>Inviter un invité</strong>. Ou, dans <strong>Admin</strong> → <strong>Personnes</strong>, appuyez sur <strong>Inviter des personnes</strong> et choisissez <strong>Inviter un invité</strong>.",

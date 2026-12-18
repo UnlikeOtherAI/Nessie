@@ -1,8 +1,13 @@
 # Project guests: invite an external person to chosen projects
 
-Status: phases 1 to 4 and 6 built (Nessie #136 and #138, UnlikeOtherAI #195);
-phase 5, agents, not started. Design detail and what was decided while building
-are in [technical-design.md](technical-design.md).
+Status: built. Inviting works once UnlikeOtherAI #195 is live. How it works now is
+in [project-guests.md](../../standards/project-guests.md), which wins over this plan;
+the UnlikeOtherAI side is in [technical-design.md](technical-design.md).
+
+The first version (Nessie #136 and #138) gave guests their own kind of session, with
+every page and agent closed until it was opened. On 2026-12-18 the owner asked for
+something simpler: a guest is a regular user with fewer sections, and agents answer
+them. That is what is described below.
 
 ## What was asked for
 
@@ -17,23 +22,24 @@ nothing.** There are no separate guest rules for boards, tickets, documents,
 channels or agents.
 
 An external person joins the team with a new UnlikeOtherAI (UOA) role, `guest`, and
-is added to each chosen project as an ordinary project member. The role closes the
-rest of the team. A page nobody thought about shows a guest nothing.
+is added to each chosen project as an ordinary project member. The role leaves them
+three sections, and what each of those shows is narrowed to their projects.
 
 ## What a guest sees
 
 | Tab | Shows | Never shows |
 | --- | --- | --- |
 | Projects | Their projects with everything in them: boards, backlog, tickets, files, project settings. With one project, the tab opens it directly | Other projects, boards shared in by another team, boards that gather tickets from several projects |
-| Documents | The document spaces of those projects | Documents filed anywhere else, other people's private documents, agents' own documents |
-| Channels | The open channels of those projects, and private ones they were added to | `#general`, other projects' channels, direct messages |
+| Documents | The document spaces of those projects, and their own My Docs | Documents filed anywhere else, other people's private documents |
+| Channels | The open channels of those projects, private ones they were added to, and direct messages | `#general`, other projects' channels |
 
-They also have their name and picture, language, notification settings, signed-in
-devices, alerts about their projects, leaving the team, and sign-out.
+They also have search over the same reach, calls, their Personal Assistant, their name
+and picture, language, notification settings, signed-in devices, alerts, connecting an AI
+assistant to their own account, leaving the team, and sign-out.
 
-Everything else is closed: team search, Clients, Finance, Dev, Admin, the agents
-list, the Personal Assistant, the people directory, calendar, mail, connected apps,
-Nessie Computers, secrets, goals, billing, and creating teams or projects.
+Everything else is closed: Clients, Finance, Dev, Admin, calendar, the team's mail,
+connected apps, Nessie Computers, secrets, goals, research, billing, and creating
+projects.
 
 **Keeping something internal works as it does today:** make the channel or the
 document space private, and don't add the guest to it.
@@ -65,7 +71,7 @@ Agents are members of the team, so they work with a guest as they do with anyone
 - **What is said in a project channel is there for the guest to read**, including an
   agent's answer to a colleague who can see more than the guest can.
 
-So the owner's control is which agents are in the project. The invitation shows them.
+So the owner's control is which agents are in the project.
 
 ## Where the owner finds it
 
@@ -74,20 +80,18 @@ So the owner's control is which agents are in the project. The invitation shows 
 - **Admin › People › Invite**: a third choice, "Guest", with a project picker. At
   least one project is required.
 - **Admin › People**: guests have their own group, with their projects. An owner
-  or admin can change the projects, remove the guest, or make them a full member.
+  or admin can change the projects or remove the guest. Inviting the same person to the
+  team in the ordinary way makes them a full member.
 
 Only team owners and admins can invite guests, and only to projects they can fully
 read themselves.
 
-Before anything is sent, the dialog shows what opens up: "Alex will be able to read 3
-channels, 24 documents and 112 tickets in Website relaunch, and work with 2 agents."
-The numbers link to the lists, and each agent shows what it is connected to, so the
-owner can change something first. It also shows UOA's price for the seat. Inviting
-anyone during the free trial ends the trial and charges for the whole team, so the
-dialog says that too.
+The dialog says a guest uses a paid seat, and shows UOA's own billing step when the seat
+needs one. A summary of what the projects hold (how many channels, documents, tickets and
+agents a guest would reach) was planned and is not built.
 
-A guest has a **Guest** label beside their name, and a project or channel with guests
-says so at the top, so colleagues know who is reading.
+A guest has a **Guest** label beside their name in messages, mentions, the people list
+and the project's People page, so colleagues know who is reading.
 
 ## Decisions
 
@@ -101,26 +105,6 @@ says so at the top, so colleagues know who is reading.
 | A colleague's address | Refused when the address already joins the team automatically | Recommended: they would become a full member anyway |
 | Family teams, installs without UOA | Not offered | Recommended: family has supervised members; installs without UOA have nowhere to hold the role |
 
-## Order of work
-
-No guest can be created until phase 4, and each phase ships by itself.
-
-1. **Refuse safely everywhere.** Nessie, then every connected product, checks the
-   role in the exact team and refuses `guest`. This has to be live everywhere
-   before UOA can hand out the role.
-2. **UOA.** The `guest` role, its rules for changing roles, and invitations that can
-   be repeated safely.
-3. **The guest session.** What a guest can reach, the route gate, and a web, phone and
-   desktop app that starts properly with nothing but projects. The leak test suite
-   starts here.
-4. **The three tabs and inviting.** Full project membership, live updates, alerts, both
-   invitation doorways and removal. UnlikeOtherAI's own team only.
-5. **Agents.** Guests talk to agents and assign them work, with lookups limited to the
-   guest's projects. Until this ships, the message box says agents don't answer yet.
-6. **Everyone.** Documentation, translations, release note, then all teams.
-7. **Later.** Project dashboards, whose widgets can read from anywhere in the team, and
-   connecting an AI assistant as a guest.
-
 ## Done means
 
 - Someone with no other Nessie access accepts an invitation, sees exactly their
@@ -129,8 +113,8 @@ No guest can be created until phase 4, and each phase ships by itself.
   project, the same agent finds nothing.
 - Someone who is a full member of one team and a guest in another gets guest access
   in the second, through every way of signing in or connecting.
-- Every route and agent tool is either on the guest list with a leak test, or refuses a
-  guest. A test fails when a new one opens by accident.
+- A test calls every page a guest can open, with ids from inside and outside their
+  projects, and fails if anything from outside comes back.
 - Removing a project or a guest in Nessie stops the next request, and stops pages
   already open within five seconds. Files already downloaded can't be recalled.
 - A team with no guests works exactly as it does today.

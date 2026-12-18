@@ -97,7 +97,8 @@
     "guests": {
       "title": "Vendég meghívása kiválasztott projektekbe",
       "text": [
-        "A vendég a csapaton kívüli személy, például ügyfél vagy alvállalkozó, aki csak a kiválasztott projektekben dolgozik önökkel. Ezekben teljes jogú tag: dolgozik a táblákon és jegyeken, írja az ott tárolt dokumentumokat, és ír a projekt csatornáiba. Mást nem lát a csapatból. A vendég fizetős helyet foglal, mint bármely tag."
+        "A vendég a csapaton kívüli személy, például ügyfél vagy alvállalkozó, aki csak a kiválasztott projektekben dolgozik önökkel. Ezekben teljes jogú tag: dolgozik a táblákon és jegyeken, írja az ott tárolt dokumentumokat, és ír a projekt csatornáiba. Mást nem lát a csapatból. A vendég fizetős helyet foglal, mint bármely tag.",
+        "Az ügynökök ugyanúgy válaszolnak a vendégnek, mint bármely más tagnak. Ha egy ügynök a vendégnek keres valamit, csak azt találja meg, amit a vendég maga is megnyithat. A vendég azt is olvassa, amit az ügynökök a projekt csatornáiban önnek válaszolnak. A vendégek kereshetnek, csatlakozhatnak hívásokhoz, és közvetlen üzenetet küldhetnek a projektjeikben lévő embereknek is."
       ],
       "steps": [
         "Nyissa meg a projektet, majd <strong>Beállítások</strong> → <strong>Személyek</strong>, és nyomja meg: <strong>Vendég meghívása</strong>. Vagy a(z) <strong>Admin</strong> → <strong>Személyek</strong> oldalon nyomja meg: <strong>Személyek meghívása</strong>, és válassza: <strong>Vendég meghívása</strong>.",
