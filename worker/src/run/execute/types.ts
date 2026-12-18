@@ -156,6 +156,10 @@ export type RunContext = {
   deferredAlwaysSkills?: Array<{ skillId: string; releaseId: string }>
   /** Timing only: the sections run setup measured inside its prompt (`measurePromptSections`). */
   memoryRecallLatencyMs?: number
+  /** What setup let this run's automatic recall carry, for a later reading of the same memories. */
+  recallFloor?: import('./personal-preference-recall.js').RecallFloor
+  /** What `memory_save` asked the agent in this run, by text, and the save it is busy with. */
+  memorySaves?: { asked: Set<string>; last: Promise<unknown> }
   /** Derived from the source-checked memory entries actually offered in this prompt. */
   hasProcedureIndex?: boolean
   promptSections?: import('./run-timing-stages.js').PromptSectionLedger

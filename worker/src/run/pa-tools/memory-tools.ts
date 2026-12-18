@@ -1,6 +1,6 @@
-import { captureThought, learningMetadataOf, markRecallApplied, markRecallsReferenced, type ThoughtDisclosureLineage } from '@nessie/memory'
+import { learningMetadataOf, markRecallApplied, markRecallsReferenced, type ThoughtDisclosureLineage } from '@nessie/memory'
 import { attributionFromActorContext, MEMORY_SAVE_KINDS, type MemorySaveKind } from '@nessie/runtime'
-import { redactDetectedSecrets } from '@nessie/schemas'
+import { NESSIE_SUPPORT_REPORT_TOOL, redactDetectedSecrets } from '@nessie/schemas'
 
 import { roomShareOf, runReplyBasis } from '../execute/agent-message.js'
 import { isClientsReplyRun } from '../execute/clients-reply-setup.js'
@@ -15,6 +15,7 @@ import { resolveRunTeamId } from './access.js'
 import { buildChannelLink } from './tool-output.js'
 import { nominatePractice } from '../team-practice-batch.js'
 import { earlierVersions, type EarlierVersion } from './memory-history.js'
+import { saveCheckedMemory, type SavedMemory } from './memory-save-check.js'
 
 const DEFAULT_SEARCH_LIMIT = 5
 const MAX_SEARCH_LIMIT = 20
@@ -189,6 +190,56 @@ const saveKind = (value: unknown): MemorySaveKind => {
   throw new Error(`kind must be one of ${MEMORY_SAVE_KINDS.join(', ')}.`)
 }
 
+const MEMORY_REFERENCE = /^\s*\[?\s*(?:memory\s+)?([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\s*\]?\s*$/iu
+
+/** The held memory the agent names: its id alone, or the reference as listed. */
+const replacedId = (value: unknown): string | null => {
+  if (value === undefined || value === null || value === '') return null
+  const id = typeof value === 'string' ? MEMORY_REFERENCE.exec(value)?.[1] : undefined
+  if (!id) throw new Error('replaces must be the id of one memory, as listed in "[memory <id>]". Leave it out when '
+    + 'nothing is replaced.')
+  return id.toLowerCase()
+}
+
+/**
+ * The agent heard the person, so whether a wish is meant to last is asked of it
+ * and never settled for it. One that would leave it is sent to ask the person:
+ * a model told only "this reads as one answer" dropped wishes meant to last.
+ */
+const NOT_SAVED_YET = 'NOT SAVED. Read their message once more. If they want this from now on, send this same memory_save '
+  + 'again and it is kept. Otherwise do it in this reply, say nothing of having saved it, and ask in a few words whether '
+  + 'they want it from now on.'
+
+type Saved = Exclude<SavedMemory, { kept: 'unconfirmed' }>
+
+/**
+ * What became of the memories a new one may put right. Ids only: what one says
+ * is opened with `memory_read`, which checks who may read it and keeps the source.
+ */
+const replacedNote = (saved: Saved, named: string | null): string => {
+  if (saved.replaced) return ` It replaces memory ${saved.replaced}, which no longer counts: tell them what changed.`
+  if (named && saved.besideNamed) {
+    return ` Memory ${named} still counts too: the new one reads as an exception to it, or as being about something else. `
+      + 'If it really no longer holds, send this same memory_save once more.'
+  }
+  if (named && named !== saved.id) {
+    return ` Memory ${named} was left as it is and still counts: only what this person says now can replace one, and only `
+      + 'one of the same sort that was saved in this conversation and is in no memory service.'
+  }
+  return saved.mayReplace.map((id) => ` It may change memory ${id}, which still counts. If memory_read shows that it no `
+    + `longer holds, send this same memory_save with replaces: "${id}".`).join('')
+}
+
+/** What the agent does about a wish the last reply went without. */
+const missedNote = (context: BuiltinToolRuntimeContext, saved: Saved): string => !saved.missed ? ''
+  : ' The last reply went without it and they had to ask again, so follow it strictly from this one on.'
+    + (saved.timesAskedAgain > 1 && context.resolvedBuiltinToolIds?.has(NESSIE_SUPPORT_REPORT_TOOL)
+      ? ` It keeps happening, which is a fault worth reporting: offer it with ${NESSIE_SUPPORT_REPORT_TOOL}.` : '')
+
+const savedNote = (context: BuiltinToolRuntimeContext, saved: Saved, named: string | null): string =>
+  (saved.kept === 'held' && !saved.replaced ? ' If what they said now goes further, call memory_save again with the '
+    + `whole of it and replaces: "${saved.id}".` : '') + replacedNote(saved, named) + missedNote(context, saved)
+
 const scopeKey = (scope: { scopeId: string; scopeType: string }): string => `${scope.scopeType}:${scope.scopeId}`
 
 /**
@@ -204,44 +255,50 @@ const scopeKey = (scope: { scopeId: string; scopeType: string }): string => `${s
  * rule for everyone belongs in the agent's documents
  * (docs/plans/2026-10-02-memory-gating-and-learning.md → "Preferences belong in
  * the agent's own documents"). The model already wrote the memory, so it is
- * stored without an extraction call.
+ * stored without an extraction call. It names the held memory a new one
+ * replaces; what it leaves unsaid, Jev asks about (`saveCheckedMemory`).
  */
 export const runMemorySaveTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { content: string; kind?: unknown; teamPractice?: unknown },
+  input: { content: string; kind?: unknown; replaces?: unknown; teamPractice?: unknown },
 ): Promise<string> => {
   const { capture, run } = requireMemoryRun(context, 'memory_save')
   const content = redactDetectedSecrets(input.content).trim()
   if (!content) throw new Error('memory_save needs the memory\'s content.')
   const kind = saveKind(input.kind)
   const asker = run.consumedSources.requester()
-  if (input.teamPractice !== undefined) {
+  if (input.teamPractice !== undefined && input.teamPractice !== null) {
     const teamId = resolveRunTeamId(context)
     const share = roomShareOf(run)
     if (!asker || context.actorContext.tenant.teamId !== teamId
       || share.restriction.length || share.sharedBy || share.requestedBy
       || run.consumedSources.privateConversationSources().some(source => source.sourceChannelId !== run.channel.id)
-      || Object.keys(input).some(key => !['content', 'kind', 'teamPractice'].includes(key))) {
+      || input.replaces
+      || Object.keys(input).some(key => !['content', 'kind', 'replaces', 'teamPractice'].includes(key))) {
       throw new Error('A practice needs an authorised source in this team.')
     }
     return nominatePractice(context.prisma, { runId: run.run.id, agentId: run.agent.id,
       requesterId: asker.userId, messageId: asker.messageId, teamId, kind, body: content, details: input.teamPractice })
   }
+  const teamId = resolveRunTeamId(context)
+  const usage = {
+    ...attributionFromActorContext(context.actorContext, {
+      agentId: run.agent.id,
+      agentKind: run.agent.agentKind,
+      runId: run.run.id,
+      systemComponent: 'memory-save',
+    }),
+    channelId: run.channel.id,
+    threadId: run.run.threadId,
+  }
+  const replaces = replacedId(input.replaces)
+  const save = { asker, capture, kind, replaces, run, teamId, usage }
   const shared = {
     agentId: run.agent.id,
     agentKind: run.agent.agentKind,
     channelId: run.channel.id,
     content,
-    inferenceAttribution: {
-      ...attributionFromActorContext(context.actorContext, {
-        agentId: run.agent.id,
-        agentKind: run.agent.agentKind,
-        runId: run.run.id,
-        systemComponent: 'memory-save',
-      }),
-      channelId: run.channel.id,
-      threadId: run.run.threadId,
-    },
+    inferenceAttribution: usage,
     ...KIND_FILING[kind],
     metadata: {
       memory_origin: 'agent_memory_save', kind,
@@ -254,7 +311,7 @@ export const runMemorySaveTool = async (
     ...(run.channel.projectId ? { projectId: run.channel.projectId } : {}),
     runId: run.run.id,
     skipExtraction: true,
-    teamId: resolveRunTeamId(context),
+    teamId,
     threadId: run.run.threadId,
   }
 
@@ -265,18 +322,19 @@ export const runMemorySaveTool = async (
     if (!runReplyBasis(run).every((scope) => asker.scopeKeys.has(scopeKey(scope)))) {
       throw new Error('This run holds material the person asking cannot open, so it cannot be saved as their memory.')
     }
-    const thought = await captureThought({
+    const saved = await saveCheckedMemory(context, { ...save, memory: {
       ...shared,
       audienceId: asker.userId,
       audienceType: 'user',
       ownerId: asker.userId,
       ownerType: 'user',
       userId: asker.userId,
-    }, capture)
-    return thought.isDuplicate
-      ? `Already remembered as the asking person's own preference (memory ${thought.id}). Follow it, this reply included.`
-      : `Saved as the asking person's own preference (memory ${thought.id}); it is recalled for them only, at the `
-        + 'start of your later turns with them here. Follow it from this reply on.'
+    } })
+    if (saved.kept === 'unconfirmed') return NOT_SAVED_YET
+    return (saved.kept === 'held'
+      ? `Already remembered as the asking person's own preference (memory ${saved.id}). Follow it, this reply included.`
+      : `Saved as the asking person's own preference (memory ${saved.id}); it is recalled for them only, at the `
+        + 'start of your later turns with them here. Follow it from this reply on.') + savedNote(context, saved, replaces)
   }
 
   const share = roomShareOf(run)
@@ -284,7 +342,7 @@ export const runMemorySaveTool = async (
     throw new Error('This run has read material not everyone in this conversation may see, so it cannot be '
       + 'filed here as a memory. Save only what this conversation may read.')
   }
-  const thought = await captureThought({
+  const saved = await saveCheckedMemory(context, { ...save, memory: {
     ...shared,
     audienceId: run.channel.id,
     audienceType: 'channel',
@@ -294,9 +352,9 @@ export const runMemorySaveTool = async (
     // share is the room's and carries no link back to where it came from.
     privateConversationSources: run.consumedSources.privateConversationSources()
       .filter((source) => source.sourceChannelId === run.channel.id),
-  }, capture)
-  return thought.isDuplicate
-    ? `Already remembered in this conversation (memory ${thought.id}).`
-    : `Saved ${kind === 'procedure' ? 'a procedure' : 'a memory'} filed under this conversation (memory ${thought.id}); `
-      + 'it is recalled for the people who can read it.'
+  } })
+  if (saved.kept === 'unconfirmed') return NOT_SAVED_YET
+  return (saved.kept === 'held' ? `Already remembered in this conversation (memory ${saved.id}).`
+    : `Saved ${kind === 'procedure' ? 'a procedure' : 'a memory'} filed under this conversation (memory ${saved.id}); `
+      + 'it is recalled for the people who can read it.') + savedNote(context, saved, replaces)
 }

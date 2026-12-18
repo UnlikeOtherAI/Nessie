@@ -144,8 +144,9 @@ export const buildMemoryToolsBlock = (facts: MemoryToolFacts): string | null => 
     // to shorter answers, saved nothing, and wrote long ones the next day.
     facts.hasSave ? 'When the person says how they want to be answered or worked with from now on (length, tone, language, format, '
       + 'what to ask first), call memory_save with kind="preference" in that same turn, then answer that way, this reply included. '
-      + 'Write one sentence that stands alone. When they change or withdraw such a wish, save the new one the same way. '
-      + 'A wish about this one answer is not saved, and neither is one already listed as theirs.' : '',
+      + 'Write one sentence that stands alone. When they change or withdraw a wish listed as theirs, save the new one with '
+      + 'replaces set to its memory id. A wish about this one answer is not saved. One already listed is saved again only when '
+      + 'they have to ask for it again: that records that it was not followed.' : '',
   ].filter((line) => line.length > 0)
   return lines.length > 0 ? lines.join(' ') : null
 }

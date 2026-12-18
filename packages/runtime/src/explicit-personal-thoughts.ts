@@ -64,7 +64,8 @@ const findCandidateBatch = async (db: PersonalThoughtReader, scope: PersonalThou
       ${input.query ? Prisma.sql`AND position(lower(${input.query}) in lower(t.content)) > 0` : Prisma.empty}
       ${input.category ? Prisma.sql`AND t.memory_category = ${input.category}::"ThoughtMemoryCategory"` : Prisma.empty}
       ${input.sourceChannelId ? Prisma.sql`AND t.channel_id = ${input.sourceChannelId}::uuid` : Prisma.empty}
-    ORDER BY t.created_at DESC, t.id ASC LIMIT ${resolvePageLimit(input.limit)} OFFSET ${input.offset ?? 0}
+    ORDER BY GREATEST(t.created_at, (t.metadata->>'restated_at')::timestamp) DESC, t.id ASC
+    LIMIT ${resolvePageLimit(input.limit)} OFFSET ${input.offset ?? 0}
   `)
   const thoughts = await db.thought.findMany({
     where: { ...personalThoughtWhere(scope), id: { in: rows.map(row => row.id) } },
@@ -74,7 +75,11 @@ const findCandidateBatch = async (db: PersonalThoughtReader, scope: PersonalThou
   return rows.map(({ id }) => byId.get(id) ?? null)
 }
 
-/** Saving-agent lineage is checked before pagination, then current source authority is rechecked on loaded rows. */
+/**
+ * The person's newest word first: one they said again counts from then
+ * (`restateMemory`). Saving-agent lineage is checked before pagination, then
+ * current source authority is rechecked on loaded rows.
+ */
 export const findExplicitPersonalThoughtCandidates = async (db: PersonalThoughtReader, scope: PersonalThoughtScope,
   input: CandidateInput = {}): Promise<ExplicitPersonalThought[]> =>
   (await findCandidateBatch(db, scope, input)).filter((thought): thought is ExplicitPersonalThought => thought !== null)

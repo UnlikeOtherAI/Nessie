@@ -101,7 +101,7 @@ const SECTIONS: readonly Section[] = [
   { label: 'memory_cards', key: 'preferences', cap: MEMORY_ENTRY_CHARS, wholeText: true,
     heading: 'The person asking told you how they want to be answered. Follow it in this reply, unless this message '
       + 'asks for something else. Newest first; where two disagree, the newer one counts:',
-    line: (body) => `- ${body}`, single: 'The person asking told you how they want to be answered. Follow it:' },
+    line: (body) => `- ${body}`, single: 'How they want to be answered, so follow it:' },
   { label: 'memory_cards', key: 'cards', heading: 'How the person asking wants to be treated:',
     cap: MEMORY_ENTRY_CHARS, line: (body) => `- ${body}` },
   { label: 'memory_procedures', key: 'procedures', heading: 'Procedures that may apply:',
@@ -198,9 +198,29 @@ const interleave = <T>(left: readonly T[], right: readonly T[]): T[] =>
   Array.from({ length: Math.max(left.length, right.length) }, (_, index) => [left[index], right[index]])
     .flat().filter((item): item is T => item !== undefined)
 
+/** This many of the newest stated preferences lead the block whatever they cost. */
+export const LEADING_PREFERENCES = 5
+
 /**
- * Fill the block in order — stated preferences, card slots, procedure index lines, then thoughts
- * and learned entries by fused rank — whole entries only, until the budget is
+ * The stated preferences that come before everything else: the newest few, and
+ * later ones only while they hold less than half the block. Each is about every
+ * reply, but a procedure or a fact that never reaches the prompt is not
+ * followed either. The rest take what the block has left at the end.
+ */
+const leadingPreferences = (preferences: readonly MemoryEntry[], budgetTokens: number): number => {
+  const costs = (count: number): number => {
+    const { text } = renderMemorySection({ cards: [], learned: [], preferences: preferences.slice(0, count),
+      procedures: [], thoughts: [] })
+    return text ? estimateTokens(text) : 0
+  }
+  let count = Math.min(LEADING_PREFERENCES, preferences.length)
+  while (count < preferences.length && costs(count + 1) <= budgetTokens / 2) count += 1
+  return count
+}
+
+/**
+ * Fill the block in order — leading stated preferences, card slots, procedure index lines, then thoughts
+ * and learned entries by fused rank, then the other preferences — whole entries only, until the budget is
  * spent. Below-floor procedures and thoughts cost nothing and are omitted; a
  * block with nothing kept renders nothing. `thoughtFloor` is the embedding
  * model's (`thoughtFloorFor`); without one no thought is floored.
@@ -227,12 +247,15 @@ export const packMemorySection = (
     floored.push({ id: entry.id, reason: 'floor', section: 'memory_thoughts' })
     return false
   })
+  const preferences = (input.preferences ?? []).map((entry) => ({ entry, key: 'preferences' as const }))
+  const leading = leadingPreferences(input.preferences ?? [], input.budgetTokens)
   const candidates: Candidate[] = [
-    ...(input.preferences ?? []).map((entry) => ({ entry, key: 'preferences' as const })),
+    ...preferences.slice(0, leading),
     ...input.cards.map((entry) => ({ entry, key: 'cards' as const })),
     ...procedures.map((entry) => ({ entry, key: 'procedures' as const })),
     ...interleave<Candidate>(thoughts.map((entry) => ({ entry, key: 'thoughts' as const })),
       input.learned.map((entry) => ({ entry, key: 'learned' as const }))),
+    ...preferences.slice(leading),
     ...(input.standing ?? []).slice(0, MAX_STANDING_FACTS).map((entry) => ({ entry, key: 'thoughts' as const })),
   ]
   const grouped = (chosen: readonly Candidate[]): MemorySectionInput => ({

@@ -1,6 +1,8 @@
 import { emailAddressPattern, httpUrlPattern, type MemoryCardSlot, type MemoryKind } from '@nessie/schemas'
 
 import type { ThoughtMemoryCategory, ThoughtMemoryType } from './capture.js'
+import { HELD_MEMORY_KIND_SQL, SAME_SUBJECT_SQL, TOLD_HERE_SQL } from './held-memory-sql.js'
+import type { SaveCheck } from './save-check.js'
 import { validateProcedureMarkdown } from '@remember-ninja/learning'
 
 type Queryable = { query: (sql: string, values?: readonly unknown[]) => Promise<{ rows: unknown[] }> }
@@ -191,6 +193,13 @@ export const decideMemoryMerge = async (
     organizationId: string
     teamId: string
     supersedes?: readonly string[]
+    /** Held memories already judged to be about something else, however near their wording. */
+    apart?: readonly string[]
+    /** The agent and conversation this is filed from: a wish told to another agent, or elsewhere, stays theirs. */
+    agentId?: string
+    channelId?: string
+    /** Who the new memory is about: null for nobody, absent when the writer cannot tell. */
+    subjectUserId?: string | null
   },
 ): Promise<MemoryMerge> => {
   if (input.audienceType === 'team') throw new Error('Team practices require a reviewed revision.')
@@ -198,8 +207,10 @@ export const decideMemoryMerge = async (
     const named = await db.query(`SELECT id FROM thoughts
       WHERE id = ANY($1::uuid[]) AND organization_id = $2::uuid AND team_id = $3::uuid
         AND audience_type = $4::"ThoughtAudienceType" AND audience_id = $5::uuid AND deleted_at IS NULL
+        AND ${TOLD_HERE_SQL('thoughts', '$6', '$7')}
       ORDER BY id LIMIT 1`,
-    [input.supersedes, input.organizationId, input.teamId, input.audienceType, input.audienceId])
+    [input.supersedes, input.organizationId, input.teamId, input.audienceType, input.audienceId,
+      input.agentId ?? null, input.channelId ?? null])
     const held = named.rows[0] as { id: string } | undefined
     if (held) return { action: 'supersede', thoughtId: held.id }
   }
@@ -222,17 +233,16 @@ export const decideMemoryMerge = async (
      WHERE organization_id = $1::uuid AND team_id = $2::uuid AND deleted_at IS NULL
        AND audience_type = $3::"ThoughtAudienceType" AND audience_id = $4::uuid
        -- The same run can produce a similar episode and method. Only compare like kinds.
-       AND COALESCE(metadata->>'kind', metadata->'learning'->>'kind', CASE
-         WHEN memory_type = 'episodic' THEN 'experience'
-         WHEN memory_type = 'procedural' THEN 'procedure'
-         WHEN memory_category = 'preference' THEN 'preference'
-         WHEN memory_category IN ('intent','reason') THEN 'decision'
-         ELSE 'knowledge' END) = $7
-       AND embedding IS NOT NULL AND embedding_model = $6
+       AND ${HELD_MEMORY_KIND_SQL('thoughts')} = $7
+       AND embedding IS NOT NULL AND embedding_model = $6 AND id <> ALL($8::uuid[])
+       AND ${SAME_SUBJECT_SQL('thoughts', '$9')}
+       AND ${TOLD_HERE_SQL('thoughts', '$10', '$11')}
      ORDER BY embedding <=> $5::vector
      LIMIT 1`,
     [input.organizationId, input.teamId, input.audienceType, input.audienceId,
-      `[${input.embedding.join(',')}]`, input.embeddingModel, input.kind],
+      `[${input.embedding.join(',')}]`, input.embeddingModel, input.kind, input.apart ?? [],
+      input.subjectUserId === undefined ? null : input.subjectUserId ?? '', input.agentId ?? null,
+      input.channelId ?? null],
   )
   type Nearest = { id: string; metadata: Record<string, unknown> | null; similarity: number }
   const row = nearest.rows[0] as Nearest | undefined
@@ -244,6 +254,29 @@ export const decideMemoryMerge = async (
     && aboutKey(row.metadata?.['about']) !== ''
     && aboutKey(row.metadata?.['about']) === aboutKey(input.about)
   return sameThing ? { action: 'supersede', thoughtId: row.id } : { action: 'insert' }
+}
+
+/** Whether the memory is still held, keeping **Forget** and any replacement off it until the transaction ends. */
+export const lockHeldMemory = async (db: Queryable, thoughtId: string): Promise<boolean> =>
+  (await db.query('SELECT 1 FROM thoughts WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE', [thoughtId]))
+    .rows.length > 0
+
+/**
+ * The repeat Jev was sure of (`checkConsolidationWrites`), or null when the
+ * thresholds above should decide. No agent is left to ask after a run, so
+ * Jev's word alone drops nothing: the two must be close enough for one to
+ * replace the other as well. Close wording can also say something else
+ * ("within 3 days", "within 5 days"), which is `apart` above. The check ran
+ * before the filing transaction, so a memory retired since then no longer counts.
+ */
+export const mergeFromCheck = async (db: Queryable, check: SaveCheck | null,
+  input: { embedding: readonly number[] | null; embeddingModel: string }): Promise<MemoryMerge | null> => {
+  if (!check?.sameAs || !input.embedding?.length) return null
+  const { rows } = await db.query(
+    `SELECT 1 FROM thoughts WHERE id = $1::uuid AND deleted_at IS NULL AND embedding_model = $3
+       AND 1 - (embedding <=> $2::vector) >= ${SUPERSEDE_SIMILARITY} FOR UPDATE`,
+    [check.sameAs, `[${input.embedding.join(',')}]`, input.embeddingModel])
+  return rows.length > 0 ? { action: 'update', thoughtId: check.sameAs } : null
 }
 
 /** A repeat refreshes the memory it repeats instead of piling up beside it. */

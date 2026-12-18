@@ -9,10 +9,12 @@ import {
   type PrivateConversationSource,
 } from './disclosure-sources.js'
 import { computeFingerprint } from './fingerprint.js'
-import { getEmbedding } from './embed.js'
+import { embedForCapture } from './embed.js'
 import { extractMetadata, type ThoughtMetadata } from './extract-metadata.js'
 import { extractReasoning, type ReasoningExtraction } from './extract-reasoning.js'
 import { gateExtraction } from './extraction-gate.js'
+import { NOT_SUPPRESSED_SQL, SAME_SUBJECT_SQL, TOLD_HERE_SQL } from './held-memory-sql.js'
+import { auditThought } from './thought-audit.js'
 import { withTransaction } from './transaction.js'
 
 export type CaptureThoughtInput = {
@@ -63,6 +65,8 @@ export type CaptureThoughtInput = {
    * Null records that embedding failed; absent embeds here.
    */
   embedding?: readonly number[] | null
+  /** Held memories the same words do not count as, because this run is not told them. */
+  notHeldAs?: readonly string[]
 }
 
 export type ThoughtMemoryType = 'episodic' | 'semantic' | 'procedural'
@@ -235,7 +239,9 @@ export const captureThought = async (
   const visibility = VISIBILITY_BY_AUDIENCE_TYPE[resolvedAudience.audienceType]
   const sources = await sourcesForCapture(db, input)
 
-  // Check for duplicate
+  // Check for duplicate. The row is locked, so one being forgotten right now
+  // is waited for and no longer counts.
+  const origin = input.metadata?.['memory_origin']
   const dupCheck = await db.query(
     `SELECT id, metadata FROM thoughts
      WHERE content_hash = $1
@@ -290,7 +296,12 @@ export const captureThought = async (
            JOIN messages said ON said.id::text = thoughts.metadata->>'source_message_id' AND said.deleted_at IS NULL
            WHERE saving_run.id::text = thoughts.metadata->>'source_run_id'
              AND saving_run.agent_id::text = $8::text)))
-     LIMIT 1`,
+       AND ($10::text IS DISTINCT FROM 'agent_memory_save' OR ${NOT_SUPPRESSED_SQL('thoughts')})
+       AND ($10::text IS DISTINCT FROM 'post_run_consolidation' OR (${TOLD_HERE_SQL('thoughts', '$11', '$9')}
+         AND ${SAME_SUBJECT_SQL('thoughts', '$12')}))
+       AND id <> ALL($13::uuid[])
+     LIMIT 1
+     FOR UPDATE OF thoughts`,
     [
       contentHash,
       input.organizationId,
@@ -298,11 +309,14 @@ export const captureThought = async (
       resolvedAudience.audienceId,
       input.privateToAgentId ?? null,
       input.teamId ?? null,
-      input.metadata?.['memory_origin'] === 'agent_store_install'
-        ? (input.metadata['store'] as { itemId?: string } | undefined)?.itemId ?? null : null,
-      input.metadata?.['memory_origin'] === 'agent_memory_save' && resolvedAudience.audienceType === 'user'
-        ? input.agentId ?? null : null,
+      origin === 'agent_store_install'
+        ? (input.metadata?.['store'] as { itemId?: string } | undefined)?.itemId ?? null : null,
+      origin === 'agent_memory_save' && resolvedAudience.audienceType === 'user' ? input.agentId ?? null : null,
       input.channelId ?? null,
+      origin ?? null,
+      input.agentId ?? null,
+      input.metadata?.['subject_user_id'] ?? '',
+      input.notHeldAs ?? [],
     ],
   )
 
@@ -332,16 +346,9 @@ export const captureThought = async (
 
   // Embedding runs beside Jev's extraction gate; each generative extraction
   // then runs unless Jev was sure it has nothing to find.
-  const embeddingHealth = captureHealth(config.modelClient, 'embedding')
   const embedded = input.embedding !== undefined
     ? Promise.resolve(input.embedding)
-    : config.lexicalOnly ? Promise.resolve(null)
-      : getEmbedding(input.content, config.modelClient, usage)
-        .catch((error: unknown) => {
-          embeddingHealth.failed(error)
-          return null
-        })
-        .finally(embeddingHealth.settled)
+    : embedForCapture(input.content, config, usage)
   const gate = config.decisionClient && !input.skipExtraction
     ? await gateExtraction(config.decisionClient, input.content, usage)
     : null
@@ -454,11 +461,7 @@ export const captureThought = async (
     }
 
     // Write audit log
-    await client.query(
-      `INSERT INTO thought_audit_logs (id, thought_id, action, actor_type, actor_id, created_at)
-       VALUES (gen_random_uuid(), $1, 'created', $2, $3, now())`,
-      [thoughtId, input.ownerType, input.ownerId],
-    )
+    await auditThought(client, { action: 'created', actorId: input.ownerId, actorType: input.ownerType, thoughtId })
 
     return {
       id: thoughtId,

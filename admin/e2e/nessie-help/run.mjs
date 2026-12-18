@@ -27,6 +27,7 @@ import { isolateEnvironment, personalAssistant, post, signIn, startSupportStack,
 
 const SCREENSHOTS = process.env.NESSIE_HELP_SCREENSHOTS?.trim() || resolve(REPO_ROOT, 'e2e', 'screenshots', 'nessie-help')
 const PREFERENCE = 'They want short answers: two sentences at most unless they ask for more.'
+const CHANGED = 'They want detailed answers again.'
 const LATER = 'Two weeks in July.'
 // The memory block's own line: the standing instruction about wishes uses the same words.
 const STATED = /how they want to be answered(?:\. Follow it|, so follow it)/i
@@ -164,16 +165,34 @@ async function exercise(prisma, model, browser, seed) {
   await settled(page)
   await shot(page, '04-preference-saved')
 
-  const carried = model.begin('later', () => [{ text: LATER }])
-  const { conversation } = await post(`/api/v1/agents/${assistant.agent.id}/conversations`, jana,
-    { channelId: assistant.channel.id, message: QUESTION })
-  assert.notEqual(conversation.id, assistant.thread.id, 'a conversation of its own')
-  await waitFor('the later answer', () => prisma.message.findFirst({
-    where: { threadId: conversation.id, role: 'assistant', content: LATER } }))
-  // Work that follows the turn before, such as filing what it said, may reach the model in between.
-  const opening = carried.map((messages) => JSON.stringify(messages)).find((request) => request.includes(QUESTION))
-  assert.ok(opening && STATED.test(opening) && opening.includes(PREFERENCE), 'the wish opens the later turn: '
-    + JSON.stringify(carried.map((messages) => messages.map(({ role, content }) => [role, String(content).slice(0, 160)]))))
+  const startsAnother = async (name, wish) => {
+    const carried = model.begin(name, () => [{ text: LATER }])
+    const { conversation } = await post(`/api/v1/agents/${assistant.agent.id}/conversations`, jana,
+      { channelId: assistant.channel.id, message: QUESTION })
+    assert.notEqual(conversation.id, assistant.thread.id, 'a conversation of its own')
+    await waitFor('the ' + name + ' answer', () => prisma.message.findFirst({
+      where: { threadId: conversation.id, role: 'assistant', content: LATER } }))
+    // Work that follows the turn before, such as filing what it said, may reach the model in between.
+    const opening = carried.map((messages) => JSON.stringify(messages)).find((request) => request.includes(QUESTION))
+    assert.ok(opening && STATED.test(opening) && opening.includes(wish), 'the wish opens the ' + name + ' turn: '
+      + JSON.stringify(carried.map((messages) => messages.map(({ role, content }) => [role, String(content).slice(0, 160)]))))
+    return opening
+  }
+  await startsAnother('later', PREFERENCE)
+
+  // 6. She changes her mind: the new wish takes the place of the old one.
+  model.begin('change', () => [
+    tool('memory_save', { content: CHANGED, kind: 'preference', replaces: saved.id }, 'change'),
+    { text: 'Vale, con más detalle desde ahora.' },
+  ])
+  await goto(page, chat)
+  await settled(page)
+  await say(page, prisma, assistant.thread.id, 'mejor cn mas detalle a partir de ahora')
+  await page.getByText('Vale, con más detalle desde ahora.').first().waitFor({ timeout: 180_000 })
+  assert.ok((await prisma.thought.findUniqueOrThrow({ where: { id: saved.id } })).deletedAt, 'the old wish no longer counts')
+  await settled(page)
+  await shot(page, '05-preference-changed')
+  assert.ok(!(await startsAnother('after the change', CHANGED)).includes(PREFERENCE), 'only the new wish is told')
 
   assert.deepEqual(errors, [], 'the page raised no errors')
   await view.close()

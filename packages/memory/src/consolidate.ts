@@ -7,6 +7,7 @@ import type {
   ThoughtMemoryCategory,
   ThoughtMemoryType,
 } from './capture.js'
+import { checkConsolidationWrites } from './consolidation-check.js'
 import { fileConsolidation } from './consolidation-commit.js'
 import {
   extractConsolidationCandidates,
@@ -367,7 +368,9 @@ export const consolidateRunMemories = async (
   let result: ConsolidateRunMemoriesOutput = empty
   if (stage === 'reserved') {
     const embeddings = await embedWrites(config, origin, writes.map(write => write.text))
-    const file = (db: Pool | PoolClient) => fileConsolidation({ config, db, embeddings, writes, payload, run, teamId })
+    const checks = await checkConsolidationWrites(config, { embeddings, origin, run, teamId, writes })
+    const file = (db: Pool | PoolClient) =>
+      fileConsolidation({ checks, config, db, embeddings, writes, payload, run, teamId })
     result = config.checkpoint ? await config.checkpoint.file(messages, file) : await file(config.pool)
   }
   if (!result.skippedReason) await config.savePracticeBatch?.(messages, proposals, nominate)

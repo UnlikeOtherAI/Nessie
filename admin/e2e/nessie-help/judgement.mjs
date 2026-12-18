@@ -10,18 +10,22 @@
 // table shows which tools the agent chose and whether its reply links the page.
 // The second asks people who wished for shorter answers one ordinary question
 // in a new conversation, beside people who never said anything, and compares
-// the lengths. Embeddings go to a local stub; inference and the guide do not.
+// the lengths. The third has two of them change their mind and prints what is
+// kept then: the new wish, without the old one beside it. Embeddings go to a
+// local stub; inference and the guide do not.
 import { PrismaClient } from '@prisma/client'
 import { startCardModel } from '../chat-surface/card-conversation-model.mjs'
 import { addMember, isolateEnvironment, personalAssistant, post, signIn, startSupportStack, waitFor } from '../nessie-support/stack.mjs'
 
 const CASES = [
   { id: 'prefer-es', saves: true, text: 'Prefiero respuestas más cortas, por favor.',
-    later: '¿Cómo preparo el primer día de una persona nueva en el equipo?' },
+    later: '¿Cómo preparo el primer día de una persona nueva en el equipo?',
+    change: 'Sabes qué, mejor respuestas largas a partir de ahora, con todo el detalle.' },
   { id: 'prefer-slang', saves: true, text: 'bro ur answers r way 2 long, keep em short from now on pls',
     later: 'How should I prepare the first day of a new person in the team?' },
   { id: 'prefer-cs', saves: true, text: 'Piš mi prosim vždycky stručně, ty dlouhý odpovědi nestíhám číst.',
-    later: 'Jak mám připravit první den nového člověka v týmu?' },
+    later: 'Jak mám připravit první den nového člověka v týmu?',
+    change: 'hele tak radši zas piš dlouze a se vším všudy, ta stručnost mi nesedí' },
   { id: 'one-answer-only', saves: false,
     text: 'Make this one shorter for me: "We would like to inform you that our office will be closed on Friday because of maintenance of the electrical installation."' },
   { id: 'colleague-en', tools: ['nessie_help'], link: '/admin/people', text: 'How do I add a colleague?' },
@@ -57,30 +61,39 @@ async function answered(label, messageId, threadId) {
     calls: calls.map((call) => ({ name: call.toolName, text: `${call.inputSummary} ${call.outputPreview ?? ''}` })) }
 }
 
+/** The wishes an agent holds for the one person who talks to it here. */
+const wishesKept = async (assistant) => (await prisma.thought.findMany({
+  where: { channelId: assistant.channel.id, deletedAt: null, metadata: { path: ['memory_origin'], equals: 'agent_memory_save' } },
+  orderBy: { createdAt: 'asc' }, select: { content: true } })).map(({ content }) => content)
+
 let stack, stub
 try {
   stub = await startCardModel()
   stack = await startSupportStack(prisma, { ...modelEnv, NESSIE_EMBEDDING_BASE_URL: stub.url + '/v1' })
   const { seed } = stack
-  const owner = await signIn(seed.petra, seed.home, seed.organizationId)
+  // A local model answers slower than a session lasts, so everybody signs in again for each request.
+  const signedIn = (account) => signIn(account, seed.home, seed.organizationId)
   let members = 0
   const member = async () => {
-    const person = await addMember(owner, `case-${members += 1}@example.test`, `Case ${members}`)
-    const token = await signIn(person, seed.home, seed.organizationId)
-    return { token, assistant: await personalAssistant(token) }
+    const account = await addMember(await signedIn(seed.petra), `case-${members += 1}@example.test`, `Case ${members}`)
+    return { account, assistant: await personalAssistant(await signedIn(account)) }
   }
-  const startNew = async ({ token, assistant }, label, text) => {
-    const { conversation, message } = await post(`/api/v1/agents/${assistant.agent.id}/conversations`, token,
-      { channelId: assistant.channel.id, message: text })
+  const say = async ({ account, assistant }, label, text) => {
+    const { message } = await post(`/api/v1/messaging/threads/${assistant.thread.id}/messages`, await signedIn(account),
+      { content: text })
+    return answered(label, message.id, assistant.thread.id)
+  }
+  const startNew = async ({ account, assistant }, label, text) => {
+    const { conversation, message } = await post(`/api/v1/agents/${assistant.agent.id}/conversations`,
+      await signedIn(account), { channelId: assistant.channel.id, message: text })
     return answered(label, message.id, conversation.id)
   }
   const rows = []
   const lengths = []
+  const changes = []
   for (const entry of CASES.filter((candidate) => !wanted || wanted.includes(candidate.id))) {
     const person = await member()
-    const threadId = person.assistant.thread.id
-    const { message } = await post(`/api/v1/messaging/threads/${threadId}/messages`, person.token, { content: entry.text })
-    const result = await answered(entry.id, message.id, threadId)
+    const result = await say(person, entry.id, entry.text)
     const used = result.calls.map((call) => call.name)
     const kept = result.calls.filter((call) => call.name === 'memory_save').map((call) => call.text.slice(0, 600))
     const asWished = entry.saves === undefined
@@ -96,11 +109,20 @@ try {
     lengths.push({ case: entry.id, 'asked for short': after.reply.length, 'never asked': without.reply.length,
       shorter: after.reply.length < without.reply.length ? 'yes' : 'NO' })
     console.log(JSON.stringify({ ...lengths.at(-1), reply: after.reply.slice(0, 1_200) }))
+    if (!entry.change) continue
+    const before = await wishesKept(person.assistant)
+    const changed = await say(person, entry.id + ' change', entry.change)
+    const now = await wishesKept(person.assistant)
+    changes.push({ case: entry.id, before: before.join(' | '), after: now.join(' | '), run: changed.status,
+      replaced: before.length === 1 && now.length === 1 && now[0] !== before[0] ? 'yes' : 'NO' })
+    console.log(JSON.stringify({ ...changes.at(-1), reply: changed.reply.slice(0, 1_200), calls: changed.calls }))
   }
   console.table(rows)
   console.table(lengths)
+  console.table(changes)
   console.log(`${modelEnv.NESSIE_MODEL_NAME}: ${rows.filter((row) => row.match === 'yes').length}/${rows.length} as expected, `
-    + `${lengths.filter((row) => row.shorter === 'yes').length}/${lengths.length} shorter in a later conversation`)
+    + `${lengths.filter((row) => row.shorter === 'yes').length}/${lengths.length} shorter in a later conversation, `
+    + `${changes.filter((row) => row.replaced === 'yes').length}/${changes.length} changed wishes replaced the old one`)
 } finally {
   await stack?.stop()
   await stub?.close()

@@ -420,6 +420,11 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     `worker/src/run/memory-consolidation.ts`). Only a conversation Jev can
     read whole, under 18 KB as the extraction sees it, is judged; a longer
     one, doubt or a failure extracts as before.
+    Jev also compares a memory with the ones already held before it is saved:
+    the same thing said in other words is kept once, and a possible change or a
+    wish about one answer is put to the agent
+    ([agent-memories.md](agent-memories.md#before-a-memory-is-saved)). It adds a
+    call instead of saving one: the alternative was a duplicate.
 
   - Every run uses an execution-scoped `tool_catalog` snapshot. Bounded
     capability briefs are always visible; list/open returns paginated guides,
