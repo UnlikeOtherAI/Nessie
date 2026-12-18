@@ -8,8 +8,7 @@ import { TICKET_WORK_STARTED_METADATA_KEY, type TicketWorkStarted } from '@nessi
 import {
   canDeleteTicketWorkCard, messageDeleteConsequence,
 } from '../src/components/features/channels/message-delete'
-import { threadKeys } from '../src/facades/threads/keys'
-import { deletedMessageKeys } from '../src/facades/threads/message-deletion'
+import { deletedMessageKeys, threadKeys } from '../src/facades/threads/keys'
 
 // When a person is offered Delete on an agent's ticket work card: in their own
 // one-to-one DM with the agent, on the card as its writer stamps it
