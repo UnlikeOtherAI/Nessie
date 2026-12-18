@@ -186,7 +186,9 @@ private fun TaskForm(
         }
     }
     if (creating) {
-        NessieTextField(label = t("tasks.nextStep"), value = title, onValueChange = { title = it })
+        NessieFormField(label = t("tasks.nextStep"), isRequired = true) {
+            NessieTextField(value = title, onValueChange = { title = it }, placeholder = "", maxLength = 500, enabled = enabled)
+        }
         People(session, assignee, false) { assignee = it }
     }
     if (creating || action == "reschedule") {
@@ -195,7 +197,9 @@ private fun TaskForm(
         if (remind) LocalDateTimeRow(t("tasks.reminderTime"), t, reminder ?: due) { reminder = it }
     }
     if (!creating && action in setOf("cancel", "reschedule")) {
-        NessieTextField(label = t("tasks.reason"), value = reason, onValueChange = { reason = it })
+        NessieFormField(label = t("tasks.reason")) {
+            NessieTextField(value = reason, onValueChange = { reason = it }, placeholder = "", maxLength = 2000, enabled = enabled)
+        }
     }
     when (action) {
         "create" -> if (creating) PageButton(t("tasks.add"),
