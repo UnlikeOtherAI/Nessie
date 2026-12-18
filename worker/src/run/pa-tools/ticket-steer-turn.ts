@@ -30,6 +30,10 @@ import type { OwnChatTurn } from './own-chat-turn.js'
  * the run read the message was read, any other change of words was not. A run
  * that holds no digest cannot tell which words it holds (nobody need have
  * edited anything), so it refuses for that reason, never as a change.
+ *
+ * Words to pass on: a message of attachments alone (stored with no words) has
+ * nothing to pass, since attachments never go; it is refused as that, once
+ * the words have been compared.
  */
 
 export type OwnTypedTurn =
@@ -46,6 +50,8 @@ export type OwnTypedTurn =
   | { kind: 'changed_meanwhile' }
   /** The run holds no record of the words it read, so whether the message still reads so cannot be told. */
   | { kind: 'read_unknown' }
+  /** The message reads as the run read it, but holds no words: only attachments, which are never passed on. */
+  | { kind: 'no_words' }
 
 /** How `content` compares with the trigger's words as this run's transcript holds them. */
 export const againstRunRead = (
@@ -77,6 +83,8 @@ export const personsOwnTypedTurn = async (
   if (message._count.basisScopes > 0 || message._count.disclosureSources > 0) return { kind: 'restricted' }
   const read = againstRunRead(context, message.content)
   if (read !== 'same') return { kind: read }
+  // Asked only after the words are compared, so a change or an unknown read is reported as that.
+  if (message.content.trim() === '') return { kind: 'no_words' }
   // `Attachment.messageId` is an app-enforced pointer, not a relation.
   const attachments = await prisma.attachment.count({ where: { messageId: job.messageId } })
   return { kind: 'own', content: message.content.trim(), attachments, rootMessageId: message.rootMessageId,

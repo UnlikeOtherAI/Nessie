@@ -10,8 +10,8 @@ import { runSendMessageTool } from '../../src/run/pa-tools/message-delivery.js'
 import { messageRequest, otherRequest } from '../../src/run/execute/trigger-words.js'
 import { runDatabaseTest } from './support.js'
 import {
-  CHANGED_MEANWHILE, colleagueOf, EDITED, NOT_OWN, READ_UNKNOWN, restartOf, send, setUpRun, startedWork, typedTurn,
-  userRows, waitForCardLockWaiters, WROTE_AGAIN, type Room, type Turn,
+  CHANGED_MEANWHILE, colleagueOf, EDITED, NO_WORDS, NOT_OWN, READ_UNKNOWN, restartOf, send, setUpRun, startedWork,
+  typedTurn, userRows, waitForCardLockWaiters, WROTE_AGAIN, type Room, type Turn,
 } from './ticket-steer-fixture.js'
 import { drainTicketJobs, seedTicketWork } from './ticket-work-fixture.js'
 
@@ -300,6 +300,41 @@ runDatabaseTest('a message edited before the run read it is passed on, whatever 
     { triggerOutsideWindow: true })
   assert.match((await send(unseen, work.threadId)).outputPreview, READ_UNKNOWN)
   assert.equal(await rows(), 4, 'nothing written')
+})
+
+runDatabaseTest('a reply that is only an attachment has no words to pass on: refused, nothing written or dispatched, '
+  + 'whatever follows it', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const seen = new Set<string>()
+  const { work, card } = await startedWork(prisma, s, seen, 'Staging deploy')
+  const dispatches = () => prisma.queueJob.count({ where: { topic: TICKET_WORK_THREAD_MESSAGE_TOPIC,
+    payload: { path: ['organizationId'], equals: s.organizationId } } })
+  const before = await dispatches()
+  // As the API stores a message sent with a file and no words: empty content, the file pointing at it.
+  const fileOnly = async () => {
+    const turn = await typedTurn(prisma, s, card.room, { words: '', rootMessageId: card.id })
+    await prisma.attachment.create({ data: { organizationId: s.organizationId, uploaderId: s.editorId,
+      messageId: turn.messageId, kind: 'file', mime: 'application/pdf', filename: 'staging.pdf', sizeBytes: 1024n,
+      storageKey: `test/${randomUUID()}` } })
+    return turn
+  }
+
+  // Ticket news lands after it before the run sets up.
+  const followed = await fileOnly()
+  await prisma.message.create({ data: { threadId: card.room.threadId, role: 'assistant', agentId: card.room.agentId,
+    content: 'Deploy started on staging.', rootMessageId: card.id } })
+  await setUpRun(prisma, followed, messageRequest(''))
+  assert.match((await send(followed, work.threadId)).outputPreview, NO_WORDS)
+
+  // The window's last turn.
+  const last = await fileOnly()
+  await setUpRun(prisma, last, messageRequest(''))
+  assert.match((await send(last, work.threadId)).outputPreview, NO_WORDS)
+
+  assert.equal((await userRows(prisma, work.threadId)).length, 0, 'no steer written')
+  assert.equal(await dispatches(), before, 'no dispatch queued')
 })
 
 runDatabaseTest('a card deleted while a steer under it is being written: the steer waits for the card\'s lock '

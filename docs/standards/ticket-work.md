@@ -290,7 +290,9 @@ them, never the model.
   exchange. The person must pass the workspace's admission in a
   live room before any ticket is named back. It refuses another card's work,
   ended work, a person who can no longer edit the board, restricted words,
-  words other than the person's, and, in `agent_conversation_send`, a named
+  words other than the person's, a message of attachments alone (attachments
+  are never passed on, so it has nothing to pass; asked after the words are
+  compared with the run's read), and, in `agent_conversation_send`, a named
   `agent` other than the work's. The steer's receipt is keyed
   `ticket-steer:<messageId>:<workspace thread>` and read once the turn is
   found to be the person's own: a repeat by the same person answers with the

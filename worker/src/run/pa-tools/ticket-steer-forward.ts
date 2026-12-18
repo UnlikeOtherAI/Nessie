@@ -14,7 +14,7 @@ import { cardOfExchange, messageExchangeOf } from '../execute/ticket-card-exchan
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { buildRealtimeScopesForChannel } from './message-destination.js'
 import { personsOwnChatTurn } from './own-chat-turn.js'
-import { againstRunRead, personsOwnTypedTurn } from './ticket-steer-turn.js'
+import { againstRunRead, personsOwnTypedTurn, type OwnTypedTurn } from './ticket-steer-turn.js'
 
 /**
  * The one writer for a person's steer into a ticket's workspace from a run
@@ -50,7 +50,8 @@ import { againstRunRead, personsOwnTypedTurn } from './ticket-steer-turn.js'
  *   is dispatched;
  * - the message reads as the run's transcript holds it (`personsOwnTypedTurn`),
  *   and, locked as the steer is written, is not deleted and still does; a run
- *   that holds no record of those words is refused as unknown, not as edited.
+ *   that holds no record of those words is refused as unknown, not as edited;
+ * - it holds words: a message of attachments alone has nothing to pass on.
  *
  * The steer's receipt is keyed by the message and the workspace and read right
  * after the turn is found to be the person's own, so a retry, a restarted turn
@@ -77,6 +78,7 @@ const WAKE_REFUSALS: Record<Exclude<TicketWorkThreadMessageOutcome, 'wakes'>, st
   not_followed: 'The trigger that works that ticket does not follow messages, so a message there would wake nothing.',
 }
 
+/** Every way a turn is refused, one per `OwnTypedTurn` kind and per outcome of the locked write. */
 const REFUSALS = {
   not_own: 'Only a message the person typed to you on their own turn can go to a ticket, word for word. '
     + 'Ask them to write on the ticket.',
@@ -89,11 +91,13 @@ const REFUSALS = {
     + 'Ask them to send the words to pass on again as one message, or point them to the ticket.',
   read_unknown: 'Whether their message still reads as it did when you read it cannot be checked, so nothing was sent. '
     + 'Ask them to send the words to pass on again as one message, or point them to the ticket.',
+  no_words: 'Their message has no words, only an attachment, and attachments are not passed on, so nothing was sent. '
+    + 'Ask them to send the answer in words, or to add the file on the ticket.',
   other_exchange: 'Their message is not in the exchange this turn answers, so where it belongs cannot be told. '
     + 'Ask them to write on the ticket.',
   card_gone: 'The message they answered under is gone, so where their reply belongs cannot be told. '
     + 'Ask them to write on the ticket.',
-} as const
+} as const satisfies Record<Exclude<OwnTypedTurn['kind'], 'own'> | 'edited' | 'card_gone', string>
 
 /** The steer already written for this message in this workspace: who wrote it, its words and its work. */
 const steerReceipt = async (
