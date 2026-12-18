@@ -617,7 +617,10 @@ things used to be.
   ([Before a memory is saved](#before-a-memory-is-saved)).
 - **Retired, not erased.** A replaced thought keeps its text, takes
   `deleted_at` and names its successor in `superseded_by`, so no recall,
-  search, merge or admission sees it.
+  search, merge or admission sees it. A run that already holds it goes on: the
+  recheck before each model call (`authorizeMemorySource`) reads it as history.
+  That is every run in which somebody changes a wish it was told. A forgotten
+  one still stops the run.
 - **History on request.** `memory_search` with `history: true` lists under
   each memory the versions it replaced, newest first, at most five
   (`worker/src/run/pa-tools/memory-history.ts`). Each is read through the
@@ -631,8 +634,9 @@ things used to be.
   process stored, the replaced one came back for 75% to 94% of questions about
   the current process; with only the current one live, for none.
 
-Pinned by `packages/memory/test/consolidation-candidates.test.ts` and
-`worker/test/db/memory-gating.test.ts`.
+Pinned by `packages/memory/test/consolidation-candidates.test.ts`,
+`worker/test/db/memory-gating.test.ts` and
+`worker/test/db/local-personal-saved-again.test.ts`.
 
 ## Standing facts about the person asking
 
