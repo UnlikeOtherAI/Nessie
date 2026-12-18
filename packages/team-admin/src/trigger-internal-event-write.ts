@@ -7,8 +7,9 @@ import { mergeTriggerConfigPreservingIdentity, stripServerOwnedTriggerConfig } f
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from './trigger-core.js'
 import {
-  clearedByNamedThread, defaultTriggerConversation, followTriggerDestination, placeTriggerConversation, type TriggerConversationChoice,
+  defaultTriggerConversation, followTriggerDestination, placeTriggerConversation, type TriggerConversationChoice,
 } from './agent-source-conversation.js'
+import { lockLiveAgent } from './agent-source-transaction.js'
 import {
   internalEventConfigAsInput,
   internalEventScopePath,
@@ -228,6 +229,7 @@ export const updateInternalEventTrigger = async (
       targetThreadId: input.targetThreadId,
     }),
     write: async (tx, resolution) => {
+      if (!await lockLiveAgent(tx, agentId)) return null
       const before = await tx.agentTrigger.findUniqueOrThrow({ where: { id: existing.id },
         select: { config: true, reportThreadId: true, targetChannelId: true, targetThreadId: true, type: true } })
       await tx.agentTrigger.update({
@@ -240,7 +242,6 @@ export const updateInternalEventTrigger = async (
             ...(authorizerOrigin ? { authorizerOrigin } : {}),
           } as Prisma.InputJsonValue,
           ...internalEventTriggerColumns(resolution),
-          ...clearedByNamedThread(input),
         },
       })
       // Another room is a real destination edit: a fresh conversation (D1).
@@ -248,5 +249,5 @@ export const updateInternalEventTrigger = async (
       return tx.agentTrigger.findUniqueOrThrow({ where: { id: existing.id } })
     },
   })
-  return mapTriggerRecord(updated, TRIGGER_ADMIN_AUDIENCE)
+  return updated ? mapTriggerRecord(updated, TRIGGER_ADMIN_AUDIENCE) : null
 }

@@ -39,7 +39,7 @@ export {
   listConversationSources, loadViewerDirectRoom, type ConversationSource, type ConversationSourceKind,
   type ConversationSourceViewer,
 } from './agent-conversation-sources.js'
-export { AgentSourceConversationError, assertTransactionClient } from './agent-source-transaction.js'
+export { AgentSourceConversationError, assertTransactionClient, lockLiveAgent } from './agent-source-transaction.js'
 export { reconcileTriggerConversations } from './agent-trigger-conversation-reconcile.js'
 export {
   announceConversationPlaces, announceFirstVisibleMessage, triggerConversationPlace, type ConversationPlace,
@@ -232,7 +232,8 @@ export const clearedByNamedThread = (input: { targetThreadId?: string | null | u
  * (`agent_trigger_report_thread_follows_target`) or the edit
  * (`clearedByNamedThread`). Any other edit
  * leaves the route alone, including a trigger that reports at its target
- * because it was set up before conversations existed.
+ * because it was set up before conversations existed. The edit's transaction
+ * takes the agent's row first (`lockLiveAgent`).
  */
 export const followTriggerDestination = async (
   tx: Tx,

@@ -34,6 +34,19 @@ export const assertTransactionClient = (db: Prisma.TransactionClient): void => {
 }
 
 /**
+ * Hold a live agent's row before any of its triggers: `deleteAgent` takes the
+ * agent first and its triggers after, and a conversation opened for a trigger
+ * names the agent, so a write that locked the trigger first would then wait
+ * for the agent while the delete waits for the trigger. Every write that may
+ * open a conversation for an existing trigger (a move, an edit, the reconcile)
+ * calls this before it locks one. False once the agent is deleted: its
+ * triggers went with it.
+ */
+export const lockLiveAgent = async (tx: Prisma.TransactionClient, agentId: string): Promise<boolean> =>
+  (await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT id FROM agents WHERE id = ${agentId}::uuid AND deleted_at IS NULL FOR KEY SHARE`).length > 0
+
+/**
  * Run `work` in the caller's transaction, or in a new one when handed the root
  * client, so a write and the conversation it opens always commit together.
  */

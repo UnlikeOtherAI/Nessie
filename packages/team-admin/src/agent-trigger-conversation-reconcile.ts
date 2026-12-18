@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 import { placeTriggerConversation } from './agent-source-conversation.js'
+import { lockLiveAgent } from './agent-source-transaction.js'
 import { standingTriggerWhere } from './agent-source-trigger.js'
 import { loadAgentDirectRoom } from './agent-direct-room.js'
 
@@ -58,6 +59,7 @@ export const reconcileTriggerConversations = async (
       const room = await loadAgentDirectRoom(prisma, targetChannelId)
       if (room?.agentId !== agentId || !await isGeneralThread(prisma, targetThreadId, targetChannelId)) continue
       const placed = await prisma.$transaction(async (tx) => {
+        if (!await lockLiveAgent(tx, agentId)) return false
         // Read again under the row lock: an edit or a move since the scan wins.
         const [row] = await tx.$queryRaw<Array<{ target_channel_id: string | null; target_thread_id: string | null;
           report_thread_id: string | null }>>`SELECT target_channel_id, target_thread_id, report_thread_id

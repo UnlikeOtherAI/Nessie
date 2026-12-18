@@ -10,6 +10,7 @@ import { AGENT_DESIGNER_SLUG, configureEmailTrigger, ensurePersonalAssistantHome
   readEmailTriggerSetupOptions, updateAgentTrigger } from '@nessie/team-admin'
 import { runEmailTriggerSetupTool } from '../../src/run/pa-tools/email-trigger-setup.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { holdAgent, whileItWaits } from '../../../packages/team-admin/test/agent-source-conversation-fixture.js'
 import { admitLocalActor, runDatabaseTest } from './support.js'
 
 runDatabaseTest('the live PA setup writer stamps an exact watch and preserves legacy notifications and account routing', async t => {
@@ -259,6 +260,8 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await saveDestination(target.id)
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetThreadId,
     namedThread.id, 'the same room with no thread is no change of destination')
+  // Saving takes the agent's row before the rule's, as deleting the agent does.
+  await whileItWaits(prisma, actualReader.id, holdAgent(reader.id), () => saveDestination(target.id))
   const ruleConfig = (await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).config as
     Record<string, unknown>
   assert.deepEqual(ruleConfig['mailboxRouting'], { accountId: shared.id, source: 'mailbox', teamId: team.id })
@@ -299,8 +302,9 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     unbound.id, 'an explicit permitted destination edits the same canonical reader trigger')
   assert.equal(await prisma.agentTrigger.count({ where: { agentId: reader.id } }), 1)
   const beforeEdit = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })
-  const moved = await updateAgentTrigger(prisma, { organizationId: organization.id, triggerId: actualReader.id },
-    { targetChannelId: target.id }, { actorContext: actor, editor: { userId: user.id } })
+  const moved = await whileItWaits(prisma, actualReader.id, holdAgent(reader.id), () =>
+    updateAgentTrigger(prisma, { organizationId: organization.id, triggerId: actualReader.id },
+      { targetChannelId: target.id }, { actorContext: actor, editor: { userId: user.id } }))
   assert.equal(moved?.id, actualReader.id, 'Edit moves the existing canonical trigger, never creates a duplicate')
   assert.equal(moved?.targetChannelId, target.id)
   assert.notEqual(moved?.targetThreadId,

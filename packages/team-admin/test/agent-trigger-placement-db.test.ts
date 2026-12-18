@@ -10,7 +10,9 @@ import { updateAgentTrigger } from '../src/trigger-lifecycle.js'
 import { TriggerConfigRefusalError } from '../src/trigger-config-refusal.js'
 import { configureEmailTrigger } from '../src/email-trigger-setup.js'
 import { ensureMailRoutingTrigger } from '../src/mail-automation-triggers.js'
-import { createSourceTrigger, reportThreadOf, withSourceRoom } from './agent-source-conversation-fixture.js'
+import {
+  createSourceTrigger, holdAgent, reportThreadOf, whileItWaits, withSourceRoom,
+} from './agent-source-conversation-fixture.js'
 
 /**
  * Where a trigger reports from the moment it is written
@@ -195,6 +197,27 @@ runDatabaseTest('naming the thread it was approved at, while it reports elsewher
     await updateAgentTrigger(prisma, { organizationId: seed.organizationId, triggerId: scheduled.id },
       { targetChannelId: seed.dmId })
     assert.equal((await reportThreadOf(prisma, scheduled.id)).reportThreadId, routine.reportThreadId)
+  })
+})
+
+runDatabaseTest('an edit and the reconcile take the agent\'s row before the trigger\'s, as deleting the agent does', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const trigger = await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId })
+    await whileItWaits(prisma, trigger.id, holdAgent(seed.agentId), () =>
+      reconcileTriggerConversations(prisma, { organizationIds: [seed.organizationId] }))
+    const opened = (await reportThreadOf(prisma, trigger.id)).reportThreadId
+    assert.ok(opened && opened !== seed.generalId)
+
+    const edit = () => updateAgentTrigger(prisma, { organizationId: seed.organizationId, triggerId: trigger.id },
+      { targetChannelId: seed.dmId, targetThreadId: seed.chatId })
+    assert.ok(await whileItWaits(prisma, trigger.id, holdAgent(seed.agentId), edit))
+    const edited = await reportThreadOf(prisma, trigger.id)
+    assert.equal(edited.targetThreadId, seed.chatId)
+    assert.ok(edited.reportThreadId && edited.reportThreadId !== opened, 'a fresh conversation, opened once its turn came')
+
+    // The agent deleted while the edit waited for it: there is nothing left to edit.
+    assert.equal(await whileItWaits(prisma, trigger.id, holdAgent(seed.agentId, { deleted: true }), edit), null)
+    assert.deepEqual(await reportThreadOf(prisma, trigger.id), edited)
   })
 })
 

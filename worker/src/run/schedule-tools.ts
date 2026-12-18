@@ -6,7 +6,7 @@ import {
   ensureDefaultThread, isDoneOneOffSchedule, isOneOffSchedule, liveTriggerWhere, stampCarriedAuthority,
 } from '@nessie/team-admin'
 import {
-  announceConversationPlaces, followTriggerDestination, placeTriggerConversation, triggerConversationPlace,
+  announceConversationPlaces, followTriggerDestination, lockLiveAgent, placeTriggerConversation, triggerConversationPlace,
   triggerReportThreadId,
 } from '@nessie/team-admin/agent-source-conversation'
 import {
@@ -385,6 +385,7 @@ const amendScheduledTask = async (
   // otherwise could overwrite the new cadence using its earlier snapshot.
   const placedBefore = await triggerConversationPlace(context.prisma, id)
   const { updated, placed } = await context.prisma.$transaction(async (tx) => {
+    if (!await lockLiveAgent(tx, context.agentId)) return { updated: { count: 0 }, placed: null }
     const written = await tx.agentTrigger.updateMany({
       where: { ...owned, id, enabled: true, status: 'active', schedulerClaimId: null,
         updatedAt: trigger.updatedAt, AND: [...owned.AND, { config: { equals: trigger.config ?? Prisma.JsonNull } }] },

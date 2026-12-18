@@ -128,6 +128,50 @@ export const rejection = async (prisma: PrismaClient, sql: Prisma.Sql): Promise<
   }
 }
 
+/**
+ * Runs `start` while a transaction holds what `hold` locks, waits until it
+ * queues on that, then takes the trigger's row too, as whoever locks in that
+ * order does (`deleteAgent`: the agent, then its triggers). Work that held the
+ * trigger while it waited would never let go of it, and work that never waits
+ * fails here. Answers with what `start` came to once `hold` committed.
+ */
+export const whileItWaits = async <T>(prisma: PrismaClient, triggerId: string,
+  hold: (tx: Prisma.TransactionClient) => Promise<unknown>, start: () => Promise<T>): Promise<T> => {
+  const work: { started?: Promise<T>; settled?: boolean } = {}
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SET LOCAL lock_timeout = '3s'`
+      await hold(tx)
+      const [{ pid }] = await tx.$queryRaw<[{ pid: number }]>`SELECT pg_backend_pid() AS pid`
+      work.started = start()
+      const settle = () => { work.settled = true }
+      work.started.then(settle, settle)
+      const deadline = Date.now() + 10_000
+      for (;;) {
+        const [{ waiting }] = await prisma.$queryRaw<[{ waiting: number }]>`
+          SELECT count(*)::int AS waiting FROM pg_stat_activity WHERE ${pid}::int = ANY(pg_blocking_pids(pid))`
+        if (waiting > 0) break
+        if (work.settled) {
+          await work.started
+          throw new Error('it finished without waiting')
+        }
+        if (Date.now() > deadline) throw new Error('nothing waited')
+        await new Promise((resolve) => setTimeout(resolve, 25))
+      }
+      await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${triggerId}::uuid FOR UPDATE`
+    }, { timeout: 20_000 })
+  } finally {
+    await work.started?.catch(() => undefined)
+  }
+  return await work.started!
+}
+
+/** What `deleteAgent` holds first: the agent's row. `deleted` marks it deleted too. */
+export const holdAgent = (agentId: string, options: { deleted?: boolean } = {}) => async (tx: Prisma.TransactionClient) => {
+  await tx.$queryRaw`SELECT id FROM agents WHERE id = ${agentId}::uuid FOR UPDATE`
+  if (options.deleted) await tx.agent.update({ where: { id: agentId }, data: { deletedAt: new Date() } })
+}
+
 export const reportThreadOf = async (prisma: PrismaClient, triggerId: string) =>
   (await prisma.agentTrigger.findUniqueOrThrow({ where: { id: triggerId },
     select: { reportThreadId: true, launchRevision: true, targetThreadId: true, targetChannelId: true } }))

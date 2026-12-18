@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
 import { ensureSharedAgentDm } from '../src/agent-conversation.js'
 import { referenceCardsFor } from '../src/agent-conversation-move-request.js'
@@ -9,7 +9,9 @@ import {
   MOVED_HERE_CARD_TEXT, announceConversationMove, keyedUuid, requestConversationMove,
   type ConversationMoveAudit, type ConversationMoveRequest, type MoveConversationActor,
 } from '../src/agent-source-conversation.js'
-import { createSourceTrigger, reportThreadOf, withSourceRoom, type SourceSeed } from './agent-source-conversation-fixture.js'
+import {
+  createSourceTrigger, holdAgent, reportThreadOf, whileItWaits, withSourceRoom, type SourceSeed,
+} from './agent-source-conversation-fixture.js'
 
 /**
  * The request both doors make (`requestConversationMove`,
@@ -81,50 +83,25 @@ runDatabaseTest('a keyed move to a new conversation opens it with one reference 
     })
   })
 
-/**
- * Holds what `hold` locks in a transaction of its own until a move waits for
- * it, then takes the trigger's row too, as whoever locks in that order does.
- * A move that held the row while it waited would never let go of it.
- */
-const whileAMoveWaits = async (prisma: PrismaClient, seed: SourceSeed, triggerId: string,
-  hold: (tx: Prisma.TransactionClient) => Promise<unknown>) => {
-  const request: ConversationMoveRequest = { actor: personOf(seed), from: { sourceIds: [triggerId] }, to: 'new',
-    audit: auditOf(seed) }
-  const started: { move?: ReturnType<typeof requestConversationMove> } = {}
-  try {
-    await prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SET LOCAL lock_timeout = '3s'`
-      await hold(tx)
-      const [{ pid }] = await tx.$queryRaw<[{ pid: number }]>`SELECT pg_backend_pid() AS pid`
-      started.move = requestConversationMove(prisma, request)
-      started.move.catch(() => undefined)
-      const deadline = Date.now() + 10_000
-      for (;;) {
-        const [{ waiting }] = await prisma.$queryRaw<[{ waiting: number }]>`
-          SELECT count(*)::int AS waiting FROM pg_stat_activity WHERE ${pid}::int = ANY(pg_blocking_pids(pid))`
-        if (waiting > 0) break
-        if (Date.now() > deadline) throw new Error('no move waited')
-        await new Promise((resolve) => setTimeout(resolve, 25))
-      }
-      await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${triggerId}::uuid FOR UPDATE`
-    }, { timeout: 20_000 })
-  } finally {
-    await started.move?.catch(() => undefined)
-  }
-  return await started.move!
-}
-
 runDatabaseTest('a move never holds the updates it moves while it waits for the audit chain or for the agent\'s row',
   async () => {
     await withSourceRoom(async (prisma, seed) => {
       const trigger = await createSourceTrigger(prisma, seed)
-      const audited = await whileAMoveWaits(prisma, seed, trigger.id, (tx) =>
-        tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`audit_chain:${seed.organizationId}`}, 0))`)
+      const move = () => requestConversationMove(prisma, { actor: personOf(seed), from: { sourceIds: [trigger.id] },
+        to: 'new', audit: auditOf(seed) })
+      const audited = await whileItWaits(prisma, trigger.id, (tx) =>
+        tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`audit_chain:${seed.organizationId}`}, 0))`, move)
       assert.equal(audited.kind, 'moved')
       assert.equal((await moveAudits(prisma, seed)).length, 1, 'audited when its turn came')
-      const agentFirst = await whileAMoveWaits(prisma, seed, trigger.id, (tx) =>
-        tx.$queryRaw`SELECT id FROM agents WHERE id = ${seed.agentId}::uuid FOR UPDATE`)
-      assert.equal(agentFirst.kind, 'moved')
+      assert.equal((await whileItWaits(prisma, trigger.id, holdAgent(seed.agentId), move)).kind, 'moved')
+
+      // The agent deleted while the move waited for it: nothing is moved or opened.
+      const before = await reportThreadOf(prisma, trigger.id)
+      const conversations = await prisma.thread.count({ where: { channelId: seed.dmId } })
+      assert.deepEqual(await whileItWaits(prisma, trigger.id, holdAgent(seed.agentId, { deleted: true }), move),
+        { kind: 'refused', reason: 'not_found', sourceId: trigger.id })
+      assert.deepEqual(await reportThreadOf(prisma, trigger.id), before)
+      assert.equal(await prisma.thread.count({ where: { channelId: seed.dmId } }), conversations)
     })
   })
 

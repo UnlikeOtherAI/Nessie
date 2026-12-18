@@ -3,7 +3,7 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 type FakePrisma = {
   calls: Record<string, unknown[]>
   $transaction: <T>(work: (tx: Omit<FakePrisma, '$transaction'>) => Promise<T>) => Promise<T>
-  /** The trigger row lock the conversation placement takes (`FOR NO KEY UPDATE`). */
+  /** The locks an amendment and the conversation placement take: the live agent's row, then the trigger's. */
   $queryRaw: (args: unknown) => Promise<unknown[]>
   agentTrigger: {
     count: (args: unknown) => Promise<number>
@@ -41,7 +41,7 @@ export const makeFakePrisma = (overrides: {
     calls,
     $queryRaw: async (args) => {
       record('$queryRaw', args)
-      return []
+      return (args as readonly string[]).join?.('').includes('FROM agents') ? [{ id: 'agent-1' }] : []
     },
     agentTrigger: {
       count: async (args) => {

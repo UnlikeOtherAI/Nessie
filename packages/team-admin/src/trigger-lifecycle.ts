@@ -10,7 +10,7 @@ import { extractTriggerEffectiveUserId, parseIntervalMinutes, parseScheduledCron
 import { isInternalEventTriggerConfig, isUntrustedInput, readRepositorySource } from '@nessie/schemas'
 import { updateInternalEventTrigger } from './trigger-internal-event-write.js'
 import { clearedByNamedThread, followTriggerDestination, withoutUnchangedDestination } from './agent-source-conversation.js'
-import { inTransaction } from './agent-source-transaction.js'
+import { inTransaction, lockLiveAgent } from './agent-source-transaction.js'
 import { mergeTriggerConfigPreservingIdentity } from './trigger-config-identity.js'
 import { approvesAsCarriedPerson, carriedWorkChanged, stampCarriedAuthority } from './trigger-carried-authority.js'
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
@@ -177,6 +177,7 @@ export const updateAgentTrigger = async (
     ? stampCarriedAuthority(configRecord, author, work) : null
   const configToWrite = restamped ?? (shouldPersistConfig ? normalizedConfig : undefined)
   const write = async (tx: Prisma.TransactionClient, destination = target) => {
+    if (agentId && !await lockLiveAgent(tx, agentId)) return null
     try {
       const updated = await tx.agentTrigger.update({
         where: {

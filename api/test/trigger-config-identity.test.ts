@@ -211,6 +211,10 @@ test('createAgentTrigger rejects a Personal Assistant trigger of any type withou
   assert.equal(writes, 0)
 })
 
+/** What an edit asks besides its own row: the live agent's row, locked, and whether the edit moved where it reports. */
+const editReads = { $queryRaw: async () => [{ id: AGENT_ID }] }
+const noReportThread = { findUnique: async () => null }
+
 test('updateAgentTrigger cannot overwrite persisted launch identity', async () => {
   const existingConfig = {
     createdByUserId: launchOrigin.userId,
@@ -219,7 +223,9 @@ test('updateAgentTrigger cannot overwrite persisted launch identity', async () =
   }
   let persistedConfig: unknown
   const prisma = {
+    ...editReads,
     agentTrigger: {
+      ...noReportThread,
       // The scope is folded into the `where`, so the by-id read is a
       // `findFirst`; the tenancy itself is proved DB-backed in
       // `trigger-tenancy-scope.test.ts`.
@@ -261,7 +267,9 @@ test('updateAgentTrigger cannot overwrite persisted launch identity', async () =
 test('an explicit generic pause always disables the trigger', async () => {
   let persisted: { enabled?: boolean; nextRunAt?: Date | null; status?: string } | null = null
   const prisma = {
+    ...editReads,
     agentTrigger: {
+      ...noReportThread,
       findFirst: async () => ({
         agentId: AGENT_ID,
         config: { interval_minutes: 60 },
@@ -302,7 +310,8 @@ test('quiet-status edits preserve the exact saved clock, prompt, UID state, thre
     const exactClock = new Date('2026-10-13T22:04:25.789Z')
     let data: Record<string, unknown> = {}
     const existing = { ...triggerRecord(config), type, nextRunAt: exactClock }
-    const prisma = { agentTrigger: {
+    const prisma = { ...editReads, agentTrigger: {
+      ...noReportThread,
       findFirst: async () => existing,
       update: async (args: { data: Record<string, unknown> }) => {
         data = args.data

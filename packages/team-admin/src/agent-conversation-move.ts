@@ -7,7 +7,7 @@ import {
 } from './agent-conversation-sources.js'
 import { ordinaryConversationRefusal, type OrdinaryConversationRefusal } from './agent-ordinary-conversation.js'
 import { conversationSourceTriggerWhere } from './agent-source-trigger.js'
-import { assertTransactionClient } from './agent-source-transaction.js'
+import { assertTransactionClient, lockLiveAgent } from './agent-source-transaction.js'
 
 /**
  * "Move this to another conversation"
@@ -104,17 +104,15 @@ const actorRoom = async (
 /**
  * Lock the rows that can qualify, then read only those: what is moved is
  * what was checked, and a concurrent edit of a destination waits. The agent's
- * row comes first, as `deleteAgent` takes it before the agent's triggers: the
- * conversation a move opens names the agent, so it would ask for that row
- * anyway, with the triggers already held.
+ * row comes first (`lockLiveAgent`). Null when the agent was deleted meanwhile.
  */
 const lockRoomSources = async (
   tx: Tx,
   room: AgentDirectRoom,
   actor: MoveConversationActor,
   filter: RoomSourceFilter,
-): Promise<RoomSource[]> => {
-  await tx.$queryRaw`SELECT id FROM agents WHERE id = ${room.agentId}::uuid FOR KEY SHARE`
+): Promise<RoomSource[] | null> => {
+  if (!await lockLiveAgent(tx, room.agentId)) return null
   // Ids only: names are drawn once, under the locks.
   const { triggerIds, bindingIds } = await loadRoomSourceIds(tx, room, filter)
   if (triggerIds.length > 0) {
@@ -181,6 +179,7 @@ export const moveConversationUpdates = async (
 
   const selected = await lockRoomSources(tx, room, input.actor,
     named ? { ids: named } : { threadId: 'threadId' in input.from ? input.from.threadId : undefined })
+  if (!selected) return refused('not_found', named?.[0])
   const missing = named?.find((id) => !selected.some((source) => source.id === id))
   if (missing) return refused('not_found', missing)
   const skipping = selected.filter((source) => source.skipsWhenEmpty)

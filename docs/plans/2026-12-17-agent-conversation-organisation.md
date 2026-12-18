@@ -437,6 +437,10 @@ answer stands. Both rows name the credential of the connected app whose message 
 and still do when the person restarts that run (each message's own receipt keeps it). When an app's
 message was drained or steered into the turn, the latest such message's app is the one named.
 
+**Deleting the agent.** A move, an edit that may open a conversation and the reconcile take the
+agent's row before its triggers' (`lockLiveAgent`), as deleting the agent does, so neither waits for
+the other for ever. Once the agent is deleted a move answers `not_found` and an edit finds no trigger.
+
 **Realtime.** The admin no longer refetches every conversation list on every `message.new`. The
 server publishes the content-free `conversation.updated` on the DM's channel scope, once and after
 commit, when an agent DM's list changes:

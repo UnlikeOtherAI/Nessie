@@ -9,6 +9,7 @@ import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 import {
   clearedByNamedThread, defaultTriggerConversation, followTriggerDestination, refuseHereWithoutThread, triggerReportThreadId,
 } from './agent-source-conversation.js'
+import { lockLiveAgent } from './agent-source-transaction.js'
 
 /** Create only the canonical author-owned wake; no mailbox/tool grant is changed. */
 export const ensureMailRoutingTrigger = async (
@@ -28,6 +29,9 @@ export const ensureMailRoutingTrigger = async (
     agentId: input.agentId, organizationId: origin.organizationId, teamId: origin.teamId,
     userId: origin.userId, destination: input.destination }) : null
   if (input.explicitExistingId) {
+    if (!await lockLiveAgent(tx, input.agentId)) {
+      throw new EmailTriggerSetupError('EMAIL_TRIGGER_UNAVAILABLE', 'The email trigger could not be saved.')
+    }
     await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${input.explicitExistingId}::uuid FOR UPDATE`
     const rule = await tx.agentTrigger.findFirst({ where: { id: input.explicitExistingId, agentId: input.agentId,
       AND: [{ config: { path: ['mailboxRouting', 'accountId'], equals: input.accountId } },
