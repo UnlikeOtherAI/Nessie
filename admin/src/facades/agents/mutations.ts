@@ -157,6 +157,9 @@ export const useStartAgentConversation = () =>
     mutationFn: (api, { agentId, ...body }) =>
       api.post<StartAgentConversationResult>(`/api/v1/agents/${encodeURIComponent(agentId)}/conversations`, body),
     onSuccess: (result, input, { queryClient }) => {
+      // Start returns the viewer's full record. Make it available before navigating
+      // so the room check keeps the open Conversations panel and its reuse notice.
+      queryClient.setQueryData(threadKeys.conversation(result.conversation.id), result.conversation)
       if (result.message) cacheSentThreadMessage(queryClient, result.message)
       void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(input.agentId) })
       void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
