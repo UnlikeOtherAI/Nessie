@@ -50,6 +50,7 @@ const address = (url: string, team: GuestTeam, half: Half): string => {
     if (/version/.test(subject)) return half.versionId
     if (/board/.test(subject)) return half.boardId
     if (/iteration/.test(subject)) return half.iterationId
+    if (/attachment|file/.test(subject)) return half.attachmentId
     if (/team/.test(subject)) return team.teamId
     if (/org/.test(subject)) return team.organizationId
     if (/user|member|subject|person/.test(subject)) return half === team.outside ? team.colleague : team.owner
@@ -113,11 +114,12 @@ dbTest('no route a guest can open answers with anything from outside their proje
             streams.add(route.url)
             break
           }
-          if (response.body.includes(team.shared)) shared.add(route.url)
-          const at = response.body.indexOf(team.secret)
+          // A file's name travels in a header.
+          const answer = `${JSON.stringify(response.headers)} ${response.body}`
+          if (answer.includes(team.shared)) shared.add(route.url)
+          const at = answer.indexOf(team.secret)
           if (at < 0) continue
-          secret.set(route.url,
-            `${url} → ${response.statusCode} …${response.body.slice(Math.max(0, at - 160), at + 40)}`)
+          secret.set(route.url, `${url} → ${response.statusCode} …${answer.slice(Math.max(0, at - 160), at + 40)}`)
         }
       }
     }
@@ -155,6 +157,8 @@ dbTest('no route a guest can open answers with anything from outside their proje
     team.prisma.knowledgeSpace.findMany({ where: { id: { in: [team.outside.spaceId, team.closedDocs.spaceId] } } }),
     team.prisma.knowledgePage.findMany({ where: { id: { in: [team.outside.pageId, team.closedDocs.pageId] } } }),
     team.prisma.agent.findMany({ where: { id: team.outside.agentId } }),
+    team.prisma.attachment.findMany({ where: { filename: { contains: team.secret } }, orderBy: { id: 'asc' } })
+      .then((files) => files.map((file) => ({ ...file, sizeBytes: String(file.sizeBytes) }))),
     team.prisma.projectMember.findMany({ where: { projectId: team.outside.projectId }, orderBy: { userId: 'asc' } }),
   ]))
   const before = await keep()

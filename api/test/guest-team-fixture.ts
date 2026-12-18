@@ -23,6 +23,7 @@ export const guestTeam = async (t: TestContext) => {
   t.after(async () => {
     try {
       await prisma.knowledgeSpace.deleteMany({ where: { organizationId } })
+      await prisma.attachment.deleteMany({ where: { organizationId } })
       await prisma.task.deleteMany({ where: { organizationId } })
       await prisma.channel.deleteMany({ where: { organizationId } })
       await prisma.agent.deleteMany({ where: { organizationId } })
@@ -103,8 +104,14 @@ export const guestTeam = async (t: TestContext) => {
       organizationId, projectId: project.id, name: `canary sprint ${mark}`, position: 0,
     } })
     const docs = await document(mark, project.id, 'project')
+    const file = (link: { messageId: string } | { taskId: string } | { knowledgePageId: string }) =>
+      prisma.attachment.create({ data: { organizationId, uploaderId: owner, filename: `canary-file-${mark}.txt`,
+        kind: 'file', mime: 'text/plain', sizeBytes: 1n, storageKey: `guest-team/${randomUUID()}`, ...link } })
+    await file({ messageId: open.messageId })
+    await file({ knowledgePageId: docs.pageId })
+    const attachment = await file({ taskId: task.id })
     return { projectId: project.id, boardId: board.id, agentId: agent.id, taskId: task.id, iterationId: iteration.id,
-      ...open, ...docs }
+      attachmentId: attachment.id, ...open, ...docs }
   }
   const inside = await half(shared, 'protected', [owner, guest], guest)
   const outside = await half(secret, 'public', [owner, colleague], colleague)
