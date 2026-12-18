@@ -162,8 +162,8 @@ dbTest('no route a guest can open answers with anything from outside their proje
     const section = sectionForApiRoute(url, 'GET')
     if (!section || guestSections.has(section)) continue
     const response = await ask(guestToken, 'GET', address(url, team, team.outside))
-    // A provider's sign-in callback sends the browser back to the app instead of refusing.
-    const refused = url.endsWith('/callback') ? [302, 401, 403, 404] : [401, 403, 404]
+    // A provider's sign-in callback answers the browser, with a page or the way back, instead of refusing.
+    const refused = url.endsWith('/callback') ? [200, 302, 401, 403, 404] : [401, 403, 404]
     assert.ok(response && refused.includes(response.statusCode), `${url} answered ${response?.statusCode}`)
     assert.ok(!`${JSON.stringify(response.headers)} ${response.body}`.includes(team.secret), url)
   }

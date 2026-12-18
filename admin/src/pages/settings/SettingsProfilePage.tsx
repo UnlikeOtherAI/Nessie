@@ -8,6 +8,7 @@ import { useCurrentOrganization } from '../../facades/organization/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { useStatuses } from '../../facades/statuses/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useSectionFeatures } from '../../providers/useSectionFeatures'
 import { AvatarPanel } from '../../components/features/settings/AvatarPanel'
 import { PersonSettingsSection } from '../../components/features/person-settings/PersonSettingsSection'
 import { NotificationsSection } from './NotificationsPage'
@@ -36,6 +37,7 @@ export const SettingsProfilePage = () => {
   const { t } = useTranslation('settings')
   const navigate = useOpenRoute()
   const { me, logout } = useAuthSession()
+  const writesToClients = useSectionFeatures().enabled('comms')
   const statusesQuery = useStatuses()
   const organizationQuery = useCurrentOrganization()
   const teamsQuery = useTeams()
@@ -124,7 +126,7 @@ export const SettingsProfilePage = () => {
         </SettingsGroup>
         <TelephoneProfileSection />
         {/* The company signature's questions, only once admins defined some. */}
-        <MySignatureDetails />
+        {writesToClients ? <MySignatureDetails /> : null}
         {/* Notifications are part of this page, each group under its own
             heading, rather than a page to open from here. */}
         <NotificationsSection />

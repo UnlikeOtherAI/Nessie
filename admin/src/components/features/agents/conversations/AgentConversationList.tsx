@@ -4,6 +4,7 @@ import {
 import { ScreenSlots } from '../../../shared/interface/ScreenSlots'
 import { RowTitle, RowPreview } from '../../../shared/interface/RowParts'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useSectionFeatures } from '../../../../providers/useSectionFeatures'
 import { agentMessageDisplayText } from '../../../../i18n/agent-failure-notice'
 import { useState, type ComponentPropsWithoutRef } from 'react'
 
@@ -173,12 +174,12 @@ export const AgentConversationList = ({
   const [ticketsOpen, setTicketsOpen] = useState<boolean | null>(null)
   const [documentsOpen, setDocumentsOpen] = useState<boolean | null>(null)
 
-  const communications = useAgentCommunications(agentId, {
-    enabled: roomId === null, pageSize, search,
-  })
-  const exchangeRows = roomId === null ? communications.items : []
-  const exchangesPending = roomId === null && communications.isPending
-  const exchangesFailed = roomId === null && communications.isError
+  // An exchange between agents opens in Admin, so only those who have Admin are asked for it.
+  const listsExchanges = useSectionFeatures().enabled('admin') && roomId === null
+  const communications = useAgentCommunications(agentId, { enabled: listsExchanges, pageSize, search })
+  const exchangeRows = listsExchanges ? communications.items : []
+  const exchangesPending = listsExchanges && communications.isPending
+  const exchangesFailed = listsExchanges && communications.isError
 
   if (query.isPending || exchangesPending) {
     return <Skeleton className="p-3" count={3} variant="list" />

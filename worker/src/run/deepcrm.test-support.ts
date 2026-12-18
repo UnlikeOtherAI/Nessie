@@ -117,6 +117,7 @@ export const fakeDeepCrmDb = (
       ? [TEAM, OTHER_TEAM].filter(teamId => where.teamId === undefined || where.teamId === teamId
         || (typeof where.teamId === 'object' && where.teamId.in.includes(teamId))).map(teamId => ({ teamId }))
       : [] },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async ({ where }: { where: { userId: string; project: ProjectScopeQuery } }) =>
       users[where.userId] ? matchingProjects(where.project).map(project => ({ projectId: project.id })) : [] },
     channelMember: { findMany: async ({ where }: { where: { userId: string; channel: ChannelScopeQuery } }) =>

@@ -95,7 +95,9 @@ export const loadMcpRunScopeContext = async (
   const access = await resolveMcpUserAccess(prisma, organizationId, base.effectiveUserId, base.teamId,
     entitlements.kind === 'uoa' ? mcpRoleFromRoles([entitlements.organizationRole]) : undefined, actorContext)
   const teams = entitlements.kind === 'uoa' ? [...entitlements.teamIds] : access.teamIds
-  const inSelectedTeam = base.teamId !== null && teams.includes(base.teamId)
+  // A guest reads no team-wide scope, so their own answer says they are in the team.
+  const inSelectedTeam = base.teamId !== null && (teams.includes(base.teamId)
+    || (entitlements.kind !== 'uoa' && access.guest === true))
   return { ...base,
     authorizedOrganization: access.role !== null,
     customScopeIds: inSelectedTeam ? access.customScopeIds : [],
