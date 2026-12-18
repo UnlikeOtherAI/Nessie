@@ -2,7 +2,7 @@ import { currentUnitAuthority } from './workflow-unit-authority.js'
 import type { encryptWithKeyRing } from '@nessie/runtime'
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { allowsExternalTicketLaunch, lockWriterFence, sameWriterFence, ticketWriterFence, type WriterFence } from '@nessie/executor-manage'
-import { DEV_T3_GRANT, devThreadGrantees, t3RunObservation, type DevT3Client } from '@nessie/mcp-manage'
+import { DEV_T3_GRANT, devThreadGrantees, t3RunObservation, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
 import { digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
 export class WriterWithdrawn extends Error {}
@@ -102,7 +102,8 @@ export async function recordThreadEvidence(tx: Db, writer: TicketWriter, page: P
   const updated = await tx.$executeRaw`UPDATE dev_ticket_writers SET worktree = coalesce(worktree, ${worktree}),
     parent_thread_id = coalesce(parent_thread_id, ${page.thread.parentThreadId ?? null}),
     observed = coalesce(${observed ? JSON.stringify(writer.workUnitId ? {
-      ...observed, status: page.recentRuns?.find(run => run.runId === writer.lastRunId)?.status,
+      ...observed, status: t3TurnBusy(page.thread) || page.thread.latestRunId !== writer.lastRunId
+        ? 'running' : page.recentRuns?.find(run => run.runId === writer.lastRunId)?.status,
     } : observed) : null}::jsonb, observed)
     WHERE id = ${writer.id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL AND session_id = ${writer.sessionId}
       AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}

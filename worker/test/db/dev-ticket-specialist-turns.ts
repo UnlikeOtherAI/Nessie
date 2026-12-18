@@ -129,8 +129,17 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   const { client } = await f.connect()
   assert.ok(!JSON.stringify(await linkedThreadLog(f.prisma, client, link, { limit: 10 }, null)).includes(engineering))
   assert.equal((await f.prisma.devTicketCoordination.findUniqueOrThrow({ where: { id: question.id } })).verdict, null)
+  const before = await f.wakes()
+  const classifications = f.classificationInputs.length
   f.remote.classification = 'engineering'
   await f.check()
+  assert.equal(f.classificationInputs.length, classifications)
+  assert.equal(await f.wakes(), before)
+  await f.prisma.devTicketCoordination.update({ where: { id: question.id }, data: { leaseUntil: new Date(0) } })
+  await Promise.all([f.check(), f.check()])
+  await f.check()
+  assert.equal(f.classificationInputs.length, classifications + 1)
+  assert.equal(await f.wakes(), before + 1)
   const actual = await f.tool({ action: 'question', itemId: question.id })
   assert.match(JSON.stringify(actual), /password-free secret fixture/)
   const race = await Promise.allSettled([f.tool(answerArgs), f.tool(answerArgs)])
@@ -166,6 +175,7 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   const readQueue = () => approvalTools().find(tool => tool.name === 'nessie_approvals_list')!
     .run(pairedContext, {}) as Promise<{ approvals: { id: string; canDecide: boolean }[] }>
   for (const [text, verdict, decision] of [
+    ['co s tim pls?', 'unknown', 'decline'],
     ['Přidáme placený plán a změníme rozsah?', 'scope', 'approve'],
     ['pls add payed servise, neu subscripton', 'spend', 'approve'],
     ['please confirm a different subscription', 'spend', 'decline'],
@@ -214,6 +224,7 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   }
   f.remote.protectedItem = randomUUID()
   await Promise.all([f.check(), f.check()])
+  assert.equal(await f.wakes(), before + 1, 'protected questions do not wake the coordinator')
   const secret = (await f.query()).find(item => item.verdict === 'secret')
   assert.ok(secret?.approvalId)
   assert.equal(await f.prisma.approvalRequest.count({ where: { id: secret.approvalId,

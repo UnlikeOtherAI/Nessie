@@ -1,35 +1,37 @@
 import { WorkflowMonitorSchema, type WorkflowGraphV2 } from './workflow-v2.js'
-import { redactDetectedSecrets } from './secret-scan.js'
 
 type ProgressMonitor = WorkflowGraphV2['monitors'][number]
-type Entry = { type: string; position: number; title: string | null; text: string | null }
+type Entry = { position: number; updatedAt: string }
 type Page = { nextPosition: number | null; items: Entry[] }
-export const progressCriteria = {
-  progress: 'Productive work, a normal test or build, or too little information to judge.',
-  shell_poll_loop: 'Repeated shell polling without a change of state or an effective wait.',
-  cascading_builds: 'Repeated full repository builds when a focused check would answer the question.',
-  rabbit_hole: 'Activity is repeatedly following an unrelated line of investigation without progress on the stated task.',
-}
-export type ProgressConcern = Exclude<keyof typeof progressCriteria, 'progress'> | 'stall'
+export const TICKET_WRITER_QUIET_MS = 15 * 60_000
 
-/** There is no backwards scan, continuation callback, command sender or tool authority here. */
+/**
+ * An unchanged cursor starts a clock, never a model call. After the full
+ * interval, confirm the tail once: T3 can update an item in place without
+ * advancing its position. No message content enters the decision or receipt.
+ */
 export async function inspectProgress(input: {
-  monitor: ProgressMonitor
-  afterPosition: number | null
+  monitor?: ProgressMonitor
+  previous?: { afterPosition: number; checkedAt: Date; concern: string | null }
   latest: number
+  updatedAt: string
+  now: number
   read: (query: { limit: number; afterPosition: number }, chars: number) => Promise<Page>
-  assess: (data: { type: string; text: string }[]) => Promise<ProgressConcern | null>
 }) {
-  const { tailMessages, maxCharsPerMessage, afterPosition = 0 } = WorkflowMonitorSchema.parse(input.monitor)
-  const cursor = Math.max(afterPosition, input.afterPosition ?? 0)
-  if (cursor >= input.latest) return { afterPosition: cursor,
-    concern: input.afterPosition === null || cursor > input.latest ? null : 'stall' as const }
-  const start = Math.max(cursor, input.latest - tailMessages)
-  const page = await input.read({ afterPosition: start, limit: tailMessages }, maxCharsPerMessage)
-  const delta = page.items.filter(item => item.position > start && item.position <= input.latest)
-    .slice(-tailMessages).filter(item => ['command_execution', 'tool_call', 'assistant_message'].includes(item.type))
-    .map(item => ({ type: item.type, text: redactDetectedSecrets([item.title, item.text].filter(Boolean)
-      .join(' ')).slice(0, maxCharsPerMessage) }))
-  const position = Math.max(cursor, Math.min(input.latest, page.nextPosition ?? start))
-  return { afterPosition: position, concern: delta.length && position > start ? await input.assess(delta) : null }
+  const monitor = input.monitor && WorkflowMonitorSchema.parse(input.monitor)
+  const { previous, latest, now } = input
+  const floor = monitor?.afterPosition ?? 0
+  if (latest < floor || previous && latest < previous.afterPosition) return null
+  const moved = { afterPosition: latest, concern: null }
+  if (!previous || latest > previous.afterPosition || Date.parse(input.updatedAt) > previous.checkedAt.getTime()) {
+    return moved
+  }
+  const minimum = Math.max(TICKET_WRITER_QUIET_MS, (monitor?.intervalSeconds ?? 0) * 1000)
+  if (previous.concern === 'stall' || now - previous.checkedAt.getTime() < minimum) return null
+  const limit = monitor?.tailMessages ?? 4
+  const page = await input.read({ afterPosition: Math.max(floor, latest - limit), limit },
+    monitor?.maxCharsPerMessage ?? 50)
+  if ((page.nextPosition ?? 0) > latest || page.items.some(item =>
+    item.position > latest || Date.parse(item.updatedAt) > previous.checkedAt.getTime())) return moved
+  return { afterPosition: latest, concern: 'stall' as const }
 }

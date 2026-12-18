@@ -223,8 +223,13 @@ Work's **Needs you** shows waiting T3 Code threads. For a thread started by
 `dev_thread_start` from active ticket work, the worker also checks for pending
 requests every ten seconds, up to eight due links per worker per pass. The
 worker claims checks independently of page refreshes so reading the log cannot
-delay a notification. It wakes the work thread without creating a personal
-bell alert. The agent can ask the person to answer in T3 Code.
+delay a notification. These reads run without a model. A coordinated writer
+wakes the ticket agent for an eligible engineering question, a turn ending
+after reported background work finishes or one prolonged period of inactivity.
+The quiet interval starts at 15 minutes. The worker sends protected questions
+directly to the eligible person's private decision card. Legacy writers keep
+their request notification. Idle writers leave the sweep until there is work
+to deliver. See [ticket supervision](ticket-writers.md).
 A developer's computer catalog and threads started
 through local MCP carry no ticket-work link and cannot trigger this wake.
 
@@ -376,6 +381,7 @@ project in the environment. They get Nessie's own builtins:
 | `dev_thread_review` | Request a separate T3 review of the verified PR head under the delivery policy |
 | `dev_thread_publish` | Reconcile the pushed branch and open or recover the writer's single PR |
 | `dev_thread_provision` | Ask the Computer owner to approve a specific operator setup |
+| `dev_thread_coordinate` | Coordinate specialists, read and answer an eligible question or escalate it to the ticket owner |
 | `dev_thread_send` / `dev_thread_interrupt` | Message or interrupt a linked thread |
 | `dev_thread_read` / `dev_thread_wait` | Read a linked thread's log; wait up to 30 seconds |
 | `dev_machines` | Capacity read: machines, kind, platform, availability now, slots, load, allowance (no account names), and where to start (below) |
