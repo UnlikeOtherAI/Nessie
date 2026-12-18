@@ -50,7 +50,8 @@ export const reconcileTicketWorkCards = async (
         // Read under the card's lock, so a question settled meanwhile is either seen here or queued as news.
         const current = await tx.agentTicketWork.findUnique({ where: { id: work.id },
           select: { status: true, awaitingAnswerAt: true } })
-        const open = current?.awaitingAnswerAt && (TICKET_WORK_LIVE_STATUSES as readonly string[]).includes(current.status)
+        const open = current?.awaitingAnswerAt
+          && (TICKET_WORK_LIVE_STATUSES as readonly string[]).includes(current.status)
           ? current.awaitingAnswerAt : null
         const question = open ? await postTicketWorkNews(tx, { organizationId: work.organizationId, workId: work.id,
           event: 'question', key: ticketWorkQuestionKey(open), push: 'none', existing: 'skip' }) === 'posted' : false

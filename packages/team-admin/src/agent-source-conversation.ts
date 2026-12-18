@@ -193,7 +193,9 @@ export const placeTriggerConversation = async (
  * destination fields are dropped, so the target, its approvals and the launch
  * revision stay as they are.
  */
-export const withoutUnchangedDestination = <T extends { targetChannelId?: string | null; targetThreadId?: string | null }>(
+export const withoutUnchangedDestination = <T extends {
+  targetChannelId?: string | null; targetThreadId?: string | null
+}>(
   existing: { reportThreadId: string | null; targetChannelId: string | null; targetThreadId: string | null },
   input: T,
 ): T => {
@@ -221,7 +223,9 @@ export type TriggerDestinationBefore = {
  * that one), so the old route goes even when the thread is the stored target,
  * which the database does not read as a change.
  */
-export const clearedByNamedThread = (input: { targetThreadId?: string | null | undefined }): { reportThreadId?: null } =>
+export const clearedByNamedThread = (
+  input: { targetThreadId?: string | null | undefined },
+): { reportThreadId?: null } =>
   input.targetThreadId ? { reportThreadId: null } : {}
 
 /**
@@ -306,7 +310,9 @@ const isLapsedDirectRoom = async (
 ): Promise<boolean> => {
   const channel = await tx.channel.findUnique({
     where: { id: input.channelId },
-    select: { dmKey: true, organizationId: true, systemChannelType: true, agentBindings: { select: { agentId: true } } },
+    select: {
+      dmKey: true, organizationId: true, systemChannelType: true, agentBindings: { select: { agentId: true } },
+    },
   })
   return channel !== null && soleReaderCandidateOf(channel) === input.personUserId
     && channel.agentBindings.some((binding) => binding.agentId === input.agentId)

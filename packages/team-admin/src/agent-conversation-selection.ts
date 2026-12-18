@@ -156,16 +156,17 @@ export const selectAgentConversationPage = async (
   // any other.
   const keepsSilentGeneral = !input.channelId && !input.filter?.work
   type Candidate = { id: string; agentId: string | null; createdAt: Date; updatedAt: Date }
-  const arms = await Promise.all(buildAgentConversationArms(input).map((arm) => readAdmittedInBatches<Candidate>(prisma, {
-    read: (after, take) => prisma.thread.findMany({
-      where: { AND: [viewerWhere, arm, ...narrowing, afterUpdatedWhere(after)] },
-      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-      take,
-      select: { id: true, agentId: true, createdAt: true, updatedAt: true },
-    }),
-    admit: (row, spoken) => spoken || (keepsSilentGeneral && row.agentId === null),
-    take: AGENT_CONVERSATION_CANDIDATE_LIMIT,
-  })))
+  const arms = await Promise.all(buildAgentConversationArms(input).map((arm) =>
+    readAdmittedInBatches<Candidate>(prisma, {
+      read: (after, take) => prisma.thread.findMany({
+        where: { AND: [viewerWhere, arm, ...narrowing, afterUpdatedWhere(after)] },
+        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+        take,
+        select: { id: true, agentId: true, createdAt: true, updatedAt: true },
+      }),
+      admit: (row, spoken) => spoken || (keepsSilentGeneral && row.agentId === null),
+      take: AGENT_CONVERSATION_CANDIDATE_LIMIT,
+    })))
   const found = newestCandidates(arms.flat())
 
   const lastActivityByThread = await loadLastMessageAtByThread(

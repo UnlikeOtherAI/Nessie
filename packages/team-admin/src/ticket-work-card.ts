@@ -155,7 +155,9 @@ export const ensureTicketWorkCard = async (
   const project = await tx.project.findUnique({ where: { id: room.ticketProjectId }, select: { name: true } })
   if (!project) return { outcome: 'none', reason: 'unavailable' }
   const board = await resolveTaskHomeBoard(tx, task)
-  const boardName = board ? (await tx.board.findUnique({ where: { id: board.id }, select: { name: true } }))?.name : null
+  const boardName = board
+    ? (await tx.board.findUnique({ where: { id: board.id }, select: { name: true } }))?.name
+    : null
   const started: TicketWorkStarted = { schemaVersion: 1, workId: work.id, taskId: work.taskId }
   await persistAgentNoticeMessage(tx, {
     messageId,

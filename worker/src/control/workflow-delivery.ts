@@ -33,7 +33,9 @@ export async function workflowOwnerNotice(db: PrismaClient, actor: AuthorizedAct
     // The notice's id is derived from the step: an earlier attempt's receipt is
     // found in the person's home before asking where to report, so a retry
     // after a move posts once. A receipt outside that home conflicts.
-    const general = await ensurePersonalAssistantHomeInTransaction(tx, { organizationId, teamId, userId, agentId: agent.id })
+    const general = await ensurePersonalAssistantHomeInTransaction(tx, {
+      organizationId, teamId, userId, agentId: agent.id,
+    })
     if (!await tx.channel.count({ where: { id: general.channelId, organizationId,
       members: { some: { userId }, every: { userId } } } })) throw new Error('PRIVATE_DESTINATION_REQUIRED')
     const receipt = await tx.message.findUnique({ where: { id: messageId },

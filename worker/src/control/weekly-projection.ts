@@ -76,7 +76,9 @@ export async function deliverWeeklyProjection(tx: Prisma.TransactionClient, inpu
     SELECT id FROM weekly_projection_grants
     WHERE id = ${grant.id}::uuid AND withdrawn_at IS NULL FOR SHARE`
   if (!consent.length) return skip()
-  await deliverScheduledMessage(tx, { trigger, runThreadId: input.runThreadId, deliveryId: input.deliveryId, organizationId: grant.organizationId,
-    projectionGrantId: grant.id, message: { content: String(count), basis: [], privateSources: [] } })
+  await deliverScheduledMessage(tx, {
+    trigger, runThreadId: input.runThreadId, deliveryId: input.deliveryId, organizationId: grant.organizationId,
+    projectionGrantId: grant.id, message: { content: String(count), basis: [], privateSources: [] },
+  })
   return true
 }

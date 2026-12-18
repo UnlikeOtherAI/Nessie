@@ -82,8 +82,13 @@ test('a deletion refreshes the open reply panel\'s root, on this device and on t
   client.clear()
   // The delete mutation and the `message.deleted` event both refresh exactly these.
   const hooks = readFileSync(new URL('../src/facades/messages/hooks.ts', import.meta.url), 'utf8')
-  assert.match(hooks, /useDeleteMessage[\s\S]*?invalidate: \(_message, messageId\) => deletedMessageKeys\(threadId, messageId\)/)
+  assert.match(hooks, new RegExp([
+    /useDeleteMessage[\s\S]*?/,
+    /invalidate: \(_message, messageId\) => deletedMessageKeys\(threadId, messageId\)/,
+  ].map((part) => part.source).join('')))
   const realtime = readFileSync(new URL('../src/facades/agents/realtime.ts', import.meta.url), 'utf8')
-  assert.match(realtime,
-    /message\.event === 'message\.deleted'\) \{\s+for \(const queryKey of deletedMessageKeys\(message\.data\.threadId, message\.data\.messageId\)\)/)
+  assert.match(realtime, new RegExp([
+    /message\.event === 'message\.deleted'\) \{\s+/,
+    /for \(const queryKey of deletedMessageKeys\(message\.data\.threadId, message\.data\.messageId\)\)/,
+  ].map((part) => part.source).join('')))
 })

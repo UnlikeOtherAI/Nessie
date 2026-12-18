@@ -39,8 +39,9 @@ export const applyConversationTitle = <Record extends {
 ): Record | undefined => {
   if (!title || cached === undefined) return cached
   if (cached.title === title && !cached.titleIsDefault && !cached.titleFrom) return cached
-  const { titleFrom: _derived, ...stored } = cached
-  return { ...stored, title, titleIsDefault: false } as Record
+  const titled = { ...cached, title, titleIsDefault: false }
+  delete titled.titleFrom
+  return titled
 }
 
 export interface SendMessageThreadExtras {

@@ -145,7 +145,9 @@ const deliverToolMessage = async (
   // the one steer writer may post it: their own words from this turn, never
   // the model's (docs/plans/2026-12-17-agent-conversation-organisation.md → D2).
   if (workThread && delegatedUser) {
-    const outcome = await forwardTicketSteer(context, { workspaceThreadId: destination.threadId, proposedWords: content })
+    const outcome = await forwardTicketSteer(context, {
+      workspaceThreadId: destination.threadId, proposedWords: content,
+    })
     return {
       inputSummary: truncate(content, 200),
       outputPreview: ticketSteerOutput(outcome)

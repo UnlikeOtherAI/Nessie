@@ -122,8 +122,8 @@ describe('what stayed behind, said in the conversation the move opened', () => {
   })
 
   it('reads nothing from a state that is not its own', () => {
-    for (const state of [null, undefined, 'x', [], { focusComposer: true },
-      { conversationMoveKept: { channelId: from.channelId, fromThreadId: oldThread, items: [], toThreadId: newThread } }]) {
+    const nothingKept = { channelId: from.channelId, fromThreadId: oldThread, items: [], toThreadId: newThread }
+    for (const state of [null, undefined, 'x', [], { focusComposer: true }, { conversationMoveKept: nothingKept }]) {
       assert.equal(readConversationMoveKept(state, newThread), null, JSON.stringify(state))
     }
   })

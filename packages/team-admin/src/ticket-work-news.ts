@@ -86,7 +86,9 @@ export const postTicketWorkNews = async (
   if (card.outcome !== 'card') return 'skipped'
   const ended = input.event === 'finished' || input.event === 'cancelled' || input.event === 'merged'
   if (!card.ticketReadable && !ended) return 'skipped'
-  const news: TicketWorkNews = { schemaVersion: 1, workId: input.workId, taskId: locked.work.taskId, event: input.event }
+  const news: TicketWorkNews = {
+    schemaVersion: 1, workId: input.workId, taskId: locked.work.taskId, event: input.event,
+  }
   await persistAgentNoticeMessage(tx, {
     messageId,
     agentId: card.agentId,

@@ -59,7 +59,9 @@ export const ticketCardExchangeFacts = async (
   const room = await loadAgentDirectRoom(prisma, context.channel.id)
   if (!room || room.agentId !== context.agent.id || room.personUserId !== person) return null
   const work = await prisma.agentTicketWork.findFirst({
-    where: { id: started.workId, taskId: started.taskId, agentId: context.agent.id, organizationId: room.organizationId },
+    where: {
+      id: started.workId, taskId: started.taskId, agentId: context.agent.id, organizationId: room.organizationId,
+    },
     select: { status: true, awaitingAnswerAt: true, threadId: true, projectId: true,
       task: { select: { title: true, status: true, projectId: true } } },
   })

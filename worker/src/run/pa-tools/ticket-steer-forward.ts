@@ -191,7 +191,8 @@ export const forwardTicketSteer = async (
   if (!userId) return refused('Only the person you are talking to can answer a ticket, on their own turn.')
   // Nothing of the ticket is named back before the person may open its workspace.
   const admitted = await context.prisma.thread.count({ where: {
-    id: input.workspaceThreadId, channel: { organizationId: workspace.organizationId, deletedAt: null, archivedAt: null },
+    id: input.workspaceThreadId,
+    channel: { organizationId: workspace.organizationId, deletedAt: null, archivedAt: null },
     AND: [await ticketWorkspaceAdmissionWhere(context.prisma, { viewer: {
       isOrganizationAdmin: false, organizationId: workspace.organizationId, teamId: resolveRunTeamId(context), userId,
     } })],

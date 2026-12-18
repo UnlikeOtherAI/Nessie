@@ -30,7 +30,9 @@ export type TicketWorkCardRefusal =
   /** Bringing existing work over writes nothing for work that has a card anywhere in the DM. */
   | 'card_elsewhere'
 
-export type CardWork = { id: string; agentId: string; taskId: string; projectId: string; startedByUserId: string | null }
+export type CardWork = {
+  id: string; agentId: string; taskId: string; projectId: string; startedByUserId: string | null
+}
 
 /** The DM a piece of work's card lives in, with what its messages are stamped with. */
 export type TicketWorkCardRoom = {

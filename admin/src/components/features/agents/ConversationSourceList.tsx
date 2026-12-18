@@ -47,7 +47,7 @@ export const ConversationSourceList = ({ action = null, sources }: {
  * surface), whose notices the header shows.
  */
 export const MoveUpdatesAction = ({ doorway }: { doorway: ConversationMoveDoorway }) => {
-  const { t } = useTranslation('channels')
+  const { t: channelText } = useTranslation('channels')
   return (
     <button
       className={'inline-flex min-h-11 items-center text-[color:var(--lnk)] underline-offset-2 hover:underline '
@@ -55,10 +55,10 @@ export const MoveUpdatesAction = ({ doorway }: { doorway: ConversationMoveDoorwa
       data-testid="conversation-sources-move"
       disabled={doorway.notice?.kind === 'pending'}
       onClick={doorway.onMove}
-      title={t('child.move.headerTitle')}
+      title={channelText('child.move.headerTitle')}
       type="button"
     >
-      {t('child.move.headerAction')}
+      {channelText('child.move.headerAction')}
     </button>
   )
 }

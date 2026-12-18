@@ -33,10 +33,9 @@ describe('the Ongoing section', () => {
   })
 
   it('shows every loaded row once opened, and more only while the server has a page', () => {
-    assert.equal(ongoingWindow({ activeThreadId: null, expanded: true, hasNextPage: false, rows: rows(12) }).rows.length,
-      12)
-    assert.equal(ongoingWindow({ activeThreadId: null, expanded: true, hasNextPage: false, rows: rows(12) }).hasMore,
-      false)
+    const whole = ongoingWindow({ activeThreadId: null, expanded: true, hasNextPage: false, rows: rows(12) })
+    assert.equal(whole.rows.length, 12)
+    assert.equal(whole.hasMore, false)
     assert.equal(ongoingWindow({ activeThreadId: null, expanded: true, hasNextPage: true, rows: rows(15) }).hasMore,
       true)
   })

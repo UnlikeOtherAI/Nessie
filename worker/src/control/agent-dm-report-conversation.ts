@@ -43,7 +43,9 @@ export const workflowReportConversation = async (
   tx: Prisma.TransactionClient,
   input: { home: Place; agentId: string; userId: string; workflowRunId: string },
 ): Promise<Place> => {
-  const run = await tx.workflowRunV2.findUnique({ where: { id: input.workflowRunId }, select: { installationId: true } })
+  const run = await tx.workflowRunV2.findUnique({
+    where: { id: input.workflowRunId }, select: { installationId: true },
+  })
   if (!run) return input.home
   return reportConversationInDm(tx, {
     home: input.home, agentId: input.agentId, userId: input.userId,

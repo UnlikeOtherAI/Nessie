@@ -236,7 +236,9 @@ const requestOutcome = (
 })
 
 /** Move, open the destination with its reference cards, and keep its receipt, in one transaction. */
-const writeRequestedMove = async (tx: Tx, request: ConversationMoveRequest): Promise<ConversationMoveRequestOutcome> => {
+const writeRequestedMove = async (
+  tx: Tx, request: ConversationMoveRequest,
+): Promise<ConversationMoveRequestOutcome> => {
   const key = request.requestKey
   if (key) {
     // Taken before the read it protects: a concurrent retry waits, then finds the receipt.

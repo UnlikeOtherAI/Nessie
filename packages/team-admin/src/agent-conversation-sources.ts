@@ -259,5 +259,6 @@ export const listConversationSources = async (
   const room = await loadViewerDirectRoom(db, channelId, input.viewer)
   if (!room) return null
   const sources = await loadRoomSources(db, room, input.viewer, { threadId })
-  return sources.map(({ id, kind, name, threadId: route, projectId }) => ({ id, kind, name, threadId: route, projectId }))
+  return sources.map(({ id, kind, name, threadId: route, projectId }) =>
+    ({ id, kind, name, threadId: route, projectId }))
 }

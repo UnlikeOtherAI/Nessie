@@ -7,7 +7,8 @@ import { isJsonRecord } from '@nessie/runtime'
 import type { AuthorizedActionContext, ScheduledTriggerLaunchOrigin, TriggerConversationChoice } from '@nessie/schemas'
 import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 import {
-  clearedByNamedThread, defaultTriggerConversation, followTriggerDestination, refuseHereWithoutThread, triggerReportThreadId,
+  clearedByNamedThread, defaultTriggerConversation, followTriggerDestination, refuseHereWithoutThread,
+  triggerReportThreadId,
 } from './agent-source-conversation.js'
 import { lockLiveAgent } from './agent-source-transaction.js'
 
