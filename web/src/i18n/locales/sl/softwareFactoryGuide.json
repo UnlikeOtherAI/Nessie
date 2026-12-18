@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "Oblikovalnik delovnega toka z izbranim korakom Pregled. Njegovo ime, navodila, scenariji, model in trud so na desnem panelu ob platnu.",
+      "caption": "Izberite korak, da se njegove nastavitve odprejo ob platnu."
+    },
+    "approval": {
+      "alt": "Zagon delovnega toka, ki čaka. Nad platnom so Zapri zagon, Začasno ustavi, Nadaljuj in Prekliči zagon, nato vprašanje Odobriti to revizijo? z gumboma Odobri in Zahtevaj spremembe.",
+      "caption": "Zagon, ki čaka na vašo odločitev."
+    },
+    "dependencies": {
+      "alt": "Zavihek Odvisnosti nalog s tremi delovnimi enotami. Izbrana je enota za vejo admin, desni panel pa kaže, da čaka na združitev veje API.",
+      "caption": "Veja admin čaka, da se veja API združi. Tretja enota ne čaka na nič."
+    }
+  },
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Programska tovarna je projekt, nastavljen tako, da naloga lahko gre od ideje do preverjene izdaje, ne da bi jo kdo ročno predajal naprej. Delovni tok zažene delo, programerske seje na vaših računalnikih pišejo, pregledujejo in preizkušajo, vi pa odločate na točkah, ki ste jih izbrali.",
+      "Ta vodnik vas vodi skozi nastavitev od začetka. Vsak del ima tudi svoj vodnik, povezan tam, kjer ga potrebujete. Kaj programska tovarna pomeni za vašo ekipo in primer v delovanju preberite v članku <article>Programska tovarna</article>."
+    ]
+  },
+  "where": {
+    "title": "Kje najti",
+    "items": [
+      "<strong>Delovni tokovi:</strong> <strong>Dev</strong> → <strong>Delo</strong> → <strong>Delovni tokovi</strong> ali <strong>Delovni tokovi</strong> na strani Agenti. Ima dva zavihka, <strong>Ekipa in odločitve</strong> in <strong>Odvisnosti nalog</strong>.",
+      "<strong>Načrt ene naloge:</strong> odprite nalogo in izberite <strong>Odvisnosti nalog</strong>.",
+      "<strong>Delo v teku:</strong> <strong>Dev</strong> → <strong>Delo</strong>.",
+      "<strong>Računalniki in modeli:</strong> <strong>Dev</strong> → <strong>Naprave</strong> in <strong>Dev</strong> → <strong>Nastavitve modelov</strong>.",
+      "<strong>Preverbe v živo:</strong> <strong>Nastavitve</strong> projekta → <strong>Preverba v živo</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Za ustvarjanje in objavo delovnih tokov morate biti lastnik ali skrbnik ekipe. Drugi člani lahko vidijo načrt naloge, ga pa ne morejo spreminjati.",
+      "Potrebujete vsaj en računalnik z Macom, Windowsom ali Linuxom, na katerem je nameščen <strong>Nessie Computer</strong>, povezan z ekipo in pripravljen za programerske seje. Glejte <setup>Nastavitev Nessie Computerja</setup>.",
+      "Repozitorij mora biti kloniran na tem računalniku, programerski agent, kot sta Claude Code ali Codex, pa mora biti tam prijavljen.",
+      "Za neodvisen pregled potrebujete modele iz dveh različnih družin, na primer Claude in GPT."
+    ]
+  },
+  "project": {
+    "title": "Nastavite projekt",
+    "steps": [
+      "V <strong>Projektih</strong> ustvarite projekt za izdelek. Pripada ekipi, ki ste jo izbrali; druge ekipe ga ne vidijo. Glejte <projects>Projekti</projects>.",
+      "Preverite stolpce table. Privzeti stolpci Za narediti, V teku, Pregled in Opravljeno za začetek zadostujejo. Glejte <boards>Table in naloge</boards>.",
+      "Ustvarite agenta, ki bo vodil delo. Vodnik ga imenuje CTO, vendar mu lahko daste poljubno ime. Delo opišite Oblikovalcu agentov, nato dodajte agenta v projekt in njegov kanal. Glejte <development>Razvoj programske opreme</development>.",
+      "Dovolite CTO-ju, da uporablja računalnik: odprite <strong>Admin</strong> → <strong>Računalniki</strong>, izberite računalnik in dodajte agenta pod <strong>Agenti</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Povežite repozitorij",
+    "text": [
+      "Z webhookom repozitorija nove revizije, pregledi, komentarji in neuspešna preverjanja na pull requestu pridejo do seje, ki ga je napisala. Brez njega CTO to opazi šele, ko naslednjič pogleda."
+    ],
+    "steps": [
+      "Odprite stran CTO-ja → <strong>Sprožilci</strong> → <strong>Dodaj sprožilec sam</strong> in izberite <strong>Webhook</strong>.",
+      "Pod <strong>Vir webhooka</strong> izberite <strong>GitHub / Forgejo</strong>, nato kanal projekta. Zaženite <strong>Lokalne aplikacije</strong> na Nessie Computerju, ki ima dostop do repozitorija.",
+      "CTO odgovori v kanalu. Odgovorite z repozitorijem, enim odprtim pull requestom za preizkus in njegovo nalogo. Nessie webhook nastavi prek tega računalnika in ga preizkusi.",
+      "Odprite sprožilec in ga nadaljujte, ko preizkus uspe."
+    ],
+    "after": [
+      "Celotni koraki in kaj storiti, če preizkus ne uspe, so v <webhook>GitHub / Forgejo</webhook>. Če želite uvoziti težave, ki že obstajajo na GitHubu, povežite repozitorij še s tablo; glejte <sources>Povezani viri table</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Povežite sledenje napakam",
+    "steps": [
+      "Na tabli ustvarite en epik za vsako aplikacijo, ki jo spremljate, na primer „Napake: spletna stran“.",
+      "Pri agentu, ki skrbi za napake, dodajte sprožilec <strong>Webhook</strong> in pod <strong>Vir webhooka</strong> izberite <strong>Sentry</strong>.",
+      "Izberite projekt, tablo in vrsto naloge Napaka. Pod <strong>Usmeri Sentry projekte v epike</strong> dodelite vsakemu Sentry projektu njegov epik.",
+      "V Sentryju ustvarite notranjo integracijo, v Nessie prilepite njen client secret, pritisnite <strong>Ustvari sprožilec</strong> in kopirajte <strong>URL webhooka</strong> nazaj v Sentry."
+    ],
+    "after": [
+      "Vsaka nova težava postane ena naloga napake, dodatni dogodki iste težave pa ne ustvarijo nove. Če se napaka vrne po odpravi, jo agent pregleda znova, največ enkrat na dan. Celotni koraki so v <sentry>Spremenite težave Sentryja v naloge za napake</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Nastavite preverbe v živo",
+    "text": [
+      "Preverbe v živo potrdijo, da združena sprememba deluje na pravi strani. So neobvezne in jih lahko dodate kasneje."
+    ],
+    "steps": [
+      "Odprite <strong>Nastavitve</strong> projekta → <strong>Preverba v živo</strong>.",
+      "Pod <strong>Objavljena stran</strong> vnesite naslov žive strani in mesto, kjer ta prikazuje različico, ki jo izvaja.",
+      "Če naj preverba nekaj ustvari, izberite testni projekt in tablo, da nikoli ne posega v pravo delo."
+    ]
+  },
+  "tickets": {
+    "title": "Napišite nalogo",
+    "steps": [
+      "Ustvarite nalogo z eno spremembo. V opisu povejte, kaj naj bo drugače in kaj mora ostati enako.",
+      "Odprite nalogo in dodajte <strong>Preverjanja</strong>: en rezultat v vrstici, ki ga lahko preveri oseba, na primer „Košarica po zavrnjenem plačilu še vedno vsebuje vse postavke“.",
+      "Za preverbo žive strani izberite način preverjanja: odgovor HTTPS, ustvarjanje in arhiviranje testne naloge ali tok, ki ga izvede tester in zabeleži. <strong>Kontrolni seznam</strong> je navadno preverjanje, ki ga nekdo označi.",
+      "Nastavite prednost in pri večjem delu tudi epik.",
+      "Če je primerna samo ena vrsta računalnika, na nalogi v razdelku Dev odprite <strong>Kje se izvaja</strong> in izberite platformo ali eno napravo."
+    ]
+  },
+  "dependencies": {
+    "title": "Razdelite nalogo, ki mora pristati po vrstnem redu",
+    "text": [
+      "Uporabite, ko ena naloga potrebuje več vej, na primer najprej spremembo API-ja, nato aplikacijo."
+    ],
+    "steps": [
+      "Odprite nalogo, izberite <strong>Odvisnosti nalog</strong>, nato <strong>Delovne enote</strong>.",
+      "Za vsako vejo dodajte <strong>Delovno enoto</strong> in vpišite njen repozitorij in vejo.",
+      "Izberite enoto, ki mora počakati. Pod <strong>Čaka na</strong> izberite enoto, ki gre prva, in kako daleč mora priti: <strong>Dokončano</strong>, <strong>Odobreno</strong>, <strong>Združeno</strong> ali <strong>Nameščeno</strong>.",
+      "Izberite <strong>Shrani</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Nastavite delovni tok",
+    "steps": [
+      "Odprite <strong>Dev</strong> → <strong>Delo</strong> → <strong>Delovni tokovi</strong> in izberite predlogo. <strong>CTO Software Factory</strong> ima vsa preverjanja. <strong>Quick Bugfix</strong> je krajši. Lahko začnete tudi s <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> ali <strong>Blank</strong>.",
+      "Izberite prvi korak in pod <strong>Agent</strong> izberite svojega CTO-ja.",
+      "Odprite vsak korak programerske seje in preverite <strong>Model</strong>, <strong>Nadomestni model</strong> in <strong>Trud</strong>. Pri koraku pregleda pustite <strong>Uporabi drugo družino modelov kot</strong> nastavljeno na pisca.",
+      "Delovnemu toku dajte <strong>Ime delovnega toka</strong> in izberite <strong>Shrani</strong>, nato <strong>Objavi</strong>. Objava zamrzne to različico; poznejše spremembe postanejo nova različica.",
+      "Izberite <strong>Namesti</strong>.",
+      "Izberite <strong>Odobri nenadzorovane zagone v mojem imenu</strong>, če naj se zagoni začnejo sami. Potem delujejo z vašim dostopom. <strong>Prekliči odobritev</strong> to ustavi.",
+      "Izberite projekt, tablo in vrsto naloge, za katere je delovni tok, nato <strong>Poveži delovni tok</strong>."
+    ],
+    "after": [
+      "Shranjevanje ali objava ničesar ne zaženeta. Naslednja ustrezna naloga, ki jo nekdo dodeli CTO-ju, sproži nov zagon."
+    ]
+  },
+  "steps": {
+    "title": "Spremenite korake",
+    "text": [
+      "Korake na platnu dodajate, odstranjujete in povezujete. To so vrste, ki jih boste uporabljali najpogosteje:"
+    ],
+    "terms": [
+      {
+        "term": "Sprožilec",
+        "meaning": "Kaj zažene zagon: ročno, naloga, ki je dodeljena ali ustvarjena, naloga, ki vstopi v stolpec, dogodek pull requesta, opozorilo o napaki ali urnik. Urniki uporabljajo UTC."
+      },
+      {
+        "term": "Seja T3",
+        "meaning": "Programerska seja na računalniku. Izberete njen scenarij, na primer pisanje, pregled ali preizkus, in njene modele."
+      },
+      {
+        "term": "Pogoj",
+        "meaning": "Nadaljuje šele, ko zabeleženi rezultati to dopuščajo, na primer ko uspejo preverjanja pull requesta."
+      },
+      {
+        "term": "Človeška odobritev",
+        "meaning": "Ustavi se in vpraša osebo."
+      },
+      {
+        "term": "Dejanje na tabli",
+        "meaning": "Spremeni nalogo, na primer jo premakne v stolpec."
+      },
+      {
+        "term": "Obvestilo",
+        "meaning": "Pošlje sporočilo v kanal projekta ali lastniku."
+      },
+      {
+        "term": "Spremljanje napredka",
+        "meaning": "V določenih presledkih pogleda dolgo sejo in opozori agenta, ki vodi delo, če zastane ali zaide. Ne more ničesar odobriti, ustaviti ali združiti."
+      },
+      {
+        "term": "Zadrži",
+        "meaning": "Konča samodejni del in prepusti naslednjo odločitev osebi."
+      }
+    ]
+  },
+  "done": {
+    "title": "Naj delovni tok premakne nalogo",
+    "text": [
+      "Predloge se končajo, ko je delo odobreno, in pustijo nalogo v njenem stolpcu. Da jo delovni tok premakne:"
+    ],
+    "steps": [
+      "Po odobritvi dodajte korak <strong>Razvrsti</strong> in vklopite <strong>Uporabi žive stolpce table</strong>. Če je rezultat nejasen, naloga ostane, kjer je.",
+      "Za njim dodajte korak <strong>Dejanje na tabli</strong> in izberite <strong>Premakni nalogo v stolpec</strong>.",
+      "Shranite in objavite novo različico."
+    ],
+    "after": [
+      "Premik v Opravljeno je zavrnjen, dokler ima naloga neoznačena preverjanja, zagon pa jih našteje. Če v koraku označite <strong>Dovoli Opravljeno z neoznačenimi preverjanji</strong>, morate izpolniti tudi <strong>Razlog za objavo na nalogi</strong>, razlog pa se prikaže kot komentar. To velja za delovne tokove; nalogo lahko še vedno ročno premaknete, tudi če so navadna preverjanja neoznačena. Preverjanja žive strani držijo nalogo za vse, dokler ne uspejo."
+    ]
+  },
+  "computers": {
+    "title": "Izberite računalnike",
+    "steps": [
+      "Odprite <strong>Dev</strong> → <strong>Naprave</strong>. <strong>Ekipne naprave</strong> so za naloge ekipe. Osebni računalnik jih sprejema le, dokler ga lastnik posoja.",
+      "Odprite napravo in nastavite <strong>Seje hkrati</strong> ter ure, v katerih lahko dela. Nessie nikoli ne zažene več sej, kot je to število.",
+      "Za posojo svojega računalnika izberite <strong>Posodi ekipi</strong>. Kadar koli ga lahko vzamete nazaj."
+    ],
+    "after": [
+      "Vsak zagon dela na svoji veji v svojem Git delovnem drevesu. Pregledi uporabljajo ločeno kopijo točno tiste revizije, ki je bila objavljena. Nastavitve peskovnika in dovoljenj na vsakem računalniku še veljajo, kadar seja potrebuje več, pa se vpraša njegovega lastnika. Glejte <computers>Računalniki</computers>.",
+      "Če vaša ekipa uporablja <strong>Builderella</strong>, jo na strani Naprave povežite pod <strong>Gradnje</strong>. Gradnje in preizkusi tečejo na tem nizu naprav, njihovi rezultati pa se prikažejo na nalogi. Brez nje tečejo na računalniku seje ali v CI vašega repozitorija."
+    ]
+  },
+  "models": {
+    "title": "Izberite modele",
+    "steps": [
+      "Odprite <strong>Dev</strong> → <strong>Nastavitve modelov</strong>. <strong>Razpoložljivi modeli</strong> navajajo, kaj ponujajo vaši povezani računalniki.",
+      "V tabeli prednosti za vsako vrstico izberite model, vrsto dela in trud, pri čemer je prva izbira na vrhu. Vrste dela vključujejo Standardno kodiranje, Zahtevno kodiranje in arhitekturo, Majhna opravila, Oblikovanje uporabniškega vmesnika in Pregled.",
+      "S <strong>Primerno za</strong> povejte, kdaj vrstica velja. Spremembe se shranijo takoj, ko jih naredite. <strong>Predogled poziva</strong> pokaže, kaj agenti prejmejo."
+    ],
+    "after": [
+      "Seznam velja za celotno ekipo. Model, izbran v koraku delovnega toka, ima prednost pred njim. Glejte <models>Nastavitve modelov</models>."
+    ]
+  },
+  "run": {
+    "title": "Zaženite prvo nalogo",
+    "steps": [
+      "Izberite majhno napako z dvema ali tremi preverjanji in jo dodelite CTO-ju.",
+      "Odprite <strong>Dev</strong> → <strong>Delo</strong>. Naloga prikazuje svojo fazo, računalnik, seje in pull request.",
+      "Odgovorite na vse, kar je označeno, da potrebuje vas, na primer na zahtevo za dovoljenje.",
+      "Ko je delo pripravljeno za vas, zahteva pride v vaš pogovor s pomočnikom, s povezavo do zagona. Preizkusite spremembo na stagingu, nato izberite <strong>Odobri</strong> ali <strong>Zahtevaj spremembe</strong>."
+    ],
+    "after": [
+      "Zahtevane spremembe se vrnejo istemu piscu. Po treh krogih brez uspeha se zagon ustavi pri <strong>Potrebuje odločitev</strong>. Nova revizija izbriše prejšnji pregled in odobritev, zato boste vprašani znova."
+    ]
+  },
+  "stop": {
+    "title": "Premor, ustavitev ali zadržanje",
+    "items": [
+      "<strong>Začasno ustavi</strong>, <strong>Nadaljuj</strong> in <strong>Prekliči zagon</strong> na nadzoru zagona ene naloge. <strong>Ponovi neuspešne korake</strong> poskusi znova od mesta, kjer je odpovedalo.",
+      "Če nalogo prerazporedite nase, jo odvzamete CTO-ju. Veja in njene revizije ostanejo.",
+      "<strong>Začasno ustavi vse delo</strong> na napravi začasno ustavi vsako sejo na njej.",
+      "Komentar <strong>Hold merge</strong> drži nalogo zunaj Opravljeno, dokler nekdo ne komentira <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "Agent, ki vodi razvojno delo. Ustvarite ga vi, lahko pa se imenuje poljubno."
+      },
+      {
+        "term": "Preverjanje (Eval)",
+        "meaning": "Postavka na nalogi, ki pove, ali je rezultat pravilen."
+      },
+      {
+        "term": "Delovni tok",
+        "meaning": "Koraki, po katerih naloga teče, in kdo odloča na vsakem od njih."
+      },
+      {
+        "term": "Zagon",
+        "meaning": "Pot ene naloge skozi delovni tok. Obdrži različico, s katero je začel, tudi če objavite novo."
+      },
+      {
+        "term": "Pisec, recenzent in tester",
+        "meaning": "Programerske seje z eno nalogo vsaka. Tester ne sme biti seja, ki je napisala spremembo."
+      },
+      {
+        "term": "Delovno drevo",
+        "meaning": "Ločena delovna kopija repozitorija, da se lahko na istem računalniku dela na več nalogah hkrati."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Aplikacija, ki povezuje enega od vaših računalnikov z Nessiejem."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Neobvezna storitev za gradnjo, ki razporeja gradnje in preizkuse po vaših napravah."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Vsaka ekipa ima svoje projekte, delovne tokove, nastavitve modelov in računalnike. Med ekipami se nič ne deli, razen če nekdo to deli.",
+      "Kdo sme združevati, določajo pravila vašega repozitorija in navodila za dostavo, ki jih daste CTO-ju. Nessie ne zaobide zaščite vej.",
+      "Preverba staginga primerja različico, ki jo staging prijavi, z različico, ki se odobrava. Potreben je naslov staginga v pravilih dostave delovnega prostora; če nimate staging strani, korak odstranite.",
+      "Če preverba v živo po izdaji ne uspe, se naloga vrne v <strong>V teku</strong> z razlogom. Po novi izdaji izberite <strong>Preveri znova</strong>.",
+      "Delovni tokovi tečejo na gostovanem Nessieju. Na svojih napravah namestite samo aplikacijo Nessie Computer. Zagon same platforme Nessie na lastni infrastrukturi je ločen podjetniški dogovor."
+    ]
+  }
+}

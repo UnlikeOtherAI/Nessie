@@ -9,11 +9,7 @@ import type { SessionTokenClaims } from '../auth/session.js'
 import { LoginRequestSchema } from '../contracts/auth.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
-import {
-  buildMeResponse,
-  LOCAL_AUTH_PROVIDER_ID,
-  resolveConfiguredAuthProvider,
-} from '../services/auth.js'
+import { buildMeResponse, LOCAL_AUTH_PROVIDER_ID, resolveConfiguredAuthProvider } from '../services/auth.js'
 import { exchangeExternalAuthCode } from '../services/external-auth.js'
 import { resolveExternalTeamSelection } from '../services/identity-display.js'
 import { syncUoaProductAccountLinks } from '../services/integrations.js'
@@ -36,9 +32,10 @@ import {
   claimUoaRecoveryAccountLink,
   UoaRecoveryAccountLinkError,
 } from '../services/uoa-recovery-link.js'
-import { resolveUoaTeamContext } from '../services/team-context.js'
+import { resolveUoaSignInContext } from '../services/team-context.js'
 import { authenticateLocalPassword } from '../services/local-password-login.js'
 import { answerLoginHandoff } from './auth-browser-handoff.js'
+import { onComputerOwnerSession } from '../services/executor-owner-recovery.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
@@ -282,7 +279,7 @@ export const registerAuthLoginRoute = (
           })
         let context
         try {
-          context = await resolveUoaTeamContext(prisma, {
+          context = await resolveUoaSignInContext(prisma, {
             avatarUrl: identity.avatarUrl,
             displayName: identity.displayName,
             email: identity.email,
@@ -420,15 +417,19 @@ export const registerAuthLoginRoute = (
           teamId: context.teamId,
           uoaIdentity: uoaSessionIdentity,
           userId: context.userId,
+          ...('standing' in context ? { standing: context.standing } : {}),
         })
-        await ensureSystemAgentsForMember(
-          prisma,
-          { organizationId: context.organizationId, teamId: context.teamId, userId: context.userId },
-          (error) => {
-            captureApiFault(error, 'auth_login', 'system_agents_bootstrap_failed', request)
-            request.log.error({ err: error }, 'global_agent_bootstrap_failed')
-          },
-        )
+        // A project guest gets no Personal Assistant or team agents of their own.
+        if (!('standing' in context)) {
+          await ensureSystemAgentsForMember(
+            prisma,
+            { organizationId: context.organizationId, teamId: context.teamId, userId: context.userId },
+            (error) => {
+              captureApiFault(error, 'auth_login', 'system_agents_bootstrap_failed', request)
+              request.log.error({ err: error }, 'global_agent_bootstrap_failed')
+            },
+          )
+        }
         const familyId = randomUUID()
         await issueRefreshCookie(request, reply, {
           userId: sessionUser.id, familyId,
@@ -476,7 +477,7 @@ export const registerAuthLoginRoute = (
         if (uoaLocale) {
           me.user.preferences = { ...(me.user.preferences ?? {}), language: uoaLocale }
         }
-        return createApiResponse({
+        const result = createApiResponse({
           token: session.token,
           me,
           ...(localeWriteFailed ? { localeWriteFailed: true } : {}),
@@ -485,6 +486,8 @@ export const registerAuthLoginRoute = (
             activeTeamHandoff: body.activeTeamHandoff, redirectUri: body.redirectUri,
             claims: session.claims, familyId, sessionId: session.sessionId }),
         })
+        onComputerOwnerSession(deps, session.claims)
+        return result
       } catch (error) {
         return replyToExternalLoginError(request, reply, error)
       }

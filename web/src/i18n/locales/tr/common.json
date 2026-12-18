@@ -62,8 +62,8 @@
         "crm": {
           "label": "CRM ve müşteri kanalları"
         },
-        "development": {
-          "label": "Yazılım geliştirme"
+        "softwareFactory": {
+          "label": "Software Factory"
         },
         "projectManagement": {
           "label": "Proje yönetimi"
@@ -143,7 +143,7 @@
       "title": "Çözümler",
       "sales": "Satış departmanı",
       "crm": "CRM ve müşteri kanalları",
-      "development": "Yazılım geliştirme",
+      "softwareFactory": "Software Factory",
       "projectManagement": "Proje yönetimi",
       "localAi": "Kendi yapay zekâ modelleriniz",
       "marketing": "Sosyal medya ve kampanyalar",
@@ -203,5 +203,6 @@
     "title": "Aradığınız sayfa burada değil.",
     "lede": "Adres değişmiş olabilir ya da hiç var olmamış olabilir. Aşağıda var olan sayfalar yer alıyor.",
     "home": "Ana sayfa"
-  }
+  },
+  "softwareFactoryLink": "Bu, <factory>Software Factory</factory>’nin bir parçasıdır; projeler, görevler, iş akışları, ajanlar, modeller ve bilgisayarların birlikte çalıştığı yapıdır."
 }

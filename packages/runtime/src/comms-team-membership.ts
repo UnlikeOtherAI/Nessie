@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { isFullUoaRole } from '@nessie/schemas'
 
 /**
  * Who reads a channel: a Personal one only its owner, a Team one everyone in
@@ -48,7 +49,9 @@ export const isLiveCommsTeamMember = async (
   })
   if (!org) return false
   if (org.externalOrgId) {
-    const externalTeamIds = Object.keys(input.uoaTeamRoles ?? {})
+    // A team with any role other than a full one (a guest's) is not membership.
+    const externalTeamIds = Object.entries(input.uoaTeamRoles ?? {})
+      .flatMap(([teamId, role]) => isFullUoaRole(role) ? [teamId] : [])
     if (externalTeamIds.length === 0) return false
     const team = await prisma.team.findFirst({
       where: { id: input.teamId, externalOrgId: org.externalOrgId, externalTeamId: { in: externalTeamIds } },

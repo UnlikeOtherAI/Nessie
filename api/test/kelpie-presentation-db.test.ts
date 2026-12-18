@@ -30,7 +30,8 @@ dbTest('the authenticated Browser interface binds readiness to the requesting do
       configUrl: 'https://api.example.test/config.jwt', kid: 'test',
       privateKeyPem: pair.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString() },
     fetchImpl: (async () => new Response(JSON.stringify({
-      org: { org_id: f.org.externalOrgId, org_role: 'member', teams: [f.team.externalTeamId] },
+      org: { org_id: f.org.externalOrgId, org_role: 'member', teams: [f.team.externalTeamId],
+        team_roles: { [f.team.externalTeamId!]: 'member' } },
     }))) as never, resolveHost: async () => ['8.8.8.8'],
   })
   t.after(() => app.close())

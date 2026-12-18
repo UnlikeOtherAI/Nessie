@@ -284,3 +284,30 @@ test('an interrupted read has no effect to reconcile, a lost transaction respons
   assert.equal(workflowFailure(error).recovery, 'retry')
   assert.throws(() => workflowCommitFailure(error), WorkflowUncertainEffect)
 })
+
+test('default WorkUnit resolution accepts single-repo multi-machine stock routes and rejects ambiguous repos or workspaces', async () => {
+  const { resolveWorkflowDefaultWorkUnit } = await import('../src/control/workflow-t3.js')
+  const repoA = { host: 'Build1.UnlikeOtherAI.com', repositoryId: '1' }
+  const repoB = { host: 'build1.unlikeotherai.com', repositoryId: '2' }
+  assert.equal(resolveWorkflowDefaultWorkUnit([]), null)
+  assert.deepEqual(
+    resolveWorkflowDefaultWorkUnit([
+      { t3ProjectId: '', repository: repoA },
+      { t3ProjectId: '', repository: { host: 'build1.unlikeotherai.com', repositoryId: '1' } },
+      { t3ProjectId: '', repository: repoA },
+    ]),
+    { repository: 'build1.unlikeotherai.com/1', workspace: '' },
+  )
+  assert.deepEqual(
+    resolveWorkflowDefaultWorkUnit([{ t3ProjectId: 'proj-maxis', repository: repoA }]),
+    { repository: 'build1.unlikeotherai.com/1', workspace: 'proj-maxis' },
+  )
+  assert.equal(resolveWorkflowDefaultWorkUnit([
+    { t3ProjectId: '', repository: repoA },
+    { t3ProjectId: '', repository: repoB },
+  ]), null)
+  assert.equal(resolveWorkflowDefaultWorkUnit([
+    { t3ProjectId: 'proj-a', repository: repoA },
+    { t3ProjectId: 'proj-b', repository: repoA },
+  ]), null)
+})

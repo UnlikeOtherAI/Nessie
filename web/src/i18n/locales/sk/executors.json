@@ -49,7 +49,7 @@
       "Ak jeho stránka hovorí, že Nessie nemôže potvrdiť, že ho stále vlastníte, vyberte <strong>Potvrdiť, že je môj</strong>."
     ],
     "after": [
-      "Počítač pripojený pred decembrom 2026 to potrebuje raz. Rovnako každý počítač po odhlásení všade alebo po zmene hesla či dvojfázového prihlásenia. Tlačidlo vidíte len vy ako jeho vlastník."
+      "Keď sa prihlásite do tímu alebo sa obnoví vaša relácia, Nessie automaticky obnoví prístup k nedávno aktívnym počítačom tohto tímu. Ak sa to nepodarí, tlačidlo uvidí len vlastník."
     ]
   },
   "operations": {

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Fewer interruptions during T3 Code sessions",
+  "changes": [
+    "Nessie waits for delegated work to finish before asking the ticket agent to review a turn. A quiet session prompts one check after at least 15 minutes without activity.",
+    "The CTO can answer technical questions covered by the ticket or ask the ticket owner for a decision. Approvals and secrets stay with people.",
+    "Nessie checks whether the computer owner needs to confirm access before starting a local model connection."
+  ]
+}

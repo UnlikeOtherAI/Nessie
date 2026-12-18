@@ -53,6 +53,20 @@
     "done": {
       "label": "Completato",
       "sentence": "Completato: doveva essere eseguito una volta e quel momento è passato. Assegnagli un nuovo orario per eseguirlo di nuovo."
+    },
+    "watch": {
+      "watching": {
+        "label": "In attesa",
+        "sentence": "In attesa: il tuo assistente ti avvisa quando arriva."
+      },
+      "arrived": {
+        "label": "Arrivato",
+        "sentence": "Arrivato: il tuo assistente te l’ha detto nella tua conversazione."
+      },
+      "ended": {
+        "label": "Terminato",
+        "sentence": "Terminato: non controlla più. Chiedi al tuo assistente di controllare di nuovo."
+      }
     }
   },
   "delivery": {

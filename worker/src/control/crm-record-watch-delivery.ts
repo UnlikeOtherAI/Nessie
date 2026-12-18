@@ -1,6 +1,6 @@
 import { claimThreadRunOrPend } from '@nessie/db'
 import { insertMessageBasis } from '@nessie/runtime'
-import { UiLanguageSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { crmRecordWatchAgentWhere, ensurePersonalAssistantHomeInTransaction,
   resolveAgentConversation } from '@nessie/team-admin'
 import type { Prisma, CommsCrmRecordWatch } from '@prisma/client'
@@ -8,6 +8,7 @@ import { reportConversationInDm } from './agent-dm-report-conversation.js'
 import { persistScheduledAgentMessage } from './scheduled-message.js'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { crmWatchNotice } from './crm-record-watch-copy.js'
+import { personNoticeLanguage } from './notice-language.js'
 
 export const deliverCrmRecordWatch = async (tx: Prisma.TransactionClient, input: {
   watch: CommsCrmRecordWatch; actor?: AuthorizedActionContext; deliveryId: string;
@@ -30,12 +31,10 @@ export const deliverCrmRecordWatch = async (tx: Prisma.TransactionClient, input:
     source: { kind: 'crm_watches' } })
   const href = `/comms/records/deepcrm/${watch.teamId}/${watch.objectId}/${watch.recordId}`
   if (watch.target === 'me') {
-    const user = await tx.user.findUnique({ where: { id: watch.userId }, select: { uoaSub: true, preferences: true } })
-    const local = user && !user.uoaSub && user.preferences && typeof user.preferences === 'object'
-      && !Array.isArray(user.preferences) ? UiLanguageSchema.safeParse(user.preferences['language']) : null
+    const language = await personNoticeLanguage(tx, watch.userId)
     await persistScheduledAgentMessage(tx, { messageId: input.deliveryId,
       agentId: agent.id, organizationId: watch.organizationId, ...home,
-      message: { content: crmWatchNotice({ language: local?.success ? local.data : 'en-GB',
+      message: { content: crmWatchNotice({ language,
         structure: input.structure, summary: input.summary, href, health: input.health }),
         basis: [{ scopeType: 'user', scopeId: watch.userId }], privateSources: [] },
       metadata: { crmRecordWatch: { watchId: watch.id, recordId: watch.recordId,

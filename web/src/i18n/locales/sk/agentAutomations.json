@@ -81,6 +81,21 @@
       "Opýtajte sa „čo máte naplánované?“ a skontrolujte uložený text a najbližšie doručenie. Plány sa zobrazujú aj medzi spúšťačmi agenta. Ak chcete zmeniť znenie presnej správy, požiadajte agenta, aby ju zrušil a uložil náhradu."
     ]
   },
+  "watches": {
+    "title": "Dostaňte správu, keď niečo príde",
+    "steps": [
+      "Vo svojej konverzácii s <strong>Osobným asistentom</strong> ho požiadajte, aby vám dal vedieť, keď niečo príde. Napríklad: „Daj mi vedieť, keď Montage odpovie k vzorkám DDR5, a prelož to do angličtiny.“",
+      "Povedzte, od koho to príde alebo na ktoré vlákno odpovedá. Váš asistent zistí adresu, celú doménu, napríklad @montage-tech.cn, e-mailové vlákno alebo kanál Slack. Ak máte viac účtov, opýta sa, ktorý má sledovať.",
+      "Váš asistent potvrdí sledovanie a odkáže naň. Keď príde zodpovedajúci e-mail alebo správa v Slacku, prebudí sa v tej istej konverzácii, prečíta správu a urobí, čo ste žiadali. Ak sa ukáže, že správa nie je tá, na ktorú čakáte, zostane ticho a ďalej sleduje."
+    ],
+    "items": [
+      "<strong>Čo môže sledovať</strong> — účty Gmail, Outlook a IMAP a Slack, ktoré ste pripojili v časti <strong>Pripojené účty</strong>. Miestnosti Nessie a zákaznícke kanály sa zatiaľ sledovať nedajú.",
+      "<strong>Ostatné správy nestoja nič</strong> — Nessie porovnáva účet, vlákno a odosielateľa sám. Váš asistent sa spúšťa, iba keď príde zodpovedajúca správa.",
+      "<strong>Kedy sa to skončí</strong> — keď vám váš asistent povie o správe, na ktorú čakáte, pokiaľ nepožiadate, aby vás informoval o každej. Skončí sa aj po 30 dňoch alebo v čase, ktorý zadáte, najviac po 90 dňoch. Ak nič neprišlo, váš asistent vám to povie.",
+      "<strong>Sleduje sa</strong>, <strong>Prišlo</strong>, <strong>Ukončené</strong> — stav sledovania na stránke spúšťača a na karte <strong>Spúšťače</strong> vášho asistenta. Opýtajte sa asistenta, na čo čaká, alebo mu povedzte, aby sledovanie zastavil.",
+      "Ak váš asistent už číta doručenú poštu niektorého účtu, dostáva správy o každom novom e-maile v nej, takže pre ten účet nezakladá samostatné sledovanie."
+    ]
+  },
   "manage": {
     "title": "Spustite, pozastavte alebo opravte spúšťač",
     "items": [

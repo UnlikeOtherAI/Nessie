@@ -1,16 +1,21 @@
 import { channelInTeamWhere, publicEventOccurrenceKey, selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { isJsonRecord, QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { EmailTriggerSourceSchema, type TriggerEventDispatchJobPayload } from '@nessie/schemas'
+import { EmailTriggerSourceSchema, SLACK_MESSAGE_RECEIVED_EVENT_TYPE,
+  type TriggerEventDispatchJobPayload } from '@nessie/schemas'
+import { EmailTriggerReplyError } from '@nessie/team-admin'
 import { readMailArrivalRouting, mailArrivalRoutingAllowsTrigger } from './mail-automation-routing.js'
 import { prepareOpenEventPublisher } from './open-event-publisher.js'
 import { queueTriggerRun } from './trigger-run.js'
 import { TriggerLaunchOriginError } from './trigger-origin.js'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
-import { canReceiveEmailArrival, loadEmailArrivalOwner } from './comms-arrival-access.js'
+import { canReceiveEmailArrival, canReceivePersonalArrival, loadEmailArrivalOwner } from './comms-arrival-access.js'
 import { readScopedEmailWatch, emailArrivalSenderFacts, emailReceiptPayloads,
   type EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
+import { arrivalWatchNeedsSenderFacts, arrivalWatchReceipts, claimArrivalWatch,
+  openArrivalWatch } from './arrival-watch-gate.js'
+import { loadSlackArrivalOwner, SLACK_ARRIVAL_SOURCE } from './slack-arrival-triggers.js'
 
 const matchesEventTriggerConfig = (
   config: unknown,
@@ -54,11 +59,19 @@ export const dispatchEventTriggers = async (
       ownerUserId: input.actorContext.actor.actorId,
     }, { humanAuthorityAdmission }) : null
   if (isMailArrival && !mail) return
-  // The event's team: the mail account's for an arrival, otherwise the team the
+  // A Slack arrival comes only from its import, never from a publish, and
+  // wakes only its owner's arrival watches (docs/standards/arrival-watches.md).
+  const isSlackArrival = input.eventType === SLACK_MESSAGE_RECEIVED_EVENT_TYPE
+  const slack = isSlackArrival && input.source === SLACK_ARRIVAL_SOURCE && input.actorContext.actor.actorType === 'user'
+    ? await loadSlackArrivalOwner(prisma, { connectionId: input.payload['connectionId'],
+      organizationId: input.actorContext.tenant.organizationId, ownerUserId: input.actorContext.actor.actorId },
+    { humanAuthorityAdmission }) : null
+  if (isSlackArrival && !slack) return
+  // The event's team: the account's for an arrival, otherwise the team the
   // event was raised in. Only triggers whose room or installation is in it
   // match — an event of one team never wakes another's automation
   // (docs/standards/team-model.md).
-  const eventTeamId = mail?.teamId ?? selectedTeamIdOf(input.actorContext.tenant)
+  const eventTeamId = mail?.teamId ?? slack?.teamId ?? selectedTeamIdOf(input.actorContext.tenant)
   const routing = mail ? await readMailArrivalRouting(prisma, {
     organizationId: input.actorContext.tenant.organizationId, teamId: mail.teamId,
     ownerUserId: mail.ownerUserId, payload: input.payload,
@@ -138,9 +151,21 @@ export const dispatchEventTriggers = async (
       if (watch) scoped.set(trigger.id, watch)
     }
   }
-  const facts = scoped.size && mail ? await emailArrivalSenderFacts(prisma, { payload: input.payload,
+  const readSenderFacts = () => mail ? emailArrivalSenderFacts(prisma, { payload: input.payload,
     organizationId: input.actorContext.tenant.organizationId, teamId: mail.teamId,
-    userId: mail.ownerUserId }, emailArrivalReadDeps) : null
+    userId: mail.ownerUserId }, emailArrivalReadDeps) : Promise.resolve(null)
+  const facts = scoped.size ? await readSenderFacts() : null
+  // An arrival watch's IMAP senders are read once, and only when one asks.
+  let watchFacts: Awaited<ReturnType<typeof readSenderFacts>> | undefined = facts ?? undefined
+  const senderFactsForWatch = async () => {
+    if (watchFacts === undefined) {
+      try { watchFacts = await readSenderFacts() } catch (error) {
+        if (!(error instanceof EmailTriggerReplyError)) throw error
+        watchFacts = null
+      }
+    }
+    return watchFacts
+  }
   const watchedAddresses = new Map<string, Set<string>>()
   for (const trigger of triggers) {
     const watch = scoped.get(trigger.id)
@@ -184,9 +209,16 @@ export const dispatchEventTriggers = async (
       agentId: trigger.agentId, connectionId: input.payload['connectionId'], source: input.payload['source'],
       workflow: trigger.workflowInstallation !== null,
     }))) continue
+    if (slack && !(await canReceivePersonalArrival(prisma, {
+      ownerUserId: slack.ownerUserId, organizationId: input.actorContext.tenant.organizationId,
+      config: trigger.config, targetChannelId: trigger.targetChannelId, teamId: slack.teamId,
+      agentId: trigger.agentId, workflow: trigger.workflowInstallation !== null,
+    }))) continue
     if (!matchesEventTriggerConfig(trigger.config, input.eventType, input.payload)) {
       continue
     }
+    const arrivalWatch = await openArrivalWatch(prisma, trigger)
+    if (arrivalWatch === 'closed' || (slack && !arrivalWatch)) continue
 
     const watch = scoped.get(trigger.id)
     const source = EmailTriggerSourceSchema.safeParse(isJsonRecord(trigger.config) ? trigger.config['emailSource'] : null)
@@ -195,9 +227,15 @@ export const dispatchEventTriggers = async (
       && !watch?.approved) continue
     // A live exact watch replaces the same agent's generic work for its sender.
     // Other recipients and unmatched messages retain their own delivery.
-    const receiptPayloads = facts ? emailReceiptPayloads(input.payload, facts, fact => watch
-      ? fact.normal && fact.from === watch.address
-      : !fact.normal || !fact.from || !watchedAddresses.get(trigger.agentId ?? '')?.has(fact.from)) : [input.payload]
+    const receiptPayloads = arrivalWatch
+      ? arrivalWatchReceipts(arrivalWatch.watch, input.payload,
+        arrivalWatchNeedsSenderFacts(arrivalWatch.watch, input.payload) ? await senderFactsForWatch() : null)
+      : facts ? emailReceiptPayloads(input.payload, facts, fact => watch
+        ? fact.normal && fact.from === watch.address
+        : !fact.normal || !fact.from || !watchedAddresses.get(trigger.agentId ?? '')?.has(fact.from)) : [input.payload]
+    // A one-shot watch wakes once: its claim commits with the delivery and run.
+    const claim = arrivalWatch && !arrivalWatch.watch.repeat
+      ? (tx: Parameters<typeof claimArrivalWatch>[0]) => claimArrivalWatch(tx, trigger.id) : undefined
     for (const receiptPayload of receiptPayloads) {
       const suffix = receiptPayload['source'] === 'mailbox' && facts ? `:uid:${String(receiptPayload['uidFrom'])}` : ''
       const dedupeKey = occurrence ? `${occurrence}:${trigger.id}`
@@ -224,6 +262,7 @@ export const dispatchEventTriggers = async (
       await dispatchMatch(() => queueTriggerRun(prisma, {
         publisher, humanAuthorityAdmission,
         emailArrivalReadDeps,
+        ...(claim ? { canCommit: claim } : {}),
         dedupeKey,
         payload,
         source: input.source,

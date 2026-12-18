@@ -148,7 +148,8 @@
       "Rastita tarkistuskohta, kun työ läpäisee sen. Kaikki tallentuu heti, kun muutat sitä."
     ],
     "after": [
-      "Tarkistuskohdat eivät koskaan siirrä tikettiä: voit siirtää tiketin Valmis-sarakkeeseen, vaikka tarkistuskohdat ovat vielä rastittamatta. Dokumenttilinkin valitseminen avaa dokumentin Dokumenteissa, josta tiedoston voi ladata; linkki ei anna kenellekään pääsyä dokumenttiin, jota hän ei jo voinut avata."
+      "Tarkistuskohdat eivät koskaan siirrä tikettiä: voit siirtää tiketin Valmis-sarakkeeseen, vaikka tarkistuskohdat ovat vielä rastittamatta. Dokumenttilinkin valitseminen avaa dokumentin Dokumenteissa, josta tiedoston voi ladata; linkki ei anna kenellekään pääsyä dokumenttiin, jota hän ei jo voinut avata.",
+      "Työnkulku on tiukempi. Se ei voi siirtää tikettiä kohtaan Valmis, kun tarkistuskohta on rastittamatta, ellei vaiheessa ole sallittu sitä ja annettu perustelu, joka kirjataan tikettiin. Julkaistua sivustoa tarkistavat tarkistuskohdat pitävät tiketin poissa kohdasta Valmis poikkeuksetta kaikkien osalta, kunnes ne läpäistään."
     ]
   },
   "finish": {

@@ -9,6 +9,7 @@ import {
   type UnreadDirectMessageRecord,
 } from '@nessie/schemas'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import type { GuestReach } from '@nessie/db'
 import { z } from 'zod'
 
 import { resolveDisclosureViewer } from '@nessie/runtime'
@@ -42,6 +43,8 @@ type UnreadMessageViewer = {
   organizationId: string
   sourceActor?: AuthorizedActionContext
   teamId: string
+  /** A project guest's projects: their rooms only (`ThreadReader.reach`). */
+  reach?: GuestReach
   uoaIdentity?: UoaSessionIdentity
   userId: string
 }
@@ -97,7 +100,7 @@ const listUnreadChannels = async (
 ) => {
   const channels = await prisma.channel.findMany({
     where: {
-      AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.teamId })],
+      AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.reach ?? input.teamId })],
       members: { some: { userId: input.userId } },
       ...(directOnly ? { type: 'dm' as const } : {}),
       ...(channelId ? { id: channelId } : {}),
@@ -257,7 +260,7 @@ export const markUnreadChannelMessagesRead = async (
 ): Promise<string[]> => {
   const channels = await prisma.channel.findMany({
     where: {
-      AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.teamId })],
+      AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.reach ?? input.teamId })],
       members: { some: { userId: input.userId } },
       ...(scope.channelIds && { id: { in: scope.channelIds } }),
       ...(scope.projectIds && { projectId: { in: scope.projectIds } }),

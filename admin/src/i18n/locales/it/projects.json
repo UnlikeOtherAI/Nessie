@@ -756,7 +756,9 @@
       "membershipManaged": "L’appartenenza al progetto è gestita dal provider di accesso.",
       "generic": "Impossibile salvare le modifiche al progetto. Riprova."
     },
-    "nameRequired": "Un progetto ha bisogno di un nome. Fino ad allora mantiene quello precedente."
+    "nameRequired": "Un progetto ha bisogno di un nome. Fino ad allora mantiene quello precedente.",
+    "inviteGuest": "Invita un ospite",
+    "inviteGuestHelp": "Una persona esterna al team che lavora solo in questo progetto."
   },
   "sourceSettings": {
     "signInError": "Impossibile avviare l’accesso",

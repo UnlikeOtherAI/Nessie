@@ -10,6 +10,11 @@ type MentionInput = {
   channelMentionUserIds?: string[]
   content: string
   teamId: string
+  /**
+   * The sender is a project guest. Their team's people directory is not theirs
+   * to read, so for now nobody is bound from their text (docs/plans/2026-12-17-project-guests).
+   */
+  guest?: boolean
   identity?: UoaSessionIdentity
   directory?: UoaIdentityDirectory
   channel: Parameters<typeof listOpenChannelMentionCandidates>[1] & {
@@ -21,7 +26,7 @@ type MentionInput = {
 export const resolveHumanMessageMentions = async (prisma: PrismaClient, input: MentionInput) => {
   const { channel, channelMentionUserIds, content, teamId } = input
   const base = resolveMessageMentions(content, { members: [] })
-  if (!content.includes('@')) return base
+  if (!content.includes('@') || input.guest) return base
   const memberIds = new Set<string>(channel.members.map(member => member.user.id))
   const selected = channelMentionUserIds?.filter(id => memberIds.has(id))
   if (selected?.length === 0) return base

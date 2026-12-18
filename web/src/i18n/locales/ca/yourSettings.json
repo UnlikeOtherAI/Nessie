@@ -25,7 +25,8 @@
       "items": [
         "Obre <strong>La teva configuració</strong> → <strong>Aparença</strong> → <strong>Colors</strong> per triar un <strong>Tema</strong> per al teu compte.",
         "A <strong>Estils</strong>, tria la <strong>Mida del text</strong> o l’<strong>Estil de navegació</strong>. <strong>Clàssic</strong> mostra les converses d’un agent al costat del xat. <strong>Arbre</strong> les mostra sota l’agent al menú de l’esquerra i obre els documents com un arbre.",
-        "Quan l’aplicació ho admeti, canvia la <strong>Icona de l’aplicació</strong> a <strong>Estils</strong>."
+        "Quan l’aplicació ho admeti, canvia la <strong>Icona de l’aplicació</strong> a <strong>Estils</strong>.",
+        "Per canviar l’idioma de Nessie, obre el menú del compte i tria <strong>Idioma</strong>."
       ],
       "after": [
         "<strong>Retrats d’agents</strong> mostra la configuració dels retrats de l’equip. Els propietaris i administradors de l’organització els poden canviar per a l’equip."

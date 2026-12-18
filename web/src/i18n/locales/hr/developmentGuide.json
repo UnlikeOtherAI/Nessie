@@ -220,7 +220,7 @@
       "<strong>Svaki tim stoji sam.</strong> Računalo povezano s jednim timom nikad se ne pojavljuje u drugom, čak ni za istu osobu.",
       "<strong>Praćenje ništa ne pokreće.</strong> Otvorite sesiju da biste provjerili njezin status. Ako računalo ne odgovara, pričekajte ponovno povezivanje prije slanja unosa. Upotrijebite <strong>Zatvori</strong> ako je sesija nudi i želite je završiti."
     ],
-    "more": "Za praćenje zadataka, strojeva i T3 Codea pogledajte <dev>Dev</dev>. Za to kako Nessie Computer čuva stroj sigurnim pogledajte <computers>Nessie Computer</computers>. Za instalaciju pogledajte <setup>Postavite Nessie Computer</setup>. Za širu sliku pročitajte <article>Razvoj softvera uz Nessie</article>."
+    "more": "Za praćenje zadataka, strojeva i T3 Codea pogledajte <dev>Dev</dev>. Za to kako Nessie Computer čuva stroj sigurnim pogledajte <computers>Nessie Computer</computers>. Za instalaciju pogledajte <setup>Postavite Nessie Computer</setup>."
   },
   "figures": {
     "session": {

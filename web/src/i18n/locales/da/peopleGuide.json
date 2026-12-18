@@ -94,6 +94,22 @@
         "Personer tilslutter sig som medlemmer af de valgte teams. Eksisterende medlemmer, der matcher, tilføjes i baggrunden, når du slår det til. Hvis du sætter reglen på pause, stoppes tilføjelsen af nye personer. Personer, der allerede har tilsluttet sig, beholder deres adgang."
       ]
     },
+    "guests": {
+      "title": "Inviter en gæst til udvalgte projekter",
+      "text": [
+        "En gæst er en person uden for teamet, fx en kunde eller en leverandør, som kun arbejder sammen med jer i udvalgte projekter. Der er gæsten et fuldgyldigt medlem: arbejder på tavler og opgaver, skriver de dokumenter, der ligger der, og skriver i projektets kanaler. Gæsten ser intet andet i teamet. En gæst optager en betalt plads ligesom ethvert medlem."
+      ],
+      "steps": [
+        "Åbn projektet, derefter <strong>Indstillinger</strong> → <strong>Personer</strong>, og tryk på <strong>Inviter en gæst</strong>. Eller tryk på <strong>Inviter personer</strong> under <strong>Admin</strong> → <strong>Personer</strong>, og vælg <strong>Inviter en gæst</strong>.",
+        "Indtast e-mailadressen og eventuelt navnet.",
+        "Sæt flueben ved de projekter, gæsten skal arbejde i, og tryk på <strong>Send invitation</strong>."
+      ],
+      "after": [
+        "En gæst ser projektets åbne kanaler og de private, gæsten bliver tilføjet til. Vil du holde noget skjult, så gør kanalen eller dokumentområdet privat, og lad være med at tilføje gæsten.",
+        "Du ændrer en gæsts projekter eller fjerner gæsten under <strong>Admin</strong> → <strong>Personer</strong> → <strong>Gæster</strong>. Når du fjerner en gæst, stopper adgangen med det samme, og pladsen bliver ledig.",
+        "Kun teamets ejere og administratorer kan invitere gæster, og kun til projekter, de selv er med i, eller offentlige projekter. Familieteams kan ikke have gæster."
+      ]
+    },
     "organisation": {
       "title": "Administrer alle i organisationen",
       "text": [

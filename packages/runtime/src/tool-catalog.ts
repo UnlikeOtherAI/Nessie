@@ -1,4 +1,5 @@
 import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS } from './builtin-schedule-tools.js'
+import { WATCH_FOR_TOOL_ID } from './builtin-watch-tools.js'
 import type { ToolSchemaDescriptor } from './inference/types.js'
 import { validateCatalogNavigation, type CatalogSelectionError } from './tool-catalog-navigation.js'
 import { searchCatalogOperations } from './tool-catalog-search.js'
@@ -72,9 +73,12 @@ export const CAPABILITY_USE_TOOL_ID = 'capability_use'
  * always active and never released, whatever its other switches say.
  */
 export const CONTEXT_VIEW_TOOL_ID = 'context_view'
-/** Active from the start beside the gateway and never released to make room. */
+/**
+ * Active from the start beside the gateway and never released to make room, in a
+ * catalogue that holds them. Only a Personal Assistant's holds `watch_for`.
+ */
 const ALWAYS_ACTIVE_IDS: readonly string[] = [CAPABILITY_USE_TOOL_ID, CONTEXT_VIEW_TOOL_ID,
-  ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS]
+  ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, WATCH_FOR_TOOL_ID]
 
 const compare = (left: string, right: string): number => left < right ? -1 : left > right ? 1 : 0
 const size = jsonBytes

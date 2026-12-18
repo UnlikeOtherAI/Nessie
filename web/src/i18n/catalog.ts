@@ -31,7 +31,6 @@ import type crm from './locales/en-gb/crm.json'
 import type teamFinance from './locales/en-gb/teamFinance.json'
 import type dashboardsGuide from './locales/en-gb/dashboardsGuide.json'
 import type demos from './locales/en-gb/demos.json'
-import type development from './locales/en-gb/development.json'
 import type developmentGuide from './locales/en-gb/developmentGuide.json'
 import type devGuide from './locales/en-gb/devGuide.json'
 import type docsChannels from './locales/en-gb/docsChannels.json'
@@ -72,6 +71,8 @@ import type scenes from './locales/en-gb/scenes.json'
 import type sharedDocuments from './locales/en-gb/sharedDocuments.json'
 import type signedInTeams from './locales/en-gb/signedInTeams.json'
 import type siteAgents from './locales/en-gb/siteAgents.json'
+import type softwareFactory from './locales/en-gb/softwareFactory.json'
+import type softwareFactoryGuide from './locales/en-gb/softwareFactoryGuide.json'
 import type spreadsheets from './locales/en-gb/spreadsheets.json'
 import type support from './locales/en-gb/support.json'
 import type tablesGuide from './locales/en-gb/tablesGuide.json'
@@ -101,7 +102,6 @@ export type Catalogs = {
   teamFinance: typeof teamFinance
   dashboardsGuide: typeof dashboardsGuide
   demos: typeof demos
-  development: typeof development
   developmentGuide: typeof developmentGuide
   devGuide: typeof devGuide
   docsChannels: typeof docsChannels
@@ -143,6 +143,8 @@ export type Catalogs = {
   sharedDocuments: typeof sharedDocuments
   signedInTeams: typeof signedInTeams
   siteAgents: typeof siteAgents
+  softwareFactory: typeof softwareFactory
+  softwareFactoryGuide: typeof softwareFactoryGuide
   spreadsheets: typeof spreadsheets
   support: typeof support
   tablesGuide: typeof tablesGuide

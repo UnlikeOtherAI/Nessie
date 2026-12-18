@@ -148,7 +148,8 @@
       "Haken Sie eine Prüfung ab, wenn die Arbeit sie besteht. Alles wird gespeichert, während Sie es ändern."
     ],
     "after": [
-      "Prüfungen verschieben nie ein Ticket: Sie können es auch mit offenen Prüfungen nach Erledigt verschieben. Ein Dokumentlink öffnet das Dokument in Dokumente, wo sich eine Datei herunterladen lässt; ein Link gibt niemandem Zugriff auf ein Dokument, das er vorher nicht öffnen konnte."
+      "Prüfungen verschieben nie ein Ticket: Sie können es auch mit offenen Prüfungen nach Erledigt verschieben. Ein Dokumentlink öffnet das Dokument in Dokumente, wo sich eine Datei herunterladen lässt; ein Link gibt niemandem Zugriff auf ein Dokument, das er vorher nicht öffnen konnte.",
+      "Ein Workflow ist strenger. Er kann ein Ticket nicht auf Fertig setzen, solange eine Prüfung nicht abgehakt ist, außer das wurde im Workflow mit einer Begründung erlaubt, die am Ticket veröffentlicht wird. Prüfungen, die die Live-Seite kontrollieren, halten das Ticket für alle außerhalb von Fertig, bis sie bestehen."
     ]
   },
   "finish": {

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep paired computers connected",
+  "changes": [
+    "When you sign in, switch teams or renew your session, Nessie can restore access to recently active computers you paired with that team. You no longer need to confirm each older computer because its original sign-in expired.",
+    "Revoked computers stay disconnected. Restoring a connection gives no new access to past coding sessions."
+  ]
+}

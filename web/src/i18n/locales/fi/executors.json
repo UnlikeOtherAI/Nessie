@@ -49,7 +49,7 @@
       "Jos sen sivulla lukee, ettei Nessie voi vahvistaa, että omistat sen yhä, valitse <strong>Vahvista, että se on minun</strong>."
     ],
     "after": [
-      "Ennen joulukuuta 2026 yhdistetty tietokone tarvitsee tämän kerran. Samoin mikä tahansa tietokone sen jälkeen, kun olet kirjautunut ulos kaikkialta tai vaihtanut salasanasi tai kaksivaiheisen kirjautumisen. Painikkeen näkee vain sinä omistajana."
+      "Kun kirjaudut tiimiin tai istuntosi päivittyy, Nessie uusii automaattisesti pääsyn tiimin äskettäin aktiivisiin tietokoneisiin. Jos uusiminen epäonnistuu, vain omistaja näkee painikkeen."
     ]
   },
   "operations": {

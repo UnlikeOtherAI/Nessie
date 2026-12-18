@@ -236,7 +236,7 @@ const reaches = (ctx: McpRunScopeContext, scopeType: string, scopeId: string) =>
 
 test('a team UOA no longer places the requester in loses its connector, whatever the local rows say', async () => {
   const scope = await scheduledRunFor(async () => new Response(JSON.stringify({
-    org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'] },
+    org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'], team_roles: { 'uoa-team-a': 'member' } },
   }), { status: 200 }))
 
   assert.deepEqual(scope.accessibleTeamIds, ['team-a'])
@@ -249,7 +249,7 @@ test('a team UOA no longer places the requester in loses its connector, whatever
 
 test('live UOA membership of both teams stays confined to the selected run team', async () => {
   const scope = await scheduledRunFor(async () => new Response(JSON.stringify({
-    org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a', 'uoa-team-x'] },
+    org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a', 'uoa-team-x'], team_roles: { 'uoa-team-a': 'member', 'uoa-team-x': 'member' } },
   }), { status: 200 }))
   assert.deepEqual(scope.accessibleTeamIds, ['team-a'])
   assert.equal(reaches(scope, 'team', 'team-a'), true)
@@ -259,7 +259,7 @@ test('live UOA membership of both teams stays confined to the selected run team'
 
 test('revoked selected-team authority removes project and channel reach from stale local memberships', async () => {
   const scope = await scheduledRunFor(async () => new Response(JSON.stringify({
-    org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-x'] },
+    org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-x'], team_roles: { 'uoa-team-x': 'member' } },
   }), { status: 200 }))
   assert.equal(reaches(scope, 'team', 'team-a'), false)
   assert.equal(reaches(scope, 'project', 'project-1'), false)
@@ -280,7 +280,7 @@ test('a UOA refusal or outage reaches no connector, not even the requester\'s ow
 
 test('a bound run cannot serialize or replace its original proof after withdrawal', async () => {
   const f = await mcpOriginalAuthorityFixture(async () => new Response(JSON.stringify({
-    org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'] } })))
+    org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'], team_roles: { 'uoa-team-a': 'member' } } })))
   f.assertPrepared()
   const runtime = { agentKind: 'shared' as const, channelId: 'channel-1' }
   const initial = await loadMcpRunScopeContext(f.prisma, f.actor, runtime)

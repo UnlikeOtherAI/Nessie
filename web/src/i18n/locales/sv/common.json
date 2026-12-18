@@ -62,8 +62,8 @@
         "crm": {
           "label": "CRM och kundkanaler"
         },
-        "development": {
-          "label": "Mjukvaruutveckling"
+        "softwareFactory": {
+          "label": "Mjukvarufabrik"
         },
         "projectManagement": {
           "label": "Projektledning"
@@ -143,7 +143,7 @@
       "title": "Lösningar",
       "sales": "Säljavdelning",
       "crm": "CRM och kundkanaler",
-      "development": "Mjukvaruutveckling",
+      "softwareFactory": "Mjukvarufabrik",
       "projectManagement": "Projektledning",
       "localAi": "Egna AI-modeller",
       "marketing": "Sociala medier och kampanjer",
@@ -203,5 +203,6 @@
     "title": "Sidan finns inte här.",
     "lede": "Adressen kan ha ändrats, eller så har den aldrig funnits. Dessa är sidorna som finns.",
     "home": "Startsidan"
-  }
+  },
+  "softwareFactoryLink": "Det här är en del av en <factory>mjukvarufabrik</factory>, där projekt, ärenden, arbetsflöden, agenter, modeller och datorer samarbetar."
 }

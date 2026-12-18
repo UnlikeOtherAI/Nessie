@@ -17,6 +17,8 @@ import {
   formatTimestamp,
   getScheduleSummary,
   getTriggerHealthMessage,
+  isArrivalWatch,
+  isSettledArrivalWatch,
   managedTriggerNameKey,
 } from '../triggers/trigger-presentation'
 
@@ -76,7 +78,7 @@ export const AgentTriggerRow = ({
       ? getTriggerHealthMessage(trigger)
       : null
   // Its page holds its deliveries; a reader who may open it gets the link.
-  const linked = !readOnly || opensPage || isEmailReceivedTrigger(trigger)
+  const linked = !readOnly || opensPage || isEmailReceivedTrigger(trigger) || isArrivalWatch(trigger)
   // What it does, in the words it was given: its description, or for somebody
   // who cannot change it, the instruction itself.
   const detail = readOnly && typeof trigger.config?.prompt === 'string'
@@ -89,7 +91,7 @@ export const AgentTriggerRow = ({
       : null,
     trigger.lastFiredAt
       ? t('triggers.lastRun', { time: formatTimestamp(trigger.lastFiredAt) })
-      : t('triggers.notRunYet'),
+      : trigger.watchState ? null : t('triggers.notRunYet'),
   ].filter(Boolean).join(' · ')
 
   return (
@@ -137,7 +139,8 @@ export const AgentTriggerRow = ({
               {triggerText('detail.runNow')}
             </ChannelActionButton>
           ) : null}
-          {source && !repositoryVerified(source) ? null : trigger.status === 'needs_reauthorization' ? (
+          {source && !repositoryVerified(source) || isSettledArrivalWatch(trigger) ? null
+            : trigger.status === 'needs_reauthorization' ? (
             <ChannelActionButton className={buttonClass} onClick={() => actions.onReauthorize(trigger.id)} type="button">
               {t('triggers.reauthorize')}
             </ChannelActionButton>
@@ -150,7 +153,8 @@ export const AgentTriggerRow = ({
               {t('triggers.pause')}
             </ChannelActionButton>
           ) : null}
-          {source ? null : <ChannelActionButton className={buttonClass} onClick={() => actions.onEdit(trigger)} type="button">
+          {source || isArrivalWatch(trigger) ? null
+            : <ChannelActionButton className={buttonClass} onClick={() => actions.onEdit(trigger)} type="button">
             {t('triggers.edit')}
           </ChannelActionButton>}
         </div>

@@ -8,7 +8,7 @@ import {
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { AVATAR_CACHE_CONTROL, sendAvatarImage, sendAvatarNotFound } from './avatar-response.js'
+import { sendAvatarImage, sendAvatarNotFound } from './avatar-response.js'
 import {
   fetchUoaUserAvatar,
   UoaAvatarUnavailableError,
@@ -23,7 +23,6 @@ import {
   removeTeamMember,
   resendTeamInvitation,
   resolveLocalUserIdsByUoaSub,
-  resolveUoaRosterTeam,
   revokeTeamInvitation,
   reviewTeamInvitation,
   setTeamMemberActivation,
@@ -31,7 +30,6 @@ import {
   withUoaRosterSubjectAssertion,
   type UoaRosterDeps,
   type UoaRosterPage,
-  type UoaRosterTeam,
 } from '../services/uoa-org-roster.js'
 import { uoaTeamMembershipDirectory } from '../services/uoa-team-memberships.js'
 import {
@@ -41,8 +39,9 @@ import {
   supervisedInvitationRefusal,
   withInvitationSupervision,
 } from '../services/supervised-team-invitation.js'
+import { endGuestAccess, withGuestInvitationProjects } from '../services/project-guest-access.js'
 import { sendMemberManagementError } from './member-management-errors.js'
-import { requireOrganizationTeam, TeamTargetSchema } from './team-target-query.js'
+import { requireRosterTeam as requireTeam, TeamTargetSchema, type TargetTeam } from './team-target-query.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -67,9 +66,6 @@ import type { RouteDeps } from './types.js'
  * cannot authorize or veto these operations: a team administrator may be an
  * ordinary organisation member, and a projected org role may be stale.
  */
-
-const NOT_LINKED_MESSAGE =
-  "This team isn't connected to UnlikeOtherAI."
 
 const NOT_IN_TEAM_MESSAGE =
   'This person has no UnlikeOtherAI avatar in this team'
@@ -109,31 +105,6 @@ const RosterQuerySchema = TeamTargetSchema.extend({
   status: z.enum(['ACTIVE', 'DEACTIVATED', 'REMOVED', 'all']).optional(),
 })
 
-/** The provider team a request targets, and the local team it is. */
-type TargetTeam = UoaRosterTeam & { teamId: string }
-
-const requireTeam = async (
-  deps: RouteDeps,
-  actorContext: AuthorizedActionContext,
-  reply: FastifyReply,
-  options: { cacheableMiss?: boolean; teamId?: string } = {},
-): Promise<TargetTeam | null> => {
-  const organizationId = actorContext.tenant.organizationId
-  if (options.teamId && !await requireOrganizationTeam(deps.prisma, reply, {
-    organizationId,
-    teamId: options.teamId,
-  })) return null
-  const teamId = options.teamId ?? actorContext.tenant.teamId ?? actorContext.actionContext.teamId
-  const team = teamId ? await resolveUoaRosterTeam(deps.prisma, { organizationId, teamId }) : null
-  if (!team || !teamId) {
-    // The avatar relay's misses are cacheable like every other avatar relay's:
-    // the browser re-asks on each mount and the answer will not change soon.
-    if (options.cacheableMiss) reply.header('cache-control', AVATAR_CACHE_CONTROL)
-    sendApiError(reply, 404, 'TEAM_NOT_LINKED', NOT_LINKED_MESSAGE)
-    return null
-  }
-  return { ...team, teamId }
-}
 
 /**
  * `rosterDeps` is the injectable egress seam (pinned fetch + DNS), the same one
@@ -379,8 +350,16 @@ export const registerTeamMembersRoutes = (
           resourceId: request.params.uoaSub,
           resourceType: 'team_member',
         },
-      }, async (team, _body, _actorContext, subjectDeps) => {
+      }, async (team, _body, actorContext, subjectDeps) => {
         await removeTeamMember(team, request.params.uoaSub, subjectDeps)
+        // A project guest's projects, rooms and document spaces in the team go with them.
+        const organizationId = actorContext.tenant.organizationId
+        const userId = (await resolveLocalUserIdsByUoaSub(deps.prisma, organizationId, [request.params.uoaSub]))
+          .get(request.params.uoaSub)
+        if (userId) {
+          await endGuestAccess(deps.prisma, { organizationId, teamId: team.teamId, userId,
+            actor: { requestId: actorContext.actionContext.requestId, userId: actorContext.actor.actorId } })
+        }
         return { ok: true }
       }),
   )
@@ -413,7 +392,8 @@ export const registerTeamMembersRoutes = (
   app.get('/api/v1/identity/team/invitations', async (request, reply) =>
     relayPage(request, reply, async (team, actorContext, subjectDeps) => {
       const page = await listTeamInvitations(team, RosterQuerySchema.parse(request.query), subjectDeps)
-      return { ...page, items: await withInvitationSupervision(deps.prisma, team.teamId, actorContext, page.items) }
+      const items = await withInvitationSupervision(deps.prisma, team.teamId, actorContext, page.items)
+      return { ...page, items: await withGuestInvitationProjects(deps.prisma, team.teamId, items) }
     }))
 
   app.post('/api/v1/identity/team/invitations', async (request, reply) =>

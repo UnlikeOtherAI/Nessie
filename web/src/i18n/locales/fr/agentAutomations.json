@@ -81,6 +81,21 @@
       "Demandez « Qu’as-tu planifié ? » pour vérifier le texte enregistré et la prochaine livraison. Les planifications apparaissent aussi sous les déclencheurs de l’agent. Pour changer la formulation d’un message exact, demandez à l’agent d’annuler et d’enregistrer le remplacement."
     ]
   },
+  "watches": {
+    "title": "Être prévenu quand quelque chose arrive",
+    "steps": [
+      "Dans votre conversation avec votre <strong>Assistant personnel</strong>, demandez-lui de vous prévenir quand quelque chose arrive. Par exemple : « Préviens-moi quand Montage répond au sujet des échantillons DDR5, et traduis la réponse en anglais. »",
+      "Indiquez de qui cela viendra ou à quel fil cela répond. Votre assistant détermine l’adresse, un domaine entier comme @montage-tech.cn, le fil d’e-mails ou le canal Slack. Si vous avez plusieurs comptes, il vous demande lequel surveiller.",
+      "Votre assistant confirme la surveillance et vous donne un lien vers elle. Lorsqu’un e-mail ou un message Slack correspondant arrive, il se réveille dans la même conversation, lit le message et fait ce que vous avez demandé. Si le message n’est pas celui attendu, il ne dit rien et continue de surveiller."
+    ],
+    "items": [
+      "<strong>Ce qu’il peut surveiller</strong> — les comptes Gmail, Outlook et IMAP, ainsi que le Slack que vous avez connectés dans <strong>Comptes connectés</strong>. Les salons Nessie et les canaux clients ne peuvent pas encore être surveillés.",
+      "<strong>Les autres messages ne coûtent rien</strong> — Nessie compare lui-même le compte, le fil et l’expéditeur. Votre assistant ne s’exécute que lorsqu’un message correspondant arrive.",
+      "<strong>Quand elle prend fin</strong> — une fois que votre assistant vous a informé du message attendu, sauf si vous demandez à être informé de chacun. Elle prend aussi fin après 30 jours, ou à l’heure que vous indiquez, jusqu’à 90 jours. Si rien n’est arrivé, votre assistant vous le dit.",
+      "<strong>Surveillance</strong>, <strong>Arrivé</strong>, <strong>Terminé</strong> — l’état d’une surveillance sur la page de son déclencheur et dans l’onglet <strong>Déclencheurs</strong> de votre assistant. Demandez à votre assistant ce qu’il surveille, ou demandez-lui d’arrêter une surveillance.",
+      "Si votre assistant lit déjà la boîte de réception d’un compte pour vous, il est informé de chaque nouvel e-mail qui s’y trouve ; il ne crée donc pas de surveillance distincte pour ce compte."
+    ]
+  },
   "manage": {
     "title": "Lancer, suspendre ou corriger un déclencheur",
     "items": [

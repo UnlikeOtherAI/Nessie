@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { agentInTeamWhere, listVisibleAgentIdsForUser, teamContentProjectWhere } from '@nessie/db'
+import { agentInTeamWhere, listVisibleAgentIdsForUser, teamContentProjectWhere, type GuestReach } from '@nessie/db'
 import type { LiveEntitlements } from '@nessie/runtime'
 import type { SpaceViewer, SpaceViewerPrincipal, SpaceViewerTeam } from './access.js'
 
@@ -168,6 +168,41 @@ const loadAgentViewer = async (
       projectIds,
       memberSpaceIds: new Set(agent.knowledgeSpaceMemberships.map((m) => m.spaceId)),
     },
+  }
+}
+
+/**
+ * A project guest's viewer (docs/plans/2026-12-17-project-guests). Their
+ * request's admission has asked UnlikeOtherAI about them, and their team is
+ * only the projects shared with them: the ordinary space rules decide inside
+ * those, and nothing outside them, an agent's documents included, is in it.
+ */
+export const loadGuestSpaceViewer = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  organizationId: string,
+  userId: string,
+  reach: GuestReach,
+): Promise<SpaceViewer> => {
+  const projects = await prisma.project.findMany({
+    where: { organizationId, ...teamContentProjectWhere(reach) },
+    select: { id: true, archivedAt: true },
+  })
+  const projectIds = new Set(projects.map((project) => project.id))
+  return {
+    team: {
+      teamId: reach.teamId,
+      reach,
+      projectIds,
+      archivedProjectIds: new Set(projects.filter((project) => project.archivedAt).map((project) => project.id)),
+      agentIds: new Set(),
+    },
+    baseEntitled: true,
+    bypass: false,
+    organizationRole: null,
+    uoaMembershipVerified: false,
+    userId,
+    projectIds: new Set(projectIds),
+    visibleAgentIds: new Set(),
   }
 }
 

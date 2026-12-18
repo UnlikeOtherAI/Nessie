@@ -23,6 +23,7 @@ import { useDocumentTriggerFacts } from './document-trigger-facts'
 import { TriggerTargetFact } from './TriggerTargetFact'
 import { useInternalEventFacts } from './internal-event-facts'
 import { EmailTriggerSourceSummary, useEmailTriggerFacts } from './EmailTriggerPresentation'
+import { useArrivalWatchFacts } from './ArrivalWatchPresentation'
 import { useTicketTriggerFacts } from './ticket-trigger-facts'
 import { emailStateFromTrigger } from './email-trigger-form'
 import { EmailTriggerReplyConsentSection } from './EmailTriggerReplyConsentSection'
@@ -58,6 +59,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
   const ticketFacts = useTicketTriggerFacts(trigger, registry)
   const documentFacts = useDocumentTriggerFacts(trigger)
   const emailFacts = useEmailTriggerFacts(trigger)
+  const watchFacts = useArrivalWatchFacts(trigger)
   const internalEventFacts = useInternalEventFacts(trigger)
   const email = emailStateFromTrigger(trigger)
   const sentry = isSentryTrigger(trigger)
@@ -75,7 +77,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
   // A ticket, document or internal event trigger's facts say when it acts; it has no schedule.
   const managedEndpoint = trigger.config?.managedClientsEndpointId
   const acts = trigger.privateManualStart || Boolean(trigger.config?.managedMailSource) || trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
-    || internalEventFacts.length > 0 || emailFacts.length > 0
+    || internalEventFacts.length > 0 || emailFacts.length > 0 || watchFacts.length > 0
 
   return (
     // `grid-cols-1` is a `minmax(0, 1fr)` column: an auto column grows to the
@@ -122,7 +124,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
               ]
             : []),
           ...(intake || trigger.privateManualStart || source ? [] : [{ label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) }]),
-          ...(eventNames.length > 0 && emailFacts.length === 0
+          ...(eventNames.length > 0 && emailFacts.length === 0 && watchFacts.length === 0
             ? [{ label: t('facts.events'), value: eventNames.join(', ') }]
             : []),
           ...(getRollingStatusLabel(trigger)
@@ -132,6 +134,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
           ...documentFacts,
           ...internalEventFacts,
           ...emailFacts,
+          ...watchFacts,
         ]}
       />
 

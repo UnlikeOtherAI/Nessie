@@ -1,4 +1,5 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { notifyQueueTopic } from '@nessie/db'
 import { createPgSecretResolver } from '@nessie/mcp-manage'
 import { randomUUID } from 'node:crypto'
 
@@ -237,6 +238,7 @@ export const createExecutorCommandDispatch = (input: {
         },
         select: { id: true },
       })
+      await notifyQueueTopic(tx, EXECUTOR_COMMAND_TOPIC)
       const ttlExpiry = new Date(startedAt.getTime() + executorCommandTtlMs(target.operationKey))
       const capped = options.expiresBy !== undefined && options.expiresBy < ttlExpiry
       const expiresAt = capped ? options.expiresBy! : ttlExpiry

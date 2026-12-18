@@ -1,10 +1,10 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { agentBoundProjectWhere, taskInTeamWhere } from '@nessie/db'
+import { agentBoundProjectWhere, taskInTeamWhere, type GuestReach } from '@nessie/db'
 export { agentBoundProjectWhere } from '@nessie/db'
 import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { TaskEventOrigin } from '@nessie/schemas'
 
-import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
+import { listAccessibleProjectIds, projectViewerScope, type ProjectViewer } from './project-structure.js'
 
 /**
  * Who is acting on a ticket's labels, comments or files.
@@ -88,6 +88,8 @@ export type ProjectTaskVisibility = {
   accessibleProjectIds: string[]
   actorUserId: string
   teamId: string
+  /** A project guest's projects: the team arm is theirs instead (`projectViewerScope`). */
+  reach?: GuestReach
   includePublicProjects?: boolean
 }
 
@@ -99,7 +101,7 @@ export type ProjectTaskVisibility = {
  */
 export const projectTaskVisibilityWhere = (visibility: ProjectTaskVisibility): Prisma.TaskWhereInput => ({
   AND: [
-    taskInTeamWhere(visibility.teamId),
+    taskInTeamWhere(projectViewerScope(visibility)),
     {
       OR: [
         { projectId: { in: visibility.accessibleProjectIds } },
@@ -122,6 +124,7 @@ export const projectTaskVisibilityFor = async (
   accessibleProjectIds: await listAccessibleProjectIds(prisma, viewer),
   actorUserId: viewer.userId,
   teamId: viewer.teamId,
+  ...(viewer.reach ? { reach: viewer.reach } : {}),
 })
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

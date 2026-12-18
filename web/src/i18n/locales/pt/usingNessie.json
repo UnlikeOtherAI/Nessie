@@ -44,7 +44,8 @@
     "help": {
       "title": "Encontre ajuda ou envie comentários",
       "text": [
-        "Pesquise os <docs>documentos do Nessie</docs> para ver as etapas de uma tarefa. Para relatar um problema ou sugerir uma melhoria, abra o menu da sua conta e escolha <strong>Enviar comentários</strong>. No telefone, encontre o menu da conta no topo de <strong>Canais</strong>."
+        "Pesquise os <docs>documentos do Nessie</docs> para ver as etapas de uma tarefa. Para relatar um problema ou sugerir uma melhoria, abra o menu da sua conta e escolha <strong>Enviar comentários</strong>. No telefone, encontre o menu da conta no topo de <strong>Canais</strong>.",
+        "Você também pode perguntar a qualquer agente com suas palavras, por exemplo “Como adiciono um colega?”. Ele procura as etapas nesta documentação e coloca o link da página. Diga “Me leve até lá” e ele abre a página para você."
       ]
     }
   }

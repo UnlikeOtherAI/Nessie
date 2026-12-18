@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "O desenhador de fluxos de trabalho com o passo Revisão selecionado. O nome, as instruções, os cenários, o modelo e o esforço estão num painel à direita da área de desenho.",
+      "caption": "Selecione um passo para abrir as suas definições ao lado da área de desenho."
+    },
+    "approval": {
+      "alt": "Uma execução de fluxo de trabalho à espera. Por cima da área de desenho estão Fechar execução, Pausar, Retomar e Cancelar execução, e depois a pergunta Aprovar esta revisão? com os botões Aprovar e Pedir alterações.",
+      "caption": "Uma execução à espera da sua decisão."
+    },
+    "dependencies": {
+      "alt": "O separador Dependências do ticket com três unidades de trabalho. A unidade do ramo de administração está selecionada, e o painel à direita mostra que ela espera que o ramo da API seja integrado.",
+      "caption": "O ramo de administração espera que o ramo da API seja integrado. A terceira unidade não espera por nada."
+    }
+  },
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Uma fábrica de software é um projeto configurado para que um ticket possa passar de uma ideia a uma versão verificada sem que alguém o tenha de passar à frente. Um fluxo de trabalho inicia o trabalho, sessões de programação nos seus computadores escrevem, revêem e testam, e você decide nos pontos que escolheu.",
+      "Este guia configura uma desde o início. Cada parte tem também um guia próprio, ligado onde for necessário. Para o que traz à sua equipa e um exemplo detalhado, leia <article>Fábrica de software</article>."
+    ]
+  },
+  "where": {
+    "title": "Onde encontrar",
+    "items": [
+      "<strong>Fluxos de trabalho:</strong> <strong>Dev</strong> → <strong>Work</strong> → <strong>Fluxos de trabalho</strong>, ou <strong>Fluxos de trabalho</strong> na página Agentes. Tem dois separadores, <strong>Equipa e decisões</strong> e <strong>Dependências do ticket</strong>.",
+      "<strong>Plano de um ticket:</strong> abra o ticket e escolha <strong>Dependências do ticket</strong>.",
+      "<strong>Trabalho em curso:</strong> <strong>Dev</strong> → <strong>Work</strong>.",
+      "<strong>Computadores e modelos:</strong> <strong>Dev</strong> → <strong>Machines</strong> e <strong>Dev</strong> → <strong>Preferências de modelos</strong>.",
+      "<strong>Verificação em produção:</strong> em <strong>Settings</strong>, no projeto → <strong>Verificação em produção</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Tem de ser proprietário ou administrador da equipa para criar e publicar fluxos de trabalho. Os outros membros podem ver o plano de um ticket, mas não o podem alterar.",
+      "Precisa de pelo menos um computador Mac, Windows ou Linux com o <strong>Nessie Computer</strong> instalado, ligado à equipa e pronto para sessões de programação. Veja <setup>Configurar o Nessie Computer</setup>.",
+      "O repositório tem de estar clonado nesse computador, e um agente de programação, como o Claude Code ou o Codex, tem de ter sessão iniciada lá.",
+      "Para uma revisão independente, precisa de modelos de duas famílias diferentes, por exemplo Claude e GPT."
+    ]
+  },
+  "project": {
+    "title": "Configurar o projeto",
+    "steps": [
+      "Em <strong>Projetos</strong>, crie um projeto para o produto. Pertence à equipa que selecionou; as outras equipas não o veem. Veja <projects>Projetos</projects>.",
+      "Verifique as colunas do quadro. As predefinidas, A fazer, Em curso, Revisão e Concluído, bastam para começar. Veja <boards>Quadros e tickets</boards>.",
+      "Crie um agente que conduza o trabalho. O guia chama-lhe CTO; pode dar-lhe o nome que quiser. Descreva o trabalho ao Designer de Agentes e depois acrescente o agente ao projeto e ao respetivo canal. Veja <development>Desenvolvimento de software</development>.",
+      "Deixe o CTO usar o computador: abra <strong>Administração</strong> → <strong>Computadores</strong>, escolha o computador e acrescente o agente em <strong>Agentes</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Ligar o repositório",
+    "text": [
+      "Com um webhook do repositório, os novos commits, revisões, comentários e validações falhadas num pull request chegam à sessão que o escreveu. Sem ele, o CTO só os encontra na próxima vez que olhar."
+    ],
+    "steps": [
+      "Abra a página do CTO → <strong>Gatilhos</strong> → <strong>Adicionar um gatilho manualmente</strong> e escolha <strong>Webhook</strong>.",
+      "Em <strong>Origem do webhook</strong>, escolha <strong>GitHub / Forgejo</strong> e depois o canal do projeto. Inicie as <strong>Aplicações locais</strong> no Nessie Computer que tem acesso ao repositório.",
+      "O CTO responde no canal. Responda com o repositório, um pull request aberto para testar e o respetivo ticket. O Nessie configura o webhook através desse computador e testa-o.",
+      "Abra o gatilho e retome-o assim que o teste passar."
+    ],
+    "after": [
+      "Os passos completos, e o que fazer se o teste falhar, estão em <webhook>GitHub / Forgejo</webhook>. Para trazer issues que já existem no GitHub, ligue também o repositório ao quadro; veja <sources>Fontes ligadas ao quadro</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Ligar o acompanhamento de erros",
+    "steps": [
+      "Crie um épico no quadro para cada aplicação que acompanha, por exemplo «Erros: site».",
+      "No agente que trata dos erros, acrescente um gatilho <strong>Webhook</strong> e escolha <strong>Sentry</strong> em <strong>Origem do webhook</strong>.",
+      "Escolha o projeto, o quadro e o tipo de ticket Erro. Em <strong>Encaminhar projetos do Sentry para épicos</strong>, atribua a cada projeto do Sentry o seu épico.",
+      "Crie uma integração interna no Sentry, cole o segredo do cliente no Nessie, carregue em <strong>Criar gatilho</strong> e copie o <strong>URL do webhook</strong> de volta para o Sentry."
+    ],
+    "after": [
+      "Cada nova issue torna-se um ticket de erro, e mais eventos da mesma issue não criam outro. Se um erro voltar depois de corrigido, o agente volta a analisá-lo, no máximo uma vez por dia. Os passos completos estão em <sentry>Transformar issues do Sentry em tickets de erro</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Configurar a verificação em produção",
+    "text": [
+      "A verificação em produção confirma que uma alteração integrada funciona no site real. É opcional, e pode acrescentá-la mais tarde."
+    ],
+    "steps": [
+      "Abra <strong>Settings</strong>, no projeto → <strong>Verificação em produção</strong>.",
+      "Em <strong>Site publicado</strong>, introduza o endereço do site em produção e o sítio onde indica a versão que está a correr.",
+      "Se uma verificação tiver de criar algo, escolha um projeto e um quadro de teste, para que nunca toque no trabalho real."
+    ]
+  },
+  "tickets": {
+    "title": "Escrever um ticket",
+    "steps": [
+      "Crie um ticket com uma única alteração. Na descrição, diga o que deve ser diferente e o que tem de continuar igual.",
+      "Abra o ticket e acrescente <strong>Verificações</strong>: um resultado por linha que uma pessoa possa confirmar, por exemplo «O cesto continua com todos os artigos depois de um pagamento recusado».",
+      "Para uma verificação que confirme o site em produção, escolha como é feita: uma resposta HTTPS, a criação e o arquivo de um ticket de teste, ou um percurso que o testador executa e regista. <strong>Lista de verificação</strong> é uma verificação comum que alguém marca.",
+      "Defina a prioridade e, para um trabalho maior, o épico.",
+      "Se só um tipo de computador servir, abra <strong>Where it runs</strong> no ticket, no Dev, e escolha uma plataforma ou uma máquina."
+    ]
+  },
+  "dependencies": {
+    "title": "Dividir um ticket que tem de ser integrado por ordem",
+    "text": [
+      "Use isto quando um ticket precisa de vários ramos, por exemplo uma alteração à API primeiro e depois a aplicação."
+    ],
+    "steps": [
+      "Abra o ticket, escolha <strong>Dependências do ticket</strong> e depois <strong>Unidades de trabalho</strong>.",
+      "Acrescente uma <strong>Unidade de trabalho</strong> por cada ramo e preencha o respetivo repositório e ramo.",
+      "Selecione a unidade que tem de esperar. Em <strong>Espera por</strong>, escolha a unidade que vem primeiro e até onde tem de ter chegado: <strong>Concluído</strong>, <strong>Aprovado</strong>, <strong>Integrado</strong> ou <strong>Implementado</strong>.",
+      "Escolha <strong>Guardar</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Configurar o fluxo de trabalho",
+    "steps": [
+      "Abra <strong>Dev</strong> → <strong>Work</strong> → <strong>Fluxos de trabalho</strong> e escolha um modelo de fluxo. <strong>Fábrica de software do CTO</strong> inclui todas as validações. <strong>Correção Rápida</strong> é mais curta. Também pode começar por <strong>Triagem de Falhas e Correção Proativa</strong>, <strong>Auditoria de Segurança</strong>, <strong>Lançamento Móvel</strong> ou <strong>Em branco</strong>.",
+      "Selecione o primeiro passo e escolha o seu CTO em <strong>Agente</strong>.",
+      "Selecione cada passo de sessão de programação e verifique o <strong>Modelo</strong>, o <strong>Modelo de reserva</strong> e o <strong>Esforço</strong>. No passo de revisão, deixe <strong>Usar uma família de modelos diferente de</strong> a indicar o redator.",
+      "Dê um <strong>Nome do fluxo de trabalho</strong> e escolha <strong>Guardar</strong>, depois <strong>Publicar</strong>. Publicar fixa esta versão; as edições posteriores tornam-se uma nova versão.",
+      "Escolha <strong>Instalar</strong>.",
+      "Escolha <strong>Autorizar execuções sem supervisão em meu nome</strong> se as execuções devem arrancar sozinhas. Passam então a agir com o seu acesso. <strong>Revogar autorização</strong> interrompe isso.",
+      "Escolha o projeto, o quadro e o tipo de ticket a que o fluxo de trabalho se destina, e depois <strong>Associar fluxo de trabalho</strong>."
+    ],
+    "after": [
+      "Guardar ou publicar não inicia nada. O próximo ticket correspondente que alguém atribua ao CTO inicia uma execução."
+    ]
+  },
+  "steps": {
+    "title": "Alterar os passos",
+    "text": [
+      "Acrescente, remova e ligue passos na área de desenho. Estes são os tipos que mais vai usar:"
+    ],
+    "terms": [
+      {
+        "term": "Gatilho",
+        "meaning": "O que inicia uma execução: manualmente, um ticket atribuído ou criado, um ticket que entra numa coluna, um evento de pull request, um alerta de erro ou um agendamento. Os agendamentos usam UTC."
+      },
+      {
+        "term": "Sessão T3",
+        "meaning": "Uma sessão de programação num computador. Escolha o seu cenário, como escrita, revisão ou teste, e os seus modelos."
+      },
+      {
+        "term": "Condição",
+        "meaning": "Só avança quando os resultados registados o permitem, por exemplo quando as validações do pull request passaram."
+      },
+      {
+        "term": "Aprovação humana",
+        "meaning": "Para e pede a decisão de uma pessoa."
+      },
+      {
+        "term": "Ação no quadro",
+        "meaning": "Altera o ticket, por exemplo move-o para uma coluna."
+      },
+      {
+        "term": "Notificar",
+        "meaning": "Envia uma mensagem para o chat do projeto ou para o proprietário."
+      },
+      {
+        "term": "Acompanhar o progresso",
+        "meaning": "Observa uma sessão longa em intervalos definidos e avisa o agente responsável se ela parar ou se desviar. Não pode aprovar, parar nem integrar nada."
+      },
+      {
+        "term": "Suspender",
+        "meaning": "Termina a parte automática e deixa a decisão seguinte a uma pessoa."
+      }
+    ]
+  },
+  "done": {
+    "title": "Deixar o fluxo de trabalho mover o ticket",
+    "text": [
+      "Os modelos de fluxo terminam quando o trabalho é aprovado, e deixam o ticket na respetiva coluna. Para que o fluxo de trabalho o mova:"
+    ],
+    "steps": [
+      "Acrescente um passo <strong>Classificar</strong> depois da aprovação e ative <strong>Usar as colunas atuais do quadro</strong>. Se o resultado não for claro, o ticket fica onde está.",
+      "Acrescente depois um passo <strong>Ação no quadro</strong> e escolha <strong>Mover ticket para coluna</strong>.",
+      "Guarde e publique a nova versão."
+    ],
+    "after": [
+      "A passagem para Concluído é recusada enquanto o ticket tiver verificações por marcar, e a execução lista-as. Se marcar <strong>Permitir Concluído com verificações por marcar</strong> no passo, tem de preencher também o <strong>Motivo a publicar no ticket</strong>, e o motivo aparece como comentário. Isto aplica-se aos fluxos de trabalho; continua a poder mover um ticket à mão com verificações comuns por marcar. As verificações em produção mantêm o ticket para toda a gente até passarem."
+    ]
+  },
+  "computers": {
+    "title": "Escolher os computadores",
+    "steps": [
+      "Abra <strong>Dev</strong> → <strong>Machines</strong>. As <strong>Team machines</strong> estão para os tickets da equipa. Um computador pessoal só os recebe enquanto o proprietário o emprestar.",
+      "Abra uma máquina e defina as <strong>Sessions at once</strong> e as horas em que pode trabalhar. O Nessie nunca inicia mais sessões do que esse número.",
+      "Para emprestar o seu próprio computador, escolha <strong>Lend to the team</strong>. Pode retirá-lo quando quiser."
+    ],
+    "after": [
+      "Cada execução trabalha no seu próprio ramo, na sua própria worktree Git. As revisões usam uma cópia separada do commit exato que foi publicado. As definições de sandbox e de permissões de cada computador continuam a aplicar-se, e o proprietário é consultado quando uma sessão precisa de mais. Veja <computers>Computadores</computers>.",
+      "Se a sua equipa usar o <strong>Builderella</strong>, ligue-o em <strong>Builds</strong> na página Machines. As compilações e os testes passam então a correr nesse parque, e os resultados aparecem no ticket. Sem ele, correm no próprio computador da sessão ou no CI do repositório."
+    ]
+  },
+  "models": {
+    "title": "Escolher os modelos",
+    "steps": [
+      "Abra <strong>Dev</strong> → <strong>Preferências de modelos</strong>. <strong>Modelos disponíveis</strong> lista o que os seus computadores ligados oferecem.",
+      "Na tabela de prioridades, escolha um modelo, um tipo de trabalho e um esforço para cada linha, com a primeira escolha no topo. Os tipos de trabalho incluem Programação padrão, Programação complexa e arquitetura, Tarefas pequenas, Design de UI e Revisão.",
+      "Use <strong>Indicado para</strong> para dizer quando uma linha se aplica. As alterações são guardadas à medida que as faz. A <strong>Pré-visualização do prompt</strong> mostra o que é dito aos agentes."
+    ],
+    "after": [
+      "A lista aplica-se a toda a equipa. Um modelo escolhido num passo do fluxo de trabalho tem prioridade sobre ela. Veja <models>Preferências de modelos</models>."
+    ]
+  },
+  "run": {
+    "title": "Executar o primeiro ticket",
+    "steps": [
+      "Escolha um erro pequeno com duas ou três verificações e atribua-o ao CTO.",
+      "Abra <strong>Dev</strong> → <strong>Work</strong>. O ticket mostra a fase, o computador, as sessões e o pull request.",
+      "Responda a tudo o que estiver assinalado como pendente de si, como um pedido de permissão.",
+      "Quando o trabalho estiver pronto para si, o pedido chega à sua conversa com o seu assistente, com uma ligação para a execução. Experimente a alteração na pré-produção e escolha <strong>Aprovar</strong> ou <strong>Pedir alterações</strong>."
+    ],
+    "after": [
+      "As alterações pedidas voltam ao mesmo redator. Após três rondas sem aprovação, a execução para em <strong>Precisa de uma decisão</strong>. Um novo commit limpa a revisão e a aprovação anteriores, por isso volta a ser-lhe pedido."
+    ]
+  },
+  "stop": {
+    "title": "Pausar, parar ou suspender",
+    "items": [
+      "<strong>Pausar</strong>, <strong>Retomar</strong> e <strong>Cancelar execução</strong> estão no controlo de execução de um ticket. <strong>Repetir passos falhados</strong> tenta de novo a partir de onde falhou.",
+      "Reatribuir o ticket a si próprio tira-o ao CTO. O ramo e os seus commits ficam.",
+      "<strong>Pause all work</strong> numa máquina para todas as sessões que nela correm.",
+      "O comentário <strong>Hold merge</strong> mantém um ticket fora de Concluído até alguém comentar <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "O agente que lidera o trabalho de desenvolvimento. Você cria-o, e pode dar-lhe qualquer nome."
+      },
+      {
+        "term": "Verificação (Eval)",
+        "meaning": "Uma condição de um ticket que indica se o resultado está correto."
+      },
+      {
+        "term": "Fluxo de trabalho",
+        "meaning": "Os passos por que um ticket passa, e quem decide em cada um."
+      },
+      {
+        "term": "Execução",
+        "meaning": "O percurso de um ticket por um fluxo de trabalho. Mantém a versão com que começou, mesmo que publique uma nova."
+      },
+      {
+        "term": "Redator, revisor e testador",
+        "meaning": "Sessões de programação com uma tarefa cada. O testador não pode ser a sessão que escreveu a alteração."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "Uma cópia de trabalho separada de um repositório, para que vários tickets possam ser trabalhados ao mesmo tempo no mesmo computador."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "A aplicação que liga um dos seus computadores ao Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Um serviço de compilação opcional que distribui compilações e testes pelas suas próprias máquinas."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Cada equipa tem os seus próprios projetos, fluxos de trabalho, preferências de modelos e computadores. Nada é partilhado entre equipas, a não ser que alguém o partilhe.",
+      "Quem pode integrar é definido pelas regras do seu repositório e pelas instruções de entrega que dá ao CTO. O Nessie não contorna a proteção dos ramos.",
+      "A validação de pré-produção compara a versão que a pré-produção reporta com a que está a ser aprovada. Precisa de um endereço de pré-produção na política de entrega do espaço de trabalho; remova o passo se não tiver um site de pré-produção.",
+      "Se uma verificação em produção falhar depois de uma publicação, o ticket volta a <strong>Em curso</strong> com o motivo. Depois de uma nova publicação, escolha <strong>Verificar de novo</strong>.",
+      "Os fluxos de trabalho correm no Nessie alojado. Só tem de instalar a aplicação Nessie Computer nas suas máquinas. Executar a própria plataforma Nessie na sua infraestrutura é um acordo empresarial à parte."
+    ]
+  }
+}

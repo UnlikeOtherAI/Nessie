@@ -44,7 +44,8 @@
     "help": {
       "title": "Troba ajuda o envia comentaris",
       "text": [
-        "Cerca als <docs>documents de Nessie</docs> els passos per fer una tasca. Per comunicar un problema o suggerir una millora, obre el menú del compte i tria <strong>Envia comentaris</strong>. Al telèfon, troba el menú del compte a la part superior de <strong>Canals</strong>."
+        "Cerca als <docs>documents de Nessie</docs> els passos per fer una tasca. Per comunicar un problema o suggerir una millora, obre el menú del compte i tria <strong>Envia comentaris</strong>. Al telèfon, troba el menú del compte a la part superior de <strong>Canals</strong>.",
+        "També pots preguntar-ho a qualsevol agent amb les teves paraules, per exemple «Com afegeixo un company?». Busca els passos en aquesta documentació i enllaça la pàgina. Digues «Porta-m’hi» i te l’obrirà."
       ]
     }
   }

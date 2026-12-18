@@ -6,14 +6,14 @@ The shared console is checked locally with
 `node tray-windows/test/renderer-harness.mjs --ai-only`; native control changes
 are checked on Windows and macOS. These browser journeys never run in CI.
 
-The API owner-recovery regression is `api/test/executor-owner-confirmation.test.ts`,
-run with `pnpm exec turbo run test:executor-owner-confirmation --filter=@nessie/api
---concurrency=2` and an exported `DATABASE_URL`. It covers locally live but obsolete UOA
-token epochs, same-person/team scope and explicit confirmation.
-
-This fixture uses real encrypted UOA assurance custody in PostgreSQL, even though
-executor rows are mocked. Supply a dedicated migrated database; a placeholder
-URL is not sufficient. The fixture creates and removes only its own proof rows.
+Run `pnpm --filter @nessie/api test:executor-owner-confirmation` with
+`DATABASE_URL` pointing at a dedicated migrated PostgreSQL database. The
+suite covers the owner-only notice and explicit confirmation, then exercises
+the actual enrollment, signed connection, session issuer, encrypted custody,
+grant change, concurrent repairs and HTTP computer detail. UOA responses
+are synthetic. It covers pruned sign-ins after an epoch change, old pairings
+without a generation, private history isolation, temporary refusal, and
+revocation during the exchange. A missing database skips the recovery tests.
 
 ## Claude Code and Codex engines
 

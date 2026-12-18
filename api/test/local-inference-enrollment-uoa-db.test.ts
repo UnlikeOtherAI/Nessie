@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import Fastify from 'fastify'
+import { canonicalExecutorPayload } from '@nessie/schemas'
+import { registerLocalInferenceExecutorHostRoute } from '../src/routes/local-inference-executor-host.js'
+import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
@@ -85,7 +88,7 @@ const fixture = async (t: TestContext) => {
       attachment: { ...attachment, signature: signLocalInferenceResourceAttachment(attachment, privateKey) },
       controlRevision: 0, paused: false, healthReason: null }))
   }
-  return { prisma, hosts, organizations, teams, person, originals, prepare, attach,
+  return { prisma, hosts, organizations, teams, person, originals, prepare, attach, machine,
     unavailable: () => { unavailable = true }, removeMembership: () => { liveMembership = false },
     expireReceipt: () => { now += 60_001 } }
 }
@@ -132,3 +135,42 @@ for (const scenario of ['unavailable', 'revoked', 'missing-membership', 'missing
     assert.equal(host.inferenceResourceId, null)
   })
 }
+
+dbTest('signed host registration stops before a challenge when the owner proof is spent', async t => {
+  const f = await fixture(t)
+  const app = Fastify()
+  t.after(() => app.close())
+  registerLocalInferenceExecutorHostRoute(app, { prisma: f.prisma } as never)
+  const host = f.hosts[0]!
+  const executorId = host.executorId!
+  await f.prisma.executor.update({ where: { id: executorId }, data: { lastSeenAt: new Date() } })
+  const register = (key = f.machine.privateKey) => {
+    const body = { connectionEpoch: '1', executorId, observedAt: new Date().toISOString() }
+    const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.local_inference.host.v1',
+      body)), key).toString('base64url')
+    return app.inject({ method: 'POST', url: '/api/local-inference/daemon/executor-host', payload: { ...body, signature } })
+  }
+  const where = { id: f.originals[0]!.identity.assuranceCredentialId }
+  const original = await f.prisma.uoaAssuranceCredential.findUniqueOrThrow({ where })
+  assert.equal((await register()).json().data.hostId, host.id)
+  await f.prisma.executor.update({ where: { id: executorId }, data: { pairingUoaIdentity: {
+    ...f.originals[0]!.identity, assuranceCredentialId: randomUUID(),
+  } } })
+  assert.equal((await register()).json().error.code, 'LOCAL_OWNER_CONFIRMATION_REQUIRED')
+  await f.prisma.executor.update({ where: { id: executorId },
+    data: { pairingUoaIdentity: f.originals[0]!.identity } })
+  assert.equal((await register()).json().data.hostId, host.id)
+  for (const data of [{ expiresAt: new Date(0) }, { expiresAt: original.expiresAt, revokedAt: new Date() }]) {
+    await f.prisma.uoaAssuranceCredential.update({ where, data })
+    const denied = await register()
+    assert.equal(denied.statusCode, 409)
+    assert.equal(denied.json().error.code, 'LOCAL_OWNER_CONFIRMATION_REQUIRED')
+    assert.equal(denied.json().data, undefined)
+    const unsigned = await register(generateKeyPairSync('ed25519').privateKey)
+    assert.notEqual(unsigned.json().error.code, 'LOCAL_OWNER_CONFIRMATION_REQUIRED')
+  }
+  assert.equal(await f.prisma.localInferenceChallenge.count({ where: { hostId: host.id } }), 0)
+  assert.equal((await register()).statusCode, 409)
+  assert.equal((await f.prisma.localInferenceHost.findUniqueOrThrow({ where: { id: host.id } })).connectionEpoch,
+    host.connectionEpoch)
+})

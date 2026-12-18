@@ -94,6 +94,22 @@
         "Personer går med som medlemmar i de valda teamen. Befintliga medlemmar som matchar läggs till i bakgrunden när du slår på regeln. Om du pausar regeln stoppas nya personer från att läggas till. Personer som redan gått med behåller sin åtkomst."
       ]
     },
+    "guests": {
+      "title": "Bjud in en gäst till utvalda projekt",
+      "text": [
+        "En gäst är någon utanför teamet, till exempel en kund eller en underleverantör, som bara arbetar med er i utvalda projekt. Där är gästen fullvärdig medlem: arbetar på tavlor och ärenden, skriver dokumenten som finns där och skriver i projektets kanaler. Gästen ser inget annat i teamet. En gäst tar en betald plats, precis som alla medlemmar."
+      ],
+      "steps": [
+        "Öppna projektet, sedan <strong>Inställningar</strong> → <strong>Personer</strong>, och tryck på <strong>Bjud in en gäst</strong>. Eller tryck på <strong>Bjud in personer</strong> under <strong>Admin</strong> → <strong>Personer</strong> och välj <strong>Bjud in en gäst</strong>.",
+        "Ange e-postadressen och, om du vill, namnet.",
+        "Markera projekten gästen ska arbeta i och tryck på <strong>Skicka inbjudan</strong>."
+      ],
+      "after": [
+        "En gäst ser projektets öppna kanaler och de privata kanaler gästen läggs till i. Vill du hålla något dolt, gör kanalen eller dokumentytan privat och lägg inte till gästen.",
+        "Du ändrar en gästs projekt eller tar bort gästen under <strong>Admin</strong> → <strong>Personer</strong> → <strong>Gäster</strong>. När en gäst tas bort upphör åtkomsten direkt och platsen blir ledig.",
+        "Bara teamets ägare och administratörer kan bjuda in gäster, och bara till projekt de själva är med i eller till offentliga projekt. Familjeteam kan inte ha gäster."
+      ]
+    },
     "organisation": {
       "title": "Hantera alla i organisationen",
       "text": [

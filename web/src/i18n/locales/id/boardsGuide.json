@@ -148,7 +148,8 @@
       "Centang pemeriksaan saat pekerjaan memenuhinya. Semuanya tersimpan saat Anda mengubahnya."
     ],
     "after": [
-      "Pemeriksaan tidak pernah memindahkan tiket: Anda bisa memindahkan tiket ke Selesai meski pemeriksaannya belum dicentang. Memilih tautan dokumen membuka dokumen di Dokumen, tempat berkas dapat diunduh; tautan tidak memberi siapa pun akses ke dokumen yang tidak bisa mereka buka sebelumnya."
+      "Pemeriksaan tidak pernah memindahkan tiket: Anda bisa memindahkan tiket ke Selesai meski pemeriksaannya belum dicentang. Memilih tautan dokumen membuka dokumen di Dokumen, tempat berkas dapat diunduh; tautan tidak memberi siapa pun akses ke dokumen yang tidak bisa mereka buka sebelumnya.",
+      "Alur kerja lebih ketat. Alur kerja tidak dapat memindahkan tiket ke Selesai selama ada pemeriksaan yang belum dicentang, kecuali hal itu diizinkan dalam alur kerja dengan alasan yang diposting di tiket. Pemeriksaan yang menguji situs live menahan tiket dari Selesai untuk semua orang sampai lolos."
     ]
   },
   "finish": {

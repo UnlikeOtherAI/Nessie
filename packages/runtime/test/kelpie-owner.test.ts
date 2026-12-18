@@ -21,7 +21,7 @@ test('owner comes only from verified request subject and fresh selected-team UOA
   let calls = 0
   const fetchImpl = (async () => {
     calls++
-    return new Response(JSON.stringify({ org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team'] } }))
+    return new Response(JSON.stringify({ org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team'], team_roles: { 'uoa-team': 'member' } } }))
   }) as never
   const deps = { settings, fetchImpl, resolveHost: async () => ['8.8.8.8'] }
   assert.deepEqual(await resolveKelpieOwner(prisma as never, actor, deps), { issuer: settings.authBaseUrl, subject: 'account-1' })

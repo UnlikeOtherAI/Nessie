@@ -10,7 +10,7 @@ import { CAPABILITY_USE_TOOL_DEFINITION, DELEGATE_TOOL_DEFINITION, WORKER_REPORT
 export { CAPABILITY_USE_TOOL_DEFINITION } from './builtin-worker-tools.js'
 import {
   CONVERSATION_REFERENCE_TOOL_DEFINITION,
-  NESSIE_LINK_TOOL_DEFINITION,
+  NAVIGATION_TOOL_DEFINITIONS,
 } from './builtin-navigation-tools.js'
 import { APP_SETUP_TOOL_DEFINITIONS } from './builtin-app-setup-tools.js'
 import {
@@ -70,7 +70,9 @@ import { WEB_FETCH_TOOL_DEFINITION, WEB_PICTURE_SAVE_TOOL_DEFINITION, WEB_SEARCH
 
 export { KB_DOCUMENT_COMPOSE_TOOL_ID, KB_DOCUMENT_EDIT_TOOL_ID } from './builtin-kb-tools.js'
 export { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS } from './builtin-schedule-tools.js'
+export { WATCH_FOR_TOOL_ID } from './builtin-watch-tools.js'
 import { SCHEDULE_TOOL_DEFINITIONS } from './builtin-schedule-tools.js'
+import { WATCH_TOOL_DEFINITIONS } from './builtin-watch-tools.js'
 import {
   FILE_GLOB_TOOL_DEFINITION,
   FILE_READ_TOOL_DEFINITION,
@@ -122,7 +124,7 @@ export {
 export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...PLATFORM_SKILL_TOOL_DEFINITIONS,
   SYSTEM_TOOL_FEEDBACK_TOOL,
-  NESSIE_LINK_TOOL_DEFINITION,
+  ...NAVIGATION_TOOL_DEFINITIONS,
   {
     id: 'team_search',
     category: 'team',
@@ -313,6 +315,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   FILE_WRITE_TOOL_DEFINITION,
   FILE_GLOB_TOOL_DEFINITION,
   ...SCHEDULE_TOOL_DEFINITIONS,
+  ...WATCH_TOOL_DEFINITIONS,
   ...WORKFLOW_AUTHORING_TOOL_DEFINITIONS,
   // sp-messaging slice: full-text search + agent-authored message lifecycle
   {

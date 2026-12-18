@@ -55,6 +55,20 @@ test('renew reports the live role and deadline, and a refusal is a rejection', a
       { status: 403 }) }), (error: unknown) => error instanceof UoaOrgRequestRejectedError && error.statusCode === 403)
 })
 
+test('a renewal never carries a team where the person is a guest, and cannot target one', async () => {
+  const answer = (target?: { organizationId: string; teamId: string }) => renewUoaAgentGrant(settings,
+    { handle: 'handle-1', requestId: randomUUID(), touch: false, ...(target ? { target } : {}) },
+    { resolveHost, fetchImpl: async () => new Response(JSON.stringify({
+      idle_expires_at: '2027-03-01T00:00:00.000Z', expires_at: '2027-03-01T00:00:00.000Z',
+      org: { org_id: 'org-a', org_role: 'member', teams: ['team-a', 'team-b'],
+        team_roles: { 'team-a': 'member', 'team-b': 'guest' } } }), { status: 200 }) })
+  const renewal = await answer()
+  assert.deepEqual(renewal.teamIds, ['team-a'])
+  assert.deepEqual(renewal.teamRoles, { 'team-a': 'member' })
+  await assert.rejects(answer({ organizationId: 'org-a', teamId: 'team-b' }),
+    (error: unknown) => error instanceof UoaOrgRequestRejectedError && error.statusCode === 403)
+})
+
 test('avatar consent requires an exact-team grant and positive acknowledgement on a retried issue', async () => {
   const input = { requestId: randomUUID(), connectionId: randomUUID(), teamAvatarUpload: true,
     resource: 'https://api.nessie.works/mcp' }

@@ -44,7 +44,8 @@
     "help": {
       "title": "Najděte pomoc nebo pošlete zpětnou vazbu",
       "text": [
-        "V <docs>dokumentaci Nessie</docs> vyhledejte postup k danému úkolu. Chcete-li nahlásit problém nebo navrhnout zlepšení, otevřete nabídku účtu a zvolte <strong>Odeslat zpětnou vazbu</strong>. Na telefonu najdete nabídku účtu nahoře v části <strong>Kanály</strong>."
+        "V <docs>dokumentaci Nessie</docs> vyhledejte postup k danému úkolu. Chcete-li nahlásit problém nebo navrhnout zlepšení, otevřete nabídku účtu a zvolte <strong>Odeslat zpětnou vazbu</strong>. Na telefonu najdete nabídku účtu nahoře v části <strong>Kanály</strong>.",
+        "Můžete se také zeptat kteréhokoli agenta vlastními slovy, třeba „Jak přidám kolegu?“. Postup vyhledá v této dokumentaci a přidá odkaz na stránku. Řekněte „Vezmi mě tam“ a stránku vám otevře."
       ]
     }
   }

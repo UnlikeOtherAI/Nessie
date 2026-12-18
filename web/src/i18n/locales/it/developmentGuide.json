@@ -220,7 +220,7 @@
       "<strong>Ogni team è a sé.</strong> Un computer collegato a un team non compare mai in un altro, nemmeno per la stessa persona.",
       "<strong>Watching does not start anything.</strong> Apri la sessione per controllarne lo stato. Se il computer non risponde, attendi che si riconnetta prima di inviare input. Usa <strong>Close</strong> se la sessione lo offre e vuoi terminare la sessione."
     ],
-    "more": "Per seguire ticket, macchine e T3 Code, vedi <dev>Dev</dev>. Per come Nessie Computer mantiene sicura una macchina, vedi <computers>Nessie Computer</computers>. Per installarlo, vedi <setup>Configurare Nessie Computer</setup>. Per il quadro generale, leggi <article>Sviluppo software con Nessie</article>."
+    "more": "Per seguire ticket, macchine e T3 Code, vedi <dev>Dev</dev>. Per come Nessie Computer mantiene sicura una macchina, vedi <computers>Nessie Computer</computers>. Per installarlo, vedi <setup>Configurare Nessie Computer</setup>."
   },
   "figures": {
     "session": {

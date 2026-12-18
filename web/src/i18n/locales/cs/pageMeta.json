@@ -207,10 +207,15 @@
       "title": "Sdílené dokumenty pro spolupráci s agenty",
       "summary": "Jedno místo pro týmové dokumenty, spreadsheety a soubory, kde agenti čtou i píší vedle vás podle stejných pravidel přístupu."
     },
-    "development": {
-      "navLabel": "Vývoj softwaru",
-      "title": "Vývoj softwaru s agentem CTO a vlastními počítači",
-      "summary": "Agent připraví úkoly a vyvíjí je na vašich vlastních strojích přes T3 Code nebo Nessie Computer a sekce Vývoj sleduje každý úkol, jako první ty, které čekají na vás."
+    "softwareFactory": {
+      "navLabel": "Softwarová dílna",
+      "title": "Softwarová dílna",
+      "summary": "Agent CTO a jeho tým převezmou asi 90 % práce vašeho vývojového týmu. Tvůrčí část dělají vaši vývojáři a agenty učí, jak to u vás chcete mít."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Softwarová dílna",
+      "title": "Nastavení softwarové dílny",
+      "summary": "Připojte projekt, tikety, pracovní postup, agenty, modely a počítače tak, aby tiket prošel od zadání až po ověřené vydání a vy ho po cestě schvalujete."
     },
     "developmentGuide": {
       "navLabel": "Vývoj",

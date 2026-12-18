@@ -87,8 +87,11 @@ const textOf = (html) => html
   .replace(/\s+/g, ' ')
   .trim()
 
-/** Longest stretch of a section's text the index keeps: enough to find it and to quote it. */
-const SECTION_TEXT = 900
+/**
+ * Longest stretch of a section's text the index keeps. Agents answer from it
+ * (docs/standards/help-and-navigation.md), so it holds a whole set of steps.
+ */
+const SECTION_TEXT = 4_000
 
 /**
  * A rendered page's article as search sections: what comes before the first
@@ -120,6 +123,19 @@ const searchSections = (html) => {
   }
 }
 
+/** What an old address serves: the visitor and search engines go on to where the page is now. */
+const forwardPage = (to, lang, absolute) => `<!doctype html>
+<html lang="${lang}">
+  <head>
+    <meta charset="utf-8" />
+    <title>Nessie</title>
+    <link rel="canonical" href="${escape(absolute(to))}" />
+    <meta http-equiv="refresh" content="0; url=${escape(encodeURI(to))}" />
+  </head>
+  <body><a href="${escape(encodeURI(to))}">${escape(absolute(to))}</a></body>
+</html>
+`
+
 const write = async (file, contents) => {
   await mkdir(dirname(file), { recursive: true })
   await writeFile(file, contents)
@@ -145,7 +161,8 @@ for (const site of server.SITES) {
       const html = page(rendered, locale.code, site)
       const kind = site !== 'main' || canonical === null ? undefined : searchable.get(canonical)
       const indexed = kind ? searchSections(rendered.html) : null
-      if (kind && indexed) searchPages.push({ kind, path: canonical, ...indexed })
+      // `address` is this edition's own, whose words are translated; `path` is the same in all of them.
+      if (kind && indexed) searchPages.push({ kind, path: canonical, address: rendered.path, ...indexed })
       if (canonical === null) {
         // One not-found page for every address, in the default language.
         if (locale.code === server.DEFAULT_LOCALE) await write(join(root, '404.html'), html)
@@ -162,6 +179,9 @@ for (const site of server.SITES) {
       ].join('\n'))
     }
     if (site === 'main') {
+      for (const { from, to } of server.forwards(locale.code)) {
+        await write(join(root, ...from.split('/').filter(Boolean), 'index.html'), forwardPage(to, locale.tag, absolute))
+      }
       await write(join(dist, 'docs-search', `${locale.code}.json`), JSON.stringify({ pages: searchPages }))
     }
   }

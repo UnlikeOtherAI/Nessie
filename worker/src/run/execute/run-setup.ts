@@ -252,6 +252,7 @@ export const prepareRunExecution = async (
   const recallAndMark = async () => {
     context.memoryRecallLatencyMs = 0
     if (!recall) return { learnedContext: null, memories: [], selected: undefined }
+    context.recallFloor = { holdsProjectWriteTools: projectWriteRecall, privateTodoScope }
     const recallStarted = performance.now()
     const recalled = await retrieveRunRecall(deps, context, payload, input.prompt, liveEntitlements, {
       holdsProjectWriteTools: projectWriteRecall,

@@ -4,6 +4,7 @@ import {
   knowledgeSpaceInTeamWhere,
   NO_SELECTED_TEAM_ID,
   visibleKnowledgeSpaceWhere,
+  type GuestReach,
 } from '@nessie/db'
 import type { DisclosureViewer } from '@nessie/runtime'
 import type { KnowledgeSpaceRecord } from './types.js'
@@ -45,6 +46,12 @@ export type SpaceViewerTeam = {
   teamId: string
   projectIds: ReadonlySet<string>
   agentIds: ReadonlySet<string>
+  /**
+   * A project guest's projects (docs/plans/2026-12-17-project-guests): the
+   * sets above hold only those projects and no agent, and list reads are
+   * narrowed to them too.
+   */
+  reach?: GuestReach
 }
 
 export type SpaceViewer = {
@@ -246,13 +253,17 @@ export const readableKnowledgeSpaceWhere = (
   if (viewer.baseEntitled === false) return { id: { in: [] } }
   if (!viewer.agent) {
     if (viewer.userId === null) return { id: { in: [] } }
-    return visibleKnowledgeSpaceWhere({
+    const visible = visibleKnowledgeSpaceWhere({
       organizationId,
       teamId: viewer.team?.teamId ?? null,
       userId: viewer.userId,
       organizationRole: viewer.organizationRole,
       ...(viewer.uoaMembershipVerified ? { uoaMembershipVerified: true } : {}),
     })
+    // A guest reads inside their projects, and no agent's documents (`canReadSpace` agrees: they see no agent).
+    return viewer.team?.reach
+      ? { AND: [visible, knowledgeSpaceInTeamWhere(viewer.team.reach), { ownerAgentId: null }] }
+      : visible
   }
 
   const { agent } = viewer
@@ -286,7 +297,7 @@ export const readableKnowledgeSpaceWhere = (
   }
 }
 
-export { loadSpaceViewer } from './space-viewer.js'
+export { loadGuestSpaceViewer, loadSpaceViewer } from './space-viewer.js'
 
 // ───────────────────────── page-level shares ──────────────────────────────
 //

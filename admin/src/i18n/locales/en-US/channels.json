@@ -129,7 +129,8 @@
     "cloneAgent": "Create a copy you own",
     "viewAgent": "View agent details",
     "you": "you",
-    "user": "user"
+    "user": "user",
+    "guest": "guest"
   },
   "messageActions": {
     "copyLink": "Copy link to message",
@@ -1523,5 +1524,6 @@
       "note": "{{agent}} reads this at its next step · kept in its thought process",
       "notRead": "{{agent}} didn’t read this"
     }
-  }
+  },
+  "guestAgentsNotice": "Agents don't answer guests yet. People in this room see your messages."
 }

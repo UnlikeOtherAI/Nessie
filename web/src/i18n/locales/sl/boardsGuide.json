@@ -148,7 +148,8 @@
       "Označite preverjanje, ko ga delo prestane. Vse se shrani, ko spreminjate."
     ],
     "after": [
-      "Preverjanja nikoli ne premaknejo naloge: lahko jo premaknete v Opravljeno tudi z neoznačenimi preverjanji. Izbira povezave do dokumenta ga odpre v Dokumentih, kjer je datoteko mogoče prenesti; povezava nikomur ne da dostopa do dokumenta, ki ga prej ni mogel odpreti."
+      "Preverjanja nikoli ne premaknejo naloge: lahko jo premaknete v Opravljeno tudi z neoznačenimi preverjanji. Izbira povezave do dokumenta ga odpre v Dokumentih, kjer je datoteko mogoče prenesti; povezava nikomur ne da dostopa do dokumenta, ki ga prej ni mogel odpreti.",
+      "Delovni tok je strožji. Ne more premakniti naloge v Opravljeno, dokler je katero preverjanje neoznačeno, razen če je to v delovnem toku dovoljeno z razlogom, ki se objavi na nalogi. Preverjanja žive strani držijo nalogo zunaj Opravljeno za vse, dokler ne uspejo."
     ]
   },
   "finish": {

@@ -94,6 +94,22 @@
         "Las personas se unen como miembros de los equipos elegidos. Los miembros existentes que coincidan se añaden en segundo plano al activarlo. Pausar la regla impide añadir personas nuevas. Las personas que ya se unieron conservan su acceso."
       ]
     },
+    "guests": {
+      "title": "Invitar a un invitado a los proyectos elegidos",
+      "text": [
+        "Un invitado es alguien de fuera del equipo, como un cliente o un proveedor, que trabaja contigo solo en los proyectos que elijas. En ellos es un miembro de pleno derecho: trabaja en los tableros y tickets, escribe los documentos guardados allí y publica en los canales del proyecto. No ve nada más del equipo. Un invitado ocupa una plaza de pago, como cualquier miembro."
+      ],
+      "steps": [
+        "Abre el proyecto, luego <strong>Configuración</strong> → <strong>Personas</strong>, y pulsa <strong>Invitar a un invitado</strong>. O, en <strong>Admin</strong> → <strong>Personas</strong>, pulsa <strong>Invitar a personas</strong> y elige <strong>Invitar a un invitado</strong>.",
+        "Introduce su dirección de correo electrónico y, si quieres, su nombre.",
+        "Marca los proyectos en los que trabajará y pulsa <strong>Enviar invitación</strong>."
+      ],
+      "after": [
+        "Un invitado ve los canales abiertos del proyecto y los privados a los que se le añada. Para ocultarle algo, haz privado el canal o el espacio de documentos y no lo añadas.",
+        "Para cambiar los proyectos de un invitado o quitarlo, abre <strong>Admin</strong> → <strong>Personas</strong> → <strong>Invitados</strong>. Al quitar a un invitado, pierde el acceso al instante y su plaza queda libre.",
+        "Solo los propietarios y administradores del equipo pueden invitar a invitados, y solo a proyectos en los que estén o a proyectos públicos. Los equipos familiares no pueden tener invitados."
+      ]
+    },
     "organisation": {
       "title": "Gestionar a todas las personas de la organización",
       "text": [

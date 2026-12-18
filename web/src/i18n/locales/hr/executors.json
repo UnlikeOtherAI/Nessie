@@ -49,7 +49,7 @@
       "Ako njegova stranica kaže da Nessie ne može potvrditi da je još vaše, odaberite <strong>Potvrdi da je moj</strong>."
     ],
     "after": [
-      "Računalo povezano prije prosinca 2026. treba to jednom. Isto tako svako računalo nakon odjave svuda ili promjene lozinke ili dvofaktorske prijave. Gumb vidi samo vi kao vlasnik."
+      "Kada se prijavite u tim ili se obnovi vaša sesija, Nessie automatski obnavlja pristup nedavno aktivnim računalima tog tima. Ako obnova ne uspije, gumb vidi samo vlasnik."
     ]
   },
   "operations": {

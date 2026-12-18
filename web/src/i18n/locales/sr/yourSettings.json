@@ -25,7 +25,8 @@
       "items": [
         "Otvorite <strong>Vaše postavke</strong> → <strong>Izgled</strong> → <strong>Boje</strong> da biste odabrali <strong>Temu</strong> za svoj račun.",
         "U odeljku <strong>Stilovi</strong> izaberite <strong>Veličinu teksta</strong> ili <strong>Stil navigacije</strong>. <strong>Klasični</strong> prikazuje razgovore agenta uz razgovor. <strong>Stablo</strong> ih prikazuje ispod agenta u lijevom izborniku i otvara dokumente kao stablo.",
-        "Ako je podržano, promijenite <strong>Ikonu aplikacije</strong> u odeljku <strong>Stilovi</strong>."
+        "Ako je podržano, promijenite <strong>Ikonu aplikacije</strong> u odeljku <strong>Stilovi</strong>.",
+        "Da biste promenili jezik Nessie, otvorite meni naloga i izaberite <strong>Jezik</strong>."
       ],
       "after": [
         "<strong>Portreti agenata</strong> prikazuju postavke portreta tima. Vlasnici i administratori organizacije mogu ih promijeniti za tim."

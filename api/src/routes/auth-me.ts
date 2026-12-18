@@ -12,7 +12,7 @@ type AuthMeDeps = Pick<RouteDeps,
 /** A fresh selected context is required before publishing a content-capable Me DTO. */
 export const registerAuthMeRoute = (app: FastifyInstance, deps: AuthMeDeps): void => {
   const { authenticateRequest, getAuthorizationToken, resolveBootstrapState, prisma, config } = deps
-  app.get('/api/auth/me', { config: { public: true, sessionAuthority: 'organization' } }, async (request, reply) => {
+  app.get('/api/auth/me', { config: { public: true, sessionAuthority: 'organization', guest: true } }, async (request, reply) => {
     const token = getAuthorizationToken(request)
     if (!token) {
       const state = await resolveBootstrapState()

@@ -14,9 +14,7 @@ import { intakeNessieSupportMessage, type NessieSupportIntakeResult } from '@nes
  * message in their Nessie Support direct message, filed with the support
  * team's Inbox. The direct message is the reporter's record; this copies its
  * words across, once per message (the intake keys it by the message id), with
- * who wrote it and from which team. A report from a card carries the name and
- * email read with the reporter's own session at Send; a later message is filed
- * under what the first one recorded, or their user row where nothing was.
+ * stable references for the reporter and their team.
  */
 
 export type NessieSupportRelayDeps = {
@@ -47,11 +45,7 @@ export const relayNessieSupportMessage = async (
     || !home || home.userId !== message.userId || !message.content.trim()) {
     return { outcome: 'skipped', reason: 'not_a_report' }
   }
-  const [user, team, organization] = await Promise.all([
-    prisma.user.findUnique({ where: { id: home.userId }, select: { displayName: true, email: true, uoaSub: true } }),
-    prisma.team.findUnique({ where: { id: home.teamId }, select: { name: true } }),
-    prisma.organization.findUnique({ where: { id: home.organizationId }, select: { name: true } }),
-  ])
+  const user = await prisma.user.findUnique({ where: { id: home.userId }, select: { uoaSub: true } })
   const result = await intakeNessieSupportMessage(prisma, {
     sourceMessageId: message.id,
     text: message.content,
@@ -61,10 +55,6 @@ export const relayNessieSupportMessage = async (
       ...home,
       supportChannelId: channel.id,
       uoaSubject: user?.uoaSub ?? null,
-      name: payload.reporter?.name ?? user?.displayName ?? null,
-      email: payload.reporter?.email ?? user?.email ?? null,
-      teamName: team?.name ?? null,
-      organizationName: organization?.name ?? null,
     },
   })
   if (result.outcome === 'stored') {

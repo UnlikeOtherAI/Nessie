@@ -26,8 +26,9 @@ const fake = () => ({
   team: { findMany: async () => [{ id: localTeamId, externalTeamId: 'team-live' }] },
   project: { findMany: async () => [{ id: projectId, teamId: localTeamId }] },
 } as unknown as PrismaClient)
-const payload = (role = 'member', teams = ['team-live']) => ({ org: {
+const payload = (role = 'member', teams = ['team-live'], teamRole = role) => ({ org: {
   org_id: 'org-live', org_role: role, teams,
+  team_roles: Object.fromEntries(teams.map((team) => [team, teamRole])),
   team_directory: [
     { orgId: 'org-live', teamId: 'team-live', name: 'Live team', orgName: 'Live organisation' },
     { orgId: 'org-live', teamId: 'team-withdrawn', name: 'Withdrawn', orgName: 'Live organisation' },
@@ -64,6 +65,16 @@ test('pairing refuses missing identity, epoch mismatch, foreign org and withdraw
     ...payload().org, org_id: 'foreign',
   } })), denied)
   await assert.rejects(executorPairingAuthority(fake(), f.input, f.deps(payload('member', []))), denied)
+})
+
+test('pairing refuses a guest, including a member of the organisation who is a guest in this team', async t => {
+  const f = await fixture(t)
+  await assert.rejects(executorPairingAuthority(fake(), f.input, f.deps(payload('guest'))), denied)
+  await assert.rejects(executorPairingAuthority(fake(), f.input,
+    f.deps(payload('member', ['team-live'], 'guest'))), denied)
+  await assert.rejects(executorPairingAuthority(fake(), f.input, f.deps({ org: {
+    ...payload().org, team_roles: {},
+  } })), denied)
 })
 
 test('pairing team options omit projects the person cannot administer', async t => {

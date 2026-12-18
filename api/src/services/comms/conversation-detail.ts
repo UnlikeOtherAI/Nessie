@@ -4,7 +4,10 @@ import {
   type AuthorizedActionContext,
   type NessieSupportReporter,
 } from '@nessie/schemas'
-import { commsReplyLimit, commsReplyWindow, latestOutboxReplyAnchor } from '@nessie/team-admin'
+import {
+  commsReplyLimit, commsReplyWindow, latestOutboxReplyAnchor, readNessieSupportReporter,
+  UoaRosterRejectedError, UoaRosterUnavailableError,
+} from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 
 import type { loadCommsConversationAccess } from './access.js'
@@ -31,12 +34,18 @@ const loadNessieSupportReporters = async (
   if (streamIds.length === 0) return new Map()
   const links = await prisma.commsNessieSupportLink.findMany({
     where: { streamId: { in: streamIds } },
-    select: { streamId: true, name: true, email: true, teamName: true, organizationName: true, provenance: true },
+    select: { streamId: true, sourceOrganizationId: true, sourceTeamId: true, sourceUserId: true, uoaSubject: true,
+      provenance: true, endpoint: { select: { teamId: true } } },
   })
-  return new Map(links.map((link) => [link.streamId, {
-    name: link.name, email: link.email, teamName: link.teamName, organizationName: link.organizationName,
-    provenance: NessieSupportProvenanceSchema.safeParse(link.provenance).data ?? null,
-  }]))
+  return new Map(await Promise.all(links.map(async (link) => {
+    const identity = await readNessieSupportReporter(prisma, link.endpoint.teamId, link).catch((error: unknown) => {
+      if (!(error instanceof UoaRosterRejectedError || error instanceof UoaRosterUnavailableError)) throw error
+      return { name: null, email: null, teamName: null, organizationName: null }
+    })
+    return [link.streamId, {
+      ...identity, provenance: NessieSupportProvenanceSchema.safeParse(link.provenance).data ?? null,
+    }] as const
+  })))
 }
 
 /** Build the reader from an admitted conversation without writing its read marker. */
@@ -115,10 +124,16 @@ export const loadCommsConversationDetail = async ({
   const salesBadges = scope && salesStages && await inboxSalesBadges(prisma, scope, salesStages, [conversation.id])
   const stageNames = !salesStages && contactRef?.stage
     ? await loadCommsStageNames(stages, actor, requestId, [contactRef.teamId]) : null
+  const summaryConversation = { ...conversation, streams: conversation.streams.map((entry) => ({
+    ...entry,
+    stream: {
+      ...entry.stream, customerDisplayName: reporters.get(entry.stream.id)?.name ?? entry.stream.customerDisplayName,
+    },
+  })) }
   return CommsConversationDetailSchema.parse({
     conversation: {
       ...commsConversationSummary(
-        conversation, user?.displayName ?? null, {
+        summaryConversation, user?.displayName ?? null, {
           message: latestMessages.get(conversation.id) ?? null,
           delivery: latestDeliveries.get(conversation.id) ?? null,
         }, contactRef,
@@ -141,7 +156,7 @@ export const loadCommsConversationDetail = async ({
         customerAddress: stream.customerAddress,
         identityId: stream.identityId,
         provider: stream.endpoint.provider,
-        customerDisplayName: stream.customerDisplayName,
+        customerDisplayName: reporters.get(stream.id)?.name ?? stream.customerDisplayName,
         replyWindow: stream.endpoint.provider === 'apple_business' && stream.appleClosedAt
           ? { state: 'closed' as const, closesAt: null, extended: false } : commsReplyWindow({
           provider: stream.endpoint.provider,

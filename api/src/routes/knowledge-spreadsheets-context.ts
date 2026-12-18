@@ -1,4 +1,5 @@
 import { enqueueQueueJob, writeAuditEntryInTransaction } from '@nessie/db'
+import { guestReachArm } from '../lib/viewer-scope.js'
 import {
   SpreadsheetEngineError,
   SpreadsheetServiceError,
@@ -135,7 +136,7 @@ export const spreadsheetActorFor = async (
   }
   const names = await organizationPersonNames(deps.prisma, {
     organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId ?? '',
-    uoaIdentity: actorContext.actionContext.uoaIdentity,
+    uoaIdentity: actorContext.actionContext.uoaIdentity, ...guestReachArm(actorContext),
   }, deps.personDisplays)([actorId])
   return { type: 'user', id: actorId, displayName: names.get(actorId) ?? null }
 }
@@ -235,5 +236,5 @@ export const spreadsheetReadServiceFor = (
   deps: KnowledgeRouteDeps, service: SpreadsheetServiceDeps, actor: AuthorizedActionContext,
 ): SpreadsheetServiceDeps => ({ ...service, personNames: organizationPersonNames(deps.prisma, {
   organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? '',
-  uoaIdentity: actor.actionContext.uoaIdentity,
+  uoaIdentity: actor.actionContext.uoaIdentity, ...guestReachArm(actor),
 }, deps.personDisplays) })

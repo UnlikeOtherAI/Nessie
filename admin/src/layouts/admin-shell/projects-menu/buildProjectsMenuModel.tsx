@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next'
 
+import { securityProjectPath } from '../../../components/features/deep-test/deep-test-paths'
+import { Icon } from '../../../components/primitives/icons'
 import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
 import {
   sidebarBranch,
@@ -43,6 +45,12 @@ export type ProjectsMenuInput = {
   projectPath: (projectId: string) => string
   projects: readonly ProjectRecord[]
   projectsState: { status: 'ready' } | Exclude<SidebarMenuChildren, { status: 'ready' }>
+  /**
+   * Security projects (DeepTest), listed with the others. `locked` when the
+   * reader's identity is not verified: the row says the project exists and
+   * nothing about what it holds.
+   */
+  securityProjects?: { locked: boolean; projects: ReadonlyArray<{ id: string; name: string }> }
   showBoardSelection: boolean
   starredProjectIds: ReadonlySet<string>
   t: TFunction<'shell'>
@@ -136,17 +144,36 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
     }
   }
 
+  // A security project always carries the warning triangle where a project's picture goes.
+  const securityRow = (project: { id: string; name: string }): SidebarMenuRow => {
+    const to = securityProjectPath(project.id)
+    return {
+      emphasis: 'strong',
+      id: `security:${project.id}`,
+      kind: 'row',
+      label: project.name,
+      leading: <ProjectAvatar security size={picture} token={null} />,
+      selection: pathname === to || pathname.startsWith(`${to}/`) ? 'current' : undefined,
+      testId: `security-project-${project.id}`,
+      to,
+      ...(input.securityProjects?.locked
+        ? { trailing: <Icon className="text-[color:var(--tx3)]" name="lock" size="sm" /> } : {}),
+    }
+  }
+  const securityRows = (input.securityProjects?.projects ?? []).map(securityRow)
+
   const activeProjects = projects.filter((project) => !project.archivedAt)
   const archivedProjects = projects.filter((project) => project.archivedAt)
   const starredProjects = activeProjects.filter((project) => starredProjectIds.has(project.id))
   const unstarredProjects = activeProjects.filter((project) => !starredProjectIds.has(project.id))
 
   const listed: SidebarMenuItem[] = [
-    ...(projects.length === 0 && input.projectsState.status === 'ready'
+    ...(projects.length === 0 && securityRows.length === 0 && input.projectsState.status === 'ready'
       ? [{ id: 'empty', kind: 'note' as const, text: t('projects.empty'), tone: 'quiet' as const }]
       // Empty when every project is starred — they are all in Starred above,
       // so there is nothing left to say here.
       : unstarredProjects.map((project) => projectRow(project, 'projects'))),
+    ...securityRows,
     // The list above is only the projects this person can open. The directory
     // is where they find the rest — each one's name, description and members
     // — and so whom to ask to be added.

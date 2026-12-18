@@ -94,6 +94,22 @@
         "Ljudje se pridružijo kot člani izbranih ekip. Obstoječi člani, ki ustrezajo, se ob vklopu dodajo v ozadju. Začasna ustavitev pravila prepreči dodajanje novih ljudi. Ljudje, ki so se že pridružili, ohranijo svoj dostop."
       ]
     },
+    "guests": {
+      "title": "Povabite gosta v izbrane projekte",
+      "text": [
+        "Gost je nekdo zunaj ekipe, na primer stranka ali zunanji sodelavec, ki z vami dela samo v izbranih projektih. V njih je polnopravni član: dela na tablah in zahtevkih, piše dokumente, ki so tam, in objavlja v kanalih projekta. Ničesar drugega v ekipi ne vidi. Gost zaseda plačano mesto kot vsak član."
+      ],
+      "steps": [
+        "Odprite projekt, nato <strong>Nastavitve</strong> → <strong>Osebe</strong>, in pritisnite <strong>Povabi gosta</strong>. Ali pa v <strong>Admin</strong> → <strong>Osebe</strong> pritisnite <strong>Povabi osebe</strong> in izberite <strong>Povabi gosta</strong>.",
+        "Vnesite njegov e-poštni naslov in po želji ime.",
+        "Označite projekte, v katerih bo delal, in pritisnite <strong>Pošlji povabilo</strong>."
+      ],
+      "after": [
+        "Gost vidi odprte kanale projekta in zasebne kanale, v katere ga dodate. Če želite kaj skriti pred njim, nastavite kanal ali prostor za dokumente kot zaseben in ga ne dodajte.",
+        "Projekte gosta spremenite ali ga odstranite v <strong>Admin</strong> → <strong>Osebe</strong> → <strong>Gostje</strong>. Odstranitev gosta takoj konča njegov dostop in sprosti mesto.",
+        "Goste lahko povabijo samo lastniki in skrbniki ekipe, in sicer samo v projekte, v katerih so sami, ali v javne projekte. Družinske ekipe ne morejo imeti gostov."
+      ]
+    },
     "organisation": {
       "title": "Upravljajte vse osebe v organizaciji",
       "text": [

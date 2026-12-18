@@ -81,6 +81,21 @@
       "Chiedi «Cosa hai pianificato?» per verificare il testo salvato e la prossima consegna. Le pianificazioni compaiono anche sotto i trigger dell'agente. Per cambiare la formulazione di un messaggio esatto, chiedi all'agente di annullarlo e salvare la sostituzione."
     ]
   },
+  "watches": {
+    "title": "Ricevi un avviso quando arriva qualcosa",
+    "steps": [
+      "Nella tua conversazione con il tuo <strong>Assistente personale</strong>, chiedigli di avvisarti quando arriva qualcosa. Per esempio: «Avvisami quando Montage risponde sui campioni DDR5 e traducilo in inglese».",
+      "Di’ da chi arriverà o a quale thread risponde. Il tuo assistente individua l’indirizzo, un intero dominio come @montage-tech.cn, il thread email o il canale Slack. Se hai più di un account, chiede quale tenere d’occhio.",
+      "Il tuo assistente conferma il monitoraggio e ti rimanda ad esso. Quando arriva un’email o un messaggio Slack corrispondente, si riattiva nella stessa conversazione, legge il messaggio e fa ciò che hai chiesto. Se il messaggio non è quello che aspettavi, non dice nulla e continua a monitorare."
+    ],
+    "items": [
+      "<strong>Cosa può monitorare</strong> — gli account Gmail, Outlook e IMAP e lo Slack che hai collegato in <strong>Account collegati</strong>. Le stanze di Nessie e i canali dei clienti non possono ancora essere monitorati.",
+      "<strong>Gli altri messaggi non costano nulla</strong> — Nessie confronta da sola account, thread e mittente. Il tuo assistente si attiva solo quando arriva un messaggio corrispondente.",
+      "<strong>Quando termina</strong> — dopo che il tuo assistente ti ha informato del messaggio che aspettavi, a meno che tu non chieda di essere avvisato per ciascuno. Termina anche dopo 30 giorni, o all’ora che indichi, fino a 90 giorni. Se non è arrivato nulla, il tuo assistente te lo dice.",
+      "<strong>In attesa</strong>, <strong>Arrivato</strong>, <strong>Terminato</strong> — lo stato di un monitoraggio nella sua pagina del trigger e nella scheda <strong>Trigger</strong> del tuo assistente. Chiedi al tuo assistente cosa sta monitorando, oppure digli di interrompere un monitoraggio.",
+      "Se il tuo assistente legge già la posta in arrivo di un account per te, riceve notizia di ogni nuova email lì, quindi non crea un monitoraggio separato su quell’account."
+    ]
+  },
   "manage": {
     "title": "Eseguire, mettere in pausa o correggere un trigger",
     "items": [

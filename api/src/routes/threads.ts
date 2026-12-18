@@ -1,6 +1,6 @@
 import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
-import { selectedTeamIdOf } from '@nessie/db'
+import { reachOf, selectedTeamIdOf } from '@nessie/db'
 
 import {
   detectSecrets,
@@ -26,6 +26,7 @@ import {
 } from '../contracts/messaging.js'
 import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isPersonsOwnSession } from '../lib/person-session.js'
+import { messageDisplayScopeOf } from '../lib/viewer-scope.js'
 import { softDeleteMessage, updateMessage } from '../services/message-edit.js'
 import {
   listThreadMessages,
@@ -59,7 +60,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   registerThreadReminderRoutes(app, deps)
   registerUnreadDirectMessageRoutes(app, deps)
 
-  app.get('/api/v1/messaging/threads/:threadId/messages', async (request, reply) => {
+  app.get('/api/v1/messaging/threads/:threadId/messages', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -71,7 +72,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
+      reachOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
       actorContext,
@@ -101,6 +102,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         : {}),
       personDisplays: deps.personDisplays,
       teamId: actorContext.tenant.teamId ?? null,
+      displayScope: messageDisplayScopeOf(actorContext),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
     reply.header('Cache-Control', 'private, no-store')
@@ -134,7 +136,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
+      reachOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
       actorContext,
@@ -168,7 +170,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
+      reachOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
       actorContext,
@@ -213,7 +215,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return createApiResponse(RunThinkingLogSchema.parse(log))
   })
 
-  app.post('/api/v1/messaging/threads/:threadId/read', async (request, reply) => {
+  app.post('/api/v1/messaging/threads/:threadId/read', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -225,7 +227,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
+      reachOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
       actorContext,
@@ -277,7 +279,8 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return reply.code(200).send(acknowledge())
   })
 
-  app.post('/api/v1/messaging/threads/:threadId/messages/:messageId/reactions', async (request, reply) => {
+  app.post('/api/v1/messaging/threads/:threadId/messages/:messageId/reactions', { config: { guest: true } },
+    async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -289,7 +292,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
+      reachOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
       actorContext,
@@ -334,7 +337,8 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   })
 
   // ─── sp-messaging slice: edit + soft-delete ──────────────────────────────
-  app.patch('/api/v1/messaging/threads/:threadId/messages/:messageId', async (request, reply) => {
+  app.patch('/api/v1/messaging/threads/:threadId/messages/:messageId', { config: { guest: true } },
+    async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -346,7 +350,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
+      reachOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
       actorContext,
@@ -425,6 +429,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       sourceActor: actorContext,
       personDisplays: deps.personDisplays, channelId: thread.channel.id,
       organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+      displayScope: messageDisplayScopeOf(actorContext),
       uoaIdentity: actorContext.actionContext.uoaIdentity,userId: actorContext.actor.actorId,
     })
     await realtimeHub.publishWs(
@@ -448,7 +453,8 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return createApiResponse(ThreadMessageRecordSchema.parse(record))
   })
 
-  app.delete('/api/v1/messaging/threads/:threadId/messages/:messageId', async (request, reply) => {
+  app.delete('/api/v1/messaging/threads/:threadId/messages/:messageId', { config: { guest: true } },
+    async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -460,7 +466,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
+      reachOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
       actorContext,
@@ -502,6 +508,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       organizationId: actorContext.tenant.organizationId,
       personDisplays: deps.personDisplays,
       teamId: actorContext.tenant.teamId ?? null,
+      displayScope: messageDisplayScopeOf(actorContext),
       userId: actorContext.actor.actorId,
     })
     await realtimeHub.publishWs(

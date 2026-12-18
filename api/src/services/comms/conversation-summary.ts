@@ -1,4 +1,5 @@
 import { isPrivateOutboxBinding } from '@nessie/team-admin'
+import { NESSIE_SUPPORT_NAME } from '@nessie/schemas'
 import type {
   CommsAutomation, CommsConversationSummary, CommsEndpoint, CommsLatestDelivery, CommsLatestMessage,
   CommsLifecycleStage,
@@ -80,7 +81,8 @@ export const commsConversationSummary = (
     endpointId: first.endpointId,
     audience: summaryAudience(conversation.streams),
     provider: first.endpoint.provider,
-    customerLabel: contactLabel ?? first.customerDisplayName ?? (contact?.label || first.customerAddress),
+    customerLabel: first.endpoint.provider === 'nessie' ? first.customerDisplayName ?? NESSIE_SUPPORT_NAME
+      : contactLabel ?? first.customerDisplayName ?? (contact?.label || first.customerAddress),
     contactId: contact?.id ?? null,
     customerSeed: contact?.id ?? commsCustomerSeed(first.customerAddress),
     pictureUrl: commsCustomerPictureUrl(first.customerPictureAttachmentId),

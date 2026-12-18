@@ -81,6 +81,21 @@
       "Staqsi “x’ippjanajt?” biex tiċċekkja t-test issejvjat u l-kunsinna li jmiss. L-iskedi jidhru wkoll taħt it-triggers tal-aġent. Biex tibdel il-kliem ta’ messaġġ eżatt, itlob lill-aġent jikkanċellah u jissejvja s-sostitut."
     ]
   },
+  "watches": {
+    "title": "Tkun af meta jasal xi ħaġa",
+    "steps": [
+      "Fil-konversazzjoni tiegħek mal-<strong>Assistent Personali</strong>, itlobu jgħidlek meta jasal xi ħaġa. Pereżempju: “Għidli meta Montage iwieġeb dwar il-kampjuni tad-DDR5, u ittraduċih għall-Ingliż.”",
+      "Għid min se jasal minnu jew liema thread jwieġeb. L-assistent tiegħek isib l-indirizz, dominju sħiħ bħal @montage-tech.cn, il-thread tal-email jew il-kanal tal-Slack. Jekk għandek aktar minn kont wieħed, jistaqsik liema wieħed għandu jsegwi.",
+      "L-assistent tiegħek jikkonferma l-monitoraġġ u jorbot għalih. Meta jasal email jew messaġġ tal-Slack li jaqbel, iqum fl-istess konversazzjoni, jaqra l-messaġġ u jagħmel dak li tlabt. Jekk il-messaġġ ma jkunx dak li kont qed tistenna, ma jgħid xejn u jkompli jimmonitorja."
+    ],
+    "items": [
+      "<strong>X’jista’ jimmonitorja</strong> — il-kontijiet Gmail, Outlook u IMAP u s-Slack li konnettejt taħt <strong>Kontijiet konnessi</strong>. Kmamar ta’ Nessie u kanali tal-klijenti ma jistgħux jiġu mmonitorjati għadhom.",
+      "<strong>Messaġġi oħra ma jiswewx xejn</strong> — Nessie jqabbel waħdu l-kont, il-thread u l-mittent. L-assistent tiegħek jaħdem biss meta jasal messaġġ li jaqbel.",
+      "<strong>Meta jispiċċa</strong> — wara li l-assistent tiegħek jgħidlek dwar il-messaġġ li kont qed tistenna, sakemm ma titlobx li jgħidlek dwar kull wieħed. Jispiċċa wkoll wara 30 jum, jew fil-ħin li tagħti, sa 90 jum. Jekk ma jasal xejn, l-assistent tiegħek jgħidlek hekk.",
+      "<strong>Qed jimmonitorja</strong>, <strong>Wasal</strong>, <strong>Spiċċa</strong> — l-istat ta’ monitoraġġ fuq il-paġna tat-trigger tiegħu u fit-tab <strong>Triggers</strong> tal-assistent tiegħek. Staqsi lill-assistent tiegħek x’qed jistenna, jew għidlu biex iwaqqaf monitoraġġ.",
+      "Jekk l-assistent tiegħek diġà jaqra l-inbox ta’ kont għalik, jisma’ dwar kull email ġdid hemm, u ma jistabbilixxix monitoraġġ separat fuq dak il-kont."
+    ]
+  },
   "manage": {
     "title": "Mexxi, ipawża jew issewwi trigger",
     "items": [

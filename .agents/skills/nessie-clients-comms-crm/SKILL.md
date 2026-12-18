@@ -14,6 +14,8 @@ description: >-
 
 ## Clients channels, outreach, Outbox & CRM
 
+- **Native app parity (mandatory):** Every user-visible web change in Clients (`/comms*`, `/mail*`, `/calendar`, `/compose/clients-*`) or Channels (`/channels*`, `/threads`, `/unread-messages`, `/alerts`) must be reflected in the native apps in the same PR — update `mobile/modules/nessie-chat/ios/Clients/` (`ClientsRoute.swift`, `ClientsPage.swift`, `Clients*.swift`), `mobile/modules/nessie-chat/ios/` Channels views, `mobile/modules/nessie-chat/android-ui/`, and `admin/src/navigation/native-clients-routes.ts`, and verify against [iOS Clients verification](../../../docs/testing/ios-clients-native.md).
+
 - **Meta channels (Facebook Page, Instagram, WhatsApp):** Official Meta API only; one sealed token per Page, one owning org per account (DB index), verify webhook before queueing, mark sends `dispatching` before calling Meta and never resend uncertain outcomes; agents answer only on channels they were added to within 24h. Read [Clients Meta channels](../../../docs/standards/clients-meta-channels.md).
 - **Website chat:** Public `web` endpoint; visitor wakes hold only Clients reply tools and read only the named folders; `Allowed websites` locks browsers only, rate limits bound all other callers. Read [website chat overview](../../../docs/plans/2026-10-16-website-chat/overview.md) and [translation checks](../../../docs/testing/website-chat-translations.md).
 - **Nessie Support:** A person's sent report reaches the support team's `nessie` channel through their private Nessie Support DM; only people answer, as Nessie Support, and the reporter enters the CRM as whoever first answered. Read [Nessie Support](../../../docs/standards/nessie-support.md).
@@ -37,6 +39,7 @@ description: >-
   - Reply all & compose-card continuity: [Reply all](../../../docs/testing/mail-reply-all.md).
   - Owner-scoped private PA auto-replies (`email_trigger_reply`): [email trigger replies](../../../docs/standards/email-trigger-replies.md).
   - Common Email received triggers: [email triggers](../../../docs/standards/email-triggers.md).
+  - Email and Slack arrival watches (keyed sender digests, Slack arrival events): [arrival watches](../../../docs/standards/arrival-watches.md).
   - Outbound signatures, composer & media: [email signatures](../../../docs/standards/email-signatures.md), [email composer](../../../docs/standards/email-composer.md), [email media](../../../docs/standards/email-media.md).
 - **Individual Communications Connector:** Per-user OAuth into `CommsEvent` via `@nessie/comms-connect` (no reasoning logic in connector): read [comms connector](../../../docs/standards/comms-connector.md).
 

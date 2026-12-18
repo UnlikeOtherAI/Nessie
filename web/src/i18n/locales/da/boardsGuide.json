@@ -148,7 +148,8 @@
       "Sæt kryds ved et tjek, når arbejdet består det. Alt gemmes, efterhånden som du ændrer det."
     ],
     "after": [
-      "Tjek flytter aldrig et ticket: du kan flytte det til Færdig, selvom tjekkene stadig står uafkrydsede. Når du vælger et dokumentlink, åbnes dokumentet i Documents, hvor en fil kan downloades; et link giver ingen adgang til et dokument, de ikke kunne åbne før."
+      "Tjek flytter aldrig et ticket: du kan flytte det til Færdig, selvom tjekkene stadig står uafkrydsede. Når du vælger et dokumentlink, åbnes dokumentet i Documents, hvor en fil kan downloades; et link giver ingen adgang til et dokument, de ikke kunne åbne før.",
+      "En arbejdsgang er strengere. Den kan ikke flytte et ticket til Færdig, mens et tjek er uafkrydset, medmindre det er tilladt i arbejdsgangen med en begrundelse, som bliver slået op på ticketet. Tjek, der kontrollerer den live hjemmeside, holder ticketet ude af Færdig for alle, indtil de består."
     ]
   },
   "finish": {

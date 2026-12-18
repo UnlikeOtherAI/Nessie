@@ -148,7 +148,8 @@
       "Zaškrtněte ověření, když jím práce projde. Vše se ukládá průběžně."
     ],
     "after": [
-      "Ověření úkol nikdy nepřesunou: do sloupce Hotovo ho můžete přesunout i s nezaškrtnutými ověřeními. Odkaz na dokument ho otevře v Dokumentech, kde lze soubor stáhnout; odkaz nikomu nedává přístup k dokumentu, který dřív otevřít nemohl."
+      "Ověření úkol nikdy nepřesunou: do sloupce Hotovo ho můžete přesunout i s nezaškrtnutými ověřeními. Odkaz na dokument ho otevře v Dokumentech, kde lze soubor stáhnout; odkaz nikomu nedává přístup k dokumentu, který dřív otevřít nemohl.",
+      "Pracovní postup je přísnější. Nemůže přesunout tiket do Hotovo, dokud je některé ověření nezaškrtnuté, pokud to pracovní postup v daném kroku nepovolil s důvodem, který se zveřejní v tiketu. Ověření, která kontrolují živý web, drží tiket mimo Hotovo pro všechny, dokud neprojdou."
     ]
   },
   "finish": {

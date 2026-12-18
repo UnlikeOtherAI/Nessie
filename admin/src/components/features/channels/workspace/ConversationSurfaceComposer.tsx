@@ -79,6 +79,10 @@ export const ConversationSurfaceComposer = ({
           </label>
         ) : null}
       {home ? null : threadLink}
+      {/* Phase 5 of docs/plans/2026-12-17-project-guests: until agents answer guests, a guest is told. */}
+      {!home && me.context.standing === 'guest' ? (
+        <p className="px-5 pb-1 text-xs text-[color:var(--tx2)]" role="note">{t('guestAgentsNotice')}</p>
+      ) : null}
       {conversationAgent && activeChannel?.type === 'dm' && !activeChannel.isGroupDm
         && activeChannel.dmUserId === me.user.id ? <div className="px-5">
           <AgentPersonalPlanUsage agentId={conversationAgent.id} />

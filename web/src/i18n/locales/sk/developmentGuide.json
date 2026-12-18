@@ -220,7 +220,7 @@
       "<strong>Každý tím stojí samostatne.</strong> Počítač pripojený k jednému tímu sa nikdy neobjaví v inom, ani pre tú istú osobu.",
       "<strong>Sledovanie nič nespúšťa.</strong> Otvorte sedenie a skontrolujte jeho stav. Ak počítač neodpovedá, pred odoslaním vstupu počkajte na jeho opätovné pripojenie. Ak sedenie ponúka možnosť <strong>Zavrieť</strong> a chcete ho ukončiť, použite ju."
     ],
-    "more": "Sledovanie tiketov, strojov a T3 Code opisuje <dev>Dev</dev>. Ako Nessie Computer chráni stroj, opisuje <computers>Nessie Computer</computers>. Inštaláciu nájdete v <setup>Nastavte Nessie Computer</setup>. Širší obraz ponúka <article>Vývoj softvéru s Nessie</article>."
+    "more": "Sledovanie tiketov, strojov a T3 Code opisuje <dev>Dev</dev>. Ako Nessie Computer chráni stroj, opisuje <computers>Nessie Computer</computers>. Inštaláciu nájdete v <setup>Nastavte Nessie Computer</setup>."
   },
   "figures": {
     "session": {

@@ -30,6 +30,7 @@ export const REPO_LINT_TASKS = Object.freeze([
   'lint:size-boundaries',
   'lint:local-state-paths',
   'lint:related-surfaces',
+  'lint:mobile-ui',
 ]);
 
 /** Turbo argv for all deterministic root lint gates against the root package `//`. */

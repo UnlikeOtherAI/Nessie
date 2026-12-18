@@ -148,7 +148,8 @@
       "Kryss av en kontroll når arbeidet består den. Alt lagres etter hvert som du endrer det."
     ],
     "after": [
-      "Kontroller flytter aldri en sak: du kan flytte den til Ferdig med kontroller som fortsatt ikke er avkrysset. Når du velger en dokumentlenke, åpnes dokumentet i Dokumenter, der en fil kan lastes ned; en lenke gir ingen tilgang til et dokument som ingen kunne åpne fra før."
+      "Kontroller flytter aldri en sak: du kan flytte den til Ferdig med kontroller som fortsatt ikke er avkrysset. Når du velger en dokumentlenke, åpnes dokumentet i Dokumenter, der en fil kan lastes ned; en lenke gir ingen tilgang til et dokument som ingen kunne åpne fra før.",
+      "En arbeidsflyt er strengere. Den kan ikke flytte en sak til Ferdig så lenge en kontroll er uavkrysset, med mindre det var tillatt i arbeidsflyten med en grunn, som legges ut på saken. Kontroller som sjekker den publiserte siden holder saken utenfor Ferdig for alle til de består."
     ]
   },
   "finish": {

@@ -94,6 +94,22 @@
         "Glacann daoine páirt mar bhaill sna foirne roghnaithe. Cuirtear baill atá ann cheana agus a mheaitseálann leis sa chúlra nuair a chasann tú air. Stopann cur daoine nua leis an riail a chur ar sos. Coinníonn daoine a chuaigh isteach cheana a rochtain."
       ]
     },
+    "guests": {
+      "title": "Tabhair cuireadh d’aoi chuig tionscadail roghnaithe",
+      "text": [
+        "Is éard is aoi ann duine lasmuigh den fhoireann, cliant nó conraitheoir mar shampla, a oibríonn leat i dtionscadail roghnaithe amháin. Sna tionscadail sin is ball iomlán é: oibríonn sé ar na cláir agus na ticéid, scríobhann sé na doiciméid atá comhdaithe ann agus postálann sé i gcainéil an tionscadail. Ní fheiceann sé aon rud eile san fhoireann. Úsáideann aoi suíochán íoctha, díreach cosúil le haon bhall."
+      ],
+      "steps": [
+        "Oscail an tionscadal, ansin <strong>Socruithe</strong> → <strong>Daoine</strong>, agus brúigh <strong>Tabhair cuireadh d’aoi</strong>. Nó, in <strong>Admin</strong> → <strong>Daoine</strong>, brúigh <strong>Tabhair cuireadh do dhaoine</strong> agus roghnaigh <strong>Tabhair cuireadh d’aoi</strong>.",
+        "Cuir isteach a sheoladh ríomhphoist agus, más maith leat, a ainm.",
+        "Cuir tic leis na tionscadail ina n-oibreoidh sé agus brúigh <strong>Seol cuireadh</strong>."
+      ],
+      "after": [
+        "Feiceann aoi cainéil oscailte an tionscadail agus na cainéil phríobháideacha a gcuirtear leo é. Chun rud a choinneáil uaidh, déan an cainéal nó an spás doiciméad príobháideach agus ná cuir leis é.",
+        "Chun tionscadail aoi a athrú nó é a bhaint, oscail <strong>Admin</strong> → <strong>Daoine</strong> → <strong>Aíonna</strong>. Nuair a bhaintear aoi, críochnaíonn a rochtain láithreach agus scaoiltear a shuíochán.",
+        "Ní féidir ach le húinéirí agus riarthóirí na foirne cuireadh a thabhairt d’aíonna, agus sin chuig tionscadail ina bhfuil siad féin nó chuig tionscadail phoiblí amháin. Ní féidir aíonna a bheith ag foirne teaghlaigh."
+      ]
+    },
     "organisation": {
       "title": "Bainistigh gach duine san eagraíocht",
       "text": [

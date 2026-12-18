@@ -67,6 +67,8 @@ export const ProjectMemberRecordSchema = z.object({
   displayName: z.string().nullable(),
   email: z.string().nullable(),
   role: z.string(),
+  /** A guest from outside the team, in chosen projects only. */
+  guest: z.boolean().optional(),
 })
 export type ProjectMemberRecord = z.infer<typeof ProjectMemberRecordSchema>
 

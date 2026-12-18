@@ -21,7 +21,7 @@ export const registerAuthTenantHandoffRoute = (
   const base = browserHandoffDepsOf(deps)
   const handoffDeps = { ...base, rosterDeps: { ...base.rosterDeps, ...rosterDeps },
     directoryDeps: { ...base.directoryDeps, ...directoryDeps } }
-  app.post('/api/auth/tenant-handoff', async (request, reply) => {
+  app.post('/api/auth/tenant-handoff', { config: { guest: true } }, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     if (!deps.requireUserActor(actor, reply)) return reply

@@ -2,9 +2,12 @@ import { dispatchWorkflowV2 } from './pa-tools/workflow-authoring.js'
 import { dispatchFinanceNativeTool } from './finance-native-tools.js'
 import { dispatchTicketTool } from './ticket-tool-dispatch.js'
 import { dispatchFileTool } from './file-tool-dispatch.js'
-import { AGENT_PORTRAIT_CARD_TOOL, NESSIE_SUPPORT_REPORT_TOOL } from '@nessie/schemas'
+import {
+  AGENT_PORTRAIT_CARD_TOOL, NESSIE_HELP_TOOL, NESSIE_OPEN_PAGE_TOOL, NESSIE_SUPPORT_REPORT_TOOL,
+} from '@nessie/schemas'
 import { runAgentPortraitOfferTool } from './pa-tools/agent-portrait-offer.js'
 import { runNessieReportOfferTool } from './pa-tools/nessie-report-offer.js'
+import { runNessieHelpTool, runNessieOpenPageTool } from './pa-tools/nessie-help-tools.js'
 import { runScheduleMessageTool } from './schedule-message-tool.js'
 import {
   MEMBER_GUIDANCE_ADD_TOOL_ID, MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID,
@@ -86,6 +89,7 @@ import { TICKET_ACTIVITY_TOOL_RUNNERS } from './pa-tools/tickets.js'
 import { ticketWorkHostOutputRefusal, ticketWorkToolRefusal } from './execute/ticket-work-setup.js'
 import { PROJECT_STRUCTURE_TOOL_RUNNERS } from './pa-tools/provisioning-structure.js'
 import { REMINDER_TOOL_RUNNERS } from './pa-tools/check-back-in.js'
+import { WATCH_TOOL_RUNNERS } from './watch-tools.js'
 import { INTERNAL_EVENT_TOOL_RUNNERS } from './pa-tools/event-result-tool.js'
 import { CLIENTS_SERVICE_TOOL_RUNNERS } from './pa-tools/clients-service-result.js'
 import { NEWSLETTER_TOOL_RUNNERS } from './pa-tools/newsletter-tools.js'
@@ -183,12 +187,13 @@ const executeBuiltinToolUncorrected = async (
   if (sandboxedResult) return sandboxedResult
   // Ticket activity, team structure (the project and team a channel lives
   // inside, the read that turns their NAMES into ids, and what a project is
-  // made of), `check_back_in`, `event_result_submit`, the newsletter tools,
+  // made of), `check_back_in`, the arrival watches, `event_result_submit`, the newsletter tools,
   // `clients_service_result`, the Slack reads, the Google Drive, Docs,
   // Sheets and Slides tools, flight search and saving a web picture:
   // dispatched by table.
   const tableTool = [
-    TICKET_ACTIVITY_TOOL_RUNNERS, PROJECT_STRUCTURE_TOOL_RUNNERS, REMINDER_TOOL_RUNNERS, INTERNAL_EVENT_TOOL_RUNNERS,
+    TICKET_ACTIVITY_TOOL_RUNNERS, PROJECT_STRUCTURE_TOOL_RUNNERS, REMINDER_TOOL_RUNNERS, WATCH_TOOL_RUNNERS,
+    INTERNAL_EVENT_TOOL_RUNNERS,
     NEWSLETTER_TOOL_RUNNERS, CLIENTS_SERVICE_TOOL_RUNNERS, SLACK_TOOL_RUNNERS, GOOGLE_FILE_TOOL_RUNNERS,
     TRAVEL_TOOL_RUNNERS,
   ].find((table) => Object.hasOwn(table, toolName))?.[toolName]
@@ -203,6 +208,10 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runAgentPortraitOfferTool(context, args))
     case NESSIE_SUPPORT_REPORT_TOOL:
       return wrapTool(inputSummary, () => runNessieReportOfferTool(context, args))
+    case NESSIE_HELP_TOOL:
+      return wrapTool(inputSummary, () => runNessieHelpTool(args))
+    case NESSIE_OPEN_PAGE_TOOL:
+      return wrapTool(inputSummary, () => runNessieOpenPageTool(context, args))
     // Default-on for every agent that can talk, exactly like `card_post`: what
     // a viewer sees is decided per viewer by the card's own read, and the
     // handler bounds which conversations may be pointed at.

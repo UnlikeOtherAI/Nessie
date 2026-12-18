@@ -81,6 +81,21 @@
       "A mentett szöveg és a következő kézbesítés ellenőrzéséhez kérdezd meg: „mit ütemeztél be?”. Az ütemezések az ügynök triggerei között is megjelennek. Egy pontos üzenet szövegének módosításához kérd meg az ügynököt, hogy törölje, majd mentse el a cserét."
     ]
   },
+  "watches": {
+    "title": "Értesüljön, ha valami megérkezik",
+    "steps": [
+      "A <strong>Személyi asszisztenssel</strong> folytatott beszélgetésben kérje meg, hogy szóljon, ha valami megérkezik. Például: „Szóljon nekem, amikor a Montage válaszol a DDR5-mintákkal kapcsolatban, és fordítsa le angolra.”",
+      "Mondja meg, kitől érkezik, vagy melyik szálra válaszol. Asszisztense kitalálja a címet, egy teljes domaint, például @montage-tech.cn, az e-mail-szálat vagy a Slack-csatornát. Ha több fiókja van, megkérdezi, melyiket figyelje.",
+      "Asszisztense visszaigazolja a figyelést, és linket ad hozzá. Amikor megfelelő e-mail vagy Slack-üzenet érkezik, ugyanabban a beszélgetésben felébred, elolvassa az üzenetet, és elvégzi a kért feladatot. Ha az üzenet nem az, amire várt, nem szól semmit, és tovább figyel."
+    ],
+    "items": [
+      "<strong>Mit figyelhet</strong> — a Gmail-, Outlook- és IMAP-fiókokat, valamint a Slacket, amelyet a <strong>Csatlakoztatott fiókok</strong> alatt kapcsolt be. A Nessie-szobák és az ügyfélcsatornák egyelőre nem figyelhetők.",
+      "<strong>A többi üzenet nem kerül semmibe</strong> — a Nessie maga hasonlítja össze a fiókot, a szálat és a feladót. Asszisztense csak akkor fut, amikor megfelelő üzenet érkezik.",
+      "<strong>Mikor ér véget</strong> — miután asszisztense értesítette Önt a várt üzenetről, hacsak nem kéri, hogy minden üzenetről értesítsék. 30 nap után vagy a megadott időpontban is véget ér, legfeljebb 90 napig. Ha nem érkezett semmi, asszisztense ezt jelzi.",
+      "<strong>Figyelés</strong>, <strong>Megérkezett</strong>, <strong>Befejeződött</strong> — a figyelés állapota a trigger oldalán és asszisztense <strong>Triggerek</strong> lapján látszik. Kérdezze meg asszisztensét, mit figyel, vagy kérje meg, hogy állítson le egy figyelést.",
+      "Ha asszisztense már az Ön nevében olvassa egy fiók postaládáját, minden új e-mailről ott értesül, ezért nem hoz létre külön figyelést ahhoz a fiókhoz."
+    ]
+  },
   "manage": {
     "title": "Futtatás, szüneteltetés vagy javítás",
     "items": [

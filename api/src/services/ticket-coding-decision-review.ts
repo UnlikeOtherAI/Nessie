@@ -33,7 +33,7 @@ export async function ticketCodingDecisionCurrent(tx: Prisma.TransactionClient, 
     workId: writer.workId, generation: writer.generation, projectId: writer.projectId }
   if (mode === 'lock') await tx.$queryRaw`SELECT id FROM dev_ticket_coordination WHERE id = ${itemId}::uuid FOR UPDATE`
   const item = await tx.devTicketCoordination.findFirst({ where: { ...scope, id: itemId, kind: 'question',
-    runId: writer.lastRunId, status: 'human', verdict: { in: ['approval', 'secret', 'spend', 'scope'] } } })
+    runId: writer.lastRunId, status: 'human', verdict: { in: ['approval', 'secret', 'spend', 'scope', 'unknown'] } } })
   if (!item || !await tx.devTicketCoordination.count({ where: { ...scope, key: 'session', status: 'open' } })) return false
   const work = await tx.agentTicketWork.findFirst({ where: { id: writer.workId, status: 'active',
     endedAt: null, trigger: { enabled: true, status: 'active', agentId: writer.agentId } },

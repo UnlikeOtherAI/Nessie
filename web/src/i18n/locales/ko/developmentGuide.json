@@ -220,7 +220,7 @@
       "<strong>각 팀은 독립적입니다.</strong> 한 팀에 연결된 컴퓨터는 같은 사람이라도 다른 팀에는 절대 나타나지 않습니다.",
       "<strong>지켜보기는 아무것도 시작하지 않습니다.</strong> 세션을 열어 상태를 확인하세요. 컴퓨터가 응답하지 않으면 입력을 보내기 전에 다시 연결될 때까지 기다리세요. 세션에 <strong>닫기</strong>가 표시되고 세션을 끝내려면 사용하세요."
     ],
-    "more": "티켓, 머신, T3 Code를 확인하는 방법은 <dev>Dev</dev>를, Nessie Computer가 머신을 안전하게 지키는 방법은 <computers>Nessie Computer</computers>를 보세요. 설치는 <setup>Nessie Computer 설정하기</setup>를, 전체 그림은 <article>Nessie로 하는 소프트웨어 개발</article>을 읽어 보세요."
+    "more": "티켓, 머신, T3 Code를 확인하는 방법은 <dev>Dev</dev>를, Nessie Computer가 머신을 안전하게 지키는 방법은 <computers>Nessie Computer</computers>를 보세요. 설치는 <setup>Nessie Computer 설정하기</setup>를 보세요."
   },
   "figures": {
     "session": {

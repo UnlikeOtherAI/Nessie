@@ -129,7 +129,8 @@
     "cloneAgent": "Crea una copia di tua proprietà",
     "viewAgent": "Visualizza i dettagli dell’agente",
     "you": "tu",
-    "user": "utente"
+    "user": "utente",
+    "guest": "ospite"
   },
   "messageActions": {
     "copyLink": "Copia il link al messaggio",
@@ -1523,5 +1524,6 @@
       "note": "{{agent}} lo leggerà al prossimo passo · resta nel suo ragionamento",
       "notRead": "{{agent}} non l’ha letto"
     }
-  }
+  },
+  "guestAgentsNotice": "Gli agenti non rispondono ancora agli ospiti. Le persone in questa stanza vedono i tuoi messaggi."
 }

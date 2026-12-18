@@ -48,3 +48,25 @@ export const resolveUoaAssuranceReference = async (
   if (!resolver) throw new UoaAssuranceUnavailableError('UOA_ASSURANCE_CUSTODY_UNAVAILABLE')
   return resolver(scope, custody)
 }
+
+export type UoaCustodyCheck =
+  | { ok: true; reference: string | undefined }
+  | { ok: false; decision: { status: 'denied'; interactionRequired: true } | { status: 'unavailable' } }
+
+/**
+ * `resolveUoaAssuranceReference` as an admission decision: a refusal asks the
+ * person to sign in again, an outage is unavailable, anything else is a bug.
+ */
+export const checkUoaCustody = async (
+  scope: UoaAssuranceScope, resolver?: UoaAssuranceResolver, custody?: CustodyStore,
+): Promise<UoaCustodyCheck> => {
+  try {
+    return { ok: true, reference: await resolveUoaAssuranceReference(scope, resolver, custody) }
+  } catch (error) {
+    if (error instanceof UoaOrgRequestRejectedError) {
+      return { ok: false, decision: { status: 'denied', interactionRequired: true } }
+    }
+    if (error instanceof UoaOrgRequestUnavailableError) return { ok: false, decision: { status: 'unavailable' } }
+    throw error
+  }
+}

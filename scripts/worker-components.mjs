@@ -96,6 +96,7 @@ const EXACT_DB_TEST_OWNER = {
   'peer-mailbox-admission': 'db-comms',
   'personal-assistant-own-mail-disclosure': 'db-comms',
   'prepared-card-call': 'db-comms',
+  'nessie-open-page': 'db-comms',
   'nessie-support-loop': 'db-comms',
 
   // db-knowledge
@@ -115,6 +116,7 @@ const EXACT_DB_TEST_OWNER = {
 
   // db-boards
   'agent-design-proposal': 'db-boards',
+  'live-verification-recheck': 'db-boards',
   'personal-assistant-board-create': 'db-boards',
   'private-ticket-work': 'db-boards',
 
@@ -193,6 +195,7 @@ const EXACT_TOP_UNIT_TEST_OWNER = {
   'sales-lifecycle': 'unit-tools',
   'subscriber-email': 'unit-tools',
   'system-tool-feedback': 'unit-tools',
+  'nessie-help-tools': 'unit-tools',
   'nessie-support-report-offer': 'unit-tools',
   'task-set-search-dispatch': 'unit-tools',
   'web-discovery': 'unit-tools',

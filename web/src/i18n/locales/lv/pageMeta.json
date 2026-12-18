@@ -207,10 +207,15 @@
       "title": "Koplietojami dokumenti aģentu darbam",
       "summary": "Viena vieta komandas dokumentiem, spreadsheets un failiem, kur aģenti lasa un raksta līdzās jums saskaņā ar tiem pašiem piekļuves noteikumiem."
     },
-    "development": {
-      "navLabel": "Programmatūras izstrāde",
-      "title": "Programmatūras izstrāde ar CTO aģentu un saviem datoriem",
-      "summary": "Aģents raksta uzdevumus un izstrādā tos jūsu mašīnās caur T3 Code vai Nessie Computer, un Dev seko katram uzdevumam, vispirms tiem, kas gaida jūs."
+    "softwareFactory": {
+      "navLabel": "Software Factory",
+      "title": "Software Factory",
+      "summary": "CTO aģents un tā komanda pārņem aptuveni 90% no jūsu izstrādes komandas darba. Jūsu izstrādātāji veic radošo daļu un māca aģentiem, kā jūs vēlaties, lai lietas tiek darītas."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Software Factory",
+      "title": "Software Factory iestatīšana",
+      "summary": "Savienojiet projektu, uzdevumus, darbplūsmu, aģentus, modeļus un datorus tā, lai uzdevums noietu ceļu no piešķiršanas līdz pārbaudītai izlaidei un jūs to ceļā apstiprinātu."
     },
     "developmentGuide": {
       "navLabel": "Izstrāde",

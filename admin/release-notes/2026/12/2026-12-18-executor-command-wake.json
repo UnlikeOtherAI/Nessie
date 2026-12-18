@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Wake Nessie Computer commands immediately when queued and claimed",
+  "changes": [
+    "Nessie Computer commands, workspace promotions, and memory outcome reports now announce their queue topic immediately instead of waiting up to 60 seconds for the queue reconcile sweep.",
+    "Nessie now rings the paired computer's doorbell when an executor.command queue job enters processing, eliminating the extra 0-15 second wait before command pickup."
+  ]
+}

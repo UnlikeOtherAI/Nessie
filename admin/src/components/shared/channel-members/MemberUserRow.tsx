@@ -12,7 +12,10 @@ import { actionBtnClass, rowClass } from './styles'
 export type MemberUser = Pick<
   UserRecord,
   'id' | 'displayName' | 'email' | 'avatarAttachmentId' | 'avatarUrl'
->
+> & {
+  /** A guest from outside the team (docs/plans/2026-12-17-project-guests), so colleagues know who reads. */
+  guest?: boolean
+}
 
 type CurrentUserRowProps = {
   canRemove?: boolean
@@ -57,7 +60,7 @@ export const CurrentUserRow = ({
         {user.email}
       </div>
     </div>
-    <Pill radius="chip" size="sm">{t('members.user')}</Pill>
+    <Pill radius="chip" size="sm">{user.guest ? t('members.guest') : t('members.user')}</Pill>
     {canRemove && user.id !== currentUserId && (
       <ChannelActionButton nativeLabel={removeLabel} nativeIcon="remove"
         className={`${actionBtnClass} text-[color:var(--tx3)] hover:bg-[color:var(--danger-soft)] hover:text-[color:var(--danger-text)]`}

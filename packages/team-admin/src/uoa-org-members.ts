@@ -18,6 +18,7 @@ import {
 } from './uoa-org-request.js'
 import {
   delegatedSettings,
+  keepRosterRow,
   parseOrgMembers,
   parseUoaInvitations,
   parseUoaPaginationMeta,
@@ -61,6 +62,8 @@ export type UoaInvitationPage = {
 export type UoaMemberTeamAccess = {
   items: MemberTeamAccess[]
   permissions: { changeTeamAccess: boolean }
+  /** The member's organisation role; `guest` for a project guest. Absent from an older UOA. */
+  orgRole?: string
 }
 
 /**
@@ -109,7 +112,8 @@ export const listOrganisationMembers = async (
   )
   const permissions = asRecord(asRecord(payload)?.permissions)
   return {
-    items: [...parseOrgMembers(payload).values()],
+    // A guest of the organisation is on its UOA roster but is not one of its members.
+    items: [...parseOrgMembers(payload).values()].filter((item) => keepRosterRow(item.orgRole, query)),
     meta: parseUoaPaginationMeta(payload),
     permissions: {
       addMember: permissions?.addMember === true,
@@ -224,6 +228,7 @@ export const listOrganisationMemberTeamAccess = async (
     permissions: {
       changeTeamAccess: asRecord(body?.permissions)?.changeTeamAccess === true,
     },
+    ...(text(asRecord(body?.member)?.orgRole) ? { orgRole: text(asRecord(body?.member)?.orgRole)! } : {}),
   }
 }
 

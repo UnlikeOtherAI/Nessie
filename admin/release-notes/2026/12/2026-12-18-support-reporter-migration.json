@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Safely migrate Nessie Support reporter details",
+  "changes": [
+    "The upgrade finishes work on older servers before removing copied reporter details. Existing support reports and replies stay in place."
+  ]
+}

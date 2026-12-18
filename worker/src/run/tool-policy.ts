@@ -1,5 +1,18 @@
 import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, AGENT_HANDOFF_TOOL_ID, explicitGrantKey, type BuiltinToolDefinition } from '@nessie/runtime'
-import { isPersonalAssistantToolEligible, NESSIE_SUPPORT_REPORT_TOOL } from '@nessie/schemas'
+import {
+  isPersonalAssistantToolEligible, NESSIE_HELP_TOOL, NESSIE_OPEN_PAGE_TOOL, NESSIE_SUPPORT_REPORT_TOOL,
+} from '@nessie/schemas'
+
+/**
+ * What every agent can do for the team member it is talking to when Nessie
+ * itself is the question: look up how it works, take them to the page, and offer
+ * a report when it fails them. No policy or registry switch removes them; the
+ * run decides whether they are offered (`run-setup-toolset.ts`): never in a
+ * customer's conversation or with nobody there.
+ */
+export const HELPING_HAND_TOOL_IDS: ReadonlySet<string> = new Set([
+  NESSIE_HELP_TOOL, NESSIE_OPEN_PAGE_TOOL, NESSIE_SUPPORT_REPORT_TOOL,
+])
 
 type ToolPolicy = Record<string, boolean>
 
@@ -183,10 +196,7 @@ export const authorizeToolCall = (
     || options.agentSystemSlug || options.systemManaged)) return { allowed: false, reason: 'shared_agent_only' }
 
   const intrinsicSchedule = ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS.has(toolId)
-  // Every agent can offer a Nessie Support report, whatever its policy or the
-  // registry switches say. The run still decides whether to offer it (live
-  // requester, UOA's `inline_customer_support`, never a customer's conversation).
-  const intrinsicSupport = toolId === NESSIE_SUPPORT_REPORT_TOOL
+  const intrinsicSupport = HELPING_HAND_TOOL_IDS.has(toolId)
   if (!personalAssistantHolds && !intrinsicSchedule && !intrinsicSupport && hasPolicyDeny(agentToolPolicy, toolId)) {
     return { allowed: false, reason: 'agent_policy_denied' }
   }

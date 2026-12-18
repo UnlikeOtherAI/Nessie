@@ -148,7 +148,8 @@
       "Shënoni një verifikim kur puna e kalon atë. Çdo gjë ruhet ndërsa e ndryshoni."
     ],
     "after": [
-      "Verifikimet nuk e zhvendosin kurrë një biletë: mund ta zhvendosni te E kryer me verifikimet ende të pashënuara. Zgjedhja e një lidhjeje dokumenti e hap dokumentin te Dokumentet, ku një skedar mund të shkarkohet; një lidhje nuk i jep askujt qasje në një dokument që nuk mund ta hapte më parë."
+      "Verifikimet nuk e zhvendosin kurrë një biletë: mund ta zhvendosni te E kryer me verifikimet ende të pashënuara. Zgjedhja e një lidhjeje dokumenti e hap dokumentin te Dokumentet, ku një skedar mund të shkarkohet; një lidhje nuk i jep askujt qasje në një dokument që nuk mund ta hapte më parë.",
+      "Një rrjedhë pune është më e rreptë. Nuk mund ta zhvendosë një biletë te E kryer ndërsa një verifikim është i pashënuar, përveç nëse kjo është lejuar në rrjedhë me një arsye, e cila postohet te bileta. Verifikimet që kontrollojnë faqen live e mbajnë biletën jashtë E kryer për të gjithë, derisa të kalojnë."
     ]
   },
   "finish": {

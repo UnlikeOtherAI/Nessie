@@ -7,7 +7,8 @@ import { agentGrantDeps, issueAgentConnectionGrant, revokeAgentConnectionGrants,
 import type { RouteDeps } from '../routes/types.js'
 
 /** The grant settings this API instance owns, with the executor routes' own UOA transport. */
-export const executorOwnerGrantDeps = (deps: RouteDeps): AgentGrantDeps => ({
+export const executorOwnerGrantDeps = (deps: Pick<RouteDeps,
+  'encryptionKeyRing' | 'uoaAssuranceResolver' | 'config' | 'executorAuthorityTransport'>): AgentGrantDeps => ({
   ...agentGrantDeps({ encryptionKeyRing: deps.encryptionKeyRing, uoaAssuranceResolver: deps.uoaAssuranceResolver,
     config: deps.config ?? {} }),
   ...(deps.executorAuthorityTransport ? { request: deps.executorAuthorityTransport } : {}),
@@ -27,8 +28,8 @@ const custodyIdOf = (identity: unknown): string | null => {
  * the computer's own signed heartbeat is recent and revokes it once the computer is revoked or
  * removed; UOA rechecks the person's token epoch, role and team membership on every use.
  *
- * Best effort and never in the person's way: with no UOA settings or public URL, a UOA refusal or
- * an outage, the computer keeps the sign-in's proof and its deadline, and Confirm recovers it later.
+ * If delegation is unavailable the computer keeps the sign-in's proof and its deadline.
+ * The owner's next verified team session can retry the exchange for a recently active computer.
  * `replaces` names the owner identity the computer held before a Confirm; a grant there is revoked.
  */
 export const attachExecutorOwnerGrant = async (

@@ -148,7 +148,8 @@
       "Bocka av en kontroll när arbetet klarar den. Allt sparas när du ändrar det."
     ],
     "after": [
-      "Kontroller flyttar aldrig ett ärende: du kan flytta det till Klar med oavbockade kontroller. När du väljer en dokumentlänk öppnas dokumentet i Dokument, där en fil kan laddas ner. En länk ger ingen åtkomst till ett dokument som man inte kunde öppna tidigare."
+      "Kontroller flyttar aldrig ett ärende: du kan flytta det till Klar med oavbockade kontroller. När du väljer en dokumentlänk öppnas dokumentet i Dokument, där en fil kan laddas ner. En länk ger ingen åtkomst till ett dokument som man inte kunde öppna tidigare.",
+      "Ett arbetsflöde är strängare. Det kan inte flytta ett ärende till Klar medan en kontroll är obockad, om det inte har tillåtits i arbetsflödet med en motivering, som publiceras på ärendet. Kontroller som prövar den publicerade webbplatsen håller ärendet utanför Klar för alla tills de går igenom."
     ]
   },
   "finish": {

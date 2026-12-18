@@ -220,7 +220,7 @@
       "<strong>हर टीम अलग है।</strong> एक टीम से जुड़ा कंप्यूटर किसी दूसरी टीम में कभी नहीं दिखता, उसी व्यक्ति के लिए भी नहीं।",
       "<strong>Watching does not start anything.</strong> उसका स्टेटस जाँचने के लिए सेशन खोलें। कंप्यूटर जवाब न दे तो इनपुट भेजने से पहले उसके फिर कनेक्ट होने की प्रतीक्षा करें। सेशन में विकल्प हो और आप समाप्त करना चाहें तो <strong>Close</strong> इस्तेमाल करें।"
     ],
-    "more": "टिकट, मशीनें और T3 Code देखने के लिए <dev>Dev</dev> देखें। Nessie Computer मशीन को कैसे सुरक्षित रखता है, इसके लिए <computers>Nessie Computer</computers> देखें। इंस्टॉल करने के लिए <setup>Nessie Computer सेट करना</setup> देखें। पूरी तस्वीर के लिए <article>Nessie के साथ सॉफ़्टवेयर डेवलपमेंट</article> पढ़ें।"
+    "more": "टिकट, मशीनें और T3 Code देखने के लिए <dev>Dev</dev> देखें। Nessie Computer मशीन को कैसे सुरक्षित रखता है, इसके लिए <computers>Nessie Computer</computers> देखें। इंस्टॉल करने के लिए <setup>Nessie Computer सेट करना</setup> देखें।"
   },
   "figures": {
     "session": {

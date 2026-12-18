@@ -70,16 +70,18 @@ export const MEMORY_SAVE_TOOL_DEFINITION: BuiltinToolDefinition = {
   // confidence" label. The wording below answers both.
   description:
     'Save one durable lesson to your long-term memory so you need not rediscover it: a fact or decision '
-    + '(knowledge), the steps for doing something (procedure), or how the person asking wants to be treated '
-    + '(preference). Knowledge and procedures are filed under this conversation and are recalled for the '
-    + 'people who can read it; a preference is the asking person\'s own. '
+    + '(knowledge), the steps for doing something (procedure), or how the person asking wants to be answered or '
+    + 'worked with from now on (preference). Knowledge and procedures are filed under this conversation and are '
+    + 'recalled for the people who can read it; a preference is the asking person\'s own and opens each of your '
+    + 'later turns with them here. '
     + 'Save one lesson per memory, and open with the lesson itself in a sentence that makes sense alone: '
     + 'later runs first see only its opening words. Nessie already records who saved it, when and from which '
     + 'conversation, so leave out dates, team or agent ids and confidence labels. '
     + 'Save what will still be true and useful next time: the general rule, with one short example if it helps. '
     + 'Leave out the state of today\'s work, one-off exceptions, and case details that belong in the record '
     + 'or document. Say so when something is a guess or was seen only once. '
-    + 'A memory cannot be edited: to correct one, save the corrected lesson in full so it stands without the old one.',
+    + 'A memory cannot be edited: to correct one, save the corrected lesson in full with replaces set to its id, so it '
+    + 'stands without the old one. An exception or an addition replaces nothing.',
   parameters: {
     type: 'object',
     properties: {
@@ -90,6 +92,8 @@ export const MEMORY_SAVE_TOOL_DEFINITION: BuiltinToolDefinition = {
         enum: [...MEMORY_SAVE_KINDS],
         description: 'knowledge (default), procedure, template, example or preference.',
       },
+      replaces: { type: 'string',
+        description: 'The id of the one memory saved here that this corrects, changes or withdraws, so it no longer holds.' },
       teamPractice: {
         type: 'object', additionalProperties: false,
         description: 'Nominate privately for team review after this run (four per run). Only a reusable procedure, template or example. '

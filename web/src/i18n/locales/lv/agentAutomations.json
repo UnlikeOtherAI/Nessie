@@ -81,6 +81,21 @@
       "Lai pārbaudītu saglabāto tekstu un nākamo nosūtīšanas laiku, jautājiet “Ko tu esi ieplānojis?”. Grafiki ir redzami arī aģenta aktivizētājos. Lai mainītu precīzas ziņas formulējumu, lūdziet aģentam to atcelt un saglabāt aizstājēju."
     ]
   },
+  "watches": {
+    "title": "Saņemiet paziņojumu, kad kaut kas ir ieradies",
+    "steps": [
+      "Savā sarunā ar <strong>Personīgo asistentu</strong> lūdziet, lai jūs informē, kad kaut kas ieradīsies. Piemēram: “Pastāsti man, kad Montage atbildēs par DDR5 paraugiem, un pārtulko to angļu valodā.”",
+      "Pasakiet, no kā tas nāks vai uz kuru pavedienu tas atbild. Jūsu asistents noteiks adresi, visu domēnu, piemēram, @montage-tech.cn, e-pasta pavedienu vai Slack kanālu. Ja jums ir vairāk nekā viens konts, tas jautās, kuru uzraudzīt.",
+      "Jūsu asistents apstiprina uzraudzību un sniedz saiti uz to. Kad ienāk atbilstošs e-pasts vai Slack ziņa, tas tajā pašā sarunā atkal aktivizējas, izlasa ziņu un dara to, ko lūdzāt. Ja izrādās, ka tā nav ziņa, ko gaidījāt, tas neko neteic un turpina uzraudzīt."
+    ],
+    "items": [
+      "<strong>Ko tas var uzraudzīt</strong> — Gmail, Outlook un IMAP kontus un Slack, ko esat pievienojis sadaļā <strong>Pievienotie konti</strong>. Nessie telpas un klientu kanālus pagaidām uzraudzīt nevar.",
+      "<strong>Citas ziņas nemaksā neko</strong> — Nessie pati salīdzina kontu, pavedienu un sūtītāju. Jūsu asistents darbojas tikai tad, kad ienāk atbilstoša ziņa.",
+      "<strong>Kad tas beidzas</strong> — pēc tam, kad jūsu asistents ir par gaidīto ziņu paziņojis, ja vien neprasāt par katru ziņu paziņot. Tas beidzas arī pēc 30 dienām vai pēc jūsu norādītā laika, līdz 90 dienām. Ja nekas nav ienācis, jūsu asistents par to paziņo.",
+      "<strong>Tiek uzraudzīts</strong>, <strong>Ieradies</strong>, <strong>Beidzies</strong> — uzraudzības statuss tā trigera lapā un jūsu asistenta cilnē <strong>Trigeri</strong>. Jautājiet asistentam, ko tas uzrauga, vai lūdziet apturēt uzraudzību.",
+      "Ja jūsu asistents jau lasa konta iesūtni jūsu vārdā, tas uzzina par katru jaunu e-pastu tur, tāpēc šim kontam atsevišķu uzraudzību neveido."
+    ]
+  },
   "manage": {
     "title": "Palaidiet, pauzējiet vai labojiet trigeri",
     "items": [

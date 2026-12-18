@@ -148,7 +148,8 @@
       "Označite provjeru kad rad prolazi kroz nju. Sve se sprema čim to promijenite."
     ],
     "after": [
-      "Provjere nikad ne pomiču zadatak: možete ga premjestiti u Gotovo i kad su provjere neoznačene. Odabir poveznice na dokument otvara dokument u Dokumentima, gdje se datoteka može preuzeti; poveznica nikome ne daje pristup dokumentu koji prije nije mogao otvoriti."
+      "Provjere nikad ne pomiču zadatak: možete ga premjestiti u Gotovo i kad su provjere neoznačene. Odabir poveznice na dokument otvara dokument u Dokumentima, gdje se datoteka može preuzeti; poveznica nikome ne daje pristup dokumentu koji prije nije mogao otvoriti.",
+      "Tijek rada je strožiji. Ne može premjestiti zadatak u Gotovo dok je neka provjera neoznačena, osim ako je to dopušteno u tijeku rada uz razlog, koji se objavljuje na zadatku. Provjere stranice uživo drže zadatak izvan Gotovo za sve dok ne prođu."
     ]
   },
   "finish": {

@@ -44,7 +44,8 @@
     "help": {
       "title": "Poiščite pomoč ali pošljite povratne informacije",
       "text": [
-        "V <docs>dokumentih Nessie</docs> poiščite korake za opravilo. Če želite prijaviti težavo ali predlagati izboljšavo, odprite meni računa in izberite <strong>Pošlji povratne informacije</strong>. V telefonu meni računa poiščite na vrhu <strong>Kanalov</strong>."
+        "V <docs>dokumentih Nessie</docs> poiščite korake za opravilo. Če želite prijaviti težavo ali predlagati izboljšavo, odprite meni računa in izberite <strong>Pošlji povratne informacije</strong>. V telefonu meni računa poiščite na vrhu <strong>Kanalov</strong>.",
+        "Vprašate lahko tudi katerega koli agenta s svojimi besedami, na primer »Kako dodam sodelavca?«. Korake poišče v tej dokumentaciji in doda povezavo do strani. Recite »Pelji me tja« in stran vam odpre."
       ]
     }
   }

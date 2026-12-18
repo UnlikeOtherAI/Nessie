@@ -62,8 +62,8 @@
         "crm": {
           "label": "CRM in komunikacijski kanali"
         },
-        "development": {
-          "label": "Razvoj programske opreme"
+        "softwareFactory": {
+          "label": "Programska tovarna"
         },
         "projectManagement": {
           "label": "Vodenje projektov"
@@ -143,7 +143,7 @@
       "title": "Rešitve",
       "sales": "Prodajni oddelek",
       "crm": "CRM in komunikacijski kanali",
-      "development": "Razvoj programske opreme",
+      "softwareFactory": "Programska tovarna",
       "projectManagement": "Vodenje projektov",
       "localAi": "Lastni modeli UI",
       "marketing": "Družbena omrežja in kampanje",
@@ -203,5 +203,6 @@
     "title": "Te strani tukaj ni.",
     "lede": "Naslov se je morda spremenil ali pa nikoli ni obstajal. Tu so strani, ki obstajajo.",
     "home": "Domača stran"
-  }
+  },
+  "softwareFactoryLink": "To je del <factory>programske tovarne</factory>, kjer projekti, naloge, delovni tokovi, agenti, modeli in računalniki delajo skupaj."
 }

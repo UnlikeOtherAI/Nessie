@@ -20,7 +20,9 @@ Design and mock-up: [docs/plans/2026-12-17-nessie-support.md](../plans/2026-12-1
 
 - **Every agent's prompt carries one line** (`NESSIE_SUPPORT_REPORT_INSTRUCTION`
   in `agent-behavior-prompt.ts`): when Nessie itself seriously fails someone,
-  fix it or give a way round it first, then call `nessie_report_offer` once.
+  look for a fix or a way round it, then call `nessie_report_offer` once in the
+  same turn, whether or not one was found. Lost work the agent cannot bring back
+  is the case that most needs the report.
   The line names the tool rather than depending on it, so the shared prompt
   stays the same for runs that do not hold the tool. Whether to offer is the
   model's judgement, never a keyword match.
@@ -29,7 +31,7 @@ Design and mock-up: [docs/plans/2026-12-17-nessie-support.md](../plans/2026-12-1
   (`tool-policy.ts`, `tool-catalog-adapter.ts`). Each run then decides
   (`run-setup-toolset.ts`): only a run with a live requester, never a Clients
   reply, website chat or Clients service run, and only with both switches on.
-  A run that holds it has it loaded from the start (`agent-loop.ts`), so the
+  A run that holds it has it loaded from the start (`startup-tools.ts`), so the
   model never has to search the catalogue for it.
 - **The card** (`worker/src/run/pa-tools/nessie-report-offer.ts`) is
   server-built: the question, a text field and **Send** / **Not now**. Its only
@@ -48,9 +50,8 @@ Neither press wakes the agent.
   direct message in that team (`nessie-support-home.ts`, key
   `nsupport:<org>:<user>:<team>`), posts their edited report there as their own
   message, writes a `Feedback` row (`source: agent`, team, card, provenance),
-  queues the relay job and resolves the card with `outcome: sent`. The
-  reporter's current name and email are read from UnlikeOtherAuthenticator with
-  their session and travel only in the relay job's payload.
+  queues the message reference and diagnostics for relay, and resolves the card
+  with `outcome: sent`.
 - Only a person's own session sends a report; a program acting for them is
   refused at the route.
 
@@ -70,15 +71,14 @@ that conversation sees only the reporter's name and whether it was reported.
   reporter writes in the direct message (`message-create.ts` queues one per
   message) is filed by `intakeNessieSupportMessage` on the support team's
   `nessie` Clients channel, created on first use with `audience: team`. One
-  stream per reporter per team; one contact per person, keyed by their UOA
-  subject and listed under their email (the identity's `handle`), never the
-  key. A resolved conversation is followed by a new one; the direct message
+  stream per reporter per team; one contact reference per person, keyed by their
+  UOA subject or local account ID. A resolved conversation is followed by a new one; the direct message
   keeps the whole history.
-- **Reporter facts** (`CommsNessieSupportLink`): name, email, team, company and
-  what came with the newest report, shown beside the conversation in the Inbox
-  (the device as "Chrome on Windows PC", its user agent on hover).
-  This is our own customer data about people who wrote to us; Nessie's product
-  tables for the reporter's own team still hold only the UOA reference.
+- **Reporter facts:** `CommsNessieSupportLink` holds the reporter and team
+  references and the newest report's diagnostics. After admitting a support
+  conversation, the Inbox reads the named person's current display fields
+  from UnlikeOtherAuthenticator's source-team roster. Local installs read the
+  original local account. Support can still reply when that lookup is unavailable.
 - **Replies** (`comms-nessie-support-reply.ts`, `api/src/services/comms/nessie-support-reply.ts`):
   a person on the support team answers from the Inbox; the composer names the
   reporter, not their email, because the answer is not an email. It is posted
@@ -94,8 +94,9 @@ that conversation sees only the reporter's name and whether it was reported.
   Nessie Support; until then reports wait in the Inbox.
 - **CRM** (`worker/src/control/nessie-support-crm-capture.ts`): the reporter
   becomes a person in the support team's CRM, written as the support person who
-  first answered them, because Nessie never writes to a CRM as nobody. Found by
-  email or created with `source: internal` (where the CRM's schema has that
+  first answered them, because Nessie never writes to a CRM as nobody. The
+  capture uses the reporter's live email, then finds the CRM contact or creates
+  it with `source: internal` (where the CRM's schema has that
   choice), a note naming their team and company, a message activity, the
   **Nessie customers** list (marketing consent required) and their Inbox
   contact linked to the record.

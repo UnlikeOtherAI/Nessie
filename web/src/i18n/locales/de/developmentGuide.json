@@ -220,7 +220,7 @@
       "<strong>Jedes Team steht für sich.</strong> Ein Computer, der mit einem Team verbunden ist, erscheint nie in einem anderen, auch nicht für dieselbe Person.",
       "<strong>Das Beobachten startet nichts.</strong> Öffnen Sie die Sitzung, um ihren Status zu prüfen. Wenn der Computer nicht antwortet, warten Sie, bis er wieder verbunden ist, bevor Sie Eingaben senden. Wählen Sie <strong>Schließen</strong>, falls die Sitzung diese Option anbietet und Sie sie beenden möchten."
     ],
-    "more": "Wie Sie Tickets verfolgen und mit Rechnern und T3 Code arbeiten, lesen Sie unter <dev>Dev</dev>. Wie Nessie Computer einen Rechner sicher hält, lesen Sie unter <computers>Nessie Computer</computers>. Zur Installation siehe <setup>Nessie Computer einrichten</setup>. Den größeren Zusammenhang beschreibt <article>Softwareentwicklung mit Nessie</article>."
+    "more": "Wie Sie Tickets verfolgen und mit Rechnern und T3 Code arbeiten, lesen Sie unter <dev>Dev</dev>. Wie Nessie Computer einen Rechner sicher hält, lesen Sie unter <computers>Nessie Computer</computers>. Zur Installation siehe <setup>Nessie Computer einrichten</setup>."
   },
   "figures": {
     "session": {

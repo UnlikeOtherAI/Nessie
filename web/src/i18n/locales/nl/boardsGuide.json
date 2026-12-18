@@ -148,7 +148,8 @@
       "Vink een controle af wanneer het werk eraan voldoet. Alles wordt opgeslagen terwijl je het wijzigt."
     ],
     "after": [
-      "Controles verplaatsen nooit een ticket: je kunt een ticket naar Klaar verplaatsen terwijl de controles nog niet zijn afgevinkt. Een documentlink kiezen opent het document in Documenten, waar een bestand kan worden gedownload; een link geeft niemand toegang tot een document dat hij of zij daarvoor niet kon openen."
+      "Controles verplaatsen nooit een ticket: je kunt een ticket naar Klaar verplaatsen terwijl de controles nog niet zijn afgevinkt. Een documentlink kiezen opent het document in Documenten, waar een bestand kan worden gedownload; een link geeft niemand toegang tot een document dat hij of zij daarvoor niet kon openen.",
+      "Een workflow is strenger. Hij kan een ticket niet naar Klaar verplaatsen zolang een controle niet is afgevinkt, tenzij dat in de workflow is toegestaan met een reden, die op het ticket wordt geplaatst. Controles die de live-site toetsen houden het ticket voor iedereen uit Klaar, totdat ze slagen."
     ]
   },
   "finish": {

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
+import { claimDevThreadChecks } from '../../src/control/dev-thread-requests.js'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { linkedThreadLog } from '@nessie/mcp-manage'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
@@ -24,6 +26,136 @@ async function readyWriter(parent: Parent, seed: TicketWorkSeed) {
 }
 
 export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  it('waits for delegated work and the complete page, then reports one end for the exact run', async () => {
+    const { ctx, seed } = fixture()
+    const f = await readyWriter(ctx, seed)
+    const before = await f.wakes()
+    const run = f.remote.latest
+    f.finish()
+    f.remote.background = true
+    await f.check()
+    const link = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
+    assert.equal(link.state, 'working')
+    f.remote.background = false
+    f.remote.blocked = true
+    await f.check()
+    f.remote.blocked = false
+    f.remote.hasMore = true
+    f.remote.position = 3
+    await f.check()
+    f.remote.hasMore = false
+    f.remote.latest = randomUUID()
+    await f.check()
+    assert.equal(await f.wakes(), before)
+    assert.equal((await f.query()).some(row => row.kind === 'turn' && row.runId === run), false)
+    f.remote.latest = run
+    await Promise.all([f.check(), f.check()])
+    f.remote.archived = true
+    await f.check()
+    assert.equal(await f.wakes(), before + 1)
+    assert.equal(f.classificationInputs.length, 0)
+  })
+
+  it('queues one review in the real ticket thread and stops polling a finished writer until new instructions', async () => {
+    const { ctx, seed } = fixture()
+    const f = await readyWriter(ctx, seed)
+    const real = () => f.check(localFixtureAdmission(f.prisma), true)
+    const pending = () => f.prisma.runThreadPendingMessage.findMany({ where: { threadId: f.work.threadId },
+      select: { message: { select: { content: true } } } })
+    await real()
+    f.finish()
+    f.remote.background = true
+    await real()
+    assert.equal((await pending()).length, 0)
+    f.remote.background = false
+    await real()
+    await real()
+    const rows = await pending()
+    assert.equal(rows.length, 1)
+    assert.match(rows[0]!.message.content, /Check the evidence against the ticket/)
+    const claim = () => claimDevThreadChecks(f.prisma, new Date(), f.work.id)
+    assert.equal((await claim()).length, 0)
+    await f.send('Repair the failing test in the same branch.')
+    assert.equal((await claim()).length, 1)
+  })
+
+  it('checks a quiet writer once and rearms only after real progress', async () => {
+    const { ctx, seed } = fixture()
+    const f = await readyWriter(ctx, seed)
+    const before = await f.wakes()
+    const check = () => f.check(localFixtureAdmission(f.prisma))
+    const age = () => f.prisma.$executeRaw`UPDATE workflow_progress_cursors
+      SET checked_at = NOW() - INTERVAL '16 minutes' WHERE writer_id = ${f.sessionId}::uuid`
+    f.remote.updatedAt = new Date(Date.now() - 3600_000).toISOString()
+    f.remote.position = 3
+    await check()
+    await check()
+    assert.equal(await age(), 1)
+    f.remote.position = 4
+    await check()
+    assert.equal(await f.wakes(), before)
+    assert.equal(await age(), 1)
+    await Promise.all([check(), check()])
+    await check()
+    assert.equal(await f.wakes(), before + 1)
+    f.remote.position = 5
+    await check()
+    await age()
+    f.remote.background = true
+    await check()
+    assert.equal(await age(), 0)
+    f.remote.background = false
+    await check()
+    assert.equal(await f.wakes(), before + 1)
+    await age()
+    await check()
+    assert.equal(await f.wakes(), before + 2)
+    assert.equal(f.classificationInputs.length, 0)
+  })
+
+  it('hands an unanswered technical question to the ticket owner without sending an answer or waking again', async () => {
+    const { ctx, seed } = fixture()
+    const f = await readyWriter(ctx, seed)
+    const before = await f.wakes()
+    f.remote.question = 'Kterou variantu mám použít?'
+    await f.check()
+    const question = (await f.query()).find(row => row.requestId === f.questionKey(f.remote.question!))
+    assert.ok(question)
+    await f.tool({ action: 'question', itemId: question.id })
+    await f.tool({ action: 'escalate', itemId: question.id })
+    await f.check()
+    await f.check()
+    const item = (await f.query()).find(row => row.id === question.id)
+    assert.ok(item?.approvalId)
+    assert.equal(item.status, 'human')
+    assert.equal(item.verdict, 'scope')
+    await assert.rejects(f.tool({ action: 'decide', itemId: item.id, answers: { q: 'A' } }), /not an eligible/)
+    assert.equal(f.sentAnswers.size, 0)
+    assert.equal(f.classificationInputs.length, 1)
+    assert.equal(await f.wakes(), before + 1)
+  })
+
+  it('routes a second failed classification to a person and stops retrying', async () => {
+    const { ctx, seed } = fixture()
+    const f = await readyWriter(ctx, seed)
+    const before = await f.wakes()
+    f.remote.question = 'What should I do here?'
+    f.remote.classification = 'error'
+    await f.check()
+    const item = (await f.query()).find(row => row.requestId === f.questionKey(f.remote.question!))
+    assert.ok(item?.leaseUntil)
+    await f.check()
+    assert.equal(f.classificationInputs.length, 1)
+    await f.prisma.devTicketCoordination.update({ where: { id: item.id }, data: { leaseUntil: new Date(0) } })
+    await f.check()
+    await f.check()
+    const current = (await f.query()).find(row => row.id === item.id)
+    assert.equal(current?.status, 'human')
+    assert.ok(current?.approvalId)
+    assert.equal(f.classificationInputs.length, 2)
+    assert.equal(await f.wakes(), before)
+  })
+
   it('requires the independent verdict before exposing or answering a writer request', async () => {
     const { ctx, seed } = fixture()
     const f = await readyWriter(ctx, seed)
@@ -180,7 +312,10 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     await f.check()
     const question = (await f.query()).find(row => row.requestId === f.questionKey(f.remote.question!))
     assert.ok(question)
-    await f.tool({ action: 'decide', itemId: question.id, answers: { q: 'Use the ticket name.' } })
+    const decision = { action: 'decide', itemId: question.id, answers: { q: 'Use the ticket name.' } }
+    await assert.rejects(f.tool(decision), /Read the pending question/)
+    await f.tool({ action: 'question', itemId: question.id })
+    await f.tool(decision)
     await f.prisma.devTicketCoordination.update({ where: { id: question.id }, data: { status: 'sending' } })
     const claimed = (await f.query()).find(row => row.id === question.id)
     await f.prisma.devTicketWriter.update({ where: { id: f.sessionId },
@@ -191,6 +326,8 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     assert.equal((await f.query()).find(row => row.id === question.id)?.status, 'closed')
     assert.equal((await readWriter(f.prisma, f.sessionId))?.pendingTurn, null)
     assert.equal(f.sentAnswers.size, 0)
+    await assert.rejects(f.send('Continue with the approved brief'), /current sources cannot be shared/)
+    f.ctx.consumedSources = createConsumedSourceSink()
     await f.send('Continue with the approved brief')
     await f.check()
     assert.equal(f.messages.size, 3)

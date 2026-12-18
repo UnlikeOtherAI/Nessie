@@ -7,7 +7,7 @@ import { UoaRosterIdentityError } from './uoa-org-roster.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { LivePersonDisplayResolver } from './live-person-display.js'
 import { hasNameQuery, matchNamedRows } from './name-search.js'
-import { mapProjectRecord, projectCountsInclude, type ProjectViewer } from './project-structure.js'
+import { mapProjectRecord, projectCountsInclude, projectViewerScope, type ProjectViewer } from './project-structure.js'
 
 type DirectoryDisplay = { personDisplays?: LivePersonDisplayResolver; uoaIdentity?: UoaSessionIdentity }
 type DirectoryOptions = { includeProtectedMatches?: boolean; limit?: number; query?: string } & DirectoryDisplay
@@ -39,7 +39,7 @@ const directoryWhere = (
         ],
       }),
   AND: [
-    projectInTeamWhere(viewer.teamId),
+    projectInTeamWhere(projectViewerScope(viewer)),
     ...(options.ids ? [{ id: { in: [...options.ids] } }] : []),
   ],
 })
@@ -185,8 +185,10 @@ const hydrateDirectory = async (
   const userIds = [...new Set(entries.flatMap(entry => entry.members.map(member => member.userId)))]
   if (!userIds.length) return entries
   if (!display.personDisplays) throw new UoaRosterIdentityError('The application identity display reader is unavailable.')
-  const people = await display.personDisplays.resolve(prisma,{organizationId:viewer.organizationId,
-    teamId:viewer.teamId,userIds,identity:display.uoaIdentity})
+  // A guest's names come from their projects' team, read as Nessie (`LivePersonDisplayInput.asProduct`).
+  const people = await display.personDisplays.resolve(prisma, { organizationId: viewer.organizationId,
+    teamId: viewer.reach?.teamId ?? viewer.teamId, userIds, identity: display.uoaIdentity,
+    ...(viewer.reach ? { asProduct: true } : {}) })
   const byId = new Map(people.map(person => [person.userId,person]))
   return entries.map(entry => ({...entry,members:entry.members.map(member => ({...member,
     displayName:byId.get(member.userId)?.displayName ?? null,

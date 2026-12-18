@@ -69,7 +69,7 @@ test('the site is organised into five areas, each led by its own page', () => {
     solutionAreas.map((area) => [area.key, area.items[0].href]),
     [
       ['sales', '/new-business'],
-      ['development', '/development'],
+      ['development', '/software-factory'],
       ['marketing', '/marketing'],
       ['communication', '/communication'],
       ['support', '/support'],

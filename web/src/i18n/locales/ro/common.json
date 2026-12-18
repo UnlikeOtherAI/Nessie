@@ -65,8 +65,8 @@
         "teamFinance": {
           "label": "Finanțele echipei"
         },
-        "development": {
-          "label": "Dezvoltare software"
+        "softwareFactory": {
+          "label": "Fabrica de software"
         },
         "projectManagement": {
           "label": "Managementul proiectelor"
@@ -144,7 +144,7 @@
       "sales": "Departamentul de vânzări",
       "crm": "CRM și canale de comunicare cu clienții",
       "teamFinance": "Finanțele echipei",
-      "development": "Dezvoltare software",
+      "softwareFactory": "Fabrica de software",
       "projectManagement": "Managementul proiectelor",
       "localAi": "Modele AI proprii",
       "marketing": "Rețele sociale și campanii",
@@ -203,5 +203,6 @@
     "title": "Pagina aceasta nu este aici.",
     "lede": "Adresa s-ar putea să fi fost schimbată sau s-ar putea să nu fi existat niciodată. Iată paginile care există.",
     "home": "Pagina de pornire"
-  }
+  },
+  "softwareFactoryLink": "Aceasta este o parte a unei <factory>Fabrici de software</factory>, unde proiectele, tichetele, fluxurile de lucru, agenții, modelele și computerele lucrează împreună."
 }

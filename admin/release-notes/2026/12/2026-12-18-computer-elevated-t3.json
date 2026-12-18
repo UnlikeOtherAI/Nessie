@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Coding sessions appear for more computers",
+  "changes": [
+    "Nessie Computer 1.1.30 lists T3 Code sessions on Windows when T3 Code runs as administrator.",
+    "Coding sessions now work on a computer you add to a second team. They start working after the update.",
+    "Nessie Computer 1.1.30 is also available for Debian, Ubuntu and Fedora."
+  ]
+}

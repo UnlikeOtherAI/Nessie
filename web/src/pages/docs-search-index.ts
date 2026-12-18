@@ -3,7 +3,11 @@
 // (`scripts/prerender.mjs`); this only reads it.
 
 export type SearchSection = { id: string | null; heading: string; text: string }
-export type SearchPage = { kind: 'docs' | 'article'; path: string; sections: SearchSection[]; title: string }
+export type SearchPage = {
+  kind: 'docs' | 'article'; path: string; sections: SearchSection[]; title: string
+  /** This edition's address, for a reader outside the site (an agent's `nessie_help`). */
+  address?: string
+}
 export type SearchIndex = { pages: SearchPage[] }
 
 export type SearchResult = { key: string; heading: string | null; snippet: string; title: string; to: string }

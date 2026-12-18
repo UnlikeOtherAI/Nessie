@@ -94,6 +94,22 @@
         "Osoby dołączają jako członkowie wybranych zespołów. Istniejący członkowie, którzy pasują, są dodawane w tle, gdy włączasz to. Wstrzymanie reguły zatrzymuje dodawanie nowych osób. Osoby, które już dołączyły, zachowują dostęp."
       ]
     },
+    "guests": {
+      "title": "Zaproś gościa do wybranych projektów",
+      "text": [
+        "Gość to osoba spoza zespołu, na przykład klient lub wykonawca, która pracuje z Tobą tylko w wybranych projektach. W nich jest pełnoprawnym członkiem: pracuje na tablicach i zgłoszeniach, pisze zapisane tam dokumenty i publikuje w kanałach projektu. Niczego innego w zespole nie widzi. Gość zajmuje płatne miejsce, tak jak każdy członek."
+      ],
+      "steps": [
+        "Otwórz projekt, potem <strong>Ustawienia</strong> → <strong>Osoby</strong>, i naciśnij <strong>Zaproś gościa</strong>. Albo w <strong>Administracja</strong> → <strong>Osoby</strong> naciśnij <strong>Zaproś osoby</strong> i wybierz <strong>Zaproś gościa</strong>.",
+        "Wpisz jego adres e-mail i, jeśli chcesz, imię.",
+        "Zaznacz projekty, w których będzie pracować, i naciśnij <strong>Wyślij zaproszenie</strong>."
+      ],
+      "after": [
+        "Gość widzi otwarte kanały projektu i prywatne kanały, do których zostanie dodany. Aby coś przed nim ukryć, ustaw kanał lub przestrzeń dokumentów jako prywatne i go nie dodawaj.",
+        "Aby zmienić projekty gościa lub go usunąć, otwórz <strong>Administracja</strong> → <strong>Osoby</strong> → <strong>Goście</strong>. Usunięcie gościa od razu kończy jego dostęp i zwalnia miejsce.",
+        "Gości mogą zapraszać tylko właściciele i administratorzy zespołu, i tylko do projektów, w których sami są, albo do projektów publicznych. Zespoły rodzinne nie mogą mieć gości."
+      ]
+    },
     "organisation": {
       "title": "Zarządzaj wszystkimi w organizacji",
       "text": [

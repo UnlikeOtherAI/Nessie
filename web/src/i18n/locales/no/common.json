@@ -62,8 +62,8 @@
         "crm": {
           "label": "CRM og kundekanaler"
         },
-        "development": {
-          "label": "Programvareutvikling"
+        "softwareFactory": {
+          "label": "Softwarefabrikk"
         },
         "projectManagement": {
           "label": "Prosjektstyring"
@@ -143,7 +143,7 @@
       "title": "Løsninger",
       "sales": "Salgsavdeling",
       "crm": "CRM og kundekanaler",
-      "development": "Programvareutvikling",
+      "softwareFactory": "Softwarefabrikk",
       "projectManagement": "Prosjektstyring",
       "localAi": "Egne KI-modeller",
       "marketing": "Sosiale medier og kampanjer",
@@ -203,5 +203,6 @@
     "title": "Siden finnes ikke her.",
     "lede": "Adressen kan ha endret seg, eller den har kanskje aldri eksistert. Dette er sidene som finnes.",
     "home": "Forsiden"
-  }
+  },
+  "softwareFactoryLink": "Dette er én del av en <factory>softwarefabrikk</factory>, der prosjekter, saker, arbeidsflyter, agenter, modeller og datamaskiner fungerer sammen."
 }

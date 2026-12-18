@@ -94,6 +94,22 @@
         "Ľudia sa pripoja ako členovia vybraných tímov. Existujúci zhodní členovia sa po zapnutí pridajú na pozadí. Pozastavenie pravidla zastaví pridávanie nových ľudí. Ľudia, ktorí sa už pripojili, si prístup ponechajú."
       ]
     },
+    "guests": {
+      "title": "Pozvať hosťa do vybraných projektov",
+      "text": [
+        "Hosť je niekto mimo tímu, napríklad klient alebo dodávateľ, kto s vami pracuje len vo vybraných projektoch. V nich je plnohodnotným členom: pracuje na nástenkách a úlohách, píše dokumenty, ktoré tam patria, a píše do kanálov projektu. Nič iné v tíme nevidí. Hosť zaberá platené miesto ako každý člen."
+      ],
+      "steps": [
+        "Otvorte projekt, potom <strong>Nastavenia</strong> → <strong>Ľudia</strong>, a stlačte <strong>Pozvať hosťa</strong>. Alebo v <strong>Admin</strong> → <strong>Ľudia</strong> stlačte <strong>Pozvať ľudí</strong> a zvoľte <strong>Pozvať hosťa</strong>.",
+        "Zadajte jeho e-mailovú adresu a prípadne meno.",
+        "Označte projekty, v ktorých bude pracovať, a stlačte <strong>Odoslať pozvánku</strong>."
+      ],
+      "after": [
+        "Hosť vidí otvorené kanály projektu a súkromné kanály, do ktorých ho pridáte. Ak pred ním chcete niečo skryť, nastavte kanál alebo priestor dokumentov ako súkromný a nepridávajte ho.",
+        "Projekty hosťa zmeníte alebo hosťa odoberiete v <strong>Admin</strong> → <strong>Ľudia</strong> → <strong>Hostia</strong>. Odobratím hosťa sa jeho prístup okamžite skončí a miesto sa uvoľní.",
+        "Hostí môžu pozývať len vlastníci a správcovia tímu, a to len do projektov, v ktorých sú sami, alebo do verejných. Rodinné tímy nemôžu mať hostí."
+      ]
+    },
     "organisation": {
       "title": "Spravujte všetkých v organizácii",
       "text": [
