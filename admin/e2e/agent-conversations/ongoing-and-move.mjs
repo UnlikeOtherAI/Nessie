@@ -150,8 +150,17 @@ export const exerciseOngoing = async ({ fixture, gallery, goto, screenshots, see
       snapshot: (step) => shot(page, screenshots, 'ongoing-classic', `${viewport}-${step}`),
     })
     const count = await chats.count()
-    await list.getByTestId('agent-conversation-list-more').click()
-    await chats.nth(count).waitFor()
+    const [older] = await Promise.all([
+      page.waitForResponse(response => {
+        const url = new URL(response.url())
+        return response.request().method() === 'GET' && url.pathname === `/api/v1/agents/${fixture.agent.id}/conversations`
+          && url.searchParams.has('cursor')
+      }, { timeout: 60_000 }),
+      list.getByTestId('agent-conversation-list-more').click(),
+    ])
+    assert.equal(older.status(), 200)
+    assert.ok((await older.json()).data.length > 0, 'Show more loads another page of chats')
+    await chats.nth(count).waitFor({ timeout: 60_000 })
     assert.equal(await section.getByTestId('agent-conversation-column-row').count(), ONGOING_COUNT)
     assert.equal(await chats.filter({ hasText: 'Status check' }).count(), 0)
     for (const kind of ['tickets', 'documents']) {
