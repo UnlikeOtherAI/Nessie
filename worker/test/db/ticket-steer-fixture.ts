@@ -265,7 +265,7 @@ export const waitForCardLockWaiters = async (prisma: PrismaClient, workId: strin
       FROM pg_locks l, (SELECT hashtextextended(${`ticket-work-card:${workId}`}, 0) AS k) h
       WHERE l.locktype = 'advisory' AND NOT l.granted AND l.objsubid = 1
         AND l.database = (SELECT oid FROM pg_database WHERE datname = current_database())
-        AND l.classid::bigint = ((h.k >> 32) & 4294967295) AND l.objid::bigint = (h.k & 4294967295)`)
+        AND l.classid = ((h.k >> 32) & 4294967295)::oid AND l.objid = (h.k & 4294967295)::oid`)
     if ((row?.waiting ?? 0) >= waiters) return
     if (Date.now() > deadline) throw new Error(`no ${waiters} session(s) waited for the card's lock`)
     await new Promise((resolve) => setTimeout(resolve, 25))
