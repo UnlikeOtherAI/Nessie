@@ -91,11 +91,12 @@ databaseTest('a DM\'s person reads what they set up there, in the list and on th
 
   // A global agent's home with the person, in this team and in the other one.
   const designer = await prisma.agent.create({ data: { name: 'Designer', role: 'assistant',
-    organizationId: organization.id, systemManaged: true, surfacePolicy: 'dm_only' } })
+    organizationId: organization.id, systemManaged: true, surfacePolicy: 'dm_only',
+    delegationMode: 'act_as_requesting_user' } })
   const homeIn = async (teamId: string, projectId: string) => {
     const home = await prisma.channel.create({ data: { label: 'designer',
       slug: `designer-${randomUUID().slice(0, 8)}`, type: 'dm', organizationId: organization.id, projectId, teamId,
-      systemChannelType: 'system_agent', dmKey: globalAgentHomeKey({ organizationId: organization.id,
+      visibility: 'private', systemChannelType: 'system_agent', dmKey: globalAgentHomeKey({ organizationId: organization.id,
         slug: 'designer', teamId, userId: person!.id }) } })
     await prisma.channelMember.create({ data: { channelId: home.id, userId: person!.id } })
     await prisma.agentBinding.create({ data: { agentId: designer.id, channelId: home.id } })

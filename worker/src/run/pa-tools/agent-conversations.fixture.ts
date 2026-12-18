@@ -45,10 +45,13 @@ type FixtureOptions = {
  * The "spoken" probe of a conversation list (`spokenThreadIds`): every thread
  * asked was spoken in. Null for any other statement, so a test answers it.
  */
-export const answerSpoken = (query: { sql?: string; strings?: string[]; values?: unknown[] }) =>
-  (query.sql ?? query.strings?.join('') ?? '').includes('unnest(')
+export const answerSpoken = (query: { sql?: string; strings?: string[]; values?: unknown[] }) => {
+  const sql = query.sql ?? query.strings?.join('') ?? ''
+  // The list's activity aggregate unnests its threads too, one value for each.
+  return sql.includes('unnest(') && !sql.includes('AS last_message_at')
     ? ((query.values?.[0] ?? []) as string[]).map((id) => ({ id }))
     : null
+}
 
 const agentRow = (name: string) => ({
   agentKind: 'shared' as const,

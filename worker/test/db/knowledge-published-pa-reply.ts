@@ -30,7 +30,8 @@ export const replyFromPublishedDecision = async (
     delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only' } })
   const home = await ensurePersonalAssistantHome(prisma, { organizationId: scope.organizationId,
     teamId: scope.teamId, agentId: agent.id, userId: scope.userId })
-  const thread = await prisma.thread.create({ data: { channelId: home.channelId } })
+  const thread = await prisma.thread.create({ data: { channelId: home.channelId, agentId: agent.id,
+    startedByUserId: scope.userId } })
   const accounts = await Promise.all(['business@example.test', 'allowed@example.test'].map(address =>
     prisma.mailboxConnection.create({ data: { organizationId: scope.organizationId,
       ownerUserId: scope.userId, createdByUserId: scope.userId, address, label: address, username: 'synthetic',

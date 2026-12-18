@@ -52,7 +52,8 @@ export const emailReplyFixture = async (t: TestContext, options: { retainOnFailu
   const home = await ensurePersonalAssistantHome(prisma, { organizationId: org.id,
     agentId: agent.id, teamId: team.id, userId: owner.id })
   const channel = await prisma.channel.findUniqueOrThrow({ where: { id: home.channelId } })
-  const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+  const thread = await prisma.thread.create({ data: { channelId: channel.id, agentId: agent.id,
+    startedByUserId: owner.id } })
   const mailbox = await prisma.mailboxConnection.create({ data: { organizationId: org.id, ownerUserId: owner.id,
     createdByUserId: owner.id, address: 'business@example.test', label: 'Business', username: 'synthetic',
     imapHost: 'imap.example.test', imapPort: 993, imapSecurity: 'tls',

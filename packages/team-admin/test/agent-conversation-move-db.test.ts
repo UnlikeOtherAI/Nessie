@@ -219,8 +219,8 @@ runDatabaseTest('a source the person may not read moves too and is named only by
       to: { threadId: seed.secondChatId } })
     assert.equal(outcome.kind, 'moved')
     if (outcome.kind !== 'moved') return
-    assert.deepEqual(outcome.moved, [{ id: theirs.id, kind: 'schedule', name: null, threadId: seed.secondChatId,
-      fromThreadId: seed.chatId }])
+    assert.deepEqual(outcome.moved, [{ id: theirs.id, kind: 'schedule', name: null, projectId: null,
+      threadId: seed.secondChatId, fromThreadId: seed.chatId }])
     assert.equal((await reportThreadOf(prisma, theirs.id)).reportThreadId, seed.secondChatId)
     assert.equal((await reportThreadOf(prisma, mine.id)).reportThreadId, null, 'only the named source moved')
   })
@@ -246,8 +246,11 @@ runDatabaseTest('a trigger is named for whoever set it up, by every field its wr
     assert.equal(await named({ createdByUserId: seed.teammateId }, true), null, 'never another\'s private one')
     assert.equal(await named({ createdByUserId: seed.teammateId, authorUserId: seed.personId }), null,
       'a private trigger is its current owner\'s, whoever first wrote it')
-    assert.equal(await named({ authorUserId: seed.personId, launchOrigin: origin(seed.teammateId) }), 'Named',
-      'the author wins over an older origin')
+    // A takeover rewrites the origin and leaves the author: the trigger is whoever's it now runs as.
+    assert.equal(await named({ authorUserId: seed.teammateId, launchOrigin: origin(seed.personId) }), 'Named',
+      'taken over from its first author')
+    assert.equal(await named({ authorUserId: seed.personId, launchOrigin: origin(seed.teammateId) }), null,
+      'taken over by a teammate')
     assert.equal(await named({ createdByUserId: seed.personId, mailboxRouting: { accountId: seed.projectId,
       teamId: seed.teamId, source: 'mailbox' } }), null, 'a mailbox rule needs live access to its connection')
   })

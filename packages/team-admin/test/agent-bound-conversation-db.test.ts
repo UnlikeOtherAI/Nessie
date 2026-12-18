@@ -165,7 +165,9 @@ runDatabaseTest('a lapsed DM or a project no longer live is a refusal, checked b
 
       await prisma.project.update({ where: { id: seed.projectId }, data: { archivedAt: new Date() } })
       assert.deepEqual(await ensureProject(), refused('source_unavailable'), 'an archived project')
-      await prisma.project.update({ where: { id: seed.projectId }, data: { archivedAt: null, deletedAt: new Date() } })
+      // An archived project takes no change but being unarchived.
+      await prisma.project.update({ where: { id: seed.projectId }, data: { archivedAt: null } })
+      await prisma.project.update({ where: { id: seed.projectId }, data: { deletedAt: new Date() } })
       assert.deepEqual(await ensureProject(), refused('source_unavailable'), 'a deleted project')
       await prisma.project.update({ where: { id: seed.projectId }, data: { deletedAt: null } })
 

@@ -43,7 +43,8 @@ const fixture = (visible = true) => {
     project: { findMany: async () => [] },
     $queryRaw: async (query: { sql: string; values: unknown[] }) => {
       // The arms' "spoken" probe (`spokenThreadIds`): every thread but the silent id(9).
-      if (query.sql.includes('unnest(')) {
+      // The activity aggregate unnests its threads too; it is answered below.
+      if (query.sql.includes('unnest(') && !query.sql.includes('AS last_message_at')) {
         return (query.values[0] as string[]).filter((thread) => thread !== id(9)).map((thread) => ({ id: thread }))
       }
       sql.push(query.sql)

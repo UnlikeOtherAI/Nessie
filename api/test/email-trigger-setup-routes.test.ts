@@ -55,7 +55,9 @@ databaseTest('email source routes pass the actual requester and recheck live adm
     agentKind: 'personal_assistant', systemManaged: true, delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only' } })
   const home = await ensurePersonalAssistantHome(prisma, { agentId: pa.id,
     organizationId: h.ids.organizationId, teamId: h.ids.team, userId: h.ids.users.member })
-  const child = await prisma.thread.create({ data: { channelId: home.channelId, title: 'Decision emails' } })
+  // A conversation the person has with the PA in its home, as every one the app opens is stored.
+  const child = await prisma.thread.create({ data: { channelId: home.channelId, agentId: pa.id,
+    startedByUserId: h.ids.users.member, title: 'Decision emails' } })
   await prisma.mailboxConnection.update({ where: { id: h.ids.mailboxPersonal }, data: { status: 'active' } })
   await prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: h.ids.mailboxPersonal, agentId: pa.id,
     organizationId: h.ids.organizationId, grantedByUserId: h.ids.users.member } })

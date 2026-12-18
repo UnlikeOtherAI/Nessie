@@ -52,12 +52,13 @@ const roomsOf = async (prisma: PrismaClient, seed: SourceSeed): Promise<Room[]> 
   const selfDm = await dm('self', { dmKey: personDmKey({ organizationId: seed.organizationId, teamId: seed.teamId,
     userIds: [seed.personId, seed.personId] }) })
   await bind(selfDm.id, [seed.personId], seed.agentId)
-  const external = await dm('external', { systemChannelType: 'external_agent', dmKey: externalAgentHomeKey({
+  const external = await dm('external', { systemChannelType: 'external_agent', visibility: 'private', dmKey: externalAgentHomeKey({
     externalTeamId: 'uoa-team', organizationId: seed.organizationId, productSlug: 'deepsignal', userId: seed.personId }) })
   await bind(external.id, [seed.personId], seed.agentId)
   const designer = await prisma.agent.create({ data: { name: 'Designer', role: 'assistant',
-    organizationId: seed.organizationId, systemManaged: true, surfacePolicy: 'dm_only' } })
-  const globalHome = await dm('global', { systemChannelType: 'system_agent', dmKey: globalAgentHomeKey({
+    organizationId: seed.organizationId, systemManaged: true, surfacePolicy: 'dm_only',
+    delegationMode: 'act_as_requesting_user' } })
+  const globalHome = await dm('global', { systemChannelType: 'system_agent', visibility: 'private', dmKey: globalAgentHomeKey({
     organizationId: seed.organizationId, slug: 'designer', teamId: seed.teamId, userId: seed.personId }) })
   await bind(globalHome.id, [seed.personId], designer.id)
   // A shared-agent DM whose key names another agent than the one bound.

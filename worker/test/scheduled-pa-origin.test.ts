@@ -24,16 +24,25 @@ const TASK_ID = '10000000-0000-4000-8000-00000000000c'
 const LAUNCH_REVISION = '00000000000000000000'
 
 const createSchedule = async (): Promise<Record<string, unknown>> => {
-  let savedConfig: Record<string, unknown> | null = null
-  const prisma = {
+  let saved: { config: Record<string, unknown> } | null = null
+  const tx = {
     agentTrigger: {
       count: async () => 0,
       create: async (args: { data: { config: Record<string, unknown> } }) => {
-        savedConfig = args.data.config
+        saved = args.data
         return { id: TRIGGER_ID }
       },
+      // The row just written, read back to place its conversation.
+      findUnique: async () => ({ ...saved, id: TRIGGER_ID, reportThreadId: null }),
     },
+    // An ordinary room, not the agent's DM: the schedule reports at its target.
+    channel: { findFirst: async () => ({ id: CHANNEL_ID, organizationId: ORGANIZATION_ID, projectId: PROJECT_ID,
+      dmKey: null, systemChannelType: null, members: [], agentBindings: [] }) },
+    thread: { findUnique: async () => ({ channelId: CHANNEL_ID }) },
+    // The trigger row's lock while its conversation is placed.
+    $queryRaw: async () => [],
   }
+  const prisma = { ...tx, $transaction: async <T>(work: (client: typeof tx) => Promise<T>) => work(tx) }
   const context = {
     agentId: PA_AGENT_ID,
     agentKind: 'personal_assistant',
@@ -63,8 +72,9 @@ const createSchedule = async (): Promise<Record<string, unknown>> => {
     instructions: 'Prepare the recurring research brief',
     schedule: { every_minutes: 60, kind: 'interval' },
   })
-  assert.ok(savedConfig)
-  return savedConfig
+  const written = saved as { config: Record<string, unknown> } | null
+  assert.ok(written)
+  return written.config
 }
 
 type TriggerPrismaHarness = {
