@@ -4,7 +4,7 @@ import { isAgentAccessibleToActor } from '@nessie/runtime'
 import { parseSystemHomeKey, type AgentTriggerType, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { WORKFLOW_TRIGGER_TYPES } from './trigger-type-availability.js'
-import { canReadMailRoutingTrigger, hasMailRoutingTrigger, readMailRoutingViewer }
+import { canReadMailRoutingTrigger, hasMailRoutingTrigger, mailRoutingRuleMailbox, readMailRoutingViewer }
   from './mail-routing-trigger-access.js'
 import { visibleTriggerWhere } from './trigger-visibility.js'
 
@@ -164,7 +164,11 @@ export const personalAssistantTriggerCreateRefusal = async (
     : { code: 'TRIGGER_TARGET_INVALID', field: 'targetChannelId', message: PERSONAL_ASSISTANT_TRIGGER_TARGET_REFUSAL }
 }
 
-/** One trigger on an agent, through the same holder rule as its agent's list. */
+/**
+ * One trigger on an agent, through the same holder rule as its agent's list.
+ * Whose a mail rule is comes before the email authority: with that down, only
+ * somebody whose rule it may be hears so, and to anyone else it is absent.
+ */
 export const isAgentTriggerAccessibleToActor = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
@@ -175,14 +179,7 @@ export const isAgentTriggerAccessibleToActor = async (
   const row = await prisma.agentTrigger.findFirst({ where: { id: trigger.id, agentId: trigger.agentId },
     select: { id: true, agentId: true, config: true } })
   if (!row) return false
-  if (hasMailRoutingTrigger(row.config)) {
-    if (actorContext.actor.actorType !== 'user') return false
-    const viewer = await readMailRoutingViewer(prisma, { organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId }, actorContext)
-    if (!viewer || !await canReadMailRoutingTrigger(prisma, viewer, row)) return false
-    if (holder.authorUserId === null) return true
-  }
-  return (await prisma.agentTrigger.count({
+  const holds = async () => (await prisma.agentTrigger.count({
     where: {
       AND: [
         { agentId: trigger.agentId, id: trigger.id },
@@ -193,4 +190,13 @@ export const isAgentTriggerAccessibleToActor = async (
       ],
     },
   })) > 0
+  if (!hasMailRoutingTrigger(row.config)) return holds()
+  if (actorContext.actor.actorType !== 'user') return false
+  const person = { organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+    userId: actorContext.actor.actorId }
+  // On a shared agent the rule's mailbox says whose it is, not its visibility.
+  if (holder.authorUserId !== null && !await holds()) return false
+  if (!await mailRoutingRuleMailbox(prisma, person, row)) return false
+  const viewer = await readMailRoutingViewer(prisma, person, actorContext)
+  return viewer !== null && canReadMailRoutingTrigger(prisma, viewer, row)
 }

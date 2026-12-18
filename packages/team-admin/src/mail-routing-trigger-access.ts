@@ -33,11 +33,17 @@ export const readMailRoutingViewer = async (
   }
 }
 
-/** The selected team and current connection grant are part of the trigger's audience. */
-export const canReadMailRoutingTrigger = async (prisma: PrismaClient, viewer: Viewer, rule: Rule): Promise<boolean> => {
-  if (!rule.agentId || !isJsonRecord(rule.config)) return false
+/**
+ * Whose mailbox a rule reads: the viewer's own, in a rule they set up, or one
+ * their selected team shares. Answered from stored rows alone, so it can be
+ * asked before the authority that may be down. Null for anyone else's.
+ */
+export const mailRoutingRuleMailbox = async (
+  prisma: PrismaClient, viewer: Viewer, rule: Rule,
+): Promise<{ accountId: string; agentId: string; source: 'mailbox' | 'provider' } | null> => {
+  if (!rule.agentId || !isJsonRecord(rule.config)) return null
   const parsed = routingSchema.safeParse(rule.config.mailboxRouting)
-  if (!parsed.success || parsed.data.teamId !== viewer.teamId) return false
+  if (!parsed.success || parsed.data.teamId !== viewer.teamId) return null
   const { accountId, source } = parsed.data
   const scope = { id: accountId, organizationId: viewer.organizationId, status: 'active' as const }
   const account = source === 'mailbox'
@@ -46,9 +52,15 @@ export const canReadMailRoutingTrigger = async (prisma: PrismaClient, viewer: Vi
     select: { ownerUserId: true } })
     : await prisma.commsConnection.findFirst({ where: { ...scope, ownerUserId: viewer.userId, teamId: viewer.teamId,
       provider: { in: ['google', 'microsoft'] } }, select: { ownerUserId: true } })
-  if (!account || (account.ownerUserId !== null && rule.config.createdByUserId !== viewer.userId)) return false
-  return mailAutomationAgentAuthorized(prisma, { accountId, source, organizationId: viewer.organizationId,
-    teamId: viewer.teamId, ownerUserId: viewer.userId, agentId: rule.agentId,
+  if (!account || (account.ownerUserId !== null && rule.config.createdByUserId !== viewer.userId)) return null
+  return { accountId, agentId: rule.agentId, source }
+}
+
+/** The selected team and current connection grant are part of the trigger's audience. */
+export const canReadMailRoutingTrigger = async (prisma: PrismaClient, viewer: Viewer, rule: Rule): Promise<boolean> => {
+  const mailbox = await mailRoutingRuleMailbox(prisma, viewer, rule)
+  return mailbox !== null && mailAutomationAgentAuthorized(prisma, { ...mailbox,
+    organizationId: viewer.organizationId, teamId: viewer.teamId, ownerUserId: viewer.userId,
     uoaMembershipVerified: viewer.uoaMembershipVerified })
 }
 
