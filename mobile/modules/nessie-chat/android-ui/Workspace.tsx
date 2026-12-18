@@ -235,7 +235,9 @@ export function AndroidWorkspace(props: WorkspaceProps) {
   const location = workspaceLocation(address ?? api.path)
   const owner = api.owner
   if (location.kind === 'account') return <AndroidAccountSheet key={owner} {...props} />
-  if (location.kind === 'creation') return <AndroidCreationSheet key={owner} {...props} form={location.form} />
+  if (location.kind === 'creation') return <ConversationTheme palette={palette}>
+    <AndroidCreationSheet key={owner} {...props} form={location.form} />
+  </ConversationTheme>
   if (location.kind === 'web') return <ChatButton palette={palette}
     title={chatText(palette, 'Open in web')} onPress={() => action('present-web')} />
   if (location.kind === 'dev') {
