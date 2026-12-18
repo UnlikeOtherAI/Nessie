@@ -27,7 +27,7 @@ import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 type Place = Awaited<ReturnType<LocalMemoryFixture['speak']>>
-type Room = { id: string; visibility: string }
+type Room = { id: string; projectId: string | null; visibility: string }
 type Test = { f: LocalMemoryFixture; prisma: PrismaClient; pool: Pool }
 type Asked = Parameters<DecisionModelClient['evaluate']>[0]
 const fixture = async (body: (t: Test) => Promise<void>) => {
@@ -74,20 +74,21 @@ const replies = async ({ f, prisma }: Test, to: Place) => {
   return to
 }
 
-type With = { client?: DecisionModelClient; floor?: RunContext['recallFloor']; local?: boolean; offersReport?: boolean
-  unattended?: boolean }
+type With = { assistant?: boolean; client?: DecisionModelClient; floor?: RunContext['recallFloor']; local?: boolean
+  offersReport?: boolean; unattended?: boolean }
 const contextOf = async ({ f, prisma, pool }: Test, at: Place,
-  { client, floor, local, offersReport, unattended }: With = {}) => {
+  { assistant, client, floor, local, offersReport, unattended }: With = {}) => {
+  const agentKind = assistant ? 'personal_assistant' : 'shared'
   const channel = await prisma.channel.findUniqueOrThrow({ where: { id: at.channel.id } })
   const actorContext = await prepareLocalFixtureActor(prisma, f.actor())
   const consumedSources = createConsumedSourceSink()
   if (!unattended) consumedSources.openRequestedReads({ messageId: at.message.id, userId: f.user.id,
     scopeKeys: new Set([`channel:${at.channel.id}`, `channel:${f.channel.id}`, `project:${f.a.projectId}`, `user:${f.user.id}`]) })
-  const runContext = { agent: { ...f.agent, agentKind: 'shared', systemSlug: null },
-    channel: { ...channel, owningTeamId: f.a.id, systemChannelType: null }, boundAgentIds: [f.agent.id],
+  const runContext = { agent: { ...f.agent, agentKind, systemSlug: null },
+    channel: { ...channel, owningTeamId: f.a.id, systemChannelType: assistant ? agentKind : null }, boundAgentIds: [f.agent.id],
     consumedSources, recallFloor: floor ?? { holdsProjectWriteTools: false }, run: at.run,
     task: { id: randomUUID() } } as unknown as RunContext
-  return { actorContext, agentId: f.agent.id, agentKind: 'shared', channel: runContext.channel, consumedSources,
+  return { actorContext, agentId: f.agent.id, agentKind, channel: runContext.channel, consumedSources,
     ledgerIdentity: null, mayClassify: !local,
     memoryCaptureConfig: { lexicalOnly: true, modelClient: {}, pool, ...(client ? { decisionClient: client } : {}) },
     prisma, realtimeTransport: {}, resolvedBuiltinToolIds: new Set(offersReport ? [NESSIE_SUPPORT_REPORT_TOOL] : []),
@@ -101,10 +102,10 @@ const saves = (context: BuiltinToolRuntimeContext, { saved, kind, ...input }: Sa
 
 /** One turn in which the agent calls `memory_save` for what the person wrote. */
 const wish = async (t: Test, input: Save & With & { said: string; reading?: Reading; at?: Room; after?: Place }) => {
-  const { after, at, client, floor, local, offersReport, reading, said, unattended, ...save } = input
+  const { after, assistant, at, client, floor, local, offersReport, reading, said, unattended, ...save } = input
   const place = await says(t, said, at, after)
   const context = await contextOf(t, place,
-    { client: client ?? (reading ? jev(reading) : undefined), floor, local, offersReport, unattended })
+    { assistant, client: client ?? (reading ? jev(reading) : undefined), floor, local, offersReport, unattended })
   return { context, place, text: await saves(context, save) }
 }
 
@@ -172,6 +173,18 @@ dbTest('the agent names the wish a new one changes, and no later turn is told th
   assert.equal((next.metadata as Record<string, unknown>)['supersedes'], shorter.id)
   assert.deepEqual((await history(t, SHORTER, 'replaced')).map(({ actorId, nextId, requestedBy }) => [actorId, nextId, requestedBy]),
     [[f.agent.id, next.id, f.user.id]])
+}))
+
+dbTest('told to the Personal Assistant, a changed wish takes the place of the old one', () => fixture(async (t) => {
+  const { f } = t
+  const home = { assistant: true, floor: { holdsProjectWriteTools: false, privateTodoScope: {
+    agentId: f.agent.id, coreAgentId: f.agent.id, homeChannelId: f.channel.id, principalUserId: f.user.id } } }
+  const first = await wish(t, { ...home, said: 'Prefiero respuestas más cortas, por favor.', saved: SHORTER })
+  const id = /memory ([0-9a-f-]{36})/.exec(first.text)?.[1]
+  const { text } = await wish(t, { ...home, after: first.place, said: 'mejor cn todo el detalle', replaces: id,
+    saved: 'Ahora prefiere respuestas detalladas.' })
+  assert.match(text, new RegExp(`It replaces memory ${id}, which no longer counts`))
+  assert.deepEqual(await kept(t), ['Ahora prefiere respuestas detalladas.'])
 }))
 
 dbTest('what the person did not say, and an exception, take no held wish away', () => fixture(async (t) => {
