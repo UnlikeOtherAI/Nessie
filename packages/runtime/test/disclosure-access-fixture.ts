@@ -60,7 +60,8 @@ export const buildPrisma = (
       findMany: async () => [{ projectId: 'project-1' }],
     },
     productAccountLink: { findUnique: async () => null },
-    team: { count: async () => 0, findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
+    team: { findMany: async () => [] },
     teamMember: {
       findMany: async () => [{ teamId: 'team-1' }],
     },
@@ -124,7 +125,8 @@ export const buildGrantPrisma = (input: {
       findMany: async () => { calls.push('scopeDisclosureGrant'); return input.scopeGrants ?? [] },
     },
     teamMember: { findMany: async () => { calls.push('teamMember'); return [] } },
-    team: { count: async () => 0, findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
+    team: { findMany: async () => [] },
   } as unknown as DisclosureAccessPrisma
   return { calls, messageGrantQueries, prisma }
 }

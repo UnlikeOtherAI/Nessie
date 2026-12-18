@@ -110,9 +110,8 @@ const createStandalonePrisma = (slugTaken = false) => {
     organization: {
       findUnique: async () => ({ externalOrgId: null }),
     },
+    guestSetup: { count: async () => 0 },
     team: {
-      // Nobody here is a guest of the team.
-      count: async () => 0,
       findUnique: async () => ({ externalTeamId: null }),
     },
     teamMember: {

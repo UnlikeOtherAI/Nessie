@@ -275,11 +275,10 @@ export const channelInTeamSql = (
 
 /** Whether this person is a guest of the team: their reach in it is the projects they are in. */
 export const isTeamGuest = async (
-  prisma: Pick<PrismaClient, 'team'> | Prisma.TransactionClient,
+  prisma: Pick<PrismaClient, 'guestSetup'> | Prisma.TransactionClient,
   input: { teamId: string | null | undefined; userId: string | null | undefined },
-): Promise<boolean> => Boolean(input.teamId && input.userId) && await prisma.team.count({
-  where: { id: input.teamId!, guestSetups: { some: { userId: input.userId! } } },
-}) > 0
+): Promise<boolean> => Boolean(input.teamId && input.userId)
+  && await prisma.guestSetup.count({ where: { teamId: input.teamId!, userId: input.userId! } }) > 0
 
 /** SQL companion to the owning-team resolver, for guards inside a protected write.
  * The channel is a trusted SQL alias, never a caller-provided identifier.

@@ -33,7 +33,7 @@ export const tableAccess = async (
   return { canRead: true, canEdit: true, canWidenToTeam }
 }
 
-type ViewerReader = Pick<PrismaClient, 'organizationMember' | 'project' | 'projectMember' | 'team'>
+type ViewerReader = Pick<PrismaClient, 'organizationMember' | 'project' | 'projectMember' | 'guestSetup'>
 
 /**
  * `canModifyProject` from `@nessie/team-admin`, handed in by the caller. This

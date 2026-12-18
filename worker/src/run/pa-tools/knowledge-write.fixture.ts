@@ -302,6 +302,7 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     user: { findUnique: async () => ({ uoaSub: null }) },
     team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
+    guestSetup: { count: async () => 0 },
     teamMember: { findMany: async () => [] },
     projectMember: {
       findMany: async () => [{ projectId: 'project-1' }],
