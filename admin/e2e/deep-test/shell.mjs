@@ -159,6 +159,8 @@ const walk = async (browser, seed, name) => {
     // Access lists who is in the projects this tab holds: the reader in the one they made, and nobody in a project that is not there.
     await gotoPath(page, HOME)
     await seen('deep-test-home').getByRole('tab', { name: /^Access/ }).click()
+    await seen('deep-test-access').waitFor()
+    await picture('06-access-people')
     await seen('deep-test-access').getByText('Ledger core', { exact: true }).first().waitFor()
     assert.equal(await seen('deep-test-access').getByText('Checkout API').count(), 0,
       `${name}: Access names no project the tab does not hold`)
