@@ -378,6 +378,13 @@ runDatabaseTest('a late preclaim failure cannot take over a silent successor ret
   } })
   for (const pickup of [{}, { recoverFromToken: observed }]) {
     await assert.rejects(commitRunFailure(deps, payload, { ...context, ...pickup }), { name: 'RunFencedError' })
+    const { withRunExecutorFence, rememberRunPickup } = await import('../../src/run/execute/lifecycle.js')
+    const { recoverReturnError } = await import('../../src/run/delegation/return-recovery.js')
+    await withRunExecutorFence(runId, async () => {
+      rememberRunPickup(runId, pickup)
+      await assert.rejects(recoverReturnError(prisma, runId, { attempt: 3, maxAttempts: 3 },
+        new Error('late admission failure')), { name: 'RunFencedError' })
+    })
     const current = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
     assert.equal(current.status, 'running')
     assert.equal(current.executorToken, token)

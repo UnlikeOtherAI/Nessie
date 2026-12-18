@@ -18,7 +18,9 @@ export const claimPersonalSmsInference = async (prisma: PrismaClient, input: {
 }): Promise<string> => {
   const key = personalSmsInferenceKey(input.receiptId)
   return prisma.$transaction(async tx => {
-    if (!await lockLiveTriggerAgent(tx, input.agentId)) throw new StaleTriggerLaunchError()
+    if (!await lockLiveTriggerAgent(tx, input.agentId)) {
+      throw new StaleTriggerLaunchError('The trigger changed before this delivery could start.')
+    }
     await lockTriggerLaunchRevision(tx, input.triggerId, input.launchRevision)
     const deliveryId = randomUUID()
     const claim = await tx.smsOperation.createMany({ data: [{ organizationId: input.organizationId,

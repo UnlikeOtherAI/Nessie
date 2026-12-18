@@ -7,7 +7,8 @@ import { Prisma, type PrismaClient, type Run } from '@prisma/client'
 import { z } from 'zod'
 import type { QueueAttempt } from '../tool-execution-errors.js'
 import {
-  beforeExecutorClaim, currentExecutorToken, handBackRunExecutionForRetry, releaseExecutorFence, RunFencedError,
+  beforeExecutorClaim, currentExecutorToken, handBackRunExecutionForRetry,
+  releaseExecutorFence, RunFencedError, runPickup,
 } from '../execute/lifecycle.js'
 import { cleanupRunResumeState, cleanupTerminalRun } from '../execute/terminal-cleanup.js'
 import { loadConversationReturn, postUnavailableReturn, returnDisposition } from './conversation-return.js'
@@ -46,10 +47,11 @@ export const commitReturnStop = async (db: PrismaClient, rootId: string,
     if (!held && !beforeExecutorClaim(run.id)) throw new RunFencedError(run.id)
     // A delayed setup error belongs to the pickup that observed it. It
     // cannot take a successor's claim even if that successor later stalls.
-    if (!held && pickup) {
-      const expected = pickup.recoverFromToken === undefined
+    const observation = runPickup(run.id) ?? pickup
+    if (!held && observation) {
+      const expected = observation.recoverFromToken === undefined
         ? Prisma.sql`status = 'pending' AND executor_token IS NULL`
-        : Prisma.sql`status = 'running' AND executor_token IS NOT DISTINCT FROM ${pickup.recoverFromToken}::uuid`
+        : Prisma.sql`status = 'running' AND executor_token IS NOT DISTINCT FROM ${observation.recoverFromToken}::uuid`
       const [eligible] = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
         SELECT id FROM runs WHERE id = ${run.id}::uuid AND ${expected} FOR NO KEY UPDATE`)
       if (!eligible) throw new RunFencedError(run.id)

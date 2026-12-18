@@ -209,7 +209,7 @@ const recheckOf = async (
 const wake = async (
   tx: Prisma.TransactionClient,
   input: { row: InternalEventTriggerRow; fire: Fire; place: InternalEventThreadPlace; deliveryId: string
-    facts: Record<string, unknown>; foldOnly: boolean },
+    launchRevision: string; facts: Record<string, unknown>; foldOnly: boolean },
 ): Promise<'started' | 'pended' | 'folded' | 'limited'> => {
   const { deliveryId, facts, fire, place, row } = input
   const hooks = fireHooksFor(fire.entry.name)
@@ -218,7 +218,7 @@ const wake = async (
   const event: InternalEventKickoffEvent = { deliveryId, at: fire.now.toISOString(), payload: fire.payload }
   const pending = await findPendingInternalEventKickoff(tx, {
     agentId: row.agentId, threadId: place.threadId, triggerId: row.id, subjectKey: subject?.key ?? null,
-    purpose: fire.entry.purpose,
+    purpose: fire.entry.purpose, launchRevision: input.launchRevision,
   })
   if (pending) {
     const events = [...pending.kickoff.events, event]
@@ -305,6 +305,7 @@ const fireOne = async (
   const limited = (): Promise<Delivered> =>
     skip(tx, { deliveryId, live, fire, reason: INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON })
   const allowance = await subjectWakeAllowance(tx, {
+    launchRevision: live.launchRevision,
     entry: fire.entry, triggerId: live.id, agentId: live.agentId, subjectKey: fire.input.subject?.key ?? null,
   })
   if (allowance === 'limited') return limited()
@@ -327,7 +328,9 @@ const fireOne = async (
   const place = fire.entry.threads === 'fixed'
     ? await fixedThreadPlace(tx, row)
     : await hooks.subjectThread(tx, { entry: fire.entry, trigger: row, fire: fire.input, facts, ...fire.authorization })
-  const outcome = await wake(tx, { row, fire, place, deliveryId, facts, foldOnly: allowance === 'fold_only' })
+  const outcome = await wake(tx, {
+    row, fire, place, deliveryId, facts, launchRevision: live.launchRevision, foldOnly: allowance === 'fold_only',
+  })
   if (outcome === 'limited') return limited()
   await settle(tx, { deliveryId, triggerId: live.id, fire, outcome, threadId: place.threadId })
   return { triggerId: live.id, deliveryId, threadId: place.threadId, outcome }

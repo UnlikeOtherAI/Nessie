@@ -14,7 +14,7 @@ export const publishPersonalInferenceRunSource = async (
       local_inference_host_epoch = ${pin.hostEpoch},
       local_inference_model_digest = ${pin.modelDigest},
       model_context_window_tokens = ${pin.contextWindowTokens}
-    WHERE id = ${runId}::uuid AND (
+    WHERE id = ${runId}::uuid AND organisation_model_pin IS NULL AND model_subscription_id IS NULL AND (
       (personal_inference_snapshot IS NULL AND status = 'pending' AND executor_token IS NULL
         AND local_inference_binding_id IS NULL AND local_inference_host_id IS NULL)
       OR (personal_inference_snapshot = ${exact}::jsonb

@@ -1,3 +1,4 @@
+import { RunFundingChanged } from './subscription-binding.js'
 import { assertBoardResearchLocalOutput, boardResearchLocalReferences, prepareBoardResearchLocalAuthority } from './board-research-local-authority.js'
 import { prepareRunLocalInferenceSource, deferUnavailablePersonalAuthority } from './local-inference-source-authority.js'
 import { publishPersonalInferenceRunSource } from '@nessie/db'
@@ -299,7 +300,8 @@ export const persistRunLocalInferenceBinding = async (
     ],
   }
   const updated = await prisma.run.updateMany({
-    where: { id: input.runId, personalInferenceSnapshot: { equals: Prisma.DbNull }, ...existingOrExactPin },
+    where: { id: input.runId, personalInferenceSnapshot: { equals: Prisma.DbNull },
+      modelSubscriptionId: null, organisationModelPin: { equals: Prisma.DbNull }, ...existingOrExactPin },
     data: {
       localInferenceBindingId: input.binding.bindingId,
       localInferenceBindingRevision: input.binding.revision,
@@ -310,7 +312,7 @@ export const persistRunLocalInferenceBinding = async (
     },
   })
   if (updated.count !== 1) {
-    throw new Error('Local inference run pin changed before admission completed.')
+    throw new RunFundingChanged('Local inference run pin changed before admission completed.', 1_000)
   }
 }
 

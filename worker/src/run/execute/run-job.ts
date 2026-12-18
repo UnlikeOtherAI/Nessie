@@ -3,6 +3,7 @@ import { DelegationReadDenied } from '../delegation/records.js'
 import { stopConversationReturn } from '../delegation/stop-return.js'
 import { InvestigationUnavailableError } from './investigation-note.js'
 import { IndependentRunAdmissionError, runHasCurrentStartOccurrence } from '@nessie/db'
+import { RunFundingChanged } from './subscription-binding.js'
 import { TicketQuestionClaimBusy } from './ticket-question-claim.js'
 import { admitNarrativeInvestigations, readNarrativeAncestry } from './narrative-investigation.js'
 import { revalidateInvestigation } from './investigation-receipts.js'
@@ -271,7 +272,7 @@ const runJobUnderFence = async (
       onLoopResult: (result) => { state.loopResult = result }, onSetupDone: stageClock.markSetupDone,
     })
   } catch (caughtError) {
-    if (caughtError instanceof TicketQuestionClaimBusy) throw caughtError
+    if (caughtError instanceof TicketQuestionClaimBusy || caughtError instanceof RunFundingChanged) throw caughtError
     if (context.conversationReturn && (caughtError instanceof DelegationReadDenied
       || caughtError instanceof InvestigationUnavailableError)) {
       await stopConversationReturn(deps.prisma, context.conversationReturn, context.run, 'cancelled', {

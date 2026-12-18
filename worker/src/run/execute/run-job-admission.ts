@@ -12,7 +12,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { resolveDeepWaterHandoffMarker, type DeepWaterHandoffMarker } from '../deepwater-handoff-metadata.js'
 import type { QueueAttempt } from '../tool-execution-errors.js'
 import { admitDelegationRun, failDelegationSetup } from '../delegation/admission.js'
-import { cancelUnexecutedRun, commitRunExit, loadRunContext } from './lifecycle.js'
+import { cancelUnexecutedRun, commitRunExit, loadRunContext, rememberRunPickup } from './lifecycle.js'
 import type { CancellationOptions } from './cancellation-claim.js'
 import { finishAgentActivity, publishTerminalStatus } from './terminal-publication.js'
 import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js'
@@ -115,13 +115,14 @@ export const admitRunJob = async (
   }
   // Avoid authority, funding and handoff work entirely on a live duplicate.
   // This is an optimization only. Each terminal write rechecks under lock.
+  const recovery = existingRun.status === 'running' ? { recoverFromToken: existingRun.executorToken } : {}
+  rememberRunPickup(payload.runId, recovery)
   if (existingRun.status === 'running') {
     const [silent] = await deps.prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
       SELECT id FROM runs WHERE id = ${payload.runId}::uuid AND status = 'running'
         AND executor_token IS NOT DISTINCT FROM ${existingRun.executorToken}::uuid AND ${runClaimableSql('runs')}`)
     if (!silent) return null
   } else if (existingRun.status !== 'pending') return null
-  const recovery = existingRun.status === 'running' ? { recoverFromToken: existingRun.executorToken } : {}
   await assertHumanRunScope(deps.prisma, payload.runId, payload.actorContext)
   if (!await runHasCurrentStartOccurrence(deps.prisma, payload.runId)) {
     await cancelUnexecutedRun(deps.prisma, { runId: payload.runId, taskId: payload.taskId, ...recovery },

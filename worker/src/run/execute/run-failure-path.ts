@@ -92,6 +92,7 @@ export const handleRunFailurePath = async (
     error,
     planContext: input.planContext,
     streamStarted: input.streamStarted,
+    invocations: input.invocations,
     onFailureCommitted: () => recordFailedAttempt(deps, payload, context, input, error),
     ...(error instanceof ExplicitGoalIntentAdmissionError ? { terminalMessage: error.message } : {}),
   })

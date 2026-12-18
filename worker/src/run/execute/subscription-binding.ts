@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client'
+import { QueueRetryAfterError } from '@nessie/runtime'
 import {
   assertAgentModelFunding,
   assertServerSubscriptionProvider,
@@ -198,21 +200,32 @@ export const subscriptionPinFields = (binding: RunSubscriptionBinding) => ({
   ...(binding.contextWindowTokens ? { contextWindowTokens: binding.contextWindowTokens } : {}),
 })
 
+/** A concurrent first claim picked another funding source. Retry admission
+ * with fresh run data, rolling back the stale claim in the same transaction. */
+export class RunFundingChanged extends QueueRetryAfterError {}
+
 /** Persist the pin so continuations and restarts re-enter the same lane. */
 export const persistRunSubscriptionBinding = async (
-  tx: import('@prisma/client').Prisma.TransactionClient,
+  tx: Prisma.TransactionClient,
   input: { runId: string; binding: RunSubscriptionBinding },
 ): Promise<void> => {
-  await tx.run.update({
-    data: {
-      modelFundingVersion: input.binding.fundingPin.version,
-      modelSubscriptionModel: input.binding.fundingPin.model,
-      modelSubscriptionEpoch: input.binding.epoch,
-      modelSubscriptionId: input.binding.subscriptionId,
-      modelContextWindowTokens: input.binding.contextWindowTokens ?? null,
+  const pin = {
+    modelFundingVersion: input.binding.fundingPin.version,
+    modelSubscriptionModel: input.binding.fundingPin.model,
+    modelSubscriptionEpoch: input.binding.epoch,
+    modelSubscriptionId: input.binding.subscriptionId,
+    modelContextWindowTokens: input.binding.contextWindowTokens ?? null,
+  }
+  const written = await tx.run.updateMany({
+    where: {
+      id: input.runId, organisationModelPin: { equals: Prisma.DbNull },
+      localInferenceBindingId: null, personalInferenceSnapshot: { equals: Prisma.DbNull },
+      OR: [{ modelSubscriptionId: null, modelSubscriptionModel: null, modelSubscriptionEpoch: null,
+        modelFundingVersion: null }, pin],
     },
-    where: { id: input.runId },
+    data: pin,
   })
+  if (!written.count) throw new RunFundingChanged('Run funding changed during admission.', 1_000)
 }
 
 /**

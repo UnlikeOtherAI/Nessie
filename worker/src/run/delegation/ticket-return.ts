@@ -1,7 +1,7 @@
 import type { AgentDelegation, PrismaClient } from '@prisma/client'
 import { ticketWriterFence } from '@nessie/executor-manage'
 import { AuthorizedActionContextSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
-import { lockTicketDeliveryTrigger, lockTicketWake } from '../../control/ticket-wake-lock.js'
+import { lockRetainedTicketTrigger, lockTicketWake } from '../../control/ticket-wake-lock.js'
 import { queueTicketWorkRun } from '../../control/ticket-work-run.js'
 import { revalidateCompletedDelegationResult } from './dispatch.js'
 import { assertDelegationLineageReadable, delegationLineage, lockDelegationJob, prepareDelegationViewer } from './records.js'
@@ -43,7 +43,7 @@ export async function returnTicketSpecialists(prisma: PrismaClient, source: Agen
 
   const triggerId = work.triggerId
   return prisma.$transaction(async tx => {
-    if (triggerId) await lockTicketDeliveryTrigger(tx, triggerId)
+    const retainedRule = triggerId && await lockRetainedTicketTrigger(tx, triggerId)
     await lockTicketWake(tx, work.id, work.taskId)
     await lockDelegationJob(tx, source.rootRunId)
     const pending = await tx.agentDelegation.findMany({ where: { id: { in: [...ids] }, deliveredAt: null } })
@@ -53,7 +53,7 @@ export async function returnTicketSpecialists(prisma: PrismaClient, source: Agen
         data: { deliveredAt: new Date() } })
       return ids
     }
-    if (!triggerId) return finish()
+    if (!triggerId || !retainedRule) return finish()
     const retained = await tx.agentTicketWork.findFirst({ where: { id: work.id, endedAt: null,
       status: { in: ['parked', 'waiting_machine', 'queued'] }, agentId: source.coordinatorAgentId,
       trigger: { enabled: true, status: 'active' } },

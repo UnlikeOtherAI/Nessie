@@ -215,6 +215,33 @@ runDatabaseTest('one delivery per dedupe key, one thread per request, and a fire
   }
 })
 
+runDatabaseTest('an edited rule never folds fresh events into a retired pending kickoff', async t => {
+  const prisma = new PrismaClient()
+  const s = await seedFinance(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const requestId = randomUUID()
+  const fire = async (dedupeKey: string) => {
+    const result = await prisma.$transaction(tx => fireInternalEvent(tx, researchRequest(s, { requestId, dedupeKey })))
+    return result.kind === 'fired' ? result.deliveries[0]! : assert.fail('fired')
+  }
+  const { threadId } = await fire('first')
+  assert.ok(threadId)
+  const stale = await fire('before-edit')
+  assert.equal(stale.outcome, 'pended')
+  const where = { id: s.financeTriggerId }
+  await prisma.agentTrigger.update({ where, data: { enabled: false, status: 'paused' } })
+  await prisma.agentTrigger.update({ where, data: { enabled: true, status: 'active' } })
+  const fresh = await fire('after-edit')
+  assert.equal(fresh.outcome, 'pended')
+  assert.equal((await fire('same-version')).outcome, 'folded')
+  await prisma.run.updateMany({ where: { threadId }, data: { status: 'completed', finishedAt: new Date() } })
+  await drainPendingThreadMessages(prisma, { agentId: s.agentId, threadId })
+  const status = async (id: string) => (await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id } })).status
+  assert.equal(await status(stale.deliveryId), 'skipped')
+  assert.equal(await status(fresh.deliveryId), 'delivered')
+  assert.equal(await prisma.run.count({ where: { threadId, triggerDeliveryId: fresh.deliveryId } }), 1)
+})
+
 runDatabaseTest('a wake acts as the agent, with nobody behind it, for its own delivery', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedFinance(prisma)

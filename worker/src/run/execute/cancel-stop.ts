@@ -77,6 +77,7 @@ type CancelledTurn = {
   hadPartialText: boolean
   notice: AgentRunNotice
   silent?: boolean
+  streamStarted?: boolean
   stats?: BudgetStopStats
 }
 
@@ -198,7 +199,9 @@ const finishCancelledRun = async (
     success: false,
     summary: 'Run cancelled by user',
   })
-  await publishTerminalStatus(deps, context, 'cancelled', Boolean(input.silent && context.recoverFromToken !== undefined))
+  await publishTerminalStatus(deps, context, 'cancelled', Boolean(
+    input.silent && (input.streamStarted || context.recoverFromToken !== undefined),
+  ))
   await finishAgentActivity(deps, context, 'idle')
   // A cancelled run still releases the (agent, thread) slot: pended messages
   // are delivered as one batched follow-up run (see thread-serialization.ts).
@@ -241,14 +244,28 @@ export const handleCancelStop = async (
 
 const emptyTurn = { iterations: 0, toolCallsUsed: 0, totalCostCents: 0, totalTokensUsed: 0, wallclockMs: 0 }
 
-/** A Stop won the lock during funding or another pre-claim failure. */
-export const finishUnstartedStop = async (
+export type FailedTurn = {
+  planContext: RunPlanContext | null
+  streamStarted: boolean
+  invocations?: InvocationRecord[]
+}
+
+/** Stop won the run lock. Keep the failed attempt's spend and close its plan.
+ * Losing access suppresses the notice, never the already committed cleanup. */
+export const finishStopDuringFailure = async (
   deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext, announce: boolean,
+  turn?: FailedTurn,
 ) => {
-  if (announce) await context.assertInvestigationCurrent?.()
-  return finishCancelledRun(deps, payload, context, null, {
-    invocations: [], hadPartialText: false, responseText: '', notice: buildCancelStopNotice(false), stats: emptyTurn,
-    silent: !announce,
+  let silent = !announce || Boolean(context.conversationReturn)
+  if (!silent && context.assertInvestigationCurrent) {
+    try { await context.assertInvestigationCurrent() } catch { silent = true }
+  }
+  const invocations = turn?.invocations ?? []
+  const totalTokensUsed = invocations.reduce((tokens, { usage }) =>
+    tokens + (usage.totalTokens ?? ((usage.inputTokens ?? 0) + (usage.outputTokens ?? 0))), 0)
+  return finishCancelledRun(deps, payload, context, turn?.planContext ?? null, {
+    invocations, hadPartialText: false, responseText: '', notice: buildCancelStopNotice(false),
+    stats: { ...emptyTurn, totalTokensUsed }, silent, streamStarted: turn?.streamStarted ?? false,
   })
 }
 
@@ -271,9 +288,7 @@ export const cancelRunAtClaim = async (
   // An external email turn can lose admission after taking the claim. A second
   // claim would refuse our own live heartbeat, or take someone else's stale one.
   if (!beforeExecutorClaim(context.run.id)) {
-    if (!await cancelRunBeforeExecution(deps, context, { claimedUnstarted: true }, true)) return false
-    await finishAgentActivity(deps, context, 'idle')
-    return true
+    return Boolean(await cancelRunBeforeExecution(deps, context, { claimedUnstarted: true }, true))
   }
   const claim = await claimRunForExecution(deps.prisma, context.run.id, { cancelRequested: 'admit',
     personalInferenceSnapshot: context.run.personalInferenceSnapshot

@@ -90,7 +90,8 @@ export type PendingInternalEventKickoff = {
  */
 export const findPendingInternalEventKickoff = async (
   tx: Prisma.TransactionClient,
-  input: { agentId: string; threadId?: string; triggerId: string; subjectKey: string | null; purpose: string },
+  input: { agentId: string; threadId?: string; triggerId: string; launchRevision: string
+    subjectKey: string | null; purpose: string },
 ): Promise<PendingInternalEventKickoff | null> => {
   const pendings = await tx.runThreadPendingMessage.findMany({
     where: {
@@ -98,6 +99,8 @@ export const findPendingInternalEventKickoff = async (
       ...(input.threadId ? { threadId: input.threadId } : {}),
       principalUserId: null,
       triggerId: input.triggerId,
+      // A pending wake from before an edit will be discarded on drain.
+      triggerDelivery: { launchRevision: input.launchRevision },
     },
     orderBy: { seq: 'asc' },
     select: { messageId: true, actorContext: true, message: { select: { metadata: true } } },

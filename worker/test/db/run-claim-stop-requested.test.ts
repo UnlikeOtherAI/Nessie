@@ -380,6 +380,25 @@ for (const race of ['pending', 'recovery', 'takeover', 'stop'] as const) {
   })
 }
 
+for (const interactive of [false, true]) {
+  runDatabaseTest(`Stop wins a failed stream start (interactive=${interactive})`, async () => {
+    await withSeededRun('stop-setup', 'started_at = NULL', async (h, { runId, taskId, threadId }) => {
+      const { prisma } = h.pipeline
+      assert.equal((await runState(h, runId)).status, 'cancelled')
+      assert.equal(await prisma.taskEvent.count({ where: { taskId, eventType: 'run.failed' } }), 0)
+      assert.equal(await prisma.taskEvent.count({ where: { taskId, eventType: 'run.cancelled' } }), 1)
+      assert.equal(await prisma.threadStreamEvent.count({ where: { threadId, eventName: 'stream.done' } }), 1)
+      assert.equal(await stopNotices(h, threadId), interactive ? 1 : 0)
+    }, [], async ({ pipeline: { prisma } }, { runId, payload }) => {
+      payload.interactive = interactive
+      return async () => {
+        await prisma.run.update({ where: { id: runId }, data: { cancelRequestedAt: new Date() } })
+        throw new Error('lost stream start acknowledgement')
+      }
+    })
+  })
+}
+
 for (const race of ['cancelled', 'completed', 'takeover'] as const) {
   runDatabaseTest(`an exception at stream start cannot fail a ${race} run`, async () => {
     let winner: string | null = null

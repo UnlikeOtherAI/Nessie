@@ -43,7 +43,10 @@ export class RunFencedError extends Error {
 // database's clock by the claim statement there.
 const EXECUTOR_HEARTBEAT_MS = 30_000
 
+type RunPickup = { recoverFromToken?: string | null }
+
 type ExecutorFence = {
+  pickup?: RunPickup
   fenced: boolean
   runId: string
   token: string | null
@@ -59,6 +62,17 @@ export const withRunExecutorFence = <T>(
   runId: string,
   fn: () => Promise<T>,
 ): Promise<T> => executorFence.run({ fenced: false, runId, token: null }, fn)
+
+// Remember the first observation even if admission fails before a context exists.
+export const rememberRunPickup = (runId: string, pickup: RunPickup): void => {
+  const fence = executorFence.getStore()
+  if (fence?.runId === runId) fence.pickup ??= pickup
+}
+
+export const runPickup = (runId: string): RunPickup | undefined => {
+  const fence = executorFence.getStore()
+  return fence?.runId === runId ? fence.pickup : undefined
+}
 
 // A token from another job, even for this same run, grants no authority here.
 const heldFence = (runId: string): ExecutorFence | null => {

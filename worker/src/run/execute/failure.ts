@@ -68,6 +68,7 @@ export const handleRunExecutionFailure = async (
     error: unknown
     planContext: RunPlanContext | null
     streamStarted: boolean
+    invocations?: import('@nessie/runtime').InvocationRecord[]
     onFailureCommitted?: () => Promise<void>
     // Overrides the default "I hit an error…" reply for terminal outcomes that
     // are not crashes — e.g. a budget-cap stop that produced no partial answer,
@@ -79,7 +80,7 @@ export const handleRunExecutionFailure = async (
 ): Promise<'cancelled' | 'failed'> => {
   const failureReason = classifyError(input.error)
   const mayAnswer = failureReason !== 'private_agent_placement' && failureReason !== 'global_agent_placement'
-  if (!await commitRunFailure(deps, payload, context, undefined, mayAnswer)) return 'cancelled'
+  if (!await commitRunFailure(deps, payload, context, undefined, mayAnswer, input)) return 'cancelled'
   await input.onFailureCommitted?.()
   const selectedEvidence = hasInvestigation(context)
   const messageText = selectedEvidence ? 'The investigation did not complete.' :

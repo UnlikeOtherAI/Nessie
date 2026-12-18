@@ -87,6 +87,8 @@ export const claimAndStartRunJob = async (
       : {}),
     threadId: context.run.threadId,
   })
+  // The transport may deliver the start and then lose its acknowledgement.
+  state.streamStarted = true
   await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.start', {
     agentId: parseAgentId(context.agent.id),
     // Where this run's reply will land, so viewers can anchor the live
@@ -96,6 +98,5 @@ export const claimAndStartRunJob = async (
     steeringRequesterUserId,
     threadId: parseThreadId(context.run.threadId),
   })
-  state.streamStarted = true
   return { priorStatus: claim.priorStatus, steeringRequesterUserId, token: claim.token }
 }
