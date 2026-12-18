@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Fix first-time repository webhook setup over Nessie Computer",
+  "changes": [
+    "Repository webhook setup now omits unset callback and hook identifiers before signing the Nessie Computer command payload, fixing first-time connects and readback retries."
+  ]
+}

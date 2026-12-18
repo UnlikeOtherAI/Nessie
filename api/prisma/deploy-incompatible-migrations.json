@@ -42,5 +42,9 @@
   {
     "migration": "20261216211600_repository_feedback_wake_reason",
     "reason": "Drain old API and worker replicas before writing the repository_feedback wake reason. Older readers cannot parse it in pending ticket kickoffs or activity."
+  },
+  {
+    "migration": "20261218093000_nessie_support_reporter_references",
+    "reason": "Drain old API and worker replicas before dropping copied reporter profile columns. Older clients select those columns and can put the copied fields back into support records and relay jobs."
   }
 ]

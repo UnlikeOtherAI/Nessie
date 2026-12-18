@@ -49,8 +49,9 @@ export const readNessieSupportReporter = async (
   if (!team?.externalTeamId) return unknown
   // The support grant covers this reporter only. UOA authorizes the product's
   // read in the source team and remains the authority on live membership.
-  const roster = await listTeamMembers({ externalOrgId: organization.externalOrgId, externalTeamId: team.externalTeamId },
-    { subjectIds: [subject], status: 'ACTIVE', includeGuests: true, limit: 1 }, {}, true).catch((error: unknown) => {
+  const binding = { externalOrgId: organization.externalOrgId, externalTeamId: team.externalTeamId }
+  const roster = await listTeamMembers(binding, { subjectIds: [subject], status: 'ACTIVE', includeGuests: true, limit: 1 },
+    {}, true).catch((error: unknown) => {
     if (error instanceof UoaRosterRejectedError && error.statusCode === 404) return null
     throw error
   })
