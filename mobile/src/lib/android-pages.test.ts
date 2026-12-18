@@ -2,8 +2,18 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { AndroidAdmissions, androidLaunchTimeout, isAndroidPage, isComposePage, launchDestination, launchPaths } from './android-pages'
+import { AndroidAdmissions, androidLaunchTimeout, androidPageTab, isAndroidPage, isComposePage, launchDestination, launchPaths } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
+
+test('Compose follows the owning tab even if a delayed screen message still names Channels', () => {
+  const tabs = [{ key: 'comms' }, { key: 'channels' }, { key: 'dev' }]
+  assert.equal(androidPageTab(tabs, 1, '/comms/conversations/one'), 0)
+  assert.equal(androidPageTab(tabs, 0, '/channels/inbox/all'), 1)
+  assert.equal(androidPageTab(tabs, 1, '/dev?tab=logs'), 2)
+  assert.equal(androidPageTab(tabs, 1, '/account-menu'), 1)
+  assert.equal(androidPageTab(tabs.slice(1), 1, '/comms'), 1)
+  assert.equal(androidPageTab(tabs, 2, undefined), 2)
+})
 
 test('the launch menu yields to an offline document even without a bridge route', () => {
   assert.equal(androidLaunchTimeout(false, false, null), null)

@@ -15,6 +15,19 @@ export function androidLaunchTimeout(mounted: boolean, entryReady: boolean, path
   return entryReady || path ? 4500 : 12000
 }
 
+// Compose can own a page before the hosted screen bar publishes its new section.
+// Resolve the tab against the authorized order, retaining shortcuts and unrelated overlays.
+export function androidPageTab(
+  tabs: readonly { key: string }[], index: number, address: string | undefined,
+) {
+  const area = address?.split(/[/?]/, 2)[1]
+  const section = area === 'alerts' || area === 'threads' || area === 'unread-messages'
+    ? 'channels' : area === 'mail' || area === 'calendar' ? 'comms' : area
+  if (section !== 'channels' && section !== 'comms' && section !== 'dev') return index
+  const next = tabs.findIndex(tab => tab.key === section)
+  return next === -1 ? index : next
+}
+
 type Target = { kind: string; key: string; address: string; generation: string }
 type Owner = { owner: string; routeKey?: string; path: string; generation: string; sheetFor?: string }
 

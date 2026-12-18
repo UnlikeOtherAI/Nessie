@@ -31,7 +31,7 @@ import {
   startNativeVoiceCall,
 } from './modules/nessie-voice-call'
 import { AndroidPage, cancelAndroidLaunch, hasAndroidPages, rememberAndroidLaunch, returningToAndroid } from './src/components/AndroidPages'
-import { androidLaunchTimeout, isComposePage, launchDestination } from './src/lib/android-pages'
+import { androidLaunchTimeout, androidPageTab, isComposePage, launchDestination } from './src/lib/android-pages'
 import { belongsToPageConsent } from './src/lib/android-consent'
 import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'
 import {
@@ -824,7 +824,8 @@ const Shell = (): React.JSX.Element => {
       renderNativeSheets={chatPreview.renderSheets}
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}
-      dismissCreationMenuVersion={dismissCreationMenuVersion} display={display} index={index}
+      dismissCreationMenuVersion={dismissCreationMenuVersion} display={display}
+      index={androidPageTab(navigationTabs, index, chatPreview.androidAddress)}
       entryReady={bootRecovery.entryReady}
       initialLoadPending={bootRecovery.initialLoadPending}
       launchMenuPending={showAndroidLaunch && !menuPainted}

@@ -444,11 +444,11 @@ export function useNativeChatPreview(
         else send({ nativeEvent })
       }} />
   }
+  const androidPage = nativePages ? screens.find(item => !item.sheetFor && androidRoute.current.admits(item)) : undefined
   const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number) => {
     if (nativePages) {
       if (stackLayer) return null
-      const page = screens.find(screen => !screen.sheetFor && androidRoute.current.admits(screen))
-      return <AndroidPageLayers page={page} palette={nativeChatPalette(theme, bottom, locale)}
+      return <AndroidPageLayers page={androidPage} palette={nativeChatPalette(theme, bottom, locale)}
         tablet={formFactor === 'tablet' || formFactor === 'large-phone-landscape'} columns={columns}
         hidden={webMenuOpen || nativeSheetOpen} painted={painted} admissions={androidRoute.current}
         send={send} onReady={event => { setPainted(event.owner); sendAction(event) }} />
@@ -491,6 +491,7 @@ export function useNativeChatPreview(
   // resize dismisses the section switcher, including the tap that just opened it.
   return { receiveColumn, documentReady, active, homeShowing, nativeChannelsRoot, nativeSheetOpen, stackActive,
     overlayOpen, renderHome, renderSheets, renderStack, stackTop, webOverlay,
+    androidAddress: androidPage?.path,
     stableFrame: Boolean(destination), coversWeb,
     receive, render, retire, setWebMenuOpen }
 }

@@ -36,7 +36,7 @@ private val orders = listOf("waiting", "newest", "oldest")
 @Composable
 internal fun InboxChoice(label: String, entries: List<Pair<String, () -> Unit>>) {
     NessieMenu(listOf(entries.map { (name, action) -> NessieMenuItem(title = name, onClick = action) }), label) {
-        PageNote(label)
+        NessieListRow(label, accessory = NessieRowAccessory.Chevron)
     }
 }
 
@@ -45,7 +45,7 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
     val query = session.clientsQueryValues()
     val state = query["state"].takeIf { it in states } ?: "open"
     val view = query["view"].takeIf { it in views } ?: "all"
-    var sort by remember { mutableStateOf("waiting") }
+    val sort = query["sort"].takeIf { it in orders } ?: "waiting"
     var search by remember(query["search"]) { mutableStateOf(query["search"].orEmpty()) }
     val grant = LocalGrantRevision.current
     var cursor by remember(query, sort, grant, actions.version) { mutableStateOf<String?>(null) }
@@ -67,46 +67,51 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
         "open" -> "filters.open"
         else -> "states.$value"
     })
-
+    val accounts = endpoints.value?.rows("endpoints").orEmpty()
+    val selected = accounts.firstOrNull { it.id == query["endpoint"] }
+    val senders = accounts.filter {
+        it.optBoolean("canReply") && it.text("provider") in setOf("email", "sms") &&
+            (selected == null || selected.id == it.id)
+    }
+    val newMessage = NessieBarAction(NessieIconName.Plus, session.inbox("newMessage")) { composing = true }
     ClientsNativeScreen(session, session.inbox("views.label"), actions,
-        if (previous.isEmpty()) read else Read(value = previous, loading = false), session.inbox("tickets.retry")) {
-        val accounts = endpoints.value?.rows("endpoints").orEmpty()
-        val selected = accounts.firstOrNull { it.id == query["endpoint"] }
-        val senders = accounts.filter {
-            it.optBoolean("canReply") && it.text("provider") in setOf("email", "sms") &&
-                (selected == null || selected.id == it.id)
-        }
+        if (previous.isEmpty()) read else Read(value = previous, loading = false), session.inbox("tickets.retry"),
+        barActions = if (senders.isNotEmpty() && !composing) listOf(newMessage) else emptyList()) {
         if (composing && senders.isNotEmpty()) {
             InboxNewMessage(session, senders, actions) { composing = false }
             return@ClientsNativeScreen
         }
-        if (senders.isNotEmpty()) PageButton(session.inbox("newMessage")) { composing = true }
-        NessieTextField(search, { search = it }, session.inbox("search.placeholder"), onSubmit = {
-            filter("search", search.trim())
+        NessieSearchField(search, { search = it }, placeholder = session.inbox("search.placeholder"), onSubmit = {
+            filter("search", search.trim().ifEmpty { null })
         })
-        InboxChoice(session.inbox("views.$view"), views.map { item -> session.inbox("views.$item") to { filter("view", item) } })
-        InboxChoice(label(state), states.map { item -> label(item) to { filter("state", item.takeUnless { it == "open" }) } })
-        InboxChoice(session.inbox("sort.$sort"), orders.map { item -> session.inbox("sort.$item") to { sort = item } })
-        NessieListRow(session.inbox("filters.unreplied"), isSelected = query["unreplied"] == "true", onClick = {
-            filter("unreplied", "true".takeUnless { query["unreplied"] == "true" })
-        })
-        if (accounts.isNotEmpty()) InboxChoice(selected?.text("label") ?: session.inbox("reader.replyAccount"),
-            listOf(session.inbox("views.all") to { filter("endpoint", null) }) +
-                accounts.map { account -> account.text("label") to { filter("endpoint", account.id) } })
-        if (selected?.optBoolean("canSync") == true) {
-            PageButton(session.inbox("sync.action"), actions.busy == null) {
-                actions.submit("sync", session.inbox("tickets.retry")) {
-                    session.post("$CLIENT_ENDPOINTS/${segment(selected.id)}/sync", JSONObject().put("history", false))
-                    actions.refresh()
+        var expanded by remember { mutableStateOf(false) }
+        val summary = listOfNotNull(session.inbox("views.$view"), label(state), session.inbox("sort.$sort"),
+            selected?.text("label"), session.inbox("filters.unreplied").takeIf { query["unreplied"] == "true" })
+        NessieDisclosure(session.copy("inbox.filters"), expanded, { expanded = it }, detail = summary.joinToString(" · ")) {
+            InboxChoice(session.inbox("views.$view"), views.map { item -> session.inbox("views.$item") to { filter("view", item) } })
+            InboxChoice(label(state), states.map { item -> label(item) to { filter("state", item.takeUnless { it == "open" }) } })
+            InboxChoice(session.inbox("sort.$sort"), orders.map { item -> session.inbox("sort.$item") to { filter("sort", item.takeUnless { it == "waiting" }) } })
+            NessieSwitchRow(session.inbox("filters.unreplied"), query["unreplied"] == "true", onChange = { on ->
+                filter("unreplied", "true".takeIf { on })
+            })
+            if (accounts.isNotEmpty()) InboxChoice(selected?.text("label") ?: session.inbox("reader.replyAccount"),
+                listOf(session.inbox("views.all") to { filter("endpoint", null) }) +
+                    accounts.map { account -> account.text("label") to { filter("endpoint", account.id) } })
+            if (selected?.optBoolean("canSync") == true) {
+                PageButton(session.inbox("sync.action"), actions.busy == null) {
+                    actions.submit("sync", session.inbox("tickets.retry")) {
+                        session.post("$CLIENT_ENDPOINTS/${segment(selected.id)}/sync", JSONObject().put("history", false))
+                        actions.refresh()
+                    }
                 }
             }
-        }
-        if (selected != null) PageButton(session.inbox("queue.channelSettings")) {
-            session.open("/comms/accounts/" + segment(selected.id))
+            if (selected != null) PageButton(session.inbox("queue.channelSettings")) {
+                session.open("/comms/accounts/" + segment(selected.id))
+            }
         }
         if (endpoints.failed) NessieErrorState(session.inbox("tickets.retry"), onRetry = actions::refresh)
         val current = read.value?.rows("conversations").orEmpty()
-        val visible = (previous + current).distinctBy { it.id }
+        val visible = (previous + current).associateBy { it.id }.values.toList()
         if (visible.isEmpty() && read.value != null) {
             PageNote(session.inbox(if (endpoints.value != null && accounts.isEmpty()) "queue.noChannels" else "queue.empty"))
             if (endpoints.value != null && accounts.isEmpty()) PageButton(session.inbox("queue.noChannelsAction")) {
@@ -114,17 +119,20 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
             }
         }
         visible.forEach { row ->
-            NessieListRow(
-                row.text("customerLabel").ifEmpty { row.text("topic") },
-                subtitle = listOf(row.text("topic"), row.obj("latestMessage").text("preview"),
-                    label(row.text("state")), row.text("assignedUserLabel")).filter(String::isNotBlank).joinToString(" · "),
-                meta = session.copy.date(row.text("latestMessageAt")),
-                accessory = NessieRowAccessory.Chevron,
+            val name = row.text("customerLabel").ifBlank { row.text("topic") }
+            val unread = row.optInt("unreadCount")
+            val time = session.copy.date(row.text("latestMessageAt"))
+            val detail = session.inboxQueueDetail(row)
+            val spoken = listOfNotNull(name, time, detail,
+                session.inbox("queue.unread", "count" to unread).takeIf { unread > 0 })
+            NessieListRow(name, subtitle = detail, subtitleLines = 5, meta = time,
+                leading = NessieRowLeading.Avatar(name), isEmphasized = unread > 0,
+                accessory = if (unread > 0) NessieRowAccessory.Badge(unread) else NessieRowAccessory.Chevron,
+                accessibilityLabel = spoken.filter(String::isNotBlank).joinToString(", "),
                 onClick = {
                     session.open(clientsQuery("/comms/conversations/" + segment(row.id),
                         query + ("sender" to row.text("senderIdentityId"))))
-                },
-            )
+                })
         }
         if (read.loading) NessieSpinner(label = session.copy("Loading…"))
         if (read.failed) NessieErrorState(session.inbox("tickets.retry"), onRetry = actions::refresh)

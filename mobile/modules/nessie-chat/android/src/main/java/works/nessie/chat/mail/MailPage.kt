@@ -27,10 +27,12 @@ internal fun ClientsNativeScreen(
     actions: PageActions,
     read: Read<*>,
     failure: String,
+    barActions: List<NessieBarAction> = emptyList(),
+    subtitle: String? = null,
     content: @Composable () -> Unit,
 ) {
     NessieScreen(topBar = {
-        NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
+        NessieTopBar(title, subtitle = subtitle, actions = barActions, leading = NessieBarLeading.Back { session.emit("back") })
     }) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         when {
