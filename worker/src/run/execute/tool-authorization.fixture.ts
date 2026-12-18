@@ -435,6 +435,7 @@ export const runLoop = async (input: {
     {
       allowedToolIds: new Set([builtinName, 'delegate']),
       explicitGoalIntent: false,
+      offerMove: false,
       // Main-loop tool calls are exactly one per scenario (the gated tool, or
       // `delegate`); the loop reserves one slot, so the cap must leave room.
       budget: { maxIterations: 6, maxToolCalls: 4, maxWallclockMs: 10_000 },

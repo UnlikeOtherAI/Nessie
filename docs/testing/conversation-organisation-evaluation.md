@@ -26,6 +26,11 @@ reports into the chat as production writes it (`conversationPlaceNote`,
 production's projection (`createRunToolCatalog`) over the scheduling tools,
 `agent_conversations_list`, `agent_conversation_start` and
 `agent_conversation_move`, re-read each round as the model loads more.
+A live DM with updates offers Move on the first turn if the run has permission
+and room for the tool. This includes questions and requests to keep posting
+here. The plan lists the starting tools with and without updates. The smaller
+evaluation catalogue does not simulate a full run's schema budget. The worker
+startup tests check that extra tools cannot displace earlier selections.
 
 The turn runs to its end: at most six model calls, until the model answers in
 words. Every call passes production's dispatch gate (`createCatalogDispatch`):
@@ -36,6 +41,12 @@ answered by that catalogue and the listing tools (`agent_conversations_list`,
 move, a schedule, a cancellation or a new conversation is recorded and
 answered with a stub. Every admitted call of the turn is graded, by its name
 and arguments (`worker/test-harness/conversation-organisation/grade.ts`).
+
+The `move-en-refused` case returns a paused schedule and a failed move. After
+checking the attempted call, the communication judge checks that the reply
+explains that the move failed. An unavailable judge counts as ungraded
+(`pass: null`). The judge uses the agent endpoint unless you set
+`AGENT_COMMUNICATION_JUDGE_*` separately.
 
 This evaluation sends requests only. It never runs in CI, needs no database
 and touches no product data. Without `--run` it prints the plan and contacts no
@@ -55,7 +66,7 @@ Against a model, set as for the
 `AGENT_COMMUNICATION_{MODEL_URL,MODEL,API_KEY,PROVIDER}` variables:
 
 ```sh
-pnpm --filter @nessie/worker eval:conversation-organisation -- --run --repeat 2
+pnpm --filter @nessie/worker eval:conversation-organisation --run --repeat 2
 ```
 
 | Option | Effect |

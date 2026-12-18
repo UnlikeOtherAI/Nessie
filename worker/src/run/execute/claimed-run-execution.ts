@@ -169,6 +169,7 @@ export const executeClaimedRun = async (
     assertRunHeld: () => assertExecutorHoldsRun(context.run.id),
     ...runArmToolIds(setup),
     explicitGoalIntent: setup.explicitGoalIntent,
+    offerMove: setup.offerMove,
     inference,
     isHandoffTurn: handoffLocator !== null,
     initialMessages,

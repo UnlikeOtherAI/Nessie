@@ -9,7 +9,8 @@
  */
 import { parseArgs } from 'node:util'
 import { closeEndpoints, resolveEndpoint, type Endpoint } from '../agent-communication/model.js'
-import { scenarioMessages } from '../agent-communication/scenario-prompt.js'
+import { gradePasses, judgeReply } from '../agent-communication/judge.js'
+import { prepareScenario, scenarioMessages } from '../agent-communication/scenario-prompt.js'
 import { CASES, TOOLS } from './cases.js'
 import { verdict } from './grade.js'
 import { evaluationCatalog, MAX_ROUNDS, runTurn } from './turn.js'
@@ -29,15 +30,18 @@ const only = new Set(values.only ?? [])
 const unknown = [...only].filter(name => !CASES.some(entry => entry.scenario.name === name))
 if (unknown.length) throw new Error(`unknown case: ${unknown.join(', ')}`)
 const selected = CASES.filter(entry => only.size === 0 || only.has(entry.scenario.name))
-// Built once up front so a tool missing from the builtins fails the plan too.
-const offered = evaluationCatalog().snapshot().descriptors.map((descriptor) => descriptor.toolName)
+const offered = (offerMove: boolean) =>
+  evaluationCatalog(offerMove).snapshot().descriptors.map((descriptor) => descriptor.toolName)
 
 if (!values.run) {
-  console.log(JSON.stringify({ mode: 'PLAN_ONLY', tools: TOOLS, offeredFirst: offered, maxRounds: MAX_ROUNDS, repeat,
-    cases: selected.map(({ scenario, expect }) => ({ case: scenario.name, language: scenario.language,
-      request: scenario.request, expect, promptMessages: scenarioMessages(scenario).length })) }, null, 2))
+  console.log(JSON.stringify({ mode: 'PLAN_ONLY', tools: TOOLS, offeredFirst: offered(false), offeredWithUpdates: offered(true),
+    maxRounds: MAX_ROUNDS, repeat,
+    cases: selected.map(({ scenario, expect, refusal }) => ({ case: scenario.name, language: scenario.language,
+      request: scenario.request, expect, refusal, offerMove: scenario.offerMove,
+      promptMessages: scenarioMessages(scenario).length })) }, null, 2))
 } else {
   let agent: Endpoint | null = null
+  let judge: Endpoint | null = null
   try {
     agent = await resolveEndpoint('agent')
     console.log(`# conversation-organisation evaluation: ${agent.model} at ${agent.url} (${agent.provider})`)
@@ -49,10 +53,23 @@ if (!values.run) {
         total += 1
         try {
           const { calls, text, rounds, ended } = await runTurn(agent, entry)
-          const pass = verdict(entry.expect, { calls, ended })
+          let pass: boolean | null = verdict(entry.expect, { calls, ended })
+          let explanation
+          const refusal = entry.refusal
+          if (pass && refusal) {
+            judge ??= await resolveEndpoint('judge')
+            const input = prepareScenario(entry.scenario).judge
+            input.mustConvey = ['The requested move did not happen.']
+            input.workThisTurn = calls.filter(call => call.name === 'agent_conversation_move')
+              .map(call => ({ tool: call.name, arguments: call.arguments, result: refusal, success: false }))
+            const result = await judgeReply(judge, input, text)
+            explanation = result.status === 'graded' ? result.grade
+              : result.status === 'unavailable' ? result.error : result.reason
+            pass = result.status === 'graded' ? gradePasses(result.grade, input.mustConvey) : null
+          }
           if (pass) passed += 1
           console.log(JSON.stringify({ case: entry.scenario.name, repeat: index, expect: entry.expect, pass, calls,
-            rounds, ended, text: text.slice(0, 400) }))
+            explanation, rounds, ended, text: text.slice(0, 400) }))
         } catch (error) {
           console.log(JSON.stringify({ case: entry.scenario.name, repeat: index, pass: null,
             error: error instanceof Error ? error.message : String(error) }))
@@ -61,6 +78,6 @@ if (!values.run) {
     }
     console.log(`# ${passed}/${total} passed`)
   } finally {
-    closeEndpoints(agent)
+    closeEndpoints(agent, judge)
   }
 }

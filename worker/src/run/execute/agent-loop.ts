@@ -35,7 +35,7 @@ import { buildClientsServiceApprovalHook, runMaySuspend } from './clients-servic
 import { buildClientsBatchApprovalHook } from './clients-batch-gate.js'
 import { authorizeToolExecution, type ToolAuthorizationDecision } from './tool-authorization.js'
 import { buildApprovalSuspensionResult, createBuiltinToolExecutor } from './builtin-runtime-context.js'
-import { holdStartupTools } from './startup-tools.js'
+import { holdStartupTools, offerConversationMove } from './startup-tools.js'
 import { createCatalogDispatch } from './catalog-dispatch.js'
 import { gateExplicitGoalDispatch } from './explicit-goal-dispatch.js'
 import { ExplicitGoalIntentAdmissionError } from './explicit-goal-intent.js'
@@ -101,6 +101,7 @@ export const runExecutionAgentLoop = async (
       throw new ExplicitGoalIntentAdmissionError()
     }
   }
+  offerConversationMove(catalog, input.liveRequester, input.offerMove)
   const describeTool = createToolProgressDescriber({ catalog, mcpEntries: input.mcpToolset.entries })
   const mcpExposedNames = new Set(input.mcpToolset.entries.map((entry) => entry.exposedName))
   const mcpView = { handledNames: mcpExposedNames, dispatch: input.mcpToolset.dispatch }

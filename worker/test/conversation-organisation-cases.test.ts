@@ -34,6 +34,9 @@ test('every case builds a transcript, and only a chat with updates reporting int
     const text = scenarioMessages(scenario).map((message) => message.content ?? '').join('\n')
     assert.equal(text.includes('agent_conversation_move moves them'), Boolean(scenario.prompt?.conversationPlace),
       scenario.name)
+    const catalog = evaluationCatalog(scenario.offerMove)
+    assert.equal(catalog.isActive('agent_conversation_move'), Boolean(scenario.prompt?.conversationPlace),
+      scenario.name)
   }
   assert.deepEqual([...languages].sort(), ['Czech', 'English'])
   const kinds = new Set(CASES.map(({ expect }) => expect.kind === 'schedule' ? `schedule:${expect.conversation}`
@@ -48,6 +51,16 @@ test('the run fact names each source as production does, and the catalogue holds
   }
   const catalog = evaluationCatalog()
   for (const tool of TOOLS) assert.ok(catalog.hasOperation(tool), tool)
+})
+
+test('a refused move is a failed call even when the operation is active', async () => {
+  const entry = CASES.find(item => item.refusal)
+  assert.ok(entry)
+  const catalog = evaluationCatalog(entry.scenario.offerMove)
+  const dispatch = evaluationDispatch(catalog, entry, [])
+  const result = await dispatch.executeTool('agent_conversation_move', { to: 'new' }, 'move')
+  assert.equal(result.success, false)
+  assert.equal(result.output, entry.refusal)
 })
 
 test('the grade reads every call of the turn, by its structured arguments', () => {
@@ -139,17 +152,14 @@ test('a call to a tool the catalogue has not made active is refused by productio
   async () => {
     const catalog = evaluationCatalog()
     const calls: Array<{ name: string; arguments: Record<string, unknown> }> = []
-    const [entry] = CASES
+    const entry = CASES.find(item => !item.scenario.offerMove)
     assert.ok(entry)
     const dispatch = evaluationDispatch(catalog, entry, calls)
     const unknown = await dispatch.executeTool('delete_everything', {}, 'call-1')
     assert.equal(unknown.success, false)
     assert.match(unknown.output, /not in the active capability catalog/)
-    const inactive = TOOLS.find((tool) => !catalog.isActive(tool))
-    if (inactive) {
-      const unloaded = await dispatch.executeTool(inactive, {}, 'call-2')
-      assert.match(unloaded.output, /available but not loaded/)
-    }
+    const unloaded = await dispatch.executeTool('agent_conversation_move', { to: 'new' }, 'call-2')
+    assert.match(unloaded.output, /available but not loaded/)
     assert.deepEqual(calls, [], 'a refused call is not graded')
     await dispatch.executeTool('tool_catalog', { action: 'load', operationIds: ['agent_conversation_move'] }, 'call-3')
     assert.deepEqual(calls.map((call) => call.name), ['tool_catalog'])

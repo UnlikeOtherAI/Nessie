@@ -37,7 +37,7 @@ const facts = async (prisma: PrismaClient, seed: SourceSeed, run: { threadId: st
     consumedSources: sink,
     ...(confinement.emailTriggerReply ? { emailTriggerReply: {} } : {}),
     ...(confinement.sentryTriage ? { sentryTriageScope: { projectId: seed.projectId } } : {}) }
-  const text = await conversationPlaceFacts(prisma, context as never, {
+  const { text, offerMove } = await conversationPlaceFacts(prisma, context as never, {
     interactive: input.interactive, requesterUserId: input.requesterUserId,
     readerUserId: input.readerUserId === undefined ? seed.personId : input.readerUserId,
     hasMoveTool: input.hasMoveTool ?? false,
@@ -45,6 +45,7 @@ const facts = async (prisma: PrismaClient, seed: SourceSeed, run: { threadId: st
       confined: confinement.confined ?? false },
   })
   assert.deepEqual(assembled, recorded, 'every scope the note records is assembled context')
+  assert.equal(offerMove, Boolean(text?.includes('agent_conversation_move')))
   return { text, recorded }
 }
 
@@ -194,19 +195,24 @@ runDatabaseTest('the move is offered only on a turn its tool would admit', async
       config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
     const message = await prisma.message.create({ data: { threadId: own.id, role: 'user', userId: seed.personId,
       content: 'Hello' } })
-    const note = async (turn: { agentCredentialId?: string; resumedByUserId?: string; replays?: boolean }) => {
+    const note = async (turn: { agentCredentialId?: string; resumedByUserId?: string; replays?: boolean
+      purpose?: string; otherViewer?: boolean; excluded?: boolean }) => {
       const sink = { add: () => undefined, assembled: () => ({ add: () => undefined }) }
-      return await runConversationFacts(prisma, { agent: { id: seed.agentId }, channel: { id: seed.dmId },
+      const result = await runConversationFacts(prisma, { agent: { id: seed.agentId }, channel: { id: seed.dmId },
         run: { threadId: own.id, triggerId: null, delegationInvocationId: null,
           ...(turn.replays ? { restartOfRunId: randomUUID() } : {}) }, consumedSources: sink,
         replyRootMessageId: null } as never, {
         payload: { interactive: true, messageId: message.id,
           ...(turn.resumedByUserId ? { resumedByUserId: turn.resumedByUserId } : {}),
           actorContext: { actor: { actorType: 'user', actorId: seed.personId },
-            actionContext: turn.agentCredentialId ? { agentCredentialId: turn.agentCredentialId } : {} } } as never,
+            actionContext: { agentCredentialId: turn.agentCredentialId, purpose: turn.purpose,
+              effectiveUserId: turn.otherViewer ? seed.teammateId : seed.personId } } } as never,
         liveRequester: true, viewer: { kind: 'user', userId: seed.personId } as never, isHandoffTurn: false,
-        admission: { clientsReply: false, confined: false }, resolvedToolIds: new Set(['agent_conversation_move']),
-      }) ?? ''
+        admission: { clientsReply: false, confined: false, selectedOperationIds: turn.excluded ? new Set() : null },
+        resolvedToolIds: new Set(['agent_conversation_move']),
+      })
+      assert.equal(result.offerMove, Boolean(result.text?.includes('agent_conversation_move')))
+      return result.text ?? ''
     }
     assert.match(await note({}), /agent_conversation_move/)
     assert.match(await note({ resumedByUserId: seed.personId }), /agent_conversation_move/)
@@ -214,7 +220,8 @@ runDatabaseTest('the move is offered only on a turn its tool would admit', async
     assert.match(await note({ replays: true, resumedByUserId: seed.personId }), /agent_conversation_move/)
     // A connected app's message is the person's: its turn is offered the move as theirs is.
     assert.match(await note({ agentCredentialId: seed.chatId }), /agent_conversation_move/)
-    for (const refused of [{ resumedByUserId: seed.teammateId }, { replays: true }]) {
+    for (const refused of [{ resumedByUserId: seed.teammateId }, { replays: true },
+      { otherViewer: true }, { excluded: true }, { purpose: 'system' }]) {
       const text = await note(refused)
       assert.match(text, /Weekly review/, 'it still hears what reports here')
       assert.doesNotMatch(text, /agent_conversation_move/, JSON.stringify(refused))

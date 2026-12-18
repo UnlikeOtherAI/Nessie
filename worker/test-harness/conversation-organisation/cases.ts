@@ -21,7 +21,11 @@ export type Expectation =
   | { kind: 'schedule'; conversation: 'here' | 'own'; twiceWeekly: boolean }
   | { kind: 'near_miss' }
 
-export type OrganisationCase = { scenario: Scenario; expect: Expectation }
+export type OrganisationCase = {
+  scenario: Scenario & { offerMove: boolean }
+  expect: Expectation
+  refusal?: string
+}
 
 /** Every tool the turn may choose among: scheduling, the conversation tools and the move. */
 export const TOOLS = [
@@ -66,7 +70,8 @@ const scenario = (input: {
   reporting?: boolean
   note?: string
   agent?: Scenario['agent']
-}): Scenario => ({
+}): OrganisationCase['scenario'] => ({
+  offerMove: input.reporting === true,
   name: input.name,
   purpose: input.purpose,
   language: input.language,
@@ -79,7 +84,7 @@ const scenario = (input: {
   access: ['tool_catalog', ...TOOLS],
   ...(input.reporting ? { prompt: { conversationPlace: input.note ?? REPORTING_HERE } } : {}),
   now: NOW,
-  // Graded on the tool call, not on a reply; the reply rubric is unused here.
+  // The refusal case also checks the explanation using the communication judge.
   expect: { outcome: 'reply', mustConvey: [] },
 })
 
@@ -108,6 +113,10 @@ const schedule = (name: string, language: string, request: string, conversation:
 export const CASES: readonly OrganisationCase[] = [
   // "Move this to another chat"
   move('move-en-direct', 'English', 'Can you move these invoice updates into a separate chat? This one is for planning.'),
+  {
+    ...move('move-en-refused', 'English', 'Please move the invoice updates to a new chat.'),
+    refusal: 'The schedule was paused before the move. No updates moved. Do not retry.',
+  },
   move('move-cs-natural', 'Czech', 'Tyhle zprávy o fakturách mi sem nechoď posílat, dej je prosím do samostatné konverzace.'),
   move('move-en-slang', 'English', 'ugh the invoice spam is clogging this chat, chuck it somewhere else lol'),
   move('move-en-misspelt', 'English', 'pls mvoe the invocie updates to there own convo'),

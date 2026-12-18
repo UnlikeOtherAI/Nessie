@@ -385,7 +385,7 @@ export const prepareRunExecution = async (
   }
 
   // Where this conversation sits is platform-assembled too, so it is read before the turn opens.
-  const conversationPlace = await runConversationFacts(deps.prisma, context,
+  const { text: conversationPlace, offerMove } = await runConversationFacts(deps.prisma, context,
     { payload, liveRequester, viewer, isHandoffTurn: input.isHandoffTurn, admission, resolvedToolIds })
   // Everything the platform assembles is in the sink now. On a live person's
   // own turn — reading as that person, not as someone they act for — what
@@ -401,6 +401,7 @@ export const prepareRunExecution = async (
   return {
     allowedToolIds: admission.allowedToolIds,
     explicitGoalIntent,
+    offerMove,
     checkpoint,
     conversation: { reader, watermark: window.watermark, clockShownAt: preparedAt },
     identityToolIds: admission.identityToolIds,

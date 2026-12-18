@@ -20,13 +20,16 @@ export const runConversationFacts = async (
     liveRequester: boolean
     viewer: DisclosureViewer
     isHandoffTurn: boolean
-    admission: { clientsReply: boolean; confined: boolean }
+    admission: { clientsReply: boolean; confined: boolean; selectedOperationIds: ReadonlySet<string> | null }
     /** What toolset assembly left this run holding. */
     resolvedToolIds: ReadonlySet<string>
   },
-): Promise<string | null> => {
+): Promise<{ text: string | null; offerMove: boolean }> => {
   const { payload, liveRequester, viewer, isHandoffTurn, admission, resolvedToolIds } = turn
-  const actor = payload.actorContext.actor
+  const { actor, actionContext } = payload.actorContext
+  const own = actor.actorType === 'user' && !actionContext.purpose
+    && (!actionContext.effectiveUserId || actionContext.effectiveUserId === actor.actorId)
+  const selected = !admission.selectedOperationIds || admission.selectedOperationIds.has(AGENT_CONVERSATION_MOVE_TOOL_ID)
   // The tool refuses a replay nobody or somebody else pressed (`personsOwnChatTurn`), so it is not
   // offered there. A connected app's message is the person's, so its turn is offered it.
   const replays = Boolean(context.run.continuationOfRunId || context.run.restartOfRunId)
@@ -36,11 +39,11 @@ export const runConversationFacts = async (
     interactive: payload.interactive === true,
     requesterUserId: liveRequester ? actor.actorId : null,
     readerUserId: viewer.kind === 'user' ? viewer.userId : null,
-    hasMoveTool: mayMove && resolvedToolIds.has(AGENT_CONVERSATION_MOVE_TOOL_ID),
+    hasMoveTool: own && mayMove && selected && resolvedToolIds.has(AGENT_CONVERSATION_MOVE_TOOL_ID),
     run: { isHandoffTurn, clientsReply: admission.clientsReply, confined: admission.confined },
   })
   const card = await ticketCardExchangeFacts(prisma, context, {
     liveRequester, payload, viewer, handoff: isHandoffTurn, admission,
   })
-  return [place, card].filter(Boolean).join('\n') || null
+  return { text: [place.text, card].filter(Boolean).join('\n') || null, offerMove: place.offerMove }
 }

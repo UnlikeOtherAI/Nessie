@@ -141,11 +141,12 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       properties: {
         conversation: {
           type: 'string',
-          description: 'Thread id of the conversation whose updates move. Omit for this conversation.',
+          description: 'Omit for this chat. Otherwise use the source thread ID, never a schedule ID.',
         },
         to: {
           type: 'string',
-          description: '`new` for a new conversation, or the thread id of an existing conversation with you.',
+          description: 'For a separate chat, pass "new". The tool creates it without a name or ID. '
+            + 'For an existing chat, pass its thread ID.',
         },
         title: { type: 'string', description: 'Optional name for a new conversation.' },
         sources: {

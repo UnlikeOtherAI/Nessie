@@ -45,7 +45,7 @@ export const hearsConversationPlace = (
  *   `agent_conversation_move`, the note says that tool moves it. Whether they
  *   asked is the model's judgement.
  *
- * Null outside an agent's one-person DM, and when there is nothing to say.
+ * No offer outside an agent's one-person DM or when there is nothing to move.
  */
 export const conversationPlaceFacts = async (
   prisma: PrismaClient,
@@ -60,17 +60,18 @@ export const conversationPlaceFacts = async (
     hasMoveTool: boolean
     run: { isHandoffTurn: boolean; clientsReply: boolean; confined: boolean }
   },
-): Promise<string | null> => {
-  if (!hearsConversationPlace(context, input.run)) return null
+): Promise<{ text: string | null; offerMove: boolean }> => {
+  const silent = { text: null, offerMove: false }
+  if (!hearsConversationPlace(context, input.run)) return silent
   const room = await loadAgentDirectRoom(prisma, context.channel.id)
-  if (!room || room.agentId !== context.agent.id) return null
+  if (!room || room.agentId !== context.agent.id) return silent
   // A chat turn's continuation inherits the receipt of who started it: a trigger with no room to report to.
   const trigger = context.run.triggerId && !input.interactive ? await prisma.agentTrigger.findFirst({
     where: { id: context.run.triggerId, agentId: context.agent.id, targetChannelId: { not: null } },
     select: { targetChannelId: true, targetThreadId: true, reportThreadId: true },
   }) : null
   const personTurn = input.interactive && input.requesterUserId === room.personUserId
-  if (!trigger && !personTurn) return null
+  if (!trigger && !personTurn) return silent
   const named = input.readerUserId === room.personUserId
 
   const setUpIn = trigger?.targetThreadId && trigger.targetChannelId === context.channel.id
@@ -88,13 +89,9 @@ export const conversationPlaceFacts = async (
     }
     return named && source.name ? `"${source.name}" (id ${source.id})` : `a ${source.kind} source`
   })
-  return conversationPlaceNote({
-    setUpIn,
-    listed,
-    more: Math.max(0, sources.length - NAMED_SOURCES),
-    // Only the person can ask for a move, and only where the tool survived toolset assembly.
-    offerMove: personTurn && input.hasMoveTool,
-  })
+  const offerMove = personTurn && input.hasMoveTool && listed.length > 0
+  const more = Math.max(0, sources.length - NAMED_SOURCES)
+  return { text: conversationPlaceNote({ setUpIn, listed, more, offerMove }), offerMove }
 }
 
 /**
@@ -119,8 +116,8 @@ export const conversationPlaceNote = (facts: {
     const more = facts.more > 0 ? ` and ${facts.more} more` : ''
     lines.push(`Reporting into this conversation: ${facts.listed.join(', ')}${more}.`)
     if (facts.offerMove) {
-      lines.push('If the person asks for these updates to arrive somewhere else, agent_conversation_move moves '
-        + 'them to a new or another conversation of this DM; asked to post here, they stay.')
+      lines.push('Only if the person asks to redirect updates, agent_conversation_move moves them. '
+        + 'Load it through tool_catalog if needed. A question about where updates go leaves them here.')
     }
   }
   return lines.length ? lines.join('\n') : null

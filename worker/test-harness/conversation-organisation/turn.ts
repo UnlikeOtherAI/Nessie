@@ -13,6 +13,7 @@
  */
 import { BUILTIN_TOOL_DEFINITIONS, TOOL_CATALOG_NAME, type ProviderMessage, type ToolCatalog } from '@nessie/runtime'
 import { createCatalogDispatch } from '../../src/run/execute/catalog-dispatch.js'
+import { holdStartupTools, offerConversationMove } from '../../src/run/execute/startup-tools.js'
 import type { ToolActorContext } from '../../src/run/execute/tool-authorization.js'
 import { createRunToolCatalog } from '../../src/run/tool-catalog-adapter.js'
 import { complete, type Endpoint } from '../agent-communication/model.js'
@@ -24,10 +25,10 @@ import type { Call } from './grade.js'
 export const MAX_ROUNDS = 6
 
 /** The evaluated builtins as a run's catalogue holds them; no MCP connector and no computer. */
-export const evaluationCatalog = (): ToolCatalog => {
+export const evaluationCatalog = (offerMove = false): ToolCatalog => {
   const builtins = BUILTIN_TOOL_DEFINITIONS.filter((tool) => TOOLS.includes(tool.id))
   if (builtins.length !== TOOLS.length) throw new Error('a tool this evaluation offers is not a builtin tool')
-  return createRunToolCatalog({
+  const catalog = createRunToolCatalog({
     builtins,
     mcpToolset: {
       entries: [], managedResearchToolNames: new Set(), timeoutErrorFor: () => null,
@@ -35,6 +36,9 @@ export const evaluationCatalog = (): ToolCatalog => {
     },
     executorDescriptors: [],
   })
+  holdStartupTools(catalog, { liveRequester: true })
+  offerConversationMove(catalog, true, offerMove)
+  return catalog
 }
 
 const CONVERSATIONS = [
@@ -77,13 +81,16 @@ export const evaluationDispatch = (catalog: ToolCatalog, entry: OrganisationCase
     executeAuthorized: async (name, args) => {
       const call = { name, arguments: args }
       calls.push(call)
+      if (name === 'agent_conversation_move' && entry.refusal) {
+        return { inputSummary: name, output: entry.refusal, success: false }
+      }
       return { inputSummary: name, output: answer(catalog, entry, call), success: true }
     },
     normalizeToolName: (name) => name,
   })
 
 export const runTurn = async (agent: Endpoint, entry: OrganisationCase): Promise<TurnResult> => {
-  const catalog = evaluationCatalog()
+  const catalog = evaluationCatalog(entry.scenario.offerMove)
   const messages: ProviderMessage[] = scenarioMessages(entry.scenario)
   const calls: Call[] = []
   const dispatch = evaluationDispatch(catalog, entry, calls)
