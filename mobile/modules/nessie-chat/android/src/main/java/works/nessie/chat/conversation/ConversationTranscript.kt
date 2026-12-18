@@ -1,0 +1,378 @@
+package works.nessie.chat
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+import works.nessie.ui.*
+
+internal fun conversationMerge(vararg groups: List<JSONObject>): List<JSONObject> =
+    groups.asSequence().flatten().filter { it.id.isNotEmpty() }.associateBy { it.id }.values
+        .sortedWith(compareBy<JSONObject> { it.text("createdAt") }.thenBy { it.id })
+
+internal class ConversationTranscriptState {
+    var rows by mutableStateOf(emptyList<JSONObject>())
+    var parent by mutableStateOf<JSONObject?>(null)
+    var cursor by mutableStateOf("")
+    var runs by mutableStateOf(emptyMap<String, JSONObject>())
+    var documents by mutableStateOf(emptyMap<String, JSONObject>())
+    private val finishedRuns = mutableSetOf<String>()
+    private val chunks = mutableMapOf<String, MutableSet<String>>()
+    var ready by mutableStateOf(false)
+    var failed by mutableStateOf(false)
+    var older by mutableStateOf(false)
+    var olderFailed by mutableStateOf(false)
+    var refresh by mutableIntStateOf(0)
+    var acknowledged = ""
+    var acknowledgedEnabled = true
+
+    suspend fun read(session: PageSession, route: ConversationRoute, before: String = "") {
+        val base = "${route.threadApi}/messages"
+        val response = session.page(conversationQuery(base, "rootMessageId" to route.root, "before" to before))
+        val batch = response.rows("data")
+        if (before.isEmpty() && route.root.isNotEmpty()) {
+            parent = session.get("$base/${segment(route.root)}").optJSONObject("message")
+        }
+        rows = if (before.isEmpty()) {
+            val start = batch.minWithOrNull(compareBy<JSONObject> { it.text("createdAt") }.thenBy { it.id })
+            val retained = if (start == null) emptyList() else rows.filter {
+                it.text("createdAt") < start.text("createdAt") ||
+                    (it.text("createdAt") == start.text("createdAt") && it.id < start.id)
+            }
+            conversationMerge(retained, batch)
+        } else conversationMerge(batch, rows)
+        if (before.isNotEmpty() || !ready || rows.size <= batch.size) {
+            val meta = response.obj("meta")
+            cursor = if (meta.optBoolean("hasMore")) meta.text("nextCursor").takeUnless { it == before }.orEmpty() else ""
+        }
+        ready = true
+    }
+
+    suspend fun previous(session: PageSession, route: ConversationRoute) {
+        if (older || cursor.isEmpty()) return
+        older = true
+        olderFailed = false
+        try { read(session, route, cursor) }
+        catch (error: CancellationException) { throw error }
+        catch (_: Exception) { olderFailed = true }
+        finally { older = false }
+    }
+
+    suspend fun bootstrap(session: PageSession, route: ConversationRoute) {
+        val active = session.get("${route.threadApi}/thinking").rows("runs")
+        for (run in active) {
+            val id = run.text("runId")
+            if (id.isEmpty() || id in finishedRuns) continue
+            val current = JSONObject((runs[id] ?: run).toString())
+            val seen = chunks.getOrPut(id) { mutableSetOf() }
+            val entries = run.rows("entries").filter { it.id.isEmpty() || seen.add(it.id) }
+            val text = entries.takeLast(40).joinToString("\n") { it.text("content") }
+            if (text.isNotBlank()) current.put("thinking", text)
+            runs = runs + (id to current)
+        }
+        val sessions = session.get("${route.threadApi}/document-streams?active=1").rows("sessions")
+        documents = sessions.filter { it.text("sessionId").isNotEmpty() }.associateBy { it.text("sessionId") }
+    }
+
+    fun receive(event: PageEvent, route: ConversationRoute, channelStream: Boolean) {
+        val data = runCatching { JSONObject(event.data) }.getOrNull() ?: return
+        val name = event.name
+        if (channelStream) {
+            if (name == "realtime.gap" || (data.text("threadId") == route.thread &&
+                (name.startsWith("message.") || name == "card.updated" || name.startsWith("approval.")))
+            ) refresh++
+            return
+        }
+        val run = data.text("runId")
+        when (name) {
+            "stream.start" -> if (run.isNotEmpty()) {
+                finishedRuns.remove(run)
+                runs = runs + (run to data)
+            }
+            "stream.delta", "stream.reasoning", "stream.thinking.status", "stream.thinking.tool" -> {
+                val previous = runs[run] ?: return
+                val chunk = data.id
+                if (chunk.isNotEmpty() && !chunks.getOrPut(run) { mutableSetOf() }.add(chunk)) return
+                val field = if (name == "stream.delta") "content" else "thinking"
+                val delta = data.text("content").ifEmpty { data.obj("preview").text("title") }
+                val next = JSONObject(previous.toString()).put(field, previous.text(field) + delta)
+                runs = runs + (run to next)
+            }
+            "stream.done", "stream.error" -> {
+                finishedRuns.add(run)
+                if (finishedRuns.size > 200) finishedRuns.remove(finishedRuns.first())
+                chunks.remove(run)
+                runs = runs - run
+                refresh++
+            }
+            "stream.document.start", "stream.document.meta", "stream.document.target" -> {
+                val id = data.text("sessionId")
+                if (id.isNotEmpty() && data.text("title").isNotEmpty()) documents = documents + (id to data)
+            }
+            "stream.document.done", "stream.document.error" -> {
+                documents = documents - data.text("sessionId")
+                refresh++
+            }
+            "realtime.gap" -> { runs = emptyMap(); refresh++ }
+            else -> if (name.startsWith("message.") || name.startsWith("card.") ||
+                name.startsWith("approval.") || name.startsWith("stream.document.")
+            ) refresh++
+        }
+    }
+}
+
+@Composable
+internal fun rememberConversationTranscript(
+    session: PageSession,
+    route: ConversationRoute,
+    enabled: Boolean,
+    actions: PageActions,
+): ConversationTranscriptState {
+    val state = remember(session.route.owner, route.thread, route.root) { ConversationTranscriptState() }
+    val revision = LocalGrantRevision.current
+    LaunchedEffect(enabled, state, revision, state.refresh, actions.version) {
+        if (!enabled) return@LaunchedEffect
+        if (state.ready && state.refresh > 0) delay(160)
+        try {
+            state.read(session, route)
+            state.failed = false
+        } catch (error: CancellationException) { throw error }
+        catch (_: Exception) { state.failed = true }
+    }
+    LaunchedEffect(enabled, state, revision) {
+        if (!enabled) return@LaunchedEffect
+        coroutineScope {
+            launch {
+                try { state.bootstrap(session, route) }
+                catch (error: CancellationException) { throw error }
+                catch (_: Exception) { }
+            }
+            listOf("${route.threadApi}/stream", "/api/v1/messaging/events/stream").forEachIndexed { index, path ->
+                launch {
+                    var cursor = ""
+                    var backoff = 1000L
+                    while (session.active()) {
+                        try {
+                            session.events(path, cursor).collect { event ->
+                                if (event.cursor.isNotEmpty()) cursor = event.cursor
+                                backoff = 1000L
+                                state.receive(event, route, index == 1)
+                            }
+                        } catch (error: CancellationException) { throw error }
+                        catch (error: PageFailure) { if (error.code == "HTTP_401") break }
+                        catch (_: Exception) { }
+                        if (index == 0) {
+                            state.runs = emptyMap()
+                            launch {
+                                try { state.bootstrap(session, route) }
+                                catch (error: CancellationException) { throw error }
+                                catch (_: Exception) { }
+                            }
+                        }
+                        delay(backoff)
+                        backoff = (backoff * 2).coerceAtMost(15000L)
+                        state.refresh++
+                    }
+                }
+            }
+        }
+    }
+    return state
+}
+
+@Composable
+internal fun ConversationTranscript(
+    session: PageSession,
+    route: ConversationRoute,
+    channel: JSONObject,
+    agents: List<JSONObject>,
+    state: ConversationTranscriptState,
+    list: LazyListState,
+    draft: ConversationDraft,
+) {
+    val copy = session.copy
+    val actions = rememberActions()
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val rows = listOfNotNull(state.parent) + state.rows
+    val latest = state.rows.lastOrNull { !it.optBoolean("requiresConfirmation") }
+    val target = session.uri.getQueryParameter("message").orEmpty()
+    val unreadCount = channel.optInt("unreadCount")
+    var unread by remember(state) { mutableStateOf("") }
+    var positioned by remember(state, target) { mutableStateOf(false) }
+    var highlighted by remember(state, target) { mutableStateOf("") }
+    var missing by remember(state, target) { mutableStateOf(false) }
+    var editing by remember(state) { mutableStateOf<JSONObject?>(null) }
+    var removing by remember(state) { mutableStateOf<JSONObject?>(null) }
+    var reacting by remember(state) { mutableStateOf<JSONObject?>(null) }
+    var editText by remember(state) { mutableStateOf("") }
+    var emoji by remember(state) { mutableStateOf("") }
+    val newest = latest?.id.orEmpty()
+    val pending = draft.attempt?.takeUnless { attempt ->
+        attempt.optBoolean("sourcePosted") || state.rows.any { row ->
+            conversationSendArrived(attempt.text("clientMessageId"), row.text("clientMessageId"),
+                row.text("role"), row.text("userId").ifEmpty { row.obj("author").id }, session.route.user,
+                row.optBoolean("restricted") || row.text("deletedAt").isNotEmpty())
+        }
+    }
+    val runs = state.runs.filterValues { it.text("rootMessageId") == route.root }
+    val last = rows.lastOrNull()?.id
+    LaunchedEffect(state.ready, state, target) {
+        if (!state.ready) return@LaunchedEffect
+        if (target.isNotEmpty()) {
+            val resolved = try {
+                session.get("${route.threadApi}/messages/${segment(target)}").obj("message")
+            } catch (error: CancellationException) { throw error }
+            catch (_: Exception) { JSONObject() }
+            val root = resolved.text("rootMessageId")
+            if (root.isNotEmpty() && root != route.root && target != route.root) {
+                session.open(route.messagePath(target, root))
+                return@LaunchedEffect
+            }
+            var pages = 0
+            while (state.parent?.id != target && state.rows.none { it.id == target } &&
+                state.cursor.isNotEmpty() && !state.olderFailed && pages++ < 60) {
+                state.previous(session, route)
+            }
+            val index = (listOfNotNull(state.parent) + state.rows).indexOfFirst { it.id == target }
+            if (index >= 0) {
+                list.scrollToItem(index + 1)
+                highlighted = target
+            } else missing = true
+        } else if (rows.isNotEmpty()) {
+            if (unreadCount > 0 && route.root.isEmpty()) {
+                val first = (rows.size - unreadCount).coerceAtLeast(0)
+                unread = rows[first].id
+                list.scrollToItem(first + 1)
+            } else list.scrollToItem(rows.size + 1)
+        }
+        positioned = true
+        if (highlighted.isNotEmpty()) { delay(5000); highlighted = "" }
+    }
+    LaunchedEffect(last, pending != null, runs.size) {
+        if (positioned && (pending != null || !list.canScrollForward || latest?.text("userId") == session.route.user)) {
+            list.scrollToItem(rows.size + runs.size + state.documents.size + if (pending == null) 1 else 2)
+        }
+    }
+    LaunchedEffect(newest, positioned, state.acknowledgedEnabled, LocalGrantRevision.current) {
+        if (!positioned || !state.acknowledgedEnabled || newest.isEmpty() || state.acknowledged == newest ||
+            !channel.optBoolean("viewerIsMember", true)) return@LaunchedEffect
+        val body = JSONObject()
+        if (route.root.isNotEmpty()) body.put("rootMessageId", route.root).put("lastReadMessageId", newest)
+        try {
+            session.post("${route.threadApi}/read", body)
+            state.acknowledged = newest
+        } catch (error: CancellationException) { throw error }
+        catch (_: Exception) { }
+    }
+    if (!state.ready && !state.failed) NessieSpinner(label = copy("Loadingâ€¦"))
+    if (state.failed) NessieErrorState(copy("Could not load this message."), onRetry = { state.refresh++ })
+    if (missing) NessieErrorState(copy("This message is no longer available to you."))
+    actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+    LazyColumn(state = list, modifier = Modifier.fillMaxSize()) {
+        item("earlier") {
+            NessieLoadMore(
+                when {
+                    state.older -> NessiePagingState.Loading
+                    state.cursor.isNotEmpty() -> NessiePagingState.More
+                    else -> NessiePagingState.Finished
+                },
+                { scope.launch { state.previous(session, route) } },
+                title = copy("Earlier messages"),
+            )
+            if (state.olderFailed) NessieErrorState(copy("Could not load this message."))
+        }
+        itemsIndexed(rows, key = { _, message -> "message:${message.id}" }) { index, message ->
+            val date = message.text("createdAt").substringBefore('T')
+            if (date.isNotEmpty() && date != rows.getOrNull(index - 1)?.text("createdAt")?.substringBefore('T')) {
+                NessieTranscriptDivider(copy.date(message.text("createdAt")).substringBeforeLast(','))
+            }
+            if (unread == message.id) NessieTranscriptDivider(copy("New messages"), mark = NessieTranscriptMark.Unread)
+            val path = "${route.threadApi}/messages/${segment(message.id)}"
+            val mutate = { method: String, endpoint: String, body: JSONObject? ->
+                actions.submit(message.id, copy("Try again")) {
+                    session.exchange(path + endpoint, method, body)
+                    state.refresh++
+                }
+            }
+            ConversationMessage(
+                session, route, channel, agents, message, highlighted == message.id, { state.refresh++ },
+                onReact = { mutate("POST", "/reactions", JSONObject().put("emoji", it)) },
+                onChooseReaction = { emoji = ""; reacting = message },
+                onCopy = {
+                    (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                        .setPrimaryClip(ClipData.newPlainText(copy("Messages"), message.text("content")))
+                },
+                onEdit = { editText = message.text("content"); editing = message },
+                onDelete = { removing = message },
+                onUnread = {
+                    actions.submit(message.id, copy("Try again")) {
+                        session.post("${route.threadApi}/read", JSONObject()
+                            .put("rootMessageId", message.text("rootMessageId").ifEmpty { message.id })
+                            .put("lastReadMessageId", message.id).put("unread", true))
+                        state.acknowledgedEnabled = false
+                        unread = message.id
+                    }
+                },
+            )
+        }
+        pending?.let { attempt ->
+            item("pending") {
+                NessieMessageRow(copy("You"), "", { NessieAvatar(copy("You")) },
+                    text = attempt.text("content"), state = if (draft.sending) NessieMessageState.Sending
+                    else NessieMessageState.Failed(copy("conversation.couldNotSendMessage")))
+            }
+        }
+        runs.forEach { (id, data) ->
+            item("run:$id") { ConversationRun(session, data, agents, actions) }
+        }
+        state.documents.forEach { (id, document) ->
+            item("document:$id") { NessieListRow(document.text("title"), subtitle = copy("Thinking…")) }
+        }
+        item("end") { Spacer(Modifier.height(NessieSpace.s8)) }
+    }
+    editing?.let { message ->
+        NessieSheet(copy("Edit message"), true, { editing = null },
+            confirm = NessieSheetAction(copy("Save"), enabled = editText.isNotBlank(), isLoading = actions.busy != null) {
+                actions.submit(message.id, copy("Try again")) {
+                    session.exchange("${route.threadApi}/messages/${segment(message.id)}", "PATCH",
+                        JSONObject().put("content", editText))
+                    editing = null
+                    state.refresh++
+                }
+            }) { NessieTextField(editText, { editText = it }, copy("Message")) }
+    }
+    removing?.let { message ->
+        NessieConfirm(true, copy("Delete message?"), copy("Delete"), copy("Cancel"),
+            onConfirm = {
+                actions.submit(message.id, copy("Try again")) {
+                    session.exchange("${route.threadApi}/messages/${segment(message.id)}", "DELETE")
+                    removing = null
+                    state.refresh++
+                }
+            }, onDismiss = { removing = null },
+            message = if (conversationTicketCanDelete(channel, message)) copy("conversation.deleteTicketCard") else null)
+    }
+    reacting?.let { message ->
+        NessieSheet(copy("Emoji"), true, { reacting = null },
+            confirm = NessieSheetAction(copy("Reaction"), enabled = emoji.isNotBlank()) {
+                actions.submit(message.id, copy("Try again")) {
+                    session.post("${route.threadApi}/messages/${segment(message.id)}/reactions",
+                        JSONObject().put("emoji", emoji.trim()))
+                    reacting = null
+                    state.refresh++
+                }
+            }) { NessieTextField(emoji, { emoji = it }, copy("Emoji")) }
+    }
+}
+
