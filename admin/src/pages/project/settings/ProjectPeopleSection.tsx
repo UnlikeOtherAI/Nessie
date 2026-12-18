@@ -17,7 +17,7 @@ import {
 import { useUsers } from '../../../facades/users/hooks'
 import type { ProjectRecord } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { useMayInviteToTeam } from '../../../facades/users/team-members'
 import { MemberInvitationDialog } from '../../../components/features/settings/MemberInvitationDialog'
 import { projectChangeRefusal } from './project-settings-presentation'
 
@@ -47,8 +47,9 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
   const removeMember = useRemoveProjectMember()
   const [search, setSearch] = useState('')
   // Someone from outside, to this project only (docs/standards/project-guests.md):
-  // the doorway where the question comes up. Team owners and admins invite guests.
-  const canInviteGuest = useIsOrganizationAdmin() && me?.context.teamInterface !== 'family'
+  // the doorway where the question comes up, for whoever UnlikeOtherAI lets add people to this team.
+  const canInviteGuest = useMayInviteToTeam(canModify && me?.context.standing !== 'guest'
+    && me?.context.teamInterface !== 'family')
   const [guestOpen, setGuestOpen] = useState(false)
   // A refused add or remove (a team-mirrored project, a person who is no
   // longer in the organisation) is said here, in the page's words.

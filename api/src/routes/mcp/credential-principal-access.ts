@@ -1,6 +1,6 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
-import { agentWorkingInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
+import { agentWorkingInTeamWhere, isSelectedTeam, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { listLiveTeamPeople } from '@nessie/team-admin'
 import { requestMcpAccess } from './instance-access.js'
 

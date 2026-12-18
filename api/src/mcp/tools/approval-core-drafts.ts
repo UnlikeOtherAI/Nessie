@@ -1,5 +1,5 @@
 import { htmlToText } from '@nessie/agent-mail'
-import { agentInTeamWhere, conversableSiteAgentFilter, selectedTeamIdOf } from '@nessie/db'
+import { agentInTeamWhere, conversableSiteAgentFilter, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { coreDocumentFilename, pendingCoreFiles } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority, isAgentAccessibleToActor } from '@nessie/runtime'
 import { parseAgentId, parseProjectId, type AuthorizedActionContext } from '@nessie/schemas'

@@ -19,5 +19,6 @@ export const unattendedAgentTableViewer = (input: {
   organizationId: input.organizationId,
   actor: { kind: 'agent', agentId: input.agentId, runId: input.runId },
   readsProject: async (projectId) => input.roomProjectId !== null && projectId === input.roomProjectId,
+  readsTeam: async () => true,
   mayWidenProject: async () => false,
 })

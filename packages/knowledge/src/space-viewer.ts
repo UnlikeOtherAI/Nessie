@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  agentInTeamWhere, listVisibleAgentIdsForUser, notGuestWhere, teamContentProjectWhere, type TeamViewer,
+  agentInTeamWhere, isTeamGuest, listVisibleAgentIdsForUser, notGuestWhere, teamContentProjectWhere, type TeamViewer,
 } from '@nessie/db'
 import type { LiveEntitlements } from '@nessie/runtime'
 import type { SpaceViewer, SpaceViewerPrincipal, SpaceViewerTeam } from './access.js'
@@ -13,7 +13,8 @@ const loadViewerTeam = async (
   viewer: TeamViewer,
 ): Promise<SpaceViewerTeam | null> => {
   if (!teamId) return null
-  const [projects, agents] = await Promise.all([
+  const guest = viewer !== null && await isTeamGuest(prisma, { teamId, userId: viewer })
+  const [projects, agents, allProjects] = await Promise.all([
     prisma.project.findMany({
       where: { organizationId, ...teamContentProjectWhere(teamId, viewer) },
       select: { id: true, archivedAt: true },
@@ -22,12 +23,19 @@ const loadViewerTeam = async (
       where: { organizationId, ...agentInTeamWhere(teamId, viewer) },
       select: { id: true },
     }),
+    guest
+      ? prisma.project.findMany({
+          where: { organizationId, ...teamContentProjectWhere(teamId, null) }, select: { id: true },
+        })
+      : Promise.resolve(null),
   ])
   return {
     teamId,
     projectIds: new Set(projects.map((project) => project.id)),
     archivedProjectIds: new Set(projects.filter((project) => project.archivedAt).map((project) => project.id)),
     agentIds: new Set(agents.map((agent) => agent.id)),
+    viewer,
+    ...(allProjects ? { allProjectIds: new Set(allProjects.map((project) => project.id)) } : {}),
   }
 }
 

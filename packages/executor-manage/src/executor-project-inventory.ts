@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { listVisibleExecutors } from './executor-records.js'
-import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 
 /** The project's doorway uses the same entitled inventory, with an explicit project filter. */
 export const listExecutorsForProject = async (

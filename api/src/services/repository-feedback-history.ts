@@ -1,4 +1,4 @@
-import { channelInTeamWhere, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { isAdminActor, readRepositorySource, type AuthorizedActionContext } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'

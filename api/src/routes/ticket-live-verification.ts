@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { pinnedFetch } from '@nessie/runtime'
 import { DeliveryShaSchema, HumanAuthorizationOriginSchema, LiveVerificationAuthorityChangeSchema, LiveVerificationCheckSchema, LiveVerificationEvalSchema,
   LiveVerificationTargetSchema } from '@nessie/schemas'

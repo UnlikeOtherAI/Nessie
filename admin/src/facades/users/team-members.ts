@@ -28,6 +28,18 @@ export const useTeamMembers = (enabled = true) => {
   })
 }
 
+/** Whether the signed-in person may add people to the working team, as its roster answers. */
+export const useMayInviteToTeam = (enabled = true): boolean => {
+  const apiClient = useApiClient()
+
+  return useQuery({
+    enabled,
+    queryFn: () => apiClient.get<MemberRosterPage<TeamMemberRecord>>('/api/v1/identity/team/members'),
+    queryKey: teamKeys.members,
+    select: (page): boolean => page.permissions.addMember,
+  }).data === true
+}
+
 /** Complete live UOA roster for controls that must name every selected-team member. */
 export const useFullTeamRoster = (teamId: string | null, status: 'ACTIVE' | 'all', enabled = true) =>
   useApiQuery<TeamMemberRecord[]>({

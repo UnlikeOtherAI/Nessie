@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { agentBrowserScope, browserTeamForChannel } from '@nessie/browser-cloud'
 import { resolveExecutorAvailability, executorHumanAssignmentWhere,
   executorHumanOrganizationRole, executorInSelectedTeamWhere } from '@nessie/executor-manage'

@@ -1,4 +1,4 @@
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, teamViewerOf } from '@nessie/db'
 import { isProjectAccessibleToUser } from '@nessie/team-admin'
 import { isAdminRole, sharedAgentDmKey, type AuthorizedActionContext,
   type CommsContactAgentRequest } from '@nessie/schemas'

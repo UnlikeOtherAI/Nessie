@@ -1,5 +1,5 @@
 import type { PrismaClient, VoiceSession } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canPostInTicketWorkThread, findTicketWorkThread } from '@nessie/team-admin'
 import { assertCommsActivityPost, ChannelPostForbiddenError } from '../channel-posting-policy.js'

@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { isSelectedTeam, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { isSelectedTeam, projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { AppCustomAudienceSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { listLiveTeamPeople } from '@nessie/team-admin'
 import { resolveMcpUserAccess } from '../mcp-user-access.js'

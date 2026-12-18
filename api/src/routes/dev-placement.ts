@@ -1,4 +1,4 @@
-import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { devMachineVisible, readDevMachines } from '@nessie/executor-manage'
 import { DevPlacementSchema, DevPlacementViewSchema } from '@nessie/schemas'
 import { canActorEditProjectBoards } from '@nessie/team-admin'

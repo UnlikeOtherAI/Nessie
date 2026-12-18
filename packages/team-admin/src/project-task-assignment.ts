@@ -18,12 +18,12 @@ import { handProviderIssueToWorkerOwner } from './ticket-worker-source-owner.js'
 export type AssignableProjectTaskUser = { id: string; displayName: string | null }
 
 export const ticketRecipientsForActor = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, deps?: UoaRosterDeps,
+  prisma: PrismaClient, actor: AuthorizedActionContext, projectId: string | null, deps?: UoaRosterDeps,
 ): Promise<Map<string, string | null>> => {
   const { organizationId, teamId } = actor.tenant
   if (!teamId) return new Map()
   const people = await listTicketRecipients(prisma, {
-    organizationId, teamId, uoaIdentity: actor.actionContext.uoaIdentity,
+    organizationId, teamId, projectId, uoaIdentity: actor.actionContext.uoaIdentity,
   }, deps)
   return new Map(people.map(person => [person.id, person.displayName]))
 }
@@ -99,7 +99,7 @@ export const assignProjectTask = async (
   const clearLocalWorker = Boolean(link?.localAgentAssignment && !agentId && !userId)
   let nextAgentId = agentId
   const recipients = userId || clearLocalWorker
-    ? await ticketRecipientsForActor(prisma, input.actorContext, input.rosterDeps) : null
+    ? await ticketRecipientsForActor(prisma, input.actorContext, existing.projectId, input.rosterDeps) : null
   if (userId && !recipients?.has(userId)) return { error: 'ASSIGNEE_NOT_MEMBER' }
   if (agentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, agentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
   if (existing.assigneeUserId === userId && existing.assigneeAgentId === nextAgentId

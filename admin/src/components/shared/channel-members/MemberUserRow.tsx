@@ -111,6 +111,7 @@ export const AvailableUserRow = ({
         {user.email}
       </div>
     </div>
+    {user.guest ? <Pill radius="chip" size="sm">{t('members.guest')}</Pill> : null}
     <ChannelActionButton nativeLabel={t('members.add')} nativeIcon="add"
       className={[
         actionBtnClass,

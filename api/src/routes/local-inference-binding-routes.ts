@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 
-import { agentWorkingInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { agentWorkingInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { assertAgentEditAuthority } from '@nessie/team-admin'
 

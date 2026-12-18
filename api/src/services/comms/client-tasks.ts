@@ -1,6 +1,6 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { Prisma } from '@prisma/client'
-import { taskInTeamWhere } from '@nessie/db'
+import { taskInTeamWhere, teamViewerOf } from '@nessie/db'
 import { ClientTaskClosedError, createProjectTask, projectTaskVisibilityFor, projectTaskVisibilityWhere } from '@nessie/team-admin'
 import { ClientTaskReferenceSchema, TaskRecordSchema, type AuthorizedActionContext,
   type ClientTaskReference, type ClientTaskCreateSchema, type ClientTaskChangeSchema,
@@ -22,12 +22,13 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
   deepCrm: { mcpUrl: deps.config.integrations.deepCrmMcpUrl, identity: deps.deepCrmMcpIdentity ?? null },
   encryptionKeyRing: deps.encryptionKeyRing,
 })) => {
-  const people = (actor: AuthorizedActionContext) => {
+  // A guest of the team has no Clients section, so no client task is theirs to do.
+  const people = async (actor: AuthorizedActionContext) => {
     if (!actor.tenant.teamId) throw notFound()
-    return listSelectedTeamPeople(deps.prisma, {
+    return (await listSelectedTeamPeople(deps.prisma, {
       organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
       identity: actor.actionContext.uoaIdentity,
-    }, deps.uoaIdentityDirectory)
+    }, deps.uoaIdentityDirectory)).filter(person => !person.guest)
   }
   const reference = async (actor: AuthorizedActionContext, ref: ClientTaskReference) => {
     if (!actor.tenant.teamId || ref.teamId !== actor.tenant.teamId) throw notFound()

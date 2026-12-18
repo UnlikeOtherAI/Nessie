@@ -343,7 +343,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
           status: { not: 'archived' },
           shares: { some: { granteeUserId: input.userId } },
           // A share never reaches across teams.
-          space: { is: knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID, input.userId) },
+          space: { is: knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID, null) },
         },
       },
     },

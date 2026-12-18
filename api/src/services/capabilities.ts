@@ -1,6 +1,6 @@
 import { isAdminActor } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
+import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { buildAccessibleChannelWhere, isAgentAccessibleToActor } from '@nessie/team-admin'
 import {
   parseAgentId,

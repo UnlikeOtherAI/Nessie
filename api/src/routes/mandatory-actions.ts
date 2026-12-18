@@ -1,4 +1,4 @@
-import { isSelectedTeam, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { isSelectedTeam, projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { getStoreApp, mcpRoleFromRoles, resolveMcpUserAccess, storeCatalogWhere } from '@nessie/mcp-manage'
 import { isAdminRole, MandatoryScopeSchema, type AuthorizedActionContext, type PendingMandatoryAction } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'

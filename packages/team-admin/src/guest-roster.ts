@@ -42,6 +42,17 @@ export const guestRosterSubjects = async (
   return people.flatMap((person) => person.uoaSub ? [person.uoaSub] : []).sort()
 }
 
+/** The guests of the team who are not in this project, so can open nothing in it. */
+export const guestsOutsideProject = async (
+  prisma: RosterPrisma, input: { teamId: string; projectId: string },
+): Promise<Set<string>> => {
+  const guests = await prisma.user.findMany({
+    where: { guestSetups: { some: { teamId: input.teamId } }, projectMembers: { none: { projectId: input.projectId } } },
+    select: { id: true },
+  })
+  return new Set(guests.map((guest) => guest.id))
+}
+
 /** Somebody UnlikeOtherAI lists as a guest of the team. */
 export const isGuestRosterRow = (person: Pick<TeamMemberRecord, 'teamRole'>): boolean => isUoaGuestRole(person.teamRole)
 

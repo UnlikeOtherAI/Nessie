@@ -6,6 +6,7 @@ import { EMPTY_DIGEST } from './markdown-projection.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   agentInTeamWhere, conversableSiteAgentFilter, selectedTeamIdOf, writeAuditEntryInTransaction,
+  teamViewerOf,
 } from '@nessie/db'
 import { assertAgentFieldAuthority, AgentEditAuthorityError, attributionFromActorContext,
   resolveAgentActorEntitlements, resolveDisclosureViewer, type AgentEditActor, type FileService } from '@nessie/runtime'

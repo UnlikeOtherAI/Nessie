@@ -8,7 +8,7 @@ import {
   isAdminActor,
 } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/team-admin'
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, teamViewerOf } from '@nessie/db'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {

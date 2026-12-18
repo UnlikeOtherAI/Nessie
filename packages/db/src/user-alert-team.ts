@@ -32,9 +32,11 @@ export const userAlertTeamWhere = (
     installation: { is: workflowInstallationInTeamWhere(teamId) },
   } } },
   { kind: 'call_missed', call: { is: { channel: { is: channelInTeamWhere(teamId, reader.userId) } } } },
-  { kind: { in: ['knowledge_published', 'knowledge_shared'] }, knowledgePage: { is: {
+  { kind: 'knowledge_published', knowledgePage: { is: {
     space: { is: knowledgeSpaceInTeamWhere(teamId, reader.userId) },
   } } },
+  // Handed to this person by name, so anywhere in the team, a guest's reach included.
+  { kind: 'knowledge_shared', knowledgePage: { is: { space: { is: knowledgeSpaceInTeamWhere(teamId, null) } } } },
   { kind: 'clients_attention', commsEndpoint: { is: { teamId } } },
   // A person's own Google or Microsoft account is the team's it was connected
   // in; a mailbox they connected by password is theirs in the organisation.

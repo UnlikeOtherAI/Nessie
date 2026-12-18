@@ -5,7 +5,7 @@ import { createChannelViewerAccess } from '../services/channel-viewer-access.js'
 import { isAdminActor, isAdminRole } from '@nessie/schemas'
 // Executor inventory scopes expose presence only after a per-machine delivery check.
 import type { PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import {
   parseOrganizationId,
   parseUserId,

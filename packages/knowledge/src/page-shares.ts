@@ -3,7 +3,7 @@ import { readableSpaceIdsSqlForViewer } from './native-search-access.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
 
-import { pageSharedWithUser, type KnowledgePageShareAccessLevel, type SpaceViewer } from './access.js'
+import { pageSharedWithUser, sharesReachProject, type KnowledgePageShareAccessLevel, type SpaceViewer } from './access.js'
 import {
   recordKnowledgeChange, SYSTEM_KNOWLEDGE_CHANGE_ACTOR, type KnowledgeChangeActor,
 } from './change-journal.js'
@@ -101,7 +101,7 @@ export const viewerHoldsPageShare = async (
   // viewer's selected team, like the space it lives in.
   if (input.actorType !== 'user') return false
   if (input.viewer.baseEntitled === false) return false
-  if (!input.viewer.team?.projectIds.has(input.page.projectId)) return false
+  if (!input.viewer.team || !sharesReachProject(input.viewer.team, input.page.projectId)) return false
   const userId = input.viewer.userId
   if (userId === null) return false
   // Archiving hides a shared page from its recipients: this check runs before
@@ -307,7 +307,8 @@ export const listSharesForGrantee = async (
         status: { not: 'archived' },
         space: {
           deletedAt: null,
-          ...knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID, input.userId),
+          // A page handed to somebody by name is theirs to open, a guest included.
+          ...knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID, null),
         },
       },
       ...(input.cursor

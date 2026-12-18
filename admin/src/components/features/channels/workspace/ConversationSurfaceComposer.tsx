@@ -42,7 +42,8 @@ export const ConversationSurfaceComposer = ({
   const home = surface.sessionHome ?? null
   const researchButton = useResearchComposerButton(composer.message)
   const plain = useComposerPolicy().plain
-  const conversationTools = !packageEditor && !home && !plain
+  // Research, computers and browsers are sections a guest does not have.
+  const conversationTools = !packageEditor && !home && !plain && me.context.standing !== 'guest'
 
   // Someone arriving at the home on a computer can simply type. A touch screen
   // is left alone, where focus would raise the keyboard over the page, and so
@@ -79,10 +80,6 @@ export const ConversationSurfaceComposer = ({
           </label>
         ) : null}
       {home ? null : threadLink}
-      {/* Phase 5 of docs/standards/project-guests.md: until agents answer guests, a guest is told. */}
-      {!home && me.context.standing === 'guest' ? (
-        <p className="px-5 pb-1 text-xs text-[color:var(--tx2)]" role="note">{t('guestAgentsNotice')}</p>
-      ) : null}
       {conversationAgent && activeChannel?.type === 'dm' && !activeChannel.isGroupDm
         && activeChannel.dmUserId === me.user.id ? <div className="px-5">
           <AgentPersonalPlanUsage agentId={conversationAgent.id} />
@@ -104,7 +101,7 @@ export const ConversationSurfaceComposer = ({
         onConfirmSecretCapture={composer.confirmSecretCapture}
         researchButton={conversationTools ? researchButton : undefined}
         onOpenExecutorRun={conversationTools ? executorLauncher.open : undefined}
-        executorLeaseIndicator={home || plain ? undefined : executorLauncher.leaseIndicator}
+        executorLeaseIndicator={home || plain || !conversationTools ? undefined : executorLauncher.leaseIndicator}
         kelpieControl={conversationTools ? surface.kelpieControl : undefined}
         onSubmitForm={(event) => {
           sent()

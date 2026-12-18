@@ -26,12 +26,13 @@ export type TablesFixture = Awaited<ReturnType<typeof tablesFixture>>
 /** A viewer whose project reach is a fixed set: what a resolver would have answered. */
 export const fakeViewer = (
   base: { teamId: string; organizationId: string }, options: {
-    actor?: TableActor; reads?: readonly string[]; widens?: readonly string[]
+    actor?: TableActor; reads?: readonly string[]; widens?: readonly string[]; guest?: boolean
   } = {},
 ): TableViewer => ({
   ...base,
   actor: options.actor ?? { kind: 'user', userId: randomUUID() },
   readsProject: async (projectId) => (options.reads ?? []).includes(projectId),
+  readsTeam: async () => !options.guest,
   mayWidenProject: async (projectId) => (options.widens ?? []).includes(projectId),
 })
 

@@ -1,7 +1,7 @@
 import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { selectedTeamIdOf } from '@nessie/db'
+import { selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 
 import { AcquireResourceLockBodySchema, ResourceLockRecordSchema } from '../contracts/execution.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'

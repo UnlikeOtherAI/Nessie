@@ -23,7 +23,7 @@ export const executeTeamDataImportJob = async (
   // This routing envelope opens the team's bookkeeping only. Every source read and
   // row batch below obtains a freshly admitted viewer from the original import.
   const viewer: TableViewer = { organizationId, teamId, actor, readsProject: async () => false,
-    mayWidenProject: async () => false }
+    readsTeam: async () => false, mayWidenProject: async () => false }
   await runImportJob({ teamData: deps.teamData, prisma: deps.prisma }, viewer, {
     importId: payload.importId,
     admit: record => prepareImportViewer(deps, payload, record),

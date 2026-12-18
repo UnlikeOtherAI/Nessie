@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  agentBoundProjectWhere, channelInTeamWhere, listCustomConnectorScopes, listVisibleAgentIdsForUser,
+  agentBoundProjectWhere, channelInTeamWhere, isTeamGuest, listCustomConnectorScopes, listVisibleAgentIdsForUser,
   memberCanUseTeamSection, projectInTeamWhere, teamContentProjectWhere, visibleKnowledgeSpaceWhere,
 } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
@@ -148,8 +148,8 @@ const userScopes = async (
   // Every arm below stays inside the selected team: a person in two teams
   // holds the channels (direct messages and homes included), projects and
   // agents of the one they stand in. Without one, nothing.
-  const [channels, teams, projects, visibleAgentIds, privateSpaces] = !teamId
-    ? [[], [], [], [], []]
+  const [channels, teams, projects, visibleAgentIds, privateSpaces, guest] = !teamId
+    ? [[], [], [], [], [], false]
     : await Promise.all([
       prisma.channelMember.findMany({
         where: {
@@ -189,6 +189,7 @@ const userScopes = async (
         },
         select: { id: true },
       }),
+      isTeamGuest(prisma, { teamId, userId }),
     ])
   const knownChannelIds = new Set(channels.map((row) => row.channelId))
   // A reply may cite a public project or one an org administrator can read
@@ -247,11 +248,14 @@ const userScopes = async (
       ...directShares.map(({ id }) => ({ scopeType: 'knowledge_page_share', scopeId: id })),
       ...(custom?.customScopeIds ?? []).map(scopeId => ({ scopeType: 'custom', scopeId })),
       ...channels.map((row) => ({ scopeId: row.channelId, scopeType: 'channel' })),
-      ...teams.map((row) => ({ scopeId: row.teamId, scopeType: 'team' })),
+      // What the whole team or organisation may read is not for the team's guests.
+      ...(guest ? [] : [
+        ...teams.map((row) => ({ scopeId: row.teamId, scopeType: 'team' })),
+        { scopeId: organizationId, scopeType: 'organization' },
+      ]),
       ...[...projectIds].map((scopeId) => ({ scopeId, scopeType: 'project' })),
       ...visibleAgentIds.map((scopeId) => ({ scopeId, scopeType: 'agent' })),
       ...privateSpaces.map(({ id }) => ({ scopeType: 'space', scopeId: id })),
-      { scopeId: organizationId, scopeType: 'organization' },
     ],
     userId,
   }

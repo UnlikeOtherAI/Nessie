@@ -100,6 +100,7 @@ export {
   isPersonalKnowledgeSpace,
   readableKnowledgeSpaceWhere,
   sharedPageIdsSql,
+  sharesReachProject,
 } from './access.js'
 export type { KnowledgePageShareAccessLevel, SpaceViewerTeam } from './access.js'
 export {

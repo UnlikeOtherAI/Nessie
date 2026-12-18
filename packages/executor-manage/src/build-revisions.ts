@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { agentBoundProjectWhere, taskInTeamWhere, teamContentProjectWhere } from '@nessie/db'
+import { agentBoundProjectWhere, taskInTeamWhere, teamContentProjectWhere, teamViewerOf } from '@nessie/db'
 import { canUserReadRunDerivedRecord, safeFetch, type builderellaController } from '@nessie/runtime'
 import type { AuthorizedActionContext, BellaConnection, BellaFleet, BellaJob, DevBuild } from '@nessie/schemas'
 import { currentAttempt } from './build-observations.js'

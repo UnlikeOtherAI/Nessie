@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { projectInTeamWhere, selectedTeamIdOf, stableStringify } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf, stableStringify, teamViewerOf } from '@nessie/db'
 import { digestStream } from '@nessie/knowledge'
 import type { FileService } from '@nessie/runtime'
 import { KnowledgePublicationReviewSchema, type AuthorizedActionContext,

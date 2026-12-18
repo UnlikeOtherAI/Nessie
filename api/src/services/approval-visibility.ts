@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { approvalInTeamWhere, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { approvalInTeamWhere, projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 
 /**
