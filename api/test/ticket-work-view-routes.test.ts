@@ -242,6 +242,9 @@ dbTest('the board says which columns start work, which cards work is on, and who
 dbTest('a work thread says who may write in it; an ordinary thread is none', async () => {
   await withRoutes(async ({ app, as, s }) => {
     const url = `/api/v1/tasks/threads/${s.workingRecord.threadId}/ticket-work`
+    assert.equal((await read(app, url + '?channelId=' + s.room.id)).status, 200)
+    assert.equal((await read(app, url + '?channelId=' + randomUUID())).status, 404)
+    assert.equal((await read(app, url + '?channelId=bad')).status, 400)
     const editor = await read<TicketWorkThreadGate>(app, url)
     assert.equal(editor.status, 200)
     assert.equal(editor.data.taskId, s.working.id)
@@ -260,6 +263,8 @@ dbTest('a work thread says who may write in it; an ordinary thread is none', asy
     const ordinary = await read<TicketWorkThreadGate | null>(app, `/api/v1/tasks/threads/${s.ordinaryThread.id}/ticket-work`)
     assert.equal(ordinary.status, 200)
     assert.equal(ordinary.data, null)
+    const wrongRoom = `/api/v1/tasks/threads/${s.ordinaryThread.id}/ticket-work?channelId=${randomUUID()}`
+    assert.equal((await read(app, wrongRoom)).status, 404)
   })
 })
 

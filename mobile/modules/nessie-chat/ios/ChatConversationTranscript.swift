@@ -107,6 +107,12 @@ extension ChatConversation {
     }
   }
   var body: some View {
+    ChatThreadAccess(api: api, channel: channel, thread: thread) { gate in
+      verifiedTranscript(gate: gate)
+    }
+  }
+
+  private func verifiedTranscript(gate: ChatTicketWorkGate?) -> some View {
     VStack(spacing: 0) {
       ForEach(ConversationStackSlot.allCases, id: \.self) { slot in
         switch slot {
@@ -130,7 +136,7 @@ extension ChatConversation {
             mentions: mentions, navigate: navigate, refresh: { attempt in
               if let attempt, hasRespondingAgent || !attempt.agentIds.isEmpty { livenessBaseline = liveness(rows) }
               try await refresh()
-            })
+            }, gate: gate)
         }
       }
     }

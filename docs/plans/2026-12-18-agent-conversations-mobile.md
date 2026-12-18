@@ -22,9 +22,13 @@ React Native workspace use the same library source as the galleries.
 - Require a one-person DM with one eligible agent. A group, dashboard or external-agent
   room cannot acquire a private list or actions by returning a single agent in the directory.
   Keep the selected team and the owning agent distinct for personal and global agents.
-- Verify a DM conversation against its room before fetching messages, acknowledging reads
-  or mounting its composer. Recheck a work thread's posting rights independently when the
-  conversation record is withheld. A room reader outside the project can still read updates.
+- Verify each named conversation against its room before fetching messages, acknowledging
+  reads or opening replies. Use the room ID supplied by the route when calling
+  `GET /api/v1/tasks/threads/:threadId/ticket-work?channelId=:channelId`. A different room
+  returns 404 even when both rooms are readable. An ordinary thread returns null.
+- A room reader outside the project may see work updates even when the conversation record
+  is withheld. Check `viewerCanPost` separately for both composers. Show read-only text
+  without a project link when the person cannot post.
 - A DM participant sees their own sources and completed schedules. The manager controls
   require manager access. A denied optional read clears the corresponding private rows quietly.
   Keep the last successful page during a temporary failure and retry the page that failed.

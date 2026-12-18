@@ -70,11 +70,12 @@ export const useBoardTicketWork = (projectId?: string, boardId?: string) =>
       (query.state.data?.cards ?? []).some((card) => LIVE.has(card.status)) ? BOARD_TICKET_WORK_POLL_MS : false,
   })
 
-export const useTicketWorkThreadGate = (threadId: string | null | undefined, enabled: boolean) =>
+export const useTicketWorkThreadGate = (threadId: string | null | undefined, enabled: boolean, channelId?: string) =>
   useApiQuery<TicketWorkThreadGate | null>({
     enabled: enabled && Boolean(threadId),
-    path: `/api/v1/tasks/threads/${threadId}/ticket-work`,
-    queryKey: threadKeys.ticketWork(threadId ?? undefined),
+    path: `/api/v1/tasks/threads/${threadId}/ticket-work`
+      + (channelId ? '?channelId=' + encodeURIComponent(channelId) : ''),
+    queryKey: [...threadKeys.ticketWork(threadId ?? undefined), channelId],
   })
 
 export const useCancelTicketWorkReminder = (taskId: string) =>

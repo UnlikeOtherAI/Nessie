@@ -11,14 +11,15 @@ import type { useChannelWorkspaceScope, ChannelWorkspaceScope } from './useChann
 export function useThreadPosting(route: ReturnType<typeof useChannelWorkspaceScope>, scope?: ChannelWorkspaceScope) {
   const { t } = useTranslation('channels')
   const { activeChannel, threadId } = route
-  const check = Boolean(activeChannel && threadId && !scope?.activityOnly
+  // Dashboard conversations have their own access check and no agent thread record.
+  const check = Boolean(activeChannel && threadId && !scope?.channel.dashboardId && !scope?.activityOnly
     && (scope || threadId !== activeChannel.defaultThreadId))
   const query = useConversation(check ? threadId : undefined)
   const current = check && !query.isPlaceholderData && !query.isError ? query.data : undefined
   const record = current?.id === threadId && current?.channel.id === activeChannel?.id ? current : null
   const privateRoom = activeChannel?.type === 'dm' && !activeChannel.isGroupDm
   const needsGate = check && Boolean(record?.ticket || (!privateRoom && query.isError))
-  const gate = useTicketWorkThreadGate(threadId, needsGate)
+  const gate = useTicketWorkThreadGate(threadId, needsGate, activeChannel?.id)
   const work = needsGate && !gate.isError && !gate.isPlaceholderData ? gate.data : undefined
   const unavailable = t('userInfo.conversationUnavailable')
   const waiting = (request: typeof query | typeof gate, mismatch = false) => {
@@ -29,7 +30,10 @@ export function useThreadPosting(route: ReturnType<typeof useChannelWorkspaceSco
     }} isEmpty={denied || mismatch} emptyLabel={unavailable}
       errorLabel={unavailable} loadingLabel={t('messageFeed.loading')}>{() => null}</QueryState>
   }
-  const blocked = check && !record && (privateRoom || current) ? waiting(query, Boolean(current)) : null
+  // Withheld work details are normal for visitors. The scoped gate must
+  // verify the route before mounting either the feed or its reply panel.
+  const blocked = check && !record && work === undefined
+    ? waiting(needsGate ? gate : query, Boolean(current)) : null
   const checking = check && (needsGate ? work === undefined : !record)
   const workThread = work ? {
     messageOutcome: work.messageOutcome,

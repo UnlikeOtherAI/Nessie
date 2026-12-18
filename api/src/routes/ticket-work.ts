@@ -1,5 +1,6 @@
 import { routeParams } from '../lib/request-input.js'
-import { isAdminActor } from '@nessie/schemas'
+import { z } from 'zod'
+import { ChannelIdSchema, isAdminActor } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 
@@ -20,7 +21,7 @@ import {
 } from '@nessie/team-admin'
 
 import { registerTicketStart } from './ticket-start.js'
-import { createApiResponse, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { ticketDisplayViewer } from '../services/ticket-display-viewer.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { getTask } from '../services/tasks.js'
@@ -168,8 +169,11 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
     const { threadId } = routeParams(request.params, 'threadId')
+    const query = parseInput(z.object({ channelId: ChannelIdSchema.optional() }), request.query, reply)
+    if (!query) return
     const gate = await loadTicketWorkThreadGate(prisma, {
       threadId,
+      ...(query.channelId ? { channelId: query.channelId } : {}),
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,

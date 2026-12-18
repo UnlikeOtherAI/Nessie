@@ -19,11 +19,36 @@ enum ChatComposerSheet: String, Identifiable {
   let mentions: ChatMentions
   let navigate: (String) -> Void
   let refresh: (ChatSendAttempt?) async throws -> Void
+  let gate: ChatTicketWorkGate?
+
+  var body: some View {
+    Group {
+      if let refusal = ChatPostRefusal.reason(channel: channel, root: root, parent: parent) {
+        ChatPostRefusalNotice(refusal: refusal)
+      } else if let gate, !gate.viewerCanPost {
+        ChatTicketWorkNotice(gate: gate, navigate: navigate)
+      } else if root == nil || parent != nil {
+        VStack(spacing: 0) {
+          if let gate, gate.notice != nil { ChatTicketWorkNotice(gate: gate, navigate: navigate) }
+          ChatComposerView(
+            api: api, channel: channel, thread: thread, root: root, agents: agents, mentions: mentions,
+            navigate: navigate, refresh: refresh)
+        }
+      }
+    }
+  }
+}
+
+/// Resolve the room and its posting rights together, before the first message read.
+@MainActor struct ChatThreadAccess<Content: View>: View {
+  @ObservedObject var api: ChatAPI
+  let channel: ChatValue
+  let thread: String
+  @ViewBuilder let content: (ChatTicketWorkGate?) -> Content
   @Environment(\.scenePhase) private var scenePhase
-  /// What a ticket's work thread says about writing in it; nil for every other conversation.
   @State private var gate: ChatTicketWorkGate?
 
-  private var scope: [String] { [api.generation, api.owner, thread] }
+  private var scope: [String] { [api.generation, api.owner, channel.id, thread] }
   @State private var checked: [String] = []
   @State private var failed = false
   @State private var denied = false
@@ -33,27 +58,16 @@ enum ChatComposerSheet: String, Identifiable {
 
   var body: some View {
     Group {
-      if let refusal = ChatPostRefusal.reason(channel: channel, root: root, parent: parent) {
-        ChatPostRefusalNotice(refusal: refusal)
-      } else if mayBeWorkThread && checked != scope {
+      if !mayBeWorkThread {
+        content(nil)
+      } else if checked != scope {
         NessieSpinner(L("Loading…"))
-      } else if mayBeWorkThread && denied {
+      } else if denied {
         NessieNotice(L("Conversation unavailable"))
-      } else if mayBeWorkThread && failed {
-        NessieErrorState(L("Conversation unavailable"), layout: .inline) {
-          checked = []
-          failed = false
-          retry = UUID()
-        }
-      } else if mayBeWorkThread, let gate, !gate.viewerCanPost {
-        ChatTicketWorkNotice(gate: gate, navigate: navigate)
-      } else if root == nil || parent != nil {
-        VStack(spacing: 0) {
-          if mayBeWorkThread, let gate, gate.notice != nil { ChatTicketWorkNotice(gate: gate, navigate: navigate) }
-          ChatComposerView(
-            api: api, channel: channel, thread: thread, root: root, agents: agents, mentions: mentions,
-            navigate: navigate, refresh: refresh)
-        }
+      } else if failed {
+        NessieErrorState(L("Conversation unavailable"), layout: .inline) { checked = []; retry = UUID() }
+      } else {
+        content(gate)
       }
     }
     .task(id: scope + [retry.uuidString, scenePhase == .active ? "active" : "inactive"]) {
@@ -72,7 +86,7 @@ enum ChatComposerSheet: String, Identifiable {
     }
     guard scenePhase == .active else { return }
     do {
-      let value = try await api.get("/api/v1/tasks/threads/" + thread + "/ticket-work")
+      let value = try await api.get("/api/v1/tasks/threads/" + thread + "/ticket-work?channelId=" + channel.id)
       guard !Task.isCancelled, api.isActive else { return }
       gate = ChatTicketWorkGate(value)
       checked = scope
