@@ -4,7 +4,8 @@ import test from 'node:test'
 import type { ProviderMessage } from '@nessie/runtime'
 
 import { keptMemories, memoryGroupId, memoryOfGroup } from './context-memory-blocks.js'
-import { renderMemoryBlocks, renderMemorySection, type MemorySectionInput } from './memory-budget.js'
+import { LEADING_PREFERENCES, packMemorySection, renderMemoryBlocks, renderMemorySection,
+  type MemorySectionInput } from './memory-budget.js'
 import { memoryIndexParts } from './memory-index.js'
 import { buildMemoryContext } from './memory.js'
 import { buildModelPrompt } from './prompt.js'
@@ -55,6 +56,40 @@ test('every memory is a block of its own; the card slots stay together', () => {
   const whole = renderMemorySection(section()).text!
   for (const block of blocks.slice(1)) assert.ok(whole.includes(block.text.slice(block.text.indexOf(': ') + 2)))
   assert.deepEqual(renderMemoryBlocks({ cards: [], learned: [], procedures: [], thoughts: [] }), [])
+})
+
+test('what the person said about how to answer them comes first, in full, and as something to follow', () => {
+  const said = 'Prefiere respuestas más cortas, sin introducciones ni resúmenes al final.'
+  const input: MemorySectionInput = { ...section(), preferences: [
+    { id: THOUGHT.replace(/1$/u, '9'), text: said, reference: '[memory pref-1]' },
+    { id: OTHER.replace(/2$/u, '8'), text: 'shorter pls', reference: '[memory pref-2]' },
+  ] }
+  const blocks = renderMemoryBlocks(input)
+  assert.equal(blocks[0]!.text, `How they want to be answered, so follow it: ${said} [memory pref-1]`)
+  assert.equal(blocks[0]!.section, 'memory_cards')
+  const lines = renderMemorySection(input).text!.split('\n')
+  assert.match(lines[0]!, /^The person asking told you how they want to be answered\. Follow it in this reply, unless/u)
+  assert.equal(lines[1], `- ${said} [memory pref-1]`)
+  assert.equal(lines[2], '- shorter pls [memory pref-2]')
+  // Packed before anything else, so a small budget keeps it and drops the rest.
+  const packed = packMemorySection({ ...input, budgetTokens: 130 })
+  assert.deepEqual(packed.selected.preferences?.map((entry) => entry.reference), ['[memory pref-1]', '[memory pref-2]'])
+  assert.ok(packed.omitted.length > 0)
+})
+
+test('many wishes leave room for the rest, and take what is left at the end', () => {
+  const wishes = (length: number, text: string) => Array.from({ length }, (_, index) =>
+    ({ id: `w${index}`, reference: `[memory w${index}]`, text: `${index}. ${text}` }))
+  const rest = section()
+  const long = packMemorySection({ ...rest, budgetTokens: 480, preferences: wishes(12, 'ž'.repeat(190)) })
+  assert.deepEqual(long.selected.preferences?.slice(0, LEADING_PREFERENCES).map(({ id }) => id), ['w0', 'w1', 'w2', 'w3', 'w4'])
+  assert.ok(long.selected.preferences!.length < 12)
+  assert.equal(long.selected.thoughts.length, rest.thoughts.length, 'twelve long wishes used to take the whole block')
+  const short = packMemorySection({ ...rest, budgetTokens: 900, preferences: wishes(12, 'kratší') })
+  assert.deepEqual(short.selected.preferences?.map(({ id }) => id), wishes(12, '').map(({ id }) => id))
+  const none = { cards: [], learned: [], procedures: [], thoughts: [] }
+  assert.ok(packMemorySection({ ...none, budgetTokens: 480, preferences: wishes(12, 'ž'.repeat(90)) })
+    .selected.preferences!.length > LEADING_PREFERENCES, 'nothing else wants the space')
 })
 
 test('the prompt carries one memory component per block, where the one block would be', () => {

@@ -25,7 +25,7 @@
     "title": "Hvað T3 Code er",
     "intro": "T3 Code er forrit með opnum frumkóða sem keyrir forritunarumboðsmenn á borð við Claude Code og Codex á eigin vél forritarans. Hvert verk keyrir sem þráður: samtal við forritunarumboðsmann í einni verkefnismöppu. T3 Code er til fyrir tölvu, vef og síma, svo forritari getur fylgst með þráðunum sínum og svarað þeim hvaðan sem er.",
     "items": [
-      "Ef T3 Code biður um svar í þræði sem Nessie stofnaði fyrir verkbeiðni lætur Nessie fulltrúann vita. Svaraðu í T3 Code.",
+      "CTO-fulltrúinn fer yfir verkið í lok lotu eða eftir að minnsta kosti 15 mínútur án virkni. Hann getur svarað tæknilegum spurningum ef svarið er í leiðbeiningunum. Þú veitir samþykki og slærð inn leynilegar upplýsingar í T3 Code.",
       "<strong>Hver forritari setur það upp og skráir sig inn sjálfur.</strong> Nessie setur ekki upp T3 Code, inniheldur ekkert af því og kemur ekki í staðinn fyrir það.",
       "<strong>Nessie tengist því utan frá, sem forrit</strong>, og aðeins þegar forritarinn kýs það. Forritarinn samþykkir tenginguna í T3 Code og getur afturkallað hana þar.",
       "<strong>Þráður sem Nessie ræsir fyrir verkmiða er venjulegur T3 Code-þráður.</strong> Hann birtist í forritum T3 Code við hlið annarra þráða forritarans.",

@@ -261,20 +261,17 @@ chain rule).
 
 ### Active session supervision
 
-Use a top-level `monitor_progress` observer for the assigned writer. It is outside
-the DAG and cannot supply readiness, launch a session, send instructions, approve
-a change or merge a pull request. The default sample is four activities and 320
-characters per activity. Validation caps these at five and 1,000. The poller uses
-a single forward read with `afterPosition`, never the backwards history walker.
-The configured position is a lower bound. A separate durable cursor belongs to
-each writer, monitor and turn. Only the position, check time and alert category
-are retained.
+A top-level `monitor_progress` observer watches a running T3 writer outside
+the DAG. It cannot supply readiness, launch work, send instructions, approve a
+change or merge a pull request. When several observers watch the same writer,
+the shortest applicable interval wins, with a minimum of 15 minutes.
 
-A quiet interval can signal a stall. When the decision model is available, the
-authorized coordinator can also receive a warning about repeated shell polls,
-cascading builds or work drifting off course. The model sees only redacted,
-project-disclosable excerpts. Repeated identical concerns stay quiet until the
-condition changes. Steering remains a separate decision of the assigned agent.
+The worker tracks the current turn's position and last activity. After a full
+quiet interval it checks one bounded forward page for in-place changes. The
+configured position remains a lower bound. No activity text goes to a model.
+An unchanged turn produces one alert until activity resumes. Partial reads,
+questions, snoozes, waits and background tasks interrupt the quiet interval.
+The coordinator checks for legitimate long-running work before intervening.
 
 ## Recovery and permissions
 

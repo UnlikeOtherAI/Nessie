@@ -49,7 +49,7 @@
       "Si su página indica que Nessie no puede confirmar que sigues siendo su propietario, selecciona <strong>Confirmar que es mío</strong>."
     ],
     "after": [
-      "Un ordenador conectado antes de diciembre de 2026 necesita este paso una vez. También cualquier ordenador tras cerrar sesión en todas partes o cambiar tu contraseña o tu inicio de sesión en dos pasos. Solo tú, como propietario, ves el botón."
+      "Cuando inicias sesión en un equipo o se renueva tu sesión, Nessie renueva automáticamente el acceso a los ordenadores de ese equipo que hayan estado activos recientemente. Si falla la renovación, solo el propietario ve el botón."
     ]
   },
   "operations": {

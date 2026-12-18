@@ -2,7 +2,9 @@
 
 This chapter of [ticket workflows](ticket-work.md) describes agent-chosen
 progress checks. The written workflow decides when to check again; there is no
-automatic quiet timer, per-ticket wake ceiling, or offline-hours gate.
+ticket-wide quiet timer, per-ticket wake ceiling or offline-hours gate.
+[Active T3 writer supervision](workflow-designer.md#active-session-supervision)
+tracks a particular running turn separately. It never schedules a reminder.
 
 ## Agent reminders
 
@@ -87,7 +89,7 @@ It also recovers ticket dispatch, thread-message and session jobs dead-lettered
 within the last day. A conditional update marks each job before dispatch, so
 only one sweep recovers it. Existing delivery deduplication prevents a second
 start. Retries of historical quiet deliveries settle as `no_longer_applies`.
-There are no new quiet wakes or automatic wake-count stops.
+There are no new ticket-wide quiet wakes or automatic wake-count stops.
 
 ## Verification
 

@@ -44,7 +44,8 @@
     "help": {
       "title": "Raskite pagalbą arba siųskite atsiliepimą",
       "text": [
-        "Ieškokite <docs>Nessie dokumentacijoje</docs> užduoties veiksmų. Norėdami pranešti apie problemą arba pasiūlyti patobulinimą, atidarykite paskyros meniu ir pasirinkite <strong>Siųsti atsiliepimą</strong>. Telefone paskyros meniu rasite <strong>Kanalai</strong> viršuje."
+        "Ieškokite <docs>Nessie dokumentacijoje</docs> užduoties veiksmų. Norėdami pranešti apie problemą arba pasiūlyti patobulinimą, atidarykite paskyros meniu ir pasirinkite <strong>Siųsti atsiliepimą</strong>. Telefone paskyros meniu rasite <strong>Kanalai</strong> viršuje.",
+        "Taip pat galite savais žodžiais paklausti bet kurio agento, pavyzdžiui, „Kaip pridėti kolegą?“. Jis suranda veiksmus šioje dokumentacijoje ir pateikia puslapio nuorodą. Pasakykite „Nuvesk mane ten“, ir jis atidarys puslapį už jus."
       ]
     }
   }

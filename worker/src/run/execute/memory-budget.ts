@@ -76,6 +76,8 @@ export type MemoryEntry = { id: string; text: string; reference?: string; score?
   index?: boolean }
 
 type MemorySections = {
+  /** How the person asking has told this agent to answer them, newest first (`recallStatedPreferences`). */
+  preferences?: readonly MemoryEntry[]
   cards: readonly MemoryEntry[]
   procedures: readonly MemoryEntry[]
   thoughts: readonly MemoryEntry[]
@@ -88,11 +90,18 @@ export type MemorySectionInput = MemorySections & {
 }
 
 type Section = { label: MemorySectionLabel; key: keyof MemorySections; heading: string; cap?: number
+  /** The cap covers the text alone, and the reference follows it. */
+  wholeText?: boolean
   line: (body: string, index: number) => string
   /** What one entry is called when it stands in a block of its own (`renderMemoryBlocks`). */
   single?: string }
 
 const SECTIONS: readonly Section[] = [
+  // What they said themselves, so it is followed, not weighed as dated evidence.
+  { label: 'memory_cards', key: 'preferences', cap: MEMORY_ENTRY_CHARS, wholeText: true,
+    heading: 'The person asking told you how they want to be answered. Follow it in this reply, unless this message '
+      + 'asks for something else. Newest first; where two disagree, the newer one counts:',
+    line: (body) => `- ${body}`, single: 'How they want to be answered, so follow it:' },
   { label: 'memory_cards', key: 'cards', heading: 'How the person asking wants to be treated:',
     cap: MEMORY_ENTRY_CHARS, line: (body) => `- ${body}` },
   { label: 'memory_procedures', key: 'procedures', heading: 'Procedures that may apply:',
@@ -110,7 +119,8 @@ const entryBody = (entry: MemoryEntry, section: Section, input: MemorySectionInp
   if (section.cap === undefined || (section.key === 'thoughts' && input.completeThoughtIds?.includes(entry.id))) {
     return text + reference
   }
-  return truncateForContext(text, Math.max(4, section.cap - reference.length)) + reference
+  return truncateForContext(text, section.wholeText ? section.cap : Math.max(4, section.cap - reference.length))
+    + reference
 }
 
 export type RenderedMemorySection = {
@@ -124,14 +134,14 @@ export const renderMemorySection = (input: MemorySectionInput): RenderedMemorySe
   const parts: string[] = []
   const sections: RenderedMemorySection['sections'] = {}
   for (const section of SECTIONS) {
-    const entries = input[section.key]
+    const entries = input[section.key] ?? []
     if (entries.length === 0) continue
     const part = [
       section.heading,
       ...entries.map((entry, index) => section.line(entryBody(entry, section, input), index)),
     ].join('\n')
     parts.push(part)
-    sections[section.label] = estimateTokens(part)
+    sections[section.label] = (sections[section.label] ?? 0) + estimateTokens(part)
   }
   return { text: parts.length > 0 ? parts.join('\n\n') : null, sections }
 }
@@ -152,7 +162,7 @@ export type MemoryBlock = { text: string; section: MemorySectionLabel; memoryId?
  * they describe one person, and none carries a reference.
  */
 export const renderMemoryBlocks = (input: MemorySectionInput): MemoryBlock[] => SECTIONS.flatMap((section) => {
-  const entries = input[section.key]
+  const entries = input[section.key] ?? []
   if (entries.length === 0) return []
   const single = section.single
   if (!single) {
@@ -160,7 +170,7 @@ export const renderMemoryBlocks = (input: MemorySectionInput): MemoryBlock[] => 
       ...entries.map((entry, index) => section.line(entryBody(entry, section, input), index))].join('\n') }]
   }
   return entries.map((entry) => ({
-    applies: section.label === 'memory_thoughts' && !entry.index,
+    applies: (section.key === 'thoughts' || section.key === 'preferences') && !entry.index,
     memoryId: entry.id,
     section: section.label,
     text: `${single} ${entryBody(entry, section, input)}`,
@@ -188,9 +198,29 @@ const interleave = <T>(left: readonly T[], right: readonly T[]): T[] =>
   Array.from({ length: Math.max(left.length, right.length) }, (_, index) => [left[index], right[index]])
     .flat().filter((item): item is T => item !== undefined)
 
+/** This many of the newest stated preferences lead the block whatever they cost. */
+export const LEADING_PREFERENCES = 5
+
 /**
- * Fill the block in order — card slots, procedure index lines, then thoughts
- * and learned entries by fused rank — whole entries only, until the budget is
+ * The stated preferences that come before everything else: the newest few, and
+ * later ones only while they hold less than half the block. Each is about every
+ * reply, but a procedure or a fact that never reaches the prompt is not
+ * followed either. The rest take what the block has left at the end.
+ */
+const leadingPreferences = (preferences: readonly MemoryEntry[], budgetTokens: number): number => {
+  const costs = (count: number): number => {
+    const { text } = renderMemorySection({ cards: [], learned: [], preferences: preferences.slice(0, count),
+      procedures: [], thoughts: [] })
+    return text ? estimateTokens(text) : 0
+  }
+  let count = Math.min(LEADING_PREFERENCES, preferences.length)
+  while (count < preferences.length && costs(count + 1) <= budgetTokens / 2) count += 1
+  return count
+}
+
+/**
+ * Fill the block in order — leading stated preferences, card slots, procedure index lines, then thoughts
+ * and learned entries by fused rank, then the other preferences — whole entries only, until the budget is
  * spent. Below-floor procedures and thoughts cost nothing and are omitted; a
  * block with nothing kept renders nothing. `thoughtFloor` is the embedding
  * model's (`thoughtFloorFor`); without one no thought is floored.
@@ -217,14 +247,19 @@ export const packMemorySection = (
     floored.push({ id: entry.id, reason: 'floor', section: 'memory_thoughts' })
     return false
   })
+  const preferences = (input.preferences ?? []).map((entry) => ({ entry, key: 'preferences' as const }))
+  const leading = leadingPreferences(input.preferences ?? [], input.budgetTokens)
   const candidates: Candidate[] = [
+    ...preferences.slice(0, leading),
     ...input.cards.map((entry) => ({ entry, key: 'cards' as const })),
     ...procedures.map((entry) => ({ entry, key: 'procedures' as const })),
     ...interleave<Candidate>(thoughts.map((entry) => ({ entry, key: 'thoughts' as const })),
       input.learned.map((entry) => ({ entry, key: 'learned' as const }))),
+    ...preferences.slice(leading),
     ...(input.standing ?? []).slice(0, MAX_STANDING_FACTS).map((entry) => ({ entry, key: 'thoughts' as const })),
   ]
   const grouped = (chosen: readonly Candidate[]): MemorySectionInput => ({
+    preferences: chosen.filter((item) => item.key === 'preferences').map((item) => item.entry),
     cards: chosen.filter((item) => item.key === 'cards').map((item) => item.entry),
     learned: chosen.filter((item) => item.key === 'learned').map((item) => item.entry),
     procedures: chosen.filter((item) => item.key === 'procedures').map((item) => item.entry),

@@ -1,4 +1,4 @@
-import { KINDS, OBJECT_KINDS, type ObjectKind } from '@nessie/schemas'
+import { KINDS, NESSIE_HELP_TOOL, NESSIE_OPEN_PAGE_TOOL, OBJECT_KINDS, type ObjectKind } from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
@@ -55,7 +55,7 @@ const NESSIE_LINK_KINDS: readonly string[] = [
   'executor',
 ]
 
-export const NESSIE_LINK_TOOL_DEFINITION: BuiltinToolDefinition = {
+const NESSIE_LINK_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'nessie_link', category: 'conversation', label: 'Link to Nessie',
   summary: 'Create a named link to a looked-up Nessie resource.', safe: true,
   description: 'Create a Markdown link using a name and identifiers already returned by a lookup tool. '
@@ -79,3 +79,46 @@ export const NESSIE_LINK_TOOL_DEFINITION: BuiltinToolDefinition = {
     required: ['kind', 'id', 'name'],
   },
 }
+
+/**
+ * Help with Nessie itself, and taking the person to the page. Every agent a
+ * member talks to holds both (`tool-policy.ts`): they read the published guide
+ * and the page map, and grant access to nothing.
+ * Spec: docs/standards/help-and-navigation.md.
+ */
+const NESSIE_HELP_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: NESSIE_HELP_TOOL, category: 'conversation', label: 'Nessie help',
+  summary: 'Look up how to do something in Nessie and which page it is on.', safe: true, requiresLiveRequester: true,
+  description: 'Look up how Nessie itself works and where things are: the steps from its guide and the pages to open. '
+    + 'Use it before telling somebody how or where to do something in Nessie; never describe menus from memory. '
+    + 'query is a few English words for the task, such as "invite colleague". language is the language the person '
+    + 'writes in: the steps come back with the names they see on screen. section reads one section or guide page '
+    + 'an answer named. With no arguments it lists every page and guide topic.',
+  parameters: {
+    type: 'object',
+    properties: {
+      query: { type: 'string', maxLength: 300 },
+      language: { type: 'string', description: 'BCP 47 tag, such as cs or es.', minLength: 2, maxLength: 35 },
+      section: { type: 'string', description: 'An id from an answer, such as people#invite-someone.', maxLength: 200 },
+    },
+  },
+}
+
+const NESSIE_OPEN_PAGE_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: NESSIE_OPEN_PAGE_TOOL, category: 'conversation', label: 'Open a page',
+  summary: 'Open a page of Nessie on the screen of the person you are talking to.', safe: false,
+  requiresLiveRequester: true,
+  description: 'Take the person you are talking to straight to a page of Nessie, on the screen they wrote from. '
+    + 'Use it when they ask to be taken, shown or opened a page, or say yes to your offer; never uninvited. '
+    + 'page is an address from nessie_help or from a link another tool returned, such as /admin/people. '
+    + 'Link the page in your reply too and say what to press there.',
+  parameters: {
+    type: 'object',
+    properties: { page: { type: 'string', maxLength: 400 } },
+    required: ['page'],
+  },
+}
+
+export const NAVIGATION_TOOL_DEFINITIONS: readonly BuiltinToolDefinition[] = [
+  NESSIE_LINK_TOOL_DEFINITION, NESSIE_HELP_TOOL_DEFINITION, NESSIE_OPEN_PAGE_TOOL_DEFINITION,
+]

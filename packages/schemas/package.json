@@ -12,6 +12,10 @@
       "types": "./src/agent-packages.ts",
       "default": "./dist/agent-packages.js"
     },
+    "./app-pages": {
+      "types": "./src/app-pages.ts",
+      "default": "./dist/app-pages.js"
+    },
     "./chat-cards": {
       "types": "./src/chat-cards.ts",
       "default": "./dist/chat-cards.js"

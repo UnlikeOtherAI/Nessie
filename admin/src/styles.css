@@ -1845,16 +1845,21 @@ html:has([data-phone-navigation-layout="single"]) body {
 }
 
 .page-header-leading:has(.mobile-web-home-team) {
-  container: team-leading / inline-size;
   flex-basis: 52%;
   max-width: 52%;
   min-width: 0;
   flex-shrink: 1;
 }
 
-.page-header-leading .mobile-web-home-team { width: 100%; }
+/* The switcher measures itself, not its lane: off a tab root the lane also
+   holds Back. Its picture, the gap and the chevron need 67px inside its
+   padding; with less, the chevron would be drawn over the page's title. */
+.page-header-leading .mobile-web-home-team {
+  container: team-switcher / inline-size;
+  width: 100%;
+}
 .mobile-web-home-team > svg { flex-shrink: 0; }
-@container team-leading (width < 77px) {
+@container team-switcher (width < 67px) {
   .mobile-web-home-team > svg { display: none; }
 }
 

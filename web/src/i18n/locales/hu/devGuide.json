@@ -25,7 +25,7 @@
     "title": "Mi a T3 Code",
     "intro": "A T3 Code nyílt forráskódú alkalmazás, amely kódoló ügynököket, például a Claude Code-ot és a Codexet futtatja a fejlesztő saját gépén. Minden feladatrész egy szálként fut: beszélgetés egy kódoló ügynökkel egy projektmappában. A T3 Code-nak asztali, webes és telefonos alkalmazása is van, így a fejlesztő bárhonnan követheti a szálait és válaszolhat rájuk.",
     "items": [
-      "Ha a T3 Code választ vár egy jegyhez a Nessie által indított szálban, a Nessie értesíti az ügynököt. A T3 Code-ban válaszolj.",
+      "A CTO-ügynök egy kör végén vagy legalább 15 percnyi tétlenség után ellenőrzi a munkát. Megválaszolhatja azokat a műszaki kérdéseket, amelyekre az utasítások választ adnak. A jóváhagyásokat és a bizalmas adatokat te adod meg a T3 Code-ban.",
       "<strong>Minden fejlesztő maga telepíti és maga jelentkezik be.</strong> A Nessie nem telepíti a T3 Code-ot, nem tartalmazza egyetlen részét sem, és nem is helyettesíti.",
       "<strong>A Nessie kívülről, alkalmazásként csatlakozik hozzá</strong>, és csak akkor, ha a fejlesztő úgy dönt. A fejlesztő a T3 Code-ban hagyja jóvá a kapcsolatot, és ott vissza is vonhatja.",
       "<strong>A Nessie által egy jegyhez indított szál közönséges T3 Code-szál.</strong> Megjelenik a T3 Code saját alkalmazásaiban a fejlesztő többi szála mellett.",

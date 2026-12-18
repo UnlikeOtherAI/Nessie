@@ -26,8 +26,9 @@ reminder below their shell chrome. While access is held the shell renders the
 hold page in place of every route except Credits and billing, with the way to
 billing and Sign out on it. See [payment admission](../standards/payment-admission.md).
 
-The admin's declared routes compose `router.tsx`, the owning Clients route
-module `router-clients-routes.tsx` and the shell-independent entry points in
+The admin's declared routes compose `router.tsx`, the owning Clients, Finance
+and Dev route modules (`router-clients-routes.tsx`, `router-finance-routes.tsx`,
+`router-dev-routes.tsx`) and the shell-independent entry points in
 `router-public-routes.tsx`. The navigation totality and route code-splitting gates
 share the explicit module list in `scripts/lint-navigation-surfaces.mjs`; both
 check those declarations against the same surface and lazy-page registries. The gate follows actual composition, rejects omitted/stale modules and unsupported
@@ -203,6 +204,12 @@ Failing CI opens `/dev/failing-ci` from its own Computers menu row on every
 viewport. It has the same section gate and Back parent as the dashboard, and
 reads the selected team’s GitHub app separately from fleet and computer readings;
 [GitHub CI](../testing/github-ci.md) describes its connection doorway and device-local repository choices.
+DeepTest opens `/dev/deeptest` from its own Computers menu row, with the same
+section gate and Back parent. Its agreement (`/dev/deeptest/agreement`) and
+example report (`/dev/deeptest/example`, a finding one level further in) return
+to it. A security project opens `/projects/security/:projectId` from its row in
+the Projects menu, a finding one level in; both belong to the Projects section.
+The pages run on example data: see [DeepTest screens](../testing/deep-test-screens.md).
 The computer icon carries green presence for online/draining and red for other
 states, both in the menu and monitor header. The existing status text remains.
 Known computer names and last-known presence restore from the team's scoped

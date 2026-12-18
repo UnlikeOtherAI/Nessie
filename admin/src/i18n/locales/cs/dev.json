@@ -508,7 +508,8 @@
   "nav": {
     "needsYou": "Čeká na vás",
     "tickets": "Tikety v práci",
-    "ticket": "{{title}}, {{status}}"
+    "ticket": "{{title}}, {{status}}",
+    "deepTest": "DeepTest"
   },
   "work": {
     "title": "Práce",

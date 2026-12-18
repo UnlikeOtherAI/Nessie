@@ -14,6 +14,7 @@ import {
 import { buildModelPrompt } from './prompt.js'
 import { contextViewDescriptor } from './context-controller.js'
 import { makeContext } from './prompt.fixture.js'
+import { holdStartupTools } from './startup-tools.js'
 import { withProductAwareness } from './product-awareness.js'
 import { estimatePromptTokensByAdapter, measurePromptSections } from './run-timing-stages.js'
 import type { RunContext } from './types.js'
@@ -150,11 +151,12 @@ const measure = (name: string) => {
   const catalogue = createRunToolCatalog({
     builtins: BUILTIN_TOOL_DEFINITIONS, executorDescriptors: [], mcpToolset: { entries: [] } as unknown as McpToolset,
     hasProcedureIndex: Boolean(packed?.selected.procedures.length),
+    contextWindowTokens: context.run.modelContextWindowTokens,
   })
   catalogue.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
     capabilityBrief: 'Maintain exact assignments, inspect the current working view and retrieve retained evidence.',
     summary: 'Inspect, edit or recover working context', descriptor: contextViewDescriptor(false) }])
-  catalogue.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
+  holdStartupTools(catalogue, { liveRequester: name !== 'generic_worker' })
   const prompt = conversation.at(-1)?.content ?? 'Summarise the release checklist for the requester.'
   const built = buildModelPrompt(conversation, context, prompt, packed?.text ?? null, options)
   const sections = measurePromptSections(built, {

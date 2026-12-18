@@ -218,7 +218,8 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     which cannot set a cap, keeps its natural capacity) and its mechanical
     fallback at 4,000 characters. `test:prompt-budget` renders four
     representative prompts through `buildModelPrompt` and
-    `withProductAwareness` and fails when any adapter passes its ceiling in
+    `withProductAwareness`, with the tools `holdStartupTools` loads for a live
+    person, and fails when any adapter passes its ceiling in
     `worker/test/fixtures/prompt-budget.json`, or the memory block passes its
     window's budget; a ceiling is raised only in the change that grows it.
   - Non-interactive continuations retain their original root, authority and
@@ -419,6 +420,11 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     `worker/src/run/memory-consolidation.ts`). Only a conversation Jev can
     read whole, under 18 KB as the extraction sees it, is judged; a longer
     one, doubt or a failure extracts as before.
+    Jev also compares a memory with the ones already held before it is saved:
+    the same thing said in other words is kept once, and a possible change or a
+    wish about one answer is put to the agent
+    ([agent-memories.md](agent-memories.md#before-a-memory-is-saved)). It adds a
+    call instead of saving one: the alternative was a duplicate.
 
   - Every run uses an execution-scoped `tool_catalog` snapshot. Bounded
     capability briefs are always visible; list/open returns paginated guides,

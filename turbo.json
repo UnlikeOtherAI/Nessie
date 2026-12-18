@@ -1138,6 +1138,20 @@
       ],
       "outputs": []
     },
+    "//#lint:mobile-ui": {
+      "inputs": [
+        "packages/mobile-ui/scripts/*.mjs",
+        "packages/mobile-ui/tokens/*.json",
+        "packages/mobile-ui/catalogue/*.json",
+        "packages/mobile-ui/src/**/*.ts",
+        "packages/mobile-ui/src/**/*.tsx",
+        "packages/mobile-ui/ios/Sources/**/*.swift",
+        "packages/screen-bar/src/icons.ts",
+        "mobile/src/lib/native-stack-symbols.ts",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
     "//#lint:local-state-paths": {
       "inputs": [
         "scripts/lint-local-state-paths.mjs",

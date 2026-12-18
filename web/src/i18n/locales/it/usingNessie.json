@@ -44,7 +44,8 @@
     "help": {
       "title": "Trova aiuto o invia feedback",
       "text": [
-        "Cerca i <docs>documenti Nessie</docs> per i passaggi su un'attività. Per segnalare un problema o suggerire un miglioramento, apri il menu del tuo account e scegli <strong>Invia feedback</strong>. Su un telefono, trova il menu del account nella parte superiore di <strong>Canali</strong>."
+        "Cerca i <docs>documenti Nessie</docs> per i passaggi su un'attività. Per segnalare un problema o suggerire un miglioramento, apri il menu del tuo account e scegli <strong>Invia feedback</strong>. Su un telefono, trova il menu del account nella parte superiore di <strong>Canali</strong>.",
+        "Puoi anche chiedere a qualsiasi agente con parole tue, per esempio «Come aggiungo un collega?». Cerca i passaggi in questa documentazione e mette il link alla pagina. Di’ «Portami lì» e ti apre la pagina."
       ]
     }
   }

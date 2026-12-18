@@ -44,7 +44,8 @@
     "help": {
       "title": "Gjeni ndihmë ose dërgoni përshtypje",
       "text": [
-        "Kërkoni në <docs>dokumentet e Nessie</docs> për hapat e një detyre. Për të raportuar një problem ose sugjeruar një përmirësim, hapni menynë e llogarisë dhe zgjidhni <strong>Dërgo përshtypje</strong>. Në telefon, gjeni menynë e llogarisë në krye të <strong>Kanalet</strong>."
+        "Kërkoni në <docs>dokumentet e Nessie</docs> për hapat e një detyre. Për të raportuar një problem ose sugjeruar një përmirësim, hapni menynë e llogarisë dhe zgjidhni <strong>Dërgo përshtypje</strong>. Në telefon, gjeni menynë e llogarisë në krye të <strong>Kanalet</strong>.",
+        "Mund të pyetni edhe çdo agjent me fjalët tuaja, për shembull “Si të shtoj një koleg?”. Ai i gjen hapat në këtë dokumentacion dhe jep lidhjen e faqes. Thoni “Më ço atje” dhe ai jua hap faqen."
       ]
     }
   }

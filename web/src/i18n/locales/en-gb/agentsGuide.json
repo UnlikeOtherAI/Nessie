@@ -353,6 +353,7 @@
     "intro": "Agents learn as they work: how you like to be addressed, the steps of a job they did well, facts about your work. <strong>Advanced</strong> → <strong>Memories</strong> shows what an agent has learned.",
     "items": [
       "<strong>Yours</strong> holds how you like to be treated and what the agent learned with you. <strong>Shared with the team</strong> holds what it keeps for everyone.",
+      "Tell the agent how you want to be answered from now on, such as “Shorter answers, please”. It saves this as yours and follows it whenever you write to it, until you tell it something else. What you say in a private conversation is not used in shared channels, so say it there as well.",
       "Ask the agent to propose or revise a team practice. Jev checks each version before it is shared. The original conversation stays private.",
       "Something you mention about yourself in passing, such as a diet, the hours you are away or a spending limit, is remembered separately from the task you were asking about. The agent then keeps it in mind when you ask about something else, and only when it is you who asks.",
       "Select a memory to see where it was learned. For a learned memory, <strong>Correct</strong> usually saves a draft while the current version stays in use. A correction to an unverified local procedure needs checking again. For a memory you explicitly asked the agent to save, <strong>Update memory</strong> replaces the saved version.",

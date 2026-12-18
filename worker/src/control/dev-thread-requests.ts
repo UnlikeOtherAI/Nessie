@@ -13,7 +13,8 @@ import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/db'
 import { liveDevThreadStates } from '@nessie/executor-manage'
 import {
-  createMcpSecretResolver, devT3Connection, devThreadGrantees, observeDevThread, ticketTimeline, type SecretResolver,
+  createMcpSecretResolver, devT3Connection, devThreadGrantees, observeDevThread, t3TurnBusy,
+  ticketTimeline, type SecretResolver,
 } from '@nessie/mcp-manage'
 import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { lockTicketForWork } from '@nessie/team-admin'
@@ -45,7 +46,10 @@ export const claimDevThreadChecks = (db: PrismaClient, now: Date, workId?: strin
         OR dw.last_wake IS DISTINCT FROM dw.last_run_id)) OR EXISTS (
           SELECT 1 FROM dev_ticket_coordination c
           WHERE c.writer_id = l.id AND c.team_id = l.team_id AND c.work_id = w.id
-            AND c.kind = 'session' AND c.status = 'open'))
+            AND c.kind = 'session' AND c.status = 'open'
+            AND (dw.pending_turn IS NOT NULL OR EXISTS (
+              SELECT 1 FROM dev_ticket_coordination q WHERE q.writer_id = c.writer_id
+                AND q.generation = c.generation AND q.status IN ('ready', 'sending')))))
       ${workId ? Prisma.sql`AND w.id = ${workId}::uuid` : Prisma.empty}
       AND (l.request_check_at IS NULL OR l.request_check_at <= ${new Date(now.getTime() - intervalMs)})
     ORDER BY l.request_check_at NULLS FIRST, l.id LIMIT 8 FOR UPDATE OF l SKIP LOCKED
@@ -114,50 +118,52 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
   // or command in the delivery, work thread, or worker logs.
   const raw = await client.read(link.threadId, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
   const page = await ticketTimeline(db, link, raw)
-  const pending = coordinated && writer && page.thread.activeRunId === writer.lastRunId
-    && page.thread.pendingRequestCount > 0
+  const { thread } = page
+  if (writer && (thread.latestRunId ?? null) !== writer.lastRunId) return
+  const closed = thread.settled || thread.archived
+  const pending = coordinated && writer?.lastRunId && thread.activeRunId === writer.lastRunId
+    && !closed && thread.pendingRequestCount > 0
     ? await client.pendingQuestions(link.threadId) : []
-  const classified = coordinated && writer
-    ? await classifyTicketQuestions(db, client, writer, link, coordinated, pending, coordination?.classifier)
-    : new Map()
-  const { snapshot, requestIds } = observeDevThread(link, page)
-  // A separate one-page delta, never the backwards log reader. Supervision
-  // runs only for active sessions without a pending human question.
-  const progress = writer?.workUnitId && page.thread.activeRunId && page.thread.activeRunId === writer.lastRunId
-    && !raw.hasMore && !page.thread.pendingRequestCount
-    ? await readProgress(db, client, writer, link, raw.nextPosition ?? link.pollPosition ?? 0,
-        coordination?.classifier, coordination?.humanAuthority).catch(() => [])
-    : []
-  const finished = !raw.hasMore && writer && !page.thread.activeRunId && page.thread.latestRunId === writer.lastRunId
+  if (coordinated && writer && pending.length) {
+    await classifyTicketQuestions(db, client, writer, link, coordinated, pending, routes, coordination?.classifier)
+  }
+  const { snapshot, requestIds } = observeDevThread(link, writer
+    ? { ...page, items: page.items.filter(item => item.runId === writer.lastRunId) } : page)
+  const progress = writer
+    ? await readProgress(db, client, writer, link, page, coordination?.humanAuthority).catch(() => null)
+    : null
+  // A completed parent can still have children doing real work. Only the
+  // current writer's final receipt (or explicit closure) ends supervision.
+  const finished = !raw.hasMore && writer?.lastRunId && !t3TurnBusy(thread)
     ? page.recentRuns?.find(r => r.runId === writer.lastRunId
-      && ['completed', 'failed', 'cancelled', 'interrupted', 'rolled_back'].includes(r.status)) : undefined
+      && ['completed', 'failed', 'cancelled', 'interrupted', 'rolled_back'].includes(r.status))?.status
+        ?? (closed ? 'closed' : undefined)
+    : undefined
   if (finished && writer) requestIds.push('turn:' + writer.lastRunId)
   const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
     updatedAt: link.updatedAt }
   await db.$transaction(async tx => {
-    if (requestIds.length || coordinated || progress.length) {
+    if (requestIds.length || coordinated || progress) {
       await lockTicketDeliveryTrigger(tx, triggerId)
       await lockTicketForWork(tx, taskId)
     }
     const fresh = await permitted(tx, link, candidate)
     if (!fresh || fresh.launchRevision !== current.launchRevision) return
-    if (writer) {
-      await currentWriter(tx, writer, link, routes, true)
-      if ((page.thread.latestRunId ?? null) !== writer.lastRunId) return
-      await recordThreadEvidence(tx, writer, page)
-    }
+    if (writer) await currentWriter(tx, writer, link, routes, true)
     const updated = await tx.devThreadLink.updateMany({ where: fence, data: {
       ...snapshot, pollPosition: raw.nextPosition ?? link.pollPosition,
     } })
     if (!updated.count) return
     const active = writer && coordinated ? await coordinationSession(tx, writer) : null
+    if (coordinated && active?.status !== 'open') return
+    if (writer && !raw.hasMore) await recordThreadEvidence(tx, writer, page)
     const observed = active && writer
-      ? await recordCoordinationObservations(tx, writer, active, page, pending, classified, finished?.status)
+      ? await recordCoordinationObservations(tx, writer, active, page, pending, finished)
       : requestIds
-    const concerns = await persistProgress(tx, progress)
-    if (concerns.length) observed.push('monitor:' + writer?.lastRunId + ':' + (raw.nextPosition ?? link.pollPosition) + ':' + concerns.join(','))
-    if (!observed.length) return
+    const quiet = writer && await persistProgress(tx, writer, page, progress)
+    if (quiet) observed.push(quiet)
     if (finished) await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
+    if (!observed.length) return
     // The delivery and the work-thread wake commit together. A failed dispatch
     // rolls back both, so the next observation can retry while it is pending.
     const payload: TicketTriggerDeliveryPayload = { eventType: 't3_request', devThreadLinkId: id,
@@ -173,13 +179,16 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
       trigger: prepared, task: { id: taskId, projectId }, workId, deliveryId: delivery.id,
       reason: 't3_request', machineLess: false, resumes: false, untrusted: false,
       event: { id, kind: 'workflow', eventType: 't3_request', createdAt: new Date(), described: {
-        summary: concerns.length ? 'Check T3 session progress' : finished ? 'T3 Code finished a turn' : 'T3 Code needs an answer',
-        text: concerns.length ? `Progress alert in linked session ${id}: ${concerns.join(', ')}. `
-          + 'Check the latest activity and question the approach or steer the same open writer if appropriate. '
-          + 'This observation grants no permission to start work, approve, merge or change policy.'
-          : active ? `Check the coordinated session ${id} with dev_thread_coordinate. `
-          + 'Read only the needed result or engineering question and decide what the writer needs next.'
-          : finished ? `Read the result of linked session ${id} with dev_thread_read. Keep this writer for repairs.`
+        summary: quiet ? 'T3 Code has been quiet' : finished ? 'T3 Code ended a turn' : 'T3 Code needs an answer',
+        text: quiet ? `Session ${id} has shown no activity for at least 15 minutes. Check dev_thread_read once. `
+          + 'Leave running builds, tests or delegated work alone. Steer the same writer only if blocked. '
+          + 'Do not start a second writer or schedule polling reminders.'
+          : finished ? `T3 Code reported ${finished} for a turn in session ${id}. Read the result with dev_thread_read. `
+          + 'Check the evidence against the ticket and acceptance criteria before accepting any claim of completion. '
+          + 'Use the same writer for repairs. A turn ending grants no approval to merge or change scope.'
+          : active ? `Check session ${id} with dev_thread_coordinate status, then question. `
+          + 'Use decide only when the approved ticket and instructions support the answer. Otherwise use escalate. '
+          + 'Leave credentials, spending and approvals to the person responsible.'
           : `T3 Code needs an answer in linked session ${id}. Read it with dev_thread_read before acting. `
           + 'Notify the person now about any approval, secret or decision only they can provide. '
           + 'They answer in T3 Code. Never send credentials or grant approval on their behalf.',

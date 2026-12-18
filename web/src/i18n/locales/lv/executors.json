@@ -49,7 +49,7 @@
       "Ja tā lapā teikts, ka Nessie nevar apstiprināt, ka dators joprojām ir jūsu, atlasiet <strong>Apstiprināt, ka tas ir mans</strong>."
     ],
     "after": [
-      "Dators, kas savienots pirms 2026. gada decembra, to vajag vienreiz. Tas pats attiecas uz jebkuru datoru pēc izrakstīšanās visur vai paroles vai divfaktoru pierakstīšanās maiņas. Pogu redz tikai jūs kā īpašnieks."
+      "Kad piesakāties komandā vai tiek atsvaidzināta jūsu sesija, Nessie automātiski atjauno piekļuvi šīs komandas nesen aktīvajiem datoriem. Ja tas neizdodas, pogu redz tikai īpašnieks."
     ]
   },
   "operations": {

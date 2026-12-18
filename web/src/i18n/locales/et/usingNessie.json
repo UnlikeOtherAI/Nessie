@@ -44,7 +44,8 @@
     "help": {
       "title": "Leia abi või saada tagasisidet",
       "text": [
-        "Otsi ülesande juhiseid <docs>Nessie dokumentidest</docs>. Probleemist teatamiseks või paranduse soovitamiseks ava kontomenüü ja vali <strong>Send feedback</strong>. Telefonis leiad kontomenüü jaotise <strong>Channels</strong> ülaosast."
+        "Otsi ülesande juhiseid <docs>Nessie dokumentidest</docs>. Probleemist teatamiseks või paranduse soovitamiseks ava kontomenüü ja vali <strong>Send feedback</strong>. Telefonis leiad kontomenüü jaotise <strong>Channels</strong> ülaosast.",
+        "Võid ka igalt agendilt oma sõnadega küsida, näiteks „Kuidas lisada kolleeg?“. Ta otsib juhised neist dokumentidest ja lisab lehe lingi. Ütle „Vii mind sinna“ ja ta avab lehe sinu eest."
       ]
     }
   }

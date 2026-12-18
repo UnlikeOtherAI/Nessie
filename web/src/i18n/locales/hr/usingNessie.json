@@ -44,7 +44,8 @@
     "help": {
       "title": "Pronađite pomoć ili pošaljite povratne informacije",
       "text": [
-        "U <docs>Nessie dokumentima</docs> potražite upute za zadatak. Da biste prijavili problem ili predložili poboljšanje, otvorite izbornik računa i odaberite <strong>Pošalji povratne informacije</strong>. Na telefonu izbornik računa pronađite pri vrhu odjeljka <strong>Kanali</strong>."
+        "U <docs>Nessie dokumentima</docs> potražite upute za zadatak. Da biste prijavili problem ili predložili poboljšanje, otvorite izbornik računa i odaberite <strong>Pošalji povratne informacije</strong>. Na telefonu izbornik računa pronađite pri vrhu odjeljka <strong>Kanali</strong>.",
+        "Možete i pitati bilo kojeg agenta svojim riječima, na primjer „Kako dodati kolegu?”. On pronalazi korake u ovoj dokumentaciji i daje poveznicu na stranicu. Recite „Odvedi me tamo” i otvorit će vam stranicu."
       ]
     }
   }

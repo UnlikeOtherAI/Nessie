@@ -49,7 +49,7 @@
       "Sayfasında Nessie’nin hâlâ size ait olduğunu doğrulayamadığı yazıyorsa, <strong>Benim olduğunu onayla</strong> seçeneğini seçin."
     ],
     "after": [
-      "Aralık 2026’dan önce bağlanmış bir bilgisayar bunu bir kez gerektirir. Her yerden oturumu kapattıktan ya da parolanızı veya iki adımlı doğrulamanızı değiştirdikten sonra herhangi bir bilgisayar da bunu gerektirir. Düğmeyi yalnızca sahibi olarak siz görürsünüz."
+      "Bir ekipte oturum açtığınızda veya oturumunuz yenilendiğinde Nessie, o ekipte yakın zamanda etkin olan bilgisayarlara erişimi otomatik olarak yeniler. Yenileme başarısız olursa düğmeyi yalnızca bilgisayarın sahibi görür."
     ]
   },
   "operations": {

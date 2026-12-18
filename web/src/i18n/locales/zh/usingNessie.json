@@ -44,7 +44,8 @@
     "help": {
       "title": "获取帮助或发送反馈",
       "text": [
-        "在 <docs>Nessie docs</docs> 中搜索任务步骤。要报告问题或建议改进，请打开账户菜单并选择 <strong>Send feedback</strong>。在手机上，账户菜单位于 <strong>Channels</strong> 顶部。"
+        "在 <docs>Nessie docs</docs> 中搜索任务步骤。要报告问题或建议改进，请打开账户菜单并选择 <strong>Send feedback</strong>。在手机上，账户菜单位于 <strong>Channels</strong> 顶部。",
+        "你也可以用自己的话问任何智能体，例如“怎么添加同事？”。它会在这些文档中查找步骤，并给出页面链接。说“带我去那里”，它就会为你打开该页面。"
       ]
     }
   }

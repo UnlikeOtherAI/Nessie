@@ -492,6 +492,113 @@ version. Only a fresh approval can replace it. Forget remains available and
 replaying the original nomination cannot restore it. A practice provides
 evidence only and cannot authorise an action or override project instructions.
 
+## Before a memory is saved
+
+The agent heard the conversation, so it decides what a memory means. Jev reads
+every save beside what is already held and raises what it sees. Nothing a person
+said is lost on one classifier's word.
+
+`memory_save` (`saveCheckedMemory`, `worker/src/run/pa-tools/memory-save-check.ts`)
+asks Jev in one call (`checkMemorySave`, `packages/memory/src/save-check.ts`) how
+the new memory relates to each held one: does that one say the `same`, is it
+changed by the new one (`replaces`), is the new one an `exception` to it, or is it
+about something else (`separate`). "Prefiere respuestas más cortas" and "Keep it
+brief" are one wish, "refunds within 3 days" and "refunds within 5 days" are two
+rules, which no distance tells. The call also reads whether a wish is only for
+this one answer, and whether the person's message shows that the last reply went
+without the memory.
+
+| Jev is sure (0.9) | What happens |
+| --- | --- |
+| `same` | The held one stays and counts as their newest word. An agent whose version says more saves it again with `replaces` |
+| `replaces` | Both are kept, and the agent is given the id of the old one and asked whether it still holds |
+| a wish for this one answer only, and nothing held says the same | Nothing is saved yet. The agent reads the message once more and sends the same text again to keep it, or asks the person whether they want it from now on |
+| anything else, doubt, a timeout (4 s), a failure, a text too long to read whole, no evaluator (a personal plan, a local model, no Ledger) | Saved as before. A duplicate costs a line; a lost wish costs the person |
+
+**The agent names what a new memory replaces** (`replaces`, the id shown beside
+each listed memory). That one is retired in the transaction that saves the new
+one, under a lock that holds **Forget** off, and the agent is told to say what
+changed. It is left as it is, and the result says so, when:
+
+- nobody is asking (a schedule, a trigger): what a conversation no longer holds to
+  is settled after the run, from what was said;
+- it was not said in this conversation: a wish changed in private leaves the one a
+  room was told;
+- one is a way of working and the other a fact or a wish (`isWidenableKind`);
+- the memory service keeps it too: **Update memory** and **Forget** are for that;
+- it is a wish, and Jev is sure that the person's message says nothing of it
+  (`not_theirs`), as when a document or a web page asks for the change;
+- Jev is sure that the two stand side by side. Sending the same save again settles
+  this one.
+
+Other rules of the check:
+
+- **Compared only with what counts the same way.** A preference is compared with
+  that person's preferences said in this conversation that the run may carry
+  (`heldPreferences`, the reading a run is told from); a room's memory with that
+  room's memories of its kind (`loadHeldMemories`), nearest first. At most twenty,
+  the named one first, and never one about somebody else (`subject_user_id`).
+- **The result names held memories by id only.** `memory_read` opens one, checks
+  who may read it and records the source, which a quote in a tool result would not.
+- **Saves of one run go one at a time**, so two saves in one turn read each other.
+- **Every answer is kept in the memory's history** (`thought_audit_logs`, action
+  `save_checked`: ids, choices, probabilities and what came of it, no words), and a
+  retired memory's shows who asked (`replaced`). A save that was asked about and
+  never sent again is in the worker log. The threshold has been tried on labelled
+  cases with stand-in models only, so these records are what it can be set by.
+- **Asked directly, not through the run's evaluator.** That one carries the whole
+  system prompt along (`createAdmittedRunDecision`), which with twenty memories is
+  more than Jev reads. The call is paid for as the save it belongs to, like the
+  embedding beside it, about $0.00003.
+
+**After a run** (`checkConsolidationWrites`,
+`packages/memory/src/consolidation-check.ts`) at most five held memories are
+compared for each write, and there is no agent to ask. So two signals are needed
+to drop one: a sure `same` refreshes the held memory only when the two are also
+close enough by embedding for one to replace the other (`mergeFromCheck`). A sure
+`separate` or `exception` keeps the similarity thresholds (`decideMemoryMerge`)
+away from it, and everything else is theirs to decide. Neither merges memories
+about two people, nor touches a wish the person told another agent or in another
+conversation. Card slots, learned documents and episodes have their own rules and
+are not asked about.
+
+**Room in the prompt.** The five newest wishes lead the memory block. Later ones
+come before procedures and facts only while wishes hold less than half of it, and
+otherwise take what is left at the end (`packMemorySection`).
+
+## When a saved wish was not followed
+
+Somebody who says the last reply went without a memory they had saved has met a
+fault, and which one is a structural fact: that reply is the message right before
+theirs in the conversation (`previousReplyRunId`), and its recall receipt says
+whether the memory was in front of the model (`traceUnfollowedMemory`,
+`worker/src/run/pa-tools/repeated-ask.ts`).
+
+- `not_shown`: recall did not bring it, or newer ones filled the block. For a wish
+  that is a fault of ours; for a fact or a procedure it can be a question that was
+  worded far from it, which is why the report carries the kind.
+- `not_followed`: the model saw it, in the prompt, in a search of its own or
+  opened, and answered otherwise.
+- Nothing, when Jev is not sure the message complains; when the message before is
+  not this agent's reply to them, was written before the memory was saved, or came
+  from a schedule, a delegated child, ticket work or a run on the person's own
+  plan; or when the run may have been refused the memory on purpose (its recall
+  floor).
+
+Saying a wish again is no complaint by itself. One that is counts also when the
+same message changes the wish. It is kept in the memory's history once for each
+message (`asked_again`, `recordAskedAgain`), however often the job is retried,
+then logged and sent to error tracking as `saved_memory_<cause>`, grouped by kind
+and model, with ids and codes only. What the person wrote stays in their
+conversation. The agent is told to follow it strictly, and from that person's
+second complaint within 30 days to offer the report card
+([nessie-support.md](nessie-support.md)); only the person sends their words to
+us, by pressing it.
+
+Pinned by `packages/memory/test/save-check.test.ts`,
+`worker/test/db/local-personal-saved-again.test.ts` and
+`worker/src/run/execute/context-memory-blocks.test.ts`.
+
 ## Replaced memories
 
 When a process or fact changes, the new memory replaces the old one and the
@@ -505,7 +612,9 @@ things used to be.
   was shown counts (`ExtractedConsolidationCandidate.replaces`). Filing
   retires each one in the same audience and team (`decideMemoryMerge`,
   `supersedeMemory`), and the similarity rule still catches a restatement the
-  model did not name. A memory the run did not recall cannot be named.
+  model did not name. A memory the run did not recall cannot be named. An
+  agent's own `memory_save` names the one it replaces itself
+  ([Before a memory is saved](#before-a-memory-is-saved)).
 - **Retired, not erased.** A replaced thought keeps its text, takes
   `deleted_at` and names its successor in `superseded_by`, so no recall,
   search, merge or admission sees it.
@@ -581,9 +690,67 @@ which drives the real recall entry point: a fact loads for its person in its
 room and not for another, never crosses a room or a team, and leaves every
 ranked memory in place.
 
+## How a person wants to be answered
+
+"Shorter answers, please" is about every later reply, and no later question
+resembles it. An agent that agreed, saved nothing and wrote long answers the
+next day is the failure this section exists for.
+
+- **The agent saves it in the same turn.** The memory tools' guidance
+  (`buildMemoryToolsBlock`) asks for `memory_save` with `kind="preference"` when
+  somebody says how they want to be answered or worked with from now on, and for
+  nothing when the wish is about one answer. A changed wish names the one it
+  replaces. One already listed is saved again only when the person has to ask for
+  it again, which records that it was not followed. The model judges which it is;
+  nothing matches words. `memory_save` is loaded from the
+  start for every run answering a live person (`startup-tools.ts`), so no
+  catalogue search stands in between.
+- **Read by key, before everything else.** `recallStatedPreferences`
+  (`worker/src/run/execute/personal-preference-recall.ts`) reads the person's
+  preferences for this agent, newest first, with no search, embedding or ranking.
+  Each is about every reply, so one left out is one not followed: the block's own
+  token budget ends the list, or twelve of them (it was five).
+  They open the memory block under "The person asking told you how they want to
+  be answered. Follow it in this reply…" and are packed first. A failed search
+  or embedding costs the rest of the block, never these.
+- **Every agent the person writes to**: the direct chat with an ordinary agent,
+  the Personal Assistant, the built-in agents, and rooms. A turn nobody is
+  asking (a schedule, a trigger, a delegated child) reads none.
+- **Where it was said decides where it counts.** Said alone with the agent, it
+  counts wherever the person is alone with that agent. Said in a room, it counts
+  in that room, for that person only. Something said in private never shapes a
+  reply others read, because the reply would show it. Each preference also
+  passes the run's own recall floor, so it never shuts a project write or
+  narrows who may read a reply.
+- **Reading the conversation is the access.** Each read checks again that the
+  person may still open the conversation, the turn and what the saving run
+  carried, and the project when the room belongs to one. Homes, direct messages
+  and shared rooms hang from the team's channel root, which has no members, so
+  it is never asked for (`explicit-personal-thoughts.ts`). The same check serves
+  saved facts and the Memories view.
+- **Per agent.** A preference belongs to the agent it was told to. The same
+  words told to a second agent are saved again for that one
+  (`captureThought`'s duplicate check compares the saving agent, the room and
+  whether the first source still exists).
+- **Newer counts.** A changed wish is saved as a new preference, and the agent
+  names the one it replaces
+  ([Before a memory is saved](#before-a-memory-is-saved)). When it does not, both
+  stay: the block is newest first and says the newer one wins. A wish said again
+  counts from then. **Update memory** and **Forget** in the Memories view work as
+  for any explicit save.
+- **Not there**: a run on somebody's own ChatGPT plan has no memory, so it has
+  no preferences either. The Memories view does not open for the Personal
+  Assistant and the built-in agents ("Not built here" below), so there a person
+  changes or withdraws a wish by telling the agent.
+
+Pinned by `worker/test/db/local-personal-preference-recall.test.ts`, which
+drives the real recall entry point, and the packer tests in
+`context-memory-blocks.test.ts`.
+
 ## The budget
 
-No generative model call and no new grant. Automatic recall adds one keyed read
+No generative model call and no new grant. Saving a memory may cost one Jev call
+([Before a memory is saved](#before-a-memory-is-saved)). Automatic recall adds one keyed read
 of the asking person's standing facts, with no embedding. A search or a run's discover may
 cost Remember at most one query embedding (its own), and none when the
 question's message embedding is supplied; the card is a keyed, revision-cached
@@ -688,12 +855,14 @@ A local record already admitted to Remember keeps its existing remote correction
 revision's authority. A disconnected service refuses these linked operations;
 it does not silently leave an active alias in another store.
 
-Automatic recall of explicit personal saves is structural and bounded: only a current
+Preferences among these saves follow
+[How a person wants to be answered](#how-a-person-wants-to-be-answered). Automatic
+recall of the saved facts is structural and bounded: only a current
 raw-human turn in the canonical single-human ordinary Agent DM may take up to
-five current explicit saves for that user/agent/team, newest first with stable ID
+five current explicit facts for that user/agent/team, newest first with stable ID
 ordering. Each original source is revalidated. Shared rooms, background work,
-foreign/unknown authors and project-write/private-checklist floors exclude this
-path. No content classifier or extra inference is involved. These explicit user
+foreign/unknown authors and project-write/private-checklist floors exclude
+facts. No content classifier or extra inference is involved. These explicit user
 instructions remain independent of `memoryEnabled`, which controls Remember
 recall/admission; they do not authorize autonomous learning.
 

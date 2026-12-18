@@ -21,14 +21,15 @@
       ]
     },
     "appearance": {
-      "title": "Değiştirin how Nessie looks",
+      "title": "Nessie’nin görünümünü değiştirin",
       "items": [
-        "Açın <strong>Sizin ayarlar</strong> → <strong>Appearance</strong> → <strong>Colours</strong> içiçinde choose bir <strong>Theme</strong> for sizin hesap.",
-        "Under <strong>Styles</strong>, choose sizin <strong>metin size</strong> veya <strong>Navigation style</strong>. <strong>Classic</strong> lists bir ajan’s konuşmalar beside chat. <strong>Tree</strong> lists them under ajan içinde left menu ve opens belgeler as bir tree.",
-        "Nerede app supports it, change <strong>App icon</strong> under <strong>Styles</strong>."
+        "Hesabınız için bir <strong>Tema</strong> seçmek üzere <strong>Ayarlarınız</strong> → <strong>Görünüm</strong> → <strong>Renkler</strong> bölümünü açın.",
+        "<strong>Stiller</strong> altında <strong>Metin boyutu</strong> veya <strong>Gezinme stili</strong> seçin. <strong>Klasik</strong>, bir ajanın konuşmalarını sohbetin yanında listeler. <strong>Ağaç</strong>, bunları sol menüde ajanın altında listeler ve belgeleri ağaç olarak açar.",
+        "Uygulama destekliyorsa <strong>Uygulama simgesi</strong> ayarını <strong>Stiller</strong> altında değiştirin.",
+        "Nessie’nin dilini değiştirmek için hesap menünüzü açın ve <strong>Dil</strong> seçeneğini seçin."
       ],
       "after": [
-        "<strong>ajan portraits</strong> shows ekip’s portrait ayarlar. Organisation sahipler ve yöneticiler ebilir change them for ekip."
+        "<strong>Ajan portreleri</strong>, ekibin portre ayarlarını gösterir. Kuruluş sahipleri ve yöneticileri bunları ekip için değiştirebilir."
       ]
     },
     "navigation": {

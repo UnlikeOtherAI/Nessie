@@ -353,6 +353,7 @@
     "intro": "Agenti se učijo med delom: kako želite, da jih nagovarjate, koraki naloge, ki so jo dobro opravili, dejstva o vašem delu. <strong>Napredno</strong> → <strong>Spomini</strong> pokaže, kaj se je agent naučil.",
     "items": [
       "<strong>Vaši</strong> hranijo, kako želite, da z vami ravnajo, in kar se je agent naučil z vami. <strong>Deljeno z ekipo</strong> hrani to, kar hrani za vse.",
+      "Povejte agentu, kako naj vam odslej odgovarja, na primer »Krajše odgovore, prosim«. To shrani kot vašo željo in se je drži vsakič, ko mu pišete, dokler mu ne poveste česa drugega. Kar poveste v zasebnem pogovoru, se v skupnih kanalih ne uporablja, zato to povejte tudi tam.",
       "Prosite agenta, naj predlaga ali spremeni način dela ekipe. Jev preveri vsako različico pred deljenjem. Prvotni pogovor ostane zaseben.",
       "Nekaj, kar mimogrede omenite o sebi, na primer način prehrane, ure, ko vas ni, ali omejitev porabe, si agent zapomni ločeno od naloge, o kateri ste spraševali. Nato to upošteva, ko vprašate o čem drugem, in samo takrat, ko sprašujete vi.",
       "Izberite spomin, da vidite, kje je bil naučen. Pri naučenem spominu možnost <strong>Popravi</strong> običajno shrani osnutek, trenutna različica pa ostane v uporabi. Popravek nepreverjenega lokalnega postopka je treba znova preveriti. Pri spominu, za katerega ste agenta izrecno prosili, naj ga shrani, <strong>Posodobi spomin</strong> zamenja shranjeno različico.",

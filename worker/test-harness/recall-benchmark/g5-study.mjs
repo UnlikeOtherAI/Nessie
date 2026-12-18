@@ -37,7 +37,7 @@ const sections = {
   thought: thoughtHeading,
   procedure: /^Procedures? that may apply:/u,
   learned: /^Learned memor(?:y|ies):/u,
-  treatment: /^How the person asking wants to be treated:/u,
+  treatment: /^(?:How the person asking wants to be treated:|The person asking told you how they want to be answered\.)/u,
 }
 const expectedLabel = { thought: 'memory_thoughts', procedure: 'memory_procedures',
   learned: 'memory_learned', treatment: 'memory_cards' }

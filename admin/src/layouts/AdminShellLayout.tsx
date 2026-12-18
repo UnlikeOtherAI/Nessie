@@ -54,6 +54,7 @@ import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
 import { signInContinuationState } from '../lib/sign-in-continuation';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
+const HelpPageTools = lazy(() => import('./admin-shell/HelpPageTools').then((m) => ({ default: m.HelpPageTools })));
 const ClientsIntroGate = lazy(() => import('./admin-shell/ClientsIntroGate').then((m) => ({ default: m.ClientsIntroGate })));
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
 import { useAppViewport } from '../navigation/app-viewport';
@@ -68,6 +69,7 @@ import { NativeCreationBridge } from './admin-shell/NativeCreationBridge';
 import { NativeSearchOverlay } from './admin-shell/NativeSearchOverlay';
 import { NativeChromeThemeBridge } from '../bridges/NativeChromeThemeBridge';
 import { DeviceTimeZoneBridge } from '../bridges/DeviceTimeZoneBridge';
+import { PageOpenBridge } from '../bridges/PageOpenBridge';
 import { MandatoryActionsDoorway } from './admin-shell/MandatoryActionsDoorway';
 import { ResizableSidebar } from './admin-shell/ResizableSidebar';
 import { SidebarDialogs } from './admin-shell/SidebarDialogs';
@@ -181,7 +183,11 @@ export const AdminShellLayout = () => {
           <DeviceTimeZoneBridge />
           {/* A family's own frame is the family layout route (family/shell), with no Help rail. */}
           {!family && <MandatoryActionsDoorway />}
-          {family ? <Outlet /> : <SiteAgentHostProvider><AuthenticatedAdminShellLayout /></SiteAgentHostProvider>}
+          {/* Takes the person to a page they asked an agent for (help-and-navigation.md). */}
+          {!family && <PageOpenBridge />}
+          {family ? <Outlet /> : <SiteAgentHostProvider>
+            <AuthenticatedAdminShellLayout /><Suspense fallback={null}><HelpPageTools /></Suspense>
+          </SiteAgentHostProvider>}
         </AdminContentFrameProvider>
       </PhoneNavigationProvider>
     </LocalBackProvider>

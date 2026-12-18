@@ -42,9 +42,10 @@
       ]
     },
     "help": {
-      "title": "Bulun yardım veya send feedback",
+      "title": "Yardım bulun veya geri bildirim gönderin",
       "text": [
-        "arama <docs>Nessie docs</docs> for steps üzerinde bir task. To report bir problem veya suggest bir improvement, open sizin hesap menu ve choose <strong>Gönderin feedback</strong>. On bir telefon, find hesap menu at top of <strong>kanallar</strong>."
+        "Bir işin adımları için <docs>Nessie belgelerinde</docs> arama yapın. Bir sorunu bildirmek veya iyileştirme önermek için hesap menünüzü açın ve <strong>Geri bildirim gönder</strong> seçeneğini seçin. Telefonda hesap menüsü <strong>Kanallar</strong> bölümünün üstündedir.",
+        "Herhangi bir ajana kendi sözcüklerinizle de sorabilirsiniz, örneğin “Bir iş arkadaşımı nasıl eklerim?”. Ajan adımları bu belgelerde bulur ve sayfanın bağlantısını verir. “Beni oraya götür” derseniz sayfayı sizin için açar."
       ]
     }
   }

@@ -20,7 +20,9 @@ Design and mock-up: [docs/plans/2026-12-17-nessie-support.md](../plans/2026-12-1
 
 - **Every agent's prompt carries one line** (`NESSIE_SUPPORT_REPORT_INSTRUCTION`
   in `agent-behavior-prompt.ts`): when Nessie itself seriously fails someone,
-  fix it or give a way round it first, then call `nessie_report_offer` once.
+  look for a fix or a way round it, then call `nessie_report_offer` once in the
+  same turn, whether or not one was found. Lost work the agent cannot bring back
+  is the case that most needs the report.
   The line names the tool rather than depending on it, so the shared prompt
   stays the same for runs that do not hold the tool. Whether to offer is the
   model's judgement, never a keyword match.
@@ -29,7 +31,7 @@ Design and mock-up: [docs/plans/2026-12-17-nessie-support.md](../plans/2026-12-1
   (`tool-policy.ts`, `tool-catalog-adapter.ts`). Each run then decides
   (`run-setup-toolset.ts`): only a run with a live requester, never a Clients
   reply, website chat or Clients service run, and only with both switches on.
-  A run that holds it has it loaded from the start (`agent-loop.ts`), so the
+  A run that holds it has it loaded from the start (`startup-tools.ts`), so the
   model never has to search the catalogue for it.
 - **The card** (`worker/src/run/pa-tools/nessie-report-offer.ts`) is
   server-built: the question, a text field and **Send** / **Not now**. Its only

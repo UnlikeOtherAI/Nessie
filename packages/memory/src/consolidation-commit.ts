@@ -3,9 +3,13 @@ import type { RunMemoryConsolidateJobPayload } from '@nessie/schemas'
 import type { ConsolidatedRunMemory, ConsolidationConfig, ConsolidationRunContext } from './consolidate.js'
 import { captureThought } from './capture.js'
 import { audienceOf, memoryMetadata, type MemoryWrite } from './consolidation-writes.js'
-import { decideMemoryMerge, refreshRepeatedMemory, supersedeMemory } from './consolidation-filing.js'
+import { decideMemoryMerge, mergeFromCheck, refreshRepeatedMemory, supersedeMemory } from './consolidation-filing.js'
+import type { SaveCheck } from './save-check.js'
+import { auditSaveCheck } from './thought-audit.js'
 
-export const fileConsolidation = async ({ config, db, embeddings, writes, payload, run, teamId }: {
+export const fileConsolidation = async ({ checks, config, db, embeddings, writes, payload, run, teamId }: {
+  /** What Jev made of each write beside the memories already held (`checkConsolidationWrites`). */
+  checks: readonly (SaveCheck | null)[]
   config: ConsolidationConfig; db: Pool | PoolClient; embeddings: (number[] | null)[]
   writes: MemoryWrite[]; payload: RunMemoryConsolidateJobPayload; run: ConsolidationRunContext; teamId: string
 }) => {
@@ -20,15 +24,25 @@ export const fileConsolidation = async ({ config, db, embeddings, writes, payloa
   for (const [index, write] of writes.entries()) {
     const audience = audienceOf(write, run)
     const embedding = embeddings[index] ?? null
-    const merge = await decideMemoryMerge(db, {
+    const check = checks[index] ?? null
+    const embeddingModel = config.modelClient.embeddingModel
+    const checked = async (outcome: 'held' | 'new' | 'replaced', thoughtId: string) => {
+      if (check) await auditSaveCheck(db, { agentId: run.agent_id, outcome, runId: payload.runId, thoughtId,
+        verdict: check.verdict })
+    }
+    const merge = await mergeFromCheck(db, check, { embedding, embeddingModel }) ?? await decideMemoryMerge(db, {
       about: write.candidate.about,
+      agentId: run.agent_id,
+      apart: check?.separate ?? [],
       audienceId: audience.audienceId,
       audienceType: audience.audienceType,
       cardSlot: audience.cardSlot,
+      channelId: run.channel_id,
       embedding,
-      embeddingModel: config.modelClient.embeddingModel,
+      embeddingModel,
       kind: write.candidate.kind,
       organizationId: run.organization_id,
+      subjectUserId: write.subjectUserId ?? null,
       supersedes: write.candidate.replaces ?? [],
       teamId,
     })
@@ -38,6 +52,7 @@ export const fileConsolidation = async ({ config, db, embeddings, writes, payloa
         runId: payload.runId,
         thoughtId: merge.thoughtId,
       })
+      await checked('held', merge.thoughtId)
       repeatsUpdated += 1
       continue
     }
@@ -45,6 +60,7 @@ export const fileConsolidation = async ({ config, db, embeddings, writes, payloa
     const thought = await captureThought(
       {
         ...audience.capture,
+        agentId: run.agent_id,
         channelId: run.channel_id,
         content: write.text,
         embedding,
@@ -73,6 +89,7 @@ export const fileConsolidation = async ({ config, db, embeddings, writes, payloa
       },
       config, db,
     )
+    await checked(thought.isDuplicate ? 'held' : merge.action === 'supersede' ? 'replaced' : 'new', thought.id)
 
     if (thought.isDuplicate) {
       duplicateCount += 1
@@ -83,8 +100,8 @@ export const fileConsolidation = async ({ config, db, embeddings, writes, payloa
     if (!thought.isDuplicate) for (const id of write.candidate.replaces ?? []) {
       if (id === thought.id || (merge.action === 'supersede' && id === merge.thoughtId)) continue
       const named = await decideMemoryMerge(db, { about: write.candidate.about,
-        audienceId: audience.audienceId, audienceType: audience.audienceType, cardSlot: null,
-        embedding: null, embeddingModel: config.modelClient.embeddingModel, kind: write.candidate.kind,
+        agentId: run.agent_id, audienceId: audience.audienceId, audienceType: audience.audienceType, cardSlot: null,
+        channelId: run.channel_id, embedding: null, embeddingModel, kind: write.candidate.kind,
         organizationId: run.organization_id, teamId, supersedes: [id] })
       if (named.action === 'supersede') {
         await supersedeMemory(db, { supersededBy: thought.id, thoughtId: named.thoughtId })

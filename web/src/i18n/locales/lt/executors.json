@@ -49,7 +49,7 @@
       "Jei jo puslapyje rašoma, kad Nessie negali patvirtinti, jog jis vis dar jums priklauso, pasirinkite <strong>Patvirtinti, kad tai mano</strong>."
     ],
     "after": [
-      "Kompiuteriui, prijungtam prieš 2026 m. gruodį, to reikia vieną kartą. Tą patį reikia bet kuriam kompiuteriui po atsijungimo visur arba slaptažodžio ar dviejų veiksnių prisijungimo keitimo. Mygtuką mato tik jūs kaip savininkas."
+      "Kai prisijungiate prie komandos arba atnaujinamas jūsų seansas, „Nessie“ automatiškai atnaujina prieigą prie neseniai aktyvių tos komandos kompiuterių. Jei atnaujinti nepavyksta, mygtuką mato tik savininkas."
     ]
   },
   "operations": {

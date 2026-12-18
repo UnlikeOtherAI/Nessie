@@ -21,7 +21,7 @@ function signInAgain(): never {
  * A captured proof (a sign-in's, or the computer's own grant) is usable while its encrypted custody is
  * live; UOA still decides each use. `signIn` admits only a person's own sign-in, never a program's grant.
  */
-const liveProof = async (db: Database, value: unknown, signIn = false): Promise<boolean> => {
+export const liveExecutorOwnerProof = async (db: Database, value: unknown, signIn = false): Promise<boolean> => {
   const identity = UoaSessionIdentitySchema.safeParse(value)
   if (!identity.success || identity.data.tokenVersion === null || !identity.data.assuranceCredentialId) return false
   const proof = await db.uoaAssuranceCredential.findUnique({ where: { id: identity.data.assuranceCredentialId },
@@ -45,11 +45,11 @@ export const executorOwnerConfirmationNeeded = async (
     ? await db.executorPrivateSessionOwner.findUnique({ where: { executorId: executor.id },
     select: { invalidatedAt: true } }) : null
   if ((privateComputer && (!original || original.invalidatedAt))
-    || !await liveProof(db, executor.pairingUoaIdentity)) return true
+    || !await liveExecutorOwnerProof(db, executor.pairingUoaIdentity)) return true
   const captured = UoaSessionIdentitySchema.safeParse(executor.pairingUoaIdentity)
   // The request has already passed live UOA admission. A newer token epoch for
   // this exact person/team invalidates the captured proof even before local expiry.
-  // This only exposes recovery; replacing the proof still requires the owner's act.
+  // This read only exposes the fallback while verified session recovery is pending or unavailable.
   return Boolean(captured.success && currentIdentity && currentIdentity.tokenVersion !== null
     && captured.data.subject === currentIdentity.subject
     && captured.data.organizationId === currentIdentity.organizationId
@@ -72,8 +72,8 @@ export const executorOwnerConfirmationNeededForViewer = async (
  * The pairing owner restores a computer whose owner proof is missing or spent, from any live sign-in
  * of their own: the same UOA person, organisation and team, verified like a pairing claim. The
  * sign-in used at pairing is not needed, so a pruned proof recovers without pairing again. It is
- * the owner's explicit act, never a later login reused silently; a proof from the current UOA
- * token epoch is never replaced, so delegations bound to it keep their source. A replaced proof
+ * the explicit fallback when automatic recovery is unavailable. This path keeps a live proof
+ * from the current UOA token epoch, so delegations bound to it keep their source. A replaced proof
  * becomes the computer's own grant (`attachExecutorOwnerGrant`) when this deployment issues them.
  */
 export const confirmExecutorOwner = async (
@@ -94,7 +94,7 @@ export const confirmExecutorOwner = async (
   // The existing owner generation keeps its history. An older computer can enroll
   // future starts explicitly, without adopting any retained history.
   const identity = actor.actionContext.uoaIdentity
-  if (!identity || !await liveProof(prisma, identity, true)) signInAgain()
+  if (!identity || !await liveExecutorOwnerProof(prisma, identity, true)) signInAgain()
   // The same live UOA read a pairing claim makes, scoped to the selected team.
   const authority = await pairingAuthorityForActor(prisma, actor, deps)
   if (executor.pairingTeamId && !authority.options.teams.some((team) => team.id === executor.pairingTeamId)) {

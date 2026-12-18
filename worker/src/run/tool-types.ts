@@ -108,6 +108,11 @@ export type BuiltinToolRuntimeContext = {
   ) => Promise<{
     text: string; model: string; provider: string | null
   }>
+  /**
+   * Jev may read this run's evidence. Not on a personal or local lane, whose
+   * evidence stays there, and not where the deployment reaches no Ledger.
+   */
+  mayClassify?: boolean
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   personalInferenceConfig?: import('@nessie/config').NessieConfig
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver

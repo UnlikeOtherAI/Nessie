@@ -5,7 +5,8 @@ import {
   LocalInferenceExecutorHostBodySchema,
   LocalInferenceExecutorHostSchema,
 } from '../contracts/local-inference.js'
-import { createApiResponse, parseInput } from '../lib/api.js'
+import { liveExecutorOwnerProof } from '../services/executor-owner-confirmation.js'
+import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
 
@@ -39,9 +40,16 @@ export const registerLocalInferenceExecutorHostRoute = (
         async (tx) => {
           const executor = await tx.executor.findUnique({
             where: { id: body.executorId },
-            select: { id: true, organizationId: true, pairingOwnerUserId: true },
+            select: { id: true, organizationId: true, pairingOwnerUserId: true, pairingUoaIdentity: true,
+              organization: { select: { externalOrgId: true } } },
           })
           if (!executor) throw new Error('Authorized executor disappeared.')
+          // Only the signed parent learns that confirmation is needed. A new host
+          // epoch cannot replace missing custody. Live UOA admission still runs
+          // on every resource sync and heartbeat, even after this preflight.
+          if (executor.organization.externalOrgId && !await liveExecutorOwnerProof(tx, executor.pairingUoaIdentity)) {
+            return null
+          }
           const existing = await tx.localInferenceHost.findFirst({
             where: { executorId: executor.id, role: 'local_weights' },
             select: { connectionEpoch: true, custodianUserId: true, id: true, organizationId: true, revokedAt: true },
@@ -78,6 +86,8 @@ export const registerLocalInferenceExecutorHostRoute = (
           }
         },
       )
+      if (!host) return sendApiError(reply, 409, 'LOCAL_OWNER_CONFIRMATION_REQUIRED',
+        'Confirm ownership of this computer in Nessie to make its local models available.')
       return createApiResponse(LocalInferenceExecutorHostSchema.parse(host))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply

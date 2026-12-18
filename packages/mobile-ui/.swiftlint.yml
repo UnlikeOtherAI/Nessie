@@ -1,0 +1,42 @@
+# The library's own rules, the same as the repository's, so it lints the same when used elsewhere.
+strict: true
+
+opt_in_rules:
+  - empty_count
+  - explicit_init
+  - first_where
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - redundant_nil_coalescing
+  - unneeded_parentheses_in_closure_argument
+
+# The size steps are named as designers say them.
+identifier_name:
+  excluded: [id, x, y, xs, sm, md, lg, xl]
+
+line_length:
+  warning: 120
+  error: 160
+  ignores_comments: true
+  ignores_urls: true
+
+type_body_length:
+  warning: 300
+  error: 400
+
+file_length:
+  warning: 500
+  error: 500
+
+function_body_length:
+  warning: 60
+  error: 100
+
+included:
+  - ios
+
+excluded:
+  - ios/.artifacts
+  - ios/GalleryApp/NessieGalleryApp.xcodeproj
+  - ios/Sources/NessieUI/Foundations/Tokens.generated.swift
+  - ios/Sources/NessieUI/Foundations/Icons.generated.swift

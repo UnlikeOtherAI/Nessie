@@ -49,7 +49,7 @@
       "Hvis dens side siger, at Nessie ikke kan bekræfte, at du stadig ejer den, skal du vælge <strong>Bekræft, at den er min</strong>."
     ],
     "after": [
-      "En computer, der blev forbundet før december 2026, skal have dette én gang. Det samme gælder enhver computer, efter du har logget ud alle steder eller ændret din adgangskode eller to-faktor-login. Kun du som ejer ser knappen."
+      "Nessie fornyer automatisk adgangen til nyligt aktive computere, når du logger ind på deres team, eller din session fornyes. Hvis det mislykkes, kan kun ejeren se knappen."
     ]
   },
   "operations": {

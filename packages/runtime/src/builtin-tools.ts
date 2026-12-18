@@ -10,7 +10,7 @@ import { CAPABILITY_USE_TOOL_DEFINITION, DELEGATE_TOOL_DEFINITION, WORKER_REPORT
 export { CAPABILITY_USE_TOOL_DEFINITION } from './builtin-worker-tools.js'
 import {
   CONVERSATION_REFERENCE_TOOL_DEFINITION,
-  NESSIE_LINK_TOOL_DEFINITION,
+  NAVIGATION_TOOL_DEFINITIONS,
 } from './builtin-navigation-tools.js'
 import { APP_SETUP_TOOL_DEFINITIONS } from './builtin-app-setup-tools.js'
 import {
@@ -123,7 +123,7 @@ export {
 export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...PLATFORM_SKILL_TOOL_DEFINITIONS,
   SYSTEM_TOOL_FEEDBACK_TOOL,
-  NESSIE_LINK_TOOL_DEFINITION,
+  ...NAVIGATION_TOOL_DEFINITIONS,
   {
     id: 'team_search',
     category: 'team',

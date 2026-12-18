@@ -44,7 +44,8 @@
     "help": {
       "title": "Finn hjelp eller send tilbakemelding",
       "text": [
-        "Søk i <docs>Nessie-dokumentasjonen</docs> etter trinn for en oppgave. Hvis du vil rapportere et problem eller foreslå en forbedring, åpner du kontomenyen og velger <strong>Send tilbakemelding</strong>. På en telefon finner du kontomenyen øverst i <strong>Kanaler</strong>."
+        "Søk i <docs>Nessie-dokumentasjonen</docs> etter trinn for en oppgave. Hvis du vil rapportere et problem eller foreslå en forbedring, åpner du kontomenyen og velger <strong>Send tilbakemelding</strong>. På en telefon finner du kontomenyen øverst i <strong>Kanaler</strong>.",
+        "Du kan også spørre en hvilken som helst agent med egne ord, for eksempel «Hvordan legger jeg til en kollega?». Den finner trinnene i denne dokumentasjonen og lenker til siden. Si «Ta meg dit», så åpner den siden for deg."
       ]
     }
   }
