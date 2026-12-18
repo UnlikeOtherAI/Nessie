@@ -42,12 +42,15 @@ export const runEmailTriggerSetupTool = async (
   const target = await context.prisma.agent.findUnique({ where: { id: agentId }, select: { agentKind: true } })
   const setup = write ? EmailTriggerSetupSchema.parse(Object.fromEntries(
     Object.entries(args).filter(([key]) => key !== 'agentId'))) : null
+  // Set up from this chat, not named by the model: a new watch keeps reporting, so it gets its own conversation.
+  // That is this tool's default, beside the setup, never a choice the model made: an existing watch is not
+  // refused for lacking a conversation the model never asked for.
+  let conversationDefault: 'own' | undefined
   if (setup && context.agentKind === 'personal_assistant' && agentId === context.agentId
     && !setup.targetChannelId && !setup.targetThreadId) {
     setup.targetChannelId = context.channel.id
     setup.targetThreadId = context.run.threadId
-    // Set up from this chat, not named by the model: a watch keeps reporting, so it gets its own conversation.
-    setup.conversation ??= 'own'
+    if (!setup.conversation) conversationDefault = 'own'
   }
   const holder = {
     authorUserId: target?.agentKind === 'personal_assistant' ? member.userId : null, teamId: member.teamId,
@@ -55,7 +58,8 @@ export const runEmailTriggerSetupTool = async (
   }
   const mailboxRules = write ? undefined : await mailRoutingTriggerVisibility(context.prisma, viewer,
     agentTriggerHolderWhere(agentId, holder, false))
-  const output = write ? await configureEmailTrigger(mailDeps, viewer, member.actorContext, agentId, setup!)
+  const output = write ? await configureEmailTrigger(mailDeps, viewer, member.actorContext, agentId, setup!,
+    conversationDefault ? { conversationDefault } : {})
     : { agentId, ...options,
       sources: await readClientsEmailTriggerSources(context.prisma, viewer, agentId, member.actorContext),
       watches: (await listAgentTriggers(context.prisma, agentId, { ...holder, mailboxRules }))

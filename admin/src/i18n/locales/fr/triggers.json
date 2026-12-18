@@ -1118,7 +1118,7 @@
     "sourceBlocked": "Un lecteur général prend en charge les arrivées dans la boîte de réception. Vérifiez les actions du courrier entrant de ce compte.",
     "managedInClients": "Gérer cette source dans Clients",
     "anotherAgent": "Un autre agent",
-    "destinationConflict": "Cette surveillance publie déjà dans une autre conversation privée. Ouvrez son déclencheur pour la modifier.",
+    "destinationConflict": "Cette surveillance existe déjà et publie ailleurs. Pour changer l’endroit où elle publie, demandez à l’agent de déplacer ses mises à jour.",
     "automaticUnavailable": "Les réponses automatiques ne sont pas disponibles pour ce fournisseur.",
     "loading": "Chargement des déclencheurs…",
     "loadError": "Les déclencheurs n’ont pas pu être chargés.",

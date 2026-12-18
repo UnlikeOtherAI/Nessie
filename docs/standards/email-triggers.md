@@ -30,8 +30,16 @@ A private PA watch captures the live requester and selected team on an actual
 legacy notification filters and instructions. An exact same source and
 destination reuses its existing trigger; moving it to another private
 conversation is an explicit conflict, and so is asking it to post in this
-conversation (`conversation: 'here'`) while it reports anywhere else: the
-person moves it with Move updates. A create from an open private PA
+conversation (`conversation: 'here'`) while it reports anywhere else, or
+choosing a conversation of its own (`conversation: 'own'`, named by the form
+or the model) while it has none (it reports into the chat it was set up from,
+or the main conversation). The refusal (`EMAIL_TRIGGER_DESTINATION_CONFLICT`)
+says the watch already exists and posts somewhere else, and that moving its
+updates changes where it posts: a trigger's form does not. A watch that already
+has its conversation of its own re-saves idempotently. The PA tool's own
+`own` default for a watch set up from a chat is passed beside the setup
+(`conversationDefault`), used only when the watch is created, and is never a
+choice against an existing one. A create from an open private PA
 conversation carries that exact channel and thread through UI and requester
 setup; its panel filters the already-entitled records to that explicit thread.
 A saved paused watch stays paused on reuse. An independent private PA watch

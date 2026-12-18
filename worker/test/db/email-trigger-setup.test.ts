@@ -104,12 +104,32 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   const memberDeps = { prisma, encryptionKeyRing: 'synthetic-email-setup-key-not-a-secret' }
   const member = { organizationId: organization.id, teamId: team.id, userId: user.id, isManager: false }
   await assert.rejects(configureEmailTrigger(memberDeps, member, actor, agent.id, { ...placed, targetThreadId: child.id }),
-    /already posts in another private conversation/)
+    /already exists and posts somewhere else\. To change where it posts, move its updates\./)
   const unmoved = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: row.id } })
   assert.deepEqual([unmoved.targetThreadId, unmoved.reportThreadId], [row.targetThreadId, row.reportThreadId])
   const hereAgain = await configureEmailTrigger(memberDeps, member, actor, agent.id,
     { ...placed, targetThreadId: row.reportThreadId! })
   assert.equal(hereAgain.kind === 'trigger' && hereAgain.trigger.id, row.id, 'an identical "here" is the same watch')
+  // A watch with no conversation of its own reports into the chat it was set up from. A conversation of its own,
+  // chosen, is refused with nothing changed, never saved and left there; the tool's own default is no choice,
+  // so re-saving through it keeps the watch where it is.
+  const inChat = await prisma.agentTrigger.update({ where: { id: row.id }, data: { reportThreadId: null } })
+  assert.equal(inChat.targetThreadId, child.id)
+  await assert.rejects(configureEmailTrigger(memberDeps, member, actor, agent.id,
+    { ...placed, targetThreadId: child.id, conversation: 'own' }),
+  /already exists and posts somewhere else\. To change where it posts, move its updates\./)
+  assert.deepEqual(await prisma.agentTrigger.findUniqueOrThrow({ where: { id: row.id } }), inChat, 'nothing changed')
+  const byDefault = JSON.parse((await runEmailTriggerSetupTool(context, input, true)).outputPreview)
+  assert.equal(byDefault.trigger.id, row.id, 'the tool\'s default re-saves the watch')
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: row.id } })).reportThreadId, null,
+    'and it stays in the chat it was set up from')
+  // A watch that has its conversation of its own: an identical repeat of "own" is the same watch.
+  await prisma.agentTrigger.update({ where: { id: row.id }, data: { reportThreadId: row.reportThreadId } })
+  const ownAgain = await configureEmailTrigger(memberDeps, member, actor, agent.id,
+    { ...placed, targetThreadId: child.id, conversation: 'own' })
+  assert.equal(ownAgain.kind === 'trigger' && ownAgain.trigger.id, row.id, 'an identical "own" is the same watch')
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: row.id } })).reportThreadId,
+    row.reportThreadId)
   await prisma.agentTrigger.update({ where: { id: row.id }, data: { enabled: false, status: 'paused' } })
   const paused = JSON.parse((await runEmailTriggerSetupTool(context, input, true)).outputPreview)
   assert.equal(paused.trigger.enabled, false, 'same-watch setup never silently rearms a paused watch')

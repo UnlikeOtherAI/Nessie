@@ -8,7 +8,9 @@ import { createAgentTrigger } from './trigger-create.js'
 import { captureScheduledLaunchOrigin } from './trigger-launch-origin.js'
 import { ensurePersonalAssistantHomeInTransaction } from './personal-assistant-home.js'
 import { mapTriggerRecord } from './trigger-core.js'
-import { defaultTriggerConversation, refuseHereWithoutThread, triggerReportThreadId } from './agent-source-conversation.js'
+import {
+  defaultTriggerConversation, refuseHereWithoutThread, triggerReportThreadId, type TriggerConversationChoice,
+} from './agent-source-conversation.js'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 import { mailAutomationSettings, type MailAutomationDependencies, type MailAutomationViewer } from './mail-automation-settings.js'
 import { emailTriggerAgent, emailTriggerIncomingActions, readClientsEmailTriggerSources, readEmailTriggerSetupOptions } from './email-trigger-sources.js'
@@ -20,10 +22,18 @@ const unavailable = () => new EmailTriggerSetupError('EMAIL_TRIGGER_UNAVAILABLE'
   'This agent or registered email account is not available in your selected team.', 404)
 const defaultPrompt = 'Review this newly received email using existing standing instructions and approval requirements.'
 
-/** One configuration writer for the trigger builder and its private requester tools. */
+/**
+ * One configuration writer for the trigger builder and its private requester tools.
+ *
+ * `raw.conversation` is a placement the person chose (the form, or the model
+ * naming it); `options.conversationDefault` is the caller's own default, used
+ * only when this creates the watch, and never counts as a choice against a
+ * watch that already exists.
+ */
 export const configureEmailTrigger = async (
   deps: MailAutomationDependencies, viewer: MailAutomationViewer, actor: AuthorizedActionContext,
   agentId: string, raw: EmailTriggerSetup,
+  options: { conversationDefault?: TriggerConversationChoice } = {},
 ): Promise<EmailTriggerSetupResult> => {
   const input = EmailTriggerSetupSchema.parse(raw)
   // The caller's own choice, before a PA home or a routed room's General is filled in.
@@ -170,9 +180,12 @@ export const configureEmailTrigger = async (
         && input.targetThreadId !== existing.targetThreadId)
       // "Post in this conversation instead" is a place of its own: a watch reporting anywhere else conflicts,
       // the thread it was set up from included; the person moves it with Move updates.
-      || (input.conversation === 'here' && triggerReportThreadId(existing) !== input.targetThreadId))) {
+      || (input.conversation === 'here' && triggerReportThreadId(existing) !== input.targetThreadId)
+      // A conversation of its own, chosen: a watch with none (it reports into the chat it was set up from, or the
+      // main conversation) is not there, so saving would leave it where it is. One that has its own re-saves.
+      || (input.conversation === 'own' && existing.reportThreadId === null))) {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_DESTINATION_CONFLICT',
-        'This email watch already posts in another private conversation. Open its trigger to change it.')
+        'This email watch already exists and posts somewhere else. To change where it posts, move its updates.')
     }
     const config = { events: ['comms.email.received'], filter: { connectionId: input.account.id },
       prompt: input.instructions || (isJsonRecord(existing?.config) && typeof existing.config['prompt'] === 'string'
@@ -180,7 +193,7 @@ export const configureEmailTrigger = async (
     const created = existing ? mapTriggerRecord(existing)
       : await createAgentTrigger(tx as unknown as typeof deps.prisma,
       agentId, { type: 'event', name: input.name, enabled: true, config, targetChannelId, targetThreadId,
-        conversation: input.conversation ?? defaultTriggerConversation(input) }, {
+        conversation: input.conversation ?? options.conversationDefault ?? defaultTriggerConversation(input) }, {
         actorContext: actor, authorUserId: viewer.userId, authorUoaIdentity: actor.actionContext.uoaIdentity,
         launchOrigin: capture.launchOrigin,
       })

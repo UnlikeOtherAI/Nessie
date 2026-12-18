@@ -1118,7 +1118,7 @@
     "sourceBlocked": "Un lettore generico gestisce gli arrivi nella posta in arrivo. Controlla le azioni della posta in arrivo di questo account.",
     "managedInClients": "Gestisci questa fonte in Clienti",
     "anotherAgent": "Un altro agente",
-    "destinationConflict": "Questo monitoraggio pubblica già in un’altra conversazione privata. Apri il suo trigger per modificarlo.",
+    "destinationConflict": "Questo monitoraggio esiste già e pubblica altrove. Per cambiare dove pubblica, chiedi all’agente di spostare i suoi aggiornamenti.",
     "automaticUnavailable": "Le risposte automatiche non sono disponibili per questo provider.",
     "loading": "Caricamento dei trigger…",
     "loadError": "Non è stato possibile caricare i trigger.",

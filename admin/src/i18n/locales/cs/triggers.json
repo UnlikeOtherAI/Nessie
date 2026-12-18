@@ -1118,7 +1118,7 @@
     "sourceBlocked": "Příchozí poštu zpracovává obecný čtenář. Zkontrolujte akce příchozí pošty v tomto účtu.",
     "managedInClients": "Spravovat tento zdroj v Klientech",
     "anotherAgent": "Jiný agent",
-    "destinationConflict": "Toto sledování už publikuje do jiné soukromé konverzace. Změňte ho v jeho spouštěči.",
+    "destinationConflict": "Toto sledování už existuje a publikuje jinam. Chcete-li změnit, kam publikuje, požádejte agenta, aby jeho aktualizace přesunul.",
     "automaticUnavailable": "Automatické odpovědi nejsou pro tohoto poskytovatele dostupné.",
     "loading": "Načítání spouštěčů…",
     "loadError": "Spouštěče nelze načíst.",

@@ -1118,7 +1118,7 @@
     "sourceBlocked": "Un lector general gestiona las llegadas a la bandeja de entrada. Revisa las acciones de correo entrante de esta cuenta.",
     "managedInClients": "Gestionar esta fuente en Clientes",
     "anotherAgent": "Otro agente",
-    "destinationConflict": "Esta vigilancia ya publica en otra conversación privada. Abre su disparador para cambiarla.",
+    "destinationConflict": "Esta vigilancia ya existe y publica en otro lugar. Para cambiar dónde publica, pide al agente que mueva sus actualizaciones.",
     "automaticUnavailable": "Las respuestas automáticas no están disponibles para este proveedor.",
     "loading": "Cargando disparadores…",
     "loadError": "No se pudieron cargar los disparadores.",

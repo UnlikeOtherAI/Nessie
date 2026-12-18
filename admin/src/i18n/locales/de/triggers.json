@@ -1118,7 +1118,7 @@
     "sourceBlocked": "Ein allgemeiner Leser übernimmt den Posteingang. Prüfen Sie die Eingangsaktionen dieses Kontos.",
     "managedInClients": "Diese Quelle in Clients verwalten",
     "anotherAgent": "Ein anderer Agent",
-    "destinationConflict": "Diese Überwachung schreibt bereits in eine andere private Unterhaltung. Öffnen Sie ihren Auslöser, um dies zu ändern.",
+    "destinationConflict": "Diese Überwachung besteht bereits und schreibt an einen anderen Ort. Um das zu ändern, bitten Sie den Agenten, ihre Updates zu verschieben.",
     "automaticUnavailable": "Automatische Antworten sind für diesen Anbieter nicht verfügbar.",
     "loading": "Auslöser werden geladen…",
     "loadError": "Auslöser konnten nicht geladen werden.",
