@@ -21,25 +21,8 @@ dbTest('claiming an executor.command queue job into processing wakes the paired 
 
   try {
     await ready
-    const channel = await prisma.channel.create({
-      data: { organizationId: world.organizationId, name: `wake-${randomUUID().slice(0, 8)}`, kind: 'team' },
-      select: { id: true },
-    })
-    const thread = await prisma.thread.create({
-      data: { channelId: channel.id, title: 'wake' },
-      select: { id: true },
-    })
-    const agent = await prisma.agent.create({
-      data: {
-        organizationId: world.organizationId,
-        name: `wake-agent-${randomUUID().slice(0, 8)}`,
-        systemPrompt: 'test',
-        model: 'gpt-5',
-      },
-      select: { id: true },
-    })
     const run = await prisma.run.create({
-      data: { agentId: agent.id, threadId: thread.id, status: 'running' },
+      data: { agentId: world.agentId, threadId: world.threadId, status: 'running' },
       select: { id: true },
     })
     const revision = await prisma.executorCapabilityRevision.findFirstOrThrow({
@@ -60,7 +43,7 @@ dbTest('claiming an executor.command queue job into processing wakes the paired 
     })
     const toolCall = await prisma.toolCall.create({
       data: {
-        agentId: agent.id,
+        agentId: world.agentId,
         runId: run.id,
         toolName: 'executor.sandbox.stop',
         inputSummary: 'wake test',
