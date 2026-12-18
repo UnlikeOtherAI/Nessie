@@ -57,9 +57,9 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
         args[when (key) { "team" -> "teamId"; "endpoint" -> "endpointId"; else -> key }] = query[key]
     }
     val path = clientsQuery(CLIENT_CONVERSATIONS, args)
-    val read = readPage(path to grant, actions.version) { session.get(path) }
-    val endpoints = readPage(CLIENT_ENDPOINTS to grant, actions.version) { session.get(CLIENT_ENDPOINTS) }
-    var composing by remember(query, grant) { mutableStateOf(false) }
+    val read = readPage(path, actions.version) { session.get(path) }
+    val endpoints = readPage(CLIENT_ENDPOINTS, actions.version) { session.get(CLIENT_ENDPOINTS) }
+    var composing by remember(query) { mutableStateOf(false) }
 
     fun filter(key: String, value: String?) = session.open(clientsQuery("/comms/inbox", query + (key to value)))
     fun label(value: String) = session.inbox(when (value) {

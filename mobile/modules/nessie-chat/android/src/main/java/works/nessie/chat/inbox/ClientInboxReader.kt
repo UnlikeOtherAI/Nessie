@@ -21,7 +21,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
     val value = read.value
     val conversation = value?.obj("conversation") ?: JSONObject()
     val permissions = conversation.obj("permissions")
-    var ticketAnchor by remember(base, grant) { mutableStateOf<String?>(null) }
+    var ticketAnchor by remember(base) { mutableStateOf<String?>(null) }
     var earlier by remember(path, grant) { mutableStateOf<List<JSONObject>>(emptyList()) }
     var cursor by remember(path, value, grant) {
         mutableStateOf(value?.text("nextCursor").orEmpty().ifEmpty { value?.text("nextMessagesCursor").orEmpty() })
@@ -84,8 +84,12 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
                 PageButton(session.inbox("tickets.createFromMessage")) { ticketAnchor = message.id }
             }
         }
-        if (senderMode) InboxSenderRequest(session, base, args, value, actions)
-        else InboxReply(session, base, value, messages, actions)
+        if (senderMode) {
+            for (activity in value.rows("activities")) key(activity.text("threadId")) {
+                InboxSenderActivity(session, activity, actions)
+            }
+            InboxSenderRequest(session, base, args, value, messages, actions)
+        } else InboxReply(session, base, value, messages, actions)
         PageButton(session.inbox("tickets.retry")) { actions.refresh() }
     }
 }
@@ -255,6 +259,17 @@ private fun InboxMessage(
                 }
             }
         }
+        if (message.text("deliveryState") == "failed") {
+            val provider = conversation.rows("streams").firstOrNull { it.id == message.text("streamId") }
+                ?.text("provider") ?: conversation.text("provider")
+            val failure = message.text("deliveryErrorCode")
+            val credit = if (provider == "sms") smsRefusal(failure) else null
+            if (credit != null) InboxFunding(session, credit)
+            else if (failure in setOf("NEEDS_REAUTHORIZATION", "WINDOW_CLOSED", "RECIPIENT_UNAVAILABLE",
+                    "RATE_LIMITED", "PROVIDER_REJECTED") && provider.isNotBlank()) {
+                PageNote(session.inbox("messages.deliveryError.$failure", "provider" to session.inbox("providers.$provider")))
+            } else PageNote(session.inbox("reader.delivery.failed"))
+        }
         message.rows("attachments").forEach { file ->
             val name = file.text("filename").ifEmpty { session.inbox("attachments." + file.text("kind")) }
             val path = file.text("downloadUrl").ifEmpty { file.text("url").ifEmpty { file.text("downloadPath") } }
@@ -281,39 +296,102 @@ private fun InboxMessage(
 
 @Composable
 private fun InboxSenderRequest(
-    session: PageSession, base: String, args: Map<String, String?>, data: JSONObject, actions: PageActions,
+    session: PageSession, base: String, args: Map<String, String?>, data: JSONObject,
+    messages: List<JSONObject>, actions: PageActions,
 ) {
-    val targets = data.rows("replyTargets")
-    if (targets.isEmpty()) return
-    var choice by remember(base) { mutableStateOf("") }
-    val target = targets.firstOrNull { it.text("endpointId") == choice } ?: targets.first()
-    var draft by remember(base) { mutableStateOf("") }
-    var selected by remember(base) { mutableStateOf<Set<String>>(emptySet()) }
-    var pending by remember(base) { mutableStateOf<JSONObject?>(null) }
-    if (!data.rows("messages").isEmpty() && pending == null) {
-        data.rows("messages").forEach { row ->
-            NessieListRow(row.text("body").take(120), isSelected = row.id in selected, onClick = {
-                selected = if (row.id in selected) selected - row.id else selected + row.id
-            })
-        }
+    val lane = clientsQuery("$base/sender", args)
+    val store = rememberClientDraftStore(session, "sender/$lane")
+    val receipt = readPage(store, actions.version) { store.read() }
+    if (receipt.failed) {
+        NessieErrorState(session.inbox("reader.deliveryUnknown"), onRetry = actions::refresh)
+        return
     }
-    if (targets.size > 1 && pending == null) InboxChoice(session.inbox("reader.replyAccount"), targets.map { row ->
-        row.text("label") to { choice = row.text("endpointId") }
-    })
-    NessieTextArea(draft, { draft = it }, session.copy("Message"), enabled = pending == null)
-    PageButton(session.copy("Send"), actions.busy == null && draft.isNotBlank()) {
+    val saved = receipt.value ?: return
+    val initial = saved.optJSONObject("request")
+    var pending by remember(store) { mutableStateOf(initial) }
+    val targets = data.rows("replyTargets")
+    if (targets.isEmpty() && pending == null) { PageNote(session.inbox("sender.noAgent")); return }
+    var choice by remember(store) { mutableStateOf(initial?.text("agentEndpointId").orEmpty()) }
+    val target = targets.firstOrNull { it.text("endpointId") == choice } ?: targets.firstOrNull()
+    var draft by remember(store) { mutableStateOf(initial?.text("content").orEmpty()) }
+    var selected by remember(store) {
+        val ids = initial?.obj("selection")?.optJSONArray("messageIds") ?: JSONArray()
+        mutableStateOf((0 until ids.length()).map(ids::getString).toSet())
+    }
+    val editable = pending == null && actions.busy == null
+    if (editable) {
+        messages.forEach { row ->
+            if (!row.optBoolean("deletedByCustomer")) {
+                val checked = row.id in selected
+                NessieListRow(row.text("body").take(120), isSelected = checked, onClick = {
+                    if (checked) selected = selected - row.id else if (selected.size < 200) selected = selected + row.id
+                })
+            }
+        }
+        if (targets.size > 1) InboxChoice(target?.text("label").orEmpty(), targets.map { row ->
+            row.text("label") to { choice = row.text("endpointId") }
+        })
+    }
+    if (pending == null && target != null) {
+        PageNote(session.inbox("sender.askAgent", "agent" to target.obj("agent").text("name")))
+        PageNote(session.inbox(if (selected.isEmpty()) "sender.all" else "sender.selected",
+            "count" to if (selected.isEmpty()) data.optInt("emailCount") else selected.size))
+    }
+    val unavailable = selected.any { id -> messages.none { it.id == id && !it.optBoolean("deletedByCustomer") } }
+    if (editable && unavailable) PageButton(session.inbox("sender.all", "count" to data.optInt("emailCount"))) {
+        selected = emptySet()
+    }
+    NessieTextArea(draft, { draft = it }, session.inbox("sender.instructions"), enabled = editable)
+    if (pending != null && actions.busy == null) PageNote(session.inbox("reader.deliveryUnknown"))
+    PageButton(session.inbox(if (pending == null) "sender.prepare" else "sender.retry"),
+        actions.busy == null && draft.isNotBlank() && (pending != null || !unavailable)) {
         actions.submit("request", session.inbox("tickets.retry")) {
             val selection = JSONObject().put("kind", if (selected.isEmpty()) "all" else "selected")
             if (selected.isNotEmpty()) selection.put("messageIds", JSONArray(selected.toList()))
             val payload = pending ?: JSONObject().put("clientMessageId", UUID.randomUUID().toString())
-                .put("agentEndpointId", target.text("endpointId")).put("content", draft)
+                .put("agentEndpointId", requireNotNull(target).getString("endpointId")).put("content", draft)
                 .put("endpointId", args["endpointId"]).put("selection", selection)
+            store.save(JSONObject().put("request", payload))
             pending = payload
-            session.post(clientsQuery("$base/sender/request", mapOf("identityId" to args["identityId"])), payload)
+            try {
+                session.post(clientsQuery("$base/sender/request", mapOf("identityId" to args["identityId"])), payload)
+            } catch (error: PageFailure) {
+                if (error.definiteDeliveryFailure()) {
+                    store.clear()
+                    pending = null
+                }
+                throw error
+            }
+            store.clear()
             pending = null
             draft = ""
             selected = emptySet()
             actions.refresh()
         }
     }
+}
+
+@Composable
+private fun InboxSenderActivity(session: PageSession, activity: JSONObject, actions: PageActions) {
+    val thread = segment(activity.text("threadId"))
+    val channel = segment(activity.text("channelId"))
+    if (thread.isBlank() || channel.isBlank()) return
+    var before by remember(thread, LocalGrantRevision.current, actions.version) { mutableStateOf("") }
+    var later by remember(thread, LocalGrantRevision.current, actions.version) { mutableStateOf(emptyList<JSONObject>()) }
+    val read = readPage(Triple(channel, thread, LocalGrantRevision.current to before), actions.version) {
+        session.ticketAccess(activity.getString("channelId"), activity.getString("threadId"))
+        session.page(clientsQuery("/api/v1/messaging/threads/$thread/messages", mapOf("before" to before.ifEmpty { null })))
+    }
+    if (read.failed) NessieErrorState(session.inbox("tickets.retry"), onRetry = actions::refresh)
+    else read.value?.let { page ->
+        val rows = (page.rows("data") + later).distinctBy { it.id }
+            .filter { it.text("role") != "system" }.sortedBy { it.text("createdAt") }
+        val cursor = page.obj("meta").text("nextCursor")
+        if (cursor.isNotEmpty() && cursor != before) PageButton(session.inbox("reader.earlierMessages")) {
+            later = rows
+            before = cursor
+        }
+        rows.forEach { message -> key(message.id) { ReadOnlyMessage(session, message) } }
+    }
+    PageButton(session.inbox("agentLine.activity")) { session.open("/channels/$channel/threads/$thread") }
 }

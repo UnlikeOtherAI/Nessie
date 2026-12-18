@@ -60,7 +60,31 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
         "/api/v1/knowledge/pages/brief" -> """{"id":"brief","spaceId":"shared","status":"published","kind":"document",
             "labels":["comms-saved-reply"],"publishedVersion":{"body":"The proof has been approved."}}"""
         "/api/v1/comms/contacts/search" -> """{"contacts":[{"email":"alex@example.invalid","label":"Alex Morgan"}]}"""
-        CLIENT_ENDPOINTS -> """{"endpoints":[{"id":"box","canReply":true,"label":"Print desk","provider":"email"}]}"""
+        CLIENT_ENDPOINTS -> """{"endpoints":[{"id":"box","canReply":true,"label":"Print desk","provider":"email"},
+            {"id":"mobile","canReply":true,"label":"Studio SMS","provider":"sms"}]}"""
+        "/api/v1/comms/email-signature", "/api/v1/comms/email-signature/catalog" -> "{}"
+        "/api/v1/comms/sms/conversations" -> {
+            require(body?.text("endpointId") == "mobile" && !body.has("attachmentIds") && !body.has("subject"))
+            throw PageFailure("HTTP_402", JSONObject().put("code", "BILLING_SMS_INSUFFICIENT_CREDITS"))
+        }
+        "/api/v1/billing-platform/billing/capability" -> """{"canManageBilling":false}"""
+        "/api/v1/billing-platform/billing/credits/funding-request" -> """{"delivered":true}"""
+        "$CLIENT_CONVERSATIONS/client/sender" -> JSONObject().put("messages", messages)
+            .put("sources", JSONArray().put(conversation)).put("emailCount", 1)
+            .put("replyTargets", JSONArray("""[{"agent":{"name":"Robin"},"endpointId":"box"}]""")).toString()
+        "$CLIENT_CONVERSATIONS/client/sender/request" -> {
+            val request = requireNotNull(body)
+            val previous = server.getString("senderReceipt", null)
+            if (previous == null) {
+                check(server.edit().putString("senderReceipt", request.toString()).commit())
+                throw PageFailure("HTTP_503")
+            }
+            require(JSONObject(previous).getString("clientMessageId") == request.getString("clientMessageId"))
+            require(JSONObject(previous).getString("content") == request.getString("content"))
+            require(JSONObject(previous).getJSONObject("selection").toString() == request.getJSONObject("selection").toString())
+            check(server.edit().remove("senderReceipt").commit())
+            "{}"
+        }
         CLIENT_CONVERSATIONS -> JSONObject().put("conversations", JSONArray().put(conversation)).toString()
         "$CLIENT_CONVERSATIONS/client" -> JSONObject().put("conversation", conversation).put("messages", messages).toString()
         "$CLIENT_CONVERSATIONS/client/seen", "$CLIENT_CONVERSATIONS/client/tickets",

@@ -41,6 +41,7 @@ internal fun ClientsAccountsActivity(session: PageSession, id: String, actions: 
             val access = session.get(clientMarketingQuery(activity, "thread" to thread))
             require(segment(access.text("threadId")) == thread &&
                 access.obj("channel").opt("viewerCanPost") == false)
+            session.ticketAccess(access.obj("channel").id, access.getString("threadId"))
             val path = "/api/v1/messaging/threads/$thread/messages"
             val parent = if (root.isNotEmpty()) session.get("$path/$root").obj("message") else null
             parent to session.page(clientMarketingQuery(path, "rootMessageId" to root, "before" to before))
@@ -54,27 +55,16 @@ internal fun ClientsAccountsActivity(session: PageSession, id: String, actions: 
                 later = messages
                 before = next
             }
-            if (parent != null) ActivityMessage(session, parent)
+            if (parent != null) ReadOnlyMessage(session, parent)
             for (message in messages) {
-                ActivityMessage(session, message)
-                if (root.isEmpty() && message.optInt("replyCount") > 0) {
-                    PageButton(session.copy("Reply in thread")) {
+                key(message.id) {
+                    ReadOnlyMessage(session, message, if (root.isEmpty()) ({
                         session.open(clientMarketingQuery("$entry/threads/$thread/replies/${segment(message.id)}",
                             *filters.toTypedArray()))
-                    }
+                    }) else null)
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ActivityMessage(session: PageSession, message: JSONObject) {
-    val author = message.obj("author").clientMarketingLabel()
-    NessieSection(title = author.ifEmpty { null }) {
-        PageNote(message.text("body").ifEmpty { message.text("text").ifEmpty { message.text("content") } })
-        val date = session.copy.date(message.text("createdAt"))
-        if (date.isNotEmpty()) PageNote(date)
     }
 }
 

@@ -65,13 +65,14 @@ internal fun InboxReply(
     if (!writingNote && pending == null && anchor.isEmpty()) return
     val lane = if (writingNote) "note" else "reply/" + target.id
     key(base, lane) {
-        ReplyEditor(session, base, detail, target, anchor, writingNote, messages, delivery, actions)
+        ReplyEditor(session, base, detail, target, senders[target.text("endpointId")], anchor, writingNote, messages, delivery, actions)
     }
 }
 
 @Composable
 private fun ReplyEditor(
-    session: PageSession, base: String, detail: JSONObject, stream: JSONObject, anchor: String, note: Boolean,
+    session: PageSession, base: String, detail: JSONObject, stream: JSONObject, endpoint: JSONObject?,
+    anchor: String, note: Boolean,
     messages: List<JSONObject>, delivery: InboxDelivery, actions: PageActions,
 ) {
     val pending = delivery.request
@@ -87,12 +88,14 @@ private fun ReplyEditor(
     var fields by remember { mutableStateOf(replyFields(initial.text("template"))) }
     var prepared by remember { mutableStateOf(initial.optJSONObject("review")) }
     var sheet by remember { mutableStateOf("") }
+    var creditRefused by remember { mutableStateOf<Boolean?>(null) }
     var localError by remember { mutableStateOf("") }
     val busy = actions.busy != null
     val editable = pending == null && !busy
     val pick = rememberMailFilePicker(session, actions) { file -> if (files.size < 10) files = files + file }
     fun update(text: String) {
         draft = text
+        creditRefused = null
         delivery.editRequired = false
         delivery.status = ""
         localError = ""
@@ -198,9 +201,12 @@ private fun ReplyEditor(
                     else delivery.stage(payload, false, files, result.text("messageId"))
                 }
             } catch (error: PageFailure) {
-                if (delivery.message.isEmpty() && error.definiteDeliveryFailure()) {
+                val code = error.detail?.text("code").orEmpty()
+                val credit = if (provider == "sms" && !outbox && existing == null) smsRefusal(code) else null
+                if (delivery.message.isEmpty() && (credit != null || error.definiteDeliveryFailure())) {
                     delivery.settle("")
-                    delivery.status = replyFailure(error.detail?.text("code").orEmpty())
+                    creditRefused = credit
+                    delivery.status = if (credit == null) replyFailure(code) else ""
                     delivery.editRequired = error.code == "HTTP_422"
                 }
             }
@@ -215,7 +221,15 @@ private fun ReplyEditor(
         NessieAttachmentPill(file.text("filename").ifBlank { file.text("name") },
             onRemove = if (editable) ({ files = files - file; delivery.editRequired = false }) else null)
     }
+    if (!note && provider == "sms") {
+        PageNote(session.smsEstimate(draft))
+        creditRefused?.let { InboxFunding(session, it) }
+    }
     if (!note && editable) {
+        if (provider == "email") {
+            OutreachEmailMedia(session, actions, ::insert)
+            if (endpoint != null) OutreachSignature(session, endpoint)
+        }
         if (provider == "email" && anchor.isNotEmpty()) {
             PageButton(session.inbox(if (prepared == null) "composer.draftWithAi" else "tickets.draftAgain")) {
                 actions.submit("email", session.inbox("reader.replyError")) {

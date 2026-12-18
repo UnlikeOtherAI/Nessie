@@ -50,6 +50,14 @@ internal fun conversationQuery(path: String, vararg parameters: Pair<String, Str
         parameters.filter { it.second.isNotEmpty() }.forEach { (name, value) -> appendQueryParameter(name, value) }
     }.build().toString()
 
+internal suspend fun PageSession.ticketAccess(channel: String, thread: String): JSONObject {
+    require(channel.isNotBlank() && thread.isNotBlank())
+    val path = conversationQuery("/api/v1/tasks/threads/${segment(thread)}/ticket-work", "channelId" to channel)
+    val data = page(path).get("data")
+    return if (data === JSONObject.NULL) JSONObject()
+        else (data as JSONObject).also { require(it.get("viewerCanPost") is Boolean) }
+}
+
 internal fun JSONObject.conversationLabel(): String =
     sequenceOf("displayName", "label", "name", "title", "email").map { text(it) }.firstOrNull { it.isNotBlank() }.orEmpty()
 
@@ -92,13 +100,7 @@ internal fun ConversationPage(session: PageSession) {
     // Only a successful, explicit null ticket gate denotes an ordinary thread.
     val ticket = readPage(Triple(route.channel, route.thread, agentHome), actions.version + organisationRevision) {
         if (route.thread.isEmpty() || agentHome) JSONObject()
-        else {
-            val path = conversationQuery("/api/v1/tasks/threads/${segment(route.thread)}/ticket-work",
-                "channelId" to route.channel)
-            val data = session.page(path).get("data")
-            if (data === JSONObject.NULL) JSONObject()
-            else (data as JSONObject).also { require(it.get("viewerCanPost") is Boolean) }
-        }
+        else session.ticketAccess(route.channel, route.thread)
     }
     // The server checks the room/thread pair even if this person can read
     // both rooms. Do not start a transcript, run streams or acknowledge a

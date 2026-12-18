@@ -98,7 +98,7 @@ internal fun ConversationMessage(
 }
 
 @Composable
-private fun ConversationMessageFiles(session: PageSession, message: JSONObject) {
+internal fun ConversationMessageFiles(session: PageSession, message: JSONObject) {
     val actions = rememberActions()
     val read = readPage(message.id, actions.version) {
         session.page("/api/v1/knowledge/messages/${segment(message.id)}/attachments").rows("data")
