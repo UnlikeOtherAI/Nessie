@@ -592,8 +592,8 @@ next day is the failure this section exists for.
   somebody says how they want to be answered or worked with from now on, and for
   nothing when the wish is about one answer or is already listed. The model
   judges which it is; nothing matches words. `memory_save` is loaded from the
-  start for every run answering a live person, so no catalogue search stands in
-  between.
+  start for every run answering a live person (`startup-tools.ts`), so no
+  catalogue search stands in between.
 - **Read by key, before everything else.** `recallStatedPreferences`
   (`worker/src/run/execute/personal-preference-recall.ts`) reads the person's
   five newest preferences for this agent with no search, embedding or ranking.

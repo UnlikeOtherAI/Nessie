@@ -73,8 +73,11 @@ narrowed selection says (`HELPING_HAND_TOOL_IDS`, `tool-policy.ts`). Each run
 then decides (`run-setup-toolset.ts`): only a run answering a live member of the
 team, never a Clients reply, website chat or Clients service run, and never in a
 family team, whose app has its own pages. A run that holds them has them loaded
-from the start. One prompt line (`NESSIE_HELP_INSTRUCTION`) names them without
-depending on them, so the shared prompt stays the same for every run.
+from the start, with the report offer and `memory_save`
+(`holdStartupTools`, `startup-tools.ts`). They go beside what the run already
+holds and never displace it: on a small model, what does not fit the schema room
+waits in the catalogue. One prompt line (`NESSIE_HELP_INSTRUCTION`) names them
+without depending on them, so the shared prompt stays the same for every run.
 
 ## Opening a page
 
