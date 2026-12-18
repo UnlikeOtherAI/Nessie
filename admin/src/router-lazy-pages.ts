@@ -224,6 +224,24 @@ export const DevCiPage = lazy(() =>
 export const DevModelPreferencesPage = lazy(() =>
   import('./pages/DevModelPreferencesPage').then((m) => ({ default: m.DevModelPreferencesPage })),
 )
+export const DevDeepTestPage = lazy(() =>
+  import('./pages/DevDeepTestPage').then((m) => ({ default: m.DevDeepTestPage })),
+)
+export const DevDeepTestAgreementPage = lazy(() =>
+  import('./pages/DevDeepTestPage').then((m) => ({ default: m.DevDeepTestAgreementPage })),
+)
+export const DevDeepTestExamplePage = lazy(() =>
+  import('./pages/DevDeepTestPage').then((m) => ({ default: m.DevDeepTestExamplePage })),
+)
+export const DevDeepTestExampleFindingPage = lazy(() =>
+  import('./pages/DevDeepTestPage').then((m) => ({ default: m.DevDeepTestExampleFindingPage })),
+)
+export const SecurityProjectPage = lazy(() =>
+  import('./pages/SecurityProjectPage').then((m) => ({ default: m.SecurityProjectPage })),
+)
+export const SecurityProjectFindingPage = lazy(() =>
+  import('./pages/SecurityProjectPage').then((m) => ({ default: m.SecurityProjectFindingPage })),
+)
 export const DevSessionPage = lazy(() =>
   import('./pages/DevSessionPage').then((m) => ({ default: m.DevSessionPage })),
 )

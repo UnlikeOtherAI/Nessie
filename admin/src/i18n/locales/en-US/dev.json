@@ -503,7 +503,8 @@
   "nav": {
     "needsYou": "Needs you",
     "tickets": "Tickets in progress",
-    "ticket": "{{title}}, {{status}}"
+    "ticket": "{{title}}, {{status}}",
+    "deepTest": "DeepTest"
   },
   "work": {
     "title": "Work",

@@ -1,0 +1,449 @@
+{
+  "title": "DeepTest",
+  "newProject": "Neues Sicherheitsprojekt",
+  "newProjectShort": "Neues Projekt",
+  "back": "Zurück",
+  "cancel": "Abbrechen",
+  "continue": "Weiter",
+  "nav": {
+    "security": "Sicherheit"
+  },
+  "host": {
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "git": "Anderer Git-Server"
+  },
+  "severity": {
+    "critical": "Kritisch",
+    "high": "Hoch",
+    "medium": "Mittel",
+    "low": "Niedrig"
+  },
+  "confidence": {
+    "confirmed": "Bestätigt",
+    "likely": "Wahrscheinlich",
+    "unchecked": "Braucht Ihre Prüfung"
+  },
+  "ticket": {
+    "todo": "Zu erledigen",
+    "doing": "In Bearbeitung",
+    "fixed": "Behoben, nicht erneut geprüft",
+    "verified": "Behebung geprüft"
+  },
+  "reviewState": {
+    "none": "Noch nicht geprüft",
+    "preparing": "Wird vorbereitet",
+    "running": "Wird geprüft",
+    "finished": "Abgeschlossen",
+    "stuck": "Braucht Sie",
+    "stopped": "Gestoppt",
+    "failed": "Fehlgeschlagen"
+  },
+  "welcome": {
+    "lead": "DeepTest prüft Ihren Code auf Sicherheitsschwachstellen und zeigt zu jeder Schwachstelle den dazugehörigen Code.",
+    "how": "Sie verbinden ein Repository. Die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde. Jeder Befund landet als Ticket in einem Projekt: was falsch ist, der Code, der es zeigt, und wie es behoben wird. DeepTest verändert nie Ihren Code.",
+    "example": {
+      "group": "So sieht eine Prüfung aus",
+      "title": "Beispielbericht öffnen",
+      "text": "Eine abgeschlossene Prüfung eines erfundenen Zahlungsdienstes: sieben Befunde, mit dem Nachweis und der Behebung für jeden."
+    },
+    "stepsTitle": "Vor Ihrer ersten Prüfung",
+    "stepsText": "Eine Liste der Schwachstellen Ihrer Software ist in falschen Händen gefährlich. Deshalb prüfen wir, wer DeepTest nutzt, und Ihre Organisation legt fest, wofür es eingesetzt werden darf.",
+    "joinTitle": "Ein Schritt, bevor Sie ein Sicherheitsprojekt öffnen können",
+    "joinText": "{{organisation}} nutzt DeepTest bereits. Wer ein Sicherheitsprojekt öffnet, bestätigt zuerst seine Identität, weil das, was eine Prüfung findet, zum Angriff auf die Software genutzt werden könnte."
+  },
+  "steps": {
+    "identity": {
+      "title": "Identität bestätigen",
+      "text": "Stripe gleicht ein Foto Ihres Reisepasses, Führerscheins oder Ausweises mit einem Selfie ab. Das dauert ein paar Minuten, und Sie tun es einmal.",
+      "action": "Mit Stripe bestätigen",
+      "again": "Erneut mit Stripe versuchen",
+      "verified": "Bestätigt als {{name}} am {{date}}.",
+      "checking": "Stripe prüft Ihre Unterlagen. Das dauert meist einige Minuten, und diese Seite aktualisiert sich von selbst.",
+      "refused": {
+        "lead": "Stripe konnte Sie nicht bestätigen: {{reason}}.",
+        "unreadable": "das Foto Ihres Dokuments konnte nicht gelesen werden",
+        "mismatch": "das Selfie stimmte nicht mit dem Dokument überein",
+        "expired": "das Dokument ist abgelaufen",
+        "cancelled": "die Prüfung wurde geschlossen, bevor sie abgeschlossen war"
+      }
+    },
+    "agreement": {
+      "title": "DeepTest-Vereinbarung für {{organisation}} unterzeichnen",
+      "text": "Eine Person unterzeichnet einmal für die ganze Organisation. Die Vereinbarung besagt, dass {{organisation}} DeepTest nur für Software einsetzt, die ihr gehört oder für die sie eine schriftliche Testerlaubnis hat.",
+      "signed": "Unterzeichnet von {{by}}, {{role}}, am {{date}}.",
+      "asked": "Sie haben {{name}} am {{date}} gebeten zu unterzeichnen. Noch nicht unterzeichnet.",
+      "read": "Vereinbarung lesen",
+      "action": "Lesen und unterzeichnen",
+      "ask": "Jemand anderen um Unterschrift bitten",
+      "askOther": "Jemand anderen bitten",
+      "later": "Sie können unterzeichnen, sobald Ihre Identität bestätigt ist."
+    },
+    "project": {
+      "title": "Sicherheitsprojekt starten",
+      "text": "Verbinden Sie ein Repository von GitHub, GitLab oder einem anderen Git-Server. DeepTest prüft es und hält die Befunde in einem Projekt, das nur die bestätigten Personen öffnen können, die Sie auswählen.",
+      "later": "Verfügbar, sobald Ihre Identität bestätigt und die Vereinbarung unterzeichnet ist.",
+      "laterAgreement": "Verfügbar, sobald die Vereinbarung unterzeichnet ist.",
+      "laterIdentity": "Verfügbar, sobald Ihre Identität bestätigt ist."
+    },
+    "open": {
+      "title_one": "{{project}} öffnen",
+      "title_other": "Ihre {{count}} Sicherheitsprojekte öffnen",
+      "added": "{{name}} hat Sie am {{date}} zu {{project}} hinzugefügt.",
+      "later": "Es öffnet sich, sobald Ihre Identität bestätigt ist."
+    }
+  },
+  "agreement": {
+    "title": "DeepTest-Vereinbarung",
+    "stateSigned": "Unterzeichnet",
+    "stateUnsigned": "Noch nicht unterzeichnet",
+    "version": "Version {{version}}, {{date}}",
+    "description": "Die Bedingungen, unter denen {{organisation}} DeepTest nutzt. Eine Person mit der nötigen Befugnis unterzeichnet für die ganze Organisation.",
+    "readsOnly": "DeepTest liest nur Code. Es sendet nichts an Ihre Server, außer Ihre Organisation unterzeichnet eine gesonderte Testfreigabe.",
+    "draft": "Dies ist Entwurfstext, der zeigt, wie die Seite aussieht. Es ist nicht der endgültige Rechtstext, und niemand ist daran gebunden.",
+    "contents": "Abschnitte der Vereinbarung",
+    "signed": "Für {{organisation}} unterzeichnet von {{by}}, {{role}}, am {{date}}.",
+    "verifyFirst": {
+      "text": "Nur eine Person mit bestätigter Identität kann unterzeichnen, damit die Unterschrift einer bekannten Person gehört.",
+      "action": "Zuerst Ihre Identität bestätigen"
+    },
+    "sign": {
+      "title": "Für {{organisation}} unterzeichnen",
+      "as": "Sie unterzeichnen als <strong>{{name}}</strong>, dessen Identität am {{date}} bestätigt wurde.",
+      "role": "Ihre Rolle bei {{organisation}}",
+      "roleHelp": "So, wie sie neben Ihrer Unterschrift erscheinen soll, zum Beispiel Chief Technology Officer.",
+      "authority": "Ich bin befugt, diese Vereinbarung für {{organisation}} zu unterzeichnen.",
+      "scope": "{{organisation}} nutzt DeepTest nur für Software, die ihr gehört oder für die sie eine schriftliche Testerlaubnis hat.",
+      "failed": "Die Unterschrift wurde nicht gespeichert, daher ist noch nichts unterzeichnet.",
+      "action": "Für {{organisation}} unterzeichnen",
+      "signing": "Wird unterzeichnet…",
+      "records": "Die Unterschrift speichert Ihren bestätigten Namen, Ihre Rolle, das Datum und die Version {{version}} der Vereinbarung.",
+      "missing": "Zum Unterzeichnen geben Sie Ihre Rolle an und setzen beide Häkchen."
+    }
+  },
+  "home": {
+    "description": "Die Sicherheitsprojekte, die Sie öffnen können, und wer sonst. Jedes Projekt prüft ein Repository, und seine Befunde bleiben darin.",
+    "tabs": {
+      "projects": "Projekte",
+      "access": "Zugriff"
+    }
+  },
+  "projects": {
+    "label": "Sicherheitsprojekte",
+    "project": "Projekt",
+    "review": "Letzte Prüfung",
+    "open": "Offene Befunde",
+    "openProject": "{{name}} öffnen",
+    "notReviewed": "Noch nicht geprüft",
+    "checked": "{{percent}} % geprüft",
+    "nothingOpen": "Nichts offen",
+    "openCount": "{{count}} {{severity}}",
+    "empty": {
+      "title": "Noch keine Sicherheitsprojekte",
+      "text": "Legen Sie mit Neues Projekt eines an."
+    }
+  },
+  "access": {
+    "agreement": {
+      "title": "Vereinbarung",
+      "organisation": "Organisation",
+      "signedBy": "Unterschrieben von",
+      "signer": "{{by}}, {{role}}",
+      "signedOn": "Unterschrieben am",
+      "versionLabel": "Version"
+    },
+    "you": {
+      "title": "Ihre Identität",
+      "notVerified": "Ihre Identität ist noch nicht bestätigt."
+    },
+    "people": {
+      "title": "Personen in Sicherheitsprojekten",
+      "text": "Alle, die einem Sicherheitsprojekt hinzugefügt wurden, und ob sie es schon öffnen können. Personen werden in jedem Projekt unter Einstellungen › Personen hinzugefügt und entfernt.",
+      "person": "Person",
+      "identity": "Identität",
+      "verifiedOn": "Bestätigt am {{date}}",
+      "state": {
+        "verified": "Bestätigt",
+        "invited": "Noch nicht bestätigt",
+        "checking": "Wird geprüft",
+        "refused": "Konnte nicht bestätigt werden"
+      },
+      "note": {
+        "verified": "Kann ihre Sicherheitsprojekte öffnen",
+        "invited": "Kann das Projekt erst öffnen, wenn die Identität bestätigt ist",
+        "checking": "Stripe prüft ihre Unterlagen",
+        "refused": "Sie können es unter Dev › DeepTest erneut versuchen"
+      }
+    }
+  },
+  "new": {
+    "steps": {
+      "label": "Schritte zum Start eines Sicherheitsprojekts",
+      "repository": "Repository",
+      "permission": "Erlaubnis",
+      "people": "Personen",
+      "ready": "Bereit"
+    },
+    "repository": {
+      "title": "Wo liegt der Code?",
+      "text": "DeepTest liest nur das Repository. Es pusht nie, öffnet keine Pull Requests und ändert keine Einstellungen. Der gelesene Code wird an die KI-Anbieter gesendet, die in der Vereinbarung genannt sind.",
+      "host": "Wo das Repository liegt",
+      "githubText": "Ein Repository, das Ihr verbundenes GitHub-Konto lesen kann.",
+      "gitlabText": "Ein Repository, das Ihr verbundenes GitLab-Konto lesen kann.",
+      "gitText": "Jedes Repository, das Sie mit einer Adresse und einem Nur-Lese-Token erreichen: Forgejo, Bitbucket, Ihr eigener Server.",
+      "repository": "Repository",
+      "branch": "Branch",
+      "address": "Repository-Adresse",
+      "addressHelp": "Die Adresse, von der Sie klonen würden, zum Beispiel https://git.example.com/team/service.git",
+      "token": "Nur-Lese-Zugriffstoken",
+      "tokenHelp": "Verwenden Sie ein Token, das nur dieses eine Repository lesen kann und sonst nichts. Nessie speichert es verschlüsselt und nutzt es nur, um den Code für Prüfungen zu holen.",
+      "notConnected": "Für dieses Team ist noch kein {{host}}-Konto verbunden. Verbinden Sie eines und kommen Sie hierher zurück, oder wählen Sie stattdessen {{other}}."
+    },
+    "permission": {
+      "title": "Darf {{organisation}} dieses Repository testen?",
+      "text": "Die Vereinbarung gilt nur für Software, die {{organisation}} gehört oder für die sie eine schriftliche Testerlaubnis hat. Jedes Repository wird einzeln bestätigt.",
+      "declare": "{{organisation}} gehört {{repository}} oder hat die schriftliche Testerlaubnis des Eigentümers.",
+      "records": "Ihr bestätigter Name und das heutige Datum werden mit dieser Erklärung gespeichert."
+    },
+    "people": {
+      "title": "Projekt benennen und wählen, wer es öffnen kann",
+      "text": "Befunde werden nur den Personen gezeigt, die Sie hier hinzufügen, nie dem ganzen Team.",
+      "name": "Projektname",
+      "people": "Personen, die es öffnen können",
+      "search": "Personen nach Namen hinzufügen",
+      "note": "Jede hinzugefügte Person bestätigt ihre Identität bei Stripe, bevor sich das Projekt für sie öffnet. Sie können Personen später unter Einstellungen › Personen im Projekt hinzufügen und entfernen.",
+      "failed": "Das Projekt wurde nicht erstellt.",
+      "starts": "Mit dem Erstellen des Projekts beginnt die erste Prüfung.",
+      "create": "Projekt erstellen",
+      "creating": "Wird erstellt…"
+    },
+    "ready": {
+      "title": "{{name}} ist bereit",
+      "fallbackName": "Das Projekt",
+      "text": "Die erste Prüfung hat begonnen. Befunde erscheinen im Projekt, sobald DeepTest sie bestätigt, jeder mit einem Ticket auf dem Board des Projekts.",
+      "onlyYou": "Vorerst kann nur Sie es öffnen.",
+      "people_one": "{{count}} Person kann es öffnen, sobald sie ihre Identität bestätigt hat.",
+      "people_other": "{{count}} Personen können es öffnen, sobald sie ihre Identität bestätigt haben.",
+      "close": "Schließen",
+      "open": "Projekt öffnen"
+    }
+  },
+  "ask": {
+    "title": "Jemanden um Unterschrift bitten",
+    "text": "Wählen Sie die Person, die Vereinbarungen für {{organisation}} unterzeichnen kann.",
+    "person": "Zu fragende Person",
+    "search": "Person suchen",
+    "next": "Nessie schickt ihr eine Nachricht mit einem Link hierher. Sie bestätigt ihre Identität, liest dann die Vereinbarung und unterzeichnet.",
+    "failed": "Die Anfrage wurde nicht gesendet.",
+    "action": "Anfrage senden"
+  },
+  "review": {
+    "none": "Für {{repository}} ist noch keine Prüfung gelaufen.",
+    "preparing": "{{repository}} wird geholt, und auf {{branch}} wird festgelegt, was geprüft wird.",
+    "running": "{{branch}} bei {{commit}} wird seit {{when}} geprüft.",
+    "finished": "Prüfung von {{branch}} bei {{commit}} am {{date}} abgeschlossen.",
+    "stillOpen_one": "{{open}} von {{count}} Befund ist noch offen.",
+    "stillOpen_other": "{{open}} von {{count}} Befunden sind noch offen.",
+    "allFixed": "Jeder Befund hat eine geprüfte Behebung.",
+    "stuck": "Die Prüfung von {{branch}} bei {{commit}} ist am {{date}} stehen geblieben und braucht Sie.",
+    "stopped": "Die Prüfung von {{branch}} bei {{commit}} wurde am {{date}} gestoppt.",
+    "failed": "Die Prüfung von {{branch}} bei {{commit}} ist am {{date}} fehlgeschlagen.",
+    "start": "Prüfung starten",
+    "again": "Erneut prüfen",
+    "stuckAccess": "DeepTest kann {{repository}} nicht mehr lesen: Der Zugriff wurde verweigert. Die Prüfung läuft von selbst weiter, sobald der Zugriff aktualisiert ist.",
+    "fixAccess": "Zugriff in den Einstellungen aktualisieren",
+    "tabs": {
+      "label": "Sicherheitsprüfung",
+      "findings": "Befunde",
+      "checked": "Was geprüft wurde",
+      "reviews": "Prüfungen"
+    },
+    "progress": "Erledigte Prüfungen",
+    "progressCount": "{{done}} von {{total}}",
+    "runningNote": "Befunde erscheinen unten, sobald DeepTest sie bestätigt. Sie können diese Seite verlassen; die Prüfung läuft weiter."
+  },
+  "findings": {
+    "label": "Befunde",
+    "severity": "Schweregrad",
+    "finding": "Befund",
+    "confidence": "Gewissheit",
+    "ticket": "Ticket",
+    "open": "{{title}} öffnen",
+    "ticketPending": "Ticket wird geschrieben",
+    "empty": {
+      "noneYet": {
+        "title": "Noch keine Prüfung",
+        "text": "Starten Sie eine Prüfung, und DeepTest liest {{repository}} auf {{branch}}. Was es findet, steht hier."
+      },
+      "running": {
+        "title": "Bisher nichts gefunden",
+        "text": "Die Prüfung läuft noch. Befunde erscheinen hier, sobald DeepTest sie bestätigt."
+      },
+      "clean": {
+        "title": "Nichts gefunden",
+        "text": "DeepTest hat im geprüften Code keine Schwachstelle gefunden, die es belegen kann. Was geprüft wurde, zeigt, wie weit es gesucht hat und was es ausgelassen hat."
+      }
+    }
+  },
+  "coverage": {
+    "files": {
+      "title": "Dateien",
+      "text": "Von den {{total}} Dateien im Repository beim geprüften Commit.",
+      "checked": "Geprüft",
+      "checkedDetail": "Quelldateien, auf die jede Regel angewendet wurde",
+      "context": "Zum Verständnis gelesen",
+      "contextDetail": "Konfiguration, Dokumentation und Tests, gelesen, um den Code zu verstehen",
+      "leftOut": "Ausgelassen",
+      "leftOutDetail": "Abhängigkeiten, generierter Code, Bilder und andere Dateien ohne etwas zu prüfen"
+    },
+    "rules": {
+      "title": "Regeln",
+      "text": "Jede Regel wird an jeder Stelle geprüft, für die sie gilt. Ein Fehler wird zu einem Befund; mehrere Fehler an einer Stelle zählen als ein Befund.",
+      "rule": "Regel",
+      "checked": "Geprüfte Stellen",
+      "passed": "Bestanden",
+      "problems": "Fehlgeschlagen",
+      "undecided": "Unentschieden",
+      "narrow": "{{checked}} Stellen geprüft · {{passed}} bestanden · {{problems}} fehlgeschlagen · {{undecided}} unentschieden"
+    },
+    "limits": {
+      "title": "Was diese Prüfung nicht sagen kann"
+    },
+    "empty": {
+      "title": "Noch nichts geprüft",
+      "text": "Das füllt sich, sobald eine Prüfung das Repository gelesen hat."
+    }
+  },
+  "reviews": {
+    "label": "Prüfungen",
+    "started": "Gestartet",
+    "state": "Ergebnis",
+    "findings": "Befunde",
+    "empty": {
+      "title": "Noch keine Prüfungen",
+      "text": "Jede Prüfung dieses Repositorys steht hier."
+    }
+  },
+  "finding": {
+    "lines": "Zeilen {{from}}–{{to}}",
+    "evidenceVerified": "Stimmt mit dem Code bei {{commit}} überein",
+    "evidenceUnverified": "Konnte nicht mit dem Code bei {{commit}} verglichen werden",
+    "openTicket": "Ticket {{key}} öffnen",
+    "outOfFive": "{{value}}/5",
+    "score": {
+      "exploitability": "Ausnutzbarkeit",
+      "impact": "Auswirkung",
+      "exposure": "Erreichbarkeit"
+    },
+    "facts": {
+      "where": "Wo",
+      "fixBy": "Beheben bis",
+      "fixByValue": "{{date}} ({{target}})",
+      "found": "Gefunden",
+      "ticket": "Ticket",
+      "rule": "Verletzte Regel",
+      "scores": "Bewertungen",
+      "scoresValue": "Ausnutzbarkeit {{exploitability}} · Auswirkung {{impact}} · Erreichbarkeit {{exposure}}"
+    },
+    "target": {
+      "critical": "Kritisch: innerhalb von 48 Stunden",
+      "high": "Hoch: innerhalb von 7 Tagen",
+      "medium": "Mittel: innerhalb von 30 Tagen",
+      "low": "Niedrig: im nächsten Quartal"
+    },
+    "needsYou": "DeepTest konnte dies nicht allein anhand des Codes entscheiden. Jemand, der das System kennt, sollte es sich ansehen.",
+    "needsYouTicket": "DeepTest konnte dies nicht allein anhand des Codes entscheiden. Jemand, der das System kennt, sollte es sich ansehen und die Antwort in Ticket {{key}} schreiben.",
+    "found": "Was DeepTest gefunden hat",
+    "evidence": "Nachweis",
+    "evidenceText": "Der Code, auf dem der Befund beruht, so wie er beim geprüften Commit war.",
+    "path": "Wie es genutzt werden könnte",
+    "impact": "Warum es wichtig ist",
+    "fix": "Wie es behoben wird",
+    "checklist": "So prüfen Sie die Behebung",
+    "checklistText": "DeepTest führt diese Prüfungen bei der nächsten Prüfung erneut aus. Der Befund wird geschlossen, wenn alle bestehen.",
+    "check": {
+      "passed": "Bestanden",
+      "failed": "Fehlgeschlagen",
+      "open": "Seit der Behebung nicht geprüft"
+    },
+    "secondOpinion": {
+      "title": "Zweite Meinung",
+      "none": "Befunde unterhalb von Hoch werden nicht an einen zweiten Prüfer geschickt.",
+      "agreed": "Ein zweiter Prüfer, der unabhängig arbeitet, kam zum selben Schluss.",
+      "lowered": "Ein zweiter Prüfer hat dies von {{from}} auf {{to}} herabgestuft."
+    }
+  },
+  "example": {
+    "title": "Beispiel: {{name}}",
+    "notice": "Das ist ein Beispiel. Das Unternehmen und sein Code sind erfunden; die Befunde zeigen, was eine echte Prüfung meldet."
+  },
+  "gate": {
+    "title": "Bestätigen Sie Ihre Identität, um {{project}} zu öffnen",
+    "text": "Das ist ein Sicherheitsprojekt. Es enthält die Schwachstellen, die DeepTest in der Software gefunden hat, daher öffnet es sich nur für Personen, deren Identität geprüft wurde.",
+    "added": "{{name}} hat Sie am {{date}} hinzugefügt.",
+    "how": "Stripe gleicht ein Foto Ihres Reisepasses, Führerscheins oder Ausweises mit einem Selfie ab. Das dauert ein paar Minuten, und Sie tun es einmal.",
+    "refused": "Stripe konnte Sie nicht bestätigen: {{reason}}. Sie können es in DeepTest erneut versuchen.",
+    "checking": {
+      "title": "Stripe prüft Ihre Unterlagen",
+      "text": "{{project}} öffnet sich von selbst, sobald die Prüfung abgeschlossen ist, meist innerhalb weniger Minuten."
+    }
+  },
+  "help": {
+    "does": {
+      "title": "Was DeepTest tut",
+      "body": "Die KI-Modelle von DeepTest lesen ein Repository bei einem Commit und prüfen es anhand einer Reihe von Sicherheitsregeln. Alles, was sie melden, kommt mit dem Code dahinter. Ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde, bevor Sie sie sehen."
+    },
+    "who": {
+      "title": "Wer Befunde sehen kann",
+      "body": "Nur die Mitglieder des Sicherheitsprojekts, und erst, wenn jeder seine Identität bestätigt hat. Team- und Organisationsadmins außerhalb des Projekts können sie nicht sehen. Befunde erscheinen nie in der Suche, in Kanälen oder in anderen Projekten."
+    },
+    "identity": {
+      "title": "Warum die Identität geprüft wird",
+      "body": "Eine Prüfung listet Wege in Ihre Software auf. Die Identitätsprüfung sorgt dafür, dass jeder, der diese Liste lesen kann, eine bekannte Person ist. Stripe führt die Prüfung durch und bewahrt die Fotos auf. Nessie erfährt nur das Ergebnis: Ihren bestätigten Namen und das Datum."
+    },
+    "signs": {
+      "title": "Wer die Vereinbarung unterzeichnet",
+      "body": "Eine Person mit der Befugnis, die Organisation zu binden, etwa eine Geschäftsführerin oder ein Geschäftsführer oder die Leitung Entwicklung. Sie unterzeichnet einmal, und das gilt für jedes Team. Wenn Sie das nicht sind, können Sie sie bitten zu unterzeichnen."
+    },
+    "severity": {
+      "title": "Schweregrad",
+      "critical": "Jeder kann es jetzt nutzen, um an Daten oder Geld zu gelangen. Innerhalb von 48 Stunden beheben.",
+      "high": "Eine schwerwiegende Schwachstelle, die etwas Zugang oder Können erfordert. Innerhalb von 7 Tagen beheben.",
+      "medium": "Begrenzter Schaden oder schwer zu erreichen. Innerhalb von 30 Tagen beheben.",
+      "low": "Schwächt einen Schutz, öffnet aber keinen Weg hinein. Im nächsten Quartal beheben."
+    },
+    "confidence": {
+      "title": "Gewissheit",
+      "confirmed": "Der Code beweist es. Bei kritischen und hohen Befunden hat auch ein zweiter Prüfer zugestimmt.",
+      "likely": "Der Code deutet darauf hin, aber ein Schritt konnte allein anhand des Codes nicht bewiesen werden.",
+      "unchecked": "DeepTest konnte nicht entscheiden. Jemand, der das System kennt, sollte es sich ansehen."
+    },
+    "scores": {
+      "title": "Bewertungen",
+      "exploitability": "Wie leicht sich das nutzen lässt, von 1 (braucht seltenes Können oder seltenen Zugang) bis 5 (jeder kann es tun).",
+      "impact": "Wie schlimm es ist, wenn es jemand nutzt, von 1 (ärgerlich) bis 5 (Daten oder Geld gehen verloren).",
+      "exposure": "Wie viele Personen es erreichen können, von 1 (wenige Insider) bis 5 (jeder im Internet)."
+    },
+    "progress": {
+      "title": "Während eine Prüfung läuft",
+      "body": "Die Prüfung eines großen Repositorys kann Stunden dauern. Befunde erscheinen, sobald sie bestätigt sind, und jeder bekommt sein Ticket. Sie müssen die Seite nicht geöffnet lassen."
+    }
+  },
+  "preview": {
+    "notice": "Das ist eine Vorschau mit Beispieldaten. Hier wird keine Identität geprüft, keine Unterschrift gespeichert und kein Repository gelesen.",
+    "show": "Anzeigen",
+    "scenes": {
+      "first": "Erster Besuch",
+      "refused": "Identitätsprüfung abgelehnt",
+      "verified": "Identität bestätigt, Vereinbarung nicht unterzeichnet",
+      "asked": "Jemand wurde um die Unterschrift gebeten",
+      "colleague": "Zu einem Projekt hinzugefügt, Identität nicht bestätigt",
+      "ready": "Zugriff vollständig, noch kein Projekt",
+      "working": "Zugriff vollständig, mit Projekten"
+    },
+    "stops": {
+      "title": "Hier endet die Vorschau",
+      "text": "Die Beispielprojekte haben kein Board, keine Mitglieder und keine Einstellungen. Ein echtes Sicherheitsprojekt hat sie wie jedes andere Projekt."
+    }
+  }
+}

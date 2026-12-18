@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Preview DeepTest security reviews in Dev",
+  "changes": [
+    "Dev has a DeepTest page: what a security review of your code reports, and the three steps to a first one (verify your identity, sign your organisation's agreement, connect a repository).",
+    "It is a preview on example data. Nothing checks an identity, records a signature or reads a repository yet, and every page says so.",
+    "Example security projects appear in the Projects menu under a warning triangle, with a lock for anybody whose identity is not verified."
+  ]
+}
