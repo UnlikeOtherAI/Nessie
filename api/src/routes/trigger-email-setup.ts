@@ -3,13 +3,18 @@ import { z } from 'zod'
 import { ClientsEmailTriggerSourceSchema, EmailTriggerSetupOptionsSchema,
   EmailTriggerSetupResultSchema, EmailTriggerSetupSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { configureEmailTrigger, EmailTriggerSetupError, CommsEndpointAgentError,
-  readClientsEmailTriggerSources, readEmailTriggerSetupOptions } from '@nessie/team-admin'
+  readClientsEmailTriggerSources, readEmailTriggerSetupOptions, TriggerConfigRefusalError } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 import { accountViewer } from '../services/accounts/account-viewer.js'
 
 const Params = z.object({ agentId: z.string().uuid() }).strict()
 const handleSetupError = (reply: FastifyReply, error: unknown): boolean => {
+  // A refused field ("post it here" with no thread, or a thread that is not a conversation) is the caller's to fix.
+  if (error instanceof TriggerConfigRefusalError) {
+    sendApiError(reply, 400, error.code, error.message, error.refusals[0]?.path, { refusals: error.refusals })
+    return true
+  }
   if (!(error instanceof EmailTriggerSetupError || error instanceof CommsEndpointAgentError)) return false
   sendApiError(reply, error.status, error.code, error.message)
   return true
@@ -62,8 +67,8 @@ export const registerEmailTriggerSetupRoutes = (app: FastifyInstance, deps: Rout
     const body = parseInput(EmailTriggerSetupSchema, request.body, reply)
     if (!params || !body) return reply
     try {
-      const result = await configureEmailTrigger({ prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing },
-        accountViewer(actor, deps), actor, params.agentId, body)
+      const result = await configureEmailTrigger({ prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
+        realtime: deps.realtimeHub }, accountViewer(actor, deps), actor, params.agentId, body)
       return createApiResponse(EmailTriggerSetupResultSchema.parse(result))
     } catch (error) {
       if (handleSetupError(reply, error)) return reply

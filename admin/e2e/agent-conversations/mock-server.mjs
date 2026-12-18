@@ -17,7 +17,7 @@
 import { createServer } from 'node:http'
 
 /** The block `buildConversationRoutingBlock` writes into the PA's system prompt. */
-export const CONVERSATION_ROUTING_MARKER = 'Conversations with other agents:'
+export const CONVERSATION_ROUTING_MARKER = 'agent_conversation_start opens a fresh chat for independent work.'
 /** The suite's own instruction to the assistant, matched verbatim. */
 export const START_PHRASE = 'start a conversation with'
 /**
@@ -29,10 +29,12 @@ const FOLLOW_UP_REVIEW_MARKER = '[nessie.follow_up_review.v1]\n'
 /** How the short-title job opens its system message (`worker/src/control/conversation-title.ts`). */
 const CONVERSATION_TITLE_MARKER = '[nessie.conversation_title.v1]'
 /**
- * How the worker labels each message it shows the model: its short reference
- * and the day it was said, before the words (`[#b3d8d0 2026-11-10] …`).
+ * How the worker labels each message it shows the model: the thread it belongs
+ * to and when it was said on the run's clock, before the words
+ * (`[#b3d8d0 Tue 2026-11-10 14:38] …`, and `[in #b3d8d0 …]` for a reply;
+ * `threadLabelOf` in `worker/src/run/execute/thread-token.ts`).
  */
-const MESSAGE_LABEL = /^\[#[0-9a-f]+ \d{4}-\d{2}-\d{2}\] /u
+const MESSAGE_LABEL = /^\[(?:in )?#[0-9a-f]{6}(?: [A-Z][a-z]{2} \d{4}-\d{2}-\d{2} \d{2}:\d{2})?\] /u
 /** The check's strict JSON: this answer is finished, nothing to continue. */
 const FOLLOW_UP_REVIEW_DONE = JSON.stringify({
   needsFollowUp: false,

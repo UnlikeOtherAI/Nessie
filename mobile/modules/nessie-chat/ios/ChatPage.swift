@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// What a conversation page is called and what its bar offers, from whatever is known so far.
@@ -10,7 +11,6 @@ struct ChatPageIdentity {
   var parts: [String] { ChatPath.parts(path) }
   /// The message a link asks the conversation to open at.
   var targetMessage: String? { ChatPath.message(path) ?? highlightMessageID }
-  var initialTab: String? { ChatPath.tab(path) }
   var researchRunID: String? {
     guard let id = ChatPath.research(path), UUID(uuidString: id) != nil else { return nil }
     return id
@@ -113,8 +113,11 @@ final class ChatPageBar: ObservableObject {
 
 struct NativeChatPage: View {
   @EnvironmentObject private var palette: ChatPalette
-  let api: ChatAPI
+  @Environment(\.scenePhase) private var scenePhase
+  @ObservedObject var api: ChatAPI
   let path: String
+  let homeOwned: Bool
+  @State private var directoryRevision = 0
   let action: ChatAction
   /// The stack that hosts this page draws its bar; standing alone, the page draws its own.
   let bar: ChatPageBar?
@@ -133,9 +136,13 @@ struct NativeChatPage: View {
   @State private var favorites: [ChatValue]
   @State private var composeTarget: ChatPath.MailComposeRouteTarget?
   @StateObject private var conversation: ConversationController
-  init(api: ChatAPI, path: String, action: @escaping ChatAction, bar: ChatPageBar? = nil) {
+  init(
+    api: ChatAPI, path: String, action: @escaping ChatAction, bar: ChatPageBar? = nil,
+    homeOwned: Bool = false, controller: ConversationController? = nil
+  ) {
     self.api = api
-    _conversation = StateObject(wrappedValue: ConversationController(api: api))
+    self.homeOwned = homeOwned
+    _conversation = StateObject(wrappedValue: controller ?? ConversationController(api: api))
     self.path = path
     self.action = action
     self.bar = bar
@@ -164,21 +171,28 @@ struct NativeChatPage: View {
     }
     action("present-web", "")
   }
-  @MainActor private func load() async {
+  @MainActor private func load(revalidate: Bool = false) async {
     do {
       // A page drawn from what was already known has its conversation loading its own messages.
-      let fresh = try await api.preparePage(transcript: directory == nil)
+      let fresh: ChatDirectory
+      if revalidate { fresh = try await ChatDirectory.read(api) }
+      else { fresh = try await api.preparePage(transcript: directory == nil) }
+      guard !Task.isCancelled, api.isActive, api.path == path else { return }
       directory = fresh
       ChatSeeds.shared.remember(fresh, generation: api.generation)
       updatedMe = nil
       loadedOwner = api.owner
       problem = nil
       if let latest = (try? await api.get("/api/v1/messaging/favorites"))?.items {
+        guard !Task.isCancelled, api.isActive, api.path == path else { return }
         favorites = latest
         ChatSeeds.shared.remember(favorites: latest, generation: api.generation)
       }
-    } catch where !Task.isCancelled && api.isActive {
-      if directory == nil { problem = error.localizedDescription }
+    } catch where !Task.isCancelled && api.isActive && api.path == path {
+      if directory == nil || (error as? ChatFailure)?.refusedDefinitively == true {
+        directory = nil
+        problem = error.localizedDescription
+      }
     } catch {}
   }
   private var starred: [ChatValue] { me["user"]["preferences"]["starred"].items }
@@ -195,7 +209,9 @@ struct NativeChatPage: View {
 
   /// What the header's controls need from the page: its identity, where to go and what a change means.
   private func wireConversation() {
+    conversation.bind(api, path: path)
     conversation.identity = { identity }
+    conversation.refreshDirectory = { directoryRevision += 1 }
     conversation.navigate = go
     conversation.openWeb = openInWeb
     conversation.toggleStar = toggleStar
@@ -205,7 +221,10 @@ struct NativeChatPage: View {
   @ViewBuilder private func transcript(_ channel: ChatValue, _ directory: ChatDirectory) -> some View {
     ChatConversation(
       api: api, channel: channel, thread: thread, root: root, agents: agents,
-      mentions: directory.mentions, navigate: go, targetMessage: identity.targetMessage
+      mentions: directory.mentions, navigate: go, targetMessage: identity.targetMessage,
+      directAgentID: roomAgent?.id, conversationChanged: { [weak conversation] directoryChanged in
+        conversation?.changed(directory: directoryChanged)
+      }
     )
     .id(thread + "/" + (root ?? ""))
   }
@@ -271,7 +290,7 @@ struct NativeChatPage: View {
     } else if let problem {
       VStack {
         Text(problem)
-        Button(L("Try again")) { Task { await load() } }
+        Button(L("Try again")) { Task { await load(revalidate: directoryRevision > 0) } }
       }
     } else if parts == ["alerts"] {
       ChatAlertsView(api: api, navigate: go)
@@ -301,13 +320,25 @@ struct NativeChatPage: View {
         onChannelUpdated: updateChannel)
     } else if let channel, parts.count == 3 {
       ChannelDetails(api: api, channel: channel, section: parts[2], navigate: go)
+    } else if let context = identity.transcriptContext, context.directAgent != nil,
+      !context.thread.isEmpty, context.thread != context.channel["defaultThreadId"].text,
+      context.direct(conversation.extras) == nil {
+      if conversation.recordResolved {
+        NessieErrorState(L("Conversation unavailable")) { Task { await conversation.load() } }
+      } else {
+        NessieSpinner(L("Loading…"))
+      }
     } else if let directory, let context = identity.conversationContext, hasConversation {
       // The section strip and the panels it opens stand around the conversation itself.
-      ConversationChrome(api: api, context: context, initialTab: identity.initialTab, navigate: go) {
+      ConversationChrome(
+        api: api, controller: conversation, context: context, path: path, homeOwned: homeOwned, action: action
+      ) {
         if let agent = roomAgent, parts.count == 2, identity.targetMessage == nil {
           AgentChatHome(
             api: api, channel: context.channel, agent: agent, agents: agents,
-            mentions: directory.mentions, navigate: go, onChannelUpdated: updateChannel)
+            mentions: directory.mentions, navigate: go, onChannelUpdated: updateChannel,
+            split: true, directoryChanged: { conversation.changed(directory: true) })
+            .id(agent.id)
         } else {
           transcript(context.channel, directory)
         }
@@ -339,12 +370,25 @@ struct NativeChatPage: View {
           .modifier(ConversationPresentations(controller: conversation, api: api, identity: identity))
           .environment(\.colorScheme, palette.contentScheme)
           .accessibilityIdentifier("nessie.native.chat")
-          .task(id: api.owner) {
-            if loadedOwner != api.owner && ChatPath.inboxRoute(path) == nil { await load() }
+          .task(id: [api.owner, path, String(directoryRevision)]) {
+            guard ChatPath.inboxRoute(path) == nil else { return }
+            if loadedOwner != api.owner || directoryRevision > 0 {
+              await load(revalidate: directoryRevision > 0)
+            }
           }
-          .onAppear { wireConversation() }
-          .task(id: (channel?.id ?? "") + "/" + thread + "/" + String(directory == nil)) {
-            if ChatPath.inboxRoute(path) == nil { await conversation.load() }
+          .onAppear {
+            wireConversation()
+            if bar == nil { conversation.visible = true }
+            conversation.active = scenePhase == .active
+          }
+          .onDisappear {
+            if bar == nil { conversation.visible = false }
+          }
+          .onChange(of: scenePhase) { _, phase in conversation.active = phase == .active }
+          .task(id: [api.owner, path, channel?.id ?? "", thread, roomAgent?.id ?? ""]) {
+            guard ChatPath.inboxRoute(path) == nil else { return }
+            wireConversation()
+            await conversation.load()
           }
           .sheet(item: Binding(
             get: { composeTarget.map { MailComposeSheetToken(target: $0) } },
@@ -362,6 +406,8 @@ struct NativeChatPage: View {
     }
     .background(NativeChatStatusInkObserver())
     .environment(\.chatAPI, api)
+    .nessieTheme(palette.conversationTheme)
+    .environment(\.nessieStrings, palette.conversationStrings)
     .alert(L("Open in web"), isPresented: $confirmWebHandoff) {
       Button(L("Open in web")) { action("present-web", "") }
       Button(L("Cancel"), role: .cancel) {}

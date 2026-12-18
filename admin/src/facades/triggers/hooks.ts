@@ -4,6 +4,7 @@ import {
   type AgentDoneTriggerRecord,
   type AgentTriggerMachineAccessEffect,
   type MailAutomationSettings,
+  type TriggerConversationChoice,
 } from '@nessie/schemas'
 import type {
   AgentTriggerActivityRecord,
@@ -139,6 +140,8 @@ export const useCreateAgentTrigger = () =>
         targetChannelId?: string
         targetThreadId?: string
         visibility?: AgentTriggerRecord['visibility']
+        /** In an agent's DM with one person: a conversation of its own, or the thread named. */
+        conversation?: TriggerConversationChoice
       },
     ) => api.post<AgentTriggerRecord>(`/api/v1/workflows/agents/${agentId}/triggers`, body),
     onSuccess: (_data, variables, { queryClient }) => {

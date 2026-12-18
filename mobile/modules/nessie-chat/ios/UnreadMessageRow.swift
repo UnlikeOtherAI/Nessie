@@ -78,39 +78,3 @@ struct UnreadMessageRow: View {
     }
   }
 }
-
-struct ConversationSummaryRow: View {
-  let model: ConversationSummaryModel
-  let lastActivityAt: String
-  let running: Bool
-  let failed: Bool
-  let openConversation: () -> Void
-
-  init(item: ChatValue, openConversation: @escaping () -> Void) {
-    let progress = item["activeRun"]["progressLine"].text
-    let preview = progress.isEmpty ? item["lastMessagePreview"].text : progress
-    model = ConversationSummaryModel(
-      title: item["titleIsDefault"].yes ? L("New conversation") : item["title"].text,
-      preview: preview.isEmpty ? L("No messages yet") : preview,
-      unreadCount: item["unreadCount"].count)
-    lastActivityAt = item["lastActivityAt"].text
-    running = item["activeRun"] != .null
-    failed = !running && item["lastRunOutcome"].text == "failed"
-    self.openConversation = openConversation
-  }
-
-  var body: some View {
-    CatalogueActionRow(title: model[keyPath: ConversationSummaryBindings.rowTitle],
-      preview: model[keyPath: ConversationSummaryBindings.rowPreview], emphasis: model.unreadCount > 0,
-      running: running, failed: failed, open: openConversation) {
-      CatalogueRelativeTime(timestamp: lastActivityAt)
-      ForEach(ConversationAccessoriesSlot.allCases, id: \.self) { accessory in
-        switch accessory {
-        case .unreadBadge:
-          let count = model[keyPath: ConversationSummaryBindings.unreadBadge]
-          if count > 0 { CatalogueUnreadBadge(value: count.formatted()) }
-        }
-      }
-    }
-  }
-}

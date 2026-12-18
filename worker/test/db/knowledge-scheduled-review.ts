@@ -107,7 +107,8 @@ export const prepareScheduledKnowledgeReview = async (
   await admitRunSkills(prisma, context)
   const setup = await prepareRunExecution(deps, payload, context, {
     isHandoffTurn: false, deepWaterHandoffGuard: {} as DeepWaterHandoffGuard,
-    prompt: trigger.content, trigger: { id: trigger.id, rootMessageId: trigger.rootMessageId },
+    prompt: trigger.content, messageWords: trigger.content,
+    trigger: { id: trigger.id, rootMessageId: trigger.rootMessageId },
   })
   assert.equal(setup.liveRequester, false)
   assert.equal(context.mailAutomation, true, 'the actual durable email receipt classifies this run')

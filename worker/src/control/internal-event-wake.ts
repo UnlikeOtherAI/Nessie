@@ -49,7 +49,7 @@ export const loadInternalEventWake = async (
     where: { id: kickoff.triggerId, agentId: input.agentId },
     select: {
       agentId: true, config: true, enabled: true, id: true, scopeKind: true, scopeRef: true, status: true,
-      targetChannelId: true, targetThreadId: true, agent: { select: { organizationId: true } },
+      targetChannelId: true, targetThreadId: true, reportThreadId: true, agent: { select: { organizationId: true } },
     },
   })
   const organizationId = trigger?.agent?.organizationId
@@ -80,6 +80,7 @@ export const loadInternalEventWake = async (
       config,
       targetChannelId: trigger.targetChannelId,
       targetThreadId: trigger.targetThreadId,
+      reportThreadId: trigger.reportThreadId,
       installedByUserId: typeof installed === 'string' ? installed : null,
     },
     fire: {

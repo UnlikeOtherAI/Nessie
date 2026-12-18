@@ -5,6 +5,7 @@ import type { NessieMenuItem } from '../../actions/NessieMenu'
 import { NessieAttachmentPill } from '../../containers/NessieCard'
 import {
   NessieComposer,
+  NessieConversationRow,
   NessieMessageRow,
   NessieReactionChip,
   NessieReplySummary,
@@ -156,10 +157,44 @@ const messageMenu: NessieMenuItem[][] = [
 ]
 
 export function ConversationPage() {
+  const [selection, setSelection] = useState('invoices')
   const [draft, setDraft] = useState('')
   const [reply, setReply] = useState('On it. I’ll send the split invoice today.')
   return (
     <>
+      <Specimen name="NessieConversationRow" note="Select a conversation to highlight it." bleeds>
+        <NessieSection style="plain">
+          <NessieConversationRow
+            title="Daily invoices"
+            preview="Checking payments"
+            time="09:44"
+            unreadCount={124}
+            sourceIcon="calendarClock"
+            sourceLabel="Schedule"
+            isSelected={selection === 'invoices'}
+            runningLabel="Running"
+            unreadLabel="124 unread"
+            onPress={() => setSelection('invoices')}
+          />
+          <NessieConversationRow
+            title="Brightwater"
+            preview="Couldn’t open the attachment."
+            time="09:31"
+            sourceIcon="checklist"
+            sourceLabel="Project"
+            isSelected={selection === 'project'}
+            failedLabel="Failed"
+            onPress={() => setSelection('project')}
+          />
+          <NessieConversationRow
+            title="Purchase order"
+            preview="I’ve attached it to the ticket."
+            time="Mon"
+            isSelected={selection === 'order'}
+            onPress={() => setSelection('order')}
+          />
+        </NessieSection>
+      </Specimen>
       <Specimen name="NessieTranscriptDivider" bleeds>
         <NessieTranscriptDivider label="Yesterday" />
         <NessieTranscriptDivider label="New messages" mark="unread" />
@@ -170,6 +205,7 @@ export function ConversationPage() {
           time="09:41"
           avatar={<NessieAvatar name="Ana Novak" />}
           text="Can we split the Brightwater invoice across two cost centres?"
+          onAuthor={noop}
           menu={messageMenu}
         />
         <NessieMessageRow
@@ -210,7 +246,7 @@ export function ConversationPage() {
       <Specimen name="NessieReactionChip">
         <Flow>
           <NessieReactionChip reaction={{ emoji: '👍', count: 4, isMine: true }} onPress={noop} />
-          <NessieReactionChip reaction={{ emoji: '❤️', count: 1 }} onPress={noop} />
+          <NessieReactionChip reaction={{ emoji: '❤️', count: 1 }} isDisabled onPress={noop} />
         </Flow>
       </Specimen>
       <Specimen name="NessieReplySummary" note="Opens the replies to a message.">
@@ -218,6 +254,7 @@ export function ConversationPage() {
           title="3 replies"
           detail="Last reply 2 h ago"
           unread={2}
+          unreadLabel="2 unread"
           names={['Ana Novak', 'Ben Okoro']}
           onPress={noop}
         />

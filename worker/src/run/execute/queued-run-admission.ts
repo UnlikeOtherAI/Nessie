@@ -1,6 +1,6 @@
 import { findTicketWorkRunLineage, runTriggerContributorsAreCurrent } from '@nessie/db'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { revalidateDeepWaterWakeAdmission } from './deepwater-wake-admission.js'
@@ -11,6 +11,15 @@ import { revalidateInternalEventRunAdmission } from './internal-event-run-setup.
 import { revalidateUnattendedTriggerRunAdmission } from './scheduled-trigger-admission.js'
 import type { RunContext } from './types.js'
 import { revalidateMailArrivalRun } from './mail-arrival-admission.js'
+
+/** A recheck can propose delivery and health changes. Only cancellation may commit them. */
+export type RefusedWake = {
+  triggerId: string
+  deliveryIds: string[]
+  settle: (tx: Prisma.TransactionClient) => Promise<void>
+}
+
+export type RunAdmission = 'admitted' | 'cancelled' | RefusedWake
 
 /**
  * Every last-moment admission a queued run passes before its claim: a
@@ -25,7 +34,7 @@ export const revalidateQueuedRunAdmission = async (
   context: RunContext,
   payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId' | 'batchMessageIds' | 'promptOverride' | 'interactive'>,
   humanAuthorityAdmission?: HumanAuthorityAdmission,
-): Promise<'admitted' | 'cancelled'> => {
+): Promise<RunAdmission> => {
   if (!await runTriggerContributorsAreCurrent(prisma, context.run.id, payload)) return 'cancelled'
   const researchWake = await revalidateDeepWaterWakeAdmission(prisma, {
     runId: context.run.id, threadId: context.run.threadId, agentId: context.agent.id,
@@ -42,8 +51,9 @@ export const revalidateQueuedRunAdmission = async (
     channelId: context.channel.id, organizationId: context.channel.organizationId,
   }, payload.actorContext) === 'cancelled') return 'cancelled'
   if (await revalidateEmailRunAdmission(prisma, context, payload) === 'cancelled') return 'cancelled'
-  if (await revalidateUnattendedTriggerRunAdmission(prisma, context, payload.actorContext,
-    humanAuthorityAdmission) === 'cancelled') return 'cancelled'
+  const unattended = await revalidateUnattendedTriggerRunAdmission(prisma, context, payload.actorContext,
+    humanAuthorityAdmission)
+  if (unattended !== 'admitted') return unattended
   if (await revalidateClientsReplyRunAdmission(prisma, context, payload, humanAuthorityAdmission) === 'cancelled') return 'cancelled'
   if (await revalidateMailArrivalRun(prisma, { ...context.run,
     agentId: context.agent.id, organizationId: context.channel.organizationId }, humanAuthorityAdmission) === 'cancelled') return 'cancelled'

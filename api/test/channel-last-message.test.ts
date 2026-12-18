@@ -5,6 +5,7 @@ import type { Channel, PrismaClient } from '@prisma/client'
 
 import { mapChannelRecord } from '@nessie/team-admin'
 import { listChannelsForUser } from '../src/services/channels.js'
+import { answerRoomCountedThreads } from './fixtures/room-counted-threads.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -45,9 +46,10 @@ const projectShape = { channelRoot: false, id: projectId, name: 'Nessie' }
 // answers each by the SQL it was handed, which also pins that the recency read
 // is genuinely separate from the unread tail scan.
 const answerRawQuery = (
-  query: { sql: string },
+  query: { sql: string; values?: unknown[] },
   rows: { unread: unknown[]; lastMessage: unknown[] },
-): unknown[] => (query.sql.includes('unread_count') ? rows.unread : rows.lastMessage)
+): unknown[] => answerRoomCountedThreads(query)
+  ?? (query.sql.includes('unread_count') ? rows.unread : rows.lastMessage)
 
 test('the channel list carries lastMessageAt, null for a channel with no messages', async () => {
   const prisma = {
@@ -83,7 +85,7 @@ test('the channel list carries lastMessageAt, null for a channel with no message
     teamMember: {
       findMany: async () => [],
     },
-    $queryRaw: async (query: { sql: string }) =>
+    $queryRaw: async (query: { sql: string; values?: unknown[] }) =>
       answerRawQuery(query, {
         unread: [
           { thread_id: threadId, unread_count: 3n },
@@ -108,13 +110,14 @@ test('a room is as recent as its newest message in any thread, conversations inc
   // An agent DM whose talk is all in conversations: its General thread is
   // silent. Reading General alone called it never used, and the sidebar then
   // dropped the agent's own entry from Direct messages once its reader left.
+  let dmKey: string | null = null
   const conversationId = '00000000-0000-4000-8000-000000000009'
   const olderConversationId = '00000000-0000-4000-8000-00000000000a'
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     channel: {
       findMany: async () => [{
-        ...channelRow({ type: 'dm', label: 'Pricing Analyst', slug: null, visibility: 'private' }),
+        ...channelRow({ type: 'dm', dmKey, label: 'Pricing Analyst', slug: null, visibility: 'private' }),
         threads: [
           { agentId: null, id: threadId },
           { agentId: '00000000-0000-4000-8000-00000000000b', id: olderConversationId },
@@ -127,7 +130,7 @@ test('a room is as recent as its newest message in any thread, conversations inc
     },
     organizationMember: { findFirst: async () => null },
     teamMember: { findMany: async () => [] },
-    $queryRaw: async (query: { sql: string }) =>
+    $queryRaw: async (query: { sql: string; values?: unknown[] }) =>
       answerRawQuery(query, {
         unread: [],
         lastMessage: [
@@ -143,6 +146,11 @@ test('a room is as recent as its newest message in any thread, conversations inc
   assert.equal(dm?.defaultThreadId, threadId)
   // And the reader's own landing choice rides the same membership read.
   assert.equal(dm?.startWithLatestConversation, true)
+  assert.equal(dm?.isGroupDm, false)
+  // The directory projects only the viewer's membership even for a group.
+  dmKey = `${organizationId}:${teamId}:group:${userId}:${quietChannelId}:agents:${conversationId}`
+  const [mixed] = await listChannelsForUser(prisma, userId, organizationId, { selectedTeamId: teamId })
+  assert.equal(mixed?.isGroupDm, true)
 })
 
 // `mapChannelRecord` computes `viewerCanManage` via `canModifyChannel`, which
@@ -167,7 +175,7 @@ test('a single channel record carries lastMessageAt too, so a mutation response 
     thread: {
       findFirst: async () => ({ id: threadId }),
     },
-    $queryRaw: async (query: { sql: string }) =>
+    $queryRaw: async (query: { sql: string; values?: unknown[] }) =>
       answerRawQuery(query, {
         unread: [{ thread_id: threadId, unread_count: 0n }],
         lastMessage: [{ thread_id: threadId, last_message_at: lastMessageAt }],
@@ -194,7 +202,7 @@ test('a single channel record reports null lastMessageAt for an empty thread', a
     thread: {
       findFirst: async () => ({ id: quietThreadId }),
     },
-    $queryRaw: async (query: { sql: string }) =>
+    $queryRaw: async (query: { sql: string; values?: unknown[] }) =>
       answerRawQuery(query, {
         unread: [{ thread_id: quietThreadId, unread_count: 0n }],
         lastMessage: [],

@@ -42,7 +42,9 @@ test('a DeepWater wake that fails tells the thread; an ordinary unattended fire 
     $executeRaw: async () => undefined,
     message: { create },
     messageBasisScope: { createMany: async () => undefined },
-    run: { findFirst: async () => null },
+    $queryRaw: async () => [{ stopped: false }],
+    run: { findFirst: async () => null, update: async () => undefined },
+    task: { update: async () => undefined },
     runBasisScope: { createMany: async () => undefined },
     runThreadPendingMessage: { findMany: async () => [] },
   }
@@ -51,11 +53,9 @@ test('a DeepWater wake that fails tells the thread; an ordinary unattended fire 
       // The reply's root bookkeeping updates the card it answers under.
       $queryRaw: async () => [{ reply_count: 1, last_reply_at: new Date(), reply_participant_ids: [] }],
       $transaction: async (work: (tx: typeof transaction) => Promise<unknown>) => work(transaction),
-      agent: { update: async () => undefined },
+      agent: { updateMany: async () => ({ count: 1 }) },
       // No DeepWater kickoff behind this trigger: nothing for DeepWater to tell.
       message: { create, findUnique: async () => null },
-      run: { update: async () => undefined },
-      task: { update: async () => undefined },
       taskEvent: { create: async () => undefined },
     },
     realtimeTransport: { publishSse: async () => undefined, publishWs: async () => undefined },

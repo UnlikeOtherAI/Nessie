@@ -26,6 +26,35 @@ const asRecord = (value: unknown): Record<string, unknown> | null =>
 const text = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() ? value.trim() : undefined
 
+/**
+ * The team roster gives the role but no invitation. For an unattended delivery
+ * match UOA's team directory ordering (acceptedAt, then id), never creation
+ * order or the continued existence of an older accepted invitation. The team
+ * history is unpaged. Only the one subject's standing leaves this reader.
+ */
+export const latestAcceptedTeamInvitation = async (
+  team: UoaRosterTeam, subject: string,
+  history: (team: UoaRosterTeam) => Promise<unknown> = scope =>
+    rosterRequest(requireSettings(), `${teamPath(scope)}/invitations`, { method: 'GET' }, {}),
+): Promise<string | null> => {
+  const payload = asRecord(await history(team))
+  const invalid = () => new UoaRosterUnavailableError('The current team invitation could not be verified')
+  if (!Array.isArray(payload?.data) || payload.meta || payload.next_cursor) throw invalid()
+  let latest: { id: string; at: number } | undefined
+  for (const item of payload.data) {
+    const row = asRecord(item)
+    if (!row || row.orgId !== team.externalOrgId || row.teamId !== team.externalTeamId) throw invalid()
+    if (row.acceptedAt === null && row.acceptedUserId === null) continue
+    if (typeof row.acceptedUserId !== 'string' || !row.acceptedUserId || typeof row.acceptedAt !== 'string'
+      || typeof row.id !== 'string' || !row.id || row.acceptedUserId !== row.acceptedUserId.trim()) throw invalid()
+    if (row.acceptedUserId !== subject) continue
+    const at = Date.parse(row.acceptedAt)
+    if (!Number.isFinite(at)) throw invalid()
+    if (!latest || at > latest.at || (at === latest.at && row.id > latest.id)) latest = { id: row.id, at }
+  }
+  return latest?.id ?? null
+}
+
 /** Legacy backend bulk invite contract. New UI uses `createTeamInvitation`. */
 export const createTeamInvitations = async (
   team: UoaRosterTeam,

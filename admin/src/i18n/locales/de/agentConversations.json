@@ -1,6 +1,15 @@
 {
   "starting": "Wird gestartet…",
   "newConversation": "Neue Unterhaltung",
+  "source": {
+    "schedule": "Geplante Updates",
+    "event": "Ereignis-Updates",
+    "project": "Projektarbeit",
+    "workflow": "Workflow-Updates",
+    "crm_watches": "Beobachtete Einträge",
+    "newsletter_subscribers": "Newsletter-Abonnenten",
+    "manual": "Manueller Auslöser"
+  },
   "home": {
     "starterQuestion": "Wobei kannst du mir helfen?",
     "talkWith": "Mit {{name}} sprechen",
@@ -61,10 +70,14 @@
     "loadedSoFar": "Bisher geladen: {{value}}",
     "tickets": "Tickets",
     "documents": "Dokumente",
+    "events": "Ereignisse",
     "loading": "Wird geladen…",
     "showOlder": "Ältere anzeigen",
     "showMore": "Mehr anzeigen",
-    "loadMore": "Mehr laden"
+    "loadMore": "Mehr laden",
+    "ongoing": "Laufend",
+    "chats": "Chats",
+    "noTicketWork": "In diesem Projekt gibt es noch keine Arbeit an Tickets."
   },
   "card": {
     "hidden": "Eine Unterhaltung, auf die du keinen Zugriff hast.",

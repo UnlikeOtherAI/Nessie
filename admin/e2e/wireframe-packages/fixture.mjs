@@ -128,7 +128,7 @@ export const installWireframeFixture = async (context, state,
       json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } },
     })
     if (path === `/api/v1/agents/threads/${ids.thread}/conversation`) return json({
-      id: ids.thread, agentId, title: 'Website', titleIsDefault: false, isGeneral: false,
+      id: ids.thread, agentId, title: 'Website', titleIsDefault: false, source: null, isGeneral: false,
       channel, startedByUserId: ids.user, lastActivityAt: stamp, lastMessagePreview: null,
       unreadCount: 0, activeRun: null, lastRunOutcome: null, createdAt: stamp,
     })

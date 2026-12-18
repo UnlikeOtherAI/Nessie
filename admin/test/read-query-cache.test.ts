@@ -145,7 +145,7 @@ test('an agent DM\'s summary restores by name only, as the first page of the sam
   const channelId = '44444444-4444-4444-8444-444444444444'
   const conversation = {
     id: '55555555-5555-4555-8555-555555555555', agentId, title: 'Quarterly numbers',
-    titleIsDefault: false, isGeneral: false,
+    titleIsDefault: false, source: null, isGeneral: false,
     channel: { id: channelId, label: 'CTO', type: 'dm', systemChannelType: null, projectName: null },
     startedByUserId: null, lastActivityAt: '2026-09-26T00:00:00.000Z',
     lastMessagePreview: 'Private message body', unreadCount: 2,

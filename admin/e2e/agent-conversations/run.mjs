@@ -43,8 +43,10 @@ import {
 import { exerciseHomeColumn } from './home-column.mjs'
 import { exerciseMessageRef } from './message-ref.mjs'
 import { startMockModelServer } from './mock-server.mjs'
+import { exerciseOrganisation } from './organisation.mjs'
 import { exercisePhoneColumn } from './phone-column.mjs'
 import { openGallery, shot } from './viewports.mjs'
+import { openVisitorThread } from './visitor-refresh.mjs'
 import { exerciseTreeMenuReturn } from './tree-menu-return.mjs'
 
 const SCREENSHOTS = process.env.NESSIE_COMMUNICATION_ARTIFACTS ?? resolve(
@@ -471,8 +473,8 @@ const main = async () => {
   // the DM's own column is walked as Classic again by `home-column`. The
   // runner writes the account's choice through the real preferences route.
   /** Where the owner wants an agent's conversations, written as the account's own choice. */
-  const setNavigationStyle = async (navigationStyle) => {
-    const saved = await apiOk('/api/auth/me/preferences', ownerToken, {
+  const setNavigationStyle = async (navigationStyle, token = ownerToken) => {
+    const saved = await apiOk('/api/auth/me/preferences', token, {
       body: JSON.stringify({ navigationStyle }),
       method: 'PATCH',
     })
@@ -490,12 +492,62 @@ const main = async () => {
     // A conversation suite must never adopt another worktree's dev servers:
     // it would drive different source and leave this fixture unverified.
     apiServer = await startApi({ reuseExisting: false })
-    adminServer = await startAdmin({ reuseExisting: false })
+    // Use the chat fixture so Vite cannot replace the document during the refresh assertion.
+    adminServer = await startAdmin({ reuseExisting: false, env: { NESSIE_CHAT_SURFACE_E2E_FIXTURE: '1' } })
     browser = await launchBrowser()
     gallery = await openGallery(browser, { screenshots: SCREENSHOTS, token: ownerToken })
     outsiderContext = await openViewportContext(browser, { name: 'desktop', token: outsiderToken })
     outsiderPage = (await outsiderContext.newPage()).page
     const desktop = gallery.pages.desktop
+    const exerciseVisitor = async (ticketSeed, ticketThread) => {
+      // Room access alone grants neither posting nor a link into the project.
+      assert.equal(await pipeline.prisma.projectMember.count({
+        where: { projectId: fixture.scope.projectId, userId: ticketSeed.visitor.id },
+      }), 0, 'the visitor belongs to the room and team but not the project')
+      const visitorToken = await tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope)
+      const record = await api(`/api/v1/agents/threads/${ticketSeed.tickets[0].threadId}/conversation`, visitorToken)
+      assert.equal(record.status, 404, 'a room member outside the project cannot read its ticket conversation record')
+      const gate = await apiOk(`/api/v1/tasks/threads/${ticketSeed.tickets[0].threadId}/ticket-work`, visitorToken)
+      assert.equal(gate?.viewerCanPost, false, 'the visitor can read the work thread but cannot steer the ticket')
+      await mkdir(resolve(SCREENSHOTS, 'tickets-fold'), { recursive: true })
+      const visitorContext = await openViewportContext(browser, { name: 'desktop', token: visitorToken })
+      let visitorPage
+      try {
+        visitorPage = (await visitorContext.newPage()).page
+        await openVisitorThread(visitorPage, ticketSeed.tickets[0].threadId, () => goto(visitorPage, ticketThread))
+        await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').nth(2).waitFor({ timeout: 60_000 })
+        const readOnly = visitorPage.locator('[data-testid="work-thread-read-only"]:visible')
+        await readOnly.waitFor({ timeout: 60_000 })
+        assert.equal(await readOnly.innerText(),
+          'Only people who can edit this ticket’s board can write in its work thread.')
+        assert.equal(await readOnly.getByRole('link').count(), 0)
+        assert.equal(await visitorPage.locator('form.admin-compose:visible').count(), 0, 'and has no composer there')
+        assert.equal(await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').count(), 3,
+          'the wake rows are the room’s to read')
+        await visitorPage.screenshot({ path: resolve(SCREENSHOTS, 'tickets-fold', 'visitor-read-only.png') })
+        const root = await pipeline.prisma.message.create({ data: {
+          userId: fixture.owner.id, role: 'user', content: 'Please check this release.',
+          threadId: ticketSeed.tickets[0].threadId,
+        } })
+        await goto(visitorPage, `${ticketThread}/replies/${root.id}`)
+        const panel = visitorPage.locator('aside.thread-panel:visible')
+        await panel.getByText(root.content, { exact: true }).waitFor({ timeout: 60_000 })
+        await panel.getByTestId('work-thread-read-only').waitFor()
+        assert.equal(await visitorPage.locator('form.admin-compose:visible').count(), 0, 'replies are also read-only')
+      } catch (error) {
+        await saveFailureEvidence({ error, pages: { visitor: visitorPage }, screenshots: SCREENSHOTS })
+        throw error
+      } finally {
+        await visitorContext.close().catch(() => {})
+      }
+    }
+    if (process.env.NESSIE_VISITOR_ONLY === '1') {
+      const seeded = await seedTicketThreads(pipeline.prisma, fixture)
+      visitorId = seeded.visitor.id
+      await exerciseVisitor(seeded, `/channels/${fixture.publicRoom.id}/threads/${seeded.tickets[0].threadId}`)
+      console.log('[agent-conversations e2e] PASS: room visitor reads the ticket and replies without either composer')
+      return
+    }
     if (process.env.NESSIE_TREE_RETURN_ONLY === '1') {
       await setNavigationStyle('tree')
       const title = 'Tree menu return fixture'
@@ -509,7 +561,7 @@ const main = async () => {
         },
       })
       await exerciseTreeMenuReturn({
-        fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: conversation.id, title,
+        composer, fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: conversation.id, title,
       })
       console.log('[agent-conversations e2e] PASS: tree menu return at three widths and latest toggle')
       return
@@ -540,6 +592,11 @@ const main = async () => {
       console.log('[agent-conversations e2e] PASS: persisted communication browser and direct history')
       return
     }
+    await exerciseOrganisation({
+      apiOk, browser, cleanupScope, composer, expectTopHeading, goto, issueSessionToken, pipeline,
+      screenshots: SCREENSHOTS, seedScope, setNavigationStyle,
+    })
+
     // Agent X's own room with A: one agent, so the rail names it without a
     // strip. The ordinary rooms get their own cases at the end.
     const room = `/channels/${fixture.dmRoom.id}`
@@ -814,8 +871,27 @@ const main = async () => {
     assert.equal(betaFeed.includes(ALPHA_QUESTION), false,
       'the second conversation holds nothing the first was told')
 
+    // Both rooms are readable. A deep link naming the wrong room must not
+    // fetch the other room's messages or acknowledge them in the background.
+    const wrongRoomReads = []
+    const observeThread = (request) => {
+      const path = new URL(request.url()).pathname
+      if (['messages', 'read'].some(part => path === `/api/v1/messaging/threads/${alphaThreadId}/${part}`)) {
+        wrongRoomReads.push(path)
+      }
+    }
+    desktop.on('request', observeThread)
+    try {
+      await goto(desktop, `/channels/${fixture.privateRoom.id}/threads/${alphaThreadId}`)
+      await desktop.getByText('Conversation unavailable', { exact: true }).last().waitFor({ timeout: 60_000 })
+      assert.equal(await composer(desktop).count(), 0)
+      assert.deepEqual(wrongRoomReads, [])
+    } finally {
+      desktop.off('request', observeThread)
+    }
+
     await exerciseTreeMenuReturn({
-      fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: betaThreadId, title: BETA_QUESTION,
+      composer, fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: betaThreadId, title: BETA_QUESTION,
     })
 
     await gallery.capture('start-two', async (page, viewport) => {
@@ -1064,12 +1140,11 @@ const main = async () => {
     }
     await gallery.capture('visibility', async (page, viewport) => {
       await goto(page, `${room}/threads/${alphaThreadId}`)
-      await page.waitForFunction((needle) => document.body.innerText.includes(needle),
-        ALPHA_QUESTION, { timeout: 60_000 })
-      const body = await page.locator('body').innerText()
-      // The owner's own three widths carry the positive half of the claim; the
-      // negative half is the outsider's page, photographed once below.
-      assert.ok(body.includes(RENAMED_TITLE), `the member can read it (${viewport})`)
+      // The feed and the header resolve independently. A title in the sidebar
+      // cannot stand in for the conversation's own heading.
+      await page.getByTestId('channel-content-scroll').last().getByText(ALPHA_QUESTION).first()
+        .waitFor({ timeout: 60_000 })
+      await expectTopHeading(page, RENAMED_TITLE, `the member can read it (${viewport})`)
     })
     await goto(outsiderPage, `${room}/threads/${alphaThreadId}`)
     await outsiderPage.waitForTimeout(2_500)
@@ -1283,13 +1358,7 @@ const main = async () => {
     // agent's list, closed until asked for or until one is on screen
     // (docs/standards/ticket-work.md → "The work thread"). Seeded now, not with
     // the fixture, so every count asserted above is the one it always was.
-    const { ensureTicketWorkThread, ticketWorkThreadTitle } =
-      await import('../../../packages/team-admin/src/ticket-work-thread.ts')
-    const { writeTicketWorkThreadRow } = await import('../../../worker/src/control/ticket-work-run.ts')
-    const { cancelTicketWorkReminder } = await import('../../../packages/team-admin/src/agent-reminders.ts')
-    const ticketSeed = await seedTicketThreads(pipeline.prisma, fixture, {
-      cancelTicketWorkReminder, ensureTicketWorkThread, ticketWorkThreadTitle, writeTicketWorkThreadRow,
-    })
+    const ticketSeed = await seedTicketThreads(pipeline.prisma, fixture)
     visitorId = ticketSeed.visitor.id
     const ticketTitles = ticketSeed.tickets.map((ticket) => ticket.title)
     await gallery.capture('tickets-fold', async (page, viewport) => {
@@ -1333,28 +1402,11 @@ const main = async () => {
       'a board editor writes in the work thread')
     await desktop.screenshot({ path: resolve(SCREENSHOTS, 'tickets-fold', 'desktop-thread.png') })
 
-    // Someone in the room who cannot edit the board reads it, and is pointed at the ticket.
-    const visitorContext = await openViewportContext(browser, {
-      name: 'desktop', token: await tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope),
-    })
-    try {
-      const visitorPage = (await visitorContext.newPage()).page
-      await goto(visitorPage, ticketThread)
-      const readOnly = visitorPage.locator('[data-testid="work-thread-read-only"]:visible')
-      await readOnly.waitFor({ timeout: 60_000 })
-      assert.match(await readOnly.innerText(), /Comment on the ticket to give the agent more information\./)
-      assert.equal(await visitorPage.locator('form.admin-compose:visible').count(), 0, 'and has no composer there')
-      assert.equal(await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').count(), 3,
-        'the wake rows are the room’s to read')
-      await visitorPage.screenshot({ path: resolve(SCREENSHOTS, 'tickets-fold', 'visitor-read-only.png') })
-    } finally {
-      await visitorContext.close().catch(() => {})
-    }
-
     // ---- documents-fold ---------------------------------------------------
     // A document trigger's review threads fold under Documents, as ticket work
     // threads fold under Tickets. Seeded last, so every count above stands.
     const { ensureDocumentReviewThread } = await import('../../../worker/src/control/document-trigger-run.ts')
+    const { writeTicketWorkThreadRow } = await import('../../../worker/src/control/ticket-work-run.ts')
     await exerciseDocumentsFold({
       conversationsPanel,
       desktop,
@@ -1427,6 +1479,8 @@ const main = async () => {
 
     await exerciseCommunications()
 
+    await exerciseVisitor(ticketSeed, ticketThread)
+
     console.log(
       '[agent-conversations e2e] PASS: rail → two isolated conversations, named by their'
       + ' first message → one empty conversation at a time → rename → concurrent runs'
@@ -1434,7 +1488,9 @@ const main = async () => {
       + ' → an ordinary room’s own doorway → the agent strip → the Tickets fold and the work'
       + ' thread’s posting rule → the Documents fold → the DM’s own column and first tab (Classic)'
       + ' → the same history as Tree, with Load more'
-      + ' → a short title, an empty conversation leaving, and starting with the latest',
+      + ' → a short title, an empty conversation leaving, and starting with the latest'
+      + ' → Ongoing and Show more, moving updates (pending, retried, refused), the trigger'
+      + ' target and editor, a project conversation’s Tickets, a member’s Triggers tab',
     )
   } catch (error) {
     await saveFailureEvidence({
@@ -1450,10 +1506,10 @@ const main = async () => {
     if (browser) await browser.close().catch(() => {})
     if (adminServer) await stopProcess(adminServer)
     if (apiServer) await stopProcess(apiServer)
+    await cleanupScope(pipeline.prisma, pipeline.pool, fixture.scope, runIds).catch(() => {})
     await pipeline.prisma.user.deleteMany({
       where: { id: { in: [fixture.outsider.id, ...(visitorId ? [visitorId] : [])] } },
     }).catch(() => {})
-    await cleanupScope(pipeline.prisma, pipeline.pool, fixture.scope, runIds).catch(() => {})
     await pipeline.stop().catch(() => {})
     await model.close().catch(() => {})
   }

@@ -96,7 +96,7 @@ test('a config that is not an object has no cron, so a spent schedule with one i
 test('the record says done only when it is, and never as false', () => {
   const base = {
     agentId: null, createdAt: new Date(PAST), description: null, enabled: true, id: randomUUID(), lastFiredAt: null,
-    name: 'r', targetChannelId: null, targetThreadId: null, updatedAt: new Date(PAST), workflowInstallationId: null,
+    name: 'r', targetChannelId: null, targetThreadId: null, reportThreadId: null, updatedAt: new Date(PAST), workflowInstallationId: null,
   }
   const done = mapTriggerRecord({ ...base, config: { mode: 'once' }, nextRunAt: null, status: 'active',
     type: 'scheduled' })

@@ -90,6 +90,12 @@ export type LoopResumeState = {
    * Absent from a checkpoint written before the run read while it worked.
    */
   conversationWatermark?: ConversationWatermark | null
+  /**
+   * The digest of the trigger message's words this transcript holds
+   * (`execute/trigger-words.ts`). Absent from a checkpoint written before it
+   * was recorded, which a resume reads as none.
+   */
+  triggerContentDigest?: string | null
   /** The run-budget zero-output compaction recovery has already been spent. */
   budgetRecoveryAttempted: boolean
   /** Where the run is in its save-then-condense turn (`save-turn.ts`). */

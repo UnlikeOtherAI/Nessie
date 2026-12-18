@@ -25,7 +25,7 @@ final class ChatTranscriptStore: ObservableObject {
   @Published private(set) var loadingOlder = false
   @Published private(set) var olderFailed = false
   @Published private(set) var cardTextRecheck = 0
-  private let api: ChatAPI
+  private var api: ChatAPI
   private let remember: Bool
   private var requested = 0
   private var applied = 0
@@ -48,6 +48,16 @@ final class ChatTranscriptStore: ObservableObject {
     parent = seed?.parent
     cursor = seed?.cursor
     phase = seed == nil ? .loading : .ready
+  }
+
+  /// A retained page gets a new grant after Back. Preserve rows and scroll, but never apply
+  /// an answer from the previous owner.
+  func bind(_ next: ChatAPI) {
+    guard next !== api, next.drafts === api.drafts else { return }
+    stop()
+    api = next
+    applied = requested
+    requestRefresh()
   }
 
   static func merged(_ first: [ChatValue], _ second: [ChatValue]) -> [ChatValue] {
@@ -97,14 +107,15 @@ final class ChatTranscriptStore: ObservableObject {
   func refresh() async throws {
     requested += 1
     let request = requested
+    let origin = api
     do {
       let page = try await ChatTranscriptPage.read(api, thread: thread, root: root)
       try Task.checkCancellation()
-      guard api.isActive, request > applied else { return }
+      guard origin === api, api.isActive, request > applied else { return }
       applied = request
       apply(page)
     } catch {
-      if Task.isCancelled || error is CancellationError { throw error }
+      if origin !== api || Task.isCancelled || error is CancellationError { throw error }
       if phase != .ready { phase = .failed(error.localizedDescription) }
       throw error
     }
@@ -152,17 +163,18 @@ final class ChatTranscriptStore: ObservableObject {
 
   func loadOlder() async {
     guard let before = cursor, !loadingOlder else { return }
+    let origin = api
     loadingOlder = true
     olderFailed = false
     defer { loadingOlder = false }
     do {
       let page = try await ChatTranscriptPage.read(api, thread: thread, root: root, before: before)
       try Task.checkCancellation()
-      guard api.isActive, cursor == before else { return }
+      guard origin === api, api.isActive, cursor == before else { return }
       rows = Self.merged(rows, page.messages)
       cursor = page.cursor
     } catch {
-      if !Task.isCancelled && !(error is CancellationError) { olderFailed = true }
+      if origin === api && !Task.isCancelled && !(error is CancellationError) { olderFailed = true }
     }
   }
 

@@ -135,5 +135,10 @@ databaseTest('a new private mailbox wake uses the original selected-team UOA pro
   const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
   assert.equal(trigger.targetChannelId, agent.homeChannelId)
   assert.equal((trigger.config as { createdByUserId: string }).createdByUserId, user.id)
+  // A mailbox rule from its first write: the conversation it opens in the
+  // private home is untitled, as its name is for live mailbox readers only.
+  assert.ok((trigger.config as { mailboxRouting?: unknown }).mailboxRouting)
+  assert.ok(trigger.reportThreadId, 'the rule reports into a conversation of its own in the private home')
+  assert.equal((await prisma.thread.findUniqueOrThrow({ where: { id: trigger.reportThreadId } })).title, null)
   assert.equal(state.requests, before)
 })

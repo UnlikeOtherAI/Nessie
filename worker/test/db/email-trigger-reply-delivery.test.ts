@@ -132,7 +132,8 @@ dbTest('canonical setup and trusted IMAP delivery drain each approved arrival al
         queueProvider: {}, realtimeTransport: {} } as unknown as ExecutionDependencies
       await createWorkerHumanAuthority(deps, payload.actorContext)()
       const setup = await prepareRunExecution(deps, payload, context, { deepWaterHandoffGuard: guard,
-        isHandoffTurn: false, prompt: kickoff.content, trigger: { id: kickoff.id, rootMessageId: null } })
+        isHandoffTurn: false, prompt: kickoff.content, messageWords: kickoff.content,
+        trigger: { id: kickoff.id, rootMessageId: null } })
       assert.ok(!JSON.stringify(setup.initialMessages).includes(chat.content))
       const builtin = { prisma: f.prisma, agentId: f.agent.id, agentKind: 'personal_assistant',
         actorContext: payload.actorContext, channel: context.channel, runContext: context,

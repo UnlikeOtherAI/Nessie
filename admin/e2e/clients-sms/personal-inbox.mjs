@@ -15,7 +15,7 @@ export const verifyPersonalSmsInbox = async ({ browser, origin, artifacts, phase
     page.setDefaultTimeout(45000)
     const fixture = createChannelHeaderFixture({ state: 'assistant', browser: false })
     const conversation = AgentConversationRecordSchema.parse({
-      id: threadId, agentId: ids.agent, title: 'SMS · Apple', titleIsDefault: false, isGeneral: false,
+      id: threadId, agentId: ids.agent, title: 'SMS · Apple', titleIsDefault: false, source: null, isGeneral: false,
       channel: { id: ids.channel, label: 'Personal Assistant', type: 'dm',
         systemChannelType: 'personal_assistant', projectName: null }, startedByUserId: ids.user,
       lastActivityAt: '2026-10-26T12:00:00.000Z', lastMessagePreview: content,
@@ -33,7 +33,8 @@ export const verifyPersonalSmsInbox = async ({ browser, origin, artifacts, phase
       if (path === `/api/v1/agents/${ids.agent}/conversations`
         || path === `/api/v1/agents/${ids.agent}/conversation-summaries`) {
         return route.fulfill({ json: {
-        data: phase === 'after' ? [conversation] : [],
+        // The conversation is not bound, so the Ongoing read (`bound=only`) is empty.
+        data: phase === 'after' && new URL(request.url()).searchParams.get('bound') !== 'only' ? [conversation] : [],
         meta: { hasMore: false, nextCursor: null, prevCursor: null },
       } })
       }

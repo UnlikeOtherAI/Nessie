@@ -9,6 +9,8 @@ import { Pool } from 'pg'
 import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
 
 import { initApiErrorReporting } from '../instrument.js'
+import { reconcileTriggerConversations } from '@nessie/team-admin/agent-source-conversation'
+import { reconcileTicketWorkCards } from '@nessie/team-admin/ticket-work-conversation'
 
 import { reconcileCommsContacts } from '../services/comms/contacts/backfill.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
@@ -38,6 +40,9 @@ export type ReconcileSummary = {
   contactNamesClaimed: number
   contactStreamsLinked: number
   contactStreamsUnresolved: number
+  triggerConversationsOpened: number
+  ticketWorkCardsWritten: number
+  ticketWorkQuestionsWritten: number
 }
 
 export type ReconcileLog = (message: string) => void
@@ -114,7 +119,19 @@ export const runReconcile = async (
     + `${contacts.teams} team(s) evaluated`,
   )
 
+  // Existing standing triggers in an agent DM get their own conversation, as a new one does.
+  const conversations = await reconcileTriggerConversations(prisma)
+  log(`trigger conversations: ${conversations.opened} opened of ${conversations.examined} examined`)
+
+  // A private agent's live ticket work gets its card (and open question) in its owner's project conversation.
+  const ticketCards = await reconcileTicketWorkCards(prisma)
+  log(`ticket work cards: ${ticketCards.cards} card(s) and ${ticketCards.questions} question(s) written `
+    + `of ${ticketCards.examined} examined`)
+
   return {
+    triggerConversationsOpened: conversations.opened,
+    ticketWorkCardsWritten: ticketCards.cards,
+    ticketWorkQuestionsWritten: ticketCards.questions,
     contactNamesClaimed: contacts.claimed,
     contactNamesFolded: contacts.named,
     contactStreamsLinked: contacts.linked,

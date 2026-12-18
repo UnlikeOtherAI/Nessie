@@ -73,6 +73,11 @@ export type TriggerFormState = {
   email?: EmailTriggerFormState
   /** Private or team-wide, once the person has picked; until then the default for its type. */
   visibility?: TriggerVisibility
+  /**
+   * Set up from a conversation of an agent DM: post there rather than in a
+   * conversation of its own (`trigger-report-conversation.ts`). Create only.
+   */
+  postHere?: boolean
 }
 
 export type SubmitPayload = {

@@ -3,24 +3,21 @@ import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { resolveChannelOwningTeamId, runTriggerContributorsAreCurrent } from '@nessie/db'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
-import type { DecisionModelClient, HumanAuthorityAdmission, ModelClient, PgRealtimeTransport } from '@nessie/runtime'
-import { OrchestrateDecideJobPayloadSchema } from '@nessie/schemas'
-import { addPersonalAssistantPresence, createLivePersonDisplayResolver } from '@nessie/team-admin'
+import type { DecisionModelClient, HumanAuthorityAdmission } from '@nessie/runtime'
+import { addPersonalAssistantPresence } from '@nessie/team-admin'
 import { triggerResourceApi } from '../../../api/test/fixtures/trigger-resource-api.js'
 import { registerAgentConversationRoutes } from '../../../api/src/routes/agent-conversations.js'
 import { registerCreateThreadMessageRoute } from '../../../api/src/routes/thread-message-create.js'
 import { registerVoiceRoutes } from '../../../api/src/routes/voice.js'
 import { registerMcpEndpointRoutes } from '../../../api/src/routes/mcp-endpoint.js'
-import { mintAgentAccessCredential } from '../../../api/src/services/mcp-agent/agent-credential.js'
 import { ensurePersonalAssistantAgent } from '../../../api/src/services/personal-assistant.js'
-import { createUoaIdentityDirectory } from '../../../api/src/services/uoa-identity-directory.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { createNestedRunAuthority } from '../../src/run/execute/nested-manual-authority.js'
 import { claimRunForExecution, releaseExecutorFence } from '../../src/run/execute/lifecycle.js'
 import { assertHumanRunScope, HumanAuthorityDeferredError } from '../../src/run/human-authority.js'
-import { executeOrchestrateDecideJob } from '../../src/run/orchestrate.js'
 import { ACCESS_DENIED_MESSAGE, openReadablePage } from '../../src/run/pa-tools/knowledge-page-gate.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { chatRouteDeps, decideJobOf, runDecideJob, sendFromConnectedApp } from './connected-app-fixture.js'
 import { setupTriggerResources } from './trigger-resource-fixture.js'
 import { freezeChatResourcePlan } from './run-chat-resource-plan.js'
 import { scriptedPageRead } from './run-chat-resource-sink.js'
@@ -62,8 +59,7 @@ export const setupChatResources = async (t: TestContext) => {
   const pages = [await makePage(s.privateSpaceId), await makePage(otherSpace.id)] as const
   const plan = freezeChatResourcePlan(t, scope, { userId: presence.id, agentId: assistantId }, pages, exact)
   const senderApi = await triggerResourceApi(t, scope, authorId, { register(app, base) {
-    const deps = { ...base, sharedModelClient: null, messageMemoryCaptureConfig: null,
-      personDisplays: createLivePersonDisplayResolver(), uoaIdentityDirectory: createUoaIdentityDirectory() }
+    const deps = chatRouteDeps(base)
     registerAgentConversationRoutes(app, deps)
     registerCreateThreadMessageRoute(app, deps)
     registerVoiceRoutes(app, deps)
@@ -90,19 +86,15 @@ export const setupChatResources = async (t: TestContext) => {
     return data.message.id
   }
   const mcpSend = async (threadId: string, content: string) => {
-    const { token } = await mintAgentAccessCredential(prisma, { ...tenant, userId,
-      label: 'Conversation fixture', scopes: ['channels_write'] })
-    const name = 'nessie_channels_message_send'
-    const result = await senderApi.callTool(token, name, { threadId, content })
-    assert.equal(typeof result.messageId, 'string', JSON.stringify(result))
-    plan.save('ingress-' + result.messageId, { transport: 'mcp', name, threadId, content,
+    const { messageId, name, result } = await sendFromConnectedApp(prisma, senderApi, { ...tenant, userId },
+      { threadId, content })
+    plan.save('ingress-' + messageId, { transport: 'mcp', name, threadId, content,
       organizationId, teamId, authenticatedUserId: userId, response: result })
-    return result.messageId as string
+    return messageId
   }
   const dispatch = async (messageId: string, recipients: Recipient[], decisionClient?: DecisionModelClient,
     humanAuthorityAdmission?: HumanAuthorityAdmission) => {
-    const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `orchestrate:${messageId}` } })
-    const payload = OrchestrateDecideJobPayloadSchema.parse(job.payload)
+    const { job, payload } = await decideJobOf(prisma, messageId)
     assert.equal(payload.actorContext.actor.actorId, userId)
     assert.equal(payload.actorContext.tenant.teamId, teamId)
     plan.save('dispatch-' + randomUUID(), { jobId: job.id, messageId, threadId: payload.threadId,
@@ -112,11 +104,8 @@ export const setupChatResources = async (t: TestContext) => {
       purpose: payload.actorContext.actionContext.purpose })
     for (const r of recipients) assert.ok(payload.channelAgents.some(a => a.id === r.agentId
       && a.principalUserId === r.principalUserId), 'the real chat producer selected this recipient')
-    const transport = { publishWs: async () => {}, publishSse: async () => {} }
-    const realtimeTransport = transport as unknown as PgRealtimeTransport
-    const modelClient = { chat: async () => '{"action":"none"}' } as unknown as ModelClient
-    await executeOrchestrateDecideJob({ prisma, realtimeTransport, modelClient,
-      ...(decisionClient ? { decisionClient } : {}), ...(humanAuthorityAdmission ? { humanAuthorityAdmission } : {}) }, payload)
+    await runDecideJob(prisma, payload, {
+      ...(decisionClient ? { decisionClient } : {}), ...(humanAuthorityAdmission ? { humanAuthorityAdmission } : {}) })
   }
   const observe = async (label: string, runId: string, recipient: Recipient, occurrence: string,
     requestedArm: 'allow' | 'deny') => {

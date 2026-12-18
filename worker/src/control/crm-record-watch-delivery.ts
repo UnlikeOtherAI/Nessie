@@ -4,6 +4,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { crmRecordWatchAgentWhere, ensurePersonalAssistantHomeInTransaction,
   resolveAgentConversation } from '@nessie/team-admin'
 import type { Prisma, CommsCrmRecordWatch } from '@prisma/client'
+import { reportConversationInDm } from './agent-dm-report-conversation.js'
 import { persistScheduledAgentMessage } from './scheduled-message.js'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { crmWatchNotice } from './crm-record-watch-copy.js'
@@ -20,11 +21,14 @@ export const deliverCrmRecordWatch = async (tx: Prisma.TransactionClient, input:
     : watch.agentId ? await tx.agent.findFirst({ where: { id: watch.agentId,
       ...crmRecordWatchAgentWhere(watch.organizationId, watch.teamId, watch.userId) }, select: { id: true } }) : null
   if (!agent) throw new Error('CRM_WATCH_AGENT_UNAVAILABLE')
-  const home = watch.target === 'me' ? await ensurePersonalAssistantHomeInTransaction(tx, {
+  const general = watch.target === 'me' ? await ensurePersonalAssistantHomeInTransaction(tx, {
     agentId: agent.id, organizationId: watch.organizationId, teamId: watch.teamId, userId: watch.userId,
   }) : await resolveAgentConversation(tx, { agentId: agent.id, organizationId: watch.organizationId,
     teamId: watch.teamId, onBehalfOfUserId: watch.userId })
-  if (!home) throw new Error('CRM_WATCH_AGENT_UNAVAILABLE')
+  if (!general) throw new Error('CRM_WATCH_AGENT_UNAVAILABLE')
+  // The receipt is written in this transaction, so the place is chosen once.
+  const home = await reportConversationInDm(tx, { home: general, agentId: agent.id, userId: watch.userId,
+    source: { kind: 'crm_watches' } })
   const href = `/comms/records/deepcrm/${watch.teamId}/${watch.objectId}/${watch.recordId}`
   if (watch.target === 'me') {
     const language = await personNoticeLanguage(tx, watch.userId)

@@ -20,7 +20,7 @@ final class ChatAPI: ObservableObject {
   let teams: [ChatValue]
   private let teamDirectoryJSON: String
   let owner: String
-  private(set) var path: String
+  @Published private(set) var path: String
   private(set) var highlightMessageID: String?
   let userID: String
   let teamID: String
@@ -105,7 +105,7 @@ final class ChatAPI: ObservableObject {
       URL(string: origin) == endpoint, let replacement = grant["token"],
       !replacement.isEmpty
     else { return }
-    path = grantPath
+    if path != grantPath { path = grantPath }
     highlightMessageID = grant["highlightMessageId"].flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
     let next = Self.sectionModel(grant)
     if next != sections { sections = next }
@@ -368,6 +368,33 @@ final class ChatAPI: ObservableObject {
         name = ""
         id = ""
       }
+    }
+  }
+}
+
+extension ChatAPI {
+  /// One subscription per visible home or transcript. A reconnect also refreshes through the
+  /// current entitlement, as a replay cannot recover every change.
+  @MainActor func followChannels(
+    after: String, connected: @escaping @MainActor () -> Void,
+    receive: @escaping @MainActor (String, String, ChatValue) -> Void
+  ) async {
+    var cursor = after
+    var pause: Duration = .milliseconds(1500)
+    while isActive && !Task.isCancelled {
+      let began = Date()
+      do {
+        try await channelEvents(after: cursor, connected: {
+          if self.isActive && !Task.isCancelled { connected() }
+        }) { name, id, envelope in
+          guard self.isActive, !Task.isCancelled else { return }
+          if !id.isEmpty { cursor = id }
+          let event = name.isEmpty ? envelope["type"].text : name
+          receive(event, id, envelope["data"])
+        }
+      } catch where Task.isCancelled { return } catch {}
+      pause = Date().timeIntervalSince(began) > 10 ? .milliseconds(1500) : min(pause * 2, .seconds(15))
+      do { try await Task.sleep(for: pause) } catch { return }
     }
   }
 }

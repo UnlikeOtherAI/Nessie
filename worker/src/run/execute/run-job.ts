@@ -3,6 +3,7 @@ import { DelegationReadDenied } from '../delegation/records.js'
 import { stopConversationReturn } from '../delegation/stop-return.js'
 import { InvestigationUnavailableError } from './investigation-note.js'
 import { IndependentRunAdmissionError, runHasCurrentStartOccurrence } from '@nessie/db'
+import { RunFundingChanged } from './subscription-binding.js'
 import { TicketQuestionClaimBusy } from './ticket-question-claim.js'
 import { admitNarrativeInvestigations, readNarrativeAncestry } from './narrative-investigation.js'
 import { revalidateInvestigation } from './investigation-receipts.js'
@@ -11,6 +12,8 @@ import { lockPresencePublication, presenceSourceFor } from './shared-presence-au
 import { admitContextAgentCore } from './agent-core-admission.js'
 import { admitRunSkills } from './run-skill-admission.js'
 import { admitRunFunding } from './run-funding-admission.js'
+import { observeRunBudget } from './budget-alert.js'
+import { admitOrganisationModelWindow } from './organisation-model.js'
 import { executeClaimedRun } from './claimed-run-execution.js'
 import { admitReplyCheckpoint } from './reply-checkpoint-admission.js'
 import { completeModelReplacementProbe } from './model-replacement-probe.js'
@@ -36,11 +39,12 @@ import type { ExecutionDependencies } from './types.js'
 import { assertGlobalAgentRunPlacement } from './global-agent-placement.js'
 import { assertPrivateAgentExecutionPlacement } from './private-agent-placement.js'
 import { resolveRunKickoffPrompt } from './run-kickoff-prompt.js'
+import { messageRequest, otherRequest, type RunRequest } from './trigger-words.js'
 import { loadCrashCheckpoint } from './crash-checkpoint.js'
 import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
 import { revalidateChannelPolicyRun } from './channel-policy-admission.js'
 import { persistCurrentRunBasis } from './agent-message.js'
-import { admitRunJob, cancelRunBeforeExecution, resolveRunJobPlacement } from './run-job-admission.js'
+import { admitRunJob, resolveRunJobPlacement } from './run-job-admission.js'
 import { claimAndStartRunJob } from './run-job-claim.js'
 import { answerOutsideAgentHours } from './agent-hours-answer.js'
 import { createRunJobState, finishRunJob, settleRunJobError } from './run-job-dispositions.js'
@@ -67,18 +71,31 @@ export const executeRunJob = async (
   // way into the agentic loop so a drain reaches the checkpoint path instead of
   // killing a 45-minute run mid-inference.
   options: { signal?: AbortSignal } = {},
-): Promise<void> =>
-  withRunExecutorFence(
-    payload.runId,
-    () => runJobUnderFence(deps, payload, queueAttempt, options)
-      .catch(error => recoverReturnError(deps.prisma, payload.runId, queueAttempt, error)),
-  )
+): Promise<void> => {
+  // A competing pin rolls back our claim. Even on the last queue attempt,
+  // retry admission once with a fresh observation before settling the run.
+  const execute = (refreshed: boolean) => withRunExecutorFence(payload.runId, async () => {
+    try {
+      await runJobUnderFence(deps, payload, queueAttempt, options, refreshed)
+    } catch (error) {
+      if (error instanceof RunFundingChanged && !refreshed) throw error
+      await recoverReturnError(deps.prisma, payload.runId, queueAttempt, error)
+    }
+  })
+  try {
+    await execute(false)
+  } catch (error) {
+    if (!(error instanceof RunFundingChanged)) throw error
+    await execute(true)
+  }
+}
 
 const runJobUnderFence = async (
   deps: ExecutionDependencies,
   payload: RunExecuteJobPayload,
   queueAttempt: QueueAttempt,
   options: { signal?: AbortSignal },
+  refreshed: boolean,
 ): Promise<void> => {
   // A voice contribution can arrive during the turn. Once admitted, keep the
   // restriction through every later authority refresh, including tool calls.
@@ -108,7 +125,9 @@ const runJobUnderFence = async (
   context.uoaAssuranceResolver = deps.uoaAssuranceResolver
   context.humanAuthorityAdmission = deps.humanAuthorityAdmission
 
-  let prompt = payload.promptOverride ?? message.content
+  // What the run is asked: the message's own words as read here, or the override's (`trigger-words.ts`).
+  let request: RunRequest = payload.promptOverride === undefined
+    ? messageRequest(message.content) : otherRequest(payload.promptOverride)
   const state = createRunJobState()
   // Caller-owned invocation accumulator. The agent loop pushes every inference
   // invocation here live, so a run that throws mid-loop (crash/abort) still
@@ -117,15 +136,15 @@ const runJobUnderFence = async (
   // owns it so `run.stages` knows when each call returned (see run-timing.ts).
   const stageClock = createRunStageClock()
   const { invocations } = stageClock
-  const { handoffLocator, handoffMarker } = await resolveRunJobPlacement(deps, payload, admitted)
   if (admitted.outsideHours) {
-    if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) {
-      await cancelRunBeforeExecution(deps, context)
-      return
+    const current = await runHasCurrentStartOccurrence(deps.prisma, context.run.id)
+    if ((await admitted.cancel())?.unstoppedPending && current) {
+      await resolveRunJobPlacement(deps, payload, admitted)
+      await answerOutsideAgentHours(deps, context, message, admitted.outsideHours)
     }
-    await answerOutsideAgentHours(deps, context, message, admitted.outsideHours)
     return
   }
+  const { handoffLocator, handoffMarker } = await resolveRunJobPlacement(deps, payload, admitted)
 
   // Both live recorders, created before the `try` and closed in its `finally`:
   // they must exist before the first provider chunk, and every exit path —
@@ -136,6 +155,7 @@ const runJobUnderFence = async (
     payload.actorContext,
   )
 
+  let claimedUnstarted = false
   try {
     // Trigger and classifier input may be outside the recent transcript. Admit
     // both before checking the policy author's current right to read the prompt.
@@ -158,7 +178,7 @@ const runJobUnderFence = async (
       && handoffMarker.kind === 'none'
     ) {
       if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) throw new IndependentRunAdmissionError()
-      await runExternalConversation(deps, payload, context, prompt)
+      await runExternalConversation(deps, payload, context, request.prompt)
       return
     }
     if (
@@ -182,31 +202,36 @@ const runJobUnderFence = async (
     const funding = await admitRunFunding(deps, payload, context, handoffLocator)
     if (!funding) return
     const { subscriptionBinding } = funding
-    const claim = await claimAndStartRunJob(deps, payload, context, state, { handoffLocator, message })
+    const claim = await claimAndStartRunJob(deps, payload, context, state, {
+      handoffLocator, message, subscriptionBinding,
+    })
     if (!claim) return
-    if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) {
-      await cancelRunBeforeExecution(deps, context)
-      state.terminalOutcome = 'cancelled'
-      return
+    claimedUnstarted = claim.priorStatus === 'pending'
+    if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) throw new IndependentRunAdmissionError()
+    // Only the winner may send budget alerts or ask Ledger for model limits.
+    if (funding.organizationPays) {
+      await observeRunBudget(deps, context, payload)
+      await admitOrganisationModelWindow(deps, payload, context)
     }
-    if (context.ticketQuestionWorkId) prompt = message.content
+    if (context.ticketQuestionWorkId) request = messageRequest(message.content)
     await admitRunSkills(deps.prisma, context)
 
     if (await completeModelReplacementProbe(executionDeps, payload, context, {
       metadata: message.metadata, subscription: subscriptionBinding, thinkingRecorder, invocations,
       ...(options.signal ? { signal: options.signal } : {}),
-      onPlan: (plan) => { state.planContext = plan },
+      onPlan: (plan) => { claimedUnstarted = false; state.planContext = plan },
     })) {
       state.terminalOutcome = 'completed'
       return
     }
 
-    prompt = await resolveRunKickoffPrompt(deps.prisma, context, {
+    request = await resolveRunKickoffPrompt(deps.prisma, context, {
       actorContext: payload.actorContext,
       messageId: payload.messageId,
       metadata: message.metadata,
-      prompt,
+      request,
     }, { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })
+    claimedUnstarted = false
     // Only a reclaimed running turn restores its own crash snapshot or working view.
     const resumeState = claim.priorStatus === 'running'
       ? await loadCrashCheckpoint(deps.prisma, context.run.id, deps.atRestEncryptionKeyRing)
@@ -231,7 +256,7 @@ const runJobUnderFence = async (
       channelId: context.channel.id,
       createdByActorId: payload.actorContext.actor.actorId,
       createdByActorType: payload.actorContext.actor.actorType,
-      goal: prompt,
+      goal: request.prompt,
       organizationId: context.channel.organizationId,
       runId: context.run.id,
     })
@@ -252,7 +277,7 @@ const runJobUnderFence = async (
     })
 
     state.terminalOutcome = await executeClaimedRun(deps, payload, context, {
-      funding, handoffLocator, deepWaterHandoffGuard: state.deepWaterHandoffGuard, prompt, planContext,
+      funding, handoffLocator, deepWaterHandoffGuard: state.deepWaterHandoffGuard, ...request, planContext,
       trigger: { id: payload.messageId, rootMessageId: message.rootMessageId, createdAt: message.createdAt },
       claimToken: claim.token, resumeState,
       recoverDurableView: claim.priorStatus === 'running' && !resumeState,
@@ -263,17 +288,22 @@ const runJobUnderFence = async (
     })
   } catch (caughtError) {
     if (caughtError instanceof TicketQuestionClaimBusy) throw caughtError
+    // A stale funding read gets a fresh admission, within the original job budget.
+    if (caughtError instanceof RunFundingChanged && (!refreshed || queueAttempt.attempt < queueAttempt.maxAttempts)) {
+      throw caughtError
+    }
     if (context.conversationReturn && (caughtError instanceof DelegationReadDenied
       || caughtError instanceof InvestigationUnavailableError)) {
       await stopConversationReturn(deps.prisma, context.conversationReturn, context.run, 'cancelled', {
         humanAuthority: deps.humanAuthorityAdmission, realtimeTransport: deps.realtimeTransport,
-      })
+      }, undefined, context)
       state.terminalOutcome = 'cancelled'
       return
     }
     if (caughtError instanceof IndependentRunAdmissionError) {
-      await cancelRunBeforeExecution(deps, context)
-      state.terminalOutcome = 'cancelled'
+      // A scheduled checklist can lose admission while waiting for its lock.
+      const cancellation = claimedUnstarted ? { claimedUnstarted } : {}
+      if (await admitted.cancel(cancellation, state.streamStarted)) state.terminalOutcome = 'cancelled'
       return
     }
     await settleRunJobError(deps, payload, context, state, {

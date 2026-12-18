@@ -13,7 +13,7 @@ import { useThreadMessages, useThreadStream } from '../../../../facades/threads/
 import { selectPendingForRoot } from '../../../../facades/threads/thinking'
 import { useFileDrop } from '../../../../hooks/useFileDrop'
 import { useStickToBottom } from '../../../../hooks/useStickToBottom'
-import { readFocusComposerIntent } from '../../../../facades/agents/conversations/conversation-intent'
+import { useArrivalComposerFocus } from '../thread-panel/useArrivalComposerFocus'
 import { readMenuRootHold } from '../../../../navigation/menu-return'
 import {
   type ChannelAgentParticipant,
@@ -36,6 +36,7 @@ import { useKelpieComposer } from '../../kelpie/useKelpieComposer'
 import type { AgentSessionHomeState } from './useAgentSessionHome'
 
 type ChannelMessageSurfaceInput = {
+  postingReady: boolean
   wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
   activeChannel: ChannelRecord | null
   activeThreadId: string | undefined
@@ -76,6 +77,7 @@ type ChannelMessageSurfaceInput = {
  * machine together lets the page remain the route/data composition boundary.
  */
 export const useChannelMessageSurface = ({
+  postingReady,
   wireframeContext,
   activeChannel,
   activeThreadId,
@@ -217,10 +219,8 @@ export const useChannelMessageSurface = ({
     setSelectedMessageUser,
   ])
 
-  const focusComposerOnArrival = readFocusComposerIntent(location.state)
-  useEffect(() => {
-    if (focusComposerOnArrival) composer.mentionRef.current?.focus()
-  }, [activeThreadId, composer.mentionRef, focusComposerOnArrival])
+  useArrivalComposerFocus(() => composer.mentionRef.current?.focus(),
+    Boolean(activeThreadId && postingReady && !replyThread.openRootMessageId && visibleActiveTab === 'messages'))
 
   const { mutate: syncExternalAgentMutate } = useSyncExternalAgentChannel()
   const activeChannelId = activeChannel?.id

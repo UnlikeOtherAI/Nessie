@@ -10,9 +10,8 @@ import {
   listAgentsForUser,
   loadLastMessageAtByThread,
   mapAgentRecord,
-  messageReadStateJoins,
-  unreadMessagePredicate,
 } from '@nessie/team-admin'
+import { messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin/feed-visibility'
 
 import { joinPublicChannel, listChannelsForUser } from '../src/services/channels.js'
 import { listThreadMessages } from '../src/services/message-read-model.js'
@@ -22,10 +21,11 @@ import { listUnreadChannelMessages, listUnreadDirectMessages } from '../src/serv
 /**
  * The reads every admin page load makes — the channel list, the unread DM
  * inbox and the agent list — answer exactly what they answered before their
- * queries were bounded, on a fixture built to catch a widened or narrowed
+ * queries were bounded (a thread's last activity apart, which is now what the
+ * feed shows), on a fixture built to catch a widened or narrowed
  * rule: messages older than the read cursor, reply threads, another team's
  * room, a private room the viewer is not in, and other people's Personal
- * Assistant DMs. Each result is compared with the previous query as an oracle.
+ * Assistant DMs. Each result is compared with a plain query as an oracle.
  */
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -153,17 +153,19 @@ const cleanup = async (prisma: PrismaClient, fixture: Fixture) => {
   await prisma.user.deleteMany({ where: { id: { in: [fixture.viewer.id, fixture.other.id, fixture.admin.id] } } })
 }
 
-// The previous statements, verbatim, as oracles.
-const legacyLastMessageAt = async (prisma: PrismaClient, threadIds: string[]) => {
+// The newest message the feed shows, said plainly: this fixture's only `system` rows are internal kickoffs.
+const newestShownMessageAt = async (prisma: PrismaClient, threadIds: string[]) => {
   const rows = await prisma.$queryRaw<Array<{ thread_id: string; last_message_at: Date }>>(Prisma.sql`
     SELECT m.thread_id AS thread_id, MAX(m.created_at) AS last_message_at
     FROM "messages" m
     WHERE m.thread_id IN (${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))})
+      AND m.deleted_at IS NULL AND m.role <> 'system'
     GROUP BY m.thread_id
   `)
   return new Map(rows.map((row) => [row.thread_id, row.last_message_at.toISOString()]))
 }
 
+// The previous statements, verbatim, as oracles.
 const legacyLatestUnread = async (prisma: PrismaClient, threadIds: string[], userId: string) => {
   if (threadIds.length === 0) return new Map<string, string>()
   const rows = await prisma.$queryRaw<Array<{ message_id: string; thread_id: string }>>(Prisma.sql`
@@ -209,10 +211,14 @@ databaseTest('boot reads answer as before, inside the same visibility', async (t
     await prisma.$disconnect()
   })
 
-  await t.test('last activity per thread is the newest message, tombstones included', async () => {
+  await t.test('last activity per thread is the newest message the feed shows: no tombstone, no hidden kickoff', async (subtest) => {
+    const kickoff = await prisma.message.create({ data: { threadId: fixture.conversation.id, role: 'system',
+      content: 'Check the build.', createdAt: at(50) } })
+    subtest.after(async () => { await prisma.message.delete({ where: { id: kickoff.id } }) })
     const latest = await loadLastMessageAtByThread(prisma, fixture.threads)
-    assert.deepEqual(latest, await legacyLastMessageAt(prisma, fixture.threads))
-    assert.equal(latest.get(fixture.dm.generalId), at(13).toISOString())
+    assert.deepEqual(latest, await newestShownMessageAt(prisma, fixture.threads))
+    assert.equal(latest.get(fixture.dm.generalId), at(12).toISOString(), 'the deleted m13 is not activity')
+    assert.equal(latest.get(fixture.conversation.id), at(15).toISOString(), 'the kickoff does not lift it')
   })
 
   for (const [name, userId] of [['viewer', fixture.viewer.id], ['other', fixture.other.id],

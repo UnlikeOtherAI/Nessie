@@ -122,6 +122,10 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  /** Last loop boundary, available when a provider throws instead of returning a result. */
+  loopProgress?: { iterations: number; toolCallsUsed: number }
+  /** Only a running run seen at pickup can be recovered on a pre-claim failure. */
+  recoverFromToken?: string | null
   conversationReturn?: import('../delegation/conversation-return.js').PendingConversationReturn
   voiceHandoff?: boolean
   authorizePresencePost?: (tx: import('@prisma/client').Prisma.TransactionClient) => Promise<void>
@@ -413,6 +417,7 @@ export type RunContext = {
      */
     replyPlacement: RunReplyPlacement | null
     trigger?: { agentId: string | null; targetThreadId: string | null } | null
+    localInferenceBindingId?: string | null
     /** Pinned subscription lane, when this run was admitted on one. */
     modelSubscriptionId?: string | null
     continuationOfRunId?: string | null
@@ -438,6 +443,13 @@ export type RunContext = {
    * (`loadConversation`'s `exchangeRootMessageId`).
    */
   replyRootMessageId?: string
+  /**
+   * The words of the message the run was asked in, as its transcript holds
+   * them (`trigger-words.ts`): set by run setup from the turn it read, sealed
+   * in every crash checkpoint and restored from one on a resume. Absent or
+   * null when they cannot be told; a ticket steer then refuses.
+   */
+  triggerContentDigest?: string | null
   /**
    * Jev's plan for a one-on-one reply (docs/standards/reply-threads.md →
    * "One-on-one rooms"): the earlier message it goes back to and how it

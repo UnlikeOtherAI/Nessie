@@ -146,13 +146,14 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
       return action
     }
     const performBackAction = (action: BackAction): void => {
-      const { navigate: nav } = stateRef.current
+      const { navigate: nav, location: current } = stateRef.current
       if (action.kind === 'owner') {
         action.perform()
       } else if (action.mode === 'pop') {
         void nav(-1)
       } else {
-        void nav(action.to, { replace: true })
+        const menu = readMenuReturnTo(current.pathname, current.state)
+        void nav(action.to, { replace: true, state: action.to === menu ? menuRootState() : undefined })
       }
     }
     return {
@@ -203,6 +204,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
             current.pathname,
             previousPhoneHistoryPathname(currentLedger()),
             root,
+            current.state,
           )
           if (plan === 'replace-root-then-push') {
             void nav(root, { replace: true, state: menuRootState(), flushSync: true })

@@ -8,6 +8,7 @@ import { internalEventKickoffOf, type RunExecuteJobPayload } from '@nessie/schem
 import { fireInternalEvent } from '../../src/control/internal-event-fire.js'
 import { rerenderInternalEventKickoff } from '../../src/control/internal-event-wake.js'
 import { revalidateQueuedRunAdmission } from '../../src/run/execute/queued-run-admission.js'
+import { cancelRefusedWake } from './refused-wake.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 import { runEventResultSubmitTool } from '../../src/run/pa-tools/event-result-tool.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -118,7 +119,9 @@ runDatabaseTest('a run whose request was withdrawn after the fire ends before th
 
   assert.equal(await revalidateQueuedRunAdmission(prisma, runContextOf(s, woken), payload), 'admitted')
   withdrawn.add(woken.requestId)
-  assert.equal(await revalidateQueuedRunAdmission(prisma, runContextOf(s, woken), payload), 'cancelled')
+  const refusal = await revalidateQueuedRunAdmission(prisma, runContextOf(s, woken), payload)
+  assert.equal((await deliveriesOf(prisma, s.withdrawableTriggerId))[0]?.status, 'delivered')
+  assert.equal(await cancelRefusedWake(prisma, woken.run.id, refusal), true)
   const [row] = await deliveriesOf(prisma, s.withdrawableTriggerId)
   assert.deepEqual(
     [row!.status, row!.errorMessage, row!.envelope.outcome, row!.envelope.skipReason],
@@ -131,6 +134,20 @@ runDatabaseTest('a run whose request was withdrawn after the fire ends before th
   assert.equal(await revalidateQueuedRunAdmission(prisma, runContextOf(s, other), {
     actorContext: other.job.actorContext, messageId: other.job.messageId,
   } as never), 'cancelled')
+})
+
+runDatabaseTest('a withdrawn internal event keeps its delivery when another worker claimed the run', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedFinance(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const woken = await started(prisma, s, WITHDRAWABLE.name)
+  withdrawn.add(woken.requestId)
+  const before = await deliveriesOf(prisma, s.withdrawableTriggerId)
+  const refusal = await revalidateQueuedRunAdmission(prisma, runContextOf(s, woken), woken.job as never)
+  const { claimRunExecution } = await import('@nessie/db')
+  assert.ok((await claimRunExecution(prisma, woken.run.id, randomUUID())).claimed)
+  assert.equal(await cancelRefusedWake(prisma, woken.run.id, refusal), false)
+  assert.deepEqual(await deliveriesOf(prisma, s.withdrawableTriggerId), before)
 })
 
 runDatabaseTest('a kickoff that waited is rendered again from the trigger as it is when its run starts', async (t) => {

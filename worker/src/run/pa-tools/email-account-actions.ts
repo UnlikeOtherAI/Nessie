@@ -12,7 +12,7 @@ export const runEmailAccountActionsTool = async (
   const kind = args.accountKind === 'mailbox' ? 'mailbox' : 'comms'
   const id = String(args.accountId)
   const result = await mailAutomationSettings({ prisma: context.prisma,
-    encryptionKeyRing: resolveWorkerAtRestKeyRing() },
+    encryptionKeyRing: resolveWorkerAtRestKeyRing(), realtime: context.realtimeTransport },
     { organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
       isManager: isAdminRole(member.role) }, member.actorContext, { id, kind },
     write ? MailAutomationSettingsInputSchema.parse(args.settings) : undefined)

@@ -28,6 +28,7 @@ import { requireOrganizationAdminMember, resolveActingMember } from './access.js
 import { resolveOperatorAwareMember } from './project-operator.js'
 import { assertAgentOfProject, assertOperatorTriggerUpdateScope } from './provisioning-operator-trigger.js'
 import { emitWorkerAuditEvent } from '../execute/policy.js'
+import { announceConversationPlaces, triggerConversationPlace } from '@nessie/team-admin/agent-source-conversation'
 import {
   assertOwnTriggerScope, canManagePrivateTriggersInConversation, captureChatTriggerOrigin,
   PRIVATE_TRIGGER_CONVERSATION_REQUIRED, recordPrivateTriggerReceipt,
@@ -160,6 +161,7 @@ export const runAgentTriggerUpdateTool = async (
   }
   const uoaIdentity = member.actorContext.actionContext.uoaIdentity
   const launchOrigin = visibilityChanged ? captureChatTriggerOrigin(context, member) : undefined
+  const placedBefore = await triggerConversationPlace(context.prisma, trigger.id)
   const updated = await updateAgentTrigger(context.prisma, triggerScope, args, {
     actorContext: member.actorContext,
     actor: { requestId: member.actorContext.actionContext.requestId, userId: member.actorContext.actor.actorId },
@@ -185,6 +187,9 @@ export const runAgentTriggerUpdateTool = async (
     data: { agentId },
     event: 'agent.updated',
   })
+  // Where it reported and where it reports now, when either is an agent DM (`conversation.updated`).
+  await announceConversationPlaces(context.realtimeTransport,
+    [placedBefore, await triggerConversationPlace(context.prisma, trigger.id)])
   return {
     inputSummary: `triggerId=${args.triggerId}`,
     outputPreview: [
@@ -227,6 +232,7 @@ export const runAgentTriggerDeleteTool = async (
   }
   await assertOwnTriggerScope(context, member, trigger.agentId, trigger, false)
   if (operatorProjectId) await assertOperatorTriggerUpdateScope(context, { args: {}, operatorProjectId, trigger })
+  const placed = await triggerConversationPlace(context.prisma, triggerId)
   if (!await deleteAgentTrigger(context.prisma, { ...triggerScope, teamId: member.teamId }, {
     actor: { requestId: member.actorContext.actionContext.requestId, userId: member.actorContext.actor.actorId },
   })) {
@@ -246,6 +252,7 @@ export const runAgentTriggerDeleteTool = async (
     data: { agentId },
     event: 'agent.updated',
   })
+  await announceConversationPlaces(context.realtimeTransport, [placed])
   const repository = readRepositorySource(trigger.config)
   return {
     inputSummary: `triggerId=${triggerId}`,

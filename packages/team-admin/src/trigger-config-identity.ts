@@ -1,3 +1,5 @@
+import { mergeScheduleTiming } from '@nessie/runtime'
+
 const SERVER_OWNED_TRIGGER_CONFIG_KEYS = new Set([
   // Who set the trigger up, for every type. Authorship only: it grants
   // nothing, and no fire path reads it as the identity a run acts as. That
@@ -11,6 +13,7 @@ const SERVER_OWNED_TRIGGER_CONFIG_KEYS = new Set([
   'createdByUserId',
   'visibilityRevision',
   'createdViaTool',
+  'scheduleRequestKey',
   // Whose standing an internal event's recheck asks
   // (docs/standards/internal-events.md): stamped by the server on every
   // create, config edit and resume by a person, never given by a client.
@@ -57,7 +60,8 @@ export const mergeTriggerConfigPreservingIdentity = (
   existing: unknown,
   patch: Record<string, unknown>,
 ): Record<string, unknown> => {
-  const merged = { ...asRecord(existing), ...stripServerOwnedTriggerConfig(patch) }
+  // A one-off given a cron or interval stops being one (`mergeScheduleTiming`).
+  const merged = mergeScheduleTiming(asRecord(existing), stripServerOwnedTriggerConfig(patch))
   if (merged.admission !== 'assignment_and_column') delete merged.combinedColumnIds
   return merged
 }

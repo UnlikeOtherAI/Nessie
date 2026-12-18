@@ -182,7 +182,8 @@ export const applyInboundItemInTransaction = async (
   if (config && !route) {
     if (existing) {
       await tx.taskBoardPlacement.deleteMany({ where: { taskId: existing.taskId, sourceId: source.id } })
-      await applyTicketWorkAssignment(tx, { taskId: existing.taskId, assigneeAgentId: null, by: `source:${source.id}` })
+      await applyTicketWorkAssignment(tx, { taskId: existing.taskId, assigneeAgentId: null, by: `source:${source.id}`,
+        news: 'post' })
       await tx.task.update({ where: { id: existing.taskId }, data: {
         assigneeAgentId: null, assigneeUserId: identity?.userId ?? null } })
       await tx.taskExternalLink.update({ where: { id: existing.id }, data: {
@@ -268,7 +269,8 @@ export const applyInboundItemInTransaction = async (
         localAgentAssignment: false, remoteAssigneeExternalId: item.assignee?.externalUserId ?? null,
         remoteAssigneeDisplay: identity ? null : item.assignee?.displayName ?? null,
       } })
-      await applyTicketWorkAssignment(tx, { taskId: existing.taskId, assigneeAgentId: null, by: `source:${source.id}` })
+      await applyTicketWorkAssignment(tx, { taskId: existing.taskId, assigneeAgentId: null, by: `source:${source.id}`,
+        news: 'post' })
       await recordInboundItemEvents(tx, {
         source, taskId: existing.taskId, boardId: previous.boardId, previous, next, remoteStateId: item.stateId,
       })
@@ -342,6 +344,7 @@ export const applyInboundItemInTransaction = async (
         taskId: id, assigneeAgentId: item.archived || (existing?.localAgentAssignment && !localAgentAssignment)
           ? null : base.assigneeAgentId,
         by: `source:${source.id}`,
+        news: 'post',
       })
     }
     // A queued ticket's new priority re-sorts the machine queue it waits in.

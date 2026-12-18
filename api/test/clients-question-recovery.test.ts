@@ -71,7 +71,7 @@ const preparedAnswer = (f: QuestionFixture, runId: string,
     searchConfig: { pool: { query: forbidden } }, queueProvider: {},
     realtimeTransport: {} } as unknown as ExecutionDependencies
   const setup = await prepareRunExecution(deps, payload, context, { isHandoffTurn: false,
-    deepWaterHandoffGuard: {} as DeepWaterHandoffGuard, prompt,
+    deepWaterHandoffGuard: {} as DeepWaterHandoffGuard, prompt, messageWords: null,
     trigger: { id: trigger.id, rootMessageId: null } })
   const controller = await createRunContextController(deps, payload, context)
   const messages = await controller.prepare(setup.initialMessages)

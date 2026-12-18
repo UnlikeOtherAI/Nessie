@@ -3,9 +3,13 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { claimRunExecution } from '@nessie/db'
+import { whileItWaits } from '../../../packages/team-admin/test/agent-source-conversation-fixture.js'
+import { cancelRefusedWake } from './refused-wake.js'
 import { buildNextScheduledRunAt, createUoaHumanAdmission, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema, ScheduledTriggerLaunchOriginSchema } from '@nessie/schemas'
 
+import { publishScheduleEvent } from './published-schedule-event.js'
 import { queueTriggerRun } from '../../src/control/trigger-run.js'
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { claimDueScheduledTriggers, finalizeScheduledTriggerClaim } from '../../src/control/trigger-scheduler-claims.js'
@@ -241,55 +245,41 @@ runDatabaseTest('a delivered occurrence is never rewritten after removal', async
   }
 })
 
-runDatabaseTest('queued scheduled work rechecks membership before execution', async () => {
-  const prisma = new PrismaClient()
-  await assertGlobalQueuesQuiet(prisma)
-  const seed = await seedSchedule(prisma, {
-    nextRunAt: new Date(Date.now() + 3_600_000),
+for (const raced of [false, true]) {
+  runDatabaseTest(`queued schedule loses membership and ${raced ? 'a concurrent claim wins' : 'cancellation wins'}`, async () => {
+    const prisma = new PrismaClient()
+    await assertGlobalQueuesQuiet(prisma)
+    const seed = await seedSchedule(prisma, { userOwned: true, nextRunAt: new Date(Date.now() + 3_600_000) })
+    try {
+      await queueTriggerRun(prisma, { trigger: await fireTarget(prisma, seed), source: 'scheduler', payload: {} })
+      const run = await prisma.run.findFirstOrThrow({ where: { triggerId: seed.triggerId } })
+      const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:${run.id}` } })
+      const { actorContext } = RunExecuteJobPayloadSchema.parse(job.payload)
+      await prisma.agentBinding.deleteMany({ where: { agentId: seed.agentId, channelId: seed.channelId } })
+      const result = await revalidateUnattendedTriggerRunAdmission(prisma, {
+        agent: { id: seed.agentId }, channel: { id: seed.channelId, organizationId: seed.organizationId }, run,
+      }, actorContext)
+      const cancel = () => cancelRefusedWake(prisma, run.id, result)
+      if (raced) {
+        const won = await whileItWaits(prisma, async () => undefined, async tx => {
+          assert.ok((await claimRunExecution(tx, run.id, randomUUID())).claimed)
+        }, cancel)
+        assert.equal(won, false)
+      } else assert.equal(await cancel(), true)
+      const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: seed.triggerId } })
+      assert.equal(trigger.status, raced ? 'active' : 'error')
+      assert.equal(trigger.healthReason, raced ? null : 'agent_channel_access_lost')
+      const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: run.triggerDeliveryId! } })
+      assert.equal(delivery.status, raced ? 'delivered' : 'failed')
+      assert.equal(delivery.nextRetryAt, null)
+      assert.equal(await prisma.queueJob.count({ where: { topic: 'trigger.health-alert',
+        payload: { path: ['triggerId'], equals: seed.triggerId } } }), raced ? 0 : 1)
+    } finally {
+      await cleanup(prisma, seed)
+      await prisma.$disconnect()
+    }
   })
-
-  try {
-    const delivery = await prisma.agentTriggerDelivery.create({
-      data: { status: 'delivered', triggerId: seed.triggerId },
-    })
-    await prisma.agentBinding.deleteMany({
-      where: { agentId: seed.agentId, channelId: seed.channelId },
-    })
-
-    const result = await revalidateUnattendedTriggerRunAdmission(
-      prisma,
-      {
-        agent: { id: seed.agentId },
-        channel: { id: seed.channelId, organizationId: seed.organizationId },
-        run: {
-          id: randomUUID(),
-          threadId: seed.threadId,
-          triggerDeliveryId: delivery.id,
-          triggerId: seed.triggerId,
-        },
-      },
-      AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: seed.agentId },
-        tenant: { organizationId: seed.organizationId }, actionContext: { requestId: 'scheduled-membership' } }),
-    )
-
-    assert.equal(result, 'cancelled')
-    const trigger = await prisma.agentTrigger.findUniqueOrThrow({
-      where: { id: seed.triggerId },
-      select: { healthReason: true, status: true },
-    })
-    assert.equal(trigger.status, 'error')
-    assert.equal(trigger.healthReason, 'agent_channel_access_lost')
-    const failed = await prisma.agentTriggerDelivery.findUniqueOrThrow({
-      where: { id: delivery.id },
-      select: { nextRetryAt: true, status: true },
-    })
-    assert.equal(failed.status, 'failed')
-    assert.equal(failed.nextRetryAt, null)
-  } finally {
-    await cleanup(prisma, seed)
-    await prisma.$disconnect()
-  }
-})
+}
 
 runDatabaseTest('a public-channel schedule stops after its user leaves', async () => {
   const prisma = new PrismaClient()
@@ -359,10 +349,14 @@ for (const type of ['scheduled', 'interval', 'webhook', 'event'] as const) {
       const ownerUserId = seed.userId
       assert.ok(ownerUserId)
       const visibilityRevision = randomUUID()
-      const config = { ...seed.config, visibilityRevision }
+      const config = { ...seed.config, visibilityRevision, ...(type === 'event' ? { events: ['local-test'] } : {}) }
       await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { type, config } })
-      const source = type === 'webhook' ? 'webhook' : type === 'event' ? 'event:local-test' : 'scheduler'
-      await queueTriggerRun(prisma, { trigger: await fireTarget(prisma, seed), source, payload: {} })
+      if (type === 'event') {
+        await publishScheduleEvent(prisma, seed, ownerUserId)
+      } else {
+        const source = type === 'webhook' ? 'webhook' : 'scheduler'
+        await queueTriggerRun(prisma, { trigger: await fireTarget(prisma, seed), source, payload: {} })
+      }
       const run = await prisma.run.findFirstOrThrow({ where: { triggerId: seed.triggerId } })
       const context = {
         agent: { id: seed.agentId }, channel: { id: seed.channelId, organizationId: seed.organizationId }, run,
@@ -380,7 +374,7 @@ for (const type of ['scheduled', 'interval', 'webhook', 'event'] as const) {
         assert.equal(await admit(), 'cancelled')
       } else if (type === 'webhook' || type === 'event') {
         await prisma.channelMember.deleteMany({ where: { channelId: seed.channelId, userId: ownerUserId } })
-        assert.equal(await admit(), 'cancelled')
+        assert.equal(await cancelRefusedWake(prisma, run.id, await admit()), true)
         const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: seed.triggerId } })
         assert.equal(trigger.healthReason, 'channel_access_lost')
       } else {
@@ -400,7 +394,15 @@ for (const type of ['scheduled', 'interval', 'webhook', 'event'] as const) {
         await prisma.agentTriggerDelivery.update({ where: { id: delivery.id }, data: { source: 'manual' } })
         const requester = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: ownerUserId },
           tenant: actorContext.tenant, actionContext: { requestId: 'manual-trigger' } })
-        assert.equal(await revalidateUnattendedTriggerRunAdmission(prisma, context, requester), 'admitted')
+        assert.equal(await revalidateUnattendedTriggerRunAdmission(prisma, context, requester), 'cancelled',
+          'changing the source cannot revive the previous launch revision')
+        // Delivery revisions are immutable. Run now creates a new receipt.
+        const manual = await prisma.agentTriggerDelivery.create({ data: {
+          triggerId: seed.triggerId, source: 'manual', status: 'delivered', deliveredAt: new Date(), payload: {},
+          dedupeKey: randomUUID(), runThreadId: run.threadId,
+        } })
+        const fresh = { ...context, run: { ...run, triggerDeliveryId: manual.id } }
+        assert.equal(await revalidateUnattendedTriggerRunAdmission(prisma, fresh, requester), 'admitted')
       }
     } finally {
       await cleanup(prisma, seed)

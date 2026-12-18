@@ -91,7 +91,9 @@ databaseTest('an agent\'s live triggers, its paged done one-offs and their outco
     assert.equal((await h.app.inject({ method: 'GET', url })).statusCode, 400, `${url} is refused as malformed`)
   }
 
-  // A shared agent's triggers are an owner's or admin's to read, in every part.
+  // Without the person's own session (`isPersonsOwnSession`: this harness signs nobody in by session), a
+  // shared agent's triggers are an owner's or admin's to read, in every part. The DM person's own reads are
+  // agent-dm-trigger-read-routes-db.test.ts.
   h.as('member')
   for (const url of [base, `${base}?state=live`, `${base}/done`, `${base}/activity?state=live`]) {
     const refused = await h.app.inject({ method: 'GET', url })

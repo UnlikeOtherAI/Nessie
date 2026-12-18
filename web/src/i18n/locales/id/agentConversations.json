@@ -17,6 +17,7 @@
       "Di aplikasi seluler, ketuk <strong>Lainnya</strong> di bilah navigasi bawah. Tombol plus disembunyikan selama menu terbuka.",
       "<strong>Asisten Pribadi</strong> di menu kiri adalah percakapan dengan asisten Anda sendiri. Minta asisten Anda mencari seseorang dalam daftar anggota tim saat ini.",
       "Setiap agen yang Anda ajak bicara memiliki percakapannya di bawah namanya di menu. <strong>Percakapan baru</strong> memulai percakapan lain.",
+      "Di daftar percakapan Anda dengan agen, <strong>Berlangsung</strong> ada di atas <strong>Chat</strong>. Di sana ada percakapan tempat rutinitas dan pekerjaan tiket memposting. Percakapan utama agen adalah percakapan yang memakai nama agen itu.",
       "Di halaman agen, <strong>Buka percakapan</strong>.",
       "Di sebuah saluran, ketik <strong>@</strong> lalu nama agen.",
       "Untuk menelepon agen, buka percakapan dengannya di tim yang dipilih, lalu tekan tombol panggilan. Untuk menyimpan transkrip, Anda memerlukan izin untuk mengirim pesan dalam percakapan tersebut.",
@@ -96,13 +97,67 @@
       "Apa yang ditulis agen di sana adalah milik Anda sampai Anda membagikannya. Draf atau laporan yang dibuat dari percakapan Anda dapat dibaca oleh Anda, bukan oleh anggota tim lainnya.",
       "Email yang ditulisnya di sana baru dikirim setelah seseorang menyetujuinya.",
       "Ia tidak memakai peramban tim dari sana.",
-      "Jadwal yang dibuatnya di sana melapor kembali ke percakapan itu.",
+      "Pengingat sekali yang ia pasang di sana kembali ke percakapan itu. Jadwal yang berulang mendapat percakapan sendiri di <strong>Berlangsung</strong>.",
       "Di saluran pribadi atau percakapan grup, agen bekerja dengan cara yang sama bagi siapa pun yang meminta: ia memakai apa yang dapat dibaca orang itu, termasuk apa yang ditulis orang lain di sana. Riset adalah pengecualiannya: riset hanya dimulai dari apa yang ditulis sendiri oleh orang yang meminta."
     ]
   },
   "handoffs": {
     "title": "Lanjutkan dengan spesialis",
     "text": "Saat agen menyerahkan permintaan, cari nama spesialis dan <strong>Lanjutkan di sana</strong> di bawah balasannya. Buka tautan tersebut untuk meneruskan percakapan dengan spesialis. Kirim detail tambahan yang dibutuhkan spesialis di sana."
+  },
+  "ongoing": {
+    "title": "Pembaruan yang terus datang",
+    "intro": "Saat hanya ada Anda dan agen, apa pun yang melapor sendiri berulang kali mendapat percakapan sendiri di <strong>Berlangsung</strong>. Pembaruannya tetap berkumpul, dan chat Anda tetap lapang untuk apa yang Anda minta.",
+    "items": [
+      "Rutinitas mendapat percakapannya saat disiapkan: jadwal berulang, interval, peristiwa, webhook, atau pemicu email yang memposting kepada Anda. Setiap pembaruan yang diposting masuk ke sana.",
+      "Sebagian rutinitas tetap bekerja seperti sebelumnya: webhook yang diatur ke <strong>Masukan tidak tepercaya</strong>, peristiwa yang membuka satu thread untuk tiap postingan, tiket, atau subjek lain, dan jadwal yang hanya memposting saat percakapannya punya sesuatu yang baru.",
+      "Percakapan muncul di <strong>Berlangsung</strong> begitu rutinitas mengatakan sesuatu untuk pertama kali. Jalankan yang tidak memposting apa pun tidak menambahkannya dan tidak menaikkannya.",
+      "<strong>Berlangsung</strong> menampilkan lima percakapan dengan aktivitas terbaru, masing-masing dengan tanda apa yang memposting di sana, dan menjaga percakapan yang sedang Anda buka tetap terlihat. <strong>Tampilkan lebih banyak</strong> menampilkan yang lebih lama.",
+      "Percakapan memakai nama rutinitas jika Anda sendiri yang menyiapkannya. Jika tidak, namanya sesuai jenis pembaruan, misalnya <strong>Pembaruan terjadwal</strong>; begitu pula pemicu email pada agen mana pun selain asisten pribadi Anda, dan aturan yang diatur di pengaturan email kotak surat. Anda bisa mengganti namanya.",
+      "Katakan “posting di sini” agar rutinitas tetap di chat tempat Anda memintanya; chat itu lalu tercantum di <strong>Berlangsung</strong>. Jika Anda mengatakannya di percakapan utama agen, rutinitas itu tetap di sana, dan percakapan utama tidak tercantum di <strong>Berlangsung</strong>. Pengingat sekali kembali ke chat tempat Anda memintanya.",
+      "Alur kerja, catatan CRM yang dipantau, dan peringatan pelanggan buletin bekerja dengan cara yang sama: satu percakapan per alur kerja, satu untuk semua catatan yang Anda pantau, dan satu untuk pelanggan buletin.",
+      "Buka percakapan mana pun dengan agen selain percakapan utamanya, lalu pilih <strong>Pemicu</strong> untuk melihat apa yang memposting di sana. Anda bisa membaca pemicu yang Anda siapkan sendiri; hanya pemilik atau admin organisasi yang bisa mengubahnya di tab itu. Untuk mengubah atau menghentikan jadwal yang Anda minta dari agen, mintalah kepada agen. Semua hal lain yang memposting di sana tercantum di <strong>Juga memposting di sini</strong>, hanya dengan jenisnya jika Anda tidak boleh membacanya.",
+      "Di aplikasi ponsel, percakapan ini tercantum bersama chat Anda, yang terbaru lebih dulu, dan tab <strong>Pemicu</strong> hanya untuk pemilik dan admin organisasi."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Pindahkan pembaruan ke percakapan lain",
+    "steps": [
+      "Buka percakapan tempat pembaruan masuk.",
+      "Di menu header percakapan, pilih <strong>Pindahkan pembaruan ke percakapan baru</strong>. Tindakan ini memindahkan semua yang memposting ke percakapan ini, kecuali jadwal yang hanya memposting saat percakapan punya sesuatu yang baru. Tindakan yang sama ada di tab <strong>Pemicu</strong>, di samping daftar apa yang memposting di sana.",
+      "Nessie membuka percakapan baru. Percakapan itu diawali catatan yang menautkan ke percakapan lama, dan pembaruan berikutnya masuk ke sana."
+    ],
+    "notes": [
+      "Untuk memindahkan satu rutinitas saja, atau memindahkan pembaruan ke percakapan lain yang sudah Anda miliki dengan agen, beri tahu agen, misalnya “pindahkan laporan hari Senin ke chat baru”. Pembaruan tidak bisa dipindahkan ke percakapan utama agen atau ke thread tiket, dokumen, email, atau SMS.",
+      "Tindakan di menu ini tersedia di percakapan pada <strong>Berlangsung</strong>.",
+      "Percakapan lama menyimpan riwayatnya. Pekerjaan yang sudah dimulai selesai di tempat ia dimulai.",
+      "Jadwal yang hanya memposting saat percakapannya sendiri punya sesuatu yang baru tetap di tempatnya, dan Nessie memberitahukannya.",
+      "Hanya Anda yang bisa memindahkan pembaruan di percakapan Anda dengan agen, dan Anda tidak perlu menjadi admin."
+    ]
+  },
+  "ticketWork": {
+    "title": "Pekerjaan tiket",
+    "intro": "Saat agen mengerjakan tiket, Anda mendapat satu percakapan per proyek di <strong>Berlangsung</strong>. Setiap kali agen mulai mengerjakan sebuah tiket, kartu <strong>Mulai kerja</strong> muncul di sana, dan kabar pekerjaan itu datang sebagai balasan di bawah kartu.",
+    "items": [
+      "Kartu dikirim ke pemilik agen untuk agen pribadi, dan ke orang yang memulai pekerjaan untuk agen bersama, selama orang itu bisa membuka proyek. Pekerjaan yang diambil agen bersama atas inisiatif sendiri tidak mendapat kartu: pekerjaan itu tetap di kanal proyek dan di tiket.",
+      "Di bawah kartu, agen memberi tahu saat ia mengajukan pertanyaan di tiket, saat pekerjaan macet sampai ada orang yang melihatnya, dan saat pekerjaan selesai atau berhenti. Langkah-langkahnya tetap di thread kerja tiket.",
+      "Untuk menjawab, tulis satu pesan di bawah kartu. Jika ditujukan untuk pekerjaan tiket, agen meneruskannya apa adanya ke thread kerja tiket, yang dibaca orang yang bisa membuka thread itu. Lampiran tidak ikut diteruskan: tambahkan file di tiket.",
+      "Anda perlu izin untuk mengedit papan tiket. Jika Anda mengirim beberapa pesan, agen mungkin meminta Anda mengulang jawaban dalam satu pesan atau menuliskannya di tiket. Jika pekerjaan sudah berakhir atau agen tidak bisa meneruskan jawaban Anda, tulis jawaban itu di tiket.",
+      "Untuk menghentikan kabar sebuah tiket di percakapan Anda, hapus kartunya di aplikasi web. Pekerjaannya sendiri tetap berjalan.",
+      "Jika tiket pindah ke proyek yang tidak bisa Anda buka, judulnya tidak lagi ditampilkan. Hanya akhir pekerjaan yang diposting, sebagai tiket yang pindah ke proyek lain.",
+      "Percakapan proyek punya tab <strong>Tiket</strong> berisi pekerjaan agen di proyek itu. Tab ini ada di aplikasi web; aplikasi ponsel belum memilikinya.",
+      "Setelah Anda memindahkan pembaruan sebuah proyek, pekerjaan yang sedang berjalan mendapat kartu baru di percakapan baru bersama kabar berikutnya."
+    ]
+  },
+  "unchanged": {
+    "title": "Yang tetap sama",
+    "items": [
+      "Hanya percakapan dengan agen yang berisi satu orang yang diatur seperti ini. Kanal dan percakapan grup bekerja seperti sebelumnya.",
+      "Pesan yang sudah diposting tetap di tempatnya.",
+      "Rutinitas yang sudah memposting ke salah satu chat Anda terus memposting di sana sampai Anda memindahkannya. Chat itu kini tercantum di <strong>Berlangsung</strong>, kecuali jika itu percakapan utama agen.",
+      "Rutinitas berulang yang dulu memposting di percakapan utama agen kini memposting di percakapan sendiri di <strong>Berlangsung</strong>. Yang sudah diposting tetap di tempatnya.",
+      "Pekerjaan tiket yang sudah punya kartu <strong>Mulai kerja</strong> tetap memposting kabarnya di bawah kartu itu."
+    ]
   },
   "watch": {
     "title": "Amati saat bekerja",

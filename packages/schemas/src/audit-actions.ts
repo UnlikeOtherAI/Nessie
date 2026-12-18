@@ -151,6 +151,8 @@ export const AuditActionSchema = z.enum([
   'channel.member_added',
   'channel.member_removed',
   'channel.visibility_changed',
+  // What reported into a conversation of an agent DM now reports into another (agent-conversation-move.ts).
+  'conversation.updates_moved',
   // Incoming channel webhooks (docs/standards/channel-webhooks.md). A post
   // through one is the message itself, so only managing them is audited.
   'channel.webhook_created',
@@ -193,6 +195,9 @@ export const AuditActionSchema = z.enum([
   'trigger.paused',
   'trigger.resumed',
   'ticket.work.start_requested',
+  // A person's chat message passed on to a ticket's work thread as their
+  // steer. Ids only; a connected app that sent it is named by its credential.
+  'ticket.work_steered',
   // A person cancelled an agent's pending `check_back_in` on a ticket.
   'trigger.reminder_cancelled',
   'agent.private.paused_owner_deactivated',

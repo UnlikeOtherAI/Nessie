@@ -196,7 +196,7 @@ export const processTaskSetItem = async (
   if (set.processorPin && !isDeepStrictEqual(set.processorPin, livePin)) throw new TaskSetBlocked('processor_binding_changed')
   if (!set.processorPin) await deps.prisma.taskSet.update({ where: { id: set.id }, data: { processorPin: livePin } })
   if (subscription.kind === 'subscription') {
-    await persistRunSubscriptionBinding(deps, { runId: attempt.runId, binding: subscription.binding })
+    await persistRunSubscriptionBinding(deps.prisma, { runId: attempt.runId, binding: subscription.binding })
   }
   const search = set.search === 'processor'
     ? await deps.searchTools?.(claim, context) : { descriptors: [], call: async () => '' }

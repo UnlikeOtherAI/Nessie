@@ -221,11 +221,11 @@
   "startedWork": {
     "title": "Wenn ein Agent an Ihrem Ticket zu arbeiten beginnt",
     "text": [
-      "Wenn Sie einem Agenten ein Ticket zuweisen oder es in eine Spalte verschieben, die die Arbeit des Agenten startet, sendet der Agent Ihnen eine Karte <strong>Arbeit begonnen</strong> in Ihrer Unterhaltung mit ihm."
+      "Wenn Sie einem Agenten ein Ticket zuweisen oder es in eine Spalte verschieben, die seine Arbeit startet, erscheint eine Karte <strong>Arbeit begonnen</strong> in der Unterhaltung dieses Projekts unter <strong>Laufend</strong>: bei einem geteilten Agenten in Ihren eigenen Unterhaltungen mit ihm, bei einem privaten Agenten in denen seines Besitzers."
     ],
     "items": [
       "Die Karte zeigt das Ticket, den Status der Arbeit und <strong>Arbeits-Thread öffnen</strong>, wo der Agent seinen Fortschritt meldet. Wählen Sie das Ticket aus, um es zu öffnen.",
-      "Fragen Sie den Agenten in derselben Unterhaltung nach der Arbeit. Er weiß, dass er die Karte gesendet hat.",
+      "Antworten Sie unter der Karte, um nach der Arbeit zu fragen oder dem Agenten zu antworten.",
       "Ein privater Agent informiert nur seinen Besitzer.",
       "Der Agent ist für das Ticket verantwortlich, bis es erledigt ist. Solange die Arbeit läuft, prüft er sie mindestens einmal pro Stunde.",
       "Braucht die Arbeit einen Computer, und steht dem Agenten keiner zur Verfügung, hinterlässt er einen Kommentar am Ticket mit dem, was fehlt, und versucht es innerhalb der Stunde erneut.",

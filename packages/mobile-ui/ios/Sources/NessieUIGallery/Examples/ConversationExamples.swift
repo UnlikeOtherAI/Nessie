@@ -34,7 +34,7 @@ struct ConversationExample: View {
 
   private func send() {
     let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !text.isEmpty else { return }
+    guard pending == nil, !text.isEmpty else { return }
     pending = ExampleMessage(id: messages.count + 1, author: "Dana Petrova", time: "now", text: text)
     draft = ""
     Task {
@@ -71,7 +71,8 @@ struct ConversationExample: View {
     }
     .nessieBottomBar {
       NessieComposer(
-        text: $draft, placeholder: "Message #finance", leading: NessieBarAction(.plusCircle, label: "Add") {},
+        text: $draft, placeholder: "Message #finance", isBusy: pending != nil,
+        leading: NessieBarAction(.plusCircle, label: "Add") {},
         trailing: NessieBarAction(.microphone, label: "Dictate") {}, onSend: send)
     }
     .nessieTopBar(

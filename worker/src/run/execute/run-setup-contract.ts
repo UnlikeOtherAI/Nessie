@@ -31,6 +31,7 @@ export type RunExecutionSetup = {
   executorToolset: ExecutorToolset
   /** Verified Set goal composer action on this exact human source turn. */
   explicitGoalIntent: boolean
+  offerMove: boolean
   initialMessages: ProviderMessage[]
   mcpToolset: McpToolset
   memories: RetrievedMemory[]

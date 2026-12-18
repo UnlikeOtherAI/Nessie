@@ -2,14 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
-
-const openConversationSection = async (page) => {
-  const tab = page.getByTestId('channel-tab-conversations').last()
-  if (!await tab.isVisible()) {
-    await page.locator('.tabbar-trigger[aria-label="Channel sections"]:visible').last().click()
-  }
-  await tab.click()
-}
+import { openThreadSection } from './viewports.mjs'
 
 /**
  * Real API/browser proof over persisted records supplied by the existing
@@ -30,9 +23,12 @@ export const exerciseAgentCommunicationHistory = async ({
     await goto(page, activePath)
     await page.locator('form.admin-compose:visible [contenteditable="true"]').last()
       .waitFor({ timeout: 60_000 })
-    if (viewport !== 'desktop') await openConversationSection(page)
-    const list = page.locator('[data-testid="agent-conversations-column"]:visible, [data-testid="agent-conversations-tab"]:visible')
-      .last()
+    await waitForStackSettled(page)
+    if (viewport !== 'desktop') await openThreadSection(page, 'conversations')
+    // A phone keeps its home tab mounted behind the thread. Its search input
+    // still has a visible box, but it is inert and belongs to another screen.
+    const current = page.locator('[data-phone-navigation-layer="current"]')
+    const list = current.getByTestId(viewport === 'desktop' ? 'agent-conversations-column' : 'agent-conversations-tab')
     await list.waitFor()
     const search = list.getByTestId('agent-conversations-browser-search')
     await search.fill(exchanges[0].title)
@@ -60,8 +56,9 @@ export const exerciseAgentCommunicationHistory = async ({
     const back = page.getByRole('button', { name: /^Back(?: to conversations)?$/ }).last()
     await back.click()
     await page.waitForURL(new RegExp(`/channels/${fixture.dmRoom.id}/threads/${activeConversation.id}`, 'u'))
+    await waitForStackSettled(page)
     if (viewport !== 'desktop') {
-      await openConversationSection(page)
+      await openThreadSection(page, 'conversations')
     }
     await search.fill(otherConversation.title)
     const elsewhere = list.getByTestId('agent-conversation-column-row').filter({ hasText: otherConversation.title })

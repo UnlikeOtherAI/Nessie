@@ -221,11 +221,11 @@
   "startedWork": {
     "title": "Kun agentti aloittaa tikettisi parissa",
     "text": [
-      "Kun annat tiketin agentille tai siirrät sen sarakkeeseen, joka käynnistää agentin työn, agentti lähettää sinulle kortin <strong>Työ aloitettu</strong> keskusteluusi sen kanssa."
+      "Kun annat tiketin agentille tai siirrät sen sarakkeeseen, joka käynnistää sen työn, <strong>Käynnissä</strong>-osiossa olevaan projektin keskusteluun ilmestyy <strong>Työ aloitettu</strong> -kortti: omiin keskusteluihisi jaetun agentin kanssa tai omistajan keskusteluun yksityisellä agentilla."
     ],
     "items": [
       "Kortti näyttää tiketin, työn tilan ja <strong>Avaa työketju</strong> -painikkeen, johon agentti kirjoittaa edistymisensä. Avaa tiketti valitsemalla se.",
-      "Kysy agentilta työstä samassa keskustelussa. Se muistaa lähettäneensä kortin.",
+      "Vastaa kortin alle, jos haluat kysyä työstä tai vastata agentille.",
       "Yksityinen agentti kertoo vain omistajalleen.",
       "Agentti omistaa tiketin, kunnes se on valmis. Kun työ on käynnissä, se tarkistaa sen vähintään kerran tunnissa.",
       "Jos työ vaatii tietokoneen eikä agentilla ole käytettävissä yhtään, se kommentoi tikettiin, mitä puuttuu, ja yrittää uudelleen tunnin sisällä.",

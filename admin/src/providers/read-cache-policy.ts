@@ -153,10 +153,12 @@ const isDirectoryPage = (key: QueryKey): boolean => {
 /** Product schemas strip unknown fields at every nested boundary. */
 export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undefined => {
   if (key[0] === 'agents' && key[2] === 'conversations' && key[3] === 'sidebar') {
-    const [, agentId, , , channelId, pageSize] = key
+    // `bound` is the half of the DM's list (Ongoing or the chats), never typed text.
+    const [, agentId, , , channelId, pageSize, bound] = key
     if (typeof agentId !== 'string' || typeof channelId !== 'string'
       || typeof pageSize !== 'number' || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 200
-      || !same(key, agentKeys.sidebarConversations(agentId, channelId, pageSize))) return undefined
+      || (bound !== '' && bound !== 'only' && bound !== 'exclude')
+      || !same(key, agentKeys.sidebarConversations(agentId, channelId, pageSize, bound))) return undefined
     const result = ConversationPagesSchema.safeParse(data)
     const first = result.success ? result.data.pages[0] : undefined
     return first ? { pages: [first], pageParams: [undefined] } : undefined

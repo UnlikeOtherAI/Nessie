@@ -173,7 +173,8 @@
     "agentInChannel": "{{agent}} in {{channel}}",
     "agent": "agente {{id}}",
     "workflowLower": "flusso di lavoro {{id}}",
-    "unassigned": "non assegnato"
+    "unassigned": "non assegnato",
+    "conversationHidden": "Una conversazione in un messaggio diretto che non puoi aprire"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie non ha potuto verificare chi ha autorizzato questo trigger. Autorizzalo di nuovo per riattivarlo.",
@@ -398,7 +399,10 @@
     "enabled": "Attivo",
     "cancel": "Annulla",
     "creating": "Creazione…",
-    "createTrigger": "Crea trigger"
+    "createTrigger": "Crea trigger",
+    "reportOwn": "I suoi aggiornamenti appariranno in una conversazione dedicata.",
+    "reportHere": "I suoi aggiornamenti appariranno in questa conversazione.",
+    "postHere": "Pubblica invece in questa conversazione"
   },
   "machineAccess": {
     "ownerFallback": "la persona che ha configurato l’accesso",
@@ -813,7 +817,7 @@
         "document_woken": "Lavoro ripreso dopo una modifica al documento",
         "reminder_cancelled": "Promemoria annullato"
       },
-      "readOnlyNotice": "Solo chi può modificare la board di questo ticket può scrivere nel thread di lavoro. Commenta il ticket per dare altre informazioni all’agente.",
+      "readOnlyNotice": "Solo chi può modificare la board di questo ticket può scrivere nel thread di lavoro.",
       "noWake": {
         "work_ended": "Il lavoro su questo ticket è terminato, quindi un messaggio qui non riattiva nulla. Sposta il ticket in una colonna di avvio per ricominciare.",
         "not_followed": "L’attivatore di questo ticket non legge i messaggi nel thread di lavoro, quindi un messaggio qui non riattiva nulla. Commenta invece il ticket.",
@@ -1115,7 +1119,7 @@
     "sourceBlocked": "Un lettore generico gestisce gli arrivi nella posta in arrivo. Controlla le azioni della posta in arrivo di questo account.",
     "managedInClients": "Gestisci questa fonte in Clienti",
     "anotherAgent": "Un altro agente",
-    "destinationConflict": "Questo monitoraggio pubblica già in un’altra conversazione privata. Apri il suo trigger per modificarlo.",
+    "destinationConflict": "Questo monitoraggio esiste già e pubblica altrove. Per cambiare dove pubblica, chiedi all’agente di spostare i suoi aggiornamenti.",
     "automaticUnavailable": "Le risposte automatiche non sono disponibili per questo provider.",
     "loading": "Caricamento dei trigger…",
     "loadError": "Non è stato possibile caricare i trigger.",

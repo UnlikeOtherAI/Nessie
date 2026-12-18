@@ -32,6 +32,7 @@ import {
   readPendingRunAdmissions,
   settleStalePendingTriggerDeliveries,
 } from './independent-run-admission.js'
+import { drainedEventIds, lockSlotWakes } from './discarded-trigger-wakes.js'
 import { bindRetainedConversationMessages } from './conversation-message-admission.js'
 import { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
 import { enqueueRunExecution } from './queue.js'
@@ -165,16 +166,9 @@ export const drainPendingThreadMessages = async (
       return null
     }
 
-    // A mailbox disable takes an update lock on this standing trigger before
-    // discarding its pending wakes. Share the lock until the follow-up commits.
-    await tx.$queryRaw`
-      SELECT t.id FROM agent_triggers t
-      WHERE t.admitted_mailbox_id IS NOT NULL AND EXISTS (
-        SELECT 1 FROM run_thread_pending_messages p
-        WHERE p.trigger_id = t.id AND p.agent_id = ${input.agentId}::uuid
-          AND p.thread_id = ${input.threadId}::uuid
-      ) ORDER BY t.id FOR SHARE OF t
-    `
+    // Before any waiting row is written: a resume or a mailbox switched off
+    // discards these same wakes meanwhile.
+    if (!await lockSlotWakes(tx, input)) return null
 
     // Batch order is thread arrival order (the message's createdAt), not the
     // order concurrent decide jobs happened to record their pending markers;
@@ -189,7 +183,7 @@ export const drainPendingThreadMessages = async (
       take: 64,
       orderBy: [{ message: { createdAt: 'asc' } }, { seq: 'asc' }],
       include: {
-        message: { select: { content: true, role: true, metadata: true, clientMessageId: true } },
+        message: { select: { content: true, role: true, metadata: true, clientMessageId: true, rootMessageId: true } },
         triggerDelivery: { select: { source: true, payload: true } },
         mailboxMessage: { select: { taskSetControllerDeliveryId: true } },
       },
@@ -237,6 +231,10 @@ export const drainPendingThreadMessages = async (
       // cap also belongs to one launch and cannot be inherited by a batch.
       if (isChat(pending) !== isChat(first) || (isChat(pending)
         && !matchesActorAuthorityReference(firstActor, actor))) return true
+      // One run answers in one exchange: a message under another reply root
+      // (another ticket's card, another reply thread, or the main chat) waits
+      // for a run of its own, in arrival order.
+      if (pending.message.rootMessageId !== first.message.rootMessageId) return true
       return Boolean((pending.triggerDeliveryId && !isChat(pending)) || pending.launchParentRunId
         || pending.promptOverride || pending.creditBudgetIntent)
         || purposeDrainsAlone(actor.actionContext.purpose)
@@ -331,8 +329,10 @@ export const drainPendingThreadMessages = async (
         launchParentRunId: latest.launchParentRunId ?? null,
         taskSetControllerDeliveryId: latest.mailboxMessage?.taskSetControllerDeliveryId ?? null,
         drainedMessageIds: pendingBatch.map(({ messageId }) => messageId),
-        drainedTriggerDeliveryIds: [...new Set(pendingBatch.flatMap(({ triggerDeliveryId }) =>
-          triggerDeliveryId ? [triggerDeliveryId] : []))],
+        drainedTriggerDeliveryIds: [...new Set([
+          ...pendingBatch.flatMap(({ triggerDeliveryId }) => triggerDeliveryId ? [triggerDeliveryId] : []),
+          ...(latest.triggerDelivery?.source === 'internal_event' ? await drainedEventIds(tx, latest.seq) : []),
+        ])],
       },
       select: { id: true },
     })

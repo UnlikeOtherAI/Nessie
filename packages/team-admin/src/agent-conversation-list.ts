@@ -12,6 +12,7 @@ export const listAgentConversationRecordsForUser = async (
   return {
     data: await buildConversationRecords(prisma, {
       ...input,
+      isOrganizationAdmin: page.isOrganizationAdmin,
       uoaIdentity: input.uoaIdentity,
       rows: page.rows,
       lastActivityByThread: page.lastActivityByThread,

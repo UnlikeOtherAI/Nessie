@@ -11,7 +11,8 @@ import {
   readAgentTodoScheduledKickoff,
 } from '@nessie/team-admin'
 
-import { recordTriggerHealthFailure } from '../../control/trigger-health.js'
+import { invocationExecutorToken } from './lifecycle.js'
+import { recordTriggerHealthFailureInTransaction } from '../../control/trigger-health.js'
 import type { RunContext } from './types.js'
 
 /**
@@ -73,6 +74,7 @@ export const resolveAgentTodoKickoffPrompt = async (
       organizationId: context.channel.organizationId,
       runId: context.run.id,
       threadId: context.run.threadId,
+      executorToken: invocationExecutorToken(context.run.id),
       templateRefs: scheduledTodoKickoff.todoTemplates,
     })
     const historic = await prisma.agentTodo.findMany({
@@ -102,9 +104,16 @@ export const resolveAgentTodoKickoffPrompt = async (
     return prompt
   } catch (error) {
     if (error instanceof AgentTodoScheduledConfigError) {
-      await recordTriggerHealthFailure(prisma, {
-        error,
-        triggerId: error.triggerId,
+      const token = invocationExecutorToken(context.run.id)
+      await prisma.$transaction(async tx => {
+        await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${error.triggerId}::uuid FOR NO KEY UPDATE`
+        const [owner] = await tx.$queryRaw<{ id: string }[]>`
+          SELECT r.id FROM runs r JOIN agent_trigger_deliveries d ON d.id = r.trigger_delivery_id
+          JOIN agent_triggers t ON t.id = d.trigger_id AND t.launch_revision = d.launch_revision
+          WHERE r.id = ${context.run.id}::uuid AND t.id = ${error.triggerId}::uuid
+            AND r.executor_token = ${token}::uuid AND r.status = 'running' AND r.cancel_requested_at IS NULL
+          FOR NO KEY UPDATE OF r`
+        if (owner) await recordTriggerHealthFailureInTransaction(tx, { error, triggerId: error.triggerId })
       })
     }
     throw error

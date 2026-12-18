@@ -74,4 +74,5 @@ export * from './screens/NessieBars'
 export * from './screens/NessieSheet'
 
 // Conversation
+export type { NessieConversationRowProps } from './conversation/conversationRow'
 export * from './conversation/NessieMessage'

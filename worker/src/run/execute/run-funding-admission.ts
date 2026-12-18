@@ -2,17 +2,16 @@ import {
   failDeepWaterHandoffStart, findDeepWaterHandoffRun, type DeepWaterHandoffRunLocator,
 } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { DeepWaterHandoffInvariantError } from '../deepwater-handoff-guard.js'
-import { observeRunBudget } from './budget-alert.js'
 import { terminalizeUnstartedRun } from './unstarted-run.js'
 import { localInferenceUnavailableNotice, persistRunLocalInferenceBinding,
   resolveRunLocalInferenceBinding } from './local-inference-binding.js'
-import { persistRunSubscriptionBinding, resolveRunSubscriptionBinding,
+import { resolveRunSubscriptionBinding,
   subscriptionUnavailableNotice } from './subscription-binding.js'
 import { subscriptionReplacementCard } from './subscription-replacement-card.js'
 import { runLocalInferenceScope } from './private-builtin-choice.js'
-import { admitOrganisationModelWindow, admitRunOrganisationModel,
-  keepPinnedOrganisationLane } from './organisation-model.js'
+import { admitRunOrganisationModel, keepPinnedOrganisationLane } from './organisation-model.js'
 import { organisationModelUnavailableNotice, organisationModelUnavailableReason } from './organisation-model-unavailable.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -79,10 +78,7 @@ export const admitRunFunding = async (
     })
   }
   if (subscriptionBinding) {
-    await persistRunSubscriptionBinding(deps, {
-      binding: subscriptionBinding,
-      runId: context.run.id,
-    })
+    // Only the winning claim persists this pin, in its transaction.
     context.run.modelFundingVersion = subscriptionBinding.fundingPin.version
     context.run.modelSubscriptionModel = subscriptionBinding.fundingPin.model
     context.run.modelSubscriptionId = subscriptionBinding.subscriptionId
@@ -93,10 +89,13 @@ export const admitRunFunding = async (
   // A model on somebody's own computer costs no credits and a personal plan
   // is its owner's: neither is the organisation's spend.
   const organizationPays = subscriptionBinding === null && localLane.kind !== 'local'
-  const beforeTerminalization = handoffLocator ? async () => {
-    const failed = await failDeepWaterHandoffStart(deps.prisma, { ...handoffLocator, runId: handoffLocator.runId })
+  const beforeTerminalization = handoffLocator ? async (tx: Prisma.TransactionClient) => {
+    // Both runtime operations use only $queryRaw. Keep the handoff under the same run lock.
+    const failed = await failDeepWaterHandoffStart(tx as PrismaClient, {
+      ...handoffLocator, runId: handoffLocator.runId,
+    })
     if (failed) return
-    const lookup = await findDeepWaterHandoffRun(deps.prisma, handoffLocator)
+    const lookup = await findDeepWaterHandoffRun(tx as PrismaClient, handoffLocator)
     if (lookup.kind === 'found' && lookup.run.status === 'failed') return
     throw new DeepWaterHandoffInvariantError(handoffLocator.runId)
   } : undefined
@@ -112,9 +111,7 @@ export const admitRunFunding = async (
       })
       return null
     }
-    await observeRunBudget(deps, context, payload)
   }
-  if (organizationPays) await admitOrganisationModelWindow(deps, payload, context)
 
   return { localLane, subscriptionBinding, organizationPays }
 }

@@ -1,0 +1,487 @@
+import Combine
+import Network
+import SwiftUI
+
+/// The Channels tab's data, live: one read of everything the menu shows, refreshed
+/// over the home's own event stream and whenever the app comes back.
+@MainActor
+final class ChannelsHomeStore: ObservableObject {
+  @Published private(set) var data: ChannelsHomeData?
+  @Published private(set) var menu: ChannelsHomeMenu?
+  @Published private(set) var problem: String?
+  @Published private(set) var recents: [RecentChannel] = []
+  @Published private(set) var api: ChatAPI?
+  @Published private(set) var cachedBar: ChannelsHomeData.Bar?
+  @Published var collapsed: Set<String> = [] {
+    didSet {
+      saveCollapsed()
+      compose()
+    }
+  }
+  @Published var expandedInbox: Set<String> = [] {
+    didSet {
+      saveExpandedInbox()
+      compose()
+    }
+  }
+  /// What the menu column draws; each composition is a new revision.
+  let column = MenuColumnState()
+  private(set) var cachedScope: (endpoint: String, userID: String, organizationID: String, teamID: String)
+  var pendingDestination: ChannelsHomeData.Destination?
+  var pendingWebPath: String?
+  private var pages: [String: ChatAPI] = [:]
+  private var events: Task<Void, Never>?
+  private var readiness: Task<Void, Never>?
+  private var peoplePresence: Task<Void, Never>?
+  private var availabilityExpiry: Task<Void, Never>?
+  private var credentialObserver: AnyCancellable?
+  private var mailMutationObserver: NSObjectProtocol?
+  private var availabilityRequest = UUID()
+  private var candidateIDs: Set<String> = []
+  private var mailOrder: [String] = []
+  private var lastEventID = ""
+  private var retryDelay: Duration = .seconds(1)
+  private var pending: Task<Void, Never>?
+
+  init(api: ChatAPI) {
+    self.api = api
+    cachedScope = (api.endpoint.absoluteString, api.userID, api.drafts.scope.organization, api.teamID)
+    mailOrder = UserDefaults.standard.stringArray(forKey: "nessie.channels.mailOrder." + [api.userID, api.drafts.scope.organization, api.teamID].joined(separator: ":")) ?? []
+    data = api.cachedHome
+    if !mailOrder.isEmpty { data?.mailOrder = mailOrder }
+    candidateIDs = Set(data?.availabilityCandidates.map(\.id) ?? [])
+    collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + scope) ?? [])
+    expandedInbox = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.expandedInbox." + scope) ?? [])
+    recents = readRecents()
+    observeCredentials(of: api)
+    if data != nil {
+      compose()
+    } else if let disk = ChannelsHomeCache.shared.load(
+      endpoint: cachedScope.endpoint, userID: cachedScope.userID,
+      organizationID: cachedScope.organizationID, teamID: cachedScope.teamID
+    ) {
+      applyCached(disk)
+    }
+  }
+
+  init(cached: CachedChannelsHome) {
+    self.api = nil
+    cachedScope = (cached.endpoint, cached.userID, cached.organizationID, cached.teamID)
+    mailOrder = UserDefaults.standard.stringArray(forKey: "nessie.channels.mailOrder." + cached.scope) ?? []
+    collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + cached.scope) ?? [])
+    expandedInbox = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.expandedInbox." + cached.scope) ?? [])
+    recents = readRecents()
+    applyCached(cached)
+  }
+
+  private func applyCached(_ cached: CachedChannelsHome) {
+    cachedBar = cached.bar.toBar()
+    let restored = cached.toChannelsHomeMenu()
+    menu = restored
+    column.snapshot = MenuColumnSnapshot(revision: (column.snapshot?.revision ?? 0) + 1, model: restored.column)
+  }
+
+  private func observeCredentials(of liveAPI: ChatAPI) {
+    credentialObserver = liveAPI.$credentialRevision.dropFirst().sink { [weak self] _ in
+      Task { @MainActor in
+        if self?.problem != nil { self?.scheduleReload(after: .zero) }
+      }
+    }
+  }
+
+  func attach(api: ChatAPI) {
+    self.api = api
+    cachedScope = (api.endpoint.absoluteString, api.userID, api.drafts.scope.organization, api.teamID)
+    observeCredentials(of: api)
+  }
+
+  private var scope: String {
+    [cachedScope.userID, cachedScope.organizationID, cachedScope.teamID].joined(separator: ":")
+  }
+
+  func page(_ path: String) -> ChatAPI? {
+    guard let api, api.isActive else { return nil }
+    let key = ChatPath.retainedKey(path)
+    if let page = pages[key], page.isActive {
+      page.updatePath(path)
+      return page
+    }
+    let page = api.childPage(path)
+    pages[key] = page
+    return page
+  }
+
+  func released(keeping paths: [String]) {
+    let retained = Set(paths.map(ChatPath.retainedKey))
+    for (key, page) in pages where !retained.contains(key) {
+      page.retire()
+      pages.removeValue(forKey: key)
+    }
+  }
+
+  func start() async {
+    guard let api, api.isActive else { return }
+    if mailMutationObserver == nil {
+      mailMutationObserver = NotificationCenter.default.addObserver(
+        forName: .nessieMailDidMutate, object: nil, queue: .main
+      ) { [weak self] _ in
+        Task { @MainActor in self?.scheduleReload(after: .milliseconds(150)) }
+      }
+    }
+    await reload()
+    if !Task.isCancelled {
+      listen()
+      watchReadiness()
+      await refreshExpandedMailFolders()
+    }
+  }
+
+  /// What changes without a message: who is online, read again every 20 seconds as the web polls
+  /// it, and whether each local agent's computer answers, every half minute, which is how long
+  /// an answer stays valid. Both are also read when the person pulls the list down.
+  private func watchReadiness() {
+    guard readiness == nil else { return }
+    readiness = Task { [weak self] in
+      while !Task.isCancelled {
+        guard let self, self.api?.isActive == true else { return }
+        await self.readReadiness()
+        try? await Task.sleep(for: .seconds(30))
+      }
+    }
+    peoplePresence = Task { [weak self] in
+      while !Task.isCancelled {
+        do { try await Task.sleep(for: .seconds(20)) } catch { return }
+        guard let self, self.api?.isActive == true else { return }
+        await self.readPresence()
+      }
+    }
+  }
+
+  func readLive() async {
+    async let people: Void = readPresence()
+    await readReadiness()
+    await people
+  }
+
+  private func readPresence() async {
+    guard let api, api.isActive, !Task.isCancelled, data != nil,
+      let list = try? await api.get("/api/v1/identity/presence") else { return }
+    let next = ChannelsHomeData.presenceByUser(list)
+    guard api.isActive, !Task.isCancelled, data != nil, data?.presence != next else { return }
+    data?.presence = next
+    compose()
+  }
+
+  private func readReadiness() async {
+    let request = UUID()
+    availabilityRequest = request
+    guard let api, api.isActive, let agents = data?.availabilityCandidates else { return }
+    // Publish each small batch as it arrives, including the rows past the first screen.
+    let batchSize = 6
+    for start in stride(from: 0, to: agents.count, by: batchSize) {
+      guard api.isActive, !Task.isCancelled, request == availabilityRequest else { return }
+      let batch = agents[start..<min(start + batchSize, agents.count)]
+      let answers = await withTaskGroup(of: (String, ChannelsHomeData.Availability?).self) { group in
+        for agent in batch {
+          group.addTask { [api] in (agent.id, await ChannelsHomeData.readAvailability(of: agent, api)) }
+        }
+        var answers: [(String, ChannelsHomeData.Availability?)] = []
+        for await answer in group { answers.append(answer) }
+        return answers
+      }
+      guard api.isActive, !Task.isCancelled, request == availabilityRequest, var current = data else { return }
+      for (id, answer) in answers where candidateIDs.contains(id) { current.availability[id] = answer }
+      if current.availability != data?.availability {
+        data = current
+        api.cachedHome = current
+        compose()
+      }
+    }
+  }
+
+  /// Mark what is waiting read, then read the home again so every count follows.
+  func markRead(_ scope: HomeReadScope) async {
+    guard let api, api.isActive else { return }
+    UISelectionFeedbackGenerator().selectionChanged()
+    data?.applyOptimisticMarkRead(scope)
+    if let current = data { api.cachedHome = current }
+    compose()
+    switch scope {
+    case .threads:
+      _ = try? await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", ["scope": "threads"])
+    case .inboxProject(let projectID):
+      _ = try? await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", ["scope": "project", "projectId": projectID])
+    case .inboxDirect:
+      _ = try? await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", ["scope": "direct"])
+    case .inboxShared:
+      _ = try? await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", ["scope": "shared"])
+    case .inboxChannel(let channelID):
+      _ = try? await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", ["scope": "channel", "channelId": channelID])
+    case .messages(let channels, let projects):
+      var body: [String: Any] = [:]
+      if !channels.isEmpty { body["channelIds"] = channels }
+      if !projects.isEmpty { body["projectIds"] = projects }
+      _ = try? await api.page("/api/v1/messaging/channels/unread/read", "POST", body)
+    }
+    await reload()
+  }
+
+  func toggleInbox(_ id: String) {
+    if expandedInbox.contains(id) {
+      expandedInbox.remove(id)
+    } else {
+      expandedInbox.insert(id)
+      if id.hasPrefix("inbox:mail:") {
+        let key = String(id.dropFirst("inbox:mail:".count))
+        Task { await loadMailFolders(accountKey: key) }
+      }
+    }
+  }
+
+  private func loadMailFolders(accountKey: String) async {
+    let parts = accountKey.split(separator: ":", maxSplits: 1).map(String.init)
+    guard parts.count == 2, let api, api.isActive else { return }
+    let encodedSource = parts[0].addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? parts[0]
+    let encodedID = parts[1].addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? parts[1]
+    guard let result = try? await api.get("/api/v1/comms/mail/accounts/" + encodedSource + "/" + encodedID + "/folders") else {
+      return
+    }
+    guard api.isActive, !Task.isCancelled, data != nil else { return }
+    data?.mailFolders[accountKey] = result["folders"].items
+    if let current = data { api.cachedHome = current }
+    compose()
+  }
+
+  private func refreshExpandedMailFolders() async {
+    for rowID in expandedInbox where rowID.hasPrefix("inbox:mail:") {
+      await loadMailFolders(accountKey: String(rowID.dropFirst("inbox:mail:".count)))
+    }
+  }
+
+  func refreshMail() async {
+    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    await reload()
+    await refreshExpandedMailFolders()
+  }
+
+  func reorderMail(source: String, target: String) {
+    guard source.hasPrefix("inbox:mail:"), target.hasPrefix("inbox:mail:"), let current = data else { return }
+    let sourceKey = String(source.dropFirst("inbox:mail:".count))
+    let targetKey = String(target.dropFirst("inbox:mail:".count))
+    var keys = current.mailAccounts.map { $0["source"].text + ":" + $0.id }
+    if !mailOrder.isEmpty {
+      let existing = Set(keys)
+      let ordered = mailOrder.filter { existing.contains($0) }
+      let appended = keys.filter { !ordered.contains($0) }
+      keys = ordered + appended
+    }
+    guard let fromIndex = keys.firstIndex(of: sourceKey), let toIndex = keys.firstIndex(of: targetKey),
+          fromIndex != toIndex else { return }
+    let moved = keys.remove(at: fromIndex)
+    keys.insert(moved, at: toIndex)
+    mailOrder = keys
+    if !scope.isEmpty {
+      UserDefaults.standard.set(keys, forKey: "nessie.channels.mailOrder." + scope)
+    }
+    data?.mailOrder = keys
+    if let updated = data { api?.cachedHome = updated }
+    UISelectionFeedbackGenerator().selectionChanged()
+    compose()
+  }
+
+  /// Star or unstar as the conversation's own bar does: a favourite, with an older preference
+  /// entry for the same item cleared on unstar.
+  func setStar(type: String, id: String, room: String?, on: Bool) async {
+    guard let api, api.isActive, let data else { return }
+    let starred = data.me["user"]["preferences"]["starred"].items
+    let same: (ChatValue) -> Bool = { ($0["type"].text == type && $0.id == id) || (room != nil && $0.id == room) }
+    if !on, starred.contains(where: same) {
+      let kept = starred.filter { !same($0) }.map { ["type": $0["type"].text, "id": $0.id] }
+      _ = try? await api.get("/api/auth/me/preferences", "PATCH", ["starred": kept])
+    }
+    _ = try? await api.page("/api/v1/messaging/favorites/" + type + "/" + id, on ? "PUT" : "DELETE")
+    await reload()
+  }
+
+  func stop() {
+    if let mailMutationObserver {
+      NotificationCenter.default.removeObserver(mailMutationObserver)
+      self.mailMutationObserver = nil
+    }
+    credentialObserver?.cancel()
+    credentialObserver = nil
+    events?.cancel()
+    events = nil
+    readiness?.cancel()
+    readiness = nil
+    peoplePresence?.cancel()
+    peoplePresence = nil
+    availabilityExpiry?.cancel()
+    availabilityExpiry = nil
+    availabilityRequest = UUID()
+    candidateIDs = []
+    pending?.cancel()
+    pendingDestination = nil
+    pendingWebPath = nil
+    for page in pages.values { page.retire() }
+    pages = [:]
+    // Nothing from the last sign-in or team stays on screen.
+    data = nil
+    cachedBar = nil
+    menu = nil
+    problem = nil
+    column.snapshot = nil
+    lastEventID = ""
+  }
+
+  func reload() async {
+    guard let api, api.isActive else { return }
+    do {
+      var fresh = try await ChannelsHomeData.read(api)
+      guard api.isActive, !Task.isCancelled else { return }
+      // What is known about the agents' computers and mail state outlives a re-read of the menu.
+      let candidates = Set(fresh.availabilityCandidates.map(\.id))
+      fresh.availability = data?.availability.filter { candidates.contains($0.key) } ?? [:]
+      fresh.mailFolders = data?.mailFolders ?? [:]
+      fresh.mailOrder = mailOrder
+      api.cachedHome = fresh
+      data = fresh
+      cachedBar = nil
+      problem = nil
+      compose()
+      if let currentMenu = menu {
+        ChannelsHomeCache.shared.save(CachedChannelsHome.from(
+          data: fresh, menu: currentMenu,
+          scope: CachedHomeScope(
+            endpoint: api.endpoint.absoluteString, userID: api.userID,
+            organizationID: api.organizationID, teamID: api.teamID
+          )
+        ))
+      }
+      // An agent that has just appeared is asked about at once, not at the next round.
+      if candidates != candidateIDs {
+        availabilityRequest = UUID()
+        candidateIDs = candidates
+        if readiness != nil { Task { [weak self] in await self?.readReadiness() } }
+      }
+      // A conversation opened from this list starts from what the list already read.
+      ChatSeeds.shared.remember(ChatDirectory(home: fresh), generation: api.generation)
+      ChatSeeds.shared.remember(favorites: fresh.favorites, generation: api.generation)
+    } catch is CancellationError {
+    } catch {
+      guard api.isActive, !Task.isCancelled else { return }
+      problem = error.localizedDescription
+    }
+  }
+
+  var focused = false {
+    didSet { if oldValue != focused { compose() } }
+  }
+  var selectedPath: String? {
+    didSet { if oldValue != selectedPath { compose() } }
+  }
+  var defaultDetailPath: String? { data?.defaultDetailPath }
+
+  private func compose() {
+    guard let data else { return }
+    let now = Date()
+    // A published answer stops being current at validUntil even if its next network read stalls.
+    availabilityExpiry?.cancel()
+    let expiry = data.availability.values.lazy.filter {
+      ($0.state == "online" || $0.state == "offline") && $0.until > now
+    }.map(\.until).min()
+    if let expiry {
+      availabilityExpiry = Task { [weak self] in
+        do { try await Task.sleep(for: .seconds(min(expiry.timeIntervalSince(now), 86_400))) } catch { return }
+        guard let self, self.api?.isActive == true else { return }
+        self.compose()
+      }
+    }
+    var next = data.menu(collapsed: collapsed, expandedInbox: expandedInbox, selectedPath: selectedPath, now: now)
+    if focused {
+      // Focus mode mutes attention cues, as the web menu does.
+      next.column = MenuColumn(id: next.column.id, label: next.column.label, entries: next.column.entries.map {
+        MenuEntry(id: $0.id, kind: $0.kind, depth: $0.depth, title: $0.title, hint: $0.hint, count: $0.count,
+          countLabel: $0.countLabel, unread: nil, unreadLabel: nil, badge: $0.badge, badgeLabel: $0.badgeLabel,
+          icon: $0.icon, avatar: $0.avatar, glyph: $0.glyph, expanded: $0.expanded, selected: $0.selected,
+          ancestor: $0.ancestor, emphasized: $0.emphasized, starred: $0.starred, presence: $0.presence,
+          accessories: $0.accessories, commands: $0.commands, context: $0.context, reorder: $0.reorder,
+          reorderGroup: $0.reorderGroup)
+      })
+    }
+    menu = next
+    column.snapshot = MenuColumnSnapshot(revision: (column.snapshot?.revision ?? 0) + 1, model: next.column)
+  }
+
+  /// Coalesce bursts of events into one read.
+  func scheduleReload(after delay: Duration = .milliseconds(400)) {
+    pending?.cancel()
+    pending = Task { [weak self] in
+      try? await Task.sleep(for: delay)
+      guard !Task.isCancelled else { return }
+      await self?.reload()
+    }
+  }
+
+  private static let refreshing: Set<String> = [
+    "message.new", "message.reply", "message.deleted", "thread.read", "directory.updated", "agent.updated",
+    "agent.spawned", "alert.created", "alert.read", "channel.updated", "channel.created",
+    "mail.account.updated", "mail.send.settled",
+  ]
+
+  private func listen() {
+    guard events == nil else { return }
+    events = Task { [weak self] in
+      while !Task.isCancelled {
+        guard let self, let api = self.api, api.isActive else { return }
+        do {
+          // The delay resets only once events flow, so a stream that closes at once backs off.
+          try await api.channelEvents(after: lastEventID, connected: {}, receive: { [weak self] name, id, value in
+            guard let self else { return }
+            self.retryDelay = .seconds(1)
+            if !id.isEmpty { self.lastEventID = id }
+            let event = name.isEmpty ? value["type"].text : name
+            if Self.refreshing.contains(event) { self.scheduleReload() }
+          })
+        } catch is CancellationError {
+          return
+        } catch {
+          // The shared session renews the access token after an authorization failure.
+        }
+        try? await Task.sleep(for: retryDelay)
+        retryDelay = min(retryDelay * 2, .seconds(30))
+      }
+    }
+  }
+
+  func toggle(_ id: String) {
+    if collapsed.contains(id) { collapsed.remove(id) } else { collapsed.insert(id) }
+  }
+
+  private func saveCollapsed() {
+    guard !scope.isEmpty else { return }
+    UserDefaults.standard.set(Array(collapsed), forKey: "nessie.channels.collapsed." + scope)
+  }
+
+  private func saveExpandedInbox() {
+    guard !scope.isEmpty else { return }
+    UserDefaults.standard.set(Array(expandedInbox), forKey: "nessie.channels.expandedInbox." + scope)
+  }
+
+  // History: the eight channels opened most recently on this device, newest first.
+  func visited(_ path: String) {
+    let parts = ChatPath.parts(path)
+    guard parts.count >= 2, parts[0] == "channels", let data else { return }
+    let room = data.channels.first { $0.id == parts[1] }
+    guard let room, room["type"].text != "dm" else { return }
+    recents = Array(([RecentChannel(id: room.id, title: room["label"].text)] + recents.filter { $0.id != room.id })
+      .prefix(8))
+    UserDefaults.standard.set(recents.map { [$0.id, $0.title] }, forKey: "nessie.channels.recent." + scope)
+  }
+
+  private func readRecents() -> [RecentChannel] {
+    (UserDefaults.standard.array(forKey: "nessie.channels.recent." + scope) as? [[String]] ?? []).compactMap {
+      $0.count == 2 ? RecentChannel(id: $0[0], title: $0[1]) : nil
+    }
+  }
+}

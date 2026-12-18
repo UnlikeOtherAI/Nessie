@@ -77,7 +77,7 @@ dbTest('actual PA setup confines an approved arrival despite old private history
     learnedMemory: { search: forbiddenRead }, searchConfig: { pool: { query: forbiddenRead } },
     queueProvider: {}, realtimeTransport: {} } as unknown as ExecutionDependencies
   const setup = await prepareRunExecution(deps, payload, context, { isHandoffTurn: false,
-    deepWaterHandoffGuard: {} as DeepWaterHandoffGuard, prompt: trigger.content,
+    deepWaterHandoffGuard: {} as DeepWaterHandoffGuard, prompt: trigger.content, messageWords: trigger.content,
     trigger: { id: trigger.id, rootMessageId: null } })
   for (const name of deniedSpaceNames) {
     assert(!JSON.stringify(setup.initialMessages).includes(name))
@@ -236,7 +236,7 @@ dbTest('actual PA setup confines an approved arrival despite old private history
     const captured = { ...payload, actorContext: { ...payload.actorContext, actionContext: {
       ...payload.actorContext.actionContext, purpose: 'email.trigger.reply' } } }
     const input = { isHandoffTurn: false, deepWaterHandoffGuard: {} as DeepWaterHandoffGuard,
-      prompt: trigger.content, trigger: { id: trigger.id, rootMessageId: null } }
+      prompt: trigger.content, messageWords: trigger.content, trigger: { id: trigger.id, rootMessageId: null } }
     await assert.rejects(prepareRunExecution(deps, captured, queued, input), EmailTriggerReplyError)
     await assert.rejects(prepareRunExecution(deps, payload, queued, input), EmailTriggerReplyError)
     assert.equal(queued.alwaysSkillDocuments, undefined)

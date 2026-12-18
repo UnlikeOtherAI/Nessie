@@ -95,7 +95,7 @@ export async function checkFirstTicketStart(tx: Prisma.TransactionClient,
       if (!(error instanceof TriggerLaunchOriginError)) throw error
     }
   }
-  await endTicketWork(tx, { work, status: 'cancelled', reason: 'left_flow' })
+  await endTicketWork(tx, { work, status: 'cancelled', reason: 'left_flow', news: 'post' })
   await tx.run.updateMany({ where: { ticketWorkId: workId, status: 'pending' },
     data: { cancelRequestedAt: new Date() } })
   return null

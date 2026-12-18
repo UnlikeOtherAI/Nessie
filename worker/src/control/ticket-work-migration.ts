@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { canMemberEditProjectBoards, ticketInWorkFlow } from '@nessie/team-admin'
 import { closeTicketWorkSessionsInTransaction, endTicketWork, recordTicketWorkActivity } from '@nessie/executor-manage'
 
-import { lockTicketDeliveryTrigger, lockTicketWake } from './ticket-wake-lock.js'
+import { lockRetainedTicketTrigger, lockTicketWake } from './ticket-wake-lock.js'
 import { goalAllowsTicketWake, queueTicketWorkRun } from './ticket-work-run.js'
 
 /** Drain records left in the retired machine queue once. Their sessions keep
@@ -13,20 +13,21 @@ export const resumeLegacyTicketQueue = async (prisma: PrismaClient, workId: stri
     select: { taskId: true, triggerId: true } })
   if (!ref) return
   await prisma.$transaction(async (tx) => {
-    if (ref.triggerId) await lockTicketDeliveryTrigger(tx, ref.triggerId)
+    const live = ref.triggerId && await lockRetainedTicketTrigger(tx, ref.triggerId)
     await lockTicketWake(tx, workId, ref.taskId)
     const work = await tx.agentTicketWork.findFirst({
-      where: { id: workId, triggerId: ref.triggerId, status: { in: ['queued', 'waiting_machine'] } },
+      where: { id: workId, triggerId: live ? ref.triggerId : null, status: { in: ['queued', 'waiting_machine'] } },
       include: { trigger: true },
     })
-    const trigger = work?.trigger
+    const trigger = live ? work?.trigger : null
     if (!work) return
     const authorCanEdit = work.startedByUserId && await canMemberEditProjectBoards(tx, {
       organizationId: work.organizationId, projectId: work.projectId, userId: work.startedByUserId,
     })
     if (!authorCanEdit) {
       await closeTicketWorkSessionsInTransaction(tx, [work], 'mover_lost_access', null)
-      await endTicketWork(tx, { work, status: 'cancelled', reason: 'mover_lost_access', by: 'system' })
+      // Draining the retired queue is a migration: quiet.
+      await endTicketWork(tx, { work, status: 'cancelled', reason: 'mover_lost_access', by: 'system', news: 'quiet' })
       return
     }
     const inFlow = trigger?.scopeBoardId && await ticketInWorkFlow(tx, {
@@ -34,7 +35,7 @@ export const resumeLegacyTicketQueue = async (prisma: PrismaClient, workId: stri
     })
     if (!trigger?.agentId || !trigger.enabled || !inFlow) {
       await closeTicketWorkSessionsInTransaction(tx, [work], 'ticket_left_flow', null)
-      await endTicketWork(tx, { work, status: 'cancelled', reason: 'left_flow', by: 'system' })
+      await endTicketWork(tx, { work, status: 'cancelled', reason: 'left_flow', by: 'system', news: 'quiet' })
       return
     }
     if (trigger.status !== 'active' || !goalAllowsTicketWake(workId, 'active', work.goalMetadata)) return

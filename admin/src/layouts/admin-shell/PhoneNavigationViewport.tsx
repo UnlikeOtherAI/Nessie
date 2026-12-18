@@ -540,6 +540,7 @@ export const PhoneNavigationViewport = ({
         {stack.entries.map((entry, index) => (
           <PhoneNavigationLayer
             entry={entry}
+            frozen={frozen}
             key={entry.layerKey}
             role={roleOf(index)}
             transition={transition}

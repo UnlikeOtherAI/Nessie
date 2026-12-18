@@ -85,6 +85,7 @@ struct ScreensPage: View {
 }
 
 struct ConversationPage: View {
+  @State private var selection = "invoices"
   @State private var draft = ""
   @State private var reply = "On it. I’ll send the split invoice today."
 
@@ -93,6 +94,22 @@ struct ConversationPage: View {
   }
 
   var body: some View {
+    Specimen("NessieConversationRow", "Select a conversation to highlight it.", bleeds: true) {
+      NessieSection(style: .plain) {
+        NessieConversationRow(
+          "Daily invoices", preview: "Checking payments", time: "09:44", unreadCount: 124,
+          sourceIcon: .calendarClock, sourceLabel: "Schedule", isSelected: selection == "invoices",
+          runningLabel: "Running", unreadLabel: "124 unread"
+        ) { selection = "invoices" }
+        NessieConversationRow(
+          "Brightwater", preview: "Couldn’t open the attachment.", time: "09:31",
+          sourceIcon: .checklist, sourceLabel: "Project", isSelected: selection == "project", failedLabel: "Failed"
+        ) { selection = "project" }
+        NessieConversationRow(
+          "Purchase order", preview: "I’ve attached it to the ticket.", time: "Mon", isSelected: selection == "order"
+        ) { selection = "order" }
+      }
+    }
     Specimen("NessieTranscriptDivider", bleeds: true) {
       NessieTranscriptDivider("Yesterday")
       NessieTranscriptDivider("New messages", mark: .unread)
@@ -100,7 +117,7 @@ struct ConversationPage: View {
     Specimen("NessieMessageRow", "Who, when, what. The body is the caller’s; the rest never varies.", bleeds: true) {
       NessieMessageRow(
         author: "Ana Novak", time: "09:41", avatar: NessieAvatar(name: "Ana Novak"),
-        text: "Can we split the Brightwater invoice across two cost centres?", menu: menu)
+        text: "Can we split the Brightwater invoice across two cost centres?", menu: menu, onAuthor: {})
       NessieMessageRow(
         author: "Billing agent", time: "09:42", avatar: NessieAvatar(name: "Billing agent", icon: .bot, shape: .tile),
         text: "Yes. I’ve drafted both invoices; they need your approval before I send them.", tag: "Agent",
@@ -123,11 +140,13 @@ struct ConversationPage: View {
     Specimen("NessieReactionChip") {
       Flow {
         NessieReactionChip(NessieReaction("👍", count: 4, isMine: true)) {}
-        NessieReactionChip(NessieReaction("❤️", count: 1)) {}
+        NessieReactionChip(NessieReaction("❤️", count: 1), isDisabled: true) {}
       }
     }
     Specimen("NessieReplySummary", "Opens the replies to a message.") {
-      NessieReplySummary("3 replies", detail: "Last reply 2 h ago", unread: 2, names: ["Ana Novak", "Ben Okoro"]) {}
+      NessieReplySummary(
+        "3 replies", detail: "Last reply 2 h ago", unread: 2, names: ["Ana Novak", "Ben Okoro"],
+        unreadLabel: "2 unread") {}
       NessieReplySummary("1 reply") {}
     }
     Specimen("NessieComposer", "Pinned with nessieBottomBar. One action before the field, Send after it.") {

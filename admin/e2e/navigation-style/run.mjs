@@ -278,7 +278,9 @@ const classicConversations = (browser, viewport) => scenario(browser, {
   assert.equal(await page.getByRole('button', { name: 'Expand conversations with CTO' }).count(), 0)
   assert.equal(await page.getByRole('button', { name: 'Collapse conversations with CTO' }).count(), 0)
   assert.ok(fixture.conversationQueries.some((query) => query.includes('limit=30')), 'the DM asks for its own page of thirty')
-  assert.ok(!fixture.conversationQueries.some((query) => query.includes('limit=15')), 'and the menu asks for none')
+  // The column's Ongoing read is also fifteen, but `bound=only`; the menu's chats would be `bound=exclude`.
+  assert.ok(!fixture.conversationQueries.some((query) => query.includes('limit=15') && query.includes('bound=exclude')),
+    'and the menu asks for none')
   await shot(page, `classic-dm-${viewport}`)
 })
 

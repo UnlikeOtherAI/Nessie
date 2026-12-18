@@ -259,7 +259,7 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       await closeTicketWorkSessionsInTransaction(tx, [work], completed ? 'goal_completed' : 'person',
         context.actor.actorType === 'user' ? context.actor.actorId : null)
       await endTicketWork(tx, { work, status: completed ? 'done' : 'cancelled',
-        reason: completed ? 'goal_completed' : 'goal_stopped',
+        reason: completed ? 'goal_completed' : 'goal_stopped', news: 'post',
         by: context.actor.actorType === 'user' ? context.actor.actorId : `agent:${context.actor.actorId}` })
     }
     if (input.action === 'stop' || input.action === 'pause' || input.action === 'amend') {

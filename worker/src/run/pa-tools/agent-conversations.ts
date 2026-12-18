@@ -1,6 +1,9 @@
 import { Prisma } from '@prisma/client'
-import { CONVERSATION_REF_SCHEMA_VERSION, ConversationRefMetadataSchema } from '@nessie/schemas'
-import { listAgentConversationsForUser, loadConversationForUser } from '@nessie/team-admin'
+import {
+  AgentConversationListFilterSchema, CONVERSATION_REF_SCHEMA_VERSION, ConversationRefMetadataSchema,
+  type AgentConversationRecord,
+} from '@nessie/schemas'
+import { CONVERSATION_SOURCE_LABELS, listAgentConversationsForUser, loadConversationForUser } from '@nessie/team-admin'
 import { z } from 'zod'
 import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
@@ -42,7 +45,45 @@ const AgentConversationsListInputSchema = z.object({
   agent: z.string().trim().min(1).optional(),
   cursor: z.string().optional(),
   query: z.string().trim().optional(),
+  bound: z.enum(['only', 'exclude']).optional(),
+  work: z.enum(['ticket', 'document', 'event']).optional(),
+  projectId: z.string().trim().uuid('projectId must be a project id.').optional(),
 })
+
+/**
+ * What a row is about, from the record's own fields: the source that reports
+ * into it (`source.kind`), or the ticket or document a work thread is for.
+ * The project's id comes only when the reader may open it.
+ */
+const describeAbout = (record: AgentConversationRecord): string | null => {
+  if (record.source) {
+    const project = record.source.projectId ? ` projectId=${record.source.projectId}` : ''
+    return `reports: ${CONVERSATION_SOURCE_LABELS[record.source.kind]}${project}`
+  }
+  if (record.ticket) return `ticket work taskId=${record.ticket.taskId}`
+  if (record.document) return 'document review'
+  return null
+}
+
+/**
+ * A row titled by its bound project's name carries that name into the run:
+ * the project joins what the run consumed, so a reply that repeats it reaches
+ * only people who may open the project.
+ */
+export const recordProjectNameRead = (
+  context: BuiltinToolRuntimeContext,
+  record: Pick<AgentConversationRecord, 'titleFrom' | 'source'>,
+): void => {
+  const projectId = record.titleFrom === 'projectName' ? record.source?.projectId : undefined
+  if (projectId) context.consumedSources?.add({ scopeType: 'project', scopeId: projectId })
+}
+
+/**
+ * The title text stored in another room's message names no project: a row
+ * titled by its project's name is called by its source's neutral label there.
+ */
+export const neutralTitle = (record: Pick<AgentConversationRecord, 'title' | 'titleFrom' | 'source'>): string =>
+  record.titleFrom === 'projectName' && record.source ? CONVERSATION_SOURCE_LABELS[record.source.kind] : record.title
 
 const ConversationReferenceInputSchema = z.object({
   // UUID-guarded here rather than in the handler: a malformed id reaching a
@@ -59,6 +100,11 @@ export const runAgentConversationsListTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = AgentConversationsListInputSchema.parse(input)
+  const filter = AgentConversationListFilterSchema.parse({
+    ...(args.bound ? { bound: args.bound } : {}),
+    ...(args.work ? { work: args.work } : {}),
+    ...(args.projectId ? { projectId: args.projectId } : {}),
+  })
   const member = await resolveActingMember(context)
   const agent = args.agent ?? context.agentId
   const target = await resolveAddressableAgent(context, member, agent)
@@ -72,6 +118,8 @@ export const runAgentConversationsListTool = async (
     cursor: args.cursor,
     search: args.query,
     publicSearchOnly: Boolean(args.query?.trim()),
+    filter,
+    isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
     teamId: member.teamId,
     userId: member.userId,
@@ -83,14 +131,20 @@ export const runAgentConversationsListTool = async (
   const privateChannels = await recordStructuralConversationDirectoryRead(
     context, page.data.map((record) => record.channel.id),
   )
+  let omitted = false
   const lines = page.data.map((record) => {
-    const name = privateChannels.has(record.channel.id)
-      ? 'Private conversation'
-      : `${record.title} · ${describeRoom(record.channel)}`
-    return `- ${name} · ${describeStatus(record)}`
+    // A row of another private room keeps its redaction: neither its name nor
+    // what it is about. The room this run is in is already this run's audience,
+    // so its own rows read in full (its provenance is still recorded above).
+    const isPrivate = privateChannels.has(record.channel.id) && record.channel.id !== context.channel.id
+    if (isPrivate) omitted = true
+    const name = isPrivate ? 'Private conversation' : `${record.title} · ${describeRoom(record.channel)}`
+    const about = isPrivate ? null : describeAbout(record)
+    if (!isPrivate) recordProjectNameRead(context, record)
+    return `- ${name} · ${describeStatus(record)}${about ? ` · ${about}` : ''}`
       + ` · threadId=${record.id} channelId=${record.channel.id}`
   })
-  const privateHint = privateChannels.size > 0
+  const privateHint = omitted
     ? 'Private titles are omitted. Read a conversation to inspect its contents.' : null
   const searchHint = args.query?.trim() ? 'Search covers public conversations only.' : null
   return {
@@ -123,7 +177,10 @@ export const runConversationReferenceTool = async (
     agentId: string
     channelId: string
     threadId: string
+    /** What this run is told the conversation is called. */
     title: string
+    /** What the posted message says it is called: never a project's name. */
+    storedTitle: string
   }
   if (actingUserId) {
     // The acting person's own visibility, through the one predicate every
@@ -142,11 +199,13 @@ export const runConversationReferenceTool = async (
         + 'you can reach and take the thread id from there.',
       )
     }
+    recordProjectNameRead(context, record)
     reference = {
       agentId: record.agentId,
       channelId: record.channel.id,
       threadId: record.id,
       title: record.title,
+      storedTitle: neutralTitle(record),
     }
   } else {
     // No person asking, so there is no visibility to borrow. The run is bounded
@@ -185,19 +244,47 @@ export const runConversationReferenceTool = async (
       channelId: thread.channel.id,
       threadId: thread.id,
       title: thread.title?.trim() || thread.channel.label,
+      storedTitle: thread.title?.trim() || thread.channel.label,
     }
   }
 
-  const content = args.note ?? `Here is the conversation: "${reference.title}".`
+  await postConversationCard(context, runContext, {
+    agentId: reference.agentId,
+    channelId: reference.channelId,
+    content: args.note ?? `Here is the conversation: "${reference.storedTitle}".`,
+    threadId: reference.threadId,
+  })
+
+  return {
+    inputSummary: `conversation=${args.conversation}`,
+    outputPreview: [
+      `Posted a live card for "${reference.title}" (thread=${reference.threadId}).`,
+      'It reads its own status every time somebody looks, so do not restate it.',
+    ].join('\n'),
+    toolName: 'conversation_reference',
+  }
+}
+
+/**
+ * Post the live card for a conversation into the run's own chat, as the run's
+ * reply (under its reply root when it has one), and announce it. `id` is
+ * given by a caller whose request names it, so the card is posted once.
+ */
+export const postConversationCard = async (
+  context: BuiltinToolRuntimeContext,
+  runContext: NonNullable<BuiltinToolRuntimeContext['runContext']>,
+  card: { agentId: string; channelId: string; threadId: string; content: string; id?: string },
+): Promise<void> => {
   const message = await createAgentMessage(context.prisma, runContext, {
+    ...(card.id ? { id: card.id } : {}),
     agentId: context.agentId,
-    content,
+    content: card.content,
     metadata: {
       conversationRef: ConversationRefMetadataSchema.parse({
-        agentId: reference.agentId,
-        channelId: reference.channelId,
+        agentId: card.agentId,
+        channelId: card.channelId,
         schemaVersion: CONVERSATION_REF_SCHEMA_VERSION,
-        threadId: reference.threadId,
+        threadId: card.threadId,
       }),
     } as Prisma.InputJsonValue,
     role: 'assistant',
@@ -217,13 +304,4 @@ export const runConversationReferenceTool = async (
     ...(message.basis.length > 0 ? { restricted: true } : {}),
     ...(reply ? { reply } : {}),
   })
-
-  return {
-    inputSummary: `conversation=${args.conversation}`,
-    outputPreview: [
-      `Posted a live card for "${reference.title}" (thread=${reference.threadId}).`,
-      'It reads its own status every time somebody looks, so do not restate it.',
-    ].join('\n'),
-    toolName: 'conversation_reference',
-  }
 }

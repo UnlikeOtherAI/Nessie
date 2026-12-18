@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { assertRunAdmission } from '@nessie/db'
 import { QueueRetryAfterError } from '@nessie/runtime'
 import type { GoalBudgetState } from '@nessie/team-admin'
 
@@ -218,6 +219,7 @@ runDatabaseTest('a re-claimed run resumes in place: no repeated inference, no re
   const response = holdPostToolResponse(harnessed)
 
   try {
+    await assertRunAdmission(pipeline.prisma, seeded.payload)
     // Execution 1 — the tool has really run and the next provider response
     // is outstanding. A drain may hand back the lease, but not its liability.
     const abort = new AbortController()
@@ -293,6 +295,7 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
   const response = holdPostToolResponse(harnessed)
 
   try {
+    await assertRunAdmission(pipeline.prisma, seeded.payload)
     // The real `PgQueueProvider` claim/settle machinery, so the nack is the
     // queue's own — but on a topic of this test's own, never `run.execute`.
     // A subscriber claims the globally oldest job on its topic, so a shared
@@ -373,6 +376,7 @@ runDatabaseTest('a lost post-drain provider receipt keeps its liability and the 
   const firstRequests = turnRequests(harnessed, 0)
   const abort = new AbortController()
   try {
+    await assertRunAdmission(harnessed.pipeline.prisma, seeded.payload)
     const drain = response.entered.then(() => abort.abort())
     await assert.rejects(() => harnessed.runJob.executeRunJob(harnessed.pipeline.deps, seeded.payload,
       { attempt: 1, maxAttempts: 4 }, { signal: abort.signal }),

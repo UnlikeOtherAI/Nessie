@@ -5,6 +5,7 @@ import { formatChannelRef } from './pa-tools/tool-output.js'
 import { getChannelSlug, getScopedChannelSlug, parseScopedChannelTarget, toChannelSlug } from './channel-slugs.js'
 import { resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
+import type { TriggerConversationChoice } from '@nessie/schemas'
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 // The run's team first (`resolveRunTeamId`): a public channel is public
@@ -29,7 +30,8 @@ const visibleChannelWhere = (
 type ResolvedTarget = {
   channelId: string
   label: string
-  threadId: string
+  /** Null for a named room: its General, made only once the task is written (`ensureDefaultThread`). */
+  threadId: string | null
 }
 
 type ChannelTargetRow = ChannelReferenceSource & {
@@ -99,9 +101,12 @@ const resolveNamedChannelTarget = async (
 }
 
 /**
- * Resolve where the scheduled task should report. Defaults to the conversation
- * the tool was called in; otherwise looks up a channel by id or label that the
- * requesting user can see, and uses its default (oldest) thread.
+ * Resolve where the scheduled task is set up: the conversation the tool was
+ * called in, or a channel by id or label that the requesting user can see,
+ * at its General thread, as the trigger editor does — resolved in the
+ * transaction that writes the task, so a refused task creates no thread. Whether it then reports
+ * into a conversation of its own is the chokepoint's
+ * (`placeTriggerConversation`); nothing here picks another thread.
  */
 export const resolveScheduleTarget = async (
   context: BuiltinToolRuntimeContext,
@@ -135,15 +140,23 @@ export const resolveScheduleTarget = async (
     )
   }
 
-  const thread = await context.prisma.thread.findFirst({
-    where: { channelId: channel.id },
-    orderBy: { createdAt: 'asc' },
-    select: { id: true },
-  })
-  if (!thread) {
-    throw new Error(`Channel "${channel.label}" has no thread to post into yet.`)
-  }
+  return { channelId: channel.id, label: `#${qualifiedChannelLabel(channel)}`, threadId: null }
+}
 
-  return { channelId: channel.id, label: `#${qualifiedChannelLabel(channel)}`, threadId: thread.id }
+/** The receipt's "reporting into …": a conversation of its own is named, and said not to see this chat. */
+export const describeScheduleDestination = (
+  target: { label: string; threadId: string },
+  placed: { threadId: string | null; created: boolean },
+  asked: { conversation: TriggerConversationChoice; oneOff: boolean },
+): string => {
+  if (placed.created && placed.threadId && placed.threadId !== target.threadId) {
+    return `a conversation of its own (threadId=${placed.threadId}), set up from ${target.label}. `
+      + 'Its runs do not see this chat, so its instructions must stand alone'
+  }
+  // Asked for a conversation of its own, a one-off still answers where it was
+  // asked; the receipt says so rather than leaving the request unanswered.
+  return asked.conversation === 'own' && asked.oneOff
+    ? `${target.label}. A one-off returns to this chat; only a repeating schedule gets a conversation of its own`
+    : target.label
 }
 

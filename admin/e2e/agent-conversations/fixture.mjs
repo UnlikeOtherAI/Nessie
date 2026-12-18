@@ -270,11 +270,11 @@ export const waitForRun = async (pipeline, { agentId, threadId, timeoutMs = 60_0
  * this one is about where the threads land in a conversation list and who may
  * write in them.
  */
-export const seedTicketThreads = async (
-  prisma,
-  fixture,
-  { cancelTicketWorkReminder, ensureTicketWorkThread, ticketWorkThreadTitle, writeTicketWorkThreadRow },
-) => {
+export const seedTicketThreads = async (prisma, fixture) => {
+  const { ensureTicketWorkThread, ticketWorkThreadTitle } =
+    await import('../../../packages/team-admin/src/ticket-work-thread.ts')
+  const { writeTicketWorkThreadRow } = await import('../../../worker/src/control/ticket-work-run.ts')
+  const { cancelTicketWorkReminder } = await import('../../../packages/team-admin/src/agent-reminders.ts')
   const { scope } = fixture
   const board = await prisma.board.create({
     data: { name: 'Engineering', organizationId: scope.organizationId, position: 9, projectId: scope.projectId },
@@ -335,8 +335,8 @@ export const seedTicketThreads = async (
     taskId: tickets[0].task.id, reminderId: reminder.id, byUserId: fixture.owner.id,
   })
 
-  // Reads the public room and is in it, so the room's composer is theirs —
-  // but is not a member of the project, so its boards are not theirs to edit.
+  // Reads the room as a member of its team and channel. Keep the visitor off
+  // the project so they can read the work thread without editing its board.
   const visitor = await prisma.user.create({
     data: { displayName: 'Cleo Visitor', email: `agent-conversations-visitor-${Date.now()}@example.test` },
   })
@@ -352,6 +352,9 @@ export const seedTicketThreads = async (
     }),
     prisma.organizationMember.create({
       data: { organizationId: scope.organizationId, role: MemberRole.member, userId: visitor.id },
+    }),
+    prisma.teamMember.create({
+      data: { teamId: scope.teamId, role: MemberRole.member, userId: visitor.id },
     }),
     prisma.channelMember.create({
       data: { channelId: fixture.publicRoom.id, role: MemberRole.member, userId: visitor.id },

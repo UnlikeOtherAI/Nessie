@@ -4,9 +4,10 @@
     "title": "Hvar þetta er",
     "items": [
       "<strong>Spurðu í samtalinu.</strong> Segðu umboðsmanni hvað hann á að gera og hvenær — „alla mánudaga klukkan 8:00, taktu saman verkmiðana frá síðustu viku“ — og hann vistar tímaáætlunina sjálfur.",
-      "Síða umboðsmanns → <strong>Kveikjur</strong>: allt sem vekur þennan umboðsmann, og tímaáætlanir sem hafa þegar keyrt einu sinni birtast undir <strong>Lokið</strong>. <strong>Spyrja … um nýja tímaáætlun</strong> opnar samtalið þitt við umboðsmanninn, sem getur sjálfur sett upp tímaáætlun; <strong>Bæta við kveikju sjálfur</strong> opnar eyðublaðið fyrir hvaða tegund kveikju sem er.",
+      "Síða umboðsmanns → <strong>Kveikjur</strong>: það sem vekur þennan umboðsmann. Eigandi eða stjórnandi fyrirtækisins sér kveikjur teymisins á honum og sínar eigin einkakveikjur; aðrir sjá kveikjurnar sem þeir settu upp í eigin samtölum við hann. Tímaáætlanir sem hafa þegar keyrt einu sinni birtast undir <strong>Lokið</strong>. <strong>Spyrja … um nýja tímaáætlun</strong> opnar samtalið þitt við umboðsmanninn, sem getur sjálfur sett upp tímaáætlun. Eigandi eða stjórnandi fyrirtækisins fær líka <strong>Bæta við kveikju sjálfur</strong>, sem opnar eyðublaðið fyrir hvaða tegund kveikju sem er.",
       "<strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Tímaáætlanir og kveikjur</strong> — kveikjur sem þú hefur aðgang að, með síum eftir umboðsmanni, verkefni, gerð og stöðu.",
-      "Samtalið þitt við <strong>Persónulega aðstoðarmanninn</strong> → <strong>Kveikjur</strong>: kveikjurnar sem þú setur upp fyrir þinn eigin aðstoðarmann. Aðeins þú sérð þær.",
+      "Samtal við <strong>Persónulega aðstoðarmanninn</strong> þinn, annað en aðalsamtal hans → <strong>Kveikjur</strong>: kveikjurnar sem þú settir upp og birta þar. Aðeins þú sérð þær.",
+      "Þegar aðeins þú og umboðsmaður eigið í hlut skaltu opna hvaða samtal sem er, annað en aðalsamtal umboðsmannsins, og velja <strong>Kveikjur</strong> til að sjá kveikjurnar sem birta þar. Allt annað sem birtir þar er undir <strong>Birtir líka hér</strong>.",
       "Í rás skaltu opna <strong>Details</strong> → <strong>Automations</strong> til að sjá hvað hefur verið sett upp fyrir rásina.",
       "Stillingar dálks á verkefnaborði, skjalamappa og tölvupóststillingar pósthólfs bjóða upp á þær kveikjur sem eiga heima þar: breyting á verkmiða, breyting á skjali og tölvupóstur móttekinn."
     ]
@@ -15,7 +16,7 @@
     "title": "Áður en þú byrjar",
     "items": [
       "Kveikju á sameiginlegum umboðsmanni setur upp og breytir eigandi eða stjórnandi fyrirtækisins. Hver sem er getur beðið umboðsmann í samtali um að skipuleggja eitthvað fyrir sig.",
-      "Umboðsmaðurinn verður að vera þegar í rásinni sem kveikja birtir í. Kveikjur fyrir verkmiða og skjöl birta í opinberri verkefnisrás, þannig að allir sem geta lesið verkið geta lesið þráð umboðsmannsins um það."
+      "Umboðsmaðurinn verður að vera þegar í rásinni sem kveikja birtir í. Vinna sameiginlegs umboðsmanns við verkmiða og yfirferð skjala fer fram í opinberri verkefnisrás, þannig að allir sem geta lesið verkið geta lesið þráð umboðsmannsins um það. Vinna einkaumboðsmanns við verkmiða helst í samtali eigandans við hann."
     ]
   },
   "types": {
@@ -25,7 +26,7 @@
       "<strong>Bil</strong> — á x mínútna fresti, frá fyrstu keyrslu sem þú velur, og má hafa <strong>Hætta eftir</strong> tímamark.",
       "<strong>Atburður</strong> — þegar eitthvað gerist í Nessie, til dæmis þegar verkmiði breytir stöðu, vinnuflæði lýkur, ný athugasemd berst á Facebook-síðu eða Instagram-reikningi teymisins, eða móttakendur opna fréttabréf.",
       "<strong>Vefkrókur</strong> — þegar önnur þjónusta kallar á Nessie með eigin lykli þessarar kveikju. Veldu ótraust inntak til að flokka gögn án þess að ræsa aðstoðarmanninn. Grunsamleg gögn bíða yfirferðar. Þú getur vistað flokk og tilvísun í DeepCRM og það getur sett sjálfvirkar aðgerðir í gang.",
-      "<strong>Breyting á verkmiða</strong> — þegar einhver úthlutar verkmiða til umboðsmannsins eða færir hann í dálk þar sem vinna hefst. Hver verkmiði fær sinn eigin vinnuþráð og umboðsmaðurinn sendir viðkomandi spjald <strong>Vinna hafin</strong> í samtali þeirra við hann.",
+      "<strong>Breyting á verkmiða</strong> — þegar einhver úthlutar verkmiða til umboðsmannsins eða færir hann í dálk þar sem vinna hefst. Hver verkmiði fær sinn eigin vinnuþráð. Spjaldið <strong>Vinna hafin</strong> og fréttir af honum fara í samtal á hvert verkefni: samtal eigandans hjá einkaumboðsmanni, eða samtal þess sem hóf vinnuna hjá sameiginlegum umboðsmanni.",
       "<strong>Breyting á skjali</strong> — eftir að einhver vistar verkefnaskjal sem umboðsmaðurinn fylgist með. Hann yfirfer breytinguna í þræði.",
       "<strong>Tölvupóstur móttekinn</strong> — þegar póstur berst í pósthólf: <strong>Yfirfara tölvupóst</strong>, <strong>Undirbúa svar</strong> eða <strong>Svara sjálfkrafa</strong>.",
       "<strong>Handvirk</strong> — aðeins þegar einhver ýtir á <strong>Keyra núna</strong>."
@@ -47,12 +48,13 @@
   "schedule": {
     "title": "Settu umboðsmann á tímaáætlun",
     "steps": [
-      "Opnaðu síðu umboðsmannsins → <strong>Kveikjur</strong> → <strong>Bæta við kveikju sjálfur</strong>. Til að láta umboðsmanninn setja hana upp í staðinn, sjá <strong>Skipuleggja úr samtali</strong> hér að neðan.",
+      "Eigandi eða stjórnandi fyrirtækisins opnar síðu umboðsmannsins → <strong>Kveikjur</strong> → <strong>Bæta við kveikju sjálfur</strong>. Hver sem er getur í staðinn látið umboðsmanninn setja hana upp: sjá <strong>Skipuleggðu úr samtali</strong> hér að neðan.",
       "Gefðu henni <strong>Heiti kveikju</strong>, til dæmis „Morgunathugun á afhendingu“, og veldu <strong>Tegund kveikju</strong> <strong>Tímaáætlun</strong>.",
-      "Athugaðu <strong>Umboðsmann</strong> og veldu <strong>Rás</strong> sem hann birtir í.",
+      "Athugaðu nafn umboðsmannsins efst á eyðublaðinu og veldu <strong>Rás</strong> sem hann birtir í.",
       "Undir <strong>Háttur tímaáætlunar</strong> velurðu <strong>Einu sinni</strong> og tíma undir <strong>Keyra klukkan</strong>, eða <strong>Cron</strong> fyrir endurtekna áætlun.",
       "Fyrir endurtekna áætlun velurðu eitt undir <strong>Endurtekning</strong> — <strong>Á klukkustund</strong>, <strong>Daglega 9:00</strong>, <strong>Virka daga 9:00</strong>, <strong>Vikulega mánudag 9:00</strong> eða <strong>Mánaðarlega 1. 9:00</strong> — og athugar <strong>Tímabelti</strong>. <strong>Ítarlegt</strong> tekur hvaða aðra tímasetningu sem er. Línan undir valkostunum segir til um hvenær keyrt er.",
       "Fyrir athugun sem finnur yfirleitt ekkert skaltu kveikja á <strong>Sameina rólegar keyrslur í eina stöðuskilaboð</strong>: keyrsla án nýrra upplýsinga breytir síðustu skilaboðunum í stað þess að bæta við nýjum.",
+      "Ef tímaáætlunin endurtekur sig og þú valdir staðinn þar sem aðeins þú og umboðsmaðurinn eigið í hlut, fær hún eigið samtal þar og eyðublaðið segir <strong>Uppfærslur samkvæmt tímaáætlun birtast í sérstöku samtali.</strong> Ef eyðublaðið er opnað af flipanum <strong>Kveikjur</strong> í öðru samtali en aðalsamtali umboðsmannsins býður það líka <strong>Birta frekar í þessu samtali</strong>.",
       "Ýttu á <strong>Búa til kveikju</strong>."
     ],
     "instructions": "Í hvert skipti sem hann vaknar vinnur umboðsmaðurinn samkvæmt eigin fyrirmælum. Segðu í þeim hvað áætluð keyrsla á að gera, eða biddu umboðsmanninn í samtali, sem vistar verkefnið ásamt tímaáætluninni. Opnaðu einkavikuáætlunina og kveiktu á talningu dagatalsviðburða til að birta fjölda viðburða í persónulega dagatalinu þínu sem hófust á síðustu 168 klukkustundum. Slökktu til að stöðva nýjar færslur. Eldri tölur verða áfram á valinni rás. Veldu varða rás. Ef Nessie missir alveg af vikulegri talningu og næsti áætlaði tími rennur upp sleppir Nessie talningunni sem féll niður. Nessie birtir fjöldann fyrir hverja viku aðeins einu sinni. Þegar keyrslur fulltrúa endurtaka sig á föstum tímum sleppir Nessie keyrslu sem féll alveg niður þegar næsti tími rennur upp. Verk sem þegar bíða í biðröð geta enn keyrt ef aðgangur er áfram heimill. Ef þú slekkur á vikulegu talningunni meðan Nessie undirbýr hana sleppir Nessie talningunni ef breytingin tekur gildi fyrir birtingu. Til að kveikja eða slökkva á birtingu vikulegs fjölda dagatalsviðburða skaltu opna: Síða umboðsmanns → Kveikjur.",
@@ -74,8 +76,9 @@
     "title": "Skipuleggðu úr samtali",
     "items": [
       "Biddu hvaða umboðsmann sem er um að gera eitthvað síðar eða endurtekið. Hann les tíma í tímabeltinu þínu, sem þú stillir undir <strong>Stillingarnar þínar</strong> → <strong>Prófíll</strong>.",
-      "Fyrir áminningu eða teymisathugasemd skaltu gefa upp nákvæman texta, áfangastað, tíma og tímabelti. Til dæmis skaltu biðja hann um að birta „Please send your updates“ hér alla föstudaga klukkan 15:00 Europe/London. Allir í sameiginlegri rás fá sömu færslu á sama tíma.",
-      "Spyrðu „what have you scheduled?“ til að skoða vistaðan texta og næstu sendingu. Tímaáætlanirnar birtast líka undir kveikjum umboðsmannsins. Til að breyta orðalagi nákvæmra skilaboða skaltu biðja umboðsmanninn að hætta við þau og vista afleysinguna."
+      "Þegar aðeins þú og umboðsmaður eigið í hlut fær tímaáætlun sem endurtekur sig eigið samtal undir <strong>Í gangi</strong>. Segðu „birtu það hér“ til að halda henni þar sem þú baðst um hana. Stök áminning kemur aftur í spjallið þar sem þú baðst um hana.",
+      "Fyrir áminningu eða teymisathugasemd skaltu gefa upp nákvæman texta, áfangastað, tíma og tímabelti. Til dæmis skaltu biðja hann um að birta „Vinsamlegast sendið uppfærslurnar ykkar“ hér alla föstudaga klukkan 15:00 Europe/London. Allir í sameiginlegri rás fá sömu færslu á sama tíma.",
+      "Spyrðu „Hvað hefur þú tímasett?“ til að skoða vistaðan texta og næstu sendingu. Tímaáætlanirnar birtast líka undir kveikjum umboðsmannsins. Til að breyta orðalagi nákvæmra skilaboða skaltu biðja umboðsmanninn að hætta við þau og vista afleysinguna."
     ]
   },
   "watches": {
@@ -83,12 +86,12 @@
     "steps": [
       "Í samtali þínu við <strong>Persónulega aðstoðarmanninn</strong> skaltu biðja hann um að láta þig vita þegar eitthvað berst. Til dæmis: „Láttu mig vita þegar Montage svarar um DDR5-sýnishornin og þýddu það á ensku.“",
       "Segðu frá hverjum það kemur eða hvaða þræði það svarar. Aðstoðarmaðurinn finnur út vistfangið, heilt lén eins og @montage-tech.cn, tölvupóstþráðinn eða Slack-rásina. Ef þú ert með fleiri en einn reikning spyr hann hvaða reikning eigi að fylgjast með.",
-      "Aðstoðarmaðurinn staðfestir eftirlitið og tengir á það. Þegar samsvarandi tölvupóstur eða Slack-skilaboð berast vaknar hann í sama samtali, les skilaboðin og gerir það sem þú baðst um. Ef skilaboðin reynast ekki vera það sem þú beiðst eftir segir hann ekkert og heldur áfram að fylgjast með."
+      "Aðstoðarmaðurinn staðfestir eftirlitið og tengir á það. Þegar samsvarandi tölvupóstur eða Slack-skilaboð berast vaknar hann, les skilaboðin og gerir það sem þú baðst um. Ef skilaboðin reynast ekki vera það sem þú beiðst eftir segir hann ekkert og heldur áfram að fylgjast með."
     ],
     "items": [
       "<strong>Hvað hann getur fylgst með</strong> — Gmail-, Outlook- og IMAP-reikningana og Slack sem þú tengdir undir <strong>Tengdir reikningar</strong>. Nessie-rými og þjónusturásir viðskiptavina er ekki hægt að fylgjast með enn sem komið er.",
       "<strong>Önnur skilaboð kosta ekkert</strong> — Nessie ber reikninginn, þráðinn og sendandann saman sjálft. Aðstoðarmaðurinn keyrir aðeins þegar samsvarandi skilaboð berast.",
-      "<strong>Hvenær það endar</strong> — eftir að aðstoðarmaðurinn hefur sagt þér frá skilaboðunum sem þú beiðst eftir, nema þú biðjir um að láta þig vita af hverjum og einum. Það endar einnig eftir 30 daga, eða eftir þann tíma sem þú gefur, allt að 90 dögum. Ef ekkert barst lætur aðstoðarmaðurinn þig vita.",
+      "<strong>Hvenær það endar</strong> — eftir að aðstoðarmaðurinn hefur sagt þér frá skilaboðunum sem þú beiðst eftir, nema þú biðjir um að láta þig vita af hverjum og einum. Það endar einnig eftir 30 daga, eða eftir þann tíma sem þú gefur, allt að 90 dögum. Ef ekkert barst lætur aðstoðarmaðurinn þig vita. Eftirlit sem lætur þig vita af hverjum skilaboðum fær eigið samtal undir <strong>Í gangi</strong>.",
       "<strong>Bíður</strong>, <strong>Komið</strong>, <strong>Lokið</strong> — staða eftirlits á kveikjusíðunni þess og á flipanum <strong>Kveikjur</strong> hjá aðstoðarmanninum. Spurðu aðstoðarmanninn hvað hann fylgist með, eða biddu hann um að hætta eftirliti.",
       "Ef aðstoðarmaðurinn les nú þegar pósthólf reiknings fyrir þig heyrir hann af hverjum nýjum tölvupósti þar, þannig að hann setur ekki upp sérstakt eftirlit á þeim reikningi."
     ]
@@ -141,8 +144,9 @@
     "title": "Gott að vita",
     "items": [
       "Áætluð keyrsla skilar aðeins frávikum. Þegar ekkert nýtt er að finna getur umboðsmaðurinn lokið án þess að birta neitt.",
-      "Kveikjur á Persónulega aðstoðarmanninum þínum eru einungis þínar og birtast aðeins í þínu eigin samtali við hann.",
-      "Innbyggðir umboðsmenn eiga engar kveikjur sjálfir; biddu Persónulega aðstoðarmanninn þinn eða einn af þínum umboðsmönnum um þær.",
+      "Kveikjur á Persónulega aðstoðarmanninum þínum eru einungis þínar. Þær birtast í þínu eigin samtali við hann, nema þú biðjir hann að tímasetja verk eða skilaboð fyrir rás sem þú ert í.",
+      "Síða kveikju tengir undir <strong>Áfangastaður</strong> í samtalið sem hún birtir í, nema það sé aðalsamtal umboðsmannsins eða samtal sem þú getur ekki opnað. Ef það samtal er undir <strong>Í gangi</strong> skaltu nota <strong>Færa uppfærslur í nýtt samtal</strong> í valmynd þess; til að færa eina rútínu, eða staka áminningu, skaltu segja umboðsmanninum það. Sjá <conversations>að vinna með umboðsmanni</conversations>.",
+      "Fyrir utan Persónulega aðstoðarmanninn þinn taka innbyggðir umboðsmenn ekki við kveikjum af eyðublaðinu. Þú getur samt beðið innbyggðan umboðsmann í samtali um að tímasetja vinnu: til dæmis beðið Mælaborðshönnuðinn að uppfæra mælaborð samkvæmt tímaáætlun. Fyrir webhook, atburð eða aðra tegund kveikju skaltu nota Persónulega aðstoðarmanninn þinn eða einn af þínum eigin umboðsmönnum.",
       "Vinnuflæði og hópkeyrslur eru til hliðar við kveikjur undir <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>. Keyrðu verkflæðið í ritlinum til að uppfæra sýnishorn af niðurstöðum skrefanna fyrir valið teymi. Opnaðu lotuverk í teyminu þar sem þú bjóst það til. Verkflæðisskráin telur þær uppsetningar sem þú sérð í valda teyminu.",
       "Þegar verkflæði kemur að lokuðu skrefi bíður það. Stjórnandi getur opnað keyrsluna og opnað skrefið eða sleppt því. Ef keyrslan er afturkölluð hefjast skrefin sem bíða ekki.",
       "Ef atburður ræsir verkflæði með skrefi sem einstaklingur þarf að ræsa fyrir fulltrúa, mistekst keyrslan. Opnaðu keyrsluna til að sjá ástæðuna. Ræstu nýja keyrslu handvirkt með þínum eigin heimildum.",

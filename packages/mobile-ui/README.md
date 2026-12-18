@@ -37,6 +37,11 @@ The rules for using and changing it in Nessie are in
 
 Swift, in `Package.swift` or Xcode: add this folder as a local package and depend on `NessieUI`.
 
+For CocoaPods, point the local `NessieUI` pod at this folder. The static pod compiles the same
+Swift sources as the library target for iOS 17 and leaves out the gallery. In a React Native
+host that declares the pod manually, disable iOS autolinking for `@nessie/mobile-ui` in
+`react-native.config.js` so CocoaPods sees one source for the pod.
+
 ```swift
 import NessieUI
 
@@ -114,6 +119,26 @@ function TicketsScreen() {
 A host with its own colours builds a theme from CSS strings: `NessiePalette.applying(_:)` in Swift
 and in Kotlin, `applyPalette` in TypeScript. Every word a person reads is passed in already
 translated; the few words components say themselves come from `NessieStrings`.
+
+### Conversations
+
+Use `NessieConversationRow` for each chat. Pair `sourceIcon` with a translated `sourceLabel`
+or omit both. Pass the latest message or progress as `preview` and the current state as either
+`runningLabel` or `failedLabel`. Pass `unreadCount` and a translated `unreadLabel` with the full
+count. A screen reader should announce “124 unread” even when the badge shows “99+”.
+
+Use `NessieMessageRow` for the transcript. The host can supply an authenticated portrait,
+an `onAuthor` action and a `trailing` control in place of the default menu. Keep the message
+body, including cards and attachments, in the content slot. To show reactions before the
+reply link, put `NessieReactionChip` and `NessieReplySummary` there in that order. Pass the
+translated reaction label and disable the chip while the change is pending. The reply
+summary accepts a participant view in place of initials and a translated full unread count.
+Use `NessieTranscriptDivider` at the day and unread boundaries determined by the host.
+
+The `conversation` gallery page shows three selectable rows. Check that one tap moves the
+highlight and that a screen reader announces the selected row as a single button. The last
+`NessieComposer` on that page shows a send in progress. With `isBusy` set, the draft stays
+visible and read-only. The host owns the draft and decides when to clear it.
 
 ## See it
 

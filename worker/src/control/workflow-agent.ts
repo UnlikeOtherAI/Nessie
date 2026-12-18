@@ -5,6 +5,7 @@ import { consumeActorHumanAuthority, insertMessageBasis, isAgentAccessibleToActo
 import { workflowModelContext, resolveAgentConversation, workflowPredicate, workflowViewer } from '@nessie/team-admin'
 import { resolveWorkflowModels, type WorkflowCursor, type AuthorizedActionContext, type WorkflowNodeResult, type WorkflowNodeV2 } from '@nessie/schemas'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
+import { workflowReportConversation } from './agent-dm-report-conversation.js'
 
 type Input = {
   db: PrismaClient
@@ -46,16 +47,13 @@ export async function dispatchWorkflowAgent(input: Input): Promise<WorkflowNodeR
   return db.$transaction(async (tx): Promise<WorkflowNodeResult> => {
     const home = await resolveAgentConversation(tx, { organizationId, teamId, onBehalfOfUserId: userId, agentId })
     if (!home) return { state: 'failed', outcome: 'agent_unavailable' }
-    const { channelId, threadId } = home
-    const channel = await tx.channel.findFirst({
-      where: { id: channelId, organizationId, archivedAt: null, deletedAt: null, type: 'dm',
-        agentBindings: { some: { agentId }, every: { agentId } }, members: { some: { userId }, every: { userId } } },
-      select: { projectId: true },
-    })
-    if (!channel) return { state: 'failed', outcome: 'private_destination_required' }
-    const busy = await isThreadRunSlotBusy(tx, { threadId, agentId })
+    // This step's kickoff and run have ids derived from the step: an earlier
+    // attempt's are found in the person's DM with the agent before asking
+    // where to report, so a retry after a move finishes in the conversation it
+    // started in and posts nothing twice. One elsewhere is not this step's home.
+    const inHome = { channelId: home.channelId }
     const prior = await tx.run.findFirst({
-      where: { agentId, threadId, triggerMessageId: messageId },
+      where: { agentId, triggerMessageId: messageId, thread: inHome },
       select: { id: true, status: true, outcomeModel: true },
     })
     if (prior) {
@@ -64,17 +62,33 @@ export async function dispatchWorkflowAgent(input: Input): Promise<WorkflowNodeR
       if (prior.status === 'failed' || prior.status === 'cancelled') return { state: 'failed', outcome: prior.status, output }
       return { state: 'waiting', outcome: 'agent_running', output }
     }
-    if (busy) return { state: 'waiting', outcome: 'agent_busy' }
-    await tx.message.create({ data: { id: messageId, threadId, role: 'system', content: input.prompt } })
-    await insertMessageBasis(tx, { messageId, organizationId, basis: [{ scopeType: 'user', scopeId: userId },
-      ...input.projectIds.map(scopeId => ({ scopeId, scopeType: 'project' as const }))] })
+    const receipt = await tx.message.findUnique({ where: { id: messageId },
+      select: { threadId: true, thread: { select: { channelId: true } } } })
+    if (receipt && receipt.thread.channelId !== home.channelId) {
+      return { state: 'failed', outcome: 'private_destination_required' }
+    }
+    const { channelId, threadId } = receipt ? { channelId: home.channelId, threadId: receipt.threadId }
+      : await workflowReportConversation(tx, { home, agentId, userId, workflowRunId: input.workflow.runId })
+    const channel = await tx.channel.findFirst({
+      where: { id: channelId, organizationId, archivedAt: null, deletedAt: null, type: 'dm',
+        agentBindings: { some: { agentId }, every: { agentId } }, members: { some: { userId }, every: { userId } } },
+      select: { projectId: true },
+    })
+    if (!channel) return { state: 'failed', outcome: 'private_destination_required' }
+    if (await isThreadRunSlotBusy(tx, { threadId, agentId })) return { state: 'waiting', outcome: 'agent_busy' }
+    if (!receipt) {
+      await tx.message.create({ data: { id: messageId, threadId, role: 'system', content: input.prompt } })
+      await insertMessageBasis(tx, { messageId, organizationId, basis: [{ scopeType: 'user', scopeId: userId },
+        ...input.projectIds.map(scopeId => ({ scopeId, scopeType: 'project' as const }))] })
+    }
     const actorContext = buildAgentActorContext({
       agentId, channelId, threadId, organizationId, teamId, projectId: channel.projectId,
       effectiveUserId: userId, source: 'workflow.agent', uoaIdentity: actor.actionContext.uoaIdentity,
       authorizerOrigin: actor.actionContext.authorizerOrigin,
     })
     const { runId } = await startAgentRun(tx, {
-      actorContext, agentId, channelId, messageId, organizationId, threadId, purpose: node.title, workflow: input.workflow,
+      actorContext, agentId, channelId, messageId, organizationId, threadId,
+      purpose: node.title, workflow: input.workflow,
     })
     return { state: 'waiting', outcome: 'agent_running', output: { runId } }
   })

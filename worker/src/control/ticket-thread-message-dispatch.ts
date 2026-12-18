@@ -1,6 +1,7 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
+  readTicketWorkSteerWorkId,
   TICKET_WORK_LIVE_STATUSES,
   TICKET_WORK_STEER_METADATA_KEY,
   TicketChangedStoredConfigSchema,
@@ -97,8 +98,13 @@ export const dispatchTicketThreadMessage = async (
       select: { id: true, agentId: true, config: true, targetChannelId: true, enabled: true, status: true },
     },
   } as const
-  const work = steer
-    ? await prisma.agentTicketWork.findFirst({
+  // A steer forwarded from a conversation names the record it was for: it
+  // wakes that record or nothing, so an answer for finished work never wakes a
+  // later restart of the ticket in the same thread.
+  const named = steer ? readTicketWorkSteerWorkId(message.metadata) : null
+  const work = !steer ? null : named
+    ? await prisma.agentTicketWork.findFirst({ where: { id: named, threadId: message.threadId }, select })
+    : await prisma.agentTicketWork.findFirst({
         where: { threadId: message.threadId, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
         select,
       })
@@ -107,7 +113,6 @@ export const dispatchTicketThreadMessage = async (
         orderBy: { startedAt: 'desc' },
         select,
       })
-    : null
   const trigger = work?.trigger
   if (!message?.userId || !work || !trigger?.agentId || (options.retry && options.retry.triggerId !== trigger.id)) {
     await settleStaleRetry(prisma, options.retry)

@@ -1,3 +1,6 @@
+import {
+  AgentCommunicationPageSchema, AgentConversationRecordSchema, AgentConversationSummarySchema,
+} from '@nessie/schemas'
 import { channels, createReadCacheFixtures, ids, sidebar } from '../read-cache/fixtures.mjs'
 
 const uuid = (n) => `22222222-2222-4222-8222-${String(n).padStart(12, '0')}`
@@ -13,7 +16,7 @@ export const createUnreadFixtures = (navigationStyle) => {
   const repliesLeft = () => rootIds.filter((id) => !replyRead.has(id)).length
   const conversations = () => conversationIds.map((id, index) => ({
     id, agentId: sidebar.agentId, title: index === 0 ? 'Unread conversation' : 'Unopened conversation',
-    titleIsDefault: false, isGeneral: false,
+    titleIsDefault: false, source: null, isGeneral: false,
     channel: { id: sidebar.dmId, label: 'CTO', type: 'dm', systemChannelType: null, projectName: null },
     startedByUserId: ids.user, lastActivityAt: at, lastMessagePreview: 'Latest answer',
     unreadCount: index === 0 && conversationRead ? 0 : 1,
@@ -37,7 +40,18 @@ export const createUnreadFixtures = (navigationStyle) => {
         type: 'dm', visibility: 'private', scope: undefined, lastMessageAt: at,
         unreadCount: conversationRead ? 1 : 2 },
     ])
-    if (path === `/api/v1/agents/${sidebar.agentId}/conversations`) return page(conversations())
+    // Nothing reports into either, so Ongoing (`bound=only`) is empty and both are chats.
+    const listed = url.searchParams.get('bound') === 'only' || url.searchParams.has('work') ? [] : conversations()
+    // Classic's own column reads the full records, Tree's menu the summaries.
+    if (path === `/api/v1/agents/${sidebar.agentId}/conversations`) {
+      return page(AgentConversationRecordSchema.array().parse(listed))
+    }
+    if (path === `/api/v1/agents/${sidebar.agentId}/communications`) {
+      return page(AgentCommunicationPageSchema.parse({ items: [] }))
+    }
+    if (path === `/api/v1/agents/${sidebar.agentId}/conversation-summaries`) {
+      return page(AgentConversationSummarySchema.array().parse(listed))
+    }
     for (const [index, id] of conversationIds.entries()) {
       if (path === `/api/v1/agents/threads/${id}/conversation`) return json(conversations()[index])
       if (path === `/api/v1/messaging/threads/${id}/messages`) return page([{

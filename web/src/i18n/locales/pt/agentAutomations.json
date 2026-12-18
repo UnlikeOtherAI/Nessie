@@ -4,9 +4,10 @@
     "title": "Onde o encontrar",
     "items": [
       "<strong>Pergunte na conversa.</strong> Diga a um agente o que deve fazer e quando — «todas as segundas às 8:00, resuma os tickets da semana passada» — e ele guarda o agendamento por si.",
-      "Página de um agente → <strong>Gatilhos</strong>: tudo o que acorda este agente, com os agendamentos de uma só vez já executados listados em <strong>Concluídos</strong>. <strong>Pedir … um novo agendamento</strong> abre a sua conversa com o agente, que pode configurar um agendamento sozinho; <strong>Adicionar gatilho manualmente</strong> abre o formulário para qualquer tipo de gatilho.",
+      "Página de um agente → <strong>Gatilhos</strong>: o que acorda este agente. Um proprietário ou administrador da organização vê os gatilhos de equipa do agente e os seus próprios gatilhos privados; qualquer outra pessoa vê os gatilhos que configurou nas suas próprias conversas com o agente. Os agendamentos de uma só vez já executados estão listados em <strong>Concluídos</strong>. <strong>Pedir … um novo agendamento</strong> abre a sua conversa com o agente, que pode configurar um agendamento sozinho. Um proprietário ou administrador da organização tem também <strong>Adicionar gatilho manualmente</strong>, que abre o formulário para qualquer tipo de gatilho.",
       "<strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Agendamentos e gatilhos</strong> — os gatilhos a que tem acesso, com filtros por agente, projeto, tipo e estado.",
-      "A sua conversa com o <strong>Assistente Pessoal</strong> → <strong>Gatilhos</strong>: os gatilhos que configurou para o seu próprio assistente. Só você os vê.",
+      "Uma conversa com o seu <strong>Assistente Pessoal</strong> que não seja a principal → <strong>Gatilhos</strong>: os gatilhos que configurou que publicam aí. Só você os vê.",
+      "Quando só estão você e um agente, abra qualquer conversa que não seja a conversa principal dele e escolha <strong>Gatilhos</strong> para ver os gatilhos que publicam aí. Tudo o resto que publica aí aparece em <strong>Também publica aqui</strong>.",
       "Na conversa, abra <strong>Detalhes</strong> → <strong>Automações</strong> para ver o que está configurado nesse canal.",
       "As definições de coluna de um quadro de projeto, uma pasta de documentos e as definições de email de uma caixa de correio oferecem os gatilhos que pertencem a cada um: alteração de ticket, alteração de documento e email recebido."
     ]
@@ -15,7 +16,7 @@
     "title": "Antes de começar",
     "items": [
       "Um gatilho num agente partilhado é configurado e alterado por um proprietário ou administrador da organização. Qualquer pessoa pode pedir a um agente, numa conversa, que agende algo para si.",
-      "O agente tem de já estar no canal onde o gatilho publica. Os gatilhos de tickets e de documentos publicam num canal público do projeto, pelo que todos os que podem ler o trabalho podem ler o fio de respostas do agente sobre ele."
+      "O agente tem de já estar no canal onde o gatilho publica. O trabalho em tickets e as revisões de documentos de um agente partilhado usam um canal público do projeto, pelo que todos os que podem ler o trabalho podem ler o fio de respostas do agente sobre ele. O trabalho em tickets de um agente privado fica na conversa do proprietário com ele."
     ]
   },
   "types": {
@@ -25,7 +26,7 @@
       "<strong>Intervalo</strong> — a cada número de minutos, a partir de uma primeira execução que escolher, opcionalmente até uma hora de <strong>Parar após</strong>.",
       "<strong>Evento</strong> — quando algo acontece no Nessie, como uma tarefa mudar de estado, um fluxo de trabalho terminar, um novo comentário na Página de Facebook ou na conta de Instagram da equipa, ou destinatários abrirem uma newsletter.",
       "<strong>Webhook</strong> — quando outro serviço chama o Nessie com a chave deste próprio gatilho. Escolha dados não fiáveis para classificar sem iniciar o agente. Os dados suspeitos ficam para revisão. Pode guardar a categoria e a referência no DeepCRM, o que pode iniciar as suas automatizações.",
-      "<strong>Alteração de ticket</strong> — quando alguém atribui um ticket ao agente ou o move para uma coluna de início de trabalho. Cada ticket tem o seu próprio fio de trabalho, e o agente envia a essa pessoa um cartão <strong>Trabalho iniciado</strong> na conversa com ele.",
+      "<strong>Alteração de ticket</strong> — quando alguém atribui um ticket ao agente ou o move para uma coluna de início de trabalho. Cada ticket tem o seu próprio fio de trabalho. O cartão <strong>Trabalho iniciado</strong> e as novidades vão para uma conversa do projeto: a do proprietário, num agente privado, ou a de quem iniciou o trabalho, num agente partilhado.",
       "<strong>Alteração de documento</strong> — depois de alguém guardar um documento do projeto que o agente acompanha. O agente revê a alteração num fio.",
       "<strong>Email recebido</strong> — quando chega correio a uma caixa de correio: <strong>Rever email</strong>, <strong>Preparar uma resposta</strong> ou <strong>Responder automaticamente</strong>.",
       "<strong>Manual</strong> — apenas quando alguém carrega em <strong>Executar agora</strong>."
@@ -47,12 +48,13 @@
   "schedule": {
     "title": "Colocar um agente num agendamento",
     "steps": [
-      "Abra a página do agente → <strong>Gatilhos</strong> → <strong>Adicionar gatilho manualmente</strong>. Para que o agente o configure em vez disso, veja <strong>Agendar a partir de uma conversa</strong> abaixo.",
+      "Um proprietário ou administrador da organização abre a página do agente → <strong>Gatilhos</strong> → <strong>Adicionar gatilho manualmente</strong>. Em vez disso, qualquer pessoa pode pedir ao agente que o configure: veja <strong>Agendar a partir de uma conversa</strong> abaixo.",
       "Dê-lhe um <strong>Nome do gatilho</strong>, como «Verificação de entregas da manhã», e, em <strong>Tipo de gatilho</strong>, escolha <strong>Agendamento</strong>.",
-      "Confirme o <strong>Agente</strong> e escolha o <strong>Canal</strong> onde publica.",
+      "Confirme o nome do agente no topo do formulário e escolha o <strong>Canal</strong> onde publica.",
       "Em <strong>Modo de agendamento</strong>, escolha <strong>Uma vez</strong> e uma hora em <strong>Executar às</strong>, ou <strong>Cron</strong> para um agendamento repetido.",
       "Para um agendamento repetido, escolha um em <strong>Repete</strong> — <strong>De hora a hora</strong>, <strong>Diariamente 9:00</strong>, <strong>Dias úteis 9:00</strong>, <strong>Semanalmente seg. 9:00</strong> ou <strong>Mensalmente dia 1 às 9:00</strong> — e confirme o <strong>Fuso horário</strong>. <strong>Avançado</strong> aceita qualquer outro horário. A linha por baixo das opções indica quando executa.",
       "Para uma verificação que normalmente não encontra nada, ative <strong>Agrupar execuções silenciosas numa única mensagem de estado</strong>: uma execução sem novidades edita a última mensagem em vez de acrescentar outra.",
+      "Se o agendamento se repete e escolheu publicar onde só estão você e o agente, o agendamento recebe aí uma conversa própria, e o formulário diz <strong>As atualizações vão aparecer numa conversa própria.</strong> Aberto a partir do separador <strong>Gatilhos</strong> de uma conversa que não seja a principal do agente, o formulário também oferece <strong>Publicar nesta conversa em vez disso</strong>.",
       "Carregue em <strong>Criar gatilho</strong>."
     ],
     "instructions": "Sempre que acorda, o agente trabalha a partir das suas próprias instruções. Indique nelas o que deve fazer uma execução agendada, ou peça ao agente numa conversa, o que guarda a tarefa juntamente com o agendamento. Abra o seu agendamento semanal privado e ative a contagem para publicar o número de eventos do seu calendário pessoal que começaram nas 168 horas anteriores. Desativar esta opção impede novas publicações. As contagens anteriores permanecem no canal selecionado. Escolha um canal protegido. Se o Nessie falhar por completo uma contagem semanal e chegar a hora agendada seguinte, ignora a contagem em falta. O Nessie publica a contagem de cada semana apenas uma vez. Quando um agente é executado em horários fixos, o Nessie ignora uma execução que tenha sido totalmente perdida assim que chega a hora da próxima. O trabalho que já está em fila pode ser executado se o acesso continuar permitido. Se desativar a contagem semanal enquanto o Nessie a está a preparar, o Nessie ignora essa contagem se a alteração produzir efeito antes da publicação. Para ativar ou desativar a publicação da contagem semanal de eventos do calendário, abra: Página de um agente → Gatilhos.",
@@ -74,6 +76,7 @@
     "title": "Agendar a partir de uma conversa",
     "items": [
       "Peça a qualquer agente que faça algo mais tarde ou repetidamente. Lê as horas no seu fuso horário, definido em <strong>As suas definições</strong> → <strong>Perfil</strong>.",
+      "Quando só estão você e um agente, um agendamento que se repete recebe uma conversa própria, em <strong>Em curso</strong>. Diga «publica aqui» para o manter onde o pediu. Um lembrete único volta ao chat onde o pediu.",
       "Para um lembrete ou uma nota para a equipe, informe o texto exato, o destino, o horário e o fuso horário. Por exemplo, peça para publicar “Enviem suas atualizações” aqui toda sexta-feira às 15:00 Europe/London. Todas as pessoas em um canal compartilhado recebem a mesma publicação ao mesmo tempo.",
       "Pergunte “o que você agendou?” para conferir o texto salvo e a próxima entrega. Os agendamentos também aparecem nos gatilhos do agente. Para alterar o texto de uma mensagem exata, peça ao agente para cancelá-la e salvar a substituta."
     ]
@@ -83,12 +86,12 @@
     "steps": [
       "Na sua conversa com o <strong>Assistente Pessoal</strong>, peça-lhe que o avise quando algo chegar. Por exemplo: «Avise-me quando a Montage responder sobre as amostras de DDR5 e traduza a resposta para inglês.»",
       "Diga de quem vem ou a que fio responde. O seu assistente identifica o endereço, um domínio inteiro como @montage-tech.cn, o fio de email ou o canal do Slack. Se tiver mais do que uma conta, ele pergunta qual deve acompanhar.",
-      "O seu assistente confirma o acompanhamento e liga-o à página. Quando chegar um email ou uma mensagem do Slack correspondente, ele é ativado na mesma conversa, lê a mensagem e faz o que pediu. Se a mensagem não for a que estava à espera, não diz nada e continua a acompanhar."
+      "O seu assistente confirma o acompanhamento e liga-o à página. Quando chegar um email ou uma mensagem do Slack correspondente, ele é ativado, lê a mensagem e faz o que pediu. Se a mensagem não for a que estava à espera, não diz nada e continua a acompanhar."
     ],
     "items": [
       "<strong>O que pode acompanhar</strong> — as contas Gmail, Outlook e IMAP e o Slack que ligou em <strong>Contas ligadas</strong>. Salas do Nessie e canais de clientes ainda não podem ser acompanhados.",
       "<strong>Outras mensagens não custam nada</strong> — o Nessie compara ele próprio a conta, o fio e o remetente. O seu assistente só é executado quando chega uma mensagem correspondente.",
-      "<strong>Quando termina</strong> — depois de o seu assistente o avisar da mensagem de que estava à espera, a menos que peça para ser avisado de todas. Termina também ao fim de 30 dias, ou na hora que indicar, até 90 dias. Se nada chegou, o seu assistente diz-lho.",
+      "<strong>Quando termina</strong> — depois de o seu assistente o avisar da mensagem de que estava à espera, a menos que peça para ser avisado de todas. Termina também ao fim de 30 dias, ou na hora que indicar, até 90 dias. Se nada chegou, o seu assistente diz-lho. Um acompanhamento que o avisa de todas as mensagens recebe uma conversa própria, em <strong>Em curso</strong>.",
       "<strong>A acompanhar</strong>, <strong>Recebido</strong>, <strong>Terminado</strong> — o estado de um acompanhamento na página do seu gatilho e no separador <strong>Gatilhos</strong> do assistente. Pergunte ao seu assistente o que está a acompanhar, ou peça-lhe que pare um acompanhamento.",
       "Se o seu assistente já lê a caixa de entrada de uma conta por si, é avisado de cada novo email nela, por isso não cria um acompanhamento separado nessa conta."
     ]
@@ -141,8 +144,9 @@
     "title": "Bom saber",
     "items": [
       "Uma execução agendada informa apenas quando há exceções. Quando não há nada de novo, o agente pode terminar sem publicar.",
-      "Os gatilhos do seu Assistente Pessoal são só seus e publicam apenas na sua conversa com ele.",
-      "Os agentes integrados não têm gatilhos próprios; pergunte ao seu Assistente Pessoal ou a um dos seus agentes.",
+      "Os gatilhos do seu Assistente Pessoal são só seus. Publicam na sua conversa com ele, a menos que lhe peça para agendar um trabalho ou uma mensagem para um canal de que é membro.",
+      "A página de um gatilho liga em <strong>Destino</strong> à conversa onde publica, a menos que seja a conversa principal do agente ou uma que não possa abrir. Se essa conversa aparecer em <strong>Em curso</strong>, use <strong>Mover atualizações para uma conversa nova</strong> no menu dela; para mover uma rotina, ou um lembrete único, diga-o ao agente. Veja <conversations>trabalhar com um agente</conversations>.",
+      "Além do seu Assistente Pessoal, os agentes integrados não aceitam gatilhos pelo formulário. Mesmo assim, pode pedir a um agente integrado, numa conversa, que agende trabalho: por exemplo, peça ao Dashboard Designer que atualize um painel num agendamento. Para um webhook, um evento ou outro tipo de gatilho, use o seu Assistente Pessoal ou um dos seus próprios agentes.",
       "Os fluxos de trabalho e as tarefas em lote ficam ao lado dos gatilhos, em <strong>Admin</strong> → <strong>Automatizações</strong>. Execute o fluxo de trabalho no editor para atualizar os exemplos de resultados das etapas da equipa selecionada. Abra a tarefa em lote na equipa onde a criou. O catálogo de fluxos de trabalho conta as instalações que pode ver na equipa selecionada.",
       "Quando o fluxo de trabalho chega a um passo bloqueado, fica à espera. Um administrador pode abrir a execução e desbloquear ou ignorar esse passo. Se a execução for cancelada, os passos pendentes não arrancam.",
       "Se um evento iniciar um fluxo de trabalho com uma etapa de agente que tem de ser iniciada por uma pessoa, a execução falha. Abra a execução para ver o motivo. Inicie uma nova execução manualmente com as suas permissões.",

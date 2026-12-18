@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client'
 import {
   assertAgentModelFunding,
   assertServerSubscriptionProvider,
@@ -48,6 +49,36 @@ export type RunSubscriptionResolution =
   | { kind: 'subscription'; binding: RunSubscriptionBinding }
   | { kind: 'unavailable'; reason: string; ownerUserId?: string; remedy?: SubscriptionRemedy; replacement?: { binding: AgentModelReplacement; models: SubscriptionModelOption[] } }
 
+// Restarts may carry only the predecessor id. Consult the pin before a
+// mutable agent default can select a local device for this run.
+export const inheritSubscriptionPin = async (deps: ExecutionDependencies, context: RunContext): Promise<void> => {
+  if (context.run.organisationModelPin || context.run.personalInferenceSnapshot
+    || context.run.localInferenceBindingId) {
+    return
+  }
+  // A refused restart never reached claim, so its row may have no pin.
+  // Follow that same agent's lineage up to the first actual model choice.
+  let predecessorId: string | null | undefined = context.run.continuationOfRunId ?? context.run.restartOfRunId
+  const visited = new Set([context.run.id])
+  while (predecessorId && !context.run.modelSubscriptionId) {
+    if (visited.has(predecessorId)) throw new Error('Invalid run restart lineage')
+    visited.add(predecessorId)
+    const parent = await deps.prisma.run.findUnique({ where: { id: predecessorId, threadId: context.run.threadId },
+      select: { agentId: true, modelSubscriptionId: true, modelSubscriptionEpoch: true,
+        continuationOfRunId: true, restartOfRunId: true, localInferenceBindingId: true,
+        personalInferenceSnapshot: true, organisationModelPin: true,
+        modelFundingVersion: true, modelSubscriptionModel: true, modelContextWindowTokens: true } })
+    if (!parent || parent.agentId !== context.agent.id || parent.localInferenceBindingId
+      || parent.personalInferenceSnapshot || parent.organisationModelPin) return
+    if (parent.modelSubscriptionId) Object.assign(context.run, {
+      modelSubscriptionId: parent.modelSubscriptionId, modelSubscriptionEpoch: parent.modelSubscriptionEpoch,
+      modelFundingVersion: parent.modelFundingVersion, modelSubscriptionModel: parent.modelSubscriptionModel,
+      modelContextWindowTokens: parent.modelContextWindowTokens,
+    })
+    predecessorId = parent.continuationOfRunId ?? parent.restartOfRunId
+  }
+}
+
 /**
  * Resolve the run's lane from the agent's persisted selection.
  *
@@ -63,21 +94,11 @@ export const resolveRunSubscriptionBinding = async (
   deps: ExecutionDependencies,
   context: RunContext,
 ): Promise<RunSubscriptionResolution> => {
+  await inheritSubscriptionPin(deps, context)
   const organizationId = context.channel.organizationId
   if (!context.agent.systemManaged && context.agent.visibility === 'team'
     && (context.run.modelSubscriptionId || looksLikeSubscriptionProviderColumn(context.agent.provider))) {
     return { kind: 'unavailable', reason: 'A team agent cannot use a personal subscription' }
-  }
-  const predecessorId = context.run.continuationOfRunId ?? context.run.restartOfRunId
-  if (predecessorId && !context.run.modelSubscriptionId) {
-    const parent = await deps.prisma.run.findUnique({ where: { id: predecessorId },
-      select: { agentId: true, modelSubscriptionId: true, modelSubscriptionEpoch: true,
-        modelFundingVersion: true, modelSubscriptionModel: true, modelContextWindowTokens: true } })
-    if (parent?.agentId === context.agent.id && parent.modelSubscriptionId) Object.assign(context.run, {
-      modelSubscriptionId: parent.modelSubscriptionId, modelSubscriptionEpoch: parent.modelSubscriptionEpoch,
-      modelFundingVersion: parent.modelFundingVersion, modelSubscriptionModel: parent.modelSubscriptionModel,
-      modelContextWindowTokens: parent.modelContextWindowTokens,
-    })
   }
   if (!context.agent.systemManaged && !looksLikeSubscriptionProviderColumn(context.agent.provider)) {
     return context.run.modelSubscriptionId
@@ -198,21 +219,36 @@ export const subscriptionPinFields = (binding: RunSubscriptionBinding) => ({
   ...(binding.contextWindowTokens ? { contextWindowTokens: binding.contextWindowTokens } : {}),
 })
 
+/** A concurrent first claim picked another funding source. Retry admission
+ * with fresh run data, rolling back the stale claim in the same transaction. */
+export class RunFundingChanged extends Error {}
+
 /** Persist the pin so continuations and restarts re-enter the same lane. */
 export const persistRunSubscriptionBinding = async (
-  deps: ExecutionDependencies,
+  tx: Prisma.TransactionClient,
   input: { runId: string; binding: RunSubscriptionBinding },
 ): Promise<void> => {
-  await deps.prisma.run.update({
-    data: {
-      modelFundingVersion: input.binding.fundingPin.version,
-      modelSubscriptionModel: input.binding.fundingPin.model,
-      modelSubscriptionEpoch: input.binding.epoch,
-      modelSubscriptionId: input.binding.subscriptionId,
-      modelContextWindowTokens: input.binding.contextWindowTokens ?? null,
+  const pin = {
+    modelFundingVersion: input.binding.fundingPin.version,
+    modelSubscriptionModel: input.binding.fundingPin.model,
+    modelSubscriptionEpoch: input.binding.epoch,
+    modelSubscriptionId: input.binding.subscriptionId,
+  }
+  // A provider can lower its advertised context limit. Never restore a
+  // larger value that an overlapping attempt saw before that change.
+  const capacity = input.binding.contextWindowTokens ?? null
+  const written = await tx.run.updateMany({
+    where: {
+      id: input.runId, organisationModelPin: { equals: Prisma.DbNull },
+      localInferenceBindingId: null, personalInferenceSnapshot: { equals: Prisma.DbNull },
+      OR: [{ modelSubscriptionId: null, modelSubscriptionModel: null, modelSubscriptionEpoch: null,
+        modelFundingVersion: null }, { ...pin, OR: [
+        { modelContextWindowTokens: null }, ...(capacity ? [{ modelContextWindowTokens: { gte: capacity } }] : []),
+      ] }],
     },
-    where: { id: input.runId },
+    data: { ...pin, modelContextWindowTokens: capacity },
   })
+  if (!written.count) throw new RunFundingChanged('Run funding changed during admission.')
 }
 
 /**

@@ -7,8 +7,7 @@ import type { TicketWorkThreadMessageOutcome } from '@nessie/schemas'
  * "The work thread"). What is written there steers the agent's work, so:
  *
  * - someone who cannot edit the ticket's board gets no composer — the server
- *   refuses them — and this says so before they type, with the door they do
- *   have: the ticket's comments;
+ *   refuses them. Room membership alone does not grant access to the ticket.
  * - a board editor whose message would wake nobody — the work ended, its
  *   trigger is off or does not read thread messages — keeps the composer and
  *   is told that first, in the words the trigger's page uses for the skip.
@@ -54,7 +53,7 @@ export const WorkThreadReadOnlyNotice = ({ messageOutcome, readOnly, taskTitle, 
       role="status"
     >
       <span>{line}</span>
-      <TicketLink taskTitle={taskTitle} ticketHref={ticketHref} />
+      {!readOnly && <TicketLink taskTitle={taskTitle} ticketHref={ticketHref} />}
     </div>
   )
 }

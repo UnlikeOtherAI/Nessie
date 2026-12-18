@@ -1,6 +1,15 @@
 {
   "starting": "Starting…",
   "newConversation": "New conversation",
+  "source": {
+    "schedule": "Scheduled updates",
+    "event": "Event updates",
+    "project": "Project work",
+    "workflow": "Workflow updates",
+    "crm_watches": "Watched records",
+    "newsletter_subscribers": "Newsletter subscribers",
+    "manual": "Manual trigger"
+  },
   "home": {
     "starterQuestion": "What can you help me with?",
     "talkWith": "Talk with {{name}}",
@@ -61,10 +70,14 @@
     "loadedSoFar": "{{value}} loaded so far",
     "tickets": "Tickets",
     "documents": "Documents",
+    "events": "Events",
     "loading": "Loading…",
     "showOlder": "Show older",
     "showMore": "Show more",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "ongoing": "Ongoing",
+    "chats": "Chats",
+    "noTicketWork": "No ticket work in this project yet."
   },
   "card": {
     "hidden": "A conversation you can’t see.",

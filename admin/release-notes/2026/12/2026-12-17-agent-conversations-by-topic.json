@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Updates from an agent get conversations of their own",
+  "changes": [
+    "When it is just you and an agent, a routine that reports on its own (a repeating schedule, an interval, an email trigger, most events and webhooks) now posts in a conversation of its own, listed under Ongoing once it first says something. Say “post it here” to keep it in the chat. Routines that used to post in the agent’s main conversation move to their own.",
+    "In a conversation under Ongoing, choose Move updates to a new conversation in its menu to move what posts there, or ask the agent to move one routine. The old conversation keeps its history.",
+    "Ticket work arrives in one conversation per project, with a card each time work starts on a ticket. Reply under a card to pass your answer to that ticket’s work, or delete the card to stop its news."
+  ]
+}

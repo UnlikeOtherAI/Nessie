@@ -1,3 +1,4 @@
+import NessieUI
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -18,15 +19,7 @@ enum ChatComposerSheet: String, Identifiable {
   let mentions: ChatMentions
   let navigate: (String) -> Void
   let refresh: (ChatSendAttempt?) async throws -> Void
-  @Environment(\.scenePhase) private var scenePhase
-  /// What a ticket's work thread says about writing in it; nil for every other conversation.
-  @State private var gate: ChatTicketWorkGate?
-
-  /// A ticket's work thread is a conversation with an agent other than the room's General one, which is the
-  /// only place worth asking (the web asks when the conversation record names a ticket).
-  private var mayBeWorkThread: Bool {
-    channel["type"].text == "dm" && !thread.isEmpty && thread != channel["defaultThreadId"].text
-  }
+  let gate: ChatTicketWorkGate?
 
   var body: some View {
     Group {
@@ -43,18 +36,70 @@ enum ChatComposerSheet: String, Identifiable {
         }
       }
     }
-    .task(id: [api.owner, thread, scenePhase == .active ? "active" : "inactive"]) { await readGate() }
+  }
+}
+
+/// Resolve the room and its posting rights together, before the first message read.
+@MainActor struct ChatThreadAccess<Content: View>: View {
+  @ObservedObject var api: ChatAPI
+  let channel: ChatValue
+  let thread: String
+  @ViewBuilder let content: (ChatTicketWorkGate?) -> Content
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var gate: ChatTicketWorkGate?
+
+  private var scope: [String] { [api.generation, api.owner, channel.id, thread] }
+  @State private var checked: [String] = []
+  @State private var failed = false
+  @State private var denied = false
+  @State private var retry = UUID()
+
+  private var mayBeWorkThread: Bool { !thread.isEmpty && thread != channel["defaultThreadId"].text }
+
+  var body: some View {
+    Group {
+      if !mayBeWorkThread {
+        content(nil)
+      } else if checked != scope {
+        NessieSpinner(L("Loading…"))
+      } else if denied {
+        NessieNotice(L("Conversation unavailable"))
+      } else if failed {
+        NessieErrorState(L("Conversation unavailable"), layout: .inline) { checked = []; retry = UUID() }
+      } else {
+        content(gate)
+      }
+    }
+    .task(id: scope + [retry.uuidString, scenePhase == .active ? "active" : "inactive"]) {
+      await readGate()
+    }
   }
 
-  /// Asked live, as the server asks on every post. A failed read leaves the composer as it is: the server
-  /// still refuses a post that is not allowed, and its sentence is shown.
+  /// A visible room can include work whose board the reader cannot edit.
   @MainActor private func readGate() async {
-    guard mayBeWorkThread, scenePhase == .active else {
-      if !mayBeWorkThread { gate = nil }
+    guard mayBeWorkThread else {
+      checked = scope
+      denied = false
+      failed = false
+      gate = nil
       return
     }
-    guard let value = try? await api.get("/api/v1/tasks/threads/" + thread + "/ticket-work"), !Task.isCancelled else { return }
-    gate = ChatTicketWorkGate(value)
+    guard scenePhase == .active else { return }
+    do {
+      let value = try await api.get("/api/v1/tasks/threads/" + thread + "/ticket-work?channelId=" + channel.id)
+      guard !Task.isCancelled, api.isActive else { return }
+      gate = ChatTicketWorkGate(value)
+      checked = scope
+      denied = false
+      failed = value != .null && gate == nil
+    } catch {
+      guard !Task.isCancelled, api.isActive else { return }
+      checked = scope
+      gate = nil
+      let status = (error as? ChatFailure)?.status
+      denied = status == 403 || status == 404
+      failed = !denied
+    }
   }
 }
 
@@ -132,6 +177,11 @@ enum ChatComposerSheet: String, Identifiable {
           .environment(\.colorScheme, palette.contentScheme)
           .background(NativeChatStatusInkObserver())
       })
+    .onChange(of: ObjectIdentifier(api), initial: true) { _, _ in
+      guard model.api !== api, model.api.drafts === api.drafts else { return }
+      model.api = api
+      dictation.api = api
+    }
     .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
       guard case .success(let urls) = result else { return }
       Task { await model.attach(urls: urls) }

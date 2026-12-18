@@ -39,7 +39,7 @@ export function NessiePill(props: { text: string; tone?: NessieTone; icon?: Icon
 }
 
 /** A count on a tab, a row or an icon: unread, waiting, new. Counts above `limit` read as “99+”. */
-export function NessieBadge(props: { count: number; tone?: NessieTone; limit?: number }) {
+export function NessieBadge(props: { count: number; tone?: NessieTone; limit?: number; accessibilityLabel?: string }) {
   const { count, tone = 'accent', limit = 99 } = props
   const palette = useNessiePalette()
   const strings = useNessieStrings()
@@ -59,6 +59,7 @@ export function NessieBadge(props: { count: number; tone?: NessieTone; limit?: n
     >
       <NessieText
         variant="micro"
+        accessibilityLabel={props.accessibilityLabel}
         tint={neutral ? palette.ink : palette.onAccent}
         style={{ fontVariant: ['tabular-nums'] }}
       >

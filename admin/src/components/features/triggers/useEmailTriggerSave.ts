@@ -2,6 +2,7 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
+import type { TriggerConversationChoice } from '@nessie/schemas'
 import { useConfigureEmailTrigger, useEmailTriggerSetupOptions } from '../../../facades/triggers/email-trigger-setup'
 import { DEFAULT_EMAIL_REPLY_DURATION, useAllowEmailReplies } from '../../../facades/triggers/email-reply-consent'
 
@@ -10,7 +11,7 @@ import { triggerUrl } from '../../../facades/alerts/trigger-url'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { SavedAgentTrigger } from '../../../facades/triggers/hooks'
 import type { TriggerFormState } from './trigger-config'
-import { emailAccountChoice } from './email-trigger-form'
+import { emailAccountChoice, emailTriggerDestination, isClientsEmailRole } from './email-trigger-form'
 
 export const emailTriggerSetupErrorKeys: Readonly<Record<string, string>> = {
   EMAIL_TRIGGER_INBOX_OVERRIDE: 'emailReceived.routingConflict',
@@ -45,27 +46,28 @@ export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, onJoinRequi
   const readBlocked = enabled && account?.readerEligible === false
     && (personalAssistant || form.email?.replyBehavior === 'review')
   return { isPending: save.isPending || allow.isPending, readBlocked, submit: async (form: TriggerFormState,
-    personalAssistant: boolean, pinnedChannelId?: string, pinnedThreadId?: string) => {
+    personalAssistant: boolean, pinnedChannelId?: string, pinnedThreadId?: string,
+    /** Where a watch that posts into an agent DM reports: a conversation of its own, or here. */
+    conversation?: TriggerConversationChoice) => {
     const state = form.email
     if (!state?.account) { setError(t('emailReceived.chooseMailbox')); return }
-    const clientsRole = !personalAssistant && state.replyBehavior !== 'review'
+    const clientsRole = isClientsEmailRole(personalAssistant, state.replyBehavior)
     if (!clientsRole && account?.readerEligible === false) { setError(t('emailReceived.readAccessRequired')); return }
     if (!clientsRole && !form.name.trim()) { setError(t('errors.nameRequired')); return }
     const senderAccount = personalAssistant && state.replyBehavior !== 'review' ? state.senderAccount : undefined
     if (personalAssistant && state.replyBehavior !== 'review' && !senderAccount) {
       setError(t('emailReceived.chooseCorrespondent')); return
     }
-    const targetChannelId = personalAssistant
-      ? pinnedChannelId || form.targetChannelId : form.targetChannelId || pinnedChannelId
-    const targetThreadId = pinnedThreadId && (!form.targetChannelId || form.targetChannelId === pinnedChannelId)
-      ? pinnedThreadId : undefined
+    const { targetChannelId, targetThreadId } = emailTriggerDestination({
+      formChannelId: form.targetChannelId, personalAssistant, pinnedChannelId, pinnedThreadId })
     let saved: Awaited<ReturnType<typeof save.mutateAsync>>
     try {
       saved = await save.mutateAsync({ agentId: form.agentId, account: state.account,
         senderAccount, name: form.name.trim() || t('emailReceived.label'),
         instructions: clientsRole ? '' : form.prompt ?? '', replyBehavior: state.replyBehavior,
         ...(!clientsRole && targetChannelId ? { targetChannelId } : {}),
-        ...(!clientsRole && targetThreadId ? { targetThreadId } : {}) })
+        ...(!clientsRole && targetThreadId ? { targetThreadId } : {}),
+        ...(!clientsRole && conversation ? { conversation } : {}) })
     } catch (error) {
       if (error instanceof ApiClientError && error.code === 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED'
         && targetChannelId) onJoinRequired(targetChannelId)

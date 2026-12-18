@@ -7,7 +7,7 @@ import { findChannelResponder } from './comms-channel-responder.js'
 import { captureScheduledLaunchOrigin } from './trigger-launch-origin.js'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
-import type { EmailTriggerSource } from '@nessie/schemas'
+import type { EmailTriggerSource, TriggerConversationChoice } from '@nessie/schemas'
 import { prepareEmailTriggerAuthority } from './email-trigger-authority.js'
 import { mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
 import { mergeMailboxFolderBaselines } from './mailbox-folder-baselines.js'
@@ -17,8 +17,18 @@ import { readMailAutomationFolders } from './mail-automation-folders.js'
 import { teamMailboxVisibleTo } from './mail-connection-settings-access.js'
 import { ensureMailRoutingTrigger } from './mail-automation-triggers.js'
 import { capturedMailAutomationMailboxWhere, prepareMailAutomationFolderBaselines } from './mail-automation-baselines.js'
+import { announceConversationPlaces, triggerConversationPlace } from './agent-conversation-announce.js'
 
-export type MailAutomationDependencies = { prisma: PrismaClient; encryptionKeyRing: import('@nessie/runtime').EncryptionKeyRingInput }
+export type MailAutomationDependencies = {
+  prisma: PrismaClient
+  encryptionKeyRing: import('@nessie/runtime').EncryptionKeyRingInput
+  /**
+   * Where an agent DM's list hears that a routing trigger was placed or
+   * retargeted (docs/plans/2026-12-17-agent-conversation-organisation.md →
+   * Doors, "Realtime"). Without it nothing is announced.
+   */
+  realtime?: Parameters<typeof announceConversationPlaces>[0]
+}
 export type MailAutomationViewer = {
   organizationId: string; teamId: string; userId: string; isManager: boolean; uoaMembershipVerified?: boolean
 }
@@ -35,7 +45,7 @@ export const mailAutomationSettings = async (
   readFolders: typeof readMailAutomationFolders = readMailAutomationFolders,
   prepareBaselines: typeof prepareMailAutomationFolderBaselines = prepareMailAutomationFolderBaselines,
   readerSetup?: { agentId: string; name: string; prompt: string; source: EmailTriggerSource;
-    targetChannelId?: string; targetThreadId?: string },
+    targetChannelId?: string; targetThreadId?: string; conversation?: TriggerConversationChoice },
 ): Promise<MailAutomationSettings | 'forbidden' | 'invalid' | null> => {
   if (target.kind !== 'mailbox' && target.kind !== 'comms') return null
   const connection = target.kind === 'mailbox'
@@ -84,7 +94,18 @@ export const mailAutomationSettings = async (
   if (write && target.kind === 'mailbox' && !capturedMailbox) return null
   const baselines = capturedMailbox ? await prepareBaselines(deps, capturedMailbox, folders) : {}
   const setupAuthority = readerSetup ? await prepareEmailTriggerAuthority(deps.prisma, viewer, actor) : null
-  return deps.prisma.$transaction(async (tx) => {
+  // Where the write's routing triggers reported before it, announced with their places once it commits. Read
+  // before the transaction opens: the read swallows its own failure, and a statement that failed inside the
+  // transaction would abort it, so the save would fail on its next write.
+  const routedBefore = write && deps.realtime ? await (target.kind === 'comms'
+    ? deps.prisma.commsConnection.findFirst({ where: commsWhere, select: { mailAutomationSettings: true } })
+    : deps.prisma.mailboxConnection.findFirst({
+      where: capturedMailbox ? capturedMailAutomationMailboxWhere(capturedMailbox) : mailboxWhere,
+      select: { mailAutomationSettings: true } })) : null
+  const placesBefore = await Promise.all(Object.values(mailAutomationTeamSettings(routedBefore?.mailAutomationSettings,
+    viewer.teamId)?.routingTriggerIds ?? {}).map((id) => triggerConversationPlace(deps.prisma, id)))
+  const touchedTriggerIds = new Set<string>()
+  const result = await deps.prisma.$transaction(async (tx) => {
     if (target.kind === 'comms') {
       await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${target.id}::uuid FOR UPDATE`
     }
@@ -128,6 +149,7 @@ export const mailAutomationSettings = async (
       ...(settings.inboxAgentIds ?? [])])
     const routingTriggerIds: Record<string, string> = {}
     if (write) {
+      for (const id of Object.values(current?.routingTriggerIds ?? {})) touchedTriggerIds.add(id)
       const previousSelections = new Set([current?.defaultAction, ...Object.values(current?.folderActions ?? {}),
         ...(current?.inboxAgentIds ?? [])])
       const newAgentIds = []
@@ -152,6 +174,8 @@ export const mailAutomationSettings = async (
             && (readerSetup.targetChannelId || readerSetup.targetThreadId)
             ? { destination: { targetChannelId: readerSetup.targetChannelId,
               targetThreadId: readerSetup.targetThreadId } } : {}),
+          ...(readerSetup?.agentId === agentId && readerSetup.conversation
+            ? { conversation: readerSetup.conversation } : {}),
         })
       }
       if (readerSetup) {
@@ -180,6 +204,7 @@ export const mailAutomationSettings = async (
         await tx.agentTrigger.updateMany({ where: { id: oldId, config: { path: ['mailboxRouting', 'accountId'], equals: target.id } },
           data: { enabled: false } })
       }
+      for (const id of Object.values(routingTriggerIds)) touchedTriggerIds.add(id)
       await writeAuditEntryInTransaction(tx, { organizationId: viewer.organizationId, teamId: viewer.teamId,
         actorType: 'user', actorId: viewer.userId, action: 'mail.automation.settings.updated',
         resourceType: `${target.kind}_connection`, resourceId: target.id, outcome: 'success',
@@ -217,4 +242,9 @@ export const mailAutomationSettings = async (
       inboxAgentIds: settings.inboxAgentIds, inboxFolderId: inboxId, readerStates, folders, agents, canManage,
       ...(clientsResponder ? { clientsResponder } : {}) }
   })
+  if (deps.realtime && typeof result === 'object' && result !== null && touchedTriggerIds.size > 0) {
+    const placesAfter = await Promise.all([...touchedTriggerIds].map((id) => triggerConversationPlace(deps.prisma, id)))
+    await announceConversationPlaces(deps.realtime, [...placesBefore, ...placesAfter])
+  }
+  return result
 }

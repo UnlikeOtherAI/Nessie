@@ -170,6 +170,13 @@ extension PhoneStackHost {
       || differentChannelFloor
       || (screens.first is ChannelsEmptyFloorController)
       || (screens.first is PadInboxPlaceholderController)
+    // A move from a hosted tab can land on another hosted surface (partial
+    // move) or a native conversation. Both retain the tab as Back's target.
+    let hostedThreadPush: Bool = {
+      guard let web = screens.last as? WebScreenController, web.ledgerKey != route.key,
+        let from = web.address else { return false }
+      return ConversationRules.pushesThread(from: from, to: route.address)
+    }()
     if route.kind == "chat" {
       guard let owner = admissions.first(where: {
         $0.value.routeKey == route.key && $0.value.generation == route.generation
@@ -177,7 +184,7 @@ extension PhoneStackHost {
       else { return }
       if let index = screens.lastIndex(where: {
         guard let chat = $0 as? ChatScreenController else { return false }
-        return chat.ledgerKey == route.key || samePage(chat.path, route.address)
+        return chat.api.drafts === api.drafts && samePage(chat.path, route.address)
       }), let chat = screens[index] as? ChatScreenController {
         chat.bind(api, ledgerKey: route.key)
         if phoneClientsColumn != nil, floor { show([chat], animated: false) }
@@ -187,11 +194,16 @@ extension PhoneStackHost {
       let chat = ChatScreenController(
         api: api, path: api.path, ledgerKey: route.key, titleHint: pad?.pressedTitle, palette: palette
       ) { [weak self] screen, id, value in self?.conversation(screen, id, value) }
-      if floor || screens.isEmpty {
-        show([chat], animated: false, fade: true)
-      } else if let top = screens.last as? WebScreenController, samePage(top.address, route.address) {
+      let pushesThread = (screens.last as? ChatScreenController).map { source in
+        source.ledgerKey != route.key && source.api.drafts.scope == api.drafts.scope
+          && ConversationRules.pushesThread(from: source.path, to: route.address)
+      } ?? false
+      if let top = screens.last as? WebScreenController, top.ledgerKey == route.key,
+        samePage(top.address, route.address) {
         // The same conversation, handed from the page to the app: it changes in place.
         show(Array(screens.dropLast()) + [chat], animated: false, fade: true)
+      } else if (floor && !pushesThread && !hostedThreadPush) || screens.isEmpty {
+        show([chat], animated: false, fade: true)
       } else {
         show(screens + [chat], animated: true)
       }
@@ -208,7 +220,40 @@ extension PhoneStackHost {
       }
       return
     }
-    guard floor else {
+    if let index = screens.lastIndex(where: { ($0 as? WebScreenController)?.ledgerKey == route.key }),
+      let retained = screens[index] as? WebScreenController, samePage(retained.address, route.address) {
+      if index != screens.count - 1 || retained.wait != nil {
+        retained.hold(until: .route(route.key))
+        if index != screens.count - 1 { show(Array(screens[...index]), animated: true) }
+        settlePainted(retained)
+      }
+      return
+    }
+    // A notice dismissal replaces the history key, and a tab can replace
+    // the query. The hosted layer still owns this conversation.
+    if let top = screens.last as? WebScreenController, samePage(top.address, route.address),
+      ChatPath.parts(route.address).count == 4, ChatPath.parts(route.address)[2] == "threads" {
+      top.ledgerKey = route.key
+      top.address = route.address
+      return
+    }
+    // A partial result stays hosted. It needs its own controller before a
+    // replace (dismiss) can hand that entry to the native conversation.
+    if hostedThreadPush, let previous = screens.last as? WebScreenController {
+      if let key = previous.ledgerKey { paintedRoutes.removeAll { $0 == key } }
+      if keeper.host === previous { previous.freeze(keeper.picture()) }
+      let next = webScreen(layer: nil, title: nil)
+      next.hold(until: .route(route.key))
+      show(screens + [next], animated: true)
+      settlePainted(next)
+      return
+    }
+    // A tab opened in the hosted presenter is a new history entry even at iPad floor depth.
+    let pushedSection = ChatPath.query(route.address, "tab") != nil && screens.contains { screen in
+      guard let chat = screen as? ChatScreenController, chat.api.generation == route.generation else { return false }
+      return chat.ledgerKey != route.key && samePage(chat.path, route.address)
+    }
+    guard floor && !pushedSection else {
       // A page that sits deeper goes over what is there, as on an iPhone.
       reconcileWeb(route)
       return
@@ -267,7 +312,7 @@ extension PhoneStackHost {
       return
     }
     if let index = screens.lastIndex(where: {
-      ($0 as? ChatScreenController).map { $0.homeOwned && ChatPath.parts($0.path) == ChatPath.parts(path) } == true
+      ($0 as? ChatScreenController).map { $0.homeOwned && ChatPath.retainedKey($0.path) == ChatPath.retainedKey(path) } == true
     }), let existing = screens[index] as? ChatScreenController {
       if existing.path != path { existing.navigateInPlace(path) }
       if index != screens.count - 1 { show(Array(screens[...index]), animated: true) }
@@ -284,6 +329,7 @@ extension PhoneStackHost {
   /// What a conversation asks of its host. One the page admitted is the page's to answer;
   /// one the home opened stays native until it needs a screen that is not.
   func conversation(_ screen: ChatScreenController?, _ id: String, _ value: String) {
+    if let screen, !screen.api.isActive { return }
     if let screen, !screen.homeOwned {
       send(screen.api.owner, id, value, nil)
       return

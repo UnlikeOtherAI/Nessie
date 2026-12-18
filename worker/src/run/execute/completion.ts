@@ -15,6 +15,7 @@ import {
 } from '@nessie/schemas'
 import { requiresDirectKnowledgeAccess, type InvocationRecord } from '@nessie/runtime'
 import { agentTodoInventoryWhere, ConnectedMailPresentationError } from '@nessie/team-admin'
+import { announceFirstVisibleMessage } from '@nessie/team-admin/agent-source-conversation'
 
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { createAgentMessage } from './agent-message.js'
@@ -41,6 +42,7 @@ export const completeRunExecution = async (
   context: RunContext,
   planContext: RunPlanContext,
   input: {
+    stopStats?: import('./budget-stop.js').BudgetStopStats
     invocations: InvocationRecord[]
     iterations: number
     memories: RetrievedMemory[]
@@ -328,12 +330,19 @@ export const completeRunExecution = async (
   ).catch(async error => {
     if (!(error instanceof ReturnStopRequested)) throw error
     await finalizeCancelledRun(deps, payload, context, planContext, {
+      ...(input.stopStats ? { stats: input.stopStats } : {}),
       invocations: [], responseText: '', hadPartialText: false, notice: buildCancelStopNotice(false),
     })
     return 'cancelled' as const
   })
   if (stopped) return stopped
   await announce?.(deps.realtimeTransport)
+  // Work nobody waits on (a trigger, a routine) may be the first thing said in a bound or report conversation of an
+  // agent DM, which lists it from then on. A person's own turn is in a conversation already listed.
+  if (payload.interactive !== true) {
+    await announceFirstVisibleMessage(deps.prisma, deps.realtimeTransport,
+      { threadId: context.run.threadId, since: context.run.createdAt })
+  }
   if (context.commsConversationId) await publishClientsQuestionDelivery(
     deps.prisma, deps.realtimeTransport, context.run.id)
     .catch(() => console.warn('[worker] question delivery notice could not be published'))

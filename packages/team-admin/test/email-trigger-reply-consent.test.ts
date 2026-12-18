@@ -51,6 +51,33 @@ dbTest('owner consent binds exact saved work, fresh membership, destination and 
   assert.equal((await emailTriggerReplyConsent(f.prisma, f.actor, f.trigger.id)).requests[0]?.state, 'revoked')
 })
 
+dbTest('in the routine\'s own conversation the consent holds for its fire and continuation, and only there',
+  async t => {
+    const f = await emailReplyFixture(t)
+    const input = { senderAccount: f.source.senderAccount, projectId: f.project.id }
+    const pending = await emailTriggerReplyConsent(f.prisma, f.actor, f.trigger.id, { kind: 'request', input })
+    await emailTriggerReplyConsent(f.prisma, f.actor, f.trigger.id,
+      { kind: 'approve', consentId: pending.requests[0]!.id, duration: '10m' })
+    // The occurrence was given the routine's own conversation, not the watch's target (D1).
+    const own = await f.prisma.thread.create({ data: { channelId: f.channel.id, agentId: f.agent.id } })
+    const fire = await f.createRun({}, { threadId: own.id, runThreadId: own.id })
+    assert.equal((await prepareEmailTriggerReplyDispatch(f.prisma, fire)).scope.accountAddress, f.mailbox.address,
+      'held where its occurrence runs, though the consent names the target')
+    const continued = await f.prisma.run.create({ data: { agentId: f.agent.id, threadId: own.id,
+      triggerId: f.trigger.id, continuationOfRunId: fire.runId } })
+    assert.equal((await prepareEmailTriggerReplyDispatch(f.prisma, { ...fire, runId: continued.id }))
+      .scope.accountAddress, f.mailbox.address, 'a continuation holds its root receipt there too')
+    await assert.rejects(prepareEmailTriggerReplyDispatch(f.prisma, await f.createRun({}, { threadId: own.id })),
+      'a fire whose occurrence names no thread compares with the target, which this is not')
+    const strayed = await f.prisma.run.create({ data: { agentId: f.agent.id, threadId: f.thread.id,
+      triggerId: f.trigger.id, continuationOfRunId: fire.runId } })
+    await assert.rejects(prepareEmailTriggerReplyDispatch(f.prisma, { ...fire, runId: strayed.id, threadId: f.thread.id }),
+      'a continuation in the target whose ancestry is elsewhere is refused, not compared with the target')
+    await f.prisma.agentTrigger.update({ where: { id: f.trigger.id }, data: {
+      config: { ...f.config, prompt: 'Different instructions' } } })
+    await assert.rejects(prepareEmailTriggerReplyDispatch(f.prisma, fire), 'changed instructions break it there too')
+  })
+
 dbTest('final dispatch rechecks revocation and sender registration after permission preparation', async t => {
   const f = await emailReplyFixture(t)
   const request = await emailTriggerReplyConsent(f.prisma, f.actor, f.trigger.id, { kind: 'request',

@@ -9,6 +9,8 @@ import { installHooksFor } from '../src/internal-event-install-hooks.js'
 import { TriggerConfigRefusalError } from '../src/trigger-config-refusal.js'
 import { createAgentTrigger } from '../src/trigger-create.js'
 import { INTERNAL_EVENT_NEEDS_A_PERSON } from '../src/trigger-internal-event-config.js'
+import { updateAgentTrigger } from '../src/trigger-lifecycle.js'
+import { holdAgent, whileItWaits } from './agent-source-conversation-fixture.js'
 import { allowComments } from './comms-meta-comment-support.js'
 import { withMetaChannel, type MetaChannelFixture } from './comms-meta-support.js'
 
@@ -95,6 +97,24 @@ databaseTest('a manager installs the comment agent: suggest by default, the thre
     const room = await fixture.prisma.channel.findUniqueOrThrow({ where: { id: endpoint.roomChannelId! } })
     assert.equal(room.systemChannelType, 'client_channel')
     assert.equal(await fixture.prisma.agentBinding.count({ where: { agentId, channelId: room.id } }), 1)
+  }))
+})
+
+databaseTest('an edit that finds the agent deleted meanwhile writes nothing, its place in the room included', async () => {
+  await withMetaChannel(async (fixture) => withPeople(fixture, async ({ agentId }) => {
+    const { prisma, organizationId } = fixture
+    await allowComments(fixture)
+    const trigger = await install(fixture, agentId, fixture.memberId)
+    assert.ok(trigger)
+    const before = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })
+    // Out of the room, so the edit would put it back in.
+    await prisma.agentBinding.deleteMany({ where: { agentId } })
+    const edited = await whileItWaits(prisma, trigger.id, holdAgent(agentId, { deleted: true }), () =>
+      updateAgentTrigger(prisma, { organizationId, triggerId: trigger.id },
+        { config: { instructions: { general: 'Answer in Czech.' } } }, { editor: { userId: fixture.memberId } }))
+    assert.equal(edited, null)
+    assert.equal(await prisma.agentBinding.count({ where: { agentId } }), 0)
+    assert.deepEqual((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })).config, before.config)
   }))
 })
 

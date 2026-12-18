@@ -6,7 +6,7 @@ import { BUILTIN_TOOL_DEFINITIONS, MEMORY_SAVE_TOOL_ID } from '@nessie/runtime'
 import type { McpToolset } from '../mcp-toolset.js'
 import { createRunToolCatalog } from '../tool-catalog-adapter.js'
 import { HELPING_HAND_TOOL_IDS } from '../tool-policy.js'
-import { holdStartupTools } from './startup-tools.js'
+import { holdStartupTools, offerConversationMove } from './startup-tools.js'
 
 const started = (contextWindowTokens: number, liveRequester: boolean, held = BUILTIN_TOOL_DEFINITIONS) => {
   const catalog = createRunToolCatalog({ builtins: held, executorDescriptors: [], contextWindowTokens,
@@ -40,4 +40,28 @@ test('an operation the run withheld is not brought back', () => {
   const catalog = started(128_000, true, held)
   for (const id of HELPING_HAND_TOOL_IDS) assert.equal(catalog.hasOperation(id), false, id)
   assert.ok(catalog.isActive(MEMORY_SAVE_TOOL_ID))
+})
+
+test('only a live turn offered a permitted move starts with that schema', () => {
+  const move = 'agent_conversation_move'
+  const catalog = started(128_000, true)
+  offerConversationMove(catalog, true, false)
+  offerConversationMove(catalog, false, true)
+  assert.equal(catalog.isActive(move), false)
+  offerConversationMove(catalog, true, true)
+  assert.equal(catalog.isActive(move), true)
+  const withheld = started(128_000, true, BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.id !== move))
+  offerConversationMove(withheld, true, true)
+  assert.equal(withheld.hasOperation(move), false)
+})
+
+test('adding Move after a launch preserves every active operation even in a tight schema budget', () => {
+  for (const window of [10_000, 16_384, 24_576]) {
+    const catalog = started(window, true)
+    assert.ok(catalog.execute({ action: 'load', operationIds: ['create_goal'] }).success)
+    const { activeIds } = catalog.snapshot()
+    offerConversationMove(catalog, true, true)
+    for (const id of activeIds) assert.ok(catalog.isActive(id), id)
+    if (window === 24_576) assert.ok(catalog.isActive('agent_conversation_move'))
+  }
 })

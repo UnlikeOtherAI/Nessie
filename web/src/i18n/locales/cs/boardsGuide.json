@@ -221,11 +221,11 @@
   "startedWork": {
     "title": "Když agent začne pracovat na vašem úkolu",
     "text": [
-      "Když přiřadíte úkol agentovi, nebo ho přesunete do sloupce, který spouští práci agenta, agent vám ve vaší konverzaci s ním pošle kartu <strong>Práce zahájena</strong>."
+      "Když přiřadíte úkol agentovi nebo ho přesunete do sloupce, který spouští jeho práci, objeví se karta <strong>Práce zahájena</strong> v konverzaci daného projektu v oddílu <strong>Probíhající</strong>: u sdíleného agenta ve vašich vlastních konverzacích s ním, u soukromého agenta v konverzacích jeho vlastníka."
     ],
     "items": [
       "Karta ukazuje úkol, stav práce a <strong>Otevřít pracovní vlákno</strong>, kde agent zveřejňuje svůj postup. Úkol otevřete tak, že ho vyberete.",
-      "Na práci agenta se zeptejte ve stejné konverzaci. Pamatuje si, že kartu poslal.",
+      "Odpovězte pod kartou, když se chcete na práci zeptat nebo agentovi odpovědět.",
       "Soukromý agent to oznámí jen svému vlastníkovi.",
       "Agent za úkol odpovídá, dokud není hotový. Dokud práce běží, kontroluje ji alespoň jednou za hodinu.",
       "Pokud práce potřebuje počítač a žádný není agentovi k dispozici, agent do komentáře k úkolu napíše, co chybí, a do hodiny to zkusí znovu.",

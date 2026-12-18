@@ -58,6 +58,8 @@ export type Scenario = {
   prompt?: {
     todoFacts?: AgentTodoPromptFacts
     hasAccountConnectionsTool?: boolean
+    /** What reports into this conversation (`conversationPlaceNote`), as the run's facts carry it. */
+    conversationPlace?: string
   }
   /** A saved-trigger run nobody is watching (`runs.trigger_id` set, not interactive). */
   unattended?: boolean

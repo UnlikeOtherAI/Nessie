@@ -7,6 +7,7 @@ import {
   useDeleteMessage,
   useUpdateMessage,
 } from '../../../facades/messages/hooks'
+import type { MessageDeleteConsequence } from './message-delete'
 
 export const useChannelMessageActions = (threadId?: string) => {
   const { t } = useTranslation('channels')
@@ -25,7 +26,7 @@ export const useChannelMessageActions = (threadId?: string) => {
   })
   const editingContent = editDraft.draft
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
-  const [pendingDeleteRequiresConfirmation, setPendingDeleteRequiresConfirmation] = useState(false)
+  const [pendingDeleteConsequence, setPendingDeleteConsequence] = useState<MessageDeleteConsequence | null>(null)
 
   // The confirm outlives a channel switch: this hook sits at page level while
   // the dialog renders inside a surface that stays mounted. Without this, a
@@ -69,14 +70,14 @@ export const useChannelMessageActions = (threadId?: string) => {
   // answer inline; a themed dialog cannot, so the delete moved to the one place
   // that runs only after a person has said yes — `performDelete`, wired to the
   // dialog's confirm control and referenced nowhere else.
-  const confirmDelete = useCallback((messageId: string, requiresConfirmation = false) => {
+  const confirmDelete = useCallback((messageId: string, consequence?: MessageDeleteConsequence) => {
     setPendingDeleteId(messageId)
-    setPendingDeleteRequiresConfirmation(requiresConfirmation)
+    setPendingDeleteConsequence(consequence ?? null)
   }, [])
 
   const cancelDelete = useCallback(() => {
     setPendingDeleteId(null)
-    setPendingDeleteRequiresConfirmation(false)
+    setPendingDeleteConsequence(null)
   }, [])
 
   const performDelete = useCallback(() => {
@@ -84,7 +85,7 @@ export const useChannelMessageActions = (threadId?: string) => {
       return
     }
     setPendingDeleteId(null)
-    setPendingDeleteRequiresConfirmation(false)
+    setPendingDeleteConsequence(null)
     deleteMessage(pendingDeleteId)
   }, [deleteMessage, pendingDeleteId])
 
@@ -100,9 +101,11 @@ export const useChannelMessageActions = (threadId?: string) => {
   // at the four call sites would be the fork Rule zero names.
   const deleteConfirm: ReactNode = (
     <ConfirmDialog
-      body={pendingDeleteRequiresConfirmation
+      body={pendingDeleteConsequence === 'announcement'
         ? t('overhaul.deleteAnnouncementConsequences')
-        : t('overhaul.cannotUndo')}
+        : pendingDeleteConsequence === 'ticket_news'
+          ? t('overhaul.deleteTicketCardConsequences')
+          : t('overhaul.cannotUndo')}
       confirmLabel={t('overhaul.delete')}
       destructive
       onCancel={cancelDelete}

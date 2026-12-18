@@ -173,7 +173,8 @@
     "agentInChannel": "{{agent}} v {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "pracovní postup {{id}}",
-    "unassigned": "nepřiřazeno"
+    "unassigned": "nepřiřazeno",
+    "conversationHidden": "Konverzace v přímé zprávě, kterou nemůžete otevřít"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie nemohla ověřit, kdo spouštěč povolil. Znovu ho autorizujte, aby mohl pokračovat.",
@@ -398,7 +399,10 @@
     "enabled": "Zapnuto",
     "cancel": "Zrušit",
     "creating": "Vytváření…",
-    "createTrigger": "Vytvořit trigger"
+    "createTrigger": "Vytvořit trigger",
+    "reportOwn": "Jeho aktualizace se objeví ve vlastní konverzaci.",
+    "reportHere": "Jeho aktualizace se objeví v této konverzaci.",
+    "postHere": "Místo toho psát do této konverzace"
   },
   "machineAccess": {
     "ownerFallback": "osoba, která přístup nastavila",
@@ -813,7 +817,7 @@
         "document_woken": "Práce obnovena změnou dokumentu",
         "reminder_cancelled": "Připomínka zrušena"
       },
-      "readOnlyNotice": "Do pracovního vlákna ticketu mohou psát jen lidé, kteří mohou upravovat jeho nástěnku. Další informace agentovi předáte komentářem k ticketu.",
+      "readOnlyNotice": "Do pracovního vlákna ticketu mohou psát jen lidé, kteří mohou upravovat jeho nástěnku.",
       "noWake": {
         "work_ended": "Práce na tomto ticketu skončila, takže zpráva zde nic neprobudí. Chcete-li ji znovu zahájit, přesuňte ticket do sloupce pro zahájení práce.",
         "not_followed": "Spouštěč tohoto ticketu nečte zprávy v pracovním vlákně, takže zpráva zde nic neprobudí. Místo toho přidejte komentář k ticketu.",
@@ -1115,7 +1119,7 @@
     "sourceBlocked": "Příchozí poštu zpracovává obecný čtenář. Zkontrolujte akce příchozí pošty v tomto účtu.",
     "managedInClients": "Spravovat tento zdroj v Klientech",
     "anotherAgent": "Jiný agent",
-    "destinationConflict": "Toto sledování už publikuje do jiné soukromé konverzace. Změňte ho v jeho spouštěči.",
+    "destinationConflict": "Toto sledování už existuje a publikuje jinam. Chcete-li změnit, kam publikuje, požádejte agenta, aby jeho aktualizace přesunul.",
     "automaticUnavailable": "Automatické odpovědi nejsou pro tohoto poskytovatele dostupné.",
     "loading": "Načítání spouštěčů…",
     "loadError": "Spouštěče nelze načíst.",

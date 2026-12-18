@@ -8,6 +8,7 @@ import {
   runListScheduledTasksTool,
   runScheduleTaskTool,
 } from './schedule-tools.js'
+import { describeScheduleDestination } from './schedule-target.js'
 import { assertDirectoryScope } from './channel-scope.test-support.js'
 import { makeContext, makeFakePrisma } from './schedule-tools.fixture.js'
 
@@ -83,6 +84,16 @@ test('schedule_task one-off into the current conversation creates a trigger', as
   assert.equal(prisma.calls['agentBinding.findFirst'], undefined)
 })
 
+test('a one-off asked for a conversation of its own is told it returns to this chat', () => {
+  const target = { label: '#general', threadId: 'thread-1' }
+  const stays = { threadId: 'thread-1', created: false }
+  assert.match(describeScheduleDestination(target, stays, { conversation: 'own', oneOff: true }),
+    /A one-off returns to this chat/)
+  assert.equal(describeScheduleDestination(target, stays, { conversation: 'here', oneOff: true }), '#general')
+  assert.match(describeScheduleDestination(target, { threadId: 'own-1', created: true },
+    { conversation: 'own', oneOff: false }), /a conversation of its own \(threadId=own-1\)/)
+})
+
 test('schedule_task refuses user-owned work without an active billing team', async () => {
   const prisma = makeFakePrisma()
   await assert.rejects(
@@ -156,6 +167,8 @@ test('schedule_task into another channel requires the agent to be a member', asy
       }),
     /not a member/,
   )
+  // Refused before the room's General is looked up or made: a refusal leaves no thread behind.
+  assert.equal(prisma.calls['thread.findFirst'], undefined)
 })
 
 test('schedule_task: personal assistant reaches the owner\'s channels without a binding', async () => {
@@ -176,6 +189,7 @@ test('schedule_task: personal assistant reaches the owner\'s channels without a 
   assert.equal(result.toolName, 'schedule_task')
   const create = (prisma.calls['agentTrigger.create'] as Array<{ data: Record<string, unknown> }>)[0]!
   assert.equal(create.data.targetChannelId, 'channel-2')
+  assert.equal(create.data.targetThreadId, 'thread-2', 'the named room\'s General, resolved as the task is written')
   // No binding lookup: the personal assistant acts as its owner, so the bot does
   // not need its own binding to the target channel.
   assert.equal(prisma.calls['agentBinding.findFirst'], undefined)

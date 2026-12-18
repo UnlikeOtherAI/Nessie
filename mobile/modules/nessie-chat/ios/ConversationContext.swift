@@ -30,6 +30,7 @@ struct ConversationExtras: Hashable {
   var voiceAvailable = false
   var call: ConversationCall?
   var callStarting = false
+  var moving = false
 }
 
 /// The conversation a page shows, and what its viewer may do with it. Each rule is the web
@@ -58,11 +59,14 @@ struct ConversationContext {
   /// The one agent this conversation is with (`resolveConversationAgent`): none in a room.
   var agent: ChatValue? {
     guard isDirect || isAssistant else { return nil }
-    if isAssistant {
-      let assistant = directory.assistant["agent"]
-      return assistant.id.isEmpty ? boundAgents.first : assistant
-    }
+    if isAssistant || !channel["isGroupDm"].yes { return directAgent }
     return boundAgents.count == 1 ? boundAgents.first : nil
+  }
+
+  var directAgent: ChatValue? { directory.agent(for: channel) }
+
+  func direct(_ extras: ConversationExtras) -> DirectConversation? {
+    DirectConversation(room: channel, thread: thread, agent: directAgent, record: extras.conversation)
   }
 
   /// A private home with an agent: the one place its owner's to-dos are private by default.
@@ -79,10 +83,8 @@ struct ConversationContext {
 
   /// A conversation's own title replaces the room's name once the thread's record says it has one.
   func title(default fallback: String, extras: ConversationExtras) -> String {
-    guard let record = extras.conversation, !record["isGeneral"].yes, !record["titleIsDefault"].yes,
-      !record["title"].text.isEmpty
-    else { return fallback }
-    return record["title"].text
+    guard let record = extras.conversation, !record["isGeneral"].yes else { return fallback }
+    return ConversationRules.title(record)
   }
 
   /// Whoever started the conversation, or anyone who may manage its room. The room's own
@@ -95,6 +97,12 @@ struct ConversationContext {
 
 extension ChatPageIdentity {
   /// Nil unless this page is a room's or an agent's conversation, where the full header applies.
+  /// Reply routes do not show the tab strip but still need the parent thread verified.
+  var transcriptContext: ConversationContext? {
+    guard let directory, let channel, root != nil else { return conversationContext }
+    return ConversationContext(channel: channel, directory: directory, thread: thread)
+  }
+
   var conversationContext: ConversationContext? {
     guard let directory, let channel, root == nil,
       parts.count == 2 || (parts.count == 4 && parts[2] == "threads")
@@ -129,6 +137,11 @@ extension ConversationContext {
     if canRename(extras) {
       items.append(ConversationBarItem(
         command: .rename, title: L("Rename"), symbol: "pencil", priority: 85))
+    }
+    if direct(extras)?.offersMove == true {
+      items.append(ConversationBarItem(
+        command: .moveUpdates, title: L("Move updates to a new conversation"), symbol: "arrow.up.right",
+        priority: 20, disabled: extras.moving))
     }
     if extras.hasReminders && canOpenDetails {
       items.append(ConversationBarItem(

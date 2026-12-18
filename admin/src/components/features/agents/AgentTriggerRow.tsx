@@ -46,6 +46,7 @@ export const AgentTriggerRow = ({
   agentName,
   trigger,
   readOnly = false,
+  opensPage = false,
   marksPrivate = false,
 }: {
   activity: AgentTriggerActivityRecord | undefined
@@ -53,6 +54,11 @@ export const AgentTriggerRow = ({
   agentName: string
   trigger: AgentTriggerRecord
   readOnly?: boolean
+  /**
+   * A read-only row whose reader may still open the trigger's page: the
+   * person of a DM with the agent, reading what they set up there.
+   */
+  opensPage?: boolean
   /**
    * On a shared agent a private trigger sits among the team's, and says so.
    * On the Personal Assistant or a private agent every trigger is private, and
@@ -71,8 +77,10 @@ export const AgentTriggerRow = ({
     trigger.status === 'error' || trigger.status === 'needs_reauthorization' || trigger.scheduledFailures?.lastError
       ? getTriggerHealthMessage(trigger)
       : null
+  // Its page holds its deliveries; a reader who may open it gets the link.
+  const linked = !readOnly || opensPage || isEmailReceivedTrigger(trigger) || isArrivalWatch(trigger)
   // What it does, in the words it was given: its description, or for somebody
-  // who cannot open its page, the instruction itself.
+  // who cannot change it, the instruction itself.
   const detail = readOnly && typeof trigger.config?.prompt === 'string'
     ? trigger.config.prompt
     : trigger.description
@@ -96,7 +104,7 @@ export const AgentTriggerRow = ({
         />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            {readOnly && !isEmailReceivedTrigger(trigger) && !isArrivalWatch(trigger) ? (
+            {!linked ? (
               <span className="min-w-0 break-words font-semibold text-[var(--tx)]">{title}</span>
             ) : (
               <Link

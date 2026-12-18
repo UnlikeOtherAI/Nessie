@@ -2,9 +2,16 @@
 
 "Tell me when Montage replies." A person asks their Personal Assistant to watch
 for something that has not arrived yet. The assistant sets up a watch. When a
-matching email or Slack message arrives, the assistant wakes in that
-conversation with the person's instructions, reads the message and tells them.
-Arrivals that do not match cost no model call.
+matching email or Slack message arrives, the assistant wakes with the person's
+instructions, reads the message and tells them. Arrivals that do not match cost
+no model call.
+
+A watch for one arrival answers in the conversation where it was asked, like a
+one-off reminder. One that repeats gets a conversation of its own, like a
+repeating schedule, and does not see the chat it was asked in
+([agent conversations](../plans/2026-12-17-agent-conversation-organisation.md),
+`isStandingTrigger`). The person can ask for either to be moved. A watch that
+has ended is no longer listed as reporting anywhere.
 
 ## Shape
 
@@ -23,8 +30,9 @@ conversation, and its `config` holds:
   `until` is 1–90 days away (30 by default).
 
 `watch` is a server-owned config key (`trigger-config-identity.ts`). Only
-`watch_for` writes it, in the same transaction that creates the trigger and
-after it has checked the account and senders. The expiry sweep and `stop_watch`
+`watch_for` gives it, as a trusted argument of the write that creates the
+trigger (`createAgentTrigger`'s `arrivalWatch`), after it has checked the
+account and senders. The expiry sweep and `stop_watch`
 end it. A generic trigger create, the trigger editor and the paired-agent
 trigger write can neither turn an event trigger into a watch nor change one.
 
@@ -80,7 +88,7 @@ instructions (`arrivalKickoff`, `comms-arrival-prompt.ts`).
   carries the address, and a digest cannot be reversed by guessing addresses
   without the key. IMAP arrivals carry UID ranges; for a watch with senders,
   the dispatcher reads the From headers live (`emailArrivalSenderFacts`) and
-  admits only the matching UIDs.
+  admits only the matching UIDs, each a delivery of its own.
 - **Slack** imports (`comms-sync-page.ts`, and the webhook path in
   `comms-webhook.ts`) queue a `comms.slack.message` event for each new message
   from someone else. This happens only while the connection's owner has a live
@@ -104,8 +112,8 @@ A wake is a delivery and its run: the run it started, or the run it was
 drained into when the conversation was busy. A budget continuation keeps the
 trigger. `arrivalWakeSql` reads two facts from them:
 
-- **In flight:** a delivery is pending, or its run is still pending, running
-  or waiting.
+- **In flight:** a delivery is pending, its kickoff still waits behind another
+  turn in the conversation, or its run is still pending, running or waiting.
 - **Acted:** a run of the watch told the person something, through its own
   reply (`run-reply:<run>`) or a card, or a delivered wake ended other than by
   completing (failed, cancelled, or no run found). A run that completed
@@ -119,14 +127,20 @@ would invalidate that run. So a one-shot watch claims each wake through
 `queueTriggerRun`'s `canCommit` hook: `claimArrivalWatch` locks the trigger
 row, then reads the facts above before the new delivery exists. Two arrivals
 racing for the same watch queue one run; the second finds the first in
-flight. A `repeat` watch wakes for each match until it ends.
+flight. A retried delivery claims the same way (`arrivalWatchClaim`). Refused,
+it keeps its retry lease and the next poll asks again, until the earlier wake
+ends quietly or the watch ends and its retries stop. A `repeat` watch wakes for each match until it ends.
 
 The state a person sees is read from the watch alone (`arrivalWatchState`):
 `arrived` once the sweep has ended a one-shot watch on a wake that acted
 (`arrivedAt`), `ended` when it has `endedAt` or has passed `until`, and
 `watching` otherwise, including while a wake is still deciding. Pausing is not
-ending: a paused watch stays `watching`, its trigger status says Paused, and
-Resume brings it back. `stop_watch` ends a watch whether or not it is paused.
+ending: until its date a paused watch stays `watching`, its trigger status says
+Paused, and Resume brings it back. A wake the pause overtook, waiting behind a
+busy conversation or not yet started, is discarded by Resume, or by the worker
+when it picks the wake up before that, and its delivery marked `skipped`, so it
+does not count as one that acted (`packages/db/src/discarded-trigger-wakes.ts`).
+A wake a run has already taken keeps its delivery. `stop_watch` ends a watch whether or not it is paused.
 The trigger record carries the state as `watchState` (`trigger-core.ts`), just
 as it carries `done`.
 
@@ -134,17 +148,21 @@ as it carries `done`.
 
 `sweepArrivalWatches` (`arrival-watch-expiry.ts`) runs on the 15-second trigger
 tick. It ends a one-shot watch whose wake acted, and any watch past `until`. It
-waits while a wake is in flight. A watch whose wakes all ended quietly is not a
-candidate, so it never crowds out watches that are due. Ending sets
+waits while a wake is in flight. A watch that is not running ends only at
+`until`, and without a notice: the person paused it, or it stopped on a problem
+(`error`, `needs_reauthorization`) they were already told of. A watch with a wake
+in flight and one whose wakes all ended quietly are not candidates, so neither
+crowds out watches that are due. Ending sets
 `enabled: false` and `watch.endedAt`, plus `watch.arrivedAt` for a one-shot
-watch that ended on its arrival.
+watch that ended on its arrival. After the commit the conversation it reported
+into is announced (`conversation.updated`), as when `stop_watch` ends one.
 
 When a watch reaches `until` without a wake that acted, the person gets one
-line in the conversation. The platform writes it without a model, in the
-person's language (`personNoticeLanguage`): "Nothing arrived for "<label>" by <date>, so I've
-stopped watching for it." A repeating watch that did wake says it ran until
-that date. An answered one-shot watch says nothing more, because the assistant
-has already spoken.
+line in the conversation the watch reports into. The platform writes it without
+a model, in the person's language (`personNoticeLanguage`): "Nothing arrived for
+"<label>" by <date>, so I've stopped watching for it." A repeating watch that
+did wake says it ran until that date. An answered one-shot watch says nothing
+more, because the assistant has already spoken.
 
 ## Where people see it
 

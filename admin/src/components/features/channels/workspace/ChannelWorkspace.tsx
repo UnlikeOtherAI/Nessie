@@ -13,7 +13,7 @@ import {
   isPersonalAssistantChannel,
   usePersonalAssistant,
 } from '../../../../facades/personal-assistant/hooks'
-import { useConversation } from '../../../../facades/threads/hooks'
+import { useThreadPosting } from './useThreadPosting'
 import { usePersonalAssistantCall, useVoiceCapability } from '../../../../facades/voice/hooks'
 import { useUsers } from '../../../../facades/users/hooks'
 import { useShellState } from '../../../../providers/ShellStateContext'
@@ -38,7 +38,6 @@ import { useChannelChatTools } from './useChannelChatTools'
 import { useChannelMessageSurface } from './useChannelMessageSurface'
 import { useConversationDetails } from './useConversationDetails'
 import { useAgentSessionHome } from './useAgentSessionHome'
-import { useTicketWorkThreadGate } from '../../../../facades/ticket-work/hooks'
 import { useChannelWorkspaceScope, type ChannelWorkspaceScope } from './useChannelWorkspaceScope'
 
 type WorkspaceProps = { onRouteBack: () => void; scope?: ChannelWorkspaceScope }
@@ -46,6 +45,7 @@ export const ChannelWorkspace = (props: WorkspaceProps) => {
   const { t } = useTranslation('channels')
   const { data: channels = [], isPending: channelsPending } = useChannels()
   const route = useChannelWorkspaceScope(channels, props.scope)
+  const posting = useThreadPosting(route, props.scope)
   if (route.lockedChannel && !route.isComposeRoute) {
     return <PrivateChannelDoor key={route.lockedChannel.id} entry={route.lockedChannel} />
   }
@@ -53,10 +53,12 @@ export const ChannelWorkspace = (props: WorkspaceProps) => {
     return <QueryState query={route.direct} loadingLabel={t('messageFeed.loading')}
       errorLabel={t('userInfo.conversationUnavailable')}>{() => null}</QueryState>
   }
-  return <ChannelWorkspaceContent {...props} channels={channels} channelsPending={channelsPending} route={route} />
+  return posting.blocked ?? <ChannelWorkspaceContent {...props} posting={posting}
+    channels={channels} channelsPending={channelsPending} route={route} />
 }
 
-const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending, route }: WorkspaceProps & {
+const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending, route, posting }: WorkspaceProps & {
+  posting: ReturnType<typeof useThreadPosting>
   channels: ChannelRecord[]; channelsPending: boolean; route: ReturnType<typeof useChannelWorkspaceScope>
 }) => {
   const { t } = useTranslation('channels')
@@ -81,8 +83,6 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
   const isPersonalAssistantActiveChannel = isPersonalAssistantChannel(activeChannel)
   const isExternalAgentActiveChannel = isExternalAgentChannel(activeChannel)
   const isGlobalAgentActiveChannel = isGlobalAgentChannel(activeChannel)
-  // Function-first identity + conversation starters for the active external
-  // agent, sourced from its plugin manifest (null for any other channel).
   const externalAgentIdentity = useExternalAgentIdentity(activeChannel)
   const { agentMap, boundAgents, channelUsers, mentionUsers } = useChannelParticipants(
     activeChannel,
@@ -90,19 +90,12 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     allUsers,
     scope?.agentId,
   )
-  // The thread on screen. A channel now holds many threads — its General one
-  // and a conversation per piece of work with its agent — so every read that
-  // means "the thread being looked at" comes from here rather than from the
-  // channel record (docs/plans/2026-09-08-agent-conversations.md). The route
-  // names it; a bare channel route is the room's General thread.
+  // A bare room address selects General.
   const activeThreadId = threadId ?? activeChannel?.defaultThreadId
   const inConversation = Boolean(scope) || (Boolean(threadId) && threadId !== activeChannel?.defaultThreadId)
   const { data: personalAssistantState, isPending: personalAssistantPending } =
     usePersonalAssistant(isPersonalAssistantActiveChannel)
-  // The conversation's own record — its title and the room it lives in — read
-  // only when one is open. A General thread is the room and needs no read.
-  const conversationQuery = useConversation(inConversation && !scope?.activityOnly ? threadId : undefined)
-  const conversationRecord = conversationQuery.data ?? null
+  const { conversationRecord, workThread } = posting
   // The agent this conversation is *with*, resolved from the record's id. The
   // placeable-agent list answers for every ordinary and global agent; the
   // Personal Assistant is absent from it (it is system-managed), so its own
@@ -113,30 +106,13 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
         ? personalAssistantState.agent
         : null)
     : null
-  // A ticket's work thread is written in only by people who can edit its
-  // board (docs/standards/ticket-work.md → "The work thread"); asked only for
-  // a conversation that names a ticket.
-  const workThreadGate = useTicketWorkThreadGate(threadId, inConversation && Boolean(conversationRecord?.ticket)).data
-  const workThread = workThreadGate
-    ? {
-        messageOutcome: workThreadGate.messageOutcome,
-        readOnly: !workThreadGate.viewerCanPost,
-        taskTitle: workThreadGate.taskTitle,
-        ticketHref: `/projects/${workThreadGate.projectId}/board?task=${encodeURIComponent(workThreadGate.taskId)}`,
-      }
-    : null
   const conversationHeader = inConversation && conversationRecord
     ? {
         eyebrow: conversationRoomEyebrow(conversationRecord.channel),
         title: conversationDisplayTitle(conversationRecord),
       }
     : null
-  // Renaming the open conversation, in its own title: the doorway is a header
-  // action, and a rename is an edit of the thing on screen, not a place.
-  const titleEdit = useConversationTitleEdit(inConversation ? conversationRecord : null)
-  // Who may rename, and what pressing it does. The rule itself lives in
-  // `rename-conversation.ts` so the header and this page cannot come to
-  // disagree about it, and so it can be pinned without a DOM.
+  const titleEdit = useConversationTitleEdit(conversationRecord)
   const conversationRename: ConversationRenameDoorway | null =
     inConversation && conversationRecord && activeChannel
       ? {
@@ -169,6 +145,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     conversationsColumnShown,
     conversationsInSidebar,
     conversationsTabAvailable,
+    ticketsProjectId,
     triggersTabAvailable,
     setActiveTab,
     todosTabAvailable,
@@ -182,7 +159,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     isOrganizationAdmin,
     isPersonalAssistantConversation,
     navigationStyle,
-    threadRoute: Boolean(threadId),
+    threadId: threadId ?? null,
     participantsSettled: areConversationParticipantsSettled({
       agentsPending,
       channelsPending,
@@ -269,7 +246,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
   }
 
   const messageSurface = useChannelMessageSurface({
-    wireframeContext: scope?.wireframeContext,
+    postingReady: !posting.replyNotice, wireframeContext: scope?.wireframeContext,
     activeChannel,
     activeThreadId,
     agents,
@@ -398,9 +375,11 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
             }}
             isConversationSurface={isConversationSurface}
             isExternalAgentConversation={isExternalAgentActiveChannel}
+            ticketsProjectId={ticketsProjectId}
             triggersTabAvailable={triggersTabAvailable}
             todosTabAvailable={todosTabAvailable}
             workThread={workThread}
+            postingNotice={posting.pending}
             isPersonalAssistantConversation={isPersonalAssistantConversation}
             joinPending={messageSurface.joinChannel.isPending}
             mentionEntities={messageSurface.mentionEntities}
@@ -431,7 +410,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
           />}
         </div>
 
-        <ChannelOverlays
+        <ChannelOverlays replyNotice={posting.replyNotice}
           composerDialogs={<>{messageSurface.executorLauncher.dialog}{messageSurface.kelpieComposer.dialog}</>}
           detailsSheet={details.sheet}
           chatToolDock={selectedAgent || selfBrowser ? {

@@ -403,6 +403,10 @@ export const useMessageNotifications = (input: {
     }
     void queryClient.invalidateQueries({ queryKey: channelKeys.all })
 
+    // A move's history card is already shown in its destination. Keep all
+    // readers current above without creating in-app, browser or desktop alerts.
+    if (payload.raw.silent === true) return
+
     // A foreground banner is suppressed only while this exact conversation is
     // visible and focused. A different reply root in the same channel thread
     // is still work that needs attention, just like a different channel.

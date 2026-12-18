@@ -31,17 +31,27 @@ export const agentKeys = {
   // every invalidation of the agent's list reaches them. An unsearched room
   // list is what the read cache keeps on disk (`read-cache-policy.ts`); a
   // search never is.
-  roomConversations: (agentId: string, channelId: string, pageSize: number | null, search = '') =>
-    ['agents', agentId, 'conversations', 'room', channelId, pageSize, search] as const,
-  sidebarConversations: (agentId: string, channelId: string, pageSize: number) =>
-    ['agents', agentId, 'conversations', 'sidebar', channelId, pageSize] as const,
+  //
+  // `bound` splits an agent DM's list in two: `only` is its Ongoing section
+  // (conversations a source reports into), `exclude` the chats below it
+  // (docs/plans/2026-12-17-agent-conversation-organisation.md → Doors). Empty
+  // is the whole list.
+  roomConversations: (agentId: string, channelId: string, pageSize: number | null, search = '', bound = '') =>
+    ['agents', agentId, 'conversations', 'room', channelId, pageSize, search, bound] as const,
+  sidebarConversations: (agentId: string, channelId: string, pageSize: number, bound = '') =>
+    ['agents', agentId, 'conversations', 'sidebar', channelId, pageSize, bound] as const,
   // The newest page of one room's conversations, read for the one that is
   // latest (`useLatestAgentConversation`): a key of its own, so that asking
   // never re-reads every page of a list somebody has scrolled.
   latestConversation: (agentId: string, channelId: string) =>
     ['agents', agentId, 'conversations', 'latest', channelId] as const,
-  browsedConversations: (agentId: string, pageSize: number | null, search = '') =>
-    ['agents', agentId, 'conversations', 'browse', pageSize, search] as const,
+  // `work` names the workspace threads the agent's Activity page folds
+  // (ticket work, document reviews, event subjects); absent, the conversations
+  // themselves. `projectId` narrows `work` to one project's, as a project
+  // conversation's Tickets tab asks; `bound` is the room list's.
+  browsedConversations: (
+    agentId: string, pageSize: number | null, search = '', work = '', bound = '', projectId = '',
+  ) => ['agents', agentId, 'conversations', 'browse', pageSize, search, work, bound, projectId] as const,
   communications: (agentId?: string, search = '') => ['agents', agentId, 'communications', search] as const,
   communication: (agentId?: string, communicationId?: string) =>
     ['agents', agentId, 'communication', communicationId] as const,

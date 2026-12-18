@@ -2,6 +2,7 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 export const AGENT_CONVERSATION_START_TOOL_ID = 'agent_conversation_start'
 export const AGENT_CONVERSATIONS_LIST_TOOL_ID = 'agent_conversations_list'
+export const AGENT_CONVERSATION_MOVE_TOOL_ID = 'agent_conversation_move'
 
 export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
@@ -59,6 +60,8 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'List Agent Conversations',
     description:
       'List permitted conversations with an agent, newest activity first, with status and ids. '
+      + 'Each row says what reports into it, if anything. Ticket, document and event work threads '
+      + 'are left out unless `work` names them. '
       + 'Private rows omit titles and room names; read a conversation for its contents. '
       + 'Search covers public conversations only. Use returned ids rather than guessing.',
     parameters: {
@@ -73,6 +76,17 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'string',
           description: 'Search public conversation titles or messages. Omit to list private conversations too.',
         },
+        bound: {
+          type: 'string',
+          enum: ['only', 'exclude'],
+          description: 'only: conversations a schedule, event or other source reports into; exclude: the other chats.',
+        },
+        work: {
+          type: 'string',
+          enum: ['ticket', 'document', 'event'],
+          description: 'List the agent\'s work threads of this kind instead of conversations.',
+        },
+        projectId: { type: 'string', description: 'With work=ticket: only this project\'s ticket threads.' },
       },
       required: [],
     },
@@ -89,7 +103,11 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'when you need the recipient to act or answer. A requested reply is queued, not proof '
       + 'that the work finished. Read the destination history to see what happened. '
       + 'Use agent_specialist_delegate for saved specialists whose result must return automatically. '
-      + 'Use agent_conversation_start only when a new conversation is needed.',
+      + 'Use agent_conversation_start only when a new conversation is needed. '
+      + 'A ticket\'s work thread is different: use it there only when the person meant their message '
+      + 'for that ticket\'s work, as an answer or an instruction. It passes on their own message from '
+      + 'this turn, word for word, as their steer, and never your message text; the result says whether '
+      + 'it reached the work.',
     parameters: {
       type: 'object',
       properties: {
@@ -99,6 +117,48 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         requestReply: { type: 'boolean', description: 'Ask the recipient to respond. Default false for updates.' },
       },
       required: ['conversation', 'message'],
+    },
+    safe: false,
+  },
+  {
+    id: AGENT_CONVERSATION_MOVE_TOOL_ID,
+    category: 'conversation',
+    summary: 'Move where schedules and other updates report, in your direct chat with this person.',
+    label: 'Move Conversation Updates',
+    requiresLiveRequester: true,
+    description:
+      'Make the schedules, events and other updates that report into a conversation of your direct chat '
+      + 'with this person report into another conversation of it instead: a new one, or one they already '
+      + 'have with you. Use it only when the person has asked, in their own words and in any language, for '
+      + 'updates to go somewhere else; what they want is your judgement from what they said, and a question '
+      + 'about where something reports is not that request. The old conversation keeps its history; work '
+      + 'already started finishes there, and the next update arrives in the new one. Never General, a ticket '
+      + 'or document workspace, or another room. To move all updates here to a separate chat, pass only '
+      + '{"to":"new"}. Only confirm a move after success. On refusal, explain what stayed and why. '
+      + 'A successful move posts a destination card here.',
+    parameters: {
+      type: 'object',
+      properties: {
+        conversation: {
+          type: 'string', format: 'uuid',
+          description: 'Omit for this chat. Otherwise use the source thread ID, never a schedule ID.',
+        },
+        to: {
+          type: 'string',
+          description: 'For a separate chat, pass "new". The tool creates it without a name or ID. '
+            + 'For an existing chat, pass its thread ID.',
+        },
+        title: { type: 'string', minLength: 1, maxLength: 200, description: 'Optional name for a new conversation.' },
+        sources: {
+          type: 'array',
+          minItems: 1, maxItems: 50,
+          items: { type: 'string', format: 'uuid' },
+          description: 'For all updates omit this field entirely. Never send an empty array. For a subset, use exact '
+            + 'source UUIDs from the reporting list '
+            + 'or list_scheduled_tasks. Omit `conversation`. Message references like #abc123 are invalid.',
+        },
+      },
+      required: ['to'],
     },
     safe: false,
   },

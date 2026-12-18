@@ -4,9 +4,10 @@
     "title": "Mistä sen löytää",
     "items": [
       "<strong>Kysy keskustelussa.</strong> Kerro agentille, mitä sen pitää tehdä ja milloin — ”joka maanantai kello 8.00, tiivistä viime viikon tiketit” — ja se tallentaa aikataulun itse.",
-      "Agentin sivu → <strong>Triggerit</strong>: kaikki, mikä herättää tämän agentin, ja kertaluonteiset aikataulut, jotka ovat jo ajettuina, näkyvät kohdassa <strong>Valmiit</strong>. <strong>Kysy … uutta aikataulua</strong> avaa keskustelun agentin kanssa, joka voi asettaa aikataulun itse; <strong>Lisää trigger itse</strong> avaa lomakkeen mille tahansa triggerityypille.",
+      "Agentin sivu → <strong>Triggerit</strong>: mikä herättää tämän agentin. Organisaation omistaja tai ylläpitäjä näkee sen tiimin triggerit ja omat yksityiset triggerinsä; muut näkevät triggerit, jotka he ovat asettaneet omissa keskusteluissaan agentin kanssa. Kertaluonteiset aikataulut, jotka ovat jo ajettuina, näkyvät kohdassa <strong>Valmiit</strong>. <strong>Kysy … uutta aikataulua</strong> avaa keskustelun agentin kanssa, joka voi asettaa aikataulun itse. Organisaation omistaja tai ylläpitäjä saa lisäksi kohdan <strong>Lisää trigger itse</strong>, joka avaa lomakkeen mille tahansa triggerityypille.",
       "<strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Aikataulut ja triggerit</strong> — triggerit, joihin sinulla on pääsy, suodatettavissa agentin, projektin, tyypin ja tilan mukaan.",
-      "Oman <strong>Personal Assistant</strong> -avustajasi keskustelu → <strong>Triggerit</strong>: triggerit, jotka asetit omalle avustajallesi. Vain sinä näet ne.",
+      "Muu keskustelu <strong>Personal Assistant</strong> -avustajasi kanssa kuin sen pääkeskustelu → <strong>Triggerit</strong>: asettamasi triggerit, jotka kirjoittavat sinne. Vain sinä näet ne.",
+      "Kun mukana olette vain sinä ja agentti, avaa mikä tahansa keskustelu paitsi pääkeskustelu ja valitse <strong>Triggerit</strong> nähdäksesi sinne kirjoittavat triggerit. Kaikki muu, mikä sinne kirjoittaa, on kohdassa <strong>Kirjoittaa tänne myös</strong>.",
       "Avaa kanavassa <strong>Tiedot</strong> → <strong>Automatisoinnit</strong> nähdäksesi, mitä kanavalle on määritetty.",
       "Projektitaulun sarakeasetukset, dokumenttikansio ja postilaatikon sähköpostiasetukset tarjoavat niihin kuuluvat triggerit: tiketin muutos, dokumentin muutos ja saapunut sähköposti."
     ]
@@ -15,7 +16,7 @@
     "title": "Ennen kuin aloitat",
     "items": [
       "Jaetun agentin triggerin asettaa ja muuttaa organisaation omistaja tai ylläpitäjä. Kuka tahansa voi pyytää agenttia keskustelussa aikatauluttamaan jotakin hänelle.",
-      "Agentin on jo oltava kanavalla, johon triggeri kirjoittaa. Tiketti- ja dokumenttitriggerit kirjoittavat julkiselle projektikanavalle, joten kaikki, jotka voivat lukea työn, näkevät agentin siitä käydyn viestiketjun."
+      "Agentin on jo oltava kanavalla, johon triggeri kirjoittaa. Jaetun agentin tikettityö ja dokumenttien tarkistukset tapahtuvat julkisella projektikanavalla, joten kaikki, jotka voivat lukea työn, näkevät agentin siitä käydyn viestiketjun. Yksityisen agentin tikettityö pysyy sen omistajan keskustelussa agentin kanssa."
     ]
   },
   "types": {
@@ -25,7 +26,7 @@
       "<strong>Väli</strong> — joka tietty määrä minuutteja, valitsemastasi ensimmäisestä ajosta alkaen, halutessasi siihen asti kunnes <strong>Lopeta jälkeen</strong> -aika tulee.",
       "<strong>Tapahtuma</strong> — kun Nessiessä tapahtuu jotakin, kuten tehtävän tilan muutos, työnkulun päättyminen, uusi kommentti tiimin Facebook-sivulla tai Instagram-tilillä tai uutiskirjeen avaaminen vastaanottajien toimesta.",
       "<strong>Webhook</strong> — kun toinen palvelu kutsuu Nessietä tämän triggerin omalla avaimella. Valitse epäluotettava syöte, niin tiedot luokitellaan käynnistämättä agenttia. Epäilyttävät syötteet jäävät tarkistettaviksi. Voit tallentaa luokan ja viitteen DeepCRM:ään, mikä voi käynnistää automaatiosi.",
-      "<strong>Tiketin muutos</strong> — kun henkilö antaa tiketin agentille tai siirtää sen aloitustyön sarakkeeseen. Jokaisella tiketillä on oma työketjunsa, ja agentti lähettää kyseiselle henkilölle kortin <strong>Työ aloitettu</strong> keskusteluunsa sen kanssa.",
+      "<strong>Tiketin muutos</strong> — kun henkilö antaa tiketin agentille tai siirtää sen aloitustyön sarakkeeseen. Jokaisella tiketillä on oma työketjunsa. Sen <strong>Työ aloitettu</strong> -kortti ja uutiset menevät yhteen keskusteluun projektia kohden: yksityisellä agentilla omistajan keskusteluun, jaetulla agentilla työn aloittaneen keskusteluun.",
       "<strong>Dokumentin muutos</strong> — kun henkilö tallentaa projektidokumentin, jota agentti seuraa. Agentti tarkastelee muutosta ketjussa.",
       "<strong>Saapunut sähköposti</strong> — kun postilaatikkoon saapuu viesti: <strong>Tarkista sähköposti</strong>, <strong>Valmistele vastaus</strong> tai <strong>Vastaa automaattisesti</strong>.",
       "<strong>Manuaalinen</strong> — vain kun joku painaa <strong>Suorita nyt</strong> -painiketta."
@@ -47,12 +48,13 @@
   "schedule": {
     "title": "Aseta agentti aikatauluun",
     "steps": [
-      "Avaa agentin sivu → <strong>Triggerit</strong> → <strong>Lisää trigger itse</strong>. Jos haluat agentin asettavan sen, katso alla kohta <strong>Aikatauluta keskustelusta</strong>.",
+      "Organisaation omistaja tai ylläpitäjä avaa agentin sivun → <strong>Triggerit</strong> → <strong>Lisää trigger itse</strong>. Kuka tahansa voi sen sijaan antaa agentin asettaa sen: katso alla kohta <strong>Aikatauluta keskustelusta</strong>.",
       "Anna sille <strong>Triggerin nimi</strong>, kuten ”Aamun toimitustarkistus”, ja valitse kohdasta <strong>Triggerin tyyppi</strong> <strong>Aikataulu</strong>.",
-      "Tarkista <strong>Agentti</strong> ja valitse <strong>Kanava</strong>, johon se kirjoittaa.",
+      "Tarkista agentin nimi lomakkeen yläosasta ja valitse <strong>Kanava</strong>, johon se kirjoittaa.",
       "Kohdassa <strong>Aikataulun tila</strong> valitse <strong>Kertaluonteinen</strong> ja aika kohdasta <strong>Suorita kello</strong>, tai <strong>Cron</strong> toistuvaa aikataulua varten.",
       "Toistuvaa aikataulua varten valitse kohdasta <strong>Toistuu</strong> jokin vaihtoehto — <strong>Tunnin välein</strong>, <strong>Päivittäin 9:00</strong>, <strong>Arkisin 9:00</strong>, <strong>Viikoittain ma 9:00</strong> tai <strong>Kuukausittain 1. 9:00</strong> — ja tarkista <strong>Aikavyöhyke</strong>. <strong>Lisäasetukset</strong> ottaa vastaan muun ajoituksen. Vaihtoehtojen alla oleva rivi kertoo, milloin se ajetaan.",
       "Tarkistusta varten, joka useimmiten ei löydä mitään, kytke päälle <strong>Kerää hiljaiset ajot yhteen tilaviestiin</strong>: ajo, jossa ei ole uutta, muokkaa viimeisintä viestiään sen sijaan, että lisäisi uuden.",
+      "Jos aikataulu toistuu ja valitsit kirjoittamisen sinne, missä olette vain sinä ja agentti, se saa sinne oman keskustelunsa, ja lomake sanoo <strong>Aikataulun päivitykset näkyvät omassa keskustelussaan.</strong> Kun lomake avataan muun kuin agentin pääkeskustelun <strong>Triggerit</strong>-välilehdeltä, se tarjoaa myös vaihtoehdon <strong>Kirjoita sen sijaan tähän keskusteluun</strong>.",
       "Paina <strong>Luo triggeri</strong>."
     ],
     "instructions": "Joka kerta kun se herää, agentti työskentelee omien ohjeidensa mukaan. Kerro niissä, mitä aikataulutetun ajon pitää tehdä, tai pyydä agenttia keskustelussa, jolloin tehtävä tallentuu aikataulun kanssa. Avaa yksityinen viikkoaikataulusi ja ota käyttöön kalenteritapahtumien laskenta. Valittuun kanavaan julkaistaan henkilökohtaisessa kalenterissasi edeltävien 168 tunnin aikana alkaneiden tapahtumien määrä. Kun poistat toiminnon käytöstä, uudet julkaisut loppuvat. Aiemmat määrät säilyvät kanavalla. Valitse suojattu kanava. Jos Nessieltä jää viikoittainen laskenta kokonaan tekemättä ja seuraava ajastettu aika koittaa, se ohittaa väliin jääneen laskennan. Nessie julkaisee kunkin viikon tapahtumamäärän vain kerran. Kun agentti suoritetaan toistuvasti kiinteinä aikoina, Nessie ohittaa kokonaan väliin jääneen suorituksen seuraavan ajankohdan koittaessa. Jonossa oleva työ voidaan silti suorittaa, jos käyttöoikeus on yhä voimassa. Jos poistat viikoittaisen laskennan käytöstä Nessien valmistellessa sitä, Nessie ohittaa kyseisen laskennan, jos muutos tulee voimaan ennen julkaisua. Kalenteritapahtumien viikoittaisen lukumäärän julkaisun voi ottaa käyttöön tai poistaa käytöstä täällä: Agentin sivu → Triggerit.",
@@ -74,6 +76,7 @@
     "title": "Aikatauluta keskustelusta",
     "items": [
       "Pyydä mitä tahansa agenttia tekemään jotakin myöhemmin tai toistuvasti. Se lukee kellonajat aikavyöhykkeessäsi, jonka asetat kohdassa <strong>Asetuksesi</strong> → <strong>Profiili</strong>.",
+      "Kun mukana olette vain sinä ja agentti, toistuva aikataulu saa oman keskustelunsa <strong>Käynnissä</strong>-osioon. Sano ”kirjoita se tänne”, niin se pysyy siellä, missä pyysit sitä. Kertamuistutus palaa chattiin, jossa pyysit sitä.",
       "Anna muistutusta tai tiimin muistiinpanoa varten tarkka teksti, kohde, aika ja aikavyöhyke. Pyydä esimerkiksi julkaisemaan täällä joka perjantai klo 15.00 aikavyöhykkeellä Europe/London teksti “Lähettäkää päivityksenne”. Kaikki jaetun kanavan jäsenet saavat saman julkaisun samaan aikaan.",
       "Kysy “mitä olet ajastanut?” tarkistaaksesi tallennetun tekstin ja seuraavan toimituksen. Aikataulut näkyvät myös agentin käynnistimissä. Jos haluat muuttaa tarkan viestin sanamuotoa, pyydä agenttia peruuttamaan se ja tallentamaan korvaavan viestin."
     ]
@@ -83,12 +86,12 @@
     "steps": [
       "Keskustelussa <strong>Personal Assistant</strong>-avustajallesi pyydä sitä ilmoittamaan, kun jotain saapuu. Esimerkiksi: ”Kerro minulle, kun Montage vastaa DDR5-näytteistä, ja käännä se englanniksi.”",
       "Kerro, keneltä viesti tulee tai mihin ketjuun se vastaa. Avustajasi selvittää osoitteen, koko verkkotunnuksen kuten @montage-tech.cn, sähköpostiketjun tai Slack-kanavan. Jos sinulla on useita tilejä, se kysyy, minkä tilin viestejä seurataan.",
-      "Avustaja vahvistaa seurannan ja linkittää sen. Kun vastaava sähköposti tai Slack-viesti saapuu, avustaja herää samaan keskusteluun, lukee viestin ja tekee pyytämäsi. Jos viesti ei ole se, mitä odotit, avustaja ei sano mitään ja jatkaa seurantaa."
+      "Avustaja vahvistaa seurannan ja linkittää sen. Kun vastaava sähköposti tai Slack-viesti saapuu, avustaja herää, lukee viestin ja tekee pyytämäsi. Jos viesti ei ole se, mitä odotit, avustaja ei sano mitään ja jatkaa seurantaa."
     ],
     "items": [
       "<strong>Mitä se voi seurata</strong> — Gmail-, Outlook- ja IMAP-tilit sekä Slack, jotka yhdistit kohdassa <strong>Yhdistetyt tilit</strong>. Nessien huoneita ja asiakaskanavia ei voi vielä seurata.",
       "<strong>Muut viestit eivät maksa mitään</strong> — Nessie vertaa tilin, ketjun ja lähettäjän itse. Avustajasi käynnistyy vain, kun vastaava viesti saapuu.",
-      "<strong>Milloin se päättyy</strong> — kun avustajasi on kertonut sinulle odottamastasi viestistä, ellet pyydä kertomaan jokaisesta. Se päättyy myös 30 päivän kuluttua tai antamaasi aikaan asti, enintään 90 päivää. Jos mitään ei saapunut, avustaja kertoo sen.",
+      "<strong>Milloin se päättyy</strong> — kun avustajasi on kertonut sinulle odottamastasi viestistä, ellet pyydä kertomaan jokaisesta. Se päättyy myös 30 päivän kuluttua tai antamaasi aikaan asti, enintään 90 päivää. Jos mitään ei saapunut, avustaja kertoo sen. Seuranta, joka kertoo sinulle jokaisesta viestistä, saa oman keskustelunsa <strong>Käynnissä</strong>-osioon.",
       "<strong>Seurataan</strong>, <strong>Saapunut</strong>, <strong>Päättynyt</strong> — seurannan tila triggerin sivulla ja avustajasi <strong>Triggerit</strong>-välilehdellä. Kysy avustajaltasi, mitä se seuraa, tai pyydä sitä lopettamaan seuranta.",
       "Jos avustajasi lukee jo tilin postilaatikkoa puolestasi, se kuulee jokaisesta uudesta sähköpostista siellä, joten sille tilille ei aseteta erillistä seurantaa."
     ]
@@ -141,8 +144,9 @@
     "title": "Hyvä tietää",
     "items": [
       "Aikataulutettu ajo raportoi poikkeuksista. Kun uutta ei ole, agentti voi päättyä kirjoittamatta mitään.",
-      "Personal Assistant -avustajasi triggerit ovat vain sinun, ja ne kirjoittavat vain omaan keskusteluusi avustajan kanssa.",
-      "Sisäänrakennetuilla agenteilla ei ole omia triggereitä; pyydä niitä Personal Assistantiltasi tai jonkin omasi agentin kautta.",
+      "Personal Assistant -avustajasi triggerit ovat vain sinun. Ne kirjoittavat omaan keskusteluusi avustajan kanssa, paitsi jos pyydät sitä ajastamaan työn tai viestin kanavalle, jonka jäsen olet.",
+      "Triggerin sivu linkittää kohdassa <strong>Kohde</strong> keskusteluun, johon se kirjoittaa, paitsi jos se on agentin pääkeskustelu tai keskustelu, jota et voi avata. Jos se keskustelu näkyy <strong>Käynnissä</strong>-osiossa, käytä sen valikosta toimintoa <strong>Siirrä päivitykset uuteen keskusteluun</strong>; jos haluat siirtää yhden rutiinin tai kertamuistutuksen, sano se agentille. Katso <conversations>agentin kanssa työskentely</conversations>.",
+      "Personal Assistant -avustajaasi lukuun ottamatta sisäänrakennetuille agenteille ei voi lisätä triggereitä lomakkeella. Voit silti pyytää sisäänrakennettua agenttia keskustelussa aikatauluttamaan työtä: pyydä esimerkiksi Dashboard Designeria päivittämään kojelautaa aikataulun mukaan. Webhookia, tapahtumaa tai muuta triggerityyppiä varten käytä Personal Assistant -avustajaasi tai jotakin omista agenteistasi.",
       "Työnkulut ja eräajot ovat triggerien rinnalla kohdassa <strong>Ylläpito</strong> → <strong>Automaatiot</strong>. Suorita työnkulku editorissa, niin valitun tiimin vaiheiden esimerkkitulokset päivittyvät. Avaa eräajo siinä tiimissä, jossa loit sen. Työnkulkuluettelo laskee asennukset, jotka näet valitussa tiimissä.",
       "Kun työnkulku saapuu estettyyn vaiheeseen, se jää odottamaan. Järjestelmänvalvoja voi avata suorituksen ja joko poistaa vaiheen eston tai ohittaa vaiheen. Jos suoritus perutaan, odottavat vaiheet eivät käynnisty.",
       "Jos tapahtuma käynnistää työnkulun, jossa agentin vaihe edellyttää ihmisen käynnistämää suoritusta, suoritus epäonnistuu. Avaa suoritus nähdäksesi syyn. Käynnistä uusi suoritus käsin omilla käyttöoikeuksillasi.",

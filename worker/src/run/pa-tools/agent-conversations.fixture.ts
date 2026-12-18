@@ -41,6 +41,18 @@ type FixtureOptions = {
   destination?: { members: Array<{ userId: string }>; type: 'dm' | 'standard' }
 }
 
+/**
+ * The "spoken" probe of a conversation list (`spokenThreadIds`): every thread
+ * asked was spoken in. Null for any other statement, so a test answers it.
+ */
+export const answerSpoken = (query: { sql?: string; strings?: string[]; values?: unknown[] }) => {
+  const sql = query.sql ?? query.strings?.join('') ?? ''
+  // The list's activity aggregate unnests its threads too, one value for each.
+  return sql.includes('unnest(') && !sql.includes('AS last_message_at')
+    ? ((query.values?.[0] ?? []) as string[]).map((id) => ({ id }))
+    : null
+}
+
 const agentRow = (name: string) => ({
   agentKind: 'shared' as const,
   avatarAttachmentId: null,
@@ -256,6 +268,10 @@ export const makeFixture = (options: FixtureOptions = {}) => {
       findFirst: async () => ({ deactivatedAt: null, role: 'member' }),
       findUnique: async () => ({ deactivatedAt: null, role: 'member' }),
     },
+    // What reports into each listed conversation (`loadSources`): nothing here.
+    agentTrigger: { findMany: async () => [] },
+    agentConversationBinding: { findMany: async () => [] },
+    project: { findMany: async () => [] },
     thread: {
       // Deliberately absent: the conversation is created on the transaction
       // client now, so a `thread.create` reaching the base client at all is the
@@ -273,7 +289,7 @@ export const makeFixture = (options: FixtureOptions = {}) => {
       committedThreads.push(...stagedThreads)
       return result
     },
-    $queryRaw: async () => [],
+    $queryRaw: async (query: { sql?: string; strings?: string[]; values?: unknown[] }) => answerSpoken(query) ?? [],
   }
 
   const consumed = consumedSources

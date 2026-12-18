@@ -5,8 +5,11 @@ import type { TaskEventOrigin } from '@nessie/schemas'
  * The origin a ticket change made through this request carries, from the
  * credential the global auth hook verified — never from anything the caller
  * sent. It is an allowlist, like `PERSON_MESSAGE_AUTHORSHIP`: only a person's
- * own session token is `session`, and only a `session` event can start or
- * steer an agent's ticket work (docs/standards/ticket-work.md).
+ * own session token is `session`, and of the ticket changes made through a
+ * request only a `session` one can start or steer an agent's ticket work
+ * (docs/standards/ticket-work.md). A person's chat message passed on to the
+ * work is no such change: it is their steer, a connected app's message for
+ * them included, and `dispatchTicketThreadMessage` writes its origin.
  *
  * An agent access credential (the MCP surface) or a voice device credential
  * is a `token` naming that credential; a request the hook did not

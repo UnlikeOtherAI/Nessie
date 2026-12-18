@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { channelPolicyContributorsCurrent, channelPolicyRootCurrent } from './channel-policy-delivery.js'
+import { skippedWakePayload, standingWake, waitingWakeIds } from './discarded-trigger-wakes.js'
 import { workflowAgentAdmission } from './workflow-agent-admission.js'
 import { conversationStartAdmission } from './conversation-start-guard.js'
 import { channelOwningTeamIdSql } from './team-scope.js'
@@ -195,6 +196,7 @@ export const assertRunAdmission = async (
 
 // Shared with the sweep so rejected rows cannot fill its bounded candidate list.
 export const pendingRunAdmissionJoins = Prisma.sql`
+    JOIN agents pending_agent ON pending_agent.id = p.agent_id AND pending_agent.deleted_at IS NULL
     JOIN threads t ON t.id = p.thread_id AND t.channel_id = p.channel_id
     JOIN channels c ON c.id = t.channel_id
     CROSS JOIN independent_run_admission_fence fence
@@ -219,14 +221,14 @@ const pendingContributorIsCurrent = Prisma.sql`
   AND launch_task_set_mail_parent_current(p.message_id, p.thread_id, p.agent_id, ${owningTeam})
 `
 const staleStandingDelivery = Prisma.sql`
-  SELECT delivery.id
-  FROM agent_trigger_deliveries delivery
-  JOIN agent_triggers trigger ON trigger.id = delivery.trigger_id
-  WHERE delivery.id = p.trigger_delivery_id AND trigger.id = p.trigger_id
-    AND trigger.type <> 'manual' AND delivery.status IN ('pending', 'delivered')
-    AND (delivery.launch_revision <> trigger.launch_revision
-      OR (delivery.source = 'agent.reminder' AND (
-        NOT conversation_reminder_delivery_current(delivery.id)
+  SELECT d.id
+  FROM agent_trigger_deliveries d
+  JOIN agent_triggers rule ON rule.id = d.trigger_id
+  WHERE d.id = p.trigger_delivery_id AND rule.id = p.trigger_id
+    AND ${standingWake} AND d.status IN ('pending', 'delivered')
+    AND (d.launch_revision <> rule.launch_revision
+      OR (d.source = 'agent.reminder' AND (
+        NOT conversation_reminder_delivery_current(d.id)
         OR NOT COALESCE(launch_run_contributors_current(p.launch_parent_run_id), false)
       )))
 `
@@ -248,11 +250,11 @@ export const settleStalePendingTriggerDeliveries = async (
   // Preserve any adopted receipt, even after its run or workflow completes.
   await tx.$executeRaw(Prisma.sql`
     UPDATE agent_trigger_deliveries delivery
-    SET status = 'skipped', next_retry_at = NULL,
+    SET status = 'skipped', next_retry_at = NULL, payload = ${skippedWakePayload},
       error_message = CASE WHEN delivery.source = 'agent.reminder' THEN 'reminder_authority_lapsed'
         ELSE 'trigger_paused' END
     FROM run_thread_pending_messages p
-    WHERE p.seq IN (${Prisma.join(rejected)}) AND delivery.id = p.trigger_delivery_id
+    WHERE p.seq IN (${Prisma.join(rejected)}) AND delivery.id = ANY(${waitingWakeIds})
       AND delivery.status IN ('pending', 'delivered')
       AND EXISTS (${staleStandingDelivery})
       AND NOT trigger_delivery_has_adoption(delivery.id)

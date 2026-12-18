@@ -13,6 +13,7 @@ import {
 } from './agent-conversation-delivery.js'
 import { buildRealtimeScopesForChannel } from './message-destination.js'
 import { requireConsumedSources, resolveToolPostBasis } from './tool-message-basis.js'
+import { forwardTicketSteer, ticketSteerOutput } from './ticket-steer-forward.js'
 
 const InputSchema = z.object({
   conversation: z.string().uuid(),
@@ -34,6 +35,27 @@ export const runAgentConversationSendTool = async (
     throw new Error('This is the current conversation. Reply here normally instead.')
   }
   const member = await resolveActingMember(context)
+  // A ticket's work thread takes only the person's own message, as their
+  // steer, through the one writer that applies D2's rules.
+  const workspace = await findTicketWorkThread(context.prisma, args.conversation)
+  if (workspace) {
+    const visible = await context.prisma.thread.count({ where: { id: args.conversation,
+      ...buildViewerThreadWhere(member.userId, member.organizationId, member.teamId) } })
+    // Naming an agent other than the one working the ticket names no steer at all.
+    const otherAgent = args.agent !== undefined && await resolveAddressableAgent(context, member, args.agent)
+      .then((agent) => agent.id !== workspace.agentId, () => true)
+    const outcome = !visible
+      ? { kind: 'refused' as const, reason: 'That conversation is unavailable for agent updates.', taskId: null }
+      : otherAgent
+        ? { kind: 'refused' as const, taskId: null,
+          reason: 'That ticket\'s work thread belongs to another agent than the one you named.' }
+        : await forwardTicketSteer(context, { workspaceThreadId: args.conversation })
+    return {
+      toolName: 'agent_conversation_send',
+      inputSummary: `conversation=${args.conversation} ticketSteer=true`,
+      outputPreview: ticketSteerOutput(outcome),
+    }
+  }
   const hop = await nextConversationDeliveryHop(context)
   const content = redactDetectedSecrets(args.message)
   const requestedAgent = args.agent

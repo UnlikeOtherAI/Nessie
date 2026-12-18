@@ -319,10 +319,13 @@ export class ToolCatalog {
     for (const id of ALWAYS_ACTIVE_IDS) {
       if (this.operations.has(id)) this.active.add(id)
     }
-    for (const id of ids) {
-      if (!this.operations.has(id) || this.active.has(id)) continue
-      if (fitsRoom(this.measure([...this.active, id]), this.room)) this.active.add(id)
-    }
+    for (const id of ids) this.offerIfRoom(id)
+  }
+
+  /** Opportunistic preload, without evicting or changing the recency of any held tool. */
+  offerIfRoom(id: string): void {
+    if (!this.operations.has(id) || this.active.has(id)) return
+    if (fitsRoom(this.measure([...this.active, id]), this.room)) this.active.add(id)
   }
 
   execute(args: Record<string, unknown>): ToolCatalogResult {

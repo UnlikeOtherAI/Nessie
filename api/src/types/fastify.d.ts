@@ -15,6 +15,8 @@ declare module 'fastify' {
     public?: boolean
     /** Read-only shell bootstrap needed to reach billing recovery; authentication still applies. */
     billingRecovery?: boolean
+    /** This GET has a narrower reader for the person's own agent DM when Admin is closed. */
+    directRoomTriggerRead?: boolean
     /** Identity/organisation operations cannot carry selected product scope or read receipts. */
     sessionAuthority?: 'organization' | 'selected-team' | 'billing'
     /**
@@ -54,6 +56,8 @@ declare module 'fastify' {
 
   interface FastifyRequest {
     actorContext: AuthorizedActionContext | null
+    /** Set by the section hook. No management or other trigger audiences may be used. */
+    directRoomTriggersOnly?: true
     /** Populated by `registerGlobalAuthHook` for session-authenticated routes so handlers never re-run admission. */
     authenticatedState?: AuthenticatedRequestState | null
     /**

@@ -9,6 +9,8 @@ test('a run that cannot start runs the handoff failure guard before terminal wri
   const guardError = new Error('handoff failure could not be recorded')
   const deps = {
     prisma: {
+      $transaction: async (work: (tx: unknown) => Promise<void>) =>
+        work({ $queryRaw: async () => [{ stopped: false }] }),
       message: {
         create: async () => {
           calls.push('message.create')

@@ -417,6 +417,7 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
 
   const context = { ...fixture, actorContext: await prepareLocalFixtureActor(fixture.prisma, fixture.actorContext) }
   const unreadRes = await runChannelsInboxUnreadTool(context, {}, {
+    loadRoomCountedThreadIds: async (_prisma, threadIds) => new Set(threadIds),
     loadThreadUnreadCounts: async () => new Map([[THREAD, 3]]),
     loadReplyUnreadCounts: async () => new Map(),
   })
@@ -430,12 +431,14 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
   }
   devAllowed = false
   const denied = await runChannelsInboxUnreadTool(context, {}, {
+    loadRoomCountedThreadIds: async (_prisma, threadIds) => new Set(threadIds),
     loadThreadUnreadCounts: async () => new Map([[THREAD, 3]]),
     loadReplyUnreadCounts: async () => new Map(),
   })
   assert.equal(ChannelsInboxUnreadResponseSchema.parse(JSON.parse(denied.outputPreview)).shared[0]?.preview, '')
 
   const markRes = await runChannelsMarkReadTool(context, { scope: 'shared' }, {
+    loadRoomCountedThreadIds: async (_prisma, threadIds) => new Set(threadIds),
     acknowledgeUnreadCandidates: async (input) => {
       ackInput = { threadIds: input.threadIds, rootMessageIds: input.rootMessageIds }
       return 1
@@ -444,10 +447,23 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
   assert.equal(markRes.toolName, 'channels_mark_read')
   assert.deepEqual(ackInput, { threadIds: [THREAD], rootMessageIds: [] })
 
+  // A thread its room does not count (an agent DM's workspace) is not marked with the room.
+  await runChannelsMarkReadTool(context, { scope: 'shared' }, {
+    loadRoomCountedThreadIds: async () => new Set(),
+    acknowledgeUnreadCandidates: async (input) => {
+      ackInput = { threadIds: input.threadIds, rootMessageIds: input.rootMessageIds }
+      return 0
+    },
+  })
+  assert.deepEqual(ackInput, { threadIds: [], rootMessageIds: [] })
+
+  // Someone no longer in the team is refused before any channel is read.
+  const channelReadsBefore = queriedChannelWhere.length
   currentTeamMember = false
   await assert.rejects(() => runChannelsInboxUnreadTool(context, {}), /team access/)
   await assert.rejects(() => runChannelsMarkReadTool(context, { scope: 'shared' }), /team access/)
-  assert.equal(queriedChannelWhere.length, 2)
+  assert.equal(channelReadsBefore, 4, 'each read and mark above read the channels once')
+  assert.equal(queriedChannelWhere.length, channelReadsBefore)
 })
 
 test('buildMailboxRoutingBlock emits M365, bridges, Only you confirmation, and Channels guidance', () => {

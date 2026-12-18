@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { extractTriggerEffectiveUserId, isJsonRecord } from '@nessie/runtime'
 import { readArrivalWatch, type ArrivalWatch, type UiLanguage } from '@nessie/schemas'
+import { announceConversationPlaces, triggerConversationPlace, triggerReportThreadId }
+  from '@nessie/team-admin/agent-source-conversation'
 import { arrivalWakeSql, readArrivalWatchWakes } from './arrival-watch-gate.js'
 import { personNoticeLanguage } from './notice-language.js'
 import { persistScheduledAgentMessage } from './scheduled-message.js'
@@ -14,7 +16,10 @@ import { persistScheduledAgentMessage } from './scheduled-message.js'
  * flight, because changing a trigger invalidates the run it started. A wake
  * that ended quietly leaves a one-shot watch watching. A watch that reached
  * its date with nothing told tells its person so, in a line the platform
- * writes without a model.
+ * writes without a model. A watch that is not running ends at its date too,
+ * saying nothing: its person paused it, or it stopped on a problem they were
+ * already told of. The conversation an ended watch reported into is announced
+ * after the commit, as `stop_watch` does.
  */
 
 const COPY: Record<UiLanguage, { nothing: (label: string, date: string) => string;
@@ -60,65 +65,83 @@ export const arrivalWatchEndNotice = (language: UiLanguage, watch: ArrivalWatch,
 
 type Candidate = { id: string }
 
+export type ArrivalWatchExpiryDeps = {
+  prisma: PrismaClient
+  realtimeTransport: Parameters<typeof announceConversationPlaces>[0]
+}
+
 /** End one watch if it is due and idle. Returns whether it ended. */
-export const endArrivalWatchIfDue = async (prisma: PrismaClient, id: string, now: Date): Promise<boolean> =>
-  prisma.$transaction(async (tx) => {
-    const [locked] = await tx.$queryRaw<Candidate[]>(Prisma.sql`
-      SELECT id FROM agent_triggers WHERE id = ${id}::uuid AND type = 'event' AND enabled AND status = 'active'
+export const endArrivalWatchIfDue = async (
+  { prisma, realtimeTransport }: ArrivalWatchExpiryDeps, id: string, now: Date,
+): Promise<boolean> => {
+  const ended = await prisma.$transaction(async (tx) => {
+    const [locked] = await tx.$queryRaw<Array<Candidate & { live: boolean }>>(Prisma.sql`
+      SELECT id, status = 'active' AS "live" FROM agent_triggers
+      WHERE id = ${id}::uuid AND type = 'event' AND retired_at IS NULL AND (enabled OR status <> 'active')
       FOR UPDATE SKIP LOCKED`)
-    if (!locked) return false
+    if (!locked) return null
     const trigger = await tx.agentTrigger.findUniqueOrThrow({ where: { id },
-      select: { agentId: true, config: true, targetChannelId: true, targetThreadId: true,
+      select: { agentId: true, config: true, reportThreadId: true, targetChannelId: true, targetThreadId: true,
         targetChannel: { select: { organizationId: true } } } })
     const watch = readArrivalWatch(trigger.config)
-    if (!watch || watch.endedAt || !isJsonRecord(trigger.config)) return false
+    if (!watch || watch.endedAt || !isJsonRecord(trigger.config)) return null
     const wakes = await readArrivalWatchWakes(tx, id)
-    if (wakes.inFlight) return false
+    if (wakes.inFlight) return null
     const arrived = wakes.acted
     const expired = new Date(watch.until).getTime() <= now.getTime()
-    if (!expired && !(arrived && !watch.repeat)) return false
+    if (!expired && (!locked.live || !arrived || watch.repeat)) return null
     const ownerUserId = extractTriggerEffectiveUserId(trigger.config)
-    const { agentId, targetChannelId, targetThreadId } = trigger
+    const { agentId, targetChannelId } = trigger
+    // Where the watch reports now, so a watch the person moved says so there.
+    const threadId = triggerReportThreadId(trigger)
     const organizationId = trigger.targetChannel?.organizationId
     // A watch that was answered says nothing more; one that ran out says so once.
-    if (expired && !(arrived && !watch.repeat) && ownerUserId && agentId && targetChannelId
-      && targetThreadId && organizationId) {
+    if (expired && locked.live && !(arrived && !watch.repeat) && ownerUserId && agentId && targetChannelId
+      && threadId && organizationId) {
       const language = await personNoticeLanguage(tx, ownerUserId)
       await persistScheduledAgentMessage(tx, {
-        messageId: randomUUID(), agentId, organizationId, channelId: targetChannelId, threadId: targetThreadId,
+        messageId: randomUUID(), agentId, organizationId, channelId: targetChannelId, threadId,
         message: { content: arrivalWatchEndNotice(language, watch, arrived),
           basis: [{ scopeType: 'user', scopeId: ownerUserId }], privateSources: [] },
         metadata: { arrivalWatch: { triggerId: id, ended: arrived ? 'expired_after_arrivals' : 'expired' } },
       })
     }
-    const ended = { ...watch, endedAt: now.toISOString(),
+    // Read before it ends: an ended watch reports nowhere.
+    const place = await triggerConversationPlace(tx, id)
+    const endedWatch = { ...watch, endedAt: now.toISOString(),
       ...(arrived && !watch.repeat ? { arrivedAt: now.toISOString() } : {}) }
     await tx.agentTrigger.update({ where: { id }, data: { enabled: false,
-      config: { ...trigger.config, watch: ended } as Prisma.InputJsonValue } })
-    return true
+      config: { ...trigger.config, watch: endedWatch } as Prisma.InputJsonValue } })
+    return { place }
   })
+  if (!ended) return false
+  await announceConversationPlaces(realtimeTransport, [ended.place])
+  return true
+}
 
 /**
- * The scheduler tick's half: a live watch past its date, or a one-shot one
- * whose wake acted. A watch whose wakes all ended quietly is not a candidate,
- * so it never crowds out the ones that are due.
+ * The scheduler tick's half: a watch past its date, live, paused or stopped on
+ * a problem, or a live one-shot one whose wake acted. A watch with a wake in
+ * flight cannot end yet, and one whose wakes all ended quietly is not due;
+ * neither is a candidate, so neither crowds out the ones that are.
  */
 export const sweepArrivalWatches = async (
-  prisma: PrismaClient, input: { limit: number; now?: Date },
+  deps: ArrivalWatchExpiryDeps, input: { limit: number; now?: Date },
 ): Promise<void> => {
   const now = input.now ?? new Date()
   const wake = arrivalWakeSql(Prisma.sql`agent_triggers.id`)
-  const candidates = await prisma.$queryRaw<Candidate[]>(Prisma.sql`
+  const candidates = await deps.prisma.$queryRaw<Candidate[]>(Prisma.sql`
     SELECT id FROM agent_triggers
-    WHERE type = 'event' AND enabled AND status = 'active' AND retired_at IS NULL
+    WHERE type = 'event' AND (enabled OR status <> 'active') AND retired_at IS NULL
       AND config ? 'watch' AND NOT (config->'watch' ? 'endedAt')
       AND (config->'watch'->>'until' <= ${now.toISOString()}
-        OR (NOT COALESCE((config->'watch'->>'repeat')::boolean, false) AND ${wake.acted}))
+        OR (status = 'active' AND NOT COALESCE((config->'watch'->>'repeat')::boolean, false) AND ${wake.acted}))
+      AND NOT ${wake.inFlight}
     ORDER BY updated_at ASC
     LIMIT ${input.limit}`)
   for (const candidate of candidates) {
     try {
-      await endArrivalWatchIfDue(prisma, candidate.id, now)
+      await endArrivalWatchIfDue(deps, candidate.id, now)
     } catch (error) {
       // One watch that cannot end never stalls the rest; the next tick tries again.
       console.error('[worker.arrival-watch-sweep] end failed', JSON.stringify({ triggerId: candidate.id }), error)

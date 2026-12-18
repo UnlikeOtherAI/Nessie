@@ -137,6 +137,7 @@ export const dispatchWebhookTrigger = async (
       enabled: true,
       launchRevision: true,
       managedSourceKey: true,
+      reportThreadId: true,
       status: true,
       targetChannelId: true,
       targetThreadId: true,
@@ -241,6 +242,7 @@ export const dispatchWebhookTrigger = async (
       // webhook trigger's own `config.prompt` was silently ignored.
       config: trigger.config,
       id: input.triggerId,
+      reportThreadId: trigger.reportThreadId,
       targetChannelId: trigger.targetChannelId,
       targetThreadId: trigger.targetThreadId,
       launchRevision: trigger.launchRevision,

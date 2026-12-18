@@ -20,6 +20,8 @@ export const recordTriggerRunFailure = async (
     launchRevision?: string
     payload: Prisma.InputJsonValue
     retry?: RetryContext
+    /** The thread the failed occurrence was given; stamped when this records it fresh, never on a retry. */
+    runThreadId?: string
     source: string
     triggerId: string
     config?: unknown
@@ -37,6 +39,7 @@ export const recordTriggerRunFailure = async (
     launchRevision: input.launchRevision,
     payload: input.payload,
     retryCount: input.retry?.retryCount ?? 0,
+    runThreadId: input.runThreadId,
     retryable: !classified,
     preserveRetryBudget: !!classified || deferred !== null,
     classifiedHealthFailure: !!classified,
@@ -46,7 +49,10 @@ export const recordTriggerRunFailure = async (
   })
   if (!classified) { await record(prisma); return }
   await prisma.$transaction(async tx => {
-    if (!await record(tx)) return
+    // Resume and retirement both lock the rule before its retry delivery.
+    const [rule] = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM agent_triggers WHERE id = ${input.triggerId}::uuid FOR NO KEY UPDATE`
+    if (!rule || !await record(tx)) return
     await recordTriggerHealthFailureInTransaction(tx, {
       launchRevision: input.launchRevision,
       error: classified,

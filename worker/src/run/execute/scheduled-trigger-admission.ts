@@ -7,6 +7,7 @@ import { AGENT_REMINDER_PURPOSE, CLIENTS_REPLY_PURPOSE, CLIENTS_SERVICE_PURPOSE,
   readSentryWebhookSettings, triggerVisibilityRevision,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveRunTriggerDelivery } from '@nessie/team-admin'
+import { isOccurrenceThread } from '@nessie/team-admin/agent-source-conversation'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import { isSettledScheduledOccurrence } from '../../control/scheduled-occurrence.js'
@@ -16,6 +17,7 @@ import { assertTriggerRunAdmission, type TriggerRunAdmission } from '../../contr
 import { TriggerLaunchOriginError, type TriggerExecutionOrigin } from '../../control/trigger-origin.js'
 import { resolveClientsAnswerRecoveryDelivery } from '../../control/clients-question-recovery-proof.js'
 import type { RunContext } from './types.js'
+import type { RunAdmission } from './queued-run-admission.js'
 import { clientsManagedRunAdmitted, isClientsManagedSource } from './clients-managed-admission.js'
 import { revalidateCrmWatchRun } from './crm-watch-run-admission.js'
 
@@ -47,7 +49,7 @@ export const revalidateUnattendedTriggerRunAdmission = async (
   context: QueuedTriggerContext,
   actorContext: AuthorizedActionContext,
   humanAuthorityAdmission?: HumanAuthorityAdmission,
-): Promise<'admitted' | 'cancelled'> => {
+): Promise<RunAdmission> => {
   const actor = context.originalHumanActor ?? actorContext
   // Its exact occurrence was checked by runTriggerContributorsAreCurrent.
   // The human sponsor is checked by configured authority before work runs.
@@ -72,7 +74,7 @@ export const revalidateUnattendedTriggerRunAdmission = async (
     agent: { select: { agentKind: true, organizationId: true, projectId: true, teamId: true } },
     agentId: true, config: true, crmWatchId: true, enabled: true, eventName: true, id: true,
     guestBookingAllocationId: true, guestBookingKind: true, managedSourceKey: true,
-    launchRevision: true, nextRunAt: true, status: true,
+    launchRevision: true, nextRunAt: true, reportThreadId: true, status: true,
     targetChannelId: true, targetThreadId: true, type: true, workflowInstallationId: true,
   } })
   if (!trigger) return 'cancelled'
@@ -87,7 +89,7 @@ export const revalidateUnattendedTriggerRunAdmission = async (
   const delivery = lineage ? await prisma.agentTriggerDelivery.findFirst({
     where: { id: lineage.triggerDeliveryId, triggerId, status: 'delivered' },
     select: { eventPublisher: true, manualAuthority: true, id: true, source: true, dedupeKey: true,
-      launchRevision: true,
+      launchRevision: true, runThreadId: true,
       payload: true, visibilityRevision: true },
   }) : null
   if (crmWatchRun || delivery?.source === 'crm_record_watch') {
@@ -143,7 +145,9 @@ export const revalidateUnattendedTriggerRunAdmission = async (
 
   const { agent, agentId, targetChannelId, targetThreadId } = trigger
   if (!agent || !agentId || !targetChannelId || !targetThreadId || agentId !== context.agent.id
-    || targetChannelId !== context.channel.id || targetThreadId !== context.run.threadId) {
+    || targetChannelId !== context.channel.id
+    // The occurrence's own thread, which a later move does not change (D1).
+    || !isOccurrenceThread({ trigger: { targetThreadId }, delivery, run: context.run })) {
     // The trigger may have moved after the receipt was issued. Its new destination stays healthy.
     return 'cancelled'
   }
@@ -155,9 +159,8 @@ export const revalidateUnattendedTriggerRunAdmission = async (
       humanAuthorityAdmission, { prepareForCommit: true })
   } catch (error) {
     if (!(error instanceof TriggerLaunchOriginError)) throw error
-    if (delivery.source === 'manual') return 'cancelled'
-    if (!context.readOnly) await failCurrentDelivery(prisma, trigger, delivery.id, error)
-    return 'cancelled'
+    if (delivery.source === 'manual' || context.readOnly) return 'cancelled'
+    return { triggerId, deliveryIds: [delivery.id], settle: tx => failCurrentDelivery(tx, trigger, delivery.id, error) }
   }
   if (!matchesExecutionOrigin(actor, agentId, admission.executionOrigin)) return 'cancelled'
   const publisher = delivery.source?.startsWith('event:')
@@ -169,22 +172,19 @@ export const revalidateUnattendedTriggerRunAdmission = async (
 }
 
 /** An old run must not mark an edited or reauthorized trigger unhealthy. */
-const failCurrentDelivery = async (prisma: PrismaClient, trigger: {
+const failCurrentDelivery = async (tx: Prisma.TransactionClient, trigger: {
   id: string; config: Prisma.JsonValue; targetChannelId: string | null; targetThreadId: string | null;
   status: string; launchRevision: string;
 }, deliveryId: string, error: TriggerLaunchOriginError): Promise<void> => {
-  await prisma.$transaction(async tx => {
-    const current = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-      SELECT id FROM agent_triggers WHERE id = ${trigger.id}::uuid AND launch_revision = ${trigger.launchRevision}
-        AND enabled AND status = ${trigger.status}::"AgentTriggerStatus"
-        AND config IS NOT DISTINCT FROM ${JSON.stringify(trigger.config)}::jsonb
-        AND target_channel_id IS NOT DISTINCT FROM ${trigger.targetChannelId}::uuid
-        AND target_thread_id IS NOT DISTINCT FROM ${trigger.targetThreadId}::uuid
-      FOR NO KEY UPDATE`)
-    if (!current.length) return
-    await recordTriggerHealthFailureInTransaction(tx, { triggerId: trigger.id, error, expectedConfig: trigger.config,
-      launchRevision: trigger.launchRevision })
-    await tx.agentTriggerDelivery.updateMany({ where: { id: deliveryId, triggerId: trigger.id, status: 'delivered' },
-      data: { errorMessage: error.message, nextRetryAt: null, status: 'failed' } })
-  })
+  const current = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    SELECT id FROM agent_triggers WHERE id = ${trigger.id}::uuid AND launch_revision = ${trigger.launchRevision}
+      AND enabled AND status = ${trigger.status}::"AgentTriggerStatus"
+      AND config IS NOT DISTINCT FROM ${JSON.stringify(trigger.config)}::jsonb
+      AND target_channel_id IS NOT DISTINCT FROM ${trigger.targetChannelId}::uuid
+      AND target_thread_id IS NOT DISTINCT FROM ${trigger.targetThreadId}::uuid`)
+  if (!current.length) return
+  await recordTriggerHealthFailureInTransaction(tx, { triggerId: trigger.id, error, expectedConfig: trigger.config,
+    launchRevision: trigger.launchRevision })
+  await tx.agentTriggerDelivery.updateMany({ where: { id: deliveryId, triggerId: trigger.id, status: 'delivered' },
+    data: { errorMessage: error.message, nextRetryAt: null, status: 'failed' } })
 }

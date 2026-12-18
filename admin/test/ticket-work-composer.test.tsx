@@ -5,7 +5,7 @@ import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import type { TicketWorkChipRecord, TicketWorkSkipNotice } from '@nessie/schemas'
-import { catalogText } from './support/localization-assertions.js'
+import { catalogText, initializeTestLocalization } from './support/localization-assertions.js'
 
 import { WorkThreadReadOnlyNotice, type WorkThreadComposer } from '../src/components/features/ticket-work/WorkThreadReadOnlyNotice'
 import {
@@ -15,6 +15,8 @@ import {
 } from '../src/components/features/ticket-work/ticket-work-presentation'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+
+test.before(initializeTestLocalization)
 
 // What a ticket's work thread and chip say before anyone acts
 // (docs/standards/ticket-work.md → "What the project sees"): a board editor
@@ -51,7 +53,7 @@ test('someone who cannot edit the board gets the read-only line, whatever the wo
   const markup = composer({ readOnly: true, messageOutcome: 'work_ended' })
   assert.match(markup, /data-testid="work-thread-read-only"/)
   assert.ok(markup.includes(catalogText('triggers', 'ticket.workUi.readOnlyNotice')))
-  assert.doesNotMatch(markup, /wakes nobody/)
+  assert.doesNotMatch(markup, /wakes nobody|Comment on the ticket|href=/)
 })
 
 const parked: TicketWorkChipRecord = {

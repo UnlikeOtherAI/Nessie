@@ -1,25 +1,30 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Alert, FlatList, RefreshControl, StyleSheet, View } from 'react-native'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Keyboard, View } from 'react-native'
+import {
+  nessieConfirm, NessieErrorState, NessieNotice, NessieScreen, NessieSpinner, NessieTabStrip, NessieTopBar,
+} from '@nessie/mobile-ui'
 
-import { ConversationSummaryBindings, type ConversationSummaryModel } from '../catalogue.generated'
+import { AgentChatHome, homeDraftKey } from './AgentChatHome'
+import { conversationDisplayTitle } from './agent-conversations'
 import { AndroidThreadsInboxScreen } from './AndroidThreadsInboxScreen'
 import { AndroidUnreadTriageScreen } from './AndroidUnreadTriageScreen'
 import { AndroidConversation } from './Conversation'
-import { composerDraftKey, newMessageKey, readComposerDraft, useComposerDraft } from './ConversationDraft'
+import { composerDraftKey, readComposerDraft } from './ConversationDraft'
+import { useMoveUpdates } from './ConversationMoveNotice'
+import { chooseSection, roomSections, roomTabs, type RoomTab } from './conversation-sections'
+import { ConversationTheme } from './ConversationTheme'
 import { AndroidDevWorkspace } from './dev/AndroidDevWorkspace'
+import { ChatForeground, useChatForeground } from './foreground'
 import { AndroidChannelsInboxMenu } from './mail/AndroidInboxMenuSection'
 import { AndroidMailWorkspace } from './mail/AndroidMailWorkspace'
 import { chatText } from './strings'
+import { useConversationActivity, useConversationRecord } from './useConversationActivity'
 import {
-  byId, label, number, readDirectory, record, records, roomAgent, roomThreadPath, text, urlId,
-  useWorkspaceFeed, workspaceLocation,
+  byId, label, readDirectory, record, records, roomAgent, text, urlId, workspaceLocation,
   type ChatRecord, type Directory, type WorkspaceProps,
 } from './workspace-data'
-import { AndroidChannelDetails, ConversationAccessory } from './WorkspaceLists'
-import {
-  ChatButton, colors, workspaceDivider, WorkspaceGroup, WorkspaceIconButton, WorkspaceInput,
-  WorkspaceRow, WorkspaceSheet, WorkspaceStatus, workspaceStyles,
-} from './WorkspacePrimitives'
+import { AndroidChannelDetails } from './WorkspaceLists'
+import { ChatButton, WorkspaceStatus, workspaceStyles } from './WorkspacePrimitives'
 import { WorkspaceFrame, type Choice } from './WorkspaceFrame'
 import { AndroidAccountSheet, AndroidCreationSheet } from './WorkspaceSheets'
 
@@ -84,129 +89,100 @@ function useDirectory(api: WorkspaceProps['api'], problemLabel: string) {
   return { directory, problem, load, updateIdentity }
 }
 
-function sectionOptions({ api, palette, action }: WorkspaceProps, channel: ChatRecord): Choice[] {
-  const controls = records(record(api.sections).controls)
-  const out = controls.flatMap(control => {
-    const id = byId(control)
-    return id ? [{
-      id, label: label(control), selected: control.selected === true, run: () => action('channel-section', id),
-    }] : []
-  })
-  if (out.length) return out
-  return [
-    { id: 'messages', label: chatText(palette, 'Messages'), selected: true, run: () => {} },
-    { id: 'files', label: chatText(palette, 'Files'), run: () => action('navigate', '/channels/' + urlId(channel.id) + '/files') },
-  ]
-}
-
-function AndroidRoom(props: WorkspaceProps & RoomDirectory & { threadId?: string; rootId?: string }) {
-  const { api, palette, action, directory, channel, threadId, rootId } = props
-  const agent = threadId ? undefined : roomAgent(directory, channel)
+function AndroidRoom(props: WorkspaceProps & RoomDirectory & { threadId?: string; rootId?: string; tab?: RoomTab }) {
+  const { api, palette, action, directory, channel, threadId, rootId, tab } = props
+  const visible = useChatForeground()
+  const agent = roomAgent(directory, channel)
+  const agentId = text(agent?.id)
+  const channelId = byId(channel)
   const thread = threadId ?? text(channel.defaultThreadId)
-  const draftKey = agent ? 'agent-home/' + byId(channel) : composerDraftKey(byId(channel), thread, rootId)
-  const draft = useComposerDraft(api, draftKey)
+  const conversation = agent && threadId && threadId !== channel.defaultThreadId ? threadId : ''
   const [starError, setStarError] = useState<unknown>()
-  const [sections, setSections] = useState(false)
   const t = (key: string) => chatText(palette, key)
-  const title = rootId ? t('Thread') : (agent ? label(agent) : label(channel)) || t('Messages')
-  const choose = () => setSections(true)
+
+  const published = () => roomSections(api.sections, props.address ?? api.path, Boolean(agent))
+  const choices = published()
+  const listsChats = Boolean(agent && threadId && !rootId)
+  const tabs = roomTabs(choices.length ? choices : [
+    { value: 'messages', title: t('Messages') }, { value: 'files', title: t('Files') },
+  ], listsChats, t('Conversations'))
+  const [selected, setSelected] = useState<RoomTab>(tab ?? 'messages')
+  useLayoutEffect(() => { setSelected(tab ?? 'messages') }, [tab])
+  const available = tabs.some(choice => choice.value === selected)
+  const section = available ? selected : 'messages'
+  const previous = useRef<RoomTab>('messages')
+  useLayoutEffect(() => {
+    // An initial deep link may precede the picker. Once admitted, loss of a choice retires it.
+    if (!available && previous.current === selected) setSelected('messages')
+    previous.current = section
+  }, [available, section, selected])
+  const select = (id: string) => {
+    if (!visible) return
+    Keyboard.dismiss()
+    if (id === 'conversations' && listsChats) { setSelected('conversations'); return }
+    if (!choices.length) {
+      if (id === 'files' || id === 'messages') setSelected(id)
+    } else chooseSection(published(), id, setSelected, action)
+  }
+  const home = Boolean(agent && (!threadId || section === 'conversations') && section !== 'files')
+  const wantsMessages = Boolean(thread && section === 'messages' && !home)
+  const activity = useConversationActivity(api, channelId, agentId, wantsMessages)
+  const header = useConversationRecord(api, agentId, channelId, conversation, activity.active, activity.revision)
+  // A readable id alone is not proof that this conversation belongs to the addressed DM.
+  const verified = !conversation || Boolean(header.item)
+  const transcript = verified && wantsMessages
+  const move = useMoveUpdates(props, { channelId, threadId: conversation, agentId }, channel, header.item,
+    activity.active && !rootId)
+  const title = rootId ? t('Thread') : header.item ? conversationDisplayTitle(header.item, palette)
+    : (agent ? label(agent) : label(channel)) || t('Messages')
   const openWeb = () => {
-    const current = draft[0]
+    const key = home ? homeDraftKey(channelId) : composerDraftKey(channelId, thread, rootId)
+    const current = readComposerDraft(api, key)
     if (!current.text && !current.attachments.length) { action('present-web'); return }
-    Alert.alert(t('Open in web'), t('Your draft stays in the app.'), [
-      { text: t('Cancel'), style: 'cancel' }, { text: t('Open in web'), onPress: () => action('present-web') },
-    ], { cancelable: true })
+    nessieConfirm({
+      title: t('Open in web'), message: t('Your draft stays in the app.'), destructive: false,
+      confirmTitle: t('Open in web'), cancelTitle: t('Cancel'), onConfirm: () => action('present-web'),
+    })
   }
-  const choices = sectionOptions(props, channel)
-  return <WorkspaceFrame palette={palette} action={action} title={title}
-    menu={workspaceMenu(props, props, threadId, setStarError, openWeb)}>
-    <WorkspaceStatus palette={palette} problem={starError} />
-    {agent ? <AgentChatHome {...props} agent={agent} draft={draft} draftKey={draftKey}
-      openSections={records(record(api.sections).controls).length ? choose : undefined} />
-      : thread ? <AndroidConversation api={api} channel={channel} threadId={thread} rootId={rootId}
-        palette={palette} action={action} agents={directory.agents} people={directory.people} openSections={choose} />
-        : <WorkspaceStatus palette={palette} empty={t('Conversation unavailable')} />}
-    {sections && <WorkspaceSheet palette={palette} title={t('Messages')} onClose={() => setSections(false)}>
-      <WorkspaceGroup palette={palette}>
-        {choices.map(choice => <ChatButton key={choice.id} palette={palette} title={choice.label}
-          selected={choice.selected} row onPress={() => { setSections(false); choice.run() }} />)}
-      </WorkspaceGroup>
-    </WorkspaceSheet>}
-  </WorkspaceFrame>
-}
-
-function AgentChatHome({ api, palette, action, channel, agent, draft, draftKey, openSections }: WorkspaceProps & {
-  channel: ChatRecord; agent: ChatRecord; draft: ReturnType<typeof useComposerDraft>
-  draftKey: string; openSections?: () => void
-}) {
-  const t = (key: string) => chatText(palette, key)
-  const [composer, update] = draft
-  const theme = colors(palette)
-  const [sendError, setSendError] = useState<unknown>()
-  const endpoint = '/api/v1/agents/' + urlId(agent.id) + '/conversations'
-  const feed = useWorkspaceFeed(api, endpoint + '?channelId=' + urlId(channel.id), true, byId)
-  const go = (id: string) => action('navigate', roomThreadPath(urlId(channel.id), urlId(id)))
-  const send = async () => {
-    const current = readComposerDraft(api, draftKey)
-    if (current.sending || !current.text.trim()) return
-    const messageKey = current.messageKey || newMessageKey()
-    if (!messageKey) { setSendError(new Error(t('Try again'))); return }
-    const message = current.text
-    update({ ...current, sending: true, messageKey })
-    setSendError(undefined)
-    try {
-      const result = await api.request(endpoint, 'POST', {
-        channelId: byId(channel), message, clientMessageId: messageKey,
-      })
-      const id = byId(record(record(result).conversation))
-      if (!id) throw new Error(t('Try again'))
-      update(draft => draft.messageKey === messageKey ? { ...draft, text: '', messageKey: '' } : draft)
-      go(id)
-    } catch (error) {
-      setSendError(error)
-    } finally {
-      update(draft => ({ ...draft, sending: false }))
-    }
-  }
-
-  return <View style={workspaceStyles.fill}>
-    {openSections && <View style={[workspaceStyles.pad, workspaceDivider(palette)]}>
-      <ChatButton palette={palette} title={t('Messages')} icon="expand-more" onPress={openSections} />
+  const menu = workspaceMenu(props, props, threadId, setStarError, openWeb)
+  const content = <>
+    {starError != null && <NessieNotice tone="danger" message={t('Try again')}
+      onDismiss={() => setStarError(undefined)} />}
+    {!rootId && <NessieTabStrip tabs={tabs} value={section} onChange={select} />}
+    {wantsMessages && !verified && header.item === undefined && <NessieSpinner />}
+    {wantsMessages && !verified && header.item === null && <NessieErrorState layout="inline"
+      message={t('Conversation unavailable')} onRetry={header.retry} />}
+    {!rootId && move.notice}
+    {agent && <View style={home ? workspaceStyles.fill : { display: 'none' }}>
+      <AgentChatHome {...props} agentId={agentId} channelId={channelId} selected={threadId}
+        active={activity.active && home} revision={activity.revision} writable={channel.viewerCanPost !== false}
+        showMessages={() => setSelected('messages')} />
     </View>}
-    <FlatList data={feed.rows} keyExtractor={byId} keyboardShouldPersistTaps="handled"
-      refreshControl={<RefreshControl refreshing={feed.pending && feed.loaded}
-        onRefresh={() => { void feed.load() }} />}
-      ListHeaderComponent={<WorkspaceStatus palette={palette} problem={feed.problem}
-        retry={feed.problem ? () => { void feed.load() } : undefined} pending={!feed.loaded} />}
-      ListEmptyComponent={feed.loaded && !feed.problem
-        ? <WorkspaceStatus palette={palette} empty={t('No conversations yet')} /> : null}
-      ListFooterComponent={feed.cursor
-        ? <ChatButton palette={palette} title={t('Load more')} disabled={feed.pending}
-          onPress={() => { void feed.load(feed.cursor ?? undefined) }} />
-        : null}
-      renderItem={({ item }) => {
-        const model: ConversationSummaryModel = {
-          title: item.titleIsDefault ? t('New conversation') : text(item.title),
-          preview: text(record(item.activeRun).progressLine) || text(item.lastMessagePreview) || t('No messages yet'),
-          unreadCount: number(item.unreadCount),
-        }
-        const bindings = ConversationSummaryBindings
-        return <WorkspaceRow palette={palette} title={model[bindings.rowTitle]} preview={model[bindings.rowPreview]}
-          bold={model.unreadCount > 0} accessory={<ConversationAccessory palette={palette}
-            count={model[bindings.unreadBadge]} timestamp={item.lastActivityAt} />} onPress={() => go(byId(item))} />
-      }} />
-    <WorkspaceStatus palette={palette} problem={sendError} />
-    <View style={[workspaceStyles.pad, styles.composer,
-      { backgroundColor: theme.controlSurface, borderTopColor: theme.divider }]}>
-      <WorkspaceInput palette={palette} style={workspaceStyles.fill} multiline editable={!composer.sending}
-        accessibilityLabel={t('Start a conversation')} placeholder={t('Start a conversation')}
-        value={composer.text} onChangeText={value => update(current => ({
-          ...current, text: value,
-        }))} />
-      <WorkspaceIconButton palette={palette} title={t('Send message')} emphasis name="arrow-upward"
-        onPress={() => { void send() }} disabled={composer.sending || !composer.text.trim()} />
-    </View>
-  </View>
+    {verified && (!agent || threadId) && thread ? <View style={transcript ? workspaceStyles.fill : { display: 'none' }}>
+      <ChatForeground.Provider value={visible && transcript}>
+        <AndroidConversation api={api} channel={channel} threadId={thread} rootId={rootId}
+          palette={palette} action={action} agents={directory.agents} people={directory.people} roomTabs
+          dmAgentId={agentId} revision={activity.revision} onActivity={agent ? activity.receive : undefined} />
+      </ChatForeground.Provider>
+    </View> : null}
+    {section === 'files' && <AndroidChannelDetails {...props} kind="files" channel={channel} />}
+    {!home && !thread && section === 'messages' &&
+      <WorkspaceStatus palette={palette} empty={t('Conversation unavailable')} />}
+  </>
+  return <ConversationTheme palette={palette}>
+    {agent ? <View style={workspaceStyles.fill} testID="nessie.native.chat">
+      <NessieScreen scrolls={false} width="full" topBar={<NessieTopBar title={title}
+        leading={{ kind: 'back', onPress: () => action('back') }}
+        overflow={[
+          menu.map(choice => ({ id: choice.id, title: choice.label, onPress: choice.run })),
+          ...(!rootId && move.menu.length ? [move.menu] : []),
+        ]} />}>
+        {content}
+      </NessieScreen>
+    </View> : <WorkspaceFrame palette={palette} action={action} title={title} menu={menu}>
+      {content}
+    </WorkspaceFrame>}
+  </ConversationTheme>
 }
 
 function WorkspaceDirectory(props: WorkspaceProps) {
@@ -227,7 +203,8 @@ function WorkspaceDirectory(props: WorkspaceProps) {
   const context = directory && channel ? { directory, channel, updateIdentity } : undefined
   const openWeb = () => action('present-web')
   if (location.kind === 'room' && context) return <AndroidRoom {...props} {...context}
-    threadId={location.threadId} rootId={location.rootId} />
+    key={JSON.stringify([api.owner, location.channelId, location.threadId, location.rootId])}
+    threadId={location.threadId} rootId={location.rootId} tab={location.tab} />
   if (directory && inboxRoute?.kind === 'threads') {
     return <AndroidThreadsInboxScreen api={api} directory={directory} palette={palette} action={action}
       initialUnreadOnly={inboxRoute.unreadOnly} initialThreadId={inboxRoute.focusedThreadId}
@@ -258,7 +235,9 @@ export function AndroidWorkspace(props: WorkspaceProps) {
   const location = workspaceLocation(address ?? api.path)
   const owner = api.owner
   if (location.kind === 'account') return <AndroidAccountSheet key={owner} {...props} />
-  if (location.kind === 'creation') return <AndroidCreationSheet key={owner} {...props} form={location.form} />
+  if (location.kind === 'creation') return <ConversationTheme palette={palette}>
+    <AndroidCreationSheet key={owner} {...props} form={location.form} />
+  </ConversationTheme>
   if (location.kind === 'web') return <ChatButton palette={palette}
     title={chatText(palette, 'Open in web')} onPress={() => action('present-web')} />
   if (location.kind === 'dev') {
@@ -271,7 +250,3 @@ export function AndroidWorkspace(props: WorkspaceProps) {
   }
   return <WorkspaceDirectory key={owner} {...props} />
 }
-
-const styles = StyleSheet.create({
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, borderTopWidth: StyleSheet.hairlineWidth },
-})

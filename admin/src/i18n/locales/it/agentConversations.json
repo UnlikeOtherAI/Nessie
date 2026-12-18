@@ -1,6 +1,15 @@
 {
   "starting": "Avvio…",
   "newConversation": "Nuova conversazione",
+  "source": {
+    "schedule": "Aggiornamenti programmati",
+    "event": "Aggiornamenti sugli eventi",
+    "project": "Lavoro sul progetto",
+    "workflow": "Aggiornamenti del workflow",
+    "crm_watches": "Record seguiti",
+    "newsletter_subscribers": "Iscritti alla newsletter",
+    "manual": "Trigger manuale"
+  },
   "home": {
     "starterQuestion": "In cosa puoi aiutarmi?",
     "talkWith": "Parla con {{name}}",
@@ -61,10 +70,14 @@
     "loadedSoFar": "Caricate finora: {{value}}",
     "tickets": "Ticket",
     "documents": "Documenti",
+    "events": "Eventi",
     "loading": "Caricamento…",
     "showOlder": "Mostra le precedenti",
     "showMore": "Mostra altro",
-    "loadMore": "Carica altro"
+    "loadMore": "Carica altro",
+    "ongoing": "In corso",
+    "chats": "Chat",
+    "noTicketWork": "Ancora nessun lavoro sui ticket in questo progetto."
   },
   "card": {
     "hidden": "Una conversazione che non puoi vedere.",

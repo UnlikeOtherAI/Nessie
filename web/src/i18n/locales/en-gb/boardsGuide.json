@@ -221,11 +221,11 @@
   "startedWork": {
     "title": "When an agent starts on your ticket",
     "text": [
-      "When you assign a ticket to an agent, or move it into a column that starts the agent’s work, the agent sends you a <strong>Started work</strong> card in your conversation with it."
+      "When you assign a ticket to an agent, or move it into a column that starts its work, a <strong>Started work</strong> card appears in that project’s conversation under <strong>Ongoing</strong>: in your own conversations with a shared agent, or in the owner’s with a private agent."
     ],
     "items": [
       "The card shows the ticket, the work’s status and <strong>Open the work thread</strong>, where the agent posts its progress. Select the ticket to open it.",
-      "Ask the agent about the work in the same conversation. It remembers sending the card.",
+      "Reply under the card to ask about the work or to answer the agent.",
       "A private agent tells only its owner.",
       "The agent owns the ticket until it is done. While the work is live, it checks on it at least once an hour.",
       "If the work needs a computer and none is available to the agent, it comments on the ticket saying what is missing and tries again within the hour.",

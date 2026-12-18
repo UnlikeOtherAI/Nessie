@@ -61,7 +61,7 @@ test('a claimed run carries its executor token into every status write', async (
     await updateRunStatus(fake.prisma, runId, 'running', null)
 
     assert.equal(fake.update.length, 0, 'an unconditional update would race the other executor')
-    assert.deepEqual(fake.updateMany[0]?.where, { id: runId, executorToken: token })
+    assert.deepEqual(fake.updateMany[0]?.where, { id: runId, executorToken: token, status: 'running' })
     assertExecutorHoldsRun(runId)
   })
 
@@ -127,12 +127,12 @@ test('suspending releases the token in the same statement that parks the run', a
     registerExecutorFence(runId, token)
     await updateRunStatus(fake.prisma, runId, 'waiting_approval', null)
 
-    assert.deepEqual(fake.updateMany[0]?.where, { id: runId, executorToken: token })
+    assert.deepEqual(fake.updateMany[0]?.where, { id: runId, executorToken: token, status: 'running' })
     assert.equal(fake.updateMany[0]?.data['executorToken'], null)
     // The row no longer carries the token, so this execution stops fencing on
     // it: the resuming executor's claim is the authority from here.
     assert.doesNotThrow(() => assertExecutorHoldsRun(runId))
-    await updateRunStatus(fake.prisma, runId, 'running', null)
-    assert.equal(fake.update.length, 1, 'the fence was released with the token')
+    await assert.rejects(updateRunStatus(fake.prisma, runId, 'failed', null), RunFencedError)
+    assert.equal(fake.update.length, 0, 'a released job cannot fall back to an unfenced write')
   })
 })
