@@ -40,7 +40,7 @@ import { againstRunRead, personsOwnTypedTurn, type OwnTypedTurn } from './ticket
  * - the turn holds exactly one message they typed (`personsOwnTypedTurn`):
  *   drained, batched and steered messages and taken thought steers of every
  *   run of the turn all count; the message carries no restricted basis or
- *   private source;
+ *   private source and does not share an email;
  * - it is in an exchange the run agrees with — the anchor the run resolved in
  *   memory, which a stored anchor must not contradict — and inside a card's
  *   exchange the workspace is that card's work's (`messageExchangeOf`,

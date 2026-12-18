@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
+import { PERSON_MESSAGE_AUTHORSHIP, TICKET_WORK_THREAD_MESSAGE_TOPIC } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 
 import { runAgentConversationMoveTool } from '../../src/run/pa-tools/agent-conversation-move.js'
@@ -108,6 +109,27 @@ withSeed('a steer and a move are each audited once as the person\'s, naming the 
     assert.deepEqual([moves[index]!.actorType, moves[index]!.actorId], ['user', s.editorId])
     assert.deepEqual({ ...(named ? { agentCredentialId: named } : {}), via: door }, via)
   }
+})
+
+withSeed('a message that shares an email is never passed on to a ticket, whether the person or a connected app sent '
+  + 'it and whatever the marker holds', async (prisma, s) => {
+  const { work, card } = await startedWork(prisma, s, new Set(), 'Staging deploy')
+  const jobs = () => prisma.queueJob.count({ where: { topic: TICKET_WORK_THREAD_MESSAGE_TOPIC,
+    payload: { path: ['organizationId'], equals: s.organizationId } } })
+  const before = await jobs()
+  const doorway = { source: 'gmail', accountId: randomUUID(), mode: 'thread', threadId: 'thread-1' }
+  for (const agentCredentialId of [undefined, randomUUID()]) {
+    // As a shared email stores it, and one no reader could parse.
+    for (const mailSurfaceDoorway of [doorway, 'unreadable']) {
+      const turn = await typedTurn(prisma, s, card.room, { words: 'See this: the invoice is overdue',
+        rootMessageId: card.id, agentCredentialId })
+      await prisma.message.update({ where: { id: turn.messageId },
+        data: { metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP, mailSurfaceDoorway } } })
+      assert.match((await send(turn, work.threadId)).outputPreview, /restricted content/)
+    }
+  }
+  assert.equal((await userRows(prisma, work.threadId)).length, 0, 'nothing written')
+  assert.equal(await jobs(), before, 'nothing dispatched')
 })
 
 withSeed('a two-message batch is the person\'s turn, written twice, not somebody else\'s', async (prisma, s) => {

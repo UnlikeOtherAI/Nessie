@@ -1,3 +1,4 @@
+import { isJsonRecord } from '@nessie/runtime'
 import { isPersonAuthoredMessageMetadata } from '@nessie/schemas'
 
 import { wordsDigest } from '../execute/trigger-words.js'
@@ -31,6 +32,12 @@ import type { OwnChatTurn } from './own-chat-turn.js'
  * that holds no digest cannot tell which words it holds (nobody need have
  * edited anything), so it refuses for that reason, never as a change.
  *
+ * Nothing restricted: a message with a basis scope or a private source of its
+ * own never goes, and neither does one made by sharing an email
+ * (`mailSurfaceDoorway`), whoever sent it. It can hold an excerpt of a personal
+ * mailbox, which the person's own DM takes without the confirmation a shared
+ * room asks for. The key alone refuses, so a malformed one does too.
+ *
  * Words to pass on: a message with no words (attachments alone, or blank
  * after an edit) has nothing to pass, since attachments never go; it is
  * refused as that, once the words have been compared.
@@ -40,7 +47,7 @@ export type OwnTypedTurn =
   | { kind: 'own'; content: string; attachments: number; rootMessageId: string | null; runAnchor: string | null }
   /** Their turn, but they wrote more than one message in it. */
   | { kind: 'wrote_again' }
-  /** Their one message carries a restricted source of its own. */
+  /** Their one message carries a restricted source of its own, or shares an email. */
   | { kind: 'restricted' }
   /** The message is no longer the person's own composer message as it reads now. */
   | { kind: 'not_own' }
@@ -80,7 +87,10 @@ export const personsOwnTypedTurn = async (
       _count: { select: { basisScopes: true, disclosureSources: true } } },
   })
   if (!message || !isPersonAuthoredMessageMetadata(message.metadata)) return { kind: 'not_own' }
-  if (message._count.basisScopes > 0 || message._count.disclosureSources > 0) return { kind: 'restricted' }
+  const sharesEmail = isJsonRecord(message.metadata) && 'mailSurfaceDoorway' in message.metadata
+  if (sharesEmail || message._count.basisScopes > 0 || message._count.disclosureSources > 0) {
+    return { kind: 'restricted' }
+  }
   const read = againstRunRead(context, message.content)
   if (read !== 'same') return { kind: read }
   // Asked only after the words are compared, so a change or an unknown read is reported as that.
