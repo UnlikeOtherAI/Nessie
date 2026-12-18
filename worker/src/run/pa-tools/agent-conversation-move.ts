@@ -120,7 +120,9 @@ export const runAgentConversationMoveTool = async (
   if (args.sources && args.conversation) throw new Error(BOTH_FROMS)
   const runContext = context.runContext
   const personId = context.actorContext.actor.actorId
-  if (!runContext || (await personsOwnChatTurn(context, personId)).kind !== 'own') throw new Error(NOT_LIVE)
+  if (!runContext) throw new Error(NOT_LIVE)
+  const turn = await personsOwnChatTurn(context, personId)
+  if (turn.kind !== 'own') throw new Error(NOT_LIVE)
   // The run's own room must be this agent's DM with the person asking.
   const room = await loadAgentDirectRoom(context.prisma, context.channel.id)
   if (!room || room.agentId !== context.agentId || room.personUserId !== personId
@@ -137,7 +139,7 @@ export const runAgentConversationMoveTool = async (
     from, to, title: args.title, requestKey,
     room: { channelId: room.channelId, agentId: room.agentId },
     audit: { actorType: 'user', actorId: personId, requestId: context.actorContext.actionContext.requestId,
-      agentCredentialId: context.actorContext.actionContext.agentCredentialId, via: 'agent_tool' },
+      agentCredentialId: turn.agentCredentialId, via: 'agent_tool' },
   })
   if (outcome.kind === 'refused') throw new Error(REFUSALS[outcome.reason])
 

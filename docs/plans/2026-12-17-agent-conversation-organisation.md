@@ -428,12 +428,12 @@ now, and writes nothing. The same key with other input is refused: REST answers 
 `CLIENT_REQUEST_ID_REUSED` on `clientRequestId`. A destination deleted since reads as
 `destination_not_found`. The move is checked against the caller's room before any other verdict.
 
-**Audit.** A move is audited as `conversation.updates_moved` inside its transaction
-(`writeAuditEntryInTransaction`), ids only, so a move that committed is audited whatever happens
-next, and a repeat is not audited again. An answer passed on to a ticket is audited as
-`ticket.work_steered` once it has committed, so its write never waits for the organisation's audit
-lock while it holds the work's row. Both rows name the credential of the connected app whose
-message asked, if one did.
+**Audit.** A move is audited as `conversation.updates_moved`, an answer passed on to a ticket as
+`ticket.work_steered`: ids only, once the write has committed, and not again for a repeat. Neither
+waits for the organisation's audit lock while it holds the triggers' or the work's rows, which
+deleting an agent takes the other way round; a row that cannot be written is logged and the move or
+answer stands. Both rows name the credential of the connected app whose message asked, if one did,
+and still do when the person restarts that run (the message's own receipt keeps it).
 
 **Realtime.** The admin no longer refetches every conversation list on every `message.new`. The
 server publishes the content-free `conversation.updated` on the DM's channel scope, once and after

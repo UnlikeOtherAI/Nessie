@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { steeredMessageIdsOfRun } from '@nessie/db'
+import { isJsonRecord } from '@nessie/runtime'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { liveRequesterOf } from '../execute/requester-authority.js'
@@ -9,7 +10,7 @@ import { isPersonsOwnTurn, loadTurnMessages } from '../project-operator-admissio
  * The one rule for "the person's own chat turn", read by the ticket steer
  * (`ticket-steer-forward.ts`) and by `agent_conversation_move`
  * (docs/plans/2026-12-17-agent-conversation-organisation.md → D2 "Answering",
- * D3; docs/standards/personal-assistant-tools.md → "The person's own turn").
+ * D3).
  *
  * Every chat message a person sends is admitted with a manual trigger and a
  * delivery of its own (`admitConversationMessage`: source
@@ -30,8 +31,14 @@ import { isPersonsOwnTurn, loadTurnMessages } from '../project-operator-admissio
  * every chat message steered into one. A message a connected app (a program
  * connected over MCP) sends for the person counts as theirs: the person gave
  * the app the right to write in their conversations, the message carries
- * their authorship, and the run it starts acts as them. That run's credential
- * (`actionContext.agentCredentialId`) is for the audit rows, not a refusal.
+ * their authorship, and the run it starts acts as them. The app's credential,
+ * which the message's own receipt keeps through a Restart, is for the audit
+ * rows, not a refusal.
+ *
+ * A Clients email request (`clientsEmailRequest`) is no chat message, whoever
+ * sent it: an app allowed to work in Clients alone sends it in the person's
+ * name, and that is not the right to write in their conversations. The key
+ * alone refuses, so a malformed one does too.
  */
 
 type Db = Pick<PrismaClient, '$queryRaw'>
@@ -57,6 +64,8 @@ export type TurnChainRow = {
   deliverySubjectId: string | null
   deliveryActorId: string | null
   deliveryThreadId: string | null
+  /** The connected app whose message the delivery admitted. */
+  deliveryAgentCredentialId: string | null
 }
 
 /** Restarts and Continues stack; a lineage deeper than this is not a person's turn. */
@@ -83,7 +92,8 @@ export const readTurnChain = (db: Db, runId: string): Promise<TurnChainRow[]> =>
     chain.drained_message_ids::text[] AS "drainedMessageIds", chain.cycle,
     d.source AS "deliverySource", d.status::text AS "deliveryStatus", d.trigger_id::text AS "deliveryTriggerId",
     d.payload->>'kind' AS "deliveryKind", d.payload->>'subjectId' AS "deliverySubjectId",
-    d.payload->>'actorId' AS "deliveryActorId", d.payload->>'threadId' AS "deliveryThreadId"
+    d.payload->>'actorId' AS "deliveryActorId", d.payload->>'threadId' AS "deliveryThreadId",
+    d.payload->>'agentCredentialId' AS "deliveryAgentCredentialId"
   FROM chain LEFT JOIN agent_trigger_deliveries d ON d.id = chain.trigger_delivery_id
   ORDER BY chain.depth`)
 
@@ -135,6 +145,8 @@ export type OwnChatTurn =
     thoughtsTaken: number
     /** The reply anchor stored on the run row. */
     storedAnchor: string | null
+    /** The connected app to name in an audit row: the one whose message this turn answers, or the run's own. */
+    agentCredentialId: string | undefined
   }
   /** Not the person's own live chat turn. */
   | { kind: 'not_own' }
@@ -176,9 +188,11 @@ export const personsOwnChatTurn = async (
   const messages = await loadTurnMessages(prisma, messageIds)
   if (!isPersonsOwnTurn({ actorId: userId, messageId: job.messageId, threadId: job.threadId,
     batchMessageIds: messageIds, run, resumedByUserId: job.resumedByUserId ?? null, messages })) return NOT_OWN
+  if (messages.some(({ metadata }) => isJsonRecord(metadata) && 'clientsEmailRequest' in metadata)) return NOT_OWN
 
   const thoughtsTaken = await prisma.runSteeringInput.count({
     where: { runId: { in: runIds }, takenAt: { not: null } },
   })
-  return { kind: 'own', messageIds, thoughtsTaken, storedAnchor: run.replyRootMessageId }
+  return { kind: 'own', messageIds, thoughtsTaken, storedAnchor: run.replyRootMessageId,
+    agentCredentialId: chain.at(-1)?.deliveryAgentCredentialId ?? actionContext.agentCredentialId }
 }

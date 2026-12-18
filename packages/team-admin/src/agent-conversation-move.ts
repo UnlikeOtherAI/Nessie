@@ -103,7 +103,10 @@ const actorRoom = async (
 
 /**
  * Lock the rows that can qualify, then read only those: what is moved is
- * what was checked, and a concurrent edit of a destination waits.
+ * what was checked, and a concurrent edit of a destination waits. The agent's
+ * row comes first, as `deleteAgent` takes it before the agent's triggers: the
+ * conversation a move opens names the agent, so it would ask for that row
+ * anyway, with the triggers already held.
  */
 const lockRoomSources = async (
   tx: Tx,
@@ -111,6 +114,7 @@ const lockRoomSources = async (
   actor: MoveConversationActor,
   filter: RoomSourceFilter,
 ): Promise<RoomSource[]> => {
+  await tx.$queryRaw`SELECT id FROM agents WHERE id = ${room.agentId}::uuid FOR KEY SHARE`
   // Ids only: names are drawn once, under the locks.
   const { triggerIds, bindingIds } = await loadRoomSourceIds(tx, room, filter)
   if (triggerIds.length > 0) {

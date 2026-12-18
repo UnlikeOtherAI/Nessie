@@ -99,9 +99,12 @@ const findConversationMessageAdmission = async (
   if (!issuer) return null
   const presence = source.presenceId ? { presenceBindingId: source.presenceId,
     requesterOrigin: captureActorAuthorityReference(issuer) as Prisma.InputJsonObject } : undefined
+  // The connected app that sent the message for the person, for audit rows alone: a Restart runs in the
+  // presser's context, which no longer names it. It is no part of the receipt's id.
+  const { agentCredentialId } = issuer.actionContext
   return recordManualStartDelivery(tx, issuer, { agentId: input.agentId }, {
     kind: CHAT_START, actionKey: input.principalUserId ?? 'ordinary', subjectId: input.messageId,
-    binding: { ...binding, ...parent, ...presence },
+    binding: { ...binding, ...parent, ...presence, ...(agentCredentialId ? { agentCredentialId } : {}) },
   }).catch((error: unknown) => {
     if (error instanceof ManualStartAuthorityError) return null
     throw error

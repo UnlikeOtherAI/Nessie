@@ -46,6 +46,8 @@ type Overrides = {
   runRow?: { continuationOfRunId: string | null; restartOfRunId: string | null; triggerMessageId: string | null }
   resumedByUserId?: string
   author?: string
+  /** On the message `author` would have written. */
+  metadata?: Record<string, unknown>
   agentCredentialId?: string
   drainedMessageIds?: string[]
   room?: { person: string; agent: string; team: string }
@@ -64,7 +66,7 @@ const chainRow = (row: NonNullable<Overrides['runRow']>, drainedMessageIds: stri
   triggerDeliveryId: DELIVERY, restartOfRunId: row.restartOfRunId, continuationOfRunId: row.continuationOfRunId,
   principalUserId: null, drainedMessageIds, cycle: false, deliverySource: 'explicit_human_start',
   deliveryStatus: 'delivered', deliveryTriggerId: MANUAL_TRIGGER, deliveryKind: 'conversation_message',
-  deliverySubjectId: MESSAGE, deliveryActorId: PERSON, deliveryThreadId: THREAD,
+  deliverySubjectId: MESSAGE, deliveryActorId: PERSON, deliveryThreadId: THREAD, deliveryAgentCredentialId: null,
 })
 
 const contextFor = (overrides: Overrides = {}) => {
@@ -88,7 +90,7 @@ const contextFor = (overrides: Overrides = {}) => {
     runSteeringInput: { count: async () => { reads.push('runSteeringInput'); return 0 } },
     message: { findMany: async () => { reads.push('message'); return turn.map((id, index) => ({ id, threadId: THREAD,
       role: 'user', userId: marked(index) ? overrides.author ?? PERSON : PERSON, deletedAt: null,
-      metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP } })) } },
+      metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP, ...(marked(index) ? overrides.metadata : {}) } })) } },
     ...room ? {
       channel: { findFirst: async () => { reads.push('channel'); return roomRow(room) } },
       project: { findUnique: async () => { reads.push('project'); return { teamId: room.team, teams: [] } } },
@@ -141,6 +143,9 @@ const NOT_LIVE_RUNS: Array<[string, Overrides]> = [
     { agentCredentialId: CREDENTIAL, purpose: 'agent.conversation' }],
   ['a turn that folded in a message somebody else wrote', { drainedMessageIds: [SOMEONE_ELSE],
     author: SOMEONE_ELSE }],
+  ['a request sent from Clients in the person\'s name', { metadata: { clientsEmailRequest: {} } }],
+  ['a turn that folded in a request sent from Clients', { drainedMessageIds: [OTHER_MESSAGE],
+    metadata: { clientsEmailRequest: {} } }],
 ]
 
 for (const [name, overrides] of NOT_LIVE_RUNS) {

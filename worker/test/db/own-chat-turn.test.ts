@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
+import { admitConversationMessage } from '@nessie/db'
 import { PERSON_MESSAGE_AUTHORSHIP, TICKET_WORK_THREAD_MESSAGE_TOPIC } from '@nessie/schemas'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 
 import { runAgentConversationMoveTool } from '../../src/run/pa-tools/agent-conversation-move.js'
 import { personsOwnChatTurn } from '../../src/run/pa-tools/own-chat-turn.js'
@@ -109,6 +110,60 @@ withSeed('a steer and a move are each audited once as the person\'s, naming the 
     assert.deepEqual([moves[index]!.actorType, moves[index]!.actorId], ['user', s.editorId])
     assert.deepEqual({ ...(named ? { agentCredentialId: named } : {}), via: door }, via)
   }
+})
+
+withSeed('a Restart the person pressed keeps the connected app\'s name in the steer\'s and the move\'s audit rows, '
+  + 'and the message\'s receipt is the same one with or without it', async (prisma, s) => {
+  const { work, card } = await startedWork(prisma, s, new Set(), 'Staging deploy')
+  const dm = card.room
+  const binding = await prisma.agentConversationBinding.findFirstOrThrow({ where: { threadId: dm.threadId } })
+  const agentCredentialId = randomUUID()
+  const asked = await typedTurn(prisma, s, dm, { words: 'staging', rootMessageId: card.id, agentCredentialId })
+  const receipt = (await prisma.run.findUniqueOrThrow({ where: { id: asked.runId } })).triggerDeliveryId
+  const unnamed = { ...asked.actorContext,
+    actionContext: { ...asked.actorContext.actionContext, agentCredentialId: undefined } }
+  const again = await prisma.$transaction((tx) => admitConversationMessage(tx, unnamed,
+    { agentId: dm.agentId, channelId: dm.channelId, threadId: dm.threadId, messageId: asked.messageId }))
+  assert.deepEqual([again.triggerDeliveryId, again.replay], [receipt, true])
+
+  const restarted = await restartOf(prisma, s, asked, s.editorId)
+  assert.equal(restarted.context.actorContext.actionContext.agentCredentialId, undefined, 'the presser\'s own context')
+  assert.match((await send(restarted, work.threadId)).outputPreview, /^Passed/)
+  // The move tool loads the run's own task.
+  await prisma.task.create({ data: { agentId: dm.agentId, organizationId: s.organizationId, runId: restarted.runId,
+    title: 'restarted' } })
+  assert.match((await moveUpdates(prisma, restarted, { to: 'new', sources: [binding.id] })).outputPreview,
+    /^Moved to a new conversation/)
+  for (const action of ['ticket.work_steered', 'conversation.updates_moved']) {
+    const rows = await prisma.auditLog.findMany({ where: { organizationId: s.organizationId, action } })
+    assert.equal(rows.length, 1, action)
+    const { agentCredentialId: named, via } = rows[0]!.metadata as Record<string, unknown>
+    assert.deepEqual([named, via], [agentCredentialId, 'mcp_agent_credential'], action)
+  }
+})
+
+withSeed('a request sent from Clients in the person\'s name is not their chat turn, as the turn\'s own message or '
+  + 'drained into it, whatever the marker holds', async (prisma, s) => {
+  const { work, card } = await startedWork(prisma, s, new Set(), 'Staging deploy')
+  const dm = card.room
+  const markRequest = (id: string, clientsEmailRequest: unknown) => prisma.message.update({ where: { id },
+    data: { metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP, clientsEmailRequest } as Prisma.InputJsonObject } })
+  for (const agentCredentialId of [randomUUID(), undefined]) {
+    for (const request of [{ selectionKind: 'all' }, 'unreadable']) {
+      const turn = () => typedTurn(prisma, s, dm, { words: 'staging', rootMessageId: card.id, agentCredentialId })
+      const posted = await turn()
+      await markRequest(posted.messageId, request)
+      const drained = await turn()
+      const folded = await personMessage(prisma, dm, s.editorId, 'production', { rootMessageId: card.id })
+      await markRequest(folded.id, request)
+      await prisma.run.update({ where: { id: drained.runId }, data: { drainedMessageIds: [folded.id] } })
+      for (const refused of [posted, drained]) {
+        assert.match((await send(refused, work.threadId)).outputPreview, NOT_OWN)
+        await assert.rejects(runAgentConversationMoveTool(refused.context, { to: 'new' }), NOT_LIVE)
+      }
+    }
+  }
+  assert.equal((await userRows(prisma, work.threadId)).length, 0, 'nothing written')
 })
 
 withSeed('a message that shares an email is never passed on to a ticket, whether the person or a connected app sent '

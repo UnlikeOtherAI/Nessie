@@ -65,7 +65,7 @@ import { againstRunRead, personsOwnTypedTurn, type OwnTypedTurn } from './ticket
  * see it.
  *
  * Every steer written is audited as `ticket.work_steered`, as the person's,
- * naming the connected app's credential when the run carries one. The row is
+ * naming the credential of the connected app whose message asked. The row is
  * written once the steer has committed, as `emitAuditEvent` writes its own: the
  * organisation's audit lock is never waited for with the work's row held, which
  * a teardown ending several works takes the other way round. A repeat writes
@@ -151,9 +151,10 @@ const answerRepeat = async (
 const auditSteer = async (
   context: BuiltinToolRuntimeContext,
   steer: { organizationId: string; userId: string; workspaceThreadId: string; messageId: string
+    agentCredentialId: string | undefined
     work: { id: string; taskId: string; projectId: string } },
 ): Promise<void> => {
-  const { agentCredentialId, requestId } = context.actorContext.actionContext
+  const { agentCredentialId } = steer
   await writeAuditEntry(context.prisma, {
     organizationId: steer.organizationId,
     projectId: steer.work.projectId,
@@ -172,7 +173,7 @@ const auditSteer = async (
       fromMessageId: context.run.messageId,
       ...(agentCredentialId ? { agentCredentialId, via: 'mcp_agent_credential' } : { via: 'agent_tool' }),
     },
-    requestId,
+    requestId: context.actorContext.actionContext.requestId,
   }).catch((error: unknown) => {
     console.error('[worker] a ticket steer was not audited', error)
   })
@@ -288,7 +289,8 @@ export const forwardTicketSteer = async (
   if (!written) return refused(WAKE_REFUSALS.work_ended, work.taskId)
   if (!written.replayed) {
     await auditSteer(context, { organizationId: workspace.organizationId, userId, work,
-      workspaceThreadId: input.workspaceThreadId, messageId: written.messageId })
+      agentCredentialId: turn.agentCredentialId, workspaceThreadId: input.workspaceThreadId,
+      messageId: written.messageId })
     const channel = await context.prisma.thread.findUniqueOrThrow({ where: { id: input.workspaceThreadId },
       select: { channel: { select: { id: true, organizationId: true, systemChannelType: true } } } })
     await publishMessageEnvelope(context.realtimeTransport, buildRealtimeScopesForChannel({

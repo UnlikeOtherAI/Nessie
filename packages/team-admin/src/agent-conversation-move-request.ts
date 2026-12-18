@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { writeAuditEntryInTransaction, type AuditActorType } from '@nessie/db'
+import { writeAuditEntry, type AuditActorType } from '@nessie/db'
 import { publishMessageEnvelope, type MessageEnvelopePublisher } from '@nessie/runtime'
 import { CONVERSATION_REF_SCHEMA_VERSION, ConversationRefMetadataSchema, parseChannelId } from '@nessie/schemas'
 
@@ -20,8 +20,9 @@ import { createSystemAuthoredMessage } from './system-authored-message.js'
  * doors make it: `POST /api/v1/agents/threads/:threadId/move-updates` and the
  * `agent_conversation_move` tool. One transaction holds the move
  * (`moveConversationUpdates`), the code-written reference card the destination
- * opens with, the request's receipt when it is keyed, and its audit row.
- * Announcing it is the caller's, after commit (`announceConversationMove`).
+ * opens with, and the request's receipt when it is keyed. Its audit row is
+ * written once that has committed; announcing it is the caller's, after commit
+ * too (`announceConversationMove`).
  */
 
 /** What the card in the destination says; the card itself draws the old conversation, per reader. */
@@ -159,12 +160,15 @@ const writeReferenceCards = async (
 }
 
 /**
- * The audit row, in the move's transaction: a move that committed is audited,
- * whatever happens after. Ids only, as both doors always recorded it; no name
- * or title enters the chain.
+ * The audit row, written once the move has committed: the organisation's audit
+ * lock is never waited for with the agent's and the sources' rows held, which
+ * a deleted agent or a resumed connected app takes the other way round. Ids
+ * only, as both doors always recorded it; no name or title enters the chain. A
+ * failure is logged: the updates have moved, so the request must not say they
+ * did not.
  */
-const auditMove = async (tx: Tx, request: ConversationMoveRequest, outcome: Moved): Promise<void> => {
-  await writeAuditEntryInTransaction(tx, {
+const auditMove = async (prisma: PrismaClient, request: ConversationMoveRequest, outcome: Moved): Promise<void> => {
+  await writeAuditEntry(prisma, {
     organizationId: request.actor.organizationId,
     teamId: request.actor.teamId,
     channelId: outcome.channelId,
@@ -188,6 +192,8 @@ const auditMove = async (tx: Tx, request: ConversationMoveRequest, outcome: Move
     requestId: request.audit.requestId,
     ipAddress: request.audit.ipAddress ?? null,
     userAgent: request.audit.userAgent ?? null,
+  }).catch((error: unknown) => {
+    console.error('[conversations] a conversation move was not audited', error)
   })
 }
 
@@ -229,11 +235,8 @@ const requestOutcome = (
   referenceCards,
 })
 
-/** Move, open the destination with its reference cards, and keep its receipt and audit row, in one transaction. */
-export const requestConversationMove = async (
-  prisma: PrismaClient,
-  request: ConversationMoveRequest,
-): Promise<ConversationMoveRequestOutcome> => prisma.$transaction(async (tx) => {
+/** Move, open the destination with its reference cards, and keep its receipt, in one transaction. */
+const writeRequestedMove = async (tx: Tx, request: ConversationMoveRequest): Promise<ConversationMoveRequestOutcome> => {
   const key = request.requestKey
   if (key) {
     // Taken before the read it protects: a concurrent retry waits, then finds the receipt.
@@ -260,9 +263,18 @@ export const requestConversationMove = async (
       keptBehind: outcome.keptBehind.map(({ id, kind, threadId, reason }) => ({ id, kind, threadId, reason })),
     })
   }
-  await auditMove(tx, request, outcome)
   return outcome
-})
+}
+
+/** The request, carried out in one transaction and audited after it; a refusal and a repeat wrote nothing to audit. */
+export const requestConversationMove = async (
+  prisma: PrismaClient,
+  request: ConversationMoveRequest,
+): Promise<ConversationMoveRequestOutcome> => {
+  const outcome = await prisma.$transaction((tx) => writeRequestedMove(tx, request))
+  if (outcome.kind === 'moved' && !outcome.repeated) await auditMove(prisma, request, outcome)
+  return outcome
+}
 
 /**
  * Tell the room's open screens after commit: each conversation the move

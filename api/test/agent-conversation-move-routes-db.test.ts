@@ -17,7 +17,7 @@ import type { RouteDeps } from '../src/routes/types.js'
  * an organisation admin, the same person in another team, and the person's
  * own bearer token or a paired agent acting for them read it as a missing
  * thread, and so does the person once their membership is deactivated; a
- * move is audited once, in its transaction.
+ * move is audited once, after it has committed.
  */
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
