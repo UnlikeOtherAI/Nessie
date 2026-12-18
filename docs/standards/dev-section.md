@@ -24,7 +24,7 @@ while that connection allows T3 Code as an app: **All installed apps**, or
 command rules must also allow `t3 status --json` and `t3 thread list --json`.
 Releases up to 1.1.25 report the host only under **All installed apps**. On
 Windows the T3 server may run elevated, for example from an S4U scheduled task,
-from release 1.1.28. The computer then reports it only when T3's `userdata`
+from release 1.1.30. The computer then reports it only when T3's `userdata`
 folder is inside the owner's profile, nobody but the owner, the administrators
 and Windows can change it, and the server process is older than its
 `server-runtime.json`. Earlier releases report neither for an elevated T3.

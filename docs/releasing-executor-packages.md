@@ -190,6 +190,13 @@ MSI, reads the MSI's real ProductVersion/ProductCode, generates the WinGet
 manifests and runs `winget validate` for stable release tags. Edge publication
 keeps its existing behavior and never submits a stable WinGet package.
 
+Give every build that leaves the build machine its own version, test installs
+included. Windows Installer does not replace an equal version: setup of a second
+1.1.28 kept the old programs beside the new manifest, refused at
+`SecureServiceStateRoot` and rolled back with 1603. After any 1603, remove the
+`\Program Files\Nessie Executor\` pairs from `PendingFileRenameOperations`
+(export the key first), or the next restart deletes the installed files.
+
 ## Publish an approved production candidate
 
 Package publication is an explicit operator action, separate from merging
