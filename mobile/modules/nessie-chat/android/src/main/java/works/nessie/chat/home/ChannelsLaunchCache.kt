@@ -20,7 +20,8 @@ internal data class CachedDirectory(val scope: String, val team: String, val gro
 /** Display only. Never persist a grant, a message preview, a command or a permission. */
 internal object ChannelsLaunchCache {
     private fun file(context: Context) = AtomicFile(File(context.noBackupFilesDir, "channels-menu-v1"))
-    private var pending: Pair<String, String>? = null
+    private var pending by mutableStateOf<Pair<String, String>?>(null)
+    val queued get() = pending != null
     private var activeScope: String? = null
     private var generation: String? = null
     private fun scope(route: PageRoute) =

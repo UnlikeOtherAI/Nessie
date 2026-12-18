@@ -19,6 +19,8 @@ import works.nessie.ui.*
 internal fun PageRoute.preferenceKey(key: String) =
     JSONArray(listOf(origin, user, organization, team, key)).toString()
 
+internal val LocalPagePresented = compositionLocalOf { true }
+
 @Composable
 internal fun ChannelsPage(session: PageSession) {
     val t = session.copy
@@ -48,11 +50,16 @@ internal fun ChannelsPage(session: PageSession) {
     fun open(row: DirectoryRow) {
         actions.submit(row.path, failure) { session.openDirectoryItem(row) }
     }
-    LaunchedEffect(data) {
-        if (data != null) {
+    // A fast network can return the live directory before Expo has switched
+    // the navigation handler from the launch menu to this owner.
+    val presented = LocalPagePresented.current
+    LaunchedEffect(data, presented, ChannelsLaunchCache.queued, actions.busy) {
+        if (data != null && presented && actions.busy == null) {
             ChannelsLaunchCache.take(session.route, data)?.let(::open)
-            ChannelsLaunchCache.save(context, session, data)
         }
+    }
+    LaunchedEffect(data, presented) {
+        if (data != null && presented) ChannelsLaunchCache.save(context, session, data)
     }
     LaunchedEffect(session.route.revision) {
         var cursor = ""

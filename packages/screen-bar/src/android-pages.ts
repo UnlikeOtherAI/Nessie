@@ -2,6 +2,9 @@ import { nativeClientsSectionOf } from './clients'
 import { devSectionForLayout } from './dev'
 import { hasAllowedNativeQuery, isNativeInboxPath, NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './chat-location'
 
+/** The hosted page stays usable while the Expo renderer paints its first frame. */
+export const ANDROID_PAGE_HANDOFF_MS = 12_000
+
 /** Keep the original registry for installed version 1 clients. */
 export function isAndroidPage(address: string): boolean {
   if (address.includes('#') || address.includes('\\') || /[\u0000-\u001f]/.test(address)) return false

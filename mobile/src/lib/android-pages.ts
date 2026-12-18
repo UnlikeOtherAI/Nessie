@@ -1,4 +1,4 @@
-import { isComposeSheet } from '@nessie/screen-bar'
+import { ANDROID_PAGE_HANDOFF_MS, isComposeSheet } from '@nessie/screen-bar'
 export { isAndroidPage, isComposePage } from '@nessie/screen-bar'
 
 export const launchPaths = ['/channels', '/threads', '/unread-messages', '/alerts', '/comms/tasks'] as const
@@ -11,6 +11,7 @@ export function launchDestination(path: string | null, push: string | null, sele
  * a route or an entry-ready event. It must remain reachable on cold start. */
 export function androidLaunchTimeout(mounted: boolean, entryReady: boolean, path: string | null) {
   if (!mounted) return null
+  if (path === '/channels') return ANDROID_PAGE_HANDOFF_MS
   return entryReady || path ? 4500 : 12000
 }
 

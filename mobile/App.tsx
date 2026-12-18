@@ -49,7 +49,7 @@ import {
   isNativeCreationAction, nativeStackBar, nativeStackSections, PAD_DETAIL_BAR_SLOTS, PAD_LIST_BAR_SLOTS,
   parseNativeStackMessage,
 } from './src/lib/native-stack'
-import { parseScreenBarMessage, SHELL_LAYER_KEY } from '@nessie/screen-bar'
+import { ANDROID_PAGE_HANDOFF_MS, parseScreenBarMessage, SHELL_LAYER_KEY } from '@nessie/screen-bar'
 import {
   clearCachedNativeHome, hasCachedNativeHome, nativeChannelsHomeEnabled, nativeMoreEnabled, onNativeMore,
   presentNativeMore, readStartupNativeTabs, readStartupNativeTheme, saveStartupNativeTabs, saveStartupNativeTheme,
@@ -340,11 +340,11 @@ const Shell = (): React.JSX.Element => {
 
   // A broken native mount must relinquish the launch surface before falling back.
   useEffect(() => {
-    if (webViewMounted) return undefined
+    if (webViewMounted || (androidLaunch && menuPainted)) return undefined
     const timer = setTimeout(() => {
-      if (androidLaunch && !menuPainted) { cancelAndroidLaunch(); setAndroidLaunch(false) }
+      if (androidLaunch) { cancelAndroidLaunch(); setAndroidLaunch(false) }
       wakeWebView()
-    }, androidLaunch ? (menuPainted ? 1500 : 4000) : 700)
+    }, androidLaunch ? 4000 : 700)
     return () => clearTimeout(timer)
   }, [webViewMounted, wakeWebView, androidLaunch, menuPainted])
 
@@ -433,7 +433,7 @@ const Shell = (): React.JSX.Element => {
     const timer = setTimeout(() => {
       setPendingAndroidRegistration(false)
       requestPushRegistration()
-    }, waitForPage ? 4500 : 250)
+    }, waitForPage ? ANDROID_PAGE_HANDOFF_MS + 500 : 250)
     return () => clearTimeout(timer)
   }, [chatPreview.active, currentPath, nativeFormFactor, pendingAndroidRegistration, requestPushRegistration])
 

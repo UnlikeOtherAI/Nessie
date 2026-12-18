@@ -1,4 +1,5 @@
 import { buildChannelMessagePath } from '@nessie/schemas'
+import { ANDROID_PAGE_HANDOFF_MS } from '@nessie/screen-bar'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
@@ -281,9 +282,13 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
       }
     }
     window.addEventListener('nessie:native-chat-navigation', act)
-    if (onAndroidPage) watchdog = setTimeout(retire, 4000)
     scope.signal.addEventListener('abort', retire, { once: true })
     sendToken.current = credential => {
+      // The timer is for the first frame only. Session restoration may itself
+      // take several seconds, and credential refresh must not rearm the timer.
+      if (onAndroidPage && watchdog === undefined && isCurrentOwner()) {
+        watchdog = setTimeout(retire, ANDROID_PAGE_HANDOFF_MS)
+      }
       if (isCurrentOwner()) post({ owner, path, routeKey, generation: scope.generation, token: credential,
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections, sheetFor,
         ...(clients || isAndroidNativePage(path) ? {

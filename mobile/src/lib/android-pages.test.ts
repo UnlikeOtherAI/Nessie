@@ -9,7 +9,8 @@ test('the launch menu yields to an offline document even without a bridge route'
   assert.equal(androidLaunchTimeout(false, false, null), null)
   assert.equal(androidLaunchTimeout(true, false, null), 12000)
   assert.equal(androidLaunchTimeout(true, true, null), 4500)
-  assert.equal(androidLaunchTimeout(true, false, '/channels'), 4500)
+  assert.equal(androidLaunchTimeout(true, false, '/channels'), 12000)
+  assert.equal(androidLaunchTimeout(true, true, '/channels'), 12000)
 })
 
 test('version two admits every Swift Clients pattern and Dev destination', () => {

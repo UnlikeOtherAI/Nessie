@@ -71,8 +71,15 @@ On a returning Android launch, show the local Channels menu first. Loading its
 small copy catalogue and reading the private launch cache require no network.
 The cache contains labels and route references, never credentials or message
 bodies. A tap is an intent to navigate. Resolve it against the current account,
-team and live directory before opening the channel. A failed native launch
-hands control back to the hosted shell. An explicit link can wake it immediately.
+team and live directory when the matching owner is visible. Either the tap or
+the directory response can arrive first. The shell starts the WebView after
+the splash fades or on explicit navigation. If Compose never produces a menu,
+the shell abandons that mount before starting its fallback. First-time sign-in
+and account recovery still need the hosted document.
+
+Start the Android page watchdog on the first grant. Keep the web route live
+until Compose reports ready. Renewing credentials must not restart the timer.
+Request notification permission after handoff and respect a previous refusal.
 
 Use the private draft store to record uncertain writes before sending. Scope
 each receipt to the origin, account, organisation, team and destination. Restore
@@ -94,7 +101,6 @@ and `ANDROID_CHANNELS_FIXTURE=1`. Reverse emulator port 6517 to the same host po
 Set `ANDROID_DOCUMENT_DELAY_MS` on a clean emulator install to delay document navigation.
 In this mode the site declines service worker registration so the next launch still
 fetches the delayed document. Omit the variable to exercise the normal cache.
-Set
-`ANDROID_TICKET_GATE=denied` to verify read-only rooms and replies even when
+Set `ANDROID_TICKET_GATE=denied` to verify read-only rooms and replies even when
 the agent conversation endpoint returns 404. These switches only affect the
 loopback fixture. Verify launch and authenticated navigation separately.

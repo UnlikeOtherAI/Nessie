@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -56,6 +57,7 @@ class AndroidPagesModule : Module() {
         View(AndroidPageView::class) {
             Events("onAction")
             Prop("owner") { view: AndroidPageView, value: String -> view.owner = value }
+            Prop("presented") { view: AndroidPageView, value: Boolean -> view.presented = value }
             Prop("column") { view: AndroidPageView, value: String? -> view.column = value }
             Prop("palette") { view: AndroidPageView, value: Map<String, String> -> view.palette = value }
         }
@@ -65,6 +67,7 @@ class AndroidPagesModule : Module() {
 class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
     override val shouldUseAndroidLayout = true
     var owner by mutableStateOf<String?>(null)
+    var presented by mutableStateOf(false)
     var column by mutableStateOf<String?>(null)
     var palette by mutableStateOf<Map<String, String>>(emptyMap())
     private val onAction by EventDispatcher()
@@ -87,7 +90,10 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
             }
             val words = copy?.takeIf { it.launch == launch } ?: return@setContent
             PagesTheme(words, palette) {
-                Box(Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.systemBars)
+                // The dock is removed for the keyboard. Consume the complete
+                // keyboard inset before the shell's navigation-bar allowance.
+                val keyboard = if (column == null) Modifier.imePadding() else Modifier
+                Box(Modifier.fillMaxSize().then(keyboard).consumeWindowInsets(WindowInsets.systemBars)
                     .padding(bottom = (if (column == null) palette["clearance"]?.toFloatOrNull() ?: 0f else 0f).dp)) {
                     val snapshot = remember(column) { column?.let { runCatching { JSONObject(it) }.getOrNull() } }
                     if (snapshot != null) {
@@ -125,6 +131,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                 }
                             }
                             CompositionLocalProvider(LocalGrantRevision provides route.revision,
+                                LocalPagePresented provides presented,
                                 LocalClientsAccountAuthorization provides authorization,
                                 LocalClientMarketingOrigins provides ClientMarketingOrigins(route.adminOrigin, route.teamGoogleReviewURL),
                                 LocalPageDictation provides transport.dictation) {

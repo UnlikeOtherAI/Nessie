@@ -70,7 +70,7 @@ export function AndroidPageLayers({ page, palette, tablet, columns, hidden, pain
           if (nativeEvent.owner === owner && admissions.matches(column)) send({ nativeEvent })
         }} />
     })}
-    {page && <AndroidPage key={page.owner} owner={page.owner} palette={palette}
+    {page && <AndroidPage key={page.owner} owner={page.owner} palette={palette} presented={visible}
       style={[StyleSheet.absoluteFill, { left, opacity: visible ? 1 : 0 }]}
       importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
       accessibilityElementsHidden={!visible} pointerEvents={visible ? 'auto' : 'none'} onAction={event => {
