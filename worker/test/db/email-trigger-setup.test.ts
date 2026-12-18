@@ -123,7 +123,23 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   assert.equal(byDefault.trigger.id, row.id, 'the tool\'s default re-saves the watch')
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: row.id } })).reportThreadId, null,
     'and it stays in the chat it was set up from')
-  // A watch that has its conversation of its own: an identical repeat of "own" is the same watch.
+  // A watch set up with "here" in this chat stores its report thread as its target: it reports at its target,
+  // not into a conversation of its own, so a chosen "own" is refused with nothing changed.
+  const reviewInChat = { name: 'Review in chat', instructions: '', account: { kind: 'mailbox' as const, id: account.id },
+    replyBehavior: 'review' as const, targetChannelId: home.channelId, targetThreadId: child.id }
+  const here = await configureEmailTrigger(memberDeps, member, actor, agent.id,
+    { ...reviewInChat, conversation: 'here' })
+  assert.ok(here.kind === 'trigger')
+  const hereRow = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: here.trigger.id } })
+  assert.notEqual(hereRow.id, row.id, 'another source is another watch')
+  assert.deepEqual([hereRow.targetThreadId, hereRow.reportThreadId], [child.id, child.id])
+  await assert.rejects(configureEmailTrigger(memberDeps, member, actor, agent.id,
+    { ...reviewInChat, conversation: 'own' }),
+  /already exists and posts somewhere else\. To change where it posts, move its updates\./)
+  assert.deepEqual(await prisma.agentTrigger.findUniqueOrThrow({ where: { id: hereRow.id } }), hereRow,
+    'nothing changed')
+  await prisma.agentTrigger.delete({ where: { id: hereRow.id } })
+  // A watch created with a conversation of its own: an identical repeat of "own" is the same watch.
   await prisma.agentTrigger.update({ where: { id: row.id }, data: { reportThreadId: row.reportThreadId } })
   const ownAgain = await configureEmailTrigger(memberDeps, member, actor, agent.id,
     { ...placed, targetThreadId: child.id, conversation: 'own' })

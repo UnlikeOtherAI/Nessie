@@ -181,9 +181,12 @@ export const configureEmailTrigger = async (
       // "Post in this conversation instead" is a place of its own: a watch reporting anywhere else conflicts,
       // the thread it was set up from included; the person moves it with Move updates.
       || (input.conversation === 'here' && triggerReportThreadId(existing) !== input.targetThreadId)
-      // A conversation of its own, chosen: a watch with none (it reports into the chat it was set up from, or the
-      // main conversation) is not there, so saving would leave it where it is. One that has its own re-saves.
-      || (input.conversation === 'own' && existing.reportThreadId === null))) {
+      // A conversation of its own, chosen: a watch that reports at its target (no report thread, or one equal to
+      // the target, as a "here" is stored) is in the chat it was set up from or the main conversation, so saving
+      // would leave it there. One whose report thread differs from its target (its own conversation, or one its
+      // updates were moved to) re-saves. The caller's default (`conversationDefault`) is no choice and never conflicts.
+      || (input.conversation === 'own'
+        && (existing.reportThreadId === null || existing.reportThreadId === existing.targetThreadId)))) {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_DESTINATION_CONFLICT',
         'This email watch already exists and posts somewhere else. To change where it posts, move its updates.')
     }
