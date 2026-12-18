@@ -3,9 +3,8 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 
 import {
-  conversationListState, joinedSource, sameConversationList, splitHalfSlot, splitListState, type ListSource,
-}
-  from '../src/facades/agents/conversations/conversation-list-state'
+  conversationListLayout, conversationListState, sameConversationList, splitHalfSlot, splitListState, type ListSource,
+} from '../src/facades/agents/conversations/conversation-list-state'
 import { agentKeys } from '../src/facades/agents/keys'
 
 /** The agent's Activity page: chats, exchanges and every workspace fold judged together. */
@@ -36,7 +35,7 @@ describe('an agent DM drawn in two halves, Ongoing and the chats', () => {
   it('draws the half that answered when the other failed', () => {
     assert.equal(splitListState([loaded(3), failed]), 'ready')
     assert.equal(splitListState([failed, loaded(2)]), 'ready')
-    assert.equal(splitListState([failed, loaded(0)]), 'empty', 'the caller keeps the failed half\u2019s retry note')
+    assert.equal(splitListState([failed, loaded(0)]), 'ready', 'not empty: the failed half\u2019s retry note stands')
   })
 
   it('fails only when both halves failed, and loads as a whole only while neither has answered', () => {
@@ -55,35 +54,66 @@ describe('an agent DM drawn in two halves, Ongoing and the chats', () => {
   })
 })
 
-describe('Classic\u2019s agent DM column, drawn in the same two halves', () => {
+describe('Classic\u2019s agent DM column: Ongoing, the chats and the exchanges each on their own', () => {
   const failed: ListSource = { ...loaded(0), isError: true }
   const pending: ListSource = { ...loaded(0), isPending: true }
+  const layout = (ongoing: ListSource, chats: ListSource, exchanges: ListSource) =>
+    conversationListLayout({ ongoing, chats, exchanges, folds: [] })
 
   it('keeps the chats that loaded while Ongoing loads or failed, and the reverse', () => {
     // Before, one state over both halves: a loading or failed Ongoing hid every chat.
-    const chats = joinedSource([loaded(4), loaded(1)])
-    assert.equal(splitListState([pending, chats]), 'ready')
+    assert.equal(splitListState([pending, loaded(4), loaded(1)]), 'ready')
     assert.equal(splitHalfSlot(pending), 'loading')
-    assert.equal(splitHalfSlot(chats), 'rows')
-    assert.equal(splitListState([failed, chats]), 'ready')
+    assert.equal(splitListState([failed, loaded(4), loaded(1)]), 'ready')
     assert.equal(splitHalfSlot(failed), 'failed')
-    assert.equal(splitListState([loaded(2), joinedSource([failed, loaded(0)])]), 'ready')
-    assert.equal(splitHalfSlot(joinedSource([failed, loaded(0)])), 'failed')
   })
 
-  it('reads the chats and the exchanges as one half', () => {
-    assert.deepEqual(joinedSource([loaded(3), loaded(2, true)]),
-      { isPending: false, isError: false, hasNextPage: true, rowCount: 5 })
-    assert.equal(joinedSource([loaded(3), pending]).isPending, true)
-    assert.equal(joinedSource([loaded(3), failed]).isError, true)
+  for (const [name, ongoing] of [['answered', loaded(2)], ['loading', pending], ['failed', failed]] as const) {
+    describe(`with Ongoing ${name}`, () => {
+      const slot = splitHalfSlot(ongoing)
+
+      it('draws loaded chats while the exchanges failed, with the exchanges\u2019 retry note under them', () => {
+        assert.deepEqual(layout(ongoing, loaded(4), failed),
+          { state: 'ready', ongoing: slot, chats: 'rows', exchanges: 'failed', note: 'failed' })
+      })
+
+      it('draws loaded chats while the exchanges load, with a loading row under them', () => {
+        assert.deepEqual(layout(ongoing, loaded(4), pending),
+          { state: 'ready', ongoing: slot, chats: 'rows', exchanges: 'loading', note: 'loading' })
+      })
+
+      it('is not empty while the exchanges failed, though no chat answered with rows', () => {
+        assert.deepEqual(layout(ongoing, loaded(0), failed),
+          { state: 'ready', ongoing: slot, chats: 'rows', exchanges: 'failed', note: 'failed' })
+      })
+    })
+  }
+
+  it('is empty only when every read answered empty, and fails as a whole only when every read failed', () => {
+    assert.equal(layout(loaded(0), loaded(0), loaded(0)).state, 'empty')
+    assert.equal(layout(failed, failed, failed).state, 'error')
+    assert.equal(layout(pending, pending, pending).state, 'pending')
+    // The exchanges join the list when they answer; the chats' own note stands while they have none.
+    assert.deepEqual(layout(loaded(0), pending, loaded(2)),
+      { state: 'ready', ongoing: 'rows', chats: 'loading', exchanges: 'rows', note: 'loading' })
   })
 
-  it('is what the column draws, with a note in place of a half that has no rows to show', () => {
+  it('leaves a list without Ongoing judged as one, every part\u2019s rows drawn', () => {
+    const whole = (chats: ListSource, exchanges: ListSource) =>
+      conversationListLayout({ ongoing: null, chats, exchanges, folds: [loaded(0)] })
+    assert.deepEqual(whole(loaded(4), failed),
+      { state: 'error', ongoing: 'rows', chats: 'rows', exchanges: 'rows', note: null })
+    assert.equal(whole(loaded(4), pending).state, 'pending')
+    assert.equal(whole(loaded(0), loaded(0)).state, 'empty')
+  })
+
+  it('is what the column draws, with a note in place of a part that has no rows to show', () => {
     const list = readFileSync(new URL(
       '../src/components/features/agents/conversations/AgentConversationList.tsx', import.meta.url), 'utf8')
-    assert.match(list, /ongoingHalf \? splitListState\(\[ongoingHalf, chats\]\)/)
-    assert.match(list, /<ConversationHalfNote onRetry=\{retryChats\} slot=\{chatsSlot\}/)
-    assert.match(list, /slot=\{ongoingSlot\}/)
+    assert.match(list, /const layout = conversationListLayout\(\{/)
+    assert.match(list, /<ConversationHalfNote onRetry=\{retryChats\} slot=\{layout\.note\}/)
+    assert.match(list, /slot=\{layout\.ongoing\}/)
+    assert.match(list, /layout\.exchanges === 'rows' \? exchangeRows : \[\]/)
   })
 })
 

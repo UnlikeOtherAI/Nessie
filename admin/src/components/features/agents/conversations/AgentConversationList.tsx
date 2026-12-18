@@ -29,9 +29,7 @@ import { useAgentCommunications } from '../../../../facades/agents/communication
 import {
   useAgentConversationRows, type ConversationListShape, type WorkFold, type WorkFoldKind,
 } from '../../../../facades/agents/conversations/useAgentConversationRows'
-import {
-  conversationListState, joinedSource, splitHalfSlot, splitListState,
-} from '../../../../facades/agents/conversations/conversation-list-state'
+import { conversationListLayout } from '../../../../facades/agents/conversations/conversation-list-state'
 import { AgentCommunicationRow } from './AgentCommunicationRow'
 import { ConversationHalfNote } from './ConversationHalfNote'
 import {
@@ -193,28 +191,22 @@ export const AgentConversationList = ({
   })
   const exchangeRows = withExchanges ? communications.items : []
   // Each part is its own query — chats, exchanges and the Activity page's
-  // folds: the list is loading, failed or empty only as all of them together
-  // are, searching or not. An agent DM's Ongoing and its chats are two halves
-  // that stand on their own, as in Tree (`splitListState`): a half loading or
-  // failed keeps a loading row or its own retry note where its rows go, and
-  // the other half is drawn. There a half fails only with no answer yet; a
-  // refetch error keeps its last page.
-  const chats = joinedSource([
-    { isPending: query.isPending, isError: ongoing ? query.isLoadingError : query.isError,
+  // folds (`conversationListLayout`). An agent DM's Ongoing, chats and
+  // exchanges stand on their own, as in Tree: one loading or failed keeps a
+  // loading row or its own retry note, and the others are drawn. There a part
+  // fails only with no answer yet; a refetch error keeps its last page.
+  const layout = conversationListLayout({
+    ongoing: ongoing ? { isPending: ongoing.query.isPending, isError: ongoing.query.isLoadingError,
+      hasNextPage: ongoing.query.hasNextPage, rowCount: ongoing.rows.length } : null,
+    chats: { isPending: query.isPending, isError: ongoing ? query.isLoadingError : query.isError,
       hasNextPage: query.hasNextPage, rowCount: conversations.length },
-    ...(withExchanges ? [{ isPending: communications.isPending,
+    exchanges: withExchanges ? { isPending: communications.isPending,
       isError: ongoing ? communications.isLoadingError : communications.isError,
-      hasNextPage: communications.hasNextPage, rowCount: exchangeRows.length }] : []),
-  ])
-  const ongoingHalf = ongoing ? { isPending: ongoing.query.isPending, isError: ongoing.query.isLoadingError,
-    hasNextPage: ongoing.query.hasNextPage, rowCount: ongoing.rows.length } : null
-  const state = ongoingHalf ? splitListState([ongoingHalf, chats]) : conversationListState([
-    chats,
-    ...folds.map((fold) => ({ isPending: fold.query.isPending, isError: fold.query.isError,
+      hasNextPage: communications.hasNextPage, rowCount: exchangeRows.length } : null,
+    folds: folds.map((fold) => ({ isPending: fold.query.isPending, isError: fold.query.isError,
       hasNextPage: fold.query.hasNextPage, rowCount: fold.rows.length })),
-  ])
-  const ongoingSlot = ongoingHalf ? splitHalfSlot(ongoingHalf) : 'rows'
-  const chatsSlot = ongoingHalf ? splitHalfSlot(chats) : 'rows'
+  })
+  const { state } = layout
   const retryChats = () => {
     void query.refetch()
     if (withExchanges) void communications.refetch()
@@ -247,8 +239,7 @@ export const AgentConversationList = ({
     )
   }
 
-  // An empty half beside a failed one is not an empty list: the failed half's note stands.
-  if (state === 'empty' && ongoingSlot !== 'failed' && chatsSlot !== 'failed') {
+  if (state === 'empty') {
     return (
       <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">
         {searching ? t('list.noMatches') : ticketsOnly ? t('list.noTicketWork') : t('list.empty')}
@@ -386,9 +377,12 @@ export const AgentConversationList = ({
     )
   }
 
+  // A part's rows join the list once its read has answered.
   const ordinary = [
-    ...conversations.map((row) => ({ at: row.lastActivityAt, id: row.id, render: () => renderRow(row) })),
-    ...exchangeRows.map((row) => ({ at: row.lastActivityAt, id: row.id, render: () => (
+    ...(layout.chats === 'rows' ? conversations : [])
+      .map((row) => ({ at: row.lastActivityAt, id: row.id, render: () => renderRow(row) })),
+    ...(layout.exchanges === 'rows' ? exchangeRows : [])
+      .map((row) => ({ at: row.lastActivityAt, id: row.id, render: () => (
       <AgentCommunicationRow agentId={agentId} key={row.id} exchange={row} presentation={presentation}
         elsewhere={showAllRooms || (activeChannelId !== null && row.channel.id !== activeChannelId)} />
     ) })),
@@ -442,28 +436,29 @@ export const AgentConversationList = ({
     )
   }
 
-  const chatsMore = chatsSlot === 'rows' && (query.hasNextPage || (withExchanges && communications.hasNextPage))
-  const ongoingShown = ongoing !== null && ongoingSlot === 'rows' && ongoing.rows.length > 0
+  const chatsMore = (layout.chats === 'rows' && query.hasNextPage)
+    || (withExchanges && layout.exchanges === 'rows' && communications.hasNextPage)
+  const ongoingShown = ongoing !== null && layout.ongoing === 'rows' && ongoing.rows.length > 0
   return (
     <div className="flex select-none flex-col">
-      {ongoing && ongoingSlot === 'rows' ? (
+      {ongoing && layout.ongoing === 'rows' ? (
         <AgentOngoingConversations activeThreadId={activeThreadId} ongoing={ongoing} renderRow={renderRow} />
       ) : null}
-      {ongoing && ongoingSlot !== 'rows' ? (
-        <ConversationHalfNote onRetry={() => void ongoing.query.refetch()} slot={ongoingSlot}
+      {ongoing && layout.ongoing !== 'rows' ? (
+        <ConversationHalfNote onRetry={() => void ongoing.query.refetch()} slot={layout.ongoing}
           testId="agent-conversation-ongoing-note" />
       ) : null}
       {/* Under Ongoing the chats are named too, so neither reads as part of the other. */}
-      {ongoingShown && (chatsSlot !== 'rows' || ordinary.length > 0 || chatsMore) ? (
+      {ongoingShown && (layout.note || ordinary.length > 0 || chatsMore) ? (
         <p aria-hidden className={COLUMN_HEADING_CLASS}>{t('list.chats')}</p>
       ) : null}
-      {chatsSlot === 'rows' ? (
-        <div aria-label={ongoingShown ? t('list.chats') : undefined} className="flex flex-col" role="list">
-          {ordinary.map((row) => row.render())}
-        </div>
-      ) : (
-        <ConversationHalfNote onRetry={retryChats} slot={chatsSlot} testId="agent-conversation-chats-note" />
-      )}
+      <div aria-label={ongoingShown ? t('list.chats') : undefined} className="flex flex-col" role="list">
+        {ordinary.map((row) => row.render())}
+      </div>
+      {/* Under the chat rows: the chats' own note, else the exchanges' while that read has nothing to show. */}
+      {layout.note ? (
+        <ConversationHalfNote onRetry={retryChats} slot={layout.note} testId="agent-conversation-chats-note" />
+      ) : null}
       {folds.map(renderFold)}
       {chatsMore ? (
         // The column's pager is one more quiet row, muted like a chat app's

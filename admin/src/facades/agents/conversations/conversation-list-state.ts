@@ -21,42 +21,80 @@ export const conversationListState = (sources: readonly ListSource[]): 'pending'
 }
 
 /**
- * The state of a list drawn in two halves that each stand on their own — an
- * agent DM's Ongoing and its chats. The whole list loads only while no half
- * has answered; once one has, it is drawn (`ready`) and a half still loading
- * shows a loading row where its rows will be. A half that failed with
- * nothing to show (`isError` is a first-load error here) is left out, so the
- * other half is still drawn and the failed one keeps its own retry note; the
- * list fails only when every half did. Once every half has answered,
- * `conversationListState` over the halves that did not fail.
+ * The state of a list drawn in parts that each stand on their own — an agent
+ * DM's Ongoing, its chats and its exchanges with other agents. The whole list
+ * loads only while no part has answered; once one has, it is drawn (`ready`)
+ * and a part still loading shows a loading row where its rows will be. A part
+ * that failed with nothing to show (`isError` is a first-load error here)
+ * keeps its own retry note while the others are drawn; the list fails only
+ * when every part did. It is empty only when every part that answered is
+ * empty and none is loading or failed.
  */
 export const splitListState = (halves: readonly ListSource[]): 'pending' | 'error' | 'empty' | 'ready' => {
   if (halves.every((half) => half.isPending)) return 'pending'
-  // Nothing is said to be empty while a half may yet bring rows.
+  // Nothing is said to be empty while a part may yet bring rows.
   if (halves.some((half) => half.isPending)) return 'ready'
   const answered = halves.filter((half) => !half.isError)
-  return answered.length === 0 ? 'error' : conversationListState(answered)
+  if (answered.length === 0) return 'error'
+  // A failed part's note stands, so the list is not empty beside it.
+  return answered.length < halves.length ? 'ready' : conversationListState(answered)
 }
 
-/**
- * Several queries read as one source: an agent DM's chats and its exchanges
- * with other agents are one half of its list. The source loads while any of
- * them loads, fails when any fails, and is empty only when all are.
- */
-export const joinedSource = (sources: readonly ListSource[]): ListSource => ({
-  hasNextPage: sources.some((source) => source.hasNextPage),
-  isError: sources.some((source) => source.isError),
-  isPending: sources.some((source) => source.isPending),
-  rowCount: sources.reduce((total, source) => total + source.rowCount, 0),
-})
+/** What one part of a split list draws where its rows go once the list is drawn. */
+export type ListSlot = 'rows' | 'loading' | 'failed'
 
 /**
- * What one half of a split list draws where its rows go once the list is
+ * What one part of a split list draws where its rows go once the list is
  * drawn (`splitListState`): a loading row while it has not answered, its own
  * retry note when it failed with nothing to show, otherwise its rows.
  */
-export const splitHalfSlot = (half: ListSource): 'rows' | 'loading' | 'failed' =>
+export const splitHalfSlot = (half: ListSource): ListSlot =>
   half.isPending ? 'loading' : half.isError ? 'failed' : 'rows'
+
+export type ConversationListLayout = {
+  state: 'pending' | 'error' | 'empty' | 'ready'
+  ongoing: ListSlot
+  chats: ListSlot
+  exchanges: ListSlot
+  /** The one loading row or retry note under the chat rows, if any. */
+  note: Exclude<ListSlot, 'rows'> | null
+}
+
+/**
+ * How an agent's conversation list is drawn from its reads.
+ *
+ * An agent DM's own list (`ongoing` present) is split: Ongoing, the chats and
+ * the exchanges with other agents are each a source of its own
+ * (`splitListState`). The chat rows are drawn as soon as the conversations
+ * read answers, and the exchanges' rows join them when that read answers.
+ * Under the chat rows stands one note: the chats' own loading row or retry
+ * note while they have no rows to show, else the exchanges' while that read
+ * is pending or failed with nothing to show.
+ *
+ * Any other list (every conversation, with the Activity page's folds) is
+ * judged as one (`conversationListState`), and draws every part's rows.
+ */
+export const conversationListLayout = (input: {
+  ongoing: ListSource | null
+  chats: ListSource
+  exchanges: ListSource | null
+  folds: readonly ListSource[]
+}): ConversationListLayout => {
+  const exchanges = input.exchanges ? [input.exchanges] : []
+  if (!input.ongoing) {
+    return { state: conversationListState([input.chats, ...exchanges, ...input.folds]),
+      ongoing: 'rows', chats: 'rows', exchanges: 'rows', note: null }
+  }
+  const chats = splitHalfSlot(input.chats)
+  const exchangeSlot = input.exchanges ? splitHalfSlot(input.exchanges) : 'rows'
+  return {
+    state: splitListState([input.ongoing, input.chats, ...exchanges]),
+    ongoing: splitHalfSlot(input.ongoing),
+    chats,
+    exchanges: exchangeSlot,
+    note: chats !== 'rows' ? chats : exchangeSlot !== 'rows' ? exchangeSlot : null,
+  }
+}
 
 /**
  * Whether a room or browse list may show the previous list's rows while its
