@@ -46,6 +46,7 @@ import { startMockModelServer } from './mock-server.mjs'
 import { exerciseOrganisation } from './organisation.mjs'
 import { exercisePhoneColumn } from './phone-column.mjs'
 import { openGallery, shot } from './viewports.mjs'
+import { openVisitorThread } from './visitor-refresh.mjs'
 import { exerciseTreeMenuReturn } from './tree-menu-return.mjs'
 
 const SCREENSHOTS = process.env.NESSIE_COMMUNICATION_ARTIFACTS ?? resolve(
@@ -491,7 +492,8 @@ const main = async () => {
     // A conversation suite must never adopt another worktree's dev servers:
     // it would drive different source and leave this fixture unverified.
     apiServer = await startApi({ reuseExisting: false })
-    adminServer = await startAdmin({ reuseExisting: false })
+    // Use the chat fixture so Vite cannot replace the document during the refresh assertion.
+    adminServer = await startAdmin({ reuseExisting: false, env: { NESSIE_CHAT_SURFACE_E2E_FIXTURE: '1' } })
     browser = await launchBrowser()
     gallery = await openGallery(browser, { screenshots: SCREENSHOTS, token: ownerToken })
     outsiderContext = await openViewportContext(browser, { name: 'desktop', token: outsiderToken })
@@ -512,7 +514,7 @@ const main = async () => {
       let visitorPage
       try {
         visitorPage = (await visitorContext.newPage()).page
-        await goto(visitorPage, ticketThread)
+        await openVisitorThread(visitorPage, ticketSeed.tickets[0].threadId, () => goto(visitorPage, ticketThread))
         await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').nth(2).waitFor({ timeout: 60_000 })
         const readOnly = visitorPage.locator('[data-testid="work-thread-read-only"]:visible')
         await readOnly.waitFor({ timeout: 60_000 })
