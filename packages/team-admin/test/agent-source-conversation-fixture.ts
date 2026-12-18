@@ -89,7 +89,7 @@ export const withSourceRoom = async (run: (prisma: PrismaClient, seed: SourceSee
 }
 
 /** An agent trigger aimed at a thread of the seeded DM (or another room). */
-export const createSourceTrigger = (
+export const createSourceTrigger = async (
   prisma: PrismaClient,
   seed: SourceSeed,
   input: {

@@ -19,7 +19,7 @@
  * implies (ticket work `ticket`, an event subject `event`). The same count over
  * a real database is the read-only `scripts/work-kind-owner-check.sql`.
  *
- * Typechecked with the package (`tsconfig.scripts.json`).
+ * Typechecked with the package (`tsconfig.typecheck.json`).
  *
  * Run it only against a throwaway database with every migration applied; it
  * writes ~45,000 rows into a fresh organisation and deletes it afterwards.
@@ -29,7 +29,7 @@
  */
 import { randomUUID } from 'node:crypto'
 
-import { PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma/client'
 import { parseProjectId } from '@nessie/schemas'
 
 import { listAgentConversationsForUser } from '../src/agent-conversation-tickets.js'
@@ -52,10 +52,16 @@ const CHUNK = 5_000
 
 type Captured = { label: string; query: string; params: unknown[] }
 
-const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
+// Typed as the ordinary client: one whose type carries its log options is a
+// different `PrismaClient`, and checking it against every reader below compares
+// the whole generated schema. Only the query listener needs the log's type.
+const prisma = new PrismaClient<Prisma.PrismaClientOptions>({ log: [{ emit: 'event', level: 'query' }] })
+const queryLog = prisma as unknown as {
+  $on: (event: 'query', listener: (event: Prisma.QueryEvent) => void) => unknown
+}
 let capturing: string | null = null
 const captured: Captured[] = []
-prisma.$on('query', (event) => {
+queryLog.$on('query', (event) => {
   if (!capturing || event.query.startsWith('EXPLAIN')) return
   captured.push({ label: capturing, query: event.query, params: JSON.parse(event.params) as unknown[] })
 })
