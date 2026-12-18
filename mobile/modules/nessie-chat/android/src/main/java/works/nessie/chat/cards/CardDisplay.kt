@@ -78,12 +78,38 @@ internal fun CardDisplayPart(card: ConversationCard, part: String) {
             }
             CardText(data.text("provider"))
         }
-        "DashboardWidgets" -> data.takeIf { it.length() > 0 }?.let { CardText(it.text("title")) }
-            ?: card.metadata.rows("dashboardEmbeds").forEach {
-                CardLink(card.session, it.text("title").ifBlank { t("Dashboard widget") },
-                    card.threadPath + "/dashboards/" + segment(it.text("dashboardId").ifBlank { it.text("embedId") }))
-            }
+        "DashboardWidgets" -> card.metadata.rows("dashboardEmbeds").forEach { embed ->
+            val id = segment(embed.text("embedId"))
+            if (id.isNotEmpty()) key(id) { CardDashboardWidget(card, id) }
+        }
         "TicketWorkEvent" -> CardText(card.twin)
+    }
+}
+
+@Composable
+private fun CardDashboardWidget(card: ConversationCard, id: String) {
+    val actions = rememberActions()
+    CardRead(card, "/api/v1/integrations/dashboard-embeds/$id", actions) { wire ->
+        val embed = wire.obj("data")
+        if (!embed.optBoolean("visible")) return@CardRead
+        val projection = embed.obj("projection")
+        val dashboard = segment(projection.text("dashboardId"))
+        val project = segment(projection.text("projectId"))
+        val title = projection.obj("definition").text("title").ifBlank { card.t("Dashboard widget") }
+        NessieCard {
+            NessieCardHeader(title)
+            if (projection.text("state") in setOf("fresh", "stale")) {
+                projection.obj("dataset").rows("rows").take(10).forEach { row ->
+                    row.keys().forEach { field ->
+                        val value = row.cardScalar(field)
+                        if (value.isNotBlank()) NessieListRow(field, subtitle = value)
+                    }
+                }
+            }
+            if (project.isNotBlank() && dashboard.isNotBlank()) {
+                CardLink(card.session, card.t("Dashboard"), "/projects/$project/dashboards/$dashboard")
+            }
+        }
     }
 }
 

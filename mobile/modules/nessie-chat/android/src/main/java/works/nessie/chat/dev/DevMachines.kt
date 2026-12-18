@@ -72,7 +72,9 @@ private fun DevComputerDoorway(session: PageSession) {
     NessieCard {
         NessieCardHeader(session.dev("doorway.title"))
         NessieText(session.dev("doorway.body"))
-        CardLink(session, session.copy("Computers"), "/admin/computers")
+        CardLink(session, session.dev("common.setupDoorway.action", "place" to devDetails(
+            session.dev("shell.navigation.admin"), session.dev("shell.adminNav.adminNavigation.groups.computers"),
+        )), "/admin/computers")
     }
 }
 
@@ -229,8 +231,9 @@ private fun DevMachineSettings(session: PageSession, machine: JSONObject, path: 
         val limit = value.optInt("maxSessions", 1)
         NessieCardHeader(session.dev("availability.limit.title"))
         NessieText(session.dev("availability.limit.description"))
-        DevChoice(session.dev("availability.limit.label"), limit.toString(),
-            (1..64).map { it.toString() to it.toString() }, enabled) { write("maxSessions", it.toInt()) }
+        val limitLabel = session.dev("availability.limit.label")
+        NessieListRow(limitLabel, meta = limit.toString())
+        if (enabled) NessieStepper(limitLabel, limit, onChange = { write("maxSessions", it) }, min = 1, max = 64)
         if (value.text("kind") == "personal") {
             NessieSwitchRow(session.dev("availability.lend.label"), value.optBoolean("lendToTeam"),
                 onChange = { write("lendToTeam", it) }, detail = session.dev("availability.lend.hint"),

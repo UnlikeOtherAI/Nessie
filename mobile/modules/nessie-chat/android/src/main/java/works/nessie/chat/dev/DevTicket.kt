@@ -8,7 +8,8 @@ import works.nessie.ui.*
 internal fun DevTicket(session: PageSession, id: String) {
     val actions = rememberActions()
     val read = devRead(session, "$DEV_API/work/${segment(id)}", actions) { 10_000L }
-    DevScreen(session, session.dev("ticket.title"), actions) {
+    val key = read.value?.text("key").orEmpty()
+    DevScreen(session, key.takeIf { it.isNotBlank() && it != id } ?: session.dev("ticket.title"), actions) {
         DevReadResult(session, read, actions, "ticket.loadError") { ticket ->
             NessieCard {
                 NessieCardHeader(ticket.text("title"), status = session.devWord("stage", ticket.text("stage")))
@@ -18,7 +19,10 @@ internal fun DevTicket(session: PageSession, id: String) {
                 if (agent.isNotEmpty()) NessieText(session.dev("ticket.workedBy", "name" to agent))
                 val pr = ticket.obj("pullRequest")
                 if (pr.text("url").startsWith("https://")) {
-                    CardLink(session, session.dev("ticket.pullRequest", "number" to pr.optInt("number")),
+                    val prStatus = if (pr.text("state") == "open") {
+                        session.devWord("pull.checks", pr.text("checks")).ifBlank { session.dev("pull.open") }
+                    } else session.devWord("pull", pr.text("state"))
+                    CardLink(session, devDetails(session.dev("ticket.pullRequest", "number" to pr.optInt("number")), prStatus),
                         pr.text("url"))
                 }
                 CardLink(session, session.dev("ticket.openTicket"), ticket.text("ticketPath"))
@@ -65,10 +69,12 @@ internal fun DevTicket(session: PageSession, id: String) {
 
 @Composable
 internal fun DevSessionRow(session: PageSession, item: JSONObject, target: String) {
+    val waiting = item.obj("waiting").text("kind")
     NessieListRow(item.text("title"), subtitle = devDetails(
         session.devWord("sessionRole", item.text("role")), session.devWord("sessionSource", item.text("source")),
         item.obj("machine").text("label"), item.text("model"),
-    ), meta = session.devWord("sessionState", item.text("state")),
+    ), meta = if (waiting.isEmpty()) session.devWord("sessionState", item.text("state"))
+        else session.devWord("sessionWaiting", waiting),
         accessory = if (target.isBlank()) null else NessieRowAccessory.Chevron,
         onClick = if (target.isBlank()) null else ({ session.open(target) }))
 }

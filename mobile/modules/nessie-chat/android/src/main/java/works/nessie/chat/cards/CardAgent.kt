@@ -72,6 +72,18 @@ internal fun CardAgent(card: ConversationCard) {
                         }
                     }
                 }
+                if (!presenter.isNull("portrait")) {
+                    val style = values["portraitStyle"] as? String
+                    val keys = when (style) {
+                        "photo", "illustrated" -> listOf("portraitStyle", "gender", "hairColour", "skinColour", "details")
+                        "character" -> listOf("portraitStyle", "character")
+                        else -> listOf("portraitStyle")
+                    }
+                    keys.forEach { field ->
+                        (values[field] as? String)?.trim()?.takeIf(String::isNotEmpty)?.let { answers.put(field, it) }
+                    }
+                    if (submits && style.isNullOrEmpty()) invalid.add("portraitStyle")
+                }
                 payload.put("values", answers).put("ownAnswers", own)
                 if (sealed.length() > 0) payload.put("secrets", sealed)
             }
@@ -94,8 +106,8 @@ internal fun CardAgent(card: ConversationCard) {
                     }
                     if (reviewTarget.isNotEmpty()) {
                         card.session.open("$reviewTarget#confirmationToken=${android.net.Uri.encode(token)}")
-                    } else if (href.startsWith("/") && !href.startsWith("//")) {
-                        card.session.open(cardQuery(href, "card" to id))
+                    } else if (cardAppPath(href) != null) {
+                        card.session.open(cardQuery(href, "agentCard" to id))
                     }
                     card.refresh()
                 } catch (failure: PageFailure) {
@@ -118,7 +130,8 @@ internal fun CardAgent(card: ConversationCard) {
             blocks.filter(::visible).forEach { block ->
                 val name = block.text("key")
                 key(name, block.text("type"), block.text("label")) {
-                    AgentBlock(
+                    if (block.text("type") == "portrait" && editable) CardPortrait(card, block, values, enabled)
+                    else AgentBlock(
                         card, block, current(block), enabled, name in issues,
                         secrets[name].orEmpty(), ownAnswers[name].orEmpty(),
                         set = { values[name] = it }, setSecret = { secrets[name] = it },
@@ -128,16 +141,33 @@ internal fun CardAgent(card: ConversationCard) {
             }
             val login = presenter.obj("browserLogin")
             val channel = segment(login.text("channelId"))
+            if (login.length() > 0) {
+                login.rows("sites").forEach { NessieListRow(it.text("label"), subtitle = it.text("host")) }
+                NessieText(t("You sign in yourself. %@ can’t see the screen or what you type while you have the controls.",
+                    presenter.text("agentName").ifBlank { t("The agent") }))
+            }
             if (enabled && login.text("doorway") == "here" && channel.isNotEmpty()) {
                 CardLink(card.session, t("Open computer"), "/channels/$channel/tools/browser?handoff=${segment(id)}")
+            } else if (enabled && login.text("session") in setOf("personal", "team")) {
+                NessieButton(t("Open computer"), onClick = {
+                    actions.submit("browser", t("Could not open your browser. Try again.")) {
+                        val user = segment(card.session.route.user)
+                        if (user.isEmpty()) throw PageFailure("MISSING_VIEWER")
+                        val room = card.session.post("/api/v1/messaging/dm/$user", JSONObject())
+                        val next = segment(room.id)
+                        if (next.isEmpty()) throw PageFailure("MISSING_DM")
+                        card.session.open("/channels/$next/tools/browser?session=${login.text("session")}")
+                    }
+                })
             }
             presenter.rows("actions").forEach { action ->
                 val href = action.text("href")
                 if (href.isNotBlank() && !action.optBoolean("submits") && !action.optBoolean("collectsValues")) {
-                    if (editable) CardLink(card.session, action.text("label"), href)
+                    if (editable) cardAppPath(href)?.let { CardLink(card.session, action.text("label"), it) }
                 } else if (editable) {
                     NessieButton(action.text("label"), enabled = enabled, onClick = {
-                        if (!action.isNull("confirm")) confirm = action else press(action)
+                        if (action.text("variant") == "destructive" || !action.isNull("confirm")) confirm = action
+                        else press(action)
                     })
                 }
             }
@@ -149,6 +179,41 @@ internal fun CardAgent(card: ConversationCard) {
                 cancelTitle = t("Cancel"), destructive = action.text("variant") == "destructive",
                 onDismiss = { confirm = null }, onConfirm = { press(action) })
         }
+    }
+}
+
+@Composable
+private fun CardPortrait(card: ConversationCard, block: JSONObject, values: MutableMap<String, Any>, enabled: Boolean) {
+    val t = card.t
+    val style = values["portraitStyle"] as? String ?: ""
+    val styleLabels = mapOf(
+        "photo" to "Real person", "illustrated" to "Illustrated person", "character" to "Character",
+        "abstract" to "Abstract", "house" to "House style",
+    )
+    if (block.optBoolean("locked")) NessieNotice(t("Your organisation or team sets this portrait style."))
+    DevChoice(t("Choose a style"), style,
+        block.cardStrings("styles").map { it to t(styleLabels[it] ?: it) }, enabled) { values["portraitStyle"] = it }
+    if (style == "photo" || style == "illustrated") {
+        val fields = mapOf(
+            "gender" to ("Gender" to mapOf("woman" to "Woman", "man" to "Man", "nonBinary" to "Non-binary")),
+            "hairColour" to ("Hair colour" to mapOf("black" to "Black", "darkBrown" to "Dark brown",
+                "lightBrown" to "Light brown", "blond" to "Blond", "auburn" to "Auburn", "red" to "Red",
+                "grey" to "Grey", "white" to "White", "noHair" to "No hair", "other" to "Another colour")),
+            "skinColour" to ("Skin colour" to mapOf("veryLight" to "Very light", "light" to "Light",
+                "lightMedium" to "Light-medium", "medium" to "Medium", "mediumDark" to "Medium-dark",
+                "dark" to "Dark", "deep" to "Deep")),
+        )
+        fields.forEach { (key, field) ->
+            DevChoice(t(field.first), values[key] as? String ?: "",
+                listOf("" to t("No preference")) + field.second.map { it.key to t(it.value) }, enabled) {
+                values[key] = it
+            }
+        }
+        NessieTextField(values["details"] as? String ?: "", { values["details"] = it },
+            t("Anything specific? (optional)"), enabled = enabled, maxLength = 300)
+    } else if (style == "character") {
+        NessieTextField(values["character"] as? String ?: "", { values["character"] = it },
+            t("Character"), enabled = enabled, maxLength = 120)
     }
 }
 
@@ -190,7 +255,13 @@ private fun AgentBlock(
         }
         "link" -> CardLink(card.session, label, block.text("href"))
         "image" -> {
-            CardText(block.text("alt"))
+            val id = segment(block.text("attachmentId"))
+            if (id.isNotBlank()) {
+                val actions = rememberActions()
+                val name = block.text("alt").ifBlank { t("Open") }
+                CardDownload(card, actions, name, "/api/attachments/$id", name)
+                actions.error?.let { NessieErrorState(it) }
+            } else CardText(block.text("alt"))
             CardText(block.text("caption"))
         }
         "diagram" -> {

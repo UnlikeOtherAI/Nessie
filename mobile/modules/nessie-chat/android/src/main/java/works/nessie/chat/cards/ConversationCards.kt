@@ -179,6 +179,12 @@ internal fun cardExternalUrl(value: String): String? {
         uri.rawUserInfo == null }
 }
 
+internal fun cardAppPath(value: String): String? = value.takeIf {
+    it.length <= 2048 && it.startsWith("/") && !it.startsWith("//") &&
+        it.none { character -> character == '\\' || character.isISOControl() } &&
+        !Regex("%2[fF]|%5[cC]").containsMatchIn(it)
+}
+
 @Composable
 internal fun CardLink(session: PageSession, title: String, target: String) {
     val browser = LocalUriHandler.current

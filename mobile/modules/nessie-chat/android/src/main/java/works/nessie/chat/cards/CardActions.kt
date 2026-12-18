@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalUriHandler
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -86,10 +87,27 @@ internal fun CardConnect(card: ConversationCard, part: String) {
         }
         "Permissions" -> {
             val google = data.text("kind") == "google_scope_request"
+            val prefix = if (google) "googleCapability." else "microsoftCapability."
+            val capability = prefix + data.text("capabilityId")
+            val labelKey = "$capability.label"
+            val label = t(labelKey)
+            if (label == labelKey) return
+            val connect = data.text("remedy") == "connect"
             NessieCard {
-                NessieCardHeader(t("Permission needed"))
-                CardText(data.text("description"))
-                CardLink(card.session, t(if (google) "Manage Google services" else "Manage Microsoft 365"),
+                val status = when {
+                    !connect -> "Permission needed"
+                    google -> "Google account needed"
+                    else -> "Microsoft account needed"
+                }
+                NessieCardHeader(label, eyebrow = t(status))
+                CardText(t("$capability.description"))
+                val remedy = when {
+                    google && connect -> "Connect Google"
+                    google -> "Manage Google services"
+                    connect -> "Connect Microsoft"
+                    else -> "Manage Microsoft 365"
+                }
+                CardLink(card.session, t(remedy),
                     if (google) "/settings/google" else "/admin/apps/integrations/microsoft-365")
             }
         }
@@ -101,6 +119,10 @@ internal fun CardConnect(card: ConversationCard, part: String) {
                 it in setOf("slack", "google", "microsoft")
             }.ifEmpty { listOf("slack", "google") }
             CardRead(card, path, actions) { wire ->
+                LaunchedEffect(actions.version) {
+                    delay(10_000)
+                    if (card.session.active() && actions.busy == null) actions.refresh()
+                }
                 NessieCard {
                     NessieCardHeader(t("Connect your communication accounts"), eyebrow = t("Connected accounts"))
                     NessieText(t("Communication account connection details"))
@@ -158,6 +180,12 @@ internal fun CardAppSetup(card: ConversationCard) {
         val request = wire.obj("data")
         val status = request.text("status")
         val busy = actions.busy != null
+        LaunchedEffect(status, actions.version, busy) {
+            if (status == "connecting" && !busy) {
+                delay(2_500)
+                if (card.session.active()) actions.refresh()
+            }
+        }
         val capabilities = request.obj("actions")
         val selected = request.obj("selected")
         NessieCard {
@@ -218,8 +246,9 @@ internal fun CardAppSetup(card: ConversationCard) {
                     if (trust != "blocked") {
                         val integration = entry.text("integrationPath")
                         val label = t("Connect %@", app)
-                        if (integration.startsWith("/") && !integration.startsWith("//")) {
-                            CardLink(card.session, label, integration)
+                        val appPath = cardAppPath(integration)
+                        if (appPath != null) {
+                            CardLink(card.session, label, appPath)
                         } else if (request.text("action") in setOf("begin", "reconnect")) {
                             NessieButton(label, enabled = !busy, onClick = {
                                 if (entry.rows("connectionFields").isNotEmpty() &&
@@ -260,7 +289,7 @@ private fun CardConnectionForm(
     }
     val valid = fields.all { !it.optBoolean("required") || !values[it.text("key")].isNullOrBlank() } &&
         (step == "begin" || secret.isNotBlank()) && (step != "needs_client" || clientId.isNotBlank())
-    NessieButton(t("Connect"), enabled = !busy && valid, onClick = {
+    NessieButton(t("Connect %@", app.text("displayName")), enabled = !busy && valid, onClick = {
         val body = JSONObject()
         if (fields.isNotEmpty()) body.put("connectionFields", JSONObject(values.toMap()))
         when (step) {

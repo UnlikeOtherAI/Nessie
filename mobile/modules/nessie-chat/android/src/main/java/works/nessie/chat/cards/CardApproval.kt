@@ -84,6 +84,7 @@ internal fun CardApproval(card: ConversationCard) {
                 action == "clients.record.apply" ->
                     ApprovalRecord(card, context.obj("clientsRecord"), id, live, actions.busy == null, ::decide)
                 else -> {
+                    SelectionContainer { CardText(context.text("inputSummary")) }
                     ApprovalValues(context.obj("arguments"))
                     if (live) ApprovalButtons(card, actions.busy == null, true, ::decide)
                 }
