@@ -208,7 +208,7 @@
   "picker": {
     "triggerType": "Trigger type",
     "manual": "Fires only when you press “Run now”.",
-    "schedule": "Runs on a cron schedule or once at a set time.",
+    "schedule": "Runs on a repeating schedule or once at a set time.",
     "interval": "Repeats every N minutes.",
     "webhook": "Fires when an external system calls an endpoint.",
     "event": "Reacts to internal system events.",
