@@ -244,9 +244,13 @@ them, never the model.
   connected program, an owner or admin who is not the DM's person, and any other
   agent message are refused. The deletion takes the card's lock
   (`lockTicketWorkCard`) before any row, as news and a steer under the card do,
-  so news commits wholly before it or finds the card deleted, and it writes a
+  so news commits wholly before it or finds the card deleted, and reads the
+  card again under that lock: of two deletions at once the second finds it
+  deleted and answers not found, writing nothing. The deletion writes a
   `ticket_work.card_deleted` audit entry (the work, the ticket, the person) in
-  the same transaction. The admin offers Delete on the card in that DM
+  the same transaction, under the room's team as `loadViewerDirectRoom`
+  resolves it, never `Channel.teamId` (a hidden system team for a Personal
+  Assistant's DM or a global agent's home). The admin offers Delete on the card in that DM
   only; the deleted card shows as a deleted message, and its news replies are
   no longer reachable from the feed.
 - **Moves.** If the person moved the project conversation, the next card or news

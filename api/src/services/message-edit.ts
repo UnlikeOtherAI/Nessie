@@ -87,15 +87,17 @@ export const updateMessage = async (
  * session. Deleting it mutes that work's news there
  * (docs/plans/2026-12-17-agent-conversation-organisation.md → D2). An owner or
  * admin who is not the DM's person, a group DM, a token or a connected program
- * gets nothing here. Returns the card's work and ticket when the rule admits
- * the delete, null otherwise.
+ * gets nothing here. Returns the card's work and ticket, and the room's team
+ * (the one `loadViewerDirectRoom` resolves, never `Channel.teamId`, which is a
+ * hidden system team for some agents' rooms), when the rule admits the delete,
+ * null otherwise.
  */
 const ownDirectRoomTicketCard = async (
   prisma: PrismaClient,
   existing: { role: string; agentId: string | null; rootMessageId: string | null; metadata: Prisma.JsonValue;
     thread: { channel: { id: string } } },
   input: { userId: string; actorContext?: AuthorizedActionContext; personsOwnSession?: boolean },
-): Promise<{ card: TicketWorkStarted; actor: AuthorizedActionContext } | null> => {
+): Promise<{ card: TicketWorkStarted; actor: AuthorizedActionContext; teamId: string } | null> => {
   const actor = input.actorContext
   if (!input.personsOwnSession || !actor || actor.actor.actorId !== input.userId) return null
   if (existing.role !== 'assistant' || existing.rootMessageId !== null || !existing.agentId) return null
@@ -104,7 +106,7 @@ const ownDirectRoomTicketCard = async (
   const room = await loadViewerDirectRoom(prisma, existing.thread.channel.id, {
     organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant), userId: input.userId,
   })
-  return room?.agentId === existing.agentId ? { card, actor } : null
+  return room?.agentId === existing.agentId ? { card, actor, teamId: room.teamId } : null
 }
 
 export type SoftDeleteMessageResult =
@@ -157,7 +159,13 @@ export const softDeleteMessage = async (
     // Deleting a card mutes its work's news there, so it takes the card's lock first, as every writer of the
     // card and its news does (`lockTicketWorkCard`, before any row): news commits wholly before the deletion
     // or finds the card deleted, and nothing lands under it after.
-    if (ownCard) await lockTicketWorkCard(tx, ownCard.card.workId)
+    // Under that lock the card is read again: a delete that raced this one and committed first finds it
+    // deleted here, and answers not_found before writing anything.
+    if (ownCard) {
+      await lockTicketWorkCard(tx, ownCard.card.workId)
+      const live = await tx.message.count({ where: { id: input.messageId, deletedAt: null } })
+      if (live === 0) return null
+    }
     if (existing.requiresConfirmation) {
       // Lock the outstanding receipts before the message. The reminder worker
       // takes the same order, so a send and cancellation have one winner.
@@ -192,7 +200,7 @@ export const softDeleteMessage = async (
       await writeAuditEntryInTransaction(tx, {
         organizationId: existing.thread.channel.organizationId,
         projectId: existing.thread.channel.projectId,
-        teamId: existing.thread.channel.teamId,
+        teamId: ownCard.teamId,
         channelId: existing.thread.channel.id,
         actorType: 'user', actorId: input.userId,
         action: 'ticket_work.card_deleted', resourceType: 'ticket_work',
@@ -203,5 +211,5 @@ export const softDeleteMessage = async (
     }
     return deleted
   })
-  return { kind: 'deleted', message }
+  return message ? { kind: 'deleted', message } : { kind: 'not_found' }
 }

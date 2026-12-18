@@ -23,8 +23,9 @@ import { softDeleteMessage } from '../src/services/message-edit.js'
  * or a paired agent acting for them; the same card in a group DM; an ordinary
  * agent message in the same DM; and an admin asking the rule directly. The
  * card is written by the card writer and its news by the news writer; news
- * being written holds the card's lock, which the deletion waits for, and the
- * deletion leaves an audit entry naming the work, the ticket and the person.
+ * being written holds the card's lock, which the deletion waits for; of two
+ * deletions at once only one writes, and it leaves an audit entry naming the
+ * work, the ticket, the person and the room's team.
  */
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -174,8 +175,9 @@ databaseTest('the DM\'s person deletes their ticket work card, which mutes its n
     action: 'ticket_work.card_deleted' } })
   assert.deepEqual(await audits(), [], 'a refusal is not audited as a deletion')
 
-  // ── The person deletes their card while news is being written under it: the deletion waits for the card's
-  // lock, so the news lands whole before it and nothing after ──
+  // ── The person deletes their card twice at once while news is being written under it: each deletion waits
+  // for the card's lock, so the news lands whole before them and nothing after, and the second finds the card
+  // deleted and writes nothing ──
   let release!: () => void
   const held = new Promise<void>((resolve) => { release = resolve })
   let taken!: () => void
@@ -189,13 +191,15 @@ databaseTest('the DM\'s person deletes their ticket work card, which mutes its n
   }, { timeout: 20_000 })
   await lockTaken
   const deleting = remove(card.threadId, card.messageId)
+  const deletingAgain = remove(card.threadId, card.messageId)
   await new Promise((resolve) => setTimeout(resolve, 500))
   assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: card.messageId } })).deletedAt, null,
     'the deletion waits for the news being written')
   release()
   assert.equal(await writing, 'posted')
-  const deleted = await deleting
-  assert.equal(deleted.statusCode, 200, deleted.body)
+  const answers = await Promise.all([deleting, deletingAgain])
+  assert.deepEqual(answers.map((answer) => answer.statusCode).sort(), [200, 404],
+    `one deletion wins and the other finds the card deleted: ${answers.map((answer) => answer.body).join(' ')}`)
   const tombstone = await prisma.message.findUniqueOrThrow({ where: { id: card.messageId } })
   assert.ok(tombstone.deletedAt)
   assert.equal(tombstone.content, '')
@@ -216,5 +220,27 @@ databaseTest('the DM\'s person deletes their ticket work card, which mutes its n
   assert.equal(audit.resourceId, work.id)
   assert.equal(audit.channelId, card.channelId)
   assert.deepEqual(audit.metadata, { messageId: card.messageId, taskId: task.id })
-  assert.equal((await audits()).length, 1)
+  assert.equal(audit.teamId, team.id)
+  assert.equal((await audits()).length, 1, 'the deletion that lost the race is not audited')
+
+  // ── The record names the room's team, never the channel's own column, which for a Personal Assistant's DM or
+  // a global agent's home is a hidden system team the audit log of the selected team never reads ──
+  const hidden = await prisma.team.create({ data: { name: 'Hidden system team', projectId: otherProject.id } })
+  const secondTask = await prisma.task.create({ data: { organizationId: organization.id, projectId: project.id,
+    title: 'Rotate keys' } })
+  const secondWork = await prisma.agentTicketWork.create({ data: {
+    organizationId: organization.id, triggerId: null, agentId: agent.id, taskId: secondTask.id, projectId: project.id,
+    threadId: (await prisma.thread.create({ data: { channelId: room.id, agentId: agent.id } })).id,
+    status: 'active', startedByUserId: person!.id,
+  } })
+  const secondCard = await prisma.$transaction((tx) =>
+    ensureTicketWorkCard(tx, { organizationId: organization.id, workId: secondWork.id, push: 'none' }))
+  assert.equal(secondCard.outcome, 'card')
+  if (secondCard.outcome !== 'card') return
+  await prisma.channel.update({ where: { id: secondCard.channelId }, data: { teamId: hidden.id } })
+  assert.equal((await softDeleteMessage(prisma, { messageId: secondCard.messageId, threadId: secondCard.threadId,
+    userId: person!.id, actorContext: actorContext(), personsOwnSession: true })).kind, 'deleted')
+  const secondAudit = await prisma.auditLog.findFirstOrThrow({ where: { organizationId: organization.id,
+    action: 'ticket_work.card_deleted', resourceId: secondWork.id } })
+  assert.equal(secondAudit.teamId, team.id, 'the room\'s team, not the channel\'s hidden one')
 })
