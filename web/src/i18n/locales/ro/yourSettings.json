@@ -25,7 +25,8 @@
       "items": [
         "Deschideți <strong>Setările dvs.</strong> → <strong>Aspect</strong> → <strong>Colours</strong> pentru a alege o <strong>Theme</strong> pentru contul dvs.",
         "Sub <strong>Styles</strong>, alegeți <strong>Mărimea textului</strong> sau <strong>Stilul de navigare</strong>. <strong>Classic</strong> listează conversațiile unui agent lângă chat. <strong>Tree</strong> le listează sub agentul din meniul din stânga și deschide documentele ca arbore.",
-        "Acolo unde aplicația o acceptă, schimbați pictograma <strong>App</strong> sub <strong>Styles</strong>."
+        "Acolo unde aplicația o acceptă, schimbați pictograma <strong>App</strong> sub <strong>Styles</strong>.",
+        "Pentru a schimba limba Nessie, deschideți meniul contului și alegeți <strong>Limbă</strong>."
       ],
       "after": [
         "<strong>Portrete agent </strong> arată setările pentru portrete ale echipei. Proprietarii și administratorii organizației le pot schimba pentru echipă."

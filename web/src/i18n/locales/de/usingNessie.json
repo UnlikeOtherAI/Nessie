@@ -44,7 +44,8 @@
     "help": {
       "title": "Hilfe finden oder Feedback senden",
       "text": [
-        "Suchen Sie in der <docs>Nessie-Dokumentation</docs> nach einer Anleitung. Um ein Problem zu melden oder eine Verbesserung vorzuschlagen, öffnen Sie das Kontomenü und wählen Sie <strong>Feedback senden</strong>. Auf dem Handy finden Sie das Kontomenü oben in <strong>Kanäle</strong>."
+        "Suchen Sie in der <docs>Nessie-Dokumentation</docs> nach einer Anleitung. Um ein Problem zu melden oder eine Verbesserung vorzuschlagen, öffnen Sie das Kontomenü und wählen Sie <strong>Feedback senden</strong>. Auf dem Handy finden Sie das Kontomenü oben in <strong>Kanäle</strong>.",
+        "Sie können auch jeden Agenten in eigenen Worten fragen, etwa „Wie füge ich eine Kollegin hinzu?“. Er sucht die Schritte in dieser Dokumentation und verlinkt die Seite. Sagen Sie „Bring mich hin“, und er öffnet die Seite für Sie."
       ]
     }
   }

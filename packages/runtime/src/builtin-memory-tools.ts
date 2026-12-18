@@ -70,9 +70,10 @@ export const MEMORY_SAVE_TOOL_DEFINITION: BuiltinToolDefinition = {
   // confidence" label. The wording below answers both.
   description:
     'Save one durable lesson to your long-term memory so you need not rediscover it: a fact or decision '
-    + '(knowledge), the steps for doing something (procedure), or how the person asking wants to be treated '
-    + '(preference). Knowledge and procedures are filed under this conversation and are recalled for the '
-    + 'people who can read it; a preference is the asking person\'s own. '
+    + '(knowledge), the steps for doing something (procedure), or how the person asking wants to be answered or '
+    + 'worked with from now on (preference). Knowledge and procedures are filed under this conversation and are '
+    + 'recalled for the people who can read it; a preference is the asking person\'s own and opens each of your '
+    + 'later turns with them here. '
     + 'Save one lesson per memory, and open with the lesson itself in a sentence that makes sense alone: '
     + 'later runs first see only its opening words. Nessie already records who saved it, when and from which '
     + 'conversation, so leave out dates, team or agent ids and confidence labels. '

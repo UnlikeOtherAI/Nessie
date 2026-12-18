@@ -44,7 +44,8 @@
     "help": {
       "title": "Atrodiet palīdzību vai nosūtiet atsauksmi",
       "text": [
-        "Meklējiet <docs>Nessie dokumentācijā</docs> darbības konkrētam uzdevumam. Lai ziņotu par problēmu vai ieteiktu uzlabojumu, atveriet konta izvēlni un izvēlieties <strong>Send feedback</strong>. Tālrunī konta izvēlni atrodiet <strong>Channels</strong> augšdaļā."
+        "Meklējiet <docs>Nessie dokumentācijā</docs> darbības konkrētam uzdevumam. Lai ziņotu par problēmu vai ieteiktu uzlabojumu, atveriet konta izvēlni un izvēlieties <strong>Send feedback</strong>. Tālrunī konta izvēlni atrodiet <strong>Channels</strong> augšdaļā.",
+        "Varat arī saviem vārdiem jautāt jebkuram aģentam, piemēram, “Kā pievienot kolēģi?”. Tas atrod darbības šajā dokumentācijā un pievieno lapas saiti. Sakiet “Aizved mani turp”, un tas atvērs lapu jūsu vietā."
       ]
     }
   }

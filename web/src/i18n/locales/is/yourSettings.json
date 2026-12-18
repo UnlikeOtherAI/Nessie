@@ -25,7 +25,8 @@
       "items": [
         "Opnaðu <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> til að velja <strong>Theme</strong> fyrir reikninginn þinn.",
         "Undir <strong>Styles</strong> skaltu velja <strong>Text size</strong> eða <strong>Navigation style</strong>. <strong>Classic</strong> sýnir samtöl umboðsmanns við hlið spjallsins. <strong>Tree</strong> sýnir þau undir umboðsmanninum í vinstri valmyndinni og opnar skjöl sem tré.",
-        "Þar sem forritið styður það skaltu breyta <strong>App icon</strong> undir <strong>Styles</strong>."
+        "Þar sem forritið styður það skaltu breyta <strong>App icon</strong> undir <strong>Styles</strong>.",
+        "Til að breyta tungumáli Nessie skaltu opna reikningsvalmyndina og velja <strong>Language</strong>."
       ],
       "after": [
         "<strong>Agent portraits</strong> sýnir myndstillingar teymisins. Eigendur og stjórnendur fyrirtækis geta breytt þeim fyrir teymið."

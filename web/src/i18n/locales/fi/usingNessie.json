@@ -44,7 +44,8 @@
     "help": {
       "title": "Etsi apua tai lähetä palautetta",
       "text": [
-        "Hae tehtävän vaiheita <docs>Nessie docsista</docs>. Jos haluat ilmoittaa ongelmasta tai ehdottaa parannusta, avaa tilivalikko ja valitse <strong>Lähetä palautetta</strong>. Etsi puhelimella tilivalikko <strong>Kanavat</strong>-kohdan yläosasta."
+        "Hae tehtävän vaiheita <docs>Nessie docsista</docs>. Jos haluat ilmoittaa ongelmasta tai ehdottaa parannusta, avaa tilivalikko ja valitse <strong>Lähetä palautetta</strong>. Etsi puhelimella tilivalikko <strong>Kanavat</strong>-kohdan yläosasta.",
+        "Voit myös kysyä keneltä tahansa agentilta omin sanoin, esimerkiksi ”Miten lisään työkaverin?”. Se hakee ohjeet näistä dokumenteista ja linkittää sivun. Sano ”Vie minut sinne”, niin se avaa sivun puolestasi."
       ]
     }
   }

@@ -44,7 +44,8 @@
     "help": {
       "title": "Busca ayuda o envía comentarios",
       "text": [
-        "Busca en <docs>la documentación de Nessie</docs> los pasos para realizar una tarea. Para informar de un problema o sugerir una mejora, abre el menú de tu cuenta y elige <strong>Enviar comentarios</strong>. En un teléfono, encontrarás el menú de la cuenta en la parte superior de <strong>Canales</strong>."
+        "Busca en <docs>la documentación de Nessie</docs> los pasos para realizar una tarea. Para informar de un problema o sugerir una mejora, abre el menú de tu cuenta y elige <strong>Enviar comentarios</strong>. En un teléfono, encontrarás el menú de la cuenta en la parte superior de <strong>Canales</strong>.",
+        "También puedes preguntar a cualquier agente con tus palabras, por ejemplo «¿Cómo añado a un compañero?». Busca los pasos en esta documentación y enlaza la página. Dile «Llévame allí» y te la abrirá."
       ]
     }
   }

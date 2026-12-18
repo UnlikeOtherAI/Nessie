@@ -25,7 +25,8 @@
       "items": [
         "Odprite <strong>Vaše nastavitve</strong> → <strong>Videz</strong> → <strong>Barve</strong>, da izberete <strong>Temo</strong> za svoj račun.",
         "Pod <strong>Slogi</strong> izberite <strong>Velikost besedila</strong> ali <strong>Slog navigacije</strong>. <strong>Klasično</strong> prikaže pogovore agenta ob klepetu. <strong>Drevo</strong> jih prikaže pod agentom v levem meniju in odpre dokumente kot drevo.",
-        "Kjer jo aplikacija podpira, spremenite <strong>Ikono aplikacije</strong> pod <strong>Slogi</strong>."
+        "Kjer jo aplikacija podpira, spremenite <strong>Ikono aplikacije</strong> pod <strong>Slogi</strong>.",
+        "Če želite spremeniti jezik Nessie, odprite meni računa in izberite <strong>Jezik</strong>."
       ],
       "after": [
         "<strong>Portreti agentov</strong> prikazujejo nastavitve portretov ekipe. Lastniki in skrbniki organizacije jih lahko spremenijo za ekipo."

@@ -25,7 +25,8 @@
       "items": [
         "Otwórz <strong>Twoje ustawienia</strong> → <strong>Wygląd</strong> → <strong>Kolory</strong>, aby wybrać <strong>Motyw</strong> dla swojego konta.",
         "W <strong>Stylach</strong> wybierz <strong>Rozmiar tekstu</strong> lub <strong>Styl nawigacji</strong>. <strong>Classic</strong> wyświetla rozmowy agenta obok czatu. <strong>Tree</strong> wyświetla je pod agentem w menu po lewej stronie i otwiera dokumenty jako drzewo.",
-        "Tam, gdzie aplikacja to obsługuje, zmień <strong>Ikona aplikacji</strong> w sekcji <strong>Style</strong>."
+        "Tam, gdzie aplikacja to obsługuje, zmień <strong>Ikona aplikacji</strong> w sekcji <strong>Style</strong>.",
+        "Aby zmienić język Nessie, otwórz menu konta i wybierz <strong>Język</strong>."
       ],
       "after": [
         "<strong>Portrety agentów</strong> pokazują ustawienia portretów zespołu. Właściciele organizacji i administratorzy mogą zmienić je dla zespołu."

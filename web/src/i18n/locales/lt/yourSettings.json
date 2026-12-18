@@ -25,7 +25,8 @@
       "items": [
         "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Išvaizda</strong> → <strong>Spalvos</strong>, kad pasirinktumėte paskyros <strong>Temą</strong>.",
         "Skiltyje <strong>Stiliai</strong> pasirinkite <strong>Teksto dydį</strong> arba <strong>Navigacijos stilių</strong>. <strong>Klasikinis</strong> agento pokalbius pateikia greta pokalbio. <strong>Medis</strong> pateikia juos po agentu kairiajame meniu ir atidaro dokumentus kaip medį.",
-        "Jei programa tai palaiko, <strong>Programos piktogramą</strong> pakeiskite skiltyje <strong>Stiliai</strong>."
+        "Jei programa tai palaiko, <strong>Programos piktogramą</strong> pakeiskite skiltyje <strong>Stiliai</strong>.",
+        "Norėdami pakeisti „Nessie“ kalbą, atidarykite paskyros meniu ir pasirinkite <strong>Kalba</strong>."
       ],
       "after": [
         "<strong>Agentų portretai</strong> rodo komandos portretų nustatymus. Organizacijos savininkai ir administratoriai gali juos keisti komandai."

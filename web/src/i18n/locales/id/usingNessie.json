@@ -44,7 +44,8 @@
     "help": {
       "title": "Temukan bantuan atau kirim masukan",
       "text": [
-        "Cari <docs>dokumentasi Nessie</docs> untuk langkah-langkah tugas. Untuk melaporkan masalah atau menyarankan perbaikan, buka menu akun lalu pilih <strong>Kirim masukan</strong>. Di ponsel, menu akun berada di bagian atas <strong>Kanal</strong>."
+        "Cari <docs>dokumentasi Nessie</docs> untuk langkah-langkah tugas. Untuk melaporkan masalah atau menyarankan perbaikan, buka menu akun lalu pilih <strong>Kirim masukan</strong>. Di ponsel, menu akun berada di bagian atas <strong>Kanal</strong>.",
+        "Anda juga dapat bertanya kepada agen mana pun dengan kata-kata sendiri, misalnya “Bagaimana cara menambahkan rekan kerja?”. Agen mencari langkahnya di dokumentasi ini dan memberi tautan ke halamannya. Katakan “Bawa saya ke sana” dan agen akan membukakan halaman itu."
       ]
     }
   }

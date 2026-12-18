@@ -25,7 +25,8 @@
       "items": [
         "अपने खाते के लिए <strong>Theme</strong> चुनने हेतु <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> खोलें।",
         "<strong>Styles</strong> के अंतर्गत <strong>Text size</strong> या <strong>Navigation style</strong> चुनें। <strong>Classic</strong> एजेंट की बातचीत चैट के पास सूचीबद्ध करता है। <strong>Tree</strong> उन्हें बाएँ मेन्यू में एजेंट के नीचे सूचीबद्ध करता है और दस्तावेज़ों को ट्री के रूप में खोलता है।",
-        "जहाँ ऐप समर्थन करे, <strong>Styles</strong> में <strong>App icon</strong> बदलें।"
+        "जहाँ ऐप समर्थन करे, <strong>Styles</strong> में <strong>App icon</strong> बदलें।",
+        "Nessie की भाषा बदलने के लिए अपना खाता मेन्यू खोलें और <strong>Language</strong> चुनें।"
       ],
       "after": [
         "<strong>Agent portraits</strong> टीम की पोर्ट्रेट सेटिंग्स दिखाता है। संगठन के मालिक और एडमिन टीम के लिए इन्हें बदल सकते हैं।"

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Agents show you around and remember how you like your answers",
+  "changes": [
+    "Ask any agent how to do something in Nessie, such as adding a colleague. It looks the steps up in the docs, answers in your language and links the page. Say “Take me there” and the page opens.",
+    "Tell an agent how you want to be answered, such as “Shorter answers, please”. It saves that and follows it in later conversations, until you tell it something else.",
+    "When Nessie loses your work or lets you down badly, your agent offers to report it to the Nessie team, also when it could not fix the problem itself."
+  ]
+}

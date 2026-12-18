@@ -8,7 +8,7 @@ import {
   BUILTIN_TOOL_DEFINITIONS,
   TOOL_CATALOG_NAME,
 } from '@nessie/runtime'
-import { NESSIE_SUPPORT_REPORT_TOOL, type RunExecuteJobPayload } from '@nessie/schemas'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { runAgenticLoop, type LoopResult } from '../agentic-loop.js'
 import { reviewDiscovery } from './discovery-review.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
@@ -35,6 +35,7 @@ import { buildClientsServiceApprovalHook, runMaySuspend } from './clients-servic
 import { buildClientsBatchApprovalHook } from './clients-batch-gate.js'
 import { authorizeToolExecution, type ToolAuthorizationDecision } from './tool-authorization.js'
 import { buildApprovalSuspensionResult, createBuiltinToolExecutor } from './builtin-runtime-context.js'
+import { holdStartupTools } from './startup-tools.js'
 import { createCatalogDispatch } from './catalog-dispatch.js'
 import { gateExplicitGoalDispatch } from './explicit-goal-dispatch.js'
 import { ExplicitGoalIntentAdmissionError } from './explicit-goal-intent.js'
@@ -88,11 +89,7 @@ export const runExecutionAgentLoop = async (
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds, signal: input.runSignal })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
-  catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
-  // Offered only where the run admits it; held loaded so the moment it is needed it is there.
-  if (catalog.hasOperation(NESSIE_SUPPORT_REPORT_TOOL)) {
-    catalog.execute({ action: 'load', operationIds: [NESSIE_SUPPORT_REPORT_TOOL] })
-  }
+  holdStartupTools(catalog, { liveRequester: input.liveRequester })
   // A schema-budget refusal leaves the launched operations loadable.
   const launched = launchedExecutorOperationIds(catalog, input.executorToolset.descriptors)
   if (launched.length) catalog.execute({ action: 'load', operationIds: launched })

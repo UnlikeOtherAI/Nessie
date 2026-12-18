@@ -218,7 +218,8 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     which cannot set a cap, keeps its natural capacity) and its mechanical
     fallback at 4,000 characters. `test:prompt-budget` renders four
     representative prompts through `buildModelPrompt` and
-    `withProductAwareness` and fails when any adapter passes its ceiling in
+    `withProductAwareness`, with the tools `holdStartupTools` loads for a live
+    person, and fails when any adapter passes its ceiling in
     `worker/test/fixtures/prompt-budget.json`, or the memory block passes its
     window's budget; a ceiling is raised only in the change that grows it.
   - Non-interactive continuations retain their original root, authority and

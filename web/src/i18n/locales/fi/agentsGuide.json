@@ -353,6 +353,7 @@
     "intro": "Agentit oppivat työskennellessään: miten haluat tulla puhutelluksi, onnistuneen työn vaiheet ja tietoja työstäsi. <strong>Tarkemmat</strong> → <strong>Muistot</strong> näyttää, mitä agentti on oppinut.",
     "items": [
       "<strong>Omat</strong> sisältää, miten haluat tulla kohdelluksi ja mitä agentti on oppinut kanssasi. <strong>Jaettu tiimin kanssa</strong> sisältää sen, mitä se pitää kaikille tallessa.",
+      "Kerro agentille, miten haluat sen vastaavan tästä lähtien, esimerkiksi ”Lyhyempiä vastauksia, kiitos”. Se tallentaa tämän sinun toiveenasi ja noudattaa sitä aina, kun kirjoitat sille, kunnes sanot jotain muuta. Yksityisessä keskustelussa sanottua ei käytetä jaetuilla kanavilla, joten sano se myös siellä.",
       "Pyydä agenttia ehdottamaan tai muokkaamaan tiimin toimintatapaa. Jev tarkistaa jokaisen version ennen jakamista. Alkuperäinen keskustelu pysyy yksityisenä.",
       "Jokin, minkä mainitset itsestäsi ohimennen, kuten ruokavalio, tunnit, jolloin olet poissa, tai kulutusraja, muistetaan erillään tehtävästä, josta kysyit. Agentti pitää sen sitten mielessä, kun kysyt jotain muuta, ja vain silloin, kun kysyjä olet sinä.",
       "Valitse muisto nähdäksesi, missä se opittiin. Opetellulle muistille <strong>Oikea</strong> yleensä tallentaa luonnoksen, kun nykyinen versio pysyy käytössä. Vahvistamattoman paikallisen toimenpiteen korjaus on tarkistettava uudelleen. Muistille, jota olet nimenomaisesti pyytänyt agenttia tallentamaan, <strong>Päivitä muisti</strong> korvaa tallennetun version.",

@@ -25,7 +25,8 @@
       "items": [
         "Nyisd meg a <strong>Saját beállítások</strong> → <strong>Megjelenés</strong> → <strong>Színek</strong> menüt, és válassz <strong>Témát</strong> a fiókodhoz.",
         "A <strong>Stílusok</strong> alatt válaszd ki a <strong>Szövegméret</strong> vagy a <strong>Navigációs stílus</strong> értékét. A <strong>Klasszikus</strong> az ügynök beszélgetéseit a csevegés mellett listázza. A <strong>Fa</strong> az ügynök alatt sorolja őket a bal oldali menüben, és a dokumentumokat faként nyitja meg.",
-        "Ahol az alkalmazás támogatja, a <strong>Stílusok</strong> alatt módosítsd az <strong>Alkalmazásikont</strong>."
+        "Ahol az alkalmazás támogatja, a <strong>Stílusok</strong> alatt módosítsd az <strong>Alkalmazásikont</strong>.",
+        "A Nessie nyelvének módosításához nyisd meg a fiókmenüt, és válaszd a <strong>Nyelv</strong> lehetőséget."
       ],
       "after": [
         "Az <strong>Ügynökportrék</strong> a csapat portrébeállításait mutatja. A szervezet tulajdonosai és adminisztrátorai módosíthatják őket a csapat számára."

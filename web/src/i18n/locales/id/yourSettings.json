@@ -25,7 +25,8 @@
       "items": [
         "Buka <strong>Pengaturan Anda</strong> → <strong>Tampilan</strong> → <strong>Warna</strong> untuk memilih <strong>Tema</strong> akun Anda.",
         "Di bawah <strong>Gaya</strong>, pilih <strong>Ukuran teks</strong> atau <strong>Gaya navigasi</strong>. <strong>Klasik</strong> mencantumkan percakapan agen di samping chat. <strong>Pohon</strong> mencantumkannya di bawah agen pada menu kiri dan membuka dokumen sebagai pohon.",
-        "Jika didukung aplikasi, ubah <strong>Ikon aplikasi</strong> di bawah <strong>Gaya</strong>."
+        "Jika didukung aplikasi, ubah <strong>Ikon aplikasi</strong> di bawah <strong>Gaya</strong>.",
+        "Untuk mengganti bahasa Nessie, buka menu akun lalu pilih <strong>Bahasa</strong>."
       ],
       "after": [
         "<strong>Potret agen</strong> menampilkan pengaturan potret tim. Pemilik dan admin organisasi dapat mengubahnya untuk tim."

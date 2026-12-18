@@ -44,7 +44,8 @@
     "help": {
       "title": "Znajdź pomoc lub wyślij feedback",
       "text": [
-        "Szukaj w <docs>dokumentacji Nessie</docs> kroków do zadania. Aby zgłosić problem lub zaproponować poprawę, otwórz menu konta i wybierz <strong>Wyślij feedback</strong>. Na telefonie znajdź menu konta na górze <strong>Kanałów</strong>."
+        "Szukaj w <docs>dokumentacji Nessie</docs> kroków do zadania. Aby zgłosić problem lub zaproponować poprawę, otwórz menu konta i wybierz <strong>Wyślij feedback</strong>. Na telefonie znajdź menu konta na górze <strong>Kanałów</strong>.",
+        "Możesz też zapytać dowolnego agenta własnymi słowami, na przykład „Jak dodać współpracownika?”. Znajdzie kroki w tej dokumentacji i poda link do strony. Powiedz „Zabierz mnie tam”, a otworzy ci stronę."
       ]
     }
   }

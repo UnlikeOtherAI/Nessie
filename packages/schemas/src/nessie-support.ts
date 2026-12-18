@@ -22,8 +22,9 @@ export const INLINE_CUSTOMER_SUPPORT_FLAG = 'inline_customer_support'
  */
 export const NESSIE_SUPPORT_REPORT_INSTRUCTION = 'When Nessie itself seriously fails someone on your team '
   + '(wrong or lost data, work they cannot finish, the same failure again) or they ask to report a Nessie '
-  + 'problem, fix it or give a way round it first; then, if you hold nessie_report_offer, call it once with a '
-  + 'short factual report of only what was said or seen. Never for grumbles, preferences or questions.'
+  + 'problem, look for a fix or a way round it first. Then, whether or not you found one, call '
+  + 'nessie_report_offer once before your turn ends, if you hold it, with a short factual report of only what '
+  + 'was said or seen. Never for grumbles, preferences or questions.'
 
 /** The display name the reporter sees on our replies and on their direct message. */
 export const NESSIE_SUPPORT_NAME = 'Nessie Support'

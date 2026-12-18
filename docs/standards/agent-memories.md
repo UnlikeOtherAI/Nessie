@@ -581,6 +581,56 @@ which drives the real recall entry point: a fact loads for its person in its
 room and not for another, never crosses a room or a team, and leaves every
 ranked memory in place.
 
+## How a person wants to be answered
+
+"Shorter answers, please" is about every later reply, and no later question
+resembles it. An agent that agreed, saved nothing and wrote long answers the
+next day is the failure this section exists for.
+
+- **The agent saves it in the same turn.** The memory tools' guidance
+  (`buildMemoryToolsBlock`) asks for `memory_save` with `kind="preference"` when
+  somebody says how they want to be answered or worked with from now on, and for
+  nothing when the wish is about one answer or is already listed. The model
+  judges which it is; nothing matches words. `memory_save` is loaded from the
+  start for every run answering a live person (`startup-tools.ts`), so no
+  catalogue search stands in between.
+- **Read by key, before everything else.** `recallStatedPreferences`
+  (`worker/src/run/execute/personal-preference-recall.ts`) reads the person's
+  five newest preferences for this agent with no search, embedding or ranking.
+  They open the memory block under "The person asking told you how they want to
+  be answered. Follow it in this reply…" and are packed first. A failed search
+  or embedding costs the rest of the block, never these.
+- **Every agent the person writes to**: the direct chat with an ordinary agent,
+  the Personal Assistant, the built-in agents, and rooms. A turn nobody is
+  asking (a schedule, a trigger, a delegated child) reads none.
+- **Where it was said decides where it counts.** Said alone with the agent, it
+  counts wherever the person is alone with that agent. Said in a room, it counts
+  in that room, for that person only. Something said in private never shapes a
+  reply others read, because the reply would show it. Each preference also
+  passes the run's own recall floor, so it never shuts a project write or
+  narrows who may read a reply.
+- **Reading the conversation is the access.** Each read checks again that the
+  person may still open the conversation, the turn and what the saving run
+  carried, and the project when the room belongs to one. Homes, direct messages
+  and shared rooms hang from the team's channel root, which has no members, so
+  it is never asked for (`explicit-personal-thoughts.ts`). The same check serves
+  saved facts and the Memories view.
+- **Per agent.** A preference belongs to the agent it was told to. The same
+  words told to a second agent are saved again for that one
+  (`captureThought`'s duplicate check compares the saving agent, the room and
+  whether the first source still exists).
+- **Newer counts.** A changed wish is saved as a new preference; the block is
+  newest first and says the newer one wins. **Update memory** and **Forget** in
+  the Memories view work as for any explicit save.
+- **Not there**: a run on somebody's own ChatGPT plan has no memory, so it has
+  no preferences either. The Memories view does not open for the Personal
+  Assistant and the built-in agents ("Not built here" below), so there a person
+  changes or withdraws a wish by telling the agent.
+
+Pinned by `worker/test/db/local-personal-preference-recall.test.ts`, which
+drives the real recall entry point, and the packer tests in
+`context-memory-blocks.test.ts`.
+
 ## The budget
 
 No generative model call and no new grant. Automatic recall adds one keyed read
@@ -688,12 +738,14 @@ A local record already admitted to Remember keeps its existing remote correction
 revision's authority. A disconnected service refuses these linked operations;
 it does not silently leave an active alias in another store.
 
-Automatic recall of explicit personal saves is structural and bounded: only a current
+Preferences among these saves follow
+[How a person wants to be answered](#how-a-person-wants-to-be-answered). Automatic
+recall of the saved facts is structural and bounded: only a current
 raw-human turn in the canonical single-human ordinary Agent DM may take up to
-five current explicit saves for that user/agent/team, newest first with stable ID
+five current explicit facts for that user/agent/team, newest first with stable ID
 ordering. Each original source is revalidated. Shared rooms, background work,
-foreign/unknown authors and project-write/private-checklist floors exclude this
-path. No content classifier or extra inference is involved. These explicit user
+foreign/unknown authors and project-write/private-checklist floors exclude
+facts. No content classifier or extra inference is involved. These explicit user
 instructions remain independent of `memoryEnabled`, which controls Remember
 recall/admission; they do not authorize autonomous learning.
 
