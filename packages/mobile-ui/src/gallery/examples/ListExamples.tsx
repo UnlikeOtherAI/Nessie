@@ -113,8 +113,17 @@ export function ListExample(props: ExampleProps) {
                     <NessieSearchField value={query} onChangeText={setQuery} placeholder="Search tickets" />
                   </NessiePageMargin>
                   <NessieChipStrip>
-                    <NessieChip title="Open" isSelected={filter === 'open'} count={all.length} onPress={() => setFilter('open')} />
-                    <NessieChip title="Waiting" isSelected={filter === 'waiting'} onPress={() => setFilter('waiting')} />
+                    <NessieChip
+                      title="Open"
+                      isSelected={filter === 'open'}
+                      count={all.length}
+                      onPress={() => setFilter('open')}
+                    />
+                    <NessieChip
+                      title="Waiting"
+                      isSelected={filter === 'waiting'}
+                      onPress={() => setFilter('waiting')}
+                    />
                   </NessieChipStrip>
                 </View>
               }

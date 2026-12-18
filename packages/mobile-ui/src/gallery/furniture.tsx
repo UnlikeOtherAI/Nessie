@@ -37,7 +37,11 @@ export function Specimen(props: {
 
 /** A row of specimens that wraps onto more lines. */
 export function Flow(props: { children: ReactNode }) {
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s8 }}>{props.children}</View>
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s8 }}>
+      {props.children}
+    </View>
+  )
 }
 
 const noInsets = { top: 0, right: 0, bottom: 0, left: 0 }

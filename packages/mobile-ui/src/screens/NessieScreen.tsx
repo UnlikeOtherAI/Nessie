@@ -10,7 +10,10 @@ import { size, space } from '../theme/tokens.generated'
 
 /** `readable`: text and forms keep a readable measure, centred on a wide screen. `full`: lists, tables and media. */
 export type NessieScreenWidth = 'readable' | 'full'
-/** `plain`: the page colour, for lists, conversations, reading. `grouped`: the recessed colour sections and cards stand out from. */
+/**
+ * `plain`: the page colour, for lists, conversations, reading. `grouped`: the recessed colour
+ * sections and cards stand out from.
+ */
 export type NessieScreenSurface = 'plain' | 'grouped'
 
 /**

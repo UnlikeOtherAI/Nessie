@@ -95,7 +95,8 @@ cd expo-gallery && npm install && npx expo start --android
 ```
 
 It opens on the running emulator or a connected phone. The switch at the top changes the theme.
-Take the pictures of the pages you changed there.
+A link opens one page in one theme, which is how the pictures of a changed page are taken:
+`exp://<host>:8081/--/<page id>?scheme=dark`, for example `/--/example-list?scheme=dark`.
 
 ## Change it
 
@@ -104,6 +105,8 @@ Take the pictures of the pages you changed there.
    specimen to the same gallery page on both sides, and add it to `catalogue/components.json` as
    `"status": "proposed"`.
 3. Check: `node scripts/generate.mjs && node scripts/check-catalogue.mjs` (in Nessie,
-   `pnpm lint:mobile-ui`). The Builderella recipe `rn` adds TypeScript and the unit tests; `ios`
-   adds SwiftLint, the Swift tests and the pictures.
+   `pnpm lint:mobile-ui`). The Builderella recipes in this folder do the rest: `rn` adds
+   TypeScript and the unit tests, `ios` adds SwiftLint, the Swift tests and the pictures, and
+   `android-bundle` bundles the Android gallery. In Nessie, the root recipe `mobile-ui` runs
+   ESLint, the typecheck and the tests inside the workspace.
 4. Show the pictures to the developer. Only they set a component to `"approved"`.

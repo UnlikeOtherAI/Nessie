@@ -39,7 +39,11 @@ export function NessieReactionChip(props: { reaction: NessieReaction; onPress: (
         }}
       >
         <NessieText variant="label">{reaction.emoji}</NessieText>
-        <NessieText variant="captionStrong" color={mine ? 'link' : 'inkMuted'} style={{ fontVariant: ['tabular-nums'] }}>
+        <NessieText
+          variant="captionStrong"
+          color={mine ? 'link' : 'inkMuted'}
+          style={{ fontVariant: ['tabular-nums'] }}
+        >
           {String(reaction.count)}
         </NessieText>
       </View>
@@ -255,13 +259,31 @@ export function NessieComposer(props: {
           ]}
         />
         {isBusy ? (
-          <View style={{ width: size.touchTarget, height: size.touchTarget, alignItems: 'center', justifyContent: 'center' }}>
+          <View
+            style={{
+              width: size.touchTarget,
+              height: size.touchTarget,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <ActivityIndicator size="small" color={palette.inkSubtle} />
           </View>
         ) : !sendable && trailing ? (
-          <NessieIconButton icon={trailing.icon} label={trailing.label} disabled={trailing.disabled} onPress={trailing.onPress} />
+          <NessieIconButton
+            icon={trailing.icon}
+            label={trailing.label}
+            disabled={trailing.disabled}
+            onPress={trailing.onPress}
+          />
         ) : (
-          <NessieIconButton icon="send" label={strings.send} variant="filled" disabled={!sendable} onPress={props.onSend} />
+          <NessieIconButton
+            icon="send"
+            label={strings.send}
+            variant="filled"
+            disabled={!sendable}
+            onPress={props.onSend}
+          />
         )}
       </View>
     </View>

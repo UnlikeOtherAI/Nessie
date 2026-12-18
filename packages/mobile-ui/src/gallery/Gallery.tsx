@@ -51,7 +51,13 @@ export const nessieGalleryPages: readonly NessieGalleryPage[] = [
     kind: 'components',
     render: () => <ActionsPage />,
   },
-  { id: 'marks', title: 'Marks', summary: 'Pills, badges, chips, avatars', kind: 'components', render: () => <MarksPage /> },
+  {
+    id: 'marks',
+    title: 'Marks',
+    summary: 'Pills, badges, chips, avatars',
+    kind: 'components',
+    render: () => <MarksPage />,
+  },
   {
     id: 'inputs',
     title: 'Inputs',
@@ -59,7 +65,13 @@ export const nessieGalleryPages: readonly NessieGalleryPage[] = [
     kind: 'components',
     render: () => <InputsPage />,
   },
-  { id: 'lists', title: 'Lists', summary: 'Sections and every kind of row', kind: 'components', render: () => <ListsPage /> },
+  {
+    id: 'lists',
+    title: 'Lists',
+    summary: 'Sections and every kind of row',
+    kind: 'components',
+    render: () => <ListsPage />,
+  },
   {
     id: 'containers',
     title: 'Containers',

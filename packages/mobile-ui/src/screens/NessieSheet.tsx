@@ -1,6 +1,15 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native'
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { NessieButton, NessieIconButton } from '../actions/NessieButton'
 import type { NessieMenuItem } from '../actions/NessieMenu'
@@ -49,7 +58,9 @@ export function NessieSheetScaffold(props: {
           gap: space.s8,
         }}
       >
-        {confirm ? <NessieButton title={strings.cancel} variant="plain" size="compact" onPress={props.onClose} /> : null}
+        {confirm ? (
+          <NessieButton title={strings.cancel} variant="plain" size="compact" onPress={props.onClose} />
+        ) : null}
         <View style={{ flex: 1, alignItems: confirm ? 'center' : 'flex-start' }}>
           <NessieText variant="heading" numberOfLines={1} accessibilityRole="header">
             {props.title}
@@ -70,7 +81,13 @@ export function NessieSheetScaffold(props: {
             onPress={confirm.onPress}
           />
         ) : (
-          <NessieIconButton icon="close" label={strings.close} variant="tinted" size="compact" onPress={props.onClose} />
+          <NessieIconButton
+            icon="close"
+            label={strings.close}
+            variant="tinted"
+            size="compact"
+            onPress={props.onClose}
+          />
         )}
       </View>
       <NessieDivider />
@@ -112,7 +129,10 @@ export function NessieSheet(props: {
   const close = busy ? undefined : props.onClose
   return (
     <Modal transparent visible={props.isPresented} animationType="slide" onRequestClose={close} statusBarTranslucent>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1, justifyContent: 'flex-end' }}
+      >
         <Pressable
           onPress={close}
           accessibilityLabel={strings.close}
@@ -176,11 +196,13 @@ export function NessieSelectSheet<Value extends string | number>(
   const matches = needle
     ? props.options.filter(
         (option) =>
-          option.title.toLocaleLowerCase().includes(needle) || (option.detail ?? '').toLocaleLowerCase().includes(needle),
+          option.title.toLocaleLowerCase().includes(needle) ||
+          (option.detail ?? '').toLocaleLowerCase().includes(needle),
       )
     : props.options
   const multiple = props.values !== undefined
-  const isSelected = (value: Value) => (props.values !== undefined ? props.values.includes(value) : props.value === value)
+  const isSelected = (value: Value) =>
+    props.values !== undefined ? props.values.includes(value) : props.value === value
   const toggle = (value: Value) => {
     if (props.values !== undefined) {
       props.onChangeValues(

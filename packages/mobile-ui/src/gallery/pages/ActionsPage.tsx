@@ -3,7 +3,15 @@ import { View } from 'react-native'
 import { NessieButton, NessieButtonRow, NessieFAB, NessieIconButton, NessieLink } from '../../actions/NessieButton'
 import { NessieMenu, NessieMoreButton } from '../../actions/NessieMenu'
 import type { NessieMenuItem } from '../../actions/NessieMenu'
-import { NessieAvatar, NessieAvatarStack, NessieBadge, NessieChip, NessieChipStrip, NessieDot, NessiePill } from '../../marks/NessiePill'
+import {
+  NessieAvatar,
+  NessieAvatarStack,
+  NessieBadge,
+  NessieChip,
+  NessieChipStrip,
+  NessieDot,
+  NessiePill,
+} from '../../marks/NessiePill'
 import { NessieDivider, NessieIcon, NessieText } from '../../theme/primitives'
 import { nessieTones } from '../../theme/theme'
 import { size, space } from '../../theme/tokens.generated'
@@ -113,7 +121,10 @@ export function MarksPage() {
   const [filter, setFilter] = useState('open')
   return (
     <>
-      <Specimen name="NessiePill" note="A status in a word. The tone carries the meaning; a screen never picks the colour.">
+      <Specimen
+        name="NessiePill"
+        note="A status in a word. The tone carries the meaning; a screen never picks the colour."
+      >
         <Flow>
           {nessieTones.map((tone) => (
             <NessiePill key={tone} text={capitalized(tone)} tone={tone} />
@@ -142,7 +153,12 @@ export function MarksPage() {
         <NessieChipStrip>
           <NessieChip title="Open" isSelected={filter === 'open'} count={12} onPress={() => setFilter('open')} />
           <NessieChip title="Mine" icon="person" isSelected={filter === 'mine'} onPress={() => setFilter('mine')} />
-          <NessieChip title="Waiting" isSelected={filter === 'waiting'} count={4} onPress={() => setFilter('waiting')} />
+          <NessieChip
+            title="Waiting"
+            isSelected={filter === 'waiting'}
+            count={4}
+            onPress={() => setFilter('waiting')}
+          />
           <NessieChip title="Closed" isSelected={filter === 'closed'} onPress={() => setFilter('closed')} />
         </NessieChipStrip>
         <NessieChipStrip>

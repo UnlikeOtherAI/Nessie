@@ -69,7 +69,13 @@ export function NessieDateField(props: {
           {formatValue(value, mode, locale)}
         </NessieText>
       </NessiePressable>
-      <Modal transparent visible={draft !== null} animationType="fade" onRequestClose={() => setDraft(null)} statusBarTranslucent>
+      <Modal
+        transparent
+        visible={draft !== null}
+        animationType="fade"
+        onRequestClose={() => setDraft(null)}
+        statusBarTranslucent
+      >
         <Pressable
           onPress={() => setDraft(null)}
           accessibilityLabel={strings.close}
@@ -133,7 +139,10 @@ export function NessieDateField(props: {
                               backgroundColor: selected ? palette.accent : 'transparent',
                             }}
                           >
-                            <NessieText variant={selected ? 'labelStrong' : 'label'} color={selected ? 'onAccent' : 'ink'}>
+                            <NessieText
+                              variant={selected ? 'labelStrong' : 'label'}
+                              color={selected ? 'onAccent' : 'ink'}
+                            >
                               {String(day)}
                             </NessieText>
                           </View>

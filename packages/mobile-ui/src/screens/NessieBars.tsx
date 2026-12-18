@@ -38,7 +38,8 @@ export function NessieTopBar(props: {
   const insets = useSafeAreaInsets()
   const palette = theme.bar
   const { leading } = props
-  const leadingLabel = leading?.kind === 'back' ? strings.back : leading?.kind === 'close' ? strings.close : strings.more
+  const leadingLabel =
+    leading?.kind === 'back' ? strings.back : leading?.kind === 'close' ? strings.close : strings.more
   return (
     <NessieScope scope="bar">
       <View
@@ -49,7 +50,9 @@ export function NessieTopBar(props: {
           borderBottomColor: palette.divider,
         }}
       >
-        <View style={{ height: size.barHeight, paddingHorizontal: space.s4, flexDirection: 'row', alignItems: 'center' }}>
+        <View
+          style={{ height: size.barHeight, paddingHorizontal: space.s4, flexDirection: 'row', alignItems: 'center' }}
+        >
           {leading ? (
             <NessieIconButton icon={leading.kind} label={leadingLabel} onPress={leading.onPress} />
           ) : (
@@ -126,7 +129,13 @@ export function NessieTabBar<Value extends string | number>(props: {
               accessibilityRole="tab"
               accessibilityLabel={item.title}
               accessibilityState={{ selected }}
-              style={{ flex: 1, height: size.bottomBarHeight, alignItems: 'center', justifyContent: 'center', gap: space.s2 }}
+              style={{
+                flex: 1,
+                height: size.bottomBarHeight,
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: space.s2,
+              }}
             >
               <View>
                 <NessieIcon name={item.icon} size="lg" tint={tint} />

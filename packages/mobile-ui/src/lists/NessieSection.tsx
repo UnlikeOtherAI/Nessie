@@ -18,7 +18,9 @@ export function NessieSectionHeader(props: {
   const collapsible = props.isExpanded !== undefined && props.onToggle !== undefined
   const heading = (
     <View style={{ minHeight: size.controlCompact, flexDirection: 'row', alignItems: 'center', gap: space.s6 }}>
-      {collapsible ? <NessieIcon name={props.isExpanded ? 'chevronDown' : 'chevronRight'} size="sm" color="inkSubtle" /> : null}
+      {collapsible ? (
+        <NessieIcon name={props.isExpanded ? 'chevronDown' : 'chevronRight'} size="sm" color="inkSubtle" />
+      ) : null}
       <NessieText variant="captionStrong" color="inkMuted" accessibilityRole="header">
         {scope === 'navigation' ? props.title.toUpperCase() : props.title}
       </NessieText>
@@ -48,7 +50,10 @@ export function NessieSectionHeader(props: {
   )
 }
 
-/** `grouped`: rows on a rounded card, for settings, forms and details. `plain`: rows edge to edge, for a page that is one list. */
+/**
+ * `grouped`: rows on a rounded card, for settings, forms and details. `plain`: rows edge to edge,
+ * for a page that is one list.
+ */
 export type NessieSectionStyle = 'grouped' | 'plain'
 
 function divided(children: ReactNode): ReactNode[] {
@@ -61,7 +66,12 @@ function divided(children: ReactNode): ReactNode[] {
  * A group of rows inside a scrolling page, with hairlines between them. For a whole-screen list
  * that needs lazy loading or pull to refresh use `NessieList`.
  */
-export function NessieSection(props: { title?: string; footer?: string; style?: NessieSectionStyle; children: ReactNode }) {
+export function NessieSection(props: {
+  title?: string
+  footer?: string
+  style?: NessieSectionStyle
+  children: ReactNode
+}) {
   const palette = useNessiePalette()
   const screenSurface = useNessieScreenSurface()
   const grouped = (props.style ?? 'grouped') === 'grouped'

@@ -55,7 +55,12 @@ export function ContainersPage() {
       </Specimen>
       <Specimen name="NessieNotice" note="Something the reader needs to know here, with what to do about it.">
         <NessieNotice message="Your trial ends in 3 days." tone="info" />
-        <NessieNotice message="Changes are live for everyone in the team." title="Published" tone="success" onDismiss={noop} />
+        <NessieNotice
+          message="Changes are live for everyone in the team."
+          title="Published"
+          tone="success"
+          onDismiss={noop}
+        />
         <NessieNotice message="This mailbox has not synced since Tuesday." title="Reconnect needed" tone="warning">
           <NessieButton title="Reconnect" variant="tinted" size="compact" onPress={noop} />
         </NessieNotice>
@@ -123,7 +128,11 @@ export function StatesPage() {
   return (
     <>
       <Specimen name="NessieEmptyState" note="What would be here, and the way to add the first one.">
-        <NessieEmptyState title="No tickets yet" message="Tickets you create or are assigned to appear here." icon="inbox">
+        <NessieEmptyState
+          title="No tickets yet"
+          message="Tickets you create or are assigned to appear here."
+          icon="inbox"
+        >
           <NessieButton title="New ticket" icon="plus" variant="primary" onPress={noop} />
         </NessieEmptyState>
         <NessieEmptyState title="Nothing matches “invoice”" icon="search" />
@@ -145,7 +154,11 @@ export function StatesPage() {
         <NessieSkeleton variant="detail" count={2} />
         <NessieSkeleton variant="cards" count={1} />
       </Specimen>
-      <Specimen name="NessieLoadMore" note="The last row of a list that loads in pages. Nothing loads by scroll." bleeds>
+      <Specimen
+        name="NessieLoadMore"
+        note="The last row of a list that loads in pages. Nothing loads by scroll."
+        bleeds
+      >
         <NessieLoadMore state={{ status: 'more' }} onPress={noop} />
         <NessieLoadMore state={{ status: 'more' }} title="Earlier messages" onPress={noop} />
         <NessieLoadMore state={{ status: 'loading' }} onPress={noop} />

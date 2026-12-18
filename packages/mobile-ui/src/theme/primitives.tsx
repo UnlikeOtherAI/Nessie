@@ -83,7 +83,9 @@ export function NessiePressable(props: NessiePressableProps) {
       android_ripple={feedback === 'highlight' ? { color: palette.surfacePressed } : undefined}
       style={({ pressed }) => [
         style,
-        pressed && feedback === 'highlight' && Platform.OS === 'ios' ? { backgroundColor: palette.surfacePressed } : null,
+        pressed && feedback === 'highlight' && Platform.OS === 'ios'
+          ? { backgroundColor: palette.surfacePressed }
+          : null,
         pressed && feedback === 'fade' ? { opacity: opacity.pressed } : null,
         disabled ? { opacity: opacity.disabled } : null,
       ]}

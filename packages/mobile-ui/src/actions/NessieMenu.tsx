@@ -137,7 +137,12 @@ export function NessieMoreButton(props: { sections: NessieMenuItem[][] }) {
   return (
     <NessieMenu sections={props.sections} label={strings.more}>
       <View
-        style={{ minWidth: size.touchTarget, minHeight: size.touchTarget, alignItems: 'center', justifyContent: 'center' }}
+        style={{
+          minWidth: size.touchTarget,
+          minHeight: size.touchTarget,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
       >
         <NessieIcon name="more" size="lg" />
       </View>

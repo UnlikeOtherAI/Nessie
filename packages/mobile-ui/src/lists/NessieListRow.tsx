@@ -139,7 +139,15 @@ export function NessieValueRow(props: { label: string; value: string; isMonospac
   return (
     <View accessible>
       <NessieRowLayout>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: space.s12, rowGap: space.s2 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'baseline',
+            columnGap: space.s12,
+            rowGap: space.s2,
+          }}
+        >
           <NessieText variant="body" color="inkMuted" style={{ flexGrow: 1 }}>
             {props.label}
           </NessieText>
@@ -266,7 +274,9 @@ export function NessieDataRow(props: {
   onPress?: () => void
 }) {
   const row = (
-    <View style={{ minHeight: size.rowMinHeight, paddingHorizontal: space.s16, paddingVertical: space.s12, gap: space.s8 }}>
+    <View
+      style={{ minHeight: size.rowMinHeight, paddingHorizontal: space.s16, paddingVertical: space.s12, gap: space.s8 }}
+    >
       <View style={{ flexDirection: 'row', gap: space.s12 }}>
         <View style={{ flex: 1, gap: space.s2 }}>
           <NessieText variant="bodyStrong">{props.title}</NessieText>

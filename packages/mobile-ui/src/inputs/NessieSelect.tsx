@@ -103,7 +103,11 @@ export function NessieSegmentedControl<Value extends string | number>(props: {
               selected ? elevationStyle('raised') : null,
             ]}
           >
-            <NessieText variant={selected ? 'labelStrong' : 'label'} color={selected ? 'ink' : 'inkMuted'} numberOfLines={1}>
+            <NessieText
+              variant={selected ? 'labelStrong' : 'label'}
+              color={selected ? 'ink' : 'inkMuted'}
+              numberOfLines={1}
+            >
               {option.title}
             </NessieText>
           </NessiePressable>

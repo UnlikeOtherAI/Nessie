@@ -147,7 +147,12 @@ export function NessieIconButton(props: {
       disabled={props.disabled}
       onPress={props.onPress}
       accessibilityLabel={props.label}
-      style={{ minWidth: size.touchTarget, minHeight: size.touchTarget, alignItems: 'center', justifyContent: 'center' }}
+      style={{
+        minWidth: size.touchTarget,
+        minHeight: size.touchTarget,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
     >
       <View
         style={{

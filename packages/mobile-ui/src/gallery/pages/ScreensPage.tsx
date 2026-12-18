@@ -3,7 +3,13 @@ import { View } from 'react-native'
 import { NessieButton, NessieButtonRow } from '../../actions/NessieButton'
 import type { NessieMenuItem } from '../../actions/NessieMenu'
 import { NessieAttachmentPill } from '../../containers/NessieCard'
-import { NessieComposer, NessieMessageRow, NessieReactionChip, NessieReplySummary, NessieTranscriptDivider } from '../../conversation/NessieMessage'
+import {
+  NessieComposer,
+  NessieMessageRow,
+  NessieReactionChip,
+  NessieReplySummary,
+  NessieTranscriptDivider,
+} from '../../conversation/NessieMessage'
 import { NessieFormField, NessieTextField } from '../../inputs/NessieTextField'
 import { NessieChoiceRow, NessieValueRow } from '../../lists/NessieListRow'
 import { NessieSection } from '../../lists/NessieSection'
@@ -50,7 +56,10 @@ export function ScreensPage() {
             overflow={overflow}
           />
           <NessieTopBar title="New ticket" leading={{ kind: 'close', onPress: noop }} />
-          <NessieTopBar title="Notifications" actions={[{ icon: 'notifications', label: 'Alerts', badge: 4, onPress: noop }]} />
+          <NessieTopBar
+            title="Notifications"
+            actions={[{ icon: 'notifications', label: 'Alerts', badge: 4, onPress: noop }]}
+          />
         </NoInsets>
       </Specimen>
       <Specimen name="NessiePageHeader" note="The heading of a page inside its scroll." bleeds>
@@ -127,7 +136,10 @@ export function ScreensPage() {
           </NessieSheetScaffold>
         </Frame>
       </Specimen>
-      <Specimen name="nessieConfirm · NessieActions" note="The system’s dialog and a short sheet of rows. See the “Sheets and dialogs” example.">
+      <Specimen
+        name="nessieConfirm · NessieActions"
+        note="The system’s dialog and a short sheet of rows. See the “Sheets and dialogs” example."
+      >
         <NessieText variant="label" color="inkMuted">
           Confirm names the act (“Delete ticket”), never “OK”.
         </NessieText>

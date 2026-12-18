@@ -56,3 +56,26 @@ run = "node node_modules/typescript/bin/tsc --noEmit"
 name = "test"
 needs = ["typecheck"]
 run = "node --import tsx --test tests/library.test.ts"
+
+# The Android gallery, bundled the way Expo Go loads it. It proves every import of the gallery and
+# the library resolves and compiles for Android; it renders nothing.
+[recipes.android-bundle]
+description = "Bundles the React Native gallery for Android with Metro"
+hosts = ["any"]
+cpu = 4
+memory = "6GiB"
+timeout = "30m"
+
+[recipes.android-bundle.env]
+CI = "1"
+EXPO_NO_TELEMETRY = "1"
+EXPO_OFFLINE = "1"
+
+[[recipes.android-bundle.steps]]
+name = "install"
+run = "npm install --prefix expo-gallery --no-audit --no-fund --no-package-lock"
+
+[[recipes.android-bundle.steps]]
+name = "bundle"
+needs = ["install"]
+run = "node expo-gallery/node_modules/expo/bin/cli export expo-gallery --platform android --output-dir .artifacts/export"

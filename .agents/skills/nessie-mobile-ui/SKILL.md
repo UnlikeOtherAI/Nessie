@@ -35,7 +35,9 @@ Stop and ask the developer before writing a new component or a one-off view. Say
 ## Checks
 
 - `pnpm lint:mobile-ui`: generated sources are current; every component exists on both platforms and is in the catalogue; each is shown where the catalogue says; both galleries have the same pages; the icons the app's bars use are in the vocabulary.
-- From `packages/mobile-ui`, through Bella: `rn` (generated sources, catalogue, TypeScript, unit tests; any machine) and `ios` (SwiftLint, Swift unit tests on a simulator, a picture of every gallery page in both themes; a Mac). They carry only this folder, so they start fast.
+- From the repository root, through Bella: `mobile-ui` (ESLint with the repository's rules, the workspace typecheck and the unit tests of the React Native half).
+- From `packages/mobile-ui`, through Bella: `ios` (SwiftLint, Swift unit tests on a simulator, a picture of every gallery page in both themes; a Mac), `rn` (the library with nothing but its own folder: generated sources, catalogue, TypeScript, unit tests) and `android-bundle` (the Android gallery bundled with Metro). They carry only this folder, so they start fast.
+- TypeScript lines stay under 120 characters, like the rest of the repository.
 
 ## What the library does not cover
 

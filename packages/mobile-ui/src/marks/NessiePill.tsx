@@ -57,7 +57,11 @@ export function NessieBadge(props: { count: number; tone?: NessieTone; limit?: n
         backgroundColor: neutral ? palette.surfacePressed : toneFill(palette, tone),
       }}
     >
-      <NessieText variant="micro" tint={neutral ? palette.ink : palette.onAccent} style={{ fontVariant: ['tabular-nums'] }}>
+      <NessieText
+        variant="micro"
+        tint={neutral ? palette.ink : palette.onAccent}
+        style={{ fontVariant: ['tabular-nums'] }}
+      >
         {count > limit ? strings.countOverflow.replace('%d', String(limit)) : String(count)}
       </NessieText>
     </View>
@@ -120,7 +124,12 @@ export function NessieChip(props: {
         </NessieText>
       ) : null}
       {props.onRemove ? (
-        <NessiePressable feedback="fade" onPress={props.onRemove} accessibilityLabel={strings.remove} hitSlop={space.s8}>
+        <NessiePressable
+          feedback="fade"
+          onPress={props.onRemove}
+          accessibilityLabel={strings.remove}
+          hitSlop={space.s8}
+        >
           <NessieIcon name="close" size="sm" tint={tint} />
         </NessiePressable>
       ) : null}
@@ -206,9 +215,17 @@ export function NessieAvatar(props: {
         {props.image ? (
           <Image source={props.image} style={{ width: side, height: side }} resizeMode="cover" />
         ) : props.icon ? (
-          <NessieIcon name={props.icon} size={side >= size.avatarXl ? 'xl' : side >= size.avatarMd ? 'md' : 'sm'} tint={tint} />
+          <NessieIcon
+            name={props.icon}
+            size={side >= size.avatarXl ? 'xl' : side >= size.avatarMd ? 'md' : 'sm'}
+            tint={tint}
+          />
         ) : (
-          <NessieText tint={tint} allowFontScaling={false} style={{ fontSize: side * 0.4, lineHeight: side * 0.5, fontWeight: '600' }}>
+          <NessieText
+            tint={tint}
+            allowFontScaling={false}
+            style={{ fontSize: side * 0.4, lineHeight: side * 0.5, fontWeight: '600' }}
+          >
             {avatarInitials(props.name)}
           </NessieText>
         )}
@@ -241,7 +258,11 @@ export function NessieAvatarStack(props: { names: string[]; size?: NessieAvatarS
   const rest = props.names.length - shown.length
   const ring = { borderRadius: radius.full, borderWidth: space.s2, borderColor: palette.surface } as const
   return (
-    <View accessible accessibilityLabel={props.names.join(', ')} style={{ flexDirection: 'row', alignSelf: 'flex-start' }}>
+    <View
+      accessible
+      accessibilityLabel={props.names.join(', ')}
+      style={{ flexDirection: 'row', alignSelf: 'flex-start' }}
+    >
       {shown.map((name, index) => (
         <View key={`${name}-${index}`} style={[ring, { marginLeft: index === 0 ? 0 : -side * 0.3 }]}>
           <NessieAvatar name={name} size={avatarSize} />

@@ -15,7 +15,14 @@ import { radius, size, space } from '../theme/tokens.generated'
 export function NessieCard(props: { children: ReactNode }) {
   const palette = useNessiePalette()
   return (
-    <View style={{ maxWidth: size.readableWidth, alignSelf: 'stretch', borderRadius: radius.lg, backgroundColor: palette.surface }}>
+    <View
+      style={{
+        maxWidth: size.readableWidth,
+        alignSelf: 'stretch',
+        borderRadius: radius.lg,
+        backgroundColor: palette.surface,
+      }}
+    >
       <View
         style={{
           padding: space.s12,
@@ -103,7 +110,12 @@ export function NessieNotice(props: {
         {props.children}
       </View>
       {props.onDismiss ? (
-        <NessiePressable feedback="fade" onPress={props.onDismiss} accessibilityLabel={strings.close} hitSlop={space.s12}>
+        <NessiePressable
+          feedback="fade"
+          onPress={props.onDismiss}
+          accessibilityLabel={strings.close}
+          hitSlop={space.s12}
+        >
           <NessieIcon name="close" size="sm" color="inkMuted" />
         </NessiePressable>
       ) : null}
@@ -121,7 +133,10 @@ export function NessieDisclosure(props: {
 }) {
   return (
     <View>
-      <NessiePressable onPress={() => props.onToggle(!props.isExpanded)} accessibilityState={{ expanded: props.isExpanded }}>
+      <NessiePressable
+        onPress={() => props.onToggle(!props.isExpanded)}
+        accessibilityState={{ expanded: props.isExpanded }}
+      >
         <NessieRowLayout
           trailing={<NessieIcon name={props.isExpanded ? 'chevronDown' : 'chevronRight'} size="sm" color="inkSubtle" />}
         >
@@ -186,7 +201,12 @@ export function NessieProgressBar(props: { value: number; label: string; tone?: 
       accessibilityRole="progressbar"
       accessibilityLabel={props.label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(fraction * 100) }}
-      style={{ height: space.s6, borderRadius: radius.full, overflow: 'hidden', backgroundColor: palette.surfacePressed }}
+      style={{
+        height: space.s6,
+        borderRadius: radius.full,
+        overflow: 'hidden',
+        backgroundColor: palette.surfacePressed,
+      }}
     >
       <View
         style={{
@@ -349,7 +369,12 @@ export function NessieAttachmentPill(props: {
         label
       )}
       {props.onRemove ? (
-        <NessiePressable feedback="fade" onPress={props.onRemove} accessibilityLabel={strings.remove} hitSlop={space.s12}>
+        <NessiePressable
+          feedback="fade"
+          onPress={props.onRemove}
+          accessibilityLabel={strings.remove}
+          hitSlop={space.s12}
+        >
           <NessieIcon name="close" size="sm" color="inkMuted" />
         </NessiePressable>
       ) : null}

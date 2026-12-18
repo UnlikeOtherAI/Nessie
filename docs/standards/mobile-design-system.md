@@ -107,10 +107,11 @@ ContentView().nessieTheme(theme).environment(\.nessieStrings, strings)
 - **A component:** follow the four rules. Write both platforms, add the specimen to the same
   gallery page on each, add or update the catalogue entry as `proposed`, and take the pictures.
 - **Checks:** `pnpm lint:mobile-ui` (generated sources are current; the catalogue, both libraries
-  and both galleries agree; the icons the app's bars use are in the vocabulary). From
-  `packages/mobile-ui`, the Bella recipe `rn` adds TypeScript and unit tests, and `ios` runs
-  SwiftLint, the Swift unit tests on a simulator, and writes a picture of every gallery page in
-  both themes.
+  and both galleries agree; the icons the app's bars use are in the vocabulary). Through Bella,
+  from the repository root, `mobile-ui` runs ESLint, the workspace typecheck and the unit tests of
+  the React Native half. From `packages/mobile-ui`, `ios` runs SwiftLint, the Swift unit tests on
+  a simulator and writes a picture of every gallery page in both themes, `rn` checks the library
+  with nothing but its own folder, and `android-bundle` bundles the Android gallery.
 
 ## What is not in it
 

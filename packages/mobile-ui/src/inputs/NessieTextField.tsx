@@ -9,7 +9,10 @@ import { opacity, radius, size, space, typeScale } from '../theme/tokens.generat
 import type { Palette } from '../theme/tokens.generated'
 
 /** Internal: the frame every field shares — surface, border, and the focus and error states. */
-export function fieldChrome(palette: Palette, state: { focused: boolean; hasError: boolean; disabled?: boolean }): ViewStyle {
+export function fieldChrome(
+  palette: Palette,
+  state: { focused: boolean; hasError: boolean; disabled?: boolean },
+): ViewStyle {
   const strong = state.focused || state.hasError
   return {
     minHeight: size.controlRegular,
@@ -116,7 +119,12 @@ export function NessieTextField(
           <NessieIcon name={revealed ? 'eyeOff' : 'eye'} color="inkSubtle" />
         </NessiePressable>
       ) : focused && value.length > 0 ? (
-        <NessiePressable feedback="fade" onPress={() => onChangeText('')} accessibilityLabel={strings.clear} hitSlop={space.s12}>
+        <NessiePressable
+          feedback="fade"
+          onPress={() => onChangeText('')}
+          accessibilityLabel={strings.clear}
+          hitSlop={space.s12}
+        >
           <NessieIcon name="closeCircle" color="inkSubtle" />
         </NessiePressable>
       ) : null}

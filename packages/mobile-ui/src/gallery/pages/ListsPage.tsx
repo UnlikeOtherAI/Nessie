@@ -28,14 +28,24 @@ export function ListsPage() {
     <>
       <Specimen name="NessieSection · grouped" note="Rows on a card. For settings, forms and details." bleeds>
         <NessieSection title="Account" footer="A footer explains what the group does, in a sentence.">
-          <NessieListRow title="Profile" leading={{ kind: 'icon', name: 'person' }} accessory={{ kind: 'chevron' }} onPress={noop} />
+          <NessieListRow
+            title="Profile"
+            leading={{ kind: 'icon', name: 'person' }}
+            accessory={{ kind: 'chevron' }}
+            onPress={noop}
+          />
           <NessieListRow
             title="Language"
             leading={{ kind: 'icon', name: 'globe' }}
             accessory={{ kind: 'value', text: 'English' }}
             onPress={noop}
           />
-          <NessieListRow title="Sign out" leading={{ kind: 'icon', name: 'signOut', tone: 'danger' }} destructive onPress={noop} />
+          <NessieListRow
+            title="Sign out"
+            leading={{ kind: 'icon', name: 'signOut', tone: 'danger' }}
+            destructive
+            onPress={noop}
+          />
         </NessieSection>
       </Specimen>
       <Specimen name="NessieSection · plain" note="Rows edge to edge. For a page that is one list." bleeds>
@@ -61,7 +71,11 @@ export function ListsPage() {
       <Specimen name="NessieListRow" note="One row for every list: leading mark, two lines, meta, accessory." bleeds>
         <NessieSection style="plain">
           <NessieListRow title="Title only" onPress={noop} />
-          <NessieListRow title="With a second line" subtitle="The second line wraps to two lines and then stops." onPress={noop} />
+          <NessieListRow
+            title="With a second line"
+            subtitle="The second line wraps to two lines and then stops."
+            onPress={noop}
+          />
           <NessieListRow
             title="Unread"
             subtitle="A dot marks it."
@@ -86,7 +100,11 @@ export function ListsPage() {
           <NessieListRow title="Not tappable" subtitle="No action: the row is information." />
         </NessieSection>
       </Specimen>
-      <Specimen name="NessieSwipeRow" note="Actions behind a row. Every one is also in the row’s menu or its screen." bleeds>
+      <Specimen
+        name="NessieSwipeRow"
+        note="Actions behind a row. Every one is also in the row’s menu or its screen."
+        bleeds
+      >
         <NessieSection style="plain">
           <NessieSwipeRow
             leading={[{ title: 'Read', icon: 'markRead', onPress: noop }]}
@@ -107,7 +125,11 @@ export function ListsPage() {
           <NessieValueRow label="Status" value="Overdue by 6 days" tone="danger" />
         </NessieSection>
       </Specimen>
-      <Specimen name="NessieSwitchRow" note="Changes at once and saves itself. Says why when it cannot be changed." bleeds>
+      <Specimen
+        name="NessieSwitchRow"
+        note="Changes at once and saves itself. Says why when it cannot be changed."
+        bleeds
+      >
         <NessieSection style="plain">
           <NessieSwitchRow
             title="Mentions"
@@ -127,7 +149,12 @@ export function ListsPage() {
       </Specimen>
       <Specimen name="NessieChoiceRow" note="One of several, or any number of several." bleeds>
         <NessieSection title="One" style="plain">
-          <NessieChoiceRow title="Personal" detail="Only you." isSelected={plan === 'personal'} onPress={() => setPlan('personal')} />
+          <NessieChoiceRow
+            title="Personal"
+            detail="Only you."
+            isSelected={plan === 'personal'}
+            onPress={() => setPlan('personal')}
+          />
           <NessieChoiceRow
             title="Team"
             detail="Everyone in this team."
@@ -147,9 +174,16 @@ export function ListsPage() {
           ))}
         </NessieSection>
       </Specimen>
-      <Specimen name="NessieRowLayout · NessieSelectionMark" note="The bones of a row, for one no other row fits." bleeds>
+      <Specimen
+        name="NessieRowLayout · NessieSelectionMark"
+        note="The bones of a row, for one no other row fits."
+        bleeds
+      >
         <NessieSection style="plain">
-          <NessieRowLayout leading={<NessieSelectionMark kind="multiple" isOn={false} isMixed />} trailing={<NessiePill text="3 of 8" />}>
+          <NessieRowLayout
+            leading={<NessieSelectionMark kind="multiple" isOn={false} isMixed />}
+            trailing={<NessiePill text="3 of 8" />}
+          >
             <NessieText>Select all</NessieText>
           </NessieRowLayout>
           <NessieRowLayout
@@ -160,7 +194,11 @@ export function ListsPage() {
           </NessieRowLayout>
         </NessieSection>
       </Specimen>
-      <Specimen name="NessieListSection" note="One section of a NessieList that is given children instead of data." bleeds>
+      <Specimen
+        name="NessieListSection"
+        note="One section of a NessieList that is given children instead of data."
+        bleeds
+      >
         <NessieListSection title="Pinned">
           <NessieListRow title="Brightwater Ltd" accessory={{ kind: 'chevron' }} onPress={noop} />
           <NessieListRow title="Northwind Trading" accessory={{ kind: 'chevron' }} onPress={noop} />

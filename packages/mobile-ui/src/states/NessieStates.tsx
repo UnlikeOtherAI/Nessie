@@ -123,7 +123,10 @@ export function NessieSpinner(props: { label?: string }) {
   )
 }
 
-/** `list`: rows with a leading mark and two lines. `detail`: a heading and lines of facts. `cards`: blocks the size of cards. */
+/**
+ * `list`: rows with a leading mark and two lines. `detail`: a heading and lines of facts. `cards`:
+ * blocks the size of cards.
+ */
 export type NessieSkeletonVariant = 'list' | 'detail' | 'cards'
 
 /** The shape of what is loading, so a screen arrives once and nothing moves when the read lands. */
@@ -163,7 +166,10 @@ export function NessieSkeleton(props: { variant?: NessieSkeletonVariant; count?:
     >
       {Array.from({ length: count }, (_, index) =>
         variant === 'list' ? (
-          <View key={index} style={{ height: size.skeletonRow, flexDirection: 'row', alignItems: 'center', gap: space.s12 }}>
+          <View
+            key={index}
+            style={{ height: size.skeletonRow, flexDirection: 'row', alignItems: 'center', gap: space.s12 }}
+          >
             <View
               style={{
                 width: size.avatarMd,
@@ -257,7 +263,12 @@ export function NessiePager(props: {
   if (props.page <= 1 && !props.hasNext) return null
   return (
     <View style={{ paddingHorizontal: space.s4, flexDirection: 'row', alignItems: 'center', gap: space.s8 }}>
-      <NessieIconButton icon="chevronLeft" label={strings.previous} disabled={props.page <= 1} onPress={props.onPrevious} />
+      <NessieIconButton
+        icon="chevronLeft"
+        label={strings.previous}
+        disabled={props.page <= 1}
+        onPress={props.onPrevious}
+      />
       <View style={{ flex: 1, alignItems: 'center' }}>
         {props.pageCount !== undefined ? (
           <NessieText variant="label" color="inkMuted" style={{ fontVariant: ['tabular-nums'] }}>
@@ -297,7 +308,13 @@ export function NessieSaveStatus(props: { state: NessieSaveState; onRetry?: () =
 }
 
 /** A passing confirmation, with at most one action to take it back. `duration` is in seconds. */
-export type NessieToast = { id?: string; message: string; actionTitle?: string; onAction?: () => void; duration?: number }
+export type NessieToast = {
+  id?: string
+  message: string
+  actionTitle?: string
+  onAction?: () => void
+  duration?: number
+}
 
 /**
  * Shows a toast above the bottom edge of the screen it is the last child of, while it is given one.

@@ -84,7 +84,9 @@ export function NessieSwipeRow(props: {
   return (
     <View
       accessibilityActions={actions.map((action) => ({ name: action.title, label: action.title }))}
-      onAccessibilityAction={(event) => actions.find((action) => action.title === event.nativeEvent.actionName)?.onPress()}
+      onAccessibilityAction={(event) =>
+        actions.find((action) => action.title === event.nativeEvent.actionName)?.onPress()
+      }
       style={{ overflow: 'hidden' }}
     >
       <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, flexDirection: 'row' }}>
