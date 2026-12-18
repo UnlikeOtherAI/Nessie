@@ -51,7 +51,7 @@ import { againstRunRead, personsOwnTypedTurn, type OwnTypedTurn } from './ticket
  * - the message reads as the run's transcript holds it (`personsOwnTypedTurn`),
  *   and, locked as the steer is written, is not deleted and still does; a run
  *   that holds no record of those words is refused as unknown, not as edited;
- * - it holds words: a message of attachments alone has nothing to pass on.
+ * - it holds words: a message with none (attachments alone, or blank after an edit) has nothing to pass on.
  *
  * The steer's receipt is keyed by the message and the workspace and read right
  * after the turn is found to be the person's own, so a retry, a restarted turn
@@ -89,11 +89,11 @@ const REFUSALS = {
     + 'Their correction belongs on the ticket: point them there.',
   changed_meanwhile: 'Their message was edited or deleted after you read it, so nothing was sent. '
     + 'Ask them to send the words to pass on again as one message, or point them to the ticket.',
-  read_unknown: 'Whether their message still reads as it did when you read it cannot be checked here, so nothing was '
-    + 'sent. Point them to the ticket, or ask them to send the words to pass on as one message in their own '
-    + 'conversation with you.',
-  no_words: 'Their message has no words, only an attachment, and attachments are not passed on, so nothing was sent. '
-    + 'Ask them to send the answer in words, or to add the file on the ticket.',
+  read_unknown: 'Whether their message still reads as it did when you read it cannot be checked on this turn, so '
+    + 'nothing was sent. Point them to the ticket, or ask them to send the words to pass on again as one message in '
+    + 'their own conversation with you.',
+  no_words: 'Their message has no words to pass on, and attachments are never passed on, so nothing was sent. '
+    + 'Ask them to send the answer in words, or to add a file on the ticket.',
   other_exchange: 'Their message is not in the exchange this turn answers, so where it belongs cannot be told. '
     + 'Ask them to write on the ticket.',
   card_gone: 'The message they answered under is gone, so where their reply belongs cannot be told. '

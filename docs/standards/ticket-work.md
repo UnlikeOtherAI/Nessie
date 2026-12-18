@@ -290,9 +290,9 @@ them, never the model.
   exchange. The person must pass the workspace's admission in a
   live room before any ticket is named back. It refuses another card's work,
   ended work, a person who can no longer edit the board, restricted words,
-  words other than the person's, a message of attachments alone (attachments
-  are never passed on, so it has nothing to pass; asked after the words are
-  compared with the run's read), and, in `agent_conversation_send`, a named
+  words other than the person's, a message with no words (attachments alone,
+  or blank after an edit: attachments are never passed on, so it has nothing
+  to pass; asked after the words are compared with the run's read), and, in `agent_conversation_send`, a named
   `agent` other than the work's. The steer's receipt is keyed
   `ticket-steer:<messageId>:<workspace thread>` and read once the turn is
   found to be the person's own: a repeat by the same person answers with the
@@ -310,9 +310,11 @@ them, never the model.
   channel's response policy quotes the message as it read when the policy
   decided while the window holds it as it reads at setup, and which version
   the model judged cannot be told. A channel with **How agents respond**
-  switched on therefore never passes an answer on from that channel: the
-  person is pointed to the ticket or to their own conversation with the
-  agent. A suffix setup adds (email-reply confinement, Sentry triage) is
+  switched on therefore passes no answer on from a turn the policy decided:
+  the person is pointed to the ticket or to their own conversation with the
+  agent. A turn the policy could not judge (the decision service failed) and
+  that addresses the agent structurally runs in the message's own words
+  (`orchestrate.ts`, the structural fallback) and can. A suffix setup adds (email-reply confinement, Sentry triage) is
   never part of the digest. Every crash checkpoint seals it with the
   transcript, and a resumed run holds the checkpoint's, so a takeover never
   vouches for words its transcript lacks. Words that differ, including an

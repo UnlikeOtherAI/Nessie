@@ -31,9 +31,9 @@ import type { OwnChatTurn } from './own-chat-turn.js'
  * that holds no digest cannot tell which words it holds (nobody need have
  * edited anything), so it refuses for that reason, never as a change.
  *
- * Words to pass on: a message of attachments alone (stored with no words) has
- * nothing to pass, since attachments never go; it is refused as that, once
- * the words have been compared.
+ * Words to pass on: a message with no words (attachments alone, or blank
+ * after an edit) has nothing to pass, since attachments never go; it is
+ * refused as that, once the words have been compared.
  */
 
 export type OwnTypedTurn =
@@ -50,7 +50,7 @@ export type OwnTypedTurn =
   | { kind: 'changed_meanwhile' }
   /** The run holds no record of the words it read, so whether the message still reads so cannot be told. */
   | { kind: 'read_unknown' }
-  /** The message reads as the run read it, but holds no words: only attachments, which are never passed on. */
+  /** The message reads as the run read it, but holds no words; attachments are never passed on. */
   | { kind: 'no_words' }
 
 /** How `content` compares with the trigger's words as this run's transcript holds them. */

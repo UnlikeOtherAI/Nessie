@@ -59,7 +59,7 @@ export const otherRequest = (prompt: string): RunRequest => ({ prompt, messageWo
 /**
  * The digest of the trigger's words as the model was given them as its
  * request: only a run asked in the message's own words holds one; a run asked
- * in other words holds none. Empty words (a message of attachments alone)
+ * in other words holds none. Empty words (attachments alone, or a blank edit)
  * digest too: the steer compares them first, then refuses them as no words.
  */
 export const triggerWordsDigestOf = (request: Pick<RunRequest, 'messageWords'>): string | null =>

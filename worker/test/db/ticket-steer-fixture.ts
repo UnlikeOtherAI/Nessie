@@ -273,6 +273,6 @@ export const NOT_OWN = /Only a message the person typed to you on their own turn
 export const WROTE_AGAIN =
   /wrote to you more than once in this turn.*again as one message, or point them to the ticket/
 export const CHANGED_MEANWHILE = /edited or deleted after you read it, so nothing was sent/
-export const READ_UNKNOWN = /still reads as it did when you read it cannot be checked here, so nothing was sent/
-export const NO_WORDS = /has no words, only an attachment, and attachments are not passed on, so nothing was sent/
+export const READ_UNKNOWN = /still reads as it did when you read it cannot be checked on this turn, so nothing was sent/
+export const NO_WORDS = /has no words to pass on, and attachments are never passed on, so nothing was sent/
 export const EDITED = /An earlier version of their message was already passed on.*correction belongs on the ticket/
