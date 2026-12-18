@@ -1,0 +1,58 @@
+# Checks for @nessie/mobile-ui that run from this folder alone, so a job carries the library and
+# not the whole repository: bella submit -C packages/mobile-ui <recipe>
+
+[project]
+name = "nessie"
+
+[capture]
+exclude = ["node_modules/", "expo-gallery/node_modules/", "expo-gallery/.expo/", "ios/.artifacts/", "ios/GalleryApp/NessieGalleryApp.xcodeproj/", ".artifacts/"]
+
+[defaults]
+retry = "pure"
+lan_only = true
+
+[recipes.ios]
+description = "SwiftLint, NessieUI unit tests on a simulator, and a picture of every gallery page"
+hosts = ["macos-aarch64"]
+requires = ["xcode>=16"]
+cpu = 6
+memory = "8GiB"
+timeout = "40m"
+artifacts = ["ios/.artifacts/snapshots/**", "ios/.artifacts/*.log"]
+run = ["/bin/bash", "ios/scripts/verify.sh"]
+
+[recipes.ios.env]
+LANG = "en_US.UTF-8"
+
+# The React Native half, checked with nothing but this folder: the library has no build step, so
+# this is the generated sources, the catalogue, the types and the unit tests.
+[recipes.rn]
+description = "Generated sources, catalogue, TypeScript and unit tests of the React Native half"
+hosts = ["any"]
+cpu = 4
+memory = "6GiB"
+timeout = "25m"
+
+[[recipes.rn.steps]]
+name = "install"
+run = "npm install --no-audit --no-fund --no-package-lock --legacy-peer-deps"
+
+[[recipes.rn.steps]]
+name = "generated"
+needs = ["install"]
+run = "node scripts/generate.mjs"
+
+[[recipes.rn.steps]]
+name = "catalogue"
+needs = ["generated"]
+run = "node scripts/check-catalogue.mjs"
+
+[[recipes.rn.steps]]
+name = "typecheck"
+needs = ["catalogue"]
+run = "node node_modules/typescript/bin/tsc --noEmit"
+
+[[recipes.rn.steps]]
+name = "test"
+needs = ["typecheck"]
+run = "node --import tsx --test tests/library.test.ts"

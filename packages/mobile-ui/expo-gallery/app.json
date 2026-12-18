@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Nessie UI",
+    "slug": "nessie-mobile-ui-gallery",
+    "version": "0.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["android", "ios"],
+    "android": {
+      "package": "works.nessie.ui.gallery"
+    },
+    "ios": {
+      "bundleIdentifier": "works.nessie.ui.gallery.rn"
+    }
+  }
+}
