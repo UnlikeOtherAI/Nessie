@@ -1,0 +1,155 @@
+{
+  "intro": [
+    "Hétfőn jelentenek egy hibát. Kedden valaki megírja a jegyet, csütörtökön egy fejlesztő felveszi, az átnézés a következő hétig vár, utána pedig senki sem nyitja meg az élő oldalt, hogy ellenőrizze, megérkezett-e a javítás. A kód egy óra alatt elkészült. A többi várakozás és átadás volt.",
+    "A Nessie-ben a Software Factory egyszer felállítja ezt az egész útvonalat. Ön megírja a jegyet, és megmondja, miből fogja tudni, hogy kész. Ügynökök írják meg a változtatást a csapata gépein, megépítik, átnézik, tesztelik, és visszajönnek Önhöz azokban a döntésekben, amelyek az Önéi. Ez az oldal megmutatja, hogyan állíthat fel egyet az üres projekttől az ellenőrzött kiadásig."
+  ],
+  "figures": {
+    "fit": {
+      "alt": "Ábra: Ön fent, nyíl vezet lefelé a Jegyekhez. A Projekt a Jegyekhez vezet, a Jegyek a Munkafolyamathoz, a Munkafolyamat az Ügynökökhöz. Az Ügynökök és a Modellek is a Gépekhez vezetnek, a Gépekről pedig nyíl mutat vissza a Jegyekhez.",
+      "caption": "A Software Factory hat része. Az eredmények mindig visszatérnek a jegyhez."
+    },
+    "loop": {
+      "alt": "Ábra: nyolc számozott lépésből álló útvonal: Jegy, Trigger, Írás, Építés, Átnézés, Tesztelés, Jóváhagyás és Élő ellenőrzés, a végén Kész. Külön, Javítás feliratú nyíl visszavezet az Átnézéstől az Íráshoz.",
+      "caption": "Egy jegy az elejétől a végéig. A sikertelen ellenőrzések visszakerülnek az íróhoz."
+    },
+    "control": {
+      "alt": "Ábra: Ön dönt, utána Gépek, majd Modellek, nyilakkal összekötve. Szaggatott vonal kérdőjellel vezet a Modellektől vissza az Ön döntéséhez.",
+      "caption": "Ön állítja be a korlátokat. Az ügynökök ezeken belül választanak gépet és modellt, és Öntől kérdeznek, ha a döntés az Öné."
+    },
+    "ticket": {
+      "alt": "Nyitott jegy a Nessie-ben: Nagy kosarak fizetésének gyorsítása. A leírás alatt négy ellenőrzés látható, az első be van pipálva. A prioritás Magas, a jegy a Folyamatban oszlopban van.",
+      "caption": "Olyan jegy, amelyen a gyár dolgozhat: egy változtatás, világos korlát és ellenőrzések, amelyeket bárki meg tud nézni."
+    },
+    "designer": {
+      "alt": "A munkafolyamat-szerkesztő a CTO Software Factory sablonnal: a CTO-nak hozzárendelve lépés Író munkamenethez vezet, majd Átnézés, Pull request és CI, valamint egymás mellett egy Tesztelő, egy Átmentek az ellenőrzések? lépés, egy staging-ellenőrzés, Emberi átnézés és Kész. Szaggatott vonalak vezetnek vissza az íróhoz.",
+      "caption": "A CTO Software Factory sablon a munkafolyamat-szerkesztőben. A szaggatott vonalak a javítások visszafelé vezető útjai."
+    },
+    "work": {
+      "alt": "A Dev Munka oldala: jegyek listája a szakaszukkal, az őket dolgozó ügynökkel és munkamenetekkel, a géppel és a pull requesttel. A tetején lévő jegyek Önre várnak.",
+      "caption": "Dev → Munka. Az Ön válaszára váró jegyek kerülnek elöl."
+    },
+    "models": {
+      "alt": "Modellbeállítások a Devben: a csatlakoztatott gépeken elérhető modellek, és egy prioritási táblázat, amely minden munkatípushoz modellt, erőfeszítési szintet és megjegyzést rendel.",
+      "caption": "Dev → Modellbeállítások. Minden munkatípus saját modellt és erőfeszítési szintet kap."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projekt.</strong> Egy termék jegyei, dokumentumai, beszélgetései és tárolója.",
+    "<strong>Jegyek.</strong> Azt írják le, mit kell megépíteni, és az ellenőrzések mondják meg, mikor kész.",
+    "<strong>Munkafolyamat.</strong> A munka sorrendje: mi indítja, ki ellenőrzi, és hol áll meg Önnél.",
+    "<strong>Ügynökök.</strong> A CTO, amely vezeti a jegyet, és az általa indított kódolási munkamenetek.",
+    "<strong>Modellek.</strong> Melyik AI-modell végez minden munkatípust, és mennyi erőfeszítést fordít rá.",
+    "<strong>Gépek.</strong> A Mac-ek, PC-k és Linux-gépek, ahol a kódot írják és építik."
+  ],
+  "what": {
+    "title": "Ki mit csinál",
+    "items": [
+      "<strong>Ön</strong> dönti el, mi épüljön meg, jóváhagyja az eredményt, és válaszol az engedélykérésekre. Bármelyik részt szüneteltetheti.",
+      "<strong>A CTO</strong> olyan ügynök, amelyet Ön hoz létre. Tervet bont jegyekre, minden jegyhez gépet és modellt választ, és addig követi a jegyet, amíg az nincs kész.",
+      "<strong>Író, átnéző és tesztelő munkamenetek</strong> olyan kódolóügynökök, mint a Claude Code vagy a Codex, amelyeket a CTO indít. Mindegyiknek egy feladata van. Az átnéző a kód saját másolatában dolgozik, és előírható, hogy az íróétól eltérő modellcsaládot használjon.",
+      "<strong>A munkafolyamat</strong> tartja a sorrendet. A rögzített eredmények alapján dönti el, mi történhet ezután, így az sem elég, hogy egy ügynök azt mondja: „kész”."
+    ]
+  },
+  "project": {
+    "title": "1. A projekt beállítása",
+    "text": [
+      "Kezdjen egy termékkel és egy tárolóval. A projekt egy csapathoz tartozik, más csapatok nem látják. A gyárhoz szükséges minden ehhez kapcsolódik."
+    ],
+    "steps": [
+      "<strong>Hozza létre a projektet és a táblát.</strong> Az új projekt az alapértelmezett oszlopokkal érkezik: Teendő, Folyamatban, Ellenőrzés és Kész. Akadt vagy Tesztelés oszlopot csak akkor adjon hozzá, ha valaki meg is fogja nézni.",
+      "<strong>Kösse össze a tárolót.</strong> Kösse össze a GitHubot a táblával, hogy behozza az ott lévő hibajegyeket. Ezután állítsa be a pull request webhookot a GitHubhoz vagy a Forgejo-hoz, hogy az új commitok, átnézések és a sikertelen ellenőrzések eljussanak ahhoz a munkamenethez, amely a kódot írta.",
+      "<strong>Hozza létre a CTO-t, és adja hozzá a projekt csatornájához.</strong> Írja le a feladatot egyszerű szavakkal az Ügynök-tervezőnek. A csapat így olvashatja, mit csinál a CTO, és ott beszélgethet vele.",
+      "<strong>Kösse össze a hibakövetést.</strong> A Sentry webhook minden új hibát hibajegyként vesz fel, az Ön által az adott alkalmazáshoz választott epic alá. Ugyanannak a hibának a további eseményei nem hoznak létre újabb jegyet.",
+      "<strong>Adja meg az élő oldal címét.</strong> A projekt beállításaiban, az Élő ellenőrzés alatt megadja, hol nézze a Nessie, hogy egy változtatás valóban kikerült-e."
+    ]
+  },
+  "tickets": {
+    "title": "2. Írjon olyan jegyeket, amelyek befejezhetők",
+    "text": [
+      "Az ügynökök azt teszik, amit a jegy kér. Egy homályos jegy magabiztos választ ad a rossz kérdésre, ezért a minőség nagy része itt dől el. Írja meg maga, vagy adjon a CTO-nak egy tervet, és szerkessze azt, amit megfogalmaz."
+    ],
+    "items": [
+      "<strong>Egy változtatás jegyenként.</strong> Írja le, mi legyen másképp utána, és mihez ne nyúljon. „Fizetés elutasítása esetén tartsa meg a kosarat. Ne változtassa meg a fizetési szolgáltatót.”",
+      "<strong>Ellenőrzések.</strong> Ezek döntik el, hogy működik-e a változtatás: „Elutasított fizetés után a tételek és a mennyiségek megmaradnak.” Azt írja le, amit egy ember látna, és egy ellenőrzésben csak egy dolog szerepeljen.",
+      "<strong>Prioritás és epic.</strong> Állítsa be a prioritást, és egy nagyobb munkát tegyen epic alá, hogy egyben kövesse.",
+      "<strong>Függőségek.</strong> Ha az API-nak előbb kell bekerülnie, mint az alkalmazásnak, írja ezt le a jegy tervében. A második ág addig vár, amíg az első el nem készül, jóvá nem hagyják, egyesítik vagy ki nem adják, attól függően, mit választ.",
+      "<strong>Felelős.</strong> A jegy CTO-nak való hozzárendelése indítja a munkát. Addig csak terv."
+    ],
+    "after": [
+      "Az ellenőrzéseknek két feladatuk van. A tesztelő ezek alapján vizsgálja a munkát, és nyitva tartják a jegyet: egy munkafolyamat nem viheti a jegyet Kész állapotba, amíg egy ellenőrzés nincs bepipálva, kivéve, ha valaki az adott lépésben engedélyezte, és indokot adott, amelyet a Nessie a jegyre tesz közzé. Az élő oldalt vizsgáló ellenőrzések kivétel nélkül mindenkinél nyitva tartják a jegyet."
+    ]
+  },
+  "workflow": {
+    "title": "3. Rajzolja meg a munkafolyamatot",
+    "text": [
+      "A munkafolyamat olvasható és szerkeszthető diagram. Nyissa meg a <strong>Dev → Munka → Munkafolyamatok</strong> menüpontból, és válassza a <strong>CTO Software Factory</strong> sablont. Ez mutatja, mi történik a jeggyel az útja során."
+    ],
+    "legend": [
+      "<strong>Jegy.</strong> A leírást, az ellenőrzéseket és a függőségeket a munka kezdetekor olvassa ki.",
+      "<strong>Trigger.</strong> Itt ez egy CTO-nak hozzárendelt jegy. Más munkafolyamatok indulhatnak új jegyből, oszlopból, pull request eseményből, hibariasztásból, ütemezésből vagy gombnyomásra.",
+      "<strong>Írás.</strong> A CTO megfelelő gépen kódolási munkamenetet indít. Saját worktree-ben dolgozik, a tároló külön másolatában, saját ágon, így két jegy soha nem szerkeszti ugyanazokat a fájlokat a lemezen.",
+      "<strong>Építés.</strong> A változtatás pull requestként kerül közzé, és lefutnak az ellenőrzései. Ha a csapata Builderellát használ, az építéseket és a teszteket az Ön saját gépparkja futtatja, az eredmények pedig a jegyhez kapcsolódnak.",
+      "<strong>Átnézés.</strong> Egy második munkamenet pontosan a közzétett verziót olvassa. A sablon az íróétól eltérő modellcsaládot követel meg, mert egy modell hajlamos nem észrevenni a saját hibáit.",
+      "<strong>Tesztelés.</strong> Egy harmadik munkamenet ugyanazon a verzión végigmegy az ellenőrzéseken.",
+      "<strong>Jóváhagyás.</strong> Amikor a staging ezt a verziót futtatja, Öntől kérik, hogy hagyja jóvá, vagy kérjen változtatásokat. A kérés a személyes beszélgetésében érkezik az asszisztensével.",
+      "<strong>Élő ellenőrzés.</strong> Kiadás után a Nessie összeveti az élő oldalon lévő verziót az egyesített verzióval, és lefuttatja az élő oldalra szóló ellenőrzéseket."
+    ],
+    "after": [
+      "Ha egy ellenőrzés nem sikerül, a jegy a megállapításokkal együtt ugyanahhoz az íróhoz kerül vissza, legfeljebb háromszor. Utána megáll, és Öntől kér döntést. Egy új commit érvényteleníti a korábbi jóváhagyásokat, mert azok egy másik verzióra szóltak.",
+      "A hosszú munkamenetekre is figyelnek. A sablon <strong>Delivery Manager</strong> lépése 15 percenként megnézi az író munkamenet utolsó néhány lépését. Ha az megakadt, körbe-körbe jár, vagy eltávolodott a feladattól, a CTO értesítést kap. A figyelő nem hagyhat jóvá és nem egyesíthet semmit.",
+      "Nem kell végigmenni a teljes útvonalon. A <strong>Quick Bugfix</strong> kihagyja a tesztelőt és a stagingot, a <strong>Crash Triage & Proactive Fix</strong> pedig hibariasztásból indul, és maga nyit jegyet."
+    ]
+  },
+  "computers": {
+    "title": "4. Válassza ki a gépeket és a modelleket",
+    "text": [
+      "A munka az Ön által irányított gépeken fut. Telepítse a <strong>Nessie Computer</strong> nevű kis alkalmazást minden Mac, Windows vagy Linux gépre, és csatlakoztassa a csapatához. Az alkalmazás kifelé csatlakozik a Nessie-hez, így a hálózatában nem kell semmit megnyitnia. Ez az alkalmazás egy személy vagy egy csapat saját gépéhez való. A teljes Nessie-platform saját infrastruktúrán történő üzemeltetése külön, vállalati ügyfeleknek szóló szolgáltatás."
+    ],
+    "legend": [
+      "<strong>Ön dönt.</strong> Beállítja, hány órában dolgozhat egy gép, hány munkamenetet futtat egyszerre, mely mappákat és programokat használhat, és mely ügynökök használhatják. A <strong>Minden munka szüneteltetése</strong> azonnal leállítja a gépet.",
+      "<strong>Gépek.</strong> A csapatgépet a csapat jegyeinek tartják fenn. Az Ön saját számítógépe mindaddig magánjellegű marad, amíg meg nem osztja, és csak addig vesz fel csapatjegyeket, amíg Ön kölcsönadja. Ha a jegyhez Mac kell, ezt meg is írhatja a jegyen.",
+      "<strong>Modellek.</strong> A csapata munkatípusonként rendezi a modelljeit: például egy erősebbet az architektúrához, egy gyorsat az apró feladatokhoz, és egy másikat az átnézéshez, mindegyiknek saját erőfeszítési szinttel. Az ügynökök a csatlakoztatott gépeken valóban elérhető modellek közül választanak."
+    ],
+    "after": [
+      "A kódolási munkamenetek a T3 Code-ban futnak, a nyílt forráskódú alkalmazásban, amelyet sok fejlesztő már használ, vagy magában a Nessie Computerben. Az adott gépen bejelentkezett kódolási fiókokat használják. Minden munkamenetet követhet a Devben, és válaszolhat rájuk az asztalánál vagy a telefonján."
+    ]
+  },
+  "example": {
+    "title": "Egy jegy az elejétől a végéig",
+    "text": [
+      "Így találkoznak a részek egy tipikus hibánál: egy elutasított fizetés megismétlése kiüríti a kosarat."
+    ],
+    "steps": [
+      "A Sentry jelenti a hibát, és hibaként megjelenik a táblán. Ön hozzáad három ellenőrzést, és a CTO-nak rendeli.",
+      "A CTO látja, hogy az irodai Mac foglalt, a Linux-gépen viszont van hely. Ott indítja az írót, új ágon.",
+      "Az író kijavítja a hibát, és tesztet ad hozzá. A pull request megnyílik, és az ellenőrzései átmennek.",
+      "Az átnéző, egy másik modellel, megtalálja, hogy az oldal frissítése is kiüríti a kosarat. A megállapítás visszakerül az íróhoz.",
+      "A második verzió átmegy az átnézésen, a tesztelő pedig végigmegy rajta az ellenőrzéseken. A staging futtatja ezt a verziót.",
+      "Ön megnyitja a stagingot, kipróbálja, és megnyomja a <strong>Jóváhagyás</strong> gombot. A pull requestet a tárolója saját szabályai szerint egyesítik.",
+      "Az élő oldal jelenti az új verziót, és az élő oldali ellenőrzés átmegy. A jegy Kész állapotba kerül, a teljes előzményével együtt."
+    ]
+  },
+  "control": {
+    "title": "Hol marad Ön az irányításban",
+    "items": [
+      "<strong>Semmi nem indul véletlenül.</strong> Egy munkafolyamat közzététele nem indít semmit. Azok a futások, amelyek maguktól indulnak, egy személy jóváhagyását igénylik, annak a személynek a hozzáférésével működnek, és leállnak, ha a hozzáférést visszavonják.",
+      "<strong>Az engedélykérések Önhöz érkeznek.</strong> Ha egy munkamenet olyasmit akar futtatni, amire nincs engedélye, vagy kulcsra van szüksége, a gép tulajdonosától kéri. Az ügynökök nem hagyják jóvá a saját kéréseiket.",
+      "<strong>Visszatarthatja az egyesítést.</strong> Írja a jegyre: „Hold merge”, és a jegy addig nem kerül Kész állapotba, amíg fel nem oldja.",
+      "<strong>Leállíthatja.</strong> Szüneteltethet egy futtatást, szüneteltethet egy gépet, vagy a jegyet magának rendelheti át. A kód az ágán marad."
+    ]
+  },
+  "today": {
+    "title": "Mire számítson ma",
+    "items": [
+      "A CTO-t Ön hozza létre és írja le, az első munkafolyamatot pedig egy adminisztrátor állítja be. Szánjon egy délutánt az első projektre, és egyetlen kis hibával kezdjen.",
+      "A sablon a jóváhagyással ér véget. Adjon hozzá lépést, ha a munkafolyamatnak a jegyet egy másik oszlopba is át kell vinnie.",
+      "Egy felszabaduló gép nem vesz fel magától újabb várakozó jegyet. A CTO akkor indítja el, amikor legközelebb ránéz.",
+      "Az ügynökök továbbra is hibáznak. A jó ellenőrzések, a független átnézés és az Ön jóváhagyása azért vannak, hogy ezeket az ügyfelei előtt kiszűrjék."
+    ]
+  },
+  "start": {
+    "title": "Építsen sajátot",
+    "text": "A <guide>Software Factory útmutató</guide> sorrendben tartalmazza az összes képernyőt és gombot. Ha az egyes részeket külön szeretné olvasni, nézze meg a <boards>táblákat és ellenőrzéseket</boards>, a <dev>Devet</dev>, az <automations>triggereket</automations> és a <computers>Nessie Computert</computers>.",
+    "cta": "Meghívó kérése"
+  }
+}

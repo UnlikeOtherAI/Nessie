@@ -212,6 +212,16 @@
       "title": "Softwareontwikkeling met een CTO-agent en je eigen computers",
       "summary": "Een agent schrijft de tickets en ontwikkelt ze op je eigen machines via T3 Code of Nessie Computer, en Dev volgt elk ticket, met die op jou wachten eerst."
     },
+    "softwareFactory": {
+      "navLabel": "Softwarefabriek",
+      "title": "Hoe een softwarefabriek werkt",
+      "summary": "Zet een project zo op dat een ticket wordt geschreven, gebouwd, gereviewd, getest en op de live-site gecontroleerd, met jou aan het roer voor de beslissingen. Een stap-voor-stap rondleiding van een leeg project tot een afgeronde release."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Softwarefabriek",
+      "title": "Een softwarefabriek instellen",
+      "summary": "Koppel een project, tickets, een workflow, agents, modellen en computers, zodat een ticket van toewijzing tot een gecontroleerde release gaat, en jij onderweg goedkeurt."
+    },
     "developmentGuide": {
       "navLabel": "Ontwikkeling",
       "title": "Ontwikkeling",
@@ -281,11 +291,6 @@
       "navLabel": "Klantenservice",
       "title": "Klantenservice die antwoordt vanuit wat je weet",
       "summary": "Elk klantkanaal in één inbox. Een agent antwoordt vanuit de documenten die je hebt gekozen, in de taal van de klant, en draagt het gesprek over aan een persoon als hij het niet zeker weet."
-    },
-    "teamFinance": {
-      "navLabel": "Teamfinanciën",
-      "title": "Houd de boeken van je team bij met Nessie Financiën",
-      "summary": "Zie wat een klant nog verschuldigd is, vind het bonnetje achter een uitgave en stem de boeken af op een bankafschrift."
     },
     "inboxGuide": {
       "navLabel": "Postvak IN",

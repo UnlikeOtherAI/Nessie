@@ -65,6 +65,9 @@
         "development": {
           "label": "Softwareontwikkeling"
         },
+        "softwareFactory": {
+          "label": "Softwarefabriek"
+        },
         "projectManagement": {
           "label": "Projectmanagement"
         },
@@ -144,6 +147,7 @@
       "sales": "Verkoopafdeling",
       "crm": "CRM en klantkanalen",
       "development": "Softwareontwikkeling",
+      "softwareFactory": "Softwarefabriek",
       "projectManagement": "Projectmanagement",
       "localAi": "Eigen AI-modellen",
       "marketing": "Social media en campagnes",
@@ -203,5 +207,6 @@
     "title": "Die pagina staat hier niet.",
     "lede": "Het adres is misschien veranderd, of heeft nooit bestaan. Dit zijn de pagina’s die wel bestaan.",
     "home": "De startpagina"
-  }
+  },
+  "softwareFactoryLink": "Dit is een onderdeel van een <factory>softwarefabriek</factory>, waarin projecten, tickets, workflows, agents, modellen en computers samenwerken."
 }

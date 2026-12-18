@@ -212,6 +212,16 @@
       "title": "Vývoj softwaru s agentem CTO a vlastními počítači",
       "summary": "Agent připraví úkoly a vyvíjí je na vašich vlastních strojích přes T3 Code nebo Nessie Computer a sekce Vývoj sleduje každý úkol, jako první ty, které čekají na vás."
     },
+    "softwareFactory": {
+      "navLabel": "Softwarová dílna",
+      "title": "Jak softwarová dílna funguje",
+      "summary": "Nastavte projekt tak, aby se tiket napsal, sestavil, zkontroloval, otestoval a ověřil na živém webu, přičemž rozhodnutí děláte vy. Krok za krokem od prázdného projektu až po hotové vydání."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Softwarová dílna",
+      "title": "Nastavení softwarové dílny",
+      "summary": "Připojte projekt, tikety, pracovní postup, agenty, modely a počítače tak, aby tiket prošel od zadání až po ověřené vydání a vy ho po cestě schvalujete."
+    },
     "developmentGuide": {
       "navLabel": "Vývoj",
       "title": "Vývoj",

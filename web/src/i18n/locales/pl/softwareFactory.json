@@ -1,0 +1,155 @@
+{
+  "intro": [
+    "W poniedziałek ktoś zgłasza błąd. We wtorek ktoś pisze zgłoszenie, w czwartek programista się za nie bierze, przegląd czeka do następnego tygodnia, a potem nikt nie otwiera działającej strony, żeby sprawdzić, czy poprawka dotarła. Kod powstał w godzinę. Reszta to czekanie i przekazywanie pracy dalej.",
+    "Fabryka oprogramowania w Nessie ustawia całą tę drogę jednorazowo. Piszesz zgłoszenie i mówisz, po czym poznasz, że jest gotowe. Agenci piszą zmianę na komputerach należących do twojego zespołu, budują ją, przeglądają, testują i wracają do ciebie po decyzje, które należą do ciebie. Ta strona pokazuje, jak taką fabrykę złożyć, od pustego projektu do sprawdzonego wydania."
+  ],
+  "figures": {
+    "fit": {
+      "alt": "Diagram: Ty, u góry, ze strzałką w dół do Zgłoszeń. Projekt prowadzi do Zgłoszeń, Zgłoszenia do Przepływu pracy, a Przepływ pracy do Agentów. Agenci i Modele prowadzą do Komputerów, a z Komputerów strzałka wraca w górę do Zgłoszeń.",
+      "caption": "Sześć części fabryki oprogramowania. Wyniki zawsze wracają do zgłoszenia."
+    },
+    "loop": {
+      "alt": "Diagram: ścieżka ośmiu ponumerowanych kroków: Zgłoszenie, Wyzwalacz, Pisanie, Budowanie, Przegląd, Testy, Zatwierdzenie i Kontrola na żywo, kończąca się na Gotowe. Osobna strzałka oznaczona Poprawka wraca od Przeglądu do Pisania.",
+      "caption": "Jedno zgłoszenie od początku do końca. Nieudane kontrole wracają do autora zmiany."
+    },
+    "control": {
+      "alt": "Diagram: Ty decydujesz, potem Komputery, potem Modele, połączone strzałkami. Przerywana linia ze znakiem zapytania prowadzi od Modeli z powrotem do Ty decydujesz.",
+      "caption": "Ty ustalasz granice. Agenci wybierają komputer i model w ich ramach i pytają cię, gdy decyzja należy do ciebie."
+    },
+    "ticket": {
+      "alt": "Otwarte zgłoszenie w Nessie: Przyspiesz finalizację zamówienia przy dużych koszykach. Pod opisem są cztery sprawdzenia, pierwsze zaznaczone. Priorytet to Wysoki, a zgłoszenie jest w kolumnie W toku.",
+      "caption": "Zgłoszenie, nad którym fabryka może pracować: jedna zmiana, jasne ograniczenie i sprawdzenia, które każdy może zweryfikować."
+    },
+    "designer": {
+      "alt": "Projektant przepływów pracy z szablonem CTO Software Factory: Przypisane do CTO prowadzi do sesji Autora, potem do Przeglądu, Pull requesta i CI, a obok siebie stoją Tester, krok Czy kontrole przeszły?, kontrola stagingu, Przegląd przez człowieka i Gotowe. Przerywane linie wracają do autora.",
+      "caption": "Szablon CTO Software Factory w projektancie przepływów pracy. Przerywane linie to droga powrotu przy poprawkach."
+    },
+    "work": {
+      "alt": "Strona Praca w Dev: lista zgłoszeń z ich etapem, agentem i sesjami nad nimi pracującymi, maszyną i pull requestem. Zgłoszenia na górze czekają na ciebie.",
+      "caption": "Dev → Praca. Zgłoszenia czekające na twoją odpowiedź są na górze."
+    },
+    "models": {
+      "alt": "Preferencje modeli w Dev: modele dostępne na podłączonych komputerach oraz tabela priorytetów, która przydziela każdemu rodzajowi pracy model, poziom wysiłku i notatkę.",
+      "caption": "Dev → Preferencje modeli. Każdy rodzaj pracy ma własny model i poziom wysiłku."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projekt.</strong> Zgłoszenia, dokumenty, rozmowy i repozytorium jednego produktu.",
+    "<strong>Zgłoszenia.</strong> Co zbudować oraz sprawdzenia, które mówią, kiedy to jest gotowe.",
+    "<strong>Przepływ pracy.</strong> Kolejność pracy: co ją uruchamia, kto ją sprawdza i gdzie zatrzymuje się na twoją decyzję.",
+    "<strong>Agenci.</strong> CTO, który prowadzi zgłoszenie, i sesje programistyczne, które uruchamia.",
+    "<strong>Modele.</strong> Który model wykonuje jaki rodzaj pracy i ile wysiłku w nią wkłada.",
+    "<strong>Komputery.</strong> Komputery Mac, PC i maszyny z Linuksem, na których kod jest pisany i budowany."
+  ],
+  "what": {
+    "title": "Kto co robi",
+    "items": [
+      "<strong>Ty</strong> decydujesz, co zostanie zbudowane, zatwierdzasz wynik i odpowiadasz na prośby o uprawnienia. Każdą z tych czynności możesz wstrzymać.",
+      "<strong>CTO</strong> to agent, którego tworzysz. Zamienia plan w zgłoszenia, wybiera komputer i model dla każdego z nich i prowadzi zgłoszenie do końca.",
+      "<strong>Sesje autora, recenzenta i testera</strong> to agenci programistyczni, tacy jak Claude Code lub Codex, uruchamiani przez CTO. Każdy ma jedno zadanie. Recenzent pracuje we własnej kopii kodu i można wymagać, aby używał modeli z innej rodziny niż autor.",
+      "<strong>Przepływ pracy</strong> pilnuje kolejności. Decyduje, co może się wydarzyć dalej, na podstawie zapisanych wyników, więc sam komunikat agenta „gotowe” nie wystarcza."
+    ]
+  },
+  "project": {
+    "title": "1. Skonfiguruj projekt",
+    "text": [
+      "Zacznij od jednego produktu i jednego repozytorium. Projekt należy do jednego zespołu, a inne zespoły go nie widzą. Wszystko, czego potrzebuje fabryka, jest z nim powiązane."
+    ],
+    "steps": [
+      "<strong>Utwórz projekt i jego tablicę.</strong> Nowy projekt ma kolumny Do zrobienia, W toku, Przegląd i Gotowe. Dodaj kolumnę Zablokowane albo Testowanie tylko wtedy, gdy ktoś będzie do niej zaglądał.",
+      "<strong>Połącz repozytorium.</strong> Połącz GitHub z tablicą, aby sprowadzić jego problemy. Potem skonfiguruj webhook pull requestów dla GitHub lub Forgejo, aby nowe commity, przeglądy i nieudane kontrole trafiały do sesji, która napisała kod.",
+      "<strong>Utwórz CTO i dodaj go do kanału projektu.</strong> Opisz zadanie prostymi słowami Agent Designerowi. Zespół może wtedy czytać, co robi CTO, i rozmawiać z nim w tym kanale.",
+      "<strong>Połącz śledzenie błędów.</strong> Webhook Sentry zakłada dla każdego nowego problemu zgłoszenie typu Błąd w epiku wybranym dla tej aplikacji. Kolejne zdarzenia z tego samego problemu nie tworzą kolejnego zgłoszenia.",
+      "<strong>Podaj adres działającej strony.</strong> W ustawieniach projektu, w sekcji Weryfikacja na żywo, Nessie dowiaduje się, gdzie sprawdzać, czy zmiana została rzeczywiście wydana."
+    ]
+  },
+  "tickets": {
+    "title": "2. Pisz zgłoszenia, które da się zakończyć",
+    "text": [
+      "Agenci robią to, co mówi zgłoszenie. Niejasne zgłoszenie daje pewną siebie odpowiedź na złe pytanie, dlatego o jakości decyduje się w dużej mierze tutaj. Napisz je samodzielnie albo daj CTO plan i popraw to, co zaproponuje."
+    ],
+    "items": [
+      "<strong>Jedna zmiana w zgłoszeniu.</strong> Napisz, co ma być inaczej po zmianie i czego nie ruszać. „Zachowaj koszyk, gdy płatność zostanie odrzucona. Nie zmieniaj dostawcy płatności.”",
+      "<strong>Sprawdzenia.</strong> To one rozstrzygają, czy zmiana się udała: „Po odrzuconej płatności pozycje i ich ilości nadal są w koszyku.” Opisz, co zobaczy człowiek, i niech każde sprawdzenie dotyczy jednej rzeczy.",
+      "<strong>Priorytet i epik.</strong> Ustaw priorytet i zgrupuj większą pracę w epik, aby śledzić ją jako całość.",
+      "<strong>Zależności.</strong> Jeśli API musi być gotowe przed aplikacją, napisz to w planie zgłoszenia. Druga gałąź czeka, aż pierwsza zostanie ukończona, zatwierdzona, scalona lub wdrożona, zależnie od tego, co wybierzesz.",
+      "<strong>Osoba przypisana.</strong> Przypisanie zgłoszenia CTO uruchamia pracę. Do tego czasu jest tylko planem."
+    ],
+    "after": [
+      "Sprawdzenia pełnią dwie role. Tester ocenia według nich pracę, a one same trzymają zgłoszenie otwarte: przepływ pracy nie może przenieść zgłoszenia do Gotowe, dopóki jakieś sprawdzenie jest niezaznaczone, chyba że ktoś zezwolił na to w tym kroku i podał powód, który Nessie zapisuje w zgłoszeniu. Sprawdzenia kontrolujące działającą stronę trzymają zgłoszenie poza Gotowe dla wszystkich."
+    ]
+  },
+  "workflow": {
+    "title": "3. Narysuj przepływ pracy",
+    "text": [
+      "Przepływ pracy to diagram, który można czytać i zmieniać. Otwórz go z <strong>Dev → Praca → Przepływy pracy</strong> i wybierz szablon <strong>CTO Software Factory</strong>. Tak wygląda droga zgłoszenia."
+    ],
+    "legend": [
+      "<strong>Zgłoszenie.</strong> Opis, sprawdzenia i zależności są odczytywane, gdy zaczyna się praca.",
+      "<strong>Wyzwalacz.</strong> Tutaj to zgłoszenie przypisane CTO. Inne przepływy mogą startować z nowego zgłoszenia, kolumny, zdarzenia pull requesta, alertu o błędzie, harmonogramu albo przycisku.",
+      "<strong>Pisanie.</strong> CTO uruchamia sesję programistyczną na odpowiednim komputerze. Pracuje ona w swoim worktree, czyli osobnej kopii repozytorium na własnej gałęzi, więc dwa zgłoszenia nigdy nie edytują tych samych plików na dysku.",
+      "<strong>Budowanie.</strong> Zmiana jest publikowana jako pull request i uruchamiają się jego kontrole. Jeśli twój zespół używa Builderelli, budowanie i testy działają na twojej własnej flocie maszyn, a wyniki są powiązane ze zgłoszeniem.",
+      "<strong>Przegląd.</strong> Druga sesja czyta dokładnie tę wersję, która została opublikowana. Szablon wymaga modelu z innej rodziny niż model autora, ponieważ model ma skłonność do przeoczania własnych błędów.",
+      "<strong>Testy.</strong> Trzecia sesja sprawdza na tej samej wersji sprawdzenia zgłoszenia.",
+      "<strong>Zatwierdzenie.</strong> Gdy na stagingu działa ta wersja, Nessie prosi cię o jej zatwierdzenie albo o zmiany. Prośba trafia do twojej prywatnej rozmowy z asystentem.",
+      "<strong>Kontrola na żywo.</strong> Po wydaniu Nessie porównuje wersję na działającej stronie z tą, która została scalona, i uruchamia sprawdzenia dla działającej strony."
+    ],
+    "after": [
+      "Gdy kontrola się nie powiedzie, zgłoszenie wraca do tego samego autora z ustaleniami, najwyżej trzy razy. Potem się zatrzymuje i pyta ciebie. Nowy commit unieważnia wcześniejsze zatwierdzenia, bo dotyczyły innej wersji.",
+      "Długie sesje też są obserwowane. <strong>Delivery Manager</strong> z szablonu co 15 minut sprawdza ostatnie kroki sesji autora. Jeśli sesja stanęła, kręci się w kółko albo zeszła z zadania, CTO dostaje o tym informację. Ten obserwator nie może niczego zatwierdzić ani scalić.",
+      "Nie musisz przechodzić całej ścieżki. <strong>Quick Bugfix</strong> pomija testera i staging, a <strong>Crash Triage & Proactive Fix</strong> startuje od alertu o błędzie i sam otwiera zgłoszenie."
+    ]
+  },
+  "computers": {
+    "title": "4. Wybierz komputery i modele",
+    "text": [
+      "Praca odbywa się na maszynach, nad którymi masz kontrolę. Zainstaluj na każdej z nich <strong>Nessie Computer</strong>, małą aplikację na Maca, Windows i Linuksa, i połącz ją z zespołem. Sama nawiązuje połączenie z Nessie, więc nie musisz niczego otwierać w swojej sieci. To aplikacja dla komputera osoby lub zespołu. Uruchomienie całej platformy Nessie na własnej infrastrukturze to osobna usługa dla dużych firm."
+    ],
+    "legend": [
+      "<strong>Ty decydujesz.</strong> Ustawiasz godziny pracy maszyny, ile sesji działa naraz, z jakich folderów i programów może korzystać oraz którzy agenci mogą z niej korzystać. <strong>Wstrzymaj całą pracę</strong> zatrzymuje maszynę od razu.",
+      "<strong>Komputery.</strong> Maszyna zespołu jest przeznaczona na zgłoszenia zespołu. Twój własny komputer jest prywatny, dopóki go nie udostępnisz, i przyjmuje zgłoszenia zespołu tylko dopóki go użyczasz. Jeśli zgłoszenie wymaga Maca, możesz to zaznaczyć w zgłoszeniu.",
+      "<strong>Modele.</strong> Zespół porządkuje swoje modele według rodzaju pracy, na przykład mocny do architektury, szybki do drobnych zadań i inny do przeglądu, każdy z własnym poziomem wysiłku. Agenci wybierają spośród tego, co naprawdę oferują podłączone komputery."
+    ],
+    "after": [
+      "Sesje programistyczne działają w T3 Code, aplikacji open source, z której korzysta już wielu programistów, albo w samym Nessie Computer. Korzystają z kont programistycznych zalogowanych na tej maszynie. Każdą sesję widzisz w Dev i możesz na nią odpowiedzieć przy biurku albo w telefonie."
+    ]
+  },
+  "example": {
+    "title": "Jedno zgłoszenie, od początku do końca",
+    "text": [
+      "Tak łączą się części przy typowym błędzie: ponowienie odrzuconej płatności opróżnia koszyk."
+    ],
+    "steps": [
+      "Sentry zgłasza błąd, a on pojawia się na tablicy jako zgłoszenie typu Błąd. Dodajesz trzy sprawdzenia i przypisujesz zgłoszenie CTO.",
+      "CTO stwierdza, że biurowy Mac jest zajęty, a maszyna z Linuksem ma wolne miejsce. Uruchamia tam sesję autora na nowej gałęzi.",
+      "Autor naprawia błąd i dodaje test. Pull request się otwiera, a jego kontrole przechodzą.",
+      "Recenzent, działający na innym modelu, stwierdza, że odświeżenie strony nadal opróżnia koszyk. Ustalenie wraca do autora.",
+      "Druga wersja przechodzi przegląd, a tester przechodzi na niej przez sprawdzenia. Na stagingu działa ta wersja.",
+      "Otwierasz staging, wypróbowujesz zmianę i naciskasz <strong>Zatwierdź</strong>. Pull request zostaje scalony według reguł twojego repozytorium.",
+      "Działająca strona zgłasza nową wersję i sprawdzenie dla działającej strony przechodzi. Zgłoszenie przechodzi do Gotowe, z całą historią."
+    ]
+  },
+  "control": {
+    "title": "Gdzie zachowujesz kontrolę",
+    "items": [
+      "<strong>Nic nie startuje przypadkiem.</strong> Opublikowanie przepływu pracy niczego nie uruchamia. Uruchomienia, które startują same, wymagają autoryzacji osoby, używają jej dostępu i zatrzymują się, gdy autoryzacja zostanie cofnięta.",
+      "<strong>Uprawnienia trafiają do ciebie.</strong> Gdy sesja chce uruchomić coś, na co nie ma zgody, albo potrzebuje klucza, pyta właściciela komputera. Agenci nie zatwierdzają własnych próśb.",
+      "<strong>Możesz wstrzymać scalenie.</strong> Dodaj do zgłoszenia komentarz „Hold merge”, a zostanie ono poza Gotowe, dopóki go nie zwolnisz.",
+      "<strong>Możesz to zatrzymać.</strong> Wstrzymaj przebieg, wstrzymaj maszynę albo przypisz zgłoszenie sobie. Kod zostaje na swojej gałęzi."
+    ]
+  },
+  "today": {
+    "title": "Czego się spodziewać dziś",
+    "items": [
+      "CTO tworzysz i opisujesz samodzielnie, a administrator konfiguruje pierwszy przepływ pracy. Zaplanuj popołudnie na pierwszy projekt i zacznij od jednego małego błędu.",
+      "Szablon kończy się po twoim zatwierdzeniu. Dodaj krok, jeśli przepływ pracy ma też przenosić zgłoszenie do innej kolumny.",
+      "Maszyna, która się zwolni, nie pobiera automatycznie następnego czekającego zgłoszenia. CTO uruchamia je, gdy następnym razem zajrzy.",
+      "Agenci nadal popełniają błędy. Dobre sprawdzenia, niezależny przegląd i twoje zatwierdzenie mają je wychwycić, zanim zrobią to klienci."
+    ]
+  },
+  "start": {
+    "title": "Zbuduj własną",
+    "text": "<guide>Przewodnik po fabryce oprogramowania</guide> opisuje po kolei każdy ekran i przycisk. Jeśli chcesz poznać poszczególne części, przeczytaj o <boards>tablicach i sprawdzeniach</boards>, o <dev>Dev</dev>, o <automations>wyzwalaczach</automations> i o <computers>Nessie Computer</computers>.",
+    "cta": "Poproś o zaproszenie"
+  }
+}

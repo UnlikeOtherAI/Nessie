@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "Arbetsflödesdesignern med steget Granska valt. Dess namn, instruktioner, scenarier, modell och ansträngning finns i en panel till höger om arbetsytan.",
+      "caption": "Välj ett steg för att öppna dess inställningar bredvid arbetsytan."
+    },
+    "approval": {
+      "alt": "En arbetsflödeskörning som väntar. Ovanför arbetsytan finns Stäng körning, Pausa, Återuppta och Avbryt körning, och sedan frågan Godkänn den här versionen? med knapparna Godkänn och Begär ändringar.",
+      "caption": "En körning som väntar på ditt beslut."
+    },
+    "dependencies": {
+      "alt": "Fliken Ärendeberoenden med tre arbetsenheter. Enheten för admin-grenen är vald, och panelen till höger visar att den väntar på att API-grenen ska slås ihop.",
+      "caption": "Admin-grenen väntar tills API-grenen är sammanslagen. Den tredje enheten väntar på ingenting."
+    }
+  },
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "En mjukvarufabrik är ett projekt som är uppsatt så att ett ärende kan gå från en idé till en kontrollerad release utan att någon måste föra vidare det. Ett arbetsflöde startar arbetet, kodsessioner på dina datorer skriver, granskar och testar det, och du bestämmer vid de punkter du valt.",
+      "Den här guiden sätter upp en från början. Varje del har också en egen guide, länkad där du behöver den. För idén bakom den och ett genomarbetat exempel, läs <article>Så fungerar en mjukvarufabrik</article>."
+    ]
+  },
+  "where": {
+    "title": "Var du hittar det",
+    "items": [
+      "<strong>Arbetsflöden:</strong> <strong>Dev</strong> → <strong>Arbete</strong> → <strong>Arbetsflöden</strong>, eller <strong>Arbetsflöden</strong> på sidan Agenter. Den har två flikar, <strong>Team och beslut</strong> och <strong>Ärendeberoenden</strong>.",
+      "<strong>Ett ärendes plan:</strong> öppna ärendet och välj <strong>Ärendeberoenden</strong>.",
+      "<strong>Pågående arbete:</strong> <strong>Dev</strong> → <strong>Arbete</strong>.",
+      "<strong>Datorer och modeller:</strong> <strong>Dev</strong> → <strong>Maskiner</strong> och <strong>Dev</strong> → <strong>Modellinställningar</strong>.",
+      "<strong>Livekontroller:</strong> projektets <strong>Inställningar</strong> → <strong>Livekontroll</strong>."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "Du behöver vara ägare eller administratör i teamet för att skapa och publicera arbetsflöden. Andra medlemmar kan se planen för ett ärende, men inte ändra den.",
+      "Du behöver minst en Mac-, Windows- eller Linux-dator med <strong>Nessie Computer</strong> installerat, anslutet till teamet och redo för kodsessioner. Se <setup>Konfigurera Nessie Computer</setup>.",
+      "Förrådet måste vara klonat på den datorn, och en kodagent som Claude Code eller Codex måste vara inloggad där.",
+      "För oberoende granskning behöver du modeller från två olika familjer, till exempel Claude och GPT."
+    ]
+  },
+  "project": {
+    "title": "Sätt upp projektet",
+    "steps": [
+      "Skapa ett projekt för produkten under <strong>Projekt</strong>. Det hör till teamet du har valt; andra team ser det inte. Se <projects>Projekt</projects>.",
+      "Kontrollera tavlans kolumner. Standardkolumnerna, Att göra, Pågår, Granskning och Klar, räcker för att börja. Se <boards>Tavlor och ärenden</boards>.",
+      "Skapa en agent som leder arbetet. Guiden kallar den CTO:n, men du kan ge den vilket namn du vill. Beskriv uppdraget för Agentdesignern och lägg sedan till agenten i projektet och dess kanal. Se <development>Mjukvaruutveckling</development>.",
+      "Låt CTO:n använda datorn: öppna <strong>Admin</strong> → <strong>Datorer</strong>, välj datorn och lägg till agenten under <strong>Agenter</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Koppla förrådet",
+    "text": [
+      "Med en webhook för förrådet når nya commits, granskningar, kommentarer och misslyckade kontroller på en pull request sessionen som skrev den. Utan den hittar CTO:n dem bara nästa gång den tittar."
+    ],
+    "steps": [
+      "Öppna CTO:ns sida → <strong>Trigger</strong> → <strong>Lägg till en trigger själv</strong> och välj <strong>Webhook</strong>.",
+      "Under <strong>Webhook-källa</strong> väljer du <strong>GitHub / Forgejo</strong> och sedan projektets kanal. Starta <strong>Lokala appar</strong> på den Nessie Computer som har åtkomst till förrådet.",
+      "CTO:n svarar i kanalen. Svara med förrådet, en öppen pull request att testa med och dess ärende. Nessie ställer in webhooken via den datorn och testar den.",
+      "Öppna triggern och återuppta den när testet har gått igenom."
+    ],
+    "after": [
+      "Alla steg, och vad du gör om testet misslyckas, finns under <webhook>GitHub / Forgejo</webhook>. För att hämta in ärenden som redan finns på GitHub kopplar du förrådet till tavlan också; se <sources>Anslutna källor till tavlor</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Koppla felövervakning",
+    "steps": [
+      "Skapa en epic på tavlan för varje app du bevakar, till exempel ”Buggar: webbplatsen”.",
+      "På agenten som sköter felen lägger du till en <strong>Webhook</strong>-trigger och väljer <strong>Sentry</strong> under <strong>Webhook-källa</strong>.",
+      "Välj projektet, tavlan och ärendetypen Bugg. Under <strong>Dirigera Sentry-projekt till epics</strong> ger du varje Sentry-projekt sin epic.",
+      "Skapa en intern integration i Sentry, klistra in dess klienthemlighet i Nessie, tryck på <strong>Skapa trigger</strong> och kopiera <strong>Webhook-URL:en</strong> tillbaka till Sentry."
+    ],
+    "after": [
+      "Varje nytt problem blir ett buggärende, och fler händelser från samma problem skapar inget nytt ärende. Om ett fel kommer tillbaka efter att det åtgärdats tittar agenten på det igen, högst en gång per dag. Alla steg finns under <sentry>Gör om Sentry-problem till buggärenden</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Konfigurera livekontroller",
+    "text": [
+      "Livekontroller bekräftar att en sammanslagen ändring fungerar på den riktiga webbplatsen. De är valfria, och du kan lägga till dem senare."
+    ],
+    "steps": [
+      "Öppna projektets <strong>Inställningar</strong> → <strong>Livekontroll</strong>.",
+      "Under <strong>Publicerad webbplats</strong> anger du adressen till den publicerade webbplatsen och var den visar vilken version den kör.",
+      "Om en kontroll ska skapa något väljer du ett testprojekt och en testtavla, så att den aldrig rör riktigt arbete."
+    ]
+  },
+  "tickets": {
+    "title": "Skriv ett ärende",
+    "steps": [
+      "Skapa ett ärende med en enda ändring. Skriv i beskrivningen vad som ska vara annorlunda och vad som måste vara kvar.",
+      "Öppna ärendet och lägg till <strong>Kontroller</strong>: ett resultat per rad som en person kan pröva, till exempel ”Varukorgen innehåller fortfarande alla varor efter en nekad betalning”.",
+      "För en kontroll av den publicerade webbplatsen väljer du hur den prövas: ett HTTPS-svar, skapande och arkivering av ett testärende, eller ett flöde som testaren utför och antecknar. <strong>Checklista</strong> är en vanlig kontroll som någon bockar av.",
+      "Ange prioriteten och, för större arbete, epicen.",
+      "Om endast en viss typ av dator duger, öppnar du <strong>Var det körs</strong> på ärendet i Dev och väljer en plattform eller en enskild maskin."
+    ]
+  },
+  "dependencies": {
+    "title": "Dela upp ett ärende som måste landa i ordning",
+    "text": [
+      "Använd detta när ett ärende behöver flera grenar, till exempel en API-ändring först och appen sedan."
+    ],
+    "steps": [
+      "Öppna ärendet, välj <strong>Ärendeberoenden</strong> och sedan <strong>Arbetsenheter</strong>.",
+      "Lägg till en <strong>Arbetsenhet</strong> för varje gren och fyll i dess förråd och gren.",
+      "Välj enheten som måste vänta. Under <strong>Väntar på</strong> väljer du enheten som kommer först och hur långt den måste ha kommit: <strong>Slutförd</strong>, <strong>Godkänd</strong>, <strong>Sammanslagen</strong> eller <strong>Driftsatt</strong>.",
+      "Välj <strong>Spara</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Konfigurera arbetsflödet",
+    "steps": [
+      "Öppna <strong>Dev</strong> → <strong>Arbete</strong> → <strong>Arbetsflöden</strong> och välj en mall. <strong>CTO Software Factory</strong> har alla kontroller. <strong>Quick Bugfix</strong> är kortare. Du kan också börja från <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> eller <strong>Blank</strong>.",
+      "Välj det första steget och välj din CTO under <strong>Agent</strong>.",
+      "Välj varje kodsessionssteg och se över dess <strong>Modell</strong>, <strong>Reservmodell</strong> och <strong>Ansträngning</strong>. För granskningssteget låter du <strong>Använd en annan modellfamilj än</strong> vara satt till skrivaren.",
+      "Ge arbetsflödet ett <strong>Namn på arbetsflödet</strong> och välj <strong>Spara</strong> och sedan <strong>Publicera</strong>. Publiceringen låser den här versionen; senare ändringar blir en ny version.",
+      "Välj <strong>Installera</strong>.",
+      "Välj <strong>Godkänn obevakade körningar som mig</strong> om körningar ska starta av sig själva. De agerar då med din åtkomst. <strong>Återkalla godkännandet</strong> stoppar det.",
+      "Välj projektet, tavlan och ärendetypen som arbetsflödet är till för, och sedan <strong>Koppla arbetsflödet</strong>."
+    ],
+    "after": [
+      "Att spara eller publicera startar ingenting. Nästa matchande ärende som någon tilldelar CTO:n startar en körning."
+    ]
+  },
+  "steps": {
+    "title": "Ändra stegen",
+    "text": [
+      "Lägg till, ta bort och koppla steg på arbetsytan. Dessa är de typer du kommer att använda mest:"
+    ],
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "Det som startar en körning: manuellt, ett ärende som tilldelats eller skapats, ett ärende som flyttas till en kolumn, en händelse för en pull request, en felavisering eller ett schema. Scheman använder UTC."
+      },
+      {
+        "term": "T3-session",
+        "meaning": "En kodsession på en dator. Välj dess scenario, till exempel skrivande, granskning eller testning, och dess modeller."
+      },
+      {
+        "term": "Grind",
+        "meaning": "Går vidare bara när registrerade resultat tillåter det, till exempel när pull requestens kontroller har gått igenom."
+      },
+      {
+        "term": "Mänskligt godkännande",
+        "meaning": "Stoppar och frågar en person."
+      },
+      {
+        "term": "Tavelåtgärd",
+        "meaning": "Ändrar ärendet, till exempel flyttar det till en kolumn."
+      },
+      {
+        "term": "Meddela",
+        "meaning": "Skickar ett meddelande till projektets chatt eller till ägaren."
+      },
+      {
+        "term": "Övervaka framsteg",
+        "meaning": "Tittar till en lång session med fasta intervaller och meddelar den ansvariga agenten om den stannar eller spårar ur. Den kan inte godkänna, stoppa eller slå ihop något."
+      },
+      {
+        "term": "Håll",
+        "meaning": "Avslutar den automatiska delen och lämnar nästa beslut till en person."
+      }
+    ]
+  },
+  "done": {
+    "title": "Låt arbetsflödet flytta ärendet",
+    "text": [
+      "Mallarna avslutas när arbetet är godkänt och lämnar ärendet kvar i sin kolumn. För att arbetsflödet ska flytta det:"
+    ],
+    "steps": [
+      "Lägg till ett steg <strong>Klassificera</strong> efter godkännandet och slå på <strong>Använd tavlans kolumner i realtid</strong>. Om resultatet är oklart stannar ärendet där det är.",
+      "Lägg till ett steg <strong>Tavelåtgärd</strong> efter det och välj <strong>Flytta ärende till kolumn</strong>.",
+      "Spara och publicera den nya versionen."
+    ],
+    "after": [
+      "Flytten till Klar nekas medan ärendet har obockade kontroller, och körningen listar dem. Om du bockar i <strong>Tillåt Klar med obockade kontroller</strong> i steget måste du också fylla i <strong>Motivering att publicera på ärendet</strong>, och motiveringen visas som en kommentar. Detta gäller arbetsflöden; du kan fortfarande flytta ett ärende för hand med vanliga kontroller som är obockade. Kontroller som prövar den publicerade webbplatsen håller kvar ärendet för alla tills de går igenom."
+    ]
+  },
+  "computers": {
+    "title": "Välj datorerna",
+    "steps": [
+      "Öppna <strong>Dev</strong> → <strong>Maskiner</strong>. <strong>Teammaskiner</strong> är till för teamets ärenden. En personlig dator tar dem bara medan dess ägare lånar ut den.",
+      "Öppna en maskin och ange <strong>Sessioner samtidigt</strong> och de timmar den får arbeta. Nessie startar aldrig fler sessioner än det antalet.",
+      "För att låna ut din egen dator väljer du <strong>Låna ut till teamet</strong>. Du kan ta tillbaka den när du vill."
+    ],
+    "after": [
+      "Varje körning arbetar på sin egen gren i sitt eget Git-arbetsträd. Granskningar använder en separat kopia av exakt den commit som publicerades. Sandlådan och behörighetsinställningarna på varje dator gäller fortfarande, och dess ägare tillfrågas när en session behöver mer. Se <computers>Datorer</computers>.",
+      "Om ditt team kör <strong>Builderella</strong> kopplar du den under <strong>Byggen</strong> på sidan Maskiner. Byggen och tester körs då på maskinparken, och resultaten visas på ärendet. Utan den körs de på sessionens egen dator eller i förrådets CI."
+    ]
+  },
+  "models": {
+    "title": "Välj modellerna",
+    "steps": [
+      "Öppna <strong>Dev</strong> → <strong>Modellinställningar</strong>. <strong>Tillgängliga modeller</strong> visar vad dina anslutna datorer erbjuder.",
+      "I prioritetstabellen väljer du en modell, en typ av arbete och en ansträngning för varje rad, med första valet överst. Typerna av arbete är bland annat Standardkodning, Komplex kodning och arkitektur, Små jobb, UI-design och Granskning.",
+      "Använd <strong>Lämpar sig för</strong> för att ange när en rad gäller. Ändringar sparas när du gör dem. <strong>Förhandsgranskning av prompt</strong> visar vad agenterna får veta."
+    ],
+    "after": [
+      "Listan gäller hela teamet. En modell som valts i ett arbetsflödessteg kommer före den. Se <models>Modellinställningar</models>."
+    ]
+  },
+  "run": {
+    "title": "Kör det första ärendet",
+    "steps": [
+      "Välj en liten bugg med två eller tre kontroller och tilldela den till CTO:n.",
+      "Öppna <strong>Dev</strong> → <strong>Arbete</strong>. Ärendet visar sitt skede, datorn, sessionerna och pull requesten.",
+      "Svara på allt som är markerat som Behöver dig, till exempel en behörighetsbegäran.",
+      "När arbetet är redo för dig kommer begäran till din konversation med din assistent, med en länk till körningen. Prova ändringen i stagingmiljön och välj sedan <strong>Godkänn</strong> eller <strong>Begär ändringar</strong>."
+    ],
+    "after": [
+      "Begärda ändringar går tillbaka till samma skrivare. Efter tre omgångar utan godkänt resultat stannar körningen vid <strong>Behöver ett beslut</strong>. En ny commit rensar den tidigare granskningen och godkännandet, så du tillfrågas igen."
+    ]
+  },
+  "stop": {
+    "title": "Pausa, stoppa eller håll",
+    "items": [
+      "<strong>Pausa</strong>, <strong>Återuppta</strong> och <strong>Avbryt körning</strong> styr körningen för ett ärende. <strong>Försök misslyckade steg igen</strong> försöker igen från det ställe där det misslyckades.",
+      "Om du tilldelar ärendet till dig själv tas det ifrån CTO:n. Grenen och dess commits finns kvar.",
+      "<strong>Pausa allt arbete</strong> på en maskin stoppar varje session på den.",
+      "Kommentaren <strong>Hold merge</strong> håller ett ärende utanför Klar tills någon kommenterar <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "Agenten som leder utvecklingsarbetet. Du skapar den, och du kan ge den vilket namn som helst."
+      },
+      {
+        "term": "Kontroll (Eval)",
+        "meaning": "Ett villkor på ett ärende som visar om resultatet är rätt."
+      },
+      {
+        "term": "Arbetsflöde",
+        "meaning": "Stegen ett ärende går igenom, och vem som bestämmer vid varje steg."
+      },
+      {
+        "term": "Körning",
+        "meaning": "Ett ärendes väg genom ett arbetsflöde. Den behåller versionen den startade med, även om du publicerar en ny."
+      },
+      {
+        "term": "Skrivare, granskare och testare",
+        "meaning": "Kodsessioner med ett jobb var. Testaren får inte vara sessionen som skrev ändringen."
+      },
+      {
+        "term": "Arbetsträd",
+        "meaning": "En separat arbetskopia av ett förråd, så att flera ärenden kan hanteras samtidigt på samma dator."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Appen som kopplar en av dina egna datorer till Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "En valfri byggtjänst som sprider byggen och tester över dina egna maskiner."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Varje team har egna projekt, arbetsflöden, modellinställningar och datorer. Inget delas mellan team om inte någon delar det.",
+      "Vem som får slå ihop bestäms av ditt förråds regler och de leveransinstruktioner du ger CTO:n. Nessie går inte runt grenskyddet.",
+      "Kontrollen i stagingmiljön jämför versionen som staging rapporterar med den som godkänns. Den behöver en stagingadress i arbetsytans leveranspolicy; ta bort steget om du inte har någon stagingmiljö.",
+      "Om en livekontroll misslyckas efter en release går ärendet tillbaka till <strong>Pågår</strong> med skälet. Efter en ny release väljer du <strong>Kontrollera igen</strong>.",
+      "Arbetsflöden körs i den webbaserade Nessie-tjänsten. Du installerar bara appen Nessie Computer på dina maskiner. Att köra själva Nessie-plattformen på din egen infrastruktur är ett separat företagsavtal."
+    ]
+  }
+}

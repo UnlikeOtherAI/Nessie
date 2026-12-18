@@ -68,6 +68,9 @@
         "development": {
           "label": "Desarrollo de software"
         },
+        "softwareFactory": {
+          "label": "Fábrica de software"
+        },
         "projectManagement": {
           "label": "Gestión de proyectos"
         },
@@ -145,6 +148,7 @@
       "crm": "CRM y canales de clientes",
       "teamFinance": "Finanzas del equipo",
       "development": "Desarrollo de software",
+      "softwareFactory": "Fábrica de software",
       "projectManagement": "Gestión de proyectos",
       "localAi": "Modelos de IA propios",
       "marketing": "Redes sociales y campañas",
@@ -203,5 +207,6 @@
     "title": "Esa página no está aquí.",
     "lede": "Es posible que la dirección haya cambiado o que nunca haya existido. Estas son las páginas que sí existen.",
     "home": "La página de inicio"
-  }
+  },
+  "softwareFactoryLink": "Esta es una parte de una <factory>fábrica de software</factory>, donde los proyectos, los tickets, los flujos de trabajo, los agentes, los modelos y los ordenadores trabajan juntos."
 }

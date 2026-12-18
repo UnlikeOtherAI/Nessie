@@ -1,5 +1,6 @@
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
+import { FactoryLink } from './factory-link'
 import { GuideFigure, GuideSection } from './guide-section'
 
 // /docs/boards: a project's boards, columns, views and tickets (with their checklists and evals), ticket types
@@ -62,6 +63,7 @@ export const BoardsGuidePage = () => {
       <GuideSection copy={copy.startedWork} id="when-an-agent-starts-work" level={3} tags={tags} />
       <GuideSection copy={copy.words} id="what-the-words-mean" tags={tags} />
       <GuideSection copy={copy.good} id="good-to-know" tags={tags} />
+      <FactoryLink />
     </>
   )
 }

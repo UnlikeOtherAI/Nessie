@@ -1,0 +1,155 @@
+{
+  "intro": [
+    "Një gabim raportohet të hënën. Dikush shkruan biletën të martën, një zhvillues e merr të enjten, rishikimi pret javën e ardhshme, dhe askush nuk e hap më pas faqen live për të kontrolluar nëse ndreqja arriti. Kodi mori një orë. Pjesa tjetër ishte pritje dhe dorëzim nga njëri te tjetri.",
+    "Një fabrikë softueri në Nessie e ngre gjithë këtë rrugë vetëm një herë. Ju shkruani biletën dhe thoni si do ta dini që është e përfunduar. Agjentët shkruajnë ndryshimin në kompjuterët që zotëron ekipi juaj, e ndërtojnë, e rishikojnë, e testojnë dhe ju kthehen për vendimet që janë tuajat. Kjo faqe tregon si ta ngrini një të tillë, nga një projekt bosh deri te një publikim i kontrolluar."
+  ],
+  "figures": {
+    "fit": {
+      "alt": "Diagram: Ju, lart, me një shigjetë poshtë drejt Biletave. Projekti çon te Biletat, Biletat te Rrjedha e punës dhe Rrjedha e punës te Agjentët. Agjentët dhe Modelet çojnë të dy te Kompjuterët, dhe një shigjetë shkon nga Kompjuterët përsëri lart te Biletat.",
+      "caption": "Gjashtë pjesët e një fabrike softueri. Rezultatet kthehen gjithmonë te bileta."
+    },
+    "loop": {
+      "alt": "Diagram: një rrugë me tetë hapa të numëruar, Biletë, Trigger, Shkrim, Ndërtim, Shqyrtim, Testim, Miratim dhe Kontroll live, që përfundon te E kryer. Një shigjetë e veçantë e shënuar Ndreqje kthehet nga Shqyrtimi te Shkrimi.",
+      "caption": "Një biletë nga fillimi deri në fund. Kontrollet e dështuara kthehen te shkruesi."
+    },
+    "control": {
+      "alt": "Diagram: Ju vendosni, pastaj Kompjuterët, pastaj Modelet, të lidhura me shigjeta. Një vijë me pika me shenjën e pyetjes çon nga Modelet përsëri te Ju vendosni.",
+      "caption": "Ju vendosni kufijtë. Agjentët zgjedhin një kompjuter dhe një model brenda tyre, dhe pyesin kur një vendim është i juaji."
+    },
+    "ticket": {
+      "alt": "Një biletë e hapur në Nessie, «Përshpejtoni arkëtimin për shportat e mëdha». Poshtë përshkrimit janë katër verifikime, i pari i shënuar. Prioriteti është E lartë dhe bileta është në kolonën Në punë.",
+      "caption": "Një biletë me të cilën fabrika mund të punojë: një ndryshim, një kufi i qartë dhe verifikime që çdokush mund t’i kontrollojë."
+    },
+    "designer": {
+      "alt": "Projektuesi i rrjedhës së punës me shabllonin CTO Software Factory: Caktuar te CTO çon te një seancë Shkruesi, pastaj Shqyrtim, Pull request dhe CI, dhe Testuesi krah për krah, një hap Kontrollet kaluan?, një kontroll staging, Shqyrtim njerëzor dhe E kryer. Vijat me pika kthehen te shkruesi.",
+      "caption": "Shablloni CTO Software Factory në projektuesin e rrjedhës së punës. Vijat me pika janë rruga e kthimit për riparimet."
+    },
+    "work": {
+      "alt": "Faqja Puna te Dev: një listë biletash me fazën e tyre, agjentin dhe seancat që punojnë mbi to, makinën dhe pull request-in. Biletat në krye kanë nevojë për ju.",
+      "caption": "Dev → Puna. Biletat që presin përgjigjen tuaj vijnë të parat."
+    },
+    "models": {
+      "alt": "Preferencat e modeleve në Dev: modelet e disponueshme në kompjuterët e lidhur, dhe një tabelë prioritetesh që i jep çdo lloji pune një model, një nivel përpjekjeje dhe një shënim.",
+      "caption": "Dev → Preferencat e modeleve. Çdo lloj pune merr modelin dhe përpjekjen e vet."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projekti.</strong> Biletat, dokumentet, bisedat dhe depoja për një produkt.",
+    "<strong>Biletat.</strong> Çfarë duhet ndërtuar, dhe verifikimet që thonë kur është e përfunduar.",
+    "<strong>Rrjedha e punës.</strong> Rendi i punës: çfarë e nis, kush e kontrollon dhe ku ndalon për t’ju pyetur.",
+    "<strong>Agjentët.</strong> CTO, që drejton biletën, dhe seancat e kodimit që nis.",
+    "<strong>Modelet.</strong> Cili model AI bën çdo lloj pune dhe sa përpjekje harxhon.",
+    "<strong>Kompjuterët.</strong> Mac-et, PC-të dhe makinat Linux ku shkruhet dhe ndërtohet kodi."
+  ],
+  "what": {
+    "title": "Kush bën çfarë",
+    "items": [
+      "<strong>Ju</strong> vendosni çfarë ndërtohet, miratoni rezultatin dhe u përgjigjeni kërkesave për leje. Mund të pauzoni çdo pjesë të kësaj.",
+      "<strong>CTO</strong> është një agjent që ju e krijoni. Kthen një plan në bileta, zgjedh një kompjuter dhe një model për secilën, dhe ndjek biletën deri në përfundim.",
+      "<strong>Seancat e shkruesit, rishikuesit dhe testuesit</strong> janë agjentë kodimi si Claude Code ose Codex, të nisura nga CTO. Secila ka një detyrë. Rishikuesi punon në kopjen e vet të kodit dhe mund të kërkohet të përdorë një familje modelesh ndryshe nga ajo e shkruesit.",
+      "<strong>Rrjedha e punës</strong> ruan rendin. Vendos çfarë mund të ndodhë më pas nga rezultatet e regjistruara, kështu që një agjent që thotë «u bë» nuk mjafton."
+    ]
+  },
+  "project": {
+    "title": "1. Ngrini projektin",
+    "text": [
+      "Filloni me një produkt dhe një depo. Një projekt i përket një ekipi, dhe ekipet e tjera nuk e shohin. Gjithçka që i nevojitet fabrikës varet prej tij."
+    ],
+    "steps": [
+      "<strong>Krijoni projektin dhe tabelën e tij.</strong> Një projekt i ri ka kolonat Për t’u bërë, Në punë, Shqyrtim dhe E kryer. Shtoni një kolonë E bllokuar ose Testim vetëm nëse do ta shikojë dikush.",
+      "<strong>Lidhni depon.</strong> Lidhni GitHub me tabelën për të sjellë çështjet e saj. Pastaj vendosni webhook-un e pull request-it për GitHub ose Forgejo, që commit-et e reja, rishikimet dhe kontrollet e dështuara të arrijnë te seanca që shkroi kodin.",
+      "<strong>Krijoni CTO dhe shtojeni në kanalin e projektit.</strong> Përshkruajani punën me fjalë të thjeshta Agent Designer. Ekipi mund të lexojë atëherë çfarë bën CTO dhe të flasë me të atje.",
+      "<strong>Lidhni gjurmimin e gabimeve.</strong> Një webhook i Sentry regjistron çdo çështje të re si biletë gabimi, nën epikën që keni zgjedhur për atë aplikacion. Ngjarjet e tjera nga e njëjta çështje nuk krijojnë biletë tjetër.",
+      "<strong>Shkruani adresën e faqes live.</strong> Te Verifikimi live, te cilësimet e projektit, Nessie mëson ku të kontrollojë që një ndryshim u publikua me të vërtetë."
+    ]
+  },
+  "tickets": {
+    "title": "2. Shkruani bileta që mund të përfundohen",
+    "text": [
+      "Agjentët bëjnë atë që thotë bileta. Një biletë e paqartë jep një përgjigje të sigurt për pyetjen e gabuar, kështu që shumica e cilësisë vendoset këtu. Shkruajini vetë, ose i jepni CTO një plan dhe redaktoni atë që propozon."
+    ],
+    "items": [
+      "<strong>Një ndryshim për biletë.</strong> Thoni çfarë duhet të jetë ndryshe pas ndryshimit, dhe çfarë të lihet ashtu si është. «Mbajeni shportën kur refuzohet një pagesë. Mos e ndryshoni ofruesin e pagesave.»",
+      "<strong>Verifikimet.</strong> Këto janë pikat që vendosin nëse funksionoi: «Pas një pagese të refuzuar, artikujt dhe sasitë mbeten.» Shkruani atë që do të shihte një person, me një gjë për t’u kontrolluar në çdo verifikim.",
+      "<strong>Prioriteti dhe epika.</strong> Vendosni prioritetin, dhe gruponi një punë më të madhe nën një epikë për ta ndjekur si një e tërë.",
+      "<strong>Varësitë.</strong> Nëse API duhet të hyjë para aplikacionit, thojeni në planin e biletës. Dega e dytë pret derisa e para të përfundojë, të miratohet, të bashkohet ose të vendoset, sipas zgjedhjes suaj.",
+      "<strong>Caktimi.</strong> Caktimi i biletës te CTO është ajo që nis punën. Deri atëherë është vetëm plan."
+    ],
+    "after": [
+      "Verifikimet kryejnë dy detyra. Testuesi e kontrollon punën me to, dhe ato e mbajnë biletën të hapur: një rrjedhë pune nuk mund ta zhvendosë një biletë te E kryer ndërsa një verifikim është i pashënuar, përveç nëse dikush e ka lejuar atë hap dhe ka dhënë një arsye, të cilën Nessie e publikon te bileta. Verifikimet që kontrollojnë faqen live e mbajnë biletën të hapur për të gjithë."
+    ]
+  },
+  "workflow": {
+    "title": "3. Vizatoni rrjedhën e punës",
+    "text": [
+      "Rrjedha e punës është një diagram që mund ta lexoni dhe ndryshoni. Hapeni nga <strong>Dev → Puna → Rrjedhat e punës</strong> dhe zgjidhni shabllonin <strong>CTO Software Factory</strong>. Kjo është ajo që i ndodh një bilete gjatë rrugës së saj."
+    ],
+    "legend": [
+      "<strong>Biletë.</strong> Përshkrimi, verifikimet dhe varësitë lexohen kur fillon puna.",
+      "<strong>Trigger.</strong> Këtu është një biletë e caktuar te CTO. Rrjedha të tjera mund të nisen nga një biletë e re, një kolonë, një ngjarje pull request, një alarm gabimi, një orar ose një buton.",
+      "<strong>Shkrim.</strong> CTO nis një seancë kodimi në një kompjuter të përshtatshëm. Punon në worktree-n e vet, një kopje e veçantë e depos në degën e vet, që dy biletat të mos ndryshojnë kurrë të njëjtët skedarë në disk.",
+      "<strong>Ndërtim.</strong> Ndryshimi publikohet si pull request dhe kontrollet e tij ekzekutohen. Nëse ekipi juaj përdor Builderella, ndërtimet dhe testet ekzekutohen në flotën tuaj të makinave dhe rezultatet lidhen me biletën.",
+      "<strong>Shqyrtim.</strong> Një seancë e dytë lexon saktësisht versionin që u publikua. Shablloni kërkon një model nga një familje tjetër nga ajo e shkruesit, sepse një model priret të mos i vërejë gabimet e veta.",
+      "<strong>Testim.</strong> Një seancë e tretë kontrollon verifikimet në të njëjtin version.",
+      "<strong>Miratim.</strong> Kur staging e ekzekuton atë version, ju kërkohet ta miratoni ose të kërkoni ndryshime. Kërkesa arrin te biseda juaj private me asistentin tuaj.",
+      "<strong>Kontroll live.</strong> Pasi publikohet, Nessie krahason versionin në faqen live me atë që u bashkua, dhe ekzekuton verifikimet live."
+    ],
+    "after": [
+      "Kur dështon një kontroll, bileta kthehet te i njëjti shkrues me gjetjet, deri në tre herë. Pas kësaj ndalon dhe ju pyet. Një commit i ri anulon miratimet e mëparshme, sepse u dhanë për një version tjetër.",
+      "Seancat e gjata gjithashtu vëzhgohen. <strong>Delivery Manager</strong> i shabllonit shikon hapat e fundit të seancës së shkruesit çdo 15 minuta. Nëse ka ngecur, po rrotullohet në vend ose është larguar nga detyra, CTO njoftohet. Vëzhguesi nuk mund të miratojë ose bashkojë asgjë.",
+      "Nuk keni nevojë ta përdorni gjithë rrugën. <strong>Quick Bugfix</strong> heq testuesin dhe staging, dhe <strong>Crash Triage & Proactive Fix</strong> nis nga një alarm gabimi dhe hap vetë biletën."
+    ]
+  },
+  "computers": {
+    "title": "4. Zgjidhni kompjuterët dhe modelet",
+    "text": [
+      "Puna ekzekutohet në makina që kontrolloni ju. Instaloni <strong>Nessie Computer</strong>, një aplikacion i vogël për Mac, Windows dhe Linux, në secilën dhe lidheni me ekipin tuaj. Lidhet nga jashtë me Nessie, kështu që nuk hapni asgjë në rrjetin tuaj. Ky është aplikacioni për makinën personale të një personi ose të një ekipi. Strehimi i gjithë platformës Nessie në infrastrukturën tuaj është një shërbim i veçantë për klientët e ndërmarrjeve."
+    ],
+    "legend": [
+      "<strong>Ju vendosni.</strong> Caktoni orët kur punon një makinë, sa seanca nis njëherësh, cilat dosje dhe programe mund të përdorë dhe cilët agjentë mund ta përdorin. <strong>Pauzo gjithë punën</strong> ndalon menjëherë një makinë.",
+      "<strong>Kompjuterët.</strong> Një makinë ekipi mbahet për biletat e ekipit. Kompjuteri juaj personal është privat derisa ta ndani, dhe merr bileta të ekipit vetëm kur e huazoni. Nëse një biletë kërkon Mac, mund ta thoni te bileta.",
+      "<strong>Modelet.</strong> Ekipi juaj i rendit modelet sipas llojit të punës, për shembull një model të fuqishëm për arkitekturën, një të shpejtë për punë të vogla dhe një tjetër për shqyrtim, secili me nivelin e vet të përpjekjes. Agjentët zgjedhin nga ato që ofrojnë realisht kompjuterët tuaj të lidhur."
+    ],
+    "after": [
+      "Seancat e kodimit funksionojnë në T3 Code, aplikacionin me burim të hapur që shumë zhvillues e përdorin tashmë, ose në vetë Nessie Computer. Përdorin llogaritë e agjentëve të kodimit që janë identifikuar në atë makinë. Mund ta ndiqni çdo seancë në Dev, dhe t’i përgjigjeni nga kompjuteri ose nga telefoni juaj."
+    ]
+  },
+  "example": {
+    "title": "Një biletë, nga fillimi deri në fund",
+    "text": [
+      "Ja si takohen pjesët në një gabim tipik: rifillimi i një pagese të refuzuar boshatis shportën."
+    ],
+    "steps": [
+      "Sentry raporton gabimin dhe shfaqet në tabelë si gabim. Ju shtoni tre verifikime dhe e caktoni te CTO.",
+      "CTO e gjen se Mac-u i zyrës është i mbushur dhe makina Linux ka vend. Nis shkruesin atje, në një degë të re.",
+      "Shkruesi e ndreq gabimin dhe shton një test. Pull request-i hapet dhe kontrollet e tij kalojnë.",
+      "Rishikuesi, me një model tjetër, gjen se rifreskimi i faqes ende boshatis shportën. Gjetja kthehet te shkruesi.",
+      "Versioni i dytë kalon shqyrtimin, dhe testuesi i kalon verifikimet mbi të. Staging ekzekuton atë version.",
+      "Ju hapni staging, e provoni dhe shtypni <strong>Miro</strong>. Pull request-i bashkohet sipas rregullave të depos suaj.",
+      "Faqja live raporton versionin e ri dhe verifikimi live kalon. Bileta zhvendoset te E kryer, me gjithë historikun mbi të."
+    ]
+  },
+  "control": {
+    "title": "Ku mbetet kontrolli në duart tuaja",
+    "items": [
+      "<strong>Asgjë nuk nis për gabim.</strong> Publikimi i një rrjedhe nuk nis asgjë. Ekzekutimet që nisen vetë kërkojnë autorizim nga një person, përdorin qasjen e atij personi, dhe ndalojnë nëse ajo tërhiqet.",
+      "<strong>Lejet vijnë tek ju.</strong> Kur një seancë dëshiron të ekzekutojë diçka që nuk i lejohet, ose ka nevojë për një çelës, pyet pronarin e kompjuterit. Agjentët nuk i miratojnë kërkesat e tyre.",
+      "<strong>Mund ta mbani një bashkim.</strong> Komentoni «Hold merge» te bileta dhe ajo mbetet jashtë E kryer derisa ta lëshoni.",
+      "<strong>Mund t’i ndaloni të gjitha.</strong> Pauzoni një ekzekutim, pauzoni një makinë, ose caktoni përsëri biletën tek vetja. Kodi mbetet në degën e vet."
+    ]
+  },
+  "today": {
+    "title": "Çfarë të prisni sot",
+    "items": [
+      "Ju krijoni dhe përshkruani CTO vetë, dhe një administrator ngre rrjedhën e parë të punës. Planifikoni një pasdite për projektin e parë, dhe nisni me një gabim të vogël.",
+      "Shablloni mbaron kur miratoni. Shtoni një hap nëse rrjedha duhet të zhvendosë edhe biletën te një kolonë tjetër.",
+      "Një makinë që lirohet nuk e merr vetë biletën e radhës që pret. CTO e nis atë herën tjetër që shikon.",
+      "Agjentët ende bëjnë gabime. Verifikime të mira, një shqyrtim i pavarur dhe miratimi juaj janë atje për t’i kapur para se t’i vënë re klientët tuaj."
+    ]
+  },
+  "start": {
+    "title": "Ndërtoni fabrikën tuaj",
+    "text": "<guide>Udhëzuesi i fabrikës së softuerit</guide> ka çdo ekran dhe buton radhazi. Nëse i doni pjesët një nga një, lexoni për <boards>tabelat dhe verifikimet</boards>, <dev>Dev</dev>, <automations>trigger-at</automations> dhe <computers>Nessie Computer</computers>.",
+    "cta": "Kërkoni një ftesë"
+  }
+}

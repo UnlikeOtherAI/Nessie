@@ -65,6 +65,9 @@
         "development": {
           "label": "软件开发"
         },
+        "softwareFactory": {
+          "label": "软件工厂"
+        },
         "projectManagement": {
           "label": "项目管理"
         },
@@ -144,6 +147,7 @@
       "sales": "销售部门",
       "crm": "CRM 与客户渠道",
       "development": "软件开发",
+      "softwareFactory": "软件工厂",
       "projectManagement": "项目管理",
       "localAi": "自有 AI 模型",
       "marketing": "社交媒体与营销活动",
@@ -203,5 +207,6 @@
     "title": "页面不存在。",
     "lede": "地址可能已经变更，也可能从未存在。以下是现有的页面。",
     "home": "首页"
-  }
+  },
+  "softwareFactoryLink": "这是<factory>软件工厂</factory>的一部分，项目、工单、工作流、智能体、模型和电脑在其中协同工作。"
 }

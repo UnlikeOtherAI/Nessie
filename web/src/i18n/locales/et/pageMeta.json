@@ -212,6 +212,16 @@
       "title": "Tarkvaraarendus CTO-agendi ja teie arvutitega",
       "summary": "Agent kirjutab piletid ja arendab neid sinu masinates T3 Code'i või Nessie Computeri kaudu ning Dev jälgib iga piletit, sind vajavad eespool."
     },
+    "softwareFactory": {
+      "navLabel": "Tarkvaratehas",
+      "title": "Kuidas tarkvaratehas töötab",
+      "summary": "Seadista projekt nii, et pilet kirjutatakse, ehitatakse, vaadatakse üle, testitakse ja kontrollitakse avaldatud saidil ning otsused on sinu. Samm-sammuline ülevaade tühjast projektist valmis väljalaskeni."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Tarkvaratehas",
+      "title": "Seadista tarkvaratehas",
+      "summary": "Ühenda projekt, piletid, töövoog, agendid, mudelid ja arvutid nii, et pilet liigub ideest kontrollitud väljalaskeni ja sina kinnitad teekonna käigus."
+    },
     "developmentGuide": {
       "navLabel": "Arendus",
       "title": "Arendus",

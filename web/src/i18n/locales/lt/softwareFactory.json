@@ -1,0 +1,155 @@
+{
+  "intro": [
+    "Apie klaidą pranešama pirmadienį. Kas nors užduotį parašo antradienį, kūrėjas ją pasiima ketvirtadienį, peržiūra laukia iki kitos savaitės, o paskui niekas neatidaro veikiančios svetainės patikrinti, ar pataisa pasiekė vartotojus. Kodas užtruko valandą. Visa kita buvo laukimas ir perdavimas iš rankų į rankas.",
+    "Nessie programinės įrangos gamykla visą šį kelią nustato vieną kartą. Jūs parašote užduotį ir nurodote, kaip sužinosite, kad ji atlikta. Agentai rašo pakeitimą jūsų komandai priklausančiuose kompiuteriuose, jį sukuria, peržiūri, išbando ir grįžta pas jus dėl sprendimų, kurie priklauso jums. Šis puslapis parodo, kaip gamyklą surinkti: nuo tuščio projekto iki patikrinto leidimo."
+  ],
+  "figures": {
+    "fit": {
+      "alt": "Schema: Jūs viršuje, rodyklė žemyn į Užduotis. Projektas veda į Užduotis, Užduotys – į Darbo eigą, o Darbo eiga – į Agentus. Agentai ir Modeliai abu veda į Kompiuterius, o iš Kompiuterių rodyklė grįžta aukštyn į Užduotis.",
+      "caption": "Šeši programinės įrangos gamyklos elementai. Rezultatai visada grįžta į užduotį."
+    },
+    "loop": {
+      "alt": "Schema: aštuonių sunumeruotų žingsnių kelias: Užduotis, Paleidiklis, Rašymas, Kūrimas, Peržiūra, Testavimas, Patvirtinimas ir Tiesioginis patikrinimas, baigiasi Atlikta. Atskira rodyklė su užrašu Taisymas grįžta nuo Peržiūros į Rašymą.",
+      "caption": "Viena užduotis nuo pradžios iki pabaigos. Nepavykę patikrinimai grąžinami rašytojui."
+    },
+    "control": {
+      "alt": "Schema: Jūs sprendžiate, tada Kompiuteriai, tada Modeliai, sujungti rodyklėmis. Punktyrinė linija su klaustuku veda nuo Modelių atgal į „Jūs sprendžiate“.",
+      "caption": "Ribas nustatote jūs. Agentai šiose ribose parenka kompiuterį ir modelį bei klausia jūsų, kai sprendimas priklauso jums."
+    },
+    "ticket": {
+      "alt": "Atidaryta Nessie užduotis: Pagreitinti apmokėjimą dideliuose krepšeliuose. Po aprašymu yra keturios patikros, pirmoji pažymėta. Prioritetas – Aukštas, užduotis yra stulpelyje Vykdoma.",
+      "caption": "Užduotis, su kuria gamykla gali dirbti: vienas pakeitimas, aiški riba ir patikros, kurias gali patikrinti bet kas."
+    },
+    "designer": {
+      "alt": "Darbo eigos projektuotojas su šablonu CTO Software Factory: Priskirta CTO veda į rašytojo seansą, tada į Peržiūrą, Pull request ir CI, o šalia – Testuotojas, žingsnis Ar patikrinimai praėjo?, tarpinės aplinkos patikrinimas, Žmogaus peržiūra ir Atlikta. Punktyrinės linijos grįžta į rašytoją.",
+      "caption": "Šablonas CTO Software Factory darbo eigos projektuotojuje. Punktyrinės linijos rodo kelią atgal taisymams."
+    },
+    "work": {
+      "alt": "Dev puslapis Darbas: užduočių sąrašas su jų etapu, agentu ir seansais, kurie su jomis dirba, mašina ir pull request. Viršuje esančioms užduotims reikia jūsų atsakymo.",
+      "caption": "Dev → Darbas. Pirmiausia rodomos užduotys, laukiančios jūsų atsakymo."
+    },
+    "models": {
+      "alt": "Dev skiltis Modelių nuostatos: prijungtuose kompiuteriuose prieinami modeliai ir prioritetų lentelė, kuri kiekvienam darbo tipui priskiria modelį, pastangų lygį ir pastabą.",
+      "caption": "Dev → Modelių nuostatos. Kiekvienas darbo tipas turi savo modelį ir pastangų lygį."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projektas.</strong> Vieno produkto užduotys, dokumentai, pokalbiai ir repozitorija.",
+    "<strong>Užduotys.</strong> Ką sukurti ir patikros, kurios parodo, kada tai atlikta.",
+    "<strong>Darbo eiga.</strong> Darbo tvarka: kas ją paleidžia, kas ją tikrina ir kur ji sustoja, kad paklaustų jūsų.",
+    "<strong>Agentai.</strong> CTO, kuris vadovauja užduočiai, ir kodavimo seansai, kuriuos jis paleidžia.",
+    "<strong>Modeliai.</strong> Koks DI modelis atlieka kiekvieno tipo darbą ir kiek pastangų jam skiria.",
+    "<strong>Kompiuteriai.</strong> Mac, PC ir Linux mašinos, kuriose kodas rašomas ir kuriamas."
+  ],
+  "what": {
+    "title": "Kas ką daro",
+    "items": [
+      "<strong>Jūs</strong> sprendžiate, kas bus sukurta, patvirtinate rezultatą ir atsakote į leidimų prašymus. Bet kurią šio proceso dalį galite sustabdyti.",
+      "<strong>CTO</strong> yra agentas, kurį sukuriate jūs. Jis planą paverčia užduotimis, kiekvienai parenka kompiuterį ir modelį bei seka užduotį, kol ji baigiama.",
+      "<strong>Rašytojo, peržiūrėtojo ir testuotojo seansai</strong> yra kodavimo agentai, pavyzdžiui, Claude Code ar Codex, kuriuos paleidžia CTO. Kiekvienas atlieka vieną vaidmenį. Peržiūrėtojas dirba savo kodo kopijoje, ir galima reikalauti, kad jis naudotų kitos šeimos modelius nei rašytojas.",
+      "<strong>Darbo eiga</strong> laikosi tvarkos. Ji pagal užfiksuotus rezultatus nusprendžia, kas gali vykti toliau, todėl agento pareiškimo „atlikta“ nepakanka."
+    ]
+  },
+  "project": {
+    "title": "1. Nustatykite projektą",
+    "text": [
+      "Pradėkite nuo vieno produkto ir vienos repozitorijos. Projektas priklauso vienai komandai, o kitos komandos jo nemato. Viskas, ko reikia gamyklai, prijungiama prie jo."
+    ],
+    "steps": [
+      "<strong>Sukurkite projektą ir jo lentą.</strong> Naujas projektas turi stulpelius Atlikti, Vykdoma, Peržiūra ir Atlikta. Stulpelį Užblokuota ar Testavimas pridėkite tik tada, jei kas nors į jį žiūrės.",
+      "<strong>Prijunkite repozitoriją.</strong> Prijunkite GitHub prie lentos, kad į ją patektų jo problemos. Tada nustatykite pull request webhook GitHub ar Forgejo, kad nauji commit'ai, peržiūros ir nepavykę patikrinimai pasiektų seansą, kuris parašė kodą.",
+      "<strong>Sukurkite CTO ir pridėkite jį prie projekto kanalo.</strong> Paprastais žodžiais aprašykite darbą Agentų projektuotojui. Tada komanda gali skaityti, ką daro CTO, ir ten su juo kalbėtis.",
+      "<strong>Prijunkite klaidų sekimą.</strong> Sentry webhook kiekvieną naują problemą įrašo kaip klaidos užduotį, priskirtą epui, kurį pasirinkote tai programėlei. Papildomi tos pačios problemos įvykiai nesukuria kitos užduoties.",
+      "<strong>Įveskite veikiančios svetainės adresą.</strong> Projekto nustatymuose, skiltyje Tiesioginis patikrinimas, Nessie sužino, kur žiūrėti, kai tikrina, ar pakeitimas tikrai išleistas."
+    ]
+  },
+  "tickets": {
+    "title": "2. Rašykite užduotis, kurias galima užbaigti",
+    "text": [
+      "Agentai daro tai, ką sako užduotis. Neaiški užduotis duoda įtikinamą atsakymą į netinkamą klausimą, todėl didžioji kokybės dalis nulemiama čia. Rašykite jas patys arba duokite CTO planą ir taisykite tai, ką jis parengia."
+    ],
+    "items": [
+      "<strong>Vienas pakeitimas vienoje užduotyje.</strong> Nurodykite, kas turi būti kitaip po pakeitimo ir ko nekeisti. „Išsaugokite krepšelį, kai mokėjimas atmetamas. Nekeiskite mokėjimo teikėjo.“",
+      "<strong>Patikros.</strong> Jos nusprendžia, ar pavyko: „Po atmesto mokėjimo prekės ir jų kiekiai vis dar krepšelyje.“ Rašykite tai, ką pamatytų žmogus, ir kiekvienoje patikroje tikrinkite tik vieną dalyką.",
+      "<strong>Prioritetas ir epas.</strong> Nustatykite prioritetą, o didesnį darbą sugrupuokite po epu, kad galėtumėte jį sekti kaip vieną visumą.",
+      "<strong>Priklausomybės.</strong> Jei API turi pasiekti šaką anksčiau nei programėlė, nurodykite tai užduoties plane. Antroji šaka laukia, kol pirmoji bus užbaigta, patvirtinta, sujungta arba įdiegta, kaip pasirinksite.",
+      "<strong>Vykdytojas.</strong> Darbas prasideda, kai užduotis priskiriama CTO. Iki tol tai tik planas."
+    ],
+    "after": [
+      "Patikros atlieka du darbus. Testuotojas pagal jas tikrina darbą, ir jos laiko užduotį atvirą: darbo eiga negali perkelti užduoties į Atlikta, kol kuri nors patikra nepažymėta, nebent tame žingsnyje kas nors tai leido ir nurodė priežastį, kurią Nessie paskelbia užduotyje. Patikros, tikrinančios veikiančią svetainę, užduotį laiko atvirą visiems."
+    ]
+  },
+  "workflow": {
+    "title": "3. Nubraižykite darbo eigą",
+    "text": [
+      "Darbo eiga – tai diagrama, kurią galite skaityti ir keisti. Atidarykite ją per <strong>Dev → Darbas → Darbo eigos</strong> ir pasirinkite šabloną <strong>CTO Software Factory</strong>. Štai kas nutinka užduočiai jos kelyje."
+    ],
+    "legend": [
+      "<strong>Užduotis.</strong> Aprašymas, patikros ir priklausomybės nuskaitomi, kai prasideda darbas.",
+      "<strong>Paleidiklis.</strong> Čia tai užduotis, priskirta CTO. Kitos darbo eigos gali prasidėti nuo naujos užduoties, patekimo į stulpelį, pull request įvykio, klaidos įspėjimo, tvarkaraščio ar mygtuko.",
+      "<strong>Rašymas.</strong> CTO paleidžia kodavimo seansą tinkamame kompiuteryje. Jis dirba savo worktree: atskiroje repozitorijos kopijoje savo šakoje, todėl dvi užduotys niekada nekeičia tų pačių failų diske.",
+      "<strong>Kūrimas.</strong> Pakeitimas paskelbiamas kaip pull request ir paleidžiami jo patikrinimai. Jei jūsų komanda naudoja Builderella, kūrimai ir testai vyksta jūsų pačių mašinų parke, o rezultatai susiejami su užduotimi.",
+      "<strong>Peržiūra.</strong> Antrasis seansas skaito tiksliai paskelbtą versiją. Šablone reikalaujama kitos šeimos modelio nei rašytojo, nes modelis paprastai nepastebi savo klaidų.",
+      "<strong>Testavimas.</strong> Trečiasis seansas toje pačioje versijoje tikrina darbą pagal užduoties patikras.",
+      "<strong>Patvirtinimas.</strong> Kai tarpinėje aplinkoje veikia ši versija, jūsų prašoma ją patvirtinti arba paprašyti pakeitimų. Prašymas ateina į jūsų privatų pokalbį su asistentu.",
+      "<strong>Tiesioginis patikrinimas.</strong> Kai versija išleidžiama, Nessie palygina veikiančioje svetainėje esančią versiją su sujungta ir paleidžia patikras, tikrinančias veikiančią svetainę."
+    ],
+    "after": [
+      "Kai patikrinimas nepavyksta, užduotis kartu su išvadomis grįžta pas tą patį rašytoją, ne daugiau kaip tris kartus. Po to ji sustoja ir klausia jūsų. Naujas commit'as panaikina ankstesnius patvirtinimus, nes jie buvo duoti kitai versijai.",
+      "Ilgi seansai taip pat stebimi. Šablono <strong>Delivery Manager</strong> kas 15 minučių peržiūri paskutinius rašytojo seanso žingsnius. Jei seansas sustojo, sukasi ratu arba nukrypo nuo užduoties, apie tai informuojamas CTO. Stebėtojas negali nieko patvirtinti ar sujungti.",
+      "Visu keliu eiti nebūtina. <strong>Quick Bugfix</strong> praleidžia testuotoją ir tarpinę aplinką, o <strong>Crash Triage & Proactive Fix</strong> prasideda nuo klaidos įspėjimo ir užduotį atidaro pats."
+    ]
+  },
+  "computers": {
+    "title": "4. Pasirinkite kompiuterius ir modelius",
+    "text": [
+      "Darbas vyksta jūsų valdomose mašinose. Kiekvienoje įdiekite <strong>Nessie Computer</strong> – nedidelę Mac, Windows ir Linux programą – ir prijunkite ją prie savo komandos. Ji pati jungiasi prie Nessie, todėl jūsų tinkle nieko nereikia atidaryti. Tai programa žmogaus ar komandos kompiuteriui. Visos Nessie platformos laikymas jūsų pačių infrastruktūroje yra atskira paslauga įmonių klientams."
+    ],
+    "legend": [
+      "<strong>Jūs sprendžiate.</strong> Nustatote, kiek valandų mašina dirba, kiek seansų vykdo vienu metu, kuriuos aplankus ir programas ji gali naudoti ir kurie agentai gali ja naudotis. <strong>Pristabdyti visą darbą</strong> mašiną sustabdo iš karto.",
+      "<strong>Kompiuteriai.</strong> Komandos mašina skirta komandos užduotims. Jūsų asmeninis kompiuteris yra privatus, kol jo nebendrinate, ir komandos užduotis priima tik tol, kol jį skolinate. Jei užduočiai reikia Mac, tai galite nurodyti užduotyje.",
+      "<strong>Modeliai.</strong> Jūsų komanda surikiuoja modelius pagal darbo tipą, pavyzdžiui, stiprų architektūrai, greitą smulkiems darbams ir kitą peržiūrai, kiekvieną su savo pastangų lygiu. Agentai renkasi iš to, ką iš tikrųjų siūlo jūsų prijungti kompiuteriai."
+    ],
+    "after": [
+      "Kodavimo seansai vykdomi T3 Code – atvirojo kodo programoje, kurią jau naudoja daug kūrėjų – arba pačioje Nessie Computer. Jie naudoja tame kompiuteryje prisijungtas kodavimo paskyras. Kiekvieną seansą galite stebėti skiltyje Dev ir atsakyti į jį nuo savo stalo ar telefonu."
+    ]
+  },
+  "example": {
+    "title": "Viena užduotis nuo pradžios iki pabaigos",
+    "text": [
+      "Štai kaip dalys susijungia tipiškos klaidos atveju: pakartotinis bandymas po atmesto mokėjimo ištuština krepšelį."
+    ],
+    "steps": [
+      "Sentry praneša apie klaidą, ir ji pasirodo lentoje kaip klaida. Jūs pridedate tris patikras ir užduotį priskiriate CTO.",
+      "CTO nustato, kad biuro Mac užimtas, o Linux mašinoje yra vietos. Ten jis naujoje šakoje paleidžia rašytoją.",
+      "Rašytojas ištaiso klaidą ir prideda testą. Atidaromas pull request, ir jo patikrinimai praeina.",
+      "Peržiūrėtojas, naudodamas kitą modelį, nustato, kad atnaujinus puslapį krepšelis vis tiek ištuštėja. Išvada grąžinama rašytojui.",
+      "Antroji versija peržiūrą praeina, o testuotojas joje tikrina patikras. Tarpinėje aplinkoje paleidžiama ši versija.",
+      "Atidarote tarpinę aplinką, išbandote ją ir spaudžiate <strong>Patvirtinti</strong>. Pull request sujungiamas pagal jūsų repozitorijos taisykles.",
+      "Veikianti svetainė praneša apie naują versiją, ir tiesioginė patikra praeina. Užduotis perkeliama į Atlikta, o visa istorija lieka prie jos."
+    ]
+  },
+  "control": {
+    "title": "Kur išlaikote kontrolę",
+    "items": [
+      "<strong>Niekas nevyksta atsitiktinai.</strong> Darbo eigos paskelbimas nieko nepaleidžia. Savaime prasidedantiems vykdymams reikia žmogaus autorizacijos, jie naudoja to žmogaus prieigą ir sustoja, jei ji atšaukiama.",
+      "<strong>Leidimai ateina pas jus.</strong> Kai seansas nori paleisti tai, ko jam neleidžiama, arba jam reikia rakto, jis klausia kompiuterio savininko. Agentai nepatvirtina savo pačių prašymų.",
+      "<strong>Galite sulaikyti sujungimą.</strong> Parašykite užduotyje komentarą „Hold merge“, ir ji nepateks į Atlikta, kol jos neatleisite.",
+      "<strong>Galite tai sustabdyti.</strong> Pristabdykite vykdymą, pristabdykite mašiną arba perskirkite užduotį sau. Kodas lieka savo šakoje."
+    ]
+  },
+  "today": {
+    "title": "Ko tikėtis šiandien",
+    "items": [
+      "CTO sukuriate ir aprašote patys, o pirmąją darbo eigą nustato administratorius. Pirmam projektui skirkite popietę ir pradėkite nuo vienos nedidelės klaidos.",
+      "Šablonas baigiasi, kai patvirtinate. Pridėkite žingsnį, jei darbo eiga turi užduotį perkelti ir į kitą stulpelį.",
+      "Atsilaisvinusi mašina pati nepaima kitos laukiančios užduoties. CTO ją paleidžia, kai kitą kartą pasižiūri.",
+      "Agentai vis dar klysta. Geros patikros, nepriklausoma peržiūra ir jūsų patvirtinimas yra tam, kad klaidas pagautų anksčiau nei jūsų klientai."
+    ]
+  },
+  "start": {
+    "title": "Sukurkite savo",
+    "text": "<guide>Programinės įrangos gamyklos vadove</guide> paeiliui aprašytas kiekvienas ekranas ir mygtukas. Jei norite dalis perskaityti po vieną, skaitykite apie <boards>lentas ir patikras</boards>, <dev>Dev</dev>, <automations>paleidiklius</automations> ir <computers>Nessie Computer</computers>.",
+    "cta": "Prašyti kvietimo"
+  }
+}

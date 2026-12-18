@@ -65,6 +65,9 @@
         "development": {
           "label": "Szoftverfejlesztés"
         },
+        "softwareFactory": {
+          "label": "Software Factory"
+        },
         "projectManagement": {
           "label": "Projektmenedzsment"
         },
@@ -144,6 +147,7 @@
       "sales": "Értékesítési osztály",
       "crm": "CRM és ügyfélcsatornák",
       "development": "Szoftverfejlesztés",
+      "softwareFactory": "Software Factory",
       "projectManagement": "Projektmenedzsment",
       "localAi": "Saját MI-modellek",
       "marketing": "Közösségi média és kampányok",
@@ -203,5 +207,6 @@
     "title": "Ez az oldal nincs itt.",
     "lede": "A cím megváltozhatott, vagy talán soha nem létezett. Íme az oldalak, amelyek léteznek.",
     "home": "Főoldal"
-  }
+  },
+  "softwareFactoryLink": "Ez a <factory>Software Factory</factory> egy része, ahol a projektek, jegyek, munkafolyamatok, ügynökök, modellek és gépek együtt működnek."
 }

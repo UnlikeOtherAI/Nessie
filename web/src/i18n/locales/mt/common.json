@@ -65,6 +65,9 @@
         "development": {
           "label": "Żvilupp tas-softwer"
         },
+        "softwareFactory": {
+          "label": "Software Factory"
+        },
         "projectManagement": {
           "label": "Ġestjoni tal-proġetti"
         },
@@ -144,6 +147,7 @@
       "sales": "Dipartiment tal-bejgħ",
       "crm": "CRM u kanali tal-klijenti",
       "development": "Żvilupp tas-softwer",
+      "softwareFactory": "Software Factory",
       "projectManagement": "Ġestjoni tal-proġetti",
       "localAi": "Il-mudelli tal-IA tiegħek",
       "marketing": "Midja soċjali u kampanji",
@@ -203,5 +207,6 @@
     "title": "Dik il-paġna mhix hawn.",
     "lede": "L-indirizz setgħa nbidel, jew forsi qatt ma kien eżistenti. Dawn huma l-paġni li jeżistu.",
     "home": "Il-paġna ewlenija"
-  }
+  },
+  "softwareFactoryLink": "Din hija parti minn <factory>Software Factory</factory>, fejn proġetti, biljetti, workflows, aġenti, mudelli u kompjuters jaħdmu flimkien."
 }

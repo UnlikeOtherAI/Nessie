@@ -1,0 +1,155 @@
+{
+  "intro": [
+    "Bir hata pazartesi günü bildirilir. Biri görevi salı günü yazar, bir geliştirici perşembe günü üstlenir, inceleme bir sonraki haftaya kalır ve kimse sonradan canlı siteyi açıp düzeltmenin gerçekten ulaşıp ulaşmadığına bakmaz. Kod bir saat sürdü. Geri kalanı beklemek ve işi elden ele devretmekle geçti.",
+    "Nessie’de bir Software Factory bu yolun tamamını bir kez kurar. Görevi siz yazarsınız ve bittiğini nasıl anlayacağınızı söylersiniz. Ajanlar, ekibinizin sahip olduğu bilgisayarlarda değişikliği yazar, derler, inceler, test eder ve sizin vermeniz gereken kararlar için size geri döner. Bu sayfa, boş bir projeden kontrol edilmiş bir sürüme kadar böyle bir yapının nasıl kurulacağını gösterir."
+  ],
+  "figures": {
+    "fit": {
+      "alt": "Diyagram: en üstte Siz, aşağı bir okla Görevler’e bağlısınız. Proje Görevler’e, Görevler İş akışı’na, İş akışı da Ajanlar’a bağlanır. Ajanlar ve Modeller ikisi de Bilgisayarlar’a gider; Bilgisayarlar’dan bir ok yeniden Görevler’e döner.",
+      "caption": "Bir Software Factory’nin altı parçası. Sonuçlar her zaman göreve geri döner."
+    },
+    "loop": {
+      "alt": "Diyagram: sekiz numaralı adımdan oluşan bir yol: Görev, Tetikleyici, Yazma, Derleme, İnceleme, Test, Onay ve Canlı kontrol; yol Tamamlandı’da biter. Düzeltme olarak işaretlenmiş ayrı bir ok İnceleme’den Yazma’ya geri döner.",
+      "caption": "Bir görev baştan sona. Başarısız kontroller yazana geri döner."
+    },
+    "control": {
+      "alt": "Diyagram: Siz karar verirsiniz, ardından Bilgisayarlar, ardından Modeller; oklarla birbirine bağlıdırlar. Modeller’den Siz karar verirsiniz’e dönen kesikli çizgide bir soru işareti vardır.",
+      "caption": "Sınırları siz belirlersiniz. Ajanlar bunların içinde bir bilgisayar ve model seçer; karar sizin olduğunda size sorar."
+    },
+    "ticket": {
+      "alt": "Nessie’de açık bir görev: Büyük sepetlerde ödeme adımını hızlandır. Açıklamanın altında dört kontrol var, ilki işaretli. Öncelik Yüksek ve görev Devam ediyor sütununda.",
+      "caption": "Fabrikanın üzerinde çalışabileceği bir görev: tek bir değişiklik, net bir sınır ve herkesin doğrulayabileceği kontroller."
+    },
+    "designer": {
+      "alt": "CTO Software Factory şablonuyla iş akışı tasarımcısı: CTO’ya atandı adımı bir Yazar oturumuna, ardından yan yana İnceleme, Pull request ve CI ile Tester adımlarına bağlanır; sonra “Kontroller geçti mi?” adımı, bir staging kontrolü, İnsan incelemesi ve Tamamlandı gelir. Kesikli çizgiler yazara geri döner.",
+      "caption": "İş akışı tasarımcısında CTO Software Factory şablonu. Kesikli çizgiler onarımlar için geri dönüş yoludur."
+    },
+    "work": {
+      "alt": "Dev’in Work sayfası: her biri aşamasını, üzerinde çalışan ajanı ve oturumları, makineyi ve pull request’i gösteren bir görev listesi. En üstteki görevler sizi bekliyor.",
+      "caption": "Dev → Work. Yanıtınızı bekleyen görevler önce gelir."
+    },
+    "models": {
+      "alt": "Dev’de model tercihleri: bağlı bilgisayarlarda bulunan modeller ve her iş türüne bir model, bir çaba düzeyi ve bir not veren öncelik tablosu.",
+      "caption": "Dev → Model preferences. Her iş türünün kendi modeli ve çabası vardır."
+    }
+  },
+  "fitLegend": [
+    "<strong>Proje.</strong> Bir ürüne ait görevler, belgeler, sohbetler ve depo.",
+    "<strong>Görevler.</strong> Ne yapılacağı ve işin ne zaman bittiğini söyleyen kontroller.",
+    "<strong>İş akışı.</strong> İşin sırası: işi neyin başlattığı, kimin incelediği ve sizin için nerede durduğu.",
+    "<strong>Ajanlar.</strong> Görevi yürüten CTO ve onun başlattığı kodlama oturumları.",
+    "<strong>Modeller.</strong> Her iş türünü hangi yapay zekâ modelinin yaptığı ve ne kadar çaba harcadığı.",
+    "<strong>Bilgisayarlar.</strong> Kodun yazıldığı ve derlendiği Mac, PC ve Linux makineleri."
+  ],
+  "what": {
+    "title": "Kim ne yapar",
+    "items": [
+      "<strong>Siz</strong> neyin yapılacağına karar verirsiniz, sonucu onaylarsınız ve izin isteklerini yanıtlarsınız. Bunların herhangi birini durdurabilirsiniz.",
+      "<strong>CTO</strong>, oluşturduğunuz bir ajandır. Planı görevlere böler, her biri için bir bilgisayar ve model seçer ve görev bitene kadar takip eder.",
+      "<strong>Yazar, inceleyici ve test eden oturumlar</strong>, CTO’nun başlattığı Claude Code ya da Codex gibi kodlama ajanlarıdır. Her birinin tek bir işi vardır. İnceleyici kendi kod kopyasında çalışır ve yazardan farklı bir model ailesi kullanması zorunlu tutulabilir.",
+      "<strong>İş akışı</strong> sırayı korur. Sonraki adıma, kaydedilmiş sonuçlara göre karar verir; bu yüzden bir ajanın “tamam” demesi yeterli değildir."
+    ]
+  },
+  "project": {
+    "title": "1. Projeyi kurun",
+    "text": [
+      "Bir ürün ve bir depoyla başlayın. Bir proje bir ekibe aittir ve diğer ekipler onu göremez. Fabrikanın ihtiyaç duyduğu her şey ona bağlanır."
+    ],
+    "steps": [
+      "<strong>Projeyi ve panosunu oluşturun.</strong> Yeni bir proje Yapılacak, Devam ediyor, İnceleme ve Tamamlandı sütunlarıyla gelir. Engellendi ya da Test sütununu yalnızca birisi ona bakacaksa ekleyin.",
+      "<strong>Depoyu bağlayın.</strong> GitHub’daki sorunları (issues) panoya getirmek için GitHub’ı panoya bağlayın. Sonra GitHub ya da Forgejo için pull request webhook’unu kurun; böylece yeni commit’ler, incelemeler ve başarısız kontroller kodu yazan oturuma ulaşır.",
+      "<strong>CTO’yu oluşturun ve projenin kanalına ekleyin.</strong> İşi Agent Designer’a sade sözcüklerle anlatın. Ekip, CTO’nun ne yaptığını okuyabilir ve onunla orada konuşabilir.",
+      "<strong>Hata izlemeyi bağlayın.</strong> Bir Sentry webhook’u, her yeni sorunu o uygulama için seçtiğiniz epik altında bir hata görevi olarak açar. Aynı sorundan gelen başka olaylar yeni bir görev açmaz.",
+      "<strong>Canlı sitenin adresini girin.</strong> Projenin ayarlarında Live verification altına girdiğiniz adres sayesinde Nessie, bir değişikliğin gerçekten yayımlandığını kontrol ederken nereye bakacağını öğrenir."
+    ]
+  },
+  "tickets": {
+    "title": "2. Bitirilebilecek görevler yazın",
+    "text": [
+      "Ajanlar görevde ne yazıyorsa onu yapar. Belirsiz bir görev, yanlış soruya kendinden emin bir cevap verir; bu yüzden kalitenin büyük kısmı burada belirlenir. Görevleri kendiniz yazın ya da CTO’ya bir plan verin ve taslağını düzenleyin."
+    ],
+    "items": [
+      "<strong>Görev başına tek değişiklik.</strong> Sonrasında neyin farklı olacağını ve neye dokunulmayacağını yazın. “Bir ödeme reddedildiğinde sepeti koru. Ödeme sağlayıcısını değiştirme.”",
+      "<strong>Kontroller.</strong> Değişikliğin işe yarayıp yaramadığına bunlar karar verir: “Ödeme reddedildikten sonra ürünler ve adetler hâlâ yerinde.” Bir kişinin ne göreceğini yazın; her kontrolde tek bir doğrulama olsun.",
+      "<strong>Öncelik ve epik.</strong> Önceliği belirleyin; daha büyük bir işi tek parça halinde izleyebilmek için bir epik altında gruplayın.",
+      "<strong>Bağımlılıklar.</strong> API, uygulamadan önce birleşmek zorundaysa bunu görevin planında belirtin. İkinci dal, birincinin tamamlanmasını, onaylanmasını, birleştirilmesini ya da yayımlanmasını bekler; hangisini seçerseniz.",
+      "<strong>Atanan.</strong> Görevi CTO’ya atamak işi başlatır. O zamana kadar bu bir plandır."
+    ],
+    "after": [
+      "Kontroller iki iş görür. Test eden, işi bunlara göre denetler; kontroller aynı zamanda görevi açık tutar: işaretlenmemiş bir kontrol varken bir iş akışı görevi Tamamlandı’ya taşıyamaz; ancak o adımda biri buna izin verip bir gerekçe yazmışsa taşıyabilir. Nessie gerekçeyi göreve yazar. Canlı siteyi denetleyen kontroller görevi herkes için Tamamlandı’nın dışında tutar."
+    ]
+  },
+  "workflow": {
+    "title": "3. İş akışını çizin",
+    "text": [
+      "İş akışı okuyabileceğiniz ve değiştirebileceğiniz bir diyagramdır. <strong>Dev → Work → Workflows</strong> yolundan açın ve <strong>CTO Software Factory</strong> şablonunu seçin. Aşağıda bir görevin bu yolda neler yaşadığı anlatılıyor."
+    ],
+    "legend": [
+      "<strong>Görev.</strong> Açıklama, kontroller ve bağımlılıklar, iş başladığında okunur.",
+      "<strong>Tetikleyici.</strong> Burada tetikleyici, CTO’ya atanan bir görevdir. Diğer iş akışları yeni bir görevden, bir sütundan, bir pull request olayından, bir hata uyarısından, bir zamanlamadan ya da bir düğmeden başlayabilir.",
+      "<strong>Yazma.</strong> CTO, uygun bir bilgisayarda bir kodlama oturumu başlatır. Kendi çalışma ağacında, yani depodan ayrı bir kopyada ve kendi dalında çalışır; böylece iki görev asla aynı dosyaları diskte düzenlemez.",
+      "<strong>Derleme.</strong> Değişiklik bir pull request olarak yayımlanır ve kontrolleri çalışır. Ekibiniz Builderella kullanıyorsa derlemeler ve testler kendi makine filonuzda çalışır ve sonuçlar göreve bağlanır.",
+      "<strong>İnceleme.</strong> İkinci bir oturum, yayımlanan sürümün tam olarak aynısını okur. Şablon, yazarınkinden farklı bir model ailesi ister; çünkü bir model kendi hatalarını kaçırma eğilimindedir.",
+      "<strong>Test.</strong> Üçüncü bir oturum, aynı sürümü kontrollere göre sınar.",
+      "<strong>Onay.</strong> Staging bu sürümü çalıştırdığında, onaylamanız ya da değişiklik istemeniz istenir. İstek, asistanınızla olan özel sohbetinize gelir.",
+      "<strong>Canlı kontrol.</strong> Yayımlandığında Nessie, canlı sitedeki sürümü birleştirilen sürümle karşılaştırır ve canlı sitenin kontrollerini çalıştırır."
+    ],
+    "after": [
+      "Bir kontrol başarısız olursa görev, bulgularla birlikte aynı yazara geri döner; en fazla üç kez. Bundan sonra durur ve size sorar. Yeni bir commit, önceki onayları iptal eder; çünkü onlar farklı bir sürüm için verilmişti.",
+      "Uzun oturumlar da izlenir. Şablonun <strong>Delivery Manager</strong>’ı, yazarın oturumunun son birkaç adımına 15 dakikada bir bakar. Oturum durmuşsa, döngüye girmişse ya da görevden sapmışsa CTO’ya haber verilir. Bu izleyici hiçbir şeyi onaylayamaz ya da birleştiremez.",
+      "Tüm yolu kullanmak zorunda değilsiniz. <strong>Quick Bugfix</strong>, test edeni ve staging’i atlar; <strong>Crash Triage & Proactive Fix</strong> ise bir hata uyarısıyla başlar ve görevi kendisi açar."
+    ]
+  },
+  "computers": {
+    "title": "4. Bilgisayarları ve modelleri seçin",
+    "text": [
+      "İş, kontrol ettiğiniz makinelerde çalışır. Her birine Mac, Windows ve Linux için küçük bir uygulama olan <strong>Nessie Computer</strong>’ı kurun ve ekibinize bağlayın. Uygulama dışarıya bağlanır; ağınızda hiçbir şeyi açmanız gerekmez. Bu, bir kişinin ya da ekibin kendi makinesi için uygulamadır. Tüm Nessie platformunu kendi altyapınızda barındırmak, kurumsal müşteriler için ayrı bir hizmettir."
+    ],
+    "legend": [
+      "<strong>Siz karar verirsiniz.</strong> Bir makinenin hangi saatlerde çalışacağını, aynı anda kaç oturum yürüteceğini, hangi klasör ve programları kullanabileceğini ve hangi ajanların kullanabileceğini siz belirlersiniz. <strong>Pause all work</strong>, bir makineyi hemen durdurur.",
+      "<strong>Bilgisayarlar.</strong> Ekip makinesi, ekibin görevleri için ayrılmıştır. Kendi bilgisayarınız, paylaşana kadar özeldir ve siz ödünç verdiğiniz sürece yalnızca ekip görevlerini alır. Bir görev Mac gerektiriyorsa bunu görevde belirtebilirsiniz.",
+      "<strong>Modeller.</strong> Ekibiniz modellerini iş türüne göre sıralar: örneğin mimari için güçlü bir model, küçük işler için hızlı bir model ve inceleme için başka bir model; her birinin kendi çaba düzeyi vardır. Ajanlar, bağlı bilgisayarlarınızın gerçekten sunduklarından seçim yapar."
+    ],
+    "after": [
+      "Kodlama oturumları, birçok geliştiricinin zaten kullandığı açık kaynaklı uygulama T3 Code’da ya da doğrudan Nessie Computer’da çalışır. Bu makinede oturum açılmış kodlama hesaplarını kullanırlar. Her oturumu Dev’de takip edebilir ve masanızdan ya da telefonunuzdan yanıtlayabilirsiniz."
+    ]
+  },
+  "example": {
+    "title": "Bir görev, baştan sona",
+    "text": [
+      "Tipik bir hatada parçaların nasıl bir araya geldiğini gösterir: reddedilen bir ödemeyi yeniden denemek sepeti boşaltır."
+    ],
+    "steps": [
+      "Sentry hatayı bildirir ve pano üzerinde bir hata olarak görünür. Üç kontrol eklersiniz ve görevi CTO’ya atarsınız.",
+      "CTO, ofis Mac’inin dolu olduğunu, Linux makinesinin ise yerinin olduğunu görür. Yazarı orada, yeni bir dalda başlatır.",
+      "Yazar hatayı düzeltir ve bir test ekler. Pull request açılır ve kontrolleri geçer.",
+      "Farklı bir modeldeki inceleyici, sayfayı yenilemenin de sepeti boşalttığını görür. Bulgu yazara geri döner.",
+      "İkinci sürüm incelemeyi geçer ve test eden onu kontrollere göre sınar. Staging bu sürümü çalıştırır.",
+      "Siz staging’i açar, denersiniz ve <strong>Approve</strong> düğmesine basarsınız. Pull request, deponuzun kendi kurallarına göre birleştirilir.",
+      "Canlı site yeni sürümü bildirir ve canlı kontrol geçer. Görev, tüm geçmişiyle birlikte Tamamlandı’ya taşınır."
+    ]
+  },
+  "control": {
+    "title": "Kontrolün sizde kaldığı yerler",
+    "items": [
+      "<strong>Hiçbir şey kazara başlamaz.</strong> Bir iş akışını yayımlamak hiçbir şey başlatmaz. Kendiliğinden başlayan çalıştırmalar bir kişinin yetkilendirmesini gerektirir, o kişinin erişimini kullanır ve bu erişim geri alınırsa durur.",
+      "<strong>İzinler size gelir.</strong> Bir oturum, izni olmayan bir şeyi çalıştırmak istediğinde ya da bir anahtara ihtiyaç duyduğunda bilgisayarın sahibine sorar. Ajanlar kendi isteklerini onaylamaz.",
+      "<strong>Bir birleştirmeyi tutabilirsiniz.</strong> Bir göreve “Hold merge” yazarsanız, siz “Release merge hold” yazana kadar Tamamlandı’ya girmez.",
+      "<strong>Durdurabilirsiniz.</strong> Bir çalıştırmayı ya da bir makineyi duraklatabilir veya görevi kendinize yeniden atayabilirsiniz. Kod kendi dalında kalır."
+    ]
+  },
+  "today": {
+    "title": "Bugün ne beklemeli",
+    "items": [
+      "CTO’yu kendiniz oluşturur ve tanımlarsınız; ilk iş akışını bir yönetici kurar. İlk proje için bir öğleden sonra ayırın ve tek, küçük bir hatayla başlayın.",
+      "Şablon, siz onayladığınızda sona erer. İş akışının görevi başka bir sütuna da taşımasını istiyorsanız bir adım ekleyin.",
+      "Boşalan bir makine, sıradaki bekleyen görevi kendiliğinden almaz. CTO bir sonraki bakışında işe başlar.",
+      "Ajanlar hâlâ hata yapar. İyi kontroller, bağımsız bir inceleme ve sizin onayınız, müşterilerinizden önce bunları yakalamak için oradadır."
+    ]
+  },
+  "start": {
+    "title": "Kendi kurulumunuzu yapın",
+    "text": "<guide>Software Factory rehberi</guide> her ekranı ve düğmeyi sırayla anlatır. Parçaları tek tek okumak isterseniz, <boards>panolar ve kontroller</boards>, <dev>Dev</dev>, <automations>tetikleyiciler</automations> ve <computers>Nessie Computer</computers> hakkında okuyun.",
+    "cta": "Davet isteyin"
+  }
+}

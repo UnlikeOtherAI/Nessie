@@ -212,6 +212,16 @@
       "title": "Programinės įrangos kūrimas su CTO agentu ir jūsų kompiuteriais",
       "summary": "Agentas rašo užduotis ir kuria jas jūsų mašinose per T3 Code arba Nessie Computer, o Dev seka kiekvieną užduotį, pirmiausia tas, kurioms reikia jūsų."
     },
+    "softwareFactory": {
+      "navLabel": "Programinės įrangos gamykla",
+      "title": "Kaip veikia programinės įrangos gamykla",
+      "summary": "Nustatykite projektą taip, kad užduoties darbas būtų parašytas, sukurtas, peržiūrėtas, išbandytas ir patikrintas veikiančioje svetainėje, o sprendimus priimtumėte jūs. Apžvalga žingsnis po žingsnio nuo tuščio projekto iki baigto leidimo."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Programinės įrangos gamykla",
+      "title": "Nustatykite programinės įrangos gamyklą",
+      "summary": "Prijunkite projektą, užduotis, darbo eigą, agentus, modelius ir kompiuterius, kad užduotis nuo priskyrimo nueitų iki patikrinto leidimo, o jūs ją pakeliui patvirtintumėte."
+    },
     "developmentGuide": {
       "navLabel": "Kūrimas",
       "title": "Kūrimas",

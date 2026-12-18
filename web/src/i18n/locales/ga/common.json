@@ -65,6 +65,9 @@
         "development": {
           "label": "Forbairt bogearraí"
         },
+        "softwareFactory": {
+          "label": "Software Factory"
+        },
         "projectManagement": {
           "label": "Bainistíocht tionscadail"
         },
@@ -144,6 +147,7 @@
       "sales": "Roinn díolacháin",
       "crm": "CRM agus cainéil custaiméirí",
       "development": "Forbairt bogearraí",
+      "softwareFactory": "Software Factory",
       "projectManagement": "Bainistíocht tionscadail",
       "localAi": "Do mhúnlaí IS féin",
       "marketing": "Meáin shóisialta agus feachtais",
@@ -203,5 +207,6 @@
     "title": "Níl an leathanach sin anseo.",
     "lede": "B'fhéidir gur athraíodh an seoladh, nó b'fhéidir nach raibh riamh ann. Seo iad na leathanaigh atá ann.",
     "home": "Príomhleathanach"
-  }
+  },
+  "softwareFactoryLink": "Is cuid amháin é seo de <factory>Software Factory</factory>, áit a n-oibríonn tionscadail, ticéid, sreafaí oibre, gníomhairí, múnlaí agus ríomhairí le chéile."
 }

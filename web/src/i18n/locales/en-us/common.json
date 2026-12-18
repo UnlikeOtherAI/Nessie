@@ -68,6 +68,9 @@
         "development": {
           "label": "Software development"
         },
+        "softwareFactory": {
+          "label": "Software Factory"
+        },
         "projectManagement": {
           "label": "Project management"
         },
@@ -145,6 +148,7 @@
       "crm": "CRM and customer channels",
       "teamFinance": "Team finance",
       "development": "Software development",
+      "softwareFactory": "Software Factory",
       "projectManagement": "Project management",
       "localAi": "Your own AI models",
       "marketing": "Social media and campaigns",
@@ -203,5 +207,6 @@
     "title": "That page is not here.",
     "lede": "The address may have changed, or it may never have existed. These are the pages that do.",
     "home": "The homepage"
-  }
+  },
+  "softwareFactoryLink": "This is one part of a <factory>Software Factory</factory>, where projects, tickets, workflows, agents, models and computers work together."
 }

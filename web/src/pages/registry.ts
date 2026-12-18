@@ -60,6 +60,8 @@ import { SalesPage } from './sales'
 import { SalesAgentGuidePage } from './sales-agent-guide'
 import { SharedDocumentsPage } from './shared-documents'
 import { SiteAgentsPage } from './site-agents'
+import { SoftwareFactoryPage } from './software-factory'
+import { SoftwareFactoryGuidePage } from './software-factory-guide'
 import { SpreadsheetsPage } from './spreadsheets'
 import { SupportPage } from './support'
 import { TablesGuidePage } from './tables-guide'
@@ -207,6 +209,7 @@ export const pages: Page[] = [
   solutionArticle('/project-management', 'projectManagement', ProjectManagementPage),
   solutionArticle('/shared-documents', 'sharedDocuments', SharedDocumentsPage),
   solutionArticle('/development', 'development', DevelopmentPage),
+  solutionArticle('/software-factory', 'softwareFactory', SoftwareFactoryPage),
   solutionArticle('/local-ai', 'localAi', LocalAiPage),
   {
     Component: DictationPage,
@@ -387,6 +390,14 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['browsersGuide'],
     path: '/docs/browsers',
+  },
+  {
+    Component: SoftwareFactoryGuidePage,
+    copy: pageMetaCopy('softwareFactoryGuide'),
+    docsCategory: 'projects',
+    group: 'resources',
+    namespaces: ['softwareFactoryGuide'],
+    path: '/docs/software-factory',
   },
   {
     Component: DevelopmentGuidePage,

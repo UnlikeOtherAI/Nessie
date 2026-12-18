@@ -6,6 +6,7 @@ import { Rich } from '../i18n/rich'
 import { AreaHero } from './area-visuals/area-hero'
 import { DevelopmentFlow } from './area-visuals/development-flow'
 import { DocFigure } from './doc-media'
+import { FactoryLink } from './factory-link'
 
 // Software development in Nessie: an agent the team calls CTO writes and
 // works tickets on the team's own machines, and Dev follows each ticket. The
@@ -26,10 +27,9 @@ export const DevelopmentPage = () => {
       <DocFigure
         alt={copy.figure.alt}
         caption={copy.figure.caption}
-        height={975}
-        narrow={{ height: 1000, src: '/media/dev/work-phone.webp', width: 390 }}
+        height={958}
         src="/media/dev/work.webp"
-        width={1280}
+        width={1920}
       />
 
       <h2 id="plan">{copy.plan.title}</h2>
@@ -53,6 +53,7 @@ export const DevelopmentPage = () => {
       <h2 id="today">{copy.today.title}</h2>
       <p><Rich text={copy.today.now} /></p>
       <p><Rich text={copy.today.coming} /></p>
+      <FactoryLink to="/software-factory" />
 
       <h2 id="start">{copy.start.title}</h2>
       <p><Rich tags={tags} text={copy.start.text} /></p>

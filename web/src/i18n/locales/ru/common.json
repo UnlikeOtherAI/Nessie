@@ -65,6 +65,9 @@
         "development": {
           "label": "Разработка ПО"
         },
+        "softwareFactory": {
+          "label": "Software Factory"
+        },
         "projectManagement": {
           "label": "Управление проектами"
         },
@@ -144,6 +147,7 @@
       "sales": "Отдел продаж",
       "crm": "CRM и каналы связи с клиентами",
       "development": "Разработка ПО",
+      "softwareFactory": "Software Factory",
       "projectManagement": "Управление проектами",
       "localAi": "Собственные модели ИИ",
       "marketing": "Соцсети и кампании",
@@ -203,5 +207,6 @@
     "title": "Такой страницы здесь нет.",
     "lede": "Адрес мог измениться или никогда не существовал. Ниже страницы, которые есть.",
     "home": "Главная страница"
-  }
+  },
+  "softwareFactoryLink": "Это часть <factory>Software Factory</factory>, где проекты, задачи, рабочие процессы, агенты, модели и компьютеры работают вместе."
 }

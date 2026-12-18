@@ -212,6 +212,16 @@
       "title": "Software development with a CTO agent and your own computers",
       "summary": "An agent writes the tickets and develops them on your own machines through T3 Code or Nessie Computer, and Dev follows every ticket, with the ones that need you first."
     },
+    "softwareFactory": {
+      "navLabel": "Software Factory",
+      "title": "How a Software Factory works",
+      "summary": "Set up a project so that a ticket is written, built, reviewed, tested and checked on the live site, with you making the decisions. A step-by-step tour from an empty project to a finished release."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Software Factory",
+      "title": "Set up a Software Factory",
+      "summary": "Connect a project, tickets, a workflow, agents, models and computers so that a ticket goes from assignment to a checked release, and you approve it on the way."
+    },
     "developmentGuide": {
       "navLabel": "Development",
       "title": "Development",

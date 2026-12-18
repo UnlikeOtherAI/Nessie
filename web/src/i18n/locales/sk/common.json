@@ -65,6 +65,9 @@
         "development": {
           "label": "Vývoj softvéru"
         },
+        "softwareFactory": {
+          "label": "Softvérová fabrika"
+        },
         "projectManagement": {
           "label": "Riadenie projektov"
         },
@@ -144,6 +147,7 @@
       "sales": "Obchodné oddelenie",
       "crm": "CRM a zákaznícke kanály",
       "development": "Vývoj softvéru",
+      "softwareFactory": "Softvérová fabrika",
       "projectManagement": "Riadenie projektov",
       "localAi": "Vlastné modely AI",
       "marketing": "Sociálne siete a kampane",
@@ -203,5 +207,6 @@
     "title": "Táto stránka tu nie je.",
     "lede": "Adresa sa mohla zmeniť, alebo nikdy neexistovala. Tu sú stránky, ktoré existujú.",
     "home": "Domovská stránka"
-  }
+  },
+  "softwareFactoryLink": "Toto je časť <factory>softvérovej fabriky</factory>, kde spolu fungujú projekty, tikety, pracovné postupy, agenti, modely a počítače."
 }

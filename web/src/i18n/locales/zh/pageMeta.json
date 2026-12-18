@@ -207,6 +207,16 @@
       "title": "借助 CTO 智能体和您自己的计算机开发软件",
       "summary": "智能体撰写工单，并通过 T3 Code 或 Nessie Computer 在你自己的机器上开发它们；Dev 跟进每个工单，需要你处理的排在最前。"
     },
+    "softwareFactory": {
+      "navLabel": "软件工厂",
+      "title": "软件工厂的工作原理",
+      "summary": "搭建一个项目，使一张工单从编写、构建、评审、测试到线上网站的检查全程自动推进，而关键决定仍由你做出。这是一次循序渐进的导览，从空项目讲到完成的发布。"
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "软件工厂",
+      "title": "搭建软件工厂",
+      "summary": "连接项目、工单、工作流、智能体、模型和电脑，让一张工单从分配到经过检查的发布全程推进，并在过程中由你批准。"
+    },
     "developmentGuide": {
       "navLabel": "开发",
       "title": "开发",

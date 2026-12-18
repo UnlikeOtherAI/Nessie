@@ -212,6 +212,16 @@
       "title": "Dezvoltare software cu un agent CTO și computerele tale",
       "summary": "Un agent scrie tichetele și le dezvoltă pe mașinile tale prin T3 Code sau Nessie Computer, iar Dev urmărește fiecare tichet, cu cele care te așteaptă primele."
     },
+    "softwareFactory": {
+      "navLabel": "Fabrica de software",
+      "title": "Cum funcționează o Fabrică de software",
+      "summary": "Configurați un proiect astfel încât un tichet să fie scris, compilat, revizuit, testat și verificat pe site-ul live, iar dumneavoastră să luați deciziile. Un tur pas cu pas, de la un proiect gol până la o lansare finalizată."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Fabrica de software",
+      "title": "Configurați o Fabrică de software",
+      "summary": "Conectați un proiect, tichete, un flux de lucru, agenți, modele și computere, astfel încât un tichet să treacă de la atribuire la o lansare verificată, iar dumneavoastră să o aprobați pe parcurs."
+    },
     "developmentGuide": {
       "navLabel": "Dezvoltare",
       "title": "Dezvoltare",

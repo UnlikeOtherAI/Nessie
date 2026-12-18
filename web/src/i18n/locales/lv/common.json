@@ -65,6 +65,9 @@
         "development": {
           "label": "Programmatūras izstrāde"
         },
+        "softwareFactory": {
+          "label": "Software Factory"
+        },
         "projectManagement": {
           "label": "Projektu vadība"
         },
@@ -144,6 +147,7 @@
       "sales": "Pārdošanas nodaļa",
       "crm": "CRM un klientu kanāli",
       "development": "Programmatūras izstrāde",
+      "softwareFactory": "Software Factory",
       "projectManagement": "Projektu vadība",
       "localAi": "Savi MI modeļi",
       "marketing": "Sociālie tīkli un kampaņas",
@@ -203,5 +207,6 @@
     "title": "Šī lapa nav atrodama.",
     "lede": "Adrese varēja mainīties vai nekad nav pastāvējusi. Zemāk ir lapas, kas ir pieejamas.",
     "home": "Sākumlapa"
-  }
+  },
+  "softwareFactoryLink": "Šī ir viena no <factory>Software Factory</factory> daļām, kur projekti, uzdevumi, darbplūsmas, aģenti, modeļi un datori darbojas kopā."
 }

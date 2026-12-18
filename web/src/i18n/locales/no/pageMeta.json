@@ -207,6 +207,16 @@
       "title": "Programvareutvikling med en CTO-agent og dine egne datamaskiner",
       "summary": "En agent skriver sakene og utvikler dem på dine egne maskiner gjennom T3 Code eller Nessie Computer, og Dev følger hver sak, med dem som venter på deg øverst."
     },
+    "softwareFactory": {
+      "navLabel": "Softwarefabrikk",
+      "title": "Slik fungerer en softwarefabrikk",
+      "summary": "Sett opp et prosjekt slik at en sak blir skrevet, bygget, gjennomgått, testet og sjekket på den publiserte siden, og du tar avgjørelsene. En trinn-for-trinn-gjennomgang fra et tomt prosjekt til en ferdig utgivelse."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Softwarefabrikk",
+      "title": "Sett opp en softwarefabrikk",
+      "summary": "Koble sammen et prosjekt, saker, en arbeidsflyt, agenter, modeller og datamaskiner slik at en sak går fra tildeling til en kontrollert utgivelse, og du godkjenner den underveis."
+    },
     "developmentGuide": {
       "navLabel": "Utvikling",
       "title": "Utvikling",

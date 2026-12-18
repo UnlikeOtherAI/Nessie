@@ -65,6 +65,9 @@
         "development": {
           "label": "Hugbúnaðarþróun"
         },
+        "softwareFactory": {
+          "label": "Hugbúnaðarverksmiðja"
+        },
         "projectManagement": {
           "label": "Verkefnastjórnun"
         },
@@ -144,6 +147,7 @@
       "sales": "Söludeild",
       "crm": "CRM og samskiptarásir viðskiptavina",
       "development": "Hugbúnaðarþróun",
+      "softwareFactory": "Hugbúnaðarverksmiðja",
       "projectManagement": "Verkefnastjórnun",
       "localAi": "Eigin gervigreindarlíkön",
       "marketing": "Samfélagsmiðlar og herferðir",
@@ -203,5 +207,6 @@
     "title": "Þessi síða er ekki hér.",
     "lede": "Slóðin kann að hafa breyst, eða hún hafi aldrei verið til. Þetta eru síðurnar sem eru til.",
     "home": "Forsíðan"
-  }
+  },
+  "softwareFactoryLink": "Þetta er einn hluti af <factory>hugbúnaðarverksmiðju</factory>, þar sem verkefni, verkmiðar, verkflæði, umboðsmenn, líkön og tölvur vinna saman."
 }

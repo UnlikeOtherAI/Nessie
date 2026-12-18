@@ -1,0 +1,155 @@
+{
+  "intro": [
+    "U ponedjeljak se prijavi greška. Neko napiše tiket u utorak, programer ga preuzme u četvrtak, pregled čeka do sljedeće sedmice, a niko poslije toga ne otvara sajt uživo da provjeri je li ispravka stigla. Kod je oduzeo sat vremena. Ostalo je bilo čekanje i predavanje s ruke na ruku.",
+    "Softverska fabrika u Nessieju postavlja cijeli taj put jednom. Vi napišete tiket i kažete kako ćete znati da je završen. Agenti pišu izmjenu na računarima koji pripadaju vašem timu, grade je, pregledaju, testiraju i vraćaju se vama za odluke koje su vaše. Ova stranica pokazuje kako da je sastavite, od praznog projekta do provjerenog izdanja."
+  ],
+  "figures": {
+    "fit": {
+      "alt": "Dijagram: Vi, na vrhu, sa strelicom prema Tiketima. Projekat vodi do Tiketa, Tiketi do Toka rada, a Tok rada do Agenata. Agenti i Modeli vode do Računara, a strelica od Računara vraća se nazad do Tiketa.",
+      "caption": "Šest dijelova softverske fabrike. Rezultati se uvijek vraćaju na tiket."
+    },
+    "loop": {
+      "alt": "Dijagram: put od osam numerisanih koraka, Tiket, Okidač, Pisanje, Izgradnja, Pregled, Testiranje, Odobrenje i Provjera uživo, koji se završava u Završeno. Posebna strelica označena Ispravka vraća se od Pregleda do Pisanja.",
+      "caption": "Jedan tiket od početka do kraja. Neuspjele provjere vraćaju se piscu."
+    },
+    "control": {
+      "alt": "Dijagram: Vi odlučujete, zatim Računari, pa Modeli, povezani strelicama. Isprekidana linija s upitnikom vodi od Modela nazad do Vi odlučujete.",
+      "caption": "Vi postavljate granice. Agenti unutar njih biraju računar i model i pitaju vas kada je odluka vaša."
+    },
+    "ticket": {
+      "alt": "Otvoreni tiket u Nessieju, Ubrzajte plaćanje za velike korpe. Ispod opisa su četiri provjere, od kojih je prva označena. Prioritet je Visok, a tiket je u koloni U toku.",
+      "caption": "Tiket na kojem fabrika može raditi: jedna izmjena, jasna granica i provjere koje svako može potvrditi."
+    },
+    "designer": {
+      "alt": "Dizajner tokova rada sa šablonom CTO Software Factory: Dodijeljeno CTO-u vodi do sesije Pisac, zatim Pregled, Pull request i CI, i Tester jedan pored drugoga, korak Prolaze li provjere?, provjera na test okruženju, Pregled od strane osobe i Završeno. Isprekidane linije vode nazad do pisca.",
+      "caption": "Šablon CTO Software Factory u dizajneru tokova rada. Isprekidane linije su put nazad za popravke."
+    },
+    "work": {
+      "alt": "Stranica Rad u Dev-u: spisak tiketa s njihovom fazom, agentom i sesijama koje rade na njima, mašinom i pull requestom. Tiketi na vrhu čekaju vas.",
+      "caption": "Dev → Rad. Tiketi koji čekaju vaš odgovor dolaze prvi."
+    },
+    "models": {
+      "alt": "Postavke modela u Dev-u: modeli dostupni na povezanim računarima i tabela prioriteta koja svakoj vrsti posla dodjeljuje model, nivo napora i napomenu.",
+      "caption": "Dev → Postavke modela. Svaka vrsta posla dobija vlastiti model i napor."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projekat.</strong> Tiketi, dokumenti, razgovori i repozitorij za jedan proizvod.",
+    "<strong>Tiketi.</strong> Šta treba izgraditi i provjere koje kažu kada je to završeno.",
+    "<strong>Tok rada.</strong> Redoslijed posla: šta ga pokreće, ko ga provjerava i gdje staje i čeka vas.",
+    "<strong>Agenti.</strong> CTO, koji vodi tiket, i programerske sesije koje on pokreće.",
+    "<strong>Modeli.</strong> Koji AI model radi svaku vrstu posla i koliko napora troši.",
+    "<strong>Računari.</strong> Mac, PC i Linux mašine na kojima se kod piše i gradi."
+  ],
+  "what": {
+    "title": "Ko šta radi",
+    "items": [
+      "<strong>Vi</strong> odlučujete šta se gradi, odobravate rezultat i odgovarate na zahtjeve za dozvolu. Bilo koji dio ovoga možete pauzirati.",
+      "<strong>CTO</strong> je agent kojeg sami pravite. Pretvara plan u tikete, bira računar i model za svaki i prati tiket dok se ne završi.",
+      "<strong>Sesije pisca, recenzenta i testera</strong> su programerske sesije agenata kao što su Claude Code ili Codex, koje pokreće CTO. Svaka ima jedan posao. Recenzent radi u vlastitoj kopiji koda i može se zahtijevati da koristi model iz druge porodice nego pisac.",
+      "<strong>Tok rada</strong> čuva redoslijed. On odlučuje šta se sljedeće smije dogoditi na osnovu zabilježenih rezultata, pa nije dovoljno da agent kaže „gotovo“."
+    ]
+  },
+  "project": {
+    "title": "1. Postavite projekat",
+    "text": [
+      "Počnite s jednim proizvodom i jednim repozitorijem. Projekat pripada jednom timu, a drugi timovi ga ne mogu vidjeti. Sve što fabrici treba vezano je za njega."
+    ],
+    "steps": [
+      "<strong>Napravite projekat i njegovu tablu.</strong> Novi projekat dolazi s kolonama Za uraditi, U toku, Pregled i Završeno. Dodajte kolonu Blokirano ili Testiranje samo ako će je neko pratiti.",
+      "<strong>Povežite repozitorij.</strong> Povežite GitHub s tablom da uvezete njegove probleme. Zatim postavite webhook za pull request na GitHub-u ili Forgejo-u, da novi commit-ovi, pregledi i neuspjele provjere stignu do sesije koja je napisala kod.",
+      "<strong>Napravite CTO-a i dodajte ga u kanal projekta.</strong> Opišite posao običnim riječima Dizajneru agenata. Tim tada može čitati šta CTO radi i razgovarati s njim tamo.",
+      "<strong>Povežite praćenje grešaka.</strong> Sentry webhook svaki novi problem bilježi kao tiket o grešci, pod epom koji ste izabrali za tu aplikaciju. Dodatni događaji iz istog problema ne prave novi tiket.",
+      "<strong>Unesite adresu sajta uživo.</strong> U postavkama projekta, pod Provjera uživo, Nessie saznaje gdje da gleda kada provjerava je li izmjena zaista objavljena."
+    ]
+  },
+  "tickets": {
+    "title": "2. Pišite tikete koji mogu biti završeni",
+    "text": [
+      "Agenti rade ono što tiket kaže. Nejasan tiket daje siguran odgovor na pogrešno pitanje, pa se najveći dio kvaliteta odlučuje upravo ovdje. Napišite ih sami ili dajte CTO-u plan i izmijenite ono što on predloži."
+    ],
+    "items": [
+      "<strong>Jedna izmjena po tiketu.</strong> Recite šta treba da bude drugačije poslije i šta treba ostaviti netaknuto. „Zadržite korpu kada se plaćanje odbije. Nemojte mijenjati dobavljača plaćanja.“",
+      "<strong>Provjere.</strong> Njima se odlučuje je li uspjelo: „Poslije odbijenog plaćanja, stavke i količine su i dalje tu.“ Napišite šta bi osoba vidjela, uz samo jednu stvar za provjeru u svakoj provjeri.",
+      "<strong>Prioritet i ep.</strong> Postavite prioritet, a veći dio posla grupišite pod ep da ga pratite kao jednu cjelinu.",
+      "<strong>Zavisnosti.</strong> Ako API mora stići prije aplikacije, to napišite u planu tiketa. Druga grana čeka dok prva ne bude završena, odobrena, spojena ili objavljena, što izaberete.",
+      "<strong>Izvršilac.</strong> Dodjeljivanje tiketa CTO-u pokreće rad. Dotad je to samo plan."
+    ],
+    "after": [
+      "Provjere imaju dva posla. Tester provjerava rad prema njima, a one drže tiket otvorenim: tok rada ne može pomjeriti tiket u Završeno dok je neka provjera neoznačena, osim ako je to neko dozvolio u tom koraku i naveo razlog, koji Nessie objavljuje na tiketu. Provjere sajta uživo drže tiket otvorenim za sve."
+    ]
+  },
+  "workflow": {
+    "title": "3. Nacrtajte tok rada",
+    "text": [
+      "Tok rada je dijagram koji možete čitati i mijenjati. Otvorite ga iz <strong>Dev → Rad → Tokovi rada</strong> i izaberite šablon <strong>CTO Software Factory</strong>. Ovo je ono što se dešava s tiketom na putu kroz njega."
+    ],
+    "legend": [
+      "<strong>Tiket.</strong> Opis, provjere i sve zavisnosti čitaju se kada rad počne.",
+      "<strong>Okidač.</strong> Ovdje je to tiket dodijeljen CTO-u. Drugi tokovi rada mogu početi od novog tiketa, kolone, događaja pull requesta, upozorenja o grešci, rasporeda ili dugmeta.",
+      "<strong>Pisanje.</strong> CTO pokreće programersku sesiju na pogodnom računaru. Radi u vlastitom worktree-u, odvojenoj kopiji repozitorija na svojoj grani, tako da dva tiketa nikada ne mijenjaju iste datoteke na disku.",
+      "<strong>Izgradnja.</strong> Izmjena se objavljuje kao pull request i pokreću se njegove provjere. Ako vaš tim koristi Builderella, izgradnja i testovi se izvršavaju na vašem skupu mašina, a rezultati su povezani s tiketom.",
+      "<strong>Pregled.</strong> Druga sesija čita tačno onu verziju koja je objavljena. Šablon traži model iz druge porodice nego pisac, jer model često previdi vlastite greške.",
+      "<strong>Testiranje.</strong> Treća sesija potvrđuje provjere na istoj verziji.",
+      "<strong>Odobrenje.</strong> Kada test okruženje pokrene tu verziju, od vas se traži da je odobrite ili zatražite izmjene. Zahtjev stiže u vaš privatni razgovor s asistentom.",
+      "<strong>Provjera uživo.</strong> Kada je izmjena objavljena, Nessie upoređuje verziju na sajtu uživo s onom koja je spojena i pokreće provjere uživo."
+    ],
+    "after": [
+      "Kada provjera ne prođe, tiket se vraća istom piscu s nalazima, do tri puta. Poslije toga staje i pita vas. Nova izmjena poništava ranija odobrenja, jer su ona data drugoj verziji.",
+      "Duge sesije se također prate. <strong>Delivery Manager</strong> iz šablona svakih 15 minuta provjerava posljednje korake sesije pisca. Ako je zastala, vrti se u krug ili je skrenula s posla, CTO se obavještava. Nadzornik ne može ništa odobriti ni spojiti.",
+      "Ne morate koristiti cijeli put. <strong>Quick Bugfix</strong> izostavlja testera i test okruženje, a <strong>Crash Triage & Proactive Fix</strong> počinje od upozorenja o grešci i sam otvara tiket."
+    ]
+  },
+  "computers": {
+    "title": "4. Izaberite računare i modele",
+    "text": [
+      "Posao se izvršava na mašinama koje vi kontrolišete. Instalirajte <strong>Nessie Computer</strong>, malu aplikaciju za Mac, Windows i Linux, na svaku i povežite je s timom. Ona sama uspostavlja vezu prema Nessieju, pa u svojoj mreži ne otvarate ništa. Ovo je aplikacija za lični ili timski računar. Hostovanje cijele Nessie platforme na vlastitoj infrastrukturi je zasebna usluga za velika preduzeća."
+    ],
+    "legend": [
+      "<strong>Vi odlučujete.</strong> Postavljate sate u kojima mašina radi, koliko sesija istovremeno pokreće, koje fascikle i programe smije koristiti i koji agenti je smiju koristiti. <strong>Pauziraj sav rad</strong> odmah zaustavlja mašinu.",
+      "<strong>Računari.</strong> Timska mašina čuva se za tikete tima. Vaš lični računar je privatan dok ga ne podijelite i prima timske tikete samo dok ga posuđujete. Ako tiketu treba Mac, to možete navesti na tiketu.",
+      "<strong>Modeli.</strong> Vaš tim poredi modele po vrsti posla, na primjer jak za arhitekturu, brz za sitne poslove i drugi za pregled, svaki sa svojim nivoom napora. Agenti biraju iz onoga što vaši povezani računari zaista nude."
+    ],
+    "after": [
+      "Programerske sesije rade u T3 Code, aplikaciji otvorenog koda koju već koristi mnogo programera, ili u samoj aplikaciji Nessie Computer. Koriste naloge za kodiranje prijavljene na toj mašini. Svaku sesiju možete pratiti u Dev-u i odgovoriti joj sa svog radnog stola ili telefona."
+    ]
+  },
+  "example": {
+    "title": "Jedan tiket, od početka do kraja",
+    "text": [
+      "Evo kako se dijelovi spajaju kod tipične greške: ponovni pokušaj odbijenog plaćanja prazni korpu."
+    ],
+    "steps": [
+      "Sentry prijavljuje grešku i ona se pojavljuje na tabli kao greška. Vi dodajete tri provjere i dodjeljujete je CTO-u.",
+      "CTO vidi da je kancelarijski Mac zauzet, a da Linux mašina ima mjesta. Tamo pokreće pisca, na novoj grani.",
+      "Pisac popravlja grešku i dodaje test. Pull request se otvara i njegove provjere prolaze.",
+      "Recenzent, na drugom modelu, vidi da osvježavanje stranice i dalje prazni korpu. Nalaz se vraća piscu.",
+      "Druga verzija prolazi pregled, a tester potvrđuje provjere na njoj. Test okruženje pokreće tu verziju.",
+      "Vi otvarate test okruženje, isprobavate ga i pritiskate <strong>Odobri</strong>. Pull request se spaja prema pravilima vašeg repozitorija.",
+      "Sajt uživo prijavljuje novu verziju i provjera uživo prolazi. Tiket prelazi u Završeno, sa cijelom historijom na njemu."
+    ]
+  },
+  "control": {
+    "title": "Gdje ostajete u kontroli",
+    "items": [
+      "<strong>Ništa ne počinje slučajno.</strong> Objavljivanje toka rada ništa ne pokreće. Izvršavanja koja počinju sama mora odobriti osoba, ona koriste pristup te osobe i zaustavljaju se ako se on povuče.",
+      "<strong>Dozvole dolaze vama.</strong> Kada sesija želi izvršiti nešto što ne smije ili joj treba ključ, pita vlasnika računara. Agenti ne odobravaju vlastite zahtjeve.",
+      "<strong>Možete zadržati spajanje.</strong> Napišite „Hold merge“ na tiketu i on ostaje van Završeno dok ga ne oslobodite.",
+      "<strong>Možete ga zaustaviti.</strong> Pauzirajte izvršavanje, pauzirajte mašinu ili dodijelite tiket sebi. Kod ostaje na svojoj grani."
+    ]
+  },
+  "today": {
+    "title": "Šta očekivati danas",
+    "items": [
+      "CTO-a pravite i opisujete sami, a administrator postavlja prvi tok rada. Za prvi projekat izdvojite jedno popodne i počnite s jednom malom greškom.",
+      "Šablon se završava kada odobrite. Dodajte korak ako tok rada treba da pomjeri tiket i u drugu kolonu.",
+      "Mašina koja se oslobodi ne preuzima sljedeći tiket koji čeka. CTO ga pokreće kada sljedeći put pogleda.",
+      "Agenti i dalje prave greške. Dobre provjere, nezavisan pregled i vaše odobrenje tu su da ih uhvate prije vaših kupaca."
+    ]
+  },
+  "start": {
+    "title": "Napravite vlastitu",
+    "text": "<guide>Vodič za softversku fabriku</guide> navodi svaki ekran i dugme redom. Ako želite dijelove jedan po jedan, pročitajte o <boards>tablama i provjerama</boards>, o <dev>Dev-u</dev>, <automations>okidačima</automations> i <computers>Nessie Computer-u</computers>.",
+    "cta": "Zatražite pozivnicu"
+  }
+}

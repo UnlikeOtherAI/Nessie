@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "El dissenyador de fluxos de treball amb el pas Revisió seleccionat. El seu nom, les instruccions, els escenaris, el model i l’esforç són en un panell a la dreta del llenç.",
+      "caption": "Selecciona un pas per obrir-ne la configuració al costat del llenç."
+    },
+    "approval": {
+      "alt": "Una execució de flux de treball en espera. Sobre el llenç hi ha Tanca l’execució, Pausa, Reprèn i Cancel·la l’execució, i després la pregunta Aproves aquesta revisió? amb els botons Aprova i Sol·licita canvis.",
+      "caption": "Una execució que espera la teva decisió."
+    },
+    "dependencies": {
+      "alt": "La pestanya Dependències del tiquet amb tres unitats de treball. La unitat de la branca d’administració està seleccionada, i el panell de la dreta mostra que espera que es fusioni la branca de l’API.",
+      "caption": "La branca d’administració espera que es fusioni la branca de l’API. La tercera unitat no espera res."
+    }
+  },
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Una fàbrica de programari és un projecte configurat perquè un tiquet passi d’una idea a una publicació comprovada sense que ningú l’hagi de passar de mà en mà. Un flux de treball inicia la feina, les sessions de programació als teus ordinadors l’escriuen, la revisen i la proven, i tu decideixes en els punts que has triat.",
+      "Aquesta guia la configura des del principi. Cada part també té una guia pròpia, enllaçada on la necessites. Per a la idea que hi ha darrere i un exemple resolt, llegeix <article>Com funciona una fàbrica de programari</article>."
+    ]
+  },
+  "where": {
+    "title": "On trobar-la",
+    "items": [
+      "<strong>Fluxos de treball:</strong> <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong>, o <strong>Workflows</strong> a la pàgina d’Agents. Té dues pestanyes, <strong>Equip i decisions</strong> i <strong>Dependències del tiquet</strong>.",
+      "<strong>El pla d’un tiquet:</strong> obre el tiquet i tria <strong>Dependències del tiquet</strong>.",
+      "<strong>Feina en curs:</strong> <strong>Dev</strong> → <strong>Work</strong>.",
+      "<strong>Ordinadors i models:</strong> <strong>Dev</strong> → <strong>Machines</strong> i <strong>Dev</strong> → <strong>Preferències de models</strong>.",
+      "<strong>Verificació en viu:</strong> a <strong>Settings</strong>, al projecte → <strong>Verificació en viu</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Has de ser propietari o administrador de l’equip per crear i publicar fluxos de treball. Els altres membres poden veure el pla d’un tiquet, però no canviar-lo.",
+      "Necessites almenys un Mac, Windows o Linux amb <strong>Nessie Computer</strong> instal·lat, connectat a l’equip i a punt per a sessions de programació. Consulta <setup>Configura Nessie Computer</setup>.",
+      "El repositori ha d’estar clonat en aquell ordinador, i un agent de programació com Claude Code o Codex ha de tenir la sessió iniciada allà.",
+      "Per a una revisió independent necessites models de dues famílies diferents, per exemple Claude i GPT."
+    ]
+  },
+  "project": {
+    "title": "Configura el projecte",
+    "steps": [
+      "A <strong>Projectes</strong>, crea un projecte per al producte. Pertany a l’equip que has seleccionat; altres equips no el veuen. Consulta <projects>Projectes</projects>.",
+      "Revisa les columnes del tauler. Les predeterminades, Per fer, En curs, Revisió i Fet, bastan per començar. Consulta <boards>Taulers i tiquets</boards>.",
+      "Crea un agent que dirigeixi la feina. La guia l’anomena CTO; pots posar-li el nom que vulguis. Descriu la feina al Dissenyador d’agents i, després, afegeix l’agent al projecte i al seu canal. Consulta <development>Desenvolupament de programari</development>.",
+      "Deixa que el CTO faci servir l’ordinador: obre <strong>Admin</strong> → <strong>Computers</strong>, tria l’ordinador i afegeix l’agent a <strong>Agents</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Connecta el repositori",
+    "text": [
+      "Amb un webhook de repositori, els nous commits, les revisions, els comentaris i les verificacions fallides d’un pull request arriben a la sessió que l’ha escrit. Sense això, el CTO només els troba la propera vegada que mira."
+    ],
+    "steps": [
+      "Obre la pàgina del CTO → <strong>Disparadors</strong> → <strong>Afegeix un disparador tu mateix</strong> i tria <strong>Webhook</strong>.",
+      "A <strong>Origen del webhook</strong>, tria <strong>GitHub / Forgejo</strong> i, després, el canal del projecte. Inicia <strong>Aplicacions locals</strong> al Nessie Computer que tingui accés al repositori.",
+      "El CTO respon al canal. Respon-li amb el repositori, un pull request obert per provar i el seu tiquet. Nessie configura el webhook a través d’aquell ordinador i el prova.",
+      "Obre el disparador i reprèn-lo quan la prova hagi passat."
+    ],
+    "after": [
+      "Els passos complets, i què fer si la prova falla, són a <webhook>GitHub / Forgejo</webhook>. Per portar incidències que ja existeixin a GitHub, connecta també el repositori al tauler; consulta <sources>Fonts connectades del tauler</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Connecta el seguiment d’errors",
+    "steps": [
+      "Crea una èpica al tauler per a cada aplicació que vigiles, com ara «Errors: web».",
+      "A l’agent que s’ocupa dels errors, afegeix un disparador <strong>Webhook</strong> i tria <strong>Sentry</strong> a <strong>Origen del webhook</strong>.",
+      "Tria el projecte, el tauler i el tipus de tiquet Error. A <strong>Assigna projectes de Sentry a èpiques</strong>, dona a cada projecte de Sentry la seva èpica.",
+      "Crea una integració interna a Sentry, enganxa-hi el secret del client a Nessie, prem <strong>Crea el disparador</strong> i copia la <strong>URL del webhook</strong> de tornada a Sentry."
+    ],
+    "after": [
+      "Cada incidència nova es converteix en un tiquet d’error, i més esdeveniments de la mateixa incidència no en creen un altre. Si un error torna després d’haver-se corregit, l’agent el torna a mirar, com a màxim un cop al dia. Els passos complets són a <sentry>Converteix les incidències de Sentry en tiquets d’error</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Configura la verificació en viu",
+    "text": [
+      "La verificació en viu confirma que un canvi fusionat funciona al lloc real. És opcional, i la pots afegir més endavant."
+    ],
+    "steps": [
+      "Obre <strong>Settings</strong> al projecte → <strong>Verificació en viu</strong>.",
+      "A <strong>Lloc desplegat</strong>, escriu l’adreça del lloc en viu i on informa de la versió que executa.",
+      "Si una verificació ha de crear alguna cosa, tria un projecte i un tauler de prova, perquè mai no toqui feina real."
+    ]
+  },
+  "tickets": {
+    "title": "Escriu un tiquet",
+    "steps": [
+      "Crea un tiquet amb un sol canvi. A la descripció, digues què ha de ser diferent i què ha de seguir igual.",
+      "Obre el tiquet i afegeix <strong>Comprovacions</strong>: un resultat per línia que una persona pugui revisar, com ara «La cistella segueix amb tots els articles després d’un pagament rebutjat».",
+      "Per a una comprovació que revisi el lloc en viu, tria com es verifica: una resposta HTTPS, crear i arxivar un tiquet de prova, o un flux que el provador duu a terme i registra. <strong>Llista de comprovació</strong> és una comprovació normal que algú marca.",
+      "Fixa la prioritat i, en feina més gran, l’èpica.",
+      "Si només serveix un tipus d’ordinador, obre <strong>On s’executa</strong> al tiquet a Dev i tria una plataforma o una màquina concreta."
+    ]
+  },
+  "dependencies": {
+    "title": "Divideix un tiquet que ha d’entrar en ordre",
+    "text": [
+      "Fes-ho servir quan un tiquet necessiti diverses branques, per exemple primer un canvi a l’API i després l’aplicació."
+    ],
+    "steps": [
+      "Obre el tiquet, tria <strong>Dependències del tiquet</strong> i després <strong>Unitats de treball</strong>.",
+      "Afegeix una <strong>Unitat de treball</strong> per a cada branca i omple’n el repositori i la branca.",
+      "Selecciona la unitat que ha d’esperar. A <strong>Espera a</strong>, tria la unitat que va primer i fins on ha d’haver arribat: <strong>Completada</strong>, <strong>Aprovada</strong>, <strong>Fusionada</strong> o <strong>Desplegada</strong>.",
+      "Tria <strong>Desa</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Configura el flux de treball",
+    "steps": [
+      "Obre <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong> i tria una plantilla. <strong>Fàbrica de programari del CTO</strong> inclou totes les verificacions. <strong>Correcció ràpida</strong> és més curta. També pots començar des de <strong>Triatge de fallades i correcció proactiva</strong>, <strong>Auditoria de seguretat</strong>, <strong>Publicació mòbil</strong> o <strong>En blanc</strong>.",
+      "Selecciona el primer pas i tria el teu CTO a <strong>Agent</strong>.",
+      "Selecciona cada pas de sessió de programació i revisa el seu <strong>Model</strong>, el seu <strong>Model alternatiu</strong> i el seu <strong>Esforç</strong>. Al pas de revisió, deixa <strong>Utilitza una família de models diferent de la de</strong> apuntant a la sessió d’escriptura.",
+      "Posa un <strong>Nom del workflow</strong> al flux de treball i tria <strong>Desa</strong>, i després <strong>Publica</strong>. Publicar fixa aquesta versió; les edicions posteriors creen una de nova.",
+      "Tria <strong>Instal·la</strong>.",
+      "Tria <strong>Autoritza les execucions desatenes com a mi</strong> si les execucions han d’arrencar soles. Llavors actuen amb el teu accés. <strong>Revoca l’autorització</strong> ho atura.",
+      "Tria el projecte, el tauler i el tipus de tiquet per als quals és el flux de treball, i després <strong>Vincula el flux de treball</strong>."
+    ],
+    "after": [
+      "Desar o publicar no inicia res. El següent tiquet que coincideixi i que algú assigni al CTO inicia una execució."
+    ]
+  },
+  "steps": {
+    "title": "Canvia els passos",
+    "text": [
+      "Afegeix, treu i connecta passos al llenç. Aquests són els tipus que més faràs servir:"
+    ],
+    "terms": [
+      {
+        "term": "Disparador",
+        "meaning": "Què inicia una execució: a mà, un tiquet assignat o creat, un tiquet que entra en una columna, un esdeveniment de pull request, una alerta d’error o una programació. Les programacions fan servir UTC."
+      },
+      {
+        "term": "Sessió de T3",
+        "meaning": "Una sessió de programació en un ordinador. Tria’n l’escenari, com ara escriptura, revisió o proves, i els seus models."
+      },
+      {
+        "term": "Filtre",
+        "meaning": "Només s’activa quan els resultats registrats ho permeten, per exemple quan han passat les verificacions del pull request."
+      },
+      {
+        "term": "Aprovació humana",
+        "meaning": "S’atura i pregunta a una persona."
+      },
+      {
+        "term": "Acció al tauler",
+        "meaning": "Canvia el tiquet, per exemple el mou a una columna."
+      },
+      {
+        "term": "Notifica",
+        "meaning": "Envia un missatge al xat del projecte o al propietari."
+      },
+      {
+        "term": "Supervisa el progrés",
+        "meaning": "Mira una sessió llarga a intervals fixos i avisa l’agent responsable si s’encalla o s’allunya. No pot aprovar, aturar ni fusionar res."
+      },
+      {
+        "term": "Atura",
+        "meaning": "Acaba la part automàtica i deixa la següent decisió a una persona."
+      }
+    ]
+  },
+  "done": {
+    "title": "Deixa que el flux de treball mogui el tiquet",
+    "text": [
+      "Les plantilles acaben quan la feina s’aprova, i deixen el tiquet a la seva columna. Perquè el flux de treball el mogui:"
+    ],
+    "steps": [
+      "Afegeix un pas <strong>Classifica</strong> després de l’aprovació i activa <strong>Utilitza les columnes actuals del tauler</strong>. Si el resultat no és clar, el tiquet es queda on és.",
+      "Afegeix després un pas <strong>Acció al tauler</strong> i tria <strong>Mou el tiquet a una columna</strong>.",
+      "Desa i publica la nova versió."
+    ],
+    "after": [
+      "El pas a Fet es rebutja mentre el tiquet tingui comprovacions sense marcar, i l’execució les enumera. Si marques <strong>Permet acabar amb avaluacions sense marcar</strong> al pas, també has d’omplir <strong>Motiu per publicar al tiquet</strong>, i el motiu apareix com a comentari. Això s’aplica als fluxos de treball; encara pots moure un tiquet a mà amb comprovacions normals sense marcar. Les comprovacions que revisen el lloc en viu retenen el tiquet per a tothom fins que passen."
+    ]
+  },
+  "computers": {
+    "title": "Tria els ordinadors",
+    "steps": [
+      "Obre <strong>Dev</strong> → <strong>Machines</strong>. Les <strong>Team machines</strong> són per als tiquets de l’equip. Un ordinador personal només els accepta mentre el seu propietari el presta.",
+      "Obre una màquina i fixa <strong>Sessions at once</strong> i les hores en què pot treballar. Nessie mai no inicia més sessions que aquest nombre.",
+      "Per prestar el teu propi ordinador, tria <strong>Lend to the team</strong>. El pots retirar quan vulguis."
+    ],
+    "after": [
+      "Cada execució treballa en la seva pròpia branca i al seu propi worktree de Git. Les revisions fan servir una còpia separada del commit exacte que es va publicar. La configuració de sandbox i de permisos de cada ordinador segueix aplicant-se, i es pregunta al seu propietari quan una sessió en necessita més. Consulta <computers>Ordinadors</computers>.",
+      "Si el teu equip fa servir <strong>Builderella</strong>, connecta’l a <strong>Builds</strong> a la pàgina Machines. Les compilacions i les proves s’executen llavors en aquella flota, i els seus resultats apareixen al tiquet. Sense ella, s’executen a l’ordinador de la pròpia sessió o al CI del teu repositori."
+    ]
+  },
+  "models": {
+    "title": "Tria els models",
+    "steps": [
+      "Obre <strong>Dev</strong> → <strong>Preferències de models</strong>. <strong>Models disponibles</strong> enumera el que ofereixen els teus ordinadors connectats.",
+      "A la taula de prioritats, tria un model, un tipus de feina i un esforç per a cada fila, amb la primera opció a dalt. Els tipus de feina inclouen Programació estàndard, Programació complexa i arquitectura, Tasques petites, Disseny d’interfície i Revisió.",
+      "Fes servir <strong>Bo per a</strong> per indicar quan s’aplica una fila. Els canvis es desen a mesura que els fas. <strong>Vista prèvia del prompt</strong> mostra el que es diu als agents."
+    ],
+    "after": [
+      "La llista s’aplica a tot l’equip. Un model triat en un pas del flux de treball té prioritat sobre ella. Consulta <models>Preferències de models</models>."
+    ]
+  },
+  "run": {
+    "title": "Executa el primer tiquet",
+    "steps": [
+      "Tria un error petit amb dues o tres comprovacions i assigna’l al CTO.",
+      "Obre <strong>Dev</strong> → <strong>Work</strong>. El tiquet mostra la seva etapa, l’ordinador, les sessions i el pull request.",
+      "Respon el que estigui marcat com a pendent de tu, com ara una sol·licitud de permís.",
+      "Quan la feina estigui llesta per a tu, la sol·licitud arriba a la teva conversa amb el teu assistent, amb un enllaç a l’execució. Prova el canvi a la preproducció i tria <strong>Aprova</strong> o <strong>Sol·licita canvis</strong>."
+    ],
+    "after": [
+      "Els canvis sol·licitats tornen a la mateixa sessió d’escriptura. Després de tres rondes sense superar la revisió, l’execució s’atura a <strong>Necessita una decisió</strong>. Un commit nou esborra la revisió i l’aprovació anteriors, i així se’t torna a preguntar."
+    ]
+  },
+  "stop": {
+    "title": "Pausa, atura o reté",
+    "items": [
+      "<strong>Pausa</strong>, <strong>Reprèn</strong> i <strong>Cancel·la l’execució</strong> són al control d’execució d’un tiquet. <strong>Reintenta els passos fallits</strong> ho torna a intentar des d’on ha fallat.",
+      "Si et reassignes el tiquet, deixa de ser del CTO. La branca i els seus commits es queden.",
+      "<strong>Pause all work</strong> d’una màquina atura totes les sessions que hi són.",
+      "El comentari <strong>Hold merge</strong> manté un tiquet fora de Fet fins que algú comenta <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "L’agent que dirigeix la feina de desenvolupament. El crees tu, i li pots posar el nom que vulguis."
+      },
+      {
+        "term": "Comprovació (Eval)",
+        "meaning": "Una condició d’un tiquet que indica si el resultat és correcte."
+      },
+      {
+        "term": "Flux de treball",
+        "meaning": "Els passos pels quals passa un tiquet, i qui decideix a cada un."
+      },
+      {
+        "term": "Execució",
+        "meaning": "El recorregut d’un tiquet per un flux de treball. Conserva la versió amb què va començar, encara que publiquis una de nova."
+      },
+      {
+        "term": "Escriptura, revisió i proves",
+        "meaning": "Sessions de programació amb una sola tasca cadascuna. La sessió de proves no pot ser la que ha escrit el canvi."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "Una còpia de treball separada d’un repositori, perquè diversos tiquets es puguin treballar alhora al mateix ordinador."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "L’aplicació que connecta un dels teus propis ordinadors amb Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Un servei de compilació opcional que reparteix les compilacions i les proves entre les teves pròpies màquines."
+      }
+    ]
+  },
+  "good": {
+    "title": "Convé saber",
+    "items": [
+      "Cada equip té els seus propis projectes, fluxos de treball, preferències de models i ordinadors. No es comparteix res entre equips tret que algú ho comparteixi.",
+      "Les normes del teu repositori i les instruccions de lliurament que dones al CTO decideixen qui pot fusionar. Nessie no se salta la protecció de branques.",
+      "La verificació de preproducció compara la versió que informa la preproducció amb la que s’aprova. Necessita una adreça de preproducció a la política de lliurament de l’espai de treball; treu el pas si no tens un lloc de preproducció.",
+      "Si una verificació en viu falla després d’una publicació, el tiquet torna a <strong>En curs</strong> amb el motiu. Després d’una nova publicació, tria <strong>Torna a comprovar</strong>.",
+      "Els fluxos de treball s’executen al Nessie allotjat. Només instal·les l’aplicació Nessie Computer a les teves màquines. Executar la plataforma Nessie a la teva pròpia infraestructura és un acord empresarial a part."
+    ]
+  }
+}

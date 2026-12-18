@@ -65,6 +65,9 @@
         "development": {
           "label": "Programinės įrangos kūrimas"
         },
+        "softwareFactory": {
+          "label": "Programinės įrangos gamykla"
+        },
         "projectManagement": {
           "label": "Projektų valdymas"
         },
@@ -144,6 +147,7 @@
       "sales": "Pardavimų skyrius",
       "crm": "CRM ir klientų kanalai",
       "development": "Programinės įrangos kūrimas",
+      "softwareFactory": "Programinės įrangos gamykla",
       "projectManagement": "Projektų valdymas",
       "localAi": "Nuosavi DI modeliai",
       "marketing": "Socialiniai tinklai ir kampanijos",
@@ -203,5 +207,6 @@
     "title": "Šio puslapio čia nėra.",
     "lede": "Adresas galėjo pasikeisti arba niekada neegzistavo. Štai puslapiai, kurie yra.",
     "home": "Pagrindinis puslapis"
-  }
+  },
+  "softwareFactoryLink": "Tai viena iš <factory>programinės įrangos gamyklos</factory> dalių, kur projektai, užduotys, darbo eigos, agentai, modeliai ir kompiuteriai veikia kartu."
 }

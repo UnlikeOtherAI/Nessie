@@ -1,0 +1,155 @@
+{
+  "intro": [
+    "En fejl bliver anmeldt mandag. Nogen skriver ticketet tirsdag, en udvikler tager det torsdag, gennemgangen venter til ugen efter, og ingen bagefter åbner den live hjemmeside for at tjekke, at rettelsen kom med. Koden tog en time. Resten var venten og overdragelser.",
+    "En softwarefabrik i Nessie sætter hele vejen op én gang. Du skriver ticketet og siger, hvordan du vil vide, at det er færdigt. Agenter skriver ændringen på computere, dit team ejer, bygger den, gennemgår den, tester den og vender tilbage til dig for de beslutninger, der er dine. Denne side viser, hvordan du sætter en op, fra et tomt projekt til en kontrolleret release."
+  ],
+  "figures": {
+    "fit": {
+      "alt": "Diagram: Du øverst, med en pil ned til Tickets. Projekt fører til Tickets, Tickets til Arbejdsgang og Arbejdsgang til Agenter. Agenter og Modeller fører begge til Computere, og en pil går fra Computere tilbage op til Tickets.",
+      "caption": "De seks dele i en softwarefabrik. Resultaterne vender altid tilbage til ticketet."
+    },
+    "loop": {
+      "alt": "Diagram: en vej med otte nummererede trin, Ticket, Udløser, Skriv, Byg, Gennemgå, Test, Godkend og Livekontrol, der ender ved Færdig. En separat pil mærket Ret går tilbage fra Gennemgå til Skriv.",
+      "caption": "Ét ticket fra start til slut. Det, der underkendes, går tilbage til den, der skrev."
+    },
+    "control": {
+      "alt": "Diagram: Du bestemmer, derefter Computere, derefter Modeller, forbundet med pile. En stiplet linje med et spørgsmålstegn fører fra Modeller tilbage til Du bestemmer.",
+      "caption": "Du sætter grænserne. Agenter vælger en computer og en model inden for dem og spørger dig, når en beslutning er din."
+    },
+    "ticket": {
+      "alt": "Et åbent ticket i Nessie, Gør betaling hurtigere for store indkøbskurve. Under beskrivelsen står fire tjek, og det første er afkrydset. Prioriteten er Høj, og ticketet står i kolonnen I gang.",
+      "caption": "Et ticket fabrikken kan arbejde på: én ændring, en tydelig grænse og tjek, som alle kan efterprøve."
+    },
+    "designer": {
+      "alt": "Arbejdsgangsdesigneren med skabelonen CTO Software Factory: Tildelt til CTO fører til en Skrivesession, derefter Gennemgå, Pull request og CI, og Tester side om side, et trin Kontroller bestået?, en staging-kontrol, Menneskelig gennemgang og Færdig. Stiplede linjer fører tilbage til skriveren for rettelser.",
+      "caption": "Skabelonen CTO Software Factory i arbejdsgangsdesigneren. De stiplede linjer er vejen tilbage ved rettelser."
+    },
+    "work": {
+      "alt": "Devs side Arbejde: en liste over tickets med deres stadie, agenten og sessionerne, der arbejder på dem, computeren og pull requesten. Ticketsene øverst har brug for dig.",
+      "caption": "Dev → Arbejde. Tickets, der venter på dit svar, kommer først."
+    },
+    "models": {
+      "alt": "Modelpræferencer i Dev: modellerne på forbundne computere og en prioritetstabel, der giver hver type arbejde en model, et indsatsniveau og en note.",
+      "caption": "Dev → Modelpræferencer. Hver type arbejde får sin egen model og indsats."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projekt.</strong> Tickets, dokumenter, samtaler og repository for ét produkt.",
+    "<strong>Tickets.</strong> Hvad der skal bygges, og de tjek, der siger, hvornår det er færdigt.",
+    "<strong>Arbejdsgang.</strong> Rækkefølgen af arbejdet: hvad der starter det, hvem der kontrollerer det, og hvor det stopper for dig.",
+    "<strong>Agenter.</strong> CTO'en, som styrer ticketet, og de kodesessioner den starter.",
+    "<strong>Modeller.</strong> Hvilken AI-model der laver hver type arbejde, og hvor meget indsats den bruger.",
+    "<strong>Computere.</strong> Macs, pc'er og Linux-maskinerne, hvor koden skrives og bygges."
+  ],
+  "what": {
+    "title": "Hvem gør hvad",
+    "items": [
+      "<strong>Du</strong> bestemmer, hvad der bygges, godkender resultatet og besvarer tilladelsesanmodninger. Du kan sætte alt det på pause.",
+      "<strong>CTO'en</strong> er en agent, du opretter. Den omsætter en plan til tickets, vælger en computer og en model til hvert, og følger ticketet, til det er færdigt.",
+      "<strong>Skrive-, review- og testsessioner</strong> er kodeagenter som Claude Code eller Codex, startet af CTO'en. Hver har ét job. Reviewsessionen arbejder i sin egen kopi af koden og kan pålægges at bruge en anden modelfamilie end skriveren.",
+      "<strong>Arbejdsgangen</strong> holder rækkefølgen. Den afgør, hvad der må ske næste gang, ud fra registrerede resultater, så det ikke er nok, at en agent siger „færdig“."
+    ]
+  },
+  "project": {
+    "title": "1. Sæt projektet op",
+    "text": [
+      "Start med ét produkt og ét repository. Et projekt hører til ét team, og andre teams kan ikke se det. Alt, fabrikken har brug for, hænger på projektet."
+    ],
+    "steps": [
+      "<strong>Opret projektet og dets tavle.</strong> Et nyt projekt får kolonnerne At gøre, I gang, Review og Færdig. Tilføj kun en Blokeret- eller Test-kolonne, hvis nogen vil kigge på den.",
+      "<strong>Forbind repositoryet.</strong> Forbind GitHub til tavlen for at hente dens issues ind. Sæt derefter pull request-webhooken op for GitHub eller Forgejo, så nye commits, reviews og fejlede kontroller når sessionen, der skrev koden.",
+      "<strong>Opret CTO'en, og føj den til projektets kanal.</strong> Beskriv jobbet med almindelige ord til Agentdesigneren. Teamet kan så læse, hvad CTO'en laver, og tale med den der.",
+      "<strong>Forbind fejlopsporing.</strong> En Sentry-webhook opretter hvert nyt issue som et fejlticket under den epic, du valgte for appen. Flere hændelser fra det samme issue opretter ikke endnu et ticket.",
+      "<strong>Indtast adressen på den live hjemmeside.</strong> Under Livekontrol i projektets indstillinger lærer Nessie, hvor den skal kigge for at tjekke, at en ændring faktisk er udgivet."
+    ]
+  },
+  "tickets": {
+    "title": "2. Skriv tickets, der kan blive færdige",
+    "text": [
+      "Agenter gør det, ticketet siger. Et vagt ticket giver dig et sikkert svar på det forkerte spørgsmål, så det meste af kvaliteten afgøres her. Skriv dem selv, eller giv CTO'en en plan og ret i det, den udkaster."
+    ],
+    "items": [
+      "<strong>Én ændring pr. ticket.</strong> Skriv, hvad der skal være anderledes bagefter, og hvad der skal være urørt. „Behold indkøbskurven, når en betaling afvises. Skift ikke betalingsudbyderen.“",
+      "<strong>Tjek.</strong> Det er de kontrolpunkter, der afgør, om det virkede: „Efter en afvist betaling er varerne og antallene stadig der.“ Skriv det, en person ville se, med ét kontrolpunkt i hvert tjek.",
+      "<strong>Prioritet og epic.</strong> Angiv prioriteten, og saml et større stykke arbejde under en epic, så du kan følge det som ét.",
+      "<strong>Afhængigheder.</strong> Hvis API'et skal lande før appen, skriv det i ticketets plan. Den anden gren venter, til den første er afsluttet, godkendt, merget eller udrullet, alt efter hvad du vælger.",
+      "<strong>Ansvarlig.</strong> At tildele ticketet til CTO'en er det, der starter arbejdet. Indtil da er det en plan."
+    ],
+    "after": [
+      "Tjek gør to ting. Testeren afprøver arbejdet mod dem, og de holder ticketet åbent: en arbejdsgang kan ikke flytte et ticket til Færdig, mens et tjek er uafkrydset, medmindre nogen har tilladt det i det trin og angivet en begrundelse, som Nessie poster på ticketet. Tjek, der kontrollerer den live hjemmeside, holder ticketet åbent for alle."
+    ]
+  },
+  "workflow": {
+    "title": "3. Tegn arbejdsgangen",
+    "text": [
+      "Arbejdsgangen er et diagram, du kan læse og ændre. Åbn det fra <strong>Dev → Arbejde → Arbejdsgange</strong>, og vælg skabelonen <strong>CTO Software Factory</strong>. Sådan forløber et ticket på sin vej igennem."
+    ],
+    "legend": [
+      "<strong>Ticket.</strong> Beskrivelsen, tjekkene og eventuelle afhængigheder læses, når arbejdet starter.",
+      "<strong>Udløser.</strong> Her er det et ticket tildelt CTO'en. Andre arbejdsgange kan starte fra et nyt ticket, en kolonne, en pull request-hændelse, en fejlalarm, en plan eller en knap.",
+      "<strong>Skriv.</strong> CTO'en starter en kodesession på en passende computer. Den arbejder i sit eget worktree, en separat kopi af repositoryet på sin egen gren, så to tickets aldrig redigerer de samme filer på disken.",
+      "<strong>Byg.</strong> Ændringen udgives som en pull request, og dens kontroller kører. Hvis dit team bruger Builderella, kører builds og tests på jeres egen flåde af maskiner, og resultaterne linkes til ticketet.",
+      "<strong>Gennemgå.</strong> En anden session læser præcis den version, der blev udgivet. Skabelonen kræver en model fra en anden familie end skriverens, fordi en model har en tendens til at overse sine egne fejl.",
+      "<strong>Test.</strong> En tredje session afprøver tjekkene på samme version.",
+      "<strong>Godkend.</strong> Når staging kører den version, bliver du bedt om at godkende den eller anmode om ændringer. Anmodningen kommer i din private samtale med din assistent.",
+      "<strong>Livekontrol.</strong> Når den er udgivet, sammenligner Nessie versionen på den live hjemmeside med den, der blev merget, og kører de live tjek."
+    ],
+    "after": [
+      "Når en kontrol fejler, går ticketet tilbage til den samme skriver med resultaterne, op til tre gange. Derefter stopper det og spørger dig. En ny commit annullerer tidligere godkendelser, fordi de blev givet til en anden version.",
+      "Lange sessioner overvåges også. Skabelonens <strong>Delivery Manager</strong> kigger på de sidste trin i skriverens session hvert femtende minut. Hvis den er gået i stå, kører rundt i ring eller er kommet væk fra opgaven, får CTO'en besked. Overvågeren kan ikke godkende eller merge noget.",
+      "Du behøver ikke følge hele vejen. <strong>Quick Bugfix</strong> springer testeren og staging over, og <strong>Crash Triage & Proactive Fix</strong> starter fra en fejlalarm og åbner selv ticketet."
+    ]
+  },
+  "computers": {
+    "title": "4. Vælg computerne og modellerne",
+    "text": [
+      "Arbejdet kører på maskiner, du styrer. Installer <strong>Nessie Computer</strong>, en lille app til Mac, Windows og Linux, på hver enkelt og forbind den til dit team. Den forbinder udad til Nessie, så du ikke skal åbne noget i dit netværk. Dette er appen til en persons eller et teams egen maskine. At hoste hele Nessie-platformen på din egen infrastruktur er en separat tjeneste for virksomhedskunder."
+    ],
+    "legend": [
+      "<strong>Du bestemmer.</strong> Du angiver, hvilke timer en maskine arbejder, hvor mange sessioner den kører ad gangen, hvilke mapper og programmer den må bruge, og hvilke agenter der må bruge den. <strong>Sæt alt arbejde på pause</strong> stopper en maskine med det samme.",
+      "<strong>Computere.</strong> En teammaskine er reserveret til teamets tickets. Din egen computer er privat, indtil du deler den, og tager kun teamets tickets, mens du låner den ud. Hvis et ticket kræver en Mac, kan du skrive det på ticketet.",
+      "<strong>Modeller.</strong> Dit team sorterer sine modeller efter type arbejde, for eksempel en stærk til arkitektur, en hurtig til små opgaver og en anden til review, hver med sit eget indsatsniveau. Agenter vælger blandt det, dine forbundne computere faktisk tilbyder."
+    ],
+    "after": [
+      "Kodesessioner kører i T3 Code, den open source-app mange udviklere allerede bruger, eller i Nessie Computer selv. De bruger de kodekonti, der er logget ind på den maskine. Du kan følge hver session i Dev og svare på den fra dit skrivebord eller din telefon."
+    ]
+  },
+  "example": {
+    "title": "Ét ticket, fra start til slut",
+    "text": [
+      "Sådan mødes delene ved en typisk fejl: at forsøge en afvist betaling igen tømmer indkøbskurven."
+    ],
+    "steps": [
+      "Sentry rapporterer fejlen, og den dukker op på tavlen som en bug. Du tilføjer tre tjek og tildeler den til CTO'en.",
+      "CTO'en ser, at kontorets Mac er fuld, og at Linux-maskinen har plads. Den starter skriveren der, på en ny gren.",
+      "Skriveren retter fejlen og tilføjer en test. Pull requesten åbnes, og dens kontroller består.",
+      "Reviewsessionen, på en anden model, opdager, at genindlæsning af siden stadig tømmer kurven. Fundet går tilbage til skriveren.",
+      "Den anden version klarer review, og testeren afprøver tjekkene på den. Staging kører den version.",
+      "Du åbner staging, prøver det og trykker på <strong>Godkend</strong>. Pull requesten merges efter dit repositorys egne regler.",
+      "Den live hjemmeside melder den nye version, og live-tjekket består. Ticketet flytter til Færdig, med hele historikken på det."
+    ]
+  },
+  "control": {
+    "title": "Hvor du bevarer kontrollen",
+    "items": [
+      "<strong>Intet starter ved et uheld.</strong> At udgive en arbejdsgang starter ingenting. Kørsler, der starter af sig selv, kræver, at en person godkender dem; de bruger den persons adgang, og de stopper, hvis den trækkes tilbage.",
+      "<strong>Tilladelser kommer til dig.</strong> Når en session vil køre noget, den ikke må, eller har brug for en nøgle, spørger den ejeren af computeren. Agenter godkender ikke deres egne anmodninger.",
+      "<strong>Du kan holde en merge.</strong> Kommentér „Hold merge“ på et ticket, så bliver det uden for Færdig, indtil du kommenterer „Release merge hold“.",
+      "<strong>Du kan stoppe det.</strong> Sæt en kørsel på pause, sæt en maskine på pause, eller tildel ticketet til dig selv. Koden bliver på sin gren."
+    ]
+  },
+  "today": {
+    "title": "Hvad du kan forvente i dag",
+    "items": [
+      "Du opretter og beskriver CTO'en selv, og en administrator sætter den første arbejdsgang op. Afsæt en eftermiddag til det første projekt, og start med én lille fejl.",
+      "Skabelonen slutter, når du godkender. Tilføj et trin, hvis arbejdsgangen også skal flytte ticketet til en anden kolonne.",
+      "En maskine, der bliver ledig, trækker ikke det næste ventende ticket ind. CTO'en starter det, næste gang den kigger.",
+      "Agenter laver stadig fejl. Gode tjek, et uafhængigt review og din godkendelse er der for at fange dem, før dine kunder gør det."
+    ]
+  },
+  "start": {
+    "title": "Byg din egen",
+    "text": "<guide>Guiden til softwarefabrikken</guide> har hver skærm og knap i rækkefølge. Hvis du vil have delene én ad gangen, kan du læse om <boards>tavler og tjek</boards>, <dev>Dev</dev>, <automations>udløsere</automations> og <computers>Nessie Computer</computers>.",
+    "cta": "Anmod om en invitation"
+  }
+}

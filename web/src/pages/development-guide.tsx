@@ -4,6 +4,7 @@ import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
 import { DocFigure } from './doc-media'
+import { FactoryLink } from './factory-link'
 
 const tags = linkTags({
   article: '/development',
@@ -142,6 +143,7 @@ export const DevelopmentGuidePage = () => {
       <h2 id="good-to-know">{copy.good.title}</h2>
       <Items items={copy.good.items} />
       <Para text={copy.good.more} />
+      <FactoryLink />
     </>
   )
 }

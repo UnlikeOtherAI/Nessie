@@ -65,6 +65,9 @@
         "development": {
           "label": "소프트웨어 개발"
         },
+        "softwareFactory": {
+          "label": "소프트웨어 팩토리"
+        },
         "projectManagement": {
           "label": "프로젝트 관리"
         },
@@ -144,6 +147,7 @@
       "sales": "영업 부서",
       "crm": "CRM과 고객 채널",
       "development": "소프트웨어 개발",
+      "softwareFactory": "소프트웨어 팩토리",
       "projectManagement": "프로젝트 관리",
       "localAi": "나만의 AI 모델",
       "marketing": "소셜 미디어와 캠페인",
@@ -203,5 +207,6 @@
     "title": "찾으시는 페이지가 없습니다.",
     "lede": "주소가 바뀌었거나 원래 없었을 수 있습니다. 아래에서 현재 존재하는 페이지를 확인하세요.",
     "home": "홈페이지"
-  }
+  },
+  "softwareFactoryLink": "이것은 <factory>소프트웨어 팩토리</factory>의 한 부분입니다. 프로젝트, 티켓, 워크플로, 에이전트, 모델, 컴퓨터가 함께 작동합니다."
 }

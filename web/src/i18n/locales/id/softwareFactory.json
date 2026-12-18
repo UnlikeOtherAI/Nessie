@@ -1,0 +1,155 @@
+{
+  "intro": [
+    "Sebuah bug dilaporkan pada hari Senin. Seseorang menulis tiketnya pada hari Selasa, seorang developer mengambilnya pada hari Kamis, tinjauannya menunggu sampai minggu berikutnya, dan tidak ada yang membuka situs live setelahnya untuk memastikan perbaikannya sudah sampai. Kodenya selesai dalam satu jam. Sisanya adalah menunggu dan serah terima.",
+    "Software Factory di Nessie menyiapkan seluruh jalur itu sekali saja. Anda menulis tiketnya dan menjelaskan bagaimana Anda akan tahu bahwa pekerjaannya selesai. Agen menulis perubahan di komputer yang dimiliki tim Anda, membangunnya, meninjaunya, mengujinya, lalu kembali kepada Anda untuk keputusan yang memang menjadi wewenang Anda. Halaman ini menunjukkan cara menyusunnya, dari proyek kosong sampai rilis yang sudah diperiksa."
+  ],
+  "figures": {
+    "fit": {
+      "alt": "Diagram: Anda di bagian atas, dengan panah turun ke Tiket. Proyek mengarah ke Tiket, Tiket ke Alur kerja, dan Alur kerja ke Agen. Agen dan Model sama-sama mengarah ke Komputer, dan ada panah dari Komputer kembali ke atas, ke Tiket.",
+      "caption": "Enam bagian dari sebuah Software Factory. Hasil selalu kembali ke tiket."
+    },
+    "loop": {
+      "alt": "Diagram: jalur delapan langkah bernomor, yaitu Tiket, Pemicu, Tulis, Bangun, Tinjau, Uji, Setujui, dan Pemeriksaan live, yang berakhir di Selesai. Panah terpisah bertanda Perbaiki kembali dari Tinjau ke Tulis.",
+      "caption": "Satu tiket dari awal sampai akhir. Jika sebuah pemeriksaan gagal, tiket kembali ke penulisnya."
+    },
+    "control": {
+      "alt": "Diagram: Anda memutuskan, lalu Komputer, lalu Model, saling dihubungkan dengan panah. Garis putus-putus bertanda tanya mengarah dari Model kembali ke Anda memutuskan.",
+      "caption": "Anda menetapkan batasannya. Agen memilih komputer dan model di dalamnya, lalu bertanya ketika keputusan ada di tangan Anda."
+    },
+    "ticket": {
+      "alt": "Tiket yang terbuka di Nessie, Percepat checkout untuk keranjang besar. Di bawah deskripsi ada empat pemeriksaan, yang pertama sudah dicentang. Prioritasnya Tinggi dan tiketnya berada di kolom Sedang dikerjakan.",
+      "caption": "Tiket yang bisa dikerjakan Software Factory: satu perubahan, batasan yang jelas, dan pemeriksaan yang bisa dicek siapa saja."
+    },
+    "designer": {
+      "alt": "Perancang alur kerja dengan templat CTO Software Factory: Ditugaskan ke CTO mengarah ke sesi Penulis, lalu Tinjau, Pull request dan CI, serta Penguji secara berdampingan, langkah Pemeriksaan lolos?, pemeriksaan staging, Tinjauan manusia, dan Selesai. Garis putus-putus mengarah kembali ke penulis.",
+      "caption": "Templat CTO Software Factory di perancang alur kerja. Garis putus-putus adalah jalur kembali untuk perbaikan."
+    },
+    "work": {
+      "alt": "Halaman Pekerjaan di Dev: daftar tiket dengan tahapnya, agen dan sesi yang mengerjakannya, mesin, serta pull request. Tiket di bagian atas memerlukan Anda.",
+      "caption": "Dev → Pekerjaan. Tiket yang menunggu jawaban Anda tampil lebih dulu."
+    },
+    "models": {
+      "alt": "Preferensi model di Dev: model yang tersedia di komputer yang terhubung, dan tabel prioritas yang memberi setiap jenis pekerjaan sebuah model, tingkat effort, dan catatan.",
+      "caption": "Dev → Preferensi model. Setiap jenis pekerjaan memiliki model dan effort sendiri."
+    }
+  },
+  "fitLegend": [
+    "<strong>Proyek.</strong> Tiket, dokumen, percakapan, dan repositori untuk satu produk.",
+    "<strong>Tiket.</strong> Apa yang akan dibangun, dan pemeriksaan yang menentukan kapan pekerjaan itu selesai.",
+    "<strong>Alur kerja.</strong> Urutan pekerjaan: apa yang memulainya, siapa yang memeriksanya, dan di mana ia berhenti untuk Anda.",
+    "<strong>Agen.</strong> CTO, yang menjalankan tiket, dan sesi coding yang dimulainya.",
+    "<strong>Model.</strong> Model AI mana yang mengerjakan setiap jenis pekerjaan, dan seberapa besar effort yang dipakainya.",
+    "<strong>Komputer.</strong> Mac, PC, dan mesin Linux tempat kode ditulis dan dibangun."
+  ],
+  "what": {
+    "title": "Siapa melakukan apa",
+    "items": [
+      "<strong>Anda</strong> memutuskan apa yang akan dibangun, menyetujui hasilnya, dan menjawab permintaan izin. Anda dapat menjeda salah satu bagian ini.",
+      "<strong>CTO</strong> adalah agen yang Anda buat. Ia mengubah rencana menjadi tiket, memilih komputer dan model untuk masing-masing tiket, dan mengikuti tiket sampai selesai.",
+      "<strong>Sesi penulis, peninjau, dan penguji</strong> adalah agen coding seperti Claude Code atau Codex, yang dimulai oleh CTO. Setiap sesi memiliki satu tugas. Peninjau bekerja di salinan kodenya sendiri dan dapat diwajibkan memakai keluarga model yang berbeda dari penulis.",
+      "<strong>Alur kerja</strong> menjaga urutan. Ia memutuskan apa yang boleh terjadi berikutnya berdasarkan hasil yang tercatat, sehingga agen yang berkata “selesai” saja tidak cukup."
+    ]
+  },
+  "project": {
+    "title": "1. Siapkan proyek",
+    "text": [
+      "Mulailah dengan satu produk dan satu repositori. Sebuah proyek dimiliki oleh satu tim, dan tim lain tidak dapat melihatnya. Semua yang dibutuhkan Software Factory terhubung padanya."
+    ],
+    "steps": [
+      "<strong>Buat proyek dan papannya.</strong> Proyek baru datang dengan kolom Akan dikerjakan, Sedang dikerjakan, Tinjauan, dan Selesai. Tambahkan kolom Terblokir atau Pengujian hanya jika ada yang akan memeriksanya.",
+      "<strong>Hubungkan repositori.</strong> Hubungkan GitHub ke papan untuk membawa masuk isunya. Lalu siapkan webhook pull request untuk GitHub atau Forgejo, agar commit baru, tinjauan, dan pemeriksaan yang gagal sampai ke sesi yang menulis kodenya.",
+      "<strong>Buat CTO dan tambahkan ke kanal proyek.</strong> Jelaskan pekerjaannya dengan kata-kata sederhana kepada Perancang Agen. Tim kemudian dapat membaca apa yang dikerjakan CTO dan berbicara dengannya di sana.",
+      "<strong>Hubungkan pelacakan error.</strong> Webhook Sentry mencatat setiap isu baru sebagai tiket bug, di bawah epik yang Anda pilih untuk aplikasi tersebut. Peristiwa lain dari isu yang sama tidak membuat tiket lagi.",
+      "<strong>Masukkan alamat situs live.</strong> Di pengaturan proyek, di bawah Live verification, Anda memberi tahu Nessie ke mana harus melihat ketika memastikan sebuah perubahan benar-benar sudah dirilis."
+    ]
+  },
+  "tickets": {
+    "title": "2. Tulis tiket yang bisa diselesaikan",
+    "text": [
+      "Agen melakukan apa yang tertulis di tiket. Tiket yang samar memberi jawaban yakin untuk pertanyaan yang salah, jadi sebagian besar kualitas ditentukan di sini. Tulis sendiri, atau berikan CTO sebuah rencana lalu edit draf yang dibuatnya."
+    ],
+    "items": [
+      "<strong>Satu perubahan per tiket.</strong> Sebutkan apa yang seharusnya berbeda setelahnya, dan apa yang dibiarkan. “Pertahankan keranjang saat pembayaran ditolak. Jangan ubah penyedia pembayaran.”",
+      "<strong>Pemeriksaan.</strong> Inilah yang menentukan apakah pekerjaan berhasil: “Setelah pembayaran ditolak, item dan jumlahnya masih ada.” Tulis apa yang akan dilihat orang, dengan satu hal yang dicek di setiap pemeriksaan.",
+      "<strong>Prioritas dan epik.</strong> Atur prioritas, dan kelompokkan pekerjaan yang lebih besar di bawah epik agar Anda dapat mengikutinya sebagai satu kesatuan.",
+      "<strong>Dependensi.</strong> Jika API harus digabung sebelum aplikasi, sebutkan itu di rencana tiket. Cabang kedua menunggu sampai yang pertama selesai, disetujui, di-merge, atau di-deploy, sesuai pilihan Anda.",
+      "<strong>Penerima tugas.</strong> Menugaskan tiket ke CTO adalah yang memulai pekerjaan. Sampai saat itu, tiket hanyalah rencana."
+    ],
+    "after": [
+      "Pemeriksaan punya dua fungsi. Penguji memeriksa pekerjaan berdasarkan pemeriksaan itu, dan pemeriksaan menjaga tiket tetap terbuka: alur kerja tidak dapat memindahkan tiket ke Selesai selama ada pemeriksaan yang belum dicentang, kecuali seseorang mengizinkannya pada langkah tersebut dan memberi alasan, yang diposting Nessie di tiket. Pemeriksaan yang menguji situs live menahan tiket dari Selesai untuk semua orang."
+    ]
+  },
+  "workflow": {
+    "title": "3. Gambar alur kerjanya",
+    "text": [
+      "Alur kerja adalah diagram yang bisa Anda baca dan ubah. Bukalah dari <strong>Dev → Pekerjaan → Alur kerja</strong> dan pilih templat <strong>CTO Software Factory</strong>. Inilah yang terjadi pada tiket selama melewati alur kerja."
+    ],
+    "legend": [
+      "<strong>Tiket.</strong> Deskripsi, pemeriksaan, dan dependensi dibaca saat pekerjaan dimulai.",
+      "<strong>Pemicu.</strong> Di sini berupa tiket yang ditugaskan ke CTO. Alur kerja lain dapat dimulai dari tiket baru, sebuah kolom, peristiwa pull request, peringatan error, jadwal, atau tombol.",
+      "<strong>Tulis.</strong> CTO memulai sesi coding di komputer yang sesuai. Sesi itu bekerja di worktree-nya sendiri, yaitu salinan repositori yang terpisah di cabangnya sendiri, sehingga dua tiket tidak pernah mengedit file yang sama di disk.",
+      "<strong>Bangun.</strong> Perubahan dipublikasikan sebagai pull request dan pemeriksaannya berjalan. Jika tim Anda memakai Builderella, pembangunan dan pengujian berjalan di armada mesin Anda sendiri dan hasilnya tertaut ke tiket.",
+      "<strong>Tinjau.</strong> Sesi kedua membaca persis versi yang dipublikasikan. Templat mewajibkan model dari keluarga yang berbeda dari penulis, karena sebuah model cenderung melewatkan kesalahannya sendiri.",
+      "<strong>Uji.</strong> Sesi ketiga menguji versi yang sama terhadap pemeriksaan pada tiket.",
+      "<strong>Setujui.</strong> Ketika staging menjalankan versi tersebut, Anda diminta menyetujuinya atau meminta perubahan. Permintaannya masuk ke percakapan pribadi Anda dengan asisten Anda.",
+      "<strong>Pemeriksaan live.</strong> Setelah dirilis, Nessie membandingkan versi di situs live dengan versi yang di-merge, lalu menjalankan pemeriksaan live."
+    ],
+    "after": [
+      "Ketika sebuah pemeriksaan gagal, tiket kembali ke penulis yang sama beserta temuannya, hingga tiga kali. Setelah itu berhenti dan bertanya kepada Anda. Commit baru membatalkan persetujuan sebelumnya, karena persetujuan itu diberikan untuk versi yang berbeda.",
+      "Sesi panjang juga diawasi. <strong>Delivery Manager</strong> di templat memeriksa beberapa langkah terakhir sesi penulis setiap 15 menit. Jika sesi itu macet, berputar-putar, atau melenceng dari tugas, CTO diberi tahu. Pengawas ini tidak dapat menyetujui atau me-merge apa pun.",
+      "Anda tidak harus memakai seluruh jalur. <strong>Quick Bugfix</strong> melewati penguji dan staging, dan <strong>Crash Triage & Proactive Fix</strong> dimulai dari peringatan error serta membuka tiketnya sendiri."
+    ]
+  },
+  "computers": {
+    "title": "4. Pilih komputer dan model",
+    "text": [
+      "Pekerjaan berjalan di mesin yang Anda kendalikan. Pasang <strong>Nessie Computer</strong>, aplikasi kecil untuk Mac, Windows, dan Linux, di setiap mesin dan hubungkan ke tim Anda. Aplikasi ini terhubung keluar ke Nessie, jadi Anda tidak perlu membuka apa pun di jaringan Anda. Ini adalah aplikasi untuk komputer pribadi seseorang atau tim. Menjalankan seluruh platform Nessie di infrastruktur Anda sendiri adalah layanan terpisah untuk pelanggan perusahaan."
+    ],
+    "legend": [
+      "<strong>Anda memutuskan.</strong> Anda menetapkan jam kerja sebuah mesin, berapa sesi yang dijalankannya sekaligus, folder dan program mana yang boleh dipakainya, dan agen mana yang boleh memakainya. <strong>Jeda semua pekerjaan</strong> menghentikan sebuah mesin seketika.",
+      "<strong>Komputer.</strong> Mesin tim disimpan untuk tiket tim. Komputer pribadi Anda bersifat privat sampai Anda membagikannya, dan hanya menerima tiket tim selama Anda meminjamkannya. Jika sebuah tiket membutuhkan Mac, Anda dapat menyebutkannya di tiket.",
+      "<strong>Model.</strong> Tim Anda mengurutkan model berdasarkan jenis pekerjaan, misalnya model yang kuat untuk arsitektur, model yang cepat untuk pekerjaan kecil, dan model lain untuk tinjauan, masing-masing dengan tingkat effort-nya. Agen memilih dari apa yang benar-benar ditawarkan komputer Anda yang terhubung."
+    ],
+    "after": [
+      "Sesi coding berjalan di T3 Code, aplikasi open-source yang sudah dipakai banyak developer, atau di Nessie Computer itu sendiri. Sesi tersebut memakai akun coding yang sudah masuk di mesin itu. Anda dapat mengikuti setiap sesi di Dev, dan menjawabnya dari meja kerja atau ponsel Anda."
+    ]
+  },
+  "example": {
+    "title": "Satu tiket, dari awal sampai akhir",
+    "text": [
+      "Berikut cara bagian-bagian ini bertemu dalam bug yang umum: mencoba ulang pembayaran yang ditolak mengosongkan keranjang."
+    ],
+    "steps": [
+      "Sentry melaporkan error, dan muncul di papan sebagai bug. Anda menambahkan tiga pemeriksaan dan menugaskannya ke CTO.",
+      "CTO melihat bahwa Mac di kantor penuh dan mesin Linux masih punya ruang. CTO memulai penulis di sana, di cabang baru.",
+      "Penulis memperbaiki bug dan menambahkan tes. Pull request dibuka dan pemeriksaannya lolos.",
+      "Peninjau, dengan model lain, menemukan bahwa memuat ulang halaman masih mengosongkan keranjang. Temuan itu kembali ke penulis.",
+      "Versi kedua lolos tinjauan, dan penguji menjalankan pemeriksaan pada versi itu. Staging menjalankan versi tersebut.",
+      "Anda membuka staging, mencobanya, lalu menekan <strong>Approve</strong>. Pull request di-merge sesuai aturan repositori Anda sendiri.",
+      "Situs live melaporkan versi baru dan pemeriksaan live lolos. Tiket berpindah ke Selesai, dengan seluruh riwayatnya."
+    ]
+  },
+  "control": {
+    "title": "Di mana Anda tetap mengendalikan",
+    "items": [
+      "<strong>Tidak ada yang mulai secara tidak sengaja.</strong> Mempublikasikan alur kerja tidak memulai apa pun. Run yang mulai sendiri memerlukan otorisasi seseorang, memakai akses orang itu, dan berhenti jika aksesnya dicabut.",
+      "<strong>Izin datang kepada Anda.</strong> Ketika sebuah sesi ingin menjalankan sesuatu yang tidak diizinkan, atau membutuhkan kunci, sesi itu bertanya kepada pemilik komputer. Agen tidak menyetujui permintaannya sendiri.",
+      "<strong>Anda dapat menahan merge.</strong> Tulis komentar “Hold merge” pada sebuah tiket dan tiket itu tetap di luar Selesai sampai Anda melepaskannya.",
+      "<strong>Anda dapat menghentikannya.</strong> Jeda sebuah run, jeda sebuah mesin, atau tugaskan ulang tiket ke diri Anda sendiri. Kodenya tetap berada di cabangnya."
+    ]
+  },
+  "today": {
+    "title": "Yang bisa diharapkan hari ini",
+    "items": [
+      "Anda membuat dan mendeskripsikan CTO sendiri, dan seorang administrator menyiapkan alur kerja pertama. Sisihkan satu sore untuk proyek pertama dan mulailah dengan satu bug kecil.",
+      "Templat berakhir ketika Anda menyetujui. Tambahkan langkah jika alur kerja juga harus memindahkan tiket ke kolom lain.",
+      "Mesin yang menjadi kosong tidak langsung mengambil tiket berikutnya yang menunggu. CTO memulainya saat ia memeriksa lagi.",
+      "Agen tetap bisa membuat kesalahan. Pemeriksaan yang baik, tinjauan independen, dan persetujuan Anda ada untuk menangkapnya sebelum pelanggan Anda menemukannya."
+    ]
+  },
+  "start": {
+    "title": "Bangun sendiri",
+    "text": "<guide>Panduan Software Factory</guide> memuat setiap layar dan tombol secara berurutan. Jika Anda ingin bagian-bagiannya satu per satu, baca tentang <boards>papan dan pemeriksaan</boards>, <dev>Dev</dev>, <automations>pemicu</automations>, dan <computers>Nessie Computer</computers>.",
+    "cta": "Minta undangan"
+  }
+}

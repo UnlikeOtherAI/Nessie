@@ -65,6 +65,9 @@
         "development": {
           "label": "Tworzenie oprogramowania"
         },
+        "softwareFactory": {
+          "label": "Fabryka oprogramowania"
+        },
         "projectManagement": {
           "label": "Zarządzanie projektami"
         },
@@ -144,6 +147,7 @@
       "sales": "Dział sprzedaży",
       "crm": "CRM i kanały kontaktu z klientami",
       "development": "Tworzenie oprogramowania",
+      "softwareFactory": "Fabryka oprogramowania",
       "projectManagement": "Zarządzanie projektami",
       "localAi": "Własne modele AI",
       "marketing": "Media społecznościowe i kampanie",
@@ -203,5 +207,6 @@
     "title": "Tej strony tu nie ma.",
     "lede": "Adres mógł się zmienić albo nigdy nie istniał. Oto strony, które istnieją.",
     "home": "Strona główna"
-  }
+  },
+  "softwareFactoryLink": "To jedna z części <factory>fabryki oprogramowania</factory>, w której projekty, zgłoszenia, przepływy pracy, agenci, modele i komputery działają razem."
 }

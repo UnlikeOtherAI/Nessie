@@ -212,6 +212,16 @@
       "title": "Vývoj softvéru s agentom CTO a vlastnými počítačmi",
       "summary": "Agent napíše tikety a vyvíja ich na vašich vlastných strojoch cez T3 Code alebo Nessie Computer a Dev sleduje každý tiket, ako prvé tie, ktoré potrebujú vás."
     },
+    "softwareFactory": {
+      "navLabel": "Softvérová fabrika",
+      "title": "Ako funguje softvérová fabrika",
+      "summary": "Nastavte projekt tak, aby sa tiket napísal, zostavil, skontroloval, otestoval a overil na živom webe, pričom rozhodnutia robíte vy. Krok za krokom od prázdneho projektu po hotové vydanie."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Softvérová fabrika",
+      "title": "Nastavenie softvérovej fabriky",
+      "summary": "Pripojte projekt, tikety, pracovný postup, agentov, modely a počítače tak, aby tiket prešiel od zadania až po overené vydanie a vy ho cestou schvaľujete."
+    },
     "developmentGuide": {
       "navLabel": "Vývoj",
       "title": "Vývoj",

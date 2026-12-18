@@ -1,0 +1,155 @@
+{
+  "intro": [
+    "En bugg rapporteras på måndag. Någon skriver ärendet på tisdag, en utvecklare tar det på torsdag, granskningen väntar till nästa vecka, och ingen öppnar sedan den publicerade webbplatsen för att kontrollera att rättelsen kom fram. Koden tog en timme. Resten var väntan och överlämning.",
+    "En mjukvarufabrik i Nessie sätter upp hela den vägen en gång. Du skriver ärendet och anger hur du ska veta att det är klart. Agenter skriver ändringen på datorer som ditt team äger, bygger den, granskar den, testar den och återkommer till dig för de beslut som är dina. Den här sidan visar hur du sätter ihop en, från ett tomt projekt till en kontrollerad release."
+  ],
+  "figures": {
+    "fit": {
+      "alt": "Diagram: Du, överst, med en pil ner till Ärenden. Projekt leder till Ärenden, Ärenden till Arbetsflöde och Arbetsflöde till Agenter. Agenter och Modeller leder båda till Datorer, och en pil går från Datorer tillbaka upp till Ärenden.",
+      "caption": "De sex delarna i en mjukvarufabrik. Resultaten går alltid tillbaka till ärendet."
+    },
+    "loop": {
+      "alt": "Diagram: en väg med åtta numrerade steg, Ärende, Trigger, Skriv, Bygg, Granska, Testa, Godkänn och Livekontroll, som slutar vid Klar. En separat pil märkt Åtgärda går tillbaka från Granska till Skriv.",
+      "caption": "Ett ärende från start till slut. Misslyckade kontroller går tillbaka till den som skrev."
+    },
+    "control": {
+      "alt": "Diagram: Du bestämmer, sedan Datorer och sedan Modeller, sammanfogade med pilar. En streckad linje med ett frågetecken går från Modeller tillbaka till Du bestämmer.",
+      "caption": "Du sätter gränserna. Agenter väljer en dator och en modell inom dem, och frågar dig när ett beslut är ditt."
+    },
+    "ticket": {
+      "alt": "Ett öppet ärende i Nessie, Snabba upp kassan för stora varukorgar. Under beskrivningen finns fyra kontroller, och den första är avbockad. Prioriteten är Hög och ärendet ligger i kolumnen Pågår.",
+      "caption": "Ett ärende som fabriken kan arbeta med: en ändring, en tydlig gräns och kontroller som vem som helst kan pröva."
+    },
+    "designer": {
+      "alt": "Arbetsflödesdesignern med mallen CTO Software Factory: Tilldelad CTO leder till en skrivsession, sedan Granska, Pull request och CI, och Testare sida vid sida, ett steg Kontroller godkända?, en kontroll av stagingmiljön, Mänsklig granskning och Klar. Streckade linjer leder tillbaka till skrivaren.",
+      "caption": "Mallen CTO Software Factory i arbetsflödesdesignern. De streckade linjerna är vägen tillbaka för reparationer."
+    },
+    "work": {
+      "alt": "Devs sida Arbete: en lista med ärenden med deras skede, agenten och sessionerna som arbetar med dem, maskinen och pull requesten. Ärendena överst behöver dig.",
+      "caption": "Dev → Arbete. Ärenden som väntar på ditt svar kommer först."
+    },
+    "models": {
+      "alt": "Modellinställningar i Dev: modellerna på anslutna datorer, och en prioritetstabell som ger varje typ av arbete en modell, en ansträngningsnivå och en anteckning.",
+      "caption": "Dev → Modellinställningar. Varje typ av arbete får sin egen modell och ansträngningsnivå."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projekt.</strong> Ärendena, dokumenten, samtalen och förrådet för en produkt.",
+    "<strong>Ärenden.</strong> Vad som ska byggas, och kontrollerna som säger när det är klart.",
+    "<strong>Arbetsflöde.</strong> Ordningen för arbetet: vad som startar det, vem som kontrollerar det och var det stannar för dig.",
+    "<strong>Agenter.</strong> CTO:n, som driver ärendet, och kodsessionerna den startar.",
+    "<strong>Modeller.</strong> Vilken AI-modell som gör varje typ av arbete, och hur mycket ansträngning den lägger ner.",
+    "<strong>Datorer.</strong> Mac-, Windows- och Linux-datorerna där koden skrivs och byggs."
+  ],
+  "what": {
+    "title": "Vem gör vad",
+    "items": [
+      "<strong>Du</strong> bestämmer vad som byggs, godkänner resultatet och svarar på behörighetsbegäranden. Du kan pausa vilken del som helst.",
+      "<strong>CTO:n</strong> är en agent som du skapar. Den omvandlar en plan till ärenden, väljer en dator och en modell för varje ärende, och följer ärendet tills det är klart.",
+      "<strong>Skrivar-, granskar- och testsessioner</strong> är kodagenter som Claude Code eller Codex, startade av CTO:n. Var och en har ett enda uppdrag. Granskaren arbetar i sin egen kopia av koden, och du kan kräva att den använder en annan modellfamilj än skrivaren.",
+      "<strong>Arbetsflödet</strong> håller ordningen. Det avgör vad som får hända härnäst utifrån registrerade resultat, så en agents ”klar” räcker inte."
+    ]
+  },
+  "project": {
+    "title": "1. Sätt upp projektet",
+    "text": [
+      "Börja med en produkt och ett förråd. Ett projekt hör till ett team, och andra team kan inte se det. Allt som fabriken behöver hör till projektet."
+    ],
+    "steps": [
+      "<strong>Skapa projektet och dess tavla.</strong> Ett nytt projekt får kolumnerna Att göra, Pågår, Granskning och Klar. Lägg bara till Blockerad eller Testning om någon kommer att titta på dem.",
+      "<strong>Koppla förrådet.</strong> Koppla GitHub till tavlan för att hämta in dess ärenden. Ställ sedan in webhooken för pull requests för GitHub eller Forgejo, så att nya commits, granskningar och misslyckade kontroller når sessionen som skrev koden.",
+      "<strong>Skapa CTO:n och lägg till den i projektets kanal.</strong> Beskriv uppdraget med vanliga ord för Agentdesignern. Teamet kan sedan läsa vad CTO:n gör och prata med den där.",
+      "<strong>Koppla felövervakning.</strong> En Sentry-webhook skapar ett buggärende för varje nytt problem, under den epic du valde för appen. Fler händelser från samma problem skapar inget nytt ärende.",
+      "<strong>Ange adressen till den publicerade webbplatsen.</strong> Under Livekontroll i projektets inställningar lär sig Nessie var den ska titta för att kontrollera att en ändring verkligen har släppts."
+    ]
+  },
+  "tickets": {
+    "title": "2. Skriv ärenden som går att avsluta",
+    "text": [
+      "Agenter gör det som ärendet säger. Ett vagt ärende ger ett självsäkert svar på fel fråga, så mycket av kvaliteten avgörs här. Skriv dem själv, eller ge CTO:n en plan och redigera de utkast den tar fram."
+    ],
+    "items": [
+      "<strong>En ändring per ärende.</strong> Skriv vad som ska vara annorlunda efteråt och vad som ska lämnas orört. ”Behåll varukorgen när en betalning nekas. Ändra inte betalningsleverantören.”",
+      "<strong>Kontroller.</strong> De avgör om det fungerade: ”Efter en nekad betalning finns varorna och antalen kvar.” Skriv det en person skulle se, med en enda sak att pröva i varje kontroll.",
+      "<strong>Prioritet och epic.</strong> Ange prioriteten, och samla ett större arbete under en epic så att du kan följa det som en helhet.",
+      "<strong>Beroenden.</strong> Om API:et måste landa före appen skriver du det i ärendets plan. Den andra grenen väntar tills den första är slutförd, godkänd, sammanslagen eller driftsatt, beroende på vad du väljer.",
+      "<strong>Tilldelad.</strong> Tilldelningen till CTO:n startar arbetet. Tills dess är ärendet en plan."
+    ],
+    "after": [
+      "Kontrollerna gör två saker. Testaren prövar arbetet mot dem, och de håller ärendet öppet: ett arbetsflöde kan inte flytta ett ärende till Klar medan en kontroll är obockad, om inte någon har tillåtit det i det steget och angett en motivering, som Nessie publicerar på ärendet. Kontroller som prövar den publicerade webbplatsen håller ärendet öppet för alla."
+    ]
+  },
+  "workflow": {
+    "title": "3. Rita arbetsflödet",
+    "text": [
+      "Arbetsflödet är ett diagram som du kan läsa och ändra. Öppna det från <strong>Dev → Arbete → Arbetsflöden</strong> och välj mallen <strong>CTO Software Factory</strong>. Så här går det för ett ärende på vägen genom det."
+    ],
+    "legend": [
+      "<strong>Ärende.</strong> Beskrivningen, kontrollerna och eventuella beroenden läses när arbetet startar.",
+      "<strong>Trigger.</strong> Här är det ett ärende som tilldelats CTO:n. Andra arbetsflöden kan starta från ett nytt ärende, en kolumn, en händelse för en pull request, en felavisering, ett schema eller en knapp.",
+      "<strong>Skriv.</strong> CTO:n startar en kodsession på en lämplig dator. Den arbetar i sitt eget arbetsträd, en separat kopia av förrådet på en egen gren, så att två ärenden aldrig redigerar samma filer på disken.",
+      "<strong>Bygg.</strong> Ändringen publiceras som en pull request och dess kontroller körs. Om ditt team använder Builderella körs byggen och tester på din egen maskinpark, och resultaten länkas till ärendet.",
+      "<strong>Granska.</strong> En andra session läser exakt den version som publicerades. Mallen kräver en modell från en annan familj än skrivarens, eftersom en modell lätt missar sina egna misstag.",
+      "<strong>Testa.</strong> En tredje session prövar kontrollerna mot samma version.",
+      "<strong>Godkänn.</strong> När stagingmiljön kör den versionen ombeds du godkänna den eller begära ändringar. Begäran kommer till din privata konversation med din assistent.",
+      "<strong>Livekontroll.</strong> När den har släppts jämför Nessie versionen på den publicerade webbplatsen med den som slogs ihop, och kör livekontrollerna."
+    ],
+    "after": [
+      "När en kontroll misslyckas går ärendet tillbaka till samma skrivare med resultaten, upp till tre gånger. Därefter stannar det och frågar dig. En ny commit gör tidigare godkännanden ogiltiga, eftersom de gavs för en annan version.",
+      "Långa sessioner övervakas också. Mallens <strong>Delivery Manager</strong> tittar på de senaste stegen i skrivarens session var femtonde minut. Om den har stannat, går runt i cirklar eller har tappat uppgiften, meddelas CTO:n. Övervakaren kan inte godkänna eller slå ihop något.",
+      "Du behöver inte använda hela vägen. <strong>Quick Bugfix</strong> utelämnar testaren och stagingen, och <strong>Crash Triage & Proactive Fix</strong> startar från en felavisering och öppnar ärendet själv."
+    ]
+  },
+  "computers": {
+    "title": "4. Välj datorerna och modellerna",
+    "text": [
+      "Arbetet körs på maskiner som du styr. Installera <strong>Nessie Computer</strong>, en liten app för Mac, Windows och Linux, på var och en och koppla den till ditt team. Den ansluter utåt till Nessie, så du behöver inte öppna något i ditt nätverk. Det här är appen för en persons eller ett teams egen maskin. Att driva hela Nessie-plattformen på egen infrastruktur är en separat tjänst för företagskunder."
+    ],
+    "legend": [
+      "<strong>Du bestämmer.</strong> Du anger vilka timmar en maskin arbetar, hur många sessioner den kör samtidigt, vilka mappar och program den får använda och vilka agenter som får använda den. <strong>Pausa allt arbete</strong> stoppar en maskin direkt.",
+      "<strong>Datorer.</strong> En teammaskin är avsatt för teamets ärenden. Din egen dator är privat tills du delar den, och tar bara emot teamets ärenden medan du lånar ut den. Om ett ärende kräver en Mac kan du ange det på ärendet.",
+      "<strong>Modeller.</strong> Ditt team ordnar sina modeller efter typ av arbete, till exempel en stark för arkitektur, en snabb för små jobb och en annan för granskning, var och en med egen ansträngningsnivå. Agenter väljer bland det som dina anslutna datorer faktiskt erbjuder."
+    ],
+    "after": [
+      "Kodsessioner körs i T3 Code, den öppna källkodsappen som många utvecklare redan använder, eller i Nessie Computer själv. De använder de kodkonton som är inloggade på den maskinen. Du kan följa varje session i Dev och svara på den från skrivbordet eller din telefon."
+    ]
+  },
+  "example": {
+    "title": "Ett ärende, från start till slut",
+    "text": [
+      "Så här möts delarna i ett typiskt fel: ett nytt försök för en nekad betalning tömmer varukorgen."
+    ],
+    "steps": [
+      "Sentry rapporterar felet, och det dyker upp på tavlan som en bugg. Du lägger till tre kontroller och tilldelar ärendet till CTO:n.",
+      "CTO:n ser att Mac-datorn på kontoret är full och att Linux-maskinen har plats. Den startar skrivaren där, på en ny gren.",
+      "Skrivaren åtgärdar buggen och lägger till ett test. Pull requesten öppnas och dess kontroller går igenom.",
+      "Granskaren, på en annan modell, upptäcker att en omladdning av sidan fortfarande tömmer varukorgen. Fyndet går tillbaka till skrivaren.",
+      "Den andra versionen klarar granskningen, och testaren prövar kontrollerna på den. Stagingmiljön kör den versionen.",
+      "Du öppnar stagingmiljön, provar den och trycker på <strong>Godkänn</strong>. Pull requesten slås ihop enligt ditt förråds egna regler.",
+      "Den publicerade webbplatsen rapporterar den nya versionen och livekontrollen går igenom. Ärendet flyttas till Klar, med hela historiken på ärendet."
+    ]
+  },
+  "control": {
+    "title": "Där du behåller kontrollen",
+    "items": [
+      "<strong>Inget startar av misstag.</strong> Att publicera ett arbetsflöde startar ingenting. Körningar som startar av sig själva kräver att en person ger tillstånd, de använder den personens åtkomst och de stannar om den dras tillbaka.",
+      "<strong>Behörigheter kommer till dig.</strong> När en session vill köra något den inte får köra, eller behöver en nyckel, frågar den ägaren av datorn. Agenter godkänner inte sina egna begäranden.",
+      "<strong>Du kan hålla inne en sammanslagning.</strong> Kommentera ”Hold merge” på ett ärende, så stannar det utanför Klar tills du kommenterar ”Release merge hold”.",
+      "<strong>Du kan stoppa det.</strong> Pausa en körning, pausa en maskin eller tilldela ärendet till dig själv. Koden ligger kvar på sin gren."
+    ]
+  },
+  "today": {
+    "title": "Vad du kan vänta dig idag",
+    "items": [
+      "Du skapar och beskriver CTO:n själv, och en administratör sätter upp det första arbetsflödet. Planera en eftermiddag för det första projektet, och börja med en liten bugg.",
+      "Mallen avslutas när du godkänner. Lägg till ett steg om arbetsflödet också ska flytta ärendet till en annan kolumn.",
+      "En maskin som blir ledig drar inte in nästa väntande ärende. CTO:n startar det nästa gång den tittar.",
+      "Agenter gör fortfarande misstag. Bra kontroller, en oberoende granskning och ditt godkännande finns där för att fånga dem innan dina kunder gör det."
+    ]
+  },
+  "start": {
+    "title": "Bygg din egen",
+    "text": "<guide>Guiden för mjukvarufabriken</guide> går igenom varje skärm och knapp i ordning. Om du vill ha delarna en i taget kan du läsa om <boards>tavlor och kontroller</boards>, <dev>Dev</dev>, <automations>triggers</automations> och <computers>Nessie Computer</computers>.",
+    "cta": "Begär en inbjudan"
+  }
+}

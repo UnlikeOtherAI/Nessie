@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "Návrhár pracovného postupu s vybratým krokom Revízia. Jeho názov, pokyny, scenáre, model a úsilie sú v paneli vpravo od plátna.",
+      "caption": "Vyberte krok a jeho nastavenia sa otvoria vedľa plátna."
+    },
+    "approval": {
+      "alt": "Beh pracovného postupu, ktorý čaká. Nad plátnom sú Zavrieť beh, Pozastaviť, Pokračovať a Zrušiť beh, potom otázka Schváliť túto revíziu? s tlačidlami Schváliť a Požiadať o zmeny.",
+      "caption": "Beh čakajúci na vaše rozhodnutie."
+    },
+    "dependencies": {
+      "alt": "Karta Závislosti tiketu s tromi pracovnými jednotkami. Vybraná je jednotka pre vetvu admin a panel vpravo ukazuje, že čaká, kým sa zlúči vetva API.",
+      "caption": "Vetva admin čaká, kým sa zlúči vetva API. Tretia jednotka na nič nečaká."
+    }
+  },
+  "purpose": {
+    "title": "Na čo slúži",
+    "text": [
+      "Softvérová fabrika je projekt nastavený tak, aby tiket mohol prejsť od nápadu k overenému vydaniu bez toho, aby ho musel niekto odovzdávať ďalej. Pracovný postup spustí prácu, programátorské relácie na vašich počítačoch kód píšu, revidujú a testujú a vy rozhodujete v bodoch, ktoré ste zvolili.",
+      "Tento sprievodca vás prevedie nastavením od začiatku. Každá časť má aj vlastného sprievodcu, na ktorého odkazujeme tam, kde ho potrebujete. Myšlienku a príklad na konkrétnom prípade nájdete v článku <article>Ako funguje softvérová fabrika</article>."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Pracovné postupy:</strong> <strong>Dev</strong> → <strong>Práca</strong> → <strong>Pracovné postupy</strong>, alebo <strong>Pracovné postupy</strong> na stránke Agenti. Majú dve karty, <strong>Tím a rozhodnutia</strong> a <strong>Závislosti tiketu</strong>.",
+      "<strong>Plán jedného tiketu:</strong> otvorte tiket a zvoľte <strong>Závislosti tiketu</strong>.",
+      "<strong>Rozpracovaná práca:</strong> <strong>Dev</strong> → <strong>Práca</strong>.",
+      "<strong>Počítače a modely:</strong> <strong>Dev</strong> → <strong>Stroje</strong> a <strong>Dev</strong> → <strong>Predvoľby modelov</strong>.",
+      "<strong>Overenia na živom webe:</strong> <strong>Nastavenia</strong> projektu → <strong>Overenie v nasadenom prostredí</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pred začatím",
+    "items": [
+      "Na vytváranie a publikovanie pracovných postupov musíte byť vlastník alebo správca tímu. Ostatní členovia vidia plán tiketu, ale nemôžu ho meniť.",
+      "Potrebujete aspoň jeden počítač (Mac, Windows alebo Linux), na ktorom je nainštalovaný <strong>Nessie Computer</strong>, pripojený k tímu a pripravený na programátorské relácie. Pozri <setup>Nastavenie Nessie Computer</setup>.",
+      "Repozitár musí byť na tom počítači naklonovaný a musí tam byť prihlásený programátorský agent, napríklad Claude Code alebo Codex.",
+      "Na nezávislú revíziu potrebujete modely z dvoch rôznych rodín, napríklad Claude a GPT."
+    ]
+  },
+  "project": {
+    "title": "Nastavenie projektu",
+    "steps": [
+      "V <strong>Projektoch</strong> vytvorte projekt pre produkt. Patrí tímu, ktorý ste vybrali; ostatné tímy ho nevidia. Pozri <projects>Projekty</projects>.",
+      "Skontrolujte stĺpce nástenky. Predvolené, Treba urobiť, Prebieha, Kontrola a Hotovo, na začiatok stačia. Pozri <boards>Nástenky a tikety</boards>.",
+      "Vytvorte agenta, ktorý prácu povedie. Sprievodca ho volá CTO, no môžete mu dať akékoľvek meno. Popíšte prácu Agent Designeru, potom agenta pridajte k projektu a jeho kanálu. Pozri <development>Vývoj softvéru</development>.",
+      "Dovoľte CTO používať počítač: otvorte <strong>Správa</strong> → <strong>Počítače</strong>, zvoľte počítač a pridajte agenta v časti <strong>Agenti</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Pripojte repozitár",
+    "text": [
+      "S webhookom repozitára sa nové commity, revízie, komentáre a zlyhané kontroly pull requestu dostanú do relácie, ktorá ho napísala. Bez neho ich CTO nájde až pri ďalšom nahliadnutí."
+    ],
+    "steps": [
+      "Otvorte stránku CTO → <strong>Spúšťače</strong> → <strong>Pridať spúšťač sami</strong> a zvoľte <strong>Webhook</strong>.",
+      "V časti <strong>Zdroj webhooku</strong> zvoľte <strong>GitHub / Forgejo</strong>, potom kanál projektu. Spustite <strong>Lokálne aplikácie</strong> na Nessie Computer, ktorý má prístup k repozitáru.",
+      "CTO odpovie v kanáli. Odpovedzte uvedením repozitára, jedného otvoreného pull requestu na vyskúšanie a jeho tiketu. Nessie webhook nastaví cez tento počítač a otestuje ho.",
+      "Otvorte spúšťač a keď test prejde, obnovte ho."
+    ],
+    "after": [
+      "Úplné kroky aj postup, keď test zlyhá, nájdete v <webhook>GitHub / Forgejo</webhook>. Ak chcete do nástenky preniesť problémy, ktoré už na GitHube existujú, pripojte k nej aj repozitár; pozri <sources>Pripojené zdroje nástenky</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Pripojte sledovanie chýb",
+    "steps": [
+      "Na nástenke vytvorte jeden epic pre každú aplikáciu, ktorú sledujete, napríklad „Chyby: web“.",
+      "Agentovi, ktorý sa stará o chyby, pridajte spúšťač <strong>Webhook</strong> a v časti <strong>Zdroj webhooku</strong> zvoľte <strong>Sentry</strong>.",
+      "Zvoľte projekt, nástenku a typ tiketu Chyba. V časti <strong>Priradenie projektov Sentry k epicom</strong> priraďte každému projektu Sentry jeho epic.",
+      "V Sentry vytvorte internú integráciu, jej klientske tajomstvo vložte do Nessie, stlačte <strong>Vytvoriť spúšťač</strong> a <strong>URL webhooku</strong> skopírujte späť do Sentry."
+    ],
+    "after": [
+      "Každý nový problém sa stane jedným tiketom chyby a ďalšie udalosti z toho istého problému ďalší tiket nevytvoria. Ak sa chyba po oprave vráti, agent sa na ňu pozrie znova, najviac raz denne. Úplné kroky sú v <sentry>Premena problémov Sentry na tikety chýb</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Nastavte overenia na živom webe",
+    "text": [
+      "Overenia na živom webe potvrdzujú, že zlúčená zmena funguje na skutočnom webe. Sú voliteľné a môžete ich pridať neskôr."
+    ],
+    "steps": [
+      "Otvorte <strong>Nastavenia</strong> projektu → <strong>Overenie v nasadenom prostredí</strong>.",
+      "V časti <strong>Nasadený web</strong> zadajte adresu živého webu a miesto, kde web hlási, akú verziu práve prevádzkuje.",
+      "Ak má overenie niečo vytvárať, zvoľte skúšobný projekt a nástenku, aby nikdy nezasiahlo do skutočnej práce."
+    ]
+  },
+  "tickets": {
+    "title": "Napíšte tiket",
+    "steps": [
+      "Vytvorte tiket s jednou zmenou. Do popisu napíšte, čo má byť inak a čo musí zostať rovnaké.",
+      "Otvorte tiket a pridajte <strong>Kontroly</strong>: jeden výsledok na riadok, ktorý môže človek overiť, napríklad „Košík po zamietnutej platbe obsahuje všetky položky“.",
+      "Pri kontrole pre živý web zvoľte, ako sa overuje: odpoveďou HTTPS, vytvorením a archivovaním skúšobného tiketu, alebo postupom, ktorý vykoná tester a zaznamená ho. <strong>Kontrolný zoznam</strong> je bežná kontrola, ktorú niekto označí.",
+      "Nastavte prioritu a pri väčšej práci epic.",
+      "Ak musí bežať len na určitom druhu počítača, otvorte na tikete v sekcii Dev <strong>Kde pobeží</strong> a zvoľte platformu alebo jeden stroj."
+    ]
+  },
+  "dependencies": {
+    "title": "Rozdeľte tiket, ktorý musí vyjsť postupne",
+    "text": [
+      "Použite to, keď jeden tiket potrebuje niekoľko vetiev, napríklad najskôr zmenu API a potom aplikáciu."
+    ],
+    "steps": [
+      "Otvorte tiket, zvoľte <strong>Závislosti tiketu</strong> a potom <strong>Pracovné jednotky</strong>.",
+      "Pre každú vetvu pridajte <strong>Pracovnú jednotku</strong> a vyplňte jej repozitár a vetvu.",
+      "Vyberte jednotku, ktorá musí počkať. Pod <strong>Čaká na</strong> zvoľte jednotku, ktorá ide prvá, a stupeň, do ktorého sa musí dostať: <strong>Dokončené</strong>, <strong>Schválené</strong>, <strong>Zlúčené</strong> alebo <strong>Nasadené</strong>.",
+      "Zvoľte <strong>Uložiť</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Nastavenie pracovného postupu",
+    "steps": [
+      "Otvorte <strong>Dev</strong> → <strong>Práca</strong> → <strong>Pracovné postupy</strong> a zvoľte šablónu. <strong>Softvérová fabrika CTO</strong> obsahuje všetky kontroly. <strong>Rýchla oprava chyby</strong> je kratšia. Môžete začať aj od <strong>Triedenie pádov a proaktívna oprava</strong>, <strong>Bezpečnostný audit</strong>, <strong>Vydanie mobilnej aplikácie</strong> alebo <strong>Prázdny postup</strong>.",
+      "Vyberte prvý krok a pod <strong>Agent</strong> zvoľte svojho CTO.",
+      "Pri každom kroku programátorskej relácie skontrolujte <strong>Model</strong>, <strong>Záložný model</strong> a <strong>Úsilie</strong>. Pri kroku Revízia nechajte <strong>Použiť inú rodinu modelov než</strong> nastavené na autora.",
+      "Dajte pracovnému postupu <strong>Názov pracovného postupu</strong>, zvoľte <strong>Uložiť</strong> a potom <strong>Publikovať</strong>. Publikovanie zafixuje túto verziu; neskoršie úpravy vytvoria novú.",
+      "Zvoľte <strong>Nainštalovať</strong>.",
+      "Ak majú behy začínať samy, zvoľte <strong>Povoliť automatické behy v mojom mene</strong>. Potom konajú s vaším prístupom. <strong>Odvolať oprávnenie</strong> to zastaví.",
+      "Zvoľte projekt, nástenku a typ tiketu, pre ktoré je postup určený, a potom <strong>Priradiť postup</strong>."
+    ],
+    "after": [
+      "Uloženie ani publikovanie nič nespustí. Ďalší zodpovedajúci tiket, ktorý niekto priradí CTO, spustí beh."
+    ]
+  },
+  "steps": {
+    "title": "Úprava krokov",
+    "text": [
+      "Kroky na plátne pridávate, odstraňujete a prepájate. Tieto druhy budete používať najčastejšie:"
+    ],
+    "terms": [
+      {
+        "term": "Spúšťač",
+        "meaning": "Čo spustí beh: ručné spustenie, priradenie alebo vytvorenie tiketu, vstup tiketu do stĺpca, udalosť pull requestu, upozornenie na chybu alebo časový plán. Plány používajú UTC."
+      },
+      {
+        "term": "Relácia T3",
+        "meaning": "Programátorská relácia na počítači. Zvoľte jej scenár, napríklad písanie, revíziu alebo testovanie, a jej modely."
+      },
+      {
+        "term": "Brána",
+        "meaning": "Pustí beh ďalej, len keď to zaznamenané výsledky dovoľujú, napríklad keď kontroly pull requestu prešli."
+      },
+      {
+        "term": "Schválenie človekom",
+        "meaning": "Zastaví sa a opýta sa človeka."
+      },
+      {
+        "term": "Akcia na nástenke",
+        "meaning": "Zmení tiket, napríklad ho presunie do stĺpca."
+      },
+      {
+        "term": "Upozorniť",
+        "meaning": "Pošle správu do chatu projektu alebo vlastníkovi."
+      },
+      {
+        "term": "Sledovať priebeh",
+        "meaning": "V nastavených intervaloch nahliadne do dlhej relácie a povie vedúcemu agentovi, ak uviazla alebo odbočila. Nemôže nič schváliť, zastaviť ani zlúčiť."
+      },
+      {
+        "term": "Podržať",
+        "meaning": "Ukončí automatickú časť a ďalšie rozhodnutie nechá na človeku."
+      }
+    ]
+  },
+  "done": {
+    "title": "Nechajte pracovný postup presunúť tiket",
+    "text": [
+      "Šablóny končia, keď je práca schválená, a tiket nechávajú v jeho stĺpci. Aby ho pracovný postup presunul:"
+    ],
+    "steps": [
+      "Za schválenie pridajte krok <strong>Klasifikácia</strong> a zapnite <strong>Použiť aktuálne stĺpce nástenky</strong>. Ak je výsledok nejasný, tiket zostane, kde je.",
+      "Za ňu pridajte krok <strong>Akcia na nástenke</strong> a zvoľte <strong>Presunúť tiket do stĺpca</strong>.",
+      "Uložte a publikujte novú verziu."
+    ],
+    "after": [
+      "Presun do Hotovo je odmietnutý, kým má tiket neoznačené kontroly, a beh ich vypíše. Ak v kroku zaškrtnete <strong>Povoliť Hotovo s neoznačenými kontrolami</strong>, musíte vyplniť aj <strong>Dôvod zverejnený na tikete</strong> a dôvod sa objaví ako komentár. Týka sa to pracovných postupov; tiket môžete presunúť aj ručne, keď sú bežné kontroly neoznačené. Kontroly, ktoré overujú živý web, držia tiket mimo Hotovo pre všetkých, kým neprejdú."
+    ]
+  },
+  "computers": {
+    "title": "Vyberte počítače",
+    "steps": [
+      "Otvorte <strong>Dev</strong> → <strong>Stroje</strong>. <strong>Tímové stroje</strong> slúžia tiketom tímu. Osobný počítač ich berie, iba kým ho jeho vlastník požičiava.",
+      "Otvorte stroj a nastavte <strong>Relácie naraz</strong> a hodiny, kedy môže pracovať. Nessie nikdy nespustí viac relácií, než je toto číslo.",
+      "Svoj počítač požičiate voľbou <strong>Požičať tímu</strong>. Kedykoľvek ho môžete vziať späť."
+    ],
+    "after": [
+      "Každý beh pracuje na vlastnej vetve vo vlastnom Git worktree. Revízie používajú oddelenú kópiu presného commitu, ktorý bol zverejnený. Nastavenia sandboxu a oprávnení na každom počítači platia ďalej a keď relácia potrebuje viac, opýta sa jeho vlastníka. Pozri <computers>Počítače</computers>.",
+      "Ak váš tím používa <strong>Builderella</strong>, pripojte ju v časti <strong>Buildy</strong> na stránke Stroje. Zostavovanie a testy potom bežia na tejto flotile a ich výsledky sa zobrazia pri tikete. Bez nej bežia na počítači relácie alebo v CI vášho repozitára."
+    ]
+  },
+  "models": {
+    "title": "Vyberte modely",
+    "steps": [
+      "Otvorte <strong>Dev</strong> → <strong>Predvoľby modelov</strong>. <strong>Dostupné modely</strong> ukazuje, čo ponúkajú vaše pripojené počítače.",
+      "V tabuľke priorít zvoľte pre každý riadok model, druh práce a úsilie, prvá voľba hore. Medzi druhy práce patria Štandardné programovanie, Zložité programovanie a architektúra, Drobné úlohy, Návrh UI a Revízia.",
+      "Pomocou <strong>Na čo sa hodí</strong> určíte, kedy riadok platí. Zmeny sa ukladajú hneď, ako ich urobíte. <strong>Náhľad promptu</strong> ukazuje, čo sa agentom hovorí."
+    ],
+    "after": [
+      "Zoznam platí pre celý tím. Model zvolený v kroku pracovného postupu má prednosť. Pozri <models>Predvoľby modelov</models>."
+    ]
+  },
+  "run": {
+    "title": "Spustite prvý tiket",
+    "steps": [
+      "Vyberte malú chybu s dvoma alebo tromi kontrolami a priraďte ju CTO.",
+      "Otvorte <strong>Dev</strong> → <strong>Práca</strong>. Tiket ukazuje svoju fázu, počítač, relácie a pull request.",
+      "Odpovedzte na všetko, čo je označené ako čakajúce na vás, napríklad na žiadosť o oprávnenie.",
+      "Keď bude práca pripravená pre vás, žiadosť príde do vašej konverzácie s asistentom, s odkazom na beh. Zmenu vyskúšajte na stagingu a potom zvoľte <strong>Schváliť</strong> alebo <strong>Požiadať o zmeny</strong>."
+    ],
+    "after": [
+      "Požadované zmeny sa vrátia tomu istému autorovi. Po troch kolách bez úspešnej kontroly sa beh zastaví pri <strong>Potrebuje rozhodnutie</strong>. Nový commit zruší predchádzajúcu revíziu aj schválenie, takže sa vás Nessie opýta znova."
+    ]
+  },
+  "stop": {
+    "title": "Pozastavenie, zastavenie a podržanie",
+    "items": [
+      "<strong>Pozastaviť</strong>, <strong>Pokračovať</strong> a <strong>Zrušiť beh</strong> ovládajú beh jedného tiketu. <strong>Zopakovať zlyhané kroky</strong> to skúsi znova od miesta, kde beh zlyhal.",
+      "Keď tiket priradíte sebe, CTO oň príde. Vetva a jej commity zostanú.",
+      "<strong>Pozastaviť všetku prácu</strong> na stroji zastaví každú reláciu na ňom.",
+      "Komentár <strong>Hold merge</strong> drží tiket mimo Hotovo, kým niekto nenapíše komentár <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú tieto slová",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "Agent, ktorý vedie vývojovú prácu. Vytvoríte ho a môžete mu dať ľubovoľné meno."
+      },
+      {
+        "term": "Kontrola (Eval)",
+        "meaning": "Kontrola pri tikete, podľa ktorej sa pozná, či je výsledok správny."
+      },
+      {
+        "term": "Pracovný postup",
+        "meaning": "Kroky, ktorými tiket prechádza, a kto rozhoduje v každom z nich."
+      },
+      {
+        "term": "Beh",
+        "meaning": "Cesta jedného tiketu pracovným postupom. Zachová si verziu, s ktorou začal, aj keď publikujete novú."
+      },
+      {
+        "term": "Autor, recenzent a tester",
+        "meaning": "Každý je programátorská relácia s jednou úlohou. Tester nesmie byť tá istá relácia, ktorá zmenu napísala."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "Oddelená pracovná kópia repozitára, takže sa na tom istom počítači dá pracovať na viacerých tiketoch naraz."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Aplikácia, ktorá pripojí jeden z vašich počítačov k Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Voliteľná služba zostavovania, ktorá rozdeľuje zostavovanie a testy medzi vaše vlastné stroje."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Každý tím má vlastné projekty, pracovné postupy, predvoľby modelov a počítače. Medzi tímami sa nič nezdieľa, pokiaľ to niekto výslovne nenastaví.",
+      "Kto smie zlúčiť, určujú pravidlá vášho repozitára a pokyny na doručenie, ktoré dáte CTO. Nessie neobchádza ochranu vetiev.",
+      "Kontrola stagingu porovnáva verziu, ktorú staging hlási, s verziou, ktorá sa schvaľuje. Potrebuje adresu stagingu v pravidlách doručenia pracovného priestoru; ak staging nemáte, krok odstráňte.",
+      "Ak overenie na živom webe po vydaní zlyhá, tiket sa vráti do <strong>Prebieha</strong> aj s dôvodom. Po novom vydaní zvoľte <strong>Skontrolovať znova</strong>.",
+      "Pracovné postupy bežia na hostovanej Nessie. Na svojich strojoch inštalujete iba aplikáciu Nessie Computer. Prevádzka samotnej platformy Nessie na vlastnej infraštruktúre je samostatná podniková služba."
+    ]
+  }
+}

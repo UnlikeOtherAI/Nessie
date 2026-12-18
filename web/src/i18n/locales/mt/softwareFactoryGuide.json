@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "L-editur tal-workflow bil-pass Reviżjoni magħżul. Ismu, l-istruzzjonijiet, is-senarji, il-mudell u l-livell ta’ sforz tiegħu jinsabu f’pannell fuq il-lemin tal-kanvas.",
+      "caption": "Agħżel pass biex tiftaħ is-settings tiegħu ħdejn il-kanvas."
+    },
+    "approval": {
+      "alt": "Eżekuzzjoni ta’ workflow li qed tistenna. Fuq il-kanvas hemm Close run, Pause, Resume u Cancel run, imbagħad il-mistoqsija “Approve this revision?” bil-buttuni Approve u Request changes.",
+      "caption": "Eżekuzzjoni li tistenna d-deċiżjoni tiegħek."
+    },
+    "dependencies": {
+      "alt": "It-tab Ticket dependencies b’tliet unitajiet tax-xogħol. L-unità tal-fergħa tal-amministrazzjoni hija magħżula, u l-pannell fuq il-lemin juri li tistenna li l-fergħa tal-API tiġi merged.",
+      "caption": "Il-fergħa tal-amministrazzjoni tistenna sakemm il-fergħa tal-API tiġi merged. It-tielet unità ma tistenna xejn."
+    }
+  },
+  "purpose": {
+    "title": "Għal xiex hu",
+    "text": [
+      "Software Factory huwa proġett imwaqqaf b’tali mod li biljett jista’ jaqsam it-triq minn idea sa rilaxx ivverifikat mingħajr ma jkun hemm bżonn li xi ħadd jgħaddih ’il quddiem. Workflow jibda x-xogħol, sessjonijiet ta’ kodifikazzjoni fuq il-kompjuters tiegħek jiktbuh, jirrevduh u jittestjawh, u int tiddeċiedi f’dawk il-punti li għażilt.",
+      "Din il-gwida twaqqaf wieħed mill-bidu. Kull parti għandha wkoll gwida tagħha stess, marbuta fejn teħtiġha. Għall-idea wara dan u eżempju dettaljat, aqra <article>Kif jaħdem Software Factory</article>."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Workflows:</strong> <strong>Dev</strong> → <strong>Xogħol</strong> → <strong>Workflows</strong>, jew <strong>Workflows</strong> fil-paġna tal-Aġenti. Għandu żewġ tabs, <strong>Team and decisions</strong> u <strong>Ticket dependencies</strong>.",
+      "<strong>Il-pjan ta’ biljett wieħed:</strong> iftaħ il-biljett u agħżel <strong>Ticket dependencies</strong>.",
+      "<strong>Xogħol għaddej:</strong> <strong>Dev</strong> → <strong>Xogħol</strong>.",
+      "<strong>Kompjuters u mudelli:</strong> <strong>Dev</strong> → <strong>Magni</strong> u <strong>Dev</strong> → <strong>Preferenzi tal-mudelli</strong>.",
+      "<strong>Verifiki diretti:</strong> <strong>Settings</strong> → <strong>Live verification</strong> tal-proġett."
+    ]
+  },
+  "before": {
+    "title": "Qabel tibda",
+    "items": [
+      "Trid tkun sid jew amministratur tat-tim biex toħloq u tippubblika workflows. Membri oħra jistgħu jaraw il-pjan ta’ biljett, imma ma jistgħux ibiddluh.",
+      "Teħtieġ mill-inqas kompjuter wieħed Mac, Windows jew Linux, b’<strong>Nessie Computer</strong> installat, konness mat-tim u lest għal sessjonijiet ta’ kodifikazzjoni. Ara <setup>Issettja Nessie Computer</setup>.",
+      "Ir-repożitorju għandu jkun ikklonat fuq dak il-kompjuter, u aġent tal-kodifikazzjoni bħal Claude Code jew Codex għandu jkun dieħel hemm.",
+      "Għal reviżjoni indipendenti teħtieġ mudelli minn żewġ familji differenti, pereżempju Claude u GPT."
+    ]
+  },
+  "project": {
+    "title": "Waqqaf il-proġett",
+    "steps": [
+      "Fi <strong>Proġetti</strong>, oħloq proġett għall-prodott. Jappartjeni lit-tim li għażilt; timijiet oħra ma jarawhx. Ara <projects>Proġetti</projects>.",
+      "Iċċekkja l-kolonni tal-bord. Dawk predefiniti, Xi jrid isir, Qed isir, Reviżjoni u Lest, huma biżżejjed biex tibda. Ara <boards>Bordijiet u biljetti</boards>.",
+      "Oħloq aġent li jmexxi x-xogħol. Din il-gwida ssemmih is-CTO; tista’ tagħtih kwalunkwe isem. Iddeskrivi x-xogħol lill-Aġent Designer, imbagħad żid l-aġent mal-proġett u mal-kanal tiegħu. Ara <development>Żvilupp tas-software</development>.",
+      "Ħalli s-CTO juża l-kompjuter: iftaħ <strong>Amministrazzjoni</strong> → <strong>Kompjuters</strong>, agħżel il-kompjuter u żid l-aġent taħt <strong>Aġenti</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Ikkonnettja r-repożitorju",
+    "text": [
+      "B’webhook tar-repożitorju, commits ġodda, reviżjonijiet, kummenti u kontrolli li jfallu f’pull request jaslu fis-sessjoni li kitbitu. Mingħajru, is-CTO jarahom biss meta jħares lejn il-lista darba oħra."
+    ],
+    "steps": [
+      "Iftaħ il-paġna tas-CTO → <strong>Triggers</strong> → <strong>Add a trigger yourself</strong> u agħżel <strong>Webhook</strong>.",
+      "Taħt <strong>Webhook source</strong>, agħżel <strong>GitHub / Forgejo</strong>, imbagħad il-kanal tal-proġett. Ibda <strong>Local apps</strong> fuq in-Nessie Computer li għandu aċċess għar-repożitorju.",
+      "Is-CTO iwieġeb fil-kanal. Wieġeb bir-repożitorju, pull request miftuħ wieħed biex tittestja miegħu, u l-biljett tiegħu. Nessie jissettja l-webhook permezz ta’ dak il-kompjuter u jittestjah.",
+      "Iftaħ it-trigger u erġa’ kompli wara li t-test jgħaddi."
+    ],
+    "after": [
+      "Il-passi sħaħ, u x’għandek tagħmel jekk it-test ifalli, jinsabu f’<webhook>GitHub / Forgejo</webhook>. Biex iġġib kwistjonijiet (issues) li diġà jeżistu fuq GitHub, ikkonnettja wkoll ir-repożitorju mal-bord; ara <sources>Sorsi konnessi tal-bord</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Ikkonnettja t-traċċar tal-iżbalji",
+    "steps": [
+      "Oħloq epic wieħed fuq il-bord għal kull app li tissorvelja, pereżempju “Bugs: sit web”.",
+      "Fuq l-aġent li jieħu ħsieb l-iżbalji, żid trigger <strong>Webhook</strong> u agħżel <strong>Sentry</strong> taħt <strong>Webhook source</strong>.",
+      "Agħżel il-proġett, il-bord u t-tip ta’ biljett Bug. Taħt <strong>Route Sentry projects to epics</strong>, agħti lil kull proġett ta’ Sentry l-epic tiegħu.",
+      "Oħloq integrazzjoni interna f’Sentry, waħħal il-client secret tagħha f’Nessie, agħfas <strong>Create trigger</strong>, u ikkopja l-<strong>Webhook URL</strong> lura f’Sentry."
+    ],
+    "after": [
+      "Kull kwistjoni ġdida ssir biljett bug wieħed, u aktar avvenimenti mill-istess kwistjoni ma joħolqux biljett ieħor. Jekk żball jerġa’ jidher wara li jkun ġie aġġustat, l-aġent jerġa’ jħares lejh, mhux aktar minn darba kull jum. Il-passi sħaħ jinsabu f’<sentry>Ibdel kwistjonijiet ta’ Sentry f’biljetti bug</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Issettja l-verifiki diretti",
+    "text": [
+      "Il-verifiki diretti jikkonfermaw li bidla merged taħdem fuq is-sit reali. Huma fakultattivi, u tista’ żżidhom aktar tard."
+    ],
+    "steps": [
+      "Iftaħ <strong>Settings</strong> → <strong>Live verification</strong> tal-proġett.",
+      "Taħt <strong>Deployed site</strong>, daħħal l-indirizz tas-sit ħaj u l-post fejn jirrapporta l-verżjoni li qed taħdem.",
+      "Jekk verifika għandha toħloq xi ħaġa, agħżel proġett u bord ta’ test, sabiex qatt ma tmiss xogħol reali."
+    ]
+  },
+  "tickets": {
+    "title": "Ikteb biljett",
+    "steps": [
+      "Oħloq biljett b’bidla waħda fih. Fid-deskrizzjoni, għid x’għandu jkun differenti, u x’għandu jibqa’ kif inhu.",
+      "Iftaħ il-biljett u żid <strong>Verifiki</strong>: riżultat wieħed f’kull linja li persuna tista’ tiċċekkja, bħal “Il-basket iżomm l-oġġetti kollha wara pagament miċħud”.",
+      "Għal verifika fuq is-sit ħaj, agħżel kif tiġi ċċekkjata: risposta HTTPS, il-ħolqien u l-arkivjar ta’ biljett ta’ test, jew fluss li t-tester iwettaq u jirrekordja. <strong>Checklist</strong> hija verifika ordinarja li xi ħadd jimmarkaha.",
+      "Issettja l-prijorità u, għal xogħol akbar, l-epic.",
+      "Jekk jaqbel biss tip wieħed ta’ kompjuter, iftaħ <strong>Fejn jaħdem</strong> fuq il-biljett f’Dev u agħżel pjattaforma jew magna waħda."
+    ]
+  },
+  "dependencies": {
+    "title": "Aqsam biljett li l-partijiet tiegħu jridu jidħlu b’ordni",
+    "text": [
+      "Uża dan meta biljett wieħed jeħtieġ diversi fergħat, pereżempju bidla fl-API l-ewwel u mbagħad l-app."
+    ],
+    "steps": [
+      "Iftaħ il-biljett, agħżel <strong>Ticket dependencies</strong>, imbagħad <strong>Work units</strong>.",
+      "Żid <strong>Work unit</strong> għal kull fergħa, u mla r-repożitorju u l-fergħa tagħha.",
+      "Agħżel l-unità li jrid ikollha tistenna. Taħt <strong>Waits for</strong>, agħżel l-unità li tiġi l-ewwel u sa fejn jeħtieġ li tkun waslet: <strong>Completed</strong>, <strong>Approved</strong>, <strong>Merged</strong> jew <strong>Deployed</strong>.",
+      "Agħżel <strong>Save</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Issettja l-workflow",
+    "steps": [
+      "Iftaħ <strong>Dev</strong> → <strong>Xogħol</strong> → <strong>Workflows</strong> u agħżel template. <strong>CTO Software Factory</strong> fih il-kontrolli kollha. <strong>Quick Bugfix</strong> huwa iqsar. Tista’ wkoll tibda minn <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> jew <strong>Blank</strong>.",
+      "Agħżel l-ewwel pass, u agħżel is-CTO tiegħek taħt <strong>Agent</strong>.",
+      "Agħżel kull pass ta’ sessjoni ta’ kodifikazzjoni u iċċekkja <strong>Model</strong>, <strong>Fallback</strong> u <strong>Effort</strong>. Għall-pass tar-reviżjoni, żomm <strong>Use a different model family from</strong> issettjat fuq il-kittieb.",
+      "Agħti lill-workflow isem f’<strong>Workflow name</strong> u agħżel <strong>Save</strong>, imbagħad <strong>Publish</strong>. Il-pubblikazzjoni tgħalaq din il-verżjoni; bidliet sussegwenti jsiru verżjoni ġdida.",
+      "Agħżel <strong>Install</strong>.",
+      "Agħżel <strong>Authorise unattended runs as me</strong> jekk l-eżekuzzjonijiet għandhom jibdew waħedhom. Allura jaġixxu bl-aċċess tiegħek. <strong>Revoke authorisation</strong> twaqqaf dan.",
+      "Agħżel il-proġett, il-bord u t-tip ta’ biljett li għalihom hu l-workflow, imbagħad <strong>Bind workflow</strong>."
+    ],
+    "after": [
+      "Is-save jew il-publish ma jibdew xejn. L-eżekuzzjoni tibda bil-biljett li jmiss li jaqbel li xi ħadd jassenja lis-CTO."
+    ]
+  },
+  "steps": {
+    "title": "Ibdel il-passi",
+    "text": [
+      "Żid, neħħi u qabbad passi fuq il-kanvas. Dawn huma t-tipi li tuża l-aktar:"
+    ],
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "X’jibda eżekuzzjoni: manwalment, biljett assenjat jew maħluq, biljett li jidħol f’kolonna, avveniment ta’ pull request, allert ta’ żball jew skeda. L-iskedi jużaw UTC."
+      },
+      {
+        "term": "T3 session",
+        "meaning": "Sessjoni ta’ kodifikazzjoni fuq kompjuter. Agħżel is-senarju tagħha, bħal kitba, reviżjoni jew testijiet, u l-mudelli tagħha."
+      },
+      {
+        "term": "Gate",
+        "meaning": "Jippermetti li jitkompla biss meta r-riżultati rreġistrati jippermettu dan, pereżempju meta l-kontrolli tal-pull request jgħaddu."
+      },
+      {
+        "term": "Human approval (approvazzjoni umana)",
+        "meaning": "Jieqaf u jistaqsi lil persuna."
+      },
+      {
+        "term": "Board action (azzjoni fuq il-bord)",
+        "meaning": "Jibdel il-biljett, pereżempju jċaqlqu għal kolonna."
+      },
+      {
+        "term": "Notify (notifika)",
+        "meaning": "Jibgħat messaġġ lill-kanal tal-proġett jew lis-sid."
+      },
+      {
+        "term": "Monitor progress (monitoraġġ tal-progress)",
+        "meaning": "Iħares lejn sessjoni twila f’intervalli fissi, u jgħid lill-aġent responsabbli jekk tieqaf jew tinħareġ mit-triq. Ma jistax japprova, iwaqqaf jew jagħmel merge ta’ xejn."
+      },
+      {
+        "term": "Hold",
+        "meaning": "Itemm il-parti awtomatika u jħalli d-deċiżjoni li jmiss f’idejn persuna."
+      }
+    ]
+  },
+  "done": {
+    "title": "Ħalli l-workflow iċaqlaq il-biljett",
+    "text": [
+      "It-templates jintemmu meta x-xogħol jiġi approvat, u jħallu l-biljett fil-kolonna tiegħu. Biex il-workflow iċaqlqu:"
+    ],
+    "steps": [
+      "Żid pass <strong>Classify</strong> wara l-approvazzjoni u ixgħel <strong>Use live board columns</strong>. Jekk ir-riżultat ma jkunx ċar, il-biljett jibqa’ fejn inhu.",
+      "Żid pass <strong>Board action</strong> wara dak u agħżel <strong>Move ticket to column</strong>.",
+      "Issejvja u ppubblika l-verżjoni l-ġdida."
+    ],
+    "after": [
+      "Il-ċaqliq għal Lest jiġi miċħud sakemm il-biljett ikollu verifiki mhux immarkati, u l-eżekuzzjoni telenkahom. Jekk timmarka <strong>Ippermetti Lest b’verifiki mhux immarkati</strong> fil-pass, trid timla wkoll <strong>Reason to post on the ticket</strong>, u r-raġuni tidher bħala kumment. Dan japplika għall-workflows; xorta tista’ ċċaqlaq il-biljett bl-idejn b’verifiki ordinarji mhux immarkati. Verifiki li jiċċekkjaw is-sit ħaj iżommu l-biljett għal kulħadd sakemm jgħaddu."
+    ]
+  },
+  "computers": {
+    "title": "Agħżel il-kompjuters",
+    "steps": [
+      "Iftaħ <strong>Dev</strong> → <strong>Magni</strong>. <strong>Magni tat-tim</strong> jinżammu għall-biljetti tat-tim. Kompjuter personali jieħu dawn biss sakemm sidu jislfu.",
+      "Iftaħ magna u issettja <strong>Sessions at once</strong> u s-sigħat li tista’ taħdem fihom. Nessie qatt ma jniedi aktar sessjonijiet minn dak in-numru.",
+      "Biex tislef il-kompjuter tiegħek, agħżel <strong>Lend to the team</strong>. Tista’ tiħdu lura meta trid."
+    ],
+    "after": [
+      "Kull eżekuzzjoni taħdem fuq il-fergħa tagħha stess, f’Git worktree tagħha. Ir-reviżjonijiet jużaw kopja separata tal-commit eżatt li ġie ppubblikat. Is-settings tas-sandbox u tal-permessi fuq kull kompjuter xorta japplikaw, u s-sid tiegħu jiġi mistoqsi meta sessjoni teħtieġ aktar. Ara <computers>Kompjuters</computers>.",
+      "Jekk it-tim tiegħek iħaddem <strong>Builderella</strong>, ikkonnettjaha taħt <strong>Builds</strong> fil-paġna Magni. Imbagħad il-bini u t-testijiet jaħdmu fuq dik il-flotta, u r-riżultati jidhru fuq il-biljett. Mingħajrha, jaħdmu fuq il-kompjuter tas-sessjoni nnifsu jew fis-CI tar-repożitorju tiegħek."
+    ]
+  },
+  "models": {
+    "title": "Agħżel il-mudelli",
+    "steps": [
+      "Iftaħ <strong>Dev</strong> → <strong>Preferenzi tal-mudelli</strong>. <strong>Available models</strong> telenka dak li joffru l-kompjuters konnessi tiegħek.",
+      "Fit-tabella tal-prijoritajiet, agħżel mudell, tip ta’ xogħol u livell ta’ sforz għal kull ringiela, bl-ewwel għażla fuq nett. It-tipi ta’ xogħol jinkludu Standard coding, Complex coding and architecture, Tiny jobs, UI design u Review.",
+      "Uża <strong>Good for</strong> biex tgħid meta tapplika r-ringiela. Il-bidliet jiġu ssejvjati hekk kif tagħmilhom. <strong>Prompt preview</strong> juri x’jingħad lill-aġenti."
+    ],
+    "after": [
+      "Il-lista tapplika għat-tim kollu. Mudell magħżul f’pass tal-workflow jiġi qabel din. Ara <models>Preferenzi tal-mudelli</models>."
+    ]
+  },
+  "run": {
+    "title": "Ħaddem l-ewwel biljett",
+    "steps": [
+      "Agħżel bug żgħir b’żewġ verifiki jew tlieta u assenjah lis-CTO.",
+      "Iftaħ <strong>Dev</strong> → <strong>Xogħol</strong>. Il-biljett juri l-istadju tiegħu, il-kompjuter, is-sessjonijiet u l-pull request.",
+      "Wieġeb kull ħaġa mmarkata li teħtieġek, bħal talba għal permess.",
+      "Meta x-xogħol ikun lest għalik, it-talba tasal fil-konverżazzjoni tiegħek mal-assistent, b’link għall-eżekuzzjoni. Ipprova l-bidla fuq staging, imbagħad agħżel <strong>Approve</strong> jew <strong>Request changes</strong>."
+    ],
+    "after": [
+      "Il-bidliet mitluba jmorru lura għand l-istess kittieb. Wara tliet rawnds mingħajr ma jgħaddi, l-eżekuzzjoni tieqaf f’<strong>Needs a decision</strong>. Commit ġdid jneħħi r-reviżjoni u l-approvazzjoni ta’ qabel, għalhekk tiġi mistoqsi mill-ġdid."
+    ]
+  },
+  "stop": {
+    "title": "Ipawża, waqqaf jew żomm",
+    "items": [
+      "<strong>Pause</strong>, <strong>Resume</strong> u <strong>Cancel run</strong> fuq il-kontroll tal-eżekuzzjoni jaħdmu fuq biljett wieħed. <strong>Retry failed steps</strong> jerġa’ jipprova mill-punt fejn falla.",
+      "Jekk terġa’ tassenja l-biljett lilek innifsek, jittieħed mingħand is-CTO. Il-fergħa u l-commits tagħha jibqgħu.",
+      "<strong>Ippawża x-xogħol kollu</strong> fuq magna jwaqqaf kull sessjoni fuqha.",
+      "Il-kumment <strong>Hold merge</strong> iżomm biljett barra minn Lest sakemm xi ħadd jikteb <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "X’tfisser il-kliem",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "L-aġent li jmexxi x-xogħol tal-iżvilupp. Int toħloqu, u tista’ tsemmih b’kwalunkwe isem."
+      },
+      {
+        "term": "Verifika (Eval)",
+        "meaning": "Kontroll fuq biljett li jgħid jekk ir-riżultat huwiex korrett."
+      },
+      {
+        "term": "Workflow",
+        "meaning": "Il-passi li biljett jgħaddi minnhom, u min jiddeċiedi f’kull wieħed."
+      },
+      {
+        "term": "Eżekuzzjoni",
+        "meaning": "It-triq ta’ biljett wieħed minn workflow. Iżżomm il-verżjoni li bdiet biha, anke jekk tippubblika waħda ġdida."
+      },
+      {
+        "term": "Kittieb, reviżur u tester",
+        "meaning": "Sessjonijiet ta’ kodifikazzjoni b’xogħol wieħed kull waħda. It-tester m’għandux ikun is-sessjoni li kitbet il-bidla."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "Kopja tax-xogħol separata ta’ repożitorju, sabiex jistgħu jsiru diversi biljetti fl-istess ħin fuq l-istess kompjuter."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "L-app li tikkonnettja wieħed mill-kompjuters tiegħek ma’ Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Servizz tal-bini fakultattiv li jqassam il-bini u t-testijiet fuq il-magni tiegħek."
+      }
+    ]
+  },
+  "good": {
+    "title": "Tajjeb li tkun taf",
+    "items": [
+      "Kull tim għandu l-proġetti, il-workflows, il-preferenzi tal-mudelli u l-kompjuters tiegħu stess. Xejn ma jinqasam bejn it-timijiet sakemm ħadd ma jaqsmu.",
+      "Min jista’ jagħmel merge jiddeċiduh ir-regoli tar-repożitorju tiegħek u l-istruzzjonijiet tal-kunsinna li tagħti lis-CTO. Nessie ma jaqbiżx il-protezzjoni tal-fergħa.",
+      "Il-kontroll ta’ staging iqabbel il-verżjoni li staging jirrapporta mal-verżjoni li qed tiġi approvata. Jeħtieġ indirizz ta’ staging fil-politika tal-kunsinna tal-workspace; neħħi l-pass jekk m’għandekx sit ta’ staging.",
+      "Jekk verifika diretta tfalli wara rilaxx, il-biljett jerġa’ jmur f’<strong>Qed isir</strong> bir-raġuni. Wara rilaxx ġdid, agħżel <strong>Check again</strong>.",
+      "Il-workflows jaħdmu fuq Nessie ospitat. Int tinstalla biss l-app Nessie Computer fuq il-magni tiegħek. Li tħaddem il-pjattaforma ta’ Nessie nnifisha fuq l-infrastruttura tiegħek huwa arranġament separat għall-intrapriżi."
+    ]
+  }
+}

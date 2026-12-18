@@ -207,6 +207,16 @@
       "title": "CTO ajanı ve kendi bilgisayarlarınızla yazılım geliştirme",
       "summary": "Bir ajan görevleri yazar ve T3 Code ya da Nessie Computer ile kendi makinelerinizde geliştirir; Dev her görevi, sizi bekleyenler önde olacak şekilde izler."
     },
+    "softwareFactory": {
+      "navLabel": "Software Factory",
+      "title": "Bir Software Factory nasıl çalışır",
+      "summary": "Bir projeyi, bir görevin yazılması, derlenmesi, incelenmesi, test edilmesi ve canlı sitede kontrol edilmesi için kurun; kararları siz verirsiniz. Boş bir projeden tamamlanmış bir sürüme kadar adım adım bir tur."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Software Factory",
+      "title": "Bir Software Factory kurun",
+      "summary": "Bir projeyi, görevleri, bir iş akışını, ajanları, modelleri ve bilgisayarları bağlayın; böylece bir görev atanmasından kontrol edilmiş bir sürüme kadar gider ve yolda onayınızı alır."
+    },
     "developmentGuide": {
       "navLabel": "Geliştirme",
       "title": "Geliştirme",

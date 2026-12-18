@@ -207,6 +207,16 @@
       "title": "Softwareudvikling med en CTO-agent og dine egne computere",
       "summary": "En agent skriver tickets og udvikler dem på dine egne maskiner gennem T3 Code eller Nessie Computer, og Dev følger hvert ticket, med dem, der har brug for dig, øverst."
     },
+    "softwareFactory": {
+      "navLabel": "Softwarefabrik",
+      "title": "Sådan fungerer en softwarefabrik",
+      "summary": "Sæt et projekt op, så et ticket bliver skrevet, bygget, gennemgået, testet og tjekket på den live hjemmeside, med dig som den, der træffer beslutningerne. En trin-for-trin rundvisning fra et tomt projekt til en færdig release."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Softwarefabrik",
+      "title": "Opsæt en softwarefabrik",
+      "summary": "Forbind et projekt, tickets, en arbejdsgang, agenter, modeller og computere, så et ticket går fra tildeling til en kontrolleret release, og du godkender undervejs."
+    },
     "developmentGuide": {
       "navLabel": "Udvikling",
       "title": "Udvikling",

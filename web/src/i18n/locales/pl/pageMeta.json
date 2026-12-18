@@ -212,6 +212,16 @@
       "title": "Tworzenie oprogramowania z agentem CTO i własnymi komputerami",
       "summary": "Agent tworzy zgłoszenia i rozwija je na twoich maszynach przez T3 Code lub Nessie Computer, a Dev śledzi każde zgłoszenie, najpierw te, które czekają na ciebie."
     },
+    "softwareFactory": {
+      "navLabel": "Fabryka oprogramowania",
+      "title": "Jak działa fabryka oprogramowania",
+      "summary": "Skonfiguruj projekt tak, aby zgłoszenie było napisane, zbudowane, sprawdzone, przetestowane i skontrolowane na działającej stronie, a decyzje podejmujesz ty. Przewodnik krok po kroku od pustego projektu do gotowego wydania."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Fabryka oprogramowania",
+      "title": "Skonfiguruj fabrykę oprogramowania",
+      "summary": "Połącz projekt, zgłoszenia, przepływ pracy, agentów, modele i komputery, tak aby zgłoszenie przechodziło od przydzielenia do sprawdzonego wydania, a ty po drodze je zatwierdzasz."
+    },
     "developmentGuide": {
       "navLabel": "Tworzenie oprogramowania",
       "title": "Tworzenie oprogramowania",

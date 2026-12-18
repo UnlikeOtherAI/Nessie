@@ -148,7 +148,8 @@
       "Pažymėkite patikrą, kai darbas ją įveikia. Viskas išsaugoma, kai keičiate."
     ],
     "after": [
-      "Patikros niekada nepersikelia užduoties: galite perkelti ją į Atlikta, kol patikros dar nepažymėtos. Pasirinkus dokumento nuorodą, dokumentas atsidaro Dokumentuose, kur failą galima atsisiųsti; nuoroda niekam nesuteikia prieigos prie dokumento, kurio anksčiau negalėjo atverti."
+      "Patikros niekada nepersikelia užduoties: galite perkelti ją į Atlikta, kol patikros dar nepažymėtos. Pasirinkus dokumento nuorodą, dokumentas atsidaro Dokumentuose, kur failą galima atsisiųsti; nuoroda niekam nesuteikia prieigos prie dokumento, kurio anksčiau negalėjo atverti.",
+      "Darbo eiga griežtesnė. Ji negali perkelti užduoties į Atlikta, kol kuri nors patikra nepažymėta, nebent darbo eigoje tai leista nurodant priežastį, kuri paskelbiama užduotyje. Patikros, tikrinančios veikiančią svetainę, užduotį visiems laiko už Atlikta ribų, kol jos nepraeina."
     ]
   },
   "finish": {

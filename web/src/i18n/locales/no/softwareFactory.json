@@ -1,0 +1,155 @@
+{
+  "intro": [
+    "En feil blir meldt på mandag. Noen skriver saken på tirsdag, en utvikler tar den på torsdag, gjennomgangen venter til uka etter, og ingen åpner den publiserte siden etterpå for å sjekke at rettelsen kom fram. Koden tok en time. Resten var venting og overlevering.",
+    "En softwarefabrikk i Nessie setter opp hele den veien én gang. Du skriver saken og sier hvordan du vil vite at den er ferdig. Agenter skriver endringen på datamaskiner teamet ditt eier, bygger den, gjennomgår den, tester den og kommer tilbake til deg for avgjørelsene som er dine. Denne siden viser hvordan du setter en sammen, fra et tomt prosjekt til en kontrollert utgivelse."
+  ],
+  "figures": {
+    "fit": {
+      "alt": "Diagram: Du, øverst, med en pil ned til Saker. Prosjekt fører til Saker, Saker til Arbeidsflyt og Arbeidsflyt til Agenter. Agenter og Modeller peker begge til Datamaskiner, og en pil går fra Datamaskiner tilbake opp til Saker.",
+      "caption": "De seks delene i en softwarefabrikk. Resultatene kommer alltid tilbake til saken."
+    },
+    "loop": {
+      "alt": "Diagram: en vei med åtte nummererte steg, Sak, Utløser, Skriv, Bygg, Gjennomgang, Test, Godkjenn og Sjekk i drift, som ender på Ferdig. En egen pil merket Rett går fra Gjennomgang tilbake til Skriv.",
+      "caption": "Én sak fra start til slutt. Mislykkede sjekker går tilbake til den som skrev."
+    },
+    "control": {
+      "alt": "Diagram: Du bestemmer, deretter Datamaskiner, deretter Modeller, koblet med piler. En stiplet linje med spørsmålstegn går fra Modeller tilbake til Du bestemmer.",
+      "caption": "Du setter grensene. Agenter velger en datamaskin og en modell innenfor dem, og spør deg når en avgjørelse er din."
+    },
+    "ticket": {
+      "alt": "En åpen sak i Nessie, Gjør utsjekk raskere for store handlekurver. Under beskrivelsen står fire kontroller, og den første er avkrysset. Prioriteten er Høy, og saken står i kolonnen Pågår.",
+      "caption": "En sak fabrikken kan jobbe med: én endring, en klar grense og kontroller som alle kan sjekke."
+    },
+    "designer": {
+      "alt": "Arbeidsflytdesigneren med malen CTO Software Factory: Tildelt CTO fører til en skriveøkt, deretter Gjennomgang, Pull request og CI, og Test ved siden av, et steg Sjekker bestått?, en sjekk i staging, Menneskelig gjennomgang og Ferdig. Stiplede linjer fører tilbake til skriveøkten.",
+      "caption": "Malen CTO Software Factory i arbeidsflytdesigneren. De stiplede linjene er veien tilbake for reparasjoner."
+    },
+    "work": {
+      "alt": "Arbeid-siden i Dev: en liste over saker med stadiet deres, agenten og øktene som jobber med dem, maskinen og pull requesten. Sakene øverst venter på deg.",
+      "caption": "Dev → Arbeid. Saker som venter på svaret ditt står først."
+    },
+    "models": {
+      "alt": "Modellpreferanser i Dev: modellene som finnes på tilkoblede datamaskiner, og en prioritetstabell som gir hver type arbeid en modell, et innsatsnivå og et notat.",
+      "caption": "Dev → Modellpreferanser. Hver type arbeid får sin egen modell og innsats."
+    }
+  },
+  "fitLegend": [
+    "<strong>Prosjekt.</strong> Sakene, dokumentene, samtalene og repositoryet for ett produkt.",
+    "<strong>Saker.</strong> Hva som skal bygges, og kontrollene som sier når det er ferdig.",
+    "<strong>Arbeidsflyt.</strong> Rekkefølgen på arbeidet: hva som starter det, hvem som sjekker det og hvor det stopper for deg.",
+    "<strong>Agenter.</strong> CTO-en, som kjører saken, og kodeøktene den starter.",
+    "<strong>Modeller.</strong> Hvilken AI-modell som gjør hver type arbeid, og hvor mye innsats den bruker.",
+    "<strong>Datamaskiner.</strong> Macene, PC-ene og Linux-maskinene der koden skrives og bygges."
+  ],
+  "what": {
+    "title": "Hvem gjør hva",
+    "items": [
+      "<strong>Du</strong> bestemmer hva som skal bygges, godkjenner resultatet og svarer på tillatelsesforespørsler. Du kan sette hvilken som helst del på pause.",
+      "<strong>CTO-en</strong> er en agent du oppretter. Den gjør en plan om til saker, velger en datamaskin og en modell for hver sak, og følger saken til den er ferdig.",
+      "<strong>Skrive-, gjennomgangs- og testøkter</strong> er kodeagenter som Claude Code eller Codex, startet av CTO-en. Hver har én jobb. Gjennomgangsøkten arbeider i sin egen kopi av koden og kan pålegges å bruke en annen modellfamilie enn skriveren.",
+      "<strong>Arbeidsflyten</strong> holder rekkefølgen. Den avgjør hva som kan skje videre ut fra registrerte resultater, så det er ikke nok at en agent sier «ferdig»."
+    ]
+  },
+  "project": {
+    "title": "1. Sett opp prosjektet",
+    "text": [
+      "Start med ett produkt og ett repository. Et prosjekt hører til ett team, og andre team kan ikke se det. Alt fabrikken trenger, hører til det."
+    ],
+    "steps": [
+      "<strong>Opprett prosjektet og tavlen.</strong> Et nytt prosjekt har kolonnene Å gjøre, Pågår, Gjennomgang og Ferdig. Legg til en Blokkert- eller Testing-kolonne bare hvis noen skal se på den.",
+      "<strong>Koble til repositoryet.</strong> Koble GitHub til tavlen for å hente inn sakene derfra. Sett så opp pull request-webhooken for GitHub eller Forgejo, slik at nye commits, gjennomganger og mislykkede sjekker når økten som skrev koden.",
+      "<strong>Opprett CTO-en og legg den til i prosjektets kanal.</strong> Beskriv jobben med vanlige ord til Agentdesigneren. Teamet kan da lese hva CTO-en gjør, og snakke med den der.",
+      "<strong>Koble til feilsporing.</strong> En Sentry-webhook registrerer hver ny feil som en feilsak, under epicen du valgte for den appen. Flere hendelser fra samme feil oppretter ikke en ny sak.",
+      "<strong>Oppgi adressen til den publiserte siden.</strong> Under Verifisering i drift i prosjektets innstillinger får Nessie vite hvor den skal se for å sjekke at en endring faktisk er utgitt."
+    ]
+  },
+  "tickets": {
+    "title": "2. Skriv saker som kan fullføres",
+    "text": [
+      "Agenter gjør det saken sier. En vag sak gir deg et sikkert svar på feil spørsmål, så mye av kvaliteten avgjøres her. Skriv dem selv, eller gi CTO-en en plan og rediger utkastene den lager."
+    ],
+    "items": [
+      "<strong>Én endring per sak.</strong> Si hva som skal være annerledes etterpå, og hva som skal være urørt. «Behold handlekurven når en betaling blir avvist. Ikke endre betalingsleverandøren.»",
+      "<strong>Kontroller.</strong> Dette er sjekkene som avgjør om det virket: «Etter en avvist betaling er varene og antallet fortsatt der.» Skriv det en person ville se, med én sjekk i hver kontroll.",
+      "<strong>Prioritet og epic.</strong> Sett prioriteten, og samle et større stykke arbeid under en epic så du kan følge det som én ting.",
+      "<strong>Avhengigheter.</strong> Hvis API-et må komme inn før appen, skriv det i sakens plan. Den andre grenen venter til den første er fullført, godkjent, slått sammen eller satt i drift, etter hva du velger.",
+      "<strong>Ansvarlig.</strong> Å tildele saken til CTO-en er det som starter arbeidet. Inntil da er den en plan."
+    ],
+    "after": [
+      "Kontrollene gjør to jobber. Testeren sjekker arbeidet mot dem, og de holder saken åpen: en arbeidsflyt kan ikke flytte en sak til Ferdig så lenge en kontroll er uavkrysset, med mindre noen har tillatt det i det steget og oppgitt en grunn, som Nessie legger ut på saken. Kontroller som sjekker den publiserte siden holder saken åpen for alle."
+    ]
+  },
+  "workflow": {
+    "title": "3. Tegn arbeidsflyten",
+    "text": [
+      "Arbeidsflyten er et diagram du kan lese og endre. Åpne det fra <strong>Dev → Arbeid → Arbeidsflyter</strong> og velg malen <strong>CTO Software Factory</strong>. Slik går det med en sak på veien gjennom."
+    ],
+    "legend": [
+      "<strong>Sak.</strong> Beskrivelsen, kontrollene og eventuelle avhengigheter leses når arbeidet starter.",
+      "<strong>Utløser.</strong> Her er det en sak tildelt CTO-en. Andre arbeidsflyter kan starte fra en ny sak, en kolonne, en pull request-hendelse, et feilvarsel, en tidsplan eller en knapp.",
+      "<strong>Skriv.</strong> CTO-en starter en kodeøkt på en egnet datamaskin. Den arbeider i sitt eget worktree, en egen kopi av repositoryet på sin egen gren, slik at to saker aldri redigerer de samme filene på disken.",
+      "<strong>Bygg.</strong> Endringen publiseres som en pull request, og sjekkene kjører. Hvis teamet ditt bruker Builderella, kjører bygg og tester på teamets egne maskiner, og resultatene knyttes til saken.",
+      "<strong>Gjennomgang.</strong> En andre økt leser nøyaktig den versjonen som ble publisert. Malen krever en modell fra en annen familie enn skriverens, fordi en modell pleier å overse sine egne feil.",
+      "<strong>Test.</strong> En tredje økt sjekker kontrollene mot samme versjon.",
+      "<strong>Godkjenn.</strong> Når staging kjører den versjonen, blir du bedt om å godkjenne den eller be om endringer. Forespørselen kommer i den private samtalen din med assistenten din.",
+      "<strong>Sjekk i drift.</strong> Når den er utgitt, sammenligner Nessie versjonen på den publiserte siden med den som ble slått sammen, og kjører kontrollene for den publiserte siden."
+    ],
+    "after": [
+      "Når en sjekk mislykkes, går saken tilbake til den samme skriveren med funnene, opptil tre ganger. Etter det stopper den og spør deg. En ny commit gjør tidligere godkjenninger ugyldige, fordi de ble gitt til en annen versjon.",
+      "Lange økter overvåkes også. Malens <strong>Delivery Manager</strong> ser på de siste stegene i skriverens økt hvert 15. minutt. Hvis den har stoppet opp, går i ring eller har kommet bort fra oppgaven, får CTO-en beskjed. Overvåkeren kan ikke godkjenne eller slå sammen noe.",
+      "Du trenger ikke bruke hele veien. <strong>Quick Bugfix</strong> hopper over testeren og staging, og <strong>Crash Triage & Proactive Fix</strong> starter fra et feilvarsel og åpner saken selv."
+    ]
+  },
+  "computers": {
+    "title": "4. Velg datamaskinene og modellene",
+    "text": [
+      "Arbeidet kjører på maskiner du kontrollerer. Installer <strong>Nessie Computer</strong>, en liten app for Mac, Windows og Linux, på hver av dem, og koble den til teamet ditt. Den kobler seg ut til Nessie, så du trenger ikke åpne noe i nettverket ditt. Dette er appen for en persons eller et teams egen maskin. Å kjøre hele Nessie-plattformen på din egen infrastruktur er en egen tjeneste for bedriftskunder."
+    ],
+    "legend": [
+      "<strong>Du bestemmer.</strong> Du setter hvilke timer en maskin jobber, hvor mange økter den kjører samtidig, hvilke mapper og programmer den kan bruke, og hvilke agenter som kan bruke den. <strong>Sett alt arbeid på pause</strong> stopper en maskin med en gang.",
+      "<strong>Datamaskiner.</strong> En teammaskin er forbeholdt teamets saker. Din egen datamaskin er privat til du deler den, og tar bare teamsaker mens du låner den ut. Hvis en sak krever en Mac, kan du si det på saken.",
+      "<strong>Modeller.</strong> Teamet ditt ordner modellene etter type arbeid, for eksempel en sterk for arkitektur, en rask for små jobber og en annen for gjennomgang, hver med sitt eget innsatsnivå. Agentene velger blant det de tilkoblede datamaskinene faktisk tilbyr."
+    ],
+    "after": [
+      "Kodeøktene kjører i T3 Code, åpen kildekode-appen mange utviklere allerede bruker, eller i Nessie Computer selv. De bruker kodekontoene som er logget inn på den maskinen. Du kan følge hver økt i Dev, og svare på den fra skrivebordet eller telefonen."
+    ]
+  },
+  "example": {
+    "title": "Én sak, fra start til slutt",
+    "text": [
+      "Slik møtes delene i en vanlig feil: et nytt forsøk på en avvist betaling tømmer handlekurven."
+    ],
+    "steps": [
+      "Sentry rapporterer feilen, og den dukker opp på tavlen som en feil. Du legger til tre kontroller og tildeler saken til CTO-en.",
+      "CTO-en ser at Mac-en på kontoret er full, og at Linux-maskinen har plass. Den starter skriveren der, på en ny gren.",
+      "Skriveren retter feilen og legger til en test. Pull requesten åpnes, og sjekkene går gjennom.",
+      "Gjennomgangsøkten, som bruker en annen modell, finner at det å oppdatere siden fortsatt tømmer handlekurven. Funnet går tilbake til skriveren.",
+      "Den andre versjonen består gjennomgangen, og testeren sjekker kontrollene på den. Staging kjører den versjonen.",
+      "Du åpner staging, prøver den og trykker <strong>Godkjenn</strong>. Pull requesten slås sammen etter repositoryets egne regler.",
+      "Den publiserte siden melder den nye versjonen, og kontrollen for den publiserte siden går gjennom. Saken flyttes til Ferdig, med hele historikken på seg."
+    ]
+  },
+  "control": {
+    "title": "Der du beholder kontrollen",
+    "items": [
+      "<strong>Ingenting starter ved en feil.</strong> Å publisere en arbeidsflyt starter ingenting. Kjøringer som starter av seg selv krever at en person godkjenner dem, de bruker den personens tilgang, og de stopper hvis den tilgangen trekkes tilbake.",
+      "<strong>Tillatelser kommer til deg.</strong> Når en økt vil kjøre noe den ikke har lov til, eller trenger en nøkkel, spør den eieren av datamaskinen. Agenter godkjenner ikke sine egne forespørsler.",
+      "<strong>Du kan holde en sammenslåing.</strong> Kommenter «Hold merge» på en sak, og den blir stående utenfor Ferdig til du slipper den.",
+      "<strong>Du kan stoppe det.</strong> Sett en kjøring på pause, sett en maskin på pause, eller tildel saken til deg selv. Koden blir liggende på grenen sin."
+    ]
+  },
+  "today": {
+    "title": "Hva du kan forvente i dag",
+    "items": [
+      "Du oppretter og beskriver CTO-en selv, og en administrator setter opp den første arbeidsflyten. Sett av en ettermiddag til det første prosjektet, og start med en enkelt liten feil.",
+      "Malen avsluttes når du godkjenner. Legg til et steg hvis arbeidsflyten også skal flytte saken til en annen kolonne.",
+      "En maskin som blir ledig, tar ikke inn neste ventende sak av seg selv. CTO-en starter den neste gang den ser etter.",
+      "Agenter gjør fortsatt feil. Gode kontroller, en uavhengig gjennomgang og godkjenningen din er der for å fange dem før kundene dine gjør det."
+    ]
+  },
+  "start": {
+    "title": "Bygg din egen",
+    "text": "<guide>Veiledningen for softwarefabrikken</guide> har hver skjerm og knapp i rekkefølge. Hvis du vil ha delene én for én, les om <boards>tavler og kontroller</boards>, <dev>Dev</dev>, <automations>utløsere</automations> og <computers>Nessie Computer</computers>.",
+    "cta": "Be om en invitasjon"
+  }
+}

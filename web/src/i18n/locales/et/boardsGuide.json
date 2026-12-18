@@ -148,7 +148,8 @@
       "Märgi kontroll ära, kui töö selle läbib. Kõik salvestub, kui seda muudad."
     ],
     "after": [
-      "Kontrollid ei liiguta kunagi piletit: sa võid pileti liigutada veergu Valmis ka siis, kui kontrollid on veel märkimata. Dokumendi lingi valimine avab dokumendi Dokumentides, kus faili saab alla laadida; link ei anna kellelegi juurdepääsu dokumendile, mida ta ei saanud varem avada."
+      "Kontrollid ei liiguta kunagi piletit: sa võid pileti liigutada veergu Valmis ka siis, kui kontrollid on veel märkimata. Dokumendi lingi valimine avab dokumendi Dokumentides, kus faili saab alla laadida; link ei anna kellelegi juurdepääsu dokumendile, mida ta ei saanud varem avada.",
+      "Töövoog on rangem. See ei saa liigutada piletit veergu Valmis, kui kontroll on märkimata, kui just töövoos ei ole seda lubatud koos põhjendusega, mis postitatakse piletile. Avaldatud saiti kontrollivad kontrollid hoiavad pileti lahti ilma eranditeta kõigi jaoks, kuni need läbitakse."
     ]
   },
   "finish": {

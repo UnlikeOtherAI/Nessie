@@ -207,6 +207,16 @@
       "title": "Pengembangan perangkat lunak dengan agen CTO dan komputer Anda",
       "summary": "Agen menulis tiket dan mengembangkannya di mesin Anda sendiri lewat T3 Code atau Nessie Computer, dan Dev mengikuti setiap tiket, dengan yang memerlukan Anda di urutan pertama."
     },
+    "softwareFactory": {
+      "navLabel": "Software Factory",
+      "title": "Cara kerja Software Factory",
+      "summary": "Siapkan sebuah proyek agar tiket ditulis, dibangun, ditinjau, diuji, dan diperiksa di situs live, dengan Anda yang membuat keputusan. Tur langkah demi langkah dari proyek kosong sampai rilis yang selesai."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Software Factory",
+      "title": "Siapkan Software Factory",
+      "summary": "Hubungkan proyek, tiket, alur kerja, agen, model, dan komputer agar sebuah tiket berjalan dari penugasan sampai rilis yang sudah diperiksa, dan Anda menyetujuinya di sepanjang jalan."
+    },
     "developmentGuide": {
       "navLabel": "Pengembangan",
       "title": "Pengembangan",

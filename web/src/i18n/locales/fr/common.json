@@ -68,6 +68,9 @@
         "development": {
           "label": "Développement logiciel"
         },
+        "softwareFactory": {
+          "label": "Atelier logiciel"
+        },
         "projectManagement": {
           "label": "Gestion de projet"
         },
@@ -145,6 +148,7 @@
       "crm": "CRM et canaux clients",
       "teamFinance": "Finances de l’équipe",
       "development": "Développement logiciel",
+      "softwareFactory": "Atelier logiciel",
       "projectManagement": "Gestion de projet",
       "localAi": "Vos propres modèles d’IA",
       "marketing": "Réseaux sociaux et campagnes",
@@ -203,5 +207,6 @@
     "title": "Cette page n’existe pas.",
     "lede": "L’adresse a peut-être changé, ou elle n’a peut-être jamais existé. Voici les pages qui existent.",
     "home": "La page d’accueil"
-  }
+  },
+  "softwareFactoryLink": "Cette page présente une partie d’un <factory>atelier logiciel</factory>, où projets, tickets, flux de travail, agents, modèles et ordinateurs travaillent ensemble."
 }

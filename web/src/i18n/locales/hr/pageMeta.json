@@ -212,6 +212,16 @@
       "title": "Razvoj softvera uz CTO agenta i vlastite računaloe",
       "summary": "Agent piše zadatke i razvija ih na vašim strojevima preko T3 Codea ili Nessie Computera, a Dev prati svaki zadatak, prve one koji trebaju vas."
     },
+    "softwareFactory": {
+      "navLabel": "Softverska tvornica",
+      "title": "Kako radi softverska tvornica",
+      "summary": "Postavite projekt tako da se zadatak napiše, izgradi, pregleda, testira i provjeri na živoj stranici, a vi donosite odluke. Vodič korak po korak od praznog projekta do gotovog izdanja."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Softverska tvornica",
+      "title": "Postavljanje softverske tvornice",
+      "summary": "Povežite projekt, zadatke, tijek rada, agente, modele i računala tako da zadatak prođe od dodjele do provjerenog izdanja, a vi ga odobrite usput."
+    },
     "developmentGuide": {
       "navLabel": "Razvoj",
       "title": "Razvoj",
@@ -281,11 +291,6 @@
       "navLabel": "Podrška kupcima",
       "title": "Podrška kupcima koja odgovara iz onoga što znate",
       "summary": "Svi kanali za kupce u jednom sandučiću. Agent odgovara iz dokumenata koje ste odabrali, na jeziku kupca, a kad nije siguran, predaje razgovor osobi."
-    },
-    "teamFinance": {
-      "navLabel": "Financije tima",
-      "title": "Vodite knjige tima s Nessie Finance",
-      "summary": "Pogledajte koliko kupac još duguje, pronađite potvrdu iza troška i uskladite knjige s bankovnim izvodom."
     },
     "inboxGuide": {
       "navLabel": "Pristigla pošta",

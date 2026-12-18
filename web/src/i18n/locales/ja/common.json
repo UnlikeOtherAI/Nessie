@@ -65,6 +65,9 @@
         "development": {
           "label": "ソフトウェア開発"
         },
+        "softwareFactory": {
+          "label": "ソフトウェアファクトリー"
+        },
         "projectManagement": {
           "label": "プロジェクト管理"
         },
@@ -144,6 +147,7 @@
       "sales": "営業部門",
       "crm": "CRMと顧客チャンネル",
       "development": "ソフトウェア開発",
+      "softwareFactory": "ソフトウェアファクトリー",
       "projectManagement": "プロジェクト管理",
       "localAi": "自分の AI モデル",
       "marketing": "SNSとキャンペーン",
@@ -203,5 +207,6 @@
     "title": "お探しのページは見つかりません。",
     "lede": "アドレスが変更されたか、そもそも存在しなかった可能性があります。以下が現在のページです。",
     "home": "トップページ"
-  }
+  },
+  "softwareFactoryLink": "これは<factory>ソフトウェアファクトリー</factory>の一部で、プロジェクト、チケット、ワークフロー、エージェント、モデル、コンピューターが連携して働きます。"
 }

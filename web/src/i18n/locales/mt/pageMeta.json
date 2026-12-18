@@ -207,6 +207,16 @@
       "title": "Żvilupp tas-softwer b’aġent CTO u l-kompjuters tiegħek",
       "summary": "Aġent jikteb il-biljetti u jiżviluppahom fuq il-magni tiegħek permezz ta’ T3 Code jew Nessie Computer, u Dev isegwi kull biljett, bl-ewwel dawk li qed jistennewk."
     },
+    "softwareFactory": {
+      "navLabel": "Software Factory",
+      "title": "Kif jaħdem Software Factory",
+      "summary": "Waqqaf proġett b’tali mod li biljett jinkiteb, jinbena, jiġi rivedut, ittestjat u vverifikat fuq is-sit ħaj, filwaqt li int tieħu d-deċiżjonijiet. Wirja pass pass minn proġett vojt sa rilaxx lest."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Software Factory",
+      "title": "Waqqaf Software Factory",
+      "summary": "Ikkonnettja proġett, biljetti, workflow, aġenti, mudelli u kompjuters sabiex biljett jaqsam it-triq minn assenjazzjoni sa rilaxx ivverifikat, u int tapprovah matul it-triq."
+    },
     "developmentGuide": {
       "navLabel": "Żvilupp",
       "title": "Żvilupp",

@@ -212,6 +212,16 @@
       "title": "Razvoj programske opreme z agentom CTO in vašimi računalniki",
       "summary": "Agent napiše naloge in jih razvija na vaših napravah prek T3 Code ali Nessie Computer, Dev pa spremlja vsako nalogo, najprej tiste, ki potrebujejo vas."
     },
+    "softwareFactory": {
+      "navLabel": "Programska tovarna",
+      "title": "Kako deluje programska tovarna",
+      "summary": "Nastavite projekt tako, da se naloga napiše, zgradi, pregleda, preizkusi in preveri na živi strani, vi pa odločate. Vodnik korak za korakom od praznega projekta do končane izdaje."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Programska tovarna",
+      "title": "Nastavitev programske tovarne",
+      "summary": "Povežite projekt, naloge, delovni tok, agente, modele in računalnike, da naloga gre od dodelitve do preverjene izdaje, vi pa jo odobrite med potekom."
+    },
     "developmentGuide": {
       "navLabel": "Razvoj",
       "title": "Razvoj",
@@ -281,11 +291,6 @@
       "navLabel": "Podpora strankam",
       "title": "Podpora strankam, ki odgovarja iz tistega, kar veste",
       "summary": "Vsi kanali za stranke v enem nabiralniku. Agent odgovarja iz dokumentov, ki ste jih izbrali, v jeziku stranke, in pogovor preda osebi, če ni prepričan."
-    },
-    "teamFinance": {
-      "navLabel": "Finance ekipe",
-      "title": "Vodite knjige ekipe z Nessie Finance",
-      "summary": "Poglejte, koliko stranka še dolguje, poiščite potrdilo za strošek in preverite knjige z bančnim izpiskom."
     },
     "inboxGuide": {
       "navLabel": "Prejeto",

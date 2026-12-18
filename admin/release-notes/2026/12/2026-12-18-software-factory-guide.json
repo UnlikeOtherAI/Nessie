@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Learn how to set up a Software Factory",
+  "changes": [
+    "A new article on nessie.works shows how a project, tickets, a workflow, agents, models and your own computers work together, from a reported bug to a checked release.",
+    "A new guide in the documentation walks through the setup step by step: connecting the repository and Sentry, writing Evals, setting up the workflow, and choosing computers and models.",
+    "The Boards guide now explains when a workflow cannot move a ticket to Done because an Eval is still unticked."
+  ]
+}

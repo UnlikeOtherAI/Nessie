@@ -65,6 +65,9 @@
         "development": {
           "label": "Розробка ПЗ"
         },
+        "softwareFactory": {
+          "label": "Software Factory"
+        },
         "projectManagement": {
           "label": "Керування проєктами"
         },
@@ -144,6 +147,7 @@
       "sales": "Відділ продажів",
       "crm": "CRM і канали для клієнтів",
       "development": "Розробка ПЗ",
+      "softwareFactory": "Software Factory",
       "projectManagement": "Керування проєктами",
       "localAi": "Власні моделі ШІ",
       "marketing": "Соцмережі та кампанії",
@@ -203,5 +207,6 @@
     "title": "Такої сторінки немає.",
     "lede": "Адреса могла змінитися або ніколи не існувала. Ось сторінки, які є.",
     "home": "Головна сторінка"
-  }
+  },
+  "softwareFactoryLink": "Це частина <factory>Software Factory</factory>, де проєкти, завдання, робочі процеси, агенти, моделі та комп’ютери працюють разом."
 }

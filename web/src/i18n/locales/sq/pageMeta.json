@@ -212,6 +212,16 @@
       "title": "Zhvillimi i softuerit me një agjent CTO dhe kompjuterët tuaj",
       "summary": "Një agjent i shkruan biletat dhe i zhvillon në makinat tuaja përmes T3 Code ose Nessie Computer, dhe Dev ndjek çdo biletë, me ato që kanë nevojë për ju në krye."
     },
+    "softwareFactory": {
+      "navLabel": "Fabrika e softuerit",
+      "title": "Si funksionon një fabrikë softueri",
+      "summary": "Ngrini një projekt ashtu që një biletë të shkruhet, të ndërtohet, të shqyrtohet, të testohet dhe të kontrollohet në faqen live, me ju që merrni vendimet. Një udhëzues hap pas hapi, nga një projekt bosh deri te një publikim i përfunduar."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Fabrika e softuerit",
+      "title": "Ngrini një fabrikë softueri",
+      "summary": "Lidhni një projekt, biletat, një rrjedhë pune, agjentët, modelet dhe kompjuterët që një biletë të kalojë nga caktimi te një publikim i kontrolluar, dhe ta miratoni gjatë rrugës."
+    },
     "developmentGuide": {
       "navLabel": "Zhvillimi",
       "title": "Zhvillimi",
@@ -281,11 +291,6 @@
       "navLabel": "Mbështetja e klientëve",
       "title": "Mbështetje klientësh që përgjigjet nga ajo që dini",
       "summary": "Çdo kanal klientësh në një kuti hyrëse. Një agjent përgjigjet nga dokumentet që keni zgjedhur, në gjuhën e klientit, dhe ia kalon bisedën një personi kur nuk është i sigurt."
-    },
-    "teamFinance": {
-      "navLabel": "Financat e ekipit",
-      "title": "Mbani librat e ekipit me Nessie Finance",
-      "summary": "Shihni sa i detyrohet ende një klient, gjeni dëftesën pas një shpenzimi dhe kontrolloni librat me ekstraktin bankar."
     },
     "inboxGuide": {
       "navLabel": "Kutia hyrëse",

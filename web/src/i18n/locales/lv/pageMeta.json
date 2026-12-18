@@ -212,6 +212,16 @@
       "title": "Programmatūras izstrāde ar CTO aģentu un saviem datoriem",
       "summary": "Aģents raksta uzdevumus un izstrādā tos jūsu mašīnās caur T3 Code vai Nessie Computer, un Dev seko katram uzdevumam, vispirms tiem, kas gaida jūs."
     },
+    "softwareFactory": {
+      "navLabel": "Software Factory",
+      "title": "Kā darbojas Software Factory",
+      "summary": "Iestatiet projektu tā, lai darbs pie uzdevuma tiktu uzrakstīts, uzbūvēts, pārskatīts, pārbaudīts un tiešraides vietnē apstiprināts, bet lēmumus pieņemtu jūs. Ceļvedis soli pa solim no tukša projekta līdz pabeigtai izlaidei."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Software Factory",
+      "title": "Software Factory iestatīšana",
+      "summary": "Savienojiet projektu, uzdevumus, darbplūsmu, aģentus, modeļus un datorus tā, lai uzdevums noietu ceļu no piešķiršanas līdz pārbaudītai izlaidei un jūs to ceļā apstiprinātu."
+    },
     "developmentGuide": {
       "navLabel": "Izstrāde",
       "title": "Izstrāde",

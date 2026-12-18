@@ -148,7 +148,8 @@
       "Odškrtnite kontrolu, keď ju práca splní. Všetko sa ukladá hneď, ako to meníte."
     ],
     "after": [
-      "Kontroly nikdy nepresúvajú tiket: môžete ho presunúť do Hotovo, aj keď kontroly nie sú odškrtnuté. Výber odkazu na dokument ho otvorí v Dokumentoch, kde sa dá súbor stiahnuť; odkaz nedá nikomu prístup k dokumentu, ktorý predtým neotvoril."
+      "Kontroly nikdy nepresúvajú tiket: môžete ho presunúť do Hotovo, aj keď kontroly nie sú odškrtnuté. Výber odkazu na dokument ho otvorí v Dokumentoch, kde sa dá súbor stiahnuť; odkaz nedá nikomu prístup k dokumentu, ktorý predtým neotvoril.",
+      "Pracovný postup je prísnejší. Nemôže presunúť tiket do Hotovo, kým je niektorá kontrola neoznačená, ak to pracovný postup v danom kroku nepovolil s dôvodom, ktorý sa zverejní na tikete. Kontroly, ktoré overujú živý web, držia tiket mimo Hotovo pre všetkých, kým neprejdú."
     ]
   },
   "finish": {

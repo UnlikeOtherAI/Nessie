@@ -72,6 +72,8 @@ import type scenes from './locales/en-gb/scenes.json'
 import type sharedDocuments from './locales/en-gb/sharedDocuments.json'
 import type signedInTeams from './locales/en-gb/signedInTeams.json'
 import type siteAgents from './locales/en-gb/siteAgents.json'
+import type softwareFactory from './locales/en-gb/softwareFactory.json'
+import type softwareFactoryGuide from './locales/en-gb/softwareFactoryGuide.json'
 import type spreadsheets from './locales/en-gb/spreadsheets.json'
 import type support from './locales/en-gb/support.json'
 import type tablesGuide from './locales/en-gb/tablesGuide.json'
@@ -143,6 +145,8 @@ export type Catalogs = {
   sharedDocuments: typeof sharedDocuments
   signedInTeams: typeof signedInTeams
   siteAgents: typeof siteAgents
+  softwareFactory: typeof softwareFactory
+  softwareFactoryGuide: typeof softwareFactoryGuide
   spreadsheets: typeof spreadsheets
   support: typeof support
   tablesGuide: typeof tablesGuide

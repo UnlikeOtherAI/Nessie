@@ -207,6 +207,16 @@
       "title": "Forbair bogearraí le gníomhaire CTO agus do ríomhairí féin",
       "summary": "Scríobhann gníomhaire na ticéid agus forbraíonn sé iad ar do mheaisíní féin trí T3 Code nó Nessie Computer, agus leanann Dev gach ticéad, iad siúd atá ag fanacht leat ar dtús."
     },
+    "softwareFactory": {
+      "navLabel": "Software Factory",
+      "title": "Conas a oibríonn Software Factory",
+      "summary": "Socraigh tionscadal ionas go scríobhfar ticéad, go dtógfar é, go ndéanfar athbhreithniú air, go dtástálfar é agus go seiceálfar é ar an suíomh beo, agus tú féin ag déanamh na gcinntí. Turas céim ar chéim ó thionscadal folamh go scaoileadh críochnaithe."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Software Factory",
+      "title": "Socraigh Software Factory",
+      "summary": "Ceangail tionscadal, ticéid, sreabhadh oibre, gníomhairí, múnlaí agus ríomhairí ionas go rachaidh ticéad ó shannadh go scaoileadh seiceáilte, agus go gceadóidh tú é ar an mbealach."
+    },
     "developmentGuide": {
       "navLabel": "Forbairt",
       "title": "Forbairt",

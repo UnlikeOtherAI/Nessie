@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "The workflow designer with the Review step selected. Its name, instructions, scenarios, model and effort are in a panel on the right of the canvas.",
+      "caption": "Select a step to open its settings beside the canvas."
+    },
+    "approval": {
+      "alt": "A workflow run that is waiting. Above the canvas are Close run, Pause, Resume and Cancel run, then the question Approve this revision? with the buttons Approve and Request changes.",
+      "caption": "A run waiting for your decision."
+    },
+    "dependencies": {
+      "alt": "The Ticket dependencies tab with three work units. The unit for the admin branch is selected, and the panel on the right shows that it waits for the API branch to be merged.",
+      "caption": "The admin branch waits until the API branch is merged. The third unit waits for nothing."
+    }
+  },
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "A Software Factory is a project set up so that a ticket can go from an idea to a checked release without someone having to pass it along. A workflow starts the work, coding sessions on your computers write, review and test it, and you decide at the points you chose.",
+      "This guide sets one up from the beginning. Each part also has a guide of its own, linked where you need it. For the idea behind it and a worked example, read <article>How a Software Factory works</article>."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Workflows:</strong> <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong>, or <strong>Workflows</strong> on the Agents page. It has two tabs, <strong>Team and decisions</strong> and <strong>Ticket dependencies</strong>.",
+      "<strong>One ticket’s plan:</strong> open the ticket and choose <strong>Ticket dependencies</strong>.",
+      "<strong>Work in progress:</strong> <strong>Dev</strong> → <strong>Work</strong>.",
+      "<strong>Computers and models:</strong> <strong>Dev</strong> → <strong>Machines</strong> and <strong>Dev</strong> → <strong>Model preferences</strong>.",
+      "<strong>Live checks:</strong> the project’s <strong>Settings</strong> → <strong>Live verification</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "You need to be an owner or admin of the team to create and publish workflows. Other members can see the plan of a ticket, but not change it.",
+      "You need at least one Mac, Windows or Linux computer with <strong>Nessie Computer</strong> installed, connected to the team and ready for coding sessions. See <setup>Set up Nessie Computer</setup>.",
+      "The repository must be cloned on that computer, and a coding agent such as Claude Code or Codex signed in there.",
+      "For independent review you need models from two different families, for example Claude and GPT."
+    ]
+  },
+  "project": {
+    "title": "Set up the project",
+    "steps": [
+      "In <strong>Projects</strong>, create a project for the product. It belongs to the team you have selected; other teams do not see it. See <projects>Projects</projects>.",
+      "Check the board’s columns. The default ones, To do, In progress, Review and Done, are enough to begin with. See <boards>Boards and tickets</boards>.",
+      "Create an agent to lead the work. This guide calls it the CTO; you can give it any name. Describe the job to the Agent Designer, then add the agent to the project and its channel. See <development>Software development</development>.",
+      "Let the CTO use the computer: open <strong>Admin</strong> → <strong>Computers</strong>, choose the computer and add the agent under <strong>Agents</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Connect the repository",
+    "text": [
+      "With a repository webhook, new commits, reviews, comments and failed checks on a pull request reach the session that wrote it. Without one, the CTO finds them only when it next looks."
+    ],
+    "steps": [
+      "Open the CTO’s page → <strong>Triggers</strong> → <strong>Add a trigger yourself</strong> and choose <strong>Webhook</strong>.",
+      "Under <strong>Webhook source</strong>, choose <strong>GitHub / Forgejo</strong>, then the project channel. Start <strong>Local apps</strong> on the Nessie Computer that has access to the repository.",
+      "The CTO answers in the channel. Reply with the repository, one open pull request to test with, and its ticket. Nessie sets the webhook up through that computer and tests it.",
+      "Open the trigger and resume it once the test has passed."
+    ],
+    "after": [
+      "The full steps, and what to do if the test fails, are in <webhook>GitHub / Forgejo</webhook>. To bring in issues that already exist on GitHub, connect the repository to the board as well; see <sources>Connected board sources</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Connect error tracking",
+    "steps": [
+      "Create one epic on the board for each app you watch, such as “Bugs: website”.",
+      "On the agent that looks after errors, add a <strong>Webhook</strong> trigger and choose <strong>Sentry</strong> under <strong>Webhook source</strong>.",
+      "Choose the project, the board and the Bug ticket type. Under <strong>Route Sentry projects to epics</strong>, give each Sentry project its epic.",
+      "Create an internal integration in Sentry, paste its client secret into Nessie, press <strong>Create trigger</strong>, and copy the <strong>Webhook URL</strong> back into Sentry."
+    ],
+    "after": [
+      "Each new issue becomes one bug ticket, and more events from the same issue do not create another. If an error comes back after it was fixed, the agent looks at it again, at most once a day. The full steps are in <sentry>Turn Sentry issues into bug tickets</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Set up live checks",
+    "text": [
+      "Live checks confirm that a merged change works on the real site. They are optional, and you can add them later."
+    ],
+    "steps": [
+      "Open the project’s <strong>Settings</strong> → <strong>Live verification</strong>.",
+      "Under <strong>Deployed site</strong>, enter the address of the live site and where it reports the version it is running.",
+      "If a check should create something, choose a test project and board, so that it never touches real work."
+    ]
+  },
+  "tickets": {
+    "title": "Write a ticket",
+    "steps": [
+      "Create a ticket with one change in it. In the description, say what should be different, and what must stay the same.",
+      "Open the ticket and add <strong>Evals</strong>: one result per line that a person could check, such as “The basket still holds every item after a declined payment”.",
+      "For a check on the live site, choose how it is checked: an HTTPS response, creating and archiving a test ticket, or a flow the tester carries out and records. <strong>Checklist</strong> is an ordinary Eval that somebody ticks.",
+      "Set the priority and, for larger work, the epic.",
+      "If only one kind of computer will do, open <strong>Where it runs</strong> on the ticket in Dev and choose a platform or one machine."
+    ]
+  },
+  "dependencies": {
+    "title": "Split a ticket that has to land in order",
+    "text": [
+      "Use this when one ticket needs several branches, for example an API change first and the app second."
+    ],
+    "steps": [
+      "Open the ticket, choose <strong>Ticket dependencies</strong>, then <strong>Work units</strong>.",
+      "Add a <strong>Work unit</strong> for each branch, and fill in its repository and branch.",
+      "Select the unit that has to wait. Under <strong>Waits for</strong>, choose the unit that comes first and how far it must have got: <strong>Completed</strong>, <strong>Approved</strong>, <strong>Merged</strong> or <strong>Deployed</strong>.",
+      "Choose <strong>Save</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Set up the workflow",
+    "steps": [
+      "Open <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong> and choose a template. <strong>CTO Software Factory</strong> has every check. <strong>Quick Bugfix</strong> is shorter. You can also start from <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> or <strong>Blank</strong>.",
+      "Select the first step and choose your CTO under <strong>Agent</strong>.",
+      "Select each coding session step and check its <strong>Model</strong>, <strong>Fallback</strong> and <strong>Effort</strong>. For the review step, keep <strong>Use a different model family from</strong> set to the writer.",
+      "Give the workflow a <strong>Workflow name</strong> and choose <strong>Save</strong>, then <strong>Publish</strong>. Publishing fixes this version; later edits become a new one.",
+      "Choose <strong>Install</strong>.",
+      "Choose <strong>Authorise unattended runs as me</strong> if runs should start by themselves. They then act with your access. <strong>Revoke authorisation</strong> stops that.",
+      "Choose the project, board and ticket type the workflow is for, then <strong>Bind workflow</strong>."
+    ],
+    "after": [
+      "Saving or publishing starts nothing. The next matching ticket that someone assigns to the CTO starts a run."
+    ]
+  },
+  "steps": {
+    "title": "Change the steps",
+    "text": [
+      "Add, remove and connect steps on the canvas. These are the kinds you will use most:"
+    ],
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "What starts a run: by hand, a ticket assigned or created, a ticket entering a column, a pull request event, an error alert or a schedule. Schedules use UTC."
+      },
+      {
+        "term": "T3 session",
+        "meaning": "A coding session on a computer. Choose its scenario, such as writing, review or testing, and its models."
+      },
+      {
+        "term": "Gate",
+        "meaning": "Goes on only when recorded results allow it, for example when the pull request’s checks have passed."
+      },
+      {
+        "term": "Human approval",
+        "meaning": "Stops and asks a person."
+      },
+      {
+        "term": "Board action",
+        "meaning": "Changes the ticket, for example moves it to a column."
+      },
+      {
+        "term": "Notify",
+        "meaning": "Sends a message to the project’s chat or to the owner."
+      },
+      {
+        "term": "Monitor progress",
+        "meaning": "Looks in on a long session at set intervals and tells the agent in charge if it stalls or drifts. It cannot approve, stop or merge anything."
+      },
+      {
+        "term": "Hold",
+        "meaning": "Ends the automatic part and leaves the next decision to a person."
+      }
+    ]
+  },
+  "done": {
+    "title": "Let the workflow move the ticket",
+    "text": [
+      "The templates end when the work is approved, and leave the ticket in its column. To have the workflow move it:"
+    ],
+    "steps": [
+      "Add a <strong>Classify</strong> step after the approval and turn on <strong>Use live board columns</strong>. If the result is unclear, the ticket stays where it is.",
+      "Add a <strong>Board action</strong> step after it and choose <strong>Move ticket to column</strong>.",
+      "Save and publish the new version."
+    ],
+    "after": [
+      "The move to Done is refused while the ticket has unticked Evals, and the run lists them. If you tick <strong>Allow Done with unchecked Evals</strong> in the step, you must also fill in <strong>Reason to post on the ticket</strong>, and the reason appears as a comment. This applies to workflows; you can still move a ticket by hand with ordinary Evals unticked. Evals that check the live site hold the ticket for everyone until they pass."
+    ]
+  },
+  "computers": {
+    "title": "Choose the computers",
+    "steps": [
+      "Open <strong>Dev</strong> → <strong>Machines</strong>. <strong>Team machines</strong> are there for the team’s tickets. A personal computer takes them only while its owner lends it.",
+      "Open a machine and set <strong>Sessions at once</strong> and the hours it may work. Nessie never starts more sessions than that number.",
+      "To lend your own computer, choose <strong>Lend to the team</strong>. You can take it back whenever you like."
+    ],
+    "after": [
+      "Every run works on its own branch in its own Git worktree. Reviews use a separate copy of the exact commit that was published. The sandbox and permission settings on each computer still apply, and its owner is asked when a session needs more. See <computers>Computers</computers>.",
+      "If your team runs <strong>Builderella</strong>, connect it under <strong>Builds</strong> on the Machines page. Builds and tests then run on that fleet, and their results show on the ticket. Without it, they run on the session’s own computer or in your repository’s CI."
+    ]
+  },
+  "models": {
+    "title": "Choose the models",
+    "steps": [
+      "Open <strong>Dev</strong> → <strong>Model preferences</strong>. <strong>Available models</strong> lists what your connected computers offer.",
+      "In the priority table, choose a model, a work type and an effort for each row, with the first choice at the top. Work types include Standard coding, Complex coding and architecture, Tiny jobs, UI design and Review.",
+      "Use <strong>Good for</strong> to say when a row applies. Changes are saved as you make them. <strong>Prompt preview</strong> shows what the agents are told."
+    ],
+    "after": [
+      "The list applies to the whole team. A model chosen in a workflow step comes before it. See <models>Model preferences</models>."
+    ]
+  },
+  "run": {
+    "title": "Run the first ticket",
+    "steps": [
+      "Pick a small bug with two or three Evals and assign it to the CTO.",
+      "Open <strong>Dev</strong> → <strong>Work</strong>. The ticket shows its stage, the computer, the sessions and the pull request.",
+      "Answer anything marked as needing you, such as a permission request.",
+      "When the work is ready for you, the request comes to your conversation with your assistant, with a link to the run. Try the change on staging, then choose <strong>Approve</strong> or <strong>Request changes</strong>."
+    ],
+    "after": [
+      "Requested changes go back to the same writer. After three rounds without a pass, the run stops at <strong>Needs a decision</strong>. A new commit clears the earlier review and approval, so you are asked again."
+    ]
+  },
+  "stop": {
+    "title": "Pause, stop or hold",
+    "items": [
+      "<strong>Pause</strong>, <strong>Resume</strong> and <strong>Cancel run</strong> on the run control one ticket. <strong>Retry failed steps</strong> tries again from where it failed.",
+      "Reassigning the ticket to yourself takes it away from the CTO. The branch and its commits stay.",
+      "<strong>Pause all work</strong> on a machine stops every session on it.",
+      "The comment <strong>Hold merge</strong> keeps a ticket out of Done until someone comments <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "The agent that leads the development work. You create it, and you can name it anything."
+      },
+      {
+        "term": "Eval",
+        "meaning": "A check on a ticket that says whether the result is right."
+      },
+      {
+        "term": "Workflow",
+        "meaning": "The steps a ticket goes through, and who decides at each one."
+      },
+      {
+        "term": "Run",
+        "meaning": "One ticket’s way through a workflow. It keeps the version it started with, even if you publish a new one."
+      },
+      {
+        "term": "Writer, reviewer and tester",
+        "meaning": "Coding sessions with one job each. The tester must not be the session that wrote the change."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "A separate working copy of a repository, so several tickets can be worked on at once on the same computer."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "The app that connects one of your own computers to Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "An optional build service that spreads builds and tests over your own machines."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Each team has its own projects, workflows, model preferences and computers. Nothing is shared between teams unless somebody shares it.",
+      "Who may merge is set by your repository’s rules and the delivery instructions you give the CTO. Nessie does not go around branch protection.",
+      "The staging check compares the version staging reports with the one being approved. It needs a staging address in the workspace’s delivery policy; remove the step if you have no staging site.",
+      "If a live check fails after a release, the ticket goes back to <strong>In progress</strong> with the reason. After a new release, choose <strong>Check again</strong>.",
+      "Workflows run on the hosted Nessie. You install only the Nessie Computer app on your machines. Running the Nessie platform itself on your own infrastructure is a separate enterprise arrangement."
+    ]
+  }
+}

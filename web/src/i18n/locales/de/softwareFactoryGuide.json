@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "Der Workflow-Designer mit ausgewähltem Schritt Review. Name, Anweisungen, Szenarien, Modell und Aufwand stehen in einem Feld rechts neben der Arbeitsfläche.",
+      "caption": "Wählen Sie einen Schritt aus, um seine Einstellungen neben der Arbeitsfläche zu öffnen."
+    },
+    "approval": {
+      "alt": "Ein wartender Workflow-Lauf. Über der Arbeitsfläche stehen Lauf schließen, Pausieren, Fortsetzen und Lauf abbrechen, darunter die Frage Diese Version freigeben? mit den Knöpfen Freigeben und Änderungen anfordern.",
+      "caption": "Ein Lauf, der auf Ihre Entscheidung wartet."
+    },
+    "dependencies": {
+      "alt": "Der Reiter Ticketabhängigkeiten mit drei Arbeitseinheiten. Die Einheit für den Admin-Branch ist ausgewählt, und das Feld rechts zeigt, dass sie auf die Zusammenführung des API-Branches wartet.",
+      "caption": "Der Admin-Branch wartet, bis der API-Branch zusammengeführt ist. Die dritte Einheit wartet auf nichts."
+    }
+  },
+  "purpose": {
+    "title": "Wofür sie da ist",
+    "text": [
+      "Eine Softwarefabrik ist ein Projekt, das so eingerichtet ist, dass ein Ticket von der Idee bis zu einer geprüften Veröffentlichung gelangt, ohne dass jemand es weiterreichen muss. Ein Workflow startet die Arbeit, Coding-Sitzungen auf Ihren Computern schreiben, prüfen und testen sie, und Sie entscheiden an den Punkten, die Sie gewählt haben.",
+      "Dieser Leitfaden richtet eine solche Fabrik von Anfang an ein. Jeder Teil hat außerdem einen eigenen Leitfaden, der dort verlinkt ist, wo Sie ihn brauchen. Die Idee dahinter und ein Beispiel finden Sie unter <article>So funktioniert eine Softwarefabrik</article>."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie es finden",
+    "items": [
+      "<strong>Arbeitsabläufe:</strong> <strong>Dev</strong> → <strong>Arbeit</strong> → <strong>Arbeitsabläufe</strong> oder <strong>Arbeitsabläufe</strong> auf der Seite Agenten. Sie hat zwei Reiter, <strong>Team und Entscheidungen</strong> und <strong>Ticketabhängigkeiten</strong>.",
+      "<strong>Plan eines Tickets:</strong> Öffnen Sie das Ticket und wählen Sie <strong>Ticketabhängigkeiten</strong>.",
+      "<strong>Laufende Arbeit:</strong> <strong>Dev</strong> → <strong>Arbeit</strong>.",
+      "<strong>Computer und Modelle:</strong> <strong>Dev</strong> → <strong>Rechner</strong> und <strong>Dev</strong> → <strong>Modellpräferenzen</strong>.",
+      "<strong>Live-Prüfungen:</strong> <strong>Einstellungen</strong> des Projekts → <strong>Live-Prüfung</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Sie müssen Inhaber oder Administrator des Teams sein, um Workflows anzulegen und zu veröffentlichen. Andere Mitglieder können den Plan eines Tickets sehen, aber nicht ändern.",
+      "Sie brauchen mindestens einen Mac-, Windows- oder Linux-Computer mit installiertem <strong>Nessie Computer</strong>, der mit dem Team verbunden und für Coding-Sitzungen bereit ist. Siehe <setup>Nessie Computer einrichten</setup>.",
+      "Das Repository muss auf diesem Computer geklont sein, und dort muss ein Coding-Agent wie Claude Code oder Codex angemeldet sein.",
+      "Für ein unabhängiges Review brauchen Sie Modelle aus zwei verschiedenen Familien, zum Beispiel Claude und GPT."
+    ]
+  },
+  "project": {
+    "title": "Projekt einrichten",
+    "steps": [
+      "Legen Sie unter <strong>Projekte</strong> ein Projekt für das Produkt an. Es gehört zum Team, das Sie ausgewählt haben; andere Teams sehen es nicht. Siehe <projects>Projekte</projects>.",
+      "Prüfen Sie die Spalten des Boards. Die Standardspalten Zu erledigen, In Bearbeitung, Review und Fertig reichen zunächst aus. Siehe <boards>Boards und Tickets</boards>.",
+      "Legen Sie einen Agenten an, der die Arbeit leitet. Der Leitfaden nennt ihn CTO; Sie können ihm einen beliebigen Namen geben. Beschreiben Sie die Aufgabe dem Agent Designer und fügen Sie den Agenten dann dem Projekt und seinem Kanal hinzu. Siehe <development>Softwareentwicklung</development>.",
+      "Lassen Sie den CTO den Computer nutzen: Öffnen Sie <strong>Verwaltung</strong> → <strong>Computer</strong>, wählen Sie den Computer und fügen Sie den Agenten unter <strong>Agenten</strong> hinzu."
+    ]
+  },
+  "repository": {
+    "title": "Repository verbinden",
+    "text": [
+      "Mit einem Repository-Webhook erreichen neue Commits, Reviews, Kommentare und fehlgeschlagene Checks eines Pull Requests die Sitzung, die ihn geschrieben hat. Ohne Webhook findet der CTO sie erst, wenn er das nächste Mal nachsieht."
+    ],
+    "steps": [
+      "Öffnen Sie die Seite des CTO → <strong>Auslöser</strong> → <strong>Auslöser selbst hinzufügen</strong> und wählen Sie <strong>Webhook</strong>.",
+      "Wählen Sie unter <strong>Webhook-Quelle</strong> <strong>GitHub / Forgejo</strong> und dann den Projektkanal. Starten Sie <strong>Lokale Apps</strong> auf dem Nessie Computer, der Zugriff auf das Repository hat.",
+      "Der CTO antwortet im Kanal. Nennen Sie ihm das Repository, einen offenen Pull Request zum Testen und sein Ticket. Nessie richtet den Webhook über diesen Computer ein und testet ihn.",
+      "Öffnen Sie den Auslöser und setzen Sie ihn fort, sobald der Test bestanden ist."
+    ],
+    "after": [
+      "Die vollständigen Schritte und was zu tun ist, wenn der Test fehlschlägt, stehen unter <webhook>GitHub / Forgejo</webhook>. Um bereits auf GitHub vorhandene Issues zu übernehmen, verbinden Sie außerdem das Repository mit dem Board; siehe <sources>Verbundene Board-Quellen</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Fehlerüberwachung anbinden",
+    "steps": [
+      "Legen Sie auf dem Board für jede überwachte App ein Epic an, zum Beispiel „Fehler: Website“.",
+      "Fügen Sie beim Agenten, der sich um Fehler kümmert, einen Auslöser <strong>Webhook</strong> hinzu und wählen Sie unter <strong>Webhook-Quelle</strong> <strong>Sentry</strong>.",
+      "Wählen Sie das Projekt, das Board und den Tickettyp Bug. Ordnen Sie unter <strong>Sentry-Projekte Epics zuordnen</strong> jedem Sentry-Projekt sein Epic zu.",
+      "Legen Sie in Sentry eine interne Integration an, fügen Sie ihr Client-Secret in Nessie ein, drücken Sie <strong>Auslöser erstellen</strong> und kopieren Sie die <strong>Webhook-URL</strong> zurück nach Sentry."
+    ],
+    "after": [
+      "Jedes neue Issue wird zu einem Fehlerticket, und weitere Ereignisse aus demselben Issue erzeugen kein weiteres. Kehrt ein Fehler nach seiner Behebung zurück, sieht der Agent ihn erneut an, höchstens einmal am Tag. Die vollständigen Schritte stehen unter <sentry>Sentry-Issues in Fehlertickets umwandeln</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Live-Prüfungen einrichten",
+    "text": [
+      "Live-Prüfungen bestätigen, dass eine zusammengeführte Änderung auf der echten Website funktioniert. Sie sind optional und können auch später ergänzt werden."
+    ],
+    "steps": [
+      "Öffnen Sie die <strong>Einstellungen</strong> des Projekts → <strong>Live-Prüfung</strong>.",
+      "Tragen Sie unter <strong>Bereitgestellte Website</strong> die Adresse der Live-Seite ein und wo sie die Version meldet, die sie ausführt.",
+      "Soll eine Prüfung etwas anlegen, wählen Sie ein Testprojekt und ein Test-Board, damit sie nie echte Arbeit berührt."
+    ]
+  },
+  "tickets": {
+    "title": "Ein Ticket schreiben",
+    "steps": [
+      "Legen Sie ein Ticket mit einer einzigen Änderung an. Beschreiben Sie in der Beschreibung, was anders sein soll und was gleich bleiben muss.",
+      "Öffnen Sie das Ticket und fügen Sie <strong>Prüfungen</strong> hinzu: ein Ergebnis pro Zeile, das eine Person nachprüfen könnte, etwa „Der Warenkorb enthält nach einer abgelehnten Zahlung noch jeden Artikel“.",
+      "Bei einer Prüfung auf der Live-Seite wählen Sie, wie sie geprüft wird: eine HTTPS-Antwort, das Anlegen und Archivieren eines Test-Tickets oder einen Ablauf, den der Tester durchführt und protokolliert. <strong>Checkliste</strong> ist eine gewöhnliche Prüfung, die jemand abhakt.",
+      "Legen Sie die Priorität fest und bei größeren Arbeiten das Epic.",
+      "Wenn nur eine Art von Computer infrage kommt, öffnen Sie in Dev am Ticket <strong>Wo es läuft</strong> und wählen Sie eine Plattform oder einen einzelnen Rechner."
+    ]
+  },
+  "dependencies": {
+    "title": "Ein Ticket aufteilen, das in der richtigen Reihenfolge landen muss",
+    "text": [
+      "Verwenden Sie das, wenn ein Ticket mehrere Branches braucht, etwa zuerst eine API-Änderung und danach die App."
+    ],
+    "steps": [
+      "Öffnen Sie das Ticket, wählen Sie <strong>Ticketabhängigkeiten</strong> und dann <strong>Arbeitseinheiten</strong>.",
+      "Fügen Sie für jeden Branch eine <strong>Arbeitseinheit</strong> hinzu und tragen Sie Repository und Branch ein.",
+      "Wählen Sie die Einheit aus, die warten muss. Wählen Sie unter <strong>Wartet auf</strong> die Einheit, die zuerst kommt, und wie weit sie gekommen sein muss: <strong>Abgeschlossen</strong>, <strong>Genehmigt</strong>, <strong>Zusammengeführt</strong> oder <strong>Bereitgestellt</strong>.",
+      "Wählen Sie <strong>Speichern</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Workflow einrichten",
+    "steps": [
+      "Öffnen Sie <strong>Dev</strong> → <strong>Arbeit</strong> → <strong>Arbeitsabläufe</strong> und wählen Sie eine Vorlage. <strong>CTO-Softwarefabrik</strong> enthält alle Kontrollschritte. <strong>Schnelle Fehlerbehebung</strong> ist kürzer. Sie können auch mit <strong>Abstürze prüfen und vorbeugend beheben</strong>, <strong>Sicherheitsaudit</strong>, <strong>Mobile App veröffentlichen</strong> oder <strong>Leer</strong> beginnen.",
+      "Wählen Sie den ersten Schritt aus und wählen Sie unter <strong>Agent</strong> Ihren CTO.",
+      "Wählen Sie jeden Schritt für Coding-Sitzungen aus und prüfen Sie <strong>Modell</strong>, <strong>Ersatzmodell</strong> und <strong>Aufwand</strong>. Lassen Sie beim Review-Schritt <strong>Andere Modellfamilie verwenden als</strong> auf die schreibende Sitzung eingestellt.",
+      "Geben Sie dem Workflow einen <strong>Workflowname</strong> und wählen Sie <strong>Speichern</strong>, dann <strong>Veröffentlichen</strong>. Veröffentlichen friert diese Version ein; spätere Änderungen werden zu einer neuen Version.",
+      "Wählen Sie <strong>Installieren</strong>.",
+      "Wählen Sie <strong>Automatische Ausführungen in meinem Namen erlauben</strong>, wenn Läufe von selbst starten sollen. Sie handeln dann mit Ihrem Zugriff. <strong>Berechtigung widerrufen</strong> beendet das.",
+      "Wählen Sie Projekt, Board und Tickettyp, für die der Workflow gedacht ist, und dann <strong>Workflow zuordnen</strong>."
+    ],
+    "after": [
+      "Speichern oder Veröffentlichen startet nichts. Das nächste passende Ticket, das jemand dem CTO zuweist, startet einen Lauf."
+    ]
+  },
+  "steps": {
+    "title": "Schritte ändern",
+    "text": [
+      "Fügen Sie auf der Arbeitsfläche Schritte hinzu, entfernen Sie sie und verbinden Sie sie. Dies sind die Arten, die Sie am häufigsten brauchen:"
+    ],
+    "terms": [
+      {
+        "term": "Auslöser",
+        "meaning": "Was einen Lauf startet: von Hand, ein zugewiesenes oder angelegtes Ticket, ein Ticket, das in eine Spalte wechselt, ein Pull-Request-Ereignis, eine Fehlermeldung oder ein Zeitplan. Zeitpläne verwenden UTC."
+      },
+      {
+        "term": "T3-Sitzung",
+        "meaning": "Eine Coding-Sitzung auf einem Computer. Wählen Sie ihr Szenario, etwa Schreiben, Review oder Test, und ihre Modelle."
+      },
+      {
+        "term": "Schranke",
+        "meaning": "Läuft nur weiter, wenn die aufgezeichneten Ergebnisse es erlauben, etwa wenn die Checks des Pull Requests bestanden sind."
+      },
+      {
+        "term": "Freigabe durch eine Person",
+        "meaning": "Hält an und fragt eine Person."
+      },
+      {
+        "term": "Board-Aktion",
+        "meaning": "Ändert das Ticket, zum Beispiel verschiebt es das Ticket in eine Spalte."
+      },
+      {
+        "term": "Benachrichtigen",
+        "meaning": "Sendet eine Nachricht an den Projektchat oder an den Eigentümer."
+      },
+      {
+        "term": "Fortschritt überwachen",
+        "meaning": "Sieht in festgelegten Abständen in eine lange Sitzung und meldet dem verantwortlichen Agenten, wenn sie stillsteht oder abweicht. Sie kann nichts freigeben, anhalten oder zusammenführen."
+      },
+      {
+        "term": "Anhalten",
+        "meaning": "Beendet den automatischen Teil und überlässt die nächste Entscheidung einer Person."
+      }
+    ]
+  },
+  "done": {
+    "title": "Den Workflow das Ticket verschieben lassen",
+    "text": [
+      "Die Vorlagen enden, wenn die Arbeit freigegeben ist, und lassen das Ticket in seiner Spalte. Damit der Workflow es verschiebt:"
+    ],
+    "steps": [
+      "Fügen Sie nach der Freigabe einen Schritt <strong>Klassifizieren</strong> hinzu und aktivieren Sie <strong>Aktuelle Board-Spalten verwenden</strong>. Ist das Ergebnis unklar, bleibt das Ticket, wo es ist.",
+      "Fügen Sie danach einen Schritt <strong>Board-Aktion</strong> hinzu und wählen Sie <strong>Ticket in Spalte verschieben</strong>.",
+      "Speichern und veröffentlichen Sie die neue Version."
+    ],
+    "after": [
+      "Das Verschieben nach Fertig wird abgelehnt, solange das Ticket nicht abgehakte Prüfungen hat, und der Lauf listet sie auf. Wenn Sie im Schritt <strong>Abschluss mit offenen Prüfpunkten erlauben</strong> ankreuzen, müssen Sie außerdem <strong>Begründung für den Ticketkommentar</strong> ausfüllen, und die Begründung erscheint als Kommentar. Das gilt für Workflows; Sie können ein Ticket mit gewöhnlichen, nicht abgehakten Prüfungen weiterhin von Hand verschieben. Prüfungen, die die Live-Seite kontrollieren, halten das Ticket für alle, bis sie bestehen."
+    ]
+  },
+  "computers": {
+    "title": "Computer auswählen",
+    "steps": [
+      "Öffnen Sie <strong>Dev</strong> → <strong>Rechner</strong>. <strong>Teamrechner</strong> stehen für die Tickets des Teams bereit. Ein persönlicher Computer nimmt sie nur an, solange sein Eigentümer ihn verleiht.",
+      "Öffnen Sie einen Rechner und legen Sie <strong>Gleichzeitige Sitzungen</strong> und die Zeiten fest, in denen er arbeiten darf. Nessie startet nie mehr Sitzungen als diese Zahl.",
+      "Um Ihren eigenen Computer zu verleihen, wählen Sie <strong>An das Team verleihen</strong>. Sie können ihn jederzeit zurücknehmen."
+    ],
+    "after": [
+      "Jeder Lauf arbeitet auf seinem eigenen Branch in seinem eigenen Git-Worktree. Reviews verwenden eine getrennte Kopie des genau veröffentlichten Commits. Die Sandbox- und Berechtigungseinstellungen jedes Computers gelten weiterhin, und sein Eigentümer wird gefragt, wenn eine Sitzung mehr braucht. Siehe <computers>Computer</computers>.",
+      "Wenn Ihr Team <strong>Builderella</strong> nutzt, verbinden Sie es unter <strong>Builds</strong> auf der Seite Rechner. Builds und Tests laufen dann auf diesem Rechnerverbund, und ihre Ergebnisse erscheinen am Ticket. Ohne Builderella laufen sie auf dem Computer der Sitzung selbst oder in der CI Ihres Repositorys."
+    ]
+  },
+  "models": {
+    "title": "Modelle auswählen",
+    "steps": [
+      "Öffnen Sie <strong>Dev</strong> → <strong>Modellpräferenzen</strong>. <strong>Verfügbare Modelle</strong> listet auf, was Ihre verbundenen Computer anbieten.",
+      "Wählen Sie in der Prioritätstabelle für jede Zeile ein Modell, eine Arbeitsart und einen Aufwand, wobei die erste Wahl oben steht. Zu den Arbeitsarten gehören Standard-Entwicklung, Komplexe Entwicklung und Architektur, Kleine Aufgaben, UI-Design und Review.",
+      "Mit <strong>Geeignet für</strong> legen Sie fest, wann eine Zeile gilt. Änderungen werden sofort gespeichert. Die <strong>Prompt-Vorschau</strong> zeigt, was den Agenten vorgegeben wird."
+    ],
+    "after": [
+      "Die Liste gilt für das ganze Team. Ein Modell, das in einem Workflow-Schritt gewählt ist, hat Vorrang. Siehe <models>Modellpräferenzen</models>."
+    ]
+  },
+  "run": {
+    "title": "Das erste Ticket ausführen",
+    "steps": [
+      "Wählen Sie einen kleinen Fehler mit zwei oder drei Prüfungen und weisen Sie ihn dem CTO zu.",
+      "Öffnen Sie <strong>Dev</strong> → <strong>Arbeit</strong>. Das Ticket zeigt seine Phase, den Computer, die Sitzungen und den Pull Request.",
+      "Beantworten Sie alles, was als Ihre Sache markiert ist, etwa eine Berechtigungsanfrage.",
+      "Ist die Arbeit bereit für Sie, kommt die Anfrage in Ihre Unterhaltung mit Ihrem Assistenten, mit einem Link zum Lauf. Probieren Sie die Änderung auf Staging aus und wählen Sie <strong>Freigeben</strong> oder <strong>Änderungen anfordern</strong>."
+    ],
+    "after": [
+      "Angeforderte Änderungen gehen zurück an dieselbe schreibende Sitzung. Nach drei Runden ohne Bestehen hält der Lauf bei <strong>Entscheidung erforderlich</strong> an. Ein neuer Commit hebt das frühere Review und die Freigabe auf, sodass Sie erneut gefragt werden."
+    ]
+  },
+  "stop": {
+    "title": "Pausieren, stoppen oder anhalten",
+    "items": [
+      "<strong>Pausieren</strong>, <strong>Fortsetzen</strong> und <strong>Lauf abbrechen</strong> in der Laufsteuerung eines Tickets. <strong>Fehlgeschlagene Schritte wiederholen</strong> versucht es ab der Stelle des Fehlers erneut.",
+      "Wenn Sie das Ticket sich selbst zuweisen, wird es dem CTO entzogen. Der Branch und seine Commits bleiben erhalten.",
+      "<strong>Alle Arbeit pausieren</strong> auf einem Rechner stoppt jede Sitzung darauf.",
+      "Der Kommentar <strong>Hold merge</strong> hält ein Ticket außerhalb von Fertig, bis jemand <strong>Release merge hold</strong> kommentiert."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "Der Agent, der die Entwicklungsarbeit leitet. Sie legen ihn an, und Sie können ihn beliebig benennen."
+      },
+      {
+        "term": "Prüfung (Eval)",
+        "meaning": "Eine Kontrolle an einem Ticket, die sagt, ob das Ergebnis stimmt."
+      },
+      {
+        "term": "Workflow",
+        "meaning": "Die Schritte, die ein Ticket durchläuft, und wer an jedem Schritt entscheidet."
+      },
+      {
+        "term": "Lauf",
+        "meaning": "Der Weg eines Tickets durch einen Workflow. Er behält die Version, mit der er gestartet ist, auch wenn Sie eine neue veröffentlichen."
+      },
+      {
+        "term": "Schreib-, Review- und Testsitzung",
+        "meaning": "Coding-Sitzungen mit je einer Aufgabe. Die Testsitzung darf nicht die Sitzung sein, die die Änderung geschrieben hat."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "Eine eigene Arbeitskopie eines Repositorys, damit mehrere Tickets gleichzeitig auf demselben Computer bearbeitet werden können."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Die App, die einen Ihrer eigenen Computer mit Nessie verbindet."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Ein optionaler Build-Dienst, der Builds und Tests auf Ihre eigenen Rechner verteilt."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Jedes Team hat eigene Projekte, Workflows, Modellpräferenzen und Computer. Nichts wird zwischen Teams geteilt, sofern es nicht jemand teilt.",
+      "Wer zusammenführen darf, legen die Regeln Ihres Repositorys und die Auslieferungsanweisungen fest, die Sie dem CTO geben. Nessie umgeht die Branch-Schutzregeln nicht.",
+      "Die Staging-Prüfung vergleicht die Version, die Staging meldet, mit der Version, die freigegeben wird. Sie braucht eine Staging-Adresse in der Auslieferungsrichtlinie des Arbeitsbereichs; entfernen Sie den Schritt, wenn Sie keine Staging-Seite haben.",
+      "Schlägt eine Live-Prüfung nach einer Veröffentlichung fehl, geht das Ticket mit dem Grund zurück zu <strong>In Bearbeitung</strong>. Nach einer neuen Veröffentlichung wählen Sie <strong>Erneut prüfen</strong>.",
+      "Workflows laufen auf dem gehosteten Nessie. Auf Ihren Rechnern installieren Sie nur die App Nessie Computer. Die Nessie-Plattform selbst auf eigener Infrastruktur zu betreiben ist eine eigene Vereinbarung für Unternehmen."
+    ]
+  }
+}

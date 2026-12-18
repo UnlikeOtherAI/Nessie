@@ -212,6 +212,16 @@
       "title": "Desarrollo de software con un agente CTO y tus propios ordenadores",
       "summary": "Un agente redacta los tickets y los desarrolla en tus máquinas con T3 Code o Nessie Computer, y Dev sigue cada ticket, primero los que te necesitan."
     },
+    "softwareFactory": {
+      "navLabel": "Fábrica de software",
+      "title": "Cómo funciona una fábrica de software",
+      "summary": "Configura un proyecto para que un ticket se escriba, se compile, se revise, se pruebe y se compruebe en el sitio en vivo, y tú tomes las decisiones. Un recorrido paso a paso desde un proyecto vacío hasta una publicación terminada."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Fábrica de software",
+      "title": "Configurar una fábrica de software",
+      "summary": "Conecta un proyecto, tickets, un flujo de trabajo, agentes, modelos y ordenadores para que un ticket vaya desde su asignación hasta una publicación comprobada, y tú lo apruebes por el camino."
+    },
     "developmentGuide": {
       "navLabel": "Desarrollo",
       "title": "Desarrollo",

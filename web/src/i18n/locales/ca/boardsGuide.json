@@ -148,7 +148,8 @@
       "Marca una comprovació quan la feina la superi. Tot es desa en canviar-ho."
     ],
     "after": [
-      "Les comprovacions mai no mouen un tiquet: pots moure'l a Fet amb comprovacions encara sense marcar. Triar un enllaç a un document l'obre a Documents, on es pot baixar un fitxer; un enllaç no dona accés a ningú a un document que no podia obrir abans."
+      "Les comprovacions mai no mouen un tiquet: pots moure'l a Fet amb comprovacions encara sense marcar. Triar un enllaç a un document l'obre a Documents, on es pot baixar un fitxer; un enllaç no dona accés a ningú a un document que no podia obrir abans.",
+      "Un flux de treball és més estricte. No pot passar un tiquet a Fet mentre hi hagi una comprovació sense marcar, tret que el flux de treball ho hagi permès amb un motiu, que es publica al tiquet. Les comprovacions que revisen el lloc en viu mantenen el tiquet fora de Fet per a tothom fins que passen."
     ]
   },
   "finish": {

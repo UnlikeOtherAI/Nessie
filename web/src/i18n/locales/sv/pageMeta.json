@@ -207,6 +207,16 @@
       "title": "Programvaruutveckling med en CTO-agent och dina egna datorer",
       "summary": "En agent skriver ärendena och utvecklar dem på dina egna maskiner via T3 Code eller Nessie Computer, och Dev följer varje ärende, med de som behöver dig överst."
     },
+    "softwareFactory": {
+      "navLabel": "Mjukvarufabrik",
+      "title": "Så fungerar en mjukvarufabrik",
+      "summary": "Ställ in ett projekt så att ett ärende skrivs, byggs, granskas, testas och kontrolleras på den publicerade webbplatsen, där du fattar besluten. En steg-för-steg-genomgång från ett tomt projekt till en färdig release."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Mjukvarufabrik",
+      "title": "Ställ in en mjukvarufabrik",
+      "summary": "Koppla ihop ett projekt, ärenden, ett arbetsflöde, agenter, modeller och datorer så att ett ärende går från tilldelning till en kontrollerad release, och du godkänner på vägen."
+    },
     "developmentGuide": {
       "navLabel": "Utveckling",
       "title": "Utveckling",
