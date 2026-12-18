@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Animated, PanResponder, View } from 'react-native'
 import type { IconName } from '../theme/icons.generated'
@@ -34,27 +34,24 @@ export function NessieSwipeRow(props: {
     resting.current = to
     Animated.timing(offset, { toValue: to, duration: motion.base, useNativeDriver: true }).start()
   }
-  const responder = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_, gesture) =>
-          Math.abs(gesture.dx) > space.s12 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.5,
-        onPanResponderMove: (_, gesture) => {
-          const { start, end } = limits.current
-          offset.setValue(Math.max(-end, Math.min(start, resting.current + gesture.dx)))
-        },
-        onPanResponderRelease: (_, gesture) => {
-          const { start, end } = limits.current
-          const at = resting.current + gesture.dx
-          if (at > start / 2 && start > 0) settle(start)
-          else if (at < -end / 2 && end > 0) settle(-end)
-          else settle(0)
-        },
-        onPanResponderTerminate: () => settle(0),
-      }),
-    // The responder reads the latest limits through refs, so it is created once.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+  // The responder is made once. It reads the latest limits through refs.
+  const [responder] = useState(() =>
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gesture) =>
+        Math.abs(gesture.dx) > space.s12 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.5,
+      onPanResponderMove: (_, gesture) => {
+        const { start, end } = limits.current
+        offset.setValue(Math.max(-end, Math.min(start, resting.current + gesture.dx)))
+      },
+      onPanResponderRelease: (_, gesture) => {
+        const { start, end } = limits.current
+        const at = resting.current + gesture.dx
+        if (at > start / 2 && start > 0) settle(start)
+        else if (at < -end / 2 && end > 0) settle(-end)
+        else settle(0)
+      },
+      onPanResponderTerminate: () => settle(0),
+    }),
   )
 
   const tile = (action: NessieSwipeAction) => (

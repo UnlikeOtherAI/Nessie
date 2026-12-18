@@ -53,6 +53,7 @@ public enum NessieRowAccessory {
 
 /// The row of every list: a title, an optional second line, an optional time or amount beside the
 /// title, a leading mark and a trailing accessory. With an action the whole row is the button.
+/// A row that has both a time and a badge or pill puts the badge under the time, on the second line.
 public struct NessieListRow: View {
   @Environment(\.nessiePalette) private var palette
   private let title: String
@@ -110,6 +111,21 @@ public struct NessieListRow: View {
     }
   }
 
+  /// Whether the accessory shares the second line with the subtitle instead of the trailing slot.
+  private var stacksAccessory: Bool {
+    guard meta != nil else { return false }
+    switch accessory {
+    case .badge, .pill: return true
+    case .none, .chevron, .value, .check: return false
+    }
+  }
+
+  @ViewBuilder private var subtitleView: some View {
+    if let subtitle, !subtitle.isEmpty {
+      Text(subtitle).nessieText(.label, .inkMuted).lineLimit(subtitleLines).multilineTextAlignment(.leading)
+    }
+  }
+
   private var row: some View {
     NessieRowLayout {
       leadingView
@@ -125,12 +141,18 @@ public struct NessieListRow: View {
             Text(meta).nessieText(.caption, .inkSubtle).lineLimit(1)
           }
         }
-        if let subtitle, !subtitle.isEmpty {
-          Text(subtitle).nessieText(.label, .inkMuted).lineLimit(subtitleLines).multilineTextAlignment(.leading)
+        if stacksAccessory {
+          HStack(alignment: .center, spacing: NessieSpace.s8) {
+            subtitleView
+            Spacer(minLength: NessieSpace.s0)
+            accessoryView
+          }
+        } else {
+          subtitleView
         }
       }
     } trailing: {
-      accessoryView
+      if !stacksAccessory { accessoryView }
     }
     .background(isSelected ? palette.accentSoft : Color.clear)
   }

@@ -123,7 +123,7 @@ public struct NessieAvatarStack: View {
   public var body: some View {
     let shown = Array(names.prefix(limit))
     let rest = names.count - shown.count
-    HStack(spacing: -size.points * 0.3) {
+    HStack(spacing: -size.points * 0.2) {
       ForEach(Array(shown.enumerated()), id: \.offset) { _, name in
         NessieAvatar(name: name, size: size)
           .overlay(Circle().strokeBorder(palette.surface, lineWidth: NessieSpace.s2))

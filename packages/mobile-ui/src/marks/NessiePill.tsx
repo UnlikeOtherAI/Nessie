@@ -264,7 +264,7 @@ export function NessieAvatarStack(props: { names: string[]; size?: NessieAvatarS
       style={{ flexDirection: 'row', alignSelf: 'flex-start' }}
     >
       {shown.map((name, index) => (
-        <View key={`${name}-${index}`} style={[ring, { marginLeft: index === 0 ? 0 : -side * 0.3 }]}>
+        <View key={`${name}-${index}`} style={[ring, { marginStart: index === 0 ? 0 : -side * 0.2 }]}>
           <NessieAvatar name={name} size={avatarSize} />
         </View>
       ))}
@@ -275,7 +275,7 @@ export function NessieAvatarStack(props: { names: string[]; size?: NessieAvatarS
             {
               minWidth: side + space.s4,
               height: side + space.s4,
-              marginLeft: -side * 0.3,
+              marginStart: -side * 0.2,
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: palette.surfaceSunken,

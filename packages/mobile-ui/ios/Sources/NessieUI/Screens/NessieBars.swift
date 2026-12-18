@@ -116,7 +116,7 @@ private struct NessieTopBarModifier: ViewModifier {
       .toolbarBackground(.visible, for: .navigationBar)
       .toolbarColorScheme(palette.scheme, for: .navigationBar)
       .toolbar {
-        ToolbarItem(placement: .topBarLeading) { leadingButton.nessieScope(.bar) }
+        ToolbarItem(placement: .topBarLeading) { leadingButton.nessieScope(.bar) }.nessiePlainBarItem()
         ToolbarItemGroup(placement: .topBarTrailing) {
           ForEach(actions.prefix(2)) { item in
             NessieIconButton(item.icon, label: item.label, badge: item.badge, action: item.action)
@@ -125,7 +125,22 @@ private struct NessieTopBarModifier: ViewModifier {
           }
           if !overflow.isEmpty { NessieMoreButton(sections: overflow).nessieScope(.bar) }
         }
+        .nessiePlainBarItem()
       }
+  }
+}
+
+extension ToolbarContent {
+  /// Bar buttons are plain icons on the bar's own colour, as on Android. From iOS 26 the system puts
+  /// a glass capsule behind them that takes its tint from the screen, not from the bar: on a light
+  /// screen that is pale glass under the bar's light icons, which cannot be read.
+  @ToolbarContentBuilder
+  fileprivate func nessiePlainBarItem() -> some ToolbarContent {
+    if #available(iOS 26.0, *) {
+      sharedBackgroundVisibility(.hidden)
+    } else {
+      self
+    }
   }
 }
 

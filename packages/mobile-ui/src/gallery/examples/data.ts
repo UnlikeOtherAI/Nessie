@@ -49,6 +49,9 @@ export function tickets(page: number): ExampleTicket[] {
   })
 }
 
+/** Whole pounds with a comma between thousands, written the same on every device. */
+const pounds = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+
 /** Eight invoices a page. `page` starts at 1. */
 export function invoices(page: number): ExampleInvoice[] {
   return Array.from({ length: 8 }, (_, index) => {
@@ -59,7 +62,7 @@ export function invoices(page: number): ExampleInvoice[] {
       id: number,
       customer: customers[number % customers.length] ?? '',
       reference: `INV-${20_400 + number}`,
-      amount: `£${980 + number * 37}.00`,
+      amount: `£${pounds(980 + number * 37)}.00`,
       status: paid ? 'Paid' : overdue ? 'Overdue' : 'Sent',
       tone: paid ? 'success' : overdue ? 'danger' : 'info',
     }

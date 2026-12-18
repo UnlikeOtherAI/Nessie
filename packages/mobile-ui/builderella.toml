@@ -78,4 +78,4 @@ run = "npm install --prefix expo-gallery --no-audit --no-fund --no-package-lock"
 [[recipes.android-bundle.steps]]
 name = "bundle"
 needs = ["install"]
-run = "node expo-gallery/node_modules/expo/bin/cli export expo-gallery --platform android --output-dir .artifacts/export"
+run = "npm --prefix expo-gallery run bundle:android"

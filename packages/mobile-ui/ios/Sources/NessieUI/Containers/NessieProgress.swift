@@ -85,6 +85,7 @@ public struct NessieStepList: View {
           .padding(.bottom, NessieSpace.s16)
           .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
       }
     }
@@ -131,6 +132,8 @@ public struct NessieTimelineItem<Content: View>: View {
       }
       .padding(.bottom, NessieSpace.s16)
     }
+    // The rail is as tall as this event, and never takes spare height from the screen around it.
+    .fixedSize(horizontal: false, vertical: true)
   }
 }
 

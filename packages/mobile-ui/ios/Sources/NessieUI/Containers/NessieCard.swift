@@ -168,6 +168,7 @@ public struct NessieDisclosure<Content: View>: View {
 /// One number a person watches, with what it counts and an optional line about how it is doing.
 public struct NessieStatTile: View {
   @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieStatFillsRow) private var fillsRow
   private let label: String
   private let value: String
   private let caption: String?
@@ -190,20 +191,73 @@ public struct NessieStatTile: View {
       }
     }
     .padding(NessieSpace.s12)
-    .frame(maxWidth: .infinity, alignment: .leading)
+    .frame(maxWidth: .infinity, maxHeight: fillsRow ? .infinity : nil, alignment: .topLeading)
     .background(palette.surfaceRaised, in: RoundedRectangle.nessie(NessieRadius.lg))
     .accessibilityElement(children: .combine)
   }
 }
 
-/// Stat tiles two to a row.
+/// Stat tiles two to a row. The two tiles of a row are the same height, whatever each one holds.
 public struct NessieStatGrid<Content: View>: View {
   private let content: Content
 
   public init(@ViewBuilder content: () -> Content) { self.content = content() }
 
   public var body: some View {
-    let column = GridItem(.flexible(), spacing: NessieSpace.s8)
-    LazyVGrid(columns: [column, column], spacing: NessieSpace.s8) { content }
+    NessieStatGridLayout(spacing: NessieSpace.s8) { content }
+      .environment(\.nessieStatFillsRow, true)
+  }
+}
+
+private struct NessieStatFillsRowKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// Set by `NessieStatGrid`, so a tile fills the height of its row.
+  fileprivate var nessieStatFillsRow: Bool {
+    get { self[NessieStatFillsRowKey.self] }
+    set { self[NessieStatFillsRowKey.self] = newValue }
+  }
+}
+
+/// Two equal columns. Each row is as tall as its taller tile, and both tiles are given that height.
+private struct NessieStatGridLayout: Layout {
+  let spacing: CGFloat
+
+  private func gridWidth(for proposal: ProposedViewSize, _ subviews: Subviews) -> CGFloat {
+    if let proposed = proposal.width, proposed.isFinite { return proposed }
+    let widest = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+    return widest * 2 + spacing
+  }
+
+  private func tileWidth(in gridWidth: CGFloat) -> CGFloat { max((gridWidth - spacing) / 2, 0) }
+
+  private func rowHeights(_ subviews: Subviews, width: CGFloat) -> [CGFloat] {
+    let tile = ProposedViewSize(width: tileWidth(in: width), height: nil)
+    return stride(from: 0, to: subviews.count, by: 2).map { start in
+      let end = min(start + 2, subviews.count)
+      return subviews[start..<end].map { $0.sizeThatFits(tile).height }.max() ?? 0
+    }
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let total = gridWidth(for: proposal, subviews)
+    let heights = rowHeights(subviews, width: total)
+    let gaps = spacing * CGFloat(max(heights.count - 1, 0))
+    return CGSize(width: total, height: heights.reduce(0, +) + gaps)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    let tile = tileWidth(in: bounds.width)
+    var y = bounds.minY
+    for (row, height) in rowHeights(subviews, width: bounds.width).enumerated() {
+      for offset in 0..<2 where row * 2 + offset < subviews.count {
+        let x = bounds.minX + CGFloat(offset) * (tile + spacing)
+        subviews[row * 2 + offset].place(
+          at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: ProposedViewSize(width: tile, height: height))
+      }
+      y += height + spacing
+    }
   }
 }

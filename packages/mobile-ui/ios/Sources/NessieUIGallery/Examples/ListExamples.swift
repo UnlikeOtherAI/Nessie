@@ -42,9 +42,10 @@ enum ExampleData {
     (0..<8).map { index in
       let number = (page - 1) * 8 + index
       let paid = number % 3 == 1
+      let pounds = (980 + number * 37).formatted(.number.locale(Locale(identifier: "en_GB")))
       return ExampleInvoice(
         id: number, customer: ["Brightwater Ltd", "Northwind Trading", "Kestrel & Co"][number % 3],
-        reference: "INV-\(20_400 + number)", amount: "£\(980 + number * 37).00",
+        reference: "INV-\(20_400 + number)", amount: "£\(pounds).00",
         status: paid ? "Paid" : number % 3 == 0 ? "Overdue" : "Sent",
         tone: paid ? .success : number % 3 == 0 ? .danger : .info)
     }

@@ -24,6 +24,15 @@ print(devices[0]["udid"] if devices else "")')}"
 WAS_BOOTED=$(xcrun simctl list devices | grep -c "$UDID) (Booted)" || true)
 echo "== simulator $UDID"
 
+# However the run ends, take the gallery off the simulator and shut the simulator down again if this
+# run booted it: a simulator left running holds memory the Mac needs for the next job.
+cleanup() {
+  [ "${NESSIE_UI_KEEP_APP:-0}" != "1" ] || return 0
+  xcrun simctl uninstall "$UDID" works.nessie.ui.gallery >/dev/null 2>&1 || true
+  [ "$WAS_BOOTED" != "0" ] || xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
 run_xcodebuild() {
   local log="$1"; shift
   if ! xcodebuild "$@" >"$log" 2>&1; then
@@ -53,10 +62,6 @@ WATCHDOG=$!
 SIMCTL_CHILD_NESSIE_SNAPSHOT_DIR="$OUT/snapshots" \
   xcrun simctl launch --console "$UDID" works.nessie.ui.gallery >"$OUT/gallery-run.log" 2>&1 || true
 kill "$WATCHDOG" 2>/dev/null || true
-if [ "${NESSIE_UI_KEEP_APP:-0}" != "1" ]; then
-  xcrun simctl uninstall "$UDID" works.nessie.ui.gallery || true
-  [ "$WAS_BOOTED" != "0" ] || xcrun simctl shutdown "$UDID" || true
-fi
 grep "NESSIE_SNAPSHOTS_WRITTEN" "$OUT/gallery-run.log" || { tail -30 "$OUT/gallery-run.log"; echo "The gallery wrote no pictures."; exit 1; }
 COUNT=$(ls "$OUT/snapshots" | grep -c "\.png$" || true)
 echo "$COUNT pictures in $OUT/snapshots"

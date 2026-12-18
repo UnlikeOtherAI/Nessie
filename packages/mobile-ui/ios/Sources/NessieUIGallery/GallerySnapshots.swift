@@ -9,6 +9,11 @@ import UIKit
 public enum NessieGallerySnapshots {
   private static let tallest: CGFloat = 7000
 
+  /// The height a component page takes once it is laid out in a window.
+  private final class PageHeight: @unchecked Sendable {
+    var value: CGFloat = 0
+  }
+
   /// Returns how many pictures were written. File names are `<page id>-<light|dark>.png`.
   public static func export(to folder: URL) async -> Int {
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -27,29 +32,39 @@ public enum NessieGallerySnapshots {
 
   private static func draw(_ page: NessieGalleryPage, theme: NessieTheme, in scene: UIWindowScene) async -> UIImage {
     let screen = scene.screen.bounds.size
-    let host: UIViewController
+    let window = UIWindow(windowScene: scene)
+    window.overrideUserInterfaceStyle = theme.content.scheme == .dark ? .dark : .light
     var size = screen
     switch page.kind {
     case .components:
+      // The page is laid out in a window taller than any page, where it reports its own height, and
+      // the window is then cut to that height. Measuring before the page is in a window is off by
+      // enough to squeeze a line of text out of a card.
+      let measured = PageHeight()
       let sheet = VStack(alignment: .leading, spacing: NessieSpace.s16) { page.view() }
         .padding(.vertical, NessieSpace.s16)
         .frame(width: screen.width, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .background {
+          GeometryReader { proxy in
+            Color.clear
+              .onAppear { measured.value = proxy.size.height }
+              .onChange(of: proxy.size.height) { _, height in measured.value = height }
+          }
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
         .background(theme.content.surface)
         .nessieTheme(theme)
       let controller = UIHostingController(rootView: sheet)
       controller.safeAreaRegions = []
-      let fitted = controller.sizeThatFits(in: CGSize(width: screen.width, height: .greatestFiniteMagnitude))
-      size.height = min(max(fitted.height.rounded(.up), 200), tallest)
-      host = controller
+      size.height = tallest
+      show(controller, in: window, size: size)
+      try? await Task.sleep(nanoseconds: 300_000_000)
+      size.height = measured.value > 0 ? min(measured.value.rounded(.up), tallest) : screen.height
     case .example:
-      host = UIHostingController(rootView: NavigationStack { page.view() }.nessieTheme(theme))
+      window.rootViewController = UIHostingController(rootView: NavigationStack { page.view() }.nessieTheme(theme))
     }
-    let window = UIWindow(windowScene: scene)
-    window.frame = CGRect(origin: .zero, size: size)
-    window.overrideUserInterfaceStyle = theme.content.scheme == .dark ? .dark : .light
-    window.rootViewController = host
-    window.isHidden = false
-    window.layoutIfNeeded()
+    show(window.rootViewController, in: window, size: size)
     try? await Task.sleep(nanoseconds: 600_000_000)
     let format = UIGraphicsImageRendererFormat()
     format.scale = 2
@@ -61,5 +76,12 @@ public enum NessieGallerySnapshots {
     window.isHidden = true
     window.rootViewController = nil
     return image
+  }
+
+  private static func show(_ host: UIViewController?, in window: UIWindow, size: CGSize) {
+    window.frame = CGRect(origin: .zero, size: size)
+    if window.rootViewController !== host { window.rootViewController = host }
+    window.isHidden = false
+    window.layoutIfNeeded()
   }
 }

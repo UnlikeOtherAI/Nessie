@@ -47,6 +47,7 @@ export type NessieRowAccessory =
 /**
  * The row of every list: a title, an optional second line, an optional time or amount beside the
  * title, a leading mark and a trailing accessory. With `onPress` the whole row is the button.
+ * A row that has both a time and a badge or pill puts the badge under the time, on the second line.
  */
 export function NessieListRow(props: {
   title: string
@@ -98,9 +99,21 @@ export function NessieListRow(props: {
     ) : accessory?.kind === 'pill' ? (
       <NessiePill text={accessory.text} tone={accessory.tone} />
     ) : null
+  // A badge or pill sits under the time, on the second line, so the title keeps its width.
+  const stacksAccessory = Boolean(props.meta) && (accessory?.kind === 'badge' || accessory?.kind === 'pill')
+  const subtitleView = props.subtitle ? (
+    <NessieText
+      variant="label"
+      color="inkMuted"
+      numberOfLines={props.subtitleLines ?? 2}
+      style={stacksAccessory ? { flex: 1 } : undefined}
+    >
+      {props.subtitle}
+    </NessieText>
+  ) : null
   const row = (
     <View style={{ backgroundColor: props.isSelected ? palette.accentSoft : 'transparent' }}>
-      <NessieRowLayout leading={leadingView} trailing={accessoryView}>
+      <NessieRowLayout leading={leadingView} trailing={stacksAccessory ? null : accessoryView}>
         <View style={{ gap: space.s2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s8 }}>
             <NessieText
@@ -117,11 +130,14 @@ export function NessieListRow(props: {
               </NessieText>
             ) : null}
           </View>
-          {props.subtitle ? (
-            <NessieText variant="label" color="inkMuted" numberOfLines={props.subtitleLines ?? 2}>
-              {props.subtitle}
-            </NessieText>
-          ) : null}
+          {stacksAccessory ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: space.s8 }}>
+              {subtitleView}
+              {accessoryView}
+            </View>
+          ) : (
+            subtitleView
+          )}
         </View>
       </NessieRowLayout>
     </View>
