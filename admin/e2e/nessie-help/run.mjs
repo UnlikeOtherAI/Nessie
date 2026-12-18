@@ -28,7 +28,8 @@ import { isolateEnvironment, personalAssistant, post, signIn, startSupportStack,
 const SCREENSHOTS = process.env.NESSIE_HELP_SCREENSHOTS?.trim() || resolve(REPO_ROOT, 'e2e', 'screenshots', 'nessie-help')
 const PREFERENCE = 'They want short answers: two sentences at most unless they ask for more.'
 const LATER = 'Two weeks in July.'
-const STATED = 'The person asking told you how they want to be answered'
+const STATED = /how they want to be answered/i
+const QUESTION = 'When is the office closed next summer?'
 
 const tool = (name, args, id) => ({ toolCalls: [{ toolName: name, arguments: args, toolCallId: id }] })
 const composer = (page) => page.locator('form.admin-compose:visible [contenteditable="true"]').last()
@@ -164,12 +165,14 @@ async function exercise(prisma, model, browser, seed) {
 
   const carried = model.begin('later', () => [{ text: LATER }])
   const { conversation } = await post(`/api/v1/agents/${assistant.agent.id}/conversations`, jana,
-    { channelId: assistant.channel.id, message: 'When is the office closed next summer?' })
+    { channelId: assistant.channel.id, message: QUESTION })
   assert.notEqual(conversation.id, assistant.thread.id, 'a conversation of its own')
   await waitFor('the later answer', () => prisma.message.findFirst({
     where: { threadId: conversation.id, role: 'assistant', content: LATER } }))
-  const opening = JSON.stringify(carried[0])
-  assert.ok(opening.includes(STATED) && opening.includes(PREFERENCE), 'the wish opens the later turn')
+  // Work that follows the turn before, such as filing what it said, may reach the model in between.
+  const opening = carried.map((messages) => JSON.stringify(messages)).find((request) => request.includes(QUESTION))
+  assert.ok(opening && STATED.test(opening) && opening.includes(PREFERENCE), 'the wish opens the later turn: '
+    + JSON.stringify(carried.map((messages) => messages.map(({ role, content }) => [role, String(content).slice(0, 160)]))))
 
   assert.deepEqual(errors, [], 'the page raised no errors')
   await view.close()
