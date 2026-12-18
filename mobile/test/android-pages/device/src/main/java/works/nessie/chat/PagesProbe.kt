@@ -22,7 +22,8 @@ class PagesProbe : ComponentActivity() {
         val launch = PageCopy.read(this, language, true)
         getSharedPreferences("nessie-launch", MODE_PRIVATE).edit().putString("origin", "https://example.invalid").apply()
         if (intent.getBooleanExtra("clearMenu", false)) ChannelsLaunchCache.clear(this)
-        val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE)))
+        val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE)),
+            intent.getStringExtra("ticketGate").orEmpty())
         setContent {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: "/launch")) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }
@@ -71,7 +72,7 @@ class PagesProbe : ComponentActivity() {
     }
 }
 
-private class ExampleTeam(private val clients: ExampleClients) {
+private class ExampleTeam(private val clients: ExampleClients, private val ticketGate: String) {
     private val room = """{"id":"room","name":"print-studio","scope":"standalone","type":"public",
         "defaultThreadId":"proof","viewerIsMember":true,"viewerCanPost":true}"""
     private val parent = JSONObject("""{"id":"one","role":"user","content":"Are the proofs ready?",
@@ -104,7 +105,13 @@ private class ExampleTeam(private val clients: ExampleClients) {
             "/api/v1/messaging/channels/locked" -> "[]"
             "/api/v1/identity/users", "/api/v1/messaging/channels/room/members" ->
                 """[{"id":"me","displayName":"Jamie"},{"id":"alex","displayName":"Alex Morgan"}]"""
-            "/api/v1/messaging/personal-assistant", "/api/v1/tasks/threads/proof/ticket-work",
+            "/api/v1/agents/threads/proof/conversation" -> throw PageFailure("HTTP_404")
+            "/api/v1/tasks/threads/proof/ticket-work" -> when (ticketGate) {
+                "unavailable" -> throw PageFailure("HTTP_503")
+                "readOnly" -> """{"taskId":"print","projectId":"studio","taskTitle":"Final proof","viewerCanPost":false,"messageOutcome":"wakes"}"""
+                else -> "null"
+            }
+            "/api/v1/messaging/personal-assistant",
             "/api/v1/messaging/threads/proof/thinking", "/api/v1/messaging/threads/proof/document-streams" -> "{}"
             "/api/v1/messaging/threads/proof/messages/one" -> JSONObject().put("message", parent).toString()
             "/api/v1/messaging/threads/proof/messages" -> if (body == null) {

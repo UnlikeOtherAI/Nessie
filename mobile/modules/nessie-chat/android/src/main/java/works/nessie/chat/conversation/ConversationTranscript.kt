@@ -342,6 +342,7 @@ internal fun ConversationTranscript(
         }
         item("end") { Spacer(Modifier.height(NessieSpace.s8)) }
     }
+    if (!channel.optBoolean("viewerCanPost", true)) return
     editing?.let { message ->
         NessieSheet(copy("Edit message"), true, { editing = null },
             confirm = NessieSheetAction(copy("Save"), enabled = editText.isNotBlank(), isLoading = actions.busy != null) {

@@ -202,6 +202,7 @@ internal fun OutreachBatchEditor(
             body = listOf(body.trimEnd(), it).filter(String::isNotEmpty).joinToString("\n\n")
         }
     }
+    if (channel == "email") rights.endpoints.find { it.id == endpoint }?.let { OutreachSignature(session, it) }
     val selected = usable.firstOrNull { it.id == template }
     val placeholders = if (selected != null) {
         selected.rows("mergeFields").filter { it.text("source") == "custom" }.map { it.text("key") }

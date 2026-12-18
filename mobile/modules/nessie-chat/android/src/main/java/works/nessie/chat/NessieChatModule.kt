@@ -95,6 +95,7 @@ class NessieChatModule : Module() {
                 if (owner.isEmpty()) grants.keys.toList().forEach(::retire) else retire(owner)
             }
             if (owner.isEmpty()) {
+                OutboxOrder.clear()
                 (appContext.registry.getModule("NessieMailAttachment") as? NessieMailAttachmentModule)?.retireCache()
             }
         }
@@ -256,7 +257,20 @@ class NessieChatModule : Module() {
                                 val suffix = options["name"]?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[A-Za-z0-9]{1,12}")) }
                                 val file = File.createTempFile("chat-", suffix?.let { ".$it" } ?: ".bin", context.cacheDir)
                                 try {
-                                    file.outputStream().use { body.byteStream().copyTo(it) }
+                                    val limit = options["maxBytes"]?.toLongOrNull() ?: Long.MAX_VALUE
+                                    check(body.contentLength() <= limit)
+                                    file.outputStream().use { output ->
+                                        val input = body.byteStream()
+                                        val buffer = ByteArray(16_384)
+                                        var remaining = limit
+                                        while (true) {
+                                            val count = input.read(buffer)
+                                            if (count == -1) break
+                                            check(count <= remaining)
+                                            remaining -= count
+                                            output.write(buffer, 0, count)
+                                        }
+                                    }
                                     synchronized(grants) { check(grants[owner] === grant); grant.files.add(file) }
                                 } catch (error: Exception) { file.delete(); throw error }
                                 Uri.fromFile(file).toString()

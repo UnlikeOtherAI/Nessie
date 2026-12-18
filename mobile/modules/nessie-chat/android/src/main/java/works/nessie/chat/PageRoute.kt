@@ -136,8 +136,8 @@ internal class PageSession(
             "name" to name, "mimeType" to mimeType))
         return JSONObject(wire).getJSONObject("data")
     }
-    suspend fun download(path: String, name: String) =
-        perform(mapOf("kind" to "download", "path" to path, "method" to "GET", "name" to name))
+    suspend fun download(path: String, name: String, maxBytes: Long = Long.MAX_VALUE) =
+        perform(mapOf("kind" to "download", "path" to path, "method" to "GET", "name" to name, "maxBytes" to maxBytes.toString()))
     suspend fun avatar(path: String) =
         perform(mapOf("kind" to "avatar", "path" to path, "method" to "GET"))
 

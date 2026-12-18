@@ -32,6 +32,15 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     if (id.isNotEmpty()) {
         val path = "$outboxApi/items/$id"
         val read = readPage(path, actions.version) { session.get(path) }
+        LaunchedEffect(queuePath) {
+            if (!OutboxOrder.matches(session.route, queuePath)) {
+                try {
+                    val queue = session.get(clientMarketingQuery("$outboxApi/items", *filters.toTypedArray()))
+                    if (session.active()) OutboxOrder.remember(session.route, queuePath, queue.rows("items").map { it.id })
+                } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                catch (_: Exception) { /* The queue remains available from Back. */ }
+            }
+        }
         LaunchedEffect(path, read.value?.text("status")) {
             while (true) {
                 delay(if (read.value?.text("status") == "sending") 4_000 else 30_000)
@@ -87,6 +96,7 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
         }))
         for (item in rows) ClientMarketingLink(item.obj("recipient").clientMarketingLabel(),
             item.obj("message").text("subject").ifEmpty { item.obj("message").text("body").take(150) }) {
+            OutboxOrder.remember(session.route, queuePath, rows.map { it.id })
             session.open(clientMarketingQuery("$outboxHome/${segment(item.id)}", *filters.toTypedArray()))
         }
         val next = data.text("nextCursor")
@@ -187,6 +197,7 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     if (editable && !conflict) {
         if (email) ClientMarketingField(label("b.message.subject"), draft.text("subject"), { change("subject", it) })
         ClientMarketingField(label("b.message.body"), draft.text("body"), { change("body", it) }, true)
+        if (email) senders.value?.find { it.id == from }?.let { OutreachSignature(session, it) }
         if (email) OutreachEmailMedia(session, actions) { markup ->
             draft = JSONObject(draft.toString()).put("body",
                 listOf(draft.text("body").trimEnd(), markup).filter(String::isNotEmpty).joinToString("\n\n"))
@@ -237,7 +248,12 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
                     if (kind == "schedule") input.put("sendAt", wireTime(date))
                     if (kind == "send-back") input.put("note", note.trim()).put("everyWaiting", every && others > 0)
                     session.post("$path/$kind", input)
-                    if (kind in listOf("send", "schedule", "send-back", "skip")) session.open(queuePath)
+                    if (kind in listOf("send", "schedule", "send-back", "skip")) {
+                        val next = if (kind == "send-back" && every) null else
+                            OutboxOrder.adjacent(session.route, queuePath, item.id)
+                        session.open(if (next == null) queuePath else
+                            queuePath.replaceFirst(outboxHome, "$outboxHome/${segment(next)}"))
+                    }
                 }
                 action = ""
             } finally {

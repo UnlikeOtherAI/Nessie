@@ -88,16 +88,25 @@ internal fun ConversationPage(session: PageSession) {
     val agentHome = address.thread.isEmpty() && agent != null && session.route.highlightMessageId.isEmpty() &&
         session.uri.getQueryParameter("message").isNullOrEmpty() && session.uri.getQueryParameter("messageId").isNullOrEmpty()
     val organisationRevision = conversationOrganisationRevision(session, route.channel, agent != null)
-    val record = readPage(route.thread to route.channel, actions.version + organisationRevision) {
+    val record = readPage(Triple(route.thread, route.channel, agent?.id), actions.version + organisationRevision) {
         if (address.thread.isEmpty() || agent == null) JSONObject()
         else session.get("/api/v1/agents/threads/${segment(route.thread)}/conversation")
     }
     val project = record.value?.obj("source")?.text("projectId").orEmpty()
-    val ticket = readPage(route.thread, actions.version + organisationRevision) {
-        if (route.thread.isEmpty()) JSONObject()
-        else session.page("/api/v1/tasks/threads/${segment(route.thread)}/ticket-work").obj("data")
+    // Conversation metadata can be withheld even when a room is readable.
+    // Only a successful, explicit null ticket gate denotes an ordinary thread.
+    val ticket = readPage(route.thread to agentHome, actions.version + organisationRevision) {
+        if (route.thread.isEmpty() || agentHome) JSONObject()
+        else {
+            val data = session.page("/api/v1/tasks/threads/${segment(route.thread)}/ticket-work").get("data")
+            if (data === JSONObject.NULL) JSONObject()
+            else (data as JSONObject).also { require(it.get("viewerCanPost") is Boolean) }
+        }
     }
-    val ticketWork = ticket.value?.takeIf { it.text("taskId").isNotEmpty() }
+    val ticketWork = ticket.value?.takeIf { it.has("viewerCanPost") }
+    val canWrite = !ticket.loading && !ticket.failed && ticket.value != null &&
+        ticketWork?.optBoolean("viewerCanPost") != false &&
+        channel?.optBoolean("viewerCanPost", true) == true && channel.optBoolean("viewerIsMember", true)
     val viewer = readPage(session.route.owner, actions.version) { session.get("/api/auth/me") }
     val family = viewer.value?.obj("context")?.text("teamInterface") == "family"
     val voice = readPage(agent?.id.orEmpty(), actions.version) {
@@ -179,9 +188,7 @@ internal fun ConversationPage(session: PageSession) {
             AgentVoiceBanner(session)
         },
         bottomBar = if (channel != null && !info && !search && !files && !tools && tab == "messages" &&
-            (route.thread.isNotEmpty() || agentHome) && !waitingForAgent && !ticket.loading &&
-            channel.optBoolean("viewerCanPost", true) && channel.optBoolean("viewerIsMember", true) &&
-            ticketWork?.optBoolean("viewerCanPost", true) != false
+            (route.thread.isNotEmpty() || agentHome) && !waitingForAgent && canWrite
         ) {
             { NessieBottomBar { ConversationComposer(session, route, channel, agent, agentHome, agents, draft, controller, family) } }
         } else null,
@@ -205,6 +212,7 @@ internal fun ConversationPage(session: PageSession) {
                     }
                 }
                 ConversationMoveStatus(session, route, move)
+                if (ticket.failed) NessieErrorState(copy("Conversation unavailable"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
                 if (ticketWork != null && (!ticketWork.optBoolean("viewerCanPost", true) ||
                         ticketWork.text("messageOutcome") in setOf("work_ended", "not_followed", "trigger_disabled", "config_invalid"))) {
                     val outcome = ticketWork.text("messageOutcome").takeIf { ticketWork.optBoolean("viewerCanPost") }
@@ -215,7 +223,7 @@ internal fun ConversationPage(session: PageSession) {
                         "config_invalid" -> "This ticket’s trigger no longer matches its board, so a message here wakes nobody."
                         else -> "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information."
                     }
-                    NessieListRow(copy(message), subtitle = ticketWork.text("taskTitle"), onClick = {
+                    NessieListRow(copy(message), subtitle = ticketWork.text("taskTitle"), titleLines = Int.MAX_VALUE, onClick = {
                         val board = "/projects/${segment(ticketWork.text("projectId"))}/board"
                         session.open(conversationQuery(board, "task" to ticketWork.text("taskId")))
                     })
@@ -227,12 +235,13 @@ internal fun ConversationPage(session: PageSession) {
                         ConversationPanel(session, route, channel, agent, agents, tab, move)
                     agentHome -> ConversationThreads(session, route, channel, listOfNotNull(agent), true, organisationRevision)
                     route.thread.isNotEmpty() -> ConversationTranscript(
-                        session, route, channel, agents, controller, list, draft,
+                        session, route, if (canWrite) channel else JSONObject(channel.toString()).put("viewerCanPost", false),
+                        agents, controller, list, draft,
                     )
                     else -> NessieEmptyState(copy("Conversation unavailable"))
                 }
             }
         }
     }
-    if (research && channel != null) ConversationResearch(session, route, draft.text, { research = false }, actions)
+    if (research && canWrite && channel != null) ConversationResearch(session, route, draft.text, { research = false }, actions)
 }

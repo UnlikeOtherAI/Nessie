@@ -30,6 +30,7 @@ private fun JSONObject.onlyOwner(user: String): Boolean {
 @Composable
 internal fun MailDocuments(
     session: PageSession, close: () -> Unit, file: MailFileSource? = null,
+    selectLabel: String? = null, include: (JSONObject) -> Boolean = { true },
     onSaved: (String) -> Unit = {}, onPicked: (JSONObject, Boolean) -> Unit = { _, _ -> },
 ) {
     val t = session.copy
@@ -79,7 +80,7 @@ internal fun MailDocuments(
         }
     }
 
-    NessieSheet(t(if (file == null) "Attach from Nessie Documents" else "Save to Nessie Documents"), true,
+    NessieSheet(selectLabel ?: t(if (file == null) "Attach from Nessie Documents" else "Save to Nessie Documents"), true,
         { if (available) close() }) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         if (file != null) {
@@ -94,7 +95,7 @@ internal fun MailDocuments(
         else {
             if (query.isBlank()) NessieSelect(t("Space"), id, { if (available) selected = it },
                 options.map { NessieOption(it.id, it.text("name")) })
-            val rows = pages.value.orEmpty().filter { segment(it.id).isNotBlank() }
+            val rows = pages.value.orEmpty().filter { segment(it.id).isNotBlank() && include(it) }
             if (pages.loading) NessieSpinner(label = t("Loading…"))
             else if (file != null) {
                 NessieSelect(t("Parent folder"), parent, { if (available) parent = it },
@@ -105,9 +106,12 @@ internal fun MailDocuments(
             } else if (chosen != null) {
                 val page = requireNotNull(chosen)
                 NessieListRow(page.text("title").ifBlank { t("Untitled document") }, onClick = { chosen = null })
-                PageButton(t("Attach file copy")) { onPicked(page, false); close() }
-                PageButton(t("Insert live Document link")) { onPicked(page, true); close() }
-                PageNote(t("Live Document links require recipient access unless shared publicly."))
+                if (selectLabel != null) PageButton(selectLabel) { onPicked(page, true); close() }
+                else {
+                    PageButton(t("Attach file copy")) { onPicked(page, false); close() }
+                    PageButton(t("Insert live Document link")) { onPicked(page, true); close() }
+                    PageNote(t("Live Document links require recipient access unless shared publicly."))
+                }
                 PageButton(t("Cancel")) { chosen = null }
             } else {
                 if (rows.isEmpty()) NessieEmptyState(t("No documents in this space"))

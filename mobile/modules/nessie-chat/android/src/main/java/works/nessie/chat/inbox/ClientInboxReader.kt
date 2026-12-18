@@ -121,7 +121,7 @@ private fun InboxReaderActions(
     if (holder.isEmpty() && permissions.optBoolean("canClaim")) {
         PageButton(session.inbox("reader.assignToMe"), actions.busy == null) { write("$base/claim", "POST") }
     }
-    if (state.isNotEmpty()) PageNote(session.inbox("states.$state"))
+    if (state.isNotEmpty()) PageNote(session.inbox(if (state == "open") "filters.open" else "states.$state"))
     if (permissions.optBoolean("canUpdateState") && state !in setOf("resolved", "closed_inactivity")) {
         if (conversation.text("oldestNeedsReplyAt").isEmpty()) {
             PageButton(session.inbox("reader.resolve"), actions.busy == null) {
