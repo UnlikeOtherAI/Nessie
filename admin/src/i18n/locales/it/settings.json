@@ -1052,7 +1052,7 @@
       },
       "channels_write": {
         "label": "Scrivere e segnare letto in Canali › Posta in arrivo",
-        "detail": "Inviare risposte in canali, conversazioni e messaggi diretti autorizzati e segnare come letti gli elementi di Canali › Posta in arrivo."
+        "detail": "Inviare risposte in canali, conversazioni e messaggi diretti autorizzati e segnare come letti gli elementi di Canali › Posta in arrivo. Un agente agisce su un messaggio di questo tipo come se l’avessi inviato tu."
       }
     },
     "revokedAt": "revocato il {{date}}",

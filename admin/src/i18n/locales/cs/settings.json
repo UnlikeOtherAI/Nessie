@@ -1052,7 +1052,7 @@
       },
       "channels_write": {
         "label": "Psát a označovat v Kanálech › Doručené",
-        "detail": "Odesílat odpovědi v přístupných kanálech, vláknech a přímých zprávách a označovat položky v Kanálech › Doručené jako přečtené."
+        "detail": "Odesílat odpovědi v přístupných kanálech, vláknech a přímých zprávách a označovat položky v Kanálech › Doručené jako přečtené. Agent na takovou zprávu reaguje, jako byste ji poslali vy."
       }
     },
     "revokedAt": "odvoláno {{date}}",

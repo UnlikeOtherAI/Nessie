@@ -1052,7 +1052,7 @@
       },
       "channels_write": {
         "label": "Publier et marquer lu dans Canaux › Boîte de réception",
-        "detail": "Envoyer des réponses dans les canaux, fils et messages directs autorisés, et marquer les éléments de Canaux › Boîte de réception comme lus."
+        "detail": "Envoyer des réponses dans les canaux, fils et messages directs autorisés, et marquer les éléments de Canaux › Boîte de réception comme lus. Un agent agit sur un tel message comme si vous l’aviez envoyé vous-même."
       }
     },
     "revokedAt": "révoqué le {{date}}",

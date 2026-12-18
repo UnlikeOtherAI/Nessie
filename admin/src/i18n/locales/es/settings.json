@@ -1052,7 +1052,7 @@
       },
       "channels_write": {
         "label": "Publicar y marcar leído en Canales › Bandeja de entrada",
-        "detail": "Enviar respuestas en canales, hilos y mensajes directos autorizados, y marcar elementos de Canales › Bandeja de entrada como leídos."
+        "detail": "Enviar respuestas en canales, hilos y mensajes directos autorizados, y marcar elementos de Canales › Bandeja de entrada como leídos. Un agente actúa ante un mensaje así como si lo hubieras enviado tú."
       }
     },
     "revokedAt": "revocado el {{date}}",

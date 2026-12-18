@@ -1052,7 +1052,7 @@
       },
       "channels_write": {
         "label": "In Kanäle › Posteingang schreiben",
-        "detail": "Antworten in freigegebenen Kanälen, Threads und Direktnachrichten senden sowie Einträge in Kanäle › Posteingang als gelesen markieren."
+        "detail": "Antworten in freigegebenen Kanälen, Threads und Direktnachrichten senden sowie Einträge in Kanäle › Posteingang als gelesen markieren. Ein Agent handelt auf eine solche Nachricht hin, als hätten Sie sie selbst gesendet."
       }
     },
     "revokedAt": "widerrufen {{date}}",
