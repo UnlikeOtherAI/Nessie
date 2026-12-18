@@ -117,6 +117,26 @@ runDatabaseTest('outside an agent DM, and for a one-off, nothing is stored', asy
   })
 })
 
+runDatabaseTest('a watch for one arrival answers where it was asked; a repeating one gets a conversation of its own', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const create = (repeat: boolean) => createSourceTrigger(prisma, seed, { type: 'event', name: 'Montage replies',
+      config: { events: ['comms.email.received'], createdByUserId: seed.personId,
+        watch: { version: 1, source: 'email', label: 'Montage replies', until: '2099-01-01T00:00:00.000Z', repeat } } })
+    const once = await create(false)
+    // Its choice is not read: like a one-off, it has no conversation to choose.
+    for (const conversation of ['here', 'own'] as const) {
+      assert.deepEqual(await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: once.id, conversation })),
+        { threadId: seed.chatId, created: false })
+    }
+    assert.equal((await reportThreadOf(prisma, once.id)).reportThreadId, null)
+    const repeating = await create(true)
+    const own = await prisma.$transaction((tx) => placeTriggerConversation(tx,
+      { triggerId: repeating.id, conversation: 'own' }))
+    assert.equal(own.created, true)
+    assert.equal((await prisma.thread.findUniqueOrThrow({ where: { id: own.threadId! } })).title, 'Montage replies')
+  })
+})
+
 runDatabaseTest('naming the thread it reports to is no change of destination', () => {
   const existing = { reportThreadId: 'r', targetChannelId: 'c', targetThreadId: 't' }
   assert.deepEqual(withoutUnchangedDestination(existing, { targetThreadId: 'r', name: 'x' }), { name: 'x' })

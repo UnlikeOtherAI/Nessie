@@ -60,7 +60,9 @@ here", stored as a report thread equal to the target), or it is a `skipWhenEmpty
 whose target thread is its input (`trigger-empty-skip.ts`). Standing kinds are an explicit list
 in the chokepoint. Left out: platform-managed triggers (check-backs, research wakes, channel policy,
 repositories), an agent's own mailbox, untrusted-input routes, events that work in a thread per
-subject, one-offs and manual triggers. A pending one-off or a manual trigger can still be moved.
+subject, one-offs, arrival watches for one arrival (`docs/standards/arrival-watches.md`) and manual
+triggers. A pending one-off, a live watch or a manual trigger can still be moved. A repeating watch is
+standing; an ended one is no source at all.
 
 **Why this is safe.** The room is the whole audience: an agent DM has one reader, and an ordinary
 conversation in it has no ACL of its own. `report_thread_id` can only name such a conversation, so

@@ -91,7 +91,7 @@
     "items": [
       "<strong>Mida ta saab jälgida</strong> — Gmaili, Outlooki ja IMAP-kontosid ning Slacki, mille ühendasid jaotises <strong>Ühendatud kontod</strong>. Nessie ruume ja kliendikanaleid ei saa veel jälgida.",
       "<strong>Muud sõnumid ei maksa midagi</strong> — Nessie võrdleb konto, lõimu ja saatja ise. Assistent käivitub ainult siis, kui saabub vastav sõnum.",
-      "<strong>Millal see lõpeb</strong> — pärast seda, kui assistent on sind teavitanud oodatud sõnumist, kui just ei palu teavitada igast. Lõpeb ka 30 päeva pärast või sel ajal, mille määrad, kuni 90 päeva. Kui midagi ei saabunud, ütleb assistent seda.",
+      "<strong>Millal see lõpeb</strong> — pärast seda, kui assistent on sind teavitanud oodatud sõnumist, kui just ei palu teavitada igast. Lõpeb ka 30 päeva pärast või sel ajal, mille määrad, kuni 90 päeva. Kui midagi ei saabunud, ütleb assistent seda. Jälgimine, mis teavitab sind igast sõnumist, saab oma vestluse, mis on loendis <strong>Käimasolevad</strong>.",
       "<strong>Jälgimisel</strong>, <strong>Saabunud</strong>, <strong>Lõppenud</strong> — jälgimise olek päästiku lehel ja assistendi vahekaardil <strong>Päästikud</strong>. Küsi assistendilt, mida ta jälgib, või palu jälgimine peatada.",
       "Kui assistent loeb juba konto postkasti sinu eest, teatab ta igast uuest e-kirjast seal, nii et selle konto jaoks ei looda eraldi jälgimist."
     ]

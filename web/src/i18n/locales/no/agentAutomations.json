@@ -91,7 +91,7 @@
     "items": [
       "<strong>Hva den kan overvåke</strong> — Gmail-, Outlook- og IMAP-kontoene og Slack-en du koblet til under <strong>Tilkoblede kontoer</strong>. Nessie-rom og kundekanaler kan ikke overvåkes ennå.",
       "<strong>Andre meldinger koster ingenting</strong> — Nessie sammenligner selv kontoen, tråden og avsenderen. Assistenten kjører bare når en passende melding kommer inn.",
-      "<strong>Når den avsluttes</strong> — etter at assistenten har fortalt deg om meldingen du ventet på, med mindre du ber om å få vite om hver enkelt. Den avsluttes også etter 30 dager, eller etter tidspunktet du oppgir, opptil 90 dager. Kommer det ingenting, sier assistenten fra om det.",
+      "<strong>Når den avsluttes</strong> — etter at assistenten har fortalt deg om meldingen du ventet på, med mindre du ber om å få vite om hver enkelt. Den avsluttes også etter 30 dager, eller etter tidspunktet du oppgir, opptil 90 dager. Kommer det ingenting, sier assistenten fra om det. En overvåking som forteller deg om hver melding, får sin egen samtale under <strong>Pågående</strong>.",
       "<strong>Overvåker</strong>, <strong>Mottatt</strong>, <strong>Avsluttet</strong> — overvåkingens status på utløserens side og på assistentens fane <strong>Utløsere</strong>. Spør assistenten hva den overvåker, eller be den stoppe en overvåking.",
       "Leser assistenten allerede innboksen til en konto for deg, hører den om hver ny e-post der, så den setter ikke opp en egen overvåking på den kontoen."
     ]

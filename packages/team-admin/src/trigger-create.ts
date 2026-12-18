@@ -9,6 +9,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   isInternalEventTriggerConfig, isUntrustedInput, UntrustedInputSettingsSchema,
   ScheduledTriggerLaunchOriginSchema,
+  type ArrivalWatch,
   type AuthorizedActionContext,
   type AgentTriggerRecord,
   type AgentTriggerType,
@@ -131,6 +132,8 @@ export const createAgentTrigger = async (
     repository?: { source: RepositorySource; key: string }
     /** A mailbox rule's routing, server-owned, so the row is a mailbox rule from its first write. */
     mailboxRouting?: { accountId: string; source: 'mailbox' | 'provider'; teamId: string }
+    /** An arrival watch, server-owned, so the row is a watch from its first write and is placed as one. */
+    arrivalWatch?: ArrivalWatch
   } = {},
 ): Promise<AgentTriggerRecord | null> => {
   // The surfaces refuse an unreleased type with its own sentence first; this
@@ -223,7 +226,8 @@ export const createAgentTrigger = async (
     : {}
   const normalizedConfig = input.type === 'webhook'
     ? { ...ensureWebhookConfig(clientConfig), ...authorship, ...launchIdentity }
-    : { ...clientConfig, ...authorship, ...launchIdentity, ...mailboxRule }
+    : { ...clientConfig, ...authorship, ...launchIdentity, ...mailboxRule,
+      ...(trusted.arrivalWatch && input.type === 'event' ? { watch: trusted.arrivalWatch } : {}) }
 
   if (input.type === 'webhook') await validateSentryWebhookSettings(prisma, {
     config: normalizedConfig, actorContext: trusted.actorContext, signingSecret: input.webhookSigningSecret,

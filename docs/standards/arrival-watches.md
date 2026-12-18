@@ -2,9 +2,16 @@
 
 "Tell me when Montage replies." A person asks their Personal Assistant to watch
 for something that has not arrived yet. The assistant sets up a watch. When a
-matching email or Slack message arrives, the assistant wakes in that
-conversation with the person's instructions, reads the message and tells them.
-Arrivals that do not match cost no model call.
+matching email or Slack message arrives, the assistant wakes with the person's
+instructions, reads the message and tells them. Arrivals that do not match cost
+no model call.
+
+A watch for one arrival answers in the conversation where it was asked, like a
+one-off reminder. One that repeats gets a conversation of its own, like a
+repeating schedule, and does not see the chat it was asked in
+([agent conversations](../plans/2026-12-17-agent-conversation-organisation.md),
+`isStandingTrigger`). The person can ask for either to be moved. A watch that
+has ended is no longer listed as reporting anywhere.
 
 ## Shape
 
@@ -23,8 +30,9 @@ conversation, and its `config` holds:
   `until` is 1–90 days away (30 by default).
 
 `watch` is a server-owned config key (`trigger-config-identity.ts`). Only
-`watch_for` writes it, in the same transaction that creates the trigger and
-after it has checked the account and senders. The expiry sweep and `stop_watch`
+`watch_for` gives it, as a trusted argument of the write that creates the
+trigger (`createAgentTrigger`'s `arrivalWatch`), after it has checked the
+account and senders. The expiry sweep and `stop_watch`
 end it. A generic trigger create, the trigger editor and the paired-agent
 trigger write can neither turn an event trigger into a watch nor change one.
 
@@ -140,11 +148,11 @@ candidate, so it never crowds out watches that are due. Ending sets
 watch that ended on its arrival.
 
 When a watch reaches `until` without a wake that acted, the person gets one
-line in the conversation. The platform writes it without a model, in the
-person's language (`personNoticeLanguage`): "Nothing arrived for "<label>" by <date>, so I've
-stopped watching for it." A repeating watch that did wake says it ran until
-that date. An answered one-shot watch says nothing more, because the assistant
-has already spoken.
+line in the conversation the watch reports into. The platform writes it without
+a model, in the person's language (`personNoticeLanguage`): "Nothing arrived for
+"<label>" by <date>, so I've stopped watching for it." A repeating watch that
+did wake says it ran until that date. An answered one-shot watch says nothing
+more, because the assistant has already spoken.
 
 ## Where people see it
 

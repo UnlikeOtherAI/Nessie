@@ -91,7 +91,7 @@
     "items": [
       "<strong>İzleyebildikleri</strong> — <strong>Bağlı hesaplar</strong> bölümünde bağladığınız Gmail, Outlook ve IMAP hesapları ile Slack. Nessie odaları ve müşteri kanalları henüz izlenemez.",
       "<strong>Diğer mesajların maliyeti yoktur</strong> — Nessie hesabı, konuyu ve göndereni kendisi karşılaştırır. Asistanınız yalnızca eşleşen bir mesaj geldiğinde çalışır.",
-      "<strong>Ne zaman sona erer</strong> — asistanınız beklediğiniz mesaj hakkında sizi bilgilendirdikten sonra, siz her biri hakkında haber almak istemediğiniz sürece. Ayrıca 30 gün sonra ya da verdiğiniz zamanda sona erer; en fazla 90 gün. Hiçbir şey gelmediyse asistanınız bunu size bildirir.",
+      "<strong>Ne zaman sona erer</strong> — asistanınız beklediğiniz mesaj hakkında sizi bilgilendirdikten sonra, siz her biri hakkında haber almak istemediğiniz sürece. Ayrıca 30 gün sonra ya da verdiğiniz zamanda sona erer; en fazla 90 gün. Hiçbir şey gelmediyse asistanınız bunu size bildirir. Her mesajı size bildiren bir izleme, <strong>Devam edenler</strong> altında listelenen kendi konuşmasını alır.",
       "<strong>İzleniyor</strong>, <strong>Geldi</strong>, <strong>Sona erdi</strong> — izlemenin durumu, tetikleyici sayfasında ve asistanınızın <strong>Tetikleyiciler</strong> sekmesinde görünür. Asistanınıza neyi izlediğini sorun ya da bir izlemeyi durdurmasını söyleyin.",
       "Asistanınız bir hesabın gelen kutusunu zaten sizin için okuyorsa, oradaki her yeni e-postadan haberdar olur; bu yüzden o hesap için ayrı bir izleme kurmaz."
     ]

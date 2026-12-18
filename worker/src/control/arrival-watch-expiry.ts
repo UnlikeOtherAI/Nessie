@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { extractTriggerEffectiveUserId, isJsonRecord } from '@nessie/runtime'
 import { readArrivalWatch, type ArrivalWatch, type UiLanguage } from '@nessie/schemas'
+import { triggerReportThreadId } from '@nessie/team-admin/agent-source-conversation'
 import { arrivalWakeSql, readArrivalWatchWakes } from './arrival-watch-gate.js'
 import { personNoticeLanguage } from './notice-language.js'
 import { persistScheduledAgentMessage } from './scheduled-message.js'
@@ -68,7 +69,7 @@ export const endArrivalWatchIfDue = async (prisma: PrismaClient, id: string, now
       FOR UPDATE SKIP LOCKED`)
     if (!locked) return false
     const trigger = await tx.agentTrigger.findUniqueOrThrow({ where: { id },
-      select: { agentId: true, config: true, targetChannelId: true, targetThreadId: true,
+      select: { agentId: true, config: true, reportThreadId: true, targetChannelId: true, targetThreadId: true,
         targetChannel: { select: { organizationId: true } } } })
     const watch = readArrivalWatch(trigger.config)
     if (!watch || watch.endedAt || !isJsonRecord(trigger.config)) return false
@@ -78,14 +79,16 @@ export const endArrivalWatchIfDue = async (prisma: PrismaClient, id: string, now
     const expired = new Date(watch.until).getTime() <= now.getTime()
     if (!expired && !(arrived && !watch.repeat)) return false
     const ownerUserId = extractTriggerEffectiveUserId(trigger.config)
-    const { agentId, targetChannelId, targetThreadId } = trigger
+    const { agentId, targetChannelId } = trigger
+    // Where the watch reports now, so a watch the person moved says so there.
+    const threadId = triggerReportThreadId(trigger)
     const organizationId = trigger.targetChannel?.organizationId
     // A watch that was answered says nothing more; one that ran out says so once.
     if (expired && !(arrived && !watch.repeat) && ownerUserId && agentId && targetChannelId
-      && targetThreadId && organizationId) {
+      && threadId && organizationId) {
       const language = await personNoticeLanguage(tx, ownerUserId)
       await persistScheduledAgentMessage(tx, {
-        messageId: randomUUID(), agentId, organizationId, channelId: targetChannelId, threadId: targetThreadId,
+        messageId: randomUUID(), agentId, organizationId, channelId: targetChannelId, threadId,
         message: { content: arrivalWatchEndNotice(language, watch, arrived),
           basis: [{ scopeType: 'user', scopeId: ownerUserId }], privateSources: [] },
         metadata: { arrivalWatch: { triggerId: id, ended: arrived ? 'expired_after_arrivals' : 'expired' } },

@@ -91,7 +91,7 @@
     "items": [
       "<strong>Cosa può monitorare</strong> — gli account Gmail, Outlook e IMAP e lo Slack che hai collegato in <strong>Account collegati</strong>. Le stanze di Nessie e i canali dei clienti non possono ancora essere monitorati.",
       "<strong>Gli altri messaggi non costano nulla</strong> — Nessie confronta da sola account, thread e mittente. Il tuo assistente si attiva solo quando arriva un messaggio corrispondente.",
-      "<strong>Quando termina</strong> — dopo che il tuo assistente ti ha informato del messaggio che aspettavi, a meno che tu non chieda di essere avvisato per ciascuno. Termina anche dopo 30 giorni, o all’ora che indichi, fino a 90 giorni. Se non è arrivato nulla, il tuo assistente te lo dice.",
+      "<strong>Quando termina</strong> — dopo che il tuo assistente ti ha informato del messaggio che aspettavi, a meno che tu non chieda di essere avvisato per ciascuno. Termina anche dopo 30 giorni, o all’ora che indichi, fino a 90 giorni. Se non è arrivato nulla, il tuo assistente te lo dice. Un monitoraggio che ti avvisa di ogni messaggio riceve una conversazione dedicata, elencata in <strong>In corso</strong>.",
       "<strong>In attesa</strong>, <strong>Arrivato</strong>, <strong>Terminato</strong> — lo stato di un monitoraggio nella sua pagina del trigger e nella scheda <strong>Trigger</strong> del tuo assistente. Chiedi al tuo assistente cosa sta monitorando, oppure digli di interrompere un monitoraggio.",
       "Se il tuo assistente legge già la posta in arrivo di un account per te, riceve notizia di ogni nuova email lì, quindi non crea un monitoraggio separato su quell’account."
     ]

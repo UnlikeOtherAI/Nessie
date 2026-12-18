@@ -50,6 +50,10 @@ const candidate = (overrides: Partial<SourceTriggerCandidate>): SourceTriggerCan
   retiredAt: null, status: 'active', type: 'scheduled', workflowInstallationId: null, ...overrides,
 })
 
+/** An arrival watch's `config.watch` (docs/standards/arrival-watches.md). */
+const watch = (fields: Record<string, unknown>) => ({ version: 1, source: 'email', label: 'Montage replies',
+  from: ['@montage.example'], until: '2099-01-01T00:00:00.000Z', ...fields })
+
 test('the standing list: recurring schedules, intervals, events and webhooks of an agent', () => {
   registerInternalEventFixture(FIXED)
   try {
@@ -57,6 +61,7 @@ test('the standing list: recurring schedules, intervals, events and webhooks of 
       {}, { type: 'interval', config: { interval_minutes: 30 } }, { type: 'event', config: { events: ['x.y'] } },
       { type: 'webhook', config: { apiKey: 'k' } }, { type: 'event', eventName: FIXED.name, config: {} },
       { config: { cron: '0 9 * * *', skipWhenEmpty: 'true' } },
+      { type: 'event', config: { events: ['x.y'], watch: watch({ repeat: true }) } },
     ] satisfies Array<Partial<SourceTriggerCandidate>>) {
       assert.equal(isStandingTrigger(candidate(overrides)), true, JSON.stringify(overrides))
     }
@@ -65,21 +70,23 @@ test('the standing list: recurring schedules, intervals, events and webhooks of 
   }
 })
 
-test('sources that are not standing: a pending one-off, a manual trigger and a skipWhenEmpty schedule', () => {
+test('sources that are not standing: a pending one-off, a manual trigger, skipWhenEmpty, a watch for one arrival', () => {
   for (const overrides of [
     { config: { mode: 'once', at: '2099-01-01T00:00:00Z' } },
     { config: {} },
     { type: 'manual', config: {} },
     { config: { cron: '0 9 * * *', skipWhenEmpty: true } },
+    { type: 'event', config: { events: ['x.y'], watch: watch({ repeat: false }) } },
   ] satisfies Array<Partial<SourceTriggerCandidate>>) {
     assert.equal(isConversationSourceTrigger(candidate(overrides)), true, JSON.stringify(overrides))
     assert.equal(isStandingTrigger(candidate(overrides)), false, JSON.stringify(overrides))
   }
 })
 
-test('never a source: done, platform, mailbox, routed, workflow, untrusted, ticket, document, per-subject', () => {
+test('never a source: done, an ended watch, platform, mailbox, routed, workflow, untrusted, ticket, document, per-subject', () => {
   const refused: Array<[string, Partial<SourceTriggerCandidate>]> = [
     ['done one-off', { config: { mode: 'once' }, nextRunAt: null }],
+    ['ended watch', { type: 'event', config: { watch: watch({ repeat: true, endedAt: '2026-12-18T09:00:00.000Z' }) } }],
     ['ticket work', { type: 'ticket_changed' }],
     ['document work', { type: 'document_changed' }],
     ['untrusted input', { type: 'webhook', config: { untrustedInput: {} } }],
@@ -124,6 +131,12 @@ const seedShapes = async (prisma: PrismaClient, seed: SourceSeed): Promise<strin
     make({ type: 'webhook', config: { untrustedInput: { kind: 'form' } } }),
     // The key alone marks it, JSON null included.
     make({ type: 'webhook', config: { untrustedInput: null } }),
+    make({ type: 'event', config: { watch: watch({ repeat: true }) } }),
+    make({ type: 'event', config: { watch: watch({ repeat: false }) } }),
+    make({ type: 'event', config: { watch: watch({}) } }),
+    make({ type: 'event', config: { watch: watch({ repeat: true, endedAt: '2026-12-18T09:00:00.000Z' }) } }),
+    make({ type: 'event', config: { watch: null } }),
+    make({ type: 'event', config: { watch: 'broken' } }),
     make({ type: 'ticket_changed', config: {} }),
     make({ type: 'document_changed', config: {} }),
     make({}, { managedSourceKey: 'agent-reminder:x' }),
@@ -152,8 +165,10 @@ runDatabaseTest('the database picks the same sources and standing triggers as Ty
       assert.equal(sources.has(row.id), isConversationSourceTrigger(row), `source: ${JSON.stringify(row)}`)
       assert.equal(standing.has(row.id), isStandingTrigger(row), `standing: ${JSON.stringify(row)}`)
     }
-    assert.equal(standing.size, 6, 'schedule, interval, webhook, both non-skip schedules and the fixed event')
-    assert.equal(sources.size, 11, 'plus manual, two pending one-offs, a failed one-off and the skip schedule')
+    assert.equal(standing.size, 8,
+      'schedule, interval, webhook, both non-skip schedules, the fixed event, the repeating watch and a null watch')
+    assert.equal(sources.size, 16,
+      'plus manual, two pending one-offs, a failed one-off, the skip schedule and three watches that do not repeat')
     await prisma.agentMailbox.deleteMany({ where: { agentId: seed.agentId } })
   })
 })

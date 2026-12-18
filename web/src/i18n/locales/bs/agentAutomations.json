@@ -91,7 +91,7 @@
     "items": [
       "<strong>Šta može da prati</strong> — Gmail, Outlook i IMAP naloge te Slack koje ste povezali u <strong>Povezani nalozi</strong>. Nessie sobe i kanali za klijente se još ne mogu pratiti.",
       "<strong>Ostale poruke ne koštaju ništa</strong> — Nessie sam poredi nalog, nit i pošiljaoca. Vaš asistent radi samo kada stigne odgovarajuća poruka.",
-      "<strong>Kada se završava</strong> — nakon što vas asistent obavijesti o poruci koju ste čekali, osim ako ga ne zamolite da vas obavještava o svakoj. Završava se i nakon 30 dana ili u vrijeme koje odredite, najduže 90 dana. Ako ništa nije stiglo, vaš asistent vam to kaže.",
+      "<strong>Kada se završava</strong> — nakon što vas asistent obavijesti o poruci koju ste čekali, osim ako ga ne zamolite da vas obavještava o svakoj. Završava se i nakon 30 dana ili u vrijeme koje odredite, najduže 90 dana. Ako ništa nije stiglo, vaš asistent vam to kaže. Praćenje koje vas obavještava o svakoj poruci dobija vlastiti razgovor, naveden pod <strong>U toku</strong>.",
       "<strong>Prati</strong>, <strong>Stiglo</strong>, <strong>Okončano</strong> — stanje praćenja na stranici njegovog okidača i na kartici <strong>Okidači</strong> vašeg asistenta. Pitajte asistenta šta prati ili mu recite da zaustavi praćenje.",
       "Ako vaš asistent već čita ulazno sanduče naloga umjesto vas, obavještava ga o svakom novom e-mailu tamo, pa za taj nalog ne postavlja zasebno praćenje."
     ]

@@ -91,7 +91,7 @@
     "items": [
       "<strong>Co może obserwować</strong> — konta Gmail, Outlook i IMAP oraz Slacka, które połączyłeś w sekcji <strong>Połączone konta</strong>. Pokoi Nessie i kanałów klientów nie można jeszcze obserwować.",
       "<strong>Inne wiadomości nic nie kosztują</strong> — Nessie sam porównuje konto, wątek i nadawcę. Asystent uruchamia się tylko wtedy, gdy nadejdzie pasująca wiadomość.",
-      "<strong>Kiedy się kończy</strong> — gdy asystent poinformuje cię o wiadomości, na którą czekałeś, chyba że poprosisz, by informował o każdej. Kończy się też po 30 dniach albo o podanej przez ciebie porze, najdłużej po 90 dniach. Jeśli nic nie przyszło, asystent ci o tym powie.",
+      "<strong>Kiedy się kończy</strong> — gdy asystent poinformuje cię o wiadomości, na którą czekałeś, chyba że poprosisz, by informował o każdej. Kończy się też po 30 dniach albo o podanej przez ciebie porze, najdłużej po 90 dniach. Jeśli nic nie przyszło, asystent ci o tym powie. Obserwowanie, które informuje cię o każdej wiadomości, dostaje własną rozmowę, widoczną w sekcji <strong>Bieżące</strong>.",
       "<strong>Obserwowanie</strong>, <strong>Dotarło</strong>, <strong>Zakończone</strong> — stan obserwowania na stronie wyzwalacza i na karcie <strong>Wyzwalacze</strong> twojego asystenta. Zapytaj asystenta, czego pilnuje, albo poleć mu zatrzymać obserwowanie.",
       "Jeśli twój asystent już czyta dla ciebie skrzynkę konta, słyszy o każdym nowym e-mailu w niej, więc nie zakłada osobnego obserwowania tego konta."
     ]

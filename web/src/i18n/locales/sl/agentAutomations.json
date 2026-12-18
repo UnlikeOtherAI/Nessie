@@ -91,7 +91,7 @@
     "items": [
       "<strong>Kaj lahko spremlja</strong> — račune Gmail, Outlook in IMAP ter Slack, ki ste ga povezali v <strong>Povezanih računih</strong>. Nessiejevih sob in kanalov strank zaenkrat ni mogoče spremljati.",
       "<strong>Druga sporočila nič ne stanejo</strong> — Nessie sam primerja račun, nit in pošiljatelja. Vaš pomočnik se zažene samo, ko prispe ustrezno sporočilo.",
-      "<strong>Kdaj se konča</strong> — ko vam pomočnik sporoči o sporočilu, na katero čakate, razen če ga prosite, naj vas obvesti o vsakem. Konča se tudi po 30 dneh ali ob času, ki ga določite, najdlje po 90 dneh. Če nič ni prispelo, vas pomočnik o tem obvesti.",
+      "<strong>Kdaj se konča</strong> — ko vam pomočnik sporoči o sporočilu, na katero čakate, razen če ga prosite, naj vas obvesti o vsakem. Konča se tudi po 30 dneh ali ob času, ki ga določite, najdlje po 90 dneh. Če nič ni prispelo, vas pomočnik o tem obvesti. Spremljanje, ki vas obvesti o vsakem sporočilu, dobi svoj pogovor, naveden pod <strong>V teku</strong>.",
       "<strong>Spremljanje</strong>, <strong>Prispelo</strong>, <strong>Zaključeno</strong> — stanje spremljanja na strani njegovega sprožilca in na zavihku <strong>Sprožilci</strong> vašega pomočnika. Vprašajte pomočnika, kaj spremlja, ali mu naročite, naj spremljanje ustavi.",
       "Če vaš pomočnik že bere nabiralnik računa, za vas sliši o vsaki novi e-pošti tam, zato zanj ne nastavi ločenega spremljanja tega računa."
     ]

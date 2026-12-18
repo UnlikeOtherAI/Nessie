@@ -91,7 +91,7 @@
     "items": [
       "<strong>Ce poate urmări</strong> — conturile Gmail, Outlook și IMAP și Slack-ul pe care le-ați conectat în <strong>Conturi conectate</strong>. Camerele Nessie și canalele clienților nu pot fi urmărite încă.",
       "<strong>Celelalte mesaje nu costă nimic</strong> — Nessie compară singur contul, firul și expeditorul. Asistentul dvs. rulează doar când sosește un mesaj care se potrivește.",
-      "<strong>Când se încheie</strong> — după ce asistentul dvs. v-a spus despre mesajul la care așteptați, dacă nu cereți să fiți anunțat despre fiecare. Se încheie și după 30 de zile sau la ora pe care o indicați, până la 90 de zile. Dacă nu a sosit nimic, asistentul dvs. vă spune asta.",
+      "<strong>Când se încheie</strong> — după ce asistentul dvs. v-a spus despre mesajul la care așteptați, dacă nu cereți să fiți anunțat despre fiecare. Se încheie și după 30 de zile sau la ora pe care o indicați, până la 90 de zile. Dacă nu a sosit nimic, asistentul dvs. vă spune asta. O urmărire care vă anunță despre fiecare mesaj primește o conversație proprie, listată sub <strong>În curs</strong>.",
       "<strong>Se urmărește</strong>, <strong>Sosit</strong>, <strong>Încheiat</strong> — starea unei urmăriri pe pagina declanșatorului și în fila <strong>Declanșatoare</strong> a asistentului dvs. Întrebați asistentul ce urmărește sau cereți-i să oprească o urmărire.",
       "Dacă asistentul dvs. citește deja căsuța de mesaje a unui cont, el află despre fiecare e-mail nou de acolo, deci nu configurează o urmărire separată pentru acel cont."
     ]

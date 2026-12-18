@@ -91,7 +91,7 @@
     "items": [
       "<strong>Was er beobachten kann</strong> — die Gmail-, Outlook- und IMAP-Konten und den Slack, die Sie unter <strong>Verbundene Konten</strong> verbunden haben. Nessie-Räume und Kundenkanäle können noch nicht beobachtet werden.",
       "<strong>Andere Nachrichten kosten nichts</strong> — Nessie vergleicht Konto, Thread und Absender selbst. Ihr Assistent läuft nur, wenn eine passende Nachricht eintrifft.",
-      "<strong>Wann es endet</strong> — nachdem Ihr Assistent Sie über die erwartete Nachricht informiert hat, außer Sie bitten ihn, Sie über jede einzelne zu informieren. Es endet auch nach 30 Tagen oder zur angegebenen Zeit, höchstens 90 Tage. Wenn nichts eingetroffen ist, teilt Ihnen Ihr Assistent das mit.",
+      "<strong>Wann es endet</strong> — nachdem Ihr Assistent Sie über die erwartete Nachricht informiert hat, außer Sie bitten ihn, Sie über jede einzelne zu informieren. Es endet auch nach 30 Tagen oder zur angegebenen Zeit, höchstens 90 Tage. Wenn nichts eingetroffen ist, teilt Ihnen Ihr Assistent das mit. Eine Beobachtung, die Sie über jede Nachricht informiert, bekommt eine eigene Unterhaltung unter <strong>Laufend</strong>.",
       "<strong>Beobachtet</strong>, <strong>Eingetroffen</strong>, <strong>Beendet</strong> — der Status einer Beobachtung auf deren Triggerseite und im Reiter <strong>Trigger</strong> Ihres Assistenten. Fragen Sie Ihren Assistenten, was er beobachtet, oder bitten Sie ihn, eine Beobachtung zu beenden.",
       "Liest Ihr Assistent bereits für Sie den Posteingang eines Kontos, erfährt er von jeder neuen E-Mail dort. Deshalb richtet er für dieses Konto keine eigene Beobachtung ein."
     ]

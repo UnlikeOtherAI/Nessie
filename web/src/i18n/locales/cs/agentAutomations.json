@@ -91,7 +91,7 @@
     "items": [
       "<strong>Co může sledovat</strong> — účty Gmail, Outlook a IMAP a Slack, které jste připojili v <strong>Připojené účty</strong>. Místnosti Nessie a kanály zákazníků zatím sledovat nelze.",
       "<strong>Ostatní zprávy nic nestojí</strong> — Nessie sám porovná účet, vlákno a odesílatele. Váš asistent se spustí jen tehdy, když dorazí odpovídající zpráva.",
-      "<strong>Kdy skončí</strong> — poté, co vás asistent upozorní na zprávu, na kterou jste čekali, pokud ho nepožádáte, aby vás informoval o každé. Skončí také po 30 dnech nebo v čase, který zadáte, nejdéle po 90 dnech. Pokud nic nedorazilo, váš asistent vám to řekne.",
+      "<strong>Kdy skončí</strong> — poté, co vás asistent upozorní na zprávu, na kterou jste čekali, pokud ho nepožádáte, aby vás informoval o každé. Skončí také po 30 dnech nebo v čase, který zadáte, nejdéle po 90 dnech. Pokud nic nedorazilo, váš asistent vám to řekne. Sledování, které vás informuje o každé zprávě, dostane vlastní konverzaci v oddílu <strong>Probíhající</strong>.",
       "<strong>Hlídá</strong>, <strong>Přišlo</strong>, <strong>Skončilo</strong> — stav sledování na stránce jeho spouštěče a na kartě <strong>Spouštěče</strong> vašeho asistenta. Zeptejte se asistenta, co hlídá, nebo mu řekněte, ať sledování zastaví.",
       "Pokud váš asistent už za vás čte doručenou poštu nějakého účtu, dostává zprávu o každém novém e-mailu tam, takže pro tento účet nezakládá samostatné sledování."
     ]

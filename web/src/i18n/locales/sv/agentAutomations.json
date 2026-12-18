@@ -91,7 +91,7 @@
     "items": [
       "<strong>Vad den kan bevaka</strong> — Gmail-, Outlook- och IMAP-konton och Slack som du anslutit under <strong>Anslutna konton</strong>. Nessie-rum och kundkanaler kan ännu inte bevakas.",
       "<strong>Andra meddelanden kostar ingenting</strong> — Nessie jämför kontot, tråden och avsändaren själv. Din assistent körs bara när ett matchande meddelande kommer.",
-      "<strong>När den slutar</strong> — när din assistent har berättat om meddelandet du väntade på, om du inte ber den säga till om varje. Den slutar också efter 30 dagar, eller vid den tid du anger, upp till 90 dagar. Om inget kom säger din assistent till om det.",
+      "<strong>När den slutar</strong> — när din assistent har berättat om meddelandet du väntade på, om du inte ber den säga till om varje. Den slutar också efter 30 dagar, eller vid den tid du anger, upp till 90 dagar. Om inget kom säger din assistent till om det. En bevakning som säger till om varje meddelande får en egen konversation under <strong>Pågående</strong>.",
       "<strong>Bevakas</strong>, <strong>Kom in</strong>, <strong>Avslutad</strong> — en bevaknings status på dess utlösarsida och på din assistents flik <strong>Utlösare</strong>. Fråga din assistent vad den bevakar, eller säg åt den att sluta med en bevakning.",
       "Om din assistent redan läser ett kontos inkorg åt dig får den besked om varje nytt e-postmeddelande där, så den ställer inte upp en separat bevakning för det kontot."
     ]

@@ -12,12 +12,13 @@ import { isDoneOneOffSchedule, isOneOffSchedule, liveTriggerWhere } from './trig
  * `test/agent-trigger-route-db.test.ts` holds each pair to one answer.
  *
  * - A conversation source: what the person sees in "what reports here" and
- *   may move — standing triggers, plus a pending one-off, a manual trigger and
- *   a `skipWhenEmpty` schedule (listed, never moved).
+ *   may move — standing triggers, plus a pending one-off, a watch for one
+ *   arrival, a manual trigger and a `skipWhenEmpty` schedule (listed, never
+ *   moved).
  * - A standing trigger: a source that keeps reporting without being asked
  *   again, and so gets a conversation of its own.
  *
- * Never either: a retired row, a platform-managed one (check-backs, research
+ * Never either: a retired row, an arrival watch that has ended, a platform-managed one (check-backs, research
  * wakes, channel policy, mail replies, repositories), an agent's own mailbox
  * (`admitted_mailbox_id`), a CRM watch, a booking or personal SMS route, a
  * workflow's trigger, an untrusted-input route, a ticket or document trigger,
@@ -47,6 +48,20 @@ export const sourceTriggerCandidateSelect = {
   guestBookingAllocationId: true, managedSourceKey: true, nextRunAt: true, personalSmsAccessId: true,
   retiredAt: true, status: true, type: true, workflowInstallationId: true,
 } as const satisfies Prisma.AgentTriggerSelect
+
+/**
+ * An arrival watch's `config.watch` (docs/standards/arrival-watches.md), read
+ * as loosely as the database reads it below. One that has ended is never a
+ * source. A watch for one arrival is like a one-off: it answers where it was
+ * asked. Only a repeating one is standing.
+ */
+const arrivalWatchOf = (config: unknown): { ended: boolean; standing: boolean } => {
+  const watch = isJsonRecord(config) ? config['watch'] ?? null : null
+  if (watch === null) return { ended: false, standing: true }
+  return isJsonRecord(watch)
+    ? { ended: (watch['endedAt'] ?? null) !== null, standing: watch['repeat'] === true }
+    : { ended: false, standing: false }
+}
 
 const SOURCE_TYPES: readonly AgentTriggerType[] = ['manual', 'scheduled', 'interval', 'event', 'webhook']
 /** `manual` runs when pressed; a one-off scheduled is left out below. */
@@ -79,6 +94,7 @@ export const isConversationSourceTrigger = (trigger: SourceTriggerCandidate): bo
   && trigger.workflowInstallationId === null
   && SOURCE_TYPES.includes(trigger.type)
   && !isDoneOneOffSchedule(trigger)
+  && !arrivalWatchOf(trigger.config).ended
   && !worksPerSubject(trigger.eventName)
   && !isUntrustedInput(trigger.config)
 
@@ -102,18 +118,21 @@ export const conversationSourceTriggerWhere = (): Prisma.AgentTriggerWhereInput 
     liveTriggerWhere,
     { OR: [{ eventName: null }, { eventName: { in: fixedEventNames() } }] },
     { config: { path: ['untrustedInput'], equals: Prisma.DbNull } },
+    { config: { path: ['watch', 'endedAt'], equals: Prisma.AnyNull } },
   ],
 })
 
 /**
  * The explicit list of standing triggers: a source that is a recurring
- * schedule, an interval, an event or a webhook, and not `skipWhenEmpty`. Says
- * nothing about whether it is enabled: that is a question for the caller.
+ * schedule, an interval, an event or a webhook, and not `skipWhenEmpty` or a
+ * watch for one arrival. Says nothing about whether it is enabled: that is a
+ * question for the caller.
  */
 export const isStandingTrigger = (trigger: SourceTriggerCandidate): boolean =>
   isConversationSourceTrigger(trigger)
   && STANDING_TYPES.includes(trigger.type)
   && !isOneOffSchedule(trigger)
+  && arrivalWatchOf(trigger.config).standing
   && !triggerSkipsWhenEmpty(trigger.config)
 
 /** `isStandingTrigger` for the database; each arm is true or false for every row. */
@@ -131,6 +150,11 @@ export const standingTriggerWhere = (): Prisma.AgentTriggerWhereInput => ({
     { OR: [
       { config: { path: ['skipWhenEmpty'], equals: Prisma.AnyNull } },
       { config: { path: ['skipWhenEmpty'], not: true } },
+    ] },
+    { OR: [
+      { config: { path: ['watch'], equals: Prisma.AnyNull } },
+      { AND: [{ config: { path: ['watch', 'repeat'], not: Prisma.AnyNull } },
+        { config: { path: ['watch', 'repeat'], equals: true } }] },
     ] },
   ],
 })

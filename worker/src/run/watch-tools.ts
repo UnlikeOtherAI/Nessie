@@ -1,12 +1,13 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
-import { isJsonRecord, loadLedgerIdentitySettings } from '@nessie/runtime'
+import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import {
   ARRIVAL_WATCH_DAYS, ARRIVAL_WATCH_EVENT_TYPES, ARRIVAL_WATCH_LABEL_MAX_CHARS, ARRIVAL_WATCH_SENDERS_MAX,
   ARRIVAL_WATCH_SOURCES, arrivalWatchState, isEmailWatchSender, isSlackWatchSender, readArrivalWatch,
   type ArrivalWatch,
 } from '@nessie/schemas'
 import { captureScheduledLaunchOrigin, createAgentTrigger } from '@nessie/team-admin'
+import { announceConversationPlaces, triggerConversationPlace } from '@nessie/team-admin/agent-source-conversation'
 import { z } from 'zod'
 
 import { resolveDelegatedRequesterUserId, runDelegatesToRequestingPerson } from './delegated-identity.js'
@@ -21,9 +22,11 @@ import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-type
  * created through the same writer as every other trigger, so it shows in the
  * conversation's Triggers and on its trigger page. Only the person's live
  * turn with their own Personal Assistant sets one up: a watch reads their mail
- * or Slack and wakes here with their authority. `config.watch` is server-owned
- * (`trigger-config-identity.ts`), so it is stamped here, in the transaction
- * that creates the trigger, and no generic trigger write can add or change it.
+ * or Slack and wakes with their authority. A watch for one arrival answers in
+ * this conversation; a repeating one gets its own, as a repeating schedule
+ * does (`placeTriggerConversation`). `config.watch` is server-owned
+ * (`trigger-config-identity.ts`), so it is passed as a trusted argument and no
+ * generic trigger write can add or change it.
  */
 
 const WatchForSchema = z.object({
@@ -109,20 +112,16 @@ export const runWatchForTool = async (
   const filter = { connectionId: account.id,
     ...(input.conversationId ? { conversationId: input.conversationId } : {}),
     ...(input.threadId ? { threadId: input.threadId } : {}) }
-  const created = await context.prisma.$transaction(async (tx) => {
-    const trigger = await createAgentTrigger(tx as unknown as PrismaClient, context.agentId, {
-      type: 'event', name: input.label, enabled: true,
-      config: { events: [ARRIVAL_WATCH_EVENT_TYPES[input.source]], filter, prompt: input.instructions },
-      targetChannelId: context.channel.id, targetThreadId: context.run.threadId,
-    }, { actorContext: member.actorContext, authorUserId: member.userId,
-      authorUoaIdentity: member.actorContext.actionContext.uoaIdentity, launchOrigin: capture.launchOrigin })
-    if (!trigger) return null
-    const row = await tx.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id }, select: { config: true } })
-    await tx.agentTrigger.update({ where: { id: trigger.id }, data: {
-      config: { ...(isJsonRecord(row.config) ? row.config : {}), watch } as Prisma.InputJsonValue } })
-    return trigger
-  })
+  const created = await createAgentTrigger(context.prisma, context.agentId, {
+    type: 'event', name: input.label, enabled: true, conversation: watch.repeat ? 'own' : 'here',
+    config: { events: [ARRIVAL_WATCH_EVENT_TYPES[input.source]], filter, prompt: input.instructions },
+    targetChannelId: context.channel.id, targetThreadId: context.run.threadId,
+  }, { actorContext: member.actorContext, authorUserId: member.userId, arrivalWatch: watch,
+    authorUoaIdentity: member.actorContext.actionContext.uoaIdentity, launchOrigin: capture.launchOrigin })
   if (!created) throw new Error('I could not set up this watch in this conversation.')
+  const place = await triggerConversationPlace(context.prisma, created.id)
+  // It changes what the agent DM's list of conversations says (`conversation.updated`).
+  await announceConversationPlaces(context.realtimeTransport, [place])
   const who = from.length ? ` from ${from.join(', ')}` : ''
   const where = input.threadId ? ' in that thread' : input.conversationId ? ' in that conversation' : ''
   return {
@@ -132,7 +131,10 @@ export const runWatchForTool = async (
       `Watching ${account.label}${who}${where} | watchId=${created.id} | ${triggerLink(created.id, input.label)}`,
       `Until ${watch.until}${watch.repeat ? ', waking on every match'
         : ', until you tell them about a match; a match you leave unsaid keeps it watching'}. `
-        + 'Unrelated arrivals cost nothing. You will wake in this conversation with these instructions.',
+        + `Unrelated arrivals cost nothing. ${place && place.threadId !== context.run.threadId
+          ? `Each match wakes you in a conversation of its own (threadId=${place.threadId}) with these `
+            + 'instructions. It does not see this chat, so they must stand alone.'
+          : 'You will wake in this conversation with these instructions.'}`,
     ].join('\n'),
   }
 }
@@ -178,6 +180,7 @@ export const runStopWatchTool = async (
   if (watch.endedAt) {
     return { toolName: 'stop_watch', inputSummary: id, outputPreview: `“${watch.label}” has already ended.` }
   }
+  const place = await triggerConversationPlace(context.prisma, trigger.id)
   // A paused watch stops too: stopping is final, pausing is not.
   const updated = await context.prisma.agentTrigger.updateMany({
     where: { ...where, updatedAt: trigger.updatedAt,
@@ -186,6 +189,8 @@ export const runStopWatchTool = async (
       watch: { ...watch, endedAt: new Date().toISOString() } } as Prisma.InputJsonValue },
   })
   if (updated.count !== 1) throw new Error('The watch changed meanwhile. Read it again with list_watches.')
+  // It no longer reports there, so the agent DM's list of conversations says something else.
+  await announceConversationPlaces(context.realtimeTransport, [place])
   return { toolName: 'stop_watch', inputSummary: id, outputPreview: `Stopped watching for “${watch.label}”.` }
 }
 

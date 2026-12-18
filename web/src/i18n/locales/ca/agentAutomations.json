@@ -91,7 +91,7 @@
     "items": [
       "<strong>Què pot vigilar</strong> — els comptes de Gmail, Outlook i IMAP i el Slack que has connectat a <strong>Comptes connectats</strong>. De moment no es poden vigilar les sales de Nessie ni els canals de clients.",
       "<strong>Els altres missatges no costen res</strong> — Nessie compara ell mateix el compte, el fil i el remitent. L’assistent només s’executa quan arriba un missatge que coincideixi.",
-      "<strong>Quan acaba</strong> — després que l’assistent t’hagi avisat del missatge que esperaves, tret que li demanis que t’avisi de cada un. També acaba als 30 dies o a l’hora que indiquis, fins a 90 dies com a màxim. Si no ha arribat res, l’assistent t’ho diu.",
+      "<strong>Quan acaba</strong> — després que l’assistent t’hagi avisat del missatge que esperaves, tret que li demanis que t’avisi de cada un. També acaba als 30 dies o a l’hora que indiquis, fins a 90 dies com a màxim. Si no ha arribat res, l’assistent t’ho diu. Un seguiment que t’avisa de cada missatge rep una conversa pròpia, a <strong>En curs</strong>.",
       "<strong>Vigilant</strong>, <strong>Ha arribat</strong>, <strong>Acabat</strong> — l’estat d’un seguiment a la seva pàgina de disparador i a la pestanya <strong>Disparadors</strong> del teu assistent. Pregunta-li què està vigilant o digues-li que aturi un seguiment.",
       "Si el teu assistent ja llegeix la safata d’entrada d’un compte per a tu, rep avís de cada correu nou allà, així que no crea un seguiment separat per a aquest compte."
     ]

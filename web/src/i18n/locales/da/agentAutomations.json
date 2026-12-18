@@ -91,7 +91,7 @@
     "items": [
       "<strong>Hvad den kan overvåge</strong> — Gmail-, Outlook- og IMAP-konti og den Slack, du har forbundet under <strong>Forbundne konti</strong>. Nessie-rum og kundekanaler kan endnu ikke overvåges.",
       "<strong>Andre beskeder koster intet</strong> — Nessie sammenligner selv konto, tråd og afsender. Din assistent kører kun, når en matchende besked kommer ind.",
-      "<strong>Hvornår den stopper</strong> — efter din assistent har fortalt dig om den besked, du ventede på, medmindre du beder den fortælle dig om hver enkelt. Den stopper også efter 30 dage eller på det tidspunkt, du angiver, dog højst 90 dage. Hvis intet er kommet, fortæller din assistent dig det.",
+      "<strong>Hvornår den stopper</strong> — efter din assistent har fortalt dig om den besked, du ventede på, medmindre du beder den fortælle dig om hver enkelt. Den stopper også efter 30 dage eller på det tidspunkt, du angiver, dog højst 90 dage. Hvis intet er kommet, fortæller din assistent dig det. En overvågning, der fortæller dig om hver besked, får sin egen samtale under <strong>Igangværende</strong>.",
       "<strong>Overvåger</strong>, <strong>Ankommet</strong>, <strong>Afsluttet</strong> — en overvågnings status på dens triggerside og i din assistents <strong>Triggere</strong>-fane. Spørg din assistent, hvad den overvåger, eller bed den stoppe en overvågning.",
       "Hvis din assistent allerede læser en kontos indbakke for dig, hører den om hver ny mail der, så den opretter ikke en separat overvågning af den konto."
     ]

@@ -91,7 +91,7 @@
     "items": [
       "<strong>What it can watch</strong> — the Gmail, Outlook and IMAP accounts and the Slack you connected in <strong>Connected accounts</strong>. Nessie rooms and customer channels cannot be watched yet.",
       "<strong>Other messages cost nothing</strong> — Nessie compares the account, thread and sender itself. Your assistant only runs when a matching message arrives.",
-      "<strong>When it ends</strong> — once your assistant has told you about the message you were waiting for, unless you ask it to tell you about every one. It also ends after 30 days, or after the time you give, up to 90 days. If nothing arrived, your assistant tells you so.",
+      "<strong>When it ends</strong> — once your assistant has told you about the message you were waiting for, unless you ask it to tell you about every one. It also ends after 30 days, or after the time you give, up to 90 days. If nothing arrived, your assistant tells you so. A watch that tells you about every message gets a conversation of its own, listed under <strong>Ongoing</strong>.",
       "<strong>Watching</strong>, <strong>Arrived</strong>, <strong>Ended</strong> — a watch’s state on its trigger page and on your assistant’s <strong>Triggers</strong> tab. Ask your assistant what it is watching for, or tell it to stop a watch.",
       "If your assistant already reads an account’s inbox for you, it hears about every new email there, so it does not set up a separate watch on that account."
     ]

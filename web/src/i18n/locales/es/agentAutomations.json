@@ -91,7 +91,7 @@
     "items": [
       "<strong>Qué puede vigilar</strong> — las cuentas de Gmail, Outlook e IMAP y el Slack que conectaste en <strong>Cuentas conectadas</strong>. Todavía no se pueden vigilar las salas de Nessie ni los canales de clientes.",
       "<strong>Los demás mensajes no cuestan nada</strong> — Nessie compara por sí mismo la cuenta, el hilo y el remitente. Tu asistente solo se ejecuta cuando llega un mensaje que coincide.",
-      "<strong>Cuándo termina</strong> — una vez que tu asistente te ha avisado del mensaje que esperabas, salvo que le pidas que te avise de todos. También termina a los 30 días, o en la hora que indiques, hasta 90 días. Si no llegó nada, tu asistente te lo dice.",
+      "<strong>Cuándo termina</strong> — una vez que tu asistente te ha avisado del mensaje que esperabas, salvo que le pidas que te avise de todos. También termina a los 30 días, o en la hora que indiques, hasta 90 días. Si no llegó nada, tu asistente te lo dice. Una vigilancia que te avisa de todos los mensajes recibe una conversación propia, que aparece en <strong>En curso</strong>.",
       "<strong>Vigilando</strong>, <strong>Llegó</strong>, <strong>Finalizado</strong> — el estado de una vigilancia en la página de su disparador y en la pestaña <strong>Disparadores</strong> de tu asistente. Pregúntale a tu asistente qué vigila o pídele que detenga una vigilancia.",
       "Si tu asistente ya lee la bandeja de entrada de una cuenta por ti, recibe aviso de cada correo nuevo allí, así que no crea una vigilancia aparte para esa cuenta."
     ]

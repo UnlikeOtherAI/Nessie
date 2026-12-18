@@ -91,7 +91,7 @@
     "items": [
       "<strong>Apa yang dapat dipantau</strong> — akun Gmail, Outlook, dan IMAP serta Slack yang Anda hubungkan di <strong>Akun terhubung</strong>. Ruang Nessie dan kanal pelanggan belum dapat dipantau.",
       "<strong>Pesan lain tidak dikenai biaya</strong> — Nessie sendiri membandingkan akun, utas, dan pengirim. Asisten Anda hanya berjalan saat pesan yang cocok tiba.",
-      "<strong>Kapan berakhir</strong> — setelah asisten Anda memberi tahu Anda tentang pesan yang Anda tunggu, kecuali Anda meminta untuk diberi tahu tentang setiap pesan. Pemantauan juga berakhir setelah 30 hari, atau setelah waktu yang Anda tentukan, hingga 90 hari. Jika tidak ada pesan yang tiba, asisten Anda akan memberi tahu Anda.",
+      "<strong>Kapan berakhir</strong> — setelah asisten Anda memberi tahu Anda tentang pesan yang Anda tunggu, kecuali Anda meminta untuk diberi tahu tentang setiap pesan. Pemantauan juga berakhir setelah 30 hari, atau setelah waktu yang Anda tentukan, hingga 90 hari. Jika tidak ada pesan yang tiba, asisten Anda akan memberi tahu Anda. Pemantauan yang memberi tahu Anda tentang setiap pesan mendapat percakapan sendiri, tercantum di <strong>Berlangsung</strong>.",
       "<strong>Menunggu</strong>, <strong>Tiba</strong>, <strong>Selesai</strong> — status pemantauan pada halaman pemicunya dan pada tab <strong>Pemicu</strong> asisten Anda. Tanyakan kepada asisten apa yang sedang dipantau, atau minta asisten menghentikan pemantauan.",
       "Jika asisten Anda sudah membaca kotak masuk sebuah akun untuk Anda, asisten akan mendengar tentang setiap email baru di sana, sehingga tidak perlu menyiapkan pemantauan terpisah untuk akun tersebut."
     ]

@@ -91,7 +91,7 @@
     "items": [
       "<strong>Ko tas var uzraudzīt</strong> — Gmail, Outlook un IMAP kontus un Slack, ko esat pievienojis sadaļā <strong>Pievienotie konti</strong>. Nessie telpas un klientu kanālus pagaidām uzraudzīt nevar.",
       "<strong>Citas ziņas nemaksā neko</strong> — Nessie pati salīdzina kontu, pavedienu un sūtītāju. Jūsu asistents darbojas tikai tad, kad ienāk atbilstoša ziņa.",
-      "<strong>Kad tas beidzas</strong> — pēc tam, kad jūsu asistents ir par gaidīto ziņu paziņojis, ja vien neprasāt par katru ziņu paziņot. Tas beidzas arī pēc 30 dienām vai pēc jūsu norādītā laika, līdz 90 dienām. Ja nekas nav ienācis, jūsu asistents par to paziņo.",
+      "<strong>Kad tas beidzas</strong> — pēc tam, kad jūsu asistents ir par gaidīto ziņu paziņojis, ja vien neprasāt par katru ziņu paziņot. Tas beidzas arī pēc 30 dienām vai pēc jūsu norādītā laika, līdz 90 dienām. Ja nekas nav ienācis, jūsu asistents par to paziņo. Uzraudzība, kas paziņo par katru ziņu, saņem savu sarunu, kas ir redzama sadaļā <strong>Notiekošie</strong>.",
       "<strong>Tiek uzraudzīts</strong>, <strong>Ieradies</strong>, <strong>Beidzies</strong> — uzraudzības statuss tā trigera lapā un jūsu asistenta cilnē <strong>Trigeri</strong>. Jautājiet asistentam, ko tas uzrauga, vai lūdziet apturēt uzraudzību.",
       "Ja jūsu asistents jau lasa konta iesūtni jūsu vārdā, tas uzzina par katru jaunu e-pastu tur, tāpēc šim kontam atsevišķu uzraudzību neveido."
     ]

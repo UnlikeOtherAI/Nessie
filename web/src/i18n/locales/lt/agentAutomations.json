@@ -91,7 +91,7 @@
     "items": [
       "<strong>Ką gali stebėti</strong> — Gmail, Outlook ir IMAP paskyras bei Slack, kurias prijungėte skiltyje <strong>Prijungtos paskyros</strong>. Nessie kambarių ir klientų kanalų kol kas stebėti negalima.",
       "<strong>Kitos žinutės nekainuoja</strong> — Nessie pati palygina paskyrą, giją ir siuntėją. Jūsų asistentas paleidžiamas tik tada, kai atkeliauja atitinkanti žinutė.",
-      "<strong>Kada baigiasi</strong> — kai jūsų asistentas jums praneša apie laukiamą žinutę, nebent paprašote informuoti apie kiekvieną. Taip pat baigiasi po 30 dienų arba po jūsų nurodyto laiko, iki 90 dienų. Jei nieko neatkeliavo, jūsų asistentas apie tai praneša.",
+      "<strong>Kada baigiasi</strong> — kai jūsų asistentas jums praneša apie laukiamą žinutę, nebent paprašote informuoti apie kiekvieną. Taip pat baigiasi po 30 dienų arba po jūsų nurodyto laiko, iki 90 dienų. Jei nieko neatkeliavo, jūsų asistentas apie tai praneša. Stebėjimas, informuojantis apie kiekvieną žinutę, gauna savo pokalbį, pateikiamą skiltyje <strong>Vykstantys</strong>.",
       "<strong>Stebima</strong>, <strong>Atėjo</strong>, <strong>Baigta</strong> — stebėjimo būsena jo paleidiklio puslapyje ir jūsų asistento skirtuke <strong>Paleidikliai</strong>. Paklauskite asistento, ką jis stebi, arba paprašykite sustabdyti stebėjimą.",
       "Jei jūsų asistentas jau skaito paskyros gautuosius, jis sužino apie kiekvieną naują el. laišką ten, todėl tai paskyrai atskiro stebėjimo nekuria."
     ]
