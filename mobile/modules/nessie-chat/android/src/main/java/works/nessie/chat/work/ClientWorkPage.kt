@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import org.json.JSONObject
+import java.text.NumberFormat
 import java.util.TimeZone
 import works.nessie.ui.*
 
@@ -183,9 +184,25 @@ private fun WorkOverview(session: PageSession, actions: PageActions) {
         }) { session.clientsUpdate("range" to it) }
         WorkRead(session, actions, scope("/overview/trend", "days" to range, "tz" to TimeZone.getDefault().id),
             "dashboard.conversations.error") { data ->
+            val number = NumberFormat.getIntegerInstance(session.copy.locale)
+            val percent = NumberFormat.getPercentInstance(session.copy.locale).apply { maximumFractionDigits = 1 }
             listOf("opened", "closed").forEach { kind ->
+                val current = data.obj("totals").optInt(kind)
+                val previous = data.obj("previous").optInt(kind)
+                val difference = if (previous > 0) {
+                    val delta = (current.toDouble() - previous) / previous
+                    (if (delta > 0) "+" else "") + percent.format(delta)
+                } else null
                 NessieListRow(title = session.work("dashboard.conversations.$kind"),
-                    meta = data.obj("totals").optInt(kind).toString())
+                    meta = listOfNotNull(number.format(current), difference).joinToString(" · "))
+            }
+            var showDays by remember(range) { mutableStateOf(false) }
+            PageButton(session.work("dashboard.conversations.chartLabel")) { showDays = !showDays }
+            if (showDays) data.rows("days").forEach { day ->
+                val detail = listOf("opened", "closed").joinToString(" · ") { kind ->
+                    session.work("dashboard.conversations.$kind") + " " + number.format(day.optInt(kind))
+                }
+                NessieListRow(title = day.text("date"), subtitle = detail)
             }
         }
     }
@@ -241,3 +258,4 @@ private fun WorkPager(session: PageSession, key: String, page: Int, pages: Int) 
         session.clientsUpdate(key to (page + 1).toString())
     }
 }
+

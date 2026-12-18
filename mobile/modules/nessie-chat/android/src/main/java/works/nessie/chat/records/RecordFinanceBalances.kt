@@ -17,14 +17,24 @@ internal data class RecordFinanceAmounts(
     )
 }
 
-internal data class RecordFinanceSummary(val knownThrough: String, val amounts: Map<String, RecordFinanceAmounts>)
+internal data class RecordFinanceSummary(
+    val knownThrough: String,
+    val amounts: Map<String, RecordFinanceAmounts>,
+    val net: Map<String, BigDecimal>?,
+    val schedule: List<RecordFinanceSchedule>?,
+)
 
-private fun completeFinanceCoverage(coverage: JSONObject, point: JSONObject) =
+private data class RecordFinanceInventory(
+    val point: JSONObject,
+    val records: Map<String, JSONObject>,
+)
+
+internal fun completeFinanceCoverage(coverage: JSONObject, point: JSONObject) =
     coverage.obj("point").financeSame(point) && coverage.text("basis") == "native_recorded_only" &&
         coverage.text("externalBooks") == "not_assessed" &&
         listOf("principal", "associations", "payments", "credits", "refunds").all { coverage.text(it) == "complete" }
 
-private fun financeAmount(money: JSONObject, currency: String): BigDecimal {
+internal fun financeAmount(money: JSONObject, currency: String): BigDecimal {
     val raw = money.text("amount")
     require(money.text("currency") == currency && raw.matches(Regex("""(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,3})?""")))
     val amount = raw.toBigDecimal()
@@ -32,29 +42,41 @@ private fun financeAmount(money: JSONObject, currency: String): BigDecimal {
     return amount
 }
 
-internal suspend fun readRecordFinanceBalances(
+private suspend fun <T> optionalFinanceRead(read: suspend () -> T): T? = try {
+    read()
+} catch (cancelled: kotlinx.coroutines.CancellationException) {
+    throw cancelled
+} catch (_: Exception) { null }
+
+internal fun financeSnapshot(point: JSONObject) =
+    listOf("ledgerId", "throughSequence", "knownThrough", "effectiveThrough").map { it to point.text(it) }
+
+internal fun financeLedgerMatches(session: PageSession, authority: JSONObject, ledgerId: String): Boolean =
+    authority.text("kind") == "native" && authority.text("ledgerId") == ledgerId &&
+        authority.text("organizationId") == session.route.organization && authority.text("teamId") == session.route.team
+
+private suspend fun readFinanceInventory(
     session: PageSession, reference: Map<String, String>, ledgerId: String, expires: Long,
-): RecordFinanceSummary {
-    fun active() = require(session.active() && SystemClock.elapsedRealtime() < expires)
-    val filter = clientsBody("basis" to "reviewed_association", "client" to JSONObject(reference))
-    fun snapshot(point: JSONObject) = listOf("ledgerId", "throughSequence", "knownThrough", "effectiveThrough")
-        .map { it to point.text(it) }
-    val invoices = linkedMapOf<String, JSONObject>()
+    kind: String, basis: String, at: JSONObject? = null,
+): RecordFinanceInventory {
+    val settlement = kind == "settlement"
+    val filter = clientsBody("basis" to basis, "client" to JSONObject(reference))
+    val records = linkedMapOf<String, JSONObject>()
     val cursors = mutableSetOf<String>()
-    var point: JSONObject? = null
+    var point = at
     var cursor = ""
     var identity = ""
-    var complete = false
     for (index in 0 until 10) {
-        active()
-        val body = clientsBody("snapshot" to (point?.let { JSONObject(snapshot(it).toMap()) }
+        require(session.active() && SystemClock.elapsedRealtime() < expires)
+        val body = clientsBody("snapshot" to (point?.let { JSONObject(financeSnapshot(it).toMap()) }
             ?: clientsBody("ledgerId" to ledgerId)), "filter" to filter, "limit" to 100)
         if (cursor.isNotEmpty()) body.put("cursor", cursor)
-        val response = session.post("$FINANCE_NATIVE/invoices/query", body)
-        active()
+        val response = session.post("$FINANCE_NATIVE/${kind}s/query", body)
+        require(session.active() && SystemClock.elapsedRealtime() < expires)
         val received = response.obj("snapshot")
         val source = response.text("sourceIdentity")
         val page = response.obj("page")
+        val coverage = response.obj("coverage")
         require(received.text("organizationId") == session.route.organization &&
             received.text("teamId") == session.route.team && received.text("ledgerId") == ledgerId &&
             received.text("throughSequence").matches(Regex("(?:0|[1-9][0-9]{0,29})")) &&
@@ -62,37 +84,50 @@ internal suspend fun readRecordFinanceBalances(
             received.text("knownThrough") == received.text("effectiveThrough") &&
             (point == null || received.financeSame(point)) && source.length == 64 &&
             (identity.isEmpty() || source == identity) && response.obj("filter").financeSame(filter) &&
-            completeFinanceCoverage(response.obj("coverage"), received) &&
+            coverage.obj("point").financeSame(received))
+        if (settlement) require(coverage.text("settlements") == "complete")
+        else require(completeFinanceCoverage(coverage, received) &&
             page.text("throughSequence") == received.text("throughSequence"))
         identity = source
         point = received
-        val rows = page.rows("documents")
-        require(page.optJSONArray("documents")?.length() == rows.size && rows.size <= 100)
+        val raw = if (settlement) response.optJSONArray("settlements") else page.optJSONArray("documents")
+        val rows = requireNotNull(raw).rows()
+        require(raw.length() == rows.size && rows.size <= 100)
         rows.forEach { row ->
-            val authority = row.obj("authority").obj("ledger")
-            require(segment(row.id).isNotEmpty() && row.id !in invoices && row.text("kind") == "invoice" &&
-                authority.text("kind") == "native" && authority.text("ledgerId") == ledgerId &&
-                authority.text("organizationId") == session.route.organization &&
-                authority.text("teamId") == session.route.team &&
-                row.obj("association").obj("client").financeSame(JSONObject(reference)))
-            invoices[row.id] = row
+            val value = if (settlement) row.obj("value") else row
+            val debtor = if (basis == "economic_debtor") value.obj("economicDebtor")
+                else value.obj("association").obj("client")
+            require(segment(value.id).isNotEmpty() && value.id !in records &&
+                (settlement || value.text("kind") == kind) &&
+                financeLedgerMatches(session, value.obj("authority").obj("ledger"), ledgerId) &&
+                debtor.financeSame(JSONObject(reference)))
+            records[value.id] = value
         }
-        if (page.text("coverage") == "exhausted") {
-            require(response.has("nextCursor") && response.isNull("nextCursor") && page.isNull("nextAfterId"))
-            complete = true
-            break
+        val state = if (settlement) response.text("pageCoverage") else page.text("coverage")
+        if (state == "exhausted") {
+            require(response.has("nextCursor") && response.isNull("nextCursor") &&
+                (settlement || page.isNull("nextAfterId")))
+            return RecordFinanceInventory(received, records)
         }
         cursor = response.text("nextCursor")
-        require(page.text("coverage") == "page" && rows.size == 100 && cursor.isNotEmpty() &&
-            cursors.add(cursor) && page.text("nextAfterId") == rows.last().id)
+        require(state == "page" && rows.size == 100 && cursor.isNotEmpty() && cursors.add(cursor) &&
+            (settlement || page.text("nextAfterId") == rows.last().id))
     }
-    require(complete)
-    val fixed = requireNotNull(point)
+    error("Incomplete finance inventory")
+}
+
+internal suspend fun readRecordFinanceBalances(
+    session: PageSession, reference: Map<String, String>, ledgerId: String, expires: Long, canSchedule: Boolean,
+): RecordFinanceSummary {
+    fun active() = require(session.active() && SystemClock.elapsedRealtime() < expires)
+    val inventory = readFinanceInventory(session, reference, ledgerId, expires, "invoice", "reviewed_association")
+    val fixed = inventory.point
+    val invoices = inventory.records
     val amounts = mutableMapOf<String, RecordFinanceAmounts>()
     invoices.forEach { (id, invoice) ->
         active()
         val read = session.get(clientsQuery("$FINANCE_NATIVE/invoices/" + segment(id) + "/balance",
-            *snapshot(fixed).toTypedArray()))
+            *financeSnapshot(fixed).toTypedArray()))
         active()
         val balance = read.obj("balance")
         val calculation = invoice.obj("calculation")
@@ -107,5 +142,53 @@ internal suspend fun readRecordFinanceBalances(
             .compareTo(row.outstanding + row.payments + row.credits) == 0)
         amounts[currency] = (amounts[currency] ?: RecordFinanceAmounts()) + row
     }
-    return RecordFinanceSummary(fixed.text("knownThrough"), amounts)
+    val net = optionalFinanceRead {
+        readFinanceNet(session, reference, ledgerId, expires, inventory, amounts)
+    }
+    val schedule = if (canSchedule) optionalFinanceRead {
+        readRecordFinanceSchedule(session, reference, ledgerId, fixed, invoices, amounts, expires)
+    } else null
+    return RecordFinanceSummary(fixed.text("knownThrough"), amounts, net, schedule)
+}
+
+
+private suspend fun readFinanceNet(
+    session: PageSession, reference: Map<String, String>, ledgerId: String, expires: Long,
+    invoices: RecordFinanceInventory, amounts: Map<String, RecordFinanceAmounts>,
+): Map<String, BigDecimal>? {
+    val client = JSONObject(reference)
+    if (invoices.records.values.any { !it.obj("economicDebtor").financeSame(client) }) return null
+    val point = invoices.point
+    val economic = readFinanceInventory(session, reference, ledgerId, expires, "invoice", "economic_debtor", point)
+    if (economic.records.keys != invoices.records.keys ||
+        economic.records.any { (id, record) -> !record.financeSame(invoices.records[id]) }) return null
+    val net = amounts.mapValues { it.value.outstanding }.toMutableMap()
+    for (kind in listOf("credit", "settlement")) {
+        val sources = readFinanceInventory(session, reference, ledgerId, expires, kind, "economic_debtor", point)
+        sources.records.forEach { (id, value) ->
+            require(session.active() && SystemClock.elapsedRealtime() < expires)
+            val source = clientsBody("kind" to kind, (kind + "Id") to id)
+            val response = session.post("$FINANCE_NATIVE/allocations/query",
+                clientsBody("source" to source, "snapshot" to JSONObject(financeSnapshot(point).toMap())))
+            require(session.active() && SystemClock.elapsedRealtime() < expires)
+            val capacity = response.obj("capacity")
+            val compatibility = response.obj("compatibility")
+            val money = value.obj(if (kind == "credit") "calculation" else "money")
+            val currency = money.text("currency")
+            val original = money.text(if (kind == "credit") "grossAmount" else "amount")
+            require(completeFinanceCoverage(response.obj("coverage"), point) &&
+                capacity.text("throughSequence") == point.text("throughSequence") &&
+                capacity.obj("source").financeSame(source) && response.obj("record").obj("value").financeSame(value) &&
+                compatibility.text("basis") == "immutable_economic_anchors" &&
+                compatibility.obj("authority").financeSame(value.obj("authority")) &&
+                compatibility.obj("economicDebtor").financeSame(client) && compatibility.text("currency") == currency &&
+                capacity.obj("original").text("amount") == original)
+            val available = financeAmount(capacity.obj("available"), currency)
+            val allocated = financeAmount(capacity.obj("activeAllocated"), currency)
+            val refunds = financeAmount(capacity.obj("recordedRefunds"), currency)
+            require(financeAmount(capacity.obj("original"), currency).compareTo(available + allocated + refunds) == 0)
+            net[currency] = (net[currency] ?: BigDecimal.ZERO) - available
+        }
+    }
+    return net
 }

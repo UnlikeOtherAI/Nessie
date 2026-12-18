@@ -47,7 +47,7 @@ internal fun ClientsScreen(
     actions: PageActions,
     content: @Composable () -> Unit,
 ) {
-    NessieScreen(topBar = {
+    NessieScreen(onRefresh = { actions.refresh() }, topBar = {
         NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
     }) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
@@ -94,4 +94,5 @@ internal fun ClientsPicker(
         }
     }
 }
+
 

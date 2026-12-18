@@ -24,10 +24,14 @@ private data class RecordFinanceAccess(
 
 internal fun JSONObject.financeSame(other: JSONObject?): Boolean {
     if (other == null || length() != other.length()) return false
-    return keys().asSequence().all { key ->
-        val value = opt(key)
-        if (value is JSONObject) value.financeSame(other.optJSONObject(key)) else value?.toString() == other.opt(key)?.toString()
-    }
+    return keys().asSequence().all { key -> other.has(key) && financeValuesMatch(opt(key), other.opt(key)) }
+}
+
+private fun financeValuesMatch(left: Any?, right: Any?): Boolean = when (left) {
+    is JSONObject -> left.financeSame(right as? JSONObject)
+    is org.json.JSONArray -> right is org.json.JSONArray && left.length() == right.length() &&
+        (0 until left.length()).all { financeValuesMatch(left.opt(it), right.opt(it)) }
+    else -> left == right
 }
 
 private fun isUuid(value: String) = runCatching { UUID.fromString(value).toString().equals(value, true) }
@@ -71,7 +75,8 @@ internal fun RecordFinance(
                 val balances = if (ledger.isNotEmpty() && canRead.containsAll(
                         listOf("finance_invoice", "finance_credit", "finance_settlement"))) {
                     try {
-                        readRecordFinanceBalances(session, data.reference, ledger, expires)
+                        readRecordFinanceBalances(session, data.reference, ledger, expires,
+                            canRead.containsAll(listOf("finance_forecast", "finance_issuer")))
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         throw cancelled
                     } catch (_: Exception) { null }
@@ -202,14 +207,38 @@ private fun RecordFinanceBalances(session: PageSession, summary: RecordFinanceSu
         PageNote(text("clientFilter"))
         PageNote(text("coverage"))
         if (summary.amounts.isEmpty()) PageNote(text("empty"))
-        summary.amounts.toSortedMap().forEach { (currency, amounts) ->
+        (summary.amounts.keys + summary.net.orEmpty().keys).sorted().forEach { currency ->
+            val amounts = summary.amounts[currency] ?: RecordFinanceAmounts()
             PageNote(currency)
             NessieListRow(title = text("invoiceBalance"), meta = money(currency, amounts.outstanding))
             NessieListRow(title = text("payments"), meta = money(currency, amounts.payments))
             NessieListRow(title = text("creditsApplied"), meta = money(currency, amounts.credits))
+            summary.net?.let {
+                NessieListRow(title = text("netPosition"), meta = money(currency, it[currency] ?: BigDecimal.ZERO))
+            }
         }
-        PageNote(text("netUnavailable"))
+        PageNote(text(if (summary.net == null) "netUnavailable" else "netBasis"))
         PageNote(session.copy.text("ClientsRecordFinance", "asOf", "date" to session.copy.date(summary.knownThrough)))
-        PageNote(text("scheduleUnavailable"))
+        PageNote(text("scheduleTitle"))
+        val schedule = summary.schedule
+        if (schedule == null) PageNote(text("scheduleUnavailable"))
+        else if (schedule.isEmpty()) PageNote(text("scheduleEmpty"))
+        else {
+            val date = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, session.copy.locale)
+                .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+            schedule.forEach { group ->
+                PageNote(group.currency)
+                group.facts.forEach { (label, amount) ->
+                    NessieListRow(title = text(label), meta = money(group.currency, amount))
+                }
+                group.buckets.forEach { bucket ->
+                    NessieListRow(title = session.copy.text("ClientsRecordFinance", "bucket",
+                        "start" to date.format(bucket.start), "end" to date.format(bucket.end)),
+                        meta = money(group.currency, bucket.amount))
+                }
+            }
+        }
     }
 }
+
+
