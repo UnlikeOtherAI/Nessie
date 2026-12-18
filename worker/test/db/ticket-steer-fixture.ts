@@ -129,8 +129,9 @@ export const typedTurn = async (prisma: PrismaClient, s: TicketWorkSeed, room: R
 /**
  * Restart pressed on a finished turn, as `restartRun` admits it: a
  * `run_restart` receipt by the presser naming the run it replays, and a new
- * run of the same message keeping its anchor. `claimedPresser` is who the
- * queued job says pressed it.
+ * run of the same message keeping its anchor and acting in the presser's own
+ * context (`resolveRunReplayContext`), not the original's. `claimedPresser` is
+ * who the queued job says pressed it.
  */
 export const restartOf = async (prisma: PrismaClient, s: TicketWorkSeed, turn: Turn, presserId: string,
   claimedPresser = presserId): Promise<Turn> => {
@@ -142,7 +143,7 @@ export const restartOf = async (prisma: PrismaClient, s: TicketWorkSeed, turn: T
   await prisma.run.create({ data: { id: successorId, triggerDeliveryId: receipt.triggerDeliveryId,
     agentId: turn.agentId, threadId: turn.threadId, status: 'running', triggerMessageId: turn.messageId,
     restartOfRunId: turn.runId, replyRootMessageId: original.replyRootMessageId } })
-  const next = { ...turn, runId: successorId }
+  const next = { ...turn, actorContext: presser, runId: successorId }
   return replayedRun(prisma, { ...next, context: toolContext(prisma, s, next, null, claimedPresser) })
 }
 

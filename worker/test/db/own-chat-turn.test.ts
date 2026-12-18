@@ -151,10 +151,12 @@ withSeed('a connected app\'s message steered into the person\'s own turn is name
    * A message (a connected app's, or one the person typed) steered into `turn`
    * with its own receipt, as `claimSteeringMessages` records it. The receipt is
    * chat ingress's, so it comes from a turn of its own, which takes no part.
+   * `sentAt` is when the message was sent, where the order matters.
    */
-  const steerWithReceipt = async (turn: Turn, agentCredentialId: string | undefined) => {
+  const steerWithReceipt = async (turn: Turn, agentCredentialId: string | undefined, sentAt?: Date) => {
     const sent = await typedTurn(prisma, s, dm, { words: 'and move its updates out', rootMessageId: card.id,
       agentCredentialId })
+    if (sentAt) await prisma.message.update({ where: { id: sent.messageId }, data: { createdAt: sentAt } })
     const { triggerDeliveryId } = await prisma.run.findUniqueOrThrow({ where: { id: sent.runId } })
     await prisma.run.update({ where: { id: turn.runId },
       data: { drainedTriggerDeliveryIds: { push: triggerDeliveryId! } } })
@@ -182,7 +184,9 @@ withSeed('a connected app\'s message steered into the person\'s own turn is name
   await steerWithReceipt(appTurn, undefined)
   assert.deepEqual(await named(appTurn), [root, 'mcp_agent_credential'], 'a message the person typed names no app')
   const both = await typed(root)
-  const receipts = [await steerWithReceipt(both, first), await steerWithReceipt(both, latest)]
+  const now = Date.now()
+  const receipts = [await steerWithReceipt(both, first, new Date(now - 2_000)),
+    await steerWithReceipt(both, latest, new Date(now - 1_000))]
   await steerWithReceipt(both, undefined)
   // The receipts were written, and drained, the other way round: the message sent last still names its app.
   for (const [index, id] of receipts.entries()) {
