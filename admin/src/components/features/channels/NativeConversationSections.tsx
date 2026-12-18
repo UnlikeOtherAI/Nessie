@@ -37,9 +37,12 @@ export function NativeConversationSections({ path, expanded, publish }: {
   const directConversation = activeChannel?.type === 'dm' || personal
   const personalAgent = !assistant.isError && assistant.data?.channel?.id === activeChannel?.id
     ? assistant.data?.agent : null
+  // The native menu has no conversation children. Keep the list accessible
+  // from the transcript even when the web sidebar uses Tree.
+  const style = useNavigationStyle()
   const tabs = useChannelTab({
     activeChannel, boundAgents, isPersonalAssistantConversation: personal, isConversationSurface: directConversation,
-    navigationStyle: useNavigationStyle(), conversationsColumnFits: false, threadId: threadId || null,
+    navigationStyle: expanded ? 'classic' : style, conversationsColumnFits: false, threadId: threadId || null,
     isOrganizationAdmin: useIsOrganizationAdmin(),
     personalAssistantAgent: personalAgent ?? (boundAgents.length === 1 ? boundAgents[0] ?? null : null),
     participantsSettled: areConversationParticipantsSettled({ agentsPending: agents.isPending,

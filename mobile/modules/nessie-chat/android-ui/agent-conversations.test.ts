@@ -47,7 +47,7 @@ test('groups, people, inactive or ambiguous agent rooms never acquire DM actions
   for (const change of [
     { type: 'standard' }, { isGroupDm: true }, { viewerIsMember: false }, { dmUserId: 'person' },
     { members: [{ userId: 'viewer' }, { userId: 'other' }] }, { archivedAt: 'then' },
-    { systemChannelType: 'client_channel' }, { systemChannelType: 'external_agent' },
+    { dashboardId: 'dashboard' }, { systemChannelType: 'client_channel' }, { systemChannelType: 'external_agent' },
   ]) assert.equal(roomAgent(directory, { ...channel, ...change }), undefined)
   assert.equal(roomAgent({ ...directory, agents: [agent, { ...agent, id: 'two' }] }, channel), undefined)
   assert.equal(roomAgent({ ...directory, agents: [agent, agent] }, channel), agent)

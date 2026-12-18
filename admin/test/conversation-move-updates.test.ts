@@ -82,7 +82,7 @@ describe('what the header says when the move did not happen', () => {
 
   it('keeps the press for a busy server, a server failure or a lost connection', () => {
     const unconfirmed = { kind: 'failed', message: 'child.move.unconfirmed' }
-    for (const status of [408, 429, 500, 503]) {
+    for (const status of [401, 408, 429, 500, 503]) {
       assert.deepEqual(conversationMoveNotice(new ApiClientError('Busy', 'INTERNAL', status), t), unconfirmed)
     }
     assert.deepEqual(conversationMoveNotice(new TypeError('fetch failed'), t), unconfirmed)
@@ -106,9 +106,10 @@ describe('what stayed behind, said in the conversation the move opened', () => {
     assert.equal(readConversationMoveKept(state, null), null)
   })
 
-  it('says nothing when everything moved, or when a repeat found the move already made', () => {
+  it('keeps the first received partial answer after retry and stays quiet for a complete move', () => {
     assert.equal(conversationMoveKeptState({ ...result, keptBehind: [] }, from), undefined)
-    assert.equal(conversationMoveKeptState({ ...result, repeated: true }, from), undefined)
+    assert.deepEqual(conversationMoveKeptState({ ...result, repeated: true }, from),
+      conversationMoveKeptState(result, from))
   })
 
   it('is gone from the entry once dismissed, so a reload or Back does not say it again; other state stays', () => {

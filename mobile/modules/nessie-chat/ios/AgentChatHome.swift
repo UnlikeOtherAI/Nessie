@@ -21,6 +21,7 @@ struct AgentChatHome: View {
   @State private var readError: String?
   @State private var suggestions: [String] = []
   @State private var starting = false
+  @State private var pendingStarter: (question: String, key: String)?
   @State private var startError: String?
   @State private var markingRead: Set<String> = []
   @State private var startWithLatest: Bool?
@@ -63,6 +64,7 @@ struct AgentChatHome: View {
     guard !starting else { return }
     starting = true
     startError = nil
+    pendingStarter = nil
     Task {
       defer { starting = false }
       do {
@@ -81,11 +83,18 @@ struct AgentChatHome: View {
     }
     starting = true
     startError = nil
+    let key = pendingStarter.flatMap { $0.question == question ? $0.key : nil } ?? UUID().uuidString
+    pendingStarter = (question, key)
     Task {
       defer { starting = false }
       do {
-        open(try await startThread(message: question, clientMessageId: UUID().uuidString))
+        let id = try await startThread(message: question, clientMessageId: key)
+        pendingStarter = nil
+        open(id)
       } catch {
+        if let failure = error as? ChatFailure, failure.status != 401, failure.refusedDefinitively {
+          pendingStarter = nil
+        }
         startError = (error as? ChatFailure)?.message ?? L("Could not start a conversation. Please try again.")
       }
     }
@@ -235,7 +244,16 @@ struct AgentChatHome: View {
 
   private var conversationList: some View {
     NessieList {
-      if let startError { NessieNotice(startError, tone: .danger) }
+      if let startError {
+        NessieNotice(startError, tone: .danger, onDismiss: {
+          self.startError = nil
+          pendingStarter = nil
+        }) {
+          if let pendingStarter {
+            NessieLink(L("Try again")) { askStarter(pendingStarter.question) }
+          }
+        }
+      }
       if let readError {
         NessieNotice(readError, tone: .danger, onDismiss: { self.readError = nil })
       }
@@ -249,7 +267,7 @@ struct AgentChatHome: View {
             NessieEmptyState(L("No conversations match your search"), icon: .search)
           }
         }
-        if trimmedQuery.isEmpty && (!list.ongoing.rows.isEmpty || !list.chats.rows.isEmpty) {
+        if split && trimmedQuery.isEmpty && (!list.ongoing.rows.isEmpty || !list.chats.rows.isEmpty) {
           NessieListSection {
             NessieSwitchRow(
               L("Start with the latest conversation"),

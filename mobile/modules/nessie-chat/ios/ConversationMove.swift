@@ -73,21 +73,25 @@ struct ConversationMove {
     return answer
   }
 
+  mutating func transportRetired() {
+    if case .pending = status { status = .failed(L("We couldn’t confirm whether the updates moved.")) }
+  }
+
   mutating func answer(_ result: ChatValue) {
     let target = result["threadId"].text
     guard result["channelId"].text == origin.channel, result["agentId"].text == origin.agent,
       result["threadId"].isUUID, target != origin.thread,
-      case .flag(let repeated) = result["repeated"], case .array(let items) = result["keptBehind"]
+      case .flag = result["repeated"], case .array(let items) = result["keptBehind"]
     else {
       status = .failed(L("We couldn’t confirm whether the updates moved."))
       return
     }
-    let kept = repeated || items.isEmpty ? nil : Kept(from: origin.thread, items: items)
+    let kept = items.isEmpty ? nil : Kept(from: origin.thread, items: items)
     status = .moved(Destination(thread: target, kept: kept))
   }
 
   mutating func fail(_ error: Error) {
-    guard let error = error as? ChatFailure, error.refusedDefinitively else {
+    guard let error = error as? ChatFailure, error.status != 401, error.refusedDefinitively else {
       status = .failed(L("We couldn’t confirm whether the updates moved."))
       return
     }

@@ -40,12 +40,12 @@ struct ConversationChrome<Content: View>: View {
   private var managedTriggers: Bool {
     guard let agent = context.agent else { return false }
     let holds = !agent["systemManaged"].yes || agent["agentKind"].text == "personal_assistant"
-    return dashboard || (context.isOrganizationAdmin && holds)
+    return !dashboard && context.isOrganizationAdmin && holds
   }
 
   private var nativeTabs: [ConversationTab] {
     var items: [ConversationTab] = []
-    if context.isDirect && context.agent != nil && isThread {
+    if context.directAgent != nil && isThread {
       items.append(ConversationTab(id: "conversations", label: L("Conversations")))
     }
     items.append(ConversationTab(id: "messages", label: L("Messages")))
@@ -97,8 +97,9 @@ struct ConversationChrome<Content: View>: View {
       let current = controller.identity().conversationContext, let direct = current.direct(controller.extras),
       let target = direct.present(section, from: path, homeOwned: homeOwned, panel: api.sections) else { return }
     if section == "triggers" {
-      guard let agent = current.directAgent, current.channel["dashboardId"].text.isEmpty,
-        access(agent).emailSetup else { return }
+      guard let agent = current.directAgent,
+        ConversationTriggerAccess(agent: agent, admin: current.isOrganizationAdmin, own: true,
+          dashboard: !current.channel["dashboardId"].text.isEmpty).emailSetup else { return }
     }
     switch target {
     case .web(let address): action("present-web", address)

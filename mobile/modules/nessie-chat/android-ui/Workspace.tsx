@@ -11,7 +11,7 @@ import { AndroidUnreadTriageScreen } from './AndroidUnreadTriageScreen'
 import { AndroidConversation } from './Conversation'
 import { composerDraftKey, readComposerDraft } from './ConversationDraft'
 import { useMoveUpdates } from './ConversationMoveNotice'
-import { chooseSection, roomSections, type RoomTab } from './conversation-sections'
+import { chooseSection, roomSections, roomTabs, type RoomTab } from './conversation-sections'
 import { ConversationTheme } from './ConversationTheme'
 import { AndroidDevWorkspace } from './dev/AndroidDevWorkspace'
 import { ChatForeground, useChatForeground } from './foreground'
@@ -102,9 +102,10 @@ function AndroidRoom(props: WorkspaceProps & RoomDirectory & { threadId?: string
 
   const published = () => roomSections(api.sections, props.address ?? api.path, Boolean(agent))
   const choices = published()
-  const tabs = choices.length ? choices.filter(choice => threadId || choice.value !== 'conversations') : [
+  const listsChats = Boolean(agent && threadId && !rootId)
+  const tabs = roomTabs(choices.length ? choices : [
     { value: 'messages', title: t('Messages') }, { value: 'files', title: t('Files') },
-  ]
+  ], listsChats, t('Conversations'))
   const [selected, setSelected] = useState<RoomTab>(tab ?? 'messages')
   useLayoutEffect(() => { setSelected(tab ?? 'messages') }, [tab])
   const available = tabs.some(choice => choice.value === selected)
@@ -118,16 +119,18 @@ function AndroidRoom(props: WorkspaceProps & RoomDirectory & { threadId?: string
   const select = (id: string) => {
     if (!visible) return
     Keyboard.dismiss()
+    if (id === 'conversations' && listsChats) { setSelected('conversations'); return }
     if (!choices.length) {
       if (id === 'files' || id === 'messages') setSelected(id)
     } else chooseSection(published(), id, setSelected, action)
   }
-  // Don't acknowledge a thread just because the initial tab list has not arrived yet.
-  const awaitingTabs = Boolean(agent && threadId && selected === 'conversations' && !choices.length)
   const home = Boolean(agent && (!threadId || section === 'conversations') && section !== 'files')
-  const transcript = Boolean(thread && section === 'messages' && !home && !awaitingTabs)
-  const activity = useConversationActivity(api, channelId, agentId, transcript)
+  const wantsMessages = Boolean(thread && section === 'messages' && !home)
+  const activity = useConversationActivity(api, channelId, agentId, wantsMessages)
   const header = useConversationRecord(api, agentId, channelId, conversation, activity.active, activity.revision)
+  // A readable id alone is not proof that this conversation belongs to the addressed DM.
+  const verified = !conversation || Boolean(header.item)
+  const transcript = verified && wantsMessages
   const move = useMoveUpdates(props, { channelId, threadId: conversation, agentId }, channel, header.item,
     activity.active && !rootId)
   const title = rootId ? t('Thread') : header.item ? conversationDisplayTitle(header.item, palette)
@@ -145,9 +148,9 @@ function AndroidRoom(props: WorkspaceProps & RoomDirectory & { threadId?: string
   const content = <>
     {starError != null && <NessieNotice tone="danger" message={t('Try again')}
       onDismiss={() => setStarError(undefined)} />}
-    {!rootId && <NessieTabStrip tabs={tabs} value={awaitingTabs ? selected : section} onChange={select} />}
-    {awaitingTabs && <NessieSpinner />}
-    {!rootId && header.item === null && <NessieErrorState layout="inline"
+    {!rootId && <NessieTabStrip tabs={tabs} value={section} onChange={select} />}
+    {wantsMessages && !verified && header.item === undefined && <NessieSpinner />}
+    {wantsMessages && !verified && header.item === null && <NessieErrorState layout="inline"
       message={t('Conversation unavailable')} onRetry={header.retry} />}
     {!rootId && move.notice}
     {agent && <View style={home ? workspaceStyles.fill : { display: 'none' }}>
@@ -155,7 +158,7 @@ function AndroidRoom(props: WorkspaceProps & RoomDirectory & { threadId?: string
         active={activity.active && home} revision={activity.revision} writable={channel.viewerCanPost !== false}
         showMessages={() => setSelected('messages')} />
     </View>}
-    {(!agent || threadId) && thread ? <View style={transcript ? workspaceStyles.fill : { display: 'none' }}>
+    {verified && (!agent || threadId) && thread ? <View style={transcript ? workspaceStyles.fill : { display: 'none' }}>
       <ChatForeground.Provider value={visible && transcript}>
         <AndroidConversation api={api} channel={channel} threadId={thread} rootId={rootId}
           palette={palette} action={action} agents={directory.agents} people={directory.people} roomTabs

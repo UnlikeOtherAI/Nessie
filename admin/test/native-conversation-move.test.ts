@@ -24,6 +24,7 @@ const native = (state: unknown, action: string) => canPresentNativeChatLocation(
 
 test('a hosted partial move carries the reason once and keeps its presenter and Back after dismissal', () => {
   const state = conversationMoveRouteState(moved, 'from')
+  assert.deepEqual(conversationMoveRouteState({ ...moved, result: { ...moved.result, repeated: true } }, 'from'), state)
   const kept = readConversationMoveKept(state, next)
   assert.equal(kept?.fromThreadId, threadId)
   assert.deepEqual(kept?.items, moved.result.keptBehind)
@@ -40,8 +41,9 @@ test('a hosted partial move carries the reason once and keeps its presenter and 
   assert.equal(ledger.entries[ledger.index - 1]?.path, source)
 })
 
-test('a complete or repeated move needs no web notice and still returns to the source', () => {
-  for (const result of [{ ...moved.result, repeated: true }, { ...moved.result, keptBehind: [] }]) {
+test('a complete move, even after a retry, needs no web notice and still returns to the source', () => {
+  for (const repeated of [true, false]) {
+    const result = { ...moved.result, repeated, keptBehind: [] }
     const state = conversationMoveRouteState({ ...moved, result }, 'from')
     assert.deepEqual(state, { interfaceChatOriginKey: 'from' })
     assert.equal(readConversationMoveKept(state, next), null)

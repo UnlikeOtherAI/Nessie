@@ -82,7 +82,7 @@ export async function readDirectory(
 }
 
 export function roomAgent(directory: Directory, channel: ChatRecord): ChatRecord | undefined {
-  if (channel.type !== 'dm' || channel.isGroupDm || !channel.id || channel.dmUserId || channel.otherUserId
+  if (channel.dashboardId || channel.type !== 'dm' || channel.isGroupDm || !channel.id || channel.dmUserId || channel.otherUserId
     || channel.viewerIsMember === false || channel.archivedAt || channel.deletedAt) return
   const kind = text(channel.systemChannelType)
   if (kind && kind !== 'personal_assistant' && kind !== 'system_agent') return

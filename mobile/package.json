@@ -15,7 +15,7 @@
     "lint": "eslint . --max-warnings 0",
     "test:ios-chat": "python3 test/native-chat/run.py",
     "test:deeplink-simulator": "node test/deeplink-simulator-harness.mjs",
-    "test": "tsx --test src/**/*.test.ts modules/nessie-chat/android-ui/*.test.ts native-admin-cache/pack-device-preview.test.mjs",
+    "test": "tsx --test src/**/*.test.ts modules/nessie-chat/android-ui/*.test.ts native-admin-cache/pack-device-preview.test.mjs test/agent-conversations/podfile.test.cjs",
     "test:custom-themes": "tsx --test src/lib/native-avatar-source.test.ts",
     "test:file-download": "tsx --test src/lib/native-file-export.test.ts src/lib/native-shell.test.ts src/lib/native-webview-script.test.ts",
     "test:e2e:connection-recovery": "node test/connection-recovery/run.mjs",

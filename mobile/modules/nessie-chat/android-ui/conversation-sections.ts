@@ -42,6 +42,15 @@ export function roomSections(panel: ReturnType<typeof sectionModel>, address: st
   })
 }
 
+/** Never fall through to reading messages while the conversation picker is loading.
+ * Native menus have no Tree children. A verified DM can open its own list locally. */
+export function roomTabs(choices: Section[], conversation: boolean, title: string) {
+  const other = choices.filter(choice => choice.value !== 'conversations')
+  if (!conversation) return other
+  const list = choices.find(choice => choice.value === 'conversations') ?? { value: 'conversations', title }
+  return [list, ...other]
+}
+
 /** Re-read the published choices on every press. Only the page can open a hosted section. */
 export function chooseSection(sections: Section[], value: string, select: (tab: RoomTab) => void,
   action: (id: string, value: string) => void) {

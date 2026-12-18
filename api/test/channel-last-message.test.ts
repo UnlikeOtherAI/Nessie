@@ -110,13 +110,14 @@ test('a room is as recent as its newest message in any thread, conversations inc
   // An agent DM whose talk is all in conversations: its General thread is
   // silent. Reading General alone called it never used, and the sidebar then
   // dropped the agent's own entry from Direct messages once its reader left.
+  let dmKey: string | null = null
   const conversationId = '00000000-0000-4000-8000-000000000009'
   const olderConversationId = '00000000-0000-4000-8000-00000000000a'
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     channel: {
       findMany: async () => [{
-        ...channelRow({ type: 'dm', label: 'Pricing Analyst', slug: null, visibility: 'private' }),
+        ...channelRow({ type: 'dm', dmKey, label: 'Pricing Analyst', slug: null, visibility: 'private' }),
         threads: [
           { agentId: null, id: threadId },
           { agentId: '00000000-0000-4000-8000-00000000000b', id: olderConversationId },
@@ -145,6 +146,11 @@ test('a room is as recent as its newest message in any thread, conversations inc
   assert.equal(dm?.defaultThreadId, threadId)
   // And the reader's own landing choice rides the same membership read.
   assert.equal(dm?.startWithLatestConversation, true)
+  assert.equal(dm?.isGroupDm, false)
+  // The directory projects only the viewer's membership even for a group.
+  dmKey = `${organizationId}:${teamId}:group:${userId}:${quietChannelId}:agents:${conversationId}`
+  const [mixed] = await listChannelsForUser(prisma, userId, organizationId, { selectedTeamId: teamId })
+  assert.equal(mixed?.isGroupDm, true)
 })
 
 // `mapChannelRecord` computes `viewerCanManage` via `canModifyChannel`, which

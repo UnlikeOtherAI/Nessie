@@ -153,7 +153,7 @@ struct AgentTriggersPanel: View {
   }
 
   @ViewBuilder private func row(_ trigger: ChatValue) -> some View {
-    let opensPage = rights.reader == .manager || rights.reader == .dmPerson
+    let opensPage = rights.opensPage(trigger)
     let open: (() -> Void)? = opensPage ? { navigate(page(trigger)) } : nil
     NessieListRow(
       title(trigger), subtitle: times(trigger), meta: state(trigger),

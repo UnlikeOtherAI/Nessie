@@ -95,8 +95,8 @@ const REFUSAL_KEYS: Record<string, string> = {
   THREAD_NOT_FOUND: 'child.move.notFound',
 }
 
-/** A 4xx the same request may yet get past: the server was busy, or the request timed out. */
-const RETRYABLE_STATUSES = new Set([408, 429])
+/** Session renewal, a timeout or a busy server can all be retried with the same key. */
+const RETRYABLE_STATUSES = new Set([401, 408, 429])
 
 /**
  * What the header says when the move did not happen. A 4xx is a refusal the
@@ -141,15 +141,14 @@ const ConversationMoveKeptSchema = z.object({
 })
 
 /**
- * The navigation state a finished move opens its conversation with: what
- * stayed, when anything did. A repeat that finds the move already made says
- * nothing; it just opens the conversation.
+ * A replay can be the first answer the client received. Hand the notice to
+ * the destination once for this press, even after a lost response.
  */
 export const conversationMoveKeptState = (
   result: Pick<MoveConversationUpdatesResult, 'keptBehind' | 'repeated' | 'threadId'>,
   from: { channelId: string; threadId: string },
 ): { [KEPT_KEY]: ConversationMoveKept } | undefined =>
-  result.repeated || result.keptBehind.length === 0 ? undefined : { [KEPT_KEY]: {
+  result.keptBehind.length === 0 ? undefined : { [KEPT_KEY]: {
     channelId: from.channelId, fromThreadId: from.threadId, items: result.keptBehind, toThreadId: result.threadId,
   } }
 
@@ -252,7 +251,7 @@ export type ConversationMoved = {
 }
 
 /** Only the hosted presenter can read the notice in this history entry. A
- * complete or repeated move can use the native transcript immediately. */
+ * complete move can use the native transcript immediately. */
 export const conversationMoveRouteState = (moved: ConversationMoved, originKey?: string) => {
   const kept = conversationMoveKeptState(moved.result, moved)
   if (!originKey) return kept

@@ -1,3 +1,4 @@
+import { definitiveChatRefusal } from './chat-http-error'
 import { isChatId, record, records, roomThreadPath, string, type ChatRecord } from './conversation-model'
 
 export type ConversationPlace = { agentId: string; channelId: string; threadId: string }
@@ -26,9 +27,8 @@ export function mayMoveConversationUpdates(channel: ChatRecord, item: ChatRecord
 }
 
 function moveFailure(error: unknown): MoveState {
-  const { code, errorCode } = record(error)
-  const status = Number(/^HTTP_(\d{3})$/.exec(string(code))?.[1])
-  return status >= 400 && status < 500 && status !== 408 && status !== 429
+  const { errorCode } = record(error)
+  return definitiveChatRefusal(error)
     ? { kind: 'refused', message: refused.get(string(errorCode)) ?? failed }
     : { kind: 'failed', message: unconfirmed }
 }
@@ -40,7 +40,7 @@ function destination(value: unknown, from: ConversationPlace): Destination {
     || !isChatId(threadId) || typeof result.repeated !== 'boolean' || !Array.isArray(result.keptBehind)) {
     throw new Error('Invalid move destination')
   }
-  const items = result.repeated ? [] : records(result.keptBehind).flatMap(item => {
+  const items = records(result.keptBehind).flatMap(item => {
     const reason = string(item.reason)
     if (reason !== 'already_there' && reason !== 'skip_when_empty') return []
     return [{ kind: string(item.kind), name: string(item.name), reason }]

@@ -5,17 +5,29 @@ import Foundation
 enum ConversationRules {
   static func agent(in room: ChatValue, roster: [ChatValue], assistant: ChatValue) -> ChatValue? {
     guard !room.id.isEmpty, room["type"].text == "dm", !room["isGroupDm"].yes,
+      room["dashboardId"].text.isEmpty,
       room["dmUserId"].text.isEmpty, room["viewerIsMember"] != .flag(false),
       room["archivedAt"] == .null, room["deletedAt"] == .null
     else { return nil }
     let personal = assistant["channel"].id == room.id
     let subject = assistant["agent"]
+    let kind = room["systemChannelType"].text
+    guard ["", "personal_assistant", "system_agent"].contains(kind),
+      kind != "personal_assistant" || personal else { return nil }
     if personal && subject.id.isEmpty { return nil }
     var candidates = roster.filter { !$0.id.isEmpty && $0.servesChannel(room.id) }
     if personal { candidates.append(subject) }
     guard Set(candidates.map(\.id)).count == 1, let agent = candidates.first, agent["deletedAt"] == .null,
       agent["agentKind"].text != "personal_assistant" || personal else { return nil }
     return personal ? subject : agent
+  }
+
+  /// Selecting a different thread in the same DM keeps the detail that opened it beneath it on iPad.
+  static func pushesThread(from: String, to: String) -> Bool {
+    let previous = ChatPath.parts(from)
+    let next = ChatPath.parts(to)
+    return previous.count == 4 && next.count == 4 && previous[0] == "channels" && next[0] == "channels"
+      && previous[1] == next[1] && previous[2] == "threads" && next[2] == "threads" && previous[3] != next[3]
   }
 
   static func sourceLabel(_ kind: String) -> String? {
@@ -129,6 +141,13 @@ struct ConversationTriggerAccess: Hashable {
     else if admin { reader = holds || !own ? .manager : nil }
     else if personal { reader = .personal }
     else { reader = own ? .dmPerson : nil }
+  }
+
+  func opensPage(_ trigger: ChatValue) -> Bool {
+    if reader == .manager || reader == .dmPerson { return true }
+    guard reader == .personal else { return false }
+    return trigger["watchState"] != .null || (trigger["type"].text == "event"
+      && trigger["config"]["events"].items == [.string("comms.email.received")])
   }
 
   static func live(_ rows: [ChatValue], thread: String) -> [ChatValue] {

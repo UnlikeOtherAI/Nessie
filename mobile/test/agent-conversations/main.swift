@@ -41,6 +41,10 @@ func identityAndTitles() {
     ConversationRules.agent(in: value, roster: roster, assistant: state)
   }
   precondition(resolve(room, [agent]) == agent)
+  precondition(resolve(room.setting("dashboardId", .string(channel)), [agent]) == nil)
+  precondition(resolve(room.setting("systemChannelType", .string("system_agent")), [agent]) == agent)
+  precondition(resolve(room.setting("systemChannelType", .string("personal_assistant")), [agent]) == nil)
+  precondition(resolve(room.setting("systemChannelType", .string("external_agent")), [agent]) == nil)
   precondition(resolve(room, [agent, otherAgent]) == nil)
   precondition(resolve(room, [personal], assistant) == personal)
   precondition(resolve(room, [], assistant) == personal)
@@ -82,6 +86,9 @@ func eligibility() {
   precondition(origin.webPath("tickets", from: path + "?message=invalid") == nil)
   precondition(origin.webPath("tickets", from: path + "?unexpected=true") == nil)
   precondition(origin.webPath("tickets", from: "/channels/" + channel + "/threads/" + destination) == nil)
+  precondition(ConversationRules.pushesThread(from: message, to: "/channels/" + channel + "/threads/" + destination))
+  precondition(!ConversationRules.pushesThread(from: path, to: path + "?tab=triggers"))
+  precondition(!ConversationRules.pushesThread(from: path, to: "/channels/other/threads/" + destination))
   precondition(ChatPath.retainedKey(message) == path)
   precondition(ChatPath.retainedKey(path + "?tab=triggers") == path)
   precondition(ChatPath.retainedKey(path + "/info?section=agents") == path + "/info?section=agents")
@@ -95,6 +102,10 @@ func eligibility() {
   precondition(access(builtIn, admin: true).reader == nil && access(builtIn, admin: true).sources)
   precondition(access(builtIn).reader == .dmPerson && access(builtIn).sources)
   precondition(access(personal).reader == .personal && access(personal).emailSetup)
+  precondition(access(personal).opensPage(.object(["watchState": .string("arrived")])))
+  precondition(access(personal).opensPage(.object(["type": .string("event"),
+    "config": .object(["events": .array([.string("comms.email.received")])])])))
+  precondition(!access(personal).opensPage(.object(["type": .string("scheduled")])))
   precondition(access(personal, admin: true).reader == .manager)
   precondition(access(agent, own: false).reader == nil && !access(agent, own: false).sources)
   precondition(!access(personal, own: false).emailSetup)
@@ -160,7 +171,8 @@ func ticketCard() {
 func moving() {
   let press = ConversationMove(origin)
   precondition(ConversationMove.press(press, eligible: origin) == nil)
-  let failures: [Error] = [URLError(.timedOut), ChatFailure(message: "", status: 408),
+  let failures: [Error] = [URLError(.timedOut), ChatFailure(message: "", status: 401),
+    ChatFailure(message: "", status: 408),
     ChatFailure(message: "", status: 429), ChatFailure(message: "", status: 503)]
   for failure in failures {
     var retry = press
@@ -168,6 +180,9 @@ func moving() {
     precondition(retry.status == .failed(L("We couldn’t confirm whether the updates moved.")))
     precondition(ConversationMove.press(retry, eligible: nil)?.requestID == press.requestID)
   }
+  var retained = press
+  retained.transportRetired()
+  precondition(ConversationMove.press(retained, eligible: nil)?.requestID == press.requestID)
   var refused = press
   refused.fail(ChatFailure(message: "server", status: 409, code: "NOTHING_TO_MOVE"))
   precondition(refused.status == .refused(L("Nothing reports into this conversation now.")))
@@ -186,6 +201,7 @@ func moving() {
   ])
   var first = press
   first.answer(response)
+  first.transportRetired()
   guard case .moved(let answer) = first.status, let kept = answer.kept else { fatalError("missing notice") }
   precondition(answer.thread == destination && kept.from == thread && kept.items == [item])
   precondition(first.destination(channel: channel, thread: thread, agent: agentID, visible: false) == nil)
@@ -193,7 +209,7 @@ func moving() {
   precondition(first.destination(channel: channel, thread: thread, agent: agentID, visible: true) == answer)
   var again = press
   again.answer(response.setting("repeated", .flag(true)))
-  precondition(again.status == .moved(.init(thread: destination, kept: nil)))
+  precondition(again.status == .moved(answer))
   again.answer(response.setting("channelId", .string("wrong")))
   guard case .failed = again.status else { fatalError("different channel accepted") }
   let store = ChatSeeds()

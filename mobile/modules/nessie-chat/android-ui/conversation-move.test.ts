@@ -46,7 +46,7 @@ test('moving needs a matching, non-General, sourced conversation of the DM agent
 test('retry through a lost response or busy server reuses one press, refusal and dismissal end it', async () => {
   let count = 0
   const keys: string[] = []
-  const errors = [new Error(), http(408), http(429), http(500), http(503), http(409, 'NOTHING_TO_MOVE'), new Error()]
+  const errors = [new Error(), http(401), http(408), http(429), http(500), http(503), http(409, 'NOTHING_TO_MOVE'), new Error()]
   const move = new ConversationMove(from, () => String(++count), async (path, body) => {
     assert.equal(path, '/api/v1/agents/threads/origin/move-updates')
     assert.equal(body.to, 'new')
@@ -54,7 +54,7 @@ test('retry through a lost response or busy server reuses one press, refusal and
     if (errors.length) throw errors.shift()
     return answer
   })
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     await move.press()
     assert.deepEqual(move.snapshot(), { kind: 'failed', message: 'We couldn’t confirm whether the updates moved.' })
   }
@@ -63,7 +63,7 @@ test('retry through a lost response or busy server reuses one press, refusal and
   await move.press()
   move.dismiss()
   await move.press()
-  assert.deepEqual(keys, ['1', '1', '1', '1', '1', '1', '2', '3'])
+  assert.deepEqual(keys, ['1', '1', '1', '1', '1', '1', '1', '2', '3'])
   assert.equal(move.snapshot().kind, 'moved')
 })
 
@@ -93,7 +93,8 @@ test('duplicate presses, covered answers, a late dismissed answer and a replay',
   const repeated = move.press()
   replies[2]({ ...answer, repeated: true })
   await repeated
-  assert.equal(move.takeSuccess(true)?.kept, undefined)
+  assert.deepEqual(move.takeSuccess(true)?.kept, { from: from.threadId, items: [item] })
+  assert.equal(move.takeSuccess(true), undefined)
 })
 
 test('a mismatched, malformed or redirected answer cannot open another room', async () => {

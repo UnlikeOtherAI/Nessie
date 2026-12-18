@@ -1,5 +1,10 @@
 import { record, string } from './conversation-model'
 
+export function definitiveChatRefusal(error: unknown) {
+  const status = Number(/^HTTP_(\d{3})$/.exec(string(record(error).code))?.[1])
+  return status >= 400 && status < 500 && ![401, 408, 429].includes(status)
+}
+
 /** Expo rejects with just code and message. Keep HTTP_<status> for callers (including renewal),
  * and unpack the JSON error's machine-readable code independently from the human message. */
 export function chatHttpError(error: unknown) {

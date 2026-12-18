@@ -187,7 +187,11 @@ extension PhoneStackHost {
       let chat = ChatScreenController(
         api: api, path: api.path, ledgerKey: route.key, titleHint: pad?.pressedTitle, palette: palette
       ) { [weak self] screen, id, value in self?.conversation(screen, id, value) }
-      if floor || screens.isEmpty {
+      let pushesThread = (screens.last as? ChatScreenController).map { source in
+        source.ledgerKey != route.key && source.api.drafts.scope == api.drafts.scope
+          && ConversationRules.pushesThread(from: source.path, to: route.address)
+      } ?? false
+      if (floor && !pushesThread) || screens.isEmpty {
         show([chat], animated: false, fade: true)
       } else if let top = screens.last as? WebScreenController, top.ledgerKey == route.key,
         samePage(top.address, route.address) {
@@ -273,7 +277,7 @@ extension PhoneStackHost {
       return
     }
     if let index = screens.lastIndex(where: {
-      ($0 as? ChatScreenController).map { $0.homeOwned && ChatPath.parts($0.path) == ChatPath.parts(path) } == true
+      ($0 as? ChatScreenController).map { $0.homeOwned && ChatPath.retainedKey($0.path) == ChatPath.retainedKey(path) } == true
     }), let existing = screens[index] as? ChatScreenController {
       if existing.path != path { existing.navigateInPlace(path) }
       if index != screens.count - 1 { show(Array(screens[...index]), animated: true) }

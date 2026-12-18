@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AppState } from 'react-native'
+import { definitiveChatRefusal } from './chat-http-error'
 import { conversationMatches } from './agent-conversations'
 import { refreshesConversations } from './conversation-activity'
 import { record, type ChatRecord } from './conversation-model'
@@ -61,15 +62,24 @@ export function useConversationRecord(api: ChatSession, agent: string, channel: 
   active: boolean, revision: number) {
   const [result, setResult] = useState<ChatRecord | null>()
   const [attempt, setAttempt] = useState(0)
+  const [unavailable, setUnavailable] = useState('')
+  const address = JSON.stringify([api.owner, agent, channel, thread])
+  const withheld = unavailable === address
   useLayoutEffect(() => {
-    if (!active || !thread) return
+    if (!active || !thread || withheld) return
     let current = true
     void api.get('/api/v1/agents/threads/' + encodeURIComponent(thread) + '/conversation').then(value => {
       const item = record(value)
-      if (current) setResult(conversationMatches(item, agent, channel, thread) ? item : null)
-    }, () => { if (current) setResult(null) })
+      if (!current) return
+      if (conversationMatches(item, agent, channel, thread)) setResult(item)
+      else { setResult(null); setUnavailable(address) }
+    }, error => {
+      if (!current) return
+      if (definitiveChatRefusal(error)) { setResult(null); setUnavailable(address) }
+      else setResult(previous => previous && conversationMatches(previous, agent, channel, thread) ? previous : null)
+    })
     return () => { current = false }
-  }, [api, agent, channel, thread, active, revision, attempt])
+  }, [api, agent, channel, thread, active, revision, attempt, address, withheld])
   const item = result && !conversationMatches(result, agent, channel, thread) ? undefined : result
-  return { item, retry: () => setAttempt(value => value + 1) }
+  return { item, retry: withheld ? undefined : () => setAttempt(value => value + 1) }
 }

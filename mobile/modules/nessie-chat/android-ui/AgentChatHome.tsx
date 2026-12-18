@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
   NessieBottomBar, NessieComposer, NessieConversationRow, NessieEmptyState, NessieList, NessieLoadMore,
   NessieNotice, NessiePageMargin, NessieSearchField, NessieSectionHeader, type NessiePagingState,
@@ -9,6 +9,8 @@ import {
 import { newMessageKey, readComposerDraft, useComposerDraft } from './ConversationDraft'
 import { byId, record, roomThreadPath, urlId, type ChatRecord, type WorkspaceProps } from './workspace-data'
 import { chatText } from './strings'
+import { definitiveChatRefusal } from './chat-http-error'
+import { getChatSession } from './session'
 import { describeError } from './useTranscript'
 
 type Entry = { key: string } & (
@@ -48,6 +50,11 @@ export function AgentChatHome({ api, palette, action, agentId, channelId, select
   const draftKey = homeDraftKey(channelId)
   const [composer, update] = useComposerDraft(api, draftKey)
   const [sendError, setSendError] = useState('')
+  const shown = useRef(false)
+  useLayoutEffect(() => {
+    shown.current = active
+    return () => { shown.current = false }
+  }, [active])
   const go = (id: string) => {
     if (id === selected) showMessages()
     else action('navigate', roomThreadPath(urlId(channelId), urlId(id)))
@@ -68,8 +75,11 @@ export function AgentChatHome({ api, palette, action, agentId, channelId, select
         throw new Error(t('Try again'))
       }
       update(draft => draft.messageKey === messageKey ? { ...draft, text: '', messageKey: '' } : draft)
-      go(byId(conversation))
+      if (shown.current && getChatSession(api.owner) === api) go(byId(conversation))
     } catch (error) {
+      if (definitiveChatRefusal(error)) {
+        update(draft => draft.messageKey === messageKey ? { ...draft, messageKey: '' } : draft)
+      }
       setSendError(describeError(error, t('Try again')))
     } finally {
       update(draft => ({ ...draft, sending: false }))

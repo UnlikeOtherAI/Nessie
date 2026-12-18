@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { messageCardPresentation } from './card-model'
 import { messageCommands, roomThreadPath } from './conversation-model'
-import { chooseSection, roomSections, sectionModel } from './conversation-sections'
+import { chooseSection, roomSections, roomTabs, sectionModel } from './conversation-sections'
 import { workspaceLocation } from './workspace-data'
 
 const channelId = '00000000-0000-4000-8000-000000000001'
@@ -30,6 +30,16 @@ test('only a single supported room tab is native, with no exact-message or reply
     const address = path + '?' + query
     assert.deepEqual(workspaceLocation(address), { kind: 'web' })
     assert.deepEqual(roomSections(model, address, true), [])
+  }
+})
+
+test('a cold Conversations link stays on the list when only Messages and Files arrive first', () => {
+  for (const limit of [0, 2, controls.length]) {
+    const choices = roomSections({ ...model, controls: controls.slice(0, limit) }, path, true)
+    const tabs = roomTabs(choices, true, 'Conversations')
+    assert.equal(tabs[0].value, 'conversations')
+    assert.equal(tabs.filter(tab => tab.value === 'conversations').length, 1)
+    assert.equal(roomTabs(choices, false, 'Conversations').some(tab => tab.value === 'conversations'), false)
   }
 })
 

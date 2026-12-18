@@ -67,7 +67,14 @@ final class ConversationController: ObservableObject {
 
   func bind(_ next: ChatAPI, path: String) {
     guard !disposed, next !== api || path != address else { return }
-    let changed = next !== api || ChatPath.pathname(address) != ChatPath.pathname(path)
+    let changed = next.drafts.scope != api.drafts.scope || ChatPath.retainedKey(address) != ChatPath.retainedKey(path)
+    if !changed, next !== api {
+      // Back can replace the transport without replacing the conversation.
+      // A retired POST might have committed. Never mint another key for it.
+      moving?.cancel()
+      moving = nil
+      move?.transportRetired()
+    }
     api = next
     address = path
     loadSerial += 1
