@@ -196,6 +196,7 @@ export const assertDashboardSourcesReadableForViewer = async (
 export const assertDashboardContentReadable = async (
   context: DashboardContext,
   dashboard: { id: string; projectId: string; organizationId: string; presentation: unknown },
+  assertSources = assertDashboardSourcesReadableForViewer,
 ): Promise<void> => {
   const widgets = await context.prisma.dashboardWidget.findMany({
     where: { dashboardId: dashboard.id, organizationId: dashboard.organizationId }, select: { sourceId: true },
@@ -206,7 +207,7 @@ export const assertDashboardContentReadable = async (
     ...widgets.map((row) => row.sourceId), ...presentation.filters.map((row) => row.sourceId),
     ...presentation.attributions.map((row) => row.sourceId),
   ])]
-  await assertDashboardSourcesReadableForViewer(context, dashboard, currentSourceIds)
+  await assertSources(context, dashboard, currentSourceIds)
   for (const id of currentSourceIds) verifiedSourceIds.add(id)
   // The permanent shared conversation retains earlier derived data even when
   // its widget is removed. Scan its entire source floor without retaining the
@@ -243,7 +244,7 @@ export const assertDashboardContentReadable = async (
       }
     }
     if (uncheckedSourceIds.size > 0) {
-      await assertDashboardSourcesReadableForViewer(context, dashboard, [...uncheckedSourceIds])
+      await assertSources(context, dashboard, [...uncheckedSourceIds])
       for (const id of uncheckedSourceIds) verifiedSourceIds.add(id)
     }
     if (versions.length < batchSize) break

@@ -92,8 +92,9 @@ dbTest(
     const target = recipient.actionContext.uoaIdentity!
     const entry = { organizationId: target.organizationId, teamId: target.teamId, label: 'Other team' }
     let destinationMembership = true
+    let destinationGuest = false
     registerBoardSharingRoutes(app, deps, async () => ({
-      entries: destinationMembership ? [entry] : [],
+      entries: destinationMembership ? [{ ...entry, ...(destinationGuest ? { standing: 'guest' as const } : {}) }] : [],
       pendingInvites: [],
     }))
     registerSharedBoardRoutes(app, deps)
@@ -108,6 +109,10 @@ dbTest(
       assert.equal((await setAccess(mode, null)).statusCode, 403)
     }
     assert.equal((await setAccess('read', null, 'not-a-membership')).statusCode, 403)
+    destinationGuest = true
+    assert.deepEqual((await app.inject({ url: settings })).json().data.teams, [])
+    assert.equal((await setAccess('read', null)).statusCode, 403)
+    destinationGuest = false
     const granted = await setAccess('read', null)
     assert.equal(granted.statusCode, 200, granted.body)
     actor = await asTeamMember(actors.source, s.sourceTeamId, 'guest')

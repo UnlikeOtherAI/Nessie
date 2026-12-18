@@ -77,7 +77,8 @@ they can access.
   the project, or share the computer with it, and agents use it for the guest too.
 - **Team-level sources stay with the team.** Board shares between teams, team-wide
   dashboard sources, and mail stay out of guest access. Dashboard sources from
-  the guest's projects still follow their own source permissions.
+  the guest's projects still follow their own source permissions. A dashboard or
+  chart discussed in a shared room also respects the room's audience.
 - **Live events on the team scope** carry ids only and say "read again". The read that
   follows is the one that is limited, so these events are not filtered for guests. An
   event that carries a title or text must go to the channel, project or user it

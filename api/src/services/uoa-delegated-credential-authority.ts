@@ -135,7 +135,8 @@ export const readDelegatedCredentialAuthority = async (
     externalOrganizationId: identity.organizationId,
   }, authorization)) {
     return { status: 'allowed', role: authorization.role, teamRoles: authorization.teamRoles ?? {},
-      tokenVersion: actorTokenVersion, identity, expiresAt: proof.expiresAt }
+      tokenVersion: actorTokenVersion, identity, expiresAt: proof.expiresAt,
+      ...(authorization.guest ? { guest: authorization.guest } : {}) }
   }
 
   // A separately approved grant can keep the connection usable within its original device deadline.

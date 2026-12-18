@@ -238,6 +238,7 @@ export const createUoaHumanAdmission = (
         clientDomain: settings.sourceDomain }, resolver)
       if (!recheck.ok) return recheck.decision
       const result: Allowed = { ...live, recheckBy }
+      if (!await guestStillSetUp(prisma, scope, result)) return { status: 'denied', interactionRequired: true }
       if (!pending.invalidated) {
         if (decisions.allowed.size >= 256) decisions.allowed.delete(decisions.allowed.keys().next().value!)
         decisions.allowed.set(key, { result: copyAllowed(result), deadline: recheckBy.getTime(),

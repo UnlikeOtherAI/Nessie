@@ -5,6 +5,8 @@ import { fixture } from './dashboard-authority-fixture.js'
 import { createDashboardSource, probeSource, setSourceCredential, updateSourceEndpoint } from '../src/services/dashboard-sources.js'
 import { resolveDashboardActor } from '../src/services/dashboard-actor.js'
 import { assertDashboardSourceReadable, canReadDashboardSourceBasis } from '../src/services/dashboard-source-access.js'
+import { assertDashboardAudienceForChannel } from '../src/services/dashboard-channel-audience.js'
+import { createDashboard } from '../src/services/dashboards.js'
 import { prepareDashboardSourceAuthority, consumeDashboardSourceAuthority } from '../src/services/dashboard-source-authority.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -25,6 +27,34 @@ databaseTest('a project guest may use project data while team sources stay priva
   assert.equal(await canReadDashboardSourceBasis(f.context, [{ scopeType: 'team', scopeId: f.team.id }]), false)
   assert.equal(await canReadDashboardSourceBasis(f.context,
     [{ scopeType: 'project', scopeId: f.project.id }]), true)
+})
+
+databaseTest('a dashboard with a team source cannot be discussed in a room shared with guests', async t => {
+  const f = await fixture()
+  let dashboardId: string | undefined
+  let guestId: string | undefined
+  t.after(async () => {
+    try {
+      if (dashboardId) await f.prisma.dashboard.delete({ where: { id: dashboardId } })
+      if (guestId) await f.prisma.user.delete({ where: { id: guestId } })
+    } finally {
+      await f.cleanup()
+    }
+  })
+  const source = await createDashboardSource(f.context, input, policy)
+  const dashboard = await createDashboard(f.context, { projectId: f.project.id, title: 'Metrics' })
+  dashboardId = dashboard.id
+  const channel = await f.prisma.channel.findUniqueOrThrow({ where: { dashboardId: dashboard.id } })
+  await f.prisma.dashboardWidget.create({ data: {
+    organizationId: f.organization.id, dashboardId: dashboard.id, sourceId: source.id, kind: 'metric', spec: {},
+  } })
+  const present = () => assertDashboardAudienceForChannel(f.context, { dashboardId: dashboard.id, channelId: channel.id })
+  await present()
+  const guest = await f.prisma.user.create({ data: { uoaSub: randomUUID() } })
+  guestId = guest.id
+  await f.prisma.guestSetup.create({ data: { teamId: f.team.id, userId: guest.id, standingId: randomUUID() } })
+  await f.prisma.projectMember.create({ data: { projectId: f.project.id, userId: guest.id } })
+  await assert.rejects(present(), { code: 'DASHBOARD_SOURCE_AUDIENCE_MISMATCH' })
 })
 
 databaseTest('zero-mirror original source consumes under locks, revokes despite healthy replacement and retains data', async t => {

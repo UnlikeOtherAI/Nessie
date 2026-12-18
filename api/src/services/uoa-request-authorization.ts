@@ -48,7 +48,7 @@ export const authorizeUoaRequest = async (
     const { guest } = current
     // A guest of the session's own team works in it as an ordinary member;
     // being a guest of some other team admits nobody here.
-    const role = mapUoaMemberRole(current.role) ?? (guest ? 'member' : null)
+    const role = guest ? 'member' : mapUoaMemberRole(current.role)
     if (!role) return { status: 'forbidden' }
     if (!guest || !identity) return { status: 'allowed', role, teamRoles: current.teamRoles,
       ...(current.teamIds ? { externalTeamIds: current.teamIds } : {}) }

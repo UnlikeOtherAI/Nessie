@@ -77,7 +77,8 @@ export const registerBoardSharingRoutes = (
           uoaReadScope: requestUoaReadOf(actor),
         })
         const teams = entries.filter(
-          (team) => team.organizationId !== identity.organizationId || team.teamId !== identity.teamId,
+          (team) => team.standing !== 'guest'
+            && (team.organizationId !== identity.organizationId || team.teamId !== identity.teamId),
         )
         const grants = await prisma.resourceShare.findMany({
           where: { boardId: params.boardId, scope: 'board', memberManaged: true, status: 'active' },
