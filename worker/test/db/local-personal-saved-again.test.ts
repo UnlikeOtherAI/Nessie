@@ -10,6 +10,7 @@ import { NESSIE_SUPPORT_REPORT_TOOL } from '@nessie/schemas'
 import { decideMemoryMerge } from '../../../packages/memory/src/consolidation-filing.js'
 import { cleanLocalMemory, seedLocalMemory, seedOtherAgentPreferences, type LocalMemoryFixture } from '../../../packages/runtime/test/explicit-personal-thought-fixture.js'
 import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
+import { authorizeContextSources, currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { MAX_STATED_PREFERENCES, recallStatedPreferences } from '../../src/run/execute/personal-preference-recall.js'
 import { retrieveRunRecall, runDelegationFacts } from '../../src/run/execute/memory.js'
@@ -110,9 +111,9 @@ const wish = async (t: Test, input: Save & With & { said: string; reading?: Read
 }
 
 /** A later turn's recall, with the receipt run setup writes for what the model is shown. */
-const told = async (t: Test, at: Place) => {
+const told = async (t: Test, at: Place, using?: BuiltinToolRuntimeContext) => {
   const { f, prisma, pool } = t
-  const context = await contextOf(t, at)
+  const context = using ?? await contextOf(t, at)
   const recalled = await retrieveRunRecall({ learnedMemory: null, prisma, searchConfig: { lexicalOnly: true, modelClient: {}, pool } } as never,
     context.runContext!, { actorContext: context.actorContext, interactive: true, messageId: at.message.id } as never, 'unrelated',
     { kind: 'local', organizationId: f.org.id, userId: f.user.id })
@@ -185,6 +186,27 @@ dbTest('told to the Personal Assistant, a changed wish takes the place of the ol
     saved: 'Ahora prefiere respuestas detalladas.' })
   assert.match(text, new RegExp(`It replaces memory ${id}, which no longer counts`))
   assert.deepEqual(await kept(t), ['Ahora prefiere respuestas detalladas.'])
+}))
+
+dbTest('a run told the wish it then replaces goes on to answer, and one told a forgotten wish does not', () => fixture(async (t) => {
+  const { f, prisma, pool } = t
+  for (const assistant of [false, true]) {
+    const shorter = await f.save(SHORTER)
+    const at = await says(t, 'mejor cn todo el detalle')
+    const context = await contextOf(t, at, { assistant })
+    assert.ok((await told(t, at, context)).includes(SHORTER))
+    // What a run does before every model call: each source it read has to be readable still.
+    const asksTheModelAgain = () => authorizeContextSources({ prisma, searchConfig: { lexicalOnly: true, modelClient: {}, pool } } as never,
+      { actorContext: context.actorContext, interactive: true, messageId: at.message.id } as never, context.runContext!,
+      [currentContextSourceReceipt(context.runContext!)])
+    await asksTheModelAgain()
+    assert.match(await saves(context, { saved: `Todo el detalle, ${assistant}.`, replaces: shorter.id }), /It replaces memory/)
+    await asksTheModelAgain()
+    const { metadata } = await prisma.thought.findUniqueOrThrow({ where: { id: shorter.id } })
+    await prisma.thought.update({ where: { id: shorter.id },
+      data: { metadata: { ...metadata as Record<string, string>, remember_admission: 'forgotten' } } })
+    await assert.rejects(asksTheModelAgain(), /withdrawn/)
+  }
 }))
 
 dbTest('what the person did not say, and an exception, take no held wish away', () => fixture(async (t) => {

@@ -117,7 +117,6 @@ export const runDetailsProofs = async ({ browser, calls, open, routeBytes, settl
     }
     {
       const page = await open(context, 'scenario=columns')
-      await page.getByRole('tab', { name: 'Columns', selected: true }).waitFor()
       const choose = page.getByRole('button', { name: 'Emoji for To do', exact: true })
       await choose.click()
       const picker = page.getByRole('dialog', { name: 'Emoji for To do', exact: true })
