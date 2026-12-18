@@ -1,7 +1,15 @@
 package works.nessie.chat
 
 import android.text.Html
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -244,7 +252,20 @@ private fun NewsletterPreview(
             NewsletterBlockPreview(document.rows("content"))
         }
         html == null -> NessieSpinner(label = session.copy("Loading…"))
-        else -> MailReading(session, html, allowNavigation = false)
+        else -> BoxWithConstraints(Modifier.fillMaxWidth()) {
+            var phone by remember(campaign.id) { mutableStateOf<Boolean?>(null) }
+            val narrow = phone ?: (maxWidth < 600.dp)
+            Column {
+                NessieSegmentedControl(newsletterCopy(session, "preview.widthLabel"), narrow, { phone = it },
+                    listOf(NessieOption(true, newsletterCopy(session, "preview.width.phone")),
+                        NessieOption(false, newsletterCopy(session, "preview.width.desktop"))))
+                key(narrow) {
+                    Column(Modifier.horizontalScroll(rememberScrollState()).width(if (narrow) 360.dp else 640.dp)) {
+                        MailReading(session, html, allowNavigation = false)
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -76,14 +76,7 @@ internal fun ClientsAccountWidget(session: PageSession, endpoint: JSONObject, ac
             })
         }
         PageButton(label("web.preview.title")) { preview = !preview }
-        if (preview) {
-            NessiePageHeader(appearance.text("title"), subtitle = appearance.text("welcome"))
-            PageNote(appearance.text("label"))
-            for (field in listOf("name", "email")) if (intake.text(field) != "off") {
-                PageNote(label("web.intake.$field"))
-            }
-            if (intake.obj("consent").optBoolean("required")) PageNote(intake.obj("consent").text("text"))
-        }
+        if (preview) WidgetPreview(session, appearance, intake)
     }
     ClientsAccountWidgetLanguages(session, appearance.obj("localization"), actions) { appearance("localization", it) }
     NessieSection(title = label("web.intake.title")) {

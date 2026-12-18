@@ -188,9 +188,5 @@ private fun FormEditor(session: PageSession, path: String, form: JSONObject, sig
     FormFields(session, form, signup, support.properties, actions, patch)
     var preview by remember(path) { mutableStateOf(false) }
     PageButton(formsCopy(session, "preview.title")) { preview = !preview }
-    if (preview) {
-        NessiePageHeader(form.text("title"), subtitle = form.text("description"))
-        for (field in form.rows("fields")) PageNote(field.text("label"))
-        PageNote(form.text("buttonLabel"))
-    }
+    if (preview) FormPublication(session, form, signup, actions, previewOnly = true)
 }

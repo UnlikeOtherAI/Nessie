@@ -12,7 +12,9 @@ import org.json.JSONObject
 import works.nessie.ui.*
 
 @Composable
-internal fun FormPublication(session: PageSession, form: JSONObject, signup: Boolean, actions: PageActions) {
+internal fun FormPublication(
+    session: PageSession, form: JSONObject, signup: Boolean, actions: PageActions, previewOnly: Boolean = false,
+) {
     val apiOrigin = Uri.parse(session.route.origin)
     val id = segment(form.id)
     if (apiOrigin.scheme !in listOf("http", "https") || apiOrigin.host.isNullOrEmpty() ||
@@ -49,7 +51,13 @@ internal fun FormPublication(session: PageSession, form: JSONObject, signup: Boo
             JSONObject().put("api", base).put("admin", adminBase)) as JSONObject
     }
     if (rendered.failed) NessieErrorState(formsCopy(session, "loadFailedOne"), onRetry = actions::refresh)
+    if (rendered.loading && rendered.value == null) NessieSpinner(label = session.copy("Loading…"))
     val result = rendered.value ?: return
+    if (previewOnly) {
+        if (result.text("preview").isBlank()) NessieErrorState(formsCopy(session, "loadFailedOne"))
+        else key(form.toString()) { FormPreview(session, form) }
+        return
+    }
     val hosted = result.text("pageURL")
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalContext.current.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
