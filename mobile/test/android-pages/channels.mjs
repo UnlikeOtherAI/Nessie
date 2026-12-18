@@ -29,6 +29,10 @@ export function androidChannels() {
     if (pathname === api + '/channels/inbox/unread' || pathname === api + '/personal-assistant') return result({})
     if (pathname === api + '/favorites' || pathname === api + '/channels/locked') return result([])
     if (pathname === '/api/v1/tasks/threads/' + thread + '/ticket-work') {
+      if (searchParams.has('channelId') && searchParams.get('channelId') !== room) {
+        void route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
+        return true
+      }
       if (process.env.ANDROID_TICKET_GATE === 'denied') return result({ viewerCanPost: false, taskTitle: 'Final proof',
         taskId: 'b0f35910-8621-4255-ab9a-77f98a517785', projectId: room, messageOutcome: 'wakes' })
       return result(null)

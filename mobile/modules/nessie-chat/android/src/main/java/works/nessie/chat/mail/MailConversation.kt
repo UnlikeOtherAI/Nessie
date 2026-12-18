@@ -336,8 +336,12 @@ internal fun MailCompose(
     MailRecipientField(session, "To", to, enabled) { to = it }
     MailRecipientField(session, "Cc", cc, enabled) { cc = it }
     MailRecipientField(session, "Bcc", bcc, enabled) { bcc = it }
-    NessieTextField(subject, { subject = it }, session.mail("compose.subject"), enabled = enabled, maxLength = 500)
-    NessieTextArea(body, { body = it }, session.mail("compose.message"), enabled = enabled)
+    NessiePageMargin {
+        NessieTextField(subject, { subject = it }, session.mail("compose.subject"), enabled = enabled, maxLength = 500)
+    }
+    NessiePageMargin {
+        NessieTextArea(body, { body = it }, session.mail("compose.message"), enabled = enabled)
+    }
     val call by AgentCalls.current.collectAsState()
     if (enabled) {
         if (call == null) ChatDictationAction(session) { body = listOf(body, it).filter(String::isNotBlank).joinToString(" ") }

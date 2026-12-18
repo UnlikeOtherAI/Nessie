@@ -106,9 +106,10 @@ private class ExampleTeam(private val clients: ExampleClients, private val ticke
             "/api/v1/identity/users", "/api/v1/messaging/channels/room/members" ->
                 """[{"id":"me","displayName":"Jamie"},{"id":"alex","displayName":"Alex Morgan"}]"""
             "/api/v1/agents/threads/proof/conversation" -> throw PageFailure("HTTP_404")
-            "/api/v1/tasks/threads/proof/ticket-work" -> when (ticketGate) {
-                "unavailable" -> throw PageFailure("HTTP_503")
-                "readOnly" -> """{"taskId":"print","projectId":"studio","taskTitle":"Final proof","viewerCanPost":false,"messageOutcome":"wakes"}"""
+            "/api/v1/tasks/threads/proof/ticket-work" -> when {
+                android.net.Uri.parse(path).getQueryParameter("channelId") != "room" || ticketGate == "mismatch" -> throw PageFailure("HTTP_404")
+                ticketGate == "unavailable" -> throw PageFailure("HTTP_503")
+                ticketGate == "readOnly" -> """{"taskId":"print","projectId":"studio","taskTitle":"Final proof","viewerCanPost":false,"messageOutcome":"wakes"}"""
                 else -> "null"
             }
             "/api/v1/messaging/personal-assistant",

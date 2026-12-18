@@ -88,21 +88,36 @@ internal fun ConversationPage(session: PageSession) {
     val agentHome = address.thread.isEmpty() && agent != null && session.route.highlightMessageId.isEmpty() &&
         session.uri.getQueryParameter("message").isNullOrEmpty() && session.uri.getQueryParameter("messageId").isNullOrEmpty()
     val organisationRevision = conversationOrganisationRevision(session, route.channel, agent != null)
+    // Conversation metadata can be withheld even when a room is readable.
+    // Only a successful, explicit null ticket gate denotes an ordinary thread.
+    val ticket = readPage(Triple(route.channel, route.thread, agentHome), actions.version + organisationRevision) {
+        if (route.thread.isEmpty() || agentHome) JSONObject()
+        else {
+            val path = conversationQuery("/api/v1/tasks/threads/${segment(route.thread)}/ticket-work",
+                "channelId" to route.channel)
+            val data = session.page(path).get("data")
+            if (data === JSONObject.NULL) JSONObject()
+            else (data as JSONObject).also { require(it.get("viewerCanPost") is Boolean) }
+        }
+    }
+    // The server checks the room/thread pair even if this person can read
+    // both rooms. Do not start a transcript, run streams or acknowledge a
+    // message while resolving a deep link to a named thread.
+    if (address.thread.isNotEmpty() && (ticket.value == null || ticket.failed || channel?.id != address.channel)) {
+        NessieScreen(topBar = { NessieTopBar(copy("Messages"), leading = NessieBarLeading.Back {
+            session.emit("back")
+        }) }) {
+            if ((ticket.loading || detail.loading) && !ticket.failed && !detail.failed)
+                NessieSpinner(label = copy("Loading…"))
+            else NessieErrorState(copy("Conversation unavailable"), onRetry = actions::refresh)
+        }
+        return
+    }
     val record = readPage(Triple(route.thread, route.channel, agent?.id), actions.version + organisationRevision) {
         if (address.thread.isEmpty() || agent == null) JSONObject()
         else session.get("/api/v1/agents/threads/${segment(route.thread)}/conversation")
     }
     val project = record.value?.obj("source")?.text("projectId").orEmpty()
-    // Conversation metadata can be withheld even when a room is readable.
-    // Only a successful, explicit null ticket gate denotes an ordinary thread.
-    val ticket = readPage(route.thread to agentHome, actions.version + organisationRevision) {
-        if (route.thread.isEmpty() || agentHome) JSONObject()
-        else {
-            val data = session.page("/api/v1/tasks/threads/${segment(route.thread)}/ticket-work").get("data")
-            if (data === JSONObject.NULL) JSONObject()
-            else (data as JSONObject).also { require(it.get("viewerCanPost") is Boolean) }
-        }
-    }
     val ticketWork = ticket.value?.takeIf { it.has("viewerCanPost") }
     val canWrite = !ticket.loading && !ticket.failed && ticket.value != null &&
         ticketWork?.optBoolean("viewerCanPost") != false &&
@@ -244,5 +259,5 @@ internal fun ConversationPage(session: PageSession) {
             }
         }
     }
-    if (research && canWrite && channel != null) ConversationResearch(session, route, draft.text, { research = false }, actions)
+    if (research && canWrite) ConversationResearch(session, route, draft.text, { research = false }, actions)
 }

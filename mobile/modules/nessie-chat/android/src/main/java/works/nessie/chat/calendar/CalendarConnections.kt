@@ -41,7 +41,7 @@ internal fun CalendarConnections(
     }
 
     NessieSection(title = t("yours.title")) {
-        if (providers.failed) NessieErrorState(t("tryAgain"), onRetry = actions::refresh)
+        if (providers.failed) NessieErrorState(session.copy("Something went wrong"), onRetry = actions::refresh)
         accounts.forEach { account ->
             val label = account.text("account")
             if (label.isNotEmpty()) NessieListRow(label, onClick = { focus(account.id) })

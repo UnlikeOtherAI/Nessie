@@ -133,8 +133,10 @@ internal fun MailRecipientField(session: PageSession, label: String, value: Stri
     val t = session.copy
     val input = value.substringAfterLast(',').substringAfterLast(';').trim()
     var editing by remember { mutableStateOf(false) }
-    NessieFormField(t(label)) {
-        NessieTextField(value, { editing = true; change(it) }, t("Add recipient"), enabled = enabled)
+    NessiePageMargin {
+        NessieFormField(t(label)) {
+            NessieTextField(value, { editing = true; change(it) }, t("Add recipient"), enabled = enabled)
+        }
     }
     if (!editing || !enabled || input.length < 2 || input.length > 200) return
     val suggestions = readPage(input, 0) {

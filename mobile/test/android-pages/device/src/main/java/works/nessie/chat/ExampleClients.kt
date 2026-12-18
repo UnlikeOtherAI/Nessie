@@ -82,6 +82,7 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
         }
         "/api/v1/comms/outreach/templates" -> """{"templates":[{"name":"Follow up","defaultLanguage":"en",
             "variants":[{"channel":"email","language":"en","revision":1,"body":"Hi {{first_name}}, your order {{order_id}} is ready."}]}]}"""
+        "/api/v1/comms/providers" -> """{"providers":[{"provider":"google","available":true}]}"""
         "/api/v1/comms/calendars", "/api/v1/workflows/settings/scoped" -> "{}"
         "/api/v1/comms/calendar/team-week" -> {
             val start = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 14); set(Calendar.MINUTE, 0) }

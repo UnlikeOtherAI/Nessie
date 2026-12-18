@@ -59,7 +59,7 @@ internal fun CalendarPage(session: PageSession) {
 
     fun change(vararg changes: Pair<String, String?>) = session.open(clientsQuery("/calendar", query + changes))
 
-    ClientsNativeScreen(session, session.cal("title"), actions, read, session.cal("tryAgain")) {
+    ClientsNativeScreen(session, session.cal("title"), actions, read, session.copy("Something went wrong")) {
         val edit = draft
         val event = detail
         when {
@@ -77,12 +77,16 @@ internal fun CalendarPage(session: PageSession) {
                 PageButton(session.cal("nessie.cancel")) { detail = null }
             }
             else -> {
-                NessieSegmentedControl(session.cal("view.label"), week,
-                    { selected -> change("view" to if (selected) "week" else null) },
-                    listOf(NessieOption(false, session.cal("view.day")), NessieOption(true, session.cal("view.week"))))
-                NessieDateField(session.cal("view.label"), day.time, {
-                    change("day" to dayFormat().format(it))
-                }, locale = session.copy.locale)
+                NessiePageMargin {
+                    NessieSegmentedControl(session.cal("view.label"), week,
+                        { selected -> change("view" to if (selected) "week" else null) },
+                        listOf(NessieOption(false, session.cal("view.day")), NessieOption(true, session.cal("view.week"))))
+                }
+                NessiePageMargin {
+                    NessieDateField(session.copy("Date"), day.time, {
+                        change("day" to dayFormat().format(it))
+                    }, locale = session.copy.locale)
+                }
                 NessieChipStrip {
                     NessieChip(session.cal(if (week) "previousWeek" else "previousDay"),
                         onClick = { change("day" to dayFormat().format(day.shiftDays(-count).time)) })
@@ -90,11 +94,14 @@ internal fun CalendarPage(session: PageSession) {
                     NessieChip(session.cal(if (week) "nextWeek" else "nextDay"),
                         onClick = { change("day" to dayFormat().format(day.shiftDays(count).time)) })
                 }
-                NessieMenu(listOf(listOf(30, 60, 120).map { length ->
-                    NessieMenuItem(session.cal("freeTime.minutes.$length"), isSelected = length == minutes) {
-                        change("length" to length.toString().takeUnless { length == 60 })
+                NessiePageMargin {
+                    val length = session.cal("freeTime.length")
+                    NessieFormField(length) {
+                        NessieSelect(length, minutes, { selected ->
+                            change("length" to selected.toString().takeUnless { selected == 60 })
+                        }, listOf(30, 60, 120).map { NessieOption(it, session.cal("freeTime.minutes.$it")) })
                     }
-                }), session.cal("freeTime.length")) { PageNote(session.cal("freeTime.minutes.$minutes")) }
+                }
                 PageButton(session.cal("schedule.open")) {
                     draft = AndroidCalendarDraft(null, day.time, start = slots.firstOrNull()?.start)
                 }
@@ -176,17 +183,29 @@ private fun CalendarEditor(
         }
         val meeting = draft.calendar == null
         val enabled = actions.busy == null
-        NessieTextField(title, { title = it }, session.cal("nessie.event.title"), enabled = enabled)
+        NessiePageMargin {
+            NessieTextField(title, { title = it }, session.cal("nessie.event.title"), enabled = enabled)
+        }
         val dateMode = if (allDay) NessieDateMode.Date else NessieDateMode.DateTime
-        NessieDateField(session.cal("nessie.event.start"), from, { if (enabled) from = it },
-            mode = dateMode, locale = session.copy.locale)
-        NessieDateField(session.cal("nessie.event.end"), until, { if (enabled) until = it },
-            mode = dateMode, locale = session.copy.locale)
-        NessieTextField(location, { location = it }, session.cal("nessie.event.place"), enabled = enabled)
+        NessiePageMargin {
+            NessieDateField(session.cal("nessie.event.start"), from, { if (enabled) from = it },
+                mode = dateMode, locale = session.copy.locale)
+        }
+        NessiePageMargin {
+            NessieDateField(session.cal("nessie.event.end"), until, { if (enabled) until = it },
+                mode = dateMode, locale = session.copy.locale)
+        }
+        NessiePageMargin {
+            NessieTextField(location, { location = it }, session.cal("nessie.event.place"), enabled = enabled)
+        }
         if (meeting) {
-            NessieTextField(guests, { guests = it }, session.cal("schedule.guests"), enabled = enabled)
+            NessiePageMargin {
+                NessieTextField(guests, { guests = it }, session.cal("schedule.guests"), enabled = enabled)
+            }
         } else {
-            NessieTextArea(notes, { notes = it }, session.cal("nessie.event.notes"), enabled = enabled)
+            NessiePageMargin {
+                NessieTextArea(notes, { notes = it }, session.cal("nessie.event.notes"), enabled = enabled)
+            }
             NessieListRow(session.cal("nessie.event.allDay"), isSelected = allDay, onClick = { if (enabled) allDay = !allDay })
             if (draft.calendar?.text("kind") != "person") {
                 NessieListRow(session.cal("nessie.event.away"), isSelected = away, onClick = {
@@ -260,7 +279,9 @@ private fun CalendarManagement(
             }
         }
         rename?.let { row ->
-            NessieTextField(replacement, { replacement = it }, session.cal("nessie.name"))
+            NessiePageMargin {
+                NessieTextField(replacement, { replacement = it }, session.cal("nessie.name"))
+            }
             PageButton(session.cal("nessie.save"), replacement.trim().length in 1..80 && actions.busy == null) {
                 actions.submit("rename", session.cal("tryAgain")) {
                     session.exchange("$CALENDARS/${segment(row.id)}", "PATCH", JSONObject().put("name", replacement.trim()))
@@ -289,8 +310,10 @@ private fun CalendarManagement(
                 }
             }
         }
-        NessieTextField(name, { name = it }, session.cal("nessie.name"))
-        if (projects.failed) NessieErrorState(session.cal("tryAgain"), onRetry = actions::refresh)
+        NessiePageMargin {
+            NessieTextField(name, { name = it }, session.cal("nessie.name"))
+        }
+        if (projects.failed) NessieErrorState(session.copy("Something went wrong"), onRetry = actions::refresh)
         val available = projects.value.orEmpty()
         if (available.isNotEmpty()) {
             val selected = available.firstOrNull { it.id == project }
