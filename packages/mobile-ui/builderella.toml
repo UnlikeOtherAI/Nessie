@@ -5,7 +5,7 @@
 name = "nessie"
 
 [capture]
-exclude = ["node_modules/", "expo-gallery/node_modules/", "expo-gallery/.expo/", "ios/.artifacts/", "ios/GalleryApp/NessieGalleryApp.xcodeproj/", ".artifacts/"]
+exclude = ["node_modules/", "expo-gallery/node_modules/", "expo-gallery/.expo/", "ios/.artifacts/", "ios/GalleryApp/NessieGalleryApp.xcodeproj/", ".artifacts/", "android/.gradle/", "android/build/", "android/nessie-ui/build/", "android/local.properties"]
 
 [defaults]
 retry = "pure"
@@ -79,3 +79,14 @@ run = "npm install --prefix expo-gallery --no-audit --no-fund --no-package-lock"
 name = "bundle"
 needs = ["install"]
 run = "npm --prefix expo-gallery run bundle:android"
+
+# The Jetpack Compose half, for native Android screens. It needs an Android SDK and a JDK, which
+# the fleet has on Linux.
+[recipes.compose]
+description = "Compiles NessieUI for Jetpack Compose with warnings as errors"
+hosts = ["linux"]
+requires = ["android-sdk", "jdk>=17"]
+cpu = 4
+memory = "6GiB"
+timeout = "30m"
+run = ["/bin/bash", "android/scripts/verify.sh"]

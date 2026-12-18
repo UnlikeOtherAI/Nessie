@@ -1,0 +1,6 @@
+// The native Android half of the mobile design system, as a Gradle project of its own.
+// A host app does not use this file: it includes the library module by path (see ../README.md).
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+rootProject.name = 'NessieUI'
+include ':nessie-ui'

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
-// Turns tokens/tokens.json and tokens/icons.json into the Swift and TypeScript
-// sources both renderers read. `--write` updates the files; `--check` (the
-// default) fails when a file on disk is not what the JSON says.
+// Turns tokens/tokens.json and tokens/icons.json into the Swift, Kotlin and
+// TypeScript sources the three renderers read. `--write` updates the files;
+// `--check` (the default) fails when a file on disk is not what the JSON says.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -194,9 +194,108 @@ function tsIcons(icons) {
   return lines.join('\n');
 }
 
+const pascal = (name) => name[0].toUpperCase() + name.slice(1);
+const kotlinFloat = (value) => `${number(value)}f`;
+const kotlinColor = (css) => {
+  const { r, g, b, a } = parseColor(css);
+  const hex = [Math.round(a * 255), r, g, b].map((part) => part.toString(16).padStart(2, '0')).join('');
+  return `Color(0x${hex.toUpperCase()})`;
+};
+const kotlinHeader = (source, imports) =>
+  [header(source), '@file:Suppress("MagicNumber", "LongParameterList", "MaxLineLength")', '',
+    'package works.nessie.ui', '', ...imports.map((name) => `import ${name}`), ''];
+
+function kotlinTokens(tokens) {
+  const lines = kotlinHeader('tokens/tokens.json', [
+    'androidx.compose.animation.core.CubicBezierEasing', 'androidx.compose.runtime.Immutable',
+    'androidx.compose.ui.graphics.Color', 'androidx.compose.ui.text.font.FontWeight',
+    'androidx.compose.ui.unit.Dp', 'androidx.compose.ui.unit.dp',
+  ]);
+  const dpObject = (name, comment, entries) => {
+    lines.push(`/** ${comment} */`, `object ${name} {`);
+    for (const [key, value] of entries) lines.push(`    val ${key}: Dp = ${value}.dp`);
+    lines.push('}', '');
+  };
+  dpObject('NessieSpace', 'The spacing scale. Padding and gaps use these and nothing else.',
+    Object.entries(tokens.space));
+  dpObject('NessieRadius', 'Corner radii. `full` draws a capsule.', Object.entries(tokens.radius));
+  dpObject('NessieSize', 'Fixed measurements: touch targets, control heights, icons and avatars.',
+    Object.entries(tokens.size).map(([key, value]) => [key, platformValue(value, 'android')]));
+
+  lines.push('/** Opacities for states that dim what is already drawn. */', 'object NessieOpacity {');
+  for (const [key, value] of Object.entries(tokens.opacity)) {
+    lines.push(`    const val ${key}: Float = ${kotlinFloat(value)}`);
+  }
+  lines.push('}', '', '/** Durations in milliseconds and the one curve every transition uses. */',
+    'object NessieMotion {');
+  for (const key of ['fast', 'base', 'slow']) lines.push(`    const val ${key}: Int = ${tokens.motion[key]}`);
+  lines.push(`    val easing = CubicBezierEasing(${tokens.motion.easing.map(kotlinFloat).join(', ')})`, '}', '');
+
+  lines.push('/** A shadow step. Flat surfaces use none; only things that float take one. */',
+    'enum class NessieElevation(val dp: Dp) {');
+  const steps = Object.entries(tokens.elevation);
+  steps.forEach(([key, value], at) => {
+    lines.push(`    ${pascal(key)}(${value.android}.dp)${at === steps.length - 1 ? '' : ','}`);
+  });
+  lines.push('}', '');
+
+  const styles = Object.entries(tokens.type);
+  lines.push("/** The type roles. Sizes are in sp, so each follows the reader's text size. */",
+    'enum class NessieTextRole(val size: Int, val lineHeight: Int, val weight: FontWeight, val monospace: Boolean) {');
+  styles.forEach(([key, value], at) => {
+    const { size, lineHeight, weight, family } = value.android;
+    const args = `${size}, ${lineHeight}, FontWeight.W${weight}, ${family === 'monospace'}`;
+    lines.push(`    ${pascal(key)}(${args})${at === styles.length - 1 ? '' : ','}`);
+  });
+  lines.push('}', '');
+
+  const roles = tokens.roles;
+  lines.push('/** One colour a palette holds. */', 'enum class NessieColorRole {');
+  lines.push(`    ${roles.map(pascal).join(',\n    ')}`, '}', '',
+    '/** The colours of one scope: the work surface, the menus, or the bars. */', '@Immutable',
+    'data class NessiePalette(',
+    '    /** Whether system controls drawn on this palette should take their dark form. */',
+    '    val isDark: Boolean,');
+  for (const role of roles) lines.push(`    val ${role}: Color,`);
+  lines.push(') {', '    operator fun get(role: NessieColorRole): Color = when (role) {');
+  for (const role of roles) lines.push(`        NessieColorRole.${pascal(role)} -> ${role}`);
+  lines.push('    }', '}', '',
+    '/** The colours of the three scopes: the work surface, the menus and the bars. */', '@Immutable',
+    'data class NessieThemeSpec(val content: NessiePalette, val navigation: NessiePalette, val bar: NessiePalette)',
+    '', '/** The built-in themes, for previews and for hosts with no theme of their own. */',
+    'object NessieThemes {');
+  for (const [themeName, theme] of Object.entries(tokens.themes)) {
+    lines.push(`    val ${themeName} = NessieThemeSpec(`);
+    for (const [scope, palette] of Object.entries(theme)) {
+      lines.push(`        ${scope} = NessiePalette(`, `            isDark = ${palette.scheme === 'dark'},`);
+      for (const role of roles) lines.push(`            ${role} = ${kotlinColor(palette[role])},`);
+      lines.push('        ),');
+    }
+    lines.push('    )');
+  }
+  lines.push('}', '');
+  return lines.join('\n');
+}
+
+function kotlinIcons(icons) {
+  const names = Object.keys(icons);
+  const lines = [...kotlinHeader('tokens/icons.json', []).slice(0, -1),
+    '/**', ' * Every icon a component or a screen may draw, named for what it means.',
+    ' * `glyph` is its place in the Material Icons font the library carries.', ' */',
+    'enum class NessieIconName(internal val glyph: Int) {'];
+  names.forEach((name, at) => {
+    lines.push(`    ${pascal(name)}(0x${icons[name].codepoint})${at === names.length - 1 ? '' : ','}`);
+  });
+  lines.push('}', '');
+  return lines.join('\n');
+}
+
 export function generate() {
   const tokens = read('tokens/tokens.json');
   const icons = read('tokens/icons.json');
+  for (const [name, icon] of Object.entries(icons)) {
+    if (!/^[0-9a-f]{4,5}$/.test(icon.codepoint ?? '')) throw new Error(`icons.${name}: no Material codepoint`);
+  }
   for (const [themeName, theme] of Object.entries(tokens.themes)) {
     for (const [scope, palette] of Object.entries(theme)) {
       const missing = tokens.roles.filter((role) => !(role in palette));
@@ -209,6 +308,8 @@ export function generate() {
   return {
     'ios/Sources/NessieUI/Foundations/Tokens.generated.swift': swiftTokens(tokens),
     'ios/Sources/NessieUI/Foundations/Icons.generated.swift': swiftIcons(icons),
+    'android/nessie-ui/src/main/kotlin/works/nessie/ui/Tokens.generated.kt': kotlinTokens(tokens),
+    'android/nessie-ui/src/main/kotlin/works/nessie/ui/Icons.generated.kt': kotlinIcons(icons),
     'src/theme/tokens.generated.ts': tsTokens(tokens),
     'src/theme/icons.generated.ts': tsIcons(icons),
   };

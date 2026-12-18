@@ -1,0 +1,48 @@
+// NessieUI for Jetpack Compose: package `works.nessie.ui`.
+//
+// The module builds inside this folder's own Gradle project and inside a host app that includes it
+// by path. It brings the Compose compiler plugin itself, at the host's Kotlin version, because a
+// React Native host has the Android and Kotlin plugins on its classpath but not that one.
+buildscript {
+    def kotlinVersion = rootProject.ext.has('kotlinVersion') ? rootProject.ext.kotlinVersion : '2.1.20'
+    repositories { google(); mavenCentral() }
+    dependencies {
+        classpath "org.jetbrains.kotlin:compose-compiler-gradle-plugin:${kotlinVersion}"
+    }
+}
+
+apply plugin: 'com.android.library'
+apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+def hostValue = { String name, Object fallback -> rootProject.ext.has(name) ? rootProject.ext.get(name) : fallback }
+// Warnings fail the library's own check. A host builds it with its own Compose versions, where a
+// new deprecation must not stop the app from building.
+def standalone = rootProject.name == 'NessieUI'
+
+android {
+    namespace 'works.nessie.ui'
+    compileSdk hostValue('compileSdkVersion', 36)
+    defaultConfig { minSdk hostValue('minSdkVersion', 24) }
+    buildFeatures { compose true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        allWarningsAsErrors = standalone
+    }
+}
+
+dependencies {
+    // The host's Compose versions. Material 3 supplies sheets, menus, switches and pull to refresh;
+    // every colour, size and type style comes from the Nessie tokens.
+    api platform('androidx.compose:compose-bom:2025.09.01')
+    api 'androidx.compose.ui:ui'
+    api 'androidx.compose.foundation:foundation'
+    api 'androidx.compose.material3:material3'
+}
