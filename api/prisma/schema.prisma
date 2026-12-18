@@ -1421,6 +1421,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  conversationStartReceipts AgentConversationStartReceipt[]
   conversationMoveReceipts AgentConversationMoveReceipt[]
   projectSetupReferences ProjectSetupReference[]
   reviewedT3LaunchGrants T3PairedLaunchGrant[]
@@ -3243,6 +3244,7 @@ model TeamSectionRule {
 }
 
 model Team {
+  conversationStartReceipts AgentConversationStartReceipt[]
   devT3LaunchRoutes DevT3LaunchRoute[]
   projectGuestInvitations ProjectGuestInvitation[]
   guestSetups GuestSetup[]
@@ -3567,6 +3569,7 @@ model Thread {
   triggerReports             AgentTrigger[]              @relation("TriggerReportThread")
   triggerDeliveryRuns        AgentTriggerDelivery[]      @relation("TriggerDeliveryRunThread")
   conversationBindings       AgentConversationBinding[]
+  conversationStartReceipt   AgentConversationStartReceipt?
   conversationMoveReceipts   AgentConversationMoveReceipt[]
   productIntegrationRuns     ProductIntegrationRun[]
   pushSurfacePresences       UserPushSurfacePresence[]
@@ -4607,6 +4610,7 @@ model Favorite {
 }
 
 model Agent {
+  conversationStartReceipts AgentConversationStartReceipt[]
   conversationMoveReceipts AgentConversationMoveReceipt[]
   conversationBindings AgentConversationBinding[]
   projectSetupReferences ProjectSetupReference[]
@@ -6500,6 +6504,29 @@ model AgentConversationBinding {
   @@index([projectId])
   @@index([workflowInstallationId])
   @@map("agent_conversation_bindings")
+}
+
+/// A person's keyed opener reserves one thread before the message is sent.
+/// Keep the original room id as a fact of the request. Deleting the room
+/// deletes its thread and clears threadId, leaving the key spent.
+model AgentConversationStartReceipt {
+  userId          String   @map("user_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  agentId         String   @map("agent_id") @db.Uuid
+  clientMessageId String   @map("client_message_id")
+  inputHash       String   @map("input_hash") @db.Char(64)
+  channelId       String   @map("channel_id") @db.Uuid
+  threadId        String?  @unique @map("thread_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  agent           Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  thread          Thread?  @relation(fields: [threadId], references: [id], onDelete: SetNull)
+
+  @@id([userId, teamId, agentId, clientMessageId])
+  @@index([teamId])
+  @@index([agentId])
+  @@map("agent_conversation_start_receipts")
 }
 
 /// A keyed move's receipt (`requestConversationMove`, @nessie/team-admin): what

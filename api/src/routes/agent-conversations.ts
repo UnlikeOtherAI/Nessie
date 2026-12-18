@@ -152,10 +152,14 @@ export const registerAgentConversationRoutes = (
     const body = parseInput(StartAgentConversationBodySchema, request.body ?? {}, reply)
     if (!body) return reply
 
+    // Validation trims to reject blank openers. For a keyed send the receipt
+    // and message must agree on the exact text, including edge whitespace.
+    const openingMessage = body.clientMessageId && rawMessage !== null ? rawMessage : body.message
+
     // Scanned before anything is written, so a pasted credential never creates
     // the thread either. The chat door is the authoritative boundary and this
     // is the same door under a different name.
-    if (body.message && detectSecrets(body.message).length > 0) {
+    if (openingMessage && detectSecrets(openingMessage).length > 0) {
       sendApiError(
         reply,
         422,
@@ -171,7 +175,8 @@ export const registerAgentConversationRoutes = (
     const started = await startAgentConversation(prisma, {
       agentId,
       channelId: body.channelId,
-      message: body.message,
+      clientMessageId: body.clientMessageId,
+      message: openingMessage,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       sourceActor: actorContext,
@@ -181,6 +186,13 @@ export const registerAgentConversationRoutes = (
     if (started.kind === 'agent_not_found') {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
+    }
+    if (started.kind === 'thread_not_found') {
+      return sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
+    }
+    if (started.kind === 'client_message_id_reused') {
+      return sendApiError(reply, 409, 'CLIENT_MESSAGE_ID_REUSED',
+        'This clientMessageId was already used for a different conversation request.', 'clientMessageId')
     }
     if (started.kind === 'no_room') {
       sendApiError(
@@ -201,29 +213,42 @@ export const registerAgentConversationRoutes = (
       return reply
     }
 
-    let message: Awaited<ReturnType<typeof postOpeningMessage>> = null
-    try {
-      message = body.message
-        ? await postOpeningMessage({
-        actorContext,
-        body: { clientMessageId: body.clientMessageId, message: body.message },
-        deps: {
-          buildChannelRealtimeScopes,
-          messageMemoryCaptureConfig,
-          uoaIdentityDirectory:deps.uoaIdentityDirectory,
-          prisma,
-          realtimeHub,
-        },
-        log: request.log,
-        threadId: started.thread.id,
+    let message: ReturnType<typeof mapMessageRecord> | null = null
+    if (openingMessage) {
+      try {
+        const result = await postOpeningMessage({
+          actorContext,
+          body: { clientMessageId: body.clientMessageId, message: openingMessage },
+          deps: {
+            buildChannelRealtimeScopes, messageMemoryCaptureConfig,
+            uoaIdentityDirectory: deps.uoaIdentityDirectory, prisma, realtimeHub,
+          },
+          log: request.log,
+          threadId: started.thread.id,
+          channelId: started.thread.channelId,
         })
-        : null
-    } catch (error) {
-      if (error instanceof ChannelPostForbiddenError) {
-        sendApiError(reply, 403, 'CHANNEL_READ_ONLY', error.message)
-        return reply
+        if (result.kind === 'thread_not_found') {
+          return sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
+        }
+        if (result.kind === 'invalid_root' || result.kind === 'invalid_agent_mention') {
+          return sendApiError(reply, 400, 'INVALID_OPENING_MESSAGE', 'The opening message could not be posted.')
+        }
+        if (result.kind === 'replayed') {
+          // Message keys are unique per thread, including sends through the ordinary composer.
+          const row = result.message
+          if (row.deletedAt) return sendApiError(reply, 404, 'MESSAGE_NOT_FOUND', 'Message not found')
+          if (row.userId !== actorContext.actor.actorId || row.role !== 'user' || row.rootMessageId !== null
+            || row.threadId !== started.thread.id || (!row.editedAt && row.content !== openingMessage)) {
+            return sendApiError(reply, 409, 'MESSAGE_SEND_CONFLICT', 'This send key belongs to another message.')
+          }
+        }
+        message = mapMessageRecord(result.message, 0)
+      } catch (error) {
+        if (error instanceof ChannelPostForbiddenError) {
+          return sendApiError(reply, 403, 'CHANNEL_READ_ONLY', error.message)
+        }
+        throw error
       }
-      throw error
     }
 
     const conversation = await loadConversationForUser(prisma, {
@@ -234,18 +259,14 @@ export const registerAgentConversationRoutes = (
       threadId: started.thread.id,
       userId: actorContext.actor.actorId,
     })
-    // Unreachable in practice — the thread was just created in a room this
-    // person can see — but a null here is a bug, not a 201 with no body.
     if (!conversation) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
     }
 
-    // 200 for the conversation the caller already had, 201 for a new one, and
-    // `reused` in the body either way: the client has to be able to tell "here
-    // is your new conversation" from "you already have an empty one" without
-    // comparing ids it never held.
-    return reply.code(started.kind === 'reused' ? 200 : 201).send(
+    // Only a bare start can mean "you already have an empty conversation".
+    // An opener replay confirms its message and must never trigger that notice.
+    return reply.code(started.kind === 'created' ? 201 : 200).send(
       createApiResponse({
         conversation: AgentConversationRecordSchema.parse(conversation),
         message: message ? ThreadMessageRecordSchema.parse(message) : null,
@@ -406,18 +427,17 @@ export const registerAgentConversationRoutes = (
 /**
  * The opening message, posted as the person and dispatched exactly as
  * `POST /api/v1/messaging/threads/:threadId/messages` dispatches: `createThreadMessage`
- * writes the row with its idempotency key, mention validation, alerts and
- * participate-to-follow, and `deliverCreatedMessage` — the shared service that
- * route already calls — announces it, pushes it, remembers it and wakes the
- * agent. There is deliberately no second copy of that sequence here.
+ * commits the keyed message and agent wake together. Only the creating
+ * request calls `deliverCreatedMessage` to announce the committed send.
  */
 const postOpeningMessage = async (input: {
   actorContext: Parameters<typeof deliverCreatedMessage>[1]['actorContext']
   body: { clientMessageId?: string | undefined; message: string }
-  deps: Parameters<typeof deliverCreatedMessage>[0] & Pick<RouteDeps,'uoaIdentityDirectory'>
+  channelId: string
+  deps: Parameters<typeof deliverCreatedMessage>[0] & Pick<RouteDeps, 'uoaIdentityDirectory'>
   log: Parameters<typeof deliverCreatedMessage>[1]['log']
   threadId: string
-}): Promise<ReturnType<typeof mapMessageRecord> | null> => {
+}): ReturnType<typeof createThreadMessage> => {
   const { actorContext, body, deps, threadId } = input
   const thread = await findThreadForUser(
     deps.prisma,
@@ -426,13 +446,13 @@ const postOpeningMessage = async (input: {
     actorContext.tenant.organizationId,
     selectedTeamIdOf(actorContext.tenant),
     actorContext.actionContext.uoaIdentity,
-      actorContext.actionContext.uoaTeamRoles,
-      actorContext,
+    actorContext.actionContext.uoaTeamRoles,
+    actorContext,
   )
-  if (!thread) return null
+  if (!thread || thread.channelId !== input.channelId) return { kind: 'thread_not_found' }
 
   const result = await createThreadMessage(deps.prisma, {
-    identityDirectory:deps.uoaIdentityDirectory,
+    identityDirectory: deps.uoaIdentityDirectory,
     // The opening line is typed into the "New conversation" composer.
     authorship: PERSON_MESSAGE_AUTHORSHIP,
     actorContext,
@@ -441,14 +461,8 @@ const postOpeningMessage = async (input: {
     userId: actorContext.actor.actorId,
     ...(body.clientMessageId ? { clientMessageId: body.clientMessageId } : {}),
   })
-  if (result.kind === 'replayed') return mapMessageRecord(result.message, 0)
-  if (result.kind !== 'created') return null
-
-  await deliverCreatedMessage(deps, {
-    actorContext,
-    log: input.log,
-    result,
-    thread,
-  })
-  return mapMessageRecord(result.message, 0)
+  if (result.kind === 'created') {
+    await deliverCreatedMessage(deps, { actorContext, log: input.log, result, thread })
+  }
+  return result
 }
