@@ -134,7 +134,8 @@ test('resolveAffectedApiComponents targets single components, coupled paths, doc
 
   // Coupled cross-domain files select only their coupled components.
   assert.deepEqual(resolveAffectedApiComponents(['api/src/routes/agents.ts']), ['foundation', 'agents'])
-  assert.deepEqual(resolveAffectedApiComponents(['api/src/services/trigger-dispatch.ts']), ['foundation', 'work-boards'])
+  assert.deepEqual(resolveAffectedApiComponents(['api/src/services/trigger-dispatch.ts']),
+    ['foundation', 'conversations', 'work-boards'])
   assert.deepEqual(resolveAffectedApiComponents(['api/src/mcp/tools/finance.ts']), ['finance', 'mcp-integrations'])
 
   // Specific docs/ and external fixtures consumed by API tests trigger their owning component.
