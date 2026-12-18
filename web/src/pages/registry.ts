@@ -7,10 +7,6 @@
 // a place in the header menu it belongs to, a row in the docs sidebar and a
 // footer link, or it does not ship.
 
-import type { ComponentType } from 'react'
-
-import type { Catalogs, CopyGetter, Namespace } from '../i18n/catalog'
-
 import { industryPath, industryStructures } from '../industries'
 import { industryComponent } from '../industries/UseCasePage'
 import { AgentAutomationsPage } from './agent-automations'
@@ -52,6 +48,7 @@ import { McpPage } from './mcp'
 import { Microsoft365GuidePage } from './microsoft-365-guide'
 import { NewBusinessPage } from './new-business'
 import { PeopleGuidePage } from './people-guide'
+import { commonCopy, pageMetaCopy, solutionArticle, type Page, type PageGroup } from './page'
 import { PrivacyPage } from './privacy'
 import { ProjectManagementPage } from './project-management'
 import { ProjectsGuidePage } from './projects-guide'
@@ -67,77 +64,6 @@ import { TablesGuidePage } from './tables-guide'
 import { TermsPage } from './terms'
 import { UsingNessiePage } from './using-nessie'
 import { YourSettingsPage } from './your-settings'
-
-/**
- * Which header menu a page hangs under. `none` keeps a page out of the top
- * nav entirely — the legal pages live in the footer, where people look for
- * them, and cluttering the main nav with them helps nobody. `industries`
- * pages are reached from the homepage grid and from each other.
- */
-export type PageGroup = 'solutions' | 'industries' | 'resources' | 'why' | 'none'
-
-/**
- * Where a `/docs/` page sits in the documentation: one category per area a
- * person works in, then installing and connecting Nessie
- * (skills/product-docs/SKILL.md). The header's Docs menu, the docs sidebar and
- * the docs home all draw this one tree (`docs-tree.ts`).
- */
-export type DocsCategory = 'agents' | 'projects' | 'documents' | 'clients' | 'computers' | 'connect'
-
-/** The categories, in reading order. */
-export const DOCS_CATEGORIES: readonly DocsCategory[] = [
-  'agents', 'projects', 'documents', 'clients', 'computers', 'connect',
-]
-
-/** A page's words about itself, in the reader's language. */
-export type PageCopy = {
-  /** Rendered as the `<h1>` and the browser tab title. */
-  title: string
-  /** One sentence under the title, and the `<meta name="description">`. */
-  summary: string
-  /** Shown in the header menus, the docs sidebar and the footer. */
-  navLabel: string
-}
-
-export type Page = {
-  /**
-   * The English URL path, always absolute and without a trailing slash. It
-   * names the page in code; each language serves it at its own translated
-   * address (`i18n/paths.tsx`).
-   */
-  path: string
-  group: PageGroup
-  /** A `/docs/` page's category; every docs page names one. */
-  docsCategory?: DocsCategory
-  /**
-   * The docs page this one sits under, in the same category. One level only:
-   * a parent never has a parent of its own.
-   */
-  docsParent?: string
-  /** Catalogs the page reads beyond `common`, loaded before it renders. */
-  namespaces: Namespace[]
-  copy: (get: CopyGetter) => PageCopy
-  /** A legal text: other languages say the English version is the one that applies. */
-  legal?: boolean
-  /**
-   * A wide page owns its whole body, sections and all, including its `<h1>`;
-   * the shell gives it the header, the footer and the tab title only.
-   */
-  wide?: boolean
-  Component: ComponentType
-}
-
-/** A page whose title, summary and nav label live in `common.pages`. */
-const commonCopy = (key: keyof Catalogs['common']['pages']) =>
-  (get: CopyGetter): PageCopy => get('common').pages[key]
-
-/** Page metadata shared by navigation and search. */
-const pageMetaCopy = (key: keyof Catalogs['pageMeta']['pages']) =>
-  (get: CopyGetter): PageCopy => get('pageMeta').pages[key]
-
-function solutionArticle(path: string, key: Namespace & keyof Catalogs['pageMeta']['pages'], Component: ComponentType): Page {
-  return { Component, copy: pageMetaCopy(key), group: 'solutions', namespaces: [key], path }
-}
 
 export const pages: Page[] = [
   {
