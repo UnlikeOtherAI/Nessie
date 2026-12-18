@@ -31,6 +31,7 @@ test('renewing a one-message grant records its current granter', async () => {
     organizationMember: { findFirst: async () => ({ id: 'membership-1' }) },
     productAccountLink: { findUnique: async () => null },
     projectMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     team: { findMany: async () => [] },
     teamMember: { findMany: async () => [] },
     $executeRaw: async () => 0,

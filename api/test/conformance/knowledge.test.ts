@@ -61,6 +61,7 @@ test('GET /api/v1/knowledge/spaces forwards the caller\'s org to the provider', 
     team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
     teamMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     knowledgeSpace: { findMany: async () => [] },
     knowledgeSpaceMember: { findMany: async () => [] },
   }

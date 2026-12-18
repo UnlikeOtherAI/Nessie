@@ -317,6 +317,7 @@ const decideFixture = (thread: { agentId: string | null; startedByUserId: string
       organizationMember: { findFirst: async () => ({ id: STARTER_ID, role: 'member' }) },
       team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
       channelMember: { findMany: async () => [{ channelId: CHANNEL_ID }] },
+      guestSetup: { count: async () => 0 },
       teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
       projectMember: { findMany: async () => [] },
       agent: { findMany: async () => [] },

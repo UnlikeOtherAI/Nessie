@@ -5,7 +5,7 @@ import {
   isExecutorLocalAppsBundle,
   type ExecutorLeaseRef,
 } from '@nessie/executor-manage'
-import { channelInTeamWhere, enqueueRunExecution, isThreadRunSlotBusy, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, enqueueRunExecution, isThreadRunSlotBusy, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import {
   parseAgentId,
   parseChannelId,
@@ -76,7 +76,7 @@ export const launchExecutorRun = async (
         id: input.threadId,
         channel: {
           organizationId: actorContext.tenant.organizationId,
-          ...channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
+          ...channelInTeamWhere(selectedTeamIdOf(actorContext.tenant), teamViewerOf(actorContext)),
           OR: [{ visibility: 'public' }, { members: { some: { userId: actorContext.actor.actorId } } }],
         },
       },

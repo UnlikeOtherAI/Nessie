@@ -5,7 +5,7 @@ import type { WsScope } from '@nessie/schemas'
 import { channelInTeamWhere, mailboxReadableWhere } from '@nessie/db'
 import { buildAccessibleChannelWhere } from '@nessie/team-admin'
 import { shouldDeliverWsNotification } from '../src/realtime/hub.js'
-import { makeScopeChannel, matchesVisibilityWhere } from './visibility-scope.fixture.js'
+import { makeScopeChannel, matchesVisibilityWhere, teamWithoutGuests } from './visibility-scope.fixture.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000010'
@@ -23,7 +23,7 @@ test('channel visibility filter allows public standard rooms and explicit member
       // Integrated conversations are reached through their owning dashboard.
       dashboardId: null,
       // The selected team bounds both arms below.
-      AND: [channelInTeamWhere(teamId), { OR: [
+      AND: [channelInTeamWhere(teamId, userId), { OR: [
         { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
       ] }, { OR: [
         { systemChannelType: null },
@@ -49,7 +49,7 @@ test('owner channel visibility filter stays scoped to the selected team', () => 
       userId,
     }),
     { organizationId, deletedAt: null, dashboardId: null,
-      AND: [channelInTeamWhere(teamId), { OR: [
+      AND: [channelInTeamWhere(teamId, userId), { OR: [
         { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
       ] }, { OR: [
         { systemChannelType: null },
@@ -66,11 +66,16 @@ test('ordinary channel directory keeps audience, team, project ownership and Cli
   const clients = { ...memberRoom, projectId: null, project: null, systemChannelType: 'client_channel' }
   const legacy = makeScopeChannel({ organizationId, teamId })
   legacy.project!.teamId = null
-  legacy.project!.teams = [{ id: teamId }]
+  legacy.project!.team = null
+  legacy.project!.teams = [{ id: teamId, ...teamWithoutGuests }]
   legacy.members = [{ userId }]
+  const guestTeam = { guestSetups: [{ userId }] }
+  const guestRoom = { ...publicRoom, team: guestTeam, project: { ...publicRoom.project!, team: guestTeam } }
   for (const owner of [false, true]) {
     const where = buildAccessibleChannelWhere({ organizationId, teamId, userId, includeAllOrgChannels: owner })
     const cases = [
+      ['a guest outside their projects', guestRoom, false],
+      ['a guest in their project', { ...guestRoom, project: { ...guestRoom.project, members: [{ userId }] } }, true],
       ['public standard', publicRoom, true], ['private member', memberRoom, true],
       ['private nonmember', { ...memberRoom, members: [] }, owner],
       ['public DM nonmember', { ...publicRoom, type: 'dm' }, owner],

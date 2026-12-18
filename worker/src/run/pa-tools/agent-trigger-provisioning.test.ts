@@ -280,7 +280,7 @@ test('agent_trigger_create names, and stamps, only a room the caller can see', a
         deletedAt: null,
         organizationId: ORG_ID,
         // The run's team bounds the room before its visibility does.
-        AND: [channelInTeamWhere(TEAM_ID), { OR: [
+        AND: [channelInTeamWhere(TEAM_ID, USER_ID), { OR: [
           { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
         ] }],
       },

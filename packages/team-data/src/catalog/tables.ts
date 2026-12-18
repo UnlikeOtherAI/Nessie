@@ -81,6 +81,9 @@ export const createTable = async (
 ): Promise<TableChangeResult<TableWithColumns>> => {
   const projectId = request.projectId ?? null
   if (projectId) await assertProjectReadable(viewer, projectId)
+  else if (!(await viewer.readsTeam())) {
+    throw refuse('not_available', pointer('projectId'), 'Choose one of your projects for this table.')
+  }
   const definitions = request.columns ?? []
   const { maxColumns } = limitsOf(deps)
   if (definitions.length > maxColumns) {

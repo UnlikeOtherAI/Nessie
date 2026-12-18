@@ -97,7 +97,8 @@
     "guests": {
       "title": "Invite a guest to chosen projects",
       "text": [
-        "A guest is someone from outside the team, such as a client or a contractor, who works with you in chosen projects only. In those projects they are a full member: they work on the boards and tickets, write the documents filed there and post in the project's channels. They see nothing else in the team. A guest uses a paid seat, like any member."
+        "A guest is someone from outside the team, such as a client or a contractor, who works with you in chosen projects only. In those projects they are a full member: they work on the boards and tickets, write the documents filed there and post in the project's channels. They see nothing else in the team. A guest uses a paid seat, like any member.",
+        "Agents answer a guest like any other member. What an agent looks up for a guest is limited to what that guest can open. A guest also reads what agents answer you in the project's channels. Guests can search, join calls and send direct messages to the people in their projects too."
       ],
       "steps": [
         "Open the project, then <strong>Settings</strong> → <strong>People</strong>, and press <strong>Invite a guest</strong>. Or, in <strong>Admin</strong> → <strong>People</strong>, press <strong>Invite people</strong> and choose <strong>Invite a guest</strong>.",

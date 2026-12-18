@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { actorHumanAssuranceResolver } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canModifyChannel, isGroupDm, listLiveTeamPeople, loadTeamProjectScope } from '@nessie/team-admin'
@@ -27,6 +27,8 @@ export type ChannelMemberChange =
   | { kind: 'dm_members_fixed' }
   | { kind: 'forbidden' }
   | { kind: 'target_not_in_organization' }
+  /** A guest of the team joins rooms of their projects only (docs/standards/project-guests.md). */
+  | { kind: 'guest_outside_project' }
 
 type MemberChangeChannel = {
   // Whether the actor holds a `ChannelMember` row — what makes leaving legal.
@@ -47,7 +49,7 @@ const loadChannelForMemberChange = async (
 ): Promise<MemberChangeChannel | null> => {
   const channel = await prisma.channel.findFirst({
     where: { id: channelId, organizationId: actorContext.tenant.organizationId, deletedAt: null,
-      AND: [channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)), {
+      AND: [channelInTeamWhere(selectedTeamIdOf(actorContext.tenant), teamViewerOf(actorContext)), {
         OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }],
       }],
     },
@@ -140,6 +142,10 @@ export const addMemberToChannel = async (
     uoaIdentity: actorContext.actionContext.uoaIdentity,
   }, { assuranceResolver: actorHumanAssuranceResolver(actorContext) })
   if (!people.some(person => person.userId === input.userId)) return { kind: 'target_not_in_organization' }
+  if (!await prisma.channel.count({ where: { id: input.channelId,
+    AND: [channelInTeamWhere(selectedTeamIdOf(actorContext.tenant), input.userId)] } })) {
+    return { kind: 'guest_outside_project' }
+  }
 
   await prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM channels WHERE id = ${input.channelId}::uuid FOR UPDATE`

@@ -1,4 +1,4 @@
-import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { consumeActorHumanAuthority, resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
@@ -117,7 +117,7 @@ export const getAppConnectionRequestPresenter = async (
       id: requestId,
       organizationId,
       requestedByUserId: userId,
-      thread: { channel: { ...channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)) } },
+      thread: { channel: { ...channelInTeamWhere(selectedTeamIdOf(actorContext.tenant), teamViewerOf(actorContext)) } },
     },
     select: {
       agent: {

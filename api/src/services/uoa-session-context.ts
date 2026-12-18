@@ -1,8 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { resolveGuestEntitlementDecision } from '@nessie/runtime'
 import type { ExternalAuthTeam } from './identity-display.js'
-import { requireUoaRoleClaims, resolveUoaRoleClaims } from './uoa-roles.js'
+import { requireUoaSessionRole } from './uoa-roles.js'
 import { authorizeUoaRequest } from './uoa-request-authorization.js'
 import type { UoaRosterDeps } from './uoa-org-roster.js'
 import { UoaSessionAdmissionError } from './uoa-session-admission.js'
@@ -18,8 +17,6 @@ export type UoaLocalSessionContext = {
   projectId: string
   role: string
   teamId: string
-  /** A project guest (docs/plans/2026-12-17-project-guests); issued only through `admitGuestSession`. */
-  standing?: 'guest'
 }
 
 export class UoaLocalSessionBindingError extends Error {
@@ -143,7 +140,7 @@ export const resolveUoaLocalSessionContext = async (
   const live = await authorize(input.identity.organizationId, input.identity, deps)
   if (live.status === 'unavailable') throw new UoaSessionAdmissionError('unavailable')
   if (live.status !== 'allowed' || !live.externalTeamIds?.includes(input.identity.teamId)) {
-    return resolveUoaGuestSessionContext(prisma, input, deps)
+    throw new UoaSessionAdmissionError('refused')
   }
   const tokenVersion = requireTokenVersion(input.identity)
   const binding = await loadBinding(prisma, {
@@ -156,37 +153,6 @@ export const resolveUoaLocalSessionContext = async (
     projectId: binding.projectId,
     role: binding.role,
     teamId: binding.teamId,
-  }
-}
-
-/**
- * Not a member of the team the session proves: a project guest of it, or refused.
- * A missing local binding refuses as it always did for a non-member.
- */
-const resolveUoaGuestSessionContext = async (
-  prisma: UoaSessionContextPrisma,
-  input: { identity: UoaSessionIdentity; userId: string },
-  deps: UoaRosterDeps,
-): Promise<UoaLocalSessionContext> => {
-  let binding: UoaLocalSessionContext
-  try {
-    binding = await loadBinding(prisma, {
-      ...input, tokenVersions: [requireTokenVersion(input.identity)], role: 'guest',
-    })
-  } catch (error) {
-    if (error instanceof UoaLocalSessionBindingError) throw new UoaSessionAdmissionError('refused')
-    throw error
-  }
-  const guest = await resolveGuestEntitlementDecision(prisma, {
-    organizationId: binding.organizationId, userId: input.userId, uoaIdentity: input.identity,
-  }, deps)
-  if (guest.status === 'unavailable') throw new UoaSessionAdmissionError('unavailable')
-  if (guest.status !== 'allowed' || guest.entitlements.teamId !== binding.teamId) {
-    throw new UoaSessionAdmissionError('refused')
-  }
-  return {
-    organizationId: binding.organizationId, projectId: binding.projectId, role: 'guest',
-    teamId: binding.teamId, standing: 'guest',
   }
 }
 
@@ -225,7 +191,7 @@ export const advanceUoaLocalSessionBindingInTransaction = async (
     transaction as unknown as UoaSessionContextPrisma,
     {
       identity: input.nextIdentity,
-      role: requireUoaRoleClaims(resolveUoaRoleClaims(input.team, input.nextIdentity.teamId)).orgRole,
+      role: requireUoaSessionRole(input.team, input.nextIdentity.teamId),
       tokenVersions: previousVersion === nextVersion
         ? [previousVersion]
         : [previousVersion, nextVersion],

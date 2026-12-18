@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import {
   CODING_SESSION_START_TOOL_NAME,
   EXECUTOR_ERROR_CODES,
@@ -57,7 +57,8 @@ const findStart = async (prisma: PrismaClient, actor: AuthorizedActionContext, e
     where: {
       id, role: 'user', userId: actor.actor.actorId,
       thread: { channel: {
-        organizationId: actor.tenant.organizationId, ...channelInTeamWhere(selectedTeamIdOf(actor.tenant)),
+        organizationId: actor.tenant.organizationId,
+          ...channelInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)),
       } },
     },
     select: { metadata: true, thread: { select: { channelId: true } } },

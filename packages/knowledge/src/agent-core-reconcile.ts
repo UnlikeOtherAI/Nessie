@@ -6,6 +6,7 @@ import { EMPTY_DIGEST } from './markdown-projection.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   agentInTeamWhere, conversableSiteAgentFilter, selectedTeamIdOf, writeAuditEntryInTransaction,
+  teamViewerOf,
 } from '@nessie/db'
 import { assertAgentFieldAuthority, AgentEditAuthorityError, attributionFromActorContext,
   resolveAgentActorEntitlements, resolveDisclosureViewer, type AgentEditActor, type FileService } from '@nessie/runtime'
@@ -51,7 +52,8 @@ const inspect = async (db: Prisma.TransactionClient, input: Request) => {
   const { agentId, organizationId, actor, pageId, role, action,
     expectedPublishedVersionId, expectedLatestVersionId } = input
   const agent = await db.agent.findFirst({ where: { id: agentId, organizationId, deletedAt: null,
-    ...(input.admitPairedDecision ? agentInTeamWhere(selectedTeamIdOf(actor.sourceActor.tenant)) : {}),
+    ...(input.admitPairedDecision ? agentInTeamWhere(selectedTeamIdOf(actor.sourceActor.tenant),
+      teamViewerOf(actor.sourceActor)) : {}),
     systemManaged: false, siteAgentInstallation: conversableSiteAgentFilter() } })
   if (!agent) throw stale()
   await assertAgentFieldAuthority(db, actor, agent, {})

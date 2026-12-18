@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { listVisibleExecutors } from './executor-records.js'
-import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 
 /** The project's doorway uses the same entitled inventory, with an explicit project filter. */
 export const listExecutorsForProject = async (
@@ -10,7 +10,7 @@ export const listExecutorsForProject = async (
   if (actor.actor.actorType !== 'user') return []
   const project = await prisma.project.findFirst({ where: {
     id: projectId, organizationId: actor.tenant.organizationId,
-    AND: [projectInTeamWhere(selectedTeamIdOf(actor.tenant))],
+    AND: [projectInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor))],
     OR: [{ visibility: 'public' }, { members: { some: { userId: actor.actor.actorId } } }],
   }, select: { teamId: true } })
   if (!project) return []

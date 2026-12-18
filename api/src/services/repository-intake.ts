@@ -139,7 +139,7 @@ export const receiveRepositoryDelivery = async (
     const trigger = await tx.agentTrigger.findFirst({ where: {
       id: triggerId, type: 'webhook', signingSecret: { in: [secret, authenticated] }, retiredAt: null, scopeProjectId: source.projectId,
       agent: { deletedAt: null, visibility: 'team', OR: [{ teamId: source.teamId }, { teamId: null }] },
-      targetChannel: { AND: [channelInTeamWhere(source.teamId)], projectId: source.projectId,
+      targetChannel: { AND: [channelInTeamWhere(source.teamId, null)], projectId: source.projectId,
         archivedAt: null, deletedAt: null, project: { archivedAt: null, deletedAt: null } },
     } })
     const current = readRepositorySource(trigger?.config)

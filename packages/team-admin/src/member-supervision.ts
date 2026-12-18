@@ -137,7 +137,7 @@ export const removeFromProtectedProjectsInTransaction = async (
 ): Promise<string[]> => {
   const memberships = await tx.projectMember.findMany({
     where: { userId: target.userId, project: { organizationId: target.organizationId, visibility: 'protected',
-      AND: [projectInTeamWhere(target.teamId)] } },
+      AND: [projectInTeamWhere(target.teamId, null)] } },
     select: { projectId: true },
     orderBy: { projectId: 'asc' },
   })

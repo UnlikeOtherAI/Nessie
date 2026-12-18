@@ -45,6 +45,7 @@ const fixture = async () => {
       return args.where.externalTeamId.in.includes('uoa-team') ? [{ id: teamId }] : []
     } },
     teamMember: { findMany: async () => { localReads += 1; throw new Error('No local membership authority') } },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => [] }, channelMember: { findMany: async () => [] },
     thread: { findFirst: async () => ({ id: request.threadId }) },
     mcpServerInstance: { findMany: async () => [], findFirst: async () => { instanceReads += 1; return instance },

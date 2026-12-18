@@ -15,7 +15,7 @@ test('visibleKnowledgeSpaceWhere gives agent-owned spaces the live agent audienc
     deletedAt: null,
     organizationId,
     // The selected team before every arm: `organization` means the team.
-    AND: [knowledgeSpaceInTeamWhere(teamId)],
+    AND: [knowledgeSpaceInTeamWhere(teamId, userId)],
     OR: [
       {
         ownerAgentId: { not: null },

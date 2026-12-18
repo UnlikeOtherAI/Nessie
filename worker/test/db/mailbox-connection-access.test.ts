@@ -169,6 +169,11 @@ runDatabaseTest('a team mailbox resolves for an unattended run and stamps its te
     })
     assert.equal(shared.scope, 'team')
     assert.deepEqual(shared.basis, { scopeId: seeded.teamId, scopeType: 'team' })
+    await prisma.guestSetup.create({ data: { teamId: seeded.teamId, userId: seeded.personId, standingId: randomUUID() } })
+    await assert.rejects(resolveMailboxForToolCall(prisma, {
+      agentId: seeded.agentId, effectiveUserId: seeded.personId, organizationId: seeded.organizationId,
+      teamId: seeded.teamId,
+    }), { code: 'NO_MAILBOX' })
   } finally {
     await cleanup(prisma, seeded.organizationId)
     await prisma.$disconnect()

@@ -53,13 +53,13 @@ export async function standaloneT3Authority(tx: Prisma.TransactionClient, execut
       continuationOfRunId: null, restartOfRunId: null, launchParentRunId: null,
       agent: { organizationId, teamId, deletedAt: null, agentKind: 'shared', parentAgentId: null, systemManaged: false },
       thread: { channel: { organizationId,
-        ...channelInTeamWhere(teamId), members: { some: { userId: owner } },
+        ...channelInTeamWhere(teamId, owner), members: { some: { userId: owner } },
         OR: [{ projectId, dmKey: null }, { dmKey: sharedAgentDmKey({ organizationId, teamId, userId: owner, agentId }),
           members: { every: { userId: owner } }, agentBindings: { every: { agentId } } }],
       } } }, select: { threadId: true, principalUserId: true,
       triggerMessage: { select: { userId: true, deletedAt: true, metadata: true } },
       triggerDelivery: { select: { source: true, status: true, payload: true } } } }),
-    tx.project.count({ where: { id: projectId, organizationId, ...projectInTeamWhere(teamId),
+    tx.project.count({ where: { id: projectId, organizationId, ...projectInTeamWhere(teamId, owner),
       deletedAt: null, archivedAt: null, members: { some: { userId: owner, role: { not: 'viewer' } } } } }),
   ])
   if (!machine || !run || !standaloneT3HumanOrigin(run, owner, organizationId, teamId) || !project) return null

@@ -29,7 +29,8 @@ export const resolveExecutorHumanAccess = async (
   executor: ExecutorAccessRow,
   actorContext?: AuthorizedActionContext,
 ): Promise<ExecutorHumanAccess> => {
-  const role = await executorHumanOrganizationRole(prisma, organizationId, userId, actorContext)
+  const role = await executorHumanOrganizationRole(prisma, organizationId, userId, actorContext,
+    executor.scopeKind === 'organization')
   if (!role) return { organizationRole: null, privateAssignment: 'none', projectRole: null }
   const [privateAssignment, projectMembership] = await Promise.all([
     executor.scopeKind === 'private'

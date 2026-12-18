@@ -78,7 +78,7 @@ export const assertPrivateAgentExecutionPlacement = async (
     throw new PrivateAgentPlacementError()
   }
   GenericWorkerAssignmentSchema.parse(assignment.workerAssignment)
-  const physicalScope = { thread: { channel: channelInTeamWhere(teamId) } }
+  const physicalScope = { thread: { channel: channelInTeamWhere(teamId, null) } }
   const [child, parent] = await Promise.all([
     prisma.run.findFirst({ where: { id: context.run.id, ...physicalScope },
       include: { thread: { include: { channel: true } } } }),

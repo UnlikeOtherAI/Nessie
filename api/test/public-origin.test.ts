@@ -114,6 +114,7 @@ const makeApp = async (
     organizationMember: { findFirst: async () => ({ id: 'membership-1' }),
       findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
     teamMember: { findMany: async () => [], findUnique: async () => ({ id: 'team-membership-1' }) },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
     mcpServerInstance: { findFirst: async () => oauthInstance },

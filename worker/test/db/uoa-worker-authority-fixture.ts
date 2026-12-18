@@ -18,7 +18,8 @@ const settings = { authBaseUrl: 'https://93.184.216.34', sourceDomain: 'nessie.t
 export const createUoaWorkerAuthorityFixture = async (prisma: PrismaClient, input: {
   organizationId: string; teamId: string; externalOrganizationId?: string; externalTeamId?: string
   teamName?: string
-  users: Array<{ id: string; uoaSub: string | null }>
+  /** `guestInviteId`: UOA calls them a guest of the team, through this accepted invitation. */
+  users: Array<{ id: string; uoaSub: string | null; guestInviteId?: string }>
 }) => {
   const organizationId = input.externalOrganizationId ?? input.organizationId
   const teamId = input.externalTeamId ?? input.teamId
@@ -58,9 +59,12 @@ export const createUoaWorkerAuthorityFixture = async (prisma: PrismaClient, inpu
         expires_at: new Date(Date.now() + 600_000).toISOString(),
         recheck_by: new Date(Date.now() + 60_000).toISOString() }
     } else if (url.pathname === '/org/me') {
-      body = { org: { org_id: organizationId, org_role: roles[index], teams: [teamId],
-        team_roles: { [teamId]: 'member' },
-        ...(input.teamName ? { team_directory: [{ orgId: organizationId, teamId, name: input.teamName }] } : {}) } }
+      const inviteId = input.users[index]!.guestInviteId
+      body = { org: { org_id: organizationId, org_role: inviteId ? 'guest' : roles[index], teams: [teamId],
+        team_roles: { [teamId]: inviteId ? 'guest' : 'member' },
+        ...(input.teamName || inviteId ? { team_directory: [{ orgId: organizationId, teamId,
+          name: input.teamName ?? 'Team', ...(inviteId ? { role: 'guest', guestInvitation: { inviteId } } : {}) }] }
+          : {}) } }
     } else {
       assert.equal(url.pathname, `/org/organisations/${organizationId}/teams/${teamId}/members`)
       body = { data: input.users.map((user, i) => ({ subject: user.uoaSub,

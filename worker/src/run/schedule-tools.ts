@@ -280,7 +280,7 @@ const buildOwnedScheduleWhere = (
   AND: [
     { config: { path: ['createdViaTool'], equals: true } },
     { targetChannel: {
-      organizationId: context.channel.organizationId, ...channelInTeamWhere(resolveRunTeamId(context)),
+      organizationId: context.channel.organizationId, ...channelInTeamWhere(resolveRunTeamId(context), userId),
     } },
     ...(context.channel.dashboardId ? [{ targetChannelId: context.channel.id }] : []),
     ...(userId

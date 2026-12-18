@@ -55,7 +55,7 @@ export const registerKnowledgeSharedWithMeRoutes = (
   const { prisma, requireActorContext } = deps
   const { buildViewer, filterReadablePages } = createKnowledgeAccess(deps)
 
-  app.get('/api/v1/knowledge/shared-with-me', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/knowledge/shared-with-me', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeSharedWithMeQuerySchema, request.query, reply, 'query')
@@ -84,7 +84,7 @@ export const registerKnowledgeSharedWithMeRoutes = (
     const cursor = decodeKeysetCursor(query.cursor)
     const shares = await listSharesForGrantee(prisma, {
       organizationId,
-      teamId: viewer.team?.reach ?? actorContext.tenant.teamId ?? null,
+      teamId: actorContext.tenant.teamId ?? null,
       userId: viewer.userId,
       cursor,
       take: limit + 1,

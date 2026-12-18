@@ -50,6 +50,7 @@ test('loadMailSendFiles resolves Knowledge markdown documents and refuses cross-
       team: { findUnique: async () => ({ id: TEAM_ID, projectId: PROJECT_ID, organizationId: ORG_ID }) },
       teamMember: { findFirst: async () => ({ role: 'member' }), findMany: async () => [{ teamId: TEAM_ID }] },
       projectMember: { findMany: async () => [] },
+      guestSetup: { count: async () => 0 },
     } as unknown as PrismaClient,
     fileService: { openStream: async () => null },
     knowledgeProvider: {
@@ -112,6 +113,7 @@ test('Wave 2 API routes: late undo returns 409 ALREADY_SENT, Save-to-Docs enforc
     teamMember: { findFirst: async () => ({ role: 'member' }), findMany: async () => [{ teamId: TEAM_ID }] },
     team: { findUnique: async () => ({ id: TEAM_ID, projectId: PROJECT_ID, organizationId: ORG_ID }) },
     projectMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     commsConnection: {
       findMany: async ({ where }: { where: { provider?: string } }) =>
         where.provider === 'microsoft'

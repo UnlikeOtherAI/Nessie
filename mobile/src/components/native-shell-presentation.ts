@@ -44,6 +44,7 @@ export type NativeShellPresentation = {
   chromeSurface: string
   /** `nessie:creation-options`: the creation sheet may offer Ticket. */
   creationOffersTicket: boolean
+  creationOffersProject: boolean
   /** `nessie:creation-options`: a web dialog covers the page, so the control is hidden. */
   creationSuspended: boolean
   inactive: string
@@ -85,6 +86,7 @@ export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
   background: DEFAULT_BG,
   chromeSurface: '#222629',
   creationOffersTicket: false,
+  creationOffersProject: true,
   creationSuspended: false,
   inactive: '#8a8f98',
   listColumn: null,
@@ -205,6 +207,7 @@ export const reduceNativeShellPresentation = (
     return {
       ...current,
       creationOffersTicket: message.ticket === true,
+      creationOffersProject: message.project !== false,
       creationSuspended: message.suspended === true,
     }
   }

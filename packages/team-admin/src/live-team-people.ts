@@ -1,8 +1,8 @@
 import { ensureUoaPrincipalReference } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { isAdminRole, type TeamMemberRecord, type UoaSessionIdentity } from '@nessie/schemas'
-import { listActiveTeamMembers } from './team-people-search.js'
-import { UoaRosterIdentityError, withUoaRosterSubjectAssertion, type UoaRosterDeps } from './uoa-org-roster.js'
+import { guestsOutsideProject, listActiveTeamPeople } from './guest-roster.js'
+import { UoaRosterIdentityError, type UoaRosterDeps } from './uoa-org-roster.js'
 
 export type LiveTeamPerson = { userId: string }
 
@@ -12,7 +12,8 @@ type TeamPeopleInput = { organizationId: string; teamId: string; uoaIdentity?: U
  * The selected team's current roster, as the people who hold it: on an
  * unbound install the install's own rows, on a bound organisation every page
  * of the sign-in provider's answer, relayed with the given subject's
- * assertion. Null when the team is not this organisation's. Never a durable
+ * assertion, its guests included; a guest gets the people they work with
+ * (`teamPeoplePages`). Null when the team is not this organisation's. Never a durable
  * membership projection: each call reads it again.
  */
 const readLiveTeamRoster = async (
@@ -53,8 +54,8 @@ const readLiveTeamRoster = async (
     throw new UoaRosterIdentityError('The session does not match the selected team.')
   }
   const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId }
-  const subjectDeps = await withUoaRosterSubjectAssertion(rosterTeam, input.uoaIdentity, deps)
-  const people = await listActiveTeamMembers(rosterTeam, subjectDeps)
+  const people = await listActiveTeamPeople(prisma,
+    { teamId: input.teamId, team: rosterTeam, identity: input.uoaIdentity }, deps)
   const local = await prisma.user.findMany({
     where: { uoaSub: { in: people.map((person) => person.uoaSub) } },
     select: { id: true, uoaSub: true },
@@ -73,14 +74,21 @@ const readLiveTeamRoster = async (
   }) }
 }
 
-/** Ticket commands and the assistant's picker use the same current people. */
+/**
+ * Ticket commands and the assistant's picker use the same current people. A
+ * ticket of a project is never given to a guest who is not in that project:
+ * they could not open it.
+ */
 export const listTicketRecipients = async (
-  prisma: PrismaClient, input: TeamPeopleInput, deps?: UoaRosterDeps,
+  prisma: PrismaClient, input: TeamPeopleInput & { projectId?: string | null }, deps?: UoaRosterDeps,
 ): Promise<Array<{ id: string; displayName: string | null }>> => {
   const roster = await readLiveTeamRoster(prisma, input, deps ?? {}, true)
   if (!roster) return []
   if (roster.kind === 'local') return roster.people.map(({ userId, displayName }) => ({ id: userId, displayName }))
-  return roster.people.filter(person => person.orgRole && (person.status ?? 'ACTIVE') === 'ACTIVE')
+  const outside = input.projectId
+    ? await guestsOutsideProject(prisma, { teamId: input.teamId, projectId: input.projectId }) : new Set<string>()
+  return roster.people
+    .filter(person => person.orgRole && (person.status ?? 'ACTIVE') === 'ACTIVE' && !outside.has(person.localUserId))
     .map(person => ({ id: person.localUserId, displayName: person.displayName ?? null }))
 }
 

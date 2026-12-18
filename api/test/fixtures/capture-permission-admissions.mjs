@@ -35,7 +35,7 @@ try {
     const [clock] = await tx.$queryRaw`SELECT now() AS instant`
     assert.ok(end <= clock.instant, 'The collection interval is still open on the database clock')
     const channels = await tx.channel.findMany({ where: { organizationId: scope.organizationId,
-      id: { in: scope.channelIds }, AND: [channelInTeamWhere(scope.teamId)] }, select: { id: true } })
+      id: { in: scope.channelIds }, AND: [channelInTeamWhere(scope.teamId, null)] }, select: { id: true } })
     assert.equal(channels.length, scope.channelIds.length, 'Fixture channels do not all belong to the specified team')
     const ids = Prisma.join(channels.map(row => Prisma.sql`${row.id}::uuid`))
     return tx.$queryRaw(Prisma.sql`

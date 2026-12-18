@@ -47,7 +47,7 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (teamId) await publishTaskActivity(realtimeHub, { organizationId, taskId, projectId, teamId, changes })
   }
 
-  app.get('/api/v1/tasks/:taskId/comments', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/tasks/:taskId/comments', async (request, reply) => {
     const { taskId } = routeParams(request.params, 'taskId')
     const query = parseInput(ListQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
@@ -62,7 +62,7 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       await projectTicketComments(prisma, result.comments, display(access)) }))
   })
 
-  app.post('/api/v1/tasks/:taskId/comments', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/comments', async (request, reply) => {
     const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(CreateTaskCommentBodySchema, request.body, reply)
     if (!body) return reply
@@ -83,7 +83,7 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       (await projectTicketComments(prisma, [result.comment], display(access)))[0])))
   })
 
-  app.patch('/api/v1/tasks/:taskId/comments/:commentId', { config: { guest: true } }, async (request, reply) => {
+  app.patch('/api/v1/tasks/:taskId/comments/:commentId', async (request, reply) => {
     const { taskId, commentId } = routeParams(request.params, 'taskId', 'commentId')
     const body = parseInput(UpdateTaskCommentBodySchema, request.body, reply)
     if (!body) return reply
@@ -101,7 +101,7 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       (await projectTicketComments(prisma, [result.comment], display(access)))[0]))
   })
 
-  app.delete('/api/v1/tasks/:taskId/comments/:commentId', { config: { guest: true } }, async (request, reply) => {
+  app.delete('/api/v1/tasks/:taskId/comments/:commentId', async (request, reply) => {
     const { taskId, commentId } = routeParams(request.params, 'taskId', 'commentId')
     const access = await gate(request, reply, taskId)
     if (!access) return reply

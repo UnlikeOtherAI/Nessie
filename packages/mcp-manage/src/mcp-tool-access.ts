@@ -22,6 +22,8 @@ export type McpRunScopeContext = {
   accessibleProjectIds?: readonly string[]
   accessibleChannelIds?: readonly string[]
   authorizedOrganization?: boolean
+  /** The requester is a guest of the run's team (docs/standards/project-guests.md). */
+  guest?: boolean
 }
 
 /** Derives the live run scope; this is never taken from an agent's static owner. */
@@ -69,10 +71,10 @@ export const loadMcpRunScopeContext = async (
   if (!base.effectiveUserId) {
     const [channels, projects] = await Promise.all([
       base.teamId ? prisma.channel.findMany({ where: { id: base.channelId, organizationId, deletedAt: null,
-        ...channelInTeamWhere(base.teamId) }, select: { id: true } }) : [],
+        ...channelInTeamWhere(base.teamId, null) }, select: { id: true } }) : [],
       base.teamId && base.projectId ? prisma.project.findMany({ where: {
         id: base.projectId, organizationId, deletedAt: null,
-        ...projectInTeamWhere(base.teamId) }, select: { id: true } }) : [],
+        ...projectInTeamWhere(base.teamId, null) }, select: { id: true } }) : [],
     ])
     return { ...base, authorizedOrganization: channels.length > 0,
       accessibleTeamIds: channels.length > 0 && base.teamId ? [base.teamId] : [],
@@ -93,11 +95,14 @@ export const loadMcpRunScopeContext = async (
   const access = await resolveMcpUserAccess(prisma, organizationId, base.effectiveUserId, base.teamId,
     entitlements.kind === 'uoa' ? mcpRoleFromRoles([entitlements.organizationRole]) : undefined, actorContext)
   const teams = entitlements.kind === 'uoa' ? [...entitlements.teamIds] : access.teamIds
-  const inSelectedTeam = base.teamId !== null && teams.includes(base.teamId)
+  // A guest reads no team-wide scope, so their own answer says they are in the team.
+  const inSelectedTeam = base.teamId !== null && (teams.includes(base.teamId)
+    || (entitlements.kind !== 'uoa' && access.guest === true))
   return { ...base,
     authorizedOrganization: access.role !== null,
     customScopeIds: inSelectedTeam ? access.customScopeIds : [],
-    accessibleTeamIds: teams.filter(teamId => teamId === base.teamId),
+    ...(access.guest ? { guest: true } : {}),
+    accessibleTeamIds: access.guest ? [] : teams.filter(teamId => teamId === base.teamId),
     accessibleProjectIds: inSelectedTeam ? access.projectIds : [],
     accessibleChannelIds: inSelectedTeam ? access.channelIds : [],
   }
@@ -113,7 +118,7 @@ const scopeMatchesRun = (
     case 'custom': return Boolean(ctx.effectiveUserId && ctx.customScopeIds?.includes(scopeId))
     case 'system':
     case 'organization':
-      return true
+      return !ctx.guest
     case 'project':
       return ctx.accessibleProjectIds?.includes(scopeId) ?? false
     case 'team':
@@ -129,7 +134,8 @@ const scopeMatchesRun = (
 
 /**
  * The connection scope is a hard ceiling. Explicit grants may narrow it but
- * cannot turn a credential belonging to one person into an agent-wide one.
+ * cannot turn a credential belonging to one person into an agent-wide one, nor
+ * one belonging to the whole team into something its guests may ask for.
  *
  * A user-scoped connection is its person's own account, and the scope check
  * above already confines it to runs that person requested. Inside those runs

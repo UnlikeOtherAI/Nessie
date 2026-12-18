@@ -180,6 +180,7 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
     },
     teamMember: standing.teamMember,
     channelMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => [] },
     mcpOAuthState: { create: async () => ({}), deleteMany: async () => ({ count: 0 }) },
     mcpOAuthClient: {

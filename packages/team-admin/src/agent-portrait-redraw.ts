@@ -95,7 +95,7 @@ export const planTeamPortraitRedraw = async (
     orderBy: { createdAt: 'asc' },
     select: portraitAgentSelect,
     where: {
-      AND: [agentInTeamWhere(input.teamId)],
+      AND: [agentInTeamWhere(input.teamId, null)],
       deletedAt: null,
       organizationId: input.organizationId,
       siteAgentInstallation: conversableSiteAgentFilter(),

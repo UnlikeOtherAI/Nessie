@@ -34,6 +34,7 @@ const readExecutors = async (
   const teamScope = await executorInSelectedTeamWhere(prisma, actorContext.tenant)
   const where: Prisma.ExecutorWhereInput = {
       organizationId,
+      ...(canonical?.guest ? { scopeKind: { not: 'organization' as const } } : {}),
       AND: [teamScope],
       removedAt: null,
       OR: [

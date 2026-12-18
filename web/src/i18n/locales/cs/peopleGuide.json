@@ -97,7 +97,8 @@
     "guests": {
       "title": "Pozvat hosta do vybraných projektů",
       "text": [
-        "Host je někdo mimo tým, třeba klient nebo dodavatel, kdo s vámi pracuje jen ve vybraných projektech. V nich je plnohodnotným členem: pracuje na nástěnkách a úkolech, píše dokumenty, které tam patří, a píše do kanálů projektu. Nic dalšího v týmu nevidí. Host zabírá placené místo jako každý člen."
+        "Host je někdo mimo tým, třeba klient nebo dodavatel, kdo s vámi pracuje jen ve vybraných projektech. V nich je plnohodnotným členem: pracuje na nástěnkách a úkolech, píše dokumenty, které tam patří, a píše do kanálů projektu. Nic dalšího v týmu nevidí. Host zabírá placené místo jako každý člen.",
+        "Agenti hostovi odpovídají jako každému jinému členovi. Když agent pro hosta něco hledá, najde jen to, co si ten host může otevřít. Host čte i to, co agenti odpoví v kanálech projektu vám. Hosté mohou také vyhledávat, připojit se k hovorům a posílat přímé zprávy lidem ve svých projektech."
       ],
       "steps": [
         "Otevřete projekt, pak <strong>Nastavení</strong> → <strong>Lidé</strong> a stiskněte <strong>Pozvat hosta</strong>. Nebo v <strong>Admin</strong> → <strong>Lidé</strong> stiskněte <strong>Pozvat lidi</strong> a zvolte <strong>Pozvat hosta</strong>.",

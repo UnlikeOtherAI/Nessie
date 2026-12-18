@@ -182,7 +182,7 @@ export const registerAuthCoreRoutes = (
   registerAuthMeRoute(app, deps)
   registerNavigationSectionRoutes(app, deps)
 
-  app.patch('/api/auth/me/preferences', { config: { guest: true } }, async (request, reply) => {
+  app.patch('/api/auth/me/preferences', async (request, reply) => {
     const authenticatedState = request.authenticatedState ?? await authenticateRequest(request, reply)
     if (!authenticatedState) return reply
     const body = parseInput(UpdatePreferencesSchema, request.body, reply)

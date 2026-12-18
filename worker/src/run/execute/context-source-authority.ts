@@ -131,7 +131,7 @@ export const authorizeContextSources = async (
       if (source.kind === 'message' && !source.sharedIntoChannelId) {
         const message = await deps.prisma.message.findFirst({ where: { id: source.id, deletedAt: null,
           thread: { channel: { organizationId: context.channel.organizationId,
-            ...channelInTeamWhere(context.channel.owningTeamId ?? context.channel.teamId) } } },
+            ...channelInTeamWhere(context.channel.owningTeamId ?? context.channel.teamId, null) } } },
         include: { basisScopes: true, disclosureSources: true } })
         if (!message || hashJsonValue(message.content) !== source.hash
           || partitionByDisclosure([message], viewer).visible.length !== 1) {

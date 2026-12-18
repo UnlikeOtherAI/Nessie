@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { MailboxEndpoints } from '@nessie/agent-mail'
+import { notGuestWhere } from '@nessie/db'
 
 import {
   mailboxEndpointsFor,
@@ -27,8 +28,8 @@ import { markMailboxNeedsReauthorizationWithHealth } from './connection-health.j
  *    applies to a personal Gmail account, and it is why a shared agent cannot
  *    read your mailbox by being mentioned in a public channel.
  *
- * A team-scope connection needs no such test: it is shared by construction, and
- * the access row is the whole decision.
+ * A team-scope connection is available to the team and to its own unattended
+ * work. An agent acting for a project guest cannot use it.
  */
 
 export type MailboxAccessErrorCode =
@@ -78,6 +79,10 @@ export const listReachableMailboxes = async (
       organizationId: input.organizationId,
       clientsOnly: false,
       ...(agent.systemManaged ? { ownerUserId: input.effectiveUserId, teamId: null } : {}),
+      ...(input.effectiveUserId ? { OR: [
+        { ownerUserId: input.effectiveUserId },
+        { team: { is: notGuestWhere(input.effectiveUserId) } },
+      ] } : {}),
       // A disabled or reauthorization-pending mailbox is deliberately absent
       // rather than present-and-failing: the tool says there is no mailbox, and
       // the connector card is where the remedy lives.

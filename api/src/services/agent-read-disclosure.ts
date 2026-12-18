@@ -136,7 +136,7 @@ export const filterReadableAgentMessages = async <TMessage extends AgentMessageD
     where: {
       id: { in: [...new Set(messages.map((message) => message.thread.channelId))] },
       organizationId: visibility.organizationId,
-      ...channelInTeamWhere(visibility.teamId),
+      ...channelInTeamWhere(visibility.teamId, visibility.userId),
     },
     select: { id: true, visibility: true },
   })

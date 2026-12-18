@@ -38,7 +38,7 @@ export const triggerIndexWhere = (
           // The mailbox gate below checks shared mail audiences separately.
           AND: [{ OR: [visibleTriggerWhere(userId), mailRoutingTriggerWhere] }],
           agent: {
-            AND: [agentInTeamWhere(teamId), buildAgentVisibilityWhere({ organizationId, userId })],
+            AND: [agentInTeamWhere(teamId, userId), buildAgentVisibilityWhere({ organizationId, userId })],
             agentKind: 'shared',
             OR: [
               { organizationId },

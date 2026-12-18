@@ -103,6 +103,8 @@ export const createDashboardSource = async (
   policy: DashboardEgressPolicy,
 ) => {
   const { prisma, actor } = context
+  const current = await currentDashboardActor(prisma, actor, context.membership.selectedTeamId)
+  if (current.guest) throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
   const columns = assertColumns(input.outputColumns)
   assertTransform(input.transform)
   const refreshMode = input.refreshMode ?? 'manual'
@@ -224,7 +226,8 @@ export const probeSource = async (
   credentials: CredentialStore,
 ): Promise<DashboardProbeResult> => {
   const { prisma } = context
-  await currentDashboardActor(prisma, context.actor, context.membership.selectedTeamId)
+  const actor = await currentDashboardActor(prisma, context.actor, context.membership.selectedTeamId)
+  if (actor.guest) throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
   selectedDashboardSourceTeam(context)
 
   if (input.sourceId) {

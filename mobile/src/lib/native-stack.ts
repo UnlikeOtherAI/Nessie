@@ -164,10 +164,11 @@ const CREATION_SYMBOLS: Record<NativeCreationAction, string> = {
  */
 export const nativeStackSections = (
   tabs: readonly TabDef[], index: number, page: { section: string; path: string | null },
-  badges: Partial<Record<string, number>>, copy: NativeCopy, offersTicket: boolean,
+  badges: Partial<Record<string, number>>, copy: NativeCopy, offersTicket: boolean, offersProject = true,
 ): Extract<NativeStackMessage, { t: 'sections' }> => {
   const actions: NativeCreationAction[] = [
-    'message', 'channel', 'project', 'agent', ...(offersTicket ? ['ticket' as const] : []),
+    'message', 'channel', ...(offersProject ? ['project' as const] : []), 'agent',
+    ...(offersTicket ? ['ticket' as const] : []),
   ]
   return {
     t: 'sections',

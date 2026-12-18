@@ -27,7 +27,7 @@ test('buildVisibleAgentWhere centralizes channel reach, live stewardship, and pr
     deletedAt: null,
     AND: [
       // The selected team before every arm (docs/standards/team-model.md).
-      agentInTeamWhere(teamId),
+      agentInTeamWhere(teamId, userId),
       {
         OR: [
           {
@@ -35,7 +35,7 @@ test('buildVisibleAgentWhere centralizes channel reach, live stewardship, and pr
               some: {
                 channel: {
                   organizationId,
-                  ...channelInTeamWhere(teamId),
+                  ...channelInTeamWhere(teamId, userId),
                   OR: [
                     { visibility: 'public' },
                     { members: { some: { userId } } },
@@ -54,7 +54,7 @@ test('buildVisibleAgentWhere centralizes channel reach, live stewardship, and pr
 
 test('a viewer with no selected team sees no agent at all', () => {
   const where = buildVisibleAgentWhere({ organizationId, teamId: null, userId })
-  assert.deepEqual(where.AND?.[0], agentInTeamWhere(NO_SELECTED_TEAM_ID))
+  assert.deepEqual(where.AND?.[0], agentInTeamWhere(NO_SELECTED_TEAM_ID, userId))
 })
 
 test('a fresh UOA owner keeps unbound and directly granted agent reach', () => {
@@ -73,7 +73,7 @@ test('a fresh UOA owner keeps unbound and directly granted agent reach', () => {
           some: {
             channel: {
               organizationId,
-              ...channelInTeamWhere(teamId),
+              ...channelInTeamWhere(teamId, userId),
               OR: [
                 { visibility: 'public' },
                 { members: { some: { userId } } },

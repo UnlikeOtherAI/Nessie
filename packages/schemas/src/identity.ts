@@ -228,8 +228,8 @@ export const MeContextSchema = z.object({
   supervised: z.boolean().default(false),
   channelId: ChannelIdSchema.nullish(),
   bootstrapMode: z.boolean(),
-  // A project guest (docs/plans/2026-12-17-project-guests): only the projects
-  // shared with them, their documents and rooms. Absent for a member.
+  // A guest of the team (docs/standards/project-guests.md): an ordinary member
+  // of only the projects shared with them. Absent for everybody else.
   standing: z.literal('guest').optional(),
 })
 export type MeContext = z.infer<typeof MeContextSchema>

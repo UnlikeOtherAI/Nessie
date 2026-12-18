@@ -16,10 +16,10 @@ type ActivityViewer = {
 
 /** A Clients room belongs to one endpoint in the selected team, never a directory. */
 export const commsActivityChannelWhere = (
-  input: Pick<ActivityViewer, 'organizationId' | 'teamId'>,
+  input: Pick<ActivityViewer, 'organizationId' | 'teamId' | 'userId'>,
 ): Prisma.ChannelWhereInput => ({
   organizationId: input.organizationId,
-  ...channelInTeamWhere(input.teamId),
+  ...channelInTeamWhere(input.teamId, input.userId),
   deletedAt: null,
   type: 'standard',
   systemChannelType: 'client_channel',

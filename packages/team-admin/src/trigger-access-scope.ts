@@ -67,10 +67,11 @@ export const agentTriggerHolderWhere = (
       ? { AND: [
         { OR: [visibleTriggerWhere(holder.viewerUserId ?? null), mailRoutingTriggerWhere] },
         ...(holder.teamId ? [{ OR: [
-          { agent: agentInTeamWhere(holder.teamId) },
+          { agent: agentInTeamWhere(holder.teamId, holder.viewerUserId ?? null) },
           { agent: { teamId: null }, OR: [
-            { targetChannel: { is: channelInTeamWhere(holder.teamId) } },
-            { targetChannelId: null, targetThread: { is: { channel: channelInTeamWhere(holder.teamId) } } },
+            { targetChannel: { is: channelInTeamWhere(holder.teamId, holder.viewerUserId ?? null) } },
+            { targetChannelId: null,
+              targetThread: { is: { channel: channelInTeamWhere(holder.teamId, holder.viewerUserId ?? null) } } },
           ] },
         ] }] : []),
       ] }

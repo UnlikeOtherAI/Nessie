@@ -7,7 +7,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 
 import { registerAgentRoutes } from '../src/routes/agents.js'
-import { matchesVisibilityWhere } from './visibility-scope.fixture.js'
+import { makeScopeProject, matchesVisibilityWhere, teamWithoutGuests } from './visibility-scope.fixture.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000099'
@@ -39,8 +39,8 @@ const makeAgent = (avatarAttachmentId: string | null, installationOwned = false)
   agentKind: 'shared' as const,
   avatarAttachmentId,
   bindings: [{ channelId, channel: { id: channelId, organizationId, projectId, teamId,
-    project: { id: projectId, organizationId, teamId, teams: [] }, visibility: 'public',
-    systemChannelType: null, deletedAt: null, members: [] } }],
+    team: teamWithoutGuests, project: makeScopeProject({ organizationId, teamId }, { id: projectId }),
+    type: 'standard', visibility: 'public', systemChannelType: null, deletedAt: null, members: [] } }],
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   delegationMode: 'none' as const,
   deletedAt: null,
@@ -49,6 +49,7 @@ const makeAgent = (avatarAttachmentId: string | null, installationOwned = false)
   model: null,
   name: 'QA Agent',
   organizationId,
+  organization: { projects: [makeScopeProject({ organizationId, teamId }, { id: projectId })] },
   // The ordinary fixture is team-owned; the installation fixture also has the acting human as its steward.
   ownerUserId: installationOwned ? userId : null,
   ownerMembership: installationOwned ? { deactivatedAt: null } : null,

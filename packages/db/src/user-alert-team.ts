@@ -11,30 +11,32 @@ import { readerAlertsWhere } from './user-alert-bounds.js'
 export const userAlertTeamWhere = (
   teamId: string, reader: { organizationId: string; userId: string; onlyKinds?: readonly UserAlertKind[] },
 ): Prisma.UserAlertWhereInput => filterAlertArmsByKinds([
-  { kind: 'mention', channel: { is: channelInTeamWhere(teamId) } },
-  { kind: { in: ['task_assigned', 'task_due', 'board_ticket_changed'] }, task: { is: taskInTeamWhere(teamId) } },
+  { kind: 'mention', channel: { is: channelInTeamWhere(teamId, reader.userId) } },
+  { kind: { in: ['task_assigned', 'task_due', 'board_ticket_changed'] }, task: { is: taskInTeamWhere(teamId, reader.userId) } },
   { kind: 'task_set_health', taskSet: { is: { organizationId: reader.organizationId,
     ...taskSetInTeamWhere(teamId) } } },
   { kind: { in: ['trigger_health', 'trigger_machine_access'] }, trigger: { is: {
     healthAlerts: readerAlertsWhere(reader),
     OR: [
-      { scopeProject: { is: projectInTeamWhere(teamId) } },
-      { targetChannel: { is: channelInTeamWhere(teamId) } },
+      { scopeProject: { is: projectInTeamWhere(teamId, reader.userId) } },
+      { targetChannel: { is: channelInTeamWhere(teamId, reader.userId) } },
       { agent: { is: { teamId } } },
       { workflowInstallation: { is: workflowInstallationInTeamWhere(teamId) } },
     ],
   } } },
   { kind: { in: ['deep_crm_tools_changed', 'deep_crm_sync_health'] }, productTeamEnablement: { is: { teamId } } },
   { kind: 'automatic_membership_health', automaticMembershipRule: { is: { teamId } } },
-  { kind: 'board_source_health', boardSource: { is: { project: { is: projectInTeamWhere(teamId) } } } },
-  { kind: 'approval_requested', approvalRequest: { is: approvalInTeamWhere(teamId) } },
+  { kind: 'board_source_health', boardSource: { is: { project: { is: projectInTeamWhere(teamId, reader.userId) } } } },
+  { kind: 'approval_requested', approvalRequest: { is: approvalInTeamWhere(teamId, reader.userId) } },
   { kind: 'workflow_run_failed', workflowRun: { is: {
     installation: { is: workflowInstallationInTeamWhere(teamId) },
   } } },
-  { kind: 'call_missed', call: { is: { channel: { is: channelInTeamWhere(teamId) } } } },
-  { kind: { in: ['knowledge_published', 'knowledge_shared'] }, knowledgePage: { is: {
-    space: { is: knowledgeSpaceInTeamWhere(teamId) },
+  { kind: 'call_missed', call: { is: { channel: { is: channelInTeamWhere(teamId, reader.userId) } } } },
+  { kind: 'knowledge_published', knowledgePage: { is: {
+    space: { is: knowledgeSpaceInTeamWhere(teamId, reader.userId) },
   } } },
+  // Handed to this person by name, so anywhere in the team, a guest's reach included.
+  { kind: 'knowledge_shared', knowledgePage: { is: { space: { is: knowledgeSpaceInTeamWhere(teamId, null) } } } },
   { kind: 'clients_attention', commsEndpoint: { is: { teamId } } },
   // A person's own Google or Microsoft account is the team's it was connected
   // in; a mailbox they connected by password is theirs in the organisation.
@@ -60,7 +62,7 @@ export const userAlertTeamWhere = (
   { kind: 'budget_alert', OR: [
     { budgetAlert: { is: { organizationId: reader.organizationId, scopeType: 'organization' } } },
     { budgetAlert: { is: { organizationId: reader.organizationId, scopeType: 'team', scopeId: teamId } } },
-    { project: { is: projectInTeamWhere(teamId) } },
+    { project: { is: projectInTeamWhere(teamId, reader.userId) } },
   ] },
   // These are expressly organisation/personal resources, not another team's content.
   { kind: { in: ['team_invitation', 'sms_application_decision', 'local_inference_health'] } },

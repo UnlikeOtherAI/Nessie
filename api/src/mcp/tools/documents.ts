@@ -108,7 +108,7 @@ const myDocsSpaceId = async (context: McpToolContext): Promise<string | { error:
   const userId = context.actorContext.actor.actorId
   const existing = await context.prisma.knowledgeSpace.findFirst({
     where: { organizationId, userId, visibility: 'private', deletedAt: null,
-      metadata: { path: ['personal'], equals: true }, ...knowledgeSpaceInTeamWhere(teamId) },
+      metadata: { path: ['personal'], equals: true }, ...knowledgeSpaceInTeamWhere(teamId, userId) },
     select: { id: true },
   })
   if (existing) return existing.id

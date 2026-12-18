@@ -26,6 +26,7 @@ type NativeCreationMenuProps = {
   lane: NativeCreationLane
   /** The admin said this person has a project to put a ticket in. */
   offersTicket: boolean
+  offersProject: boolean
   onAccentColor: string
   onOpen: () => void
   onSelect: (action: NativeCreationAction) => void
@@ -49,6 +50,7 @@ export const NativeCreationMenu = ({
   dismissVersion,
   lane,
   offersTicket,
+  offersProject,
   onAccentColor,
   onOpen,
   onSelect,
@@ -242,7 +244,7 @@ export const NativeCreationMenu = ({
               />
             </View>
             <Animated.View style={[styles.createOptions, optionsAnimation]}>
-              {visibleNativeCreationOptions(offersTicket).map((option) => {
+              {visibleNativeCreationOptions(offersTicket, offersProject).map((option) => {
                 const colors = nativeCreationOptionColors(option.action, {
                   monochrome: Platform.OS === 'android', surface: sheetSurface, text: sheetText,
                 })

@@ -12,7 +12,7 @@ export const repositoryDestinationLive = async (db: Prisma.TransactionClient, so
   agentId: string | null, channelId: string | null): Promise<boolean> => Boolean(agentId && channelId
   && await db.agentBinding.count({ where: { agentId, channelId,
     agent: { OR: [{ teamId: source.teamId }, { teamId: null }] }, channel: {
-    AND: [channelInTeamWhere(source.teamId)], projectId: source.projectId,
+    AND: [channelInTeamWhere(source.teamId, null)], projectId: source.projectId,
     deletedAt: null, archivedAt: null, project: { archivedAt: null, deletedAt: null },
   } } })
   && await db.task.count({ where: { id: source.ticketId, projectId: source.projectId, archivedAt: null } }))

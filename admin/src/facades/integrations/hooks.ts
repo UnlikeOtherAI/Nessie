@@ -35,8 +35,10 @@ const useIntegrationQueryScope = (): IntegrationQueryScope | null => {
 
 export const useIntegratedProducts = () => {
   const scope = useIntegrationQueryScope()
+  // Products belong to the whole team; a guest of one project has none.
+  const guest = useAuthSession().me?.context.standing === 'guest'
   return useApiQuery<IntegratedProductResponse[]>({
-    enabled: scope !== null,
+    enabled: scope !== null && !guest,
     path: '/api/v1/integrations/products',
     queryKey: scope ? integratedProductsKey(scope) : [...integratedProductsKeyPrefix, 'signed-out'],
   })

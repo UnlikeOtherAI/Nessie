@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { buildVisibleAgentWhere } from './agent-visibility.js'
+import { notGuestWhere } from './team-scope.js'
 
 /** SQL audience fence; API admission and delivery additionally recheck live identity. */
 export const mailboxReadableWhere = (input: {
@@ -7,6 +8,10 @@ export const mailboxReadableWhere = (input: {
   isOrganizationAdmin?: boolean; uoaMembershipVerified?: boolean
 }): Prisma.AgentMailboxWhereInput => ({
   organizationId: input.organizationId, teamId: input.teamId, retiredAt: null, deletedAt: null,
+  channel: { project: { is: { OR: [
+    { teamId: input.teamId, team: { is: notGuestWhere(input.userId) } },
+    { teamId: null, teams: { some: { id: input.teamId, ...notGuestWhere(input.userId) } } },
+  ] } } },
   agent: { organizationId: input.organizationId, deletedAt: null, parentAgentId: null },
   OR: [
     { principalUserId: input.userId, agent: {

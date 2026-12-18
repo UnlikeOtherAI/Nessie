@@ -15,7 +15,7 @@ export const loadRecoverableAppDependencies = async (prisma: PrismaClient, input
         { targetThreadId: null, runs: { some: { threadId: input.threadId } } }],
         status: 'needs_reauthorization', healthReason: 'connector_credential_rejected',
         agent: { organizationId: input.organizationId },
-        targetChannel: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId),
+        targetChannel: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId, input.userId),
           members: { some: { userId: input.userId } } } } },
     include: { trigger: true },
   })
@@ -47,7 +47,7 @@ export const getAppConnectionRecoveryState = async (
   if (live.entitlements.kind === 'uoa' && !live.entitlements.teamIds.includes(teamId)) return null
   const liveRole = live.entitlements.kind === 'uoa' ? mcpRoleFromRoles([live.entitlements.organizationRole]) : undefined
   const thread = await prisma.thread.findFirst({ where: { id: request.threadId,
-    channel: { organizationId, deletedAt: null, ...channelInTeamWhere(teamId) } }, select: { id: true } })
+    channel: { organizationId, deletedAt: null, ...channelInTeamWhere(teamId, userId) } }, select: { id: true } })
   if (!thread) return null
   const instance = await prisma.mcpServerInstance.findFirst({
     where: { id: request.mcpInstanceId, organizationId },

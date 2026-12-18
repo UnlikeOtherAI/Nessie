@@ -31,6 +31,7 @@ import { useTabParam } from '../../navigation/useTabParam'
 import { BoardRemovalSection } from './settings/BoardRemovalSection'
 import type { BindableState } from './settings/BoardColumnsEditor'
 import { BoardProjectManager } from './settings/BoardProjectManager'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 const SourcesSettingsSection = lazyDoorway(
   () => import('./settings/SourcesSettingsSection').then((module) => module.SourcesSettingsSection),
@@ -56,6 +57,7 @@ const BoardSharingSection = lazyDoorway(
 
 // Appended, never reordered: every existing `?tab=` link keeps its meaning.
 const TABS = ['general', 'columns', 'watchers', 'labels', 'types', 'sources', 'sharing'] as const
+const GUEST_TABS = TABS.filter(tab => tab !== 'sharing')
 const BOARD_SETTINGS_INTENTS = ['connect'] as const
 
 const BoardGeneralSettings = ({
@@ -154,7 +156,8 @@ export const BoardSettingsPage = () => {
   const boardsQuery = useProjectBoards(projectId)
   const archivedBoardsQuery = useProjectBoards(projectId, true)
   const canAdminister = useCanModifyProject(projectId ?? '')
-  const [tab, selectTab] = useTabParam('tab', TABS, 'general', { clears: ['source'] })
+  const guest = useAuthSession().me?.context.standing === 'guest'
+  const [tab, selectTab] = useTabParam('tab', guest ? GUEST_TABS : TABS, 'general', { clears: ['source'] })
   const sourcesQuery = useProjectSources(
     canAdminister && tab === 'columns' ? projectId : undefined,
   )
@@ -221,7 +224,7 @@ export const BoardSettingsPage = () => {
               { label: t('taskLabels.title'), value: 'labels' },
               { label: t('taskTypes.title'), value: 'types' },
               { label: t('projectSettings.sectionLabels.sources'), value: 'sources' },
-              { label: t('boardSharing.title'), value: 'sharing' },
+              ...(!guest ? [{ label: t('boardSharing.title'), value: 'sharing' as const }] : []),
             ]}
             onChange={selectTab}
             role="tablist"

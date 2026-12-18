@@ -34,7 +34,7 @@ export type ProjectsMenuInput = {
   onArchiveProject?: (projectId: string) => void
   onRestoreProject?: (projectId: string) => void
   onCreateBoard: (projectId: string) => void
-  onCreateProject: () => void
+  onCreateProject?: () => void
   /** `inside`: the project is the one on screen, so Settings is a tab of it. */
   onOpenProjectSettings: (projectId: string, inside: boolean) => void
   onToggleStar: (type: 'project', id: string) => void
@@ -185,16 +185,14 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
       to: PROJECT_DIRECTORY_PATH,
       tone: 'quiet',
     },
-    // Any member may create a project (in a team they belong to), so the
-    // doorway is offered to everyone the list is shown to.
-    {
+    ...(input.onCreateProject ? [{
       id: 'new-project',
-      kind: 'row',
+      kind: 'row' as const,
       label: t('projects.newProject'),
-      leading: { icon: 'plus' },
-      onSelect: () => input.onCreateProject(),
-      tone: 'quiet',
-    },
+      leading: { icon: 'plus' as const },
+      onSelect: input.onCreateProject,
+      tone: 'quiet' as const,
+    }] : []),
   ]
 
   const groups: SidebarMenuGroup[] = [

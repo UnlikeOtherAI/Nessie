@@ -25,7 +25,7 @@ export const captureDashboardSourceEpoch = async (
   const actor = await resolveDashboardActor(context.prisma, {
     ...context.actor, teamId: source.teamId,
   })
-  if (!actor || !source.teamId) throw unavailable()
+  if (!actor || actor.guest || !source.teamId) throw unavailable()
   const sourceActor = actor.sourceActor ?? AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: actor.userId },
     tenant: { organizationId: actor.organizationId, teamId: source.teamId },
@@ -56,8 +56,9 @@ export type PreparedDashboardSourceAuthority = {
 
 const canUseOriginalSource = async (prisma: Db, source: DashboardDataSource,
   actor: AuthorizedActionContext, userId: string): Promise<boolean> => {
-  if (!await resolveDashboardActor(prisma, { organizationId: source.organizationId,
-    userId, sourceActor: actor, teamId: source.teamId })) return false
+  const current = await resolveDashboardActor(prisma, { organizationId: source.organizationId,
+    userId, sourceActor: actor, teamId: source.teamId })
+  if (!current || current.guest) return false
   // The explicit local adapter preserves the original refresh membership rule.
   return Boolean(actor.actionContext.uoaIdentity) || await prisma.team.count({ where: {
     id: source.teamId ?? '', project: { organizationId: source.organizationId },

@@ -8,8 +8,9 @@ const scope = { organizationId: 'org-1', teamId: 'team-1', userId: 'user-1' }
 const channel = (id: string, projectName: string, teamName: string) => ({
   id, label: 'General', slug: 'general', type: 'standard', visibility: 'public',
   organizationId: scope.organizationId, teamId: scope.teamId, projectId: `project-${id}`,
-  project: { id: `project-${id}`, name: projectName, channelRoot: false, teamId: scope.teamId, teams: [] },
-  team: { name: teamName, project: { name: 'Wrong legacy carrier' } },
+  project: { id: `project-${id}`, name: projectName, channelRoot: false, teamId: scope.teamId,
+    team: { guestSetups: [] }, teams: [], members: [] },
+  team: { name: teamName, guestSetups: [], project: { name: 'Wrong legacy carrier' } },
   members: [] as { userId: string }[], systemChannelType: null, deletedAt: null, archivedAt: null as Date | null,
 })
 

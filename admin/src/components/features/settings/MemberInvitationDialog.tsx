@@ -73,7 +73,7 @@ export const MemberInvitationDialog = ({
   // This selects a branch of one transient form. It resets when the dialog
   // closes; a URL parameter would outlive the dialog and collide with the page.
   const [mode, setMode] = useState<InviteMode>(initialMode)
-  // Project guests are a team's, and never a family's (docs/plans/2026-12-17-project-guests).
+  // Project guests are a team's, and never a family's (docs/standards/project-guests.md).
   const offersGuests = scope === 'team' && me?.context.teamInterface !== 'family'
   const emailRef = useRef<HTMLInputElement | null>(null)
   const currentTeam = activeTeam(me)

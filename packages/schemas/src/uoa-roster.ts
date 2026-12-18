@@ -116,7 +116,7 @@ export type TeamInvitationRecord = {
   acceptedUoaSub?: string
   /** The inviting product's own reference, when it gave one (a project guest invitation). */
   clientReference?: string
-  /** Nessie's own: the projects a guest invitation shares (docs/plans/2026-12-17-project-guests). */
+  /** Nessie's own: the projects a guest invitation shares (docs/standards/project-guests.md). */
   guest?: { projects: GuestProjectRef[] }
 }
 

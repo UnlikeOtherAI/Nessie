@@ -20,7 +20,7 @@ export const readTicketActorDisplay = async (
   if (!ids.length) return new Map()
   const agents = await prisma.agent.findMany({
     where: { organizationId: input.organizationId, id: { in: ids }, deletedAt: null,
-      AND: [agentWorkingInTeamWhere(input.teamId)] },
+      AND: [agentWorkingInTeamWhere(input.teamId, null)] },
     select: { id: true, name: true, visibility: true, ownerUserId: true },
   })
   const ownerIds = agents.flatMap((agent) => agent.visibility === 'private'

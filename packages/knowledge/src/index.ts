@@ -94,13 +94,13 @@ export {
   canReadSpace,
   canWriteSpace,
   isSpaceInViewerTeam,
-  loadGuestSpaceViewer,
   loadSpaceViewer,
   pageSharedWithUser,
   canShareKnowledgePageWithPerson,
   isPersonalKnowledgeSpace,
   readableKnowledgeSpaceWhere,
   sharedPageIdsSql,
+  sharesReachProject,
 } from './access.js'
 export type { KnowledgePageShareAccessLevel, SpaceViewerTeam } from './access.js'
 export {

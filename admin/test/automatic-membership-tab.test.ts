@@ -64,7 +64,7 @@ test('invitations and automatic access stay reachable without a team roster', ()
   // no team. Whoever administers the organisation must still reach its
   // invitations and its rules: both tabs are valid whatever the team, the
   // Pending pill is always drawn, and the Automatic pill does not ask for a team.
-  const alwaysValid = /\['organisation' as const\] : \[\]\),\n    'pending',\n    'automatic',\n  \]/
+  const alwaysValid = /\['organisation' as const\] : \[\]\),\n    'pending',\n    'automatic',\n/
   assert.match(rosterPanel, alwaysValid)
   assert.match(rosterPanel, /\.\.\.\(team \? \[MEMBERS_TAB\] : \[ORGANISATION_TAB\]\),\n    PENDING_TAB,/)
   assert.doesNotMatch(rosterPanel, /canSeeAutomatic = Boolean\(team\)/)
@@ -91,7 +91,8 @@ test('the tab is hidden unless the flag is on and the caller may administer', ()
 test('Send invitation does not render on the Automatic team access tab', () => {
   assert.match(
     rosterPanel,
-    /const canInvite = permissions\?\.addMember === true && list !== null/,
+    // `list` is null on that tab; the team's guests have an invitation of their own.
+    /const canInvite = permissions\?\.addMember === true && \(list !== null \|\| guestsTab\)/,
   )
 })
 

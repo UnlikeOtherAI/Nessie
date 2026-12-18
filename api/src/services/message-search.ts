@@ -72,7 +72,7 @@ const personMessageRooms = (
     organizationId: viewer.organizationId,
     deletedAt: null,
     ...(channelId ? { id: channelId } : { dashboardId: null }),
-    AND: [channelInTeamWhere(viewer.teamId), { OR: [
+    AND: [channelInTeamWhere(viewer.teamId, viewer.userId), { OR: [
       { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
     ] }],
     OR: [

@@ -95,7 +95,7 @@ export const resolvePersonalInferenceBinding = async (
     const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
     if (pin && pin.personalAuthority.rootRunId !== rootRunId) return unavailable('The personal inference root changed')
     const root = await deps.prisma.run.findFirst({ where: { id: rootRunId,
-      thread: { channel: channelInTeamWhere(teamId) },
+      thread: { channel: channelInTeamWhere(teamId, null) },
     }, select: { id: true, threadId: true, triggerId: true, triggerMessageId: true,
       thread: { select: { channel: { include: { members: { select: { userId: true }, take: 2 } } } } } } })
     if (!root || !root.thread.channel

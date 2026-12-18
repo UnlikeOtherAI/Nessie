@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, workflowInstallationInTeamWhere, teamViewerOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 export type WorkflowInstallationScopeRow = {
@@ -120,7 +120,7 @@ export const workflowInstallationEntitlementFilter = async (
   const visibleChannels = await prisma.channel.findMany({
     where: {
       organizationId: actorContext.tenant.organizationId,
-      ...channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
+      ...channelInTeamWhere(selectedTeamIdOf(actorContext.tenant), teamViewerOf(actorContext)),
       ...(isWorkflowAdmin(actorContext)
         ? {}
         : {

@@ -95,6 +95,7 @@ const makePrisma = (options: {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     teamMember: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => [] },
     mcpCatalogEntry: {
       findFirst: async () => options.entry ?? lockedEntry,

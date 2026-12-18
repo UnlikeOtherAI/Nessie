@@ -72,7 +72,7 @@ async function verifiedTicket(ctx: BuiltinToolRuntimeContext, run: Awaited<Retur
       id: work.taskId, organizationId, projectId: work.projectId,
       ...((work.status !== 'active' || work.endedAt)
         && (work.endedAt || !['parked', 'waiting_machine'].includes(work.status)) ? { status: 'done' } : {}),
-      project: { is: { deletedAt: null, ...projectInTeamWhere(teamId) } },
+      project: { is: { deletedAt: null, ...projectInTeamWhere(teamId, null) } },
     } })) throw denied()
   if (run.agent.visibility === 'private' && !await resolvePrivateTicketWorkAuthority(ctx.prisma, {
     organizationId, agentId: ctx.agentId, taskId: work.taskId, ticketWorkId: work.id, runId: run.id,
@@ -135,14 +135,15 @@ async function readSetupTurn(ctx: BuiltinToolRuntimeContext, signal: AbortSignal
   }
   signal.throwIfAborted()
   if (projectId) {
-    if (!await prisma.project.count({ where: { id: projectId, organizationId, ...projectInTeamWhere(teamId),
+    if (!await prisma.project.count({ where: { id: projectId, organizationId,
+      ...projectInTeamWhere(teamId, member.userId),
         channelRoot: false, archivedAt: null, deletedAt: null } })) throw setupDenied('project_access')
     signal.throwIfAborted()
     if (await resolveProjectAccess(prisma, member, projectId) !== 'full') throw setupDenied('project_access')
     signal.throwIfAborted()
   }
   if (!await prisma.thread.count({ where: { id: run.threadId, channelId: channel.id, channel: {
-      organizationId, ...channelInTeamWhere(teamId), ...(facts.channel?.dmKey ? {
+      organizationId, ...channelInTeamWhere(teamId, member.userId), ...(facts.channel?.dmKey ? {
         dmKey: sharedAgentDmKey({ organizationId, teamId, userId, agentId }),
         members: { some: { userId }, every: { userId } }, agentBindings: { every: { agentId } },
       } : { members: { some: { userId } } }),
@@ -247,7 +248,7 @@ export async function authorizeDevEnvironment(ctx: BuiltinToolRuntimeContext, en
     if (member.userId !== asker.userId || member.teamId !== teamId) throw denied()
     if (taskId) {
       const task = await prisma.task.findFirst({ where: { id: taskId, organizationId,
-        project: { is: { deletedAt: null, ...projectInTeamWhere(teamId) } } },
+        project: { is: { deletedAt: null, ...projectInTeamWhere(teamId, member.userId) } } },
         select: { projectId: true, runId: true } })
       if (!task?.projectId) throw denied()
       if (!await canUserReadRunDerivedRecord(prisma, {

@@ -47,7 +47,8 @@ export async function currentIsolationTarget(db: Db, row: Policy) {
   const triggers = await db.agentTrigger.findMany({ where: { type: 'webhook', scopeProjectId: projectId,
     agent: { organizationId, deletedAt: null, OR: [{ teamId }, { teamId: null }] },
     enabled: true, status: 'active', retiredAt: null,
-    targetChannel: { organizationId, projectId, AND: [channelInTeamWhere(teamId)], deletedAt: null, archivedAt: null },
+    targetChannel: { organizationId, projectId, AND: [channelInTeamWhere(teamId, null)], deletedAt: null,
+      archivedAt: null },
   }, select: { config: true } })
   const sources = triggers.map(({ config }) => readRepositorySource(config)).filter(s => s && repositoryVerified(s))
   // A manual ticket inherits only an unambiguous, verified project repository.

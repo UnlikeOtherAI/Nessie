@@ -14,9 +14,13 @@ type QueryResult = { rowCount?: number | null; rows: Record<string, unknown>[] }
 
 const createPoolStub = (
   handler: (sql: string, params: unknown[] | undefined) => QueryResult,
+  guestTeams: string[] = [],
 ): Pool =>
   ({
-    query: async (sql: string, params?: unknown[]) => handler(sql, params),
+    // Nobody is a guest of a team unless a test says so.
+    query: async (sql: string, params?: unknown[]) => sql.includes('FROM guest_setups')
+      ? { rows: guestTeams.filter((id) => id === params?.[0]).map((id) => ({ id })) }
+      : handler(sql, params),
   }) as unknown as Pool
 
 const ORG = '33333333-3333-3333-3333-333333333333'
@@ -421,6 +425,32 @@ test('a recalled lineage is within a project write only when every scope is', ()
   assert.equal(isWithinProjectWriteScopes([{ scopeId: 'team-1', scopeType: 'team' }], destination), false)
   assert.equal(isWithinProjectWriteScopes([{ scopeId: 'project-2', scopeType: 'project' }], destination), false)
 })
+
+test('an agent working for a guest recalls their projects, rooms and own memory, never the team’s or organisation’s',
+  async () => {
+    const roomQueries: string[] = []
+    const reach = async (guestTeams: string[]) => {
+      const pool = createPoolStub((sql) => {
+        if (sql.includes('FROM channels c')) {
+          roomQueries.push(sql)
+          return { rows: [{ id: 'chan-1' }] }
+        }
+        if (sql.includes('FROM team_members')) return { rows: [{ id: 'team-1' }] }
+        if (sql.includes('FROM projects p')) return { rows: [{ id: 'proj-1' }] }
+        if (sql.includes('organization_members')) return { rowCount: 1, rows: [{}] }
+        throw new Error(`Unexpected query: ${sql}`)
+      }, guestTeams)
+      const scopes = await resolveAccessibleScopes({ agentId: AGENT, entitlements: localEntitlements,
+        mode: 'personal_assistant', organizationId: ORG, teamId: 'team-1', userId: USER }, pool)
+      return zip(scopes.audienceTypes, scopes.audienceIds)
+    }
+
+    assert.deepEqual(await reach(['team-1']), [['channel', 'chan-1'], ['project', 'proj-1'], ['user', USER]])
+    assert.match(roomQueries[0]!, /FROM project_members gpm/, 'their rooms are their projects’')
+    // Being a guest somewhere else changes nothing here.
+    assert.ok((await reach(['team-2'])).some(([type]) => type === 'team'))
+    assert.doesNotMatch(roomQueries[1]!, /FROM project_members gpm/)
+  })
 
 test('a run with no team resolves no scope at all', async () => {
   const pool = createPoolStub((sql) => {

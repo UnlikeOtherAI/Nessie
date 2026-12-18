@@ -5,6 +5,7 @@ import { isAdminRole, type AuthorizedActionContext, type UoaSessionIdentity } fr
 import {
   buildDisclosureReadableThreadWhere,
   channelInTeamWhere,
+  isTeamGuest,
   isTaskAccessibleToUser,
   resolveOrganizationAdministrationAccess,
 } from '@nessie/team-admin'
@@ -89,7 +90,7 @@ export const canAccessMessageAttachment = async (
         channel: {
           organizationId: input.organizationId,
           deletedAt: null,
-          ...channelInTeamWhere(input.teamId),
+          ...channelInTeamWhere(input.teamId, input.userId),
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },
@@ -247,7 +248,7 @@ export const canReadRunExecutorImages = canReadRunToolImages
 const canAccessCommsCustomerPicture = async (
   prisma: PrismaClient,
   attachmentId: string,
-  input: { organizationId: string; teamId: string },
+  input: { organizationId: string; teamId: string; userId: string },
 ): Promise<boolean | null> => {
   const stream = await prisma.commsStream.findUnique({
     where: { customerPictureAttachmentId: attachmentId },
@@ -255,6 +256,7 @@ const canAccessCommsCustomerPicture = async (
   })
   if (!stream) return null
   return stream.endpoint.organizationId === input.organizationId && stream.endpoint.teamId === input.teamId
+    && !await isTeamGuest(prisma, input)
 }
 
 const isFinancePrivateAttachment = async (prisma: PrismaClient, attachmentId: string): Promise<boolean> => {

@@ -33,20 +33,27 @@ export const listTeamsForOrganization = async (
   if (!organization) return []
   const live = organization.externalOrgId ? await readUoaOrganizationRoleContext(
     organization.externalOrgId, input.uoaIdentity, deps) : null
+  const guestTeamId = live?.guest ? input.uoaIdentity?.teamId : undefined
+  const externalTeamIds = [...live?.teamIds ?? [], ...(guestTeamId ? [guestTeamId] : [])]
   const teams = await prisma.team.findMany({
     where: { ...organizationTeamsWhere(input.organizationId),
-      ...(live ? { externalTeamId: { in: live.teamIds ?? [] } } : {}) },
+      ...(live ? { externalTeamId: { in: externalTeamIds } } : {}) },
     include: {
       members: { where: live ? { id: { in: [] } } : {}, select: { userId: true } },
-      projects: { where: { deletedAt: null }, select: { id: true } },
+      projects: { where: { deletedAt: null, ...(guestTeamId && {
+        channelRoot: false, members: { some: { userId: input.viewerUserId ?? { in: [] } } },
+      }) }, select: { id: true } },
     },
     orderBy: { createdAt: 'asc' },
   })
   type DirectoryRecord = Omit<TeamDirectoryRecord, 'callProviderAvailability'>
   const describe = async (team: (typeof teams)[number]): Promise<DirectoryRecord | null> => {
+    const guest = guestTeamId !== undefined && team.externalTeamId === guestTeamId
     const projectIds = team.id === input.selectedTeamId
-      ? [...new Set([team.projectId, ...team.projects.map((project) => project.id)])]
+      ? [...new Set([...(guest ? [] : [team.projectId]), ...team.projects.map((project) => project.id)])]
       : []
+    const defaultProjectId = guest ? projectIds[0] : team.projectId
+    if (!defaultProjectId) return null
     if (input.projectIds && !projectIds.some((projectId) => input.projectIds!.includes(projectId))) return null
     let name = team.name
     let memberCount: number | null = input.memberCounts ? team.members.length : null
@@ -56,7 +63,7 @@ export const listTeamsForOrganization = async (
       // The `/org/me` answer that listed the team usually names it too; only a
       // team it does not name, or the selected team's count, costs a read.
       const listedName = live?.teamNames[team.externalTeamId]
-      const countRoster = input.memberCounts === true && team.id === input.selectedTeamId
+      const countRoster = !guest && input.memberCounts === true && team.id === input.selectedTeamId
       const proof = listedName && !countRoster
         ? null : await withUoaRosterSubjectAssertion(target, input.uoaIdentity, deps)
       // The name and the selected team's count are independent reads; neither waits for the other.
@@ -87,7 +94,7 @@ export const listTeamsForOrganization = async (
         ? { viewerIsMember: live ? true : team.members.some((member) => member.userId === input.viewerUserId) }
         : {}),
       name,
-      projectId: parseProjectId(team.projectId),
+      projectId: parseProjectId(defaultProjectId),
       projectIds: projectIds.map(parseProjectId),
     }
   }

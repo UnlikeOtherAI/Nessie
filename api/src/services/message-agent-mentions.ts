@@ -82,7 +82,7 @@ export const resolveAgentMentionsForSend = async (
   const unboundMentionAgents = unboundMentionIds.length > 0
     ? await prisma.agent.findMany({
       where: {
-        AND: [agentWorkingInTeamWhere(input.teamId), buildAgentVisibilityWhere({
+        AND: [agentWorkingInTeamWhere(input.teamId, input.userId), buildAgentVisibilityWhere({
           organizationId: channel.organizationId, userId: input.userId,
         })],
         agentKind: 'shared', deletedAt: null, visibility: 'team',

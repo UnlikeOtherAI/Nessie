@@ -59,6 +59,7 @@ export const useBoardSharing = (projectId: string, boardId: string) => {
 export const useReceivedBoards = () => {
   const { me } = useAuthSession()
   return useApiQuery<(BoardLabel & { id: string; access: BoardShareAccess })[]>({
+    enabled: me?.context.standing !== 'guest',
     path: '/api/v1/tasks/shared-boards',
     placeholderData: undefined,
     queryKey: sharedBoardKeys.list(me?.context.teamId, me?.user.id),

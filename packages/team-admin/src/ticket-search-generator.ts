@@ -207,6 +207,7 @@ const searchTicketsForViewer = async (
   const admission: TicketAdmission = {
     organizationId: viewer.organizationId,
     teamId: viewer.teamId,
+    viewer: viewer.userId,
     projectIds,
     includeArchived: false,
   }

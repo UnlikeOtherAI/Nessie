@@ -1503,6 +1503,5 @@
       "note": "{{agent}} liest das beim nächsten Schritt · bleibt im Gedankenprozess",
       "notRead": "{{agent}} hat das nicht gelesen"
     }
-  },
-  "guestAgentsNotice": "Agenten antworten Gästen noch nicht. Die Personen in diesem Raum sehen Ihre Nachrichten."
+  }
 }

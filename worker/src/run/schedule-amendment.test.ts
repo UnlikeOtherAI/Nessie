@@ -20,7 +20,7 @@ test('amending time to disk space changes the saved prompt and preserves timing,
   assert.deepEqual(update.data, { config: { ...original.config, prompt: instructions,
     taskDisclosure: { basis: [], privateSources: [] } } })
   assert.match(JSON.stringify(update.where), /createdByUserId/)
-  assert.ok(JSON.stringify(update.where).includes(JSON.stringify(channelInTeamWhere('team-1')).slice(1, -1)))
+  assert.ok(JSON.stringify(update.where).includes(JSON.stringify(channelInTeamWhere('team-1', 'user-1')).slice(1, -1)))
   assert.match(result.outputPreview, /Updated scheduled task trigger-1/)
   assert.ok(result.outputPreview.includes(instructions))
   assert.equal(prisma.calls['agentTrigger.create'], undefined)

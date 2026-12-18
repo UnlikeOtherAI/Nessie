@@ -51,6 +51,7 @@ const makeApp = (initialPreferences: Record<string, unknown>) => {
     organizationMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
     teamMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     teamSectionRule: { findMany: async () => [] },
     scopedSetting: { findMany: async () => [] },
   } as unknown as PrismaClient

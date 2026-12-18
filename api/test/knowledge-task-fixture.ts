@@ -169,6 +169,7 @@ export const makeApp = (options: MakeAppOptions = {}) => {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'owner' }) },
     teamMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     knowledgeSpaceMember: { findMany: async () => [] },
     knowledgeSpace: txPrisma.knowledgeSpace,
     task: {

@@ -58,6 +58,7 @@ const makeApp = (viewerUserId: string) => {
     channel: { findFirst: async () => null, findMany: async () => [] },
     channelMember: { findMany: async () => [] },
     disclosureGrant: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     knowledgePage: {
       findMany: async () => {
         targetNameReads += 1

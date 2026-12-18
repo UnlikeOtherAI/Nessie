@@ -83,7 +83,7 @@ export const validateWorkflowInstallationChannel = async (
   if (!channelId) return
 
   const channel = await prisma.channel.findFirst({
-    where: { id: channelId, organizationId, systemChannelType: null, ...channelInTeamWhere(teamId) },
+    where: { id: channelId, organizationId, systemChannelType: null, ...channelInTeamWhere(teamId, null) },
     select: { id: true },
   })
   if (!channel) {

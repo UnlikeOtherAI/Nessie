@@ -1,5 +1,5 @@
 import { executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, teamViewerOf } from '@nessie/db'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
@@ -199,7 +199,8 @@ export const bindExecutorCandidateInTransaction = async (
     return candidateError('CANDIDATE_INVALID', 'The executor choice is invalid.')
   }
   if (!await executorHumanOrganizationRole(
-    tx, candidate.executor.organizationId, candidate.actorUserId, input.actorContext)) {
+    tx, candidate.executor.organizationId, candidate.actorUserId, input.actorContext,
+    candidate.executor.scopeKind === 'organization')) {
     return candidateError('CANDIDATE_INVALID', 'The executor choice is no longer authorized.')
   }
   const existing = await tx.executorBinding.findUnique({
@@ -240,7 +241,8 @@ export const bindExecutorCandidateInTransaction = async (
 
   await lockExecutor(tx, candidate.executorId)
   if (!await executorHumanOrganizationRole(
-    tx, candidate.executor.organizationId, candidate.actorUserId, input.actorContext)) {
+    tx, candidate.executor.organizationId, candidate.actorUserId, input.actorContext,
+    candidate.executor.scopeKind === 'organization')) {
     return candidateError('CANDIDATE_INVALID', 'The original computer proof is no longer authorized.')
   }
   // The executor lock makes all below reads coherent with management changes,
@@ -267,7 +269,8 @@ export const bindExecutorCandidateInTransaction = async (
     }),
     tx.run.findUnique({
       where: { id: input.runId, ...(input.actorContext?.tenant.teamId
-        ? { thread: { channel: { AND: [channelInTeamWhere(input.actorContext.tenant.teamId)] } } } : {}) },
+        ? { thread: { channel: { AND: [channelInTeamWhere(input.actorContext.tenant.teamId,
+          teamViewerOf(input.actorContext))] } } } : {}) },
       select: {
         agentId: true,
         triggerMessage: { select: { id: true, role: true, userId: true } },

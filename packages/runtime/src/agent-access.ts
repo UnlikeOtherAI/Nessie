@@ -30,7 +30,7 @@ export const getChannelIfMember = async (
   teamId: string,
 ): Promise<ChannelAccessRow | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: channelId, AND: [channelInTeamWhere(teamId)] },
+    where: { id: channelId, AND: [channelInTeamWhere(teamId, userId)] },
     select: {
       deletedAt: true,
       dashboardId: true,
@@ -175,7 +175,7 @@ export const isAgentAccessibleToActor = async (
     return (await prisma.agent.count({
       where: {
         AND: [
-          agentInSelectedTeamWhere(teamId),
+          agentInSelectedTeamWhere(teamId, actorContext.actor.actorId),
           buildAgentVisibilityWhere({
             organizationId: actorContext.tenant.organizationId,
             userId: actorContext.actor.actorId,

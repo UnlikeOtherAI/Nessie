@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { BoardRouteParamsSchema, BoardShareAccessSchema } from '@nessie/schemas'
+import { BoardRouteParamsSchema, BoardShareAccessSchema, isFullUoaRole } from '@nessie/schemas'
+import { projectInTeamWhere } from '@nessie/db'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import {
   canActorEditProjectBoards,
@@ -51,7 +52,8 @@ export const registerBoardSharingRoutes = (
           !actor.tenant.teamId ||
           decision.status !== 'allowed' ||
           decision.entitlements.kind !== 'uoa' ||
-          !decision.entitlements.teamIds.includes(actor.tenant.teamId)
+          !decision.entitlements.teamIds.includes(actor.tenant.teamId) ||
+          !isFullUoaRole(decision.entitlements.teamRoles[identity.teamId])
         ) {
           return sendApiError(reply, 403, 'TEAM_REQUIRED', 'Team membership is required')
         }
@@ -61,7 +63,8 @@ export const registerBoardSharingRoutes = (
             projectId: params.projectId,
             organizationId: actor.tenant.organizationId,
             archivedAt: null,
-            project: { deletedAt: null, archivedAt: null, teamId: actor.tenant.teamId, channelRoot: false },
+            project: { deletedAt: null, archivedAt: null, channelRoot: false,
+              ...projectInTeamWhere(actor.tenant.teamId, actor.actor.actorId) },
           },
           select: { project: { select: { visibility: true } } },
         })
@@ -74,7 +77,8 @@ export const registerBoardSharingRoutes = (
           uoaReadScope: requestUoaReadOf(actor),
         })
         const teams = entries.filter(
-          (team) => team.organizationId !== identity.organizationId || team.teamId !== identity.teamId,
+          (team) => team.standing !== 'guest'
+            && (team.organizationId !== identity.organizationId || team.teamId !== identity.teamId),
         )
         const grants = await prisma.resourceShare.findMany({
           where: { boardId: params.boardId, scope: 'board', memberManaged: true, status: 'active' },

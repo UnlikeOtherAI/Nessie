@@ -142,7 +142,7 @@ const resolveBatchAuthority = async (db: PersonalThoughtReader, scope: PersonalT
       },
     }),
     db.channel.findMany({ where: { id: { in: channelIds }, organizationId: scope.organizationId,
-      deletedAt: null, ...channelInTeamWhere(scope.teamId) },
+      deletedAt: null, ...channelInTeamWhere(scope.teamId, scope.userId) },
     select: { id: true, type: true, projectId: true, project: { select: { channelRoot: true } } } }),
   ])
   const runById = new Map(runs.map(run => [run.id, run]))

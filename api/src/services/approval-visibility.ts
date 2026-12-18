@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { approvalInTeamWhere, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { approvalInTeamWhere, projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 
 /**
@@ -45,7 +45,7 @@ export const approvalAudienceWhere = (
     AND: [
       // The team first, for every arm below and for an owner too: a request
       // raised in another team's channel is not listed or resolvable here.
-      approvalInTeamWhere(teamId),
+      approvalInTeamWhere(teamId, userId),
       {
         OR: [
           { requiredApproverUserId: userId },
@@ -65,7 +65,7 @@ export const pairedApprovalWhere = (actor: AuthorizedActionContext): Prisma.Appr
     { OR: [
       { channelId: { not: null } },
       { teamId },
-      { teamId: null, project: { is: projectInTeamWhere(teamId) } },
+      { teamId: null, project: { is: projectInTeamWhere(teamId, teamViewerOf(actor)) } },
     ] },
   ] }
 }

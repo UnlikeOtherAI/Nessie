@@ -64,7 +64,7 @@ test('UOA-backed user selectors read profile and role only from the live directo
   })
   const select = query?.select as Record<string, unknown>
   assert.deepEqual(select.channelMembers, {
-    where: { channel: { organizationId: 'org-1', ...channelInTeamWhere('team-1') } },
+    where: { channel: { organizationId: 'org-1', ...channelInTeamWhere('team-1', null) } },
     select: { channelId: true },
   })
   assert.equal(select.email, undefined)

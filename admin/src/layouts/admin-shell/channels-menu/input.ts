@@ -62,6 +62,8 @@ export type ChannelsMenuInput = {
   currentProjectId?: string
   /** A person's status as it is now. */
   getPresence: (userId: string) => { statusEmoji: string | null; statusLabel: string | null } | null
+  /** A guest of the team: every room they have is in a project, so the team's shared rooms are not listed. */
+  guest?: boolean
   markReadAction: (scope: BulkReadScope, count: number) => SidebarMenuAction
   onNavigateAgent: (agentId: string) => void
   onNavigateChannel: (channelId: string) => void

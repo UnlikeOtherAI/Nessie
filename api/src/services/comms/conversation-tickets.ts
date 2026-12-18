@@ -14,6 +14,7 @@ import type {
 } from '@nessie/schemas'
 
 import { currentTicketSources } from './ticket-report-sources.js'
+import { isGuestActor } from '../../lib/guest-api-access.js'
 import { createHumanTask } from '../tasks.js'
 import { loadCommsConversationAccess } from './access.js'
 import { CommsTicketError, requireTicketableConversation, requireTicketBoard } from './conversation-ticket-context.js'
@@ -211,6 +212,7 @@ export const withClientConversation = async <T extends { id: string }>(
   actor: AuthorizedActionContext,
   task: T,
 ) => {
+  if (isGuestActor(actor)) return { ...task, clientConversation: null }
   const links = await prisma.commsConversationTicket.findMany({
     where: { taskId: task.id, organizationId: actor.tenant.organizationId, reportMessageId: { not: null } },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],

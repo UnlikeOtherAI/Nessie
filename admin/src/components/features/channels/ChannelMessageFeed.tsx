@@ -447,6 +447,7 @@ export const ChannelMessageFeed = ({
                   projectedReceipt={projectedReceipt}
                   readOnly={projectedReceipt || readOnly}
                   authorIdentities={authorIdentities}
+                  authorIsGuest={channelUsers?.some((user) => user.guest && user.id === item.message.userId)}
                   channelAdminOnlyPosting={channelAdminOnlyPosting}
                   viewerCanConfigureAnnouncements={viewerCanConfigureAnnouncements}
                   activeActionMessageId={activeActionMessageId}

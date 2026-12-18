@@ -62,11 +62,11 @@ export const validateWorkflowRunReferences = async (
   // Plans follow their owning room, or the selected team recorded on a
   // roomless plan, matching the plan directory's existing boundary.
   const planInSelectedTeam: Prisma.PlanWhereInput = {
-    OR: [{ channel: { is: channelInTeamWhere(teamId) } }, { channelId: null, teamId }],
+    OR: [{ channel: { is: channelInTeamWhere(teamId, null) } }, { channelId: null, teamId }],
   }
   if (input.originChannelId) {
     const channel = await prisma.channel.findFirst({
-      where: { id: input.originChannelId, organizationId, ...channelInTeamWhere(teamId) },
+      where: { id: input.originChannelId, organizationId, ...channelInTeamWhere(teamId, null) },
       select: { id: true },
     })
     if (!channel) {
@@ -79,7 +79,7 @@ export const validateWorkflowRunReferences = async (
 
   if (input.originThreadId) {
     const thread = await prisma.thread.findFirst({
-      where: { id: input.originThreadId, channel: { organizationId, ...channelInTeamWhere(teamId) } },
+      where: { id: input.originThreadId, channel: { organizationId, ...channelInTeamWhere(teamId, null) } },
       select: { channelId: true },
     })
     if (!thread) {
@@ -99,7 +99,7 @@ export const validateWorkflowRunReferences = async (
   for (const messageId of [input.originMessageId, input.replyRootMessageId]) {
     if (!messageId) continue
     const message = await prisma.message.findFirst({
-      where: { id: messageId, thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } } },
+      where: { id: messageId, thread: { channel: { organizationId, ...channelInTeamWhere(teamId, null) } } },
       select: { threadId: true },
     })
     if (!message) {
@@ -119,7 +119,7 @@ export const validateWorkflowRunReferences = async (
   if (input.triggerId) {
     const trigger = await prisma.agentTrigger.findFirst({
       where: { id: input.triggerId, deliveries: { none: { source: EXPLICIT_START_DELIVERY } }, OR: [
-        { agent: { organizationId, ...agentInTeamWhere(teamId) } },
+        { agent: { organizationId, ...agentInTeamWhere(teamId, null) } },
         { workflowInstallation: { organizationId, ...workflowInstallationInTeamWhere(teamId) } },
       ] },
       select: { id: true },
@@ -135,7 +135,7 @@ export const validateWorkflowRunReferences = async (
   if (input.triggerDeliveryId) {
     const delivery = await prisma.agentTriggerDelivery.findFirst({
       where: { id: input.triggerDeliveryId, trigger: { deliveries: { none: { source: EXPLICIT_START_DELIVERY } }, OR: [
-        { agent: { organizationId, ...agentInTeamWhere(teamId) } },
+        { agent: { organizationId, ...agentInTeamWhere(teamId, null) } },
         { workflowInstallation: { organizationId, ...workflowInstallationInTeamWhere(teamId) } },
       ] } },
       select: { triggerId: true },
@@ -156,7 +156,7 @@ export const validateWorkflowRunReferences = async (
 
   if (input.parentRunId) {
     const parentRun = await prisma.run.findFirst({
-      where: { id: input.parentRunId, thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } } },
+      where: { id: input.parentRunId, thread: { channel: { organizationId, ...channelInTeamWhere(teamId, null) } } },
       select: { id: true },
     })
     if (!parentRun) {

@@ -3,7 +3,7 @@ import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 import { Prisma } from '@prisma/client'
-import { BoardFilterSchema, DEFAULT_BOARD_FILTER } from '@nessie/schemas'
+import { BoardFilterSchema, DEFAULT_BOARD_FILTER, isFullUoaRole } from '@nessie/schemas'
 import { boardFilterWhere, boardTaskPoolWhere, readLinearBoardProjection } from '@nessie/team-admin'
 
 const boardSelect = {
@@ -75,7 +75,8 @@ export const sharedBoardRecipient = async (deps: RouteDeps, request: FastifyRequ
   if (
     live.status !== 'allowed' ||
     live.entitlements.kind !== 'uoa' ||
-    !live.entitlements.teamIds.includes(actor.tenant.teamId)
+    !live.entitlements.teamIds.includes(actor.tenant.teamId) ||
+    !isFullUoaRole(live.entitlements.teamRoles[identity.teamId])
   ) {
     sendApiError(reply, 403, 'TEAM_REQUIRED', 'Current team membership is required')
     return

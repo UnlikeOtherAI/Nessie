@@ -71,6 +71,7 @@ test('P8a: readDocumentTickets refuses when Projects section is disabled for the
   const actor = makeActor('user')
   const viewer = makeViewer(actor.tenant.organizationId, actor.tenant.teamId!)
   const prisma = {
+    guestSetup: { count: async () => 0 },
     teamSectionRule: {
       findMany: async () => [{ section: 'projects', subject: '', allowed: false }],
     },
