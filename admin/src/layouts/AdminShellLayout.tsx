@@ -411,8 +411,11 @@ const AuthenticatedAdminShellLayout = () => {
   // On `split` the pinned list column is the section's root, and the detail
   // column is its own navigation stack: a detail → nested push slides inside
   // this column with the detail retained beneath, exactly as on a phone.
-  const showWebDetail = !splitStack || keepWebStack || (androidPage && paintedAndroidRoute !== location.key)
-    || (!showNativeChat && !(nativePadChannelsHome && shell.pathname === '/channels'));
+  // Android tablets use the wide web layout without an iOS split stack. Retire only
+  // the covered detail once its owner paints. The sidebar still supplies live actions.
+  const showWebDetail = androidPage && showNativeChat
+    ? paintedAndroidRoute !== location.key
+    : !splitStack || keepWebStack || (!showNativeChat && !(nativePadChannelsHome && shell.pathname === '/channels'));
   const mainContent = phoneLayout ? (
     <main
       className="min-w-0 flex-1 overflow-clip bg-[color:var(--main)]"
