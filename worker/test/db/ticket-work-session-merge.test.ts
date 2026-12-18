@@ -250,7 +250,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     assert.ok(!isBoardSourceCredentialError(authority))
     await syncTicketMerges({ prisma, humanAuthority, publicApiUrl: null }, source, authority, readGitHub)
   }
-  assert.equal((await call('coding_session_start', { root: 'nessie', task: 'Fix the ticket' })).success, true)
+  assert.equal((await call('coding_session_start', { root: 'nessie', model: 'opus', task: 'Fix the ticket' })).success, true)
   githubAnswer = null
   await call('coding_session_review')
   assert.equal((await receipt()).repository, undefined)

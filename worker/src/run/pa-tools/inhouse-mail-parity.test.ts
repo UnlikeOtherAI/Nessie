@@ -447,7 +447,6 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
   assert.deepEqual(ackInput, { threadIds: [THREAD], rootMessageIds: [] })
 
   // A thread its room does not count (an agent DM's workspace) is not marked with the room.
-  const channelReadsBefore = queriedChannelWhere.length
   await runChannelsMarkReadTool(context, { scope: 'shared' }, {
     loadRoomCountedThreadIds: async () => new Set(),
     acknowledgeUnreadCandidates: async (input) => {
@@ -456,12 +455,14 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
     },
   })
   assert.deepEqual(ackInput, { threadIds: [], rootMessageIds: [] })
-  queriedChannelWhere.splice(channelReadsBefore) // the count below is about the denial checks
 
+  // Someone no longer in the team is refused before any channel is read.
+  const channelReadsBefore = queriedChannelWhere.length
   currentTeamMember = false
   await assert.rejects(() => runChannelsInboxUnreadTool(context, {}), /team access/)
   await assert.rejects(() => runChannelsMarkReadTool(context, { scope: 'shared' }), /team access/)
-  assert.equal(queriedChannelWhere.length, 2)
+  assert.equal(channelReadsBefore, 4, 'each read and mark above read the channels once')
+  assert.equal(queriedChannelWhere.length, channelReadsBefore)
 })
 
 test('buildMailboxRoutingBlock emits M365, bridges, Only you confirmation, and Channels guidance', () => {
