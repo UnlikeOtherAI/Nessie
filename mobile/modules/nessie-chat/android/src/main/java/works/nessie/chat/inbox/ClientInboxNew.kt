@@ -55,9 +55,10 @@ internal fun InboxNewMessage(
         }
         PageButton(session.mail("addAttachment"), editable && attachments.size < 10, pick)
     }
+    val media = EmailMediaReview(session, if (email && pending == null) body else "")
     if (status.isNotEmpty()) PageNote(session.inbox(status))
     PageButton(session.inbox(if (pending == null) "composer.send" else "reader.checkDelivery"),
-        actions.busy == null && to.isNotBlank() && body.isNotBlank() && (!email || subject.isNotBlank())) {
+        actions.busy == null && media.allowed && to.isNotBlank() && body.isNotBlank() && (!email || subject.isNotBlank())) {
         actions.submit("new-message", session.inbox("reader.replyError")) {
             if (conversation.isNotEmpty() && message.isNotEmpty()) {
                 val latest = session.get("$CLIENT_CONVERSATIONS/${segment(conversation)}").rows("messages")
@@ -84,7 +85,10 @@ internal fun InboxNewMessage(
                         put("attachmentIds", JSONArray(attachments.map { it.id }.filter(String::isNotEmpty)))
                     }
                 }
-            if (existing == null) persist(payload)
+            if (existing == null) {
+                if (email) media.validate(body)
+                persist(payload)
+            }
             pending = payload
             val channel = if (email) "email" else "sms"
             val result = try {

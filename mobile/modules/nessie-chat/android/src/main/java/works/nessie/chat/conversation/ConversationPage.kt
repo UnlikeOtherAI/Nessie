@@ -221,12 +221,13 @@ internal fun ConversationPage(session: PageSession) {
                         "not_followed" -> "This ticket’s trigger does not read messages in its work thread, so a message here wakes nobody. Comment on the ticket instead."
                         "trigger_disabled" -> "This ticket’s trigger is off, so a message here wakes nobody."
                         "config_invalid" -> "This ticket’s trigger no longer matches its board, so a message here wakes nobody."
-                        else -> "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information."
+                        else -> "Only people who can edit this ticket’s board can write in its work thread."
                     }
-                    NessieListRow(copy(message), subtitle = ticketWork.text("taskTitle"), titleLines = Int.MAX_VALUE, onClick = {
+                    NessieListRow(copy(message), subtitle = ticketWork.text("taskTitle"), titleLines = Int.MAX_VALUE,
+                        onClick = if (!ticketWork.optBoolean("viewerCanPost")) null else ({
                         val board = "/projects/${segment(ticketWork.text("projectId"))}/board"
                         session.open(conversationQuery(board, "task" to ticketWork.text("taskId")))
-                    })
+                    }))
                 }
                 when {
                     tab == "tickets" && project.isNotEmpty() && agent != null ->

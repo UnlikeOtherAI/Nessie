@@ -347,10 +347,12 @@ internal fun MailCompose(
     if (providerDraft) PageButton(session.copy("Save"), ready) {
         actions.submit("draft", session.mail("mail.draftUnavailable")) { save() }
     }
-    val canSubmit = ready || pendingSend != null && actions.busy == null && sendId.isEmpty()
+    val media = EmailMediaReview(session, if (pendingSend == null) body else "")
+    val canSubmit = ready && media.allowed || pendingSend != null && actions.busy == null && sendId.isEmpty()
     PageButton(session.copy("Send"), canSubmit && grant.optBoolean("canSend")) {
         actions.submit("send", session.mail("mail.draftUnavailable")) {
             val retrying = pendingSend != null
+            if (!retrying) media.validate(body)
             val outgoing = pendingSend ?: if (providerDraft) {
                 val saved = save()
                 val fingerprint = saved.text("contentFingerprint")

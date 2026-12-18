@@ -1,0 +1,50 @@
+// Run in a clean Builderella capture of the pinned app and Kelpie SDK. The
+// emulator variant uses local debug signing, bundled JS, and the loopback Admin fixture.
+import { execSync } from 'node:child_process'
+import { appendFileSync, existsSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+
+const win = process.platform === 'win32'
+const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT ||
+  join(homedir(), win ? 'AppData/Local/Android/Sdk' : process.platform === 'darwin' ? 'Library/Android/sdk' : 'Android/Sdk')
+Object.assign(process.env, { CI: 'true', ANDROID_HOME: sdk, NODE_ENV: 'development' })
+for (const name of ['core/android/build.gradle.kts', 'core/native/CMakeLists.txt',
+  'scripts/native/generate-browser-contract.mjs', 'packages/shared/package.json', 'pnpm-lock.yaml']) {
+  if (!existsSync('vendor/kelpie/' + name)) throw new Error('Include the full pinned Kelpie submodule. Missing ' + name)
+}
+if (existsSync('mobile/android') || existsSync('mobile/google-services.json')) {
+  throw new Error('Use a clean source archive without generated files or signing material')
+}
+const run = command => execSync(command, { stdio: 'inherit' })
+run('pnpm --filter @nessie/mobile... --filter . install --frozen-lockfile --ignore-scripts')
+run('pnpm exec turbo run build --filter=@nessie/schemas --concurrency=2')
+Object.assign(process.env, {
+  NODE_ENV: 'production', SENTRY_DISABLE_AUTO_UPLOAD: 'true',
+  EXPO_PUBLIC_ADMIN_URL: 'http://127.0.0.1:6517', EXPO_PUBLIC_CHAT_API_ORIGIN: 'http://127.0.0.1:6517',
+})
+process.chdir('mobile')
+writeFileSync('google-services.json', JSON.stringify({
+  project_info: { project_number: '100000000000', project_id: 'local-emulator' },
+  client: [{
+    client_info: { mobilesdk_app_id: '1:100000000000:android:0000000000000000',
+      android_client_info: { package_name: 'com.unlikeotherai.nessie' } },
+    api_key: [{ current_key: 'local-emulator-placeholder' }],
+  }],
+}), { flag: 'wx' })
+run('pnpm exec expo prebuild --no-install --platform android')
+process.chdir('android')
+appendFileSync('app/build.gradle', `
+android.buildTypes {
+    emulator {
+        initWith release
+        signingConfig project.android.signingConfigs.debug
+        matchingFallbacks = ['release']
+        debuggable false
+        minifyEnabled false
+        shrinkResources false
+    }
+}
+`)
+run((win ? 'gradlew.bat' : 'sh ./gradlew') +
+  ' --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=x86_64 :nessie-chat:testDebugUnitTest :app:assembleEmulator')

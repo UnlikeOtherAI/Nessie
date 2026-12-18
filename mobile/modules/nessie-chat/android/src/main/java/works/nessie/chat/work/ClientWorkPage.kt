@@ -198,11 +198,18 @@ private fun WorkOverview(session: PageSession, actions: PageActions) {
             }
             var showDays by remember(range) { mutableStateOf(false) }
             PageButton(session.work("dashboard.conversations.chartLabel")) { showDays = !showDays }
-            if (showDays) data.rows("days").forEach { day ->
-                val detail = listOf("opened", "closed").joinToString(" · ") { kind ->
-                    session.work("dashboard.conversations.$kind") + " " + number.format(day.optInt(kind))
+            if (showDays) {
+                val days = data.rows("days")
+                val peak = days.maxOfOrNull { maxOf(it.optInt("opened"), it.optInt("closed"), 1) } ?: 1
+                for (day in days) NessieSection(title = day.text("date")) {
+                    for (kind in listOf("opened", "closed")) {
+                        val value = day.optInt(kind)
+                        val label = session.work("dashboard.conversations.$kind")
+                        NessieValueRow(label, number.format(value))
+                        NessieProgressBar(value.toFloat() / peak, "$label ${number.format(value)}",
+                            tone = if (kind == "opened") NessieTone.Info else NessieTone.Success)
+                    }
                 }
-                NessieListRow(title = day.text("date"), subtitle = detail)
             }
         }
     }

@@ -91,7 +91,12 @@ private fun ReplyEditor(
     val busy = actions.busy != null
     val editable = pending == null && !busy
     val pick = rememberMailFilePicker(session, actions) { file -> if (files.size < 10) files = files + file }
-    fun update(text: String) { draft = text; delivery.editRequired = false; localError = "" }
+    fun update(text: String) {
+        draft = text
+        delivery.editRequired = false
+        delivery.status = ""
+        localError = ""
+    }
     fun insert(text: String) = update(listOf(draft, text).filter(String::isNotBlank).joinToString(" "))
 
     LaunchedEffect(draft, files, prepared, pending) {
@@ -140,6 +145,7 @@ private fun ReplyEditor(
             }
         }
     }
+    val media = EmailMediaReview(session, if (provider == "email" && !note && pending == null) draft.trim() else "")
     fun send(outbox: Boolean) {
         val body = draft.trim()
         val missing = fields.intersect(replyFields(body))
@@ -166,6 +172,7 @@ private fun ReplyEditor(
                     else payload.put("composeMode", "draft").put("body", body)
                     payload.put("attachmentIds", JSONArray(files.map { it.getString("id") }))
                     val text = payload.getString("body")
+                    if (provider == "email") media.validate(text)
                     val limit = stream.optJSONObject("replyLimit")
                     if (limit != null) {
                         val size = if (limit.text("unit") == "utf8_bytes") text.toByteArray().size
@@ -241,6 +248,6 @@ private fun ReplyEditor(
         note -> "reader.addNote"
         else -> "composer.send"
     }
-    PageButton(session.inbox(button), !busy && !delivery.editRequired &&
+    PageButton(session.inbox(button), !busy && media.allowed && !delivery.editRequired &&
         (pending != null || draft.isNotBlank() || files.isNotEmpty())) { send(false) }
 }

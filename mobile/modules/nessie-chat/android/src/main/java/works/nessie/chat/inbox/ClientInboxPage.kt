@@ -134,6 +134,6 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
                 cursor = next
             }
         }
-        PageButton(session.inbox("tickets.retry")) { actions.refresh() }
+        if (!read.failed) PageButton(session.copy("Refresh"), !read.loading) { actions.refresh() }
     }
 }

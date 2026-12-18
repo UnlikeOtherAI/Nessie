@@ -130,13 +130,16 @@ internal fun ContactDetails(session: PageSession, actions: PageActions, contact:
         }
         if (history) {
             val merges = contact.rows("merges").filter { it.text("survivorId") == contact.id }
-            if (merges.isEmpty()) PageNote(session.contacts("contact.historyEmpty"))
+            if (merges.isEmpty() && linkStatus != "ready") PageNote(session.contacts("contact.historyEmpty"))
             merges.forEach {
                 NessieListRow(title = session.contacts("contact.history.merged", "name" to it.text("mergedLabel")),
-                    subtitle = session.copy.date(it.text("mergedAt")))
-                if (!it.isNull("unmergedAt")) PageNote(session.contacts("contact.history.unmerged",
-                    "name" to it.text("mergedLabel")))
+                    subtitle = listOf(it.obj("actor").clientsLabel(), session.copy.date(it.text("mergedAt")))
+                        .filter(String::isNotBlank).joinToString(" · "))
+                if (!it.isNull("unmergedAt")) NessieListRow(session.contacts("contact.history.unmerged",
+                    "name" to it.text("mergedLabel")), subtitle = session.copy.date(it.text("unmergedAt")))
             }
+            if (linkStatus == "ready") PageNote(session.contacts("contact.history.linked",
+                "record" to contact.obj("recordLink").obj("record").clientsLabel()))
         } else ContactConversations(session, actions, contact.id)
     }
     if (writable && sheet.isNotEmpty()) {

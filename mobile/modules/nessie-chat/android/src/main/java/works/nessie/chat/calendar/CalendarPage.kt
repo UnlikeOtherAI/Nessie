@@ -10,7 +10,7 @@ import java.util.Locale
 import works.nessie.ui.*
 
 private const val CALENDARS = "/api/v1/comms/calendars"
-private fun PageSession.cal(key: String) = copy.text("ClientsCalendar", key)
+internal fun PageSession.cal(key: String) = copy.text("ClientsCalendar", key)
 private fun dayFormat() = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false }
 
 internal fun calendarWireDate(raw: String): Date? =
@@ -77,18 +77,18 @@ internal fun CalendarPage(session: PageSession) {
                 PageButton(session.cal("nessie.cancel")) { detail = null }
             }
             else -> {
-                PageButton(session.cal(if (week) "view.day" else "view.week")) {
-                    change("view" to "week".takeUnless { week })
-                }
-                PageButton(session.cal(if (week) "previousWeek" else "previousDay")) {
-                    change("day" to dayFormat().format(day.shiftDays(-count).time))
-                }
+                NessieSegmentedControl(session.cal("view.label"), week,
+                    { selected -> change("view" to if (selected) "week" else null) },
+                    listOf(NessieOption(false, session.cal("view.day")), NessieOption(true, session.cal("view.week"))))
                 NessieDateField(session.cal("view.label"), day.time, {
                     change("day" to dayFormat().format(it))
                 }, locale = session.copy.locale)
-                PageButton(session.cal("today")) { change("day" to null) }
-                PageButton(session.cal(if (week) "nextWeek" else "nextDay")) {
-                    change("day" to dayFormat().format(day.shiftDays(count).time))
+                NessieChipStrip {
+                    NessieChip(session.cal(if (week) "previousWeek" else "previousDay"),
+                        onClick = { change("day" to dayFormat().format(day.shiftDays(-count).time)) })
+                    NessieChip(session.cal("today"), onClick = { change("day" to null) })
+                    NessieChip(session.cal(if (week) "nextWeek" else "nextDay"),
+                        onClick = { change("day" to dayFormat().format(day.shiftDays(count).time)) })
                 }
                 NessieMenu(listOf(listOf(30, 60, 120).map { length ->
                     NessieMenuItem(session.cal("freeTime.minutes.$length"), isSelected = length == minutes) {
@@ -111,43 +111,16 @@ internal fun CalendarPage(session: PageSession) {
                     val end = first.shiftDays(offset + 1).time
                     NessieSection(title = java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL,
                         session.copy.locale).format(start)) {
-                        if (focus == null) {
-                            val connected = people.count { it.text("calendar") == "connected" }
-                            PageNote(session.copy.text("ClientsCalendar",
-                                if (connected == 0) "freeTime.nobody" else "freeTime.checked",
-                                "checked" to connected, "total" to people.size))
-                            val dayRange = CalendarInterval(start, end)
-                            slots.mapNotNull { it.intersect(dayRange) }.filter {
-                                it.end.time - it.start.time >= minutes * 60_000L
-                            }.forEach { available ->
-                                PageButton(session.copy.date(wireTime(available.start)) + " · " +
-                                    session.copy.date(wireTime(available.end))) {
-                                    draft = AndroidCalendarDraft(null, start, start = available.start)
-                                }
-                            }
-                        }
-                        calendars.filter { focus == null || it.id == focus }.forEach { calendar ->
-                            val name = calendar.text("name")
-                            if (name.isNotBlank()) PageNote(name)
-                            calendar.rows("events").filter { calendarEventOverlaps(it, start, end) }.forEach { row ->
-                                NessieListRow(row.text("title"), subtitle = session.copy.date(row.text("start")), onClick = {
-                                    if (calendar.optBoolean("canChange")) draft = AndroidCalendarDraft(calendar, start, row)
-                                    else detail = row
-                                })
-                            }
-                            if (calendar.optBoolean("canChange")) PageButton(session.cal("nessie.addEvent")) {
-                                draft = AndroidCalendarDraft(calendar, start)
-                            }
-                        }
-                        if (focus == null) data.rows("people").forEach { person ->
-                            val connection = query["account"]
-                            person.rows("events").filter {
-                                calendarEventOverlaps(it, start, end) &&
-                                    (connection == null || it.text("connectionId") == connection)
-                            }.forEach { row ->
-                                NessieListRow(row.text("title").ifEmpty { session.cal("busy") },
-                                    subtitle = session.copy.date(row.text("start")), onClick = { detail = row })
-                            }
+                        CalendarDayTimeline(session, CalendarInterval(start, end), people, calendars,
+                            focus, query["account"], slots, minutes,
+                            onFree = { draft = AndroidCalendarDraft(null, start, start = it) },
+                            onEvent = { row, calendar ->
+                                if (calendar?.optBoolean("canChange") == true) draft = AndroidCalendarDraft(calendar, start, row)
+                                else detail = row
+                            })
+                        calendars.filter { (focus == null || it.id == focus) && it.optBoolean("canChange") }.forEach { calendar ->
+                            NessieListRow(session.cal("nessie.addEvent"), subtitle = calendar.text("name"),
+                                onClick = { draft = AndroidCalendarDraft(calendar, start) })
                         }
                     }
                 }
@@ -169,14 +142,10 @@ internal fun CalendarPage(session: PageSession) {
                 CalendarManagement(session, calendars, directory.value?.rows("accounts").orEmpty().isNotEmpty(), actions) {
                     change("calendar" to it, "view" to "week")
                 }
-                PageButton(session.cal("tryAgain")) { actions.refresh() }
+                if (!read.failed) PageButton(session.copy("Refresh"), !read.loading) { actions.refresh() }
             }
         }
     }
-}
-
-private fun calendarEventOverlaps(event: JSONObject, start: Date, end: Date): Boolean {
-    return calendarEventInterval(event)?.intersect(CalendarInterval(start, end)) != null
 }
 
 @Composable

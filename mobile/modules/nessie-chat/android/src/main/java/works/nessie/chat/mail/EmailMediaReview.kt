@@ -1,0 +1,70 @@
+package works.nessie.chat
+
+import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import org.json.JSONObject
+import works.nessie.ui.*
+
+/** Review the sharing consequences of exactly the text about to be sent.
+ * A translation may change words. It may not silently change who sees a file. */
+internal fun needsEmailReview(body: String) = "![" in body || "/documents/" in body
+
+private suspend fun PageSession.checkMedia(body: String) =
+    post("/api/v1/comms/email-media/check", JSONObject().put("body", body))
+
+private fun JSONObject.admissible(): Boolean = optJSONArray("refusals")?.length() == 0 &&
+    optJSONArray("documents")?.length() == rows("documents").size &&
+    rows("documents").all { it.text("pageId").isNotEmpty() && it.text("state") in setOf("shared", "willShare") }
+
+internal class EmailReview(private val session: PageSession, private val body: String) {
+    var result by mutableStateOf<JSONObject?>(null)
+    var failed by mutableStateOf(false)
+    var version by mutableIntStateOf(0)
+    val allowed get() = !needsEmailReview(body) || !failed && result?.admissible() == true
+
+    suspend fun load() {
+        failed = false
+        result = null
+        if (!needsEmailReview(body)) return
+        try {
+            delay(250)
+            result = session.checkMedia(body)
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { failed = true }
+    }
+
+    suspend fun validate(actual: String) {
+        if (!needsEmailReview(actual) && !needsEmailReview(body)) return
+        val reviewed = result
+        val next = session.checkMedia(actual)
+        if (actual == body) result = next
+        check(reviewed != null && next.admissible() && reviewed.toString() == next.toString())
+    }
+}
+
+@Composable
+internal fun EmailMediaReview(session: PageSession, text: String): EmailReview {
+    val review = remember(session.route.owner, text) { EmailReview(session, text) }
+    LaunchedEffect(review, review.version, LocalGrantRevision.current) { review.load() }
+    if (needsEmailReview(text)) {
+        val response = review.result
+        when {
+            review.failed -> NessieErrorState(session.mail("media.checkFailed"), layout = NessieStateLayout.Inline,
+                onRetry = { review.version++ })
+            response == null -> NessieSpinner(label = session.copy("Loading…"))
+            else -> {
+                response.rows("documents").forEach {
+                    val key = when (it.text("state")) {
+                        "willShare" -> "media.willShare"
+                        "shared" -> "media.alreadyShared"
+                        else -> "media.sendUnavailable"
+                    }
+                    NessieListRow(it.text("title"), subtitle = session.mail(key), subtitleLines = Int.MAX_VALUE)
+                }
+                if (!review.allowed) NessieErrorState(session.mail("media.sendUnavailable"), layout = NessieStateLayout.Inline)
+            }
+        }
+    }
+    return review
+}

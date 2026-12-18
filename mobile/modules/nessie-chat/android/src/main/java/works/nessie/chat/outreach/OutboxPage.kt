@@ -214,14 +214,13 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
         if (email) PageNote(draft.text("subject"))
         PageNote(draft.text("body"))
     }
+    val review = EmailMediaReview(session, if (email && editable) draft.text("body") else "")
     fun submit(kind: String) {
         val submitted = JSONObject(draft.toString())
         val initialRevision = baseRevision
         actions.submit(kind, label("b.problem.conflict")) {
             if (kind in listOf("send", "schedule") && email) {
-                val media = session.post("$clientMarketingApi/email-media/check",
-                    clientMarketingBody("body" to submitted.text("body")))
-                require(media.optJSONArray("refusals")?.length() == 0)
+                review.validate(submitted.text("body"))
             }
             try {
                 var current = item
@@ -266,7 +265,7 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
         if (editable) {
             if (dirty) PageButton(label("t.variant.save"), idle) { submit("save") }
             val valid = draft.text("body").isNotBlank() && (!email || draft.text("subject").isNotBlank()) &&
-                item.isNull("staleFollowupConversationId") && canSend
+                item.isNull("staleFollowupConversationId") && canSend && review.allowed
             PageButton(label(if (email) "b.actions.sendEmail" else "b.actions.sendSms"), idle && valid) {
                 action = "send"; confirmed = true
             }
