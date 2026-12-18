@@ -288,18 +288,25 @@ runDatabaseTest('a message edited before the run read it is passed on, whatever 
   assert.match((await send(followed, work.threadId)).outputPreview, /^Passed/)
   assert.equal(await rows(), 3, 'passed on once')
 
-  // Asked in other words (a promptOverride): the model holds the message only as the window's turn, so that
-  // turn's words are the ones it judged and they go; with the turn outside the window, none can be told.
+  // Asked in other words (a channel's response policy, the only promptOverride on a person's turn): the request
+  // quotes the message as it read when the policy decided, the window holds it as it reads at setup, and which of
+  // the two the model judged cannot be told, so the run holds no digest and nothing goes.
   const guided = await typedTurn(prisma, s, card.room, { words: 'and the queues', rootMessageId: card.id })
   await setUpRun(prisma, guided, otherRequest('Follow this room\'s standing guidance for the reply.'))
-  assert.match((await send(guided, work.threadId)).outputPreview, /^Passed/)
-  assert.equal((await userRows(prisma, work.threadId)).at(-1)!.content, 'and the queues')
-  assert.equal(await rows(), 4)
+  assert.match((await send(guided, work.threadId)).outputPreview, READ_UNKNOWN)
+  assert.equal(await rows(), 3, 'nothing written')
+  // Even when the quote and the window read the same.
   const unseen = await typedTurn(prisma, s, card.room, { words: 'and the caches', rootMessageId: card.id })
-  await setUpRun(prisma, unseen, otherRequest('Follow this room\'s standing guidance for the reply.'),
-    { triggerOutsideWindow: true })
+  await setUpRun(prisma, unseen, otherRequest('Answer briefly.\n\nOriginal human message:\nand the caches'))
   assert.match((await send(unseen, work.threadId)).outputPreview, READ_UNKNOWN)
-  assert.equal(await rows(), 4, 'nothing written')
+  assert.equal(await rows(), 3, 'nothing written')
+  // Edited after the policy decided: the request quotes the old words while the message and the window turn
+  // read the new ones, which the model was never asked to pass on.
+  const quoted = await typedTurn(prisma, s, card.room, { words: 'and the backups', rootMessageId: card.id })
+  await edit(quoted, 'and the snapshots')
+  await setUpRun(prisma, quoted, otherRequest('Answer briefly.\n\nOriginal human message:\nand the backups'))
+  assert.match((await send(quoted, work.threadId)).outputPreview, READ_UNKNOWN)
+  assert.equal(await rows(), 3, 'nothing written')
 })
 
 runDatabaseTest('a reply that is only an attachment has no words to pass on: refused, nothing written or dispatched, '

@@ -167,13 +167,10 @@ export const continueOf = async (prisma: PrismaClient, turn: Turn, s: TicketWork
  * message's words as the job read them before the claim, or other words),
  * then setup reads the conversation now and builds the prompt from both,
  * taking the run's trigger words by the production rule
- * (`triggerWordsDigestOf`). `triggerOutsideWindow` leaves the trigger out of
- * the conversation window, as a long thread does. Returns the prompt.
+ * (`triggerWordsDigestOf`). Returns the prompt.
  */
-export const setUpRun = async (prisma: PrismaClient, turn: Turn, request: RunRequest,
-  options: { triggerOutsideWindow?: boolean } = {}) => {
-  const rows = await prisma.message.findMany({ where: { threadId: turn.threadId, deletedAt: null,
-    ...(options.triggerOutsideWindow ? { id: { not: turn.messageId } } : {}) },
+export const setUpRun = async (prisma: PrismaClient, turn: Turn, request: RunRequest) => {
+  const rows = await prisma.message.findMany({ where: { threadId: turn.threadId, deletedAt: null },
   orderBy: { createdAt: 'asc' }, select: { id: true, role: true, content: true } })
   const conversation: StoredConversationMessage[] = rows.map((row) => ({ ...row }))
   const context = {
@@ -188,7 +185,7 @@ export const setUpRun = async (prisma: PrismaClient, turn: Turn, request: RunReq
   } as unknown as RunContext
   const prompt = buildModelPrompt(conversation, context, request.prompt, null)
   turn.context.runContext = { ...turn.context.runContext!,
-    triggerContentDigest: triggerWordsDigestOf(request, conversation, turn.messageId) }
+    triggerContentDigest: triggerWordsDigestOf(request) }
   return prompt
 }
 
@@ -276,6 +273,6 @@ export const NOT_OWN = /Only a message the person typed to you on their own turn
 export const WROTE_AGAIN =
   /wrote to you more than once in this turn.*again as one message, or point them to the ticket/
 export const CHANGED_MEANWHILE = /edited or deleted after you read it, so nothing was sent/
-export const READ_UNKNOWN = /still reads as it did when you read it cannot be checked, so nothing was sent/
+export const READ_UNKNOWN = /still reads as it did when you read it cannot be checked here, so nothing was sent/
 export const NO_WORDS = /has no words, only an attachment, and attachments are not passed on, so nothing was sent/
 export const EDITED = /An earlier version of their message was already passed on.*correction belongs on the ticket/

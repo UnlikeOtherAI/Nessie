@@ -189,7 +189,7 @@ export const prepareRunExecution = async (
   const window = await loadConversation(deps.prisma, { ...reader, exchangeRootMessageId: context.replyRootMessageId })
   const conversation = window.turns
   // The trigger's words as the model was given them as its request, which a ticket steer must still read.
-  context.triggerContentDigest = triggerWordsDigestOf(input, conversation, payload.messageId)
+  context.triggerContentDigest = triggerWordsDigestOf(input)
   const citation = conversation.find(turn => turn.investigationCitation)?.investigationCitation
   if (citation) context.investigationCitations = mergeInvestigationCitations(context, [citation])
   // Every kickoff is built from the ticket: the run has read its project, so

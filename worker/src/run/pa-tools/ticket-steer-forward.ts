@@ -89,8 +89,9 @@ const REFUSALS = {
     + 'Their correction belongs on the ticket: point them there.',
   changed_meanwhile: 'Their message was edited or deleted after you read it, so nothing was sent. '
     + 'Ask them to send the words to pass on again as one message, or point them to the ticket.',
-  read_unknown: 'Whether their message still reads as it did when you read it cannot be checked, so nothing was sent. '
-    + 'Ask them to send the words to pass on again as one message, or point them to the ticket.',
+  read_unknown: 'Whether their message still reads as it did when you read it cannot be checked here, so nothing was '
+    + 'sent. Point them to the ticket, or ask them to send the words to pass on as one message in their own '
+    + 'conversation with you.',
   no_words: 'Their message has no words, only an attachment, and attachments are not passed on, so nothing was sent. '
     + 'Ask them to send the answer in words, or to add the file on the ticket.',
   other_exchange: 'Their message is not in the exchange this turn answers, so where it belongs cannot be told. '

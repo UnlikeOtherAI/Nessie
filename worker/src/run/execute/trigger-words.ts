@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto'
 
 import type { LoopResumeState } from '../loop-resume.js'
-import type { StoredConversationMessage } from './conversation-types.js'
 
 /**
  * The words of the message a run was asked in, as the model was given them as
@@ -23,8 +22,10 @@ import type { StoredConversationMessage } from './conversation-types.js'
  *   between the job's read and setup's leaves the model the earlier words as
  *   its request, so the steer finds a real difference, and an edit back to
  *   them passes exactly the words the model was asked;
- * - a run asked in other words holds the message only as the window's turn
- *   with its id: the digest is of that turn, and none when the window lacks it;
+ * - a run asked in other words holds no digest: a channel's response policy
+ *   quotes the message as it read when the decision was made, so with the
+ *   window's turn the model holds two versions and which it judged cannot be
+ *   told;
  * - suffixes setup adds to the request (an email reply's confinement, Sentry
  *   triage) are never part of it;
  * - every crash checkpoint seals the digest beside the transcript
@@ -57,18 +58,12 @@ export const otherRequest = (prompt: string): RunRequest => ({ prompt, messageWo
 
 /**
  * The digest of the trigger's words as the model was given them as its
- * request: the admitted words when the run was asked in them, else the
- * window's turn with the trigger's id, else null.
+ * request: only a run asked in the message's own words holds one; a run asked
+ * in other words holds none. Empty words (a message of attachments alone)
+ * digest too: the steer compares them first, then refuses them as no words.
  */
-export const triggerWordsDigestOf = (
-  request: Pick<RunRequest, 'messageWords'>,
-  turns: readonly Pick<StoredConversationMessage, 'content' | 'id'>[],
-  triggerMessageId: string,
-): string | null => {
-  if (request.messageWords !== null) return wordsDigest(request.messageWords)
-  const turn = turns.find((candidate) => candidate.id === triggerMessageId)
-  return turn ? wordsDigest(turn.content) : null
-}
+export const triggerWordsDigestOf = (request: Pick<RunRequest, 'messageWords'>): string | null =>
+  request.messageWords === null ? null : wordsDigest(request.messageWords)
 
 /** A crash checkpoint's state, sealed with the trigger words the transcript holds. */
 export const withTriggerWords = <State extends LoopResumeState>(

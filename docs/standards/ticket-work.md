@@ -305,15 +305,19 @@ them, never the model.
   in the message's own words carries the words the job read from resolution
   to setup (`RunRequest.messageWords`) and takes their digest wherever the
   trigger sits in the window, so ticket news landing after it changes
-  nothing; a run asked in other words (a `promptOverride`, or a kickoff the
-  platform rewrites) holds the message only as a window turn and takes that
-  turn's words, or none when the trigger is outside the window. A suffix
-  setup adds (email-reply confinement, Sentry triage) is never part of it.
-  Every crash checkpoint seals the digest with the transcript, and a resumed
-  run holds the checkpoint's, so a takeover never vouches for words its
-  transcript lacks. Words that differ, including an edit between the job's
-  read and setup's, are refused as a change of mind; with no digest (a trigger
-  outside the window of a run asked in other words, a run recovered from its
+  nothing. Only such a run holds a digest: a run asked in other words (a
+  `promptOverride`, or a kickoff the platform rewrites) holds none, since a
+  channel's response policy quotes the message as it read when the policy
+  decided while the window holds it as it reads at setup, and which version
+  the model judged cannot be told. A channel with **How agents respond**
+  switched on therefore never passes an answer on from that channel: the
+  person is pointed to the ticket or to their own conversation with the
+  agent. A suffix setup adds (email-reply confinement, Sentry triage) is
+  never part of the digest. Every crash checkpoint seals it with the
+  transcript, and a resumed run holds the checkpoint's, so a takeover never
+  vouches for words its transcript lacks. Words that differ, including an
+  edit between the job's read and setup's, are refused as a change of mind;
+  with no digest (a run asked in other words, a run recovered from its
   durable view, an old checkpoint) whether the words still read so cannot be
   checked, and the steer is refused for that reason, not as an edit. Times
   are never compared. The
