@@ -81,31 +81,34 @@ try {
       assert.equal(await emptyBranch.getByText('No conversations yet', { exact: true }).count(), 0)
       await screenshot('error-retry')
       if (name === 'desktop') {
-        // Keep the other agents unavailable until their own press. An earlier
-        // recovery must not let a background refresh remove a later button.
+        // Recover each branch on its actual click. A background refetch while
+        // Playwright scrolls must still fail, not remove or suspend the button.
+        const pressed = []
+        await page.exposeFunction('recordMenuRetry', (id) => {
+          pressed.push(id)
+          fixture.recover(id)
+        })
+        await page.evaluate(() => {
+          document.addEventListener('click', (event) => {
+            const retry = event.target.closest('button.sidebar-menu-retry')
+            const branch = retry?.closest('[id^="sidebar-agent-sessions-"]')
+            if (branch) void window.recordMenuRetry(branch.id.slice('sidebar-agent-sessions-'.length))
+          }, { capture: true })
+        })
         for (const [index, branch] of branches.entries()) {
           const retry = branch.getByRole('button', { name: 'Try again', exact: true })
-          // Keep this agent unavailable while the preceding branch expands
-          // and moves the button. Let Playwright check the real hit target.
-          await retry.click({ trial: true })
           const id = agents[index].id
           const responseFor = (half) => page.waitForResponse((response) => {
             const url = new URL(response.url())
-            return url.pathname === `/api/v1/agents/${id}/conversation-summaries`
+            return pressed.includes(id) && response.request().method() === 'GET'
+              && url.pathname === `/api/v1/agents/${id}/conversation-summaries`
               && url.searchParams.get('bound') === half
           })
-          // A background refetch can finish between arming the listeners and
-          // the click. Hold answers until the real button has been pressed.
-          fixture.hold()
-          const press = async () => {
-            await retry.click()
-            fixture.recover(id)
-            fixture.release()
-          }
-          const [ongoing, chats] = await Promise.all([responseFor('only'), responseFor('exclude'), press()])
+          const [ongoing, chats] = await Promise.all([responseFor('only'), responseFor('exclude'), retry.click()])
           assert.equal(ongoing.status(), 200)
           assert.equal(chats.status(), 200)
         }
+        assert.deepEqual(pressed, agents.map((agent) => agent.id))
       } else {
         // On the phone, recovery must happen without a tap after the server resumes.
         fixture.recover()
@@ -161,10 +164,24 @@ try {
         .filter({ hasText: 'CTO updated conversation' }).boundingBox()
       assert.equal(Math.round(before.y), Math.round(after.y), 'refresh keeps the existing row position')
 
-      await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
-      await page.getByText('CTO conversation 14', { exact: true }).waitFor()
-      await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
-      await page.getByText('CTO conversation 20', { exact: true }).waitFor()
+      const more = cto.getByRole('button', { name: 'Load more conversations with CTO', exact: true })
+      await more.click()
+      await cto.getByText('CTO conversation 14', { exact: true }).waitFor()
+      assert.equal(await chats.count(), 13, 'one press reveals ten more of the fifteen loaded chats')
+      // The first press moves Load more below those ten new rows. Bring it
+      // back into view before pressing again and check the actual page read.
+      await more.evaluate((button) => button.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      const [older] = await Promise.all([
+        page.waitForResponse((response) => {
+          const url = new URL(response.url())
+          return response.request().method() === 'GET'
+            && url.pathname === `/api/v1/agents/${agents[0].id}/conversation-summaries`
+            && url.searchParams.get('bound') === 'exclude' && url.searchParams.get('cursor') === '15'
+        }),
+        more.click(),
+      ])
+      assert.equal(older.status(), 200)
+      await cto.getByText('CTO conversation 20', { exact: true }).waitFor()
       assert.ok(fixture.requests.some((read) => read.agentId === agents[0].id
         && read.bound === 'exclude' && read.cursor === '15'))
       assert.equal(await chats.count(), 18)
