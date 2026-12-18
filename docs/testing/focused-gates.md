@@ -32,6 +32,7 @@ exercises the Security doorway, code entry/correction and decision recovery at
 desktop, tablet and phone sizes. Add `--webkit` for WebKit. The fixture enables
 `NESSIE_AGENT_PAIRING_E2E_FIXTURE=1` source aliases only in its own dev server;
 it does not add a production entry point. See [the dialog contract](../standards/paired-agents.md#personal-security-navigation).
+DeepTest screens over mock data: local headless `pnpm --filter @nessie/admin test:e2e:deep-test`; see [what it draws and what is not built yet](deep-test-screens.md).
 
 Shared UOA team archive: [authority, source withdrawal and signed-out recovery checks](team-archives.md#focused-checks).
 

@@ -1,0 +1,432 @@
+{
+  "title": "DeepTest",
+  "newProject": "New security project",
+  "newProjectShort": "New project",
+  "back": "Back",
+  "cancel": "Cancel",
+  "continue": "Continue",
+  "nav": {
+    "security": "Security"
+  },
+  "host": {
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "git": "Another Git server"
+  },
+  "severity": {
+    "critical": "Critical",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "confidence": {
+    "confirmed": "Confirmed",
+    "likely": "Likely",
+    "unchecked": "Needs your review"
+  },
+  "ticket": {
+    "todo": "To do",
+    "doing": "In progress",
+    "fixed": "Fixed, not rechecked",
+    "verified": "Fix verified"
+  },
+  "reviewState": {
+    "none": "Not reviewed yet",
+    "preparing": "Preparing",
+    "running": "Reviewing",
+    "finished": "Finished",
+    "stuck": "Needs you",
+    "stopped": "Stopped",
+    "failed": "Failed"
+  },
+  "welcome": {
+    "lead": "DeepTest reviews your code for security weaknesses and shows the code behind each one.",
+    "how": "You connect a repository. DeepTest's AI models read it, and a second, independent AI reviewer challenges the serious findings. Each finding goes into a project as a ticket: what is wrong, the code that shows it and how to fix it. DeepTest never changes your code.",
+    "example": {
+      "group": "What a review looks like",
+      "title": "Open the example report",
+      "text": "A finished review of a made-up payments service: seven findings, with the evidence and the fix for each."
+    },
+    "stepsTitle": "Before your first review",
+    "stepsText": "A list of the weak points in your software is dangerous in the wrong hands. So we check who uses DeepTest, and your organisation agrees what it may be used on.",
+    "joinTitle": "One step before you can open a security project",
+    "joinText": "{{organisation}} already uses DeepTest. Everyone who opens a security project verifies their identity first, because what a review finds could be used to attack the software."
+  },
+  "steps": {
+    "identity": {
+      "title": "Verify your identity",
+      "text": "Stripe checks a photo of your passport, driving licence or ID card against a selfie. It takes a few minutes, and you do it once.",
+      "action": "Verify with Stripe",
+      "again": "Try again with Stripe",
+      "verified": "Verified as {{name}} on {{date}}.",
+      "checking": "Stripe is checking your documents. This usually takes a few minutes, and this page updates by itself.",
+      "refused": {
+        "lead": "Stripe could not verify you: {{reason}}.",
+        "unreadable": "the photo of your document could not be read",
+        "mismatch": "the selfie did not match the document",
+        "expired": "the document has expired",
+        "cancelled": "the check was closed before it finished"
+      }
+    },
+    "agreement": {
+      "title": "Sign the DeepTest agreement for {{organisation}}",
+      "text": "One person signs for the whole organisation, once. The agreement says {{organisation}} will use DeepTest only on software it owns or has written permission to test.",
+      "signed": "Signed by {{by}}, {{role}}, on {{date}}.",
+      "asked": "You asked {{name}} to sign on {{date}}. They have not signed yet.",
+      "read": "Read the agreement",
+      "action": "Read and sign",
+      "ask": "Ask someone else to sign",
+      "askOther": "Ask someone else",
+      "later": "You can sign once your identity is verified."
+    },
+    "project": {
+      "title": "Start a security project",
+      "text": "Connect a repository from GitHub, GitLab or any other Git server. DeepTest reviews it and keeps what it finds in a project that only the verified people you choose can open.",
+      "later": "Available once your identity is verified and the agreement is signed.",
+      "laterAgreement": "Available once the agreement is signed.",
+      "laterIdentity": "Available once your identity is verified."
+    },
+    "open": {
+      "title_one": "Open {{project}}",
+      "title_other": "Open your {{count}} security projects",
+      "added": "{{name}} added you to {{project}} on {{date}}.",
+      "later": "It opens once your identity is verified."
+    }
+  },
+  "agreement": {
+    "title": "DeepTest agreement",
+    "stateSigned": "Signed",
+    "stateUnsigned": "Not signed yet",
+    "version": "Version {{version}}, {{date}}",
+    "description": "The terms on which {{organisation}} uses DeepTest. One person with the authority to do so signs for the whole organisation.",
+    "readsOnly": "DeepTest only reads code. It sends nothing to your servers unless your organisation signs a separate testing authorisation.",
+    "draft": "This is draft wording, here to show the page. It is not the final legal text and nobody is bound by it.",
+    "contents": "Sections of the agreement",
+    "signed": "Signed for {{organisation}} by {{by}}, {{role}}, on {{date}}.",
+    "verifyFirst": {
+      "text": "Only somebody whose identity is verified can sign, so that the signature belongs to a known person.",
+      "action": "Verify your identity first"
+    },
+    "sign": {
+      "title": "Sign for {{organisation}}",
+      "as": "You are signing as <strong>{{name}}</strong>, whose identity was verified on {{date}}.",
+      "role": "Your role at {{organisation}}",
+      "roleHelp": "As it should appear beside your signature, for example Chief Technology Officer.",
+      "authority": "I have the authority to sign this agreement for {{organisation}}.",
+      "scope": "{{organisation}} will use DeepTest only on software it owns or has written permission to test.",
+      "failed": "The signature was not recorded, so nothing is signed yet.",
+      "action": "Sign for {{organisation}}",
+      "signing": "Signing…",
+      "records": "Signing records your verified name, your role, the date and version {{version}} of the agreement.",
+      "missing": "To sign, give your role and tick both boxes."
+    }
+  },
+  "home": {
+    "description": "The security projects you can open, and who else can. Each project reviews one repository, and its findings stay inside it.",
+    "tabs": {
+      "projects": "Projects",
+      "access": "Access"
+    }
+  },
+  "projects": {
+    "label": "Security projects",
+    "project": "Project",
+    "review": "Latest review",
+    "open": "Open findings",
+    "openProject": "Open {{name}}",
+    "notReviewed": "Not reviewed yet",
+    "checked": "{{percent}}% checked",
+    "nothingOpen": "Nothing open",
+    "openCount": "{{count}} {{severity}}",
+    "empty": {
+      "title": "No security projects yet",
+      "text": "Start one with New project."
+    }
+  },
+  "access": {
+    "agreement": {
+      "title": "Agreement",
+      "organisation": "Organisation",
+      "signedBy": "Signed by",
+      "signer": "{{by}}, {{role}}",
+      "signedOn": "Signed on",
+      "versionLabel": "Version"
+    },
+    "you": {
+      "title": "Your identity",
+      "notVerified": "Your identity is not verified yet."
+    },
+    "people": {
+      "title": "People in security projects",
+      "text": "Everyone added to a security project, and whether they can open it yet. People are added and removed in each project's Settings › People.",
+      "person": "Person",
+      "identity": "Identity",
+      "verifiedOn": "Verified on {{date}}",
+      "state": {
+        "verified": "Verified",
+        "invited": "Not verified yet",
+        "checking": "Being checked",
+        "refused": "Could not be verified"
+      },
+      "note": {
+        "verified": "Can open their security projects",
+        "invited": "Cannot open the project until they verify",
+        "checking": "Stripe is checking their documents",
+        "refused": "They can try again in Dev › DeepTest"
+      }
+    }
+  },
+  "new": {
+    "steps": {
+      "label": "Steps to start a security project",
+      "repository": "Repository",
+      "permission": "Permission",
+      "people": "People",
+      "ready": "Ready"
+    },
+    "repository": {
+      "title": "Where is the code?",
+      "text": "DeepTest only reads the repository. It never pushes, opens pull requests or changes settings. The code it reads is sent to the AI providers named in the agreement.",
+      "host": "Where the repository is",
+      "githubText": "A repository your connected GitHub account can read.",
+      "gitlabText": "A repository your connected GitLab account can read.",
+      "gitText": "Any repository you can reach with an address and a read-only token: Forgejo, Bitbucket, your own server.",
+      "repository": "Repository",
+      "branch": "Branch",
+      "address": "Repository address",
+      "addressHelp": "The address you would clone from, for example https://git.example.com/team/service.git",
+      "token": "Read-only access token",
+      "tokenHelp": "Use a token that can read this one repository and nothing else. Nessie stores it encrypted and uses it only to fetch the code for reviews.",
+      "notConnected": "No {{host}} account is connected to this team yet. Connect one and come back here, or choose {{other}} instead."
+    },
+    "permission": {
+      "title": "May {{organisation}} test this repository?",
+      "text": "The agreement covers only software {{organisation}} owns or has written permission to test. Each repository is confirmed separately.",
+      "declare": "{{organisation}} owns {{repository}}, or has its owner's written permission to test it.",
+      "records": "Your verified name and today's date are recorded with this statement."
+    },
+    "people": {
+      "title": "Name the project and choose who can open it",
+      "text": "Findings are shown only to the people you add here, never to the whole team.",
+      "name": "Project name",
+      "people": "People who can open it",
+      "search": "Add people by name",
+      "note": "Everyone you add verifies their identity with Stripe before the project opens for them. You can add and remove people later in the project's Settings › People.",
+      "failed": "The project was not created.",
+      "starts": "Creating the project starts its first review.",
+      "create": "Create project",
+      "creating": "Creating…"
+    },
+    "ready": {
+      "title": "{{name}} is ready",
+      "fallbackName": "The project",
+      "text": "The first review has started. Findings appear in the project as DeepTest confirms them, each with a ticket on the project's board.",
+      "onlyYou": "Only you can open it for now.",
+      "people_one": "{{count}} person can open it once they have verified their identity.",
+      "people_other": "{{count}} people can open it once they have verified their identity.",
+      "close": "Close",
+      "open": "Open the project"
+    }
+  },
+  "ask": {
+    "title": "Ask someone to sign",
+    "text": "Choose the person who can sign agreements for {{organisation}}.",
+    "person": "Person to ask",
+    "search": "Find a person",
+    "next": "Nessie sends them a message with a link here. They verify their identity, then read and sign.",
+    "failed": "The request was not sent.",
+    "action": "Send request"
+  },
+  "review": {
+    "none": "No review of {{repository}} has run yet.",
+    "preparing": "Fetching {{repository}} and working out what to check on {{branch}}.",
+    "running": "Reviewing {{branch}} at {{commit}} since {{when}}.",
+    "finished": "Finished reviewing {{branch}} at {{commit}} on {{date}}.",
+    "stillOpen_one": "{{open}} of {{count}} finding is still open.",
+    "stillOpen_other": "{{open}} of {{count}} findings are still open.",
+    "allFixed": "Every finding has a verified fix.",
+    "stuck": "The review of {{branch}} at {{commit}} stopped on {{date}} and needs you.",
+    "stopped": "The review of {{branch}} at {{commit}} was stopped on {{date}}.",
+    "failed": "The review of {{branch}} at {{commit}} failed on {{date}}.",
+    "start": "Start a review",
+    "again": "Review again",
+    "stuckAccess": "DeepTest can no longer read {{repository}}: its access was refused. The review carries on by itself once the access is updated.",
+    "fixAccess": "Update access in Settings",
+    "tabs": {
+      "label": "Security review",
+      "findings": "Findings",
+      "checked": "What was checked",
+      "reviews": "Reviews"
+    },
+    "progress": "Checks done",
+    "progressCount": "{{done}} of {{total}}",
+    "runningNote": "Findings appear below as DeepTest confirms them. You can leave this page; the review keeps running."
+  },
+  "findings": {
+    "label": "Findings",
+    "severity": "Severity",
+    "finding": "Finding",
+    "confidence": "Confidence",
+    "ticket": "Ticket",
+    "open": "Open {{title}}",
+    "ticketPending": "Ticket being written",
+    "empty": {
+      "noneYet": {
+        "title": "No review yet",
+        "text": "Start a review and DeepTest reads {{repository}} on {{branch}}. What it finds is listed here."
+      },
+      "running": {
+        "title": "Nothing found so far",
+        "text": "The review is still running. Findings appear here as DeepTest confirms them."
+      },
+      "clean": {
+        "title": "Nothing found",
+        "text": "DeepTest found no weakness it could prove in the code it checked. What was checked shows how far it looked and what it left out."
+      }
+    }
+  },
+  "coverage": {
+    "files": {
+      "title": "Files",
+      "text": "Of the {{total}} files in the repository at the reviewed commit.",
+      "checked": "Checked",
+      "checkedDetail": "Source files every rule was applied to",
+      "context": "Read for context",
+      "contextDetail": "Configuration, documentation and tests, read to understand the code",
+      "leftOut": "Left out",
+      "leftOutDetail": "Dependencies, generated code, images and other files with nothing to review"
+    },
+    "rules": {
+      "title": "Rules",
+      "text": "Each rule is checked in every place it applies. A failure becomes a finding; several failures in one place count as one finding.",
+      "rule": "Rule",
+      "checked": "Places checked",
+      "passed": "Passed",
+      "problems": "Failed",
+      "undecided": "Undecided",
+      "narrow": "{{checked}} places checked · {{passed}} passed · {{problems}} failed · {{undecided}} undecided"
+    },
+    "limits": {
+      "title": "What this review cannot tell you"
+    },
+    "empty": {
+      "title": "Nothing checked yet",
+      "text": "This fills in once a review has read the repository."
+    }
+  },
+  "reviews": {
+    "label": "Reviews",
+    "started": "Started",
+    "state": "Result",
+    "findings": "Findings",
+    "empty": {
+      "title": "No reviews yet",
+      "text": "Every review of this repository is listed here."
+    }
+  },
+  "finding": {
+    "lines": "Lines {{from}}–{{to}}",
+    "evidenceVerified": "Matches the code at {{commit}}",
+    "evidenceUnverified": "Could not be compared with the code at {{commit}}",
+    "openTicket": "Open ticket {{key}}",
+    "outOfFive": "{{value}}/5",
+    "score": {
+      "exploitability": "Exploitability",
+      "impact": "Impact",
+      "exposure": "Exposure"
+    },
+    "facts": {
+      "where": "Where",
+      "fixBy": "Fix by",
+      "fixByValue": "{{date}} ({{target}})",
+      "found": "Found",
+      "ticket": "Ticket",
+      "rule": "Rule broken",
+      "scores": "Scores",
+      "scoresValue": "Exploitability {{exploitability}} · Impact {{impact}} · Exposure {{exposure}}"
+    },
+    "target": {
+      "critical": "Critical: within 48 hours",
+      "high": "High: within 7 days",
+      "medium": "Medium: within 30 days",
+      "low": "Low: within the next quarter"
+    },
+    "needsYou": "DeepTest could not decide this from the code alone. Somebody who knows the system should look.",
+    "needsYouTicket": "DeepTest could not decide this from the code alone. Somebody who knows the system should look and write the answer on ticket {{key}}.",
+    "found": "What DeepTest found",
+    "evidence": "Evidence",
+    "evidenceText": "The code the finding rests on, as it was at the reviewed commit.",
+    "path": "How it could be used",
+    "impact": "Why it matters",
+    "fix": "How to fix it",
+    "checklist": "How to check the fix",
+    "checklistText": "DeepTest runs these again in the next review. The finding closes when they all pass.",
+    "check": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "open": "Not checked since the fix"
+    },
+    "secondOpinion": {
+      "title": "Second opinion",
+      "none": "Findings below High are not sent to a second reviewer.",
+      "agreed": "A second reviewer, working independently, reached the same conclusion.",
+      "lowered": "A second reviewer lowered this from {{from}} to {{to}}."
+    }
+  },
+  "example": {
+    "title": "Example: {{name}}",
+    "notice": "This is an example. The company and its code are made up; the findings show what a real review reports."
+  },
+  "gate": {
+    "title": "Verify your identity to open {{project}}",
+    "text": "This is a security project. It holds the weak points DeepTest found in the software, so it opens only for people whose identity has been checked.",
+    "added": "{{name}} added you on {{date}}.",
+    "how": "Stripe checks a photo of your passport, driving licence or ID card against a selfie. It takes a few minutes, and you do it once.",
+    "refused": "Stripe could not verify you: {{reason}}. You can try again in DeepTest.",
+    "checking": {
+      "title": "Stripe is checking your documents",
+      "text": "{{project}} opens by itself when the check has finished, usually within a few minutes."
+    }
+  },
+  "help": {
+    "does": {
+      "title": "What DeepTest does",
+      "body": "DeepTest's AI models read a repository at one commit and check it against a set of security rules. Everything they report comes with the code behind it. A second, independent AI reviewer challenges the serious findings before you see them."
+    },
+    "who": {
+      "title": "Who can see findings",
+      "body": "Only the members of the security project, and only once each has verified their identity. Team and organisation admins outside the project cannot. Findings never appear in search, in Channels or in other projects."
+    },
+    "identity": {
+      "title": "Why identity is checked",
+      "body": "A review lists ways into your software. Checking identity means everyone who can read that list is a known person. Stripe does the check and keeps the photos. Nessie is told only the result: your verified name and the date."
+    },
+    "signs": {
+      "title": "Who signs the agreement",
+      "body": "One person with the authority to bind the organisation, such as a director or the head of engineering. They sign once and it covers every team. If that is not you, you can ask them to sign instead."
+    },
+    "severity": {
+      "title": "Severity",
+      "critical": "Anyone can use it now to reach data or money. Fix within 48 hours.",
+      "high": "A serious weakness that takes some access or skill to use. Fix within 7 days.",
+      "medium": "Limited damage, or hard to reach. Fix within 30 days.",
+      "low": "Weakens a protection without opening a way in. Fix within the next quarter."
+    },
+    "confidence": {
+      "title": "Confidence",
+      "confirmed": "The code proves it. For Critical and High findings, a second reviewer also agreed.",
+      "likely": "The code points to it, but one step could not be proven from the code alone.",
+      "unchecked": "DeepTest could not decide. Somebody who knows the system should look."
+    },
+    "scores": {
+      "title": "Scores",
+      "exploitability": "How easy it is to use, from 1 (needs rare skill or access) to 5 (anyone can do it).",
+      "impact": "How bad it is if somebody uses it, from 1 (a nuisance) to 5 (data or money is lost).",
+      "exposure": "How many people can reach it, from 1 (a few insiders) to 5 (anyone on the internet)."
+    },
+    "progress": {
+      "title": "While a review runs",
+      "body": "A review of a large repository can take hours. Findings appear as they are confirmed, and each gets its ticket. You do not have to keep the page open."
+    }
+  }
+}

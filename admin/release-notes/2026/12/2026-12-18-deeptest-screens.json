@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Add the DeepTest screens over mock data",
+  "changes": [
+    "Adds the screens for DeepTest security reviews: the welcome page and its three steps, the organisation's agreement, security projects, findings and the gate for members whose identity is not verified. They run over mock data in a test fixture and are not reachable in the product yet.",
+    "A project's picture can now be the security warning triangle."
+  ]
+}

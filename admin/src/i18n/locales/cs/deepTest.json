@@ -1,0 +1,438 @@
+{
+  "title": "DeepTest",
+  "newProject": "Nový bezpečnostní projekt",
+  "newProjectShort": "Nový projekt",
+  "back": "Zpět",
+  "cancel": "Zrušit",
+  "continue": "Pokračovat",
+  "nav": {
+    "security": "Bezpečnost"
+  },
+  "host": {
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "git": "Jiný Git server"
+  },
+  "severity": {
+    "critical": "Kritická",
+    "high": "Vysoká",
+    "medium": "Střední",
+    "low": "Nízká"
+  },
+  "confidence": {
+    "confirmed": "Potvrzeno",
+    "likely": "Pravděpodobné",
+    "unchecked": "Potřebuje vaši kontrolu"
+  },
+  "ticket": {
+    "todo": "K udělání",
+    "doing": "Probíhá",
+    "fixed": "Opraveno, znovu neověřeno",
+    "verified": "Oprava ověřena"
+  },
+  "reviewState": {
+    "none": "Ještě nekontrolováno",
+    "preparing": "Příprava",
+    "running": "Kontroluje se",
+    "finished": "Dokončeno",
+    "stuck": "Čeká na vás",
+    "stopped": "Zastaveno",
+    "failed": "Selhalo"
+  },
+  "welcome": {
+    "lead": "DeepTest kontroluje váš kód na bezpečnostní slabiny a ukazuje kód, ke kterému každá slabina patří.",
+    "how": "Připojíte repozitář. Modely umělé inteligence DeepTestu ho přečtou a druhý, nezávislý recenzent AI ověří závažné nálezy. Každý nález se zapíše do projektu jako úkol: co je špatně, kód, který to ukazuje, a jak to opravit. DeepTest váš kód nikdy nemění.",
+    "example": {
+      "group": "Jak vypadá kontrola",
+      "title": "Otevřít ukázkovou zprávu",
+      "text": "Dokončená kontrola smyšlené platební služby: sedm nálezů, u každého důkazy a oprava."
+    },
+    "stepsTitle": "Před první kontrolou",
+    "stepsText": "Seznam slabin vašeho softwaru je nebezpečný v nesprávných rukou. Proto ověřujeme, kdo DeepTest používá, a vaše organizace souhlasí, na čem smí být použit.",
+    "joinTitle": "Jeden krok, než můžete otevřít bezpečnostní projekt",
+    "joinText": "{{organisation}} už DeepTest používá. Každý, kdo otevírá bezpečnostní projekt, nejdřív ověří svou totožnost, protože nález kontroly by mohl někdo použít k útoku na software."
+  },
+  "steps": {
+    "identity": {
+      "title": "Ověřte svou totožnost",
+      "text": "Stripe zkontroluje fotografii pasu, řidičského průkazu nebo občanského průkazu proti selfie. Trvá to pár minut a stačí to udělat jednou.",
+      "action": "Ověřit přes Stripe",
+      "again": "Zkusit znovu přes Stripe",
+      "verified": "Ověřeno jako {{name}} dne {{date}}.",
+      "checking": "Stripe kontroluje vaše doklady. Obvykle to trvá několik minut a tato stránka se aktualizuje sama.",
+      "refused": {
+        "lead": "Stripe vás neověřil: {{reason}}.",
+        "unreadable": "fotografii dokladu nebylo možné přečíst",
+        "mismatch": "selfie neodpovídalo dokladu",
+        "expired": "doklad vypršel",
+        "cancelled": "kontrola byla ukončena dřív, než skončila"
+      }
+    },
+    "agreement": {
+      "title": "Podepište smlouvu DeepTestu za {{organisation}}",
+      "text": "Jednou za celou organizaci podepíše jedna osoba. Smlouva říká, že {{organisation}} bude DeepTest používat jen na softwaru, který vlastní, nebo který smí písemně testovat.",
+      "signed": "Podpis: {{by}}, {{role}}, {{date}}.",
+      "asked": "Požádali jste {{name}} o podpis dne {{date}}. Zatím není podepsáno.",
+      "read": "Přečíst smlouvu",
+      "action": "Přečíst a podepsat",
+      "ask": "Požádat někoho jiného o podpis",
+      "askOther": "Požádat jiného člověka",
+      "later": "Podepsat můžete, až bude vaše totožnost ověřena."
+    },
+    "project": {
+      "title": "Založte bezpečnostní projekt",
+      "text": "Připojte repozitář z GitHubu, GitLabu nebo jiného Git serveru. DeepTest ho zkontroluje a nálezy uloží do projektu, který mohou otevřít jen ověření lidé, které vyberete.",
+      "later": "K dispozici, až bude vaše totožnost ověřena a smlouva podepsána.",
+      "laterAgreement": "K dispozici, až bude smlouva podepsána.",
+      "laterIdentity": "K dispozici, až bude vaše totožnost ověřena."
+    },
+    "open": {
+      "title_one": "Otevřít {{project}}",
+      "title_few": "Otevřít vaše {{count}} bezpečnostní projekty",
+      "title_many": "Otevřít vašich {{count}} bezpečnostních projektů",
+      "title_other": "Otevřít vašich {{count}} bezpečnostních projektů",
+      "added": "Do projektu {{project}} vás {{date}} přidal uživatel {{name}}.",
+      "later": "Otevře se, až bude vaše totožnost ověřena."
+    }
+  },
+  "agreement": {
+    "title": "Smlouva DeepTestu",
+    "stateSigned": "Podepsána",
+    "stateUnsigned": "Zatím nepodepsána",
+    "version": "Verze {{version}}, {{date}}",
+    "description": "Podmínky, za kterých {{organisation}} používá DeepTest. Za celou organizaci podepisuje jedna osoba s oprávněním to udělat.",
+    "readsOnly": "DeepTest jen čte kód. Na vaše servery nic neodesílá, pokud vaše organizace nepodepíše samostatné povolení k testování.",
+    "draft": "Toto je pracovní znění, slouží k zobrazení stránky. Není to závazný právní text a nikoho nezavazuje.",
+    "contents": "Části smlouvy",
+    "signed": "Za {{organisation}} podepsáno: {{by}}, {{role}}, {{date}}.",
+    "verifyFirst": {
+      "text": "Podepsat smí jen člověk s ověřenou totožností, aby podpis patřil známé osobě.",
+      "action": "Nejdřív ověřte svou totožnost"
+    },
+    "sign": {
+      "title": "Podepsat za {{organisation}}",
+      "as": "Podepisujete jako <strong>{{name}}</strong>, jehož totožnost byla ověřena dne {{date}}.",
+      "role": "Vaše role v {{organisation}}",
+      "roleHelp": "Tak, jak to má být uvedeno u podpisu, například Technický ředitel.",
+      "authority": "Mám oprávnění podepsat tuto smlouvu za {{organisation}}.",
+      "scope": "{{organisation}} bude DeepTest používat jen na softwaru, který vlastní, nebo který smí písemně testovat.",
+      "failed": "Podpis se nepodařilo zaznamenat, takže zatím nic nepodepsáno.",
+      "action": "Podepsat za {{organisation}}",
+      "signing": "Podepisování…",
+      "records": "Podpis zaznamená vaše ověřené jméno, vaši roli, datum a verzi smlouvy {{version}}.",
+      "missing": "Pro podpis uveďte svou roli a zaškrtněte obě políčka."
+    }
+  },
+  "home": {
+    "description": "Bezpečnostní projekty, které můžete otevřít, a kdo další je může otevřít. Každý projekt kontroluje jeden repozitář a jeho nálezy zůstávají uvnitř něj.",
+    "tabs": {
+      "projects": "Projekty",
+      "access": "Přístup"
+    }
+  },
+  "projects": {
+    "label": "Bezpečnostní projekty",
+    "project": "Projekt",
+    "review": "Poslední kontrola",
+    "open": "Otevřené nálezy",
+    "openProject": "Otevřít {{name}}",
+    "notReviewed": "Ještě nekontrolováno",
+    "checked": "{{percent}} % zkontrolováno",
+    "nothingOpen": "Nic otevřeného",
+    "openCount": "{{count}} {{severity}}",
+    "empty": {
+      "title": "Zatím žádné bezpečnostní projekty",
+      "text": "Založte první tlačítkem Nový projekt."
+    }
+  },
+  "access": {
+    "agreement": {
+      "title": "Smlouva",
+      "organisation": "Organizace",
+      "signedBy": "Podepsal",
+      "signer": "{{by}}, {{role}}",
+      "signedOn": "Podepsáno dne",
+      "versionLabel": "Verze"
+    },
+    "you": {
+      "title": "Vaše totožnost",
+      "notVerified": "Vaše totožnost zatím není ověřena."
+    },
+    "people": {
+      "title": "Lidé v bezpečnostních projektech",
+      "text": "Všichni, kdo jsou přidáni do bezpečnostního projektu, a to, zda ho už mohou otevřít. Lidi přidáváte a odebíráte v každém projektu v části Nastavení › Lidé.",
+      "person": "Osoba",
+      "identity": "Totožnost",
+      "verifiedOn": "Ověřeno {{date}}",
+      "state": {
+        "verified": "Ověřeno",
+        "invited": "Zatím neověřeno",
+        "checking": "Probíhá ověření",
+        "refused": "Nepodařilo se ověřit"
+      },
+      "note": {
+        "verified": "Mohou otevírat své bezpečnostní projekty",
+        "invited": "Projekt neotevřou, dokud se neověří",
+        "checking": "Stripe kontroluje jejich doklady",
+        "refused": "Mohou to zkusit znovu v Vývoj › DeepTest"
+      }
+    }
+  },
+  "new": {
+    "steps": {
+      "label": "Kroky založení bezpečnostního projektu",
+      "repository": "Repozitář",
+      "permission": "Oprávnění",
+      "people": "Lidé",
+      "ready": "Hotovo"
+    },
+    "repository": {
+      "title": "Kde je kód?",
+      "text": "DeepTest repozitář jen čte. Nikdy nic nenahrává, neotevírá pull requesty ani nemění nastavení. Kód, který čte, odesílá poskytovatelům AI uvedeným ve smlouvě.",
+      "host": "Kde je repozitář",
+      "githubText": "Repozitář, který může váš připojený účet GitHub číst.",
+      "gitlabText": "Repozitář, který může váš připojený účet GitLab číst.",
+      "gitText": "Jakýkoli repozitář, který dosáhnete pomocí adresy a tokenu pouze pro čtení: Forgejo, Bitbucket, váš vlastní server.",
+      "repository": "Repozitář",
+      "branch": "Větev",
+      "address": "Adresa repozitáře",
+      "addressHelp": "Adresa, ze které byste repozitář klonovali, například https://git.example.com/team/service.git",
+      "token": "Přístupový token pouze pro čtení",
+      "tokenHelp": "Použijte token, který umí číst jen tento jeden repozitář a nic dalšího. Nessie ho ukládá šifrovaně a používá pouze k načtení kódu pro kontroly.",
+      "notConnected": "K tomuto týmu zatím není připojen žádný účet {{host}}. Připojte ho a vraťte se sem, nebo místo toho vyberte {{other}}."
+    },
+    "permission": {
+      "title": "Smí {{organisation}} testovat tento repozitář?",
+      "text": "Smlouva platí jen pro software, který {{organisation}} vlastní nebo který smí písemně testovat. Každý repozitář se potvrzuje zvlášť.",
+      "declare": "{{organisation}} vlastní {{repository}}, nebo má od jeho vlastníka písemné povolení k testování.",
+      "records": "Vaše ověřené jméno a dnešní datum se zaznamenají spolu s tímto prohlášením."
+    },
+    "people": {
+      "title": "Pojmenujte projekt a vyberte, kdo ho může otevřít",
+      "text": "Nálezy se zobrazují jen lidem, které sem přidáte, nikdy celému týmu.",
+      "name": "Název projektu",
+      "people": "Lidé, kteří ho mohou otevřít",
+      "search": "Přidat lidi podle jména",
+      "note": "Každý přidaný člověk se před otevřením projektu ověří přes Stripe. Lidi můžete přidávat a odebírat později v Nastavení › Lidé v nastavení projektu.",
+      "failed": "Projekt nebyl vytvořen.",
+      "starts": "Vytvořením projektu se spustí první kontrola.",
+      "create": "Vytvořit projekt",
+      "creating": "Vytváření…"
+    },
+    "ready": {
+      "title": "{{name}} je připraven",
+      "fallbackName": "Projekt",
+      "text": "První kontrola začala. Nálezy se v projektu objevují, jakmile je DeepTest potvrdí, a každý má úkol na nástěnce projektu.",
+      "onlyYou": "Zatím ho můžete otevřít jen vy.",
+      "people_one": "{{count}} člověk ho může otevřít, až ověří svou totožnost.",
+      "people_few": "{{count}} lidé ho mohou otevřít, až ověří svou totožnost.",
+      "people_many": "{{count}} lidí ho může otevřít, až ověří svou totožnost.",
+      "people_other": "{{count}} lidí ho může otevřít, až ověří svou totožnost.",
+      "close": "Zavřít",
+      "open": "Otevřít projekt"
+    }
+  },
+  "ask": {
+    "title": "Požádat někoho o podpis",
+    "text": "Vyberte osobu, která může podepisovat smlouvy za {{organisation}}.",
+    "person": "Koho požádat",
+    "search": "Najít osobu",
+    "next": "Nessie jí pošle zprávu s odkazem sem. Ověří svou totožnost, pak smlouvu přečte a podepíše.",
+    "failed": "Žádost nebyla odeslána.",
+    "action": "Odeslat žádost"
+  },
+  "review": {
+    "none": "Kontrola {{repository}} ještě neproběhla.",
+    "preparing": "Stahuje se {{repository}} a zjišťuje se, co na větvi {{branch}} kontrolovat.",
+    "running": "Kontroluje se větev {{branch}} na commitu {{commit}} od {{when}}.",
+    "finished": "Kontrola větve {{branch}} na commitu {{commit}} byla dokončena {{date}}.",
+    "stillOpen_one": "Ještě otevřen: {{open}} z {{count}} nálezu.",
+    "stillOpen_few": "Ještě otevřeno: {{open}} z {{count}} nálezů.",
+    "stillOpen_many": "Ještě otevřeno: {{open}} z {{count}} nálezů.",
+    "stillOpen_other": "Ještě otevřeno: {{open}} z {{count}} nálezů.",
+    "allFixed": "Každý nález má ověřenou opravu.",
+    "stuck": "Kontrola větve {{branch}} na commitu {{commit}} se {{date}} zastavila a čeká na vás.",
+    "stopped": "Kontrola větve {{branch}} na commitu {{commit}} byla {{date}} zastavena.",
+    "failed": "Kontrola větve {{branch}} na commitu {{commit}} selhala {{date}}.",
+    "start": "Spustit kontrolu",
+    "again": "Zkontrolovat znovu",
+    "stuckAccess": "DeepTest už nemůže číst {{repository}}: přístup byl odmítnut. Kontrola pokračuje sama, jakmile se přístup aktualizuje.",
+    "fixAccess": "Aktualizovat přístup v Nastavení",
+    "tabs": {
+      "label": "Bezpečnostní kontrola",
+      "findings": "Nálezy",
+      "checked": "Co bylo zkontrolováno",
+      "reviews": "Kontroly"
+    },
+    "progress": "Hotové kontroly",
+    "progressCount": "{{done}} z {{total}}",
+    "runningNote": "Nálezy se zobrazují níže, jakmile je DeepTest potvrdí. Stránku můžete opustit; kontrola běží dál."
+  },
+  "findings": {
+    "label": "Nálezy",
+    "severity": "Závažnost",
+    "finding": "Nález",
+    "confidence": "Jistota",
+    "ticket": "Úkol",
+    "open": "Otevřít {{title}}",
+    "ticketPending": "Úkol se připravuje",
+    "empty": {
+      "noneYet": {
+        "title": "Zatím žádná kontrola",
+        "text": "Spusťte kontrolu a DeepTest přečte {{repository}} na větvi {{branch}}. Co najde, se zobrazí zde."
+      },
+      "running": {
+        "title": "Zatím nic nenalezeno",
+        "text": "Kontrola stále běží. Nálezy se tu objeví, jakmile je DeepTest potvrdí."
+      },
+      "clean": {
+        "title": "Nic nenalezeno",
+        "text": "DeepTest v kontrolovaném kódu nenašel žádnou slabinu, kterou by uměl prokázat. V části Co bylo zkontrolováno vidíte, jak daleko se díval a co vynechal."
+      }
+    }
+  },
+  "coverage": {
+    "files": {
+      "title": "Soubory",
+      "text": "Z {{total}} souborů v repozitáři v kontrolovaném commitu.",
+      "checked": "Zkontrolováno",
+      "checkedDetail": "Zdrojové soubory, na které se uplatnilo každé pravidlo",
+      "context": "Čteno pro kontext",
+      "contextDetail": "Konfigurace, dokumentace a testy, čtené kvůli pochopení kódu",
+      "leftOut": "Vynecháno",
+      "leftOutDetail": "Závislosti, generovaný kód, obrázky a další soubory, které nemají co kontrolovat"
+    },
+    "rules": {
+      "title": "Pravidla",
+      "text": "Každé pravidlo se kontroluje na každém místě, kde platí. Selhání se stane nálezem; více selhání na jednom místě se počítá jako jeden nález.",
+      "rule": "Pravidlo",
+      "checked": "Kontrolovaná místa",
+      "passed": "Prošlo",
+      "problems": "Selhalo",
+      "undecided": "Nerozhodnuto",
+      "narrow": "{{checked}} kontrolovaných míst · {{passed}} prošlo · {{problems}} selhalo · {{undecided}} nerozhodnuto"
+    },
+    "limits": {
+      "title": "Co vám tato kontrola neřekne"
+    },
+    "empty": {
+      "title": "Zatím nic nezkontrolováno",
+      "text": "Doplní se, jakmile kontrola přečte repozitář."
+    }
+  },
+  "reviews": {
+    "label": "Kontroly",
+    "started": "Spuštěno",
+    "state": "Výsledek",
+    "findings": "Nálezy",
+    "empty": {
+      "title": "Zatím žádné kontroly",
+      "text": "Každá kontrola tohoto repozitáře je uvedena zde."
+    }
+  },
+  "finding": {
+    "lines": "Řádky {{from}}–{{to}}",
+    "evidenceVerified": "Odpovídá kódu v commitu {{commit}}",
+    "evidenceUnverified": "Nepodařilo se porovnat s kódem v commitu {{commit}}",
+    "openTicket": "Otevřít úkol {{key}}",
+    "outOfFive": "{{value}}/5",
+    "score": {
+      "exploitability": "Zneužitelnost",
+      "impact": "Dopad",
+      "exposure": "Expozice"
+    },
+    "facts": {
+      "where": "Kde",
+      "fixBy": "Opravit do",
+      "fixByValue": "{{date}} ({{target}})",
+      "found": "Nalezeno",
+      "ticket": "Úkol",
+      "rule": "Porušené pravidlo",
+      "scores": "Skóre",
+      "scoresValue": "Zneužitelnost {{exploitability}} · Dopad {{impact}} · Expozice {{exposure}}"
+    },
+    "target": {
+      "critical": "Kritická: do 48 hodin",
+      "high": "Vysoká: do 7 dnů",
+      "medium": "Střední: do 30 dnů",
+      "low": "Nízká: během příštího čtvrtletí"
+    },
+    "needsYou": "DeepTest o tom nedokázal rozhodnout jen z kódu. Měl by se podívat někdo, kdo systém zná.",
+    "needsYouTicket": "DeepTest o tom nedokázal rozhodnout jen z kódu. Měl by se podívat někdo, kdo systém zná, a odpověď zapsat do úkolu {{key}}.",
+    "found": "Co DeepTest zjistil",
+    "evidence": "Důkaz",
+    "evidenceText": "Kód, na kterém nález stojí, tak jak byl v kontrolovaném commitu.",
+    "path": "Jak by šlo zneužít",
+    "impact": "Proč na tom záleží",
+    "fix": "Jak to opravit",
+    "checklist": "Jak ověřit opravu",
+    "checklistText": "DeepTest je v další kontrole spustí znovu. Nález se uzavře, až projdou všechny.",
+    "check": {
+      "passed": "Prošlo",
+      "failed": "Selhalo",
+      "open": "Od opravy nezkontrolováno"
+    },
+    "secondOpinion": {
+      "title": "Druhý názor",
+      "none": "Nálezy pod úrovní Vysoká nejdou druhému recenzentovi.",
+      "agreed": "Druhý recenzent, který pracoval nezávisle, dospěl ke stejnému závěru.",
+      "lowered": "Druhý recenzent snížil závažnost: původně {{from}}, nyní {{to}}."
+    }
+  },
+  "example": {
+    "title": "Příklad: {{name}}",
+    "notice": "Toto je příklad. Firma a její kód jsou smyšlené; nálezy ukazují, jak skutečná kontrola hlásí."
+  },
+  "gate": {
+    "title": "Ověřte svou totožnost, abyste mohli otevřít {{project}}",
+    "text": "Toto je bezpečnostní projekt. Obsahuje slabiny, které DeepTest našel v softwaru, proto se otevírá jen lidem, jejichž totožnost byla ověřena.",
+    "added": "Přidal vás uživatel {{name}} dne {{date}}.",
+    "how": "Stripe zkontroluje fotografii pasu, řidičského průkazu nebo občanského průkazu proti selfie. Trvá to pár minut a stačí to udělat jednou.",
+    "refused": "Stripe vás neověřil: {{reason}}. Můžete to v DeepTestu zkusit znovu.",
+    "checking": {
+      "title": "Stripe kontroluje vaše doklady",
+      "text": "{{project}} se otevře sám, až kontrola skončí, obvykle během několika minut."
+    }
+  },
+  "help": {
+    "does": {
+      "title": "Co DeepTest dělá",
+      "body": "Modely umělé inteligence DeepTestu přečtou repozitář v jednom commitu a ověří ho proti sadě bezpečnostních pravidel. Všechno, co nahlásí, má u sebe kód, o který se opírá. Druhý, nezávislý recenzent AI ověří závažné nálezy dřív, než je uvidíte."
+    },
+    "who": {
+      "title": "Kdo může nálezy vidět",
+      "body": "Jen členové bezpečnostního projektu a jen poté, co každý ověří svou totožnost. Správci týmů a organizací mimo projekt je vidět nemohou. Nálezy se neobjeví ve vyhledávání, v Kanálech ani v jiných projektech."
+    },
+    "identity": {
+      "title": "Proč se kontroluje totožnost",
+      "body": "Kontrola vypisuje cesty do vašeho softwaru. Ověření totožnosti zajistí, že každý, kdo ten seznam může číst, je známá osoba. Stripe kontrolu provádí a fotografie si ponechává. Nessie dostane jen výsledek: vaše ověřené jméno a datum."
+    },
+    "signs": {
+      "title": "Kdo podepisuje smlouvu",
+      "body": "Jedna osoba s oprávněním zavázat organizaci, například ředitel nebo vedoucí vývoje. Podepíše jednou a platí to pro všechny týmy. Pokud to nejste vy, můžete ji požádat, aby podepsala ona."
+    },
+    "severity": {
+      "title": "Závažnost",
+      "critical": "Kdokoli to může hned použít k přístupu k datům nebo penězům. Opravit do 48 hodin.",
+      "high": "Vážná slabina, jejíž využití vyžaduje určitý přístup nebo dovednost. Opravit do 7 dnů.",
+      "medium": "Omezená škoda, nebo se k ní těžko dostane. Opravit do 30 dnů.",
+      "low": "Oslabuje ochranu, ale neotevírá cestu dovnitř. Opravit během příštího čtvrtletí."
+    },
+    "confidence": {
+      "title": "Jistota",
+      "confirmed": "Kód to dokazuje. U kritických a vysokých nálezů s tím také souhlasil druhý recenzent.",
+      "likely": "Kód na to ukazuje, ale jeden krok nešel dokázat jen z kódu.",
+      "unchecked": "DeepTest se nedokázal rozhodnout. Měl by se podívat někdo, kdo systém zná."
+    },
+    "scores": {
+      "title": "Skóre",
+      "exploitability": "Jak snadné je to zneužít, od 1 (vyžaduje vzácnou dovednost nebo přístup) do 5 (zvládne kdokoli).",
+      "impact": "Jak je to špatné, když to někdo zneužije, od 1 (drobnost) do 5 (ztráta dat nebo peněz).",
+      "exposure": "Kolik lidí se k tomu dostane, od 1 (několik interních osob) do 5 (kdokoli na internetu)."
+    },
+    "progress": {
+      "title": "Zatímco kontrola běží",
+      "body": "Kontrola velkého repozitáře může trvat hodiny. Nálezy se objevují, jakmile jsou potvrzeny, a každý dostane svůj úkol. Stránku nemusíte nechat otevřenou."
+    }
+  }
+}
