@@ -17,7 +17,7 @@
       "Dans l’application mobile, touchez <strong>Plus</strong> dans la barre de navigation du bas. Le bouton plus reste masqué tant que le menu est ouvert.",
       "<strong>Assistant personnel</strong> dans le menu de gauche correspond à la conversation avec votre propre assistant. Demandez à votre assistant de chercher une personne dans la liste à jour des membres de l’équipe.",
       "Chaque agent avec lequel vous échangez a ses conversations sous son nom dans le menu. <strong>Nouvelle conversation</strong> en démarre une autre.",
-      "Dans votre propre liste de conversations avec un agent, <strong>En cours</strong> se trouve au-dessus de <strong>Discussions</strong>. On y trouve les conversations où publient les routines et le travail sur les tickets.",
+      "Dans votre propre liste de conversations avec un agent, <strong>En cours</strong> se trouve au-dessus de <strong>Discussions</strong>. On y trouve les conversations où publient les routines et le travail sur les tickets. La conversation principale de l’agent est celle qui porte son nom.",
       "Sur la page d’un agent, <strong>Ouvrir la conversation</strong>.",
       "Dans un canal, tapez <strong>@</strong> suivi du nom de l’agent.",
       "Pour appeler un agent, ouvrez sa conversation dans l’équipe sélectionnée et utilisez le bouton d’appel. Pour enregistrer la transcription, vous devez pouvoir publier dans cette conversation.",
@@ -110,13 +110,13 @@
     "intro": "Quand il n’y a que vous et un agent, tout ce qui continue de rendre compte de lui-même reçoit sa propre conversation sous <strong>En cours</strong>. Ses mises à jour restent regroupées, et vos discussions restent libres pour vos questions.",
     "items": [
       "Une routine reçoit sa conversation dès sa création : une planification récurrente, un intervalle, un événement, un webhook ou un déclencheur d’e-mail qui vous écrit. Chaque mise à jour qu’elle publie y arrive.",
-      "Certaines routines fonctionnent toujours comme avant : un webhook réglé sur <strong>Entrée non fiable</strong>, un événement qui ouvre un fil pour chaque commentaire, ticket ou autre sujet, et une planification qui ne publie que lorsque sa conversation a du nouveau.",
+      "Certaines routines fonctionnent toujours comme avant : un webhook réglé sur <strong>Entrée non fiable</strong>, un événement qui ouvre un fil pour chaque publication, ticket ou autre sujet, et une planification qui ne publie que lorsque sa conversation a du nouveau.",
       "La conversation apparaît sous <strong>En cours</strong> dès que la routine dit quelque chose pour la première fois. Une exécution qui ne publie rien ne l’ajoute pas et ne la fait pas remonter.",
       "<strong>En cours</strong> affiche les cinq conversations les plus récemment actives, chacune avec un repère indiquant ce qui y publie, et garde visible celle que vous avez ouverte. <strong>Afficher plus</strong> montre les plus anciennes.",
       "La conversation porte le nom de la routine si vous l’avez créée vous-même. Sinon, et pour les déclencheurs d’e-mail, elle porte le nom du type de mises à jour, par exemple <strong>Mises à jour planifiées</strong>. Vous pouvez la renommer.",
-      "Dites « publie-le ici » pour qu’une routine reste dans la discussion où vous l’avez demandée. Cette discussion figure alors sous <strong>En cours</strong>. Un rappel ponctuel revient dans la discussion où vous l’avez demandé.",
+      "Dites « publie-le ici » pour qu’une routine reste dans la discussion où vous l’avez demandée ; cette discussion figure alors sous <strong>En cours</strong>. Si vous le demandez dans la conversation principale de l’agent, la routine y reste. Un rappel ponctuel revient dans la discussion où vous l’avez demandé.",
       "Les workflows, les fiches CRM suivies et les alertes sur les abonnés à la newsletter fonctionnent de la même façon : une conversation par workflow, une pour toutes vos fiches suivies et une pour les abonnés à la newsletter.",
-      "Ouvrez n’importe quelle conversation avec l’agent autre que sa conversation principale et choisissez <strong>Déclencheurs</strong> pour voir ce qui y publie. Avec votre Assistant personnel, vous pouvez modifier vos propres déclencheurs. Avec les autres agents, sauf si vous êtes propriétaire ou administrateur, vous pouvez lire les déclencheurs que vous avez créés, mais pas les modifier. Tout le reste de ce qui y publie figure sous <strong>Publie aussi ici</strong>, seulement par son type lorsqu’il ne vous revient pas de le lire.",
+      "Ouvrez n’importe quelle conversation avec l’agent autre que sa conversation principale et choisissez <strong>Déclencheurs</strong> pour voir ce qui y publie. Vous pouvez lire les déclencheurs que vous avez créés ; seul un propriétaire ou un administrateur de l’organisation peut les modifier dans cet onglet. Pour modifier ou arrêter l’un des vôtres, demandez-le à l’agent. Tout le reste de ce qui y publie figure sous <strong>Publie aussi ici</strong>, seulement par son type lorsqu’il ne vous revient pas de le lire.",
       "Dans les applications pour téléphone, ces conversations figurent parmi vos discussions, les plus récentes en premier, et l’onglet <strong>Déclencheurs</strong> est réservé aux propriétaires et aux administrateurs."
     ]
   },
@@ -142,9 +142,9 @@
       "La carte va au propriétaire de l’agent pour un agent privé, et à la personne qui a lancé le travail pour un agent partagé, à condition que cette personne puisse ouvrir le projet. Le travail qu’un agent partagé prend de lui-même ne reçoit pas de carte : il reste dans le canal du projet et sur le ticket.",
       "Sous la carte, l’agent signale quand il a posé une question sur le ticket, quand le travail est bloqué jusqu’à ce qu’une personne s’en occupe, et quand le travail se termine ou s’arrête. Ses étapes restent dans le fil de travail du ticket.",
       "Pour répondre, écrivez un seul message sous la carte. S’il est destiné au travail sur le ticket, l’agent le transmet mot pour mot dans le fil de travail du ticket, où le lisent les personnes qui peuvent ouvrir ce fil. Les pièces jointes ne sont pas transmises : ajoutez les fichiers sur le ticket.",
-      "Il vous faut le droit de modifier le tableau du ticket. Si vous avez écrit plusieurs messages, l’agent demande lequel transmettre. Si le travail est terminé ou si l’agent ne peut pas transmettre votre réponse, écrivez-la sur le ticket. Un programme connecté par MCP qui publie en votre nom ne peut pas transmettre de réponse.",
+      "Il vous faut le droit de modifier le tableau du ticket. Si vous avez envoyé plusieurs messages, l’agent peut vous demander de répéter la réponse en un seul message ou de l’écrire sur le ticket. Si le travail est terminé ou si l’agent ne peut pas transmettre votre réponse, écrivez-la sur le ticket. Un programme connecté par MCP qui publie en votre nom ne peut pas transmettre de réponse.",
       "Pour ne plus recevoir les nouvelles d’un ticket dans votre conversation, supprimez sa carte dans l’application web. Le travail lui-même continue.",
-      "Si un ticket passe dans un projet que vous ne pouvez pas ouvrir, son titre n’est plus affiché. Seule la fin du travail est publiée, comme un ticket passé dans un autre projet.",
+      "Si un ticket passe dans un projet que vous ne pouvez pas ouvrir, son titre n’est plus affiché. Seule la fin du travail est publiée, comme « un ticket déplacé vers un autre projet ».",
       "Une conversation de projet a un onglet <strong>Tickets</strong> avec le travail de l’agent sur ce projet. Il existe dans l’application web ; les applications pour téléphone ne l’ont pas encore.",
       "Après le déplacement des mises à jour d’un projet, le travail déjà en cours reçoit une nouvelle carte dans la nouvelle conversation, avec sa prochaine nouvelle."
     ]
@@ -154,7 +154,7 @@
     "items": [
       "Seules les conversations avec un agent où une seule personne est présente sont organisées ainsi. Les canaux et les conversations de groupe fonctionnent comme avant.",
       "Les messages déjà publiés restent où ils sont.",
-      "Une routine qui publie déjà dans l’une de vos discussions continue d’y publier jusqu’à ce que vous la déplaciez. Cette discussion figure désormais sous <strong>En cours</strong>.",
+      "Une routine qui publie déjà dans l’une de vos discussions continue d’y publier jusqu’à ce que vous la déplaciez. Cette discussion figure désormais sous <strong>En cours</strong>, sauf s’il s’agit de la conversation principale de l’agent.",
       "Une routine récurrente qui publiait dans la conversation principale de l’agent publie désormais dans sa propre conversation sous <strong>En cours</strong>. Ce qu’elle a déjà publié reste où il était.",
       "Le travail sur un ticket qui a déjà une carte <strong>Travail démarré</strong> continue de publier ses nouvelles sous cette carte."
     ]
@@ -283,10 +283,10 @@
     "title": "Le sens des termes",
     "items": [
       "<strong>En cours</strong> — l’agent travaille maintenant.",
-      "<strong>En file d’attente</strong> — il démarrera dès que possible.",
+      "<strong>En attente</strong> — il démarrera dès que possible.",
       "<strong>En attente d’approbation</strong> — il a publié une carte et attend une personne.",
       "<strong>Réponse nécessaire</strong> — il vous a posé une question.",
-      "<strong>Terminée</strong>, <strong>Échec</strong>, <strong>Annulée</strong> — la façon dont la dernière exécution s’est terminée."
+      "<strong>Terminé</strong>, <strong>Échec</strong>, <strong>Annulé</strong> — la façon dont la dernière exécution s’est terminée."
     ]
   },
   "good": {

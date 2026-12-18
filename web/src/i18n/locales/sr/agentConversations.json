@@ -17,7 +17,7 @@
       "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacionoj traci. Dugme plus je skriveno dok je meni otvoren.",
       "<strong>Lični asistent</strong> u levom meniju je razgovor sa vašim sopstvenim asistentom. Zamolite asistenta da pronađe osobu na trenutnom spisku članova tima.",
       "Svaki agent sa kojim razgovarate ima svoje razgovore pod svojim imenom u meniju. <strong>Novi razgovor</strong> počinje još jedan.",
-      "Na vašem spisku razgovora sa agentom odeljak <strong>U toku</strong> stoji iznad odeljka <strong>Četovi</strong>. U njemu su razgovori u koje pišu rutine i rad na zadacima.",
+      "Na vašem spisku razgovora sa agentom odeljak <strong>U toku</strong> stoji iznad odeljka <strong>Četovi</strong>. U njemu su razgovori u koje pišu rutine i rad na zadacima. Glavni razgovor agenta je onaj koji nosi ime agenta.",
       "Na stranici agenta, <strong>Otvori razgovor</strong>.",
       "U kanalu ukucajte <strong>@</strong> i ime agenta.",
       "Da biste pozvali agenta, otvorite razgovor s njim u izabranom timu i pritisnite dugme za poziv. Za čuvanje transkripta morate imati dozvolu da pišete u tom razgovoru.",
@@ -107,16 +107,16 @@
   },
   "ongoing": {
     "title": "Novosti koje stalno stižu",
-    "intro": "Kada u razgovoru ima samo vas i agenta, sve što se samo redovno javlja dobija sopstveni razgovor pod <strong>U toku</strong>. Njegove novosti ostaju na jednom mestu, a vaši četovi ostaju slobodni za ono što pitate.",
+    "intro": "Kada ste samo vi i agent, sve što se samo redovno javlja dobija sopstveni razgovor pod <strong>U toku</strong>. Njegove novosti ostaju na jednom mestu, a vaši četovi ostaju slobodni za ono što pitate.",
     "items": [
       "Rutina dobija svoj razgovor kad se postavi: ponavljajući raspored, interval, događaj, webhook ili okidač e-pošte koji objavljuje vama. Svaka novost koju objavi ide tu.",
-      "Neke rutine rade kao i pre: webhook podešen na <strong>Nepouzdan unos</strong>, događaj koji otvara nit za svaki komentar, zadatak ili drugi predmet i raspored koji objavljuje samo kad njegov razgovor ima nešto novo.",
+      "Neke rutine rade kao i pre: webhook podešen na <strong>Nepouzdan unos</strong>, događaj koji otvara nit za svaku objavu, zadatak ili drugi predmet i raspored koji objavljuje samo kad njegov razgovor ima nešto novo.",
       "Razgovor se pojavljuje pod <strong>U toku</strong> čim rutina prvi put nešto kaže. Pokretanje koje ništa ne objavi ne dodaje ga i ne pomera ga naviše.",
       "Pod <strong>U toku</strong> prikazano je pet razgovora sa najskorijom aktivnošću, svaki sa oznakom onoga što u njega piše, a razgovor koji ste otvorili ostaje na vidiku. <strong>Prikaži još</strong> prikazuje starije.",
       "Ako ste rutinu postavili sami, razgovor nosi njen naziv. Inače, a i kod okidača e-pošte, nazvan je po vrsti novosti, na primer <strong>Novosti po rasporedu</strong>. Možete ga preimenovati.",
-      "Recite „piši ovde” da bi rutina ostala u četu u kome ste je zatražili. Taj čet je tada naveden pod <strong>U toku</strong>. Jednokratni podsetnik vraća se u čet u kome ste ga zatražili.",
+      "Recite „piši ovde” da bi rutina ostala u četu u kome ste je zatražili; taj čet je tada naveden pod <strong>U toku</strong>. Ako to zatražite u glavnom razgovoru agenta, rutina ostaje tamo. Jednokratni podsetnik vraća se u čet u kome ste ga zatražili.",
       "Tokovi rada, praćeni CRM zapisi i obaveštenja o pretplatnicima biltena rade isto: jedan razgovor za svaki tok rada, jedan za sve praćene zapise i jedan za pretplatnike biltena.",
-      "Otvorite bilo koji razgovor sa agentom osim glavnog i izaberite <strong>Okidači</strong> da vidite šta u njega piše. Kod vašeg Ličnog asistenta možete menjati sopstvene okidače. Kod drugih agenata, ako niste vlasnik ili administrator, možete da čitate okidače koje ste postavili, ali ne i da ih menjate. Sve ostalo što tu piše navedeno je pod <strong>Ovde piše i</strong>, samo po vrsti kad to ne smete da čitate.",
+      "Otvorite bilo koji razgovor sa agentom osim glavnog i izaberite <strong>Okidači</strong> da vidite šta u njega piše. Možete da čitate okidače koje ste postavili; na toj kartici može da ih menja samo vlasnik ili administrator organizacije. Da biste neki od svojih okidača promenili ili zaustavili, zamolite agenta. Sve ostalo što tu piše navedeno je pod <strong>Ovde piše i</strong>, samo po vrsti kad to ne smete da čitate.",
       "U aplikacijama za telefon ti razgovori su navedeni uz vaše četove, najnoviji prvi, a kartica <strong>Okidači</strong> je za vlasnike i administratore."
     ]
   },
@@ -142,7 +142,7 @@
       "Kod privatnog agenta kartica ide vlasniku, a kod deljenog agenta osobi koja je pokrenula rad, ako može da otvori projekat. Rad koji deljeni agent preuzme sam ne dobija karticu: ostaje u kanalu projekta i na zadatku.",
       "Ispod kartice agent javlja kad je na zadatku postavio pitanje, kad je rad zapeo dok ga čovek ne pogleda i kad se rad završi ili zaustavi. Njegovi koraci ostaju u niti rada zadatka.",
       "Za odgovor napišite jednu poruku ispod kartice. Ako je namenjena radu na zadatku, agent je prosleđuje doslovno u nit rada zadatka, gde je čitaju ljudi koji mogu da otvore tu nit. Prilozi se ne prenose: dodajte datoteke na zadatak.",
-      "Potrebna vam je dozvola za uređivanje table zadatka. Ako ste napisali više poruka, agent pita koju da prosledi. Ako je rad završen ili agent ne može da prosledi odgovor, napišite ga na zadatku. Program povezan preko MCP-a koji objavljuje u vaše ime ne može da prosledi odgovor.",
+      "Potrebna vam je dozvola za uređivanje table zadatka. Ako ste poslali više poruka, agent može da vas zamoli da odgovor ponovite u jednoj poruci ili da ga napišete na zadatku. Ako je rad završen ili agent ne može da prosledi odgovor, napišite ga na zadatku. Program povezan preko MCP-a koji objavljuje u vaše ime ne može da prosledi odgovor.",
       "Da novosti o zadatku prestanu da stižu u vaš razgovor, izbrišite njegovu karticu u veb aplikaciji. Sam rad se nastavlja.",
       "Ako zadatak pređe u projekat koji ne možete da otvorite, njegov naslov se više ne prikazuje. Objavljuje se samo kraj rada, kao zadatak premešten u drugi projekat.",
       "Razgovor projekta ima karticu <strong>Zadaci</strong> sa radom agenta na tom projektu. Dostupna je u veb aplikaciji; aplikacije za telefon je još nemaju.",
@@ -154,7 +154,7 @@
     "items": [
       "Ovako se slažu samo razgovori sa agentom u kojima je jedna osoba. Kanali i grupni razgovori rade kao ranije.",
       "Već objavljene poruke ostaju gde jesu.",
-      "Rutina koja već piše u jedan od vaših četova nastavlja tu da piše dok je ne premestite. Taj čet je sada naveden pod <strong>U toku</strong>.",
+      "Rutina koja već piše u jedan od vaših četova nastavlja tu da piše dok je ne premestite. Taj čet je sada naveden pod <strong>U toku</strong>, osim ako je to glavni razgovor agenta.",
       "Rutina koja se ponavlja i ranije je objavljivala u glavnom razgovoru agenta sada objavljuje u sopstvenom razgovoru pod <strong>U toku</strong>. Ono što je već objavila ostaje gde jeste.",
       "Rad na zadatku koji već ima karticu <strong>Rad je započet</strong> i dalje objavljuje novosti ispod te kartice."
     ]

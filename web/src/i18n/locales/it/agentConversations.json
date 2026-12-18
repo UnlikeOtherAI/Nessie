@@ -17,7 +17,7 @@
       "Nell’app mobile, tocca <strong>Altro</strong> nella barra di navigazione in basso. Il pulsante più resta nascosto finché il menu è aperto.",
       "<strong>Assistente personale</strong> nel menu a sinistra è la conversazione con il tuo assistente. Chiedi al tuo assistente di cercare una persona nell’elenco aggiornato dei membri del team.",
       "Ogni agente con cui parli ha le sue conversazioni sotto il suo nome nel menu. <strong>Nuova conversazione</strong> ne avvia un’altra.",
-      "Nel tuo elenco di conversazioni con un agente, <strong>In corso</strong> sta sopra <strong>Chat</strong>. Contiene le conversazioni in cui pubblicano le routine e il lavoro sui ticket.",
+      "Nel tuo elenco di conversazioni con un agente, <strong>In corso</strong> sta sopra <strong>Chat</strong>. Contiene le conversazioni in cui pubblicano le routine e il lavoro sui ticket. La conversazione principale dell’agente è quella che porta il suo nome.",
       "Nella pagina di un agente, <strong>Apri conversazione</strong>.",
       "In un canale, digita <strong>@</strong> e il nome dell’agente.",
       "Per chiamare un agente, apri la sua conversazione nel team selezionato e premi il pulsante di chiamata. Per salvare la trascrizione devi avere il permesso di pubblicare in quella conversazione.",
@@ -110,13 +110,13 @@
     "intro": "Quando ci siete solo tu e un agente, tutto ciò che continua a riferire da solo ha una conversazione dedicata in <strong>In corso</strong>. I suoi aggiornamenti restano insieme e le tue chat restano libere per le tue domande.",
     "items": [
       "Una routine riceve la sua conversazione quando viene impostata: una pianificazione ricorrente, un intervallo, un evento, un webhook o un trigger email che scrive a te. Ogni aggiornamento che pubblica va lì.",
-      "Alcune routine continuano a funzionare come prima: un webhook impostato su <strong>Input non attendibile</strong>, un evento che apre un thread per ogni commento, ticket o altro argomento, e una pianificazione che pubblica solo quando la sua conversazione ha qualcosa di nuovo.",
+      "Alcune routine continuano a funzionare come prima: un webhook impostato su <strong>Input non attendibile</strong>, un evento che apre un thread per ogni post, ticket o altro argomento, e una pianificazione che pubblica solo quando la sua conversazione ha qualcosa di nuovo.",
       "La conversazione compare in <strong>In corso</strong> appena la routine dice qualcosa per la prima volta. Un’esecuzione che non pubblica nulla non la aggiunge e non la sposta in alto.",
       "<strong>In corso</strong> mostra le cinque conversazioni con l’attività più recente, ognuna con un segno di ciò che vi pubblica, e tiene in vista quella che hai aperto. <strong>Mostra altro</strong> mostra quelle meno recenti.",
       "La conversazione ha il nome della routine se l’hai impostata tu. Altrimenti, e per i trigger email, prende il nome dal tipo di aggiornamenti, come <strong>Aggiornamenti programmati</strong>. Puoi rinominarla.",
-      "Di’ «pubblicalo qui» per tenere una routine nella chat in cui l’hai chiesta. Quella chat compare poi in <strong>In corso</strong>. Un promemoria singolo torna nella chat in cui l’hai chiesto.",
+      "Di’ «pubblicalo qui» per tenere una routine nella chat in cui l’hai chiesta; quella chat compare poi in <strong>In corso</strong>. Se lo chiedi nella conversazione principale dell’agente, la routine resta lì. Un promemoria singolo torna nella chat in cui l’hai chiesto.",
       "Workflow, record CRM seguiti e avvisi sugli iscritti alla newsletter funzionano allo stesso modo: una conversazione per ogni workflow, una per tutti i record seguiti e una per gli iscritti alla newsletter.",
-      "Apri una qualsiasi conversazione con l’agente diversa dalla sua conversazione principale e scegli <strong>Trigger</strong> per vedere cosa vi pubblica. Con il tuo Assistente personale puoi modificare i tuoi trigger. Con gli altri agenti, se non sei proprietario o amministratore, puoi leggere i trigger che hai impostato tu, ma non modificarli. Tutto il resto che vi pubblica è elencato in <strong>Pubblica anche qui</strong>, solo per tipo quando non spetta a te leggerlo.",
+      "Apri una qualsiasi conversazione con l’agente diversa dalla sua conversazione principale e scegli <strong>Trigger</strong> per vedere cosa vi pubblica. Puoi leggere i trigger che hai impostato tu; solo un proprietario o un amministratore dell’organizzazione può modificarli in quella scheda. Per modificare o fermare uno dei tuoi, chiedilo all’agente. Tutto il resto che vi pubblica è elencato in <strong>Pubblica anche qui</strong>, solo per tipo quando non spetta a te leggerlo.",
       "Nelle app per telefono queste conversazioni sono elencate insieme alle tue chat, dalla più recente, e la scheda <strong>Trigger</strong> è riservata a proprietari e amministratori."
     ]
   },
@@ -142,9 +142,9 @@
       "La scheda va al proprietario dell’agente se l’agente è privato, e alla persona che ha avviato il lavoro se è condiviso, purché possa aprire il progetto. Il lavoro che un agente condiviso prende da sé non riceve una scheda: resta nel canale del progetto e sul ticket.",
       "Sotto la scheda, l’agente avvisa quando ha fatto una domanda sul ticket, quando il lavoro è bloccato finché una persona non lo guarda e quando il lavoro finisce o si ferma. I suoi passaggi restano nel thread di lavoro del ticket.",
       "Per rispondere, scrivi un solo messaggio sotto la scheda. Se è destinato al lavoro sul ticket, l’agente lo inoltra parola per parola nel thread di lavoro del ticket, dove lo leggono le persone che possono aprire quel thread. Gli allegati non vengono inoltrati: aggiungi i file sul ticket.",
-      "Ti serve il permesso di modificare la bacheca del ticket. Se hai scritto più messaggi, l’agente chiede quale inoltrare. Se il lavoro è terminato o l’agente non può inoltrare la tua risposta, scrivila sul ticket. Un programma collegato tramite MCP che pubblica a tuo nome non può inoltrare una risposta.",
+      "Ti serve il permesso di modificare la bacheca del ticket. Se hai inviato più messaggi, l’agente può chiederti di ripetere la risposta in un solo messaggio o di scriverla sul ticket. Se il lavoro è terminato o l’agente non può inoltrare la tua risposta, scrivila sul ticket. Un programma collegato tramite MCP che pubblica a tuo nome non può inoltrare una risposta.",
       "Per non ricevere più le novità di un ticket nella tua conversazione, elimina la sua scheda nell’app web. Il lavoro in sé continua.",
-      "Se un ticket passa a un progetto che non puoi aprire, il suo titolo non viene più mostrato. Viene pubblicata solo la fine del lavoro, come ticket passato a un altro progetto.",
+      "Se un ticket passa a un progetto che non puoi aprire, il suo titolo non viene più mostrato. Viene pubblicata solo la fine del lavoro, come «un ticket spostato in un altro progetto».",
       "Una conversazione di progetto ha la scheda <strong>Ticket</strong> con il lavoro dell’agente su quel progetto. È nell’app web; le app per telefono non la hanno ancora.",
       "Dopo che hai spostato gli aggiornamenti di un progetto, il lavoro già in corso riceve una nuova scheda nella nuova conversazione con la sua prossima novità."
     ]
@@ -154,7 +154,7 @@
     "items": [
       "Solo le conversazioni con un agente in cui c’è una sola persona sono organizzate così. Canali e conversazioni di gruppo funzionano come prima.",
       "I messaggi già pubblicati restano dove sono.",
-      "Una routine che pubblica già in una delle tue chat continua a pubblicare lì finché non la sposti. Quella chat ora compare in <strong>In corso</strong>.",
+      "Una routine che pubblica già in una delle tue chat continua a pubblicare lì finché non la sposti. Quella chat ora compare in <strong>In corso</strong>, a meno che non sia la conversazione principale dell’agente.",
       "Una routine ricorrente che prima pubblicava nella conversazione principale dell’agente ora pubblica in una conversazione dedicata in <strong>In corso</strong>. Ciò che ha già pubblicato resta dov’era.",
       "Il lavoro su un ticket che ha già una scheda <strong>Lavoro avviato</strong> continua a pubblicare le sue novità sotto quella scheda."
     ]
@@ -282,11 +282,11 @@
   "words": {
     "title": "Il significato dei termini",
     "items": [
-      "<strong>In esecuzione</strong> — l’agente sta lavorando ora.",
+      "<strong>In corso</strong> — l’agente sta lavorando ora.",
       "<strong>In coda</strong> — partirà appena possibile.",
       "<strong>In attesa di approvazione</strong> — ha pubblicato una scheda e attende una persona.",
       "<strong>Richiede una risposta</strong> — ti ha fatto una domanda.",
-      "<strong>Completata</strong>, <strong>Non riuscita</strong>, <strong>Annullata</strong> — come si è conclusa l’ultima esecuzione."
+      "<strong>Completato</strong>, <strong>Non riuscito</strong>, <strong>Annullato</strong> — come si è conclusa l’ultima esecuzione."
     ]
   },
   "good": {

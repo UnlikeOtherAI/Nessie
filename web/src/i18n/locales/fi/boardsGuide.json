@@ -219,7 +219,7 @@
   "startedWork": {
     "title": "Kun agentti aloittaa tikettisi parissa",
     "text": [
-      "Kun annat tiketin agentille tai siirrät sen sarakkeeseen, joka käynnistää sen työn, projektin keskusteluun <strong>Käynnissä</strong>-osiossa ilmestyy <strong>Työ aloitettu</strong> -kortti: omiin keskusteluihisi jaetun agentin kanssa tai omistajan keskusteluun yksityisellä agentilla."
+      "Kun annat tiketin agentille tai siirrät sen sarakkeeseen, joka käynnistää sen työn, <strong>Käynnissä</strong>-osiossa olevaan projektin keskusteluun ilmestyy <strong>Työ aloitettu</strong> -kortti: omiin keskusteluihisi jaetun agentin kanssa tai omistajan keskusteluun yksityisellä agentilla."
     ],
     "items": [
       "Kortti näyttää tiketin, työn tilan ja <strong>Avaa työketju</strong> -painikkeen, johon agentti kirjoittaa edistymisensä. Avaa tiketti valitsemalla se.",

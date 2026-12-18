@@ -17,7 +17,7 @@
       "Mobilās lietotnes apakšējā navigācijas joslā pieskarieties <strong>Vairāk</strong>. Kamēr izvēlne ir atvērta, plusa poga ir paslēpta.",
       "<strong>Personīgais asistents</strong> kreisajā izvēlnē ir jūsu pašu asistenta saruna. Palūdziet asistentam atrast cilvēku pašreizējā komandas dalībnieku sarakstā.",
       "Katram aģentam, ar kuru runājat, sarunas atrodas zem tā nosaukuma izvēlnē. <strong>Jauna saruna</strong> sāk citu.",
-      "Jūsu pašu sarunu ar aģentu sarakstā <strong>Notiekošie</strong> ir virs <strong>Tērzēšanas</strong>. Tur ir sarunas, kurās raksta rutīnas un darbs pie uzdevumiem.",
+      "Jūsu pašu sarunu ar aģentu sarakstā <strong>Notiekošie</strong> ir virs <strong>Tērzēšanas</strong>. Tur ir sarunas, kurās raksta rutīnas un darbs pie uzdevumiem. Aģenta galvenā saruna ir tā, kurai ir aģenta vārds.",
       "Aģenta lapā — <strong>Atvērt sarunu</strong>.",
       "Kanālā ierakstiet <strong>@</strong> un aģenta nosaukumu.",
       "Lai piezvanītu aģentam, atlasītajā komandā atveriet sarunu ar to un nospiediet zvanīšanas pogu. Lai saglabātu sarunas atšifrējumu, jums ir vajadzīga atļauja rakstīt šajā sarunā.",
@@ -107,16 +107,16 @@
   },
   "ongoing": {
     "title": "Jaunumi, kas turpina nākt",
-    "intro": "Kad sarunā esat tikai jūs un aģents, viss, kas pats atkal un atkal ziņo, saņem savu sarunu sadaļā <strong>Notiekošie</strong>. Tā jaunumi paliek kopā, un jūsu tērzēšanas paliek brīvas tam, ko jūs jautājat.",
+    "intro": "Kad esat tikai jūs un aģents, viss, kas pats atkal un atkal ziņo, saņem savu sarunu sadaļā <strong>Notiekošie</strong>. Jaunumi paliek kopā, un jūsu tērzēšanas paliek brīvas tam, ko jūs jautājat.",
     "items": [
       "Rutīna savu sarunu saņem, kad to iestata: atkārtots grafiks, intervāls, notikums, webhook vai e-pasta trigeris, kas raksta jums. Katrs tās publicētais jaunums nonāk tur.",
-      "Dažas rutīnas darbojas kā iepriekš: webhook, kas iestatīts uz <strong>Neuzticama ievade</strong>, notikums, kas katram komentāram, uzdevumam vai citam objektam atver savu pavedienu, un grafiks, kas raksta tikai tad, kad tā sarunā ir kaut kas jauns.",
+      "Dažas rutīnas darbojas kā iepriekš: webhook, kas iestatīts uz <strong>Neuzticama ievade</strong>, notikums, kas katram ierakstam, uzdevumam vai citam objektam atver savu pavedienu, un grafiks, kas raksta tikai tad, kad tā sarunā ir kaut kas jauns.",
       "Saruna parādās sadaļā <strong>Notiekošie</strong>, tiklīdz rutīna pirmo reizi kaut ko pasaka. Izpilde, kas neko nepublicē, to nepievieno un nepaceļ augstāk.",
       "<strong>Notiekošie</strong> rāda piecas nesen aktīvākās sarunas, katru ar zīmi par to, kas tajā raksta, un patur redzamu to, kuru esat atvēris. <strong>Rādīt vairāk</strong> parāda vecākās.",
       "Ja rutīnu iestatāt paši, saruna nes tās nosaukumu. Citādi, arī e-pasta trigeriem, tā nosaukta pēc jaunumu veida, piemēram, <strong>Plānotie jaunumi</strong>. Varat to pārdēvēt.",
-      "Sakiet „raksti šeit“, lai rutīna paliktu tērzēšanā, kurā to lūdzat. Tad šī tērzēšana ir redzama sadaļā <strong>Notiekošie</strong>. Vienreizējs atgādinājums atgriežas tērzēšanā, kurā to lūdzat.",
+      "Sakiet „raksti šeit“, lai rutīna paliktu tērzēšanā, kurā to lūdzat; tad šī tērzēšana ir redzama sadaļā <strong>Notiekošie</strong>. Ja to lūdzat aģenta galvenajā sarunā, rutīna paliek tur. Vienreizējs atgādinājums atgriežas tērzēšanā, kurā to lūdzat.",
       "Darbplūsmas, sekotie CRM ieraksti un paziņojumi par jaunumu vēstules abonentiem darbojas tāpat: viena saruna katrai darbplūsmai, viena visiem sekotajiem ierakstiem un viena jaunumu vēstules abonentiem.",
-      "Atveriet jebkuru sarunu ar aģentu, izņemot tā galveno sarunu, un izvēlieties <strong>Trigeri</strong>, lai redzētu, kas tajā raksta. Savā Personīgajā asistentā varat mainīt savus trigerus. Pie citiem aģentiem, ja neesat īpašnieks vai administrators, pašu iestatītos trigerus varat lasīt, bet ne mainīt. Viss pārējais, kas tur raksta, ir sadaļā <strong>Šeit raksta arī</strong>, tikai pēc veida, ja jums to nav atļauts lasīt.",
+      "Atveriet jebkuru sarunu ar aģentu, izņemot tā galveno sarunu, un izvēlieties <strong>Trigeri</strong>, lai redzētu, kas tajā raksta. Pašu iestatītos trigerus varat lasīt; šajā cilnē tos mainīt var tikai organizācijas īpašnieks vai administrators. Lai mainītu vai apturētu kādu no saviem trigeriem, palūdziet to aģentam. Viss pārējais, kas tur raksta, ir sadaļā <strong>Šeit raksta arī</strong>, tikai pēc veida, ja jums to nav atļauts lasīt.",
       "Tālruņa lietotnēs šīs sarunas ir sarakstā kopā ar jūsu tērzēšanām, jaunākās pirmās, bet cilne <strong>Trigeri</strong> ir paredzēta tikai īpašniekiem un administratoriem."
     ]
   },
@@ -142,7 +142,7 @@
       "Kartīte nonāk pie īpašnieka, ja aģents ir privāts, un pie personas, kas darbu sāka, ja aģents ir koplietots, ja tā var atvērt projektu. Darbs, ko koplietots aģents uzņemas pats, kartīti nesaņem: tas paliek projekta kanālā un pie uzdevuma.",
       "Zem kartītes aģents paziņo, kad uzdevumā ir uzdevis jautājumu, kad darbs ir iestrēdzis, līdz cilvēks to apskata, un kad darbs beidzas vai apstājas. Tā soļi paliek uzdevuma darba pavedienā.",
       "Lai atbildētu, uzrakstiet vienu ziņu zem kartītes. Ja tā ir domāta darbam pie uzdevuma, aģents to pārsūta burtiski uz uzdevuma darba pavedienu, kur to lasa cilvēki, kas var atvērt šo pavedienu. Pielikumi netiek pārnesti: pievienojiet failus uzdevumam.",
-      "Jums ir vajadzīga atļauja rediģēt uzdevuma dēli. Ja uzrakstījāt vairākas ziņas, aģents jautā, kuru pārsūtīt. Ja darbs ir beidzies vai aģents nevar pārsūtīt jūsu atbildi, uzrakstiet to pie uzdevuma. Programma, kas savienota caur MCP un raksta jūsu vārdā, nevar pārsūtīt atbildi.",
+      "Jums ir vajadzīga atļauja rediģēt uzdevuma dēli. Ja nosūtījāt vairākas ziņas, aģents var palūgt atkārtot atbildi vienā ziņā vai uzrakstīt to pie uzdevuma. Ja darbs ir beidzies vai aģents nevar pārsūtīt jūsu atbildi, uzrakstiet to pie uzdevuma. Programma, kas savienota caur MCP un raksta jūsu vārdā, nevar pārsūtīt atbildi.",
       "Lai uzdevuma jaunumi vairs nenāktu jūsu sarunā, izdzēsiet tā kartīti tīmekļa lietotnē. Pats darbs turpinās.",
       "Ja uzdevums pāriet uz projektu, ko nevarat atvērt, tā nosaukums vairs netiek rādīts. Tiek publicētas tikai darba beigas, kā uzdevums, kas pārvietots uz citu projektu.",
       "Projekta sarunai ir cilne <strong>Uzdevumi</strong> ar aģenta darbu šajā projektā. Tā ir tīmekļa lietotnē; tālruņa lietotnēm tās vēl nav.",
@@ -154,7 +154,7 @@
     "items": [
       "Šādi tiek kārtotas tikai sarunas ar aģentu, kurās ir viens cilvēks. Kanāli un grupu sarunas darbojas tāpat kā iepriekš.",
       "Jau publicētās ziņas paliek savā vietā.",
-      "Rutīna, kas jau raksta kādā no jūsu tērzēšanām, turpina tur rakstīt, līdz jūs to pārvietojat. Šī tērzēšana tagad ir sadaļā <strong>Notiekošie</strong>.",
+      "Rutīna, kas jau raksta kādā no jūsu tērzēšanām, turpina tur rakstīt, līdz jūs to pārvietojat. Šī tērzēšana tagad ir sadaļā <strong>Notiekošie</strong>, ja vien tā nav aģenta galvenā saruna.",
       "Atkārtota rutīna, kas agrāk rakstīja aģenta galvenajā sarunā, tagad raksta savā sarunā sadaļā <strong>Notiekošie</strong>. Tas, ko tā jau ir publicējusi, paliek, kur bija.",
       "Darbs pie uzdevuma, kuram jau ir kartīte <strong>Darbs sākts</strong>, turpina publicēt jaunumus zem šīs kartītes."
     ]

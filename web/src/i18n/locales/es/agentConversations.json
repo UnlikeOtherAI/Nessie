@@ -17,7 +17,7 @@
       "En la aplicación móvil, toca <strong>Más</strong> en la barra de navegación inferior. El botón más queda oculto mientras el menú está abierto.",
       "<strong>Asistente personal</strong> en el menú de la izquierda es la conversación con tu propio asistente. Pide a tu asistente que busque a alguien en la lista actual de miembros del equipo.",
       "Cada agente con el que hablas tiene sus conversaciones bajo su nombre en el menú. <strong>Nueva conversación</strong> inicia otra.",
-      "En tu propia lista de conversaciones con un agente, <strong>En curso</strong> está encima de <strong>Chats</strong>. Reúne las conversaciones en las que publican las rutinas y el trabajo en tickets.",
+      "En tu propia lista de conversaciones con un agente, <strong>En curso</strong> está encima de <strong>Chats</strong>. Reúne las conversaciones en las que publican las rutinas y el trabajo en tickets. La conversación principal del agente es la que lleva su nombre.",
       "En la página de un agente, <strong>Abrir conversación</strong>.",
       "En un canal, escribe <strong>@</strong> y el nombre del agente.",
       "Para llamar a un agente, abre su conversación en el equipo seleccionado y pulsa el botón de llamada. Para guardar la transcripción necesitas permiso para publicar en esa conversación.",
@@ -110,13 +110,13 @@
     "intro": "Cuando solo hablas tú con un agente, todo lo que sigue informando por su cuenta tiene una conversación propia en <strong>En curso</strong>. Sus actualizaciones quedan juntas y tus chats quedan libres para lo que preguntes.",
     "items": [
       "Una rutina recibe su conversación al configurarse: una programación que se repite, un intervalo, un evento, un webhook o un activador de correo electrónico que te informa a ti. Cada actualización que publica va ahí.",
-      "Algunas rutinas siguen funcionando como antes: un webhook configurado como <strong>Entrada no fiable</strong>, un evento que abre un hilo para cada comentario, ticket u otro asunto, y una programación que solo publica cuando su conversación tiene algo nuevo.",
+      "Algunas rutinas siguen funcionando como antes: un webhook configurado como <strong>Entrada no fiable</strong>, un evento que abre un hilo para cada publicación, ticket u otro asunto, y una programación que solo publica cuando su conversación tiene algo nuevo.",
       "La conversación aparece en <strong>En curso</strong> en cuanto la rutina dice algo por primera vez. Una ejecución que no publica nada no la añade ni la sube.",
       "<strong>En curso</strong> muestra las cinco conversaciones con actividad más reciente, cada una con una marca de lo que publica en ella, y mantiene a la vista la que tienes abierta. <strong>Mostrar más</strong> muestra las anteriores.",
       "Si configuraste tú la rutina, la conversación lleva su nombre. Si no, y en los activadores de correo electrónico, se nombra por el tipo de actualizaciones, como <strong>Actualizaciones programadas</strong>. Puedes cambiarle el nombre.",
-      "Di «publícalo aquí» para que una rutina se quede en el chat donde la pediste. Ese chat pasa entonces a aparecer en <strong>En curso</strong>. Un recordatorio único vuelve al chat donde lo pediste.",
+      "Di «publícalo aquí» para que una rutina se quede en el chat donde la pediste; ese chat pasa entonces a aparecer en <strong>En curso</strong>. Si lo pides en la conversación principal del agente, la rutina se queda ahí. Un recordatorio único vuelve al chat donde lo pediste.",
       "Los flujos de trabajo, los registros de CRM seguidos y los avisos de suscriptores del boletín funcionan igual: una conversación por flujo de trabajo, una para todos tus registros seguidos y una para los suscriptores del boletín.",
-      "Abre cualquier conversación con el agente que no sea su conversación principal y elige <strong>Activadores</strong> para ver qué publica en ella. En tu Asistente personal puedes cambiar tus propios activadores. Con otros agentes, salvo que seas propietario o administrador, puedes leer los activadores que configuraste tú, pero no cambiarlos. Todo lo demás que publica ahí aparece en <strong>También publica aquí</strong>, solo por su tipo cuando no te corresponde leerlo.",
+      "Abre cualquier conversación con el agente que no sea su conversación principal y elige <strong>Activadores</strong> para ver qué publica en ella. Puedes leer los activadores que configuraste; solo un propietario o administrador de la organización puede cambiarlos en esa pestaña. Para cambiar o detener uno de los tuyos, pídeselo al agente. Todo lo demás que publica ahí aparece en <strong>También publica aquí</strong>, solo por su tipo cuando no te corresponde leerlo.",
       "En las aplicaciones para teléfono, estas conversaciones aparecen junto a tus chats, primero las más recientes, y la pestaña <strong>Activadores</strong> es solo para propietarios y administradores."
     ]
   },
@@ -142,9 +142,9 @@
       "La tarjeta va al propietario del agente si el agente es privado, y a la persona que inició el trabajo si es compartido, siempre que pueda abrir el proyecto. El trabajo que un agente compartido retoma por su cuenta no recibe tarjeta: se queda en el canal del proyecto y en el ticket.",
       "Bajo la tarjeta, el agente avisa cuando ha hecho una pregunta en el ticket, cuando el trabajo está atascado hasta que lo revise una persona y cuando el trabajo termina o se detiene. Sus pasos quedan en el hilo de trabajo del ticket.",
       "Para responder, escribe un solo mensaje bajo la tarjeta. Si es para el trabajo del ticket, el agente lo transmite tal cual al hilo de trabajo del ticket, donde lo leen las personas que pueden abrir ese hilo. Los adjuntos no se transmiten: añade los archivos en el ticket.",
-      "Necesitas permiso para editar el tablero del ticket. Si escribiste varios mensajes, el agente pregunta cuál transmitir. Si el trabajo ya terminó o el agente no puede transmitir tu respuesta, escríbela en el ticket. Un programa conectado por MCP que publica en tu nombre no puede transmitir una respuesta.",
+      "Necesitas permiso para editar el tablero del ticket. Si enviaste varios mensajes, puede que el agente te pida repetir la respuesta en un solo mensaje o escribirla en el ticket. Si el trabajo ya terminó o el agente no puede transmitir tu respuesta, escríbela en el ticket. Un programa conectado por MCP que publica en tu nombre no puede transmitir una respuesta.",
       "Para dejar de recibir las novedades de un ticket en tu conversación, elimina su tarjeta en la aplicación web. El trabajo en sí continúa.",
-      "Si un ticket pasa a un proyecto que no puedes abrir, su título deja de mostrarse. Solo se publica el final del trabajo, como un ticket que pasó a otro proyecto.",
+      "Si un ticket pasa a un proyecto que no puedes abrir, su título deja de mostrarse. Solo se publica el final del trabajo, como «un ticket que se movió a otro proyecto».",
       "Una conversación de proyecto tiene la pestaña <strong>Tickets</strong> con el trabajo del agente en ese proyecto. Está en la aplicación web; las aplicaciones para teléfono aún no la tienen.",
       "Después de mover las actualizaciones de un proyecto, el trabajo que ya está en marcha recibe una tarjeta nueva en la conversación nueva con su siguiente novedad."
     ]
@@ -154,7 +154,7 @@
     "items": [
       "Solo se organizan así las conversaciones con un agente en las que hay una sola persona. Los canales y las conversaciones de grupo funcionan como antes.",
       "Los mensajes ya publicados se quedan donde están.",
-      "Una rutina que ya publica en uno de tus chats sigue publicando ahí hasta que la muevas. Ese chat aparece ahora en <strong>En curso</strong>.",
+      "Una rutina que ya publica en uno de tus chats sigue publicando ahí hasta que la muevas. Ese chat aparece ahora en <strong>En curso</strong>, salvo que sea la conversación principal del agente.",
       "Una rutina que se repite y antes publicaba en la conversación principal del agente ahora publica en una conversación propia en <strong>En curso</strong>. Lo que ya publicó se queda donde estaba.",
       "El trabajo en tickets que ya tiene una tarjeta <strong>Trabajo iniciado</strong> sigue publicando sus novedades bajo esa tarjeta."
     ]
@@ -282,7 +282,7 @@
   "words": {
     "title": "Qué significan las palabras",
     "items": [
-      "<strong>En ejecución</strong> — el agente está trabajando ahora.",
+      "<strong>En curso</strong> — el agente está trabajando ahora.",
       "<strong>En cola</strong> — empezará en cuanto pueda.",
       "<strong>Esperando aprobación</strong> — ha publicado una tarjeta y espera a una persona.",
       "<strong>Necesita respuesta</strong> — te ha hecho una pregunta.",
@@ -296,7 +296,7 @@
       "Los agentes responden con la extensión que daría un compañero. Si pides más detalle, lo dan.",
       "Si no se puede iniciar una conversación, tu mensaje se queda en el cuadro y el motivo aparece encima, para que no se pierda nada de lo que escribiste.",
       "Una vez que tienes una conversación con un agente, su página de inicio muestra <strong>Empezar con la última conversación</strong> en la esquina inferior. Con esa opción activada, elegir el agente en el menú abre tu última conversación en lugar de la página de inicio. Elige otra vez el agente desde dentro de esa conversación para volver a la página de inicio, donde puedes desactivarla.",
-      "Un agente puede programar trabajo para más adelante si se lo pides; consulta <automations>disparadores y automatizaciones</automations>.",
+      "Un agente puede programar trabajo para más adelante si se lo pides; consulta <automations>activadores y automatizaciones</automations>.",
       "Para leer o cambiar las instrucciones, herramientas y modelo de un agente, pulsa <strong>Abrir la página del agente</strong> en la barra de título de tu conversación con él; consulta <agents>agentes</agents>.",
       "Una conversación que funciona con IA local solo puede responder mientras el modelo local esté disponible. Si no responde, compruebe que el modelo se está ejecutando o inténtelo más tarde; consulte <localModels>los modelos locales</localModels>."
     ]

@@ -219,7 +219,7 @@
   "startedWork": {
     "title": "Quan un agent comença amb el teu tiquet",
     "text": [
-      "Quan assignes un tiquet a un agent, o el mous a una columna que inicia la seva feina, apareix una targeta <strong>Feina iniciada</strong> a la conversa d’aquell projecte a <strong>En curs</strong>: a les teves converses amb un agent compartit, o a les del propietari amb un agent privat."
+      "Quan assignes un tiquet a un agent, o el mous a una columna que inicia la seva feina, apareix una targeta <strong>Feina iniciada</strong> a la conversa d’aquell projecte, dins de <strong>En curs</strong>: a les teves converses amb un agent compartit, o a les del propietari amb un agent privat."
     ],
     "items": [
       "La targeta mostra el tiquet, l’estat de la feina i <strong>Obre el fil de feina</strong>, on l’agent publica el seu progrés. Selecciona el tiquet per obrir-lo.",

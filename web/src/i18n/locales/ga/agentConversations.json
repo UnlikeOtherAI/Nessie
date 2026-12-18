@@ -17,7 +17,7 @@
       "San aip mhóibíleach, tapáil <strong>Tuilleadh</strong> ar an mbarra nascleanúna ag bun an scáileáin. Bíonn an cnaipe móide i bhfolach fad a bhíonn an roghchlár ar oscailt.",
       "<strong>Cúntóir Pearsanta</strong> sa roghchlár ar thaobh na láimhe clé is comhrá do do chúntóra féin é. Iarr ar do chúntóir duine a aimsiú ar liosta reatha bhaill na foirne.",
       "Tá a chomhráite ag gach gníomhaire a labhraíonn tú leis faoina ainm sa roghchlár. Tosaíonn <strong>Comhrá nua</strong> ceann eile.",
-      "I do liosta féin de chomhráite le gníomhaire, tá <strong>Ar siúl</strong> os cionn <strong>Comhráite</strong>. Tá na comhráite ann a bpostálann gnáthaimh agus obair ar thicéid iontu.",
+      "I do liosta féin de chomhráite le gníomhaire, tá <strong>Ar siúl</strong> os cionn <strong>Comhráite</strong>. Tá na comhráite ann a bpostálann gnáthaimh agus obair ar thicéid iontu. Is é príomhchomhrá an ghníomhaire an ceann a bhfuil ainm an ghníomhaire air.",
       "Ar leathanach gníomhaire, <strong>Oscail comhrá</strong>.",
       "I gcainéal, clóscríobh <strong>@</strong> agus ainm an ghníomhaire.",
       "Chun glaoch a chur ar ghníomhaire, oscail a chomhrá san fhoireann roghnaithe agus brúigh an cnaipe glao. Chun an tras-scríbhinn a shábháil, ní mór cead a bheith agat teachtaireachtaí a sheoladh sa chomhrá sin.",
@@ -107,16 +107,16 @@
   },
   "ongoing": {
     "title": "Nuashonruithe a choinníonn ag teacht",
-    "intro": "I do chomhrá le gníomhaire nach bhfuil ann ach tú féin, faigheann gach rud a thuairiscíonn as a stuaim féin arís agus arís eile a chomhrá féin faoi <strong>Ar siúl</strong>. Fanann a nuashonruithe le chéile, agus fanann do chomhráite saor do na rudaí a fhiafraíonn tú.",
+    "intro": "Nuair nach bhfuil ann ach tú féin agus gníomhaire, faigheann gach rud a thuairiscíonn as a stuaim féin arís agus arís eile a chomhrá féin faoi <strong>Ar siúl</strong>. Fanann a nuashonruithe le chéile, agus fanann do chomhráite saor do na rudaí a fhiafraíonn tú.",
     "items": [
       "Faigheann gnáthamh a chomhrá nuair a shocraítear é: sceideal athfhillteach, eatramh, imeacht, webhook nó spreagadh ríomhphoist a phostálann chugat. Téann gach nuashonrú a phostálann sé ansin.",
-      "Leanann roinnt gnáthaimh ag obair mar a d’oibrigh siad riamh: webhook atá socraithe ar <strong>Ionchur neamhiontaofa</strong>, imeacht a osclaíonn snáithe do gach tuairim, ticéad nó ábhar eile, agus sceideal nach bpostálann ach nuair a bhíonn rud nua ina chomhrá.",
+      "Leanann roinnt gnáthaimh ag obair mar a d’oibrigh siad riamh: webhook atá socraithe ar <strong>Ionchur neamhiontaofa</strong>, imeacht a osclaíonn snáithe do gach postáil, ticéad nó ábhar eile, agus sceideal nach bpostálann ach nuair a bhíonn rud nua ina chomhrá.",
       "Feictear an comhrá faoi <strong>Ar siúl</strong> a luaithe a deir an gnáthamh rud éigin den chéad uair. Rith nach bpostálann faic, ní chuireann sé leis an liosta é agus ní bhogann sé suas é.",
       "Taispeánann <strong>Ar siúl</strong> na cúig chomhrá is gníomhaí le déanaí, gach ceann le marc don rud a phostálann ann, agus coinníonn sé an comhrá atá oscailte agat le feiceáil. Taispeánann <strong>Taispeáin tuilleadh</strong> cinn níos sine.",
       "Má shocraigh tú féin an gnáthamh, tá a ainm ar an gcomhrá. Murar shocraigh, agus i gcás spreagthaí ríomhphoist, tá sé ainmnithe as cineál na nuashonruithe, mar shampla <strong>Nuashonruithe sceidealaithe</strong>. Is féidir leat é a athainmniú.",
-      "Abair “postáil anseo é” chun gnáthamh a choinneáil sa chomhrá inar iarr tú é. Bíonn an comhrá sin liostaithe faoi <strong>Ar siúl</strong> ansin. Tagann meabhrúchán aon uaire ar ais chuig an gcomhrá inar iarr tú é.",
+      "Abair “postáil anseo é” chun gnáthamh a choinneáil sa chomhrá inar iarr tú é; bíonn an comhrá sin liostaithe faoi <strong>Ar siúl</strong> ansin. Má iarrann tú é i bpríomhchomhrá an ghníomhaire, fanann an gnáthamh ansin. Tagann meabhrúchán aon uaire ar ais chuig an gcomhrá inar iarr tú é.",
       "Oibríonn sreafaí oibre, taifid CRM a leanann tú agus foláirimh faoi shíntiúsóirí nuachtlitreach ar an mbealach céanna: comhrá amháin do gach sreabhadh oibre, ceann amháin do na taifid go léir a leanann tú agus ceann amháin do shíntiúsóirí nuachtlitreach.",
-      "Oscail aon chomhrá leis an ngníomhaire seachas a phríomhchomhrá agus roghnaigh <strong>Spreagthaí</strong> chun a fheiceáil cad a phostálann ann. Ar do Chúntóir Pearsanta, is féidir leat do spreagthaí féin a athrú. Le gníomhairí eile, is féidir leat na spreagthaí a shocraigh tú féin a léamh ach ní féidir iad a athrú, mura úinéir nó riarthóir thú. Tá gach rud eile a phostálann ann liostaithe faoi <strong>Postálann siad anseo freisin</strong>, de réir a chineáil amháin mura bhfuil cead agat é a léamh.",
+      "Oscail aon chomhrá leis an ngníomhaire seachas a phríomhchomhrá agus roghnaigh <strong>Spreagthaí</strong> chun a fheiceáil cad a phostálann ann. Is féidir leat na spreagthaí a shocraigh tú féin a léamh; ní féidir ach le húinéir eagraíochta nó le riarthóir iad a athrú ar an gcluaisín sin. Chun ceann de do chuid féin a athrú nó a stopadh, iarr ar an ngníomhaire é. Tá gach rud eile a phostálann ann liostaithe faoi <strong>Postálann siad anseo freisin</strong>, de réir a chineáil amháin mura bhfuil cead agat é a léamh.",
       "Sna haipeanna fóin, liostaítear na comhráite seo le do chomhráite, an ceann is nuaí ar dtús, agus tá an cluaisín <strong>Spreagthaí</strong> d’úinéirí agus de riarthóirí."
     ]
   },
@@ -142,7 +142,7 @@
       "Le gníomhaire príobháideach, téann an cárta chuig an úinéir, agus le gníomhaire comhroinnte chuig an duine a thosaigh an obair, fad is atá sé in ann an tionscadal a oscailt. Ní fhaigheann obair a thógann gníomhaire comhroinnte air féin cárta: fanann sí i gcainéal an tionscadail agus ar an ticéad.",
       "Faoin gcárta, insíonn an gníomhaire nuair a chuir sé ceist ar an ticéad, nuair atá an obair sáinnithe go dtí go bhféachann duine uirthi, agus nuair a chríochnaíonn nó a stopann an obair. Fanann a chéimeanna i snáithe oibre an ticéid.",
       "Chun freagra a thabhairt, scríobh teachtaireacht amháin faoin gcárta. Má tá sé dírithe ar obair an ticéid, cuireann an gníomhaire ar aghaidh focal ar fhocal é chuig snáithe oibre an ticéid, áit a léann daoine atá in ann an snáithe sin a oscailt é. Ní iompraítear ceangaltáin: cuir comhaid leis an ticéad.",
-      "Teastaíonn cead uait chun clár an ticéid a chur in eagar. Má scríobh tú roinnt teachtaireachtaí, fiafraíonn an gníomhaire cé acu ba cheart a chur ar aghaidh. Má tá an obair críochnaithe nó mura bhfuil an gníomhaire in ann do fhreagra a chur ar aghaidh, scríobh ar an ticéad é. Ní féidir le ríomhchlár atá ceangailte trí MCP agus a phostálann i d’ainm freagra a chur ar aghaidh.",
+      "Teastaíonn cead uait chun clár an ticéid a chur in eagar. Má sheol tú roinnt teachtaireachtaí, féadfaidh an gníomhaire iarraidh ort an freagra a thabhairt arís in aon teachtaireacht amháin nó é a scríobh ar an ticéad. Má tá an obair críochnaithe nó mura bhfuil an gníomhaire in ann do fhreagra a chur ar aghaidh, scríobh ar an ticéad é. Ní féidir le ríomhchlár atá ceangailte trí MCP agus a phostálann i d’ainm freagra a chur ar aghaidh.",
       "Chun stop a chur le nuacht ticéid i do chomhrá, scrios a chárta san aip ghréasáin. Leanann an obair féin ar aghaidh.",
       "Má bhogtar ticéad chuig tionscadal nach féidir leat a oscailt, ní thaispeántar a theideal a thuilleadh. Ní phostáiltear ach deireadh na hoibre, mar thicéad a bogadh chuig tionscadal eile.",
       "Tá cluaisín <strong>Ticéid</strong> ag comhrá tionscadail le hobair an ghníomhaire ar an tionscadal sin. Tá sé san aip ghréasáin; níl sé ag na haipeanna fóin fós.",
@@ -154,7 +154,7 @@
     "items": [
       "Ní eagraítear ar an mbealach seo ach comhráite le gníomhaire nach bhfuil ach duine amháin iontu. Oibríonn cainéil agus comhráite grúpa mar a d’oibrigh riamh.",
       "Fanann teachtaireachtaí atá postáilte cheana san áit a bhfuil siad.",
-      "Leanann gnáthamh a phostálann cheana i gceann de do chomhráite ag postáil ansin go dtí go mbogann tú é. Tá an comhrá sin liostaithe anois faoi <strong>Ar siúl</strong>.",
+      "Leanann gnáthamh a phostálann cheana i gceann de do chomhráite ag postáil ansin go dtí go mbogann tú é. Tá an comhrá sin liostaithe anois faoi <strong>Ar siúl</strong>, mura é príomhchomhrá an ghníomhaire é.",
       "Gnáthamh athfhillteach a phostáil roimhe seo i bpríomhchomhrá an ghníomhaire, postálann sé anois ina chomhrá féin faoi <strong>Ar siúl</strong>. Fanann an méid atá postáilte cheana san áit a raibh sé.",
       "Leanann obair ar thicéad a bhfuil cárta <strong>Obair thosaithe</strong> aige cheana ag postáil a nuachta faoin gcárta sin."
     ]

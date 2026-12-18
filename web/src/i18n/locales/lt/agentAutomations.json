@@ -6,8 +6,8 @@
       "<strong>Paklauskite pokalbyje.</strong> Pasakykite agentui, ką daryti ir kada — „kiekvieną pirmadienį 8:00 apibendrink praėjusios savaitės užduotis“ — ir jis pats įrašys tvarkaraštį.",
       "Agento puslapis → <strong>Paleidikliai</strong>: viskas, kas pažadina šį agentą; vienkartiniai tvarkaraščiai, kurie jau įvykdyti, rodomi skiltyje <strong>Atlikta</strong>. <strong>Paprašyti … naujo tvarkaraščio</strong> atveria jūsų pokalbį su agentu, kuris pats gali nustatyti tvarkaraštį; <strong>Pridėti paleidiklį pačiam</strong> atveria formą bet kokiam paleidikliui.",
       "<strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Tvarkaraščiai ir paleidikliai</strong> — paleidikliai, prie kurių turite prieigą, su filtrais pagal agentą, projektą, tipą ir būseną.",
-      "Jūsų <strong>Asmeninio asistento</strong> pokalbis → <strong>Paleidikliai</strong>: paleidikliai, kuriuos nustatėte savo asistentui. Juos mato tik jūs.",
-      "Kai pokalbyje esate tik jūs ir agentas, atidarykite bet kurį pokalbį, išskyrus jo pagrindinį pokalbį, ir pasirinkite <strong>Paleidikliai</strong>, kad pamatytumėte ten rašančius paleidiklius. Visa kita, kas ten rašo, nurodyta skiltyje <strong>Čia taip pat rašo</strong>.",
+      "Pokalbis su jūsų <strong>Asmeniniu asistentu</strong>, išskyrus pagrindinį → <strong>Paleidikliai</strong>: paleidikliai, kuriuos nustatėte savo asistentui. Juos mato tik jūs.",
+      "Kai esate tik jūs ir agentas, atidarykite bet kurį pokalbį, išskyrus agento pagrindinį pokalbį, ir pasirinkite <strong>Paleidikliai</strong>, kad pamatytumėte ten rašančius paleidiklius. Visa kita, kas ten rašo, nurodyta skiltyje <strong>Čia taip pat rašo</strong>.",
       "Atidarykite kanale <strong>Išsami informacija</strong> → <strong>Automatizavimas</strong>, kad pamatytumėte, kas nustatyta šiam kanalui.",
       "Projekto lentos stulpelių nustatymuose, dokumentų aplanke ir pašto dėžutės el. pašto nustatymuose siūlomi paleidikliai, kurie čia priklauso: užduoties pokytis, dokumento pokytis ir gauto laiško paleidiklis."
     ]
@@ -16,7 +16,7 @@
     "title": "Prieš pradedant",
     "items": [
       "Paleidiklį bendrai naudojamam agentui nustato ir keičia organizacijos savininkas ar administratorius. Bet kas gali pokalbyje paprašyti agento ką nors suplanuoti sau.",
-      "Agentas turi jau būti tame kanale, į kurį skelbia paleidiklis. Užduočių ir dokumentų paleidikliai skelbia viešame projekto kanale, todėl visi, kas gali matyti darbą, gali perskaityti agento giją apie jį."
+      "Agentas turi jau būti tame kanale, į kurį skelbia paleidiklis. Bendrinamo agento darbas su užduotimis ir dokumentų peržiūros vyksta viešame projekto kanale, todėl visi, kas gali matyti darbą, gali perskaityti agento giją apie jį. Privataus agento darbas su užduotimis lieka jo savininko pokalbyje su juo."
     ]
   },
   "types": {
@@ -50,11 +50,11 @@
     "steps": [
       "Atidarykite agento puslapį → <strong>Paleidikliai</strong> → <strong>Pridėti paleidiklį pačiam</strong>. Jei norite, kad tvarkaraštį nustatytų pats agentas, žr. toliau esantį skyrių <strong>Planuokite iš pokalbio</strong>.",
       "Suteikite jam <strong>Paleidiklio pavadinimą</strong>, pavyzdžiui „Rytinio pristatymo patikra“, ir <strong>Paleidiklio tipe</strong> pasirinkite <strong>Tvarkaraštis</strong>.",
-      "Patikrinkite <strong>Agentą</strong> ir pasirinkite <strong>Kanalą</strong>, į kurį jis skelbia.",
+      "Patikrinkite agento vardą formos viršuje ir pasirinkite <strong>Kanalą</strong>, į kurį jis skelbia.",
       "<strong>Tvarkaraščio režime</strong> pasirinkite <strong>Vienkartinis</strong> ir laiką lauke <strong>Paleisti</strong>, arba <strong>Cron</strong> kartojamam tvarkaraščiui.",
       "Kartojamam tvarkaraščiui pasirinkite vieną iš <strong>Kartojimo</strong> variantų — <strong>Kas valandą</strong>, <strong>Kasdien 9:00</strong>, <strong>Darbo dienomis 9:00</strong>, <strong>Kas savaitę pirmadienį 9:00</strong> arba <strong>Kas mėnesį 1 d. 9:00</strong> — ir patikrinkite <strong>Laiko juostą</strong>. <strong>Išplėstinė</strong> leidžia nustatyti bet kokį kitą laiką. Eilutė po pasirinkimais parodo, kada jis paleidžiamas.",
       "Patikrai, kuri dažniausiai nieko neranda, įjunkite <strong>Tyliuosius paleidimus sujungti į vieną būsenos pranešimą</strong>: paleidimas be naujienų redaguoja paskutinį jo pranešimą vietoj naujo.",
-      "Jei tvarkaraštis kartojasi ir pasirinkote savo pokalbį su agentu, kuriame esate tik jūs, jis ten gauna savo pokalbį, o formoje parašyta <strong>Jo naujienos bus rodomos atskirame pokalbyje.</strong> Atidaryta iš kito nei pagrindinis agento pokalbio skirtuko <strong>Paleidikliai</strong>, forma dar siūlo <strong>Vietoj to skelbti šiame pokalbyje</strong>.",
+      "Jei tvarkaraštis kartojasi ir pasirinkote vietą, kurioje esate tik jūs ir agentas, jis ten gauna savo pokalbį, o formoje parašyta <strong>Naujienos pagal tvarkaraštį bus rodomos atskirame pokalbyje.</strong> Atidaryta iš kito nei pagrindinis agento pokalbio skirtuko <strong>Paleidikliai</strong>, forma dar siūlo <strong>Vietoj to skelbti šiame pokalbyje</strong>.",
       "Paspauskite <strong>Sukurti paleidiklį</strong>."
     ],
     "instructions": "Kiekvieną kartą, kai agentas pabunda, jis dirba pagal savo instrukcijas. Jose nurodykite, ką turi daryti suplanuotas paleidimas, arba paprašykite agento pokalbyje — tuomet užduotis įrašoma kartu su tvarkaraščiu. Atverkite privatų savaitės tvarkaraštį ir įjunkite kalendoriaus įvykių skaičiavimą, kad būtų paskelbtas per ankstesnes 168 valandas asmeniniame kalendoriuje prasidėjusių įvykių skaičius. Išjungus nauji įrašai nebeskelbiami. Ankstesni skaičiai lieka pasirinktame kanale. Pasirinkite apsaugotą kanalą. Jei Nessie visiškai praleidžia savaitinį skaičiavimą ir ateina kitas suplanuotas laikas, praleisto rezultato nebeskelbia. Kiekvienos savaitės rezultatą Nessie skelbia tik kartą. Kai agentas veikia nustatytu laiku, Nessie visiškai praleistą paleidimą praleidžia atėjus kitam numatytam laikui. Į eilę jau įtraukti darbai gali būti vykdomi, jei prieiga vis dar leidžiama. Jei išjungsite savaitinį skaičiavimą, kol Nessie jį rengia, Nessie to skaičiaus neskelbs, jei pakeitimas įsigalios prieš paskelbiant. Norėdami įjungti arba išjungti savaitinio kalendoriaus įvykių skaičiaus skelbimą, atverkite: Agento puslapis → Paleidikliai.",
@@ -76,7 +76,7 @@
     "title": "Planuokite iš pokalbio",
     "items": [
       "Paprašykite bet kurio agento ką nors atlikti vėliau ar kartojamai. Laiką jis skaito jūsų laiko juostoje, nustatytoje skiltyje <strong>Jūsų nustatymai</strong> → <strong>Profilis</strong>.",
-      "Jūsų pokalbyje su agentu, kuriame esate tik jūs, pasikartojantis tvarkaraštis gauna savo pokalbį, pateikiamą skiltyje <strong>Vykstantys</strong>. Pasakykite „rašyk čia“, kad jis liktų čate, kuris tada taip pat pateikiamas skiltyje <strong>Vykstantys</strong>. Vienkartinis priminimas grįžta į čatą, kuriame jo prašote.",
+      "Kai esate tik jūs ir agentas, pasikartojantis tvarkaraštis gauna savo pokalbį, pateikiamą skiltyje <strong>Vykstantys</strong>. Pasakykite „rašyk čia“, kad jis liktų ten, kur jo prašėte. Vienkartinis priminimas grįžta į čatą, kuriame jo prašote.",
       "Priminimui ar komandos pastabai pateikite tikslų tekstą, paskirties vietą, laiką ir laiko juostą. Pavyzdžiui, paprašykite čia kas penktadienį 15:00 Europe/London paskelbti „Prašome atsiųsti naujienas“. Visi bendro kanalo nariai tą patį įrašą gauna tuo pačiu metu.",
       "Paklauskite „ką suplanavai?“, kad patikrintumėte išsaugotą tekstą ir kitą pristatymą. Tvarkaraščiai taip pat rodomi agento paleidikliuose. Norėdami pakeisti tikslios žinutės formuluotę, paprašykite agento ją atšaukti ir išsaugoti pakaitalą."
     ]
@@ -130,8 +130,8 @@
     "items": [
       "Suplanuotas paleidimas praneša tik apie išimtis. Kai naujienų nėra, agentas gali baigti darbą nieko neskelbdamas.",
       "Jūsų Asmeninio asistento paleidikliai priklauso tik jums ir skelbia tik jūsų pokalbyje su juo.",
-      "Paleidiklio puslapyje laukelyje <strong>Paskirties vieta</strong> pateikiama nuoroda į pokalbį, į kurį jis rašo, jei galite jį atidaryti. Norėdami perkelti jo naujienas, atidarykite tą pokalbį ir naudokite <strong>Perkelti naujienas į naują pokalbį</strong> arba pasakykite agentui; žr. <conversations>darbas su agentu</conversations>.",
-      "Be jūsų Asmeninio asistento, įmontuoti agentai neturi paleidiklių, kuriuos galėtumėte pridėti patys. Dashboard Designer gali pagal tvarkaraštį atnaujinti prietaisų skydelį, kai to paprašote to skydelio pokalbyje. Visais kitais atvejais paklauskite savo Asmeninio asistento ar vieno iš savo agentų.",
+      "Paleidiklio puslapyje laukelyje <strong>Paskirties vieta</strong> pateikiama nuoroda į pokalbį, į kurį jis rašo, jei galite jį atidaryti. Jei tas pokalbis pateikiamas skiltyje <strong>Vykstantys</strong>, jo meniu naudokite <strong>Perkelti naujienas į naują pokalbį</strong>; norėdami perkelti vieną rutiną ar vienkartinį priminimą, pasakykite agentui. Žr. <conversations>darbas su agentu</conversations>.",
+      "Be jūsų Asmeninio asistento, įmontuoti agentai nepriima paleidiklių iš formos. Vis tiek galite pokalbyje paprašyti įmontuoto agento suplanuoti darbą: pavyzdžiui, paprašykite Skydelių kūrėjo pagal tvarkaraštį atnaujinti skydelį. Webhook, įvykiui ar kitos rūšies paleidikliui naudokite savo Asmeninį asistentą ar vieną iš savo agentų.",
       "Darbo eigos ir paketinės užduotys gyvena šalia paleidiklių <strong>Administravimas</strong> → <strong>Automatizavimas</strong> skiltyje. Paleiskite darbo eigą rengyklėje, kad atnaujintumėte pasirinktos komandos veiksmų rezultatų pavyzdžius. Paketinę užduotį atverkite komandoje, kurioje ją sukūrėte. Darbo eigų kataloge skaičiuojami diegimai, kuriuos galite matyti pasirinktoje komandoje.",
       "Pasiekusi užblokuotą žingsnį, darbo eiga laukia. Administratorius gali atverti vykdymo informaciją ir žingsnį atblokuoti arba praleisti. Atšaukus vykdymą, laukiantys žingsniai nebepaleidžiami.",
       "Jei įvykis paleidžia darbo eigą su agento veiksmu, kurį turi pradėti žmogus, vykdymas nepavyksta. Atverkite vykdymo informaciją ir peržiūrėkite priežastį. Naują vykdymą pradėkite rankiniu būdu su savo teisėmis.",

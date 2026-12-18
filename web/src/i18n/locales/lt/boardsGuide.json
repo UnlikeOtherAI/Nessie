@@ -219,7 +219,7 @@
   "startedWork": {
     "title": "Kai agentas pradeda dirbti su jūsų užduotimi",
     "text": [
-      "Kai priskiriate užduotį agentui arba perkeliate ją į stulpelį, kuris pradeda agento darbą, projekto pokalbyje skiltyje <strong>Vykstantys</strong> atsiranda kortelė <strong>Darbas pradėtas</strong>: jūsų pačių pokalbiuose su bendrinamu agentu arba savininko pokalbyje, jei agentas privatus."
+      "Kai priskiriate užduotį agentui arba perkeliate ją į stulpelį, kuris pradeda agento darbą, skiltyje <strong>Vykstantys</strong> esančiame projekto pokalbyje atsiranda kortelė <strong>Darbas pradėtas</strong>: jūsų pačių pokalbiuose su bendrinamu agentu arba savininko pokalbyje, jei agentas privatus."
     ],
     "items": [
       "Kortelėje rodoma užduotis, darbo būsena ir <strong>Atidaryti darbo giją</strong>, kur agentas skelbia savo pažangą. Norėdami atidaryti užduotį, ją pasirinkite.",

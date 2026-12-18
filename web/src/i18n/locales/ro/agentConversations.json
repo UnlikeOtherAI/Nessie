@@ -17,7 +17,7 @@
       "În aplicația mobilă, atingeți <strong>Mai multe</strong> în bara de navigare de jos. Butonul plus este ascuns cât timp meniul este deschis.",
       "<strong>Asistentul personal</strong> din meniul din stânga este conversația cu asistentul dvs. personal. Cereți-i asistentului să caute o persoană în lista actuală a membrilor echipei.",
       "Fiecare agent cu care vorbiți are conversațiile sale sub numele lui din meniu. <strong>Conversație nouă</strong> începe una nouă.",
-      "În propria ta listă de conversații cu un agent, <strong>În curs</strong> se află deasupra <strong>Chaturi</strong>. Acolo sunt conversațiile în care publică rutinele și lucrul la tichete.",
+      "În propria ta listă de conversații cu un agent, <strong>În curs</strong> se află deasupra <strong>Chaturi</strong>. Acolo sunt conversațiile în care publică rutinele și lucrul la tichete. Conversația principală a agentului este cea care poartă numele agentului.",
       "Pe pagina unui agent, <strong>Deschide conversația</strong>.",
       "Într-un canal, scrieți <strong>@</strong> și numele agentului.",
       "Pentru a apela un agent, deschideți conversația cu el în echipa selectată și apăsați butonul de apel. Pentru a salva transcrierea, aveți nevoie de permisiunea de a publica în conversația respectivă.",
@@ -107,16 +107,16 @@
   },
   "ongoing": {
     "title": "Actualizări care tot vin",
-    "intro": "Când în conversație sunteți doar tu și un agent, tot ce raportează de la sine iar și iar primește o conversație proprie sub <strong>În curs</strong>. Actualizările rămân împreună, iar chaturile tale rămân libere pentru ce întrebi.",
+    "intro": "Când sunteți doar tu și un agent, tot ce raportează de la sine iar și iar primește o conversație proprie sub <strong>În curs</strong>. Actualizările rămân împreună, iar chaturile tale rămân libere pentru ce întrebi.",
     "items": [
       "O rutină își primește conversația când este configurată: o programare recurentă, un interval, un eveniment, un webhook sau un declanșator de e-mail care îți scrie. Fiecare actualizare pe care o publică ajunge acolo.",
-      "Unele rutine funcționează ca înainte: un webhook setat pe <strong>Date de intrare nesigure</strong>, un eveniment care deschide un fir pentru fiecare comentariu, tichet sau alt subiect și o programare care publică doar când conversația ei are ceva nou.",
+      "Unele rutine funcționează ca înainte: un webhook setat pe <strong>Date de intrare nesigure</strong>, un eveniment care deschide un fir pentru fiecare postare, tichet sau alt subiect și o programare care publică doar când conversația ei are ceva nou.",
       "Conversația apare sub <strong>În curs</strong> imediat ce rutina spune ceva prima dată. O rulare care nu publică nimic nu o adaugă și nu o mută mai sus.",
       "<strong>În curs</strong> arată cele mai recent active cinci conversații, fiecare cu un semn pentru ce publică acolo, și o păstrează la vedere pe cea deschisă. <strong>Arată mai multe</strong> le arată pe cele mai vechi.",
       "Dacă tu configurezi rutina, conversația îi poartă numele. Altfel, și la declanșatoarele de e-mail, poartă numele tipului de actualizări, de exemplu <strong>Actualizări programate</strong>. O poți redenumi.",
-      "Spune „postează aici” ca o rutină să rămână în chatul în care ai cerut-o. Acel chat apare apoi sub <strong>În curs</strong>. Un memento unic revine în chatul în care l-ai cerut.",
+      "Spune „postează aici” ca o rutină să rămână în chatul în care ai cerut-o; acel chat apare apoi sub <strong>În curs</strong>. Dacă o ceri în conversația principală a agentului, rutina rămâne acolo. Un memento unic revine în chatul în care l-ai cerut.",
       "Fluxurile de lucru, înregistrările CRM urmărite și alertele despre abonații la newsletter funcționează la fel: o conversație pentru fiecare flux de lucru, una pentru toate înregistrările urmărite și una pentru abonații la newsletter.",
-      "Deschide orice conversație cu agentul în afară de conversația lui principală și alege <strong>Declanșatoare</strong> ca să vezi ce publică acolo. La asistentul tău personal poți schimba propriile declanșatoare. La alți agenți, dacă nu ești proprietar sau administrator, poți citi declanșatoarele configurate de tine, dar nu le poți schimba. Tot restul care publică acolo apare sub <strong>Publică aici și</strong>, doar după tip când nu ai voie să-l citești.",
+      "Deschide orice conversație cu agentul în afară de conversația lui principală și alege <strong>Declanșatoare</strong> ca să vezi ce publică acolo. Poți citi declanșatoarele configurate de tine; doar un proprietar sau un administrator al organizației le poate schimba în acea filă. Ca să schimbi sau să oprești unul dintre ale tale, cere-i agentului. Tot restul care publică acolo apare sub <strong>Publică aici și</strong>, doar după tip când nu ai voie să-l citești.",
       "În aplicațiile de telefon, aceste conversații apar în listă împreună cu chaturile tale, cele mai noi primele, iar fila <strong>Declanșatoare</strong> este doar pentru proprietari și administratori."
     ]
   },
@@ -142,7 +142,7 @@
       "Cardul ajunge la proprietar în cazul unui agent privat și la persoana care a pornit lucrul în cazul unui agent partajat, dacă poate deschide proiectul. Lucrul pe care un agent partajat îl preia singur nu primește card: rămâne în canalul proiectului și pe tichet.",
       "Sub card, agentul anunță când a pus o întrebare pe tichet, când lucrul s-a blocat până se uită un om la el și când lucrul se termină sau se oprește. Pașii lui rămân în firul de lucru al tichetului.",
       "Ca să răspunzi, scrie un singur mesaj sub card. Dacă este pentru lucrul la tichet, agentul îl transmite cuvânt cu cuvânt în firul de lucru al tichetului, unde îl citesc persoanele care pot deschide acel fir. Atașamentele nu sunt transferate: adaugă fișierele pe tichet.",
-      "Ai nevoie de permisiunea de a edita tabla tichetului. Dacă ai scris mai multe mesaje, agentul întreabă pe care să-l transmită. Dacă lucrul s-a încheiat sau agentul nu poate transmite răspunsul, scrie-l pe tichet. Un program conectat prin MCP care publică în numele tău nu poate transmite un răspuns.",
+      "Ai nevoie de permisiunea de a edita tabla tichetului. Dacă ai trimis mai multe mesaje, agentul îți poate cere să repeți răspunsul într-un singur mesaj sau să-l scrii pe tichet. Dacă lucrul s-a încheiat sau agentul nu poate transmite răspunsul, scrie-l pe tichet. Un program conectat prin MCP care publică în numele tău nu poate transmite un răspuns.",
       "Ca să nu mai primești în conversație noutățile unui tichet, șterge cardul lui în aplicația web. Lucrul în sine continuă.",
       "Dacă un tichet trece într-un proiect pe care nu îl poți deschide, titlul lui nu mai este afișat. Se publică doar sfârșitul lucrului, ca un tichet mutat în alt proiect.",
       "O conversație de proiect are fila <strong>Tichete</strong> cu lucrul agentului la acel proiect. Este în aplicația web; aplicațiile pentru telefon nu o au încă.",
@@ -154,7 +154,7 @@
     "items": [
       "Doar conversațiile cu un agent în care este o singură persoană sunt organizate așa. Canalele și conversațiile de grup funcționează ca înainte.",
       "Mesajele deja publicate rămân unde sunt.",
-      "O rutină care publică deja într-unul dintre chaturile tale continuă să publice acolo până o muți. Acel chat apare acum sub <strong>În curs</strong>.",
+      "O rutină care publică deja într-unul dintre chaturile tale continuă să publice acolo până o muți. Acel chat apare acum sub <strong>În curs</strong>, cu excepția cazului în care este conversația principală a agentului.",
       "O rutină care se repetă și care publica înainte în conversația principală a agentului publică acum într-o conversație proprie, sub <strong>În curs</strong>. Ce a publicat deja rămâne unde era.",
       "Lucrul la un tichet care are deja un card <strong>Lucru început</strong> continuă să-și publice noutățile sub acel card."
     ]

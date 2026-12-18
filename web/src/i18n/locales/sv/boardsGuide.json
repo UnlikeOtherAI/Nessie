@@ -219,7 +219,7 @@
   "startedWork": {
     "title": "När en agent börjar på ditt ärende",
     "text": [
-      "När du tilldelar ett ärende till en agent, eller flyttar det till en kolumn som startar agentens arbete, visas ett kort <strong>Arbete påbörjat</strong> i projektets samtal under <strong>Pågående</strong>: i dina egna samtal med en delad agent, eller i ägarens vid en privat agent."
+      "När du tilldelar ett ärende till en agent, eller flyttar det till en kolumn som startar agentens arbete, visas ett kort <strong>Arbete påbörjat</strong> i projektets konversation under <strong>Pågående</strong>: i dina egna konversationer med en delad agent, eller i ägarens vid en privat agent."
     ],
     "items": [
       "Kortet visar ärendet, arbetets status och <strong>Öppna arbetstråden</strong>, där agenten lägger upp sina framsteg. Välj ärendet för att öppna det.",

@@ -4,9 +4,9 @@
     "title": "Kde to najdete",
     "items": [
       "<strong>Zeptejte se v konverzaci.</strong> Řekněte agentovi, co má dělat a kdy — „každé pondělí v 8:00 shrň minulotýdenní úkoly“ — a plán si uloží sám.",
-      "Stránka agenta → <strong>Spouštěče</strong>: vše, co agenta probouzí, včetně jednorázových plánů, které už proběhly, uvedených pod <strong>Hotovo</strong>. <strong>Požádat … o nový plán</strong> otevře konverzaci s agentem, který si plán může nastavit sám; <strong>Přidat spouštěč ručně</strong> otevře formulář pro jakýkoli typ spouštěče.",
+      "Stránka agenta → <strong>Spouštěče</strong>: vše, co agenta probouzí, včetně jednorázových plánů, které už proběhly, uvedených pod <strong>Hotovo</strong>. <strong>Požádat agenta … o nové plánované spuštění</strong> otevře konverzaci s agentem, který si plán může nastavit sám; <strong>Přidat spouštěč ručně</strong> otevře formulář pro jakýkoli typ spouštěče.",
       "<strong>Správa</strong> → <strong>Automatizace</strong> → <strong>Plány a spouštěče</strong> — spouštěče, ke kterým máte přístup, s filtry podle agenta, projektu, typu a stavu.",
-      "Vaše konverzace s agentem <strong>Osobní asistent</strong> → <strong>Spouštěče</strong>: spouštěče, které jste nastavili pro svého asistenta. Vidíte je jen vy.",
+      "Konverzace s agentem <strong>Osobní asistent</strong> jiná než jeho hlavní → <strong>Spouštěče</strong>: spouštěče, které jste nastavili pro svého asistenta. Vidíte je jen vy.",
       "Když s agentem mluvíte jen vy, otevřete kteroukoli konverzaci kromě jeho hlavní konverzace a zvolte <strong>Spouštěče</strong>: uvidíte spouštěče, které do ní píšou. Všechno ostatní, co do ní píše, je v seznamu <strong>Sem také posílá</strong>.",
       "V kanálu otevřete <strong>Podrobnosti</strong> → <strong>Automatizace</strong> a uvidíte, co je pro tento kanál nastavené.",
       "Nastavení sloupců nástěnky projektu, složka dokumentů a nastavení e-mailů ve schránce nabízejí spouštěče, které k nim patří: změna úkolu, změna dokumentu a přijatý e-mail."
@@ -16,7 +16,7 @@
     "title": "Než začnete",
     "items": [
       "Spouštěč sdíleného agenta nastavuje a mění vlastník nebo správce organizace. Kdokoli může agenta v konverzaci požádat, aby mu něco naplánoval.",
-      "Agent musí být už v kanálu, do kterého spouštěč zveřejňuje. Spouštěče úkolů a dokumentů zveřejňují do veřejného kanálu projektu, takže každý, kdo vidí práci, může číst vlákno agenta o ní."
+      "Agent musí být už v kanálu, do kterého spouštěč zveřejňuje. Práce sdíleného agenta na úkolech a jeho kontroly dokumentů probíhají ve veřejném kanálu projektu, takže každý, kdo vidí práci, může číst vlákno agenta o ní. Práce soukromého agenta na úkolech zůstává v konverzaci jeho vlastníka s ním."
     ]
   },
   "types": {
@@ -49,8 +49,8 @@
     "title": "Nastavte agentovi plán",
     "steps": [
       "Otevřete stránku agenta → <strong>Spouštěče</strong> → <strong>Přidat spouštěč ručně</strong>. Chcete-li, aby jej nastavil agent, viz níže <strong>Naplánujte si to v konverzaci</strong>.",
-      "Zadejte <strong>Název triggeru</strong>, například „Kontrola ranních dodávek“, a v poli <strong>Typ spouštěče</strong> zvolte <strong>Plán</strong>.",
-      "Zkontrolujte pole <strong>Agent</strong> a zvolte <strong>Kanál</strong>, do kterého bude zveřejňovat.",
+      "Zadejte <strong>Název triggeru</strong>, například „Kontrola ranních dodávek“, a v poli <strong>Typ triggeru</strong> zvolte <strong>Plán</strong>.",
+      "Zkontrolujte jméno agenta v horní části formuláře a zvolte <strong>Kanál</strong>, do kterého bude zveřejňovat.",
       "V poli <strong>Režim plánu</strong> zvolte <strong>Jednorázově</strong> a čas v poli <strong>Spustit v</strong>, nebo <strong>Cron</strong> pro opakující se plán.",
       "U opakujícího se plánu vyberte jednu možnost v <strong>Opakování</strong> — <strong>Každou hodinu</strong>, <strong>Denně v 9:00</strong>, <strong>Pracovní dny v 9:00</strong>, <strong>Každé pondělí v 9:00</strong> nebo <strong>Prvního v měsíci v 9:00</strong> — a zkontrolujte <strong>Časové pásmo</strong>. <strong>Pokročilé</strong> umožní zadat jakékoli jiné časování. Řádek pod volbami ukazuje, kdy se spustí.",
       "U kontroly, která obvykle nic nenajde, zapněte <strong>Sloučit tiché běhy do jedné stavové zprávy</strong>: běh bez novinek upraví poslední zprávu místo přidání nové.",
@@ -76,7 +76,7 @@
     "title": "Naplánujte si to v konverzaci",
     "items": [
       "Požádejte kteréhokoli agenta, aby něco udělal později nebo opakovaně. Časy čte ve vašem časovém pásmu nastaveném v části <strong>Vaše nastavení</strong> → <strong>Profil</strong>.",
-      "Když s agentem mluvíte jen vy, dostane plán, který se opakuje, vlastní konverzaci v oddílu <strong>Probíhající</strong>. Řekněte „piš to sem“ a zůstane v chatu, který se pak zobrazí v oddílu <strong>Probíhající</strong>. Jednorázová připomínka se vrátí do chatu, kde jste o ni požádali.",
+      "Když s agentem mluvíte jen vy, dostane plán, který se opakuje, vlastní konverzaci v oddílu <strong>Probíhající</strong>. Řekněte „piš to sem“ a zůstane tam, kde jste o něj požádali. Jednorázová připomínka se vrátí do chatu, kde jste o ni požádali.",
       "U připomínky nebo týmové poznámky uveďte přesné znění, místo, čas a časové pásmo. Například požádejte agenta, aby sem každý pátek v 15:00 Europe/London poslal „Pošlete prosím své aktualizace“. Všichni ve sdíleném kanálu dostanou stejnou zprávu ve stejný čas.",
       "Zeptejte se „co máš naplánované?“ a zkontrolujte uložené znění i další doručení. Plány se zobrazují také u spouštěčů agenta. Chcete-li změnit znění přesné zprávy, požádejte agenta, aby ji zrušil a uložil náhradu."
     ]
@@ -130,8 +130,8 @@
     "items": [
       "Naplánovaný běh hlásí jen výjimky. Pokud není nic nového, agent může skončit bez zveřejnění zprávy.",
       "Spouštěče u vašeho Osobního asistenta patří jen vám a zveřejňují pouze ve vaší konverzaci s ním.",
-      "Stránka spouštěče uvádí v poli <strong>Cíl</strong> odkaz na konverzaci, do které píše, pokud ji můžete otevřít. Chcete-li jeho zprávy přesunout, otevřete tuto konverzaci a použijte <strong>Přesunout aktualizace do nové konverzace</strong>, nebo to řekněte agentovi; viz <conversations>práce s agentem</conversations>.",
-      "Kromě vašeho Osobního asistenta nemají vestavění agenti žádné spouštěče, které byste mohli přidat sami. Dashboard Designer může aktualizovat dashboard podle plánu, když ho o to požádáte v konverzaci daného dashboardu. S čímkoli jiným se obraťte na svého Osobního asistenta nebo na některého ze svých agentů.",
+      "Stránka spouštěče uvádí v poli <strong>Cíl</strong> odkaz na konverzaci, do které píše, pokud ji můžete otevřít. Pokud je tato konverzace v oddílu <strong>Probíhající</strong>, použijte v její nabídce <strong>Přesunout aktualizace do nové konverzace</strong>; chcete-li přesunout jednu rutinu nebo jednorázovou připomínku, řekněte to agentovi. Viz <conversations>práce s agentem</conversations>.",
+      "Kromě vašeho Osobního asistenta nepřijímají vestavění agenti spouštěče z formuláře. Vestavěného agenta ale můžete v konverzaci požádat, aby práci naplánoval: například požádejte Návrháře řídicích panelů, aby aktualizoval řídicí panel podle plánu. Pro webhook, událost nebo jiný druh spouštěče použijte svého Osobního asistenta nebo některého ze svých vlastních agentů.",
       "Workflow a dávkové úlohy najdete vedle spouštěčů v části <strong>Správa</strong> → <strong>Automatizace</strong>. Spuštěním pracovního postupu v editoru obnovíte ukázkové výstupy kroků pro vybraný tým. Dávkovou úlohu otevřete v týmu, ve kterém jste ji vytvořili. Katalog pracovních postupů počítá instalace, které můžete ve vybraném týmu zobrazit.",
       "Když pracovní postup dojde k zablokovanému kroku, počká. Správce může otevřít jeho běh a krok odblokovat nebo přeskočit. Po zrušení běhu se čekající kroky už nespustí.",
       "Pokud událost spustí pracovní postup a krok agenta vyžaduje spuštění člověkem, běh selže. Otevřete běh a přečtěte si důvod. Nový běh můžete spustit ručně se svými oprávněními.",
@@ -171,6 +171,6 @@
   },
   "failurePause": {
     "title": "Pozastavení po selháních",
-    "text": "Naplánovaný trigger se po třech po sobě jdoucích selháních pozastaví. V části Triggery si přečtěte chybu a po opravě ho obnovte."
+    "text": "Naplánovaný spouštěč se po třech po sobě jdoucích selháních pozastaví. Otevřete spouštěč z jeho upozornění, přečtěte si chybu a po opravě zvolte Obnovit. Úspěšný běh nebo Obnovit počítadlo vynuluje."
   }
 }

@@ -17,7 +17,7 @@
       "In the mobile app, tap <strong>More</strong> in the bottom navigation. The plus button is hidden while the menu is open.",
       "<strong>Personal Assistant</strong> in the left menu is your own assistant’s conversation. Ask your assistant to find someone in the team’s current member list.",
       "Each agent you talk to has its conversations under its name in the menu. <strong>New conversation</strong> starts another one.",
-      "In your own list of conversations with an agent, <strong>Ongoing</strong> sits above <strong>Chats</strong>. It holds the conversations that routines and ticket work post into.",
+      "In your own list of conversations with an agent, <strong>Ongoing</strong> sits above <strong>Chats</strong>. It holds the conversations that routines and ticket work post into. The agent’s main conversation is the one that carries the agent’s name.",
       "On an agent’s page, <strong>Open conversation</strong>.",
       "In a channel, type <strong>@</strong> and the agent’s name.",
       "To call an agent, open its conversation in the selected team and use the call button. Saving the transcript requires permission to post in that conversation.",
@@ -110,13 +110,13 @@
     "intro": "When it is just you and an agent, anything that keeps reporting on its own gets a conversation of its own under <strong>Ongoing</strong>. Its updates stay together, and your chats stay free for what you ask.",
     "items": [
       "A routine gets its conversation when it is set up: a repeating schedule, an interval, an event, a webhook or an email trigger that posts to you. Every update it posts goes there.",
-      "Some routines keep working as before: a webhook set to <strong>Untrusted input</strong>, an event that opens a thread for each comment, ticket or other subject, and a schedule that posts only when its conversation has something new.",
+      "Some routines keep working as before: a webhook set to <strong>Untrusted input</strong>, an event that opens a thread for each post, ticket or other subject, and a schedule that posts only when its conversation has something new.",
       "The conversation appears under <strong>Ongoing</strong> once the routine first says something. A run that posts nothing does not add it or move it up.",
       "<strong>Ongoing</strong> shows the five most recently active conversations, each with a mark for what posts there, and keeps the one you have open in view. <strong>Show more</strong> shows older ones.",
       "The conversation has the routine’s name when you set the routine up yourself. Otherwise, and for email triggers, it is named after the kind of updates, such as <strong>Scheduled updates</strong>. You can rename it.",
-      "Say “post it here” to keep a routine in the chat where you asked for it. That chat is then listed under <strong>Ongoing</strong>. A one-off reminder comes back to the chat you asked in.",
+      "Say “post it here” to keep a routine in the chat where you asked for it; that chat is then listed under <strong>Ongoing</strong>. Asked in the agent’s main conversation, the routine stays there. A one-off reminder comes back to the chat you asked in.",
       "Workflows, watched CRM records and newsletter subscriber alerts work the same way: one conversation for each workflow, one for all your watched records and one for newsletter subscribers.",
-      "Open any conversation with the agent other than its main conversation and choose <strong>Triggers</strong> to see what posts there. On your Personal Assistant you can change your own triggers. With other agents, unless you are an owner or admin, you can read the triggers you set up but not change them. Anything else that posts there is listed under <strong>Also posts here</strong>, by its kind only when it is not yours to read.",
+      "Open any conversation with the agent other than its main conversation and choose <strong>Triggers</strong> to see what posts there. You can read the triggers you set up; only an organization owner or admin can change them on that tab. To change or stop one of yours, ask the agent. Anything else that posts there is listed under <strong>Also posts here</strong>, by its kind only when it is not yours to read.",
       "In the phone apps these conversations are listed with your chats, newest first, and the <strong>Triggers</strong> tab is for owners and admins."
     ]
   },
@@ -142,7 +142,7 @@
       "The card goes to the agent’s owner for a private agent, and to the person who started the work for a shared agent, as long as they can open the project. Work a shared agent picks up on its own gets no card: it stays in the project’s channel and on the ticket.",
       "Under the card, the agent says when it has asked a question on the ticket, when the work is stuck until a person looks at it, and when the work finishes or stops. Its steps stay in the ticket’s work thread.",
       "To answer, reply under the card with one message. If it is meant for the ticket’s work, the agent passes it on word for word into the ticket’s work thread, where people who can open that thread read it. Attachments are not carried over: add files on the ticket.",
-      "You need permission to edit the ticket’s board. If you wrote several messages, the agent asks which one to pass on. If the work has ended or the agent cannot pass your answer on, write it on the ticket. A program connected over MCP that posts in your name cannot pass an answer on.",
+      "You need permission to edit the ticket’s board. If you sent several messages, the agent may ask you to repeat the answer in one message or to write it on the ticket. If the work has ended or the agent cannot pass your answer on, write it on the ticket. A program connected over MCP that posts in your name cannot pass an answer on.",
       "To stop a ticket’s news in your conversation, delete its card in the web app. The work itself goes on.",
       "If a ticket moves to a project you cannot open, its title is no longer shown. Only the end of the work is posted, as “a ticket that moved to another project”.",
       "A project conversation has a <strong>Tickets</strong> tab with the agent’s work on that project. It is in the web app; the phone apps do not have it yet.",
@@ -154,7 +154,7 @@
     "items": [
       "Only one-person conversations with an agent are organized this way. Channels and group conversations work as before.",
       "Messages already posted stay where they are.",
-      "A routine that already posts into one of your chats keeps posting there until you move it. That chat is now listed under <strong>Ongoing</strong>.",
+      "A routine that already posts into one of your chats keeps posting there until you move it. That chat is now listed under <strong>Ongoing</strong>, unless it is the agent’s main conversation.",
       "A repeating routine that used to post in the agent’s main conversation now posts in a conversation of its own under <strong>Ongoing</strong>. What it already posted stays where it was.",
       "Ticket work that already has a <strong>Started work</strong> card keeps posting its news under that card."
     ]
