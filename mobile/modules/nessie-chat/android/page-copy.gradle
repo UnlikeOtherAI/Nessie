@@ -1,0 +1,45 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// Keep one translation source. Package the Compose pages' plain strings one language at
+// a time so the launcher never has to evaluate the whole conversation catalogue.
+def source = new File(buildscript.sourceFile.parentFile, '../ios')
+def additional = new File(buildscript.sourceFile.parentFile, 'page-strings.json')
+def tables = ['NativeChat', 'ClientsWork']
+def output = layout.buildDirectory.dir('generated/pageCopy')
+def generatePageCopy = tasks.register('generatePageCopy') {
+    inputs.files(tables.collect { new File(source, "${it}.xcstrings") })
+    inputs.file(additional)
+    outputs.dir(output)
+    doLast {
+        def dir = new File(output.get().asFile, 'pages')
+        dir.mkdirs()
+        def languages = ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']
+        def strings = [:]
+        tables.each { table ->
+            def catalogue = new JsonSlurper().parse(new File(source, "${table}.xcstrings"), 'UTF-8')
+            catalogue.strings.each { key, entry ->
+                if (table == 'NativeChat' || key.startsWith('tasks.') || key.startsWith('common.') || key.startsWith('dashboard.')) {
+                    strings[key] = entry.localizations
+                }
+            }
+        }
+        def android = new JsonSlurper().parse(additional, 'UTF-8')
+        languages.each { language ->
+            def copy = new LinkedHashMap(android[language])
+            strings.each { key, translations ->
+                def text = translations?.get(language)?.stringUnit?.value
+                if (text) copy[key] = text
+            }
+            new File(dir, "${language}.json").setText(JsonOutput.toJson(copy), 'UTF-8')
+            def launch = copy.subMap(['Channels', 'Unread messages', 'Threads', 'Alerts', 'tasks.title', 'Clients', 'Loading…'])
+            def required = ['Channels', 'Unread messages', 'Threads', 'Alerts', 'tasks.title', 'Loading…',
+                            'Open in web', 'Back', 'Try again', 'Mark read', 'Required', 'tasks.add', 'tasks.confirmCancel']
+            def missing = required.findAll { !copy[it] }
+            if (missing) throw new GradleException("Missing Android page strings for ${language}: ${missing.join(', ')}")
+            new File(dir, "launch-${language}.json").setText(JsonOutput.toJson(launch), 'UTF-8')
+        }
+    }
+}
+android.sourceSets.main.assets.srcDir(output)
+tasks.named('preBuild').configure { dependsOn generatePageCopy }

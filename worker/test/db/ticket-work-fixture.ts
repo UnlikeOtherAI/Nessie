@@ -3,6 +3,8 @@ import { localFixtureAdmission, prepareLocalFixtureActor } from '../../test-harn
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  OrganizationIdSchema,
+  TeamIdSchema,
   TICKET_WORK_PURPOSE,
   TICKET_WORK_STARTED_ACK_TOPIC,
   TICKET_WORK_THREAD_MESSAGE_TOPIC,
@@ -293,3 +295,23 @@ export const ticketWorkToolContext = (
   run: { id: randomUUID(), interactive: false, messageId: randomUUID(), threadId: work.threadId },
   toolCallId: randomUUID(),
 } as unknown as BuiltinToolRuntimeContext)
+
+export async function ticketWorkInteractiveTurn(prisma: PrismaClient, seed: TicketWorkSeed,
+  ctx: BuiltinToolRuntimeContext, userId = seed.editorId, channelId = seed.channelId) {
+  const { agentId } = seed
+  const organizationId = OrganizationIdSchema.parse(seed.organizationId)
+  const teamId = TeamIdSchema.parse(seed.teamId)
+  const { id: threadId } = await prisma.thread.create({ data: { channelId, agentId } })
+  const { id: messageId } = await prisma.message.create({ data: { threadId, userId, role: 'user',
+    content: 'Which models can we plan for?', metadata: { authorship: 'person' } } })
+  const { id } = await prisma.run.create({ data: { agentId, threadId, status: 'running',
+    triggerMessageId: messageId, principalUserId: userId } })
+  const consumedSources = createConsumedSourceSink()
+  consumedSources.openRequestedReads({ userId, messageId, scopeKeys: new Set() })
+  const actorContext = await prepareLocalFixtureActor(prisma, {
+    actor: { actorId: userId, actorType: 'user', roles: ['member'] },
+    tenant: { organizationId, teamId }, actionContext: { requestId: randomUUID(), teamId },
+  })
+  return { ...ctx, actorContext, channel: { ...ctx.channel, id: channelId }, consumedSources,
+    run: { id, threadId, messageId, interactive: true } }
+}

@@ -22,6 +22,10 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /** Credentials and all network calls are owned by a single mounted route. */
 class NessieChatModule : Module() {
@@ -30,8 +34,10 @@ class NessieChatModule : Module() {
         val files = mutableListOf<File>()
     }
     private val grants = mutableMapOf<String, Grant>()
-    private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build()
-    private val streaming = client.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build()
+    // Only a route identity is observable. The credential never becomes Compose state.
+    internal val routes = MutableStateFlow<Map<String, PageRoute>>(emptyMap())
+    private val client by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
+    private val streaming by lazy { client.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build() }
     private val context get() = requireNotNull(appContext.reactContext)
 
     override fun definition() = ModuleDefinition {
@@ -47,8 +53,16 @@ class NessieChatModule : Module() {
             val scope = listOf("generation", "userId", "teamId", "organizationId", "path").map { data.getValue(it) }
             synchronized(grants) {
                 val existing = grants[owner]
-                if (existing == null) grants[owner] = Grant(url, scope, data.getValue("token"))
-                else if (existing.scope == scope && existing.origin == url) existing.token = data.getValue("token")
+                val token = data.getValue("token")
+                if (existing == null) grants[owner] = Grant(url, scope, token)
+                else {
+                    require(existing.scope == scope && existing.origin == url)
+                    if (existing.token == token) return@synchronized
+                    existing.token = token
+                }
+                val revision = (routes.value[owner]?.revision ?: 0) + 1
+                routes.value += owner to PageRoute(owner, data.getValue("path"), data.getValue("teamId"),
+                    data.getValue("userId"), data.getValue("organizationId"), revision)
             }
         }
         Function("retire") { owner: String ->
@@ -62,19 +76,37 @@ class NessieChatModule : Module() {
         Function("cancel") { owner: String, id: String -> synchronized(grants) { grants[owner]?.calls?.get(id)?.cancel() }; Unit }
         OnDestroy { synchronized(grants) { grants.keys.toList().forEach(::retire) } }
         AsyncFunction("perform") { owner: String, id: String, options: Map<String, String>, promise: Promise ->
-            try { perform(owner, id, options, promise) }
+            try { perform(owner, id, options, { promise.resolve(it) }, { code, message, e -> promise.reject(code, message, e) }) }
             catch (error: Exception) { promise.reject("ERR_CHAT_REQUEST", error.message, error) }
         }
     }
 
     private fun retire(owner: String) {
         val grant = grants.remove(owner) ?: return
+        routes.value -= owner
         grant.token = ""
         grant.calls.values.forEach(Call::cancel)
         grant.files.forEach(File::delete)
     }
 
-    private fun perform(owner: String, id: String, options: Map<String, String>, promise: Promise) {
+    internal suspend fun request(route: PageRoute, path: String, body: JSONObject?): String =
+        suspendCancellableCoroutine { continuation ->
+            val id = "page-" + UUID.randomUUID()
+            val options = mutableMapOf("kind" to "json", "path" to path, "method" to if (body == null) "GET" else "POST")
+            if (body != null) options["body"] = body.toString()
+            synchronized(grants) {
+                check(routes.value.containsKey(route.owner))
+                perform(route.owner, id, options, { continuation.resume(it) }, { code, _, _ ->
+                    continuation.resumeWithException(PageFailure(code))
+                })
+            }
+            continuation.invokeOnCancellation {
+                synchronized(grants) { grants[route.owner]?.calls?.get(id)?.cancel() }
+            }
+        }
+
+    private fun perform(owner: String, id: String, options: Map<String, String>, resolve: (String) -> Unit,
+                        reject: (String, String?, Throwable?) -> Unit) {
         val kind = options.getValue("kind")
         val path = options.getValue("path")
         val method = options.getValue("method")
@@ -102,7 +134,7 @@ class NessieChatModule : Module() {
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
                 synchronized(grants) { grant.calls.remove(id) }
-                promise.reject("ERR_CHAT_NETWORK", e.message, e)
+                reject("ERR_CHAT_NETWORK", e.message, e)
             }
             override fun onResponse(call: Call, response: Response) {
                 try {
@@ -134,7 +166,7 @@ class NessieChatModule : Module() {
                     next.use { result ->
                         if (!result.isSuccessful) {
                             val message = runCatching { JSONObject(result.peekBody(65536).string()).getJSONObject("error").getString("message") }.getOrNull()
-                            promise.reject("HTTP_${result.code}", message ?: result.message, null)
+                            reject("HTTP_${result.code}", message ?: result.message, null)
                             return@use
                         }
                         val body = requireNotNull(result.body)
@@ -198,9 +230,9 @@ class NessieChatModule : Module() {
                             else -> body.string()
                         }
                         synchronized(grants) { check(grants[owner] === grant) }
-                        promise.resolve(value)
+                        resolve(value)
                     }
-                } catch (e: Exception) { promise.reject("ERR_CHAT_NETWORK", e.message, e) }
+                } catch (e: Exception) { reject("ERR_CHAT_NETWORK", e.message, e) }
                 finally { synchronized(grants) { grant.calls.remove(id) } }
             }
         })

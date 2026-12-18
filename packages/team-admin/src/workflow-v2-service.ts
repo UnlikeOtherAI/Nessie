@@ -3,7 +3,9 @@ import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { computeNextCronRunAt, workflowSchemaParameters } from '@nessie/runtime'
 import {
-  workflowCommands as commands, WorkflowBindingV2Schema, WorkflowGraphV2Schema, WorkflowTicketPlanSchema,
+  workflowCommands as commands, WorkflowBindingV2Schema, WorkflowGraphV2SaveSchema, WorkflowGraphV2Schema,
+  WorkflowTicketPlanSchema,
+  WorkflowToolV2Schema,
   workflowSteps, workflowOrder, workflowStarters, matchesWorkflowTrigger, resolveWorkflowBinding, resolveWorkflowModels, type WorkflowCommandName, type AuthorizedActionContext,
   type WorkflowCursor, type WorkflowGraphV2,
 } from '@nessie/schemas'
@@ -18,7 +20,7 @@ const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringif
 const conflict = () => new Error('WORKFLOW_REVISION_CONFLICT')
 const validateGraph = (graph: WorkflowGraphV2) => {
   validateWorkflowExpressions(graph)
-  if (graph.nodes.some(n => n.type === 'tool' && !['web_search', 'web_fetch', 'dev_thread_publish'].includes(n.tool)))
+  if (graph.nodes.some(n => n.type === 'tool' && !WorkflowToolV2Schema.safeParse(n.tool).success))
     throw new Error('UNSUPPORTED_WORKFLOW_TOOL')
   for (const node of graph.nodes) if (node.type === 'trigger' && node.trigger.kind === 'schedule' &&
     !computeNextCronRunAt({ config: { cron: node.trigger.cron, timezone: 'UTC' }, currentDate: new Date() }))
@@ -86,7 +88,7 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
       case 'workflow_capabilities_list': return { schemaVersion: 2, canManage: viewer.isOrganizationAdmin,
         commands: Object.keys(commands).filter(k => viewer.isOrganizationAdmin || memberWorkflowRead(k as WorkflowCommandName)),
         starters: viewer.isOrganizationAdmin ? workflowStarters : [] }
-      case 'workflow_validate': return check(commands[key].schema.parse(args).graph)
+      case 'workflow_validate': return check(WorkflowGraphV2SaveSchema.parse(commands[key].schema.parse(args).graph))
       case 'workflow_list': {
         const { version } = commands[key].schema.parse(args)
         const legacy = version === 2 ? [] : await tx.workflowTemplate.findMany({
@@ -104,7 +106,8 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
       case 'workflow_get': return definition(commands[key].schema.parse(args).definitionId)
       case 'workflow_create': {
         const a = commands[key].schema.parse(args)
-        return tx.workflowDefinition.create({ data: { ...scope, name: a.name, graph: json(await check(a.graph)) } })
+        const graph = await check(WorkflowGraphV2SaveSchema.parse(a.graph))
+        return tx.workflowDefinition.create({ data: { ...scope, name: a.name, graph: json(graph) } })
       }
       case 'workflow_clone': {
         const a = commands[key].schema.parse(args)
@@ -118,11 +121,13 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         const a = commands[key].schema.parse(args)
         const d = await definition(a.definitionId, a.expectedVersion)
         if (key === 'workflow_publish') return tx.workflowRevision.create({
-          data: { definitionId: d.id, graph: json(await check(WorkflowGraphV2Schema.parse(d.graph))), version: d.version },
+          data: { definitionId: d.id, version: d.version,
+            graph: json(await check(WorkflowGraphV2SaveSchema.parse(d.graph))) },
         })
         const old = key === 'workflow_rollback' ? await revision(commands[key].schema.parse(args).revisionId) : null
         if (old && old.definitionId !== d.id) throw conflict()
-        const next = 'graph' in a ? await check(a.graph) : await check(WorkflowGraphV2Schema.parse(old?.graph))
+        const next = 'graph' in a ? await check(key === 'workflow_update' ? WorkflowGraphV2SaveSchema.parse(a.graph)
+          : a.graph) : await check(WorkflowGraphV2Schema.parse(old?.graph))
         if (key === 'workflow_diff') return { before: d.graph, after: next, version: d.version }
         return tx.workflowDefinition.update({ where: { id: d.id, version: d.version },
           data: { name: key === 'workflow_update' ? commands[key].schema.parse(args).name : d.name, graph: json(next), version: { increment: 1 } } })
@@ -213,7 +218,7 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         const taskId = a.plan.ticketId
         await ticket(taskId)
         await revision(a.plan.revisionId)
-        await check(a.plan.graph)
+        await check(WorkflowGraphV2SaveSchema.parse(a.plan.graph))
         if (!('expectedVersion' in a)) return a.plan
         checkOverride(a.plan.graph)
         const data = { taskId, teamId, plan: json(a.plan) }

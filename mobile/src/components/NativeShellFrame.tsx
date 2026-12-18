@@ -80,6 +80,7 @@ type Props = PropsWithChildren<{
   index: number
   entryReady?: boolean
   initialLoadPending: boolean
+  launchMenuPending?: boolean
   lastKnownScreen: LastKnownScreen
   nativeActions: ReturnType<typeof createNativeWebviewActions>
   nativeCopy: NativeCopy
@@ -101,7 +102,7 @@ export const NativeShellFrame = ({
   onMore, blurTargetRef, children, currentPath,
   dismissCreationMenuVersion, display, index,
   entryReady = false,
-  initialLoadPending, lastKnownScreen,
+  initialLoadPending, launchMenuPending, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd, onSplashHidden,
   presentation, runScript, screenBarState, navigationTabs, statusInkRevision,
 }: Props): React.JSX.Element => {
@@ -249,7 +250,8 @@ export const NativeShellFrame = ({
     : isDark(bg)
 
   const barStyle = statusBarStyleForNativeBackdrop(nativeStatusBackdropIsDark)
-  const launchPending = initialLoadPending && !entryReady && !nativeHome && !stackShowing
+  const launchPending = initialLoadPending && !entryReady && !stackShowing
+    && (!nativeHome || Boolean(launchMenuPending))
   const hasStack = Boolean(nativeStack)
   useEffect(() => {
     if ((!chatPreviewEnabled && !hasStack) || launchPending || !hasNativeStatusBackdrop) return

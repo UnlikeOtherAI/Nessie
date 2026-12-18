@@ -70,7 +70,7 @@
     "invite": {
       "title": "Convidar alguém",
       "steps": [
-        "Carregue em <strong>Convidar pessoas</strong>.",
+        "Carregue em <strong>Convidar pessoas</strong>. Também pode pedir a um agente que abra o formulário de convite.",
         "Escolha <strong>Da sua organização</strong> e procure um nome, ou escolha <strong>Convidar por email</strong> e introduza o endereço.",
         "Selecione um membro existente para adicioná-lo a esta equipe ou pressione <strong>Enviar convite</strong> para enviar por e-mail um link de entrada a uma nova pessoa."
       ],

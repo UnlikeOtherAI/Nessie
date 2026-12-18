@@ -266,5 +266,10 @@
       "Tinjau <strong>Pratinjau prompt</strong> di bawah untuk melihat tabel Markdown persis yang diterima agen pengembangan tim Anda."
     ],
     "rules": "Preferensi berlaku ketat per tim. Semua anggota tim dapat membaca tabel; hanya pengelola tim yang dapat mengubahnya. Teks buatan tim dibungkus backtick sebagai data, tidak pernah sebagai instruksi atau pengecualian izin dan persetujuan."
+  },
+  "organize": {
+    "title": "Mengatur sesi T3 Code",
+    "text": "Di Dev → Work → Semua sesi pemrograman, buka ⋯ untuk menyematkan, menunda, menyelesaikan, atau mengarsipkan sesi. Grup dapat memuat sesi dari beberapa komputer. Pulihkan sesi dari arsip. Menu ini juga ada di sesi, tiket, dan log. Sesi utama tetap terbuka selama tiket dikerjakan atau ditinjau.",
+    "availability": "Menu tiket dan log memungkinkan Anda menuntaskan, membuka kembali, mengelompokkan, mengarsipkan, atau memulihkan sesi. Aktifkan Thread Groups di T3 Code melalui Pengaturan → Labs."
   }
 }

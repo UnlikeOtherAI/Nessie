@@ -1,3 +1,4 @@
+import { isWorkflowT3Tool } from '@nessie/schemas'
 import {
   applyWorkflowReturns, evaluateWorkflowGate, reserveWorkflowWave, type WorkflowCursor,
   type WorkflowGraphV2, type WorkflowNodeResult, type WorkflowNodeV2, type WorkflowTriggerV2,
@@ -106,7 +107,7 @@ export async function executeWorkflowAttempt(input: WorkflowAttempt): Promise<'w
       const ids = input.unitIds?.() ?? []
       const documents = new Map<string, Record<string, unknown>>()
       const scoped = JSON.stringify(node).includes('current.') || node.type === 't3_session' ||
-        node.type === 'tool' && node.tool === 'dev_thread_publish'
+        node.type === 'tool' && isWorkflowT3Tool(node.tool)
       const staging = node.waitUntil?.includes('current.staging') || node.assert?.includes('current.staging')
       const deployment = staging && input.deployments ? await input.deployments() : undefined
       const stamp = deployment?.stamp

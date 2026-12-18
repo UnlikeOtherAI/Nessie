@@ -59,7 +59,7 @@
   },
   "sections": {
     "working": "In Arbeit",
-    "settled": "Ruhend",
+    "settled": "Abgeschlossen",
     "computers": "Computer",
     "active": "Aktive Sitzungen",
     "idle": "Ruhende Sitzungen",
@@ -1021,7 +1021,7 @@
     "shelves": {
       "working": "In Arbeit",
       "snoozed": "Zurückgestellt",
-      "settled": "Erledigt",
+      "settled": "Abgeschlossen",
       "showMore": "{{count}} weitere anzeigen"
     },
     "drawers": {
@@ -1052,6 +1052,19 @@
       "readOnlyInfo": "Lokale T3-Sitzung auf {{machine}}. Verknüpfe diesen Computer als Dev-Umgebung, um Verlauf und Steuerung in Nessie zu nutzen, oder öffne ihn in T3 Code.",
       "steerTag": "↪ Steuern ·",
       "notified": "· {{agent}} benachrichtigt"
+    },
+    "status": {
+      "approval": "Genehmigung",
+      "input": "Eingabe",
+      "action": "Braucht dich",
+      "request": "Anfrage",
+      "preparing": "Wird eingerichtet",
+      "working": "Arbeitet",
+      "waiting": "Wartet",
+      "failed": "Fehlgeschlagen",
+      "limited": "Eingeschränkt",
+      "done": "Erledigt",
+      "woke": "Wieder aktiv"
     }
   },
   "modelPreferences": {
@@ -1263,5 +1276,83 @@
         "invalid_row": "Die Zeile hat die Prüfung nicht bestanden."
       }
     }
+  },
+  "t3Organize": {
+    "menu": "Aktionen für {{title}}",
+    "pin": "Anheften",
+    "unpin": "Lösen",
+    "snooze": "Zurückstellen",
+    "changeTime": "Zeit ändern",
+    "wake": "Jetzt zurückholen",
+    "settle": "Abschließen",
+    "settleDetail": "Fürs Erste erledigt. Die Sitzung erscheint unter „Abgeschlossen“.",
+    "unsettle": "Wieder aktivieren",
+    "archive": "Archivieren",
+    "restore": "Wiederherstellen",
+    "group": "Gruppe",
+    "noGroup": "Keine Gruppe",
+    "newGroup": "Neue Gruppe…",
+    "snoozeIn3Hours": "In 3 Stunden",
+    "snoozeTomorrow": "Morgen um {{time}}",
+    "snoozeMonday": "Nächsten Montag um {{time}}",
+    "snoozePick": "Zeit auswählen…",
+    "snoozeDialog": {
+      "title": "Diese Sitzung zurückstellen",
+      "lead": "„{{title}}“ wird zurückgestellt und erscheint zur gewählten Zeit wieder.",
+      "when": "Erscheint wieder",
+      "help": "Deine Zeitzone: {{zone}}",
+      "past": "Wähle einen Zeitpunkt in der Zukunft.",
+      "confirm": "Zurückstellen"
+    },
+    "groupDialog": {
+      "title": "Neue Gruppe",
+      "lead": "Eine Gruppe kann Sitzungen von mehreren Computern enthalten.",
+      "name": "Name",
+      "required": "Gib einen Namen ein.",
+      "confirm": "Gruppe erstellen"
+    },
+    "cancel": "Abbrechen",
+    "pinned": "Angeheftet",
+    "until": "Bis {{when}}",
+    "needsYou_one": "{{count}} braucht deine Aufmerksamkeit",
+    "needsYou_other": "{{count}} brauchen deine Aufmerksamkeit",
+    "count_one": "{{count}} Sitzung",
+    "count_other": "{{count}} Sitzungen",
+    "archived": "Archiviert",
+    "settled": "Abgeschlossen",
+    "saving": "Wird gespeichert…",
+    "blocked": {
+      "ticket": "{{ticket}} nutzt die Sitzung noch",
+      "working": "Arbeitet noch",
+      "version": "T3 Code auf {{computer}} aktualisieren"
+    },
+    "error": {
+      "title": "„{{title}}“ wurde nicht geändert",
+      "groupsUnsupported": "Die T3-Code-Version auf {{computer}} unterstützt keine Gruppen. Aktualisiere T3 Code dort und versuche es erneut.",
+      "organizeUnsupported": "Nessie Computer oder T3 Code auf {{computer}} ist zu alt. Aktualisiere beide und versuche es erneut.",
+      "offline": "{{computer}} ist offline. Versuche es erneut, sobald der Computer wieder online ist.",
+      "denied": "Du kannst diese Sitzung nicht mehr ändern.",
+      "gone": "Diese Sitzung ist nicht mehr auf {{computer}} vorhanden.",
+      "other": "T3 Code auf {{computer}} hat die Änderung abgelehnt.",
+      "ticketHold": "Dies ist die Hauptsitzung für {{ticket}}. Das Ticket wird noch bearbeitet oder geprüft. Schließe zuerst das Ticket ab.",
+      "openTicket": "Ticket öffnen",
+      "groupsDisabled": "Thread-Gruppen sind auf {{computer}} ausgeschaltet. Schalte sie in T3 Code unter Einstellungen → Labs ein.",
+      "accessTooLow": "Die Nessie erteilten Rechte reichen für diese Sitzung nicht aus.",
+      "busy": "{{computer}} speichert gerade eine andere Sitzungsänderung. Versuche es gleich noch einmal.",
+      "approval": "Die Sitzung wartet auf eine Freigabe.",
+      "alreadyArchived": "Stelle die archivierte Sitzung zuerst wieder her.",
+      "groupChanged": "Die Gruppe hat sich geändert. Prüfe die Sitzung und versuche es erneut.",
+      "notSent": "Die Änderung wurde nicht an den Computer gesendet."
+    },
+    "unknown": {
+      "title": "Keine Antwort von {{computer}}",
+      "body": "Die Änderung wurde möglicherweise übernommen. Die Liste zeigt den letzten bekannten Stand."
+    },
+    "action": "Aktion",
+    "clearGroup": "Aus Gruppe entfernen",
+    "currentSession": "Aktuelle Sitzung",
+    "snoozeMinutes": "Zurückstellen für (Minuten)",
+    "targetSession": "Zielsitzung",
+    "supersededSessions": "Ersetzte Sitzungen dieser Arbeitseinheit"
   }
 }

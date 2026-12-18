@@ -177,6 +177,8 @@ export type RecallMemoriesOptions = {
   exactMemoryId?: string
   /** With `exactMemoryId`: read a version a newer memory replaced, through the same gate. */
   replacedVersion?: boolean
+  /** Revalidate a consumed source after this run replaced it. Never set for a fresh read. */
+  recheckOwnReplacement?: boolean
   /** Offered write capabilities set an automatic-recall floor. */
   holdsProjectWriteTools?: boolean
   privateTodoScope?: PrivateTodoRecallScope
@@ -401,7 +403,8 @@ export const recallMemories = async (
   const results = options.exactMemoryId
     ? await take(await exactMemoryCandidate(deps.searchConfig.pool, { id: options.exactMemoryId,
       agentId: context.agent.id, organizationId: context.channel.organizationId, scopes,
-      replaced: options.replacedVersion === true }), deps.searchConfig.pool)
+      replaced: options.replacedVersion === true,
+      ...(options.recheckOwnReplacement ? { recheckRunId: context.run.id } : {}) }), deps.searchConfig.pool)
     : await searchAndLogThoughtsInScopes(
     {
       audienceIds: scopes.audienceIds,

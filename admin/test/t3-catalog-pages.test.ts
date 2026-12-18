@@ -93,3 +93,16 @@ test('archive grouping and equal-time ties come from the original selector', () 
     environmentLabels: {}, environmentId, searchQuery: '', sortOrder: 'newest' })
   assert.deepEqual(groups.map(group => group.threads.map(thread => thread.id)), [['a', 'z']])
 })
+
+test('retained catalog rows carry authorized live group metadata on their exact original id', () => {
+  const catalog = page(['a', 'b'])
+  const group = { id: 'docs', name: 'Docs' }
+  const parsed = T3CatalogPageSchema.parse({ ...catalog, identities: catalog.identities.map(row => ({
+    ...row, ...(row.threadId === 'a' ? { organize: { pinned: true, group } } : {}),
+  })) })
+  const joined = joinT3CatalogPages([parsed])
+  assert.equal(joined.state, 'available')
+  if (joined.state !== 'available') return
+  assert.deepEqual(joined.organize.get('a'), { pinned: true, group })
+  assert.equal(joined.organize.has('b'), false)
+})

@@ -515,6 +515,11 @@ without the memory.
 | a wish for this one answer only, and nothing held says the same | Nothing is saved yet. The agent reads the message once more and sends the same text again to keep it, or asks the person whether they want it from now on |
 | anything else, doubt, a timeout (4 s), a failure, a text too long to read whole, no evaluator (a personal plan, a local model, no Ledger) | Saved as before. A duplicate costs a line; a lost wish costs the person |
 
+When a run confirms a change, its retained source can include the old text.
+Revalidation accepts that exact version only if the replacement audit names this
+run, agent and successor. The original content hash, team, audience, lineage
+and forget checks still apply. A fresh read cannot use that exception.
+
 **The agent names what a new memory replaces** (`replaces`, the id shown beside
 each listed memory). That one is retired in the transaction that saves the new
 one, under a lock that holds **Forget** off, and the agent is told to say what
@@ -617,10 +622,7 @@ things used to be.
   ([Before a memory is saved](#before-a-memory-is-saved)).
 - **Retired, not erased.** A replaced thought keeps its text, takes
   `deleted_at` and names its successor in `superseded_by`, so no recall,
-  search, merge or admission sees it. A run that already holds it goes on: the
-  recheck before each model call (`authorizeMemorySource`) reads it as history.
-  That is every run in which somebody changes a wish it was told. A forgotten
-  one still stops the run.
+  search, merge or admission sees it.
 - **History on request.** `memory_search` with `history: true` lists under
   each memory the versions it replaced, newest first, at most five
   (`worker/src/run/pa-tools/memory-history.ts`). Each is read through the
@@ -634,9 +636,8 @@ things used to be.
   process stored, the replaced one came back for 75% to 94% of questions about
   the current process; with only the current one live, for none.
 
-Pinned by `packages/memory/test/consolidation-candidates.test.ts`,
-`worker/test/db/memory-gating.test.ts` and
-`worker/test/db/local-personal-saved-again.test.ts`.
+Pinned by `packages/memory/test/consolidation-candidates.test.ts` and
+`worker/test/db/memory-gating.test.ts`.
 
 ## Standing facts about the person asking
 

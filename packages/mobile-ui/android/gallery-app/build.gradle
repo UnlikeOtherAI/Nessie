@@ -1,0 +1,34 @@
+// The app that shows the gallery on a phone or an emulator. It is built only inside this folder's
+// own Gradle project; nothing ships it.
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+android {
+    namespace 'works.nessie.ui.galleryapp'
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId 'works.nessie.ui.galleryapp'
+        minSdk rootProject.ext.minSdkVersion
+        targetSdk rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName '1.0'
+    }
+    buildFeatures { compose true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        allWarningsAsErrors = true
+    }
+}
+
+dependencies {
+    implementation project(':nessie-ui-gallery')
+    implementation 'androidx.activity:activity-compose:1.10.1'
+}

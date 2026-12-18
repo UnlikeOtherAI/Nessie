@@ -59,7 +59,7 @@
   },
   "sections": {
     "working": "En curso",
-    "settled": "En reposo",
+    "settled": "Terminadas",
     "computers": "Ordenadores",
     "active": "Sesiones activas",
     "idle": "Sesiones inactivas",
@@ -1021,7 +1021,7 @@
     "shelves": {
       "working": "En curso",
       "snoozed": "Pospuestas",
-      "settled": "Cerradas",
+      "settled": "Terminadas",
       "showMore": "Mostrar {{count}} más"
     },
     "drawers": {
@@ -1052,6 +1052,19 @@
       "readOnlyInfo": "Viendo sesión local de T3 en {{machine}}. Vincula este ordenador como entorno Dev para ver el historial y dirigir desde Nessie, o ábrelo en T3 Code.",
       "steerTag": "↪ Dirigir ·",
       "notified": "· {{agent}} notificado"
+    },
+    "status": {
+      "approval": "Aprobación",
+      "input": "Entrada",
+      "action": "Requiere tu atención",
+      "request": "Solicitud",
+      "preparing": "Preparando",
+      "working": "Trabajando",
+      "waiting": "En espera",
+      "failed": "Falló",
+      "limited": "Limitada",
+      "done": "Hecho",
+      "woke": "Reactivada"
     }
   },
   "modelPreferences": {
@@ -1263,5 +1276,83 @@
         "invalid_row": "La fila no superó la validación."
       }
     }
+  },
+  "t3Organize": {
+    "menu": "Acciones para {{title}}",
+    "pin": "Fijar",
+    "unpin": "Desfijar",
+    "snooze": "Posponer",
+    "changeTime": "Cambiar hora",
+    "wake": "Reactivar ahora",
+    "settle": "Dar por terminada",
+    "settleDetail": "Terminada por ahora. Pasa a Terminadas.",
+    "unsettle": "Volver a las activas",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "group": "Grupo",
+    "noGroup": "Sin grupo",
+    "newGroup": "Nuevo grupo…",
+    "snoozeIn3Hours": "En 3 horas",
+    "snoozeTomorrow": "Mañana a las {{time}}",
+    "snoozeMonday": "El próximo lunes a las {{time}}",
+    "snoozePick": "Elegir una hora…",
+    "snoozeDialog": {
+      "title": "Posponer esta sesión",
+      "lead": "«{{title}}» pasa a Pospuestas y vuelve a la hora que elijas.",
+      "when": "Vuelve",
+      "help": "Tu zona horaria: {{zone}}",
+      "past": "Elige una hora futura.",
+      "confirm": "Posponer"
+    },
+    "groupDialog": {
+      "title": "Nuevo grupo",
+      "lead": "Un grupo puede contener sesiones de varios ordenadores.",
+      "name": "Nombre",
+      "required": "Introduce un nombre.",
+      "confirm": "Crear grupo"
+    },
+    "cancel": "Cancelar",
+    "pinned": "Fijada",
+    "until": "Hasta {{when}}",
+    "needsYou_one": "{{count}} requiere tu atención",
+    "needsYou_other": "{{count}} requieren tu atención",
+    "count_one": "{{count}} sesión",
+    "count_other": "{{count}} sesiones",
+    "archived": "Archivada",
+    "settled": "Terminada",
+    "saving": "Guardando…",
+    "blocked": {
+      "ticket": "{{ticket}} sigue usando esta sesión",
+      "working": "Sigue trabajando",
+      "version": "Actualiza T3 Code en {{computer}}"
+    },
+    "error": {
+      "title": "«{{title}}» no ha cambiado",
+      "groupsUnsupported": "La versión de T3 Code en {{computer}} no admite grupos. Actualiza T3 Code allí y vuelve a intentarlo.",
+      "organizeUnsupported": "La versión de Nessie Computer o T3 Code en {{computer}} es demasiado antigua. Actualiza ambos y vuelve a intentarlo.",
+      "offline": "{{computer}} está desconectado. Vuelve a intentarlo cuando se conecte.",
+      "denied": "Ya no puedes cambiar esta sesión.",
+      "gone": "Esta sesión ya no está en {{computer}}.",
+      "other": "T3 Code en {{computer}} ha rechazado el cambio.",
+      "ticketHold": "Es la sesión principal de {{ticket}}, que sigue en curso o en revisión. Termina primero el ticket.",
+      "openTicket": "Abrir ticket",
+      "groupsDisabled": "Los grupos de hilos están desactivados en {{computer}}. Actívalos en T3 Code, en Ajustes → Labs.",
+      "accessTooLow": "El acceso concedido a Nessie es insuficiente para esta sesión.",
+      "busy": "{{computer}} está guardando otro cambio de sesión. Vuelve a intentarlo en unos instantes.",
+      "approval": "La sesión está pendiente de aprobación.",
+      "alreadyArchived": "Restaura primero la sesión archivada.",
+      "groupChanged": "El grupo ha cambiado. Revisa la sesión y vuelve a intentarlo.",
+      "notSent": "El cambio no se envió al ordenador."
+    },
+    "unknown": {
+      "title": "Sin respuesta de {{computer}}",
+      "body": "Puede que el cambio se haya aplicado. La lista muestra el último estado conocido."
+    },
+    "action": "Acción",
+    "clearGroup": "Quitar del grupo",
+    "currentSession": "Sesión actual",
+    "snoozeMinutes": "Posponer durante (minutos)",
+    "targetSession": "Sesión de destino",
+    "supersededSessions": "Sesiones sustituidas de esta unidad de trabajo"
   }
 }

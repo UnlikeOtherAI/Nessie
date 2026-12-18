@@ -1,11 +1,15 @@
 # Mobile design system
 
 Native screens on iPhone, iPad and Android are built from one library, `packages/mobile-ui`. It
-has the same components on both platforms, drawn from one set of tokens:
+has the same components in three halves, drawn from one set of tokens:
 
 - **iOS:** the Swift package `NessieUI` (SwiftUI, iOS 17).
-- **Android:** the React Native package `@nessie/mobile-ui`, because the Android screens in
-  `mobile/modules/nessie-chat/android-ui` are React Native. It also draws React Native chrome on iOS.
+- **Android, native:** the Gradle module `works.nessie.ui` (Kotlin, Jetpack Compose). The Android
+  app is becoming native screen by screen, as the iOS app did, and every new native Android screen
+  uses this half.
+- **Android, React Native:** the package `@nessie/mobile-ui`, for the Android screens in
+  `mobile/modules/nessie-chat/android-ui` that are still React Native. It also draws React Native
+  chrome on iOS.
 
 The library is standalone. It imports nothing from Nessie, holds no product words, and can be used
 by another app as it is.
@@ -21,10 +25,11 @@ by another app as it is.
    compose it from what exists, keep a one-off view inside that screen, or add a component to the
    library. The library does not grow because something might be useful later.
 3. **Both platforms, in the same change.** A component added or changed for iOS is added or changed
-   for Android too, and the other way round: the same name, the same variants and states, a
-   specimen on the same gallery page, one catalogue entry. `pnpm lint:mobile-ui` fails otherwise.
+   for Android too, in Compose and in React Native, and the other way round: the same name, the
+   same variants and states, a specimen on the same gallery page, one catalogue entry.
+   `pnpm lint:mobile-ui` fails otherwise.
 4. **The developer approves from pictures.** A new or changed component enters the catalogue as
-   `"status": "proposed"`. Its pull request shows the gallery pictures of it on both platforms,
+   `"status": "proposed"`. Its pull request shows the gallery pictures of it on iOS and Android,
    light and dark. Only the developer changes it to `"approved"`. A screen that needs a proposed
    component waits for that approval, or ships in the same pull request as the component.
 
@@ -34,9 +39,11 @@ by another app as it is.
 | --- | --- |
 | Tokens and icon vocabulary | `packages/mobile-ui/tokens/tokens.json`, `tokens/icons.json` |
 | SwiftUI components | `packages/mobile-ui/ios/Sources/NessieUI/<family>/` |
+| Compose components | `packages/mobile-ui/android/nessie-ui/src/main/kotlin/works/nessie/ui/` |
 | React Native components | `packages/mobile-ui/src/<family>/` |
 | Catalogue: every component, where it is shown, its status | `packages/mobile-ui/catalogue/components.json` |
 | SwiftUI gallery and examples | `packages/mobile-ui/ios/Sources/NessieUIGallery/` |
+| Compose gallery and examples | `packages/mobile-ui/android/nessie-ui-gallery/` |
 | React Native gallery and examples | `packages/mobile-ui/src/gallery/` |
 | How to run the galleries and take the pictures | [`packages/mobile-ui/README.md`](../../packages/mobile-ui/README.md) |
 
@@ -45,7 +52,7 @@ Families: foundations, actions, marks, inputs, lists, containers, states, screen
 ## Which example to copy
 
 Each example is a whole screen built only from the library, with a comment at its top that says
-how it is put together. They have the same ids on both platforms.
+how it is put together. They have the same ids in all three halves.
 
 | You are building | Example | It shows |
 | --- | --- | --- |
@@ -59,8 +66,9 @@ how it is put together. They have the same ids on both platforms.
 | One step of a setup | `example-setup` | progress, one decision, the step list, Continue and Back |
 | Anything that opens over a screen | `example-overlays` | sheet, select sheet, confirm, actions, toast |
 
-SwiftUI examples are in `ios/Sources/NessieUIGallery/Examples/`, React Native ones in
-`src/gallery/examples/`.
+SwiftUI examples are in `ios/Sources/NessieUIGallery/Examples/`, Compose ones in
+`android/nessie-ui-gallery/src/main/kotlin/works/nessie/ui/gallery/` (the `*Examples.kt` files) and
+React Native ones in `src/gallery/examples/`.
 
 ## How lists page
 
@@ -85,6 +93,10 @@ Wrap the tree once in the theme, with the host's translated words:
 ContentView().nessieTheme(theme).environment(\.nessieStrings, strings)
 ```
 
+```kotlin
+NessieTheme(theme = theme, strings = strings) { content() }
+```
+
 ```tsx
 <NessieThemeProvider theme={theme} strings={strings}>{children}</NessieThemeProvider>
 ```
@@ -96,22 +108,28 @@ ContentView().nessieTheme(theme).environment(\.nessieStrings, strings)
 - Every word a person reads is passed in, already translated. The few words components say by
   themselves (“Try again”, “Load more”, “Page 2 of 7”) come from `NessieStrings`, which the host
   sets once in the app's language.
-- SwiftUI modifiers and React Native components pair up by name: `nessieBottomBar` and
-  `NessieBottomBar`, `nessieSheet` and `NessieSheet`, `nessieToast` and the `toast` of
-  `NessieScreen`. The catalogue lists each pair.
+- SwiftUI modifiers pair up by name with Compose and React Native components: `nessieBottomBar`
+  and `NessieBottomBar`, `nessieSheet` and `NessieSheet`, `nessieToast` and the `toast` of
+  `NessieScreen`. The catalogue lists each name on each platform.
+- In Compose, a variant is an enum (`NessieButtonVariant.Primary`), a callback is `onClick` or
+  `onChange`, and a dialog or sheet is shown while its `isPresented` is true (`NessieConfirm`,
+  `NessieSheet`, `NessieActions`).
 
 ## Changing the library
 
 - **Tokens and icons:** edit the JSON, run `pnpm --filter @nessie/mobile-ui generate`, and commit
-  the generated Swift and TypeScript with it. Generated files are never edited by hand.
-- **A component:** follow the four rules. Write both platforms, add the specimen to the same
-  gallery page on each, add or update the catalogue entry as `proposed`, and take the pictures.
-- **Checks:** `pnpm lint:mobile-ui` (generated sources are current; the catalogue, both libraries
-  and both galleries agree; the icons the app's bars use are in the vocabulary). Through Bella,
-  from the repository root, `mobile-ui` runs ESLint, the workspace typecheck and the unit tests of
-  the React Native half. From `packages/mobile-ui`, `ios` runs SwiftLint, the Swift unit tests on
-  a simulator and writes a picture of every gallery page in both themes, `rn` checks the library
-  with nothing but its own folder, and `android-bundle` bundles the Android gallery.
+  the generated Swift, Kotlin and TypeScript with it. Generated files are never edited by hand.
+- **A component:** follow the four rules. Write SwiftUI, Compose and React Native, add the specimen
+  to the same gallery page in each, add or update the catalogue entry as `proposed`, and take the
+  pictures.
+- **Checks:** `pnpm lint:mobile-ui` (generated sources are current; the catalogue, the three
+  libraries and the three galleries agree; the icons the app's bars use are in the vocabulary).
+  Through Bella, from the repository root, `mobile-ui` runs ESLint, the workspace typecheck and
+  the unit tests of the React Native half. From `packages/mobile-ui`, `ios` runs SwiftLint, the
+  Swift unit tests on a simulator and writes a picture of every gallery page in both themes,
+  `compose` runs the Kotlin unit tests, compiles the Compose half with warnings as errors and
+  builds the gallery app, `rn` checks the React Native half with nothing but its own folder, and
+  `android-bundle` bundles the React Native gallery.
 
 ## What is not in it
 
@@ -120,5 +138,5 @@ the workflow canvas and spreadsheets are not components of this library. A scree
 keeps its existing renderer or stays a web page, and the gap goes to the developer under rule 2.
 
 The app's existing native screens (`mobile/modules/nessie-chat/ios` and `android-ui`) were written
-before the library and do not use it yet. New native screens use it from the start; moving an
-existing screen onto it is its own change, one screen at a time.
+before the library and do not use it yet. New native screens use it from the start: SwiftUI on
+iOS, Compose on Android. Moving an existing screen onto it is its own change, one screen at a time.

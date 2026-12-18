@@ -70,7 +70,7 @@
     "invite": {
       "title": "Jemanden einladen",
       "steps": [
-        "Drücken Sie <strong>Personen einladen</strong>.",
+        "Drücken Sie <strong>Personen einladen</strong>. Du kannst auch einen Agenten bitten, das Einladungsformular zu öffnen.",
         "Wählen Sie <strong>Aus Ihrer Organisation</strong> und suchen Sie nach einem Namen, oder wählen Sie <strong>Per E-Mail einladen</strong> und geben Sie die Adresse ein.",
         "Wählen Sie ein bestehendes Mitglied aus, um es diesem Team hinzuzufügen, oder wählen Sie <strong>Einladung senden</strong>, um einer neuen Person per E-Mail einen Beitrittslink zu senden."
       ],

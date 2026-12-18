@@ -23,9 +23,9 @@ export const DevSidebarContent = ({ pathname }: { pathname: string }) => {
     isExpanded: (id, fallback) => DEV_FOLDS.includes(id)
       ? !collapsedSections[id]
       : (id in dynamicCollapsed ? !dynamicCollapsed[id] : fallback),
-    toggle: id => {
+    toggle: (id, expanded) => {
       if (DEV_FOLDS.includes(id)) toggleSection(id)
-      else setDynamicCollapsed(prev => ({ ...prev, [id]: !(prev[id] ?? false) }))
+      else setDynamicCollapsed(prev => ({ ...prev, [id]: expanded }))
     },
   }), [collapsedSections, dynamicCollapsed, toggleSection])
   const model = buildDevMenuModel({

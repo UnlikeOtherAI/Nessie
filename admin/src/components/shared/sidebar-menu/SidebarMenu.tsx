@@ -232,6 +232,7 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
                   >
                     <section
                       className="sidebar-menu-group"
+                      data-nessie-private={group.privateContent ? "session-list" : undefined}
                       data-headed={group.header ? 'true' : undefined}
                       data-separated={group.separated ? 'true' : undefined}
                     >

@@ -17,6 +17,7 @@
     "inactive": "Access or trigger changed",
     "crmCreated": "CRM record created",
     "crmUnconfirmed": "CRM write unconfirmed. Check DeepCRM before trying again.",
+    "record": "DeepCRM · {{id}}",
     "original": "View original input · kept for 7 days",
     "expired": "Original input unavailable"
   },

@@ -238,9 +238,9 @@
       "family": "Hilos relacionados",
       "working": "En curso",
       "snoozed": "Pospuestos",
-      "settled": "Finalizados",
+      "settled": "Terminados",
       "empty": "No hay hilos en esta vista.",
-      "older": "Cargar hilos finalizados más antiguos"
+      "older": "Cargar hilos terminados más antiguos"
     }
   },
   "retainedImport": {
