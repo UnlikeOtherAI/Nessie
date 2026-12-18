@@ -9,12 +9,12 @@ import { previousReplyRunId } from '../memory-outcomes.js'
  * (docs/standards/agent-memories.md → "When a saved wish was not followed").
  * Which reply is a structural fact, the one right before their message, and
  * its recall receipts say whether the memory was in front of the model then.
- * That tells a fault of ours from one of the model's.
+ * That tells a fault of recall's from one of the model's.
  */
 export type UnfollowedCause =
-  /** The run was never shown it: recall lost it, or newer ones filled the block. */
+  /** The run never saw it: recall did not bring it, or newer ones filled the block. */
   | 'not_shown'
-  /** The run was shown it and answered otherwise. */
+  /** The run saw it and answered otherwise. */
   | 'not_followed'
 
 export type UnfollowedMemory = { cause: UnfollowedCause; model: string; provider: string; runId: string }
@@ -52,8 +52,9 @@ export const traceUnfollowedMemory = async (
     || answered.ticketWorkId || answered.triggerId) return null
   const told = input.toldRunIds.includes(runId)
   if (!told && (!answered.startedAt || answered.startedAt <= input.heldSince)) return null
-  const shown = told || await prisma.thoughtRecall.count({
-    where: { runId, thoughtId: input.memoryId, wasInjected: true } }) > 0
+  // In the prompt, found by a search of its own, or opened.
+  const shown = told || await prisma.thoughtRecall.count({ where: { runId, thoughtId: input.memoryId,
+    OR: [{ wasInjected: true }, { wasReferenced: true }, { appliedAt: { not: null } }] } }) > 0
   if (!shown && input.mayHaveBeenKeptOut) return null
   const pin = RunOrganisationModelPinSchema.safeParse(answered.organisationModelPin)
   return {

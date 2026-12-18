@@ -94,8 +94,6 @@ export const MEMORY_SAVE_TOOL_DEFINITION: BuiltinToolDefinition = {
       },
       replaces: { type: 'string',
         description: 'The id of the one memory saved here that this corrects, changes or withdraws, so it no longer holds.' },
-      confirmed: { type: 'boolean',
-        description: 'Only after this tool asked whether the person means it from now on, and they do.' },
       teamPractice: {
         type: 'object', additionalProperties: false,
         description: 'Nominate privately for team review after this run (four per run). Only a reusable procedure, template or example. '

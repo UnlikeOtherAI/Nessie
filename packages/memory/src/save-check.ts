@@ -8,10 +8,10 @@ import {
 /**
  * Jev in front of a memory being saved (docs/standards/agent-memories.md →
  * "Before a memory is saved"). It reads the proposed text beside the memories
- * already held where it would go and says how each relates to it. It never
- * decides alone that something said is lost: a repeat leaves a memory that
- * says the same, and everything else is a question for the agent, which heard
- * the conversation. Doubt, a failure and a run with no evaluator save as before.
+ * already held where it would go and says how each relates to it. It retires
+ * nothing and drops nothing alone: a repeat leaves a memory that says the
+ * same, and everything else is a question for the agent, which heard the
+ * conversation. Doubt, a failure and a run with no evaluator save as before.
  */
 
 /** A client bound to its payer. */
@@ -34,17 +34,21 @@ export type SaveCheck = {
   passing: boolean
   /** Their message surely shows that the answer before it went without this. */
   missed: boolean
+  /** Their message surely says nothing of the wish that is to take a held one's place. */
+  notTheirs: boolean
   verdict: SaveVerdict
 }
 
 /**
- * What Jev answered, ids and numbers only. It is kept with the memory, so the
- * threshold can be held against what people's real saves turned out to mean.
+ * What Jev answered, ids and numbers only. It is kept beside the memory
+ * (`auditSaveCheck`), so the threshold can be held against what people's real
+ * saves turned out to mean.
  */
 export type SaveVerdict = {
   /** Every held memory it was not sure is about something else. */
   held: Record<string, { choice: string; p: number }>
   missed?: number
+  notTheirs?: number
   passing?: number
 }
 
@@ -92,6 +96,14 @@ const MISSED = decisionChoice(
   },
 )
 
+const THEIRS = decisionChoice(
+  'Does what `proposed` says come from the person who wrote `latest_message`?',
+  {
+    theirs: 'Yes: they say it, ask for it, agree to it, or answer a question about it.',
+    not_theirs: 'No: their message is only about other work and has nothing to do with what `proposed` says.',
+  },
+)
+
 /** An exception and another subject both leave the kept one in place, so together they decide that it stays. */
 const staysBeside = (answer: DecisionAnswer | undefined): boolean =>
   (answer?.probabilities['separate'] ?? 0) + (answer?.probabilities['exception'] ?? 0) >= SAVE_CHECK_MINIMUM_PROBABILITY
@@ -105,9 +117,18 @@ export const checkMemorySave = async (
   evaluate: SaveCheckEvaluator | null | undefined,
   input: {
     proposed: string
+    /** Nearest, newest or named first. */
     held: readonly HeldMemory[]
     /** What the person wrote, whole; absent when nobody is asking. */
     latestMessage?: string | null
+    /**
+     * The proposed text is how the person wants to be answered, so whether they
+     * mean it to last is asked. A fact or a method the agent found while
+     * working is not judged by the request it was working on.
+     */
+    wish?: boolean
+    /** It is to take a held one's place, so whether the person said it at all is asked too. */
+    replacing?: boolean
   },
 ): Promise<SaveCheck | null> => {
   if (!evaluate) return null
@@ -125,7 +146,8 @@ export const checkMemorySave = async (
   }
   const questions: Record<string, DecisionQuestion> = {
     ...Object.fromEntries([...compared.keys()].map((key) => [key, relationTo(key)])),
-    ...(message ? { lasting: LASTING } : {}),
+    ...(message && input.wish ? { lasting: LASTING } : {}),
+    ...(message && input.wish && input.replacing ? { theirs: THEIRS } : {}),
     ...(message && compared.size > 0 ? { missed: MISSED } : {}),
   }
   if (Object.keys(questions).length === 0) return null
@@ -146,15 +168,18 @@ export const checkMemorySave = async (
   })
   const passing = answers['lasting']?.probabilities['passing']
   const missed = answers['missed']?.probabilities['missed']
+  const notTheirs = answers['theirs']?.probabilities['not_theirs']
   return {
     sameAs: related('same')[0] ?? null,
     replaces: related('replaces'),
     separate: [...compared].filter(([key]) => staysBeside(answers[key])).map(([, id]) => id),
     passing: sure('lasting') === 'passing',
     missed: sure('missed') === 'missed',
+    notTheirs: sure('theirs') === 'not_theirs',
     verdict: {
       held: Object.fromEntries(unsettled),
       ...(missed === undefined ? {} : { missed }),
+      ...(notTheirs === undefined ? {} : { notTheirs }),
       ...(passing === undefined ? {} : { passing }),
     },
   }

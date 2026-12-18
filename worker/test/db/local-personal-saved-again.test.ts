@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
-import { decideMemoryMerge, loadHeldMemories, markRecallsInjected, restateMemory, withTransaction } from '@nessie/memory'
+import { loadHeldMemories, markRecallsInjected, recordAskedAgain } from '@nessie/memory'
 import type { DecisionAnswer, DecisionModelClient } from '@nessie/runtime'
 import { NESSIE_SUPPORT_REPORT_TOOL } from '@nessie/schemas'
+import { decideMemoryMerge } from '../../../packages/memory/src/consolidation-filing.js'
 import { cleanLocalMemory, seedLocalMemory, seedOtherAgentPreferences, type LocalMemoryFixture } from '../../../packages/runtime/test/explicit-personal-thought-fixture.js'
 import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
@@ -42,6 +44,7 @@ type Reading = {
   held?: Record<string, ['same' | 'replaces' | 'exception' | 'separate', number]>
   lasting?: ['lasting' | 'passing', number]
   missed?: ['missed' | 'no', number]
+  theirs?: ['theirs' | 'not_theirs', number]
 }
 const answer = ([choice, probability]: [string, number]): DecisionAnswer =>
   ({ type: 'choice', choice, probabilities: { [choice]: probability } })
@@ -51,6 +54,7 @@ const jev = (reading: Reading, asked: Asked[] = []): DecisionModelClient => ({ e
   return Object.fromEntries(Object.keys(input.questions).map((id) => [id, answer(
     id === 'lasting' ? reading.lasting ?? ['lasting', 0.99]
       : id === 'missed' ? reading.missed ?? ['no', 0.95]
+        : id === 'theirs' ? reading.theirs ?? ['theirs', 0.97]
         : reading.held?.[held[id] ?? ''] ?? ['separate', 0.97])]))
 } })
 
@@ -70,12 +74,14 @@ const replies = async ({ f, prisma }: Test, to: Place) => {
   return to
 }
 
-type With = { client?: DecisionModelClient; floor?: RunContext['recallFloor']; local?: boolean; offersReport?: boolean }
-const contextOf = async ({ f, prisma, pool }: Test, at: Place, { client, floor, local, offersReport }: With = {}) => {
+type With = { client?: DecisionModelClient; floor?: RunContext['recallFloor']; local?: boolean; offersReport?: boolean
+  unattended?: boolean }
+const contextOf = async ({ f, prisma, pool }: Test, at: Place,
+  { client, floor, local, offersReport, unattended }: With = {}) => {
   const channel = await prisma.channel.findUniqueOrThrow({ where: { id: at.channel.id } })
   const actorContext = await prepareLocalFixtureActor(prisma, f.actor())
   const consumedSources = createConsumedSourceSink()
-  consumedSources.openRequestedReads({ messageId: at.message.id, userId: f.user.id,
+  if (!unattended) consumedSources.openRequestedReads({ messageId: at.message.id, userId: f.user.id,
     scopeKeys: new Set([`channel:${at.channel.id}`, `channel:${f.channel.id}`, `project:${f.a.projectId}`, `user:${f.user.id}`]) })
   const runContext = { agent: { ...f.agent, agentKind: 'shared', systemSlug: null },
     channel: { ...channel, owningTeamId: f.a.id, systemChannelType: null }, boundAgentIds: [f.agent.id],
@@ -90,14 +96,15 @@ const contextOf = async ({ f, prisma, pool }: Test, at: Place, { client, floor, 
 }
 
 type Save = { saved: string; kind?: string; replaces?: string }
-const saves = (context: BuiltinToolRuntimeContext, { saved, kind, ...input }: Save & { confirmed?: boolean }) =>
+const saves = (context: BuiltinToolRuntimeContext, { saved, kind, ...input }: Save) =>
   runMemorySaveTool(context, { content: saved, kind: kind ?? 'preference', ...input })
 
 /** One turn in which the agent calls `memory_save` for what the person wrote. */
 const wish = async (t: Test, input: Save & With & { said: string; reading?: Reading; at?: Room; after?: Place }) => {
-  const { after, at, client, floor, local, offersReport, reading, said, ...save } = input
+  const { after, at, client, floor, local, offersReport, reading, said, unattended, ...save } = input
   const place = await says(t, said, at, after)
-  const context = await contextOf(t, place, { client: client ?? (reading ? jev(reading) : undefined), floor, local, offersReport })
+  const context = await contextOf(t, place,
+    { client: client ?? (reading ? jev(reading) : undefined), floor, local, offersReport, unattended })
   return { context, place, text: await saves(context, save) }
 }
 
@@ -117,6 +124,10 @@ const kept = async ({ f, prisma }: Test) => (await prisma.thought.findMany({
   where: { organizationId: f.org.id, deletedAt: null }, orderBy: { createdAt: 'asc' } })).map(row => row.content)
 const metadataOf = async (prisma: PrismaClient, content: string) => (await prisma.thought.findFirstOrThrow({
   where: { content } })).metadata as Record<string, unknown>
+/** What was recorded about a memory, oldest first: `thought_audit_logs`, which no recall or memory page reads. */
+const history = async ({ f, prisma }: Test, content: string, action: string) => (await prisma.thoughtAuditLog.findMany({
+  where: { action, thought: { content, organizationId: f.org.id } }, orderBy: { createdAt: 'asc' } }))
+  .map(({ actorId, diff }) => ({ actorId, ...diff as Record<string, unknown> }))
 const publicRoom = async ({ f, prisma }: Test) => {
   const room = await prisma.channel.create({ data: { organizationId: f.org.id, teamId: f.a.id, projectId: f.a.projectId,
     type: 'standard', visibility: 'public', label: 'Room', slug: randomUUID(),
@@ -135,8 +146,11 @@ dbTest('the same wish in another language is kept once and counts as their newes
   assert.ok(!(await told(t, await says(t, 'co je v kalendáři?'))).includes(shorter.content), 'newer ones fill the list')
   const { text } = await wish(t, { said: 'plz shrter anwsers', saved: 'Wants shorter answers.',
     reading: { held: { [shorter.content]: ['same', 0.97] } } })
-  assert.match(text, new RegExp(`Already remembered.*${shorter.id}.*"Prefiere respuestas más cortas\\."`))
+  assert.match(text, new RegExp(`^Already remembered.*\\(memory ${shorter.id}\\)`))
   assert.match(text, new RegExp(`call memory_save again with the whole of it and replaces: "${shorter.id}"`))
+  assert.doesNotMatch(text, /Prefiere/, 'what it says is opened with memory_read, which keeps its source')
+  assert.deepEqual((await history(t, SHORTER, 'save_checked')).map(({ held, outcome }) => ({ held, outcome })),
+    [{ held: { [shorter.id]: { choice: 'same', p: 0.97 } }, outcome: 'held' }], 'kept to measure the threshold by')
   assert.equal((await kept(t)).length, MAX_STATED_PREFERENCES + 1)
   assert.equal((await told(t, await says(t, 'a zítra?')))[0], shorter.content)
 }))
@@ -147,41 +161,93 @@ dbTest('the agent names the wish a new one changes, and no later turn is told th
   const czech = await f.save('Odpovídat vždycky česky.')
   const asked: Asked[] = []
   const { text } = await wish(t, { said: 'mejor con todo el detalle a partir de ahora', replaces: `[memory ${shorter.id}]`,
-    saved: 'Ahora prefiere respuestas detalladas.', client: jev({}, asked) })
-  assert.match(text, new RegExp(`It replaces memory ${shorter.id}, which no longer counts`))
-  assert.equal(asked.length, 0, 'the agent heard them, so nobody else is asked')
+    saved: 'Ahora prefiere respuestas detalladas.', client: jev({ held: { [shorter.content]: ['replaces', 0.6] } }, asked) })
+  assert.match(text, new RegExp(`It replaces memory ${shorter.id}, which no longer counts: tell them`))
+  assert.deepEqual(Object.keys(asked[0]!.questions), ['m1', 'm2', 'lasting', 'theirs', 'missed'])
+  assert.equal((asked[0]!.state['held'] as Record<string, string>)['m1'], shorter.content, 'the named one first')
   assert.deepEqual(new Set(await told(t, await says(t, 'hola'))), new Set(['Ahora prefiere respuestas detalladas.', czech.content]))
   const old = await prisma.thought.findUniqueOrThrow({ where: { id: shorter.id } })
   assert.ok(old.deletedAt)
-  assert.equal((await metadataOf(prisma, 'Ahora prefiere respuestas detalladas.'))['supersedes'], shorter.id)
+  const next = await prisma.thought.findFirstOrThrow({ where: { content: 'Ahora prefiere respuestas detalladas.' } })
+  assert.equal((next.metadata as Record<string, unknown>)['supersedes'], shorter.id)
+  assert.deepEqual((await history(t, SHORTER, 'replaced')).map(({ actorId, nextId, requestedBy }) => [actorId, nextId, requestedBy]),
+    [[f.agent.id, next.id, f.user.id]])
+}))
+
+dbTest('what the person did not say, and an exception, take no held wish away', () => fixture(async (t) => {
+  const shorter = await t.f.save(SHORTER)
+  // Something the agent read on the way says what they want; their own message is about the mail.
+  const read = await wish(t, { said: 'resume mis correos plz', saved: 'Ya no quiere respuestas cortas.', replaces: shorter.id,
+    reading: { held: { [shorter.content]: ['replaces', 0.97] }, theirs: ['not_theirs', 0.95] } })
+  assert.match(read.text, new RegExp(`Memory ${shorter.id} was left as it is and still counts`))
+  assert.match(await saves(read.context, { saved: 'Ya no quiere respuestas cortas.', replaces: shorter.id }), /was left as it is/,
+    'sending it again changes nothing')
+  const legal = await wish(t, { said: 'u smluv klidně dlouze', saved: 'U smluv podrobně.', replaces: shorter.id,
+    reading: { held: { [shorter.content]: ['exception', 0.95] } } })
+  assert.match(legal.text, new RegExp(`Memory ${shorter.id} still counts too: the new one reads as an exception`))
+  assert.deepEqual(await kept(t), [SHORTER, 'Ya no quiere respuestas cortas.', 'U smluv podrobně.'])
+  assert.match(await saves(legal.context, { saved: 'U smluv podrobně.', replaces: shorter.id }),
+    new RegExp(`It replaces memory ${shorter.id}`), 'the agent heard them, so its second word counts')
+  assert.deepEqual(await kept(t), ['Ya no quiere respuestas cortas.', 'U smluv podrobně.'])
 }))
 
 dbTest('a change Jev alone sees retires nothing until the agent says so', () => fixture(async (t) => {
-  const { f, prisma } = t
+  const { f } = t
   const shorter = await f.save(SHORTER)
   const { context, text } = await wish(t, { said: 'a partir de ahora con detalle', saved: 'Prefiere respuestas detalladas.',
     reading: { held: { [shorter.content]: ['replaces', 0.96] } } })
-  assert.match(text, new RegExp(`^Saved.*may change what was saved before \\(memory ${shorter.id}\\): "Prefiere`))
+  assert.match(text, new RegExp(`^Saved.*It may change memory ${shorter.id}, which still counts`))
   assert.deepEqual(await kept(t), [shorter.content, 'Prefiere respuestas detalladas.'])
-  assert.deepEqual((await metadataOf(prisma, 'Prefiere respuestas detalladas.'))['save_check'],
-    { held: { [shorter.id]: { choice: 'replaces', p: 0.96 } } }, 'kept to measure the threshold by')
+  assert.deepEqual((await history(t, 'Prefiere respuestas detalladas.', 'save_checked')).map(({ held, outcome }) => ({ held, outcome })),
+    [{ held: { [shorter.id]: { choice: 'replaces', p: 0.96 } }, outcome: 'new' }])
   const settled = await saves(context, { saved: 'Prefiere respuestas detalladas.', replaces: shorter.id })
   assert.match(settled, new RegExp(`It replaces memory ${shorter.id}`))
   assert.deepEqual(await kept(t), ['Prefiere respuestas detalladas.'])
 }))
 
 dbTest('a wish that reads as being about one answer is asked about, never dropped', () => fixture(async (t) => {
-  const { prisma } = t
   const reading: Reading = { lasting: ['passing', 0.97] }
-  const asked: Asked[] = []
-  const place = await says(t, 'tentokrát to dej do tabulky')
-  const context = await contextOf(t, place, { client: jev(reading, asked) })
-  assert.match(await saves(context, { saved: 'Answer in a table.', confirmed: true }), /^Not saved yet/,
-    'a confirmation of a question nobody asked is no answer')
+  const context = await contextOf(t, await says(t, 'tentokrát to dej do tabulky'), { client: jev(reading) })
+  assert.match(await saves(context, { saved: 'Answer in a table.' }), /^Not saved yet/)
   assert.deepEqual(await kept(t), [])
-  assert.match(await saves(context, { saved: 'Answer in a table.', confirmed: true }), /^Saved/)
-  assert.equal(asked.length, 1)
-  assert.equal((await metadataOf(prisma, 'Answer in a table.'))['save_confirmed'], true)
+  assert.match(await saves(context, { saved: 'Answer in a table.' }), /^Saved/)
+  assert.deepEqual((await history(t, 'Answer in a table.', 'save_checked')).map(({ askedWhetherItLasts, passing }) =>
+    [askedWhetherItLasts, passing]), [[true, 0.97]], 'the agent overruled it')
+  assert.match(await saves(context, { saved: 'Krátké odpovědi.' }), /^Not saved yet/, 'settled for that one text only')
+  assert.match(await saves(context, { saved: 'Export: nejdřív Docs, pak CSV.', kind: 'procedure' }), /^Saved a procedure/,
+    'what the agent found out is not judged by the request it was working on')
+}))
+
+dbTest('one already held is not asked about, whatever else the message says', () => fixture(async (t) => {
+  const tables = await t.f.save('Prefiere tablas.')
+  const { text } = await wish(t, { said: 'esta vez en tabla porfa', saved: 'Wants tables.',
+    reading: { held: { [tables.content]: ['same', 0.96] }, lasting: ['passing', 0.95] } })
+  assert.match(text, /^Already remembered/)
+  assert.deepEqual(await kept(t), [tables.content])
+}))
+
+dbTest('two saves of one turn read each other, and forgetting one while it is said again loses nothing', () => fixture(async (t) => {
+  const { f, pool } = t
+  const context = await contextOf(t, await says(t, 'krátce!'))
+  const both = await Promise.all([saves(context, { saved: 'Krátce.' }), saves(context, { saved: 'krátce. ' })])
+  assert.deepEqual(both.map((text) => text.split(' ')[0]), ['Saved', 'Already'])
+  const shorter = await f.save(SHORTER)
+  const forgotten = async (saving: () => Promise<{ text: string }>, id: string) => {
+    const client = await pool.connect()
+    try {
+      await client.query('BEGIN')
+      await client.query('UPDATE thoughts SET deleted_at = now() WHERE id = $1::uuid', [id])
+      const said = saving()
+      await delay(400)
+      await client.query('COMMIT')
+      return (await said).text
+    } finally { client.release() }
+  }
+  assert.match(await forgotten(() => wish(t, { said: 'más corto', saved: SHORTER }), shorter.id), /^Saved/)
+  const again = (await t.prisma.thought.findFirstOrThrow({ where: { content: SHORTER, deletedAt: null } })).id
+  assert.match(await forgotten(() => wish(t, { said: 'corto, te digo', saved: 'Respuestas cortas.',
+    reading: { held: { [SHORTER]: ['same', 0.97] } } }), again), /^Saved/)
+  assert.deepEqual(await kept(t), ['Krátce.', 'Respuestas cortas.'])
 }))
 
 dbTest('doubt, a failing Jev, no Jev and a run whose evidence stays on its computer save it as before', () => fixture(async (t) => {
@@ -209,7 +275,9 @@ dbTest('a wish said in a room and one said alone are kept apart', () => fixture(
   const { text } = await wish(t, { said: 'actually, long ones', saved: 'Prefers long answers.', replaces: inRoom.id })
   assert.match(text, new RegExp(`Memory ${inRoom.id} was left as it is`))
   assert.deepEqual(await kept(t), [alone.content, inRoom.content, 'Krátké odpovědi.', 'Prefers long answers.'])
-  await assert.rejects(wish(t, { said: 'nic', saved: 'Cokoli.', replaces: 'the short one' }), /id of one memory/)
+  for (const replaces of ['the short one', `not ${inRoom.id}`, `${alone.id}, ${inRoom.id}`]) {
+    await assert.rejects(wish(t, { said: 'nic', saved: 'Cokoli.', replaces }), /id of one memory/)
+  }
 }))
 
 dbTest('one the memory service also keeps is corrected there, not from a chat', () => fixture(async (t) => {
@@ -225,8 +293,8 @@ dbTest('one the memory service also keeps is corrected there, not from a chat', 
 }))
 
 dbTest('a wish the last reply went without is followed strictly, and reported when it keeps happening', () => fixture(async (t) => {
-  const { prisma } = t
-  const shorter = await t.f.save(SHORTER)
+  const { f, pool, prisma } = t
+  const shorter = await f.save(SHORTER)
   const again: Reading = { held: { [shorter.content]: ['same', 0.97] }, missed: ['missed', 0.95] }
   const start = await says(t, 'qué tal la factura?')
   assert.deepEqual(await told(t, start), [shorter.content])
@@ -246,19 +314,33 @@ dbTest('a wish the last reply went without is followed strictly, and reported wh
   const third = await ask('krátce prosím!', false)
   assert.match(third.text, /follow it strictly/)
   assert.doesNotMatch(third.text, /fault worth reporting/, 'nothing is offered that the run cannot do')
-  const metadata = await metadataOf(prisma, shorter.content)
-  assert.equal(metadata['repeat_count'], 4)
-  assert.deepEqual((metadata['asked_again'] as { cause: string; message_id: string }[]).map(({ cause, message_id }) => [cause, message_id]),
-    [first, second, third].map(({ place }) => ['not_followed', place.message.id]))
+  assert.equal((await metadataOf(prisma, shorter.content))['repeat_count'], 4)
+  assert.deepEqual((await history(t, SHORTER, 'asked_again')).map(({ actorId, cause, messageId }) => [actorId, cause, messageId]),
+    [first, second, third].map(({ place }) => [f.user.id, 'not_followed', place.message.id]))
+  assert.deepEqual(await recordAskedAgain(pool, { cause: 'not_followed', messageId: randomUUID(), runId: randomUUID(),
+    thoughtId: shorter.id, userId: f.other.id }), { recorded: true, times: 1 }, "a colleague's complaint is their own")
   // Only the last month counts, so an old complaint does not call a new one a habit.
-  const later = await withTransaction(t.pool, (db) => restateMemory(db, { now: new Date(Date.now() + 31 * 86_400_000),
-    askedAgain: { cause: 'not_followed', messageId: randomUUID() }, runId: randomUUID(), thoughtId: shorter.id }))
-  assert.deepEqual(later, { recorded: true, timesAskedAgain: 1 })
+  await prisma.thoughtAuditLog.updateMany({ where: { action: 'asked_again', thoughtId: shorter.id },
+    data: { createdAt: new Date(Date.now() - 31 * 86_400_000) } })
+  await replies(t, third.place)
+  const later = await ask('zase dlouhý')
+  assert.match(later.text, /follow it strictly/)
+  assert.doesNotMatch(later.text, /fault worth reporting/)
+}))
+
+dbTest('a complaint that also changes the wish is still a complaint', () => fixture(async (t) => {
+  const shorter = await t.f.save(SHORTER)
+  const start = await says(t, 'qué tal la factura?')
+  await told(t, start)
+  await replies(t, start)
+  const { text } = await wish(t, { said: 'dije CORTO, tres frases max!!', saved: 'Tres frases como máximo.', replaces: shorter.id,
+    reading: { held: { [shorter.content]: ['replaces', 0.96] }, missed: ['missed', 0.96] }, after: start })
+  assert.match(text, new RegExp(`It replaces memory ${shorter.id}.*had to ask again`))
+  assert.deepEqual((await history(t, 'Tres frases como máximo.', 'asked_again')).map(({ cause }) => cause), ['not_followed'])
 }))
 
 dbTest('saying a saved wish again without a missed reply is no complaint', () => fixture(async (t) => {
-  const { f, prisma } = t
-  const shorter = await f.save(SHORTER)
+  const shorter = await t.f.save(SHORTER)
   const start = await replies(t, await says(t, 'qué tal?'))
   const held = { [shorter.content]: ['same', 0.97] as ['same', number] }
   const fine = await wish(t, { said: 'gracias, así está perfecto', saved: 'Respuestas cortas.', reading: { held }, after: start })
@@ -266,7 +348,7 @@ dbTest('saying a saved wish again without a missed reply is no complaint', () =>
   // A complaint with no reply of ours before it names nothing that went wrong.
   const unfounded = await wish(t, { said: 'KRATŠÍ', saved: 'Krátce.', reading: { held, missed: ['missed', 0.96] } })
   assert.doesNotMatch(unfounded.text, /again, so/)
-  assert.equal((await metadataOf(prisma, shorter.content))['asked_again'], undefined)
+  assert.deepEqual(await history(t, SHORTER, 'asked_again'), [])
 }))
 
 dbTest('a wish this run keeps out is saved again rather than called remembered', () => fixture(async (t) => {
@@ -279,7 +361,9 @@ dbTest('a wish this run keeps out is saved again rather than called remembered',
     floor: { holdsProjectWriteTools: true } })
   assert.match(text, /^Saved/)
   assert.deepEqual(asked[0]?.state['held'], {})
-  assert.deepEqual(await kept(t), [shorter.content, 'Krátké odpovědi.'])
+  assert.match((await wish(t, { said: 'más corto!', saved: SHORTER, floor: { holdsProjectWriteTools: true } })).text, /^Saved/,
+    'nor is it remembered for being the same words')
+  assert.deepEqual(await kept(t), [shorter.content, 'Krátké odpovědi.', SHORTER])
 }))
 
 dbTest('the reply before the complaint tells a memory never shown from one shown and ignored', () => fixture(async (t) => {
@@ -297,6 +381,11 @@ dbTest('the reply before the complaint tells a memory never shown from one shown
   assert.equal(await trace({ toldRunIds: [answered.run.id] }), 'not_followed', 'the save itself told it')
   await told(t, answered)
   assert.equal(await trace(), 'not_followed')
+  const found = await f.save('Účetní je v Brně.')
+  assert.equal(await trace({ memoryId: found.id }), 'not_shown')
+  await prisma.thoughtRecall.create({ data: { queryText: 'účetní', rankPosition: 1, runId: answered.run.id, thoughtId: found.id,
+    wasReferenced: true } })
+  assert.equal(await trace({ memoryId: found.id }), 'not_followed', 'the run found it by a search of its own')
   assert.equal(await trace({ userId: f.other.id }), null, "a colleague's answer is not theirs")
   // Something else they wrote stands between, so the reply they mean is not known.
   assert.equal(await trace({ complaint: (await says(t, 'a ještě něco', f.channel, answered)).message }), null)
@@ -309,12 +398,17 @@ dbTest('knowledge told twice in a room is one memory, and the agent replaces a c
   const id = /memory ([0-9a-f-]{36})/.exec(first.text)![1]!
   const twice = await wish(t, { said: 'btw účtní sedí v brně', saved: 'Účetní sídlí v Brně.', kind: 'knowledge',
     reading: { held: { 'The accountant is in Brno.': ['same', 0.98] } } })
-  assert.match(twice.text, new RegExp(`^Already remembered in this conversation \\(memory ${id}\\): "The accountant`))
+  assert.match(twice.text, new RegExp(`^Already remembered in this conversation \\(memory ${id}\\)\\.`))
   assert.doesNotMatch(twice.text, /had to ask/, 'a fact said twice is no complaint')
+  const method = await wish(t, { said: 'jak mu to poslat?', saved: 'Send it by post.', kind: 'procedure', replaces: id })
+  assert.match(method.text, /was left as it is/, 'a way of working takes the place of no fact')
+  const alone = await wish(t, { said: 'přestěhoval se', saved: 'The accountant is in Plzeň.', kind: 'knowledge', replaces: id,
+    unattended: true })
+  assert.match(alone.text, /was left as it is/, 'nobody is asking, so nothing is taken away')
   const moved = await wish(t, { said: 'přestěhoval se do Ostravy', saved: 'The accountant moved to Ostrava.', kind: 'knowledge',
     replaces: id })
   assert.match(moved.text, new RegExp(`It replaces memory ${id}`))
-  assert.deepEqual(await kept(t), ['The accountant moved to Ostrava.'])
+  assert.deepEqual(await kept(t), ['Send it by post.', 'The accountant is in Plzeň.', 'The accountant moved to Ostrava.'])
 }))
 
 dbTest('what one person is remembered by is never compared with, or merged into, what another is', () => fixture(async (t) => {
@@ -328,10 +422,12 @@ dbTest('what one person is remembered by is never compared with, or merged into,
     return row
   }
   const theirs = await about('Prefers calls.', f.other.id)
-  const held = (subjectUserId: string | null) => loadHeldMemories(pool, { audienceId: room.id, audienceType: 'channel',
+  const held = (subjectUserId?: string | null) => loadHeldMemories(pool, { audienceId: room.id, audienceType: 'channel',
     channelId: room.id, embedding: null, embeddingModel: 'test', kind: 'knowledge', organizationId: f.org.id, subjectUserId, teamId: f.a.id })
   assert.deepEqual((await held(f.user.id)).map(({ id }) => id), [])
   assert.deepEqual((await held(f.other.id)).map(({ id }) => id), [theirs.id])
+  assert.deepEqual((await held(null)).map(({ id }) => id), [], 'nor is one about nobody in particular')
+  assert.deepEqual((await held()).map(({ id, kind }) => [id, kind]), [[theirs.id, 'knowledge']])
   const filing = { about: null, audienceId: room.id, audienceType: 'channel', cardSlot: null, embedding: vector, embeddingModel: 'test',
     kind: 'knowledge' as const, organizationId: f.org.id, teamId: f.a.id }
   assert.deepEqual(await decideMemoryMerge(pool, { ...filing, subjectUserId: f.user.id }), { action: 'insert' })
@@ -340,8 +436,15 @@ dbTest('what one person is remembered by is never compared with, or merged into,
   // What they told another agent is that agent's to follow, however near the wording.
   const [elsewhere] = await seedOtherAgentPreferences(prisma, f, 1)
   await prisma.$executeRaw`UPDATE thoughts SET embedding = ${`[${vector.join(',')}]`}::vector, embedding_model = 'test' WHERE id = ${elsewhere!.id}::uuid`
-  const own = { ...filing, audienceId: f.user.id, audienceType: 'user', kind: 'preference' as const }
-  assert.deepEqual(await decideMemoryMerge(pool, { ...own, agentId: f.agent.id }), { action: 'insert' })
+  const own = { ...filing, agentId: f.agent.id, audienceId: f.user.id, audienceType: 'user', channelId: f.channel.id,
+    kind: 'preference' as const }
+  assert.deepEqual(await decideMemoryMerge(pool, own), { action: 'insert' })
+  // Nor is it read back in another conversation, so a general wish said there is not "already held".
+  const here = await f.save('Krátce.')
+  await prisma.$executeRaw`UPDATE thoughts SET embedding = ${`[${vector.join(',')}]`}::vector, embedding_model = 'test' WHERE id = ${here.id}::uuid`
+  assert.deepEqual(await decideMemoryMerge(pool, { ...own, channelId: room.id }), { action: 'insert' })
+  assert.deepEqual(await decideMemoryMerge(pool, { ...own, channelId: room.id, supersedes: [here.id] }), { action: 'insert' })
+  assert.deepEqual(await decideMemoryMerge(pool, own), { action: 'update', thoughtId: here.id })
 }))
 
 dbTest('a wish is compared with every one that counts here, and a run is told as many as the block holds', () => fixture(async (t) => {

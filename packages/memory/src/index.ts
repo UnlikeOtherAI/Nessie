@@ -38,6 +38,7 @@ export {
 export {
   DUPLICATE_SIMILARITY,
   filingForKind,
+  isWidenableKind,
   mentionsPrivateSource,
   privateSourceIdentifiers,
   SUPERSEDE_SIMILARITY,
@@ -46,6 +47,7 @@ export {
   teamShareableText,
 } from './consolidation-filing.js'
 export { loadHeldMemories, restateMemory, type StoredHeldMemory } from './held-memories.js'
+export { auditSaveCheck, auditThought, recordAskedAgain } from './thought-audit.js'
 export {
   checkMemorySave,
   MAX_HELD_COMPARED,

@@ -1,6 +1,7 @@
 import { emailAddressPattern, httpUrlPattern, type MemoryCardSlot, type MemoryKind } from '@nessie/schemas'
 
 import type { ThoughtMemoryCategory, ThoughtMemoryType } from './capture.js'
+import { HELD_MEMORY_KIND_SQL, SAME_SUBJECT_SQL, TOLD_HERE_SQL } from './held-memory-sql.js'
 import type { SaveCheck } from './save-check.js'
 import { validateProcedureMarkdown } from '@remember-ninja/learning'
 
@@ -158,20 +159,6 @@ export const mentionsPrivateSource = (text: string, identifiers: ReadonlySet<str
   return false
 }
 
-/** The kind a stored thought was filed as, for rows from before the kind was recorded too. */
-export const HELD_MEMORY_KIND_SQL = (table: string): string => `COALESCE(
-  ${table}.metadata->>'kind', ${table}.metadata->'learning'->>'kind', CASE
-    WHEN ${table}.memory_type = 'episodic' THEN 'experience'
-    WHEN ${table}.memory_type = 'procedural' THEN 'procedure'
-    WHEN ${table}.memory_category = 'preference' THEN 'preference'
-    WHEN ${table}.memory_category IN ('intent','reason') THEN 'decision'
-    ELSE 'knowledge' END)`
-
-/** Two memories about two people are never one, however alike: "prefers calls" of one says nothing of the other. */
-export const SAME_SUBJECT_SQL = (table: string, subject: string): string => `(
-  ${subject}::text IS NULL OR ${table}.metadata->>'subject_user_id' IS NULL
-    OR ${table}.metadata->>'subject_user_id' = ${subject}::text)`
-
 /** A learned memory repeating one already held: the same thing said again. */
 export const DUPLICATE_SIMILARITY = 0.95
 /** A learned memory about the same thing, said differently: the newer replaces it. */
@@ -208,9 +195,10 @@ export const decideMemoryMerge = async (
     supersedes?: readonly string[]
     /** Held memories already judged to be about something else, however near their wording. */
     apart?: readonly string[]
-    /** The agent this is filed for: what a person told another agent is that agent's to follow. */
+    /** The agent and conversation this is filed from: a wish told to another agent, or elsewhere, stays theirs. */
     agentId?: string
-    /** Who the new memory is about, when it is about a person. */
+    channelId?: string
+    /** Who the new memory is about: null for nobody, absent when the writer cannot tell. */
     subjectUserId?: string | null
   },
 ): Promise<MemoryMerge> => {
@@ -219,8 +207,10 @@ export const decideMemoryMerge = async (
     const named = await db.query(`SELECT id FROM thoughts
       WHERE id = ANY($1::uuid[]) AND organization_id = $2::uuid AND team_id = $3::uuid
         AND audience_type = $4::"ThoughtAudienceType" AND audience_id = $5::uuid AND deleted_at IS NULL
+        AND ${TOLD_HERE_SQL('thoughts', '$6', '$7')}
       ORDER BY id LIMIT 1`,
-    [input.supersedes, input.organizationId, input.teamId, input.audienceType, input.audienceId])
+    [input.supersedes, input.organizationId, input.teamId, input.audienceType, input.audienceId,
+      input.agentId ?? null, input.channelId ?? null])
     const held = named.rows[0] as { id: string } | undefined
     if (held) return { action: 'supersede', thoughtId: held.id }
   }
@@ -246,14 +236,13 @@ export const decideMemoryMerge = async (
        AND ${HELD_MEMORY_KIND_SQL('thoughts')} = $7
        AND embedding IS NOT NULL AND embedding_model = $6 AND id <> ALL($8::uuid[])
        AND ${SAME_SUBJECT_SQL('thoughts', '$9')}
-       AND (audience_type <> 'user' OR metadata->>'memory_origin' IS DISTINCT FROM 'agent_memory_save'
-         OR EXISTS (SELECT 1 FROM runs saving_run WHERE saving_run.id::text = thoughts.metadata->>'source_run_id'
-           AND saving_run.agent_id::text = $10::text))
+       AND ${TOLD_HERE_SQL('thoughts', '$10', '$11')}
      ORDER BY embedding <=> $5::vector
      LIMIT 1`,
     [input.organizationId, input.teamId, input.audienceType, input.audienceId,
       `[${input.embedding.join(',')}]`, input.embeddingModel, input.kind, input.apart ?? [],
-      input.subjectUserId ?? null, input.agentId ?? null],
+      input.subjectUserId === undefined ? null : input.subjectUserId ?? '', input.agentId ?? null,
+      input.channelId ?? null],
   )
   type Nearest = { id: string; metadata: Record<string, unknown> | null; similarity: number }
   const row = nearest.rows[0] as Nearest | undefined
@@ -274,15 +263,21 @@ export const lockHeldMemory = async (db: Queryable, thoughtId: string): Promise<
 
 /**
  * The repeat Jev was sure of (`checkConsolidationWrites`), or null when the
- * thresholds above should decide. A wording far from the held one can say the
- * same, and one close enough to pass for a repeat can say something else
- * ("within 3 days", "within 5 days"; `apart` above), which no distance tells.
- * Nothing is retired on Jev's word: the run's own extraction names what a new
- * memory replaces, having read the conversation. The check ran before the
- * filing transaction, so a memory retired since then no longer counts.
+ * thresholds above should decide. No agent is left to ask after a run, so
+ * Jev's word alone drops nothing: the two must be close enough for one to
+ * replace the other as well. Close wording can also say something else
+ * ("within 3 days", "within 5 days"), which is `apart` above. The check ran
+ * before the filing transaction, so a memory retired since then no longer counts.
  */
-export const mergeFromCheck = async (db: Queryable, check: SaveCheck | null): Promise<MemoryMerge | null> =>
-  check?.sameAs && await lockHeldMemory(db, check.sameAs) ? { action: 'update', thoughtId: check.sameAs } : null
+export const mergeFromCheck = async (db: Queryable, check: SaveCheck | null,
+  input: { embedding: readonly number[] | null; embeddingModel: string }): Promise<MemoryMerge | null> => {
+  if (!check?.sameAs || !input.embedding?.length) return null
+  const { rows } = await db.query(
+    `SELECT 1 FROM thoughts WHERE id = $1::uuid AND deleted_at IS NULL AND embedding_model = $3
+       AND 1 - (embedding <=> $2::vector) >= ${SUPERSEDE_SIMILARITY} FOR UPDATE`,
+    [check.sameAs, `[${input.embedding.join(',')}]`, input.embeddingModel])
+  return rows.length > 0 ? { action: 'update', thoughtId: check.sameAs } : null
+}
 
 /** A repeat refreshes the memory it repeats instead of piling up beside it. */
 export const refreshRepeatedMemory = async (
