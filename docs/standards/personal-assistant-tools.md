@@ -436,11 +436,11 @@ Per-tool facts:
   pressed and Continues to chat ingress's `conversation_message` delivery of
   that message by them; a replay names them as the presser; and every message
   of the turn — its own, its batch, drained and steered ones on every run of
-  it — is their own composer message. A program connected over MCP posts as the
-  person, so it is refused twice: by its credential on the run
-  (`actionContext.agentCredentialId`), and by the `postedBy: 'program'` mark
-  the MCP send tool stamps on every message it writes, which only this rule
-  reads. A routine, a trigger, a delegation, a handoff, a confined run and a
+  it — is their own composer message. A message an app connected over MCP sends
+  for the person is theirs: it is stored like any they type, and its run carries
+  the app's credential (`actionContext.agentCredentialId`) for the move's audit
+  row, not as a refusal. A routine, a trigger, a delegation, a handoff (which can
+  carry that credential too, with a purpose), a confined run and a
   Continue or Restart someone else (or nobody) pressed are all refused; the
   run's note leaves the tool out on those runs too (`run-conversation-facts.ts`).
   It is also refused outside that DM and for anybody else. The tool is not always active (`requiresLiveRequester`, category

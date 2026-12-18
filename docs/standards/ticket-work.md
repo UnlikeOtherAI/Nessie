@@ -134,6 +134,14 @@ board events may follow existing work only when explicitly enabled. Human action
 are checked against current board access. The selected team remains the data
 boundary; no new identity or membership store is introduced.
 
+A ticket change a connected app makes directly keeps origin `token`, so it starts
+and steers nothing. An answer passed on from the person's own conversation with
+the agent is different: it counts as the person's (`session`) even when a
+connected app sent their message, because the person gave the app the right to
+write in their conversations, and the board right is checked again before the
+work wakes. Each one written is audited as `ticket.work_steered`, as the
+person's, with the app's credential when one sent the message.
+
 When a pickup was skipped because of its origin, the ticket can offer an editor
 an assignment to the agent. It checks the active assignment rule, board, ticket
 type and existing work before showing the action. Selecting it uses the same
@@ -270,14 +278,14 @@ them, never the model.
   through `forwardTicketSteer`, which posts the typed message verbatim as a
   `ticketWorkSteer` row naming the work. It needs the person's own live turn
   (`personsOwnChatTurn` in `own-chat-turn.ts`, the rule `agent_conversation_move`
-  reads too): `liveRequesterOf` with no purpose, no program credential, no
-  delegation or parent launch, and a lineage that leads, through Restarts that
+  reads too): `liveRequesterOf` with no purpose, no delegation or parent
+  launch, and a lineage that leads, through Restarts that
   person pressed (`run_restart` deliveries) and Continues, to the
   `conversation_message` delivery chat ingress wrote for that very message and
   person; every message of the turn (its own, batched, drained and steered) is
-  their own composer message and none carries the `postedBy: 'program'` mark
-  the MCP send tool stamps. Automation, channel policy work, a connected
-  program's post and somebody else's message have no such root. On top,
+  their own composer message, which a message a connected app sends for them
+  counts as. Automation, channel policy work and somebody else's message have
+  no such root. On top,
   `personsOwnTypedTurn` (`ticket-steer-turn.ts`) needs the turn to hold exactly
   one message: drained, batched and steered ones and taken thought steers of
   every run of the turn count, and a second one is refused with its own
@@ -289,8 +297,9 @@ them, never the model.
   run's facts read it; a stored anchor that differs is refused as another
   exchange. The person must pass the workspace's admission in a
   live room before any ticket is named back. It refuses another card's work,
-  ended work, a person who can no longer edit the board, restricted words,
-  words other than the person's, a message with no words (attachments alone,
+  ended work, a person who can no longer edit the board, restricted words
+  (a basis or private source of its own, or a shared email,
+  `mailSurfaceDoorway`, whoever sent it), words other than the person's, a message with no words (attachments alone,
   or blank after an edit: attachments are never passed on, so it has nothing
   to pass; asked after the words are compared with the run's read), and, in `agent_conversation_send`, a named
   `agent` other than the work's. The steer's receipt is keyed
