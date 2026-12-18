@@ -301,13 +301,13 @@ fun NessieLoadMore(
             layout = NessieStateLayout.Inline,
             onRetry = onClick,
         )
-        NessiePagingState.More -> Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            NessieButton(
-                title ?: LocalNessieStrings.current.loadMore,
-                onClick,
-                variant = NessieButtonVariant.Plain,
-            )
-        }
+        NessiePagingState.More -> NessieButton(
+            title ?: LocalNessieStrings.current.loadMore,
+            onClick,
+            modifier,
+            variant = NessieButtonVariant.Plain,
+            fullWidth = true,
+        )
     }
 }
 

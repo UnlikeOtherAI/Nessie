@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "The mobile design system now covers native Android",
+  "changes": [
+    "The shared library for native screens, packages/mobile-ui, gains a Jetpack Compose half: the same 83 components, colours, sizes and icon names as on iOS, for Android screens written in Kotlin.",
+    "It ships its own gallery app with every component and the nine example screens, so a native Android screen can be copied from the same reference as its iOS twin.",
+    "Nothing changes in the apps yet. Android screens move to it one at a time, and every component still waits for approval from its pictures."
+  ]
+}

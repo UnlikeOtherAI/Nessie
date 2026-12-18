@@ -198,6 +198,37 @@ data class NessiePalette(
         NessieColorRole.InfoText -> infoText
         NessieColorRole.Scrim -> scrim
     }
+
+    /** A copy with one role drawn in another colour. */
+    fun replacing(role: NessieColorRole, color: Color): NessiePalette = when (role) {
+        NessieColorRole.Surface -> copy(surface = color)
+        NessieColorRole.SurfaceRaised -> copy(surfaceRaised = color)
+        NessieColorRole.SurfaceSunken -> copy(surfaceSunken = color)
+        NessieColorRole.SurfacePressed -> copy(surfacePressed = color)
+        NessieColorRole.Ink -> copy(ink = color)
+        NessieColorRole.InkMuted -> copy(inkMuted = color)
+        NessieColorRole.InkSubtle -> copy(inkSubtle = color)
+        NessieColorRole.Border -> copy(border = color)
+        NessieColorRole.BorderStrong -> copy(borderStrong = color)
+        NessieColorRole.Divider -> copy(divider = color)
+        NessieColorRole.Accent -> copy(accent = color)
+        NessieColorRole.AccentSoft -> copy(accentSoft = color)
+        NessieColorRole.OnAccent -> copy(onAccent = color)
+        NessieColorRole.Link -> copy(link = color)
+        NessieColorRole.Success -> copy(success = color)
+        NessieColorRole.SuccessSoft -> copy(successSoft = color)
+        NessieColorRole.SuccessText -> copy(successText = color)
+        NessieColorRole.Warning -> copy(warning = color)
+        NessieColorRole.WarningSoft -> copy(warningSoft = color)
+        NessieColorRole.WarningText -> copy(warningText = color)
+        NessieColorRole.Danger -> copy(danger = color)
+        NessieColorRole.DangerSoft -> copy(dangerSoft = color)
+        NessieColorRole.DangerText -> copy(dangerText = color)
+        NessieColorRole.Info -> copy(info = color)
+        NessieColorRole.InfoSoft -> copy(infoSoft = color)
+        NessieColorRole.InfoText -> copy(infoText = color)
+        NessieColorRole.Scrim -> copy(scrim = color)
+    }
 }
 
 /** The colours of the three scopes: the work surface, the menus and the bars. */

@@ -3,4 +3,4 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositories { google(); mavenCentral() } }
 rootProject.name = 'NessieUI'
-include ':nessie-ui'
+include ':nessie-ui', ':nessie-ui-gallery', ':gallery-app'
