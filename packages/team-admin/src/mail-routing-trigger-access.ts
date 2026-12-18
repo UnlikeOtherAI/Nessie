@@ -45,13 +45,16 @@ export const mailRoutingRuleMailbox = async (
   const parsed = routingSchema.safeParse(rule.config.mailboxRouting)
   if (!parsed.success || parsed.data.teamId !== viewer.teamId) return null
   const { accountId, source } = parsed.data
+  if (source === 'provider' && !await prisma.agent.count({ where: {
+    id: rule.agentId, organizationId: viewer.organizationId, agentKind: 'personal_assistant', deletedAt: null,
+  } })) return null
   const scope = { id: accountId, organizationId: viewer.organizationId, status: 'active' as const }
   const account = source === 'mailbox'
     ? await prisma.mailboxConnection.findFirst({ where: { ...scope, clientsOnly: false,
       OR: [{ ownerUserId: viewer.userId, teamId: null }, { ownerUserId: null, teamId: viewer.teamId }] },
     select: { ownerUserId: true } })
     : await prisma.commsConnection.findFirst({ where: { ...scope, ownerUserId: viewer.userId, teamId: viewer.teamId,
-      provider: { in: ['google', 'microsoft'] } }, select: { ownerUserId: true } })
+      provider: 'google' }, select: { ownerUserId: true } })
   if (!account || (account.ownerUserId !== null && rule.config.createdByUserId !== viewer.userId)) return null
   return { accountId, agentId: rule.agentId, source }
 }

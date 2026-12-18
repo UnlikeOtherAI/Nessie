@@ -55,7 +55,7 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
         ...(options.receipt ? { privateManualStart: true } : {}) }, scope: readScope } : null
     }
     if (options.personSession && row.agentId) {
-      const own = await ownDirectRoomTriggerHolder(deps.prisma, actorContext, row.agentId)
+      const own = await ownDirectRoomTriggerHolder(deps.prisma, actorContext, row.agentId, row.id)
       if (own && await deps.prisma.agentTrigger.count({
         where: { AND: [{ id: row.id }, agentTriggerHolderWhere(row.agentId, own)] },
       }) > 0) {

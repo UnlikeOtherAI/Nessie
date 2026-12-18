@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { AgentTriggerRecordSchema, PaginationParamsSchema } from '@nessie/schemas'
 import { listTriggerIndex, listOrganizationTriggers } from '../services/trigger-index.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { EmailTriggerSetupError } from '@nessie/team-admin'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { RouteDeps } from './types.js'
 
@@ -30,21 +31,26 @@ export const registerTriggerIndexRoutes = (app: FastifyInstance, deps: RouteDeps
     }), request.query, reply)
     if (!query) return reply
     reply.header('Cache-Control', 'private, no-store')
-    if (query.index) {
-      const page = await listTriggerIndex(prisma, {
-        organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
-        teamId: selectedTeamIdOf(actorContext.tenant),
-      }, query, actorContext)
-      return createApiResponse(AgentTriggerRecordSchema.array().parse(page.data), page.meta)
+    try {
+      if (query.index) {
+        const page = await listTriggerIndex(prisma, {
+          organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+        }, query, actorContext)
+        return createApiResponse(AgentTriggerRecordSchema.array().parse(page.data), page.meta)
+      }
+      const triggers = await listOrganizationTriggers(
+        prisma,
+        actorContext.tenant.organizationId,
+        actorContext.actor.actorId,
+        selectedTeamIdOf(actorContext.tenant),
+        actorContext,
+      )
+      return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
+    } catch (error) {
+      if (!(error instanceof EmailTriggerSetupError)) throw error
+      return sendApiError(reply, error.status, error.code, error.message)
     }
-    const triggers = await listOrganizationTriggers(
-      prisma,
-      actorContext.tenant.organizationId,
-      actorContext.actor.actorId,
-      selectedTeamIdOf(actorContext.tenant),
-      actorContext,
-    )
-    return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
   })
   app.get('/api/v1/workflows/triggers/scheduled', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

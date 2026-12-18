@@ -27,6 +27,7 @@ export const ownDirectRoomTriggerHolder = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   agentId: string,
+  triggerId?: string,
 ): Promise<AgentTriggerHolder | null> => {
   if (actor.actor.actorType !== 'user' || isAdminActor(actor)) return null
   const userId = actor.actor.actorId
@@ -51,7 +52,9 @@ export const ownDirectRoomTriggerHolder = async (
   }
   if (!channelId) return null
 
-  const inRoom: Prisma.AgentTriggerWhereInput = { AND: [triggerSetUpByWhere(userId), { OR: [
+  // A detail read must never depend on the availability of an unrelated mailbox.
+  const inRoom: Prisma.AgentTriggerWhereInput = { ...(triggerId ? { id: triggerId } : {}),
+    AND: [triggerSetUpByWhere(userId), { OR: [
     { targetChannelId: channelId },
     { targetChannelId: null, targetThread: { is: { channelId } } },
   ] }] }
