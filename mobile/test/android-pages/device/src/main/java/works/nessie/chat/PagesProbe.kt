@@ -59,7 +59,9 @@ private class ExampleTeam {
         "status":"$status","dueDate":"$due","assigneeName":"Alex","clientReference":{
         "teamId":"team","provider":"deepcrm","objectId":"people","recordId":"rowan"}}}"""
 
-    suspend fun request(path: String, body: JSONObject?): String {
+    suspend fun request(options: Map<String, String>, receive: ((PageEvent) -> Unit)?): String {
+        val path = options.getValue("path")
+        val body = options["body"]?.let { JSONObject(it) }
         delay(150)
         val data = when (path.substringBefore('?')) {
             "/api/v1/messaging/alerts/summary" -> """{"unreadCount":${if (unread) 1 else 0}}"""

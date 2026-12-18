@@ -18,6 +18,7 @@ import okhttp3.Response
 import okio.BufferedSink
 import okio.source
 import org.json.JSONObject
+import org.json.JSONArray
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -57,12 +58,23 @@ class NessieChatModule : Module() {
                 if (existing == null) grants[owner] = Grant(url, scope, token)
                 else {
                     require(existing.scope == scope && existing.origin == url)
-                    if (existing.token == token) return@synchronized
-                    existing.token = token
                 }
-                val revision = (routes.value[owner]?.revision ?: 0) + 1
+                val previous = routes.value[owner]
+                val revision = (previous?.revision ?: 0) + if (existing?.token == token) 0 else 1
+                if (existing != null) existing.token = token
                 routes.value += owner to PageRoute(owner, data.getValue("path"), data.getValue("teamId"),
-                    data.getValue("userId"), data.getValue("organizationId"), revision)
+                    data.getValue("userId"), data.getValue("organizationId"), revision, data.getValue("generation"),
+                    origin, data["messageLinkEntry"].orEmpty(),
+                    runCatching { JSONArray(data["teams"] ?: "[]").rows() }.getOrDefault(emptyList()),
+                    data["sections"]?.let { runCatching { JSONObject(it) }.getOrNull() }
+                        ?.takeIf { it.id == data["path"] }, previous?.accounts.orEmpty())
+            }
+        }
+        Function("accounts") { owner: String, wire: String ->
+            synchronized(grants) {
+                val current = routes.value[owner] ?: return@synchronized
+                val accounts = runCatching { JSONArray(wire).rows() }.getOrDefault(emptyList())
+                routes.value += owner to current.copy(accounts = accounts)
             }
         }
         Function("retire") { owner: String ->
@@ -76,7 +88,7 @@ class NessieChatModule : Module() {
         Function("cancel") { owner: String, id: String -> synchronized(grants) { grants[owner]?.calls?.get(id)?.cancel() }; Unit }
         OnDestroy { synchronized(grants) { grants.keys.toList().forEach(::retire) } }
         AsyncFunction("perform") { owner: String, id: String, options: Map<String, String>, promise: Promise ->
-            try { perform(owner, id, options, { promise.resolve(it) }, { code, message, e -> promise.reject(code, message, e) }) }
+            try { perform(owner, id, options, { promise.resolve(it) }, { code, message, e, _ -> promise.reject(code, message, e) }) }
             catch (error: Exception) { promise.reject("ERR_CHAT_REQUEST", error.message, error) }
         }
     }
@@ -89,16 +101,17 @@ class NessieChatModule : Module() {
         grant.files.forEach(File::delete)
     }
 
-    internal suspend fun request(route: PageRoute, path: String, body: JSONObject?): String =
+    internal suspend fun request(route: PageRoute, options: Map<String, String>, receive: ((PageEvent) -> Unit)?): String =
         suspendCancellableCoroutine { continuation ->
             val id = "page-" + UUID.randomUUID()
-            val options = mutableMapOf("kind" to "json", "path" to path, "method" to if (body == null) "GET" else "POST")
-            if (body != null) options["body"] = body.toString()
             synchronized(grants) {
-                check(routes.value.containsKey(route.owner))
-                perform(route.owner, id, options, { continuation.resume(it) }, { code, _, _ ->
-                    continuation.resumeWithException(PageFailure(code))
-                })
+                if (!routes.value.containsKey(route.owner)) {
+                    continuation.cancel()
+                    return@suspendCancellableCoroutine
+                }
+                perform(route.owner, id, options, { continuation.resume(it) }, { code, _, _, detail ->
+                    continuation.resumeWithException(PageFailure(code, detail))
+                }, receive)
             }
             continuation.invokeOnCancellation {
                 synchronized(grants) { grants[route.owner]?.calls?.get(id)?.cancel() }
@@ -106,7 +119,8 @@ class NessieChatModule : Module() {
         }
 
     private fun perform(owner: String, id: String, options: Map<String, String>, resolve: (String) -> Unit,
-                        reject: (String, String?, Throwable?) -> Unit) {
+                        reject: (String, String?, Throwable?, JSONObject?) -> Unit,
+                        receive: ((PageEvent) -> Unit)? = null) {
         val kind = options.getValue("kind")
         val path = options.getValue("path")
         val method = options.getValue("method")
@@ -134,7 +148,7 @@ class NessieChatModule : Module() {
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
                 synchronized(grants) { grant.calls.remove(id) }
-                reject("ERR_CHAT_NETWORK", e.message, e)
+                reject("ERR_CHAT_NETWORK", e.message, e, null)
             }
             override fun onResponse(call: Call, response: Response) {
                 try {
@@ -165,16 +179,20 @@ class NessieChatModule : Module() {
                     }
                     next.use { result ->
                         if (!result.isSuccessful) {
-                            val message = runCatching { JSONObject(result.peekBody(65536).string()).getJSONObject("error").getString("message") }.getOrNull()
-                            reject("HTTP_${result.code}", message ?: result.message, null)
+                            val detail = runCatching { JSONObject(result.peekBody(65536).string()).getJSONObject("error") }.getOrNull()
+                            reject("HTTP_${result.code}", detail?.text("message") ?: result.message, null, detail)
                             return@use
                         }
                         val body = requireNotNull(result.body)
                         val value = when (kind) {
                             "stream" -> {
+                                fun publish(name: String, cursor: String, data: String) {
+                                    if (receive != null) receive(PageEvent(name, cursor, data))
+                                    else sendEvent("onChatStream", mapOf("owner" to owner, "id" to id,
+                                        "event" to name, "cursor" to cursor, "data" to data))
+                                }
                                 if (path == "/api/v1/messaging/events/stream") {
-                                    sendEvent("onChatStream", mapOf("owner" to owner, "id" to id, "event" to "connected",
-                                        "cursor" to "", "data" to "{}"))
+                                    publish("connected", "", "{}")
                                 }
                                 var name = ""
                                 var eventId = ""
@@ -185,8 +203,7 @@ class NessieChatModule : Module() {
                                         "event" -> name = line.substringAfter(':').trim()
                                         "id" -> eventId = line.substringAfter(':').trim()
                                         "data" -> {
-                                            sendEvent("onChatStream", mapOf("owner" to owner, "id" to id, "event" to name,
-                                                "cursor" to eventId, "data" to line.substringAfter(':')))
+                                            publish(name, eventId, line.substringAfter(':'))
                                             name = ""
                                             eventId = ""
                                         }
@@ -232,7 +249,7 @@ class NessieChatModule : Module() {
                         synchronized(grants) { check(grants[owner] === grant) }
                         resolve(value)
                     }
-                } catch (e: Exception) { reject("ERR_CHAT_NETWORK", e.message, e) }
+                } catch (e: Exception) { reject("ERR_CHAT_NETWORK", e.message, e, null) }
                 finally { synchronized(grants) { grant.calls.remove(id) } }
             }
         })

@@ -87,7 +87,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                             // or automatically repeating a write that may already have reached the server.
                             val session = remember(route, words) {
                                 PageSession(route, words, { transport.routes.value.containsKey(id) },
-                                    { path, body -> transport.request(route, path, body) }, send)
+                                    { options, receive -> transport.request(route, options, receive) }, send)
                             }
                             CompositionLocalProvider(LocalGrantRevision provides route.revision) {
                                 AndroidDestination(session)
