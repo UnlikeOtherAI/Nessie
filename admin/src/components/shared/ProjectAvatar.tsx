@@ -55,7 +55,10 @@ const FolderMark = ({ size, navigation }: { size: number; navigation?: boolean }
   </svg>
 )
 
-/** Shows a project picture when set, otherwise its emoji or folder marker; a security project's warning triangle instead of all three. */
+/**
+ * Shows a project picture when set, otherwise its emoji or folder marker;
+ * a security project's warning triangle instead of all three.
+ */
 export const ProjectAvatar = ({
   avatarAttachmentId,
   avatarEmoji,

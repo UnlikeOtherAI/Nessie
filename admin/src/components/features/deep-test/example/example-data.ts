@@ -345,7 +345,7 @@ export const checkoutFindings: FindingDetail[] = [
     title: 'Preview deployments print configuration on error', where: 'app/settings/base.py:19' },
 ]
 
-/** The findings a project's page lists: the finished review's seven, or what a review in progress has confirmed so far. */
+/** The findings a project's page lists: the finished review's seven, or what a review in progress has confirmed. */
 export const exampleFindings = (project: SecurityProject): FindingDetail[] =>
   project.id === 'payments' ? paymentsFindings : (project.review?.findings ?? 0) > 0 ? checkoutFindings : []
 

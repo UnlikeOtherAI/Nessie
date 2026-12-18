@@ -50,7 +50,8 @@ export type SecurityReviewPageProps = {
  * ticket on the project's board and opens on its own page.
  */
 export const SecurityReviewPage = ({
-  backLabel, banner, coverage, example = false, findings, initialHelpOpen, memberCount, onBack, onFixAccess, onOpenFinding,
+  backLabel, banner, coverage, example = false, findings, initialHelpOpen, memberCount, onBack, onFixAccess,
+  onOpenFinding,
   onOpenMembers, onStartReview, project, reviews,
 }: SecurityReviewPageProps) => {
   const { t } = useTranslation('deepTest')

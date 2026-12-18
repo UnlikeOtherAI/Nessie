@@ -26,8 +26,9 @@ reminder below their shell chrome. While access is held the shell renders the
 hold page in place of every route except Credits and billing, with the way to
 billing and Sign out on it. See [payment admission](../standards/payment-admission.md).
 
-The admin's declared routes compose `router.tsx`, the owning Clients route
-module `router-clients-routes.tsx` and the shell-independent entry points in
+The admin's declared routes compose `router.tsx`, the owning Clients, Finance
+and Dev route modules (`router-clients-routes.tsx`, `router-finance-routes.tsx`,
+`router-dev-routes.tsx`) and the shell-independent entry points in
 `router-public-routes.tsx`. The navigation totality and route code-splitting gates
 share the explicit module list in `scripts/lint-navigation-surfaces.mjs`; both
 check those declarations against the same surface and lazy-page registries. The gate follows actual composition, rejects omitted/stale modules and unsupported

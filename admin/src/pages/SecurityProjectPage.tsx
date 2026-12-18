@@ -15,7 +15,7 @@ import { RedirectRoute } from '../navigation/RedirectRoute'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useToasts } from '../providers/ToastProvider'
 
-/** Where the preview ends: the things a security project shares with every project, which the example ones do not have. */
+/** Where the preview ends: what a security project shares with every project, which the example ones do not have. */
 const useNotInPreview = (): (() => void) => {
   const { t } = useTranslation('deepTest')
   const { pushToast } = useToasts()

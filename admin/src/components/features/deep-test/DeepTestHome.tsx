@@ -42,7 +42,8 @@ export const DeepTestHome = ({
   const help = useHelpRail('deep-test', initialHelpOpen)
   const [tab, setTab] = useTabParam('tab', DEEP_TEST_HOME_TABS, 'projects')
   const actions: PageHeaderAction[] = [
-    // The short name: under the DeepTest title it can only mean a security project, and on a phone the title needs the room.
+    // The short name: under the DeepTest title it can only mean a security project,
+    // and on a phone the title needs the room.
     { icon: 'plus', id: 'new-security-project', label: t('newProjectShort'), onSelect: onNewProject, primary: true, priority: 100 },
   ]
   return (

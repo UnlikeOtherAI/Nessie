@@ -115,7 +115,8 @@ const Elsewhere = () => {
       <ScreenHeader title={pathname} />
       <PageBody>
         <EmptyState title="Not part of this preview">
-          This page already exists in Nessie and is unchanged. In a security project its board holds one ticket for each finding.
+          This page already exists in Nessie and is unchanged.
+          In a security project its board holds one ticket for each finding.
         </EmptyState>
       </PageBody>
     </div>
@@ -186,7 +187,8 @@ const Fixture = () => {
   const [asking, setAsking] = useState(params.get('ask') === '1')
   const access: DeepTestAccess = {
     agreement, identity, organisation: ORGANISATION, viewerName: VIEWER.displayName ?? '',
-    // A colleague arriving after the agreement is signed was added to a project by somebody; a first-time reader was not.
+    // A colleague arriving after the agreement is signed was added to a project by somebody;
+    // a first-time reader was not.
     waiting: agreement.state === 'signed' && projects.length > 0 ? waitingProjects : [],
   }
   const allowed = hasDeepTestAccess(access)
@@ -226,7 +228,8 @@ const Fixture = () => {
         data-fixture-path={pathname} data-fixture-search={search}>
         <Routes>
           <Route element={allowed
-            ? <DeepTestHome access={access} document={agreementDocument} {...helpOpen} onNewProject={() => setCreating(true)}
+            ? <DeepTestHome access={access} document={agreementDocument} {...helpOpen}
+              onNewProject={() => setCreating(true)}
               onOpenAgreement={steps.onOpenAgreement} onOpenProject={(id) => navigate(securityPath(id))}
               people={accessPeople} projects={projects} />
             : <DeepTestWelcome access={access} exampleHref={`${DEEP_TEST_PATH}/example`} {...helpOpen} {...steps} />}
@@ -265,7 +268,8 @@ const Fixture = () => {
                 id, name: created.name, open: { critical: 0, high: 0, low: 0, medium: 0 },
                 repository: { branch: created.branch, host: created.host, label: created.repository },
                 review: { ...runningReview, branch: created.branch, findings: 0, id: `review-${id}`,
-                  parts: runningReview.parts.map((part) => ({ ...part, done: 0 })), startedAt: new Date().toISOString() },
+                  parts: runningReview.parts.map((part) => ({ ...part, done: 0 })),
+                  startedAt: new Date().toISOString() },
               }])
               return { ok: true, projectId: id }
             }}
