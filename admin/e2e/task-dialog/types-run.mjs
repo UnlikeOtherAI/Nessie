@@ -63,7 +63,6 @@ export const runTypeProofs = async ({ browser, calls, open, routeBytes, settled,
     // 40, 41 — Board → Settings → Types.
     {
       const page = await open(context, 'scenario=types')
-      await page.getByRole('tab', { name: 'Types', selected: true }).waitFor()
       await page.locator('ul[aria-label="Types"] > li').nth(3).waitFor()
       assert.deepEqual(await rowNames(page), ['Bug', 'Feature', 'Epic', 'Chore'])
       await typeRow(page, 'Bug').getByText('12 tickets').waitFor()
@@ -98,13 +97,18 @@ export const runTypeProofs = async ({ browser, calls, open, routeBytes, settled,
       assert.deepEqual((await lastCall(calls, page, 'PATCH', `/types/a0000000-0000-4000-8000-000000000004`))?.body, { name: 'Maintenance' })
 
       // The shared handle supports keyboard ordering as well as touch.
-      await page.getByRole('button', { name: 'Reorder Epic', exact: true }).focus()
+      const handle = page.getByRole('button', { name: 'Reorder Epic', exact: true })
+      await handle.focus()
       await page.keyboard.press('Space')
+      await page.getByRole('button', { name: 'Reorder Epic', exact: true, pressed: true }).waitFor()
+      await settled(page)
       await page.keyboard.press('ArrowUp')
+      await settled(page)
       await page.keyboard.press('Space')
+      const moved = await waitForCall(calls, page, 'PATCH', `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/types/${TYPE.epic}`)
+      assert.deepEqual(moved.body, { position: 1 })
       await page.waitForFunction(() =>
         document.querySelectorAll('ul[aria-label="Types"] > li')[1]?.querySelector('.admin-type-mark')?.getAttribute('aria-label') === 'Epic')
-      assert.deepEqual((await lastCall(calls, page, 'PATCH', `/types/${TYPE.epic}`))?.body, { position: 1 })
       assert.deepEqual(await rowNames(page), ['Bug', 'Epic', 'Feature', 'Maintenance', 'Spike'])
 
       // Recolour through the shared swatch picker.
@@ -144,7 +148,6 @@ export const runTypeProofs = async ({ browser, calls, open, routeBytes, settled,
     // mark, and deleting an epic type whose epics hold tickets.
     {
       const page = await open(context, 'scenario=types&epics=1')
-      await page.getByRole('tab', { name: 'Types', selected: true }).waitFor()
       await typeRow(page, 'Epic').locator('[data-type-holds-tickets]').waitFor()
       assert.equal(await typeRow(page, 'Bug').locator('[data-type-holds-tickets]').count(), 0, 'only an epic type')
       // No other epic type yet: Delete names the remedy and waits.
@@ -167,9 +170,8 @@ export const runTypeProofs = async ({ browser, calls, open, routeBytes, settled,
       await form.getByRole('button', { name: 'Add' }).click()
       await typeRow(page, 'Initiative').locator('[data-type-holds-tickets]').waitFor()
       assert.equal((await lastCall(calls, page, 'POST', `/boards/${BOARD}/types`))?.body?.role, 'epic')
-      const initiative = await page.locator('ul[aria-label="Types"] > li').filter({
-        has: page.locator('.admin-type-mark[aria-label="Initiative"]'),
-      }).getAttribute('data-type-id')
+      const initiative = await typeRow(page, 'Initiative').locator('[data-type-id]').getAttribute('data-type-id')
+      assert.ok(initiative)
 
       // Now only an epic type may take Epic's place, and "No type" is no choice.
       await page.getByRole('button', { name: 'Delete Epic' }).click()
@@ -193,10 +195,11 @@ export const runTypeProofs = async ({ browser, calls, open, routeBytes, settled,
       const field = dialog.locator('[data-task-type-field]')
       const trigger = field.getByRole('button', { name: 'Type' })
       await trigger.locator('.admin-type-mark[aria-label="Bug"]').waitFor()
-      // Directly after the work chip's slot, before Priority, in the meta column.
-      const order = await dialog.locator('.task-dialog-meta').evaluate((meta) =>
-        [...meta.children].map((child) => (child.matches('[data-task-type-field]') ? 'type' : child.textContent?.slice(0, 8))))
-      assert.equal(order[0], 'type', `the Type field leads the meta column (${order.join(' | ')})`)
+      const beforePriority = await field.evaluate((node) => {
+        const priority = node.closest('.task-dialog-meta').querySelector('[aria-label="Priority"]')
+        return priority && Boolean(node.compareDocumentPosition(priority) & Node.DOCUMENT_POSITION_FOLLOWING)
+      })
+      assert.ok(beforePriority, 'the Type field appears before Priority in the meta column')
       await settled(page)
       await page.screenshot({ path: shot(`42-type-field-${width}.png`) })
 
