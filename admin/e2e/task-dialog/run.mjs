@@ -938,8 +938,7 @@ const run = async () => {
     const page = await open(phone, 'scenario=details&work=active')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
     const chip = dialog.getByTestId('ticket-work-chip')
-    await chip.waitFor()
-    await chip.scrollIntoViewIfNeeded()
+    await chip.evaluate((node) => node.scrollIntoView({ block: 'nearest' }))
     const chipBox = await box(chip)
     assert.ok(chipBox.width <= 375 && chipBox.x >= 0, 'the chip fits the phone')
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
@@ -975,7 +974,6 @@ const run = async () => {
       const page = await open(context, query)
       const chip = page.getByRole('dialog', { name: 'Task details' }).getByTestId('ticket-work-chip')
       await chip.waitFor()
-      await chip.scrollIntoViewIfNeeded()
       const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
       assert.ok(scroll <= width, `${query}: nothing scrolls sideways at ${width}px (${scroll})`)
       return { chip, page }
