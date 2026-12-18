@@ -1,17 +1,32 @@
+buildscript {
+    repositories { google(); mavenCentral() }
+    dependencies {
+        classpath "org.jetbrains.kotlin:compose-compiler-gradle-plugin:${rootProject.ext.has('kotlinVersion') ? rootProject.ext.kotlinVersion : '2.1.20'}"
+    }
+}
+
 plugins {
     id 'com.android.library'
     id 'expo-module-gradle-plugin'
 }
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 group = 'works.nessie'
 version = '0.1.0'
+apply from: 'page-copy.gradle'
 
 android {
     namespace 'works.nessie.chat'
+    buildFeatures { compose true }
     defaultConfig { versionCode 1; versionName '0.1.0' }
 }
 
 dependencies {
+    implementation project(':nessie-ui')
+    implementation platform('androidx.compose:compose-bom:2025.09.01')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material3:material3'
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     testImplementation 'junit:junit:4.13.2'
 }

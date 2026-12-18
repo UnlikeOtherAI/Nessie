@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Catch up on messages and manage follow-ups on Android",
+  "changes": [
+    "When you reopen Nessie on an Android phone, you can choose a destination while the app checks your sign-in.",
+    "Read alerts, accept a team invitation, and catch up on threads and unread messages in the Android app.",
+    "Open Tasks in Clients to filter follow-ups, change a due date or reminder, mark a task done, or cancel it."
+  ]
+}

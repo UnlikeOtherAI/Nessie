@@ -7,6 +7,8 @@ import { AndroidChannelPanel, AndroidMenuColumn } from './Menu'
 import { ChatForeground, useChatForeground } from './foreground'
 import { canonicalizeInboxAddress, parseInboxRoute, stripAddressQuery } from './mail/mailRoutes'
 import { AndroidWorkspace } from './Workspace'
+import { AndroidPage, hasAndroidPages } from '../../../src/components/AndroidPages'
+import { isAndroidPage } from '../../../src/lib/android-pages'
 import { chatRevision, getChatSession, subscribeChat, type ChatSession } from './session'
 
 type Destination = {
@@ -52,7 +54,7 @@ function PageContent({
   }, [addressStack.length, foreground])
 
   const action = useCallback((id: string, value = '') => {
-    if (id === 'navigate' && value && parseInboxRoute(value)) {
+    if (id === 'navigate' && value && !(hasAndroidPages && isAndroidPage(value)) && parseInboxRoute(value)) {
       const next = canonicalizeInboxAddress(value)
       setAddressStack(prev => {
         const top = prev[prev.length - 1]
@@ -77,6 +79,9 @@ function PageContent({
   }, [api, action])
 
   const currentAddress = addressStack[addressStack.length - 1] ?? initialAddress
+  if (hasAndroidPages && isAndroidPage(api.path) && addressStack.length === 1) {
+    return <AndroidPage owner={api.owner} palette={palette} onAction={onAction} key={api.owner} />
+  }
   return <AndroidWorkspace api={api} palette={palette} action={action} address={currentAddress} />
 }
 
