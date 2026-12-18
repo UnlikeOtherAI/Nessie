@@ -68,10 +68,18 @@ internal fun ConversationPage(session: PageSession) {
     val directory = readPage(session.route.owner, actions.version) {
         session.page("/api/v1/agents?scope=all").rows("data")
     }
+    val assistant = readPage(session.route.owner, actions.version) {
+        session.get("/api/v1/messaging/personal-assistant")
+    }
     val restricted = detail.value?.text("access") == "limited"
-    val channel = detail.value?.optJSONObject("channel")
-    val agents = directory.value.orEmpty()
-    val agent = agents.firstOrNull {
+    val channel = detail.value?.optJSONObject("channel")?.let { channelWire ->
+        JSONObject(channelWire.toString()).apply {
+            if (!has("viewerIsMember")) put("viewerIsMember", detail.value?.optBoolean("viewerIsMember") == true)
+        }
+    }
+    val personal = assistant.value?.optJSONObject("agent")?.takeIf { it.id.isNotEmpty() }
+    val agents = (listOfNotNull(personal) + directory.value.orEmpty()).filter { it.id.isNotEmpty() }.distinctBy { it.id }
+    val agent = personal?.takeIf { assistant.value?.obj("channel")?.id == address.channel } ?: agents.firstOrNull {
         it.id == channel?.text("agentId") || it.id == channel?.text("dmAgentId") ||
             (channel != null && channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") &&
                 it.conversationServes(address.channel))
@@ -95,6 +103,7 @@ internal fun ConversationPage(session: PageSession) {
         if (agent == null || channel == null) false
         else session.get("/api/v1/messaging/voice/capability").optBoolean("available")
     }
+    val header = conversationHeaderActions(session, route, channel, agent, record.value, viewer.value, actions)
     val move = rememberConversationMove(session, route, record.value, channel, agent)
     val info = address.section == "info"
     val search = address.section == "search"
@@ -138,10 +147,11 @@ internal fun ConversationPage(session: PageSession) {
         else -> record.value?.let { conversationTitle(copy, it) }?.ifEmpty { null } ?: agent?.conversationLabel()?.ifEmpty { null } ?: channel?.conversationLabel()?.ifEmpty { null }
             ?: copy("Messages")
     }
-    val waitingForAgent = address.thread.isEmpty() && channel?.text("type") == "dm" && directory.loading
+    val waitingForAgent = address.thread.isEmpty() && channel?.text("type") == "dm" &&
+        (directory.loading || assistant.loading)
     val fullTranscript = !waitingForAgent && !info && !search && !files && !tools && route.thread.isNotEmpty()
     val list = rememberLazyListState()
-    val draft = rememberConversationDraft(session, address)
+    val draft = rememberConversationDraft(session, if (agentHome) address else route)
     val controller = rememberConversationTranscript(session, route, fullTranscript && !agentHome, actions)
     NessieScreen(
         scrolls = !fullTranscript || tab != "messages" || agentHome,
@@ -152,7 +162,7 @@ internal fun ConversationPage(session: PageSession) {
                         session.open("${route.roomPath}/search")
                     },
                 ),
-                overflow = if (channel == null || info || search || files || tools) emptyList() else listOf(listOf(
+                overflow = if (channel == null || info || search || files || tools) emptyList() else listOf(header, listOf(
                     NessieMenuItem(copy("Details"), onClick = { session.open(route.infoPath) }),
                     NessieMenuItem(copy("Files"), onClick = { session.open("${route.roomPath}/files") }),
                     NessieMenuItem(copy("Conversations"), onClick = {
@@ -171,7 +181,7 @@ internal fun ConversationPage(session: PageSession) {
         },
         bottomBar = if (channel != null && !info && !search && !files && !tools && tab == "messages" &&
             (route.thread.isNotEmpty() || agentHome) && !waitingForAgent && !ticket.loading &&
-            channel.optBoolean("viewerCanPost", true) &&
+            channel.optBoolean("viewerCanPost", true) && channel.optBoolean("viewerIsMember", true) &&
             ticketWork?.optBoolean("viewerCanPost", true) != false
         ) {
             { NessieBottomBar { ConversationComposer(session, route, channel, agent, agentHome, agents, draft, controller, family) } }
