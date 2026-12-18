@@ -64,8 +64,10 @@ export function createOrganizeAnswers(scenario: string) {
       const parsed = T3ThreadOrganizeSchema.safeParse(JSON.parse(String(init?.body ?? '{}')))
       if (!parsed.success) return { data: { ok: false, code: 'refused' } satisfies T3ThreadOrganizeResult }
       if (session.organize.ticketHold && ['settle', 'archive'].includes(parsed.data.action)) {
-        return { data: { ok: false, code: 'ticket_hold', ticketHold: session.organize.ticketHold }
-          satisfies T3ThreadOrganizeResult }
+        const data: T3ThreadOrganizeResult = {
+          ok: false, code: 'ticket_hold', ticketHold: session.organize.ticketHold,
+        }
+        return { data }
       }
       const observedAt = new Date().toISOString()
       const fields = applyOrganize(parsed.data, observedAt)

@@ -14,6 +14,7 @@ try {
       viewport: { width, height: 900 } })
     try {
       const page = await session.newPage()
+      page.on('pageerror', error => console.error('Dev browser fixture:', error.message))
       const main = page.locator('main')
       const actions = () => main.getByRole('button', { name: 'Actions for Check webhook logs' }).click()
       await page.goto(url(theme, 'live'), { timeout: 120_000 })
@@ -124,6 +125,7 @@ try {
   const german = await browser.newContext({ hasTouch: true, locale: 'de-DE', viewport: { width: 390, height: 900 } })
   try {
     const page = await german.newPage()
+    page.on('pageerror', error => console.error('German Dev browser fixture:', error.message))
     await page.goto(url('daylight', 'groups-disabled'), { timeout: 120_000 })
     await page.locator('main').getByRole('button', { name: 'Aktionen für Check webhook logs' }).click()
     const explanation = page.getByText('Fürs Erste erledigt. Die Sitzung erscheint unter „Abgeschlossen“.', { exact: true })
