@@ -1,4 +1,5 @@
 buildscript {
+    repositories { google(); mavenCentral() }
     dependencies {
         classpath "org.jetbrains.kotlin:compose-compiler-gradle-plugin:${rootProject.ext.has('kotlinVersion') ? rootProject.ext.kotlinVersion : '2.1.20'}"
     }

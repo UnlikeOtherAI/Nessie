@@ -33,6 +33,10 @@ def generatePageCopy = tasks.register('generatePageCopy') {
             }
             new File(dir, "${language}.json").setText(JsonOutput.toJson(copy), 'UTF-8')
             def launch = copy.subMap(['Channels', 'Unread messages', 'Threads', 'Alerts', 'tasks.title', 'Clients', 'Loading…'])
+            def required = ['Channels', 'Unread messages', 'Threads', 'Alerts', 'tasks.title', 'Loading…',
+                            'Open in web', 'Back', 'Try again', 'Mark read', 'Required', 'tasks.add', 'tasks.confirmCancel']
+            def missing = required.findAll { !copy[it] }
+            if (missing) throw new GradleException("Missing Android page strings for ${language}: ${missing.join(', ')}")
             new File(dir, "launch-${language}.json").setText(JsonOutput.toJson(launch), 'UTF-8')
         }
     }

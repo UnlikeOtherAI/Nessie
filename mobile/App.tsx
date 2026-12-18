@@ -41,8 +41,9 @@ import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
 import { nativeTeamPickerAvailable, useNativeTeamPicker } from './src/components/NativeTeamPicker'
 import { androidDockGeometry } from './src/lib/android-tablet-dock'
 import {
-  chatApiOrigin, chatPreviewEnabled, nativeChatCapabilities, nativeChatPalette, sendNativeStack, useNativeChatPreview,
+  chatApiOrigin, chatPreviewEnabled, nativeChatCapabilities, sendNativeStack, useNativeChatPreview,
 } from './src/components/NativeChatPreview'
+import { nativeChatPalette } from './src/components/native-chat-palette'
 import {
   isNativeCreationAction, nativeStackBar, nativeStackSections, PAD_DETAIL_BAR_SLOTS, PAD_LIST_BAR_SLOTS,
   parseNativeStackMessage,
