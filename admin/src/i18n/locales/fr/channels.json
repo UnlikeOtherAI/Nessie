@@ -508,7 +508,6 @@
         "waiting_input": "En attente de saisie",
         "completed": "Terminée",
         "failed": "Échec",
-      "unconfirmed": "Nous n’avons pas pu vérifier si les mises à jour ont été déplacées.",
         "cancelled": "Annulée"
       },
       "lastRun": "Dernière exécution : {{status}} {{time}}",
@@ -1150,6 +1149,7 @@
       "headerTitle": "Les mises à jour planifiées et les autres mises à jour automatiques qui arrivent ici arriveront plutôt dans une nouvelle conversation.",
       "pending": "Déplacement des mises à jour…",
       "failed": "Les mises à jour n’ont pas été déplacées.",
+      "unconfirmed": "Nous n’avons pas pu vérifier si les mises à jour ont été déplacées.",
       "retry": "Réessayer",
       "dismiss": "Fermer",
       "nothingToMove": "Plus rien ne publie dans cette conversation.",

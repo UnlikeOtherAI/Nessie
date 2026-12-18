@@ -508,7 +508,6 @@
         "waiting_input": "Waiting for input",
         "completed": "Completed",
         "failed": "Failed",
-      "unconfirmed": "We couldn’t confirm whether the updates moved.",
         "cancelled": "Canceled"
       },
       "lastRun": "Last run: {{status}} {{time}}",
@@ -1150,6 +1149,7 @@
       "headerTitle": "Scheduled and other automatic updates that arrive here will arrive in a new conversation instead.",
       "pending": "Moving updates…",
       "failed": "The updates were not moved.",
+      "unconfirmed": "We couldn’t confirm whether the updates moved.",
       "retry": "Try again",
       "dismiss": "Dismiss",
       "nothingToMove": "Nothing reports into this conversation now.",

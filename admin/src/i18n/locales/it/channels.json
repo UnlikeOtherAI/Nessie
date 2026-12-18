@@ -508,7 +508,6 @@
         "waiting_input": "In attesa di input",
         "completed": "Completata",
         "failed": "Non riuscita",
-      "unconfirmed": "Non è stato possibile verificare se gli aggiornamenti sono stati spostati.",
         "cancelled": "Annullata"
       },
       "lastRun": "Ultima esecuzione: {{status}} {{time}}",
@@ -1150,6 +1149,7 @@
       "headerTitle": "Gli aggiornamenti pianificati e gli altri aggiornamenti automatici che arrivano qui arriveranno invece in una nuova conversazione.",
       "pending": "Spostamento degli aggiornamenti…",
       "failed": "Gli aggiornamenti non sono stati spostati.",
+      "unconfirmed": "Non è stato possibile verificare se gli aggiornamenti sono stati spostati.",
       "retry": "Riprova",
       "dismiss": "Chiudi",
       "nothingToMove": "Ora nulla riporta in questa conversazione.",

@@ -510,7 +510,6 @@
         "waiting_input": "Čeká na vstup",
         "completed": "Dokončeno",
         "failed": "Selhalo",
-      "unconfirmed": "Nepodařilo se ověřit, zda se aktualizace přesunuly.",
         "cancelled": "Zrušeno"
       },
       "lastRun": "Poslední běh: {{status}} {{time}}",
@@ -1152,6 +1151,7 @@
       "headerTitle": "Plánované a další automatické aktualizace, které chodí sem, budou místo toho chodit do nové konverzace.",
       "pending": "Přesouvám aktualizace…",
       "failed": "Aktualizace se nepřesunuly.",
+      "unconfirmed": "Nepodařilo se ověřit, zda se aktualizace přesunuly.",
       "retry": "Zkusit znovu",
       "dismiss": "Zavřít",
       "nothingToMove": "Do této konverzace teď nic nehlásí.",

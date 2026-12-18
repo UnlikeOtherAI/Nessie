@@ -508,7 +508,6 @@
         "waiting_input": "Esperando entrada",
         "completed": "Completado",
         "failed": "Error",
-      "unconfirmed": "No pudimos confirmar si se movieron las actualizaciones.",
         "cancelled": "Cancelado"
       },
       "lastRun": "Última ejecución: {{status}} {{time}}",
@@ -1150,6 +1149,7 @@
       "headerTitle": "Las actualizaciones programadas y otras automáticas que llegan aquí llegarán en su lugar a una conversación nueva.",
       "pending": "Moviendo las actualizaciones…",
       "failed": "Las actualizaciones no se movieron.",
+      "unconfirmed": "No pudimos confirmar si se movieron las actualizaciones.",
       "retry": "Reintentar",
       "dismiss": "Cerrar",
       "nothingToMove": "Ahora nada informa en esta conversación.",

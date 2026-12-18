@@ -508,7 +508,6 @@
         "waiting_input": "Wartet auf Eingabe",
         "completed": "Abgeschlossen",
         "failed": "Fehlgeschlagen",
-      "unconfirmed": "Wir konnten nicht feststellen, ob die Updates verschoben wurden.",
         "cancelled": "Abgebrochen"
       },
       "lastRun": "Letzte Ausführung: {{status}} {{time}}",
@@ -1150,6 +1149,7 @@
       "headerTitle": "Geplante und andere automatische Updates, die hier ankommen, kommen stattdessen in einer neuen Unterhaltung an.",
       "pending": "Updates werden verschoben…",
       "failed": "Die Updates wurden nicht verschoben.",
+      "unconfirmed": "Wir konnten nicht feststellen, ob die Updates verschoben wurden.",
       "retry": "Erneut versuchen",
       "dismiss": "Schließen",
       "nothingToMove": "In diese Unterhaltung berichtet gerade nichts.",
