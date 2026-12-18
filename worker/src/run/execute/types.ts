@@ -435,6 +435,13 @@ export type RunContext = {
    */
   replyRootMessageId?: string
   /**
+   * The words of the message the run was asked in, as its transcript holds
+   * them (`trigger-words.ts`): set by run setup from the turn it read, sealed
+   * in every crash checkpoint and restored from one on a resume. Absent or
+   * null when they cannot be told; a ticket steer then refuses.
+   */
+  triggerContentDigest?: string | null
+  /**
    * Jev's plan for a one-on-one reply (docs/standards/reply-threads.md →
    * "One-on-one rooms"): the earlier message it goes back to and how it
    * points there, and whether doing the work is the whole answer. Read from

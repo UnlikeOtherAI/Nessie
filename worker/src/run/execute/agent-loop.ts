@@ -397,6 +397,8 @@ export const runExecutionAgentLoop = async (
   }, dispatch)
 
   const recoveredMessages = input.recoverDurableView ? await workingContext.restore() : null
+  // An earlier execution's transcript, whose trigger words were never recorded (`trigger-words.ts`).
+  if (recoveredMessages) context.triggerContentDigest = null
   const retainedEffects = retainRunToolEvidence(deps, context, effects, workingContext.workLog)
   // A pressed card button's prepared call runs before the model is asked anything.
   const loopResult = await runAgenticLoop({

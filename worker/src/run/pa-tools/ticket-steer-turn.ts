@@ -1,5 +1,6 @@
 import { isPersonAuthoredMessageMetadata } from '@nessie/schemas'
 
+import { wordsDigest } from '../execute/trigger-words.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import type { OwnChatTurn } from './own-chat-turn.js'
 
@@ -21,11 +22,13 @@ import type { OwnChatTurn } from './own-chat-turn.js'
  * stored anchor only confirms it: when one is stored and differs, which
  * exchange the turn answers cannot be told.
  *
- * Read as the run read it: the model judged the words the run read when it
- * set up its prompt, so a message edited after that is refused, whatever it
- * reads now. No moment of the history read is recorded; the run's
- * `started_at`, stamped by its claim (`claimRunExecution`) before setup
- * assembles the prompt, stands for it. An edit before then was read.
+ * The words the model judged: the message must read now as the run's
+ * transcript holds it, told by the digest of those words the run carries
+ * (`RunContext.triggerContentDigest`, `execute/trigger-words.ts`) — taken
+ * when setup read the conversation, and on a resume the one the checkpoint
+ * sealed with the transcript it continues. Words, never times: an edit before
+ * the run read the message was read, any other change of words was not, and a
+ * run that holds no digest refuses.
  */
 
 export type OwnTypedTurn =
@@ -38,20 +41,14 @@ export type OwnTypedTurn =
   | { kind: 'not_own' }
   /** The run's anchor and the stored one disagree. */
   | { kind: 'other_exchange' }
-  /** The message was edited after this run read it, so the model judged other words. */
+  /** The message no longer reads as the run's transcript holds it, so the model judged other words. */
   | { kind: 'changed_meanwhile' }
 
-/**
- * Whether a message was edited after the run read it. A run that never
- * started read nothing yet, so any edit is after.
- */
-export const editedSinceRunRead = (editedAt: Date | null, runStartedAt: Date | null): boolean =>
-  editedAt !== null && (runStartedAt === null || editedAt > runStartedAt)
-
-/** When this run read the conversation: its claim's `started_at` (see above). */
-export const runReadAt = async (context: BuiltinToolRuntimeContext): Promise<Date | null> =>
-  (await context.prisma.run.findUnique({ where: { id: context.run.id }, select: { startedAt: true } }))
-    ?.startedAt ?? null
+/** Whether `content` is not the trigger's words as this run's transcript holds them; none recorded never matches. */
+export const differsFromRunRead = (context: BuiltinToolRuntimeContext, content: string): boolean => {
+  const read = context.runContext?.triggerContentDigest
+  return !read || wordsDigest(content) !== read
+}
 
 /** The one message the person typed that this turn answers, if the turn is theirs alone. */
 export const personsOwnTypedTurn = async (
@@ -66,12 +63,12 @@ export const personsOwnTypedTurn = async (
 
   const message = await prisma.message.findFirst({
     where: { id: job.messageId, threadId: job.threadId, role: 'user', userId, deletedAt: null },
-    select: { content: true, metadata: true, rootMessageId: true, editedAt: true,
+    select: { content: true, metadata: true, rootMessageId: true,
       _count: { select: { basisScopes: true, disclosureSources: true } } },
   })
   if (!message || !isPersonAuthoredMessageMetadata(message.metadata)) return { kind: 'not_own' }
   if (message._count.basisScopes > 0 || message._count.disclosureSources > 0) return { kind: 'restricted' }
-  if (editedSinceRunRead(message.editedAt, await runReadAt(context))) return { kind: 'changed_meanwhile' }
+  if (differsFromRunRead(context, message.content)) return { kind: 'changed_meanwhile' }
   // `Attachment.messageId` is an app-enforced pointer, not a relation.
   const attachments = await prisma.attachment.count({ where: { messageId: job.messageId } })
   return { kind: 'own', content: message.content.trim(), attachments, rootMessageId: message.rootMessageId,

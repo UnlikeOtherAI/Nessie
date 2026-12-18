@@ -25,6 +25,7 @@ import { RUN_RESUMED_INSTRUCTION } from './run-resume-notice.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import { organisationModelTeamId } from './organisation-model.js'
 import { resolveUtilityModel } from './utility-model.js'
+import { resumedTriggerWords } from './trigger-words.js'
 
 /** Execute a claimed run through the sole setup, inference, loop and outcome path. */
 export const executeClaimedRun = async (
@@ -61,6 +62,8 @@ export const executeClaimedRun = async (
     steeringWaiting: steeringProbeOf(deps, context, steeringRequesterUserId),
     trigger: input.trigger,
   })
+  // A resumed run continues its checkpoint's transcript, so it holds the trigger words that checkpoint sealed.
+  if (resumeState) context.triggerContentDigest = resumedTriggerWords(resumeState)
 
   if (resumeState || recoverDurableView) {
     const view = await readContextView(deps.prisma, context.run.id)

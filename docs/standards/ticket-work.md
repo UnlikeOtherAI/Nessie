@@ -286,6 +286,13 @@ them, never the model.
   work the first one reached, unless the message has been edited since, when
   nothing is sent and the correction belongs on the ticket (a deleted message
   is no longer the person's turn, so it is refused as not their own). The
+  words passed on must be the ones the model judged: run setup records a
+  digest of the trigger's words as it gives them to the model
+  (`RunContext.triggerContentDigest`, `trigger-words.ts`), every crash
+  checkpoint seals it with the transcript, and a resumed run holds the
+  checkpoint's, so a takeover never vouches for words its transcript lacks;
+  words that differ, or no digest, are refused as a change of mind. Times
+  are never compared. The
   message is locked and read again as the steer is written; a receipt a
   concurrent call wrote meanwhile is checked as the first one is (its author,
   then the words), and an edit or deletion before anything was sent is

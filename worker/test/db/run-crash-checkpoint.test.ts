@@ -22,6 +22,7 @@ import {
 import { PgQueueProvider, QueueRetryAfterError, createPgListener, type QueueSubscription } from '@nessie/runtime'
 import { FatalToolExecutionError } from '../../src/run/tool-execution-errors.js'
 import type { LoopResumeState } from '../../src/run/loop-resume.js'
+import { resumedTriggerWords, withTriggerWords, wordsDigest } from '../../src/run/execute/trigger-words.js'
 import { fixtureAtRestKeyRing as ring } from '../../src/run/at-rest-key-ring.fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -125,6 +126,36 @@ const stateAt = (iteration: number): LoopResumeState => ({
   toolMs: 5,
   toolResults: {},
   woundDown: false,
+})
+
+runDatabaseTest('a crash checkpoint seals the trigger words its transcript holds, and a resume holds those, '
+  + 'not the words as they read now', async () => {
+  const prisma = new PrismaClient()
+  const fixture = await seed(prisma)
+  try {
+    await withRunExecutorFence(fixture.runId, async () => {
+      const claim = await claimRunForExecution(prisma, fixture.runId)
+      assert.equal(claim.claimed, true)
+      // Setup read 'staging, please'; the person has since edited it, and a takeover's setup would read that.
+      const read = wordsDigest('  staging, please \n')
+      assert.equal(read, wordsDigest('staging, please'), 'the trimmed words, as the steer compares them')
+      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!,
+        withTriggerWords(stateAt(1), { triggerContentDigest: read }), ring)
+      const resumed = await loadCrashCheckpoint(prisma, fixture.runId, ring)
+      assert.ok(resumed)
+      assert.equal(resumedTriggerWords(resumed), read)
+      assert.notEqual(resumedTriggerWords(resumed), wordsDigest('production, please'))
+
+      // A checkpoint written before the digest was recorded, or by a run that held none: a resume holds none.
+      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(2), ring)
+      assert.equal(resumedTriggerWords((await loadCrashCheckpoint(prisma, fixture.runId, ring))!), null)
+      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, withTriggerWords(stateAt(3), {}), ring)
+      assert.equal(resumedTriggerWords((await loadCrashCheckpoint(prisma, fixture.runId, ring))!), null)
+    })
+  } finally {
+    await cleanup(prisma, fixture)
+    await prisma.$disconnect()
+  }
 })
 
 runDatabaseTest('a crash checkpoint is one row per run, overwritten in place', async () => {

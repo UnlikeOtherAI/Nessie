@@ -13,7 +13,7 @@ import { cardOfExchange, messageExchangeOf } from '../execute/ticket-card-exchan
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { buildRealtimeScopesForChannel } from './message-destination.js'
 import { personsOwnChatTurn } from './own-chat-turn.js'
-import { editedSinceRunRead, personsOwnTypedTurn, runReadAt } from './ticket-steer-turn.js'
+import { differsFromRunRead, personsOwnTypedTurn } from './ticket-steer-turn.js'
 
 /**
  * The one writer for a person's steer into a ticket's workspace from a run
@@ -47,9 +47,8 @@ import { editedSinceRunRead, personsOwnTypedTurn, runReadAt } from './ticket-ste
  * - the work it names is the thread's live one and its trigger follows thread
  *   messages (`ticketWorkThreadMessageOutcome`), checked again when the steer
  *   is dispatched;
- * - the message was not edited after this run read it (`personsOwnTypedTurn`),
- *   and, locked as the steer is written, is not deleted, still reads as it
- *   did and was still not edited since the run read it.
+ * - the message reads as the run's transcript holds it (`personsOwnTypedTurn`),
+ *   and, locked as the steer is written, is not deleted and still does.
  *
  * The steer's receipt is keyed by the message and the workspace and read right
  * after the turn is found to be the person's own, so a retry, a restarted turn
@@ -192,13 +191,12 @@ export const forwardTicketSteer = async (
   })
   if (wakes !== 'wakes') return refused(WAKE_REFUSALS[wakes], work.taskId)
 
-  const readAt = await runReadAt(context)
   const written = await context.prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${clientMessageId}, 0))`
-    // The message passed on is the person's message as it reads now: not deleted, not edited since it was read.
+    // The message passed on is the person's message as it reads now: not deleted, the words the run read.
     // Held until the steer commits, so an edit lands after it and a repeat finds it changed.
-    const [current] = await tx.$queryRaw<Array<{ content: string; edited_at: Date | null }>>(Prisma.sql`
-      SELECT content, edited_at FROM messages WHERE id = ${context.run.messageId}::uuid AND deleted_at IS NULL
+    const [current] = await tx.$queryRaw<Array<{ content: string }>>(Prisma.sql`
+      SELECT content FROM messages WHERE id = ${context.run.messageId}::uuid AND deleted_at IS NULL
       FOR SHARE`)
     const raced = await steerReceipt(tx, input.workspaceThreadId, clientMessageId)
     // A concurrent call wrote first: checked as the first receipt is, by its author and its words.
@@ -207,10 +205,9 @@ export const forwardTicketSteer = async (
       if (!current || current.content.trim() !== raced.content) return 'edited' as const
       return { ...raced, replayed: true }
     }
-    // Nothing was sent yet, so an edit or a deletion since the read is no earlier version: it is a change of mind.
-    // An edit after this run read the message is a change of mind too, even back to the words it read.
-    if (!current || current.content.trim() !== own.content
-      || editedSinceRunRead(current.edited_at, readAt)) return 'changed_meanwhile' as const
+    // Nothing was sent yet, so other words or a deletion since the run read it is no earlier version: it is a
+    // change of mind. The words compared are the ones the run's transcript holds, so own.content is them too.
+    if (!current || differsFromRunRead(context, current.content)) return 'changed_meanwhile' as const
     // The work is still the thread's live one when the steer commits; dispatch asks again.
     const [live] = await tx.$queryRaw<Array<{ status: string }>>(Prisma.sql`
       SELECT status FROM agent_ticket_work WHERE id = ${work.id}::uuid FOR SHARE`)

@@ -65,6 +65,7 @@ import { loadFormOfAddress } from './form-of-address.js'
 import { loadRunTimeZone } from './run-clock.js'
 import { runConversationFacts } from './run-conversation-facts.js'
 import { loadFinanceRoutingFacts } from './finance-routing.js'
+import { triggerWordsDigestOf } from './trigger-words.js'
 import {
   loadDevModelPreferencesPrompt,
   shouldInjectDevModelPreferences,
@@ -184,6 +185,8 @@ export const prepareRunExecution = async (
   } : undefined
   const window = await loadConversation(deps.prisma, { ...reader, exchangeRootMessageId: context.replyRootMessageId })
   const conversation = window.turns
+  // The trigger's words as the model is given them, which a ticket steer must still read (`trigger-words.ts`).
+  context.triggerContentDigest = triggerWordsDigestOf(conversation, payload.messageId)
   const citation = conversation.find(turn => turn.investigationCitation)?.investigationCitation
   if (citation) context.investigationCitations = mergeInvestigationCitations(context, [citation])
   // Every kickoff is built from the ticket: the run has read its project, so

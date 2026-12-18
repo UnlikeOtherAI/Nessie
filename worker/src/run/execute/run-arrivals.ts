@@ -28,6 +28,7 @@ import {
   type Steer,
 } from './run-steering.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
+import { withTriggerWords } from './trigger-words.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
@@ -157,9 +158,9 @@ const deliver = async (
       chunks.push({ chunkId, messageId: entry.messageId })
     }
     await persistCurrentRunBasis(tx, context)
-    const state = { ...stateWith(framed(reads)), conversationWatermark: watermark,
+    const state = withTriggerWords({ ...stateWith(framed(reads)), conversationWatermark: watermark,
       investigationReceipts: investigationReceipts(mergeInvestigationCitations(context,
-        taken.map(steer => steer.investigationCitation))) }
+        taken.map(steer => steer.investigationCitation))) }, context)
     if (!await input.crashCheckpoint.writeWithin(tx, state)) throw new ArrivalsNotDurable(context.run.id)
     return { chunks, reads, taken, watermark }
   })

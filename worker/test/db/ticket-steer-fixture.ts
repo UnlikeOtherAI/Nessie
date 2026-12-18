@@ -12,6 +12,7 @@ import { prepareLocalFixtureActor } from '../../test-harness/local-human-authori
 import { runAgentConversationSendTool } from '../../src/run/pa-tools/agent-conversation-send.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from '../../src/run/execute/reply-placement.js'
+import { wordsDigest } from '../../src/run/execute/trigger-words.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { drainTicketJobs, finishRuns, move, newTask, type TicketWorkSeed } from './ticket-work-fixture.js'
 
@@ -23,7 +24,9 @@ import { drainTicketJobs, finishRuns, move, newTask, type TicketWorkSeed } from 
  * delivery naming the message and its sender), every Restart as
  * `POST /api/runs/:id/restart` admits it (a `run_restart` delivery naming who
  * pressed it), every Continue as a resume makes it (no delivery of its own),
- * and every anchor is resolved in memory and persisted as run setup does.
+ * and every anchor is resolved in memory and persisted as run setup does. Each
+ * run holds the digest of the trigger's words as its setup read them when it
+ * was created (`trigger-words.ts`); `readByRun` reads them again.
  */
 
 /** A conversation the person talks to an agent in. */
@@ -39,11 +42,18 @@ const rawActor = (s: TicketWorkSeed, userId: string, room: Room) => AuthorizedAc
   tenant: { channelId: room.channelId, organizationId: s.organizationId, teamId: s.teamId },
 })
 
+/** The digest of the trigger's words a run's setup takes when it reads the message as it reads now. */
+const wordsReadNow = async (prisma: PrismaClient, messageId: string): Promise<string | null> => {
+  const message = await prisma.message.findFirst({ where: { id: messageId, deletedAt: null }, select: { content: true } })
+  return message ? wordsDigest(message.content) : null
+}
+
 /**
  * The tools' view of a run: the person whose turn is open, who pressed Restart
- * or Continue if anyone did, and the anchor run setup resolved in memory.
+ * or Continue if anyone did, the anchor run setup resolved in memory and the
+ * trigger words it read.
  */
-const toolContext = (prisma: PrismaClient, s: TicketWorkSeed, turn: Omit<Turn, 'context'>,
+const toolContext = (prisma: PrismaClient, s: TicketWorkSeed, turn: Omit<Turn, 'context'>, read: string | null,
   resumedByUserId?: string, batchMessageIds?: string[]): BuiltinToolRuntimeContext => {
   // The person's own turn is open on the run, as `openRunRequestedReads` opens it.
   const consumedSources = createConsumedSourceSink()
@@ -59,7 +69,7 @@ const toolContext = (prisma: PrismaClient, s: TicketWorkSeed, turn: Omit<Turn, '
     realtimeTransport: { publishWs: async () => undefined },
     run: { id: turn.runId, interactive: true, messageId: turn.messageId, threadId: turn.threadId,
       ...(resumedByUserId ? { resumedByUserId } : {}), ...(batchMessageIds ? { batchMessageIds } : {}) },
-    runContext: { ...(turn.anchor ? { replyRootMessageId: turn.anchor } : {}) },
+    runContext: { ...(turn.anchor ? { replyRootMessageId: turn.anchor } : {}), triggerContentDigest: read },
     toolCallId: randomUUID(),
   } as unknown as BuiltinToolRuntimeContext
 }
@@ -97,9 +107,8 @@ export const typedTurn = async (prisma: PrismaClient, s: TicketWorkSeed, room: R
     await prisma.messageBasisScope.create({ data: { messageId: message.id, organizationId: s.organizationId,
       scopeType: 'project', scopeId: randomUUID() } })
   }
-  // Started as its claim stamps it, before setup reads the conversation.
   const run = await prisma.run.create({ data: { agentId: room.agentId, threadId: room.threadId, status: 'running',
-    startedAt: new Date(), triggerMessageId: message.id } })
+    triggerMessageId: message.id } })
   const task = await prisma.task.create({ data: { agentId: room.agentId, organizationId: s.organizationId,
     runId: run.id, title: `run ${run.id.slice(0, 8)}` } })
   const admit = input.admit ?? true
@@ -115,7 +124,7 @@ export const typedTurn = async (prisma: PrismaClient, s: TicketWorkSeed, room: R
   await persistResolvedReplyAnchor(prisma, run.id, anchor ?? undefined)
   const turn = { ...room, actorContext, messageId: message.id, runId: run.id, userId, anchor }
   const batch = input.batchMessageIds ? [message.id, ...input.batchMessageIds] : undefined
-  return { ...turn, context: toolContext(prisma, s, turn, undefined, batch) }
+  return { ...turn, context: toolContext(prisma, s, turn, wordsDigest(input.words), undefined, batch) }
 }
 
 /**
@@ -132,10 +141,10 @@ export const restartOf = async (prisma: PrismaClient, s: TicketWorkSeed, turn: T
   const receipt = await prisma.$transaction((tx) => recordManualStartDelivery(tx, presser,
     { agentId: turn.agentId }, { kind: 'run_restart', actionKey: successorId, subjectId: turn.runId }))
   await prisma.run.create({ data: { id: successorId, triggerDeliveryId: receipt.triggerDeliveryId,
-    agentId: turn.agentId, threadId: turn.threadId, status: 'running', startedAt: new Date(),
-    triggerMessageId: turn.messageId, restartOfRunId: turn.runId, replyRootMessageId: original.replyRootMessageId } })
+    agentId: turn.agentId, threadId: turn.threadId, status: 'running', triggerMessageId: turn.messageId,
+    restartOfRunId: turn.runId, replyRootMessageId: original.replyRootMessageId } })
   const next = { ...turn, runId: successorId }
-  return { ...next, context: toolContext(prisma, s, next, claimedPresser) }
+  return { ...next, context: toolContext(prisma, s, next, await wordsReadNow(prisma, turn.messageId), claimedPresser) }
 }
 
 /**
@@ -147,10 +156,17 @@ export const continueOf = async (prisma: PrismaClient, turn: Turn, s: TicketWork
   presserId: string): Promise<Turn> => {
   const original = await prisma.run.update({ where: { id: turn.runId }, data: { status: 'completed' } })
   const successor = await prisma.run.create({ data: { agentId: turn.agentId, threadId: turn.threadId,
-    status: 'running', startedAt: new Date(), triggerMessageId: turn.messageId, triggerId: original.triggerId,
+    status: 'running', triggerMessageId: turn.messageId, triggerId: original.triggerId,
     continuationOfRunId: turn.runId, replyRootMessageId: original.replyRootMessageId } })
   const next = { ...turn, runId: successor.id }
-  return { ...next, context: toolContext(prisma, s, next, presserId) }
+  return { ...next, context: toolContext(prisma, s, next, await wordsReadNow(prisma, turn.messageId), presserId) }
+}
+
+/** The run's setup reads the conversation now: it holds the trigger's words as they read at this moment. */
+export const readByRun = async (prisma: PrismaClient, turn: Turn): Promise<Turn> => {
+  turn.context.runContext = { ...turn.context.runContext!,
+    triggerContentDigest: await wordsReadNow(prisma, turn.messageId) }
+  return turn
 }
 
 /** The work's "Started work" card, as the started job wrote it, and the conversation it is in. */

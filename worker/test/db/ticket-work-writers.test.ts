@@ -8,7 +8,8 @@ import { PERSON_MESSAGE_AUTHORSHIP, TICKET_WORK_THREAD_MESSAGE_TOPIC } from '@ne
 import { runSendMessageTool } from '../../src/run/pa-tools/message-delivery.js'
 import { runDatabaseTest } from './support.js'
 import {
-  CHANGED_MEANWHILE, colleagueOf, EDITED, NOT_OWN, restartOf, send, startedWork, typedTurn, userRows, WROTE_AGAIN, type Room, type Turn,
+  CHANGED_MEANWHILE, colleagueOf, EDITED, NOT_OWN, readByRun, restartOf, send, startedWork, typedTurn, userRows, WROTE_AGAIN,
+  type Room, type Turn,
 } from './ticket-steer-fixture.js'
 import { drainTicketJobs, seedTicketWork } from './ticket-work-fixture.js'
 
@@ -226,27 +227,42 @@ runDatabaseTest('a Restart the person pressed answers with its first steer; an e
   assert.equal(await rows(), 1)
 })
 
-runDatabaseTest('a message edited before the run read it is passed on; one edited after it was read is refused, '
-  + 'nothing written', async (t) => {
+runDatabaseTest('a message edited before the run read it is passed on; one whose words changed after it was read is '
+  + 'refused, nothing written, whatever the clocks say', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const seen = new Set<string>()
   const { work, card } = await startedWork(prisma, s, seen, 'Staging deploy')
-  const startedAt = async (turn: Turn) =>
-    (await prisma.run.findUniqueOrThrow({ where: { id: turn.runId }, select: { startedAt: true } })).startedAt!
+  const rows = async () => (await userRows(prisma, work.threadId)).length
+  // As the API's edit writes it: new words, stamped by the API server's clock.
+  const edit = (turn: Turn, content: string, editedAt = new Date()) =>
+    prisma.message.update({ where: { id: turn.messageId }, data: { content, editedAt } })
 
-  // Edited, then the run started and read it: the model judged the edited words, so they go.
+  // Edited, then the run read it: the model judged the edited words, so they go.
   const before = await typedTurn(prisma, s, card.room, { words: 'staging, please', rootMessageId: card.id })
-  await prisma.message.update({ where: { id: before.messageId },
-    data: { editedAt: new Date((await startedAt(before)).getTime() - 1_000) } })
-  assert.match((await send(before, work.threadId)).outputPreview, /^Passed/)
-  assert.equal((await userRows(prisma, work.threadId)).length, 1)
+  await edit(before, 'production, please')
+  assert.match((await send(await readByRun(prisma, before), work.threadId)).outputPreview, /^Passed/)
+  assert.equal((await rows()), 1)
+  assert.equal((await userRows(prisma, work.threadId))[0]!.content, 'production, please')
 
-  // Edited while the model was thinking: it judged the words it read, not these.
+  // Edited while the model was thinking: it judged the words it read, not these, though the edit's
+  // stamp reads earlier than any run start (a clock behind, or a takeover that started again).
   const after = await typedTurn(prisma, s, card.room, { words: 'staging, please', rootMessageId: card.id })
-  await prisma.message.update({ where: { id: after.messageId },
-    data: { content: 'production, please', editedAt: new Date((await startedAt(after)).getTime() + 1_000) } })
+  await edit(after, 'production, please', new Date(Date.now() - 3_600_000))
   assert.match((await send(after, work.threadId)).outputPreview, CHANGED_MEANWHILE)
-  assert.equal((await userRows(prisma, work.threadId)).length, 1, 'nothing written')
+  assert.equal(await rows(), 1, 'nothing written')
+
+  // Edited back to the words the run read: those are the words the model judged, so they go.
+  const back = await typedTurn(prisma, s, card.room, { words: 'and the logs', rootMessageId: card.id })
+  await edit(back, 'and the metrics')
+  await edit(back, 'and the logs')
+  assert.match((await send(back, work.threadId)).outputPreview, /^Passed/)
+  assert.equal(await rows(), 2)
+
+  // A run that holds no record of the words it read (none can be told) refuses rather than passes.
+  const unread = await typedTurn(prisma, s, card.room, { words: 'and the alerts', rootMessageId: card.id })
+  unread.context.runContext = { ...unread.context.runContext!, triggerContentDigest: null }
+  assert.match((await send(unread, work.threadId)).outputPreview, CHANGED_MEANWHILE)
+  assert.equal(await rows(), 2, 'nothing written')
 })
