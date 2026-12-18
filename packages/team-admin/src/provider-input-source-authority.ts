@@ -78,7 +78,8 @@ export const providerInputSourceReceiptsAreAuthorized = async (prisma: PrismaCli
       if (source.kind === 'message') {
         if (input.pinSourceAudience) await prisma.$queryRaw`SELECT id FROM messages WHERE id = ${source.id}::uuid FOR SHARE`
         const message = await prisma.message.findFirst({ where: { id: source.id, deletedAt: null,
-          thread: { channel: { organizationId: principal.organizationId, ...channelInTeamWhere(principal.teamId, principal.ownerUserId) } } },
+          thread: { channel: { organizationId: principal.organizationId,
+            ...channelInTeamWhere(principal.teamId, principal.userId) } } },
           include: { basisScopes: true, disclosureSources: true } })
         if (input.pinSourceAudience && message && (message.basisScopes.some(basis => !receipt.basis.some(scope =>
           scope.scopeType === basis.scopeType && scope.scopeId === basis.scopeId))

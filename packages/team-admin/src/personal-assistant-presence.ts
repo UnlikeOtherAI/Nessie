@@ -141,7 +141,7 @@ export const removePersonalAssistantPresence = async (
         id: input.channelId,
         organizationId: input.organizationId,
         systemChannelType: null,
-        ...channelInTeamWhere(input.teamId, input.userId),
+        ...channelInTeamWhere(input.teamId, input.actorUserId),
       },
       select: { id: true },
     }),

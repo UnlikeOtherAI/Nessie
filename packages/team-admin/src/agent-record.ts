@@ -211,7 +211,7 @@ export const buildSupervisedConversationChannelWhere = (input: {
   deletedAt: null,
   dashboardId: null,
   AND: [
-    channelInTeamWhere(input.teamId, input.userId),
+    channelInTeamWhere(input.teamId, input.memberUserId),
     { OR: [{ systemChannelType: null }, { systemChannelType: { notIn: ['agent_email', 'client_channel'] } }] },
     { members: { some: { userId: input.memberUserId } } },
     { agentBindings: { some: {} } },

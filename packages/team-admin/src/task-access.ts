@@ -99,7 +99,7 @@ export type ProjectTaskVisibility = {
  */
 export const projectTaskVisibilityWhere = (visibility: ProjectTaskVisibility): Prisma.TaskWhereInput => ({
   AND: [
-    taskInTeamWhere(visibility.teamId, visibility.userId),
+    taskInTeamWhere(visibility.teamId, visibility.actorUserId),
     {
       OR: [
         { projectId: { in: visibility.accessibleProjectIds } },
