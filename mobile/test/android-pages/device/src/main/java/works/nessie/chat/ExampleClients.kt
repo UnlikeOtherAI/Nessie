@@ -6,6 +6,9 @@ import java.util.Calendar
 
 /** The first client reply deliberately loses its response after committing. */
 internal class ExampleClients(private val server: android.content.SharedPreferences) {
+    private var mailingUnread = true
+    private var flagged = false
+    private var moved = false
     private val mailbox = "/api/v1/comms/mail/accounts/mailbox/box"
     private val conversation = JSONObject("""{"id":"client","revision":3,"sendFenceRevision":2,"state":"open",
         "customerLabel":"Rowan Studio","topic":"Colour proof","provider":"email",
@@ -35,9 +38,27 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
         "/api/v1/comms/mail/accounts" -> """[{"id":"box","source":"mailbox","label":"Print desk",
             "address":"desk@example.invalid","scope":"personal","status":"active","canRead":true,"canSend":true,"canCompose":true}]"""
         "/api/v1/comms/mail/accounts/summary" -> """{"accounts":[{"source":"mailbox","accountId":"box","unreadCount":1}]}"""
-        "/api/v1/comms/mail/inbox/threads", "$mailbox/threads" -> """{"items":[{"id":"thread","subject":"Colour proof",
+        "/api/v1/comms/mail/inbox/threads", "$mailbox/threads" ->
+            if (moved) """{"items":[]}""" else """{"items":[{"id":"thread","subject":"Colour proof",
             "from":"Alex Morgan","snippet":"Please see the proof.","receivedAt":"2026-12-18T12:00:00Z",
-            "accountRef":{"source":"mailbox","accountId":"box"},"unread":true}]}"""
+            "accountRef":{"source":"mailbox","accountId":"box"},"unread":$mailingUnread,"flagged":$flagged},
+            {"id":"second","subject":"Production notes","from":"Print desk","receivedAt":"2026-12-18T12:30:00Z",
+            "accountRef":{"source":"mailbox","accountId":"box"},"unread":$mailingUnread,"flagged":$flagged}]}"""
+        "$mailbox/folders" -> """{"folders":[{"id":"approved","name":"Approved proofs","selectable":true}]}"""
+        "$mailbox/threads/organise" -> {
+            val request = requireNotNull(body)
+            check(request.cardStrings("threadIds").toSet() == setOf("thread", "second"))
+            when (request.getString("action")) {
+                "mark_read" -> mailingUnread = false
+                "mark_unread" -> mailingUnread = true
+                "flag" -> flagged = true
+                "unflag" -> flagged = false
+                "move" -> { check(request.getString("targetFolder") == "approved"); moved = true }
+                "archive", "trash" -> moved = true
+                else -> error("Unexpected fixture operation")
+            }
+            "{}"
+        }
         "$mailbox/threads/thread" -> """{"subject":"Colour proof","messages":[{"id":"m1","from":"Alex <alex@example.invalid>",
             "subject":"Colour proof","to":["desk@example.invalid"],"receivedAt":"2026-12-18T12:00:00Z",
             "bodyFormat":"html","blockedRemoteContent":true,

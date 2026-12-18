@@ -412,7 +412,8 @@ export function useNativeChatPreview(
     } else if (liveAdmissions.current.some(screen => screen.owner === nativeEvent.owner
       && screen.path !== '/channels-home')) {
       const owner = liveAdmissions.current.find(item => item.owner === nativeEvent.owner)
-      if (nativePages && owner?.path === '/channels') homeAction(nativeEvent, owner.owner)
+      if (nativePages && owner && (owner.path === '/channels' || nativeEvent.id === 'team-picker'
+        || nativeEvent.id === 'account' || nativeEvent.id === 'create')) homeAction(nativeEvent, owner.owner)
       else sendAction(nativeEvent)
     }
   }

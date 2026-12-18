@@ -22,7 +22,10 @@ internal fun PageRoute.preferenceKey(key: String) =
 internal val LocalPagePresented = compositionLocalOf { true }
 
 @Composable
-internal fun ChannelsPage(session: PageSession) {
+internal fun ChannelsPage(
+    session: PageSession, width: Int = 0, minimum: Int = 0, resize: ((Int) -> Unit)? = null,
+) {
+    var resizing by remember { mutableStateOf(false) }
     val t = session.copy
     val context = LocalContext.current
     val actions = rememberActions()
@@ -101,7 +104,8 @@ internal fun ChannelsPage(session: PageSession) {
                     NessieBarAction(NessieIconName.Notifications, t("Alerts"), if (focus) 0 else data?.alerts ?: 0) {
                         session.open("/alerts")
                     }),
-                overflow = listOf(listOf(
+                overflow = listOf(listOfNotNull(
+                    resize?.let { NessieMenuItem(t("Resize sidebar")) { resizing = !resizing } },
                     NessieMenuItem(t("Account"), NessieIconName.Person) { session.emit("account") },
                     NessieMenuItem(t("Switch team"), NessieIconName.Team) { session.emit("team-picker") },
                     NessieMenuItem(t("Focus mode"), isSelected = focus) { session.emit("focus") },
@@ -111,6 +115,9 @@ internal fun ChannelsPage(session: PageSession) {
                         NessieMenuItem(t(title)) { create(id) }
                     }))
         }) {
+            if (resizing && resize != null) {
+                NessieStepper(t("Resize sidebar"), width, resize, min = minimum, max = 40)
+            }
             if (showSearch) NessieSearchField(filter, { filter = it }, Modifier.padding(NessieSpace.s12))
             if (read.loading && data == null) NessieSpinner(label = t("Loading…"))
             if (read.failed) NessieErrorState(t("Channels could not load"), onRetry = actions::refresh)

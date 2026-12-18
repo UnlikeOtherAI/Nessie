@@ -190,22 +190,7 @@ private fun MailList(
             filter == "unread" -> "mail.emptyUnread"
             else -> "mail.emptyAll"
         }))
-        rows.forEach { row ->
-            val ref = row.obj("accountRef")
-            val target = AndroidMailAccount(ref.text("source"), ref.text("accountId")).takeIf { it.valid } ?: account
-            val thread = segment(row.id)
-            if (target != null && thread.isNotEmpty()) NessieListRow(
-                title = row.text("subject").ifEmpty { session.mail("mail.noSubject") },
-                subtitle = listOf(row.text("from"), row.text("snippet")).filter(String::isNotBlank).joinToString(" · "),
-                meta = session.copy.date(row.text("receivedAt")),
-                accessory = NessieRowAccessory.Chevron,
-                isEmphasized = row.optBoolean("unread"),
-                onClick = {
-                    session.open(clientsQuery(target.path + "/threads/" + thread,
-                        mapOf("folder" to row.text("folder").ifEmpty { folder.orEmpty() })))
-                },
-            )
-        }
+        MailThreadRows(session, rows, accounts, account, folder, path, actions)
         if (previous.isNotEmpty()) PageButton(session.mail("mail.previous")) {
             cursor = previous.last()
             previous = previous.dropLast(1)
@@ -250,7 +235,10 @@ private fun mailSearchArgs(query: String, filter: String): Map<String, String?> 
 }
 
 internal fun mailThreadBody(thread: String, action: String, folder: String?, target: String? = null) =
-    JSONObject().put("threadIds", JSONArray(listOf(thread))).put("action", action).apply {
+    mailThreadBody(listOf(thread), action, folder, target)
+
+internal fun mailThreadBody(threads: List<String>, action: String, folder: String?, target: String? = null) =
+    JSONObject().put("threadIds", JSONArray(threads)).put("action", action).apply {
         folder?.let { put("folder", it) }
         target?.let { put("targetFolder", it) }
     }

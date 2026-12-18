@@ -68,6 +68,23 @@ class AndroidPagesModule : Module() {
 
 class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
     override val shouldUseAndroidLayout = true
+
+    // Expo posts a second measurement after React changes the view bounds.
+    // Rotation or navigation may detach the host before that callback runs.
+    // Measuring the child then would create a composition without a window.
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (!isAttachedToWindow) {
+            setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
+            return
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        requestLayout()
+    }
+
     var owner by mutableStateOf<String?>(null)
     var presented by mutableStateOf(false)
     var column by mutableStateOf<String?>(null)

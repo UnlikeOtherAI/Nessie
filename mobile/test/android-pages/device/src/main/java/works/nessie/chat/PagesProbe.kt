@@ -87,6 +87,7 @@ private class ExampleTeam(
         "createdAt":"2026-12-18T09:30:00Z","replyCount":1,"unreadReplyCount":1,"attachmentCount":0,
         "replyParticipantIds":["sam"],"reactions":[{"emoji":"👍","userId":"alex"}],
         "author":{"id":"alex","displayName":"Alex Morgan"}}""")
+    private var stopped = false
     private var paused = false
     private var ran = false
     private val messages = mutableListOf(if (approval == null) parent else publication)
@@ -140,7 +141,30 @@ private class ExampleTeam(
             }
             "/api/v1/messaging/channels" -> "[$room]"
             "/api/v1/messaging/channels/room" -> """{"channel":$room,"viewerIsMember":true}"""
-            "/api/v1/tasks/projects", "/api/v1/agents", "/api/v1/messaging/favorites",
+            "/api/v1/agents" -> """[{"id":"studio","displayName":"Studio agent","channelIds":["room"]}]"""
+            "/api/v1/executors/executor-availability" -> {
+                val check = requireNotNull(body)
+                val operations = check.getJSONArray("operationKeys")
+                """{"candidates":[{"scopeKind":"project","handle":"test-machine","operationKeys":$operations}]}"""
+            }
+            "/api/v1/executors/threads/proof/executor-runs" -> {
+                val request = requireNotNull(body)
+                check(request.getString("agentId") == "studio" && request.getString("candidateHandle") == "test-machine")
+                check(request.cardStrings("operationKeys") == listOf("file.list"))
+                messages.add(JSONObject("""{"id":"run","role":"assistant","content":"Computer run received",
+                    "createdAt":"2026-12-18T12:00:00Z","author":{"displayName":"Studio agent"}}"""))
+                "{}"
+            }
+            "/api/v1/integrations/kelpie/devices" ->
+                """[{"id":"desk","label":"Studio Mac","status":"ready","platform":"macos"}]"""
+            "/api/v1/integrations/kelpie/jobs" -> """[{"id":"activity","deviceId":"desk","operation":"open",
+                "state":"${if (stopped) "cancelled" else "progress"}"}]"""
+            "/api/v1/integrations/kelpie/jobs/activity" -> {
+                check(options["method"] == "DELETE")
+                stopped = true
+                "{}"
+            }
+            "/api/v1/tasks/projects", "/api/v1/messaging/favorites",
             "/api/v1/messaging/channels/locked" -> "[]"
             "/api/v1/identity/users", "/api/v1/messaging/channels/room/members" ->
                 """[{"id":"me","displayName":"Jamie"},{"id":"alex","displayName":"Alex Morgan"}]"""

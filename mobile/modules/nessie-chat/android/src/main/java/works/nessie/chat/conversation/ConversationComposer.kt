@@ -88,6 +88,13 @@ internal fun ConversationComposer(
     val context = LocalContext.current
     val actions = rememberActions()
     var tools by remember { mutableStateOf(false) }
+    var computer by remember { mutableStateOf(false) }
+    var browser by remember { mutableStateOf(false) }
+    var device by remember(route.thread) { mutableStateOf<JSONObject?>(null) }
+    val plain = family || recipients != null
+    val top = !plain && route.root.isEmpty() && route.thread.isNotEmpty() && !agentHome
+    val bound = if (channel.text("systemChannelType") == "personal_assistant" ||
+        agent?.text("agentKind") == "personal_assistant") emptyList() else agents.filter { it.conversationServes(route.channel) }
     val activeCall by AgentCalls.current.collectAsState()
     var recording by remember { mutableStateOf(false) }
     var research by remember { mutableStateOf(false) }
@@ -121,6 +128,7 @@ internal fun ConversationComposer(
                     conversationDeliver(session, route, agent, agentHome, draft, state, pending)
                 } else {
                     val request = conversationAttempt(draft, route, channel, session.route.user)
+                    if (top) device?.let { request.put("kelpieDeviceId", it.id) }
                     if (resolveNew != null) {
                         val (channelId, threadId) = resolveNew()
                         request.put("targetChannelId", channelId).put("targetThreadId", threadId)
@@ -136,7 +144,13 @@ internal fun ConversationComposer(
             }
         }
     }
-    val mentionStart = draft.text.lastIndexOf('@')
+    fun trigger(prefix: String) {
+        tools = false
+        draft.text = draft.text.let { if (it.isEmpty() || it.last().isWhitespace()) it else "$it " } + prefix
+        draft.save()
+    }
+    val mentionStart = if (plain) draft.text.lastIndexOf('@') else draft.text.lastIndexOfAny(charArrayOf('@', '#'))
+    val roomMention = draft.text.getOrNull(mentionStart) == '#'
     val mentionQuery = if (mentionStart >= 0) draft.text.substring(mentionStart + 1) else ""
     val wantsMention = draft.attempt == null && actions.busy == null && audience == null && mentionStart >= 0 && mentionQuery.none { it.isWhitespace() } &&
         (mentionStart == 0 || draft.text[mentionStart - 1].isWhitespace())
@@ -144,8 +158,12 @@ internal fun ConversationComposer(
         (!family || it.text("agentKind") == "personal_assistant" || !it.optBoolean("systemManaged")) &&
             (recipients != null || it.id == agent?.id || it.conversationServes(route.channel))
     }
-    val directory = readPage(route.channel to (wantsMention || audience != null), actions.version) {
-        if (recipients != null || (!wantsMention && audience == null)) emptyList() else session.page("/api/v1/identity/users").rows("data")
+    val directory = readPage(route.channel to (wantsMention && !roomMention || audience != null), actions.version) {
+        if (recipients != null || ((!wantsMention || roomMention) && audience == null)) emptyList() else session.page("/api/v1/identity/users").rows("data")
+    }
+    val rooms = readPage(wantsMention && roomMention, actions.version) {
+        if (!roomMention || !wantsMention) emptyList() else session.page("/api/v1/messaging/channels").rows("data")
+            .filter { it.text("type") != "dm" && it.text("systemChannelType").isBlank() && it.conversationLabel().isNotBlank() }
     }
     val people = directory.value.orEmpty().map { Triple("user", it.id, it.conversationLabel()) }
     val candidates = (members.value.orEmpty().map {
@@ -179,7 +197,22 @@ internal fun ConversationComposer(
                     draft.save()
                 }
             }
-            if (wantsMention) candidates.filter { (_, id, name) ->
+            if (top) device?.let { chosen ->
+                NessieChip(chosen.conversationLabel(), isSelected = true, onClick = { browser = true },
+                    onRemove = if (draft.attempt == null) ({ device = null }) else null)
+            }
+            if (wantsMention && roomMention) {
+                if (rooms.failed) NessieErrorState(copy("Try again"), onRetry = actions::refresh,
+                    layout = NessieStateLayout.Inline)
+                rooms.value.orEmpty().map { it.conversationLabel() }.filter { it.contains(mentionQuery, true) }
+                    .take(8).forEach { name ->
+                        NessieListRow("#$name", onClick = {
+                            draft.text = draft.text.substring(0, mentionStart) + "#$name "
+                            draft.save()
+                        })
+                    }
+            }
+            if (wantsMention && !roomMention) candidates.filter { (_, id, name) ->
                 id.isNotEmpty() && name.isNotEmpty() && name.startsWith(mentionQuery, ignoreCase = true)
             }.take(5).forEach { (type, id, name) ->
                 NessieListRow(name, onClick = { insertMention(type, id, name) })
@@ -198,12 +231,32 @@ internal fun ConversationComposer(
             }
         },
     )
+    if (computer && top && bound.isNotEmpty()) {
+        ConversationComputer(session, route.thread, channel.text("projectId"), bound, draft.text) { launched ->
+            computer = false
+            if (launched) {
+                draft.text = ""
+                draft.mentions = emptyList()
+                draft.save()
+                state.refresh++
+            }
+        }
+    }
+    if (browser && top) ConversationBrowser(session, route.thread, device?.id,
+        choose = { device = it; browser = false }, close = { browser = false })
     if (recording) VoiceNoteSheet(session, draft) { recording = false }
     NessieSheet(copy("conversation.tools"), tools, { tools = false }) {
         Column {
             NessieListRow(copy("conversation.attachFiles"), onClick = { tools = false; pickFiles.launch(arrayOf("*/*")) })
             if (recipients == null && activeCall == null) NessieListRow(copy("Record voice message"),
                 leading = NessieRowLeading.Icon(NessieIconName.Microphone), onClick = { tools = false; recording = true })
+            NessieListRow(copy("Mention person or agent"), onClick = { trigger("@") })
+            if (!plain) NessieListRow(copy("Mention channel"), onClick = { trigger("#") })
+            if (top && bound.isNotEmpty()) NessieListRow(copy("Run on a computer"), onClick = {
+                tools = false
+                computer = true
+            })
+            if (top) NessieListRow(copy("Browser"), onClick = { tools = false; browser = true })
             if (route.root.isNotEmpty()) {
                 NessieListRow(copy("conversation.alsoSendToChannel"), isSelected = draft.alsoSend, onClick = {
                     draft.alsoSend = !draft.alsoSend; draft.save()
@@ -214,9 +267,11 @@ internal fun ConversationComposer(
                     draft.confirmation = !draft.confirmation; draft.save()
                 })
             }
-            if (agent != null && !family) {
+            if (agent != null && !plain && route.root.isEmpty()) {
                 NessieListRow(copy("conversation.goal"), isSelected = draft.goal, onClick = { draft.goal = !draft.goal; draft.save() })
-                NessieListRow(copy("Research"), onClick = { tools = false; research = true })
+            }
+            if (!plain && route.thread.isNotEmpty()) {
+                NessieListRow(copy("Research with DeepWater"), onClick = { tools = false; research = true })
             }
         }
     }

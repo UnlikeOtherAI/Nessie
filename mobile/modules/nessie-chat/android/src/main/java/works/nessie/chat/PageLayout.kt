@@ -7,6 +7,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -26,9 +27,25 @@ internal fun AndroidDestination(session: PageSession) {
         return
     }
     val channelsWidth = LocalPagePalette.current["channelsWidth"]?.toFloatOrNull() ?: 0f
-    Row(Modifier.fillMaxSize()) {
-        if (channelsWidth > 0f) Box(Modifier.width(channelsWidth.dp)) { ChannelsPage(session) }
-        Box(Modifier.weight(1f)) { PageContent(session) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val available = maxWidth.value
+        Row(Modifier.fillMaxSize()) {
+            if (channelsWidth > 0f && available >= 720f) {
+                val context = LocalContext.current
+                val preferences = remember { context.getSharedPreferences("channels-layout", 0) }
+                val min = kotlin.math.ceil(28000f / available).toInt().coerceIn(20, 40)
+                val initial = (100 * channelsWidth / available).toInt().coerceIn(min, 40)
+                var fraction by remember { mutableIntStateOf(preferences.getInt("sidebar-percent", initial)) }
+                val percent = fraction.coerceIn(min, 40)
+                Box(Modifier.fillMaxWidth(percent / 100f)) {
+                    ChannelsPage(session, percent, min) { value ->
+                        fraction = value
+                        preferences.edit().putInt("sidebar-percent", value).apply()
+                    }
+                }
+            }
+            Box(Modifier.weight(1f)) { PageContent(session) }
+        }
     }
 }
 
