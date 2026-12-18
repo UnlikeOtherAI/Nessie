@@ -101,7 +101,6 @@ const NESSIE_HELP_TOOL_DEFINITION: BuiltinToolDefinition = {
       language: { type: 'string', description: 'BCP 47 tag, such as cs or es.', minLength: 2, maxLength: 35 },
       section: { type: 'string', description: 'An id from an answer, such as people#invite-someone.', maxLength: 200 },
     },
-    additionalProperties: false,
   },
 }
 
@@ -116,7 +115,6 @@ const NESSIE_OPEN_PAGE_TOOL_DEFINITION: BuiltinToolDefinition = {
     type: 'object',
     properties: { page: { type: 'string', maxLength: 400 } },
     required: ['page'],
-    additionalProperties: false,
   },
 }
 
