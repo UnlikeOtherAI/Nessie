@@ -80,6 +80,20 @@ export function canDeleteTicketWorkCard(message: ChatRecord, channel: ChatRecord
     && isChatId(marker.workId) && isChatId(marker.taskId))
 }
 
+/** Keep first-seen order. A reaction by an agent on behalf of a person is still the agent’s. */
+export function messageReactions(message: ChatRecord, viewerId: string) {
+  const groups = new Map<string, { emoji: string; count: number; isMine: boolean }>()
+  for (const reaction of records(message.reactions)) {
+    const emoji = string(reaction.emoji)
+    if (!emoji) continue
+    const group = groups.get(emoji) ?? { emoji, count: 0, isMine: false }
+    group.count += 1
+    if (viewerId && reaction.userId === viewerId) group.isMine = true
+    groups.set(emoji, group)
+  }
+  return [...groups.values()]
+}
+
 export function messageCommands(message: ChatRecord, channel: ChatRecord, userId: string, root?: string,
   dmAgentId?: string) {
   const readable = readableMessage(message) && message.role !== 'system'

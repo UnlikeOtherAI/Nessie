@@ -12,8 +12,10 @@ uses the checklist icon. Read the actual unread count aloud even when the badge 
 The row has a single activation target. The library gallery shows busy, failed and ordinary
 chats. Keep the component proposed pending review of both themes on both platforms.
 
-The library owns rows, sections, notices, loading states, actions and the simple composer.
-The host owns data, routes and the existing rich transcript and editing features. A busy send
+The library owns message and conversation rows, date and unread dividers, reactions, reply
+summaries, sections, notices, loading states, actions and the simple composer. The host supplies
+authenticated portraits, cards, rich content and permitted actions. It owns data, routes,
+scroll anchors, attachments, dictation and editing. A busy send
 keeps its original text. Preserve an unsent draft when the screen is covered. The iOS pod and
 React Native workspace use the same library source as the galleries.
 

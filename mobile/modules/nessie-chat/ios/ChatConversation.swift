@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 struct NamedSheet: Identifiable { let id: String }
@@ -141,140 +142,116 @@ struct ChatConversation: View {
         }.font(.caption).foregroundStyle(palette.textMuted).padding(.horizontal, 18).padding(.vertical, 4)
       }
     } else {
-      message(m).background(highlight == m.id ? palette.controlSurface : Color.clear)
-        .animation(.easeOut(duration: 0.25), value: highlight)
+      message(m)
     }
   }
 
-  private func badge(_ text: String) -> some View {
-    Text(text).font(.caption2.weight(.semibold)).foregroundStyle(palette.textMuted)
-      .padding(.horizontal, 6).padding(.vertical, 1)
-      .overlay(RoundedRectangle(cornerRadius: 4).stroke(palette.divider, lineWidth: 1))
+  private func message(_ m: ChatValue) -> some View {
+    let who = identity(m)
+    let display = name(m)
+    let open = { self.author = who }
+    let portrait = Button(action: open) {
+      ChatAuthorAvatar(api: api, identity: who, size: 34)
+    }.buttonStyle(.plain).accessibilityLabel(String(format: L("Open %@"), display))
+    let readable = !m["restricted"].yes && m["deletedAt"] == .null
+    let agent = m["role"].text == "assistant" && channel["type"].text != "dm"
+    let tag = who.webhook ? L("webhook") : (agent ? L("agent") : nil)
+    let readOnly = channel["viewerCanPost"] == .flag(false)
+    let actions = readable ? messageActions(m, readOnly: readOnly) : []
+    return NessieMessageRow(
+      author: display, time: chatDate(m["createdAt"].text).map { ChatTranscript.clock($0) } ?? "",
+      avatar: portrait, tag: tag, note: readable && m["editedAt"] != .null ? L("(edited)") : nil,
+      isHighlighted: highlight == m.id, onAuthor: open,
+      trailing: actions.isEmpty ? nil : AnyView(
+        NessieMoreButton(items: actions).accessibilityLabel(L("Message actions")))
+    ) {
+      if m["restricted"].yes {
+        Label(L("Restricted message"), systemImage: "lock").foregroundStyle(palette.textMuted)
+      } else if m["deletedAt"] != .null {
+        Text(L("Message deleted")).foregroundStyle(palette.textMuted)
+      } else {
+        let plan = ChatCards.plan(m)
+        if ChatCards.needsTextVersion(plan) || (!m["content"].text.isEmpty && !ChatCards.replacesText(plan)) {
+          ChatMessageProse(message: m, plan: plan, api: api, store: store, recheck: store.cardTextRecheck,
+            mentions: scopedMentions, openMention: openMention, openAgentMention: openAgentMention)
+        }
+        ChatCards(channel: channel, api: api, message: m, plan: plan, navigate: navigate,
+          runChanged: store.requestRefresh, activityOnly: activityOnly)
+        if m["attachmentCount"] != .number(0) { MessageFiles(api: api, messageID: m.id) }
+        if let origin = m.broadcastRoot, root == nil {
+          Button(L("from a thread")) { navigate(roomPath + "/replies/" + origin) }
+            .font(.caption2.weight(.semibold)).foregroundStyle(palette.link)
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .background(palette.controlSurface, in: Capsule())
+        }
+      }
+      if readable && !readOnly && !m["reactions"].items.isEmpty {
+        reactionChips(m)
+      }
+      if root == nil && !m["requiresConfirmation"].yes && m["replyCount"].count > 0 {
+        ChatReplySummary(api: api, message: m, participants: participants(m)) {
+          navigate(roomPath + "/replies/" + m.id)
+        }
+      }
+    }
   }
 
-  private func message(_ m: ChatValue) -> some View {
-    let author = name(m)
-    let who = identity(m)
-    let reactions = m["reactions"].items
+  private func reactionChips(_ message: ChatValue) -> some View {
+    let reactions = message["reactions"].items
+    let byEmoji = Dictionary(grouping: reactions) { $0["emoji"].text }
+    var seen = Set<String>()
+    let glyphs = reactions.map { $0["emoji"].text }.filter { !$0.isEmpty && seen.insert($0).inserted }
+    return ScrollView(.horizontal, showsIndicators: false) {
+      HStack(spacing: NessieSpace.s6) {
+        ForEach(glyphs, id: \.self) { glyph in
+          let matches = byEmoji[glyph] ?? []
+          let mine = matches.contains { $0["userId"].text == api.userID }
+          NessieReactionChip(
+            NessieReaction(glyph, count: matches.count, isMine: mine),
+            accessibilityLabel: L("Reaction") + " " + glyph + " " + String(matches.count)
+          ) { react(message.id, glyph) }
+        }
+      }
+    }
+  }
+
+  private func messageActions(_ m: ChatValue, readOnly: Bool) -> [NessieMenuItem] {
     let user = m["userId"].text == api.userID || m["author"].id == api.userID
     let thoughtID = m["metadata"]["postedByRunId"].text
-    let readable = !m["restricted"].yes && m["deletedAt"] == .null
     let requiresConfirmation = m["requiresConfirmation"].yes
-    let readOnly = channel["viewerCanPost"] == .flag(false)
-    let openable = m["role"].text != "system"
-    return HStack(alignment: .top, spacing: 10) {
-      Button {
-        if openable { self.author = who }
-      } label: {
-        ChatAuthorAvatar(api: api, identity: who, size: 34)
-      }.buttonStyle(.plain).disabled(!openable)
-        .accessibilityLabel(String(format: L("Open %@"), author))
-      VStack(alignment: .leading, spacing: 5) {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-          Button {
-            if openable { self.author = who }
-          } label: {
-            Text(author).font(.subheadline.bold()).foregroundStyle(palette.text)
-          }.buttonStyle(.plain).disabled(!openable)
-          if who.webhook {
-            badge(L("webhook"))
-          } else if m["role"].text == "assistant" && channel["type"].text != "dm" {
-            badge(L("agent"))
-          }
-          if let date = chatDate(m["createdAt"].text) {
-            Text(ChatTranscript.clock(date)).font(.caption).foregroundStyle(palette.textMuted)
-          }
-          if readable && m["editedAt"] != .null {
-            Text(L("(edited)")).font(.caption).foregroundStyle(palette.textMuted)
-          }
-        }
-        if m["restricted"].yes {
-          Label(L("Restricted message"), systemImage: "lock").foregroundStyle(palette.textMuted)
-        } else if m["deletedAt"] != .null {
-          Text(L("Message deleted")).foregroundStyle(palette.textMuted)
-        } else {
-          let plan = ChatCards.plan(m)
-          if ChatCards.needsTextVersion(plan) || (!m["content"].text.isEmpty && !ChatCards.replacesText(plan)) {
-            ChatMessageProse(message: m, plan: plan, api: api, store: store, recheck: store.cardTextRecheck,
-              mentions: scopedMentions, openMention: openMention, openAgentMention: openAgentMention)
-          }
-          ChatCards(channel: channel, api: api, message: m, plan: plan, navigate: navigate,
-            runChanged: store.requestRefresh, activityOnly: activityOnly)
-          if m["attachmentCount"] != .number(0) { MessageFiles(api: api, messageID: m.id) }
-          if let origin = m.broadcastRoot, root == nil {
-            Button(L("from a thread")) { navigate(roomPath + "/replies/" + origin) }
-              .font(.caption2.weight(.semibold)).foregroundStyle(palette.link)
-              .padding(.horizontal, 8).padding(.vertical, 3)
-              .background(palette.controlSurface, in: Capsule())
-          }
-        }
-        if !readOnly && !reactions.isEmpty {
-          let glyphs = reactions.reduce(into: [String]()) { result, r in
-            if !result.contains(r["emoji"].text) { result.append(r["emoji"].text) }
-          }
-          ScrollView(.horizontal, showsIndicators: false) {
-            HStack {
-              ForEach(glyphs, id: \.self) { glyph in
-                let matches = reactions.filter { $0["emoji"].text == glyph }
-                Button {
-                  react(m.id, glyph)
-                } label: {
-                  Text(glyph + " " + String(matches.count)).font(.caption)
-                    .foregroundStyle(palette.text)
-                    .padding(.horizontal, 9).padding(.vertical, 4)
-                    .background(palette.controlSurface, in: Capsule())
-                }.accessibilityLabel(L("Reaction") + " " + glyph)
-              }
-            }
-          }
-        }
-        if root == nil && !requiresConfirmation && m["replyCount"].count > 0 {
-          ChatReplySummary(api: api, message: m, participants: participants(m)) {
-            navigate(roomPath + "/replies/" + m.id)
-          }
-        }
+    var actions: [NessieMenuItem] = []
+    if root == nil && !requiresConfirmation && !readOnly {
+      actions.append(NessieMenuItem(L("Reply in thread")) { navigate(roomPath + "/replies/" + m.id) })
+    }
+    if !readOnly { actions.append(NessieMenuItem(L("Add reaction")) { emoji = .init(id: m.id) }) }
+    if !m["content"].text.isEmpty {
+      actions.append(NessieMenuItem(L("Copy text")) { UIPasteboard.general.string = chatMessageText(m) })
+    }
+    if let link = api.messageLink(channelID: channel.id, message: m) {
+      actions.append(NessieMenuItem(L("Copy link to message")) { UIPasteboard.general.string = link.absoluteString })
+    }
+    if channel["viewerIsMember"] != .flag(false) {
+      actions.append(NessieMenuItem(L("Mark as unread"), disabled: markingUnread.contains(m.id)) { markUnread(m) })
+    }
+    if !thoughtID.isEmpty {
+      actions.append(NessieMenuItem(L("Thought process")) { thought = NamedSheet(id: thoughtID) })
+    }
+    if user && !readOnly && m["role"].text == "user" {
+      if !requiresConfirmation {
+        actions.append(NessieMenuItem(L("Edit message")) {
+          edited = m["content"].text
+          editError = nil
+          edit = .init(id: m.id)
+        })
       }
-      Spacer(minLength: 0)
-      if readable {
-        Menu {
-          if root == nil && !requiresConfirmation && !readOnly {
-            Button(L("Reply in thread")) { navigate(roomPath + "/replies/" + m.id) }
-          }
-          if !readOnly { Button(L("Add reaction")) { emoji = .init(id: m.id) } }
-          if !m["content"].text.isEmpty {
-            Button(L("Copy text")) { UIPasteboard.general.string = chatMessageText(m) }
-          }
-          if let link = api.messageLink(channelID: channel.id, message: m) {
-            Button(L("Copy link to message")) { UIPasteboard.general.string = link.absoluteString }
-          }
-          if channel["viewerIsMember"] != .flag(false) {
-            Button(L("Mark as unread")) { markUnread(m) }.disabled(markingUnread.contains(m.id))
-          }
-          if !thoughtID.isEmpty {
-            Button(L("Thought process")) {
-              thought = NamedSheet(id: thoughtID)
-            }
-          }
-          if user && !readOnly && m["role"].text == "user" {
-            if !requiresConfirmation {
-              Button(L("Edit message")) {
-                edited = m["content"].text
-                editError = nil
-                edit = .init(id: m.id)
-              }
-            }
-            Button(L("Delete message"), role: .destructive) { deleting = .init(id: m.id) }
-          } else if ConversationRules.deleteTicketCard(m, room: channel, agentID: directAgentID) {
-            Button(L("Delete message"), role: .destructive) {
-              ticketMessageID = m.id
-              confirmTicket = true
-            }
-          }
-        } label: {
-          Image(systemName: "ellipsis").foregroundStyle(palette.text).padding(5)
-        }.accessibilityLabel(L("Message actions"))
-      }
-    }.padding(.horizontal, 14).padding(.vertical, 7)
+      actions.append(NessieMenuItem(L("Delete message"), destructive: true) { deleting = .init(id: m.id) })
+    } else if ConversationRules.deleteTicketCard(m, room: channel, agentID: directAgentID) {
+      actions.append(NessieMenuItem(L("Delete message"), destructive: true) {
+        ticketMessageID = m.id
+        confirmTicket = true
+      })
+    }
+    return actions
   }
   var liveRuns: [ChatLiveRun] { live.runs.filter { $0.root == (root ?? "") } }
   func stop(_ run: ChatLiveRun) {

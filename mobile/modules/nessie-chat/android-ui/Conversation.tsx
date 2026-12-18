@@ -1,5 +1,8 @@
 import { chatMentionIds, createChatMentionMatcher } from '@nessie/schemas/chat-mentions'
-import { NessieNotice, NessiePageMargin, NessieSheet } from '@nessie/mobile-ui'
+import {
+  NessieIconButton, NessieMessageRow, NessieNotice, NessiePageMargin, NessieReactionChip, NessieReplySummary,
+  NessieSheet, NessieTranscriptDivider,
+} from '@nessie/mobile-ui'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { ConversationStack } from '../catalogue.generated'
@@ -14,7 +17,7 @@ import { ConversationTheme } from './ConversationTheme'
 import { ThreadAccess, TicketWorkComposer } from './TicketWorkComposer'
 import { ThoughtLog } from './ThoughtLog'
 import type { ConversationActivity } from './conversation-activity'
-import { canComposeMessage, type ChatRecord, label, messageCommands, messageRoot, number, record, records,
+import { canComposeMessage, type ChatRecord, label, messageCommands, messageReactions, messageRoot, number, record,
   roomThreadPath, string } from './conversation-model'
 import { useChatForeground } from './foreground'
 import type { ChatSession } from './session'
@@ -165,61 +168,50 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
     const author = label(rowAuthor) || (agent && label(agent))
       || (person && personLabel(person))
       || chatText(palette, row.role === 'assistant' ? 'Assistant' : 'Member')
-    const reactions = new Map<string, number>()
-    for (const reaction of records(row.reactions)) {
-      const emoji = string(reaction.emoji)
-      if (emoji) reactions.set(emoji, (reactions.get(emoji) ?? 0) + 1)
-    }
+    const reactions = access.react ? messageReactions(row, api.userId) : []
     const replyCount = number(row.replyCount)
     const target = messageCardTarget(channel.id, row)
     const mentionIds = chatMentionIds(row)
-    return <View style={styles.message}>
-      {agent || row.agentId ? (
-        <ChatIdentityTile api={api} palette={palette} kind="agent"
-          agent={agent ?? { ...rowAuthor, id: string(row.agentId) || authorId, name: author }}
-          viewerId={api.userId} label={author} size={34} />
-      ) : (
-        <ChatIdentityTile api={api} palette={palette} kind="person"
-          person={person ? { ...rowAuthor, ...person } : rowAuthor}
-          idOverride={authorId} label={author} size={34} />
-      )}
-      <View style={styles.content}>
-        <View style={styles.messageHeader}>
-          <Text style={[styles.author, { color: palette.text }]}>{author}</Text>
-          <Text style={[styles.time, { color: palette.textMuted }]}>{dateText(row.createdAt, true)}</Text>
-          {access.readable && row.editedAt != null ?
-            <Text style={[styles.time, { color: palette.textMuted }]}>{chatText(palette, '(edited)')}</Text> : null}
-        </View>
-        {row.restricted === true ?
-          <Text style={{ color: palette.textMuted }}>{chatText(palette, 'Restricted message')}</Text>
-          : row.deletedAt != null ? <Text style={{ color: palette.textMuted }}>{chatText(palette, 'Message deleted')}</Text>
-            : <>
-              {row.content ? <InlineChatMarkdown text={string(row.content)} palette={palette}
-                scanMention={(text, at) => {
-                  const mention = matchMention(text, at, mentionIds)
-                  return mention && { label: mention.label,
-                    userId: mention.target?.kind === 'user' ? mention.target.id : undefined }
-                }}
-                onMention={userId => { void openMention(userId) }} /> : null}
-              <AndroidChatCards session={api} channel={channel} message={row} palette={palette} navigate={navigate}
-                dmAgentId={dmAgentId} revision={revision}
-                presentMessage={descriptor => action('present-message', descriptor)}
-                renderMarkdown={text => <InlineChatMarkdown text={text} palette={palette} />} />
-              {row.attachmentCount !== 0 ? <MessageAttachments api={api} messageId={id} palette={palette}
-                onOpenInWeb={target ? () => action('present-message', target) : undefined} /> : null}
-            </>}
-        {access.react && reactions.size ? <View style={styles.reactions}>
-          {[...reactions].map(([emoji, count]) => <ChatButton key={emoji} palette={palette} label={`${emoji} ${count}`}
-            accessibilityLabel={`${chatText(palette, 'Reaction')} ${emoji} ${count}`} disabled={panelBusy} tone="chip"
-            onPress={() => react(id, emoji)} />)}
-        </View> : null}
-        {!rootId && access.readable && !row.requiresConfirmation && replyCount > 0 ?
-          <ChatButton palette={palette} label={chatText(palette, replyCount === 1 ? '%lld reply' : '%lld replies', replyCount)}
-            onPress={() => reply(row)} /> : null}
-      </View>
-      {access.readable ? <ChatButton palette={palette} icon="more-horiz" label={chatText(palette, 'Message actions')}
-        onPress={() => showActions(id)} /> : null}
-    </View>
+    const portrait = agent || row.agentId ? (
+      <ChatIdentityTile api={api} palette={palette} kind="agent"
+        agent={agent ?? { ...rowAuthor, id: string(row.agentId) || authorId, name: author }}
+        viewerId={api.userId} label={author} size={34} />
+    ) : (
+      <ChatIdentityTile api={api} palette={palette} kind="person"
+        person={person ? { ...rowAuthor, ...person } : rowAuthor}
+        idOverride={authorId} label={author} size={34} />
+    )
+    return <NessieMessageRow author={author} avatar={portrait} time={dateText(row.createdAt, true)}
+      note={access.readable && row.editedAt != null ? chatText(palette, '(edited)') : undefined}
+      trailing={access.readable ? <NessieIconButton icon="more" label={chatText(palette, 'Message actions')}
+        onPress={() => showActions(id)} /> : undefined}>
+      {row.restricted === true ?
+        <Text style={{ color: palette.textMuted }}>{chatText(palette, 'Restricted message')}</Text>
+        : row.deletedAt != null ? <Text style={{ color: palette.textMuted }}>{chatText(palette, 'Message deleted')}</Text>
+          : <>
+            {row.content ? <InlineChatMarkdown text={string(row.content)} palette={palette}
+              scanMention={(text, at) => {
+                const mention = matchMention(text, at, mentionIds)
+                return mention && { label: mention.label,
+                  userId: mention.target?.kind === 'user' ? mention.target.id : undefined }
+              }}
+              onMention={userId => { void openMention(userId) }} /> : null}
+            <AndroidChatCards session={api} channel={channel} message={row} palette={palette} navigate={navigate}
+              dmAgentId={dmAgentId} revision={revision}
+              presentMessage={descriptor => action('present-message', descriptor)}
+              renderMarkdown={text => <InlineChatMarkdown text={text} palette={palette} />} />
+            {row.attachmentCount !== 0 ? <MessageAttachments api={api} messageId={id} palette={palette}
+              onOpenInWeb={target ? () => action('present-message', target) : undefined} /> : null}
+          </>}
+      {reactions.length ? <View style={styles.reactions}>
+        {reactions.map(reaction => <NessieReactionChip key={reaction.emoji} reaction={reaction}
+          accessibilityLabel={`${chatText(palette, 'Reaction')} ${reaction.emoji} ${reaction.count}`}
+          isDisabled={panelBusy} onPress={() => react(id, reaction.emoji)} />)}
+      </View> : null}
+      {!rootId && access.readable && !row.requiresConfirmation && replyCount > 0 ?
+        <NessieReplySummary title={chatText(palette, '%lld replies', replyCount)}
+          onPress={() => reply(row)} /> : null}
+    </NessieMessageRow>
   }
 
   const transcript = <>
@@ -236,9 +228,9 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
       disabled={loadingEarlier} onPress={() => { followLatest.current = false; void loadEarlier() }} /> : null}
     {displayed.map((row, index) => {
       const day = string(row.createdAt).slice(0, 10)
+      const divider = day !== string(displayed[index - 1]?.createdAt).slice(0, 10) ? dateText(row.createdAt, false) : ''
       return <View key={string(row.id)}>
-        {day !== string(displayed[index - 1]?.createdAt).slice(0, 10) ? <Text accessibilityRole="header"
-          style={[styles.day, { color: palette.textMuted }]}>{dateText(row.createdAt, false)}</Text> : null}
+        {divider ? <NessieTranscriptDivider label={divider} /> : null}
         {renderRow(row)}
       </View>
     })}
@@ -351,10 +343,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
 const styles = StyleSheet.create({
   fill: { flex: 1 }, sections: { borderBottomWidth: StyleSheet.hairlineWidth, alignItems: 'flex-start' },
   status: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12 }, loading: { minHeight: 44 },
-  day: { fontSize: 13, fontWeight: '700', textAlign: 'center', marginVertical: 8 },
-  message: { paddingVertical: 6, paddingLeft: 14, flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  content: { flex: 1, gap: 4 }, messageHeader: { flexDirection: 'row', alignItems: 'baseline', gap: 7, flexWrap: 'wrap' },
-  author: { fontSize: 14, fontWeight: '700' }, time: { fontSize: 12 },
+  author: { fontSize: 14, fontWeight: '700' },
   workEvent: { paddingHorizontal: 18, paddingVertical: 4 }, reactions: { flexDirection: 'row', flexWrap: 'wrap' },
   run: { paddingHorizontal: 8, paddingVertical: 6 }, actions: { flexShrink: 1 },
   editor: { minHeight: 100, maxHeight: 220, fontSize: 16, textAlignVertical: 'top', padding: 8, borderRadius: 8 },

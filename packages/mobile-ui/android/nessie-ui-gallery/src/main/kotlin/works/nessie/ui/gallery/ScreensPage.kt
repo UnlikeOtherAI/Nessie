@@ -256,6 +256,7 @@ internal fun ConversationPage() {
             { NessieAvatar("Ana Novak") },
             text = "Can we split the Brightwater invoice across two cost centres?",
             menu = messageMenu,
+            onAuthor = noop,
         )
         NessieMessageRow(
             "Billing agent",
@@ -297,7 +298,7 @@ internal fun ConversationPage() {
     Specimen("NessieReactionChip") {
         Flow {
             NessieReactionChip(NessieReaction("👍", 4, isMine = true), noop)
-            NessieReactionChip(NessieReaction("❤️", 1), noop)
+            NessieReactionChip(NessieReaction("❤️", 1), noop, isDisabled = true)
         }
     }
     Specimen("NessieReplySummary", "Opens the replies to a message.") {
@@ -307,6 +308,7 @@ internal fun ConversationPage() {
             detail = "Last reply 2 h ago",
             unread = 2,
             names = listOf("Ana Novak", "Ben Okoro"),
+            unreadLabel = "2 unread",
         )
         NessieReplySummary("1 reply", noop)
     }

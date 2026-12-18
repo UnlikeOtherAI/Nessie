@@ -127,6 +127,14 @@ or omit both. Pass the latest message or progress as `preview` and the current s
 `runningLabel` or `failedLabel`. Pass `unreadCount` and a translated `unreadLabel` with the full
 count. A screen reader should announce “124 unread” even when the badge shows “99+”.
 
+Use `NessieMessageRow` for the transcript. The host can supply an authenticated portrait,
+an `onAuthor` action and a `trailing` control in place of the default menu. Keep the message
+body, including cards and attachments, in the content slot. To show reactions before the
+reply link, put `NessieReactionChip` and `NessieReplySummary` there in that order. Pass the
+translated reaction label and disable the chip while the change is pending. The reply
+summary accepts a participant view in place of initials and a translated full unread count.
+Use `NessieTranscriptDivider` at the day and unread boundaries determined by the host.
+
 The `conversation` gallery page shows three selectable rows. Check that one tap moves the
 highlight and that a screen reader announces the selected row as a single button. The last
 `NessieComposer` on that page shows a send in progress. With `isBusy` set, the draft stays

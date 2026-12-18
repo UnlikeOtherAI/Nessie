@@ -45,8 +45,8 @@ extension ChatConversation {
       }
       ForEach(items) { item in
         switch item {
-        case .day(_, let label): ChatDayDivider(label: label)
-        case .unread: ChatUnreadDivider()
+        case .day(_, let label): NessieTranscriptDivider(label)
+        case .unread: NessieTranscriptDivider(L("New messages"), mark: .unread)
         case .tombstone: ChatTombstone()
         case .message(let m): transcriptRow(m)
         }
@@ -107,7 +107,13 @@ extension ChatConversation {
     }
   }
 
-  @ViewBuilder var body: some View {
+  var body: some View {
+    checkedTranscript
+      .nessieTheme(palette.conversationTheme)
+      .environment(\.nessieStrings, palette.conversationStrings)
+  }
+
+  @ViewBuilder private var checkedTranscript: some View {
     if activityOnly && channel["viewerCanPost"] == .flag(false) {
       // Account Activity verified the exact thread through its endpoint.
       verifiedTranscript(gate: nil)

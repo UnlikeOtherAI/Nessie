@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { canComposeMessage, mergeTranscript, messageCommands, messageRoot, refreshesNativeTranscript,
+import { canComposeMessage, mergeTranscript, messageCommands, messageReactions, messageRoot, refreshesNativeTranscript,
   transcriptPath } from './conversation-model'
 
 test('native realtime refreshes on reconnect or matching message events without read-event feedback', () => {
@@ -39,4 +39,15 @@ test('unavailable content and read-only channels fence interaction', () => {
   assert.equal(canComposeMessage(writable, 'parent', { ...own, requiresConfirmation: true }), false)
   assert.equal(canComposeMessage({ viewerCanPost: false }), false)
   assert.equal(messageRoot(own), 'parent')
+})
+
+test('reaction chips count every author and select only the viewer’s own reaction', () => {
+  const reactions = [
+    { emoji: '👍', userId: 'other' }, { emoji: '❤️', agentId: 'agent', onBehalfOfUserId: 'me' },
+    { emoji: '👍', userId: 'me' }, { userId: 'me' },
+  ]
+  assert.deepEqual(messageReactions({ reactions }, 'me'), [
+    { emoji: '👍', count: 2, isMine: true },
+    { emoji: '❤️', count: 1, isMine: false },
+  ])
 })

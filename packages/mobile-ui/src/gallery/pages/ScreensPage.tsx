@@ -205,6 +205,7 @@ export function ConversationPage() {
           time="09:41"
           avatar={<NessieAvatar name="Ana Novak" />}
           text="Can we split the Brightwater invoice across two cost centres?"
+          onAuthor={noop}
           menu={messageMenu}
         />
         <NessieMessageRow
@@ -245,7 +246,7 @@ export function ConversationPage() {
       <Specimen name="NessieReactionChip">
         <Flow>
           <NessieReactionChip reaction={{ emoji: '👍', count: 4, isMine: true }} onPress={noop} />
-          <NessieReactionChip reaction={{ emoji: '❤️', count: 1 }} onPress={noop} />
+          <NessieReactionChip reaction={{ emoji: '❤️', count: 1 }} isDisabled onPress={noop} />
         </Flow>
       </Specimen>
       <Specimen name="NessieReplySummary" note="Opens the replies to a message.">
@@ -253,6 +254,7 @@ export function ConversationPage() {
           title="3 replies"
           detail="Last reply 2 h ago"
           unread={2}
+          unreadLabel="2 unread"
           names={['Ana Novak', 'Ben Okoro']}
           onPress={noop}
         />
