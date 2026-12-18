@@ -70,7 +70,7 @@
     "invite": {
       "title": "Kutsu joku",
       "steps": [
-        "Paina <strong>Kutsu ihmisiä</strong>.",
+        "Paina <strong>Kutsu ihmisiä</strong>. Voit myös pyytää agenttia avaamaan kutsulomakkeen.",
         "Valitse <strong>Organisaatiostasi</strong> ja hae nimeä, tai valitse <strong>Kutsu sähköpostilla</strong> ja kirjoita osoite.",
         "Valitse olemassa oleva jäsen lisätäksesi hänet tähän tiimiin tai paina <strong>Lähetä kutsu</strong> lähettääksesi uudelle henkilölle linkin, jolla hän voi liittyä."
       ],

@@ -39,7 +39,7 @@ type RosterList = 'active' | 'pending' | 'deactivated'
 type RosterTab = 'active' | 'pending' | 'automatic' | 'organisation' | 'guests'
 
 // A tab's own list position: its cursor and page mean nothing on another tab.
-const ROSTER_TAB_OWNED_PARAMS = ['cursor', 'direction', 'page'] as const
+const ROSTER_TAB_OWNED_PARAMS = ['cursor', 'direction', 'page', 'invite'] as const
 
 /** Whether a list of people shows the ones switched off: the "Show inactive" switch. */
 const PEOPLE_STATUS = ['active', 'deactivated'] as const
@@ -153,7 +153,7 @@ export const MembersRosterPanel = ({
   ]
   // A different tab is a different list, so its cursor means nothing there —
   // cleared in the same replace rather than left to point at the wrong page.
-  const [tab, setTab] = useTabParam('tab', tabValues, team ? 'active' : 'organisation', {
+  const [tab, setTab, , updateSearch] = useTabParam('tab', tabValues, team ? 'active' : 'organisation', {
     clears: [...ROSTER_TAB_OWNED_PARAMS, 'status'],
   })
   // "Show inactive": the same list, of the people switched off.
@@ -181,6 +181,12 @@ export const MembersRosterPanel = ({
   const permissions = (current ?? roster).query.data?.data.permissions
   const guestsTab = tab === 'guests' && team !== undefined
   const canInvite = permissions?.addMember === true && (list !== null || guestsTab)
+  // A link can request the empty form. Only the live roster can grant access.
+  const inviteRequested = (tab === 'active' || (!team && everyone)) && searchParams.get('invite') === '1'
+  const closeInvite = () => {
+    setInviteOpen(false)
+    if (inviteRequested) updateSearch((params) => params.delete('invite'))
+  }
   // A team's people from outside, with the projects they work in (docs/plans/2026-12-17-project-guests).
   const canSeeGuests = Boolean(team) && me?.context.teamInterface !== 'family'
     && (permissions?.addMember === true || tab === 'guests')
@@ -361,8 +367,8 @@ export const MembersRosterPanel = ({
       </div>
       <MemberInvitationDialog
         initialMode={guestsTab ? 'guest' : 'existing'}
-        onClose={() => setInviteOpen(false)}
-        open={inviteOpen}
+        onClose={closeInvite}
+        open={canInvite && (inviteOpen || inviteRequested)}
         scope={scope}
         {...(scope === 'team' && team ? { team: { id: team.id, name: team.name } } : {})}
       />

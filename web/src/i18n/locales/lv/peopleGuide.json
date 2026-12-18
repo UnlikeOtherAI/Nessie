@@ -70,7 +70,7 @@
     "invite": {
       "title": "Uzaicināt kādu",
       "steps": [
-        "Nospiediet <strong>Uzaicināt cilvēkus</strong>.",
+        "Nospiediet <strong>Uzaicināt cilvēkus</strong>. Varat arī lūgt aģentam atvērt uzaicinājuma veidlapu.",
         "Izvēlieties <strong>No jūsu organizācijas</strong> un meklējiet vārdu, vai izvēlieties <strong>Uzaicināt pa e-pastu</strong> un ievadiet adresi.",
         "Atlasiet esošu dalībnieku, lai pievienotu to šai komandai, vai nospiediet <strong>Send invitation</strong>, lai jaunai personai pa e-pastu nosūtītu pievienošanās saiti."
       ],

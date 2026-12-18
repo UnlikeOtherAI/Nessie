@@ -70,7 +70,7 @@
     "invite": {
       "title": "Povabite nekoga",
       "steps": [
-        "Pritisnite <strong>Povabi osebe</strong>.",
+        "Pritisnite <strong>Povabi osebe</strong>. Agenta lahko tudi prosite, naj odpre obrazec za povabilo.",
         "Izberite <strong>Iz vaše organizacije</strong> in poiščite ime ali izberite <strong>Povabi po e-pošti</strong> in vnesite naslov.",
         "Izberite obstoječega člana, da ga dodate v to ekipo, ali pritisnite <strong>Pošlji povabilo</strong>, da novi osebi po e-pošti pošljete povezavo za pridružitev."
       ],

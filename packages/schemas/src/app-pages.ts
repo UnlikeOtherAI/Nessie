@@ -165,7 +165,7 @@ export const APP_PAGES: readonly AppPage[] = [
   // Admin: people, billing and security
   { path: '/admin/people', name: 'People', menu: 'Admin › People', guide: 'people#invite-someone',
     does: 'Invite or add a colleague, coworker or other new team member, remove somebody, and change their role or '
-      + 'which sections they can use.',
+      + 'which sections they can use. Open the blank invitation form at /admin/people?invite=1.',
     who: 'Everybody can see the team; people who manage it invite and change members' },
   { path: '/admin/overview', name: 'Overview', menu: 'Admin › People › Overview', guide: 'people#where-to-find-it',
     does: 'Requests and invitations waiting for a decision.', who: ADMINS },
@@ -230,9 +230,10 @@ export const APP_PAGES: readonly AppPage[] = [
 export const appPageAt = (path: string): AppPage | undefined => APP_PAGES.find((page) => page.path === path)
 
 /**
- * An address somebody may be taken to: inside the app, with no host, query or
+ * An address somebody may be taken to: inside the app, with no host, arbitrary query or
  * fragment, so a link in a message can never send a person out or press
  * something for them. The app itself still decides whether it is a page.
  */
 export const isAppPagePath = (value: string): boolean =>
+  value === '/admin/people?invite=1' ||
   /^\/(?!\/)[A-Za-z0-9._~%/-]{0,400}$/.test(value) && !value.split('/').some((part) => part === '.' || part === '..')

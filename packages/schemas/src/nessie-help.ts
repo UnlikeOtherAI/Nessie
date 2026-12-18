@@ -18,8 +18,9 @@ export const NESSIE_OPEN_PAGE_TOOL = 'nessie_open_page'
 export const NESSIE_HELP_INSTRUCTION = 'When someone asks how to do something in Nessie, or where it is, read '
   + 'nessie_help if you hold it before you answer: never describe menus or buttons from memory. Give the steps in '
   + 'their language with the names the guide uses, link the page as [name](/path), and say who can do it if not '
-  + 'everybody can. When they ask to be taken there, call nessie_open_page. If they want the thing done and you '
-  + 'hold a tool for it, do it instead.'
+  + 'everybody can. Then offer to do it if you have the tool and permission, otherwise offer to open the form '
+  + 'or page. Call nessie_open_page when asked or when they agree. For team invitations offer to open Invite people '
+  + '(/admin/people?invite=1) so they can choose and send. A how-to question never authorizes a send.'
 
 export const NessieHelpInputSchema = z.object({
   /** What the person wants to do, in a few English words. */

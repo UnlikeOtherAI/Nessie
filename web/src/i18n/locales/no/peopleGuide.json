@@ -70,7 +70,7 @@
     "invite": {
       "title": "Inviter noen",
       "steps": [
-        "Trykk på <strong>Inviter personer</strong>.",
+        "Trykk på <strong>Inviter personer</strong>. Du kan også be en agent om å åpne invitasjonsskjemaet.",
         "Velg <strong>Fra organisasjonen din</strong> og søk etter et navn, eller velg <strong>Inviter med e-post</strong> og skriv inn adressen.",
         "Velg et eksisterende medlem for å legge personen til i dette teamet, eller trykk på <strong>Send invitasjon</strong> for å sende en lenke til en ny person på e-post."
       ],

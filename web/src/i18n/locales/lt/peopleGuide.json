@@ -70,7 +70,7 @@
     "invite": {
       "title": "Pakviesti ką nors",
       "steps": [
-        "Spustelėkite <strong>Kviesti žmones</strong>.",
+        "Spustelėkite <strong>Kviesti žmones</strong>. Taip pat galite paprašyti agento atidaryti kvietimo formą.",
         "Pasirinkite <strong>Iš jūsų organizacijos</strong> ir ieškokite vardo, arba pasirinkite <strong>Kviesti el. paštu</strong> ir įveskite adresą.",
         "Pasirinkite esamą narį, kad pridėtumėte jį prie šios komandos, arba paspauskite <strong>Siųsti kvietimą</strong>, kad naujam asmeniui el. paštu išsiųstumėte prisijungimo nuorodą."
       ],

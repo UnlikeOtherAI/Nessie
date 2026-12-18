@@ -70,7 +70,7 @@
     "invite": {
       "title": "Bjud in någon",
       "steps": [
-        "Tryck på <strong>Bjud in personer</strong>.",
+        "Tryck på <strong>Bjud in personer</strong>. Du kan också be en agent att öppna inbjudningsformuläret.",
         "Välj <strong>Från din organisation</strong> och sök efter ett namn, eller välj <strong>Bjud in via e-post</strong> och skriv in adressen.",
         "Välj en befintlig medlem för att lägga till personen i teamet, eller tryck på <strong>Skicka inbjudan</strong> för att skicka en länk till en ny person via e-post."
       ],

@@ -70,7 +70,7 @@
     "invite": {
       "title": "Invitar a alguien",
       "steps": [
-        "Pulsa <strong>Invitar a personas</strong>.",
+        "Pulsa <strong>Invitar a personas</strong>. También puedes pedirle a un agente que abra el formulario de invitación.",
         "Elige <strong>De tu organización</strong> y busca un nombre, o elige <strong>Invitar por correo</strong> e introduce la dirección.",
         "Selecciona un miembro existente para añadirlo a este equipo o pulsa <strong>Enviar invitación</strong> para enviar por correo a una persona nueva un enlace para unirse."
       ],
