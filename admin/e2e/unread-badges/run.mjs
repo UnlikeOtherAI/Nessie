@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { pushPath } from '../navigation/lib/page.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { channels, sidebar } from '../read-cache/fixtures.mjs'
 import { conversationIds, createUnreadFixtures, rootIds } from './fixtures.mjs'
@@ -18,10 +19,6 @@ try {
     const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'unread-fixture' })
     const { page, errors } = await context.newPage()
     await page.routeWebSocket('**/api/v1/messaging/activity*', (ws) => ws.onMessage(() => {}))
-    const navigate = (path) => page.evaluate(async (target) => {
-      const { router } = await import('/src/router.tsx')
-      await router.navigate(target)
-    }, path)
     try {
       await page.goto(`${ADMIN_URL}/channels/${channels[0].id}`, { waitUntil: 'domcontentloaded' })
       await page.getByText('Question 2', { exact: true }).waitFor()
@@ -33,15 +30,18 @@ try {
       await page.getByRole('button', { name: /1 reply/ }).filter({ visible: true }).first().click()
       await page.getByText('Answer for question 1', { exact: true }).waitFor()
       await page.waitForFunction(() => document.body.innerText.includes('Answer for question 1'))
-      await navigate(`/channels/${channels[0].id}`)
+      await pushPath(page, `/channels/${channels[0].id}`)
       await page.waitForFunction(() => [...document.querySelectorAll('[data-testid="reply-summary"]')]
         .filter((node) => node.getBoundingClientRect().width > 0).map((node) => node.querySelector('[data-testid="reply-unread-badge"]')?.textContent ?? '').join(',') === ',1')
       await page.screenshot({ path: resolve(output, `${name}-one-thread-read.png`) })
       await page.getByRole('button', { name: /1 reply/ }).filter({ visible: true }).last().click()
       await page.getByText('Answer for question 2', { exact: true }).waitFor()
-      await navigate(`/channels/${channels[0].id}`)
-      await page.waitForFunction(() => [...document.querySelectorAll('[data-testid="reply-summary"]')]
-        .every((node) => !node.querySelector('[data-testid="reply-unread-badge"]')))
+      await pushPath(page, `/channels/${channels[0].id}`)
+      await page.waitForFunction(() => {
+        const rows = [...document.querySelectorAll('[data-testid="reply-summary"]')]
+          .filter((node) => node.getBoundingClientRect().width > 0)
+        return rows.length === 2 && rows.every((node) => !node.querySelector('[data-testid="reply-unread-badge"]'))
+      })
       assert.ok(fixture.acknowledgements.some((read) => read.body?.rootMessageId === rootIds[0]))
       assert.ok(fixture.acknowledgements.some((read) => read.body?.rootMessageId === rootIds[1]))
       if (name === 'desktop') {
@@ -57,7 +57,7 @@ try {
         assert.match(await second.innerText(), /1/, 'the unopened sibling keeps its badge')
         await page.screenshot({ path: resolve(output, `${name}-conversation-read.png`) })
       } else {
-        await navigate(`/channels/${sidebar.dmId}/threads/${conversationIds[0]}`)
+        await pushPath(page, `/channels/${sidebar.dmId}/threads/${conversationIds[0]}`)
         await page.getByText('Latest answer in opened conversation', { exact: true }).waitFor()
       }
       assert.deepEqual(errors, [])
@@ -82,10 +82,7 @@ try {
       await first.click()
       await page.getByText('Latest answer in opened conversation', { exact: true }).waitFor()
       if (name === 'phone') {
-        await page.evaluate(async (id) => {
-          const { router } = await import('/src/router.tsx')
-          await router.navigate(`/channels/${id}`)
-        }, sidebar.dmId)
+        await pushPath(page, `/channels/${sidebar.dmId}`)
       }
       await page.waitForFunction((testId) => {
         const row = [...document.querySelectorAll(`[data-testid="${testId}"]`)]
@@ -93,6 +90,8 @@ try {
         return row && ![...row.querySelectorAll('span')].some((span) => span.textContent.trim() === '1')
       }, 'agent-conversation-column-row')
       assert.match(await rows.filter({ hasText: 'Unopened conversation' }).filter({ visible: true }).innerText(), /1/)
+      await page.getByTestId('agent-conversation-chats-note').waitFor({ state: 'detached' })
+      await page.getByTestId('agent-conversation-ongoing-note').waitFor({ state: 'detached' })
       await page.screenshot({ path: resolve(output, `${name}-classic-conversation-read.png`) })
       assert.deepEqual(errors, [])
       console.log(`unread-badges: ${name} Classic conversation badge cleared; sibling unchanged`)

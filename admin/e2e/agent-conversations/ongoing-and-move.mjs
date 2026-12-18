@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 
 import { openViewportContext } from '../navigation/lib/browser.mjs'
-import { shot } from './viewports.mjs'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
+import { openThreadSection, shot } from './viewports.mjs'
 
 /**
  * What reports into an agent DM, as the admin draws it
@@ -21,8 +22,7 @@ import { shot } from './viewports.mjs'
  *
  * Seeded through the API where a person would act (triggers made by the
  * owner) and through the writers the server uses where no screen does (a
- * project's conversation, another person's DM). Run last: it adds
- * conversations every count before it would see.
+ * project's conversation, another person's DM).
  */
 
 const ONGOING_COUNT = 7
@@ -57,11 +57,14 @@ export const seedOngoingConversations = async ({ apiOk, fixture, ownerToken, pri
       agentId: fixture.agent.id, content: `Status check ${index + 1}: all clear.`, role: 'assistant',
       threadId: trigger.targetThreadId,
     } })
-    seeded.push({ threadId: trigger.targetThreadId, triggerId: trigger.id })
+    seeded.push({ title: trigger.name, threadId: trigger.targetThreadId, triggerId: trigger.id })
   }
   assert.equal(new Set(seeded.map((row) => row.threadId)).size, ONGOING_COUNT, 'one conversation each')
   return seeded
 }
+
+/** The header's overflow menu, present only while an action has no room beside the title. */
+const moreActions = (page) => page.getByRole('button', { name: /^More page actions/ }).last()
 
 /** Presses the header's move: inline where the header has room, else under More. */
 const pressMove = async (page) => {
@@ -70,129 +73,213 @@ const pressMove = async (page) => {
     await inline.last().click()
     return
   }
-  await page.getByRole('button', { name: 'More', exact: true }).last().click()
+  await moreActions(page).click()
   await page.getByRole('menuitem', { name: MOVE_LABEL }).click()
 }
 
 /** Whether the header offers the move, read without pressing it. */
 const moveOffered = async (page) => {
   if (await page.locator('[data-page-header-action="move-conversation-updates"]:visible').count() > 0) return true
-  const more = page.getByRole('button', { name: 'More', exact: true }).last()
-  if (await more.count() === 0) return false
-  await more.click()
+  if (await moreActions(page).count() === 0) return false
+  await moreActions(page).click()
+  // Other actions may stand under More, so the open menu is waited for, not the move.
+  await page.getByRole('menuitem').first().waitFor({ timeout: 10_000 })
   const offered = await page.getByRole('menuitem', { name: MOVE_LABEL }).count() > 0
   await page.keyboard.press('Escape')
+  await page.getByRole('menuitem').first().waitFor({ state: 'detached', timeout: 10_000 })
   return offered
 }
 
-export const exerciseOngoing = async ({ desktop, fixture, gallery, goto, screenshots, setNavigationStyle }) => {
-  // Classic: the column at 1280 px, the home's first tab below it.
+/** Waits until the header offers the move: it is drawn from the conversation's record and its agent's. */
+const expectMoveOffered = async (page, label) => {
+  const deadline = Date.now() + 30_000
+  let offered = await moveOffered(page)
+  while (!offered && Date.now() < deadline) {
+    await page.waitForTimeout(250)
+    offered = await moveOffered(page)
+  }
+  assert.ok(offered, label)
+}
+
+/** Opens a conversation and waits for its record, which is what the header offers the move from. */
+const openConversation = async ({ composer, goto, page, path, threadId }) => {
+  const record = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === `/api/v1/agents/threads/${threadId}/conversation`
+    && response.request().method() === 'GET', { timeout: 60_000 })
+  await goto(page, path)
+  await composer(page).waitFor({ timeout: 60_000 })
+  assert.equal((await record).status(), 200)
+  await waitForStackSettled(page)
+}
+
+// Each width moves different sources. The trigger editor still uses the third one.
+const widths = ['desktop', 'phone']
+
+/** The list of chats must stay independent when Ongoing expands. */
+const expandOngoing = async ({ chats, more, rows, seeded, snapshot }) => {
+  await settleCount(rows, 5, 'Ongoing opens with five rows')
+  await chats.first().waitFor()
+  const expected = seeded.map((row) => row.title).reverse()
+  const titles = async (list) => (await list.allInnerTexts()).map((text) => text.match(/Status check [0-9]+/u)?.[0])
+  assert.deepEqual(await titles(rows), expected.slice(0, 5), 'most recent updates first')
+  assert.equal((await more.innerText()).trim(), 'Show more')
+  const count = await chats.count()
+  assert.equal(await chats.filter({ hasText: 'Status check' }).count(), 0)
+  await snapshot('folded')
+  await more.click()
+  await settleCount(rows, ONGOING_COUNT, 'Show more lists the rest')
+  assert.deepEqual(await titles(rows), expected)
+  assert.equal(await more.count(), 0)
+  assert.equal(await chats.count(), count, 'expanding Ongoing leaves Chats alone')
+  await snapshot('open')
+}
+
+export const exerciseOngoing = async ({ fixture, gallery, goto, screenshots, seeded, setNavigationStyle }) => {
   await setNavigationStyle('classic')
   await gallery.capture('ongoing-classic', async (page, viewport) => {
     await goto(page, `/channels/${fixture.dmRoom.id}`)
-    const section = page.getByTestId('agent-conversation-ongoing').last()
-    await section.waitFor({ timeout: 60_000 })
-    const rows = section.locator('[data-testid="agent-conversation-column-row"]')
-    await settleCount(rows, 5, `Ongoing opens with five rows (${viewport})`)
-    const more = section.getByTestId('agent-conversation-ongoing-more')
-    assert.equal((await more.innerText()).trim(), 'Show more', `then a quiet Show more (${viewport})`)
-    await more.click()
-    await settleCount(rows, ONGOING_COUNT, `Show more lists the rest (${viewport})`)
-    assert.equal(await more.count(), 0, `and nothing is left to show (${viewport})`)
-    // No workspace folds in a DM's own list: they live on the Activity page.
-    assert.equal(await page.getByTestId('agent-conversation-tickets').count(), 0, `no Tickets fold (${viewport})`)
+    const list = page.getByTestId(viewport === 'desktop' ? 'agent-conversations-column' : 'agent-conversations-tab').last()
+    const section = list.getByRole('region', { name: 'Ongoing' })
+    const chats = list.getByRole('list', { name: 'Chats' }).getByTestId('agent-conversation-column-row')
+    await list.getByTestId('agent-conversation-list-more').waitFor({ timeout: 60_000 })
+    await expandOngoing({
+      chats, more: section.getByTestId('agent-conversation-ongoing-more'),
+      rows: section.getByTestId('agent-conversation-column-row'), seeded,
+      snapshot: (step) => shot(page, screenshots, 'ongoing-classic', `${viewport}-${step}`),
+    })
+    const count = await chats.count()
+    await list.getByTestId('agent-conversation-list-more').click()
+    await chats.nth(count).waitFor()
+    assert.equal(await section.getByTestId('agent-conversation-column-row').count(), ONGOING_COUNT)
+    assert.equal(await chats.filter({ hasText: 'Status check' }).count(), 0)
+    for (const kind of ['tickets', 'documents']) {
+      assert.equal(await list.getByTestId(`agent-conversation-${kind}`).count(), 0, `no ${kind} fold in a DM`)
+    }
+    await section.scrollIntoViewIfNeeded()
   })
 
-  // Tree: the same section in the menu, under the agent's row.
   await setNavigationStyle('tree')
-  await goto(desktop, `/channels/${fixture.dmRoom.id}`)
-  const treeRows = desktop.getByTestId('agent-session-sidebar-ongoing-row')
-  await settleCount(treeRows, 5, 'Tree: Ongoing opens with five rows')
-  await shot(desktop, screenshots, 'ongoing-tree', 'desktop-folded')
-  await desktop.getByTestId('agent-conversation-ongoing-more').click()
-  await settleCount(treeRows, ONGOING_COUNT, 'Tree: Show more lists the rest')
-  await shot(desktop, screenshots, 'ongoing-tree', 'desktop-open')
+  for (const viewport of widths) {
+    const page = gallery.pages[viewport]
+    await goto(page, '/channels')
+    const branchId = `sidebar-agent-sessions-${fixture.agent.id}`
+    const toggle = page.locator(`button[aria-controls="${branchId}"]:visible`).last()
+    await toggle.waitFor({ timeout: 60_000 })
+    if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click()
+    const branch = page.locator(`#${branchId}`).last()
+    await branch.getByText('Ongoing', { exact: true }).waitFor()
+    await branch.getByText('Chats', { exact: true }).waitFor()
+    // Align the branch before shooting. The heading alone may already be
+    // visible at the very bottom of the menu, with Show more off screen.
+    await toggle.evaluate((button) => button.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    await expandOngoing({
+      chats: branch.getByTestId('agent-session-sidebar-row'),
+      more: branch.getByTestId('agent-conversation-ongoing-more'),
+      rows: branch.getByTestId('agent-session-sidebar-ongoing-row'), seeded,
+      snapshot: (step) => shot(page, screenshots, 'ongoing-tree', `${viewport}-${step}`),
+    })
+  }
   await setNavigationStyle('classic')
 }
 
-export const exerciseMoveUpdates = async ({
-  apiOk, composer, desktop, fixture, goto, ownerToken, screenshots, seeded,
-}) => {
-  const thread = (threadId) => `/channels/${fixture.dmRoom.id}/threads/${threadId}`
-  const [first, second] = seeded
-
-  // One press, its answer lost, Try again: the same request id twice, and one new conversation.
-  const sent = []
-  const onRequest = (request) => {
-    if (request.method() === 'POST' && request.url().endsWith('/move-updates')) sent.push(request.postDataJSON())
+export const exerciseMoveUpdates = async (flow) => {
+  for (const viewport of widths) {
+    const pair = viewport === 'desktop' ? flow.seeded.slice(0, 2) : flow.seeded.slice(3, 5)
+    await moveAtWidth(flow, viewport, pair)
   }
-  desktop.on('request', onRequest)
-  let loseAnswer = true
-  await desktop.route('**/move-updates', async (route) => {
-    // Held long enough to photograph the pending line.
-    await new Promise((done) => { setTimeout(done, 1_500) })
-    if (!loseAnswer) return route.continue()
-    loseAnswer = false
-    await route.fetch()
+}
+
+const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken, screenshots }, viewport,
+  [first, second]) => {
+  const page = gallery.pages[viewport]
+  const path = (id) => `/channels/${fixture.dmRoom.id}/threads/${id}`
+  const open = ({ threadId }) => openConversation({ composer, goto, page, path: path(threadId), threadId })
+  const snapshot = (step) => shot(page, screenshots, 'move-updates', `${viewport}-${step}`)
+
+  // Commit the first move on the real server, but lose its answer. Release the
+  // request only after the pending state is captured, even on a slow worker.
+  const sent = []
+  const endpoint = `**/agents/threads/${first.threadId}/move-updates`
+  let release
+  const held = new Promise((done) => { release = done })
+  let original
+  await page.route(endpoint, async (route) => {
+    sent.push(route.request().postDataJSON())
+    if (sent.length !== 1) return route.continue()
+    await held
+    const response = await route.fetch()
+    original = (await response.json()).data
     return route.abort('failed')
   })
   try {
-    await goto(desktop, thread(first.threadId))
-    await composer(desktop).waitFor({ timeout: 60_000 })
-    await pressMove(desktop)
-    await desktop.getByTestId('conversation-move-pending').waitFor({ timeout: 10_000 })
-    await shot(desktop, screenshots, 'move-updates', 'desktop-pending')
-    const failed = desktop.getByTestId('conversation-move-failed')
+    await open(first)
+    await expectMoveOffered(page, 'a bound conversation offers the move')
+    await pressMove(page)
+    await page.getByTestId('conversation-move-pending').waitFor({ timeout: 10_000 })
+    await snapshot('pending')
+    release()
+    const failed = page.getByTestId('conversation-move-failed')
     await failed.waitFor({ timeout: 30_000 })
-    await shot(desktop, screenshots, 'move-updates', 'desktop-failed')
-    await failed.getByRole('button', { name: 'Try again' }).click()
-    await desktop.waitForURL((url) => url.pathname.startsWith(`/channels/${fixture.dmRoom.id}/threads/`)
-      && !url.pathname.endsWith(first.threadId), { timeout: 30_000 })
+    assert.equal(original.created, true)
+    assert.equal(original.repeated, false)
+    assert.deepEqual(original.moved.map((source) => source.id), [first.triggerId])
+    await snapshot('failed')
+    const [retried] = await Promise.all([
+      page.waitForResponse(endpoint),
+      failed.getByRole('button', { name: 'Try again' }).click(),
+    ])
+    assert.equal(retried.status(), 200)
+    const receipt = (await retried.json()).data
+    assert.equal(receipt.repeated, true)
+    assert.equal(receipt.threadId, original.threadId)
+    await page.waitForURL((url) => url.pathname === path(original.threadId))
   } finally {
-    await desktop.unroute('**/move-updates')
-    desktop.off('request', onRequest)
+    release()
+    await page.unroute(endpoint)
   }
-  assert.equal(sent.length, 2, 'the press and its retry')
+  assert.equal(sent.length, 2, 'one press and one retry')
   assert.equal(sent[0].to, 'new')
   assert.ok(sent[0].clientRequestId, 'the press names itself')
-  assert.equal(sent[1].clientRequestId, sent[0].clientRequestId, 'the retry repeats the press, not a new one')
-  const opened = new URL(desktop.url()).pathname.split('/').at(-1)
+  assert.deepEqual(sent[1], sent[0], 'the retry repeats the press')
   const moved = await apiOk(`/api/v1/workflows/triggers/${first.triggerId}`, ownerToken)
-  assert.equal(moved.targetThreadId, opened, 'the trigger reports where the move opened, so one conversation was made')
-  await shot(desktop, screenshots, 'move-updates', 'desktop-opened')
-  // Everything moved, so the new conversation says nothing about what stayed.
-  assert.equal(await desktop.getByTestId('conversation-move-kept').count(), 0, 'nothing stayed behind')
-
-  // The conversation left behind reports nothing now, so it no longer offers the move.
-  await goto(desktop, thread(first.threadId))
-  await composer(desktop).waitFor({ timeout: 60_000 })
-  assert.equal(await moveOffered(desktop), false, 'a conversation nothing reports into offers no move')
+  assert.equal(moved.targetThreadId, original.threadId)
+  const back = page.getByTestId('conversation-card').locator(`a[href="${path(first.threadId)}"]`)
+  await back.waitFor({ timeout: 30_000 })
+  await waitForStackSettled(page)
+  await snapshot('opened')
+  assert.equal(await page.getByTestId('conversation-move-kept').count(), 0, 'nothing stayed behind')
+  await back.click()
+  await page.waitForURL((url) => url.pathname === path(first.threadId))
+  await page.getByText(`${first.title}: all clear.`, { exact: true }).last().waitFor()
+  await waitForStackSettled(page)
+  assert.equal(await moveOffered(page), false, 'the old conversation keeps history but no move')
+  await snapshot('history')
 
   // Refused: the updates moved elsewhere between reading the page and pressing.
-  await goto(desktop, thread(second.threadId))
-  await composer(desktop).waitFor({ timeout: 60_000 })
-  assert.equal(await moveOffered(desktop), true, 'a bound conversation offers the move')
-  await desktop.route('**/move-updates', async (route) => {
+  await open(second)
+  await expectMoveOffered(page, 'a bound conversation offers the move')
+  const concurrent = `**/agents/threads/${second.threadId}/move-updates`
+  await page.route(concurrent, async (route) => {
     await apiOk(`/api/v1/agents/threads/${second.threadId}/move-updates`, ownerToken,
       { body: JSON.stringify({ to: 'new' }), method: 'POST' })
     return route.continue()
   })
   try {
-    await pressMove(desktop)
-    const refused = desktop.getByTestId('conversation-move-refused')
+    await pressMove(page)
+    const refused = page.getByTestId('conversation-move-refused')
     await refused.waitFor({ timeout: 30_000 })
     assert.match(await refused.innerText(), /Nothing reports into this conversation now\./)
     assert.equal(await refused.getByRole('button', { name: 'Try again' }).count(), 0, 'a refusal offers no retry')
-    await shot(desktop, screenshots, 'move-updates', 'desktop-refused')
+    await snapshot('refused')
     await refused.getByRole('button', { name: 'Dismiss' }).click()
     await refused.waitFor({ state: 'detached' })
-    assert.ok(desktop.url().endsWith(second.threadId), 'a refusal stays where it was')
+    assert.equal(new URL(page.url()).pathname, path(second.threadId))
   } finally {
-    await desktop.unroute('**/move-updates')
+    await page.unroute(concurrent)
   }
 }
 
-export const exerciseTriggerTarget = async ({ composer, desktop, fixture, goto, screenshots, seeded }) => {
+export const exerciseTriggerTarget = async ({ desktop, fixture, goto, screenshots, seeded }) => {
   const third = seeded[2]
   // The trigger page names the conversation and opens it.
   await goto(desktop, `/admin/automations/triggers/${third.triggerId}`)
@@ -223,7 +310,7 @@ export const exerciseTriggerTarget = async ({ composer, desktop, fixture, goto, 
   assert.equal(body.conversation, 'here', 'the create says where it reports')
   assert.equal(body.targetThreadId, third.threadId, 'and names the conversation it was set up in')
   await dialog.waitFor({ state: 'detached', timeout: 30_000 })
-  await composer(desktop).waitFor({ timeout: 60_000 }).catch(() => {})
+  await desktop.getByTestId('agent-trigger-row').filter({ hasText: 'Posts here' }).waitFor()
 }
 
 /**
@@ -231,24 +318,35 @@ export const exerciseTriggerTarget = async ({ composer, desktop, fixture, goto, 
  * Tickets tab listing the agent's ticket work in that project, wherever it lives.
  */
 export const exerciseConversationTickets = async ({
-  desktop, ensureBoundConversation, fixture, goto, prisma, screenshots, ticketTitles,
+  ensureBoundConversation, fixture, gallery, goto, prisma, ticketTitles,
 }) => {
   const bound = await prisma.$transaction((tx) => ensureBoundConversation(tx, {
     agentId: fixture.agent.id, channelId: fixture.dmRoom.id, kind: 'project',
     personUserId: fixture.owner.id, projectId: fixture.scope.projectId,
   }))
   assert.notEqual(bound.outcome, 'refused', 'the project reports into the owner\'s DM')
-  await goto(desktop, `/channels/${fixture.dmRoom.id}/threads/${bound.threadId}`)
-  const tab = desktop.getByTestId('channel-tab-tickets')
-  await tab.waitFor({ timeout: 60_000 })
-  await tab.click()
-  const panel = desktop.getByTestId('channel-tickets-panel')
-  const rows = panel.locator('[data-testid="agent-conversation-row"]')
-  await settleCount(rows, ticketTitles.length, 'the tab lists the agent\'s ticket work in the project')
-  const listed = await rows.allInnerTexts()
-  for (const title of ticketTitles) assert.ok(listed.some((row) => row.includes(title)), `${title}: ${listed}`)
-  assert.match(desktop.url(), /[?&]tab=tickets\b/, 'the section is in the address')
-  await shot(desktop, screenshots, 'conversation-tickets', 'desktop')
+  await prisma.message.create({ data: {
+    agentId: fixture.agent.id, content: 'Project update', role: 'assistant', threadId: bound.threadId,
+  } })
+  await gallery.capture('conversation-tickets', async (page) => {
+    await goto(page, `/channels/${fixture.dmRoom.id}/threads/${bound.threadId}`)
+    await page.getByText('Project update', { exact: true }).last().waitFor({ timeout: 60_000 })
+    await waitForStackSettled(page)
+    const [answer] = await Promise.all([
+      page.waitForResponse((response) => {
+        const url = new URL(response.url())
+        return url.pathname === `/api/v1/agents/${fixture.agent.id}/conversations`
+          && url.searchParams.get('work') === 'ticket' && url.searchParams.get('projectId') === fixture.scope.projectId
+      }),
+      openThreadSection(page, 'tickets'),
+    ])
+    assert.equal(answer.status(), 200)
+    const rows = page.getByTestId('channel-tickets-panel').last().getByTestId('agent-conversation-row')
+    await settleCount(rows, ticketTitles.length, 'the project tab lists its ticket work')
+    const listed = await rows.allInnerTexts()
+    for (const title of ticketTitles) assert.ok(listed.some((row) => row.includes(title)), `${title}: ${listed}`)
+    assert.equal(new URL(page.url()).searchParams.get('tab'), 'tickets')
+  })
 }
 
 /**
@@ -282,9 +380,7 @@ export const exerciseMemberTriggersTab = async ({
   try {
     const page = (await context.newPage()).page
     await goto(page, `/channels/${room.id}/threads/${threadId}`)
-    const tab = page.getByTestId('channel-tab-triggers')
-    await tab.waitFor({ timeout: 60_000 })
-    await tab.click()
+    await openThreadSection(page, 'triggers')
     const sources = page.getByTestId('conversation-source-row')
     await settleCount(sources, 1, 'the source the member may not read is listed')
     assert.match(await sources.first().innerText(), /Scheduled updates/, 'by its kind, not its name')

@@ -270,11 +270,11 @@ export const waitForRun = async (pipeline, { agentId, threadId, timeoutMs = 60_0
  * this one is about where the threads land in a conversation list and who may
  * write in them.
  */
-export const seedTicketThreads = async (
-  prisma,
-  fixture,
-  { cancelTicketWorkReminder, ensureTicketWorkThread, ticketWorkThreadTitle, writeTicketWorkThreadRow },
-) => {
+export const seedTicketThreads = async (prisma, fixture) => {
+  const { ensureTicketWorkThread, ticketWorkThreadTitle } =
+    await import('../../../packages/team-admin/src/ticket-work-thread.ts')
+  const { writeTicketWorkThreadRow } = await import('../../../worker/src/control/ticket-work-run.ts')
+  const { cancelTicketWorkReminder } = await import('../../../packages/team-admin/src/agent-reminders.ts')
   const { scope } = fixture
   const board = await prisma.board.create({
     data: { name: 'Engineering', organizationId: scope.organizationId, position: 9, projectId: scope.projectId },

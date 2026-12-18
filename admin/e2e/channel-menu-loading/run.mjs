@@ -40,33 +40,57 @@ try {
       await emptyBranch.getByRole('status', { name: 'Loading…' }).waitFor()
       await page.getByRole('button', { name: 'New conversation with CTO', exact: true }).waitFor()
       assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0)
-      assert.ok(fixture.requests.length >= 5, 'all five expanded branches have independent lightweight reads')
+      const branches = agents.map(({ id }) => page.locator(`#sidebar-agent-sessions-${id}`))
+      for (const branch of branches) await branch.getByRole('status', { name: 'Loading…' }).waitFor()
+      for (const agent of agents) {
+        assert.deepEqual(fixture.requests.filter((read) => read.agentId === agent.id).map((read) => read.bound).sort(),
+          ['exclude', 'only'], `${agent.name} loads Ongoing and Chats independently`)
+      }
       assert.equal(fixture.requests.filter((read) => read.settled).length, 0)
       await screenshot('cold-loading')
 
       fixture.fail()
       fixture.release()
-      await page.getByRole('alert').filter({ hasText: 'Couldn’t load these conversations.' }).first().waitFor()
-      await emptyBranch.getByRole('alert').waitFor()
+      for (const branch of branches) {
+        await branch.getByRole('alert').filter({ hasText: 'Couldn’t load these conversations.' }).waitFor()
+        await branch.getByText('Loading…', { exact: true }).waitFor({ state: 'hidden' })
+      }
       assert.equal(await emptyBranch.getByText('No conversations yet', { exact: true }).count(), 0)
       await screenshot('error-retry')
-      fixture.recover()
       if (name === 'desktop') {
-        for (const retry of await page.getByRole('button', { name: 'Try again', exact: true }).elementHandles()) {
-          await retry.click()
+        // Keep the other agents unavailable until their own press. An earlier
+        // recovery must not let a background refresh remove a later button.
+        for (const [index, branch] of branches.entries()) {
+          const retry = branch.getByRole('button', { name: 'Try again', exact: true })
+          await retry.scrollIntoViewIfNeeded()
+          const id = agents[index].id
+          fixture.recover(id)
+          const responseFor = (half) => page.waitForResponse((response) => {
+            const url = new URL(response.url())
+            return url.pathname === `/api/v1/agents/${id}/conversation-summaries`
+              && url.searchParams.get('bound') === half
+          })
+          const [ongoing, chats] = await Promise.all([responseFor('only'), responseFor('exclude'), retry.click()])
+          assert.equal(ongoing.status(), 200)
+          assert.equal(chats.status(), 200)
         }
+      } else {
+        // On the phone, recovery must happen without a tap after the server resumes.
+        fixture.recover()
       }
-      // On the phone, recovery must happen without a tap after the server
-      // resumes. The explicit desktop retry remains covered too.
       await page.getByText('CTO conversation 1', { exact: true }).waitFor({ timeout: 45_000 })
       // What a source reports into stands above the chats, under Ongoing; a
       // DM's list folds no tickets or documents (they are on the Activity page).
-      const ongoing = page.getByTestId('agent-session-sidebar-ongoing-row')
+      const cto = branches[0]
+      await cto.getByText('Ongoing', { exact: true }).waitFor()
+      await cto.getByText('Chats', { exact: true }).waitFor()
+      const ongoing = cto.getByTestId('agent-session-sidebar-ongoing-row')
       await ongoing.filter({ hasText: 'CTO conversation 2' }).waitFor()
       await ongoing.filter({ hasText: 'CTO conversation 3' }).waitFor()
       assert.equal(await page.getByTestId('agent-conversation-tickets').count(), 0, 'no Tickets fold in a DM list')
-      assert.ok(fixture.requests.some((read) => read.bound === 'only')
-        && fixture.requests.some((read) => read.bound === 'exclude'), 'Ongoing and the chats are two reads')
+      assert.equal(await ongoing.count(), 2)
+      const chats = cto.getByTestId('agent-session-sidebar-row')
+      assert.equal(await chats.filter({ hasText: /^CTO conversation [23]$/u }).count(), 0)
       const noConversations = emptyBranch.getByText('No conversations yet', { exact: true })
       await noConversations.waitFor()
       assert.ok(fixture.availabilityRequests.length > 0,
@@ -109,7 +133,10 @@ try {
       await page.getByText('CTO conversation 14', { exact: true }).waitFor()
       await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
       await page.getByText('CTO conversation 20', { exact: true }).waitFor()
-      assert.ok(fixture.requests.some((read) => read.cursor === '15'))
+      assert.ok(fixture.requests.some((read) => read.agentId === agents[0].id
+        && read.bound === 'exclude' && read.cursor === '15'))
+      assert.equal(await chats.count(), 18)
+      assert.equal(await ongoing.count(), 2)
       await screenshot('more')
       await page.getByText('CTO updated conversation', { exact: true }).click()
       await page.waitForURL(`**/channels/${agents[0].channelIds[0]}/threads/${conversation(agents[0], 0).id}`)
@@ -126,15 +153,20 @@ try {
 
       // A transient failure on this branch's next read should preserve the
       // empty answer, just as the held refresh preserved the CTO's rows.
-      let attempts = 0
-      const nextPoll = page.waitForRequest((request) =>
-        new URL(request.url()).pathname === `/api/v1/agents/${emptyAssistant.id}/conversation-summaries`
-          && request.method() === 'GET' && ++attempts === 3, { timeout: 45_000 })
+      // Its list is two reads, Ongoing and the chats, and each settles on its own.
+      const attempts = { only: 0, exclude: 0 }
+      const nextPoll = page.waitForRequest((request) => {
+        const url = new URL(request.url())
+        if (url.pathname !== `/api/v1/agents/${emptyAssistant.id}/conversation-summaries`
+          || request.method() !== 'GET') return false
+        attempts[url.searchParams.get('bound')] += 1
+        return attempts.only >= 3 && attempts.exclude >= 3
+      }, { timeout: 45_000 })
       fixture.fail()
       activitySocket.send(JSON.stringify({ type: 'event', event: 'conversation.updated', ts: new Date().toISOString(),
         data: { agentId: emptyAssistant.id, channelId: emptyAssistant.channelIds[0], threadId: assistantThreadId } }))
-      // This poll only starts after both refresh attempts failed and the
-      // query settled in its error state.
+      // This poll only starts after both refresh attempts of each read failed
+      // and both reads settled in their error state.
       await nextPoll
       await screenshot('empty-after-failed-refresh')
       assert.ok(await noConversations.isVisible())
