@@ -79,4 +79,5 @@ test('an older pin or wake snapshot cannot undo a second action', () => {
   assert.equal(read('11')?.pinned, false)
   assert.equal(read('10')?.snoozedUntil, intended.snoozedUntil)
   assert.strictEqual(read('12'), delayed)
+  assert.equal(read('11')?.pinned, false)
 })

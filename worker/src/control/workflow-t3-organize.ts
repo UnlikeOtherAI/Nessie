@@ -65,7 +65,8 @@ async function dispatchWriter(input: WorkflowT3Input, node: Extract<WorkflowNode
           AND (r.event = 'manual' OR (i.grant_id = r.grant_id AND i.responsible_actor_id = r.delegated_actor_id))
         FOR SHARE OF r, i`
       if (!live || !await t3OrganizeViewer(tx, actor) || !await canActorEditProjectBoards(tx, actor, writer.projectId)
-        || !await ownedInstance(tx, instanceId) || !await verifiedDevEnvironmentMachine(tx, scope, instanceId, executorId)) {
+        || !await ownedInstance(tx, instanceId)
+        || !await verifiedDevEnvironmentMachine(tx, scope, instanceId, executorId)) {
         return revoked
       }
       const all = await physicalT3OrganizePolicy(tx, physical, { lock: true })

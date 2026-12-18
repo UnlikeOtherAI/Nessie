@@ -94,7 +94,8 @@ export const receiveT3SessionList = async (tx: Client, machine: Machine, discove
     }
   }
   if (!allowed && feed.ciphertext) {
-    await tx.executorT3SessionFeed.update({ where, data: { digest: null, ciphertext: null, snapshotRefreshedAt: null } })
+    await tx.executorT3SessionFeed.update({ where,
+      data: { digest: null, ciphertext: null, snapshotRefreshedAt: null } })
   }
   if (allowed && !report) return request(feed.digest ?? undefined)
   return allowed ? request() : undefined
@@ -198,9 +199,10 @@ export const readT3SessionLists = async (db: Client, encryption: EncryptionKeyRi
         }
       }
     }
+    const sequence = snapshot ? feed?.snapshotSequence : undefined
     lists.push({ executorId: machine.id, label: machine.label, enabled, available, serviceOnly, snapshot,
       ...(snapshot && feed?.digest ? { snapshotRevision: feed.digest } : {}),
-      ...(snapshot && feed?.snapshotSequence !== undefined ? { snapshotSequence: feed.snapshotSequence.toString() } : {}) })
+      ...(sequence === undefined ? {} : { snapshotSequence: sequence.toString() }) })
   }
   return lists
 }
@@ -219,7 +221,8 @@ export async function refreshT3OrganizeList(db: PrismaClient, encryption: Encryp
   while (Date.now() < deadline) {
     await delay(150)
     const [list] = await readT3SessionLists(db, encryption, actor, original.executorId)
-    if (!list?.enabled || !list.available || list.snapshot && list.snapshotSequence !== original.snapshotSequence) return list
+    if (!list?.enabled || !list.available) return list
+    if (list.snapshot && list.snapshotSequence !== original.snapshotSequence) return list
   }
   // A missed refresh supplies no evidence that the thread was removed.
   return { ...original, snapshot: null }

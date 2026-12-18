@@ -16,7 +16,8 @@ test('catalog/t3 returns retained lifecycle state and joins groups only from the
     branch: null, worktreePath: null, activeProviderThreadId: null,
     lineage: { rootThreadId: threadId, parentThreadId: null, relationshipToParent: null }, forkedFrom: null,
     createdBy: 'user', creationSource: 'web', activeRunId: null, latestRunId: null, status: 'idle',
-    pendingRuntimeRequest: null, latestVisibleMessage: null, latestUserMessageAt: null, hasActionableProposedPlan: false,
+    pendingRuntimeRequest: null, latestVisibleMessage: null, latestUserMessageAt: null,
+    hasActionableProposedPlan: false,
     itemCount: 0, visibleItemCount: 0, createdAt: at, updatedAt: at, settledAt: at, archivedAt: at, pinnedAt: at,
     settledOverride: 'settled', snoozedUntil, deletedAt: null }
   const reply = decodeT3CatalogReply({ transportVersion: 1, protocolVersion: 2, sourceRevision: T3_SOURCE_COMMIT,

@@ -101,7 +101,8 @@ export function createOrganizeAnswers(scenario: string) {
       Object.assign(row, applyOrganize(input, observedAt))
       snapshot.observedAt = observedAt
       list.snapshotSequence = (BigInt(list.snapshotSequence ?? '0') + 1n).toString()
-      resolve({ data: { ok: true, observedAt, row, snapshotSequence: list.snapshotSequence } satisfies T3ThreadOrganizeResult })
+      const data: T3ThreadOrganizeResult = { ok: true, observedAt, row, snapshotSequence: list.snapshotSequence }
+      resolve({ data })
     }, scenario === 'queue' ? 1_400 : 150))
     if (scenario === 'queue') return delivery = delivery.then(respond)
     return respond()

@@ -105,7 +105,8 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
       for (const id of threads.slice(1)) {
         pending.push(pin(id))
         for (let attempt = 0; attempt < 100; attempt++) {
-          if (await prisma.executorT3OrganizeTurn.count({ where: { executorId: world.executorId } }) === pending.length) break
+          const turns = await prisma.executorT3OrganizeTurn.count({ where: { executorId: world.executorId } })
+          if (turns === pending.length) break
           await delay(25)
         }
       }
@@ -219,6 +220,24 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
         }
       }
     }
+
+    assert.equal(await setT3SessionList(prisma, actor, world.executorId, true), true)
+    const resumed = await prisma.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId: world.executorId } })
+    assert.equal(resumed.ciphertext, null)
+    const first = pin('local-thread')
+    try {
+      await delay(200)
+      const report = { key: resumed.key, digest: executorCommandDigest(needsGroups) }
+      await heartbeat({ ...report, snapshot: needsGroups })
+      await waitForOrganize(prisma, world.executorId)
+      const command = (await heartbeat(report)).t3SessionsRequest?.organize
+      assert.ok(command)
+      const observedAt = new Date().toISOString()
+      await heartbeat({ ...report, organized: { id: command.id, result: {
+        ok: true, observedAt, row: { ...snapshot.rows[0]!, pinned: true },
+      } } })
+      assert.equal((await first).ok, true)
+    } finally { await first }
 
     actor = world.memberContext
     assert.deepEqual((await organize()).json().data, { ok: false, code: 'gone' })

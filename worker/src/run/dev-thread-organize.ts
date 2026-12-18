@@ -49,8 +49,8 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   const visible = requested.action === 'create_group' ? await prisma.devThreadLink.findMany({ where: {
     ...scope, taskId: link.taskId, projectId: link.projectId, agentId: ctx.agentId,
   }, select: { organizeState: true } }) : []
-  const creator = [organizationId, teamId, ctx.actorContext.actionContext.effectiveUserId ?? ctx.actorContext.actor.actorId,
-    ctx.agentId, link.taskId]
+  const owner = ctx.actorContext.actionContext.effectiveUserId ?? ctx.actorContext.actor.actorId
+  const creator = [organizationId, teamId, owner, ctx.agentId, link.taskId]
   try { await client.prepareOrganize(requested) }
   catch (error) { throw new Error(t3OrganizeFailureText({ ok: false, code: devT3OrganizeError(error) })) }
   const { input, failure } = await prisma.$transaction(async tx => {
@@ -75,7 +75,8 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
       DevSessionOrganizeStateSchema.safeParse(row.organizeState).data?.group)])
     return { input, failure: await applyDevT3Organize(client, input, page, policy.link) }
   }, { timeout: 30_000 })
-  const result = await readT3AfterChange(prisma, threadId, tx => readBackDevT3Organize(tx, client, input, link, failure))
+  const result = await readT3AfterChange(prisma, threadId, tx =>
+    readBackDevT3Organize(tx, client, input, link, failure))
   if (!result.ok) throw new Error(t3OrganizeFailureText(result))
   return { sessionId, action: requested.action, observedAt: result.observedAt,
     ...(name === 'dev_thread_group' ? { group: result.row.group ?? null } : {}) }

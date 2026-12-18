@@ -6,8 +6,8 @@ import { launchConversationScope } from './executor-host-output.js'
 import type { Prisma } from '@prisma/client'
 import { recoverTicketThread } from './dev-ticket-recovery.js'
 import { provisionDecision } from './dev-ticket-provision.js'
-import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, lockT3PhysicalThread, physicalT3OrganizePolicy }
-  from '@nessie/executor-manage'
+import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, lockT3PhysicalThread,
+  physicalT3OrganizePolicy } from '@nessie/executor-manage'
 import { launchTicketThread } from './dev-ticket-launch.js'
 import { currentWriter, readWriter, recordThreadEvidence } from './dev-ticket-writer.js'
 import { publication, publishTicket } from './dev-ticket-pull-request.js'

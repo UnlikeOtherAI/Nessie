@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import type { DevThreadLink, Prisma } from '@prisma/client'
-import { devMachineVisible, lockT3PhysicalThread, matchPhysicalT3Links, organizeT3SessionOnComputer, physicalT3OrganizePolicy,
+import { devMachineVisible, lockT3PhysicalThread, matchPhysicalT3Links, organizeT3SessionOnComputer,
+  physicalT3OrganizePolicy,
   readPhysicalT3Links, readT3AfterChange, readT3SessionLists, refreshT3OrganizeList, reserveT3GroupCreation,
   retiresT3Thread, t3OrganizeViewer,
   t3TicketOrganizePolicy, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
@@ -8,8 +9,8 @@ import { applyDevT3Organize, createMcpSecretResolver, devT3Connection, devT3Orga
   readBackDevT3Organize, t3ThreadWorking, type DevT3Client } from '@nessie/mcp-manage'
 import { canUserReadRunDerivedRecord, type EncryptionKeyRingInput } from '@nessie/runtime'
 import { projectTaskVisibilityWhere } from '@nessie/team-admin'
-import { DevSessionOrganizeStateSchema, isT3GroupAction, type AuthorizedActionContext, type DevWorkSession, type T3SessionList,
-  type T3ThreadOrganize, type T3ThreadOrganizeResult } from '@nessie/schemas'
+import { DevSessionOrganizeStateSchema, isT3GroupAction, type AuthorizedActionContext, type DevWorkSession,
+  type T3SessionList, type T3ThreadOrganize, type T3ThreadOrganizeResult } from '@nessie/schemas'
 import type { RouteDeps } from '../routes/types.js'
 
 type Deps = Pick<RouteDeps, 'prisma' | 'taskVisibilityFor' | 'personDisplays'> & {
@@ -174,7 +175,8 @@ export async function organizeT3ForPerson(deps: Deps, actor: AuthorizedActionCon
     return await readT3AfterChange(prisma, threadId, async tx => {
       const result = await readBackDevT3Organize(tx, client, outcome.input, link, outcome.failure ?? null, prior)
       return await t3OrganizeViewer(tx, actor) && await ownerInstance(tx, viewer, instance)
-        && await canReadTicket(deps, actor, link, tx) && await verifiedDevEnvironmentMachine(tx, scope, instance, executorId)
+        && await canReadTicket(deps, actor, link, tx)
+        && await verifiedDevEnvironmentMachine(tx, scope, instance, executorId)
         ? result : gone
     })
   } catch (error) { return { ok: false, code: devT3OrganizeError(error) } }

@@ -24,17 +24,18 @@ export const cancelT3OrganizeTurns = (db: Prisma.TransactionClient, executorId: 
 
 async function recordReceipt(tx: Prisma.TransactionClient, feed: Feed, result: T3ThreadOrganizeResult,
   encryption: EncryptionKeyRingInput) {
-  if (!result.row || !feed.ciphertext) return { result, digest: feed.digest }
-  const payload = decryptExecutorCommandJson(encryption, feed.ciphertext)
-  const snapshot = T3LocalSnapshotSchema.safeParse(payload.snapshot)
-  if (payload.key !== feed.key || !snapshot.success) return { result, digest: feed.digest }
-  const row = result.row
-  if (!snapshot.data.rows.some(candidate => candidate.id === row.id)) return { result, digest: feed.digest }
+  const row = T3LocalSnapshotSchema.shape.rows.element.strip().safeParse(result.row).data
+  const unchanged = { result, digest: feed.digest }
+  if (!row || !feed.ciphertext) return unchanged
+  let payload: ReturnType<typeof decryptExecutorCommandJson>
+  try { payload = decryptExecutorCommandJson(encryption, feed.ciphertext) } catch { return unchanged }
+  const snapshot = T3LocalSnapshotSchema.safeParse(payload.snapshot).data
+  if (payload.key !== feed.key || !snapshot?.rows.some(candidate => candidate.id === row.id)) return unchanged
   const observedAt = result.ok ? result.observedAt : undefined
-  const newest = observedAt && (!snapshot.data.observedAt || Date.parse(observedAt) > Date.parse(snapshot.data.observedAt))
-    ? observedAt : snapshot.data.observedAt
-  const next = { ...snapshot.data, observedAt: newest,
-    rows: snapshot.data.rows.map(candidate => candidate.id === row.id ? row : candidate) }
+  const prior = snapshot.observedAt
+  const newest = observedAt && (!prior || Date.parse(observedAt) > Date.parse(prior)) ? observedAt : prior
+  const next = { ...snapshot, observedAt: newest,
+    rows: snapshot.rows.map(candidate => candidate.id === row.id ? row : candidate) }
   const digest = executorCommandDigest(t3LocalSnapshotContents(next))
   const saved = await tx.executorT3SessionFeed.update({ where: { executorId: feed.executorId }, data: {
     snapshotSequence: { increment: 1 }, digest,

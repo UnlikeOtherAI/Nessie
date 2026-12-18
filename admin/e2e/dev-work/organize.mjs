@@ -42,11 +42,14 @@ try {
       await groupDialog.getByRole('button', { name: 'Create group' }).click()
       await main.getByRole('button', { name: /Webhook investigation/ }).waitFor()
       await actions()
+      const pinStart = performance.now()
       await page.getByRole('menuitem', { name: 'Pin', exact: true }).click()
       await actions()
       await page.getByRole('menuitem', { name: 'Unpin', exact: true }).click()
+      const pinToUnpin = Math.round(performance.now() - pinStart)
       await actions()
       await page.getByRole('menuitem', { name: 'Pin', exact: true }).waitFor()
+      console.log(`${width}px ${theme}: pin to unpin submitted in ${pinToUnpin}ms; stale pin stayed hidden.`)
       await page.getByRole('menuitem', { name: 'Snooze' }).click()
       await page.getByRole('menuitem', { name: 'In 3 hours' }).click()
       await main.getByText('Check webhook logs', { exact: true }).waitFor({ state: 'hidden' })
@@ -133,6 +136,7 @@ try {
     for (let index = 1; index <= 5; index++) {
       await actions('Queued session ' + index).click()
       await queued.getByRole('menuitem', { name: 'Pin', exact: true }).click()
+      await ready.getByText('Saving…', { exact: true }).last().waitFor()
     }
     await ready.getByText('Saving…', { exact: true }).last().waitFor()
     await ready.getByText('Saving…', { exact: true }).first().waitFor({ state: 'hidden', timeout: 15_000 })

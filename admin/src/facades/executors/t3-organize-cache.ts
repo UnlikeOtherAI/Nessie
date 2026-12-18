@@ -2,9 +2,8 @@ import type { T3SessionList, T3SessionRow } from '@nessie/schemas'
 
 const REPLY_LIMIT_MS = 20_000
 export type T3OrganizePatch = { sequence?: string; until: number; row: T3SessionRow }
-const prefix = (generation: string, executorId: string) => JSON.stringify([generation, executorId]).slice(0, -1) + ','
 export const t3ReplyKey = (generation: string, executorId: string, threadId: string) =>
-  prefix(generation, executorId) + JSON.stringify(threadId) + ']'
+  JSON.stringify([generation, executorId, threadId])
 
 export function t3OrganizeFields(row: T3SessionRow) {
   const { archived, archivedAt, settled, settledAt, pinned, pinnedAt, snoozed, snoozedUntil, group } = row
@@ -20,17 +19,18 @@ export const makeT3OrganizePatch = (row: T3SessionRow, sequence: string | undefi
 export function withT3OrganizeReplies(patches: Map<string, T3OrganizePatch> | undefined, generation: string,
   lists: T3SessionList[], now = Date.now()): T3SessionList[] {
   if (!patches?.size) return lists
+  for (const [key, patch] of patches) if (now >= patch.until) patches.delete(key)
   return lists.map(list => {
     const snapshot = list.snapshot
     if (!snapshot) return list
-    const matches = [...patches.entries()].filter(([id]) => id.startsWith(prefix(generation, list.executorId)))
-    for (const [id, saved] of matches) {
-      if (now >= saved.until || list.snapshotSequence !== undefined && saved.sequence !== undefined
-        && BigInt(list.snapshotSequence) >= BigInt(saved.sequence)) patches.delete(id)
-    }
     const rows = snapshot.rows.map(row => {
       const patch = patches.get(t3ReplyKey(generation, list.executorId, row.id))
-      return patch ? patchT3OrganizeRow(row, patch.row) : row
+      if (!patch) return row
+      // The full list and a computer-filtered list can observe the same
+      // change on different polls. Keep the receipt for both queries.
+      if (list.snapshotSequence !== undefined && patch.sequence !== undefined
+        && BigInt(list.snapshotSequence) >= BigInt(patch.sequence)) return row
+      return patchT3OrganizeRow(row, patch.row)
     })
     return { ...list, snapshot: { ...snapshot, rows } }
   })

@@ -25,6 +25,6 @@ export function workflowT3OrganizeArgs(tool: string, raw: unknown, now = Date.no
   return { sessionId, target: selection ?? 'current', input: input.data }
 }
 
-const organizeFields = ['snoozeMinutes', 'snoozedUntil', 'retire', 'group'] as const
+const organizeFields = ['action', 'snoozeMinutes', 'snoozedUntil', 'retire', 'group'] as const
 export const hasWorkflowT3OrganizeArgs = (args: Record<string, unknown>) =>
   organizeFields.some(key => Object.hasOwn(args, key)) || args.target === 'current' || args.target === 'superseded'

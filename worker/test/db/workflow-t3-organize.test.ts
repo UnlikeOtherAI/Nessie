@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
 import { PrismaClient } from '@prisma/client'
 import { DevT3Client } from '@nessie/mcp-manage'
 import { lockT3PhysicalThread, physicalT3OrganizePolicy, reserveT3GroupCreation } from '@nessie/executor-manage'
@@ -65,11 +66,21 @@ runDatabaseTest('workflow organization groups each work unit once and records lo
   links.push(older)
   const groups = new Map<string, T3ThreadGroup>()
   let writes = 0
+  let reads = 0
+  let enteredFirstMove!: () => void
+  let releaseFirstMove!: () => void
+  const firstMove = new Promise<void>(resolve => { enteredFirstMove = resolve })
+  const proceed = new Promise<void>(resolve => { releaseFirstMove = resolve })
   const client = new DevT3Client(async (tool, args) => {
     const threadId = String(args.threadId)
     if (tool === 't3_thread_group') {
       writes++
-      groups.set(threadId, args.group as T3ThreadGroup)
+      if (args.action === 'ungroup') groups.delete(threadId)
+      else {
+        const group = args.group as T3ThreadGroup
+        if (group.id === 'first-move') { enteredFirstMove(); await proceed }
+        groups.set(threadId, group)
+      }
       return { isError: false, content: [], structuredContent: { sequence: writes } }
     }
     if (tool === 't3_thread_organize') {
@@ -81,6 +92,7 @@ runDatabaseTest('workflow organization groups each work unit once and records lo
       throw new Error('response lost after dispatch')
     }
     assert.equal(tool, 't3_thread_read')
+    reads++
     return { isError: false, content: [], structuredContent: { thread: {
       threadId, group: groups.get(threadId), projectId: 'demo', title: 'Checkout', status: 'idle',
       archived: false, settled: false, pendingRequestCount: 0, providerInstanceId: 'codex',
@@ -135,9 +147,24 @@ runDatabaseTest('workflow organization groups each work unit once and records lo
     assert.deepEqual(await execute(target, 'lost'), uncertain)
     assert.deepEqual(await execute(target, 'lost'), uncertain)
     assert.equal(writes, 4)
+    const move = (groupId: string) => ({ ...grouped, id: groupId, args: { action: 'group',
+      sessionId: links[0]!.id, group: { id: groupId, name: groupId } } })
+    const first = execute(move('first-move'))
+    await Promise.race([firstMove, first.then(() => assert.fail('The first move did not reach T3'))])
+    const previousReads = reads
+    const second = execute(move('second-move'))
+    let observedReads = 0
+    try {
+      await delay(100)
+      observedReads = reads
+    } finally { releaseFirstMove() }
+    assert.deepEqual((await Promise.all([first, second])).map(item => item.state), ['completed', 'completed'])
+    assert.equal(observedReads, previousReads, 'the second move must read its expected group after the first mutation')
+    assert.equal(groups.get(links[0]!.threadId!)?.id, 'second-move')
+    const completedWrites = writes
     await db.teamMember.deleteMany({ where: { teamId, userId } })
     assert.deepEqual(await execute(grouped), { state: 'failed', outcome: 'AUTHORITY_REVOKED_REAUTHORIZE_INSTALLATION' })
-    assert.equal(writes, 4)
+    assert.equal(writes, completedWrites)
   } finally {
     await db.devThreadLink.deleteMany({ where: { id: { in: links.map(link => link.id) } } })
     await db.devTicketWriter.deleteMany({ where: { id: { in: links.map(link => link.id) } } })
@@ -194,12 +221,11 @@ async function checkRetireLockOrder(db: PrismaClient,
     })
     try {
       const backend = await retirePID
-      const { setTimeout } = await import('node:timers/promises')
       let blocked = false
       for (let attempt = 0; attempt < 40 && !blocked; attempt++) {
         const [state] = await db.$queryRaw<{ blocked: boolean }[]>`SELECT cardinality(pg_blocking_pids(${backend}::int)) > 0 AS blocked`
         blocked = state!.blocked
-        if (!blocked) await setTimeout(25)
+        if (!blocked) await delay(25)
       }
       assert.ok(blocked, competitor + ' must hold up retirement before it can lock a writer')
     } finally {

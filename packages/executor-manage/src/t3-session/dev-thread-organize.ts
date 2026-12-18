@@ -107,7 +107,8 @@ export async function reserveT3GroupCreation(db: Prisma.TransactionClient, input
 export const lockT3PhysicalThread = (tx: Prisma.TransactionClient, threadId: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${threadId}::text, 279092))`
 
-export const readT3AfterChange = <T>(db: PrismaClient, threadId: string, read: (tx: Prisma.TransactionClient) => Promise<T>) =>
+export const readT3AfterChange = <T>(db: PrismaClient, threadId: string,
+  read: (tx: Prisma.TransactionClient) => Promise<T>) =>
   db.$transaction(async tx => {
     await lockT3PhysicalThread(tx, threadId)
     return read(tx)

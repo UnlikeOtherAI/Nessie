@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { computeNextCronRunAt, workflowSchemaParameters } from '@nessie/runtime'
 import {
-  workflowCommands as commands, WorkflowBindingV2Schema, WorkflowGraphV2SaveSchema, WorkflowGraphV2Schema, WorkflowTicketPlanSchema,
+  workflowCommands as commands, WorkflowBindingV2Schema, WorkflowGraphV2SaveSchema, WorkflowGraphV2Schema,
+  WorkflowTicketPlanSchema,
   WorkflowToolV2Schema,
   workflowSteps, workflowOrder, workflowStarters, matchesWorkflowTrigger, resolveWorkflowBinding, resolveWorkflowModels, type WorkflowCommandName, type AuthorizedActionContext,
   type WorkflowCursor, type WorkflowGraphV2,
@@ -120,7 +121,8 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         const a = commands[key].schema.parse(args)
         const d = await definition(a.definitionId, a.expectedVersion)
         if (key === 'workflow_publish') return tx.workflowRevision.create({
-          data: { definitionId: d.id, graph: json(await check(WorkflowGraphV2SaveSchema.parse(d.graph))), version: d.version },
+          data: { definitionId: d.id, version: d.version,
+            graph: json(await check(WorkflowGraphV2SaveSchema.parse(d.graph))) },
         })
         const old = key === 'workflow_rollback' ? await revision(commands[key].schema.parse(args).revisionId) : null
         if (old && old.definitionId !== d.id) throw conflict()
