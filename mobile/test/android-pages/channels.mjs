@@ -25,8 +25,8 @@ export function androidChannels() {
     if (pathname === api + '/channels') return result([{ ...channel, teamId: team }])
     if (pathname === api + '/channels/' + room) return result({ channel: { ...channel, teamId: team }, viewerIsMember: true })
     if (pathname === api + '/channels/' + room + '/members') return result([author, { id: user, displayName: 'Jamie' }])
-    if (pathname === api + '/alerts/summary') return result({ unreadCount: 0 })
-    if (pathname === api + '/channels/inbox/unread' || pathname === api + '/personal-assistant') return result({})
+    if (pathname === api + '/channels/inbox/unread') return result({ direct: [], shared: [], projects: [] })
+    if (pathname === api + '/personal-assistant') return result({})
     if (pathname === api + '/favorites' || pathname === api + '/channels/locked') return result([])
     if (pathname === '/api/v1/tasks/threads/' + thread + '/ticket-work') {
       if (searchParams.has('channelId') && searchParams.get('channelId') !== room) {

@@ -80,6 +80,9 @@ const registrationFromDeviceToken = async (
   }
 }
 
+// A route refresh or tab change must not immediately ask again after a denial.
+let androidPromptShown = false
+
 /**
  * Requests notification permission and returns the raw APNs/FCM device token.
  * Nessie sends directly to APNs/FCM, so this deliberately never requests an
@@ -96,7 +99,8 @@ export const getNativePushRegistration = async (): Promise<NativePushRegistratio
 
   try {
     let permissions = await Notifications.getPermissionsAsync()
-    if (!permissions.granted && permissions.canAskAgain) {
+    if (!permissions.granted && permissions.canAskAgain && !androidPromptShown) {
+      if (Platform.OS === 'android') androidPromptShown = true
       permissions = await Notifications.requestPermissionsAsync()
     }
     if (!permissions.granted) return null

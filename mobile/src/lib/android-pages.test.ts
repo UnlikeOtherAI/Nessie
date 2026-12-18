@@ -2,8 +2,15 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { AndroidAdmissions, isAndroidPage, isComposePage, launchDestination, launchPaths } from './android-pages'
+import { AndroidAdmissions, androidLaunchTimeout, isAndroidPage, isComposePage, launchDestination, launchPaths } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
+
+test('the launch menu yields to an offline document even without a bridge route', () => {
+  assert.equal(androidLaunchTimeout(false, false, null), null)
+  assert.equal(androidLaunchTimeout(true, false, null), 12000)
+  assert.equal(androidLaunchTimeout(true, true, null), 4500)
+  assert.equal(androidLaunchTimeout(true, false, '/channels'), 4500)
+})
 
 test('version two admits every Swift Clients pattern and Dev destination', () => {
   const file = new URL('../../modules/nessie-chat/ios/Clients/ClientsRoute.swift', import.meta.url)

@@ -7,6 +7,13 @@ export function launchDestination(path: string | null, push: string | null, sele
   return launchPaths.find(value => value === selected && value !== path) ?? null
 }
 
+/** An offline shell can display its own recovery page without ever sending
+ * a route or an entry-ready event. It must remain reachable on cold start. */
+export function androidLaunchTimeout(mounted: boolean, entryReady: boolean, path: string | null) {
+  if (!mounted) return null
+  return entryReady || path ? 4500 : 12000
+}
+
 type Target = { kind: string; key: string; address: string; generation: string }
 type Owner = { owner: string; routeKey?: string; path: string; generation: string; sheetFor?: string }
 

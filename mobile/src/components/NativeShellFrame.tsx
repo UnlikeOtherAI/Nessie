@@ -61,6 +61,7 @@ type Props = PropsWithChildren<{
   recovery?: React.ReactNode
   stableChatFrame?: boolean
   nativeChatActive?: boolean
+  hideHostedAccessibility?: boolean
   /**
    * The native Channels home, drawn in the WebView's place while its tab shows
    * (docs/plans/2026-11-26-native-channels-home.md). It brings its own bar.
@@ -97,7 +98,7 @@ type Props = PropsWithChildren<{
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
   nativeStack, recovery,
-  nativeChatActive, stableChatFrame, renderNativeChat, renderNativeHome, renderNativeSheets, nativeChannelsRoot,
+  nativeChatActive, hideHostedAccessibility, stableChatFrame, renderNativeChat, renderNativeHome, renderNativeSheets, nativeChannelsRoot,
   creationOverlayOpen,
   onMore, blurTargetRef, children, currentPath,
   dismissCreationMenuVersion, display, index,
@@ -143,6 +144,7 @@ export const NativeShellFrame = ({
   // Hide the tab bar until we know the user is past the login/bootstrap gate,
   // or while the cached native Channels home is already presenting on cold start.
   const nativeHome = Boolean(renderNativeHome)
+  const hostedHidden = nativeHome || Boolean(hideHostedAccessibility)
   // The stack shows its bar from the first screen the signed-in page names,
   // or immediately when the cached native Channels home opens on cold launch.
   const stackShowing = nativeStack?.top.bar === true && !connectionRecoveryVisible
@@ -281,7 +283,7 @@ export const NativeShellFrame = ({
       )}
       <BlurTargetView ref={blurTargetRef} style={webviewLayerStyle}>
         <View style={styles.fill} pointerEvents={nativeHome ? 'none' : 'auto'}
-          accessibilityElementsHidden={nativeHome} importantForAccessibility={nativeHome ? 'no-hide-descendants' : 'auto'}>
+          accessibilityElementsHidden={hostedHidden} importantForAccessibility={hostedHidden ? 'no-hide-descendants' : 'auto'}>
           {children}
           {nativeStack ? null : recovery}
         </View>

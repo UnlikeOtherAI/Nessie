@@ -91,7 +91,10 @@ JS runtime, a test signing key and a loopback Admin origin. Never distribute it.
 For a local test account, run `mobile/test/tablet-native/server.mjs` with
 `TABLET_NATIVE_ADMIN_DIST` set to the checked Admin bundle, `CLIENTS_NATIVE_FIXTURE=1`
 and `ANDROID_CHANNELS_FIXTURE=1`. Reverse emulator port 6517 to the same host port.
-Set `ANDROID_DOCUMENT_DELAY_MS` to delay document navigation or
+Set `ANDROID_DOCUMENT_DELAY_MS` on a clean emulator install to delay document navigation.
+In this mode the site declines service worker registration so the next launch still
+fetches the delayed document. Omit the variable to exercise the normal cache.
+Set
 `ANDROID_TICKET_GATE=denied` to verify read-only rooms and replies even when
 the agent conversation endpoint returns 404. These switches only affect the
 loopback fixture. Verify launch and authenticated navigation separately.

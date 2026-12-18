@@ -25,7 +25,8 @@ export function createNativeClientsFixture() {
     if (grant.fixtureToken === true && grant.apiOrigin === origin
       && grant.teamId === ids.team && grant.userId === ids.user && sessionOrganization && grant.organizationId === sessionOrganization
       && /^[a-f0-9-]{36}$/i.test(grant.owner) && grant.routeKey && grant.generation
-      && /^\/(?:comms|compose|mail|calendar|channels\/inbox\/(?:all|mail))(?:[/?]|$)/.test(grant.path)) grants.add(grant.path)
+      && (/^\/(?:comms|compose|mail|calendar|channels\/inbox\/(?:all|mail))(?:[/?]|$)/.test(grant.path)
+        || (channels && /^\/(?:channels|threads|alerts|dev|unread-messages)(?:[/?]|$)/.test(grant.path)))) grants.add(grant.path)
   }
   let denied = false
   let replies = 0

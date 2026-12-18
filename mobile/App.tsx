@@ -31,7 +31,7 @@ import {
   startNativeVoiceCall,
 } from './modules/nessie-voice-call'
 import { AndroidPage, cancelAndroidLaunch, hasAndroidPages, rememberAndroidLaunch, returningToAndroid } from './src/components/AndroidPages'
-import { launchDestination } from './src/lib/android-pages'
+import { androidLaunchTimeout, isComposePage, launchDestination } from './src/lib/android-pages'
 import { belongsToPageConsent } from './src/lib/android-consent'
 import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'
 import {
@@ -397,7 +397,8 @@ const Shell = (): React.JSX.Element => {
     }
   }, [sendNativePushRegistration])
 
-  const ensureNativePushRegistration = (): void => {
+  const [pendingAndroidRegistration, setPendingAndroidRegistration] = useState(false)
+  const requestPushRegistration = useCallback((): void => {
     if (nativePushRegistration.current) {
       sendNativePushRegistration(nativePushRegistration.current)
       return
@@ -418,7 +419,23 @@ const Shell = (): React.JSX.Element => {
           nativePushRegistrationPromise.current = null
         }
       })
+  }, [publishNativePushRegistration, sendNativePushRegistration])
+  const ensureNativePushRegistration = (): void => {
+    if (hasAndroidPages && !nativePushRegistration.current) setPendingAndroidRegistration(true)
+    else requestPushRegistration()
   }
+  // An Android permission dialog pauses Compose frame delivery. Let the page
+  // acknowledge its first frame (or finish its web fallback) before asking.
+  useEffect(() => {
+    if (!pendingAndroidRegistration || !currentPath) return
+    if (isAuthGateRoute(currentPath)) { setPendingAndroidRegistration(false); return }
+    const waitForPage = isComposePage(currentPath, nativeFormFactor === 'tablet') && !chatPreview.active
+    const timer = setTimeout(() => {
+      setPendingAndroidRegistration(false)
+      requestPushRegistration()
+    }, waitForPage ? 4500 : 250)
+    return () => clearTimeout(timer)
+  }, [chatPreview.active, currentPath, nativeFormFactor, pendingAndroidRegistration, requestPushRegistration])
 
   useEffect(() => {
     // Dev-only: expose the AppReveal debug server for on-device inspection.
@@ -746,13 +763,19 @@ const Shell = (): React.JSX.Element => {
   useEffect(() => {
     if (!androidLaunch) return
     if (chatPreview.active) { setAndroidLaunch(false); return }
-    if (!bootRecovery.entryReady && !currentPath) return
-    const timeout = setTimeout(() => { cancelAndroidLaunch(); setAndroidLaunch(false) }, 4500)
-    return () => clearTimeout(timeout)
-  }, [androidLaunch, chatPreview.active, bootRecovery.entryReady, currentPath])
+    const timeout = androidLaunchTimeout(webViewMounted, bootRecovery.entryReady, currentPath)
+    if (timeout == null) return
+    const timer = setTimeout(() => {
+      launchChoice.current = undefined
+      cancelAndroidLaunch()
+      setAndroidLaunch(false)
+    }, timeout)
+    return () => clearTimeout(timer)
+  }, [androidLaunch, chatPreview.active, bootRecovery.entryReady, currentPath, webViewMounted])
   return (
     <>
     <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}
+      hideHostedAccessibility={hasAndroidPages && chatPreview.coversWeb}
       nativeStack={nativeStack ? {
         top: chatPreview.stackTop,
         render: (theme, creationClearance) => chatPreview.renderStack(
@@ -794,7 +817,7 @@ const Shell = (): React.JSX.Element => {
       statusInkRevision={statusInkRevision}
       creationOverlayOpen={nativeMoreOpen || teamPicker.open || chatPreview.overlayOpen}
       renderNativeChat={(theme, stack, header) => chatPreview.render(
-        display.keyboardOpen ? 0 : Platform.OS === 'android'
+        display.keyboardOpen || display.androidKeyboardOpen ? 0 : Platform.OS === 'android'
           ? display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance
           : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header,
       )}

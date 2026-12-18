@@ -25,6 +25,7 @@ const fixtures = dev ? (await import('../dev-native/fixture.mjs')).createNativeD
 if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
 const recentRequests = []
 const clientStates = []
+const chatEvents = []
 const clientErrors = []
 const vite = process.env.TABLET_NATIVE_VITE_URL || 'http://127.0.0.1:6515'
 const staticRoot = process.env.TABLET_NATIVE_ADMIN_DIST ? resolve(process.env.TABLET_NATIVE_ADMIN_DIST) : null
@@ -39,6 +40,8 @@ const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-
   + 'window.addEventListener("error",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:e.message})}));'
   + 'const post=window.ReactNativeWebView.postMessage.bind(window.ReactNativeWebView);'
   + 'window.ReactNativeWebView.postMessage=(raw)=>{post(raw);try{const m=JSON.parse(raw);'
+  + (androidChannels ? 'if(m.type==="nessie:chat-preview")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({'
+    + 'chat:{kind:m.destination?.kind,path:m.destination?.address??m.path,grant:!!m.token,retire:!!m.retire,denied:!!m.denied}})});' : '')
   + (clients ? 'if(m.type==="nessie:chat-preview"&&m.token&&m.path)fetch("/__clients-grant",{method:"POST",'
     + 'body:JSON.stringify({path:m.path,owner:m.owner,routeKey:m.routeKey,generation:m.generation,userId:m.userId,'
     + 'teamId:m.teamId,organizationId:m.organizationId,apiOrigin:m.apiOrigin,'
@@ -75,15 +78,21 @@ const server = createServer(async (incoming, response) => {
         const chunks = []
         for await (const chunk of incoming) chunks.push(chunk)
         const value = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+        if (androidChannels && value.chat) {
+          chatEvents.push(value.chat)
+          if (chatEvents.length > 40) chatEvents.shift()
+        }
         clientStates.push(value)
         if (value.error || value.rejection) clientErrors.push(value)
         if (clientStates.length > 20) clientStates.shift()
       }
       response.setHeader('content-type', 'application/json')
-      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors }))
+      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors, ...(androidChannels ? { chatEvents } : {}) }))
       return
     }
-    recentRequests.push(url.pathname)
+    if (!androidChannels || url.pathname.startsWith('/api/') || incoming.headers['sec-fetch-dest'] === 'document') {
+      recentRequests.push(url.pathname)
+    }
     if (recentRequests.length > 30) recentRequests.shift()
     if (url.pathname.startsWith('/api/')) {
       if (process.env.TABLET_NATIVE_PERSON_AVATAR === '1' && /^\/api\/v1\/identity\/users\/[^/]+\/avatar$/.test(url.pathname)) {
@@ -106,6 +115,12 @@ const server = createServer(async (incoming, response) => {
       const route = { request: () => request, fulfill }
       await fixtures.respond(route, request)
       if (!response.writableEnded) route.fulfill({ json: { data: [] } })
+      return
+    }
+    // When timing a deliberately slow document, do not let a previous service
+    // worker answer the navigation before the HTTP boundary sees it.
+    if (androidChannels && process.env.ANDROID_DOCUMENT_DELAY_MS && url.pathname === '/sw.js') {
+      response.writeHead(404).end()
       return
     }
     if (androidChannels && incoming.headers['sec-fetch-dest'] === 'document') {
