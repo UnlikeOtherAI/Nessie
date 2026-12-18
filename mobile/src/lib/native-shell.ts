@@ -124,7 +124,7 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
     ...(info.androidPages && info.platform === 'android' && info.app === 'nessie' &&
       info.formFactor === 'phone' && info.chatApiOrigin ? { androidPages: 1, chatApiOrigin: info.chatApiOrigin } : {}),
     ...(info.nativeStack ? { nativeStack: 1 } : {}),
-    ...(info.chatPreview ? { chatPreview: 2, menuColumns: 1, channelPanels: 1 } : {}),
+    ...(info.chatPreview ? { chatPreview: 2, menuColumns: 1, channelPanels: 1, conversationSections: 1 } : {}),
     ...(info.chatPreview || clients ? { chatApiOrigin: info.chatApiOrigin } : {}),
     ...(clients ? { nativeClients: sections } : {}),
     ...(dev ? { nativeDev: devSections } : {}),

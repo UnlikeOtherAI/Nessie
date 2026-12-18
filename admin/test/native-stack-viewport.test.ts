@@ -150,6 +150,7 @@ test('a frozen stack keeps its screen while a native conversation covers it', as
   const { MemoryRouter } = await import('react-router-dom')
   const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
   const { PhoneNavigationViewport } = await import('../src/layouts/admin-shell/PhoneNavigationViewport')
+  const { isLayerCovered } = await import('../src/navigation/overlay-layer')
   const harness = await mount('/channels')
   const container = document.createElement('div')
   document.body.append(container)
@@ -163,13 +164,18 @@ test('a frozen stack keeps its screen while a native conversation covers it', as
   try {
     await draw('/projects', false, 'projects')
     assert.equal(container.querySelector('[data-label]')?.textContent, 'projects')
+    const layer = container.querySelector<HTMLElement>('[data-phone-navigation-layer="current"]')
+    assert.ok(layer)
+    assert.equal(isLayerCovered(layer), false)
     await draw('/channels/channel_a', true, 'conversation')
+    assert.equal(isLayerCovered(layer), true, 'a move reply must wait while the native page covers the web layer')
     assert.equal(container.querySelector('[data-label]')?.textContent, 'projects',
       'the route a native screen stands on is never drawn beneath it')
     assert.equal(
       container.querySelector('[data-phone-navigation-layer="current"]')?.getAttribute('data-phone-navigation-pathname'),
       '/projects')
     await draw('/projects', false, 'projects again')
+    assert.equal(isLayerCovered(layer), false)
     assert.equal(container.querySelector('[data-label]')?.textContent, 'projects again')
     assert.equal(container.querySelectorAll('[data-phone-navigation-layer]').length, 1, 'returning moves nothing')
   } finally {

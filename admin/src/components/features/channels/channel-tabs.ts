@@ -1,4 +1,4 @@
-import type { AgentRecord } from '../../../lib/api-client'
+import type { AgentRecord, ChannelRecord } from '../../../lib/api-client'
 import type { NavigationStyle } from '../../../lib/navigation-style'
 import { holdsTriggers } from '../triggers/trigger-holders'
 
@@ -79,7 +79,12 @@ export const resolveConversationAgent = (input: {
   isPersonalAssistantConversation: boolean
 }): AgentRecord | null => {
   if (!input.isConversationSurface) return null
-  if (input.isPersonalAssistantConversation) return input.personalAssistantAgent
+  if (input.isPersonalAssistantConversation) {
+    const personal = input.personalAssistantAgent
+    // The PA can also appear in the roster. Only a second distinct agent
+    // makes it ambiguous which agent's sections the conversation would show.
+    return personal && input.boundAgents.every(agent => agent.id === personal.id) ? personal : null
+  }
   return input.boundAgents.length === 1 ? input.boundAgents[0] ?? null : null
 }
 
@@ -116,6 +121,28 @@ export type SectionConversation = {
   isGeneral: boolean
   source: { kind: string; projectId?: string | undefined } | null
 }
+
+/** A cached thread, or a thread linked under another room, cannot grant that room a section or a move. */
+export const currentDmConversation = <T extends {
+  id: string; channel: { id: string }; agentId: string; isGeneral: boolean
+}>(
+  channel: Pick<ChannelRecord, 'id' | 'type' | 'isGroupDm' | 'defaultThreadId'> | null | undefined,
+  threadId: string | null, agent: Pick<AgentRecord, 'id'> | null, record: T | undefined,
+): T | null => {
+  if (!channel || !record || !agent || threadId === channel.defaultThreadId || record.id !== threadId
+    || record.channel.id !== channel.id || record.agentId !== agent.id) return null
+  return isOwnDmConversation({
+    agentDm: channel.type === 'dm', conversation: record, groupDm: channel.isGroupDm === true,
+  }) ? record : null
+}
+
+/** Older pickers have a manager-only Triggers panel and no Tickets handoff. */
+export const nativeConversationChoices = (tabs: {
+  ticketsProjectId: string | null; triggersTabAvailable: boolean; managedTriggersTabAvailable: boolean
+}, expanded: boolean) => ({
+  showTicketsTab: expanded && tabs.ticketsProjectId !== null,
+  showTriggersTab: expanded ? tabs.triggersTabAvailable : tabs.managedTriggersTabAvailable,
+})
 
 /**
  * A conversation of a one-person agent DM other than its General thread, the

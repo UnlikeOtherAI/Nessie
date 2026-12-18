@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 
@@ -6,13 +6,15 @@ import { useMoveConversationUpdates } from '../../../../facades/agents/conversat
 import { useConversation } from '../../../../facades/threads/conversation'
 import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 import { conversationPath } from '../../../../lib/conversation-path'
+import { isReactNativeWebView } from '../../../../lib/native-shell'
 import { useOverlayLayerCovered } from '../../../../navigation/overlay-layer'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import {
-  conversationMoveAnswer, conversationMoveKeptState, conversationMoveNotice, createConversationMoveArrivals,
+  conversationMoveAnswer, conversationMoveRouteState, conversationMoveNotice, createConversationMoveArrivals,
   createConversationMovePresses, mayMoveConversationUpdates, readConversationMoveKept, withoutConversationMoveKept,
   type ConversationMoveDoorway, type ConversationMoved, type ConversationMoveNotice, type ConversationMovePress,
 } from '../move-conversation-updates'
+import { currentDmConversation } from '../channel-tabs'
 
 /**
  * "Move updates to a new conversation" for the conversation on screen: whether
@@ -51,14 +53,16 @@ export const useConversationMoveDoorway = (input: {
     && activeThreadId !== activeChannel.defaultThreadId
   const query = useConversation(candidate ? activeThreadId : undefined)
   // `keepPreviousData` holds the last conversation's record across a switch; only this one's counts.
-  const record = query.data?.id === activeThreadId ? query.data : null
+  const record = query.isError ? null
+    : currentDmConversation(activeChannel, activeThreadId, conversationAgent, query.data)
   const { mutateAsync } = useMoveConversationUpdates()
   const [notices, setNotices] = useState<Readonly<Record<string, ConversationMoveNotice>>>({})
   const [presses] = useState(createConversationMovePresses)
   const [arrivals] = useState(createConversationMoveArrivals)
+  const origin = useRef(location.key)
   // What an on-screen success does: open the new conversation, with what stayed.
   const openMoved = useCallback((moved: ConversationMoved) => {
-    const state = conversationMoveKeptState(moved.result, { channelId: moved.channelId, threadId: moved.threadId })
+    const state = conversationMoveRouteState(moved, isReactNativeWebView() ? origin.current : undefined)
     void openRoute(conversationPath({ id: moved.result.threadId, channel: { id: moved.result.channelId } }),
       state ? { state } : undefined)
   }, [openRoute])
@@ -70,13 +74,15 @@ export const useConversationMoveDoorway = (input: {
   // never covered. A surface that unmounts, leaving Channels, keeps nothing.
   const covered = useOverlayLayerCovered()
   const onScreen = useRef<string | null>(activeThreadId)
-  useEffect(() => {
+  useLayoutEffect(() => {
+    origin.current = location.key
     onScreen.current = covered ? null : activeThreadId
     const arrived = arrivals.take(onScreen.current)
     if (arrived) openMoved(arrived)
     return () => { onScreen.current = null }
-  }, [activeThreadId, arrivals, covered, openMoved])
-  const kept = readConversationMoveKept(location.state, activeThreadId)
+  }, [activeThreadId, arrivals, covered, location.key, openMoved])
+  const notice = readConversationMoveKept(location.state, activeThreadId)
+  const kept = notice?.channelId === activeChannel?.id ? notice : null
 
   const setNoticeFor = useCallback((threadId: string, next: ConversationMoveNotice | null) => {
     setNotices((all) => {
