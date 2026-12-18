@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { TICKET_WORK_LIVE_STATUSES, type TicketWorkStartedAckJobPayload } from '@nessie/schemas'
-import { ensureTicketWorkCard } from '@nessie/team-admin/ticket-work-conversation'
+import { ensureTicketWorkCard, prepareTicketCardRecipient } from '@nessie/team-admin/ticket-work-conversation'
 
 /**
  * The agent's acknowledgement that ticket work started
@@ -22,19 +22,22 @@ const LIVE = new Set<string>(TICKET_WORK_LIVE_STATUSES)
 
 export type TicketWorkStartedAckOutcome = 'posted' | 'already_posted' | 'skipped'
 
-export const acknowledgeTicketWorkStarted = (
+export const acknowledgeTicketWorkStarted = async (
   prisma: PrismaClient,
   payload: TicketWorkStartedAckJobPayload,
-): Promise<TicketWorkStartedAckOutcome> => prisma.$transaction(async (tx): Promise<TicketWorkStartedAckOutcome> => {
-  const work = await tx.agentTicketWork.findFirst({
-    where: { id: payload.workId, organizationId: payload.organizationId },
-    select: { status: true },
+): Promise<TicketWorkStartedAckOutcome> => {
+  const recipient = await prepareTicketCardRecipient(prisma, payload)
+  return prisma.$transaction(async (tx): Promise<TicketWorkStartedAckOutcome> => {
+    const work = await tx.agentTicketWork.findFirst({
+      where: { id: payload.workId, organizationId: payload.organizationId },
+      select: { status: true },
+    })
+    // Work that already ended before this ran has nothing to acknowledge; its end
+    // news writes the card if nothing did.
+    if (!work || !LIVE.has(work.status)) return 'skipped'
+    const card = await ensureTicketWorkCard(tx, { organizationId: payload.organizationId, workId: payload.workId,
+      push: 'normal', recipient })
+    if (card.outcome !== 'card') return 'skipped'
+    return card.created ? 'posted' : 'already_posted'
   })
-  // Work that already ended before this ran has nothing to acknowledge; its end
-  // news writes the card if nothing did.
-  if (!work || !LIVE.has(work.status)) return 'skipped'
-  const card = await ensureTicketWorkCard(tx, { organizationId: payload.organizationId, workId: payload.workId,
-    push: 'normal' })
-  if (card.outcome !== 'card') return 'skipped'
-  return card.created ? 'posted' : 'already_posted'
-})
+}

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { ticketWorkQuestionKey } from '@nessie/executor-manage'
 import { privateAgentHomeKey, TICKET_WORK_NEWS_METADATA_KEY, type TicketWorkNewsEvent } from '@nessie/schemas'
 import { ensureDefaultThread, ensurePrivateAgentHome } from '@nessie/team-admin'
 import {
-  postTicketWorkNews, reconcileTicketWorkCards, ticketWorkCardMessageId, ticketWorkNewsMessageId,
+  ensureTicketWorkCard, postTicketWorkNews, prepareTicketCardRecipient, reconcileTicketWorkCards,
+  ticketWorkCardMessageId, ticketWorkNewsMessageId,
 } from '@nessie/team-admin/ticket-work-conversation'
 
 import { acknowledgeTicketWorkStarted } from '../../src/control/ticket-work-started-ack.js'
@@ -171,4 +173,48 @@ runDatabaseTest('a private agent\'s unprompted work is carded in its owner\'s ho
   const before = await prisma.message.count({ where: { thread: { channelId: home.id } } })
   await reconcileTicketWorkCards(prisma, scope)
   assert.equal(await prisma.message.count({ where: { thread: { channelId: home.id } } }), before, 'a second run writes nothing')
+})
+
+runDatabaseTest('a hosted guest receives ticket cards and news while still in this team and project', async t => {
+  const db = new PrismaClient()
+  const s = await seedTicketWork(db)
+  t.after(async () => { await s.cleanup(); await db.$disconnect() })
+  const asked = new Date('2026-12-18T12:00:00Z')
+  const item = await work(db, s, 'Review the export', { startedByUserId: s.editorId, awaitingAnswerAt: asked })
+  const { organizationId, teamId, projectId, editorId: userId } = s
+  const externalOrgId = randomUUID(), externalTeamId = randomUUID(), uoaSub = randomUUID()
+  const input = { organizationId, workId: item.id, push: 'none' as const }
+  await db.organizationMember.deleteMany({ where: { userId, organizationId } })
+  await db.teamMember.deleteMany({ where: { userId, teamId } })
+  await db.organization.update({ where: { id: organizationId }, data: { externalOrgId } })
+  await db.team.update({ where: { id: teamId }, data: { externalOrgId, externalTeamId } })
+  await db.user.update({ where: { id: userId }, data: { uoaSub } })
+  await db.guestSetup.create({ data: { teamId, userId, standingId: randomUUID() } })
+  const guest = { uoaSub, status: 'ACTIVE', teamRole: 'guest', orgRole: 'guest' }
+  const prepare = (items = [guest]) => prepareTicketCardRecipient(db, input, async (team, query) => {
+    assert.deepEqual(team, { externalOrgId, externalTeamId })
+    assert.deepEqual(query, { status: 'ACTIVE', subjectIds: [uoaSub], limit: 1, includeGuests: true })
+    return { items, meta: { hasMore: false } }
+  })
+  const card = (recipient: Awaited<ReturnType<typeof prepare>>) =>
+    db.$transaction(tx => ensureTicketWorkCard(tx, { ...input, recipient }))
+  const denied = { outcome: 'none', reason: 'person_lost_access' }
+  assert.deepEqual(await card(await prepare([])), denied)
+  assert.deepEqual(await card(await prepare([{ ...guest, status: 'REMOVED' }])), denied)
+  await assert.rejects(prepare([{ ...guest, uoaSub: randomUUID() }]), /recipient/)
+  const first = await prepare()
+  assert.ok(first)
+  await db.guestSetup.update({ where: { teamId_userId: { teamId, userId } }, data: { standingId: randomUUID() } })
+  assert.deepEqual(await card(first), denied)
+  assert.equal((await cardsOf(db, item.id)).length, 0)
+  const recipient = await prepare()
+  assert.equal((await card(recipient)).outcome, 'card')
+  const key = ticketWorkQuestionKey(asked)
+  const question = () => db.$transaction(tx => postTicketWorkNews(tx, { ...input, event: 'question', key, recipient }))
+  await db.projectMember.deleteMany({ where: { projectId, userId } })
+  assert.equal(await question(), 'skipped')
+  await db.projectMember.create({ data: { projectId, userId } })
+  assert.equal(await question(), 'posted')
+  const reply = await db.message.findUniqueOrThrow({ where: { id: ticketWorkNewsMessageId(item.id, key) } })
+  assert.equal(reply.rootMessageId, (await cardsOf(db, item.id))[0]?.id)
 })

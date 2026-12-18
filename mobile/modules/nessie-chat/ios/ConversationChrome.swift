@@ -34,7 +34,8 @@ struct ConversationChrome<Content: View>: View {
 
   private func access(_ agent: ChatValue) -> ConversationTriggerAccess {
     ConversationTriggerAccess(
-      agent: agent, admin: context.isOrganizationAdmin, own: direct != nil, dashboard: dashboard)
+      agent: agent, admin: context.isOrganizationAdmin, own: direct != nil, dashboard: dashboard,
+      session: context.me)
   }
 
   private var managedTriggers: Bool {
@@ -99,7 +100,7 @@ struct ConversationChrome<Content: View>: View {
     if section == "triggers" {
       guard let agent = current.directAgent,
         ConversationTriggerAccess(agent: agent, admin: current.isOrganizationAdmin, own: true,
-          dashboard: !current.channel["dashboardId"].text.isEmpty).emailSetup else { return }
+          dashboard: !current.channel["dashboardId"].text.isEmpty, session: current.me).emailSetup else { return }
     }
     switch target {
     case .web(let address): action("present-web", address)

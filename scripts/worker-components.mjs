@@ -774,6 +774,7 @@ export const WORKER_COMPONENTS = [
       'worker/test/db/connected-app-fixture.ts',
       'worker/test/db/designer-team-fixture.ts',
       'worker/test/db/outreach-agent-fixture.ts',
+      'worker/test/db/project-operator-fixture.ts',
       'worker/test/db/ticket-steer-fixture.ts',
       'worker/test/db/trigger-resource-fixture.ts',
       'worker/test/push-dispatch-test-support.ts',

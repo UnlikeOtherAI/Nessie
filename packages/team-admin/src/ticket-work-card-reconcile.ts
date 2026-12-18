@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { ticketWorkQuestionKey } from '@nessie/executor-manage'
 import { TICKET_WORK_LIVE_STATUSES } from '@nessie/schemas'
 
+import { prepareTicketCardRecipient } from './ticket-work-card-room.js'
 import { ensureTicketWorkCard } from './ticket-work-card.js'
 import { postTicketWorkNews } from './ticket-work-news.js'
 
@@ -42,9 +43,11 @@ export const reconcileTicketWorkCards = async (
     if (!batch.length) break
     for (const work of batch) {
       examined += 1
+      const recipient = await prepareTicketCardRecipient(prisma,
+        { organizationId: work.organizationId, workId: work.id })
       const written = await prisma.$transaction(async (tx) => {
         const card = await ensureTicketWorkCard(tx, { organizationId: work.organizationId, workId: work.id,
-          push: 'none', existing: 'skip' })
+          push: 'none', existing: 'skip', recipient })
         // A card that was there already, wherever it is in the DM, means this work is not new to it.
         if (card.outcome !== 'card' || !card.created) return { card: false, question: false }
         // Read under the card's lock, so a question settled meanwhile is either seen here or queued as news.
@@ -54,7 +57,8 @@ export const reconcileTicketWorkCards = async (
           && (TICKET_WORK_LIVE_STATUSES as readonly string[]).includes(current.status)
           ? current.awaitingAnswerAt : null
         const question = open ? await postTicketWorkNews(tx, { organizationId: work.organizationId, workId: work.id,
-          event: 'question', key: ticketWorkQuestionKey(open), push: 'none', existing: 'skip' }) === 'posted' : false
+          event: 'question', key: ticketWorkQuestionKey(open), push: 'none', existing: 'skip', recipient,
+        }) === 'posted' : false
         return { card: true, question }
       })
       if (written.card) cards += 1

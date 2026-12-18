@@ -132,11 +132,16 @@ struct ConversationTriggerAccess: Hashable {
   let sources: Bool
   let emailSetup: Bool
 
-  init(agent: ChatValue, admin: Bool, own: Bool, dashboard: Bool) {
+  init(agent: ChatValue, admin: Bool, own: Bool, dashboard: Bool, session: ChatValue) {
     let personal = agent["agentKind"].text == "personal_assistant"
     let holds = !agent["systemManaged"].yes || personal
     sources = own && !dashboard
+    let context = session["context"]
+    let allowed = context["allowedSections"]
+    let sections = Set(allowed.items.map(\.text))
+    let canSetUp = allowed == .null || sections.isSuperset(of: ["admin", "comms"])
     emailSetup = sources && personal && agent["systemSlug"].text.isEmpty
+      && context["standing"].text != "guest" && canSetUp
     if dashboard { reader = nil }
     else if admin { reader = holds || !own ? .manager : nil }
     else if personal { reader = .personal }

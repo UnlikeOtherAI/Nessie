@@ -5,6 +5,7 @@ import { TICKET_WORK_STARTED_METADATA_KEY, type TicketWorkStarted } from '@nessi
 import { persistAgentNoticeMessage } from './agent-notice-message.js'
 import { ensureBoundConversation } from './agent-source-conversation.js'
 import { resolveTaskHomeBoard } from './board-placement.js'
+import type { TicketCardAdmission } from './ticket-work-card-room.js'
 import { ticketWorkCardRoom, type TicketWorkCardRefusal, type TicketWorkCardRoom } from './ticket-work-card-room.js'
 import { lockTicketWorkRows, type LockedTicketWork } from './ticket-work-card-rows.js'
 
@@ -114,15 +115,15 @@ const cardsInRoom = (tx: Tx, room: TicketWorkCardRoom, workId: string) => tx.mes
  */
 export const ensureTicketWorkCard = async (
   tx: Tx,
-  input: { organizationId: string; workId: string; push: 'none' | 'normal'; existing?: 'reuse' | 'skip';
-    locked?: LockedTicketWork },
+  input: TicketCardAdmission & { organizationId: string; workId: string; push: 'none' | 'normal'
+    existing?: 'reuse' | 'skip'; locked?: LockedTicketWork },
 ): Promise<TicketWorkCardOutcome> => {
   await lockTicketWorkCard(tx, input.workId)
   const locked = input.locked ?? await lockTicketWorkRows(tx, input)
   if (!locked) return { outcome: 'none', reason: 'nobody' }
   const { work, task } = locked
   const room = await ticketWorkCardRoom(tx, { organizationId: input.organizationId, work,
-    ticketProjectId: task.projectId })
+    ticketProjectId: task.projectId, recipient: input.recipient })
   if ('refusal' in room) return { outcome: 'none', reason: room.refusal }
   const cards = await cardsInRoom(tx, room, work.id)
   if (cards.some((card) => card.deletedAt)) return { outcome: 'none', reason: 'muted' }

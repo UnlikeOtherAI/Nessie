@@ -8,6 +8,7 @@ import {
 
 import { persistAgentNoticeMessage } from './agent-notice-message.js'
 import { ensureTicketWorkCard, lockTicketWorkCard } from './ticket-work-card.js'
+import type { TicketCardAdmission } from './ticket-work-card-room.js'
 import { lockTicketWorkRows, type LockedTicketWork } from './ticket-work-card-rows.js'
 import { ticketWorkNewsText } from './ticket-work-news-text.js'
 
@@ -74,7 +75,7 @@ export type TicketWorkNewsOutcome = 'posted' | 'already_posted' | 'skipped'
  */
 export const postTicketWorkNews = async (
   tx: Tx,
-  input: TicketWorkNewsJobPayload & { push: 'none' | 'normal'; existing?: 'reuse' | 'skip' },
+  input: TicketWorkNewsJobPayload & TicketCardAdmission & { push: 'none' | 'normal'; existing?: 'reuse' | 'skip' },
 ): Promise<TicketWorkNewsOutcome> => {
   const messageId = ticketWorkNewsMessageId(input.workId, input.key)
   await lockTicketWorkCard(tx, input.workId)
@@ -82,7 +83,7 @@ export const postTicketWorkNews = async (
   const locked = await lockTicketWorkRows(tx, input)
   if (!locked || !stillCurrent(locked.work, input)) return 'skipped'
   const card = await ensureTicketWorkCard(tx, { organizationId: input.organizationId, workId: input.workId,
-    push: 'none', existing: input.existing ?? 'reuse', locked })
+    push: 'none', existing: input.existing ?? 'reuse', locked, recipient: input.recipient })
   if (card.outcome !== 'card') return 'skipped'
   const ended = input.event === 'finished' || input.event === 'cancelled' || input.event === 'merged'
   if (!card.ticketReadable && !ended) return 'skipped'

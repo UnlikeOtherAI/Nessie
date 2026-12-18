@@ -8,7 +8,7 @@ export {
   ensureTicketWorkCard, lockTicketWorkCard, ticketTitleSpan, ticketWorkCardMessageId, ticketWorkStartedText,
   type TicketWorkCardOutcome, type TicketWorkCardRefusal,
 } from './ticket-work-card.js'
-export { ticketWorkCardRoom, type TicketWorkCardRoom } from './ticket-work-card-room.js'
+export { prepareTicketCardRecipient, ticketWorkCardRoom, type TicketWorkCardRoom } from './ticket-work-card-room.js'
 export {
   MOVED_TICKET_PHRASE, postTicketWorkNews, ticketWorkNewsMessageId, ticketWorkNewsText, type TicketWorkNewsOutcome,
 } from './ticket-work-news.js'

@@ -194,10 +194,13 @@ them, never the model.
   its owner's home. A shared team agent's (`agentKind: shared`,
   `surfacePolicy: shared`, `visibility: team`, not system-managed) goes in the
   DM of the person whose move or assignment started it. A shared agent's
-  unprompted work goes nowhere. The person must still be an active member of
-  the organisation and a member of the work's live project now
-  (`ticketWorkAccessFor`, the workspace's own rule); otherwise nothing is
-  written and no DM is opened.
+  unprompted work goes nowhere. For a hosted team, the writer checks the
+  recipient alone on the team's live UOA roster before taking locks. It
+  checks their identity, team binding and any guest invitation again under
+  the work lock. Local installations check active organisation membership.
+  Both require current membership of the work's live project through
+  `ticketWorkAccessFor`. If access has ended the writer opens no DM and
+  writes no message. A roster outage leaves the job available for retry.
 - **Card.** `startTicketWork` always enqueues `ticket-work.started-ack`
   (`{organizationId, workId}`, key `ticket-work-started-ack:<workId>`) in the
   pickup transaction; the pickup never opens a conversation itself. The handler

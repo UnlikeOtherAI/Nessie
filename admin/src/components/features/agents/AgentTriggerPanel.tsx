@@ -16,6 +16,7 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { EmptyState } from '../../shared/EmptyState'
+import { useSectionFeatures } from '../../../providers/useSectionFeatures'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { findTriggerActivity, groupTriggers } from '../triggers/trigger-groups'
 import { useChannels } from '../../../facades/channels/hooks'
@@ -144,6 +145,8 @@ export const AgentTriggerPanel = ({
   const { t: dashboardText } = useTranslation('dashboards')
   const displayName = agentDisplayName(agent, t)
   const isOrganizationAdmin = useIsOrganizationAdmin()
+  const sections = useSectionFeatures()
+  const canSetUpEmail = sections.enabled('admin') && sections.enabled('comms')
   const place: TriggerPlace = { channelId, dashboardId, ownConversation, threadId }
   const reader = triggerReaderOf(agent, isOrganizationAdmin, place)
   const listsAgentTriggers = reader !== null
@@ -268,7 +271,8 @@ export const AgentTriggerPanel = ({
   // one), so nothing offers to ask it for a schedule or to add one by hand.
   const canAskAgent = !dashboardId && !agent.systemSlug
   // By hand is an admin's, or a person's own Email received on their Personal Assistant.
-  const canAddByHand = canAskAgent && (isOrganizationAdmin || agent.agentKind === 'personal_assistant')
+  const canAddByHand = canAskAgent && sections.enabled('admin')
+    && (isOrganizationAdmin || (agent.agentKind === 'personal_assistant' && canSetUpEmail))
   const home = privateAgentHomeChannelId(agent)
   const askAgent = () => {
     setActionError(null)
@@ -297,7 +301,7 @@ export const AgentTriggerPanel = ({
             {/* In its own conversation the agent is already one tab away. */}
             {canAskAgent && channelId ? (
               <p className="text-sm text-[color:var(--tx2)]" data-testid="agent-trigger-ask-here">
-                {agent.agentKind === 'personal_assistant'
+                {agent.agentKind === 'personal_assistant' && canSetUpEmail
                   ? t('triggers.askHerePersonal', { name: displayName, type: emailText('emailReceived.label') })
                   : t('triggers.askHere', { name: displayName })}
               </p>

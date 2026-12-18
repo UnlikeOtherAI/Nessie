@@ -98,12 +98,19 @@ func eligibility() {
 
   let builtIn = agent.setting("systemManaged", .flag(true))
   func access(_ value: ChatValue, admin: Bool = false, own: Bool = true) -> ConversationTriggerAccess {
-    ConversationTriggerAccess(agent: value, admin: admin, own: own, dashboard: false)
+    ConversationTriggerAccess(agent: value, admin: admin, own: own, dashboard: false, session: .null)
   }
   precondition(access(agent, admin: true).reader == .manager)
   precondition(access(builtIn, admin: true).reader == nil && access(builtIn, admin: true).sources)
   precondition(access(builtIn).reader == .dmPerson && access(builtIn).sources)
   precondition(access(personal).reader == .personal && access(personal).emailSetup)
+  for context in [ChatValue.object(["standing": .string("guest")]),
+                  .object(["allowedSections": .array([.string("admin")])]),
+                  .object(["allowedSections": .array([.string("comms")])])] {
+    let limited = ConversationTriggerAccess(agent: personal, admin: false, own: true, dashboard: false,
+      session: .object(["context": context]))
+    precondition(limited.reader == .personal && limited.sources && !limited.emailSetup)
+  }
   precondition(access(personal).opensPage(.object(["watchState": .string("arrived")])))
   precondition(access(personal).opensPage(.object(["type": .string("event"),
     "config": .object(["events": .array([.string("comms.email.received")])])])))

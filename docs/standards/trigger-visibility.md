@@ -234,6 +234,12 @@ home all qualify; the Personal Assistant keeps its own arm. Each type keeps its
 own read rule on top: a ticket trigger needs its board to be editable by them
 now (`canEditTicketTriggerBoard`), and a mailbox rule needs its mailbox rule.
 
+When the selected team has closed Admin to a person, including a project
+guest, the section hook admits only their own signed-in session on the five
+DM reads. Their DM and Personal Assistant rules still apply. The exception
+never grants access to trigger management, repository feedback or delivery
+evidence. Setting up email from a conversation also requires Communications.
+
 The agent's Triggers tab, its Done list, its activity and the trigger's own
 page (`GET /api/v1/workflows/triggers/:triggerId` and its history) all admit
 through that function, so the tab and the page agree row by row. It never

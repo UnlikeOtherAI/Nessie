@@ -48,7 +48,6 @@ const EXACT_TEST_OWNER = {
   'cors-origin': 'foundation',
   'external-organization': 'foundation',
   'guest-api-access': 'foundation',
-  'guest-reach-crawl-db': 'foundation',
   'guest-roster-db': 'foundation',
   'homepage-region': 'foundation',
   'identity-display': 'foundation',
@@ -148,6 +147,7 @@ const EXACT_TEST_OWNER = {
   'zip-preview': 'knowledge',
 
   // work-boards
+  'guest-reach-crawl-db': 'work-boards',
   'guest-reach-db': 'work-boards',
   'guest-setup-db': 'work-boards',
   'internal-events-contracts-migration': 'work-boards',
@@ -668,6 +668,7 @@ export const API_COMPONENTS = [
     ],
     sharedTriggerPaths: [
       'api/src/services/approvals.ts',
+      'api/src/services/request-admission.ts',
     ],
     docsFixtures: [],
   },
