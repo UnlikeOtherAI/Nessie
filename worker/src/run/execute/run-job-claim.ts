@@ -1,4 +1,4 @@
-import { markDeepWaterHandoffRecoveryNeeded, type DeepWaterHandoffRunLocator } from '@nessie/runtime'
+import type { DeepWaterHandoffRunLocator } from '@nessie/runtime'
 import {
   PersonalInferenceRunSnapshotSchema,
   parseAgentId,
@@ -61,12 +61,7 @@ export const claimAndStartRunJob = async (
     return null
   }
   if (!claim.claimed) {
-    if (input.handoffLocator) {
-      await markDeepWaterHandoffRecoveryNeeded(deps.prisma, {
-        ...input.handoffLocator,
-        runId: input.handoffLocator.runId,
-      })
-    }
+    // Only the winner can decide whether a DeepWater handoff needs recovery.
     // Ack, never nack: the run is terminal, or a live executor holds it and
     // is doing the work. Re-delivering the job would only race that executor.
     console.log(

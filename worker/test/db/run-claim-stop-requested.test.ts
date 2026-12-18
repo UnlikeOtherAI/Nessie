@@ -58,19 +58,26 @@ const runState = async (harnessed: Harness, runId: string) =>
     where: { id: runId }, select: { status: true, executorToken: true },
   })
 
+type Seed = Awaited<ReturnType<Harness['harnessModule']['seedRun']>> & { agentId: string }
+
 const withSeededRun = async (
   label: string,
   state: string,
-  check: (harnessed: Harness, seeded: { runId: string; taskId: string; threadId: string },
+  check: (harnessed: Harness, seeded: Seed,
     updates: string[]) => Promise<void>,
   values: unknown[] = [],
   /** Runs before the job, and answers with what happens once the run is claimed and announced. */
-  arrange?: (harnessed: Harness, seeded: { agentId: string; runId: string }) => Promise<() => Promise<void>>,
+  arrange?: (harnessed: Harness, seeded: Seed) => Promise<() => Promise<void>>,
+  options: {
+    reject?: 'run.updated' | 'task.updated' | 'stream.done'
+    during?: (harnessed: Harness, seeded: Seed, execute: () => Promise<void>) => Promise<void>
+  } = {},
 ): Promise<void> => {
   const harnessed = await useHarness()
   const { pipeline } = harnessed
   const scope = await harnessed.harnessModule.seedScope(pipeline.prisma, label)
-  const seeded = await harnessed.harnessModule.seedRun(pipeline.prisma, scope, 'Please do the thing.')
+  const seeded = { ...await harnessed.harnessModule.seedRun(pipeline.prisma, scope, 'Please do the thing.'),
+    agentId: scope.agentId }
   try {
     // Direct execution bypasses enqueueRunExecution. Verify the seeded human
     // start and write its admission receipt before simulating the race.
@@ -78,22 +85,35 @@ const withSeededRun = async (
     await assertRunAdmission(pipeline.prisma, seeded.payload)
     assert.ok(await runHasCurrentStartOccurrence(pipeline.prisma, seeded.runId))
     await pipeline.pool.query(`UPDATE runs SET ${state} WHERE id = $1::uuid`, [seeded.runId, ...values])
-    const onStart = await arrange?.(harnessed, { agentId: scope.agentId, runId: seeded.runId })
+    const onStart = await arrange?.(harnessed, seeded)
+    let rejected = 0
+    const reject = (event: unknown) => {
+      if (options.reject && options.reject === event) {
+        rejected++
+        throw new Error('deliberate terminal notification failure')
+      }
+    }
     const updates: string[] = []
     const realtimeTransport = new Proxy(pipeline.deps.realtimeTransport, { get: (target, key) => {
       const value: unknown = Reflect.get(target, key)
       if (typeof value !== 'function') return value
       if (key === 'publishWs') return (scopes: unknown, event: { event: string }, ...rest: unknown[]) => {
         updates.push(event.event)
+        reject(event.event)
         return Reflect.apply(value, target, [scopes, event, ...rest])
       }
       return key !== 'publishSse' ? value.bind(target) : async (...args: unknown[]) => {
         if (args[1] === 'stream.start') await onStart?.()
+        reject(args[1])
         return Reflect.apply(value, target, args)
       }
     } })
     const before = requests(harnessed)
-    await harnessed.runJob.executeRunJob({ ...pipeline.deps, realtimeTransport }, seeded.payload, { attempt: 1, maxAttempts: 3 })
+    const execute = () => harnessed.runJob.executeRunJob({ ...pipeline.deps, realtimeTransport }, seeded.payload,
+      { attempt: options.reject ? 3 : 1, maxAttempts: 3 })
+    if (options.during) await options.during(harnessed, seeded, execute)
+    else await execute()
+    if (options.reject) assert.equal(rejected, 1, 'attempted exactly one rejected publication')
     assert.equal(requests(harnessed), before, 'the model was never asked')
     await check(harnessed, seeded, updates)
   } finally {
@@ -140,7 +160,7 @@ const addWake = async ({ pipeline: { prisma } }: Harness, { agentId, runId }: { 
   const delivery = await prisma.agentTriggerDelivery.create({ data: { triggerId: trigger.id, source: 'mailbox.events',
     dedupeKey: `event:${trigger.id}:wake`, status: 'delivered', launchRevision: trigger.launchRevision, payload: {} } })
   await prisma.run.update({ where: { id: runId }, data: { drainedTriggerDeliveryIds: { push: delivery.id } } })
-  return { id: delivery.id, pause: async () => {
+  return { id: delivery.id, triggerId: trigger.id, pause: async () => {
     await prisma.agentTrigger.update({ where: { id: trigger.id }, data: { enabled: false, status: 'paused' } })
   } }
 }
@@ -196,7 +216,7 @@ for (const race of ['takeover', 'completion', 'stop'] as const) {
   runDatabaseTest(`paused trigger after claim, racing ${race}`, async () => {
     let deliveryId = ''
     let winner: string | null = null
-    await withSeededRun('claim-race', 'started_at = NULL', async (h, { runId, taskId }, updates) => {
+    await withSeededRun('claim-race', 'started_at = NULL', async (h, { runId, taskId, threadId }, updates) => {
       const { prisma } = h.pipeline
       assert.ok(winner, 'the race happened after claim')
       const status = race === 'stop' ? 'cancelled' : race === 'completion' ? 'completed' : 'running'
@@ -205,6 +225,8 @@ for (const race of ['takeover', 'completion', 'stop'] as const) {
       const task = await prisma.task.findUniqueOrThrow({ where: { id: taskId } })
       assert.equal(task.status, race === 'stop' ? 'cancelled' : 'inbox')
       assert.deepEqual(updates, race === 'stop' ? ['run.updated', 'task.updated'] : [])
+      assert.equal(await prisma.threadStreamEvent.count({ where: { threadId,
+        eventName: 'stream.done' } }), race === 'stop' ? 1 : 0)
       if (race !== 'stop') {
         assert.equal(await prisma.runToolEffect.count({ where: { runId } }), 1)
         assert.equal(await prisma.taskEvent.count({ where: { taskId, eventType: { in: ['run.stages', 'run.timing'] } } }), 0)
@@ -265,6 +287,164 @@ runDatabaseTest('an external turn losing admission after claim uses its own toke
       assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: taskId } })).status, held ? 'cancelled' : 'inbox')
       assert.equal(await stopNotices(h, context.run.threadId), 0, 'loss of email admission is not a person pressing Stop')
     })
+  }
+})
+
+for (const reject of ['run.updated', 'task.updated', 'stream.done'] as const) {
+  runDatabaseTest(`post-claim pause survives a rejected ${reject} on the final attempt`, async () => {
+    let winner: string | null = null
+    let deliveryId = ''
+    await withSeededRun('pause-notify', 'started_at = NULL', async (h, seeded, updates) => {
+      const { runId, taskId, threadId, agentId } = seeded
+      const { prisma } = h.pipeline
+      assert.ok(winner)
+      assert.deepEqual(await runState(h, runId), { status: 'cancelled', executorToken: winner })
+      assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: taskId } })).status, 'cancelled')
+      assert.equal((await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: deliveryId } })).status, 'skipped')
+      assert.deepEqual(updates, ['run.updated', 'task.updated'])
+      assert.equal(await prisma.taskEvent.count({ where: { taskId, eventType: 'run.failed' } }), 0)
+      assert.equal(await prisma.taskEvent.count({ where: { taskId, eventType: 'run.timing',
+        payload: { path: ['outcome'], equals: 'cancelled' } } }), 1)
+      const done = await prisma.threadStreamEvent.findMany({ where: { threadId, eventName: 'stream.done' } })
+      assert.deepEqual(done.map(row => row.data), reject === 'stream.done' ? [] : [{ agentId, runId }])
+      assert.equal(await prisma.message.count({ where: { threadId, role: 'assistant' } }), 0)
+      assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `push:reply:${runId}` } }), 0)
+    }, [], async (h, seeded) => {
+      const wake = await addWake(h, seeded)
+      deliveryId = wake.id
+      return async () => {
+        winner = (await runState(h, seeded.runId)).executorToken
+        await wake.pause()
+      }
+    }, { reject })
+  })
+}
+
+for (const race of ['pending', 'recovery', 'takeover', 'stop'] as const) {
+  runDatabaseTest(`trigger pauses while scheduled checklist waits on its run lock: ${race}`, async () => {
+    const { whileItWaits } = await import('../../../packages/team-admin/test/agent-source-conversation-fixture.js')
+    const { acquireAgentTodoRunLock } = await import('../../../packages/team-admin/src/agent-todo-lock.js')
+    let triggerId = ''
+    let deliveryId = ''
+    let winner: string | null = null
+    await withSeededRun('checklist-pause', 'started_at = NULL', async (h, { runId, taskId, threadId, agentId }, updates) => {
+      const { prisma } = h.pipeline
+      assert.ok(winner, 'the checklist waited after stream.start')
+      const lost = race === 'takeover'
+      assert.deepEqual(await runState(h, runId), { status: lost ? 'running' : 'cancelled', executorToken: winner })
+      assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: taskId } })).status, lost ? 'inbox' : 'cancelled')
+      const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: deliveryId } })
+      assert.equal(delivery.status, race === 'pending' ? 'skipped' : 'delivered')
+      if (race === 'pending') assert.equal(delivery.errorMessage, 'trigger_paused')
+      assert.equal(await prisma.agentTodo.count({ where: { agentId } }), 0)
+      assert.equal(await prisma.message.count({ where: { threadId, role: 'assistant' } }), 0)
+      assert.deepEqual(updates, lost ? [] : ['run.updated', 'task.updated'])
+      const done = await prisma.threadStreamEvent.findMany({ where: { threadId, eventName: 'stream.done' } })
+      assert.deepEqual(done.map(row => row.data), lost ? [] : [{ runId, agentId }])
+    }, [], async (h, seeded) => {
+      const { prisma } = h.pipeline
+      const { agentId, messageId, runId } = seeded
+      const wake = await addWake(h, seeded)
+      triggerId = wake.triggerId
+      deliveryId = wake.id
+      const { organizationId, teamId } = await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })
+      assert.ok(teamId)
+      const template = await prisma.agentTodoTemplate.create({ data: {
+        agentId, teamId, organizationId, name: 'Read agenda', authorType: 'user', status: 'active',
+        steps: [{ key: 'read', title: 'Read', instructions: 'Read the agenda.' }],
+      } })
+      await prisma.message.update({ where: { id: messageId }, data: {
+        metadata: { todoScheduledKickoff: { todoTemplates: [{ templateId: template.id, triggerId }] } },
+      } })
+      if (race === 'recovery') {
+        const { initialGoalBudget } = await import('@nessie/team-admin')
+        await prisma.run.update({ where: { id: runId }, data: { goalBudgetRootRunId: runId,
+          status: 'running', executorToken: randomUUID(), executorHeartbeatAt: new Date(0), goalBudgetState: initialGoalBudget() } })
+      }
+      return async () => { winner = (await runState(h, runId)).executorToken }
+    }, { during: async ({ pipeline: { prisma } }, { runId }, execute) => {
+      await whileItWaits(prisma, async tx => {
+        assert.ok(winner)
+        await tx.agentTrigger.update({ where: { id: triggerId }, data: { enabled: false, status: 'paused' } })
+        if (race === 'takeover') {
+          const { claimRunExecution } = await import('@nessie/db')
+          await tx.run.update({ where: { id: runId }, data: { executorHeartbeatAt: new Date(0) } })
+          winner = randomUUID()
+          assert.ok((await claimRunExecution(tx, runId, winner)).claimed)
+        }
+        if (race === 'stop') await tx.run.update({ where: { id: runId }, data: { cancelRequestedAt: new Date() } })
+      }, tx => acquireAgentTodoRunLock(tx, runId), execute)
+    } })
+  })
+}
+
+for (const race of ['cancelled', 'completed', 'takeover'] as const) {
+  runDatabaseTest(`an exception at stream start cannot fail a ${race} run`, async () => {
+    let winner: string | null = null
+    await withSeededRun('late-failure', 'started_at = NULL', async (h, { runId, taskId, threadId }, updates) => {
+      const { prisma } = h.pipeline
+      assert.ok(winner)
+      assert.deepEqual(await runState(h, runId), { executorToken: winner, status: race === 'takeover' ? 'running' : race })
+      const task = await prisma.task.findUniqueOrThrow({ where: { id: taskId } })
+      assert.equal(task.status, race === 'takeover' ? 'in_progress' : race === 'completed' ? 'done' : 'cancelled')
+      assert.equal(await prisma.runToolEffect.count({ where: { runId } }), 1)
+      assert.equal(await prisma.taskEvent.count({ where: { taskId, eventType: { in: ['run.failed', 'run.timing'] } } }), 0)
+      assert.equal(await prisma.threadStreamEvent.count({ where: { threadId, eventName: 'stream.done' } }), 0)
+      assert.equal(await prisma.message.count({ where: { threadId, role: 'assistant' } }), 0)
+      assert.deepEqual(updates, [])
+    }, [], async ({ pipeline: { prisma } }, { runId, taskId }) => async () => {
+      await prisma.$transaction(async tx => {
+        const current = await tx.run.findUniqueOrThrow({ where: { id: runId } })
+        winner = current.executorToken
+        if (race === 'takeover') {
+          const { claimRunExecution } = await import('@nessie/db')
+          await tx.run.update({ where: { id: runId }, data: { executorHeartbeatAt: new Date(0) } })
+          winner = randomUUID()
+          assert.ok((await claimRunExecution(tx, runId, winner)).claimed)
+        } else {
+          await tx.run.update({ where: { id: runId }, data: { status: race, finishedAt: new Date() } })
+        }
+        await tx.task.update({ where: { id: taskId }, data: {
+          status: race === 'takeover' ? 'in_progress' : race === 'completed' ? 'done' : 'cancelled',
+        } })
+        await tx.runToolEffect.create({ data: { runId, toolCallId: 'winner', toolName: 'test', state: 'dispatched' } })
+      })
+      throw new Error('deliberate late failure after a competing disposition')
+    })
+  })
+}
+
+runDatabaseTest('ordinary refusal leaves a current wake and a synthetic start unlocked', async () => {
+  const h = await useHarness()
+  const { prisma, pool } = h.pipeline
+  const scope = await h.harnessModule.seedScope(prisma, 'ordinary-refusal')
+  const seeded = await h.harnessModule.seedRun(prisma, scope, 'Review the agenda.')
+  const { runId, taskId } = seeded
+  try {
+    const { assertRunAdmission } = await import('@nessie/db')
+    const { cancelUnexecutedRun } = await import('../../src/run/execute/lifecycle.js')
+    await assertRunAdmission(prisma, seeded.payload)
+    const wake = await addWake(h, { agentId: scope.agentId, runId })
+    const { triggerDeliveryId } = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+    assert.ok(triggerDeliveryId)
+    let checked = false
+    const db = prisma.$extends({ query: { run: { async update({ args, query }) {
+      if (args.data.status === 'cancelled') {
+        // At the terminal write the cancelling connection still holds all
+        // transaction locks. A mailbox retirement must be free to lock either delivery.
+        const rows = await prisma.$queryRaw<{ id: string }[]>`
+          SELECT id FROM agent_trigger_deliveries WHERE id IN (${wake.id}::uuid, ${triggerDeliveryId}::uuid)
+          FOR NO KEY UPDATE NOWAIT`
+        assert.equal(rows.length, 2)
+        checked = true
+      }
+      return query(args)
+    } } } }) as unknown as typeof prisma
+    assert.equal(await cancelUnexecutedRun(db, { runId, taskId }, null), true)
+    assert.ok(checked)
+    assert.equal((await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: wake.id } })).status, 'delivered')
+  } finally {
+    await h.harnessModule.cleanupScope(prisma, pool, scope, [runId])
   }
 })
 

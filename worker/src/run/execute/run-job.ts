@@ -11,6 +11,8 @@ import { lockPresencePublication, presenceSourceFor } from './shared-presence-au
 import { admitContextAgentCore } from './agent-core-admission.js'
 import { admitRunSkills } from './run-skill-admission.js'
 import { admitRunFunding } from './run-funding-admission.js'
+import { observeRunBudget } from './budget-alert.js'
+import { admitOrganisationModelWindow } from './organisation-model.js'
 import { executeClaimedRun } from './claimed-run-execution.js'
 import { admitReplyCheckpoint } from './reply-checkpoint-admission.js'
 import { completeModelReplacementProbe } from './model-replacement-probe.js'
@@ -41,7 +43,7 @@ import { loadCrashCheckpoint } from './crash-checkpoint.js'
 import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
 import { revalidateChannelPolicyRun } from './channel-policy-admission.js'
 import { persistCurrentRunBasis } from './agent-message.js'
-import { admitRunJob, cancelRunBeforeExecution, resolveRunJobPlacement } from './run-job-admission.js'
+import { admitRunJob, resolveRunJobPlacement } from './run-job-admission.js'
 import { claimAndStartRunJob } from './run-job-claim.js'
 import { answerOutsideAgentHours } from './agent-hours-answer.js'
 import { createRunJobState, finishRunJob, settleRunJobError } from './run-job-dispositions.js'
@@ -122,7 +124,7 @@ const runJobUnderFence = async (
   const { invocations } = stageClock
   if (admitted.outsideHours) {
     const current = await runHasCurrentStartOccurrence(deps.prisma, context.run.id)
-    if (await admitted.cancel() && current) {
+    if ((await admitted.cancel())?.unstoppedPending && current) {
       await resolveRunJobPlacement(deps, payload, admitted)
       await answerOutsideAgentHours(deps, context, message, admitted.outsideHours)
     }
@@ -139,6 +141,7 @@ const runJobUnderFence = async (
     payload.actorContext,
   )
 
+  let claimedUnstarted = false
   try {
     // Trigger and classifier input may be outside the recent transcript. Admit
     // both before checking the policy author's current right to read the prompt.
@@ -187,10 +190,12 @@ const runJobUnderFence = async (
     const { subscriptionBinding } = funding
     const claim = await claimAndStartRunJob(deps, payload, context, state, { handoffLocator, message })
     if (!claim) return
-    if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) {
-      const cancelled = await cancelRunBeforeExecution(deps, context, { claimedUnstarted: claim.priorStatus === 'pending' })
-      if (cancelled) state.terminalOutcome = 'cancelled'
-      return
+    claimedUnstarted = claim.priorStatus === 'pending'
+    if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) throw new IndependentRunAdmissionError()
+    // Only the winner may send budget alerts or ask Ledger for model limits.
+    if (funding.organizationPays) {
+      await observeRunBudget(deps, context, payload)
+      await admitOrganisationModelWindow(deps, payload, context)
     }
     if (context.ticketQuestionWorkId) request = messageRequest(message.content)
     await admitRunSkills(deps.prisma, context)
@@ -198,7 +203,7 @@ const runJobUnderFence = async (
     if (await completeModelReplacementProbe(executionDeps, payload, context, {
       metadata: message.metadata, subscription: subscriptionBinding, thinkingRecorder, invocations,
       ...(options.signal ? { signal: options.signal } : {}),
-      onPlan: (plan) => { state.planContext = plan },
+      onPlan: (plan) => { claimedUnstarted = false; state.planContext = plan },
     })) {
       state.terminalOutcome = 'completed'
       return
@@ -210,6 +215,7 @@ const runJobUnderFence = async (
       metadata: message.metadata,
       request,
     }, { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })
+    claimedUnstarted = false
     // Only a reclaimed running turn restores its own crash snapshot or working view.
     const resumeState = claim.priorStatus === 'running'
       ? await loadCrashCheckpoint(deps.prisma, context.run.id, deps.atRestEncryptionKeyRing)
@@ -275,7 +281,9 @@ const runJobUnderFence = async (
       return
     }
     if (caughtError instanceof IndependentRunAdmissionError) {
-      if (await admitted.cancel()) state.terminalOutcome = 'cancelled'
+      // A scheduled checklist can lose admission while waiting for its lock.
+      const cancellation = claimedUnstarted ? { claimedUnstarted } : {}
+      if (await admitted.cancel(cancellation, state.streamStarted)) state.terminalOutcome = 'cancelled'
       return
     }
     await settleRunJobError(deps, payload, context, state, {

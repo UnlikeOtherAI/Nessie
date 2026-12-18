@@ -20,7 +20,7 @@ export type CancellationOptions = {
  */
 const claimSilentRun = async (
   tx: Prisma.TransactionClient, runId: string, previousToken: string | null,
-): Promise<{ token: string; discardWakes: false } | null> => {
+): Promise<{ token: string; discardWakes: false; stopped: boolean } | null> => {
   const [run] = await tx.$queryRaw<Array<{ snapshot: unknown }>>(Prisma.sql`
     SELECT personal_inference_snapshot AS snapshot FROM runs
     WHERE id = ${runId}::uuid AND status = 'running' AND ${runClaimableSql('runs')}
@@ -32,14 +32,14 @@ const claimSilentRun = async (
     cancelRequested: 'admit',
     personalInferenceSnapshot: run.snapshot === null ? null : PersonalInferenceRunSnapshotSchema.parse(run.snapshot),
   })
-  return claim.claimed ? { token, discardWakes: false } : null
+  return claim.claimed ? { token, discardWakes: false, stopped: claim.cancelRequested } : null
 }
 
-/** Hold the eligible run through cancellation, even if it has no stale deliveries. */
-export const lockRunForCancellation = async (
+/** Hold the eligible run through terminalization, even if it has no stale deliveries. */
+export const lockRunForExit = async (
   tx: Prisma.TransactionClient, runId: string, token: string | null,
   { claimedUnstarted, recoverFromToken, refusedWake }: CancellationOptions,
-): Promise<{ token: string | null; discardWakes: boolean } | null> => {
+): Promise<{ token: string | null; discardWakes: boolean; stopped: boolean } | null> => {
   if (token === null && recoverFromToken !== undefined) return claimSilentRun(tx, runId, recoverFromToken)
   // Health changes lock the trigger before runs, as resume and retirement do.
   // No delivery, trigger state or alert is written until we also own the run.
@@ -54,13 +54,13 @@ export const lockRunForCancellation = async (
     FROM runs WHERE id = ${runId}::uuid AND ${eligible} FOR NO KEY UPDATE`)
   if (!run) return null
   const discardWakes = !run.stopped && (token === null || claimedUnstarted === true)
-  if (discardWakes) {
+  if (discardWakes && refusedWake) {
     // A refusal may update one delivery or a folded batch before the generic
     // stale-wake update. Lock both sets together in the same order as resume.
     await tx.$queryRaw`SELECT d.id FROM agent_trigger_deliveries d
       JOIN runs r ON r.id = ${runId}::uuid
-      WHERE d.id = ANY(${refusedWake?.deliveryIds ?? []}::uuid[] || r.drained_trigger_delivery_ids || ARRAY[r.trigger_delivery_id])
+      WHERE d.id = ANY(${refusedWake.deliveryIds}::uuid[] || r.drained_trigger_delivery_ids || ARRAY[r.trigger_delivery_id])
       ORDER BY d.id FOR NO KEY UPDATE OF d`
   }
-  return { token, discardWakes }
+  return { token, discardWakes, stopped: run.stopped }
 }

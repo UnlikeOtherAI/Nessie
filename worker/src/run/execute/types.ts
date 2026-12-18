@@ -122,6 +122,8 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  /** Only a running run seen at pickup can be recovered on a pre-claim failure. */
+  recoverFromToken?: string | null
   conversationReturn?: import('../delegation/conversation-return.js').PendingConversationReturn
   voiceHandoff?: boolean
   authorizePresencePost?: (tx: import('@prisma/client').Prisma.TransactionClient) => Promise<void>

@@ -1,6 +1,7 @@
 import { returnAssignmentId } from '../delegation/return-eligibility.js'
 import { QueueRetryAfterError } from '@nessie/runtime'
-import { runHasCurrentStartOccurrence } from '@nessie/db'
+import { runClaimableSql, runHasCurrentStartOccurrence } from '@nessie/db'
+import { Prisma } from '@prisma/client'
 import { revalidateClaimedTicketQuestions } from './ticket-question-kickoff.js'
 import { finishWithdrawnQuestionRun } from './ticket-question-claim.js'
 import { kickoffMetadata } from '../../control/ticket-work-run.js'
@@ -11,12 +12,11 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { resolveDeepWaterHandoffMarker, type DeepWaterHandoffMarker } from '../deepwater-handoff-metadata.js'
 import type { QueueAttempt } from '../tool-execution-errors.js'
 import { admitDelegationRun, failDelegationSetup } from '../delegation/admission.js'
-import { cancelUnexecutedRun, loadRunContext } from './lifecycle.js'
+import { cancelUnexecutedRun, commitRunExit, loadRunContext } from './lifecycle.js'
 import type { CancellationOptions } from './cancellation-claim.js'
-import { publishRunUpdated, publishTaskUpdated } from './realtime.js'
+import { publishTerminalStatus } from './terminal-publication.js'
 import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from './reply-placement.js'
 import { earlierThreadRoot, readOneOnOnePlan } from './one-on-one-plan.js'
-import { buildScopes } from './scopes.js'
 import {
   assertPersonalAssistantPresenceRunPlacement,
   PersonalAssistantPresencePlacementError,
@@ -35,18 +35,13 @@ export const cancelRunBeforeExecution = async (
   deps: ExecutionDependencies,
   context: RunContext,
   options: CancellationOptions = {},
-): Promise<boolean> => {
-  const cancelled = await cancelUnexecutedRun(deps.prisma, { runId: context.run.id, taskId: context.task.id, ...options },
-    deps.realtimeTransport)
-  if (!cancelled) return false
-  await publishRunUpdated(deps.realtimeTransport, context, 'cancelled')
-  await publishTaskUpdated(
-    deps.realtimeTransport,
-    buildScopes(context),
-    context.task.id,
-    'cancelled',
-  )
-  return true
+  streamStarted = false,
+) => {
+  const result = await commitRunExit(deps.prisma, {
+    kind: 'refusal', runId: context.run.id, taskId: context.task.id, ...options,
+  }, deps.realtimeTransport)
+  if (result) await publishTerminalStatus(deps, context, 'cancelled', streamStarted)
+  return result
 }
 
 const loadTriggerMessage = (deps: ExecutionDependencies, messageId: string) =>
@@ -79,7 +74,8 @@ export type AdmittedRunJob = {
   context: RunContext
   message: RunJobTriggerMessage
   /** Keep the recovery decision tied to what this job observed at pickup. */
-  cancel: () => Promise<boolean>
+  cancel: (options?: Pick<CancellationOptions, 'claimedUnstarted'>, streamStarted?: boolean) =>
+    ReturnType<typeof cancelRunBeforeExecution>
   /** Set when the member's agent hours are closed: the run answers with one line and stops. */
   outsideHours?: Extract<MemberRulesDecision, { kind: 'outside_hours' }>
 }
@@ -108,6 +104,14 @@ export const admitRunJob = async (
     console.log(`[worker] Skipping already-${existingRun.status} run ${payload.runId}`)
     return null
   }
+  // Avoid authority, funding and handoff work entirely on a live duplicate.
+  // This is an optimization only. Each terminal write rechecks under lock.
+  if (existingRun.status === 'running') {
+    const [silent] = await deps.prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
+      SELECT id FROM runs WHERE id = ${payload.runId}::uuid AND status = 'running'
+        AND executor_token IS NOT DISTINCT FROM ${existingRun.executorToken}::uuid AND ${runClaimableSql('runs')}`)
+    if (!silent) return null
+  } else if (existingRun.status !== 'pending') return null
   const recovery = existingRun.status === 'running' ? { recoverFromToken: existingRun.executorToken } : {}
   await assertHumanRunScope(deps.prisma, payload.runId, payload.actorContext)
   if (!await runHasCurrentStartOccurrence(deps.prisma, payload.runId)) {
@@ -129,7 +133,9 @@ export const admitRunJob = async (
   if (!context) {
     return null
   }
-  const cancel = (options: CancellationOptions = {}) => cancelRunBeforeExecution(deps, context, { ...recovery, ...options })
+  Object.assign(context, recovery)
+  const cancel = (options: CancellationOptions = {}, streamStarted = false) =>
+    cancelRunBeforeExecution(deps, context, { ...recovery, ...options }, streamStarted)
   if (existingRun?.status === 'pending' && existingRun.ticketWorkId && existingRun.triggerMessageId === payload.messageId) {
     const result = await deps.prisma.$transaction(tx => revalidateClaimedTicketQuestions(tx, { runId: context.run.id,
       agentId: context.agent.id, threadId: context.run.threadId,

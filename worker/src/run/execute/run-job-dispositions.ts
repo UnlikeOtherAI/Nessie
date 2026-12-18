@@ -82,7 +82,7 @@ export const settleRunJobError = async (
   },
 ): Promise<void> => {
   try {
-    await handleRunFailurePath(deps, payload, context, {
+    state.terminalOutcome = await handleRunFailurePath(deps, payload, context, {
       caughtError: input.caughtError,
       deepWaterHandoffGuard: state.deepWaterHandoffGuard,
       documentStream: input.documentStream,

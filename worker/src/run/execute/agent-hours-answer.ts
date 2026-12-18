@@ -4,6 +4,7 @@ import { createAgentMessage } from './agent-message.js'
 import { applyRunReplyBookkeeping } from './lifecycle.js'
 import type { MemberRulesDecision } from './member-rules-admission.js'
 import { publishMessageCreated } from './realtime.js'
+import { publishAfterCommit } from './terminal-publication.js'
 import type { RunJobTriggerMessage } from './run-job-admission.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -31,8 +32,8 @@ export const answerOutsideAgentHours = async (
       ...(context.replyRootMessageId ? { rootMessageId: context.replyRootMessageId } : {}),
     })
     const reply = await applyRunReplyBookkeeping(deps.prisma, context, posted.createdAt)
-    await publishMessageCreated(deps.realtimeTransport, context, {
+    await publishAfterCommit(context.run.id, () => publishMessageCreated(deps.realtimeTransport, context, {
       content: posted.content, messageId: posted.id, role: posted.role, ...(reply ? { reply } : {}),
-    })
+    }))
   }
 }
