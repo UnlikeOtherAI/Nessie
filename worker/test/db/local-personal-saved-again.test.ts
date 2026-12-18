@@ -109,7 +109,8 @@ const told = async (t: Test, at: Place) => {
     context.runContext!, { actorContext: context.actorContext, interactive: true, messageId: at.message.id } as never, 'unrelated',
     { kind: 'local', organizationId: f.org.id, userId: f.user.id })
   await markRecallsInjected(recalled.memories.flatMap(memory => memory.recallId ? [memory.recallId] : []), at.run.id, pool)
-  return (recalled.selected?.preferences ?? []).map(entry => entry.content)
+  const shown = new Map(recalled.memories.map(memory => [memory.id, memory.content]))
+  return (recalled.selected?.preferences ?? []).map(entry => shown.get(entry.id))
 }
 
 const kept = async ({ f, prisma }: Test) => (await prisma.thought.findMany({

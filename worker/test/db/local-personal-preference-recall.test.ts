@@ -11,6 +11,7 @@ import { prepareLocalFixtureActor } from '../../test-harness/local-human-authori
 import { estimateMessagesTokens } from '../../src/run/context-management.js'
 import { buildMemoryContext, retrieveRunRecall } from '../../src/run/execute/memory.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { MAX_STATED_PREFERENCES } from '../../src/run/execute/personal-preference-recall.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -176,20 +177,23 @@ dbTest('local correction/forget retires old recall aliases and source revocation
   assert.deepEqual((await turn(f, prisma, pool)).told, [])
 }))
 
-dbTest('the five newest are told, each within the existing 220-character line', () => fixture(async (f, prisma, pool) => {
+dbTest('the newest are told, as many as the memory block holds, each within the existing 220-character line', () => fixture(async (f, prisma, pool) => {
   const ids: string[] = []
-  for (let index = 0; index < 7; index++) {
+  for (let index = 0; index < MAX_STATED_PREFERENCES + 2; index++) {
     const thought = await f.save(`${index}: ${'uncertainty '.repeat(35)}`)
     await prisma.thought.update({ where: { id: thought.id }, data: { createdAt: new Date(1_000 + index * 1_000) } })
     ids.unshift(thought.id)
   }
   const first = await turn(f, prisma, pool)
-  assert.deepEqual(first.told, ids.slice(0, 5))
-  assert.deepEqual((await turn(f, prisma, pool)).told, ids.slice(0, 5))
+  assert.deepEqual(first.told, ids.slice(0, MAX_STATED_PREFERENCES))
+  assert.deepEqual((await turn(f, prisma, pool)).told, ids.slice(0, MAX_STATED_PREFERENCES))
   const told = buildMemoryContext({ memories: first.memories, selected: first.selected }).text!.split('\n')
     .filter(line => line.startsWith('- '))
-  assert.equal(told.length, 5)
+  assert.equal(told.length, MAX_STATED_PREFERENCES)
   for (const line of told) assert.ok(line.replace(/ \[memory [^\]]+\]$/, '').length <= '- '.length + 220, line)
+  const small = (await turn(f, prisma, pool, { context: { run: { ...f.run, modelContextWindowTokens: 8_192 } as never } })).told
+  assert.ok(small.length > 0 && small.length < 5, `a small model is told ${small.length}`)
+  assert.deepEqual(small, ids.slice(0, small.length))
 }))
 
 dbTest('unknown original authority and suppressed preferences are not told', () => fixture(async (f, prisma, pool) => {

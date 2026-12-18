@@ -2,7 +2,8 @@
   "schema": 1,
   "title": "Agents keep a memory once and replace the ones that changed",
   "changes": [
-    "When you tell an agent something it already knows, in other words or another language, it keeps one memory instead of two. When you change your mind, the new wish replaces the old one.",
-    "If you have to ask again for something an agent had already saved, it counts as your newest wish. When it keeps happening, the agent offers to report it to the Nessie team."
+    "When you tell an agent something it already knows, in other words or another language, it keeps one memory instead of two. When you change your mind, the agent replaces the old wish with the new one.",
+    "An agent now follows up to twelve of your standing wishes in each reply. It was five.",
+    "If a reply goes without something the agent had already saved, say so: it is told to follow it strictly. When it keeps happening, the agent offers to report it to the Nessie team."
   ]
 }
