@@ -10,6 +10,7 @@ import { ChatComposer } from './ChatComposer'
 import { chatMedia, composerDraftKey } from './ConversationDraft'
 import { ChatButton, ChatEmojiPicker, ChatSheet, ChatTextInput, type ConversationPalette, InlineChatMarkdown,
   MessageAttachments } from './ConversationMedia'
+import { ConversationTheme } from './ConversationTheme'
 import { TicketWorkComposer } from './TicketWorkComposer'
 import { ThoughtLog } from './ThoughtLog'
 import type { ConversationActivity } from './conversation-activity'
@@ -269,12 +270,13 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
       onContentSizeChange={() => { if (followLatest.current) scroll.current?.scrollToEnd({ animated: false }) }}>
       {transcript}
     </ScrollView>,
-    composer: canComposeMessage(channel, rootId, parent) ? <TicketWorkComposer key={threadId} api={api}
-      palette={palette}
-      focused={focused} navigate={navigate} threadId={threadId === channel.defaultThreadId ? '' : threadId}>
-      <ChatComposer api={api} draftKey={draftKey} channel={channel} threadId={threadId} rootId={rootId}
-        agents={agents} people={people} palette={palette} refresh={refresh} focused={focused} report={setError} />
-    </TicketWorkComposer> : null,
+    composer: canComposeMessage(channel, rootId, parent) ? <ConversationTheme palette={palette}>
+      <TicketWorkComposer key={threadId} api={api} palette={palette} focused={focused}
+        navigate={navigate} threadId={threadId === channel.defaultThreadId ? '' : threadId}>
+        <ChatComposer api={api} draftKey={draftKey} channel={channel} threadId={threadId} rootId={rootId}
+          agents={agents} people={people} palette={palette} refresh={refresh} focused={focused} report={setError} />
+      </TicketWorkComposer>
+    </ConversationTheme> : null,
   }
   const messageLink = message && commands?.readable ? api.messageLink(channelId, message) : null
   const confirmDelete = () => {

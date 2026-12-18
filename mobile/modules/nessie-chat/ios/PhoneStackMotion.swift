@@ -226,12 +226,14 @@ extension PhoneStackHost {
     let top = actual.last
     // A web screen the person returns to keeps its picture until the page has caught up.
     if let web = top as? WebScreenController, removed.contains(where: { $0 is WebScreenController }) {
+      if let key = web.ledgerKey { paintedRoutes.removeAll { $0 == key } }
       web.hold(until: .any)
     }
     if removed.count == 1, removed[0] is WebScreenController || removed[0] is MenuScreenController {
       if removed[0] is MenuScreenController, top is HomeScreenController {
         keeper.call("__nessieNavigate", ["/channels"])
       } else {
+        if let web = removed[0] as? WebScreenController { pendingBackKey = web.ledgerKey }
         keeper.call("__nessieNativeBack", [])
       }
     } else if removed.count == 1, let chat = removed[0] as? ChatScreenController, let key = chat.ledgerKey {

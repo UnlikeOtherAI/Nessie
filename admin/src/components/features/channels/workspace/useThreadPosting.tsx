@@ -1,0 +1,43 @@
+import { ApiClientError } from '@nessie/client-core'
+import { useTranslation } from 'react-i18next'
+import { useConversation } from '../../../../facades/threads/hooks'
+import { useTicketWorkThreadGate } from '../../../../facades/ticket-work/hooks'
+import { QueryState } from '../../../shared/QueryState'
+import { WorkThreadReadOnlyNotice } from '../../ticket-work/WorkThreadReadOnlyNotice'
+import type { useChannelWorkspaceScope, ChannelWorkspaceScope } from './useChannelWorkspaceScope'
+
+/** A private conversation must match the room before any transcript or reply read.
+ * In a public room, a withheld ticket record still permits a read-only transcript. */
+export function useThreadPosting(route: ReturnType<typeof useChannelWorkspaceScope>, scope?: ChannelWorkspaceScope) {
+  const { t } = useTranslation('channels')
+  const { activeChannel, threadId } = route
+  const check = Boolean(activeChannel && threadId && !scope?.activityOnly
+    && (scope || threadId !== activeChannel.defaultThreadId))
+  const query = useConversation(check ? threadId : undefined)
+  const current = check && !query.isPlaceholderData && !query.isError ? query.data : undefined
+  const record = current?.id === threadId && current?.channel.id === activeChannel?.id ? current : null
+  const privateRoom = activeChannel?.type === 'dm' && !activeChannel.isGroupDm
+  const needsGate = check && Boolean(record?.ticket || (!privateRoom && query.isError))
+  const gate = useTicketWorkThreadGate(threadId, needsGate)
+  const work = needsGate && !gate.isError && !gate.isPlaceholderData ? gate.data : undefined
+  const unavailable = t('userInfo.conversationUnavailable')
+  const waiting = (request: typeof query | typeof gate, mismatch = false) => {
+    const error = request.error
+    const denied = error instanceof ApiClientError && (error.status === 403 || error.status === 404)
+    return <QueryState query={{
+      isError: request.isError && !denied, isLoading: !request.isError && !mismatch, refetch: request.refetch,
+    }} isEmpty={denied || mismatch} emptyLabel={unavailable}
+      errorLabel={unavailable} loadingLabel={t('messageFeed.loading')}>{() => null}</QueryState>
+  }
+  const blocked = check && !record && (privateRoom || current) ? waiting(query, Boolean(current)) : null
+  const checking = check && (needsGate ? work === undefined : !record)
+  const workThread = work ? {
+    messageOutcome: work.messageOutcome,
+    readOnly: !work.viewerCanPost,
+    taskTitle: work.taskTitle,
+    ticketHref: `/projects/${work.projectId}/board?task=${encodeURIComponent(work.taskId)}`,
+  } : null
+  const pending = checking ? waiting(needsGate ? gate : query) : null
+  const replyNotice = workThread?.readOnly ? <WorkThreadReadOnlyNotice {...workThread} /> : pending
+  return { blocked, conversationRecord: record ?? null, pending, replyNotice, workThread }
+}

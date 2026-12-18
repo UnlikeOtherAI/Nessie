@@ -23,8 +23,10 @@ enum ChatComposerSheet: String, Identifiable {
   /// What a ticket's work thread says about writing in it; nil for every other conversation.
   @State private var gate: ChatTicketWorkGate?
 
-  @State private var checkedThread = ""
+  private var scope: [String] { [api.generation, api.owner, thread] }
+  @State private var checked: [String] = []
   @State private var failed = false
+  @State private var denied = false
   @State private var retry = UUID()
 
   private var mayBeWorkThread: Bool { !thread.isEmpty && thread != channel["defaultThreadId"].text }
@@ -33,26 +35,28 @@ enum ChatComposerSheet: String, Identifiable {
     Group {
       if let refusal = ChatPostRefusal.reason(channel: channel, root: root, parent: parent) {
         ChatPostRefusalNotice(refusal: refusal)
+      } else if mayBeWorkThread && checked != scope {
+        NessieSpinner(L("Loading…"))
+      } else if mayBeWorkThread && denied {
+        NessieNotice(L("Conversation unavailable"))
       } else if mayBeWorkThread && failed {
         NessieErrorState(L("Conversation unavailable"), layout: .inline) {
-          checkedThread = ""
+          checked = []
           failed = false
           retry = UUID()
         }
-      } else if mayBeWorkThread && checkedThread != thread {
-        NessieSpinner(L("Loading…"))
-      } else if let gate, !gate.viewerCanPost {
+      } else if mayBeWorkThread, let gate, !gate.viewerCanPost {
         ChatTicketWorkNotice(gate: gate, navigate: navigate)
       } else if root == nil || parent != nil {
         VStack(spacing: 0) {
-          if let gate, gate.notice != nil { ChatTicketWorkNotice(gate: gate, navigate: navigate) }
+          if mayBeWorkThread, let gate, gate.notice != nil { ChatTicketWorkNotice(gate: gate, navigate: navigate) }
           ChatComposerView(
             api: api, channel: channel, thread: thread, root: root, agents: agents, mentions: mentions,
             navigate: navigate, refresh: refresh)
         }
       }
     }
-    .task(id: [api.owner, thread, retry.uuidString, scenePhase == .active ? "active" : "inactive"]) {
+    .task(id: scope + [retry.uuidString, scenePhase == .active ? "active" : "inactive"]) {
       await readGate()
     }
   }
@@ -60,7 +64,8 @@ enum ChatComposerSheet: String, Identifiable {
   /// A visible room can include work whose board the reader cannot edit.
   @MainActor private func readGate() async {
     guard mayBeWorkThread else {
-      checkedThread = thread
+      checked = scope
+      denied = false
       failed = false
       gate = nil
       return
@@ -70,10 +75,16 @@ enum ChatComposerSheet: String, Identifiable {
       let value = try await api.get("/api/v1/tasks/threads/" + thread + "/ticket-work")
       guard !Task.isCancelled, api.isActive else { return }
       gate = ChatTicketWorkGate(value)
-      checkedThread = thread
+      checked = scope
+      denied = false
       failed = value != .null && gate == nil
     } catch {
-      if !Task.isCancelled && api.isActive { failed = true }
+      guard !Task.isCancelled, api.isActive else { return }
+      checked = scope
+      gate = nil
+      let status = (error as? ChatFailure)?.status
+      denied = status == 403 || status == 404
+      failed = !denied
     }
   }
 }

@@ -3,8 +3,7 @@ import SwiftUI
 
 /// What a ticket's work thread says about writing in it, in the words the web uses
 /// (`WorkThreadReadOnlyNotice`). It stands where the message box would when the viewer may not write there,
-/// and above it when a message would wake nobody. Either way it points at the ticket, where a comment reaches
-/// the agent.
+/// and above it when a message would wake nobody. A room member may have no access to the ticket.
 struct ChatTicketWorkNotice: View {
   let gate: ChatTicketWorkGate
   let navigate: (String) -> Void
@@ -12,7 +11,7 @@ struct ChatTicketWorkNotice: View {
   private var sentence: String? {
     switch gate.notice {
     case .readOnly:
-      L("Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information.")
+      L("Only people who can edit this ticket’s board can write in its work thread.")
     case .workEnded:
       L("This ticket’s work has ended, so a message here wakes nobody. Move the ticket into a start-work column to start it again.")
     case .notFollowed:
@@ -29,7 +28,7 @@ struct ChatTicketWorkNotice: View {
   var body: some View {
     if let sentence {
       NessieNotice(sentence) {
-        if !gate.taskTitle.isEmpty {
+        if gate.viewerCanPost && !gate.taskTitle.isEmpty {
           NessieButton(String(format: L("Open %@"), gate.taskTitle), variant: .plain) {
             navigate(gate.ticketPath)
           }

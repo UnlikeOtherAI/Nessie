@@ -817,7 +817,7 @@
         "document_woken": "Work resumed by a document change",
         "reminder_cancelled": "Reminder canceled"
       },
-      "readOnlyNotice": "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information.",
+      "readOnlyNotice": "Only people who can edit this ticket’s board can write in its work thread.",
       "noWake": {
         "work_ended": "This ticket’s work has ended, so a message here wakes nobody. Move the ticket into a start-work column to start it again.",
         "not_followed": "This ticket’s trigger does not read messages in its work thread, so a message here wakes nobody. Comment on the ticket instead.",

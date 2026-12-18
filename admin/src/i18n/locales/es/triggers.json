@@ -817,7 +817,7 @@
         "document_woken": "Trabajo reanudado por un cambio en el documento",
         "reminder_cancelled": "Recordatorio cancelado"
       },
-      "readOnlyNotice": "Solo las personas que pueden editar el tablero de este ticket pueden escribir en su hilo de trabajo. Comenta el ticket para dar más información al agente.",
+      "readOnlyNotice": "Solo las personas que pueden editar el tablero de este ticket pueden escribir en su hilo de trabajo.",
       "noWake": {
         "work_ended": "El trabajo de este ticket terminó, así que un mensaje aquí no activa nada. Mueve el ticket a una columna de inicio para volver a empezarlo.",
         "not_followed": "El activador de este ticket no lee los mensajes de su hilo de trabajo, así que un mensaje aquí no activa nada. Comenta el ticket en su lugar.",

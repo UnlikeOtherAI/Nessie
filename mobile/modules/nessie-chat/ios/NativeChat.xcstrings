@@ -45594,55 +45594,55 @@
         }
       }
     },
-    "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information.": {
+    "Only people who can edit this ticket’s board can write in its work thread.": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Do pracovního vlákna ticketu mohou psát jen lidé, kteří mohou upravovat jeho nástěnku. Další informace agentovi předáte komentářem k ticketu."
+            "value": "Do pracovního vlákna ticketu mohou psát jen lidé, kteří mohou upravovat jeho nástěnku."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur Personen, die das Board dieses Tickets bearbeiten dürfen, können in seinem Arbeits-Thread schreiben. Kommentiere das Ticket, um dem Agenten weitere Informationen zu geben."
+            "value": "Nur Personen, die das Board dieses Tickets bearbeiten dürfen, können in seinem Arbeits-Thread schreiben."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information."
+            "value": "Only people who can edit this ticket’s board can write in its work thread."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information."
+            "value": "Only people who can edit this ticket’s board can write in its work thread."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information."
+            "value": "Only people who can edit this ticket’s board can write in its work thread."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo las personas que pueden editar el tablero de este ticket pueden escribir en su hilo de trabajo. Comenta el ticket para dar más información al agente."
+            "value": "Solo las personas que pueden editar el tablero de este ticket pueden escribir en su hilo de trabajo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seules les personnes autorisées à modifier le tableau de ce ticket peuvent écrire dans son fil de travail. Commentez le ticket pour donner plus d’informations à l’agent."
+            "value": "Seules les personnes autorisées à modifier le tableau de ce ticket peuvent écrire dans son fil de travail."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo chi può modificare la board di questo ticket può scrivere nel thread di lavoro. Commenta il ticket per dare altre informazioni all’agente."
+            "value": "Solo chi può modificare la board di questo ticket può scrivere nel thread di lavoro."
           }
         }
       }

@@ -38,6 +38,7 @@ const OversizePasteDialog = lazyDoorway(() =>
 
 interface ChannelOverlaysProps {
   chatToolDock?: ChatToolDockProps | null
+  replyNotice: ReactNode
   composerDialogs?: ReactNode
   detailsSheet?: ReactNode
   dashboardId?: string
@@ -98,6 +99,7 @@ interface ChannelOverlaysProps {
  */
 export const ChannelOverlays = ({
   chatToolDock,
+  replyNotice,
   composerDialogs,
   detailsSheet,
   dashboardId,
@@ -179,7 +181,7 @@ export const ChannelOverlays = ({
   return (
   <>
     {replyThread.openRootMessageId && activeChannel ? (
-      <LazyThreadReplyPanel
+      <LazyThreadReplyPanel postingNotice={replyNotice}
         key={`${replyThread.activeThreadId}:${replyThread.openRootMessageId}`}
         activeChannel={activeChannel}
         agentMap={agentMap}

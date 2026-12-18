@@ -48,11 +48,11 @@ export function TicketWorkComposer({ api, threadId, palette, focused, navigate, 
   const work = gate.work
   if (!work) return children
   const line = work.viewerCanPost ? reasons[string(work.messageOutcome)]
-    : 'Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information.'
+    : 'Only people who can edit this ticket’s board can write in its work thread.'
   const title = string(work.taskTitle)
   return <View>
     {line && <NessieNotice message={chatText(palette, line)}>
-      {title && <NessieButton title={chatText(palette, 'Open %@', title)} size="compact" variant="plain"
+      {work.viewerCanPost === true && title && <NessieButton title={chatText(palette, 'Open %@', title)} size="compact" variant="plain"
         onPress={() => navigate('/projects/' + string(work.projectId) + '/board?task=' + encodeURIComponent(string(work.taskId)))} />}
     </NessieNotice>}
     {work.viewerCanPost === true && children}

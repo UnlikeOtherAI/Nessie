@@ -194,7 +194,7 @@ export interface ChannelConversationSurfaceProps {
   visibleActiveTab: ChannelTab
   /** Set when this is a ticket's work thread: who may write there, and what a message does. */
   workThread: WorkThreadComposer | null
-  checkingPostingRights: boolean
+  postingNotice: ReactNode
 }
 
 /**
@@ -257,7 +257,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   // One move per surface: the header's menu and the Triggers tab press the same one.
   const conversationMove = useConversationMoveDoorway({ activeChannel, activeThreadId, conversationAgent })
   const callerName = activeCall?.startedByDisplayName ?? null
-  const canPostHere = roomControls.canPost && !sessionHome && !workThread?.readOnly && !props.checkingPostingRights
+  const canPostHere = roomControls.canPost && !sessionHome && !workThread?.readOnly && !props.postingNotice
   // The main chat's steering: its composer's promise, the row pointing at a
   // run's thread, the line under the viewer's own message and what a run's
   // thought process takes.
@@ -292,7 +292,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
       // Capture phase, so a reply control that opens a *different* thread runs
       // afterwards and cancels this close rather than racing it.
       onClickCapture={replyThread.closeThreadFromConversation}
-      {...chatDrop.dropHandlers}
+      {...(canPostHere || sessionHome ? chatDrop.dropHandlers : {})}
     >
       {header ?? <ConversationSurfaceHeader conversationMove={conversationMove} surface={props} />}
 
@@ -369,7 +369,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                   ) : visibleActiveTab === 'messages' ? (
                     <ChannelMessageFeed
                       {...feedActionProps(messageActions)}
-                      readOnly={!roomControls.canPost}
+                      readOnly={!canPostHere}
                        canGrantChannelAccess={Boolean(activeChannel?.viewerIsMember && activeChannel.visibility === 'protected'
                          && !activeChannel.archivedAt && !props.messagesOnly && !props.packageEditor)}
                       channelAdminOnlyPosting={activeChannel?.adminOnlyPosting}
@@ -477,6 +477,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     workThread={workThread}
                   />
                 ) : null}
+                {visibleActiveTab === 'messages' && props.postingNotice}
                 {visibleActiveTab === 'messages'
                   && (sessionHome ? phoneLayout : canPostHere)
                   ? surfaceComposer : null}
@@ -487,7 +488,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
       </div>
 
       {deleteConfirm}
-      <DropZoneOverlay active={chatDrop.isDragging} label={t('overhaul.dropFiles')} />
+      <DropZoneOverlay active={chatDrop.isDragging && (canPostHere || Boolean(sessionHome))} label={t('overhaul.dropFiles')} />
     </div>
   )
 }

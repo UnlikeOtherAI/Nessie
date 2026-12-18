@@ -1409,7 +1409,7 @@ const main = async () => {
 
     await exerciseCommunications()
 
-    // Someone in the room who cannot edit the board reads it, and is pointed at the ticket.
+    // Room access alone grants neither posting nor a link into the project.
     assert.equal(await pipeline.prisma.projectMember.count({
       where: { projectId: fixture.scope.projectId, userId: ticketSeed.visitor.id },
     }), 0, 'the visitor belongs to the room and team but not the project')
@@ -1426,11 +1426,21 @@ const main = async () => {
       await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').nth(2).waitFor({ timeout: 60_000 })
       const readOnly = visitorPage.locator('[data-testid="work-thread-read-only"]:visible')
       await readOnly.waitFor({ timeout: 60_000 })
-      assert.match(await readOnly.innerText(), /Comment on the ticket to give the agent more information\./)
+      assert.equal(await readOnly.innerText(), 'Only people who can edit this ticket’s board can write in its work thread.')
+      assert.equal(await readOnly.getByRole('link').count(), 0)
       assert.equal(await visitorPage.locator('form.admin-compose:visible').count(), 0, 'and has no composer there')
       assert.equal(await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').count(), 3,
         'the wake rows are the room’s to read')
       await visitorPage.screenshot({ path: resolve(SCREENSHOTS, 'tickets-fold', 'visitor-read-only.png') })
+      const root = await pipeline.prisma.message.create({ data: {
+        userId: fixture.owner.id, role: 'user', content: 'Please check this release.',
+        threadId: ticketSeed.tickets[0].threadId,
+      } })
+      await goto(visitorPage, `${ticketThread}/replies/${root.id}`)
+      const panel = visitorPage.locator('aside.thread-panel:visible')
+      await panel.getByText(root.content, { exact: true }).waitFor({ timeout: 60_000 })
+      await panel.getByTestId('work-thread-read-only').waitFor()
+      assert.equal(await visitorPage.locator('form.admin-compose:visible').count(), 0, 'replies are also read-only')
     } catch (error) {
       await saveFailureEvidence({ error, pages: { visitor: visitorPage }, screenshots: SCREENSHOTS })
       throw error

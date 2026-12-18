@@ -817,7 +817,7 @@
         "document_woken": "Arbeit nach einer Dokumentänderung fortgesetzt",
         "reminder_cancelled": "Erinnerung abgebrochen"
       },
-      "readOnlyNotice": "Nur Personen, die das Board dieses Tickets bearbeiten dürfen, können in seinem Arbeits-Thread schreiben. Kommentiere das Ticket, um dem Agenten weitere Informationen zu geben.",
+      "readOnlyNotice": "Nur Personen, die das Board dieses Tickets bearbeiten dürfen, können in seinem Arbeits-Thread schreiben.",
       "noWake": {
         "work_ended": "Die Arbeit an diesem Ticket ist beendet. Eine Nachricht hier weckt daher niemanden. Verschiebe das Ticket in eine Startarbeitsspalte, um neu zu beginnen.",
         "not_followed": "Der Auslöser dieses Tickets liest keine Nachrichten im Arbeits-Thread. Eine Nachricht hier weckt daher niemanden. Kommentiere stattdessen das Ticket.",

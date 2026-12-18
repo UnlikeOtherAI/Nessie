@@ -817,7 +817,7 @@
         "document_woken": "Travail repris après une modification du document",
         "reminder_cancelled": "Rappel annulé"
       },
-      "readOnlyNotice": "Seules les personnes autorisées à modifier le tableau de ce ticket peuvent écrire dans son fil de travail. Commentez le ticket pour donner plus d’informations à l’agent.",
+      "readOnlyNotice": "Seules les personnes autorisées à modifier le tableau de ce ticket peuvent écrire dans son fil de travail.",
       "noWake": {
         "work_ended": "Le travail sur ce ticket est terminé ; un message ici ne réveillera personne. Placez le ticket dans une colonne de démarrage pour le relancer.",
         "not_followed": "Le déclencheur de ce ticket ne lit pas les messages de son fil de travail ; un message ici ne réveillera personne. Commentez plutôt le ticket.",

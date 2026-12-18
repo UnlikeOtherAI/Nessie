@@ -45,6 +45,7 @@ export const ChannelWorkspace = (props: WorkspaceProps) => {
   const { t } = useTranslation('channels')
   const { data: channels = [], isPending: channelsPending } = useChannels()
   const route = useChannelWorkspaceScope(channels, props.scope)
+  const posting = useThreadPosting(route, props.scope)
   if (route.lockedChannel && !route.isComposeRoute) {
     return <PrivateChannelDoor key={route.lockedChannel.id} entry={route.lockedChannel} />
   }
@@ -52,10 +53,12 @@ export const ChannelWorkspace = (props: WorkspaceProps) => {
     return <QueryState query={route.direct} loadingLabel={t('messageFeed.loading')}
       errorLabel={t('userInfo.conversationUnavailable')}>{() => null}</QueryState>
   }
-  return <ChannelWorkspaceContent {...props} channels={channels} channelsPending={channelsPending} route={route} />
+  return posting.blocked ?? <ChannelWorkspaceContent {...props} posting={posting}
+    channels={channels} channelsPending={channelsPending} route={route} />
 }
 
-const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending, route }: WorkspaceProps & {
+const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending, route, posting }: WorkspaceProps & {
+  posting: ReturnType<typeof useThreadPosting>
   channels: ChannelRecord[]; channelsPending: boolean; route: ReturnType<typeof useChannelWorkspaceScope>
 }) => {
   const { t } = useTranslation('channels')
@@ -80,8 +83,6 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
   const isPersonalAssistantActiveChannel = isPersonalAssistantChannel(activeChannel)
   const isExternalAgentActiveChannel = isExternalAgentChannel(activeChannel)
   const isGlobalAgentActiveChannel = isGlobalAgentChannel(activeChannel)
-  // Function-first identity + conversation starters for the active external
-  // agent, sourced from its plugin manifest (null for any other channel).
   const externalAgentIdentity = useExternalAgentIdentity(activeChannel)
   const { agentMap, boundAgents, channelUsers, mentionUsers } = useChannelParticipants(
     activeChannel,
@@ -94,9 +95,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
   const inConversation = Boolean(scope) || (Boolean(threadId) && threadId !== activeChannel?.defaultThreadId)
   const { data: personalAssistantState, isPending: personalAssistantPending } =
     usePersonalAssistant(isPersonalAssistantActiveChannel)
-  const { conversationRecord, workThread, checking } = useThreadPosting(
-    inConversation && !scope?.activityOnly ? threadId : undefined,
-  )
+  const { conversationRecord, workThread } = posting
   // The agent this conversation is *with*, resolved from the record's id. The
   // placeable-agent list answers for every ordinary and global agent; the
   // Personal Assistant is absent from it (it is system-managed), so its own
@@ -247,7 +246,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
   }
 
   const messageSurface = useChannelMessageSurface({
-    wireframeContext: scope?.wireframeContext,
+    postingReady: !posting.replyNotice, wireframeContext: scope?.wireframeContext,
     activeChannel,
     activeThreadId,
     agents,
@@ -380,7 +379,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
             triggersTabAvailable={triggersTabAvailable}
             todosTabAvailable={todosTabAvailable}
             workThread={workThread}
-            checkingPostingRights={checking}
+            postingNotice={posting.pending}
             isPersonalAssistantConversation={isPersonalAssistantConversation}
             joinPending={messageSurface.joinChannel.isPending}
             mentionEntities={messageSurface.mentionEntities}
@@ -411,7 +410,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
           />}
         </div>
 
-        <ChannelOverlays
+        <ChannelOverlays replyNotice={posting.replyNotice}
           composerDialogs={<>{messageSurface.executorLauncher.dialog}{messageSurface.kelpieComposer.dialog}</>}
           detailsSheet={details.sheet}
           chatToolDock={selectedAgent || selfBrowser ? {

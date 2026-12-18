@@ -222,8 +222,11 @@ extension PhoneStackHost {
     }
     if let index = screens.lastIndex(where: { ($0 as? WebScreenController)?.ledgerKey == route.key }),
       let retained = screens[index] as? WebScreenController, samePage(retained.address, route.address) {
-      if index != screens.count - 1 { show(Array(screens[...index]), animated: true) }
-      retained.reveal()
+      if index != screens.count - 1 || retained.wait != nil {
+        retained.hold(until: .route(route.key))
+        if index != screens.count - 1 { show(Array(screens[...index]), animated: true) }
+        settlePainted(retained)
+      }
       return
     }
     // A notice dismissal replaces the history key, and a tab can replace
@@ -237,6 +240,7 @@ extension PhoneStackHost {
     // A partial result stays hosted. It needs its own controller before a
     // replace (dismiss) can hand that entry to the native conversation.
     if hostedThreadPush, let previous = screens.last as? WebScreenController {
+      if let key = previous.ledgerKey { paintedRoutes.removeAll { $0 == key } }
       if keeper.host === previous { previous.freeze(keeper.picture()) }
       let next = webScreen(layer: nil, title: nil)
       next.hold(until: .route(route.key))
