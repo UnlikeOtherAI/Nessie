@@ -45,7 +45,9 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     actionContext: { effectiveUserId: user.id, requestId: randomUUID() } }))
   const home = await ensurePersonalAssistantHome(prisma, { agentId: agent.id,
     organizationId: organization.id, teamId: team.id, userId: user.id })
-  const child = await prisma.thread.create({ data: { channelId: home.channelId, title: 'Decision emails' } })
+  // A conversation the person has with the PA in its home, as the chat a watch is set up from always is.
+  const child = await prisma.thread.create({ data: { channelId: home.channelId, agentId: agent.id,
+    title: 'Decision emails' } })
   const context = { prisma, agentId: agent.id, agentKind: 'personal_assistant', actorContext: actor,
     run: { id: randomUUID(), interactive: true, threadId: child.id }, atRestEncryptionKeyRing: 'synthetic-email-setup-key-not-a-secret',
     channel: { id: home.channelId, organizationId: organization.id, owningTeamId: team.id,
