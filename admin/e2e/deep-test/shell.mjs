@@ -73,6 +73,18 @@ const walk = async (browser, seed, name) => {
     })
     assert.equal(over, null, `${name}: ${frame}: the header's leading controls are clear of the title`)
   }
+  // The header's Help doorway opens the shell's rail beside the page; its Help tab holds this page's help.
+  const helpOpens = async () => {
+    const rail = page.getByTestId('help-rail').filter({ visible: true }).last()
+    await page.locator('.page-header-row').getByRole('button', { exact: true, name: 'Assistant' })
+      .filter({ visible: true }).last().click({ timeout: 30_000 })
+    await page.locator('#site-agent-global-help-tab-help').click({ timeout: 30_000 })
+    await rail.getByText('What DeepTest does').waitFor({ timeout: 30_000 })
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `01-help-${name}.png`) })
+    await rail.getByRole('button', { name: 'Hide help' }).click()
+    await rail.waitFor({ state: 'hidden', timeout: 15_000 })
+    return true
+  }
   const show = (scene) => seen('deep-test-preview-scene').selectOption(scene)
   const absent = async (testId, message) => assert.equal(await seen(testId).count(), 0, `${name}: ${message}`)
   try {
@@ -83,10 +95,8 @@ const walk = async (browser, seed, name) => {
     await seen('deep-test-verify').waitFor({ timeout: 120_000 })
     await seen('deep-test-preview-notice').waitFor()
     await absent('deep-test-sign', 'signing waits for the identity check')
-    // Beside a wide screen the shell's Help rail is open on a first visit and holds this page's help. It is
-    // judged at the end, so a blank rail still leaves the pictures of every state.
-    const help = page.getByTestId('help-rail').filter({ visible: true }).last().getByText('What DeepTest does')
-    const helpShown = name !== 'desktop' || await help.waitFor({ timeout: 60_000 }).then(() => true, () => false)
+    // Judged at the end, so a rail that stays blank still leaves the pictures of every state.
+    const helpShown = name !== 'desktop' || await helpOpens().catch((error) => { console.error(error); return false })
     await picture('01-welcome')
 
     // The example report and one of its findings open without access, and Back returns step by step.

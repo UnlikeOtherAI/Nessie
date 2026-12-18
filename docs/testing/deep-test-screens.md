@@ -103,8 +103,8 @@ something.
   pictured state it also checks that nothing of DeepTest reaches past the
   screen's right edge, which is how a too-wide control cuts a phone page off.
   On the phone it checks that Back and the team switcher stay clear of a
-  security project's title; on the wide screen, that the shell's Help rail
-  holds DeepTest's help.
+  security project's title; on the wide screen, that the header's Help
+  doorway opens the shell's rail with DeepTest's help in it.
   It starts a disposable PostgreSQL through Docker and needs the API's and the
   worker's packages built; pictures go to `~/.nessie/testing/deep-test-shell`.
 - `test/projects-menu-model.test.ts` covers the security rows in the Projects
