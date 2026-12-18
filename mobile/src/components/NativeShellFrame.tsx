@@ -250,7 +250,8 @@ export const NativeShellFrame = ({
     : isDark(bg)
 
   const barStyle = statusBarStyleForNativeBackdrop(nativeStatusBackdropIsDark)
-  const launchPending = initialLoadPending && !entryReady && (!nativeHome || Boolean(launchMenuPending)) && !stackShowing
+  const launchPending = initialLoadPending && !entryReady && !stackShowing
+    && (!nativeHome || Boolean(launchMenuPending))
   const hasStack = Boolean(nativeStack)
   useEffect(() => {
     if ((!chatPreviewEnabled && !hasStack) || launchPending || !hasNativeStatusBackdrop) return
