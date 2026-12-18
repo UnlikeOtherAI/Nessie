@@ -200,10 +200,10 @@ export const subscriptionPinFields = (binding: RunSubscriptionBinding) => ({
 
 /** Persist the pin so continuations and restarts re-enter the same lane. */
 export const persistRunSubscriptionBinding = async (
-  deps: ExecutionDependencies,
+  tx: import('@prisma/client').Prisma.TransactionClient,
   input: { runId: string; binding: RunSubscriptionBinding },
 ): Promise<void> => {
-  await deps.prisma.run.update({
+  await tx.run.update({
     data: {
       modelFundingVersion: input.binding.fundingPin.version,
       modelSubscriptionModel: input.binding.fundingPin.model,

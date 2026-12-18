@@ -76,6 +76,7 @@ type CancelledTurn = {
   responseText: string
   hadPartialText: boolean
   notice: AgentRunNotice
+  silent?: boolean
   stats?: BudgetStopStats
 }
 
@@ -108,16 +109,19 @@ const finishCancelledRun = async (
       hadPartialText: input.hadPartialText, stats: input.stats,
     })
   }
+  // A ledger failure is reported by the writer. Finish the committed Stop
+  // before propagating it so partial text and the stream close still arrive.
+  let ledgerFailure: unknown
   await persistInvocationLedgerEvents(deps.prisma, {
     actorContext: payload.actorContext,
     agentId: context.agent.id,
     invocations: input.invocations,
     runId: context.run.id,
-  })
+  }).catch((error: unknown) => { ledgerFailure = error })
   await recordTicketWorkRunSpend(deps.prisma, { actorContext: payload.actorContext, runId: context.run.id })
 
   let replyPushMessage: { content: string; contentVisibility: 'generic'; id: string } | undefined
-  if (!context.conversationReturn) {
+  if (!context.conversationReturn && !input.silent) {
     const terminalContent = input.hadPartialText
       ? input.responseText
       : input.notice.key
@@ -194,7 +198,7 @@ const finishCancelledRun = async (
     success: false,
     summary: 'Run cancelled by user',
   })
-  await publishTerminalStatus(deps, context, 'cancelled')
+  await publishTerminalStatus(deps, context, 'cancelled', Boolean(input.silent && context.recoverFromToken !== undefined))
   await finishAgentActivity(deps, context, 'idle')
   // A cancelled run still releases the (agent, thread) slot: pended messages
   // are delivered as one batched follow-up run (see thread-serialization.ts).
@@ -204,6 +208,7 @@ const finishCancelledRun = async (
     threadId: context.run.threadId,
   })
   if (replyPushMessage) await enqueueInteractiveReplyPush(deps, payload, context, replyPushMessage)
+  if (ledgerFailure) throw ledgerFailure
 }
 
 // The whole cancel outcome, from the loop's `cancelled` exit to a terminalized
@@ -237,11 +242,15 @@ export const handleCancelStop = async (
 const emptyTurn = { iterations: 0, toolCallsUsed: 0, totalCostCents: 0, totalTokensUsed: 0, wallclockMs: 0 }
 
 /** A Stop won the lock during funding or another pre-claim failure. */
-export const finishUnstartedStop = (
-  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
-) => finishCancelledRun(deps, payload, context, null, {
-  invocations: [], hadPartialText: false, responseText: '', notice: buildCancelStopNotice(false), stats: emptyTurn,
-})
+export const finishUnstartedStop = async (
+  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext, announce: boolean,
+) => {
+  if (announce) await context.assertInvestigationCurrent?.()
+  return finishCancelledRun(deps, payload, context, null, {
+    invocations: [], hadPartialText: false, responseText: '', notice: buildCancelStopNotice(false), stats: emptyTurn,
+    silent: !announce,
+  })
+}
 
 /**
  * A claim found the run's Stop requested (`claimRunForExecution` refused it

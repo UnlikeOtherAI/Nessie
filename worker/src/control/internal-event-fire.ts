@@ -372,9 +372,19 @@ export const fireInternalEvent = async (
   const agents = await tx.$queryRaw<Array<{ id: string }>>`
     SELECT id FROM agents WHERE id = ANY(${live.map((row) => row.agentId)}::uuid[])
       AND deleted_at IS NULL ORDER BY id FOR KEY SHARE`
-  const active = new Set(agents.map((row) => row.id))
+  // Resume deletes waiting kickoffs under the rule lock. Hold the same
+  // lock through both folding and settlement, before entering any run slot.
+  // Use the current report thread for moves that kept the launch revision.
+  const rules = await tx.$queryRaw<Array<{ id: string; agentId: string; launchRevision: string; reportThreadId: string | null }>>`
+    SELECT id, agent_id AS "agentId", launch_revision AS "launchRevision", report_thread_id AS "reportThreadId"
+    FROM agent_triggers WHERE id = ANY(${live.map(row => row.id)}::uuid[])
+      AND agent_id = ANY(${agents.map(row => row.id)}::uuid[]) AND enabled AND status = 'active'
+    ORDER BY id FOR NO KEY UPDATE`
+  const current = new Map(rules.map(rule => [rule.id, rule]))
   for (const trigger of live) {
-    if (active.has(trigger.agentId)) deliveries.push(await fireOne(tx, trigger, fire))
+    const rule = current.get(trigger.id)
+    if (rule?.agentId !== trigger.agentId || rule.launchRevision !== trigger.launchRevision) continue
+    deliveries.push(await fireOne(tx, { ...trigger, reportThreadId: rule.reportThreadId }, fire))
   }
   if (!deliveries.length) return { kind: 'no_trigger' }
   return { kind: 'fired', deliveries }

@@ -344,7 +344,7 @@ export const commitRunExit = async (
     if (discard) await input.refusedWake?.settle(tx)
     const deliveryIds = discard ? await lockDiscardedRunWakes(tx, { runId: input.runId, claimedUnstarted }) : []
     let status: 'cancelled' | 'failed' = 'cancelled'
-    if (input.kind === 'failure' && !(token === null && locked.stopped)) {
+    if (input.kind === 'failure' && !locked.stopped) {
       await input.beforeFailure?.(tx)
       status = 'failed'
     }

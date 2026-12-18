@@ -7,7 +7,7 @@ import { Prisma, type PrismaClient, type Run } from '@prisma/client'
 import { z } from 'zod'
 import type { QueueAttempt } from '../tool-execution-errors.js'
 import {
-  currentExecutorToken, handBackRunExecutionForRetry, releaseExecutorFence, RunFencedError,
+  beforeExecutorClaim, currentExecutorToken, handBackRunExecutionForRetry, releaseExecutorFence, RunFencedError,
 } from '../execute/lifecycle.js'
 import { cleanupRunResumeState, cleanupTerminalRun } from '../execute/terminal-cleanup.js'
 import { loadConversationReturn, postUnavailableReturn, returnDisposition } from './conversation-return.js'
@@ -28,7 +28,8 @@ type Notice = Awaited<ReturnType<typeof postUnavailableReturn>>
  * admission must never terminalise a different worker's active execution. */
 export const commitReturnStop = async (db: PrismaClient, rootId: string,
   run: { id: string; personalInferenceSnapshot?: unknown }, status: 'failed' | 'cancelled',
-  policy: 'silent' | 'recover' | 'orphan' | ((tx: Prisma.TransactionClient) => Promise<Notice>)) => {
+  policy: 'silent' | 'recover' | 'orphan' | ((tx: Prisma.TransactionClient) => Promise<Notice>),
+  pickup?: { recoverFromToken?: string | null }) => {
   const held = currentExecutorToken(run.id)
   const token = held ?? randomUUID()
   const announce = await db.$transaction(async tx => {
@@ -42,6 +43,17 @@ export const commitReturnStop = async (db: PrismaClient, rootId: string,
           AND r.status IN ('pending','running') AND ${runOrphanedSql('r')}`)
       if (!orphan.length) throw new RunFencedError(run.id)
     }
+    if (!held && !beforeExecutorClaim(run.id)) throw new RunFencedError(run.id)
+    // A delayed setup error belongs to the pickup that observed it. It
+    // cannot take a successor's claim even if that successor later stalls.
+    if (!held && pickup) {
+      const expected = pickup.recoverFromToken === undefined
+        ? Prisma.sql`status = 'pending' AND executor_token IS NULL`
+        : Prisma.sql`status = 'running' AND executor_token IS NOT DISTINCT FROM ${pickup.recoverFromToken}::uuid`
+      const [eligible] = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
+        SELECT id FROM runs WHERE id = ${run.id}::uuid AND ${expected} FOR NO KEY UPDATE`)
+      if (!eligible) throw new RunFencedError(run.id)
+    }
     if (!held) {
       const claim = await claimRunExecution(tx, run.id, token, {
         cancelRequested: 'admit', personalInferenceSnapshot: run.personalInferenceSnapshot
@@ -49,10 +61,15 @@ export const commitReturnStop = async (db: PrismaClient, rootId: string,
       })
       if (!claim.claimed) throw new RunFencedError(run.id)
     }
+    const [owner] = await tx.$queryRaw<{ stopped: boolean }[]>`
+      SELECT cancel_requested_at IS NOT NULL AS stopped FROM runs
+      WHERE id = ${run.id}::uuid AND status = 'running' AND executor_token = ${token}::uuid FOR NO KEY UPDATE`
+    if (!owner) throw new RunFencedError(run.id)
+    const outcome = owner.stopped ? 'cancelled' : status
     const notice = typeof policy === 'function' ? await policy(tx) : undefined
     const stopped = await tx.run.updateMany({
       where: { id: run.id, executorToken: token, status: 'running' },
-      data: { status, finishedAt: new Date() },
+      data: { status: outcome, finishedAt: new Date() },
     })
     if (!stopped.count) throw new RunFencedError(run.id)
     const assignment = await tx.agentDelegation.findFirstOrThrow({
@@ -68,10 +85,10 @@ export const commitReturnStop = async (db: PrismaClient, rootId: string,
     await cleanupRunResumeState(tx, run.id, { executorToken: token, mode: 'required' })
     await tx.run.update({ where: { id: run.id, executorToken: token },
       data: { executorToken: null, executorHeartbeatAt: null } })
-    await tx.task.updateMany({ where: { runId: run.id }, data: { status } })
+    await tx.task.updateMany({ where: { runId: run.id }, data: { status: outcome } })
     await enqueueQueueJob(tx, { topic: RETURN_STOP_TOPIC, idempotencyKey: `return-stop:${run.id}`,
       payload: { runId: run.id, recoverNotice: policy === 'recover' || policy === 'orphan' }, maxAttempts: 10 })
-    return notice
+    return { notice, outcome }
   })
   releaseExecutorFence(run.id)
   return announce

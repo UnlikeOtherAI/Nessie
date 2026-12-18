@@ -1,5 +1,6 @@
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { DEEP_WATER_DELIVERY_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
+import { isInteractiveRun } from './continuation.js'
 import { stopReturningRun } from '../delegation/stop-return.js'
 import { finishUnstartedStop } from './cancel-stop.js'
 import { commitRunExit, RunFencedError } from './lifecycle.js'
@@ -13,8 +14,10 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 export const commitRunFailure = async (
   deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
   beforeFailure?: (tx: Prisma.TransactionClient) => Promise<void>,
+  allowNotice = true,
 ): Promise<boolean> => {
-  if (await stopReturningRun(deps, context, 'failed')) return true
+  const returned = await stopReturningRun(deps, context, 'failed')
+  if (returned) return returned === 'failed'
   const result = await commitRunExit(deps.prisma, {
     runId: context.run.id, taskId: context.task.id, kind: 'failure',
     ...(beforeFailure ? { beforeFailure } : {}),
@@ -22,6 +25,8 @@ export const commitRunFailure = async (
   }, deps.realtimeTransport)
   if (!result) throw new RunFencedError(context.run.id)
   if (result.status === 'failed') return true
-  await finishUnstartedStop(deps, payload, context)
+  const purpose = payload.actorContext.actionContext.purpose
+  const owed = isInteractiveRun(payload) || purpose === 'agent.peer_delegation' || purpose === DEEP_WATER_DELIVERY_PURPOSE
+  await finishUnstartedStop(deps, payload, context, allowNotice && owed && context.recoverFromToken === undefined)
   return false
 }

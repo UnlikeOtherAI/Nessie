@@ -1,4 +1,5 @@
 import { checkFirstTicketStart, prepareFirstTicketStart } from './ticket-start-claim.js'
+import { persistRunSubscriptionBinding, type RunSubscriptionBinding } from './subscription-binding.js'
 import { prepareNestedEventPublishers } from './nested-event-publishers.js'
 import { randomUUID } from 'node:crypto'
 import { claimRunExecution, type RunExecutionClaimOptions } from '@nessie/db'
@@ -21,12 +22,13 @@ export const finishWithdrawnQuestionRun = async (deps: ExecutionDependencies, co
 /** Keep the report and thread locks until the executor has actually taken the run. */
 export const claimRunJobExecution = async (
   deps: ExecutionDependencies, context: RunContext, messageId: string, options: RunExecutionClaimOptions = {},
+  subscription?: RunSubscriptionBinding | null,
 ): Promise<{ claim: RunClaim | null; kickoff?: { content: string; metadata: Prisma.JsonValue } }> => {
   const runId = context.run.id
   const workId = context.ticketQuestionWorkId
   const publishers = await prepareNestedEventPublishers(deps, runId)
   const ticketId = context.run.ticketWorkId
-  if (!workId && !ticketId) return { claim: await claimRunForExecution(deps.prisma, runId, options, publishers) }
+  if (!workId && !ticketId && !subscription) return { claim: await claimRunForExecution(deps.prisma, runId, options, publishers) }
 
   const start = ticketId && await prepareFirstTicketStart(deps, ticketId)
   const token = randomUUID()
@@ -38,6 +40,7 @@ export const claimRunJobExecution = async (
     if (checked === 'cancelled') return null
     await publishers?.(tx)
     const claim = await claimRunExecution(tx, runId, token, options)
+    if (claim.claimed && subscription) await persistRunSubscriptionBinding(tx, { runId, binding: subscription })
     if (!claim.claimed || claim.priorStatus !== 'pending') return { claim }
     if (approval) await tx.agentTicketWork.update({ where: { id: approval },
       data: { pendingStartApproval: Prisma.DbNull } })

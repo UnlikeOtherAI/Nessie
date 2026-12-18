@@ -291,7 +291,7 @@ runDatabaseTest('pending manual fires each materialize their own pinned checklis
     assert.deepEqual(scheduled.todoTemplates, [{ templateId: pending.template.id, triggerId: pending.triggerId }])
     const todos = await materializeScheduledAgentTodosForRun(prisma, {
       agentId: seed.agentId, organizationId: seed.organizationId, teamId: seed.teamId,
-      runId, templateRefs: scheduled.todoTemplates, threadId: seed.threadId,
+      runId, executorToken: null, templateRefs: scheduled.todoTemplates, threadId: seed.threadId,
     })
     assert.equal(todos.length, 1)
     const [todo] = todos

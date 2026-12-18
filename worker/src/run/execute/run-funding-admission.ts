@@ -7,7 +7,7 @@ import { DeepWaterHandoffInvariantError } from '../deepwater-handoff-guard.js'
 import { terminalizeUnstartedRun } from './unstarted-run.js'
 import { localInferenceUnavailableNotice, persistRunLocalInferenceBinding,
   resolveRunLocalInferenceBinding } from './local-inference-binding.js'
-import { persistRunSubscriptionBinding, resolveRunSubscriptionBinding,
+import { resolveRunSubscriptionBinding,
   subscriptionUnavailableNotice } from './subscription-binding.js'
 import { subscriptionReplacementCard } from './subscription-replacement-card.js'
 import { runLocalInferenceScope } from './private-builtin-choice.js'
@@ -78,10 +78,7 @@ export const admitRunFunding = async (
     })
   }
   if (subscriptionBinding) {
-    await persistRunSubscriptionBinding(deps, {
-      binding: subscriptionBinding,
-      runId: context.run.id,
-    })
+    // Only the winning claim persists this pin, in its transaction.
     context.run.modelFundingVersion = subscriptionBinding.fundingPin.version
     context.run.modelSubscriptionModel = subscriptionBinding.fundingPin.model
     context.run.modelSubscriptionId = subscriptionBinding.subscriptionId

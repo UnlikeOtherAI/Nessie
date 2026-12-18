@@ -177,5 +177,10 @@ export const lockDiscardedRunWakes = async (
         WHERE (d.id = r.trigger_delivery_id OR d.id = ANY(r.drained_trigger_delivery_ids))
           AND ${standingWake} AND d.launch_revision <> rule.launch_revision)
     FOR NO KEY UPDATE OF r`)
-  return run?.deliveryIds ?? []
+  if (!run) return []
+  // A stale batch can span several rules. Match resume's order, leaving
+  // deliveries of current runs unlocked during ordinary cancellation.
+  await tx.$queryRaw`SELECT id FROM agent_trigger_deliveries
+    WHERE id = ANY(${run.deliveryIds}::uuid[]) ORDER BY id FOR NO KEY UPDATE`
+  return run.deliveryIds
 }

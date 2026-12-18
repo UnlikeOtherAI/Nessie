@@ -224,7 +224,7 @@ for (const race of ['takeover', 'completion', 'stop'] as const) {
       assert.equal((await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: deliveryId } })).status, 'delivered')
       const task = await prisma.task.findUniqueOrThrow({ where: { id: taskId } })
       assert.equal(task.status, race === 'stop' ? 'cancelled' : 'inbox')
-      assert.deepEqual(updates, race === 'stop' ? ['run.updated', 'task.updated'] : [])
+      assert.deepEqual(updates, race === 'stop' ? ['run.updated', 'task.updated', 'agent.status'] : [])
       assert.equal(await prisma.threadStreamEvent.count({ where: { threadId,
         eventName: 'stream.done' } }), race === 'stop' ? 1 : 0)
       if (race !== 'stop') {
@@ -301,7 +301,7 @@ for (const reject of ['run.updated', 'task.updated', 'stream.done'] as const) {
       assert.deepEqual(await runState(h, runId), { status: 'cancelled', executorToken: winner })
       assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: taskId } })).status, 'cancelled')
       assert.equal((await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: deliveryId } })).status, 'skipped')
-      assert.deepEqual(updates, ['run.updated', 'task.updated'])
+      assert.deepEqual(updates, ['run.updated', 'task.updated', 'agent.status'])
       assert.equal(await prisma.taskEvent.count({ where: { taskId, eventType: 'run.failed' } }), 0)
       assert.equal(await prisma.taskEvent.count({ where: { taskId, eventType: 'run.timing',
         payload: { path: ['outcome'], equals: 'cancelled' } } }), 1)
@@ -321,7 +321,7 @@ for (const reject of ['run.updated', 'task.updated', 'stream.done'] as const) {
 }
 
 for (const race of ['pending', 'recovery', 'takeover', 'stop'] as const) {
-  runDatabaseTest(`trigger pauses while scheduled checklist waits on its run lock: ${race}`, async () => {
+  runDatabaseTest(`scheduled checklist rechecks trigger and claim after waiting for its run lock: ${race}`, async () => {
     const { whileItWaits } = await import('../../../packages/team-admin/test/agent-source-conversation-fixture.js')
     const { acquireAgentTodoRunLock } = await import('../../../packages/team-admin/src/agent-todo-lock.js')
     let triggerId = ''
@@ -338,7 +338,7 @@ for (const race of ['pending', 'recovery', 'takeover', 'stop'] as const) {
       if (race === 'pending') assert.equal(delivery.errorMessage, 'trigger_paused')
       assert.equal(await prisma.agentTodo.count({ where: { agentId } }), 0)
       assert.equal(await prisma.message.count({ where: { threadId, role: 'assistant' } }), 0)
-      assert.deepEqual(updates, lost ? [] : ['run.updated', 'task.updated'])
+      assert.deepEqual(updates, lost ? [] : ['run.updated', 'task.updated', 'agent.status'])
       const done = await prisma.threadStreamEvent.findMany({ where: { threadId, eventName: 'stream.done' } })
       assert.deepEqual(done.map(row => row.data), lost ? [] : [{ runId, agentId }])
     }, [], async (h, seeded) => {
@@ -365,7 +365,9 @@ for (const race of ['pending', 'recovery', 'takeover', 'stop'] as const) {
     }, { during: async ({ pipeline: { prisma } }, { runId }, execute) => {
       await whileItWaits(prisma, async tx => {
         assert.ok(winner)
-        await tx.agentTrigger.update({ where: { id: triggerId }, data: { enabled: false, status: 'paused' } })
+        if (race === 'pending' || race === 'recovery') {
+          await tx.agentTrigger.update({ where: { id: triggerId }, data: { enabled: false, status: 'paused' } })
+        }
         if (race === 'takeover') {
           const { claimRunExecution } = await import('@nessie/db')
           await tx.run.update({ where: { id: runId }, data: { executorHeartbeatAt: new Date(0) } })

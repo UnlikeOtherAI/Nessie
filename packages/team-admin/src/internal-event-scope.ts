@@ -68,6 +68,7 @@ export const lockInternalEventScope = async (
 
 export type LiveInternalEventTrigger = {
   id: string
+  launchRevision: string
   agentId: string
   config: unknown
   /** Where a `fixed` event's trigger reports (D1), read with it when the fire starts. */
@@ -95,7 +96,8 @@ export const findLiveInternalEventTriggers = async (
 ): Promise<LiveInternalEventTrigger[]> => {
   const agent = input.agentId ? Prisma.sql`AND "agent_id" = ${input.agentId}::uuid` : Prisma.empty
   const rows = await client.$queryRaw<Array<LiveInternalEventTrigger & { agentId: string | null }>>(Prisma.sql`
-    SELECT "id", "agent_id" AS "agentId", "config", "target_channel_id" AS "targetChannelId",
+    SELECT "id", "agent_id" AS "agentId", "launch_revision" AS "launchRevision",
+           "config", "target_channel_id" AS "targetChannelId",
            "target_thread_id" AS "targetThreadId", "report_thread_id" AS "reportThreadId"
       FROM "agent_triggers"
      WHERE "event_name" = ${input.event}

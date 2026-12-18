@@ -77,12 +77,13 @@ export const handleRunExecutionFailure = async (
     terminalMessageMetadata?: Record<string, unknown>
   },
 ): Promise<'cancelled' | 'failed'> => {
-  if (!await commitRunFailure(deps, payload, context)) return 'cancelled'
+  const failureReason = classifyError(input.error)
+  const mayAnswer = failureReason !== 'private_agent_placement' && failureReason !== 'global_agent_placement'
+  if (!await commitRunFailure(deps, payload, context, undefined, mayAnswer)) return 'cancelled'
   await input.onFailureCommitted?.()
   const selectedEvidence = hasInvestigation(context)
   const messageText = selectedEvidence ? 'The investigation did not complete.' :
     input.error instanceof Error ? input.error.message : 'Run execution failed unexpectedly'
-  const failureReason = classifyError(input.error)
   let terminalMessageMetadata = failureReason === 'credits_exhausted'
     ? { ...input.terminalMessageMetadata, orchestrationNotice: {
       kind: 'credits_exhausted', triggerMessageId: payload.messageId,
@@ -170,8 +171,7 @@ export const handleRunExecutionFailure = async (
       || payload.actorContext.actionContext.purpose === 'agent.peer_delegation'
       || payload.actorContext.actionContext.purpose === DEEP_WATER_DELIVERY_PURPOSE
     )
-    && failureReason !== 'private_agent_placement'
-    && failureReason !== 'global_agent_placement'
+    && mayAnswer
 
   const deepWaterTold = announceFailure && await tellDeepWaterRequester(deps, payload, context, failureReason)
 

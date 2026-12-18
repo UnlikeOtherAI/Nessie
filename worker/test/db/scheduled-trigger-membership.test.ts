@@ -9,6 +9,7 @@ import { cancelRefusedWake } from './refused-wake.js'
 import { buildNextScheduledRunAt, createUoaHumanAdmission, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema, ScheduledTriggerLaunchOriginSchema } from '@nessie/schemas'
 
+import { publishScheduleEvent } from './published-schedule-event.js'
 import { queueTriggerRun } from '../../src/control/trigger-run.js'
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { claimDueScheduledTriggers, finalizeScheduledTriggerClaim } from '../../src/control/trigger-scheduler-claims.js'
@@ -348,10 +349,14 @@ for (const type of ['scheduled', 'interval', 'webhook', 'event'] as const) {
       const ownerUserId = seed.userId
       assert.ok(ownerUserId)
       const visibilityRevision = randomUUID()
-      const config = { ...seed.config, visibilityRevision }
+      const config = { ...seed.config, visibilityRevision, ...(type === 'event' ? { events: ['local-test'] } : {}) }
       await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { type, config } })
-      const source = type === 'webhook' ? 'webhook' : type === 'event' ? 'event:local-test' : 'scheduler'
-      await queueTriggerRun(prisma, { trigger: await fireTarget(prisma, seed), source, payload: {} })
+      if (type === 'event') {
+        await publishScheduleEvent(prisma, seed, ownerUserId)
+      } else {
+        const source = type === 'webhook' ? 'webhook' : 'scheduler'
+        await queueTriggerRun(prisma, { trigger: await fireTarget(prisma, seed), source, payload: {} })
+      }
       const run = await prisma.run.findFirstOrThrow({ where: { triggerId: seed.triggerId } })
       const context = {
         agent: { id: seed.agentId }, channel: { id: seed.channelId, organizationId: seed.organizationId }, run,
@@ -389,6 +394,10 @@ for (const type of ['scheduled', 'interval', 'webhook', 'event'] as const) {
         await prisma.agentTriggerDelivery.update({ where: { id: delivery.id }, data: { source: 'manual' } })
         const requester = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: ownerUserId },
           tenant: actorContext.tenant, actionContext: { requestId: 'manual-trigger' } })
+        assert.equal(await revalidateUnattendedTriggerRunAdmission(prisma, context, requester), 'cancelled',
+          'changing the source cannot revive the previous launch revision')
+        const current = await fireTarget(prisma, seed)
+        await prisma.agentTriggerDelivery.update({ where: { id: delivery.id }, data: { launchRevision: current.launchRevision } })
         assert.equal(await revalidateUnattendedTriggerRunAdmission(prisma, context, requester), 'admitted')
       }
     } finally {

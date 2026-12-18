@@ -42,7 +42,8 @@ export const claimAndStartRunJob = async (
   payload: RunExecuteJobPayload,
   context: RunContext,
   state: RunJobState,
-  input: { handoffLocator: DeepWaterHandoffRunLocator | null; message: RunJobTriggerMessage },
+  input: { handoffLocator: DeepWaterHandoffRunLocator | null; message: RunJobTriggerMessage
+    subscriptionBinding?: import('./subscription-binding.js').RunSubscriptionBinding | null },
 ): Promise<HeldRunClaim | null> => {
   // Decided once, over the revalidated payload, and stored by the claim: the
   // loop's steering, `stream.start` and every reader share this one answer.
@@ -51,7 +52,7 @@ export const claimAndStartRunJob = async (
     ? PersonalInferenceRunSnapshotSchema.parse(context.run.personalInferenceSnapshot) : null
   const { claim, kickoff } = await claimRunJobExecution(deps, context, payload.messageId, {
     steeringRequesterUserId, personalInferenceSnapshot,
-  })
+  }, input.subscriptionBinding)
   if (!claim) return null
   if (kickoff) Object.assign(input.message, kickoff)
   if (!claim.claimed && claim.reason === 'cancel_requested') {

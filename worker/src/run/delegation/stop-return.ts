@@ -12,7 +12,7 @@ import type { DelegationAuthorityDeps } from './specialist-authority.js'
  * transaction, so a queued replay cannot stop another worker's live attempt. */
 export const stopConversationReturn = async (db: PrismaClient, returning: PendingConversationReturn,
   run: { id: string; personalInferenceSnapshot?: unknown }, status: 'cancelled' | 'failed',
-  deps: DelegationAuthorityDeps, lineage?: DelegationLineage) => {
+  deps: DelegationAuthorityDeps, lineage?: DelegationLineage, pickup?: { recoverFromToken?: string | null }) => {
   const { source, target } = returning
   const sourceActor = await prepareDelegationViewer({
     actorContext: AuthorizedActionContextSchema.parse(source.actorContext),
@@ -21,15 +21,16 @@ export const stopConversationReturn = async (db: PrismaClient, returning: Pendin
     if (error instanceof DelegationReadDenied) return null
     throw error
   })
-  const announce = await commitReturnStop(db, target.rootRunId, run, status, async tx => {
+  const { notice, outcome } = await commitReturnStop(db, target.rootRunId, run, status, async tx => {
     const disposition = sourceActor
       ? await returnDisposition(tx, returning, lineage, { sourceActor }) : 'silent'
     if (disposition !== 'silent') {
       return postUnavailableReturn(tx, target, disposition === 'answer' ? 'interrupted' : 'access')
     }
-  })
-  await announce?.(deps.realtimeTransport)
+  }, pickup)
+  await notice?.(deps.realtimeTransport)
   await cleanupTerminalRun(db, run.id, deps.realtimeTransport ?? null, { mode: 'best-effort' })
+  return outcome
 }
 
 /** Interrupted returns can only publish fixed copy, including a cancellation
@@ -37,8 +38,7 @@ export const stopConversationReturn = async (db: PrismaClient, returning: Pendin
 export const stopReturningRun = async (deps: ExecutionDependencies, context: RunContext,
   status: 'cancelled' | 'failed') => {
   if (!context.conversationReturn) return false
-  await stopConversationReturn(deps.prisma, context.conversationReturn, context.run, status, {
+  return stopConversationReturn(deps.prisma, context.conversationReturn, context.run, status, {
     humanAuthority: deps.humanAuthorityAdmission, realtimeTransport: deps.realtimeTransport,
-  }, { basis: context.consumedSources.list(), privateSources: context.consumedSources.privateConversationSources() })
-  return true
+  }, { basis: context.consumedSources.list(), privateSources: context.consumedSources.privateConversationSources() }, context)
 }

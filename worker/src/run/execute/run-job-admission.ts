@@ -14,7 +14,8 @@ import type { QueueAttempt } from '../tool-execution-errors.js'
 import { admitDelegationRun, failDelegationSetup } from '../delegation/admission.js'
 import { cancelUnexecutedRun, commitRunExit, loadRunContext } from './lifecycle.js'
 import type { CancellationOptions } from './cancellation-claim.js'
-import { publishTerminalStatus } from './terminal-publication.js'
+import { finishAgentActivity, publishTerminalStatus } from './terminal-publication.js'
+import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js'
 import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from './reply-placement.js'
 import { earlierThreadRoot, readOneOnOnePlan } from './one-on-one-plan.js'
 import {
@@ -40,7 +41,15 @@ export const cancelRunBeforeExecution = async (
   const result = await commitRunExit(deps.prisma, {
     kind: 'refusal', runId: context.run.id, taskId: context.task.id, ...options,
   }, deps.realtimeTransport)
-  if (result) await publishTerminalStatus(deps, context, 'cancelled', streamStarted)
+  if (result) {
+    const wasRunning = streamStarted || context.recoverFromToken !== undefined
+    await publishTerminalStatus(deps, context, 'cancelled', wasRunning)
+    if (wasRunning) await finishAgentActivity(deps, context, 'idle')
+    await drainPendingThreadMessagesBestEffort(deps.prisma, {
+      agentId: context.agent.id, threadId: context.run.threadId,
+      ...(context.run.principalUserId ? { principalUserId: context.run.principalUserId } : {}),
+    })
+  }
   return result
 }
 

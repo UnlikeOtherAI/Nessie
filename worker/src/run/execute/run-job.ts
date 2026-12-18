@@ -188,7 +188,7 @@ const runJobUnderFence = async (
     const funding = await admitRunFunding(deps, payload, context, handoffLocator)
     if (!funding) return
     const { subscriptionBinding } = funding
-    const claim = await claimAndStartRunJob(deps, payload, context, state, { handoffLocator, message })
+    const claim = await claimAndStartRunJob(deps, payload, context, state, { handoffLocator, message, subscriptionBinding })
     if (!claim) return
     claimedUnstarted = claim.priorStatus === 'pending'
     if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) throw new IndependentRunAdmissionError()
@@ -276,7 +276,7 @@ const runJobUnderFence = async (
       || caughtError instanceof InvestigationUnavailableError)) {
       await stopConversationReturn(deps.prisma, context.conversationReturn, context.run, 'cancelled', {
         humanAuthority: deps.humanAuthorityAdmission, realtimeTransport: deps.realtimeTransport,
-      })
+      }, undefined, context)
       state.terminalOutcome = 'cancelled'
       return
     }
