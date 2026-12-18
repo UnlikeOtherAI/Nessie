@@ -23,7 +23,9 @@ internal data class PageRoute(val owner: String, val address: String, val team: 
     val messageLinkEntry: String = "", val teams: List<JSONObject> = emptyList(),
     val sections: JSONObject? = null, val accounts: List<JSONObject> = emptyList(),
     val adminOrigin: String = origin, val teamGoogleReviewURL: String? = null, val highlightMessageId: String = "")
-internal class PageFailure(val code: String, val detail: JSONObject? = null) : IOException(code)
+internal class PageFailure(val code: String, val detail: JSONObject? = null) : IOException(code) {
+    val details get() = detail?.optJSONObject("details")
+}
 internal data class PageEvent(val name: String, val cursor: String, val data: String)
 internal typealias PageRequest = suspend (Map<String, String>, ((PageEvent) -> Unit)?) -> String
 

@@ -23,7 +23,7 @@ class PagesProbe : ComponentActivity() {
         getSharedPreferences("nessie-launch", MODE_PRIVATE).edit().putString("origin", "https://example.invalid").apply()
         if (intent.getBooleanExtra("clearMenu", false)) ChannelsLaunchCache.clear(this)
         val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE)),
-            intent.getStringExtra("ticketGate").orEmpty())
+            intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"))
         setContent {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: "/launch")) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }
@@ -72,7 +72,15 @@ class PagesProbe : ComponentActivity() {
     }
 }
 
-private class ExampleTeam(private val clients: ExampleClients, private val ticketGate: String) {
+private class ExampleTeam(
+    private val clients: ExampleClients, private val ticketGate: String, private val approval: String?,
+) {
+    private val approvalId = "aa403853-483b-4bac-89db-c6a804cac8cc"
+    private val gate = "/api/v1/workflows/approvals/$approvalId"
+    private var decision = "pending"
+    private val publication = JSONObject("""{"id":"action","role":"assistant","content":"Post the proof?",
+        "createdAt":"2026-12-18T09:30:00Z","author":{"id":"agent","displayName":"Studio"},
+        "metadata":{"approvalGate":{"approvalId":"$approvalId","toolName":"ticket_comment_add","status":"pending"}}}""")
     private val room = """{"id":"room","name":"print-studio","scope":"standalone","type":"public",
         "defaultThreadId":"proof","viewerIsMember":true,"viewerCanPost":true}"""
     private val parent = JSONObject("""{"id":"one","role":"user","content":"Are the proofs ready?",
@@ -81,7 +89,7 @@ private class ExampleTeam(private val clients: ExampleClients, private val ticke
         "author":{"id":"alex","displayName":"Alex Morgan"}}""")
     private var paused = false
     private var ran = false
-    private val messages = mutableListOf(parent)
+    private val messages = mutableListOf(if (approval == null) parent else publication)
     private val replies = mutableListOf(JSONObject("""{"id":"two","role":"user","content":"Ready to print.\n~~~\nA4\n~~~\n[See tasks](/comms/tasks)",
         "createdAt":"2026-12-18T10:20:00Z","attachmentCount":0,"rootMessageId":"one",
         "author":{"id":"sam","displayName":"Sam Lee"}}"""))
@@ -101,6 +109,19 @@ private class ExampleTeam(private val clients: ExampleClients, private val ticke
         val body = options["body"]?.let { JSONObject(it) }
         delay(150)
         val data = when (path.substringBefore('?')) {
+            gate -> """{"id":"$approvalId","toolName":"ticket_comment_add","status":"$decision",
+                "canResolve":true,"context":{"publicationPreview":true}}"""
+            "$gate/ticket-comment" -> {
+                val files = if (approval == "broken") "[null]" else "[]"
+                """{"approvalId":"$approvalId","body":"Can we publish the proof?","awaitsAnswer":true,
+                  "state":"$decision","files":$files,"destination":{"provider":"linear","ticketTitle":"Studio proof",
+                  "externalKey":"PROOF-1"}}"""
+            }
+            "$gate/resolve" -> {
+                check(approval == "ready" || body?.text("resolution") == "rejected")
+                decision = requireNotNull(body).getString("resolution")
+                """{"id":"$approvalId","toolName":"ticket_comment_add","status":"$decision"}"""
+            }
             "/api/auth/me" -> """{"context":{"teamId":"team"},"user":{"id":"me","displayName":"Jamie","roleIds":["admin"]}}"""
             "/api/v1/workflows" -> """[{"id":"template","name":"Send proofs"}]"""
             "/api/v1/workflows/workflow-installations" ->

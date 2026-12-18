@@ -18,7 +18,7 @@ internal fun CardApproval(card: ConversationCard) {
     val path = "/api/v1/workflows/approvals/$id"
     val actions = rememberActions()
     var settled by remember(id) { mutableStateOf("") }
-    CardRead(card, path, actions) { wire ->
+    CardRead(card, path, actions, requireCurrent = true) { wire ->
         val approval = wire.obj("data")
         val tool = gate.text("toolName").ifEmpty { approval.text("toolName") }
         if (!approval.id.equals(id, ignoreCase = true) ||
@@ -52,7 +52,7 @@ internal fun CardApproval(card: ConversationCard) {
                     }
                     card.refresh()
                 } catch (failure: PageFailure) {
-                    settled = failure.detail?.text("status")
+                    settled = failure.details?.text("status")
                         ?.takeIf { it in setOf("expired", "approved", "rejected", "cancelled") }.orEmpty()
                     throw failure
                 } finally {
@@ -81,7 +81,7 @@ internal fun CardApproval(card: ConversationCard) {
                 "clients.record.apply" in requests ->
                     ApprovalRecord(card, context.obj("clientsRecord"), id, live, actions.busy == null, ::decide)
                 tool == "ticket_comment_add" && context.optBoolean("publicationPreview") ->
-                    ApprovalTicket(card, path, id, live, actions.busy == null, ::decide)
+                    ApprovalTicket(card, context, path, id, live, actions.busy == null, ::decide)
                 tool == "clients_reply" && live ->
                     ApprovalClientReply(card, context, id, actions.busy == null, ::decide)
                 draftPath != null && live ->
@@ -100,7 +100,9 @@ internal fun CardApproval(card: ConversationCard) {
 private fun ApprovalValues(values: JSONObject) {
     values.keys().forEach { key ->
         val item = values.opt(key)
-        if (item != null && item != JSONObject.NULL) NessieListRow(key, subtitle = item.toString())
+        if (item != null && item != JSONObject.NULL) {
+            NessieListRow(key, subtitle = item.toString(), titleLines = Int.MAX_VALUE, subtitleLines = Int.MAX_VALUE)
+        }
     }
 }
 
@@ -149,7 +151,7 @@ private fun ApprovalMail(
 ) {
     val actions = rememberActions()
     var reviewed by remember { mutableStateOf(false) }
-    CardRead(card, path, actions) { wire ->
+    CardRead(card, path, actions, requireCurrent = true) { wire ->
         val draft = wire.obj("data")
         val valid = draft.text("approvalId").equals(id, ignoreCase = true) &&
             draft.text("status") == "pending" && draft.cardStrings("to").any(String::isNotBlank) && draft.opt("text") is String
@@ -172,36 +174,6 @@ private fun ApprovalMail(
 }
 
 @Composable
-private fun ApprovalTicket(
-    card: ConversationCard, path: String, id: String, live: Boolean, enabled: Boolean,
-    decide: (Boolean, Int?, String) -> Unit,
-) {
-    val actions = rememberActions()
-    CardRead(card, "$path/ticket-comment", actions) { wire ->
-        val draft = wire.obj("data")
-        val valid = draft.text("approvalId").equals(id, ignoreCase = true) &&
-            draft.obj("destination").text("provider") == "linear" && draft.opt("body") is String
-        if (valid) {
-            val target = draft.obj("destination")
-            NessieCardHeader(target.text("ticketTitle"), eyebrow = target.text("externalKey"))
-            SelectionContainer { NessieText(draft.text("body")) }
-            draft.rows("files").forEach { file ->
-                val fileId = segment(file.id)
-                val download = "$path/ticket-comment/files/$fileId"
-                if (fileId.isNotEmpty() && file.text("previewPath") == download) {
-                    CardDownload(card, actions, file.text("filename"), download, file.text("filename"))
-                }
-            }
-        }
-        if (live && valid && draft.rows("files").isNotEmpty()) {
-            NessieLink(card.t("Open in web"), { card.session.emit("present-web") })
-        }
-        if (live) ApprovalButtons(card, enabled, valid && draft.text("state") == "pending" &&
-            draft.rows("files").isEmpty(), decide)
-    }
-}
-
-@Composable
 private fun ApprovalOutreach(
     card: ConversationCard, id: String, enabled: Boolean, decide: (Boolean, Int?, String) -> Unit,
 ) {
@@ -219,7 +191,7 @@ private fun ApprovalOutreach(
     }
     if (read.loading) NessieSpinner(label = card.t("Loading…"))
     if (read.failed) NessieErrorState(card.t("The batch could not be reviewed."), onRetry = actions::refresh)
-    val result = read.value
+    val result = read.value?.takeUnless { read.loading || read.failed }
     val preview = result?.obj("preview") ?: JSONObject()
     val revision = result?.obj("batch")?.optInt("revision") ?: 0
     val recipients = preview.optInt("recipients")
@@ -264,7 +236,7 @@ private fun ApprovalDeepCrm(
     if (!live) return
     val actions = rememberActions()
     var note by remember { mutableStateOf("") }
-    CardRead(card, "/api/v1/integrations/products", actions) { wire ->
+    CardRead(card, "/api/v1/integrations/products", actions, requireCurrent = true) { wire ->
         val viewer = wire.rows("data").firstOrNull { it.text("slug") == "deep-crm" }?.obj("crm")?.obj("viewer")
         val role = viewer?.text("role")
         val signedIn = viewer?.optBoolean("signedIn") == true
@@ -299,7 +271,7 @@ private fun ApprovalRecord(
     val entry = context.text("entryId")
     if (conversation.isBlank() || entry.isBlank()) return
     val actions = rememberActions()
-    CardRead(card, "/api/v1/comms/conversations/$conversation/records", actions) { wire ->
+    CardRead(card, "/api/v1/comms/conversations/$conversation/records", actions, requireCurrent = true) { wire ->
         val data = wire.obj("data")
         val record = data.rows("records").firstOrNull { it.id.equals(entry, ignoreCase = true) } ?: return@CardRead
         val value = record.obj("value")
@@ -329,7 +301,7 @@ private fun ApprovalRecord(
 }
 
 @Composable
-private fun ApprovalButtons(
+internal fun ApprovalButtons(
     card: ConversationCard, enabled: Boolean, canApprove: Boolean, decide: (Boolean, Int?, String) -> Unit,
     send: Boolean = false,
 ) {

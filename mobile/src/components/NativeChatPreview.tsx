@@ -313,7 +313,10 @@ export function useNativeChatPreview(
       return
     }
     if (data.retire) {
-      if (nativePages) androidRoute.current.retire(data.owner)
+      if (nativePages) {
+        androidRoute.current.retire(data.owner)
+        setPainted(owner => owner === data.owner ? null : owner)
+      }
       if (!chatPreviewEnabled && !liveAdmissions.current.some(screen => screen.owner === data.owner)) return
       if (data.denied) setDestination(current => current?.key === data.routeKey ? null : current)
       if (stackActive()) sendNativeStack({ t: 'retire', owner: data.owner })
@@ -354,14 +357,16 @@ export function useNativeChatPreview(
   const homeShowing = Boolean(home && destination?.kind === 'menu' && destination.address === '/channels'
     && !webMenuOpen)
   const nativeChannelsRoot = Boolean(home && creationOwner === home.owner)
-  const active = destination ? destination.kind === 'chat'
-    : screens.some(screen => (nativePages ? !screen.sheetFor : !presentsSheet(screen.path))
-      && (!androidPages || chatPreviewEnabled || (nativePages && painted === screen.owner)))
+  const androidPage = nativePages
+    ? screens.find(item => !item.sheetFor && androidRoute.current.admits(item)) : undefined
+  const active = nativePages ? androidRoute.current.presented(androidPage, painted)
+    : destination ? destination.kind === 'chat'
+      : screens.some(screen => !presentsSheet(screen.path) && (!androidPages || chatPreviewEnabled))
   const menu = destination?.kind === 'menu' ? columns.find(column => column.kind === 'menu'
       && column.generation === destination.generation && column.routeKey === destination.key) : undefined
   const preparingMenu = destination?.kind === 'menu' && drawnScope.current === destination.generation
     && !unavailableMenus.current.has(destination.key)
-  const coversWeb = !webMenuOpen && (active || Boolean(menu) || preparingMenu)
+  const coversWeb = !webMenuOpen && (active || (!nativePages && (Boolean(menu) || preparingMenu)))
   const renderSheets = (theme: NativeShellPresentation) => {
     if (!Screen) return null
     const palette = nativeChatPalette(theme, 0, locale)
@@ -396,7 +401,7 @@ export function useNativeChatPreview(
     else sendAction(nativeEvent)
   }
   const send = ({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
-    if (webMenuOpen) return
+    if (webMenuOpen && !(nativePages && (nativeEvent.id === 'renew' || nativeEvent.id === 'present-web'))) return
     const column = liveColumns.current.find(item => nativeEvent.owner === item.kind + '/' + item.owner)
     if (column) {
       if (nativeEvent.columnRevision !== column.revision) return
@@ -444,8 +449,6 @@ export function useNativeChatPreview(
         else send({ nativeEvent })
       }} />
   }
-  const androidPage = nativePages
-    ? screens.find(item => !item.sheetFor && androidRoute.current.admits(item)) : undefined
   const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number) => {
     if (nativePages) {
       if (stackLayer) return null

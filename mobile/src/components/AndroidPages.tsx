@@ -46,7 +46,9 @@ type Column = {
 }
 
 /** The hosted list keeps its command handlers. Its native sibling draws only the current revision. */
-export function AndroidPageLayers({ page, palette, tablet, listRight, columns, hidden, painted, admissions, send, onReady }: {
+export function AndroidPageLayers({
+  page, palette, tablet, listRight, columns, hidden, painted, admissions, send, onReady,
+}: {
   page?: Parameters<AndroidAdmissions['admits']>[0]
   palette: Record<string, string>
   tablet: boolean
@@ -61,7 +63,7 @@ export function AndroidPageLayers({ page, palette, tablet, listRight, columns, h
   const { width } = useWindowDimensions()
   const current = columns.filter(column => admissions.matches(column))
   const list = tablet ? current.find(column => column.kind === 'menu') : undefined
-  const visible = !hidden && page?.owner === painted
+  const visible = !hidden && admissions.presented(page, painted)
   const { menuWidth: left, channelsWidth } = androidPageColumns(page?.path, tablet ? width : 0, listRight, list?.bounds)
   const regions = page ? (visible && left && list ? [list] : []) : current
   return <>
@@ -80,8 +82,8 @@ export function AndroidPageLayers({ page, palette, tablet, listRight, columns, h
       accessibilityElementsHidden={!visible} pointerEvents={visible ? 'auto' : 'none'} onAction={event => {
         if (event.nativeEvent.owner !== page.owner || !admissions.admits(page)) return
         if (event.nativeEvent.id === 'ready') onReady(event.nativeEvent)
-        else if (event.nativeEvent.id === 'present-web') send(event)
-        else if (visible) send(event)
+        // Credential renewal and fallback belong to the admitted session even behind a sheet.
+        else if (visible || event.nativeEvent.id === 'present-web' || event.nativeEvent.id === 'renew') send(event)
       }} />}
   </>
 }

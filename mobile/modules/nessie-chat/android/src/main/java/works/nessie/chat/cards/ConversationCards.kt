@@ -201,14 +201,23 @@ internal fun CardLink(session: PageSession, title: String, target: String) {
 @Composable
 internal fun CardRead(
     card: ConversationCard, path: String, actions: PageActions, twin: Boolean = false,
+    requireCurrent: Boolean = false,
     content: @Composable (JSONObject) -> Unit,
 ) {
-    val read = readPage(card.session.route.owner to path, actions.version) { card.session.page(path) }
+    val revision = if (requireCurrent) LocalGrantRevision.current else 0
+    val read = readPage(Triple(card.session.route.owner, path, revision), actions.version) {
+        card.session.page(path)
+    }
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     if (read.failed) {
         if (twin && card.twin.isNotBlank()) NessieText(card.twin)
         NessieErrorState(card.t("This card is unavailable."), onRetry = actions::refresh,
             layout = NessieStateLayout.Inline)
     } else if (read.value == null) NessieSpinner(label = card.t("Loading…"))
+    if (requireCurrent && read.failed) return
+    if (requireCurrent && read.loading && read.value != null) {
+        NessieSpinner(label = card.t("Loading…"))
+        return
+    }
     read.value?.let { content(it) }
 }

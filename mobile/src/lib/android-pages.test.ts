@@ -8,6 +8,22 @@ import {
 } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
 
+test('only a matching painted owner takes over from the launch menu and hosted accessibility', () => {
+  const admissions = new AndroidAdmissions()
+  const page = { path: '/channels', routeKey: 'route', generation: 'team', owner: 'view' }
+  admissions.move({ kind: 'chat', key: page.routeKey, address: page.path, generation: page.generation })
+  assert.equal(admissions.presented(undefined, null), false)
+  assert.equal(admissions.presented(page, null), false)
+  assert.equal(admissions.presented(page, 'other'), false)
+  assert.equal(admissions.presented(page, page.owner), true)
+  admissions.retire(page.owner)
+  assert.equal(admissions.presented(page, page.owner), false)
+  const replacement = { ...page, owner: 'view2' }
+  assert.equal(admissions.presented(replacement, page.owner), false)
+  admissions.retireScope(page.generation)
+  assert.equal(admissions.presented(replacement, replacement.owner), false)
+})
+
 test('tablet navigation replaces the hosted rail and keeps the directory out of its own detail', () => {
   const menu = { left: 65, width: 260 }
   const single = { channelsWidth: 0, menuWidth: 0 }
@@ -56,6 +72,8 @@ test('version two accepts channel, message, research and mail links without wide
   const id = '890df18a-a83f-46d6-8718-e03c7cb45702'
   const room = '/channels/' + id
   for (const path of ['/channels', '/channels/new', '/channels/inbox', '/channels/inbox/all', '/channels/inbox/compose',
+    '/channels/inbox/all?query=from%3Aalex', '/channels/inbox/mail/gmail/' + id + '?folder=all&query=proof',
+    '/mail/compose', '/mail/gmail/' + id + '/provider-thread?folder=all',
     '/channels/inbox/mail/compose', '/channels/inbox/mail/gmail/' + id + '/threads/m?reply=1',
     '/unread-messages?channelId=' + id, '/threads?research=new', room, room + '/info/members/add',
     room + '/threads/' + id + '/replies/' + id + '?messageId=' + id, room + '?tab=files']) {
@@ -63,6 +81,7 @@ test('version two accepts channel, message, research and mail links without wide
     assert.equal(isAndroidPage(path), false, path)
   }
   for (const path of [room + '?tab=unknown', room + '?message=42', room + '?agentCard=one', '/threads?research=42',
+    '/channels/inbox/all?query=a&other=b', '/mail/unknown/' + id + '/provider-thread',
     '/channels/inbox/mail/unknown/' + id, '/channels/inbox/mail/compose?bogus=1']) {
     assert.equal(isComposePage(path), false, path)
   }

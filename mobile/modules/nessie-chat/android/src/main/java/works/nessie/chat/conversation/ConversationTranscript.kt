@@ -301,10 +301,12 @@ internal fun ConversationTranscript(
             if (state.olderFailed) NessieErrorState(copy("Could not load this message."))
         }
         itemsIndexed(rows, key = { _, message -> "message:${message.id}" }) { index, message ->
-            val date = message.text("createdAt").substringBefore('T')
-            if (date.isNotEmpty() && date != rows.getOrNull(index - 1)?.text("createdAt")?.substringBefore('T')) {
-                NessieTranscriptDivider(copy.date(message.text("createdAt")).substringBeforeLast(','))
+            val zone = java.util.TimeZone.getDefault()
+            fun day(row: JSONObject?) = row?.text("createdAt")?.let(::parseTime)?.let {
+                transcriptDay(it, copy.locale, zone)
             }
+            val date = day(message)
+            if (date != null && date != day(rows.getOrNull(index - 1))) NessieTranscriptDivider(date)
             if (unread == message.id) NessieTranscriptDivider(copy("New messages"), mark = NessieTranscriptMark.Unread)
             val path = "${route.threadApi}/messages/${segment(message.id)}"
             val mutate = { method: String, endpoint: String, body: JSONObject? ->
@@ -317,9 +319,9 @@ internal fun ConversationTranscript(
                 session, route, channel, agents, people, message, highlighted == message.id, { state.refresh++ },
                 onReact = { mutate("POST", "/reactions", JSONObject().put("emoji", it)) },
                 onChooseReaction = { emoji = ""; reacting = message },
-                onCopy = {
+                onCopy = { text ->
                     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                        .setPrimaryClip(ClipData.newPlainText(copy("Messages"), message.text("content")))
+                        .setPrimaryClip(ClipData.newPlainText(copy("Messages"), text))
                 },
                 onEdit = { editText = message.text("content"); editing = message },
                 onDelete = { removing = message },

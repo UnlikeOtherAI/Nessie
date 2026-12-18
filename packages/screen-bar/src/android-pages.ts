@@ -37,7 +37,18 @@ export function isComposePage(address: string, besideList = false): boolean {
   } catch { return false }
   if (isComposeSheet(address)) return true
   if (path === '/comms/newsletter/forms' && query === 'new=1') return true
-  if (!hasAllowedNativeQuery(path, query, besideList)) return false
+  // Only the Compose inbox reads a search term from its own route. Older
+  // presenters keep their installed query contract.
+  if (path === '/mail/compose') return true
+  const legacy = /^\/mail\/(gmail|microsoft|mailbox)\/([^/]+)\/[^/]+\/?$/.exec(path)
+  if (legacy && NATIVE_UUID_RE.test(legacy[2] ?? '')) return true
+  let remaining = query
+  if (nativeClientsSectionOf(path) === 'connectedMail' && query) {
+    const params = new URLSearchParams(query)
+    params.delete('query')
+    remaining = params.toString()
+  }
+  if (!hasAllowedNativeQuery(path, remaining, besideList)) return false
   if (nativeClientsSectionOf(path) || devSectionForLayout(path, besideList)) return true
   if (['/channels', '/channels/new', '/threads', '/unread-messages', '/alerts'].includes(path)) return true
   if (isNativeInboxPath(path) || NATIVE_INFO_RE.test(path) || NATIVE_ROOM_RE.test(path)) return true

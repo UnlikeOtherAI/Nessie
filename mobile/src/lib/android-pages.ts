@@ -65,6 +65,9 @@ export class AndroidAdmissions {
     this.scopes.add(scope)
     if (this.target?.generation === scope) this.leave()
   }
+  presented(page: Owner | undefined, painted: string | null) {
+    return page !== undefined && !page.sheetFor && page.owner === painted && this.admits(page)
+  }
   admits(page: Owner) {
     const to = this.target
     if (!to || to.generation !== page.generation || this.retired.has(page.owner) || this.scopes.has(page.generation)) {

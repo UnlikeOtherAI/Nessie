@@ -111,7 +111,7 @@ internal fun CardAgent(card: ConversationCard) {
                     }
                     card.refresh()
                 } catch (failure: PageFailure) {
-                    issues = failure.detail?.cardStrings("fieldKeys")?.toSet().orEmpty()
+                    issues = failure.details?.cardStrings("fieldKeys")?.toSet().orEmpty()
                     throw failure
                 } finally {
                     actions.refresh()

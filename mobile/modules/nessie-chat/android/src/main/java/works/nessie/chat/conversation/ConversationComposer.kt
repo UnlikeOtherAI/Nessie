@@ -26,14 +26,21 @@ internal class ConversationDraft(private val store: SharedPreferences, private v
     var goal by mutableStateOf(saved.optBoolean("goal"))
     var sending by mutableStateOf(false)
 
-    fun save() {
-        val data = JSONObject().put("content", text).put("files", JSONArray(files))
+    private fun snapshot() = JSONObject().put("content", text).put("files", JSONArray(files))
             .put("mentions", JSONArray(mentions)).put("alsoSend", alsoSend)
             .put("confirmation", confirmation).put("goal", goal).putOpt("attempt", attempt)
-        store.edit().putString(key, data.toString()).apply()
+
+    fun save() {
+        store.edit().putString(key, snapshot().toString()).apply()
     }
 
-    fun settled() {
+    suspend fun checkpoint() {
+        val payload = snapshot().toString()
+        withContext(Dispatchers.IO) { check(store.edit().putString(key, payload).commit()) }
+    }
+
+    suspend fun settled() {
+        withContext(Dispatchers.IO) { check(store.edit().remove(key).commit()) }
         text = ""
         files = emptyList()
         attempt = null
@@ -41,7 +48,6 @@ internal class ConversationDraft(private val store: SharedPreferences, private v
         alsoSend = false
         confirmation = false
         goal = false
-        store.edit().remove(key).apply()
     }
 }
 
@@ -123,7 +129,7 @@ internal fun ConversationComposer(
                     if (check != null) audience = check
                     else {
                         draft.attempt = request
-                        draft.save()
+                        draft.checkpoint()
                         conversationDeliver(session, route, agent, agentHome, draft, state, request)
                     }
                 }
@@ -232,7 +238,7 @@ internal fun ConversationComposer(
                     actions.submit("audience", copy("conversation.couldNotSendMessage")) {
                         val resolved = conversationChooseAudience(session, route, pending, choice)
                         draft.attempt = resolved
-                        draft.save()
+                        draft.checkpoint()
                         audience = null
                         conversationDeliver(session, route, agent, agentHome, draft, state, resolved)
                     }

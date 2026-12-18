@@ -85,13 +85,13 @@ internal suspend fun conversationDeliver(
                 conversationCreateThread(session, route.channel, requireNotNull(agent).id).also {
                     request.put("targetThreadId", it)
                     draft.attempt = JSONObject(request.toString())
-                    draft.save()
+                    draft.checkpoint()
                 }
             }
         }
         request.put("requested", true)
         draft.attempt = JSONObject(request.toString())
-        draft.save()
+        draft.checkpoint()
         val payload = JSONObject(request.toString()).apply {
             listOf("targetThreadId", "targetChannelId", "requested", "sourcePosted", "copies").forEach { remove(it) }
         }
@@ -104,7 +104,7 @@ internal suspend fun conversationDeliver(
         if (copies.isNotEmpty()) {
             request.put("sourcePosted", true)
             draft.attempt = JSONObject(request.toString())
-            draft.save()
+            draft.checkpoint()
             if (message == null || message.text("content") != request.text("content") || message.text("deletedAt").isNotEmpty()) {
                 throw PageFailure("SOURCE_CHANGED")
             }
@@ -117,7 +117,7 @@ internal suspend fun conversationDeliver(
                 JSONObject().put("content", request.text("content")).put("clientMessageId", copy.text("clientMessageId")))
             request.put("copies", JSONArray(copies.drop(index + 1)))
             draft.attempt = JSONObject(request.toString())
-            draft.save()
+            draft.checkpoint()
         }
         draft.settled()
         val destination = request.text("targetChannelId")
@@ -126,7 +126,7 @@ internal suspend fun conversationDeliver(
     } catch (error: PageFailure) {
         if (conversationRefusalSettles(error.code, previouslyRequested, sourceAccepted)) {
             draft.attempt = null
-            draft.save()
+            draft.checkpoint()
         }
         throw error
     } finally { draft.sending = false }

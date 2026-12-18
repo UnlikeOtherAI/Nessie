@@ -23,13 +23,24 @@ internal fun InboxTicketLinks(session: PageSession, base: String, actions: PageA
 internal fun InboxTicketEditor(
     session: PageSession, base: String, anchor: String, actions: PageActions, close: () -> Unit,
 ) {
-    var project by remember(base, anchor) { mutableStateOf("") }
-    var board by remember(base, anchor, project) { mutableStateOf("") }
-    var priority by remember(base, anchor) { mutableStateOf("medium") }
-    var title by remember(base, anchor) { mutableStateOf("") }
-    var purpose by remember(base, anchor) { mutableStateOf("") }
-    var detail by remember(base, anchor) { mutableStateOf("") }
-    var pending by remember(base, anchor) { mutableStateOf<JSONObject?>(null) }
+    val store = rememberClientDraftStore(session, JSONArray(listOf("ticket", base, anchor)).toString())
+    RestoredClientRequest(session, store) { saved ->
+        TicketEditor(session, base, anchor, actions, store, saved, close)
+    }
+}
+
+@Composable
+private fun TicketEditor(
+    session: PageSession, base: String, anchor: String, actions: PageActions, store: ClientDraftStore,
+    saved: JSONObject?, close: () -> Unit,
+) {
+    var project by remember(base, anchor) { mutableStateOf(saved?.text("projectId") ?: "") }
+    var board by remember(base, anchor, project) { mutableStateOf(saved?.text("boardId") ?: "") }
+    var priority by remember(base, anchor) { mutableStateOf(saved?.text("priority") ?: "medium") }
+    var title by remember(base, anchor) { mutableStateOf(saved?.text("title") ?: "") }
+    var purpose by remember(base, anchor) { mutableStateOf(saved?.text("purpose") ?: "") }
+    var detail by remember(base, anchor) { mutableStateOf(saved?.text("detail") ?: "") }
+    var pending by remember(base, anchor) { mutableStateOf(saved) }
     var instruction by remember(base, anchor) { mutableStateOf("") }
     var suggestion by remember(base, anchor, project, board) { mutableStateOf<JSONObject?>(null) }
     var checkedFiles by remember(base, anchor, project, board) { mutableStateOf<Set<String>>(emptySet()) }
@@ -94,6 +105,7 @@ internal fun InboxTicketEditor(
                 if (existing != null && session.get("$base/tickets").rows("tickets").any {
                         it.text("taskId").equals(existing.text("requestId"), true)
                     }) {
+                    store.clear()
                     actions.refresh()
                     close()
                     return@submit
@@ -108,14 +120,19 @@ internal fun InboxTicketEditor(
                             .put("fromMessageId", anchor).put("toMessageId", anchor))
                         suggestion?.obj("draft")?.text("typeId")?.takeIf(String::isNotEmpty)?.let { put("typeId", it) }
                     }
+                store.save(request)
                 pending = request
                 val created = try {
                     session.post("$base/tickets", request)
                 } catch (error: PageFailure) {
-                    if (error.code in setOf("HTTP_400", "HTTP_409", "HTTP_422")) pending = null
+                    if (existing == null && error.code in setOf("HTTP_400", "HTTP_422")) {
+                        store.clear()
+                        pending = null
+                    }
                     throw error
                 }
                 check(created.id.equals(request.text("requestId"), true))
+                store.clear()
                 pending = null
                 actions.refresh()
                 close()

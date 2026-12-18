@@ -48,3 +48,23 @@ internal fun rememberClientDraftStore(session: PageSession, name: String): Clien
     val scope = session.route.preferenceKey(name)
     return remember(scope) { ClientDraftStore(context, scope) }
 }
+
+/** The form is unavailable until we know whether a previous write needs
+ * reconciliation. Token refresh must not reset an active retry. */
+@Composable
+internal fun RestoredClientRequest(
+    session: PageSession, store: ClientDraftStore, content: @Composable (JSONObject?) -> Unit,
+) {
+    var retry by remember(store) { mutableIntStateOf(0) }
+    val read by produceState(Read<JSONObject>(), store, retry) {
+        value = Read()
+        value = try { Read(store.read(), loading = false) }
+        catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+        catch (_: Exception) { Read(loading = false, failed = true) }
+    }
+    when {
+        read.failed -> works.nessie.ui.NessieErrorState(session.copy("Something went wrong"), onRetry = { retry++ })
+        read.loading -> works.nessie.ui.NessieSpinner(label = session.copy("Loading…"))
+        else -> key(store) { content(read.value?.takeIf { it.length() > 0 }) }
+    }
+}

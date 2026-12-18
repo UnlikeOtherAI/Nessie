@@ -154,7 +154,7 @@ private fun ContactMerge(
                 session.post(contactApi(survivor.id) + "/merge", body).text("survivorId").ifEmpty { survivor.id }
             } catch (failure: PageFailure) {
                 if (failure.code !in listOf("CRM_APPROVAL_REQUIRED", "CONTACT_MERGED") ||
-                    failure.detail?.text("survivorId") != survivor.id) throw failure
+                    failure.details?.text("survivorId") != survivor.id) throw failure
                 survivor.id
             }
             close()

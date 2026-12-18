@@ -124,11 +124,16 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
             "variants":[{"channel":"email","language":"en","revision":1,"body":"Hi {{first_name}}, your order {{order_id}} is ready."}]}]}"""
         "/api/v1/comms/providers" -> """{"providers":[{"provider":"google","available":true}]}"""
         "/api/v1/comms/calendars", "/api/v1/workflows/settings/scoped" -> "{}"
+        "/api/v1/identity/team/members" -> """{"items":[{"userId":"alex","email":"alex@example.invalid"}]}"""
+        "/api/v1/comms/calendar/meetings" -> throw PageFailure("HTTP_409", JSONObject(
+            """{"code":"CALENDAR_NOT_WRITABLE","details":{"reason":"not_connected"}}"""))
         "/api/v1/comms/calendar/team-week" -> {
             val start = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 14); set(Calendar.MINUTE, 0) }
             val from = wireTime(start.time)
             start.add(Calendar.HOUR_OF_DAY, 1)
-            """{"calendars":[{"id":"calendar","name":"Studio","events":[{"id":"review","title":"Proof review",
+            val roster = """[{"userId":"me","self":true},{"userId":"alex","label":"Alex Morgan"},
+                {"userId":"sam","label":"Sam Lee"}]"""
+            """{"roster":$roster,"people":$roster,"calendars":[{"id":"calendar","name":"Studio","events":[{"id":"review","title":"Proof review",
                 "start":"$from","end":"${wireTime(start.time)}","location":"Print desk"}]}]}"""
         }
         else -> throw PageFailure("HTTP_404")

@@ -75,11 +75,23 @@ private fun RecordJournalForm(
     session: PageSession, actions: PageActions, schema: JSONObject, path: String, initialKind: String,
     close: () -> Unit,
 ) {
-    var kind by remember { mutableStateOf(initialKind) }
-    var title by remember { mutableStateOf("") }
-    var body by remember { mutableStateOf("") }
+    val store = rememberClientDraftStore(session, "journal/$path")
+    RestoredClientRequest(session, store) { saved ->
+        JournalEntry(session, actions, schema, path, initialKind, store, saved, close)
+    }
+}
+
+@Composable
+private fun JournalEntry(
+    session: PageSession, actions: PageActions, schema: JSONObject, path: String, initialKind: String,
+    store: ClientDraftStore, saved: JSONObject?, close: () -> Unit,
+) {
+    val entry = saved?.obj("entry")
+    var kind by remember { mutableStateOf(entry?.text("kind") ?: initialKind) }
+    var title by remember { mutableStateOf(entry?.text("title").orEmpty()) }
+    var body by remember { mutableStateOf(entry?.text("body").orEmpty()) }
     var time by remember { mutableStateOf(Date()) }
-    var attempt by remember { mutableStateOf<JSONObject?>(null) }
+    var attempt by remember { mutableStateOf(saved) }
     var result by remember { mutableStateOf<JSONObject?>(null) }
     fun submit(token: String = "") {
         actions.submit("journal", session.records("fields.loadFailed")) {
@@ -89,9 +101,20 @@ private fun RecordJournalForm(
                 val request = attempt ?: clientsBody("authorityVersion" to schema.text("authorityVersion"),
                     "schemaVersion" to schema.text("schemaVersion"), "entry" to clientsBody("kind" to kind,
                         "title" to title.trim(), "body" to body, "occurredAt" to wireTime(if (kind == "note") Date() else time),
-                        "idempotencyKey" to UUID.randomUUID().toString())).also { attempt = it }
-                session.post(path, request)
+                        "idempotencyKey" to UUID.randomUUID().toString()))
+                store.save(request)
+                attempt = request
+                try {
+                    session.post(path, request)
+                } catch (failure: PageFailure) {
+                    if (failure.details?.text("createAttemptState") == "not_applied") {
+                        store.clear()
+                        attempt = null
+                    }
+                    throw failure
+                }
             }
+            if (response.text("state") in setOf("done", "approval_required")) store.clear()
             result = response
             if (response.text("state") == "done") close()
         }
@@ -105,7 +128,10 @@ private fun RecordJournalForm(
         NessiePageMargin {
             NessieTextArea(body, { body = it }, session.records("personJournal.body"))
         }
-    } else PageNote(title)
+    } else {
+        PageNote(title)
+        if (body.isNotBlank()) PageNote(body)
+    }
     val outcome = result
     if (outcome == null) {
         val valid = title.isNotBlank() && title.length <= 300 && body.length <= 100_000 &&

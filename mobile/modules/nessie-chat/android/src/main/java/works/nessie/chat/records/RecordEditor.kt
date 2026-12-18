@@ -108,7 +108,7 @@ internal fun RecordEditor(
                             body.put("version", record.opt("version")))
                     }
                 } catch (failure: PageFailure) {
-                    if (failure.detail?.text("createAttemptState") == "not_applied") {
+                    if (failure.details?.text("createAttemptState") == "not_applied") {
                         store.save(JSONObject().put("values", values))
                         attempt = null
                     }

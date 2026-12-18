@@ -16,7 +16,7 @@ internal fun ConversationMessage(
     onRefresh: () -> Unit,
     onReact: (String) -> Unit,
     onChooseReaction: () -> Unit,
-    onCopy: () -> Unit,
+    onCopy: (String) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onUnread: () -> Unit,
@@ -50,7 +50,13 @@ internal fun ConversationMessage(
     val menu = if (!readable) emptyList() else listOf(buildList {
         if (canReply) add(NessieMenuItem(t("Reply in thread"), NessieIconName.Reply, onClick = reply))
         if (canPost) add(NessieMenuItem(t("Reaction"), onClick = onChooseReaction))
-        add(NessieMenuItem(t("Copy text"), NessieIconName.Copy, onClick = onCopy))
+        val content = message.text("content")
+        if (content.isNotEmpty()) add(NessieMenuItem(t("Copy text"), NessieIconName.Copy) { onCopy(content) })
+        val scope = session.route
+        messageLink(scope.messageLinkEntry, scope.organization, scope.team, channel.id, message.text("threadId"),
+            message.text("rootMessageId"), message.id)?.let { url ->
+            add(NessieMenuItem(t("Copy link to message"), NessieIconName.Link) { onCopy(url) })
+        }
         add(NessieMenuItem(t("Mark unread"), onClick = onUnread))
         if (canPost) add(NessieMenuItem(t("Create ticket"), onClick = { ticket = true }))
         if (mine && canPost) {

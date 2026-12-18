@@ -138,7 +138,7 @@ private fun MailList(
     val account = selected?.androidMailAccount()
     val route = account?.path ?: "/channels/inbox/all"
     val query = session.clientsQueryValues()
-    var search by remember(route, folder) { mutableStateOf(query["query"].orEmpty()) }
+    var search by remember(route, folder, query["query"]) { mutableStateOf(query["query"].orEmpty()) }
     var cursor by remember(route, folder, query, actions.version) { mutableStateOf<String?>(null) }
     var previous by remember(route, folder, query, actions.version) { mutableStateOf<List<String?>>(emptyList()) }
     var showFolders by remember(route) { mutableStateOf(false) }
@@ -173,7 +173,7 @@ private fun MailList(
         }
     }
     NessieTextField(search, { search = it }, session.mail("mail.search"), onSubmit = {
-        session.open(clientsQuery(route, query + ("query" to search.trim())))
+        session.open(clientsQuery(route, query + ("query" to search.trim().ifEmpty { null })))
     })
     val label = filters.first { it.first == filter }.second
     NessieMenu(listOf(filters.map { (choice, title) ->
