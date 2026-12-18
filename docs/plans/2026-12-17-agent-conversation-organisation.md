@@ -392,14 +392,20 @@ each arm, before the candidate limit, so pages are whole.
 - `schedule_task` / `schedule_message` gain `conversation: 'own' | 'here'`. Recurring and
   interval default to `own` in an agent DM; once defaults to `here`. The description says a
   run in its own conversation does not see this chat, so the instructions must stand alone.
-  The receipt names the conversation.
+  The receipt names the conversation. When a live DM request creates a repeating task,
+  `schedule_task` serializes creations for that message, including on Restart. An active task
+  from the same request with the same name, instructions, timing and setup thread already
+  does the work. Asking for a different reporting conversation returns the existing task ID
+  and leaves its destination unchanged. Use Move to change where it reports. Another message
+  can ask for the same task. Cancelled tasks and one-offs are outside this check.
 - `agent_conversation_move` `{ conversation?, to: 'new' | <id>, title?, sources? }`. It runs
   only on the DM person's own live turn in that DM. It posts the existing conversation card for
   the destination and says what moved, what stayed and why. It also says that work already
   started finishes where it started. The new conversation opens with a code-written card that
   links each conversation the sources left, one card per pair. The model decides from the
   person's words whether they asked for a move. The run's note names the tool only when
-  something reports into the chat, and a refused `schedule_task` amendment names it.
+  movable reports into the chat. A refused destination amendment gives the exact Move
+  arguments when the tool is available and the requested placement differs.
   A retry of the same message and arguments finds the first attempt's receipt and writes
   nothing new; the updates named are keyed sorted, so their order does not matter. `sources` and
   `conversation` together are refused with a sentence. Every message of the turn — batched,

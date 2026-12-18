@@ -53,6 +53,7 @@ const triggerRecord = (config: unknown) => ({
 test('generic trigger creation strips caller-supplied launch identity', () => {
   assert.deepEqual(
     stripServerOwnedTriggerConfig({
+      scheduleRequestKey: 'forged',
       createdByUserId: launchOrigin.userId,
       createdViaTool: true,
       launchOrigin,
@@ -69,12 +70,14 @@ test('generic trigger updates preserve server-owned launch identity', () => {
       {
         createdByUserId: launchOrigin.userId,
         createdViaTool: true,
+        scheduleRequestKey: 'original',
         launchOrigin,
         prompt: 'before',
       },
       {
         createdByUserId: '00000000-0000-4000-8000-00000000000f',
         createdViaTool: false,
+        scheduleRequestKey: 'forged',
         launchOrigin: { ...launchOrigin, teamId: 'forged-team' },
         prompt: 'after',
       },
@@ -82,6 +85,7 @@ test('generic trigger updates preserve server-owned launch identity', () => {
     {
       createdByUserId: launchOrigin.userId,
       createdViaTool: true,
+      scheduleRequestKey: 'original',
       launchOrigin,
       prompt: 'after',
     },

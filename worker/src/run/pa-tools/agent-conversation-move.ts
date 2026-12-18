@@ -28,9 +28,9 @@ const UUID = z.string().trim().uuid()
 /** The tool's input, exported for the evaluation's grader to read calls by. */
 export const AgentConversationMoveInputSchema = z.object({
   conversation: UUID.optional(),
-  to: z.union([z.literal('new'), UUID]),
+  to: z.union([z.literal('new'), z.string().trim().uuid('Use "new" or the destination conversation UUID.')]),
   title: z.string().trim().min(1).max(200).optional(),
-  sources: z.array(UUID).min(1).max(50).optional(),
+  sources: z.array(UUID).min(1, 'For all updates omit sources. For one schedule supply its UUID.').max(50).optional(),
 }).strict()
 
 const NOT_LIVE = 'Only the person this chat is with can move its updates, and only while they are asking you here.'

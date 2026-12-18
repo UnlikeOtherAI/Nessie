@@ -153,7 +153,8 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'array',
           minItems: 1, maxItems: 50,
           items: { type: 'string', format: 'uuid' },
-          description: 'Omit for all updates. For a subset, use exact source UUIDs from the reporting list '
+          description: 'For all updates omit this field entirely. Never send an empty array. For a subset, use exact '
+            + 'source UUIDs from the reporting list '
             + 'or list_scheduled_tasks. Omit `conversation`. Message references like #abc123 are invalid.',
         },
       },
