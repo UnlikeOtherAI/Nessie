@@ -70,7 +70,7 @@
     "invite": {
       "title": "邀请他人",
       "steps": [
-        "点击<strong>邀请成员</strong>。",
+        "点击<strong>邀请成员</strong>。你也可以请智能体打开邀请表单。",
         "选择<strong>从你的组织中选择</strong>并搜索姓名，或选择<strong>通过邮箱邀请</strong>并输入邮箱地址。",
         "选择现有成员将其加入此团队，或按 <strong>Send invitation</strong> 通过电子邮件向新成员发送加入链接。"
       ],

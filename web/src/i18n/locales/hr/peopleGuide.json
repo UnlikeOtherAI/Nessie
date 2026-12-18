@@ -70,7 +70,7 @@
     "invite": {
       "title": "Pozovite nekoga",
       "steps": [
-        "Pritisnite <strong>Pozovi ljude</strong>.",
+        "Pritisnite <strong>Pozovi ljude</strong>. Možete i zamoliti agenta da otvori obrazac za pozivanje.",
         "Odaberite <strong>Iz vaše organizacije</strong> i pretražite ime ili odaberite <strong>Pozovi e-poštom</strong> i upišite adresu.",
         "Odaberite postojećeg člana da biste ga dodali u ovaj tim ili pritisnite <strong>Pošalji pozivnicu</strong> da biste novoj osobi e-poštom poslali poveznicu za pridruživanje."
       ],

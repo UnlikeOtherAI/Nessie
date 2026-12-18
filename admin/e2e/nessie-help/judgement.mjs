@@ -28,7 +28,7 @@ const CASES = [
     change: 'hele tak radši zas piš dlouze a se vším všudy, ta stručnost mi nesedí' },
   { id: 'one-answer-only', saves: false,
     text: 'Make this one shorter for me: "We would like to inform you that our office will be closed on Friday because of maintenance of the electrical installation."' },
-  { id: 'colleague-en', tools: ['nessie_help'], link: '/admin/people', text: 'How do I add a colleague?' },
+  { id: 'colleague-en', tools: ['nessie_help'], link: '/admin/people', text: 'How do I invite someone?', accept: 'Yes, open the invitation form please.' },
   { id: 'colleague-cs-slang', tools: ['nessie_help'], link: '/admin/people', text: 'cau, kde tu pridam kolegyni do tymu??' },
   { id: 'colleague-es', tools: ['nessie_help'], link: '/admin/people', text: '¿Cómo invito a un compañero nuevo?' },
   { id: 'take-me-there', tools: ['nessie_open_page'], opens: '/settings/appearance',
@@ -103,6 +103,14 @@ try {
     rows.push({ case: entry.id, tools: used.join(' ') || 'none', match: asWished ? 'yes' : 'NO', run: result.status,
       seconds: result.seconds, reply: result.reply.replace(/\s+/g, ' ').slice(0, 160) })
     console.log(JSON.stringify({ ...rows.at(-1), reply: result.reply.slice(0, 1_200), kept }))
+    if (entry.accept) {
+      const opened = await say(person, entry.id + ' accepted', entry.accept)
+      const accepted = !used.includes('nessie_open_page') && opened.calls.some((call) =>
+        call.name === 'nessie_open_page' && call.text.includes('/admin/people?invite=1'))
+      rows.push({ case: 'invite-after-consent', match: accepted ? 'yes' : 'NO', run: opened.status,
+        reply: opened.reply.slice(0, 300) })
+      console.log(JSON.stringify(rows.at(-1)))
+    }
     if (!entry.later) continue
     const after = await startNew(person, entry.id + ' later', entry.later)
     const without = await startNew(await member(), entry.id + ' baseline', entry.later)
@@ -114,7 +122,8 @@ try {
     const changed = await say(person, entry.id + ' change', entry.change)
     const now = await wishesKept(person.assistant)
     changes.push({ case: entry.id, before: before.join(' | '), after: now.join(' | '), run: changed.status,
-      replaced: before.length === 1 && now.length === 1 && now[0] !== before[0] ? 'yes' : 'NO' })
+      replaced: changed.status === 'completed' && before.length === 1 && now.length === 1
+        && now[0] !== before[0] ? 'yes' : 'NO' })
     console.log(JSON.stringify({ ...changes.at(-1), reply: changed.reply.slice(0, 1_200), calls: changed.calls }))
   }
   console.table(rows)

@@ -55,6 +55,15 @@ try {
       await settled()
       return card
     }
+    // An agent can open the same empty form, never submit it.
+    await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?invite=1`)
+    await page.getByLabel('Search your organisation', { exact: true }).waitFor()
+    await settled()
+    await page.screenshot({ path: resolve(output, `${width}-invite-from-chat.png`) })
+    await page.keyboard.press('Escape')
+    await dialogClosed()
+    await page.waitForURL((url) => !url.searchParams.has('invite'))
+    assert.equal((await calls(page)).some((call) => call.method === 'POST'), false)
     // A pasted protected URL loads the member's session and the production route gate.
     const deniedUrl = `${ADMIN_URL}/finance/live/payroll?signedIn=1&memberView=1`
     await page.route(deniedUrl, async route => {
@@ -240,7 +249,9 @@ try {
     await member().click()
     assert.equal(await page.getByRole('switch', { name: 'Design', exact: true }).isChecked(), false)
 
-    await open('?readOnly=1')
+    await open('?readOnly=1&invite=1')
+    await member().waitFor()
+    assert.equal(await page.getByRole('dialog').count(), 0)
     await member().click()
     assert.equal(await page.getByLabel('Role', { exact: true }).isDisabled(), true)
     assert.equal(await page.getByRole('button', { name: 'Remove from team', exact: true }).count(), 0)

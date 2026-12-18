@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { forgetMessageThoughts } from '@nessie/memory'
+import { auditThought, forgetMessageThoughts } from '@nessie/memory'
 
 import { supersedeMemory } from '../../../packages/memory/src/consolidation-filing.js'
 import { authorizeMemorySource } from '../../src/run/execute/memory-source-authority.js'
@@ -82,12 +82,26 @@ runDatabaseTest('K09 preserves old intent and rationale separately from pending 
       eventAt, lateArrival: lateReason.updatedAt, olderReason: lateReason.id,
       pendingIntent: pending.id, completedEvidence: completed.id, bodiesIndependent: true,
     } }))
+    const original = sink.admittedVersions?.().find(version => version.kind === 'thought' && version.id === id)
+    assert.ok(original)
+    const recheck = () => authorizeMemorySource(deps, { actorContext: context.actorContext } as never, run, original)
     await supersedeMemory(pool, { thoughtId: id, supersededBy: pending.id })
+    await assert.rejects(recheck(), /withdrawn/)
+    const record = (runId: string) => auditThought(pool, { thoughtId: id, action: 'replaced',
+      actorType: 'agent', actorId: run.agent.id, diff: { runId, nextId: pending.id } })
+    await record(randomUUID())
+    await assert.rejects(recheck(), /withdrawn/)
+    await record(run.run.id)
+    await recheck()
     await assert.rejects(read(id), /unavailable|not readable/)
     const history = await runMemorySearchTool(context, { query: pending.id, history: true })
     assert.deepEqual(memoryIdsIn(history), [id, pending.id].sort())
     assert.match(history, /Earlier versions, replaced/)
     assert.doesNotMatch(history, /received copy receipt/)
+    await prisma.thought.update({ where: { id }, data: { metadata: {
+      superseded_by: pending.id, remember_admission: 'forgotten',
+    } } })
+    await assert.rejects(recheck(), /withdrawn/)
     t.diagnostic('catalogue ' + JSON.stringify({ pair: 'K09/R07', observations: {
       replacement: pending.id, retired: id, exactReadOfRetiredDenied: true, authorizedHistoryPreserved: true,
       unrelatedOutcomeNotInHistory: true,

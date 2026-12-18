@@ -70,7 +70,7 @@
     "invite": {
       "title": "Hívjon meg valakit",
       "steps": [
-        "Nyomja meg a <strong>Személyek meghívása</strong> gombot.",
+        "Nyomja meg a <strong>Személyek meghívása</strong> gombot. Egy ügynököt is megkérhetsz a meghívóűrlap megnyitására.",
         "Válassza az <strong>Az Ön szervezetéből</strong> lehetőséget, és keressen névre, vagy válassza a <strong>Meghívás e-mailben</strong> lehetőséget, és írja be a címet.",
         "Válassz ki egy meglévő tagot a csapathoz adáshoz, vagy nyomd meg a <strong>Meghívó küldése</strong> gombot, hogy egy új személy e-mailben kapjon csatlakozási hivatkozást."
       ],

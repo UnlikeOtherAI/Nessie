@@ -70,7 +70,7 @@
     "invite": {
       "title": "Convidar algú",
       "steps": [
-        "Prem <strong>Convida persones</strong>.",
+        "Prem <strong>Convida persones</strong>. També pots demanar a un agent que obri el formulari d’invitació.",
         "Tria <strong>De la teva organització</strong> i cerca un nom, o tria <strong>Convida per correu electrònic</strong> i escriu l’adreça.",
         "Selecciona un membre existent per afegir-lo a aquest equip, o prem <strong>Envia la invitació</strong> per enviar per correu a una persona nova un enllaç per unir-se."
       ],
