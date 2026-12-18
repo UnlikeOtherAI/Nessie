@@ -179,6 +179,8 @@ export type ConversationMovePresses = {
   press: (threadId: string) => ConversationMovePress
   /** The press Try again repeats in this conversation, while it has not succeeded or been refused. */
   outstanding: (threadId: string) => ConversationMovePress | null
+  /** Whether this press is still the one outstanding in its conversation: not ended, dismissed or replaced. */
+  isOutstanding: (press: ConversationMovePress) => boolean
   /** A success or a refusal ends that press; the next press in its conversation is new. */
   end: (press: ConversationMovePress) => void
   /** Dismissed: nothing is outstanding in this conversation any more. */
@@ -203,9 +205,37 @@ export const createConversationMovePresses = (
       return next
     },
     outstanding: (threadId) => presses.get(threadId) ?? null,
+    isOutstanding: (press) => presses.get(press.threadId)?.clientRequestId === press.clientRequestId,
     end: (press) => {
       if (presses.get(press.threadId)?.clientRequestId === press.clientRequestId) presses.delete(press.threadId)
     },
     drop: (threadId) => { presses.delete(threadId) },
   }
+}
+
+/**
+ * What the doorway does with one press's answer: the notice its conversation
+ * shows, and whether to open the new conversation. Only the press still
+ * outstanding in its conversation speaks; after Dismiss, or a newer press
+ * there, its answer writes no notice and opens nothing (null). A success has
+ * moved the updates all the same, and the move's mutation refreshes what the
+ * screen reads (the conversation's record and sources) whatever this says.
+ * A success opens the new conversation only while its conversation is the one
+ * on screen (`onScreen`: null once the reader went elsewhere, or a page was
+ * pushed over it).
+ */
+export const conversationMoveAnswer = (
+  presses: ConversationMovePresses,
+  press: ConversationMovePress,
+  answer: { kind: 'moved' } | { kind: 'failed'; notice: ConversationMoveNotice },
+  onScreen: string | null,
+): { notice: ConversationMoveNotice | null; open: boolean } | null => {
+  if (!presses.isOutstanding(press)) return null
+  if (answer.kind === 'moved') {
+    presses.end(press)
+    return { notice: null, open: onScreen === press.threadId }
+  }
+  // Only a failure a retry may cure keeps the press; a refusal ends it.
+  if (answer.notice.kind === 'refused') presses.end(press)
+  return { notice: answer.notice, open: false }
 }

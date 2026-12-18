@@ -6,10 +6,11 @@ import { useMoveConversationUpdates } from '../../../../facades/agents/conversat
 import { useConversation } from '../../../../facades/threads/conversation'
 import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 import { conversationPath } from '../../../../lib/conversation-path'
+import { useOverlayLayerCovered } from '../../../../navigation/overlay-layer'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import {
-  conversationMoveKeptState, conversationMoveNotice, createConversationMovePresses, mayMoveConversationUpdates,
-  readConversationMoveKept, withoutConversationMoveKept,
+  conversationMoveAnswer, conversationMoveKeptState, conversationMoveNotice, createConversationMovePresses,
+  mayMoveConversationUpdates, readConversationMoveKept, withoutConversationMoveKept,
   type ConversationMoveDoorway, type ConversationMoveNotice, type ConversationMovePress,
 } from '../move-conversation-updates'
 
@@ -55,12 +56,16 @@ export const useConversationMoveDoorway = (input: {
   const [notices, setNotices] = useState<Readonly<Record<string, ConversationMoveNotice>>>({})
   const [presses] = useState(createConversationMovePresses)
   // Where the reader stands when an answer arrives: one who has gone on to
-  // another conversation, or left Channels altogether, is not pulled into it.
-  const onScreen = useRef(activeThreadId)
+  // another conversation, left Channels altogether, or, on a phone, has a page
+  // pushed over this one (the stack keeps it mounted beneath, its layer
+  // covered: `useOverlayLayerCovered`) is not pulled into it. Where no stack
+  // hosts the screen, it is never covered.
+  const covered = useOverlayLayerCovered()
+  const onScreen = useRef<string | null>(activeThreadId)
   useEffect(() => {
-    onScreen.current = activeThreadId
+    onScreen.current = covered ? null : activeThreadId
     return () => { onScreen.current = null }
-  }, [activeThreadId])
+  }, [activeThreadId, covered])
   const kept = readConversationMoveKept(location.state, activeThreadId)
 
   const setNoticeFor = useCallback((threadId: string, next: ConversationMoveNotice | null) => {
@@ -76,17 +81,17 @@ export const useConversationMoveDoorway = (input: {
     const channelId = activeChannel.id
     setNoticeFor(current.threadId, { kind: 'pending' })
     mutateAsync({ agentId: conversationAgent.id, ...current }).then((result) => {
-      presses.end(current)
-      setNoticeFor(current.threadId, null)
-      if (onScreen.current !== current.threadId) return
+      const answered = conversationMoveAnswer(presses, current, { kind: 'moved' }, onScreen.current)
+      if (!answered) return
+      setNoticeFor(current.threadId, answered.notice)
+      if (!answered.open) return
       const state = conversationMoveKeptState(result, { channelId, threadId: current.threadId })
       void openRoute(conversationPath({ id: result.threadId, channel: { id: result.channelId } }),
         state ? { state } : undefined)
     }, (error: unknown) => {
-      const failure = conversationMoveNotice(error, t)
-      // Only a failure a retry may cure keeps the press; a refusal ends it.
-      if (failure.kind === 'refused') presses.end(current)
-      setNoticeFor(current.threadId, failure)
+      const answered = conversationMoveAnswer(presses, current,
+        { kind: 'failed', notice: conversationMoveNotice(error, t) }, onScreen.current)
+      if (answered) setNoticeFor(current.threadId, answered.notice)
     })
   }, [activeChannel, conversationAgent, mutateAsync, openRoute, presses, setNoticeFor, t])
 
