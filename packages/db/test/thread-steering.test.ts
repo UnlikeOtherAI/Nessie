@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { discardTriggerWakes, skipDiscardedWakes } from '../src/discarded-trigger-wakes.js'
 import { seedAdmittedChat } from './chat-launch-fixture.js'
 
 import { Prisma, PrismaClient } from '@prisma/client'
@@ -384,4 +385,24 @@ runDatabaseTest('waiting replies under different cards drain into one run each, 
   // reply and the later login reply each wait for their own run.
   assert.deepEqual(drained, [loginAgain, invoices, loginLate])
   assert.equal(await prisma.runThreadPendingMessage.count({ where: { threadId: s.thread.id } }), 0)
+})
+
+runDatabaseTest('discarding queued trigger work never settles a person’s chat receipt', async t => {
+  const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
+  const s = await seed(prisma, t)
+  const slot = { agentId: s.agent.id, threadId: s.thread.id }
+  await prisma.run.create({ data: { ...slot, status: 'running' } })
+  const messageId = await pend(prisma, s, { content: 'Keep my place.', userId: s.person.id })
+  const marker = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: { ...slot, messageId } })
+  const { triggerId, triggerDeliveryId } = marker
+  assert.ok(triggerId && triggerDeliveryId)
+  await prisma.$transaction(async tx => {
+    await discardTriggerWakes(tx, triggerId)
+    await skipDiscardedWakes(tx, { deliveryIds: [triggerDeliveryId], runIds: [] })
+  })
+  const receipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: triggerDeliveryId } })
+  assert.equal(receipt.source, 'explicit_human_start')
+  assert.equal(receipt.status, 'delivered')
+  assert.equal(await prisma.runThreadPendingMessage.count({ where: { seq: marker.seq } }), 1)
 })

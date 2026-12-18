@@ -27,7 +27,7 @@ import {
 import { claimThreadRunOrPend, enqueueRunExecution, lockTriggerLaunchRevision,
   StaleTriggerLaunchError, triggerVisibilityOf } from '@nessie/db'
 import { dispatchWorkflowTrigger } from './trigger-dispatch-workflow.js'
-import { commitTriggerFire, recordManualTriggerDispatchFailure } from './trigger-fire-commit.js'
+import { commitTriggerFire, lockDispatchSlots, recordManualTriggerDispatchFailure } from './trigger-fire-commit.js'
 import { manualStartViewer, manualTriggerDedupeNamespace, withoutManualStarts } from './manual-start-visibility.js'
 import { TriggerOperationChanged, triggerOperationWhere, triggerRevisionWhere,
   type AdmittedTriggerOperation } from './trigger-operation-scope.js'
@@ -291,6 +291,7 @@ export const dispatchAgentTrigger = async (
 
   try {
     const result = await dispatchTransaction(async (tx) => {
+      await lockDispatchSlots(tx, [{ agentId, threadId: threadTarget.threadId }])
       await lockTriggerLaunchRevision(tx, trigger.id, trigger.launchRevision)
       const delivery = await tx.agentTriggerDelivery.create({
         data: {

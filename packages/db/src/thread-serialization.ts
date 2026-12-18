@@ -168,7 +168,7 @@ export const drainPendingThreadMessages = async (
 
     // Before any waiting row is written: a resume or a mailbox switched off
     // discards these same wakes meanwhile.
-    await lockSlotWakes(tx, input)
+    if (!await lockSlotWakes(tx, input)) return null
 
     // Batch order is thread arrival order (the message's createdAt), not the
     // order concurrent decide jobs happened to record their pending markers;

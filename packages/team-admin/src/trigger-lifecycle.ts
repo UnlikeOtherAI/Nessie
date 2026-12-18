@@ -257,7 +257,9 @@ export const deleteAgentTrigger = async (
       const retired = await tx.agentTrigger.updateMany({ where: agentTriggerScopeWhere(scope),
         data: { retiredAt: new Date(), enabled: false, status: 'paused' } })
       if (!retired.count) return false
-      await tx.agentTriggerDelivery.updateMany({ where: { triggerId: trigger.id }, data: { nextRetryAt: null } })
+      await tx.agentTriggerDelivery.updateMany({
+        where: { triggerId: trigger.id, nextRetryAt: { not: null } }, data: { nextRetryAt: null },
+      })
       return true
     }
     if (trigger.type === 'ticket_changed' && trigger.agentId) {
@@ -268,7 +270,9 @@ export const deleteAgentTrigger = async (
       })
       if (!retired.count) return false
       await endTicketWorkForTrigger(tx, { actor: options.actor, reason: 'trigger_deleted', triggerId: trigger.id })
-      await tx.agentTriggerDelivery.updateMany({ where: { triggerId: trigger.id }, data: { nextRetryAt: null } })
+      await tx.agentTriggerDelivery.updateMany({
+        where: { triggerId: trigger.id, nextRetryAt: { not: null } }, data: { nextRetryAt: null },
+      })
       return true
     }
     if (await tx.agentTriggerDelivery.count({ where: { triggerId: trigger.id } })) return false

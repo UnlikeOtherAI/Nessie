@@ -38,7 +38,7 @@ const findConversationMessageAdmission = async (
       JOIN organizations org ON org.id = c.organization_id JOIN users person ON person.id = m.user_id
       JOIN teams team ON team.id = ${teamId}::uuid
       JOIN agents target ON target.id = ${input.agentId}::uuid AND target.organization_id = org.id
-        AND (target.team_id IS NULL OR target.team_id = team.id)
+        AND target.deleted_at IS NULL AND (target.team_id IS NULL OR target.team_id = team.id)
       JOIN LATERAL (
         SELECT 'orchestrate:' || m.id AS key
         UNION ALL SELECT 'orchestrate:invite:' || m.id || ':' || target.id
@@ -72,7 +72,7 @@ const findConversationMessageAdmission = async (
         AND EXISTS (SELECT 1 FROM jsonb_array_elements(ingress.payload->'channelAgents') candidate
           WHERE candidate->>'id' = ${input.agentId} AND candidate->>'principalUserId'
             IS NOT DISTINCT FROM ${input.principalUserId ?? null}::text)
-      LIMIT 1
+      LIMIT 1 FOR KEY SHARE OF target
   `)
   if (!source?.admitted) return null
   const binding = { channelId: input.channelId, threadId: input.threadId,

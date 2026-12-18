@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { drainPendingThreadMessages } from '@nessie/db'
+import { drainPendingThreadMessages, lockThreadRunSlot } from '@nessie/db'
+import { holdAgent, whileItWaits } from '../../packages/team-admin/test/agent-source-conversation-fixture.js'
 import {
   createAgentTodoTemplate,
   materializeScheduledAgentTodosForRun,
@@ -102,25 +103,23 @@ runDatabaseTest('webhook dispatch while a run is active pends, then drains into 
     await prisma.$disconnect()
   })
 
-  // First fire claims the slot and creates the run.
-  const first = await dispatchAgentTrigger(prisma, {
-    dedupeKey: `d-${randomUUID()}`,
-    payload: { n: 1 },
-    source: 'webhook',
-    triggerId: seed.triggerId,
-  })
+  // A scheduled fire already holds the slot. It must still be able to
+  // take its trigger while this API fire waits for that same slot.
+  const first = await whileItWaits(prisma, seed.triggerId,
+    tx => lockThreadRunSlot(tx, seed), () => dispatchAgentTrigger(prisma, {
+      dedupeKey: `d-${randomUUID()}`, payload: { n: 1 }, source: 'webhook', triggerId: seed.triggerId,
+    }))
   assert.equal(first.kind, 'queued')
   if (first.kind !== 'queued') return
   assert.ok(first.runId)
   assert.equal(first.existing, false)
 
-  // The second fire waits while the first run is in flight.
-  const second = await dispatchAgentTrigger(prisma, {
-    dedupeKey: `d-${randomUUID()}`,
-    payload: { n: 2 },
-    source: 'webhook',
-    triggerId: seed.triggerId,
-  })
+  // Deletion takes the agent first and then its triggers. The fire must
+  // let it get that far before claiming the trigger itself.
+  const second = await whileItWaits(prisma, seed.triggerId, holdAgent(seed.agentId),
+    () => dispatchAgentTrigger(prisma, {
+      dedupeKey: `d-${randomUUID()}`, payload: { n: 2 }, source: 'webhook', triggerId: seed.triggerId,
+    }))
   assert.equal(second.kind, 'queued')
   if (second.kind !== 'queued') return
   // No run yet — the fire is a durable pending marker + delivered delivery.
@@ -161,6 +160,22 @@ runDatabaseTest('webhook dispatch while a run is active pends, then drains into 
     where: { id: runs[0]!.id },
     data: { status: 'completed', finishedAt: new Date() },
   })
+  // A writer already deleting either parent must be able to finish. A drain
+  // cannot take the delivery first and then wait on its parent's foreign key.
+  for (const parent of ['agent', 'trigger']) {
+    await prisma.$transaction(async held => {
+      if (parent === 'agent') await held.$queryRaw`SELECT id FROM agents WHERE id = ${seed.agentId}::uuid FOR UPDATE`
+      else await held.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${seed.triggerId}::uuid FOR UPDATE`
+      const result = await prisma.$transaction(async tx => {
+        await tx.$executeRaw`SET LOCAL lock_timeout = '1s'`
+        return drainPendingThreadMessages(tx, { agentId: seed.agentId, threadId: seed.threadId })
+      })
+      assert.equal(result, null, parent)
+      assert.equal(await held.runThreadPendingMessage.count({ where: { triggerDeliveryId: second.delivery.id } }), 1)
+      assert.equal((await held.agentTriggerDelivery.findUniqueOrThrow({ where: { id: second.delivery.id } })).status,
+        'delivered')
+    })
+  }
   const followUpRunId = await drainPendingThreadMessages(prisma, {
     agentId: seed.agentId,
     threadId: seed.threadId,

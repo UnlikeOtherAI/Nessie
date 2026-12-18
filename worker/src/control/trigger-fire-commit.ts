@@ -19,6 +19,11 @@ export const lockTriggerFireScope = async (
   )
   const claim = trigger.schedulerClaim ? Prisma.sql`AND scheduler_claim_id = ${trigger.schedulerClaim.id}::uuid
     AND next_run_at = ${trigger.schedulerClaim.nextRunAt}` : Prisma.empty
+  // Deletion locks the agent before removing its triggers. Do not wait
+  // for that same agent while already holding one of those triggers.
+  const live = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT id FROM agents WHERE id = ${trigger.agentId}::uuid AND deleted_at IS NULL FOR SHARE`
+  if (!live.length) return false
   const revision = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT id FROM agent_triggers
     WHERE id = ${trigger.id}::uuid AND launch_revision = ${trigger.launchRevision}
@@ -43,7 +48,7 @@ export const lockTriggerFireScope = async (
       AND a.agent_kind = ${trigger.agent.agentKind}::"AgentKind"
       AND a.team_id IS NOT DISTINCT FROM ${trigger.agent.teamId}::uuid
       AND a.project_id IS NOT DISTINCT FROM ${trigger.agent.projectId}::uuid
-    FOR SHARE OF t, c, a, o`)
+    FOR SHARE OF t, c, o`)
   if (!destination || destination.hosted !== admission.hosted || await resolveChannelOwningTeamId(tx, {
     channelId: trigger.targetChannelId, organizationId: executionOrigin.organizationId,
   }) !== (executionOrigin.teamId ?? null)) return false

@@ -101,6 +101,9 @@ export const deleteAgent = async (
         triggerId: trigger.id,
       })
     }
+    // Deleting the triggers nulls both references on pending messages. Remove
+    // those launch markers first so none can be mistaken for a legacy chat.
+    await tx.runThreadPendingMessage.deleteMany({ where: { agentId: agent.id } })
     await tx.agentTrigger.deleteMany({ where: { agentId: agent.id } })
     await tx.run.updateMany({ where: { agentId: agent.id, status: { in: ['pending', 'waiting_approval', 'waiting_input'] } }, data: { status: 'cancelled', finishedAt: now, cancelRequestedAt: now, cancelRequestedByUserId: actorContext.actor.actorId } })
     await tx.run.updateMany({ where: { agentId: agent.id, status: 'running', cancelRequestedAt: null }, data: { cancelRequestedAt: now, cancelRequestedByUserId: actorContext.actor.actorId } })

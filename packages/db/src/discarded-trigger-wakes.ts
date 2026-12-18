@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { EXPLICIT_START_DELIVERY } from './manual-trigger-delivery.js'
 
 /**
  * Wakes that will never run, settled as `skipped`. Left `delivered` with
@@ -18,6 +19,10 @@ import { Prisma } from '@prisma/client'
 
 type Tx = Prisma.TransactionClient
 
+// A configured manual rule can fire from Run now or from reconnecting an
+// app. The synthetic manual rule recording a person's own start never fires.
+export const standingWake = Prisma.sql`d.source IS DISTINCT FROM ${EXPLICIT_START_DELIVERY}`
+
 /**
  * Locks the deliveries of the waiting messages (`p`) that match, before any of
  * those messages is written, and answers with their ids. A person's own
@@ -26,29 +31,44 @@ type Tx = Prisma.TransactionClient
 const lockWaitingWakes = async (tx: Tx, waiting: Prisma.Sql): Promise<string[]> => {
   const rows = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT d.id::text AS id FROM agent_trigger_deliveries d
-    JOIN agent_triggers rule ON rule.id = d.trigger_id AND rule.type <> 'manual'
-    WHERE d.id IN (SELECT p.trigger_delivery_id FROM run_thread_pending_messages p WHERE ${waiting})
+    WHERE ${standingWake} AND d.id IN (SELECT p.trigger_delivery_id FROM run_thread_pending_messages p WHERE ${waiting})
     ORDER BY d.id FOR NO KEY UPDATE OF d`)
   return rows.map((row) => row.id)
 }
 
 /**
- * What a drain locks first, once it holds the slot: the standing trigger of
- * every mailbox with a message waiting in the thread, shared until the
- * follow-up commits (a mailbox switched off locks it to discard its wakes),
- * then every wake waiting in the slot.
+ * A drain holds the slot. Protect the live agent and trigger references a
+ * follow-up would need before locking deliveries. If a parent is being
+ * deleted, let its writer finish and the next sweep decide what remains.
+ * Mailbox disable also updates the trigger before removing messages, so it
+ * needs the stronger SHARE guard. A card recovery touches just its answer.
  */
 export const lockSlotWakes = async (
-  tx: Tx, slot: { agentId: string; principalUserId?: string; threadId: string },
-): Promise<void> => {
-  await tx.$queryRaw(Prisma.sql`
-    SELECT t.id FROM agent_triggers t
-    WHERE t.admitted_mailbox_id IS NOT NULL AND EXISTS (
-      SELECT 1 FROM run_thread_pending_messages p
-      WHERE p.trigger_id = t.id AND p.agent_id = ${slot.agentId}::uuid AND p.thread_id = ${slot.threadId}::uuid
-    ) ORDER BY t.id FOR SHARE OF t`)
-  await lockWaitingWakes(tx, Prisma.sql`p.agent_id = ${slot.agentId}::uuid AND p.thread_id = ${slot.threadId}::uuid
-    AND p.principal_user_id IS NOT DISTINCT FROM ${slot.principalUserId ?? null}::uuid`)
+  tx: Tx, slot: { agentId: string; principalUserId?: string; threadId: string; onlyMessageId?: string },
+): Promise<boolean> => {
+  const waiting = Prisma.sql`p.agent_id = ${slot.agentId}::uuid AND p.thread_id = ${slot.threadId}::uuid
+    AND p.principal_user_id IS NOT DISTINCT FROM ${slot.principalUserId ?? null}::uuid
+    ${slot.onlyMessageId ? Prisma.sql`AND p.message_id = ${slot.onlyMessageId}::uuid` : Prisma.empty}`
+  const [parents] = await tx.$queryRaw<Array<{ ready: boolean }>>(Prisma.sql`
+    WITH needed AS MATERIALIZED (
+      SELECT DISTINCT p.trigger_id FROM run_thread_pending_messages p WHERE ${waiting}
+    ), live AS MATERIALIZED (
+      SELECT a.id FROM agents a WHERE a.id = ${slot.agentId}::uuid AND a.deleted_at IS NULL
+        AND EXISTS (SELECT 1 FROM needed) FOR KEY SHARE OF a SKIP LOCKED
+    ), ordinary AS (
+      SELECT t.id FROM agent_triggers t JOIN needed n ON n.trigger_id = t.id
+      WHERE t.admitted_mailbox_id IS NULL AND EXISTS (SELECT 1 FROM live)
+      ORDER BY t.id FOR KEY SHARE OF t SKIP LOCKED
+    ), mailbox AS (
+      SELECT t.id FROM agent_triggers t JOIN needed n ON n.trigger_id = t.id
+      WHERE t.admitted_mailbox_id IS NOT NULL AND EXISTS (SELECT 1 FROM live)
+      ORDER BY t.id FOR SHARE OF t SKIP LOCKED
+    )
+    SELECT EXISTS (SELECT 1 FROM live) AND (SELECT count(trigger_id) FROM needed)
+      = (SELECT count(*) FROM ordinary) + (SELECT count(*) FROM mailbox) AS ready`)
+  if (!parents?.ready) return false
+  await lockWaitingWakes(tx, waiting)
+  return true
 }
 
 /**
@@ -66,9 +86,8 @@ export const skipDiscardedWakes = async (
   await tx.$executeRaw(Prisma.sql`
     UPDATE agent_trigger_deliveries d
     SET status = 'skipped', next_retry_at = NULL, error_message = 'trigger_paused'
-    FROM agent_triggers rule
     WHERE d.id = ANY(${[...new Set(input.deliveryIds)]}::uuid[]) AND d.status IN ('pending', 'delivered')
-      AND rule.id = d.trigger_id AND rule.type <> 'manual'
+      AND ${standingWake}
       AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.trigger_delivery_id = d.id AND r.id <> ALL(${runIds}))
       AND NOT EXISTS (SELECT 1 FROM runs r
         WHERE r.drained_trigger_delivery_ids @> ARRAY[d.id] AND r.id <> ALL(${runIds}))`)
@@ -116,10 +135,10 @@ export const lockDiscardedRunWakes = async (
     FROM runs r
     WHERE r.id = ${input.runId}::uuid AND r.cancel_requested_at IS NULL
       AND (r.status = 'pending' OR (r.status = 'running' AND ${input.claimedUnstarted === true}))
-      AND EXISTS (SELECT 1 FROM agent_trigger_deliveries stale
-        JOIN agent_triggers changed ON changed.id = stale.trigger_id
-        WHERE (stale.id = r.trigger_delivery_id OR stale.id = ANY(r.drained_trigger_delivery_ids))
-          AND changed.type <> 'manual' AND stale.launch_revision <> changed.launch_revision)
+      AND EXISTS (SELECT 1 FROM agent_trigger_deliveries d
+        JOIN agent_triggers rule ON rule.id = d.trigger_id
+        WHERE (d.id = r.trigger_delivery_id OR d.id = ANY(r.drained_trigger_delivery_ids))
+          AND ${standingWake} AND d.launch_revision <> rule.launch_revision)
     FOR NO KEY UPDATE OF r`)
   return run?.deliveryIds ?? []
 }

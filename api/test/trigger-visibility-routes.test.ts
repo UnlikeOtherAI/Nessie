@@ -289,6 +289,22 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       assert.deepEqual(await dispatch(prisma, currentManual, 'first-click'), failed)
       assert.equal((await dispatch(prisma, currentManual, 'fresh-click')).kind, 'queued')
 
+      // Run now on a configured manual trigger is still a trigger fire.
+      // While its thread is busy, the next fire waits for the same slot.
+      const afterFire = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: manual.id } })
+      const queued = await dispatch(prisma, afterFire, 'waiting-click')
+      assert.ok(queued.kind === 'queued')
+      const pending = { where: { triggerDeliveryId: queued.delivery.id } }
+      assert.equal(await prisma.runThreadPendingMessage.count(pending), 1)
+      for (const action of ['pause', 'resume']) {
+        const changed = await app.inject({ method: 'POST', url: `/api/v1/workflows/triggers/${manual.id}/${action}` })
+        assert.equal(changed.statusCode, 200, changed.body)
+      }
+      assert.equal(await prisma.runThreadPendingMessage.count(pending), 0)
+      const skipped = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: queued.delivery.id } })
+      assert.equal(skipped.status, 'skipped')
+      assert.equal(skipped.errorMessage, 'trigger_paused')
+
       // A payer authorizes the team's schedule without being a reader of its destination.
       signedIn = owner!
       const pausedTeam = await create({ type: 'interval', visibility: 'team', enabled: false,

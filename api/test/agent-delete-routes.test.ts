@@ -187,12 +187,16 @@ dbTest('the delete revokes every live capability and keeps the row', async () =>
     const message = await prisma.message.create({ data: {
       threadId: thread.id, agentId, role: 'assistant', content: 'Keep the historical conversation.',
     } })
+    const pending = await prisma.runThreadPendingMessage.create({ data: {
+      agentId, channelId, threadId: thread.id, messageId: message.id, actorContext: actorFor(stewardUserId),
+    } })
     const otherHome = await prisma.knowledgeSpace.create({ data: {
       organizationId: orgId, projectId, name: 'Other agent documents', ownerAgentId: teamOwnedAgentId,
       visibility: 'private', createdBy: stewardUserId,
     } })
     const outcome = await deleteAgent(prisma, actorFor(stewardUserId), agentId)
     assert.equal(outcome.kind, 'deleted')
+    assert.equal(await prisma.runThreadPendingMessage.count({ where: { seq: pending.seq } }), 0)
     const historical = await prisma.message.findUniqueOrThrow({ where: { id: message.id }, include: { agent: true } })
     assert.equal(historical.content, message.content)
     assert.equal(historical.agent?.name, 'Retired Agent')
