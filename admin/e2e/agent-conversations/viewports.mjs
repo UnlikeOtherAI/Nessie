@@ -20,19 +20,24 @@ export const VIEWPORT_NAMES = ['desktop', 'tablet', 'phone']
 // The phone keeps the DM home mounted under the active thread. Each has its
 // own section picker, and only the active one can open this thread's tabs.
 export const openThreadSection = async (page, section) => {
+  // Back from a communication may already restore the selected section.
+  if (new URL(page.url()).searchParams.get('tab') === section) return
   const current = page.locator('[data-phone-navigation-layer="current"]')
   const id = `channel-tab-${section}`
   const tab = current.getByTestId(id)
   const picker = current.locator('button.tabbar-trigger[aria-label="Channel sections"]')
-  await tab.or(picker).waitFor()
-  if (await tab.isVisible()) {
-    await tab.click()
-    return
-  }
-  await picker.click()
+  // At tablet width the strip can collapse while the other sections load.
+  // Let Playwright re-resolve either control right up to the actual click.
+  await tab.or(picker).click({ timeout: 12_000 })
+  await page.waitForFunction((target) => (
+    new URLSearchParams(window.location.search).get('tab') === target
+    || document.querySelector('[role="listbox"][aria-label="Channel sections"]')
+  ), section, { timeout: 12_000 })
+  if (new URL(page.url()).searchParams.get('tab') === section) return
   const options = page.getByRole('listbox', { name: 'Channel sections' })
-  await options.getByTestId(id).click()
+  await options.getByTestId(id).click({ timeout: 12_000 })
   await options.waitFor({ state: 'hidden' })
+  await page.waitForURL((url) => url.searchParams.get('tab') === section, { timeout: 12_000 })
 }
 
 export const openGallery = async (browser, { screenshots, token }) => {
