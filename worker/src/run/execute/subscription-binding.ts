@@ -1,5 +1,4 @@
 import { Prisma } from '@prisma/client'
-import { QueueRetryAfterError } from '@nessie/runtime'
 import {
   assertAgentModelFunding,
   assertServerSubscriptionProvider,
@@ -202,7 +201,7 @@ export const subscriptionPinFields = (binding: RunSubscriptionBinding) => ({
 
 /** A concurrent first claim picked another funding source. Retry admission
  * with fresh run data, rolling back the stale claim in the same transaction. */
-export class RunFundingChanged extends QueueRetryAfterError {}
+export class RunFundingChanged extends Error {}
 
 /** Persist the pin so continuations and restarts re-enter the same lane. */
 export const persistRunSubscriptionBinding = async (
@@ -214,18 +213,22 @@ export const persistRunSubscriptionBinding = async (
     modelSubscriptionModel: input.binding.fundingPin.model,
     modelSubscriptionEpoch: input.binding.epoch,
     modelSubscriptionId: input.binding.subscriptionId,
-    modelContextWindowTokens: input.binding.contextWindowTokens ?? null,
   }
+  // A provider can lower its advertised context limit. Never restore a
+  // larger value that an overlapping attempt saw before that change.
+  const capacity = input.binding.contextWindowTokens ?? null
   const written = await tx.run.updateMany({
     where: {
       id: input.runId, organisationModelPin: { equals: Prisma.DbNull },
       localInferenceBindingId: null, personalInferenceSnapshot: { equals: Prisma.DbNull },
       OR: [{ modelSubscriptionId: null, modelSubscriptionModel: null, modelSubscriptionEpoch: null,
-        modelFundingVersion: null }, pin],
+        modelFundingVersion: null }, { ...pin, OR: [
+        { modelContextWindowTokens: null }, ...(capacity ? [{ modelContextWindowTokens: { gte: capacity } }] : []),
+      ] }],
     },
-    data: pin,
+    data: { ...pin, modelContextWindowTokens: capacity },
   })
-  if (!written.count) throw new RunFundingChanged('Run funding changed during admission.', 1_000)
+  if (!written.count) throw new RunFundingChanged('Run funding changed during admission.')
 }
 
 /**

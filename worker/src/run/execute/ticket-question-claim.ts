@@ -28,7 +28,9 @@ export const claimRunJobExecution = async (
   const workId = context.ticketQuestionWorkId
   const publishers = await prepareNestedEventPublishers(deps, runId)
   const ticketId = context.run.ticketWorkId
-  if (!workId && !ticketId && !subscription) return { claim: await claimRunForExecution(deps.prisma, runId, options, publishers) }
+  if (!workId && !ticketId && !subscription) {
+    return { claim: await claimRunForExecution(deps.prisma, runId, options, publishers) }
+  }
 
   const start = ticketId && await prepareFirstTicketStart(deps, ticketId)
   const token = randomUUID()

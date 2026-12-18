@@ -69,6 +69,7 @@ export const handleRunExecutionFailure = async (
     planContext: RunPlanContext | null
     streamStarted: boolean
     invocations?: import('@nessie/runtime').InvocationRecord[]
+    stopStats?: import('./budget-stop.js').BudgetStopStats
     onFailureCommitted?: () => Promise<void>
     // Overrides the default "I hit an error…" reply for terminal outcomes that
     // are not crashes — e.g. a budget-cap stop that produced no partial answer,

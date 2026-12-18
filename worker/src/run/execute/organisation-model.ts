@@ -130,7 +130,7 @@ const pinOnRun = async (
   })
   if (written.count === 1) return pin
   const row = await prisma.run.findUniqueOrThrow({ select: { organisationModelPin: true }, where: { id: runId } })
-  if (!row.organisationModelPin) throw new RunFundingChanged('Run funding changed during admission.', 1_000)
+  if (!row.organisationModelPin) throw new RunFundingChanged('Run funding changed during admission.')
   return RunOrganisationModelPinSchema.parse(row.organisationModelPin)
 }
 

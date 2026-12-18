@@ -71,18 +71,31 @@ export const executeRunJob = async (
   // way into the agentic loop so a drain reaches the checkpoint path instead of
   // killing a 45-minute run mid-inference.
   options: { signal?: AbortSignal } = {},
-): Promise<void> =>
-  withRunExecutorFence(
-    payload.runId,
-    () => runJobUnderFence(deps, payload, queueAttempt, options)
-      .catch(error => recoverReturnError(deps.prisma, payload.runId, queueAttempt, error)),
-  )
+): Promise<void> => {
+  // A competing pin rolls back our claim. Even on the last queue attempt,
+  // retry admission once with a fresh observation before settling the run.
+  const execute = (refreshed: boolean) => withRunExecutorFence(payload.runId, async () => {
+    try {
+      await runJobUnderFence(deps, payload, queueAttempt, options, refreshed)
+    } catch (error) {
+      if (error instanceof RunFundingChanged && !refreshed) throw error
+      await recoverReturnError(deps.prisma, payload.runId, queueAttempt, error)
+    }
+  })
+  try {
+    await execute(false)
+  } catch (error) {
+    if (!(error instanceof RunFundingChanged)) throw error
+    await execute(true)
+  }
+}
 
 const runJobUnderFence = async (
   deps: ExecutionDependencies,
   payload: RunExecuteJobPayload,
   queueAttempt: QueueAttempt,
   options: { signal?: AbortSignal },
+  refreshed: boolean,
 ): Promise<void> => {
   // A voice contribution can arrive during the turn. Once admitted, keep the
   // restriction through every later authority refresh, including tool calls.
@@ -189,7 +202,9 @@ const runJobUnderFence = async (
     const funding = await admitRunFunding(deps, payload, context, handoffLocator)
     if (!funding) return
     const { subscriptionBinding } = funding
-    const claim = await claimAndStartRunJob(deps, payload, context, state, { handoffLocator, message, subscriptionBinding })
+    const claim = await claimAndStartRunJob(deps, payload, context, state, {
+      handoffLocator, message, subscriptionBinding,
+    })
     if (!claim) return
     claimedUnstarted = claim.priorStatus === 'pending'
     if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) throw new IndependentRunAdmissionError()
@@ -272,7 +287,11 @@ const runJobUnderFence = async (
       onLoopResult: (result) => { state.loopResult = result }, onSetupDone: stageClock.markSetupDone,
     })
   } catch (caughtError) {
-    if (caughtError instanceof TicketQuestionClaimBusy || caughtError instanceof RunFundingChanged) throw caughtError
+    if (caughtError instanceof TicketQuestionClaimBusy) throw caughtError
+    // A stale funding read gets a fresh admission, within the original job budget.
+    if (caughtError instanceof RunFundingChanged && (!refreshed || queueAttempt.attempt < queueAttempt.maxAttempts)) {
+      throw caughtError
+    }
     if (context.conversationReturn && (caughtError instanceof DelegationReadDenied
       || caughtError instanceof InvestigationUnavailableError)) {
       await stopConversationReturn(deps.prisma, context.conversationReturn, context.run, 'cancelled', {

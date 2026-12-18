@@ -1,3 +1,4 @@
+import { DEFAULT_CACHE_READ_WEIGHT, meterSpend } from '../loop-budget.js'
 import { stopReturningRun } from '../delegation/stop-return.js'
 import { hasInvestigation } from './investigation-receipts.js'
 import { PersonalInferenceRunSnapshotSchema } from '@nessie/schemas'
@@ -200,7 +201,7 @@ const finishCancelledRun = async (
     summary: 'Run cancelled by user',
   })
   await publishTerminalStatus(deps, context, 'cancelled', Boolean(
-    input.silent && (input.streamStarted || context.recoverFromToken !== undefined),
+    !context.conversationReturn && input.silent && (input.streamStarted || context.recoverFromToken !== undefined),
   ))
   await finishAgentActivity(deps, context, 'idle')
   // A cancelled run still releases the (agent, thread) slot: pended messages
@@ -248,6 +249,7 @@ export type FailedTurn = {
   planContext: RunPlanContext | null
   streamStarted: boolean
   invocations?: InvocationRecord[]
+  stopStats?: BudgetStopStats
 }
 
 /** Stop won the run lock. Keep the failed attempt's spend and close its plan.
@@ -261,11 +263,10 @@ export const finishStopDuringFailure = async (
     try { await context.assertInvestigationCurrent() } catch { silent = true }
   }
   const invocations = turn?.invocations ?? []
-  const totalTokensUsed = invocations.reduce((tokens, { usage }) =>
-    tokens + (usage.totalTokens ?? ((usage.inputTokens ?? 0) + (usage.outputTokens ?? 0))), 0)
+  const stats = turn?.stopStats ?? { ...emptyTurn, ...meterSpend(invocations, DEFAULT_CACHE_READ_WEIGHT) }
   return finishCancelledRun(deps, payload, context, turn?.planContext ?? null, {
     invocations, hadPartialText: false, responseText: '', notice: buildCancelStopNotice(false),
-    stats: { ...emptyTurn, totalTokensUsed }, silent, streamStarted: turn?.streamStarted ?? false,
+    stats, silent, streamStarted: turn?.streamStarted ?? false,
   })
 }
 

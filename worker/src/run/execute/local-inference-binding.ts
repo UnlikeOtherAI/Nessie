@@ -92,6 +92,13 @@ const resolveLocalInferenceBinding = async (
   // built-in waits for it, so any other agent's binding read still starts at
   // once beside the dispatch's recipient read.
   if (context.agent.systemManaged) await overlayPrivateBuiltInModelChoice(deps, context)
+  // A changed agent default cannot move an existing subscription run to a device.
+  if (context.run.modelSubscriptionId) return { kind: 'not-local' }
+  if (context.run.localInferenceBindingId && !context.run.personalInferenceSnapshot
+    && (context.run.localInferenceBindingId !== context.agent.localInferenceBindingId
+      || context.agent.provider === 'executor/chatgpt')) {
+    return { kind: 'unavailable', reason: 'This run’s local model connection was removed or replaced' }
+  }
   const boardResearch = await prepareBoardResearchLocalAuthority(deps.prisma, context, deps.humanAuthorityAdmission)
   const personal = boardResearch ? null : await resolvePersonalInferenceBinding(deps, context)
   if (personal) return personal
@@ -277,7 +284,7 @@ export const persistRunLocalInferenceBinding = async (
 ): Promise<void> => {
   if (input.binding.personalInference) {
     if (!await publishPersonalInferenceRunSource(prisma, input.runId, input.binding.personalInference)) {
-      throw new Error('Personal inference run source changed or an opposite route already claimed it.')
+      throw new RunFundingChanged('Personal inference run source changed or an opposite route already claimed it.')
     }
     return
   }
@@ -312,7 +319,7 @@ export const persistRunLocalInferenceBinding = async (
     },
   })
   if (updated.count !== 1) {
-    throw new RunFundingChanged('Local inference run pin changed before admission completed.', 1_000)
+    throw new RunFundingChanged('Local inference run pin changed before admission completed.')
   }
 }
 

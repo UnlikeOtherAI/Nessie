@@ -396,9 +396,13 @@ for (const type of ['scheduled', 'interval', 'webhook', 'event'] as const) {
           tenant: actorContext.tenant, actionContext: { requestId: 'manual-trigger' } })
         assert.equal(await revalidateUnattendedTriggerRunAdmission(prisma, context, requester), 'cancelled',
           'changing the source cannot revive the previous launch revision')
-        const current = await fireTarget(prisma, seed)
-        await prisma.agentTriggerDelivery.update({ where: { id: delivery.id }, data: { launchRevision: current.launchRevision } })
-        assert.equal(await revalidateUnattendedTriggerRunAdmission(prisma, context, requester), 'admitted')
+        // Delivery revisions are immutable. Run now creates a new receipt.
+        const manual = await prisma.agentTriggerDelivery.create({ data: {
+          triggerId: seed.triggerId, source: 'manual', status: 'delivered', deliveredAt: new Date(), payload: {},
+          dedupeKey: randomUUID(), runThreadId: run.threadId,
+        } })
+        const fresh = { ...context, run: { ...run, triggerDeliveryId: manual.id } }
+        assert.equal(await revalidateUnattendedTriggerRunAdmission(prisma, fresh, requester), 'admitted')
       }
     } finally {
       await cleanup(prisma, seed)

@@ -226,13 +226,15 @@ export const handleRunLoopOutcome = async (
         invocations: input.loopResult.invocations,
         runId: context.run.id,
       })
-      await handleRunExecutionFailure(deps, payload, context, {
+      const outcome = await handleRunExecutionFailure(deps, payload, context, {
+        stopStats: input.loopResult,
         error: new Error(`Run stopped at ${classifyBudgetStop(input.loopResult.exhaustedBudget)}`),
         planContext: input.planContext,
         streamStarted: input.streamStarted,
         terminalMessage: stopPlan.notice.key,
         terminalMessageMetadata: { runStop: stopPlan.runStopMetadata },
       })
+      if (outcome === 'cancelled') return outcome
     }
     // Enqueued only after this run is terminal, so the per-(agent, thread)
     // single-run invariant is never broken to force a continuation.
@@ -248,7 +250,8 @@ export const handleRunLoopOutcome = async (
       invocations: input.loopResult.invocations,
       runId: context.run.id,
     })
-    await handleRunExecutionFailure(deps, payload, context, {
+    return handleRunExecutionFailure(deps, payload, context, {
+      stopStats: input.loopResult,
       error: input.loopResult.incompleteReason === 'provider_output_limit'
         ? new ProviderOutputLimitError()
         : new EmptyProviderResponseError(),
@@ -256,7 +259,6 @@ export const handleRunLoopOutcome = async (
       streamStarted: input.streamStarted,
       terminalMessage: responseText,
     })
-    return 'failed'
   }
 
   await restoreMailAutomationDeliveryState(deps, context)

@@ -10,7 +10,11 @@ export async function publishScheduleEvent(
   const { organizationId, channelId } = seed
   const { teamId } = await prisma.channel.findUniqueOrThrow({ where: { id: channelId } })
   await prisma.organizationMember.updateMany({ where: { organizationId, userId: ownerUserId }, data: { role: 'admin' } })
-  const event = { eventType: 'local-test', source: 'event:local-test', payload: {}, actorContext:
+  // This is a new publication after the test edited the trigger. A legacy
+  // job without acceptance time cannot exercise authority granted by edits.
+  const [clock] = await prisma.$queryRaw<{ at: Date }[]>`SELECT clock_timestamp() AS at`
+  const acceptedAt = new Date(clock!.at.getTime() + 1).toISOString()
+  const event = { acceptedAt, eventType: 'local-test', source: 'event:local-test', payload: {}, actorContext:
     AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: ownerUserId, roles: ['admin'] },
       tenant: { organizationId, teamId }, actionContext: { requestId: randomUUID() } }) }
   const origin = await prisma.queueJob.create({ data: { topic: 'trigger.event.dispatch', payload: event } })

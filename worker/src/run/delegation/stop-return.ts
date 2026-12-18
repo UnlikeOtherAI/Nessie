@@ -40,5 +40,8 @@ export const stopReturningRun = async (deps: ExecutionDependencies, context: Run
   if (!context.conversationReturn) return false
   return stopConversationReturn(deps.prisma, context.conversationReturn, context.run, status, {
     humanAuthority: deps.humanAuthorityAdmission, realtimeTransport: deps.realtimeTransport,
-  }, { basis: context.consumedSources.list(), privateSources: context.consumedSources.privateConversationSources() }, context)
+  }, {
+    basis: context.consumedSources.list(),
+    privateSources: context.consumedSources.privateConversationSources(),
+  }, context)
 }

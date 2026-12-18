@@ -91,7 +91,9 @@ export const admitRunFunding = async (
   const organizationPays = subscriptionBinding === null && localLane.kind !== 'local'
   const beforeTerminalization = handoffLocator ? async (tx: Prisma.TransactionClient) => {
     // Both runtime operations use only $queryRaw. Keep the handoff under the same run lock.
-    const failed = await failDeepWaterHandoffStart(tx as PrismaClient, { ...handoffLocator, runId: handoffLocator.runId })
+    const failed = await failDeepWaterHandoffStart(tx as PrismaClient, {
+      ...handoffLocator, runId: handoffLocator.runId,
+    })
     if (failed) return
     const lookup = await findDeepWaterHandoffRun(tx as PrismaClient, handoffLocator)
     if (lookup.kind === 'found' && lookup.run.status === 'failed') return

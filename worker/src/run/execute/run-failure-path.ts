@@ -48,6 +48,7 @@ export const handleRunFailurePath = async (
     presence: AgentPresenceRegistry
     queueAttempt: QueueAttempt
     streamStarted: boolean
+    stopStats?: import('./budget-stop.js').BudgetStopStats
     thinkingRecorder: ThinkingRecorder
   },
 ): Promise<'cancelled'> => {
@@ -93,6 +94,7 @@ export const handleRunFailurePath = async (
     planContext: input.planContext,
     streamStarted: input.streamStarted,
     invocations: input.invocations,
+    ...(input.stopStats ? { stopStats: input.stopStats } : {}),
     onFailureCommitted: () => recordFailedAttempt(deps, payload, context, input, error),
     ...(error instanceof ExplicitGoalIntentAdmissionError ? { terminalMessage: error.message } : {}),
   })

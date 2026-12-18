@@ -163,7 +163,11 @@ export const recoverReturnError = async (db: PrismaClient, runId: string, attemp
     if (held) await handBackRunExecutionForRetry(db, runId)
     throw error
   }
-  await commitReturnStop(db, run.delegationRootRunId, run, run.cancelRequestedAt ? 'cancelled' : 'failed', 'recover')
+  // The admission query itself can fail. Use this observation only when
+  // the invocation did not already record an earlier one.
+  const observed = run.status === 'running' ? { recoverFromToken: run.executorToken } : {}
+  await commitReturnStop(db, run.delegationRootRunId, run, run.cancelRequestedAt ? 'cancelled' : 'failed',
+    'recover', observed)
   if (!deferred) throw error
 }
 

@@ -206,6 +206,7 @@ export const loadRunContext = async (
       createdAt: run.createdAt,
       replyPlacement: run.replyPlacement,
       trigger: run.trigger,
+      localInferenceBindingId: run.localInferenceBindingId,
       modelSubscriptionId: run.modelSubscriptionId,
       continuationOfRunId: run.continuationOfRunId,
       restartOfRunId: run.restartOfRunId,
