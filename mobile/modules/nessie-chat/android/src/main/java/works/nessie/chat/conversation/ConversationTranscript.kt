@@ -206,12 +206,15 @@ internal fun ConversationTranscript(
     val context = LocalContext.current
     val rows = listOfNotNull(state.parent) + state.rows
     val authors = rows.filter { !it.optBoolean("restricted") && it.text("deletedAt").isEmpty() }
-    val hasMentions = authors.any { it.optJSONObject("metadata")?.has("mentions") == true }
-    val directory = readPage(route.channel to hasMentions, actions.version) {
-        if (hasMentions) session.page("/api/v1/identity/users").rows("data") else emptyList()
+    // A message's author snapshot does not include the team-specific guest flag.
+    val needsPeople = authors.any {
+        it.text("role") == "user" || it.optJSONObject("metadata")?.has("mentions") == true
     }
-    val people = directory.value.orEmpty().associateBy { it.id } + authors.asSequence()
-        .mapNotNull { it.optJSONObject("author") }.filter { it.id.isNotEmpty() }.associateBy { it.id }
+    val directory = readPage(route.channel to needsPeople, actions.version) {
+        if (needsPeople) session.page("/api/v1/identity/users").rows("data") else emptyList()
+    }
+    val people = authors.asSequence()
+        .mapNotNull { it.optJSONObject("author") }.filter { it.id.isNotEmpty() }.associateBy { it.id } + directory.value.orEmpty().associateBy { it.id }
     val latest = state.rows.lastOrNull { !it.optBoolean("requiresConfirmation") }
     val target = session.uri.getQueryParameter("message")
         ?: session.uri.getQueryParameter("messageId") ?: session.route.highlightMessageId

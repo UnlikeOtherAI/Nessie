@@ -23,7 +23,8 @@ class PagesProbe : ComponentActivity() {
         getSharedPreferences("nessie-launch", MODE_PRIVATE).edit().putString("origin", "https://example.invalid").apply()
         if (intent.getBooleanExtra("clearMenu", false)) ChannelsLaunchCache.clear(this)
         val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE)),
-            intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"))
+            intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
+            intent.getBooleanExtra("guest", false))
         setContent {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: "/launch")) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }
@@ -74,6 +75,7 @@ class PagesProbe : ComponentActivity() {
 
 private class ExampleTeam(
     private val clients: ExampleClients, private val ticketGate: String, private val approval: String?,
+    private val guest: Boolean,
 ) {
     private val approvalId = "aa403853-483b-4bac-89db-c6a804cac8cc"
     private val gate = "/api/v1/workflows/approvals/$approvalId"
@@ -81,7 +83,8 @@ private class ExampleTeam(
     private val publication = JSONObject("""{"id":"action","role":"assistant","content":"Post the proof?",
         "createdAt":"2026-12-18T09:30:00Z","author":{"id":"agent","displayName":"Studio"},
         "metadata":{"approvalGate":{"approvalId":"$approvalId","toolName":"ticket_comment_add","status":"pending"}}}""")
-    private val room = """{"id":"room","name":"print-studio","scope":"standalone","type":"public",
+    private val room = """{"id":"room","name":"print-studio","scope":"${if (guest) "project" else "standalone"}",
+        "projectId":${if (guest) "\"press\"" else "null"},"type":"public",
         "defaultThreadId":"proof","viewerIsMember":true,"viewerCanPost":true}"""
     private val parent = JSONObject("""{"id":"one","role":"user","content":"Are the proofs ready?",
         "createdAt":"2026-12-18T09:30:00Z","replyCount":1,"unreadReplyCount":1,"attachmentCount":0,
@@ -106,6 +109,11 @@ private class ExampleTeam(
 
     suspend fun request(options: Map<String, String>, receive: ((PageEvent) -> Unit)?): String {
         if (receive != null) awaitCancellation()
+        if (options["kind"] == "render") return when (options["action"]) {
+            "contact" -> """{"value":{"preview":"<form>Request a proof</form>"}}"""
+            "email" -> """{"value":"<h2>Print studio</h2><p>Come and see the new press at the studio this weekend.</p>"}"""
+            else -> throw PageFailure("RENDER_FAILED")
+        }
         val path = options.getValue("path")
         val body = options["body"]?.let { JSONObject(it) }
         delay(150)
@@ -123,7 +131,9 @@ private class ExampleTeam(
                 decision = requireNotNull(body).getString("resolution")
                 """{"id":"$approvalId","toolName":"ticket_comment_add","status":"$decision"}"""
             }
-            "/api/auth/me" -> """{"context":{"teamId":"team"},"user":{"id":"me","displayName":"Jamie","roleIds":["admin"]}}"""
+            "/api/auth/me" -> if (guest) {
+                """{"context":{"teamId":"team","standing":"guest"},"user":{"id":"me","displayName":"Jamie"}}"""
+            } else """{"context":{"teamId":"team"},"user":{"id":"me","displayName":"Jamie","roleIds":["admin"]}}"""
             "/api/v1/workflows" -> """[{"id":"template","name":"Send proofs"}]"""
             "/api/v1/workflows/workflow-installations" ->
                 """[{"id":"flow","workflowTemplateId":"template","status":"${if (paused) "paused" else "active"}"}]"""
@@ -164,10 +174,11 @@ private class ExampleTeam(
                 stopped = true
                 "{}"
             }
-            "/api/v1/tasks/projects", "/api/v1/messaging/favorites",
+            "/api/v1/tasks/projects" -> if (guest) """[{"id":"press","name":"Press"}]""" else "[]"
+            "/api/v1/messaging/favorites",
             "/api/v1/messaging/channels/locked" -> "[]"
             "/api/v1/identity/users", "/api/v1/messaging/channels/room/members" ->
-                """[{"id":"me","displayName":"Jamie"},{"id":"alex","displayName":"Alex Morgan"}]"""
+                """[{"id":"me","displayName":"Jamie"},{"id":"alex","displayName":"Alex Morgan","guest":true}]"""
             "/api/v1/agents/threads/proof/conversation" -> throw PageFailure("HTTP_404")
             "/api/v1/tasks/threads/proof/ticket-work" -> when {
                 android.net.Uri.parse(path).getQueryParameter("channelId") != "room" || ticketGate == "mismatch" -> throw PageFailure("HTTP_404")

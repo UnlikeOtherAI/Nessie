@@ -82,7 +82,12 @@ internal fun ConversationMessage(
             !readable -> t("Message deleted")
             else -> null
         },
-        tag = if (readable && role == "assistant" && channel.text("type") != "dm") t("agent") else null,
+        tag = when {
+            !readable -> null
+            role == "assistant" && channel.text("type") != "dm" -> t("agent")
+            role == "user" && people[message.text("userId").ifEmpty { author.id }]?.optBoolean("guest") == true -> t("guest")
+            else -> null
+        },
         note = if (readable && message.text("editedAt").isNotEmpty()) t("(edited)") else null,
         isHighlighted = highlight, menu = menu, onAuthor = if (readable) ({ showAuthor = true }) else null,
     ) {

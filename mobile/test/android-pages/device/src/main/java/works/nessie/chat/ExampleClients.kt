@@ -32,6 +32,27 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
     }
 
     fun response(path: String, body: JSONObject?): String = when (path) {
+        clientsAccountsApi -> """{"endpoints":[{"id":"web","label":"Website chat","provider":"web",
+            "status":"active","canRead":true,"canManage":true}]}"""
+        "$clientMarketingApi/website-chat/web" -> """{"id":"web","revision":1,"label":"Website chat",
+            "appearance":{"title":"Ask the studio","welcome":"How can we help?","label":"Chat",
+                "accent":"#155E64","position":"bottom-right","theme":"auto","size":"medium",
+                "shape":"pill","icon":{"name":"chat","kind":"icon"},"language":"auto",
+                "localization":{"fallbackLanguage":"en-GB","translations":{"de":{"title":"Druckstudio"},
+                "en-GB":{"title":"Print studio","placeholder":"Ask a question"}}}},
+            "intake":{"name":"optional","email":"required","consent":{"required":true,"text":"I agree"}},
+            "limits":{}}"""
+        "$clientMarketingApi/contact-forms/press" -> """{"id":"press","name":"Press","title":"Request a proof",
+            "style":"classic","description":"Tell us about your print job","buttonLabel":"Request proof",
+            "language":"en-GB","fields":[{"tag":"EMAIL","kind":"email","label":"Email","required":true},
+            {"tag":"CHOICE","kind":"radio","label":"Size","options":[{"label":"A4","value":"a4"},
+            {"label":"A3","value":"a3"}]},{"tag":"TICK","kind":"checkbox","label":"Colour"}]}"""
+        "$newsletterApi/settings" -> """{"challenge":null,"postalAddress":"Studio"}"""
+        "$newsletterApi/senders" -> """{"senders":[]}"""
+        "$newsletterApi/forms/properties" -> """{"properties":[]}"""
+        "$clientMarketingApi/contact-lists" -> """{"lists":[]}"""
+        "$newsletterApi/campaigns/press" -> """{"id":"press","subject":"Studio news","status":"sent",
+            "previewText":"This month","content":{"content":[]}}"""
         "$newsletterApi/campaigns" -> JSONObject().put("campaigns", JSONArray(reports)).toString()
         in reports.map { "$newsletterApi/campaigns/${it.id}" } -> reports.first { path.endsWith(it.id) }.toString()
         in reports.map { "$newsletterApi/campaigns/${it.id}/report" } -> """{"links":[]}"""

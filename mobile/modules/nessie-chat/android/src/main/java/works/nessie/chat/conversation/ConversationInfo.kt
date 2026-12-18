@@ -147,6 +147,7 @@ private fun ConversationPeople(session: PageSession, route: ConversationRoute, m
         val person = member.optJSONObject("user") ?: member
         val id = memberIds[index]
         NessieListRow(person.conversationLabel().ifEmpty { copy("Member") }, subtitle = member.text("role"),
+            meta = if (person.optBoolean("guest")) copy("guest") else null,
             onClick = if (manage && id.isNotEmpty() && id != session.route.user) ({ removing = id }) else null)
     }
     NessieSheet(copy("Add people"), adding && manage, { adding = false }) {
@@ -154,7 +155,7 @@ private fun ConversationPeople(session: PageSession, route: ConversationRoute, m
         ConversationReadStatus(session, users, actions)
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         users.value.orEmpty().filter { it.id !in memberIds && it.conversationLabel().contains(query, true) }.forEach { user ->
-            NessieListRow(user.conversationLabel(), onClick = {
+            NessieListRow(user.conversationLabel(), meta = if (user.optBoolean("guest")) copy("guest") else null, onClick = {
                 actions.submit(user.id, copy("Try again")) {
                     session.post(path, JSONObject().put("userId", user.id))
                     actions.refresh()

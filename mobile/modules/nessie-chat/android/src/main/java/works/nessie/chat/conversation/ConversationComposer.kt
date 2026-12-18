@@ -81,6 +81,7 @@ internal fun ConversationComposer(
     draft: ConversationDraft,
     state: ConversationTranscriptState,
     family: Boolean,
+    workTools: Boolean = false,
     recipients: List<JSONObject>? = null,
     resolveNew: (suspend () -> Pair<String, String>)? = null,
 ) {
@@ -92,7 +93,7 @@ internal fun ConversationComposer(
     var browser by remember { mutableStateOf(false) }
     var device by remember(route.thread) { mutableStateOf<JSONObject?>(null) }
     val plain = family || recipients != null
-    val top = !plain && route.root.isEmpty() && route.thread.isNotEmpty() && !agentHome
+    val top = workTools && !plain && route.root.isEmpty() && route.thread.isNotEmpty() && !agentHome
     val bound = if (channel.text("systemChannelType") == "personal_assistant" ||
         agent?.text("agentKind") == "personal_assistant") emptyList() else agents.filter { it.conversationServes(route.channel) }
     val activeCall by AgentCalls.current.collectAsState()
@@ -165,6 +166,8 @@ internal fun ConversationComposer(
         if (!roomMention || !wantsMention) emptyList() else session.page("/api/v1/messaging/channels").rows("data")
             .filter { it.text("type") != "dm" && it.text("systemChannelType").isBlank() && it.conversationLabel().isNotBlank() }
     }
+    val guests = (members.value.orEmpty().map { it.optJSONObject("user") ?: it } + directory.value.orEmpty())
+        .filter { it.optBoolean("guest") }.map { it.id }.toSet()
     val people = directory.value.orEmpty().map { Triple("user", it.id, it.conversationLabel()) }
     val candidates = (members.value.orEmpty().map {
         val user = it.optJSONObject("user") ?: it
@@ -215,7 +218,8 @@ internal fun ConversationComposer(
             if (wantsMention && !roomMention) candidates.filter { (_, id, name) ->
                 id.isNotEmpty() && name.isNotEmpty() && name.startsWith(mentionQuery, ignoreCase = true)
             }.take(5).forEach { (type, id, name) ->
-                NessieListRow(name, onClick = { insertMention(type, id, name) })
+                NessieListRow(name, meta = if (type == "user" && id in guests) copy("guest") else null,
+                    onClick = { insertMention(type, id, name) })
             }
             draft.files.forEach { file ->
                 NessieListRow(file.text("filename"), accessory = NessieRowAccessory.Chevron, onClick = {
@@ -270,7 +274,7 @@ internal fun ConversationComposer(
             if (agent != null && !plain && route.root.isEmpty()) {
                 NessieListRow(copy("conversation.goal"), isSelected = draft.goal, onClick = { draft.goal = !draft.goal; draft.save() })
             }
-            if (!plain && route.thread.isNotEmpty()) {
+            if (workTools && !plain && route.thread.isNotEmpty()) {
                 NessieListRow(copy("Research with DeepWater"), onClick = { tools = false; research = true })
             }
         }
@@ -301,7 +305,7 @@ internal fun ConversationComposer(
             }
         }
     }
-    if (research) ConversationResearch(session, route, draft.text, { research = false }, actions)
+    if (workTools && research) ConversationResearch(session, route, draft.text, { research = false }, actions)
 }
 
 private fun conversationAttempt(

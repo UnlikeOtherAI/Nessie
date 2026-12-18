@@ -36,19 +36,31 @@ private fun ProjectOrChannel(session: PageSession, channel: Boolean) {
     var name by rememberSaveable { mutableStateOf("") }
     var project by rememberSaveable { mutableStateOf(session.uri.getQueryParameter("projectId").orEmpty()) }
     var visibility by rememberSaveable { mutableStateOf("public") }
-    val projects = readPage(session.route.owner, actions.version) {
-        if (channel) session.page("/api/v1/tasks/projects").rows("data") else emptyList()
+    val access = readPage(session.route.owner, actions.version) {
+        coroutineScope {
+            val me = async { session.get("/api/auth/me") }
+            val projects = if (channel) session.page("/api/v1/tasks/projects").rows("data") else emptyList()
+            val context = me.await().obj("context")
+            check(context.text("teamId") == session.route.team)
+            (context.text("standing") == "guest") to projects
+        }
     }
+    val guest = access.value?.first
+    val projects = access.value?.second.orEmpty()
+    val selected = if (guest == true && project.isEmpty()) projects.firstOrNull()?.id.orEmpty() else project
     val title = t(if (channel) "New channel" else "New project")
     val label = if (channel) channelInput(name).trimEnd('-') else name.trim()
-    val valid = !channel || project.isEmpty() || projects.value?.any { it.id == project } == true
+    val valid = !access.failed && !access.loading && when {
+        !channel || selected.isEmpty() -> guest == false
+        else -> projects.any { it.id == selected }
+    }
     NessieSheet(title, true, { session.emit("close") },
         confirm = NessieSheetAction(t("Create"), enabled = !busy && label.isNotBlank() && valid, isLoading = busy) {
             actions.submit("create", failure) {
                 val body = JSONObject().put("teamId", session.route.team).put("visibility", visibility)
                     .put(if (channel) "label" else "name", label)
                 if (channel) {
-                    if (project.isEmpty()) body.put("scope", "standalone") else body.put("projectId", project)
+                    if (selected.isEmpty()) body.put("scope", "standalone") else body.put("projectId", selected)
                 }
                 val result = session.post(if (channel) "/api/v1/messaging/channels" else "/api/v1/tasks/projects", body)
                 check(result.id.isNotBlank())
@@ -60,12 +72,14 @@ private fun ProjectOrChannel(session: PageSession, channel: Boolean) {
             NessieTextField(name, { name = if (channel) channelInput(it) else it }, field,
                 Modifier.semantics { contentDescription = field }, enabled = !busy)
         }
+        if (access.failed) NessieErrorState(failure, onRetry = actions::refresh)
         if (channel) {
-            if (projects.failed) NessieErrorState(failure, onRetry = actions::refresh)
             NessieFormField(t("Project")) {
-                NessieSelect(t("Project"), project, { project = it },
-                    listOf(NessieOption("", t("Shared Channels"))) +
-                        projects.value.orEmpty().map { NessieOption(it.id, it.directoryName) }, enabled = !busy)
+                val options = buildList {
+                    if (guest == false) add(NessieOption("", t("Shared Channels")))
+                    projects.forEach { add(NessieOption(it.id, it.directoryName)) }
+                }
+                NessieSelect(t("Project"), selected, { project = it }, options, enabled = !busy && options.isNotEmpty())
             }
         }
         NessieSegmentedControl(t("Visibility"), visibility, { if (!busy) visibility = it },
@@ -158,6 +172,7 @@ private fun NewMessage(session: PageSession) {
                 items(matches, key = { it.agent.toString() + it.id }) { person ->
                     val picked = person.id in selected
                     NessieListRow(person.title, subtitle = person.detail.ifEmpty { null },
+                        meta = if (person.record.optBoolean("guest")) t("guest") else null,
                         leading = NessieRowLeading.Avatar(person.title, icon = if (agent) NessieIconName.Bot else null),
                         isSelected = picked, accessory = if (picked) NessieRowAccessory.Check else null,
                         onClick = if (busy) null else ({

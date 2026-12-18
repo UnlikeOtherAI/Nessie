@@ -110,8 +110,8 @@ internal fun ChannelsPage(
                     NessieMenuItem(t("Switch team"), NessieIconName.Team) { session.emit("team-picker") },
                     NessieMenuItem(t("Focus mode"), isSelected = focus) { session.emit("focus") },
                     NessieMenuItem(t("Open in web")) { session.emit("present-web") }),
-                    listOf("New message" to "message", "New channel" to "channel",
-                        "New project" to "project", "New ticket" to "ticket").map { (title, id) ->
+                    listOfNotNull("New message" to "message", "New channel" to "channel",
+                        if (data?.guest == false) "New project" to "project" else null, "New ticket" to "ticket").map { (title, id) ->
                         NessieMenuItem(t(title)) { create(id) }
                     }))
         }) {
@@ -153,10 +153,7 @@ internal fun ChannelsPage(
                             })
                     }
                     if (!isOpen) continue
-                    if (displayed.isEmpty()) item {
-                        PageNote(t(if (group.create == "project") "There are no projects in this team yet."
-                            else "There are no shared channels yet."))
-                    }
+                    if (displayed.isEmpty() && group.empty != null) item { PageNote(group.empty) }
                     itemsIndexed(displayed, key = { pos, row -> "$key-$pos-" + row.path }) { _, row ->
                         val project = row.star?.type == "project"
                         val expandable = filter.isBlank() && (row.children.isNotEmpty() || row.settings.isNotEmpty())

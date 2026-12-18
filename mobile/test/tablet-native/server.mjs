@@ -39,9 +39,11 @@ const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-
   + 'window.addEventListener("unhandledrejection",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({rejection:String(e.reason)})}));'
   + 'window.addEventListener("error",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:e.message})}));'
   + 'const post=window.ReactNativeWebView.postMessage.bind(window.ReactNativeWebView);'
+  + (androidChannels ? 'for(const kind of ["menu-command","menu-presented"])window.addEventListener("nessie:"+kind,'
+    + 'e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({chat:{kind,revision:e.detail?.revision}})}));' : '')
   + 'window.ReactNativeWebView.postMessage=(raw)=>{post(raw);try{const m=JSON.parse(raw);'
   + (androidChannels ? 'if(m.type==="nessie:menu-column")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({'
-    + 'chat:{kind:"column",key:m.routeKey,bounds:m.bounds,rows:m.model?.entries?.length,retire:!!m.retire}})});'
+    + 'chat:{kind:"column",key:m.routeKey,revision:m.revision,bounds:m.bounds,rows:m.model?.entries?.length,retire:!!m.retire}})});'
     + 'if(m.type==="nessie:chat-preview")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({'
     + 'chat:{kind:m.destination?.kind,key:m.destination?.key??m.routeKey,path:m.destination?.address??m.path,grant:!!m.token,retire:!!m.retire,denied:!!m.denied}})});' : '')
   + (clients ? 'if(m.type==="nessie:chat-preview"&&m.token&&m.path)fetch("/__clients-grant",{method:"POST",'

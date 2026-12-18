@@ -24,7 +24,9 @@ internal data class DirectoryRow(
     val canSend: Boolean = false,
     val locked: Boolean = false,
 )
-internal data class DirectoryGroup(val title: String, val rows: List<DirectoryRow>, val create: String? = null)
+internal data class DirectoryGroup(
+    val title: String, val rows: List<DirectoryRow>, val create: String? = null, val empty: String? = null,
+)
 internal data class ChannelDirectory(
     val groups: List<DirectoryGroup>,
     val preferences: List<JSONObject>,
@@ -32,6 +34,7 @@ internal data class ChannelDirectory(
     val alerts: Int,
     val teamName: String,
     val userName: String,
+    val guest: Boolean,
 ) {
     val allRows: List<DirectoryRow> get() = groups.flatMap { group -> group.rows.flatMap { listOf(it) + it.children } }
 }
@@ -62,6 +65,7 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
     val presence = optional("identity/presence")
     val identity = me.await()
     check(identity.obj("context").text("teamId") == route.team && identity.obj("user").id == route.user)
+    val guest = identity.obj("context").text("standing") == "guest"
     val team = route.teams.firstOrNull { it.id == route.team }?.directoryName.orEmpty()
     val prefs = identity.obj("user").obj("preferences").rows("starred")
     val stars = (prefs.map { Star(it.text("type"), it.id) } +
@@ -161,11 +165,12 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
             if (mailboxes.any { it.optBoolean("canSend") && it.text("status") == "active" })
                 "/channels/inbox/mail/compose" else "/settings/accounts"),
         if (favoritesByKey.isEmpty()) null else DirectoryGroup(t("Starred"), stars.mapNotNull(favoritesByKey::get)),
-        DirectoryGroup(t("Projects"), projectRows, "project"),
-        DirectoryGroup(t("Shared channels"), shared, "channel"),
+        DirectoryGroup(t("Projects"), projectRows, if (guest) null else "project", t("There are no projects in this team yet.")),
+        if (guest) null else DirectoryGroup(t("Shared channels"), shared, "channel",
+            t("There are no shared channels yet.")),
         DirectoryGroup(t("Direct messages"), direct, "message"),
     )
-    ChannelDirectory(groups, prefs, stars, alerts.await().optInt("unreadCount"), team, identity.obj("user").directoryName)
+    ChannelDirectory(groups, prefs, stars, alerts.await().optInt("unreadCount"), team, identity.obj("user").directoryName, guest)
 }
 
 private fun inboxRows(copy: PageCopy, inbox: JSONObject, accounts: List<JSONObject>, summary: JSONObject) = buildList {

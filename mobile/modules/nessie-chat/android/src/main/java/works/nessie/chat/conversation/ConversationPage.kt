@@ -121,7 +121,9 @@ internal fun ConversationPage(session: PageSession) {
         ticketWork?.optBoolean("viewerCanPost") != false &&
         channel?.optBoolean("viewerCanPost", true) == true && channel.optBoolean("viewerIsMember", true)
     val viewer = readPage(session.route.owner, actions.version) { session.get("/api/auth/me") }
-    val family = viewer.value?.obj("context")?.text("teamInterface") == "family"
+    val context = viewer.value?.obj("context")
+    val family = context?.text("teamInterface") == "family"
+    val workTools = context?.text("teamId") == session.route.team && context.text("standing") != "guest"
     val voice = readPage(agent?.id.orEmpty(), actions.version) {
         if (agent == null || channel == null) false
         else session.get("/api/v1/messaging/voice/capability").optBoolean("available")
@@ -213,7 +215,8 @@ internal fun ConversationPage(session: PageSession) {
         bottomBar = if (channel != null && !info && !search && !files && !tools && tab == "messages" &&
             (route.thread.isNotEmpty() || agentHome) && !waitingForAgent && canWrite
         ) {
-            { NessieBottomBar { ConversationComposer(session, route, channel, agent, agentHome, agents, draft, controller, family) } }
+            { NessieBottomBar { ConversationComposer(session, route, channel, agent, agentHome, agents, draft, controller,
+                family = family, workTools = workTools) } }
         } else null,
     ) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
