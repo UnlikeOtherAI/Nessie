@@ -293,6 +293,7 @@ const makeApp = (input: {
       findMany: async () => [{ projectId }],
     },
     teamMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
   } as unknown as PrismaClient
   const knowledgeProvider = {
     getSpace: async (requestedOrganizationId: string, requestedSpaceId: string) => {

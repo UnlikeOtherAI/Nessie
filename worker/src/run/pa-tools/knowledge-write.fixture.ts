@@ -212,8 +212,8 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
           }>
         }
       }) => {
-        // The run's team: every agent of the organisation is in it.
-        if ((args.where as { teamId?: string }).teamId !== undefined && !args.where.AND && !args.where.OR) {
+        // The run's team: every agent of the organisation is in it, whoever reads.
+        if ((args.where as { teamId?: string }).teamId !== undefined) {
           return agents
             .filter((agent) => agent.organizationId === args.where.organizationId)
             .map((agent) => ({ id: agent.id }))

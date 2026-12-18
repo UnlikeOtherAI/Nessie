@@ -133,8 +133,8 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
         }
       },
       // The run's team holds every test agent's home; any other read lists none.
-      findMany: async (args?: { where?: { teamId?: string; AND?: unknown } }) => (
-        args?.where?.teamId !== undefined && !args.where.AND
+      findMany: async (args?: { where?: { teamId?: string } }) => (
+        args?.where?.teamId !== undefined
           ? [...agents.map(({ id }) => ({ id })), { id: 'agent-parent' }]
           : []
       ),

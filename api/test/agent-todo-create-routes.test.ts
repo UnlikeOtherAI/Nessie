@@ -115,6 +115,7 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
       systemManaged: false }), findMany: async () => [{ id: teamId }] },
     project: { findFirst: async () => ({ id: projectId }), findMany: async () => [{ id: projectId }] },
     projectMember: { findMany: async () => [{ projectId }] },
+    guestSetup: { count: async () => 0 },
     teamMember: { findMany: async () => [{ teamId }], findUnique: async () => ({ id: 'local-team-seat' }) },
     attachment: {
       findUnique: async ({ where }: { where: { id: string } }) =>
