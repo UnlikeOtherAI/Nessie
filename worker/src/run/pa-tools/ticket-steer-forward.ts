@@ -14,7 +14,7 @@ import { cardOfExchange, messageExchangeOf } from '../execute/ticket-card-exchan
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { buildRealtimeScopesForChannel } from './message-destination.js'
 import { personsOwnChatTurn } from './own-chat-turn.js'
-import { differsFromRunRead, personsOwnTypedTurn } from './ticket-steer-turn.js'
+import { againstRunRead, personsOwnTypedTurn } from './ticket-steer-turn.js'
 
 /**
  * The one writer for a person's steer into a ticket's workspace from a run
@@ -49,7 +49,8 @@ import { differsFromRunRead, personsOwnTypedTurn } from './ticket-steer-turn.js'
  *   messages (`ticketWorkThreadMessageOutcome`), checked again when the steer
  *   is dispatched;
  * - the message reads as the run's transcript holds it (`personsOwnTypedTurn`),
- *   and, locked as the steer is written, is not deleted and still does.
+ *   and, locked as the steer is written, is not deleted and still does; a run
+ *   that holds no record of those words is refused as unknown, not as edited.
  *
  * The steer's receipt is keyed by the message and the workspace and read right
  * after the turn is found to be the person's own, so a retry, a restarted turn
@@ -85,6 +86,8 @@ const REFUSALS = {
   edited: 'An earlier version of their message was already passed on to that ticket, and nothing more was sent. '
     + 'Their correction belongs on the ticket: point them there.',
   changed_meanwhile: 'Their message was edited or deleted after you read it, so nothing was sent. '
+    + 'Ask them to send the words to pass on again as one message, or point them to the ticket.',
+  read_unknown: 'Whether their message still reads as it did when you read it cannot be checked, so nothing was sent. '
     + 'Ask them to send the words to pass on again as one message, or point them to the ticket.',
   other_exchange: 'Their message is not in the exchange this turn answers, so where it belongs cannot be told. '
     + 'Ask them to write on the ticket.',
@@ -218,7 +221,9 @@ export const forwardTicketSteer = async (
     }
     // Nothing was sent yet, so other words or a deletion since the run read it is no earlier version: it is a
     // change of mind. The words compared are the ones the run's transcript holds, so own.content is them too.
-    if (!current || differsFromRunRead(context, current.content)) return 'changed_meanwhile' as const
+    if (!current) return 'changed_meanwhile' as const
+    const read = againstRunRead(context, current.content)
+    if (read !== 'same') return read
     // The work is still the thread's live one when the steer commits; dispatch asks again.
     const [live] = await tx.$queryRaw<Array<{ status: string }>>(Prisma.sql`
       SELECT status FROM agent_ticket_work WHERE id = ${work.id}::uuid FOR SHARE`)

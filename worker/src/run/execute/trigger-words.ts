@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 
 import type { LoopResumeState } from '../loop-resume.js'
 import type { StoredConversationMessage } from './conversation-types.js'
+import { closingConversationTurn } from './prompt.js'
 
 /**
  * The words of the message a run was asked in, as the model holds them
@@ -13,8 +14,11 @@ import type { StoredConversationMessage } from './conversation-types.js'
  * recorded as a digest of the trimmed content, the same text the steer
  * compares, never as a time, so neither a clock nor a takeover can misjudge it:
  *
- * - run setup takes it from the turn it read for the trigger
- *   (`triggerWordsDigestOf`, `RunContext.triggerContentDigest`);
+ * - run setup takes it from the turn it read for the trigger, only when that
+ *   turn is the request the prompt closes with (`triggerWordsDigestOf`,
+ *   `RunContext.triggerContentDigest`): a request read before the claim that
+ *   no longer reads as the turn (edited between the two reads) closes the
+ *   prompt in its earlier words, which no turn holds, so the run holds none;
  * - every crash checkpoint seals it beside the transcript (`withTriggerWords`);
  * - a resumed run continues the checkpoint's transcript, so it holds the
  *   checkpoint's digest (`resumedTriggerWords`), not the words setup read now;
@@ -26,13 +30,18 @@ import type { StoredConversationMessage } from './conversation-types.js'
 export const wordsDigest = (content: string): string =>
   createHash('sha256').update(content.trim()).digest('hex')
 
-/** The digest of the trigger as setup's conversation window gives it to the model, or null when it is not there. */
+/**
+ * The digest of the trigger's words as the prompt for `prompt` closes with them,
+ * by the prompt's own rule (`closingConversationTurn`): null when the prompt
+ * closes with anything but the trigger's turn in setup's conversation window.
+ */
 export const triggerWordsDigestOf = (
-  turns: readonly Pick<StoredConversationMessage, 'content' | 'id'>[],
+  turns: readonly Pick<StoredConversationMessage, 'content' | 'id' | 'role'>[],
+  prompt: string,
   triggerMessageId: string,
 ): string | null => {
-  const turn = turns.find((candidate) => candidate.id === triggerMessageId)
-  return turn ? wordsDigest(turn.content) : null
+  const turn = closingConversationTurn(turns, prompt)
+  return turn?.id === triggerMessageId ? wordsDigest(turn.content) : null
 }
 
 /** A crash checkpoint's state, sealed with the trigger words the transcript holds. */

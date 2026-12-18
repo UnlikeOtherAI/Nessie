@@ -129,6 +129,25 @@ export const toProviderConversationMessage = (
     message.contextSourceReceipts)
 }
 
+/**
+ * The conversation turn a prompt for `prompt` closes with: the last turn, when
+ * it is a person's message that reads as `prompt` (or there is no prompt of its
+ * own). Otherwise `prompt` is appended after the conversation as its own turn.
+ * Compared against the raw stored content, never the attachment-annotated
+ * render: a message whose only payload is a photo has empty text, and its turn
+ * is already in the window — appending it again would duplicate the turn and
+ * strip its images. Run setup reads the same rule for the words the model is
+ * answering (`triggerWordsDigestOf`).
+ */
+export const closingConversationTurn = <Turn extends Pick<StoredConversationMessage, 'content' | 'role'>>(
+  conversation: readonly Turn[],
+  prompt: string,
+): Turn | undefined => {
+  const last = conversation.at(-1)
+  if (last?.role !== 'user') return undefined
+  return prompt.trim().length === 0 || last.content.trim() === prompt.trim() ? last : undefined
+}
+
 export const buildModelPrompt = (
   conversation: StoredConversationMessage[],
   context: RunContext,
@@ -339,21 +358,12 @@ export const buildModelPrompt = (
   // provider reads that much back from its prompt cache. With the run's own
   // context in front, as it was, the conversation never matched: recalled
   // memory differs with every request.
-  const lastConversationMessage = conversation.at(-1)
-  // Compared against the raw stored content, never the attachment-annotated
-  // render: a message whose only payload is a photo has empty text, and its
-  // turn is already in the window above — appending it again would duplicate
-  // the turn and strip its images.
-  const shouldAppendPrompt =
-    prompt.trim().length > 0
-    && (!lastConversationMessage
-      || lastConversationMessage.role !== 'user'
-      || lastConversationMessage.content.trim() !== prompt.trim())
+  const closingTurn = closingConversationTurn(conversation, prompt)
+  const shouldAppendPrompt = prompt.trim().length > 0 && !closingTurn
   const turns = conversation.map((message) => toProviderConversationMessage(message, context.agent.id))
   // The request being answered is held back to close the prompt, behind the
   // facts that are about it.
-  const currentTurn = !shouldAppendPrompt && lastConversationMessage?.role === 'user'
-    ? turns.pop() : undefined
+  const currentTurn = closingTurn ? turns.pop() : undefined
   messages.push(...turns)
   if (options.outcomeJobs?.agreedScope) messages.push(runFactsMessage(options.outcomeJobs.agreedScope))
 

@@ -20,6 +20,24 @@ export type MailboxRoutingFacts = {
   hasDelegate: boolean
 }
 
+/** The mailbox routing facts of a run's resolved toolset. */
+export const mailboxRoutingFactsOf = (toolIds: ReadonlySet<string>): MailboxRoutingFacts => ({
+  hasComposeTool: toolIds.has('mailbox_compose'),
+  hasM365ComposeTool: toolIds.has('m365_compose'),
+  hasGoogleMailTools: toolIds.has('gmail_search') || toolIds.has('gmail_draft_create')
+    || toolIds.has('gmail_accounts_list'),
+  hasConnectedMailboxTools: ['mailbox_accounts_list', 'mailbox_folders_list', 'mailbox_search', 'mailbox_send',
+    'mailbox_read', 'mailbox_mark_read', 'mailbox_organise'].some((id) => toolIds.has(id)),
+  hasMicrosoftMailTools: ['m365_accounts_list', 'm365_search', 'm365_thread_read', 'm365_compose', 'm365_send']
+    .some((id) => toolIds.has(id)),
+  hasMailBridgeTools: toolIds.has('mail_create_ticket') || toolIds.has('mail_send_to_finance')
+    || toolIds.has('mail_calendar_rsvp'),
+  hasChannelsInboxTools: toolIds.has('channels_inbox_unread') || toolIds.has('channels_threads_list')
+    || toolIds.has('channels_mark_read'),
+  hasCalendarTools: toolIds.has('calendar_events_list') || toolIds.has('calendar_event_create'),
+  hasDelegate: toolIds.has('delegate'),
+})
+
 const DELEGATE_LINE = 'For trimmed searches or threads, delegate one reading task per question and use its digest.'
 const SELF_LINE = 'Read only the messages needed to answer.'
 /**

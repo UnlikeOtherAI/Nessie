@@ -27,8 +27,9 @@ import type { OwnChatTurn } from './own-chat-turn.js'
  * (`RunContext.triggerContentDigest`, `execute/trigger-words.ts`) — taken
  * when setup read the conversation, and on a resume the one the checkpoint
  * sealed with the transcript it continues. Words, never times: an edit before
- * the run read the message was read, any other change of words was not, and a
- * run that holds no digest refuses.
+ * the run read the message was read, any other change of words was not. A run
+ * that holds no digest cannot tell which words it holds (nobody need have
+ * edited anything), so it refuses for that reason, never as a change.
  */
 
 export type OwnTypedTurn =
@@ -43,11 +44,17 @@ export type OwnTypedTurn =
   | { kind: 'other_exchange' }
   /** The message no longer reads as the run's transcript holds it, so the model judged other words. */
   | { kind: 'changed_meanwhile' }
+  /** The run holds no record of the words it read, so whether the message still reads so cannot be told. */
+  | { kind: 'read_unknown' }
 
-/** Whether `content` is not the trigger's words as this run's transcript holds them; none recorded never matches. */
-export const differsFromRunRead = (context: BuiltinToolRuntimeContext, content: string): boolean => {
+/** How `content` compares with the trigger's words as this run's transcript holds them. */
+export const againstRunRead = (
+  context: BuiltinToolRuntimeContext,
+  content: string,
+): 'same' | 'changed_meanwhile' | 'read_unknown' => {
   const read = context.runContext?.triggerContentDigest
-  return !read || wordsDigest(content) !== read
+  if (!read) return 'read_unknown'
+  return wordsDigest(content) === read ? 'same' : 'changed_meanwhile'
 }
 
 /** The one message the person typed that this turn answers, if the turn is theirs alone. */
@@ -68,7 +75,8 @@ export const personsOwnTypedTurn = async (
   })
   if (!message || !isPersonAuthoredMessageMetadata(message.metadata)) return { kind: 'not_own' }
   if (message._count.basisScopes > 0 || message._count.disclosureSources > 0) return { kind: 'restricted' }
-  if (differsFromRunRead(context, message.content)) return { kind: 'changed_meanwhile' }
+  const read = againstRunRead(context, message.content)
+  if (read !== 'same') return { kind: read }
   // `Attachment.messageId` is an app-enforced pointer, not a relation.
   const attachments = await prisma.attachment.count({ where: { messageId: job.messageId } })
   return { kind: 'own', content: message.content.trim(), attachments, rootMessageId: message.rootMessageId,

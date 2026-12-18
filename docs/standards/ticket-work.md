@@ -295,11 +295,17 @@ them, never the model.
   is no longer the person's turn, so it is refused as not their own). The
   words passed on must be the ones the model judged: run setup records a
   digest of the trigger's words as it gives them to the model
-  (`RunContext.triggerContentDigest`, `trigger-words.ts`), every crash
-  checkpoint seals it with the transcript, and a resumed run holds the
-  checkpoint's, so a takeover never vouches for words its transcript lacks;
-  words that differ, or no digest, are refused as a change of mind. Times
-  are never compared. The
+  (`RunContext.triggerContentDigest`, `trigger-words.ts`), only when the
+  prompt closes with the trigger's own turn by the prompt's rule
+  (`closingConversationTurn`; a message edited between the job's read of the
+  request and setup's read of the conversation closes the prompt in its
+  earlier words, so the run holds none), every crash checkpoint seals it with
+  the transcript, and a resumed run holds the checkpoint's, so a takeover
+  never vouches for words its transcript lacks. Words that differ are refused
+  as a change of mind; with no digest (that case, a trigger outside the
+  window, a run recovered from its durable view, an old checkpoint) whether
+  the words still read so cannot be checked, and the steer is refused for that
+  reason, not as an edit. Times are never compared. The
   message is locked and read again as the steer is written; a receipt a
   concurrent call wrote meanwhile is checked as the first one is (its author,
   then the words), and an edit or deletion before anything was sent is

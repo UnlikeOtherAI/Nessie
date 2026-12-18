@@ -9,8 +9,8 @@ import { PERSON_MESSAGE_AUTHORSHIP, TICKET_WORK_THREAD_MESSAGE_TOPIC } from '@ne
 import { runSendMessageTool } from '../../src/run/pa-tools/message-delivery.js'
 import { runDatabaseTest } from './support.js'
 import {
-  CHANGED_MEANWHILE, colleagueOf, EDITED, NOT_OWN, readByRun, restartOf, send, startedWork, typedTurn, userRows, WROTE_AGAIN,
-  type Room, type Turn,
+  CHANGED_MEANWHILE, colleagueOf, EDITED, NOT_OWN, READ_UNKNOWN, restartOf, send, setUpRun, startedWork, typedTurn,
+  userRows, WROTE_AGAIN, type Room, type Turn,
 } from './ticket-steer-fixture.js'
 import { drainTicketJobs, seedTicketWork } from './ticket-work-fixture.js'
 
@@ -228,8 +228,8 @@ runDatabaseTest('a Restart the person pressed answers with its first steer; an e
   assert.equal(await rows(), 1)
 })
 
-runDatabaseTest('a message edited before the run read it is passed on; one whose words changed after it was read is '
-  + 'refused, nothing written, whatever the clocks say', async (t) => {
+runDatabaseTest('a message edited before the run read it is passed on; one whose words changed after it was read, '
+  + 'or between the two reads, is refused, nothing written, whatever the clocks say', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
@@ -240,10 +240,11 @@ runDatabaseTest('a message edited before the run read it is passed on; one whose
   const edit = (turn: Turn, content: string, editedAt = new Date()) =>
     prisma.message.update({ where: { id: turn.messageId }, data: { content, editedAt } })
 
-  // Edited, then the run read it: the model judged the edited words, so they go.
+  // Edited, then the job read it and the run set up: the model judged the edited words, so they go.
   const before = await typedTurn(prisma, s, card.room, { words: 'staging, please', rootMessageId: card.id })
   await edit(before, 'production, please')
-  assert.match((await send(await readByRun(prisma, before), work.threadId)).outputPreview, /^Passed/)
+  await setUpRun(prisma, before, 'production, please')
+  assert.match((await send(before, work.threadId)).outputPreview, /^Passed/)
   assert.equal((await rows()), 1)
   assert.equal((await userRows(prisma, work.threadId))[0]!.content, 'production, please')
 
@@ -261,10 +262,20 @@ runDatabaseTest('a message edited before the run read it is passed on; one whose
   assert.match((await send(back, work.threadId)).outputPreview, /^Passed/)
   assert.equal(await rows(), 2)
 
-  // A run that holds no record of the words it read (none can be told) refuses rather than passes.
+  // A run that holds no record of the words it read refuses as unknown, not as an edit nobody made.
   const unread = await typedTurn(prisma, s, card.room, { words: 'and the alerts', rootMessageId: card.id })
   unread.context.runContext = { ...unread.context.runContext!, triggerContentDigest: null }
-  assert.match((await send(unread, work.threadId)).outputPreview, CHANGED_MEANWHILE)
+  assert.match((await send(unread, work.threadId)).outputPreview, READ_UNKNOWN)
+  assert.equal(await rows(), 2, 'nothing written')
+
+  // Edited after the job read the request but before setup read the conversation: the prompt holds the edited
+  // turn and closes with the words the job read. Neither digest describes what the model answers, so it holds none.
+  const between = await typedTurn(prisma, s, card.room, { words: 'and the dashboards', rootMessageId: card.id })
+  await edit(between, 'and the runbooks')
+  const prompt = await setUpRun(prisma, between, 'and the dashboards')
+  assert.equal(prompt.at(-1)?.content, 'and the dashboards', 'the prompt closes with the request the job read')
+  assert.equal(between.context.runContext?.triggerContentDigest, null)
+  assert.match((await send(between, work.threadId)).outputPreview, READ_UNKNOWN)
   assert.equal(await rows(), 2, 'nothing written')
 })
 

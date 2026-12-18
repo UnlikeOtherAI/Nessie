@@ -12,7 +12,10 @@ import { prepareLocalFixtureActor } from '../../test-harness/local-human-authori
 import { runAgentConversationSendTool } from '../../src/run/pa-tools/agent-conversation-send.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from '../../src/run/execute/reply-placement.js'
-import { wordsDigest } from '../../src/run/execute/trigger-words.js'
+import type { StoredConversationMessage } from '../../src/run/execute/conversation-types.js'
+import { buildModelPrompt } from '../../src/run/execute/prompt.js'
+import { triggerWordsDigestOf, wordsDigest } from '../../src/run/execute/trigger-words.js'
+import type { RunContext } from '../../src/run/execute/types.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { drainTicketJobs, finishRuns, move, newTask, type TicketWorkSeed } from './ticket-work-fixture.js'
 
@@ -26,7 +29,7 @@ import { drainTicketJobs, finishRuns, move, newTask, type TicketWorkSeed } from 
  * pressed it), every Continue as a resume makes it (no delivery of its own),
  * and every anchor is resolved in memory and persisted as run setup does. Each
  * run holds the digest of the trigger's words as its setup read them when it
- * was created (`trigger-words.ts`); `readByRun` reads them again.
+ * was created (`trigger-words.ts`); `setUpRun` sets a run up as `run-job.ts` does.
  */
 
 /** A conversation the person talks to an agent in. */
@@ -162,11 +165,30 @@ export const continueOf = async (prisma: PrismaClient, turn: Turn, s: TicketWork
   return { ...next, context: toolContext(prisma, s, next, await wordsReadNow(prisma, turn.messageId), presserId) }
 }
 
-/** The run's setup reads the conversation now: it holds the trigger's words as they read at this moment. */
-export const readByRun = async (prisma: PrismaClient, turn: Turn): Promise<Turn> => {
+/**
+ * The run as `run-job.ts` sets it up: the request it is asked (`request`, the
+ * message as the job read it before the claim), then setup reads the
+ * conversation now and builds the prompt from both. Returns the prompt; the
+ * run holds the trigger words that prompt closes with, by its own rule.
+ */
+export const setUpRun = async (prisma: PrismaClient, turn: Turn, request: string) => {
+  const rows = await prisma.message.findMany({ where: { threadId: turn.threadId, deletedAt: null },
+    orderBy: { createdAt: 'asc' }, select: { id: true, role: true, content: true } })
+  const conversation: StoredConversationMessage[] = rows.map((row) => ({ ...row }))
+  const context = {
+    agent: { agentKind: 'shared', effort: 'medium', executionMode: 'inference', id: turn.agentId, model: null,
+      name: 'Agent', parentAgentId: null, provider: null, systemPrompt: null },
+    boundAgentIds: [],
+    channel: { id: turn.channelId, organizationId: 'o', projectId: turn.projectId, teamId: 't',
+      systemChannelType: null, visibility: 'public' },
+    consumedSources: createConsumedSourceSink(),
+    run: { id: turn.runId, threadId: turn.threadId, createdAt: new Date(), replyPlacement: null },
+    task: { id: 'task' },
+  } as unknown as RunContext
+  const prompt = buildModelPrompt(conversation, context, request, null)
   turn.context.runContext = { ...turn.context.runContext!,
-    triggerContentDigest: await wordsReadNow(prisma, turn.messageId) }
-  return turn
+    triggerContentDigest: triggerWordsDigestOf(conversation, request, turn.messageId) }
+  return prompt
 }
 
 /** The work's "Started work" card, as the started job wrote it, and the conversation it is in. */
@@ -219,4 +241,5 @@ export const NOT_OWN = /Only a message the person typed to you on their own turn
 export const WROTE_AGAIN =
   /wrote to you more than once in this turn.*again as one message, or point them to the ticket/
 export const CHANGED_MEANWHILE = /edited or deleted after you read it, so nothing was sent/
+export const READ_UNKNOWN = /still reads as it did when you read it cannot be checked, so nothing was sent/
 export const EDITED = /An earlier version of their message was already passed on.*correction belongs on the ticket/
