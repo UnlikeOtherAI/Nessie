@@ -53,6 +53,7 @@ const MailAgentAssistantPanel = ({ context }: { context: MailHelpRailContext }) 
     const composed = context.threadId
       ? `${promptText}\n\n[${contextSummary} · ${context.subject || context.threadId}]`
       : `${promptText}\n\n[${contextSummary}]`
+    let sending = false
     try {
       const pa = paQuery.data?.agent && paQuery.data.channel
         ? paQuery.data
@@ -64,11 +65,12 @@ const MailAgentAssistantPanel = ({ context }: { context: MailHelpRailContext }) 
       if (attempt.current?.channelId !== pa.channel.id || attempt.current.message !== composed) {
         attempt.current = { channelId: pa.channel.id, clientMessageId: crypto.randomUUID(), message: composed }
       }
+      sending = true
       const started = await startConversation.mutateAsync({ agentId: pa.agent.id, ...attempt.current })
       attempt.current = null
       void openRoute(conversationPath(started.conversation), { state: focusComposerState() })
     } catch (err) {
-      if (conversationRequestRefused(err)) attempt.current = null
+      if (sending && conversationRequestRefused(err)) attempt.current = null
       setError(formErrorMessage(err, t('help.assistantFailed')))
     }
   }

@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// What a ticket's work thread says about writing in it, in the words the web uses
@@ -5,7 +6,6 @@ import SwiftUI
 /// and above it when a message would wake nobody. Either way it points at the ticket, where a comment reaches
 /// the agent.
 struct ChatTicketWorkNotice: View {
-  @EnvironmentObject private var palette: ChatPalette
   let gate: ChatTicketWorkGate
   let navigate: (String) -> Void
 
@@ -28,21 +28,13 @@ struct ChatTicketWorkNotice: View {
 
   var body: some View {
     if let sentence {
-      VStack(alignment: .leading, spacing: 6) {
-        Divider().overlay(palette.divider)
-        Text(sentence).font(.footnote).foregroundStyle(palette.textMuted)
+      NessieNotice(sentence) {
         if !gate.taskTitle.isEmpty {
-          Button {
+          NessieButton(String(format: L("Open %@"), gate.taskTitle), variant: .plain) {
             navigate(gate.ticketPath)
-          } label: {
-            Text(String(format: L("Open %@"), gate.taskTitle)).font(.footnote.weight(.semibold))
-              .foregroundStyle(palette.link).multilineTextAlignment(.leading)
           }
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(.horizontal, 16).padding(.vertical, 12)
-      .accessibilityElement(children: .contain)
     }
   }
 }

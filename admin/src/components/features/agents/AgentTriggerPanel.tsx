@@ -157,6 +157,7 @@ export const AgentTriggerPanel = ({
   const dashboardTriggers = useDashboardTriggers(dashboardId)
   const ownDoneList = useAgentDoneSchedules(agent, { ...place, enabled: !doneList })
   const done = doneList ?? ownDoneList
+  const doneRefused = reader === 'dmPerson' && done.query.isError && readRefused(done.query.error)
   const { data: activity = [] } = useAgentTriggerActivity(agent.id, listsAgentTriggers && !refused)
   const pause = usePauseTrigger()
   const resume = useResumeTrigger()
@@ -248,9 +249,9 @@ export const AgentTriggerPanel = ({
     .filter(source => source.threadId === threadId && !shownIds.has(source.id))
   const doneRows: DoneScheduleRow[] = dashboardId
     ? listed.filter(trigger => trigger.done).map(trigger => ({ lastOutcome: null, trigger }))
-    : done.items
+    : doneRefused ? [] : done.items
   // Paging past the first page means done schedules exist, whatever this page holds.
-  const hasDone = doneRows.length > 0 || (!dashboardId && (done.page > 0 || done.query.isError))
+  const hasDone = doneRows.length > 0 || (!dashboardId && !doneRefused && (done.page > 0 || done.query.isError))
   const readOnly = Boolean(dashboardId) || !isOrganizationAdmin
   // The DM's person may open the page of every trigger listed to them, and change none.
   const opensPage = reader === 'dmPerson'

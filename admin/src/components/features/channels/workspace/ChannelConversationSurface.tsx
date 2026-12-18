@@ -194,6 +194,7 @@ export interface ChannelConversationSurfaceProps {
   visibleActiveTab: ChannelTab
   /** Set when this is a ticket's work thread: who may write there, and what a message does. */
   workThread: WorkThreadComposer | null
+  checkingPostingRights: boolean
 }
 
 /**
@@ -256,7 +257,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   // One move per surface: the header's menu and the Triggers tab press the same one.
   const conversationMove = useConversationMoveDoorway({ activeChannel, activeThreadId, conversationAgent })
   const callerName = activeCall?.startedByDisplayName ?? null
-  const canPostHere = roomControls.canPost && !sessionHome && !workThread?.readOnly
+  const canPostHere = roomControls.canPost && !sessionHome && !workThread?.readOnly && !props.checkingPostingRights
   // The main chat's steering: its composer's promise, the row pointing at a
   // run's thread, the line under the viewer's own message and what a run's
   // thought process takes.
@@ -477,7 +478,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                   />
                 ) : null}
                 {visibleActiveTab === 'messages'
-                  && (sessionHome ? phoneLayout : roomControls.canPost && !workThread?.readOnly)
+                  && (sessionHome ? phoneLayout : canPostHere)
                   ? surfaceComposer : null}
               </>
             ),

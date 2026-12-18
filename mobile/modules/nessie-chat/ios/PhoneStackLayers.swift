@@ -198,12 +198,12 @@ extension PhoneStackHost {
         source.ledgerKey != route.key && source.api.drafts.scope == api.drafts.scope
           && ConversationRules.pushesThread(from: source.path, to: route.address)
       } ?? false
-      if (floor && !pushesThread && !hostedThreadPush) || screens.isEmpty {
-        show([chat], animated: false, fade: true)
-      } else if let top = screens.last as? WebScreenController, top.ledgerKey == route.key,
+      if let top = screens.last as? WebScreenController, top.ledgerKey == route.key,
         samePage(top.address, route.address) {
         // The same conversation, handed from the page to the app: it changes in place.
         show(Array(screens.dropLast()) + [chat], animated: false, fade: true)
+      } else if (floor && !pushesThread && !hostedThreadPush) || screens.isEmpty {
+        show([chat], animated: false, fade: true)
       } else {
         show(screens + [chat], animated: true)
       }
@@ -220,12 +220,36 @@ extension PhoneStackHost {
       }
       return
     }
+    if let index = screens.lastIndex(where: { ($0 as? WebScreenController)?.ledgerKey == route.key }),
+      let retained = screens[index] as? WebScreenController, samePage(retained.address, route.address) {
+      if index != screens.count - 1 { show(Array(screens[...index]), animated: true) }
+      retained.reveal()
+      return
+    }
+    // A notice dismissal replaces the history key, and a tab can replace
+    // the query. The hosted layer still owns this conversation.
+    if let top = screens.last as? WebScreenController, samePage(top.address, route.address),
+      ChatPath.parts(route.address).count == 4, ChatPath.parts(route.address)[2] == "threads" {
+      top.ledgerKey = route.key
+      top.address = route.address
+      return
+    }
+    // A partial result stays hosted. It needs its own controller before a
+    // replace (dismiss) can hand that entry to the native conversation.
+    if hostedThreadPush, let previous = screens.last as? WebScreenController {
+      if keeper.host === previous { previous.freeze(keeper.picture()) }
+      let next = webScreen(layer: nil, title: nil)
+      next.hold(until: .route(route.key))
+      show(screens + [next], animated: true)
+      settlePainted(next)
+      return
+    }
     // A tab opened in the hosted presenter is a new history entry even at iPad floor depth.
     let pushedSection = ChatPath.query(route.address, "tab") != nil && screens.contains { screen in
       guard let chat = screen as? ChatScreenController, chat.api.generation == route.generation else { return false }
       return chat.ledgerKey != route.key && samePage(chat.path, route.address)
     }
-    guard floor && !pushedSection && !hostedThreadPush else {
+    guard floor && !pushedSection else {
       // A page that sits deeper goes over what is there, as on an iPhone.
       reconcileWeb(route)
       return

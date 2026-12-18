@@ -61,6 +61,9 @@ struct ChatDirectory {
       return (room["defaultThreadId"].text, nil)
     }
     guard parts.count >= 4, parts[2] == "threads" else { return nil }
+    // The conversation controller verifies the thread against this DM
+    // before a transcript, read receipt or composer can use it.
+    guard agent(for: room) == nil || parts[3] == room["defaultThreadId"].text else { return nil }
     return (parts[3], parts.count == 6 ? parts[5] : nil)
   }
 

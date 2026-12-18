@@ -13,7 +13,7 @@ import {
   isPersonalAssistantChannel,
   usePersonalAssistant,
 } from '../../../../facades/personal-assistant/hooks'
-import { useConversation } from '../../../../facades/threads/hooks'
+import { useThreadPosting } from './useThreadPosting'
 import { usePersonalAssistantCall, useVoiceCapability } from '../../../../facades/voice/hooks'
 import { useUsers } from '../../../../facades/users/hooks'
 import { useShellState } from '../../../../providers/ShellStateContext'
@@ -38,7 +38,6 @@ import { useChannelChatTools } from './useChannelChatTools'
 import { useChannelMessageSurface } from './useChannelMessageSurface'
 import { useConversationDetails } from './useConversationDetails'
 import { useAgentSessionHome } from './useAgentSessionHome'
-import { useTicketWorkThreadGate } from '../../../../facades/ticket-work/hooks'
 import { useChannelWorkspaceScope, type ChannelWorkspaceScope } from './useChannelWorkspaceScope'
 
 type WorkspaceProps = { onRouteBack: () => void; scope?: ChannelWorkspaceScope }
@@ -90,19 +89,14 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     allUsers,
     scope?.agentId,
   )
-  // The thread on screen. A channel now holds many threads — its General one
-  // and a conversation per piece of work with its agent — so every read that
-  // means "the thread being looked at" comes from here rather than from the
-  // channel record (docs/plans/2026-09-08-agent-conversations.md). The route
-  // names it; a bare channel route is the room's General thread.
+  // A bare room address selects General.
   const activeThreadId = threadId ?? activeChannel?.defaultThreadId
   const inConversation = Boolean(scope) || (Boolean(threadId) && threadId !== activeChannel?.defaultThreadId)
   const { data: personalAssistantState, isPending: personalAssistantPending } =
     usePersonalAssistant(isPersonalAssistantActiveChannel)
-  // The conversation's own record — its title and the room it lives in — read
-  // only when one is open. A General thread is the room and needs no read.
-  const conversationQuery = useConversation(inConversation && !scope?.activityOnly ? threadId : undefined)
-  const conversationRecord = conversationQuery.data ?? null
+  const { conversationRecord, workThread, checking } = useThreadPosting(
+    inConversation && !scope?.activityOnly ? threadId : undefined,
+  )
   // The agent this conversation is *with*, resolved from the record's id. The
   // placeable-agent list answers for every ordinary and global agent; the
   // Personal Assistant is absent from it (it is system-managed), so its own
@@ -113,30 +107,13 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
         ? personalAssistantState.agent
         : null)
     : null
-  // A ticket's work thread is written in only by people who can edit its
-  // board (docs/standards/ticket-work.md → "The work thread"); asked only for
-  // a conversation that names a ticket.
-  const workThreadGate = useTicketWorkThreadGate(threadId, inConversation && Boolean(conversationRecord?.ticket)).data
-  const workThread = workThreadGate
-    ? {
-        messageOutcome: workThreadGate.messageOutcome,
-        readOnly: !workThreadGate.viewerCanPost,
-        taskTitle: workThreadGate.taskTitle,
-        ticketHref: `/projects/${workThreadGate.projectId}/board?task=${encodeURIComponent(workThreadGate.taskId)}`,
-      }
-    : null
   const conversationHeader = inConversation && conversationRecord
     ? {
         eyebrow: conversationRoomEyebrow(conversationRecord.channel),
         title: conversationDisplayTitle(conversationRecord),
       }
     : null
-  // Renaming the open conversation, in its own title: the doorway is a header
-  // action, and a rename is an edit of the thing on screen, not a place.
-  const titleEdit = useConversationTitleEdit(inConversation ? conversationRecord : null)
-  // Who may rename, and what pressing it does. The rule itself lives in
-  // `rename-conversation.ts` so the header and this page cannot come to
-  // disagree about it, and so it can be pinned without a DOM.
+  const titleEdit = useConversationTitleEdit(conversationRecord)
   const conversationRename: ConversationRenameDoorway | null =
     inConversation && conversationRecord && activeChannel
       ? {
@@ -403,6 +380,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
             triggersTabAvailable={triggersTabAvailable}
             todosTabAvailable={todosTabAvailable}
             workThread={workThread}
+            checkingPostingRights={checking}
             isPersonalAssistantConversation={isPersonalAssistantConversation}
             joinPending={messageSurface.joinChannel.isPending}
             mentionEntities={messageSurface.mentionEntities}

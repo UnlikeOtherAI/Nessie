@@ -138,16 +138,18 @@ const BuildDetail = ({ id }: { id: string }) => {
   const ask = async () => {
     if (!job || !canAsk) return
     fail(false)
+    let sending = false
     try {
       const pa = await bootstrap.mutateAsync()
       request.current ??= { clientMessageId: crypto.randomUUID(), message: question(job) }
+      sending = true
       const started = await conversation.mutateAsync({
         agentId: pa.agent.id, channelId: pa.channel.id, ...request.current,
       })
       request.current = null
       void open(conversationPath(started.conversation))
     } catch (error) {
-      if (conversationRequestRefused(error)) request.current = null
+      if (sending && conversationRequestRefused(error)) request.current = null
       fail(true)
     }
   }

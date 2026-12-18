@@ -1,3 +1,4 @@
+import NessieUI
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -22,16 +23,24 @@ enum ChatComposerSheet: String, Identifiable {
   /// What a ticket's work thread says about writing in it; nil for every other conversation.
   @State private var gate: ChatTicketWorkGate?
 
-  /// A ticket's work thread is a conversation with an agent other than the room's General one, which is the
-  /// only place worth asking (the web asks when the conversation record names a ticket).
-  private var mayBeWorkThread: Bool {
-    channel["type"].text == "dm" && !thread.isEmpty && thread != channel["defaultThreadId"].text
-  }
+  @State private var checkedThread = ""
+  @State private var failed = false
+  @State private var retry = UUID()
+
+  private var mayBeWorkThread: Bool { !thread.isEmpty && thread != channel["defaultThreadId"].text }
 
   var body: some View {
     Group {
       if let refusal = ChatPostRefusal.reason(channel: channel, root: root, parent: parent) {
         ChatPostRefusalNotice(refusal: refusal)
+      } else if mayBeWorkThread && failed {
+        NessieErrorState(L("Conversation unavailable"), layout: .inline) {
+          checkedThread = ""
+          failed = false
+          retry = UUID()
+        }
+      } else if mayBeWorkThread && checkedThread != thread {
+        NessieSpinner(L("Loading…"))
       } else if let gate, !gate.viewerCanPost {
         ChatTicketWorkNotice(gate: gate, navigate: navigate)
       } else if root == nil || parent != nil {
@@ -43,18 +52,29 @@ enum ChatComposerSheet: String, Identifiable {
         }
       }
     }
-    .task(id: [api.owner, thread, scenePhase == .active ? "active" : "inactive"]) { await readGate() }
+    .task(id: [api.owner, thread, retry.uuidString, scenePhase == .active ? "active" : "inactive"]) {
+      await readGate()
+    }
   }
 
-  /// Asked live, as the server asks on every post. A failed read leaves the composer as it is: the server
-  /// still refuses a post that is not allowed, and its sentence is shown.
+  /// A visible room can include work whose board the reader cannot edit.
   @MainActor private func readGate() async {
-    guard mayBeWorkThread, scenePhase == .active else {
-      if !mayBeWorkThread { gate = nil }
+    guard mayBeWorkThread else {
+      checkedThread = thread
+      failed = false
+      gate = nil
       return
     }
-    guard let value = try? await api.get("/api/v1/tasks/threads/" + thread + "/ticket-work"), !Task.isCancelled else { return }
-    gate = ChatTicketWorkGate(value)
+    guard scenePhase == .active else { return }
+    do {
+      let value = try await api.get("/api/v1/tasks/threads/" + thread + "/ticket-work")
+      guard !Task.isCancelled, api.isActive else { return }
+      gate = ChatTicketWorkGate(value)
+      checkedThread = thread
+      failed = value != .null && gate == nil
+    } catch {
+      if !Task.isCancelled && api.isActive { failed = true }
+    }
   }
 }
 

@@ -108,10 +108,15 @@ struct AgentTriggersPanel: View {
     let token = UUID()
     completedRead = token
     completedLoading = true
+    defer { if token == completedRead { completedLoading = false } }
+    if !more { completedCursor = "" }
     completedError = nil
     var path = "/api/v1/workflows/agents/" + agent.id + "/triggers/done?limit=15"
     if !thread.isEmpty { path += "&threadId=" + thread }
-    if more { path += "&cursor=" + completedCursor }
+    if more {
+      let allowed = CharacterSet.urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+#%"))
+      path += "&cursor=" + (completedCursor.addingPercentEncoding(withAllowedCharacters: allowed) ?? "")
+    }
     do {
       let page = try await api.page(path)
       guard api.isActive, !Task.isCancelled, token == completedRead else { return }
@@ -128,7 +133,6 @@ struct AgentTriggersPanel: View {
       } else { completedError = error.localizedDescription }
     }
     completedReady = true
-    completedLoading = false
   }
 
   @MainActor private func readSources() async {
@@ -269,6 +273,7 @@ struct AgentTriggersPanel: View {
       triggerRead = UUID()
       sourceRead = UUID()
       completedRead = UUID()
+      completedLoading = false
     }
   }
 }
