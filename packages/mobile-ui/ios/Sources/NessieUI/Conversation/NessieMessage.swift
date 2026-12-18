@@ -226,7 +226,7 @@ public struct NessieReplySummary: View {
 
 /// Where a conversation is written: a growing text field with at most one action before it and the
 /// send button after it. Attachments, notices and suggestions go in the slot above the field.
-/// Pin it with `nessieBottomBar`.
+/// Pin it with `nessieBottomBar`. While `isBusy`, the draft stays visible and read-only.
 public struct NessieComposer<Accessory: View>: View {
   @Environment(\.nessiePalette) private var palette
   @Environment(\.nessieStrings) private var strings
@@ -282,6 +282,7 @@ public struct NessieComposer<Accessory: View>: View {
         TextField(
           "", text: $text, prompt: Text(placeholder).foregroundColor(palette.inkSubtle), axis: .vertical
         )
+        .disabled(isBusy)
         .lineLimit(1...6)
         .font(NessieTextStyle.body.font)
         .foregroundStyle(palette.ink)
