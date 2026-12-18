@@ -4,7 +4,7 @@ import { PrismaClient } from '@prisma/client'
 import { createUoaHumanAdmission, prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createAgentTrigger, EmailTriggerSetupError, ensurePersonalAssistantHome, isAgentTriggerAccessibleToActor,
-  mailRoutingRuleMailbox, resolveAgentTriggerHolder } from '@nessie/team-admin'
+  mailRoutingRuleMailbox, mailRoutingTriggerVisibility, resolveAgentTriggerHolder } from '@nessie/team-admin'
 import { createAccountsHarness } from './accounts-harness.js'
 import { registerEmailTriggerSetupRoutes } from '../src/routes/trigger-email-setup.js'
 import { registerTriggerReadRoutes } from '../src/routes/trigger-reads.js'
@@ -121,8 +121,15 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   assert.deepEqual(foreignActivity.json().data, [])
 
   // Nobody answers for email access now: the rule's author hears so, and to anyone else the rule is still absent.
-  const rule = { agentId: pa.id, id: canonical.id }
-  const reachWithAuthorityDown = async (userId: string) => {
+  const own = { agentId: pa.id, id: canonical.id as string }
+  const shared = await prisma.agentTrigger.create({ data: {
+    agentId: h.ids.agentShared, type: 'event', targetChannelId: h.ids.channel,
+    config: { createdByUserId: h.ids.users.member, mailboxRouting: {
+      accountId: h.ids.mailboxPersonal, teamId: h.ids.team, source: 'mailbox',
+    } },
+  } })
+  const onShared = { agentId: h.ids.agentShared, id: shared.id }
+  const reachWithAuthorityDown = async (userId: string, rule: typeof own, list: boolean) => {
     const local = createUoaHumanAdmission(prisma, { uoaConfigured: false })
     let down = false
     const admission: HumanAuthorityAdmission = Object.assign((scope: Parameters<typeof local>[0]) => local(scope), {
@@ -137,14 +144,25 @@ databaseTest('email source routes pass the actual requester and recheck live adm
     down = true
     await prisma.organization.update({ where: { id: h.ids.organizationId }, data: { externalOrgId: h.ids.organizationId } })
     try {
+      assert.ok(await resolveAgentTriggerHolder(prisma, actorContext, rule.agentId))
+      if (list) {
+        const visible = await mailRoutingTriggerVisibility(prisma, {
+          organizationId: h.ids.organizationId, teamId: h.ids.team, userId,
+        }, { agentId: rule.agentId }, actorContext)
+        return await prisma.agentTrigger.count({ where: { AND: [rule, visible] } }) > 0
+      }
       return await isAgentTriggerAccessibleToActor(prisma, actorContext, rule)
     } finally {
       await prisma.organization.update({ where: { id: h.ids.organizationId }, data: { externalOrgId: null } })
     }
   }
-  assert.equal(await reachWithAuthorityDown(h.ids.users.other), false)
-  await assert.rejects(reachWithAuthorityDown(h.ids.users.member), (error: unknown) =>
-    error instanceof EmailTriggerSetupError && error.status === 503 && error.code === 'EMAIL_TRIGGER_AUTHORITY_UNAVAILABLE')
+  for (const rule of [own, onShared]) {
+    for (const list of [false, true]) {
+      assert.equal(await reachWithAuthorityDown(h.ids.users.other, rule, list), false)
+      await assert.rejects(reachWithAuthorityDown(h.ids.users.member, rule, list), (error: unknown) =>
+        error instanceof EmailTriggerSetupError && error.status === 503 && error.code === 'EMAIL_TRIGGER_AUTHORITY_UNAVAILABLE')
+    }
+  }
   // On any agent, whose mailbox a rule reads is known without that authority.
   const stored = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: canonical.id } })
   const mailboxFor = (userId: string) => mailRoutingRuleMailbox(prisma,

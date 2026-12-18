@@ -4,7 +4,7 @@ import { isAgentAccessibleToActor } from '@nessie/runtime'
 import { parseSystemHomeKey, type AgentTriggerType, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { WORKFLOW_TRIGGER_TYPES } from './trigger-type-availability.js'
-import { canReadMailRoutingTrigger, hasMailRoutingTrigger, mailRoutingRuleMailbox, readMailRoutingViewer }
+import { canReadMailRoutingTrigger, hasMailRoutingTrigger, readMailRoutingViewer }
   from './mail-routing-trigger-access.js'
 import { visibleTriggerWhere } from './trigger-visibility.js'
 
@@ -196,7 +196,5 @@ export const isAgentTriggerAccessibleToActor = async (
     userId: actorContext.actor.actorId }
   // On a shared agent the rule's mailbox says whose it is, not its visibility.
   if (holder.authorUserId !== null && !await holds()) return false
-  if (!await mailRoutingRuleMailbox(prisma, person, row)) return false
-  const viewer = await readMailRoutingViewer(prisma, person, actorContext)
-  return viewer !== null && canReadMailRoutingTrigger(prisma, viewer, row)
+  return canReadMailRoutingTrigger(prisma, person, row, () => readMailRoutingViewer(prisma, person, actorContext))
 }

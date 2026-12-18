@@ -211,14 +211,14 @@ databaseTest('boot reads answer as before, inside the same visibility', async (t
     await prisma.$disconnect()
   })
 
-  await t.test('last activity per thread is the newest message the feed shows: no tombstone, no hidden kickoff', async () => {
+  await t.test('last activity per thread is the newest message the feed shows: no tombstone, no hidden kickoff', async (subtest) => {
     const kickoff = await prisma.message.create({ data: { threadId: fixture.conversation.id, role: 'system',
       content: 'Check the build.', createdAt: at(50) } })
+    subtest.after(async () => { await prisma.message.delete({ where: { id: kickoff.id } }) })
     const latest = await loadLastMessageAtByThread(prisma, fixture.threads)
     assert.deepEqual(latest, await newestShownMessageAt(prisma, fixture.threads))
     assert.equal(latest.get(fixture.dm.generalId), at(12).toISOString(), 'the deleted m13 is not activity')
     assert.equal(latest.get(fixture.conversation.id), at(15).toISOString(), 'the kickoff does not lift it')
-    await prisma.message.delete({ where: { id: kickoff.id } })
   })
 
   for (const [name, userId] of [['viewer', fixture.viewer.id], ['other', fixture.other.id],

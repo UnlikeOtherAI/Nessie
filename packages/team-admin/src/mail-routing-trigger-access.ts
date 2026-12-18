@@ -57,11 +57,15 @@ export const mailRoutingRuleMailbox = async (
 }
 
 /** The selected team and current connection grant are part of the trigger's audience. */
-export const canReadMailRoutingTrigger = async (prisma: PrismaClient, viewer: Viewer, rule: Rule): Promise<boolean> => {
+export const canReadMailRoutingTrigger = async (
+  prisma: PrismaClient, viewer: Viewer, rule: Rule, verify?: () => Promise<Viewer | null>,
+): Promise<boolean> => {
   const mailbox = await mailRoutingRuleMailbox(prisma, viewer, rule)
-  return mailbox !== null && mailAutomationAgentAuthorized(prisma, { ...mailbox,
+  if (!mailbox) return false
+  const current = verify ? await verify() : viewer
+  return current !== null && mailAutomationAgentAuthorized(prisma, { ...mailbox,
     organizationId: viewer.organizationId, teamId: viewer.teamId, ownerUserId: viewer.userId,
-    uoaMembershipVerified: viewer.uoaMembershipVerified })
+    uoaMembershipVerified: current.uoaMembershipVerified })
 }
 
 /** Exclude inaccessible rows before search, counts, activity previews and pagination. */
@@ -72,10 +76,12 @@ export const mailRoutingTriggerVisibility = async (
     { config: { path: ['mailboxRouting', 'teamId'], equals: viewer.teamId } }] },
   select: { id: true, agentId: true, config: true } })
   if (!candidates.length) return nonMailboxTriggerWhere
-  const current = actor ? await readMailRoutingViewer(prisma, viewer, actor) : viewer
-  if (!current) return nonMailboxTriggerWhere
+  // Ask once, and only if a rule could be ours. Another person's private
+  // rule must stay invisible even when the authority cannot answer.
+  let current: Promise<Viewer | null> | undefined
+  const verify = actor ? () => current ??= readMailRoutingViewer(prisma, viewer, actor) : undefined
   const allowed: string[] = []
-  for (const row of candidates) if (await canReadMailRoutingTrigger(prisma, current, row)) allowed.push(row.id)
+  for (const row of candidates) if (await canReadMailRoutingTrigger(prisma, viewer, row, verify)) allowed.push(row.id)
   return { OR: [nonMailboxTriggerWhere, { id: { in: allowed } }] }
 }
 
