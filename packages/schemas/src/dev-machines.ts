@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import {
-  T3LocalSnapshotSchema, T3SessionOrganizeRowSchema,
+  T3LocalSnapshotSchema, T3SessionOrganizeRowSchema, T3SnapshotSequenceSchema,
   type T3LocalProjectIcon,
   type T3LocalProjectIconColor,
   type T3LocalSessionRow,
@@ -171,6 +171,7 @@ export const T3SessionListsSchema = z.array(z.object({
   serviceOnly: z.boolean().default(false),
   snapshot: T3LocalSnapshotSchema.extend({ rows: z.array(T3SessionRowSchema).max(1000) }).nullable(),
   snapshotRevision: z.string().optional(),
+  snapshotSequence: T3SnapshotSequenceSchema.optional(),
 }).strict()).max(200)
 export type T3SessionList = z.infer<typeof T3SessionListsSchema>[number]
 

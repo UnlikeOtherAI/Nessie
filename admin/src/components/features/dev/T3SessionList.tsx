@@ -123,7 +123,7 @@ export function T3PartitionedSessionList({ partition, now, untitled, onOpenSessi
         <Shelf label={t('t3Session.shelves.working')} rows={partition.working} defaultOpen>{row => render(row)}</Shelf>
       </>}
     <Shelf label={t('t3Session.shelves.snoozed')} rows={partition.snoozed}>{row => render(row)}</Shelf>
-    <Shelf label={t('t3Organize.settled')} rows={partition.settled} defaultOpen={nothingOpen} page>
+    <Shelf label={t('sections.settled')} rows={partition.settled} defaultOpen={nothingOpen} page>
       {row => render(row, true)}</Shelf>
     <Shelf label={t('t3Organize.archived')} rows={partition.archived} page>{row => render(row, true)}</Shelf>
   </div>

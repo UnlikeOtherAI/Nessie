@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { captureSavedActorAuthority, type EncryptionKeyRingInput } from '@nessie/runtime'
 import type { AuthorizedActionContext, DevPauseBody } from '@nessie/schemas'
 import { queueDevPauseInterrupts } from './dev-pause-interrupts.js'
-import { clearT3Organize } from './t3-organize-queue.js'
+import { cancelT3OrganizeTurns, clearT3Organize } from './t3-organize-queue.js'
 import { lockExecutorConnection } from './executor-daemon-proof.js'
 import { devAgentMayManage, devManagedMachine } from './dev-machines.js'
 
@@ -28,6 +28,7 @@ export const changeDevPause = async (prisma: PrismaClient, encryption: Encryptio
       devPausedBy: body ? { kind: agentId ? 'agent' : 'person', id: agentId ?? userId, origin: authority.origin } : Prisma.DbNull,
     } })
     if (!body) return { resumed: true } as const
+    await cancelT3OrganizeTurns(tx, executorId)
     await tx.executorT3SessionFeed.updateMany({ where: { executorId },
       data: { ...clearT3Organize, digest: null, ciphertext: null } })
     await queueDevPauseInterrupts(tx, encryption, executorId, now)

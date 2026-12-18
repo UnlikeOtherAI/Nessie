@@ -1,14 +1,16 @@
+import { setTimeout as delay } from 'node:timers/promises'
 import type { DevThreadLink, Prisma } from '@prisma/client'
-import { devMachineVisible, matchPhysicalT3Links, organizeT3SessionOnComputer, physicalT3OrganizePolicy,
-  readPhysicalT3Links, readT3SessionLists, resolveT3GroupCreation, retiresT3Thread, t3OrganizeViewer,
+import { devMachineVisible, lockT3PhysicalThread, matchPhysicalT3Links, organizeT3SessionOnComputer, physicalT3OrganizePolicy,
+  readPhysicalT3Links, readT3AfterChange, readT3SessionLists, refreshT3OrganizeList, reserveT3GroupCreation,
+  retiresT3Thread, t3OrganizeViewer,
   t3TicketOrganizePolicy, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { applyDevT3Organize, createMcpSecretResolver, devT3Connection, devT3OrganizeError,
   readBackDevT3Organize, t3ThreadWorking, type DevT3Client } from '@nessie/mcp-manage'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
-import { isT3GroupAction, type AuthorizedActionContext, type DevWorkSession, type T3SessionList,
+import { canUserReadRunDerivedRecord, type EncryptionKeyRingInput } from '@nessie/runtime'
+import { projectTaskVisibilityWhere } from '@nessie/team-admin'
+import { DevSessionOrganizeStateSchema, isT3GroupAction, type AuthorizedActionContext, type DevWorkSession, type T3SessionList,
   type T3ThreadOrganize, type T3ThreadOrganizeResult } from '@nessie/schemas'
 import type { RouteDeps } from '../routes/types.js'
-import { getTask } from './tasks.js'
 
 type Deps = Pick<RouteDeps, 'prisma' | 'taskVisibilityFor' | 'personDisplays'> & {
   encryptionKeyRing: EncryptionKeyRingInput
@@ -22,9 +24,15 @@ const offline = { ok: false, code: 'offline' } as const
 const onTeam = (link: DevThreadLink, viewer: Viewer) =>
   link.organizationId === viewer.organizationId && link.teamId === viewer.teamId
 
-async function canReadTicket(deps: Deps, actor: AuthorizedActionContext, link: DevThreadLink) {
-  return Boolean(await getTask(deps.prisma, link.taskId, link.organizationId,
-    await deps.taskVisibilityFor(actor), actor.actor.actorId, actor.actionContext.uoaIdentity, deps.personDisplays))
+async function canReadTicket(deps: Deps, actor: AuthorizedActionContext, link: DevThreadLink,
+  db: Prisma.TransactionClient = deps.prisma) {
+  const visibility = await deps.taskVisibilityFor(actor)
+  const task = await db.task.findFirst({ where: { id: link.taskId, organizationId: link.organizationId,
+    ...(visibility ? projectTaskVisibilityWhere(visibility) : {}) }, select: { runId: true } })
+  return Boolean(task && await canUserReadRunDerivedRecord(db, {
+    organizationId: link.organizationId, userId: actor.actor.actorId, sourceActor: visibility?.sourceActor,
+    uoaIdentity: actor.actionContext.uoaIdentity, runId: task.runId,
+  }))
 }
 
 async function ownerInstance(db: Prisma.TransactionClient, viewer: Viewer, id: string) {
@@ -95,28 +103,29 @@ export async function organizeT3ForPerson(deps: Deps, actor: AuthorizedActionCon
     ?? (registration?.instanceId && await verifiedDevEnvironmentMachine(prisma, scope, registration.instanceId))
   const threadId = 'threadId' in target ? target.threadId : named?.threadId
   if (!executorId || !threadId || !await devMachineVisible(prisma, actor, executorId)) return gone
-  const [list] = await readT3SessionLists(prisma, deps.encryptionKeyRing, actor, executorId)
+  let [list] = await readT3SessionLists(prisma, deps.encryptionKeyRing, actor, executorId)
+  if (list && !named) list = await refreshT3OrganizeList(prisma, deps.encryptionKeyRing, actor, list, threadId)
   const prior = list?.snapshot?.rows.find(row => row.id === threadId)
-  if (!prior && !named) return gone
+  if (!named && list?.enabled && !list.available) return offline
+  if (!prior && !named) return list?.enabled && !list.snapshot ? { ok: false, code: 'not_sent' } : gone
   const machine = await prisma.executor.findUnique({ where: { id: executorId }, select: { t3ConnectHost: true } })
   const physical = { executorId, threadId, connectHost: machine?.t3ConnectHost, registrationId: registration?.id,
     environmentId: list?.snapshot?.environmentId ?? registration?.remoteEnvironmentId }
   const initial = await physicalT3OrganizePolicy(prisma, physical)
   const readable = new Set((await Promise.all(initial.links.map(async link => onTeam(link, viewer)
     && await canReadTicket(deps, actor, link) ? link.id : null))).filter(id => id !== null))
-  const protectedThread = protection(requested, initial.holds, readable)
-  if (protectedThread) return protectedThread
   const link = named ?? initial.links.find(candidate => readable.has(candidate.id))
-  if (initial.links.length && !link) return gone
+  if (initial.links.length && !link) return protection(requested, initial.holds, readable) ?? gone
   if (requested.action === 'snooze' && Date.parse(requested.snoozedUntil) <= Date.now()) {
     return { ok: false, code: 'refused' }
   }
   const visible = requested.action === 'create_group'
     ? await readT3SessionLists(prisma, deps.encryptionKeyRing, actor) : []
-  const input = resolveT3GroupCreation(requested, scope, visible.flatMap(item =>
-    item.snapshot?.rows.map(row => row.group) ?? []))
+  const groups = visible.flatMap(item => item.snapshot?.rows.map(row => row.group) ?? [])
+  const creator = [viewer.organizationId, viewer.teamId, viewer.userId]
   if (!link) {
     if (!list?.available) return offline
+    const input = await reserveT3GroupCreation(prisma, requested, creator, groups)
     if (list.snapshot?.supportsOrganize && isT3GroupAction(input.action) && !list.snapshot.supportsGroups) {
       return { ok: false, code: list.snapshot.groupsAvailability === 'disabled' ? 'groups_disabled' : 'groups_unsupported' }
     }
@@ -135,24 +144,39 @@ export async function organizeT3ForPerson(deps: Deps, actor: AuthorizedActionCon
     if (link.credentialDigest !== credentialDigest) return denied
     const remote = await client.environment()
     if (physical.environmentId && remote.environmentId !== physical.environmentId) return gone
-    const page = await client.read(threadId, { limit: 1 }, 50)
-    await client.prepareOrganize(input)
+    await client.prepareOrganize(requested)
     const outcome = await prisma.$transaction(async tx => {
+      await lockT3PhysicalThread(tx, threadId)
+      const page = await client.read(threadId, { limit: 1 }, 50, 4_000)
       const current = await physicalT3OrganizePolicy(tx, { ...physical, environmentId: remote.environmentId,
         registrationId: link.environmentId }, { lock: true })
       const locked = current.policies.find(policy => policy.link.id === link.id)
       if (!locked?.task || locked.link.credentialDigest !== credentialDigest
+        || !await canReadTicket(deps, actor, locked.link, tx)
         || !await t3OrganizeViewer(tx, actor) || !await ownerInstance(tx, viewer, instance)
         || !await verifiedDevEnvironmentMachine(tx, scope, instance, executorId)) return { refusal: gone }
-      const held = protection(input, current.holds, readable)
+      const viewers = await Promise.all(current.holds.map(async ({ link: item }) =>
+        onTeam(item, viewer) && await canReadTicket(deps, actor, item, tx) ? item.id : null))
+      const held = protection(requested, current.holds, new Set(viewers.filter(id => id !== null)))
       if (held) return { refusal: held }
-      if (retiresT3Thread(input) && t3ThreadWorking(page.thread)) {
+      if (retiresT3Thread(requested) && t3ThreadWorking(page.thread)) {
         return { refusal: { ok: false, code: 'working' } as const }
       }
-      return { failure: await applyDevT3Organize(client, input, page, locked.link) }
-    }, { timeout: 18_000 })
+      const linkedGroups = requested.action === 'create_group' ? await tx.devThreadLink.findMany({ where: {
+        ...scope, taskId: locked.link.taskId, projectId: locked.link.projectId,
+      }, select: { organizeState: true } }) : []
+      const input = await reserveT3GroupCreation(tx, requested, creator,
+        [...groups, page.thread.group, ...linkedGroups.map(row =>
+          DevSessionOrganizeStateSchema.safeParse(row.organizeState).data?.group)])
+      return { input, failure: await applyDevT3Organize(client, input, page, locked.link) }
+    }, { timeout: 30_000 })
     if (outcome.refusal) return outcome.refusal
-    return readBackDevT3Organize(prisma, client, input, link, outcome.failure ?? null, prior)
+    return await readT3AfterChange(prisma, threadId, async tx => {
+      const result = await readBackDevT3Organize(tx, client, outcome.input, link, outcome.failure ?? null, prior)
+      return await t3OrganizeViewer(tx, actor) && await ownerInstance(tx, viewer, instance)
+        && await canReadTicket(deps, actor, link, tx) && await verifiedDevEnvironmentMachine(tx, scope, instance, executorId)
+        ? result : gone
+    })
   } catch (error) { return { ok: false, code: devT3OrganizeError(error) } }
 }
 
@@ -164,20 +188,19 @@ export async function withTicketT3Organize(deps: Deps, actor: AuthorizedActionCo
   const links = await prisma.devThreadLink.findMany({ where: { id: { in: ids },
     organizationId: viewer.organizationId, teamId: viewer.teamId, threadId: { not: null } } })
   const byId = new Map(links.map(link => [link.id, link]))
-  const capabilities = new Map<string, Promise<Awaited<ReturnType<DevT3Client['organizeCapabilities']>> | undefined>>()
   return Promise.all(sessions.map(async session => {
     const link = byId.get(session.id)
     if (!link?.threadId || !session.organize) return session
     const env = await prisma.devEnvironment.findUnique({ where: { id: link.environmentId } })
     if (!env?.instanceId || !await ownerInstance(prisma, viewer, env.instanceId)) return session
     if (!await verifiedDevEnvironmentMachine(prisma, viewer, env.instanceId, env.machineId ?? undefined)) return session
-    const capabilityKey = env.instanceId + '/' + link.credentialDigest
-    if (!capabilities.has(capabilityKey)) {
-      capabilities.set(capabilityKey, devT3Connection(prisma, createMcpSecretResolver(prisma, deps.encryptionKeyRing),
-        viewer.organizationId, env.instanceId, null).then(({ client, credentialDigest }) =>
-        credentialDigest === link.credentialDigest ? client.organizeCapabilities() : undefined).catch(() => undefined))
-    }
-    const [support, physical] = await Promise.all([capabilities.get(capabilityKey),
+    const instanceId = env.instanceId
+    const key = JSON.stringify([viewer.organizationId, viewer.teamId, viewer.userId, instanceId, link.credentialDigest])
+    const [support, physical] = await Promise.all([cachedTicketCapabilities(key, async () => {
+      const { client, credentialDigest } = await devT3Connection(prisma,
+        createMcpSecretResolver(prisma, deps.encryptionKeyRing), viewer.organizationId, instanceId, null)
+      return credentialDigest === link.credentialDigest ? client.organizeCapabilities() : undefined
+    }),
       physicalT3OrganizePolicy(prisma, { threadId: link.threadId, registrationId: env.id,
         environmentId: env.remoteEnvironmentId, executorId: env.machineId })])
     const hidden = physical.holds.some(entry => !onTeam(entry.link, viewer))
@@ -187,3 +210,18 @@ export async function withTicketT3Organize(deps: Deps, actor: AuthorizedActionCo
       supportsGroups: !!support?.groups, groupsAvailability: support?.groupsAvailability, ticketHold: hold } }
   }))
 }
+
+type Capabilities = Awaited<ReturnType<DevT3Client['organizeCapabilities']>> | undefined
+const cachedTicketCapabilities = (() => {
+  // Rendering hint only. Every mutation independently verifies the live connection and grant.
+  const cache = new Map<string, { until: number; lookup: Promise<Capabilities> }>()
+  return (key: string, load: () => Promise<Capabilities>) => {
+    const now = performance.now()
+    const current = cache.get(key)
+    if (current && current.until > now) return current.lookup
+    if (cache.size >= 256) cache.delete(cache.keys().next().value!)
+    const lookup = Promise.race([load().catch(() => undefined), delay(2_000, undefined, { ref: false })])
+    cache.set(key, { until: now + 10_000, lookup })
+    return lookup
+  }
+})()

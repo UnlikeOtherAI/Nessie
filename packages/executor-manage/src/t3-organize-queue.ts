@@ -1,9 +1,10 @@
 import { memberCanUseTeamSection } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { prepareSavedActorAuthority, type EncryptionKeyRingInput, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { T3LocalOrganizeRequestSchema, type T3SessionsReport, type T3ThreadOrganizeResult } from '@nessie/schemas'
+import { T3LocalOrganizeRequestSchema, T3LocalSnapshotSchema, t3LocalSnapshotContents,
+  type T3SessionsReport, type T3ThreadOrganizeResult } from '@nessie/schemas'
 import { z } from 'zod'
-import { decryptExecutorCommandJson, encryptExecutorCommandJson } from './executor-command-codec.js'
+import { decryptExecutorCommandJson, encryptExecutorCommandJson, executorCommandDigest } from './executor-command-codec.js'
 import type { requireDaemonExecutor } from './executor-daemon-proof.js'
 import { physicalT3OrganizePolicy } from './t3-session/dev-thread-organize.js'
 
@@ -17,6 +18,29 @@ function read(encryption: EncryptionKeyRingInput, ciphertext: string) {
 
 export const clearT3Organize = {
   organizeId: null, organizeExpiresAt: null, organizeRequest: null, organizeResult: null,
+}
+export const cancelT3OrganizeTurns = (db: Prisma.TransactionClient, executorId: string) =>
+  db.executorT3OrganizeTurn.updateMany({ where: { executorId, cancelled: false }, data: { cancelled: true } })
+
+async function recordReceipt(tx: Prisma.TransactionClient, feed: Feed, result: T3ThreadOrganizeResult,
+  encryption: EncryptionKeyRingInput) {
+  if (!result.row || !feed.ciphertext) return { result, digest: feed.digest }
+  const payload = decryptExecutorCommandJson(encryption, feed.ciphertext)
+  const snapshot = T3LocalSnapshotSchema.safeParse(payload.snapshot)
+  if (payload.key !== feed.key || !snapshot.success) return { result, digest: feed.digest }
+  const row = result.row
+  if (!snapshot.data.rows.some(candidate => candidate.id === row.id)) return { result, digest: feed.digest }
+  const observedAt = result.ok ? result.observedAt : undefined
+  const newest = observedAt && (!snapshot.data.observedAt || Date.parse(observedAt) > Date.parse(snapshot.data.observedAt))
+    ? observedAt : snapshot.data.observedAt
+  const next = { ...snapshot.data, observedAt: newest,
+    rows: snapshot.data.rows.map(candidate => candidate.id === row.id ? row : candidate) }
+  const digest = executorCommandDigest(t3LocalSnapshotContents(next))
+  const saved = await tx.executorT3SessionFeed.update({ where: { executorId: feed.executorId }, data: {
+    snapshotSequence: { increment: 1 }, digest,
+    ciphertext: encryptExecutorCommandJson(encryption, { key: feed.key, snapshot: next }),
+  }, select: { snapshotSequence: true } })
+  return { result: { ...result, snapshotSequence: saved.snapshotSequence.toString() }, digest }
 }
 
 export async function prepareT3OrganizeDelivery(prisma: PrismaClient, machine: Machine, now: Date,
@@ -54,8 +78,9 @@ export async function deliverT3Organize(tx: Prisma.TransactionClient, machine: M
   // A valid receipt can arrive with the same wall-clock timestamp as the snapshot.
   const receipt = report?.key === feed.key ? report.organized : undefined
   if (receipt?.id === command.id && (!receipt.result.row || receipt.result.row.id === command.threadId)) {
-    await finish(receipt.result)
-    return undefined
+    const recorded = await recordReceipt(tx, feed, receipt.result, encryption)
+    await finish(recorded.result)
+    return { receipt: true as const, digest: recorded.digest }
   }
   if (allowed && prepared?.requestId !== command.id) return undefined
   const standing = prepared && await prepared.standing.consume(tx, request?.origin)
@@ -68,5 +93,8 @@ export async function deliverT3Organize(tx: Prisma.TransactionClient, machine: M
     environmentId: command.environmentId, threadId: command.threadId, connectHost: machine.t3ConnectHost },
   { lock: true })
   if (links.length) { await finish({ ok: false, code: 'denied' }); return undefined }
-  return { ...command, remainingMs: +feed.organizeExpiresAt - +now }
+  await tx.executorT3OrganizeTurn.updateMany({
+    where: { id: command.id, executorId: machine.id, cancelled: false, sentAt: null }, data: { sentAt: now },
+  })
+  return { command: { ...command, remainingMs: Math.min(45_000, +feed.organizeExpiresAt - +now) } }
 }

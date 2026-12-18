@@ -25,6 +25,7 @@ const ERRORS = {
   groups_unsupported: 'groupsUnsupported', groups_disabled: 'groupsDisabled',
   organize_unsupported: 'organizeUnsupported', access_too_low: 'accessTooLow', busy: 'busy',
   offline: 'offline', denied: 'denied', gone: 'gone', refused: 'other', ticket_hold: 'ticketHold',
+  approval: 'approval', archived: 'alreadyArchived', group_changed: 'groupChanged', not_sent: 'notSent',
 } as const
 
 export function T3GroupMark({ group }: { group: Omit<T3ThreadGroup, 'id'> }) {
@@ -48,14 +49,14 @@ export function useT3ThreadOrganize(subject: T3OrganizeSubject | null,
   const label = t('t3Organize.menu', { title: subject?.title ?? '' })
   const pending = useT3OrganizePending(subject?.target ?? null)
 
-  const fail = ({ code, ticketHold }: Failed, dialogOpen: boolean) => {
+  const fail = ({ code, ticketHold, reason }: Failed, dialogOpen: boolean) => {
     if (!subject) return
     if (code === 'unknown') {
       pushToast({ title: t('t3Organize.unknown.title', { computer: subject.computer }),
         body: t('t3Organize.unknown.body') })
       return
     }
-    const body = code === 'working' ? t('t3Organize.blocked.working')
+    const body = code === 'refused' && reason ? reason : code === 'working' ? t('t3Organize.blocked.working')
       : t(`t3Organize.error.${ERRORS[code]}`, { computer: subject.computer, ticket: ticketHold?.key })
     if (dialogOpen) setError(body)
     else pushToast({ title: t('t3Organize.error.title', { title: subject.title }), body,
@@ -72,7 +73,7 @@ export function useT3ThreadOrganize(subject: T3OrganizeSubject | null,
       close()
       onMoved?.()
     } catch {
-      fail({ ok: false, code: 'refused' }, dialogOpen)
+      fail({ ok: false, code: 'unknown' }, dialogOpen)
     } finally { inFlight.current = false }
   }
   const item = (key: string, input: T3ThreadOrganize, detail?: string, blocked?: string): ContextMenuItem => ({

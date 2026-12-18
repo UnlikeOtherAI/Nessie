@@ -8424,6 +8424,7 @@ model Executor {
   /// server. Nothing may collapse the two.
   /// Last signed T3 Connect suggestion, scoped to the current private pairing.
   t3SessionFeed          ExecutorT3SessionFeed?
+  t3OrganizeTurns        ExecutorT3OrganizeTurn[]
   t3SessionsServiceOnly  Boolean                       @default(false) @map("t3_sessions_service_only")
   t3ConnectHost          String?                         @map("t3_connect_host")
   t3ConnectObservedAt    DateTime?                       @map("t3_connect_observed_at")
@@ -8510,8 +8511,36 @@ model ExecutorT3SessionFeed {
   organizeExpiresAt DateTime? @map("organize_expires_at")
   organizeRequest String? @map("organize_request") @db.Text
   organizeResult String? @map("organize_result") @db.Text
+  snapshotSequence BigInt @default(0) @map("snapshot_sequence")
+  snapshotRefreshedAt DateTime? @map("snapshot_refreshed_at")
 
   @@map("executor_t3_session_feeds")
+}
+
+model ExecutorT3OrganizeTurn {
+  id         String    @id @db.Uuid
+  executorId String    @map("executor_id") @db.Uuid
+  executor   Executor  @relation(fields: [executorId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  feedKey    String    @map("feed_key") @db.Uuid
+  position   BigInt    @unique @default(autoincrement())
+  expiresAt  DateTime  @map("expires_at")
+  sentAt     DateTime? @map("sent_at")
+  cancelled  Boolean   @default(false)
+
+  @@index([executorId, position])
+  @@map("executor_t3_organize_turns")
+}
+
+model T3RecentGroup {
+  creatorKey String   @map("creator_key") @db.Text
+  foldedName String   @map("folded_name")
+  groupId    String   @map("group_id")
+  name       String
+  expiresAt  DateTime @map("expires_at")
+
+  @@id([creatorKey, foldedName])
+  @@index([expiresAt])
+  @@map("t3_recent_groups")
 }
 
 /// Sharing belongs to one selected team; members only receive use access.

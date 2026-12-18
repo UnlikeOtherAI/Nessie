@@ -1352,7 +1352,11 @@
       "openTicket": "Otevřít úkol",
       "groupsDisabled": "Skupiny vláken jsou na počítači {{computer}} vypnuté. V T3 Code otevřete Nastavení → Labs a zapněte Skupiny vláken.",
       "accessTooLow": "Oprávnění udělené Nessie pro tuto relaci nestačí.",
-      "busy": "Počítač {{computer}} ukládá jinou změnu relace. Zkuste to za chvíli."
+      "busy": "Počítač {{computer}} ukládá jinou změnu relace. Zkuste to za chvíli.",
+      "approval": "Relace čeká na schválení.",
+      "alreadyArchived": "Nejprve obnovte archivovanou relaci.",
+      "groupChanged": "Skupina se změnila. Zkontrolujte relaci a zkuste to znovu.",
+      "notSent": "Změna nebyla odeslána do počítače."
     },
     "unknown": {
       "title": "Počítač {{computer}} neodpověděl",
@@ -1364,9 +1368,9 @@
     "needsYou_many": "{{count}} potřebuje vaši pozornost",
     "action": "Akce",
     "clearGroup": "Odebrat ze skupiny",
-    "sessionId": "ID relace",
-    "currentSession": "Aktuální relace v každé pracovní jednotce",
-    "retire": "Ukončit nahrazenou relaci",
-    "snoozeMinutes": "Odložit o (minuty)"
+    "currentSession": "Aktuální relace",
+    "snoozeMinutes": "Odložit o (minuty)",
+    "targetSession": "Cílová relace",
+    "supersededSessions": "Nahrazené relace této jednotky práce"
   }
 }

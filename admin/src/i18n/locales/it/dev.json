@@ -1019,7 +1019,7 @@
     "composerLabel": "Guida o invia un messaggio alla sessione",
     "shelves": {
       "working": "In corso",
-      "snoozed": "Posticipate",
+      "snoozed": "Rimandate",
       "settled": "Conclusa",
       "showMore": "Mostra altri {{count}}"
     },
@@ -1337,7 +1337,11 @@
       "openTicket": "Apri ticket",
       "groupsDisabled": "I gruppi di thread sono disattivati su {{computer}}. Attivali in T3 Code da Impostazioni → Labs.",
       "accessTooLow": "I permessi concessi a Nessie sono insufficienti per questa sessione.",
-      "busy": "{{computer}} sta salvando un’altra modifica a una sessione. Riprova tra poco."
+      "busy": "{{computer}} sta salvando un’altra modifica a una sessione. Riprova tra poco.",
+      "approval": "La sessione è in attesa di approvazione.",
+      "alreadyArchived": "Ripristina prima la sessione archiviata.",
+      "groupChanged": "Il gruppo è cambiato. Controlla la sessione e riprova.",
+      "notSent": "La modifica non è stata inviata al computer."
     },
     "unknown": {
       "title": "Nessuna risposta da {{computer}}",
@@ -1345,9 +1349,9 @@
     },
     "action": "Azione",
     "clearGroup": "Rimuovi dal gruppo",
-    "sessionId": "ID sessione",
-    "currentSession": "Sessione corrente in ogni unità di lavoro",
-    "retire": "Termina la sessione sostituita",
-    "snoozeMinutes": "Rinvia di (minuti)"
+    "currentSession": "Sessione corrente",
+    "snoozeMinutes": "Rinvia di (minuti)",
+    "targetSession": "Sessione di destinazione",
+    "supersededSessions": "Sessioni sostituite di questa unità di lavoro"
   }
 }

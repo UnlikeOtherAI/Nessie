@@ -154,10 +154,6 @@ export const WorkflowGraphV2Schema = z.object({
     const previous = new Set(incoming.flatMap(e => [e.from, ...ancestors.get(e.from)!]))
     ancestors.set(key, previous)
     if ((node.type === 'trigger') !== !incoming.length) fail('Only triggers can start a path')
-    if (node.type === 'tool' && (isWorkflowT3Organize(node.tool)
-      ? !workflowT3OrganizeArgs(node.tool, node.args, 0) : hasWorkflowT3OrganizeArgs(node.args))) {
-      ctx.addIssue({ code: 'custom', path: ['nodes', nodes.indexOf(node), 'args'], message: 'Invalid session action arguments' })
-    }
     if (node.joinMode === 'quorum' && (!node.quorum || node.quorum > incoming.length)) fail('Invalid join quorum')
     if ('modelPlan' in node && node.modelPlan?.guardRails.crossFamilyAgainstStepIds.some(ref =>
       !previous.has(ref) || !['agent', 't3_session'].includes(byId.get(ref)!.type))) fail('Unknown upstream model')
@@ -186,6 +182,14 @@ export const WorkflowGraphV2Schema = z.object({
   if (!unique(loops.map(l => l.returnFromNodeId + ':' + l.outcome))) fail('Ambiguous loop return')
 }).describe('Executable team workflow. Connections form a DAG. Only bounded loops can return to an earlier step.')
 export type WorkflowGraphV2 = z.infer<typeof WorkflowGraphV2Schema>
+export const WorkflowGraphV2SaveSchema = WorkflowGraphV2Schema.superRefine(({ nodes }, ctx) => {
+  nodes.forEach((node, index) => {
+    if (node.type === 'tool' && (isWorkflowT3Organize(node.tool)
+      ? !workflowT3OrganizeArgs(node.tool, node.args, 0) : hasWorkflowT3OrganizeArgs(node.args))) {
+      ctx.addIssue({ code: 'custom', path: ['nodes', index, 'args'], message: 'Invalid session action arguments' })
+    }
+  })
+})
 
 /** A short local branch, never a refspec, option, HEAD, or remote-tracking ref. */
 export function isWorkflowBranch(branch: string) {

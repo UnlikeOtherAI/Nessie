@@ -1,13 +1,13 @@
 import { useIsMutating, useMutationState, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { T3ThreadOrganizeResultSchema, type DevSessionLog, type DevWorkDetail,
-  type T3SessionList, type T3SessionRow, type T3ThreadOrganize } from '@nessie/schemas'
-import type { ApiClient } from '@nessie/client-core'
+  type T3SessionList, type T3SessionRow, type T3ThreadOrganize, type T3ThreadOrganizeResult } from '@nessie/schemas'
+import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { devKeys } from '../dev/keys'
 import { executorKeys } from './keys'
-import { makeT3OrganizePatch, patchT3OrganizeRow, t3OrganizeFields, t3ReplyKey, t3SnapshotRevision,
+import { makeT3OrganizePatch, patchT3OrganizeRow, t3OrganizeFields, t3ReplyKey,
   withT3OrganizeReplies, type T3OrganizePatch } from './t3-organize-cache'
 
 export type T3OrganizeTarget = { executorId: string; threadId: string } | { sessionId: string; taskId?: string }
@@ -34,11 +34,16 @@ export function usePendingT3OrganizeThreads() {
 export const withT3OrganizeQueryReplies = (client: QueryClient, generation: string, lists: T3SessionList[]) =>
   withT3OrganizeReplies(replies.get(client), generation, lists)
 
-export const mutateT3Session = (api: ApiClient, target: T3OrganizeTarget, input: T3ThreadOrganize) => {
+export const mutateT3Session = async (api: ApiClient, target: T3OrganizeTarget,
+  input: T3ThreadOrganize): Promise<T3ThreadOrganizeResult> => {
   const path = 'sessionId' in target
     ? '/api/v1/executors/dev/sessions/' + encodeURIComponent(target.sessionId)
     : '/api/v1/executors/' + encodeURIComponent(target.executorId) + '/t3-sessions/' + encodeURIComponent(target.threadId)
-  return api.post(path + '/organize', input, undefined, T3ThreadOrganizeResultSchema)
+  try { return await api.post(path + '/organize', input, undefined, T3ThreadOrganizeResultSchema) }
+  catch (error) {
+    const rejected = error instanceof ApiClientError && [400, 401, 403, 404, 422].includes(error.status ?? 0)
+    return { ok: false, code: rejected ? 'not_sent' : 'unknown' }
+  }
 }
 
 export function useT3OrganizeMutation() {
@@ -57,10 +62,12 @@ export function useT3OrganizeMutation() {
         if (observed) {
           const patches = replies.get(query) ?? new Map<string, T3OrganizePatch>()
           if (patches.size >= 256) patches.delete(patches.keys().next().value!)
-          const baseline = query.getQueriesData<T3SessionList[]>({ queryKey: root }).flatMap(([, data]) => data ?? [])
-            .find(list => list.executorId === target.executorId)
-          patches.set(t3ReplyKey(generation, target.executorId, target.threadId),
-            makeT3OrganizePatch(observed, baseline && t3SnapshotRevision(baseline), Date.now()))
+          const key = t3ReplyKey(generation, target.executorId, target.threadId)
+          const previous = patches.get(key)?.sequence
+          const sequence = result.snapshotSequence
+          if (!previous || !sequence || BigInt(previous) <= BigInt(sequence)) {
+            patches.set(key, makeT3OrganizePatch(observed, sequence, Date.now()))
+          }
           replies.set(query, patches)
           await query.cancelQueries({ queryKey: root })
           query.setQueriesData<T3SessionList[]>({ queryKey: root },

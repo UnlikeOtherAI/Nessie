@@ -3,7 +3,9 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { DevT3Client } from '@nessie/mcp-manage'
-import { workflowStarter, WorkflowGraphV2Schema, workflowT3OrganizeArgs, type WorkflowNodeV2, type T3ThreadGroup }
+import { lockT3PhysicalThread, physicalT3OrganizePolicy, reserveT3GroupCreation } from '@nessie/executor-manage'
+import { workflowStarter, WorkflowGraphV2Schema, WorkflowGraphV2SaveSchema, workflowT3OrganizeArgs,
+  type WorkflowNodeV2, type T3ThreadGroup }
   from '@nessie/schemas'
 import type { WorkflowT3Input } from '../../src/control/workflow-t3.js'
 import { dispatchWorkflowT3Organize } from '../../src/control/workflow-t3-organize.js'
@@ -45,7 +47,7 @@ runDatabaseTest('workflow organization groups each work unit once and records lo
   const units = await Promise.all(['first', 'second'].map(branch => db.workUnit.create({ data: {
     workflowRunId: run.id, repository, workspace: 'demo', branch,
   } })))
-  const links = await Promise.all(units.map(async unit => {
+  const createWriter = async (unit: typeof units[number], superseded = false) => {
     const threadId = randomUUID()
     const id = randomUUID()
     const requestKey = randomUUID()
@@ -54,9 +56,13 @@ runDatabaseTest('workflow organization groups each work unit once and records lo
       requestDigest: 'fixture', credentialDigest: 'organize' } })
     await db.devTicketWriter.create({ data: { ...scope, id, taskId, workId, projectId, agentId, machineId, requestKey,
       sessionId: threadId, assignmentRevision: task.assignmentRevision, generation: unit.generation,
-      workUnitId: unit.id, branch: unit.branch, canonicalRepository: unit.repository, intent: {}, source: 't3' } })
+      workUnitId: unit.id, branch: unit.branch, canonicalRepository: unit.repository, intent: {}, source: 't3',
+      ...(superseded ? { releasedAt: new Date() } : {}) } })
     return link
-  }))
+  }
+  const links = await Promise.all(units.map(unit => createWriter(unit)))
+  const older = await createWriter(units[0]!, true)
+  links.push(older)
   const groups = new Map<string, T3ThreadGroup>()
   let writes = 0
   const client = new DevT3Client(async (tool, args) => {
@@ -68,6 +74,10 @@ runDatabaseTest('workflow organization groups each work unit once and records lo
     }
     if (tool === 't3_thread_organize') {
       writes++
+      if (args.action === 'archive') {
+        assert.equal(threadId, older.threadId)
+        return { isError: false, content: [], structuredContent: { sequence: writes } }
+      }
       throw new Error('response lost after dispatch')
     }
     assert.equal(tool, 't3_thread_read')
@@ -84,8 +94,29 @@ runDatabaseTest('workflow organization groups each work unit once and records lo
     return dispatchWorkflowT3Organize(input, node, async () => ({ client, credentialDigest: 'organize' }))
   }
   try {
+    await checkRetireLockOrder(db, links[0]!, workId)
+    const other = await db.task.create({ data: { organizationId, projectId, status: 'review', title: 'Other ticket' } })
+    const alias = await db.devEnvironment.create({ data: scope })
+    const shared = await db.devThreadLink.create({ data: { ...scope, projectId, agentId, environmentId: alias.id,
+      taskId: other.id, threadId: links[0]!.threadId, remoteProjectId: 'demo', runId, role: 'implementer',
+      title: 'Checkout', requestKey: randomUUID(), requestDigest: 'fixture', credentialDigest: 'organize' } })
+    try {
+      const policy = await db.$transaction(tx => physicalT3OrganizePolicy(tx, {
+        threadId: links[0]!.threadId!, registrationId: environmentId, executorId: machineId,
+      }, { lock: true, retiringWriterId: links[0]!.id }))
+      assert.deepEqual(policy.holds.map(hold => hold.link.id), [shared.id])
+    } finally {
+      await db.devThreadLink.delete({ where: { id: shared.id } })
+      await db.devEnvironment.delete({ where: { id: alias.id } })
+      await db.task.delete({ where: { id: other.id } })
+    }
+    const create = { action: 'create_group', name: 'Café' } as const
+    const creator = [organizationId, teamId, userId]
+    const reserved = await reserveT3GroupCreation(db, create, creator, [])
+    assert.deepEqual(await reserveT3GroupCreation(db, { ...create, name: 'cafe\u0301' }, creator, []), reserved)
+    assert.notDeepEqual(await reserveT3GroupCreation(db, create, [...creator, 'different owner'], []), reserved)
     const grouped = { type: 'tool', id: 'group', title: 'Group', tool: 'dev_thread_group',
-      args: { action: 'create_group', name: 'Docs' } } as const
+      args: { action: 'create_group', name: 'Docs', target: 'current' } } as const
     const result = await execute(grouped)
     assert.equal(result.state, 'completed')
     assert.equal(writes, 2)
@@ -96,14 +127,17 @@ runDatabaseTest('workflow organization groups each work unit once and records lo
       args: { action: 'settle', sessionId: links[0]!.id, retire: true } } as const
     assert.deepEqual(await execute(target), { state: 'failed', outcome: 'ticket_hold' })
     assert.equal(writes, 2)
+    const archive = { ...target, id: 'older', args: { action: 'archive', target: 'superseded' } } as const
+    assert.equal((await execute(archive)).state, 'completed')
+    assert.equal(writes, 3)
     await db.task.update({ where: { id: taskId }, data: { status: 'done' } })
     const uncertain = { state: 'failed', outcome: 't3_change_unconfirmed' }
     assert.deepEqual(await execute(target, 'lost'), uncertain)
     assert.deepEqual(await execute(target, 'lost'), uncertain)
-    assert.equal(writes, 3)
+    assert.equal(writes, 4)
     await db.teamMember.deleteMany({ where: { teamId, userId } })
     assert.deepEqual(await execute(grouped), { state: 'failed', outcome: 'AUTHORITY_REVOKED_REAUTHORIZE_INSTALLATION' })
-    assert.equal(writes, 3)
+    assert.equal(writes, 4)
   } finally {
     await db.devThreadLink.deleteMany({ where: { id: { in: links.map(link => link.id) } } })
     await db.devTicketWriter.deleteMany({ where: { id: { in: links.map(link => link.id) } } })
@@ -114,12 +148,16 @@ runDatabaseTest('workflow organization groups each work unit once and records lo
 test('saved workflow graphs admit explicit retirement and relative snooze and refuse stale arguments', () => {
   const draft = workflowStarter('Blank')
   const sessionId = randomUUID()
-  const args = { sessionId, action: 'archive', retire: true }
+  const args = { target: 'superseded', action: 'archive' }
   const node = { id: 'organize', type: 'tool', title: 'Archive', tool: 'dev_thread_organize', args } as const
   const connected = { ...draft, nodes: [...draft.nodes, node], edges: [{ id: 'step', from: 'start', to: node.id }] }
-  assert.equal(WorkflowGraphV2Schema.safeParse(connected).success, true)
-  assert.equal(WorkflowGraphV2Schema.safeParse({ ...connected, nodes: [...draft.nodes, { ...node, tool: 'web_search' }] })
-    .success, false)
+  assert.equal(WorkflowGraphV2SaveSchema.safeParse(connected).success, true)
+  const stale = { ...connected, nodes: [...draft.nodes, { ...node, tool: 'web_search' }] }
+  assert.equal(WorkflowGraphV2Schema.safeParse(stale).success, true)
+  assert.equal(WorkflowGraphV2SaveSchema.safeParse(stale).success, false)
+  const legacy = { ...connected, nodes: [...draft.nodes, { ...node, args: { sessionId, action: 'archive', retire: true } }] }
+  assert.equal(WorkflowGraphV2Schema.safeParse(legacy).success, true)
+  assert.equal(WorkflowGraphV2SaveSchema.safeParse(legacy).success, false)
   assert.equal(workflowT3OrganizeArgs(node.tool, { action: 'archive', retire: true }), null)
   assert.deepEqual(workflowT3OrganizeArgs(node.tool, { action: 'snooze', snoozeMinutes: 30 }, 0)?.input, {
     action: 'snooze', snoozedUntil: '1970-01-01T00:30:00.000Z',
@@ -127,3 +165,46 @@ test('saved workflow graphs admit explicit retirement and relative snooze and re
   assert.deepEqual(workflowT3OrganizeArgs(node.tool, { action: 'snooze', snoozedUntil: '2027-01-01T02:00:00+01:00' })
     ?.input, { action: 'snooze', snoozedUntil: '2027-01-01T01:00:00.000Z' })
 })
+
+async function checkRetireLockOrder(db: PrismaClient,
+  link: { id: string; taskId: string; threadId: string | null; environmentId: string }, workId: string) {
+  for (const competitor of ['send', 'reconcile']) {
+    let requestRetire!: () => void
+    let releaseCompetitor!: () => void
+    const workLocked = new Promise<void>(resolve => { requestRetire = resolve })
+    const proceed = new Promise<void>(resolve => { releaseCompetitor = resolve })
+    const competing = db.$transaction(async tx => {
+      if (competitor === 'send') await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${link.taskId}::uuid FOR SHARE`
+      await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${workId}::uuid FOR NO KEY UPDATE`
+      requestRetire()
+      await proceed
+      await tx.devTicketWriter.update({ where: { id: link.id }, data: { checkedAt: new Date() } })
+    })
+    await workLocked
+    let pid!: (value: number) => void
+    const retirePID = new Promise<number>(resolve => { pid = resolve })
+    const retiring = db.$transaction(async tx => {
+      const [process] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
+      pid(process!.pid)
+      await lockT3PhysicalThread(tx, link.threadId!)
+      await physicalT3OrganizePolicy(tx, { threadId: link.threadId!, registrationId: link.environmentId },
+        { lock: true, retiringWriterId: link.id })
+      await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${workId}::uuid FOR NO KEY UPDATE`
+      await tx.devTicketWriter.update({ where: { id: link.id }, data: { checkedAt: new Date() } })
+    })
+    try {
+      const backend = await retirePID
+      const { setTimeout } = await import('node:timers/promises')
+      let blocked = false
+      for (let attempt = 0; attempt < 40 && !blocked; attempt++) {
+        const [state] = await db.$queryRaw<{ blocked: boolean }[]>`SELECT cardinality(pg_blocking_pids(${backend}::int)) > 0 AS blocked`
+        blocked = state!.blocked
+        if (!blocked) await setTimeout(25)
+      }
+      assert.ok(blocked, competitor + ' must hold up retirement before it can lock a writer')
+    } finally {
+      releaseCompetitor()
+      await Promise.all([competing, retiring])
+    }
+  }
+}

@@ -59,7 +59,7 @@
   },
   "sections": {
     "working": "En curso",
-    "settled": "Terminada",
+    "settled": "Terminadas",
     "computers": "Ordenadores",
     "active": "Sesiones activas",
     "idle": "Sesiones inactivas",
@@ -1020,7 +1020,7 @@
     "shelves": {
       "working": "En curso",
       "snoozed": "Pospuestas",
-      "settled": "Terminada",
+      "settled": "Terminadas",
       "showMore": "Mostrar {{count}} más"
     },
     "drawers": {
@@ -1337,7 +1337,11 @@
       "openTicket": "Abrir ticket",
       "groupsDisabled": "Los grupos de hilos están desactivados en {{computer}}. Actívalos en T3 Code, en Ajustes → Labs.",
       "accessTooLow": "El acceso concedido a Nessie es insuficiente para esta sesión.",
-      "busy": "{{computer}} está guardando otro cambio de sesión. Vuelve a intentarlo en unos instantes."
+      "busy": "{{computer}} está guardando otro cambio de sesión. Vuelve a intentarlo en unos instantes.",
+      "approval": "La sesión está pendiente de aprobación.",
+      "alreadyArchived": "Restaura primero la sesión archivada.",
+      "groupChanged": "El grupo ha cambiado. Revisa la sesión y vuelve a intentarlo.",
+      "notSent": "El cambio no se envió al ordenador."
     },
     "unknown": {
       "title": "Sin respuesta de {{computer}}",
@@ -1345,9 +1349,9 @@
     },
     "action": "Acción",
     "clearGroup": "Quitar del grupo",
-    "sessionId": "ID de sesión",
-    "currentSession": "Sesión actual de cada unidad de trabajo",
-    "retire": "Cerrar la sesión sustituida",
-    "snoozeMinutes": "Posponer durante (minutos)"
+    "currentSession": "Sesión actual",
+    "snoozeMinutes": "Posponer durante (minutos)",
+    "targetSession": "Sesión de destino",
+    "supersededSessions": "Sesiones sustituidas de esta unidad de trabajo"
   }
 }

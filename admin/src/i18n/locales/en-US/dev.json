@@ -1337,7 +1337,11 @@
       "openTicket": "Open ticket",
       "groupsDisabled": "Thread Groups are turned off on {{computer}}. In T3 Code, go to Settings → Labs and turn on Thread Groups.",
       "accessTooLow": "The access granted to Nessie is too low for this session.",
-      "busy": "{{computer}} is saving another session change. Try again shortly."
+      "busy": "{{computer}} is saving another session change. Try again shortly.",
+      "approval": "The session is waiting for approval.",
+      "alreadyArchived": "Restore the archived session first.",
+      "groupChanged": "The group changed. Review the session and try again.",
+      "notSent": "The change was not sent to the computer."
     },
     "unknown": {
       "title": "No answer from {{computer}}",
@@ -1345,9 +1349,9 @@
     },
     "action": "Action",
     "clearGroup": "Clear group",
-    "sessionId": "Session ID",
-    "currentSession": "Current session in each work unit",
-    "retire": "Retire superseded session",
-    "snoozeMinutes": "Snooze for (minutes)"
+    "currentSession": "Current session",
+    "snoozeMinutes": "Snooze for (minutes)",
+    "targetSession": "Target session",
+    "supersededSessions": "Superseded sessions of this work unit"
   }
 }

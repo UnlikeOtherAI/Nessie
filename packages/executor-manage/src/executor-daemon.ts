@@ -3,7 +3,7 @@ import { lockExecutorConnection, requireDaemonExecutor, verifyExecutorDaemonSign
 export { verifyExecutorDaemonSignature, verifyExecutorDescriptorSignature } from './executor-daemon-proof.js'
 export type { ExecutorDaemonControlType } from './executor-daemon-proof.js'
 import { receiveT3SessionList } from './t3-local-sessions.js'
-import { clearT3Organize, prepareT3OrganizeDelivery } from './t3-organize-queue.js'
+import { cancelT3OrganizeTurns, clearT3Organize, prepareT3OrganizeDelivery } from './t3-organize-queue.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { prepareExecutorMonitorHeartbeat } from './executor-monitor.js'
 import { retireT3DevSlots } from './dev-session-slots.js'
@@ -110,6 +110,7 @@ export const claimExecutorConnection = async (
     )
   }
   if (executor.t3SessionFeed) {
+    await cancelT3OrganizeTurns(tx, executor.id)
     await tx.executorT3SessionFeed.update({
       where: { executorId: executor.id }, data: { digest: null, ciphertext: null, ...clearT3Organize },
     })
@@ -230,9 +231,12 @@ export const reportExecutorHeartbeat = async (
     }
     const privatePairing = executor.scopeKind === 'private'
     const discovery = privatePairing && !input.ownerPaused && (executor.status === 'online' || executor.status === 'offline')
-    if (input.ownerPaused && executor.t3SessionFeed) await tx.executorT3SessionFeed.update({
-      where: { executorId: executor.id }, data: { ...clearT3Organize, digest: null, ciphertext: null },
-    })
+    if (input.ownerPaused && executor.t3SessionFeed) {
+      await cancelT3OrganizeTurns(tx, executor.id)
+      await tx.executorT3SessionFeed.update({
+        where: { executorId: executor.id }, data: { ...clearT3Organize, digest: null, ciphertext: null },
+      })
+    }
     const t3SessionsRequest = executor.t3SessionFeed && !input.ownerPaused
       ? await receiveT3SessionList(tx, executor, discovery && !input.t3SessionsServiceOnly,
         input.t3Sessions, observedAt, new Date(+now + performance.now() - received), monitorEncryption, delivery)

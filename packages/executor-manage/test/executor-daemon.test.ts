@@ -107,6 +107,7 @@ const claimPrisma = (machinePublicKey: string, challengeMatches: number) => {
       // A machine back online asks whether ticket work waits for it: none here.
       agentTicketWork: { count: async () => 0 },
       executorStandingPolicyExecutor: { count: async () => 0 },
+      executorT3OrganizeTurn: { updateMany: async () => ({ count: 0 }) },
       executorT3SessionFeed: { update: async ({ data }: { data: Record<string, unknown> }) => clearedFeed.push(data) },
       executor: {
         findUnique: async () => ({

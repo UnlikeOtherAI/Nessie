@@ -59,7 +59,7 @@
   },
   "sections": {
     "working": "En cours",
-    "settled": "Close",
+    "settled": "Terminées",
     "computers": "Ordinateurs",
     "active": "Sessions actives",
     "idle": "Sessions en veille",
@@ -1020,7 +1020,7 @@
     "shelves": {
       "working": "En cours",
       "snoozed": "Reportées",
-      "settled": "Close",
+      "settled": "Terminées",
       "showMore": "Afficher {{count}} de plus"
     },
     "drawers": {
@@ -1283,8 +1283,8 @@
     "snooze": "Reporter",
     "changeTime": "Modifier l’heure",
     "wake": "Réactiver maintenant",
-    "settle": "Clore",
-    "settleDetail": "Terminée pour le moment. Passe dans les sessions closes.",
+    "settle": "Terminer",
+    "settleDetail": "Terminée pour le moment. Passe dans les sessions terminées.",
     "unsettle": "Repasser en actif",
     "archive": "Archiver",
     "restore": "Restaurer",
@@ -1318,7 +1318,7 @@
     "count_one": "{{count}} session",
     "count_other": "{{count}} sessions",
     "archived": "Archivée",
-    "settled": "Close",
+    "settled": "Terminée",
     "saving": "Enregistrement…",
     "blocked": {
       "ticket": "{{ticket}} utilise encore cette session",
@@ -1337,7 +1337,11 @@
       "openTicket": "Ouvrir le ticket",
       "groupsDisabled": "Les groupes de fils sont désactivés sur {{computer}}. Activez-les dans T3 Code, sous Paramètres → Labs.",
       "accessTooLow": "Les droits accordés à Nessie sont insuffisants pour cette session.",
-      "busy": "{{computer}} enregistre déjà une autre modification de session. Réessayez dans un instant."
+      "busy": "{{computer}} enregistre déjà une autre modification de session. Réessayez dans un instant.",
+      "approval": "La session attend une approbation.",
+      "alreadyArchived": "Restaurez d’abord la session archivée.",
+      "groupChanged": "Le groupe a changé. Vérifiez la session, puis réessayez.",
+      "notSent": "La modification n’a pas été envoyée à l’ordinateur."
     },
     "unknown": {
       "title": "Aucune réponse de {{computer}}",
@@ -1345,9 +1349,9 @@
     },
     "action": "Action",
     "clearGroup": "Retirer du groupe",
-    "sessionId": "ID de session",
-    "currentSession": "Session en cours dans chaque unité de travail",
-    "retire": "Clore la session remplacée",
-    "snoozeMinutes": "Reporter de (minutes)"
+    "currentSession": "Session actuelle",
+    "snoozeMinutes": "Reporter de (minutes)",
+    "targetSession": "Session cible",
+    "supersededSessions": "Sessions remplacées de cette unité de travail"
   }
 }

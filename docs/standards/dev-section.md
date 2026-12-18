@@ -106,13 +106,19 @@ ticket and the exact work unit when one exists. Retiring a superseded writer
 before Done requires an explicit retirement request.
 
 For standalone sessions the paired computer confirms the action on its signed
-T3 session feed. A connected ticket session uses the T3 Connect credential
+T3 session feed. Up to five actions per computer are delivered in submission
+order, with a bounded wait. If a command was sent but its answer was lost,
+the list is refreshed and the result is reported as unknown. A computer that
+pauses or stops sharing before delivery reports that the command was never sent.
+A connected ticket session uses the T3 Connect credential
 already bound to that ticket and keeps the granted permissions when invoking
 `t3_thread_organize` and `t3_thread_group`. Standalone actions use the verified
 local T3 server's `orchestration.dispatchCommand` with a short-lived owner
-session scoped to `orchestration:operate`. Its allowlist sets groups in one
-command. Turn on Thread Groups under Settings → Labs in T3 Code. A lost answer is an unknown outcome. Read the session
-again to reconcile it.
+session scoped to `orchestration:operate`. Both issuing and revoking that
+session must be permitted on the computer. Turn on Thread Groups under Settings
+→ Labs in T3 Code. Workflow authors choose **Current session** or
+**Superseded sessions of this work unit**. Current primary sessions still
+follow the ticket's settle and archive hold.
 
 Each row carries one `DevWorkStage` and an optional `stageReason` code. The
 page words the stage with `workStage.*` and the reason with `stageReason.*`

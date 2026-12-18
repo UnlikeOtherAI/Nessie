@@ -89,9 +89,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     }).strict(), request.query, reply)
     if (!query) return reply
     reply.header('Cache-Control', 'no-store')
-    const page = await listExecutorHostSessions(
-      deps.prisma, actor, query.executorId, query, undefined, deps.encryptionKeyRing,
-    )
+    const page = await listExecutorHostSessions(deps.prisma, actor, query.executorId, query)
     return createApiResponse(ExecutorHostSessionListSchema.parse(page.data), page.meta)
   })
   const sharePath = '/api/v1/executors/:executorId/coding-sessions/:sessionId/shares'

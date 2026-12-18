@@ -46,6 +46,7 @@ try {
       await actions()
       await page.getByRole('menuitem', { name: 'Unpin', exact: true }).click()
       await actions()
+      await page.getByRole('menuitem', { name: 'Pin', exact: true }).waitFor()
       await page.getByRole('menuitem', { name: 'Snooze' }).click()
       await page.getByRole('menuitem', { name: 'In 3 hours' }).click()
       await main.getByText('Check webhook logs', { exact: true }).waitFor({ state: 'hidden' })
@@ -81,6 +82,7 @@ try {
       for (const [scenario, message] of [
         ['offline', 'Studio Mac is offline. Try again when it is back online.'],
         ['unknown', 'No answer from Studio Mac'],
+        ['lost', 'No answer from Studio Mac'],
       ]) {
         await page.goto(url(theme, scenario), { timeout: 120_000 })
         await actions()
@@ -123,6 +125,23 @@ try {
       assert.equal(await foldedShelf.getAttribute('aria-expanded'), 'true')
     } finally { await session.close() }
   }
+  const queued = await browser.newPage({ locale: 'en-GB', viewport: { width: 1440, height: 900 } })
+  try {
+    await queued.goto(url('daylight', 'queue'), { timeout: 120_000 })
+    const ready = queued.locator('main')
+    const actions = title => ready.getByRole('button', { name: 'Actions for ' + title })
+    for (let index = 1; index <= 5; index++) {
+      await actions('Queued session ' + index).click()
+      await queued.getByRole('menuitem', { name: 'Pin', exact: true }).click()
+    }
+    await ready.getByText('Saving…', { exact: true }).last().waitFor()
+    await ready.getByText('Saving…', { exact: true }).first().waitFor({ state: 'hidden', timeout: 15_000 })
+    for (let index = 1; index <= 5; index++) {
+      await actions('Queued session ' + index).click()
+      await queued.getByRole('menuitem', { name: 'Unpin', exact: true }).waitFor()
+      await queued.keyboard.press('Escape')
+    }
+  } finally { await queued.close() }
   const german = await browser.newContext({ hasTouch: true, locale: 'de-DE', viewport: { width: 390, height: 900 } })
   try {
     const page = await german.newPage()

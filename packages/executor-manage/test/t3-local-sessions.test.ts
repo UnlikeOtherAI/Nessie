@@ -16,6 +16,7 @@ const machine: Parameters<typeof receiveT3SessionList>[1] = {
   id: randomUUID(), pairingOwnerUserId: ownerId, scopeKind: 'private', organizationId: randomUUID(),
   status: 'online', devSettings: {}, ownerPausedAt: null, devPausedAt: null, devPausedUntil: null,
   t3SessionFeed: { ownerId, teamId: randomUUID(), digest: null, key, requestedUntil: new Date(+now + 60_000),
+    ciphertext: null, snapshotRefreshedAt: null,
     organizeId: null, organizeExpiresAt: null, organizeRequest: null, organizeResult: null },
   t3ConnectObservedAt: null, t3ConnectHost: null,
   activeConnectionEpoch: 1n, lastSeenAt: now, removedAt: null, machinePublicKey: 'fixture',
@@ -45,12 +46,13 @@ test('session reports need a live opt-in and only update the encrypted list when
   const ciphertext = writes[0]?.ciphertext
   assert.ok(ciphertext && !ciphertext.includes('Private title'))
   assert.deepEqual(decryptExecutorCommandJson(secret, ciphertext), { key, snapshot })
-  const saved = { t3SessionFeed: { ...machine.t3SessionFeed!, digest: report.digest } }
+  const saved = { t3SessionFeed: { ...machine.t3SessionFeed!, digest: report.digest, ciphertext,
+    snapshotRefreshedAt: now } }
   assert.deepEqual(await receive(saved), { key, digest: report.digest })
   assert.equal(writes.length, 1)
   assert.equal(await receive(saved, false), undefined)
-  assert.deepEqual(await receive(saved, true, null), { key })
-  assert.deepEqual(writes.slice(1), [{ digest: null, ciphertext: null }, { digest: null, ciphertext: null }])
+  assert.deepEqual(await receive(saved, true, null), { key, digest: report.digest })
+  assert.deepEqual(writes.slice(1), [{ digest: null, ciphertext: null, snapshotRefreshedAt: null }])
 })
 
 test('an expired command clears the entire queue slot before another heartbeat can deliver it', async () => {
@@ -60,7 +62,7 @@ test('an expired command clears the entire queue slot before another heartbeat c
     team: { findFirst: async () => ({ externalTeamId: null }) },
     executorT3SessionFeed: { update: async ({ data }: { data: unknown }) => writes.push(data) },
   } as unknown as Parameters<typeof receiveT3SessionList>[0]
-  const t3SessionFeed = { ...machine.t3SessionFeed!, digest: report.digest, organizeId: randomUUID(),
+  const t3SessionFeed = { ...machine.t3SessionFeed!, digest: report.digest, organizeId: randomUUID(), snapshotRefreshedAt: now,
     organizeExpiresAt: now, organizeRequest: 'sealed', organizeResult: 'sealed' }
   const response = await receiveT3SessionList(tx, { ...machine, t3SessionFeed }, true, report, now, now, secret)
   assert.deepEqual(response, { key, digest: report.digest })

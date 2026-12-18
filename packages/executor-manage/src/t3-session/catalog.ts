@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import * as DateTime from 'effect/DateTime'
-import type { AuthorizedActionContext, T3ThreadOrganizeState } from '@nessie/schemas'
+import type { AuthorizedActionContext, T3SessionList, T3ThreadOrganizeState } from '@nessie/schemas'
 import { encodeExecutorT3LaneReply } from '@nessie/schemas/t3-session'
 import { T3CatalogQuerySchema, decodeT3CatalogReply, t3CatalogThreads, t3CatalogSequence,
   type T3CatalogQuery, type T3CatalogResult } from '@nessie/schemas/t3-session/catalog'
@@ -41,6 +41,24 @@ const status = (error: unknown): Exclude<T3CatalogResult, { state: 'available' }
     || code === 'T3_ENVIRONMENT_SOURCE_CONFLICT' || code === 'T3_TRANSPORT_STALE_GENERATION'
     || code === 'T3_TRANSPORT_STALE_EPOCH') return { state: 'stale' }
   return { state: 'unavailable' }
+}
+
+/** The retained source supplies lifecycle state. Only the owner feed supplies groups. */
+export function t3CatalogOrganizeState(threads: ReturnType<typeof t3CatalogThreads>, environmentId: string,
+  ownerSnapshot: T3SessionList['snapshot'] | undefined, now = Date.now()) {
+  const groups = new Map(ownerSnapshot?.environmentId === environmentId
+    ? ownerSnapshot.rows.map(row => [row.id, row.group] as const) : [])
+  return new Map<string, T3ThreadOrganizeState>(threads.map(row => [String(row.id), {
+    archived: row.archivedAt != null,
+    archivedAt: row.archivedAt ? DateTime.formatIso(row.archivedAt) : null,
+    settled: row.settledOverride === 'settled' || row.settledAt != null,
+    settledAt: row.settledAt ? DateTime.formatIso(row.settledAt) : null,
+    pinned: Boolean(row.pinnedAt),
+    pinnedAt: row.pinnedAt ? DateTime.formatIso(row.pinnedAt) : null,
+    snoozed: Boolean(row.snoozedUntil && DateTime.toEpochMillis(row.snoozedUntil) > now),
+    snoozedUntil: row.snoozedUntil ? DateTime.formatIso(row.snoozedUntil) : null,
+    group: groups.get(String(row.id)),
+  }]))
 }
 
 /** Human UI and explicitly granted tool ingress use distinct canonical actors.
@@ -97,20 +115,7 @@ async function readCatalog(deps: T3CodingSessionToolGatewayServices, actor: Auth
       if (cursor) requireT3(cursor.fence === fence && cursor.snapshotSequence === sequence, 'T3_CATALOG_STALE')
       const threads = t3CatalogThreads(reply)
       const [live] = await readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, query.executorId)
-      const groups = new Map(live?.snapshot?.environmentId === query.environmentId
-        ? live.snapshot.rows.map(row => [row.id, row.group] as const) : [])
-      const now = Date.now()
-      const organization = new Map<string, T3ThreadOrganizeState>(threads.map(row => [String(row.id), {
-        archived: row.archivedAt != null,
-        archivedAt: row.archivedAt ? DateTime.formatIso(row.archivedAt) : null,
-        settled: row.settledOverride === 'settled',
-        settledAt: row.settledAt ? DateTime.formatIso(row.settledAt) : null,
-        pinned: Boolean(row.pinnedAt),
-        pinnedAt: row.pinnedAt ? DateTime.formatIso(row.pinnedAt) : null,
-        snoozed: Boolean(row.snoozedUntil && DateTime.toEpochMillis(row.snoozedUntil) > now),
-        snoozedUntil: row.snoozedUntil ? DateTime.formatIso(row.snoozedUntil) : null,
-        group: groups.get(String(row.id)),
-      }]))
+      const organization = t3CatalogOrganizeState(threads, query.environmentId, live?.snapshot)
       const ids = [...organization.keys()]
       const current = await reader.current()
       const identities = await deps.prisma.$transaction(async tx => {

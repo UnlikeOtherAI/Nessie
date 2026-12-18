@@ -241,7 +241,7 @@
       "snoozed": "Odložené",
       "settled": "Uzavřeno",
       "empty": "V tomto zobrazení nejsou žádná vlákna.",
-      "older": "Načíst starší dokončená vlákna"
+      "older": "Načíst starší uzavřená vlákna"
     }
   },
   "retainedImport": {

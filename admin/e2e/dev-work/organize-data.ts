@@ -13,7 +13,7 @@ export function createOrganizeAnswers(scenario: string) {
   const at = new Date().toISOString()
   const seed: T3SessionList[] = [{
     executorId: '20000000-0000-4000-8000-000000000001', label: 'Studio Mac', available: true,
-    enabled: true, serviceOnly: false, snapshot: { observedAt: at, supportsGroups: true, supportsArchive: true,
+    enabled: true, serviceOnly: false, snapshotSequence: '1', snapshot: { observedAt: at, supportsGroups: true, supportsArchive: true,
       environmentId: '21000000-0000-4000-8000-000000000001', more: false, rows: [
         { ...title('review-checkout', 'Review checkout'), status: 'approval', group: cornflower, pinned: true, pinnedAt: at },
         title('check-logs', 'Check webhook logs'),
@@ -28,6 +28,10 @@ export function createOrganizeAnswers(scenario: string) {
         { ...title('update-cart', 'Update cart'), group: cornflower },
       ] },
   }]
+  if (scenario === 'queue') seed[0]!.snapshot!.rows = Array.from({ length: 5 }, (_, index) =>
+    title('queue-' + index, 'Queued session ' + (index + 1)))
+  let stale: typeof seed | undefined
+  let delivery = Promise.resolve<unknown>(undefined)
   if (scenario === 'no-groups') for (const list of seed) for (const row of list.snapshot!.rows) delete row.group
   if (scenario === 'unsupported' || scenario === 'groups-disabled') {
     const snapshot = seed[0]!.snapshot!
@@ -55,7 +59,9 @@ export function createOrganizeAnswers(scenario: string) {
   return (pathname: string, searchParams: URLSearchParams, init?: RequestInit): unknown => {
     if (pathname === '/api/v1/executors/dev/machines/t3-sessions') {
       const id = searchParams.get('executorId')
-      return { data: id ? seed.filter(list => list.executorId === id) : seed }
+      const lists = stale ?? seed
+      stale = undefined
+      return { data: id ? lists.filter(list => list.executorId === id) : lists }
     }
     if (pathname === `/api/v1/executors/dev/work/${ticketId}`) return { data: ticket }
     const ticketAction = /^\/api\/v1\/executors\/dev\/sessions\/([^/]+)\/organize$/.exec(pathname)
@@ -79,20 +85,26 @@ export function createOrganizeAnswers(scenario: string) {
     }
     const match = /^\/api\/v1\/executors\/([^/]+)\/t3-sessions\/([^/]+)\/organize$/.exec(pathname)
     if (!match) return undefined
-    return new Promise(resolve => setTimeout(() => {
-      const snapshot = seed.find(item => item.executorId === match[1])?.snapshot
+    if (scenario === 'lost') return Promise.reject(new TypeError('The connection closed.'))
+    const respond = () => new Promise(resolve => setTimeout(() => {
+      const list = seed.find(item => item.executorId === match[1])
+      const snapshot = list?.snapshot
       const row = snapshot?.rows.find(item => item.id === match[2])
       const parsed = T3ThreadOrganizeSchema.safeParse(JSON.parse(String(init?.body ?? '{}')))
       const failed = (code: 'gone' | 'unknown' | 'offline') =>
         resolve({ data: { ok: false, code } satisfies T3ThreadOrganizeResult })
-      if (!row || !snapshot || !parsed.success) return failed('gone')
+      if (!row || !snapshot || !list || !parsed.success) return failed('gone')
       if (scenario === 'unknown' || scenario === 'offline') return failed(scenario)
       const input = parsed.data
       const observedAt = new Date().toISOString()
+      if (input.action === 'unpin') stale = structuredClone(seed)
       Object.assign(row, applyOrganize(input, observedAt))
       snapshot.observedAt = observedAt
-      resolve({ data: { ok: true, observedAt, row } satisfies T3ThreadOrganizeResult })
-    }, 350))
+      list.snapshotSequence = (BigInt(list.snapshotSequence ?? '0') + 1n).toString()
+      resolve({ data: { ok: true, observedAt, row, snapshotSequence: list.snapshotSequence } satisfies T3ThreadOrganizeResult })
+    }, scenario === 'queue' ? 1_400 : 150))
+    if (scenario === 'queue') return delivery = delivery.then(respond)
+    return respond()
   }
 }
 

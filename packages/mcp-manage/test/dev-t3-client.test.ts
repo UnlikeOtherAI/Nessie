@@ -164,7 +164,7 @@ test('an invalid group icon fails before clearing the previous group', async () 
   const client = new DevT3Client(async () => assert.fail('no upstream call'), async () => {})
   await assert.rejects(client.organizeThread('mine', { action: 'group', group: {
     id: 'new', name: 'Docs', icon: { kind: 'monogram', text: 'ABC', color: 'blue' },
-  } }, { id: 'old', name: 'Previous group' }), { code: 'invalid_request' })
+  } }, { id: 'old', name: 'Previous group' }), /Use at most two characters/)
 })
 
 test('a typed text refusal during a move restores the previous group', async () => {

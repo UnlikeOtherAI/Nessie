@@ -56,14 +56,27 @@ test('open group shelves count attention and retain separate ids for the same na
 test('organize receipts preserve display metadata and yield to a fresh or expired snapshot', () => {
   const key = t3ReplyKey('team-1', executorId, row.id)
   const after = { ...row, title: 'Old reply title', updatedAt: '2035-01-01T00:00:00Z', pinned: true }
-  const snapshot = { ...list, snapshotRevision: 'first' }
-  const patches = new Map([[key, makeT3OrganizePatch(after, 'first', 1000)]])
+  const snapshot = { ...list, snapshotSequence: '10' }
+  const patches = new Map([[key, makeT3OrganizePatch(after, '11', 1000)]])
   const overlaid = withT3OrganizeReplies(patches, 'team-1', [snapshot], 1100)[0]?.snapshot?.rows[0]
   assert.equal(overlaid?.pinned, true)
   assert.equal(overlaid?.title, row.title)
   assert.equal(overlaid?.updatedAt, row.updatedAt)
-  assert.strictEqual(withT3OrganizeReplies(patches, 'team-1', [{ ...snapshot, snapshotRevision: 'second' }], 1100)
+  assert.strictEqual(withT3OrganizeReplies(patches, 'team-1', [{ ...snapshot, snapshotSequence: '11' }], 1100)
     [0]?.snapshot?.rows[0], row)
   const legacy = new Map([[key, makeT3OrganizePatch(after, undefined, 1000)]])
   assert.strictEqual(withT3OrganizeReplies(legacy, 'team-1', [list], 21000)[0]?.snapshot?.rows[0], row)
+})
+
+test('an older pin or wake snapshot cannot undo a second action', () => {
+  const key = t3ReplyKey('team-1', executorId, row.id)
+  const delayed = { ...row, pinned: true, snoozedUntil: null }
+  const intended = { ...row, pinned: false, snoozedUntil: '2027-01-01T00:00:00Z' }
+  const patches = new Map([[key, makeT3OrganizePatch(intended, '12', 1_100)]])
+  const snapshot = { ...list.snapshot!, rows: [delayed] }
+  const read = (snapshotSequence: string) =>
+    withT3OrganizeReplies(patches, 'team-1', [{ ...list, snapshot, snapshotSequence }], 1_200)[0]?.snapshot?.rows[0]
+  assert.equal(read('11')?.pinned, false)
+  assert.equal(read('10')?.snoozedUntil, intended.snoozedUntil)
+  assert.strictEqual(read('12'), delayed)
 })

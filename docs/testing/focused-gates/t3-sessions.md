@@ -766,12 +766,15 @@ changes; bound authority and missing-source refusals remain separate checks.
 The Nessie Computer source and protocol gates cover old snapshot parsing,
 the closed action set, the T3 Code MCP arguments and archived reader rows.
 The local sampler test covers duplicate delivery and an opt-in fence around
-a pending action. The Nessie API and worker gates cover selected-team and
-ticket binding, unsupported groups, the writer hold and explicit retirement.
+a pending action, including compatibility with a strict older server. The
+Nessie API and worker gates cover selected-team and ticket binding, unsupported
+groups, FIFO delivery of five actions, cancellation before delivery, and the
+writer hold when retirement overlaps a send or reconciliation.
 
 Run the local Dev fixture with `node admin/e2e/dev-work/organize.mjs`.
 It checks the session actions at 1440 and 390 pixels in daylight and midnight.
 The mock answers distinguish a confirmed write, a refusal and a missing reply.
+They also cover a stale list arriving after unpin, and pending changes on five rows.
 Use a real paired Nessie Computer and a readable ticket in the same selected
 team to verify the signed heartbeat action and the linked T3 Connect action.
 

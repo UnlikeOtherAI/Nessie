@@ -42,7 +42,7 @@ export async function readBackDevT3Organize(
   const threadId = link.threadId
   if (!threadId) return { ok: false, code: 'gone' }
   try {
-    const next = await client.read(threadId, { limit: 1 }, 50)
+    const next = await client.read(threadId, { limit: 1 }, 50, 4_000)
     if (next.thread.projectId !== link.remoteProjectId) return { ok: false, code: failure ?? 'unknown' }
     const observedAt = new Date().toISOString()
     const state = observeDevThread(link, next).snapshot

@@ -54,15 +54,23 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
     assert.equal(await setT3SessionList(prisma, actor, world.executorId, true), true)
     const feed = await prisma.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId: world.executorId } })
     const at = new Date()
+    const organizeState = { settled: true, settledAt: at.toISOString(), archived: true, pinned: true,
+      snoozed: true, snoozedUntil: new Date(+at + 86_400_000).toISOString(),
+      group: { id: 'review', name: 'Review', color: 'blue' as const } }
     const snapshot = { environmentId: randomUUID(), more: false, rows: [
       { id: 'local-thread', title: 'Checkout', running: false, updatedAt: at.toISOString() },
-      { id: 'other-local-thread', title: 'Payment', running: false, updatedAt: at.toISOString() },
+      ...['second', 'third', 'fourth', 'fifth'].map(id => ({ id, title: id, running: false, updatedAt: at.toISOString() })),
+      { id: 'archived-thread', title: 'Retained checkout', running: false, updatedAt: at.toISOString(), ...organizeState },
     ] }
     await prisma.executor.update({ where: { id: world.executorId }, data: { t3ConnectObservedAt: at } })
     await prisma.executorT3SessionFeed.update({ where: { executorId: world.executorId }, data: {
       digest: executorCommandDigest(snapshot),
       ciphertext: encryptExecutorCommandJson(deps.encryptionKeyRing, { key: feed.key, snapshot }),
     } })
+    const listing = await app.inject({ url: '/api/v1/executors/dev/machines/t3-sessions?executorId=' + world.executorId })
+    assert.equal(listing.statusCode, 200, listing.body)
+    const listed = listing.json().data[0].snapshot.rows.find((row: { id: string }) => row.id === 'archived-thread')
+    for (const [key, value] of Object.entries(organizeState)) assert.deepEqual(listed[key], value)
     const organize = () => app.inject({ url: url + '/t3-sessions/local-thread/organize', method: 'POST',
       payload: { action: 'ungroup' } })
     assert.deepEqual((await organize()).json().data, { ok: false, code: 'organize_unsupported' })
@@ -87,40 +95,49 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
         keys.privateKey).toString('base64url')
       return reportExecutorHeartbeat(prisma, { ...payload, signature }, new Date(), deps.encryptionKeyRing)
     }
-    const pending = app.inject({ url: url + '/t3-sessions/local-thread/organize', method: 'POST',
+    const threads = snapshot.rows.slice(0, 5).map(row => row.id)
+    const pin = (id: string) => app.inject({ url: url + '/t3-sessions/' + id + '/organize', method: 'POST',
       payload: { action: 'pin' } }).then(response => response.json().data)
-    const pinOther = () => app.inject({ url: url + '/t3-sessions/other-local-thread/organize', method: 'POST',
-      payload: { action: 'pin' } }).then(response => response.json().data)
-    const previous = { key: feed.key, digest: executorCommandDigest(withoutGroups) }
+    const pending = [pin(threads[0]!)]
+    let previous = { key: feed.key, digest: executorCommandDigest(withoutGroups) }
     try {
       await waitForOrganize(prisma, world.executorId)
-      const command = (await heartbeat(previous)).t3SessionsRequest?.organize
-      assert.equal(command?.threadId, 'local-thread')
-      assert.deepEqual(command?.input, { action: 'pin' })
-      assert.deepEqual(await pinOther(), { ok: false, code: 'busy' })
-      const observedAt = new Date().toISOString()
-      const row = { ...snapshot.rows[0]!, pinned: true, pinnedAt: observedAt }
-      await heartbeat({ ...previous, organized: { id: command!.id, result: { ok: true, observedAt, row } } }, true)
-      assert.deepEqual(await pending, { ok: true, observedAt,
-        row: { ...row, canOrganize: true, supportsGroups: false, supportsArchive: false, ticketHold: null } })
-    } finally { await pending }
+      for (const id of threads.slice(1)) {
+        pending.push(pin(id))
+        for (let attempt = 0; attempt < 100; attempt++) {
+          if (await prisma.executorT3OrganizeTurn.count({ where: { executorId: world.executorId } }) === pending.length) break
+          await delay(25)
+        }
+      }
+      // Keep the first action occupied longer than the old three-second wait.
+      await delay(3_100)
+      assert.deepEqual(await pin(threads[0]!), { ok: false, code: 'busy' })
+      let sequence = -1n
+      for (const [index, id] of threads.entries()) {
+        await waitForOrganize(prisma, world.executorId)
+        const command = (await heartbeat(previous)).t3SessionsRequest?.organize
+        assert.equal(command?.threadId, id)
+        assert.deepEqual(command?.input, { action: 'pin' })
+        const observedAt = new Date().toISOString()
+        const row = { ...snapshot.rows[index]!, pinned: true, pinnedAt: observedAt }
+        const response = await heartbeat({
+          ...previous, organized: { id: command!.id, result: { ok: true, observedAt, row } },
+        }, true)
+        previous = { key: feed.key, digest: response.t3SessionsRequest!.digest! }
+        const result = await pending[index]!
+        assert.equal(result.ok, true)
+        assert.equal(result.row.id, id)
+        assert.equal(result.row.pinned, true)
+        assert.ok(BigInt(result.snapshotSequence) > sequence)
+        sequence = BigInt(result.snapshotSequence)
+      }
+    } finally { await Promise.all(pending) }
 
     const consumed = await prisma.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId: world.executorId } })
     assert.equal(consumed.organizeId, null)
     assert.equal(consumed.organizeRequest, null)
     assert.equal(consumed.organizeResult, null)
     assert.equal(consumed.organizeExpiresAt, null)
-
-    const next = pinOther()
-    try {
-      await waitForOrganize(prisma, world.executorId)
-      const command = (await heartbeat(previous)).t3SessionsRequest?.organize
-      assert.equal(command?.threadId, 'other-local-thread')
-      const observedAt = new Date().toISOString()
-      const row = { ...snapshot.rows[1]!, pinned: true, pinnedAt: observedAt }
-      await heartbeat({ ...previous, organized: { id: command!.id, result: { ok: true, observedAt, row } } })
-      assert.equal((await next).row.id, 'other-local-thread')
-    } finally { await next }
 
     const needsGroups = { ...withoutGroups, groupsAvailability: 'disabled' }
     await prisma.executorT3SessionFeed.update({ where: { executorId: world.executorId }, data: {
@@ -180,6 +197,29 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
       await revoked
     }
 
+    for (const action of ['pause', 'opt-out']) {
+      const active = pin('local-thread')
+      await waitForOrganize(prisma, world.executorId)
+      const waiting = pin('second')
+      try {
+        for (let attempt = 0; attempt < 100; attempt++) {
+          if (await prisma.executorT3OrganizeTurn.count({ where: { executorId: world.executorId } }) === 2) break
+          await delay(25)
+        }
+        if (action === 'opt-out') assert.equal(await setT3SessionList(prisma, actor, world.executorId, false), true)
+        else assert.equal((await app.inject({ url: url + '/dev-pause', method: 'POST',
+          payload: { until: new Date(Date.now() + 60_000).toISOString() } })).statusCode, 200)
+        assert.deepEqual(await waiting, { ok: false, code: 'not_sent' })
+        assert.deepEqual(await active, { ok: false, code: 'not_sent' })
+      } finally {
+        await Promise.all([active, waiting])
+        if (action === 'pause') {
+          await app.inject({ url: url + '/dev-pause', method: 'DELETE' })
+          await heartbeat({ key: feed.key, digest: executorCommandDigest(needsGroups), snapshot: needsGroups })
+        }
+      }
+    }
+
     actor = world.memberContext
     assert.deepEqual((await organize()).json().data, { ok: false, code: 'gone' })
     const view = await app.inject({ url: placement })
@@ -227,6 +267,36 @@ dbTest('coding-sessions MCP organizes as the admitted UOA member and requires ex
     const result = await tool.run(context, input)
     assert.deepEqual(result, { ok: false, code: 'groups_unsupported',
       message: "Thread Groups are unsupported by this computer's T3 Code version." })
+    const group = { id: 'visible', name: 'Visible group', color: 'blue' as const }
+    const writable = { ...snapshot, supportsGroups: true, rows: [{ ...snapshot.rows[0]!, group }] }
+    const digest = executorCommandDigest(writable)
+    const keys = generateKeyPairSync('ed25519')
+    const paired = await prisma.executor.update({ where: { id: machine.id }, data: {
+      machinePublicKey: keys.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'),
+    } })
+    await prisma.executorT3SessionFeed.update({ where: { executorId: machine.id }, data: {
+      digest, ciphertext: encryptExecutorCommandJson(encryption, { key: feed.key, snapshot: writable }),
+    } })
+    const heartbeat = (t3Sessions: T3SessionsReport) => {
+      const payload = { executorId: machine.id, connectionEpoch: paired.activeConnectionEpoch.toString(),
+        observedAt: new Date().toISOString(), t3Sessions }
+      const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', payload)),
+        keys.privateKey).toString('base64url')
+      return reportExecutorHeartbeat(prisma, { ...payload, signature }, new Date(), encryption, deps.humanAuthority)
+    }
+    const assign = tool.run(context, { target: input.target, change: { action: 'group', group } })
+    try {
+      await waitForOrganize(prisma, machine.id)
+      const request = { key: feed.key, digest }
+      const received = await heartbeat(request)
+      const command = received.t3SessionsRequest?.organize
+      assert.ok(command)
+      await heartbeat({ ...request, organized: { id: command.id, result: {
+        ok: true, row: writable.rows[0]!, observedAt: new Date().toISOString(),
+      } } })
+      const confirmed = await assign as { group?: typeof group }
+      assert.deepEqual(confirmed.group, group)
+    } finally { await assign }
   } finally { await prisma.executor.delete({ where: { id: machine.id } }) }
 })
 

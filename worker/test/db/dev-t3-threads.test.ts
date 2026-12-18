@@ -9,7 +9,7 @@ import { observeTicketDeliveryLocks } from './ticket-delivery-locks.js'
 import { randomUUID } from 'node:crypto'
 import { after, before, describe, it } from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { OrganizationIdSchema, TeamIdSchema, UserIdSchema } from '@nessie/schemas'
+import { UserIdSchema } from '@nessie/schemas'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors,
   setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
@@ -19,13 +19,12 @@ import { runDevMachines } from '../../src/run/dev-machine-tools.js'
 import { checkCapacityWrites, checkTicketReceipt } from './dev-ticket-provenance.js'
 import { readinessChecks } from './dev-t3-readiness-checks.js'
 import { runDevT3Readiness } from '../../src/run/dev-t3-readiness.js'
-import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { checkDevThreadRequest, claimDevThreadChecks } from '../../src/control/dev-thread-requests.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { authorizeDevThread } from '../../src/run/dev-thread-authority.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
-import { seedTicketWork, newTask, ticketWorkToolContext } from './ticket-work-fixture.js'
+import { seedTicketWork, newTask, ticketWorkToolContext, ticketWorkInteractiveTurn } from './ticket-work-fixture.js'
 describe('ticket thread admission and launch replay', { skip: !process.env.DATABASE_URL }, () => {
   const prisma = new PrismaClient()
   let seed: Awaited<ReturnType<typeof seedTicketWork>>
@@ -77,24 +76,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     await prisma.$disconnect()
   })
   const start = () => fixtureStart(seed, taskId, environmentId)
-  const setup = async (userId = seed.editorId, channelId = seed.channelId) => {
-    const { agentId } = seed
-    const organizationId = OrganizationIdSchema.parse(seed.organizationId)
-    const teamId = TeamIdSchema.parse(seed.teamId)
-    const { id: threadId } = await prisma.thread.create({ data: { channelId, agentId } })
-    const { id: messageId } = await prisma.message.create({ data: { threadId, userId, role: 'user',
-      content: 'Which models can we plan for?', metadata: { authorship: 'person' } } })
-    const { id } = await prisma.run.create({ data: { agentId, threadId, status: 'running',
-      triggerMessageId: messageId, principalUserId: userId } })
-    const consumedSources = createConsumedSourceSink()
-    consumedSources.openRequestedReads({ userId, messageId, scopeKeys: new Set() })
-    const actorContext = await prepareLocalFixtureActor(prisma, {
-      actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-      tenant: { organizationId, teamId }, actionContext: { requestId: randomUUID(), teamId },
-    })
-    return { ...ctx, actorContext, channel: { ...ctx.channel, id: channelId }, consumedSources,
-      run: { id, threadId, messageId, interactive: true } }
-  }
+  const setup = (userId?: string, channelId?: string) => ticketWorkInteractiveTurn(prisma, seed, ctx, userId, channelId)
   const readiness = async (context: typeof ctx, args: Record<string, unknown>, calls: unknown[]) =>
     JSON.parse((await runDevT3Readiness(context, args, catalog(calls))).outputPreview!)
   it('offers the setup route without launch access and hides a missing grant', async () => {

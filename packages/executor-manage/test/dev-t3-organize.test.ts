@@ -24,15 +24,15 @@ test('the ticket hold applies to active implementers through review only', async
 })
 
 
-test('group creation reuses visible folded labels and converges within one team', () => {
-  const scope = { organizationId: 'org', teamId: 'team' }
+test('group creation reuses visible names and scopes invisible defaults to a workflow run', () => {
   const visible = { id: 'existing', name: 'Café' }
   const input = { action: 'create_group', name: ' CAFE\u0301 ' } as const
-  assert.deepEqual(resolveT3GroupCreation(input, scope, [visible]), { action: 'group', group: visible })
-  const next = resolveT3GroupCreation(input, scope, [])
+  assert.deepEqual(resolveT3GroupCreation(input, [visible]), { action: 'group', group: visible })
+  assert.notDeepEqual(resolveT3GroupCreation(input, []), resolveT3GroupCreation(input, []))
+  const next = resolveT3GroupCreation(input, [], 'first')
   assert.ok(next.action === 'group')
-  const folded = resolveT3GroupCreation({ action: 'create_group', name: 'café' }, scope, [])
+  const folded = resolveT3GroupCreation({ action: 'create_group', name: 'café' }, [], 'first')
   assert.ok(folded.action === 'group')
   assert.equal(next.group.id, folded.group.id)
-  assert.notDeepEqual(next, resolveT3GroupCreation(input, { ...scope, teamId: 'other' }, []))
+  assert.notDeepEqual(next, resolveT3GroupCreation(input, [], 'second'))
 })

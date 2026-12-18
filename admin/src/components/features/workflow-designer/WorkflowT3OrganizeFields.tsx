@@ -22,33 +22,26 @@ export function WorkflowT3OrganizeFields({ tool, args, onChange }: {
   const groups = knownT3ThreadGroups(collectT3Sessions(query.data ?? []), i18n.resolvedLanguage ?? i18n.language)
   if (group && !groups.some(candidate => candidate.id === group.id)) groups.push(group)
   const timestamp = typeof args.snoozedUntil === 'string' ? args.snoozedUntil : ''
-  const sessionId = typeof args.sessionId === 'string' ? args.sessionId : ''
-  const retire = args.retire === true
-  const retirementAction = action === 'settle' || action === 'archive'
+  const target = args.target === 'superseded' || args.sessionId && args.retire === true ? 'superseded' : 'current'
   return <>
     <label>{t('t3Organize.action')}
       <select value={action} onChange={event => onChange({
-        action: event.target.value, ...(sessionId ? { sessionId } : {}),
+        action: event.target.value, target,
       })}>
         <option value="" />
         {modes.map(([key, label]) => <option value={key} key={key}>{t(`t3Organize.${label}`)}</option>)}
       </select>
     </label>
-    {action ? <label>{t('t3Organize.sessionId')}
-      <input value={sessionId} placeholder={t('t3Organize.currentSession')} onChange={event => {
-        const rest = { ...args }
+    {action ? <label>{t('t3Organize.targetSession')}
+      <select value={target} onChange={event => {
+        const rest: Record<string, unknown> = { ...args, target: event.target.value }
         delete rest.sessionId
         delete rest.retire
-        onChange(event.target.value ? { ...rest, sessionId: event.target.value, ...(retire ? { retire } : {}) } : rest)
-      }} />
-    </label> : null}
-    {retirementAction && sessionId ? <label>
-      <input type="checkbox" checked={retire} onChange={event => {
-        const rest = { ...args }
-        delete rest.retire
-        onChange(event.target.checked ? { ...rest, retire: true } : rest)
-      }} />
-      {t('t3Organize.retire')}
+        onChange(rest)
+      }}>
+        <option value="current">{t('t3Organize.currentSession')}</option>
+        <option value="superseded">{t('t3Organize.supersededSessions')}</option>
+      </select>
     </label> : null}
     {action === 'snooze' ? <>
       {typeof args.snoozedUntil === 'string' ? <label>{t('t3Organize.snoozeDialog.when')}
@@ -69,7 +62,7 @@ export function WorkflowT3OrganizeFields({ tool, args, onChange }: {
     {action === 'group' ? <label>{t('t3Organize.group')}
       <select data-nessie-private="t3-groups" value={group?.id ?? ''} onChange={event => {
         const selected = groups.find(candidate => candidate.id === event.target.value)
-        onChange({ action, ...(sessionId ? { sessionId } : {}), ...(selected ? { group: selected } : {}) })
+        onChange({ action, target, ...(selected ? { group: selected } : {}) })
       }}>
         <option value="" />
         {groups.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}

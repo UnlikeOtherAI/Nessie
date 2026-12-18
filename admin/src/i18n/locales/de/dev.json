@@ -1337,7 +1337,11 @@
       "openTicket": "Ticket öffnen",
       "groupsDisabled": "Thread-Gruppen sind auf {{computer}} ausgeschaltet. Schalte sie in T3 Code unter Einstellungen → Labs ein.",
       "accessTooLow": "Die Nessie erteilten Rechte reichen für diese Sitzung nicht aus.",
-      "busy": "{{computer}} speichert gerade eine andere Sitzungsänderung. Versuche es gleich noch einmal."
+      "busy": "{{computer}} speichert gerade eine andere Sitzungsänderung. Versuche es gleich noch einmal.",
+      "approval": "Die Sitzung wartet auf eine Freigabe.",
+      "alreadyArchived": "Stelle die archivierte Sitzung zuerst wieder her.",
+      "groupChanged": "Die Gruppe hat sich geändert. Prüfe die Sitzung und versuche es erneut.",
+      "notSent": "Die Änderung wurde nicht an den Computer gesendet."
     },
     "unknown": {
       "title": "Keine Antwort von {{computer}}",
@@ -1345,9 +1349,9 @@
     },
     "action": "Aktion",
     "clearGroup": "Aus Gruppe entfernen",
-    "sessionId": "Sitzungs-ID",
-    "currentSession": "Aktuelle Sitzung je Arbeitseinheit",
-    "retire": "Ersetzte Sitzung beenden",
-    "snoozeMinutes": "Zurückstellen für (Minuten)"
+    "currentSession": "Aktuelle Sitzung",
+    "snoozeMinutes": "Zurückstellen für (Minuten)",
+    "targetSession": "Zielsitzung",
+    "supersededSessions": "Ersetzte Sitzungen dieser Arbeitseinheit"
   }
 }

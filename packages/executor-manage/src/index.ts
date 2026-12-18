@@ -397,9 +397,11 @@ export {
 export { checkExecutorSessionAuthority } from './executor-session-authority-check.js'
 export { devThreadAdmission, reserveDevThread } from './dev-thread-admission.js'
 export * from './dev-admission.js'
-export { readT3SessionLists, setT3SessionList, organizeT3SessionOnComputer } from './t3-local-sessions.js'
+export { readT3SessionLists, refreshT3OrganizeList, setT3SessionList, organizeT3SessionOnComputer }
+  from './t3-local-sessions.js'
 export { t3TicketOrganizePolicy, checkT3Organize, retiresT3Thread, t3OrganizeFailureText,
-  physicalT3OrganizePolicy, matchPhysicalT3Links, readPhysicalT3Links, lockT3PhysicalThread,
+  physicalT3OrganizePolicy, matchPhysicalT3Links, readPhysicalT3Links, lockT3PhysicalThread, lockT3WriterRows,
+  reserveT3GroupCreation, readT3AfterChange,
   resolveT3GroupCreation, t3OrganizeViewer }
   from './t3-session/dev-thread-organize.js'
 export * from './dev-machines.js'

@@ -6,7 +6,7 @@ import { launchConversationScope } from './executor-host-output.js'
 import type { Prisma } from '@prisma/client'
 import { recoverTicketThread } from './dev-ticket-recovery.js'
 import { provisionDecision } from './dev-ticket-provision.js'
-import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, physicalT3OrganizePolicy }
+import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, lockT3PhysicalThread, physicalT3OrganizePolicy }
   from '@nessie/executor-manage'
 import { launchTicketThread } from './dev-ticket-launch.js'
 import { currentWriter, readWriter, recordThreadEvidence } from './dev-ticket-writer.js'
@@ -156,6 +156,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       await admission()
       await confirmWorkspace()
       const claimed = await prisma.$transaction(async tx => {
+        await lockT3PhysicalThread(tx, link.threadId!)
         await checkAdmission(tx)
         await currentWriter(tx, writer, link, readRoutes, true)
         const stored = await replay(tx)

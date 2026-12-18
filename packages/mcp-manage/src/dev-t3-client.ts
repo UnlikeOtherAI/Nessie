@@ -247,14 +247,14 @@ export class DevT3Client {
   }
 
   async read(threadId: string, args: { limit: number; beforePosition?: number; afterPosition?: number },
-    maxCharsPerItem = 20_000) {
+    maxCharsPerItem = 20_000, timeoutMs?: number) {
     // The T3 transport only supports afterPosition. For a backwards read,
     // retain a bounded tail while walking forwards, including redacted positions.
     const backwards = args.beforePosition !== undefined
     const read = (after?: number) => this.request('t3_thread_read', {
       threadId, view: 'activity', maxCharsPerItem, runLimit: 50, limit: backwards ? 100 : args.limit,
       ...(after === undefined ? {} : { afterPosition: after }),
-    }, outputs.t3_thread_read)
+    }, outputs.t3_thread_read, timeoutMs)
     let page = await read(args.afterPosition)
     let items: typeof page.items = []
     let earlier = false
@@ -330,20 +330,16 @@ export class DevT3Client {
     const parsed = T3ThreadOrganizeSchema.parse(action)
     const input = parsed.action === 'create_group'
       ? { action: 'group' as const, group: { id: randomUUID(), name: parsed.name } } : parsed
-    if (input.action === 'group' && input.group.icon?.kind === 'monogram'
-      && [...new Intl.Segmenter().segment(input.group.icon.text)].length > 2) {
-      throw new DevT3Refusal('invalid_request')
-    }
     const call = t3OrganizeCall(threadId, input)
     if (input.action === 'group' && previousGroup && previousGroup.id !== input.group.id) {
       const clear = t3OrganizeCall(threadId, { action: 'ungroup' })
-      await this.request(clear.name, clear.arguments, outputs.t3_thread_group, 5000)
-      try { return await this.request(call.name, call.arguments, outputs[call.name], 5000) }
+      await this.request(clear.name, clear.arguments, outputs.t3_thread_group, 3_000)
+      try { return await this.request(call.name, call.arguments, outputs[call.name], 3_000) }
       catch (error) {
         if (error instanceof DevT3Refusal) {
           // Grouping refuses an assignment over another group. This only restores an empty group.
           const restore = t3OrganizeCall(threadId, { action: 'group', group: previousGroup })
-          await this.request(restore.name, restore.arguments, outputs.t3_thread_group, 5000).catch(() => undefined)
+          await this.request(restore.name, restore.arguments, outputs.t3_thread_group, 3_000).catch(() => undefined)
         }
         throw error
       }

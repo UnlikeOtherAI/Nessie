@@ -1,4 +1,4 @@
-import { clearT3Organize } from './t3-organize-queue.js'
+import { cancelT3OrganizeTurns, clearT3Organize } from './t3-organize-queue.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { ExecutorCapabilityDescriptorSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
@@ -141,6 +141,7 @@ export const transitionExecutorLifecycleInTransaction = async (
       executorId: executor.id, reason: LIFECYCLE_END_REASON[input.action], requestedByUserId: actorUserId,
     })
   }
+  if (input.action !== 'resume') await cancelT3OrganizeTurns(tx, executor.id)
   if (endsPairing(input.action)) {
     await tx.executorT3SessionFeed.deleteMany({ where: { executorId: executor.id } })
     await eraseExecutorSessionTranscripts(tx, executor.id)
