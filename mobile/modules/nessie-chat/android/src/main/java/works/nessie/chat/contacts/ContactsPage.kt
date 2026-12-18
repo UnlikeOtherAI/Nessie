@@ -110,9 +110,9 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
         }
         if (view == "suggestions") {
             val status = session.clientsParam("status").ifEmpty { "open" }
-            ClientsPicker(session.contacts("suggestions.title"), status,
-                listOf("open" to session.contacts("suggestions.open"),
-                    "dismissed" to session.contacts("suggestions.dismissed"))) { filter("status", it) }
+            ClientsPicker(session.contacts("suggestions.tabs.label"), status,
+                listOf("open" to session.contacts("suggestions.tabs.open"),
+                    "dismissed" to session.contacts("suggestions.tabs.dismissed"))) { filter("status", it) }
         }
         if (view != "suggestions") {
             ClientsLink(session.contacts("lists.new.title")) { session.open("/compose/clients-list") }
@@ -290,10 +290,11 @@ private fun ContactListEditor(session: PageSession, actions: PageActions) {
             } else {
                 ClientsField(compose("lists.new.name"), name) { name = it }
                 if (edit.isEmpty()) PageNote(compose("lists.new.lead"))
-                if (duplicate) PageNote(compose("lists.new.taken", "name" to trimmed))
+                if (duplicate) PageNote(compose("lists.new.taken").replace("%@", trimmed))
                 PageButton(label, actions.busy == null && trimmed.isNotEmpty() && trimmed.length <= 120 && !duplicate,
                     ::save)
             }
         }
     }
 }
+
