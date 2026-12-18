@@ -326,6 +326,8 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     assert.equal((await f.query()).find(row => row.id === question.id)?.status, 'closed')
     assert.equal((await readWriter(f.prisma, f.sessionId))?.pendingTurn, null)
     assert.equal(f.sentAnswers.size, 0)
+    await assert.rejects(f.send('Continue with the approved brief'), /current sources cannot be shared/)
+    f.ctx.consumedSources = createConsumedSourceSink()
     await f.send('Continue with the approved brief')
     await f.check()
     assert.equal(f.messages.size, 3)
