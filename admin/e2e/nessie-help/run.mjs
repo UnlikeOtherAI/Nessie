@@ -132,7 +132,7 @@ async function exercise(prisma, model, browser, seed) {
   ])
   await say(page, prisma, assistant.thread.id, 'Take me there please')
   await page.waitForURL('**/admin/people', { timeout: 180_000 })
-  await page.getByRole('button', { name: 'Invite people', exact: true }).first().waitFor({ timeout: 60_000 })
+  await page.getByText('jana@example.test').first().waitFor({ timeout: 60_000 })
   await shot(page, '02-taken-to-people')
   await delay(3_000)
   assert.equal(pathOf(other), chat, 'her other window stays where it was')
