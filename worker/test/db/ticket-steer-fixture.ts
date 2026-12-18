@@ -217,6 +217,6 @@ export const steerInto = async (prisma: PrismaClient, runId: string, messageId: 
 
 export const NOT_OWN = /Only a message the person typed to you on their own turn/
 export const WROTE_AGAIN =
-  /wrote to you more than once in this turn.*Ask them which one to pass on, or point them to the ticket/
-export const CHANGED_MEANWHILE = /edited or deleted while it was being passed on, so nothing was sent/
+  /wrote to you more than once in this turn.*again as one message, or point them to the ticket/
+export const CHANGED_MEANWHILE = /edited or deleted after you read it, so nothing was sent/
 export const EDITED = /An earlier version of their message was already passed on.*correction belongs on the ticket/

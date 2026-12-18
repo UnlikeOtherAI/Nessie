@@ -80,12 +80,12 @@ const REFUSALS = {
   not_own: 'Only a message the person typed to you on their own turn can go to a ticket, word for word. '
     + 'Ask them to write on the ticket.',
   wrote_again: 'The person wrote to you more than once in this turn, so which of their messages to pass on cannot '
-    + 'be told. Ask them which one to pass on, or point them to the ticket.',
+    + 'be told. Ask them to send the words to pass on again as one message, or point them to the ticket.',
   restricted: 'Their message carries restricted content, so it cannot be passed on. Ask them to write on the ticket.',
   edited: 'An earlier version of their message was already passed on to that ticket, and nothing more was sent. '
     + 'Their correction belongs on the ticket: point them there.',
-  changed_meanwhile: 'Their message was edited or deleted while it was being passed on, so nothing was sent. '
-    + 'Ask them which words to pass on, or point them to the ticket.',
+  changed_meanwhile: 'Their message was edited or deleted after you read it, so nothing was sent. '
+    + 'Ask them to send the words to pass on again as one message, or point them to the ticket.',
   other_exchange: 'Their message is not in the exchange this turn answers, so where it belongs cannot be told. '
     + 'Ask them to write on the ticket.',
   card_gone: 'The message they answered under is gone, so where their reply belongs cannot be told. '
