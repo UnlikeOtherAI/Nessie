@@ -371,9 +371,9 @@ const amendScheduledTask = async (
   }
   // Only a one-off made to repeat is placed again, so only then is there a conversation to choose (D1).
   if (conversation && !(parsed && isOneOffSchedule(trigger) && !isOneOffSchedule({ type: parsed.type, config }))) {
-    throw new Error('An amendment keeps the reporting conversation. Omit conversation unless a one-off becomes '
+    throw new Error('An amendment keeps where the task reports. Omit conversation unless a one-off becomes '
       + 'repeating. Do not create a second task.' + (isOneOffSchedule(trigger) || config['skipWhenEmpty']
-        ? '' : scheduleMoveGuidance(context, trigger, conversation)))
+        ? '' : await scheduleMoveGuidance(context.prisma, context, trigger, conversation)))
   }
   config['prompt'] = instructions
   if (config['scheduledMessage']) {

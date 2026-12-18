@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
-import { ensureSharedAgentDm, mapTriggerRecord } from '@nessie/team-admin'
+import { ensureDefaultThread, ensureSharedAgentDm, mapTriggerRecord } from '@nessie/team-admin'
 import { PrismaClient } from '@prisma/client'
 import { runCancelScheduledTaskTool, runScheduleTaskTool } from '../../src/run/schedule-tools.js'
 import { runScheduleMessageTool } from '../../src/run/schedule-message-tool.js'
@@ -14,7 +14,7 @@ const task = {
   schedule: { kind: 'recurring', cron: '0 9 * * 1,4', timezone: 'UTC' },
 }
 
-const setup = async (t: TestContext) => {
+const setup = async (t: TestContext, general = false) => {
   const prisma = new PrismaClient()
   const world = await seedProjectOperatorWorld(prisma)
   t.after(() => world.cleanup().then(() => prisma.$disconnect()))
@@ -22,9 +22,9 @@ const setup = async (t: TestContext) => {
     agentId: world.ctoId, agentName: 'CTO', userId: world.ownerId,
     organizationId: world.organizationId, projectId: world.projectId, teamId: world.teamId,
   })
-  const { id: threadId } = await prisma.thread.create({ data: {
+  const threadId = general ? await ensureDefaultThread(prisma, dmId) : (await prisma.thread.create({ data: {
     channelId: dmId, agentId: world.ctoId, startedByUserId: world.ownerId,
-  } })
+  } })).id
   const turn = async (messageId?: string) => {
     const context = await operatorContext(prisma, world, world.ownerId, {
       channelId: dmId, threadId, messageId, restartOf: Boolean(messageId),
@@ -90,6 +90,21 @@ runDatabaseTest('amending or cancelling work releases its original timing and in
   await runCancelScheduledTaskTool(context, { id: second.id })
   await runScheduleTaskTool(context, { ...task, conversation: 'here' })
   assert.equal(await prisma.agentTrigger.count({ where }), 2)
+})
+
+runDatabaseTest('neither an amendment nor a retry suggests moving a schedule into General', async t => {
+  const { prisma, context } = await setup(t, true)
+  await runScheduleTaskTool(context, { ...task, conversation: 'own' })
+  const where = { agentId: context.agentId, targetChannelId: context.channel.id }
+  const first = await prisma.agentTrigger.findFirstOrThrow({ where })
+  for (const id of [first.id, undefined]) {
+    await assert.rejects(runScheduleTaskTool(context, { ...task, id, conversation: 'here' }), (error: Error) => {
+      assert.match(error.message, id ? /keeps where the task reports/ : /already exists for this message/)
+      assert.doesNotMatch(error.message, /agent_conversation_move/)
+      return true
+    })
+  }
+  assert.deepEqual(await prisma.agentTrigger.findMany({ where }), [first])
 })
 
 runDatabaseTest('the duplicate notice reflects the current placement and available actions', async t => {

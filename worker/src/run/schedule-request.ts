@@ -3,7 +3,9 @@ import type { Prisma } from '@prisma/client'
 import { AGENT_CONVERSATION_MOVE_TOOL_ID, SCHEDULE_TIMING_KEYS } from '@nessie/runtime'
 import type { TriggerConversationChoice } from '@nessie/schemas'
 import { liveTriggerWhere } from '@nessie/team-admin'
-import { loadAgentDirectRoom, triggerReportThreadId } from '@nessie/team-admin/agent-source-conversation'
+import {
+  isOrdinaryRoomConversation, loadAgentDirectRoom, triggerReportThreadId,
+} from '@nessie/team-admin/agent-source-conversation'
 import { liveRequesterOf } from './execute/requester-authority.js'
 import { asRecord, type ParsedSchedule } from './schedule-input.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -15,14 +17,17 @@ type Destination = {
   reportThreadId: string | null
 }
 
-export const scheduleMoveGuidance = (
-  context: BuiltinToolRuntimeContext, task: Destination, choice: TriggerConversationChoice,
-): string => {
+export const scheduleMoveGuidance = async (
+  db: Prisma.TransactionClient, context: BuiltinToolRuntimeContext,
+  task: Destination, choice: TriggerConversationChoice,
+): Promise<string> => {
   if (!context.channel.dmKey || task.targetChannelId !== context.channel.id
     || !context.resolvedBuiltinToolIds?.has(AGENT_CONVERSATION_MOVE_TOOL_ID)) return ''
   const here = context.run.threadId
   const reportsHere = triggerReportThreadId(task) === here
   if (reportsHere === (choice === 'here')) return ''
+  const room = { agentId: context.agentId, channelId: context.channel.id }
+  if (choice === 'here' && !await isOrdinaryRoomConversation(db, room, here)) return ''
   const args = { sources: [task.id], to: choice === 'own' ? 'new' : here }
   return ' If the person requested this change, use agent_conversation_move with '
     + JSON.stringify(args) + '. Load it with tool_catalog if needed.'
@@ -74,7 +79,7 @@ export const guardScheduleCreation = async (
   })
   if (existing) {
     const guidance = asRecord(existing.config)['skipWhenEmpty']
-      ? '' : scheduleMoveGuidance(context, existing, request.conversation)
+      ? '' : await scheduleMoveGuidance(tx, context, existing, request.conversation)
     throw new Error(`Task ${existing.id} already exists for this message and reports into thread `
       + `${triggerReportThreadId(existing)}. No second task was created.${guidance}`)
   }
