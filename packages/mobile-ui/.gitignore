@@ -3,3 +3,4 @@ ios/GalleryApp/NessieGalleryApp.xcodeproj/
 .artifacts/
 expo-gallery/node_modules/
 expo-gallery/.expo/
+expo-gallery/package-lock.json
