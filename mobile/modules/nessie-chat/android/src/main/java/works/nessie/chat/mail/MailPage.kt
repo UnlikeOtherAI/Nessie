@@ -137,12 +137,13 @@ private fun MailList(
     var cursor by remember(route, folder, query, actions.version) { mutableStateOf<String?>(null) }
     var previous by remember(route, folder, query, actions.version) { mutableStateOf<List<String?>>(emptyList()) }
     var showFolders by remember(route) { mutableStateOf(false) }
-    val filter = query["filter"]
-    val path = clientsQuery(
-        (account?.endpoint ?: "$MAIL_API/inbox") + "/threads",
-        mapOf("folder" to folder, "query" to query["query"], "cursor" to cursor, "pageSize" to "25",
-            "unreadOnly" to "true".takeIf { filter == "unread" }),
-    )
+    val filters = listOf("all" to session.mail("mail.all"), "unread" to session.mail("mail.unread"),
+        "flagged" to session.copy("Flagged"), "files" to session.copy("Files"))
+    val filter = query["filter"]?.takeIf { item -> filters.any { it.first == item } } ?: "all"
+    val searchArgs = mailSearchArgs(query["query"].orEmpty(), filter)
+    val path = clientsQuery((account?.endpoint ?: "$MAIL_API/inbox") + "/threads", searchArgs + mapOf(
+        "folder" to folder, "cursor" to cursor, "pageSize" to "25",
+    ))
     val result = readPage(path, actions.version) { session.get(path) }
     if (account != null) PageButton(session.mail("mail.all")) { session.open("/channels/inbox/all") }
     accounts.forEach { row ->
@@ -169,9 +170,12 @@ private fun MailList(
     NessieTextField(search, { search = it }, session.mail("mail.search"), onSubmit = {
         session.open(clientsQuery(route, query + ("query" to search.trim())))
     })
-    PageButton(session.mail(if (filter == "unread") "mail.all" else "mail.unread")) {
-        session.open(clientsQuery(route, query + ("filter" to "unread".takeUnless { filter == "unread" })))
-    }
+    val label = filters.first { it.first == filter }.second
+    NessieMenu(listOf(filters.map { (choice, title) ->
+        NessieMenuItem(title, isSelected = choice == filter) {
+            session.open(clientsQuery(route, query + ("filter" to choice.takeUnless { it == "all" })))
+        }
+    }), session.mail("mail.filter")) { PageNote(label) }
     if (result.failed) NessieErrorState(session.mail("mail.loadMailboxError"), onRetry = actions::refresh)
     if (result.loading && result.value == null) NessieSpinner(label = session.copy("Loading…"))
     result.value?.let { data ->
@@ -190,6 +194,7 @@ private fun MailList(
                 subtitle = listOf(row.text("from"), row.text("snippet")).filter(String::isNotBlank).joinToString(" · "),
                 meta = session.copy.date(row.text("receivedAt")),
                 accessory = NessieRowAccessory.Chevron,
+                isEmphasized = row.optBoolean("unread"),
                 onClick = {
                     session.open(clientsQuery(target.path + "/threads/" + thread,
                         mapOf("folder" to row.text("folder").ifEmpty { folder.orEmpty() })))
@@ -218,6 +223,25 @@ internal fun MailFolders(session: PageSession, account: AndroidMailAccount, acti
         val id = row.id.ifEmpty { row.text("folderId") }
         if (id.isNotBlank()) NessieListRow(row.text("name").ifEmpty { row.text("label") }, onClick = { pick(id) })
     }
+}
+
+private fun mailSearchArgs(query: String, filter: String): Map<String, String?> {
+    val fields = mutableMapOf<String, String?>("filter" to filter.takeUnless { it == "all" })
+    val terms = mutableListOf<String>()
+    for (token in query.trim().split(Regex("\\s+")).filter(String::isNotBlank)) {
+        val key = token.substringBefore(':').lowercase()
+        val value = token.substringAfter(':', "")
+        when {
+            value.isNotEmpty() && key in setOf("from", "to", "subject", "since", "before") && key !in fields ->
+                fields[key] = value.take(if (key == "since" || key == "before") 40 else 200)
+            token.equals("is:unread", true) -> fields["filter"] = "unread"
+            token.lowercase() in setOf("is:flagged", "is:starred") -> fields["filter"] = "flagged"
+            token.lowercase() in setOf("has:file", "has:attachment") -> fields["filter"] = "files"
+            else -> terms.add(token)
+        }
+    }
+    fields["query"] = terms.joinToString(" ").take(500)
+    return fields
 }
 
 internal fun mailThreadBody(thread: String, action: String, folder: String?, target: String? = null) =

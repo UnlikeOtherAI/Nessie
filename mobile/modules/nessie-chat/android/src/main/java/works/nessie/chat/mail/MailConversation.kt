@@ -172,6 +172,7 @@ internal fun MailCompose(
     var sendId by remember(address) { mutableStateOf("") }
     var sendingStatus by remember(address) { mutableStateOf("") }
     var pendingSend by remember(address) { mutableStateOf<JSONObject?>(null) }
+    var savedSnapshot by remember(address) { mutableStateOf<String?>(null) }
     val providerDraft = account.source in setOf("gmail", "microsoft")
     var attachments by remember(address) { mutableStateOf(seed.rows("attachments")) }
     val pickFile = rememberMailFilePicker(session, actions) { file ->
@@ -193,14 +194,26 @@ internal fun MailCompose(
 
     suspend fun save(): JSONObject {
         val outgoing = payload()
+        val snapshot = outgoing.toString()
         val current = draftId
         val path = account.endpoint + "/drafts"
         val result = if (current.isEmpty()) session.post(path, outgoing.put("idempotencyKey", createKey))
         else session.exchange("$path/${segment(current)}", "PATCH", outgoing).obj("data")
-        if (current.isEmpty()) draftId = result.id
+        if (current.isEmpty()) {
+            check(result.id.isNotEmpty())
+            draftId = result.id
+        }
+        savedSnapshot = snapshot
         return result
     }
 
+    val snapshot = payload().toString()
+    LaunchedEffect(address, snapshot, pendingSend, sendId) {
+        if (providerDraft && ready && snapshot != savedSnapshot) {
+            delay(1_500)
+            if (actions.busy == null) actions.submit("draft", session.mail("mail.draftUnavailable")) { save() }
+        }
+    }
     if (sendId.isNotEmpty()) {
         PageNote(session.copy(if (sendingStatus == "held") "Undo" else "Sending…"))
         val expected = sendId
@@ -231,8 +244,9 @@ internal fun MailCompose(
     NessieTextField(to, { to = it }, session.copy("To"), enabled = enabled)
     NessieTextField(cc, { cc = it }, session.copy("Cc"), enabled = enabled)
     NessieTextField(bcc, { bcc = it }, session.copy("Bcc"), enabled = enabled)
-    NessieTextField(subject, { subject = it }, session.copy("Subject"), enabled = enabled)
-    NessieTextArea(body, { body = it }, session.copy("Message"), enabled = enabled)
+    NessieTextField(subject, { subject = it }, session.mail("compose.subject"), enabled = enabled)
+    NessieTextArea(body, { body = it }, session.mail("compose.message"), enabled = enabled)
+    if (savedSnapshot == snapshot) PageNote(session.copy("Draft saved"))
     attachments.forEach { file ->
         NessieListRow(file.text("filename").ifEmpty { file.text("name") }, onClick = {
             if (enabled) attachments = attachments.filter { it.id != file.id }
