@@ -452,9 +452,12 @@ export const AgentConversationList = ({
       {ongoingShown && (layout.note || ordinary.length > 0 || chatsMore) ? (
         <p aria-hidden className={COLUMN_HEADING_CLASS}>{t('list.chats')}</p>
       ) : null}
-      <div aria-label={ongoingShown ? t('list.chats') : undefined} className="flex flex-col" role="list">
-        {ordinary.map((row) => row.render())}
-      </div>
+      {/* A list only when it has rows: an empty one is still announced as "Chats", with nothing in it. */}
+      {ordinary.length > 0 ? (
+        <div aria-label={ongoingShown ? t('list.chats') : undefined} className="flex flex-col" role="list">
+          {ordinary.map((row) => row.render())}
+        </div>
+      ) : null}
       {/* Under the chat rows: the chats' own note, else the exchanges' while that read has nothing to show. */}
       {layout.note ? (
         <ConversationHalfNote onRetry={retryChats} slot={layout.note} testId="agent-conversation-chats-note" />

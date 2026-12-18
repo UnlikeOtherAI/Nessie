@@ -115,6 +115,15 @@ describe('Classic\u2019s agent DM column: Ongoing, the chats and the exchanges e
     assert.match(list, /slot=\{layout\.ongoing\}/)
     assert.match(list, /layout\.exchanges === 'rows' \? exchangeRows : \[\]/)
   })
+
+  it('names no empty list of chats, and keeps the chats\u2019 note where the rows would be', () => {
+    const list = readFileSync(new URL(
+      '../src/components/features/agents/conversations/AgentConversationList.tsx', import.meta.url), 'utf8')
+    const chats = list.match(/\{ordinary\.length > 0 \? \(\s*<div aria-label=\{ongoingShown \? t\('list\.chats'\) : undefined\}[^>]*role="list">/)
+    assert.ok(chats, 'the chats\u2019 list is drawn only when it has rows')
+    const note = list.indexOf('<ConversationHalfNote onRetry={retryChats}')
+    assert.ok(chats.index! < note, 'the note stays under where the rows are drawn')
+  })
 })
 
 describe('the previous list a loading list may show', () => {
