@@ -1,742 +1,927 @@
 {
   "accessRules": {
     "sf": "checklist",
-    "material": "rule"
+    "material": "rule",
+    "codepoint": "f1c2"
   },
   "agentStore": {
     "sf": "bag",
-    "material": "store"
+    "material": "store",
+    "codepoint": "e8d1"
   },
   "aiModels": {
     "sf": "cpu",
-    "material": "memory"
+    "material": "memory",
+    "codepoint": "e322"
   },
   "announcements": {
     "sf": "megaphone",
-    "material": "campaign"
+    "material": "campaign",
+    "codepoint": "ef49"
   },
   "appearance": {
     "sf": "paintpalette",
-    "material": "palette"
+    "material": "palette",
+    "codepoint": "e40a"
   },
   "apps": {
     "sf": "square.grid.2x2",
-    "material": "apps"
+    "material": "apps",
+    "codepoint": "e5c3"
   },
   "archive": {
     "sf": "archivebox",
-    "material": "archive"
+    "material": "archive",
+    "codepoint": "e149"
   },
   "arrowDown": {
     "sf": "arrow.down",
-    "material": "arrow-downward"
+    "material": "arrow-downward",
+    "codepoint": "e5db"
   },
   "arrowDownAZ": {
     "sf": "arrow.up.arrow.down",
-    "material": "sort-by-alpha"
+    "material": "sort-by-alpha",
+    "codepoint": "e053"
   },
   "arrowDownWideNarrow": {
     "sf": "line.3.horizontal.decrease",
-    "material": "sort"
+    "material": "sort",
+    "codepoint": "e164"
   },
   "arrowLeft": {
     "sf": "arrow.left",
-    "material": "arrow-back"
+    "material": "arrow-back",
+    "codepoint": "e5c4"
   },
   "arrowLeftRight": {
     "sf": "arrow.left.arrow.right",
-    "material": "swap-horiz"
+    "material": "swap-horiz",
+    "codepoint": "e8d4"
   },
   "arrowRight": {
     "sf": "arrow.right",
-    "material": "arrow-forward"
+    "material": "arrow-forward",
+    "codepoint": "e5c8"
   },
   "arrowRightLeft": {
     "sf": "arrow.left.arrow.right",
-    "material": "swap-horiz"
+    "material": "swap-horiz",
+    "codepoint": "e8d4"
   },
   "arrowUp": {
     "sf": "arrow.up",
-    "material": "arrow-upward"
+    "material": "arrow-upward",
+    "codepoint": "e5d8"
   },
   "arrowUpRight": {
     "sf": "arrow.up.right",
-    "material": "north-east"
+    "material": "north-east",
+    "codepoint": "f1e1"
   },
   "attachment": {
     "sf": "paperclip",
-    "material": "attach-file"
+    "material": "attach-file",
+    "codepoint": "e226"
   },
   "automations": {
     "sf": "arrow.triangle.branch",
-    "material": "account-tree"
+    "material": "account-tree",
+    "codepoint": "e97a"
   },
   "back": {
     "sf": "chevron.backward",
-    "material": "arrow-back"
+    "material": "arrow-back",
+    "codepoint": "e5c4"
   },
   "barChart": {
     "sf": "chart.bar",
-    "material": "bar-chart"
+    "material": "bar-chart",
+    "codepoint": "e26b"
   },
   "book": {
     "sf": "book",
-    "material": "menu-book"
+    "material": "menu-book",
+    "codepoint": "ea19"
   },
   "bookmark": {
     "sf": "bookmark",
-    "material": "bookmark"
+    "material": "bookmark",
+    "codepoint": "e866"
   },
   "bot": {
     "sf": "brain.head.profile",
-    "material": "smart-toy"
+    "material": "smart-toy",
+    "codepoint": "f06c"
   },
   "button": {
     "sf": "capsule",
-    "material": "smart-button"
+    "material": "smart-button",
+    "codepoint": "f1c1"
   },
   "calendar": {
     "sf": "calendar",
-    "material": "calendar-today"
+    "material": "calendar-today",
+    "codepoint": "e935"
   },
   "calendarClock": {
     "sf": "calendar.badge.clock",
-    "material": "event"
+    "material": "event",
+    "codepoint": "e878"
   },
   "camera": {
     "sf": "camera",
-    "material": "photo-camera"
+    "material": "photo-camera",
+    "codepoint": "e412"
   },
   "channel": {
     "sf": "number",
-    "material": "tag"
+    "material": "tag",
+    "codepoint": "e9ef"
   },
   "check": {
     "sf": "checkmark",
-    "material": "check"
+    "material": "check",
+    "codepoint": "e5ca"
   },
   "checkboxMixed": {
     "sf": "minus.square.fill",
-    "material": "indeterminate-check-box"
+    "material": "indeterminate-check-box",
+    "codepoint": "e909"
   },
   "checkboxOff": {
     "sf": "square",
-    "material": "check-box-outline-blank"
+    "material": "check-box-outline-blank",
+    "codepoint": "e835"
   },
   "checkboxOn": {
     "sf": "checkmark.square.fill",
-    "material": "check-box"
+    "material": "check-box",
+    "codepoint": "e834"
   },
   "checkCircle": {
     "sf": "checkmark.circle.fill",
-    "material": "check-circle"
+    "material": "check-circle",
+    "codepoint": "e86c"
   },
   "checklist": {
     "sf": "checklist",
-    "material": "checklist"
+    "material": "checklist",
+    "codepoint": "e6b1"
   },
   "chevronDown": {
     "sf": "chevron.down",
-    "material": "expand-more"
+    "material": "expand-more",
+    "codepoint": "e5cf"
   },
   "chevronLeft": {
     "sf": "chevron.left",
-    "material": "chevron-left"
+    "material": "chevron-left",
+    "codepoint": "e5cb"
   },
   "chevronRight": {
     "sf": "chevron.right",
-    "material": "chevron-right"
+    "material": "chevron-right",
+    "codepoint": "e5cc"
   },
   "chevronUp": {
     "sf": "chevron.up",
-    "material": "expand-less"
+    "material": "expand-less",
+    "codepoint": "e5ce"
   },
   "circleAlert": {
     "sf": "exclamationmark.circle",
-    "material": "error-outline"
+    "material": "error-outline",
+    "codepoint": "e001"
   },
   "circleHelp": {
     "sf": "questionmark.circle",
-    "material": "help-outline"
+    "material": "help-outline",
+    "codepoint": "e8fd"
   },
   "circleInfo": {
     "sf": "info.circle",
-    "material": "info-outline"
+    "material": "info-outline",
+    "codepoint": "e88f"
   },
   "clock": {
     "sf": "clock",
-    "material": "schedule"
+    "material": "schedule",
+    "codepoint": "e8b5"
   },
   "close": {
     "sf": "xmark",
-    "material": "close"
+    "material": "close",
+    "codepoint": "e5cd"
   },
   "closeCircle": {
     "sf": "xmark.circle.fill",
-    "material": "cancel"
+    "material": "cancel",
+    "codepoint": "e5c9"
   },
   "cloudUpload": {
     "sf": "icloud.and.arrow.up",
-    "material": "cloud-upload"
+    "material": "cloud-upload",
+    "codepoint": "e2c3"
   },
   "code": {
     "sf": "chevron.left.forwardslash.chevron.right",
-    "material": "code"
+    "material": "code",
+    "codepoint": "e86f"
   },
   "columns": {
     "sf": "rectangle.split.2x1",
-    "material": "vertical-split"
+    "material": "vertical-split",
+    "codepoint": "e949"
   },
   "columnsTwo": {
     "sf": "rectangle.split.2x1",
-    "material": "view-column"
+    "material": "view-column",
+    "codepoint": "e8ec"
   },
   "computer": {
     "sf": "desktopcomputer",
-    "material": "computer"
+    "material": "computer",
+    "codepoint": "e30a"
   },
   "connections": {
     "sf": "link",
-    "material": "link"
+    "material": "link",
+    "codepoint": "e157"
   },
   "contacts": {
     "sf": "person.crop.rectangle.stack",
-    "material": "contacts"
+    "material": "contacts",
+    "codepoint": "e0ba"
   },
   "conversations": {
     "sf": "bubble.left.and.bubble.right",
-    "material": "forum"
+    "material": "forum",
+    "codepoint": "e0bf"
   },
   "copy": {
     "sf": "doc.on.doc",
-    "material": "content-copy"
+    "material": "content-copy",
+    "codepoint": "e14d"
   },
   "credits": {
     "sf": "creditcard",
-    "material": "paid"
+    "material": "paid",
+    "codepoint": "f041"
   },
   "dashboard": {
     "sf": "square.grid.2x2",
-    "material": "dashboard"
+    "material": "dashboard",
+    "codepoint": "e871"
   },
   "database": {
     "sf": "cylinder",
-    "material": "storage"
+    "material": "storage",
+    "codepoint": "e1db"
   },
   "debug": {
     "sf": "ladybug",
-    "material": "bug-report"
+    "material": "bug-report",
+    "codepoint": "e868"
   },
   "document": {
     "sf": "doc.text",
-    "material": "description"
+    "material": "description",
+    "codepoint": "e873"
   },
   "dot": {
     "sf": "circle.fill",
-    "material": "circle"
+    "material": "circle",
+    "codepoint": "ef4a"
   },
   "download": {
     "sf": "square.and.arrow.down",
-    "material": "download"
+    "material": "download",
+    "codepoint": "f090"
   },
   "ellipsis": {
     "sf": "ellipsis",
-    "material": "more-horiz"
+    "material": "more-horiz",
+    "codepoint": "e5d3"
   },
   "error": {
     "sf": "exclamationmark.octagon.fill",
-    "material": "error"
+    "material": "error",
+    "codepoint": "e000"
   },
   "expand": {
     "sf": "arrow.up.left.and.arrow.down.right",
-    "material": "fullscreen"
+    "material": "fullscreen",
+    "codepoint": "e5d0"
   },
   "externalLink": {
     "sf": "arrow.up.right.square",
-    "material": "open-in-new"
+    "material": "open-in-new",
+    "codepoint": "e89e"
   },
   "eye": {
     "sf": "eye",
-    "material": "visibility"
+    "material": "visibility",
+    "codepoint": "e8f4"
   },
   "eyeOff": {
     "sf": "eye.slash",
-    "material": "visibility-off"
+    "material": "visibility-off",
+    "codepoint": "e8f5"
   },
   "file": {
     "sf": "doc",
-    "material": "insert-drive-file"
+    "material": "insert-drive-file",
+    "codepoint": "e24d"
   },
   "fileArchive": {
     "sf": "doc.zipper",
-    "material": "folder-zip"
+    "material": "folder-zip",
+    "codepoint": "eb2c"
   },
   "fileAudio": {
     "sf": "waveform",
-    "material": "audio-file"
+    "material": "audio-file",
+    "codepoint": "eb82"
   },
   "fileCode": {
     "sf": "chevron.left.forwardslash.chevron.right",
-    "material": "code"
+    "material": "code",
+    "codepoint": "e86f"
   },
   "fileImage": {
     "sf": "photo",
-    "material": "image"
+    "material": "image",
+    "codepoint": "e3f4"
   },
   "fileImport": {
     "sf": "square.and.arrow.down.on.square",
-    "material": "file-open"
+    "material": "file-open",
+    "codepoint": "eaf3"
   },
   "fileSpreadsheet": {
     "sf": "tablecells",
-    "material": "table-chart"
+    "material": "table-chart",
+    "codepoint": "e265"
   },
   "fileText": {
     "sf": "doc.text",
-    "material": "description"
+    "material": "description",
+    "codepoint": "e873"
   },
   "fileVideo": {
     "sf": "film",
-    "material": "video-file"
+    "material": "video-file",
+    "codepoint": "eb87"
   },
   "filter": {
     "sf": "line.3.horizontal.decrease.circle",
-    "material": "filter-list"
+    "material": "filter-list",
+    "codepoint": "e152"
   },
   "flag": {
     "sf": "flag",
-    "material": "flag"
+    "material": "flag",
+    "codepoint": "e153"
   },
   "flaskConical": {
     "sf": "testtube.2",
-    "material": "science"
+    "material": "science",
+    "codepoint": "ea4b"
   },
   "folder": {
     "sf": "folder",
-    "material": "folder"
+    "material": "folder",
+    "codepoint": "e2c7"
   },
   "folderOpen": {
     "sf": "folder",
-    "material": "folder-open"
+    "material": "folder-open",
+    "codepoint": "e2c8"
   },
   "folderPlus": {
     "sf": "folder.badge.plus",
-    "material": "create-new-folder"
+    "material": "create-new-folder",
+    "codepoint": "e2cc"
   },
   "forward": {
     "sf": "chevron.forward",
-    "material": "chevron-right"
+    "material": "chevron-right",
+    "codepoint": "e5cc"
   },
   "forwardMail": {
     "sf": "arrowshape.turn.up.right",
-    "material": "forward"
+    "material": "forward",
+    "codepoint": "e154"
   },
   "gauge": {
     "sf": "speedometer",
-    "material": "speed"
+    "material": "speed",
+    "codepoint": "e9e4"
   },
   "globe": {
     "sf": "globe",
-    "material": "public"
+    "material": "public",
+    "codepoint": "e80b"
   },
   "grip": {
     "sf": "line.3.horizontal",
-    "material": "drag-indicator"
+    "material": "drag-indicator",
+    "codepoint": "e945"
   },
   "hand": {
     "sf": "hand.raised",
-    "material": "pan-tool"
+    "material": "pan-tool",
+    "codepoint": "e925"
   },
   "heading": {
     "sf": "textformat.size",
-    "material": "title"
+    "material": "title",
+    "codepoint": "e264"
   },
   "health": {
     "sf": "waveform.path.ecg",
-    "material": "monitor-heart"
+    "material": "monitor-heart",
+    "codepoint": "eaa2"
   },
   "heart": {
     "sf": "heart",
-    "material": "favorite-border"
+    "material": "favorite-border",
+    "codepoint": "e87e"
   },
   "history": {
     "sf": "clock.arrow.circlepath",
-    "material": "history"
+    "material": "history",
+    "codepoint": "e889"
   },
   "home": {
     "sf": "house",
-    "material": "home"
+    "material": "home",
+    "codepoint": "e88a"
   },
   "image": {
     "sf": "photo",
-    "material": "image"
+    "material": "image",
+    "codepoint": "e3f4"
   },
   "inbox": {
     "sf": "tray",
-    "material": "inbox"
+    "material": "inbox",
+    "codepoint": "e156"
   },
   "info": {
     "sf": "info.circle.fill",
-    "material": "info"
+    "material": "info",
+    "codepoint": "e88e"
   },
   "key": {
     "sf": "key",
-    "material": "vpn-key"
+    "material": "vpn-key",
+    "codepoint": "e0da"
   },
   "layers": {
     "sf": "square.3.stack.3d",
-    "material": "layers"
+    "material": "layers",
+    "codepoint": "e53b"
   },
   "lifecycleStage": {
     "sf": "flag",
-    "material": "flag"
+    "material": "flag",
+    "codepoint": "e153"
   },
   "link": {
     "sf": "link",
-    "material": "link"
+    "material": "link",
+    "codepoint": "e157"
   },
   "list": {
     "sf": "list.bullet",
-    "material": "list"
+    "material": "list",
+    "codepoint": "e896"
   },
   "listTree": {
     "sf": "list.bullet.indent",
-    "material": "account-tree"
+    "material": "account-tree",
+    "codepoint": "e97a"
   },
   "loader": {
     "sf": "arrow.triangle.2.circlepath",
-    "material": "autorenew"
+    "material": "autorenew",
+    "codepoint": "e863"
   },
   "lock": {
     "sf": "lock",
-    "material": "lock"
+    "material": "lock",
+    "codepoint": "e897"
   },
   "lockOpen": {
     "sf": "lock.open",
-    "material": "lock-open"
+    "material": "lock-open",
+    "codepoint": "e898"
   },
   "mail": {
     "sf": "envelope",
-    "material": "mail"
+    "material": "mail",
+    "codepoint": "e158"
   },
   "mailboxes": {
     "sf": "tray.2",
-    "material": "mail"
+    "material": "mail",
+    "codepoint": "e158"
   },
   "markRead": {
     "sf": "envelope.open",
-    "material": "mark-email-read"
+    "material": "mark-email-read",
+    "codepoint": "f18c"
   },
   "menu": {
     "sf": "line.3.horizontal",
-    "material": "menu"
+    "material": "menu",
+    "codepoint": "e5d2"
   },
   "merge": {
     "sf": "arrow.triangle.merge",
-    "material": "merge"
+    "material": "merge",
+    "codepoint": "eb98"
   },
   "message": {
     "sf": "bubble.left",
-    "material": "message"
+    "material": "message",
+    "codepoint": "e0c9"
   },
   "microphone": {
     "sf": "mic",
-    "material": "mic"
+    "material": "mic",
+    "codepoint": "e029"
   },
   "minus": {
     "sf": "minus",
-    "material": "remove"
+    "material": "remove",
+    "codepoint": "e15b"
   },
   "minusCircle": {
     "sf": "minus.circle",
-    "material": "remove-circle-outline"
+    "material": "remove-circle-outline",
+    "codepoint": "e15d"
   },
   "mobilePush": {
     "sf": "iphone.radiowaves.left.and.right",
-    "material": "smartphone"
+    "material": "smartphone",
+    "codepoint": "e32c"
   },
   "moon": {
     "sf": "moon",
-    "material": "dark-mode"
+    "material": "dark-mode",
+    "codepoint": "e51c"
   },
   "more": {
     "sf": "ellipsis.circle",
-    "material": "more-vert"
+    "material": "more-vert",
+    "codepoint": "e5d4"
   },
   "move": {
     "sf": "folder.badge.gearshape",
-    "material": "drive-file-move"
+    "material": "drive-file-move",
+    "codepoint": "e675"
   },
   "mute": {
     "sf": "bell.slash",
-    "material": "notifications-off"
+    "material": "notifications-off",
+    "codepoint": "e7f6"
   },
   "newsletter": {
     "sf": "newspaper",
-    "material": "newspaper"
+    "material": "newspaper",
+    "codepoint": "eb81"
   },
   "note": {
     "sf": "note.text",
-    "material": "edit-note"
+    "material": "edit-note",
+    "codepoint": "e745"
   },
   "notifications": {
     "sf": "bell",
-    "material": "notifications"
+    "material": "notifications",
+    "codepoint": "e7f4"
   },
   "organisation": {
     "sf": "building.2",
-    "material": "business"
+    "material": "business",
+    "codepoint": "e0af"
   },
   "packageCheck": {
     "sf": "shippingbox",
-    "material": "inventory"
+    "material": "inventory",
+    "codepoint": "e179"
   },
   "paperclip": {
     "sf": "paperclip",
-    "material": "attach-file"
+    "material": "attach-file",
+    "codepoint": "e226"
   },
   "pause": {
     "sf": "pause.fill",
-    "material": "pause"
+    "material": "pause",
+    "codepoint": "e034"
   },
   "pencil": {
     "sf": "pencil",
-    "material": "edit"
+    "material": "edit",
+    "codepoint": "e3c9"
   },
   "pencilLine": {
     "sf": "square.and.pencil",
-    "material": "edit"
+    "material": "edit",
+    "codepoint": "e3c9"
   },
   "penTool": {
     "sf": "pencil.tip",
-    "material": "draw"
+    "material": "draw",
+    "codepoint": "e746"
   },
   "person": {
     "sf": "person",
-    "material": "person"
+    "material": "person",
+    "codepoint": "e7fd"
   },
   "personAdd": {
     "sf": "person.badge.plus",
-    "material": "person-add"
+    "material": "person-add",
+    "codepoint": "e7fe"
   },
   "phone": {
     "sf": "phone",
-    "material": "call"
+    "material": "call",
+    "codepoint": "e0b0"
   },
   "pieChart": {
     "sf": "chart.pie",
-    "material": "pie-chart"
+    "material": "pie-chart",
+    "codepoint": "e6c4"
   },
   "pin": {
     "sf": "pin",
-    "material": "push-pin"
+    "material": "push-pin",
+    "codepoint": "f10d"
   },
   "play": {
     "sf": "play",
-    "material": "play-arrow"
+    "material": "play-arrow",
+    "codepoint": "e037"
   },
   "plus": {
     "sf": "plus",
-    "material": "add"
+    "material": "add",
+    "codepoint": "e145"
   },
   "plusCircle": {
     "sf": "plus.circle",
-    "material": "add-circle-outline"
+    "material": "add-circle-outline",
+    "codepoint": "e148"
   },
   "pointer": {
     "sf": "cursorarrow",
-    "material": "near-me"
+    "material": "near-me",
+    "codepoint": "e569"
   },
   "pricing": {
     "sf": "tag",
-    "material": "sell"
+    "material": "sell",
+    "codepoint": "f05b"
   },
   "qr": {
     "sf": "qrcode",
-    "material": "qr-code"
+    "material": "qr-code",
+    "codepoint": "ef6b"
   },
   "radioOff": {
     "sf": "circle",
-    "material": "radio-button-unchecked"
+    "material": "radio-button-unchecked",
+    "codepoint": "e836"
   },
   "radioOn": {
     "sf": "largecircle.fill.circle",
-    "material": "radio-button-checked"
+    "material": "radio-button-checked",
+    "codepoint": "e837"
   },
   "redo": {
     "sf": "arrow.uturn.forward",
-    "material": "redo"
+    "material": "redo",
+    "codepoint": "e15a"
   },
   "refresh": {
     "sf": "arrow.clockwise",
-    "material": "refresh"
+    "material": "refresh",
+    "codepoint": "e5d5"
   },
   "reply": {
     "sf": "arrowshape.turn.up.left",
-    "material": "reply"
+    "material": "reply",
+    "codepoint": "e15e"
   },
   "rocket": {
     "sf": "paperplane",
-    "material": "rocket-launch"
+    "material": "rocket-launch",
+    "codepoint": "eb9b"
   },
   "rows": {
     "sf": "rectangle.grid.1x2",
-    "material": "view-agenda"
+    "material": "view-agenda",
+    "codepoint": "e8e9"
   },
   "ruler": {
     "sf": "ruler",
-    "material": "straighten"
+    "material": "straighten",
+    "codepoint": "e41c"
   },
   "savedReplies": {
     "sf": "text.bubble",
-    "material": "quickreply"
+    "material": "quickreply",
+    "codepoint": "ef6c"
   },
   "search": {
     "sf": "magnifyingglass",
-    "material": "search"
+    "material": "search",
+    "codepoint": "e8b6"
   },
   "security": {
     "sf": "lock.shield",
-    "material": "shield"
+    "material": "shield",
+    "codepoint": "e9e0"
   },
   "send": {
     "sf": "arrow.up",
-    "material": "send"
+    "material": "send",
+    "codepoint": "e163"
   },
   "settings": {
     "sf": "gearshape",
-    "material": "settings"
+    "material": "settings",
+    "codepoint": "e8b8"
   },
   "shapes": {
     "sf": "square.on.circle",
-    "material": "category"
+    "material": "category",
+    "codepoint": "e574"
   },
   "share": {
     "sf": "square.and.arrow.up",
-    "material": "share"
+    "material": "share",
+    "codepoint": "e80d"
   },
   "shieldAlert": {
     "sf": "exclamationmark.shield",
-    "material": "gpp-maybe"
+    "material": "gpp-maybe",
+    "codepoint": "f014"
   },
   "shieldCheck": {
     "sf": "checkmark.shield",
-    "material": "verified-user"
+    "material": "verified-user",
+    "codepoint": "e8e8"
   },
   "signOut": {
     "sf": "rectangle.portrait.and.arrow.right",
-    "material": "logout"
+    "material": "logout",
+    "codepoint": "e9ba"
   },
   "sliders": {
     "sf": "slider.horizontal.3",
-    "material": "tune"
+    "material": "tune",
+    "codepoint": "e429"
   },
   "smile": {
     "sf": "face.smiling",
-    "material": "mood"
+    "material": "mood",
+    "codepoint": "e7f2"
   },
   "sort": {
     "sf": "arrow.up.arrow.down",
-    "material": "sort"
+    "material": "sort",
+    "codepoint": "e164"
   },
   "spacer": {
     "sf": "arrow.up.and.down",
-    "material": "height"
+    "material": "height",
+    "codepoint": "ea16"
   },
   "sparkles": {
     "sf": "sparkles",
-    "material": "auto-awesome"
+    "material": "auto-awesome",
+    "codepoint": "e65f"
   },
   "spreadsheet": {
     "sf": "tablecells",
-    "material": "table-chart"
+    "material": "table-chart",
+    "codepoint": "e265"
   },
   "squareCheck": {
     "sf": "checkmark.square",
-    "material": "check-box"
+    "material": "check-box",
+    "codepoint": "e834"
   },
   "star": {
     "sf": "star",
-    "material": "star"
+    "material": "star",
+    "codepoint": "e838"
   },
   "starFilled": {
     "sf": "star.fill",
-    "material": "star"
+    "material": "star",
+    "codepoint": "e838"
   },
   "stop": {
     "sf": "stop.fill",
-    "material": "stop"
+    "material": "stop",
+    "codepoint": "e047"
   },
   "sun": {
     "sf": "sun.max",
-    "material": "light-mode"
+    "material": "light-mode",
+    "codepoint": "e518"
   },
   "team": {
     "sf": "person.3",
-    "material": "group"
+    "material": "group",
+    "codepoint": "e7ef"
   },
   "telemetry": {
     "sf": "chart.xyaxis.line",
-    "material": "show-chart"
+    "material": "show-chart",
+    "codepoint": "e6e1"
   },
   "terminal": {
     "sf": "terminal",
-    "material": "terminal"
+    "material": "terminal",
+    "codepoint": "eb8e"
   },
   "textBlock": {
     "sf": "text.alignleft",
-    "material": "notes"
+    "material": "notes",
+    "codepoint": "e26c"
   },
   "thumbsUp": {
     "sf": "hand.thumbsup",
-    "material": "thumb-up"
+    "material": "thumb-up",
+    "codepoint": "e8dc"
   },
   "tools": {
     "sf": "wrench.and.screwdriver",
-    "material": "build"
+    "material": "build",
+    "codepoint": "e869"
   },
   "trash": {
     "sf": "trash",
-    "material": "delete"
+    "material": "delete",
+    "codepoint": "e872"
   },
   "trendingUp": {
     "sf": "chart.line.uptrend.xyaxis",
-    "material": "trending-up"
+    "material": "trending-up",
+    "codepoint": "e8e5"
   },
   "unassigned": {
     "sf": "person.crop.circle.badge.questionmark",
-    "material": "person-off"
+    "material": "person-off",
+    "codepoint": "e510"
   },
   "unfold": {
     "sf": "chevron.up.chevron.down",
-    "material": "unfold-more"
+    "material": "unfold-more",
+    "codepoint": "e5d7"
   },
   "upload": {
     "sf": "square.and.arrow.up",
-    "material": "upload"
+    "material": "upload",
+    "codepoint": "f09b"
   },
   "userMinus": {
     "sf": "person.badge.minus",
-    "material": "person-remove"
+    "material": "person-remove",
+    "codepoint": "ef66"
   },
   "users": {
     "sf": "person.2",
-    "material": "group"
+    "material": "group",
+    "codepoint": "e7ef"
   },
   "wand": {
     "sf": "wand.and.stars",
-    "material": "auto-fix-high"
+    "material": "auto-fix-high",
+    "codepoint": "e663"
   },
   "warning": {
     "sf": "exclamationmark.triangle.fill",
-    "material": "warning"
+    "material": "warning",
+    "codepoint": "e002"
   },
   "x": {
     "sf": "xmark",
-    "material": "close"
+    "material": "close",
+    "codepoint": "e5cd"
   },
   "zap": {
     "sf": "bolt",
-    "material": "bolt"
+    "material": "bolt",
+    "codepoint": "ea0b"
   }
 }
