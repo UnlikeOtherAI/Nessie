@@ -122,6 +122,8 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  /** Last loop boundary, available when a provider throws instead of returning a result. */
+  loopProgress?: { iterations: number; toolCallsUsed: number }
   /** Only a running run seen at pickup can be recovered on a pre-claim failure. */
   recoverFromToken?: string | null
   conversationReturn?: import('../delegation/conversation-return.js').PendingConversationReturn

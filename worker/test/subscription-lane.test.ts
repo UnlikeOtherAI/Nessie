@@ -5,6 +5,7 @@ import { ProviderHttpError, type HumanAuthorityAdmission, type HumanAuthoritySco
 import { HumanAuthorityDeferredError } from '../src/run/human-authority.js'
 import { noteSubscriptionFailure } from '../src/run/execute/subscription-health.js'
 import { resolveStageProviderConfig } from '../src/run/inference-provider.js'
+import { resolveRunLocalInferenceBinding } from '../src/run/execute/local-inference-binding.js'
 import { resolveRunSubscriptionBinding, subscriptionUnavailableNotice } from '../src/run/execute/subscription-binding.js'
 import type { ExecutionDependencies, RunContext } from '../src/run/execute/types.js'
 
@@ -251,6 +252,19 @@ test('every inference stage refuses a credential generation newer than the run p
     modelConfig: {} as never, organizationId: 'org-1', providerKey: 'subscription/kimi', requestedModel: 'k3',
     routeSource: 'direct', subscription: { subscriptionId: id, ownerUserId: 'user-1', epoch: 7, secretStore: secrets },
   }), /personal subscription changed/)
+})
+
+test('switching to a device before Restart cannot replace the original personal subscription', async () => {
+  const context = baseContext({ localInferenceBindingId: 'new-device', provider: 'local/ollama' })
+  context.run.restartOfRunId = 'original'
+  const deps = depsWith()
+  Object.assign(deps.prisma, { run: { findUnique: async () => ({
+    agentId: context.agent.id, modelSubscriptionId: 'original-plan', modelSubscriptionEpoch: 7,
+    modelFundingVersion: 'original-grant', modelSubscriptionModel: 'glm-4.6', modelContextWindowTokens: 262144,
+  }) } })
+  assert.equal((await resolveRunLocalInferenceBinding(deps, context)).kind, 'not-local')
+  assert.equal(context.run.modelSubscriptionId, 'original-plan')
+  assert.equal((await resolveRunSubscriptionBinding(deps, context)).kind, 'unavailable')
 })
 
 test('continuations and restarts inherit the original funding pins and cannot adopt a replacement grant', async () => {

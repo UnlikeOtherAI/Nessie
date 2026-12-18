@@ -49,6 +49,26 @@ export type RunSubscriptionResolution =
   | { kind: 'subscription'; binding: RunSubscriptionBinding }
   | { kind: 'unavailable'; reason: string; ownerUserId?: string; remedy?: SubscriptionRemedy; replacement?: { binding: AgentModelReplacement; models: SubscriptionModelOption[] } }
 
+// Restarts may carry only the predecessor id. Consult the pin before a
+// mutable agent default can select a local device for this run.
+export const inheritSubscriptionPin = async (deps: ExecutionDependencies, context: RunContext): Promise<void> => {
+  if (context.run.organisationModelPin || context.run.personalInferenceSnapshot
+    || context.run.localInferenceBindingId) {
+    return
+  }
+  const predecessorId = context.run.continuationOfRunId ?? context.run.restartOfRunId
+  if (predecessorId && !context.run.modelSubscriptionId) {
+    const parent = await deps.prisma.run.findUnique({ where: { id: predecessorId },
+      select: { agentId: true, modelSubscriptionId: true, modelSubscriptionEpoch: true,
+        modelFundingVersion: true, modelSubscriptionModel: true, modelContextWindowTokens: true } })
+    if (parent?.agentId === context.agent.id && parent.modelSubscriptionId) Object.assign(context.run, {
+      modelSubscriptionId: parent.modelSubscriptionId, modelSubscriptionEpoch: parent.modelSubscriptionEpoch,
+      modelFundingVersion: parent.modelFundingVersion, modelSubscriptionModel: parent.modelSubscriptionModel,
+      modelContextWindowTokens: parent.modelContextWindowTokens,
+    })
+  }
+}
+
 /**
  * Resolve the run's lane from the agent's persisted selection.
  *
@@ -64,21 +84,11 @@ export const resolveRunSubscriptionBinding = async (
   deps: ExecutionDependencies,
   context: RunContext,
 ): Promise<RunSubscriptionResolution> => {
+  await inheritSubscriptionPin(deps, context)
   const organizationId = context.channel.organizationId
   if (!context.agent.systemManaged && context.agent.visibility === 'team'
     && (context.run.modelSubscriptionId || looksLikeSubscriptionProviderColumn(context.agent.provider))) {
     return { kind: 'unavailable', reason: 'A team agent cannot use a personal subscription' }
-  }
-  const predecessorId = context.run.continuationOfRunId ?? context.run.restartOfRunId
-  if (predecessorId && !context.run.modelSubscriptionId) {
-    const parent = await deps.prisma.run.findUnique({ where: { id: predecessorId },
-      select: { agentId: true, modelSubscriptionId: true, modelSubscriptionEpoch: true,
-        modelFundingVersion: true, modelSubscriptionModel: true, modelContextWindowTokens: true } })
-    if (parent?.agentId === context.agent.id && parent.modelSubscriptionId) Object.assign(context.run, {
-      modelSubscriptionId: parent.modelSubscriptionId, modelSubscriptionEpoch: parent.modelSubscriptionEpoch,
-      modelFundingVersion: parent.modelFundingVersion, modelSubscriptionModel: parent.modelSubscriptionModel,
-      modelContextWindowTokens: parent.modelContextWindowTokens,
-    })
   }
   if (!context.agent.systemManaged && !looksLikeSubscriptionProviderColumn(context.agent.provider)) {
     return context.run.modelSubscriptionId

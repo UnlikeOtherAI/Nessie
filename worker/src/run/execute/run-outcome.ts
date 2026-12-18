@@ -172,6 +172,7 @@ export const handleRunLoopOutcome = async (
       priorGeneration: input.setup.checkpoint?.generation ?? 0,
     })
     const stopped = await completeRunExecution(deps, payload, context, input.planContext, {
+      stopStats: input.loopResult,
       invocations: input.loopResult.invocations,
       iterations: input.loopResult.iterations,
       memories: input.setup.memories,
@@ -203,6 +204,7 @@ export const handleRunLoopOutcome = async (
     })
     if (context.conversationReturn) {
       const stopped = await completeRunExecution(deps, payload, context, input.planContext, {
+        stopStats: input.loopResult,
         invocations: input.loopResult.invocations, iterations: input.loopResult.iterations,
         memories: input.setup.memories, responseText: '', toolCallsUsed: input.loopResult.toolCallsUsed,
         ...(stopPlan.continuation.kind === 'auto' && stopPlan.checkpointId
@@ -212,6 +214,7 @@ export const handleRunLoopOutcome = async (
     }
     if (hadPartialText) {
       await completeRunExecution(deps, payload, context, input.planContext, {
+        stopStats: input.loopResult,
         invocations: input.loopResult.invocations,
         iterations: input.loopResult.iterations,
         memories: input.setup.memories,
@@ -280,6 +283,7 @@ export const handleRunLoopOutcome = async (
     || isMarkedDone(context.oneOnOnePlan, input.reacted, responseText)
 
   const stopped = await completeRunExecution(deps, payload, context, input.planContext, {
+    stopStats: input.loopResult,
     invocations: input.loopResult.invocations,
     iterations: input.loopResult.iterations,
     memories: input.setup.memories,

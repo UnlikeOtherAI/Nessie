@@ -10,6 +10,7 @@ import {
 import { initializeRunTechnicalRoot } from './root-technical-admission.js'
 import { markWorking, workingMessageIdForTrigger } from './working-marker.js'
 import { claimRunJobExecution } from './ticket-question-claim.js'
+import { RunFundingChanged } from './subscription-binding.js'
 import { startExecutorHeartbeat } from './lifecycle.js'
 import { cancelRunAtClaim } from './cancel-stop.js'
 import { steeringRequesterOf } from './run-steering.js'
@@ -60,6 +61,11 @@ export const claimAndStartRunJob = async (
     // never execute it. It never started, so it records no stage timing.
     await cancelRunAtClaim(deps, payload, context)
     return null
+  }
+  if (!claim.claimed && claim.priorStatus === 'pending') {
+    // The row is still pending, but it gained a personal source while
+    // we were resolving funding. Its publisher may never reach the claim.
+    throw new RunFundingChanged('The pending run acquired a different model source.')
   }
   if (!claim.claimed) {
     // Only the winner can decide whether a DeepWater handoff needs recovery.

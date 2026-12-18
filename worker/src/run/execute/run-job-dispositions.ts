@@ -92,8 +92,9 @@ export const settleRunJobError = async (
       stopStats: state.loopResult ?? {
         ...meterSpend(input.invocations, DEFAULT_CACHE_READ_WEIGHT),
         wallclockMs: state.claimedAt ? Math.max(0, Date.now() - state.claimedAt.getTime()) : 0,
-        iterations: input.invocations.filter(call => call.operationType === 'chat').length,
-        toolCallsUsed: 0,
+        iterations: context.loopProgress?.iterations
+          ?? input.invocations.filter(call => call.operationType === 'chat').length,
+        toolCallsUsed: context.loopProgress?.toolCallsUsed ?? 0,
       },
       planContext: state.planContext,
       presence: input.presence,

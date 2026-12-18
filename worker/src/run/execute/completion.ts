@@ -42,6 +42,7 @@ export const completeRunExecution = async (
   context: RunContext,
   planContext: RunPlanContext,
   input: {
+    stopStats?: import('./budget-stop.js').BudgetStopStats
     invocations: InvocationRecord[]
     iterations: number
     memories: RetrievedMemory[]
@@ -329,6 +330,7 @@ export const completeRunExecution = async (
   ).catch(async error => {
     if (!(error instanceof ReturnStopRequested)) throw error
     await finalizeCancelledRun(deps, payload, context, planContext, {
+      ...(input.stopStats ? { stats: input.stopStats } : {}),
       invocations: [], responseText: '', hadPartialText: false, notice: buildCancelStopNotice(false),
     })
     return 'cancelled' as const

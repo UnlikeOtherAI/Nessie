@@ -57,7 +57,9 @@ export const terminalizeUnstartedRun = async (
         contentVisibility: noticeMessage.basis.length > 0 ? 'generic' : 'full', id: noticeMessage.id }
     }
   }
-  await publishTerminalStatus(deps, context, 'failed', context.recoverFromToken !== undefined)
+  // A conversation return owns a durable, keyed stream completion.
+  await publishTerminalStatus(deps, context, 'failed',
+    !context.conversationReturn && context.recoverFromToken !== undefined)
   await finishAgentActivity(deps, context, 'idle', false)
   // The run never claimed the model but still held the (agent,
   // thread) slot: release any pended messages as one batched follow-up.

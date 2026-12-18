@@ -1,4 +1,4 @@
-import { RunFundingChanged } from './subscription-binding.js'
+import { inheritSubscriptionPin, RunFundingChanged } from './subscription-binding.js'
 import { assertBoardResearchLocalOutput, boardResearchLocalReferences, prepareBoardResearchLocalAuthority } from './board-research-local-authority.js'
 import { prepareRunLocalInferenceSource, deferUnavailablePersonalAuthority } from './local-inference-source-authority.js'
 import { publishPersonalInferenceRunSource } from '@nessie/db'
@@ -92,6 +92,9 @@ const resolveLocalInferenceBinding = async (
   // built-in waits for it, so any other agent's binding read still starts at
   // once beside the dispatch's recipient read.
   if (context.agent.systemManaged) await overlayPrivateBuiltInModelChoice(deps, context)
+  if (context.agent.localInferenceBindingId || context.agent.provider === 'executor/chatgpt') {
+    await inheritSubscriptionPin(deps, context)
+  }
   // A changed agent default cannot move an existing subscription run to a device.
   if (context.run.modelSubscriptionId) return { kind: 'not-local' }
   if (context.run.localInferenceBindingId && !context.run.personalInferenceSnapshot
