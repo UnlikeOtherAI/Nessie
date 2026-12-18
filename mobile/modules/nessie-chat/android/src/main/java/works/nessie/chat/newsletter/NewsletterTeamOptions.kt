@@ -13,7 +13,7 @@ internal fun NewsletterTeamOptions(session: PageSession, settings: JSONObject, a
     var choosing by remember { mutableStateOf(false) }
     var space by remember { mutableStateOf(folder.text("spaceId")) }
     NessieSection(title = label("settings.pictures.title")) {
-        val name = folder.text("label").ifEmpty { folder.text("name") }
+        val name = folder.text("path")
         if (name.isNotEmpty()) PageNote(name)
         PageButton(label("settings.pictures.choose")) { choosing = !choosing }
         if (choosing) {

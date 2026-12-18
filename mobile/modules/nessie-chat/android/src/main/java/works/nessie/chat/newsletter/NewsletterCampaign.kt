@@ -89,7 +89,10 @@ internal fun NewsletterCampaign(
         if (detail.value?.text("status") == "required" && status in listOf("paused", "sending")) {
             PageButton(label("resume.action"), actions.busy == null) { confirm = "resume" }
         }
-        if (status == "sent") PageButton(label("actions.resend"), actions.busy == null) { confirm = "resend" }
+        val resend = detail.value?.obj("resendAudience")
+        if (status == "sent" && resend != null && resend.optInt("newPeople") + resend.optInt("unopened") > 0) {
+            PageButton(label("actions.resend"), actions.busy == null) { confirm = "resend" }
+        }
     }
     PageButton(label("actions.duplicate"), actions.busy == null) { confirm = "duplicate" }
     if (draft) PageButton(label("actions.delete"), actions.busy == null) { confirm = "delete" }
@@ -124,9 +127,23 @@ private fun NewsletterCampaignMetrics(
             for (reason in present) NessieValueRow(newsletterCopy(session, "reasons.$reason"), reasons.optInt(reason).toString())
         }
     }
-    val followUp = report?.obj("followUpConversation")?.text("id").orEmpty()
-    if (followUp.isNotEmpty()) PageButton(newsletterCopy(session, "report.openConversation")) {
-        session.open("/comms/conversations/${segment(followUp)}")
+    val followUp = report?.obj("followUpConversation")
+    val channel = segment(followUp?.text("channelId").orEmpty())
+    val thread = segment(followUp?.text("threadId").orEmpty())
+    if (channel.isNotEmpty() && thread.isNotEmpty()) PageButton(newsletterCopy(session, "report.openConversation",
+        "name" to newsletterCopy(session, "setup.followUp.title"))) {
+        session.open("/channels/$channel/threads/$thread")
+    }
+    val hours = report?.rows("firstDay").orEmpty().filter { it.optInt("opens") + it.optInt("clicks") > 0 }
+    if (hours.isNotEmpty()) NessieSection(title = newsletterCopy(session, "report.firstDay")) {
+        val timeFormat = java.text.NumberFormat.getIntegerInstance(session.copy.locale)
+        for (hour in hours) {
+            val heading = timeFormat.format(hour.optInt("hour"))
+            NessieValueRow(heading, listOf(
+                newsletterCopy(session, "table.opened") + " " + hour.optInt("opens"),
+                newsletterCopy(session, "table.clicked") + " " + hour.optInt("clicks"),
+            ).joinToString(" · "))
+        }
     }
     if (data.text("status") != "sent") return
     var showing by remember(path) { mutableStateOf(false) }

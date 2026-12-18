@@ -16,9 +16,10 @@ internal fun OutreachBatch(
 ) {
     fun label(key: String) = outreachCopy(session, key)
     val status = batch.text("status")
-    val sender = rights.endpoints.firstOrNull { it.id == batch.text("endpointId") }
+    val sender = rights.endpoints.firstOrNull { it.id == batch.obj("endpoint").id }
     val writer = rights.admin || sender?.optBoolean("canManage") == true
-    val sendable = writer && sender?.text("status") == "active" &&
+    val canReply = sender?.optBoolean("canReply") == true
+    val sendable = sender != null && canReply && sender.text("status") == "active" &&
         (status != "proposed" || sender.optBoolean("canManage")) &&
         (sender.isNull("whatsAppTemplateSender") || sender.optBoolean("whatsAppTemplateSender"))
     val draft = status in listOf("draft", "proposed")
@@ -33,13 +34,18 @@ internal fun OutreachBatch(
         val scheduled = session.copy.date(batch.text("scheduledFor"))
         NessieValueRow(label("r.setup.when"), scheduled.ifEmpty { label("r.setup.whenNow") })
     }
-    if (writer && draft) {
-        PageButton(label("t.grid.edit"), actions.busy == null) { editing = !editing; review = null }
-        if (editing) OutreachBatchEditor(session, path, batch, rights, actions) {
+    if (batch.text("subject").isNotEmpty()) PageNote(batch.text("subject"))
+    if (batch.text("body").isNotEmpty()) PageNote(batch.text("body"))
+    if (batch.text("templateId").isNotEmpty()) PageButton(label("r.message.template")) {
+        session.open("$outreachHome/templates/${segment(batch.text("templateId"))}")
+    }
+    if ((writer || canReply) && draft) {
+        if (writer) PageButton(label("t.grid.edit"), actions.busy == null) { editing = !editing; review = null }
+        if (editing && writer) OutreachBatchEditor(session, path, batch, rights, actions) {
             editing = false
             actions.refresh()
         }
-        if (sendable && !editing) PageButton(label("r.setup.review"), actions.busy == null) {
+        if (!editing) PageButton(label("r.setup.review"), actions.busy == null) {
             review = null
             actions.submit("review", label("r.batch.notFound")) {
                 require(session.get(path).text("status") in listOf("draft", "proposed"))
@@ -79,15 +85,39 @@ internal fun OutreachBatch(
         }
         val sendLabel = outreachCopy(session, if (preview.text("scheduledFor").isEmpty()) "r.review.confirm"
             else "r.review.confirmScheduled", "count" to count)
-        PageButton(sendLabel, count > 0 && actions.busy == null) { confirmation = "send" }
+        PageButton(sendLabel, sendable && count > 0 && actions.busy == null) { confirmation = "send" }
     }
-    if (writer && status in listOf("draft", "proposed", "approved", "paused", "sending")) {
+    if (batch.optBoolean("cancelRequested")) PageNote(label("r.delivery.stopping"))
+    else if ((writer || canReply) && status in listOf("draft", "proposed", "approved", "paused", "sending")) {
         PageButton(label("r.actions.cancelBatch"), actions.busy == null) { confirmation = "cancel" }
     }
-    if (writer && status == "paused") {
-        PageButton(label("r.delivery.resume"), actions.busy == null) { confirmation = "resume" }
+    if (status == "paused") {
+        val paused = batch.obj("paused")
+        val reason = paused.text("reason")
+        if (reason.isNotEmpty()) PageNote(outreachCopy(session, "r.delivery.paused.$reason",
+            "when" to session.copy.date(paused.text("until"))))
+        if (reason == "senderUnavailable" && sender != null) PageButton(label("r.delivery.openChannel")) {
+            session.open("/comms/accounts/${segment(sender.id)}")
+        }
+        if (sendable && reason in listOf("credits", "authorization")) {
+            PageButton(label("r.delivery.resume"), actions.busy == null) { confirmation = "resume" }
+        }
     }
-    if (!draft) OutreachBatchRecipients(session, path, actions)
+    if (!draft) {
+        val counts = batch.obj("counts")
+        for (state in listOf("sent", "skipped", "unknown", "failed", "replied")) {
+            val count = counts.optInt(state)
+            if (count > 0) PageNote(outreachCopy(session, "r.delivery.tally.$state", "count" to count))
+        }
+        if (counts.optInt("unknown") > 0) PageNote(label("r.delivery.unknownExplained"))
+        OutreachBatchRecipients(session, path, actions)
+    }
+    LaunchedEffect(path, status) {
+        while (status in listOf("approved", "sending")) {
+            delay(if (status == "sending") 4_000 else 15_000)
+            if (actions.busy == null) actions.refresh()
+        }
+    }
     if (confirmation.isNotEmpty()) {
         val action = confirmation
         val button = when (action) {
@@ -124,7 +154,7 @@ internal fun OutreachBatchEditor(
     fun label(key: String) = outreachCopy(session, key)
     val new = batch.id.isEmpty()
     var name by remember(path) { mutableStateOf(batch.text("name")) }
-    var endpoint by remember(path) { mutableStateOf(batch.text("endpointId")) }
+    var endpoint by remember(path) { mutableStateOf(batch.obj("endpoint").id) }
     var list by remember(path) { mutableStateOf(batch.obj("audience").text("listId")
         .ifEmpty { session.uri.getQueryParameter("list").orEmpty() }) }
     var purpose by remember(path) { mutableStateOf(batch.text("purpose").ifEmpty { "marketing" }) }
@@ -215,16 +245,20 @@ internal fun OutreachBatchEditor(
 private fun OutreachBatchRecipients(session: PageSession, path: String, actions: PageActions) {
     fun label(key: String) = outreachCopy(session, key)
     var filter by remember(path) { mutableStateOf("all") }
-    var cursor by remember(path, filter, actions.version) { mutableStateOf("") }
-    var earlier by remember(path, filter, actions.version) { mutableStateOf(emptyList<JSONObject>()) }
-    val read = readPage(listOf(path, filter, cursor), actions.version) {
+    var search by remember(path) { mutableStateOf("") }
+    var query by remember(path) { mutableStateOf("") }
+    var cursor by remember(path, filter, query, actions.version) { mutableStateOf("") }
+    var earlier by remember(path, filter, query, actions.version) { mutableStateOf(emptyList<JSONObject>()) }
+    val read = readPage(listOf(path, filter, cursor, query), actions.version) {
         session.get(clientMarketingQuery("$path/recipients", "state" to filter.takeUnless { it == "all" }.orEmpty(),
-            "cursor" to cursor))
+            "cursor" to cursor, "q" to query))
     }
     ClientMarketingChoice(label("r.recipients.filterLabel"), filter,
         listOf("all", "pending", "sent", "failed", "skipped", "unknown").map {
             it to label("r.recipients.filters.$it")
         }) { filter = it }
+    ClientMarketingField(label("r.recipients.search"), search, { search = it.take(200) })
+    PageButton(label("r.recipients.search")) { query = search.trim() }
     if (read.failed) NessieErrorState(label("r.batch.notFound"), onRetry = actions::refresh)
     val rows = (earlier + read.value?.rows("rows").orEmpty()).distinctBy { it.id }
     if (read.value != null && rows.isEmpty()) NessieEmptyState(label("r.recipients.empty"))

@@ -58,7 +58,7 @@ internal fun ClientsAccountsActivity(session: PageSession, id: String, actions: 
             for (message in messages) {
                 ActivityMessage(session, message)
                 if (root.isEmpty() && message.optInt("replyCount") > 0) {
-                    PageButton(session.copy("Replies")) {
+                    PageButton(session.copy("Reply in thread")) {
                         session.open(clientMarketingQuery("$entry/threads/$thread/replies/${segment(message.id)}",
                             *filters.toTypedArray()))
                     }

@@ -13,7 +13,7 @@ private val outboxViews = listOf("to_review", "scheduled", "with_agent", "sent",
 @Composable
 internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) {
     fun label(key: String) = outreachCopy(session, key)
-    val criteria = listOf("request", "conversationId", "contactId", "lifecycle", "unsent")
+    val criteria = listOf("conversationId", "contactId", "lifecycle", "unsent")
         .map { it to session.uri.getQueryParameter(it).orEmpty() }.filter { it.second.isNotEmpty() }
         .let { values -> if (values.contains("unsent" to "true")) values.filter { it.first != "lifecycle" } else values }
     val views = when {
@@ -24,8 +24,9 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     val defaultView = if (criteria.any { it.first in listOf("unsent", "lifecycle") }) "" else "to_review"
     var view by remember { mutableStateOf(session.uri.getQueryParameter("view")?.takeIf { it in views } ?: defaultView) }
     var mine by remember { mutableStateOf(session.uri.getQueryParameter("mine") == "true") }
+    var request by remember { mutableStateOf(session.uri.getQueryParameter("request").orEmpty()) }
     var delivery by remember { mutableStateOf(session.uri.getQueryParameter("delivery").orEmpty()) }
-    val filters = criteria + listOf("view" to view, "mine" to if (mine) "true" else "",
+    val filters = criteria + listOf("request" to request, "view" to view, "mine" to if (mine) "true" else "",
         "delivery" to if (view == "sent") delivery else "")
     val queuePath = clientMarketingQuery(outboxHome, *filters.toTypedArray())
     if (id.isNotEmpty()) {
@@ -47,12 +48,24 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     val read = readPage(filters to cursor, actions.version) {
         session.get(clientMarketingQuery("$outboxApi/items", *(filters + ("cursor" to cursor)).toTypedArray()))
     }
+    val summary = readPage("outbox-summary" to mine, actions.version) {
+        session.get(clientMarketingQuery("$outboxApi/summary", "mine" to if (mine) "true" else ""))
+    }
     ClientMarketingScreen(session, label("b.title"), label("b.problem.conflict"), actions, read) {
         val data = read.value ?: return@ClientMarketingScreen
         val available = views.map { it to label("b.views.$it") }
         ClientMarketingChoice(label("r.table.status"), view,
             if (defaultView.isEmpty()) listOf("" to label("b.sales.all")) + available else available) { view = it }
         NessieSwitchRow(label("mine"), mine, { mine = it })
+        val requests = (summary.value?.rows("requests").orEmpty().clientMarketingOptions() +
+            data.rows("items").map { it.text("requestId") to it.text("requestTitle") })
+            .filter { it.first.isNotEmpty() && it.second.isNotEmpty() }.distinctBy { it.first }
+        if (requests.isNotEmpty() || request.isNotEmpty()) {
+            val defaults = listOf("" to label("r.recipients.filters.all")) +
+                if (request.isNotEmpty() && requests.none { it.first == request })
+                    listOf(request to label("b.menu.requests")) else emptyList()
+            ClientMarketingChoice(label("b.menu.requests"), request, defaults + requests) { request = it }
+        }
         if (view == "sent") ClientMarketingChoice(label("b.tracking.outcome"), delivery,
             listOf("" to label("r.recipients.filters.all")) +
                 listOf("bounced", "sent", "failed_address", "failed_temporary", "failed_full", "failed_policy",
@@ -97,6 +110,7 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     var draft by remember(path) { mutableStateOf(message) }
     var pending by remember(path) { mutableStateOf<OutboxWrite?>(null) }
     var note by remember(path) { mutableStateOf("") }
+    var every by remember(path) { mutableStateOf(false) }
     var action by remember(path, revision) { mutableStateOf("") }
     var confirmed by remember(path, revision) { mutableStateOf(false) }
     var date by remember(path) { mutableStateOf(Date(System.currentTimeMillis() + 3_600_000)) }
@@ -116,6 +130,12 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
             it.text("provider") == "email" && it.optBoolean("canReply")
         } else emptyList()
     }
+    val requestId = segment(item.text("requestId"))
+    val requestDetails = readPage(path to requestId, actions.version) {
+        if (requestId.isNotEmpty() && !item.isNull("agent")) session.get("$outboxApi/requests/$requestId")
+        else JSONObject()
+    }
+    val others = ((requestDetails.value?.obj("counts")?.optInt("to_review") ?: 0) - 1).coerceAtLeast(0)
     val from = draft.text("senderEndpointId").ifEmpty { item.text("endpointId") }
     val canSend = if (email && !item.isNull("agent")) senders.value.orEmpty().any { it.id == from }
         else item.optBoolean("canSend")
@@ -215,7 +235,7 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
                     val input = clientMarketingBody("expectedRevision" to current.getInt("revision"))
                     if (kind in listOf("send", "schedule")) input.put("message", current.obj("message"))
                     if (kind == "schedule") input.put("sendAt", wireTime(date))
-                    if (kind == "send-back") input.put("note", note.trim()).put("everyWaiting", false)
+                    if (kind == "send-back") input.put("note", note.trim()).put("everyWaiting", every && others > 0)
                     session.post("$path/$kind", input)
                     if (kind in listOf("send", "schedule", "send-back", "skip")) session.open(queuePath)
                 }
@@ -255,6 +275,9 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
         }
         if (action == "send-back") {
             ClientMarketingField(label("b.sendBack.note"), note, { note = it }, true)
+            if (others > 0) NessieSwitchRow(outreachCopy(session,
+                if (others == 1) "b.sendBack.every_one" else "b.sendBack.every_other", "count" to others),
+                every, { every = it })
             PageButton(label("b.sendBack.submit"), idle && note.isNotBlank()) { confirmed = true }
         }
         if (confirmed && action.isNotEmpty()) {
