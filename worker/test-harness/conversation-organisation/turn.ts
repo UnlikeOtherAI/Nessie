@@ -19,6 +19,7 @@ import { createRunToolCatalog } from '../../src/run/tool-catalog-adapter.js'
 import { complete, type Endpoint } from '../agent-communication/model.js'
 import { scenarioMessages } from '../agent-communication/scenario-prompt.js'
 import { id } from '../agent-communication/scenarios/shared.js'
+import type { JudgeInput } from '../agent-communication/types.js'
 import { DIGEST, OTHER_CHAT, SCHEDULE, THIS_CHAT, TOOLS, type OrganisationCase } from './cases.js'
 import type { Call } from './grade.js'
 
@@ -65,7 +66,13 @@ const answer = (catalog: ToolCatalog, entry: OrganisationCase, call: Call): stri
   return `${call.name} was recorded by the evaluation and not run. Treat it as done and answer the person.`
 }
 
-export type TurnResult = { calls: Call[]; text: string; rounds: number; ended: 'answer' | 'round_limit' }
+export type TurnResult = {
+  calls: Call[]
+  workThisTurn: JudgeInput['workThisTurn']
+  text: string
+  rounds: number
+  ended: 'answer' | 'round_limit'
+}
 
 /**
  * Production's gate over this catalogue: every call it admits is authorised
@@ -93,17 +100,20 @@ export const runTurn = async (agent: Endpoint, entry: OrganisationCase): Promise
   const catalog = evaluationCatalog(entry.scenario.offerMove)
   const messages: ProviderMessage[] = scenarioMessages(entry.scenario)
   const calls: Call[] = []
+  const workThisTurn: JudgeInput['workThisTurn'] = []
   const dispatch = evaluationDispatch(catalog, entry, calls)
   let text = ''
   for (let round = 1; round <= MAX_ROUNDS; round += 1) {
     const completion = await complete(agent, { messages, tools: catalog.snapshot().descriptors, stream: true })
     text = completion.outputText
     messages.push({ role: 'assistant', content: completion.outputText, toolCalls: completion.toolCalls })
-    if (completion.toolCalls.length === 0) return { calls, text, rounds: round, ended: 'answer' }
+    if (completion.toolCalls.length === 0) return { calls, workThisTurn, text, rounds: round, ended: 'answer' }
     for (const toolCall of completion.toolCalls) {
       const result = await dispatch.executeTool(toolCall.toolName, toolCall.arguments, toolCall.toolCallId)
+      workThisTurn.push({ tool: toolCall.toolName, arguments: toolCall.arguments,
+        result: result.output, success: result.success })
       messages.push({ role: 'tool', toolCallId: toolCall.toolCallId, content: result.output })
     }
   }
-  return { calls, text, rounds: MAX_ROUNDS, ended: 'round_limit' }
+  return { calls, workThisTurn, text, rounds: MAX_ROUNDS, ended: 'round_limit' }
 }

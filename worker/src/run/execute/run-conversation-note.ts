@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  listConversationSources, loadAgentDirectRoom, triggerReportThreadId,
+  loadRoomSources, loadAgentDirectRoom, triggerReportThreadId,
 } from '@nessie/team-admin/agent-source-conversation'
 
 import { confinedToOwnInput } from './own-input-confinement.js'
@@ -58,6 +58,7 @@ export const conversationPlaceFacts = async (
     readerUserId: string | null
     /** This turn holds `agent_conversation_move` and the tool would admit it. */
     hasMoveTool: boolean
+    ownsTurn: () => Promise<boolean>
     run: { isHandoffTurn: boolean; clientsReply: boolean; confined: boolean }
   },
 ): Promise<{ text: string | null; offerMove: boolean }> => {
@@ -77,10 +78,9 @@ export const conversationPlaceFacts = async (
   const setUpIn = trigger?.targetThreadId && trigger.targetChannelId === context.channel.id
     && trigger.targetThreadId !== context.run.threadId && triggerReportThreadId(trigger) === context.run.threadId
     ? trigger.targetThreadId : null
-  const sources = (await listConversationSources(prisma, {
-    viewer: { organizationId: room.organizationId, teamId: room.teamId, userId: room.personUserId },
-    threadId: context.run.threadId,
-  }))?.filter((source) => source.threadId === context.run.threadId) ?? []
+  const sources = (await loadRoomSources(prisma, room, {
+    organizationId: room.organizationId, teamId: room.teamId, userId: room.personUserId,
+  }, { threadId: context.run.threadId })).filter((source) => source.threadId === context.run.threadId)
   const listed = sources.slice(0, NAMED_SOURCES).map((source): string => {
     if (source.kind === 'project') {
       if (!named || !source.name || !source.projectId) return 'this project\'s tickets'
@@ -89,7 +89,8 @@ export const conversationPlaceFacts = async (
     }
     return named && source.name ? `"${source.name}" (id ${source.id})` : `a ${source.kind} source`
   })
-  const offerMove = personTurn && input.hasMoveTool && listed.length > 0
+  const offerMove = personTurn && input.hasMoveTool && sources.some(source => !source.skipsWhenEmpty)
+    && await input.ownsTurn()
   const more = Math.max(0, sources.length - NAMED_SOURCES)
   return { text: conversationPlaceNote({ setUpIn, listed, more, offerMove }), offerMove }
 }

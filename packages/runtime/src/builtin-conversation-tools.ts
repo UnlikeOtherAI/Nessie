@@ -151,9 +151,10 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         title: { type: 'string', description: 'Optional name for a new conversation.' },
         sources: {
           type: 'array',
+          minItems: 1, maxItems: 50,
           items: { type: 'string' },
-          description: 'Move only these (schedule, trigger or source ids), from any conversation of this chat. '
-            + 'Omit to move everything that reports into `conversation`.',
+          description: 'Omit this field entirely to move all updates. For selected updates, pass one or more '
+            + 'schedule, trigger or source IDs from this chat and omit `conversation`.',
         },
       },
       required: ['to'],

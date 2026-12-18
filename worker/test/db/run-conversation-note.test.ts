@@ -40,7 +40,7 @@ const facts = async (prisma: PrismaClient, seed: SourceSeed, run: { threadId: st
   const { text, offerMove } = await conversationPlaceFacts(prisma, context as never, {
     interactive: input.interactive, requesterUserId: input.requesterUserId,
     readerUserId: input.readerUserId === undefined ? seed.personId : input.readerUserId,
-    hasMoveTool: input.hasMoveTool ?? false,
+    hasMoveTool: input.hasMoveTool ?? false, ownsTurn: async () => true,
     run: { isHandoffTurn: confinement.isHandoffTurn ?? false, clientsReply: confinement.clientsReply ?? false,
       confined: confinement.confined ?? false },
   })
@@ -173,6 +173,12 @@ runDatabaseTest('only the person\'s own turn, holding the tool, is told agent_co
         { ...routine, hasMoveTool: true })).text ?? '', /agent_conversation_move/, 'a routine cannot be asked')
       assert.equal((await facts(prisma, seed, { threadId: seed.secondChatId }, { ...person, hasMoveTool: true })).text,
         null, 'nothing reports into a plain chat, so nothing is offered')
+      await prisma.agentTrigger.update({ where: { id: trigger.id }, data: {
+        config: { cron: '0 9 * * 1', createdByUserId: seed.personId, skipWhenEmpty: true },
+      } })
+      const fixed = await facts(prisma, seed, { threadId: own.id }, { ...person, hasMoveTool: true })
+      assert.match(fixed.text ?? '', /Weekly review/)
+      assert.doesNotMatch(fixed.text ?? '', /agent_conversation_move/)
     })
   })
 
@@ -195,12 +201,27 @@ runDatabaseTest('the move is offered only on a turn its tool would admit', async
       config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
     const message = await prisma.message.create({ data: { threadId: own.id, role: 'user', userId: seed.personId,
       content: 'Hello' } })
-    const note = async (turn: { agentCredentialId?: string; resumedByUserId?: string; replays?: boolean
+    const start = async (kind: string, parent?: string) => {
+      const trigger = await prisma.agentTrigger.create({ data: {
+        agentId: seed.agentId, type: 'manual', enabled: false, status: 'paused',
+      } })
+      const delivery = await prisma.agentTriggerDelivery.create({ data: {
+        triggerId: trigger.id, dedupeKey: randomUUID(), source: 'explicit_human_start', status: 'delivered',
+        deliveredAt: new Date(), payload: { kind, actorId: seed.personId, threadId: own.id,
+          subjectId: parent ?? message.id, organizationId: seed.organizationId, teamId: seed.teamId },
+      } })
+      return prisma.run.create({ data: { threadId: own.id, agentId: seed.agentId, triggerMessageId: message.id,
+        triggerId: trigger.id, triggerDeliveryId: delivery.id, ...(parent ? { restartOfRunId: parent } : {}),
+        status: 'completed' } })
+    }
+    const chat = await start('conversation_message')
+    const restart = await start('run_restart', chat.id)
+    const launch = await start('computer_launch')
+    const note = async (turn: { agentCredentialId?: string; resumedByUserId?: string; replays?: boolean; launch?: boolean
       purpose?: string; otherViewer?: boolean; excluded?: boolean }) => {
       const sink = { add: () => undefined, assembled: () => ({ add: () => undefined }) }
       const result = await runConversationFacts(prisma, { agent: { id: seed.agentId }, channel: { id: seed.dmId },
-        run: { threadId: own.id, triggerId: null, delegationInvocationId: null,
-          ...(turn.replays ? { restartOfRunId: randomUUID() } : {}) }, consumedSources: sink,
+        run: turn.launch ? launch : turn.replays ? restart : chat, consumedSources: sink,
         replyRootMessageId: null } as never, {
         payload: { interactive: true, messageId: message.id,
           ...(turn.resumedByUserId ? { resumedByUserId: turn.resumedByUserId } : {}),
@@ -220,7 +241,7 @@ runDatabaseTest('the move is offered only on a turn its tool would admit', async
     assert.match(await note({ replays: true, resumedByUserId: seed.personId }), /agent_conversation_move/)
     // A connected app's message is the person's: its turn is offered the move as theirs is.
     assert.match(await note({ agentCredentialId: seed.chatId }), /agent_conversation_move/)
-    for (const refused of [{ resumedByUserId: seed.teammateId }, { replays: true },
+    for (const refused of [{ launch: true }, { resumedByUserId: seed.teammateId }, { replays: true },
       { otherViewer: true }, { excluded: true }, { purpose: 'system' }]) {
       const text = await note(refused)
       assert.match(text, /Weekly review/, 'it still hears what reports here')

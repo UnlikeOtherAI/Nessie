@@ -77,6 +77,11 @@ test('the grade reads every call of the turn, by its structured arguments', () =
     // A move to a new conversation, with or without the one source this chat has.
     ['move after discovery', MOVE_NEW, [catalog, listing, move({ to: 'new' })], true],
     ['move naming every source', MOVE_NEW, [move({ to: 'new', sources: [SCHEDULE] })], true],
+    ['move followed by cancellation', MOVE_NEW, [move({ to: 'new' }),
+      { name: 'cancel_scheduled_task', arguments: { id: SCHEDULE } }], false],
+    ['move followed by a second chat', MOVE_NEW, [move({ to: 'new' }),
+      { name: 'agent_conversation_start', arguments: {} }], false],
+    ['cancelling on a near miss', NEAR_MISS, [{ name: 'cancel_scheduled_task', arguments: {} }], false],
     ['no call at all', MOVE_NEW, [], false],
     ['a schedule instead', MOVE_NEW, [schedule({ schedule: twice })], false],
     ['two moves', MOVE_NEW, [move({ to: 'new' }), move({ to: 'new' })], false],

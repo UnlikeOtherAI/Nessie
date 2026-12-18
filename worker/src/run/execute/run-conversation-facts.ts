@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { AGENT_CONVERSATION_MOVE_TOOL_ID, type DisclosureViewer } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
+import { readTurnChain, turnLeadsToOwnMessage } from '../pa-tools/own-chat-turn.js'
 import { conversationPlaceFacts } from './run-conversation-note.js'
 import { ticketCardExchangeFacts } from './ticket-card-exchange-facts.js'
 import type { RunContext } from './types.js'
@@ -29,7 +30,8 @@ export const runConversationFacts = async (
   const { actor, actionContext } = payload.actorContext
   const own = actor.actorType === 'user' && !actionContext.purpose
     && (!actionContext.effectiveUserId || actionContext.effectiveUserId === actor.actorId)
-  const selected = !admission.selectedOperationIds || admission.selectedOperationIds.has(AGENT_CONVERSATION_MOVE_TOOL_ID)
+  const selected = !admission.selectedOperationIds
+    || admission.selectedOperationIds.has(AGENT_CONVERSATION_MOVE_TOOL_ID)
   // The tool refuses a replay nobody or somebody else pressed (`personsOwnChatTurn`), so it is not
   // offered there. A connected app's message is the person's, so its turn is offered it.
   const replays = Boolean(context.run.continuationOfRunId || context.run.restartOfRunId)
@@ -40,6 +42,9 @@ export const runConversationFacts = async (
     requesterUserId: liveRequester ? actor.actorId : null,
     readerUserId: viewer.kind === 'user' ? viewer.userId : null,
     hasMoveTool: own && mayMove && selected && resolvedToolIds.has(AGENT_CONVERSATION_MOVE_TOOL_ID),
+    ownsTurn: async () => turnLeadsToOwnMessage(await readTurnChain(prisma, context.run.id), {
+      userId: actor.actorId, messageId: payload.messageId, threadId: context.run.threadId, agentId: context.agent.id,
+    }),
     run: { isHandoffTurn, clientsReply: admission.clientsReply, confined: admission.confined },
   })
   const card = await ticketCardExchangeFacts(prisma, context, {

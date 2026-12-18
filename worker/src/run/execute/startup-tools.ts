@@ -20,7 +20,5 @@ export const holdStartupTools = (catalog: ToolCatalog, options: { liveRequester:
 
 /** Last in the selection so a full schema budget leaves Move available through the catalogue. */
 export const offerConversationMove = (catalog: ToolCatalog, liveRequester: boolean, offered: boolean): void => {
-  const move = AGENT_CONVERSATION_MOVE_TOOL_ID
-  if (!liveRequester || !offered || !catalog.hasOperation(move) || catalog.isActive(move)) return
-  catalog.execute({ action: 'load', operationIds: [...catalog.snapshot().activeIds, move] })
+  if (liveRequester && offered) catalog.offerIfRoom(AGENT_CONVERSATION_MOVE_TOOL_ID)
 }

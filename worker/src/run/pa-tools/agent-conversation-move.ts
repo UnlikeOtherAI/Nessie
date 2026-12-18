@@ -38,7 +38,7 @@ const BOTH_FROMS = 'Name either the conversation to move everything from (conver
   + '(sources), not both.'
 
 /** Same words for a missing id and one of another chat, person or team. */
-const REFUSALS: Record<ConversationMoveRequestRefusal, string> = {
+export const MOVE_REFUSALS: Record<ConversationMoveRequestRefusal, string> = {
   request_key_reused: 'This message already moved other updates with other arguments; nothing more moved.',
   not_found: 'I can\'t find that conversation or update in this chat. Take ids from agent_conversations_list, '
     + 'list_scheduled_tasks or this chat.',
@@ -141,7 +141,7 @@ export const runAgentConversationMoveTool = async (
     audit: { actorType: 'user', actorId: personId, requestId: context.actorContext.actionContext.requestId,
       agentCredentialId: turn.agentCredentialId, via: 'agent_tool' },
   })
-  if (outcome.kind === 'refused') throw new Error(REFUSALS[outcome.reason])
+  if (outcome.kind === 'refused') throw new Error(MOVE_REFUSALS[outcome.reason])
 
   // A repeat announces too: it carries nothing, and catches up a screen a crash after commit left stale.
   await announceConversationMove(context.realtimeTransport, outcome).catch((error: unknown) => {

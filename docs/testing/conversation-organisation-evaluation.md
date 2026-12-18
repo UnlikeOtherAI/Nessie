@@ -42,9 +42,11 @@ move, a schedule, a cancellation or a new conversation is recorded and
 answered with a stub. Every admitted call of the turn is graded, by its name
 and arguments (`worker/test-harness/conversation-organisation/grade.ts`).
 
-The `move-en-refused` case returns a paused schedule and a failed move. After
-checking the attempted call, the communication judge checks that the reply
-explains that the move failed. An unavailable judge counts as ungraded
+In `move-en-refused`, a schedule changes to post only when its own conversation
+has something new. The move returns the actual refusal for that setting. The
+judge sees the conversation context and every tool result and checks that the
+reply explains that the move failed. Cancelling a schedule or opening an extra
+chat fails the move case regardless of the reply. An unavailable judge counts as ungraded
 (`pass: null`). The judge uses the agent endpoint unless you set
 `AGENT_COMMUNICATION_JUDGE_*` separately.
 

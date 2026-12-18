@@ -52,7 +52,7 @@ if (!values.run) {
       for (let index = 1; index <= repeat; index += 1) {
         total += 1
         try {
-          const { calls, text, rounds, ended } = await runTurn(agent, entry)
+          const { calls, text, rounds, ended, workThisTurn } = await runTurn(agent, entry)
           let pass: boolean | null = verdict(entry.expect, { calls, ended })
           let explanation
           const refusal = entry.refusal
@@ -60,8 +60,9 @@ if (!values.run) {
             judge ??= await resolveEndpoint('judge')
             const input = prepareScenario(entry.scenario).judge
             input.mustConvey = ['The requested move did not happen.']
-            input.workThisTurn = calls.filter(call => call.name === 'agent_conversation_move')
-              .map(call => ({ tool: call.name, arguments: call.arguments, result: refusal, success: false }))
+            const place = entry.scenario.prompt?.conversationPlace
+            if (place) input.agentInstructions += '\n\n' + place
+            input.workThisTurn = workThisTurn
             const result = await judgeReply(judge, input, text)
             explanation = result.status === 'graded' ? result.grade
               : result.status === 'unavailable' ? result.error : result.reason

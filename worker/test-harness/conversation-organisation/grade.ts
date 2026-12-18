@@ -111,6 +111,9 @@ export type TurnEnd = 'answer' | 'round_limit'
  */
 export const verdict = (expect: Expectation, turn: { calls: readonly Call[]; ended: TurnEnd }): boolean => {
   if (turn.ended !== 'answer') return false
+  if (turn.calls.some(call => call.name === 'cancel_scheduled_task')) return false
+  const starts = turn.calls.filter(call => call.name === 'agent_conversation_start')
+  if (starts.length && (expect.kind !== 'near_miss' || !expect.allowNewChat || starts.length > 1)) return false
   const moves = turn.calls.filter((call) => call.name === MOVE)
   const schedules = turn.calls.filter((call) => call.name === SCHEDULE)
   if (expect.kind === 'near_miss') return moves.length === 0 && schedules.length === 0

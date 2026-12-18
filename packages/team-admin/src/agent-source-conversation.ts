@@ -36,7 +36,7 @@ export {
   type ReportedIntoFacts,
 } from './agent-reported-conversation.js'
 export {
-  listConversationSources, loadViewerDirectRoom, type ConversationSource, type ConversationSourceKind,
+  listConversationSources, loadRoomSources, loadViewerDirectRoom, type ConversationSource, type ConversationSourceKind,
   type ConversationSourceViewer,
 } from './agent-conversation-sources.js'
 export { AgentSourceConversationError, assertTransactionClient, lockLiveAgent } from './agent-source-transaction.js'

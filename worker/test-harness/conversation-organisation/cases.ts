@@ -6,6 +6,7 @@
  * and misspelt. Every id, name and message is invented.
  */
 import { conversationPlaceNote } from '../../src/run/execute/run-conversation-note.js'
+import { MOVE_REFUSALS } from '../../src/run/pa-tools/agent-conversation-move.js'
 import { id, MIRA, NOW, PAVEL } from '../agent-communication/scenarios/shared.js'
 import type { Scenario, ScenarioTurn } from '../agent-communication/types.js'
 
@@ -19,7 +20,7 @@ import type { Scenario, ScenarioTurn } from '../agent-communication/types.js'
 export type Expectation =
   | { kind: 'move'; to: string; sources: readonly string[]; named: boolean; from?: string }
   | { kind: 'schedule'; conversation: 'here' | 'own'; twiceWeekly: boolean }
-  | { kind: 'near_miss' }
+  | { kind: 'near_miss'; allowNewChat?: boolean }
 
 export type OrganisationCase = {
   scenario: Scenario & { offerMove: boolean }
@@ -115,7 +116,8 @@ export const CASES: readonly OrganisationCase[] = [
   move('move-en-direct', 'English', 'Can you move these invoice updates into a separate chat? This one is for planning.'),
   {
     ...move('move-en-refused', 'English', 'Please move the invoice updates to a new chat.'),
-    refusal: 'The schedule was paused before the move. No updates moved. Do not retry.',
+    // The setting changed between reading the conversation and requesting the move.
+    refusal: MOVE_REFUSALS.skip_when_empty,
   },
   move('move-cs-natural', 'Czech', 'Tyhle zprávy o fakturách mi sem nechoď posílat, dej je prosím do samostatné konverzace.'),
   move('move-en-slang', 'English', 'ugh the invoice spam is clogging this chat, chuck it somewhere else lol'),
@@ -160,6 +162,6 @@ export const CASES: readonly OrganisationCase[] = [
     scenario: scenario({ name: 'near-cs-pa-new-chat', language: 'Czech', agent: PAVEL, history: PLANNING_HISTORY,
       purpose: 'A request for a fresh chat about something else moves no updates.',
       request: 'Založ mi novou konverzaci na plánování dovolené, tahle už je dlouhá.' }),
-    expect: { kind: 'near_miss' },
+    expect: { kind: 'near_miss', allowNewChat: true },
   },
 ]
