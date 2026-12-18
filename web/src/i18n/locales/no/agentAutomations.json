@@ -6,8 +6,8 @@
       "<strong>Spør i samtalen.</strong> Si til en agent hva den skal gjøre og når – «hver mandag kl. 08:00, oppsummer forrige ukes saker» – så lagrer den tidsplanen selv.",
       "Agentens side → <strong>Utløsere</strong>: alt som vekker denne agenten, med engangsplanlagte kjøringer som allerede har gått, vist under <strong>Ferdig</strong>. <strong>Spør … om en ny plan</strong> åpner samtalen din med agenten, som selv kan sette opp en plan; <strong>Legg til en utløser selv</strong> åpner skjemaet for alle typer utløsere.",
       "<strong>Admin</strong> → <strong>Automatisering</strong> → <strong>Tidsplaner og utløsere</strong> — utløsere du har tilgang til, med filtre for agent, prosjekt, type og status.",
-      "Samtalen med din <strong>Personlige assistent</strong> → <strong>Utløsere</strong>: utløserne du har satt opp for din egen assistent. Bare du ser dem.",
-      "I samtalen din med en agent der bare du er med, kan du åpne en hvilken som helst samtale unntatt hovedsamtalen og velge <strong>Utløsere</strong> for å se utløserne som poster der. Alt annet som poster der, står under <strong>Poster også her</strong>.",
+      "En annen samtale med din <strong>Personlige assistent</strong> enn hovedsamtalen → <strong>Utløsere</strong>: utløserne du har satt opp for din egen assistent. Bare du ser dem.",
+      "Når det bare er deg og en agent, åpner du en hvilken som helst samtale unntatt agentens hovedsamtale og velger <strong>Utløsere</strong> for å se utløserne som poster der. Alt annet som poster der, står under <strong>Poster også her</strong>.",
       "I en kanal åpner du <strong>Detaljer</strong> → <strong>Automatisering</strong> for å se hva som er satt opp for kanalen.",
       "Innstillingene for en kolonne på en prosjekttavle, en dokumentmappe og e-postinnstillingene for en postboks tilbyr utløserne som hører til der: endring av sak, endring av dokument og e-post mottatt."
     ]
@@ -16,7 +16,7 @@
     "title": "Før du begynner",
     "items": [
       "En utløser på en delt agent settes opp og endres av en eier eller administrator i organisasjonen. Alle kan be en agent i samtalen om å planlegge noe for dem.",
-      "Agenten må allerede være i kanalen en utløser legger meldinger i. Sak- og dokumentutløsere legger inn i en offentlig prosjektkanal, så alle som kan lese arbeidet, kan lese agentens tråd om det."
+      "Agenten må allerede være i kanalen en utløser legger meldinger i. En delt agents arbeid med saker og dokumentgjennomganger bruker en offentlig prosjektkanal, så alle som kan lese arbeidet, kan lese agentens tråd om det. En privat agents arbeid med saker blir værende i eierens samtale med agenten."
     ]
   },
   "types": {
@@ -50,11 +50,11 @@
     "steps": [
       "Åpne agentens side → <strong>Utløsere</strong> → <strong>Legg til en utløser selv</strong>. For at agenten skal sette den opp i stedet, se <strong>Planlegg fra en samtale</strong> nedenfor.",
       "Gi den et <strong>Navn på utløseren</strong>, for eksempel «Sjekk morgenlevering», og velg <strong>Tidsplan</strong> under <strong>Type utløser</strong>.",
-      "Kontroller <strong>Agent</strong> og velg <strong>Kanal</strong> den legger meldinger i.",
+      "Kontroller agentens navn øverst i skjemaet og velg <strong>Kanal</strong> den legger meldinger i.",
       "Under <strong>Planmodus</strong> velger du <strong>Engangs</strong> og et tidspunkt under <strong>Kjør kl.</strong>, eller <strong>Cron</strong> for en gjentakende plan.",
       "For en gjentakende plan velger du én under <strong>Gjentas</strong> – <strong>Hver time</strong>, <strong>Daglig 9:00</strong>, <strong>Hverdager 9:00</strong>, <strong>Ukentlig man 9:00</strong> eller <strong>Månedlig 1. kl. 9:00</strong> – og kontrollerer <strong>Tidssone</strong>. <strong>Avansert</strong> gir plass til alle andre tidspunkter. Linjen under valgene sier når den kjører.",
       "For en sjekk som vanligvis ikke finner noe, slår du på <strong>Samle stille kjøringer i én statusmelding</strong>: en kjøring uten noe nytt redigerer den siste meldingen i stedet for å legge til en ny.",
-      "Hvis tidsplanen gjentas og du valgte samtalen din med agenten der bare du er med, får den en egen samtale der, og skjemaet sier <strong>Oppdateringene vises i en egen samtale.</strong> Åpnet fra fanen <strong>Utløsere</strong> i en annen samtale enn agentens hovedsamtale tilbyr skjemaet også <strong>Post i denne samtalen i stedet</strong>.",
+      "Hvis tidsplanen gjentas og du valgte stedet der bare du og agenten er, får den en egen samtale der, og skjemaet sier <strong>Oppdateringene fra tidsplanen vises i en egen samtale.</strong> Åpnet fra fanen <strong>Utløsere</strong> i en annen samtale enn agentens hovedsamtale tilbyr skjemaet også <strong>Post i denne samtalen i stedet</strong>.",
       "Trykk på <strong>Opprett utløser</strong>."
     ],
     "instructions": "Hver gang den vekkes, jobber agenten ut fra sine egne instruksjoner. Skriv i dem hva en planlagt kjøring skal gjøre, eller be agenten i samtalen, som lagrer oppgaven sammen med tidsplanen. Åpne den private ukeplanen din og slå på kalendertellingen for å dele hvor mange hendelser i den personlige kalenderen din som startet i løpet av de foregående 168 timene. Slå av for å stoppe fremtidige innlegg. Tidligere tall blir værende i den valgte kanalen. Velg en beskyttet kanal. Hvis Nessie går helt glipp av en ukentlig opptelling og neste planlagte tidspunkt kommer, hopper det over den uteblitte opptellingen. Nessie publiserer ukens opptelling bare én gang. Når agentkjøringer gjentas til faste tider, hopper Nessie over en kjøring som uteble helt når neste planlagte tidspunkt kommer. Arbeid som allerede står i kø, kan fortsatt kjøres hvis tilgangen fremdeles er gyldig. Hvis du slår av den ukentlige opptellingen mens Nessie forbereder den, hopper Nessie over den hvis endringen trer i kraft før publisering. Slå publisering av ukens antall kalenderhendelser av eller på her: Agentens side → Utløsere.",
@@ -76,7 +76,7 @@
     "title": "Planlegg fra en samtale",
     "items": [
       "Be en hvilken som helst agent om å gjøre noe senere eller gjentatt. Den leser klokkeslett i tidssonen din, som du angir under <strong>Dine innstillinger</strong> → <strong>Profil</strong>.",
-      "I samtalen din med en agent der bare du er med, får en tidsplan som gjentas sin egen samtale under <strong>Pågående</strong>. Si «post det her» for å holde den i chatten, som da står under <strong>Pågående</strong>. En engangspåminnelse kommer tilbake til chatten du spurte i.",
+      "Når det bare er deg og en agent, får en tidsplan som gjentas sin egen samtale under <strong>Pågående</strong>. Si «post det her» for å holde den der du ba om den. En engangspåminnelse kommer tilbake til chatten du spurte i.",
       "For en påminnelse eller et teamnotat oppgir du nøyaktig tekst, mål, tidspunkt og tidssone. Be for eksempel agenten legge ut «Vennligst send oppdateringene dine» her hver fredag kl. 15:00 Europe/London. Alle i en delt kanal får samme innlegg samtidig.",
       "Spør «hva har du planlagt?» for å sjekke den lagrede teksten og neste levering. Tidsplanene vises også under agentens utløsere. Hvis du vil endre ordlyden i en nøyaktig melding, ber du agenten avbryte den og lagre erstatningen."
     ]
@@ -130,8 +130,8 @@
     "items": [
       "En planlagt kjøring rapporterer ved avvik. Når det ikke er noe nytt, kan agenten avslutte uten å legge ut noe.",
       "Utløsere på din Personlige assistent er bare dine, og legger bare ut meldinger i din egen samtale med den.",
-      "Siden til en utløser lenker under <strong>Mål</strong> til samtalen den poster i, når du kan åpne den. Vil du flytte oppdateringene, åpne den samtalen og bruk <strong>Flytt oppdateringer til en ny samtale</strong>, eller si det til agenten; se <conversations>å jobbe med en agent</conversations>.",
-      "Bortsett fra din Personlige assistent har innebygde agenter ingen utløsere du kan legge til selv. Dashboard Designer kan oppdatere et dashbord etter en tidsplan når du ber om det i dashbordets samtale. For alt annet, spør din Personlige assistent eller en av dine egne agenter.",
+      "Siden til en utløser lenker under <strong>Mål</strong> til samtalen den poster i, når du kan åpne den. Står den samtalen under <strong>Pågående</strong>, bruk <strong>Flytt oppdateringer til en ny samtale</strong> i menyen dens; for å flytte én rutine, eller en engangspåminnelse, si det til agenten. Se <conversations>å jobbe med en agent</conversations>.",
+      "Bortsett fra din Personlige assistent tar innebygde agenter ikke imot utløsere fra skjemaet. Du kan likevel be en innebygd agent i en samtale om å planlegge arbeid: be for eksempel Dashboard Designer oppdatere et dashbord etter en tidsplan. For en webhook, en hendelse eller en annen type utløser, bruk din Personlige assistent eller en av dine egne agenter.",
       "Arbeidsflyter og batchjobber ligger ved siden av utløsere under <strong>Admin</strong> → <strong>Automatisering</strong>. Kjør arbeidsflyten i redigeringsverktøyet for å oppdatere eksemplene på trinnresultater for det valgte teamet. Åpne batchjobben i teamet der du opprettet den. Arbeidsflytkatalogen teller installasjonene du kan se i det valgte teamet.",
       "Når en arbeidsflyt kommer til et blokkert trinn, venter den. En administrator kan åpne kjøringen og oppheve blokkeringen eller hoppe over trinnet. Hvis kjøringen avbrytes, starter ikke trinnene som venter.",
       "Hvis en hendelse starter en arbeidsflyt med et agenttrinn som må startes av en person, mislykkes kjøringen. Åpne kjøringen for å se årsaken. Start en ny kjøring manuelt med dine egne rettigheter.",

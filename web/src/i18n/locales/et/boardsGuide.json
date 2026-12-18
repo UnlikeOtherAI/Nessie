@@ -219,7 +219,7 @@
   "startedWork": {
     "title": "Kui agent alustab sinu pileti kallal",
     "text": [
-      "Kui määrad pileti agendile või viid selle veergu, mis alustab agendi tööd, ilmub projekti vestlusse jaotises <strong>Käimasolevad</strong> kaart <strong>Töö on alanud</strong>: sinu enda vestlustes jagatud agendiga või omaniku vestluses privaatse agendi puhul."
+      "Kui määrad pileti agendile või viid selle veergu, mis alustab agendi tööd, ilmub jaotises <strong>Käimasolevad</strong> olevasse projekti vestlusse kaart <strong>Töö on alanud</strong>: sinu enda vestlustes jagatud agendiga või omaniku vestluses privaatse agendi puhul."
     ],
     "items": [
       "Kaardil on pilet, töö olek ja <strong>Ava töölõim</strong>, kuhu agent postitab oma edusammud. Pileti avamiseks vali pilet.",

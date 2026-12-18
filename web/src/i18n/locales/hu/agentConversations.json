@@ -17,7 +17,7 @@
       "A mobilalkalmazás alsó navigációs sávján koppintson a <strong>Továbbiak</strong> gombra. A pluszjel gombja a menü bezárásáig rejtve marad.",
       "A bal oldali menüben a <strong>Személyi asszisztens</strong> az Ön saját asszisztensének beszélgetése. Kérje meg az asszisztensét, hogy keressen meg valakit a csapat aktuális taglistáján.",
       "Minden ügynök, akivel beszélget, a neve alatt tartja a beszélgetéseit a menüben. Az <strong>Új beszélgetés</strong> újat indít.",
-      "Az ügynökkel folytatott saját beszélgetéseid listájában a <strong>Folyamatban</strong> a <strong>Csevegések</strong> fölött van. Itt vannak azok a beszélgetések, amelyekbe a rutinok és a jegyeken végzett munka ír.",
+      "Az ügynökkel folytatott saját beszélgetéseid listájában a <strong>Folyamatban</strong> a <strong>Csevegések</strong> fölött van. Itt vannak azok a beszélgetések, amelyekbe a rutinok és a jegyeken végzett munka ír. Az ügynök főbeszélgetése az, amelyik az ügynök nevét viseli.",
       "Egy ügynök oldalán: <strong>Beszélgetés megnyitása</strong>.",
       "Egy csatornában írja be a <strong>@</strong> jelet, majd az ügynök nevét.",
       "Az ügynök felhívásához nyissa meg a vele folytatott beszélgetést a kiválasztott csapatban, és nyomja meg a hívás gombot. A leirat mentéséhez jogosultság szükséges ahhoz, hogy üzenetet küldjön ebbe a beszélgetésbe.",
@@ -107,16 +107,16 @@
   },
   "ongoing": {
     "title": "Frissítések, amelyek újra és újra jönnek",
-    "intro": "Ha csak te és egy ügynök vagytok a beszélgetésben, minden, ami magától újra és újra jelentkezik, saját beszélgetést kap a <strong>Folyamatban</strong> alatt. A frissítései együtt maradnak, a csevegéseid pedig szabadok maradnak a kérdéseidnek.",
+    "intro": "Ha csak te és egy ügynök vagytok, minden, ami magától újra és újra jelentkezik, saját beszélgetést kap a <strong>Folyamatban</strong> alatt. A frissítései együtt maradnak, a csevegéseid pedig szabadok maradnak a kérdéseidnek.",
     "items": [
       "A rutin a beállításakor kapja meg a beszélgetését: ismétlődő ütemezés, időköz, esemény, webhook vagy e-mail trigger, amely neked ír. Minden frissítés, amelyet közzétesz, oda kerül.",
-      "Néhány rutin úgy működik tovább, mint eddig: a <strong>Nem megbízható bemenet</strong> módra állított webhook, az az esemény, amely minden megjegyzéshez, jegyhez vagy más tárgyhoz külön szálat nyit, és az az ütemezés, amely csak akkor ír, ha a beszélgetésében van valami új.",
+      "Néhány rutin úgy működik tovább, mint eddig: a <strong>Nem megbízható bemenet</strong> módra állított webhook, az az esemény, amely minden bejegyzéshez, jegyhez vagy más tárgyhoz külön szálat nyit, és az az ütemezés, amely csak akkor ír, ha a beszélgetésében van valami új.",
       "A beszélgetés akkor jelenik meg az <strong>Folyamatban</strong> alatt, amikor a rutin először mond valamit. Egy futás, amely nem tesz közzé semmit, nem adja hozzá és nem viszi feljebb.",
       "A <strong>Folyamatban</strong> az öt legutóbb aktív beszélgetést mutatja, mindegyiket azzal a jellel, ami oda ír, és szem előtt tartja azt, amelyik meg van nyitva. A <strong>Továbbiak</strong> a régebbieket mutatja.",
       "Ha a rutint te állítod be, a beszélgetés a nevét viseli. Különben, az e-mail triggereknél is, a frissítések fajtájáról kap nevet, például <strong>Ütemezett frissítések</strong>. Átnevezheted.",
-      "Mondd, hogy „ide írd”, ha azt szeretnéd, hogy egy rutin abban a csevegésben maradjon, ahol kérted. Az a csevegés ekkor a <strong>Folyamatban</strong> alatt jelenik meg. Az egyszeri emlékeztető abba a csevegésbe tér vissza, ahol kérted.",
+      "Mondd, hogy „ide írd”, ha azt szeretnéd, hogy egy rutin abban a csevegésben maradjon, ahol kérted; az a csevegés ekkor a <strong>Folyamatban</strong> alatt jelenik meg. Ha az ügynök főbeszélgetésében kéred, a rutin ott marad. Az egyszeri emlékeztető abba a csevegésbe tér vissza, ahol kérted.",
       "A munkafolyamatok, a követett CRM-rekordok és a hírlevél-feliratkozókról szóló értesítések ugyanígy működnek: munkafolyamatonként egy beszélgetés, egy az összes követett rekordnak és egy a hírlevél-feliratkozóknak.",
-      "Nyisd meg az ügynökkel folytatott bármelyik beszélgetést a főbeszélgetésén kívül, és válaszd a <strong>Triggerek</strong> lapot, hogy lásd, mi ír oda. A Személyi asszisztensedben módosíthatod a saját triggereidet. Más ügynököknél, ha nem vagy tulajdonos vagy adminisztrátor, a magad beállította triggereket olvashatod, de nem módosíthatod. Minden más, ami oda ír, az <strong>Ide is ír</strong> alatt szerepel, csak a fajtájával, ha nem olvashatod.",
+      "Nyisd meg az ügynökkel folytatott bármelyik beszélgetést a főbeszélgetésén kívül, és válaszd a <strong>Triggerek</strong> lapot, hogy lásd, mi ír oda. A magad beállította triggereket olvashatod; ezen a lapon csak a szervezet tulajdonosa vagy adminisztrátora módosíthatja őket. Ha a saját triggereid közül egyet módosítanál vagy leállítanál, kérd meg az ügynököt. Minden más, ami oda ír, az <strong>Ide is ír</strong> alatt szerepel, csak a fajtájával, ha nem olvashatod.",
       "A telefonos alkalmazásokban ezek a beszélgetések a csevegéseiddel együtt jelennek meg, a legújabb elöl, a <strong>Triggerek</strong> lap pedig csak tulajdonosoknak és adminisztrátoroknak szól."
     ]
   },
@@ -142,7 +142,7 @@
       "A kártya privát ügynöknél a tulajdonoshoz kerül, megosztott ügynöknél ahhoz, aki a munkát elindította, ha meg tudja nyitni a projektet. Az a munka, amelyet egy megosztott ügynök magától vesz fel, nem kap kártyát: a projekt csatornáján és a jegyen marad.",
       "A kártya alatt az ügynök jelzi, ha kérdést tett fel a jegyen, ha a munka elakadt, amíg egy ember meg nem nézi, és ha a munka befejeződik vagy leáll. A lépései a jegy munkaszálában maradnak.",
       "A válaszhoz írj egy üzenetet a kártya alá. Ha a jegyen végzett munkának szól, az ügynök szó szerint átadja a jegy munkaszálába, ahol azok olvassák, akik a szálat meg tudják nyitni. A mellékletek nem kerülnek át: a fájlokat a jegyhez add hozzá.",
-      "Ehhez szerkesztési jogra van szükséged a jegy tábláján. Ha több üzenetet írtál, az ügynök megkérdezi, melyiket adja tovább. Ha a munka véget ért, vagy az ügynök nem tudja átadni a válaszodat, írd meg a jegyen. Egy MCP-n keresztül csatlakoztatott program, amely a nevedben ír, nem adhat tovább választ.",
+      "Ehhez szerkesztési jogra van szükséged a jegy tábláján. Ha több üzenetet küldtél, az ügynök megkérhet, hogy a választ ismételd meg egyetlen üzenetben, vagy írd meg a jegyen. Ha a munka véget ért, vagy az ügynök nem tudja átadni a válaszodat, írd meg a jegyen. Egy MCP-n keresztül csatlakoztatott program, amely a nevedben ír, nem adhat tovább választ.",
       "Hogy egy jegy hírei ne érkezzenek többé a beszélgetésedbe, töröld a kártyáját a webalkalmazásban. Maga a munka folytatódik.",
       "Ha egy jegy olyan projektbe kerül, amelyet nem tudsz megnyitni, a címe többé nem látszik. Csak a munka vége kerül ki, egy másik projektbe került jegyként.",
       "A projekt beszélgetésének van egy <strong>Jegyek</strong> lapja az ügynök abban a projektben végzett munkájával. A webalkalmazásban érhető el; a telefonos alkalmazásokban még nincs.",
@@ -154,7 +154,7 @@
     "items": [
       "Csak az ügynökkel folytatott, egyetlen személyt tartalmazó beszélgetések rendeződnek így. A csatornák és a csoportos beszélgetések úgy működnek, mint eddig.",
       "A már közzétett üzenetek a helyükön maradnak.",
-      "Az a rutin, amely már az egyik csevegésedbe ír, továbbra is oda ír, amíg át nem helyezed. Az a csevegés mostantól a <strong>Folyamatban</strong> alatt szerepel.",
+      "Az a rutin, amely már az egyik csevegésedbe ír, továbbra is oda ír, amíg át nem helyezed. Az a csevegés mostantól a <strong>Folyamatban</strong> alatt szerepel, hacsak nem az ügynök főbeszélgetése.",
       "Az az ismétlődő rutin, amely korábban az ügynök főbeszélgetésébe írt, mostantól saját beszélgetésbe ír a <strong>Folyamatban</strong> alatt. Ami már megjelent, ott marad, ahol volt.",
       "Az a jegymunka, amelynek már van <strong>Munka elindult</strong> kártyája, továbbra is e kártya alá küldi a híreit."
     ]

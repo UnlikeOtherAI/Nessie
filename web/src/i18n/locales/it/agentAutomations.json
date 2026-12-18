@@ -4,9 +4,9 @@
     "title": "Dove trovarlo",
     "items": [
       "<strong>Chiedilo nella conversazione.</strong> Di’ a un agente cosa fare e quando — «ogni lunedì alle 8:00, riassumi i ticket della settimana scorsa» — e sarà lui a salvare la pianificazione.",
-      "La pagina di un agente → <strong>Trigger</strong>: tutto ciò che sveglia questo agente, con le pianificazioni una tantum già eseguite elencate sotto <strong>Completate</strong>. <strong>Chiedi … una nuova pianificazione</strong> apre la conversazione con l’agente, che può impostare da solo una pianificazione; <strong>Aggiungi un trigger manualmente</strong> apre il modulo per qualsiasi tipo di trigger.",
+      "La pagina di un agente → <strong>Trigger</strong>: tutto ciò che sveglia questo agente, con le pianificazioni una tantum già eseguite elencate sotto <strong>Completate</strong>. <strong>Chiedi a … una nuova pianificazione</strong> apre la conversazione con l’agente, che può impostare da solo una pianificazione; <strong>Aggiungi un trigger manualmente</strong> apre il modulo per qualsiasi tipo di trigger.",
       "<strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Pianificazioni e trigger</strong> — i trigger a cui hai accesso, con filtri per agente, progetto, tipo e stato.",
-      "La tua conversazione con il tuo <strong>Assistente personale</strong> → <strong>Trigger</strong>: i trigger che hai impostato per il tuo assistente. Li vedi solo tu.",
+      "Una conversazione con il tuo <strong>Assistente personale</strong> diversa da quella principale → <strong>Trigger</strong>: i trigger che hai impostato per il tuo assistente. Li vedi solo tu.",
       "Quando ci siete solo tu e un agente, apri una qualsiasi conversazione diversa dalla sua conversazione principale e scegli <strong>Trigger</strong> per vedere i trigger che vi pubblicano. Tutto il resto che vi pubblica è elencato in <strong>Pubblica anche qui</strong>.",
       "In un canale, apri <strong>Dettagli</strong> → <strong>Automazioni</strong> per vedere cosa è configurato per quel canale.",
       "Le impostazioni di colonna di una bacheca di progetto, una cartella di documenti e le impostazioni email di una casella offrono i trigger che appartengono a quel punto: modifica del ticket, modifica del documento ed email ricevuta."
@@ -16,7 +16,7 @@
     "title": "Prima di iniziare",
     "items": [
       "Un trigger su un agente condiviso viene impostato e modificato da un proprietario o amministratore dell’organizzazione. Chiunque può chiedere a un agente, in conversazione, di pianificare qualcosa per lui.",
-      "L’agente deve già essere nel canale su cui pubblica il trigger. I trigger di ticket e documenti pubblicano in un canale di progetto pubblico, quindi chiunque possa leggere il lavoro può leggere la discussione dell’agente su di esso."
+      "L’agente deve già essere nel canale su cui pubblica il trigger. Il lavoro sui ticket e le revisioni dei documenti di un agente condiviso usano un canale di progetto pubblico, quindi chiunque possa leggere il lavoro può leggere la discussione dell’agente su di esso. Il lavoro sui ticket di un agente privato resta nella conversazione del suo proprietario con lui."
     ]
   },
   "types": {
@@ -50,11 +50,11 @@
     "steps": [
       "Apri la pagina dell’agente → <strong>Trigger</strong> → <strong>Aggiungi un trigger manualmente</strong>. Per farlo impostare all’agente, vedi più sotto <strong>Pianificare da una conversazione</strong>.",
       "Dagli un <strong>Nome del trigger</strong>, per esempio «Controllo consegne del mattino», e in <strong>Tipo di trigger</strong> scegli <strong>Pianificazione</strong>.",
-      "Verifica l’<strong>Agente</strong> e scegli il <strong>Canale</strong> su cui pubblica.",
+      "Verifica il nome dell’agente in cima al modulo e scegli il <strong>Canale</strong> su cui pubblica.",
       "In <strong>Modalità di pianificazione</strong>, scegli <strong>Una sola volta</strong> e un orario in <strong>Esegui alle</strong>, oppure <strong>Cron</strong> per una ripetizione.",
       "Per una ripetizione, scegline una in <strong>Ripetizioni</strong> — <strong>Ogni ora</strong>, <strong>Ogni giorno alle 9:00</strong>, <strong>Nei giorni feriali alle 9:00</strong>, <strong>Ogni lunedì alle 9:00</strong> o <strong>Il 1° del mese alle 9:00</strong> — e controlla il <strong>Fuso orario</strong>. <strong>Avanzate</strong> accetta qualsiasi altra temporizzazione. La riga sotto le scelte indica quando viene eseguito.",
       "Per un controllo che di solito non trova nulla, attiva <strong>Raggruppa le esecuzioni silenziose in un messaggio di stato</strong>: un’esecuzione senza novità modifica l’ultimo messaggio invece di aggiungerne uno.",
-      "Se la pianificazione si ripete e hai scelto la tua conversazione individuale con l’agente, lì riceve una conversazione dedicata, e il modulo dice <strong>I suoi aggiornamenti appariranno in una conversazione dedicata.</strong> Se apri il modulo dalla scheda <strong>Trigger</strong> di una conversazione diversa da quella principale dell’agente, offre anche <strong>Pubblica invece in questa conversazione</strong>.",
+      "Se la pianificazione si ripete e hai scelto il canale in cui ci siete solo tu e l’agente, lì riceve una conversazione dedicata, e il modulo dice <strong>I suoi aggiornamenti appariranno in una conversazione dedicata.</strong> Se apri il modulo dalla scheda <strong>Trigger</strong> di una conversazione diversa da quella principale dell’agente, offre anche <strong>Pubblica invece in questa conversazione</strong>.",
       "Premi <strong>Crea trigger</strong>."
     ],
     "instructions": "Ogni volta che si risveglia, l’agente lavora secondo le proprie istruzioni. Scrivi in esse cosa deve fare un’esecuzione pianificata, oppure chiedilo all’agente in conversazione, che salva il compito insieme alla pianificazione. Apri la pianificazione settimanale privata e attiva il conteggio per pubblicare il numero di eventi del tuo calendario personale iniziati nelle 168 ore precedenti. Disattivandolo interrompi le pubblicazioni future. I conteggi precedenti restano nel canale selezionato. Scegli un canale protetto. Se Nessie perde del tutto un conteggio settimanale e arriva l’orario pianificato successivo, salta quel conteggio. Nessie pubblica il conteggio di ogni settimana una sola volta. Quando un agente viene eseguito a orari fissi, Nessie salta le esecuzioni mancate del tutto appena arriva l’orario successivo. Il lavoro già in coda può ancora essere eseguito se l’accesso rimane consentito. Se disattivi il conteggio settimanale mentre Nessie lo sta preparando, Nessie lo salta se la modifica ha effetto prima della pubblicazione. Per attivare o disattivare la pubblicazione del conteggio settimanale degli eventi del calendario, apri: La pagina di un agente → Trigger.",
@@ -76,7 +76,7 @@
     "title": "Pianificare da una conversazione",
     "items": [
       "Chiedi a qualsiasi agente di fare qualcosa più tardi o a ripetizione. Legge gli orari nel tuo fuso orario, impostato in <strong>Le tue impostazioni</strong> → <strong>Profilo</strong>.",
-      "Quando ci siete solo tu e un agente, una pianificazione che si ripete riceve una conversazione dedicata, elencata in <strong>In corso</strong>. Di’ «pubblicalo qui» per tenerla nella chat, che compare poi in <strong>In corso</strong>. Un promemoria singolo torna nella chat in cui l’hai chiesto.",
+      "Quando ci siete solo tu e un agente, una pianificazione che si ripete riceve una conversazione dedicata, elencata in <strong>In corso</strong>. Di’ «pubblicalo qui» per tenerla dove l’hai chiesta. Un promemoria singolo torna nella chat in cui l’hai chiesto.",
       "Per un promemoria o una nota del team, fornisci il testo esatto, la destinazione, l'ora e il fuso orario. Ad esempio, chiedi di pubblicare “Please send your updates” qui ogni venerdì alle 15:00 Europe/London. Tutti in un canale condiviso ricevono lo stesso post nello stesso momento.",
       "Chiedi “what have you scheduled?” per verificare il testo salvato e la prossima consegna. Le pianificazioni compaiono anche sotto i trigger dell'agente. Per cambiare la formulazione di un messaggio esatto, chiedi all'agente di annullarlo e salvare la sostituzione."
     ]
@@ -87,7 +87,7 @@
       "<strong>Esegui ora</strong> lo avvia subito. Premi il nome del trigger per aprirne la pagina, dove l’esecuzione compare in <strong>Consegne recenti</strong>.",
       "<strong>Pausa</strong> lo ferma finché non premi <strong>Riprendi</strong>. <strong>Modifica</strong> ne cambia i dati. Se metti in pausa un trigger dei documenti, le revisioni in coda non partono. Quando una pianificazione raggiunge la scadenza prevista, l’ultima esecuzione programmata può ancora avere luogo.",
       "Una pianificazione impostata per una sola esecuzione passa in <strong>Completate</strong> quando il suo orario è trascorso: una riga con quando è stata eseguita e come si è conclusa. Premi la riga per aprirla. Per eseguirla di nuovo, premi <strong>Modifica</strong> nella sua pagina e assegnale un nuovo orario; tornerà tra le pianificazioni attive.",
-      "Nella scheda <strong>Trigger</strong> di un agente vengono sempre mostrati tutti i trigger attivi, sopra quelli completati. L’elenco delle completate è suddiviso in pagine; cambia pagina in fondo. In <strong>Automazioni</strong>, usa <strong>Completate</strong> per filtrare le pianificazioni completate a cui hai accesso.",
+      "Nella scheda <strong>Trigger</strong> di un agente vengono sempre mostrati tutti i trigger attivi, sopra quelli completati. L’elenco delle completate è suddiviso in pagine; cambia pagina in fondo. In <strong>Automazioni</strong>, usa <strong>Completati</strong> per filtrare le pianificazioni completate a cui hai accesso.",
       "Eliminare un trigger per i ticket interrompe l’automazione e conserva la cronologia del lavoro. <strong>Metti in pausa</strong> gli altri trigger con una cronologia delle consegne. Dopo aver riattivato il trigger, apri un ticket già assegnato e seleziona <strong>Esegui ora</strong> accanto al trigger. Le assegnazioni durante la pausa non avviano il lavoro automaticamente.",
       "Quando una pianificazione si ferma da sola, la sua pagina spiega il motivo e cosa fare. <strong>Autorizza di nuovo</strong> la riavvia, una volta risolta la causa."
     ]
@@ -117,9 +117,9 @@
   "words": {
     "title": "Il significato dei termini",
     "items": [
-      "<strong>Attivo</strong> — verrà eseguito alla sua prossima ora o al prossimo evento.",
-      "<strong>Disattivato</strong> — qualcuno l’ha messo in pausa, oppure una pianificazione ripetuta ha superato l’orario di <strong>Interrompi dopo</strong>.",
-      "<strong>Completato</strong> — era impostato per essere eseguito una volta e quell’orario è passato. Non verrà eseguito di nuovo, a meno che tu non gli assegni un nuovo orario.",
+      "<strong>Attivi</strong> — verrà eseguito alla sua prossima ora o al prossimo evento.",
+      "<strong>Disattivati</strong> — qualcuno l’ha messo in pausa, oppure una pianificazione ripetuta ha superato l’orario di <strong>Interrompi dopo</strong>.",
+      "<strong>Completati</strong> — era impostato per essere eseguito una volta e quell’orario è passato. Non verrà eseguito di nuovo, a meno che tu non gli assegni un nuovo orario.",
       "<strong>Errore</strong> — ha smesso di essere eseguito; la pagina spiega perché.",
       "<strong>Richiede attenzione</strong> — Non è stato possibile verificare l’autorizzazione del trigger. Aprilo per autorizzarlo di nuovo.",
       "<strong>In esecuzione</strong>, <strong>Riuscita</strong>, <strong>Non riuscita</strong>, <strong>Annullata</strong> — cosa sta facendo l’ultima esecuzione, o come si è conclusa."
@@ -130,8 +130,8 @@
     "items": [
       "Un’esecuzione pianificata riferisce solo le eccezioni. Quando non c’è nulla di nuovo, l’agente può concludere senza pubblicare nulla.",
       "I trigger del tuo Assistente personale sono solo tuoi e pubblicano soltanto nella tua conversazione con lui.",
-      "La pagina di un trigger collega in <strong>Destinazione</strong> la conversazione in cui pubblica, se puoi aprirla. Per spostarne gli aggiornamenti, apri quella conversazione e usa <strong>Sposta gli aggiornamenti in una nuova conversazione</strong>, oppure dillo all’agente; vedi <conversations>lavorare con un agente</conversations>.",
-      "A parte il tuo Assistente personale, gli agenti integrati non hanno trigger che puoi aggiungere tu. Il Progettista di dashboard può aggiornare una dashboard secondo una pianificazione se glielo chiedi nella conversazione di quella dashboard. Per tutto il resto, chiedi al tuo Assistente personale o a uno dei tuoi agenti.",
+      "La pagina di un trigger collega in <strong>Destinazione</strong> la conversazione in cui pubblica, se puoi aprirla. Se quella conversazione è elencata in <strong>In corso</strong>, usa <strong>Sposta gli aggiornamenti in una nuova conversazione</strong> nel suo menu; per spostare una sola routine, o un promemoria singolo, dillo all’agente. Vedi <conversations>lavorare con un agente</conversations>.",
+      "A parte il tuo Assistente personale, gli agenti integrati non accettano trigger dal modulo. Puoi comunque chiedere a un agente integrato, in conversazione, di pianificare del lavoro: per esempio, chiedi al Progettista di dashboard di aggiornare una dashboard secondo una pianificazione. Per un webhook, un evento o un altro tipo di trigger, usa il tuo Assistente personale o uno dei tuoi agenti.",
       "Flussi di lavoro e processi batch si trovano accanto ai trigger in <strong>Admin</strong> → <strong>Automazioni</strong>. Esegui il flusso di lavoro nell’editor per aggiornare gli esempi dei risultati dei passaggi per il team selezionato. Apri il processo batch nel team in cui lo hai creato. Il catalogo dei flussi di lavoro conta le installazioni che puoi vedere nel team selezionato.",
       "Quando arriva a un passaggio bloccato, il flusso di lavoro resta in attesa. Un amministratore può aprire l’esecuzione e sbloccare o saltare il passaggio. Se si annulla l’esecuzione, i passaggi in attesa non vengono avviati.",
       "Se un evento avvia un flusso di lavoro con un passaggio dell’agente che deve essere avviato da una persona, l’esecuzione non riesce. Aprila per conoscerne il motivo. Avvia manualmente una nuova esecuzione con le tue autorizzazioni.",
@@ -157,7 +157,7 @@
     "steps": [
       "Apri la pagina del ricercatore → <strong>Informazioni</strong> e seleziona il proprio modello locale ammesso. Usa due agenti distinti, di proprietà di una persona e visibili al team selezionato, entrambi nel canale pubblico di progetto della bacheca.",
       "Nella scheda <strong>Trigger</strong> del coordinatore, scegli <strong>Aggiungi un trigger manualmente → Modifica ticket</strong> e crea una regola che prenda in carico la colonna <strong>Revisione</strong> della bacheca. Mantieni il modello e l’accesso esistenti del coordinatore.",
-      "Nel <strong>Trigger → Aggiungi un trigger manualmente → Modifica ticket</strong> del ricercatore, scegli la stessa bacheca, le sue colonne di presa in carico per la ricerca e <strong>Assegna alla presa in carico</strong>. La colonna Review non deve né avviare né concludere il lavoro del ricercatore.",
+      "Nel <strong>Trigger → Aggiungi un trigger manualmente → Modifica ticket</strong> del ricercatore, scegli la stessa bacheca, le sue colonne di presa in carico per la ricerca e <strong>Assegna alla presa in carico</strong>. La colonna Revisione non deve né avviare né concludere il lavoro del ricercatore.",
       "Attiva la <strong>ricerca aziendale sponsorizzata</strong>. Scegli il coordinatore esatto, la colonna Review, la regola di ricezione e gli strumenti CRM consentiti. Seleziona per la rilettura gli strumenti di sola lettura dichiarati dal fornitore. Si applicano comunque gli accessi esistenti agli strumenti: concedi al ricercatore l’azione <strong>ticket_research_ready</strong> tramite i suoi controlli esistenti <strong>Avanzate → Accesso</strong>. Salva come la persona che sponsorizza questo lavoro.",
       "Assegna al ricercatore una checklist di ricerca duratura e le istruzioni per salvare la ricerca CRM con le fonti e un dossier completo collegato dal ticket e dal CRM. Il coordinatore può ora collocare i ticket delle aziende nelle colonne di presa in carico scelte. Il ricercatore mantiene un’intera azienda finché non consegna esplicitamente le prove salvate; la bacheca fornisce l’azienda successiva."
     ],
@@ -171,6 +171,6 @@
   },
   "failurePause": {
     "title": "Pausa dopo gli errori",
-    "text": "Un trigger pianificato si mette in pausa dopo tre errori consecutivi. Apri Trigger, leggi l’errore e riprendi dopo averlo corretto."
+    "text": "Un trigger pianificato si mette in pausa dopo tre errori consecutivi. Aprilo dal suo avviso, leggi l’errore e scegli Riprendi dopo averlo corretto. Un’esecuzione riuscita o Riprendi azzerano il conteggio."
   }
 }

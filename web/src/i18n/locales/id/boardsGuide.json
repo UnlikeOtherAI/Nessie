@@ -219,7 +219,7 @@
   "startedWork": {
     "title": "Saat agen mulai mengerjakan tiket Anda",
     "text": [
-      "Saat Anda menugaskan tiket kepada agen, atau memindahkannya ke kolom yang memulai pekerjaannya, kartu <strong>Mulai kerja</strong> muncul di percakapan proyek itu pada <strong>Berlangsung</strong>: di percakapan Anda sendiri untuk agen bersama, atau di percakapan pemilik untuk agen pribadi."
+      "Saat Anda menugaskan tiket kepada agen, atau memindahkannya ke kolom yang memulai pekerjaannya, kartu <strong>Mulai kerja</strong> muncul di percakapan proyek itu di bawah <strong>Berlangsung</strong>: di percakapan Anda sendiri untuk agen bersama, atau di percakapan pemilik untuk agen pribadi."
     ],
     "items": [
       "Kartu menampilkan tiket, status pekerjaan, dan <strong>Buka thread kerja</strong>, tempat agen memposting kemajuannya. Pilih tiket untuk membukanya.",

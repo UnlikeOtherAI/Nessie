@@ -17,7 +17,7 @@
       "W aplikacji mobilnej stuknij <strong>Więcej</strong> na dolnym pasku nawigacji. Przycisk plusa pozostaje ukryty, dopóki menu jest otwarte.",
       "<strong>Osobisty asystent</strong> w lewym menu to rozmowa z twoim asystentem. Poproś asystenta, aby wyszukał kogoś na aktualnej liście członków zespołu.",
       "Każdy agent, z którym rozmawiasz, ma swoje rozmowy pod nazwą w menu. <strong>Nowa rozmowa</strong> rozpoczyna kolejną.",
-      "Na Twojej liście rozmów z agentem sekcja <strong>Bieżące</strong> jest nad <strong>Czaty</strong>. Znajdują się w niej rozmowy, do których piszą rutyny i praca nad zgłoszeniami.",
+      "Na Twojej liście rozmów z agentem sekcja <strong>Bieżące</strong> jest nad <strong>Czaty</strong>. Znajdują się w niej rozmowy, do których piszą rutyny i praca nad zgłoszeniami. Główna rozmowa agenta to ta, która nosi jego nazwę.",
       "Na stronie agenta: <strong>Otwórz rozmowę</strong>.",
       "Na kanale wpisz <strong>@</strong> i nazwę agenta.",
       "Aby zadzwonić do agenta, otwórz rozmowę z nim w wybranym zespole i użyj przycisku połączenia. Do zapisania transkrypcji potrzebne jest uprawnienie do publikowania w tej rozmowie.",
@@ -107,16 +107,16 @@
   },
   "ongoing": {
     "title": "Aktualizacje, które wciąż przychodzą",
-    "intro": "Gdy w rozmowie jesteście tylko Ty i agent, wszystko, co samo raz po raz zgłasza wyniki, dostaje własną rozmowę w sekcji <strong>Bieżące</strong>. Aktualizacje zostają razem, a Twoje czaty są wolne na to, o co pytasz.",
+    "intro": "Gdy jesteście tylko Ty i agent, wszystko, co samo raz po raz zgłasza wyniki, dostaje własną rozmowę w sekcji <strong>Bieżące</strong>. Aktualizacje zostają razem, a Twoje czaty są wolne na to, o co pytasz.",
     "items": [
       "Rutyna dostaje swoją rozmowę przy konfiguracji: cykliczny harmonogram, interwał, zdarzenie, webhook albo wyzwalacz poczty, który pisze do Ciebie. Każda aktualizacja, którą publikuje, trafia tam.",
-      "Niektóre rutyny działają po staremu: webhook ustawiony na <strong>Niezaufane dane wejściowe</strong>, zdarzenie, które otwiera wątek dla każdego komentarza, zgłoszenia lub innego tematu, oraz harmonogram, który publikuje tylko wtedy, gdy w jego rozmowie jest coś nowego.",
+      "Niektóre rutyny działają po staremu: webhook ustawiony na <strong>Niezaufane dane wejściowe</strong>, zdarzenie, które otwiera wątek dla każdego posta, zgłoszenia lub innego tematu, oraz harmonogram, który publikuje tylko wtedy, gdy w jego rozmowie jest coś nowego.",
       "Rozmowa pojawia się w sekcji <strong>Bieżące</strong>, gdy rutyna po raz pierwszy coś napisze. Uruchomienie, które nic nie publikuje, nie dodaje jej ani nie przesuwa wyżej.",
       "<strong>Bieżące</strong> pokazuje pięć ostatnio aktywnych rozmów, każdą ze znakiem tego, co do niej pisze, i trzyma w widoku tę, którą masz otwartą. <strong>Pokaż więcej</strong> pokazuje starsze.",
       "Jeśli to Ty ustawiasz rutynę, rozmowa ma jej nazwę. W przeciwnym razie, także przy wyzwalaczach poczty, nazywa się od rodzaju aktualizacji, na przykład <strong>Zaplanowane aktualizacje</strong>. Możesz zmienić jej nazwę.",
-      "Powiedz „publikuj to tutaj”, aby rutyna została w czacie, w którym o nią prosisz. Ten czat jest wtedy na liście <strong>Bieżące</strong>. Jednorazowe przypomnienie wraca do czatu, w którym o nie prosisz.",
+      "Powiedz „publikuj to tutaj”, aby rutyna została w czacie, w którym o nią prosisz; ten czat jest wtedy na liście <strong>Bieżące</strong>. Jeśli poprosisz o to w głównej rozmowie agenta, rutyna zostaje właśnie tam. Jednorazowe przypomnienie wraca do czatu, w którym o nie prosisz.",
       "Przepływy pracy, obserwowane rekordy CRM i powiadomienia o subskrybentach newslettera działają tak samo: jedna rozmowa na każdy przepływ pracy, jedna na wszystkie obserwowane rekordy i jedna na subskrybentów newslettera.",
-      "Otwórz dowolną rozmowę z agentem inną niż jego główna rozmowa i wybierz <strong>Wyzwalacze</strong>, aby zobaczyć, co do niej pisze. W swoim Osobistym asystencie możesz zmieniać własne wyzwalacze. U innych agentów, jeśli nie jesteś właścicielem ani administratorem, możesz czytać wyzwalacze, które ustawiasz, ale nie możesz ich zmieniać. Wszystko inne, co tam pisze, jest w sekcji <strong>Tu także publikuje</strong>, tylko z rodzajem, gdy nie możesz tego czytać.",
+      "Otwórz dowolną rozmowę z agentem inną niż jego główna rozmowa i wybierz <strong>Wyzwalacze</strong>, aby zobaczyć, co do niej pisze. Możesz czytać wyzwalacze, które ustawiasz; zmieniać je na tej karcie może tylko właściciel lub administrator organizacji. Aby zmienić albo zatrzymać któryś ze swoich wyzwalaczy, poproś o to agenta. Wszystko inne, co tam pisze, jest w sekcji <strong>Tu także publikuje</strong>, tylko z rodzajem, gdy nie możesz tego czytać.",
       "W aplikacjach na telefon te rozmowy są na liście razem z czatami, od najnowszej, a karta <strong>Wyzwalacze</strong> jest tylko dla właścicieli i administratorów."
     ]
   },
@@ -142,7 +142,7 @@
       "Karta trafia do właściciela w przypadku prywatnego agenta, a do osoby, która rozpoczęła pracę, w przypadku współdzielonego agenta, o ile może otworzyć projekt. Praca, którą współdzielony agent podejmie sam, nie dostaje karty: zostaje w kanale projektu i w zgłoszeniu.",
       "Pod kartą agent informuje, gdy zadał pytanie w zgłoszeniu, gdy praca utknęła, dopóki nie spojrzy na nią człowiek, oraz gdy praca się kończy lub zatrzymuje. Jej kroki zostają w wątku pracy zgłoszenia.",
       "Aby odpowiedzieć, napisz jedną wiadomość pod kartą. Jeśli jest przeznaczona dla pracy nad zgłoszeniem, agent przekaże ją słowo w słowo do wątku pracy zgłoszenia, gdzie czytają ją osoby, które mogą ten wątek otworzyć. Załączniki nie są przenoszone: dodaj pliki w zgłoszeniu.",
-      "Potrzebujesz uprawnień do edycji tablicy zgłoszenia. Jeśli napiszesz kilka wiadomości, agent zapyta, którą przekazać. Jeśli praca się zakończyła albo agent nie może przekazać odpowiedzi, napisz ją w zgłoszeniu. Program połączony przez MCP, który publikuje w Twoim imieniu, nie może przekazać odpowiedzi.",
+      "Potrzebujesz uprawnień do edycji tablicy zgłoszenia. Jeśli wyślesz kilka wiadomości, agent może poprosić o powtórzenie odpowiedzi w jednej wiadomości albo o wpisanie jej w zgłoszeniu. Jeśli praca się zakończyła albo agent nie może przekazać odpowiedzi, napisz ją w zgłoszeniu. Program połączony przez MCP, który publikuje w Twoim imieniu, nie może przekazać odpowiedzi.",
       "Aby wiadomości o zgłoszeniu przestały trafiać do Twojej rozmowy, usuń jego kartę w aplikacji internetowej. Sama praca toczy się dalej.",
       "Jeśli zgłoszenie trafi do projektu, którego nie możesz otworzyć, jego tytuł przestaje być widoczny. Publikowany jest tylko koniec pracy, jako zgłoszenie przeniesione do innego projektu.",
       "Rozmowa projektu ma kartę <strong>Zgłoszenia</strong> z pracą agenta w tym projekcie. Jest w aplikacji internetowej; aplikacje na telefon jeszcze jej nie mają.",
@@ -154,7 +154,7 @@
     "items": [
       "Tak porządkowane są tylko rozmowy z agentem, w których jest jedna osoba. Kanały i rozmowy grupowe działają jak wcześniej.",
       "Opublikowane już wiadomości zostają tam, gdzie są.",
-      "Rutyna, która już pisze do jednego z Twoich czatów, pisze tam dalej, dopóki jej nie przeniesiesz. Ten czat jest teraz na liście <strong>Bieżące</strong>.",
+      "Rutyna, która już pisze do jednego z Twoich czatów, pisze tam dalej, dopóki jej nie przeniesiesz. Ten czat jest teraz na liście <strong>Bieżące</strong>, chyba że to główna rozmowa agenta.",
       "Powtarzająca się rutyna, która wcześniej pisała do głównej rozmowy agenta, pisze teraz do własnej rozmowy w sekcji <strong>Bieżące</strong>. To, co już opublikowała, zostaje tam, gdzie było.",
       "Praca nad zgłoszeniem, która ma już kartę <strong>Rozpoczęta praca</strong>, nadal publikuje wiadomości pod tą kartą."
     ]

@@ -4,9 +4,9 @@
     "title": "Où le trouver",
     "items": [
       "<strong>Demandez dans la conversation.</strong> Dites à un agent quoi faire et quand — « chaque lundi à 8 h 00, résume les tickets de la semaine dernière » — et il enregistre lui-même la planification.",
-      "La page d’un agent → <strong>Déclencheurs</strong> : tout ce qui réveille cet agent, avec les planifications ponctuelles déjà exécutées listées sous <strong>Terminés</strong>. <strong>Demander … une nouvelle planification</strong> ouvre votre conversation avec l’agent, qui peut configurer une planification lui-même ; <strong>Ajouter un déclencheur vous-même</strong> ouvre le formulaire pour tout type de déclencheur.",
+      "La page d’un agent → <strong>Déclencheurs</strong> : tout ce qui réveille cet agent, avec les planifications ponctuelles déjà exécutées listées sous <strong>Terminées</strong>. <strong>Demander une nouvelle planification à …</strong> ouvre votre conversation avec l’agent, qui peut configurer une planification lui-même ; <strong>Ajouter un déclencheur vous-même</strong> ouvre le formulaire pour tout type de déclencheur.",
       "<strong>Admin</strong> → <strong>Automatisations</strong> → <strong>Planifications et déclencheurs</strong> — les déclencheurs auxquels vous avez accès, avec des filtres par agent, projet, type et statut.",
-      "Votre conversation avec votre <strong>Assistant personnel</strong> → <strong>Déclencheurs</strong> : les déclencheurs que vous avez créés pour votre assistant. Vous seul les voyez.",
+      "Une conversation avec votre <strong>Assistant personnel</strong> autre que sa conversation principale → <strong>Déclencheurs</strong> : les déclencheurs que vous avez créés pour votre propre assistant. Vous seul les voyez.",
       "Quand il n’y a que vous et un agent, ouvrez n’importe quelle conversation autre que sa conversation principale et choisissez <strong>Déclencheurs</strong> pour voir les déclencheurs qui y publient. Tout le reste de ce qui y publie figure sous <strong>Publie aussi ici</strong>.",
       "Dans un canal, ouvrez <strong>Détails</strong> → <strong>Automatisations</strong> pour voir ce qui est configuré pour ce canal.",
       "Les réglages de colonne d’un tableau de projet, un dossier de documents et les réglages e-mail d’une boîte proposent les déclencheurs qui leur correspondent : changement de ticket, changement de document et e-mail reçu."
@@ -16,7 +16,7 @@
     "title": "Avant de commencer",
     "items": [
       "Un déclencheur sur un agent partagé est créé et modifié par un propriétaire ou un administrateur de l’organisation. Toute personne peut demander à un agent, dans la conversation, de planifier quelque chose pour elle.",
-      "L’agent doit déjà se trouver dans le canal où le déclencheur publie. Les déclencheurs de ticket et de document publient dans un canal public du projet : toutes les personnes qui peuvent lire le travail peuvent donc lire le fil de l’agent à ce sujet."
+      "L’agent doit déjà se trouver dans le canal où le déclencheur publie. Le travail sur les tickets et les relectures de documents d’un agent partagé passent par un canal public du projet : toutes les personnes qui peuvent lire le travail peuvent donc lire le fil de l’agent à ce sujet. Le travail sur les tickets d’un agent privé reste dans la conversation de son propriétaire avec lui."
     ]
   },
   "types": {
@@ -50,11 +50,11 @@
     "steps": [
       "Ouvrez la page de l’agent → <strong>Déclencheurs</strong> → <strong>Ajouter un déclencheur vous-même</strong>. Pour que l’agent le configure à votre place, voir <strong>Planifier depuis une conversation</strong> ci-dessous.",
       "Donnez-lui un <strong>Nom du déclencheur</strong>, par exemple « Contrôle de livraison du matin », puis, sous <strong>Type de déclencheur</strong>, choisissez <strong>Planification</strong>.",
-      "Vérifiez l’<strong>Agent</strong> et choisissez le <strong>Canal</strong> dans lequel il publie.",
+      "Vérifiez le nom de l’agent en haut du formulaire et choisissez le <strong>Canal</strong> dans lequel il publie.",
       "Sous <strong>Mode de planification</strong>, choisissez <strong>Une seule fois</strong> et une heure sous <strong>Exécuter le</strong>, ou <strong>Cron</strong> pour une répétition.",
       "Pour une répétition, choisissez une option sous <strong>Répétitions</strong> — <strong>Toutes les heures</strong>, <strong>Chaque jour à 9 h</strong>, <strong>En semaine à 9 h</strong>, <strong>Chaque lundi à 9 h</strong> ou <strong>Le 1er du mois à 9 h</strong> — puis vérifiez le <strong>Fuseau horaire</strong>. <strong>Avancé</strong> permet de définir n’importe quel autre rythme. La ligne sous les choix indique à quel moment il s’exécute.",
       "Pour une vérification qui ne trouve généralement rien, activez <strong>Regrouper les exécutions silencieuses dans un seul message d’état</strong> : une exécution sans nouveauté modifie son dernier message au lieu d’en ajouter un.",
-      "Si la planification se répète et que vous avez choisi votre conversation en tête-à-tête avec l’agent, elle y reçoit sa propre conversation, et le formulaire indique <strong>Ses mises à jour apparaîtront dans une conversation à part.</strong> Ouvert depuis l’onglet <strong>Déclencheurs</strong> d’une conversation autre que la conversation principale de l’agent, le formulaire propose aussi <strong>Publier plutôt dans cette conversation</strong>.",
+      "Si la planification se répète et que vous avez choisi le canal où il n’y a que vous et l’agent, elle y reçoit sa propre conversation, et le formulaire indique <strong>Ses mises à jour apparaîtront dans une conversation à part.</strong> Ouvert depuis l’onglet <strong>Déclencheurs</strong> d’une conversation autre que la conversation principale de l’agent, le formulaire propose aussi <strong>Publier plutôt dans cette conversation</strong>.",
       "Appuyez sur <strong>Créer le déclencheur</strong>."
     ],
     "instructions": "À chaque réveil, l’agent travaille à partir de ses propres instructions. Indiquez-y ce que doit faire une exécution planifiée, ou demandez-le à l’agent dans la conversation, ce qui enregistre la tâche avec sa planification. Ouvrez votre tâche hebdomadaire privée et activez le décompte pour publier le nombre d’événements de votre calendrier personnel qui ont commencé au cours des 168 heures précédentes. La désactivation arrête les publications futures. Les décomptes précédents restent dans le canal choisi. Choisissez un canal protégé. Si Nessie manque entièrement un comptage hebdomadaire et que l’heure prévue suivante arrive, il ignore le comptage manqué. Nessie ne publie le total de chaque semaine qu’une fois. Quand un agent s’exécute à heures fixes, Nessie ignore une exécution entièrement manquée dès que la suivante est due. Le travail déjà placé dans la file d’attente peut encore s’exécuter si l’accès reste autorisé. Si tu désactives le comptage hebdomadaire pendant que Nessie le prépare, Nessie l’ignore si la désactivation prend effet avant la publication. Pour activer ou désactiver la publication du nombre hebdomadaire d’événements de votre calendrier, ouvrez: La page d’un agent → Déclencheurs.",
@@ -76,7 +76,7 @@
     "title": "Planifier depuis une conversation",
     "items": [
       "Demandez à n’importe quel agent de faire quelque chose plus tard ou de façon répétée. Il lit les heures dans votre fuseau horaire, défini dans <strong>Vos paramètres</strong> → <strong>Profil</strong>.",
-      "Quand il n’y a que vous et un agent, une planification récurrente reçoit sa propre conversation, qui figure sous <strong>En cours</strong>. Dites « publie-le ici » pour qu’elle reste dans la discussion, qui figure alors sous <strong>En cours</strong>. Un rappel ponctuel revient dans la discussion où vous l’avez demandé.",
+      "Quand il n’y a que vous et un agent, une planification récurrente reçoit sa propre conversation, qui figure sous <strong>En cours</strong>. Dites « publie-le ici » pour qu’elle reste là où vous l’avez demandée. Un rappel ponctuel revient dans la discussion où vous l’avez demandé.",
       "Pour un rappel ou une note d’équipe, donnez le texte exact, la destination, l’heure et le fuseau horaire. Par exemple, demandez-lui de publier « Please send your updates » ici chaque vendredi à 15:00 Europe/London. Tout le monde dans un canal partagé reçoit le même message au même moment.",
       "Demandez « what have you scheduled? » pour vérifier le texte enregistré et la prochaine livraison. Les planifications apparaissent aussi sous les déclencheurs de l’agent. Pour changer la formulation d’un message exact, demandez à l’agent d’annuler et d’enregistrer le remplacement."
     ]
@@ -86,7 +86,7 @@
     "items": [
       "<strong>Exécuter maintenant</strong> le démarre aussitôt ; appuyez sur le nom du déclencheur pour ouvrir sa page, où l’exécution apparaît sous <strong>Livraisons récentes</strong>.",
       "<strong>Suspendre</strong> l’arrête jusqu’à ce que vous appuyiez sur <strong>Reprendre</strong>. <strong>Modifier</strong> permet de le changer. Si vous mettez en pause un déclencheur de document, les vérifications en attente ne démarrent pas. Lorsqu’une planification arrive à son terme, sa dernière exécution prévue peut encore avoir lieu.",
-      "Une planification à exécution unique passe sous <strong>Terminés</strong> lorsque son heure est passée : une ligne indiquant quand elle s’est exécutée et comment elle s’est terminée. Appuyez sur la ligne pour l’ouvrir. Pour la relancer, appuyez sur <strong>Modifier</strong> sur sa page et donnez-lui une nouvelle heure ; elle reprend sa place parmi les planifications actives.",
+      "Une planification à exécution unique passe sous <strong>Terminées</strong> lorsque son heure est passée : une ligne indiquant quand elle s’est exécutée et comment elle s’est terminée. Appuyez sur la ligne pour l’ouvrir. Pour la relancer, appuyez sur <strong>Modifier</strong> sur sa page et donnez-lui une nouvelle heure ; elle reprend sa place parmi les planifications actives.",
       "Dans l’onglet <strong>Déclencheurs</strong> d’un agent, les déclencheurs actifs sont toujours tous affichés, au-dessus des terminés. La liste des terminés est paginée ; changez de page en bas. Dans <strong>Automatisations</strong>, utilisez le filtre <strong>Terminés</strong> pour afficher les déclencheurs terminés auxquels vous avez accès.",
       "Supprimer un déclencheur de tickets arrête l’automatisation et conserve l’historique du travail. Utilisez <strong>Pause</strong> pour les autres déclencheurs qui ont un historique de livraisons. Après la reprise, ouvrez un ticket déjà attribué et choisissez <strong>Exécuter</strong> à côté du déclencheur. Les attributions faites pendant la pause ne lancent pas le travail automatiquement.",
       "Lorsqu’une planification s’arrête d’elle-même, sa page indique pourquoi et quoi faire. <strong>Réautoriser</strong> la relance une fois la cause corrigée."
@@ -117,9 +117,9 @@
   "words": {
     "title": "Le sens des termes",
     "items": [
-      "<strong>Activé</strong> — il s’exécutera à sa prochaine heure ou au prochain événement.",
-      "<strong>Désactivé</strong> — quelqu’un l’a suspendu, ou une planification répétée a dépassé son heure <strong>Arrêter après</strong>.",
-      "<strong>Terminé</strong> — il était réglé pour une seule exécution et cette heure est passée. Il ne s’exécutera plus, sauf si vous lui donnez une nouvelle heure.",
+      "<strong>Activés</strong> — il s’exécutera à sa prochaine heure ou au prochain événement.",
+      "<strong>Désactivés</strong> — quelqu’un l’a suspendu, ou une planification répétée a dépassé son heure <strong>Arrêter après</strong>.",
+      "<strong>Terminés</strong> — il était réglé pour une seule exécution et cette heure est passée. Il ne s’exécutera plus, sauf si vous lui donnez une nouvelle heure.",
       "<strong>Erreur</strong> — il a cessé de s’exécuter ; sa page indique pourquoi.",
       "<strong>Attention requise</strong> — L’autorisation du déclencheur n’a pas pu être vérifiée. Ouvrez-le pour le réautoriser.",
       "<strong>En cours</strong>, <strong>Réussi</strong>, <strong>Échoué</strong>, <strong>Annulé</strong> — ce que fait sa dernière exécution, ou la façon dont elle s’est terminée."
@@ -130,8 +130,8 @@
     "items": [
       "Une exécution planifiée rend compte par exception. Lorsqu’il n’y a rien de nouveau, l’agent peut terminer sans rien publier.",
       "Les déclencheurs de votre Assistant personnel ne sont qu’à vous et ne publient que dans votre propre conversation avec lui.",
-      "La page d’un déclencheur affiche sous <strong>Cible</strong> un lien vers la conversation où il publie, si vous pouvez l’ouvrir. Pour déplacer ses mises à jour, ouvrez cette conversation et utilisez <strong>Déplacer les mises à jour vers une nouvelle conversation</strong>, ou dites-le à l’agent ; voir <conversations>travailler avec un agent</conversations>.",
-      "En dehors de votre Assistant personnel, les agents intégrés n’ont aucun déclencheur que vous puissiez ajouter vous-même. Le Concepteur de tableaux de bord peut mettre à jour un tableau de bord selon une planification si vous le lui demandez dans la conversation de ce tableau de bord. Pour tout le reste, adressez-vous à votre Assistant personnel ou à l’un de vos agents.",
+      "La page d’un déclencheur affiche sous <strong>Cible</strong> un lien vers la conversation où il publie, si vous pouvez l’ouvrir. Si cette conversation figure sous <strong>En cours</strong>, utilisez <strong>Déplacer les mises à jour vers une nouvelle conversation</strong> dans son menu ; pour déplacer une seule routine, ou un rappel ponctuel, dites-le à l’agent. Voir <conversations>travailler avec un agent</conversations>.",
+      "En dehors de votre Assistant personnel, les agents intégrés n’acceptent aucun déclencheur depuis le formulaire. Vous pouvez tout de même demander à un agent intégré, en conversation, de planifier du travail : par exemple, demandez au Concepteur de tableaux de bord de mettre à jour un tableau de bord selon une planification. Pour un webhook, un événement ou un autre type de déclencheur, utilisez votre Assistant personnel ou l’un de vos propres agents.",
       "Les flux de travail et les traitements par lots se trouvent à côté des déclencheurs, dans <strong>Admin</strong> → <strong>Automatisations</strong>. Exécutez le workflow dans l’éditeur pour actualiser les exemples de résultats des étapes pour l’équipe sélectionnée. Ouvrez le traitement par lots dans l’équipe où vous l’avez créé. Le catalogue des workflows compte les installations que vous pouvez voir dans l’équipe sélectionnée.",
       "Lorsqu’un flux de travail atteint une étape bloquée, il attend. Un administrateur peut ouvrir l’exécution pour débloquer ou ignorer cette étape. Si l’exécution est annulée, les étapes en attente ne démarrent pas.",
       "Si un événement lance un processus dont une étape d’agent doit être lancée par une personne, l’exécution échoue. Ouvrez-la pour en connaître la raison. Lancez une nouvelle exécution manuellement avec vos propres autorisations.",
@@ -171,6 +171,6 @@
   },
   "failurePause": {
     "title": "Pause après plusieurs échecs",
-    "text": "Un déclencheur planifié se met en pause après trois échecs consécutifs. Consultez l’erreur sous Déclencheurs et reprenez après correction."
+    "text": "Un déclencheur planifié se met en pause après trois échecs consécutifs. Ouvrez-le depuis son alerte, lisez l’erreur et choisissez Reprendre une fois le problème corrigé. Une exécution réussie ou Reprendre remet le compteur à zéro."
   }
 }

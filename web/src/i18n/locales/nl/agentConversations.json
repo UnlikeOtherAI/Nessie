@@ -17,7 +17,7 @@
       "Tik in de mobiele app op <strong>Meer</strong> in de onderste navigatiebalk. De plusknop is verborgen zolang het menu open is.",
       "<strong>Personal Assistant</strong> in het linkermenu is het gesprek met je eigen assistent. Vraag je assistent iemand op te zoeken in de actuele ledenlijst van het team.",
       "Elke agent met wie je praat, heeft zijn gesprekken onder zijn naam in het menu. <strong>Nieuw gesprek</strong> start een nieuw gesprek.",
-      "In je eigen lijst met gesprekken met een agent staat <strong>Doorlopend</strong> boven <strong>Chats</strong>. Daarin staan de gesprekken waarin routines en ticketwerk posten.",
+      "In je eigen lijst met gesprekken met een agent staat <strong>Doorlopend</strong> boven <strong>Chats</strong>. Daarin staan de gesprekken waarin routines en ticketwerk posten. Het hoofdgesprek van de agent is het gesprek dat de naam van de agent draagt.",
       "Op de pagina van een agent: <strong>Gesprek openen</strong>.",
       "In een kanaal typ je <strong>@</strong> en de naam van de agent.",
       "Om een agent te bellen, open je het gesprek met die agent in het geselecteerde team en gebruik je de belknop. Om het transcript op te slaan, moet je in dat gesprek berichten mogen plaatsen.",
@@ -107,16 +107,16 @@
   },
   "ongoing": {
     "title": "Updates die blijven komen",
-    "intro": "In je gesprek met een agent waarin alleen jij zit, krijgt alles wat uit zichzelf steeds opnieuw verslag doet een eigen gesprek onder <strong>Doorlopend</strong>. De updates blijven bij elkaar, en je chats blijven vrij voor wat je vraagt.",
+    "intro": "Wanneer het alleen jij en een agent zijn, krijgt alles wat uit zichzelf steeds opnieuw verslag doet een eigen gesprek onder <strong>Doorlopend</strong>. De updates blijven bij elkaar, en je chats blijven vrij voor wat je vraagt.",
     "items": [
       "Een routine krijgt bij het instellen een eigen gesprek: een terugkerend schema, een interval, een gebeurtenis, een webhook of een e-mailtrigger die naar jou post. Elke update komt daar terecht.",
-      "Sommige routines werken zoals voorheen: een webhook met <strong>Niet-vertrouwde invoer</strong>, een gebeurtenis die voor elke reactie, elk ticket of ander onderwerp een thread opent, en een schema dat alleen post als zijn gesprek iets nieuws heeft.",
+      "Sommige routines werken zoals voorheen: een webhook met <strong>Niet-vertrouwde invoer</strong>, een gebeurtenis die voor elke post, elk ticket of ander onderwerp een thread opent, en een schema dat alleen post als zijn gesprek iets nieuws heeft.",
       "Het gesprek verschijnt onder <strong>Doorlopend</strong> zodra de routine voor het eerst iets zegt. Een run die niets post, voegt het niet toe en zet het niet hoger.",
       "<strong>Doorlopend</strong> toont de vijf meest recent actieve gesprekken, elk met een teken voor wat erin post, en houdt het gesprek dat je open hebt in beeld. <strong>Meer tonen</strong> toont oudere.",
       "Heb je de routine zelf ingesteld, dan draagt het gesprek de naam ervan. Anders, en bij e-mailtriggers, is het genoemd naar het soort updates, zoals <strong>Geplande updates</strong>. Je kunt het hernoemen.",
-      "Zeg „post het hier” om een routine in de chat te houden waarin je erom vroeg. Die chat staat dan onder <strong>Doorlopend</strong>. Een eenmalige herinnering komt terug in de chat waarin je erom vroeg.",
+      "Zeg „post het hier” om een routine in de chat te houden waarin je erom vroeg; die chat staat dan onder <strong>Doorlopend</strong>. Vraag je het in het hoofdgesprek van de agent, dan blijft de routine daar. Een eenmalige herinnering komt terug in de chat waarin je erom vroeg.",
       "Workflows, gevolgde CRM-records en meldingen over nieuwsbriefabonnees werken net zo: één gesprek per workflow, één voor al je gevolgde records en één voor nieuwsbriefabonnees.",
-      "Open een willekeurig gesprek met de agent, behalve het hoofdgesprek, en kies <strong>Triggers</strong> om te zien wat erin post. Bij je Personal Assistant kun je je eigen triggers wijzigen. Bij andere agents kun je de triggers die je zelf hebt ingesteld lezen maar niet wijzigen, tenzij je eigenaar of beheerder bent. Al het andere dat er post, staat onder <strong>Plaatst hier ook</strong>, alleen met het soort als je het niet mag lezen.",
+      "Open een willekeurig gesprek met de agent, behalve het hoofdgesprek, en kies <strong>Triggers</strong> om te zien wat erin post. Je kunt de triggers lezen die je zelf hebt ingesteld; alleen een eigenaar of beheerder van de organisatie kan ze op dat tabblad wijzigen. Wil je een van je eigen triggers wijzigen of stoppen, vraag het dan aan de agent. Al het andere dat er post, staat onder <strong>Plaatst hier ook</strong>, alleen met het soort als je het niet mag lezen.",
       "In de telefoonapps staan deze gesprekken tussen je chats, de nieuwste eerst, en het tabblad <strong>Triggers</strong> is voor eigenaren en beheerders."
     ]
   },
@@ -142,7 +142,7 @@
       "Bij een privéagent gaat het kaartje naar de eigenaar, bij een gedeelde agent naar degene die het werk startte, zolang die het project kan openen. Werk dat een gedeelde agent uit zichzelf oppakt, krijgt geen kaartje: het blijft in het kanaal van het project en op het ticket.",
       "Onder het kaartje meldt de agent wanneer hij een vraag op het ticket heeft gesteld, wanneer het werk vastzit tot iemand ernaar kijkt, en wanneer het werk klaar is of stopt. De stappen zelf blijven in de werkthread van het ticket.",
       "Antwoord met één bericht onder het kaartje. Is het bedoeld voor het werk aan het ticket, dan geeft de agent het woordelijk door aan de werkthread van het ticket, waar mensen die die thread kunnen openen het lezen. Bijlagen gaan niet mee: voeg bestanden toe op het ticket.",
-      "Je hebt het recht nodig om het bord van het ticket te bewerken. Heb je meerdere berichten geschreven, dan vraagt de agent welk hij moet doorgeven. Is het werk afgelopen of kan de agent je antwoord niet doorgeven, schrijf het dan op het ticket. Een via MCP verbonden programma dat namens jou post, kan geen antwoord doorgeven.",
+      "Je hebt het recht nodig om het bord van het ticket te bewerken. Heb je meerdere berichten gestuurd, dan kan de agent je vragen het antwoord in één bericht te herhalen of het op het ticket te schrijven. Is het werk afgelopen of kan de agent je antwoord niet doorgeven, schrijf het dan op het ticket. Een via MCP verbonden programma dat namens jou post, kan geen antwoord doorgeven.",
       "Verwijder het kaartje in de webapp om het nieuws over een ticket in je gesprek te stoppen. Het werk zelf gaat door.",
       "Gaat een ticket naar een project dat je niet kunt openen, dan wordt de titel niet meer getoond. Alleen het einde van het werk wordt gepost, als een ticket dat naar een ander project is verplaatst.",
       "Een projectgesprek heeft het tabblad <strong>Tickets</strong> met het werk van de agent aan dat project. Het zit in de webapp; de telefoonapps hebben het nog niet.",
@@ -154,7 +154,7 @@
     "items": [
       "Alleen gesprekken met een agent waarin één persoon zit, worden zo geordend. Kanalen en groepsgesprekken werken als voorheen.",
       "Berichten die al gepost zijn, blijven waar ze staan.",
-      "Een routine die al in een van je chats post, blijft daar posten tot je hem verplaatst. Die chat staat nu onder <strong>Doorlopend</strong>.",
+      "Een routine die al in een van je chats post, blijft daar posten tot je hem verplaatst. Die chat staat nu onder <strong>Doorlopend</strong>, tenzij het het hoofdgesprek van de agent is.",
       "Een terugkerende routine die vroeger in het hoofdgesprek van de agent postte, post nu in een eigen gesprek onder <strong>Doorlopend</strong>. Wat al gepost is, blijft staan waar het stond.",
       "Ticketwerk dat al een kaartje <strong>Werk gestart</strong> heeft, blijft zijn nieuws onder dat kaartje posten."
     ]
