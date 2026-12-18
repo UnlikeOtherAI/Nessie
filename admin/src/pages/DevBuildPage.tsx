@@ -119,7 +119,8 @@ const BuildDetail = ({ id }: { id: string }) => {
   const [pending, prepare] = useState<DevBuild | null>(null)
   const [checked, check] = useState(false)
   const [failed, fail] = useState(false)
-  const [requestId] = useState(() => crypto.randomUUID())
+  // The report refreshes while a lost response is awaiting retry.
+  const request = useRef<{ message: string; clientMessageId: string } | null>(null)
   const root = useRef<HTMLDivElement>(null)
   const open = useOpenRoute()
   const bootstrap = usePersonalAssistantBootstrap()
@@ -138,10 +139,11 @@ const BuildDetail = ({ id }: { id: string }) => {
     fail(false)
     try {
       const pa = await bootstrap.mutateAsync()
+      request.current ??= { clientMessageId: crypto.randomUUID(), message: question(job) }
       const started = await conversation.mutateAsync({
-        agentId: pa.agent.id, channelId: pa.channel.id, clientMessageId: requestId,
-        message: question(job),
+        agentId: pa.agent.id, channelId: pa.channel.id, ...request.current,
       })
+      request.current = null
       void open(conversationPath(started.conversation))
     } catch { fail(true) }
   }

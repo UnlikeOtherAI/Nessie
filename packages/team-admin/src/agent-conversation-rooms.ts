@@ -3,6 +3,7 @@ import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schema
 import { liveEntitlementsMatchReader, resolveAgentReadEntitlements, type LiveEntitlements } from '@nessie/runtime'
 import { canReadOrdinaryConversationAgent } from './agent-conversation-agent-access.js'
 import { AGENT_CONVERSATION_CANDIDATE_LIMIT, type PrismaLike } from './agent-conversation-access.js'
+import { lockLiveAgent } from './agent-source-transaction.js'
 import { buildAccessibleChannelWhere } from './agent-record.js'
 import { loadLastMessageAtByChannel } from './channel-records.js'
 
@@ -52,6 +53,40 @@ export const resolveNamedRoom = async (
     select: { id: true },
   })
   return channel?.id ?? null
+}
+
+/**
+ * Complete the reservation in the same transaction as the human message and
+ * its wake. prepareChannelMessageInsert already holds the channel FOR SHARE.
+ * Hold the binding and membership, then evaluate the same room predicate as
+ * the reservation. A public channel may legitimately have no membership.
+ */
+export const recordConversationOpener = async (
+  tx: Prisma.TransactionClient,
+  input: {
+    agentId: string; channelId: string; startedByUserId: string; teamId: string; organizationId: string
+    threadId: string; messageId: string; clientMessageId?: string | undefined
+  },
+): Promise<boolean> => {
+  if (!await lockLiveAgent(tx, input.agentId)) return false
+  const bindings = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM agent_bindings WHERE agent_id = ${input.agentId}::uuid AND channel_id = ${input.channelId}::uuid
+      AND (principal_user_id IS NULL OR principal_user_id = ${input.startedByUserId}::uuid)
+    ORDER BY id FOR SHARE`
+  if (!bindings.length) return false
+  await tx.$queryRaw`SELECT id FROM channel_members WHERE channel_id = ${input.channelId}::uuid
+    AND user_id = ${input.startedByUserId}::uuid FOR SHARE`
+  const [thread] = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM threads WHERE id = ${input.threadId}::uuid AND channel_id = ${input.channelId}::uuid
+    AND agent_id = ${input.agentId}::uuid AND started_by_user_id = ${input.startedByUserId}::uuid FOR SHARE`
+  if (!thread || !await resolveNamedRoom(tx, input)) return false
+  if (!input.clientMessageId) return true
+  const recorded = await tx.agentConversationStartReceipt.updateMany({
+    where: { threadId: input.threadId, agentId: input.agentId, channelId: input.channelId,
+      userId: input.startedByUserId, teamId: input.teamId, clientMessageId: input.clientMessageId, messageId: null },
+    data: { messageId: input.messageId },
+  })
+  return recorded.count === 1
 }
 
 /**

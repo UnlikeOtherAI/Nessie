@@ -31,6 +31,7 @@ import { ThreadMessageRecordSchema } from '../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { refuseAgentsNotAllowedForMember } from '../lib/member-agent-allowance.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { ConversationOpenerUnavailable } from '../services/message-agent-wake.js'
 import { createThreadMessage } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
 import { deliverCreatedMessage } from '../services/message-delivery.js'
@@ -217,7 +218,7 @@ export const registerAgentConversationRoutes = (
     if (openingMessage) {
       try {
         const result = await postOpeningMessage({
-          actorContext,
+          actorContext, agentId,
           body: { clientMessageId: body.clientMessageId, message: openingMessage },
           deps: {
             buildChannelRealtimeScopes, messageMemoryCaptureConfig,
@@ -237,13 +238,19 @@ export const registerAgentConversationRoutes = (
           // Message keys are unique per thread, including sends through the ordinary composer.
           const row = result.message
           if (row.deletedAt) return sendApiError(reply, 404, 'MESSAGE_NOT_FOUND', 'Message not found')
-          if (row.userId !== actorContext.actor.actorId || row.role !== 'user' || row.rootMessageId !== null
+          const receipt = await prisma.agentConversationStartReceipt.findUnique({
+            where: { threadId: started.thread.id }, select: { messageId: true },
+          })
+          if (receipt?.messageId !== row.id || row.userId !== actorContext.actor.actorId || row.role !== 'user' || row.rootMessageId !== null
             || row.threadId !== started.thread.id || (!row.editedAt && row.content !== openingMessage)) {
             return sendApiError(reply, 409, 'MESSAGE_SEND_CONFLICT', 'This send key belongs to another message.')
           }
         }
         message = mapMessageRecord(result.message, 0)
       } catch (error) {
+        if (error instanceof ConversationOpenerUnavailable) {
+          return sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
+        }
         if (error instanceof ChannelPostForbiddenError) {
           return sendApiError(reply, 403, 'CHANNEL_READ_ONLY', error.message)
         }
@@ -431,6 +438,7 @@ export const registerAgentConversationRoutes = (
  * request calls `deliverCreatedMessage` to announce the committed send.
  */
 const postOpeningMessage = async (input: {
+  agentId: string
   actorContext: Parameters<typeof deliverCreatedMessage>[1]['actorContext']
   body: { clientMessageId?: string | undefined; message: string }
   channelId: string
@@ -455,6 +463,7 @@ const postOpeningMessage = async (input: {
     identityDirectory: deps.uoaIdentityDirectory,
     // The opening line is typed into the "New conversation" composer.
     authorship: PERSON_MESSAGE_AUTHORSHIP,
+    openingAgentId: input.agentId.toLowerCase(),
     actorContext,
     content: body.message,
     threadId: thread.id,

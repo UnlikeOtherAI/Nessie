@@ -100,7 +100,7 @@ databaseTest('simultaneous opener POSTs return one exact message, with one wake 
     assert.deepEqual([conversation.id, posted.id, posted.threadId, posted.content, reused],
       [thread.id, message.id, thread.id, body.message, false])
   }
-  assert.deepEqual((await f.receipts()).map(r => r.threadId), [thread.id])
+  assert.deepEqual((await f.receipts()).map(r => [r.threadId, r.messageId]), [[thread.id, message.id]])
   assert.equal(f.announcements.filter(event => event === 'message.new').length, 1)
   const { payload } = await decideJobOf(f.prisma, message.id)
   assert.equal(payload.content, body.message)
@@ -155,6 +155,7 @@ databaseTest('a failed message transaction resumes its reservation, which bare N
   const [receipt] = await f.receipts()
   assert.ok(receipt?.threadId)
   assert.equal((await f.messages()).length, 0)
+  assert.equal(receipt.messageId, null)
   // Even an unnamed reservation must be excluded independently of the title rule.
   await f.prisma.thread.update({ where: { id: receipt.threadId }, data: { title: null } })
   const send = f.client()
@@ -200,6 +201,33 @@ databaseTest('losing room access between reservation and post cannot return succ
   const recovered = await f.client()(body)
   assert.equal(recovered.statusCode, 200, recovered.body)
   assert.equal(recovered.json().data.message.threadId, (await f.receipts())[0]?.threadId)
+})
+
+databaseTest('unbinding after resolving the agent rolls the message and wake back together', async t => {
+  const f = await fixture(t)
+  const binding = { channelId: f.seed.channelId, agentId: f.agent.id }
+  const db = f.prisma.$extends({ query: { message: {
+    async create({ args, query }) {
+      await f.prisma.agentBinding.deleteMany({ where: binding })
+      return query(args)
+    },
+  } } }) as unknown as PrismaClient
+  const body = { ...opener(), channelId: binding.channelId }
+  const failed = await f.client({ db })(body)
+  assert.equal(failed.statusCode, 404, failed.body)
+  assert.equal((await f.messages()).length, 0)
+  const [reservation] = await f.receipts()
+  assert.ok(reservation?.threadId)
+  assert.equal(reservation.messageId, null)
+  await f.prisma.agentBinding.create({ data: binding })
+  const recovered = await f.client()(body)
+  assert.equal(recovered.statusCode, 200, recovered.body)
+  const { message } = recovered.json().data
+  assert.equal((await decideJobOf(f.prisma, message.id)).payload.threadId, reservation.threadId)
+  await f.prisma.message.update({ where: { id: message.id }, data: { editedAt: new Date(), content: 'Revised' } })
+  const replay = await f.client()(body)
+  assert.equal(replay.statusCode, 200, replay.body)
+  assert.equal(replay.json().data.message.id, message.id)
 })
 
 databaseTest('replay checks current room membership, binding, archive status and agent access before disclosing a receipt', async t => {
@@ -281,6 +309,7 @@ databaseTest('a different message that took the reserved key cannot be returned 
     await f.prisma.message.create({ data: {
       threadId: reservation.thread.id, userId, role: 'user', clientMessageId: body.clientMessageId,
       content: userId === senderId ? 'Different message' : body.message,
+      editedAt: userId === senderId ? new Date() : null,
     } })
     const conflict = await send(body)
     assert.equal(conflict.statusCode, 409, conflict.body)

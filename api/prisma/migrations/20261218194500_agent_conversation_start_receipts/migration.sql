@@ -8,6 +8,7 @@ CREATE TABLE "agent_conversation_start_receipts" (
   "input_hash" CHAR(64) NOT NULL,
   "channel_id" UUID NOT NULL,
   "thread_id" UUID,
+  "message_id" UUID,
   "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "agent_conversation_start_receipts_pkey"
     PRIMARY KEY ("user_id", "team_id", "agent_id", "client_message_id"),

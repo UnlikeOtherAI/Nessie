@@ -6517,6 +6517,8 @@ model AgentConversationStartReceipt {
   inputHash       String   @map("input_hash") @db.Char(64)
   channelId       String   @map("channel_id") @db.Uuid
   threadId        String?  @unique @map("thread_id") @db.Uuid
+  /// Set in the message transaction. Retain its identity even if the message is later removed.
+  messageId       String?  @map("message_id") @db.Uuid
   createdAt       DateTime @default(now()) @map("created_at")
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)

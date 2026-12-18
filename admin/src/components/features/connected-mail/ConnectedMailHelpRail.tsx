@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ConnectedMailSource } from '@nessie/schemas'
 import { focusComposerState } from '../../../facades/agents/conversations/conversation-intent'
@@ -29,6 +29,7 @@ const MailAgentAssistantPanel = ({ context }: { context: MailHelpRailContext }) 
   const paQuery = usePersonalAssistant()
   const bootstrap = usePersonalAssistantBootstrap()
   const startConversation = useStartAgentConversation()
+  const attempt = useRef<{ channelId: string; message: string; clientMessageId: string } | null>(null)
   const [question, setQuestion] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -59,12 +60,11 @@ const MailAgentAssistantPanel = ({ context }: { context: MailHelpRailContext }) 
         setError(t('help.assistantFailed'))
         return
       }
-      const started = await startConversation.mutateAsync({
-        agentId: pa.agent.id,
-        channelId: pa.channel.id,
-        clientMessageId: crypto.randomUUID(),
-        message: composed,
-      })
+      if (attempt.current?.channelId !== pa.channel.id || attempt.current.message !== composed) {
+        attempt.current = { channelId: pa.channel.id, clientMessageId: crypto.randomUUID(), message: composed }
+      }
+      const started = await startConversation.mutateAsync({ agentId: pa.agent.id, ...attempt.current })
+      attempt.current = null
       void openRoute(conversationPath(started.conversation), { state: focusComposerState() })
     } catch (err) {
       setError(formErrorMessage(err, t('help.assistantFailed')))
