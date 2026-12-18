@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableColumnDefinition, TableCreateRequest } from '@nessie/schemas'
+import { useAuthSession } from '../../../../providers/auth-session-context'
 import { FormDialog } from '../../../shared/FormDialog'
 import { audienceProjectId, type TableAudience } from './TableAudienceField'
 import { TableIdentityFields } from './TableIdentityFields'
@@ -29,8 +30,9 @@ export const NewTableDialog = ({
   const nameRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
-  const initialAudience: TableAudience = initialProjectId ? { kind: 'project', projectId: initialProjectId }
-    : { kind: 'team' }
+  const guest = useAuthSession().me?.context.standing === 'guest'
+  const initialAudience: TableAudience = initialProjectId || guest
+    ? { kind: 'project', projectId: initialProjectId } : { kind: 'team' }
   const [audience, setAudience] = useState<TableAudience>(initialAudience)
   const [nameError, setNameError] = useState<string | undefined>()
   const [projectError, setProjectError] = useState<string | undefined>()

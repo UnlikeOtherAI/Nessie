@@ -108,15 +108,13 @@ export const buildKnowledgeRoot = async (
   // Everything here is the selected team's; a viewer without one has no root.
   const team = viewer.team
   if (!team) throw new Error('The Documents root requires a selected team')
-  // A project guest's root holds only their projects (docs/plans/2026-12-17-project-guests).
-  const scope = team.reach ?? team.teamId
   const accessible = input.accessibleProjectIds
   const [myDocsResult, projects, agentPage, sharedPage, sharedWithMeCount] = await Promise.all([
     (async () => {
       const myDocs = await ensureMyDocsSpace(prisma, {
         organizationId: input.organizationId,
         projectId: input.projectId,
-        teamId: scope,
+        teamId: team.teamId,
         userId: input.userId,
       })
       const myDocsSpace = await provider.getSpace(input.organizationId, myDocs.spaceId)
@@ -130,7 +128,7 @@ export const buildKnowledgeRoot = async (
         // project is not a Documents folder a person opens, and a deleted
         // project is gone for everybody.
         deletedAt: null,
-        ...teamContentProjectWhere(scope),
+        ...teamContentProjectWhere(team.teamId, input.userId),
         ...(accessible === 'all' ? {} : { id: { in: accessible } }),
       },
       select: { id: true, name: true, avatarEmoji: true, avatarAttachmentId: true },
@@ -155,7 +153,7 @@ export const buildKnowledgeRoot = async (
       where: {
         organizationId: input.organizationId,
         granteeUserId: input.userId,
-        page: { space: knowledgeSpaceInTeamWhere(scope) },
+        page: { space: knowledgeSpaceInTeamWhere(team.teamId, null) },
       },
     }),
   ])
@@ -266,7 +264,8 @@ export const buildKnowledgeRoot = async (
     // A shared folder's subtitle names the project it is filed under, which may
     // be a project the viewer does not belong to.
     const extra = await prisma.project.findMany({
-      where: { id: { in: sharedProjectIds }, organizationId: input.organizationId },
+      where: { id: { in: sharedProjectIds }, organizationId: input.organizationId,
+        ...teamContentProjectWhere(team.teamId, input.userId) },
       select: { id: true, name: true },
     })
     const extraNames = new Map(extra.map((project) => [project.id, project.name]))

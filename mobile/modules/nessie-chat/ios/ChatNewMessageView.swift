@@ -326,6 +326,7 @@ private final class CreatedConversationTarget {
             if person.id == api.userID {
               Text("(" + L("you") + ")").font(.caption).foregroundStyle(palette.textMuted)
             }
+            if person["guest"].yes { ChatBadge(text: L("guest")) }
           }
           if !person["email"].text.isEmpty {
             Text(person["email"].text).font(.caption).foregroundStyle(palette.textMuted).lineLimit(1)

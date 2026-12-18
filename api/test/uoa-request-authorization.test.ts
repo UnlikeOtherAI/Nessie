@@ -33,6 +33,18 @@ const requestDeps = (fetchImpl: PinnedFetch) => ({
   fetchImpl, resolveHost: async () => ['93.184.216.34'],
 })
 
+test('the selected guest standing grants ordinary member authority', async () => {
+  const result = await authorizeUoaRequest(identity.organizationId, identity, requestDeps(async () => json({
+    org: { org_id: identity.organizationId, org_role: 'owner', teams: [identity.teamId],
+      team_roles: { [identity.teamId]: 'guest' },
+      team_directory: [{ teamId: identity.teamId, role: 'guest', guestInvitation: { inviteId: 'invite-1' } }] },
+  })))
+  assert.equal(result.status, 'allowed')
+  if (result.status !== 'allowed') return
+  assert.equal(result.role, 'member')
+  assert.equal(result.guest?.standingId, 'invite-1')
+})
+
 test('page assistant admission resolves current session assurance through its app-owned custody', async () => {
   const currentIdentity = { ...identity, assuranceCredentialId: 'assistant-assurance' }
   const actor: AuthorizedActionContext = {

@@ -76,7 +76,9 @@ const installPrisma = (entry: Record<string, unknown>) => {
     },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     user: { findUnique: async () => ({ uoaSub: null }) },
-    teamMember: { findMany: async () => [] }, projectMember: { findMany: async () => [] },
+    teamMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
+    projectMember: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
     organizationMember: { findUnique: async () => ({ id: 'member-1', role: 'member', deactivatedAt: null }) },
     mcpServerInstance: {

@@ -32,6 +32,7 @@ import {
   SUPERVISED_INVITATIONS_SETTING_KEY,
   SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY,
   THEME_CATALOG_KEY,
+  TIME_ZONE_SETTING_KEY,
   timeZoneSettingRefusal,
 } from '@nessie/schemas'
 
@@ -44,6 +45,7 @@ import {
   WriteScopedSettingBodySchema,
 } from '../contracts/scoped-settings.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { isGuestActor } from '../lib/guest-api-access.js'
 import {
   documentSharingSettingRefusal, isTeamInOrganization, readScopedSettingViews, writeScopedSettingView,
 } from '../services/scoped-setting-management.js'
@@ -171,6 +173,13 @@ export const registerScopedSettingsRoutes = (
   ): Promise<boolean> => {
     const { organizationId } = actorContext.tenant
     const userId = actorContext.actor.actorId
+    if (isGuestActor(actorContext)) {
+      const selectedTeamId = actorContext.tenant.teamId
+      if (scope === 'user' && selectedTeamId && (!teamId || teamId === selectedTeamId)
+        && keys.length > 0 && keys.every(key => isPersonalOnlySettingKey(key) || key === TIME_ZONE_SETTING_KEY)) return true
+      sendApiError(reply, 403, 'FORBIDDEN', 'Only personal settings are available here.')
+      return false
+    }
     if (keys.includes(DOCUMENT_PUBLIC_LINKS_SETTING_KEY) && scope !== 'organization' && scope !== 'team') {
       sendApiError(reply, 400, 'VALIDATION_ERROR', 'Document links are set for the organisation or the selected team.')
       return false
@@ -300,7 +309,8 @@ export const registerScopedSettingsRoutes = (
     }
 
     const teamId = scope === 'user'
-      ? await memberTeamId(prisma, organizationId, resolvedUserId, query.teamId)
+      ? (isGuestActor(actorContext) ? actorContext.tenant.teamId ?? null
+        : await memberTeamId(prisma, organizationId, resolvedUserId, query.teamId))
       : scope === 'organization' && keys.some(isAdminAuthoredScopedSettingKey) ? null : query.teamId ?? null
 
     const result = await readScopedSettingViews(prisma, {
@@ -408,7 +418,8 @@ export const registerScopedSettingsRoutes = (
       const targetUserId = isAdminAuthoredScopedSettingKey(key) ? body.userId ?? userId : userId
       const teamId = isAdminAuthoredScopedSettingKey(key)
         ? body.teamId ?? null
-        : await memberTeamId(prisma, organizationId, userId, body.teamId ?? undefined)
+        : isGuestActor(actorContext) ? actorContext.tenant.teamId ?? null
+          : await memberTeamId(prisma, organizationId, userId, body.teamId ?? undefined)
       const current = await resolveScopedSetting(prisma, { organizationId, teamId, userId: targetUserId }, key)
       if (isLockedAbove(current, 'user')) {
         sendApiError(reply, 409, SCOPED_SETTING_ERROR_CODES.LOCKED_ABOVE, lockExplanation(

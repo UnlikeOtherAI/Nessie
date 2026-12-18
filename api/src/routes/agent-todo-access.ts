@@ -109,7 +109,7 @@ export const privateTodoCreationScope = async (
   if (!dmKey) return null
   const home = await deps.prisma.channel.findFirst({
     where: { dmKey, organizationId: agent.organizationId,
-      ...channelInTeamWhere(agent.teamId) },
+      ...channelInTeamWhere(agent.teamId, userId) },
     select: { organizationId: true, teamId: true, visibility: true,
       type: true, deletedAt: true, archivedAt: true,
       members: { select: { userId: true } },

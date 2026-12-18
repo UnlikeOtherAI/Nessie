@@ -241,7 +241,7 @@ export const assertTriggerExecutionOriginTenant = async (
     origin.projectId
       ? prisma.project.findFirst({ where: {
           id: origin.projectId, organizationId: origin.organizationId, deletedAt: null,
-          ...(origin.teamId ? projectInTeamWhere(origin.teamId) : {}),
+          ...(origin.teamId ? projectInTeamWhere(origin.teamId, origin.userId) : {}),
         }, select: { id: true } })
       : Promise.resolve(null),
   ])

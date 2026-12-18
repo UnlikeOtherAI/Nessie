@@ -1,4 +1,4 @@
-import { isSelectedTeam, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { isSelectedTeam, projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { getStoreApp, mcpRoleFromRoles, resolveMcpUserAccess, storeCatalogWhere } from '@nessie/mcp-manage'
 import { isAdminRole, MandatoryScopeSchema, type AuthorizedActionContext, type PendingMandatoryAction } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
@@ -41,7 +41,8 @@ export function registerMandatoryActionsRoutes(app: FastifyInstance, { prisma, r
     // Only project members are assignees. Administrators may manage additional projects.
     const projects = await prisma.projectMember.findMany({
       where: { userId: actor.actor.actorId,
-        project: { organizationId: org(actor), deletedAt: null, ...projectInTeamWhere(who.teamId) } },
+        project: { organizationId: org(actor), deletedAt: null,
+          ...projectInTeamWhere(who.teamId, teamViewerOf(actor)) } },
       select: { projectId: true },
     })
     const rules = await prisma.mandatoryActionRequirement.findMany({

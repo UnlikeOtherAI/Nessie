@@ -97,7 +97,8 @@
     "guests": {
       "title": "Kutsu vieras valittuihin projekteihin",
       "text": [
-        "Vieras on tiimin ulkopuolinen henkilö, esimerkiksi asiakas tai alihankkija, joka työskentelee kanssanne vain valituissa projekteissa. Niissä hän on täysivaltainen jäsen: hän työskentelee tauluilla ja tiketeissä, kirjoittaa sinne tallennettuja asiakirjoja ja kirjoittaa projektin kanaville. Muuta tiimistä hän ei näe. Vieras vie maksullisen paikan kuten kuka tahansa jäsen."
+        "Vieras on tiimin ulkopuolinen henkilö, esimerkiksi asiakas tai alihankkija, joka työskentelee kanssanne vain valituissa projekteissa. Niissä hän on täysivaltainen jäsen: hän työskentelee tauluilla ja tiketeissä, kirjoittaa sinne tallennettuja asiakirjoja ja kirjoittaa projektin kanaville. Muuta tiimistä hän ei näe. Vieras vie maksullisen paikan kuten kuka tahansa jäsen.",
+        "Agentit vastaavat vieraalle kuten kenelle tahansa jäsenelle. Kun agentti etsii jotain vieraalle, se löytää vain sen, minkä vieras voi itse avata. Vieras lukee myös sen, mitä agentit vastaavat sinulle projektin kanavilla. Vieraat voivat myös hakea, liittyä puheluihin ja lähettää suoria viestejä projektiensa ihmisille."
       ],
       "steps": [
         "Avaa projekti, sitten <strong>Asetukset</strong> → <strong>Ihmiset</strong>, ja paina <strong>Kutsu vieras</strong>. Tai paina kohdassa <strong>Admin</strong> → <strong>Ihmiset</strong> painiketta <strong>Kutsu ihmisiä</strong> ja valitse <strong>Kutsu vieras</strong>.",

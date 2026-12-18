@@ -268,6 +268,9 @@ check(
 check(ChatComposerPolicy.forSession(object(["context": object(["teamInterface": text("family")])])).plain, "a family team's chats are plain")
 check(!ChatComposerPolicy.forSession(object(["context": object(["teamInterface": text("work")])])).plain, "a work team's are not")
 check(!ChatComposerPolicy.forSession(.null).plain, "an answer without an interface reads as work")
+let guestBox = ChatComposerPolicy.forSession(object(["context": object(["standing": text("guest")])]))
+check(!guestBox.workTools && !guestBox.plain, "a guest of the team has no research, computers or browser")
+check(ChatComposerPolicy.forSession(.null).workTools, "everyone else has them")
 check(
   plain.offers(agent: agent(paAgent, "Personal Assistant", kind: "personal_assistant", managed: true)),
   "a plain box still offers the person's own assistant")

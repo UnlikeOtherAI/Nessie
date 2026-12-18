@@ -1,6 +1,6 @@
 import { validateWorkflowRunReferences, WorkflowReferenceError } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
-import { agentWorkingInTeamWhere } from '@nessie/db'
+import { agentWorkingInTeamWhere, type TeamViewer } from '@nessie/db'
 import {
   parseAgentId,
   parseOrganizationId,
@@ -73,11 +73,13 @@ export const acquireResourceLock = async (
     runId?: string
     /** The selected team: a lock is taken only for an agent working in it. */
     teamId: string
+    /** Who takes it: a guest only for an agent they work with. */
+    viewer: TeamViewer
   },
 ): Promise<ResourceLockRecord | null | 'agent_not_found' | 'reference_not_found'> => {
   // Another team's agent answers exactly as a missing one.
   if (!await prisma.agent.count({
-    where: { id: input.agentId, organizationId, ...agentWorkingInTeamWhere(input.teamId) },
+    where: { id: input.agentId, organizationId, ...agentWorkingInTeamWhere(input.teamId, input.viewer) },
   })) return 'agent_not_found'
   const lockType = input.lockType ?? 'exclusive'
   const now = new Date()

@@ -18,6 +18,7 @@ test('Dev is checked once for cited team material, never for ordinary reads or a
   let allowed = true
   const calls: unknown[] = []
   Object.assign(prisma, {
+    guestSetup: { count: async () => 0 },
     teamSectionRule: { findMany: async ({ where }: { where: unknown }) => {
       calls.push(where)
       return [{ subject: '', section: 'dev', allowed: false }, { subject: userId, section: 'dev', allowed }]
@@ -530,7 +531,7 @@ test('autonomous disclosure uses live bound projects, never the configured proje
   assert.equal(viewerSatisfiesBasis([{ scopeType: 'project', scopeId: 'unbound-project' }], viewer), false)
   assert.deepEqual(query, { where: { organizationId: 'org-1', deletedAt: null,
     channels: { some: { deletedAt: null, archivedAt: null, agentBindings: { some: { agentId: 'agent-1' } } } },
-    AND: [projectInTeamWhere('team-1')] }, select: { id: true } })
+    AND: [projectInTeamWhere('team-1', null)] }, select: { id: true } })
   live = false
   const revoked = await resolveDisclosureViewer(prisma, 'org-1', null, { agentId: 'agent-1', teamId: 'team-1' })
   assert.equal(viewerSatisfiesBasis([{ scopeType: 'project', scopeId: 'bound-project' }], revoked), false)

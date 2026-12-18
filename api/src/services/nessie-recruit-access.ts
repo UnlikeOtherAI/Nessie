@@ -86,7 +86,7 @@ export const setNessieRecruitAccess = async (
   const agent = await prisma.agent.findFirst({
     select: { id: true, organizationId: true, ownerUserId: true, recruitKey: true, systemManaged: true,
       visibility: true },
-    where: { AND: [agentInTeamWhere(teamId), { deletedAt: null, id: input.agentId, organizationId,
+    where: { AND: [agentInTeamWhere(teamId, actor.actor.actorId), { deletedAt: null, id: input.agentId, organizationId,
       systemManaged: false }] },
   })
   if (!agent || !(await isAgentAccessibleToActor(prisma, actor, agent.id))) {

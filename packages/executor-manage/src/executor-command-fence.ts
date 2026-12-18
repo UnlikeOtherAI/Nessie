@@ -1,5 +1,5 @@
 import { executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, teamViewerOf } from '@nessie/db'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { Prisma } from '@prisma/client'
 import { ExecutorCapabilityDescriptorSchema, TICKET_WORK_PURPOSE } from '@nessie/schemas'
@@ -214,7 +214,7 @@ export const assertExecutorCommandBindingCurrent = async (
     },
   })
   if (!executor || !await executorHumanOrganizationRole(
-    tx, executor.organizationId, candidate.actorUserId, options.actorContext)) {
+    tx, executor.organizationId, candidate.actorUserId, options.actorContext, executor.scopeKind === 'organization')) {
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.BINDING_FENCED,
       'Executor binding is no longer authorized for new work.',
@@ -227,7 +227,8 @@ export const assertExecutorCommandBindingCurrent = async (
     }),
     tx.run.findUnique({
       where: { id: binding.runId, ...(options.actorContext?.tenant.teamId
-        ? { thread: { channel: { AND: [channelInTeamWhere(options.actorContext.tenant.teamId)] } } } : {}) },
+        ? { thread: { channel: { AND: [channelInTeamWhere(options.actorContext.tenant.teamId,
+          teamViewerOf(options.actorContext))] } } } : {}) },
       select: {
         agentId: true,
         triggerMessage: { select: { userId: true } },

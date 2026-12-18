@@ -114,7 +114,7 @@ export const buildAgentEntitlementWhere = (
     // agents. This remains an additional route-only arm, not part of the
     // shared member rule.
     visibilityFilters.push(
-      { systemManaged: false, AND: [agentInSelectedTeamWhere(teamId)] },
+      { systemManaged: false, AND: [agentInSelectedTeamWhere(teamId, userId)] },
     )
   }
   if (includeSystemManaged) {

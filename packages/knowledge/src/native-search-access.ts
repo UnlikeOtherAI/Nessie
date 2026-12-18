@@ -124,6 +124,8 @@ export const readableSpaceIdsSqlForAgent = (
 const inViewerTeamSql = (team: SpaceViewerTeam): Prisma.Sql => Prisma.sql`(
   (s.owner_agent_id IS NOT NULL AND s.owner_agent_id = ANY(${[...team.agentIds]}::uuid[]))
   OR (s.owner_agent_id IS NULL AND s.project_id = ANY(${[...team.projectIds]}::uuid[]))
+  ${team.viewer && team.allProjectIds ? Prisma.sql`OR (s.owner_agent_id IS NULL AND s.user_id = ${team.viewer}::uuid
+    AND s.project_id = ANY(${[...team.allProjectIds]}::uuid[]))` : Prisma.empty}
 )`
 
 // Picks the readable-space-ids fragment for whichever viewer kind is present:

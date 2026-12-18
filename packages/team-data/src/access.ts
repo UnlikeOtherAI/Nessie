@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { projectInTeamWhere } from '@nessie/db'
+import { isTeamGuest, projectInTeamWhere } from '@nessie/db'
 import { projectContentReadLevel } from '@nessie/runtime'
 import { isAdminRole, type TableAccess } from '@nessie/schemas'
 
@@ -16,7 +16,7 @@ export type TableAccessDecision = TableAccess & { canRead: boolean }
 const NONE: TableAccessDecision = { canRead: false, canEdit: false, canWidenToTeam: false }
 
 /**
- * The whole team's table (`projectId` null) is every member's; a project's
+ * The whole team's table (`projectId` null) is every member's, but not a guest's; a project's
  * table is whoever reads that project's content in full. Making a project's
  * table the whole team's shows more people its rows, so only a person who may
  * modify the project does it. The selected team was checked before: it chose
@@ -25,13 +25,16 @@ const NONE: TableAccessDecision = { canRead: false, canEdit: false, canWidenToTe
 export const tableAccess = async (
   viewer: TableViewer, table: { projectId: string | null },
 ): Promise<TableAccessDecision> => {
-  if (table.projectId === null) return { canRead: true, canEdit: true, canWidenToTeam: false }
+  if (table.projectId === null) {
+    return await viewer.readsTeam() ? { canRead: true, canEdit: true, canWidenToTeam: false } : NONE
+  }
   if (!(await viewer.readsProject(table.projectId))) return NONE
-  const canWidenToTeam = viewer.actor.kind === 'user' && await viewer.mayWidenProject(table.projectId)
+  const canWidenToTeam = viewer.actor.kind === 'user'
+    && await viewer.readsTeam() && await viewer.mayWidenProject(table.projectId)
   return { canRead: true, canEdit: true, canWidenToTeam }
 }
 
-type ViewerReader = Pick<PrismaClient, 'organizationMember' | 'project' | 'projectMember'>
+type ViewerReader = Pick<PrismaClient, 'organizationMember' | 'project' | 'projectMember' | 'guestSetup'>
 
 /**
  * `canModifyProject` from `@nessie/team-admin`, handed in by the caller. This
@@ -60,13 +63,14 @@ export const resolveTableViewerForUser = async (
     select: { role: true },
   }))?.role)
   const reads = new Map<string, Promise<boolean>>()
+  let guest: Promise<boolean> | undefined
   const readsProject = (projectId: string): Promise<boolean> => {
     let answer = reads.get(projectId)
     if (!answer) {
       answer = (async () => {
         const project = await prisma.project.findFirst({
           where: { id: projectId, organizationId: input.organizationId, deletedAt: null,
-            AND: [projectInTeamWhere(input.teamId)] },
+            AND: [projectInTeamWhere(input.teamId, input.userId)] },
           select: { visibility: true },
         })
         if (!project) return false
@@ -82,6 +86,7 @@ export const resolveTableViewerForUser = async (
     organizationId: input.organizationId,
     actor: { kind: 'user', userId: input.userId },
     readsProject,
+    readsTeam: async () => !(await (guest ??= isTeamGuest(prisma, input))),
     mayWidenProject: (projectId) => authority.canModifyProject(prisma, {
       organizationId: input.organizationId, teamId: input.teamId, userId: input.userId, isOrganizationAdmin,
     }, projectId),

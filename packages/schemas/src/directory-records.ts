@@ -26,6 +26,9 @@ export const UserRecordSchema = z.object({
   email: z.string().email().nullable(),
   displayName: NonEmptyStringSchema.nullable(),
   role: NonEmptyStringSchema,
+  // A guest of the team: somebody from outside, in only their projects
+  // (docs/standards/project-guests.md). Absent for everybody else.
+  guest: z.literal(true).optional(),
   // ISO timestamp when this org membership was deactivated, or null/absent when
   // active. Deactivated members keep their row + history but lose access.
   deactivatedAt: TimestampSchema.nullable().optional(),

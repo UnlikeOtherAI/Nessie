@@ -574,7 +574,7 @@ const AuthenticatedAdminShellLayout = () => {
                     onCreateAgent={shell.navigateToNewAgent}
                     onCreateChannel={shell.openCreateChannel}
                     onCreateMessage={shell.navigateToNewConversation}
-                    onCreateProject={shell.openCreateProject}
+                    onCreateProject={me?.context.standing === 'guest' ? undefined : shell.openCreateProject}
                     onCreateTicket={shell.canCreateTicket ? shell.openCreateTicket : undefined}
                   />
                 ) : null}

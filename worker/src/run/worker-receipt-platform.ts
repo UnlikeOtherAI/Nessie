@@ -7,7 +7,7 @@ export const workerReceiptPlatformDetails = async (
 ) => {
   if (!teamId) throw new Error('Worker receipt requires the admitted selected team.')
   const runs = await tx.run.findMany({ where: { delegationInvocationId: assignmentId,
-    thread: { channel: channelInTeamWhere(teamId) } }, select: { id: true } })
+    thread: { channel: channelInTeamWhere(teamId, null) } }, select: { id: true } })
   const runIds = runs.map(row => row.id)
   if (!runIds.includes(runId)) throw new Error('Worker receipt is unavailable in the selected team.')
   const runScope = { runId: { in: runIds } }

@@ -21,6 +21,8 @@ const fixture = (standing = false) => {
   let unavailable = false
   let principal = identity.subject
   let reported: Record<string, unknown> | undefined
+  let guestInvitation: string | undefined
+  let localGuestStanding: string | undefined
   const paths: string[] = []
   let custodyReads = 0
   const prisma = {
@@ -33,8 +35,15 @@ const fixture = (standing = false) => {
     organization: { findUnique: async () => ({ externalOrgId: identity.organizationId }) },
     user: { findUnique: async () => ({ uoaSub: principal }) },
     productAccountLink: { findUnique: async () => { throw new Error('Latest login is never authority') } },
-    team: { findFirst: async () => ({ externalOrgId: identity.organizationId,
-      externalTeamId: identity.teamId, systemManaged: false }), findMany: async () => [{ id: scope.teamId }] },
+    team: {
+      findFirst: async ({ where }: { where: { guestSetups?: { some: { standingId: string } } } }) =>
+        where.guestSetups && where.guestSetups.some.standingId !== localGuestStanding ? null
+          : { id: scope.teamId, externalOrgId: identity.organizationId,
+            externalTeamId: identity.teamId, systemManaged: false },
+      findMany: async () => [{ id: scope.teamId }],
+      count: async ({ where }: { where: { guestSetups: { some: { standingId: string } } } }) =>
+        Number(where.guestSetups.some.standingId === localGuestStanding),
+    },
   } as unknown as PrismaClient
   const deps = { settings, resolveHost: async () => ['93.184.216.34'],
     assuranceResolver: async () => {
@@ -55,18 +64,40 @@ const fixture = (standing = false) => {
       return new Response(JSON.stringify(url.pathname === '/org/assurance/validate' ? {
         ok: true, active: true, assurance_id: 'original-assurance', policy_generation: 1, method: 'sso',
         expires_at: new Date(now + 600_000).toISOString(), recheck_by: new Date(now + 60_000).toISOString(),
-      } : { org: { org_id: identity.organizationId, org_role: 'admin', teams: [identity.teamId],
-        team_roles: { [identity.teamId]: 'member' } },
+      } : { org: { org_id: identity.organizationId, org_role: guestInvitation ? 'guest' : 'admin',
+        teams: [identity.teamId], team_roles: { [identity.teamId]: guestInvitation ? 'guest' : 'member' },
+        ...(guestInvitation ? { team_directory: [{ teamId: identity.teamId, role: 'guest',
+          guestInvitation: { inviteId: guestInvitation } }] } : {}) },
       // A UOA that says what `/org/me` validated, in the validate route's own fields.
       ...(reported ? { assurance: { active: true, assurance_id: 'original-assurance', policy_generation: 1,
         method: 'sso', expires_at: new Date(now + 600_000).toISOString(),
         recheck_by: new Date(now + 60_000).toISOString(), ...reported } } : {}) }), { status: 200 })
     } }
   return { prisma, deps, paths, now: () => now, reads: () => custodyReads,
+    setGuestInvitation: (inviteId: string) => { guestInvitation = inviteId },
+    setGuestStanding: (inviteId: string) => { localGuestStanding = inviteId },
     report: (statement: Record<string, unknown>) => { reported = statement },
     advance: (ms: number) => { now += ms }, revoke: () => { revoked = true },
     outage: () => { unavailable = true }, rebind: () => { principal = 'different-person' } }
 }
+
+test('a held guest receipt requires the same invitation standing', async () => {
+  const f = fixture()
+  f.setGuestInvitation('first-invitation')
+  f.setGuestStanding('first-invitation')
+  const admit = createUoaHumanAdmission(f.prisma, f.deps, f.now)
+  const first = await admit.prepare(scope)
+  assert.equal(first.decision.status, 'allowed')
+  assert.ok(first.receipt)
+
+  f.setGuestInvitation('new-invitation')
+  f.setGuestStanding('new-invitation')
+  assert.deepEqual(await admit.consume(f.prisma, scope, first.receipt),
+    { status: 'denied', interactionRequired: true })
+  const current = await admit(scope)
+  assert.equal(current.status, 'allowed')
+  assert.ok(f.paths.length > 2)
+})
 
 test('protected uses retain an absolute deadline while checking original local custody every time', async () => {
   const f = fixture()

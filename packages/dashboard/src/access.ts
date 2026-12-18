@@ -33,6 +33,7 @@ export type DashboardActor = {
   organizationId: string
   /** Current canonical role; local membership is used only in unbound mode. */
   role: 'owner' | 'admin' | 'member'
+  guest?: true
   /** Present when the actor is an agent run acting for a user. */
   agentId?: string
 }
@@ -194,6 +195,7 @@ export const resolveDashboardAccess = async (
   const dashboard = await loadDashboardFor(prisma, actor.organizationId, resource)
   if (!dashboard) return NOT_FOUND
   if (!(await membership.isProjectInSelectedTeam(dashboard.projectId))) return NOT_FOUND
+  if (actor.guest && !await membership.isProjectMember(actor.userId, dashboard.projectId)) return NOT_FOUND
 
   // An embed read must satisfy the container as well as the resource. Checked
   // first: if the viewer cannot see the message, the widget's existence is not

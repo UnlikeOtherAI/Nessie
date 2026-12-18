@@ -6,7 +6,7 @@ import { projectInTeamWhere, projectOwningTeamId } from './project-structure.js'
 
 export const liveVerificationSandboxWhere = (teamId: string, projectId: string, boardId: string) => ({
   id: boardId, projectId, archivedAt: null, managedSourceId: null,
-  project: { id: projectId, deletedAt: null, archivedAt: null, AND: [projectInTeamWhere(teamId)] },
+  project: { id: projectId, deletedAt: null, archivedAt: null, AND: [projectInTeamWhere(teamId, null)] },
 }) satisfies Prisma.BoardWhereInput
 
 const mergeReceipt = z.object({ merge: z.object({ mergeCommit: DeliveryShaSchema }).optional(),

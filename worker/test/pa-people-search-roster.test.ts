@@ -79,6 +79,8 @@ const makePrisma = (calls: Calls, options: { bound: boolean; linked?: { id: stri
       },
     },
     user: {
+      // Nobody here is a guest of the team.
+      findFirst: async () => null,
       findMany: async ({ where }: { where: Record<string, unknown> }) => {
         const bySubject = where.uoaSub as { in?: string[] } | undefined
         if (bySubject?.in) {

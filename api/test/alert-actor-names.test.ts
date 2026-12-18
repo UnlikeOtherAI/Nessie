@@ -12,6 +12,7 @@ const read = (
     isAnnouncement: false, ...fields,
   }
   const prisma = {
+    guestSetup: { count: async () => 0 },
     teamSectionRule: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     userAlert: {

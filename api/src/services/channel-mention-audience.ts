@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { actorHumanAssuranceResolver } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canModifyChannel, listLiveTeamPeople } from '@nessie/team-admin'
@@ -25,7 +25,7 @@ export const resolveChannelMentionAudience = async (
   const actorId = actorContext.actor.actorId
   const channel = await prisma.channel.findFirst({
     where: { id: input.channelId, organizationId, deletedAt: null,
-      AND: [channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)), { OR: [
+      AND: [channelInTeamWhere(selectedTeamIdOf(actorContext.tenant), teamViewerOf(actorContext)), { OR: [
         { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
       ] }],
     },

@@ -11,7 +11,7 @@ export const reviewedProjectInstructionAgents = async (
     || disclosureViewer.teamId !== scope.launchOrigin.teamId) return new Set()
   const project = await context.prisma.project.findFirst({ where: {
     id: scope.projectId, organizationId: scope.launchOrigin.organizationId,
-    AND: [projectInTeamWhere(scope.launchOrigin.teamId)], deletedAt: null,
+    AND: [projectInTeamWhere(scope.launchOrigin.teamId, scope.launchOrigin.userId)], deletedAt: null,
   }, select: { id: true } })
   if (!project) return new Set()
   const held = disclosureViewer.scopes.filter(source => source.scopeType === 'agent').map(source => source.scopeId)

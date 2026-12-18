@@ -64,6 +64,7 @@ const makeApp = () => {
     user: { findUnique: async () => ({ uoaSub: null }) },
     teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
     channelMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => [] },
     team: { findFirst: async () => null, findMany: async () => [{ id: TEAM_ID }] },
     agent: { findMany: async () => [] },

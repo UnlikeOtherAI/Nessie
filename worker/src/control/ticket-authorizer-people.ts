@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { consumePrivateTicketOwnerGrant, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { isAdminRole, type ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
-import { canMemberEditProjectBoards, listTeamMembers, withUoaRosterSubjectAssertion,
+import { canMemberEditProjectBoards, teamPeoplePages,
   UoaRosterIdentityError, UoaRosterRejectedError } from '@nessie/team-admin'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 import type { TicketWorkTrigger } from './ticket-work-seam.js'
@@ -28,20 +28,16 @@ export const readTicketAuthorizerPeople = async (
   if (!team?.externalOrgId || !team.externalTeamId) throw new HumanAuthorityDeferredError('denied')
   const target = { externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId }
   try {
-    const deps = await withUoaRosterSubjectAssertion(target, origin.uoaIdentity,
-      { assuranceResolver: admission.assuranceResolver })
     const people = new Map<string, { displayName: string | null; organizationRole: string }>()
-    const cursors = new Set<string>()
     const seenSubjects = new Set<string>()
-    let cursor: string | undefined
-    for (let pageNumber = 0; pageNumber < 50; pageNumber++) {
+    for await (const page of teamPeoplePages(prisma, { teamId: origin.teamId, team: target,
+      identity: origin.uoaIdentity }, { assuranceResolver: admission.assuranceResolver })) {
       const authority = await consumePrivateTicketOwnerGrant(prisma, trigger.ownerGrant, {
         ownerUserId: origin.userId, organizationId: origin.organizationId, teamId: origin.teamId,
         origin, triggerId: trigger.id,
       })
       if (authority.status !== 'allowed') throw new HumanAuthorityDeferredError(
         authority.status === 'denied' ? 'denied' : 'unavailable')
-      const page = await listTeamMembers(target, { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) }, deps)
       for (const member of page.items) {
         if (seenSubjects.has(member.uoaSub)) throw new HumanAuthorityDeferredError('unavailable')
         seenSubjects.add(member.uoaSub)
@@ -54,20 +50,14 @@ export const readTicketAuthorizerPeople = async (
         }
         people.set(member.uoaSub, { displayName: member.displayName ?? null, organizationRole: member.orgRole })
       }
-      if (!page.meta.hasMore) {
-        if (!people.has(origin.uoaIdentity.subject)) throw new HumanAuthorityDeferredError('denied')
-        return people
-      }
-      if (!page.meta.nextCursor || cursors.has(page.meta.nextCursor)) break
-      cursor = page.meta.nextCursor
-      cursors.add(cursor)
     }
+    if (!people.has(origin.uoaIdentity.subject)) throw new HumanAuthorityDeferredError('denied')
+    return people
   } catch (error) {
     if (error instanceof HumanAuthorityDeferredError) throw error
     throw new HumanAuthorityDeferredError(error instanceof UoaRosterIdentityError
       || error instanceof UoaRosterRejectedError ? 'denied' : 'unavailable')
   }
-  throw new HumanAuthorityDeferredError('unavailable')
 }
 
 /** Reader membership facts do not carry the authorizer's proof as that reader. */

@@ -30,7 +30,7 @@ export const visibleKnowledgeSpaceWhere = (
 ): Prisma.KnowledgeSpaceWhereInput => ({
   deletedAt: null,
   organizationId: input.organizationId,
-  AND: [knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID)],
+  AND: [knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID, input.userId)],
   OR: [
     {
       ownerAgentId: { not: null },

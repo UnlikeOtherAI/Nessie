@@ -117,7 +117,7 @@ export const buildUserMentionEntities = (users: UserRecord[]): MentionEntity[] =
   }
   return users.map(user => {
     const name = userDisplayLabel(user.displayName)
-    return { id: user.id, name, trigger: '@', type: 'user',
+    return { id: user.id, name, trigger: '@', type: 'user', ...(user.guest ? { guest: true } : {}),
       ...((counts.get(name.toLowerCase()) ?? 0) > 1 ? { detail: user.email || user.id } : {}) }
   })
 }

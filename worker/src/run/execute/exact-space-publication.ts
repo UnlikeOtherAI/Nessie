@@ -59,7 +59,8 @@ export const authorizeExactSpacePublication = async (
       throw new Error('An admitted document share was revoked before publication')
     }
     const homes = [...new Set(sharedSources.map(source => current.get(source.id)!.spaceId))]
-    const inTeam = await tx.knowledgeSpace.count({ where: { id: { in: homes }, ...knowledgeSpaceInTeamWhere(teamId) } })
+    const inTeam = await tx.knowledgeSpace.count({ where: { id: { in: homes },
+      ...knowledgeSpaceInTeamWhere(teamId, null) } })
     if (inTeam !== homes.length) {
       throw new Error('An admitted document share left its selected team')
     }

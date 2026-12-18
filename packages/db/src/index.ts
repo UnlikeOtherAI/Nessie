@@ -88,20 +88,13 @@ export {
   resolveKnowledgeSpaceTeamId,
   resolveOrganizationHomeTeamId,
   selectedTeamIdOf, taskSetInTeamWhere,
-  splitTeamScope,
   taskInTeamWhere,
   teamContentProjectWhere,
-  type TeamScope,
+  isTeamGuest,
+  notGuestWhere,
+  teamViewerOf,
+  type TeamViewer,
 } from './team-scope.js'
-export {
-  attachGuestReach,
-  guestReachIncludesProject,
-  guestReachOf,
-  reachOf,
-  reachTeamId,
-  type GuestReach,
-  type TeamReach,
-} from './team-reach.js'
 export { CLIENTS_ATTENTION_PAUSE_REASONS } from './user-alert-clients.js'
 export { visibleUserAlertWhere } from './user-alerts.js'
 export { isTriggerVisibleTo, privateTriggerOwnerOf, teamTriggerWhere, triggerVisibilityOf,

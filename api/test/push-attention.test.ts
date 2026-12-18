@@ -33,6 +33,8 @@ const makeTransaction = (
   rows: AlertRow[],
   options: {
     agentAudience?: unknown
+    /** Members who are guests of the team, with whether the space is in one of their projects. */
+    guests?: Record<string, boolean>
     memberUserIds?: string[]
     ownerAgentId?: string | null
   } = {},
@@ -47,6 +49,8 @@ const makeTransaction = (
     },
     $executeRaw: async () => 1,
     knowledgeSpace: {
+      count: async ({ where }: { where: unknown }) => Number(Object.entries(options.guests ?? {})
+        .some(([guest, opens]) => opens && JSON.stringify(where).includes(guest))),
       findFirst: async () => ({
         channelId: null,
         createdBy: ACTOR_ID,
@@ -68,7 +72,9 @@ const makeTransaction = (
     project: { findUnique: async () => ({ teamId: TEAM_ID, teams: [] }) },
     organizationMember: {
       findFirst: async () => ({ id: 'org-member' }),
-      findMany: async () => (options.memberUserIds ?? [RECIPIENT_ID]).map((userId) => ({ userId })),
+      findMany: async () => (options.memberUserIds ?? [RECIPIENT_ID]).map((userId) => ({
+        userId, user: { guestSetups: options.guests && userId in options.guests ? [{ userId }] : [] },
+      })),
     },
     projectMember: {
       findFirst: async () => ({ id: 'project-member' }),
@@ -182,6 +188,19 @@ test('ordinary publications make no agent visibility query', async () => {
   assert.notEqual(rows[0]?.readAt, null)
   assert.equal(rows[1]?.readAt, null)
   assert.deepEqual(tx.agentVisibilityQueries, [])
+})
+
+test('a guest hears only about documents in their projects', async () => {
+  const published = async (opens: boolean) => {
+    const rows: AlertRow[] = []
+    await createKnowledgePublicationAttention(makeTransaction(rows, {
+      guests: { [OTHER_RECIPIENT_ID]: opens }, memberUserIds: [RECIPIENT_ID, OTHER_RECIPIENT_ID],
+    }) as never, { actorUserId: ACTOR_ID, organizationId: ORG_ID, pageId: PAGE_ID, projectId: PROJECT_ID,
+      spaceId: SPACE_ID, versionId: '00000000-0000-4000-8000-000000000008' })
+    return rows.map((row) => row.userId)
+  }
+  assert.deepEqual(await published(false), [RECIPIENT_ID])
+  assert.deepEqual(await published(true), [RECIPIENT_ID, OTHER_RECIPIENT_ID])
 })
 
 test('an agent-owned publication resolves its audience once for every active recipient set', async () => {

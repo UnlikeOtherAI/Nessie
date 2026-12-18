@@ -36,9 +36,12 @@ const makeStorePrisma = (store: Store): PrismaClient => {
         store.invitations.push({ reference: data.reference, projectIds: data.projectIds })
         return data
       },
-      deleteMany: async ({ where }: { where: { reference: string } }) => {
+      deleteMany: async ({ where }: { where: { reference: string | { notIn: string[] } } }) => {
         const before = store.invitations.length
-        store.invitations = store.invitations.filter((row) => row.reference !== where.reference)
+        const { reference } = where
+        // A clean-up of old ones names what to keep; this store's are old unless it names them.
+        store.invitations = store.invitations.filter((row) => typeof reference === 'string'
+          ? row.reference !== reference : reference.notIn.includes(row.reference))
         return { count: before - store.invitations.length }
       },
     },
@@ -110,8 +113,11 @@ test('a guest invitation keeps its projects under the reference UnlikeOtherAI ca
         return json({ status: 'ok' })
       }
       return json({ data: [{ id: 'inv_1', email: 'alex@outside.test', teamRole: 'guest',
-        clientReference: sentReference, status: 'pending' }], meta: { hasMore: false } })
+        clientReference: sentReference, status: 'pending' }], meta: { hasMore: false },
+      permissions: { createInvitation: true, viewPendingInvitations: true } })
     }))
+    // Declined long ago: UnlikeOtherAI no longer lists it, so nobody can use what it shared.
+    store.invitations.push({ reference: '00000000-0000-4000-8000-0000000000b1', projectIds: [shared] })
     try {
       const response = await app.inject(invite([shared]))
       assert.equal(response.statusCode, 200, response.body)

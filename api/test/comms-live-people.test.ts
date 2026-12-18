@@ -18,6 +18,7 @@ test('comms assignees use the exact current roster without profile or membership
     organization: { findUnique: async () => ({ externalOrgId: 'org' }) },
     team: { findFirst: async () => ({ externalTeamId: 'team' }) },
     user: {
+      findFirst: async () => null,
       upsert: async (query: { create: Record<string, unknown> }) => {
         assert.deepEqual(query.create, { uoaSub: 'person', email: null, displayName: null })
         return { id, uoaSub: 'person' }

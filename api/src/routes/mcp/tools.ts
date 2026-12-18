@@ -113,7 +113,7 @@ export const attachGrantsToRegistryEntries = async (
           agent: {
             organizationId,
             AND: [
-              agentWorkingInTeamWhere(teamId),
+              agentWorkingInTeamWhere(teamId, actorUserId),
               buildAgentVisibilityWhere({ organizationId, userId: actorUserId }),
             ],
           },

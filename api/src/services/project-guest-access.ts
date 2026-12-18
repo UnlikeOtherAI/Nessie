@@ -3,15 +3,17 @@ import { projectInTeamWhere } from '@nessie/db'
 import type { GuestProjectRef, TeamInvitationRecord } from '@nessie/schemas'
 import { endStandingPoliciesForAuthorInTransaction } from '@nessie/team-admin'
 
-import { guestEligibleProjectWhere, projectsInviterMayShare } from './guest-setup.js'
+import { guestEligibleProjectWhere, lockGuestSetup, projectsInviterMayShare } from './guest-setup.js'
 
 /**
  * What an owner or admin changes about a project guest
- * (docs/plans/2026-12-17-project-guests, section 8). UnlikeOtherAI holds the
+ * (docs/standards/project-guests.md). UnlikeOtherAI holds the
  * guest standing; everything here is Nessie's own project membership.
  */
 
 type Actor = { requestId: string; userId: string }
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 const projectRefs = async (
   db: Pick<PrismaClient, 'project'>,
@@ -65,7 +67,7 @@ export const withGuestInvitationProjects = async (
   items: TeamInvitationRecord[],
 ): Promise<TeamInvitationRecord[]> => {
   const references = items.flatMap((item) => item.clientReference ? [item.clientReference] : [])
-    .filter((reference) => /^[0-9a-f-]{36}$/i.test(reference))
+    .filter((reference) => UUID.test(reference))
   if (references.length === 0) return items
   const stored = await prisma.projectGuestInvitation.findMany({
     where: { teamId, reference: { in: references } },
@@ -81,13 +83,34 @@ export const withGuestInvitationProjects = async (
   })
 }
 
+const UNUSED_INVITATION_MS = 90 * 24 * 60 * 60 * 1000
+
+/**
+ * Forgets which projects old invitations shared once nobody can use them: the
+ * ones UnlikeOtherAI no longer lists (declined, withdrawn, replaced) that have
+ * sat unused for 90 days. The wait is for somebody who accepted but has not
+ * opened Nessie yet; their projects are read here at their first sign-in.
+ */
+export const forgetUnusedGuestInvitations = async (
+  prisma: Pick<PrismaClient, 'projectGuestInvitation'>,
+  input: { teamId: string; listed: readonly TeamInvitationRecord[]; now?: Date },
+): Promise<void> => {
+  await prisma.projectGuestInvitation.deleteMany({ where: {
+    teamId: input.teamId,
+    createdAt: { lt: new Date((input.now ?? new Date()).getTime() - UNUSED_INVITATION_MS) },
+    reference: { notIn: input.listed.flatMap((item) =>
+      item.clientReference && UUID.test(item.clientReference) ? [item.clientReference] : []) },
+  } })
+}
+
 const removeFromProjectsInTransaction = async (
   tx: Prisma.TransactionClient,
   input: { organizationId: string; userId: string; projectWhere: Prisma.ProjectWhereInput; actor: Actor },
 ): Promise<number> => {
   const { userId, projectWhere } = input
   const removed = await tx.projectMember.deleteMany({ where: { userId, project: projectWhere } })
-  await tx.channelMember.deleteMany({ where: { userId, channel: { project: { is: projectWhere } } } })
+  // Direct messages are the two people's own, and keep their names for whoever stays.
+  await tx.channelMember.deleteMany({ where: { userId, channel: { type: { not: 'dm' }, project: { is: projectWhere } } } })
   await tx.knowledgeSpaceMember.deleteMany({ where: { userId, space: { project: { is: projectWhere } } } })
   if (removed.count > 0) {
     // Out of a project, they may no longer edit its boards: machine access they gave its triggers ends.
@@ -113,12 +136,13 @@ export const setGuestProjects = async (
 ): Promise<SetGuestProjectsResult> => {
   const { organizationId, teamId, guestUserId } = input
   return prisma.$transaction(async (tx) => {
+    await lockGuestSetup(tx, teamId, guestUserId)
     const setup = await tx.guestSetup.findUnique({
       where: { teamId_userId: { teamId, userId: guestUserId } }, select: { standingId: true },
     })
-    if (!setup) return { ok: false, reason: 'not_a_guest' } as const
+    if (!setup?.standingId) return { ok: false, reason: 'not_a_guest' } as const
     const current = await tx.projectMember.findMany({
-      where: { userId: guestUserId, project: projectInTeamWhere(teamId) },
+      where: { userId: guestUserId, project: projectInTeamWhere(teamId, null) },
       select: { projectId: true },
     })
     const currentIds = new Set(current.map((row) => row.projectId))
@@ -131,7 +155,7 @@ export const setGuestProjects = async (
     if (removed.length > 0) {
       await removeFromProjectsInTransaction(tx, {
         organizationId, userId: guestUserId, actor: input.actor,
-        projectWhere: { id: { in: removed }, AND: [projectInTeamWhere(teamId)] },
+        projectWhere: { id: { in: removed }, AND: [projectInTeamWhere(teamId, null)] },
       })
     }
     if (added.length > 0) {
@@ -149,19 +173,25 @@ export const setGuestProjects = async (
  * Ends a guest's access in the team before UnlikeOtherAI is asked to remove
  * them, so the next request is refused whether or not UOA's change reaches
  * Nessie: their projects, rooms and document spaces in the team go, and so
- * does the set-up record admission needs. A person who is not a guest here is
- * left alone. Their work stays under their name.
+ * does the standing admission needs. The row itself stays, so nothing reads
+ * them as a member of the whole team meanwhile. A person who is not a guest
+ * here is left alone. Their work stays under their name.
  */
 export const endGuestAccess = async (
   prisma: PrismaClient,
   input: { organizationId: string; teamId: string; userId: string; actor: Actor },
 ): Promise<boolean> =>
   prisma.$transaction(async (tx) => {
-    const removed = await tx.guestSetup.deleteMany({ where: { teamId: input.teamId, userId: input.userId } })
-    if (removed.count === 0) return false
+    await lockGuestSetup(tx, input.teamId, input.userId)
+    const where = { teamId_userId: { teamId: input.teamId, userId: input.userId } }
+    const current = await tx.guestSetup.findUnique({ where, select: { standingId: true } })
+    if (!current) return false
+    if (current.standingId) await tx.guestSetup.update({
+      where, data: { standingId: null, endedStandingId: current.standingId },
+    })
     await removeFromProjectsInTransaction(tx, {
       organizationId: input.organizationId, userId: input.userId, actor: input.actor,
-      projectWhere: projectInTeamWhere(input.teamId),
+      projectWhere: projectInTeamWhere(input.teamId, null),
     })
     return true
   })

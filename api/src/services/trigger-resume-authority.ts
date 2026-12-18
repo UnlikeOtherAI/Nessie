@@ -140,7 +140,7 @@ export const prepareTriggerResume = async (
   const checkSavedProject = async (tx: Prisma.TransactionClient) => {
     if (origin.projectId && !await tx.project.count({ where: {
       id: origin.projectId, organizationId: origin.organizationId, deletedAt: null,
-      ...projectInTeamWhere(origin.teamId),
+      ...projectInTeamWhere(origin.teamId, origin.userId),
     } })) throw new TriggerResumeError('Restore the saved project before resuming.')
   }
   if (organization.externalOrgId) {

@@ -133,3 +133,36 @@ dbTest('a public project\'s table is every team member\'s, with nothing granted'
   assert.equal(detail.access.canRead, true)
   assert.equal(detail.access.canEdit, true)
 })
+
+// docs/standards/project-guests.md: a guest has the tables of their projects, never the whole team's.
+dbTest('a guest of the team has their projects\' tables and not the whole team\'s', async (t) => {
+  const f = await tablesFixture(t)
+  const project = await f.prisma.project.create({ data: { organizationId: f.organization.id, name: 'Shared',
+    teamId: f.team.id, visibility: 'protected' } })
+  const open = await f.prisma.project.create({ data: { organizationId: f.organization.id, name: 'Open to the team',
+    teamId: f.team.id, visibility: 'public' } })
+  const [member, guest] = [await f.user(), await f.user()]
+  for (const user of [member, guest]) {
+    await f.prisma.organizationMember.create({ data: { organizationId: f.organization.id, userId: user.id } })
+    await f.prisma.projectMember.create({ data: { projectId: project.id, userId: user.id } })
+  }
+  await f.prisma.guestSetup.create({ data: { teamId: f.team.id, userId: guest.id, standingId: 'accepted' } })
+  const viewerOf = (userId: string) => resolveTableViewerForUser(f.prisma,
+    { organizationId: f.organization.id, teamId: f.team.id, userId }, { canModifyProject })
+  const [memberViewer, guestViewer] = [await viewerOf(member.id), await viewerOf(guest.id)]
+  const whole = await createTable(f.deps, memberViewer, { name: 'Salaries', columns: [{ name: 'Pay', kind: 'text' }] })
+  const other = await createTable(f.deps, memberViewer, { name: 'Elsewhere', projectId: open.id })
+  await createTable(f.deps, memberViewer, { name: 'Plan', projectId: project.id,
+    columns: [{ name: 'Step', kind: 'text' }] })
+  assert.equal((await listTables(f.deps, memberViewer)).tables.length, 3)
+  assert.deepEqual((await listTables(f.deps, guestViewer)).tables.map((table) => table.key), ['plan'])
+  for (const attempt of [
+    () => getTable(f.deps, guestViewer, whole.table.id),
+    () => getTable(f.deps, guestViewer, other.table.id),
+    () => readTableHistory(f.deps, guestViewer, whole.table.id),
+    () => writeRows(f.deps, guestViewer, { table: 'salaries', mode: 'insert', rows: [{ values: { pay: '1' } }] }),
+    () => createTable(f.deps, guestViewer, { name: 'For everybody' }),
+  ]) await assert.rejects(attempt, (error: unknown) => isTeamDataRefusal(error, 'not_available'))
+  await writeRows(f.deps, guestViewer, { table: 'plan', mode: 'insert', rows: [{ values: { step: 'first' } }] })
+  assert.equal((await getTable(f.deps, memberViewer, 'plan')).table.rowCount, 1)
+})

@@ -4,7 +4,7 @@ import { ActivityIndicator, Keyboard, ScrollView, StyleSheet, Text, View } from 
 import { ConversationStack } from '../catalogue.generated'
 import { AndroidChatCards } from './AndroidChatCards'
 import { messageCardTarget } from './card-model'
-import { ChatIdentityTile, personLabel } from './ChatAvatar'
+import { ChatIdentityTile, GuestBadge, personLabel } from './ChatAvatar'
 import { ChatComposer } from './ChatComposer'
 import { chatMedia, composerDraftKey } from './ConversationDraft'
 import { ChatButton, ChatEmojiPicker, ChatSheet, ChatTextInput, type ConversationPalette, InlineChatMarkdown,
@@ -172,6 +172,8 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
       <View style={styles.content}>
         <View style={styles.messageHeader}>
           <Text style={[styles.author, { color: palette.text }]}>{author}</Text>
+          {people.some(candidate => candidate.guest === true && candidate.id === authorId) && !row.agentId
+            ? <GuestBadge palette={palette} /> : null}
           <Text style={[styles.time, { color: palette.textMuted }]}>{dateText(row.createdAt, true)}</Text>
           {access.readable && row.editedAt != null ?
             <Text style={[styles.time, { color: palette.textMuted }]}>{chatText(palette, '(edited)')}</Text> : null}

@@ -97,7 +97,8 @@
     "guests": {
       "title": "Tabhair cuireadh d’aoi chuig tionscadail roghnaithe",
       "text": [
-        "Is éard is aoi ann duine lasmuigh den fhoireann, cliant nó conraitheoir mar shampla, a oibríonn leat i dtionscadail roghnaithe amháin. Sna tionscadail sin is ball iomlán é: oibríonn sé ar na cláir agus na ticéid, scríobhann sé na doiciméid atá comhdaithe ann agus postálann sé i gcainéil an tionscadail. Ní fheiceann sé aon rud eile san fhoireann. Úsáideann aoi suíochán íoctha, díreach cosúil le haon bhall."
+        "Is éard is aoi ann duine lasmuigh den fhoireann, cliant nó conraitheoir mar shampla, a oibríonn leat i dtionscadail roghnaithe amháin. Sna tionscadail sin is ball iomlán é: oibríonn sé ar na cláir agus na ticéid, scríobhann sé na doiciméid atá comhdaithe ann agus postálann sé i gcainéil an tionscadail. Ní fheiceann sé aon rud eile san fhoireann. Úsáideann aoi suíochán íoctha, díreach cosúil le haon bhall.",
+        "Tugann gníomhairí freagra ar aoi mar a thugann siad ar aon bhall eile. Nuair a chuardaíonn gníomhaire rud éigin d’aoi, ní aimsíonn sé ach an méid ar féidir leis an aoi sin a oscailt. Léann aoi freisin a bhfreagraíonn gníomhairí duitse i gcainéil an tionscadail. Is féidir le haíonna cuardach a dhéanamh, páirt a ghlacadh i nglaonna agus teachtaireachtaí díreacha a sheoladh chuig na daoine ina dtionscadail freisin."
       ],
       "steps": [
         "Oscail an tionscadal, ansin <strong>Socruithe</strong> → <strong>Daoine</strong>, agus brúigh <strong>Tabhair cuireadh d’aoi</strong>. Nó, in <strong>Admin</strong> → <strong>Daoine</strong>, brúigh <strong>Tabhair cuireadh do dhaoine</strong> agus roghnaigh <strong>Tabhair cuireadh d’aoi</strong>.",

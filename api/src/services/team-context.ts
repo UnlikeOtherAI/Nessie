@@ -1,5 +1,5 @@
 import type { TeamInterface } from '@nessie/schemas'
-import { requireUoaRoleClaims } from './uoa-roles.js'
+import { isUoaGuestTeamClaim, requireUoaRoleClaims } from './uoa-roles.js'
 import type { MemberRole, Prisma, PrismaClient } from '@prisma/client'
 import {
   applySupervisedInvitationsOnEntry,
@@ -35,7 +35,7 @@ import {
   lockBootstrapInitialization,
   seedBootstrapRecordsInTransaction,
 } from '../db/seed.js'
-import { isUoaGuestTeamClaim, resolveGuestTeamContext, type GuestTeamContext } from './guest-team-context.js'
+import { resolveGuestTeamContext, type GuestTeamContext } from './guest-team-context.js'
 
 const CREATED_AT_ASC = { createdAt: 'asc' } as const
 
@@ -269,9 +269,9 @@ export const resolveUoaTeamContext = async (
 }
 
 /**
- * Sign-in and team switch: a member's context, or a project guest's when the
- * verified token names the person a guest of the exact team they are entering
- * (docs/plans/2026-12-17-project-guests). Other callers use
+ * Sign-in and team switch: a member's context, or a guest's when the verified
+ * token names the person a guest of the exact team they are entering
+ * (docs/standards/project-guests.md). Other callers use
  * `resolveUoaTeamContext`, which still refuses the guest role.
  */
 export const resolveUoaSignInContext = async (

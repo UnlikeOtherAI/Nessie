@@ -59,7 +59,8 @@ export const resolvePrivateTicketBoardAuthority = async (
   }
   const board = await prisma.board.findFirst({
     where: { id: input.boardId, organizationId: input.organizationId, archivedAt: null,
-      project: { deletedAt: null, organizationId: input.organizationId, AND: [projectInTeamWhere(agent.teamId)],
+      project: { deletedAt: null, organizationId: input.organizationId,
+        AND: [projectInTeamWhere(agent.teamId, ownerUserId)],
         ...(!organizationAdmin ? { members: { some: { userId: ownerUserId } } } : {}) } },
     select: { projectId: true },
   })
@@ -70,7 +71,7 @@ export const resolvePrivateTicketBoardAuthority = async (
       dmKey: privateAgentHomeKey({ agentId: input.agentId, organizationId: input.organizationId, ownerUserId }),
       agentBindings: { some: { agentId: input.agentId } },
       members: { some: { userId: ownerUserId }, every: { userId: ownerUserId } },
-      project: { deletedAt: null, AND: [projectInTeamWhere(agent.teamId)] } },
+      project: { deletedAt: null, AND: [projectInTeamWhere(agent.teamId, ownerUserId)] } },
     select: { id: true },
   })
   return channel ? { ...input, ownerUserId, teamId: agent.teamId,

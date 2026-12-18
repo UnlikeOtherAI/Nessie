@@ -165,6 +165,7 @@ const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string; leg
           : null
       },
     },
+    guestSetup: { count: async () => 0 },
     teamSectionRule: { findMany: async () => [] },
     scopedSetting: { findMany: async () => [] },
     team: {

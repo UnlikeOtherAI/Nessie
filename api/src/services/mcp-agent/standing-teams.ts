@@ -2,7 +2,7 @@ import type { AgentAccessCredential, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { resolveScopedSetting } from '@nessie/runtime'
 import { AGENT_PAIRING_SETTING_KEY, agentPairingAllowed, type AuthorizedActionContext } from '@nessie/schemas'
-import { resolveUoaTeamContext } from '../team-context.js'
+import { resolveUoaSignInContext } from '../team-context.js'
 import { renewAgentConnectionGrant, type AgentGrantDeps } from './agent-connection-grant.js'
 import { replayableUoaIdentity } from './agent-credential.js'
 import { admitAgentTeam, agentConnectionTeams, type AgentConnectionTeam } from './agent-teams.js'
@@ -134,7 +134,7 @@ export const admitStandingTeam = async (deps: RouteDeps, grant: AgentGrantDeps,
       const live = await renewAgentConnectionGrant(deps.prisma, grant, proof, false, { target: identity })
       if (live.status === 'unavailable') throw new TeamDirectoryError(true)
       if (live.status !== 'allowed') return null
-      const context = await resolveUoaTeamContext(deps.prisma, { email: '', uoaSub: identity.subject,
+      const context = await resolveUoaSignInContext(deps.prisma, { email: '', uoaSub: identity.subject,
         team: { activeOrgId: identity.organizationId, activeTeamId: identity.teamId,
           orgRole: live.renewal.organizationRole,
           teamIds: live.renewal.teamIds, teamRoles: live.renewal.teamRoles } })

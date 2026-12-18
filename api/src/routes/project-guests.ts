@@ -10,6 +10,7 @@ import {
   type AuthorizedActionContext,
   type TeamGuest,
   type TeamGuestsResponse,
+  type TeamInvitationRecord,
 } from '@nessie/schemas'
 import { readTeamInterface } from '@nessie/team-admin'
 
@@ -18,6 +19,7 @@ import { emitAuditEvent } from '../services/audit.js'
 import { projectsInviterMayShare } from '../services/guest-setup.js'
 import {
   endGuestAccess,
+  forgetUnusedGuestInvitations,
   listShareableProjects,
   readGuestProjects,
   setGuestProjects,
@@ -37,7 +39,7 @@ import { requireRosterTeam, TeamTargetSchema, type TargetTeam } from './team-tar
 import type { RouteDeps } from './types.js'
 
 /**
- * Project guests, from the owner's side (docs/plans/2026-12-17-project-guests):
+ * Project guests, from the owner's side (docs/standards/project-guests.md):
  * invite someone from outside to chosen projects, see the team's guests and
  * their projects, change those projects, and remove a guest.
  *
@@ -147,8 +149,19 @@ export const registerProjectGuestRoutes = (
         email: body.email, ...(body.name ? { name: body.name } : {}),
         teamRole: UOA_GUEST_ROLE, clientReference: reference,
       }, subjectDeps)
-      const page = await listTeamInvitations(team, { limit: ROSTER_PAGE_LIMIT }, subjectDeps)
-      sent = page.items.some((invitation) => invitation.clientReference === reference)
+      const listed: TeamInvitationRecord[] = []
+      let cursor: string | undefined
+      let seesAll = true
+      for (let count = 0; count < ROSTER_PAGE_CAP; count += 1) {
+        const page = await listTeamInvitations(team,
+          { limit: ROSTER_PAGE_LIMIT, ...(cursor ? { cursor } : {}) }, subjectDeps)
+        listed.push(...page.items)
+        seesAll &&= page.permissions.viewPendingInvitations
+        cursor = page.meta.nextCursor ?? undefined
+        if (!cursor) break
+      }
+      sent = listed.some((invitation) => invitation.clientReference === reference)
+      if (seesAll && !cursor) await forgetUnusedGuestInvitations(prisma, { teamId: team.teamId, listed })
     } catch (error) {
       await prisma.projectGuestInvitation.deleteMany({ where: { reference } })
       if (sendMemberManagementError(request, reply, error, 'team')) return reply

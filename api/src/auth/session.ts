@@ -43,12 +43,6 @@ const SessionTokenClaimsSchema = z.object({
   // Historical tokens without tv are checked as generation zero below.
   tv: z.number().int().nonnegative().safe().optional(),
   uoaIdentity: UoaSessionIdentitySchema.optional(),
-  /**
-   * Set only on a session issued to a project guest
-   * (docs/plans/2026-12-17-project-guests). It is never authority: it only
-   * sends admission to the guest path, which asks UnlikeOtherAI again.
-   */
-  standing: z.literal('guest').optional(),
 })
 
 export type SessionTokenClaims = z.infer<typeof SessionTokenClaimsSchema>

@@ -63,7 +63,7 @@ export const addPersonalAssistantPresence = async (
       where: {
         id: input.channelId,
         organizationId: input.organizationId,
-        ...channelInTeamWhere(input.teamId),
+        ...channelInTeamWhere(input.teamId, input.userId),
         systemChannelType: null,
         dashboardId: null,
         members: { some: { userId: input.userId } },
@@ -141,7 +141,7 @@ export const removePersonalAssistantPresence = async (
         id: input.channelId,
         organizationId: input.organizationId,
         systemChannelType: null,
-        ...channelInTeamWhere(input.teamId),
+        ...channelInTeamWhere(input.teamId, input.actorUserId),
       },
       select: { id: true },
     }),

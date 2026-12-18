@@ -80,6 +80,7 @@ const makeContext = async (options: {
     projectMember: { findMany: async () => [{ projectId: PROJECT }] },
     knowledgeSpace: { findMany: async () => [] },
     agent: { findMany: async () => [], findUnique: async () => ({ visibility: 'team' }) },
+    guestSetup: { count: async () => 0 },
     teamMember: { findMany: async () => [{ teamId: TEAM }],
       findFirst: async () => ({ id: TEAM, role: 'member' }), findUnique: async () => ({ id: TEAM, role: 'member' }) },
     approvalRequest: { findFirst: async () => null },

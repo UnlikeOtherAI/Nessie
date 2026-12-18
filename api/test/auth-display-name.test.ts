@@ -51,6 +51,7 @@ const makePrisma = () => {
     teamMember: { findMany: async () => [] },
     team: { findMany: async () => [] },
     // The team interface read; nothing stored means every team is work.
+    guestSetup: { count: async () => 0 },
     teamSectionRule: { findMany: async () => [] },
     scopedSetting: { findMany: async () => [] },
     user: {

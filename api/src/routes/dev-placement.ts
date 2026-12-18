@@ -1,4 +1,4 @@
-import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { devMachineVisible, readDevMachines } from '@nessie/executor-manage'
 import { DevPlacementSchema, DevPlacementViewSchema } from '@nessie/schemas'
 import { canActorEditProjectBoards } from '@nessie/team-admin'
@@ -23,7 +23,7 @@ export const registerDevPlacementRoutes = (app: FastifyInstance, deps: RouteDeps
     const result = await deps.prisma.$transaction(async db => {
       if (update) await db.$queryRaw`SELECT id FROM tasks WHERE id = ${taskId}::uuid FOR NO KEY UPDATE`
       const task = await db.task.findFirst({ where: { id: taskId, organizationId: actor.tenant.organizationId,
-        project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant)) } },
+        project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)) } },
       select: { projectId: true, board: { select: { archivedAt: true } } } })
       if (!task?.projectId) return { error: 'NOT_FOUND' } as const
       const canEdit = !task.board?.archivedAt && await canActorEditProjectBoards(db, actor, task.projectId)

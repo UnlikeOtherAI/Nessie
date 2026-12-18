@@ -1,5 +1,7 @@
 import { Prisma, type AgentTrigger } from '@prisma/client'
-import { agentInTeamWhere, channelInTeamWhere, selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
+import {
+  agentInTeamWhere, channelInTeamWhere, selectedTeamIdOf, workflowInstallationInTeamWhere, type TeamViewer,
+} from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { agentTriggerScopeWhere, type AgentTriggerScope } from '@nessie/team-admin'
 
@@ -47,13 +49,13 @@ export const triggerRevisionWhere = (revision: TriggerRevision): Prisma.AgentTri
   healthRevision: revision.healthRevision,
 })
 
-const triggerInTeamWhere = (teamId: string): Prisma.AgentTriggerWhereInput => ({
+const triggerInTeamWhere = (teamId: string, viewer: TeamViewer): Prisma.AgentTriggerWhereInput => ({
   OR: [
-    { agent: agentInTeamWhere(teamId) },
+    { agent: agentInTeamWhere(teamId, viewer) },
     // System and legacy unplaced agents are scoped through their trigger's room.
     { agent: { teamId: null }, OR: [
-      { targetChannel: { is: channelInTeamWhere(teamId) } },
-      { targetChannelId: null, targetThread: { is: { channel: channelInTeamWhere(teamId) } } },
+      { targetChannel: { is: channelInTeamWhere(teamId, viewer) } },
+      { targetChannelId: null, targetThread: { is: { channel: channelInTeamWhere(teamId, viewer) } } },
     ] },
     { workflowInstallation: workflowInstallationInTeamWhere(teamId) },
   ],
@@ -75,7 +77,8 @@ export const triggerOperationWhere = (
   ...predicates: Prisma.AgentTriggerWhereInput[]
 ): Prisma.AgentTriggerWhereInput => ({
   id: scope.triggerId,
-  AND: [triggerViewerWhere(scope), ...(scope.teamId ? [triggerInTeamWhere(scope.teamId)] : []), ...predicates],
+  AND: [triggerViewerWhere(scope), ...(scope.teamId ? [triggerInTeamWhere(scope.teamId, scope.viewerUserId)] : []),
+    ...predicates],
 })
 
 /** Abort the transaction when the admitted definition changed before the write. */

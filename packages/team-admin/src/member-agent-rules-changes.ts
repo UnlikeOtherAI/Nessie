@@ -44,7 +44,7 @@ const assertTeamAgents = async (prisma: PrismaClient, team: Team, agentIds: read
   if (ids.length === 0) return
   const found = await prisma.agent.count({ where: {
     id: { in: ids }, organizationId: team.organizationId, deletedAt: null,
-    AND: [agentWorkingInTeamWhere(team.teamId)],
+    AND: [agentWorkingInTeamWhere(team.teamId, null)],
   } })
   if (found !== ids.length) throw new MemberRulesChangeRefusedError('agent_not_found')
 }

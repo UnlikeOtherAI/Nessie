@@ -17,7 +17,7 @@ import { assertDashboardAccess, resolveDashboardAccess } from '../access.js'
 import type { DashboardContext } from './dashboards.js'
 import { DashboardServiceError } from './dashboards.js'
 import {
-  assertDashboardSourcesReadableForViewer, assertDashboardContentReadable, publicProjectInSelectedTeam,
+  assertDashboardSourcesReadableForViewer, assertDashboardContentReadable,
 } from './dashboard-source-access.js'
 
 export type EmbedMode = 'live' | 'static'
@@ -265,107 +265,6 @@ const embedAudienceAlreadyReaches = async (
     select: { id: true },
   })
   return Boolean(grant)
-}
-
-/** A presented dashboard is also a reference in a channel, so it cannot widen reach. */
-export const assertDashboardAudienceForChannel = async (
-  context: DashboardContext,
-  input: {
-    dashboardId: string
-    channelId: string
-    /**
-     * This channel is the acting person's own structurally single-user home
-     * DM: the only human who can read it is that person. Presenting anything
-     * they can already read into it therefore reaches nobody new — which
-     * covers both the dashboard itself and any source whose audience basis is
-     * that person alone. Only the worker sets it, and only after its
-     * global-home predicate has proved the room really is that shape.
-     */
-    allowOwnerPersonalDm?: boolean
-  },
-): Promise<void> => {
-  const dashboard = await context.prisma.dashboard.findFirst({
-    where: { id: input.dashboardId, organizationId: context.actor.organizationId },
-    select: { projectId: true },
-  })
-  if (!dashboard) throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
-  const channel = await context.prisma.channel.findFirst({
-    where: { id: input.channelId, organizationId: context.actor.organizationId },
-    select: { projectId: true },
-  })
-  // Two ways presenting reaches nobody new:
-  //
-  //   - the room is inside the dashboard's own project, so its readers are
-  //     already the dashboard's audience. This replaced two arms that cannot
-  //     exist now that a dashboard has one home: an organization home reaching
-  //     the whole tenant, and a channel home matching this exact room.
-  //   - the room is the acting person's own structurally single-user home DM,
-  //     where the only human reader is that person — and the caller has
-  //     already proved they can read this dashboard. A Dashboard Designer run
-  //     builds a dashboard in a project and then shows it back in that DM;
-  //     without this the reply would be refused for widening an audience of
-  //     one to an audience of one. The worker opts in only after its
-  //     global-home predicate proves the structural fact.
-  const homeCoversChannel = channel?.projectId === dashboard.projectId
-    || input.allowOwnerPersonalDm === true
-  const grant = homeCoversChannel ? null : await context.prisma.dashboardGrant.findFirst({
-    where: {
-      organizationId: context.actor.organizationId,
-      resourceType: 'dashboard',
-      resourceId: input.dashboardId,
-      subjectType: 'channel',
-      subjectId: input.channelId,
-      revokedAt: null,
-    },
-    select: { id: true },
-  })
-  if (!homeCoversChannel && !grant) {
-    throw new DashboardServiceError(
-      409,
-      'DASHBOARD_SHARE_REQUIRED',
-      'this conversation does not already have access to the dashboard',
-    )
-  }
-
-  const materials = await context.prisma.dashboardSourceMaterial.findMany({
-    where: {
-      organizationId: context.actor.organizationId,
-      source: { widgets: { some: { dashboardId: input.dashboardId } } },
-    },
-    select: { accessBasis: true },
-  })
-  for (const material of materials) {
-    const basis = Array.isArray(material.accessBasis) ? material.accessBasis : null
-    if (!basis || basis.length === 0) {
-      throw new DashboardServiceError(
-        409,
-        'DASHBOARD_SOURCE_AUDIENCE_MISMATCH',
-        'the source has no verified audience basis',
-      )
-    }
-    // Every consumed source must cover this audience. One broad scope never
-    // declassifies another private scope carried by the same material.
-    const checks = await Promise.all(basis.map(async (scope) => {
-      if (!scope || typeof scope !== 'object') return false
-      const value = scope as { scopeType?: unknown; scopeId?: unknown }
-      return (value.scopeType === 'organization' && value.scopeId === context.actor.organizationId)
-        || (value.scopeType === 'channel' && value.scopeId === input.channelId)
-        || (value.scopeType === 'team' && value.scopeId === context.membership.selectedTeamId
-          && (input.allowOwnerPersonalDm === true || (channel?.projectId
-            && await context.membership.isProjectInSelectedTeam(channel.projectId))))
-        || (value.scopeType === 'project' && typeof value.scopeId === 'string'
-          && (value.scopeId === channel?.projectId || await publicProjectInSelectedTeam(context, value.scopeId)))
-        || (input.allowOwnerPersonalDm === true
-          && value.scopeType === 'user' && value.scopeId === context.actor.userId)
-    }))
-    if (!checks.every(Boolean)) {
-      throw new DashboardServiceError(
-        409,
-        'DASHBOARD_SOURCE_AUDIENCE_MISMATCH',
-        'this conversation is not entitled to every source used by the dashboard',
-      )
-    }
-  }
 }
 
 /**

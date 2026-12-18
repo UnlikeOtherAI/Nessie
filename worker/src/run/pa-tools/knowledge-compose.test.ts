@@ -145,6 +145,7 @@ const makeHarness = (
       projectMember: { findMany: async () => [] },
       knowledgeSpace: { findMany: async () => [] },
       task: { findFirst: async () => task },
+      guestSetup: { count: async () => 0 },
       teamMember: { findMany: async () => [] },
     },
     run: { id: 'run-1', messageId: 'message-1', threadId: 'thread-1' },

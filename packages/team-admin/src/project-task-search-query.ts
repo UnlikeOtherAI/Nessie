@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient, type TaskPriority, type TaskStatus } from '@prisma/client'
+import type { TeamViewer } from '@nessie/db'
 import type { PaginationDirection } from '@nessie/schemas'
 import { searchSafeRunSql } from '@nessie/runtime'
 
@@ -42,6 +43,7 @@ export type StructuralTaskSearchQuery = {
 
 export const searchSafeTaskRunAdmission = (
   teamId: string | null | undefined,
+  viewer: TeamViewer,
 ): ((task: Prisma.Sql) => Prisma.Sql) => (task) => Prisma.sql`EXISTS (
   SELECT 1 FROM runs r
   JOIN threads th ON th.id = r.thread_id
@@ -52,6 +54,7 @@ export const searchSafeTaskRunAdmission = (
       channel: Prisma.sql`ch`,
       organizationId: Prisma.sql`${task}.organization_id`,
       teamId,
+      viewer,
     })}
 )`
 
@@ -159,7 +162,7 @@ export const searchProjectTaskPage = async (
   if (input.parentTaskId === 'none') clauses.push(Prisma.sql`t.parent_task_id IS NULL`)
   else if (input.parentTaskId) clauses.push(Prisma.sql`t.parent_task_id = ${input.parentTaskId}::uuid`)
 
-  const admitRun = input.runAdmission ?? searchSafeTaskRunAdmission(null)
+  const admitRun = input.runAdmission ?? searchSafeTaskRunAdmission(null, null)
   clauses.push(Prisma.sql`(${t}.run_id IS NULL OR ${admitRun(t)})`)
   if (input.cursor) clauses.push(keysetCursorSql(input.parentOrder, coverageOrder, input.direction, input.cursor))
 

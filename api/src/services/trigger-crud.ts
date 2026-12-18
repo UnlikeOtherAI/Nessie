@@ -93,7 +93,7 @@ export const listScheduledTriggers = async (
       OR: [
         {
           agent: {
-            AND: [agentInTeamWhere(input.teamId), buildAgentVisibilityWhere({
+            AND: [agentInTeamWhere(input.teamId, input.userId), buildAgentVisibilityWhere({
               organizationId: input.organizationId,
               userId: input.userId,
             })],

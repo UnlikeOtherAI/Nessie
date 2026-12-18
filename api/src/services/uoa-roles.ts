@@ -1,4 +1,5 @@
 import type { MemberRole } from '@prisma/client'
+import { isUoaGuestRole } from '@nessie/schemas'
 
 import type { ExternalAuthTeam } from './identity-display.js'
 
@@ -88,6 +89,25 @@ export const requireUoaRoleClaims = (claims: UoaRoleClaims): { orgRole: MemberRo
   if (!claims.teamRole) throw new UoaUnrecognizedRoleError('team', '(missing)')
   return { orgRole: claims.orgRole, teamRole: claims.teamRole }
 }
+
+/**
+ * True when the verified token names this person a guest of the exact team
+ * they are entering (docs/standards/project-guests.md). Only the role in that
+ * team counts: someone who is a member of another team is still a guest here.
+ */
+export const isUoaGuestTeamClaim = (
+  team: ExternalAuthTeam | undefined,
+  externalTeamId: string | undefined,
+): boolean =>
+  Boolean(externalTeamId) && Object.hasOwn(team?.teamRoles ?? {}, externalTeamId!)
+  && isUoaGuestRole(team!.teamRoles[externalTeamId!])
+
+/** The role a session of this exact team carries: a guest of it works as an ordinary member. */
+export const requireUoaSessionRole = (
+  team: ExternalAuthTeam | undefined,
+  externalTeamId: string | undefined,
+): MemberRole => isUoaGuestTeamClaim(team, externalTeamId)
+  ? 'member' : requireUoaRoleClaims(resolveUoaRoleClaims(team, externalTeamId)).orgRole
 
 /**
  * What UOA asserted about this person's teams, keyed by external organisation

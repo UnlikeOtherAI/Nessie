@@ -1,23 +1,25 @@
 import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
-import { TaskIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
+import { isAdminActor, TaskIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { setTicketPriority } from '@nessie/team-admin'
 import { SetTaskPriorityBodySchema } from '../contracts/tasks-board.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { projectViewerOf } from '../lib/viewer-scope.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { getTask } from '../services/tasks.js'
 import type { RouteDeps } from './types.js'
 
-/** Who sets a ticket's priority: the caller's project viewer, a guest's projects included. */
-export const triageViewer = (actor: AuthorizedActionContext) => projectViewerOf(actor)
+export const triageViewer = (actor: AuthorizedActionContext) => ({
+  organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
+  userId: actor.actor.actorId, isOrganizationAdmin: isAdminActor(actor),
+})
 
 export function registerTaskPriorityRoute(
   app: FastifyInstance,
   deps: RouteDeps,
 ) {
   const { prisma, requireActorContext, requireUserActor, taskVisibilityFor } = deps
-  app.post('/api/v1/tasks/:taskId/priority', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/priority', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const taskId = parseInput(TaskIdSchema, routeParams(request.params, 'taskId').taskId, reply, 'taskId')

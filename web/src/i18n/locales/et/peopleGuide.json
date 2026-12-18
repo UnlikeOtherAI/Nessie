@@ -97,7 +97,8 @@
     "guests": {
       "title": "Kutsu külaline valitud projektidesse",
       "text": [
-        "Külaline on keegi väljastpoolt meeskonda, näiteks klient või alltöövõtja, kes töötab teiega ainult valitud projektides. Neis on ta täieõiguslik liige: töötab tahvlite ja piletitega, kirjutab sinna salvestatud dokumente ja postitab projekti kanalitesse. Muud meeskonnas ta ei näe. Külaline võtab tasulise koha nagu iga liige."
+        "Külaline on keegi väljastpoolt meeskonda, näiteks klient või alltöövõtja, kes töötab teiega ainult valitud projektides. Neis on ta täieõiguslik liige: töötab tahvlite ja piletitega, kirjutab sinna salvestatud dokumente ja postitab projekti kanalitesse. Muud meeskonnas ta ei näe. Külaline võtab tasulise koha nagu iga liige.",
+        "Agendid vastavad külalisele nagu igale teisele liikmele. Kui agent külalise jaoks midagi otsib, leiab ta ainult selle, mida see külaline ise avada saab. Külaline loeb ka seda, mida agendid teile projekti kanalites vastavad. Külalised saavad ka otsida, kõnedega liituda ja saata otsesõnumeid oma projektide inimestele."
       ],
       "steps": [
         "Ava projekt, siis <strong>Seaded</strong> → <strong>Inimesed</strong>, ja vajuta <strong>Kutsu külaline</strong>. Või vajuta lehel <strong>Admin</strong> → <strong>Inimesed</strong> nuppu <strong>Kutsu inimesi</strong> ja vali <strong>Kutsu külaline</strong>.",

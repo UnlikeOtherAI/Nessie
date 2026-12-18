@@ -133,8 +133,8 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
         }
       },
       // The run's team holds every test agent's home; any other read lists none.
-      findMany: async (args?: { where?: { teamId?: string; AND?: unknown } }) => (
-        args?.where?.teamId !== undefined && !args.where.AND
+      findMany: async (args?: { where?: { teamId?: string } }) => (
+        args?.where?.teamId !== undefined
           ? [...agents.map(({ id }) => ({ id })), { id: 'agent-parent' }]
           : []
       ),
@@ -146,6 +146,7 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1' }) },
     channelMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     teamMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
     knowledgePage: {

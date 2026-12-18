@@ -461,6 +461,7 @@ export const makeExternalAgentPrismaFake = (
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     user: { findUnique: async () => ({ uoaSub: null }) },
     teamMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => [] },
     toolRegistryEntry: {
       deleteMany: async (args: { where: { mcpInstanceId: string } }) => {

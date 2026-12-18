@@ -28,7 +28,7 @@ export const registerProjectArchiveRoutes = (app: FastifyInstance, deps: RouteDe
         await tx.$queryRaw`SELECT id FROM projects WHERE id = ${projectId}::uuid FOR UPDATE`
         const current = await tx.project.findFirstOrThrow({ where: { id: projectId,
           organizationId: actor.tenant.organizationId, deletedAt: null, channelRoot: false,
-          AND: [projectInTeamWhere(viewer.teamId)] } })
+          AND: [projectInTeamWhere(viewer.teamId, viewer.userId)] } })
         if (action === 'archive' && !current.archivedAt) {
           await ensureProjectDocumentsSpaceInTransaction(tx, { organizationId: actor.tenant.organizationId,
             projectId, actorId: actor.actor.actorId })

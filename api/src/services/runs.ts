@@ -55,9 +55,9 @@ export const listActiveRuns = async (
 ): Promise<ActiveRunSummary[]> => {
   const runs = await prisma.run.findMany({
     where: {
-      agent: { AND: [agentWorkingInTeamWhere(teamId), buildAgentVisibilityWhere({ organizationId, userId })] },
+      agent: { AND: [agentWorkingInTeamWhere(teamId, userId), buildAgentVisibilityWhere({ organizationId, userId })] },
       status: { in: ACTIVE_RUN_STATUSES },
-      thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
+      thread: { channel: { organizationId, ...channelInTeamWhere(teamId, userId) } },
     },
     orderBy: { createdAt: 'desc' },
     take: 100,
@@ -118,9 +118,9 @@ export const listRestartableRuns = async (
 ): Promise<RestartableRunSummary[]> => {
   const runs = await prisma.run.findMany({
     where: {
-      agent: { AND: [agentWorkingInTeamWhere(teamId), buildAgentVisibilityWhere({ organizationId, userId })] },
+      agent: { AND: [agentWorkingInTeamWhere(teamId, userId), buildAgentVisibilityWhere({ organizationId, userId })] },
       status: { in: RESTARTABLE_RUN_STATUSES },
-      thread: { ticketWork: { none: {} }, channel: { organizationId, ...channelInTeamWhere(teamId) } },
+      thread: { ticketWork: { none: {} }, channel: { organizationId, ...channelInTeamWhere(teamId, userId) } },
       ticketWorkId: null,
       triggerMessageId: { not: null },
     },

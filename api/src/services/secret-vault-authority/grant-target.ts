@@ -72,7 +72,7 @@ export const consumeSecretGrantTarget = async (
   prisma: VaultAuthorityDb, authority: SecretVaultAuthority, prepared: PreparedSecretGrantTarget,
 ): Promise<Principal | null> => {
   if (!(prepared instanceof GrantTarget) || !prepared.isCurrent(authority)) throw new SecretVaultAuthorityError()
-  const { organizationId, teamId, subject } = await readSecretVaultAuthority(prisma, authority)
+  const { actorId, organizationId, teamId, subject } = await readSecretVaultAuthority(prisma, authority)
   const principal = prepared.principal
   const { principalId, principalType } = principal
   if (principalType === 'user') {
@@ -91,9 +91,9 @@ export const consumeSecretGrantTarget = async (
   if (principalType === 'organization') return principalId === organizationId ? principal : null
   if (principalType === 'team') return principalId === teamId ? principal : null
   if (principalType === 'agent') return await prisma.agent.findFirst({ where: {
-    id: principalId, organizationId, ...agentInTeamWhere(teamId),
+    id: principalId, organizationId, ...agentInTeamWhere(teamId, actorId),
   }, select: { id: true } }) ? principal : null
   return await prisma.project.findFirst({ where: {
-    id: principalId, organizationId, deletedAt: null, AND: [projectInTeamWhere(teamId)],
+    id: principalId, organizationId, deletedAt: null, AND: [projectInTeamWhere(teamId, actorId)],
   }, select: { id: true } }) ? principal : null
 }

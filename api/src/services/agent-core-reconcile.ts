@@ -1,4 +1,4 @@
-import { agentInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { agentInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { AgentCoreConflictError, KnowledgeConflictError, reconcileAgentCoreDocument } from '@nessie/knowledge'
 import { AgentEditAuthorityError } from '@nessie/runtime'
 import { type AuthorizedActionContext, type ReconcileAgentCoreDocumentBody } from '@nessie/schemas'
@@ -22,7 +22,7 @@ export const reconcileAgentCoreForPerson = async (
   if (!await deps.isAgentAccessibleToActor(actor, agentId)) return null
   const { organizationId, teamId } = actor.tenant
   if (paired && !await deps.prisma.agent.findFirst({
-    where: { id: agentId, organizationId, ...agentInTeamWhere(selectedTeamIdOf(actor.tenant)) },
+    where: { id: agentId, organizationId, ...agentInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)) },
     select: { id: true },
   })) return null
   try {

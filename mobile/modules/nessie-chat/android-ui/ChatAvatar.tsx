@@ -6,6 +6,7 @@ import { SvgXml } from 'react-native-svg'
 import type { ChatRecord } from './conversation-model'
 import { string } from './conversation-model'
 import type { ChatSession } from './session'
+import { chatText } from './strings'
 import {
   AGENT_PALETTE,
   contrastingInk,
@@ -185,7 +186,18 @@ const styles = StyleSheet.create({
   initials: {
     fontWeight: '700',
   },
+  badge: {
+    borderRadius: 4, borderWidth: StyleSheet.hairlineWidth, fontSize: 11, fontWeight: '600',
+    paddingHorizontal: 6, paddingVertical: 1,
+  },
 })
+
+/** Beside the name of a guest from outside the team, so people know who reads what they write. */
+export const GuestBadge = ({ palette }: { palette: Readonly<Record<string, string>> }) => (
+  <Text style={[styles.badge, { color: palette.textMuted, borderColor: palette.divider }]}>
+    {chatText(palette, 'guest')}
+  </Text>
+)
 
 export function ChannelRowAvatar({
   api,

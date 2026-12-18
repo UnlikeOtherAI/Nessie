@@ -76,7 +76,7 @@ export const listDashboardsForActor = async (
     prisma.dashboard.findMany({
       where: {
         organizationId: actor.organizationId,
-        project: { is: { AND: [projectInTeamWhere(membership.selectedTeamId ?? '')],
+        project: { is: { AND: [projectInTeamWhere(membership.selectedTeamId ?? '', actor.userId)],
           channelRoot: false, deletedAt: null } },
         archivedAt: null,
         ...(filter.projectId ? { projectId: filter.projectId } : {}),

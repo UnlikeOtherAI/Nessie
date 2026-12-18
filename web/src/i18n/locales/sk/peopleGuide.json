@@ -97,7 +97,8 @@
     "guests": {
       "title": "Pozvať hosťa do vybraných projektov",
       "text": [
-        "Hosť je niekto mimo tímu, napríklad klient alebo dodávateľ, kto s vami pracuje len vo vybraných projektoch. V nich je plnohodnotným členom: pracuje na nástenkách a úlohách, píše dokumenty, ktoré tam patria, a píše do kanálov projektu. Nič iné v tíme nevidí. Hosť zaberá platené miesto ako každý člen."
+        "Hosť je niekto mimo tímu, napríklad klient alebo dodávateľ, kto s vami pracuje len vo vybraných projektoch. V nich je plnohodnotným členom: pracuje na nástenkách a úlohách, píše dokumenty, ktoré tam patria, a píše do kanálov projektu. Nič iné v tíme nevidí. Hosť zaberá platené miesto ako každý člen.",
+        "Agenti odpovedajú hosťovi ako každému inému členovi. Keď agent pre hosťa niečo hľadá, nájde len to, čo si ten hosť môže otvoriť. Hosť číta aj to, čo agenti odpovedia v kanáloch projektu vám. Hostia môžu tiež vyhľadávať, pripojiť sa k hovorom a posielať priame správy ľuďom vo svojich projektoch."
       ],
       "steps": [
         "Otvorte projekt, potom <strong>Nastavenia</strong> → <strong>Ľudia</strong>, a stlačte <strong>Pozvať hosťa</strong>. Alebo v <strong>Admin</strong> → <strong>Ľudia</strong> stlačte <strong>Pozvať ľudí</strong> a zvoľte <strong>Pozvať hosťa</strong>.",

@@ -52,7 +52,7 @@ export const readWebsiteChatAnswerSources = async (
       id: { in: [...input.answerSpaceIds] },
       organizationId: input.organizationId,
       deletedAt: null,
-      ...knowledgeSpaceInTeamWhere(input.teamId),
+      ...knowledgeSpaceInTeamWhere(input.teamId, null),
     },
     select: { id: true, name: true },
   })

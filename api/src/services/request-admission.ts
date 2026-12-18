@@ -5,7 +5,6 @@ import {
   createUoaOrgMeRequestScope,
   prepareActorHumanAuthority,
   retireUoaOrgMeRequestScope,
-  type GuestAuthorityAdmission,
   type HumanAuthorityAdmission,
   type HumanAuthorityPrefetched,
 } from '@nessie/runtime'
@@ -17,7 +16,6 @@ import {
 } from '../auth/session.js'
 import { sendApiError } from '../lib/api.js'
 import { createActorContextFromClaims } from './auth.js'
-import { admitGuestRequest, GUEST_ROUTE_REFUSED } from './guest-request-admission.js'
 import { hasActiveUserSession } from './refresh-session-management.js'
 import {
   authorizeUoaRequest,
@@ -34,8 +32,6 @@ export type AuthenticatedRequestState = {
 } & (
   | { authority: 'selected-team' }
   | { authority: 'organization'; selectedTeamAdmitted: boolean }
-  /** A project guest (`admitGuestRequest`), admitted only on `config.guest` routes. */
-  | { authority: 'guest' }
 )
 
 type RequestAdmissionDependencies = {
@@ -45,7 +41,6 @@ type RequestAdmissionDependencies = {
   prisma: PrismaClient
   authorizeUoaRequest?: typeof authorizeUoaRequest
   humanAuthority?: HumanAuthorityAdmission
-  guestAuthority?: GuestAuthorityAdmission
 }
 
 type Refusal = { ok: false; status: number; code: string; message: string }
@@ -193,23 +188,8 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       }
       if (!selected && request.routeOptions.config.sessionAuthority !== 'billing') return reject(403, 'UOA_SELECTED_TEAM_REQUIRED',
         'Renew your session to verify your current team access.')
-      if (claims.standing === 'guest') {
-        // A guest reaches only routes opened for guests, and is admitted there as a guest whatever
-        // authority the route asks of members: never organisation or billing authority.
-        if (!selected || request.routeOptions.config.guest !== true) {
-          return reject(GUEST_ROUTE_REFUSED.status, GUEST_ROUTE_REFUSED.code, GUEST_ROUTE_REFUSED.message)
-        }
-        const admitted = await admitGuestRequest({ prisma: deps.prisma, guestAuthority: deps.guestAuthority },
-          { claims, reusable: reusableRequest(request) })
-        if (!admitted.ok) return reject(admitted.status, admitted.code, admitted.message)
-        request.actorContext = admitted.actorContext
-        return { authority: 'guest', actorContext: admitted.actorContext, claims, user }
-      }
     } else {
       // Local installs retain their local membership/deactivation policy; UOA subjects cannot cross into it.
-      if (claims.standing === 'guest') {
-        return reject(GUEST_ROUTE_REFUSED.status, GUEST_ROUTE_REFUSED.code, GUEST_ROUTE_REFUSED.message)
-      }
       if (user.uoaSub || verification.claims.uoaIdentity || verification.claims.providerType === 'uoa') {
         return reject(403, 'UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
       }
@@ -241,7 +221,7 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       }
       selectedTeamAdmitted = await admitsUoaSelectedTeam(deps.prisma, {
         organizationId: verification.claims.org, externalOrganizationId: organization.externalOrgId,
-        teamId: verification.claims.team,
+        teamId: verification.claims.team, userId: user.id,
       }, authorization)
       // Financial requests may retain an admitted actor team, never a project.
       // Without one, only UOA's explicit org-manager financial branch can admit money.

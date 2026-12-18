@@ -1,13 +1,14 @@
 import type { PrismaClient, UoaAssuranceCredential } from '@prisma/client'
-import { UoaSessionIdentitySchema, type UoaSessionIdentity } from '@nessie/schemas'
-import { authorizeUoaRequest } from './uoa-request-authorization.js'
+import type { UoaGuestStanding } from '@nessie/runtime'
+import { isUoaGuestRole, UoaSessionIdentitySchema, type UoaSessionIdentity } from '@nessie/schemas'
+import { authorizeUoaRequest, type UoaRequestAuthorization } from './uoa-request-authorization.js'
 import { admitsUoaSelectedTeam } from './uoa-selected-team-admission.js'
 import { mapUoaMemberRole } from './uoa-roles.js'
 import { renewAgentConnectionGrant, type AgentGrantDeps } from './mcp-agent/agent-connection-grant.js'
 
 type Authority =
   | { status: 'allowed'; role: string; teamRoles: Record<string, string>; tokenVersion: number;
-    identity?: UoaSessionIdentity; expiresAt?: Date }
+    identity?: UoaSessionIdentity; expiresAt?: Date; guest?: UoaGuestStanding }
   | { status: 'denied' | 'unavailable' }
 export type DelegatedCredentialAuthorityDb = Pick<PrismaClient,
   'user' | 'organization' | 'organizationMember' | 'team' | 'uoaAssuranceCredential'>
@@ -112,22 +113,30 @@ export const readDelegatedCredentialAuthority = async (
     if (renewed.status !== 'allowed') return { status: renewed.status }
     if (input.connectionOnly) return { status: 'allowed', role: '', teamRoles: {}, tokenVersion: actorTokenVersion,
       identity, expiresAt: renewed.renewal.expiresAt }
+    const { teamRoles } = renewed.renewal
     const role = mapUoaMemberRole(renewed.renewal.organizationRole)
-    const authorization = role ? { status: 'allowed' as const, role, teamRoles: renewed.renewal.teamRoles,
-      externalTeamIds: renewed.renewal.teamIds } : null
-    if (!input.teamId || !authorization || !(await admitsUoaSelectedTeam(prisma, { organizationId: input.organizationId,
-      teamId: input.teamId, externalOrganizationId: identity.organizationId }, authorization))) {
+    // A grant renewal confirms the role. The roster names the guest's current invitation.
+    const authorization: UoaRequestAuthorization | null = isUoaGuestRole(teamRoles[identity.teamId])
+      ? await authorize(identity.organizationId, identity)
+      : role ? { status: 'allowed' as const, role, teamRoles, externalTeamIds: renewed.renewal.teamIds } : null
+    if (authorization?.status === 'unavailable') return { status: 'unavailable' }
+    if (!input.teamId || authorization?.status !== 'allowed'
+      || !(await admitsUoaSelectedTeam(prisma, { organizationId: input.organizationId,
+      teamId: input.teamId, userId: input.userId, externalOrganizationId: identity.organizationId }, authorization))) {
       return { status: 'denied' }
     }
-    return { status: 'allowed', role: authorization.role, teamRoles: authorization.teamRoles,
-      tokenVersion: actorTokenVersion, identity, expiresAt: renewed.renewal.expiresAt }
+    return { status: 'allowed', role: authorization.role, teamRoles: authorization.teamRoles ?? {},
+      tokenVersion: actorTokenVersion, identity, expiresAt: renewed.renewal.expiresAt,
+      ...(authorization.guest ? { guest: authorization.guest } : {}) }
   }
   const authorization = input.teamId ? await authorize(identity.organizationId, identity) : undefined
   if (input.teamId && authorization?.status === 'allowed' && await admitsUoaSelectedTeam(prisma, {
-    organizationId: input.organizationId, teamId: input.teamId, externalOrganizationId: identity.organizationId,
+    organizationId: input.organizationId, teamId: input.teamId, userId: input.userId,
+    externalOrganizationId: identity.organizationId,
   }, authorization)) {
     return { status: 'allowed', role: authorization.role, teamRoles: authorization.teamRoles ?? {},
-      tokenVersion: actorTokenVersion, identity, expiresAt: proof.expiresAt }
+      tokenVersion: actorTokenVersion, identity, expiresAt: proof.expiresAt,
+      ...(authorization.guest ? { guest: authorization.guest } : {}) }
   }
 
   // A separately approved grant can keep the connection usable within its original device deadline.

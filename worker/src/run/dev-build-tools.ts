@@ -62,7 +62,7 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
     where: { id: run.id, agentId, threadId: run.threadId, status: 'running', cancelRequestedAt: null,
       delegationInvocationId: null, ticketWorkId: null, launchParentRunId: null,
       thread: { channelId: channel.id, channel: { organizationId, deletedAt: null, archivedAt: null,
-        ...channelInTeamWhere(teamId) } },
+        ...channelInTeamWhere(teamId, resolveEffectiveUserId(ctx)) } },
       agent: { organizationId, deletedAt: null } },
     select: { id: true, threadId: true, triggerId: true, triggerDeliveryId: true, triggerMessageId: true,
       drainedMessageIds: true, principalUserId: true, continuationOfRunId: true, restartOfRunId: true,
@@ -147,7 +147,7 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
   if (member.userId !== userId || member.teamId !== teamId
     || (projectId && await resolveProjectAccess(db, member, projectId) !== 'full')
     || !await db.channel.count({ where: { id: channel.id, organizationId, deletedAt: null, archivedAt: null,
-      ...channelInTeamWhere(teamId), OR: [
+      ...channelInTeamWhere(teamId, userId), OR: [
         ...(!pa && !live.triggerId ? [{ visibility: 'public' as const }] : []),
         { members: { some: { userId: member.userId } } },
       ] } })) {

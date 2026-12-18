@@ -97,7 +97,8 @@
     "guests": {
       "title": "Undang tamu ke proyek tertentu",
       "text": [
-        "Tamu adalah orang dari luar tim, misalnya klien atau kontraktor, yang bekerja dengan Anda hanya di proyek yang dipilih. Di proyek itu mereka anggota penuh: mengerjakan papan dan tiket, menulis dokumen yang disimpan di sana, dan memposting di kanal proyek. Mereka tidak melihat apa pun lagi di tim. Tamu memakai satu kursi berbayar, sama seperti anggota lain."
+        "Tamu adalah orang dari luar tim, misalnya klien atau kontraktor, yang bekerja dengan Anda hanya di proyek yang dipilih. Di proyek itu mereka anggota penuh: mengerjakan papan dan tiket, menulis dokumen yang disimpan di sana, dan memposting di kanal proyek. Mereka tidak melihat apa pun lagi di tim. Tamu memakai satu kursi berbayar, sama seperti anggota lain.",
+        "Agen menjawab tamu seperti anggota lain. Saat agen mencari sesuatu untuk tamu, yang ditemukan hanya hal yang dapat dibuka tamu itu. Tamu juga membaca jawaban agen kepada Anda di kanal proyek. Tamu juga dapat mencari, bergabung dalam panggilan, dan mengirim pesan langsung kepada orang-orang di proyek mereka."
       ],
       "steps": [
         "Buka proyek, lalu <strong>Pengaturan</strong> → <strong>Orang</strong>, dan tekan <strong>Undang tamu</strong>. Atau, di <strong>Admin</strong> → <strong>Orang</strong>, tekan <strong>Undang orang</strong> lalu pilih <strong>Undang tamu</strong>.",

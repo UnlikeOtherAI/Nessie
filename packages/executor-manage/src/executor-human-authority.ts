@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { isUoaGuestRole, type AuthorizedActionContext } from '@nessie/schemas'
 
 type Client = PrismaClient | Prisma.TransactionClient
 export type ExecutorOrganizationRole = 'owner' | 'admin' | 'member' | 'viewer'
@@ -10,6 +10,7 @@ const organizationRole = (role: string | null): ExecutorOrganizationRole | null 
 /** Product grants complement current identity authority; they never reconstruct it. */
 export const executorHumanOrganizationRole = async (
   prisma: Client, organizationId: string, userId: string, actor?: AuthorizedActionContext,
+  requireFullTeam = false,
 ): Promise<ExecutorOrganizationRole | null> => {
   const organization = await prisma.organization.findUnique({
     where: { id: organizationId }, select: { externalOrgId: true },
@@ -21,8 +22,9 @@ export const executorHumanOrganizationRole = async (
     if (!actor || humanId !== userId
       || actor.tenant.organizationId !== organizationId || !actor.tenant.teamId) return null
     const decision = await consumeActorHumanAuthority(prisma, actor)
-    return decision.status === 'allowed' && decision.entitlements.kind === 'uoa'
-      ? organizationRole(decision.entitlements.organizationRole) : null
+    if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa') return null
+    const guest = isUoaGuestRole(decision.entitlements.teamRoles[actor.actionContext.uoaIdentity?.teamId ?? ''])
+    return guest ? (requireFullTeam ? null : 'member') : organizationRole(decision.entitlements.organizationRole)
   }
   const principal = await prisma.user.findUnique({ where: { id: userId }, select: { uoaSub: true } })
   if (actor?.actionContext.uoaIdentity || principal?.uoaSub !== null) return null
@@ -34,7 +36,7 @@ export const executorHumanOrganizationRole = async (
 }
 
 export const executorHumanSharingScope = async (prisma: Client, actor: AuthorizedActionContext):
-  Promise<{ teamId: string; canManageTeam: boolean } | undefined> => {
+  Promise<{ teamId: string; canManageTeam: boolean; guest?: true } | undefined> => {
   if (!actor.tenant.teamId || !actor.actionContext.uoaIdentity) return undefined
   const decision = await consumeActorHumanAuthority(prisma, actor)
   if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
@@ -43,6 +45,7 @@ export const executorHumanSharingScope = async (prisma: Client, actor: Authorize
     project: { organizationId: actor.tenant.organizationId } }, select: { externalTeamId: true } })
   if (!team?.externalTeamId) return undefined
   const role = decision.entitlements.teamRoles[team.externalTeamId]
+  if (isUoaGuestRole(role)) return { teamId: actor.tenant.teamId, canManageTeam: false, guest: true }
   return { teamId: actor.tenant.teamId,
     canManageTeam: decision.entitlements.organizationRole === 'owner' || decision.entitlements.organizationRole === 'admin'
       || role === 'owner' || role === 'admin' }

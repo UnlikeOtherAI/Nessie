@@ -1,10 +1,11 @@
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import { UOA_GUEST_ROLE, type UoaSessionIdentity } from '@nessie/schemas'
 import {
   createLiveOrganizationCache,
   isUoaAuthorizationUnavailableRejection,
   liveCacheKey,
   UOA_DECISION_MAX_AGE_MS,
   type UoaAuthorityFailure,
+  type UoaGuestStanding,
 } from '@nessie/runtime'
 import {
   readUoaOrganizationRoleContext,
@@ -17,7 +18,9 @@ import {
 import { mapUoaMemberRole } from './uoa-roles.js'
 
 export type UoaRequestAuthorization =
-  | { status: 'allowed'; role: string; teamRoles?: Record<string, string>; externalTeamIds?: string[] }
+  | { status: 'allowed'; role: string; teamRoles?: Record<string, string>; externalTeamIds?: string[]
+    /** The session's team is one they are a guest of: an ordinary member there, of fewer projects. */
+    guest?: UoaGuestStanding }
   | { status: 'forbidden'; authorityFailure?: UoaAuthorityFailure }
   | { status: 'unavailable'; authorityFailure?: UoaAuthorityFailure }
 
@@ -42,9 +45,16 @@ export const authorizeUoaRequest = async (
 ): Promise<UoaRequestAuthorization> => {
   try {
     const current = await readUoaOrganizationRoleContext(organizationId, identity, deps)
-    const role = mapUoaMemberRole(current.role)
-    return role ? { status: 'allowed', role, teamRoles: current.teamRoles,
-      ...(current.teamIds ? { externalTeamIds: current.teamIds } : {}) } : { status: 'forbidden' }
+    const { guest } = current
+    // A guest of the session's own team works in it as an ordinary member;
+    // being a guest of some other team admits nobody here.
+    const role = guest ? 'member' : mapUoaMemberRole(current.role)
+    if (!role) return { status: 'forbidden' }
+    if (!guest || !identity) return { status: 'allowed', role, teamRoles: current.teamRoles,
+      ...(current.teamIds ? { externalTeamIds: current.teamIds } : {}) }
+    return { status: 'allowed', role, guest,
+      teamRoles: { ...current.teamRoles, [identity.teamId]: UOA_GUEST_ROLE },
+      externalTeamIds: [...current.teamIds ?? Object.keys(current.teamRoles), identity.teamId] }
   } catch (error) {
     if (error instanceof UoaRosterUnavailableError) return { status: 'unavailable',
       ...(error.authorityFailure ? { authorityFailure: error.authorityFailure } : {}) }

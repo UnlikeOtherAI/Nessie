@@ -24,6 +24,7 @@ test('a bound roster authorizes the exact active subject and withdraws managemen
           return { id: 'person-reference' }
         },
       },
+      guestSetup: { count: async () => 0 },
       teamSectionRule: {
         findMany: async () => [],
         upsert: async ({ create }: { create: { subject: string } }) => { writes.push(create.subject) },

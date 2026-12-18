@@ -3,6 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { DashboardServiceError } from './dashboard-errors.js'
 import type { DashboardActor } from '../access.js'
+import { isUoaGuestRole } from '@nessie/schemas'
 
 /** Bound actors come exclusively from the current application's opaque receipt. */
 export const resolveDashboardActor = async (
@@ -21,12 +22,14 @@ export const resolveDashboardActor = async (
   if (source && (userId !== input.userId || source.tenant.organizationId !== input.organizationId
     || (input.teamId && teamId !== input.teamId))) return null
   let role: DashboardActor['role']
+  let guest = false
   if (organization.externalOrgId !== null) {
     if (!source || !teamId) return null
     const decision = await consumeActorHumanAuthority(prisma, source)
     if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
       || !decision.entitlements.teamIds.includes(teamId)) return null
-    role = decision.entitlements.organizationRole === 'owner' ? 'owner'
+    guest = isUoaGuestRole(decision.entitlements.teamRoles[source.actionContext.uoaIdentity?.teamId ?? ''])
+    role = guest ? 'member' : decision.entitlements.organizationRole === 'owner' ? 'owner'
       : decision.entitlements.organizationRole === 'admin' ? 'admin' : 'member'
   } else {
     if (input.sourceActor?.actionContext.uoaIdentity) return null
@@ -40,6 +43,7 @@ export const resolveDashboardActor = async (
     role = member.role === 'owner' || member.role === 'admin' ? member.role : 'member'
   }
   return { userId: input.userId, organizationId: input.organizationId, role,
+    ...(guest ? { guest: true as const } : {}),
     ...(input.agentId ? { agentId: input.agentId } : {}),
     ...(input.sourceActor ? { sourceActor: input.sourceActor } : {}) }
 }

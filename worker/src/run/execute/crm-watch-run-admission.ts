@@ -58,7 +58,7 @@ export const revalidateCrmWatchRun = async (prisma: PrismaClient, input: {
     const dmKey = agent.visibility === 'private' ? privateAgentHomeKey({ agentId, organizationId, ownerUserId: userId })
       : sharedAgentDmKey({ agentId, organizationId, teamId, userId })
     const thread = await tx.thread.findFirst({ where: { channelId, agentId: null, channel: {
-      ...channelInTeamWhere(teamId), dmKey, organizationId, type: 'dm', visibility: 'private', systemChannelType: null,
+      ...channelInTeamWhere(teamId, userId), dmKey, organizationId, type: 'dm', visibility: 'private', systemChannelType: null,
       deletedAt: null, archivedAt: null, members: { some: { userId }, every: { userId } },
       agentBindings: { some: { agentId }, every: { agentId } },
     } }, orderBy: { createdAt: 'asc' }, select: { id: true } })

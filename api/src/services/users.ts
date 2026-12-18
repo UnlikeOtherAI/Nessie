@@ -3,7 +3,7 @@ import { channelInTeamWhere } from '@nessie/db'
 import { ensureUoaPrincipalReference } from '@nessie/runtime'
 import type { MemberRole, Prisma, PrismaClient, User } from '@prisma/client'
 import { parseChannelId, parseUserId, type TeamMemberRecord } from '@nessie/schemas'
-import { projectOrganizationWideMemberships } from '@nessie/team-admin'
+import { isGuestRosterRow, projectOrganizationWideMemberships } from '@nessie/team-admin'
 import { UserRecordSchema, type UserRecord } from '../contracts/users-presence.js'
 import { resolveActiveStatus, type StatusWithRelations } from './user-statuses.js'
 
@@ -71,7 +71,7 @@ export type SessionUserRecord = User & {
 const buildOrganizationUserInclude = (organizationId: string, teamId?: string) =>
   ({
     channelMembers: {
-      where: { channel: { organizationId, ...(teamId === undefined ? {} : channelInTeamWhere(teamId)) } },
+      where: { channel: { organizationId, ...(teamId === undefined ? {} : channelInTeamWhere(teamId, null)) } },
       select: { channelId: true },
     },
     organizationMembers: {
@@ -130,6 +130,7 @@ export const toMemberDirectoryView = (
       email: user.email,
       displayName: user.displayName,
       role: user.role,
+      ...(user.guest ? { guest: user.guest } : {}),
       channelIds: user.channelIds.filter((channelId) => viewerChannelIds.has(channelId)),
       activeStatus: user.activeStatus,
       avatarUrl: user.avatarUrl,
@@ -167,7 +168,7 @@ export const listUoaUsersForTeam = async (
     where: { uoaSub: { in: subjects } },
     select: {
       channelMembers: {
-        where: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
+        where: { channel: { organizationId, ...channelInTeamWhere(teamId, null) } },
         select: { channelId: true },
       },
       createdAt: true,
@@ -219,6 +220,7 @@ export const listUoaUsersForTeam = async (
       id: parseUserId(user.id),
       uoaSub: user.uoaSub ?? undefined,
       role: member.orgRole,
+      ...(isGuestRosterRow(member) ? { guest: true as const } : {}),
       updatedAt: user.updatedAt.toISOString(),
     }]
   })

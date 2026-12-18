@@ -97,7 +97,8 @@
     "guests": {
       "title": "Povabite gosta v izbrane projekte",
       "text": [
-        "Gost je nekdo zunaj ekipe, na primer stranka ali zunanji sodelavec, ki z vami dela samo v izbranih projektih. V njih je polnopravni član: dela na tablah in zahtevkih, piše dokumente, ki so tam, in objavlja v kanalih projekta. Ničesar drugega v ekipi ne vidi. Gost zaseda plačano mesto kot vsak član."
+        "Gost je nekdo zunaj ekipe, na primer stranka ali zunanji sodelavec, ki z vami dela samo v izbranih projektih. V njih je polnopravni član: dela na tablah in zahtevkih, piše dokumente, ki so tam, in objavlja v kanalih projekta. Ničesar drugega v ekipi ne vidi. Gost zaseda plačano mesto kot vsak član.",
+        "Agenti gostu odgovarjajo kot vsakemu drugemu članu. Ko agent nekaj išče za gosta, najde samo tisto, kar lahko ta gost sam odpre. Gost bere tudi to, kar agenti v kanalih projekta odgovorijo vam. Gostje lahko tudi iščejo, se pridružijo klicem in pošiljajo neposredna sporočila ljudem v svojih projektih."
       ],
       "steps": [
         "Odprite projekt, nato <strong>Nastavitve</strong> → <strong>Osebe</strong>, in pritisnite <strong>Povabi gosta</strong>. Ali pa v <strong>Admin</strong> → <strong>Osebe</strong> pritisnite <strong>Povabi osebe</strong> in izberite <strong>Povabi gosta</strong>.",

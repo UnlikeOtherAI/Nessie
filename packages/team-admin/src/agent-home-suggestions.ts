@@ -62,7 +62,7 @@ const readSuggestionHome = async (
     where: {
       id: input.channelId,
       organizationId: input.organizationId,
-      AND: [channelInTeamWhere(input.teamId)],
+      AND: [channelInTeamWhere(input.teamId, input.userId)],
       type: 'dm', deletedAt: null, archivedAt: null,
       members: { some: { userId: input.userId }, every: { userId: input.userId } },
       agentBindings: {
