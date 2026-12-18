@@ -231,7 +231,10 @@ them, never the model.
   `postTicketWorkNews` writes a reply under the card with id
   `ticketWorkNewsMessageId(workId, key)` and `metadata.ticketWorkNews`. News that
   arrives first writes the card quietly. Ids derived from the work make every
-  retry and every racing worker post once.
+  retry and every racing worker post once. News is written in the person's
+  language only where Nessie holds it (a local account's preference,
+  `localLanguage`); hosted accounts read English (en-GB) until UOA's language
+  preference is readable server-side.
 - **Deleted cards.** A card the person deleted mutes that work's news in the
   DM: no reply under it, no new card, no push. The card is the one agent message
   someone other than its author deletes (`softDeleteMessage`): the DM's own
@@ -239,7 +242,11 @@ them, never the model.
   signed-in session (`isPersonsOwnSession`), on a top-level agent message with
   the `ticketWorkStarted` marker. A group DM, another person's DM, a token or a
   connected program, an owner or admin who is not the DM's person, and any other
-  agent message are refused. The admin offers Delete on the card in that DM
+  agent message are refused. The deletion takes the card's lock
+  (`lockTicketWorkCard`) before any row, as news and a steer under the card do,
+  so news commits wholly before it or finds the card deleted, and it writes a
+  `ticket_work.card_deleted` audit entry (the work, the ticket, the person) in
+  the same transaction. The admin offers Delete on the card in that DM
   only; the deleted card shows as a deleted message, and its news replies are
   no longer reachable from the feed.
 - **Moves.** If the person moved the project conversation, the next card or news
