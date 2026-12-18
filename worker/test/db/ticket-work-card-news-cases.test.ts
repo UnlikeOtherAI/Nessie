@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-import { PrismaClient } from '@prisma/client'
+import { type Prisma, PrismaClient } from '@prisma/client'
 import { endTicketWork, ticketWorkQuestionKey, ticketWorkStuckKey } from '@nessie/executor-manage'
 import { TICKET_WORK_NEWS_TOPIC, type TicketWorkNewsEvent } from '@nessie/schemas'
 import { ensureDefaultThread } from '@nessie/team-admin'
@@ -12,6 +12,7 @@ import { acknowledgeTicketWorkStarted } from '../../src/control/ticket-work-star
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { resolveReplyRootMessageId } from '../../src/run/execute/reply-placement.js'
 import { ticketCardExchangeFacts } from '../../src/run/execute/ticket-card-exchange-facts.js'
+import { holdAgent, whileItWaits } from '../../../packages/team-admin/test/agent-source-conversation-fixture.js'
 import { runDatabaseTest } from './support.js'
 import { newTask, seedTicketWork, type TicketWorkSeed } from './ticket-work-fixture.js'
 
@@ -77,6 +78,22 @@ const cardPlace = async (prisma: PrismaClient, workId: string) => {
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: card.threadId } })
   return { id: card.id, threadId: card.threadId, channelId: thread.channelId }
 }
+
+runDatabaseTest('news takes the agent\'s row before the work\'s, as deleting the agent does, and posts nothing once it is gone', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const asked = new Date('2026-12-17T10:00:00.000Z')
+  const record = await work(prisma, s, 'Staging deploy', { awaitingAnswerAt: asked })
+  const theWork = (tx: Prisma.TransactionClient) =>
+    tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${record.id}::uuid FOR UPDATE`
+  const post = () => news(prisma, s, record.id, 'question', ticketWorkQuestionKey(asked))
+  assert.equal(await whileItWaits(prisma, theWork, holdAgent(s.agentId), post), 'posted')
+  const next = new Date('2026-12-17T11:00:00.000Z')
+  await prisma.agentTicketWork.update({ where: { id: record.id }, data: { awaitingAnswerAt: next } })
+  assert.equal(await whileItWaits(prisma, theWork, holdAgent(s.agentId, { deleted: true }), () =>
+    news(prisma, s, record.id, 'question', ticketWorkQuestionKey(next))), 'skipped')
+})
 
 runDatabaseTest('a ticket moved to a project its person cannot open: no new card, no ticket text, only its end', async (t) => {
   const prisma = new PrismaClient()

@@ -1,5 +1,7 @@
 import { Prisma } from '@prisma/client'
 
+import { lockLiveAgent } from './agent-source-transaction.js'
+
 /**
  * What a piece of ticket work's card and news are decided and written from:
  * its ticket and its work record, each read once under its row lock
@@ -40,19 +42,22 @@ export type LockedTicketWork = { task: CardTicket; work: CardWorkRow }
  * `rehomeLinearTask`) and a teardown (`ticket-work-teardown.ts`) take the
  * ticket's row lock (`lockTicketForWork`) before they end or park its work,
  * so this waits behind them, or they behind it, and never the two each
- * behind the other. The caller holds the card's advisory lock
- * (`lockTicketWorkCard`), which no ticket writer takes.
+ * behind the other. The agent's row comes before both (`lockLiveAgent`): the
+ * card and its news name the agent, and deleting it takes the agent first and
+ * its work after. Null when the work, its ticket or its agent is gone. The
+ * caller holds the card's advisory lock (`lockTicketWorkCard`), which no ticket
+ * writer takes.
  */
 export const lockTicketWorkRows = async (
   tx: Tx,
   input: { organizationId: string; workId: string },
 ): Promise<LockedTicketWork | null> => {
-  // A record's ticket never changes, so it is read before either lock.
+  // A record's ticket and agent never change, so they are read before any lock.
   const ref = await tx.agentTicketWork.findFirst({
     where: { id: input.workId, organizationId: input.organizationId },
-    select: { taskId: true },
+    select: { agentId: true, taskId: true },
   })
-  if (!ref) return null
+  if (!ref || !await lockLiveAgent(tx, ref.agentId)) return null
   const [task] = await tx.$queryRaw<Array<Omit<CardTicket, 'externalKey'>>>(Prisma.sql`
     SELECT t.id::text AS id, t.project_id::text AS "projectId", t.board_id::text AS "boardId", t.title
     FROM tasks t WHERE t.id = ${ref.taskId}::uuid AND t.organization_id = ${input.organizationId}::uuid
