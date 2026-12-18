@@ -58,6 +58,8 @@ export function NessieListRow(props: {
   isEmphasized?: boolean
   isSelected?: boolean
   destructive?: boolean
+  /** How many lines the title may take before it is cut. Two unless told. */
+  titleLines?: number
   subtitleLines?: number
   onPress?: () => void
 }) {
@@ -119,7 +121,7 @@ export function NessieListRow(props: {
             <NessieText
               variant={props.isEmphasized ? 'bodyStrong' : 'body'}
               color={destructive ? 'dangerText' : 'ink'}
-              numberOfLines={2}
+              numberOfLines={props.titleLines ?? 2}
               style={{ flex: 1 }}
             >
               {props.title}

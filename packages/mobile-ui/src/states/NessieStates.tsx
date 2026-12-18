@@ -241,11 +241,7 @@ export function NessieLoadMore(props: { state: NessiePagingState; title?: string
   if (state.status === 'failed') {
     return <NessieErrorState message={state.message} layout="inline" onRetry={props.onPress} />
   }
-  return (
-    <View style={{ alignItems: 'center' }}>
-      <NessieButton title={props.title ?? strings.loadMore} variant="plain" onPress={props.onPress} />
-    </View>
-  )
+  return <NessieButton title={props.title ?? strings.loadMore} variant="plain" fullWidth onPress={props.onPress} />
 }
 
 /**

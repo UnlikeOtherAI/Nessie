@@ -1,5 +1,6 @@
-import { ActivityIndicator, View } from 'react-native'
+import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
+import { ActivityIndicator, View } from 'react-native'
 import type { IconName } from '../theme/icons.generated'
 import { NessieIcon, NessiePressable, NessieText, elevationStyle } from '../theme/primitives'
 import { useNessiePalette, useNessieStrings } from '../theme/theme'
@@ -13,6 +14,9 @@ import { NessieBadge } from '../marks/NessiePill'
  */
 export type NessieButtonVariant = 'primary' | 'secondary' | 'tinted' | 'plain'
 export type NessieButtonSize = 'regular' | 'compact'
+
+/** Whether the buttons being drawn share a `NessieButtonRow`, where a full-width one takes a share of the row. */
+const ButtonRowContext = createContext(false)
 
 /** A button with a title, an optional icon and a busy state. */
 export function NessieButton(props: {
@@ -29,6 +33,7 @@ export function NessieButton(props: {
   const { title, icon, variant = 'secondary', destructive = false, fullWidth = false, isLoading = false } = props
   const palette = useNessiePalette()
   const strings = useNessieStrings()
+  const sharesRow = useContext(ButtonRowContext)
   const compact = props.size === 'compact'
   const foreground =
     variant === 'primary'
@@ -62,7 +67,7 @@ export function NessieButton(props: {
         minHeight: size.touchTarget,
         justifyContent: 'center',
         alignSelf: fullWidth ? 'stretch' : 'flex-start',
-        flexGrow: fullWidth ? 1 : 0,
+        flexGrow: fullWidth && sharesRow ? 1 : 0,
       }}
     >
       <View
@@ -116,7 +121,11 @@ export function NessieLink(props: { title: string; icon?: IconName; destructive?
  * narrow or the text is large. Put the action that goes ahead first.
  */
 export function NessieButtonRow(props: { children: ReactNode }) {
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s8 }}>{props.children}</View>
+  return (
+    <ButtonRowContext.Provider value>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s8 }}>{props.children}</View>
+    </ButtonRowContext.Provider>
+  )
 }
 
 /**
