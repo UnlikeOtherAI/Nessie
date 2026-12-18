@@ -10,8 +10,6 @@ import {
 } from '@nessie/runtime'
 import { projectCreatedMessageTicketLinks, selectedTeamIdOf } from '@nessie/db'
 import {
-  MESSAGE_POSTED_BY_METADATA_KEY,
-  MESSAGE_POSTED_BY_PROGRAM,
   PERSON_MESSAGE_AUTHORSHIP,
   TICKET_WORK_STEER_METADATA_KEY,
   type AuthorizedActionContext,
@@ -210,10 +208,7 @@ export const createThreadMessage = async (
   }
   // Built here from server-resolved facts only; no client metadata reaches a
   // row, so `authorship` cannot arrive from a request body.
-  const authorship = {
-    ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP ? { authorship: input.authorship } : {}),
-    ...(input.postedByProgram ? { [MESSAGE_POSTED_BY_METADATA_KEY]: MESSAGE_POSTED_BY_PROGRAM } : {}),
-  }
+  const authorship = input.authorship === PERSON_MESSAGE_AUTHORSHIP ? { authorship: input.authorship } : {}
   const investigation = await input.admitInvestigation?.()
   const messageMetadata = {
     mentions: mergedMentions,

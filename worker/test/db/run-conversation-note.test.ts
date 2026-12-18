@@ -212,8 +212,9 @@ runDatabaseTest('the move is offered only on a turn its tool would admit', async
     assert.match(await note({ resumedByUserId: seed.personId }), /agent_conversation_move/)
     // A Restart or Continue the person pressed is theirs; one with nobody named as pressing it is not.
     assert.match(await note({ replays: true, resumedByUserId: seed.personId }), /agent_conversation_move/)
-    for (const refused of [{ agentCredentialId: seed.chatId }, { resumedByUserId: seed.teammateId },
-      { replays: true }]) {
+    // A connected app's message is the person's: its turn is offered the move as theirs is.
+    assert.match(await note({ agentCredentialId: seed.chatId }), /agent_conversation_move/)
+    for (const refused of [{ resumedByUserId: seed.teammateId }, { replays: true }]) {
       const text = await note(refused)
       assert.match(text, /Weekly review/, 'it still hears what reports here')
       assert.doesNotMatch(text, /agent_conversation_move/, JSON.stringify(refused))

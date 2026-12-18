@@ -27,12 +27,11 @@ export const runConversationFacts = async (
 ): Promise<string | null> => {
   const { payload, liveRequester, viewer, isHandoffTurn, admission, resolvedToolIds } = turn
   const actor = payload.actorContext.actor
-  // The tool refuses a connected program's post and a replay nobody or somebody else pressed
-  // (`personsOwnChatTurn`), so neither is offered it.
+  // The tool refuses a replay nobody or somebody else pressed (`personsOwnChatTurn`), so it is not
+  // offered there. A connected app's message is the person's, so its turn is offered it.
   const replays = Boolean(context.run.continuationOfRunId || context.run.restartOfRunId)
-  const mayMove = !payload.actorContext.actionContext.agentCredentialId
-    && (replays ? payload.resumedByUserId === actor.actorId
-      : payload.resumedByUserId === undefined || payload.resumedByUserId === actor.actorId)
+  const mayMove = replays ? payload.resumedByUserId === actor.actorId
+    : payload.resumedByUserId === undefined || payload.resumedByUserId === actor.actorId
   const place = await conversationPlaceFacts(prisma, context, {
     interactive: payload.interactive === true,
     requesterUserId: liveRequester ? actor.actorId : null,

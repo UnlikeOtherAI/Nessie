@@ -3,17 +3,18 @@ import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { recordManualStartDelivery } from '@nessie/db'
 import {
-  AuthorizedActionContextSchema, MESSAGE_POSTED_BY_METADATA_KEY, MESSAGE_POSTED_BY_PROGRAM, PERSON_MESSAGE_AUTHORSHIP,
-  RunExecuteJobPayloadSchema, type AuthorizedActionContext,
+  AuthorizedActionContextSchema, PERSON_MESSAGE_AUTHORSHIP, RunExecuteJobPayloadSchema, type AuthorizedActionContext,
 } from '@nessie/schemas'
 
 import { recordHandledChatIngress } from '../../test-harness/handled-chat-ingress.js'
 import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
+import { runAgentConversationMoveTool } from '../../src/run/pa-tools/agent-conversation-move.js'
 import { runAgentConversationSendTool } from '../../src/run/pa-tools/agent-conversation-send.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from '../../src/run/execute/reply-placement.js'
 import type { StoredConversationMessage } from '../../src/run/execute/conversation-types.js'
 import { buildModelPrompt } from '../../src/run/execute/prompt.js'
+import { loadRunContext } from '../../src/run/execute/run-context.js'
 import {
   messageRequest, triggerWordsDigestOf, wordsDigest, type RunRequest,
 } from '../../src/run/execute/trigger-words.js'
@@ -41,10 +42,10 @@ export type Room = { agentId: string; channelId: string; threadId: string; proje
 export type Turn = Room & { context: BuiltinToolRuntimeContext; messageId: string; runId: string; userId: string;
   actorContext: AuthorizedActionContext; anchor: string | null }
 
-const rawActor = (s: TicketWorkSeed, userId: string, room: Room) => AuthorizedActionContextSchema.parse({
+const rawActor = (s: TicketWorkSeed, userId: string, room: Room, agentCredentialId?: string) => AuthorizedActionContextSchema.parse({
   actor: { actorId: userId, actorType: 'user', roles: ['member'] },
   actionContext: { agentId: room.agentId, channelId: room.channelId, effectiveUserId: userId, requestId: randomUUID(),
-    teamId: s.teamId, threadId: room.threadId },
+    teamId: s.teamId, threadId: room.threadId, ...(agentCredentialId ? { agentCredentialId } : {}) },
   tenant: { channelId: room.channelId, organizationId: s.organizationId, teamId: s.teamId },
 })
 
@@ -74,18 +75,18 @@ const toolContext = (prisma: PrismaClient, s: TicketWorkSeed, turn: Omit<Turn, '
   } as unknown as BuiltinToolRuntimeContext
 }
 
-/** A message in `room` as the person's composer writes it, or as a program connected over MCP posts it. */
+/** A message in `room` as the person's composer writes it, and as a connected app sends it for them. */
 export const personMessage = (prisma: PrismaClient, room: Room, userId: string, words: string,
-  options: { rootMessageId?: string | null; byProgram?: boolean } = {}) => prisma.message.create({ data: {
+  options: { rootMessageId?: string | null } = {}) => prisma.message.create({ data: {
   threadId: room.threadId, role: 'user', userId, content: words, rootMessageId: options.rootMessageId ?? null,
-  metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP,
-    ...(options.byProgram ? { [MESSAGE_POSTED_BY_METADATA_KEY]: MESSAGE_POSTED_BY_PROGRAM } : {}) },
+  metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP },
 }, select: { id: true, rootMessageId: true } })
 
 /**
  * The person types a message in `room` and the run it starts is running.
  * `admit: false` leaves it without chat ingress: automation's shape.
- * `byProgram` posts it as a program connected over MCP does, in their name.
+ * `agentCredentialId` is the app that sent it for them over MCP, which the
+ * run's actor context carries.
  */
 export const typedTurn = async (prisma: PrismaClient, s: TicketWorkSeed, room: Room, input: {
   words: string
@@ -96,13 +97,12 @@ export const typedTurn = async (prisma: PrismaClient, s: TicketWorkSeed, room: R
   earlierThreadRoot?: string
   restricted?: boolean
   admit?: boolean
-  byProgram?: boolean
+  agentCredentialId?: string
   /** Other messages the job carries as its batch. */
   batchMessageIds?: string[]
 }): Promise<Turn> => {
   const userId = input.userId ?? s.editorId
-  const message = await personMessage(prisma, room, userId, input.words,
-    { rootMessageId: input.rootMessageId, byProgram: input.byProgram })
+  const message = await personMessage(prisma, room, userId, input.words, { rootMessageId: input.rootMessageId })
   if (input.restricted) {
     await prisma.messageBasisScope.create({ data: { messageId: message.id, organizationId: s.organizationId,
       scopeType: 'project', scopeId: randomUUID() } })
@@ -112,9 +112,8 @@ export const typedTurn = async (prisma: PrismaClient, s: TicketWorkSeed, room: R
   const task = await prisma.task.create({ data: { agentId: room.agentId, organizationId: s.organizationId,
     runId: run.id, title: `run ${run.id.slice(0, 8)}` } })
   const admit = input.admit ?? true
-  const actorContext = admit
-    ? await prepareLocalFixtureActor(prisma, rawActor(s, userId, room))
-    : rawActor(s, userId, room)
+  const actor = rawActor(s, userId, room, input.agentCredentialId)
+  const actorContext = admit ? await prepareLocalFixtureActor(prisma, actor) : actor
   if (admit) {
     const payload = RunExecuteJobPayloadSchema.parse({ actorContext, agentId: room.agentId, interactive: true,
       messageId: message.id, runId: run.id, taskId: task.id, threadId: room.threadId })
@@ -220,6 +219,20 @@ export const userRows = (prisma: PrismaClient, threadId: string) =>
 
 export const send = (turn: Turn, conversation: string) =>
   runAgentConversationSendTool(turn.context, { conversation, message: 'model words, never used' })
+
+/**
+ * The move tool on a typed turn, with the run context the job loads for its
+ * run: the card it posts in the chat is stamped from it.
+ */
+export const moveUpdates = async (prisma: PrismaClient, turn: Turn, args: { to: string; sources?: string[] }) => {
+  const task = await prisma.task.findFirstOrThrow({ where: { runId: turn.runId }, select: { id: true } })
+  const payload = RunExecuteJobPayloadSchema.parse({ actorContext: turn.actorContext, agentId: turn.agentId,
+    interactive: true, messageId: turn.messageId, runId: turn.runId, taskId: task.id, threadId: turn.threadId })
+  const loaded = await loadRunContext(prisma, { ...payload, actorContext: turn.actorContext })
+  if (!loaded) throw new Error('moveUpdates: the turn has no run')
+  return runAgentConversationMoveTool({ ...turn.context, runContext: { ...loaded,
+    consumedSources: turn.context.consumedSources!, replyRootMessageId: turn.anchor ?? undefined } }, args)
+}
 
 /** Ticket work started by the editor moving it, with its card in the editor's DM with the agent. */
 export const startedWork = async (prisma: PrismaClient, s: TicketWorkSeed, seen: Set<string>, title: string) => {

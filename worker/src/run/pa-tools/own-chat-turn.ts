@@ -1,6 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { steeredMessageIdsOfRun } from '@nessie/db'
-import { isProgramPostedMessageMetadata } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { liveRequesterOf } from '../execute/requester-authority.js'
@@ -28,10 +27,11 @@ import { isPersonsOwnTurn, loadTurnMessages } from '../project-operator-admissio
  *
  * Every message of the turn is the person's own composer message: the run's
  * own, its batch, every message a drain folded into any run of the lineage and
- * every chat message steered into one. A message a program connected over MCP
- * posted under the person's name (`postedBy: 'program'`) is never the
- * person's own typing, and a run acting with a program's credential is refused
- * outright.
+ * every chat message steered into one. A message a connected app (a program
+ * connected over MCP) sends for the person counts as theirs: the person gave
+ * the app the right to write in their conversations, the message carries
+ * their authorship, and the run it starts acts as them. That run's credential
+ * (`actionContext.agentCredentialId`) is for the audit rows, not a refusal.
  */
 
 type Db = Pick<PrismaClient, '$queryRaw'>
@@ -149,8 +149,8 @@ export const personsOwnChatTurn = async (
   const { prisma, run: job } = context
   const { actor, actionContext } = context.actorContext
   if (job.interactive !== true || actor.actorType !== 'user' || actor.actorId !== userId) return NOT_OWN
-  // A handoff or system purpose, a program's credential, or a run acting for somebody else.
-  if (actionContext.purpose || actionContext.agentCredentialId
+  // A handoff or system purpose, or a run acting for somebody else.
+  if (actionContext.purpose
     || (actionContext.effectiveUserId && actionContext.effectiveUserId !== userId)) return NOT_OWN
   if (job.resumedByUserId && job.resumedByUserId !== userId) return NOT_OWN
   // A confined email-trigger reply or a Sentry triage run answers no chat turn.
@@ -176,7 +176,6 @@ export const personsOwnChatTurn = async (
   const messages = await loadTurnMessages(prisma, messageIds)
   if (!isPersonsOwnTurn({ actorId: userId, messageId: job.messageId, threadId: job.threadId,
     batchMessageIds: messageIds, run, resumedByUserId: job.resumedByUserId ?? null, messages })) return NOT_OWN
-  if (messages.some((message) => isProgramPostedMessageMetadata(message.metadata))) return NOT_OWN
 
   const thoughtsTaken = await prisma.runSteeringInput.count({
     where: { runId: { in: runIds }, takenAt: { not: null } },

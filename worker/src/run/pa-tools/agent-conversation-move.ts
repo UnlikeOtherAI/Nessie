@@ -18,9 +18,10 @@ import { personsOwnChatTurn } from './own-chat-turn.js'
  * (`requestConversationMove`), on the DM person's own live turn only
  * (`personsOwnChatTurn`, the rule the ticket steer reads too): not a
  * continuation or Restart somebody else pressed, not a trigger, delegation or
- * handoff, not a confined run, not a program connected over MCP posting as the
- * person. Whether the person asked for a move is the model's judgement; this
- * handler only checks who is asking and where.
+ * handoff, not a confined run. A connected app's message counts as the
+ * person's, and the move's audit row names its credential. Whether the person
+ * asked for a move is the model's judgement; this handler only checks who is
+ * asking and where.
  */
 
 const UUID = z.string().trim().uuid()

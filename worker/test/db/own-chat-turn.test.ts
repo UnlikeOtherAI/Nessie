@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 
@@ -6,8 +7,8 @@ import { runAgentConversationMoveTool } from '../../src/run/pa-tools/agent-conve
 import { personsOwnChatTurn } from '../../src/run/pa-tools/own-chat-turn.js'
 import { runDatabaseTest } from './support.js'
 import {
-  colleagueOf, continueOf, NOT_OWN, personMessage, restartOf, send, startedWork, steerInto, typedTurn, userRows,
-  WROTE_AGAIN, type Turn,
+  colleagueOf, continueOf, moveUpdates, NOT_OWN, personMessage, restartOf, send, startedWork, steerInto, typedTurn,
+  userRows, WROTE_AGAIN, type Turn,
 } from './ticket-steer-fixture.js'
 import { seedTicketWork, type TicketWorkSeed } from './ticket-work-fixture.js'
 
@@ -15,9 +16,8 @@ import { seedTicketWork, type TicketWorkSeed } from './ticket-work-fixture.js'
 // the ticket steer and `agent_conversation_move` both read
 // (docs/plans/2026-12-17-agent-conversation-organisation.md → D2 "Answering",
 // D3): every message of the turn — its own, its batch, drained and steered
-// ones — is the person's own composer message, and none was posted by a
-// program connected over MCP under their name. The steer adds its
-// one-message count and its one anchor on top.
+// ones — is the person's own message, one a connected app sent for them
+// included. The steer adds its one-message count and its one anchor on top.
 
 const NOT_LIVE = /Only the person this chat is with can move its updates/
 
@@ -37,36 +37,45 @@ const withSeed = (name: string, body: (prisma: PrismaClient, s: TicketWorkSeed, 
     await body(prisma, s, users)
   })
 
-withSeed('a message a connected program posted in the person\'s name is never their own turn, for the steer and '
-  + 'the move alike: as the turn\'s own message, drained into it or steered into it', async (prisma, s) => {
+withSeed('a message a connected app sent for the person is their own turn, for the steer and the move alike: as the '
+  + 'turn\'s own message, drained into it or steered into it, exactly as when they type it', async (prisma, s) => {
   const { work, card } = await startedWork(prisma, s, new Set(), 'Staging deploy')
   const dm = card.room
-  const program = (words: string) => personMessage(prisma, dm, s.editorId, words, { byProgram: true })
+  const binding = await prisma.agentConversationBinding.findFirstOrThrow({ where: { threadId: dm.threadId } })
+  const message = (words: string) => personMessage(prisma, dm, s.editorId, words, { rootMessageId: card.id })
 
-  const posted = await typedTurn(prisma, s, dm, { words: 'staging', rootMessageId: card.id, byProgram: true })
-  const drained = await typedTurn(prisma, s, dm, { words: 'staging', rootMessageId: card.id })
-  await prisma.run.update({ where: { id: drained.runId },
-    data: { drainedMessageIds: [(await program('production')).id] } })
-  const steered = await typedTurn(prisma, s, dm, { words: 'staging', rootMessageId: card.id })
-  await steerInto(prisma, steered.runId, (await program('production')).id)
+  for (const agentCredentialId of [randomUUID(), undefined]) {
+    const who = agentCredentialId ? 'app' : 'person'
+    const turn = () => typedTurn(prisma, s, dm, { words: 'staging', rootMessageId: card.id, agentCredentialId })
+    const posted = await turn()
+    const drained = await turn()
+    await prisma.run.update({ where: { id: drained.runId },
+      data: { drainedMessageIds: [(await message('production')).id] } })
+    const steered = await turn()
+    await steerInto(prisma, steered.runId, (await message('production')).id)
+    for (const [name, own] of [['posted', posted], ['drained', drained], ['steered', steered]] as const) {
+      assert.equal(await verdict(own), 'own', `${who}: ${name}`)
+    }
+    const before = (await userRows(prisma, work.threadId)).length
+    assert.match((await send(posted, work.threadId)).outputPreview, /^Passed/, who)
+    // Two messages: which one answers the ticket cannot be told, whoever sent them.
+    assert.match((await send(drained, work.threadId)).outputPreview, WROTE_AGAIN, who)
+    assert.match((await send(steered, work.threadId)).outputPreview, WROTE_AGAIN, who)
+    assert.equal((await userRows(prisma, work.threadId)).length, before + 1, who)
 
-  for (const [name, turn] of [['posted', posted], ['drained', drained], ['steered', steered]] as const) {
-    assert.equal(await verdict(turn), 'not_own', name)
-    assert.match((await send(turn, work.threadId)).outputPreview, NOT_OWN, name)
-    await assert.rejects(runAgentConversationMoveTool(turn.context, { to: 'new' }), NOT_LIVE, name)
-  }
-  assert.equal((await userRows(prisma, work.threadId)).length, 0)
-
-  // The control: the same shapes typed by the person are their turn; the steer then counts two messages.
-  const typedDrain = await typedTurn(prisma, s, dm, { words: 'staging', rootMessageId: card.id })
-  const second = await personMessage(prisma, dm, s.editorId, 'production', { rootMessageId: card.id })
-  await prisma.run.update({ where: { id: typedDrain.runId }, data: { drainedMessageIds: [second.id] } })
-  const typedSteer = await typedTurn(prisma, s, dm, { words: 'staging', rootMessageId: card.id })
-  await steerInto(prisma, typedSteer.runId,
-    (await personMessage(prisma, dm, s.editorId, 'production', { rootMessageId: card.id })).id)
-  for (const turn of [typedDrain, typedSteer]) {
-    assert.equal(await verdict(turn), 'own')
-    assert.match((await send(turn, work.threadId)).outputPreview, WROTE_AGAIN)
+    const sources = [binding.id]
+    const reportsTo = async () => (await prisma.agentConversationBinding.findUniqueOrThrow({
+      where: { id: binding.id } })).threadId
+    const from = await reportsTo()
+    assert.match((await moveUpdates(prisma, posted, { to: 'new', sources })).outputPreview,
+      /^Moved to a new conversation/, who)
+    assert.notEqual(await reportsTo(), from, who)
+    assert.match((await moveUpdates(prisma, drained, { to: dm.threadId, sources })).outputPreview,
+      /^Moved to that conversation/, who)
+    assert.equal(await reportsTo(), dm.threadId, who)
+    assert.match((await moveUpdates(prisma, steered, { to: 'new', sources })).outputPreview,
+      /^Moved to a new conversation/, who)
+    assert.notEqual(await reportsTo(), dm.threadId, who)
   }
 })
 
