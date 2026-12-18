@@ -1,0 +1,195 @@
+{
+  "intro": [
+    "Hugbúnaðarverksmiðja er þróunarteymi úr umboðsmönnum. Þú segir hvað á að smíða. CTO, umboðsmaður sem þú býrð til, breytir því í verkmiða og afhendir þá eigin teymi sínu: einn umboðsmaður skrifar kóðann, annar yfirfer hann og sá þriðji prófar hann. Þeir vinna á tölvunum þínum og skila niðurstöðu sem þú samþykkir.",
+    "Saman taka þeir yfir um 90% af því sem þróunarteymi gerir alla vikuna: skrifa verkmiða, forrita, yfirfara, prófa, elta uppi misheppnaðar prófanir og tryggja að lagfæringin hafi raunverulega ratað á lifandi vefinn. Verkmiði bíður ekki lengur eftir að forritari hafi tíma fyrir hann."
+  ],
+  "flow": {
+    "label": "Frá áætlun til yfirfarins kóða",
+    "you": "Þú",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Áætlun",
+        "text": "Þú lýsir verkinu."
+      },
+      {
+        "title": "Verkmiðar",
+        "text": "CTO skrifar þá á borðið."
+      },
+      {
+        "title": "Lota",
+        "text": "Claude Code eða Codex vinnur á tölvunni þinni."
+      },
+      {
+        "title": "Samþykki",
+        "text": "Þú svarar spurningum þess í T3 Code eða Dev."
+      },
+      {
+        "title": "Yfirferð",
+        "text": "Þú ferð yfir niðurstöðuna."
+      }
+    ]
+  },
+  "people": {
+    "title": "Forritarar þínir sinna skapandi vinnunni",
+    "text": [
+      "Þróunarteymið þitt heldur þeim hluta sem krefst fólks: hvernig nálgast á vandamál, hvaða lausn er sú rétta og hvað varan á að verða. Auk þess leiðbeina þeir umboðsmönnunum og kenna þeim hvernig hlutirnir eru gerðir í fyrirtækinu þínu.",
+      "Þegar umboðsmaður gerir eitthvað rangt segir forritari honum það einu sinni, með einföldum orðum, eins og hann myndi segja nýjum samstarfsmanni. Umboðsmaðurinn man leiðréttinguna og vinnur þannig upp frá því, svo sömu mistökin endurtaka sig ekki."
+    ]
+  },
+  "build": {
+    "title": "Hvernig þetta hangir saman",
+    "text": [
+      "Sex hlutar mynda eina leið frá hugmynd að staðfestri útgáfu. Restin af þessari síðu sýnir hvernig þú setur þá upp."
+    ]
+  },
+  "figures": {
+    "fit": {
+      "alt": "Mynd: Þú efst, með ör niður að Verkmiðar. Verkefni vísar á Verkmiðar, Verkmiðar á Verkflæði og Verkflæði á Umboðsmenn. Umboðsmenn og Líkön vísa bæði á Tölvur, og ör liggur frá Tölvum aftur upp að Verkmiðar.",
+      "caption": "Hlutirnir sex í hugbúnaðarverksmiðju. Niðurstöður skila sér alltaf aftur í verkmiðann."
+    },
+    "loop": {
+      "alt": "Mynd: röð átta tölusettra skrefa, Verkmiði, Kveikja, Skrifa, Byggja, Yfirfara, Prófa, Samþykkja og Athugun í lifandi kerfi, sem endar á Lokið. Sérstök ör merkt Lagfæra liggur aftur frá Yfirfara að Skrifa.",
+      "caption": "Einn verkmiði frá upphafi til enda. Misheppnaðar prófanir fara aftur til þess sem skrifaði."
+    },
+    "control": {
+      "alt": "Mynd: Þú ákveður, síðan Tölvur, síðan Líkön, tengd með örvum. Strikuð lína með spurningarmerki liggur frá Líkönum aftur að Þú ákveður.",
+      "caption": "Þú setur mörkin. Umboðsmenn velja tölvu og líkan innan þeirra og spyrja þig þegar ákvörðun er þín."
+    },
+    "ticket": {
+      "alt": "Opinn verkmiði í Nessie, Flýta greiðsluferli fyrir stórar körfur. Undir lýsingunni eru fjórar staðfestingar, sú fyrsta hökuð. Forgangurinn er Hár og verkmiðinn er í dálknum Í vinnslu.",
+      "caption": "Verkmiði sem verksmiðjan getur unnið með: ein breyting, skýr mörk og staðfestingar sem hver sem er getur athugað."
+    },
+    "designer": {
+      "alt": "Verkflæðishönnuðurinn með CTO Software Factory sniðmátinu: Úthlutað á CTO leiðir til skriflotu, þá Yfirferð, Pull request og CI, og Prófun þar við hliðina, skref Standast prófanir?, athugun í staging, Mannleg yfirferð og Lokið. Strikaðar línur leiða aftur til skrifarans.",
+      "caption": "CTO Software Factory sniðmátið í verkflæðishönnuðinum. Strikuðu línurnar eru leiðin til baka fyrir viðgerðir."
+    },
+    "work": {
+      "alt": "Síðan Work í Dev: listi yfir verkmiða með stigi þeirra, umboðsmanninn og loturnar sem vinna að þeim, vélina og pull requestið. Verkmiðarnir efst bíða eftir þér.",
+      "caption": "Dev → Work. Verkmiðar sem bíða svars þíns koma fyrst."
+    },
+    "models": {
+      "alt": "Líkankjör í Dev: líkönin sem eru til á tengdum tölvum, og forgangstafla sem gefur hverri tegund vinnu líkan, áreynslustig og athugasemd.",
+      "caption": "Dev → Model preferences. Hver tegund vinnu fær sitt eigið líkan og áreynslustig."
+    }
+  },
+  "fitLegend": [
+    "<strong>Verkefni.</strong> Verkmiðarnir, skjölin, samtölin og geymslan fyrir eina vöru.",
+    "<strong>Verkmiðar.</strong> Hvað á að smíða, og staðfestingarnar sem segja til um hvenær það er búið.",
+    "<strong>Verkflæði.</strong> Röð vinnunnar: hvað ræsir hana, hver athugar hana og hvar hún stöðvast fyrir þig.",
+    "<strong>Umboðsmenn.</strong> CTO, sem keyrir verkmiðann, og forritunarlotur sem hann ræsir.",
+    "<strong>Líkön.</strong> Hvaða gervigreindarlíkan vinnur hverja tegund verka og hversu mikilli áreynslu það eyðir.",
+    "<strong>Tölvur.</strong> Mac-, Windows- og Linux-tölvurnar þar sem kóðinn er skrifaður og byggður."
+  ],
+  "what": {
+    "title": "Hver gerir hvað",
+    "items": [
+      "<strong>Þú</strong> ákveður hvað er smíðað, samþykkir niðurstöðuna og svarar heimildarbeiðnum. Þú getur sett hvaða hluta sem er í bið.",
+      "<strong>CTO</strong> er umboðsmaður sem þú býrð til. Hann breytir áætlun í verkmiða, velur tölvu og líkan fyrir hvern verkmiða og fylgir honum þar til honum er lokið.",
+      "<strong>Skrifara-, yfirferðar- og prófunarlotur</strong> eru kóðaumboðsmenn á borð við Claude Code eða Codex, ræstir af CTO. Hver hefur eitt hlutverk. Yfirferðarlotan vinnur í eigin afriti af kóðanum og má krefja hana um að nota aðra líkanafjölskyldu en skrifarinn.",
+      "<strong>Verkflæðið</strong> heldur röðinni. Það ákvarðar hvað má gerast næst út frá skráðum niðurstöðum, svo það nægir ekki að umboðsmaður segi „lokið“."
+    ]
+  },
+  "project": {
+    "title": "1. Settu upp verkefnið",
+    "text": [
+      "Byrjaðu með einni vöru og einni geymslu. Verkefni tilheyrir einu teymi og önnur teymi sjá það ekki. Allt sem verksmiðjan þarfnast tilheyrir því."
+    ],
+    "steps": [
+      "<strong>Búðu til verkefnið og borðið þess.</strong> Nýtt verkefni kemur með dálkunum Á að gera, Í vinnslu, Yfirferð og Lokið. Bættu aðeins við dálkinum Stöðvað eða Í prófun ef einhver ætlar að líta á hann.",
+      "<strong>Tengdu geymsluna.</strong> Tengdu GitHub við borðið til að sækja verkmiða þaðan. Settu síðan upp pull request-vefkrók fyrir GitHub eða Forgejo, svo að nýjar commit, yfirferðir og misheppnaðar prófanir berist til lotunnar sem skrifaði kóðann.",
+      "<strong>Búðu til CTO og bættu honum við rás verkefnisins.</strong> Lýstu starfinu með einföldum orðum fyrir Agent Designer. Teymið getur þá lesið hvað CTO er að gera og rætt við hann þar.",
+      "<strong>Tengdu villurakningu.</strong> Sentry-vefkrókur skráir hvert nýtt vandamál sem villuverkmiða, undir epic-inu sem þú valdir fyrir það forrit. Fleiri atburðir frá sama vandamáli búa ekki til annan verkmiða.",
+      "<strong>Settu inn vistfang lifandi vefsins.</strong> Undir Live verification í stillingum verkefnisins lærir Nessie hvar á að leita til að athuga að breyting hafi raunverulega verið gefin út."
+    ]
+  },
+  "tickets": {
+    "title": "2. Skrifaðu verkmiða sem hægt er að klára",
+    "text": [
+      "Umboðsmenn gera það sem verkmiðinn segir. Óljós verkmiði gefur örugg svör við röngum spurningum, svo gæðin ráðast mest hér. Skrifaðu verkmiðana sjálfur eða sjálf, eða gefðu CTO áætlun og breyttu því sem hann semur."
+    ],
+    "items": [
+      "<strong>Ein breyting í hverjum verkmiða.</strong> Segðu hvað á að vera öðruvísi á eftir og hvað skal láta ósnert. „Haltu körfunni þegar greiðsla er hafnað. Breyttu ekki greiðslumiðlaranum.“",
+      "<strong>Staðfestingar.</strong> Þetta eru athuganirnar sem skera úr um hvort það tókst: „Eftir hafnaða greiðslu eru vörurnar og magnið enn til staðar.“ Skrifaðu það sem manneskja myndi sjá, með einni athugun í hverri staðfestingu.",
+      "<strong>Forgangur og epic.</strong> Settu forgang, og settu stærra verk undir epic svo þú getir fylgst með því sem einni heild.",
+      "<strong>Tengsl við önnur verk.</strong> Ef API þarf að fara inn á undan forritinu skaltu skrifa það í áætlun verkmiðans. Önnur greinin bíður þar til sú fyrsta er lokið, samþykkt, sameinuð eða sett í loftið, eftir því sem þú velur.",
+      "<strong>Úthlutun.</strong> Úthlutun verkmiðans á CTO er það sem ræsir vinnuna. Þangað til er hann áætlun."
+    ],
+    "after": [
+      "Staðfestingar gegna tveimur hlutverkum. Prófarinn athugar vinnuna gagnvart þeim, og þær halda verkmiðanum opnum: verkflæði getur ekki fært verkmiða í Lokið á meðan staðfesting er óhökuð, nema einhver hafi leyft það í því skrefi og gefið ástæðu sem Nessie birtir á verkmiðanum. Staðfestingar sem athuga lifandi vefinn halda verkmiðanum opnum fyrir alla."
+    ]
+  },
+  "workflow": {
+    "title": "3. Teiknaðu verkflæðið",
+    "text": [
+      "Verkflæðið er mynd sem þú getur lesið og breytt. Opnaðu hana úr <strong>Dev → Work → Workflows</strong> og veldu sniðmátið <strong>CTO Software Factory</strong>. Þetta er það sem gerist við verkmiða á leið sinni í gegn."
+    ],
+    "legend": [
+      "<strong>Verkmiði.</strong> Lýsingin, staðfestingarnar og tengsl við önnur verk eru lesin þegar vinnan hefst.",
+      "<strong>Kveikja.</strong> Hér er það verkmiði úthlutaður á CTO. Önnur verkflæði geta ræst út frá nýjum verkmiða, dálki, pull request-atburði, villuviðvörun, áætlun eða hnappi.",
+      "<strong>Skrifa.</strong> CTO ræsir kóðalotu á hentugri tölvu. Hún vinnur í eigin worktree, sérstöku afriti af geymslunni á eigin grein, þannig að tveir verkmiðar breyta aldrei sömu skrám á disknum.",
+      "<strong>Byggja.</strong> Breytingin er birt sem pull request og prófanir hennar keyra. Ef teymið þitt notar Builderella keyra smíðar og prófanir á þínum eigin flota véla, og niðurstöðurnar tengjast verkmiðanum.",
+      "<strong>Yfirfara.</strong> Önnur lota les nákvæmlega þá útgáfu sem var birt. Sniðmátið krefst líkans úr annarri fjölskyldu en skrifarans, því líkan missir oft af eigin mistökum.",
+      "<strong>Prófa.</strong> Þriðja lotan athugar staðfestingarnar á sömu útgáfu.",
+      "<strong>Samþykkja.</strong> Þegar staging keyrir þá útgáfu biður Nessie um samþykki þitt eða breytingar. Beiðnin berst í einkasamtal þitt við aðstoðarmanninn þinn.",
+      "<strong>Athugun í lifandi kerfi.</strong> Þegar hún hefur verið gefin út ber Nessie saman útgáfuna á lifandi vefnum við þá sem var sameinuð, og keyrir staðfestingarnar fyrir lifandi kerfið."
+    ],
+    "after": [
+      "Þegar prófanir mistakast fer verkmiðinn aftur til sama skrifara með niðurstöðunum, allt að þrisvar sinnum. Eftir það stöðvast hann og spyr þig. Ný commit ógildir fyrri samþykki, því þau voru gefin fyrir aðra útgáfu.",
+      "Langar lotur eru líka vaktaðar. <strong>Delivery Manager</strong> í sniðmátinu skoðar síðustu skrefin í lotu skrifarans á 15 mínútna fresti. Ef hún hefur stöðvast, snýst í hring eða farið af leið, er CTO látinn vita. Vaktarinn getur hvorki samþykkt né sameinað neitt.",
+      "Þú þarft ekki að fara alla leiðina. <strong>Quick Bugfix</strong> sleppir prófaranum og staging, og <strong>Crash Triage & Proactive Fix</strong> ræsist af villuviðvörun og opnar verkmiðann sjálfkrafa."
+    ]
+  },
+  "computers": {
+    "title": "4. Veldu tölvur og líkön",
+    "text": [
+      "Vinnan keyrir á vélum sem þú stjórnar. Settu upp <strong>Nessie Computer</strong>, lítið forrit fyrir Mac, Windows og Linux, á hverri þeirra og tengdu það við teymið þitt. Það tengist út til Nessie, svo þú þarft ekki að opna neitt í netinu þínu. Þetta er forritið fyrir vél einstaklings eða teymis. Að keyra alla Nessie-þjónustuna á eigin innviðum er sérstök þjónusta fyrir fyrirtækjaviðskiptavini."
+    ],
+    "legend": [
+      "<strong>Þú ákveður.</strong> Þú setur hvaða tíma vél vinnur, hve margar lotur hún keyrir í einu, hvaða möppur og forrit hún má nota og hvaða umboðsmenn mega nota hana. <strong>Pause all work</strong> stöðvar vél samstundis.",
+      "<strong>Tölvur.</strong> Teymisvél er geymd fyrir verkmiða teymisins. Þín eigin tölva er einkamál þar til þú deilir henni, og tekur aðeins við verkmiðum teymisins meðan þú lánar hana. Ef verkmiði þarf Mac má segja það á verkmiðanum.",
+      "<strong>Líkön.</strong> Teymið þitt raðar líkönum eftir tegund vinnu, til dæmis öflugu fyrir arkitektúr, skjótu fyrir smáverk og öðru fyrir yfirferð, hverju með sitt áreynslustig. Umboðsmenn velja úr því sem tengdu tölvurnar þínar bjóða raunverulega."
+    ],
+    "after": [
+      "Kóðalotur keyra í T3 Code, opnu forriti sem margir forritarar nota nú þegar, eða í Nessie Computer sjálfu. Þær nota kóðaaðgangana sem skráðir eru inn á þá vél. Þú getur fylgst með hverri lotu í Dev og svarað henni frá skrifborðinu eða símanum."
+    ]
+  },
+  "example": {
+    "title": "Einn verkmiði, frá upphafi til enda",
+    "text": [
+      "Svona mætast hlutarnir í dæmigerðri villu: ný tilraun á hafnaðri greiðslu tæmir körfuna."
+    ],
+    "steps": [
+      "Sentry tilkynnir villuna og hún birtist á borðinu sem villa. Þú bætir við þremur staðfestingum og úthlutar henni á CTO.",
+      "CTO sér að Mac-tölvan á skrifstofunni er full og að Linux-vélin hefur pláss. Hún ræsir skrifarann þar á nýrri grein.",
+      "Skrifarinn lagar villuna og bætir við prófi. Pull requestið opnast og prófanirnar standast.",
+      "Yfirferðarlotan, á annarri líkanagerð, finnur að endurhleðsla síðunnar tæmir körfuna enn. Niðurstaðan fer aftur til skrifarans.",
+      "Önnur útgáfan stenst yfirferð og prófarinn athugar staðfestingarnar á henni. Staging keyrir þá útgáfu.",
+      "Þú opnar staging, prófar hana og ýtir á <strong>Approve</strong>. Pull requestið er sameinað samkvæmt eigin reglum geymslunnar þinnar.",
+      "Lifandi vefurinn tilkynnir nýju útgáfuna og lifandi staðfestingin stenst. Verkmiðinn færist í Lokið með allri sögunni á sér."
+    ]
+  },
+  "control": {
+    "title": "Hvar þú heldur stjórninni",
+    "items": [
+      "<strong>Ekkert ræsist fyrir slysni.</strong> Að birta verkflæði ræsir ekkert. Keyrslur sem ræsast sjálfar þurfa að vera heimilaðar af manneskju, þær nota aðgang hennar og stöðvast ef hann er afturkallaður.",
+      "<strong>Heimildir koma til þín.</strong> Þegar lota vill keyra eitthvað sem hún má ekki, eða þarf lykil, spyr hún eiganda tölvunnar. Umboðsmenn samþykkja ekki eigin beiðnir.",
+      "<strong>Þú getur haldið sameiningu.</strong> Skrifaðu athugasemdina „Hold merge“ á verkmiða og hann helst utan Lokið þar til þú sleppir honum.",
+      "<strong>Þú getur stöðvað það.</strong> Settu keyrslu í bið, settu vél í bið, eða úthlutaðu verkmiðanum sjálfum þér. Kóðinn helst á sinni grein."
+    ]
+  },
+  "today": {
+    "title": "Hvað má búast við í dag",
+    "items": [
+      "Þú býrð til og lýsir CTO sjálfur eða sjálf, og stjórnandi setur upp fyrsta verkflæðið. Settu til hliðar síðdegi fyrir fyrsta verkefnið og byrjaðu á einni lítilli villu.",
+      "Sniðmátið endar þegar þú samþykkir. Bættu við skrefi ef verkflæðið á líka að færa verkmiðann í annan dálk.",
+      "Vél sem losnar sækir ekki næsta biðandi verkmiða sjálf. CTO ræsir hann næst þegar hann lítur eftir.",
+      "Umboðsmenn gera enn mistök. Góðar staðfestingar, óháð yfirferð og samþykki þitt eru til staðar til að grípa þau áður en viðskiptavinir þínir gera það."
+    ]
+  },
+  "start": {
+    "title": "Byggðu þína eigin",
+    "text": "<guide>Leiðbeiningarnar um hugbúnaðarverksmiðju</guide> lýsa öllum skjám og hnöppum í réttri röð. Ef þú vilt hlutana einn í einu, lestu um <boards>borð og staðfestingar</boards>, <dev>Dev</dev>, <automations>kveikjur</automations> og <computers>Nessie Computer</computers>.",
+    "cta": "Biddu um boð"
+  }
+}

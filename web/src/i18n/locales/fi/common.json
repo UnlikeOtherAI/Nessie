@@ -62,8 +62,8 @@
         "crm": {
           "label": "CRM ja asiakaskanavat"
         },
-        "development": {
-          "label": "Ohjelmistokehitys"
+        "softwareFactory": {
+          "label": "Ohjelmistotehdas"
         },
         "projectManagement": {
           "label": "Projektinhallinta"
@@ -143,7 +143,7 @@
       "title": "Ratkaisut",
       "sales": "Myyntiosasto",
       "crm": "CRM ja asiakaskanavat",
-      "development": "Ohjelmistokehitys",
+      "softwareFactory": "Ohjelmistotehdas",
       "projectManagement": "Projektinhallinta",
       "localAi": "Omat tekoälymallit",
       "marketing": "Some ja kampanjat",
@@ -203,5 +203,6 @@
     "title": "Tätä sivua ei ole täällä.",
     "lede": "Osoite on ehkä muuttunut, tai sitä ei ole koskaan ollut. Nämä ovat sivut, jotka ovat olemassa.",
     "home": "Etusivu"
-  }
+  },
+  "softwareFactoryLink": "Tämä on osa <factory>ohjelmistotehdasta</factory>, jossa projektit, tiketit, työnkulut, agentit, mallit ja koneet toimivat yhdessä."
 }

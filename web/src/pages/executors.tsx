@@ -16,6 +16,7 @@ import { ExecutorMechanism } from './executor-sections/mechanism'
 import { ExecutorOperating } from './executor-sections/operating'
 import { ExecutorOverview } from './executor-sections/overview'
 import { ExecutorSecurity } from './executor-sections/security'
+import { FactoryLink } from './factory-link'
 
 export const ExecutorsPage = () => (
   <>
@@ -23,5 +24,6 @@ export const ExecutorsPage = () => (
     <ExecutorMechanism />
     <ExecutorSecurity />
     <ExecutorOperating />
+    <FactoryLink />
   </>
 )

@@ -1,0 +1,195 @@
+{
+  "intro": [
+    "Softwarová dílna je vývojový tým složený z agentů. Řeknete, co chcete vytvořit. CTO, agent, kterého si vytvoříte, to přemění na tikety a předá je svému vlastnímu týmu: jeden agent píše kód, další ho kontroluje a třetí testuje. Pracují na vašich počítačích a přinesou vám výsledek ke schválení.",
+    "Společně převezmou asi 90 % toho, co vývojový tým dělá celý týden: psaní tiketů, kódování, kontrolu, testování, sledování neúspěšných kontrol a ověřování, že se oprava opravdu dostala na živý web. Tiket už nečeká, až si pro něj vývojář najde čas."
+  ],
+  "flow": {
+    "label": "Od plánu ke zkontrolovanému kódu",
+    "you": "Vy",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plán",
+        "text": "Vy popíšete práci."
+      },
+      {
+        "title": "Úkoly",
+        "text": "CTO je zapíše na nástěnku."
+      },
+      {
+        "title": "Relace",
+        "text": "Claude Code nebo Codex pracuje na vašem počítači."
+      },
+      {
+        "title": "Schválení",
+        "text": "Na jeho otázky odpovídáte v T3 Code nebo v sekci Vývoj."
+      },
+      {
+        "title": "Kontrola",
+        "text": "Vy ověříte výsledek."
+      }
+    ]
+  },
+  "people": {
+    "title": "Vaši vývojáři dělají tvůrčí práci",
+    "text": [
+      "Váš vývojový tým si nechává část, která vyžaduje lidi: jak přistoupit k problému, které řešení je správné a čím se má produkt stát. Kromě toho agenty vedou a učí je, jak se věci dělají ve vaší firmě.",
+      "Když agent něco udělá špatně, vývojář mu to řekne prostými slovy, stejně jako by to řekl novému kolegovi. Agent si opravu zapamatuje a od té doby podle ní pracuje, takže se stejná chyba už neopakuje."
+    ]
+  },
+  "build": {
+    "title": "Jak to do sebe zapadá",
+    "text": [
+      "Šest částí tvoří jednu cestu od nápadu k ověřené verzi. Zbytek této stránky ukazuje, jak je nastavit."
+    ]
+  },
+  "figures": {
+    "fit": {
+      "alt": "Schéma: Vy nahoře, šipka dolů k Tiketům. Projekt vede k Tiketům, Tikety vedou k Pracovnímu postupu a Pracovní postup k Agentům. Agenti i Modely vedou k Počítačům a šipka z Počítačů vede zpět nahoru k Tiketům.",
+      "caption": "Šest částí softwarové dílny. Výsledky se vždy vracejí do tiketu."
+    },
+    "loop": {
+      "alt": "Schéma: cesta osmi očíslovanými kroky, Tiket, Spouštěč, Napsat, Sestavit, Recenze, Test, Schválit a Kontrola na živém webu, která končí u Hotovo. Samostatná šipka označená Oprava vede zpět z Recenze k Napsat.",
+      "caption": "Jeden tiket od začátku do konce. Neúspěšné kontroly se vracejí k autorovi změny."
+    },
+    "control": {
+      "alt": "Schéma: Vy rozhodujete, potom Počítače, potom Modely, spojené šipkami. Čárkovaná čára s otazníkem vede z Modelů zpět k Vy rozhodujete.",
+      "caption": "Vy nastavujete limity. Agenti si v jejich rámci vyberou počítač a model a zeptají se vás, když je rozhodnutí vaše."
+    },
+    "ticket": {
+      "alt": "Otevřený tiket v Nessie, Zrychlit pokladnu u velkých košíků. Pod popisem jsou čtyři ověření, první je zaškrtnuté. Priorita je Vysoká a tiket je ve sloupci Probíhá.",
+      "caption": "Tiket, se kterým dílna může pracovat: jedna změna, jasná hranice a ověření, která může zkontrolovat kdokoli."
+    },
+    "designer": {
+      "alt": "Návrhář pracovního postupu se šablonou Softwarová dílna CTO: Přiřazeno CTO vede k relaci Autor, potom Recenze, Pull request a CI a vedle sebe Tester, krok Prošly kontroly?, kontrola na stagingu, Lidská recenze a Hotovo. Čárkované čáry vedou zpět k autorovi.",
+      "caption": "Šablona Softwarová dílna CTO v návrháři pracovního postupu. Čárkované čáry jsou cesta zpět pro opravy."
+    },
+    "work": {
+      "alt": "Stránka Práce ve Vývoji: seznam tiketů s jejich fází, agentem a relacemi, které na nich pracují, strojem a pull requestem. Tikety nahoře čekají na vás.",
+      "caption": "Vývoj → Práce. Tikety čekající na vaši odpověď jsou nahoře."
+    },
+    "models": {
+      "alt": "Předvolby modelů ve Vývoji: modely dostupné na připojených počítačích a tabulka priorit, která každému druhu práce přiřazuje model, úroveň úsilí a poznámku.",
+      "caption": "Vývoj → Předvolby modelů. Každý druh práce má svůj model a úsilí."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projekt.</strong> Tikety, dokumenty, konverzace a repozitář jednoho produktu.",
+    "<strong>Tikety.</strong> Co se má vytvořit a ověření, podle kterých poznáte, že je to hotové.",
+    "<strong>Pracovní postup.</strong> Pořadí práce: co ji spustí, kdo ji zkontroluje a kde se zastaví kvůli vám.",
+    "<strong>Agenti.</strong> CTO, který vede tiket, a programovací relace, které spouští.",
+    "<strong>Modely.</strong> Který model dělá který druh práce a kolik úsilí do ní vloží.",
+    "<strong>Počítače.</strong> Počítače Mac, PC a stroje s Linuxem, na kterých se kód píše a sestavuje."
+  ],
+  "what": {
+    "title": "Kdo co dělá",
+    "items": [
+      "<strong>Vy</strong> rozhodujete, co se vytvoří, schvalujete výsledek a odpovídáte na žádosti o oprávnění. Kteroukoli část můžete pozastavit.",
+      "<strong>CTO</strong> je agent, kterého si vytvoříte. Přemění plán na tikety, pro každý vybere počítač a model a sleduje tiket, dokud není hotový.",
+      "<strong>Relace autora, recenzenta a testera</strong> jsou programovací agenti, například Claude Code nebo Codex, které spouští CTO. Každá má jeden úkol. Recenzent pracuje ve vlastní kopii kódu a lze vyžadovat, aby používal jinou rodinu modelů než autor.",
+      "<strong>Pracovní postup</strong> hlídá pořadí. O tom, co může následovat, rozhoduje podle zaznamenaných výsledků, takže nestačí, aby agent řekl „hotovo“."
+    ]
+  },
+  "project": {
+    "title": "1. Nastavte projekt",
+    "text": [
+      "Začněte jedním produktem a jedním repozitářem. Projekt patří jednomu týmu a ostatní týmy ho nevidí. Je na něm navázáno vše, co dílna potřebuje."
+    ],
+    "steps": [
+      "<strong>Vytvořte projekt a jeho nástěnku.</strong> Nový projekt má sloupce K vyřízení, Probíhá, Kontrola a Hotovo. Sloupec Blokováno nebo Testování přidejte, jen když se na něj bude někdo dívat.",
+      "<strong>Připojte repozitář.</strong> Připojte GitHub k nástěnce, aby se do ní přenesly jeho problémy. Potom nastavte webhook pull requestů pro GitHub nebo Forgejo, aby se nové commity, recenze a neúspěšné kontroly dostaly do relace, která kód napsala.",
+      "<strong>Vytvořte CTO a přidejte ho do kanálu projektu.</strong> Popište práci obyčejnými slovy Agent Designeru. Tým pak může číst, co CTO dělá, a mluvit s ním v kanálu.",
+      "<strong>Připojte sledování chyb.</strong> Webhook Sentry zapíše každý nový problém jako tiket typu Chyba pod epic, který jste pro danou aplikaci zvolili. Další události ze stejného problému další tiket nevytvoří.",
+      "<strong>Zadejte adresu živého webu.</strong> V nastavení projektu v části Ověření v nasazeném prostředí se Nessie dozví, kde má hledat, když kontroluje, že změna byla opravdu vydána."
+    ]
+  },
+  "tickets": {
+    "title": "2. Pište tikety, které lze dokončit",
+    "text": [
+      "Agenti dělají to, co říká tiket. Nejasný tiket vede k sebejisté odpovědi na špatnou otázku, takže o kvalitě se rozhoduje hlavně tady. Napište je sami, nebo dejte CTO plán a upravte, co navrhne."
+    ],
+    "items": [
+      "<strong>Jedna změna na tiket.</strong> Řekněte, co má být potom jinak a co nechat beze změny. „Při zamítnuté platbě zachovejte košík. Neměňte platebního poskytovatele.“",
+      "<strong>Ověření.</strong> Podle nich se pozná, zda změna funguje: „Po zamítnuté platbě zůstanou v košíku položky i jejich množství.“ Popište, co by člověk viděl, a každé ověření ať kontroluje jednu věc.",
+      "<strong>Priorita a epic.</strong> Nastavte prioritu a větší práci seskupte pod epic, abyste ji mohli sledovat jako celek.",
+      "<strong>Závislosti.</strong> Pokud musí API vyjít dřív než aplikace, napište to do plánu tiketu. Druhá větev počká, dokud první není dokončená, schválená, sloučená nebo nasazená, podle toho, co zvolíte.",
+      "<strong>Přiřazení.</strong> Práci spustí až přiřazení tiketu CTO. Do té doby je tiket jen plán."
+    ],
+    "after": [
+      "Ověření plní dvě role. Tester podle nich kontroluje práci a zároveň drží tiket otevřený: pracovní postup nepřesune tiket do Hotovo, dokud je některé ověření nezaškrtnuté, pokud to někdo v daném kroku nepovolil a neuvedl důvod, který Nessie zveřejní v tiketu. Ověření, která kontrolují živý web, drží tiket mimo Hotovo pro všechny."
+    ]
+  },
+  "workflow": {
+    "title": "3. Nakreslete pracovní postup",
+    "text": [
+      "Pracovní postup je diagram, který můžete číst i měnit. Otevřete ho v <strong>Vývoj → Práce → Pracovní postupy</strong> a vyberte šablonu <strong>Softwarová dílna CTO</strong>. Takhle prochází tiket svou cestou."
+    ],
+    "legend": [
+      "<strong>Tiket.</strong> Popis, ověření a závislosti se načtou, když práce začne.",
+      "<strong>Spouštěč.</strong> Tady je to tiket přiřazený CTO. Jiné postupy se mohou spustit z nového tiketu, sloupce, události pull requestu, upozornění na chybu, časového plánu nebo tlačítka.",
+      "<strong>Napsat.</strong> CTO spustí programovací relaci na vhodném počítači. Ta pracuje ve vlastním worktree, tedy samostatné kopii repozitáře na vlastní větvi, takže dva tikety nikdy neupravují stejné soubory na disku.",
+      "<strong>Sestavit.</strong> Změna se zveřejní jako pull request a spustí se jeho kontroly. Pokud váš tým používá Builderella, sestavení a testy běží na vaší vlastní flotile strojů a výsledky se propojí s tiketem.",
+      "<strong>Recenze.</strong> Druhá relace přečte přesně tu verzi, která byla zveřejněna. Šablona vyžaduje model z jiné rodiny než model autora, protože model má sklon přehlížet vlastní chyby.",
+      "<strong>Test.</strong> Třetí relace zkontroluje ověření na téže verzi.",
+      "<strong>Schválit.</strong> Jakmile na stagingu běží tato verze, Nessie vás požádá, abyste ji schválili, nebo požádali o změny. Žádost přijde do vaší soukromé konverzace s asistentem.",
+      "<strong>Kontrola na živém webu.</strong> Po vydání Nessie porovná verzi na živém webu se sloučenou verzí a spustí ověření určená pro živý web."
+    ],
+    "after": [
+      "Když kontrola selže, tiket se zjištěními vrátí ke stejnému autorovi, nejvýše třikrát. Potom se zastaví a zeptá se vás. Nový commit zruší dřívější schválení, protože platila pro jinou verzi.",
+      "Dlouhé relace se také sledují. <strong>Vedoucí dodávky</strong> ze šablony každých 15 minut zkontroluje posledních několik kroků relace autora. Pokud se zasekla, točí se v kruhu nebo se odchýlila od úkolu, dostane zprávu CTO. Tento hlídač nemůže nic schválit ani sloučit.",
+      "Nemusíte použít celou cestu. <strong>Rychlá oprava chyby</strong> vynechává testera a staging a <strong>Posouzení pádu a preventivní oprava</strong> začíná od upozornění na chybu a tiket si otevře sama."
+    ]
+  },
+  "computers": {
+    "title": "4. Vyberte počítače a modely",
+    "text": [
+      "Práce běží na strojích, které máte pod kontrolou. Na každý nainstalujte <strong>Nessie Computer</strong>, malou aplikaci pro Mac, Windows a Linux, a připojte ho k týmu. Spojení do Nessie navazuje sám směrem ven, takže ve své síti nemusíte nic otevírat. Je to aplikace pro vlastní počítač člověka nebo týmu. Provoz celé platformy Nessie na vlastní infrastruktuře je samostatná služba pro velké podniky."
+    ],
+    "legend": [
+      "<strong>Vy rozhodujete.</strong> Nastavujete hodiny, ve kterých stroj pracuje, kolik relací běží najednou, které složky a programy smí používat a kteří agenti ho smějí používat. <strong>Pozastavit všechnu práci</strong> stroj zastaví okamžitě.",
+      "<strong>Počítače.</strong> Týmový stroj je vyhrazen pro tikety týmu. Váš vlastní počítač je soukromý, dokud ho nesdílíte, a týmové tikety bere, jen když ho půjčíte. Pokud tiket potřebuje Mac, můžete to uvést přímo na tiketu.",
+      "<strong>Modely.</strong> Váš tým řadí modely podle druhu práce, například silný model na architekturu, rychlý na drobné úkoly a jiný na recenze, každý s vlastní úrovní úsilí. Agenti vybírají z toho, co vaše připojené počítače skutečně nabízejí."
+    ],
+    "after": [
+      "Programovací relace běží v T3 Code, open-source aplikaci, kterou už mnoho vývojářů používá, nebo přímo v Nessie Computer. Používají programovací účty přihlášené na daném stroji. Každou relaci sledujete ve Vývoji a můžete na ni odpovědět od stolu i z telefonu."
+    ]
+  },
+  "example": {
+    "title": "Jeden tiket od začátku do konce",
+    "text": [
+      "Takhle do sebe části zapadají u typické chyby: opakovaný pokus o zamítnutou platbu vyprázdní košík."
+    ],
+    "steps": [
+      "Sentry nahlásí chybu a ta se objeví na nástěnce jako tiket typu Chyba. Přidáte tři ověření a přiřadíte ho CTO.",
+      "CTO zjistí, že kancelářský Mac je plný a stroj s Linuxem má volno. Spustí tam autora na nové větvi.",
+      "Autor chybu opraví a přidá test. Otevře se pull request a jeho kontroly projdou.",
+      "Recenzent na jiném modelu zjistí, že obnovení stránky košík pořád vyprázdní. Zjištění se vrátí autorovi.",
+      "Druhá verze projde recenzí a tester na ní zkontroluje ověření. Na stagingu běží tato verze.",
+      "Otevřete staging, změnu vyzkoušíte a stisknete <strong>Schválit</strong>. Pull request se sloučí podle pravidel vašeho repozitáře.",
+      "Živý web ohlásí novou verzi a ověření pro živý web projde. Tiket přejde do Hotovo s celou historií."
+    ]
+  },
+  "control": {
+    "title": "Kde zůstáváte v řízení",
+    "items": [
+      "<strong>Nic se nespustí náhodou.</strong> Zveřejnění pracovního postupu nic nespustí. Běhy, které se spouštějí samy, musí povolit člověk, používají jeho přístup a zastaví se, pokud je povolení odvoláno.",
+      "<strong>Oprávnění přicházejí k vám.</strong> Když chce relace spustit něco, co jí není dovoleno, nebo potřebuje klíč, zeptá se vlastníka počítače. Agenti neschvalují vlastní žádosti.",
+      "<strong>Můžete sloučení zadržet.</strong> Napište k tiketu komentář „Hold merge“ a tiket zůstane mimo Hotovo, dokud ho neuvolníte.",
+      "<strong>Můžete to zastavit.</strong> Pozastavte běh, pozastavte stroj nebo přiřaďte tiket sobě. Kód zůstane na své větvi."
+    ]
+  },
+  "today": {
+    "title": "Co očekávat dnes",
+    "items": [
+      "CTO si vytvoříte a popíšete sami a správce nastaví první pracovní postup. Na první projekt počítejte s odpolednem a začněte jednou malou chybou.",
+      "Šablona končí, když schválíte. Přidejte krok, pokud má pracovní postup přesunout tiket také do jiného sloupce.",
+      "Stroj, který se uvolní, si nevezme další čekající tiket sám. CTO ho spustí, až se příště podívá.",
+      "Agenti pořád dělají chyby. Dobrá ověření, nezávislá recenze a vaše schválení je zachytí dřív, než si jich všimnou zákazníci."
+    ]
+  },
+  "start": {
+    "title": "Postavte si vlastní",
+    "text": "<guide>Průvodce softwarovou dílnou</guide> popisuje každou obrazovku a tlačítko v pořadí. Pokud chcete jednotlivé části zvlášť, přečtěte si o <boards>nástěnkách a ověřeních</boards>, o <dev>Vývoji</dev>, o <automations>spouštěčích</automations> a o <computers>Nessie Computer</computers>.",
+    "cta": "Požádat o pozvánku"
+  }
+}

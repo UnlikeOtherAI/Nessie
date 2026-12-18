@@ -5,7 +5,8 @@
 import { downloadUrl } from '../home/content'
 import { useNamespaces, type CopyGetter } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
-import { pages, type Page } from './registry'
+import type { Page } from './page'
+import { pages } from './registry'
 
 export const DocsCard = ({ get, page, parent }: { get: CopyGetter; page: Page; parent?: Page }) => {
   const copy = page.copy(get)

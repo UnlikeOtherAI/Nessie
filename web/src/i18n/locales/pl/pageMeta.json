@@ -207,10 +207,15 @@
       "title": "Udostępnione dokumenty do wspólnej pracy z agentami",
       "summary": "Jedno miejsce na dokumenty, spreadsheety i pliki zespołu. Agenci mogą je czytać i edytować według tych samych zasad dostępu co Ty."
     },
-    "development": {
-      "navLabel": "Tworzenie oprogramowania",
-      "title": "Tworzenie oprogramowania z agentem CTO i własnymi komputerami",
-      "summary": "Agent tworzy zgłoszenia i rozwija je na twoich maszynach przez T3 Code lub Nessie Computer, a Dev śledzi każde zgłoszenie, najpierw te, które czekają na ciebie."
+    "softwareFactory": {
+      "navLabel": "Fabryka oprogramowania",
+      "title": "Fabryka oprogramowania",
+      "summary": "Agent CTO i jego zespół przejmują około 90% pracy twojego zespołu deweloperskiego. Twoi programiści robią część kreatywną i uczą agentów, jak chcesz, żeby to było robione."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Fabryka oprogramowania",
+      "title": "Skonfiguruj fabrykę oprogramowania",
+      "summary": "Połącz projekt, zgłoszenia, przepływ pracy, agentów, modele i komputery, tak aby zgłoszenie przechodziło od przydzielenia do sprawdzonego wydania, a ty po drodze je zatwierdzasz."
     },
     "developmentGuide": {
       "navLabel": "Tworzenie oprogramowania",

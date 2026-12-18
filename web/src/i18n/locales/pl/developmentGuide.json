@@ -220,7 +220,7 @@
       "<strong>Każdy zespół jest niezależny.</strong> Komputer połączony z jednym zespołem nigdy nie pojawia się w innym, nawet dla tej samej osoby.",
       "<strong>Obserwowanie nie uruchamia niczego.</strong> Otwórz sesję, aby sprawdzić jej status. Jeśli komputer nie odpowiada, poczekaj na jego ponowne połączenie przed wysłaniem input. Użyj <strong>Close</strong>, jeśli sesja go oferuje i chcesz zakończyć sesję."
     ],
-    "more": "O śledzeniu zgłoszeń, maszynach i T3 Code zobacz <dev>Dev</dev>. O tym, jak Nessie Computer chroni maszynę, zobacz <computers>Nessie Computer</computers>. Instalację opisuje <setup>Konfiguracja Nessie Computer</setup>. Szerszy obraz znajdziesz w <article>Tworzenie oprogramowania z Nessie</article>."
+    "more": "O śledzeniu zgłoszeń, maszynach i T3 Code zobacz <dev>Dev</dev>. O tym, jak Nessie Computer chroni maszynę, zobacz <computers>Nessie Computer</computers>. Instalację opisuje <setup>Konfiguracja Nessie Computer</setup>."
   },
   "figures": {
     "session": {

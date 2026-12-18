@@ -148,7 +148,8 @@
       "Označite provjeru kad je rad zadovolji. Sve se čuva čim je promijenite."
     ],
     "after": [
-      "Provjere nikad ne pomjeraju tiket: možete ga pomjeriti u Završeno s neoznačenim provjerama. Izbor linka na dokument otvara dokument u Dokumentima, gdje se datoteka može preuzeti; link nikome ne daje pristup dokumentu koji nije mogao otvoriti ranije."
+      "Provjere nikad ne pomjeraju tiket: možete ga pomjeriti u Završeno s neoznačenim provjerama. Izbor linka na dokument otvara dokument u Dokumentima, gdje se datoteka može preuzeti; link nikome ne daje pristup dokumentu koji nije mogao otvoriti ranije.",
+      "Tok rada je stroži. Ne može pomjeriti tiket u Završeno dok je neka provjera neoznačena, osim ako je to u toku rada dozvoljeno uz razlog, koji se objavljuje na tiketu. Provjere sajta uživo drže tiket van Završeno za sve dok ne prođu."
     ]
   },
   "finish": {

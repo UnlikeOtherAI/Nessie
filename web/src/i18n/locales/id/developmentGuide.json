@@ -220,7 +220,7 @@
       "<strong>Setiap tim berdiri sendiri.</strong> Komputer yang terhubung ke satu tim tidak pernah muncul di tim lain, bahkan untuk orang yang sama.",
       "<strong>Melihat tidak memulai apa pun.</strong> Buka sesi untuk memeriksa statusnya. Jika komputer tidak menjawab, tunggu sampai tersambung kembali sebelum mengirim input. Gunakan <strong>Tutup</strong> jika tersedia dan Anda ingin mengakhiri sesi."
     ],
-    "more": "Untuk mengikuti tiket, mesin, dan T3 Code, lihat <dev>Dev</dev>. Untuk cara Nessie Computer menjaga mesin tetap aman, lihat <computers>Nessie Computer</computers>. Untuk memasangnya, lihat <setup>Siapkan Nessie Computer</setup>. Untuk gambaran yang lebih luas, baca <article>Pengembangan perangkat lunak dengan Nessie</article>."
+    "more": "Untuk mengikuti tiket, mesin, dan T3 Code, lihat <dev>Dev</dev>. Untuk cara Nessie Computer menjaga mesin tetap aman, lihat <computers>Nessie Computer</computers>. Untuk memasangnya, lihat <setup>Siapkan Nessie Computer</setup>."
   },
   "figures": {
     "session": {

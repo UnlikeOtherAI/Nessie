@@ -220,7 +220,7 @@
       "<strong>Kiekviena komanda veikia atskirai.</strong> Kompiuteris, prijungtas prie vienos komandos, niekada nepasirodo kitoje — net tam pačiam asmeniui.",
       "<strong>Stebėjimas nieko nepradeda.</strong> Atidarykite seansą, kad patikrintumėte jo būseną. Jei kompiuteris neatsako, prieš siųsdami įvestį palaukite, kol jis vėl prisijungs. Jei seansas siūlo <strong>Uždaryti</strong> ir norite jį baigti, naudokite šį veiksmą."
     ],
-    "more": "Apie užduočių, mašinų ir T3 Code sekimą žr. <dev>Dev</dev>. Apie tai, kaip Nessie Computer saugo mašiną, žr. <computers>Nessie Computer</computers>. Kaip ją įdiegti, žr. <setup>Nustatyti Nessie Computer</setup>. Platesniam vaizdui skaitykite <article>Programinės įrangos kūrimas su Nessie</article>."
+    "more": "Apie užduočių, mašinų ir T3 Code sekimą žr. <dev>Dev</dev>. Apie tai, kaip Nessie Computer saugo mašiną, žr. <computers>Nessie Computer</computers>. Kaip ją įdiegti, žr. <setup>Nustatyti Nessie Computer</setup>."
   },
   "figures": {
     "session": {

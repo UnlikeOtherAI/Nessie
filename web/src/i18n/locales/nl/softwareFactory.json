@@ -1,0 +1,195 @@
+{
+  "intro": [
+    "Een softwarefabriek is een ontwikkelteam van agents. Jij zegt wat er gebouwd moet worden. De CTO, een agent die je aanmaakt, zet dat om in tickets en geeft ze aan zijn eigen team: één agent schrijft de code, een tweede reviewt hem en een derde test hem. Ze werken op je computers en leveren een resultaat dat je goedkeurt.",
+    "Samen nemen ze ongeveer 90% over van wat een ontwikkelteam de hele week doet: tickets schrijven, coderen, reviewen, testen, mislukte checks najagen en controleren dat de fix echt op de live site staat. Een ticket wacht niet meer tot een ontwikkelaar er tijd voor heeft."
+  ],
+  "flow": {
+    "label": "Van plan naar gecontroleerde code",
+    "you": "Jij",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Jij beschrijft het werk."
+      },
+      {
+        "title": "Tickets",
+        "text": "De CTO schrijft ze op het bord."
+      },
+      {
+        "title": "Sessie",
+        "text": "Claude Code of Codex werkt op je computer."
+      },
+      {
+        "title": "Goedkeuring",
+        "text": "Je beantwoordt zijn vragen in T3 Code of Dev."
+      },
+      {
+        "title": "Controle",
+        "text": "Jij bekijkt het resultaat."
+      }
+    ]
+  },
+  "people": {
+    "title": "Je ontwikkelaars doen het creatieve werk",
+    "text": [
+      "Je ontwikkelteam houdt het deel dat mensen nodig heeft: hoe je een probleem aanpakt, welke oplossing de juiste is en wat het product moet worden. Daarnaast begeleiden ze de agents en leren ze hoe dingen in jouw bedrijf gaan.",
+      "Als een agent iets verkeerd doet, zegt een ontwikkelaar dat één keer in gewone woorden, zoals hij het tegen een nieuwe collega zou zeggen. De agent onthoudt de correctie en werkt vanaf dan zo, zodat dezelfde fout niet opnieuw gebeurt."
+    ]
+  },
+  "build": {
+    "title": "Hoe het samenhangt",
+    "text": [
+      "Zes onderdelen vormen één pad van een idee naar een geverifieerde release. De rest van deze pagina laat zien hoe je ze opzet."
+    ]
+  },
+  "figures": {
+    "fit": {
+      "alt": "Diagram: jij bovenaan, met een pijl naar beneden naar Tickets. Project leidt naar Tickets, Tickets naar Workflow en Workflow naar Agents. Agents en Modellen leiden beide naar Computers, en een pijl gaat van Computers terug omhoog naar Tickets.",
+      "caption": "De zes onderdelen van een softwarefabriek. Resultaten komen altijd terug bij het ticket."
+    },
+    "loop": {
+      "alt": "Diagram: een pad van acht genummerde stappen, Ticket, Trigger, Schrijven, Build, Review, Test, Goedkeuren en Live-controle, dat eindigt bij Klaar. Een aparte pijl met de naam Fix gaat van Review terug naar Schrijven.",
+      "caption": "Eén ticket van begin tot eind. Wat wordt afgekeurd, gaat terug naar de schrijver."
+    },
+    "control": {
+      "alt": "Diagram: Jij beslist, dan Computers, dan Modellen, verbonden met pijlen. Een gestippelde lijn met een vraagteken loopt van Modellen terug naar Jij beslist.",
+      "caption": "Jij stelt de grenzen. Agents kiezen binnen die grenzen een computer en een model, en vragen je wanneer een beslissing aan jou is."
+    },
+    "ticket": {
+      "alt": "Een open ticket in Nessie, Afrekenen voor grote winkelwagens versnellen. Onder de beschrijving staan vier controles, de eerste is afgevinkt. De prioriteit is Hoog en het ticket staat in de kolom Bezig.",
+      "caption": "Een ticket waar de fabriek mee kan werken: één wijziging, een duidelijke grens en controles die iedereen kan nalopen."
+    },
+    "designer": {
+      "alt": "De workflow-ontwerper met de sjabloon CTO Software Factory: Toegewezen aan CTO leidt naar een schrijfsessie, daarna Review, Pull request en CI, en Tester naast elkaar, een stap Checks geslaagd?, een stagingcontrole, menselijke goedkeuring en Klaar. Gestippelde lijnen leiden terug naar de schrijfsessie.",
+      "caption": "De sjabloon CTO Software Factory in de workflow-ontwerper. De gestippelde lijnen zijn de route terug voor reparaties."
+    },
+    "work": {
+      "alt": "De pagina Work van Dev: een lijst tickets met hun fase, de agent en sessies die eraan werken, de machine en de pull request. De tickets bovenaan hebben jouw aandacht nodig.",
+      "caption": "Dev → Work. Tickets die op jouw antwoord wachten, staan bovenaan."
+    },
+    "models": {
+      "alt": "Modelvoorkeuren in Dev: de modellen die beschikbaar zijn op verbonden computers, en een prioriteitstabel die elk soort werk een model, een inspanningsniveau en een notitie geeft.",
+      "caption": "Dev → Modelvoorkeuren. Elk soort werk krijgt een eigen model en inspanningsniveau."
+    }
+  },
+  "fitLegend": [
+    "<strong>Project.</strong> De tickets, documenten, gesprekken en de repository voor één product.",
+    "<strong>Tickets.</strong> Wat er gebouwd moet worden, en de controles die zeggen wanneer het klaar is.",
+    "<strong>Workflow.</strong> De volgorde van het werk: wat het start, wie het controleert en waar het voor jou stopt.",
+    "<strong>Agents.</strong> De CTO, die het ticket uitvoert, en de codesessies die hij start.",
+    "<strong>Modellen.</strong> Welk AI-model elk soort werk doet, en hoeveel inspanning het kost.",
+    "<strong>Computers.</strong> De Macs, pc's en Linux-machines waar de code wordt geschreven en gebouwd."
+  ],
+  "what": {
+    "title": "Wie doet wat",
+    "items": [
+      "<strong>Jij</strong> beslist wat er gebouwd wordt, keurt het resultaat goed en beantwoordt verzoeken om toestemming. Je kunt alles daarvan pauzeren.",
+      "<strong>De CTO</strong> is een agent die je aanmaakt. Hij zet een plan om in tickets, kiest voor elk ticket een computer en een model, en volgt het ticket tot het af is.",
+      "<strong>Schrijf-, review- en testsessies</strong> zijn codeeragents zoals Claude Code of Codex, die de CTO start. Elk heeft één taak. De reviewer werkt in een eigen kopie van de code en kan verplicht worden een andere modelfamilie te gebruiken dan de schrijver.",
+      "<strong>De workflow</strong> bewaakt de volgorde. Die bepaalt op basis van vastgelegde resultaten wat daarna mag, zodat een agent die „klaar“ zegt niet genoeg is."
+    ]
+  },
+  "project": {
+    "title": "1. Het project opzetten",
+    "text": [
+      "Begin met één product en één repository. Een project hoort bij één team, en andere teams kunnen het niet zien. Alles wat de fabriek nodig heeft, hangt eraan vast."
+    ],
+    "steps": [
+      "<strong>Maak het project en het bord.</strong> Een nieuw project krijgt de kolommen Te doen, Bezig, Controleren en Klaar. Voeg een kolom Geblokkeerd of Testen alleen toe als iemand die bekijkt.",
+      "<strong>Koppel de repository.</strong> Koppel GitHub aan het bord om de issues binnen te halen. Richt daarna de pull-request-webhook in voor GitHub of Forgejo, zodat nieuwe commits, reviews en mislukte checks bij de sessie aankomen die de code schreef.",
+      "<strong>Maak de CTO aan en voeg hem toe aan het kanaal van het project.</strong> Beschrijf de taak in gewone woorden aan de Agent Designer. Het team kan dan lezen wat de CTO doet, en daar met hem praten.",
+      "<strong>Koppel foutmonitoring.</strong> Een Sentry-webhook maakt van elk nieuw issue een bugticket onder de epic die je voor die app hebt gekozen. Meer gebeurtenissen van hetzelfde issue maken geen nieuw ticket.",
+      "<strong>Vul het adres van de live-site in.</strong> Onder Live verification in de instellingen van het project leert Nessie waar het moet kijken om te controleren of een wijziging echt is uitgerold."
+    ]
+  },
+  "tickets": {
+    "title": "2. Tickets schrijven die af kunnen",
+    "text": [
+      "Agents doen wat het ticket zegt. Een vaag ticket geeft je een zelfverzekerd antwoord op de verkeerde vraag, dus de kwaliteit wordt grotendeels hier bepaald. Schrijf ze zelf, of geef de CTO een plan en pas aan wat hij opstelt."
+    ],
+    "items": [
+      "<strong>Eén wijziging per ticket.</strong> Zeg wat er daarna anders moet zijn en wat met rust moet blijven. „Houd de winkelwagen als een betaling wordt geweigerd. Verander de betaalprovider niet.“",
+      "<strong>Controles.</strong> Dit zijn de toetsen die bepalen of het gelukt is: „Na een geweigerde betaling zijn de artikelen en aantallen nog steeds aanwezig.“ Schrijf op wat een persoon zou zien, met één punt per controle.",
+      "<strong>Prioriteit en epic.</strong> Stel de prioriteit in en groepeer een groter stuk werk onder een epic, zodat je het als geheel kunt volgen.",
+      "<strong>Afhankelijkheden.</strong> Als de API eerst klaar moet zijn voordat de app kan, zeg dat in het plan van het ticket. De tweede branch wacht tot de eerste is afgerond, goedgekeurd, samengevoegd of uitgerold, al naargelang wat je kiest.",
+      "<strong>Toewijzing.</strong> Het ticket aan de CTO toewijzen start het werk. Tot die tijd is het een plan."
+    ],
+    "after": [
+      "Controles hebben twee taken. De tester toetst het werk eraan, en ze houden het ticket open: een workflow kan een ticket niet naar Klaar verplaatsen zolang een controle niet is afgevinkt, tenzij iemand dat in die stap heeft toegestaan met een reden, die Nessie op het ticket plaatst. Controles die de live-site toetsen houden het voor iedereen open."
+    ]
+  },
+  "workflow": {
+    "title": "3. De workflow tekenen",
+    "text": [
+      "De workflow is een diagram dat je kunt lezen en aanpassen. Open het via <strong>Dev → Work → Workflows</strong> en kies de sjabloon <strong>CTO Software Factory</strong>. Dit is wat er met een ticket gebeurt onderweg."
+    ],
+    "legend": [
+      "<strong>Ticket.</strong> De beschrijving, de controles en eventuele afhankelijkheden worden gelezen wanneer het werk begint.",
+      "<strong>Trigger.</strong> Hier een ticket dat aan de CTO is toegewezen. Andere workflows kunnen starten bij een nieuw ticket, een kolom, een pull-request-gebeurtenis, een foutmelding, een planning of een knop.",
+      "<strong>Schrijven.</strong> De CTO start een codesessie op een geschikte computer. Ze werkt in haar eigen worktree, een aparte kopie van de repository op een eigen branch, zodat twee tickets nooit dezelfde bestanden op schijf bewerken.",
+      "<strong>Build.</strong> De wijziging wordt als pull request gepubliceerd en de checks draaien. Gebruikt je team Builderella, dan draaien builds en tests op je eigen machines en worden de resultaten aan het ticket gekoppeld.",
+      "<strong>Review.</strong> Een tweede sessie leest precies de gepubliceerde versie. De sjabloon eist een model uit een andere familie dan dat van de schrijver, omdat een model zijn eigen fouten vaak mist.",
+      "<strong>Test.</strong> Een derde sessie loopt de controles na op dezelfde versie.",
+      "<strong>Goedkeuren.</strong> Wanneer staging die versie draait, word je gevraagd die goed te keuren of wijzigingen aan te vragen. Het verzoek komt in je privégesprek met je assistent.",
+      "<strong>Live-controle.</strong> Zodra de wijziging is uitgerold, vergelijkt Nessie de versie op de live-site met de samengevoegde versie en voert de live-controles uit."
+    ],
+    "after": [
+      "Als een check faalt, gaat het ticket met de bevindingen terug naar dezelfde schrijver, tot drie keer toe. Daarna stopt het en vraagt het jou. Een nieuwe commit maakt eerdere goedkeuringen ongeldig, omdat die voor een andere versie zijn gegeven.",
+      "Ook lange sessies worden bewaakt. De <strong>Delivery Manager</strong> van de sjabloon kijkt elke 15 minuten naar de laatste stappen van de sessie van de schrijver. Als die vastloopt, in cirkels draait of van de taak afdwaalt, wordt de CTO op de hoogte gebracht. De bewaker kan niets goedkeuren of samenvoegen.",
+      "Je hoeft niet het hele traject te volgen. <strong>Quick Bugfix</strong> laat de tester en staging weg, en <strong>Crash Triage & Proactive Fix</strong> start bij een foutmelding en opent het ticket zelf."
+    ]
+  },
+  "computers": {
+    "title": "4. Kies de computers en de modellen",
+    "text": [
+      "Het werk draait op machines die jij beheert. Installeer <strong>Nessie Computer</strong>, een kleine app voor Mac, Windows en Linux, op elke machine en verbind die met je team. Hij maakt een uitgaande verbinding met Nessie, dus je hoeft niets in je netwerk open te zetten. Dit is de app voor de eigen machine van iemand of van een team. Het hele Nessie-platform op je eigen infrastructuur hosten is een aparte dienst voor zakelijke klanten."
+    ],
+    "legend": [
+      "<strong>Jij beslist.</strong> Je bepaalt op welke uren een machine werkt, hoeveel sessies hij tegelijk draait, welke mappen en programma's hij mag gebruiken en welke agents hem mogen gebruiken. Met <strong>Pause all work</strong> stop je een machine meteen.",
+      "<strong>Computers.</strong> Een teammachine is bedoeld voor de tickets van het team. Je eigen computer is privé totdat je hem deelt, en neemt teamtickets alleen aan terwijl je hem uitleent. Heeft een ticket een Mac nodig, dan kun je dat op het ticket zeggen.",
+      "<strong>Modellen.</strong> Je team rangschikt zijn modellen per soort werk, bijvoorbeeld een sterk model voor architectuur, een snel model voor kleine klussen en een ander model voor review, elk met een eigen inspanningsniveau. Agents kiezen uit wat je verbonden computers echt aanbieden."
+    ],
+    "after": [
+      "Codesessies draaien in T3 Code, de opensource-app die veel ontwikkelaars al gebruiken, of in Nessie Computer zelf. Ze gebruiken de codeeraccounts die op die machine zijn ingelogd. Je kunt elke sessie in Dev volgen en vanaf je bureau of je telefoon antwoorden."
+    ]
+  },
+  "example": {
+    "title": "Één ticket, van begin tot eind",
+    "text": [
+      "Zo komen de onderdelen samen bij een typische bug: opnieuw proberen na een geweigerde betaling leegt de winkelwagen."
+    ],
+    "steps": [
+      "Sentry meldt de fout en die verschijnt op het bord als bug. Jij voegt drie controles toe en wijst het toe aan de CTO.",
+      "De CTO ziet dat de Mac op kantoor vol zit, maar de Linux-machine ruimte heeft. Hij start de schrijver daar, op een nieuwe branch.",
+      "De schrijver lost de bug op en voegt een test toe. De pull request wordt geopend en de checks slagen.",
+      "De reviewer, op een ander model, ontdekt dat het verversen van de pagina de winkelwagen nog steeds leegt. De bevinding gaat terug naar de schrijver.",
+      "De tweede versie slaagt voor de review, en de tester loopt de controles erop na. Staging draait die versie.",
+      "Jij opent staging, probeert het en drukt op <strong>Approve</strong>. De pull request wordt samengevoegd volgens de eigen regels van je repository.",
+      "De live-site meldt de nieuwe versie en de live-controle slaagt. Het ticket gaat naar Klaar, met de volledige geschiedenis erop."
+    ]
+  },
+  "control": {
+    "title": "Waar je de regie houdt",
+    "items": [
+      "<strong>Niets start per ongeluk.</strong> Een workflow publiceren start niets. Runs die zelf beginnen hebben een persoon nodig die ze autoriseert; ze gebruiken de toegang van die persoon en stoppen als die wordt ingetrokken.",
+      "<strong>Toestemmingen komen bij jou.</strong> Wanneer een sessie iets wil uitvoeren wat ze niet mag, of een sleutel nodig heeft, vraagt ze de eigenaar van de computer. Agents keuren hun eigen verzoeken niet goed.",
+      "<strong>Je kunt een samenvoeging vasthouden.</strong> Plaats de opmerking „Hold merge“ bij een ticket, dan blijft het buiten Klaar totdat je het vrijgeeft.",
+      "<strong>Je kunt het stoppen.</strong> Pauzeer een run, pauzeer een machine of wijs het ticket aan jezelf toe. De code blijft op zijn branch."
+    ]
+  },
+  "today": {
+    "title": "Wat je vandaag kunt verwachten",
+    "items": [
+      "Jij maakt de CTO zelf aan en beschrijft hem, en een beheerder zet de eerste workflow op. Reken voor het eerste project op een middag en begin met één kleine bug.",
+      "De sjabloon eindigt zodra jij goedkeurt. Voeg een stap toe als de workflow het ticket ook naar een andere kolom moet verplaatsen.",
+      "Een machine die vrijkomt trekt niet vanzelf het volgende wachtende ticket binnen. De CTO start het wanneer hij de volgende keer kijkt.",
+      "Agents maken nog steeds fouten. Goede controles, een onafhankelijke review en jouw goedkeuring zijn er om ze te vangen voordat je klanten dat doen."
+    ]
+  },
+  "start": {
+    "title": "Zelf opbouwen",
+    "text": "De <guide>gids voor de softwarefabriek</guide> beschrijft elk scherm en elke knop in volgorde. Wil je de onderdelen één voor één, lees dan over <boards>borden en controles</boards>, <dev>Dev</dev>, <automations>triggers</automations> en <computers>Nessie Computer</computers>.",
+    "cta": "Uitnodiging aanvragen"
+  }
+}

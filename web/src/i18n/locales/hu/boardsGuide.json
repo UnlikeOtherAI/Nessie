@@ -148,7 +148,8 @@
       "Pipálja ki az ellenőrzést, amikor a munka átmegy rajta. Minden a módosításkor mentődik."
     ],
     "after": [
-      "Az ellenőrzések soha nem mozgatnak jegyet: a jegy áthelyezhető a Kész oszlopba úgy is, hogy az ellenőrzések még nincsenek kipipálva. A dokumentumlinkre kattintva a dokumentum a Dokumentumokban nyílik meg, ahol a fájl letölthető; a link nem ad hozzáférést olyan dokumentumhoz, amelyet korábban sem nyithatott meg."
+      "Az ellenőrzések soha nem mozgatnak jegyet: a jegy áthelyezhető a Kész oszlopba úgy is, hogy az ellenőrzések még nincsenek kipipálva. A dokumentumlinkre kattintva a dokumentum a Dokumentumokban nyílik meg, ahol a fájl letölthető; a link nem ad hozzáférést olyan dokumentumhoz, amelyet korábban sem nyithatott meg.",
+      "A munkafolyamat szigorúbb. Nem viheti a jegyet Kész állapotba, amíg egy ellenőrzés nincs bepipálva, kivéve, ha a munkafolyamatban ezt indokkal engedélyezték, és az indok a jegyre kerül. Az élő oldalt vizsgáló ellenőrzések kivétel nélkül mindenkinél kint tartják a jegyet a Kész állapotból, amíg át nem mennek."
     ]
   },
   "finish": {

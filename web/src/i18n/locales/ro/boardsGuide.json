@@ -148,7 +148,8 @@
       "Bifați o verificare când lucrarea o trece. Totul se salvează pe măsură ce modificați."
     ],
     "after": [
-      "Verificările nu mută niciodată un tichet: îl puteți muta în Gata cu verificări nebifate. Alegerea unui link către un document deschide documentul în Documente, unde un fișier poate fi descărcat; un link nu oferă nimănui acces la un document pe care nu-l putea deschide până atunci."
+      "Verificările nu mută niciodată un tichet: îl puteți muta în Gata cu verificări nebifate. Alegerea unui link către un document deschide documentul în Documente, unde un fișier poate fi descărcat; un link nu oferă nimănui acces la un document pe care nu-l putea deschide până atunci.",
+      "Un flux de lucru este mai strict. Nu poate muta un tichet în Gata cât timp o verificare este nebifată, decât dacă fluxul permite asta cu un motiv, care se postează pe tichet. verificările care controlează site-ul live țin tichetul afară din Gata pentru toată lumea până trec."
     ]
   },
   "finish": {

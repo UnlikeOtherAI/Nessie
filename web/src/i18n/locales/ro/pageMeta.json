@@ -207,10 +207,15 @@
       "title": "Documente partajate la care pot lucra agenții tăi",
       "summary": "Un singur loc pentru documentele, spreadsheet-urile și fișierele echipei, unde agenții citesc și scriu alături de tine, după aceleași reguli de acces."
     },
-    "development": {
-      "navLabel": "Dezvoltare software",
-      "title": "Dezvoltare software cu un agent CTO și computerele tale",
-      "summary": "Un agent scrie tichetele și le dezvoltă pe mașinile tale prin T3 Code sau Nessie Computer, iar Dev urmărește fiecare tichet, cu cele care te așteaptă primele."
+    "softwareFactory": {
+      "navLabel": "Fabrica de software",
+      "title": "Fabrica de software",
+      "summary": "Un agent CTO și echipa lui preiau aproximativ 90% din munca echipei dumneavoastră de dezvoltare. Dezvoltatorii dumneavoastră fac partea creativă și îi învață pe agenți cum doriți să se facă lucrurile."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Fabrica de software",
+      "title": "Configurați o Fabrică de software",
+      "summary": "Conectați un proiect, tichete, un flux de lucru, agenți, modele și computere, astfel încât un tichet să treacă de la atribuire la o lansare verificată, iar dumneavoastră să o aprobați pe parcurs."
     },
     "developmentGuide": {
       "navLabel": "Dezvoltare",

@@ -207,10 +207,15 @@
       "title": "Zajednički dokumenti u kojima mogu raditi vaši agenti",
       "summary": "Jedno mjesto za timske dokumente, spreadsheets i datoteke, gdje agenti čitaju i pišu uz vas prema istim pravilima pristupa."
     },
-    "development": {
-      "navLabel": "Razvoj softvera",
-      "title": "Razvoj softvera uz CTO agenta i vlastite računare",
-      "summary": "Agent piše tikete i razvija ih na vašim mašinama preko T3 Codea ili aplikacije Nessie Computer, a Dev prati svaki tiket, prvo one koji trebaju vas."
+    "softwareFactory": {
+      "navLabel": "Softverska fabrika",
+      "title": "Softverska fabrika",
+      "summary": "Agent CTO i njegov tim preuzimaju oko 90% posla vašeg razvojnog tima. Vaši programeri rade kreativni dio i uče agente kako želite da se stvari rade."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Softverska fabrika",
+      "title": "Postavite softversku fabriku",
+      "summary": "Povežite projekat, tikete, tok rada, agente, modele i računare tako da tiket ide od dodjele do provjerenog izdanja, a vi ga odobravate usput."
     },
     "developmentGuide": {
       "navLabel": "Razvoj",
@@ -281,11 +286,6 @@
       "navLabel": "Podrška kupcima",
       "title": "Podrška kupcima koja odgovara iz onoga što znate",
       "summary": "Svi kanali za kupce u jednom sandučetu. Agent odgovara iz dokumenata koje ste izabrali, na jeziku kupca, a kad nije siguran, predaje razgovor osobi."
-    },
-    "teamFinance": {
-      "navLabel": "Finansije tima",
-      "title": "Vodite knjige tima uz Nessie Finance",
-      "summary": "Pogledajte koliko kupac još duguje, pronađite račun za trošak i uskladite knjige s bankovnim izvodom."
     },
     "inboxGuide": {
       "navLabel": "Primljena pošta",

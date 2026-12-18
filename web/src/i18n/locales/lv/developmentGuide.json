@@ -220,7 +220,7 @@
       "<strong>Katra komanda ir neatkarīga.</strong> Dators, kas savienots ar vienu komandu, nekad neparādās citā, pat tai pašai personai.",
       "<strong>Watching does not start anything.</strong> Atveriet sesiju, lai pārbaudītu tās statusu. Ja dators neatbild, pirms ievades nosūtīšanas uzgaidiet, līdz tas atkal izveido savienojumu. Izmantojiet <strong>Close</strong>, ja sesija to piedāvā un vēlaties sesiju beigt."
     ],
-    "more": "Par sekošanu uzdevumiem, mašīnām un T3 Code skatiet <dev>Dev</dev>. Par to, kā Nessie Computer sargā mašīnu, skatiet <computers>Nessie Computer</computers>. Lai to instalētu, skatiet <setup>Nessie Computer iestatīšana</setup>. Lielāko ainu lasiet <article>Programmatūras izstrāde ar Nessie</article>."
+    "more": "Par sekošanu uzdevumiem, mašīnām un T3 Code skatiet <dev>Dev</dev>. Par to, kā Nessie Computer sargā mašīnu, skatiet <computers>Nessie Computer</computers>. Lai to instalētu, skatiet <setup>Nessie Computer iestatīšana</setup>."
   },
   "figures": {
     "session": {

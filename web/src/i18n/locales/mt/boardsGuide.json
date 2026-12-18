@@ -148,7 +148,8 @@
       "Immarka verifika meta x-xogħol jgħaddi minnha. Kollox jisejvja hekk kif tbiddel."
     ],
     "after": [
-      "Il-verifiki qatt ma jċaqilqu biljett: tista’ tqiegħdu f’Lest bil-verifiki għadhom mhux immarkati. Meta tagħżel link ta’ dokument, id-dokument jinfetaħ fid-Documents, fejn fajl jista’ jitniżżel; link ma jagħti aċċess lil ħadd għal dokument li qabel ma setgħux jiftħuh."
+      "Il-verifiki qatt ma jċaqilqu biljett: tista’ tqiegħdu f’Lest bil-verifiki għadhom mhux immarkati. Meta tagħżel link ta’ dokument, id-dokument jinfetaħ fid-Documents, fejn fajl jista’ jitniżżel; link ma jagħti aċċess lil ħadd għal dokument li qabel ma setgħux jiftħuh.",
+      "Workflow huwa aktar strett. Ma jistax iċaqlaq biljett għal Lest sakemm ikun hemm verifika mhux immarkata, sakemm dan ma jkunx ġie ppermess fil-workflow b’raġuni, li tiġi ppubblikata fuq il-biljett. Verifiki li jiċċekkjaw is-sit ħaj iżommu l-biljett barra minn Lest għal kulħadd sakemm jgħaddu."
     ]
   },
   "finish": {

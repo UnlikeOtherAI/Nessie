@@ -1,0 +1,195 @@
+{
+  "intro": [
+    "Un atelier logiciel est une équipe de développement composée d’agents. Vous dites ce que vous voulez construire. Le CTO, un agent que vous créez, le transforme en tickets et les confie à sa propre équipe : un agent écrit le code, un autre le relit et un troisième le teste. Ils travaillent sur vos ordinateurs et vous rapportent un résultat à approuver.",
+    "Ensemble, ils prennent en charge environ 90 % de ce que fait une équipe de développement toute la semaine : rédiger les tickets, coder, relire, tester, relancer les vérifications échouées et s’assurer que la correction arrive bien sur le site en ligne. Un ticket n’attend plus qu’un développeur soit disponible."
+  ],
+  "flow": {
+    "label": "Du plan au code relu",
+    "you": "Vous",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Vous décrivez le travail."
+      },
+      {
+        "title": "Tickets",
+        "text": "Le CTO les écrit sur le tableau."
+      },
+      {
+        "title": "Session",
+        "text": "Claude Code ou Codex travaille sur votre ordinateur."
+      },
+      {
+        "title": "Approbation",
+        "text": "Vous répondez à ses questions dans T3 Code ou Dev."
+      },
+      {
+        "title": "Revue",
+        "text": "Vous vérifiez le résultat."
+      }
+    ]
+  },
+  "people": {
+    "title": "Vos développeurs font le travail créatif",
+    "text": [
+      "Votre équipe de développement garde la part qui demande des humains : la manière d’aborder un problème, la bonne solution et ce que le produit doit devenir. Au-delà, elle guide les agents et leur apprend comment les choses se font dans votre entreprise.",
+      "Quand un agent se trompe, un développeur le lui dit en termes simples, comme il le dirait à un nouveau collègue. L’agent retient la correction et travaille ainsi à partir de là, pour que la même erreur ne se reproduise pas."
+    ]
+  },
+  "build": {
+    "title": "Comment tout s’articule",
+    "text": [
+      "Six éléments forment un chemin de l’idée à une version vérifiée. Le reste de cette page montre comment les configurer."
+    ]
+  },
+  "figures": {
+    "fit": {
+      "alt": "Schéma : vous, en haut, avec une flèche vers Tickets. Projet mène à Tickets, Tickets à Flux de travail et Flux de travail à Agents. Agents et Modèles mènent tous deux à Ordinateurs, et une flèche remonte d’Ordinateurs vers Tickets.",
+      "caption": "Les six éléments d’un atelier logiciel. Les résultats reviennent toujours au ticket."
+    },
+    "loop": {
+      "alt": "Schéma : un chemin de huit étapes numérotées, Ticket, Déclencheur, Rédiger, Compilation, Revue, Test, Approuver et Vérification en conditions réelles, qui aboutit à Terminé. Une flèche distincte nommée Corriger revient de Revue vers Rédiger.",
+      "caption": "Un ticket du début à la fin. Les contrôles échoués reviennent au rédacteur."
+    },
+    "control": {
+      "alt": "Schéma : Vous décidez, puis Ordinateurs, puis Modèles, reliés par des flèches. Une ligne en pointillés avec un point d’interrogation mène de Modèles de retour à Vous décidez.",
+      "caption": "Vous fixez les limites. Les agents choisissent un ordinateur et un modèle dans ces limites, et vous demandent quand une décision vous revient."
+    },
+    "ticket": {
+      "alt": "Un ticket ouvert dans Nessie, Accélérer le paiement pour les paniers volumineux. Sous la description figurent quatre vérifications, la première cochée. La priorité est Haute et le ticket est dans la colonne En cours.",
+      "caption": "Un ticket que l’atelier peut traiter : une seule modification, une limite claire et des vérifications que chacun peut contrôler."
+    },
+    "designer": {
+      "alt": "Le concepteur de flux de travail avec le modèle Atelier logiciel du directeur technique : Assigné au CTO mène à une session Rédacteur, puis Revue, Pull request et CI, et Testeur côte à côte, une étape Les contrôles sont-ils réussis ?, une vérification de préproduction, Relecture humaine et Terminé. Des lignes en pointillés ramènent au rédacteur.",
+      "caption": "Le modèle Atelier logiciel du directeur technique dans le concepteur de flux de travail. Les lignes en pointillés sont le chemin de retour pour les corrections."
+    },
+    "work": {
+      "alt": "Page Travail de Dev : une liste de tickets avec leur étape, l’agent et les sessions qui y travaillent, la machine et la pull request. Les tickets en haut attendent votre réponse.",
+      "caption": "Dev → Travail. Les tickets qui attendent votre réponse viennent en premier."
+    },
+    "models": {
+      "alt": "Préférences de modèles dans Dev : les modèles disponibles sur les ordinateurs connectés, et un tableau de priorités qui attribue à chaque type de travail un modèle, un niveau d’effort et une note.",
+      "caption": "Dev → Préférences de modèles. Chaque type de travail a son propre modèle et son niveau d’effort."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projet.</strong> Les tickets, documents, conversations et dépôt d’un même produit.",
+    "<strong>Tickets.</strong> Ce qu’il faut construire, et les vérifications qui indiquent quand c’est terminé.",
+    "<strong>Flux de travail.</strong> L’ordre du travail : ce qui le démarre, qui le contrôle et où il s’arrête pour vous.",
+    "<strong>Agents.</strong> Le CTO, qui mène le ticket, et les sessions de programmation qu’il lance.",
+    "<strong>Modèles.</strong> Quel modèle d’IA réalise chaque type de travail, et l’effort qu’il y consacre.",
+    "<strong>Ordinateurs.</strong> Les Mac, PC et machines Linux où le code est écrit et compilé."
+  ],
+  "what": {
+    "title": "Qui fait quoi",
+    "items": [
+      "<strong>Vous</strong> décidez de ce qui est construit, approuvez le résultat et répondez aux demandes d’autorisation. Vous pouvez tout mettre en pause.",
+      "<strong>Le CTO</strong> est un agent que vous créez. Il transforme un plan en tickets, choisit un ordinateur et un modèle pour chacun, et suit le ticket jusqu’à son achèvement.",
+      "<strong>Les sessions de rédaction, de relecture et de test</strong> sont des agents de programmation comme Claude Code ou Codex, lancés par le CTO. Chacune a une seule tâche. Le relecteur travaille sur sa propre copie du code et peut être obligé d’utiliser une famille de modèles différente de celle du rédacteur.",
+      "<strong>Le flux de travail</strong> garde l’ordre. Il décide ce qui peut suivre à partir des résultats enregistrés, si bien qu’il ne suffit pas qu’un agent dise « terminé »."
+    ]
+  },
+  "project": {
+    "title": "1. Mettre en place le projet",
+    "text": [
+      "Commencez par un produit et un dépôt. Un projet appartient à une seule équipe, et les autres équipes ne peuvent pas le voir. Tout ce dont l’atelier a besoin s’y rattache."
+    ],
+    "steps": [
+      "<strong>Créer le projet et son tableau.</strong> Un nouveau projet comporte les colonnes À faire, En cours, Revue et Terminé. N’ajoutez une colonne Bloqué ou Test que si quelqu’un la consultera.",
+      "<strong>Connecter le dépôt.</strong> Connectez GitHub au tableau pour y importer ses tickets. Configurez ensuite le webhook des pull requests pour GitHub ou Forgejo, afin que les nouveaux commits, relectures et contrôles échoués parviennent à la session qui a écrit le code.",
+      "<strong>Créer le CTO et l’ajouter au canal du projet.</strong> Décrivez sa mission en termes simples au concepteur d’agents. L’équipe peut alors lire ce que fait le CTO et discuter avec lui dans ce canal.",
+      "<strong>Connecter le suivi des erreurs.</strong> Un webhook Sentry ouvre chaque nouveau problème comme ticket de bug, sous l’epic choisi pour cette application. Les autres événements du même problème ne créent pas de nouveau ticket.",
+      "<strong>Saisir l’adresse du site en ligne.</strong> Sous Vérification en conditions réelles dans les paramètres du projet, Nessie apprend où regarder pour vérifier qu’une modification a bien été publiée."
+    ]
+  },
+  "tickets": {
+    "title": "2. Rédiger des tickets réalisables",
+    "text": [
+      "Les agents font ce que dit le ticket. Un ticket vague donne une réponse assurée à la mauvaise question, donc la qualité se joue surtout ici. Rédigez-les vous-même, ou donnez un plan au CTO et modifiez ce qu’il propose."
+    ],
+    "items": [
+      "<strong>Une modification par ticket.</strong> Dites ce qui doit changer ensuite, et ce qu’il faut laisser tel quel. « Conserver le panier quand un paiement est refusé. Ne pas changer de prestataire de paiement. »",
+      "<strong>Vérifications.</strong> Ce sont les contrôles qui décident si c’est réussi : « Après un paiement refusé, les articles et leurs quantités sont toujours là. » Écrivez ce qu’une personne verrait, avec un seul contrôle par vérification.",
+      "<strong>Priorité et épopée.</strong> Définissez la priorité, et regroupez un travail plus important sous un epic pour le suivre d’un seul tenant.",
+      "<strong>Dépendances.</strong> Si l’API doit être livrée avant l’application, indiquez-le dans le plan du ticket. La seconde branche attend que la première soit terminée, approuvée, fusionnée ou déployée, selon votre choix.",
+      "<strong>Assigné.</strong> Assigner le ticket au CTO lance le travail. Avant cela, ce n’est qu’un plan."
+    ],
+    "after": [
+      "Les vérifications remplissent deux rôles. Le testeur contrôle le travail par rapport à elles, et elles maintiennent le ticket ouvert : un flux de travail ne peut pas faire passer un ticket à Terminé tant qu’une vérification n’est pas cochée, sauf si quelqu’un l’a autorisé à cette étape en donnant un motif, que Nessie publie sur le ticket. Les vérifications qui contrôlent le site en ligne le retiennent pour tout le monde."
+    ]
+  },
+  "workflow": {
+    "title": "3. Dessiner le flux de travail",
+    "text": [
+      "Le flux de travail est un schéma que vous pouvez lire et modifier. Ouvrez-le depuis <strong>Dev → Travail → Flux de travail</strong> et choisissez le modèle <strong>Atelier logiciel du directeur technique</strong>. Voici ce qui arrive à un ticket au cours de son parcours."
+    ],
+    "legend": [
+      "<strong>Ticket.</strong> La description, les vérifications et les dépendances sont lues au démarrage du travail.",
+      "<strong>Déclencheur.</strong> Ici, un ticket assigné au CTO. D’autres flux peuvent démarrer à partir d’un nouveau ticket, d’une colonne, d’un événement de pull request, d’une alerte d’erreur, d’un calendrier ou d’un bouton.",
+      "<strong>Rédiger.</strong> Le CTO lance une session de programmation sur un ordinateur adapté. Elle travaille dans son propre worktree, une copie séparée du dépôt sur sa propre branche, de sorte que deux tickets ne modifient jamais les mêmes fichiers sur le disque.",
+      "<strong>Compilation.</strong> La modification est publiée sous forme de pull request et ses contrôles s’exécutent. Si votre équipe utilise Builderella, les compilations et les tests tournent sur votre propre parc de machines et les résultats sont liés au ticket.",
+      "<strong>Revue.</strong> Une deuxième session lit exactement la version qui a été publiée. Le modèle de flux impose un modèle d’IA d’une famille différente de celle du rédacteur, car un modèle laisse facilement passer ses propres erreurs.",
+      "<strong>Test.</strong> Une troisième session exécute les vérifications sur la même version.",
+      "<strong>Approuver.</strong> Quand la préproduction exécute cette version, on vous demande de l’approuver ou de demander des modifications. La demande arrive dans votre conversation privée avec votre assistant.",
+      "<strong>Vérification en conditions réelles.</strong> Une fois publiée, Nessie compare la version du site en ligne avec celle qui a été fusionnée, et exécute les vérifications en conditions réelles."
+    ],
+    "after": [
+      "Quand un contrôle échoue, le ticket revient au même rédacteur avec les constats, jusqu’à trois fois. Ensuite il s’arrête et vous demande votre avis. Un nouveau commit annule les approbations précédentes, car elles portaient sur une autre version.",
+      "Les longues sessions sont aussi surveillées. Le <strong>Responsable de livraison</strong> du modèle de flux examine les dernières étapes de la session du rédacteur toutes les 15 minutes. Si elle est bloquée, tourne en rond ou s’éloigne de la tâche, le CTO en est informé. Ce surveillant ne peut rien approuver ni fusionner.",
+      "Vous n’êtes pas obligé de suivre tout le parcours. <strong>Correction rapide</strong> ne comporte ni testeur ni préproduction, et <strong>Tri des incidents et correction proactive</strong> démarre à partir d’une alerte d’erreur et ouvre lui-même le ticket."
+    ]
+  },
+  "computers": {
+    "title": "4. Choisir les ordinateurs et les modèles",
+    "text": [
+      "Le travail s’exécute sur des machines que vous contrôlez. Installez <strong>Nessie Computer</strong>, une petite application pour Mac, Windows et Linux, sur chacune et connectez-la à votre équipe. Elle se connecte elle-même à Nessie, vers l’extérieur, donc vous n’ouvrez rien dans votre réseau. C’est l’application pour la machine d’une personne ou d’une équipe. Héberger toute la plateforme Nessie sur votre propre infrastructure est un service distinct, réservé aux entreprises clientes."
+    ],
+    "legend": [
+      "<strong>Vous décidez.</strong> Vous fixez les heures pendant lesquelles une machine travaille, le nombre de sessions qu’elle exécute en même temps, les dossiers et programmes qu’elle peut utiliser, et les agents autorisés à s’en servir. <strong>Mettre tout le travail en pause</strong> arrête une machine immédiatement.",
+      "<strong>Ordinateurs.</strong> Une machine d’équipe est réservée aux tickets de l’équipe. Votre ordinateur personnel reste privé tant que vous ne le partagez pas, et ne prend des tickets d’équipe que pendant que vous le prêtez. Si un ticket a besoin d’un Mac, vous pouvez l’indiquer sur le ticket.",
+      "<strong>Modèles.</strong> Votre équipe classe ses modèles par type de travail, par exemple un modèle puissant pour l’architecture, un modèle rapide pour les petites tâches et un autre pour la relecture, chacun avec son propre niveau d’effort. Les agents choisissent parmi ce que vos ordinateurs connectés proposent réellement."
+    ],
+    "after": [
+      "Les sessions de programmation s’exécutent dans T3 Code, l’application open source que beaucoup de développeurs utilisent déjà, ou dans Nessie Computer lui-même. Elles utilisent les comptes de programmation connectés sur cette machine. Vous pouvez suivre chaque session dans Dev, et y répondre depuis votre bureau ou votre téléphone."
+    ]
+  },
+  "example": {
+    "title": "Un ticket, du début à la fin",
+    "text": [
+      "Voici comment les éléments s’articulent sur un bug courant : réessayer un paiement refusé vide le panier."
+    ],
+    "steps": [
+      "Sentry signale l’erreur, qui apparaît sur le tableau comme un bug. Vous ajoutez trois vérifications et l’assignez au CTO.",
+      "Le CTO constate que le Mac du bureau est plein et que la machine Linux a de la place. Il y lance le rédacteur, sur une nouvelle branche.",
+      "Le rédacteur corrige le bug et ajoute un test. La pull request s’ouvre et ses contrôles réussissent.",
+      "Le relecteur, sur un autre modèle, constate qu’un rafraîchissement de la page vide encore le panier. Le constat revient au rédacteur.",
+      "La deuxième version passe la relecture, et le testeur exécute les vérifications sur elle. La préproduction exécute cette version.",
+      "Vous ouvrez la préproduction, l’essayez, puis appuyez sur <strong>Approuver</strong>. La pull request est fusionnée selon les règles propres à votre dépôt.",
+      "Le site en ligne signale la nouvelle version et la vérification en conditions réelles réussit. Le ticket passe à Terminé, avec tout son historique."
+    ]
+  },
+  "control": {
+    "title": "Où vous gardez le contrôle",
+    "items": [
+      "<strong>Rien ne démarre par accident.</strong> Publier un flux de travail ne lance rien. Les exécutions qui démarrent d’elles-mêmes ont besoin qu’une personne les autorise, utilisent les accès de cette personne, et s’arrêtent si cette autorisation est retirée.",
+      "<strong>Les autorisations vous reviennent.</strong> Quand une session veut exécuter quelque chose qu’elle n’a pas le droit de lancer, ou a besoin d’une clé, elle demande au propriétaire de l’ordinateur. Les agents n’approuvent pas leurs propres demandes.",
+      "<strong>Vous pouvez suspendre une fusion.</strong> Commentez « Hold merge » sur un ticket et il reste hors de Terminé jusqu’à ce que vous le libériez.",
+      "<strong>Vous pouvez arrêter le travail.</strong> Mettez une exécution en pause, mettez une machine en pause, ou réassignez le ticket à vous-même. Le code reste sur sa branche."
+    ]
+  },
+  "today": {
+    "title": "Ce que vous pouvez attendre aujourd’hui",
+    "items": [
+      "Vous créez et décrivez vous-même le CTO, et un administrateur met en place le premier flux de travail. Prévoyez un après-midi pour le premier projet et commencez par un seul petit bug.",
+      "Le modèle de flux se termine quand vous approuvez. Ajoutez une étape si le flux doit aussi déplacer le ticket vers une autre colonne.",
+      "Une machine qui se libère ne prend pas automatiquement le ticket suivant en attente. Le CTO le lance quand il regarde de nouveau.",
+      "Les agents se trompent encore. De bonnes vérifications, une relecture indépendante et votre approbation sont là pour les repérer avant vos clients."
+    ]
+  },
+  "start": {
+    "title": "Construisez le vôtre",
+    "text": "Le <guide>guide de l’atelier logiciel</guide> présente chaque écran et chaque bouton dans l’ordre. Si vous voulez les éléments un par un, lisez les pages sur les <boards>tableaux et les vérifications</boards>, <dev>Dev</dev>, les <automations>déclencheurs</automations> et <computers>Nessie Computer</computers>.",
+    "cta": "Demander une invitation"
+  }
+}

@@ -148,7 +148,8 @@
       "İş bir kontrolden geçtiğinde onu işaretleyin. Her şey değiştirdiğiniz anda kaydedilir."
     ],
     "after": [
-      "Kontroller bir görevi asla taşımaz: işaretlenmemiş kontrollerle de Tamamlandı’ya taşıyabilirsiniz. Bir belge bağlantısını seçtiğinizde belge Belgeler’de açılır ve burada dosya indirilebilir. Bir bağlantı, daha önce açamadığı bir belgeye kimseye erişim vermez."
+      "Kontroller bir görevi asla taşımaz: işaretlenmemiş kontrollerle de Tamamlandı’ya taşıyabilirsiniz. Bir belge bağlantısını seçtiğinizde belge Belgeler’de açılır ve burada dosya indirilebilir. Bir bağlantı, daha önce açamadığı bir belgeye kimseye erişim vermez.",
+      "İş akışı daha katıdır. İşaretlenmemiş bir kontrol varken görevi Tamamlandı’ya taşıyamaz; ancak iş akışında bir gerekçeyle buna izin verilmişse taşıyabilir. Gerekçe göreve yazılır. Canlı siteyi denetleyen kontroller, geçene kadar görevi herkes için Tamamlandı’nın dışında tutar."
     ]
   },
   "finish": {

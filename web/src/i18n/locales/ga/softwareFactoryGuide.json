@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "An dearthóir sreafa oibre leis an gcéim Review roghnaithe. Tá a hainm, a treoracha, a cásanna, a múnla agus a hiarracht i bpainéal ar dheis an chanbháis.",
+      "caption": "Roghnaigh céim chun a socruithe a oscailt ar thaobh an chanbháis."
+    },
+    "approval": {
+      "alt": "Rith sreafa oibre atá ag fanacht. Os cionn an chanbháis tá Close run, Pause, Resume agus Cancel run, ansin an cheist Approve this revision? leis na cnaipí Approve agus Request changes.",
+      "caption": "Rith atá ag fanacht le do chinneadh."
+    },
+    "dependencies": {
+      "alt": "An cluaisín Ticket dependencies le trí aonad oibre. Tá an t-aonad don bhrainse admin roghnaithe, agus taispeánann an painéal ar dheis go bhfanann sé go gcumasctar brainse an API.",
+      "caption": "Fanann an brainse admin go gcumasctar brainse an API. Ní fhanann an tríú haonad le haon rud."
+    }
+  },
+  "purpose": {
+    "title": "Cad is cuspóir dó",
+    "text": [
+      "Is tionscadal é Software Factory atá socraithe ionas gur féidir le ticéad dul ó smaoineamh go scaoileadh seiceáilte gan duine a bheith á shíneadh ar aghaidh. Tosaíonn sreabhadh oibre an obair, scríobhann, athbhreithníonn agus tástálann seisiúin códaithe ar do ríomhairí é, agus cinneann tú ag na pointí a roghnaigh tú.",
+      "Socraíonn an treoir seo ceann ón tús. Tá treoir dá cuid féin ag gach páirt, agus tá nasc léi ann nuair a theastaíonn sí uait. Maidir leis an méid a dhéanann sé do do fhoireann agus sampla oibrithe, léigh <article>Software Factory</article>."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaigheann tú é",
+    "items": [
+      "<strong>Workflows:</strong> <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong>, nó <strong>Workflows</strong> ar leathanach na ngníomhairí. Tá dhá chluaisín air, <strong>Team and decisions</strong> agus <strong>Ticket dependencies</strong>.",
+      "<strong>Plean ticéid amháin:</strong> oscail an ticéad agus roghnaigh <strong>Ticket dependencies</strong>.",
+      "<strong>Obair atá ar siúl:</strong> <strong>Dev</strong> → <strong>Work</strong>.",
+      "<strong>Ríomhairí agus múnlaí:</strong> <strong>Dev</strong> → <strong>Machines</strong> agus <strong>Dev</strong> → <strong>Model preferences</strong>.",
+      "<strong>Seiceálacha beo:</strong> <strong>Settings</strong> → <strong>Live verification</strong> an tionscadail."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Ní mór duit a bheith ina úinéir nó ina riarthóir ar an bhfoireann chun sreafaí oibre a chruthú agus a fhoilsiú. Is féidir le baill eile plean ticéid a fheiceáil, ach ní féidir leo é a athrú.",
+      "Teastaíonn uait ríomhaire Mac, Windows nó Linux amháin ar a laghad a bhfuil <strong>Nessie Computer</strong> suiteáilte air, ceangailte leis an bhfoireann agus réidh do sheisiúin códaithe. Féach <setup>Socraigh Nessie Computer</setup>.",
+      "Caithfear an stór a chlónáil ar an ríomhaire sin, agus gníomhaire códaithe ar nós Claude Code nó Codex a bheith sínithe isteach air.",
+      "Le haghaidh athbhreithnithe neamhspleácha teastaíonn múnlaí ó dhá theaghlach difriúil uait, mar shampla Claude agus GPT."
+    ]
+  },
+  "project": {
+    "title": "Socraigh an tionscadal",
+    "steps": [
+      "I <strong>Projects</strong>, cruthaigh tionscadal don táirge. Baineann sé leis an bhfoireann a roghnaigh tú; ní fheiceann foirne eile é. Féach <projects>Tionscadail</projects>.",
+      "Seiceáil colúin an chláir. Is leor na colúin réamhshocraithe, Le déanamh, Ar siúl, Athbhreithniú agus Déanta, chun tosú. Féach <boards>Cláir agus ticéid</boards>.",
+      "Cruthaigh gníomhaire a threoróidh an obair. Tugann an treoir CTO air; is féidir leat aon ainm a thabhairt dó. Déan cur síos ar an bpost don Agent Designer, ansin cuir an gníomhaire leis an tionscadal agus lena chainéal. Féach <development>Forbairt bogearraí</development>.",
+      "Lig don CTO an ríomhaire a úsáid: oscail <strong>Admin</strong> → <strong>Computers</strong>, roghnaigh an ríomhaire agus cuir an gníomhaire leis faoi <strong>Agents</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Ceangail an stór",
+    "text": [
+      "Le webhook stórais, sroicheann commits nua, athbhreithnithe, tuairimí agus seiceálacha a theip ar iarratas tarraingthe an seisiún a scríobh é. Gan ceann, ní fheiceann an CTO iad ach an chéad uair eile a fhéachann sé."
+    ],
+    "steps": [
+      "Oscail leathanach an CTO → <strong>Triggers</strong> → <strong>Add a trigger yourself</strong> agus roghnaigh <strong>Webhook</strong>.",
+      "Faoi <strong>Webhook source</strong>, roghnaigh <strong>GitHub / Forgejo</strong>, ansin cainéal an tionscadail. Tosaigh <strong>Local apps</strong> ar an Nessie Computer a bhfuil rochtain aige ar an stór.",
+      "Freagraíonn an CTO sa chainéal. Freagair leis an stór, iarratas tarraingthe oscailte amháin le tástáil leis, agus a ticéad. Socraíonn Nessie an webhook tríd an ríomhaire sin agus tástálann sé é.",
+      "Oscail an spreagadh agus atosaigh é nuair a éiríonn leis an tástáil."
+    ],
+    "after": [
+      "Tá na céimeanna iomlána, agus cad atá le déanamh má theipeann ar an tástáil, i <webhook>GitHub / Forgejo</webhook>. Chun saincheisteanna atá ar GitHub cheana a thabhairt isteach, ceangail an stór leis an gclár freisin; féach <sources>Foinsí clár ceangailte</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Ceangail rianú earráidí",
+    "steps": [
+      "Cruthaigh eipic amháin ar an gclár do gach aip a bhfuil faire á déanamh agat uirthi, mar shampla “Fabhtanna: suíomh gréasáin”.",
+      "Ar an ngníomhaire a dhéanann cúram d’earráidí, cuir spreagadh <strong>Webhook</strong> leis agus roghnaigh <strong>Sentry</strong> faoi <strong>Webhook source</strong>.",
+      "Roghnaigh an tionscadal, an clár agus cineál an ticéid Bug. Faoi <strong>Route Sentry projects to epics</strong>, tabhair eipic do gach tionscadal Sentry.",
+      "Cruthaigh comhtháthú inmheánach i Sentry, greamaigh a rún cliant i Nessie, brúigh <strong>Create trigger</strong>, agus cóipeáil an <strong>Webhook URL</strong> ar ais i Sentry."
+    ],
+    "after": [
+      "Éiríonn gach saincheist nua ina ticéad fabht amháin, agus ní chruthaíonn imeachtaí breise ón tsaincheist chéanna ticéad eile. Má fhilleann earráid tar éis é a cheartú, féachann an gníomhaire air arís, ar a mhéad uair amháin sa lá. Tá na céimeanna iomlána i <sentry>Iompaigh saincheisteanna Sentry ina dticéid fabht</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Socraigh seiceálacha beo",
+    "text": [
+      "Deimhníonn seiceálacha beo go n-oibríonn athrú cumasctha ar an suíomh fíor. Is roghnach iad, agus is féidir leat iad a chur leis ar ball."
+    ],
+    "steps": [
+      "Oscail <strong>Settings</strong> → <strong>Live verification</strong> an tionscadail.",
+      "Faoi <strong>Deployed site</strong>, cuir isteach seoladh an tsuímh bheo agus cá háit a dtuairiscíonn sé an leagan atá á rith aige.",
+      "Más gá do sheiceáil rud a chruthú, roghnaigh tionscadal agus clár tástála, ionas nach mbainfidh sé le hobair fhíor riamh."
+    ]
+  },
+  "tickets": {
+    "title": "Scríobh ticéad",
+    "steps": [
+      "Cruthaigh ticéad le hathrú amháin ann. Sa chur síos, abair cad ba cheart a bheith difriúil, agus cad a chaithfidh fanacht mar a bhí.",
+      "Oscail an ticéad agus cuir <strong>Seiceálacha</strong> leis: toradh amháin ar gach líne a fhéadfadh duine a fhíorú, mar shampla “Coinníonn an ciseán gach mír fós tar éis íocaíocht a dhiúltú”.",
+      "Le haghaidh seiceála ar an suíomh beo, roghnaigh conas a sheiceálfar é: freagra HTTPS, ticéad tástála a chruthú agus a chartlannú, nó sreabhadh a dhéanann an tástálaí agus a thaifeadann sé. Is gnáthsheiceáil é <strong>Checklist</strong> a thiceálann duine éigin.",
+      "Socraigh an tosaíocht agus, le haghaidh oibre níos mó, an eipic.",
+      "Mura n-oirfidh ach cineál amháin ríomhaire, oscail <strong>Where it runs</strong> ar an ticéad i Dev agus roghnaigh ardán nó meaisín amháin."
+    ]
+  },
+  "dependencies": {
+    "title": "Roinn ticéad a chaithfidh tuirlingt in ord",
+    "text": [
+      "Úsáid seo nuair a theastaíonn roinnt brainsí ó ticéad amháin, mar shampla athrú API ar dtús agus an aip ina dhiaidh sin."
+    ],
+    "steps": [
+      "Oscail an ticéad, roghnaigh <strong>Ticket dependencies</strong>, ansin <strong>Work units</strong>.",
+      "Cuir <strong>Work unit</strong> leis do gach brainse, agus líon isteach a stór agus a bhrainse.",
+      "Roghnaigh an t-aonad a chaithfidh fanacht. Faoi <strong>Waits for</strong>, roghnaigh an t-aonad a thagann ar dtús agus cé chomh fada is gá dó dul: <strong>Completed</strong>, <strong>Approved</strong>, <strong>Merged</strong> nó <strong>Deployed</strong>.",
+      "Roghnaigh <strong>Save</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Socraigh an sreabhadh oibre",
+    "steps": [
+      "Oscail <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong> agus roghnaigh teimpléad. Tá gach céim sheiceála i <strong>CTO Software Factory</strong>. Tá <strong>Quick Bugfix</strong> níos giorra. Is féidir leat tosú freisin ó <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> nó <strong>Blank</strong>.",
+      "Roghnaigh an chéad chéim agus roghnaigh do CTO faoi <strong>Agent</strong>.",
+      "Roghnaigh gach céim seisiúin códaithe agus seiceáil a <strong>Model</strong>, <strong>Fallback</strong> agus <strong>Effort</strong>. Don chéim athbhreithnithe, coinnigh <strong>Use a different model family from</strong> socraithe don scríbhneoir.",
+      "Tabhair <strong>Workflow name</strong> don sreabhadh oibre agus roghnaigh <strong>Save</strong>, ansin <strong>Publish</strong>. Socraíonn foilsiú an leagan seo; bíonn athruithe ina dhiaidh sin ina leagan nua.",
+      "Roghnaigh <strong>Install</strong>.",
+      "Roghnaigh <strong>Authorise unattended runs as me</strong> más mian leat go dtosóidh rithe iad féin. Gníomhaíonn siad ansin le do rochtain. Stopann <strong>Revoke authorisation</strong> é sin.",
+      "Roghnaigh an tionscadal, an clár agus an cineál ticéid don sreabhadh oibre, ansin <strong>Bind workflow</strong>."
+    ],
+    "after": [
+      "Ní thosaíonn sábháil nó foilsiú rud ar bith. Tosaíonn an chéad ticéad comhoiriúnach a shannann duine don CTO rith."
+    ]
+  },
+  "steps": {
+    "title": "Athraigh na céimeanna",
+    "text": [
+      "Cuir céimeanna leis, bain díobh agus nasc iad ar an gcanbhás. Seo na cineálacha a úsáidfidh tú is mó:"
+    ],
+    "terms": [
+      {
+        "term": "Spreagadh",
+        "meaning": "Cad a thosaíonn rith: de láimh, ticéad a shannadh nó a chruthú, ticéad a theacht isteach i gcolún, imeacht iarratais tarraingthe, foláireamh earráide nó sceideal. Úsáideann sceidil UTC."
+      },
+      {
+        "term": "Seisiún T3",
+        "meaning": "Seisiún códaithe ar ríomhaire. Roghnaigh a scéim, mar shampla scríobh, athbhreithniú nó tástáil, agus a mhúnlaí."
+      },
+      {
+        "term": "Geata",
+        "meaning": "Leanann sé ar aghaidh ach amháin nuair a cheadaíonn torthaí taifeadta é, mar shampla nuair a fuair seiceálacha an iarratais tarraingthe pas."
+      },
+      {
+        "term": "Ceadú daonna",
+        "meaning": "Stopann sé agus fiafraíonn sé de dhuine."
+      },
+      {
+        "term": "Gníomh clár",
+        "meaning": "Athraíonn an ticéad, mar shampla bogann sé go colún."
+      },
+      {
+        "term": "Cuir in iúl",
+        "meaning": "Seolann sé teachtaireacht chuig comhrá an tionscadail nó chuig an úinéir."
+      },
+      {
+        "term": "Faireachán dul chun cinn",
+        "meaning": "Breathnaíonn sé isteach ar sheisiún fada ag eatraimh shocraithe agus insíonn sé don ghníomhaire i gceannas má stadann sé nó má imíonn sé ón tasc. Ní féidir leis aon rud a cheadú, a stopadh ná a chumasc."
+      },
+      {
+        "term": "Coinneáil",
+        "meaning": "Críochnaíonn sé an chuid uathoibríoch agus fágann an chéad chinneadh eile do dhuine."
+      }
+    ]
+  },
+  "done": {
+    "title": "Lig don sreabhadh oibre an ticéad a bhogadh",
+    "text": [
+      "Críochnaíonn na teimpléid nuair a cheadaítear an obair, agus fágann siad an ticéad ina cholún. Chun go mbogfadh an sreabhadh oibre é:"
+    ],
+    "steps": [
+      "Cuir céim <strong>Classify</strong> tar éis an cheadaithe agus cas air <strong>Use live board columns</strong>. Mura bhfuil an toradh soiléir, fanann an ticéad áit a bhfuil sé.",
+      "Cuir céim <strong>Board action</strong> leis ina dhiaidh sin agus roghnaigh <strong>Move ticket to column</strong>.",
+      "Sábháil agus foilsigh an leagan nua."
+    ],
+    "after": [
+      "Diúltaítear don ticéad dul go Déanta fad atá seiceálacha gan tic air, agus liostaíonn an rith iad. Má thiceálann tú <strong>Allow Done with unchecked Evals</strong> sa chéim, caithfidh tú <strong>Reason to post on the ticket</strong> a líonadh freisin, agus taispeántar an chúis mar thuairim. Baineann sé seo le sreafaí oibre; is féidir leat ticéad a bhogadh de láimh fós le gnáthsheiceálacha gan tic. Coinníonn seiceálacha ar an suíomh beo an ticéad as Déanta do gach duine go dtí go n-éiríonn leo."
+    ]
+  },
+  "computers": {
+    "title": "Roghnaigh na ríomhairí",
+    "steps": [
+      "Oscail <strong>Dev</strong> → <strong>Machines</strong>. Tá <strong>Team machines</strong> ann do thicéid na foirne. Ní ghlacann ríomhaire pearsanta leo ach fad a thugann a úinéir ar iasacht é.",
+      "Oscail meaisín agus socraigh <strong>Sessions at once</strong> agus na huaireanta a fhéadfaidh sé oibriú. Ní thosaíonn Nessie níos mó seisiún ná an uimhir sin riamh.",
+      "Chun do ríomhaire féin a thabhairt ar iasacht, roghnaigh <strong>Lend to the team</strong>. Is féidir leat é a thógáil ar ais aon uair is mian leat."
+    ],
+    "after": [
+      "Ritheann gach rith ar a bhrainse féin ina worktree Git féin. Úsáideann athbhreithnithe cóip ar leith den tiomantas a foilsíodh. Fanann socruithe bosca gainimh agus ceadanna gach ríomhaire i bhfeidhm, agus fiafraítear dá úinéir nuair a theastaíonn níos mó ó sheisiún. Féach <computers>Ríomhairí</computers>.",
+      "Má ritheann d’fhoireann <strong>Builderella</strong>, nasc é faoi <strong>Builds</strong> ar leathanach Machines. Ritheann tógálacha agus tástálacha ar an gcabhlach sin ansin, agus taispeántar a dtorthaí ar an ticéad. Gan é, ritheann siad ar ríomhaire an tseisiúin féin nó i CI do stóir."
+    ]
+  },
+  "models": {
+    "title": "Roghnaigh na múnlaí",
+    "steps": [
+      "Oscail <strong>Dev</strong> → <strong>Model preferences</strong>. Liostaíonn <strong>Available models</strong> an méid a chuireann do ríomhairí ceangailte ar fáil.",
+      "Sa tábla tosaíochta, roghnaigh múnla, cineál oibre agus iarracht do gach líne, leis an gcéad rogha ag an mbarr. Áirítear ar chineálacha oibre Standard coding, Complex coding and architecture, Tiny jobs, UI design agus Review.",
+      "Úsáid <strong>Good for</strong> chun a rá cathain a bhaineann líne. Sábháiltear athruithe de réir mar a dhéanann tú iad. Taispeánann <strong>Prompt preview</strong> cad a insítear do na gníomhairí."
+    ],
+    "after": [
+      "Baineann an liosta leis an bhfoireann ar fad. Gheobhaidh múnla a roghnaítear i gcéim sreafa oibre tosaíocht air. Féach <models>Roghanna múnla</models>."
+    ]
+  },
+  "run": {
+    "title": "Rith an chéad ticéad",
+    "steps": [
+      "Roghnaigh fabht beag le dhá nó trí sheiceáil agus sann do CTO é.",
+      "Oscail <strong>Dev</strong> → <strong>Work</strong>. Taispeánann an ticéad a chéim, an ríomhaire, na seisiúin agus an t-iarratas tarraingthe.",
+      "Freagair aon rud atá marcáilte mar rud a bhfuil tú de dhíth air, mar shampla iarratas ceadanna.",
+      "Nuair a bheidh an obair réidh duit, tagann an iarraidh chuig do chomhrá leis an gcúntóir, le nasc chuig an rith. Triail an t-athrú ar an stáitseach, agus roghnaigh <strong>Approve</strong> nó <strong>Request changes</strong>."
+    ],
+    "after": [
+      "Téann athruithe iarrtha ar ais chuig an scríbhneoir céanna. Tar éis trí bhabhta gan pas, stopann an rith ag <strong>Needs a decision</strong>. Glanann tiomantas nua an t-athbhreithniú agus an ceadú roimhe, agus fiafrófar díot arís."
+    ]
+  },
+  "stop": {
+    "title": "Cuir ar sos, stop nó coinnigh",
+    "items": [
+      "Rialaíonn <strong>Pause</strong>, <strong>Resume</strong> agus <strong>Cancel run</strong> rith ticéid amháin. Déanann <strong>Retry failed steps</strong> iarracht eile ón áit ar theip sé.",
+      "Má shannann tú an ticéad duit féin, tógtar ón CTO é. Fanann an brainse agus a thiomantais.",
+      "Stopann <strong>Pause all work</strong> ar mheaisín gach seisiún air.",
+      "Coinníonn an tuairim <strong>Hold merge</strong> ticéad as Déanta go dtí go scríobhann duine <strong>Release merge hold</strong> mar thuairim."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gceist leis na focail",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "An gníomhaire a threoraíonn an obair fhorbartha. Cruthaíonn tú é, agus is féidir leat aon ainm a thabhairt dó."
+      },
+      {
+        "term": "Seiceáil (Eval)",
+        "meaning": "Bosca tic ar ticéad a insíonn an bhfuil an toradh ceart."
+      },
+      {
+        "term": "Sreabhadh oibre",
+        "meaning": "Na céimeanna a dtéann ticéad tríthu, agus cé a shocraíonn ag gach ceann acu."
+      },
+      {
+        "term": "Rith",
+        "meaning": "Turas ticéid amháin trí shreabhadh oibre. Coinníonn sé an leagan ar thosaigh sé leis, fiú mura bhfoilsíonn tú leagan nua."
+      },
+      {
+        "term": "Scríbhneoir, athbhreithneoir agus tástálaí",
+        "meaning": "Seisiúin códaithe a bhfuil post amháin ag gach ceann acu. Níor cheart don tástálaí a bheith ar an seisiún a scríobh an t-athrú."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "Cóip oibre ar leith de stór, ionas gur féidir roinnt ticéad a oibriú ag an am céanna ar an ríomhaire céanna."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "An aip a nascann ceann de do ríomhairí féin le Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Seirbhís tógála roghnach a scaipeann tógálacha agus tástálacha thar do mheaisíní féin."
+      }
+    ]
+  },
+  "good": {
+    "title": "Úsáideach le fios",
+    "items": [
+      "Tá a tionscadail, a sreafaí oibre, a roghanna múnla agus a ríomhairí féin ag gach foireann. Ní roinntear aon rud idir foirne mura roinneann duine é.",
+      "Socraíonn rialacha do stóir agus na treoracha seachadta a thugann tú don CTO cé a fhéadfaidh cumasc a dhéanamh. Ní théann Nessie thar chosaint brainse.",
+      "Déanann an tseiceáil staging comparáid idir an leagan a thuairiscíonn staging agus an ceann atá á cheadú. Teastaíonn seoladh staging i bpolasaí seachadta an spáis oibre; bain an chéim má níl suíomh staging agat.",
+      "Má theipeann ar sheiceáil bheo tar éis scaoilte, téann an ticéad ar ais go <strong>Ar siúl</strong> leis an gcúis. Tar éis scaoilte nua, roghnaigh <strong>Check again</strong>.",
+      "Ritheann sreafaí oibre ar Nessie óstáilte. Ní shuiteálann tú ach an aip Nessie Computer ar do mheaisíní. Is socrú ar leith do fhiontair é ardán Nessie féin a rith ar do bhonneagar féin."
+    ]
+  }
+}

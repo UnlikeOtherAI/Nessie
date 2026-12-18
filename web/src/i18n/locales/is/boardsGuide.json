@@ -148,7 +148,8 @@
       "Hakaðu við staðfestinguna þegar verkið stenst hana. Allt vistast um leið og þú breytir því."
     ],
     "after": [
-      "Staðfestingar færa aldrei verkmiða: þú getur fært hann í Lokið með óhakaðar staðfestingar. Þegar valinn er skjalatengill opnast skjalið í Skjölum, þar sem hægt er að sækja skrána; tengill veitir engum aðgang að skjali sem viðkomandi gat ekki opnað áður."
+      "Staðfestingar færa aldrei verkmiða: þú getur fært hann í Lokið með óhakaðar staðfestingar. Þegar valinn er skjalatengill opnast skjalið í Skjölum, þar sem hægt er að sækja skrána; tengill veitir engum aðgang að skjali sem viðkomandi gat ekki opnað áður.",
+      "Verkflæði er strangara. Það getur ekki fært verkmiða í Lokið á meðan staðfesting er óhökuð, nema það hafi verið leyft í verkflæðinu með ástæðu sem birt er á verkmiðanum. Staðfestingar sem athuga lifandi vefinn halda verkmiðanum utan Lokið fyrir alla þar til þær standast."
     ]
   },
   "finish": {

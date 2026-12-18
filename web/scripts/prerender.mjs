@@ -120,6 +120,19 @@ const searchSections = (html) => {
   }
 }
 
+/** What an old address serves: the visitor and search engines go on to where the page is now. */
+const forwardPage = (to, lang, absolute) => `<!doctype html>
+<html lang="${lang}">
+  <head>
+    <meta charset="utf-8" />
+    <title>Nessie</title>
+    <link rel="canonical" href="${escape(absolute(to))}" />
+    <meta http-equiv="refresh" content="0; url=${escape(encodeURI(to))}" />
+  </head>
+  <body><a href="${escape(encodeURI(to))}">${escape(absolute(to))}</a></body>
+</html>
+`
+
 const write = async (file, contents) => {
   await mkdir(dirname(file), { recursive: true })
   await writeFile(file, contents)
@@ -162,6 +175,9 @@ for (const site of server.SITES) {
       ].join('\n'))
     }
     if (site === 'main') {
+      for (const { from, to } of server.forwards(locale.code)) {
+        await write(join(root, ...from.split('/').filter(Boolean), 'index.html'), forwardPage(to, locale.tag, absolute))
+      }
       await write(join(dist, 'docs-search', `${locale.code}.json`), JSON.stringify({ pages: searchPages }))
     }
   }

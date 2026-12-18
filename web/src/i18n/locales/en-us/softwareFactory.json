@@ -1,0 +1,195 @@
+{
+  "intro": [
+    "A Software Factory is a development team made of agents. You say what you want built. The CTO, an agent you create, turns it into tickets and hands them to its own team: one agent writes the code, another reviews it and a third tests it. They work on your computers and bring you a result to approve.",
+    "Together they take over about 90% of what a development team does all week: writing tickets, coding, reviewing, testing, chasing failed checks and making sure the fix really reached the live site. A ticket no longer waits until a developer has time for it."
+  ],
+  "flow": {
+    "label": "From a plan to reviewed code",
+    "you": "You",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "You describe the work."
+      },
+      {
+        "title": "Tickets",
+        "text": "The CTO writes them on the board."
+      },
+      {
+        "title": "Session",
+        "text": "Claude Code or Codex works on your computer."
+      },
+      {
+        "title": "Approval",
+        "text": "You answer its questions in T3 Code or Dev."
+      },
+      {
+        "title": "Review",
+        "text": "You check the result."
+      }
+    ]
+  },
+  "people": {
+    "title": "Your developers do the creative work",
+    "text": [
+      "Your dev team keeps the part that needs people: how to approach a problem, which solution is the right one and what the product should become. Beyond that, they guide the agents and teach them how things are done in your company.",
+      "When an agent gets something wrong, a developer tells it, in plain words, the way they would tell a new colleague. The agent remembers the correction and works that way from then on, so the same mistake does not happen again."
+    ]
+  },
+  "build": {
+    "title": "How it fits together",
+    "text": [
+      "Six parts make one path from an idea to a checked release. The rest of this page shows how to set them up."
+    ]
+  },
+  "figures": {
+    "fit": {
+      "alt": "Diagram: You, at the top, with an arrow down to Tickets. Project leads to Tickets, Tickets to Workflow and Workflow to Agents. Agents and Models both lead to Computers, and an arrow goes from Computers back up to Tickets.",
+      "caption": "The six parts of a Software Factory. Results always return to the ticket."
+    },
+    "loop": {
+      "alt": "Diagram: a path of eight numbered steps, Ticket, Trigger, Write, Build, Review, Test, Approve and Live check, ending at Done. A separate arrow marked Fix goes back from Review to Write.",
+      "caption": "One ticket from start to finish. Failed checks go back to the writer."
+    },
+    "control": {
+      "alt": "Diagram: You decide, then Computers, then Models, joined by arrows. A dashed line with a question mark leads from Models back to You decide.",
+      "caption": "You set the limits. Agents choose a computer and a model inside them, and ask you when a decision is yours."
+    },
+    "ticket": {
+      "alt": "An open ticket in Nessie, Speed up checkout for large carts. Below the description are four Evals, the first one ticked. The priority is High and the ticket is in the In progress column.",
+      "caption": "A ticket the factory can work on: one change, a clear limit and Evals anyone can check."
+    },
+    "designer": {
+      "alt": "The workflow designer with the CTO Software Factory template: Assigned to CTO leads to a Writer session, then Review, Pull request and CI, and Tester side by side, a Checks passed? step, a staging check, Human review and Done. Dashed lines lead back to the writer.",
+      "caption": "The CTO Software Factory template in the workflow designer. The dashed lines are the way back for repairs."
+    },
+    "work": {
+      "alt": "Dev’s Work page: a list of tickets with their stage, the agent and sessions working on them, the machine and the pull request. The tickets at the top need the reader.",
+      "caption": "Dev → Work. Tickets waiting for your answer come first."
+    },
+    "models": {
+      "alt": "Model preferences in Dev: the models available on connected computers, and a priority table that gives each kind of work a model, an effort level and a note.",
+      "caption": "Dev → Model preferences. Each kind of work gets its own model and effort."
+    }
+  },
+  "fitLegend": [
+    "<strong>Project.</strong> The tickets, documents, conversations and repository for one product.",
+    "<strong>Tickets.</strong> What to build, and the Evals that say when it is done.",
+    "<strong>Workflow.</strong> The order of work: what starts it, who checks it and where it stops for you.",
+    "<strong>Agents.</strong> The CTO, which runs the ticket, and the coding sessions it starts.",
+    "<strong>Models.</strong> Which AI model does each kind of work, and how much effort it spends.",
+    "<strong>Computers.</strong> The Macs, PCs and Linux machines where the code is written and built."
+  ],
+  "what": {
+    "title": "Who does what",
+    "items": [
+      "<strong>You</strong> decide what gets built, approve the result, and answer permission requests. You can pause any of it.",
+      "<strong>The CTO</strong> is an agent you create. It turns a plan into tickets, picks a computer and a model for each one, and follows the ticket until it is finished.",
+      "<strong>Writer, reviewer and tester sessions</strong> are coding agents such as Claude Code or Codex, started by the CTO. Each has one job. The reviewer works in its own copy of the code and can be required to use a different family of models from the writer.",
+      "<strong>The workflow</strong> keeps the order. It decides what may happen next from recorded results, so an agent saying “done” is not enough."
+    ]
+  },
+  "project": {
+    "title": "1. Set up the project",
+    "text": [
+      "Start with one product and one repository. A project belongs to one team, and other teams cannot see it. Everything the factory needs hangs off it."
+    ],
+    "steps": [
+      "<strong>Create the project and its board.</strong> A new project comes with the columns To do, In progress, Review and Done. Add a Blocked or Testing column only if somebody will look at it.",
+      "<strong>Connect the repository.</strong> Connect GitHub to the board to bring its issues in. Then set up the pull request webhook for GitHub or Forgejo, so that new commits, reviews and failed checks reach the session that wrote the code.",
+      "<strong>Create the CTO and add it to the project’s channel.</strong> Describe the job in plain words to the Agent Designer. The team can then read what the CTO is doing, and talk to it there.",
+      "<strong>Connect error tracking.</strong> A Sentry webhook files each new issue as a bug ticket, under the epic you chose for that app. More events from the same issue do not create another ticket.",
+      "<strong>Enter the address of the live site.</strong> Under Live verification in the project’s settings, Nessie learns where to look when it checks that a change has really been released."
+    ]
+  },
+  "tickets": {
+    "title": "2. Write tickets that can be finished",
+    "text": [
+      "Agents do what the ticket says. A vague ticket gives you a confident answer to the wrong question, so most of the quality is decided here. Write them yourself, or give the CTO a plan and edit what it drafts."
+    ],
+    "items": [
+      "<strong>One change per ticket.</strong> Say what should be different afterwards, and what to leave alone. “Keep the cart when a payment is declined. Do not change the payment provider.”",
+      "<strong>Evals.</strong> These are the checks that decide whether it worked: “After a declined payment, the items and quantities are still there.” Write what a person would see, with one check in each Eval.",
+      "<strong>Priority and epic.</strong> Set the priority, and group a larger piece of work under an epic so you can follow it as one.",
+      "<strong>Dependencies.</strong> If the API has to land before the app, say so in the ticket’s plan. The second branch waits until the first is completed, approved, merged or deployed, whichever you choose.",
+      "<strong>Assignee.</strong> Assigning the ticket to the CTO is what starts work. Until then it is a plan."
+    ],
+    "after": [
+      "Evals do two jobs. The tester checks the work against them, and they hold the ticket open: a workflow cannot move a ticket to Done while an Eval is unticked, unless someone allowed it in that step and gave a reason, which Nessie posts on the ticket. Evals that check the live site hold it for everyone."
+    ]
+  },
+  "workflow": {
+    "title": "3. Draw the workflow",
+    "text": [
+      "The workflow is a diagram you can read and change. Open it from <strong>Dev → Work → Workflows</strong> and choose the <strong>CTO Software Factory</strong> template. This is what happens to a ticket on its way through."
+    ],
+    "legend": [
+      "<strong>Ticket.</strong> The description, the Evals and any dependencies are read when work starts.",
+      "<strong>Trigger.</strong> Here it is a ticket assigned to the CTO. Other workflows can start from a new ticket, a column, a pull request event, an error alert, a schedule or a button.",
+      "<strong>Write.</strong> The CTO starts a coding session on a suitable computer. It works in its own worktree, a separate copy of the repository on its own branch, so two tickets never edit the same files on disk.",
+      "<strong>Build.</strong> The change is published as a pull request and its checks run. If your team uses Builderella, builds and tests run on your own fleet of machines and the results are linked to the ticket.",
+      "<strong>Review.</strong> A second session reads exactly the version that was published. The template requires a model from a different family than the writer’s, because a model tends to miss its own mistakes.",
+      "<strong>Test.</strong> A third session checks the Evals on the same version.",
+      "<strong>Approve.</strong> When staging runs that version, you are asked to approve it or request changes. The request arrives in your private conversation with your assistant.",
+      "<strong>Live check.</strong> Once it is released, Nessie compares the version on the live site with the one that was merged, and runs the live Evals."
+    ],
+    "after": [
+      "When a check fails, the ticket goes back to the same writer with the findings, up to three times. After that it stops and asks you. A new commit cancels earlier approvals, because they were given to a different version.",
+      "Long sessions are watched too. The template’s <strong>Delivery Manager</strong> looks at the last few steps of the writer’s session every 15 minutes. If it has stalled, is going round in circles or has wandered off the task, the CTO is told. The watcher cannot approve or merge anything.",
+      "You do not have to use the whole path. <strong>Quick Bugfix</strong> leaves out the tester and staging, and <strong>Crash Triage & Proactive Fix</strong> starts from an error alert and opens the ticket itself."
+    ]
+  },
+  "computers": {
+    "title": "4. Choose the computers and the models",
+    "text": [
+      "The work runs on machines you control. Install <strong>Nessie Computer</strong>, a small app for Mac, Windows and Linux, on each one and connect it to your team. It connects out to Nessie, so you do not open anything in your network. This is the app for a person’s or a team’s own machine. Hosting the whole Nessie platform on your own infrastructure is a separate service for enterprise customers."
+    ],
+    "legend": [
+      "<strong>You decide.</strong> You set the hours a machine works, how many sessions it runs at once, which folders and programs it may use, and which agents may use it. <strong>Pause all work</strong> stops a machine straight away.",
+      "<strong>Computers.</strong> A team machine is kept for the team’s tickets. Your own computer is private until you share it, and takes team tickets only while you lend it. If a ticket needs a Mac, you can say so on the ticket.",
+      "<strong>Models.</strong> Your team orders its models by kind of work, for example a strong one for architecture, a quick one for tiny jobs and a different one for review, each with its own effort level. Agents choose from what your connected computers really offer."
+    ],
+    "after": [
+      "Coding sessions run in T3 Code, the open-source app many developers already use, or in Nessie Computer itself. They use the coding accounts signed in on that machine. You can follow every session in Dev, and answer it from your desk or your phone."
+    ]
+  },
+  "example": {
+    "title": "One ticket, start to finish",
+    "text": [
+      "Here is how the parts meet on a typical bug: retrying a declined payment empties the cart."
+    ],
+    "steps": [
+      "Sentry reports the error, and it appears on the board as a bug. You add three Evals and assign it to the CTO.",
+      "The CTO finds that the office Mac is full and the Linux machine has room. It starts the writer there, on a new branch.",
+      "The writer fixes the bug and adds a test. The pull request opens and its checks pass.",
+      "The reviewer, on another model, finds that refreshing the page still empties the cart. The finding goes back to the writer.",
+      "The second version passes review, and the tester checks the Evals on it. Staging runs that version.",
+      "You open staging, try it and press <strong>Approve</strong>. The pull request is merged under your repository’s own rules.",
+      "The live site reports the new version and the live Eval passes. The ticket moves to Done, with the whole history on it."
+    ]
+  },
+  "control": {
+    "title": "Where you stay in control",
+    "items": [
+      "<strong>Nothing starts by accident.</strong> Publishing a workflow starts nothing. Runs that start by themselves need a person to authorize them, they use that person’s access, and they stop if it is withdrawn.",
+      "<strong>Permissions come to you.</strong> When a session wants to run something it is not allowed to, or needs a key, it asks the owner of the computer. Agents do not approve their own requests.",
+      "<strong>You can hold a merge.</strong> Comment “Hold merge” on a ticket and it stays out of Done until you release it.",
+      "<strong>You can stop it.</strong> Pause a run, pause a machine, or reassign the ticket to yourself. The code stays on its branch."
+    ]
+  },
+  "today": {
+    "title": "What to expect today",
+    "items": [
+      "You create and describe the CTO yourself, and an administrator sets up the first workflow. Plan an afternoon for the first project, and start with a single small bug.",
+      "The template ends when you approve. Add a step if the workflow should also move the ticket to another column.",
+      "A machine that becomes free does not pull in the next waiting ticket. The CTO starts it when it next looks.",
+      "Agents still make mistakes. Good Evals, an independent review and your approval are there to catch them before your customers do."
+    ]
+  },
+  "start": {
+    "title": "Build your own",
+    "text": "The <guide>Software Factory guide</guide> has every screen and button in order. If you want the parts one by one, read about <boards>boards and Evals</boards>, <dev>Dev</dev>, <automations>triggers</automations> and <computers>Nessie Computer</computers>.",
+    "cta": "Request an invitation"
+  }
+}

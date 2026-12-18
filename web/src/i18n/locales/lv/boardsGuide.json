@@ -148,7 +148,8 @@
       "Atzīmējiet pārbaudi, kad darbs to izpilda. Viss saglabājas, tiklīdz to maināt."
     ],
     "after": [
-      "Pārbaudes nekad nepārvieto uzdevumu: varat pārvietot to uz Pabeigts, kamēr pārbaudes vēl nav atzīmētas. Izvēloties dokumenta saiti, dokuments atveras Dokumentos, kur failu var lejupielādēt; saite nevienam nepiešķir piekļuvi dokumentam, ko iepriekš nevarēja atvērt."
+      "Pārbaudes nekad nepārvieto uzdevumu: varat pārvietot to uz Pabeigts, kamēr pārbaudes vēl nav atzīmētas. Izvēloties dokumenta saiti, dokuments atveras Dokumentos, kur failu var lejupielādēt; saite nevienam nepiešķir piekļuvi dokumentam, ko iepriekš nevarēja atvērt.",
+      "Darbplūsma ir stingrāka. Tā nevar pārvietot uzdevumu uz Pabeigts, kamēr kāda pārbaude nav atzīmēta, ja vien tas nav atļauts darbplūsmā ar norādītu iemeslu, ko ievieto uzdevumā. Pārbaudes, kas skar tiešraides vietni, notur uzdevumu ārpus Pabeigts visiem, līdz tās ir izturētas."
     ]
   },
   "finish": {

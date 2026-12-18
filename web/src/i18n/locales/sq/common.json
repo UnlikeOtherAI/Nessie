@@ -62,8 +62,8 @@
         "crm": {
           "label": "CRM dhe kanalet e klientëve"
         },
-        "development": {
-          "label": "Zhvillim softueri"
+        "softwareFactory": {
+          "label": "Fabrika e softuerit"
         },
         "projectManagement": {
           "label": "Menaxhimi i projekteve"
@@ -143,7 +143,7 @@
       "title": "Zgjidhjet",
       "sales": "Departamenti i shitjeve",
       "crm": "CRM dhe kanalet e klientëve",
-      "development": "Zhvillim softueri",
+      "softwareFactory": "Fabrika e softuerit",
       "projectManagement": "Menaxhimi i projekteve",
       "localAi": "Modelet tuaja të IA-së",
       "marketing": "Rrjete sociale dhe fushata",
@@ -203,5 +203,6 @@
     "title": "Kjo faqe nuk ekziston këtu.",
     "lede": "Adresa mund të ketë ndryshuar, ose mund të mos ketë ekzistuar kurrë. Këto janë faqet që ekzistojnë.",
     "home": "Faqja kryesore"
-  }
+  },
+  "softwareFactoryLink": "Kjo është një pjesë e një <factory>fabrike softueri</factory>, ku projektet, biletat, rrjedhat e punës, agjentët, modelet dhe kompjuterët punojnë bashkë."
 }

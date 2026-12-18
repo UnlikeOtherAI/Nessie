@@ -220,7 +220,7 @@
       "<strong>Cada equipo es independiente.</strong> Un ordenador conectado a un equipo nunca aparece en otro, ni siquiera para la misma persona.",
       "<strong>Observar no inicia nada.</strong> Abre la sesión para comprobar su estado. Si el ordenador no responde, espera a que vuelva a conectarse antes de enviar datos. Usa <strong>Cerrar</strong> si la sesión lo ofrece y quieres finalizarla."
     ],
-    "more": "Para seguir tickets, máquinas y T3 Code, consulta <dev>Dev</dev>. Para saber cómo Nessie Computer mantiene segura una máquina, consulta <computers>Nessie Computer</computers>. Para instalarlo, consulta <setup>Configurar Nessie Computer</setup>. Para la visión general, lee <article>Desarrollo de software con Nessie</article>."
+    "more": "Para seguir tickets, máquinas y T3 Code, consulta <dev>Dev</dev>. Para saber cómo Nessie Computer mantiene segura una máquina, consulta <computers>Nessie Computer</computers>. Para instalarlo, consulta <setup>Configurar Nessie Computer</setup>."
   },
   "figures": {
     "session": {

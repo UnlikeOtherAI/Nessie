@@ -17,7 +17,7 @@ import { fill, useNamespaces } from '../i18n/catalog'
 import { useLocale } from '../i18n/locale-context'
 import { LocalLink, localizePath } from '../i18n/paths'
 import { docsCategoryArt, docsCategoryCopy, docsCategoryHref, docsHomePage, docsPages, docsTree } from '../pages/docs-tree'
-import type { DocsCategory } from '../pages/registry'
+import type { DocsCategory } from '../pages/page'
 
 /** Matches the stylesheet: at this width and below the nav is a stacked drawer, not floating panels. */
 const DESKTOP = '(min-width: 901px)'

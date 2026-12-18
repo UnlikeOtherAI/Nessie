@@ -4,7 +4,8 @@ import { resolve } from 'node:path'
 import test from 'node:test'
 
 import { docsCategoryArt, docsPages, docsTree } from '../src/pages/docs-tree'
-import { DOCS_CATEGORIES, pages } from '../src/pages/registry'
+import { DOCS_CATEGORIES } from '../src/pages/page'
+import { pages } from '../src/pages/registry'
 import { englishCopy } from './support/catalogs'
 
 // The header's Docs menu, the sidebar and the docs home draw one tree. A docs

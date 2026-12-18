@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "De workflow-ontwerper met de geselecteerde stap Review. De naam, instructies, scenario's, model en inspanningsniveau staan in een paneel rechts van het canvas.",
+      "caption": "Selecteer een stap om de instellingen ernaast te openen."
+    },
+    "approval": {
+      "alt": "Een wachtende workflow-run. Boven het canvas staan Close run, Pause, Resume en Cancel run, daarna de vraag Approve this revision? met de knoppen Approve en Request changes.",
+      "caption": "Een run die op jouw beslissing wacht."
+    },
+    "dependencies": {
+      "alt": "Het tabblad Ticket dependencies met drie werkeenheden. De eenheid voor de admin-branch is geselecteerd, en het paneel rechts laat zien dat die wacht tot de API-branch is samengevoegd.",
+      "caption": "De admin-branch wacht tot de API-branch is samengevoegd. De derde eenheid wacht op niets."
+    }
+  },
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": [
+      "Een softwarefabriek is een project dat zo is opgezet dat een ticket van idee naar een gecontroleerde release gaat zonder dat iemand het hoeft door te geven. Een workflow start het werk, codesessies op je computers schrijven, reviewen en testen het, en jij beslist op de momenten die je hebt gekozen.",
+      "Deze gids zet er vanaf het begin één op. Elk onderdeel heeft ook een eigen gids, met een link op de plek waar je die nodig hebt. Voor wat het voor je team doet en een uitgewerkt voorbeeld, lees <article>Softwarefabriek</article>."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Workflows:</strong> <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong>, of <strong>Workflows</strong> op de pagina Agents. Er zijn twee tabbladen, <strong>Team and decisions</strong> en <strong>Ticket dependencies</strong>.",
+      "<strong>Het plan van één ticket:</strong> open het ticket en kies <strong>Ticket dependencies</strong>.",
+      "<strong>Werk in uitvoering:</strong> <strong>Dev</strong> → <strong>Work</strong>.",
+      "<strong>Computers en modellen:</strong> <strong>Dev</strong> → <strong>Machines</strong> en <strong>Dev</strong> → <strong>Modelvoorkeuren</strong>.",
+      "<strong>Live-controles:</strong> <strong>Settings</strong> van het project → <strong>Live verification</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Je moet eigenaar of beheerder van het team zijn om workflows aan te maken en te publiceren. Andere leden kunnen het plan van een ticket zien, maar het niet wijzigen.",
+      "Je hebt minstens één Mac-, Windows- of Linux-computer nodig met <strong>Nessie Computer</strong> erop, verbonden met het team en klaar voor codesessies. Zie <setup>Nessie Computer instellen</setup>.",
+      "De repository moet op die computer gekloond zijn, en een codeeragent zoals Claude Code of Codex moet daar ingelogd zijn.",
+      "Voor een onafhankelijke review heb je modellen uit twee verschillende families nodig, bijvoorbeeld Claude en GPT."
+    ]
+  },
+  "project": {
+    "title": "Het project instellen",
+    "steps": [
+      "Maak onder <strong>Projects</strong> een project voor het product aan. Het hoort bij het team dat je hebt geselecteerd; andere teams zien het niet. Zie <projects>Projecten</projects>.",
+      "Controleer de kolommen van het bord. De standaardkolommen Te doen, Bezig, Controleren en Klaar zijn voor het begin genoeg. Zie <boards>Borden en tickets</boards>.",
+      "Maak een agent aan die het werk leidt. De gids noemt hem de CTO; je mag hem elke naam geven. Beschrijf de taak aan de Agent Designer, voeg de agent daarna toe aan het project en het kanaal ervan. Zie <development>Softwareontwikkeling</development>.",
+      "Laat de CTO de computer gebruiken: open <strong>Admin</strong> → <strong>Computers</strong>, kies de computer en voeg de agent toe onder <strong>Agents</strong>."
+    ]
+  },
+  "repository": {
+    "title": "De repository koppelen",
+    "text": [
+      "Met een repository-webhook bereiken nieuwe commits, reviews, opmerkingen en mislukte checks op een pull request de sessie die hem schreef. Zonder webhook vindt de CTO ze pas wanneer hij de volgende keer kijkt."
+    ],
+    "steps": [
+      "Open de pagina van de CTO → <strong>Triggers</strong> → <strong>Add a trigger yourself</strong> en kies <strong>Webhook</strong>.",
+      "Kies onder <strong>Webhook source</strong> <strong>GitHub / Forgejo</strong> en daarna het kanaal van het project. Start <strong>Local apps</strong> op de Nessie Computer die toegang heeft tot de repository.",
+      "De CTO antwoordt in het kanaal. Geef hem de repository, één open pull request om mee te testen en het ticket. Nessie stelt de webhook in via die computer en test hem.",
+      "Open de trigger en hervat hem zodra de test is geslaagd."
+    ],
+    "after": [
+      "De volledige stappen, en wat je moet doen als de test mislukt, staan bij <webhook>GitHub / Forgejo</webhook>. Om issues die al op GitHub bestaan binnen te halen, koppel je de repository ook aan het bord; zie <sources>Gekoppelde bordbronnen</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Foutmonitoring koppelen",
+    "steps": [
+      "Maak op het bord één epic aan voor elke app die je bewaakt, zoals „Bugs: website“.",
+      "Voeg bij de agent die de fouten bekijkt een trigger <strong>Webhook</strong> toe en kies <strong>Sentry</strong> onder <strong>Webhook source</strong>.",
+      "Kies het project, het bord en het tickettype Bug. Wijs onder <strong>Route Sentry projects to epics</strong> elk Sentry-project zijn epic toe.",
+      "Maak in Sentry een interne integratie aan, plak het client secret in Nessie, druk op <strong>Create trigger</strong> en kopieer de <strong>Webhook URL</strong> terug naar Sentry."
+    ],
+    "after": [
+      "Elk nieuw issue wordt één bugticket, en meer gebeurtenissen van hetzelfde issue maken geen ander ticket. Komt een fout terug nadat hij was opgelost, dan kijkt de agent er opnieuw naar, hooguit één keer per dag. De volledige stappen staan bij <sentry>Sentry-issues omzetten in bugtickets</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Live-controles instellen",
+    "text": [
+      "Live-controles bevestigen dat een samengevoegde wijziging op de echte site werkt. Ze zijn optioneel en je kunt ze later toevoegen."
+    ],
+    "steps": [
+      "Open de <strong>Settings</strong> van het project → <strong>Live verification</strong>.",
+      "Vul onder <strong>Deployed site</strong> het adres van de live-site in, en waar die de versie meldt die hij draait.",
+      "Als een controle iets moet aanmaken, kies dan een testproject en -bord, zodat die nooit echt werk raakt."
+    ]
+  },
+  "tickets": {
+    "title": "Een ticket schrijven",
+    "steps": [
+      "Maak een ticket met één wijziging erin. Zeg in de beschrijving wat anders moet zijn en wat gelijk moet blijven.",
+      "Open het ticket en voeg <strong>Controles</strong> toe: één resultaat per regel dat iemand kan controleren, zoals „De winkelwagen bevat na een geweigerde betaling nog elk artikel“.",
+      "Voor een controle op de live-site kies je hoe die wordt gecontroleerd: een HTTPS-antwoord, het aanmaken en archiveren van een testticket, of een flow die de tester uitvoert en vastlegt. <strong>Checklist</strong> is een gewone controle die iemand afvinkt.",
+      "Stel de prioriteit in en, bij groter werk, de epic.",
+      "Als maar één soort computer geschikt is, open dan in Dev <strong>Where it runs</strong> op het ticket en kies een platform of één machine."
+    ]
+  },
+  "dependencies": {
+    "title": "Een ticket splitsen dat in volgorde moet landen",
+    "text": [
+      "Gebruik dit als één ticket meerdere branches nodig heeft, bijvoorbeeld eerst een API-wijziging en daarna de app."
+    ],
+    "steps": [
+      "Open het ticket, kies <strong>Ticket dependencies</strong> en daarna <strong>Work units</strong>.",
+      "Voeg voor elke branch een <strong>Work unit</strong> toe en vul de repository en branch in.",
+      "Selecteer de eenheid die moet wachten. Kies onder <strong>Waits for</strong> de eenheid die eerst komt en hoe ver die moet zijn gekomen: <strong>Completed</strong>, <strong>Approved</strong>, <strong>Merged</strong> of <strong>Deployed</strong>.",
+      "Kies <strong>Save</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "De workflow instellen",
+    "steps": [
+      "Open <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong> en kies een sjabloon. <strong>CTO Software Factory</strong> bevat alle controlestappen. <strong>Quick Bugfix</strong> is korter. Je kunt ook beginnen met <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> of <strong>Blank</strong>.",
+      "Selecteer de eerste stap en kies onder <strong>Agent</strong> je CTO.",
+      "Selecteer elke stap met een codesessie en controleer <strong>Model</strong>, <strong>Fallback</strong> en <strong>Effort</strong>. Laat bij de reviewstap <strong>Use a different model family from</strong> op de schrijver staan.",
+      "Geef de workflow een <strong>Workflow name</strong> en kies <strong>Save</strong>, en daarna <strong>Publish</strong>. Publiceren legt deze versie vast; latere wijzigingen worden een nieuwe versie.",
+      "Kies <strong>Install</strong>.",
+      "Kies <strong>Authorise unattended runs as me</strong> als runs vanzelf moeten starten. Ze handelen dan met jouw toegang. <strong>Revoke authorisation</strong> stopt dat.",
+      "Kies het project, het bord en het tickettype waarvoor de workflow is, en daarna <strong>Bind workflow</strong>."
+    ],
+    "after": [
+      "Opslaan of publiceren start niets. Het eerstvolgende passende ticket dat iemand aan de CTO toewijst, start een run."
+    ]
+  },
+  "steps": {
+    "title": "De stappen wijzigen",
+    "text": [
+      "Voeg stappen toe, verwijder ze en verbind ze op het canvas. Dit zijn de soorten die je het meest gebruikt:"
+    ],
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "Wat een run start: met de hand, een toegewezen of aangemaakt ticket, een ticket dat naar een kolom gaat, een pull-request-gebeurtenis, een foutmelding of een planning. Planningen gebruiken UTC."
+      },
+      {
+        "term": "T3-sessie",
+        "meaning": "Een codesessie op een computer. Kies het scenario, zoals schrijven, review of test, en de modellen."
+      },
+      {
+        "term": "Poort",
+        "meaning": "Gaat alleen door als de vastgelegde resultaten dat toestaan, bijvoorbeeld wanneer de checks van de pull request zijn geslaagd."
+      },
+      {
+        "term": "Menselijke goedkeuring",
+        "meaning": "Stopt en vraagt een persoon."
+      },
+      {
+        "term": "Boardactie",
+        "meaning": "Wijzigt het ticket, bijvoorbeeld door het naar een kolom te verplaatsen."
+      },
+      {
+        "term": "Melden",
+        "meaning": "Stuurt een bericht naar het chatkanaal van het project of naar de eigenaar."
+      },
+      {
+        "term": "Voortgang bewaken",
+        "meaning": "Kijkt met vaste tussenpozen naar een lange sessie en vertelt de verantwoordelijke agent als ze vastloopt of afdwaalt. Ze kan niets goedkeuren, stoppen of samenvoegen."
+      },
+      {
+        "term": "Hold",
+        "meaning": "Beëindigt het automatische deel en laat de volgende beslissing aan een persoon."
+      }
+    ]
+  },
+  "done": {
+    "title": "Laat de workflow het ticket verplaatsen",
+    "text": [
+      "De sjablonen eindigen zodra het werk is goedgekeurd en laten het ticket in zijn kolom staan. Zo laat je de workflow het verplaatsen:"
+    ],
+    "steps": [
+      "Voeg na de goedkeuring een stap <strong>Classify</strong> toe en zet <strong>Use live board columns</strong> aan. Is het resultaat onduidelijk, dan blijft het ticket staan waar het staat.",
+      "Voeg daarna een stap <strong>Board action</strong> toe en kies <strong>Move ticket to column</strong>.",
+      "Sla de nieuwe versie op en publiceer haar."
+    ],
+    "after": [
+      "De verplaatsing naar Klaar wordt geweigerd zolang het ticket niet-afgevinkte controles heeft, en de run somt ze op. Als je in de stap <strong>Allow Done with unchecked Evals</strong> aanvinkt, moet je ook <strong>Reason to post on the ticket</strong> invullen, en de reden verschijnt als opmerking. Dit geldt voor workflows; je kunt een ticket met gewone, niet-afgevinkte controles nog steeds met de hand verplaatsen. Controles die de live-site toetsen houden het ticket voor iedereen vast totdat ze slagen."
+    ]
+  },
+  "computers": {
+    "title": "De computers kiezen",
+    "steps": [
+      "Open <strong>Dev</strong> → <strong>Machines</strong>. <strong>Team machines</strong> zijn er voor de tickets van het team. Een persoonlijke computer neemt ze alleen aan zolang de eigenaar hem uitleent.",
+      "Open een machine en stel <strong>Sessions at once</strong> in, en de uren waarop hij mag werken. Nessie start nooit meer sessies dan dat getal.",
+      "Om je eigen computer uit te lenen, kies je <strong>Lend to the team</strong>. Je kunt hem altijd weer terugnemen."
+    ],
+    "after": [
+      "Elke run werkt op zijn eigen branch in zijn eigen Git-worktree. Reviews gebruiken een aparte kopie van de exacte commit die is gepubliceerd. De sandbox- en toestemmingsinstellingen van elke computer gelden nog steeds, en de eigenaar wordt gevraagd wanneer een sessie meer nodig heeft. Zie <computers>Computers</computers>.",
+      "Draait je team <strong>Builderella</strong>, verbind het dan onder <strong>Builds</strong> op de pagina Machines. Builds en tests draaien dan op die machines, en hun resultaten staan op het ticket. Zonder Builderella draaien ze op de computer van de sessie zelf of in de CI van je repository."
+    ]
+  },
+  "models": {
+    "title": "De modellen kiezen",
+    "steps": [
+      "Open <strong>Dev</strong> → <strong>Modelvoorkeuren</strong>. <strong>Available models</strong> toont wat je verbonden computers aanbieden.",
+      "Kies in de prioriteitstabel per rij een model, een soort werk en een inspanningsniveau, met de eerste keuze bovenaan. Soorten werk zijn onder meer Standard coding, Complex coding and architecture, Tiny jobs, UI design en Review.",
+      "Gebruik <strong>Good for</strong> om aan te geven wanneer een rij geldt. Wijzigingen worden direct opgeslagen. <strong>Prompt preview</strong> toont welke instructies de agents krijgen."
+    ],
+    "after": [
+      "De lijst geldt voor het hele team. Een model dat in een workflowstap is gekozen, heeft voorrang. Zie <models>Modelvoorkeuren</models>."
+    ]
+  },
+  "run": {
+    "title": "Het eerste ticket laten draaien",
+    "steps": [
+      "Kies een kleine bug met twee of drie controles en wijs hem toe aan de CTO.",
+      "Open <strong>Dev</strong> → <strong>Work</strong>. Het ticket toont zijn fase, de computer, de sessies en de pull request.",
+      "Beantwoord alles wat als wachtend op jou is gemarkeerd, zoals een toestemmingsverzoek.",
+      "Wanneer het werk klaar is voor jou, komt het verzoek in je gesprek met je assistent, met een link naar de run. Probeer de wijziging op staging en kies <strong>Approve</strong> of <strong>Request changes</strong>."
+    ],
+    "after": [
+      "Gevraagde wijzigingen gaan terug naar dezelfde schrijver. Na drie rondes zonder te slagen stopt de run bij <strong>Needs a decision</strong>. Een nieuwe commit haalt de eerdere review en goedkeuring weg, zodat je opnieuw wordt gevraagd."
+    ]
+  },
+  "stop": {
+    "title": "Pauzeren, stoppen of vasthouden",
+    "items": [
+      "<strong>Pause</strong>, <strong>Resume</strong> en <strong>Cancel run</strong> in de runbesturing van één ticket. <strong>Retry failed steps</strong> probeert het opnieuw vanaf het punt waar het mislukte.",
+      "Als je het ticket aan jezelf toewijst, haal je het weg bij de CTO. De branch en zijn commits blijven staan.",
+      "<strong>Pause all work</strong> op een machine stopt elke sessie erop.",
+      "De opmerking <strong>Hold merge</strong> houdt een ticket buiten Klaar totdat iemand <strong>Release merge hold</strong> opmerkt."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "De agent die het ontwikkelwerk leidt. Jij maakt hem aan, en je kunt hem elke naam geven."
+      },
+      {
+        "term": "Controle (Eval)",
+        "meaning": "Een toets op een ticket die zegt of het resultaat klopt."
+      },
+      {
+        "term": "Workflow",
+        "meaning": "De stappen die een ticket doorloopt, en wie er bij elke stap beslist."
+      },
+      {
+        "term": "Run",
+        "meaning": "Het pad van één ticket door een workflow. Het houdt de versie aan waarmee het is gestart, ook als je een nieuwe publiceert."
+      },
+      {
+        "term": "Schrijver, reviewer en tester",
+        "meaning": "Codesessies met elk één taak. De tester mag niet de sessie zijn die de wijziging schreef."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "Een aparte werkkopie van een repository, zodat meerdere tickets tegelijk op dezelfde computer kunnen worden bewerkt."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "De app die een van je eigen computers met Nessie verbindt."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Een optionele buildservice die builds en tests over je eigen machines verdeelt."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Elk team heeft eigen projecten, workflows, modelvoorkeuren en computers. Niets wordt tussen teams gedeeld tenzij iemand het deelt.",
+      "Wie mag samenvoegen, bepalen de regels van je repository en de instructies voor uitrol die je aan de CTO geeft. Nessie omzeilt branchbescherming niet.",
+      "De stagingcontrole vergelijkt de versie die staging meldt met de versie die wordt goedgekeurd. Daarvoor is een staging-adres nodig in het uitrolbeleid van de werkruimte; verwijder de stap als je geen stagingsite hebt.",
+      "Als een live-controle na een release faalt, gaat het ticket terug naar <strong>In progress</strong> met de reden. Na een nieuwe release kies je <strong>Check again</strong>.",
+      "Workflows draaien op het gehoste Nessie. Je installeert alleen de app Nessie Computer op je machines. Het Nessie-platform zelf op je eigen infrastructuur draaien is een aparte afspraak voor zakelijke klanten."
+    ]
+  }
+}
