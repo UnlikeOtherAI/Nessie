@@ -25,9 +25,13 @@ export const seedLocalMemory = async (prisma: PrismaClient) => {
   }
   const a = await team('A')
   const b = await team('B')
+  // Where a direct message really lives: a hidden team of the team's channel root, which has no members.
+  const root = await prisma.project.create({ data: { name: 'Channels', organizationId: org.id, teamId: a.id,
+    channelRoot: true } })
+  const homes = await prisma.team.create({ data: { name: 'Direct messages', projectId: root.id, systemManaged: true } })
   const agent = await prisma.agent.create({ data: { name: 'Notes', organizationId: org.id, teamId: a.id,
     visibility: 'team', memoryEnabled: false } })
-  const channel = await prisma.channel.create({ data: { organizationId: org.id, teamId: a.id, projectId: a.projectId,
+  const channel = await prisma.channel.create({ data: { organizationId: org.id, teamId: homes.id, projectId: root.id,
     type: 'dm', visibility: 'private', dmKey: sharedAgentDmKey({ agentId: agent.id, organizationId: org.id,
       teamId: a.id, userId: user.id }), members: { create: { userId: user.id } }, label: 'Notes', slug: randomUUID() } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
@@ -36,7 +40,7 @@ export const seedLocalMemory = async (prisma: PrismaClient) => {
     tenant: { organizationId: org.id, teamId }, actionContext: { requestId: randomUUID(), teamId },
   } as AuthorizedActionContext)
   /** The owner writing to an agent in a conversation, and that agent's run. */
-  const speak = async (place: { id: string; visibility: string }, agentId: string) => {
+  const speak = async (place: { id: string; projectId: string | null; visibility: string }, agentId: string) => {
     const thread = await prisma.thread.create({ data: { channelId: place.id } })
     const message = await prisma.message.create({ data: { threadId: thread.id, role: 'user', userId: user.id,
       content: 'Remember my meeting preferences.' } })
@@ -54,7 +58,8 @@ export const seedLocalMemory = async (prisma: PrismaClient) => {
   const save = (content = 'At most three decisions, with uncertainty stated.', extra: Record<string, string> = {},
     at: Awaited<ReturnType<typeof speak>> = home, category: 'fact' | 'preference' = 'preference') =>
     prisma.thought.create({ data: { content, contentHash: computeFingerprint(content),
-      organizationId: org.id, teamId: a.id, projectId: a.projectId, channelId: at.channel.id, threadId: at.thread.id,
+      organizationId: org.id, teamId: a.id, projectId: at.channel.projectId, channelId: at.channel.id,
+      threadId: at.thread.id,
       ...(category === 'fact'
         ? { ownerId: agent.id, ownerType: 'agent' as const, audienceType: 'channel' as const,
           audienceId: at.channel.id }

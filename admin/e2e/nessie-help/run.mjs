@@ -28,7 +28,8 @@ import { isolateEnvironment, personalAssistant, post, signIn, startSupportStack,
 const SCREENSHOTS = process.env.NESSIE_HELP_SCREENSHOTS?.trim() || resolve(REPO_ROOT, 'e2e', 'screenshots', 'nessie-help')
 const PREFERENCE = 'They want short answers: two sentences at most unless they ask for more.'
 const LATER = 'Two weeks in July.'
-const STATED = /how they want to be answered/i
+// The memory block's own line: the standing instruction about wishes uses the same words.
+const STATED = /how they want to be answered(?:\. Follow it|, so follow it)/i
 const QUESTION = 'When is the office closed next summer?'
 
 const tool = (name, args, id) => ({ toolCalls: [{ toolName: name, arguments: args, toolCallId: id }] })
