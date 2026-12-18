@@ -28,7 +28,7 @@ test('nobody there: none of them is loaded', () => {
 })
 
 test('a small model keeps what it already held, and loads the rest when it needs it', () => {
-  const catalog = started(8_192, true)
+  const catalog = started(10_000, true)
   assert.ok(catalog.isActive('memory_search'))
   const left = HELPING.filter((id) => !catalog.isActive(id))
   assert.ok(left.length > 0, 'the window is too small for all of them')
