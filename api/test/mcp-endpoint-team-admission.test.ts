@@ -130,7 +130,8 @@ const fixture = async (multipleTeams = false, avatarGrant = false) => {
     assuranceResolver: createUoaAssuranceResolver(prisma, encryptionKeyRing),
     request: { resolveHost: async () => ['93.184.216.34'], fetchImpl: async (url, init) => {
       if (url.pathname.endsWith('/renew')) {
-        return Response.json({ org: { org_id: 'uoa-org', org_role: 'member', teams: [grantRow.teamId] },
+        return Response.json({ org: { org_id: 'uoa-org', org_role: 'member', teams: [grantRow.teamId],
+          team_roles: { [grantRow.teamId]: 'member' } },
           idle_expires_at: grantRow.expiresAt.toISOString(), expires_at: grantRow.expiresAt.toISOString() })
       }
       assert.ok(init)
@@ -531,7 +532,7 @@ test('the HTTP endpoint lists discovery and runner tools and returns selected sc
     sections: { id: string; title: string; when: string; missingScopes: string[]; tools?: unknown }[]
   }
   assert.deepEqual(sections.map(section => section.id), [
-    'projects', 'documents', 'spreadsheets', 'agents', 'calendar', 'builds', 'coding-sessions',
+    'projects', 'documents', 'spreadsheets', 'approvals', 'agents', 'calendar', 'builds', 'coding-sessions',
     'finance-cash', 'finance-billing', 'finance-payables', 'finance-ledger', 'finance-reports',
     'website', 'mail', 'channels-inbox',
     'clients-inbox', 'clients-outbox', 'clients-signatures', 'clients-contacts', 'clients-crm',

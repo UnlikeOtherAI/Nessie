@@ -6,7 +6,7 @@ import type { ApiClient } from '../../lib/api-client'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { settleDirectoryReads } from '../realtime/settle-reads'
 import { knowledgeKeys } from './keys'
-import { cacheKnowledgePage, cacheKnowledgeSpace, loadedKnowledgePages } from './directory-cache'
+import { cacheKnowledgePage, cacheKnowledgeSpace, loadedKnowledgePages, sameKnowledgeVersion } from './directory-cache'
 import type { KnowledgePageRecord } from './hooks'
 import { finishDirectoryRecovery, scheduleDirectoryRecovery } from '../navigation-directory/recovery'
 
@@ -58,7 +58,7 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
           }
           const previous = cache.getQueryData<KnowledgePageRecord | null>(knowledgeKeys.page(event.id))
           const contentChanged = previous && (
-            (previous.latestVersion?.id ?? null) !== (row.page.latestVersion?.id ?? null)
+            !sameKnowledgeVersion(previous.latestVersion, row.page.latestVersion)
             || previous.publishedVersionId !== row.page.publishedVersionId
             || (previous.publishedReadOnly === true) !== (row.page.publishedReadOnly === true)
           )

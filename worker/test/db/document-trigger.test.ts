@@ -60,7 +60,10 @@ runDatabaseTest('saves in one quiet window are one review in the page\'s own thr
 
   const page = await d.provider.createPage({ ...d.scope, body: '<p>Login keeps the redirect target.</p>', parentPageId: d.specsId, title: 'Login spec' })
   await d.provider.updatePage(page.id, { ...d.scope, body: '<p>Login keeps the redirect target and the locale.</p>' })
-  await d.provider.updatePage(page.id, { ...d.scope, body: '<p>Login SECRET-PHRASE keeps the redirect target and the locale.</p>' })
+  const last = await d.provider.updatePage(page.id, {
+    ...agentScope(s, d, s.agentId), body: '<p>Login SECRET-PHRASE keeps the redirect target and the locale.</p>',
+  })
+  assert.equal(last?.latestVersion?.id, page.latestVersion?.id, 'the excluded agent edited the same draft row')
   // Three saves, one window: one job, keyed by the window.
   const jobs = await prisma.queueJob.findMany({
     where: { topic: 'trigger.document.dispatch', payload: { path: ['triggerId'], equals: d.documentTriggerId } },
@@ -71,9 +74,9 @@ runDatabaseTest('saves in one quiet window are one review in the page\'s own thr
 
   assert.equal(await drainDocumentJobs(prisma, s, seen), 1)
   const [delivery] = await documentDeliveries(prisma, d.documentTriggerId)
-  const [v1, , v3] = await versionIds(prisma, page.id)
+  const [reviewed] = await versionIds(prisma, page.id)
   assert.equal(delivery?.status, 'delivered')
-  assert.equal(delivery?.dedupeKey, `doc:${d.documentTriggerId}:${page.id}:${v3}`)
+  assert.equal(delivery?.dedupeKey, `doc:${d.documentTriggerId}:${page.id}:${reviewed}`)
   assert.equal(delivery?.parsed.outcome, 'page_thread')
   assert.equal(delivery?.parsed.versionsCoalesced, 3)
   assert.equal(delivery?.parsed.fromVersionId, null, 'a page created after the trigger starts from nothing')
@@ -92,7 +95,7 @@ runDatabaseTest('saves in one quiet window are one review in the page\'s own thr
   const rows = await threadRows(prisma, thread.id)
   assert.deepEqual(rows.map((row) => row.kind), ['document_woken'])
   assert.match(rows[0]!.content,
-    /^Woken: a person edited the document "Login spec" \(v3, its first version you are told of\)$/)
+    /^Woken: a person edited the document "Login spec" \(v1, its first version you are told of\)$/)
 
   // The run acts as the agent, with nobody behind it.
   const run = await prisma.run.findFirstOrThrow({ where: { threadId: thread.id } })
@@ -104,7 +107,7 @@ runDatabaseTest('saves in one quiet window are one review in the page\'s own thr
   assert.equal(run.triggerId, d.documentTriggerId)
   const kickoff = await kickoffOf(prisma, run.id)
   assert.equal(kickoff.role, 'system')
-  assert.match(kickoff.content, new RegExp(`kb_page_read\\(pageId="${page.id}", versionId="${v3}"\\)`))
+  assert.match(kickoff.content, new RegExp(`kb_page_read\\(pageId="${page.id}", versionId="${reviewed}"\\)`))
   assert.match(kickoff.content, /## Instructions\nReview the edit and say what changed in the thread\./)
   assert.doesNotMatch(kickoff.content, /SECRET-PHRASE|redirect target/, 'the kickoff never carries the document')
 
@@ -114,14 +117,59 @@ runDatabaseTest('saves in one quiet window are one review in the page\'s own thr
   await d.provider.updatePage(page.id, { ...d.scope, body: '<p>Login keeps only the locale.</p>' })
   assert.equal(await drainDocumentJobs(prisma, s, seen), 1)
   const second = (await documentDeliveries(prisma, d.documentTriggerId))[1]
-  const v4 = (await versionIds(prisma, page.id))[3]
-  assert.equal(second?.parsed.fromVersionId, v3)
-  assert.equal(second?.parsed.toVersionId, v4)
+  const next = (await versionIds(prisma, page.id))[1]
+  assert.equal(second?.parsed.fromVersionId, reviewed)
+  assert.equal(second?.parsed.toVersionId, next)
   assert.equal(second?.parsed.threadId, thread.id, 'the page keeps its one thread')
   const secondRun = await prisma.run.findFirstOrThrow({ where: { threadId: thread.id, id: { not: run.id } } })
   assert.match((await kickoffOf(prisma, secondRun.id)).content,
-    new RegExp(`kb_page_diff\\(pageId="${page.id}", fromVersionId="${v3}", toVersionId="${v4}"\\)`))
-  assert.ok(v1)
+    new RegExp(`kb_page_diff\\(pageId="${page.id}", fromVersionId="${reviewed}", toVersionId="${next}"\\)`))
+  const pinned = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: reviewed! } })
+  assert.match(pinned.body!, /SECRET-PHRASE/)
+  assert.equal(pinned.draftRevision, 2)
+  assert.equal(pinned.draftPinned, true)
+})
+
+runDatabaseTest('a save trigger preserves the exact draft already present when it was created', async t => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const d = await seedDocumentTrigger(prisma, s, {}, { baselineBody: '<p>Baseline draft</p>' })
+  const page = d.baseline!
+  const original = page.latestVersion!
+  const edited = (await d.provider.updatePage(page.id, { ...d.scope, body: '<p>Current draft</p>' }))!.latestVersion!
+  assert.notEqual(edited.id, original.id)
+  assert.equal(edited.versionNumber, original.versionNumber)
+  assert.equal(await drainDocumentJobs(prisma, s, new Set()), 1)
+  const [delivery] = await documentDeliveries(prisma, d.documentTriggerId)
+  assert.equal(delivery?.parsed.fromVersionId, original.id)
+  assert.equal(delivery?.parsed.toVersionId, edited.id)
+  assert.equal(delivery?.parsed.versionsCoalesced, 1)
+  assert.equal((await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: original.id } })).body,
+    '<p>Baseline draft</p>')
+})
+
+runDatabaseTest('a retained draft fork is ordered after trigger creation by the database clock', async t => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const d = await seedDocumentTrigger(prisma, s, {}, { baselineBody: '<p>Retained baseline</p>' })
+  const page = d.baseline!
+  const original = page.latestVersion!
+  await prisma.knowledgePageVersion.update({ where: { id: original.id }, data: { draftPinned: true } })
+  // Advance the trigger's logical timestamp, as can happen when creation
+  // follows a save in the same millisecond.
+  const [trigger] = await prisma.$queryRaw<{ created_at: Date }[]>`
+    UPDATE agent_triggers SET created_at = (clock_timestamp() AT TIME ZONE 'UTC') + interval '2 seconds'
+    WHERE id = ${d.documentTriggerId}::uuid RETURNING created_at`
+  const edited = (await d.provider.updatePage(page.id, { ...d.scope, body: '<p>New revision</p>' }))!.latestVersion!
+  assert.notEqual(edited.id, original.id)
+  const saved = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: edited.id } })
+  assert.ok(saved.createdAt >= trigger!.created_at)
+  assert.equal(await drainDocumentJobs(prisma, s, new Set()), 1)
+  const [delivery] = await documentDeliveries(prisma, d.documentTriggerId)
+  assert.equal(delivery?.parsed.fromVersionId, original.id)
+  assert.equal(delivery?.parsed.toVersionId, edited.id)
 })
 
 runDatabaseTest('direct and pended page reviews re-admit the delivery before inference', async (t) => {

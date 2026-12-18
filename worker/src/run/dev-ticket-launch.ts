@@ -1,12 +1,13 @@
-import { DevT3Refusal, isTicketAudienceLineage } from '@nessie/mcp-manage'
+import { isWorkflowBranch } from '@nessie/schemas'
+import { DevT3Refusal, isTicketAudienceLineage, t3RunObservation } from '@nessie/mcp-manage'
 import { verifiedTransfer } from './dev-ticket-pull-request.js'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 import { isDeepStrictEqual } from 'node:util'
-import { interruptPausedDevThreads, reserveDevThread, reserveTicketWriter, sameWriterFence,
+import { allowsExternalTicketLaunch, interruptPausedDevThreads, reserveDevThread, reserveTicketWriter, sameWriterFence,
   ticketWriterFence } from '@nessie/executor-manage'
 import { devT3Connection, linkedDevInterrupt, publicThreadUrl, t3State } from '@nessie/mcp-manage'
 import { authorizeDevThread } from './dev-thread-authority.js'
-import { planTicketLaunch } from './dev-ticket-placement.js'
+import { monitorProvider, planTicketLaunch } from './dev-ticket-placement.js'
 import { digest, matchingProjects, startArgs, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, launchGrant, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
@@ -21,6 +22,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   const auth = await authorizeDevThread(ctx, environmentId, taskId)
   const { organizationId, teamId, projectId, env, workId } = auth
   if (!workId || !mcpSecrets || !ring) throw new Error('A live ticket assignment is required.')
+  if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId)) throw new Error('Ticket authority changed.')
   const sourceIds = input.sourceDelegationIds ?? []
   if (!input.coordination && sourceIds.length) throw new Error('Specialist sources require a coordinated ticket session.')
   const lineage = outgoingTicketLineage(projectId, ctx.consumedSources, sourceIds)
@@ -50,6 +52,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   const routes = await readRoutes(fence)
   const matches = []
   for (const r of routes.filter(r => r.environmentId === environmentId && r.machineId === env.machineId)) {
+    if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId, r.machineId, r.repository)) continue
     if (r.isolation === 'stock') {
       const remote = await connect(prisma, mcpSecrets.resolver, organizationId, env.instanceId, auth.triggerId)
       matches.push(...await matchingProjects(r, remote.client, [input.t3ProjectId]))
@@ -57,7 +60,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   }
   const route = matches[0]
   if (matches.length !== 1 || !route) throw new Error('Choose one approved, isolated ticket workspace.')
-  if (prior?.threadId && original) return { sessionId: prior.id, state: prior.state, choice: original.intent.choice }
+  if (prior?.threadId && original) return { sessionId: prior.id, state: prior.state, choice: original.intent.choice,
+    ...launchEvidence(original) }
   const grant = await launchGrant(prisma, fence, env.instanceId)
   const plan = await planTicketLaunch(ctx, original ? { ...input, modelSelection: original.intent.choice,
     alternatives: [] } : input, route,
@@ -65,9 +69,35 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   if (prior && prior.credentialDigest !== plan.credentialDigest) throw new Error('The unresolved launch belongs to an earlier sign-in.')
   const sealedStart = encryptWithKeyRing(toEncryptionKeyRing(ring),
     AT_REST_SECRET_PURPOSE.executorCommand, JSON.stringify(input))
-  const branch = 'nessie/' + taskId + '/' + workId
+  const canonicalRepository = route.repository.host.toLowerCase() + '/' + route.repository.repositoryId
+  let branch = 'nessie/' + taskId + '/' + workId
+  if (input.workUnitId) {
+    const assignment = await prisma.agentTicketWork.findUniqueOrThrow({
+      where: { id: workId }, select: { startedByUserId: true },
+    })
+    if (!assignment.startedByUserId) throw new Error('Workflow assignment needs a responsible person.')
+    const unit = await prisma.workUnit.findFirst({ where: {
+      id: input.workUnitId, repository: canonicalRepository, workspace: input.t3ProjectId,
+      run: { taskId, delegatedActorId: assignment.startedByUserId, status: { in: ['running', 'waiting'] },
+        installation: { revokedAt: null }, revision: { definition: { organizationId, teamId } } },
+    } })
+    if (!unit || unit.branch === route.repository.base || !isWorkflowBranch(unit.branch))
+      throw new Error('The work unit no longer targets a valid ticket branch and workspace.')
+    const [request] = await prisma.$queryRaw<{ choices: { model: string; effort: string }[] }[]>`
+      SELECT choices FROM workflow_writer_requests WHERE work_unit_id = ${unit.id}::uuid
+        AND request_key = ${requestKey}::uuid`
+    const supplied = [input.modelSelection, ...input.alternatives]
+    const index = supplied.findIndex(choice => choice.choiceId === plan.choice.choiceId && choice.model === plan.choice.model)
+    const expected = request?.choices[index]
+    if (!request || !expected || !original && (
+      index !== plan.exhausted.length || supplied.length !== request.choices.length ||
+      supplied.some((choice, i) => request.choices[i]?.model !== 'inherit' && choice.model !== request.choices[i]?.model) ||
+      expected.effort !== 'inherit' && expected.effort !== plan.checked.effort))
+      throw new Error('Workflow writer choice or quota receipt changed.')
+    branch = unit.branch
+  }
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
-  const intent: LaunchIntent = { sealedStart, transfer, grant, policy: digest(route), launchLineage: lineage,
+  const intent: LaunchIntent = { family: monitorProvider(plan.checked.driver), sealedStart, transfer, grant, policy: digest(route), launchLineage: lineage,
     instanceId: env.instanceId, environmentId,
     t3ProjectId: input.t3ProjectId, repository: route.repository, choice: plan.choice, exhausted: plan.exhausted,
     checkedAt: plan.checked.checkedAt, reason: input.selectionReason, effort: plan.checked.effort,
@@ -78,7 +108,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       title: input.title, remoteProjectId: input.t3ProjectId, requestDigest, credentialDigest: plan.credentialDigest },
     async (tx, id, machineId) => {
       if (machineId !== route.machineId || !await reserveTicketWriter(tx, { ...fence, id, source: 't3',
-        machineId, requestKey, branch, intent, transfer })) throw new Error('This ticket already has a writer. Reconcile the original session.')
+        machineId, requestKey, branch, intent, transfer, canonicalRepository, workUnitId: input.workUnitId })) throw new Error('This ticket already has a writer. Reconcile the original session.')
       if (input.coordination) {
         await readTicketSpecialistSources(tx, fence, sourceIds, true)
         await registerCoordination(tx, coordinationScope({ ...fence, id }), ctx.run.id,
@@ -105,7 +135,10 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         const replay = await snapshot()
         if (!replay) throw new Error('Missing T3 launch receipt.')
         if (replay.prior.threadId) return { sessionId: link.id, state: replay.prior.state,
-          choice: replay.original.intent.choice }
+          choice: replay.original.intent.choice, ...launchEvidence(replay.original) }
+      }
+      if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId, route.machineId, route.repository)) {
+        throw new Error('Ticket authority changed.')
       }
       const sent = await plan.client.launch({ clientRequestId: link.id,
         ...(input.coordination ? {} : { message: input.message }),
@@ -118,6 +151,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         [...options].sort((a, b) => a.id < b.id ? -1 : a.id === b.id ? 0 : 1)
       const exact = isDeepStrictEqual({ ...configured, options: ordered(configured.options) },
         { ...plan.checked.modelSelection, options: ordered(plan.checked.modelSelection.options) })
+      const firstObservation = sent.observed.executedModel === 'unknown' && sent.observed.effort === 'unknown'
+        ? null : JSON.stringify({ ...sent.observed, runId: sent.runId })
       // Capture identity even when access changed in flight. Only cleanup can use such a receipt.
       await prisma.$transaction(async tx => {
         const changed = await tx.devThreadLink.updateMany({ where: { id: link.id, threadId: null, state: { not: 'closed' } }, data: {
@@ -129,7 +164,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         } })
         if (changed.count) await tx.$executeRaw`UPDATE dev_ticket_writers SET session_id = ${sent.threadId},
           intent = intent - 'sealedStart' - 'launchLineage',
-          last_run_id = ${sent.runId}, configured = ${JSON.stringify(configured)}::jsonb WHERE id = ${link.id}::uuid`
+          last_run_id = ${sent.runId}, configured = ${JSON.stringify(configured)}::jsonb,
+          observed = ${firstObservation}::jsonb WHERE id = ${link.id}::uuid`
       })
       const saved = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
       if (saved.threadId !== sent.threadId) throw new Error('Conflicting T3 launch receipt.')
@@ -144,9 +180,10 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       }
       await interruptPausedDevThreads(prisma, route.machineId, linkedDevInterrupt(prisma, mcpSecrets.resolver, connect),
         ctx.humanAuthorityAdmission)
-      return { sessionId: link.id, state: saved.state, choice: plan.choice }
+      return { sessionId: link.id, state: saved.state, choice: plan.choice,
+        configured: { model: configured.model, options: configured.options }, observed: sent.observed }
     }
-    return { sessionId: link.id, state: link.state, choice: plan.choice }
+    return { sessionId: link.id, state: link.state, choice: plan.choice, ...launchEvidence(writer) }
   } catch (error) {
     const refused = firstDispatch && error instanceof DevT3Refusal
     await prisma.$transaction(async tx => {
@@ -160,4 +197,18 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     })
     throw error
   }
+}
+
+export function launchEvidence(writer: NonNullable<Awaited<ReturnType<typeof readWriter>>>) {
+  const raw = writer.observed && typeof writer.observed === 'object'
+    ? writer.observed as { executedModel?: unknown; effort?: unknown } : null
+  // Older rows stored the requested model as observation. The new field is
+  // the evidence marker, including when the runtime sent no observed value.
+  const observed = raw && 'executedModel' in raw ? t3RunObservation({
+    executedModel: typeof raw.executedModel === 'string' ? raw.executedModel : undefined,
+    executedEffort: typeof raw.effort === 'string' ? raw.effort : undefined,
+  }) : t3RunObservation()
+  const config = writer.configured && typeof writer.configured === 'object'
+    ? writer.configured as { model?: unknown; options?: unknown } : null
+  return { configured: config ? { model: config.model, options: config.options } : null, observed }
 }

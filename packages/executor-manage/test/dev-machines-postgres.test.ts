@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 import test from 'node:test'
 import { assertRunAdmission, executorCodingSessionOwnerKey, recordManualStartDelivery } from '@nessie/db'
 import { getExecutorAccessView } from '../src/executor-records.js'
 import { changeAgentSessionPause } from '../src/dev-agent-session.js'
 import { reserveDevThread } from '../src/dev-thread-admission.js'
 import { devRunningCount } from '../src/dev-machine-state.js'
-import { devSessionInputPaused } from '../src/dev-session-slots.js'
+import { devSessionInputPaused, reconcileDevStart, reserveDevStart } from '../src/dev-session-slots.js'
 import { readDevAgentCapacity, type DevAllowanceObservation } from '../src/dev-agent-capacity.js'
 import { encryptExecutorCommandJson } from '../src/executor-command-codec.js'
 import { setT3SessionList, readT3SessionLists } from '../src/t3-local-sessions.js'
@@ -15,7 +15,10 @@ import { setExecutorAgentAccess } from '../src/executor-direct-access.js'
 import { changeDevPause } from '../src/dev-pause.js'
 import { exchangeSessionActions, prepareSessionActions } from '../src/executor-session-actions.js'
 import { createExecutorCommand, pollExecutorCommandInTransaction } from '../src/executor-commands.js'
-import { readExecutorCommandResult } from '../src/executor-command-results.js'
+import { markExecutorCommandUnknownOutcome, readExecutorCommandResult } from '../src/executor-command-results.js'
+import { canonicalExecutorPayload, STANDALONE_T3_BRIDGE_VERSION } from '@nessie/schemas'
+import { reportExecutorHeartbeat } from '../src/executor-daemon.js'
+import { standalonePollChecks } from './dev-standalone-poll-checks.js'
 import { CODING_SESSIONS_FACTS, launchLocalApps, leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -123,11 +126,13 @@ dbTest('whole-machine agent control needs a separate same-team grant and stops o
 })
 
 async function nativeStart(world: Awaited<ReturnType<typeof seedLeaseWorld>>,
-  launch: Awaited<ReturnType<typeof launchLocalApps>>, key: string) {
+  launch: Awaited<ReturnType<typeof launchLocalApps>>, key: string, directArgs?: Record<string, unknown>) {
   const db = world.prisma
   const binding = launch.bindings.find(entry => entry.operationKey === 'mcp.call')!
-  const payload = { owner: { actorUserId: world.holderId, agentId: world.agentId }, runId: launch.run.id,
-    args: { server: CODING_SESSIONS_FACTS.serverName, tool: 'session_start', arguments: {} } }
+  const payload = directArgs
+    ? { runId: launch.run.id, args: { server: 't3-code', tool: 't3_thread_start', arguments: directArgs } }
+    : { owner: { actorUserId: world.holderId, agentId: world.agentId }, runId: launch.run.id,
+      args: { server: CODING_SESSIONS_FACTS.serverName, tool: 'session_start', arguments: {} } }
   const job = await db.queueJob.create({ data: { topic: 'executor.command', status: 'processing', payload: {},
     idempotencyKey: `lease-test:${world.executorId}:${key}` } })
   const call = await db.toolCall.create({ data: { runId: launch.run.id, agentId: world.agentId,
@@ -173,8 +178,12 @@ dbTest('a T3 receipt races native delivery for the last slot and a replay is cha
     const catalog = await db.mcpCatalogEntry.create({ data: { name: randomUUID(), label: 'Test', description: '',
       protocol: 'http', authMethod: 'oauth2', createdBy: world.holderId, defaultTransportConfig: {} } })
     try {
+      const t3ConnectHost = 'fixture-t3.example.test'
+      await db.executor.update({ where: { id: world.executorId },
+        data: { t3ConnectHost, t3ConnectObservedAt: new Date() } })
       const instance = await db.mcpServerInstance.create({ data: { organizationId, catalogEntryId: catalog.id,
-        scopeType: 'user', scopeId: world.holderId, installedBy: world.holderId } })
+        scopeType: 'user', scopeId: world.holderId, installedBy: world.holderId, lifecycleState: 'active',
+        transportConfig: { url: `https://${t3ConnectHost}/mcp` } } })
       const env = await db.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id,
         machineId: world.executorId } })
       const task = await db.task.create({ data: { organizationId, projectId: world.projectId, title: 'Mixed race' } })
@@ -267,7 +276,20 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     await db.executor.update({ where: { id: world.executorId }, data: {
       monitorCiphertext: encryptExecutorCommandJson(secret, snapshot), monitorObservedAt: now, lastSeenAt: now,
     } })
-    const rows = await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, now)
+    const teamId = world.adminContext.tenant.teamId!
+    await db.teamMember.createMany({ data: [world.adminId, world.holderId].map(userId => ({ teamId, userId })) })
+    const peek = (actor = world.adminContext, time = now) =>
+      readDevAgentCapacity(db, secret, actor, world.agentId, time, [], null, undefined, true)
+    const lease = async () => (await db.executor.findUniqueOrThrow({ where: { id: world.executorId },
+      select: { monitorRequestedUntil: true } })).monitorRequestedUntil
+    assert.deepEqual(await peek(world.holderContext), [])
+    assert.equal(await lease(), null)
+    const rule = { teamId, subject: world.adminId, section: 'dev' }
+    await db.teamSectionRule.create({ data: { ...rule, allowed: false } })
+    assert.deepEqual(await peek(), [])
+    assert.equal(await lease(), null)
+    await db.teamSectionRule.delete({ where: { teamId_subject_section: rule } })
+    const rows = await peek()
     assert.equal(rows[0]?.load?.cpu, 23)
     assert.equal(rows[0]?.sessions.limit, 4)
     assert.equal(rows[0]?.allowances[0]?.remainingPercent, 81)
@@ -276,7 +298,7 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     const observe = async (ownerId = world.adminId) => {
       const readings: DevAllowanceObservation[] = []
       await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, now, [world.executorId], null,
-        [{ machineId: world.executorId, ownerId, observe: reading => readings.push(reading) }])
+        [{ machineId: world.executorId, ownerId, observe: reading => readings.push(reading) }], true)
       return readings
     }
     assert.equal((await observe())[0]?.shared, 'unknown')
@@ -292,7 +314,7 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, now, [world.executorId], null, [
       { machineId: world.executorId, ownerId: world.holderId, observe: reading => differentOwner.push(reading) },
       { machineId: world.executorId, ownerId: world.adminId, observe: reading => pairingOwner.push(reading) },
-    ])
+    ], true)
     assert.deepEqual(differentOwner, [])
     assert.equal(pairingOwner[0]?.remainingPercent, 10)
     const observations = await observe()
@@ -308,10 +330,113 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     const incomplete = await observe()
     assert.equal(incomplete[0]?.subscriptionsIncomplete, true)
     assert.equal(incomplete[1]?.remainingPercent, null)
-    const [stale] = await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, new Date(+now + 30_001))
+    const [stale] = await peek(world.adminContext, new Date(+now + 30_001))
     assert.equal(stale?.load, null)
     assert.deepEqual(stale?.allowances, [])
     await db.agent.update({ where: { id: world.agentId }, data: { toolPolicy: {} } })
     assert.deepEqual(await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, now), [])
   } finally { await world.cleanup(); await db.$disconnect() }
 })
+
+dbTest('direct T3 starts reserve one host slot, reconcile by identity and refuse stale load or owner pause', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'private', pairingOwner: 'holder', codingSessions: true })
+  const now = new Date()
+  try {
+    const launch = await launchLocalApps(world)
+    const first = await nativeStart(world, launch, 'direct-one')
+    const second = await nativeStart(world, launch, 'direct-two')
+    const { executorId } = world
+    const binding = { executorId, ticketWorkId: null, operationKey: 'mcp.call', capabilityRevision: { descriptor: {} } }
+    const { teamId } = world.holderContext.tenant
+    const authority = { teamId, projectId: world.projectId, host: 'forge.example', repository: 'team/app', baseRef: 'origin/main' }
+    const request = (requestKey: string) => ({ standaloneT3Authority: authority,
+      args: { server: 't3-code', tool: 't3_thread_start', arguments: { project: 'local', message: 'Test', requestKey } } })
+    const reserve = (id = first, owner = world.holderId, requestKey = id) =>
+      db.$transaction(tx => reserveDevStart(tx, secret, binding, id, request(requestKey), now, owner))
+    const keys = generateKeyPairSync('ed25519')
+    await db.executor.update({ where: { id: executorId }, data: {
+      machinePublicKey: keys.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'), activeConnectionEpoch: 1,
+    } })
+    const base = { os: 'windows' as const, processor: 'fixture', gpu: null, history: [], memoryUsedBytes: 8,
+      memoryTotalBytes: 100, diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 45,
+      processes: [], subscriptions: [] }
+    const snapshot = (cpu: number, git: 'available' | 'missing', captured = now, activeT3Sessions = 0) =>
+      db.executor.update({ where: { id: executorId }, data: { lastSeenAt: now, localMcpObservedAt: now,
+        localMcp: [{ server: 't3-code', available: true, observedAt: now.toISOString(),
+          serverVersion: STANDALONE_T3_BRIDGE_VERSION }],
+        monitorCiphertext: encryptExecutorCommandJson(secret, { ...base, capturedAt: captured.toISOString(), cpu }),
+        devMonitorCiphertext: encryptExecutorCommandJson(secret, { capturedAt: captured.toISOString(),
+          activeT3Sessions, activeT3ThreadIds: activeT3Sessions ? ['local'] : [], toolchain: { git } }) } })
+    assert.equal(await reserve(), 't3_capacity_unknown')
+    await snapshot(7, 'available', new Date(+now - 31_000))
+    assert.equal(await reserve(), 't3_capacity_unknown')
+    await snapshot(94, 'available')
+    assert.equal(await reserve(), 't3_machine_busy')
+    await snapshot(8, 'available', now, 1)
+    assert.equal(await reserve(), 'slots_full')
+    await snapshot(8, 'available')
+    assert.equal(await reserve(first, world.adminId), 'no_access')
+    await db.executor.update({ where: { id: executorId }, data: { ownerPausedAt: now } })
+    assert.equal(await reserve(), 'owner_paused')
+    await db.executor.update({ where: { id: executorId }, data: { ownerPausedAt: null } })
+    const replies = await Promise.all([reserve(), reserve(second)])
+    assert.deepEqual(replies.map(String).sort(), ['null', 'slots_full'])
+    const accepted = replies[0] === null ? first : second
+    assert.equal(await reserve(accepted), null, 'the same command consumes only one slot')
+    await db.$transaction(tx => reconcileDevStart(tx, executorId, accepted, { success: false, isError: true,
+      content: [{ type: 'text', text: '{"code":"invalid_model_option","message":"Not advertised"}' }] }))
+    assert.equal(await db.devSessionSlot.count({ where: { executorId } }), 0)
+    assert.equal(await reserve(first), null)
+    assert.equal(await reserve(second, world.holderId, first), null)
+    assert.equal((await db.devSessionSlot.findUniqueOrThrow({ where: { commandId: second } })).sessionId, 't3-retry')
+    assert.equal(await devRunningCount(db, executorId), 1)
+    await db.$transaction(tx => reconcileDevStart(tx, executorId, second,
+      { content: [{ type: 'text', text: '{"threadId":"local"}' }] }))
+    const observed = { activeT3ThreadIds: ['local', 'distinct'], activeT3Sessions: 2,
+      memoryFreeBytes: 92, toolchain: { git: 'available' as const } }
+    assert.equal(await devRunningCount(db, executorId, undefined, undefined, observed), 2)
+    await db.executor.update({ where: { id: executorId }, data: { monitorRequestedUntil: null } })
+    const observedAt = now.toISOString()
+    const payload = { executorId, connectionEpoch: '1', observedAt, monitor: { ...base, capturedAt: observedAt,
+      cpu: 8, dev: { capturedAt: observedAt, toolchain: observed.toolchain,
+        activeT3Sessions: observed.activeT3Sessions, activeT3ThreadIds: observed.activeT3ThreadIds } } }
+    const beat = (report: { executorId: string; connectionEpoch: string; observedAt: string }) =>
+      reportExecutorHeartbeat(db, { ...report, signature: sign(null, Buffer.from(
+        canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', report)), keys.privateKey).toString('base64url') },
+      new Date(report.observedAt), secret)
+    await beat(payload)
+    assert.equal(await db.devSessionSlot.count({ where: { executorId } }), 0, 'signed identity retires the slot without a lease')
+    const anotherHost = await db.executor.create({ data: { organizationId: world.organizationId,
+      pairingOwnerUserId: world.holderId, pairingTeamId: teamId, scopeKind: 'private', status: 'online', label: 'Second' } })
+    try {
+      const otherBinding = { ...binding, executorId: anotherHost.id }
+      const refusal = await db.$transaction(tx =>
+        reserveDevStart(tx, secret, otherBinding, randomUUID(), request(first), now, world.holderId))
+      assert.equal(refusal, 't3_launch_wrong_computer')
+    } finally { await db.executor.delete({ where: { id: anotherHost.id } }) }
+    assert.equal(await reserve(second), 't3_capacity_unknown', 'retirement does not make a previous sample current')
+    await snapshot(8, 'available')
+    assert.equal(await reserve(second), null)
+    await db.$transaction(tx => reconcileDevStart(tx, executorId, second,
+      { code: 'EXECUTOR_MCP_UNAVAILABLE', success: false, startPhase: 'refused_before_spawn' }))
+    assert.equal(await db.devSessionSlot.count({ where: { executorId } }), 0,
+      'a definite daemon refusal releases its slot')
+    const undelivered = await nativeStart(world, launch, 'timeout-before-start')
+    assert.equal(await reserve(undelivered), null)
+    await db.executorCommand.update({ where: { id: undelivered }, data: { payloadExpiresAt: now } })
+    await beat({ executorId, connectionEpoch: '1', observedAt: new Date(+now + 1).toISOString() })
+    assert.equal((await db.executorCommand.findUniqueOrThrow({ where: { id: undelivered } })).state, 'unknown_outcome')
+    assert.equal(await devRunningCount(db, executorId), 0)
+    assert.equal(await db.devT3LaunchRoute.count({ where: { commandId: undelivered } }), 0)
+    const started = await nativeStart(world, launch, 'timeout-after-start')
+    assert.equal(await reserve(started), null)
+    await db.executorCommand.update({ where: { id: started },
+      data: { state: 'started', startedAt: now, payloadExpiresAt: now } })
+    await beat({ executorId, connectionEpoch: '1', observedAt: new Date(+now + 2).toISOString() })
+    await markExecutorCommandUnknownOutcome(db, started)
+    assert.equal(await devRunningCount(db, executorId), 1, 'a possibly launched command still consumes a slot')
+  } finally { await world.cleanup(); await db.$disconnect() }
+})
+
+standalonePollChecks(dbTest, nativeStart, secret)

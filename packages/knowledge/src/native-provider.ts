@@ -1,7 +1,11 @@
+import { invalidateKnowledgePublication } from './publication-review.js'
+import { restoreVersion } from './native-version-restore.js'
+import { currentVersionOrder } from './version-order.js'
 import { notifyDocumentChange } from './version-events.js'
 import { releasedPublishedPage } from './project-body-projection.js'
 import { createHash } from 'node:crypto'
 import { createPageInTransaction } from './native-page-create.js'
+import type { MarkdownProjection } from './markdown-projection.js'
 import { lockKnowledgeTreeMoves, nextKnowledgeSiblingPosition } from './native-tree-lock.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError, KnowledgePublicationConflictError } from './errors.js'
@@ -18,7 +22,6 @@ import {
   fetchPage,
   getMutablePage,
   indexVersionChunks,
-  restoreVersion,
   updatePage,
   updatePageInTransaction,
   type NativeKnowledgeProviderOptions,
@@ -225,21 +228,25 @@ const publishPage = async (
     }
     const latest = await tx.knowledgePageVersion.findFirst({
       where: { pageId: input.pageId },
-      orderBy: { versionNumber: 'desc' },
+      orderBy: currentVersionOrder,
     })
     if (!latest) return null
-    if (input.expectedVersionId !== undefined && latest.id !== input.expectedVersionId) {
+    if ((input.expectedVersionId !== undefined && latest.id !== input.expectedVersionId)
+      || (input.expectedDraftRevision !== undefined && (latest.draftRevision ?? 0) !== input.expectedDraftRevision)
+      || (input.expectedVersionId !== undefined && input.expectedRevision === undefined
+        && input.expectedDraftRevision === undefined && (latest.draftRevision ?? 0) > 0
+        && latest.id !== page.publishedVersionId)) {
       const { publishedVersionId } = page
       let publication: KnowledgePublicationConflictError['publication'] = 'not_current'
       if (publishedVersionId === input.expectedVersionId) {
         publication = 'current'
-      } else if (publishedVersionId) {
+      } else if (publishedVersionId && input.expectedVersionId !== undefined) {
         // A draft can be newer than both versions. Compare only the saved
         // version and the current publication while the page is locked.
         const pair = await tx.knowledgePageVersion.findMany({
           where: { pageId: page.id, id: { in: [input.expectedVersionId, publishedVersionId] } },
           select: { id: true },
-          orderBy: { versionNumber: 'desc' },
+          orderBy: currentVersionOrder,
         })
         if (pair.length === 2 && pair[0]?.id === publishedVersionId) publication = 'newer'
       }
@@ -270,6 +277,7 @@ const publishPage = async (
     }
     // Re-publishing the published version changes nothing a reader sees.
     if (!wasAlreadyPublished) {
+      await invalidateKnowledgePublication(tx, page)
       await recordKnowledgeChange(tx, {
         organizationId: input.organizationId, spaceId: page.spaceId, kind: 'page_published', pageId: page.id,
         versionId: latest.id, revision: page.revision + 1, parentPageId: page.parentPageId, title: page.title,
@@ -280,7 +288,8 @@ const publishPage = async (
   })
 
 export type NativeKnowledgeProvider = KnowledgeProvider & {
-  createPageInTransaction: (tx: Prisma.TransactionClient, input: CreatePageInput) => Promise<KnowledgePageRecord>
+  createPageInTransaction: (tx: Prisma.TransactionClient, input: CreatePageInput,
+    preparedMarkdown?: MarkdownProjection | null) => Promise<KnowledgePageRecord>
   getPageInTransaction: (tx: Prisma.TransactionClient, organizationId: string,
     pageId: string) => Promise<KnowledgePageRecord | null>
   listVersionsInTransaction: (tx: Prisma.TransactionClient, organizationId: string,
@@ -301,8 +310,9 @@ const listVersions = async (
 ) => {
   if (versionId !== undefined && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/iu.test(versionId)) return []
   const versions = await client.knowledgePageVersion.findMany({
-    where: { pageId, ...(versionId === undefined ? {} : { id: versionId }), page: { organizationId, deletedAt: null } },
-    orderBy: { versionNumber: 'desc' },
+    where: { pageId, ...(versionId === undefined ? { supersededDraft: false } : { id: versionId }),
+      page: { organizationId, deletedAt: null } },
+    orderBy: currentVersionOrder,
     include: versionInclude,
   })
   return versions
@@ -323,7 +333,8 @@ export const createNativeKnowledgeProvider = (
     archivePage(prisma, organizationId, pageId, archiveOptions),
   archiveSpace: (organizationId, spaceId, spaceOptions) => archiveSpace(prisma, organizationId, spaceId, spaceOptions),
   createPage: (input) => createPage(prisma, options, input),
-  createPageInTransaction: (tx, input) => createPageInTransaction(tx, options, input),
+  createPageInTransaction: (tx, input, preparedMarkdown) =>
+    createPageInTransaction(tx, options, input, preparedMarkdown),
   createSpace: (input) => createSpace(prisma, input),
   getPage: fetchPage.bind(null, prisma),
   getPageInTransaction: fetchPage,

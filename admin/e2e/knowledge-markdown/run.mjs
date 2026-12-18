@@ -37,6 +37,7 @@ const main = async () => {
     browser = await launchBrowser()
     const openPage = async () => {
       const page = await browser.newPage()
+      page.setDefaultNavigationTimeout(120_000)
       await page.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
       return page
     }
@@ -52,7 +53,6 @@ const main = async () => {
     }
     assert.ok(node, 'upload creates a file node')
     console.log('knowledge-markdown e2e: upload created node')
-    const baseVersion = node.latestVersion.id
     const fileRoute = `${adminUrl}/knowledge-base/spaces/${space.id}?pageId=${node.id}`
     const openMarkdownEditor = async (editorPage) => {
       await editorPage.goto(fileRoute, { waitUntil: 'domcontentloaded' })
@@ -75,19 +75,20 @@ const main = async () => {
     assert.equal(await page.getByRole('button', { name: 'Save new version' }).count(), 0)
     const source = page.getByRole('textbox', { name: 'Markdown source' })
     await source.fill('# Canonical\n\nchang')
-    await latestAfter((current) => current.latestVersion.sourceContentHash === hashOf('# Canonical\n\nchang'),
-      'a pause in typing autosaves')
+    const first = await latestAfter((current) =>
+      current.latestVersion.sourceContentHash === hashOf('# Canonical\n\nchang'), 'a pause in typing autosaves')
     await source.fill('# Canonical\n\nchanged')
     await source.blur()
     let saved = await latestAfter((current) => current.latestVersion.sourceContentHash
       === hashOf('# Canonical\n\nchanged'), 'leaving the field autosaves')
     const versions = await call(`/api/v1/knowledge/pages/${node.id}/versions`)
-    assert.deepEqual(versions.map((version) => version.versionNumber).sort(), [1, 2],
-      'one sitting\'s autosaves are one version, not one per save')
+    assert.deepEqual([...new Set(versions.map((version) => version.versionNumber))], [1])
+    assert.equal(saved.latestVersion.id, first.latestVersion.id)
+    assert.equal(saved.latestVersion.draftRevision, first.latestVersion.draftRevision + 1)
     await page.getByRole('button', { name: 'Done', exact: true }).click()
     await page.getByText('changed').waitFor()
     saved = await call(`/api/v1/knowledge/pages/${node.id}`)
-    assert.notEqual(saved.latestVersion.id, baseVersion, 'editor save creates a new version')
+    assert.equal(saved.latestVersion.id, first.latestVersion.id, 'closing the editor keeps the same draft')
     const bytes = await (await fetch(`${apiUrl}/api/v1/knowledge/pages/${node.id}/versions/${saved.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
     assert.equal(bytes, '# Canonical\n\nchanged')
     assert.equal(saved.latestVersion.body, '<h1>Canonical</h1>\n<p>changed</p>\n')
@@ -131,6 +132,24 @@ const main = async () => {
     )
     await mkdir(screenshots, { recursive: true })
     await staleEditor.screenshot({ path: screenshot, fullPage: true })
+
+    await page.goto(`${adminUrl}/knowledge-base/spaces/${space.id}`, { waitUntil: 'domcontentloaded' })
+    await page.locator('[data-finder-tree-row], [data-finder-row]')
+      .filter({ hasText: 'renamed-without-extension' }).filter({ visible: true }).first().click({ button: 'right' })
+    await page.getByRole('menuitem', { name: 'Publish', exact: true }).click()
+    const published = await latestAfter((current) => current.publishedVersionId === afterConflict.latestVersion.id,
+      'the Finder publishes the reviewed draft')
+    assert.equal(published.publishedVersion.versionNumber, 1)
+
+    await openMarkdownEditor(page)
+    await page.getByRole('textbox', { name: 'Markdown source' }).fill('# Canonical\n\nafter publishing')
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    const next = await latestAfter((current) =>
+      current.latestVersion.sourceContentHash === hashOf('# Canonical\n\nafter publishing'), 'a new draft saves')
+    assert.equal(next.latestVersion.versionNumber, 2)
+    assert.equal(next.publishedVersionId, published.publishedVersion.id)
+    assert.equal(next.publishedVersion.sourceContentHash, afterConflict.latestVersion.sourceContentHash)
+    console.log('knowledge-markdown e2e: Finder published v1 and the next edit opened v2')
     console.log('knowledge-markdown e2e: passed')
   } finally {
     await browser?.close()

@@ -14,6 +14,7 @@ import {
   MAX_LIFECYCLE_STAGES,
   type CustomerProvider,
   type CustomerRecord,
+  type CustomerRecordSource,
 } from './comms-customer-provider.js'
 import { normaliseCrmEmails, normaliseCrmPhones } from './comms-crm-normalise.js'
 
@@ -157,7 +158,7 @@ const SOURCE_ATTRIBUTE = 'source'
  * `source` with that option active; nothing otherwise. A tenant that renamed,
  * archived or never had it gets a person without one rather than a refusal.
  */
-const sourceData = (shapes: Map<string, AttributeShape>, choice: 'inbound' | undefined): JsonObject => {
+const sourceData = (shapes: Map<string, AttributeShape>, choice: CustomerRecordSource | undefined): JsonObject => {
   const shape = shapes.get(SOURCE_ATTRIBUTE)
   if (!choice || !shape || (shape.type !== 'select' && shape.type !== 'status')
     || !shape.options.includes(choice)) return {}

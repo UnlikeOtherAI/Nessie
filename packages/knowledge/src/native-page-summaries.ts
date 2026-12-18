@@ -1,3 +1,4 @@
+import { currentVersionOrder } from './version-order.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { DisclosureViewer } from '@nessie/runtime'
 import { activePublicLinkCount, mapPage, mapVersion } from './native-mappers.js'
@@ -22,7 +23,7 @@ export type ListPageSummariesInput = {
 // No version body, bodyRef, change comment, or historical scalar text crosses
 // the query boundary. Every historical basis/source relation is still read.
 const listingVersionSelect = {
-  id: true, pageId: true, versionNumber: true, attachmentId: true,
+  id: true, pageId: true, versionNumber: true, draftRevision: true, attachmentId: true,
   sourceContentHash: true, trust: true, origin: true, authorType: true,
   authorId: true, createdAt: true,
   basisScopes: { select: { scopeId: true, scopeType: true } },
@@ -33,7 +34,7 @@ const summaryInclude = {
   _count: { select: activePublicLinkCount },
   labels: { orderBy: { normalizedName: 'asc' as const } },
   publishedVersion: { select: listingVersionSelect },
-  versions: { orderBy: { versionNumber: 'desc' as const }, take: 1, select: listingVersionSelect },
+  versions: { orderBy: currentVersionOrder, take: 1, select: listingVersionSelect },
 } satisfies Prisma.KnowledgePageInclude
 
 const stripVersionContent = (version: KnowledgePageVersionRecord | null): KnowledgePageVersionRecord | null =>

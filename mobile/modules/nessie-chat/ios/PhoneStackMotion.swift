@@ -120,10 +120,13 @@ extension PhoneStackHost {
       let anywhere: UIGestureRecognizer? = navigation.interactiveContentPopGestureRecognizer
       anywhere?.isEnabled = !(top is WebScreenController) && !overlayOpen
     }
-    let kind = route == nil ? "none" : top is HomeScreenController ? "home" : top is MenuScreenController ? "menu"
+    let cachedHome = (top as? HomeScreenController)?.isCachedOnly == true
+      || pad?.homeController?.isCachedOnly == true
+    let barVisible = route != nil || cachedHome
+    let kind = !barVisible ? "none" : top is HomeScreenController ? "home" : top is MenuScreenController ? "menu"
       : (top is ChatScreenController || top is InboxScreenController || top is PadInboxPlaceholderController) ? "chat" : "web"
     let state = "{\"kind\":\"" + kind + "\",\"depth\":" + String(max(0, screens.count - 1))
-      + ",\"bar\":" + (route == nil ? "false" : "true") + "}"
+      + ",\"bar\":" + (barVisible ? "true" : "false") + "}"
     if state != reported {
       reported = state
       send("stack", "state", state, nil)

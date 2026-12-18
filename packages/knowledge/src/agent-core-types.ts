@@ -5,7 +5,6 @@ import type {
   KnowledgePageVersionBasisScope,
   KnowledgePageVersionDisclosureSource,
 } from './types.js'
-import type { VersionIntent } from './version-collapse.js'
 
 export type AgentCoreMigrationDraft = {
   attachmentId: string
@@ -56,15 +55,8 @@ export type AgentCoreDocumentUpdateInput = {
   organizationId: string
   projectId: string
   spaceId: string
-  /**
-   * A person editing the agent page (`version-collapse.ts`): inside the quiet
-   * window their save replaces the published version they wrote last instead
-   * of following it. Absent for every other writer, which appends.
-   */
-  versionIntent?: VersionIntent
 }
 
 export type AgentCoreDocumentUpdateResult =
-  /** `releasedAttachmentIds`: replaced versions' bytes, deleted by the caller after commit. */
-  | { kind: 'updated'; pageIds: string[]; releasedAttachmentIds?: string[] }
+  | { kind: 'updated'; pageIds: string[] }
   | { kind: 'stale' }

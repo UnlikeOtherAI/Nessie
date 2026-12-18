@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after, before, describe, it } from 'node:test'
-import { DevWorkDetailSchema, DevWorkListSchema, TicketActivityPageSchema } from '@nessie/schemas'
+import { DEV_T3_CATALOG_ID, DevWorkDetailSchema, DevWorkListSchema, TicketActivityPageSchema } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
+import { registerDevEnvironmentRoutes } from '../src/routes/dev-environments.js'
 import { registerDevMachineRoutes } from '../src/routes/dev-machines.js'
 import { registerTriggerReadRoutes } from '../src/routes/trigger-reads.js'
 import { registerTicketHistoryRoutes } from '../src/routes/ticket-history.js'
@@ -16,6 +17,7 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
   const organizationId = randomUUID(), userId = randomUUID(), projectId = randomUUID(), teamId = randomUUID()
   const taskId = randomUUID(), sessionId = randomUUID()
   let origin: string
+  let selectedTeamId = teamId
   let accessibleProjectIds: string[] = [projectId]
   before(async () => {
     await prisma.user.create({ data: { id: userId, email: userId + '@example.test', displayName: 'Dev reader' } })
@@ -37,11 +39,11 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       VALUES (${sessionId}::uuid, ${taskId}::uuid, ${randomUUID()}::uuid, ${randomUUID()}::uuid,
         ${projectId}::uuid, ${teamId}::uuid, ${organizationId}::uuid, 1, 3, 't3', ${randomUUID()}::uuid, 'thread',
         '{"repository":{"repository":"demo/app","base":"main"},"effort":"high","provider":"private-instance"}',
-        'nessie/lib', '{"model":"selected"}', '{"model":"actual"}', '/private/local-directory')`
+        'nessie/lib', '{"model":"selected"}', '{"executedModel":"actual"}', '/private/local-directory')`
     const authority = createLocalHumanAuthorityFixture(prisma)
     const getActor = authority.install(app, () => ({
       actor: { actorType: 'user', actorId: userId, roles: ['member'] }, actionContext: { requestId: randomUUID() },
-      tenant: { organizationId, teamId },
+      tenant: { organizationId, teamId: selectedTeamId },
     } as never))
     const deps = { prisma, encryptionKeyRing: 'test', requireActorContext: getActor, requireUserActor: () => true,
       personDisplays: authority.personDisplays, taskVisibilityFor: async () => ({
@@ -51,6 +53,7 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     registerTriggerReadRoutes(app, deps)
     registerTicketHistoryRoutes(app, deps)
     registerDevMachineRoutes(app, deps)
+    registerDevEnvironmentRoutes(app, deps)
     origin = await app.listen({ host: '127.0.0.1', port: 0 })
   })
   after(async () => {
@@ -59,6 +62,75 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       await prisma.organization.deleteMany({ where: { id: organizationId } })
       await prisma.user.deleteMany({ where: { id: userId } })
     } finally { await prisma.$disconnect() }
+  })
+  it('rechecks the selected team Dev section before listing registrations', async () => {
+    const url = '/api/v1/executors/dev/environments'
+    const scope = { teamId, subject: userId, section: 'dev' }
+    assert.equal((await app.inject({ method: 'GET', url })).statusCode, 200)
+    await prisma.teamSectionRule.create({ data: { ...scope, allowed: false } })
+    try {
+      const response = await app.inject({ method: 'GET', url })
+      assert.equal(response.statusCode, 403)
+      assert.match(response.body, /Ask a team administrator for access to Dev/)
+    } finally {
+      await prisma.teamSectionRule.delete({ where: { teamId_subject_section: scope } })
+    }
+    const member = { teamId, userId }
+    await prisma.teamMember.delete({ where: { teamId_userId: member } })
+    try {
+      const response = await app.inject({ method: 'GET', url })
+      assert.equal(response.statusCode, 403)
+      assert.match(response.body, /Membership in the selected team is required/)
+    } finally {
+      await prisma.teamMember.create({ data: member })
+    }
+  })
+  it('registers the same owned connection in two teams and verifies the Computer before binding', async () => {
+    const url = '/api/v1/executors/dev/environments'
+    const other = await prisma.team.create({ data: { projectId, name: 'Second team' } })
+    await prisma.teamMember.create({ data: { teamId: other.id, userId } })
+    const catalog = await prisma.mcpCatalogEntry.createMany({ skipDuplicates: true, data: { id: DEV_T3_CATALOG_ID,
+      name: 'nessie-t3-code', label: 'T3 Code', description: 'Fixture', protocol: 'http', authMethod: 'oauth2',
+      createdBy: userId, defaultTransportConfig: {} } })
+    const now = new Date()
+    const host = 'fixture-t3.example.test'
+    const settings = { organizationId, pairingOwnerUserId: userId, pairingTeamId: teamId, scopeKind: 'private' as const,
+      status: 'online' as const, lastSeenAt: now, t3ConnectObservedAt: now, label: 'Fixture',
+      privateAssignments: { create: { principalKind: 'user' as const, userId, role: 'admin' as const } } }
+    const matching = await prisma.executor.create({ data: { ...settings, t3ConnectHost: host } })
+    const wrong = await prisma.executor.create({ data: { ...settings, t3ConnectHost: 'wrong-t3.example.test' } })
+    const instance = await prisma.mcpServerInstance.create({ data: { organizationId, catalogEntryId: DEV_T3_CATALOG_ID,
+      scopeType: 'user', scopeId: userId, installedBy: userId, accountLabel: randomUUID(),
+      transportConfig: { transport: 'http', url: 'https://' + host + '/mcp' }, lifecycleState: 'active' } })
+    const register = (machineId: string | null) => app.inject({ method: 'POST', url, payload: { instanceId: instance.id, machineId } })
+    try {
+      assert.equal((await register(wrong.id)).json().error.code, 'HOST_NOT_VERIFIED')
+      const first = await register(matching.id)
+      assert.equal(first.statusCode, 200, first.body)
+      assert.equal(first.json().data.machineId, matching.id)
+      const firstId = first.json().data.id
+      const patch = () => app.inject({ method: 'PATCH', url: url + '/' + firstId, payload: { machineId: wrong.id } })
+      assert.equal((await patch()).json().error.code, 'HOST_NOT_VERIFIED')
+      await prisma.executor.update({ where: { id: matching.id },
+        data: { t3ConnectObservedAt: new Date(+now - 600_000) } })
+      assert.equal((await app.inject({ method: 'GET', url })).json().data.environments[0].machineId, null)
+      selectedTeamId = other.id
+      const listing = (await app.inject({ method: 'GET', url })).json().data
+      assert.deepEqual(listing.environments, [])
+      assert.deepEqual(listing.unregistered.map((row: { instanceId: string }) => row.instanceId), [instance.id])
+      const second = await register(null)
+      assert.equal(second.statusCode, 200, second.body)
+      assert.notEqual(second.json().data.id, firstId)
+      assert.equal((await patch()).statusCode, 404)
+      assert.equal((await register(null)).statusCode, 409)
+    } finally {
+      selectedTeamId = teamId
+      await prisma.devEnvironment.deleteMany({ where: { instanceId: instance.id } })
+      await prisma.mcpServerInstance.delete({ where: { id: instance.id } })
+      await prisma.executor.deleteMany({ where: { id: { in: [matching.id, wrong.id] } } })
+      if (catalog.count) await prisma.mcpCatalogEntry.delete({ where: { id: DEV_T3_CATALOG_ID } })
+      await prisma.team.delete({ where: { id: other.id } })
+    }
   })
   it('shows the persisted ticket, detail and timeline after disconnect', async () => {
     const list = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/work?limit=1' })
@@ -127,15 +199,18 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     }
   })
   it('serves a machine pause and the subsequent admission refusal through the ticket HTTP endpoint', async () => {
+    const now = new Date()
+    const t3ConnectHost = 'ticket-computer.example.test'
     const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
-      pairingOwnerUserId: userId,
-      label: 'Test host', scopeKind: 'private', devPausedAt: new Date(), status: 'online' } })
+      pairingOwnerUserId: userId, lastSeenAt: now, t3ConnectHost, t3ConnectObservedAt: now,
+      label: 'Test host', scopeKind: 'private', devPausedAt: now, status: 'online' } })
     const link = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
     const catalog = await prisma.mcpCatalogEntry.create({ data: { name: randomUUID(), label: 'T3 fixture', description: '',
       protocol: 'http', authMethod: 'oauth2', createdBy: userId, defaultTransportConfig: {} } })
     try {
       const instance = await prisma.mcpServerInstance.create({ data: { organizationId, catalogEntryId: catalog.id,
-        scopeType: 'user', scopeId: userId, installedBy: userId } })
+        scopeType: 'user', scopeId: userId, installedBy: userId, lifecycleState: 'active',
+        transportConfig: { transport: 'http', url: `https://${t3ConnectHost}/mcp` } } })
       await prisma.devEnvironment.update({ where: { id: link.environmentId }, data: { instanceId: instance.id,
         machineId: machine.id } })
       const read = async () => {
@@ -145,7 +220,7 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       }
       const inventory = await fetch(origin + '/api/v1/executors/dev/machines')
       assert.equal(inventory.status, 200)
-      const [host] = (await inventory.json()).data.machines
+      const host = (await inventory.json()).data.machines.find((item: { id: string }) => item.id === machine.id)
       assert.equal(host.sessions.running, 1)
       assert.equal(host.work[0].source, 't3')
       assert.equal(host.work[0].ticket.taskId, taskId)

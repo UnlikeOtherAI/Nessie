@@ -1,4 +1,9 @@
-import { CommsConversationDetailSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import {
+  CommsConversationDetailSchema,
+  NessieSupportProvenanceSchema,
+  type AuthorizedActionContext,
+  type NessieSupportReporter,
+} from '@nessie/schemas'
 import { commsReplyLimit, commsReplyWindow, latestOutboxReplyAnchor } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 
@@ -17,6 +22,22 @@ import { loadCommsLatestMessages } from './message-preview.js'
 import { loadCommsMessagePage } from './message-page.js'
 import type { CommsStagesReader } from './overview-lifecycle.js'
 import { conversationTranslationState } from './translation.js'
+
+/** The Nessie Support reporters behind these streams: who, from which team and company, and with what. */
+const loadNessieSupportReporters = async (
+  prisma: PrismaClient,
+  streamIds: string[],
+): Promise<Map<string, NessieSupportReporter>> => {
+  if (streamIds.length === 0) return new Map()
+  const links = await prisma.commsNessieSupportLink.findMany({
+    where: { streamId: { in: streamIds } },
+    select: { streamId: true, name: true, email: true, teamName: true, organizationName: true, provenance: true },
+  })
+  return new Map(links.map((link) => [link.streamId, {
+    name: link.name, email: link.email, teamName: link.teamName, organizationName: link.organizationName,
+    provenance: NessieSupportProvenanceSchema.safeParse(link.provenance).data ?? null,
+  }]))
+}
 
 /** Build the reader from an admitted conversation without writing its read marker. */
 export const loadCommsConversationDetail = async ({
@@ -71,6 +92,8 @@ export const loadCommsConversationDetail = async ({
     }) : []),
   ])
   const anchorByStream = new Map(anchors)
+  const reporters = await loadNessieSupportReporters(prisma,
+    conversation.streams.flatMap(({ stream }) => stream.endpoint.provider === 'nessie' ? [stream.id] : []))
   const lastInboundAt = new Map(lastInbound.map((row) => [row.streamId, row._max.occurredAt]))
   const latestDeliveries = await loadCommsLatestDeliveries(prisma, latestMessages)
   const now = new Date()
@@ -128,6 +151,7 @@ export const loadCommsConversationDetail = async ({
           now,
         }),
         replyLimit: commsReplyLimit(stream.endpoint.provider),
+        nessieSupport: reporters.get(stream.id) ?? null,
       })),
       contact,
     },

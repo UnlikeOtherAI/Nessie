@@ -1,3 +1,4 @@
+import type { z } from 'zod'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { WorkbookProgressLinkSchema } from '@nessie/schemas'
 import {
@@ -6,16 +7,18 @@ import {
 } from '@nessie/knowledge'
 import { createKnowledgeAccess, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 
-type Link = { sourceVersionId: string; sheet: string; progressPageId: string }
+type Link = z.infer<typeof WorkbookProgressLinkSchema>
+type SourceRevision = { id: string; draftRevision?: number }
 
 export const createWorkbookProgressAccess = (deps: KnowledgeRouteDeps) => {
   const access = createKnowledgeAccess(deps)
   const locate = async (
-    actor: AuthorizedActionContext, source: KnowledgePageRecord, sourceVersionId: string, sheet: string,
+    actor: AuthorizedActionContext, source: KnowledgePageRecord, version: SourceRevision, sheet: string,
     override?: Link, versionId?: string,
   ) => {
     const parsed = WorkbookProgressLinkSchema.safeParse(override ?? source.metadata?.workbookProgress)
-    if (!parsed.success || parsed.data.sourceVersionId !== sourceVersionId || parsed.data.sheet !== sheet) return null
+    if (!parsed.success || parsed.data.sourceVersionId !== version.id || parsed.data.sheet !== sheet
+      || parsed.data.sourceDraftRevision !== (version.draftRevision ?? 0)) return null
     const link = parsed.data
     const page = await access.provider.getPage(actor.tenant.organizationId, link.progressPageId)
     if (!page || page.kind !== 'spreadsheet' || !page.latestVersion?.attachmentId) {
@@ -43,10 +46,10 @@ export const createWorkbookProgressAccess = (deps: KnowledgeRouteDeps) => {
         versionId: chosenVersionId, title: page.title } }
   }
   const resolve = async (
-    actor: AuthorizedActionContext, page: KnowledgePageRecord, versionId: string, sheet: string,
+    actor: AuthorizedActionContext, page: KnowledgePageRecord, version: SourceRevision, sheet: string,
     range?: { first: number; last: number }, override?: Link,
   ) => {
-    const current = await locate(actor, page, versionId, sheet, override)
+    const current = await locate(actor, page, version, sheet, override)
     if (!current) return null
     const opened = await deps.fileService.openStream(current.attachmentId, actor.tenant.organizationId)
     if (!opened) throw new TaskSetSourceError('source_unavailable', 'The progress spreadsheet bytes are unavailable.')

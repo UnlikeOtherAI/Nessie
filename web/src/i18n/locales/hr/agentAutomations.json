@@ -179,5 +179,9 @@
       "Spremanje dosjea u ovom tijeku preskače automatsko stavljanje AI ugrađivanja u red. Cjelovit dosje ostaje dostupan putem poveznica na dokumente zadatka i CRM-a te izravnim čitanjima. Tekstualni dijelovi i determinističke poveznice dokumenata i dalje se spremaju; semantičko pretraživanje i automatsko prisjećanje koja zahtijevaju izostavljena ugrađivanja nisu zajamčeni. Riječ je o ograničenju ove radnje, a ne o trajnoj zabrani zasebno odobrenog indeksiranja.",
       "Generativni rad koristi istraživačev dopušteni lokalni put bez rezervnog oblaka. Ugrađivanja i indeksiranje na razini implementacije zasebna su granica obrade. Sponzorstvo istraživaču ne daje prava slanja pošte ni Outboxa i ne nasljeđuje nikakve privatne ispravke ni memoriju koordinatora."
     ]
+  },
+  "failurePause": {
+    "title": "Pauza nakon pogrešaka",
+    "text": "Zakazani okidač pauzira se nakon tri uzastopna neuspjeha. Pogledajte pogrešku u Okidačima i nastavite nakon popravka."
   }
 }

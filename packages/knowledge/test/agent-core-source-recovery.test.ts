@@ -126,13 +126,15 @@ dbTest('a lost publication acknowledgement never cleans up a source its committe
 dbTest('normal attachment deletion preserves saved version sources while ordinary drawer files remain removable', async t => {
   const f = await fixture(t)
   await assert.rejects(f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution,
-    undefined, { onlyUnreferenced: true }), ReferencedAttachmentError)
+    undefined, { onlyUnreferenced: true, expectedKnowledgePageId: f.version.pageId }), ReferencedAttachmentError)
   assert.ok(await f.files.openStream(f.version.attachmentId!, f.org.id))
   const drawer = await f.files.store({ attribution: f.input.attribution, organizationId: f.org.id,
     uploaderId: null, knowledgePageId: f.empty.pageId, filename: 'notes.txt', mime: 'text/plain',
     body: Readable.from(['Notes']), scope: { projectId: f.project.id, spaceId: f.empty.spaceId } })
   assert.equal(await f.files.delete(drawer.attachment.id, f.org.id, f.input.attribution,
-    undefined, { onlyUnreferenced: true }), true)
+    undefined, { onlyUnreferenced: true }), false)
+  assert.equal(await f.files.delete(drawer.attachment.id, f.org.id, f.input.attribution,
+    undefined, { onlyUnreferenced: true, expectedKnowledgePageId: f.empty.pageId }), true)
   assert.equal(await f.files.openStream(drawer.attachment.id, f.org.id), null)
   assert.equal(await f.files.delete(drawer.attachment.id, f.org.id, f.input.attribution,
     undefined, { onlyUnreferenced: true }), false)

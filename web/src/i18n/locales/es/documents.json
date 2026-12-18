@@ -94,7 +94,7 @@
       ],
       "items": [
         "Puedes publicar documentos normales desde la sección Documentos de un agente de tu propiedad, según las reglas de aprobación de tu organización. En la conversación, abre la tarjeta de aprobación para ver si se publicó la versión revisada. Si el documento cambió o tu acceso terminó, la tarjeta explica por qué se detuvo la publicación. Revisa el documento y tu acceso antes de pedir una nueva revisión.",
-        "<strong>Borradores.</strong> Un documento marcado como <strong>Borrador</strong> todavía no está publicado. La búsqueda solo lo encuentra cuando lo está.",
+        "<strong>Borradores.</strong> Un documento marcado como <strong>Borrador</strong> todavía no está publicado. La búsqueda solo lo encuentra cuando lo está. Los cambios se guardan en el mismo borrador hasta que se publica.",
         "<strong>Etiquetas.</strong> Escribe etiquetas bajo el texto; una coma o un espacio convierte cada una en una marca con la que puedes encontrar documentos.",
         "<strong>Enlaces entre documentos.</strong> Escribe <strong>[[</strong> y el inicio de un título para enlazar otro documento. Si todavía no existe, Nessie ofrece crearlo. Un documento enumera los documentos que lo enlazan bajo <strong>Enlazado desde</strong>.",
         "<strong>Adjuntos.</strong> <strong>Añadir adjunto</strong>, al final de un documento, añade un archivo a él sin ponerlo en la carpeta.",
@@ -128,10 +128,11 @@
       "text": [
         "Sube un archivo HTML independiente si ya tienes una página diseñada. Elige un wireframe para esbozar varias páginas que comparten componentes; sus páginas se escriben en YAML. Un agente puede editar cualquiera de los dos por ti.",
         "Documentos muestra las maquetas HTML y los wireframes en un panel de vista previa integrado. Un archivo HTML tiene tres vistas: <strong>Vista previa</strong> muestra la página, <strong>Código</strong> muestra su HTML en un editor y <strong>Lado a lado</strong> muestra ambos, con la página actualizándose mientras escribes. Elige <strong>Teléfono</strong> para ver la página con el ancho de un teléfono.",
-        "Para cambiar el texto sin tocar el código, pulsa <strong>Editar texto</strong> en Vista previa y escribe en la página. Todo lo que cambies, en la página o en el código, se guarda según avanzas, y al salir del archivo se cierra esa versión. JavaScript permanece desactivado hasta que actives <strong>Vista previa interactiva</strong>, que ejecuta un archivo HTML independiente para que puedas probar sus controles.",
-        "Para que un agente cambie la página, escribe lo que quieres en el chat que hay junto a ella. En una pantalla ancha el chat está abierto a la izquierda; <strong>Chat</strong> lo oculta o lo muestra. La conversación es privada para ti. El agente guarda cada cambio como una versión nueva, y la ven todas las personas que puedan abrir el archivo.",
-        "Cuando otras personas tienen abierto el archivo, sus fotos aparecen en la barra de encima, junto con el nombre de quien lo esté cambiando, incluido el agente. Sus cambios aparecen a medida que se guardan. Si se escribe al mismo tiempo, se conservan ambos cambios; si cambiaste las mismas palabras, se quedan los tuyos y los de la otra persona siguen en el historial de versiones.",
-        "Para actualizar una maqueta existente, elige <strong>Subir nueva versión…</strong> en el menú del archivo y selecciona el HTML revisado. El enlace y el historial de versiones se conservan."
+        "Para cambiar el texto sin tocar el código, pulsa <strong>Editar texto</strong> en Vista previa y escribe en la página. JavaScript permanece desactivado hasta que actives <strong>Vista previa interactiva</strong>, que ejecuta un archivo HTML independiente para que puedas probar sus controles.",
+        "Para que un agente cambie la página, escribe lo que quieres en el chat que hay junto a ella. En una pantalla ancha el chat está abierto a la izquierda; <strong>Chat</strong> lo oculta o lo muestra. La conversación es privada para ti. Los cambios se guardan en el mismo borrador hasta que se publica.",
+        "Cuando otras personas tienen abierto el archivo, sus fotos aparecen en la barra de encima, junto con el nombre de quien lo esté cambiando, incluido el agente. Sus cambios aparecen a medida que se guardan.",
+        "Para actualizar una maqueta existente, elige <strong>Subir nueva versión…</strong> en el menú del archivo y selecciona el HTML revisado. El enlace y el historial de versiones se conservan.",
+        "Si dos personas editan el mismo fragmento, se pausa el guardado automático. Revisa ambos cambios en la vista de código y vuelve a intentar guardar."
       ]
     },
     "wireframes": {
@@ -302,7 +303,7 @@
     "agentsReview": {
       "title": "Revisa lo que cambió un agente",
       "text": [
-        "Un documento que redactó un agente se marca como <strong>Borrador del agente</strong>, y la barra de herramientas de la carpeta muestra <strong>Necesita revisión</strong> con el número que espera. Abre uno y pulsa <strong>Revisar cambios</strong> para ver qué cambió, <strong>Solicitar cambios</strong> para indicárselo al agente en un comentario, o <strong>Publicar</strong>. Cada edición que hace un agente es una versión, así que siempre puedes restaurar una anterior."
+        "Un documento que redactó un agente se marca como <strong>Borrador del agente</strong>, y la barra de herramientas de la carpeta muestra <strong>Necesita revisión</strong> con el número que espera. Abre uno y pulsa <strong>Revisar cambios</strong> para ver qué cambió, <strong>Solicitar cambios</strong> para indicárselo al agente en un comentario, o <strong>Publicar</strong>. Los cambios se guardan en el mismo borrador hasta que se publica."
       ]
     },
     "agentsLive": {

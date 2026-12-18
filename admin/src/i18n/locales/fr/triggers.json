@@ -1231,5 +1231,15 @@
       "first": "Une fois, à son arrivée",
       "every": "À chaque arrivée"
     }
+  },
+  "circuit": {
+    "paused": "En pause après 3 échecs",
+    "resumeHelp": "Corrigez l’erreur, puis sélectionnez Reprendre.",
+    "count": "Échecs consécutifs · {{count}}",
+    "errors": {
+      "agent_run_failed": "L’exécution planifiée de l’agent a échoué.",
+      "workflow_run_failed": "L’exécution planifiée du workflow a échoué.",
+      "delivery_failed": "Le lancement a échoué lors de la dernière tentative."
+    }
   }
 }

@@ -159,5 +159,9 @@
       "Agħżel biljett biex tiftaħ fuqu l-bord tiegħu. Uża l-ismijiet tal-bordijiet fuq il-lista biex tara l-bqija tax-xogħol. L-għadd ta’ <strong>Skaduti</strong>, <strong>Urġenti</strong>, <strong>Falluti</strong> u <strong>Jistennew approvazzjoni</strong> jimmarka xogħol li jeħtieġ attenzjoni.",
       "<strong>Dokumenti l-aktar riċenti</strong> turi d-dokumenti mibdula l-aktar reċentement. Agħżel wieħed biex tiftaħ, jew agħżel <strong>Dokumenti</strong> biex tibbrawżja l-folders tal-proġett."
     ]
+  },
+  "liveVerification": {
+    "title": "Verifika fis-sit ippubblikat",
+    "text": "Agħżel is-sit HTTPS ippubblikat u, jekk meħtieġ, bord tat-test tat-tim fis-settings tal-proġett. Il-biljett jibqa’ miftuħ sakemm il-verifiki jgħaddu."
   }
 }

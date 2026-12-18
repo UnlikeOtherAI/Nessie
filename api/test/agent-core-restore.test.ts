@@ -269,14 +269,19 @@ dbTest('a newer draft during staging defeats reconciliation and rolls back the s
   assert.equal(await prisma.attachment.findUnique({ where: { id: staged } }), null)
   const page = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: pageId } })
   assert.equal(page.publishedVersionId, f.versionId)
-  assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId } }), 3)
+  const latest = (await f.provider.getPage(f.org.id, pageId))?.latestVersion
+  assert.equal(latest?.id, f.draft.id)
+  assert.equal(latest?.draftRevision, (f.draft.draftRevision ?? 0) + 1)
+  assert.equal(latest?.attachmentId, next.attachment.id)
+  assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId } }), 2)
 })
 
 dbTest('a refused store closes the published stream before consumption', async t => {
   const f = await draftFixture(t)
   const source = f.core.documents.find(doc => doc.role === 'identity')!
   const staged = await f.files.store({ ...f.input, filename: 'AGENTS.md', mime: 'text/markdown', body: Readable.from(['x']) })
-  const draft = await f.provider.addFileVersion({ ...f.input, pageId: source.pageId, attachmentId: staged.attachment.id })
+  const draft = await f.provider.addFileVersion({ ...f.input, pageId: source.pageId,
+    attachmentId: staged.attachment.id })
   const opened = t.mock.method(f.files, 'openStream')
   t.mock.method(f.files, 'store', async () => { throw new Error('No capacity') })
   const result = await f.reconcile({ role: 'identity', action: 'keep_published', pageId: source.pageId,

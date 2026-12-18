@@ -67,6 +67,7 @@ export const runKbDraftWriteTool = async (
     spaceId?: string
     pageId?: string
     baseVersionId?: string
+    expectedRevision?: number
     title?: string
     body: string
     summary?: string
@@ -123,6 +124,7 @@ export const runKbDraftWriteTool = async (
     }
     const opened = await openReadablePage(context, existingPage.id, access)
     if ('refused' in opened) throw new Error(opened.refused)
+    const hasDraft = existingPage.latestVersion && existingPage.latestVersion.id !== existingPage.publishedVersionId
     if (input.baseVersionId !== undefined) {
       if (input.baseVersionId !== existingPage.publishedVersionId || existingPage.kind !== 'document') {
         throw new Error('Read this page’s current published version before amending it.')
@@ -130,12 +132,20 @@ export const runKbDraftWriteTool = async (
       const base = await loadReadableVersion(context, opened, input.baseVersionId)
       if ('refused' in base) throw new Error(base.refused)
       recordKnowledgeVersionRead(context, base, opened.space.id)
+      if (hasDraft && (publishedOnlyKnowledgeRead(context)
+        || !(await canReadPageVersions(context, existingPage, disclosureViewer)))) {
+        throw new Error('This run has access to the published text only. '
+          + 'Ask a document editor to resolve the current draft in Documents before retrying this amendment.')
+      }
       amendmentCaption = knowledgeVersionCaption(base.body)
     } else {
       if (!(await canReadPageVersions(context, existingPage, disclosureViewer))) {
         throw new Error('You do not have access to this knowledge page.')
       }
       await recordPageVersionRead(context, existingPage)
+    }
+    if (hasDraft && input.expectedRevision === undefined) {
+      throw new Error('Read the active draft and pass its page revision as expectedRevision before replacing its body.')
     }
   }
 
@@ -146,7 +156,8 @@ export const runKbDraftWriteTool = async (
       authorId: author.authorId,
       authorType: author.authorType,
       body: input.body,
-      ...(input.baseVersionId !== undefined ? { baseVersionId: input.baseVersionId } : {}),
+      baseVersionId: input.baseVersionId,
+      expectedRevision: input.expectedRevision ?? existingPage.revision,
       ...(input.summary !== undefined ? { summary: input.summary } : {}),
       ...(input.labels !== undefined ? { labels: input.labels } : {}),
       ...(input.title !== undefined ? { title: input.title } : {}),

@@ -1,3 +1,4 @@
+import { LiveVerificationStateSchema } from './live-verification.js'
 import { z } from 'zod'
 import { TriageState } from './internal-events/clients-support-triage.js'
 import { ClientTaskReferenceSchema } from './client-tasks.js'
@@ -82,6 +83,7 @@ export const TaskRecordSchema = z.object({
    * to null so a record from an older replica or a persisted board snapshot
    * still parses — as a ticket with no evals.
    */
+  liveVerificationState: LiveVerificationStateSchema.optional(),
   evalProgress: TaskEvalProgressSchema.nullable().default(null),
   /**
    * Whether the viewer this record was mapped for may change the ticket —

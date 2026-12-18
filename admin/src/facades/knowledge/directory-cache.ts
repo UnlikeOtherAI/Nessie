@@ -5,6 +5,10 @@ import type { KnowledgePageRecord } from './hooks'
 import type { RecentKnowledgePage } from './recent-pages-hooks'
 import { knowledgeKeys } from './keys'
 
+type VersionHead = { id: string; draftRevision?: number } | null | undefined
+export const sameKnowledgeVersion = (left: VersionHead, right: VersionHead): boolean =>
+  left?.id === right?.id && (left?.draftRevision ?? 0) === (right?.draftRevision ?? 0)
+
 type Row = { id: string }
 const replace = <T extends Row>(rows: T[], id: string, row: T | null): T[] =>
   row ? rows.some(item => item.id === id) ? rows.map(item => item.id === id ? row : item) : [...rows, row]
@@ -55,7 +59,7 @@ export const cacheKnowledgePage = (cache: QueryClient, id: string, result: Knowl
   cache.setQueryData<KnowledgePageRecord | null>(knowledgeKeys.page(id), previous => previous && page
     ? { ...previous, title: page.title, summary: page.summary, status: page.status, parentPageId: page.parentPageId,
       spaceId: page.spaceId, updatedAt: page.updatedAt,
-      revision: previous.latestVersion?.id === page.latestVersion?.id ? page.revision : previous.revision }
+      revision: sameKnowledgeVersion(previous.latestVersion, page.latestVersion) ? page.revision : previous.revision }
     : page ? previous : null)
 
   cache.setQueryData<KnowledgeItemInfo | null>(knowledgeKeys.pageInfo(id), previous => previous && page && result

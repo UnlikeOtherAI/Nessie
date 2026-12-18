@@ -56,8 +56,8 @@ export const knowledgeKeys = {
   page: (pageId?: string) => ['knowledge-page', pageId ?? 'none'] as const,
   packageRoutes: (pageId: string) => ['knowledge-page', pageId, 'package-routes'] as const,
   documentContents: (pageId: string, generation: string, versionId: string | undefined,
-    section: number, query: string, searchPage: number) =>
-    ['knowledge-page', pageId, 'document-contents', generation, versionId ?? 'none', section, query, searchPage] as const,
+    draftRevision: number, section: number, query: string, searchPage: number) =>
+    ['knowledge-page', pageId, 'document-contents', generation, versionId ?? 'none', draftRevision, section, query, searchPage] as const,
   // Get Info and the share list are views of one page, so they nest under it:
   // a rename or a share invalidates the page and reaches both.
   pageInfo: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'info'] as const,
@@ -100,16 +100,17 @@ export const knowledgeKeys = {
   spreadsheet: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'spreadsheet'] as const,
   spreadsheetFilter: (pageId?: string, sheet?: number) =>
     ['knowledge-page', pageId ?? 'none', 'spreadsheet', 'filter', sheet ?? 'all'] as const,
-  workbookPreview: (pageId: string | undefined, versionId: string | undefined, sheet: string | undefined,
-    firstRow: number, limit: number) =>
-    ['knowledge-page', pageId ?? 'none', 'workbook', versionId ?? 'none', sheet ?? 'first', firstRow, limit] as const,
+  workbookPreview: (pageId: string | undefined, versionId: string | undefined, draftRevision: number | undefined,
+    sheet: string | undefined, firstRow: number, limit: number) =>
+    ['knowledge-page', pageId ?? 'none', 'workbook', versionId ?? 'none', draftRevision ?? 0,
+      sheet ?? 'first', firstRow, limit] as const,
   storageUsage: (scopeType: string, scopeId?: string) =>
     ['knowledge-storage-usage', scopeType, scopeId ?? 'self'] as const,
   versions: (pageId?: string) => ['knowledge-versions', pageId ?? 'none'] as const,
   wikilinkSuggestions: (query: string) =>
     ['knowledge-wikilink-suggestions', query] as const,
-  archive: (pageId?: string, versionId?: string) =>
-    ['knowledge-archive', pageId ?? 'none', versionId ?? 'none'] as const,
-  archiveEntry: (pageId?: string, versionId?: string, path?: string | null) =>
-    ['knowledge-archive-entry', pageId ?? 'none', versionId ?? 'none', path ?? 'none'] as const,
+  archive: (pageId: string, versionId: string, draftRevision: number) =>
+    ['knowledge-page', pageId, 'archive', versionId, draftRevision] as const,
+  archiveEntry: (pageId: string, versionId: string, draftRevision: number, path: string | null) =>
+    ['knowledge-page', pageId, 'archive', versionId, draftRevision, path ?? 'none'] as const,
 }

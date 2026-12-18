@@ -179,5 +179,9 @@
       "Underlagets sparning i detta arbetsflöde utelämnar automatisk AI-inbäddning i kö. Hela underlaget förblir tillgängligt via ärendets och CRM:ets dokumentlänkar och direkta läsningar. Textdelar och deterministiska dokumentlänkar sparas fortfarande; semantisk sökning och automatisk återkallelse som kräver de utelämnade inbäddningarna utlovas inte. Detta är en begränsning för just denna åtgärd, inte ett permanent förbud mot separat godkänd indexering.",
       "Generativt arbete använder forskarens godkända lokala väg utan reservövergång till moln. Inbäddningar och indexering på driftsättningsnivå är en separat behandlingsgräns. Sponsring ger forskaren ingen rätt att skicka e-post eller använda utkorgen och ärver inga av koordinatorns privata rättelser eller minne."
     ]
+  },
+  "failurePause": {
+    "title": "Paus efter fel",
+    "text": "En schemalagd utlösare pausas efter tre fel i följd. Läs felet under Utlösare och återuppta efter rättningen."
   }
 }

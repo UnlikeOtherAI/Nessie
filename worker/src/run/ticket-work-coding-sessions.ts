@@ -134,11 +134,12 @@ const ticketListAnswer = (
     `On this computer the ticket may use ${scope.codingAgents.map((agent) => CODING_AGENT_LABELS[agent])
       .join(', ')}, in these folders: ${scope.allowedRootNames.join(', ')}.`,
     ticketModelCatalogText(catalog, scope.codingAgents),
-    TICKET_ROLE_GUIDANCE,
-    'Remaining account allowance is unknown to this ticket. At start the computer chooses among the owner’s '
+    ...(scope.isolated ? ['Only the isolated implementer is available. Review and merge happen outside this session.']
+      : [TICKET_ROLE_GUIDANCE,
+      'Remaining account allowance is unknown to this ticket. At start the computer chooses among the owner’s '
       + 'approved connections for the requested model and effort. Only connectionSelection "highest_comparable" '
       + 'confirms a comparison. "only_eligible" means one eligible route. "unknown" or an absent result means '
-      + 'no ranking was established. Cost, duration and model listings cannot establish account allowance.',
+      + 'no ranking was established. Cost, duration and model listings cannot establish account allowance.']),
     ...(scope.modelCatalog ? [TICKET_MODEL_GUIDANCE] : [
       'Configured choices have unknown availability. '
         + codingChoiceGuidance({ agents: [...scope.codingAgents], ...scope.codingChoices }, scope.codingAgents),
@@ -342,7 +343,7 @@ export const ticketWorkCodingSessions = (
     }
     const role = roleOf(args)
     if (toolName === CODING_SESSION_TOOL_NAMES.start) {
-      if (!role) return refusal(args, ROLE_REFUSAL)
+      if (!role || scope.isolated && role !== 'implementer') return refusal(args, ROLE_REFUSAL)
       if (role === 'reviewer' && scope.deliveryRequired && !scope.reviewer) {
         return refusal(args, 'This work requires a published delivery reviewer. Restore the AGENTS.md declaration and resume.')
       }
@@ -430,7 +431,7 @@ export const ticketWorkCodingSessions = (
       args.role = role
     }
     if (!named) {
-      if (!role) return refusal(args, ROLE_REFUSAL)
+      if (!role || scope.isolated && role !== 'implementer') return refusal(args, ROLE_REFUSAL)
       const candidates = sessions.live.filter((session) => session.role === role)
       if (candidates.length === 0) {
         if (sessions.uncertain.has(role)) return refusal(args, unconfirmedSession(role))

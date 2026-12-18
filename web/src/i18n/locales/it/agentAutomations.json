@@ -179,5 +179,9 @@
       "Il salvataggio del dossier di questo flusso di lavoro omette l’accodamento automatico degli embedding di IA. Il dossier completo resta disponibile tramite i collegamenti ai documenti di ticket e CRM e le letture dirette. Blocchi di testo e collegamenti deterministici ai documenti continuano a essere salvati; la ricerca semantica e il richiamo automatico che richiedono gli embedding omessi non sono garantiti. È un limite specifico di questa operazione, non un divieto permanente di indicizzazione autorizzata separatamente.",
       "Il lavoro generativo usa la corsia locale ammessa del ricercatore, senza ripiego sul cloud. Gli embedding e l’indicizzazione di deployment sono un confine di elaborazione separato. La sponsorizzazione non concede al ricercatore alcun diritto di invio di posta o dalla Posta in uscita, né eredita le correzioni private o la memoria del coordinatore."
     ]
+  },
+  "failurePause": {
+    "title": "Pausa dopo gli errori",
+    "text": "Un trigger pianificato si mette in pausa dopo tre errori consecutivi. Apri Trigger, leggi l’errore e riprendi dopo averlo corretto."
   }
 }

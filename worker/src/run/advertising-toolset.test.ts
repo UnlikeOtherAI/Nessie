@@ -121,7 +121,8 @@ test('a durable specialist discovers only enabled operations and rechecks the se
     configUrl: 'https://nessie.example/config', sourceDomain: 'nessie.example', kid: 'test',
     privateKeyPem: key.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString() }, send,
     membership: { resolveHost: async () => ['8.8.8.8'] as never, fetchImpl: (async () =>
-      Response.json({ org: { org_id: proof.organizationId, org_role: 'member', teams: [proof.teamId] } })) as never } }
+      Response.json({ org: { org_id: proof.organizationId, org_role: 'member', teams: [proof.teamId],
+        team_roles: { [proof.teamId]: 'member' } } })) as never } }
   const set = await advertisingToolset(deps, context, payload, network)
   assert.deepEqual(set.entries.map(row => row.exposedName).sort(), [...expected].sort())
   const campaignReview = set.entries.find(row => row.exposedName === 'adgoes_campaign_update')!.readAdvertisingReview!

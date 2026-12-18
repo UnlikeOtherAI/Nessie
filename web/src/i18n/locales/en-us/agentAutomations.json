@@ -179,5 +179,9 @@
       "This workflow’s dossier save omits automatic AI embedding enqueue. The full dossier remains available through its ticket/CRM document links and direct reads. Text chunks and deterministic document links are still stored; semantic search and automatic recall that need the omitted embeddings are not promised. This is an operation-specific limitation, not a permanent ban on separately authorized indexing.",
       "Generative work uses the researcher’s admitted local lane without a cloud fallback. Deployment embeddings and indexing are a separate processing boundary. Sponsorship gives the researcher no mail or Outbox send rights, and it inherits none of the coordinator’s private corrections or memory."
     ]
+  },
+  "failurePause": {
+    "title": "Pause after failures",
+    "text": "A scheduled trigger pauses after three consecutive failures. Open the trigger from its alert, read the error, and select Resume after fixing it. A successful run or Resume clears the count."
   }
 }

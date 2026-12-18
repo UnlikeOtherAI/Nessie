@@ -18,6 +18,7 @@ import {
 } from './uoa-org-request.js'
 import {
   delegatedSettings,
+  keepRosterRow,
   parseOrgMembers,
   parseUoaInvitations,
   parseUoaPaginationMeta,
@@ -109,7 +110,8 @@ export const listOrganisationMembers = async (
   )
   const permissions = asRecord(asRecord(payload)?.permissions)
   return {
-    items: [...parseOrgMembers(payload).values()],
+    // A guest of the organisation is on its UOA roster but is not one of its members.
+    items: [...parseOrgMembers(payload).values()].filter((item) => keepRosterRow(item.orgRole, query)),
     meta: parseUoaPaginationMeta(payload),
     permissions: {
       addMember: permissions?.addMember === true,

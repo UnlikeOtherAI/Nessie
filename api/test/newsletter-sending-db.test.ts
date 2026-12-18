@@ -377,7 +377,9 @@ dbTest('a copy is made once per version of a picture, and a picture the team may
   // A second campaign showing the same file shares the copy; a new version of the file is a new one.
   assert.equal((await admit(documents.picture.pageId)).statusCode, 200)
   assert.equal(await assetCount(), 1)
-  await documents.picture.replace(PNG)
+  const edited = await documents.picture.replace(PNG)
+  assert.equal(edited.id, documents.picture.versionId)
+  assert.equal(edited.draftRevision, 1)
   assert.equal((await admit(documents.picture.pageId)).statusCode, 200)
   assert.equal(await assetCount(), 2)
 

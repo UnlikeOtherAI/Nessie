@@ -179,5 +179,9 @@
       "Tämän työnkulun dossierin tallennus jättää pois automaattisen tekoälyupotusten (embedding) jonotuksen. Täysi dossier pysyy saatavilla tiketin/CRM:n dokumenttilinkkien ja suorien lukujen kautta. Tekstipalaset ja deterministiset dokumenttilinkit tallennetaan edelleen; semanttista hakua ja automaattista muistamista, jotka tarvitsevat jätetyt upotukset, ei lupaa. Tämä on toimintokohtainen rajoitus, ei pysyvä kielto erikseen valtuutetulle indeksoinnille.",
       "Generatiivinen työ käyttää tutkijan hyväksyttyä paikallista kaistaa ilman pilvivaihtoehtoa. Julkaisun upotukset ja indeksointi ovat erillinen käsittelyraja. Sponsorointi ei anna tutkijalle sähköpostin tai Outboxin lähetysoikeuksia, eikä se peri koordinaattorin yksityisiä korjauksia tai muistia."
     ]
+  },
+  "failurePause": {
+    "title": "Keskeytys virheiden jälkeen",
+    "text": "Ajastettu käynnistin keskeytyy kolmen peräkkäisen virheen jälkeen. Katso virhe käynnistimistä ja jatka korjauksen jälkeen."
   }
 }

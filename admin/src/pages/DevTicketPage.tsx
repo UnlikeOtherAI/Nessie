@@ -1,3 +1,4 @@
+import { LiveVerificationPanel } from '../components/features/ticket-work/LiveVerificationPanel'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 
@@ -33,6 +34,7 @@ export const DevTicketPage = () => {
   const { t, i18n } = useTranslation('dev')
   const ticket = useDevTicket(taskId)
   const openRoute = useOpenRoute()
+  const { t: workflow } = useTranslation('workflows')
   const locale = i18n.resolvedLanguage ?? i18n.language
   const data = ticket.data
   const reason = data ? stageReasonText(data.stageReason, t) : null
@@ -40,6 +42,8 @@ export const DevTicketPage = () => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
         actions={data ? [
+          { id: 'workflow', label: workflow('v2.ticket'), priority: 75,
+            onSelect: () => void openRoute('/admin/automations/workflows/designer?schema=2&view=ticket&ticket=' + taskId) },
           { id: 'ticket', kind: 'link' as const, href: data.ticketPath, label: t('ticket.openTicket'), priority: 90 },
           ...(data.threadPath ? [{
             id: 'thread', kind: 'link' as const, href: data.threadPath, label: t('ticket.openConversation'), priority: 80,
@@ -53,6 +57,7 @@ export const DevTicketPage = () => {
         <QueryState errorLabel={t('ticket.loadError')} loadingLabel={t('ticket.loading')} query={ticket}>
           {() => data ? (
             <div className="grid min-w-0 gap-8" data-testid="dev-ticket">
+              <LiveVerificationPanel taskId={taskId} />
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[color:var(--tx2)]">
                 <DevStagePill stage={data.stage} t={t} />
                 {reason ? <span>{reason}</span> : null}

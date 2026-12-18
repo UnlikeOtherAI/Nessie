@@ -159,5 +159,9 @@
       "Seçiçinde bir ticket içiçinde open it üzerinde its own board. Kullanın board names above list içiçinde gör rest of çalışma. The <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> ve <strong>Awaiting approval</strong> counts flag çalışma that needs attention.",
       "<strong>en son belgeler</strong> shows most recently changed belgeler. Seçiçinde one içiçinde open it, veya choose <strong>Docs</strong> içiçinde browse proje’s folders."
     ]
+  },
+  "liveVerification": {
+    "title": "Yayındaki sürümü doğrulama",
+    "text": "Proje Ayarları’nda yayındaki HTTPS sitesini ve gerekiyorsa ekibin test panosunu seçin. Canlı kontroller geçilene kadar iş kaydı açık kalır."
   }
 }

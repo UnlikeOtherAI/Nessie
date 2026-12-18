@@ -30,6 +30,7 @@ import { TabBar } from '../../primitives/TabBar'
  */
 
 type WorkflowClassifierFieldsProps = {
+  projected?: boolean
   config: Record<string, unknown>
   onConfigPatch: (patch: Record<string, unknown>) => void
 }
@@ -367,7 +368,7 @@ const ScoreFields = ({ draft, onConfigPatch }: { draft: ClassifierDraft; onConfi
   )
 }
 
-export const WorkflowClassifierFields = ({ config, onConfigPatch }: WorkflowClassifierFieldsProps) => {
+export const WorkflowClassifierFields = ({ config, onConfigPatch, projected }: WorkflowClassifierFieldsProps) => {
   const { t } = useTranslation('workflows')
   const draft = readClassifierDraft(config)
   const outcomes = listWorkflowClassifierOutcomes(config)
@@ -406,14 +407,14 @@ export const WorkflowClassifierFields = ({ config, onConfigPatch }: WorkflowClas
         <span className={helpClass}>{t(`classify.kindHelp.${draft.kind}`)}</span>
       </div>
 
-      <Field help={t('classify.sourceHelp')} label={t('classify.source')}>
+      {!projected && <Field help={t('classify.sourceHelp')} label={t('classify.source')}>
         <input
           className={inputClass}
           onChange={(event) => onConfigPatch({ source: event.target.value })}
           placeholder="{{steps.<id>.output}}"
           value={draft.source}
         />
-      </Field>
+      </Field>}
 
       {draft.kind === 'choice' ? <ChoiceFields draft={draft} onConfigPatch={onConfigPatch} /> : null}
       {draft.kind === 'yes_no' ? <YesNoFields draft={draft} onConfigPatch={onConfigPatch} /> : null}

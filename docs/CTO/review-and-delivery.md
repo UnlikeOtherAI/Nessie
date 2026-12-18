@@ -70,3 +70,16 @@ Computer sessions may consume their owner's personal provider allowance. Missing
 Keep receipt metadata under ticket access and retention rules. For future uploaded artifacts, use project-scoped file storage, an explicit publisher grant, a recorded digest, audience and expiry. Never copy private output into a public comment. Expiry removes the usable-artifact claim while retaining permitted audit metadata. Persist a classified capability-health state and alert once per incident for expired previews, revoked grants or lost host installations. Link to the owning repair surface, then re-evaluate when access returns. [Capability health alerts](../standards/capability-health-alerts.md)
 
 Budget future review and repair by ticket and authorized payer across work generations. Carry consumed totals and reservations into a reassignment without charging old usage to a new payer. A change of payer or increase in allowance requires that payer's authorization before any new chargeable operation. Keep existing work-record cost observations for audit and deduplicate by operation.
+
+
+### Before Review and after deployment
+
+The exact pushed revision must pass real PostgreSQL tests and migration lint
+in Builderella before first review when it changes the database, schema or
+wakes. Move to Review once independent reviewers and the tester approve that
+candidate. Rework returns to In progress.
+
+A ticket that requires live verification moves to Done after the
+[deployed revision and live Evals](../standards/live-verification.md) are
+verified. Settle T3 after that. Live-Blocked records an outstanding human,
+device or credential step. Run the check again after resolving it.

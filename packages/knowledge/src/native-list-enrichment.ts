@@ -58,7 +58,7 @@ export const pageRowFactsFor = async (
     FROM knowledge_pages p
     JOIN knowledge_page_versions v ON v.page_id = p.id
     WHERE p.id = ANY(${pageIds}::uuid[])
-    ORDER BY p.id, (v.id = p.published_version_id) DESC, v.version_number DESC
+    ORDER BY p.id, (v.id = p.published_version_id) DESC, v.version_number DESC, v.draft_revision DESC
   `)
   const attachmentIds = Array.from(new Set(
     versions.map((row) => row.attachmentId).filter((id): id is string => id !== null),

@@ -20,6 +20,7 @@ const DraftDecision = ({ agentId, canEdit, file, spaceId }: Omit<Props, 'files'>
     if (!draft || !canEdit) return
     reconcile.mutate({
       role, pageId, action, expectedPublishedVersionId, expectedLatestVersionId: draft.versionId,
+      expectedDraftRevision: draft.draftRevision ?? 0,
     })
     setChoice(undefined)
   }
@@ -39,7 +40,7 @@ const DraftDecision = ({ agentId, canEdit, file, spaceId }: Omit<Props, 'files'>
       {draft ? (
         <div className="flex flex-wrap items-center gap-2">
           <button className="admin-button admin-button-secondary" type="button"
-            onClick={() => open(`/knowledge-base/spaces/${spaceId}/items/${pageId}?versionId=${draft.versionId}`)}>
+            onClick={() => open(`/knowledge-base/spaces/${spaceId}/items/${pageId}?versionId=${draft.versionId}&draftRevision=${draft.draftRevision ?? 0}`)}>
             {t('instructions.openDraft')}
           </button>
           {canEdit && (choice ? <>
@@ -71,7 +72,7 @@ export const AgentCoreDrafts = ({ files, ...props }: Props) => (
   <Notice tone="warning">
     {files.map(file => (
       <DraftDecision {...props} file={file}
-        key={`${props.agentId}:${file.pageId}:${file.expectedPublishedVersionId}:${file.draft?.versionId}:${props.canEdit}`} />
+        key={`${props.agentId}:${file.pageId}:${file.expectedPublishedVersionId}:${file.draft?.versionId}:${file.draft?.draftRevision}:${props.canEdit}`} />
     ))}
   </Notice>
 )

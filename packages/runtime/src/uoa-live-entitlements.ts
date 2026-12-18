@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import { isFullUoaRole, splitUoaTeamsByRole, type UoaSessionIdentity } from '@nessie/schemas'
 
 import {
   loadUoaDelegatedIdentitySettings,
@@ -217,21 +217,25 @@ const resolveLiveEntitlementsInternal = async (
     const teamRoles = Object.fromEntries(Object.entries(rawTeamRoles ?? {}).flatMap(
       ([teamId, role]) => typeof role === 'string' ? [[teamId, role]] : [],
     ))
+    // Membership is the role in each exact team. A `guest` (or any role this
+    // deployment does not model) never counts, so a guest of one team who is
+    // a member of another enters only the teams they are a member of.
     if (
       resolvedOrgId !== organization.externalOrgId
-      || !organizationRole
+      || !isFullUoaRole(organizationRole)
       || !externalTeamIds
     ) return { kind: 'denied' }
+    const { memberTeamIds, memberTeamRoles } = splitUoaTeamsByRole(externalTeamIds, teamRoles)
     return {
       kind: 'uoa',
       organizationId: input.organizationId,
       organizationRole,
-      teamRoles,
+      teamRoles: memberTeamRoles,
       teamIds: await localTeamIds(
         prisma,
         input.organizationId,
         organization.externalOrgId,
-        externalTeamIds,
+        memberTeamIds,
       ),
       userId: input.userId,
     }

@@ -220,6 +220,7 @@ export * from './trigger-lifecycle.js'
 export * from './trigger-machine-access-attention.js'
 export * from './trigger-type-availability.js'
 export * from './personal-assistant-home.js'
+export * from './nessie-support-home.js'
 export * from './personal-assistant-triggers.js'
 export * from './roster-local-identity.js'
 export * from './live-team-people.js'
@@ -536,3 +537,15 @@ export * from './safeguarding-review.js'
 
 export { findInvestigationSource } from './message-investigation.js'
 export * from './weekly-projection.js'
+export * from './workflow-v2-execution.js'
+export * from './workflow-v2-context.js'
+export * from './workflow-v2-service.js'
+export * from './workflow-done.js'
+export * from './workflow-v2-events.js'
+
+export * from './workflow-v2-freshness.js'
+
+export * from './workflow-v2-recovery.js'
+
+export * from './workflow-v2-models.js'
+export * from './uoa-feature-flags.js'

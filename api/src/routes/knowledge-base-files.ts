@@ -31,7 +31,7 @@ import { resolveKnowledgeSpaceWrite } from '../services/knowledge-space-write.js
 import { sendAttachmentDownload, sendFileServiceError } from './uploads.js'
 import { registerKnowledgeBaseAttachmentRoutes } from './knowledge-base-attachments.js'
 import { registerKnowledgeStorageUsageRoutes } from './knowledge-storage-usage.js'
-import { canReadKnowledgeFileVersion } from './knowledge-base-file-access.js'
+import { FileDraftRevisionQuery, hasFileDraftRevision, readableKnowledgePageVersion } from './knowledge-base-file-access.js'
 import { registerKnowledgeDocumentContentRoutes } from './knowledge-document-content.js'
 
 const CreateFileNodeQuerySchema = z.object({
@@ -39,7 +39,7 @@ const CreateFileNodeQuerySchema = z.object({
   title: z.string().min(1).max(512).optional(),
 })
 
-const ZipEntryQuerySchema = z.object({ path: z.string().min(1).max(4096) })
+const ZipEntryQuerySchema = FileDraftRevisionQuery.extend({ path: z.string().min(1).max(4096) })
 
 export const registerKnowledgeBaseFileRoutes = (
   app: FastifyInstance,
@@ -51,14 +51,12 @@ export const registerKnowledgeBaseFileRoutes = (
   const { prisma, requireActorContext, fileService } = deps
   const { provider, buildViewer, buildDisclosureViewer, denyAccess, accessPageSpace } = createKnowledgeAccess(deps)
 
-  const canReadRequestedVersion = async (
+  const readRequestedVersion = async (
     organizationId: string,
     viewer: Awaited<ReturnType<typeof buildViewer>>,
     pageId: string,
     versionId: string,
-  ): Promise<boolean> => {
-    return canReadKnowledgeFileVersion({ provider, buildDisclosureViewer }, organizationId, viewer, pageId, versionId)
-  }
+  ) => readableKnowledgePageVersion({ provider, buildDisclosureViewer }, organizationId, viewer, pageId, versionId)
 
   const requireFilePart = async (request: FastifyRequest, reply: FastifyReply) => {
     const file = await request.file()
@@ -139,9 +137,11 @@ export const registerKnowledgeBaseFileRoutes = (
     if (!expectedLatestVersionId.success) {
       return sendApiError(reply, 400, 'INVALID_BASE_VERSION', 'baseVersionId must be a UUID')
     }
-    // The Markdown editor autosaves: `false` collapses into the person's open
-    // version inside ten quiet minutes, `true` (leaving the editor) seals it.
-    // Absent, an upload is its own version (version-collapse.ts).
+    const expectedDraftRevision = z.string().regex(/^\d+$/).transform(Number)
+      .pipe(z.number().int().nonnegative()).optional().safeParse(fieldValue('baseDraftRevision'))
+    if (!expectedDraftRevision.success || (expectedDraftRevision.data !== undefined && !expectedLatestVersionId.data)) {
+      return sendApiError(reply, 400, 'INVALID_BASE_VERSION', 'baseDraftRevision requires a baseVersionId')
+    }
     const version = z.enum(['true', 'false']).optional().safeParse(fieldValue('version'))
     if (!version.success) return sendApiError(reply, 400, 'INVALID_VERSION_INTENT', 'version must be true or false')
     const versionIntent = version.data === undefined ? undefined : version.data === 'true' ? 'version' : 'autosave'
@@ -173,6 +173,7 @@ export const registerKnowledgeBaseFileRoutes = (
       outcome = await writeKnowledgeFileVersion({
         actor: actorContext, body, fileService, filename, markdown: markdownUpload, mime,
         page, prisma, provider, expectedLatestVersionId: expectedLatestVersionId.data,
+        expectedDraftRevision: expectedDraftRevision.data,
         onCleanupError: (error, attachmentId) => request.log.warn(
           { err: error, releasedAttachmentId: attachmentId }, 'released file bytes stayed'),
         ...(versionIntent ? { versionIntent } : {}),
@@ -216,16 +217,14 @@ export const registerKnowledgeBaseFileRoutes = (
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
     if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply))) return reply
-    if (!(await canReadRequestedVersion(actorContext.tenant.organizationId, viewer, pageId, versionId))) {
-      return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Version has no file')
-    }
-
-    const version = await prisma.knowledgePageVersion.findFirst({
-      where: { id: versionId, pageId },
-      select: { attachmentId: true },
-    })
+    const version = await readRequestedVersion(actorContext.tenant.organizationId, viewer, pageId, versionId)
     if (!version?.attachmentId) {
       return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Version has no file')
+    }
+    const query = parseInput(FileDraftRevisionQuery, request.query, reply, 'query')
+    if (!query) return reply
+    if (!hasFileDraftRevision(version, query.draftRevision)) {
+      return sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', 'The source draft changed before it could be read.')
     }
     const download = await fileService.openDownload(
       version.attachmentId,
@@ -246,6 +245,8 @@ export const registerKnowledgeBaseFileRoutes = (
   app.get('/api/v1/knowledge/pages/:pageId/versions/:versionId/zip', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    const query = parseInput(FileDraftRevisionQuery, request.query, reply, 'query')
+    if (!query) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
     const { pageId, versionId } = routeParams(request.params, 'pageId', 'versionId')
@@ -253,16 +254,12 @@ export const registerKnowledgeBaseFileRoutes = (
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
     if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply))) return reply
-    if (!(await canReadRequestedVersion(actorContext.tenant.organizationId, viewer, pageId, versionId))) {
-      return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Version has no file')
-    }
-
-    const version = await prisma.knowledgePageVersion.findFirst({
-      where: { id: versionId, pageId },
-      select: { attachmentId: true },
-    })
+    const version = await readRequestedVersion(actorContext.tenant.organizationId, viewer, pageId, versionId)
     if (!version?.attachmentId) {
       return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Version has no file')
+    }
+    if (!hasFileDraftRevision(version, query.draftRevision)) {
+      return sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', 'The archive version changed.')
     }
     const opened = await fileService.openStream(version.attachmentId, actorContext.tenant.organizationId)
     if (!opened) return sendApiError(reply, 404, 'ATTACHMENT_BYTES_MISSING', 'File bytes not found')
@@ -288,16 +285,12 @@ export const registerKnowledgeBaseFileRoutes = (
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
     if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply))) return reply
-    if (!(await canReadRequestedVersion(actorContext.tenant.organizationId, viewer, pageId, versionId))) {
-      return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Version has no file')
-    }
-
-    const version = await prisma.knowledgePageVersion.findFirst({
-      where: { id: versionId, pageId },
-      select: { attachmentId: true },
-    })
+    const version = await readRequestedVersion(actorContext.tenant.organizationId, viewer, pageId, versionId)
     if (!version?.attachmentId) {
       return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Version has no file')
+    }
+    if (!hasFileDraftRevision(version, query.draftRevision)) {
+      return sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', 'The archive version changed.')
     }
     const opened = await fileService.openStream(version.attachmentId, actorContext.tenant.organizationId)
     if (!opened) return sendApiError(reply, 404, 'ATTACHMENT_BYTES_MISSING', 'File bytes not found')

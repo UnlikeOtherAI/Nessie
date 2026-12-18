@@ -3,7 +3,10 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
 import { resolveApprovalRequest } from '../../../api/src/services/approvals.js'
+import { approvalTools } from '../../../api/src/mcp/tools/approvals.js'
+import type { McpToolContext } from '../../../api/src/mcp/tool-context.js'
 import { linkedThreadLog } from '@nessie/mcp-manage'
+import { parseProjectId } from '@nessie/schemas'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import { returnDelegationResults } from '../../src/run/delegation/return.js'
@@ -137,9 +140,35 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   assert.deepEqual([...f.sentAnswers], [f.questionKey(engineering)])
   assert.equal((await f.query()).filter(row => row.requestId === f.questionKey(engineering)).length, 1)
 
-  for (const [text, verdict] of [
-    ['Přidáme placený plán a změníme rozsah?', 'scope'],
-    ['pls add payed servise, neu subscripton', 'spend'],
+  const { tokenVersion } = await f.prisma.user.findUniqueOrThrow({
+    where: { id: seed.editorId }, select: { tokenVersion: true },
+  })
+  const credential = await f.prisma.agentAccessCredential.create({ data: {
+    userId: seed.editorId, teamId: seed.teamId, projectId: seed.projectId, organizationId: seed.organizationId,
+    scopes: ['approvals_read', 'approvals_write'], tokenVersion, label: 'Ticket review test', tokenPrefix: 'nag1_test',
+    tokenHash: randomUUID(), expiresAt: new Date(Date.now() + 60_000),
+  } })
+  const pairedContext: McpToolContext = {
+    prisma: f.prisma, scopes: ['approvals_read', 'approvals_write'], actorContext: {
+      ...seed.actorContext,
+      tenant: { ...seed.actorContext.tenant, projectId: parseProjectId(seed.projectId) },
+      actionContext: { ...seed.actorContext.actionContext, agentCredentialId: credential.id },
+    },
+    checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
+    encryptionKeyRing: 'ticket-review-test', getTask: async () => null,
+    isProjectAccessibleToActor: async () => true, spreadsheet: null,
+  }
+  const decideTool = approvalTools().find(tool => tool.name === 'nessie_approval_decide')!
+  const acknowledge = (approvalId: string, decision: 'approve' | 'decline' = 'approve') =>
+    decideTool.run(pairedContext, { approvalId, decision })
+  const readNotice = (approvalId: string) => approvalTools().find(tool => tool.name === 'nessie_approval_get')!
+    .run(pairedContext, { approvalId }) as Promise<{ approval: { canDecide: boolean } }>
+  const readQueue = () => approvalTools().find(tool => tool.name === 'nessie_approvals_list')!
+    .run(pairedContext, {}) as Promise<{ approvals: { id: string; canDecide: boolean }[] }>
+  for (const [text, verdict, decision] of [
+    ['Přidáme placený plán a změníme rozsah?', 'scope', 'approve'],
+    ['pls add payed servise, neu subscripton', 'spend', 'approve'],
+    ['please confirm a different subscription', 'spend', 'decline'],
   ] as const) {
     f.remote.question = text
     f.remote.classification = verdict
@@ -150,11 +179,35 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
     const notices = await f.prisma.approvalRequest.findMany({ where: { context: { path: ['itemId'], equals: item.id },
       requiredApproverUserId: seed.editorId } })
     assert.equal(notices.length, 1)
+    const noticeId = notices[0]!.id
+    assert.equal((await readNotice(noticeId)).approval.canDecide, true)
     if (verdict === 'scope') {
       await f.prisma.task.update({ where: { id: f.task.id }, data: { ownerUserId: seed.outsiderId } })
       const stale = await resolveApprovalRequest(f.prisma, notices[0]!.id, seed.actorContext, 'approved')
       assert.ok(stale && 'error' in stale)
+      assert.equal((await readNotice(noticeId)).approval.canDecide, false)
+      assert.equal((await readQueue()).approvals.find(row => row.id === noticeId)?.canDecide, false)
+      const refusedByMcp = await acknowledge(noticeId)
+      assert.equal((refusedByMcp as { code: string }).code, 'APPROVER_REQUIRED', JSON.stringify(refusedByMcp))
+      assert.equal((await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: notices[0]!.id } })).status,
+        'pending')
       await f.prisma.task.update({ where: { id: f.task.id }, data: { ownerUserId: null } })
+    } else {
+      if (decision === 'decline') {
+        await f.prisma.agentAccessCredential.update({ where: { id: credential.id }, data: { revokedAt: new Date() } })
+        assert.equal((await acknowledge(noticeId, decision) as { status: number }).status, 403)
+        await f.prisma.agentAccessCredential.update({ where: { id: credential.id }, data: { revokedAt: null } })
+      }
+      const acknowledged = await acknowledge(noticeId, decision)
+      const status = decision === 'approve' ? 'approved' : 'rejected'
+      assert.equal((acknowledged as { approval?: { status: string } }).approval?.status, status,
+        JSON.stringify(acknowledged))
+      const audit = await f.prisma.auditLog.findFirstOrThrow({ where: {
+        resourceId: noticeId, action: 'approval.' + status, actorId: seed.editorId,
+      } })
+      assert.ok(audit.entryHash)
+      assert.equal((audit.metadata as { agentCredentialId?: string }).agentCredentialId, credential.id)
+      assert.equal((await f.prisma.devTicketCoordination.findUniqueOrThrow({ where: { id: item.id } })).status, 'human')
     }
     f.remote.question = null
     await f.check()

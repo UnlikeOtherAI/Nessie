@@ -224,6 +224,22 @@
       "La majoria de fallades indiquen qui les pot arreglar. Torna a preguntar quan estiguin resoltes."
     ]
   },
+  "nessieSupport": {
+    "title": "Informa d'un problema a Nessie Support",
+    "intro": "Quan Nessie et falla, per exemple amb un canvi perdut o una feina que no pots acabar, l'agent primer ho arregla o troba una altra manera. Si el problema és greu, pot preguntar: <strong>Vols que ho notifiqui a l'equip de Nessie perquè ho arregli?</strong> També pots demanar a qualsevol agent que informi d'un problema.",
+    "steps": [
+      "Prem <strong>Sí, notifica-ho</strong>. La descripció del problema de l'agent s'obre en un quadre de text.",
+      "Llegeix-la i canvia tot el que sigui incorrecte o que falti.",
+      "Prem <strong>Envia</strong>. <strong>Nessie Support</strong> apareix sota <strong>Missatges directes</strong> al menú.",
+      "Les persones que fan Nessie et responen allà tan aviat com poden. Escriu-hi de nou a la mateixa conversa quan tinguis res més a afegir."
+    ],
+    "notes": [
+      "Només tu veus la pregunta i el teu informe. Els altres de la conversa només veuen que s'ha ofert o enviat un informe, mai el text.",
+      "Nessie Support rep l'informe amb el teu nom, correu, equip i empresa, el nom de l'agent, i el teu dispositiu i la versió de Nessie. No poden llegir la conversa d'on ve l'informe.",
+      "Prem <strong>Ara no</strong> o <strong>No enviïs</strong> per no enviar res. Torna a demanar-ho a l'agent si canvies d'idea.",
+      "Les queixes, els desitjos i les preguntes no s'informen. L'agent només ho ofereix quan Nessie et falla de manera greu."
+    ]
+  },
   "words": {
     "title": "Què volen dir les paraules",
     "items": [

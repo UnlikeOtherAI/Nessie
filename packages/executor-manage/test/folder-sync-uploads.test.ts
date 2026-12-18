@@ -1,22 +1,19 @@
 import assert from 'node:assert/strict'
-import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 
-import type { PrismaClient } from '@prisma/client'
-import { collectStream } from '@nessie/runtime'
+import { collectStream, getStorage } from '@nessie/runtime'
 import {
   FOLDER_SYNC_PART_BYTES,
-  FolderSyncPageResponseSchema,
   folderSyncDownloadEtag,
-  folderSyncPartCount,
   type FolderSyncUploadIntent,
 } from '@nessie/schemas'
 
 import { readFolderSyncVersionBytes } from '../src/folder-sync-bytes.js'
 import { FolderSyncError } from '../src/folder-sync-errors.js'
 import { pruneFolderSyncUploads } from '../src/folder-sync-sweeps.js'
-import { beginFolderSyncUpload, completeFolderSyncUpload, putFolderSyncUploadPart } from '../src/folder-sync-uploads.js'
-import { dbTest, goLive, seedSyncWorld, syncPrisma, type SyncWorld } from './folder-sync-fixture.js'
+import { dbTest, goLive, seedSyncWorld, syncPrisma } from './folder-sync-fixture.js'
+import { begin, complete, digestOf, newPage, part, refused, sendAll } from './folder-sync-upload-fixture.js'
 
 /**
  * Upload sessions and downloads (docs/standards/folder-sync.md → "Wire"):
@@ -25,48 +22,6 @@ import { dbTest, goLive, seedSyncWorld, syncPrisma, type SyncWorld } from './fol
  * retry after its parts are gone, a completion racing the expiry sweep, and
  * the bytes route's Range and ETag.
  */
-
-const digestOf = (bytes: Buffer) => `sha256:${createHash('sha256').update(bytes).digest('hex')}`
-
-const refused = (code: string) => (error: unknown) => {
-  assert.ok(error instanceof FolderSyncError, String(error))
-  assert.equal(error.code, code)
-  return true
-}
-
-const begin = (
-  prisma: PrismaClient, world: SyncWorld, intent: FolderSyncUploadIntent, bytes: Buffer, sessionKey = randomUUID(),
-) =>
-  beginFolderSyncUpload(prisma, world.deps, world.signed('upload_begin', {
-    sessionKey, intent, filename: 'report.bin', mime: 'application/octet-stream', byteLength: bytes.length,
-    digest: digestOf(bytes), partCount: folderSyncPartCount(bytes.length),
-  }) as never)
-
-const part = (
-  prisma: PrismaClient, world: SyncWorld, uploadId: string, partNumber: number, bytes: Buffer, signedBytes = bytes,
-) => {
-  const sealed = world.envelope('upload_part', {
-    uploadId, partNumber, byteLength: signedBytes.length, digest: digestOf(signedBytes),
-  })
-  return putFolderSyncUploadPart(prisma, world.deps, {
-    uploadId, partNumber, envelopeHeader: sealed.header, signatureHeader: sealed.signature, bytes,
-  })
-}
-
-const sendAll = async (prisma: PrismaClient, world: SyncWorld, uploadId: string, bytes: Buffer) => {
-  for (let partNumber = 1; partNumber <= folderSyncPartCount(bytes.length); partNumber += 1) {
-    const start = (partNumber - 1) * FOLDER_SYNC_PART_BYTES
-    await part(prisma, world, uploadId, partNumber, bytes.subarray(start, start + FOLDER_SYNC_PART_BYTES))
-  }
-}
-
-const complete = (prisma: PrismaClient, world: SyncWorld, uploadId: string, now?: Date) =>
-  completeFolderSyncUpload(prisma, world.deps, uploadId, world.signed('upload_complete', { uploadId }) as never, now)
-    .then((answer) => FolderSyncPageResponseSchema.parse(answer))
-
-const newPage = (world: SyncWorld, title = 'report.bin'): FolderSyncUploadIntent => ({
-  kind: 'new_page', pageKey: randomUUID(), spaceId: world.spaces.project.id, parentPageId: null, title,
-})
 
 dbTest('a two-part file becomes a page; corrupt parts are refused; a retried complete answers again', async () => {
   const prisma = syncPrisma()
@@ -101,10 +56,9 @@ dbTest('a two-part file becomes a page; corrupt parts are refused; a retried com
     const row = await prisma.executorFolderSyncUpload.findUniqueOrThrow({ where: { id: session.uploadId } })
     assert.ok(row.completedAt)
 
-    // The parts are gone; a retried complete answers from the session.
-    await world.fileService.abortMultipartStore({
-      organizationId: world.organizationId, uploadKey: row.storageKey!, partCount: row.partCount,
-    })
+    // The expired part leases are reclaimed. A retried complete answers from the session.
+    await pruneFolderSyncUploads(prisma, world.fileService, new Date(Date.now() + 2 * 60 * 60 * 1000))
+    assert.equal(await prisma.executorFolderSyncPartAttempt.count({ where: { uploadId: session.uploadId } }), 0)
     assert.deepEqual(await complete(prisma, world, session.uploadId), created)
     const usage = await prisma.storageUsageEvent.aggregate({
       where: { organizationId: world.organizationId }, _sum: { deltaBytes: true },
@@ -209,6 +163,9 @@ dbTest('a new version from a stale base is a 409; bytes equal to the head store 
       kind: 'new_version', operationKey, pageId: page.id, baseRevision: page.revision,
       baseVersionId: page.head!.versionId, changeComment: 'Synced from Ondrej PC',
     })
+    const forged = await begin(prisma, world, version(), first)
+    await sendAll(prisma, world, forged.uploadId, Buffer.from(first.map(byte => byte ^ 1)))
+    await assert.rejects(complete(prisma, world, forged.uploadId), refused('EXECUTOR_FOLDER_SYNC_UPLOAD_INVALID'))
     const same = await begin(prisma, world, version(), first)
     await sendAll(prisma, world, same.uploadId, first)
     const current = await complete(prisma, world, same.uploadId)
@@ -235,6 +192,156 @@ dbTest('a new version from a stale base is a 409; bytes equal to the head store 
     assert.ok(stale.uploadId)
     assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: page.id } }), 2)
   } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('original local bytes settle remote_only after the same draft id changes remotely', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const bytes = Buffer.from('original mirror bytes')
+    const store = (text: Buffer) => world.fileService.store({
+      organizationId: world.organizationId, uploaderId: world.ownerId, filename: 'report.bin',
+      mime: 'application/octet-stream', body: Readable.from([text]),
+      attribution: { organizationId: world.organizationId, actorId: world.ownerId, actorType: 'user' },
+    })
+    const first = await store(bytes)
+    const page = await world.page(world.spaces.project.id, { kind: 'file', attachmentId: first.attachment.id })
+    const base = page.latestVersion!
+    const intent = (): FolderSyncUploadIntent => ({ kind: 'new_version', operationKey: randomUUID(), pageId: page.id,
+      baseRevision: page.revision, baseVersionId: base.id, changeComment: 'Synced original bytes' })
+    const upload = await begin(prisma, world, intent(), bytes)
+    const forged = await begin(prisma, world, intent(), bytes)
+    await sendAll(prisma, world, forged.uploadId, Buffer.alloc(bytes.length, 1))
+    const original = await prisma.attachment.findUniqueOrThrow({ where: { id: first.attachment.id } })
+    assert.equal(original.storedSha256, digestOf(bytes))
+    await sendAll(prisma, world, upload.uploadId, bytes)
+    const replacement = await store(Buffer.from('new server bytes'))
+    const edited = await world.provider.addFileVersion({
+      organizationId: world.organizationId, authorId: world.ownerId, authorType: 'user',
+      pageId: page.id, attachmentId: replacement.attachment.id,
+    })
+    assert.equal(edited?.id, base.id)
+    assert.equal(edited?.releasedAttachmentId, first.attachment.id)
+    await world.fileService.delete(first.attachment.id, world.organizationId,
+      { organizationId: world.organizationId, actorId: world.ownerId, actorType: 'user' },
+      undefined, { onlyUnreferenced: true })
+    await assert.rejects(complete(prisma, world, forged.uploadId), refused('EXECUTOR_FOLDER_SYNC_UPLOAD_INVALID'))
+    const settled = await complete(prisma, world, upload.uploadId)
+    assert.equal(settled.outcome, 'remote_only')
+    const intermediate = Buffer.from('new server bytes')
+    assert.equal(settled.page.head?.contentHash, digestOf(intermediate))
+    assert.equal(await prisma.attachment.count({ where: { organizationId: world.organizationId } }), 1)
+    await prisma.knowledgePageVersion.update({ where: { id: base.id }, data: { draftPinned: true } })
+    const newest = await store(Buffer.from('third server revision'))
+    const fork = await world.provider.addFileVersion({
+      organizationId: world.organizationId, authorId: world.ownerId, authorType: 'user',
+      pageId: page.id, attachmentId: newest.attachment.id,
+    })
+    assert.notEqual(fork?.id, base.id)
+    const replayBase = await begin(prisma, world, intent(), bytes)
+    await sendAll(prisma, world, replayBase.uploadId, bytes)
+    assert.equal((await complete(prisma, world, replayBase.uploadId)).outcome, 'remote_only')
+    const localEdit = await begin(prisma, world, intent(), intermediate)
+    await sendAll(prisma, world, localEdit.uploadId, intermediate)
+    await assert.rejects(complete(prisma, world, localEdit.uploadId), refused('EXECUTOR_FOLDER_SYNC_CONFLICT'))
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('a retried part invalidates a no-op completion with an older selection', { timeout: 5000 }, async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const bytes = Buffer.from('the current file')
+    const initial = await begin(prisma, world, newPage(world), bytes)
+    await sendAll(prisma, world, initial.uploadId, bytes)
+    const { page } = await complete(prisma, world, initial.uploadId)
+    const upload = await begin(prisma, world, { kind: 'new_version', operationKey: randomUUID(),
+      pageId: page.id, baseRevision: page.revision, baseVersionId: page.head!.versionId,
+      changeComment: 'Retry original file' }, bytes)
+    await sendAll(prisma, world, upload.uploadId, bytes)
+
+    const raced = { ...world, deps: { ...world.deps, fileService: {
+      ...world.fileService,
+      verifyMultipartDigest: async (input: Parameters<typeof world.fileService.verifyMultipartDigest>[0]) => {
+        await part(prisma, world, upload.uploadId, 1, Buffer.alloc(bytes.length, 42))
+        // The retired key is still readable. The receipt has to reject the changed selection.
+        await world.fileService.verifyMultipartDigest(input)
+      },
+    } } }
+    await assert.rejects(complete(prisma, raced, upload.uploadId), refused('EXECUTOR_FOLDER_SYNC_UPLOAD_INVALID'))
+    assert.equal(await prisma.executorFolderSyncOperation.count({ where: { executorId: world.executorId } }), 0)
+    await assert.rejects(complete(prisma, world, upload.uploadId), refused('EXECUTOR_FOLDER_SYNC_UPLOAD_INVALID'))
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('a PUT finishing after session completion cannot change the verified bytes', { timeout: 5000 }, async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  const putStarted = Promise.withResolvers<string>()
+  const finishPut = Promise.withResolvers<void>()
+  let retry: Promise<unknown> | undefined
+  try {
+    await goLive(prisma, world)
+    const bytes = Buffer.from('the current file')
+    const initial = await begin(prisma, world, newPage(world), bytes)
+    await sendAll(prisma, world, initial.uploadId, bytes)
+    const { page } = await complete(prisma, world, initial.uploadId)
+    const upload = await begin(prisma, world, { kind: 'new_version', operationKey: randomUUID(),
+      pageId: page.id, baseRevision: page.revision, baseVersionId: page.head!.versionId,
+      changeComment: 'Retry original file' }, bytes)
+    await sendAll(prisma, world, upload.uploadId, bytes)
+
+    const selected = await prisma.executorFolderSyncPartAttempt.findFirstOrThrow({
+      where: { uploadId: upload.uploadId, state: 'selected' },
+    })
+    const replacement = Buffer.alloc(bytes.length, 42)
+    const raced = { ...world, deps: { ...world.deps, fileService: {
+      ...world.fileService,
+      appendPart: async (input: Parameters<typeof world.fileService.appendPart>[0]) => {
+        putStarted.resolve(input.uploadKey)
+        await finishPut.promise
+        await world.fileService.appendPart(input)
+      },
+      discardMultipartPart: async () => { throw new Error('Inline cleanup unavailable') },
+    } } }
+    const pending = part(prisma, raced, upload.uploadId, 1, replacement)
+    retry = pending.catch(() => undefined)
+    const lateKey = await Promise.race([putStarted.promise, pending.then(() => assert.fail('PUT did not start'))])
+    assert.notEqual(lateKey, selected.uploadKey)
+
+    // The pending PUT owns no database connection or lock while completion runs.
+    const completed = await complete(prisma, world, upload.uploadId)
+    assert.equal(completed.outcome, 'already_current')
+    assert.equal(completed.page.head?.contentHash, digestOf(bytes))
+    const abandoned = await prisma.executorFolderSyncPartAttempt.findFirstOrThrow({ where: { uploadKey: lateKey } })
+    assert.equal(abandoned.state, 'retired')
+    assert.equal(abandoned.putSettled, false, 'cleanup remembers a PUT that has not returned')
+    const storage = getStorage({ provider: 'filesystem', localPath: world.storageDir })
+    assert.equal(await storage.get(lateKey + '/1'), null)
+    assert.deepEqual(await storage.get(selected.uploadKey + '/1'), bytes, 'the committed bytes are still leased')
+
+    finishPut.resolve()
+    assert.deepEqual((await pending).partsReceived, [1])
+    assert.deepEqual(await storage.get(lateKey + '/1'), replacement, 'the late PUT really landed')
+    await pruneFolderSyncUploads(prisma, world.fileService, new Date(Date.now() + 2 * 60 * 60 * 1000))
+    assert.equal(await storage.get(lateKey + '/1'), null)
+    assert.equal(await storage.get(selected.uploadKey + '/1'), null)
+    assert.equal(await prisma.executorFolderSyncPartAttempt.count({ where: { uploadId: upload.uploadId } }), 0)
+    assert.deepEqual(await complete(prisma, world, upload.uploadId), completed)
+  } finally {
+    finishPut.resolve()
+    await retry
     await world.teardown()
     await prisma.$disconnect()
   }

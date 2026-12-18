@@ -6,6 +6,7 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
+      "În Dev, deschideți Lucru și alegeți Fluxuri de lucru. Porniți de la un șablon sau o planșă goală. Atingeți un pas pentru a-l edita. Salvați schița și publicați o versiune. Modificați planul tichetului în secțiunea de dependențe.",
       "Deschideți <strong>Dev</strong> din bara laterală principală, sub <strong>Projects</strong> (Proiecte). Se deschide pe <strong>Work</strong> (Lucru).",
       "Meniul Dev are trei pagini, <strong>Work</strong>, <strong>Machines</strong> (Mașini) și <strong>Failing CI</strong> (CI cu erori), apoi <strong>Needs you</strong> (Vă așteaptă) și <strong>Tickets in progress</strong> (Tichete în lucru), cu un rând pentru fiecare tichet. După ele sunt listate sesiunile de programare de pe computerele dumneavoastră.",
       "Pe telefon, Dev se deschide pe meniul său. Alegeți de acolo <strong>Work</strong> sau un tichet.",
@@ -253,5 +254,17 @@
       "<strong>Consumul și costurile</strong> din T3 Code nu sunt afișate în Nessie. Cota pe care Nessie Computer o citește din aplicațiile dumneavoastră de programare se află la <strong>Live load</strong>."
     ],
     "more": "Pentru configurarea agenților și a fluxurilor de lucru pentru tichete, vedeți <development>Dezvoltarea</development>. Pentru computerele în sine, vedeți <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Alege modelele și nivelurile de efort preferate de agenți",
+    "intro": "Deschide <strong>Dev → Preferințe modele</strong> — sau apasă <strong>Preferințe modele</strong> în partea de sus a paginilor <strong>Lucru</strong> sau <strong>Mașini</strong> — pentru a stabili ce model și ce nivel de efort aleg agenții de programare ai echipei. Modificările se salvează automat.",
+    "steps": [
+      "Verifică <strong>Modele disponibile</strong> sus pentru a vedea modelele și nivelurile exacte de efort raportate de computerele conectate și gazdele locale.",
+      "Ordonează tabelul <strong>Prioritate</strong> trăgând rândurile sau folosind butoanele sus/jos. La potrivire egală câștigă rândul de mai sus.",
+      "Alege un model, un tip de lucru prestabilit sau propriu, nivelul de efort (cu opțiune <strong>până la</strong> pentru sarcini complexe) și note.",
+      "Folosește <strong>Adaugă rând</strong> pentru rânduri noi sau <strong>Resetează la valorile Nessie</strong> păstrând ori eliminând rândurile personalizate.",
+      "Consultă <strong>Previzualizare prompt</strong> jos pentru tabelul Markdown exact primit de agenții de dezvoltare ai echipei."
+    ],
+    "rules": "Preferințele sunt strict la nivel de echipă. Orice membru poate citi tabelul; doar administratorii echipei îl pot modifica. Textele scrise de echipă sunt încadrate în accente grave ca date și nu înlocuiesc niciodată permisiunile sau aprobările."
   }
 }

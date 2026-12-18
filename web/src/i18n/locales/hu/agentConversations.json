@@ -224,6 +224,22 @@
       "A legtöbb hibánál megjelenik, ki javíthatja. Javítás után kérje újra."
     ]
   },
+  "nessieSupport": {
+    "title": "Probléma jelentése a Nessie Supportnak",
+    "intro": "Ha maga a Nessie hagy cserben, például elveszett módosítás vagy olyan munka, amelyet nem tud befejezni, az ügynök először megjavítja, vagy kerülőutat talál. Ha a probléma súlyos, ezután megkérdezheti: <strong>Szeretné, hogy jelentsem ezt a Nessie csapatnak javításra?</strong> Bármelyik ügynöktől kérheti is, hogy jelentsen egy problémát.",
+    "steps": [
+      "Nyomja meg az <strong>Igen, jelentse</strong> gombot. Az ügynök problémaleírása egy szövegmezőben nyílik meg.",
+      "Olvassa el, és módosítson mindent, ami téves vagy hiányzik.",
+      "Nyomja meg a <strong>Küldés</strong> gombot. A <strong>Nessie Support</strong> az oldalsávban a <strong>Közvetlen üzenetek</strong> alatt jelenik meg.",
+      "A Nessie munkatársai a lehető leghamarabb ott válaszolnak. Ha további információja van, ugyanabban a beszélgetésben írjon újra."
+    ],
+    "notes": [
+      "Csak Ön látja a kérdést és a jelentést. A beszélgetés többi résztvevője csak azt látja, hogy jelentést ajánlottak fel vagy küldtek, a szövegét soha.",
+      "A Nessie Support a jelentést megkapja az Ön nevével, e-mail-címével, csapatával és cégével, az ügynök nevével, valamint az eszköze és a Nessie verziója adataival. A beszélgetést, amelyből a jelentés származik, nem tudják elolvasni.",
+      "Ha nem akar semmit küldeni, nyomja meg a <strong>Most nem</strong> vagy a <strong>Ne küldje</strong> gombot. Ha meggondolja magát, kérje újra az ügynöktől.",
+      "A panaszokat, kívánságokat és kérdéseket nem jelentik. Az ügynök csak akkor ajánl fel jelentést, ha a Nessie súlyosan cserben hagyja Önt."
+    ]
+  },
   "words": {
     "title": "A szavak jelentése",
     "items": [

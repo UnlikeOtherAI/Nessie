@@ -224,6 +224,22 @@
       "Lielākajā daļā kļūdu ir teikts, kas tās var novērst. Pēc labošanas pajautājiet vēlreiz."
     ]
   },
+  "nessieSupport": {
+    "title": "Ziņot par problēmu Nessie Support",
+    "intro": "Kad pati Nessie jūs pievil, piemēram, pazūd izmaiņa vai nevarat pabeigt darbu, aģents vispirms to labo vai atrod apkārtceļu. Ja problēma ir nopietna, tas var pajautāt: <strong>Vai vēlaties, lai ziņoju par to Nessie komandai, lai to salabotu?</strong> Jūs varat arī lūgt jebkuram aģentam ziņot par problēmu.",
+    "steps": [
+      "Nospiediet <strong>Jā, ziņot</strong>. Aģenta problēmas apraksts atveras teksta lodziņā.",
+      "Izlasiet to un labojiet visu, kas nav pareizi vai trūkst.",
+      "Nospiediet <strong>Sūtīt</strong>. <strong>Nessie Support</strong> parādās sānjoslā zem <strong>Tiešās ziņas</strong>.",
+      "Nessie veidotāji jums atbildēs turpat, cik ātri vien var. Ja vēlaties ko pievienot, rakstiet atpakaļ tajā pašā sarunā."
+    ],
+    "notes": [
+      "Tikai jūs redzat jautājumu un savu ziņojumu. Citi sarunā redz tikai to, ka ziņojums tika piedāvāts vai nosūtīts, nekad tā tekstu.",
+      "Nessie Support saņem ziņojumu ar jūsu vārdu, e-pastu, komandu un uzņēmumu, aģenta vārdu, jūsu ierīci un Nessie versiju. Viņi nevar lasīt sarunu, no kuras ziņojums nācis.",
+      "Lai neko nenosūtītu, nospiediet <strong>Ne tagad</strong> vai <strong>Nesūtīt</strong>. Ja mainīsiet domas, lūdziet aģentam vēlreiz.",
+      "Sūdzības, vēlmes un jautājumi netiek ziņoti. Aģents piedāvā ziņot tikai tad, kad Nessie jūs nopietni pievil."
+    ]
+  },
   "words": {
     "title": "Ko nozīmē vārdi",
     "items": [

@@ -48,7 +48,8 @@ const fixture = (standing = false) => {
           target: { org_id: identity.organizationId, team_id: identity.teamId } })
         const deadline = new Date(now + 25_000).toISOString()
         return new Response(JSON.stringify({ expires_at: deadline, idle_expires_at: deadline,
-          org: { org_id: identity.organizationId, org_role: 'member', teams: [identity.teamId] } }))
+          org: { org_id: identity.organizationId, org_role: 'member', teams: [identity.teamId],
+            team_roles: { [identity.teamId]: 'member' } } }))
       }
       if (unavailable) return new Response('{}', { status: 503 })
       return new Response(JSON.stringify(url.pathname === '/org/assurance/validate' ? {

@@ -1014,6 +1014,14 @@
         "label": "Agenten erstellen und ändern",
         "detail": "Agenten erstellen, die Ihnen gehören. Bei Agenten, die Sie bearbeiten dürfen, Einstellungen, AGENTS.md und personality.md, Skills, Unteragenten, Erinnerungen, Kanäle, Auslöser, Tools, Cloud-Browser und Computer ändern, im Rahmen Ihrer eigenen Berechtigungen."
       },
+      "approvals_read": {
+        "label": "Ihre Genehmigungsanfragen lesen",
+        "detail": "Die App sieht Anfragen, die in diesem Team auf Ihre Entscheidung warten."
+      },
+      "approvals_write": {
+        "label": "Für Sie über Anfragen entscheiden",
+        "detail": "Diese App kann Anfragen in Ihrem Namen genehmigen oder ablehnen. Eine Genehmigung kann einen Entwurf veröffentlichen oder eine Aktion freigeben."
+      },
       "calendar_read": {
         "label": "Teamkalender lesen",
         "detail": "Den Kalender Ihres Teams sehen, soweit jede Person ihn zeigt, wann Personen gemeinsam frei sind, sowie Ihre eigenen Arbeitszeiten und Abwesenheiten."

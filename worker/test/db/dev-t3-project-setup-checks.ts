@@ -9,6 +9,7 @@ import { loadCheckpointHostOutputScopes } from '../../src/run/executor-host-outp
 import type { BuiltinToolRuntimeContext as Context } from '../../src/run/tool-types.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import type { Fixture } from './dev-t3-readiness-checks.js'
+import { bindFixtureDevHost } from './dev-verified-host.js'
 
 export function projectSetupChecks(fixture: () => Fixture) {
   it('Configure without starting, then admit one ticket — resume after the Computer connects, reject borrowed authority', async () => {
@@ -41,7 +42,7 @@ export function projectSetupChecks(fixture: () => Fixture) {
       privateAssignments: { create: { agentId, role: 'use', principalKind: 'agent' } } } })
     try {
       await grant(true)
-      await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
+      await bindFixtureDevHost(prisma, environmentId, machine.id)
       const second = await runProjectSetupRead(room, resume)
       assert.doesNotMatch(second.outputPreview, /Which models|Private computer|example.test/)
       const report = JSON.parse(second.outputPreview)
@@ -98,8 +99,9 @@ export function projectSetupChecks(fixture: () => Fixture) {
     const policy = agent.toolPolicy as Record<string, boolean>
     await prisma.agent.update({ where: { id: agentId }, data: { toolPolicy: { ...policy, project_operator: true } } })
     const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
-      pairingOwnerUserId: editorId, status: 'online', scopeKind: 'organization', devKind: 'team',
-      lastSeenAt: new Date(), label: 'Team machine' } })
+      pairingOwnerUserId: editorId, status: 'online', scopeKind: 'private', devKind: 'team',
+      lastSeenAt: new Date(), label: 'Team machine',
+      privateAssignments: { create: { agentId, role: 'use', principalKind: 'agent' } } } })
     const connection = await prisma.boardSourceConnection.create({ data: { organizationId, selectedTeamId: teamId,
       ownerUserId: editorId, provider: 'github', externalAccountId: randomUUID() } })
     const epoch = await prisma.boardSourceAuthorityEpoch.create({ data: { organizationId, teamId,
@@ -113,7 +115,7 @@ export function projectSetupChecks(fixture: () => Fixture) {
       container: { kind: 'repository', owner: 'fixtures', repo: 'setup' }, healthState: 'active' } })
     try {
       await grant(true)
-      await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
+      await bindFixtureDevHost(prisma, environmentId, machine.id)
       const calls: unknown[] = []
       let remoteUrl = 'git@github.com:Fixtures/Setup.git'
       const ctx = { db: prisma, actor: room.actorContext, resolver: room.mcpSecrets!.resolver,

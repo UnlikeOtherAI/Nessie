@@ -179,5 +179,9 @@
       "El desament d’aquest dossier omet la posada en cua automàtica de l’incrustat d’IA. El dossier complet continua disponible mitjançant els enllaços de document del tiquet i del CRM i les lectures directes. Els fragments de text i els enllaços de document deterministes continuen desant-se; no es garanteix la cerca semàntica ni la memòria automàtica que necessitin els incrustats omesos. És una limitació d’aquesta operació concreta, no una prohibició permanent de la indexació autoritzada per separat.",
       "La feina generativa usa el canal local admès de l’investigador, sense alternativa al núvol. Els incrustats i la indexació del desplegament són un límit de tractament separat. El patrocini no dona a l’investigador drets d’enviament de correu ni de la Safata de sortida, i no hereta les correccions privades ni la memòria del coordinador."
     ]
+  },
+  "failurePause": {
+    "title": "Pausa després d’errors",
+    "text": "Un activador programat s’atura després de tres errors consecutius. Consulteu l’error a Activadors i repreneu-lo després de corregir-lo."
   }
 }

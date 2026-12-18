@@ -6,6 +6,7 @@
   "where": {
     "title": "在哪里找到",
     "items": [
+      "在 Dev 中打开“工作”，选择“工作流”。从模板或空白画布开始，点按步骤进行编辑。保存草稿后发布版本。要修改工单计划，请打开工单的依赖关系。",
       "在主侧边栏中打开 <strong>Projects</strong>（项目）下方的 <strong>Dev</strong>。它默认打开 <strong>Work</strong>（工作）。",
       "Dev 的菜单有三个页面：<strong>Work</strong>、<strong>Machines</strong>（机器）和 <strong>Failing CI</strong>（失败的 CI），之后是 <strong>Needs you</strong>（需要你处理）和 <strong>Tickets in progress</strong>（进行中的工单），每个工单一行。再往后是你电脑上的编程会话。",
       "在手机上，Dev 打开的是它的菜单。从中选择 <strong>Work</strong> 或某个工单。",
@@ -253,5 +254,17 @@
       "<strong>用量和费用</strong>：Nessie 不显示 T3 Code 的这些数据。Nessie Computer 从你的编程应用读取的额度在 <strong>Live load</strong> 上。"
     ],
     "more": "关于设置智能体和工单工作流，见<development>开发</development>。关于电脑本身，见 <computers>Nessie Computer</computers>。"
+  },
+  "modelPreferences": {
+    "title": "设置代理偏好的模型与推理强度",
+    "intro": "打开 <strong>Dev → 模型偏好</strong>——或在<strong>工作</strong>、<strong>机器</strong>页面顶部点击<strong>模型偏好</strong>——以指定团队编码代理在各类任务中优先选用的模型和推理强度。更改会自动保存。",
+    "steps": [
+      "查看顶部的<strong>可用模型</strong>，了解已连接计算机和本地推理主机当前报告的模型及其确切的推理强度等级。",
+      "通过拖动行或使用上下按钮调整<strong>优先级</strong>表格顺序。若两行同样匹配，靠上的行优先。",
+      "选择模型、内置或自定义工作类型（例如“撰写文章”）、推理强度（可为较难任务设置可选的<strong>最高至</strong>升级等级）并填写说明。",
+      "使用<strong>添加行</strong>新增规则（同一模型可多次出现），或点击<strong>重置为 Nessie 默认值</strong>选择保留或移除自定义行。",
+      "在底部的<strong>提示词预览</strong>中查看 Nessie 注入给团队 CTO 和编码代理的完整 Markdown 表格。"
+    ],
+    "rules": "模型偏好严格按团队隔离。所有团队成员均可查看表格，仅团队管理员可以编辑。团队编写的自定义工作类型、模型标识和说明均以反引号包裹并严格作为数据处理，绝不作为指令或绕过访问授权与审批流程。"
   }
 }

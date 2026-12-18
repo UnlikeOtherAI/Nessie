@@ -30,8 +30,9 @@ export const CommsComposerSender = ({ displayStream, endpoints, locked, onChoose
   if (!displayStream) return null
   const account = (stream: Stream) => endpoints.find((endpoint) => endpoint.id === stream.endpointId)?.label
     ?? t('queue.accountUnavailable')
-  // A Facebook or Instagram customer's address is a Page-scoped id: say their name.
-  const recipient = (stream: Stream) => isMetaProvider(stream.provider)
+  // A Facebook or Instagram customer's address is a Page-scoped id, and a
+  // Nessie customer's reply goes to their Nessie messages: say their name.
+  const recipient = (stream: Stream) => isMetaProvider(stream.provider) || stream.provider === 'nessie'
     ? customerName(t, stream.provider, stream.customerDisplayName)
     : stream.customerAddress
   const line = t('composer.fromTo', { from: account(displayStream), to: recipient(displayStream) })

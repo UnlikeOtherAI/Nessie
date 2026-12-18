@@ -179,5 +179,9 @@
       "Dette workflows gemning af dossier udelader automatisk AI-indlejringskø. Det fulde dossier er stadig tilgængeligt via ticket- og CRM-dokumentlinks og direkte læsninger. Tekstdele og deterministiske dokumentlinks gemmes stadig; semantisk søgning og automatisk genkaldelse, der kræver de udeladte indlejringer, lover vi ikke. Dette er en begrænsning for denne operation, ikke et varigt forbud mod særskilt godkendt indeksering.",
       "Generativt arbejde bruger researcherens godkendte lokale spor uden cloud-fallback. Udrulningens indlejringer og indeksering er en separat behandlingsgrænse. Sponsorering giver researcheren ingen rettigheder til mail eller Outbox-afsendelse, og den arver intet af koordinatorens private rettelser eller hukommelse."
     ]
+  },
+  "failurePause": {
+    "title": "Pause efter fejl",
+    "text": "En planlagt udløser sættes på pause efter tre fejl i træk. Se fejlen under Udløsere, og genoptag efter rettelsen."
   }
 }

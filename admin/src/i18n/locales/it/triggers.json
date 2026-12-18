@@ -1231,5 +1231,15 @@
       "first": "Una volta, quando arriva",
       "every": "A ogni arrivo"
     }
+  },
+  "circuit": {
+    "paused": "In pausa dopo 3 errori",
+    "resumeHelp": "Correggi l’errore, poi seleziona Riprendi.",
+    "count": "Errori consecutivi · {{count}}",
+    "errors": {
+      "agent_run_failed": "L’esecuzione pianificata dell’agente è fallita.",
+      "workflow_run_failed": "L’esecuzione pianificata del flusso è fallita.",
+      "delivery_failed": "La pianificazione non si è avviata all’ultimo tentativo."
+    }
   }
 }

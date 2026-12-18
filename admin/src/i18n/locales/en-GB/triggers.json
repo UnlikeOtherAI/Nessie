@@ -1231,5 +1231,15 @@
       "first": "Once, when it arrives",
       "every": "Every time one arrives"
     }
+  },
+  "circuit": {
+    "paused": "Paused after 3 failures",
+    "resumeHelp": "Fix the error, then select Resume.",
+    "count": "Consecutive failures · {{count}}",
+    "errors": {
+      "agent_run_failed": "The scheduled agent run failed.",
+      "workflow_run_failed": "The scheduled workflow run failed.",
+      "delivery_failed": "The schedule could not start after its final delivery attempt."
+    }
   }
 }

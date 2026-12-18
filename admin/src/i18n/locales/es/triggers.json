@@ -1231,5 +1231,15 @@
       "first": "Una vez, cuando llegue",
       "every": "Cada vez que llegue algo"
     }
+  },
+  "circuit": {
+    "paused": "En pausa tras 3 fallos",
+    "resumeHelp": "Corrige el error y selecciona Reanudar.",
+    "count": "Fallos consecutivos · {{count}}",
+    "errors": {
+      "agent_run_failed": "Falló la ejecución programada del agente.",
+      "workflow_run_failed": "Falló la ejecución programada del flujo de trabajo.",
+      "delivery_failed": "La programación no se pudo iniciar en el último intento de entrega."
+    }
   }
 }

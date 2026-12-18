@@ -162,7 +162,7 @@ const sizesFor = async (prisma: PrismaClient, pageIds: string[]): Promise<SizeRo
              octet_length(coalesce(v.body, '')) AS body_bytes
       FROM pages p
       JOIN knowledge_page_versions v ON v.page_id = p.id
-      ORDER BY p.id, (v.id = p.published_version_id) DESC, v.version_number DESC
+      ORDER BY p.id, (v.id = p.published_version_id) DESC, v.version_number DESC, v.draft_revision DESC
     )
     SELECT
       (SELECT coalesce(sum(CASE WHEN cv.attachment_id IS NULL

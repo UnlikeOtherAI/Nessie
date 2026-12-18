@@ -159,5 +159,9 @@
       "Vyberte tiket a otevřete ho na vlastním panelu. Zbývající práci zobrazíte pomocí názvů panelů nad seznamem. Počty <strong>Po termínu</strong>, <strong>Urgentní</strong>, <strong>Selhané</strong> a <strong>Čeká na schválení</strong> označují práci, která vyžaduje pozornost.",
       "<strong>Nejnovější dokumenty</strong> zobrazují naposledy změněné dokumenty. Jeden otevřete výběrem, nebo zvolte <strong>Dokumenty</strong> a procházejte složky projektu."
     ]
+  },
+  "liveVerification": {
+    "title": "Ověření v nasazeném prostředí",
+    "text": "V nastavení projektu vyberte nasazený web HTTPS a případně testovací nástěnku v týmu. Úkol zůstane otevřený, dokud kontroly neprojdou."
   }
 }

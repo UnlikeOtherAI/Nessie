@@ -5,11 +5,13 @@ import { AgentCardChoiceValuesSchema, AgentCardOwnAnswersSchema } from './agent-
 import { AGENT_CARD_MAX_INPUT_CHARS } from './agent-card-limits.js'
 
 /**
- * The entire durable payload on the assistant message. The card id is an
- * opaque pointer: the spec, mutable status, who may press, and the resolution
- * are all loaded from the authenticated, viewer-scoped presenter — the same
- * discipline `AppSetupCardSchema` follows, and for the same reason (a press
- * must be claimed by a conditional UPDATE on a row, not a JSON mutation).
+ * The card's entire durable payload on the assistant message. The card id is
+ * an opaque pointer: the spec, mutable status, who may press, and the
+ * resolution are all loaded from the authenticated, viewer-scoped presenter —
+ * the same discipline `AppSetupCardSchema` follows, and for the same reason (a
+ * press must be claimed by a conditional UPDATE on a row, not a JSON mutation).
+ * Beside it the message keeps what every post a run makes carries, such as
+ * `postedByRunId`, which tells the run its own card from one that arrived.
  */
 export const AgentCardMessageMetadataSchema = z
   .object({
@@ -20,7 +22,6 @@ export const AgentCardMessageMetadataSchema = z
       })
       .strict(),
   })
-  .strict()
 export type AgentCardMessageMetadata = z.infer<typeof AgentCardMessageMetadataSchema>
 
 /**

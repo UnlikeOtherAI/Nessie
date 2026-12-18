@@ -107,6 +107,10 @@ inputs = [
   "worker/package.json",
   "worker/tsconfig.workspace-declarations.json",
   "web/package.json",
+  "api/tsconfig.json",
+  "worker/tsconfig.json",
+  "web/tsconfig.json",
+  "cli/tsconfig.json",
   "cli/package.json",
   "mobile/package.json",
   "mobile/patches",
@@ -185,6 +189,7 @@ inputs = [
   "executor/src/t3-session/requests",
   "packages",
   "scripts/dev-ports.mjs",
+  "scripts/dev-ports.d.mts",
 ]
 
 [[recipes.admin-typecheck.steps]]
@@ -2186,3 +2191,253 @@ name = "benchmark"
 kind = "test"
 needs = ["migration-checks"]
 run = "node scripts/benchmarks/db-schema-reduction.mjs"
+
+[recipes.workflow-v2-contract]
+description = "Check workflow DAG, classifier, bindings and model selection"
+hosts = ["any"]
+cpu = 2
+memory = "4GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "worker/package.json",
+  "worker/tsconfig.workspace-declarations.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "native/dictation/contract.ts",
+  "native/dictation/transcription.ts",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "scripts/dev-ports.mjs",
+]
+
+
+[[recipes.workflow-v2-contract.steps]]
+name = "install"
+run = "pnpm install --filter nessie --filter @nessie/schemas... --frozen-lockfile --ignore-scripts"
+
+[[recipes.workflow-v2-contract.steps]]
+name = "contract"
+needs = ["install"]
+run = "pnpm --filter @nessie/schemas exec node --test --import tsx src/__tests__/workflow-v2.test.ts src/__tests__/workflow-progress-read.test.ts"
+
+[recipes.workflow-v2-db]
+description = "Build workflow services, exercise writer constraints on disposable Postgres and typecheck the API"
+timeout = "95m"
+requires = ["docker", "node>=22", "pnpm"]
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src",
+  "packages",
+  "docs/platform-skills",
+  "docs/plans/2026-11-17-supported-apps",
+  "scripts/worker-components.mjs",
+  "scripts/workflow-v2-db.mjs",
+  "admin/src/lib/workflow-designer",
+  "api/test/workflow-v2-parity.test.mjs",
+  "scripts/agent-permissions/suite-database.mjs",
+  "scripts/ci-pr-tests.mjs",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "api/src",
+  "api/test/fixtures/trigger-resource-api.ts",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/scripts",
+  "worker",
+]
+
+[recipes.workflow-v2-db.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.workflow-v2-db.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.workflow-v2-db.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+# Build shared dependencies once. The API embeds this same worker.
+[[recipes.workflow-v2-db.steps]]
+name = "build"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api... --filter=@nessie/worker... --filter=@nessie/local-inference-host... --concurrency=1"
+
+[[recipes.workflow-v2-db.steps]]
+name = "runtime"
+kind = "test"
+needs = ["build"]
+run = "pnpm --filter @nessie/worker exec node --test --import tsx test/workflow-v2.test.ts"
+
+[[recipes.workflow-v2-db.steps]]
+name = "test"
+kind = "test"
+needs = ["build"]
+run = "node scripts/workflow-v2-db.mjs"
+
+[[recipes.workflow-v2-db.steps]]
+name = "api-typecheck"
+needs = ["runtime", "test"]
+run = "pnpm --filter @nessie/api typecheck"
+
+[recipes.workflow-v2-gates]
+description = "Workflow navigation and locale coverage"
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+inputs = [
+  "interface",
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "eslint.config.js",
+  "AGENTS.md",
+  "README.md",
+  "scripts",
+  "admin",
+  "api",
+  "worker",
+  "web",
+  "cli",
+  "gateway",
+  "mobile",
+  "native",
+  "desktop",
+  "executor",
+  "packages",
+  "docs",
+  "assets",
+  "infrastructure",
+  "skills",
+  "e2e",
+  "archive",
+  "macos",
+]
+
+[[recipes.workflow-v2-gates.steps]]
+name = "install"
+run = "pnpm install --filter nessie --frozen-lockfile --ignore-scripts"
+
+[[recipes.workflow-v2-gates.steps]]
+name = "navigation"
+needs = ["install"]
+run = "pnpm lint:navigation-surfaces"
+
+[[recipes.workflow-v2-gates.steps]]
+name = "translations"
+run = "pnpm lint:translations"
+
+[recipes.workflow-designer-e2e]
+description = "Run the workflow designer in headless Chromium on phone, tablet and desktop"
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+timeout = "45m"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "worker/package.json",
+  "worker/tsconfig.workspace-declarations.json",
+  "web/package.json",
+  "api/tsconfig.json",
+  "worker/tsconfig.json",
+  "web/tsconfig.json",
+  "cli/tsconfig.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "native/dictation/contract.ts",
+  "native/dictation/transcription.ts",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "scripts/dev-ports.mjs",
+]
+
+[[recipes.workflow-designer-e2e.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.workflow-designer-e2e.steps]]
+name = "browser"
+needs = ["install"]
+run = "pnpm exec playwright-core install chromium --only-shell"
+
+[[recipes.workflow-designer-e2e.steps]]
+name = "workflow-designer"
+needs = ["browser"]
+kind = "test"
+run = "pnpm --filter @nessie/admin test:e2e:workflow-designer"

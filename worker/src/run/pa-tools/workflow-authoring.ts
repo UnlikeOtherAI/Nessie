@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import {
+  workflowCommand,
   auditWorkflowMutation,
   canActorReadWorkflowRun,
   canActorStartWorkflowRun,
@@ -12,6 +13,7 @@ import {
   workflowTriggerTypeRefusal,
 } from '@nessie/team-admin'
 import {
+  isWorkflowCommand,
   AgentTriggerTypeSchema,
   WorkflowPreviewMessageMetadataSchema,
 } from '@nessie/schemas'
@@ -401,5 +403,20 @@ export const runWorkflowRunStatusTool = async (
       ...steps.map((step) => `${step.title || step.stepKey}: ${step.status}`),
     ].join('\n'),
     toolName: 'workflow_run_status',
+  }
+}
+
+export function dispatchWorkflowV2(name: string, args: Record<string, unknown>, context: BuiltinToolRuntimeContext) {
+  if (!isWorkflowCommand(name)) return null
+  if ('workflowTemplateId' in args || 'workflowInstallationId' in args ||
+    name === 'workflow_create' && (args.graph as { schemaVersion?: number } | undefined)?.schemaVersion !== 2 ||
+    name === 'workflow_list' && Object.keys(args).some(key => key !== 'version')) return null
+  return async (): Promise<ToolExecutionResult> => {
+    const { member } = await resolveOperatorAwareMember(context, name)
+    const result = await workflowCommand(context.prisma, member.actorContext, name, args, projectId => {
+      if (!context.consumedSources) throw new Error('A ticket source receipt is required.')
+      context.consumedSources.add({ scopeType: 'project', scopeId: projectId })
+    })
+    return { inputSummary: name, outputPreview: JSON.stringify(result), toolName: name }
   }
 }

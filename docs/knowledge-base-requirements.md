@@ -10,8 +10,9 @@
 
 > Phase B note: this document now describes the future external facade/source tier.
 > The first-party authoring envelope is implemented as `KnowledgeSpace`,
-> hierarchical `KnowledgePage`, append-only `KnowledgePageVersion`, and `PageLabel`
-> behind the `KnowledgeProvider` interface.
+> hierarchical `KnowledgePage`, `KnowledgePageVersion`, and `PageLabel` behind the
+> `KnowledgeProvider` interface. Published versions and pinned draft revisions
+> are immutable. The active draft accepts successive edits until publication.
 
 ## 1) Decision on terminology
 
@@ -660,15 +661,13 @@ store/delete keeps per-scope usage accurate. REST surface
 **Markdown is the native document format.** A Markdown file node retains its
 attachment as the authoritative byte source. On create, replacement, restore,
 and backfill, the native writer reads those bytes through `FileService`, writes
-the exact UTF-8 body projection plus `sourceContentHash` onto the append-only
-version, then indexes that same body in the enclosing transaction. The reader
-uses the hash to recognize canonical Markdown even if the display title is
-renamed without a `.md` suffix. Its Edit action downloads the pinned version
-and saves as it is typed: each upload is a new attachment using the version it
-edited as the CAS base, so a second writer cannot overwrite an editor's opened
-bytes silently, and the server collapses a sitting's uploads into one version
-(deleting the replaced bytes through `FileService`), sealed when the dialog
-closes or after ten quiet minutes. An upload somebody else beat reloads the
+the exact UTF-8 body projection plus `sourceContentHash` onto the version,
+then indexes that same body in the enclosing transaction. The reader uses the
+hash to recognize canonical Markdown even if the display title loses its
+`.md` suffix. Its Edit action downloads the version and draft revision it
+opened. Each save uploads a replacement attachment and checks both values
+before editing the active draft. Unreferenced draft bytes are released through
+`FileService` after commit. An upload somebody else beat reloads the
 newest version and the dialog's status line says so; the dialog has **Done**,
 not Save or Cancel. The attachment remains the download source for every
 version, while the body is the searchable/renderable projection rather than a
@@ -726,10 +725,9 @@ page itself editable in Preview, and saves nothing by hand
 (`html/useHtmlAutosave.ts`). A change is saved a second after the typing rests,
 at once on Ctrl/Cmd+S, when the cursor leaves the code and when the person
 turns to the chat; the bar says "Saving…" and "Saved", then shows the version
-again. The saves of one sitting fold into one version through the
-file-version route's `version` field, as the Markdown editor's do
-(`version-collapse.ts`), and leaving the file seals it. A page edit replaces the inside of the
-source's `<body>` and leaves every other byte as written, scripts and event
+again. Both HTML and Markdown saves edit the active draft until publication.
+A page edit replaces the inside of the source’s `<body>` and leaves every
+other byte as written, scripts and event
 attributes included (`replaceHtmlBody`); a file whose body tags cannot be found
 in its text is written whole from the parsed document. A version somebody else
 saved, a colleague or the designer, arrives in place the moment it is saved
@@ -737,8 +735,8 @@ saved, a colleague or the designer, arrives in place the moment it is saved
 history, and a page being typed on holds still. What the person typed since
 their own last save goes on top of it. Each change is read as the stretch of
 text it replaced; when the two stretches are apart both are kept
-(`html/html-merge.ts`), and when they meet the person's own words stand and
-the other version stays in the history. Everybody in the file is on its live
+(`html/html-merge.ts`). Overlapping changes pause autosave and keep the
+person’s text in the editor so they can resolve the conflict. Everybody in the file is on its live
 lane and in the bar's presence strip; a writer typing in the code or on the
 page is named as editing in their presence colour, and so is the designer
 while it saves ([collaboration presence](standards/collaboration-presence.md)).
@@ -811,14 +809,13 @@ declares optional `embedding vector(1024)`, `embeddingModel`, `dims`, and a
 generated `searchVector` with HNSW/GIN indexes.
 
 Embeddings are now populated asynchronously: every version save enqueues a
-`knowledge.embed` queue job (transactionally, idempotency key
-`kb-embed:<pageId>:<versionId>`), and the worker fills NULL embeddings —
-copying by `contentHash` within the org first (identical content never
-re-embeds), then batching ≤64 chunks per provider call
+`knowledge.embed` queue job with an idempotency key covering the page, version,
+model and draft revision. The worker copies matching embeddings by `contentHash`
+within the org, then batches up to 64 remaining chunks per provider call
 (`worker/src/control/knowledge-embed.ts`, billed to the token ledger as a
-system actor). Chunk rows are immutable per append-only version; superseded
-versions' chunks are deleted after a newer version embeds. Retrieval is the
-hybrid search described in §3 (TypeScript RRF fusion via `@nessie/retrieval`,
+system actor). Chunk contents are bound to one draft revision. Editing that
+draft replaces its chunks, and a stale embed job cannot overwrite the new chunks.
+Retrieval uses the hybrid search in §3 (TypeScript RRF fusion via `@nessie/retrieval`,
 not PL/pgSQL `match_*` functions). Body-ref and file-backed versions still
 need a streaming ingestion/extraction path (redesign plan Phase 5).
 

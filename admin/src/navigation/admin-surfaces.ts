@@ -342,6 +342,7 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     depth: 2,
     identityOf: (match) => `workflow-designer:${match[1] ?? 'new'}`,
     keyScope: () => 'workflow-designer',
+    intent: { state: ['schema', 'ticket', 'view'] },
     parentOf: toAutomations,
     pattern: /^\/admin\/automations\/workflows\/designer(?:\/([^/]+))?$/,
     root: adminRoot,

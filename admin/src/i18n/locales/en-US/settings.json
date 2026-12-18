@@ -1014,6 +1014,14 @@
         "label": "Create and change agents",
         "detail": "Create agents you own. For agents you can edit, change their settings, AGENTS.md and personality.md, skills, sub-agents, memories, channels, triggers, tools, cloud browser and computers, within your own permissions."
       },
+      "approvals_read": {
+        "label": "Read your approvals",
+        "detail": "See the requests waiting for your decision in this team."
+      },
+      "approvals_write": {
+        "label": "Decide approvals for you",
+        "detail": "This app can approve or decline requests on your behalf. An approval can publish a draft or let an action go ahead."
+      },
       "calendar_read": {
         "label": "Read the team calendar",
         "detail": "See your team’s calendar as far as each person shows it, when people are free together, and your own working hours and time off."

@@ -108,7 +108,7 @@ export const TriggerDetailPage = () => {
   // Only while the schedule is actually stopped: a stale reason left over from
   // a repaired failure would otherwise keep claiming it is broken.
   const healthMessage =
-    trigger.status === 'needs_reauthorization' || trigger.status === 'error'
+    trigger.status === 'needs_reauthorization' || trigger.status === 'error' || trigger.scheduledFailures?.lastError
       ? getTriggerHealthMessage(trigger)
       : null
   // Team authorisation can be transferred to an admin in the same team.
@@ -248,15 +248,19 @@ export const TriggerDetailPage = () => {
               {t('detail.readOnly')}
             </p>
           ) : null}
+          {trigger.scheduledFailures ? <p className="text-sm text-[color:var(--tx2)]">
+            {t('circuit.count', { count: trigger.scheduledFailures.count })}
+          </p> : null}
           {healthMessage ? (
             <div
               className="max-w-3xl rounded-lg border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-2.5"
               role="status"
             >
               <div className="text-sm font-medium text-[color:var(--danger-text)]">
-                {t('detail.stopped')}
+                {trigger.scheduledFailures?.paused ? t('circuit.paused') : status.label}
               </div>
               <p className="mt-1 text-sm text-[color:var(--tx2)]">{healthMessage}</p>
+              {trigger.scheduledFailures?.paused ? <p className="mt-1 text-sm">{t('circuit.resumeHelp')}</p> : null}
               {needsTakeOver && canTakeOver ? (
                 <button
                   className="admin-button admin-button-secondary mt-2"

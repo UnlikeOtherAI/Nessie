@@ -2,8 +2,8 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, conversableSiteAgentFilter } from '@nessie/db'
 import type { EntitySearchGenerator, GeneratorQuery, SearchHit, SearchViewer } from '@nessie/retrieval'
 import {
-  AgentAvatarBackgroundColorSchema, buildEntityPath, buildPage, decodeKeysetCursor, resolvePageLimit,
-  type PaginationParams, type AgentRecord, type AuthorizedActionContext,
+  AgentAvatarBackgroundColorSchema, buildEntityPath, buildPage, decodeKeysetCursor, NESSIE_SUPPORT_AGENT_SLUG,
+  resolvePageLimit, type PaginationParams, type AgentRecord, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority } from '@nessie/runtime'
 
@@ -124,8 +124,10 @@ export const buildAgentEntitlementWhere = (
     // agent whose per-user DM had not been provisioned yet (or whose binding
     // was bootstrapped for somebody else) invisible to everyone, which is
     // exactly the unreachable-capability defect. The row is listed; what a
-    // caller may *do* with it is decided elsewhere.
-    visibilityFilters.push({ organizationId, systemManaged: true })
+    // caller may *do* with it is decided elsewhere. The Nessie Support author
+    // only signs our replies in a reporter's direct message: it is no agent of theirs.
+    visibilityFilters.push({ organizationId, systemManaged: true,
+      OR: [{ systemSlug: null }, { systemSlug: { not: NESSIE_SUPPORT_AGENT_SLUG } }] })
   }
 
   // A deleted agent is gone for every arm. It is soft-deleted and loses its

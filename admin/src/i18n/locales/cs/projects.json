@@ -743,7 +743,8 @@
       "boards": "Nástěnky",
       "fields": "Pole",
       "sources": "Připojené zdroje",
-      "computers": "Počítače"
+      "computers": "Počítače",
+      "verification": "Ověření v nasazeném prostředí"
     },
     "visibility": {
       "publicDescription": "Projekt může najít a zobrazit kdokoli v organizaci.",
@@ -1232,5 +1233,76 @@
     "chooseNamed": "Emoji pro {{name}}",
     "remove": "Odstranit emoji",
     "saveError": "Emoji sloupce se nepodařilo uložit."
+  },
+  "verification": {
+    "authority": {
+      "repository": "Repozitář Forgejo",
+      "recordedBy": "Sloučení zaznamenal uživatel {{name}}",
+      "recorded": "Sloučení zaznamenal správce",
+      "title": "Záznam o sloučení a tester",
+      "pullRequest": "Sloučený požadavek na Forgejo",
+      "recordMerge": "Zaznamenat sloučení",
+      "hostUnconfirmed": "Sloučení nebylo potvrzeno hostitelem",
+      "recordReplacement": "Zaznamenat náhradní sloučení",
+      "replacementHelp": "Nasaďte znovu zaznamenanou revizi nebo zaznamenejte náhradní sloučený požadavek a vraťte tiket do stavu Ke kontrole, aby se mohl znovu ověřit.",
+      "writer": "Agent, který změnu vytvořil",
+      "externalWriter": "Člověk nebo externí autor",
+      "tester": "Nezávislý testovací agent",
+      "assign": "Přiřadit testera",
+      "remove": "Odebrat testera",
+      "saveError": "Uložení se nezdařilo. Zkontrolujte údaje o sloučení nebo vyberte nezávislého agenta z tohoto projektu."
+    },
+    "title": "Ověření v nasazeném prostředí",
+    "states": {
+      "target_required": "Nastavit ověření",
+      "awaiting_deployment": "Čeká na nasazení",
+      "awaiting_verification": "Čeká na ověření v nasazeném prostředí",
+      "failed": "Ověření selhalo",
+      "blocked": "Ověření je zablokované",
+      "verified": "Ověřeno v nasazeném prostředí"
+    },
+    "settingsHelp": "Vyberte nasazený web HTTPS a pro kontroly, které vytvářejí úkoly, také nástěnku v tomto týmu. Zadejte adresu nasazeného API, například https://api.nessie.works. Pro ruční záznamy Forgejo zadejte adresu repozitáře.",
+    "required": "Tento projekt vyžaduje ověření v nasazeném prostředí.",
+    "environment": "Nasazený web",
+    "sandboxProject": "Testovací projekt (nepovinné)",
+    "sandboxBoard": "Testovací nástěnka",
+    "none": "Žádný",
+    "chooseBoard": "Vyberte nástěnku",
+    "save": "Uložit",
+    "clear": "Odebrat cíl",
+    "loadError": "Nastavení ověření se nepodařilo načíst.",
+    "saveError": "Použijte platnou adresu HTTPS a aktivní nástěnku v tomto týmu. Nadále platí naposledy uložené nastavení.",
+    "help": {
+      "target_required": "Přidejte cíl v nastavení projektu. Úkol zůstane mimo Hotovo.",
+      "awaiting_deployment": "Čeká se, až web zpřístupní sloučenou změnu.",
+      "awaiting_verification": "Nasazená revize je potvrzena. Před přesunem do Hotovo spusťte živé kontroly úkolu.",
+      "failed": "Úkol je znovu rozpracovaný. Před opravou si přečtěte podrobnosti o chybě.",
+      "blocked": "Proveďte požadovaný krok a spusťte kontrolu znovu. Úkol zůstane mimo Hotovo."
+    },
+    "merged": "Sloučený commit",
+    "deployed": "Nasazený commit",
+    "outcomes": {
+      "passed": "Funguje",
+      "failed": "Selhalo",
+      "blocked": "Neověřeno"
+    },
+    "reasons": {
+      "human_click": "Vyžaduje kliknutí člověka",
+      "hardware": "Vyžaduje zařízení",
+      "external_credential": "Vyžaduje externí účet nebo klíč"
+    },
+    "check": "Zkontrolovat znovu",
+    "checkError": "Kontrolu se nepodařilo dokončit. Zkuste to znovu.",
+    "openSettings": "Otevřít nastavení ověření",
+    "observedResult": "Pozorovaný výsledek",
+    "recordResult": "Zaznamenat výsledek",
+    "evalMethod": "Způsob kontroly",
+    "evalChecklist": "Kontrolní seznam",
+    "evalHttp": "Odpověď HTTPS",
+    "evalSandbox": "Vytvořit a archivovat testovací úkol",
+    "evalObserved": "Pozorovaný průchod",
+    "evalPath": "Cesta požadavku",
+    "evalExpectedText": "Očekávaný text odpovědi",
+    "evalPossibleBlock": "Možná překážka"
   }
 }

@@ -1,5 +1,9 @@
 {
   "codingLaunch": "Jos haluat käynnistää koodausistuntoja yhdistetystä sovelluksesta, avaa Omat asetukset → Tietoturva → Nessie MCP. Valitse sovellus, T3-ympäristö ja Nessie-agentti ja vahvista lupa. Voit perua luvan samalla sivulla.",
+  "approvals": {
+    "heading": "Hyväksyntäoikeudet",
+    "body": "Kun yhdistät sovelluksen, valitse <code>approvals_read</code>, jotta se näkee tässä tiimissä päätöstäsi odottavat pyynnöt. Valitse <code>approvals_write</code>, jos sovellus saa hyväksyä tai hylätä pyyntöjä puolestasi."
+  },
   "address": {
     "heading": "Osoite",
     "intro": "Käytä Claudessa ja muissa mukautetuissa asiakasohjelmissa yleistä MCP-osoitetta.",

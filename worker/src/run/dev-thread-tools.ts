@@ -90,7 +90,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       const page = await confirmWorkspace()
       if (page.thread.activeRunId !== null) throw new Error('Wait for the writer to finish.')
       const result = await reviewTicket(prisma, writer, link, input.head, ctx.run.id, readRoutes,
-        revalidate, client)
+        revalidate, client, undefined, input.workflowRequestId ? { id: input.workflowRequestId, ctx } : undefined)
       ctx.consumedSources!.addHostOutputScope(launchConversationScope(ctx.channel.id))
       return result
     }

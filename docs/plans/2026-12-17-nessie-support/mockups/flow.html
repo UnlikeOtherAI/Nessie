@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nessie Support: from a complaint to our reply</title>
+<style>
+/* Page chrome takes the host's theme. Everything inside .screen is the Nessie admin's own
+   "nessie" theme (admin/src/styles.css), so the mock-up reads as the product. */
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font-sans,system-ui,"Segoe UI",sans-serif);color:var(--foreground,#0b172a)}
+button,input,textarea{font:inherit;color:inherit}
+.views{display:flex;flex-wrap:wrap;gap:10px 20px;margin-bottom:10px}
+.owner{display:grid;gap:4px}
+.owner>span{font-size:12px;color:var(--muted-foreground,#5b6b82)}
+.owner>div{display:flex;gap:4px}
+.view{position:relative;min-height:34px;padding:0 12px;border:1px solid var(--border,#dde3ec);border-radius:8px;background:transparent;font-size:13px;cursor:pointer}
+.view[aria-pressed=true]{background:var(--foreground,#0b172a);color:var(--background,#fff);border-color:transparent}
+.view .dot{position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:99px;background:#dc2626;border:2px solid var(--background,#fff)}
+.hint{display:flex;gap:12px;align-items:baseline;justify-content:space-between;margin:10px 0 0;font-size:13px;color:var(--muted-foreground,#5b6b82)}
+.hint span{flex:1}.hint button{flex:none;border:0;background:none;padding:0;text-decoration:underline;cursor:pointer;font-size:13px}
+
+.screen{--rail:#eef2f8;--main:#fff;--sep:#dde3ec;--tx:#0b172a;--tx2:#334155;--tx3:#5b6b82;--lnk:#1a66d9;--ac:#1f6feb;--ac-h:#1858c4;--ac-soft:rgba(31,111,235,.12);
+--ok:#166534;--ok-soft:rgba(21,128,61,.12);--warn:#92400e;--warn-soft:rgba(217,119,6,.14);--weak:rgba(11,23,42,.05);--danger:#dc2626;
+container-type:inline-size;color-scheme:light;background:var(--main);color:var(--tx);border:1px solid var(--sep);border-radius:12px;overflow:hidden;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.45}
+.screen button{cursor:pointer}
+.screen :focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.app{display:grid;grid-template-columns:184px minmax(0,1fr);height:600px}
+.side{background:var(--rail);border-right:1px solid var(--sep);padding:12px 8px;overflow:auto}
+.team{display:flex;align-items:center;gap:8px;padding:0 6px 10px;font-weight:600;font-size:13px}
+.team i{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-style:normal;color:#fff;font-size:12px}
+.side h4{margin:10px 6px 4px;font-size:11px;font-weight:600;color:var(--tx3)}
+.side button,.side span.row{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;border:0;border-radius:7px;background:none;padding:0 6px;font-size:13px;color:var(--tx2);text-align:left}
+.side button:hover{background:var(--weak)}
+.side .on{background:var(--ac-soft);color:var(--tx);font-weight:600}
+.side .new{font-weight:700;color:var(--tx)}
+.count{margin-left:auto;min-width:18px;height:18px;border-radius:99px;background:var(--danger);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;padding:0 5px}
+.col{display:flex;flex-direction:column;min-width:0;min-height:0}
+.head{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px;border-bottom:1px solid var(--sep)}
+.head h3{margin:0;font-size:14px;font-weight:600}
+.head small{display:block;font-size:12px;color:var(--tx3)}
+.head .sp{flex:1;min-width:0}
+.feed{flex:1;min-height:0;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.msg{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px}
+.msg p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.by{font-size:13px;font-weight:600}.by time{margin-left:6px;font-weight:400;font-size:12px;color:var(--tx3)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:12px;flex:none}
+.av.s{width:20px;height:20px;font-size:10px}.av.l{width:40px;height:40px;font-size:14px}
+.av.jana{background:#b4436c}.av.scout{background:#0f766e}.av.ns{background:#0b172a}.av.ns svg{width:62%}.av.pk{background:#7c3aed}.av.mo{background:#b45309}
+.box{margin:12px 16px 16px;border:1px solid var(--sep);border-radius:12px;padding:8px;display:flex;gap:8px;align-items:flex-end}
+.box textarea{flex:1;min-width:0;border:0;outline:0;resize:none;background:none;font-size:14px;line-height:20px;padding:5px 6px}
+.btn{min-height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--sep);background:var(--main);font-size:13px;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--weak)}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn.p:hover{background:var(--ac-h)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{border:0;background:none;padding:0;color:var(--lnk);font-size:13px;font-weight:500}.link:hover{text-decoration:underline}
+
+.card{max-width:34rem;margin-top:8px;border:1px solid var(--sep);border-radius:14px;padding:12px;font-size:13px}
+.ct{display:flex;align-items:flex-start;gap:8px}
+.ct b{flex:1;font-size:14px;font-weight:600;line-height:20px}
+.pill{flex:none;border-radius:99px;padding:1px 9px;font-size:11px;line-height:18px;font-weight:600;background:var(--weak);color:var(--tx2)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.new{background:var(--ac-soft);color:var(--ac-h)}.pill.w{background:var(--warn-soft);color:var(--warn)}
+.card label{display:block;margin:10px 0 4px;font-size:12px;font-weight:600;color:var(--tx2)}
+.card textarea{display:block;width:100%;min-height:190px;border:1px solid var(--sep);border-radius:8px;background:var(--main);padding:8px 10px;font-size:13px;line-height:19px;resize:vertical}
+.card textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 2px var(--ac-soft)}
+.fine{margin:8px 0 0;font-size:12px;color:var(--tx3)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.sent{margin:8px 0 0;color:var(--tx2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.quiet{margin:6px 0 0;font-size:12px;color:var(--tx3)}
+.file{display:inline-flex;align-items:center;gap:8px;margin-top:8px;border:1px solid var(--sep);border-radius:10px;padding:6px 12px 6px 6px;font-size:13px;font-weight:500}.file b{border-radius:6px;background:var(--ok-soft);color:var(--ok);font-size:11px;padding:4px 6px}.file small{font-size:12px;font-weight:400;color:var(--tx3)}
+.from{margin:4px 0 0;font-size:12px;color:var(--tx3)}
+
+.inbox{display:grid;grid-template-columns:minmax(0,1fr) 232px;height:600px}
+.bub{max-width:82%;border:1px solid var(--sep);border-radius:16px 16px 16px 4px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;width:fit-content}
+.grp{display:grid;gap:3px}.grp.out{justify-items:end}
+.grp.out .bub{border-color:transparent;border-radius:16px 16px 4px 16px;background:var(--ac-soft)}
+.grp small{font-size:12px;color:var(--tx3);padding:0 4px}
+.as{padding:0 16px;font-size:12px;color:var(--tx3);margin:10px 0 -6px}
+.det{border-left:1px solid var(--sep);padding:14px;overflow:auto;display:grid;gap:14px;align-content:start;font-size:13px}
+.det .p{display:flex;gap:10px;align-items:center}.det .p b{display:block}
+.det h4{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--tx3)}
+.det section{border-top:1px solid var(--sep);padding-top:12px}
+.det dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.det dt{color:var(--tx3)}.det dd{margin:0;overflow-wrap:anywhere}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:12px;font-weight:600;color:var(--tx3);text-align:left;padding:8px 16px;border-bottom:1px solid var(--sep)}
+.tbl td{padding:10px 16px;border-bottom:1px solid var(--sep);vertical-align:middle}
+.tbl .n{display:flex;align-items:center;gap:8px;font-weight:600}
+.tbl small{display:block;color:var(--tx3);font-size:12px;font-weight:400}
+.tbl tr.hit{background:var(--ac-soft)}
+.crm{min-height:600px}
+.empty{flex:1;display:grid;place-content:center;justify-items:center;gap:4px;text-align:center;color:var(--tx3);padding:24px}
+.empty b{color:var(--tx)}
+@container (max-width:600px){
+.app{grid-template-columns:minmax(0,1fr);height:640px}.side{display:none}
+.inbox{grid-template-columns:minmax(0,1fr);height:auto}.inbox .feed{min-height:300px}.det{border-left:0;border-top:1px solid var(--sep)}
+.btn{min-height:44px}.hide{display:none}.bub{max-width:92%}.tbl th,.tbl td{padding-left:12px;padding-right:12px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="nn"><path d="M152.6 305.85A181.95 181.95 0 0 1 478.5 194.57L478.5 955.85A162.95 162.95 0 0 1 152.6 955.85ZM478.5 194L734.5 484.86L734.5 938.32L478.5 656.91ZM734.8 307.05A183.25 183.25 0 0 1 1101.3 307.05L1101.3 972.84A144.66 144.66 0 0 1 848 1068.3L734.5 939.09L734.5 307.05Z"/></clipPath></defs></svg>
+<div class="views" id="views"></div>
+<div class="screen" id="screen"></div>
+<p class="hint"><span id="hint"></span><button type="button" id="extra" hidden></button><button type="button" data-do="reset">Start again</button></p>
+
+<script>
+const MARK = '<svg viewBox="97.75 92.15 1058.4 1058.4" aria-hidden="true"><g clip-path="url(#nn)"><path fill="#04BC8F" d="M0 0H478.5V1254H0Z"/><path fill="#3AEFB1" d="M0 0H478.5V660.22L0 185.83Z"/><path fill="#01A8FC" d="M478.5 0H734.5V1254H478.5Z"/><path fill="#FDC501" d="M734.5 0H1254V1254H734.5Z"/><path fill="#0066FC" d="M734.5 484.41L934.56 703.8L734.5 897.15Z"/><path fill="#FC2D8A" d="M734.5 897.15L1254 395.07V1254H734.5Z"/></g></svg>'
+const DRAFT = `Exporting our Suppliers table to Excel leaves out rows.
+
+The table has 212 rows and the Excel file has 172. The last 40 are missing. Exporting the same table as CSV gives all 212.
+
+This has happened before, and an incomplete file has already gone to a supplier.`
+const REPLY = 'Hi Jana, thank you. We found the fault in the Excel export and are fixing it now. Until then, please use CSV, which gives every row. We will write here when it is fixed.'
+
+const fresh = () => ({ view: 'chat', card: 'offer', draft: DRAFT, log: [], reply: '', jana: '', ticket: false, mates: false, newInbox: false, newSupport: false })
+let s = fresh()
+const $ = (id) => document.getElementById(id)
+const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const replied = () => s.log.some((m) => m.from === 'us')
+const av = (k, size = '') => `<span class="av ${k} ${size}">${{ jana: 'JN', scout: 'S', ns: MARK, pk: 'PK', mo: 'MO' }[k]}</span>`
+
+const card = () => {
+  if (s.mates) return s.card === 'declined' ? '' : `<p class="quiet">${s.card === 'sent' ? 'Jana reported this to Nessie Support.' : 'Scout asked Jana whether to report this to the Nessie team.'}</p>`
+  if (s.card === 'declined') return '<p class="quiet">Not reported. Ask Scout if you change your mind.</p>'
+  if (s.card === 'offer') return `<div class="card"><div class="ct"><b>Would you like me to report this to the Nessie team for fixing?</b></div>
+    <div class="acts"><button class="btn p" data-do="yes">Yes, report it</button><button class="btn" data-do="no">Not now</button></div></div>`
+  if (s.card === 'write') return `<div class="card"><div class="ct"><b>Report to Nessie Support</b></div>
+    <label for="draft">Scout wrote this for you. Change anything you like.</label><textarea id="draft" data-bind="draft">${esc(s.draft)}</textarea>
+    <p class="fine">Sent with it: your name, email, team and company, Scout’s name, and your device and Nessie version. Nessie Support keeps these to reply to you. They cannot see this chat, and nobody else here sees this report.</p>
+    <div class="acts"><button class="btn p" data-do="send" ${s.draft.trim() ? '' : 'disabled'}>Send</button><button class="btn" data-do="no">Don’t send</button></div></div>`
+  return `<div class="card"><div class="ct"><b>Reported to Nessie Support</b><span class="pill ${replied() ? 'new' : 'ok'}">${replied() ? 'They replied' : 'Sent'}</span></div>
+    <p class="sent">${esc(s.log[0].text.split(/\n/)[0])}</p>
+    <div class="acts"><button class="btn" data-do="open-support">${replied() ? 'Read the reply' : 'Open Nessie Support'}</button>${replied() ? '' : '<span class="fine" style="margin:0">They will reply as soon as possible, in your direct messages.</span>'}</div></div>`
+}
+
+const side = (on) => `<nav class="side" aria-label="Channels"><div class="team"><i style="background:#b45309">D</i>Design, Acme</div>
+  <h4>Channels</h4><span class="row"># general</span><button class="${on === 'chat' ? 'on' : ''}" data-view="chat"># suppliers</button>
+  <h4>Direct messages</h4><span class="row">${av('scout', 's')}Scout</span>
+  ${s.log.length && !s.mates ? `<button class="${on === 'support' ? 'on' : s.newSupport ? 'new' : ''}" data-view="support">${av('ns', 's')}Nessie Support${s.newSupport ? '<span class="count">1</span>' : ''}</button>` : ''}</nav>`
+
+const screens = {
+  chat: () => `<div class="app">${side('chat')}<div class="col"><div class="head"><h3># suppliers</h3></div><div class="feed">
+    <div class="msg">${av('jana')}<div><div class="by">Jana Nováková<time>14:02</time></div><p>The Excel export is missing rows AGAIN. I already sent the last one to the supplier with 40 people left out!!</p></div></div>
+    <div class="msg">${av('scout')}<div><div class="by">Scout<time>14:03</time></div><p>Sorry, that is a real problem. The table has 212 rows and the file has 172, so the export itself loses them and I can’t fix that. Here is the full list as CSV, so you can resend it now.</p><span class="file"><b>CSV</b>suppliers.csv<small>212 rows</small></span>${card()}</div></div>
+    </div><div class="box"><textarea rows="1" placeholder="Message # suppliers" aria-label="Message"></textarea></div></div></div>`,
+
+  support: () => `<div class="app">${side('support')}<div class="col"><div class="head">${av('ns')}<div class="sp"><h3>Nessie Support</h3><small>The people who make Nessie. Only you see these messages.</small></div></div>
+    ${s.log.length ? `<div class="feed">${s.log.map((m, i) => `<div class="msg">${av(m.from === 'us' ? 'ns' : 'jana')}<div><div class="by">${m.from === 'us' ? 'Nessie Support' : 'Jana Nováková'}<time>${m.at}</time></div>${i ? '' : '<div class="from">Report, written with Scout</div>'}<p>${esc(m.text)}</p></div></div>`).join('')}</div>
+    <div class="box"><textarea rows="2" id="jana" data-bind="jana" placeholder="Message Nessie Support" aria-label="Message Nessie Support">${esc(s.jana)}</textarea><button class="btn p" data-do="jana-send" ${s.jana.trim() ? '' : 'disabled'}>Send</button></div>` : ''}</div></div>`,
+
+  inbox: () => s.log.length ? `<div class="inbox"><div class="col"><div class="head">${av('jana')}<div class="sp"><h3>Jana Nováková</h3><small>Design, Acme · through Nessie Support</small></div>
+    ${s.ticket ? '<span class="pill w">Ticket: To do</span>' : '<button class="btn" data-do="ticket">Create ticket</button>'}</div>
+    <div class="feed">${s.log.map((m) => `<div class="grp ${m.from === 'us' ? 'out' : ''}"><div class="bub">${esc(m.text)}</div><small>${m.from === 'us' ? `Ondrej, as Nessie Support · ${m.at}` : m.at}</small></div>`).join('')}</div>
+    <p class="as">Jana sees this as <b>Nessie Support</b></p>
+    <div class="box"><textarea rows="4" id="reply" data-bind="reply" placeholder="Reply to Jana" aria-label="Reply to Jana">${esc(s.reply)}</textarea><button class="btn p" data-do="reply" ${s.reply.trim() ? '' : 'disabled'}>Send</button></div></div>
+    <aside class="det" aria-label="Customer details"><div class="p">${av('jana', 'l')}<div><b>Jana Nováková</b><span class="pill">Internal contact</span></div></div>
+    <section><dl><dt>Team</dt><dd>Design</dd><dt>Company</dt><dd>Acme</dd><dt>Email</dt><dd>jana@acme.example</dd></dl></section>
+    <section><h4>Sent with the report</h4><dl><dt>Agent</dt><dd>Scout</dd><dt>Nessie</dt><dd>Web, build 4f2a1c9</dd><dt>Device</dt><dd>Chrome, Windows</dd></dl></section>
+    <button class="link" style="justify-self:start" data-view="crm">Open in CRM</button></aside></div>`
+    : '<div class="app" style="grid-template-columns:1fr"><div class="empty"><b>No reports yet</b><span>Go to Jana’s team chat and send one.</span></div></div>',
+
+  crm: () => `<div class="crm"><div class="head"><div class="sp"><h3>Nessie customers</h3><small>Everyone who has written to Nessie Support, marked as internal contacts. Open a person to see their conversations.</small></div></div>
+    <table class="tbl"><thead><tr><th>Name</th><th>Team</th><th class="hide">Email</th><th>Last wrote</th></tr></thead><tbody>
+    ${s.log.length ? `<tr class="hit"><td><span class="n">${av('jana', 's')}Jana Nováková</span></td><td>Design<small>Acme</small></td><td class="hide">jana@acme.example</td><td>Just now</td></tr>` : ''}
+    <tr><td><span class="n">${av('pk', 's')}Petr Kolář</span></td><td>Sales<small>Northwind</small></td><td class="hide">petr@northwind.example</td><td>Tuesday</td></tr>
+    <tr><td><span class="n">${av('mo', 's')}Maya Okafor</span></td><td>Studio, Events<small>Fern &amp; Co</small></td><td class="hide">maya@fern.example</td><td>3 Dec</td></tr></tbody></table></div>`,
+}
+
+const hint = () => s.view === 'chat' ? (s.mates ? 'This is all that everyone else in # suppliers sees.' : { offer: 'Jana has never reported anything, so she has no Nessie Support DM. Press Yes, report it.', write: 'Edit the report if you like, then press Send.',
+    declined: 'Scout drops it and does not bring it up again in this chat.', sent: replied() ? 'The card now says They replied. Press Read the reply.' : 'Sent. Nessie Support is now in Jana’s direct messages, and the report is in your Clients Inbox.' }[s.card])
+  : s.view === 'support' ? (replied() ? 'Jana can answer here. It lands in your Inbox.' : s.log.length ? 'Your replies will appear here.' : '')
+  : s.view === 'inbox' ? (replied() ? 'Open Jana’s Nessie Support chat to see your reply.' : s.log.length ? 'Write a reply and press Send. The rest of the Inbox stays as it is today.' : '') : 'One row per person, with every team they write from.'
+// The mock-up's own side button: a second look at the same moment, or text to save typing.
+const extra = () => s.view === 'chat' && s.card !== 'declined' ? ['mates', s.mates ? 'Back to Jana’s view' : 'What her teammates see']
+  : s.view === 'inbox' && s.log.length && !replied() && !s.reply ? ['example', 'Use an example reply'] : null
+
+const draw = () => {
+  const tab = (id, label, dot) => `<button type="button" class="view" aria-pressed="${s.view === id}" data-view="${id}">${label}${dot ? '<span class="dot" role="img" aria-label="New"></span>' : ''}</button>`
+  $('views').innerHTML = `<div class="owner"><span>What Jana sees, at Acme</span><div>${tab('chat', 'Team chat')}${s.log.length ? tab('support', 'Nessie Support DM', s.newSupport) : ''}</div></div>
+    <div class="owner"><span>What you see, at UnlikeOtherAI</span><div>${tab('inbox', 'Clients Inbox', s.newInbox)}${tab('crm', 'Nessie customers')}</div></div>`
+  $('screen').innerHTML = screens[s.view]()
+  $('hint').textContent = hint()
+  const more = extra()
+  $('extra').hidden = !more
+  if (more) { $('extra').dataset.do = more[0]; $('extra').textContent = more[1] }
+  for (const feed of document.querySelectorAll('.feed')) feed.scrollTop = feed.scrollHeight
+}
+const go = (view) => { s.view = view; s.mates = false; if (view === 'inbox') s.newInbox = false; if (view === 'support') s.newSupport = false }
+const act = {
+  yes: () => { s.card = 'write' }, no: () => { s.card = 'declined' }, reset: () => { s = fresh() }, ticket: () => { s.ticket = true },
+  mates: () => { s.mates = !s.mates }, example: () => { s.reply = REPLY },
+  send: () => { s.log.push({ from: 'jana', text: s.draft.trim(), at: '14:05' }); s.card = 'sent'; s.newInbox = true },
+  reply: () => { s.log.push({ from: 'us', text: s.reply.trim(), at: '14:21' }); s.reply = ''; s.newInbox = false; s.newSupport = true },
+  'jana-send': () => { s.log.push({ from: 'jana', text: s.jana.trim(), at: '14:24' }); s.jana = ''; s.newInbox = true },
+  'open-support': () => go('support'),
+}
+document.addEventListener('click', (event) => {
+  const el = event.target.closest('[data-do],[data-view]')
+  if (!el) return
+  if (el.dataset.view) go(el.dataset.view); else act[el.dataset.do]()
+  draw()
+})
+document.addEventListener('input', (event) => {
+  const key = event.target.dataset.bind
+  if (!key) return
+  s[key] = event.target.value
+  const send = event.target.closest('.card,.box').querySelector('.btn.p')
+  if (send) send.disabled = !s[key].trim()
+})
+// ?s=write opens one state directly, for screenshots.
+const jump = { write: ['yes'], declined: ['no'], sent: ['yes', 'send'], inbox: ['yes', 'send'], crm: ['yes', 'send'], reply: ['yes', 'send', 'example', 'reply'], replied: ['yes', 'send', 'example', 'reply'], support: ['yes', 'send', 'example', 'reply'], mates: ['yes', 'send', 'mates'] }
+const want = new URLSearchParams(location.search).get('s')
+for (const step of jump[want] ?? []) act[step]()
+if (['inbox', 'crm', 'support'].includes(want)) go(want)
+if (want === 'reply') go('inbox')
+draw()
+</script>
+</body>
+</html>

@@ -13,15 +13,16 @@ const tool = (id: string, label: string, summary: string, properties: Record<str
 
 const modelSelection = { type: 'object', required: ['choiceId', 'model'], properties: {
   choiceId: { type: 'string', description: 'Opaque provider instance handle from dev_machines.' },
-  model: { type: 'string' }, options: { type: 'array', items: { type: 'object', required: ['id', 'value'],
+  model: { type: 'string' }, effort: { type: 'string', description: 'One advertised effort. Omit its option ID from options when using this field.' }, options: { type: 'array', items: { type: 'object', required: ['id', 'value'],
     properties: { id: { type: 'string' }, value: { anyOf: [{ type: 'string' }, { type: 'boolean' }] } } } },
 } }
 export const DEV_THREAD_TOOLS = [
   tool('dev_thread_start', 'Start ticket thread',
     'Start one isolated ticket writer using a workspace and exact model options from dev_machines. '
-    + 'Use the offered effortOptionId for effort. Retry a lost reply with the identical arguments and key. '
+    + 'Use an advertised effort or the exact offered option ID. Retry a lost reply with the identical arguments and key. '
     + 'Never ask the writer to install tools, use personal credentials, open another PR or merge.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' },
+      workUnitId: { type: 'string', format: 'uuid', description: 'An admitted work unit of this ticket.' },
       t3ProjectId: { type: 'string', description: 'The T3 project id in that environment.' }, requestKey, message,
       title: { type: 'string' }, sourceDelegationIds, role: { type: 'string', enum: ['implementer'] }, modelSelection,
       workspaceStrategy: { type: 'object', properties: { type: { type: 'string', enum: ['worktree'] } }, required: ['type'] },
@@ -37,14 +38,16 @@ export const DEV_THREAD_TOOLS = [
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' }, requestKey },
     ['taskId', 'environmentId', 'requestKey'], false),
   tool('dev_thread_provision', 'Ask the Computer owner about setup',
-    'Ask for a human decision before an operator installs a dependency or SDK or provisions a Computer. Never perform setup in a coding session.',
+    'Ask for a human decision before an operator installs a dependency or SDK or provisions a Computer. For a standalone start, omit taskId and environmentId. Setup still requires the owner’s decision.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' },
       machineId: { type: 'string', format: 'uuid' }, component: { type: 'string' }, version: { type: 'string' },
       operation: { type: 'string', enum: ['install_dependency', 'install_sdk', 'provision_machine'] } },
-    ['taskId', 'environmentId', 'machineId', 'operation', 'component', 'version'], false),
+    ['machineId', 'operation', 'component', 'version'], false),
   tool('dev_thread_review', 'Review the published ticket head',
     'Start an independent T3 review on a separate worktree pinned to the published head. Repeat while pending and after each push. Use the returned review sessionId for delivery decisions.',
-    { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' } }, ['sessionId', 'head'], false),
+    { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' },
+      workflowRequestId: { type: 'string', format: 'uuid', description: 'Only for a requested workflow review. Reuse its exact request ID.' } },
+    ['sessionId', 'head'], false),
   tool('dev_thread_publish', 'Publish ticket pull request',
     'After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover this ticket’s one PR. Retry with the same head after a lost reply.',
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' } },

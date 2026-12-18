@@ -2,7 +2,7 @@ import { installReleaseDOM } from './release-dom.mjs'
 import { prepareReleaseFrame, serializeReleaseDocument } from './release-frame.mjs'
 import { linkReleaseModule } from './release-modules.mjs'
 
-export const loadLinkedModuleSources = async (files, cacheName, origin = location.origin) => {
+export const loadLinkedModuleSources = async (files, cacheName, origin = location.origin, prefetched = null) => {
   const linkedSources = new Map()
   if (typeof caches === 'undefined' || !cacheName) return linkedSources
   const filePaths = new Set(files.map(file => file.path))
@@ -23,10 +23,12 @@ export const loadLinkedModuleSources = async (files, cacheName, origin = locatio
   await Promise.all(Array.from({ length: 16 }, async () => {
     while (remaining.length) {
       const file = remaining.shift()
-      let source
-      const cached = await linkedCache.match(file.path).catch(() => undefined)
-      if (cached) {
-        try { source = await cached.text() } catch {}
+      let source = prefetched?.get(file.path)
+      if (typeof source !== 'string') {
+        const cached = await linkedCache.match(file.path).catch(() => undefined)
+        if (cached) {
+          try { source = await cached.text() } catch {}
+        }
       }
       if (typeof source !== 'string') {
         source = linkReleaseModule(decoder.decode(file.bytes), file.path, resolve, moduleId).source

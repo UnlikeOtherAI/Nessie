@@ -422,7 +422,10 @@ test('Forgejo preserves two PR outcomes when a second PR lands the first PR’s 
   const observed = await db.devTicketWriter.findUniqueOrThrow({ where: { id: other.id },
     select: { feedbackState: true } })
   assert.equal((observed.feedbackState as { snapshot: { mergeCommit: string } }).snapshot.mergeCommit, HEAD)
-  assert.equal((await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).lastPrState, 'MERGED')
+  const deliveryWork = await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+  assert.equal(deliveryWork.lastPrState, 'MERGED')
+  assert.deepEqual((deliveryWork.deliveryReceipt as { forgejoLiveMerge: unknown }).forgejoLiveMerge,
+    { sha: HEAD, pullRequestUrl: writerPullRequestUrl(other) })
   assert.deepEqual(notices, [])
 })
 

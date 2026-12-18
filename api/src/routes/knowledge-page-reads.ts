@@ -13,7 +13,9 @@ import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib
 import { organizationPersonNames } from '../services/organization-person-names.js';
 import { searchKnowledgePages } from '../services/knowledge-page-search.js';
 import { attachPageEnvelope, createKnowledgeAccess, policyTrace, requireKnowledgePolicy, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
-import { readableKnowledgePageVersions } from './knowledge-base-file-access.js';
+import {
+  FileDraftRevisionQuery, hasFileDraftRevision, readableKnowledgePageVersion, readableKnowledgePageVersions,
+} from './knowledge-base-file-access.js';
 import { listSharedRootSubtree, readSharedRootPageId } from './knowledge-shares.js';
 
 export const registerKnowledgePageReadRoutes = (
@@ -148,6 +150,31 @@ export const registerKnowledgePageReadRoutes = (
       sourceRef: buildNativeSourceRef(pageId, version.id),
       visibilityReason: `version history visible, ${decision.reasonCode}`,
     })))
+  })
+
+  app.get('/api/v1/knowledge/pages/:pageId/versions/:versionId', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const decision = await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'read')
+    if (!decision) return reply
+    const query = parseInput(FileDraftRevisionQuery,
+      request.query, reply, 'query')
+    if (!query) return reply
+    const { pageId, versionId } = routeParams(request.params, 'pageId', 'versionId')
+    const organizationId = actor.tenant.organizationId
+    if (!isUuid(pageId) || !isUuid(versionId)) {
+      return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Document version not found')
+    }
+    const page = await provider.getPage(organizationId, pageId)
+    if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
+    const viewer = await buildViewer(actor)
+    if (!(await accessPageSpace(actor, page, viewer, 'read', reply))) return reply
+    const version = await readableKnowledgePageVersion(access, organizationId, viewer, pageId, versionId)
+    if (!version) return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Document version not found')
+    if (!hasFileDraftRevision(version, query.draftRevision)) {
+      return sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', 'The document version changed.')
+    }
+    return reply.header('Cache-Control', 'private, no-store').send(createApiResponse(version))
   })
 
   // The document's history (docs/standards/history-reads.md): the versions

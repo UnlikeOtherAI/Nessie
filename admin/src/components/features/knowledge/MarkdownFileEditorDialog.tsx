@@ -16,16 +16,17 @@ const MARKDOWN_REST_MS = 2_000
 type Patch = { text: string; version?: true }
 
 type MarkdownFileEditorDialogProps = {
-  baseVersionId: string
+  baseVersion: { id: string; draftRevision?: number }
   filename: string
   onClose: () => void
-  onSave: (markdown: string, baseVersionId: string, version: boolean) => Promise<{ id: string }>
+  onSave: (markdown: string, baseVersionId: string, version: boolean, baseDraftRevision: number) =>
+    Promise<{ id: string; draftRevision?: number }>
   pageId: string
   token: string | null
 }
 
 export const MarkdownFileEditorDialog = ({
-  baseVersionId,
+  baseVersion,
   filename,
   onClose,
   onSave,
@@ -34,13 +35,15 @@ export const MarkdownFileEditorDialog = ({
 }: MarkdownFileEditorDialogProps) => {
   const { t } = useTranslation('knowledgeContent')
   const { t: common } = useTranslation('common')
-  const [sourceVersionId, setSourceVersionId] = useState(baseVersionId)
-  const source = useAuthedTextFromPath(versionDownloadPath(pageId, sourceVersionId), token, MARKDOWN_EDITOR_MAX_BYTES)
+  const [sourceVersion, setSourceVersion] = useState(baseVersion)
+  const source = useAuthedTextFromPath(
+    versionDownloadPath(pageId, sourceVersion.id, sourceVersion.draftRevision), token, MARKDOWN_EDITOR_MAX_BYTES)
+
   const { refetch: refetchPage } = useKnowledgePage(pageId)
   const [draft, setDraft] = useState('')
   const [loaded, setLoaded] = useState(false)
   const editorRef = useRef<HTMLTextAreaElement>(null)
-  const base = useRef(baseVersionId)
+  const base = useRef(baseVersion)
   const current = useRef('')
 
   const reload = useRef<'idle' | 'requested' | 'reading'>('idle')
@@ -57,20 +60,19 @@ export const MarkdownFileEditorDialog = ({
   }, [loaded, source.loading, source.text, source.truncated])
 
   const send = useCallback(async (patch: Patch) => {
-    const saved = await onSave(patch.text, base.current, patch.version === true)
-    base.current = saved.id
+    base.current = await onSave(patch.text, base.current.id, patch.version === true, base.current.draftRevision ?? 0)
   }, [onSave])
 
   const { conflict, flush, markDirty, retry, saveAfterRest, state } = useVersionedAutosave<Patch>({
     conflictCode: 'KNOWLEDGE_FILE_VERSION_CONFLICT',
     onConflict: () => {
       void refetchPage().then((result) => {
-        const latest = result.data?.latestVersion?.id
+        const latest = result.data?.latestVersion
         if (!latest) return
         base.current = latest
         reload.current = 'requested'
         setLoaded(false)
-        setSourceVersionId(latest)
+        setSourceVersion(latest)
       })
     },
     onSave: send,

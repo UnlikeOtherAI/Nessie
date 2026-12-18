@@ -6,6 +6,7 @@
   "where": {
     "title": "Kur tai rasti",
     "items": [
+      "Skiltyje „Dev“ atverkite darbą ir pasirinkite darbo eigas. Pradėkite nuo šablono arba tuščios drobės. Palieskite žingsnį, kad jį pakeistumėte. Išsaugokite juodraštį ir paskelbkite versiją. Bilieto planą keiskite jo priklausomybių skiltyje.",
       "Atidarykite <strong>Dev</strong> pagrindinėje šoninėje juostoje, po <strong>Projektai</strong>. Atsiveria puslapis <strong>Darbas</strong>.",
       "Dev meniu yra trys puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau – <strong>Reikia jūsų</strong> ir <strong>Vykdomos užduotys</strong>, po vieną eilutę kiekvienai užduočiai. Po jų išvardyti jūsų kompiuterių kodavimo seansai.",
       "Telefone Dev atsiveria su meniu. Jame pasirinkite <strong>Darbas</strong> arba užduotį.",
@@ -253,5 +254,17 @@
       "<strong>Naudojimas ir sąnaudos</strong> iš T3 Code Nessie nerodomi. Limitas, kurį Nessie Computer nuskaito iš jūsų kodavimo programų, rodomas ties <strong>Tiesioginė apkrova</strong>."
     ],
     "more": "Apie agentų ir užduočių darbo eigų nustatymą žr. <development>Programinės įrangos kūrimas</development>. Apie pačius kompiuterius žr. <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Pasirinkite agentų pageidaujamus modelius ir pastangų lygius",
+    "intro": "Atidarykite <strong>Dev → Modelių nuostatos</strong> — arba paspauskite <strong>Modelių nuostatos</strong> puslapių <strong>Darbas</strong> ar <strong>Įrenginiai</strong> viršuje — kad nustatytumėte, kokį modelį ir pastangų lygį komandos kūrimo agentai renkasi kiekvienai užduočiai. Pakeitimai išsaugomi automatiškai.",
+    "steps": [
+      "Viršuje esančioje skiltyje <strong>Galimi modeliai</strong> matysite prijungtų kompiuterių ir vietinių serverių pranešamus modelius bei tikslius jų pastangų lygius.",
+      "Surikiuokite lentelę <strong>Prioritetas</strong> vilkdami eilutes arba mygtukais aukštyn/žemyn. Esant vienodam tinkamumui laimi aukštesnė eilutė.",
+      "Pasirinkite modelį, integruotą arba savą darbo tipą, pastangų lygį (su pasirenkama riba <strong>iki</strong>) ir pridėkite pastabas.",
+      "Naudokite <strong>Pridėti eilutę</strong> papildomoms eilutėms arba <strong>Atkurti Nessie numatytuosius</strong> pasiliekant ar pašalinant savas eilutes.",
+      "Apačioje esančioje <strong>Užklausos peržiūroje</strong> matysite tikslią Markdown lentelę, kurią gauna komandos kūrimo agentai."
+    ],
+    "rules": "Nuostatos galioja tik pasirinktai komandai. Lentelę gali matyti visi nariai, o redaguoti — tik komandos administratoriai. Komandos įvesti tekstai apgaubiami gravisais kaip duomenys ir niekada nekeičia prieigos teisių ar patvirtinimų."
   }
 }

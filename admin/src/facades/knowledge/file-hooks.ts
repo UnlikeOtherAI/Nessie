@@ -21,14 +21,15 @@ import { refreshWrittenKnowledgePage } from './written-directory'
 export type StorageUsage = { usedBytes: string; limitBytes: string | null }
 export type StorageScopeType = 'organization' | 'project' | 'team' | 'space' | 'uploader'
 
-export const versionDownloadPath = (pageId: string, versionId: string): string =>
-  `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/download`
+export const versionDownloadPath = (pageId: string, versionId: string, draftRevision: number | undefined): string =>
+  withQueryParams(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/download`, { draftRevision: draftRevision ?? 0 })
 
 export const kbAttachmentDownloadPath = (attachmentId: string): string =>
   `/api/v1/knowledge/attachments/${attachmentId}/download`
 
 type UploadVars = {
   baseVersionId?: string
+  baseDraftRevision?: number
   file: File
   onProgress?: (progress: UploadProgress) => void
   version?: boolean
@@ -55,7 +56,7 @@ export const useUploadFileVersion = (pageId?: string, spaceId?: string) => {
   const apiClient = useApiClient()
   const { token } = useAuthSession()
   return useApiMutation({
-    mutationFn: (_api, { baseVersionId, file, onProgress, version }: UploadVars) =>
+    mutationFn: (_api, { baseVersionId, baseDraftRevision, file, onProgress, version }: UploadVars) =>
       uploadFileWithProgress<KnowledgeVersionRecord>(
         `/api/v1/knowledge/pages/${pageId}/file-version`,
         file,
@@ -63,6 +64,7 @@ export const useUploadFileVersion = (pageId?: string, spaceId?: string) => {
         onProgress,
         {
           ...(baseVersionId ? { baseVersionId } : {}),
+          ...(baseDraftRevision === undefined ? {} : { baseDraftRevision: String(baseDraftRevision) }),
           ...(version === undefined ? {} : { version: String(version) }),
         },
       ),
@@ -90,28 +92,28 @@ export type ArchiveEntry = {
 }
 export type ArchiveListing = { entries: ArchiveEntry[]; tooLarge: boolean }
 
-export const useArchiveEntries = (pageId?: string, versionId?: string) =>
+export const useArchiveEntries = (pageId: string, versionId: string, draftRevision: number) =>
   useApiQuery<ArchiveListing>({
-    enabled: Boolean(pageId && versionId),
-    path: `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/archive`,
-    queryKey: knowledgeKeys.archive(pageId, versionId),
+    path: withQueryParams(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/archive`, { draftRevision }),
+    queryKey: knowledgeKeys.archive(pageId, versionId, draftRevision),
   })
 
-export const useArchiveEntryText = (pageId?: string, versionId?: string, path?: string | null) =>
+export const useArchiveEntryText = (pageId: string, versionId: string, draftRevision: number, path: string | null) =>
   useApiQuery<{ text: string; truncated: boolean }>({
     enabled: Boolean(pageId && versionId && path),
     path: withQueryParams(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/archive/entry`, {
-      path: path ?? '',
+      path: path ?? '', draftRevision,
     }),
-    queryKey: knowledgeKeys.archiveEntry(pageId, versionId, path),
+    queryKey: knowledgeKeys.archiveEntry(pageId, versionId, draftRevision, path),
   })
 
 export const useUnarchive = () => {
   const apiClient = useApiClient()
   return useApiMutation({
-    mutationFn: (api, { pageId, versionId }: { pageId: string; versionId: string; spaceId: string }) =>
+    mutationFn: (api, input: { pageId: string; versionId: string; draftRevision: number; spaceId: string }) =>
       api.post<{ folderId: string; title: string }>(
-        `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/unarchive`,
+        withQueryParams(`/api/v1/knowledge/pages/${input.pageId}/versions/${input.versionId}/unarchive`,
+          { draftRevision: input.draftRevision }),
         {},
       ),
     onSuccess: (result, input, { queryClient }) => {

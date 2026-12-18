@@ -721,6 +721,9 @@ enum ChannelSystemType {
   // agent, one Thread per customer conversation an agent worked on. The
   // conversations themselves live in comms_messages.
   client_channel
+  // A person's private direct message with Nessie Support in one team, made by
+  // their first report. One member; replies are posted by the support team.
+  nessie_support
 }
 
 enum ChannelVisibility {
@@ -2268,6 +2271,10 @@ model OrganizationMember {
   @@map("organization_members")
 }
 model Project {
+  liveVerificationRequired Boolean @default(false) @map("live_verification_required")
+  liveVerificationTarget Json? @map("live_verification_target")
+  liveVerificationTargetRevision Int @default(0) @map("live_verification_target_revision")
+  ticketIsolation DevTicketIsolation?
   projectSetupReferences ProjectSetupReference[]
   nessieCalendars NessieCalendar[]
   archivedAt DateTime? @map("archived_at")
@@ -3197,6 +3204,7 @@ model TeamSectionRule {
 }
 
 model Team {
+  devT3LaunchRoutes DevT3LaunchRoute[]
   projectSetupReferences ProjectSetupReference[]
   pairedT3LaunchGrants T3PairedLaunchGrant[]
   sectionRules TeamSectionRule[]
@@ -3412,6 +3420,7 @@ model Channel {
 
   agentCards AgentCard[]
   webhooks   ChannelWebhook[]
+  nessieSupportLink CommsNessieSupportLink? @relation("NessieSupportLinkChannel")
 
   @@index([organizationId, type])
   @@index([projectId])
@@ -4559,6 +4568,8 @@ model Agent {
   /// discriminator `ensureGlobalAgent` keys on — never the display name, which
   /// is what made the Librarian's bootstrap fragile — and the structural way
   /// the worker knows which blueprint a run belongs to.
+  /// `nessie-support` is the one slug with no blueprint: the organisation's
+  /// Nessie Support author, which signs our replies and is hidden from lists.
   systemSlug                     String?                         @map("system_slug")
   /// The Nessie recruit this agent was hired as ('sales-director', ...), set
   /// once by the hire (docs/standards/nessie-recruits.md). NULL for every other
@@ -5720,6 +5731,8 @@ model AgentCard {
   modelReplacement  Json?           @map("model_replacement")
   /// Only the portrait offer tool can bind a target to a card.
   portraitRequest   Json?           @map("portrait_request")
+  /// Only the Nessie Support offer tool can bind a report to a card.
+  supportReport     Json?           @map("support_report")
   /// Server-only marker: a generic card can never release a Clients answer.
   clientsQuestionCard Boolean      @default(false) @map("clients_question_card")
   clientsQuestion CommsQuestion?
@@ -6120,6 +6133,7 @@ model RunDocumentSession {
   /// reaper's read. Prisma cannot express partial indexes, so it is managed
   /// purely in raw SQL and may be reported as drift — a known limitation, not a
   /// missing index.
+  /// A partial index on the saved page and attachment supports draft retention.
   @@map("run_document_sessions")
 }
 
@@ -6299,6 +6313,8 @@ model AgentTrigger {
   // `@@unique([userId, eventKey])`. A stuck state therefore never re-notifies,
   // while a genuine repeat failure after a repair does.
   healthRevision           Int                       @default(0) @map("health_revision")
+  consecutiveFailures      Int                       @default(0) @map("consecutive_failures")
+  lastScheduledFailure     String?                   @map("last_scheduled_failure")
   lastFiredAt              DateTime?                 @map("last_fired_at")
   nextRunAt                DateTime?                 @map("next_run_at")
   // The resolved project and board of a `ticket_changed` or `document_changed`
@@ -6391,6 +6407,7 @@ model AgentTriggerDelivery {
   payload                  Json                       @default("{}")
   /// Insert-time audience stamped by Postgres: team, a person ID, or null when unknown.
   historyAudience          String?                    @map("history_audience")
+  circuitOutcomeRecorded   Boolean                    @default(false) @map("circuit_outcome_recorded")
   errorMessage             String?                    @map("error_message")
   deliveredAt              DateTime?                  @map("delivered_at")
   // Delivery retry/backoff (sp-webhook). A `failed` delivery with
@@ -7991,6 +8008,12 @@ model ProjectSetupReference {
 }
 
 model Task {
+  liveVerificationRequired Boolean @default(false) @map("live_verification_required")
+  liveVerificationRevision Int @default(0) @map("live_verification_revision")
+  liveVerification Json? @map("live_verification")
+  liveVerificationAuthority Json? @map("live_verification_authority")
+  importedSourceId String? @map("imported_source_id") @db.Uuid
+  importedRepositoryId String? @map("imported_repository_id")
   ticketWriters DevTicketWriter[]
   briefRevision Int @default(0) @map("brief_revision")
   startGeneration Int @default(0) @map("start_generation")
@@ -8227,6 +8250,7 @@ model TaskChecklistStep {
 /// links (docs/standards/ticket-activity.md → "Ticket evals"). Ticking them all
 /// never moves the ticket; the board shows how many are ticked.
 model TaskEval {
+  liveVerification Json? @map("live_verification")
   id             String       @id @default(uuid()) @db.Uuid
   taskId         String       @map("task_id") @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
@@ -8346,10 +8370,23 @@ model DevSessionSlot {
   commandId  String @id @map("command_id") @db.Uuid
   executorId String @map("executor_id") @db.Uuid
   sessionId  String? @map("session_id")
+  launchKey  String? @map("launch_key")
   executor   Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
 
   @@index([executorId])
+  @@index([executorId, launchKey], map: "dev_session_slots_launch_key_idx")
   @@map("dev_session_slots")
+}
+
+model DevT3LaunchRoute {
+  teamId     String @map("team_id") @db.Uuid
+  requestKey String @map("request_key") @db.Uuid
+  executorId String @map("executor_id") @db.Uuid
+  commandId  String @unique @map("command_id") @db.Uuid
+  team       Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, requestKey])
+  @@map("dev_t3_launch_routes")
 }
 
 model DevTicketPlacement {
@@ -8401,6 +8438,7 @@ model Executor {
   t3ConnectObservedAt    DateTime?                       @map("t3_connect_observed_at")
   localMcp               Json?                           @map("local_mcp")
   monitorCiphertext     String?                         @map("monitor_ciphertext") @db.Text
+  devMonitorCiphertext  String?                         @map("dev_monitor_ciphertext") @db.Text
   monitorObservedAt     DateTime?                       @map("monitor_observed_at")
   monitorRequestedUntil DateTime?                       @map("monitor_requested_until")
   localMcpObservedAt     DateTime?                       @map("local_mcp_observed_at")
@@ -9262,6 +9300,9 @@ model ExecutorT3NativeAlias {
 
 /// Broker idempotency, never a substitute for the engine's atomic command receipt.
 model ExecutorT3CommandReceipt {
+  launchThreadId String? @map("launch_thread_id")
+  launchScope Json? @map("launch_scope")
+  launchOfferedAt DateTime? @map("launch_offered_at") @db.Timestamptz(6)
   executorId String @map("executor_id") @db.Uuid
   environmentId String @map("environment_id")
   commandId String @map("command_id")
@@ -9316,6 +9357,8 @@ model SessionSecretSaveClaim {
 
 /// Bounded encrypted mutation spool. Answers use ExecutorSessionAction's existing one-use sealing.
 model ExecutorT3Delivery {
+  /// Positive evidence retained when expiry erases an attempt that never left the queue.
+  expiredUnoffered Boolean @default(false) @map("expired_unoffered")
   executorId String @map("executor_id") @db.Uuid
   environmentId String @map("environment_id")
   correlationId String @map("correlation_id")
@@ -9438,6 +9481,7 @@ model ExecutorFolderSyncUpload {
   partsReceived   Int[]     @default([]) @map("parts_received")
   /// `{ "<partNumber>": "sha256:<hex>" }` for the parts received.
   partDigests     Json      @default("{}") @map("part_digests")
+  hasLegacyParts  Boolean   @default(false) @map("has_legacy_parts")
   storageUploadId String?   @map("storage_upload_id")
   storageKey      String?   @map("storage_key")
   expiresAt       DateTime  @map("expires_at")
@@ -9453,6 +9497,41 @@ model ExecutorFolderSyncUpload {
   @@index([executorId, expiresAt])
   @@index([expiresAt])
   @@map("executor_folder_sync_uploads")
+}
+
+enum ExecutorFolderSyncPartState {
+  pending
+  selected
+  retired
+}
+
+/// Storage cleanup survives session and executor deletion. A PUT whose result
+/// is uncertain retains its cleanup record even after a successful delete.
+model ExecutorFolderSyncPartAttempt {
+  id             String                       @id @default(uuid()) @db.Uuid
+  uploadId       String                       @map("upload_id") @db.Uuid
+  organizationId String                       @map("organization_id") @db.Uuid
+  uploadKey      String                       @map("upload_key")
+  partNumber     Int                          @map("part_number")
+  state          ExecutorFolderSyncPartState  @default(pending)
+  putSettled     Boolean                      @default(false) @map("put_settled")
+  cleanupAt      DateTime?                    @map("cleanup_at")
+
+  @@index([uploadId, state])
+  @@index([cleanupAt])
+  @@map("executor_folder_sync_part_attempts")
+}
+
+/// Cleanup of an accounted upload that has not yet been bound to a version.
+model ExecutorFolderSyncStagedFile {
+  attachmentId String     @id @map("attachment_id") @db.Uuid
+  attachment   Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  ownerUserId  String     @map("owner_user_id") @db.Uuid
+  teamId       String     @map("team_id") @db.Uuid
+  dueAt        DateTime   @map("due_at")
+
+  @@index([dueAt])
+  @@map("executor_folder_sync_staged_files")
 }
 
 /// A receipt for one sync write (`write_document`, a `new_version` upload,
@@ -10417,6 +10496,7 @@ model StorageUsageEvent {
   @@index([organizationId, teamId])
   @@index([organizationId, spaceId])
   @@index([organizationId, uploaderId])
+  @@index([organizationId, attachmentId, occurredAt(sort: Desc)], map: "storage_usage_attachment_scope_idx")
   @@map("storage_usage_events")
 }
 
@@ -10811,6 +10891,12 @@ model KnowledgePageVersion {
   id                String                  @id @default(uuid()) @db.Uuid
   pageId            String                  @map("page_id") @db.Uuid
   versionNumber     Int                     @map("version_number")
+  // An active draft advances this counter while keeping its version number.
+  draftRevision     Int                     @default(0) @map("draft_revision")
+  // Kept addressable by id for a reference that pinned the draft's bytes.
+  supersededDraft   Boolean                 @default(false) @map("superseded_draft")
+  // A save trigger handed this exact revision to a review run.
+  draftPinned       Boolean                 @default(false) @map("draft_pinned")
   body              String?                 @db.Text
   embeddingSource   MessageEmbeddingSource? @map("embedding_source")
   bodyRef           String?                 @map("body_ref")
@@ -10836,7 +10922,7 @@ model KnowledgePageVersion {
   basisScopes           KnowledgePageVersionBasisScope[]
   disclosureSources     KnowledgePageVersionDisclosureSource[]
 
-  @@unique([pageId, versionNumber], map: "knowledge_page_versions_page_version_key")
+  @@unique([pageId, versionNumber, draftRevision], map: "knowledge_page_versions_page_version_revision_key")
   @@index([pageId, createdAt(sort: Desc)], map: "knowledge_page_versions_page_created_idx")
   @@index([attachmentId], map: "knowledge_page_versions_attachment_id_idx")
   @@map("knowledge_page_versions")
@@ -10880,6 +10966,10 @@ model KnowledgeChangeJournal {
   /// `FOLDER_SYNC_JOURNAL_KINDS`.
   kind            String
   versionId       String?  @map("version_id") @db.Uuid
+  versionNumber   Int?     @map("version_number")
+  draftRevision   Int?     @map("draft_revision")
+  documentContentHash String? @map("document_content_hash") @db.Text
+  fileContentHash String?  @map("file_content_hash") @db.Text
   /// The page's revision after the change.
   revision        Int?
   parentPageId    String?  @map("parent_page_id") @db.Uuid
@@ -11475,6 +11565,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  executorFolderSyncStagedFile ExecutorFolderSyncStagedFile?
   employeeReceiptOriginal FinanceEmployeeReceipt?
   financeCashReceiptOriginal FinanceCashReceipt?
   financeCashStatementOriginal FinanceCashStatement?
@@ -11689,12 +11780,25 @@ model Feedback {
   githubIssueNumber Int?         @map("github_issue_number")
   githubIssueUrl    String?      @map("github_issue_url")
   status            String       @default("saved")
+  /// `person` from the Feedback page, `agent` from an agent's report card.
+  source            String       @default("person")
+  /// The team the report was sent from, for an agent card's report.
+  teamId            String?      @map("team_id") @db.Uuid
+  /// The report card it was sent from.
+  cardId            String?      @unique @map("card_id") @db.Uuid
+  /// The reporter's Nessie Support direct message it was posted to.
+  supportChannelId  String?      @map("support_channel_id") @db.Uuid
+  /// What came with it: the agent's name, Nessie version and device.
+  provenance        Json?
+  /// When Nessie Support first answered after it was sent.
+  repliedAt         DateTime?    @map("replied_at")
   createdAt         DateTime     @default(now()) @map("created_at")
   organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   attachment        Attachment?  @relation("FeedbackAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, userId, createdAt])
+  @@index([supportChannelId, repliedAt])
   @@map("feedback")
 }
 
@@ -14727,6 +14831,8 @@ enum AgentAccessScope {
   /// Create and change agents and their sub-agents. Never granted unless the
   /// person ticks it (docs/standards/paired-agents.md).
   agents_write
+  approvals_read
+  approvals_write
   /// See the team's calendar as far as each person shows it, and the person's
   /// own working hours and time off.
   calendar_read
@@ -15340,6 +15446,10 @@ enum CommsEndpointProvider {
   // A chat bubble on the team's own website; its widget is
   // CommsWebsiteChatWidget (docs/plans/2026-10-16-website-chat/api.md).
   web
+  // Reports and messages from people in other Nessie teams, filed with the
+  // support team and answered into each reporter's Nessie Support direct
+  // message (docs/standards/nessie-support.md).
+  nessie
 }
 
 enum CommsEndpointStatus {
@@ -15549,6 +15659,7 @@ model CommsEndpoint {
   userAlerts UserAlert[]
   websiteChat CommsWebsiteChatWidget?
   websiteChatVisitors CommsWebsiteChatVisitor[]
+  nessieSupportLinks CommsNessieSupportLink[]
   outreachBatches OutreachBatch[]
   outboxItems OutboxItem[]
 
@@ -15638,6 +15749,44 @@ model CommsWebsiteChatVisitor {
 
   @@unique([endpointId, visitorId])
   @@map("comms_website_chat_visitors")
+}
+
+/// One reporter's Nessie Support direct message in their team, bound to its
+/// stream on the support team's `nessie` channel. Their messages are filed on
+/// the stream; replies to the stream are posted into the direct message
+/// (docs/standards/nessie-support.md). Name, email and team are what the
+/// reporter's UnlikeOtherAI profile said when they last wrote, kept for the
+/// support team's own customer records.
+model CommsNessieSupportLink {
+  id                   String    @id @default(uuid()) @db.Uuid
+  endpointId           String    @map("endpoint_id") @db.Uuid
+  streamId             String    @unique @map("stream_id") @db.Uuid
+  sourceOrganizationId String    @map("source_organization_id") @db.Uuid
+  sourceTeamId         String    @map("source_team_id") @db.Uuid
+  sourceUserId         String    @map("source_user_id") @db.Uuid
+  supportChannelId     String    @unique @map("support_channel_id") @db.Uuid
+  uoaSubject           String?   @map("uoa_subject")
+  name                 String?
+  email                String?
+  teamName             String?   @map("team_name")
+  organizationName     String?   @map("organization_name")
+  /// What came with the newest report: agent, Nessie version, device.
+  provenance           Json?
+  /// The support person the reporter is written to the CRM as: whoever first
+  /// answered them, with the UOA identity their answer was authorised with.
+  crmIdentityUserId      String?   @map("crm_identity_user_id") @db.Uuid
+  crmIdentityUoaIdentity Json?     @map("crm_identity_uoa_identity")
+  /// When the reporter was written to the support team's CRM.
+  crmCapturedAt        DateTime? @map("crm_captured_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  endpoint       CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  stream         CommsStream   @relation(fields: [streamId], references: [id], onDelete: Cascade)
+  supportChannel Channel       @relation("NessieSupportLinkChannel", fields: [supportChannelId], references: [id], onDelete: Cascade)
+
+  @@unique([endpointId, sourceUserId, sourceTeamId])
+  @@map("comms_nessie_support_links")
 }
 
 /// Shared visitor-language copy keyed to an exact welcome generation and model policy.
@@ -16066,6 +16215,7 @@ model CommsStream {
   customerPicture Attachment? @relation("CommsStreamCustomerPicture", fields: [customerPictureAttachmentId], references: [id], onDelete: SetNull)
   conversations CommsConversationStream[]
   messages CommsMessage[]
+  nessieSupportLink CommsNessieSupportLink?
 
   @@unique([endpointId, externalStreamId])
   @@index([identityId])
@@ -16986,7 +17136,7 @@ model CommsContactIdentity {
   senderKey      String                @map("sender_key")
   senderLabel    String?               @map("sender_label")
   nameKey        String?               @map("name_key") // folded senderLabel, suggestions.md §1.1
-  handle         String? // instagram username, lower-cased
+  handle         String? // instagram username, or a Nessie customer's email; lower-cased
   firstSeenAt    DateTime              @map("first_seen_at")
   lastSeenAt     DateTime              @map("last_seen_at")
   judgedAt       DateTime?             @map("judged_at") // shortlist walked, suggestions.md §6.4
@@ -20988,14 +21138,39 @@ model FinancePeriodEvidence {
   @@map("finance_period_evidence")
 }
 
+/// Presence requires an isolated ticket writer, including during key rotation or suspension.
+/// The credential itself lives in the existing encrypted MCP store.
+model DevTicketIsolation {
+  project        Project @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  projectId      String @id @map("project_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId         String @map("team_id") @db.Uuid
+  environmentId  String @unique @map("environment_id") @db.Uuid
+  machineId      String @unique @map("machine_id") @db.Uuid
+  revision       String @unique @db.Uuid
+  configDigest   String @map("config_digest")
+  root           String
+  host           String
+  repository     String
+  repositoryId   String @map("repository_id")
+  kind           String
+  login          String
+  secretRef      String? @unique @map("secret_ref")
+
+  @@unique([machineId, root])
+  @@unique([host, repositoryId])
+  @@map("dev_ticket_isolations")
+}
+
 model DevEnvironment {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId         String @map("team_id") @db.Uuid
-  instanceId     String? @unique @map("instance_id") @db.Uuid
+  instanceId     String? @map("instance_id") @db.Uuid
   machineId      String? @map("machine_id") @db.Uuid
 
   @@unique([id, organizationId, teamId])
+  @@unique([instanceId, organizationId, teamId], map: "dev_environments_selected_instance_key")
   @@index([organizationId, teamId], map: "dev_environments_team_idx")
   @@map("dev_environments")
 }
@@ -21003,6 +21178,9 @@ model DevEnvironment {
 /// Partial unique indexes reserve a single writer per ticket and one native
 /// session per machine. Prisma cannot express those predicates.
 model DevTicketWriter {
+  workUnitId String? @map("work_unit_id") @db.Uuid
+  workUnit WorkUnit? @relation(fields: [workUnitId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  canonicalRepository String? @map("canonical_repository")
   id                 String    @id @db.Uuid
   taskId             String    @map("task_id") @db.Uuid
   task               Task      @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: NoAction)
@@ -21247,4 +21425,136 @@ model TeamPracticeReview {
   @@unique([runId, slot, attempt], map: "team_practice_source_attempt")
   @@unique([teamId, version], map: "team_practice_team_version")
   @@map("team_practice_reviews")
+}
+
+model WorkflowDefinition {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  name String
+  version Int @default(1)
+  graph Json
+  revisions WorkflowRevision[]
+  @@index([organizationId, teamId])
+  @@map("workflow_definitions")
+}
+
+model WorkflowRevision {
+  id String @id @default(uuid()) @db.Uuid
+  definitionId String @map("definition_id") @db.Uuid
+  definition WorkflowDefinition @relation(fields: [definitionId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  version Int
+  graph Json
+  createdAt DateTime @default(now()) @map("created_at")
+  installations WorkflowInstallationV2[]
+  runs WorkflowRunV2[]
+  @@unique([definitionId, version])
+  @@map("workflow_revisions")
+}
+
+model WorkflowInstallationV2 {
+  healthIssue String? @map("health_issue")
+  grantOrigin Json? @map("grant_origin")
+  authorizedAt DateTime? @map("authorized_at")
+  id String @id @default(uuid()) @db.Uuid
+  revisionId String @map("revision_id") @db.Uuid
+  revision WorkflowRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  responsibleActorId String? @map("responsible_actor_id") @db.Uuid
+  grantId String? @map("grant_id") @db.Uuid
+  revokedAt DateTime? @map("revoked_at")
+  bindings WorkflowBinding[]
+  runs WorkflowRunV2[]
+  @@map("workflow_installations_v2")
+}
+
+model WorkflowBinding {
+  createdAt DateTime @default(now()) @map("created_at")
+  id String @id @default(uuid()) @db.Uuid
+  installationId String @map("installation_id") @db.Uuid
+  installation WorkflowInstallationV2 @relation(fields: [installationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  selector Json
+  @@index([installationId])
+  @@map("workflow_bindings")
+}
+
+model WorkflowSignalReceipt {
+  dedupKey String @id @map("dedup_key")
+  issueKey String? @map("issue_key")
+  @@index([issueKey])
+  @@map("workflow_signal_receipts")
+}
+
+model WorkflowRunV2 {
+  triggerData Json @default("{}") @map("trigger_data")
+  id String @id @default(uuid()) @db.Uuid
+  installationId String @map("installation_id") @db.Uuid
+  installation WorkflowInstallationV2 @relation(fields: [installationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  revisionId String @map("revision_id") @db.Uuid
+  revision WorkflowRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  delegatedActorId String @map("delegated_actor_id") @db.Uuid
+  grantId String? @map("grant_id") @db.Uuid
+  taskId String? @map("task_id") @db.Uuid
+  event String
+  status String @default("pending")
+  cursor Json
+  version Int @default(1)
+  units WorkUnit[]
+  @@map("workflow_runs_v2")
+}
+
+model WorkUnit {
+  id String @id @default(uuid()) @db.Uuid
+  workflowRunId String @map("workflow_run_id") @db.Uuid
+  run WorkflowRunV2 @relation(fields: [workflowRunId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  repository String
+  branch String
+  workspace String
+  generation Int @default(1)
+  sessions Json @default("[]")
+  pullRequest Json? @map("pull_request")
+  pullRequestUrl String? @map("pull_request_url")
+  lastPrState String? @map("last_pr_state")
+  prSeenAt DateTime? @map("pr_seen_at")
+  lastChecks Json? @map("last_checks")
+  deliveryReceipt Json? @map("delivery_receipt")
+  evidence Json @default("[]")
+  writers DevTicketWriter[]
+  @@unique([workflowRunId, repository, branch])
+  @@map("workflow_work_units")
+}
+
+model WorkflowPlan {
+  taskId String @id @map("task_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  version Int @default(1)
+  plan Json
+  @@map("workflow_ticket_plans")
+}
+
+model WorkflowCommandReceipt {
+  teamId String @map("team_id") @db.Uuid
+  actorId String @map("actor_id") @db.Uuid
+  key String
+  digest String
+  result Json
+  @@id([teamId, actorId, key])
+  @@map("workflow_command_receipts")
+}
+
+/// One scoped, replay-safe challenge for a synthetic ticket in the configured live sandbox.
+model LiveVerificationChallenge {
+  keyHash String @id @map("key_hash")
+  taskId String @map("task_id") @db.Uuid
+  evalId String @map("eval_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  projectId String @map("project_id") @db.Uuid
+  targetRevision Int @map("target_revision")
+  evalRevision Int @map("eval_revision")
+  deployedSha String @map("deployed_sha")
+  scratchId String @map("scratch_id") @db.Uuid
+  expiresAt DateTime @map("expires_at")
+  finishedAt DateTime? @map("finished_at")
+
+  @@index([expiresAt])
+  @@map("live_verification_challenges")
 }

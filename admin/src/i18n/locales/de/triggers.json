@@ -1231,5 +1231,15 @@
       "first": "Einmal, wenn es eintrifft",
       "every": "Jedes Mal, wenn etwas eintrifft"
     }
+  },
+  "circuit": {
+    "paused": "Nach 3 Fehlern pausiert",
+    "resumeHelp": "Behebe den Fehler und wähle „Fortsetzen“.",
+    "count": "Fehler in Folge · {{count}}",
+    "errors": {
+      "agent_run_failed": "Der geplante Agentenlauf ist fehlgeschlagen.",
+      "workflow_run_failed": "Der geplante Workflowlauf ist fehlgeschlagen.",
+      "delivery_failed": "Der geplante Lauf konnte auch beim letzten Zustellversuch nicht starten."
+    }
   }
 }

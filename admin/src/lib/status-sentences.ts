@@ -148,10 +148,23 @@ const TRIGGER_WATCH: Record<ArrivalWatchState, StatusSentence> = {
  * watch's state (`AgentTriggerRecord.watchState`) outranks it the same way,
  * except that a watch someone has turned off or that has stopped on an error
  * still says so while it would otherwise be watching.
+ * A schedule paused by repeated failures always shows the recovery action.
  */
 export const triggerStateSentence = (
-  trigger: { done?: boolean; status: AgentTriggerStatus | string; watchState?: ArrivalWatchState },
+  trigger: {
+    done?: boolean
+    status: AgentTriggerStatus | string
+    scheduledFailures?: { paused: boolean }
+    watchState?: ArrivalWatchState
+  },
 ): StatusSentence => {
+  if (trigger.scheduledFailures?.paused) {
+    return {
+      label: i18n.t('circuit.paused', { ns: 'triggers' }),
+      sentence: i18n.t('circuit.resumeHelp', { ns: 'triggers' }),
+      tone: 'danger',
+    }
+  }
   const watch = trigger.watchState
   if (watch && (watch !== 'watching' || trigger.status === 'active')) {
     return {

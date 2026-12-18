@@ -224,6 +224,22 @@
       "Sebagian besar kegagalan menyebutkan siapa yang dapat memperbaikinya. Tanyakan lagi setelah diperbaiki."
     ]
   },
+  "nessieSupport": {
+    "title": "Laporkan masalah ke Nessie Support",
+    "intro": "Ketika Nessie sendiri mengecewakan Anda, misalnya perubahan yang hilang atau pekerjaan yang tidak bisa Anda selesaikan, agen lebih dulu memperbaikinya atau mencari jalan lain. Jika masalahnya serius, agen mungkin bertanya: <strong>Apakah Anda ingin saya laporkan ini ke tim Nessie untuk diperbaiki?</strong> Anda juga dapat meminta agen mana pun untuk melaporkan masalah.",
+    "steps": [
+      "Tekan <strong>Ya, laporkan</strong>. Deskripsi masalah dari agen terbuka di kotak teks.",
+      "Baca, dan ubah bagian yang salah atau kurang.",
+      "Tekan <strong>Kirim</strong>. <strong>Nessie Support</strong> muncul di bawah <strong>Pesan langsung</strong> pada bilah sisi.",
+      "Orang-orang yang membuat Nessie akan menjawab Anda di sana secepat mungkin. Tulis lagi di percakapan yang sama kapan pun Anda ingin menambahkan sesuatu."
+    ],
+    "notes": [
+      "Hanya Anda yang melihat pertanyaan dan laporan Anda. Orang lain dalam percakapan hanya melihat bahwa laporan ditawarkan atau dikirim, tidak pernah isinya.",
+      "Nessie Support menerima laporan dengan nama, email, tim, dan perusahaan Anda, nama agen, serta perangkat dan versi Nessie Anda. Mereka tidak dapat membaca percakapan tempat laporan itu berasal.",
+      "Tekan <strong>Nanti saja</strong> atau <strong>Jangan kirim</strong> untuk tidak mengirim apa pun. Minta agen lagi jika Anda berubah pikiran.",
+      "Keluhan, harapan, dan pertanyaan tidak dilaporkan. Agen hanya menawarkan laporan ketika Nessie gagal memenuhi kebutuhan Anda secara serius."
+    ]
+  },
   "words": {
     "title": "Arti kata-katanya",
     "items": [

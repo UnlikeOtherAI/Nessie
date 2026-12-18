@@ -10,7 +10,7 @@ import {
   prepareScheduledAgentTodoTrigger,
 } from '@nessie/team-admin'
 import {
-  buildTriggerPrompt, QueueRetryAfterError, type HumanAuthorityAdmission,
+  buildTriggerPrompt, type HumanAuthorityAdmission,
   insertMessageBasis,
   isJsonRecord,
 } from '@nessie/runtime'
@@ -22,7 +22,8 @@ import {
 import { buildAgentActorContext as buildActorContext, startAgentRun } from './agent-run-start.js'
 import { claimThreadRunOrPend } from '../run/thread-serialization.js'
 import { recordDeliveryFailure } from './trigger-delivery-retry.js'
-import { recordTriggerHealthFailure } from './trigger-health.js'
+import { recordTriggerRunFailure } from './trigger-run-failure.js'
+export { recordTriggerRunFailure } from './trigger-run-failure.js'
 import {
   TriggerLaunchOriginError,
 } from './trigger-origin.js'
@@ -110,53 +111,6 @@ const occurrenceAlreadyHandled = (
     retry?.reuseDeliveryId === delivery.id
     && delivery.status === 'failed'
   )
-}
-
-/**
- * A dispatch that threw: a retryable failed delivery (outside the rolled-back
- * transaction), plus the trigger's health when the failure is a classified
- * authority loss. Shared with the ticket dispatcher.
- */
-export const recordTriggerRunFailure = async (
-  prisma: PrismaClient,
-  input: {
-    dedupeKey?: string
-    error: unknown
-    publisherJobId?: string
-    launchRevision?: string
-    payload: Prisma.InputJsonValue
-    retry?: RetryContext
-    source: string
-    triggerId: string
-    config?: unknown
-  },
-): Promise<void> => {
-  const classified = input.error instanceof TriggerLaunchOriginError
-  const deferred = input.error instanceof QueueRetryAfterError ? input.error : null
-  const recorded = await recordDeliveryFailure(prisma, {
-    publisherJobId: input.publisherJobId,
-    visibilityRevision: input.config === undefined ? undefined : triggerVisibilityRevision(input.config) ?? null,
-    dedupeKey: input.dedupeKey,
-    error: input.error,
-    existingDeliveryId: input.retry?.reuseDeliveryId,
-    retryLeaseUntil: input.retry?.retryLeaseUntil,
-    launchRevision: input.launchRevision,
-    payload: input.payload,
-    retryCount: input.retry?.retryCount ?? 0,
-    retryable: !classified,
-    preserveRetryBudget: classified || deferred !== null,
-    ...(deferred ? { deferralMs: deferred.delayMs } : {}),
-    source: input.source,
-    triggerId: input.triggerId,
-  })
-  if (recorded && input.error instanceof TriggerLaunchOriginError) {
-    await recordTriggerHealthFailure(prisma, {
-      launchRevision: input.launchRevision,
-      error: input.error,
-      triggerId: input.triggerId,
-      expectedConfig: input.config,
-    })
-  }
 }
 
 /**

@@ -1,5 +1,5 @@
 import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, AGENT_HANDOFF_TOOL_ID, explicitGrantKey, type BuiltinToolDefinition } from '@nessie/runtime'
-import { isPersonalAssistantToolEligible } from '@nessie/schemas'
+import { isPersonalAssistantToolEligible, NESSIE_SUPPORT_REPORT_TOOL } from '@nessie/schemas'
 
 type ToolPolicy = Record<string, boolean>
 
@@ -183,7 +183,11 @@ export const authorizeToolCall = (
     || options.agentSystemSlug || options.systemManaged)) return { allowed: false, reason: 'shared_agent_only' }
 
   const intrinsicSchedule = ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS.has(toolId)
-  if (!personalAssistantHolds && !intrinsicSchedule && hasPolicyDeny(agentToolPolicy, toolId)) {
+  // Every agent can offer a Nessie Support report, whatever its policy or the
+  // registry switches say. The run still decides whether to offer it (live
+  // requester, UOA's `inline_customer_support`, never a customer's conversation).
+  const intrinsicSupport = toolId === NESSIE_SUPPORT_REPORT_TOOL
+  if (!personalAssistantHolds && !intrinsicSchedule && !intrinsicSupport && hasPolicyDeny(agentToolPolicy, toolId)) {
     return { allowed: false, reason: 'agent_policy_denied' }
   }
 
@@ -255,7 +259,7 @@ export const authorizeToolCall = (
     return { allowed: false, reason: 'global_agent_handoff_denied' }
   }
 
-  if (!intrinsicSchedule && !enabledToolIds.has(toolId)) {
+  if (!intrinsicSchedule && !intrinsicSupport && !enabledToolIds.has(toolId)) {
     return { allowed: false, reason: 'tool_not_granted' }
   }
 

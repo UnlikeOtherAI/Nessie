@@ -22,6 +22,12 @@ type ChatModule = {
   clientsLandscapeVersion?: number
   isSharedSessionPrepared?(origin: string): boolean
   prepareSharedSession?(site: string, origin: string): Promise<void>
+  hasCachedHome?(origin: string): boolean
+  clearCachedHome?(): void
+  readStartupTheme?(): string | null
+  saveStartupTheme?(json: string): void
+  readStartupTabs?(): string | null
+  saveStartupTabs?(json: string): void
   updateMorePalette?(palette: Record<string, string>): void
   presentMore?(request: string, palette: Record<string, string>): void
   presentCreation?(owner: string, palette: Record<string, string>): void

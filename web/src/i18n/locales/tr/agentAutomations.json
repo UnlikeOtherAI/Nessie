@@ -179,5 +179,9 @@
       "Bu iş akışının dosya kaydı, otomatik yapay zekâ gömme kuyruğa alımını atlar. Tam dosya, görev/CRM belge bağlantıları ve doğrudan okumalar yoluyla kullanılabilir kalır. Metin parçaları ve deterministik belge bağlantıları yine kaydedilir; anlamsal arama ve atlanan gömmeleri gerektiren otomatik hatırlama vaat edilmez. Bu, işleme özgü bir sınırlamadır; ayrıca yetkilendirilmiş dizinlemeye kalıcı bir yasak değildir.",
       "Üretken iş, bulut yedeği olmadan araştırmacının onaylı yerel hattını kullanır. Platform düzeyindeki gömmeler ve dizinleme ayrı bir işleme sınırıdır. Sponsorluk araştırmacıya posta ya da Outbox gönderme hakkı vermez ve koordinatörün özel düzeltmelerini ya da belleğini devralmaz."
     ]
+  },
+  "failurePause": {
+    "title": "Hatalardan sonra duraklatma",
+    "text": "Zamanlanmış tetikleyici art arda üç hata sonrası duraklar. Tetikleyiciler’de hatayı inceleyin ve düzeltince devam ettirin."
   }
 }

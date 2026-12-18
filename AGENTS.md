@@ -7,7 +7,7 @@ This file carries only what every Nessie session needs. Subsystem rules, runbook
 Nessie's recurring failure is shipping backend features nobody can reach or screens padded with noise. Apply four checks to every change that adds or alters a capability:
 
 1. **Name the home and the doorways.** Every capability has one owning surface *and* at least one in-context entry point where a person stands when the question arises (link, badge, inline row, tab). A standalone page nobody has a reason to open is unfinished.
-2. **Scope by entitlement inside the selected team, never by ambient context.** The selected team is the data boundary: teams in one organisation are wholly independent, and nothing crosses teams — even for org owners/admins (UOA-owned org billing is the sole exception). Inside the team, show everything the caller's access rules allow; never silently filter by session project or ambient claims.
+2. **Scope by entitlement inside the selected team, never by ambient context.** The selected team is the data boundary: teams in one organisation are wholly independent, and nothing crosses teams — even for org owners/admins (UOA-owned org billing and a person's own sent Nessie Support reports, [docs/standards/nessie-support.md](docs/standards/nessie-support.md), are the sole exceptions). Inside the team, show everything the caller's access rules allow; never silently filter by session project or ambient claims.
 3. **Every element names the decision it drives.** Cut any number, row, or chip that enables no action or decision. Keep operational telemetry off member-facing screens, and keep customer billing (`/admin/billing`) separate from local ops telemetry (`/admin/usage`).
 4. **Reuse the surface; never fork it.** Parameterise shared views (`TabBar`, `IdentityTile`, `RelatedPanel` — checked by `pnpm lint:related-surfaces`). A second implementation of an existing view or control is a defect.
 
@@ -32,6 +32,8 @@ A new server capability ships with its UI surface in the same change, or with an
 - **Rebuild worker after worker edits:** Run `pnpm --filter @nessie/worker build` after any turn that edits `worker/` (the dev API runs the embedded worker from `worker/dist`).
 - **Lint & tests:** Run `pnpm lint` and `pnpm test:changed` (with `DATABASE_URL` exported whenever DB suites are in scope; unset skips Postgres suites). Verify only components affected by your diff — skip unchanged native builds/MSI compilers. UI/Playwright tests never run in CI.
 - **Visual & agent verification:** Verify frontend changes with **headless Playwright** against `http://localhost:<admin port>/<path>` (no screenshots committed to Git; embed <= 20 Before/After images in the Forgejo PR description). Verify agent behaviour changes in a real Nessie conversation before marking a PR ready.
+
+For isolated client ticket launches and machine provisioning, see [ticket writers](docs/standards/ticket-writers.md#client-tenancy-and-isolated-writers).
 
 ## Codebase layout
 

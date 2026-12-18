@@ -107,11 +107,12 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     personalAssistantOnly: true, projectDelegatedOnly: true, safe: false,
     summary: 'Complete sponsored board research after saved CRM and dossier readback.',
     description: 'Only for explicitly sponsored serial board work. Finish the research Checklist with evidence; '
-      + 'read back CRM records and the full saved dossier, and use ticket_move to place this ticket in the '
+      + 'read back CRM records and the full saved dossier with its draft revision, and use ticket_move to place this ticket in the '
       + 'configured Review column first. This records the evidence handoff to the exact coordinator and '
       + 'releases the next company only after the handoff is accepted. A reply, To-do or inference ending '
       + 'does not finish research. Uncertain CRM effects must be reconciled first. This never sends mail.',
     parameters: { type: 'object', properties: { ticketId: UUID, dossierPageId: UUID, dossierVersionId: UUID,
+      dossierDraftRevision: { type: 'integer', minimum: 0 },
       crmReadbackEffectIds: { type: 'array', items: { type: 'string' }, minItems: 1 },
       crmReferences: { type: 'array', minItems: 1, items: { type: 'object', properties: { readbackEffectId: UUID,
         recordId: { type: 'string' }, dossierLinkId: { type: 'string' }, recordUrl: { type: 'string' } },
@@ -143,6 +144,17 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Evals: add, edit, tick, untick, reorder or remove a ticket’s evals.', safe: false,
     description: 'Change one eval per call with change.action: add (title, optional description, links, checked), update (evalId and any of title, description, links, checked — checked true ticks it, false unticks it), reorder (every evalId once in evalIds), or remove (evalId). links replaces that eval’s whole link list; each link is { label, url } where url is a path inside Nessie such as /knowledge-base/spaces/<spaceId>?pageId=<pageId> for a document or /projects/<projectId>/board?task=<ticketId> for a ticket, or an http(s) address. Tick an eval only once you have checked the work against it. Ticking evals never moves the ticket. Ticket write grants include this operation.',
     parameters: { type: 'object', properties: { ticketId: UUID, change: { type: 'object', properties: { action: { type: 'string', enum: ['add', 'update', 'reorder', 'remove'] }, evalId: UUID, evalIds: { type: 'array', items: { type: 'string' } }, title: { type: 'string', maxLength: 500 }, description: { type: 'string', maxLength: 10000 }, links: { type: 'array', maxItems: 10, items: { type: 'object', properties: { label: { type: 'string', maxLength: 200 }, url: { type: 'string', maxLength: 2000 } }, required: ['url'] } }, checked: { type: 'boolean' } }, required: ['action'] } }, required: ['ticketId', 'change'] },
+  },
+  {
+    id: 'ticket_verify_live', category: 'projects', label: 'Verify Live Delivery', personalAssistantOnly: true, projectDelegatedOnly: true,
+    summary: 'Check the deployed revision and record live verification for a ticket assigned to you as tester.', safe: false,
+    description: 'First read ticket_evals_read, then call without observations to confirm the deployment. Run declared observed flows at that environment and submit exact outcomes with the returned deployed SHA. Only an independent, assigned project agent may verify. For a mutation use the declared sandbox ticket check. Report a block only for its declared human click, hardware or external credential. A block keeps the ticket open.',
+    parameters: { type: 'object', properties: { ticketId: UUID, check: { type: 'object', properties: {
+      expectedDeployedSha: { type: 'string' }, observations: { type: 'array', maxItems: 100, items: { type: 'object', properties: {
+        evalId: UUID, outcome: { type: 'string', enum: ['passed', 'failed', 'blocked'] },
+        detail: { type: 'string', maxLength: 4000 }, reason: { type: 'string', enum: ['human_click', 'hardware', 'external_credential'] },
+      }, required: ['evalId', 'outcome', 'detail'] } },
+    } } }, required: ['ticketId'] },
   },
   {
     id: 'ticket_board_read', category: 'projects', label: 'Read Ticket Board', personalAssistantOnly: true, projectDelegatedOnly: true,

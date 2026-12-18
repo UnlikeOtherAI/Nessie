@@ -159,5 +159,9 @@
       "Vali pilet, et avada see eraldi tahvlil. Ülejäänud töö vaatamiseks kasuta loendi kohal olevaid tahvlite nimesid. Arvud <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> ja <strong>Awaiting approval</strong> märgivad tähelepanu vajavat tööd.",
       "<strong>Latest documents</strong> näitab viimati muudetud dokumente. Ava dokument selle valimisega või vali projekti kaustade sirvimiseks <strong>Docs</strong>."
     ]
+  },
+  "liveVerification": {
+    "title": "Kontroll juurutatud saidil",
+    "text": "Vali projekti seadetes juurutatud HTTPS-sait ja soovi korral meeskonna testitahvel. Pilet jääb avatuks, kuni kontrollid õnnestuvad."
   }
 }

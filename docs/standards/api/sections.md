@@ -23,7 +23,7 @@ when a route references another section's object.
 | identity | `/api/v1/identity/teams` |
 | messaging | `/api/v1/messaging/threads/:threadId/messages` |
 | agents | `/api/v1/agents/:agentId` |
-| tasks | `/api/v1/tasks/projects` |
+| tasks | `/api/v1/tasks/projects`, project and ticket live verification under `/api/v1/tasks` |
 | knowledge | `/api/v1/knowledge/pages/:pageId` |
 | comms | `/api/v1/comms/mail/accounts` |
 | workflows | `/api/v1/workflows/agents/:agentId/triggers` |

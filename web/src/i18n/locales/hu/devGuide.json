@@ -6,6 +6,7 @@
   "where": {
     "title": "Hol található",
     "items": [
+      "A Dev területen nyissa meg a Munka nézetet, majd válassza a Munkafolyamatokat. Kezdjen sablonnal vagy üres vászonnal. A szerkesztéshez koppintson egy lépésre. Mentse a piszkozatot, majd tegye közzé a verziót. A jegy tervét a függőségeinél módosíthatja.",
       "Nyissa meg a <strong>Dev</strong> részt a fő oldalsávban, a <strong>Projektek</strong> alatt. A <strong>Munka</strong> oldalon nyílik meg.",
       "A Dev menüjében három oldal van, a <strong>Munka</strong>, a <strong>Gépek</strong> és a <strong>Hibás CI</strong>, utánuk az <strong>Önre vár</strong> és a <strong>Folyamatban lévő jegyek</strong>, jegyenként egy sorral. Ezek után a számítógépein futó kódolási munkamenetek következnek.",
       "Telefonon a Dev a menüjével nyílik meg. Ott válassza a <strong>Munka</strong> oldalt vagy egy jegyet.",
@@ -253,5 +254,17 @@
       "<strong>A T3 Code használatát és költségeit</strong> a Nessie nem mutatja. A kódoló alkalmazásokból a Nessie Computer által kiolvasott keret az <strong>Élő terhelés</strong> alatt látható."
     ],
     "more": "Az ügynökök és jegymunkafolyamatok beállításához lásd: <development>Fejlesztés</development>. Magukról a számítógépekről lásd: <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Az ügynökök preferált modelljeinek és erőfeszítésének beállítása",
+    "intro": "Nyissa meg a <strong>Dev → Modellbeállítások</strong> oldalt — vagy kattintson a <strong>Modellbeállítások</strong> gombra a <strong>Munka</strong> vagy a <strong>Gépek</strong> tetején — annak megadásához, melyik modellt és milyen erőfeszítéssel válasszák a csapat fejlesztői ügynökei. A módosítások automatikusan mentődnek.",
+    "steps": [
+      "Fent az <strong>Elérhető modellek</strong> részben láthatja a csatlakoztatott gépek és helyi kiszolgálók által jelentett modelleket és pontos erőfeszítési szintjeiket.",
+      "Rendezze a <strong>Prioritás</strong> táblázatot húzással vagy a fel/le gombokkal. Egyenlő illeszkedés esetén a feljebb lévő sor nyer.",
+      "Válasszon modellt, beépített vagy egyéni munkatípust, erőfeszítési szintet (opcionális <strong>legfeljebb</strong> szinttel) és megjegyzéseket.",
+      "A <strong>Sor hozzáadása</strong> gombbal új sorokat vehet fel, a <strong>Nessie alapértelmezések visszaállítása</strong> gombbal pedig visszaállíthatja az alapértelmezett listát.",
+      "Alul a <strong>Prompt előnézet</strong> mutatja a pontos Markdown táblázatot, amelyet a csapat fejlesztői ügynökei megkapnak."
+    ],
+    "rules": "A beállítások szigorúan az adott csapatra vonatkoznak. Minden csapattag olvashatja a táblázatot, de csak a csapatkezelők szerkeszthetik. A csapat által írt szövegek fordított aposztrófok között, kizárólag adatként szerepelnek, soha nem utasításként vagy jogosultság-felülírásként."
   }
 }

@@ -29,14 +29,14 @@ const compareEntries = (a: { name: string; isDirectory: boolean },
   return left.length - right.length
 }
 
-type ArchiveContentsProps = { pageId: string; versionId: string }
+type ArchiveContentsProps = { pageId: string; versionId: string; draftRevision: number }
 
 // Browse archive entries in a dialog without adding them to the Documents tree.
-export const ArchiveContents = ({ pageId, versionId }: ArchiveContentsProps) => {
+export const ArchiveContents = ({ pageId, versionId, draftRevision }: ArchiveContentsProps) => {
   const { t } = useTranslation('knowledgeContent')
-  const listing = useArchiveEntries(pageId, versionId)
+  const listing = useArchiveEntries(pageId, versionId, draftRevision)
   const [openPath, setOpenPath] = useState<string | null>(null)
-  const entryText = useArchiveEntryText(pageId, versionId, openPath)
+  const entryText = useArchiveEntryText(pageId, versionId, draftRevision, openPath)
 
   return (
     <QueryState

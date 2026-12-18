@@ -1,3 +1,4 @@
+import { exerciseTouchAndV2 } from './touch-and-v2.mjs'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -15,7 +16,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  *   sequence an agent wrote with no canvas data opens as a left-to-right
  *   chain with its trigger first;
  * - the wheel pans, Shift + wheel pans sideways, Ctrl + wheel zooms around
- *   the pointer and stops at 200% and 40%, two fingers pinch, a drag on the
+ *   the pointer and stops at 200% and 20%, two fingers pinch, a drag on the
  *   background pans without touching the selection, and the keyboard has
  *   `-`, `0` and `1`;
  * - the zoom cluster's four controls do what they say, and are 44 px under
@@ -23,8 +24,8 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * - a step dragged at 50% moves twice the pointer's distance in world
  *   units, and that position is what the next autosave writes;
  * - a click on a step opens its settings beside the canvas and a click on the
- *   background closes them, on a tablet too; a phone draws no designer at
- *   all — its address says why and offers Back;
+ *   background closes them, on a tablet too. The phone keeps a visible
+ *   canvas above the settings sheet.
  * - Add step — from the header and from the empty canvas — places the chosen
  *   step in the middle of the view and selects it;
  * - Delete asks first, then removes the step with its connections, and the
@@ -94,7 +95,7 @@ const waitForWrites = (page, predicate) =>
     { timeout: 10_000 },
   )
 
-const admin = await startAdmin()
+const admin = await startAdmin({ env: { NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 try {
   await mkdir(screenshots, { recursive: true })
@@ -128,7 +129,7 @@ try {
     const canvas = await page.getByTestId('workflow-canvas').boundingBox()
     assert.ok(allInside(await nodeBoxes(page), canvas), 'every step is on screen after opening')
     const fitted = await readViewport(page)
-    assert.ok(fitted.zoom < 1 && fitted.zoom >= 0.4, `fit shrank the view to ${fitted.zoom}`)
+    assert.ok(fitted.zoom < 1 && fitted.zoom >= 0.2, `fit shrank the view to ${fitted.zoom}`)
     assert.equal(await page.getByTestId('workflow-step-settings').count(), 0, 'nothing is selected on open')
     await shoot(page, 'desktop-saved')
 
@@ -167,7 +168,7 @@ try {
     await page.keyboard.down('Control')
     for (let notch = 0; notch < 20; notch += 1) await page.mouse.wheel(0, 100)
     await page.keyboard.up('Control')
-    assert.equal(await readZoomLabel(page), '40%', 'zooming out stops at 40%')
+    assert.equal(await readZoomLabel(page), '20%', 'zooming out stops at 20%')
 
     // The cluster: fit, then 100%, then one step either way.
     await page.getByRole('button', { name: 'Show every step' }).click()
@@ -463,63 +464,7 @@ try {
   }
   await desktop.close()
 
-  // A tablet is the smallest screen the designer draws on: the canvas, the
-  // palette and the settings beside the canvas, with 44 px controls under a
-  // finger; the fitted chain starts at the beginning when it cannot all fit.
-  const tablet = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { height: 1024, width: 768 } })
-  tablet.setDefaultNavigationTimeout(300_000)
-  {
-    const { errors, page } = await open(tablet, 'saved', 5)
-    const level = await page.getByTestId('workflow-zoom-level').boundingBox()
-    assert.ok(level.height >= 44, `controls are ${level.height} px tall under a finger`)
-    assert.equal(await page.locator('[data-workflow-palette]').count(), 4, 'the palette is there')
-    const canvas = await page.getByTestId('workflow-canvas').boundingBox()
-    const first = await page.locator('[data-workflow-node-id="start"]:not([data-workflow-handle-kind])').boundingBox()
-    assert.ok(first.x >= canvas.x && first.x + first.width <= canvas.x + canvas.width, 'the trigger is on screen')
-    await shoot(page, 'tablet-saved')
-    const fetchNode = page.locator('[data-workflow-node-id="fetch"]:not([data-workflow-handle-kind])')
-    await fetchNode.locator('[data-workflow-node-card]').tap()
-    const settings = page.getByTestId('workflow-step-settings')
-    await settings.waitFor()
-    assert.equal(await settings.getByLabel('Name').inputValue(), 'Fetch releases page')
-    await shoot(page, 'tablet-saved-selected')
-    // The palette's flyout is a bottom sheet under a finger.
-    await page.locator('[data-workflow-palette="tools"]').tap()
-    const menu = page.getByRole('menu')
-    await menu.waitFor()
-    await shoot(page, 'tablet-palette-tools')
-    await menu.getByRole('menuitem', { name: /Detect a change/ }).tap()
-    await page.waitForFunction(() => document.querySelectorAll('[data-workflow-node-id]:not([data-workflow-handle-kind])').length === 6)
-    assert.deepEqual(errors, [])
-    await page.close()
-  }
-  await tablet.close()
-
-  // A phone does not draw the designer: its address says so and offers Back,
-  // and nothing on a phone points at it (the list and the chat card hide their
-  // doorways through the same answer).
-  const phone = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } })
-  phone.setDefaultNavigationTimeout(300_000)
-  for (const scenario of ['saved', 'empty']) {
-    const page = await phone.newPage()
-    const errors = []
-    page.on('pageerror', (error) => errors.push(String(error)))
-    await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=${scenario}`)
-    await page.getByTestId('workflow-designer-unavailable').waitFor({ timeout: 300_000 })
-    await page.getByText('The workflow designer needs a larger screen', { exact: false }).waitFor()
-    assert.equal(await page.getByTestId('workflow-canvas').count(), 0, 'no canvas on a phone')
-    assert.equal(await page.locator('[data-workflow-palette]').count(), 0, 'no palette on a phone')
-    if (scenario === 'saved') {
-      await page.getByText('Kubernetes release watch').waitFor()
-      await shoot(page, 'phone-unavailable')
-    }
-    await page.getByRole('button', { name: /Back/ }).click()
-    await page.getByTestId('left-to').waitFor()
-    assert.deepEqual(errors, [])
-    await page.close()
-  }
-  await phone.close()
-
+  await exerciseTouchAndV2(browser, open, shoot)
   console.log(`workflow-designer e2e: passed\n${shots.map((shot) => `  ${shot}`).join('\n')}`)
 } finally {
   await browser.close()

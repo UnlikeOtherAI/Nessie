@@ -174,6 +174,7 @@ export const runKbDocumentComposeTool = async (
     page = await provider.createPage({
       ...(dossier ? { inferenceOrigin: null } : {}),
       attachmentId: attachment.id,
+      ...(session ? { retainForRun: true } : {}),
       authorId: context.agentId,
       authorType: 'agent',
       changeComment: input.changeComment ?? null,
@@ -207,6 +208,7 @@ export const runKbDocumentComposeTool = async (
         actorUserId: context.actorContext.actionContext.effectiveUserId ?? null,
         expectedSpaceId: space.id,
         expectedVersionId: version.id,
+        expectedDraftRevision: version.draftRevision,
         organizationId,
         pageId: page.id,
       })

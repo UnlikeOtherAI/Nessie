@@ -6,6 +6,7 @@
   "where": {
     "title": "Kde ho najdete",
     "items": [
+      "V sekci Vývoj otevřete Práci a vyberte Pracovní postupy. Začněte šablonou nebo prázdným plátnem. Klepnutím upravte krok. Uložte koncept a publikujte verzi. Plán tiketu upravíte v jeho závislostech.",
       "V hlavním postranním panelu otevřete <strong>Vývoj</strong> pod položkou <strong>Projekty</strong>. Otevře se na stránce <strong>Práce</strong>.",
       "Nabídka sekce Vývoj má tři stránky, <strong>Práce</strong>, <strong>Stroje</strong> a <strong>Neúspěšné kontroly CI</strong>, a potom <strong>Čeká na vás</strong> a <strong>Tikety v práci</strong> s jedním řádkem na tiket. Za nimi jsou programovací relace na vašich počítačích.",
       "Na telefonu se Vývoj otevře na své nabídce. Vyberte v ní <strong>Práce</strong> nebo tiket.",
@@ -253,5 +254,17 @@
       "<strong>Využití a náklady</strong> z T3 Code Nessie nezobrazuje. Limit, který Nessie Computer čte z vašich programovacích aplikací, najdete v části <strong>Živá zátěž</strong>."
     ],
     "more": "O nastavení agentů a workflow tiketů viz <development>Vývoj</development>. O samotných počítačích viz <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Vyberte preferované modely a úsilí pro agenty",
+    "intro": "Otevřete <strong>Dev → Předvolby modelů</strong> — nebo stiskněte <strong>Předvolby modelů</strong> v horní liště stránek <strong>Práce</strong> či <strong>Stroje</strong> — a nastavte, který model mají programovací agenti vašeho týmu volit pro jednotlivé druhy práce a s jakým úsilím. Změny se ukládají automaticky.",
+    "steps": [
+      "V části <strong>Dostupné modely</strong> nahoře zjistíte, které modely právě hlásí připojené počítače a lokální inference, včetně jejich přesných úrovní úsilí.",
+      "Seřaďte tabulku <strong>Priorita</strong> přetažením řádků nebo tlačítky nahoru a dolů. Když dva řádky sedí stejně dobře, vyhrává vyšší.",
+      "Vyberte model, zvolte předdefinovaný typ práce nebo zadejte vlastní (například „Psaní článků“), nastavte úroveň úsilí (případně <strong>až</strong> pro náročnější úkoly) a doplňte poznámku v poli Na co se hodí.",
+      "Tlačítkem <strong>Přidat řádek</strong> můžete přidat další řádky — stejný model může být uveden vícekrát — nebo použít <strong>Obnovit výchozí Nessie</strong> se zachováním či odstraněním vlastních řádků.",
+      "V části <strong>Náhled promptu</strong> dole uvidíte přesnou Markdown tabulku, kterou Nessie předává CTO a programovacím agentům vašeho týmu."
+    ],
+    "rules": "Předvolby platí výhradně pro zvolený tým. Číst tabulku může každý člen týmu; upravovat ji mohou jen správci týmu. Vlastní názvy prací, ID modelů a poznámky se vkládají do zpětných uvozovek jako data, nikdy jako instrukce nebo obejití oprávnění a schvalování."
   }
 }

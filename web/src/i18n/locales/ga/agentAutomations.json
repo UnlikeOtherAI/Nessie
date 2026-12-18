@@ -179,5 +179,9 @@
       "Ní dhéantar an dossier a shábháil sa phróiseas seo le breisiú uathoibríoch AI. Tá an dossier iomlán ar fáil tríd na naisc ticéid/CRM agus léamh díreach. Sábháiltear píosaí téacs agus naisc doiciméad chinntitheacha fós; ní thugtar gealltanas maidir le cuardach seimeantach ná aisghabháil uathoibríoch a theastaíonn na leabuithe a fágadh ar lár. Is teorainn shonrach don oibríocht é seo, ní toirmeasc buan ar innéacsú ar leith údaraithe.",
       "Oibríonn obair ghiniúnach trí mhúnla áitiúil an taighdeora atá ceadaithe gan aisdul ar sholáthraí scamaill. Is próiseáil ar leith iad leabuithe agus innéacsú na ndéantán. Ní thugann urraíocht ceart seolta poist ná Outbox don taighdeoir, agus ní fhaigheann sé aon rud de phríobháidí an chomhordaitheora ná a chuimhne."
     ]
+  },
+  "failurePause": {
+    "title": "Sos tar éis teipeanna",
+    "text": "Cuirtear truicear sceidealaithe ar sos tar éis trí theip as a chéile. Féach ar an earráid in Truicear agus atosaigh tar éis í a dheisiú."
   }
 }

@@ -94,7 +94,7 @@ export const createWorkerKnowledgeProvider = (
           event.pageId,
           event.versionId,
           context.modelClient?.embeddingModel ?? 'unresolved',
-        ),
+        ) + (event.draftRevision ? `:draft:${event.draftRevision}` : ''),
         payload: { ...event, origin },
         topic: KNOWLEDGE_EMBED_TOPIC,
       })

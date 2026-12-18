@@ -1,4 +1,5 @@
 import {
+  NESSIE_SUPPORT_REPORT_TOOL,
   renderCategorySkillGuide,
   TOOL_CATEGORIES,
 } from '@nessie/schemas'
@@ -258,7 +259,8 @@ export const runCatalogMembers = (input: RunCatalogInput): {
     ...executorCatalogOperations(input.executorDescriptors),
   ].filter((operation) => !input.selectedOperationIds
     || input.selectedOperationIds.has(operation.descriptor.toolName)
-    || operation.descriptor.toolName === 'system_tool_feedback')
+    || operation.descriptor.toolName === 'system_tool_feedback'
+    || operation.descriptor.toolName === NESSIE_SUPPORT_REPORT_TOOL)
     .filter((operation) => !input.capabilityIds || input.capabilityIds.has(operation.capabilityId)
       || operation.descriptor.toolName === 'worker_report'
       || operation.descriptor.toolName === 'system_tool_feedback')

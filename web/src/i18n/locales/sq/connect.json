@@ -1,5 +1,9 @@
 {
   "codingLaunch": "Për të nisur seanca programimi nga një aplikacion i lidhur, hapni Cilësimet tuaja → Siguria → Nessie MCP. Zgjidhni aplikacionin, një mjedis T3 dhe një agjent të Nessie, pastaj konfirmoni lejen. Mund ta hiqni lejen në të njëjtën faqe.",
+  "approvals": {
+    "heading": "Lejet për miratim",
+    "body": "Kur lidhni një aplikacion, zgjidhni <code>approvals_read</code> që të mund të shohë kërkesat që presin vendimin tuaj në këtë ekip. Zgjidhni <code>approvals_write</code> nëse aplikacioni mund t’i miratojë ose t’i refuzojë në emrin tuaj."
+  },
   "address": {
     "heading": "Adresa",
     "intro": "Për Claude dhe klientë të tjerë të personalizuar, përdorni adresën e përgjithshme MCP.",

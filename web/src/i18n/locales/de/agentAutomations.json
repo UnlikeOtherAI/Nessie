@@ -179,5 +179,9 @@
       "Das Speichern des Dossiers in diesem Workflow lässt die automatische Einreihung der KI-Einbettung aus. Das vollständige Dossier bleibt über seine Ticket- und CRM-Dokumentlinks und direkte Lesezugriffe verfügbar. Textabschnitte und deterministische Dokumentlinks werden weiterhin gespeichert; semantische Suche und automatische Erinnerung, die die ausgelassenen Einbettungen benötigen, werden nicht zugesagt. Dies ist eine auf diesen Vorgang bezogene Einschränkung, kein dauerhaftes Verbot separat genehmigter Indizierung.",
       "Generative Arbeit läuft über die zugelassene lokale Route des Recherche-Agenten, ohne Ausweichen auf die Cloud. Einbettungen und Indizierung der Bereitstellung bilden eine eigene Verarbeitungsgrenze. Die Sponsorschaft gibt dem Recherche-Agenten keine Rechte zum Senden von E-Mails oder aus dem Postausgang, und er erbt weder private Korrekturen noch Erinnerungen des Koordinators."
     ]
+  },
+  "failurePause": {
+    "title": "Pause nach Fehlern",
+    "text": "Ein geplanter Auslöser pausiert nach drei Fehlern in Folge. Lies den Fehler unter Trigger und setze den Auslöser nach der Korrektur fort."
   }
 }

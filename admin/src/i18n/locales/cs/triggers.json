@@ -1231,5 +1231,15 @@
       "first": "Jednou, až přijde",
       "every": "Pokaždé, když něco přijde"
     }
+  },
+  "circuit": {
+    "paused": "Pozastaveno po 3 selháních",
+    "resumeHelp": "Opravte chybu a vyberte Obnovit.",
+    "count": "Selhání v řadě · {{count}}",
+    "errors": {
+      "agent_run_failed": "Naplánovaný běh agenta selhal.",
+      "workflow_run_failed": "Naplánovaný běh postupu selhal.",
+      "delivery_failed": "Plán se nepodařilo spustit ani při posledním pokusu."
+    }
   }
 }

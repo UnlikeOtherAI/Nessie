@@ -33,6 +33,9 @@ export const SERVER_ADMIN_SCHEMA_MODULES = new Set([
   'finance-accountant-package', 'finance-accountant-country-models', 'finance-payroll-live',
   'finance-payroll/contract', 'finance-payroll/uk-payroll', 'finance-payroll/eu-west/shared',
   'finance-payroll/live/calculation', 'finance-payroll/live/fields',
+  'dev-model-preferences',
+  'dev-model-preferences-compiler',
+  'dev-model-preferences-defaults',
 ]);
 const SERVER_ADMIN_SCHEMA_FILES = new Set([...SERVER_ADMIN_SCHEMA_MODULES]
   .map(name => `packages/schemas/src/${name}.ts`));

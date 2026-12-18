@@ -32,6 +32,7 @@ export const taskActorFromContext = (
   teamId: selectedTeamIdOf(actorContext.tenant),
   userId: actorContext.actor.actorId,
   isOrganizationAdmin: isAdminActor(actorContext),
+  ...(origin?.kind === 'session' ? { humanAuthorityContext: actorContext } : {}),
   ...(origin ? { origin } : {}),
 })
 

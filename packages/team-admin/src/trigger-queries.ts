@@ -80,3 +80,12 @@ export const getAgentTrigger = async (
   })
   return trigger ? mapTriggerRecord(trigger) : null
 }
+
+export const getAgentTriggerForHolder = async (
+  prisma: PrismaClient, agentId: string, triggerId: string, holder: AgentTriggerHolder,
+): Promise<AgentTriggerRecord | null> => {
+  const trigger = await prisma.agentTrigger.findFirst({
+    where: { id: triggerId, AND: [agentTriggerHolderWhere(agentId, holder)] },
+  })
+  return trigger ? mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE) : null
+}

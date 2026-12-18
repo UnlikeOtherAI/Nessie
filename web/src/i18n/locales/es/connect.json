@@ -1,5 +1,9 @@
 {
   "codingLaunch": "Para iniciar sesiones de programación desde una aplicación conectada, abre Tus ajustes → Seguridad → Nessie MCP. Selecciona la aplicación, un entorno de T3 y un agente de Nessie y confirma el permiso. Puedes revocarlo desde la misma página.",
+  "approvals": {
+    "heading": "Permisos de aprobación",
+    "body": "Al conectar una aplicación, elige <code>approvals_read</code> para que pueda ver las solicitudes de este equipo que esperan tu decisión. Elige <code>approvals_write</code> si puede aprobarlas o rechazarlas en tu nombre."
+  },
   "address": {
     "heading": "La dirección",
     "intro": "Para Claude y otros clientes personalizados, usa la dirección MCP general.",

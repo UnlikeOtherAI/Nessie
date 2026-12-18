@@ -326,7 +326,7 @@ runDatabaseTest('a board-source change is the source\'s, wherever the ticket lan
   assert.ok('taskId' in created && created.taskId)
   const [createdEvent] = await eventsOf(prisma, created.taskId, 'created')
   assert.deepEqual(CreatedTaskEventPayloadSchema.parse(createdEvent?.payload), {
-    by: `source:${s.sourceId}`, origin, assigneeUserId: null, boardId: s.boardId, columnId: s.columns.inProgress,
+    by: `source:${s.sourceId}`, origin, assigneeUserId: null, assigneeAgentId: null, boardId: s.boardId, columnId: s.columns.inProgress,
     providerCreatedAt: '2026-09-01T00:00:00.000Z',
     assignmentRevision: 0, assignmentTriggerIds: [],
   })

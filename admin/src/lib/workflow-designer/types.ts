@@ -59,6 +59,8 @@ export type WorkflowConnectionCandidate = {
 }
 
 export type WorkflowConnectionLayout = {
+  watches?: boolean
+  loop?: boolean
   id: string
   midpoint: { x: number; y: number }
   path: string

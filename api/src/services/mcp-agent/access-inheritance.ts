@@ -1,5 +1,6 @@
 import { AgentAccessScope, type AgentAccessCredential, type PrismaClient } from '@prisma/client'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
+import { APPROVAL_ACCESS_SCOPES } from '../../mcp/scopes.js'
 
 type Credential = Pick<AgentAccessCredential, 'accessScopes' | 'oauthClientId' | 'resourceTeamId'
   | 'resourceOrigin' | 'scopes' | 'uoaIdentity' | 'userId'>
@@ -33,7 +34,7 @@ export const readMcpAccessPolicy = async (prisma: Pick<PrismaClient, 'user'>, cr
   const granted = activeAgentScopes(credential)
   const scopes = canExpandScopes ? Object.values(AgentAccessScope).filter(scope => {
     if (granted.includes(scope)) return true
-    if (scope === 'finance_read' || scope === 'finance_write') return false
+    if (scope === 'finance_read' || scope === 'finance_write' || APPROVAL_ACCESS_SCOPES.includes(scope)) return false
     return !scope.startsWith('documents_') || !ledgerSigningConfigured || !!credential.uoaIdentity
   })
     : granted

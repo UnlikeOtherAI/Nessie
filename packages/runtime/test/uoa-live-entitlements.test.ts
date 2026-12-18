@@ -66,6 +66,47 @@ test('maps only active /org/me teams to existing local references without writes
   })
 })
 
+test('a guest team never counts as membership, even beside a full membership in the same organisation', async () => {
+  const asked: string[][] = []
+  const recording = {
+    ...prisma(),
+    team: { findMany: async ({ where }: { where: { externalTeamId: { in: string[] } } }) => {
+      asked.push(where.externalTeamId.in)
+      return where.externalTeamId.in.map((id) => ({ id: `local-${id}` }))
+    } },
+  } as unknown as UoaLiveEntitlementsPrisma
+  const resolved = await resolveLiveEntitlements(recording, {
+    organizationId: 'local-org', uoaIdentity: identity, userId: 'user-1',
+  }, deps(response({ org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a', 'uoa-team-b', 'uoa-team-c'],
+    team_roles: { 'uoa-team-a': 'member', 'uoa-team-b': 'guest', 'uoa-team-c': 'auditor' } })))
+
+  assert.deepEqual(asked, [['uoa-team-a']])
+  assert.deepEqual(resolved, {
+    kind: 'uoa', organizationId: 'local-org', organizationRole: 'member',
+    teamIds: ['local-uoa-team-a'], teamRoles: { 'uoa-team-a': 'member' }, userId: 'user-1',
+  })
+})
+
+test('a guest of the organisation, or a team listed without a role, is no member at all', async () => {
+  const guest = await resolveLiveEntitlements(prisma(), {
+    organizationId: 'local-org', uoaIdentity: identity, userId: 'user-1',
+  }, deps(response({ org_id: 'uoa-org', org_role: 'guest', teams: ['uoa-team-a'],
+    team_roles: { 'uoa-team-a': 'guest' } })))
+  const roleless = await resolveLiveEntitlements({
+    ...prisma(),
+    team: { findMany: async ({ where }: { where: { externalTeamId: { in: string[] } } }) =>
+      where.externalTeamId.in.map((id) => ({ id })) },
+  } as unknown as UoaLiveEntitlementsPrisma, {
+    organizationId: 'local-org', uoaIdentity: identity, userId: 'user-1',
+  }, deps(response({ org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'] })))
+
+  assert.deepEqual(guest, { kind: 'denied' })
+  assert.deepEqual(roleless, {
+    kind: 'uoa', organizationId: 'local-org', organizationRole: 'member',
+    teamIds: [], teamRoles: {}, userId: 'user-1',
+  })
+})
+
 test('wrong UOA organization and absent local binding fail closed', async () => {
   const wrongOrg = await resolveLiveEntitlements(prisma(), {
     organizationId: 'local-org', uoaIdentity: identity, userId: 'user-1',

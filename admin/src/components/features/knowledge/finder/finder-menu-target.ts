@@ -94,6 +94,7 @@ const menuKind = (kind: KnowledgePageRecord['kind']): FinderMenuKind => kind
 
 const pageDescriptor = (page: KnowledgePageRecord) => ({
   publishedReadOnly: page.publishedReadOnly,
+  coreDocument: page.documentRole === 'identity' || page.documentRole === 'working_rules',
   ...(page.publishedReadOnly ? { access: 'view' as const } : {}),
   id: page.id,
   indexing: page.indexing,
