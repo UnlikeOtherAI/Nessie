@@ -138,15 +138,16 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
   const signedIn = Boolean(token)
   const splitStack = useNativeSplitStack()
+  const companionMenu = !!onAndroidPage && isRoute && readNativeShellInfo()?.formFactor === 'tablet'
   const canShowNative = isAndroidNativePage(path) || isNativeClientsRoute(path) || isNativeDevRoute(path) || supportsNativeChat()
   useLayoutEffect(() => {
     // Only the detail is covered in split layout. Keep the list's publishers active during rotation.
     if (splitStack || home || !signedIn || !canShowNative || !scope.key
       || !isCurrentTeamContent(scope)) return undefined
-    const release = holdNativeInterfaceForeground()
+    const release = holdNativeInterfaceForeground(companionMenu ? 'detail' : 'viewport')
     scope.signal.addEventListener('abort', release, { once: true })
     return () => { scope.signal.removeEventListener('abort', release); release() }
-  }, [canShowNative, home, scope, signedIn, splitStack])
+  }, [canShowNative, companionMenu, home, scope, signedIn, splitStack])
   useLayoutEffect(() => {
     if (!scope.key || !userId || !teamId || !organizationId || !signedIn) return
     const clients = isNativeClientsRoute(path)

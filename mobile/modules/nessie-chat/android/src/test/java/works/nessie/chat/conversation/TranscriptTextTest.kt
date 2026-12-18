@@ -4,6 +4,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TranscriptTextTest {
+    @Test fun distinguishesTasksQuotesAndTabularDataFromCode() {
+        val parts = transcriptParts("- [x] Ready\n- [ ] Print\n> Proof\n| Size | Count |\n| --- | ---: |\n| A4 | 3 |\n~~~\n- [x] raw\n~~~")
+        assertEquals(listOf(true, false), parts.take(2).map { it.checked })
+        assertTrue(parts[2].quote)
+        assertEquals(listOf("A4", "3"), parts[3].table.last())
+        assertTrue(parts.last().code)
+        assertNull(parts.last().checked)
+    }
+
     @Test fun longerFenceKeepsShorterFenceAndUntrustedLinksInert() {
         val parts = transcriptParts("# Proof\n````kt\n```\n[hidden](/staff)\n````\n**Continue**")
         assertEquals(3, parts.size)
