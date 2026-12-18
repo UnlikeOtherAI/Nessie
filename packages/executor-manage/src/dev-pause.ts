@@ -2,12 +2,15 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { captureSavedActorAuthority, type EncryptionKeyRingInput } from '@nessie/runtime'
 import type { AuthorizedActionContext, DevPauseBody } from '@nessie/schemas'
 import { queueDevPauseInterrupts } from './dev-pause-interrupts.js'
+import { cancelT3OrganizeTurns, clearT3Organize } from './t3-organize-queue.js'
+import { lockExecutorConnection } from './executor-daemon-proof.js'
 import { devAgentMayManage, devManagedMachine } from './dev-machines.js'
 
 /** Store the admission fence and the managed-turn interrupts together, under the start reservation lock. */
 export const changeDevPause = async (prisma: PrismaClient, encryption: EncryptionKeyRingInput,
   actor: AuthorizedActionContext, executorId: string, body: DevPauseBody | null, agentId?: string) =>
   prisma.$transaction(async tx => {
+    await lockExecutorConnection(tx, executorId)
     await tx.$queryRaw`SELECT id FROM executors WHERE id = ${executorId}::uuid FOR NO KEY UPDATE`
     const machine = await devManagedMachine(tx, actor, executorId)
     const teamId = actor.tenant.teamId
@@ -25,6 +28,9 @@ export const changeDevPause = async (prisma: PrismaClient, encryption: Encryptio
       devPausedBy: body ? { kind: agentId ? 'agent' : 'person', id: agentId ?? userId, origin: authority.origin } : Prisma.DbNull,
     } })
     if (!body) return { resumed: true } as const
+    await cancelT3OrganizeTurns(tx, executorId)
+    await tx.executorT3SessionFeed.updateMany({ where: { executorId },
+      data: { ...clearT3Organize, digest: null, ciphertext: null } })
     await queueDevPauseInterrupts(tx, encryption, executorId, now)
     return { pause: { pausedAt: now.toISOString(), until: until?.toISOString() ?? null, by: null } } as const
   })

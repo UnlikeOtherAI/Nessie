@@ -17,6 +17,8 @@ import SwiftUI
   @State private var title = ""
   @State private var purpose = ""
   @State private var detail = ""
+  @State private var images: [ChatTicketImage] = []
+  @State private var loadingImage = false
   @State private var projectID = ""
   @State private var boardID = ""
   @State private var typeID = ""
@@ -35,7 +37,7 @@ import SwiftUI
   }
 
   private var canCreate: Bool {
-    !busy
+    !busy && !loadingImage
       && !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       && UUID(uuidString: projectID) != nil
       && UUID(uuidString: boardID) != nil
@@ -52,8 +54,7 @@ import SwiftUI
       agents = await agentsTask?.items ?? []
 
       if let saved = UserDefaults.standard.dictionary(forKey: destinationStorageKey) as? [String: String],
-        let savedProject = saved["projectId"], projects.contains(where: { $0.id == savedProject })
-      {
+        let savedProject = saved["projectId"], projects.contains(where: { $0.id == savedProject }) {
         projectID = savedProject
         if let savedBoard = saved["boardId"] { boardID = savedBoard }
       } else if let first = projects.first {
@@ -118,12 +119,10 @@ import SwiftUI
           "title": title.trimmingCharacters(in: .whitespacesAndNewlines),
           "projectId": pid,
           "boardId": bid,
-          "priority": priority,
+          "priority": priority
         ]
         let trimmedPurpose = purpose.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmedPurpose.isEmpty { body["purpose"] = trimmedPurpose }
-        let trimmedDetail = detail.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmedDetail.isEmpty { body["detail"] = trimmedDetail }
         if UUID(uuidString: typeID) != nil { body["typeId"] = typeID }
         if !selectedLabels.isEmpty { body["labelIds"] = Array(selectedLabels) }
         if assigneeKey.hasPrefix("user:") {
@@ -136,7 +135,20 @@ import SwiftUI
           iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
           body["dueDate"] = iso.string(from: dueDate)
         }
+        for index in images.indices where images[index].uploadID == nil {
+          let image = images[index]
+          let uploaded = try await api.upload(image.data, name: image.filename, mime: image.mime)
+          guard UUID(uuidString: uploaded.id) != nil else {
+            throw ChatFailure(message: L("Could not read the selected file."))
+          }
+          images[index].uploadID = uploaded.id
+        }
+        let description = ([detail.trimmingCharacters(in: .whitespacesAndNewlines)] + images.compactMap(\.markdown))
+          .filter { !$0.isEmpty }.joined(separator: "\n\n")
+        if !description.isEmpty { body["detail"] = description }
+        if !images.isEmpty { body["attachmentIds"] = images.compactMap(\.uploadID) }
         let created = try await api.get("/api/v1/tasks", "POST", body)
+        images.removeAll()
         UserDefaults.standard.set(["projectId": pid, "boardId": bid], forKey: destinationStorageKey)
         if UUID(uuidString: created.id) != nil {
           open("/projects/" + pid + "/board?task=" + created.id)
@@ -147,6 +159,11 @@ import SwiftUI
         problem = error.localizedDescription
       }
     }
+  }
+
+  private func discardUpload(_ id: String?) {
+    guard let id else { return }
+    Task { _ = try? await api.get("/api/attachments/" + id, "DELETE") }
   }
 
   var body: some View {
@@ -226,10 +243,9 @@ import SwiftUI
           }
 
           Section(L("Description")) {
-            TextEditor(text: $detail)
-              .frame(minHeight: 110)
-              .scrollContentBackground(.hidden)
-              .listRowBackground(palette.surface)
+            ChatTicketDescription(
+              detail: $detail, images: $images, loading: $loadingImage,
+              report: { problem = $0 }, discard: discardUpload)
           }
 
           if let problem {
@@ -237,6 +253,7 @@ import SwiftUI
           }
         }
       }
+      .disabled(busy)
       .scrollContentBackground(.hidden)
       .background { palette.groupedSurface }
       .foregroundStyle(palette.text)
@@ -247,9 +264,13 @@ import SwiftUI
       .toolbarBackground(.visible, for: .navigationBar)
       .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button(L("Cancel"), action: cancel) }
+        ToolbarItem(placement: .cancellationAction) { Button(L("Cancel"), action: cancel).disabled(busy) }
         ToolbarItem(placement: .confirmationAction) {
-          Button(L("Create"), action: create).disabled(!canCreate)
+          if busy {
+            ProgressView().accessibilityLabel(L("Uploading…"))
+          } else {
+            Button(L("Create"), action: create).disabled(!canCreate)
+          }
         }
       }
       .task { await loadInitial() }
@@ -259,5 +280,9 @@ import SwiftUI
     .environment(\.colorScheme, palette.contentScheme)
     .tint(palette.link)
     .presentationBackground { palette.groupedSurface }
+    .interactiveDismissDisabled(busy)
+    .onDisappear {
+      for image in images { discardUpload(image.uploadID) }
+    }
   }
 }

@@ -375,7 +375,7 @@
   "tasks": {
     "title": "Keep track of follow-ups in Tasks",
     "text": [
-      "<strong>Tasks</strong> lists the actions your team promised a customer: call back on Friday, send the quote. Add one from a person's or business's record with <strong>Next steps</strong> or <strong>Add follow-up</strong>. Filter by <strong>Assigned to</strong> and <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> or <strong>History</strong> — and open a task to <strong>Mark done</strong>, choose a new date or set a reminder. On iPhone, pull down on the task list to refresh it."
+      "<strong>Tasks</strong> lists the actions your team promised a customer: call back on Friday, send the quote. Add one from a person's or business's record with <strong>Next steps</strong> or <strong>Add follow-up</strong>. Filter by <strong>Assigned to</strong> and <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> or <strong>History</strong> — and open a task to <strong>Mark done</strong>, choose a new date or set a reminder. On iPhone and Android, pull down on the task list to refresh it."
     ]
   },
   "tickets": {

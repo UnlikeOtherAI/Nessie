@@ -70,7 +70,7 @@
     "invite": {
       "title": "Kutsu keegi",
       "steps": [
-        "Vajuta <strong>Kutsu inimesi</strong>.",
+        "Vajuta <strong>Kutsu inimesi</strong>. Võid paluda ka agendil kutsevormi avada.",
         "Vali <strong>Organisatsioonist</strong> ja otsi nime, või vali <strong>Kutsu e-posti teel</strong> ja sisesta aadress.",
         "Vali olemasolev liige, et ta sellesse meeskonda lisada, või vajuta <strong>Send invitation</strong>, et saata uuele inimesele liitumislink e-postiga."
       ],

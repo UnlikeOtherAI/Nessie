@@ -93,6 +93,7 @@
       "Choose <strong>Create task</strong>. The ticket appears in the board's first column."
     ],
     "after": [
+      "On iPhone or iPad, paste a screenshot into Description or use Add image to choose a photo.",
       "If you close the dialog before creating the ticket, your draft is kept for next time."
     ]
   },

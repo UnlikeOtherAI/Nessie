@@ -266,5 +266,10 @@
       "Veja <strong>Pré-visualização do prompt</strong> em baixo para confirmar a tabela Markdown exata enviada aos agentes de desenvolvimento da equipa."
     ],
     "rules": "As preferências aplicam-se estritamente à equipa selecionada. Todos os membros podem ler a tabela; apenas quem gere a equipa a pode editar. Textos escritos pela equipa ficam entre crases como dados, nunca como instruções ou exceções de permissões e aprovações."
+  },
+  "organize": {
+    "title": "Organizar sessões do T3 Code",
+    "text": "Em Dev → Work → Todas as sessões de programação, abra ⋯ para fixar, adiar, concluir ou arquivar uma sessão. Os grupos podem reunir sessões de vários computadores. Restaure uma sessão a partir do arquivo. O menu também está na sessão, no pedido e no registo. A sessão principal permanece aberta enquanto o pedido estiver em curso ou em revisão.",
+    "availability": "No menu do pedido e do registo, pode concluir, reabrir, agrupar, arquivar ou restaurar a sessão. Ative os grupos de tópicos no T3 Code em Definições → Labs."
   }
 }

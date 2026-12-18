@@ -4,7 +4,7 @@ import { verifiedTransfer } from './dev-ticket-pull-request.js'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 import { isDeepStrictEqual } from 'node:util'
 import { allowsExternalTicketLaunch, interruptPausedDevThreads, reserveDevThread, reserveTicketWriter, sameWriterFence,
-  ticketWriterFence } from '@nessie/executor-manage'
+  ticketWriterFence, lockT3PhysicalThread } from '@nessie/executor-manage'
 import { devT3Connection, linkedDevInterrupt, publicThreadUrl, t3State } from '@nessie/mcp-manage'
 import { authorizeDevThread } from './dev-thread-authority.js'
 import { monitorProvider, planTicketLaunch } from './dev-ticket-placement.js'
@@ -156,6 +156,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         ? null : JSON.stringify({ ...sent.observed, runId: sent.runId })
       // Capture identity even when access changed in flight. Only cleanup can use such a receipt.
       await prisma.$transaction(async tx => {
+        await lockT3PhysicalThread(tx, sent.threadId)
         const changed = await tx.devThreadLink.updateMany({ where: { id: link.id, threadId: null, state: { not: 'closed' } }, data: {
           threadId: sent.threadId, pauseAttemptAt: null, state: exact ? t3State(sent.status ?? 'idle') : 'failed',
           openUrl: publicThreadUrl(sent.link), provider: configured.instanceId, model: configured.model } })

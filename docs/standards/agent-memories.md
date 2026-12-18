@@ -515,6 +515,11 @@ without the memory.
 | a wish for this one answer only, and nothing held says the same | Nothing is saved yet. The agent reads the message once more and sends the same text again to keep it, or asks the person whether they want it from now on |
 | anything else, doubt, a timeout (4 s), a failure, a text too long to read whole, no evaluator (a personal plan, a local model, no Ledger) | Saved as before. A duplicate costs a line; a lost wish costs the person |
 
+When a run confirms a change, its retained source can include the old text.
+Revalidation accepts that exact version only if the replacement audit names this
+run, agent and successor. The original content hash, team, audience, lineage
+and forget checks still apply. A fresh read cannot use that exception.
+
 **The agent names what a new memory replaces** (`replaces`, the id shown beside
 each listed memory). That one is retired in the transaction that saves the new
 one, under a lock that holds **Forget** off, and the agent is told to say what

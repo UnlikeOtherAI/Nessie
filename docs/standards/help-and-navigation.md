@@ -7,7 +7,9 @@ assistant or a browser agent.
 
 Somebody asks an agent "How do I add a colleague?". The agent reads the
 published guide, gives the steps in their language, links the page and, when
-asked, opens it on their screen. Before this, it described menus from memory.
+asked, opens it on their screen. After the steps, offer to perform the task
+when authorised and equipped, or offer the closest available form. For team
+invitations the member chooses the recipients and sends from Invite people.
 
 ## Two verbs, one implementation
 
@@ -93,7 +95,9 @@ had they pressed its link, with their own access.
   left alone.
 - **Nothing reports back** whether it opened, so the tool asks the agent to link
   the page in its reply as well.
-- **An address, never an action.** `isAppPagePath` refuses a host, a query and a
+- **An address, never an action.** `isAppPagePath` allows only one query, `/admin/people?invite=1`, for the empty
+  invitation form behind the roster’s add-member permission. It refuses a host,
+  other queries and a
   fragment, and the app opens only an address its own screen registry knows
   (`matchSurface`), through `useOpenRoute` like any other navigation.
 

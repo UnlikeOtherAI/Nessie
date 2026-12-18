@@ -375,7 +375,7 @@
   "tasks": {
     "title": "Fes el seguiment dels seguiments a Tasques",
     "text": [
-      "<strong>Tasques</strong> enumera les accions que el teu equip ha promès a un client: tornar a trucar el divendres, enviar el pressupost. Afegeix-ne una des del registre d'una persona o d'una empresa amb <strong>Propers passos</strong> o <strong>Afegeix un seguiment</strong>. Filtra per <strong>Assignat a</strong> i <strong>Mostra</strong> —<strong>Obertes</strong>, <strong>Vençudes</strong> o <strong>Historial</strong>— i obre una tasca per <strong>Marca com a feta</strong>, triar una data nova o posar-hi un recordatori. A l’iPhone, arrossega la llista de tasques cap avall per actualitzar-la."
+      "<strong>Tasques</strong> enumera les accions que el teu equip ha promès a un client: tornar a trucar el divendres, enviar el pressupost. Afegeix-ne una des del registre d'una persona o d'una empresa amb <strong>Propers passos</strong> o <strong>Afegeix un seguiment</strong>. Filtra per <strong>Assignat a</strong> i <strong>Mostra</strong> —<strong>Obertes</strong>, <strong>Vençudes</strong> o <strong>Historial</strong>— i obre una tasca per <strong>Marca com a feta</strong>, triar una data nova o posar-hi un recordatori. A l’iPhone i a l’Android, arrossega la llista de tasques cap avall per actualitzar-la."
     ]
   },
   "tickets": {

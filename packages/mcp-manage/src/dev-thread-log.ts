@@ -1,6 +1,6 @@
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import { DevWorkSessionSchema, type DevSessionState, type DevSessionLog,
+import { DevSessionOrganizeStateSchema, DevWorkSessionSchema, type DevSessionState, type DevSessionLog,
   type DevSessionLogQuery } from '@nessie/schemas'
 import { DevT3Client, DevT3Error, t3WorkInFlight } from './dev-t3-client.js'
 
@@ -37,6 +37,8 @@ export const linkedSession = (row: DevThreadLink, machine: { id: string; label: 
     parentId: row.parentId,
     startedAt: row.startedAt.toISOString(), updatedAt: row.updatedAt.toISOString(), openUrl: row.openUrl,
       watchPath: null,
+    organize: { ...DevSessionOrganizeStateSchema.safeParse(row.organizeState).data,
+      canOrganize: false, supportsGroups: false, supportsArchive: false, ticketHold: null },
   })
 
 const cursorOf = (value: string) => {
@@ -46,7 +48,7 @@ const cursorOf = (value: string) => {
 }
 
 /** The client has already excluded activity inherited from other threads. */
-export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'>,
+export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'> & Partial<Pick<DevThreadLink, 'organizeState'>>,
   page: Awaited<ReturnType<DevT3Client['read']>>) {
   if (page.thread.projectId !== link.remoteProjectId) throw new DevT3Error('invalid_response')
   const closed = page.thread.archived || page.thread.settled
@@ -57,7 +59,14 @@ export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'>,
   const pending = requests[0]
   const kind = pending?.type === 'approval_request' ? 'approval' : pending?.type === 'user_input_request'
     ? 'question' : pending?.type === 'secret_request' ? 'secret' : null
-  const snapshot = { title: page.thread.title.slice(0, 300),
+  const previous = DevSessionOrganizeStateSchema.safeParse('organizeState' in link ? link.organizeState : null).data
+  const { archived, settled, settledAt, snoozed, snoozedUntil, pinned, group } = page.thread
+  const organizeState = {
+    archived, settled, settledAt: settledAt ?? null, snoozed: Boolean(snoozed), snoozedUntil: snoozedUntil ?? null,
+    ...(pinned === undefined ? {} : { pinned }), group: group ?? null,
+    archivedAt: archived ? previous?.archivedAt ?? page.thread.updatedAt : null,
+  }
+  const snapshot = { title: page.thread.title.slice(0, 300), organizeState,
     state: closed ? 'closed' : waiting ? 'waiting' : t3WorkInFlight(page.thread) ? 'working' : t3State(page.thread.status),
     waitingKind: waiting ? kind ?? 'pending' : null,
     // The thread's current settings can change between turns. Never overwrite the launch configuration.

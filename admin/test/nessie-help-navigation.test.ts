@@ -49,10 +49,12 @@ test('a browser agent reads the help in the language asked for, or the app’s o
 test('a browser agent goes to pages of the app and nowhere else', async () => {
   const { opened, run } = pageTools()
   assert.deepEqual(await run(NESSIE_OPEN_PAGE_TOOL, { page: '/admin/people' }), { status: 'executed', page: '/admin/people' })
-  for (const page of ['https://evil.example', '//evil.example/x', '/no-such-page', '/admin/people?x=1', 7, undefined]) {
+  const form = '/admin/people?invite=1'
+  assert.deepEqual(await run(NESSIE_OPEN_PAGE_TOOL, { page: form }), { status: 'executed', page: form })
+  for (const page of [form + '&email=x', form + '#send', '/projects?invite=1', 'https://evil.example', '//evil.example/x', '/no-such-page', '/admin/people?x=1', 7, undefined]) {
     assert.deepEqual(await run(NESSIE_OPEN_PAGE_TOOL, { page }), { status: 'failed', error: 'unknown_page' }, String(page))
   }
-  assert.deepEqual(opened, ['/admin/people'])
+  assert.deepEqual(opened, ['/admin/people', form])
 })
 
 test('both fit beside a page’s own tools', () => {

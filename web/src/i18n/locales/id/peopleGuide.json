@@ -70,7 +70,7 @@
     "invite": {
       "title": "Undang seseorang",
       "steps": [
-        "Tekan <strong>Undang orang</strong>.",
+        "Tekan <strong>Undang orang</strong>. Anda juga dapat meminta agen membuka formulir undangan.",
         "Pilih <strong>Dari organisasi Anda</strong> lalu cari nama, atau pilih <strong>Undang lewat email</strong> lalu masukkan alamatnya.",
         "Pilih anggota yang sudah ada untuk menambahkannya ke tim ini, atau tekan <strong>Kirim undangan</strong> untuk mengirim tautan bergabung kepada orang baru melalui email."
       ],

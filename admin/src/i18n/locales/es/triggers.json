@@ -17,6 +17,7 @@
     "inactive": "El acceso o el activador ha cambiado",
     "crmCreated": "Registro creado en el CRM",
     "crmUnconfirmed": "Escritura sin confirmar. Comprueba DeepCRM antes de volver a intentarlo.",
+    "record": "DeepCRM · {{id}}",
     "original": "Ver entrada original · se conserva 7 días",
     "expired": "Entrada original no disponible"
   },

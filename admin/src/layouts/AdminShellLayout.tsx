@@ -1,4 +1,4 @@
-import { readNativeShellInfo } from '../lib/native-shell'
+import { isAndroidNativePage, readNativeShellInfo } from '../lib/native-shell'
 import { canPresentNativeChatLocation } from './admin-shell/native-chat-location'
 import { NativePhoneChat, isNativePhoneChatRoute, NativePhoneDestination } from './admin-shell/NativePhoneChat'
 import { useBillingAccess } from '../facades/billing/access'
@@ -262,7 +262,9 @@ const AuthenticatedAdminShellLayout = () => {
   // The iPad and wide iPhone Clients present the context list beside the web detail.
   const padStack = useNativePadStack() && !phoneLayout;
   const splitStack = useNativeSplitStack() && !phoneLayout;
-  const nativeChatRoute = (phoneLayout || splitStack) && isNativePhoneChatRoute(shell.pathname);
+  const [paintedAndroidRoute, setPaintedAndroidRoute] = useState<string | null>(null);
+  const nativeChatRoute = (phoneLayout || splitStack) && isNativePhoneChatRoute(shell.pathname + location.search);
+  const androidPage = phoneLayout && isAndroidNativePage(shell.pathname + location.search);
   const showNativeChat = !billingAccess.held && nativeChatRoute
     && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
   useLayoutEffect(() => {
@@ -445,7 +447,7 @@ const AuthenticatedAdminShellLayout = () => {
 
   const nativeChatAddress = `${location.pathname}${location.search}`;
   const contentRegion = phoneLayout ? (
-    showNativeChat && !keepWebStack ? null :
+    showNativeChat && !keepWebStack && (!androidPage || paintedAndroidRoute === location.key) ? null :
     <>
       {!phoneRootUsesListAsPage && !showNativeChat ? (
         <MobileNavDrawer onClose={shell.closeMobileDrawer} open={shell.mobileDrawerOpen}>
@@ -460,7 +462,7 @@ const AuthenticatedAdminShellLayout = () => {
         and rendering them outside the stack was itself the defect — they lost
         every retained screen beneath them.
       */}
-      <PhoneNavigationViewport frozen={showNativeChat} pathname={shell.pathname} seed={seedScreen}>
+      <PhoneNavigationViewport frozen={showNativeChat && !androidPage} pathname={shell.pathname} seed={seedScreen}>
         {phonePageContent}
       </PhoneNavigationViewport>
     </>
@@ -507,7 +509,8 @@ const AuthenticatedAdminShellLayout = () => {
                   <NativePhoneChat path="/channels-home" logout={shell.logoutAndRedirect} />}
                 {nativeShell && <NativePhoneDestination
                   kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage && !billingAccess.held ? 'menu' : 'web'} />}
-                {showNativeChat ? <NativePhoneChat path={nativeChatAddress} logout={shell.logoutAndRedirect} /> : null}
+                {showNativeChat ? <NativePhoneChat path={nativeChatAddress} logout={shell.logoutAndRedirect}
+                  onAndroidPage={androidPage ? setPaintedAndroidRoute : undefined} /> : null}
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
                 {nativePhoneApp ? <><NativeTabMenu /><NativeProjectShortcuts /></> : null}

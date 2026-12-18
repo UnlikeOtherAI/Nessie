@@ -100,7 +100,7 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units,
             .filter(m => m.watches.length) })
         setHover(null)
       }}
-      toolbar={<div className="wf-bar absolute left-2 right-2 top-2 z-40 rounded-xl shadow-sm">
+      toolbar={<div className="wf-bar absolute left-2 right-2 top-2 z-[var(--layer-card)] rounded-xl shadow-sm">
         <button type="button" aria-pressed={viewport.tool === 'pan'} onClick={() => viewport.setTool(viewport.tool === 'pan' ? 'select' : 'pan')}>
           {t(viewport.tool === 'pan' ? 'panTool' : 'selectTool')}
         </button>

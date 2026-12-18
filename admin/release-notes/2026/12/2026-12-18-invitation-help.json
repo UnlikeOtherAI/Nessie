@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Open the invitation form from chat",
+  "changes": [
+    "Ask an agent how to invite someone and it can offer to open Invite people. You choose who to invite and send the invitation yourself."
+  ]
+}

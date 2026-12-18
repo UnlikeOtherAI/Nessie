@@ -1,3 +1,4 @@
+import type { T3ThreadOrganizeState } from '@nessie/schemas'
 import { decodeT3CatalogReply, t3CatalogThreads, t3CatalogPageScope,
   type T3CatalogPage, type T3CatalogResult } from '@nessie/schemas/t3-session/catalog'
 
@@ -8,6 +9,7 @@ export function joinT3CatalogPages(pages: readonly T3CatalogResult[]) {
   if (!first || first.state !== 'available') return { state: first?.state ?? 'unavailable' } as const
   const rows = new Map<string, ReturnType<typeof t3CatalogThreads>[number]>()
   const identities = new Map<string, string>()
+  const organize = new Map<string, T3ThreadOrganizeState>()
   for (const page of pages) {
     if (page.state !== 'available') return { state: page.state } as const
     if (t3CatalogPageScope(page) !== t3CatalogPageScope(first)) return { state: 'stale' } as const
@@ -17,6 +19,7 @@ export function joinT3CatalogPages(pages: readonly T3CatalogResult[]) {
       const previous = identities.get(identity.threadId)
       if (previous && previous !== identity.sessionId) return { state: 'stale' } as const
       identities.set(identity.threadId, identity.sessionId)
+      if (identity.organize) organize.set(identity.threadId, identity.organize)
     }
     for (const thread of t3CatalogThreads(reply)) {
       if (!identities.has(thread.id)) return { state: 'stale' } as const
@@ -24,5 +27,5 @@ export function joinT3CatalogPages(pages: readonly T3CatalogResult[]) {
     }
   }
   return { state: 'available', first: first as T3CatalogPage,
-    threads: [...rows.values()], identities } as const
+    threads: [...rows.values()], identities, organize } as const
 }

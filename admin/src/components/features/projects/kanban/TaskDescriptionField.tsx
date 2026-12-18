@@ -11,6 +11,7 @@ type TaskDescriptionFieldProps = {
   canEdit: boolean
   /** Images picked before creation ride the eventual create request. */
   createMode: boolean
+  disabled?: boolean
   onChange: (markdown: string) => void
   /** Done: the editor closes, and an open ticket's waiting description is saved now. */
   onDone?: () => void
@@ -19,8 +20,10 @@ type TaskDescriptionFieldProps = {
    * create call's `attachmentIds`, so the dialog keeps its id.
    */
   onPendingAttachment?: (attachmentId: string) => void
+  onUploadBatchChange?: (delta: 1 | -1) => void
   /** Edit mode: an image is linked to this ticket the moment its bytes land. */
   taskId?: string
+  uploadsPending?: boolean
   value: string
 }
 
@@ -45,10 +48,13 @@ const readViewClass = [
 export const TaskDescriptionField = ({
   canEdit,
   createMode,
+  disabled,
   onChange,
   onDone,
   onPendingAttachment,
+  onUploadBatchChange,
   taskId,
+  uploadsPending,
   value,
 }: TaskDescriptionFieldProps) => {
   const { t } = useTranslation('projects')
@@ -73,6 +79,7 @@ export const TaskDescriptionField = ({
         {showEditor && !resting ? (
           <button
             className="admin-button admin-button-secondary admin-button-compact"
+            disabled={disabled || uploadsPending}
             onClick={() => {
               setEditing(false)
               onDone?.()
@@ -97,11 +104,13 @@ export const TaskDescriptionField = ({
         <MarkdownEditor
           ariaLabel={t('taskDescription.title')}
           autoFocus={editing}
+          disabled={disabled}
           onChange={(markdown) => {
             // Typing into the resting editor keeps it open once the text is no longer empty.
             setEditing(true)
             onChange(markdown)
           }}
+          onUploadBatchChange={onUploadBatchChange}
           onUploadImage={uploadImage}
           placeholder={t('taskDescription.placeholder')}
           value={value}

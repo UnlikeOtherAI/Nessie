@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import {
@@ -7,14 +8,18 @@ import {
   type T3LocalProjectIconColor,
   type T3LocalThreadStatus,
 } from '@nessie/schemas'
+import { t3OrganizeTargetKey, usePendingT3OrganizeThreads } from '../../../facades/executors/t3-organize'
 import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions'
 import { partitionT3Sessions, type T3DisplaySession } from '../../../lib/recent-t3-sessions'
+import { knownT3ThreadGroups, t3NeedsYou, t3OpenGroups } from '../../../lib/t3-thread-groups'
+import { useContextMenu } from '../../overlays/useContextMenu'
+import { T3RowOrganizeMenu, type T3OrganizeSubject } from '../dev/useT3ThreadOrganize'
 import { groupDevTasks, type DevTask } from '../../../lib/dev-work'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
 import { localT3SessionPath, T3SessionRowContent, toUnifiedT3Row, type UnifiedSessionRow } from '../dev/T3SessionRow'
 import { DEV_SETTLED_GROUP, DEV_WORKING_GROUP } from '../dev/buildDevMenuModel'
 import {
-  SidebarMenu,
+  SidebarMenu, groupExpansionId,
   type SidebarMenuExpansionController,
   type SidebarMenuModel,
   type SidebarMenuGroup,
@@ -73,14 +78,16 @@ const t3SidebarRow = (
   untitled: string,
   currentPath: string,
   slim = false,
+  inGroup = false,
+  organizing = false,
 ): SidebarMenuItem => {
-  const unified = toUnifiedT3Row(session, { slim, untitled })
+  const unified = toUnifiedT3Row(session, { slim, untitled, inGroup })
   const to = localT3SessionPath(session.executorId, session.id)
   return {
     id: session.url,
     kind: 'row',
     label: unified.title,
-    labelNode: <T3SessionRowContent row={unified} now={now} />,
+    labelNode: <T3SessionRowContent row={{ ...unified, organizing }} now={now} />,
     selection: currentPath === to.split('?')[0] ? 'current' : undefined,
     prewarm: to,
     to,
@@ -124,7 +131,7 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
   more?: { busy: boolean; onPress: () => void }
 }) => {
   const { t } = useTranslation('executors')
-  const { t: dev } = useTranslation('dev')
+  const { t: dev, i18n } = useTranslation('dev')
   const { t: common } = useTranslation('common')
   const { pathname, search } = useLocation()
   const selectedSource = new URLSearchParams(search).get('source')
@@ -132,7 +139,29 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
 
   const { query: local } = useLocalT3Sessions()
   const t3 = local.isSuccess ? partitionT3Sessions(local.data, now) : null
-  const hasT3 = Boolean(t3 && t3.all.length > 0)
+  const hasT3 = Boolean(t3 && t3.all.some(row => row.section !== 'archived'))
+  const menu = useContextMenu()
+  const focus = useRef<HTMLElement | null>(null)
+  const [subject, setSubject] = useState<T3OrganizeSubject | null>(null)
+  const pending = usePendingT3OrganizeThreads()
+  const known = knownT3ThreadGroups(t3?.all ?? [], i18n.language)
+  const count = (value: number) => ({ text: String(value), label: dev('t3Organize.count', { count: value }) })
+  const a11yAttention = (value: number) => value ? {
+    text: String(value), label: dev('t3Organize.needsYou', { count: value }),
+  } : undefined
+  const rowItem = (row: T3DisplaySession, slim = false, grouped = false): SidebarMenuItem => {
+    const organize = toUnifiedT3Row(row, { untitled }).organize
+    const organizing = organize ? pending.has(t3OrganizeTargetKey(organize.target)) : false
+    const item = t3SidebarRow(row, now, untitled, pathname, slim, grouped, organizing)
+    return item.kind === 'row' && organize && !organizing ? { ...item,
+      gestures: menu.triggerPropsFor(element => { focus.current = element; setSubject(organize) }),
+      menu: { label: dev('t3Organize.menu', { title: organize.title }), onOpen: button => {
+        focus.current = button
+        setSubject(organize)
+        menu.openFor(button)
+      } },
+    } : item
+  }
 
   const nativeBySource = NATIVE_SOURCES
     .map(source => ({
@@ -148,36 +177,50 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
 
   // T3 Code sessions in exact T3 mobile order: Active (top), Working (N), Snoozed (N), Settled (N).
   if (hasT3 && t3) {
-    if (t3.active.length) {
-      groups.push({
-        id: 't3-active',
-        header: sourceCount > 1 ? { label: t('catalog.sources.t3') } : undefined,
-        items: { status: 'ready', items: t3.active.map(row => t3SidebarRow(row, now, untitled, pathname)) },
+    const open = t3OpenGroups(t3, i18n.language)
+    if (open.sections.length) {
+      for (const section of open.sections) groups.push({
+        id: 't3-group-' + section.key, privateContent: true,
+        header: { label: section.group.name, icon: 'layers', unreadWhenCollapsed: a11yAttention(section.attention),
+          count: host.expansion.isExpanded(groupExpansionId('t3-group-' + section.key), true)
+            ? undefined : count(section.rows.length) },
+        items: { status: 'ready', items: section.rows.map(row => rowItem(row, false, true)) },
       })
-    }
-    if (t3.working.length) {
-      groups.push({
-        id: 't3-working',
-        header: { label: `${dev('sections.working')} · ${t3.working.length}` },
-        items: { status: 'ready', items: t3.working.map(row => t3SidebarRow(row, now, untitled, pathname)) },
+      if (open.loose.length) groups.push({
+        id: 't3-group-none', privateContent: true,
+        header: { label: dev('t3Organize.noGroup'), icon: 'layers',
+          count: host.expansion.isExpanded(groupExpansionId('t3-group-none'), true) ? undefined : count(open.loose.length),
+          unreadWhenCollapsed: a11yAttention(open.loose.filter(t3NeedsYou).length) },
+        items: { status: 'ready', items: open.loose.map(row => rowItem(row)) },
+      })
+    } else {
+      if (t3.active.length) groups.push({
+        id: 't3-active', privateContent: true,
+        header: sourceCount > 1 ? { label: t('catalog.sources.t3') } : undefined,
+        items: { status: 'ready', items: t3.active.map(row => rowItem(row)) },
+      })
+      if (t3.working.length) groups.push({
+        id: 't3-working', privateContent: true,
+        header: { label: dev('sections.working'), count: count(t3.working.length) },
+        items: { status: 'ready', items: t3.working.map(row => rowItem(row)) },
       })
     }
     if (t3.snoozed.length) {
       groups.push({
-        id: 't3-snoozed',
-        header: { label: `${t('catalog.t3.snoozed')} · ${t3.snoozed.length}`, startsCollapsed: true },
-        items: { status: 'ready', items: t3.snoozed.map(row => t3SidebarRow(row, now, untitled, pathname)) },
+        id: 't3-snoozed', privateContent: true,
+        header: { label: t('catalog.t3.snoozed'), startsCollapsed: true, count: count(t3.snoozed.length) },
+        items: { status: 'ready', items: t3.snoozed.map(row => rowItem(row)) },
       })
     }
     if (t3.settled.length) {
       groups.push({
-        id: 't3-settled',
-        header: { label: `${dev('sections.settled')} · ${t3.settled.length}`, startsCollapsed: sourceCount > 1 },
+        id: 't3-settled', privateContent: true,
+        header: { label: dev('sections.settled'), startsCollapsed: true, count: count(t3.settled.length) },
         items: {
           status: 'ready',
           items: t3.settled
             .slice(0, SIDEBAR_SETTLED_PREVIEW)
-            .map(row => t3SidebarRow(row, now, untitled, pathname, true)),
+            .map(row => rowItem(row, true)),
         },
       })
     }
@@ -244,5 +287,9 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
     }
   }
 
-  return <SidebarMenu expansion={host.expansion} model={{ ...host.model, groups: [...host.model.groups, ...groups] }} />
+  return <>
+    <SidebarMenu expansion={host.expansion} model={{ ...host.model, groups: [...host.model.groups, ...groups] }} />
+    {subject ? <T3RowOrganizeMenu key={t3OrganizeTargetKey(subject.target)} subject={subject}
+      groups={known} anchor={menu} returnFocusRef={focus} /> : null}
+  </>
 }

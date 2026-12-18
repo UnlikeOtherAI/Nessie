@@ -54,7 +54,14 @@ dbTest('machine administrators can edit and pause only inside the pairing team',
         userId: world.memberId, role: 'admin' } })
       const edited = await devMachineSettings(db, secret, memberContext, executorId, { maxSessions: 2 })
       assert.equal(edited?.maxSessions, 2)
+      await db.executorT3SessionFeed.create({ data: { executorId, teamId: adminContext.tenant.teamId!,
+        ownerId: world.adminId, organizeId: randomUUID(), organizeExpiresAt: new Date(Date.now() + 25_000),
+        organizeRequest: 'sealed-command', organizeResult: 'sealed-result' } })
       assert.ok((await changeDevPause(db, secret, adminContext, executorId, { until: null }))?.pause)
+      const feed = await db.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId }, select: {
+        organizeId: true, organizeExpiresAt: true, organizeRequest: true, organizeResult: true,
+      } })
+      assert.deepEqual(feed, { organizeId: null, organizeExpiresAt: null, organizeRequest: null, organizeResult: null })
       assert.equal((await readDevMachines(db, secret, adminContext))[0]?.now.sessions.reason, 'work_paused')
       const now = new Date()
       const actions = await prepareSessionActions(db, executorId, undefined, now)

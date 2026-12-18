@@ -3,7 +3,7 @@
     "navigation": {
       "title": "Tájékozódás a Nessie-ben",
       "text": [
-        "Amikor megnyitod a csapatod Nessie-címét, a <strong>Csatornák</strong> részen indulsz. Számítógépen a bal oldali navigációval, telefonon az alsó fülekkel válthatsz a területek között. Telefonos böngészőben nézd meg a <strong>Továbbiak</strong> részt, ha egy fül nem látható.",
+        "Amikor megnyitod a csapatod Nessie-címét, a <strong>Csatornák</strong> részen indulsz. Számítógépen a bal oldali navigációval, telefonon az alsó fülekkel válthatsz a területek között. Telefonos böngészőben nézd meg a <strong>Továbbiak</strong> részt, ha egy fül nem látható. Az Android-alkalmazás újbóli megnyitásakor már kiválaszthatja, hová lépjen, miközben a Nessie ellenőrzi a bejelentkezést.",
         "Térj vissza a <strong>Csatornák</strong> részhez egy <conversations>beszélgetés folytatásához</conversations>, nyisd meg a <strong>Projektek</strong> részt egy <projects>projekt megkereséséhez</projects>, vagy a <strong>Dokumentumok</strong> részt egy <documents>fájl megkereséséhez</documents>.",
         "A <strong>Legutóbbi csatornák</strong> segítségével visszaugorhatsz egy korábban meglátogatott beszélgetéshez. Számítógépen a felső sáv <strong>Vissza</strong> és <strong>Előre</strong> gombjával követheted újra, merre jártál."
       ]

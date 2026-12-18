@@ -64,14 +64,16 @@ public struct NessieListRow: View {
   private let isEmphasized: Bool
   private let isSelected: Bool
   private let destructive: Bool
+  private let titleLines: Int
   private let subtitleLines: Int
   private let action: (() -> Void)?
 
   /// `isEmphasized` is for unread or new. `meta` is a short time, date or amount.
+  /// `titleLines` and `subtitleLines` are how many lines each may take before it is cut.
   public init(
     _ title: String, subtitle: String? = nil, meta: String? = nil, leading: NessieRowLeading = .none,
     accessory: NessieRowAccessory = .none, isEmphasized: Bool = false, isSelected: Bool = false,
-    destructive: Bool = false, subtitleLines: Int = 2, action: (() -> Void)? = nil
+    destructive: Bool = false, titleLines: Int = 2, subtitleLines: Int = 2, action: (() -> Void)? = nil
   ) {
     self.title = title
     self.subtitle = subtitle
@@ -81,6 +83,7 @@ public struct NessieListRow: View {
     self.isEmphasized = isEmphasized
     self.isSelected = isSelected
     self.destructive = destructive
+    self.titleLines = titleLines
     self.subtitleLines = subtitleLines
     self.action = action
   }
@@ -134,7 +137,7 @@ public struct NessieListRow: View {
         HStack(alignment: .firstTextBaseline, spacing: NessieSpace.s8) {
           Text(title)
             .nessieText(isEmphasized ? .bodyStrong : .body, destructive ? .dangerText : .ink)
-            .lineLimit(2)
+            .lineLimit(titleLines)
             .multilineTextAlignment(.leading)
           if let meta {
             Spacer(minLength: NessieSpace.s0)

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
-import { buildAuthorizedTransport, callInstanceTool } from './mcp-instance-call.js'
+import { buildAuthorizedTransport, callInstanceTool, withInstanceMcpConnection } from './mcp-instance-call.js'
 import { recordMcpCredentialFailure, recordTriggerMcpDependency } from './mcp-credential-health.js'
 import { resolveCredentialRef } from './mcp-credentials.js'
 import type { SecretResolver } from './secret-resolver.js'
@@ -42,13 +42,17 @@ const connectT3 = async (
   if (transport.transport !== 'http' || !transport.url.startsWith('https://')) throw new DevT3Error('unreachable')
   return {
     credentialDigest: createHash('sha256').update(secret).digest('hex'),
-    client: new DevT3Client((toolName, args) => {
+    client: new DevT3Client((toolName, args, timeoutMs) => {
       signal?.throwIfAborted()
-      return call({ transport, toolName, args, timeoutMs: 35_000, abort: signal })
+      return call({ transport, toolName, args, timeoutMs: timeoutMs ?? 35_000, abort: signal })
     }, async () => {
       if (signal?.aborted) throw new DevT3Error('unreachable')
       if (readOnly) return
       await recordMcpCredentialFailure(prisma, binding)
+    }, () => {
+      const deadline = signal ? AbortSignal.any([signal, AbortSignal.timeout(5000)]) : AbortSignal.timeout(5000)
+      return withInstanceMcpConnection({ transport, abort: deadline },
+        (manager, id) => manager.listTools(id, { abort: deadline, timeoutMs: 5000 }))
     }),
   }
 }

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
 // Fails when the library and its catalogue disagree:
-//  - a component exists on one platform only, or is missing from catalogue/components.json;
+//  - a component is missing on a platform, or is missing from catalogue/components.json;
 //  - a catalogue entry names a symbol, a gallery page or an example that is not there;
 //  - a component is not shown on the gallery page, or not used in the example, the catalogue says;
-//  - the two galleries do not have the same pages;
+//  - the SwiftUI, React Native and Compose galleries do not have the same pages;
 //  - an icon the app's bars already use has no entry, or a different glyph, in tokens/icons.json.
 // Run with `pnpm lint:mobile-ui` from the repository, or `node scripts/check-catalogue.mjs` here.
 
@@ -61,7 +61,19 @@ const rnComponents = new Set(
   [...rnExports].filter(([name, kind]) => kind === 'function' && /^Nessie[A-Z]/.test(name)).map(([name]) => name),
 );
 
-// ── The two galleries ──────────────────────────────────────────────────────
+const kotlinSource = walk('android/nessie-ui/src/main/kotlin').filter((file) => file.endsWith('.kt')).map(read).join('\n');
+// A public composable: a top-level `fun Nessie…(` with `@Composable` among the annotations above it.
+const composeViews = new Set();
+for (const match of kotlinSource.matchAll(/^((?:@[\w.]+(?:\([^)\n]*\))?\n)+)fun (?:<[^>]+> )?(Nessie[A-Z]\w*)\(/gm)) {
+  if (match[1].includes('@Composable')) composeViews.add(match[2]);
+}
+const composeModifiers = new Set([...kotlinSource.matchAll(/^fun Modifier\.(nessie\w+)\(/gm)].map((match) => match[1]));
+const composeDeclares = (name) =>
+  new RegExp(`^(?:[a-z]+ )*(?:fun|class|object|interface) (?:<[^>]+> )?(?:\\w+\\.)?${name}(?![A-Za-z0-9_])`, 'm').test(
+    kotlinSource,
+  );
+
+// ── The galleries ──────────────────────────────────────────────────────────
 
 /** The source of one top-level declaration, from its first line to the closing brace in column 0. */
 function slice(source, startPattern) {
@@ -71,8 +83,10 @@ function slice(source, startPattern) {
   return source.slice(start, end < 0 ? undefined : end);
 }
 
-const swiftGallery = walk('ios/Sources/NessieUIGallery').filter((file) => file.endsWith('.swift')).map(read).join('\n');
-const rnGallery = walk('src/gallery').filter((file) => /\.tsx?$/.test(file)).map(read).join('\n');
+const gallerySource = (dir, extension) => walk(dir).filter((file) => extension.test(file)).map(read).join('\n');
+const swiftGallery = gallerySource('ios/Sources/NessieUIGallery', /\.swift$/);
+const rnGallery = gallerySource('src/gallery', /\.tsx?$/);
+const composeGallery = gallerySource('android/nessie-ui-gallery/src/main/kotlin', /\.kt$/);
 
 const swiftPages = new Map();
 for (const match of swiftGallery.matchAll(/NessieGalleryPage\(\s*"([^"]+)"([\s\S]*?)\{\s*(\w+)\(\)\s*\}/g)) {
@@ -85,64 +99,92 @@ const rnPages = new Map();
 for (const match of rnGallery.matchAll(/id: '([^']+)',[\s\S]*?kind: '(components|example)',[\s\S]*?render: \([^)]*\) => <(\w+)/g)) {
   rnPages.set(match[1], { kind: match[2], source: slice(rnGallery, new RegExp(`^export function ${match[3]}\\(`, 'm')) });
 }
-for (const [platform, pages] of [['SwiftUI', swiftPages], ['React Native', rnPages]]) {
-  if (pages.size === 0) fail(`The ${platform} gallery lists no pages`);
-  for (const [id, page] of pages) if (!page.source) fail(`The ${platform} gallery page ${id} has no view`);
+const composePages = new Map();
+for (const match of composeGallery.matchAll(/GalleryPage\(\s*"([^"]+)"([\s\S]*?)\{\s*(\w+)\((?:it)?\)\s*\}/g)) {
+  composePages.set(match[1], {
+    kind: match[2].includes('GalleryPageKind.Example') ? 'example' : 'components',
+    source: slice(composeGallery, new RegExp(`^internal fun ${match[3]}\\(`, 'm')),
+  });
 }
-for (const [id, page] of swiftPages) {
-  if (!rnPages.has(id)) fail(`Gallery page ${id} is in the SwiftUI gallery only`);
-  else if (rnPages.get(id).kind !== page.kind) fail(`Gallery page ${id} is a different kind on each platform`);
+
+/** One half of the library: the catalogue field that names its symbols, and how to find them. */
+const platforms = [
+  { key: 'swift', name: 'SwiftUI', library: 'NessieUI', pages: swiftPages, declares: swiftDeclares },
+  {
+    key: 'reactNative',
+    name: 'React Native',
+    library: '@nessie/mobile-ui',
+    pages: rnPages,
+    declares: (name) => rnExports.has(name),
+  },
+  { key: 'compose', name: 'Compose', library: 'works.nessie.ui', pages: composePages, declares: composeDeclares },
+];
+
+for (const platform of platforms) {
+  if (platform.pages.size === 0) fail(`The ${platform.name} gallery lists no pages`);
+  for (const [id, page] of platform.pages) if (!page.source) fail(`The ${platform.name} gallery page ${id} has no view`);
 }
-for (const id of rnPages.keys()) if (!swiftPages.has(id)) fail(`Gallery page ${id} is in the React Native gallery only`);
+for (const id of new Set(platforms.flatMap((platform) => [...platform.pages.keys()]))) {
+  const shown = platforms.filter((platform) => platform.pages.has(id));
+  const missing = platforms.filter((platform) => !platform.pages.has(id)).map((platform) => platform.name);
+  if (missing.length > 0) fail(`Gallery page ${id} is missing from the ${missing.join(' and ')} gallery`);
+  if (new Set(shown.map((platform) => platform.pages.get(id).kind)).size > 1) {
+    fail(`Gallery page ${id} is a different kind on different platforms`);
+  }
+}
 
 // ── The catalogue ──────────────────────────────────────────────────────────
 
 const catalogue = JSON.parse(read('catalogue/components.json'));
 const families = new Set(['foundations', 'actions', 'marks', 'inputs', 'lists', 'containers', 'states', 'screens', 'conversation']);
-const seenSwift = new Set();
-const seenReactNative = new Set();
+const seen = Object.fromEntries(platforms.map((platform) => [platform.key, new Set()]));
 const counts = { proposed: 0, approved: 0 };
+/** A `page` or `examples` value is one value for every platform, or an object with one per platform. */
+const forPlatform = (value, key) =>
+  value !== null && typeof value === 'object' && !Array.isArray(value) ? value[key] : value;
 
 for (const entry of catalogue.components) {
-  const label = entry.swift === entry.reactNative ? entry.swift : `${entry.swift} / ${entry.reactNative}`;
-  for (const field of ['swift', 'reactNative', 'family', 'use', 'status']) {
+  const label = [...new Set(platforms.map((platform) => entry[platform.key]))].join(' / ');
+  for (const field of [...platforms.map((platform) => platform.key), 'family', 'use', 'status']) {
     if (typeof entry[field] !== 'string' || entry[field] === '') fail(`${label}: "${field}" is missing`);
   }
-  if (seenSwift.has(entry.swift)) fail(`${label}: listed twice`);
-  seenSwift.add(entry.swift);
-  seenReactNative.add(entry.reactNative);
+  if (seen.swift.has(entry.swift)) fail(`${label}: listed twice`);
+  for (const platform of platforms) seen[platform.key].add(entry[platform.key]);
   if (!families.has(entry.family)) fail(`${label}: unknown family "${entry.family}"`);
   if (!(entry.status in counts)) fail(`${label}: status is "${entry.status}", not proposed or approved`);
   else counts[entry.status] += 1;
-  if (!swiftDeclares(entry.swift)) fail(`${label}: NessieUI declares no ${entry.swift}`);
-  if (!rnExports.has(entry.reactNative)) fail(`${label}: @nessie/mobile-ui exports no ${entry.reactNative}`);
+  if (entry.page === null && !entry.note) fail(`${label}: a component with no gallery page needs a note saying why`);
 
-  if (entry.page === null) {
-    if (!entry.note) fail(`${label}: a component with no gallery page needs a note saying why`);
-  } else {
-    const pageOf = (platform) => (typeof entry.page === 'string' ? entry.page : entry.page?.[platform]);
-    for (const [platform, pages, name] of [['swift', swiftPages, entry.swift], ['reactNative', rnPages, entry.reactNative]]) {
-      const page = pages.get(pageOf(platform));
-      if (!page) fail(`${label}: gallery page "${pageOf(platform)}" does not exist (${platform})`);
+  for (const platform of platforms) {
+    const name = entry[platform.key];
+    if (typeof name !== 'string' || name === '') continue;
+    if (!platform.declares(name)) fail(`${label}: ${platform.library} has no ${name} (${platform.name})`);
+    if (entry.page !== null) {
+      const pageId = forPlatform(entry.page, platform.key);
+      const page = platform.pages.get(pageId);
+      if (!page) fail(`${label}: gallery page "${pageId}" does not exist (${platform.name})`);
       else if (page.source && !hasWord(page.source, name)) {
-        fail(`${label}: ${name} is not shown on gallery page "${pageOf(platform)}" (${platform})`);
+        fail(`${label}: ${name} is not shown on gallery page "${pageId}" (${platform.name})`);
       }
     }
-  }
-  for (const id of entry.examples ?? []) {
-    for (const [platform, pages, name] of [['swift', swiftPages, entry.swift], ['reactNative', rnPages, entry.reactNative]]) {
-      const page = pages.get(id);
-      if (!page || page.kind !== 'example') fail(`${label}: "${id}" is not an example screen (${platform})`);
-      else if (page.source && !hasWord(page.source, name)) fail(`${label}: example "${id}" does not use ${name} (${platform})`);
+    for (const id of forPlatform(entry.examples, platform.key) ?? []) {
+      const page = platform.pages.get(id);
+      if (!page || page.kind !== 'example') fail(`${label}: "${id}" is not an example screen (${platform.name})`);
+      else if (page.source && !hasWord(page.source, name)) {
+        fail(`${label}: example "${id}" does not use ${name} (${platform.name})`);
+      }
     }
   }
 }
 
 for (const name of [...swiftViews, ...swiftModifiers]) {
-  if (!seenSwift.has(name)) fail(`${name} is public in NessieUI and not in catalogue/components.json`);
+  if (!seen.swift.has(name)) fail(`${name} is public in NessieUI and not in catalogue/components.json`);
 }
 for (const name of rnComponents) {
-  if (!seenReactNative.has(name)) fail(`${name} is exported by @nessie/mobile-ui and not in catalogue/components.json`);
+  if (!seen.reactNative.has(name)) fail(`${name} is exported by @nessie/mobile-ui and not in catalogue/components.json`);
+}
+for (const name of [...composeViews, ...composeModifiers]) {
+  if (!seen.compose.has(name)) fail(`${name} is public in works.nessie.ui and not in catalogue/components.json`);
 }
 
 // ── Icons the app's bars already use ───────────────────────────────────────
@@ -171,6 +213,6 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `Mobile design system: ${catalogue.components.length} components on both platforms, ${swiftPages.size} gallery pages, ` +
-    `${counts.approved} approved, ${counts.proposed} awaiting approval.`,
+  `Mobile design system: ${catalogue.components.length} components on ${platforms.length} platforms, ` +
+    `${swiftPages.size} gallery pages, ${counts.approved} approved, ${counts.proposed} awaiting approval.`,
 );

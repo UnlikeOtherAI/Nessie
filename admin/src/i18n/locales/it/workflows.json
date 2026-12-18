@@ -500,6 +500,8 @@
     "schedule": "Pianificazione",
     "tool_web_search": "Ricerca web",
     "tool_web_fetch": "Recupera pagina web",
-    "tool_dev_thread_publish": "Pubblica pull request"
+    "tool_dev_thread_publish": "Pubblica pull request",
+    "tool_dev_thread_organize": "Organizza sessione T3",
+    "tool_dev_thread_group": "Raggruppa sessione T3"
   }
 }

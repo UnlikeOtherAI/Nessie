@@ -375,7 +375,7 @@
   "tasks": {
     "title": "Lleva el control de los seguimientos en Tareas",
     "text": [
-      "<strong>Tareas</strong> enumera las acciones que tu equipo prometió a un cliente: llamar el viernes, enviar el presupuesto. Añade una desde el registro de una persona o de una empresa con <strong>Próximos pasos</strong> o <strong>Añadir seguimiento</strong>. Filtra por <strong>Asignado a</strong> y <strong>Mostrar</strong> —<strong>Abiertas</strong>, <strong>Vencidas</strong> o <strong>Historial</strong>— y abre una tarea para <strong>Marcar como hecha</strong>, elegir una nueva fecha o fijar un recordatorio. En el iPhone, desliza la lista de tareas hacia abajo para actualizarla."
+      "<strong>Tareas</strong> enumera las acciones que tu equipo prometió a un cliente: llamar el viernes, enviar el presupuesto. Añade una desde el registro de una persona o de una empresa con <strong>Próximos pasos</strong> o <strong>Añadir seguimiento</strong>. Filtra por <strong>Asignado a</strong> y <strong>Mostrar</strong> —<strong>Abiertas</strong>, <strong>Vencidas</strong> o <strong>Historial</strong>— y abre una tarea para <strong>Marcar como hecha</strong>, elegir una nueva fecha o fijar un recordatorio. En iPhone y Android, desliza la lista de tareas hacia abajo para actualizarla."
     ]
   },
   "tickets": {

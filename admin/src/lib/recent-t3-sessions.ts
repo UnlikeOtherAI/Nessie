@@ -1,7 +1,7 @@
 import type {
   T3LocalProjectIcon,
   T3LocalProjectIconColor,
-  T3LocalSessionRow,
+  T3SessionRow,
   T3LocalThreadSection,
   T3LocalThreadStatus,
   T3SessionList,
@@ -11,7 +11,7 @@ export const localThreadUrl = (environmentId: string, threadId: string) =>
   'https://app.t3.codes/threads/' + encodeURIComponent(environmentId) + '/'
   + encodeURIComponent(threadId).replaceAll('.', '%2E')
 
-export type T3DisplaySession = T3LocalSessionRow & {
+export type T3DisplaySession = T3SessionRow & {
   executorId: string
   environmentId: string
   machine: string
@@ -27,6 +27,7 @@ export type T3PartitionedSessions = {
   working: T3DisplaySession[]
   snoozed: T3DisplaySession[]
   settled: T3DisplaySession[]
+  archived: T3DisplaySession[]
   all: T3DisplaySession[]
 }
 
@@ -36,21 +37,16 @@ const ts = (iso: string | null | undefined): number => {
   return Number.isFinite(parsed) ? parsed : 0
 }
 
-const resolveSection = (row: T3LocalSessionRow, nowMs: number): T3LocalThreadSection => {
-  if (row.snoozedUntil && ts(row.snoozedUntil) > nowMs) return 'snoozed'
-  if (row.section) {
-    if (row.section === 'snoozed' && (!row.snoozedUntil || ts(row.snoozedUntil) <= nowMs)) {
-      if (row.pinnedAt) return 'pinned'
-      return row.running || row.status === 'working' || row.status === 'preparing' || row.status === 'waiting'
-        ? 'working'
-        : 'active'
-    }
-    return row.section
-  }
-  return row.running ? 'working' : 'active'
+export const resolveSection = (row: T3SessionRow, nowMs: number): T3LocalThreadSection => {
+  if (row.archived || row.archivedAt || row.section === 'archived') return 'archived'
+  if (ts(row.snoozedUntil) > nowMs) return 'snoozed'
+  if (row.settled ?? (Boolean(row.settledAt) || row.section === 'settled')) return 'settled'
+  if (row.pinned ?? (Boolean(row.pinnedAt) || row.section === 'pinned')) return 'pinned'
+  return row.running || row.section === 'working' || row.status === 'working' || row.status === 'preparing'
+    || row.status === 'waiting' ? 'working' : 'active'
 }
 
-const resolveStatus = (row: T3LocalSessionRow): T3LocalThreadStatus =>
+const resolveStatus = (row: T3SessionRow): T3LocalThreadStatus =>
   row.status ?? (row.running ? 'working' : 'ready')
 
 /** Deduplicated local T3 sessions across all connected computers, newest first. */
@@ -80,8 +76,10 @@ export const collectT3Sessions = (lists: readonly T3SessionList[], nowMs = Date.
   })
 }
 
-const compareActive = (left: T3DisplaySession, right: T3DisplaySession): number => {
-  if (left.section !== right.section) return left.section === 'pinned' ? -1 : 1
+export const compareActive = (left: T3DisplaySession, right: T3DisplaySession): number => {
+  const order: Partial<Record<T3LocalThreadSection, number>> = { pinned: 0, active: 1, working: 2 }
+  const orderDiff = (order[left.section] ?? 3) - (order[right.section] ?? 3)
+  if (orderDiff) return orderDiff
   if (left.section === 'pinned' && right.section === 'pinned') {
     const diff = ts(right.pinnedAt) - ts(left.pinnedAt)
     if (diff) return diff
@@ -112,8 +110,10 @@ export const partitionT3Sessions = (
   const working: T3DisplaySession[] = []
   const snoozed: T3DisplaySession[] = []
   const settled: T3DisplaySession[] = []
+  const archived: T3DisplaySession[] = []
   for (const row of all) {
-    if (row.section === 'working') working.push(row)
+    if (row.section === 'archived') archived.push(row)
+    else if (row.section === 'working') working.push(row)
     else if (row.section === 'snoozed') snoozed.push(row)
     else if (row.section === 'settled') settled.push(row)
     else active.push(row)
@@ -122,7 +122,9 @@ export const partitionT3Sessions = (
   working.sort((left, right) => ts(right.activityAt) - ts(left.activityAt) || left.id.localeCompare(right.id))
   snoozed.sort((left, right) => ts(left.snoozedUntil) - ts(right.snoozedUntil) || left.id.localeCompare(right.id))
   settled.sort(compareSettled)
-  return { active, working, snoozed, settled, all }
+  archived.sort((left, right) => ts(right.archivedAt ?? right.updatedAt) - ts(left.archivedAt ?? left.updatedAt)
+    || left.url.localeCompare(right.url))
+  return { active, working, snoozed, settled, archived, all }
 }
 
 export const recentT3Sessions = (lists: readonly T3SessionList[], limit = 10) =>

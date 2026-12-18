@@ -28,6 +28,11 @@ when a route references another section's object.
 | comms | `/api/v1/comms/mail/accounts` |
 | workflows | `/api/v1/workflows/agents/:agentId/triggers` |
 | executors | `/api/v1/executors/threads/:threadId/browser-sessions` |
+| executors | `POST /api/v1/executors/:executorId/t3-sessions/:threadId/organize` |
+| executors | `GET /api/v1/executors/executor-sessions` for native coding sessions |
+| executors | `GET /api/v1/executors/dev/machines/t3-sessions` for the selected team's owner-visible live T3 lists, with organization state and groups |
+| executors | `GET /api/v1/executors/executor-sessions/catalog/t3` for authorized T3 catalog rows and organization state. A retained row gets its group only from its owner's live list. |
+| executors | `POST /api/v1/executors/dev/sessions/:sessionId/organize` |
 | integrations | `/api/v1/integrations/dashboards` |
 | inference | `/api/v1/inference/teams/:teamId/model-catalog` |
 | billing-platform | `/api/v1/billing-platform/ops/health` |

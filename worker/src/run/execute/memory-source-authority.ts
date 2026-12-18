@@ -11,7 +11,9 @@ export const authorizeMemorySource = async (deps: ExecutionDependencies, payload
   // An earlier version read with history is rechecked as one: still replaced, never forgotten, still readable.
   const replaced = source.kind === 'thought' && source.version === REPLACED_THOUGHT_VERSION
   const found = await recallMemories(deps, context, payload, '', undefined,
-    { exactMemoryId: source.id, replacedVersion: replaced, requestedBy: context.consumedSources.requester() })
+    { exactMemoryId: source.id, replacedVersion: replaced,
+      recheckOwnReplacement: source.kind === 'thought' && source.version === '1',
+      requestedBy: context.consumedSources.requester() })
   const memory = found.memories[0]
   if (!memory) throw new Error('A retained memory was withdrawn or is no longer readable')
   if (source.kind === 'thought') {

@@ -108,7 +108,7 @@ async function exercise(prisma, model, browser, seed) {
   // 1. "How do I add a colleague?": the agent reads the guide, not its memory, and links the page.
   const asked = model.begin('how', () => [
     tool('nessie_help', { query: 'add a colleague', language: 'en-US' }, 'help'),
-    { text: 'Open [People](/admin/people), press **Invite people** and enter their email address.' },
+    { text: 'Open [People](/admin/people), press **Invite people** and choose Invite by email. Would you like me to open the form?' },
   ])
   await page.bringToFront()
   await say(page, prisma, assistant.thread.id, 'How do I add a colleague?')
@@ -120,6 +120,8 @@ async function exercise(prisma, model, browser, seed) {
   assert.match(heard, /people#invite-someone/, 'the guide’s own steps reached the model')
   assert.match(heard, /\/admin\/people/, 'and the page to open')
   await settled(page)
+  assert.equal(pathOf(page), chat)
+  assert.ok(heard.includes('/admin/people?invite=1'))
   await shot(page, '01-answer-with-link')
 
   // 2. The link is a way there by itself.
@@ -130,12 +132,14 @@ async function exercise(prisma, model, browser, seed) {
 
   // 3. "Take me there": the window she wrote from goes, her other window stays.
   model.begin('take', () => [
-    tool('nessie_open_page', { page: '/admin/people' }, 'open'),
-    { text: 'This is [People](/admin/people). Press **Invite people** at the top.' },
+    tool('nessie_open_page', { page: '/admin/people?invite=1' }, 'open'),
+    { text: 'If you can invite people, the form opens in [People](/admin/people).' },
   ])
-  await say(page, prisma, assistant.thread.id, 'Take me there please')
-  await page.waitForURL('**/admin/people', { timeout: 180_000 })
+  await say(page, prisma, assistant.thread.id, 'Yes, open the invitation form please')
+  await page.waitForURL('**/admin/people?invite=1', { timeout: 180_000 })
   await page.getByText('jana@example.test').first().waitFor({ timeout: 60_000 })
+  // Jana has no invitation permission on this local team.
+  assert.equal(await page.getByRole('dialog', { name: 'Invite people' }).count(), 0)
   await shot(page, '02-taken-to-people')
   await delay(3_000)
   assert.equal(pathOf(other), chat, 'her other window stays where it was')

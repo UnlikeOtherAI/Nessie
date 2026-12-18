@@ -140,6 +140,7 @@ dbTest('the heartbeat route answers with the machine’s open close requests', a
         status: 'online',
         t3Discovery: true,
         t3SessionsSupported: true,
+        t3ThreadOrganizeSupported: true,
       })
       await prisma.executor.update({ where: { id: executorId }, data: { scopeKind: 'organization' } })
       const shared = await app.inject({
@@ -147,6 +148,7 @@ dbTest('the heartbeat route answers with the machine’s open close requests', a
       })
       assert.equal(shared.statusCode, 200, shared.body)
       assert.equal(shared.json().data.existingSessionsAllowed, false)
+      assert.equal(shared.json().data.t3ThreadOrganizeSupported, undefined)
     } finally {
       await app.close()
     }
