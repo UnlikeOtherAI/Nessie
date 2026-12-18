@@ -428,9 +428,10 @@ now, and writes nothing. The same key with other input is refused: REST answers 
 
 **Audit.** A move is audited as `conversation.updates_moved` inside its transaction
 (`writeAuditEntryInTransaction`), ids only, so a move that committed is audited whatever happens
-next, and a repeat is not audited again. An answer passed on to a ticket is audited the same way as
-`ticket.work_steered`. Both rows name the credential of the connected app whose message asked, if one
-did.
+next, and a repeat is not audited again. An answer passed on to a ticket is audited as
+`ticket.work_steered` once it has committed, so its write never waits for the organisation's audit
+lock while it holds the work's row. Both rows name the credential of the connected app whose
+message asked, if one did.
 
 **Realtime.** The admin no longer refetches every conversation list on every `message.new`. The
 server publishes the content-free `conversation.updated` on the DM's channel scope, once and after

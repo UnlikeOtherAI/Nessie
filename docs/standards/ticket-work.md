@@ -139,8 +139,8 @@ and steers nothing. An answer passed on from the person's own conversation with
 the agent is different: it counts as the person's (`session`) even when a
 connected app sent their message, because the person gave the app the right to
 write in their conversations, and the board right is checked again before the
-work wakes. Each one written is audited as `ticket.work_steered`, as the
-person's, with the app's credential when one sent the message.
+work wakes. Each one written is audited as `ticket.work_steered` once it has
+committed, as the person's, with the app's credential when one sent the message.
 
 When a pickup was skipped because of its origin, the ticket can offer an editor
 an assignment to the agent. It checks the active assignment rule, board, ticket
