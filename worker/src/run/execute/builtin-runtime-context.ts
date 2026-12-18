@@ -63,7 +63,7 @@ export const createBuiltinToolExecutor = ({
       if (!actual) throw new Error('The low-cost helper did not return model provenance.')
       return { text: result.outputText, model: actual.model, provider: actual.provider }
     } } : {}),
-    ...(inference?.decide ? { decide: inference.decide } : {}),
+    mayClassify: Boolean(inference?.decide),
     personDisplays: deps.personDisplays,
     uoaAssuranceResolver: deps.uoaAssuranceResolver,
     humanAuthorityAdmission: deps.humanAuthorityAdmission, personalInferenceConfig: deps.personalInferenceConfig,

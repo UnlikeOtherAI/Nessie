@@ -109,11 +109,10 @@ export type BuiltinToolRuntimeContext = {
     text: string; model: string; provider: string | null
   }>
   /**
-   * The run's admitted classifier (Jev), for a tool that has one finite
-   * question to settle. Absent on a personal or local lane, whose evidence
-   * stays there, and where the deployment reaches no Ledger.
+   * Jev may read this run's evidence. Not on a personal or local lane, whose
+   * evidence stays there, and not where the deployment reaches no Ledger.
    */
-  decide?: import('@nessie/runtime').RunDecisionEvaluator
+  mayClassify?: boolean
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   personalInferenceConfig?: import('@nessie/config').NessieConfig
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver

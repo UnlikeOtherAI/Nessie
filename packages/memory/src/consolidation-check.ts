@@ -15,7 +15,9 @@ const HELD_PER_WRITE = 5
  * memory is saved"). Null for a write that is not compared: a card slot is
  * keyed, a learned document has its own revisions, an episode records one run,
  * and a memory the conversation already named its predecessor for is settled.
- * The similarity thresholds then decide, as they do for an unsure answer.
+ * The similarity thresholds then decide, as they do for an unsure answer. A
+ * person's own memory is compared only with what they are remembered by from
+ * this same conversation: the filing of one never reads another's.
  */
 export const checkConsolidationWrites = async (
   config: CaptureConfig,
@@ -38,7 +40,8 @@ export const checkConsolidationWrites = async (
       const held = await loadHeldMemories(config.pool, {
         audienceId: audience.audienceId, audienceType: audience.audienceType, channelId: input.run.channel_id,
         embedding: input.embeddings[index] ?? null, embeddingModel: config.modelClient.embeddingModel,
-        kind: candidate.kind, limit: HELD_PER_WRITE, organizationId: input.run.organization_id, teamId: input.teamId,
+        kind: candidate.kind, limit: HELD_PER_WRITE, organizationId: input.run.organization_id,
+        subjectUserId: write.subjectUserId ?? null, teamId: input.teamId,
       })
       if (held.length === 0) return null
       return await checkMemorySave((question) => client.evaluate({ ...question, usage: input.origin }),

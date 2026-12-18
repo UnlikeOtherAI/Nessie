@@ -1,12 +1,12 @@
 import { learningMetadataOf, markRecallApplied, markRecallsReferenced, type ThoughtDisclosureLineage } from '@nessie/memory'
 import { attributionFromActorContext, MEMORY_SAVE_KINDS, type MemorySaveKind } from '@nessie/runtime'
-import { redactDetectedSecrets } from '@nessie/schemas'
+import { NESSIE_SUPPORT_REPORT_TOOL, redactDetectedSecrets } from '@nessie/schemas'
 
 import { roomShareOf, runReplyBasis } from '../execute/agent-message.js'
 import { isClientsReplyRun } from '../execute/clients-reply-setup.js'
 import { confinedInternalEventRun } from '../execute/internal-event-run-setup.js'
 import { learnedShownByThoughts } from '../execute/learned-recall.js'
-import { truncateForContext } from '../execute/memory-budget.js'
+import { MEMORY_ENTRY_CHARS, truncateForContext } from '../execute/memory-budget.js'
 import { recallMemories } from '../execute/memory.js'
 import { isInstalledProcedure, memoryIndexEntry } from '../execute/memory-index.js'
 import { memoryEvidenceBody, memoryRecordKind } from '../memory-record-kind.js'
@@ -190,12 +190,42 @@ const saveKind = (value: unknown): MemorySaveKind => {
   throw new Error(`kind must be one of ${MEMORY_SAVE_KINDS.join(', ')}.`)
 }
 
-/** What the agent is told when nothing was kept, so it neither claims to remember nor tries again. */
-const NOT_KEPT = 'Not saved: it only concerns this one answer, so nothing later needs it. '
-  + 'Act on it now and do not say it was remembered.'
+const MEMORY_ID = /[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/iu
 
-const replacedNote = (saved: Extract<SavedMemory, { kept: 'new' }>): string => saved.replaced.length === 0 ? ''
-  : ` It replaces what was saved before (memory ${saved.replaced.join(', ')}), which no longer counts.`
+/** The held memory the agent names, as a bare id or copied with its brackets. */
+const replacedId = (value: unknown): string | null => {
+  if (value === undefined || value === null || value === '') return null
+  const id = typeof value === 'string' ? MEMORY_ID.exec(value)?.[0] : undefined
+  if (!id) throw new Error('replaces must be the id of one memory, as listed in "[memory <id>]".')
+  return id.toLowerCase()
+}
+
+/** The agent heard the person, so whether a wish is meant to last is asked of it and never settled for it. */
+const NOT_SAVED_YET = 'Not saved yet: their message reads as being about this one answer. If they mean it from now on, '
+  + 'call memory_save again with confirmed: true. Otherwise act on it in this reply and do not say it was remembered.'
+
+const quoted = (memory: { id: string; content: string }): string =>
+  `(memory ${memory.id}): "${truncateForContext(memory.content.trim(), MEMORY_ENTRY_CHARS)}"`
+
+/** What became of the memories a new one may put right. */
+const replacedNote = (saved: Extract<SavedMemory, { kept: 'new' }>, named: string | null): string => {
+  if (saved.replaced) return ` It replaces memory ${saved.replaced}, which no longer counts.`
+  if (named) {
+    return ` Memory ${named} was left as it is: only one still held that was saved in this conversation, and that no `
+      + 'memory service also keeps, can be replaced from here. Both count, the newer one first.'
+  }
+  return saved.mayReplace.map((held) => ` It may change what was saved before ${quoted(held)}. `
+    + `If that no longer holds, call memory_save again with the same content and replaces: "${held.id}".`).join('')
+}
+
+/** What the agent does about something they already had it remember. */
+const heldNote = (context: BuiltinToolRuntimeContext, saved: Extract<SavedMemory, { kept: 'held' }>): string => {
+  const times = saved.timesAskedAgain
+  return ` If what they said now goes further, call memory_save again with the whole of it and replaces: "${saved.id}".`
+    + (times === 0 ? '' : ' The last reply went without it and they had to ask again, so follow it strictly from this one on.')
+    + (times > 1 && context.resolvedBuiltinToolIds?.has(NESSIE_SUPPORT_REPORT_TOOL)
+      ? ` It keeps happening, which is a fault worth reporting: offer it with ${NESSIE_SUPPORT_REPORT_TOOL}.` : '')
+}
 
 const scopeKey = (scope: { scopeId: string; scopeType: string }): string => `${scope.scopeType}:${scope.scopeId}`
 
@@ -212,12 +242,12 @@ const scopeKey = (scope: { scopeId: string; scopeType: string }): string => `${s
  * rule for everyone belongs in the agent's documents
  * (docs/plans/2026-10-02-memory-gating-and-learning.md → "Preferences belong in
  * the agent's own documents"). The model already wrote the memory, so it is
- * stored without an extraction call, and Jev compares it with what is already
- * held first (`saveCheckedMemory`).
+ * stored without an extraction call. It names the held memory a new one
+ * replaces; what it leaves unsaid, Jev asks about (`saveCheckedMemory`).
  */
 export const runMemorySaveTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { content: string; kind?: unknown; teamPractice?: unknown },
+  input: { confirmed?: unknown; content: string; kind?: unknown; replaces?: unknown; teamPractice?: unknown },
 ): Promise<string> => {
   const { capture, run } = requireMemoryRun(context, 'memory_save')
   const content = redactDetectedSecrets(input.content).trim()
@@ -230,7 +260,8 @@ export const runMemorySaveTool = async (
     if (!asker || context.actorContext.tenant.teamId !== teamId
       || share.restriction.length || share.sharedBy || share.requestedBy
       || run.consumedSources.privateConversationSources().some(source => source.sourceChannelId !== run.channel.id)
-      || Object.keys(input).some(key => !['content', 'kind', 'teamPractice'].includes(key))) {
+      || input.confirmed || input.replaces
+      || Object.keys(input).some(key => !['confirmed', 'content', 'kind', 'replaces', 'teamPractice'].includes(key))) {
       throw new Error('A practice needs an authorised source in this team.')
     }
     return nominatePractice(context.prisma, { runId: run.run.id, agentId: run.agent.id,
@@ -247,7 +278,14 @@ export const runMemorySaveTool = async (
     channelId: run.channel.id,
     threadId: run.run.threadId,
   }
-  const save = { asker, capture, kind, run, teamId, usage }
+  const replaces = replacedId(input.replaces)
+  const save = { asker, capture, kind, replaces, run, teamId, usage,
+    // An answer to a question nobody asked says nothing.
+    confirmed: input.confirmed === true && run.memorySaveQuestioned === true }
+  const notSavedYet = (): string => {
+    run.memorySaveQuestioned = true
+    return NOT_SAVED_YET
+  }
   const shared = {
     agentId: run.agent.id,
     agentKind: run.agent.agentKind,
@@ -285,12 +323,12 @@ export const runMemorySaveTool = async (
       ownerType: 'user',
       userId: asker.userId,
     } })
-    if (saved.kept === 'nothing') return NOT_KEPT
+    if (saved.kept === 'unconfirmed') return notSavedYet()
     return saved.kept === 'held'
-      ? `Already remembered as the asking person's own preference (memory ${saved.id}). Follow it, this reply included.`
-        + saved.note
+      ? `Already remembered as the asking person's own preference ${quoted(saved)}. Follow it, this reply included.`
+        + heldNote(context, saved)
       : `Saved as the asking person's own preference (memory ${saved.id}); it is recalled for them only, at the `
-        + `start of your later turns with them here. Follow it from this reply on.${replacedNote(saved)}`
+        + `start of your later turns with them here. Follow it from this reply on.${replacedNote(saved, replaces)}`
   }
 
   const share = roomShareOf(run)
@@ -309,9 +347,9 @@ export const runMemorySaveTool = async (
     privateConversationSources: run.consumedSources.privateConversationSources()
       .filter((source) => source.sourceChannelId === run.channel.id),
   } })
-  if (saved.kept === 'nothing') return NOT_KEPT
+  if (saved.kept === 'unconfirmed') return notSavedYet()
   return saved.kept === 'held'
-    ? `Already remembered in this conversation (memory ${saved.id}).${saved.note}`
+    ? `Already remembered in this conversation ${quoted(saved)}.${heldNote(context, saved)}`
     : `Saved ${kind === 'procedure' ? 'a procedure' : 'a memory'} filed under this conversation (memory ${saved.id}); `
-      + `it is recalled for the people who can read it.${replacedNote(saved)}`
+      + `it is recalled for the people who can read it.${replacedNote(saved, replaces)}`
 }

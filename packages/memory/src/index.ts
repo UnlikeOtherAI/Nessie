@@ -41,10 +41,11 @@ export {
   mentionsPrivateSource,
   privateSourceIdentifiers,
   SUPERSEDE_SIMILARITY,
+  lockHeldMemory,
   supersedeMemory,
   teamShareableText,
 } from './consolidation-filing.js'
-export { loadHeldMemories, restateMemory } from './held-memories.js'
+export { loadHeldMemories, restateMemory, type StoredHeldMemory } from './held-memories.js'
 export {
   checkMemorySave,
   MAX_HELD_COMPARED,
@@ -52,6 +53,7 @@ export {
   type HeldMemory,
   type SaveCheck,
   type SaveCheckEvaluator,
+  type SaveVerdict,
 } from './save-check.js'
 export { CONSOLIDATION_GATE_MINIMUM_PROBABILITY, gateCandidateExtraction } from './extraction-gate.js'
 export {

@@ -2,41 +2,47 @@ import { captureNodeFault } from '@nessie/error-reporting/node'
 import { RunOrganisationModelPinSchema } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
+import { previousReplyRunId } from '../memory-outcomes.js'
+
 /**
- * Somebody asks for something this agent had already saved
+ * Somebody says a reply went without something this agent had already saved
  * (docs/standards/agent-memories.md → "When a saved wish was not followed").
- * The reply they were unhappy with is the agent's last answer to them in this
- * conversation, and its recall receipts say whether the memory was in front of
- * the model then. That tells a fault of ours from one of the model's, with no
- * judgement and no words read.
+ * Which reply is a structural fact, the one right before their message, and
+ * its recall receipts say whether the memory was in front of the model then.
+ * That tells a fault of ours from one of the model's.
  */
 export type UnfollowedCause =
-  /** The run was never shown it: recall lost it, or five newer ones came first. */
+  /** The run was never shown it: recall lost it, or newer ones filled the block. */
   | 'not_shown'
   /** The run was shown it and answered otherwise. */
   | 'not_followed'
 
+export type UnfollowedMemory = { cause: UnfollowedCause; model: string; provider: string; runId: string }
+
+/** Null when the reply before is not theirs from this agent, or could not have known the memory. */
 export const traceUnfollowedMemory = async (
-  prisma: Pick<PrismaClient, 'run' | 'thoughtRecall'>,
+  prisma: Pick<PrismaClient, 'message' | 'run' | 'thoughtRecall'>,
   input: {
     agentId: string
-    channelId: string
+    /** Their message; the first of them when several were answered together. */
+    complaint: { createdAt: Date; id: string; rootMessageId: string | null }
     heldSince: Date
+    /** A run may have been refused it on purpose (its recall floor), so its absence proves nothing. */
+    mayHaveBeenKeptOut: boolean
+    memoryId: string
+    threadId: string
     /** The runs that saved it or were asked for it again: each was told there and then. */
     toldRunIds: readonly string[]
-    kind: string
-    memoryId: string
-    runId: string
     userId: string
   },
-): Promise<UnfollowedCause | null> => {
+): Promise<UnfollowedMemory | null> => {
+  const { complaint } = input
+  const runId = await previousReplyRunId(prisma, { createdAt: complaint.createdAt, messageId: complaint.id,
+    rootMessageId: complaint.rootMessageId, threadId: input.threadId })
+  if (!runId) return null
   const answered = await prisma.run.findFirst({
-    where: {
-      agentId: input.agentId, id: { not: input.runId }, status: 'completed',
-      thread: { channelId: input.channelId }, triggerMessage: { role: 'user', userId: input.userId },
-    },
-    orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
-    select: { agent: { select: { model: true, provider: true } }, delegationInvocationId: true, id: true,
+    where: { agentId: input.agentId, id: runId, triggerMessage: { role: 'user', userId: input.userId } },
+    select: { agent: { select: { model: true, provider: true } }, delegationInvocationId: true,
       organisationModelPin: true, personalInferenceSnapshot: true, startedAt: true, ticketWorkId: true,
       triggerId: true },
   })
@@ -44,20 +50,28 @@ export const traceUnfollowedMemory = async (
   // plan are never told these, so nothing went wrong in one.
   if (!answered || answered.delegationInvocationId || answered.personalInferenceSnapshot !== null
     || answered.ticketWorkId || answered.triggerId) return null
-  const told = input.toldRunIds.includes(answered.id)
+  const told = input.toldRunIds.includes(runId)
   if (!told && (!answered.startedAt || answered.startedAt <= input.heldSince)) return null
   const shown = told || await prisma.thoughtRecall.count({
-    where: { runId: answered.id, thoughtId: input.memoryId, wasInjected: true } }) > 0
-  const cause: UnfollowedCause = shown ? 'not_followed' : 'not_shown'
+    where: { runId, thoughtId: input.memoryId, wasInjected: true } }) > 0
+  if (!shown && input.mayHaveBeenKeptOut) return null
   const pin = RunOrganisationModelPinSchema.safeParse(answered.organisationModelPin)
-  const model = pin.success ? pin.data.model : answered.agent.model ?? 'default'
-  const provider = pin.success ? pin.data.provider : answered.agent.provider ?? 'default'
-  // Ids and codes only. What the person said stays in their conversation.
+  return {
+    cause: shown ? 'not_followed' : 'not_shown',
+    model: pin.success ? pin.data.model : answered.agent.model ?? 'default',
+    provider: pin.success ? pin.data.provider : answered.agent.provider ?? 'default',
+    runId,
+  }
+}
+
+/** Ids and codes only. What the person said stays in their conversation. */
+export const reportUnfollowedMemory = (
+  { cause, model, provider, runId }: UnfollowedMemory, memory: { id: string; kind: string },
+): void => {
   console.warn('[worker.memory] a saved memory had to be asked for again', {
-    cause, kind: input.kind, memoryId: input.memoryId, model, runId: answered.id })
+    cause, kind: memory.kind, memoryId: memory.id, model, runId })
   captureNodeFault(new Error('A saved memory had to be asked for again'), {
-    component: 'worker', faultCode: `saved_memory_${cause}`, fingerprint: ['saved_memory', cause, input.kind, model],
+    component: 'worker', faultCode: `saved_memory_${cause}`, fingerprint: ['saved_memory', cause, memory.kind, model],
     level: 'warning', phase: 'memory_recall', provider,
   })
-  return cause
 }

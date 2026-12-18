@@ -11,8 +11,14 @@ import { runDelegatesToRequestingPerson, type DelegatedRunFacts } from '../deleg
 import type { PrivateTodoRecallScope } from './agent-todo-disclosure.js'
 import type { PrivateConversationSource } from './disclosure-basis.js'
 
-/** At most this many stated preferences, newest first, and this many saved facts, per recall. */
+/** At most this many saved facts per recall. */
 export const MAX_EXPLICIT_PERSONAL_SAVES = 5
+/**
+ * At most this many stated preferences, newest first. Each is about every
+ * reply, so one left out is one not followed; the memory block's own budget
+ * (`packMemorySection`) is what normally ends the list.
+ */
+export const MAX_STATED_PREFERENCES = 12
 
 type RecallPayload = Pick<RunExecuteJobPayload, 'actorContext'> & { messageId?: string; interactive?: boolean }
 export type PersonalSave = SearchResult & { memoryType: string }
@@ -150,7 +156,7 @@ export const heldPreferences = async (deps: RecallDeps, context: RunContext, pay
 export const recallStatedPreferences = async (
   ...reading: Parameters<typeof heldPreferences>
 ): Promise<StatedPreference[]> => (await heldPreferences(...reading))
-  .filter(preference => !preference.withheld).slice(0, MAX_EXPLICIT_PERSONAL_SAVES)
+  .filter(preference => !preference.withheld).slice(0, MAX_STATED_PREFERENCES)
   .map(({ basis, memory, sources }, index) => ({ basis, sources, memory: { ...memory, rankPosition: index + 1 } }))
 
 /** Facts the person had this agent save in their one-person chat: they supplement the ranked search. */

@@ -158,6 +158,8 @@ export type RunContext = {
   memoryRecallLatencyMs?: number
   /** What setup let this run's automatic recall carry, for a later reading of the same memories. */
   recallFloor?: import('./personal-preference-recall.js').RecallFloor
+  /** `memory_save` asked whether a wish is meant to last, so a confirmation answers something. */
+  memorySaveQuestioned?: boolean
   /** Derived from the source-checked memory entries actually offered in this prompt. */
   hasProcedureIndex?: boolean
   promptSections?: import('./run-timing-stages.js').PromptSectionLedger

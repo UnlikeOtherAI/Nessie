@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { DecisionAnswer, DecisionQuestion } from '@nessie/runtime'
+import { serializeDecisionRequest, type DecisionAnswer, type DecisionQuestion } from '@nessie/runtime'
 
 import { decideMemoryMerge, mergeFromCheck } from '../src/consolidation-filing.js'
 import { checkMemorySave, MAX_HELD_COMPARED, type SaveCheck, type SaveCheckEvaluator } from '../src/save-check.js'
@@ -28,82 +28,86 @@ const CZECH = { id: 'czech', content: 'Odpovídat vždycky česky.' }
 
 test('a wish already held in another language is the same memory, and its neighbour is not touched', async () => {
   const asked: Asked[] = []
-  const check = await checkMemorySave(jev({ m1: { same: 0.96 }, lasting: { lasting: 0.99 }, said: { again: 0.9 } }, asked),
-    { held: [SHORTER, CZECH], judgeLasting: true, latestMessage: 'omg i sad SHORTER anwsers', proposed: 'Keep answers short.' })
-  assert.deepEqual(check, { sameAs: 'shorter', replaces: [], separate: ['czech'], passing: false, said: 'again' })
+  const check = await checkMemorySave(
+    jev({ m1: { same: 0.96 }, lasting: { lasting: 0.99, passing: 0.01 }, missed: { missed: 0.94, no: 0.06 } }, asked),
+    { held: [SHORTER, CZECH], latestMessage: 'omg i sad SHORTER anwsers', proposed: 'Keep answers short.' })
+  assert.deepEqual(check, { sameAs: 'shorter', replaces: [], separate: ['czech'], passing: false, missed: true,
+    verdict: { held: { shorter: { choice: 'same', p: 0.96 } }, missed: 0.94, passing: 0.01 } })
   assert.equal(asked.length, 1, 'one request, whatever it asks')
   assert.deepEqual(asked[0]!.state, { proposed: 'Keep answers short.',
     held: { m1: SHORTER.content, m2: CZECH.content }, latest_message: 'omg i sad SHORTER anwsers' })
-  assert.deepEqual(Object.keys(asked[0]!.questions), ['m1', 'm2', 'lasting', 'said'])
+  assert.deepEqual(Object.keys(asked[0]!.questions), ['m1', 'm2', 'lasting', 'missed'])
 })
 
-test('a changed wish replaces the one it changes', async () => {
-  const check = await checkMemorySave(jev({ m1: { replaces: 0.94 } }), { held: [SHORTER, CZECH],
+test('with nobody asking, only the held memories are judged', async () => {
+  const asked: Asked[] = []
+  const check = await checkMemorySave(jev({ m1: { replaces: 0.94 } }, asked), { held: [SHORTER, CZECH],
     proposed: 'Ahora prefiere respuestas largas y con detalle.' })
-  assert.deepEqual(check, { sameAs: null, replaces: ['shorter'], separate: ['czech'], passing: false, said: null })
+  assert.deepEqual(check, { sameAs: null, replaces: ['shorter'], separate: ['czech'], passing: false, missed: false,
+    verdict: { held: { shorter: { choice: 'replaces', p: 0.94 } } } })
+  assert.deepEqual(Object.keys(asked[0]!.questions), ['m1', 'm2'])
 })
 
-test('an unsure answer about any held memory does nothing to it', async () => {
+test('an unsure answer says nothing, and is kept with the memory as the doubt it was', async () => {
   const check = await checkMemorySave(jev({ m1: { same: 0.85, separate: 0.15 }, m2: { replaces: 0.6, same: 0.4 },
-    lasting: { passing: 0.85, lasting: 0.15 } }), { held: [SHORTER, CZECH], judgeLasting: true, proposed: 'kratší prosim' })
-  assert.deepEqual(check, { sameAs: null, replaces: [], separate: [], passing: false, said: null })
+    lasting: { passing: 0.85, lasting: 0.15 }, missed: { missed: 0.7, no: 0.3 } }),
+  { held: [SHORTER, CZECH], latestMessage: 'kratší prosim', proposed: 'Krátké odpovědi.' })
+  assert.deepEqual(check, { sameAs: null, replaces: [], separate: [], passing: false, missed: false, verdict: {
+    held: { shorter: { choice: 'same', p: 0.85 }, czech: { choice: 'replaces', p: 0.6 } }, missed: 0.7, passing: 0.85 } })
 })
 
-test('an exception and a wish not surely meant to last retire nothing', async () => {
+test('an exception leaves the kept one in place, like another subject does', async () => {
   const legal = await checkMemorySave(jev({ m1: { exception: 0.6, separate: 0.35, replaces: 0.05 } }), { held: [SHORTER],
     proposed: 'U právních věcí odpovídat podrobně.' })
-  assert.deepEqual([legal?.replaces, legal?.separate], [[], ['shorter']], 'either way the kept one stays')
-  const once = async (lasting: Record<string, number>) => (await checkMemorySave(jev({ m1: { replaces: 0.97 }, lasting }),
-    { held: [CZECH], judgeLasting: true, latestMessage: 'nur dieses mal auf deutsch', proposed: 'Auf Deutsch antworten.' }))?.replaces
-  assert.deepEqual(await once({ passing: 0.8, lasting: 0.2 }), [])
-  assert.deepEqual(await once({ lasting: 0.8, passing: 0.2 }), [])
-  assert.deepEqual(await once({ lasting: 0.95, passing: 0.05 }), ['czech'])
+  assert.deepEqual([legal?.replaces, legal?.separate], [[], ['shorter']])
 })
 
-test('only a sure "just this once" is not kept, and only when asked', async () => {
+test('whether it lasts is asked only beside the whole message', async () => {
   const once = jev({ lasting: { passing: 0.97 } })
-  assert.equal((await checkMemorySave(once, { held: [], judgeLasting: true, proposed: 'esta vez en tabla' }))?.passing, true)
-  assert.equal(await checkMemorySave(once, { held: [], proposed: 'esta vez en tabla' }), null, 'nothing to ask')
-})
-
-test('saying it now and saying it again share one certainty', async () => {
-  const said = async (answer: Record<string, number>) => (await checkMemorySave(jev({ said: answer }),
-    { held: [SHORTER], latestMessage: 'kratší!!', proposed: 'Krátké odpovědi.' }))?.said
-  assert.equal(await said({ again: 0.5, now: 0.45, no: 0.05 }), 'now')
-  assert.equal(await said({ again: 0.85, now: 0.1 }), 'again')
-  assert.equal(await said({ again: 0.3, now: 0.3, no: 0.4 }), null)
+  const asks = { held: [], proposed: 'Answer in a table.' }
+  assert.equal((await checkMemorySave(once, { ...asks, latestMessage: 'esta vez en tabla' }))?.passing, true)
+  assert.equal(await checkMemorySave(once, asks), null, 'nobody said it')
+  assert.equal(await checkMemorySave(once, { ...asks, latestMessage: 'ž'.repeat(3_100) }), null,
+    'the opening of a long message may not be what they meant')
 })
 
 test('no evaluator, a failing one and a text too long to read whole leave the save unchecked', async () => {
-  const input = { held: [SHORTER], judgeLasting: true, proposed: 'cokoli' }
+  const input = { held: [SHORTER], proposed: 'cokoli' }
   assert.equal(await checkMemorySave(null, input), null)
   assert.equal(await checkMemorySave(async () => { throw new Error('ledger down') }, input), null)
   const asked: Asked[] = []
-  assert.equal(await checkMemorySave(jev({}, asked), { ...input, proposed: 'á'.repeat(5_000) }), null)
+  assert.equal(await checkMemorySave(jev({}, asked), { ...input, proposed: 'á'.repeat(8_100) }), null)
   assert.equal(asked.length, 0)
 })
 
-test('a held memory too long to read whole is left out, and no more than ten are read', async () => {
+test('a held memory too long to read whole is left out, and no more than twenty are read', async () => {
   const asked: Asked[] = []
-  const long = { id: 'long', content: 'x'.repeat(9_000) }
-  const held = [long, ...Array.from({ length: 12 }, (_, index) => ({ id: `n${index}`, content: `č. ${index}` }))]
+  const long = { id: 'long', content: 'x'.repeat(16_100) }
+  const held = [long, ...Array.from({ length: 22 }, (_, index) => ({ id: `n${index}`, content: `č. ${index}` }))]
   const check = await checkMemorySave(jev({ m1: { same: 0.95 } }, asked), { held, proposed: 'č. 0' })
   assert.equal(check?.sameAs, 'n0', 'keys name what was sent, not its place in the list')
   assert.equal(Object.keys(asked[0]!.questions).length, MAX_HELD_COMPARED - 1)
 })
 
-const READ = { passing: false, replaces: [], said: null, sameAs: null, separate: [] } satisfies SaveCheck
-const holding = (...live: string[]) => ({ query: async (_sql: string, values?: readonly unknown[]) =>
-  ({ rows: (values?.[0] as string[]).filter((id) => live.includes(id)).map((id) => ({ id })) }) })
+test('the largest check there can be is one Jev reads', async () => {
+  const asked: Asked[] = []
+  const held = Array.from({ length: 30 }, (_, index) => ({ id: `n${index}`, content: `${index} ${'ř'.repeat(330)}` }))
+  await checkMemorySave(jev({}, asked), { held, latestMessage: 'č'.repeat(400), proposed: 'ž'.repeat(400) })
+  assert.ok(Object.keys(asked[0]!.questions).length > MAX_HELD_COMPARED)
+  assert.doesNotThrow(() => serializeDecisionRequest('typesafe-ai/jev', asked[0]!.state, asked[0]!.questions))
+})
 
-test('filing after a run takes a sure answer and leaves the rest to the thresholds', async () => {
+const READ = { missed: false, passing: false, replaces: [], sameAs: null, separate: [], verdict: { held: {} } } satisfies SaveCheck
+const holding = (...live: string[]) => ({ query: async (_sql: string, values?: readonly unknown[]) =>
+  ({ rows: live.includes(values?.[0] as string) ? [{}] : [] }) })
+
+test('filing after a run takes a sure repeat, and retires nothing on Jev\'s word', async () => {
   assert.equal(await mergeFromCheck(holding(), null), null)
-  assert.equal(await mergeFromCheck(holding(), READ), null)
   assert.equal(await mergeFromCheck(holding('a'), { ...READ, separate: ['a'] }), null)
+  assert.equal(await mergeFromCheck(holding('b'), { ...READ, replaces: ['b'] }), null)
   assert.deepEqual(await mergeFromCheck(holding('a', 'b'), { ...READ, sameAs: 'a', replaces: ['b'] }),
-    { merge: { action: 'update', thoughtId: 'a' }, retires: ['b'] })
-  assert.deepEqual(await mergeFromCheck(holding('b', 'c'), { ...READ, replaces: ['b', 'c'] }),
-    { merge: { action: 'supersede', thoughtId: 'b' }, retires: ['b', 'c'] })
+    { action: 'update', thoughtId: 'a' })
+  assert.equal(await mergeFromCheck(holding('b'), { ...READ, sameAs: 'a' }), null, 'forgotten while Jev was reading')
 })
 
 test('wording close enough to pass for a repeat is kept when Jev is sure it says something else', async () => {
@@ -118,9 +122,4 @@ test('wording close enough to pass for a repeat is kept when Jev is sure it says
   assert.deepEqual(await decideMemoryMerge(nearest, filing), { action: 'update', thoughtId: 'in-3-days' })
   assert.deepEqual(await decideMemoryMerge(nearest, { ...filing, apart: ['in-3-days'] }), { action: 'insert' })
   assert.deepEqual(asked[0]?.[7], [])
-})
-
-test('a memory retired while Jev was reading no longer decides anything', async () => {
-  assert.equal(await mergeFromCheck(holding('b'), { ...READ, sameAs: 'a', replaces: ['b'] }), null)
-  assert.equal(await mergeFromCheck(holding(), { ...READ, replaces: ['b'] }), null)
 })

@@ -23,10 +23,11 @@ export const fileConsolidation = async ({ checks, config, db, embeddings, writes
   for (const [index, write] of writes.entries()) {
     const audience = audienceOf(write, run)
     const embedding = embeddings[index] ?? null
-    const checked = await mergeFromCheck(db, checks[index] ?? null)
-    const merge = checked?.merge ?? await decideMemoryMerge(db, {
+    const check = checks[index] ?? null
+    const merge = await mergeFromCheck(db, check) ?? await decideMemoryMerge(db, {
       about: write.candidate.about,
-      apart: checks[index]?.separate ?? [],
+      agentId: run.agent_id,
+      apart: check?.separate ?? [],
       audienceId: audience.audienceId,
       audienceType: audience.audienceType,
       cardSlot: audience.cardSlot,
@@ -34,6 +35,7 @@ export const fileConsolidation = async ({ checks, config, db, embeddings, writes
       embeddingModel: config.modelClient.embeddingModel,
       kind: write.candidate.kind,
       organizationId: run.organization_id,
+      subjectUserId: write.subjectUserId ?? null,
       supersedes: write.candidate.replaces ?? [],
       teamId,
     })
@@ -43,10 +45,6 @@ export const fileConsolidation = async ({ checks, config, db, embeddings, writes
         runId: payload.runId,
         thoughtId: merge.thoughtId,
       })
-      for (const id of checked?.retires ?? []) {
-        await supersedeMemory(db, { supersededBy: merge.thoughtId, thoughtId: id })
-        supersededCount += 1
-      }
       repeatsUpdated += 1
       continue
     }
@@ -60,13 +58,16 @@ export const fileConsolidation = async ({ checks, config, db, embeddings, writes
         importance: write.candidate.importance,
         memoryCategory: write.candidate.memoryCategory,
         memoryType: write.candidate.memoryType,
-        metadata: memoryMetadata(write, audience, {
-          admitAs: config.admitAs ?? null,
-          run,
-          runId: payload.runId,
-          supersedes: merge.action === 'supersede' ? merge.thoughtId : null,
-          taskId: payload.taskId,
-        }),
+        metadata: {
+          ...memoryMetadata(write, audience, {
+            admitAs: config.admitAs ?? null,
+            run,
+            runId: payload.runId,
+            supersedes: merge.action === 'supersede' ? merge.thoughtId : null,
+            taskId: payload.taskId,
+          }),
+          ...(check ? { save_check: check.verdict } : {}),
+        },
         inferenceAttribution: origin,
         organizationId: run.organization_id,
         projectId: run.project_id ?? undefined,
@@ -89,7 +90,7 @@ export const fileConsolidation = async ({ checks, config, db, embeddings, writes
       await supersedeMemory(db, { supersededBy: thought.id, thoughtId: merge.thoughtId })
       supersededCount += 1
     }
-    if (!thought.isDuplicate) for (const id of [...write.candidate.replaces ?? [], ...checked?.retires ?? []]) {
+    if (!thought.isDuplicate) for (const id of write.candidate.replaces ?? []) {
       if (id === thought.id || (merge.action === 'supersede' && id === merge.thoughtId)) continue
       const named = await decideMemoryMerge(db, { about: write.candidate.about,
         audienceId: audience.audienceId, audienceType: audience.audienceType, cardSlot: null,
