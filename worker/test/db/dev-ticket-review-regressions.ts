@@ -135,6 +135,27 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     assert.equal(await f.wakes(), before + 1)
   })
 
+  it('routes a second failed classification to a person and stops retrying', async () => {
+    const { ctx, seed } = fixture()
+    const f = await readyWriter(ctx, seed)
+    const before = await f.wakes()
+    f.remote.question = 'What should I do here?'
+    f.remote.classification = 'error'
+    await f.check()
+    const item = (await f.query()).find(row => row.requestId === f.questionKey(f.remote.question!))
+    assert.ok(item?.leaseUntil)
+    await f.check()
+    assert.equal(f.classificationInputs.length, 1)
+    await f.prisma.devTicketCoordination.update({ where: { id: item.id }, data: { leaseUntil: new Date(0) } })
+    await f.check()
+    await f.check()
+    const current = (await f.query()).find(row => row.id === item.id)
+    assert.equal(current?.status, 'human')
+    assert.ok(current?.approvalId)
+    assert.equal(f.classificationInputs.length, 2)
+    assert.equal(await f.wakes(), before)
+  })
+
   it('requires the independent verdict before exposing or answering a writer request', async () => {
     const { ctx, seed } = fixture()
     const f = await readyWriter(ctx, seed)

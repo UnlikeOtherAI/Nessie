@@ -16,7 +16,8 @@ const criteria = {
 type QuestionClassification = { verdict: keyof typeof criteria; questionDigest: string | null }
 
 export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Client, writer: TicketWriter,
-  link: DevThreadLink, session: CoordinationRow, pending: string[], routes: WorkspaceReader, classifier?: DecisionModelClient) {
+  link: DevThreadLink, session: CoordinationRow, pending: string[], routes: WorkspaceReader,
+  classifier?: DecisionModelClient) {
   const runId = writer.lastRunId
   const { threadId } = link
   if (!threadId || !runId || !pending.length) return
@@ -56,7 +57,8 @@ export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Cli
       const question = await client.readQuestion(threadId, requestId)
       const input = JSON.stringify(question.questions)
       const questionDigest = digest(question)
-      if (!classifier || redactDetectedSecrets(input) !== input || question.questions.some(item => item.initialAnswer !== undefined)) {
+      if (!classifier || redactDetectedSecrets(input) !== input
+        || question.questions.some(item => item.initialAnswer !== undefined)) {
         return { verdict: 'unknown', questionDigest }
       }
       const { decision } = await classifier.evaluate({

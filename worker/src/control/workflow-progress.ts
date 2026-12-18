@@ -81,7 +81,8 @@ export async function readProgress(db: PrismaClient, client: DevT3Client, writer
 
 /** The link update, quiet clock and wake commit together. A losing poller
  * cannot replace a newer observation or deliver a stale warning. */
-export async function persistProgress(tx: Prisma.TransactionClient, writer: TicketWriter, page: Page, n: Notice | null) {
+export async function persistProgress(tx: Prisma.TransactionClient, writer: TicketWriter,
+  page: Page, n: Notice | null) {
   if (!writer.lastRunId) return
   if (!activeWriter(page, writer.lastRunId) || page.hasMore) {
     await tx.$executeRaw`DELETE FROM workflow_progress_cursors

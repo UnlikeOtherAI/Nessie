@@ -13,7 +13,8 @@ import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/db'
 import { liveDevThreadStates } from '@nessie/executor-manage'
 import {
-  createMcpSecretResolver, devT3Connection, devThreadGrantees, observeDevThread, t3TurnBusy, ticketTimeline, type SecretResolver,
+  createMcpSecretResolver, devT3Connection, devThreadGrantees, observeDevThread, t3TurnBusy,
+  ticketTimeline, type SecretResolver,
 } from '@nessie/mcp-manage'
 import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { lockTicketForWork } from '@nessie/team-admin'

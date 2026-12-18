@@ -28,7 +28,8 @@ test('one bounded confirmation distinguishes a quiet writer from an in-place upd
       assert.deepEqual(query, { limit: 3, afterPosition: 499997 })
       assert.equal(chars, 100)
       reads++
-      return { nextPosition: 500000, items: [{ position: 500000, updatedAt: new Date(changed ? 4000 : 500).toISOString() }] }
+      const updatedAt = new Date(changed ? 4000 : 500).toISOString()
+      return { nextPosition: 500000, items: [{ position: 500000, updatedAt }] }
     } })
     assert.equal(result?.concern, changed ? null : 'stall')
     assert.equal(reads, 1)

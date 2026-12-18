@@ -104,7 +104,11 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
       data: { status: 'open' }, select: { key: true },
     })
     classifiedKeys.push(...eligible.map(row => row.key))
-    await tx.devTicketCoordination.updateMany({ where, data: { status: 'human' } })
+    // Older workers left uncertain requests open. Route those to a person
+    // too, without reclassifying them or consuming a concurrent technical verdict.
+    await tx.devTicketCoordination.updateMany({ where: {
+      ...where, status: { in: ['classified', 'open'] }, verdict: { in: ['scope', 'spend', 'unknown'] },
+    }, data: { status: 'human' } })
   }
   if (runId && page.thread.activeRunId === runId && !page.thread.archived && !page.thread.settled
     && page.thread.pendingRequestCount) {

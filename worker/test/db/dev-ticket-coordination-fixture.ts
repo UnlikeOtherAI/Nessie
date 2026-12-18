@@ -41,7 +41,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const thread = await prisma.thread.create({ data: { channelId, agentId } })
   const owner = captureScheduledLaunchOrigin({ actorContext: seed.actorContext, ledgerSigningConfigured: false })
   if (owner.kind !== 'captured') throw new Error('Missing ticket owner')
-  const work = await prisma.agentTicketWork.create({ data: { ownerOrigin: owner.launchOrigin, organizationId, projectId, agentId, taskId: task.id,
+  const work = await prisma.agentTicketWork.create({ data: {
+    ownerOrigin: owner.launchOrigin, organizationId, projectId, agentId, taskId: task.id,
     threadId: thread.id, triggerId, status: 'active', startedByUserId: seed.editorId } })
   const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
   const kickoff = await prisma.$transaction(async tx => {
@@ -61,7 +62,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const routes = async () => [route]
   const calls: Calls = []
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
-    updatedAt: null as string | null, background: false, blocked: false, hasMore: false, position: null as number | null,
+    updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
+    position: null as number | null,
     lost: false, question: null as string | null, protectedItem: null as string | null,
     classification: 'engineering' as 'engineering' | 'scope' | 'spend' | 'unknown' | 'error',
     refuseLaunch: false, questionToolActivity: false }
