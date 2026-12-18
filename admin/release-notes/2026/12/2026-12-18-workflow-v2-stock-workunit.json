@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Allow Workflow v2 default work units on multi-computer stock repository routes",
+  "changes": [
+    "Workflow v2 writer steps now auto-create a single work unit when a project has one verified repository webhook across one or more connected T3 Code computers, leaving workspace selection to machine-verified T3 project matching.",
+    "Workflow writer launch verification now accepts an empty auto-created work unit workspace while still requiring exact repository verification and preserving explicit pinned workspaces."
+  ]
+}
