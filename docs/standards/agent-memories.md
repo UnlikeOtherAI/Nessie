@@ -722,6 +722,12 @@ next day is the failure this section exists for.
   reply others read, because the reply would show it. Each preference also
   passes the run's own recall floor, so it never shuts a project write or
   narrows who may read a reply.
+- **Reading the conversation is the access.** Each read checks again that the
+  person may still open the conversation, the turn and what the saving run
+  carried, and the project when the room belongs to one. Homes, direct messages
+  and shared rooms hang from the team's channel root, which has no members, so
+  it is never asked for (`explicit-personal-thoughts.ts`). The same check serves
+  saved facts and the Memories view.
 - **Per agent.** A preference belongs to the agent it was told to. The same
   words told to a second agent are saved again for that one
   (`captureThought`'s duplicate check compares the saving agent, the room and

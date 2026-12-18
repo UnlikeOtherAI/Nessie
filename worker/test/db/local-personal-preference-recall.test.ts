@@ -127,6 +127,16 @@ dbTest('said in a private chat it never reaches a shared room', () => fixture(as
   assert.deepEqual((await turn(f, prisma, pool, { at: room })).told, [])
 }))
 
+dbTest('said in a room of a project it goes with that project', () => fixture(async (f, prisma, pool) => {
+  const said = await f.speak(await openRoom(f, prisma, 'private'), f.agent.id)
+  const thought = await f.save('Shorter answers, please.', {}, said)
+  assert.deepEqual((await turn(f, prisma, pool)).told, [thought.id])
+  await prisma.projectMember.deleteMany({ where: { projectId: f.a.projectId, userId: f.user.id } })
+  assert.deepEqual((await turn(f, prisma, pool)).told, [], 'their own chat needs no project, the room does')
+  const own = await f.save('At most two sentences.')
+  assert.deepEqual((await turn(f, prisma, pool)).told, [own.id])
+}))
+
 dbTest('project writes and a private checklist neither lose it nor are shut by it', () => fixture(async (f, prisma, pool) => {
   const thought = await f.save()
   for (const options of [{ holdsProjectWriteTools: true },
@@ -217,7 +227,7 @@ dbTest("thirty newer preferences told to another agent cannot starve this agent'
 dbTest('the same words said to another agent, in another chat or after a deletion are saved anew', () => fixture(async (f, prisma, pool) => {
   const say = (place: Place, agentId: string) => captureThought({ agentId, audienceId: f.user.id, audienceType: 'user',
     channelId: place.channel.id, content: 'Prefers shorter answers.', embedding: null, memoryCategory: 'preference',
-    organizationId: f.org.id, ownerId: f.user.id, ownerType: 'user', projectId: f.a.projectId, skipExtraction: true,
+    organizationId: f.org.id, ownerId: f.user.id, ownerType: 'user', projectId: place.channel.projectId, skipExtraction: true,
     teamId: f.a.id, threadId: place.thread.id, userId: f.user.id, metadata: { memory_origin: 'agent_memory_save',
       requested_by_user_id: f.user.id, source_message_id: place.message.id, source_channel_id: place.channel.id,
       source_thread_id: place.thread.id, source_run_id: place.run.id },

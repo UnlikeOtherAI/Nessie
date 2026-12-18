@@ -113,7 +113,6 @@ const readableOrigin = (
   const origin = parsed.data
   if (thought.channelId !== origin.source_channel_id || thought.threadId !== origin.source_thread_id
     || !scope.readableScopeKeys.has(`channel:${origin.source_channel_id}`)
-    || thought.projectId && !scope.readableScopeKeys.has(`project:${thought.projectId}`)
     || thought.disclosureSources.some(source => source.sourceAuthorUserId !== scope.userId
       || !scope.readableScopeKeys.has(`channel:${source.sourceChannelId}`))) return null
   return origin
@@ -143,7 +142,8 @@ const resolveBatchAuthority = async (db: PersonalThoughtReader, scope: PersonalT
       },
     }),
     db.channel.findMany({ where: { id: { in: channelIds }, organizationId: scope.organizationId,
-      deletedAt: null, ...channelInTeamWhere(scope.teamId) }, select: { id: true, type: true } }),
+      deletedAt: null, ...channelInTeamWhere(scope.teamId) },
+    select: { id: true, type: true, projectId: true, project: { select: { channelRoot: true } } } }),
   ])
   const runById = new Map(runs.map(run => [run.id, run]))
   const messageById = new Map(messages.map(message => [message.id, message]))
@@ -156,6 +156,10 @@ const resolveBatchAuthority = async (db: PersonalThoughtReader, scope: PersonalT
     if (!run || run.threadId !== origin.source_thread_id || run.thread.channelId !== origin.source_channel_id
       || !message || message.threadId !== origin.source_thread_id || originalHumanAuthorId(message) !== scope.userId
       || !channel || thought.audienceType === 'channel' && channel.type !== 'dm'
+      // Homes, direct messages and shared rooms hang from the team's channel
+      // root, which nobody is a member of: reading the conversation is the access.
+      || thought.projectId && !(channel.project?.channelRoot && channel.projectId === thought.projectId)
+        && !scope.readableScopeKeys.has(`project:${thought.projectId}`)
       || thought.disclosureSources.some(source => !channelById.has(source.sourceChannelId))) continue
     const sources = [...run.basisScopes, ...message.basisScopes]
     if (sources.some(source => !scope.readableScopeKeys.has(`${source.scopeType}:${source.scopeId}`))) continue
