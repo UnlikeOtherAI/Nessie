@@ -4,9 +4,10 @@
     "title": "Dónde encontrarlo",
     "items": [
       "<strong>Pídeselo en la conversación.</strong> Dile a un agente qué hacer y cuándo —«cada lunes a las 8:00, resume los tickets de la semana pasada»— y él mismo guarda la programación.",
-      "En la página de un agente → <strong>Disparadores</strong>: todo lo que despierta a este agente, con las programaciones de una sola vez que ya se han ejecutado en <strong>Hecho</strong>. <strong>Pide … una nueva programación</strong> abre tu conversación con el agente, que puede configurar una programación por sí mismo; <strong>Añade un disparador tú mismo</strong> abre el formulario para cualquier tipo de disparador.",
-      "<strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Programaciones y disparadores</strong> — los disparadores a los que tienes acceso, con filtros por agente, proyecto, tipo y estado.",
-      "Tu conversación con <strong>Personal Assistant</strong> → <strong>Disparadores</strong>: los disparadores que configuras para tu propio asistente. Solo tú los ves.",
+      "En la página de un agente → <strong>Disparadores</strong>: todo lo que despierta a este agente, con las programaciones de una sola vez que ya se han ejecutado en <strong>Hecho</strong>. <strong>Pide … una nueva programación</strong> abre tu conversación con el agente, que puede configurar una programación por sí mismo; <strong>Añadir un activador manualmente</strong> abre el formulario para cualquier tipo de disparador.",
+      "<strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Programaciones y activadores</strong> — los disparadores a los que tienes acceso, con filtros por agente, proyecto, tipo y estado.",
+      "Tu conversación con <strong>Asistente personal</strong> → <strong>Disparadores</strong>: los disparadores que configuras para tu propio asistente. Solo tú los ves.",
+      "Cuando solo hablas tú con un agente, abre cualquier conversación que no sea su conversación principal y elige <strong>Activadores</strong> para ver los activadores que publican ahí. Todo lo demás que publica ahí aparece en <strong>También publica aquí</strong>.",
       "En un canal, abre <strong>Detalles</strong> → <strong>Automatizaciones</strong> para ver qué está configurado para ese canal.",
       "La configuración de columnas del tablero de un proyecto, una carpeta de documentos y los ajustes de correo de un buzón ofrecen los disparadores que les corresponden: cambio de ticket, cambio de documento y correo recibido."
     ]
@@ -21,13 +22,13 @@
   "types": {
     "title": "Qué puede despertar a un agente",
     "items": [
-      "<strong>Programación</strong> — una sola vez a una hora fijada, o con una periodicidad como <strong>Días laborables 9:00</strong>, en la zona horaria que elijas.",
-      "<strong>Intervalo</strong> — cada cierto número de minutos, desde una primera ejecución que elijas, opcionalmente hasta una hora de <strong>Detener después de</strong>.",
+      "<strong>Programación</strong> — una sola vez a una hora fijada, o con una periodicidad como <strong>Días laborables a las 9:00</strong>, en la zona horaria que elijas.",
+      "<strong>Intervalo</strong> — cada cierto número de minutos, desde una primera ejecución que elijas, opcionalmente hasta una hora de <strong>Detener después</strong>.",
       "<strong>Evento</strong> — cuando ocurre algo en Nessie, como un cambio de estado de una tarea, la finalización de un flujo de trabajo, un nuevo comentario en la página de Facebook o en la cuenta de Instagram del equipo, o cuando los destinatarios abren un boletín.",
       "<strong>Webhook</strong> — cuando otro servicio llama a Nessie con la clave propia de este disparador. Elige Entrada no fiable y escribe de 2 a 8 categorías. Jev clasifica sin iniciar el agente. Las entradas sospechosas o dudosas quedan en el historial para su revisión. El original está disponible 7 días. Guardar la categoría y la referencia en DeepCRM puede activar tus automatizaciones.",
-      "<strong>Cambio de ticket</strong> — cuando una persona asigna un ticket al agente o lo mueve a una columna de inicio de trabajo. Cada ticket tiene su propio hilo de trabajo, y el agente envía a esa persona una tarjeta <strong>Trabajo iniciado</strong> en su conversación con él.",
+      "<strong>Cambio de ticket</strong>: cuando una persona asigna un ticket al agente o lo mueve a una columna de inicio de trabajo. Cada ticket tiene su propio hilo de trabajo. Su tarjeta <strong>Trabajo iniciado</strong> y sus novedades van a una conversación del proyecto: la del propietario, si el agente es privado, o la de la persona que inició el trabajo, si es compartido.",
       "<strong>Cambio de documento</strong> — después de que una persona guarde un documento del proyecto que el agente vigila. El agente revisa el cambio en un hilo.",
-      "<strong>Correo recibido</strong> — cuando llega correo a un buzón: <strong>Revisar correo</strong>, <strong>Preparar una respuesta</strong> o <strong>Responder automáticamente</strong>.",
+      "<strong>Correo recibido</strong> — cuando llega correo a un buzón: <strong>Revisar correo</strong>, <strong>Preparar respuesta</strong> o <strong>Responder automáticamente</strong>.",
       "<strong>Manual</strong> — solo cuando alguien pulsa <strong>Ejecutar ahora</strong>."
     ]
   },
@@ -47,13 +48,14 @@
   "schedule": {
     "title": "Poner un agente en una programación",
     "steps": [
-      "Abre la página del agente → <strong>Disparadores</strong> → <strong>Añade un disparador tú mismo</strong>. Para que lo configure el agente en su lugar, consulta más abajo <strong>Programar desde una conversación</strong>.",
-      "Ponle un <strong>Nombre del disparador</strong>, como «Revisión de entregas de la mañana», y en <strong>Tipo de disparador</strong> elige <strong>Programación</strong>.",
+      "Abre la página del agente → <strong>Disparadores</strong> → <strong>Añadir un activador manualmente</strong>. Para que lo configure el agente en su lugar, consulta más abajo <strong>Programar desde una conversación</strong>.",
+      "Ponle un <strong>Nombre del activador</strong>, como «Revisión de entregas de la mañana», y en <strong>Tipo de activador</strong> elige <strong>Programación</strong>.",
       "Comprueba el <strong>Agente</strong> y elige el <strong>Canal</strong> donde publica.",
-      "En <strong>Modo de programación</strong>, elige <strong>Única</strong> y una hora en <strong>Ejecutar a las</strong>, o <strong>Cron</strong> para una programación periódica.",
-      "Para una programación periódica, elige una opción en <strong>Repetir</strong> —<strong>Cada hora</strong>, <strong>Diaria 9:00</strong>, <strong>Días laborables 9:00</strong>, <strong>Semanal lunes 9:00</strong> o <strong>Mensual día 1 a las 9:00</strong>— y revisa la <strong>Zona horaria</strong>. <strong>Avanzado</strong> admite cualquier otra temporización. La línea bajo las opciones indica cuándo se ejecuta.",
-      "En el caso de una revisión que normalmente no encuentra nada, activa <strong>Agrupar las ejecuciones tranquilas en un solo mensaje de estado</strong>: una ejecución sin novedades edita su último mensaje en lugar de añadir otro.",
-      "Pulsa <strong>Crear disparador</strong>."
+      "En <strong>Modo de programación</strong>, elige <strong>Una sola vez</strong> y una hora en <strong>Ejecutar el</strong>, o <strong>Cron</strong> para una programación periódica.",
+      "Para una programación periódica, elige una opción en <strong>Repeticiones</strong> —<strong>Cada hora</strong>, <strong>Todos los días a las 9:00</strong>, <strong>Días laborables a las 9:00</strong>, <strong>Cada lunes a las 9:00</strong> o <strong>El día 1 de cada mes a las 9:00</strong>— y revisa la <strong>Zona horaria</strong>. <strong>Avanzado</strong> admite cualquier otra temporización. La línea bajo las opciones indica cuándo se ejecuta.",
+      "En el caso de una revisión que normalmente no encuentra nada, activa <strong>Agrupar las ejecuciones silenciosas en un mensaje de estado</strong>: una ejecución sin novedades edita su último mensaje en lugar de añadir otro.",
+      "Si la programación se repite y elegiste tu conversación individual con el agente, recibe ahí una conversación propia, y el formulario indica <strong>Sus actualizaciones aparecerán en una conversación propia.</strong> Si abres el formulario desde la pestaña <strong>Activadores</strong> de una conversación que no sea la principal del agente, también ofrece <strong>Publicar en esta conversación en su lugar</strong>.",
+      "Pulsa <strong>Crear activador</strong>."
     ],
     "instructions": "Cada vez que se despierta, el agente trabaja a partir de sus propias instrucciones. Indica en ellas qué debe hacer una ejecución programada, o pídeselo al agente en una conversación, lo que guarda la tarea junto con la programación. Abre tu programación semanal privada y activa el recuento para publicar cuántos eventos de tu calendario personal comenzaron en las 168 horas anteriores. Desactivarlo detiene las publicaciones futuras. Los recuentos anteriores permanecen en el canal seleccionado. Elige un canal protegido. Si Nessie se salta por completo un recuento semanal y llega la siguiente hora programada, omite ese recuento. Nessie solo publica el recuento de cada semana una vez. Cuando un agente se ejecuta a horas fijas, Nessie omite cualquier ejecución que se haya perdido por completo en cuanto llega la siguiente hora programada. El trabajo que ya está en cola puede ejecutarse si conserva el acceso. Si desactivas el recuento semanal mientras Nessie lo está preparando, Nessie lo omite si el cambio surte efecto antes de la publicación. Para activar o desactivar la publicación del recuento semanal del calendario, ve a: En la página de un agente → Disparadores.",
     "figureAlt": "Creación de un disparador: una programación Cron que se repite los días laborables a las 9:00 en la zona horaria Europe/London",
@@ -62,11 +64,11 @@
   "visibility": {
     "title": "Privado o para todo el equipo",
     "items": [
-      "Elige la visibilidad si aparece el campo <strong>Para quién es</strong>. Los eventos del catálogo y los webhooks de Sentry tienen una visibilidad fija. Una programación nueva empieza como <strong>privada</strong>; un webhook, un evento o un disparador manual empieza <strong>para todo el equipo</strong>. Puedes cambiar la elección más adelante en el editor del disparador.",
+      "Elige la visibilidad si aparece el campo <strong>Para quién es</strong>. Los eventos del catálogo y los webhooks de Sentry tienen una visibilidad fija. Una programación nueva empieza con <strong>Privado</strong>; un webhook, un evento o un disparador manual empieza con <strong>Para todo el equipo</strong>. Puedes cambiar la elección más adelante en el editor del disparador.",
       "<strong>Privado</strong> — solo tú ves el disparador y solo tú puedes cambiarlo. Se ejecuta en tu nombre, así que el agente puede usar los archivos y las cuentas conectadas a los que tú tienes acceso.",
       "<strong>Para todo el equipo</strong> — se ejecuta con el acceso propio del agente en el equipo, nunca con tus archivos personales. Esto también se aplica cuando pulsas <strong>Ejecutar ahora</strong>.",
       "Los propietarios y administradores de la organización ven en las listas los disparadores del equipo a los que tienen acceso y sus propios disparadores privados. Nadie más ve un disparador privado, ni siquiera el propietario o un administrador de la organización.",
-      "Los disparadores de Personal Assistant siempre son privados. Los disparadores de <strong>Cambio de ticket</strong> y de <strong>Cambio de documento</strong> siempre son para todo el equipo.",
+      "Los disparadores del Asistente personal siempre son privados. Los disparadores de <strong>Cambio de ticket</strong> y de <strong>Cambio de documento</strong> siempre son para todo el equipo.",
       "Al hacer privado un webhook genérico, se sustituye su clave de API. Para solicitudes sin firmar, configura la clave nueva en la integración que debe enviar las solicitudes. Si las solicitudes se firman, introduce un secreto de firma distinto al guardar y configúralo en el emisor."
     ]
   },
@@ -74,6 +76,7 @@
     "title": "Programar desde una conversación",
     "items": [
       "Pide a cualquier agente que haga algo más tarde o de forma repetida. Lee las horas en tu zona horaria, que se fija en <strong>Tus ajustes</strong> → <strong>Perfil</strong>.",
+      "Cuando solo hablas tú con un agente, una programación que se repite recibe una conversación propia, que aparece en <strong>En curso</strong>. Di «publícalo aquí» para que se quede en el chat, que entonces aparece en <strong>En curso</strong>. Un recordatorio único vuelve al chat donde lo pediste.",
       "Para un recordatorio o una nota del equipo, indica el texto exacto, el destino, la hora y la zona horaria. Por ejemplo, pídele que publique «Enviad vuestras actualizaciones» aquí todos los viernes a las 15:00, hora de Europa/Londres. Todas las personas de un canal compartido reciben la misma publicación a la misma hora.",
       "Pregunta «¿qué tienes programado?» para comprobar el texto guardado y la próxima entrega. Las programaciones también aparecen en los activadores del agente. Para cambiar el texto de un mensaje exacto, pídele al agente que lo cancele y guarde el reemplazo."
     ]
@@ -85,7 +88,7 @@
       "<strong>Pausar</strong> lo detiene hasta que pulses <strong>Reanudar</strong>. <strong>Editar</strong> lo modifica. Si pausas un desencadenador de documentos, las revisiones pendientes no se inician. Cuando una programación llega a su fin previsto, la última ejecución programada aún puede realizarse.",
       "Una programación configurada para ejecutarse una vez pasa a <strong>Hecho</strong> cuando su hora ha pasado: una línea con cuándo se ejecutó y cómo terminó. Pulsa la línea para abrirla. Para volver a ejecutarla, pulsa <strong>Editar</strong> en su página y pon una hora nueva; volverá a aparecer entre las programaciones activas.",
       "En la pestaña <strong>Disparadores</strong> de un agente siempre se muestran todos los disparadores activos, por encima de los terminados. La lista de terminados está paginada; cambia de página en la parte inferior. En <strong>Automatizaciones</strong>, usa <strong>Hecho</strong> para filtrar los disparadores terminados a los que tienes acceso.",
-      "Eliminar un disparador de tareas detiene la automatización y conserva el historial de trabajo. <strong>Pausa</strong> los demás disparadores que tengan historial de entregas. Tras reanudar el disparador, abre una tarea ya asignada y selecciona <strong>Ejecutar ahora</strong> junto al disparador. Las asignaciones hechas durante la pausa no inician el trabajo automáticamente.",
+      "Eliminar un disparador de tareas detiene la automatización y conserva el historial de trabajo. Usa <strong>Pausar</strong> en los demás disparadores que tengan historial de entregas. Tras reanudar el disparador, abre una tarea ya asignada y selecciona <strong>Ejecutar ahora</strong> junto al disparador. Las asignaciones hechas durante la pausa no inician el trabajo automáticamente.",
       "Cuando una programación se detiene por sí sola, su página indica el motivo y qué hacer. <strong>Volver a autorizar</strong> la inicia de nuevo una vez corregida la causa."
     ]
   },
@@ -106,7 +109,7 @@
   "subscriptions": {
     "title": "Recibe por correo las actualizaciones de un agente",
     "steps": [
-      "En la página de un agente compartido, abre <strong>Acceso</strong> y activa <strong>Enviarme lo que envía</strong>. El interruptor está disponible para los agentes autorizados a enviar correos a sus suscriptores.",
+      "En la página de un agente compartido, abre <strong>Acceso</strong> y activa <strong>Enviarme sus correos</strong>. El interruptor está disponible para los agentes autorizados a enviar correos a sus suscriptores.",
       "Cuando el agente envía una actualización a los suscriptores, procede de su propia dirección de correo. Si la actualización incluye material que no todas las personas suscritas pueden leer, el agente pide una revisión en la conversación antes de enviarla.",
       "Vuelve a <strong>Acceso</strong> y desactiva el interruptor para dejar de recibir tus actualizaciones. Cada miembro del equipo gestiona su propia suscripción."
     ]
@@ -115,19 +118,20 @@
     "title": "Qué significan las palabras",
     "items": [
       "<strong>Activo</strong> — se ejecutará en su próxima hora o evento.",
-      "<strong>Desactivado</strong> — alguien lo ha pausado, o una programación repetida ha superado su hora de <strong>Detener después de</strong>.",
+      "<strong>Desactivado</strong> — alguien lo ha pausado, o una programación repetida ha superado su hora de <strong>Detener después</strong>.",
       "<strong>Hecho</strong> — estaba configurado para ejecutarse una vez y esa hora ya ha pasado. No volverá a ejecutarse a menos que le pongas una hora nueva.",
       "<strong>Error</strong> — ha dejado de ejecutarse; su página indica el motivo.",
       "<strong>Requiere atención</strong> — No se pudo verificar la autorización del disparador. Ábrelo para volver a autorizarlo.",
-      "<strong>En curso</strong>, <strong>Completada</strong>, <strong>Fallida</strong>, <strong>Cancelada</strong> — qué está haciendo su última ejecución o cómo terminó."
+      "<strong>En curso</strong>, <strong>Correcta</strong>, <strong>Fallida</strong>, <strong>Cancelada</strong> — qué está haciendo su última ejecución o cómo terminó."
     ]
   },
   "good": {
     "title": "Conviene saber",
     "items": [
       "Una ejecución programada informa solo de las excepciones. Cuando no hay nada nuevo, el agente puede terminar sin publicar nada.",
-      "Los disparadores de tu Personal Assistant son solo tuyos y publican únicamente en tu conversación con él.",
-      "Los agentes integrados no tienen disparadores propios; pídeselos a tu Personal Assistant o a uno de tus agentes.",
+      "Los disparadores de tu Asistente personal son solo tuyos y publican únicamente en tu conversación con él.",
+      "La página de un activador enlaza en <strong>Destino</strong> la conversación en la que publica, si puedes abrirla. Para mover sus actualizaciones, abre esa conversación y usa <strong>Mover las actualizaciones a una conversación nueva</strong>, o díselo al agente; consulta <conversations>trabajar con un agente</conversations>.",
+      "Aparte de tu Asistente personal, los agentes integrados no tienen activadores que puedas añadir tú. El Diseñador de paneles puede actualizar un panel según una programación si se lo pides en la conversación de ese panel. Para todo lo demás, pídeselo a tu Asistente personal o a uno de tus agentes.",
       "Los flujos de trabajo y los trabajos por lotes conviven con los disparadores en <strong>Admin</strong> → <strong>Automatizaciones</strong>. Ejecuta el flujo de trabajo en el editor para actualizar los ejemplos de resultados de los pasos del equipo seleccionado. Abre el trabajo por lotes en el equipo donde lo creaste. El catálogo de flujos de trabajo cuenta las instalaciones que puedes ver en el equipo seleccionado.",
       "El flujo de trabajo espera cuando llega a un paso bloqueado. Un administrador puede abrir la ejecución y desbloquear u omitir ese paso. Si se cancela la ejecución, los pasos pendientes ya no se inician.",
       "Si un evento inicia un flujo de trabajo con un paso de agente que debe iniciar una persona, la ejecución falla. Abra la ejecución para ver el motivo. Inicie una ejecución nueva manualmente con sus propios permisos.",
@@ -139,11 +143,11 @@
     "title": "Convertir incidencias de Sentry en tickets de error",
     "steps": [
       "Crea tres épicas en el tablero de tu proyecto para las áreas que vigilas, como Errores - Admin, Errores - API y Errores - Apps. Crea un agente para la clasificación y elige su modelo.",
-      "Abre la página del agente → <strong>Disparadores</strong> → <strong>Añade un disparador tú mismo</strong>. Elige <strong>Webhook</strong> y, en <strong>Origen del webhook</strong>, <strong>Sentry</strong>.",
-      "Elige el <strong>Proyecto de Nessie</strong>, el <strong>Tablero</strong> y el <strong>Tipo de ticket</strong> Error. En <strong>Enviar los proyectos de Sentry a épicas</strong>, escribe el slug de cada proyecto de Sentry y elige su épica.",
-      "Deja <strong>Incidencias nuevas y reabiertas</strong> para limitar el tráfico. <strong>Cada evento de error</strong> requiere Sentry Business o Enterprise y una suscripción a webhooks de errores.",
-      "En Sentry, crea una integración interna. Pega su secreto de cliente en <strong>Secreto de cliente de Sentry</strong> y pulsa <strong>Crear disparador</strong>. Copia la <strong>URL del webhook</strong> resultante en Sentry y suscríbete a los webhooks de incidencias.",
-      "En <strong>Apps</strong> de Nessie, conecta un token de integración de Sentry de solo lectura compartido en el proyecto y concede al agente las herramientas de lectura revisadas. En la pestaña <strong>Acceso</strong> del agente, activa <strong>Leer ticket</strong> y <strong>Actualizar ticket</strong>. Usa un canal del proyecto de destino y pide al agente que conserve la descripción existente al añadir los hallazgos."
+      "Abre la página del agente → <strong>Disparadores</strong> → <strong>Añadir un activador manualmente</strong>. Elige <strong>Webhook</strong> y, en <strong>Origen del webhook</strong>, <strong>Sentry</strong>.",
+      "Elige el <strong>Proyecto de Nessie</strong>, el <strong>Tablero</strong> y el <strong>Tipo de ticket</strong> Error. En <strong>Asignar proyectos de Sentry a épicas</strong>, escribe el slug de cada proyecto de Sentry y elige su épica.",
+      "Deja <strong>Errores nuevos y recurrentes</strong> para limitar el tráfico. <strong>Cada evento de error</strong> requiere Sentry Business o Enterprise y una suscripción a webhooks de errores.",
+      "En Sentry, crea una integración interna. Pega su secreto de cliente en <strong>Secreto de cliente de Sentry</strong> y pulsa <strong>Crear activador</strong>. Copia la <strong>URL del webhook</strong> resultante en Sentry y suscríbete a los webhooks de incidencias.",
+      "En <strong>Aplicaciones</strong> de Nessie, conecta un token de integración de Sentry de solo lectura compartido en el proyecto y concede al agente las herramientas de lectura revisadas. En la pestaña <strong>Acceso</strong> del agente, activa <strong>Leer ticket</strong> y <strong>Actualizar ticket</strong>. Usa un canal del proyecto de destino y pide al agente que conserve la descripción existente al añadir los hallazgos."
     ],
     "limits": "Cada incidencia de Sentry obtiene un ticket y un análisis inicial. Los eventos repetidos actualizan su recibo sin una nueva ejecución del modelo; las reapariciones permiten un seguimiento por incidencia y día UTC. Los cambios humanos en el ticket se mantienen. Muchas incidencias distintas pueden generar muchos análisis, así que usa, si hace falta, los controles de gasto de tu agente y de tu equipo.",
     "recovery": "Si un ticket no aparece, revisa el historial de entregas del disparador. Restaura el acceso o repara su destino y la entrega guardada podrá reintentarse. Prueba desde Sentry; Ejecutar ahora no está disponible. Para rotar el secreto, pega el nuevo y pulsa Guardar secreto de cliente. El secreto guardado no vuelve a mostrarse nunca."
@@ -152,8 +156,8 @@
     "title": "Investigar una empresa cada vez desde un tablero",
     "steps": [
       "Abre la página del investigador → <strong>Acerca de</strong> y selecciona su propio modelo local admitido. Usa dos agentes independientes, propiedad de personas, visibles para el equipo seleccionado, ambos en el canal de proyecto público del tablero.",
-      "En la pestaña <strong>Disparadores</strong> del coordinador, elige <strong>Añade un disparador tú mismo → Cambio de ticket</strong> y crea una regla que recoja la columna <strong>Revisión</strong> del tablero. Mantén el modelo y el acceso existentes del coordinador.",
-      "En la pestaña <strong>Disparadores → Añade un disparador tú mismo → Cambio de ticket</strong> del investigador, elige el mismo tablero, sus columnas de recogida para la investigación y <strong>Asignar al recoger</strong>. La columna Revisión no debe iniciar ni terminar el trabajo del investigador.",
+      "En la pestaña <strong>Disparadores</strong> del coordinador, elige <strong>Añadir un activador manualmente → Cambio de ticket</strong> y crea una regla que recoja la columna <strong>Revisión</strong> del tablero. Mantén el modelo y el acceso existentes del coordinador.",
+      "En la pestaña <strong>Disparadores → Añadir un activador manualmente → Cambio de ticket</strong> del investigador, elige el mismo tablero, sus columnas de recogida para la investigación y <strong>Asignar al recoger</strong>. La columna Revisión no debe iniciar ni terminar el trabajo del investigador.",
       "Activa la <strong>investigación de empresas patrocinada</strong>. Elige el coordinador exacto, la columna Revisión, la regla receptora y las herramientas de CRM permitidas. Para la verificación, selecciona las herramientas de solo lectura que declare el proveedor. El acceso existente a las herramientas sigue aplicándose: concede al investigador la acción <strong>ticket_research_ready</strong> mediante sus controles actuales en <strong>Avanzado → Acceso</strong>. Guarda como la persona que patrocina este trabajo.",
       "Dale al investigador una lista de comprobación de investigación duradera e instrucciones para guardar la investigación de CRM con fuentes y un expediente completo enlazado desde el ticket y el CRM. El coordinador ya puede colocar tickets de empresas en las columnas de recogida seleccionadas. El investigador mantiene una empresa completa hasta que entrega explícitamente las pruebas guardadas; el tablero aporta la siguiente empresa."
     ],

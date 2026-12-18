@@ -11,12 +11,13 @@
       "Na iPhonu jsou sekce konverzace, například <strong>Soubory</strong>, vidět přímo v konverzaci. Vyberte některou, aby se otevřela. Zpět se vrátíte klepnutím na tlačítko zpět nebo přejetím od levého okraje obrazovky.",
       "Na iPhonu použijte nástroje u pole pro zprávu třeba k připojení souborů, zadání cíle nebo spuštění hloubkového výzkumu. Které nástroje se zobrazí, závisí na agentovi, vašem týmu a vašich oprávněních.",
       "V nabídce zprávy zkopírujte odkaz, který ji otevře ve správném týmu a konverzaci, nebo si ji označte jako nepřečtenou.",
-      "Otevřete <strong>Doručenou poštu</strong> nahoře v <strong>Kanálech</strong> a uvidíte nepřečtené zprávy po projektech a v částech <strong>Přímé</strong> a <strong>Sdílené</strong>. Klepnutím zprávu otevřete v konverzaci. Do počtu nepřečtených se počítají jen kanály, jejichž jste členem. Po každém připojení ke kanálu začíná počet od nuly.",
-      "V <strong>Kanálech</strong> zobrazuje každá sbalená sekce celkový počet nepřečtených položek, které obsahuje.",
+      "Nahoře v nabídce <strong>Kanály</strong> otevřete <strong>Doručená pošta</strong> a uvidíte nepřečtené zprávy po projektech a v částech <strong>Přímé</strong> a <strong>Sdílené</strong>. Klepnutím zprávu otevřete v konverzaci. Do počtu nepřečtených se počítají jen kanály, jejichž jste členem. Po každém připojení ke kanálu začíná počet od nuly.",
+      "V nabídce <strong>Kanály</strong> zobrazuje každá sbalená sekce celkový počet nepřečtených položek, které obsahuje.",
       "Na iPhonu otevřete <strong>Kanály</strong> a klepněte na plovoucí tlačítko <strong>+</strong> nad spodní lištou. Vyberte <strong>Zpráva</strong>, <strong>Projekt</strong>, <strong>Kanál</strong> nebo <strong>Agent</strong>. Možnost <strong>Úkol</strong> se zobrazí, pokud máte projekt, ve kterém můžete vytvářet úkoly.",
       "V mobilní aplikaci klepněte na <strong>Více</strong> na spodní navigační liště. Tlačítko plus se skryje, dokud nabídku nezavřete.",
       "<strong>Osobní asistent</strong> v levém menu je konverzace s vaším vlastním asistentem. Požádejte asistenta, aby někoho vyhledal v aktuálním seznamu členů týmu.",
       "Každý agent, se kterým mluvíte, má své konverzace pod svým jménem v menu. <strong>Nová konverzace</strong> založí další.",
+      "Ve vašem vlastním seznamu konverzací s agentem je oddíl <strong>Probíhající</strong> nad oddílem <strong>Chaty</strong>. Jsou v něm konverzace, do kterých píšou rutiny a práce na úkolech.",
       "Na stránce agenta klikněte na <strong>Otevřít konverzaci</strong>.",
       "V kanálu napište <strong>@</strong> a jméno agenta.",
       "Chcete-li agentovi zavolat, otevřete ve vybraném týmu jeho konverzaci a stiskněte tlačítko hovoru. Přepis lze uložit, jen pokud můžete do této konverzace přispívat.",
@@ -41,10 +42,10 @@
     "title": "Agenti v kanálu",
     "items": [
       "Pokud kanál vypadá prázdný, otevřete v něm <strong>Nepřečtené zprávy</strong> a najdete konverzace s nepřečtenými zprávami.",
-      "Sdíleného agenta přidáte do kanálu v <strong>Podrobnostech</strong> kanálu → <strong>Agenti</strong>. Soukromí agenti pracují jen v soukromé konverzaci svého vlastníka.",
+      "Sdíleného agenta přidáte do kanálu v kanálu v části <strong>Podrobnosti</strong> → <strong>Agenti</strong>. Soukromí agenti pracují jen v soukromé konverzaci svého vlastníka.",
       "Agenta oslovte přes <strong>@</strong>, když se ho chcete na něco zeptat. V kanálu s dalšími lidmi odpovídá ve vlákně odpovědí pod vaší zprávou, takže hlavní konverzace zůstane přehledná; v konverzaci jen s vámi odpovídá v hlavní konverzaci.",
       "Zatímco agent pracuje na zprávě, nese tato zpráva reakci 👀.",
-      "Bez zmínky posuzuje, zda zpráva vůbec potřebuje agenta, Jev, rozhodovací model Nessie. <strong>Podrobnosti</strong> → <strong>Jak agenti reagují</strong> nastavují tyto volby pro kanál: které reakce smějí agenti používat a které rozhodnutí vedou k navazující práci.",
+      "Bez zmínky posuzuje, zda zpráva vůbec potřebuje agenta, Jev, rozhodovací model Nessie. <strong>Podrobnosti</strong> → <strong>Odpovědi agentů</strong> nastavují tyto volby pro kanál: které reakce smějí agenti používat a které rozhodnutí vedou k navazující práci.",
       "Když vás agent zmíní přes <strong>@</strong> nebo zveřejní kartu, která vás jmenuje jako toho, kdo má odpovědět, dostanete položku ve svém zvonku a stejné oznámení na svá zařízení, jako když vás zmíní člověk. <strong>Nastavení › Oznámení › Zmínky</strong> zapíná nebo vypíná oznámení na zařízeních. Zastaví ho i ztlumení kanálu; položka ve zvonku zůstane."
     ]
   },
@@ -96,13 +97,67 @@
       "To, co tam agent napíše, je vaše, dokud to nesdílíte. Koncept nebo zprávu vytvořenou z vaší konverzace čtete vy, ne zbytek týmu.",
       "E-mail, který tam napíše, se odešle, až když ho někdo schválí.",
       "Prohlížeč týmu odtamtud nepoužívá.",
-      "Plán, který tam vytvoří, hlásí výsledek zpět do té konverzace.",
+      "Jednorázová připomínka, kterou tam nastaví, se vrátí do té konverzace. Plán, který se opakuje, dostane vlastní konverzaci v oddílu <strong>Probíhající</strong>.",
       "V soukromém kanálu nebo skupinové konverzaci agent pracuje stejně pro každého, kdo ho požádá: používá to, co si ten člověk může přečíst, včetně toho, co tam napsali ostatní. Výjimkou je průzkum: začne jen z toho, co napsal sám ten, kdo žádá."
     ]
   },
   "handoffs": {
     "title": "Pokračujte se specialistou",
     "text": "Když agent předá požadavek dál, hledejte pod jeho odpovědí jméno specialisty a možnost <strong>Pokračovat tam</strong>. Otevřete tento odkaz a pokračujte v konverzaci se specialistou. Další podrobnosti, které specialista potřebuje, pošlete tam."
+  },
+  "ongoing": {
+    "title": "Zprávy, které chodí znovu a znovu",
+    "intro": "Když s agentem mluvíte jen vy, dostane všechno, co se samo pravidelně ozývá, vlastní konverzaci v oddílu <strong>Probíhající</strong>. Jeho zprávy zůstanou pohromadě a vaše chaty zůstanou volné pro to, na co se ptáte vy.",
+    "items": [
+      "Rutina dostane svou konverzaci hned při nastavení: opakovaný plán, interval, událost, webhook nebo e-mailový spouštěč, který píše vám. Všechny její zprávy jdou tam.",
+      "Některé rutiny fungují dál jako dřív: webhook nastavený na <strong>Nedůvěryhodný vstup</strong>, událost, která otevírá vlákno pro každý komentář, úkol nebo jiný předmět, a plán, který píše, jen když má jeho konverzace něco nového.",
+      "Konverzace se objeví v oddílu <strong>Probíhající</strong>, jakmile rutina poprvé něco napíše. Běh, který nic nenapíše, ji nepřidá ani neposune výš.",
+      "<strong>Probíhající</strong> ukazuje pět naposledy aktivních konverzací, každou se značkou toho, co do ní píše, a konverzaci, kterou máte otevřenou, nechává na očích. <strong>Zobrazit další</strong> ukáže starší.",
+      "Pokud jste rutinu nastavili sami, konverzace nese její název. Jinak, a u e-mailových spouštěčů vždy, je pojmenovaná podle druhu zpráv, například <strong>Plánované zprávy</strong>. Můžete ji přejmenovat.",
+      "Řekněte „piš to sem“ a rutina zůstane v chatu, kde jste o ni požádali. Ten chat se pak zobrazí v oddílu <strong>Probíhající</strong>. Jednorázová připomínka se vrátí do chatu, kde jste o ni požádali.",
+      "Stejně fungují workflow, sledované záznamy v CRM a upozornění na odběratele newsletteru: jedna konverzace pro každé workflow, jedna pro všechny sledované záznamy a jedna pro odběratele newsletteru.",
+      "Otevřete kteroukoli konverzaci s agentem kromě jeho hlavní konverzace a zvolte <strong>Spouštěče</strong>, abyste viděli, co do ní píše. U svého Osobního asistenta můžete své spouštěče měnit. U ostatních agentů si spouštěče, které jste nastavili, přečtete, ale pokud nejste vlastník nebo správce, nezměníte je. Všechno ostatní, co do konverzace píše, je v seznamu <strong>Sem také posílá</strong>; co nesmíte číst, je tam jen podle druhu.",
+      "V aplikacích pro telefon jsou tyto konverzace v seznamu spolu s vašimi chaty, nejnovější nahoře, a kartu <strong>Spouštěče</strong> mají jen vlastníci a správci."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Přesunout zprávy do jiné konverzace",
+    "steps": [
+      "Otevřete konverzaci, do které zprávy chodí.",
+      "V nabídce v záhlaví konverzace zvolte <strong>Přesunout aktualizace do nové konverzace</strong>. Přesune se všechno, co do této konverzace píše. Stejná akce je na kartě <strong>Spouštěče</strong> vedle seznamu toho, co do konverzace píše.",
+      "Nessie otevře novou konverzaci. Začíná poznámkou s odkazem na tu starou a další zpráva už přijde do ní."
+    ],
+    "notes": [
+      "Chcete-li přesunout jen jednu rutinu nebo přesunout zprávy do jiné konverzace, kterou s agentem už máte, řekněte to agentovi, například „přesuň pondělní report do nového chatu“. Zprávy nejde přesunout do hlavní konverzace agenta ani do vlákna úkolu, dokumentu, e-mailu nebo SMS.",
+      "Akce v nabídce je k dispozici v konverzacích v oddílu <strong>Probíhající</strong>.",
+      "Stará konverzace si ponechá historii. Práce, která už začala, doběhne tam, kde začala.",
+      "Plán, který píše jen tehdy, když je v jeho konverzaci něco nového, zůstane na místě a Nessie to řekne.",
+      "Zprávy ve vaší konverzaci s agentem můžete přesunout jen vy a nemusíte být správce. Program připojený přes MCP, který píše vaším jménem, je přesunout nemůže."
+    ]
+  },
+  "ticketWork": {
+    "title": "Práce na úkolech",
+    "intro": "Když agent pracuje na úkolech, dostanete v oddílu <strong>Probíhající</strong> jednu konverzaci pro každý projekt. Pokaždé, když agent začne pracovat na úkolu, objeví se v ní karta <strong>Práce zahájena</strong> a novinky k této práci chodí jako odpovědi pod kartou.",
+    "items": [
+      "U soukromého agenta jde karta jeho vlastníkovi, u sdíleného agenta tomu, kdo práci spustil, pokud může projekt otevřít. Práce, kterou si sdílený agent vezme sám, kartu nedostane: zůstává v kanálu projektu a na úkolu.",
+      "Pod kartou agent napíše, když se na úkolu na něco zeptal, když práce stojí, dokud se na ni nepodívá člověk, a když práce skončí nebo se zastaví. Jednotlivé kroky zůstávají ve vlákně práce na úkolu.",
+      "Chcete-li odpovědět, napište pod kartu jednu zprávu. Pokud je určená pro práci na úkolu, agent ji doslovně předá do vlákna práce na úkolu, kde si ji přečtou lidé, kteří toto vlákno mohou otevřít. Přílohy se nepřenášejí: soubory přidejte k úkolu.",
+      "Potřebujete oprávnění upravovat nástěnku úkolu. Pokud jste napsali víc zpráv, agent se zeptá, kterou má předat. Pokud práce skončila nebo agent vaši odpověď předat nemůže, napište ji k úkolu. Program připojený přes MCP, který píše vaším jménem, odpověď předat nemůže.",
+      "Chcete-li, aby novinky k úkolu přestaly chodit do vaší konverzace, smažte jeho kartu ve webové aplikaci. Samotná práce pokračuje.",
+      "Když se úkol přesune do projektu, který nemůžete otevřít, jeho název se přestane zobrazovat. Napíše se jen konec práce, a to jako úkol, který se přesunul do jiného projektu.",
+      "Konverzace projektu má kartu <strong>Tikety</strong> s prací agenta na tomto projektu. Je ve webové aplikaci; aplikace pro telefon ji zatím nemají.",
+      "Po přesunu zpráv projektu dostane rozběhnutá práce se svou další novinkou novou kartu v nové konverzaci."
+    ]
+  },
+  "unchanged": {
+    "title": "Co zůstává stejné",
+    "items": [
+      "Takto se řadí jen konverzace s agentem, ve kterých jste jen vy. Kanály a skupinové konverzace fungují jako dřív.",
+      "Zprávy, které už jsou napsané, zůstávají, kde jsou.",
+      "Rutina, která už píše do některého z vašich chatů, tam píše dál, dokud ji nepřesunete. Ten chat je teď v oddílu <strong>Probíhající</strong>.",
+      "Opakovaná rutina, která dřív psala do hlavní konverzace agenta, teď píše do vlastní konverzace v oddílu <strong>Probíhající</strong>. Co už napsala, zůstává, kde bylo.",
+      "Práce na úkolu, která už má kartu <strong>Práce zahájena</strong>, píše své novinky dál pod tuto kartu."
+    ]
   },
   "watch": {
     "title": "Sledujte, jak pracuje",
@@ -152,7 +207,7 @@
       "Na každou kartu se odpovídá jednou. Karta, na kterou nikdo neodpoví, vyprší a nic se nestane.",
       "Některé karty nabízejí více odpovědí. Návrh od Agent Designeru má například <strong>Přijmout</strong>, <strong>Upravit</strong> a <strong>Odmítnout</strong>.",
       "Pokud jste ten, kdo musí schválit, ale danou konverzaci nevidíte, karta se zobrazí také ve vaší konverzaci s Osobním asistentem.",
-      "U e-mailů z vašeho vlastního Gmailu uloží pravidlo volba <strong>Schválit a znovu neptat</strong> nebo <strong>Přestat se ptát před odesláním e-mailu</strong> (<strong>na dnes</strong>, <strong>na 30 dní</strong> nebo <strong>dokud to nevypnu</strong>). Pravidlo můžete zrušit v <strong>Připojených účtech</strong>. Nikdy se nepoužije na plán ani na automatizaci.",
+      "U e-mailů z vašeho vlastního Gmailu uloží pravidlo volba <strong>Schválit a už se neptat</strong> nebo <strong>Před odesláním e-mailu se už neptat</strong> (<strong>pro dnešek</strong>, <strong>na 30 dní</strong> nebo <strong>do vypnutí</strong>). Pravidlo můžete zrušit v části <strong>Připojené účty</strong>. Nikdy se nepoužije na plán ani na automatizaci.",
       "Samostatný seznam schválení neexistuje. Vždy jsou v konverzaci, ze které vzešla.",
       "Na kartu ke schválení nebo oprávnění odpovídejte ovládacími prvky přímo na ní, na iPhonu stejně jako na webu. Pokud vás karta žádá o přihlášení k poskytovateli, udělejte to z karty."
     ],
@@ -189,7 +244,7 @@
       "Když web nebo služba potřebuje heslo nebo kód, agent zveřejní kartu pro bezpečné zadání. Co napíšete, jde přímo tam, kde je to potřeba; agent to nevidí a v konverzaci se to nikdy neobjeví.",
       "Když agent nemůže něco otevřít, protože k tomu potřebuje účet, například odkaz na soubor v soukromém repozitáři, nabídne připojení v kartě. Vyberte aplikaci a přihlaste se přímo v kartě; použít ji můžete jen vy. Pokud vaše žádost toto připojení potřebuje, agent pokračuje, jakmile začne fungovat.",
       "Karta navrhuje aplikace vytvořené nebo zkontrolované Nessie, vlastní aplikace vaší organizace a aplikace, které už máte připojené. Aplikaci, kterou Nessie nezkontrolovala, navrhne jen tehdy, když ji vydává přímo tvůrce dané služby, a agent vám řekne, že ji Nessie nezkontrolovala.",
-      "Gmail, Google Calendar, Google Meet a Outlook Mail najdete také v <strong>Aplikacích</strong> a agent je může nabídnout v této kartě. <strong>Připojit</strong> otevře v Nessie stránku Google Workspace nebo Microsoft 365, kde se přihlásíte. Po připojení účtu vás aplikace Nessie vrátí do konverzace, ze které jste začali. Agent mezitím nečeká: řekněte mu, až bude účet připojený, a bude pokračovat."
+      "Gmail, Google Calendar, Google Meet a Outlook Mail najdete také v části <strong>Aplikace</strong> a agent je může nabídnout v této kartě. <strong>Připojit</strong> otevře v Nessie stránku Google Workspace nebo Microsoft 365, kde se přihlásíte. Po připojení účtu vás aplikace Nessie vrátí do konverzace, ze které jste začali. Agent mezitím nečeká: řekněte mu, až bude účet připojený, a bude pokračovat."
     ]
   },
   "sendFiles": {
@@ -197,7 +252,7 @@
     "steps": [
       "V poli zprávy zvolte <strong>Připojit soubory</strong> nebo soubory přetáhněte do konverzace. Napište, co s nimi má agent udělat, a zprávu odešlete. Před odesláním soubor odeberete volbou <strong>Odebrat</strong> vedle něj.",
       "Chcete-li otevřít soubor, který vám někdo poslal, vyberte jeho název ve zprávě. Pomocí <strong>Stáhnout</strong> si ponecháte kopii nebo zvolte <strong>Uložit do Dokumentů</strong> a vyberte složku, do které můžete zapisovat. Náhled zavřete a vraťte se ke zprávě.",
-      "Pokud Nessie nemohla potvrdit doručení, zvolte u původního pokusu <strong>Zkusit odeslat tuto zprávu znovu</strong>. Ověří se stejné odeslání a přílohy zůstanou pohromadě."
+      "Pokud Nessie nemohla potvrdit doručení, zvolte u původního pokusu <strong>Zkusit odeslání této zprávy znovu</strong>. Ověří se stejné odeslání a přílohy zůstanou pohromadě."
     ]
   },
   "files": {
@@ -206,7 +261,7 @@
     "steps": [
       "Otevřete konverzaci a zvolte <strong>Soubory</strong> v řadě karet nad zprávami.",
       "Soubory jsou zobrazeny jako dlaždice, od nejnovějšího. Obrázek se zobrazí sám; ostatní soubory ukazují ikonu svého typu. Název souboru je pod každou dlaždicí a úplný název se zobrazí, když na něj ukážete.",
-      "Stiskněte dlaždici a soubor se otevře. Odtud můžete <strong>Stáhnout</strong> nebo <strong>Uložit do Docs</strong>.",
+      "Stiskněte dlaždici a soubor se otevře. Odtud můžete <strong>Stáhnout</strong> nebo <strong>Uložit do Dokumentů</strong>.",
       "Když konverzace obsahuje více souborů, než se vejde na jednu stránku, <strong>Další</strong> a <strong>Předchozí</strong> pod dlaždicemi přepínají stránky."
     ],
     "notes": [
@@ -240,7 +295,7 @@
       "Vaše konverzace s Osobním asistentem nebo s vestavěným agentem je soukromá, jen vaše, a agent v ní pracuje s vašimi oprávněními.",
       "Agenti odpovídají v délce, jakou by měl kolega. Požádejte o více podrobností a dostanete je.",
       "Pokud konverzaci nelze zahájit, vaše zpráva zůstane v poli a důvod se zobrazí nad ní, takže nic z toho, co jste napsali, se neztratí.",
-      "Jakmile máte konverzaci s agentem, jeho úvodní stránka v pravém dolním rohu zobrazuje <strong>Začít nejnovější konverzací</strong>. Je-li to zapnuto, výběr agenta v nabídce otevře vaši nejnovější konverzaci místo úvodní stránky. Chcete-li se vrátit na úvodní stránku, vyberte agenta znovu zevnitř konverzace, kde to můžete vypnout.",
+      "Jakmile máte konverzaci s agentem, jeho úvodní stránka v pravém dolním rohu zobrazuje <strong>Začínat poslední konverzací</strong>. Je-li to zapnuto, výběr agenta v nabídce otevře vaši nejnovější konverzaci místo úvodní stránky. Chcete-li se vrátit na úvodní stránku, vyberte agenta znovu zevnitř konverzace, kde to můžete vypnout.",
       "Agent může naplánovat práci na později, když ho o to požádáte; viz <automations>spouštěče a automatizace</automations>.",
       "Chcete-li přečíst nebo změnit pokyny, nástroje a model agenta, stiskněte v liště názvu své konverzace s ním <strong>Otevřít stránku agenta</strong>; viz <agents>agenti</agents>.",
       "Konverzace, která běží na lokální AI, může odpovídat jen tehdy, když je lokální model dostupný. Pokud neodpovídá, zkontrolujte, zda model běží, nebo to zkuste později; viz <localModels>lokální modely</localModels>."

@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Kad agent počne raditi na vašem tiketu",
     "text": [
-      "Kad tiket dodijelite agentu ili ga pomjerite u kolonu koja pokreće rad agenta, agent vam u vašem razgovoru s njim šalje karticu <strong>Rad je započet</strong>."
+      "Kad tiket dodijelite agentu ili ga pomjerite u kolonu koja pokreće rad, kartica <strong>Rad je započet</strong> pojavljuje se u razgovoru tog projekta pod <strong>U toku</strong>: u vašim razgovorima s dijeljenim agentom ili u vlasnikovim s privatnim agentom."
     ],
     "items": [
       "Kartica prikazuje tiket, status rada i <strong>Otvori nit rada</strong>, gdje agent objavljuje svoj napredak. Tiket otvarate tako što ga odaberete.",
-      "Pitajte agenta o radu u istom razgovoru. Sjeća se da je poslao karticu.",
+      "Odgovarajte ispod kartice da biste pitali o radu ili odgovorili agentu.",
       "Privatni agent govori samo svom vlasniku.",
       "Agent posjeduje tiket dok nije završen. Dok je rad u toku, provjerava ga najmanje jednom na sat.",
       "Ako rad treba računar, a nijedan nije dostupan agentu, agent na tiketu komentariše šta nedostaje i pokušava ponovo unutar sata.",

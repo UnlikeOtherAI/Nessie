@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Wanneer een agent aan je ticket begint",
     "text": [
-      "Wanneer je een ticket aan een agent toewijst, of het in een kolom zet die het werk van de agent start, stuurt de agent je een kaartje <strong>Werk gestart</strong> in je gesprek met hem."
+      "Wanneer je een ticket aan een agent toewijst, of het in een kolom zet die zijn werk start, verschijnt er een kaartje <strong>Werk gestart</strong> in het gesprek van dat project onder <strong>Doorlopend</strong>: in je eigen gesprekken met een gedeelde agent, of in dat van de eigenaar bij een privéagent."
     ],
     "items": [
       "De kaart toont het ticket, de status van het werk en <strong>Werkthread openen</strong>, waar de agent zijn voortgang plaatst. Selecteer het ticket om het te openen.",
-      "Vraag de agent in hetzelfde gesprek naar het werk. Hij weet dat hij het kaartje heeft gestuurd.",
+      "Antwoord onder het kaartje om naar het werk te vragen of de agent te antwoorden.",
       "Een privéagent vertelt alleen zijn eigenaar.",
       "De agent is eigenaar van het ticket tot het af is. Zolang het werk loopt, controleert hij het minstens één keer per uur.",
       "Als het werk een computer nodig heeft en er geen beschikbaar is voor de agent, plaatst hij een opmerking bij het ticket over wat ontbreekt en probeert het binnen het uur opnieuw.",

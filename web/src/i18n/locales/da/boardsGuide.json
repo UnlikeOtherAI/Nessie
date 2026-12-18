@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Når en agent begynder på dit ticket",
     "text": [
-      "Når du tildeler et ticket til en agent, eller flytter det til en kolonne, der starter agentens arbejde, sender agenten dig et <strong>Arbejde startet</strong>-kort i din samtale med den."
+      "Når du tildeler et ticket til en agent, eller flytter det til en kolonne, der starter dens arbejde, vises et <strong>Arbejde startet</strong>-kort i projektets samtale under <strong>Igangværende</strong>: i dine egne samtaler med en delt agent, eller i ejerens ved en privat agent."
     ],
     "items": [
       "Kortet viser ticketet, arbejdets status og <strong>Åbn arbejdstråden</strong>, hvor agenten skriver sine fremskridt. Vælg ticketet for at åbne det.",
-      "Spørg agenten om arbejdet i samme samtale. Den husker, at den har sendt kortet.",
+      "Svar under kortet for at spørge om arbejdet eller svare agenten.",
       "En privat agent fortæller kun sin ejer.",
       "Agenten ejer ticketet, indtil det er færdigt. Mens arbejdet kører, kigger den på det mindst én gang i timen.",
       "Hvis arbejdet kræver en computer, og ingen er tilgængelig for agenten, skriver den en kommentar på ticketet om, hvad der mangler, og prøver igen inden for timen.",

@@ -7,6 +7,7 @@
       "Aģenta lapa → <strong>Trigeri</strong>: viss, kas pamodina šo aģentu; vienreizējie grafiki, kas jau ir izpildīti, uzskaitīti zem <strong>Pabeigts</strong>. <strong>Pajautāt … jauns grafiks</strong> atver jūsu sarunu ar aģentu, kurš pats var iestatīt grafiku; <strong>Pievienot trigeri pašam</strong> atver veidlapu jebkura veida trigerim.",
       "<strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Grafiki un trigeri</strong> — trigeri, kuriem varat piekļūt, ar filtriem pēc aģenta, projekta, veida un statusa.",
       "Jūsu <strong>Personīgā asistenta</strong> saruna → <strong>Trigeri</strong>: trigeri, ko esat iestatījis savam asistentam. Tos redz tikai jūs.",
+      "Kad sarunā esat tikai jūs un aģents, atveriet jebkuru sarunu, izņemot tā galveno sarunu, un izvēlieties <strong>Trigeri</strong>, lai redzētu tur rakstošos trigerus. Viss pārējais, kas tur raksta, ir sadaļā <strong>Šeit raksta arī</strong>.",
       "Kanālā atveriet <strong>Details</strong> → <strong>Automations</strong>, lai redzētu, kas šim kanālam ir iestatīts.",
       "Projektu dēļa kolonnu iestatījumos, dokumentu mapē un pastkastes e-pasta iestatījumos tiek piedāvāti trigeri, kas tur pieder: uzdevuma izmaiņas, dokumenta izmaiņas un saņemts e-pasts."
     ]
@@ -25,7 +26,7 @@
       "<strong>Intervāls</strong> — ik pēc noteikta minūšu skaita, sākot no jūsu izvēlētās pirmās izpildes, pēc izvēles līdz laikam <strong>Apturēt pēc</strong>.",
       "<strong>Notikums</strong> — kad Nessie notiek kaut kas, piemēram, uzdevums maina statusu, darbplūsma beidzas, jaunas komentārs komandas Facebook lapā vai Instagram kontā vai saņēmēji atver jaunumu vēstuli.",
       "<strong>Webhook</strong> — kad cits pakalpojums izsauc Nessie, izmantojot šī trigera paša atslēgu. Izvēlieties neuzticamu ievadi, lai kārtotu datus, nepalaižot aģentu. Aizdomīga ievade gaida pārbaudi. Saglabājot kategoriju un atsauci DeepCRM, var tikt palaista jūsu iestatītā automatizācija.",
-      "<strong>Uzdevuma izmaiņa</strong> — kad persona piešķir uzdevumu aģentam vai pārvieto to kolonnā darba sākšanai. Katram uzdevumam ir sava darba pavediens, un aģents šai personai sarunā ar to nosūta kartīti <strong>Darbs sākts</strong>.",
+      "<strong>Uzdevuma izmaiņa</strong> — kad persona piešķir uzdevumu aģentam vai pārvieto to kolonnā darba sākšanai. Katram uzdevumam ir savs darba pavediens. Tā kartīte <strong>Darbs sākts</strong> un jaunumi nonāk projekta sarunā: īpašnieka, ja aģents ir privāts, vai personas, kas darbu sāka, ja aģents ir koplietots.",
       "<strong>Dokumenta izmaiņa</strong> — pēc tam, kad persona saglabā projekta dokumentu, ko aģents vēro. Aģents pārskata izmaiņu pavedienā.",
       "<strong>Saņemts e-pasts</strong> — kad pastkastē ienāk pasts: <strong>Pārskatīt e-pastu</strong>, <strong>Sagatavot atbildi</strong> vai <strong>Atbildēt automātiski</strong>.",
       "<strong>Manuāls</strong> — tikai tad, kad kāds nospiež <strong>Palaist tagad</strong>."
@@ -53,6 +54,7 @@
       "Sadaļā <strong>Grafika režīms</strong> izvēlieties <strong>Vienreiz</strong> un laiku sadaļā <strong>Palaist</strong>, vai <strong>Cron</strong> atkārtotam grafikam.",
       "Atkārtotam grafikam izvēlieties kādu no sadaļas <strong>Atkārtot</strong> variantiem — <strong>Ik stundu</strong>, <strong>Ik dienu 9:00</strong>, <strong>Darbdienās 9:00</strong>, <strong>Ik nedēļu pirmdienās 9:00</strong> vai <strong>Ik mēnesi 1. datumā 9:00</strong> — un pārbaudiet <strong>Laika joslu</strong>. <strong>Papildu</strong> ļauj ievadīt jebkuru citu laiku. Rindā zem izvēlēm redzams, kad tas tiks palaists.",
       "Pārbaudei, kas parasti neko neatrod, ieslēdziet <strong>Apkopot klusās izpildes vienā statusa ziņojumā</strong>: izpilde bez jauna satura rediģē tā pēdējo ziņu, nevis pievieno jaunu.",
+      "Ja grafiks atkārtojas un esat izvēlējies savu sarunu ar aģentu, kurā esat tikai jūs, tas tur saņem savu sarunu, un veidlapā rakstīts <strong>Tā jaunumi parādīsies savā sarunā.</strong> Ja veidlapu atver no cilnes <strong>Trigeri</strong> sarunā, kas nav aģenta galvenā saruna, tā piedāvā arī <strong>Tā vietā publicēt šajā sarunā</strong>.",
       "Nospiediet <strong>Izveidot trigeri</strong>."
     ],
     "instructions": "Ik reizi, kad tas pamostas, aģents strādā pēc saviem norādījumiem. Tajos pateikt, ko plānotai izpildei jādara, vai pajautājiet aģentam sarunā, un tas saglabās uzdevumu kopā ar grafiku. Atveriet savu privāto nedēļas grafiku un ieslēdziet kalendāra notikumu skaitīšanu, lai publicētu to personīgā kalendāra notikumu skaitu, kuri sākušies iepriekšējās 168 stundās. Izslēdzot šo iespēju, jaunas ziņas vairs netiek publicētas. Iepriekšējie skaitļi paliek izvēlētajā kanālā. Izvēlieties aizsargātu kanālu. Ja Nessie pilnībā izlaiž nedēļas uzskaiti un pienāk nākamais ieplānotais laiks, izlaistās nedēļas skaits vairs netiek publicēts. Nessie katras nedēļas skaitu publicē tikai vienu reizi. Ja aģents darbojas noteiktos laikos, Nessie pilnībā izlaistu izpildi vairs neveic, kad pienāk nākamais ieplānotais laiks. Rindā esošais darbs var tikt izpildīts, ja piekļuve joprojām ir atļauta. Ja nedēļas uzskaiti izslēdzat laikā, kad Nessie to gatavo, Nessie šo rezultātu nepublicē, ja izmaiņas stājas spēkā pirms publicēšanas. Lai ieslēgtu vai izslēgtu kalendāra notikumu nedēļas skaita publicēšanu, atveriet: Aģenta lapa → Trigeri.",
@@ -74,6 +76,7 @@
     "title": "Ieplānojiet no sarunas",
     "items": [
       "Pajautājiet jebkuram aģentam kaut ko izdarīt vēlāk vai atkārtoti. Laiku tas nolasa jūsu laika joslā, kas iestatīta sadaļā <strong>Jūsu iestatījumi</strong> → <strong>Profils</strong>.",
+      "Jūsu sarunā ar aģentu, kurā esat tikai jūs, atkārtots grafiks saņem savu sarunu, kas ir redzama sadaļā <strong>Notiekošie</strong>. Sakiet „raksti šeit“, lai tas paliktu tērzēšanā, kas tad arī ir sadaļā <strong>Notiekošie</strong>. Vienreizējs atgādinājums atgriežas tērzēšanā, kurā to lūdzat.",
       "Atgādinājumam vai komandas piezīmei norādiet precīzu tekstu, adresātu, laiku un laika joslu. Piemēram, lūdziet katru piektdienu plkst. 15:00 pēc Europe/London laika šeit publicēt “Lūdzu, nosūtiet savus jaunumus”. Visi koplietota kanāla dalībnieki saņems vienu un to pašu ziņu vienā laikā.",
       "Lai pārbaudītu saglabāto tekstu un nākamo nosūtīšanas laiku, jautājiet “what have you scheduled?”. Grafiki ir redzami arī aģenta aktivizētājos. Lai mainītu precīzas ziņas formulējumu, lūdziet aģentam to atcelt un saglabāt aizstājēju."
     ]
@@ -127,7 +130,8 @@
     "items": [
       "Plānota izpilde ziņo tikai par izņēmumiem. Ja nav nekā jauna, aģents var pabeigt darbu, neko neierakstot.",
       "Trigeri jūsu Personīgajā asistentā pieder tikai jums un ieraksta tikai jūsu sarunā ar to.",
-      "Iebūvētajiem aģentiem nav pašu trigeru; pajautājiet savam Personīgajam asistentam vai kādam no saviem aģentiem.",
+      "Trigera lapā laukā <strong>Mērķis</strong> ir saite uz sarunu, kurā tas raksta, ja varat to atvērt. Lai pārvietotu tā jaunumus, atveriet šo sarunu un izmantojiet <strong>Pārvietot jaunumus uz jaunu sarunu</strong> vai pasakiet to aģentam; skatiet <conversations>darbs ar aģentu</conversations>.",
+      "Bez jūsu Personīgā asistenta iebūvētajiem aģentiem nav trigeru, ko varētu pievienot paši. Dashboard Designer pēc grafika var atjaunināt informācijas paneli, ja to palūdzat šī paneļa sarunā. Visā pārējā pajautājiet savam Personīgajam asistentam vai kādam no saviem aģentiem.",
       "Darbplūsmas un paketes darbi atrodas blakus trigeriem sadaļā <strong>Admin</strong> → <strong>Automatizācija</strong>. Palaidiet darbplūsmu redaktorā, lai atjauninātu atlasītās komandas soļu rezultātu piemērus. Atveriet pakešuzdevumu komandā, kurā to izveidojāt. Darbplūsmu katalogā tiek saskaitītas instalācijas, kuras varat redzēt atlasītajā komandā.",
       "Kad darbplūsma sasniedz bloķētu darbību, tā gaida. Administrators var atvērt izpildes informāciju un darbību atbloķēt vai izlaist. Atceļot izpildi, gaidošās darbības netiek sāktas.",
       "Ja notikums palaiž darbplūsmu ar aģenta soli, kas jāsāk cilvēkam, izpilde neizdodas. Atveriet izpildes informāciju, lai redzētu iemeslu. Sāciet jaunu izpildi manuāli ar savām atļaujām.",

@@ -7,6 +7,7 @@
       "Faqja e një agjenti → <strong>Aktivizuesit</strong>: gjithçka që zgjon këtë agjent, me orarët një herë që kanë ekzekutuar tashmë të listuar nën <strong>E kryer</strong>. <strong>Pyet … për një orar të ri</strong> hap bisedën tuaj me agjentin, i cili mund të vendosë vetë një orar; <strong>Shto vetë një aktivizues</strong> hap formularin për çdo lloj aktivizuesi.",
       "<strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Orarët dhe aktivizuesit</strong> — aktivizuesit ku keni qasje, me filtra sipas agjentit, projektit, llojit dhe gjendjes.",
       "Biseda juaj me <strong>Asistentin personal</strong> → <strong>Aktivizuesit</strong>: aktivizuesit që keni vendosur për asistentin tuaj. Vetëm ju i shihni.",
+      "Kur në të jeni vetëm ti dhe një agjent, hap çdo bisedë që nuk është biseda kryesore e tij dhe zgjidh <strong>Aktivizuesit</strong> për të parë aktivizuesit që publikojnë aty. Çdo gjë tjetër që publikon aty renditet nën <strong>Publikon edhe këtu</strong>.",
       "Në një kanal, hapni <strong>Detajet</strong> → <strong>Automatizimet</strong> për të parë çfarë është konfiguruar për atë kanal.",
       "Cilësimet e kolonave të një tabele projekti, një dosje dokumentesh dhe cilësimet e emailit të një kutie postare ofrojnë aktivizuesit që u përkasin: ndryshim biletë, ndryshim dokumenti dhe email i marrë."
     ]
@@ -25,7 +26,7 @@
       "<strong>Interval</strong> — çdo sa minuta, nga një ekzekutim i parë që zgjidhni, me një kufi opsional të <strong>Ndalo pas</strong>.",
       "<strong>Ngjarje</strong> — kur ndodh diçka në Nessie, si ndryshimi i gjendjes së një detyre, përfundimi i një rrjedhe pune, një koment i ri në faqen Facebook ose llogarinë Instagram të ekipit, ose kur marrësit hapin një buletin.",
       "<strong>Webhook</strong> — kur një shërbim tjetër e thërret Nessie me çelësin e vet të aktivizuesit. Zgjidhni hyrjen e pabesuar për të renditur të dhënat pa nisur agjentin. Hyrjet e dyshimta presin shqyrtim. Ruajtja e kategorisë dhe referencës në DeepCRM mund të nisë automatizimet tuaja.",
-      "<strong>Ndryshim biletë</strong> — kur një person i cakton një biletë agjentit ose e zhvendos në një kolonë fillimi pune. Çdo biletë merr fijen e vet të punës, dhe agjenti i dërgon atij personi një kartë <strong>Puna filloi</strong> në bisedën e tyre me të.",
+      "<strong>Ndryshim biletë</strong> — kur një person i cakton një biletë agjentit ose e zhvendos në një kolonë fillimi pune. Çdo biletë merr fijen e vet të punës. Karta <strong>Puna filloi</strong> dhe lajmet e saj shkojnë në një bisedë për projektin: te pronari, për një agjent privat, ose te personi që nisi punën, për një agjent të përbashkët.",
       "<strong>Ndryshim dokumenti</strong> — pasi një person ruan një dokument projekti që agjenti e ndjek. Ai e shqyrton ndryshimin në një fije.",
       "<strong>Email i marrë</strong> — kur mbërrin mail në një kutì postare: <strong>Shqyrto emailin</strong>, <strong>Përgatit një përgjigje</strong> ose <strong>Përgjigju automatikisht</strong>.",
       "<strong>Manual</strong> — vetëm kur dikush shtyp <strong>Ekzekuto tani</strong>."
@@ -53,6 +54,7 @@
       "Te <strong>Mënyra e orarit</strong>, zgjidhni <strong>Një herë</strong> dhe një orë te <strong>Ekzekuto në</strong>, ose <strong>Cron</strong> për një orar të përsëritur.",
       "Për një orar të përsëritur, zgjidhni një nga <strong>Përsëritet</strong> — <strong>Çdo orë</strong>, <strong>Çdo ditë 9:00</strong>, <strong>E hënë–E premte 9:00</strong>, <strong>Çdo të hënë 9:00</strong> ose <strong>Çdo muaj, 1 në 9:00</strong> — dhe kontrolloni <strong>Zonën kohore</strong>. <strong>Të avancuara</strong> pranon çdo kohë tjetër. Rreshti nën zgjedhjet tregon se kur ekzekutohet.",
       "Për një kontroll që zakonisht nuk gjen asgjë, aktivizoni <strong>Mblidh ekzekutimet e qeta në një mesazh statusi</strong>: një ekzekutim pa asgjë të re e përditëson mesazhin e fundit në vend që të shtojë një tjetër.",
+      "Nëse orari përsëritet dhe ke zgjedhur bisedën tënde me agjentin ku janë vetëm ti dhe ai, orari merr aty bisedën e vet, dhe formulari thotë <strong>Përditësimet e saj do të shfaqen në një bisedë të veçantë.</strong> Kur hapet nga skeda <strong>Aktivizuesit</strong> e një bisede që nuk është biseda kryesore e agjentit, formulari ofron edhe <strong>Publiko në këtë bisedë në vend të kësaj</strong>.",
       "Shtypni <strong>Krijo aktivizuesin</strong>."
     ],
     "instructions": "Çdo herë që zgjohet, agjenti punon sipas udhëzimeve të veta. Shkruani aty çfarë duhet të bëjë një ekzekutim i programuar, ose pyeteni agjentin në bisedë, që e ruan detyrën bashkë me orarin. Hapni orarin tuaj privat javor dhe aktivizoni numërimin për të publikuar numrin e ngjarjeve në kalendarin personal që filluan në 168 orët e mëparshme. Çaktivizimi ndalon publikimet e ardhshme. Numrat e mëparshëm mbeten në kanalin e zgjedhur. Zgjidhni një kanal të mbrojtur. Nëse Nessie e humbet plotësisht një numërim javor dhe vjen ora tjetër e planifikuar, e anashkalon numërimin e humbur. Nessie e publikon numrin për çdo javë vetëm një herë. Kur agjenti punon në orare fikse, Nessie e anashkalon një ekzekutim të humbur plotësisht sapo të vijë orari i radhës. Puna që është tashmë në radhë mund të kryhet nëse qasja lejohet ende. Nëse e çaktivizon numërimin javor ndërsa Nessie po e përgatit, Nessie e anashkalon atë numërim nëse ndryshimi hyn në fuqi para publikimit. Për të aktivizuar ose çaktivizuar publikimin e numrit javor të ngjarjeve në kalendar, hapni: Faqja e një agjenti → Aktivizuesit.",
@@ -74,6 +76,7 @@
     "title": "Programoni nga një bisedë",
     "items": [
       "Kërkoni çdo agjenti të bëjë diçka më vonë ose të përsëritet. Ai i lexon orët në zonën tuaj kohore, të caktuar te <strong>Cilësimet tuaja</strong> → <strong>Profili</strong>.",
+      "Në bisedën tënde me një agjent ku je vetëm ti, një orar që përsëritet merr bisedën e vet, të renditur nën <strong>Në vazhdim</strong>. Thuaj “publikoje këtu” që të mbetet në chat, i cili renditet pastaj nën <strong>Në vazhdim</strong>. Një kujtesë e njëhershme kthehet në chat-in ku e kërkove.",
       "Për një kujtesë ose shënim ekipi, jepni tekstin e saktë, destinacionin, orën dhe zonën kohore. Për shembull, kërkojini të postojë “Ju lutemi dërgoni përditësimet tuaja” këtu çdo të premte në 15:00 Europe/London. Të gjithë në një kanal të përbashkët marrin të njëjtin postim në të njëjtën kohë.",
       "Pyetni “çfarë ke planifikuar?” për të kontrolluar tekstin e ruajtur dhe dërgimin e radhës. Oraret shfaqen edhe te shkaktuesit e agjentit. Për të ndryshuar formulimin e një mesazhi të saktë, kërkojini agjentit ta anulojë dhe të ruajë zëvendësimin."
     ]
@@ -127,7 +130,8 @@
     "items": [
       "Një ekzekutim i programuar raporton vetëm kur ka diçka për të thënë. Kur nuk ka asgjë të re, agjenti mund të mbarojë pa publikuar.",
       "Aktivizuesit te Asistenti juaj personal janë vetëm të juajt dhe publikojnë vetëm në bisedën tuaj me të.",
-      "Agjentët e integruar nuk mbajnë aktivizues të tyre; pyetni Asistentin tuaj personal ose një nga agjentët tuaj.",
+      "Faqja e një aktivizuesi lidh nën <strong>Destinacioni</strong> bisedën ku publikon, kur mund ta hapësh. Për të zhvendosur përditësimet e tij, hap atë bisedë dhe përdor <strong>Zhvendos përditësimet në një bisedë të re</strong>, ose thuaja agjentit; shih <conversations>punën me një agjent</conversations>.",
+      "Përveç Asistentit tënd personal, agjentët e integruar nuk kanë aktivizues që mund të shtosh vetë. Dashboard Designer mund të përditësojë një panel sipas një orari kur ia kërkon në bisedën e atij paneli. Për gjithçka tjetër, pyet Asistentin tënd personal ose një nga agjentët e tu.",
       "Rrjedhat e punës dhe punët me grup qëndrojnë pranë aktivizuesve te <strong>Admin</strong> → <strong>Automatizimet</strong>. Ekzekutoni rrjedhën e punës në redaktues për të përditësuar shembujt e rezultateve të hapave për ekipin e zgjedhur. Hapeni detyrën në grup në ekipin ku e krijuat. Katalogu i rrjedhave të punës numëron instalimet që mund të shihni në ekipin e zgjedhur.",
       "Kur rrjedha e punës arrin te një hap i bllokuar, ajo pret. Një administrator mund të hapë ekzekutimin dhe ta zhbllokojë ose ta kapërcejë atë hap. Nëse ekzekutimi anulohet, hapat në pritje nuk nisin.",
       "Nëse një ngjarje nis një rrjedhë pune me një hap agjenti që duhet ta nisë një person, ekzekutimi dështon. Hapeni ekzekutimin për të parë arsyen. Nisni manualisht një ekzekutim të ri me lejet tuaja.",

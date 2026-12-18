@@ -17,6 +17,7 @@
       "Puudutage mobiilirakenduse alumisel navigeerimisribal valikut <strong>Rohkem</strong>. Plussnupp on menüü avamise ajal peidetud.",
       "<strong>Isiklik assistent</strong> vasakus menüüs on sinu enda assistendi vestlus. Palu assistendil otsida inimest meeskonna praeguste liikmete nimekirjast.",
       "Iga agent, kellega räägid, on menüüs oma nime all oma vestluste loendis. <strong>Uus vestlus</strong> alustab järgmist.",
+      "Sinu enda agendiga peetud vestluste loendis on <strong>Käimasolevad</strong> jaotise <strong>Tšatid</strong> kohal. Seal on vestlused, kuhu rutiinid ja piletitöö postitavad.",
       "Agendi lehel <strong>Ava vestlus</strong>.",
       "Kanalis kirjuta <strong>@</strong> ja agendi nimi.",
       "Agendile helistamiseks ava valitud meeskonnas temaga vestlus ja vajuta helistamisnuppu. Kõne transkriptsiooni salvestamiseks peab sul olema õigus sellesse vestlusse kirjutada.",
@@ -96,13 +97,67 @@
       "See, mida agent seal kirjutab, on sinu oma, kuni sa seda ei jaga. Sinu vestlusest tehtud mustandit või aruannet saad lugeda sina, mitte ülejäänud meeskond.",
       "Seal kirjutatud e-kiri saadetakse alles siis, kui inimene selle kinnitab.",
       "Sealt ta meeskonna brauserit ei kasuta.",
-      "Ajakava, mille ta seal teeb, annab tagasi sellesse vestlusse aru.",
+      "Ühekordne meeldetuletus, mille ta seal seab, tuleb tagasi sellesse vestlusse. Korduv ajakava saab oma vestluse jaotisesse <strong>Käimasolevad</strong>.",
       "Privaatses kanalis või grupivestluses töötab agent samamoodi igaühe jaoks, kes teda palub: ta kasutab seda, mida see inimene lugeda saab, ka seda, mida teised sinna kirjutasid. Erand on uuring: see algab ainult sellest, mida palunud inimene ise kirjutas."
     ]
   },
   "handoffs": {
     "title": "Jätka spetsialistiga",
     "text": "Kui agent üle annab päringu, otsi spetsialisti nime ja <strong>Jätka seal</strong> tema vastuse all. Ava see link, et jätkata oma vestlus spetsialistiga. Saata seal edasist üksikasju, mida spetsialist vajab."
+  },
+  "ongoing": {
+    "title": "Uuendused, mis tulevad ikka ja jälle",
+    "intro": "Kui vestluses oleme ainult sina ja agent, saab kõik, mis ise ikka ja jälle teada annab, jaotises <strong>Käimasolevad</strong> oma vestluse. Selle uuendused püsivad koos ja sinu tšatid jäävad vabaks sellele, mida sa küsid.",
+    "items": [
+      "Rutiin saab oma vestluse seadistamisel: korduv ajakava, intervall, sündmus, veebihaak või e-posti päästik, mis postitab sulle. Iga uuendus, mille see postitab, läheb sinna.",
+      "Mõned rutiinid töötavad nagu varem: veebihaak, mis on seatud valikule <strong>Ebausaldusväärne sisend</strong>, sündmus, mis avab iga kommentaari, pileti või muu teema jaoks eraldi lõime, ja ajakava, mis postitab ainult siis, kui tema vestluses on midagi uut.",
+      "Vestlus ilmub jaotisesse <strong>Käimasolevad</strong> kohe, kui rutiin esimest korda midagi ütleb. Käivitus, mis midagi ei postita, ei lisa seda ega tõsta seda ülespoole.",
+      "<strong>Käimasolevad</strong> näitab viit viimati aktiivset vestlust, igaüks märgiga selle kohta, mis sinna postitab, ning hoiab nähtaval selle, mille oled avanud. <strong>Näita rohkem</strong> näitab vanemaid.",
+      "Kui seadistad rutiini ise, kannab vestlus selle nime. Muidu, ka e-posti päästikute puhul, on see nimetatud uuenduste liigi järgi, näiteks <strong>Ajastatud uuendused</strong>. Saad selle ümber nimetada.",
+      "Ütle „postita see siia“, et rutiin jääks tšatti, kus seda palud. Siis on see tšatt loendis <strong>Käimasolevad</strong>. Ühekordne meeldetuletus tuleb tagasi tšatti, kus seda palud.",
+      "Töövood, jälgitavad CRM-kirjed ja uudiskirja tellijate teated toimivad samamoodi: üks vestlus iga töövoo kohta, üks kõigi jälgitavate kirjete jaoks ja üks uudiskirja tellijate jaoks.",
+      "Ava agendiga mis tahes vestlus peale tema põhivestluse ja vali <strong>Päästikud</strong>, et näha, mis sinna postitab. Oma isiklikus assistendis saad oma päästikuid muuta. Teiste agentide puhul, kui sa pole omanik ega administraator, saad ise seadistatud päästikuid lugeda, kuid mitte muuta. Kõik muu, mis sinna postitab, on loendis <strong>Siia postitab ka</strong>, ainult liigi järgi, kui sul pole õigust seda lugeda.",
+      "Telefonirakendustes on need vestlused loendis koos sinu tšatidega, uusimad ees, ja vahekaart <strong>Päästikud</strong> on mõeldud ainult omanikele ja administraatoritele."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Uuenduste teisaldamine teise vestlusesse",
+    "steps": [
+      "Ava vestlus, kuhu uuendused saabuvad.",
+      "Vali vestluse päise menüüst <strong>Teisalda uuendused uude vestlusesse</strong>. See teisaldab kõik, mis sellesse vestlusesse postitab. Sama toiming on vahekaardil <strong>Päästikud</strong> selle loendi kõrval, mis sinna postitab.",
+      "Nessie avab uue vestluse. See algab märkusega, mis viitab vanale, ja järgmine uuendus saabub sinna."
+    ],
+    "notes": [
+      "Kui tahad teisaldada ainult ühe rutiini või viia uuendused mõnda teise vestlusse, mis sul agendiga juba on, ütle seda agendile, näiteks „vii esmaspäevane aruanne uude tšatti“. Uuendusi ei saa teisaldada agendi põhivestlusesse ega pileti-, dokumendi-, e-kirja- või SMS-lõime.",
+      "Menüütoimingut pakutakse vestlustes jaotises <strong>Käimasolevad</strong>.",
+      "Vana vestlus jätab oma ajaloo alles. Juba alanud töö lõpeb seal, kus see algas.",
+      "Ajakava, mis postitab ainult siis, kui tema enda vestluses on midagi uut, jääb paigale ja Nessie ütleb seda.",
+      "Ainult sina saad uuendusi oma vestluses agendiga teisaldada ja sa ei pea olema administraator. MCP kaudu ühendatud programm, mis postitab sinu nimel, ei saa neid teisaldada."
+    ]
+  },
+  "ticketWork": {
+    "title": "Piletitöö",
+    "intro": "Kui agent töötab piletitega, saad iga projekti kohta ühe vestluse jaotises <strong>Käimasolevad</strong>. Iga kord, kui agent alustab tööd piletiga, ilmub sinna kaart <strong>Töö on alanud</strong> ning selle töö uudised tulevad vastustena kaardi alla.",
+    "items": [
+      "Kaart läheb privaatse agendi puhul omanikule ja jagatud agendi puhul inimesele, kes töö alustas, kui ta saab projekti avada. Töö, mille jagatud agent ise ette võtab, kaarti ei saa: see jääb projekti kanalisse ja piletile.",
+      "Kaardi all annab agent teada, kui ta on piletil küsimuse esitanud, kui töö on kinni, kuni inimene seda vaatab, ja kui töö lõpeb või peatub. Sammud jäävad pileti töölõime.",
+      "Vastamiseks kirjuta kaardi alla üks sõnum. Kui see on mõeldud pileti tööle, edastab agent selle sõna-sõnalt pileti töölõimele, kus seda lugevad inimesed, kes selle lõime avada saavad. Manuseid ei kanta üle: lisa failid piletile.",
+      "Sul on vaja õigust pileti tahvlit muuta. Kui kirjutasid mitu sõnumit, küsib agent, millise edastada. Kui töö on lõppenud või agent ei saa sinu vastust edastada, kirjuta see piletile. MCP kaudu ühendatud programm, mis postitab sinu nimel, ei saa vastust edastada.",
+      "Et pileti uudised su vestlusesse enam ei tuleks, kustuta selle kaart veebirakenduses. Töö ise jätkub.",
+      "Kui pilet liigub projekti, mida sa avada ei saa, selle pealkirja enam ei näidata. Postitatakse ainult töö lõpp, kui teise projekti liikunud pilet.",
+      "Projekti vestlusel on vahekaart <strong>Piletid</strong> agendi tööga selles projektis. See on veebirakenduses; telefonirakendustes seda veel pole.",
+      "Pärast projekti uuenduste teisaldamist saab juba käimasolev töö oma järgmise uudisega uue kaardi uues vestluses."
+    ]
+  },
+  "unchanged": {
+    "title": "Mis jääb samaks",
+    "items": [
+      "Nii korraldatakse ainult agendiga peetud vestlusi, kus on üks inimene. Kanalid ja grupivestlused toimivad nagu varem.",
+      "Juba postitatud sõnumid jäävad oma kohale.",
+      "Rutiin, mis juba postitab mõnda sinu tšatti, postitab sinna edasi, kuni sa selle teisaldad. See tšatt on nüüd loendis <strong>Käimasolevad</strong>.",
+      "Korduv rutiin, mis varem postitas agendi põhivestlusesse, postitab nüüd oma vestlusesse jaotises <strong>Käimasolevad</strong>. See, mis on juba postitatud, jääb sinna, kus oli.",
+      "Pilet, millel on juba kaart <strong>Töö on alanud</strong>, postitab uudiseid edasi selle kaardi alla."
+    ]
   },
   "watch": {
     "title": "Jälgi, kuidas ta töötab",

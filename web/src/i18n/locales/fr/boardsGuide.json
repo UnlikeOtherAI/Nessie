@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Lorsqu’un agent démarre sur votre ticket",
     "text": [
-      "Lorsque vous assignez un ticket à un agent, ou que vous le déplacez dans une colonne qui lance le travail de l’agent, celui-ci vous envoie une carte <strong>Travail démarré</strong> dans votre conversation avec lui."
+      "Lorsque vous assignez un ticket à un agent, ou que vous le déplacez dans une colonne qui lance son travail, une carte <strong>Travail démarré</strong> apparaît dans la conversation de ce projet sous <strong>En cours</strong> : dans vos propres conversations avec un agent partagé, ou dans celles du propriétaire avec un agent privé."
     ],
     "items": [
       "La carte affiche le ticket, l’état du travail et <strong>Ouvrir le fil de travail</strong>, où l’agent publie sa progression. Sélectionnez le ticket pour l’ouvrir.",
-      "Interrogez l’agent sur le travail dans la même conversation. Il se souvient d’avoir envoyé la carte.",
+      "Répondez sous la carte pour poser une question sur le travail ou pour répondre à l’agent.",
       "Un agent privé n’informe que son propriétaire.",
       "L’agent reste responsable du ticket jusqu’à ce qu’il soit terminé. Tant que le travail est en cours, il le vérifie au moins une fois par heure.",
       "Si le travail nécessite un ordinateur et qu’aucun n’est disponible pour l’agent, il commente le ticket pour indiquer ce qui manque et réessaie dans l’heure.",

@@ -7,6 +7,7 @@
       "Pàgina d’un agent → <strong>Disparadors</strong>: tot el que desperta aquest agent, amb les programacions d’una sola vegada que ja s’han executat enumerades a <strong>Fet</strong>. <strong>Demana … una programació nova</strong> obre la conversa amb l’agent, que pot configurar una programació ell mateix; <strong>Afegeix un disparador tu mateix</strong> obre el formulari per a qualsevol tipus de disparador.",
       "<strong>Admin</strong> → <strong>Automatitzacions</strong> → <strong>Programacions i disparadors</strong> — els disparadors als quals tens accés, amb filtres per agent, projecte, tipus i estat.",
       "La conversa amb el teu <strong>Assistent personal</strong> → <strong>Disparadors</strong>: els disparadors que has configurat per al teu assistent. Només els veus tu.",
+      "Quan només hi sou tu i un agent, obre qualsevol conversa que no sigui la seva conversa principal i tria <strong>Disparadors</strong> per veure els disparadors que hi publiquen. Tota la resta que hi publica apareix a <strong>També publica aquí</strong>.",
       "En un canal, obre <strong>Detalls</strong> → <strong>Automatitzacions</strong> per veure què està configurat per a aquest canal.",
       "La configuració de columnes d'un tauler de projecte, una carpeta de documents i la configuració de correu d'una bústia ofereixen els disparadors que hi pertoquen: canvi de tasca, canvi de document i correu rebut."
     ]
@@ -25,7 +26,7 @@
       "<strong>Interval</strong> — cada tants minuts, a partir d'una primera execució que triïs, opcionalment fins a una hora de <strong>Atura després de</strong>.",
       "<strong>Esdeveniment</strong> — quan passa alguna cosa a Nessie, com ara un canvi d'estat d'una tasca, la finalització d'un flux de treball, un comentari nou a la pàgina de Facebook o al compte d'Instagram de l'equip, o quan els destinataris obren un butlletí.",
       "<strong>Webhook</strong> — quan un altre servei crida Nessie amb la clau pròpia d'aquest disparador. Trieu l’entrada no fiable per classificar dades sense iniciar l’agent. Les entrades sospitoses queden pendents de revisió. Podeu desar la categoria i la referència a DeepCRM i activar les vostres automatitzacions.",
-      "<strong>Canvi de tasca</strong> — quan una persona assigna un tiquet a l’agent o el mou a una columna d’inici de feina. Cada tiquet té el seu propi fil de feina, i l’agent envia a aquesta persona una targeta <strong>Feina iniciada</strong> a la seva conversa amb ell.",
+      "<strong>Canvi de tiquet</strong> — quan una persona assigna un tiquet a l’agent o el mou a una columna d’inici de feina. Cada tiquet té el seu propi fil de feina. La targeta <strong>Feina iniciada</strong> i les novetats van a una conversa del projecte: la del propietari, si l’agent és privat, o la de la persona que va iniciar la feina, si és compartit.",
       "<strong>Canvi de document</strong> — després que una persona desi un document del projecte que l'agent vigila. Revisa el canvi en un fil.",
       "<strong>Correu rebut</strong> — quan arriba correu a una bústia: <strong>Revisa el correu</strong>, <strong>Prepara una resposta</strong> o <strong>Respon automàticament</strong>.",
       "<strong>Manual</strong> — només quan algú prem <strong>Executa ara</strong>."
@@ -53,6 +54,7 @@
       "A <strong>Mode de programació</strong>, tria <strong>Una sola vegada</strong> i una hora a <strong>Executa a</strong>, o bé <strong>Cron</strong> per a una programació repetitiva.",
       "Per a una programació repetitiva, tria una opció a <strong>Es repeteix</strong> —<strong>Cada hora</strong>, <strong>Cada dia 9:00</strong>, <strong>Dies laborables 9:00</strong>, <strong>Setmanal dl 9:00</strong> o <strong>Mensual el dia 1 a les 9:00</strong>— i comprova la <strong>Zona horària</strong>. <strong>Avançat</strong> permet qualsevol altra temporització. La línia sota les opcions indica quan s'executa.",
       "Per a una comprovació que normalment no troba res, activa <strong>Agrupa les execucions sense novetats en un sol missatge d'estat</strong>: una execució sense res de nou edita el darrer missatge en lloc d'afegir-ne un altre.",
+      "Si la programació es repeteix i has triat la teva conversa amb l’agent on només hi ets tu, rep una conversa pròpia allà, i el formulari diu <strong>Les seves actualitzacions apareixeran en una conversa pròpia.</strong> Obert des de la pestanya <strong>Disparadors</strong> d’una conversa que no és la principal de l’agent, el formulari també ofereix <strong>Publica en aquesta conversa en lloc d’això</strong>.",
       "Prem <strong>Crea el disparador</strong>."
     ],
     "instructions": "Cada vegada que es desperta, l'agent treballa segons les seves pròpies instruccions. Explica-hi què ha de fer una execució programada, o demana-ho a l'agent en una conversa, que desa la tasca juntament amb la programació. Obriu la programació setmanal privada i activeu el recompte del calendari per publicar quants esdeveniments del calendari personal han començat durant les 168 hores anteriors. Desactivar-lo atura les publicacions futures. Els recomptes anteriors es mantenen al canal seleccionat. Trieu un canal protegit. Si Nessie es perd del tot un recompte setmanal i arriba la següent hora programada, omet el recompte que s’ha perdut. Nessie només publica el recompte de cada setmana una vegada. Quan un agent s’executa a hores fixes, Nessie omet una execució perduda del tot tan bon punt arriba l’hora de la següent. Les tasques que ja són a la cua es poden executar si encara tenen accés. Si desactives el recompte setmanal mentre Nessie el prepara, Nessie l’omet si el canvi s’aplica abans de publicar-lo. Per activar o desactivar la publicació del recompte setmanal del calendari, aneu a: Pàgina d’un agent → Disparadors.",
@@ -66,7 +68,7 @@
       "<strong>Privat</strong> — només tu veus el disparador i només tu el pots canviar. S'executa en nom teu, de manera que l'agent pot fer servir els fitxers i els comptes connectats als quals tu tens accés.",
       "<strong>Per a tot l'equip</strong> — s'executa amb l'accés propi de l'agent a l'equip, mai amb els teus fitxers personals. Això també s’aplica quan prems <strong>Executa</strong>.",
       "Els propietaris i administradors de l’organització veuen a les llistes els disparadors d’equip als quals tenen accés i els seus privats. Ningú més veu un disparador privat, ni tan sols un propietari o administrador de l'organització.",
-      "Els disparadors de l'Assistent personal sempre són privats. Els disparadors de <strong>Canvi de tasca</strong> i de <strong>Canvi de document</strong> sempre són per a tot l'equip.",
+      "Els disparadors de l'Assistent personal sempre són privats. Els disparadors de <strong>Canvi de tiquet</strong> i de <strong>Canvi de document</strong> sempre són per a tot l'equip.",
       "Quan fas privat un webhook genèric, la clau d’API anterior deixa de funcionar. Per a peticions sense signar, configura la clau nova a la integració que ha d’enviar les peticions. Per a peticions signades, introdueix un secret de signatura diferent en desar i configura’l a la integració."
     ]
   },
@@ -74,6 +76,7 @@
     "title": "Programa des d'una conversa",
     "items": [
       "Demana a qualsevol agent que faci alguna cosa més tard o de forma repetida. Llegeix les hores en la teva zona horària, definida a <strong>La teva configuració</strong> → <strong>Perfil</strong>.",
+      "A la teva conversa amb un agent on només hi ets tu, una programació que es repeteix rep una conversa pròpia, a <strong>En curs</strong>. Digues «publica-ho aquí» perquè es quedi al xat, que apareix aleshores a <strong>En curs</strong>. Un recordatori únic torna al xat on el vas demanar.",
       "Per a un recordatori o una nota per a l’equip, indica el text exacte, la destinació, l’hora i la zona horària. Per exemple, demana-li que publiqui «Envieu les vostres actualitzacions» aquí cada divendres a les 15:00 Europe/London. Tothom en un canal compartit rep la mateixa publicació a la mateixa hora.",
       "Pregunta «què has programat?» per comprovar el text desat i la propera entrega. Les programacions també apareixen als disparadors de l’agent. Per canviar el text d’un missatge exacte, demana a l’agent que el cancel·li i desa el reemplaçament."
     ]
@@ -127,7 +130,8 @@
     "items": [
       "Una execució programada informa només quan hi ha alguna excepció. Quan no hi ha res de nou, l'agent pot acabar sense publicar res.",
       "Els disparadors del teu Assistent personal són només teus i publiquen només a la teva conversa amb ell.",
-      "Els agents integrats no tenen disparadors propis; demana-los-ho al teu Assistent personal o a un dels teus agents.",
+      "La pàgina d’un disparador enllaça a <strong>Destinació</strong> la conversa on publica, quan la pots obrir. Per moure’n les actualitzacions, obre aquesta conversa i fes servir <strong>Mou les actualitzacions a una conversa nova</strong>, o digues-ho a l’agent; consulta <conversations>treballar amb un agent</conversations>.",
+      "A part del teu Assistent personal, els agents integrats no tenen disparadors que puguis afegir tu mateix. Dashboard Designer pot actualitzar un tauler amb una programació quan li ho demanes a la conversa d’aquest tauler. Per a tota la resta, demana-ho al teu Assistent personal o a un dels teus agents.",
       "Els fluxos de treball i les tasques per lots viuen al costat dels disparadors a <strong>Admin</strong> → <strong>Automatitzacions</strong>. Executeu el flux de treball a l’editor per actualitzar les mostres de resultats dels passos de l’equip seleccionat. Obriu el treball per lots a l’equip on el vau crear. El catàleg de fluxos de treball compta les instal·lacions que podeu veure a l’equip seleccionat.",
       "Quan el flux de treball arriba a un pas bloquejat, s’espera. Un administrador pot obrir l’execució i desbloquejar o ometre el pas. Si es cancel·la l’execució, els passos pendents no començaran.",
       "Si un esdeveniment inicia un flux de treball amb un pas d’agent que ha d’executar una persona, l’execució falla. Obriu-la per veure’n el motiu. Inicieu una execució nova manualment amb els vostres permisos.",

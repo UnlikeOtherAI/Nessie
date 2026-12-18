@@ -7,6 +7,7 @@
       "An agent’s page → <strong>Triggers</strong>: everything that wakes this agent, with one-off schedules that have already run listed under <strong>Done</strong>. <strong>Ask … for a new schedule</strong> opens your conversation with the agent, which can set up a schedule itself; <strong>Add a trigger yourself</strong> opens the form for any kind of trigger.",
       "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong> — triggers you can access, with filters by agent, project, type and status.",
       "Your <strong>Personal Assistant</strong> conversation → <strong>Triggers</strong>: the triggers you set up for your own assistant. Only you see them.",
+      "When it is just you and an agent, open any conversation other than its main conversation and choose <strong>Triggers</strong> to see the triggers that post there. Anything else that posts there is listed under <strong>Also posts here</strong>.",
       "In a channel, open <strong>Details</strong> → <strong>Automations</strong> to see what is set up for that channel.",
       "A project board’s column settings, a document folder and a mailbox’s email settings offer the triggers that belong there: ticket change, document change and email received."
     ]
@@ -25,7 +26,7 @@
       "<strong>Interval</strong> — every so many minutes, from a first run you choose, optionally until a <strong>Stop after</strong> time.",
       "<strong>Event</strong> — when something happens in Nessie, such as a task changing state, a workflow finishing, a new comment on the team’s Facebook Page or Instagram account, or recipients opening a newsletter.",
       "<strong>Webhook</strong> — when another service calls Nessie with this trigger’s own key. Choose Untrusted input and enter 2–8 categories. Jev sorts data without starting the agent or opening links. Suspicious or uncertain input stays in delivery history for review. Only you can open the original for 7 days. You can also save the category and reference in two text fields on a new DeepCRM record. This can start your CRM automations.",
-      "<strong>Ticket change</strong> — when a person assigns a ticket to the agent or moves it into a start-work column. Each ticket gets its own work thread, and the agent sends that person a <strong>Started work</strong> card in their conversation with it.",
+      "<strong>Ticket change</strong> — when a person assigns a ticket to the agent or moves it into a start-work column. Each ticket gets its own work thread. Its <strong>Started work</strong> card and its news go into a conversation for the project: the owner’s, for a private agent, or the person’s who started the work, for a shared agent.",
       "<strong>Document change</strong> — after a person saves a project document the agent watches. It reviews the change in a thread.",
       "<strong>Email received</strong> — when mail arrives in a mailbox: <strong>Review email</strong>, <strong>Prepare a reply</strong> or <strong>Reply automatically</strong>.",
       "<strong>Manual</strong> — only when somebody presses <strong>Run now</strong>."
@@ -53,6 +54,7 @@
       "Under <strong>Schedule mode</strong>, choose <strong>One-off</strong> and a time under <strong>Run at</strong>, or <strong>Cron</strong> for a repeating schedule.",
       "For a repeating schedule, pick one under <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> or <strong>Monthly 1st 9:00</strong> — and check the <strong>Timezone</strong>. <strong>Advanced</strong> takes any other timing. The line under the choices says when it runs.",
       "For a check that usually finds nothing, switch on <strong>Roll quiet runs into one status message</strong>: a run with nothing new edits its last message instead of adding one.",
+      "If the schedule repeats and you chose your one-person conversation with the agent, it gets a conversation of its own there, and the form says <strong>Its updates will appear in a conversation of their own.</strong> Opened from the <strong>Triggers</strong> tab of a conversation other than the agent’s main conversation, the form also offers <strong>Post in this conversation instead</strong>.",
       "Press <strong>Create trigger</strong>."
     ],
     "instructions": "Each time it wakes, the agent works from its own instructions. Say in them what a scheduled run should do, or ask the agent in conversation, which saves the task together with the schedule. Open your private weekly schedule and turn on the calendar count to post the number of events that started on your personal calendar in the preceding 168 hours. Turning it off stops future posts. Earlier totals stay in the selected channel. Choose a protected channel. If Nessie misses a weekly count entirely and the next scheduled time arrives, it skips that count. Nessie posts each week’s count only once. For agent runs that repeat at fixed times, Nessie skips a wholly missed run once the next one is due. Work already queued can still run if access is still allowed. If you turn off the weekly count while Nessie is preparing it, Nessie skips that count if your change takes effect before it is posted. To turn weekly calendar counts on or off, go to: An agent’s page → Triggers.",
@@ -74,6 +76,7 @@
     "title": "Schedule from a conversation",
     "items": [
       "Ask any agent to do something later or on repeat. It reads times in your time zone, set under <strong>Your settings</strong> → <strong>Profile</strong>.",
+      "In your one-person conversation with an agent, a schedule that repeats gets a conversation of its own, listed under <strong>Ongoing</strong>. Say “post it here” to keep it in the chat, which is then listed under <strong>Ongoing</strong>. A one-off reminder comes back to the chat you asked in.",
       "For a reminder or a team note, give the exact text, destination, time and timezone. For example, ask it to post “Please send your updates” here every Friday at 15:00 Europe/London. Everyone in a shared channel gets the same post at the same time.",
       "Ask “what have you scheduled?” to check the saved text and next delivery. The schedules also appear under the agent’s triggers. To change the wording of an exact message, ask the agent to cancel it and save the replacement."
     ]
@@ -127,7 +130,8 @@
     "items": [
       "A scheduled run reports by exception. When there is nothing new, the agent may finish without posting.",
       "Triggers on your Personal Assistant are yours alone and post only in your own conversation with it.",
-      "Built-in agents hold no triggers of their own; ask your Personal Assistant or one of your agents instead.",
+      "A trigger’s page links the conversation it posts into under <strong>Target</strong> when you can open it. To move its updates, open that conversation and use <strong>Move updates to a new conversation</strong>, or tell the agent; see <conversations>working with an agent</conversations>.",
+      "Apart from your Personal Assistant, built-in agents hold no triggers you can add yourself. Dashboard Designer can update a dashboard on a schedule when you ask it to in that dashboard’s conversation. For anything else, ask your Personal Assistant or one of your agents.",
       "Workflows and batch jobs live beside triggers in <strong>Admin</strong> → <strong>Automations</strong>. Run the workflow in the designer to refresh the sample step outputs for your selected team. Open a batch job in the team where you created it. The workflow catalog counts the installations you can see in the selected team.",
       "If a workflow reaches a blocked step, it waits. An administrator can open the run and unblock or skip that step. Cancelling the run stops pending steps from starting.",
       "If an event starts a workflow that needs a person to run an agent step, the run fails. Open the run to see the reason. Start a new run manually to use your own permissions.",

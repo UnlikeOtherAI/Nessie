@@ -7,6 +7,7 @@
       "En agents side → <strong>Triggere</strong>: alt, der vækker denne agent, med engangsplaner, der allerede er kørt, listet under <strong>Færdig</strong>. <strong>Bed … om en ny plan</strong> åbner din samtale med agenten, som selv kan oprette en plan; <strong>Tilføj selv en trigger</strong> åbner formularen for enhver triggertype.",
       "<strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Planer og triggere</strong> — de triggere, du har adgang til, med filtre efter agent, projekt, type og status.",
       "Din <strong>Personlige assistent</strong>-samtale → <strong>Triggere</strong>: de triggere, du har sat op til din egen assistent. Kun du ser dem.",
+      "I din samtale med en agent, hvor kun du er med, kan du åbne en hvilken som helst samtale undtagen hovedsamtalen og vælge <strong>Triggere</strong> for at se de triggere, der poster der. Alt andet, der poster der, står under <strong>Poster også her</strong>.",
       "I en kanal skal du åbne <strong>Detaljer</strong> → <strong>Automatiseringer</strong> for at se, hvad der er sat op for kanalen.",
       "Et projekts tavlekolonneindstillinger, en dokumentmappe og en mailboks’ mailindstillinger tilbyder de triggere, der hører hjemme dér: ticketændring, dokumentændring og modtaget mail."
     ]
@@ -25,7 +26,7 @@
       "<strong>Interval</strong> — hvert bestemt antal minutter, fra en første kørsel du vælger, eventuelt indtil et tidspunkt for <strong>Stop efter</strong>.",
       "<strong>Hændelse</strong> — når noget sker i Nessie, fx at en opgave skifter status, at en workflow afsluttes, en ny kommentar på teamets Facebook-side eller Instagram-konto, eller at modtagere åbner et nyhedsbrev.",
       "<strong>Webhook</strong> — når en anden tjeneste kalder Nessie med denne triggers egen nøgle. Vælg upålideligt input for at sortere uden at starte agenten. Mistænkelige input venter på gennemgang. Du kan gemme kategorien og referencen i DeepCRM, hvilket kan starte dine automatiseringer.",
-      "<strong>Ticketændring</strong> — når en person tildeler et ticket til agenten eller flytter det til en kolonne for påbegyndt arbejde. Hvert ticket får sin egen arbejdstråd, og agenten sender den person et <strong>Arbejde startet</strong>-kort i deres samtale med den.",
+      "<strong>Ticketændring</strong> — når en person tildeler et ticket til agenten eller flytter det til en kolonne for påbegyndt arbejde. Hvert ticket får sin egen arbejdstråd. Dets <strong>Arbejde startet</strong>-kort og nyheder kommer i en samtale pr. projekt: ejerens for en privat agent, eller den persons, der startede arbejdet, for en delt agent.",
       "<strong>Dokumentændring</strong> — efter at en person gemmer et projektdokument, agenten følger. Den gennemgår ændringen i en tråd.",
       "<strong>Modtaget mail</strong> — når mail kommer ind i en mailboks: <strong>Gennemgå mail</strong>, <strong>Forbered et svar</strong> eller <strong>Svar automatisk</strong>.",
       "<strong>Manuel</strong> — kun når nogen trykker på <strong>Kør nu</strong>."
@@ -53,6 +54,7 @@
       "Under <strong>Planform</strong> vælger du <strong>Engangs</strong> og et tidspunkt under <strong>Kør kl.</strong>, eller <strong>Cron</strong> for en gentagende plan.",
       "Ved en gentagende plan vælger du én under <strong>Gentages</strong> — <strong>Hver time</strong>, <strong>Dagligt 9.00</strong>, <strong>Hverdage 9.00</strong>, <strong>Ugentligt man. 9.00</strong> eller <strong>Månedligt 1. kl. 9.00</strong> — og kontrollerer <strong>Tidszone</strong>. <strong>Avanceret</strong> tager enhver anden timing. Linjen under valgmulighederne siger, hvornår den kører.",
       "Til en kontrol, der typisk ikke finder noget, slår du <strong>Saml stille kørsler i én statusbesked</strong> til: en kørsel uden nyt redigerer sin sidste besked i stedet for at tilføje en ny.",
+      "Hvis tidsplanen gentages, og du valgte din samtale med agenten, hvor kun du er med, får den en egen samtale der, og formularen siger <strong>Dens opdateringer vises i en samtale for sig.</strong> Åbnet fra fanen <strong>Triggere</strong> i en anden samtale end agentens hovedsamtale tilbyder formularen også <strong>Post i denne samtale i stedet</strong>.",
       "Tryk på <strong>Opret trigger</strong>."
     ],
     "instructions": "Hver gang den vågner, arbejder agenten ud fra sine egne instruktioner. Skriv i dem, hvad en planlagt kørsel skal gøre, eller bed agenten om det i samtalen, hvilket gemmer opgaven sammen med planen. Åbn din private ugeplan, og slå kalenderoptælling til for at dele antallet af begivenheder i din personlige kalender, der begyndte i de foregående 168 timer. Slå den fra for at stoppe fremtidige opslag. Tidligere tal bliver i den valgte kanal. Vælg en beskyttet kanal. Hvis Nessie går helt glip af en ugentlig optælling, bliver den ikke indhentet, når det næste planlagte tidspunkt er nået. Nessie offentliggør højst én optælling for hver uge. For agentkørsler, der gentages på faste tidspunkter, springer Nessie en helt udeblevet kørsel over, når det næste tidspunkt er nået. Arbejde, der allerede er sat i kø, kan stadig køre, hvis adgangen fortsat er gyldig. Hvis du slår den ugentlige optælling fra, mens Nessie forbereder den, springer Nessie den over, hvis ændringen træder i kraft før offentliggørelsen. Slå offentliggørelse af ugens antal kalenderbegivenheder til eller fra under: En agents side → Triggere.",
@@ -74,6 +76,7 @@
     "title": "Planlæg fra en samtale",
     "items": [
       "Bed en hvilken som helst agent om at gøre noget senere eller gentagne gange. Den læser tidspunkter i din tidszone, som du angiver under <strong>Dine indstillinger</strong> → <strong>Profil</strong>.",
+      "I din samtale med en agent, hvor kun du er med, får en tidsplan, der gentages, sin egen samtale under <strong>Igangværende</strong>. Sig „post det her“ for at holde den i chatten, som så står under <strong>Igangværende</strong>. En engangspåmindelse kommer tilbage til den chat, du spurgte i.",
       "For en påmindelse eller en teamnote skal du angive den nøjagtige tekst, destinationen, tidspunktet og tidszonen. Bed f.eks. agenten om at skrive “Send jeres opdateringer” her hver fredag kl. 15.00 Europe/London. Alle i en delt kanal får samme opslag på samme tidspunkt.",
       "Spørg „hvad har du planlagt?“ for at se den gemte tekst og den næste levering. Planerne vises også under agentens triggere. Hvis du vil ændre ordlyden i en nøjagtig besked, skal du bede agenten om at annullere den og gemme erstatningen."
     ]
@@ -127,7 +130,8 @@
     "items": [
       "En planlagt kørsel rapporterer ved undtagelse. Når der ikke er noget nyt, kan agenten afslutte uden at skrive noget.",
       "Triggere på din Personlige assistent er kun dine og skriver kun i din egen samtale med den.",
-      "Indbyggede agenter har ikke egne triggere; spørg din Personlige assistent eller en af dine egne agenter i stedet.",
+      "En triggers side linker under <strong>Destination</strong> til den samtale, den poster i, når du kan åbne den. Vil du flytte dens opdateringer, så åbn den samtale og brug <strong>Flyt opdateringer til en ny samtale</strong>, eller sig det til agenten; se <conversations>arbejde med en agent</conversations>.",
+      "Bortset fra din Personlige assistent har indbyggede agenter ingen triggere, du selv kan tilføje. Dashboarddesigner kan opdatere et dashboard efter en tidsplan, når du beder om det i dashboardets samtale. Til alt andet kan du spørge din Personlige assistent eller en af dine agenter.",
       "Workflows og batchjobs ligger ved siden af triggere i <strong>Admin</strong> → <strong>Automatiseringer</strong>. Kør arbejdsgangen i editoren for at opdatere eksemplerne på trinnenes resultater for det valgte team. Åbn et batchjob i det team, hvor du oprettede det. Kataloget over arbejdsgange tæller de installationer, du kan se i det valgte team.",
       "Når en arbejdsgang når et blokeret trin, venter den. En administrator kan åbne kørslen og fjerne blokeringen eller springe trinnet over. Hvis kørslen annulleres, starter de ventende trin ikke.",
       "Hvis en hændelse starter en arbejdsgang med et agenttrin, som en person skal starte, mislykkes kørslen. Åbn kørslen for at se årsagen. Start en ny kørsel manuelt med dine egne rettigheder.",

@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Quando un agente inizia sul tuo ticket",
     "text": [
-      "Quando assegni un ticket a un agente, o lo sposti in una colonna che avvia il lavoro dell’agente, l’agente ti invia una scheda <strong>Lavoro avviato</strong> nella tua conversazione con lui."
+      "Quando assegni un ticket a un agente, o lo sposti in una colonna che ne avvia il lavoro, nella conversazione di quel progetto in <strong>In corso</strong> compare una scheda <strong>Lavoro avviato</strong>: nelle tue conversazioni con un agente condiviso, o in quelle del proprietario con un agente privato."
     ],
     "items": [
       "La scheda mostra il ticket, lo stato del lavoro e <strong>Apri il thread di lavoro</strong>, dove l’agente pubblica i suoi progressi. Seleziona il ticket per aprirlo.",
-      "Chiedi all’agente del lavoro nella stessa conversazione. Ricorda di aver inviato la scheda.",
+      "Rispondi sotto la scheda per chiedere del lavoro o per rispondere all’agente.",
       "Un agente privato informa solo il suo proprietario.",
       "L’agente è responsabile del ticket finché non è completato. Mentre il lavoro è in corso, lo controlla almeno una volta all’ora.",
       "Se il lavoro richiede un computer e nessuno è disponibile per l’agente, commenta il ticket indicando cosa manca e riprova entro un’ora.",

@@ -7,6 +7,7 @@
       "Stranica agenta → <strong>Okidači</strong>: sve što budi ovog agenta; jednokratni rasporedi koji su se već izvršili navedeni su pod <strong>Gotovo</strong>. <strong>Zatražite … novi raspored</strong> otvara vaš razgovor s agentom, koji sam može postaviti raspored; <strong>Dodajte okidač sami</strong> otvara obrazac za bilo koju vrstu okidača.",
       "<strong>Administracija</strong> → <strong>Automatizacije</strong> → <strong>Rasporedi i okidači</strong> — okidači kojima imate pristup, s filtrima po agentu, projektu, vrsti i statusu.",
       "Razgovor s vašim <strong>Personal Assistant</strong> → <strong>Okidači</strong>: okidači koje ste postavili za svog osobnog asistenta. Vidite ih samo vi.",
+      "Kad ste u razgovoru samo vi i agent, otvorite bilo koji razgovor osim njegova glavnog razgovora i odaberite <strong>Okidači</strong> da vidite okidače koji ondje pišu. Sve ostalo što ondje piše navedeno je pod <strong>Ovdje piše i</strong>.",
       "Otvorite <strong>Detalje</strong> → <strong>Automatizacije</strong> u kanalu da biste vidjeli što je postavljeno za taj kanal.",
       "Postavke stupca na ploči projekta, mapa dokumenata i postavke e-pošte sandučića nude okidače koji tamo pripadaju: promjena zadatka, promjena dokumenta i primljena e-pošta."
     ]
@@ -25,7 +26,7 @@
       "<strong>Interval</strong> — svakih određenih minuta, od prvog pokretanja koje odaberete, po želji do vremena <strong>Zaustavi nakon</strong>.",
       "<strong>Događaj</strong> — kad se nešto dogodi u Nessieju, primjerice kad zadatak promijeni stanje, kad završi tijek rada, kad stigne novi komentar na Facebook stranici ili Instagram računu tima ili kad primatelji otvore newsletter.",
       "<strong>Webhook</strong> — kad drugi servis pozove Nessie s vlastitim ključem ovog okidača. Odaberite nepouzdan unos za razvrstavanje bez pokretanja agenta. Sumnjivi unosi čekaju pregled. Kategoriju i referencu možete spremiti u DeepCRM, što može pokrenuti vaše automatizacije.",
-      "<strong>Promjena zadatka</strong> — kad osoba dodijeli zadatak agentu ili ga premjesti u stupac za početak rada. Svaki zadatak dobiva vlastitu nit rada, a agent toj osobi u njihovom razgovoru šalje karticu <strong>Rad je započet</strong>.",
+      "<strong>Promjena zadatka</strong> — kad osoba dodijeli zadatak agentu ili ga premjesti u stupac za početak rada. Svaki zadatak dobiva vlastitu nit rada. Njegova kartica <strong>Rad je započet</strong> i novosti idu u razgovor projekta: vlasnikov kod privatnog agenta ili razgovor osobe koja je pokrenula rad kod dijeljenog agenta.",
       "<strong>Promjena dokumenta</strong> — nakon što osoba spremi dokument projekta koji agent prati. Agent pregledava promjenu u niti.",
       "<strong>Primljena e-pošta</strong> — kad u sandučić stigne pošta: <strong>Pregled e-pošte</strong>, <strong>Pripremi odgovor</strong> ili <strong>Automatski odgovori</strong>.",
       "<strong>Ručno</strong> — samo kad netko pritisne <strong>Pokreni sada</strong>."
@@ -53,6 +54,7 @@
       "Pod <strong>Način rasporeda</strong> odaberite <strong>Jednokratno</strong> i vrijeme pod <strong>Pokreni u</strong>, ili <strong>Cron</strong> za ponavljajući raspored.",
       "Za ponavljajući raspored izaberite jedan pod <strong>Ponavljanje</strong> — <strong>Svaki sat</strong>, <strong>Svakodnevno 9:00</strong>, <strong>Radnim danima 9:00</strong>, <strong>Tjedno pon. 9:00</strong> ili <strong>Mjesečno 1. 9:00</strong> — i provjerite <strong>Vremensku zonu</strong>. <strong>Napredno</strong> prihvaća svako drugo vremensko određenje. Redak ispod izbora kaže kada se pokreće.",
       "Za provjeru koja obično ništa ne pronađe uključite <strong>Sažmi tiha pokretanja u jednu poruku o statusu</strong>: pokretanje bez ičega novoga uređuje njegovu zadnju poruku umjesto da dodaje novu.",
+      "Ako se raspored ponavlja, a odabrali ste svoj razgovor s agentom u kojem ste samo vi, dobiva ondje vlastiti razgovor, a obrazac kaže <strong>Njegove će se novosti pojaviti u vlastitom razgovoru.</strong> Otvoren s kartice <strong>Okidači</strong> razgovora koji nije glavni razgovor agenta, obrazac nudi i <strong>Umjesto toga objavi u ovom razgovoru</strong>.",
       "Pritisnite <strong>Stvori okidač</strong>."
     ],
     "instructions": "Pri svakom buđenju agent radi prema vlastitim uputama. U njima recite što pokrenuto prema rasporedu treba učiniti ili zamolite agenta u razgovoru, što sprema zadatak zajedno s rasporedom. Otvorite svoj privatni tjedni raspored i uključite brojanje događaja kako biste objavili koliko je događaja u osobnom kalendaru počelo u prethodnih 168 sati. Isključivanjem zaustavljate buduće objave. Raniji zbrojevi ostaju u odabranom kanalu. Odaberite zaštićeni kanal. Ako Nessie u potpunosti propusti tjedno brojanje i stigne sljedeći zakazani termin, preskače propušteno brojanje. Nessie objavljuje broj za svaki tjedan samo jednom. Kad se pokretanje agenta ponavlja u određeno vrijeme, Nessie preskače u cijelosti propušteno pokretanje čim stigne sljedeći termin. Posao koji je već u redu čekanja može se izvršiti ako pristup i dalje vrijedi. Ako isključite tjedno brojanje dok Nessie priprema broj, Nessie ga preskače ako promjena stupi na snagu prije objave. Za uključivanje ili isključivanje objave tjednog broja događaja u kalendaru otvorite: Stranica agenta → Okidači.",
@@ -74,6 +76,7 @@
     "title": "Zakazivanje iz razgovora",
     "items": [
       "Zamolite bilo kojeg agenta da nešto učini kasnije ili ponavljajuće. Vremena čita u vašoj vremenskoj zoni, postavljenoj u odjeljku <strong>Vaše postavke</strong> → <strong>Profil</strong>.",
+      "U vašem razgovoru s agentom u kojem ste samo vi, raspored koji se ponavlja dobiva vlastiti razgovor, naveden pod <strong>U tijeku</strong>. Recite „objavi to ovdje” da ostane u chatu, koji se tada također nalazi pod <strong>U tijeku</strong>. Jednokratni podsjetnik vraća se u chat u kojem ste ga zatražili.",
       "Za podsjetnik ili bilješku tima navedite točan tekst, odredište, vrijeme i vremensku zonu. Na primjer, zatražite da ovdje svakog petka u 15:00 po vremenu Europe/London objavi „Pošaljite svoje novosti”. Svi u zajedničkom kanalu dobit će istu objavu u isto vrijeme.",
       "Pitajte „što ste zakazali?” da biste provjerili spremljeni tekst i sljedeću isporuku. Rasporedi se prikazuju i među okidačima agenta. Ako želite promijeniti tekst točne poruke, zatražite od agenta da je otkaže i spremi zamjenu."
     ]
@@ -127,7 +130,8 @@
     "items": [
       "Pokretanje prema rasporedu izvještava samo o iznimkama. Kad nema ničega novog, agent može završiti bez objave.",
       "Okidači na vašem Personal Assistantu isključivo su vaši i objavljuju samo u vašem razgovoru s njim.",
-      "Ugrađeni agenti nemaju vlastite okidače; umjesto toga pitajte svog Personal Assistanta ili jednog od svojih agenata.",
+      "Stranica okidača pod <strong>Odredište</strong> navodi razgovor u koji piše, ako ga možete otvoriti. Da biste premjestili njegove novosti, otvorite taj razgovor i upotrijebite <strong>Premjesti novosti u novi razgovor</strong> ili recite to agentu; pogledajte <conversations>rad s agentom</conversations>.",
+      "Osim vašeg Personal Assistanta, ugrađeni agenti nemaju okidače koje možete sami dodati. Dashboard Designer može ažurirati nadzornu ploču prema rasporedu kad to zatražite u razgovoru te nadzorne ploče. Za sve ostalo pitajte svog Personal Assistanta ili jednog od svojih agenata.",
       "Tijekovi rada i skupni poslovi nalaze se uz okidače pod <strong>Administracija</strong> → <strong>Automatizacije</strong>. Pokrenite tijek rada u uređivaču kako biste osvježili primjere rezultata koraka za odabrani tim. Otvorite paketni zadatak u timu u kojem ste ga izradili. Katalog radnih tijekova broji instalacije koje možete vidjeti u odabranom timu.",
       "Tijek rada čeka kada dođe do blokiranog koraka. Administrator može otvoriti izvršavanje i odblokirati ili preskočiti taj korak. Otkazivanjem izvršavanja sprječava se pokretanje koraka na čekanju.",
       "Ako događaj pokrene tijek rada s korakom agenta koji mora pokrenuti osoba, izvršavanje ne uspijeva. Otvorite izvršavanje da biste vidjeli razlog. Ručno pokrenite novo izvršavanje s vlastitim ovlastima.",

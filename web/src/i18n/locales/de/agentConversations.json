@@ -17,6 +17,7 @@
       "Tippen Sie in der mobilen App in der unteren Navigationsleiste auf <strong>Mehr</strong>. Solange das Menü geöffnet ist, bleibt die Plus-Schaltfläche ausgeblendet.",
       "<strong>Personal Assistant</strong> im linken Menü ist die Unterhaltung mit Ihrem eigenen Assistenten. Bitten Sie Ihren Assistenten, jemanden in der aktuellen Mitgliederliste des Teams zu suchen.",
       "Jeder Agent, mit dem Sie sprechen, hat seine Unterhaltungen unter seinem Namen im Menü. <strong>Neue Unterhaltung</strong> startet eine weitere.",
+      "In Ihrer eigenen Liste der Unterhaltungen mit einem Agenten steht <strong>Laufend</strong> über <strong>Chats</strong>. Dort sind die Unterhaltungen, in die Routinen und Ticketarbeit posten.",
       "Auf der Seite eines Agenten: <strong>Unterhaltung öffnen</strong>.",
       "In einem Kanal geben Sie <strong>@</strong> und den Namen des Agenten ein.",
       "Um einen Agenten anzurufen, öffnen Sie sein Gespräch im ausgewählten Team und klicken Sie auf die Anruftaste. Das Transkript lässt sich nur speichern, wenn Sie dort Beiträge schreiben dürfen.",
@@ -30,7 +31,7 @@
       "Öffnen Sie den Agenten im Menü oder drücken Sie auf seiner Seite <strong>Unterhaltung öffnen</strong>.",
       "Die Startseite des Agenten hat ein Nachrichtenfeld. Schreiben Sie hinein, was Sie brauchen, so wie Sie es einer Kollegin oder einem Kollegen schreiben würden, und hängen Sie Dateien an, wenn sie helfen. Am Computer können Sie sofort tippen, sobald die Seite geöffnet ist; auf dem Telefon befindet sich das Feld am unteren Bildschirmrand. Wenn du in Safari auf dem iPhone auf das Nachrichtenfeld tippst, öffnet sich die Tastatur bei unveränderter Seitenvergrößerung.",
       "Senden Sie die Nachricht, um die Unterhaltung zu beginnen. Wenn Sie das Thema wechseln, starten Sie eine neue Unterhaltung. Möchten Sie im selben Kontext weitermachen, öffnen Sie die frühere Unterhaltung erneut und nennen Sie die Nachricht oder Datei, die der Agent verwenden soll.",
-      "Oder drücken Sie eine Frage unter <strong>Ausprobieren</strong>, um sie als Ihre erste Nachricht zu senden. Bis Sie mit dem Agenten gesprochen haben, bietet er eine Frage an; danach drei, die aus Ihren letzten Unterhaltungen mit ihm stammen.",
+      "Oder drücken Sie eine Frage unter <strong>Frag zum Beispiel</strong>, um sie als Ihre erste Nachricht zu senden. Bis Sie mit dem Agenten gesprochen haben, bietet er eine Frage an; danach drei, die aus Ihren letzten Unterhaltungen mit ihm stammen.",
       "Um an einem früheren Thema weiterzuarbeiten, wählen Sie stattdessen dessen Unterhaltung aus der Liste. <strong>Neue Unterhaltung</strong> in dieser Liste öffnet eine leere.",
       "Der Agent antwortet in der Unterhaltung. Sein Status erscheint in der Liste neben jeder Unterhaltung.",
       "Sie können die Unterhaltung verlassen, während der Agent Ihre Frage recherchiert. Die Antwort bleibt hier, auch wenn Sie Benachrichtigungen stummschalten. Schreiben Sie im Chat weiter oder rufen Sie den Agenten an, wenn die Anruftaste verfügbar ist."
@@ -44,7 +45,7 @@
       "Fügen Sie einen gemeinsam genutzten Agenten über <strong>Details</strong> → <strong>Agenten</strong> des Kanals hinzu. Private Agenten arbeiten nur in der privaten Unterhaltung ihres Besitzers.",
       "Erwähnen Sie den Agenten mit <strong>@</strong>, um ihm eine Frage zu stellen. In einem Kanal mit anderen Personen antwortet er im Antwortfaden unter Ihrer Nachricht, damit der Hauptverlauf lesbar bleibt; in einer Unterhaltung nur mit Ihnen antwortet er im Hauptverlauf.",
       "Solange er an einer Nachricht arbeitet, trägt diese Nachricht eine 👀-Reaktion.",
-      "Ohne Erwähnung prüft Jev, das Entscheidungsmodell von Nessie, ob eine Nachricht überhaupt einen Agenten braucht. Unter <strong>Details</strong> → <strong>Wie Agenten reagieren</strong> legen Sie das für den Kanal fest: welche Reaktionen Agenten verwenden dürfen und welche Entscheidungen Folgearbeit auslösen.",
+      "Ohne Erwähnung prüft Jev, das Entscheidungsmodell von Nessie, ob eine Nachricht überhaupt einen Agenten braucht. Unter <strong>Details</strong> → <strong>Antworten der Agents</strong> legen Sie das für den Kanal fest: welche Reaktionen Agenten verwenden dürfen und welche Entscheidungen Folgearbeit auslösen.",
       "Wenn ein Agent Sie mit <strong>@</strong> erwähnt oder eine Karte sendet, auf die Sie antworten sollen, erhalten Sie einen Eintrag in Ihrer Glocke und dieselbe Benachrichtigung auf Ihren Geräten wie bei der Erwähnung durch eine Person. <strong>Einstellungen › Benachrichtigungen › Erwähnungen</strong> schaltet die Benachrichtigung auf den Geräten ein oder aus. Auch das Stummschalten des Kanals beendet sie; der Eintrag in Ihrer Glocke bleibt."
     ]
   },
@@ -96,13 +97,67 @@
       "Was der Agent dort schreibt, gehört Ihnen, bis Sie es teilen. Ein Entwurf oder Bericht aus Ihrer Unterhaltung ist für Sie lesbar, nicht für den Rest des Teams.",
       "Eine E-Mail, die er dort schreibt, wird erst gesendet, wenn eine Person sie freigibt.",
       "Er nutzt von dort nicht den Browser des Teams.",
-      "Ein Zeitplan, den er dort anlegt, meldet sich in dieser Unterhaltung zurück.",
+      "Eine einmalige Erinnerung, die er dort anlegt, kommt in diese Unterhaltung zurück. Ein Zeitplan, der sich wiederholt, bekommt eine eigene Unterhaltung unter <strong>Laufend</strong>.",
       "In einem privaten Kanal oder einer Gruppenunterhaltung arbeitet der Agent für jeden, der ihn bittet, genauso: Er nutzt, was diese Person lesen kann, auch was andere dort geschrieben haben. Die Recherche ist die Ausnahme: Sie beginnt nur mit dem, was die bittende Person selbst geschrieben hat."
     ]
   },
   "handoffs": {
     "title": "Mit einer Fachperson weitermachen",
-    "text": "Wenn ein Agent eine Anfrage weitergibt, suchen Sie unter seiner Antwort nach dem Namen der Fachperson und <strong>Dort weitermachen</strong>. Öffnen Sie den Link, um die Unterhaltung mit der Fachperson fortzusetzen. Senden Sie dort alle weiteren benötigten Angaben."
+    "text": "Wenn ein Agent eine Anfrage weitergibt, suchen Sie unter seiner Antwort nach dem Namen der Fachperson und <strong>Dort fortfahren</strong>. Öffnen Sie den Link, um die Unterhaltung mit der Fachperson fortzusetzen. Senden Sie dort alle weiteren benötigten Angaben."
+  },
+  "ongoing": {
+    "title": "Updates, die immer wieder kommen",
+    "intro": "Wenn nur Sie und ein Agent beteiligt sind, bekommt alles, was sich von selbst immer wieder meldet, eine eigene Unterhaltung unter <strong>Laufend</strong>. Seine Updates bleiben beisammen, und Ihre Chats bleiben frei für Ihre Fragen.",
+    "items": [
+      "Eine Routine bekommt ihre Unterhaltung beim Einrichten: ein wiederkehrender Zeitplan, ein Intervall, ein Ereignis, ein Webhook oder ein E-Mail-Auslöser, der an Sie postet. Jedes Update, das sie postet, landet dort.",
+      "Einige Routinen arbeiten weiter wie bisher: ein Webhook mit der Einstellung <strong>Nicht vertrauenswürdige Eingaben</strong>, ein Ereignis, das für jeden Kommentar, jedes Ticket oder jedes andere Thema einen eigenen Thread öffnet, und ein Zeitplan, der nur postet, wenn seine Unterhaltung etwas Neues hat.",
+      "Die Unterhaltung erscheint unter <strong>Laufend</strong>, sobald die Routine zum ersten Mal etwas sagt. Ein Lauf, der nichts postet, fügt sie nicht hinzu und schiebt sie nicht nach oben.",
+      "<strong>Laufend</strong> zeigt die fünf zuletzt aktiven Unterhaltungen, jede mit einem Zeichen dafür, was dort postet, und behält die gerade geöffnete im Blick. <strong>Mehr anzeigen</strong> zeigt ältere.",
+      "Haben Sie die Routine selbst eingerichtet, trägt die Unterhaltung ihren Namen. Andernfalls, und bei E-Mail-Auslösern, ist sie nach der Art der Updates benannt, etwa <strong>Geplante Updates</strong>. Sie können sie umbenennen.",
+      "Sagen Sie „poste es hier“, damit eine Routine in dem Chat bleibt, in dem Sie sie angefragt haben. Dieser Chat steht dann unter <strong>Laufend</strong>. Eine einmalige Erinnerung kommt in den Chat zurück, in dem Sie gefragt haben.",
+      "Workflows, beobachtete CRM-Einträge und Hinweise zu Newsletter-Abonnenten funktionieren genauso: eine Unterhaltung pro Workflow, eine für alle beobachteten Einträge und eine für Newsletter-Abonnenten.",
+      "Öffnen Sie eine beliebige Unterhaltung mit dem Agenten außer seiner Hauptunterhaltung und wählen Sie <strong>Auslöser</strong>, um zu sehen, was dort postet. Bei Ihrem Personal Assistant können Sie Ihre eigenen Auslöser ändern. Bei anderen Agenten können Sie die Auslöser, die Sie eingerichtet haben, lesen, aber nicht ändern, sofern Sie nicht Besitzer oder Admin sind. Alles andere, was dort postet, steht unter <strong>Postet auch hier</strong>, nur mit seiner Art, wenn Sie es nicht lesen dürfen.",
+      "In den Smartphone-Apps stehen diese Unterhaltungen zusammen mit Ihren Chats in der Liste, die neuesten zuerst, und den Tab <strong>Auslöser</strong> sehen nur Besitzer und Admins."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Updates in eine andere Unterhaltung verschieben",
+    "steps": [
+      "Öffnen Sie die Unterhaltung, in der die Updates ankommen.",
+      "Wählen Sie im Menü der Kopfzeile <strong>Updates in eine neue Unterhaltung verschieben</strong>. Damit wird alles verschoben, was in diese Unterhaltung postet. Dieselbe Aktion steht auf dem Tab <strong>Auslöser</strong> neben der Liste dessen, was dort postet.",
+      "Nessie öffnet die neue Unterhaltung. Sie beginnt mit einem Hinweis, der auf die alte verlinkt, und das nächste Update kommt dort an."
+    ],
+    "notes": [
+      "Um nur eine Routine zu verschieben oder Updates in eine andere Unterhaltung, die Sie schon mit dem Agenten haben, sagen Sie es dem Agenten, etwa „verschieb den Montagsbericht in einen neuen Chat“. In die Hauptunterhaltung des Agenten oder in einen Ticket-, Dokument-, E-Mail- oder SMS-Thread lassen sich Updates nicht verschieben.",
+      "Die Menüaktion gibt es in Unterhaltungen unter <strong>Laufend</strong>.",
+      "Die alte Unterhaltung behält ihren Verlauf. Arbeit, die schon begonnen hat, wird dort fertig, wo sie begonnen hat.",
+      "Ein Zeitplan, der nur postet, wenn seine eigene Unterhaltung etwas Neues hat, bleibt, wo er ist, und Nessie sagt das.",
+      "Nur Sie können die Updates in Ihrer Unterhaltung mit einem Agenten verschieben, und dafür brauchen Sie keine Adminrechte. Ein über MCP verbundenes Programm, das in Ihrem Namen postet, kann sie nicht verschieben."
+    ]
+  },
+  "ticketWork": {
+    "title": "Ticketarbeit",
+    "intro": "Arbeitet ein Agent an Tickets, bekommen Sie unter <strong>Laufend</strong> eine Unterhaltung pro Projekt. Jedes Mal, wenn der Agent mit der Arbeit an einem Ticket beginnt, erscheint dort eine Karte <strong>Arbeit begonnen</strong>, und die Neuigkeiten zu dieser Arbeit kommen als Antworten unter der Karte.",
+    "items": [
+      "Bei einem privaten Agenten geht die Karte an seinen Besitzer, bei einem geteilten Agenten an die Person, die die Arbeit gestartet hat, sofern sie das Projekt öffnen kann. Arbeit, die ein geteilter Agent von sich aus aufnimmt, bekommt keine Karte: Sie bleibt im Kanal des Projekts und am Ticket.",
+      "Unter der Karte meldet der Agent, wenn er am Ticket eine Frage gestellt hat, wenn die Arbeit feststeckt, bis ein Mensch sie ansieht, und wenn die Arbeit fertig ist oder stoppt. Seine Schritte bleiben im Arbeits-Thread des Tickets.",
+      "Um zu antworten, schreiben Sie eine Nachricht unter die Karte. Ist sie für die Arbeit am Ticket gedacht, gibt der Agent sie wörtlich in den Arbeits-Thread des Tickets weiter, wo die Personen sie lesen, die diesen Thread öffnen können. Anhänge werden nicht übernommen: Fügen Sie Dateien am Ticket hinzu.",
+      "Sie brauchen das Recht, das Board des Tickets zu bearbeiten. Haben Sie mehrere Nachrichten geschrieben, fragt der Agent, welche er weitergeben soll. Ist die Arbeit beendet oder kann der Agent Ihre Antwort nicht weitergeben, schreiben Sie sie ans Ticket. Ein über MCP verbundenes Programm, das in Ihrem Namen postet, kann keine Antwort weitergeben.",
+      "Um die Neuigkeiten eines Tickets in Ihrer Unterhaltung abzustellen, löschen Sie seine Karte in der Web-App. Die Arbeit selbst geht weiter.",
+      "Wandert ein Ticket in ein Projekt, das Sie nicht öffnen können, wird sein Titel nicht mehr gezeigt. Gepostet wird nur noch das Ende der Arbeit, als Ticket, das in ein anderes Projekt verschoben wurde.",
+      "Eine Projektunterhaltung hat den Tab <strong>Tickets</strong> mit der Arbeit des Agenten an diesem Projekt. Er ist in der Web-App; die Smartphone-Apps haben ihn noch nicht.",
+      "Nachdem Sie die Updates eines Projekts verschoben haben, bekommt laufende Arbeit mit ihrer nächsten Neuigkeit eine neue Karte in der neuen Unterhaltung."
+    ]
+  },
+  "unchanged": {
+    "title": "Was gleich bleibt",
+    "items": [
+      "Nur Unterhaltungen mit einem Agenten, in denen eine einzige Person ist, werden so geordnet. Kanäle und Gruppenunterhaltungen funktionieren wie bisher.",
+      "Bereits gepostete Nachrichten bleiben, wo sie sind.",
+      "Eine Routine, die schon in einen Ihrer Chats postet, postet dort weiter, bis Sie sie verschieben. Dieser Chat steht jetzt unter <strong>Laufend</strong>.",
+      "Eine wiederkehrende Routine, die bisher in die Hauptunterhaltung des Agenten gepostet hat, postet jetzt in eine eigene Unterhaltung unter <strong>Laufend</strong>. Was sie schon gepostet hat, bleibt, wo es ist.",
+      "Ticketarbeit, die schon eine Karte <strong>Arbeit begonnen</strong> hat, postet ihre Neuigkeiten weiter unter dieser Karte."
+    ]
   },
   "watch": {
     "title": "Bei der Arbeit zusehen",
@@ -113,7 +168,7 @@
   "progress": {
     "title": "Mehrstufige Arbeit verfolgen",
     "items": [
-      "Wenn der Agent eine Aufgabe über mehrere Ausführungen hinweg weiterverfolgen soll, wählen Sie im Nachrichtenfeld <strong>Ziel festlegen</strong>. Beschreiben Sie, woran man erkennt, dass die Aufgabe erledigt ist, und senden Sie die Nachricht. Die Zielkarte zeigt den Status und bietet je nach Verfügbarkeit <strong>Pausieren</strong>, <strong>Fortsetzen</strong> oder <strong>Beenden</strong>. Wenn sich die Anforderungen ändern, senden Sie eine Nachricht in derselben Unterhaltung.",
+      "Wenn der Agent eine Aufgabe über mehrere Ausführungen hinweg weiterverfolgen soll, wählen Sie im Nachrichtenfeld <strong>Ziel setzen</strong>. Beschreiben Sie, woran man erkennt, dass die Aufgabe erledigt ist, und senden Sie die Nachricht. Die Zielkarte zeigt den Status und bietet je nach Verfügbarkeit <strong>Pausieren</strong>, <strong>Fortsetzen</strong> oder <strong>Stoppen</strong>. Wenn sich die Anforderungen ändern, senden Sie eine Nachricht in derselben Unterhaltung.",
       "Wenn der Agent eine Aufgabenkarte veröffentlicht, prüfen Sie die Zahl der erledigten Schritte und klappen Sie die übrigen Schritte aus, um zu sehen, was noch ansteht. Die Karte wird aktualisiert, während der Agent die Aufgabe bearbeitet."
     ]
   },
@@ -133,12 +188,12 @@
     "title": "Einen Lauf stoppen",
     "steps": [
       "Drücken Sie die Stopp-Schaltfläche an der Sprechblase des Agenten in der Unterhaltung oder im Antwortfaden oder bei seinem Status auf der Seite des Agenten. Die Sprechblase hat außerdem eine Pausieren-Schaltfläche.",
-      "Sie zeigt <strong>Wird gestoppt …</strong>, während der Agent den aktuellen Schritt abschließt. Er hält an einem sicheren Punkt an und nicht mitten in einer Aktion.",
-      "Was er bereits getan hat, bleibt in der Unterhaltung erhalten. Bietet der Hinweis zu einem gestoppten oder pausierten Lauf <strong>Fortfahren</strong> an, setzt der Agent dort fort, wo er aufgehört hat."
+      "Sie zeigt <strong>Wird gestoppt…</strong>, während der Agent den aktuellen Schritt abschließt. Er hält an einem sicheren Punkt an und nicht mitten in einer Aktion.",
+      "Was er bereits getan hat, bleibt in der Unterhaltung erhalten. Bietet der Hinweis zu einem gestoppten oder pausierten Lauf <strong>Fortsetzen</strong> an, setzt der Agent dort fort, wo er aufgehört hat."
     ],
     "busy": "Ist der KI-Dienst zu ausgelastet, um zu antworten, wartet der Agent und macht dann dort weiter, wo er war: zuerst nach einer Minute, dann nach immer längeren Pausen von bis zu fünfzehn Minuten. Solange zeigt er weiter an, dass er arbeitet. Mit der Stopp-Schaltfläche beenden Sie ihn sofort. Dauert das Warten zwei Stunden, sagt Ihnen der Agent das einmal in der Unterhaltung und wartet weiter.",
-    "stalled": "Ein Agent pausiert auch von selbst, wenn eine lange Aufgabe nicht mehr vorankommt: Dreimal hintereinander war sein Arbeitskontext voll und wurde verdichtet, ohne dass er etwas Neues gespeichert hat. Der Hinweis sagt das, und <strong>Fortfahren</strong> oder eine Antwort nimmt die Aufgabe wieder auf.",
-    "document": "Schreibt ein Agent gerade live in ein Dokument, besitzt das Dokument eine eigene Schaltfläche <strong>Stopp</strong>: <strong>Stopp – nichts wird gespeichert</strong>. <strong>Ausblenden</strong> lässt ihn im Hintergrund weiterschreiben."
+    "stalled": "Ein Agent pausiert auch von selbst, wenn eine lange Aufgabe nicht mehr vorankommt: Dreimal hintereinander war sein Arbeitskontext voll und wurde verdichtet, ohne dass er etwas Neues gespeichert hat. Der Hinweis sagt das, und <strong>Fortsetzen</strong> oder eine Antwort nimmt die Aufgabe wieder auf.",
+    "document": "Schreibt ein Agent gerade live in ein Dokument, besitzt das Dokument eine eigene Schaltfläche <strong>Stoppen</strong>: <strong>Stoppen — nichts wird gespeichert</strong>. <strong>Ausblenden</strong> lässt ihn im Hintergrund weiterschreiben."
   },
   "approvals": {
     "title": "Beantworten Sie, was er fragt",
@@ -152,7 +207,7 @@
       "Jede Karte wird einmal beantwortet. Eine Karte, auf die niemand antwortet, läuft ab, und es geschieht nichts.",
       "Manche Karten bieten mehr als eine Antwort. Der Vorschlag des Agent Designers etwa hat <strong>Annehmen</strong>, <strong>Bearbeiten</strong> und <strong>Ablehnen</strong>.",
       "Sind Sie die Person, die genehmigen muss, kann aber diese Unterhaltung nicht sehen, erscheint die Karte zusätzlich in Ihrer Unterhaltung mit dem Personal Assistant.",
-      "Bei E-Mails aus Ihrem eigenen Gmail speichert <strong>Genehmigen und nicht mehr fragen</strong> oder <strong>Vor dem Senden von E-Mails nicht mehr fragen</strong> (<strong>für heute</strong>, <strong>für 30 Tage</strong> oder <strong>bis ich es ausschalte</strong>) eine Regel. Sie nehmen sie unter <strong>Verbundene Konten</strong> wieder zurück. Sie gilt nie für einen Zeitplan oder eine Automatisierung.",
+      "Bei E-Mails aus Ihrem eigenen Gmail speichert <strong>Genehmigen und nicht mehr fragen</strong> oder <strong>Vor dem Senden nicht mehr fragen</strong> (<strong>für heute</strong>, <strong>für 30 Tage</strong> oder <strong>bis ich es deaktiviere</strong>) eine Regel. Sie nehmen sie unter <strong>Verbundene Konten</strong> wieder zurück. Sie gilt nie für einen Zeitplan oder eine Automatisierung.",
       "Eine gesonderte Liste der Freigaben gibt es nicht. Sie befinden sich immer in der Unterhaltung, aus der sie stammen.",
       "Beantworten Sie eine Genehmigungs- oder Berechtigungskarte mit den Bedienelementen auf der Karte selbst, auf dem iPhone wie im Web. Verlangt eine Karte die Anmeldung bei einem Anbieter, melden Sie sich über die Karte an."
     ],
@@ -196,7 +251,7 @@
     "title": "Dateien im Chat senden und öffnen",
     "steps": [
       "Wählen Sie im Nachrichtenfeld <strong>Dateien anhängen</strong> oder ziehen Sie Dateien in die Unterhaltung. Schreiben Sie dazu, was der Agent damit tun soll, und senden Sie die Nachricht. Mit <strong>Entfernen</strong> neben einer Datei nehmen Sie sie vor dem Senden wieder heraus.",
-      "Um eine gesendete Datei zu öffnen, wählen Sie ihren Namen in der Nachricht aus. Mit <strong>Herunterladen</strong> speichern Sie eine Kopie. Mit <strong>In Docs speichern</strong> wählen Sie einen Ordner, in den Sie schreiben dürfen. Schließen Sie die Vorschau, um zur Nachricht zurückzukehren.",
+      "Um eine gesendete Datei zu öffnen, wählen Sie ihren Namen in der Nachricht aus. Mit <strong>Herunterladen</strong> speichern Sie eine Kopie. Mit <strong>In Dokumente speichern</strong> wählen Sie einen Ordner, in den Sie schreiben dürfen. Schließen Sie die Vorschau, um zur Nachricht zurückzukehren.",
       "Wenn Nessie die Zustellung nicht bestätigen konnte, wählen Sie beim ursprünglichen Versuch <strong>Diese Nachricht erneut senden</strong>. Dadurch wird derselbe Sendevorgang geprüft und die Anhänge bleiben zusammen."
     ]
   },
@@ -206,7 +261,7 @@
     "steps": [
       "Öffnen Sie die Unterhaltung und wählen Sie <strong>Dateien</strong> in der Tab-Leiste über den Nachrichten.",
       "Die Dateien werden als Kacheln angezeigt, die neueste zuerst. Ein Bild zeigt sich selbst; jede andere Datei zeigt ein Symbol für ihren Typ. Der Name der Datei steht unter jeder Kachel, der vollständige Name erscheint, wenn Sie darauf zeigen.",
-      "Drücken Sie auf eine Kachel, um die Datei zu öffnen. Von dort aus können Sie sie <strong>herunterladen</strong> oder <strong>In Docs speichern</strong>.",
+      "Drücken Sie auf eine Kachel, um die Datei zu öffnen. Dort wählen Sie <strong>Herunterladen</strong> oder <strong>In Dokumente speichern</strong>.",
       "Wenn eine Unterhaltung mehr Dateien enthält, als auf eine Seite passen, wechseln Sie mit <strong>Weiter</strong> und <strong>Zurück</strong> unter den Kacheln zwischen den Seiten."
     ],
     "notes": [
@@ -240,7 +295,7 @@
       "Ihre Unterhaltung mit dem Personal Assistant oder mit einem eingebauten Agenten ist nur für Sie sichtbar; dort arbeitet der Agent mit Ihren Berechtigungen.",
       "Agenten antworten so ausführlich, wie es eine Kollegin oder ein Kollege täte. Bitten Sie um mehr Details, und sie liefern sie.",
       "Wenn eine Unterhaltung nicht gestartet werden kann, bleibt Ihre Nachricht im Feld und der Grund erscheint darüber, damit nichts verloren geht, was Sie geschrieben haben.",
-      "Sobald Sie eine Unterhaltung mit einem Agenten haben, zeigt seine Startseite unten in der Ecke <strong>Mit der neuesten Unterhaltung beginnen</strong>. Ist das aktiv, öffnet die Auswahl des Agenten im Menü Ihre neueste Unterhaltung statt der Startseite. Wählen Sie den Agenten in der Unterhaltung erneut, um zur Startseite zu gelangen; dort können Sie es ausschalten.",
+      "Sobald Sie eine Unterhaltung mit einem Agenten haben, zeigt seine Startseite unten in der Ecke <strong>Mit der letzten Unterhaltung beginnen</strong>. Ist das aktiv, öffnet die Auswahl des Agenten im Menü Ihre neueste Unterhaltung statt der Startseite. Wählen Sie den Agenten in der Unterhaltung erneut, um zur Startseite zu gelangen; dort können Sie es ausschalten.",
       "Ein Agent kann Arbeit für später planen, wenn Sie ihn darum bitten; siehe <automations>Trigger und Automatisierungen</automations>.",
       "Um die Anweisungen, Werkzeuge und das Modell eines Agenten zu lesen oder zu ändern, drücken Sie <strong>Agentenseite öffnen</strong> in der Titelleiste Ihrer Unterhaltung mit ihm; siehe <agents>Agenten</agents>.",
       "Eine Unterhaltung, die mit lokaler KI läuft, kann nur antworten, solange das lokale Modell verfügbar ist. Antwortet sie nicht, prüfen Sie, ob das Modell läuft, oder versuchen Sie es später erneut; siehe <localModels>lokale Modelle</localModels>."

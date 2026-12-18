@@ -4,9 +4,10 @@
     "title": "So finden Sie ihn",
     "items": [
       "<strong>Fragen Sie in der Unterhaltung.</strong> Sagen Sie einem Agenten, was er wann tun soll – „jeden Montag um 8:00 Uhr die Tickets der letzten Woche zusammenfassen“ –, und er legt den Zeitplan selbst an.",
-      "Seite eines Agenten → <strong>Trigger</strong>: alles, was diesen Agenten weckt; einmalige Zeitpläne, die bereits gelaufen sind, stehen unter <strong>Erledigt</strong>. <strong>… für einen neuen Zeitplan fragen</strong> öffnet Ihre Unterhaltung mit dem Agenten, der den Zeitplan selbst einrichten kann; <strong>Trigger selbst hinzufügen</strong> öffnet das Formular für jede Art von Trigger.",
-      "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Zeitpläne und Trigger</strong> — die Auslöser, auf die Sie Zugriff haben, filterbar nach Agent, Projekt, Typ und Status.",
-      "Ihre Unterhaltung mit dem <strong>Personal Assistant</strong> → <strong>Trigger</strong>: die Trigger, die Sie für Ihren eigenen Assistenten eingerichtet haben. Nur Sie sehen sie.",
+      "Seite eines Agenten → <strong>Auslöser</strong>: alles, was diesen Agenten weckt; einmalige Zeitpläne, die bereits gelaufen sind, stehen unter <strong>Erledigt</strong>. <strong>… für einen neuen Zeitplan fragen</strong> öffnet Ihre Unterhaltung mit dem Agenten, der den Zeitplan selbst einrichten kann; <strong>Auslöser selbst hinzufügen</strong> öffnet das Formular für jede Art von Trigger.",
+      "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Zeitpläne und Auslöser</strong> — die Auslöser, auf die Sie Zugriff haben, filterbar nach Agent, Projekt, Typ und Status.",
+      "Ihre Unterhaltung mit dem <strong>Personal Assistant</strong> → <strong>Auslöser</strong>: die Trigger, die Sie für Ihren eigenen Assistenten eingerichtet haben. Nur Sie sehen sie.",
+      "Wenn nur Sie und ein Agent beteiligt sind, öffnen Sie eine beliebige Unterhaltung außer seiner Hauptunterhaltung und wählen Sie <strong>Auslöser</strong>, um die Auslöser zu sehen, die dort posten. Alles andere, was dort postet, steht unter <strong>Postet auch hier</strong>.",
       "Öffnen Sie in einem Kanal <strong>Details</strong> → <strong>Automatisierungen</strong>, um zu sehen, was für diesen Kanal eingerichtet ist.",
       "Die Spalteneinstellungen eines Projekt-Boards, ein Dokumentordner und die E-Mail-Einstellungen eines Postfachs bieten die Trigger an, die dorthin gehören: Ticketänderung, Dokumentänderung und eingegangene E-Mail."
     ]
@@ -22,10 +23,10 @@
     "title": "Was einen Agenten wecken kann",
     "items": [
       "<strong>Zeitplan</strong> – einmal zu einer festgelegten Zeit oder nach einem wiederkehrenden Plan wie <strong>Werktags 9:00</strong>, in der Zeitzone Ihrer Wahl.",
-      "<strong>Intervall</strong> – alle so und so viele Minuten, ab einem ersten Lauf Ihrer Wahl, optional bis zu einer Zeit unter <strong>Beenden nach</strong>.",
+      "<strong>Intervall</strong> – alle so und so viele Minuten, ab einem ersten Lauf Ihrer Wahl, optional bis zu einer Zeit unter <strong>Stoppen nach</strong>.",
       "<strong>Ereignis</strong> – wenn in Nessie etwas geschieht, etwa wenn eine Aufgabe ihren Status ändert, ein Workflow abgeschlossen wird, ein neuer Kommentar auf der Facebook-Seite oder dem Instagram-Konto des Teams erscheint oder Empfänger einen Newsletter öffnen.",
       "<strong>Webhook</strong> – wenn ein anderer Dienst Nessie mit dem eigenen Schlüssel dieses Triggers aufruft. Wählen Sie „Nicht vertrauenswürdige Eingaben“ und geben Sie 2–8 Kategorien an. Jev sortiert, ohne den Agenten zu starten. Verdächtige oder unklare Eingaben bleiben zur Prüfung im Verlauf. Das Original ist 7 Tage verfügbar. Wenn Sie Kategorie und Referenz in DeepCRM speichern, können Ihre Automatisierungen starten.",
-      "<strong>Ticketänderung</strong> – wenn eine Person einem Agenten ein Ticket zuweist oder es in eine Spalte für den Arbeitsbeginn verschiebt. Jedes Ticket erhält seinen eigenen Arbeits-Thread, und der Agent sendet dieser Person eine Karte <strong>Arbeit begonnen</strong> in ihrer Unterhaltung mit ihm.",
+      "<strong>Ticketänderung</strong> – wenn eine Person einem Agenten ein Ticket zuweist oder es in eine Spalte für den Arbeitsbeginn verschiebt. Jedes Ticket erhält seinen eigenen Arbeits-Thread. Seine Karte <strong>Arbeit begonnen</strong> und seine Neuigkeiten kommen in eine Unterhaltung für das Projekt: bei einem privaten Agenten in die des Besitzers, bei einem geteilten Agenten in die der Person, die die Arbeit gestartet hat.",
       "<strong>Dokumentänderung</strong> – nachdem eine Person ein Projektdokument gespeichert hat, das der Agent beobachtet. Er prüft die Änderung in einem Faden.",
       "<strong>E-Mail eingegangen</strong> – wenn in einem Postfach Post eintrifft: <strong>E-Mail prüfen</strong>, <strong>Antwort vorbereiten</strong> oder <strong>Automatisch antworten</strong>.",
       "<strong>Manuell</strong> – nur wenn jemand <strong>Jetzt starten</strong> drückt."
@@ -47,13 +48,14 @@
   "schedule": {
     "title": "Einen Agenten planen",
     "steps": [
-      "Öffnen Sie die Seite des Agenten → <strong>Trigger</strong> → <strong>Trigger selbst hinzufügen</strong>. Damit der Agent ihn stattdessen einrichtet, siehe unten <strong>Zeitplan aus einer Unterhaltung</strong>.",
-      "Geben Sie einen <strong>Triggernamen</strong> ein, etwa „Prüfung der Morgenlieferungen“, und wählen Sie unter <strong>Triggertyp</strong> den Eintrag <strong>Zeitplan</strong>.",
-      "Prüfen Sie den <strong>Agenten</strong> und wählen Sie den <strong>Kanal</strong>, in den er schreibt.",
+      "Öffnen Sie die Seite des Agenten → <strong>Auslöser</strong> → <strong>Auslöser selbst hinzufügen</strong>. Damit der Agent ihn stattdessen einrichtet, siehe unten <strong>Zeitplan aus einer Unterhaltung</strong>.",
+      "Geben Sie unter <strong>Name des Auslösers</strong> einen Namen ein, etwa „Prüfung der Morgenlieferungen“, und wählen Sie unter <strong>Auslösertyp</strong> den Eintrag <strong>Zeitplan</strong>.",
+      "Prüfen Sie das Feld <strong>Agent</strong> und wählen Sie den <strong>Kanal</strong>, in den er schreibt.",
       "Wählen Sie unter <strong>Zeitplanmodus</strong> <strong>Einmalig</strong> und eine Zeit unter <strong>Ausführen um</strong> oder <strong>Cron</strong> für einen wiederkehrenden Plan.",
       "Bei einem wiederkehrenden Plan wählen Sie unter <strong>Wiederholung</strong> einen Eintrag – <strong>Stündlich</strong>, <strong>Täglich 9:00</strong>, <strong>Werktags 9:00</strong>, <strong>Wöchentlich Mo 9:00</strong> oder <strong>Monatlich am 1. um 9:00</strong> – und prüfen Sie die <strong>Zeitzone</strong>. <strong>Erweitert</strong> nimmt jede andere Taktung an. Die Zeile unter der Auswahl zeigt, wann er läuft.",
-      "Bei einer Prüfung, die meist nichts findet, aktivieren Sie <strong>Stille Läufe in eine Statusmeldung zusammenfassen</strong>: Ein Lauf ohne Neuigkeiten bearbeitet die letzte Meldung, statt eine neue hinzuzufügen.",
-      "Drücken Sie <strong>Trigger erstellen</strong>."
+      "Bei einer Prüfung, die meist nichts findet, aktivieren Sie <strong>Stille Läufe in einer Statusmeldung bündeln</strong>: Ein Lauf ohne Neuigkeiten bearbeitet die letzte Meldung, statt eine neue hinzuzufügen.",
+      "Wenn der Zeitplan sich wiederholt und Sie als Kanal den Ort gewählt haben, an dem nur Sie und der Agent sind, bekommt er dort eine eigene Unterhaltung, und das Formular zeigt <strong>Seine Updates erscheinen in einer eigenen Unterhaltung.</strong> Öffnen Sie das Formular vom Tab <strong>Auslöser</strong> einer anderen Unterhaltung als der Hauptunterhaltung des Agenten aus, bietet es zusätzlich <strong>Stattdessen in dieser Unterhaltung posten</strong>.",
+      "Drücken Sie <strong>Auslöser erstellen</strong>."
     ],
     "instructions": "Bei jedem Aufwachen arbeitet der Agent anhand seiner eigenen Anweisungen. Schreiben Sie dort hinein, was ein geplanter Lauf tun soll, oder bitten Sie den Agenten im Gespräch darum; dabei wird die Aufgabe zusammen mit dem Zeitplan gespeichert. Öffnen Sie Ihren privaten Wochenplan und aktivieren Sie die Terminanzahl. Der Kanal erhält die Anzahl der Termine in Ihrem persönlichen Kalender, die in den vorherigen 168 Stunden begonnen haben. Ausschalten stoppt künftige Beiträge. Frühere Zahlen bleiben im gewählten Kanal. Wählen Sie einen geschützten Kanal. Wenn Nessie eine Wochenzählung vollständig verpasst und der nächste geplante Termin erreicht ist, überspringt es die verpasste Zählung. Nessie veröffentlicht die Zahl für jede Woche höchstens einmal. Wenn ein Agent zu festen Zeiten läuft, überspringt Nessie einen vollständig verpassten Lauf, sobald der nächste Termin fällig ist. Bereits eingeplante Arbeit kann ausgeführt werden, wenn der Zugriff weiterhin erlaubt ist. Wenn du die Wochenzählung ausschaltest, während Nessie sie vorbereitet, überspringt Nessie sie, falls die Änderung vor der Veröffentlichung wirksam wird. Die Veröffentlichung der wöchentlichen Anzahl Ihrer Kalendertermine schalten Sie hier ein oder aus: Seite eines Agenten → Trigger.",
     "figureAlt": "Einen Trigger anlegen: ein Cron-Zeitplan, der werktags um 9:00 Uhr in der Zeitzone Europe/London wiederholt wird",
@@ -62,7 +64,7 @@
   "visibility": {
     "title": "Privat oder teamweit",
     "items": [
-      "Wählen Sie die Sichtbarkeit, wenn das Feld <strong>Für wen er ist</strong> erscheint. Bei Ereignissen aus dem Katalog und Sentry-Webhooks gibt es diese Auswahl nicht. Ein neuer Zeitplan beginnt als <strong>privat</strong>; ein Webhook, ein Ereignis oder ein manueller Trigger beginnt als <strong>teamweit</strong>. Sie können die Wahl später im Editor des Triggers ändern.",
+      "Wählen Sie die Sichtbarkeit, wenn das Feld <strong>Für wen er ist</strong> erscheint. Bei Ereignissen aus dem Katalog und Sentry-Webhooks gibt es diese Auswahl nicht. Ein neuer Zeitplan beginnt als <strong>Privat</strong>; ein Webhook, ein Ereignis oder ein manueller Trigger beginnt als <strong>Teamweit</strong>. Sie können die Wahl später im Editor des Triggers ändern.",
       "<strong>Privat</strong> — nur Sie sehen den Trigger, und nur Sie können ihn ändern. Er läuft in Ihrem Namen, sodass der Agent die Dateien und verbundenen Konten nutzen kann, auf die Sie Zugriff haben.",
       "<strong>Teamweit</strong> — er läuft mit dem eigenen Zugriff des Agenten im Team, nie mit Ihren persönlichen Dateien. Das gilt auch, wenn Sie <strong>Jetzt starten</strong> wählen.",
       "Inhaber und Administratoren der Organisation sehen in den Listen die teamweiten Auslöser, auf die sie Zugriff haben, und ihre eigenen privaten Auslöser. Niemand sonst sieht einen privaten Trigger, auch kein Organisationsinhaber oder Administrator.",
@@ -74,6 +76,7 @@
     "title": "Aus einer Unterhaltung planen",
     "items": [
       "Bitten Sie einen beliebigen Agenten, etwas später oder regelmäßig zu tun. Er liest Uhrzeiten in Ihrer Zeitzone, die Sie unter <strong>Deine Einstellungen</strong> → <strong>Profil</strong> festlegen.",
+      "Wenn nur Sie und ein Agent beteiligt sind, bekommt ein Zeitplan, der sich wiederholt, eine eigene Unterhaltung unter <strong>Laufend</strong>. Sagen Sie „poste es hier“, damit er im Chat bleibt; dieser Chat steht dann unter <strong>Laufend</strong>. Eine einmalige Erinnerung kommt in den Chat zurück, in dem Sie gefragt haben.",
       "Geben Sie für eine Erinnerung oder eine Teamnotiz den genauen Text, das Ziel, die Uhrzeit und die Zeitzone an. Bitten Sie zum Beispiel darum, hier jeden Freitag um 15:00 Uhr Europe/London „Bitte sendet eure Aktualisierungen“ zu veröffentlichen. Alle Personen in einem gemeinsamen Kanal sehen denselben Beitrag zur selben Zeit.",
       "Fragen Sie „Was hast du geplant?“, um den gespeicherten Text und die nächste Zustellung zu prüfen. Die Zeitpläne erscheinen auch unter den Auslösern des Agents. Wenn Sie den Wortlaut einer bestimmten Nachricht ändern möchten, bitten Sie den Agent, sie abzubrechen und den Ersatz zu speichern."
     ]
@@ -84,7 +87,7 @@
       "<strong>Jetzt starten</strong> startet ihn sofort. Drücken Sie auf den Namen des Triggers, um seine Seite zu öffnen; dort erscheint der Lauf unter <strong>Letzte Zustellungen</strong>.",
       "<strong>Pausieren</strong> stoppt ihn, bis Sie <strong>Fortsetzen</strong> drücken. <strong>Bearbeiten</strong> ändert ihn. Wenn Sie einen Dokumentauslöser pausieren, starten ausstehende Prüfungen nicht. Erreicht ein Zeitplan sein festgelegtes Ende, kann der letzte geplante Lauf noch stattfinden.",
       "Ein Zeitplan, der nur einmal laufen soll, wandert nach <strong>Erledigt</strong>, sobald sein Zeitpunkt vorbei ist: eine Zeile mit dem Zeitpunkt des Laufs und dem Ergebnis. Drücken Sie auf die Zeile, um sie zu öffnen. Um ihn erneut laufen zu lassen, drücken Sie auf seiner Seite <strong>Bearbeiten</strong> und geben Sie einen neuen Zeitpunkt an; er kehrt dann zu den aktiven Zeitplänen zurück.",
-      "Auf dem Tab <strong>Trigger</strong> eines Agenten werden die aktiven Trigger immer vollständig oberhalb der erledigten angezeigt. Die Liste der erledigten Trigger ist seitenweise aufgeteilt; blättern Sie unten. Unter <strong>Automatisierungen</strong> zeigt der Filter <strong>Erledigt</strong> die für Sie sichtbaren erledigten Auslöser.",
+      "Auf dem Tab <strong>Auslöser</strong> eines Agenten werden die aktiven Trigger immer vollständig oberhalb der erledigten angezeigt. Die Liste der erledigten Trigger ist seitenweise aufgeteilt; blättern Sie unten. Unter <strong>Automatisierungen</strong> zeigt der Filter <strong>Erledigt</strong> die für Sie sichtbaren erledigten Auslöser.",
       "Beim Löschen eines Ticket-Triggers endet die Automatisierung und der Arbeitsverlauf bleibt erhalten. <strong>Pausieren</strong> Sie andere Auslöser mit Zustellungsverlauf. Öffnen Sie nach der Reaktivierung ein bereits zugewiesenes Ticket und wählen Sie neben dem Trigger <strong>Jetzt starten</strong>. Zuweisungen während der Pause starten die Arbeit nicht automatisch.",
       "Hält ein Zeitplan von selbst an, nennt seine Seite den Grund und was zu tun ist. Wenn Sie die Ursache behoben haben, startet <strong>Erneut autorisieren</strong> ihn wieder."
     ]
@@ -92,7 +95,7 @@
   "history": {
     "title": "Prüfen, warum ein Auslöser ausgeführt wurde oder nicht",
     "steps": [
-      "Öffnen Sie den Auslöser anhand seines Namens. Prüfen Sie bei einem Zeitplan oder Intervall <strong>Nächste Ausführung</strong>. Ein Auslöser kann <strong>Aktiv</strong> sein, obwohl seine letzte Ausführung fehlgeschlagen ist. Prüfen Sie deshalb auch das jüngste Ergebnis.",
+      "Öffnen Sie den Auslöser anhand seines Namens. Prüfen Sie bei einem Zeitplan oder Intervall <strong>Nächster Lauf</strong>. Ein Auslöser kann auf <strong>Ein</strong> stehen, obwohl seine letzte Ausführung fehlgeschlagen ist. Prüfen Sie deshalb auch das jüngste Ergebnis.",
       "Unter <strong>Letzte Zustellungen</strong> finden Sie Uhrzeit und Quelle des Versuchs. <strong>Zugestellt</strong> bedeutet, dass eine Ausführung gestartet wurde. Prüfen Sie den Ausführungsstatus und die Zielunterhaltung, um das Ergebnis zu sehen. <strong>Fehlgeschlagen</strong> bedeutet, dass die Ausführung nicht starten konnte. <strong>Übersprungen</strong> kann bedeuten, dass nichts zu tun war oder die vorherige Ausführung noch lief. Lesen Sie den Grund neben dem Ergebnis, falls einer angezeigt wird.",
       "Für einen älteren Versuch wählen Sie <strong>Nächste Seite</strong> oder ändern Sie <strong>Einträge pro Seite</strong>. Wenn der Auslöser Aufmerksamkeit erfordert, folgen Sie den Anweisungen auf seiner Seite, bevor Sie es erneut versuchen.",
       "Öffnen Sie das Denkprotokoll in der Unterhaltung. Wenn Sie Zugriff auf den Auslöser haben, sehen Sie dort, welcher Auslöser den Lauf gestartet hat."
@@ -106,7 +109,7 @@
   "subscriptions": {
     "title": "E-Mail-Updates von einem Agent erhalten",
     "steps": [
-      "Öffnen Sie auf der Seite eines gemeinsam genutzten Agents <strong>Zugriff</strong> und aktivieren Sie <strong>Mich über seine Nachrichten per E-Mail informieren</strong>. Die Option ist für Agents verfügbar, die E-Mails an Abonnenten senden dürfen.",
+      "Öffnen Sie auf der Seite eines gemeinsam genutzten Agents <strong>Zugriff</strong> und aktivieren Sie <strong>Mir seine E-Mails senden</strong>. Die Option ist für Agents verfügbar, die E-Mails an Abonnenten senden dürfen.",
       "Wenn der Agent ein Update an Abonnenten sendet, stammt es von seiner eigenen E-Mail-Adresse. Enthält das Update Material, das nicht alle Abonnenten lesen dürfen, bittet der Agent vor dem Versand in der Unterhaltung um eine Prüfung.",
       "Kehren Sie zu <strong>Zugriff</strong> zurück und deaktivieren Sie die Option, um keine Updates mehr zu erhalten. Jede Person im Team verwaltet ihr eigenes Abonnement."
     ]
@@ -115,7 +118,7 @@
     "title": "Was die Begriffe bedeuten",
     "items": [
       "<strong>Ein</strong> — er läuft zu seinem nächsten Zeitpunkt oder Ereignis.",
-      "<strong>Ausgeschaltet</strong> — jemand hat ihn pausiert, oder ein wiederkehrender Zeitplan hat seine Zeit unter <strong>Beenden nach</strong> überschritten.",
+      "<strong>Ausgeschaltet</strong> — jemand hat ihn pausiert, oder ein wiederkehrender Zeitplan hat seine Zeit unter <strong>Stoppen nach</strong> überschritten.",
       "<strong>Erledigt</strong> — er sollte nur einmal laufen, und dieser Zeitpunkt ist vorbei. Er läuft nicht erneut, außer Sie geben ihm einen neuen Zeitpunkt.",
       "<strong>Fehler</strong> — er hat aufgehört zu laufen; seine Seite nennt den Grund.",
       "<strong>Braucht Aufmerksamkeit</strong> — Die Autorisierung des Auslösers konnte nicht geprüft werden. Öffnen Sie ihn, um ihn erneut zu autorisieren.",
@@ -127,7 +130,8 @@
     "items": [
       "Ein geplanter Lauf meldet nur Auffälligkeiten. Gibt es nichts Neues, kann der Agent beenden, ohne etwas zu schreiben.",
       "Trigger für Ihren Personal Assistant gehören nur Ihnen und schreiben ausschließlich in Ihre eigene Unterhaltung mit ihm.",
-      "Eingebaute Agenten besitzen keine eigenen Trigger; fragen Sie stattdessen Ihren Personal Assistant oder einen Ihrer Agenten.",
+      "Die Seite eines Auslösers verlinkt unter <strong>Ziel</strong> die Unterhaltung, in die er postet, sofern Sie sie öffnen können. Um seine Updates zu verschieben, öffnen Sie diese Unterhaltung und nutzen Sie <strong>Updates in eine neue Unterhaltung verschieben</strong>, oder sagen Sie es dem Agenten; siehe <conversations>mit einem Agenten arbeiten</conversations>.",
+      "Außer Ihrem Personal Assistant haben eingebaute Agenten keine Auslöser, die Sie selbst hinzufügen können. Der Dashboard Designer kann ein Dashboard nach Zeitplan aktualisieren, wenn Sie ihn in der Unterhaltung dieses Dashboards darum bitten. Für alles andere fragen Sie Ihren Personal Assistant oder einen Ihrer Agenten.",
       "Workflows und Stapelaufträge stehen neben den Triggern unter <strong>Admin</strong> → <strong>Automatisierungen</strong>. Führen Sie den Workflow im Editor aus, um die Beispielausgaben der Schritte für das ausgewählte Team zu aktualisieren. Öffnen Sie einen Stapelauftrag in dem Team, in dem Sie ihn erstellt haben. Der Workflow-Katalog zählt die Installationen, die Sie im ausgewählten Team sehen können.",
       "Erreicht ein Workflow einen blockierten Schritt, wartet er. Ein Administrator kann den Lauf öffnen und den Schritt freigeben oder überspringen. Wird der Lauf abgebrochen, starten ausstehende Schritte nicht mehr.",
       "Startet ein Ereignis einen Workflow mit einem Agentenschritt, der einen Start durch eine Person erfordert, schlägt der Lauf fehl. Öffnen Sie den Lauf, um den Grund zu sehen. Starten Sie einen neuen Lauf manuell mit Ihren eigenen Berechtigungen.",
@@ -139,10 +143,10 @@
     "title": "Sentry-Probleme in Fehlertickets verwandeln",
     "steps": [
       "Legen Sie auf Ihrem Projekt-Board drei Epics für die überwachten Bereiche an, etwa Bugs - Admin, Bugs - API und Bugs - Apps. Legen Sie einen Agenten für die Triage an und wählen Sie sein Modell.",
-      "Öffnen Sie die Seite des Agenten → <strong>Trigger</strong> → <strong>Trigger selbst hinzufügen</strong>. Wählen Sie <strong>Webhook</strong> und unter <strong>Webhook-Quelle</strong> den Eintrag <strong>Sentry</strong>.",
-      "Wählen Sie das <strong>Nessie-Projekt</strong>, das <strong>Board</strong> und den <strong>Ticket-Typ</strong> Bug. Tragen Sie unter <strong>Sentry-Projekte den Epics zuordnen</strong> für jedes Sentry-Projekt den Slug ein und wählen Sie das passende Epic.",
-      "Belassen Sie <strong>Neue und wieder aufgetretene Probleme</strong>, um das Aufkommen zu begrenzen. <strong>Jedes Fehlerereignis</strong> setzt Sentry Business oder Enterprise und ein Abonnement für Fehler-Webhooks voraus.",
-      "Legen Sie in Sentry eine interne Integration an. Fügen Sie ihr Client-Secret unter <strong>Sentry-Client-Secret</strong> ein und drücken Sie <strong>Trigger erstellen</strong>. Kopieren Sie die entstandene <strong>Webhook-URL</strong> in Sentry und abonnieren Sie die Webhooks für Probleme.",
+      "Öffnen Sie die Seite des Agenten → <strong>Auslöser</strong> → <strong>Auslöser selbst hinzufügen</strong>. Wählen Sie <strong>Webhook</strong> und unter <strong>Webhook-Quelle</strong> den Eintrag <strong>Sentry</strong>.",
+      "Wählen Sie das <strong>Nessie-Projekt</strong>, das <strong>Board</strong> und den <strong>Tickettyp</strong> Bug. Tragen Sie unter <strong>Sentry-Projekte Epics zuordnen</strong> für jedes Sentry-Projekt den Slug ein und wählen Sie das passende Epic.",
+      "Belassen Sie <strong>Neue und erneut aufgetretene Fehler</strong>, um das Aufkommen zu begrenzen. <strong>Jedes Fehlerereignis</strong> setzt Sentry Business oder Enterprise und ein Abonnement für Fehler-Webhooks voraus.",
+      "Legen Sie in Sentry eine interne Integration an. Fügen Sie ihr Client-Secret unter <strong>Sentry-Client-Secret</strong> ein und drücken Sie <strong>Auslöser erstellen</strong>. Kopieren Sie die entstandene <strong>Webhook-URL</strong> in Sentry und abonnieren Sie die Webhooks für Probleme.",
       "Verbinden Sie unter <strong>Apps</strong> in Nessie ein projektweit geteiltes, nur lesendes Sentry-Integrationstoken und gewähren Sie dem Agenten seine geprüften Lesewerkzeuge. Aktivieren Sie im Tab <strong>Zugriff</strong> des Agenten <strong>Ticket lesen</strong> und <strong>Ticket aktualisieren</strong>. Nutzen Sie einen Kanal des Zielprojekts und weisen Sie den Agenten an, die bestehende Beschreibung beim Anhängen von Ergebnissen beizubehalten."
     ],
     "limits": "Jedes Sentry-Problem erhält genau ein Ticket und eine erste Analyse. Wiederholte Ereignisse aktualisieren seinen Eingang, ohne einen weiteren Modelllauf auszulösen; bei wieder aufgetretenen Problemen ist pro Problem und UTC-Tag ein Nachfassen erlaubt. Menschliche Änderungen am Ticket bleiben erhalten. Viele verschiedene Probleme können dennoch viele Analysen auslösen; nutzen Sie daher bei Bedarf die Ausgabenkontrollen Ihres Agenten und Teams.",
@@ -151,9 +155,9 @@
   "boardResearch": {
     "title": "Unternehmen einzeln aus einem Board recherchieren",
     "steps": [
-      "Öffnen Sie die Seite des Recherche-Agenten → <strong>Info</strong> und wählen Sie sein eigenes, zugelassenes lokales Modell. Verwenden Sie zwei getrennte Agenten, die einer Person gehören, für das ausgewählte Team sichtbar sind und beide im öffentlichen Projektkanal des Boards liegen.",
-      "Auf dem Tab <strong>Trigger</strong> des Koordinators wählen Sie <strong>Trigger selbst hinzufügen → Ticketänderung</strong> und legen eine Regel an, die die Spalte <strong>Review</strong> des Boards aufgreift. Behalten Sie das bestehende Modell und den Zugriff des Koordinators bei.",
-      "Auf dem Tab <strong>Trigger → Trigger selbst hinzufügen → Ticketänderung</strong> des Recherche-Agenten wählen Sie dasselbe Board, seine Aufnahmespalten für die Recherche und <strong>Bei Aufnahme zuweisen</strong>. Die Spalte Review darf die Arbeit des Recherche-Agenten weder starten noch beenden.",
+      "Öffnen Sie die Seite des Recherche-Agenten → <strong>Über</strong> und wählen Sie sein eigenes, zugelassenes lokales Modell. Verwenden Sie zwei getrennte Agenten, die einer Person gehören, für das ausgewählte Team sichtbar sind und beide im öffentlichen Projektkanal des Boards liegen.",
+      "Auf dem Tab <strong>Auslöser</strong> des Koordinators wählen Sie <strong>Auslöser selbst hinzufügen → Ticketänderung</strong> und legen eine Regel an, die die Spalte <strong>Review</strong> des Boards aufgreift. Behalten Sie das bestehende Modell und den Zugriff des Koordinators bei.",
+      "Auf dem Tab <strong>Auslöser → Auslöser selbst hinzufügen → Ticketänderung</strong> des Recherche-Agenten wählen Sie dasselbe Board, seine Aufnahmespalten für die Recherche und <strong>Bei Aufnahme zuweisen</strong>. Die Spalte Review darf die Arbeit des Recherche-Agenten weder starten noch beenden.",
       "Aktivieren Sie <strong>gesponserte Unternehmensrecherche</strong>. Wählen Sie den genauen Koordinator, die Spalte Review, die empfangende Regel und die erlaubten CRM-Werkzeuge. Wählen Sie für den Abgleich die vom Anbieter als rein lesend deklarierten Werkzeuge. Der bestehende Werkzeugzugriff gilt weiterhin: Erteilen Sie dem Recherche-Agenten die Aktion <strong>ticket_research_ready</strong> über die vorhandenen Steuerelemente unter <strong>Erweitert → Zugriff</strong>. Speichern Sie als die Person, die diese Arbeit sponsert.",
       "Geben Sie dem Recherche-Agenten eine dauerhafte Recherche-Checkliste sowie die Anweisung, belegte CRM-Recherche und ein vollständiges Dossier zu speichern, das vom Ticket und vom CRM aus verlinkt ist. Der Koordinator kann nun Unternehmenstickets in die gewählten Aufnahmespalten legen. Der Recherche-Agent behält ein Unternehmen vollständig, bis er die gespeicherten Belege ausdrücklich übergibt; das Board liefert das nächste Unternehmen."
     ],

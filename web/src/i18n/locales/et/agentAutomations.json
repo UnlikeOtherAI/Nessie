@@ -7,6 +7,7 @@
       "Agendi lehel → <strong>Päästikud</strong>: kõik, mis seda agenti äratab, ja ühekordsed ajastused, mis on juba käivitunud, on loetletud jaotises <strong>Lõpetatud</strong>. <strong>Küsi … uut ajastust</strong> avab vestluse agendiga, kes saab ajastuse ise seadistada; <strong>Lisa päästik ise</strong> avab vormi igat tüüpi päästiku jaoks.",
       "<strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Ajastused ja päästikud</strong> — päästikud, millele sul on ligipääs, mida saab filtreerida agendi, projekti, tüübi ja oleku järgi.",
       "Sinu <strong>isikliku assistendi</strong> vestlus → <strong>Päästikud</strong>: sinu assistendi jaoks seadistatud päästikud. Neid näed ainult sina.",
+      "Kui vestluses oleme ainult sina ja agent, ava mis tahes vestlus peale tema põhivestluse ja vali <strong>Päästikud</strong>, et näha sinna postitavaid päästikuid. Kõik muu, mis sinna postitab, on loendis <strong>Siia postitab ka</strong>.",
       "Kanalis ava <strong>Details</strong> → <strong>Automations</strong>, et näha, mis on selle kanali jaoks seadistatud.",
       "Projektitahvli veergude seadistused, dokumendikaust ja postkasti e-posti seaded pakuvad päästikuid, mis neisse kuuluvad: pileti muutus, dokumendi muutus ja saabunud e-kiri."
     ]
@@ -25,7 +26,7 @@
       "<strong>Intervall</strong> — iga mitme minuti järel, alates valitud esimesest käivitusest, valikuliselt kuni ajani <strong>Peata pärast</strong>.",
       "<strong>Sündmus</strong> — kui Nessies midagi juhtub, näiteks pileti oleku muutus, töövoo lõppemine, uus kommentaar meeskonna Facebooki lehel või Instagrami kontol või saajate uudiskirja avamine.",
       "<strong>Veebikonks</strong> — kui mõni teine teenus kutsub Nessiet selle päästiku enda võtmega. Vali ebausaldusväärne sisend, et sortida andmeid agenti käivitamata. Kahtlased sisendid jäävad ülevaatamiseks. Soovi korral saad salvestada kategooria ja viite DeepCRM-i, mis võib käivitada sinu automaatikareeglid.",
-      "<strong>Pileti muutus</strong> — kui inimene määrab pileti agendile või viib selle töö alustamise veergu. Igal piletil on oma töölõim ja agent saadab sellele inimesele tema vestluses agendiga kaardi <strong>Töö on alanud</strong>.",
+      "<strong>Pileti muutus</strong> — kui inimene määrab pileti agendile või viib selle töö alustamise veergu. Igal piletil on oma töölõim. Selle kaart <strong>Töö on alanud</strong> ja uudised lähevad projekti vestlusse: privaatse agendi puhul omaniku vestlusse, jagatud agendi puhul selle inimese vestlusse, kes töö alustas.",
       "<strong>Dokumendi muutus</strong> — pärast seda, kui inimene salvestab projektidokumendi, mida agent jälgib. Agent vaatab muudatuse üle lõimes.",
       "<strong>E-kiri saabunud</strong> — kui postkasti jõuab kiri: <strong>Vaata e-kiri üle</strong>, <strong>Valmista vastus ette</strong> või <strong>Vasta automaatselt</strong>.",
       "<strong>Käsitsi</strong> — ainult siis, kui keegi vajutab nuppu <strong>Käivita kohe</strong>."
@@ -53,6 +54,7 @@
       "Jaotises <strong>Ajastuse režiim</strong> vali <strong>Ühekordne</strong> ja aeg jaotises <strong>Käivitamise aeg</strong>, või <strong>Cron</strong> korduva ajastuse jaoks.",
       "Korduva ajastuse jaoks vali jaotises <strong>Kordub</strong> üks valik — <strong>Iga tund</strong>, <strong>Iga päev 9:00</strong>, <strong>Tööpäevad 9:00</strong>, <strong>Iga nädal E 9:00</strong> või <strong>Igal kuul 1. kuupäeval 9:00</strong> — ning kontrolli <strong>Ajavööndit</strong>. <strong>Täpsemalt</strong> võimaldab mis tahes muu ajastuse. Valikute all olev rida ütleb, millal päästik käivitub.",
       "Kontrolli, mis tavaliselt ei leia midagi, lülita sisse <strong>Koonda vaiksed käivitused üheks olekusõnumiks</strong>: käivitus ilma uue infota muudab viimast sõnumit, selle asemel et lisada uus.",
+      "Kui ajakava kordub ja valisid oma vestluse agendiga, kus oled ainult sina, saab see sinna oma vestluse ja vorm ütleb <strong>Selle uuendused ilmuvad omaette vestlusesse.</strong> Kui vorm avatakse mõne muu kui agendi põhivestluse vahekaardilt <strong>Päästikud</strong>, pakub see ka valikut <strong>Postita hoopis siia vestlusse</strong>.",
       "Vajuta <strong>Loo päästik</strong>."
     ],
     "instructions": "Iga kord, kui ta ärkab, töötab agent oma juhiste järgi. Kirjuta need juhised sisse, mida ajastatud käivitus peab tegema, või palu agendil seda vestluses, mis salvestab ülesande koos ajastusega. Ava oma privaatne nädalakava ja lülita sisse kalendrisündmuste loendus, et avaldada eelneva 168 tunni jooksul isiklikus kalendris alanud sündmuste arv. Väljalülitamine peatab uued postitused. Varasemad arvud jäävad valitud kanalisse. Vali kaitstud kanal. Kui Nessiel jääb nädala loendus täielikult tegemata ja saabub järgmine ajastatud aeg, jätab Nessie vahele jäänud loenduse avaldamata. Iga nädala loendustulemus avaldatakse ainult üks kord. Kindlatel kellaaegadel korduvate agendikäivituste puhul jätab Nessie täielikult vahele jäänud käivituse tegemata, kui saabub järgmine aeg. Järjekorda lisatud töö saab käivituda, kui juurdepääs on endiselt lubatud. Kui lülitad nädalaloenduse selle ettevalmistamise ajal välja, jätab Nessie tulemuse avaldamata, kui muudatus jõustub enne avaldamist. Kalendrisündmuste nädalaarvu avaldamise saad sisse või välja lülitada siin: Agendi lehel → Päästikud.",
@@ -74,6 +76,7 @@
     "title": "Ajasta vestlusest",
     "items": [
       "Palu mis tahes agendil teha midagi hiljem või korduvalt. Ta loeb kellaaegu sinu ajavööndis, mille määrad jaotises <strong>Sinu seaded</strong> → <strong>Profiil</strong>.",
+      "Sinu vestluses agendiga, kus oled ainult sina, saab korduv ajakava oma vestluse, mis on loendis <strong>Käimasolevad</strong>. Ütle „postita see siia“, et see jääks tšatti, mis on siis samuti loendis <strong>Käimasolevad</strong>. Ühekordne meeldetuletus tuleb tagasi tšatti, kus seda palud.",
       "Meeldetuletuse või meeskonna märgukirja jaoks anna täpne tekst, sihtkoht, aeg ja ajavöönd. Näiteks, anna talle käsk postitada “Please send your updates” siinkohal igal reedel 15:00 Europe/London. Jagatud kanalis saavad kõik sama postituse samal ajal.",
       "Küsi “what have you scheduled?”, et kontrollida salvestatud teksti ja järgmist ülekannet. Kellendused ilmuvad ka agenti triggers all. Täpse sõnumi sõnastuse muutmiseks anna agentile käsk tühistada see ja salvestada asendus."
     ]
@@ -127,7 +130,8 @@
     "items": [
       "Ajastatud käivitus annab aru erandi korral. Kui uut pole, võib agent lõpetada ilma sõnumit postitamata.",
       "Sinu isikliku assistendi päästikud on ainult sinu omad ja postitavad ainult sinu enda vestlusse assistendiga.",
-      "Sisseehitatud agentidel ei ole omi päästikuid; selle asemel küsi oma isiklikult assistendilt või mõnelt oma agendilt.",
+      "Päästiku leht lingib väljal <strong>Siht</strong> vestluse, kuhu see postitab, kui saad selle avada. Selle uuenduste teisaldamiseks ava see vestlus ja kasuta valikut <strong>Teisalda uuendused uude vestlusesse</strong> või ütle seda agendile; vaata <conversations>agendiga töötamist</conversations>.",
+      "Peale sinu isikliku assistendi pole sisseehitatud agentidel päästikuid, mida saaksid ise lisada. Dashboard Designer saab uuendada töölauda ajakava järgi, kui palud seda selle töölaua vestluses. Kõige muu jaoks küsi oma isiklikult assistendilt või mõnelt oma agendilt.",
       "Töövood ja partiitööd asuvad päästikute kõrval jaotises <strong>Admin</strong> → <strong>Automaatika</strong>. Käivita töövoog redaktoris, et värskendada valitud tiimi töövoosammude näidisväljundeid. Ava pakktöö meeskonnas, kus selle lõid. Töövoogude kataloog loendab installid, mida valitud meeskonnas näed.",
       "Kui töövoog jõuab blokeeritud sammuni, jääb see ootele. Administraator saab avada käivituse ja sammu blokeeringu eemaldada või sammu vahele jätta. Käivituse tühistamisel ei alustata ootel samme.",
       "Kui sündmus käivitab töövoo, mille agendisammu peab käivitama inimene, siis käitus nurjub. Põhjuse nägemiseks avage käitus. Alustage uut käitust käsitsi oma õigustega.",

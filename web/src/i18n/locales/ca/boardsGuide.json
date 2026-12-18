@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Quan un agent comença amb el teu tiquet",
     "text": [
-      "Quan assignes un tiquet a un agent, o el mous a una columna que inicia la feina de l’agent, l’agent t’envia una targeta <strong>Feina iniciada</strong> a la teva conversa amb ell."
+      "Quan assignes un tiquet a un agent, o el mous a una columna que inicia la seva feina, apareix una targeta <strong>Feina iniciada</strong> a la conversa d’aquell projecte a <strong>En curs</strong>: a les teves converses amb un agent compartit, o a les del propietari amb un agent privat."
     ],
     "items": [
       "La targeta mostra el tiquet, l’estat de la feina i <strong>Obre el fil de feina</strong>, on l’agent publica el seu progrés. Selecciona el tiquet per obrir-lo.",
-      "Pregunta a l’agent per la feina a la mateixa conversa. Recorda que va enviar la targeta.",
+      "Respon sota la targeta per preguntar per la feina o per respondre l’agent.",
       "Un agent privat només informa el seu propietari.",
       "L’agent és responsable del tiquet fins que estigui fet. Mentre la feina és en curs, la revisa almenys una vegada cada hora.",
       "Si la feina necessita un ordinador i cap no està disponible per a l’agent, comenta al tiquet què falta i ho torna a provar en menys d’una hora.",

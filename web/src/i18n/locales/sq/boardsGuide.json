@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Kur një agjent fillon punën në biletën tuaj",
     "text": [
-      "Kur i caktoni një biletë një agjenti, ose e zhvendosni në një kolonë që e nis punën e agjentit, agjenti ju dërgon një kartë <strong>Puna filloi</strong> në bisedën tuaj me të."
+      "Kur ia cakton një biletë një agjenti, ose e zhvendos në një kolonë që e nis punën e tij, shfaqet një kartë <strong>Puna filloi</strong> në bisedën e atij projekti nën <strong>Në vazhdim</strong>: në bisedat e tua me një agjent të përbashkët, ose në ato të pronarit me një agjent privat."
     ],
     "items": [
       "Karta tregon biletën, statusin e punës dhe <strong>Hap fijen e punës</strong>, ku agjenti publikon progresin e vet. Zgjidhni biletën për ta hapur.",
-      "Pyesni agjentin për punën në të njëjtën bisedë. Ai kujton se e ka dërguar kartën.",
+      "Përgjigju nën kartë për të pyetur për punën ose për t’iu përgjigjur agjentit.",
       "Një agjent privat i tregon vetëm pronarit të vet.",
       "Agjenti e mban biletën deri sa të përfundojë. Ndërsa puna është aktive, ai e kontrollon të paktën një herë në orë.",
       "Nëse puna kërkon një kompjuter dhe agjenti nuk ka asnjë në dispozicion, ai komenton në biletë se çfarë mungon dhe provon përsëri brenda orës.",

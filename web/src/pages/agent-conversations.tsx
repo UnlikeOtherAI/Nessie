@@ -9,7 +9,8 @@ import { DocFigure } from './doc-media'
 // steering it at its next step (docs/standards/working-run-messages.md),
 // stopping it, a person's own conversation with a shared agent
 // (docs/standards/disclosure-boundaries/private-conversation-lineage.md),
-// approval cards (docs/approval-gating-spec.md), cards and
+// the conversations routines and ticket work post into, and moving them
+// (docs/plans/2026-12-17-agent-conversation-organisation.md), approval cards (docs/approval-gating-spec.md), cards and
 // secure entry, the Files tab, and failed runs.
 
 const tags = linkTags({
@@ -59,6 +60,21 @@ export const AgentConversationsPage = () => {
 
       <h3 id="specialist-handoffs">{copy.handoffs.title}</h3>
       <p><Rich text={copy.handoffs.text} /></p>
+
+      <h2 id="ongoing-updates">{copy.ongoing.title}</h2>
+      <p>{copy.ongoing.intro}</p>
+      <RichItems items={copy.ongoing.items} />
+
+      <h3 id="move-updates">{copy.moveUpdates.title}</h3>
+      <RichSteps items={copy.moveUpdates.steps} />
+      <RichItems items={copy.moveUpdates.notes} />
+
+      <h3 id="ticket-work">{copy.ticketWork.title}</h3>
+      <p><Rich text={copy.ticketWork.intro} /></p>
+      <RichItems items={copy.ticketWork.items} />
+
+      <h3 id="what-stays-the-same">{copy.unchanged.title}</h3>
+      <RichItems items={copy.unchanged.items} />
 
       <h2 id="watch">{copy.watch.title}</h2>
       <p><Rich text={copy.watch.text} /></p>
