@@ -375,7 +375,7 @@
   "tasks": {
     "title": "在任务中跟踪跟进事项",
     "text": [
-      "<strong>任务</strong>列出了你的团队向客户作出的承诺：周五回电、发送报价。可以从某位个人或某家企业的记录中，使用<strong>下一步</strong>或<strong>添加跟进</strong>来添加任务。通过<strong>指派给</strong>进行筛选，并通过<strong>显示</strong>——<strong>未完成</strong>、<strong>已逾期</strong>或<strong>历史</strong>——进行切换；打开某项任务即可<strong>标记为完成</strong>、选择新的日期或设置提醒。在 iPhone 上，下拉任务列表即可刷新。"
+      "<strong>任务</strong>列出了你的团队向客户作出的承诺：周五回电、发送报价。可以从某位个人或某家企业的记录中，使用<strong>下一步</strong>或<strong>添加跟进</strong>来添加任务。通过<strong>指派给</strong>进行筛选，并通过<strong>显示</strong>——<strong>未完成</strong>、<strong>已逾期</strong>或<strong>历史</strong>——进行切换；打开某项任务即可<strong>标记为完成</strong>、选择新的日期或设置提醒。在 iPhone 和 Android 手机 上，下拉任务列表即可刷新。"
     ]
   },
   "tickets": {

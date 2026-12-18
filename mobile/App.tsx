@@ -14,7 +14,7 @@ import {
 } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import * as WebBrowser from 'expo-web-browser'
-import WebView from 'react-native-webview'
+import type WebView from 'react-native-webview'
 import type { WebViewMessageEvent } from 'react-native-webview/lib/WebViewTypes'
 import {
   getAppIcon,
@@ -30,7 +30,8 @@ import {
   setNativeVoiceCallMuted,
   startNativeVoiceCall,
 } from './modules/nessie-voice-call'
-import { MobileAdminWebView } from './src/components/MobileAdminWebView'
+import { AndroidPage, hasAndroidPages, rememberAndroidLaunch, returningToAndroid } from './src/components/AndroidPages'
+import { launchDestination } from './src/lib/android-pages'
 import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'
 import {
   nativeShellPresentationFor,
@@ -126,6 +127,11 @@ const IS_ANDROID = Platform.OS === 'android'
 const NATIVE_PUSH_TOKEN_EVENT = 'nessie:native-push-token'
 const LINK_APP = APP_VARIANT.id === 'family' ? 'family' : 'nessie'
 const CONSENT_CALLBACK_URL = nativeConsentCallbackUrl(LINK_APP)
+// Keep WebView and the document bootstrap out of a returning user's first frame.
+function MobileAdminWebView(props: React.ComponentProps<typeof import('./src/components/MobileAdminWebView').MobileAdminWebView>) {
+  const { MobileAdminWebView: Document } = require('./src/components/MobileAdminWebView') as typeof import('./src/components/MobileAdminWebView')
+  return <Document {...props} />
+}
 const Shell = (): React.JSX.Element => {
   const {
     locale: nativeLocale, copy: nativeCopy, ready: nativeLocaleReady, receive: receiveNativeLocale,
@@ -205,13 +211,16 @@ const Shell = (): React.JSX.Element => {
   nativeStackRef.current = nativeStack
   const pendingTabIndexRef = useRef<number | null>(null)
   const cachedHomeRequested = useRef(false)
-  const hasInitialCachedHome = useRef(
+  const [hasInitialCachedHome] = useState(() =>
     Boolean(nativeStack && nativeChannelsHomeEnabled && chatApiOrigin && hasCachedNativeHome()),
-  ).current
+  )
+  const [androidLaunch] = useState(() => nativeFormFactor === 'phone' && returningToAndroid())
+  const [menuPainted, setMenuPainted] = useState(false)
+  const launchChoice = useRef<string | undefined>(undefined)
   // Defer mounting the underlying WKWebView when a cached native menu is on disk
   // so WebKit process startup and JS bundle boot never contend with first paint
   // or the splash fade-out.
-  const [webViewMounted, setWebViewMounted] = useState(!hasInitialCachedHome)
+  const [webViewMounted, setWebViewMounted] = useState(!hasInitialCachedHome && !androidLaunch)
   const wakeWebView = useCallback((): void => {
     setWebViewMounted(true)
   }, [])
@@ -318,6 +327,7 @@ const Shell = (): React.JSX.Element => {
   // immediately and hand control back to the routed screen.
   useEffect(() => {
     if (!pendingPushPath) return
+    launchChoice.current = undefined
     wakeWebView()
     if (nativeStackRef.current && currentPathRef.current === null) {
       sendNativeStack({ t: 'reset', clearCached: true })
@@ -580,7 +590,7 @@ const Shell = (): React.JSX.Element => {
       noteBackState: phoneBack.noteBackState,
       noteTransientMenu: active => {
         phoneBack.noteTransientMenu(active)
-        if ((chatPreviewEnabled || chatPreview.stackActive())
+        if ((chatPreviewEnabled || hasAndroidPages || chatPreview.stackActive())
           && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
           chatPreview.setWebMenuOpen(active && !msg.nativePicker)
         }
@@ -613,6 +623,10 @@ const Shell = (): React.JSX.Element => {
       screenActiveRef,
       setCurrentPath: (path) => {
         setCurrentPath(path)
+        if (path === '/channels' || isAuthGateRoute(path)) rememberAndroidLaunch(!isAuthGateRoute(path))
+        const launchTarget = launchDestination(path, pendingPushPath, launchChoice.current)
+        launchChoice.current = undefined
+        if (launchTarget) navigateTo(launchTarget)
         if (isAuthGateRoute(path)) {
           pendingTabIndexRef.current = null
           clearCachedNativeHome()
@@ -666,6 +680,7 @@ const Shell = (): React.JSX.Element => {
 
   const onIndexChange = (next: number): void => {
     if (currentPathRef.current === null) {
+      launchChoice.current = undefined
       wakeWebView()
       pendingTabIndexRef.current = next
       setIndex(next)
@@ -717,6 +732,8 @@ const Shell = (): React.JSX.Element => {
       nativeActions.createFromNativeMenu(value)
     }
   }
+  const showAndroidLaunch = androidLaunch && nativeFormFactor === 'phone' && !currentPath
+    && !pendingPushPath && !connectionRecoveryVisible && !bootRecovery.entryReady
   return (
     <>
     <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}
@@ -733,7 +750,17 @@ const Shell = (): React.JSX.Element => {
       onMore={nativeMoreEnabled ? () => presentNativeMore(
         navigationTabs, index, NATIVE_MORE_TAB_INDEX, morePalette,
       ) : undefined}
-      renderNativeHome={!nativeStack && chatPreview.homeShowing
+      renderNativeHome={showAndroidLaunch ? theme => (
+        <AndroidPage owner="" palette={nativeChatPalette(theme,
+          display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance, nativeLocale)}
+          onAction={({ nativeEvent }) => {
+            if (nativeEvent.id === 'ready') setMenuPainted(true)
+            if (nativeEvent.id !== 'navigate' || currentPathRef.current !== null) return
+            pendingTabIndexRef.current = null
+            launchChoice.current = nativeEvent.value
+            wakeWebView()
+          }} />
+      ) : !nativeStack && chatPreview.homeShowing
         && (!presentation.creationSuspended || chatPreview.nativeSheetOpen)
         && !connectionRecoveryVisible
         && navigationTabs[index]?.key === 'channels' ? (theme, creationClearance) => chatPreview.renderHome(theme,
@@ -752,6 +779,7 @@ const Shell = (): React.JSX.Element => {
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display} index={index}
       entryReady={bootRecovery.entryReady}
       initialLoadPending={bootRecovery.initialLoadPending}
+      launchMenuPending={showAndroidLaunch && !menuPainted}
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}
       onSplashHidden={wakeWebView}

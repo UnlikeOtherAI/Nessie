@@ -2,7 +2,7 @@ import { buildChannelMessagePath } from '@nessie/schemas'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
-  nativeClientsSections, nativeStackForm, readNativeShellInfo, supportsNativeChat, supportsNativeClientsStack,
+  isAndroidNativePage, nativeClientsSections, nativeStackForm, readNativeShellInfo, supportsNativeChat, supportsNativeClientsStack,
   supportsNativeDevStack,
 } from '../../lib/native-shell'
 import { useNativeShellInfo, useNavigationLayout } from '../../navigation/mobile-shell'
@@ -34,7 +34,7 @@ const roomInfo = NATIVE_INFO_RE
 const roomTools = new RegExp(`^/channels/${uuidBody}/tools/conversations/?$`, 'i')
 export function isNativePhoneChatRoute(path: string) {
   const clean = path.split('?')[0] ?? ''
-  return isNativeClientsRoute(clean) || isNativeDevRoute(clean)
+  return isAndroidNativePage(path) || isNativeClientsRoute(clean) || isNativeDevRoute(clean)
     || (supportsNativeChat() && (clean === '/channels/new' || clean === '/threads'
     || clean === '/unread-messages' || clean === '/alerts'
     || isNativeInboxPath(clean)
@@ -134,7 +134,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
   const signedIn = Boolean(token)
   const splitStack = useNativeSplitStack()
-  const canShowNative = isNativeClientsRoute(path) || isNativeDevRoute(path) || supportsNativeChat()
+  const canShowNative = isAndroidNativePage(path) || isNativeClientsRoute(path) || isNativeDevRoute(path) || supportsNativeChat()
   useLayoutEffect(() => {
     // Only the detail is covered in split layout. Keep the list's publishers active during rotation.
     if (splitStack || home || !signedIn || !canShowNative || !scope.key
@@ -146,7 +146,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   useLayoutEffect(() => {
     if (!scope.key || !userId || !teamId || !organizationId || !signedIn) return
     const clients = isNativeClientsRoute(path)
-    const canAdmit = () => supportsNativeChat() || isNativeClientsRoute(path) || isNativeDevRoute(path)
+    const canAdmit = () => supportsNativeChat() || isAndroidNativePage(path) || isNativeClientsRoute(path) || isNativeDevRoute(path)
     if (scope.key !== teamContentKey({ apiOrigin: getBaseUrl() || window.location.origin, userId,
       organizationId, teamId }) || !canAdmit()) return
     const apiOrigin = readNativeShellInfo()?.chatApiOrigin

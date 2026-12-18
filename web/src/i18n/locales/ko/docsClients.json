@@ -375,7 +375,7 @@
   "tasks": {
     "title": "작업에서 후속 조치 추적하기",
     "text": [
-      "<strong>작업</strong>에는 팀이 고객에게 약속한 조치가 나열됩니다. 예를 들어 금요일에 다시 전화하기, 견적서 보내기 등입니다. 사람이나 기업의 기록에서 <strong>다음 단계</strong> 또는 <strong>후속 조치 추가</strong>로 추가하세요. <strong>담당자</strong>로 걸러 보고, <strong>표시</strong>에서 <strong>진행 중</strong>, <strong>기한 초과</strong>, <strong>기록</strong> 중 하나를 고르세요. 작업을 열면 <strong>완료로 표시</strong>하거나, 새 날짜를 고르거나, 알림을 설정할 수 있습니다. iPhone에서는 작업 목록을 아래로 당겨 새로 고칠 수 있습니다."
+      "<strong>작업</strong>에는 팀이 고객에게 약속한 조치가 나열됩니다. 예를 들어 금요일에 다시 전화하기, 견적서 보내기 등입니다. 사람이나 기업의 기록에서 <strong>다음 단계</strong> 또는 <strong>후속 조치 추가</strong>로 추가하세요. <strong>담당자</strong>로 걸러 보고, <strong>표시</strong>에서 <strong>진행 중</strong>, <strong>기한 초과</strong>, <strong>기록</strong> 중 하나를 고르세요. 작업을 열면 <strong>완료로 표시</strong>하거나, 새 날짜를 고르거나, 알림을 설정할 수 있습니다. iPhone과 Android에서는 작업 목록을 아래로 당겨 새로 고칠 수 있습니다."
     ]
   },
   "tickets": {

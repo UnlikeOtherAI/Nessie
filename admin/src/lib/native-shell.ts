@@ -14,10 +14,12 @@ import {
 } from '@nessie/schemas/team-interface'
 
 import { getBaseUrl } from './api-base-url'
+import { isAndroidPage } from '@nessie/screen-bar'
 import { readDesktopPlatform } from './desktop'
 import { invokeDesktop } from './desktop-invoke'
 
 export type NativeShellInfo = {
+  androidPages?: 1
   teamPicker?: 1
   channelsHome?: 1
   channelPanels?: 1
@@ -138,6 +140,12 @@ const matchesNativeApi = (info: NativeShellInfo | null): boolean => {
 /** Only hand chat to a build admitted to the same API as the signed-in admin. */
 export const supportsNativeChat = (info = readNativeShellInfo()): boolean =>
   info?.chatPreview === 2 && matchesNativeApi(info)
+
+/** Standalone Compose screens use the scoped route grant, without an iOS navigation stack. */
+export function isAndroidNativePage(address: string, info = readNativeShellInfo()): boolean {
+  return info?.androidPages === 1 && info.app === 'nessie' && info.platform === 'android'
+    && info.formFactor === 'phone' && matchesNativeApi(info) && isAndroidPage(address)
+}
 
 /**
  * The shell owns the motion between screens and draws the navigation bars;

@@ -1,5 +1,9 @@
 # The native stack
 
+On Android phones, [Compose pages](../testing/android-compose-pages.md) use the existing
+route owner and team grant without advertising a system navigation stack.
+Both ends check `androidPages: 1` and the address before replacing web content.
+
 Chapter of [Navigation — how it is done](overview.md), beside
 [the native shell contract](native-shell.md). On an iPhone build that advertises
 `nativeStack: 1`, one system navigation controller draws every phone screen and

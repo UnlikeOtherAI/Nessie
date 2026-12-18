@@ -375,7 +375,7 @@
   "tasks": {
     "title": "Håll koll på uppföljningar i Uppgifter",
     "text": [
-      "<strong>Uppgifter</strong> listar de åtgärder ditt team lovat en kund: ring tillbaka på fredag, skicka offerten. Lägg till en från en persons eller ett företags post med <strong>Nästa steg</strong> eller <strong>Lägg till uppföljning</strong>. Filtrera med <strong>Tilldelad till</strong> och <strong>Visa</strong> — <strong>Öppna</strong>, <strong>Försenade</strong> eller <strong>Historik</strong> — och öppna en uppgift för att <strong>Markera som klar</strong>, välja ett nytt datum eller sätta en påminnelse. Dra nedåt i uppgiftslistan på iPhone för att uppdatera den."
+      "<strong>Uppgifter</strong> listar de åtgärder ditt team lovat en kund: ring tillbaka på fredag, skicka offerten. Lägg till en från en persons eller ett företags post med <strong>Nästa steg</strong> eller <strong>Lägg till uppföljning</strong>. Filtrera med <strong>Tilldelad till</strong> och <strong>Visa</strong> — <strong>Öppna</strong>, <strong>Försenade</strong> eller <strong>Historik</strong> — och öppna en uppgift för att <strong>Markera som klar</strong>, välja ett nytt datum eller sätta en påminnelse. Dra nedåt i uppgiftslistan på iPhone och Android för att uppdatera den."
     ]
   },
   "tickets": {

@@ -375,7 +375,7 @@
   "tasks": {
     "title": "Spremljajte naknadna opravila v Nalogah",
     "text": [
-      "<strong>Naloge</strong> našteva dejanja, ki jih je ekipa obljubila stranki: pokličite v petek, pošljite ponudbo. Dodajte jo iz zapisa osebe ali podjetja z <strong>Naslednji koraki</strong> ali <strong>Dodaj naknadno opravilo</strong>. Filtrirajte po <strong>Dodeljeno</strong> in <strong>Prikaži</strong> – <strong>Odprto</strong>, <strong>Zamujeno</strong> ali <strong>Zgodovina</strong> – in odprite nalogo, da jo <strong>Označite kot opravljeno</strong>, izberete nov datum ali nastavite opomnik. V iPhonu povlecite seznam opravil navzdol, da ga osvežite."
+      "<strong>Naloge</strong> našteva dejanja, ki jih je ekipa obljubila stranki: pokličite v petek, pošljite ponudbo. Dodajte jo iz zapisa osebe ali podjetja z <strong>Naslednji koraki</strong> ali <strong>Dodaj naknadno opravilo</strong>. Filtrirajte po <strong>Dodeljeno</strong> in <strong>Prikaži</strong> – <strong>Odprto</strong>, <strong>Zamujeno</strong> ali <strong>Zgodovina</strong> – in odprite nalogo, da jo <strong>Označite kot opravljeno</strong>, izberete nov datum ali nastavite opomnik. V iPhonu in Androidu povlecite seznam opravil navzdol, da ga osvežite."
     ]
   },
   "tickets": {

@@ -262,7 +262,7 @@ const AuthenticatedAdminShellLayout = () => {
   // The iPad and wide iPhone Clients present the context list beside the web detail.
   const padStack = useNativePadStack() && !phoneLayout;
   const splitStack = useNativeSplitStack() && !phoneLayout;
-  const nativeChatRoute = (phoneLayout || splitStack) && isNativePhoneChatRoute(shell.pathname);
+  const nativeChatRoute = (phoneLayout || splitStack) && isNativePhoneChatRoute(shell.pathname + location.search);
   const showNativeChat = !billingAccess.held && nativeChatRoute
     && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
   useLayoutEffect(() => {
