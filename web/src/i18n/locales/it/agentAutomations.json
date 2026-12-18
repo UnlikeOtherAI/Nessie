@@ -4,9 +4,9 @@
     "title": "Dove trovarlo",
     "items": [
       "<strong>Chiedilo nella conversazione.</strong> Di’ a un agente cosa fare e quando — «ogni lunedì alle 8:00, riassumi i ticket della settimana scorsa» — e sarà lui a salvare la pianificazione.",
-      "La pagina di un agente → <strong>Trigger</strong>: tutto ciò che sveglia questo agente, con le pianificazioni una tantum già eseguite elencate sotto <strong>Completate</strong>. <strong>Chiedi a … una nuova pianificazione</strong> apre la conversazione con l’agente, che può impostare da solo una pianificazione; <strong>Aggiungi un trigger manualmente</strong> apre il modulo per qualsiasi tipo di trigger.",
+      "La pagina di un agente → <strong>Trigger</strong>: ciò che sveglia questo agente. Un proprietario o amministratore dell’organizzazione vede tutto; chiunque altro vede i trigger che ha impostato nelle proprie conversazioni con l’agente. Le pianificazioni una tantum già eseguite sono elencate sotto <strong>Completate</strong>. <strong>Chiedi a … una nuova pianificazione</strong> apre la conversazione con l’agente, che può impostare da solo una pianificazione. Un proprietario o amministratore dell’organizzazione ha anche <strong>Aggiungi un trigger manualmente</strong>, che apre il modulo per qualsiasi tipo di trigger.",
       "<strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Pianificazioni e trigger</strong> — i trigger a cui hai accesso, con filtri per agente, progetto, tipo e stato.",
-      "Una conversazione con il tuo <strong>Assistente personale</strong> diversa da quella principale → <strong>Trigger</strong>: i trigger che hai impostato per il tuo assistente. Li vedi solo tu.",
+      "Una conversazione con il tuo <strong>Assistente personale</strong> diversa da quella principale → <strong>Trigger</strong>: i trigger che hai impostato che vi pubblicano. Li vedi solo tu.",
       "Quando ci siete solo tu e un agente, apri una qualsiasi conversazione diversa dalla sua conversazione principale e scegli <strong>Trigger</strong> per vedere i trigger che vi pubblicano. Tutto il resto che vi pubblica è elencato in <strong>Pubblica anche qui</strong>.",
       "In un canale, apri <strong>Dettagli</strong> → <strong>Automazioni</strong> per vedere cosa è configurato per quel canale.",
       "Le impostazioni di colonna di una bacheca di progetto, una cartella di documenti e le impostazioni email di una casella offrono i trigger che appartengono a quel punto: modifica del ticket, modifica del documento ed email ricevuta."
@@ -48,8 +48,8 @@
   "schedule": {
     "title": "Mettere un agente in pianificazione",
     "steps": [
-      "Apri la pagina dell’agente → <strong>Trigger</strong> → <strong>Aggiungi un trigger manualmente</strong>. Per farlo impostare all’agente, vedi più sotto <strong>Pianificare da una conversazione</strong>.",
-      "Dagli un <strong>Nome del trigger</strong>, per esempio «Controllo consegne del mattino», e in <strong>Tipo di trigger</strong> scegli <strong>Pianificazione</strong>.",
+      "Un proprietario o amministratore dell’organizzazione apre la pagina dell’agente → <strong>Trigger</strong> → <strong>Aggiungi un trigger manualmente</strong>. Chiunque può invece farlo impostare all’agente: vedi più sotto <strong>Pianificare da una conversazione</strong>.",
+      "Dagli un <strong>Nome del trigger</strong>, per esempio «Controllo consegne del mattino», e in <strong>Tipo di trigger</strong> scegli <strong>Programmazione</strong>.",
       "Verifica il nome dell’agente in cima al modulo e scegli il <strong>Canale</strong> su cui pubblica.",
       "In <strong>Modalità di pianificazione</strong>, scegli <strong>Una sola volta</strong> e un orario in <strong>Esegui alle</strong>, oppure <strong>Cron</strong> per una ripetizione.",
       "Per una ripetizione, scegline una in <strong>Ripetizioni</strong> — <strong>Ogni ora</strong>, <strong>Ogni giorno alle 9:00</strong>, <strong>Nei giorni feriali alle 9:00</strong>, <strong>Ogni lunedì alle 9:00</strong> o <strong>Il 1° del mese alle 9:00</strong> — e controlla il <strong>Fuso orario</strong>. <strong>Avanzate</strong> accetta qualsiasi altra temporizzazione. La riga sotto le scelte indica quando viene eseguito.",
@@ -77,8 +77,8 @@
     "items": [
       "Chiedi a qualsiasi agente di fare qualcosa più tardi o a ripetizione. Legge gli orari nel tuo fuso orario, impostato in <strong>Le tue impostazioni</strong> → <strong>Profilo</strong>.",
       "Quando ci siete solo tu e un agente, una pianificazione che si ripete riceve una conversazione dedicata, elencata in <strong>In corso</strong>. Di’ «pubblicalo qui» per tenerla dove l’hai chiesta. Un promemoria singolo torna nella chat in cui l’hai chiesto.",
-      "Per un promemoria o una nota del team, fornisci il testo esatto, la destinazione, l'ora e il fuso orario. Ad esempio, chiedi di pubblicare “Please send your updates” qui ogni venerdì alle 15:00 Europe/London. Tutti in un canale condiviso ricevono lo stesso post nello stesso momento.",
-      "Chiedi “what have you scheduled?” per verificare il testo salvato e la prossima consegna. Le pianificazioni compaiono anche sotto i trigger dell'agente. Per cambiare la formulazione di un messaggio esatto, chiedi all'agente di annullarlo e salvare la sostituzione."
+      "Per un promemoria o una nota del team, fornisci il testo esatto, la destinazione, l'ora e il fuso orario. Ad esempio, chiedi di pubblicare «Inviate i vostri aggiornamenti» qui ogni venerdì alle 15:00 Europe/London. Tutti in un canale condiviso ricevono lo stesso post nello stesso momento.",
+      "Chiedi «Cosa hai pianificato?» per verificare il testo salvato e la prossima consegna. Le pianificazioni compaiono anche sotto i trigger dell'agente. Per cambiare la formulazione di un messaggio esatto, chiedi all'agente di annullarlo e salvare la sostituzione."
     ]
   },
   "manage": {
@@ -129,8 +129,8 @@
     "title": "Da sapere",
     "items": [
       "Un’esecuzione pianificata riferisce solo le eccezioni. Quando non c’è nulla di nuovo, l’agente può concludere senza pubblicare nulla.",
-      "I trigger del tuo Assistente personale sono solo tuoi e pubblicano soltanto nella tua conversazione con lui.",
-      "La pagina di un trigger collega in <strong>Destinazione</strong> la conversazione in cui pubblica, se puoi aprirla. Se quella conversazione è elencata in <strong>In corso</strong>, usa <strong>Sposta gli aggiornamenti in una nuova conversazione</strong> nel suo menu; per spostare una sola routine, o un promemoria singolo, dillo all’agente. Vedi <conversations>lavorare con un agente</conversations>.",
+      "I trigger del tuo Assistente personale sono solo tuoi. Pubblicano nella tua conversazione con lui, tranne un messaggio esatto che gli chiedi di pianificare per un canale di cui fai parte.",
+      "La pagina di un trigger collega in <strong>Destinazione</strong> la conversazione in cui pubblica, a meno che non sia la conversazione principale dell’agente o una che non puoi aprire. Se quella conversazione è elencata in <strong>In corso</strong>, usa <strong>Sposta gli aggiornamenti in una nuova conversazione</strong> nel suo menu; per spostare una sola routine, o un promemoria singolo, dillo all’agente. Vedi <conversations>lavorare con un agente</conversations>.",
       "A parte il tuo Assistente personale, gli agenti integrati non accettano trigger dal modulo. Puoi comunque chiedere a un agente integrato, in conversazione, di pianificare del lavoro: per esempio, chiedi al Progettista di dashboard di aggiornare una dashboard secondo una pianificazione. Per un webhook, un evento o un altro tipo di trigger, usa il tuo Assistente personale o uno dei tuoi agenti.",
       "Flussi di lavoro e processi batch si trovano accanto ai trigger in <strong>Admin</strong> → <strong>Automazioni</strong>. Esegui il flusso di lavoro nell’editor per aggiornare gli esempi dei risultati dei passaggi per il team selezionato. Apri il processo batch nel team in cui lo hai creato. Il catalogo dei flussi di lavoro conta le installazioni che puoi vedere nel team selezionato.",
       "Quando arriva a un passaggio bloccato, il flusso di lavoro resta in attesa. Un amministratore può aprire l’esecuzione e sbloccare o saltare il passaggio. Se si annulla l’esecuzione, i passaggi in attesa non vengono avviati.",

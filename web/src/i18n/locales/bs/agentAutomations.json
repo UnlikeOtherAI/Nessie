@@ -4,9 +4,9 @@
     "title": "Gdje ga pronaći",
     "items": [
       "<strong>Pitajte u razgovoru.</strong> Recite agentu šta treba da uradi i kada — „svakog ponedjeljka u 8:00 sažmi tikete iz prošle sedmice“ — i on sam sačuva raspored.",
-      "Stranica agenta → <strong>Okidači</strong>: sve što budi ovog agenta, a jednokratni rasporedi koji su već izvršeni navedeni su pod <strong>Završeno</strong>. <strong>Pitaj … za novi raspored</strong> otvara vaš razgovor s agentom, koji sam može postaviti raspored; <strong>Dodaj okidač sam</strong> otvara obrazac za bilo koju vrstu okidača.",
+      "Stranica agenta → <strong>Okidači</strong>: šta budi ovog agenta. Vlasnik organizacije ili administrator vidi sve; svi ostali vide okidače koje su postavili u svojim razgovorima s agentom. Jednokratni rasporedi koji su već izvršeni navedeni su pod <strong>Završeno</strong>. <strong>Pitaj … za novi raspored</strong> otvara vaš razgovor s agentom, koji sam može postaviti raspored. Vlasnik organizacije ili administrator ima i <strong>Dodaj okidač sam</strong>, koji otvara obrazac za bilo koju vrstu okidača.",
       "<strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Rasporedi i okidači</strong> — okidači kojima imate pristup, s filterima po agentu, projektu, vrsti i statusu.",
-      "Razgovor s vašim <strong>Personalnim asistentom</strong> koji nije njegov glavni razgovor → <strong>Okidači</strong>: okidači koje ste postavili za svog asistenta. Vidite ih samo vi.",
+      "Razgovor s vašim <strong>Personalnim asistentom</strong> koji nije njegov glavni razgovor → <strong>Okidači</strong>: okidači koje ste postavili, a koji pišu tamo. Vidite ih samo vi.",
       "Kad ste samo vi i agent, otvorite bilo koji razgovor osim glavnog i odaberite <strong>Okidači</strong> da vidite okidače koji tu pišu. Sve ostalo što tu piše navedeno je pod <strong>Ovdje piše i</strong>.",
       "U kanalu otvorite <strong>Detalji</strong> → <strong>Automatizacije</strong> da vidite šta je postavljeno za taj kanal.",
       "Postavke kolone na tabli projekta, fascikla dokumenata i postavke e-pošte sandučeta nude okidače koji tamo pripadaju: promjena tiketa, promjena dokumenta i primljena e-pošta."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Postavite agenta na raspored",
     "steps": [
-      "Otvorite stranicu agenta → <strong>Okidači</strong> → <strong>Dodaj okidač sam</strong>. Da agent to postavi umjesto vas, pogledajte <strong>Zakažite iz razgovora</strong> ispod.",
+      "Vlasnik organizacije ili administrator otvara stranicu agenta → <strong>Okidači</strong> → <strong>Dodaj okidač sam</strong>. Svako umjesto toga može zatražiti da ga agent postavi: pogledajte <strong>Zakažite iz razgovora</strong> ispod.",
       "Unesite <strong>Naziv okidača</strong>, na primjer „Provjera jutarnje isporuke“, i pod <strong>Vrsta okidača</strong> izaberite <strong>Raspored</strong>.",
       "Provjerite ime agenta na vrhu obrasca i izaberite <strong>Kanal</strong> u koji objavljuje.",
       "Pod <strong>Način rasporeda</strong> izaberite <strong>Jednokratno</strong> i vrijeme pod <strong>Pokreni u</strong>, ili <strong>Cron</strong> za ponavljajući raspored.",
@@ -129,8 +129,8 @@
     "title": "Dobro je znati",
     "items": [
       "Zakazano pokretanje izvještava samo kad ima nešto važno. Kad nema ničega novog, agent može završiti bez objave.",
-      "Okidači na vašem Personalnom asistentu su samo vaši i objavljuju samo u vašem razgovoru s njim.",
-      "Stranica okidača pod <strong>Cilj</strong> povezuje razgovor u koji piše, kad ga možete otvoriti. Ako je taj razgovor naveden pod <strong>U toku</strong>, upotrijebite <strong>Premjesti novosti u novi razgovor</strong> u njegovom meniju; da biste premjestili jednu rutinu ili jednokratni podsjetnik, recite to agentu. Pogledajte <conversations>rad s agentom</conversations>.",
+      "Okidači na vašem Personalnom asistentu su samo vaši. Objavljuju u vašem razgovoru s njim, osim tačne poruke koju ga zamolite da zakaže za kanal čiji ste član.",
+      "Stranica okidača pod <strong>Cilj</strong> povezuje razgovor u koji piše, osim ako je to glavni razgovor agenta ili razgovor koji ne možete otvoriti. Ako je taj razgovor naveden pod <strong>U toku</strong>, upotrijebite <strong>Premjesti novosti u novi razgovor</strong> u njegovom meniju; da biste premjestili jednu rutinu ili jednokratni podsjetnik, recite to agentu. Pogledajte <conversations>rad s agentom</conversations>.",
       "Osim vašeg Personalnog asistenta, ugrađeni agenti ne primaju okidače iz obrasca. Ugrađenog agenta i dalje možete u razgovoru zamoliti da zakaže posao: na primjer, zamolite Dizajnera kontrolnih tabli da ažurira kontrolnu tablu po rasporedu. Za webhook, događaj ili drugu vrstu okidača koristite svog Personalnog asistenta ili nekog od vlastitih agenata.",
       "Tokovi rada i serijski poslovi nalaze se pored okidača, pod <strong>Admin</strong> → <strong>Automatizacije</strong>. Pokrenite radni tok u uređivaču da osvježite primjere izlaznih podataka koraka za odabrani tim. Otvorite grupni zadatak u timu u kojem ste ga kreirali. Katalog radnih tokova broji instalacije koje možete vidjeti u odabranom timu.",
       "Kada tok rada stigne do blokiranog koraka, čeka. Administrator može otvoriti izvršavanje i odblokirati ili preskočiti taj korak. Otkazivanjem izvršavanja zaustavlja se pokretanje koraka na čekanju.",

@@ -113,18 +113,18 @@
       "Vissa rutiner fungerar som förut: en webhook inställd på <strong>Ej betrodd indata</strong>, en händelse som öppnar en tråd för varje inlägg, ärende eller annat ämne, och ett schema som bara postar när dess konversation har något nytt.",
       "Konversationen visas under <strong>Pågående</strong> så snart rutinen säger något för första gången. En körning som inte postar något lägger inte till den och flyttar inte upp den.",
       "<strong>Pågående</strong> visar de fem senast aktiva konversationerna, var och en med ett märke för vad som postar där, och håller den konversation du har öppen synlig. <strong>Visa fler</strong> visar äldre.",
-      "Har du själv lagt in rutinen bär konversationen dess namn. Annars, och för e-postutlösare, heter den efter typen av uppdateringar, till exempel <strong>Schemalagda uppdateringar</strong>. Du kan byta namn på den.",
-      "Säg ”posta det här” för att behålla en rutin i chatten där du bad om den; den chatten listas då under <strong>Pågående</strong>. Ber du om det i agentens huvudkonversation stannar rutinen där. En engångspåminnelse kommer tillbaka till chatten du frågade i.",
+      "Har du själv lagt in rutinen bär konversationen dess namn. Annars, och för regler i en brevlådas e-postinställningar, heter den efter typen av uppdateringar, till exempel <strong>Schemalagda uppdateringar</strong>. Du kan byta namn på den.",
+      "Säg ”posta det här” för att behålla en rutin i chatten där du bad om den; den chatten listas då under <strong>Pågående</strong>. Säger du det i agentens huvudkonversation stannar rutinen där, och huvudkonversationen listas inte under <strong>Pågående</strong>. En engångspåminnelse kommer tillbaka till chatten du frågade i.",
       "Arbetsflöden, bevakade CRM-poster och aviseringar om nyhetsbrevsprenumeranter fungerar på samma sätt: en konversation per arbetsflöde, en för alla poster du bevakar och en för nyhetsbrevsprenumeranter.",
-      "Öppna vilken konversation med agenten som helst utom dess huvudkonversation och välj <strong>Utlösare</strong> för att se vad som postar där. Du kan läsa de utlösare du själv har lagt in; bara en ägare eller administratör i organisationen kan ändra dem på den fliken. Vill du ändra eller stoppa en av dina, be agenten. Allt annat som postar där listas under <strong>Postar även här</strong>, bara med sin typ när du inte får läsa det.",
-      "I telefonapparna listas de här konversationerna tillsammans med dina chattar, de nyaste först, och fliken <strong>Utlösare</strong> är för ägare och administratörer."
+      "Öppna vilken konversation med agenten som helst utom dess huvudkonversation och välj <strong>Utlösare</strong> för att se vad som postar där. Du kan läsa de utlösare du själv har lagt in; bara en ägare eller administratör i organisationen kan ändra dem på den fliken. Vill du ändra eller stoppa ett schema du har bett agenten om, be agenten. Allt annat som postar där listas under <strong>Postar även här</strong>, bara med sin typ när du inte får läsa det.",
+      "I telefonapparna listas de här konversationerna tillsammans med dina chattar, de nyaste först, och fliken <strong>Utlösare</strong> är för ägare och administratörer i organisationen."
     ]
   },
   "moveUpdates": {
     "title": "Flytta uppdateringar till en annan konversation",
     "steps": [
       "Öppna konversationen som uppdateringarna kommer till.",
-      "Välj <strong>Flytta uppdateringar till en ny konversation</strong> i menyn i konversationens rubrik. Det flyttar allt som postar i den här konversationen. Samma åtgärd finns på fliken <strong>Utlösare</strong>, bredvid listan över vad som postar där.",
+      "Välj <strong>Flytta uppdateringar till en ny konversation</strong> i menyn i konversationens rubrik. Det flyttar allt som postar i den här konversationen, utom ett schema som bara postar när konversationen har något nytt. Samma åtgärd finns på fliken <strong>Utlösare</strong>, bredvid listan över vad som postar där.",
       "Nessie öppnar den nya konversationen. Den börjar med en anteckning som länkar till den gamla, och nästa uppdatering kommer dit."
     ],
     "notes": [

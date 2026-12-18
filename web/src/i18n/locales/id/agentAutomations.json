@@ -4,9 +4,9 @@
     "title": "Di mana menemukannya",
     "items": [
       "<strong>Tanyakan dalam percakapan.</strong> Beri tahu agen apa yang harus dikerjakan dan kapan — “setiap Senin pukul 8.00, rangkum tiket minggu lalu” — dan agen akan menyimpan jadwalnya sendiri.",
-      "Halaman agen → <strong>Pemicu</strong>: semua yang membangunkan agen ini, dengan jadwal sekali yang sudah berjalan tercantum di bawah <strong>Selesai</strong>. <strong>Tanyakan … untuk jadwal baru</strong> membuka percakapan Anda dengan agen, yang dapat mengatur jadwal sendiri; <strong>Tambahkan pemicu sendiri</strong> membuka formulir untuk jenis pemicu apa pun.",
+      "Halaman agen → <strong>Pemicu</strong>: apa yang membangunkan agen ini. Pemilik atau admin organisasi melihat semuanya; orang lain melihat pemicu yang mereka siapkan dalam percakapan mereka sendiri dengan agen itu. Jadwal sekali yang sudah berjalan tercantum di bawah <strong>Selesai</strong>. <strong>Tanyakan … untuk jadwal baru</strong> membuka percakapan Anda dengan agen, yang dapat mengatur jadwal sendiri. Pemilik atau admin organisasi juga mendapat <strong>Tambahkan pemicu sendiri</strong>, yang membuka formulir untuk jenis pemicu apa pun.",
       "<strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Jadwal dan pemicu</strong> — pemicu yang dapat Anda akses, dengan filter menurut agen, proyek, jenis, dan status.",
-      "Percakapan dengan <strong>Asisten Pribadi</strong> Anda selain percakapan utamanya → <strong>Pemicu</strong>: pemicu yang Anda atur untuk asisten Anda sendiri. Hanya Anda yang dapat melihatnya.",
+      "Percakapan dengan <strong>Asisten Pribadi</strong> Anda selain percakapan utamanya → <strong>Pemicu</strong>: pemicu yang Anda atur yang memposting di sana. Hanya Anda yang dapat melihatnya.",
       "Saat hanya ada Anda dan agen, buka percakapan mana pun selain percakapan utama agen, lalu pilih <strong>Pemicu</strong> untuk melihat pemicu yang memposting di sana. Semua hal lain yang memposting di sana tercantum di <strong>Juga memposting di sini</strong>.",
       "Di sebuah kanal, buka <strong>Detail</strong> → <strong>Otomatisasi</strong> untuk melihat apa yang telah disiapkan untuk kanal tersebut.",
       "Pengaturan kolom papan proyek, folder dokumen, dan pengaturan email kotak surat menawarkan pemicu yang sesuai dengan tempat tersebut: perubahan tiket, perubahan dokumen, dan email diterima."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Jadwalkan agen",
     "steps": [
-      "Buka halaman agen → <strong>Pemicu</strong> → <strong>Tambahkan pemicu sendiri</strong>. Agar agen yang menyiapkannya, lihat <strong>Jadwalkan dari percakapan</strong> di bawah.",
+      "Pemilik atau admin organisasi membuka halaman agen → <strong>Pemicu</strong> → <strong>Tambahkan pemicu sendiri</strong>. Siapa pun bisa meminta agen yang menyiapkannya: lihat <strong>Jadwalkan dari percakapan</strong> di bawah.",
       "Beri <strong>Nama pemicu</strong>, misalnya “Pengecekan pengiriman pagi”, lalu di bawah <strong>Jenis pemicu</strong> pilih <strong>Jadwal</strong>.",
       "Periksa nama agen di bagian atas formulir dan pilih <strong>Saluran</strong> tempat agen memposting.",
       "Di bawah <strong>Mode jadwal</strong>, pilih <strong>Sekali</strong> dan waktu di bawah <strong>Jalankan pada</strong>, atau <strong>Cron</strong> untuk jadwal berulang.",
@@ -129,8 +129,8 @@
     "title": "Perlu diketahui",
     "items": [
       "Eksekusi terjadwal melaporkan hanya saat ada pengecualian. Jika tidak ada hal baru, agen dapat selesai tanpa memposting.",
-      "Pemicu pada Asisten Pribadi Anda hanya milik Anda dan hanya memposting dalam percakapan Anda sendiri dengannya.",
-      "Halaman pemicu menautkan percakapan tempat ia memposting di <strong>Tujuan</strong>, jika Anda bisa membukanya. Jika percakapan itu tercantum di <strong>Berlangsung</strong>, gunakan <strong>Pindahkan pembaruan ke percakapan baru</strong> di menunya; untuk memindahkan satu rutinitas, atau pengingat sekali, beri tahu agen. Lihat <conversations>bekerja dengan agen</conversations>.",
+      "Pemicu pada Asisten Pribadi Anda hanya milik Anda. Pemicu itu memposting dalam percakapan Anda sendiri dengannya, kecuali pesan persis yang Anda minta dijadwalkan untuk saluran tempat Anda menjadi anggota.",
+      "Halaman pemicu menautkan percakapan tempat ia memposting di <strong>Tujuan</strong>, kecuali jika itu percakapan utama agen atau percakapan yang tidak bisa Anda buka. Jika percakapan itu tercantum di <strong>Berlangsung</strong>, gunakan <strong>Pindahkan pembaruan ke percakapan baru</strong> di menunya; untuk memindahkan satu rutinitas, atau pengingat sekali, beri tahu agen. Lihat <conversations>bekerja dengan agen</conversations>.",
       "Selain Asisten Pribadi Anda, agen bawaan tidak menerima pemicu dari formulir. Anda tetap bisa meminta agen bawaan menjadwalkan pekerjaan dalam percakapan: misalnya, minta Perancang Dasbor memperbarui dasbor sesuai jadwal. Untuk webhook, peristiwa, atau jenis pemicu lain, gunakan Asisten Pribadi Anda atau salah satu agen milik Anda sendiri.",
       "Alur kerja dan tugas batch berada di samping pemicu di <strong>Admin</strong> → <strong>Otomatisasi</strong>. Jalankan alur kerja di editor untuk memperbarui contoh keluaran tiap langkah bagi tim yang dipilih. Buka tugas batch di tim tempat Anda membuatnya. Katalog alur kerja menghitung instalasi yang dapat Anda lihat di tim yang dipilih.",
       "Alur kerja akan menunggu saat mencapai langkah yang diblokir. Administrator dapat membuka detail proses untuk membuka blokir atau melewati langkah tersebut. Jika proses dibatalkan, langkah yang masih menunggu tidak akan dimulai.",

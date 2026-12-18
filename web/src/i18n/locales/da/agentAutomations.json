@@ -4,9 +4,9 @@
     "title": "Sådan finder du den",
     "items": [
       "<strong>Spørg i samtalen.</strong> Fortæl en agent, hvad den skal gøre og hvornår — „hver mandag kl. 8.00, opsummér sidste uges tickets“ — og den gemmer selv planen.",
-      "En agents side → <strong>Triggere</strong>: alt, der vækker denne agent, med engangsplaner, der allerede er kørt, listet under <strong>Færdig</strong>. <strong>Bed … om en ny plan</strong> åbner din samtale med agenten, som selv kan oprette en plan; <strong>Tilføj selv en trigger</strong> åbner formularen for enhver triggertype.",
+      "En agents side → <strong>Triggere</strong>: hvad der vækker denne agent. En organisationsejer eller administrator ser det hele; alle andre ser de triggere, de selv har sat op i deres egne samtaler med agenten. Engangsplaner, der allerede er kørt, står under <strong>Færdig</strong>. <strong>Bed … om en ny plan</strong> åbner din samtale med agenten, som selv kan oprette en plan. En organisationsejer eller administrator får også <strong>Tilføj selv en trigger</strong>, som åbner formularen for enhver triggertype.",
       "<strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Planer og triggere</strong> — de triggere, du har adgang til, med filtre efter agent, projekt, type og status.",
-      "En anden samtale med din <strong>Personlige assistent</strong> end dens hovedsamtale → <strong>Triggere</strong>: de triggere, du har sat op til din egen assistent. Kun du ser dem.",
+      "En anden samtale med din <strong>Personlige assistent</strong> end dens hovedsamtale → <strong>Triggere</strong>: de triggere, du har sat op, som poster der. Kun du ser dem.",
       "Når det kun er dig og en agent, kan du åbne en hvilken som helst samtale undtagen hovedsamtalen og vælge <strong>Triggere</strong> for at se de triggere, der poster der. Alt andet, der poster der, står under <strong>Poster også her</strong>.",
       "I en kanal skal du åbne <strong>Detaljer</strong> → <strong>Automatiseringer</strong> for at se, hvad der er sat op for kanalen.",
       "Et projekts tavlekolonneindstillinger, en dokumentmappe og en mailboks’ mailindstillinger tilbyder de triggere, der hører hjemme dér: ticketændring, dokumentændring og modtaget mail."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Sæt en agent på en plan",
     "steps": [
-      "Åbn agentens side → <strong>Triggere</strong> → <strong>Tilføj selv en trigger</strong>. Vil du have agenten til at oprette den i stedet, se <strong>Planlæg fra en samtale</strong> nedenfor.",
+      "En organisationsejer eller administrator åbner agentens side → <strong>Triggere</strong> → <strong>Tilføj selv en trigger</strong>. Alle kan i stedet få agenten til at oprette den: se <strong>Planlæg fra en samtale</strong> nedenfor.",
       "Giv den et <strong>Triggernavn</strong>, fx „Tjek morgenleverancer“, og vælg under <strong>Triggertype</strong> <strong>Plan</strong>.",
       "Tjek agentens navn øverst i formularen, og vælg den <strong>Kanal</strong>, den skriver til.",
       "Under <strong>Planform</strong> vælger du <strong>Engangs</strong> og et tidspunkt under <strong>Kør kl.</strong>, eller <strong>Cron</strong> for en gentagende plan.",
@@ -129,8 +129,8 @@
     "title": "Godt at vide",
     "items": [
       "En planlagt kørsel rapporterer ved undtagelse. Når der ikke er noget nyt, kan agenten afslutte uden at skrive noget.",
-      "Triggere på din Personlige assistent er kun dine og skriver kun i din egen samtale med den.",
-      "En triggers side linker under <strong>Destination</strong> til den samtale, den poster i, når du kan åbne den. Står den samtale under <strong>Igangværende</strong>, så brug <strong>Flyt opdateringer til en ny samtale</strong> i dens menu; vil du flytte én rutine eller en engangspåmindelse, så sig det til agenten. Se <conversations>arbejde med en agent</conversations>.",
+      "Triggere på din Personlige assistent er kun dine. De skriver i din egen samtale med den, undtagen en ordret besked, du beder den planlægge til en kanal, du er medlem af.",
+      "En triggers side linker under <strong>Destination</strong> til den samtale, den poster i, medmindre det er agentens hovedsamtale eller en samtale, du ikke kan åbne. Står den samtale under <strong>Igangværende</strong>, så brug <strong>Flyt opdateringer til en ny samtale</strong> i dens menu; vil du flytte én rutine eller en engangspåmindelse, så sig det til agenten. Se <conversations>arbejde med en agent</conversations>.",
       "Bortset fra din Personlige assistent tager indbyggede agenter ikke imod triggere fra formularen. Du kan stadig bede en indbygget agent i en samtale om at planlægge arbejde: bed for eksempel Dashboarddesigneren om at opdatere et dashboard efter en tidsplan. Til en webhook, en hændelse eller en anden slags trigger bruger du din Personlige assistent eller en af dine egne agenter.",
       "Workflows og batchjobs ligger ved siden af triggere i <strong>Admin</strong> → <strong>Automatiseringer</strong>. Kør arbejdsgangen i editoren for at opdatere eksemplerne på trinnenes resultater for det valgte team. Åbn et batchjob i det team, hvor du oprettede det. Kataloget over arbejdsgange tæller de installationer, du kan se i det valgte team.",
       "Når en arbejdsgang når et blokeret trin, venter den. En administrator kan åbne kørslen og fjerne blokeringen eller springe trinnet over. Hvis kørslen annulleres, starter de ventende trin ikke.",

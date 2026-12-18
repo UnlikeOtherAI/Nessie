@@ -113,18 +113,18 @@
       "Algumas rotinas continuam a funcionar como antes: um webhook definido como <strong>Entrada não fiável</strong>, um evento que abre um fio para cada publicação, ticket ou outro assunto, e um agendamento que só publica quando a sua conversa tem algo novo.",
       "A conversa aparece em <strong>Em curso</strong> assim que a rotina diz algo pela primeira vez. Uma execução que não publica nada não a acrescenta nem a faz subir.",
       "<strong>Em curso</strong> mostra as cinco conversas com atividade mais recente, cada uma com uma marca do que publica nela, e mantém à vista a que tem aberta. <strong>Mostrar mais</strong> mostra as mais antigas.",
-      "A conversa tem o nome da rotina quando foi você a configurá-la. Caso contrário, e nos gatilhos de e-mail, tem o nome do tipo de atualizações, como <strong>Atualizações agendadas</strong>. Pode mudar-lhe o nome.",
-      "Diga «publica aqui» para manter uma rotina no chat onde a pediu; esse chat passa então a aparecer em <strong>Em curso</strong>. Se o pedir na conversa principal do agente, a rotina fica aí. Um lembrete único volta ao chat onde o pediu.",
+      "A conversa tem o nome da rotina quando foi você a configurá-la. Caso contrário, e nas regras definidas nas definições de e-mail de uma caixa de correio, tem o nome do tipo de atualizações, como <strong>Atualizações agendadas</strong>. Pode mudar-lhe o nome.",
+      "Diga «publica aqui» para manter uma rotina no chat onde a pediu; esse chat passa então a aparecer em <strong>Em curso</strong>. Se o disser na conversa principal do agente, a rotina fica aí e a conversa principal não aparece em <strong>Em curso</strong>. Um lembrete único volta ao chat onde o pediu.",
       "Os fluxos de trabalho, os registos de CRM seguidos e os alertas de subscritores da newsletter funcionam da mesma forma: uma conversa por fluxo de trabalho, uma para todos os registos que segue e uma para os subscritores da newsletter.",
-      "Abra qualquer conversa com o agente que não seja a conversa principal dele e escolha <strong>Gatilhos</strong> para ver o que publica nela. Pode ler os gatilhos que configurou; só um proprietário ou administrador da organização os pode alterar nesse separador. Para alterar ou parar um dos seus, peça ao agente. Tudo o resto que publica aí aparece em <strong>Também publica aqui</strong>, apenas pelo tipo quando não o pode ler.",
-      "Nas aplicações para telemóvel, estas conversas aparecem juntamente com os seus chats, as mais recentes primeiro, e o separador <strong>Gatilhos</strong> é para proprietários e administradores."
+      "Abra qualquer conversa com o agente que não seja a conversa principal dele e escolha <strong>Gatilhos</strong> para ver o que publica nela. Pode ler os gatilhos que configurou; só um proprietário ou administrador da organização os pode alterar nesse separador. Para alterar ou parar um agendamento que pediu ao agente, peça ao agente. Tudo o resto que publica aí aparece em <strong>Também publica aqui</strong>, apenas pelo tipo quando não o pode ler.",
+      "Nas aplicações para telemóvel, estas conversas aparecem juntamente com os seus chats, as mais recentes primeiro, e o separador <strong>Gatilhos</strong> é para proprietários e administradores da organização."
     ]
   },
   "moveUpdates": {
     "title": "Mover atualizações para outra conversa",
     "steps": [
       "Abra a conversa onde chegam as atualizações.",
-      "No menu do cabeçalho da conversa, escolha <strong>Mover atualizações para uma conversa nova</strong>. Move tudo o que publica nesta conversa. A mesma ação está no separador <strong>Gatilhos</strong>, junto à lista do que publica aí.",
+      "No menu do cabeçalho da conversa, escolha <strong>Mover atualizações para uma conversa nova</strong>. Move tudo o que publica nesta conversa, exceto um agendamento que só publica quando a conversa tem algo novo. A mesma ação está no separador <strong>Gatilhos</strong>, junto à lista do que publica aí.",
       "O Nessie abre a conversa nova. Começa com uma nota que liga à antiga, e a próxima atualização chega lá."
     ],
     "notes": [

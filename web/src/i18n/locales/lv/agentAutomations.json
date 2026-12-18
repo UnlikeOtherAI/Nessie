@@ -4,9 +4,9 @@
     "title": "Kur to atrast",
     "items": [
       "<strong>Pajautājiet sarunā.</strong> Pastāstiet aģentam, ko darīt un kad, — “katru pirmdienu plkst. 8 apkopo pagājušās nedēļas uzdevumus” — un tas pats saglabā grafiku.",
-      "Aģenta lapa → <strong>Trigeri</strong>: viss, kas pamodina šo aģentu; vienreizējie grafiki, kas jau ir izpildīti, uzskaitīti zem <strong>Pabeigts</strong>. <strong>Pajautāt … jauns grafiks</strong> atver jūsu sarunu ar aģentu, kurš pats var iestatīt grafiku; <strong>Pievienot trigeri pašam</strong> atver veidlapu jebkura veida trigerim.",
+      "Aģenta lapa → <strong>Trigeri</strong>: kas pamodina šo aģentu. Organizācijas īpašnieks vai administrators redz visu; ikviens cits redz trigerus, ko pats iestatījis savās sarunās ar aģentu. Vienreizējie grafiki, kas jau ir izpildīti, uzskaitīti zem <strong>Pabeigts</strong>. <strong>Pajautāt … jauns grafiks</strong> atver jūsu sarunu ar aģentu, kurš pats var iestatīt grafiku. Organizācijas īpašniekam vai administratoram ir arī <strong>Pievienot trigeri pašam</strong>, kas atver veidlapu jebkura veida trigerim.",
       "<strong>Admin</strong> → <strong>Automatizācija</strong> → <strong>Grafiki un trigeri</strong> — trigeri, kuriem varat piekļūt, ar filtriem pēc aģenta, projekta, veida un statusa.",
-      "Saruna ar jūsu <strong>Personīgo asistentu</strong>, kas nav tā galvenā saruna → <strong>Trigeri</strong>: trigeri, ko esat iestatījis savam asistentam. Tos redz tikai jūs.",
+      "Saruna ar jūsu <strong>Personīgo asistentu</strong>, kas nav tā galvenā saruna → <strong>Trigeri</strong>: jūsu iestatītie trigeri, kas tur raksta. Tos redz tikai jūs.",
       "Kad esat tikai jūs un aģents, atveriet jebkuru sarunu, izņemot aģenta galveno sarunu, un izvēlieties <strong>Trigeri</strong>, lai redzētu tur rakstošos trigerus. Viss pārējais, kas tur raksta, ir sadaļā <strong>Šeit raksta arī</strong>.",
       "Kanālā atveriet <strong>Details</strong> → <strong>Automations</strong>, lai redzētu, kas šim kanālam ir iestatīts.",
       "Projektu dēļa kolonnu iestatījumos, dokumentu mapē un pastkastes e-pasta iestatījumos tiek piedāvāti trigeri, kas tur pieder: uzdevuma izmaiņas, dokumenta izmaiņas un saņemts e-pasts."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Ieplānojiet aģentam grafiku",
     "steps": [
-      "Atveriet aģenta lapu → <strong>Trigeri</strong> → <strong>Pievienot trigeri pašam</strong>. Lai aģents to iestatītu pats, skatiet tālāk sadaļu <strong>Grafiks no sarunas</strong>.",
+      "Organizācijas īpašnieks vai administrators atver aģenta lapu → <strong>Trigeri</strong> → <strong>Pievienot trigeri pašam</strong>. Ikviens tā vietā var ļaut to iestatīt aģentam: skatiet tālāk sadaļu <strong>Grafiks no sarunas</strong>.",
       "Ievadiet <strong>Trigera nosaukumu</strong>, piemēram, “Rīta piegāžu pārbaude”, un sadaļā <strong>Trigera veids</strong> izvēlieties <strong>Grafiks</strong>.",
       "Pārbaudiet aģenta vārdu veidlapas augšdaļā un izvēlieties <strong>Kanālu</strong>, kurā tas ieraksta.",
       "Sadaļā <strong>Grafika režīms</strong> izvēlieties <strong>Vienreiz</strong> un laiku sadaļā <strong>Palaist</strong>, vai <strong>Cron</strong> atkārtotam grafikam.",
@@ -78,7 +78,7 @@
       "Pajautājiet jebkuram aģentam kaut ko izdarīt vēlāk vai atkārtoti. Laiku tas nolasa jūsu laika joslā, kas iestatīta sadaļā <strong>Jūsu iestatījumi</strong> → <strong>Profils</strong>.",
       "Kad esat tikai jūs un aģents, atkārtots grafiks saņem savu sarunu, kas ir redzama sadaļā <strong>Notiekošie</strong>. Sakiet „raksti šeit“, lai tas paliktu tur, kur to lūdzāt. Vienreizējs atgādinājums atgriežas tērzēšanā, kurā to lūdzat.",
       "Atgādinājumam vai komandas piezīmei norādiet precīzu tekstu, adresātu, laiku un laika joslu. Piemēram, lūdziet katru piektdienu plkst. 15:00 pēc Europe/London laika šeit publicēt “Lūdzu, nosūtiet savus jaunumus”. Visi koplietota kanāla dalībnieki saņems vienu un to pašu ziņu vienā laikā.",
-      "Lai pārbaudītu saglabāto tekstu un nākamo nosūtīšanas laiku, jautājiet “what have you scheduled?”. Grafiki ir redzami arī aģenta aktivizētājos. Lai mainītu precīzas ziņas formulējumu, lūdziet aģentam to atcelt un saglabāt aizstājēju."
+      "Lai pārbaudītu saglabāto tekstu un nākamo nosūtīšanas laiku, jautājiet “Ko tu esi ieplānojis?”. Grafiki ir redzami arī aģenta aktivizētājos. Lai mainītu precīzas ziņas formulējumu, lūdziet aģentam to atcelt un saglabāt aizstājēju."
     ]
   },
   "manage": {
@@ -129,8 +129,8 @@
     "title": "Noderīgi zināt",
     "items": [
       "Plānota izpilde ziņo tikai par izņēmumiem. Ja nav nekā jauna, aģents var pabeigt darbu, neko neierakstot.",
-      "Trigeri jūsu Personīgajā asistentā pieder tikai jums un ieraksta tikai jūsu sarunā ar to.",
-      "Trigera lapā laukā <strong>Mērķis</strong> ir saite uz sarunu, kurā tas raksta, ja varat to atvērt. Ja šī saruna ir sadaļā <strong>Notiekošie</strong>, tās izvēlnē izmantojiet <strong>Pārvietot jaunumus uz jaunu sarunu</strong>; lai pārvietotu vienu rutīnu vai vienreizēju atgādinājumu, pasakiet to aģentam. Skatiet <conversations>darbs ar aģentu</conversations>.",
+      "Trigeri jūsu Personīgajā asistentā pieder tikai jums. Tie ieraksta jūsu sarunā ar to, izņemot precīzu ziņu, ko lūdzat ieplānot kanālam, kurā esat dalībnieks.",
+      "Trigera lapā laukā <strong>Mērķis</strong> ir saite uz sarunu, kurā tas raksta, ja vien tā nav aģenta galvenā saruna vai saruna, ko nevarat atvērt. Ja šī saruna ir sadaļā <strong>Notiekošie</strong>, tās izvēlnē izmantojiet <strong>Pārvietot jaunumus uz jaunu sarunu</strong>; lai pārvietotu vienu rutīnu vai vienreizēju atgādinājumu, pasakiet to aģentam. Skatiet <conversations>darbs ar aģentu</conversations>.",
       "Bez jūsu Personīgā asistenta iebūvētie aģenti nepieņem trigerus no veidlapas. Sarunā tomēr varat palūgt iebūvētam aģentam ieplānot darbu: piemēram, palūdziet Informācijas paneļu dizaineram pēc grafika atjaunināt informācijas paneli. Webhook, notikumam vai cita veida trigerim izmantojiet savu Personīgo asistentu vai kādu no saviem aģentiem.",
       "Darbplūsmas un paketes darbi atrodas blakus trigeriem sadaļā <strong>Admin</strong> → <strong>Automatizācija</strong>. Palaidiet darbplūsmu redaktorā, lai atjauninātu atlasītās komandas soļu rezultātu piemērus. Atveriet pakešuzdevumu komandā, kurā to izveidojāt. Darbplūsmu katalogā tiek saskaitītas instalācijas, kuras varat redzēt atlasītajā komandā.",
       "Kad darbplūsma sasniedz bloķētu darbību, tā gaida. Administrators var atvērt izpildes informāciju un darbību atbloķēt vai izlaist. Atceļot izpildi, gaidošās darbības netiek sāktas.",

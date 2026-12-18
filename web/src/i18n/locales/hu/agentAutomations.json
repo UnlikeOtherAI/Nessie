@@ -4,9 +4,9 @@
     "title": "Hol találja",
     "items": [
       "<strong>Kérje az ügynököt a beszélgetésben.</strong> Mondja meg neki, mit és mikor csináljon — „minden hétfőn 8:00-kor foglalja össze a múlt heti jegyeket” —, és az ügynök maga menti el az ütemezést.",
-      "Egy ügynök oldala → <strong>Triggerek</strong>: minden, ami felébreszti ezt az ügynököt, a már lefutott egyszeri ütemezések pedig a <strong>Kész</strong> alatt láthatók. A <strong>Kérés … új ütemezésért</strong> megnyitja a beszélgetést az ügynökkel, amely maga is be tud állítani ütemezést; a <strong>Trigger hozzáadása saját kézzel</strong> bármilyen típusú trigger űrlapját megnyitja.",
+      "Egy ügynök oldala → <strong>Triggerek</strong>: ami felébreszti ezt az ügynököt. A szervezet tulajdonosa vagy adminisztrátora mindent lát; bárki más azokat a triggereket látja, amelyeket a saját beszélgetéseiben állított be vele. A már lefutott egyszeri ütemezések a <strong>Kész</strong> alatt láthatók. A <strong>Kérés … új ütemezésért</strong> megnyitja a beszélgetést az ügynökkel, amely maga is be tud állítani ütemezést. A szervezet tulajdonosa vagy adminisztrátora a <strong>Trigger hozzáadása saját kézzel</strong> lehetőséget is megkapja, amely bármilyen típusú trigger űrlapját megnyitja.",
       "<strong>Admin</strong> → <strong>Automatizálás</strong> → <strong>Ütemezések és triggerek</strong> — az Ön számára elérhető triggerek, szűrhető ügynök, projekt, típus és állapot szerint.",
-      "A <strong>Személyi asszisztens</strong> bármely beszélgetése a főbeszélgetésén kívül → <strong>Triggerek</strong>: az Ön saját asszisztensének beállított triggerei. Csak Ön látja őket.",
+      "A <strong>Személyi asszisztens</strong> bármely beszélgetése a főbeszélgetésén kívül → <strong>Triggerek</strong>: az Ön által beállított triggerek, amelyek oda írnak. Csak Ön látja őket.",
       "Ha csak te és egy ügynök vagytok, nyiss meg bármelyik beszélgetést az ügynök főbeszélgetésén kívül, és válaszd a <strong>Triggerek</strong> lapot, hogy lásd az oda író triggereket. Minden más, ami oda ír, az <strong>Ide is ír</strong> alatt szerepel.",
       "A csatornán nyisd meg a <strong>Részletek</strong> → <strong>Automatizálások</strong> menüt, hogy lásd, mi van beállítva a csatornához.",
       "A projekttábla oszlopbeállításai, egy dokumentummappa és egy postafiók e-mail-beállításai felajánlják a hozzájuk tartozó triggereket: jegyváltozás, dokumentumváltozás és beérkező e-mail."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Ütemezés beállítása egy ügynöknek",
     "steps": [
-      "Nyissa meg az ügynök oldalát → <strong>Triggerek</strong> → <strong>Trigger hozzáadása saját kézzel</strong>. Ha azt szeretné, hogy az ügynök állítsa be helyette, lásd lentebb: <strong>Ütemezés egy beszélgetésből</strong>.",
+      "A szervezet tulajdonosa vagy adminisztrátora megnyitja az ügynök oldalát → <strong>Triggerek</strong> → <strong>Trigger hozzáadása saját kézzel</strong>. Helyette bárki beállíttathatja az ügynökkel: lásd lentebb: <strong>Ütemezés egy beszélgetésből</strong>.",
       "Adja meg a <strong>Trigger neve</strong> mezőt, például „Reggeli kézbesítés-ellenőrzés”, majd a <strong>Trigger típusa</strong> alatt válassza az <strong>Ütemezés</strong> lehetőséget.",
       "Ellenőrizze az ügynök nevét az űrlap tetején, és válassza ki azt a <strong>Csatornát</strong>, ahová közzéteszi az eredményt.",
       "Az <strong>Ütemezési mód</strong> alatt válassza az <strong>Egyszeri</strong> lehetőséget és a <strong>Futtatás ekkor</strong> mezőben egy időpontot, vagy a <strong>Cron</strong> lehetőséget ismétlődő ütemezéshez.",
@@ -129,8 +129,8 @@
     "title": "Jó tudni",
     "items": [
       "Egy ütemezett futtatás csak a kivételekről számol be. Ha nincs új információ, az ügynök úgy is befejezheti, hogy nem tesz közzé semmit.",
-      "A Személyi asszisztensén lévő triggerek kizárólag Öné, és csak az Ön asszisztensével folytatott beszélgetésébe írnak.",
-      "A trigger oldala a <strong>Cél</strong> alatt linkeli a beszélgetést, ahová ír, ha meg tudod nyitni. Ha ez a beszélgetés a <strong>Folyamatban</strong> alatt szerepel, használd a menüjében a <strong>Frissítések áthelyezése új beszélgetésbe</strong> lehetőséget; egyetlen rutin vagy egy egyszeri emlékeztető áthelyezéséhez szólj az ügynöknek. Lásd: <conversations>munka egy ügynökkel</conversations>.",
+      "A Személyi asszisztensén lévő triggerek kizárólag Öné. Az Ön asszisztensével folytatott beszélgetésébe írnak, kivéve azt a szó szerinti üzenetet, amelyet egy olyan csatornára kér ütemezni, amelynek tagja.",
+      "A trigger oldala a <strong>Cél</strong> alatt linkeli a beszélgetést, ahová ír, kivéve, ha az az ügynök főbeszélgetése, vagy olyan, amelyet nem tudsz megnyitni. Ha ez a beszélgetés a <strong>Folyamatban</strong> alatt szerepel, használd a menüjében a <strong>Frissítések áthelyezése új beszélgetésbe</strong> lehetőséget; egyetlen rutin vagy egy egyszeri emlékeztető áthelyezéséhez szólj az ügynöknek. Lásd: <conversations>munka egy ügynökkel</conversations>.",
       "A Személyi asszisztensen kívül a beépített ügynökökhöz nem adhatsz triggert az űrlapon. Beszélgetésben viszont megkérhetsz egy beépített ügynököt, hogy ütemezzen munkát: például kérd meg az Irányítópult-tervezőt, hogy ütemezve frissítsen egy irányítópultot. Webhookhoz, eseményhez vagy más fajta triggerhez a Személyi asszisztensedet vagy valamelyik saját ügynöködet használd.",
       "A munkafolyamatok és a kötegelt feladatok a triggerek mellett találhatók: <strong>Admin</strong> → <strong>Automatizálás</strong>. Futtassa a munkafolyamatot a szerkesztőben a kiválasztott csapat lépéseihez tartozó mintakimenetek frissítéséhez. A kötegelt feladatot abban a csapatban nyissa meg, amelyben létrehozta. A munkafolyamat-katalógus a kiválasztott csapatban Ön által látható telepítéseket számolja.",
       "A munkafolyamat várakozik, ha zárolt lépéshez ér. Egy rendszergazda megnyithatja a futást, és feloldhatja vagy kihagyhatja a lépést. Ha a futást megszakítják, a várakozó lépések már nem indulnak el.",

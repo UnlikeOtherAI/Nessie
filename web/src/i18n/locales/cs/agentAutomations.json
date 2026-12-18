@@ -4,9 +4,9 @@
     "title": "Kde to najdete",
     "items": [
       "<strong>Zeptejte se v konverzaci.</strong> Řekněte agentovi, co má dělat a kdy — „každé pondělí v 8:00 shrň minulotýdenní úkoly“ — a plán si uloží sám.",
-      "Stránka agenta → <strong>Spouštěče</strong>: vše, co agenta probouzí, včetně jednorázových plánů, které už proběhly, uvedených pod <strong>Hotovo</strong>. <strong>Požádat agenta … o nové plánované spuštění</strong> otevře konverzaci s agentem, který si plán může nastavit sám; <strong>Přidat spouštěč ručně</strong> otevře formulář pro jakýkoli typ spouštěče.",
+      "Stránka agenta → <strong>Spouštěče</strong>: co agenta probouzí. Vlastník nebo správce organizace vidí všechno; kdokoli jiný vidí spouštěče, které nastavil ve svých vlastních konverzacích s agentem. Jednorázové plány, které už proběhly, jsou uvedené pod <strong>Hotovo</strong>. <strong>Požádat agenta … o nové plánované spuštění</strong> otevře konverzaci s agentem, který si plán může nastavit sám. Vlastník nebo správce organizace má navíc <strong>Přidat spouštěč ručně</strong>, které otevře formulář pro jakýkoli typ spouštěče.",
       "<strong>Správa</strong> → <strong>Automatizace</strong> → <strong>Plány a spouštěče</strong> — spouštěče, ke kterým máte přístup, s filtry podle agenta, projektu, typu a stavu.",
-      "Konverzace s agentem <strong>Osobní asistent</strong> jiná než jeho hlavní → <strong>Spouštěče</strong>: spouštěče, které jste nastavili pro svého asistenta. Vidíte je jen vy.",
+      "Konverzace s agentem <strong>Osobní asistent</strong> jiná než jeho hlavní → <strong>Spouštěče</strong>: spouštěče, které jste nastavili a které do ní píšou. Vidíte je jen vy.",
       "Když s agentem mluvíte jen vy, otevřete kteroukoli konverzaci kromě jeho hlavní konverzace a zvolte <strong>Spouštěče</strong>: uvidíte spouštěče, které do ní píšou. Všechno ostatní, co do ní píše, je v seznamu <strong>Sem také posílá</strong>.",
       "V kanálu otevřete <strong>Podrobnosti</strong> → <strong>Automatizace</strong> a uvidíte, co je pro tento kanál nastavené.",
       "Nastavení sloupců nástěnky projektu, složka dokumentů a nastavení e-mailů ve schránce nabízejí spouštěče, které k nim patří: změna úkolu, změna dokumentu a přijatý e-mail."
@@ -29,7 +29,7 @@
       "<strong>Změna úkolu</strong> — když člověk přiřadí úkol agentovi nebo ho přesune do sloupce pro zahájení práce. Každý úkol dostane vlastní vlákno práce. Jeho karta <strong>Práce zahájena</strong> a novinky jdou do konverzace projektu: u soukromého agenta do konverzace vlastníka, u sdíleného agenta do konverzace toho, kdo práci spustil.",
       "<strong>Změna dokumentu</strong> — poté, co člověk uloží projektový dokument, který agent sleduje. Agent změnu zkontroluje ve vlákně.",
       "<strong>E-mail dorazil</strong> — když dorazí pošta do schránky: <strong>Zkontrolovat e-mail</strong>, <strong>Připravit odpověď</strong> nebo <strong>Odpovědět automaticky</strong>.",
-      "<strong>Ručně</strong> — pouze když někdo stiskne <strong>Spustit nyní</strong>."
+      "<strong>Ruční</strong> — pouze když někdo stiskne <strong>Spustit nyní</strong>."
     ]
   },
   "ticketTriggerStatus": {
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Nastavte agentovi plán",
     "steps": [
-      "Otevřete stránku agenta → <strong>Spouštěče</strong> → <strong>Přidat spouštěč ručně</strong>. Chcete-li, aby jej nastavil agent, viz níže <strong>Naplánujte si to v konverzaci</strong>.",
+      "Vlastník nebo správce organizace otevře stránku agenta → <strong>Spouštěče</strong> → <strong>Přidat spouštěč ručně</strong>. Kdokoli může místo toho nechat spouštěč nastavit agenta: viz níže <strong>Naplánujte si to v konverzaci</strong>.",
       "Zadejte <strong>Název triggeru</strong>, například „Kontrola ranních dodávek“, a v poli <strong>Typ triggeru</strong> zvolte <strong>Plán</strong>.",
       "Zkontrolujte jméno agenta v horní části formuláře a zvolte <strong>Kanál</strong>, do kterého bude zveřejňovat.",
       "V poli <strong>Režim plánu</strong> zvolte <strong>Jednorázově</strong> a čas v poli <strong>Spustit v</strong>, nebo <strong>Cron</strong> pro opakující se plán.",
@@ -129,8 +129,8 @@
     "title": "Dobré vědět",
     "items": [
       "Naplánovaný běh hlásí jen výjimky. Pokud není nic nového, agent může skončit bez zveřejnění zprávy.",
-      "Spouštěče u vašeho Osobního asistenta patří jen vám a zveřejňují pouze ve vaší konverzaci s ním.",
-      "Stránka spouštěče uvádí v poli <strong>Cíl</strong> odkaz na konverzaci, do které píše, pokud ji můžete otevřít. Pokud je tato konverzace v oddílu <strong>Probíhající</strong>, použijte v její nabídce <strong>Přesunout aktualizace do nové konverzace</strong>; chcete-li přesunout jednu rutinu nebo jednorázovou připomínku, řekněte to agentovi. Viz <conversations>práce s agentem</conversations>.",
+      "Spouštěče u vašeho Osobního asistenta patří jen vám. Zveřejňují ve vaší konverzaci s ním, kromě přesné zprávy, kterou ho požádáte naplánovat do kanálu, jehož jste členem.",
+      "Stránka spouštěče uvádí v poli <strong>Cíl</strong> odkaz na konverzaci, do které píše, pokud to není hlavní konverzace agenta nebo konverzace, kterou nemůžete otevřít. Pokud je tato konverzace v oddílu <strong>Probíhající</strong>, použijte v její nabídce <strong>Přesunout aktualizace do nové konverzace</strong>; chcete-li přesunout jednu rutinu nebo jednorázovou připomínku, řekněte to agentovi. Viz <conversations>práce s agentem</conversations>.",
       "Kromě vašeho Osobního asistenta nepřijímají vestavění agenti spouštěče z formuláře. Vestavěného agenta ale můžete v konverzaci požádat, aby práci naplánoval: například požádejte Návrháře řídicích panelů, aby aktualizoval řídicí panel podle plánu. Pro webhook, událost nebo jiný druh spouštěče použijte svého Osobního asistenta nebo některého ze svých vlastních agentů.",
       "Workflow a dávkové úlohy najdete vedle spouštěčů v části <strong>Správa</strong> → <strong>Automatizace</strong>. Spuštěním pracovního postupu v editoru obnovíte ukázkové výstupy kroků pro vybraný tým. Dávkovou úlohu otevřete v týmu, ve kterém jste ji vytvořili. Katalog pracovních postupů počítá instalace, které můžete ve vybraném týmu zobrazit.",
       "Když pracovní postup dojde k zablokovanému kroku, počká. Správce může otevřít jeho běh a krok odblokovat nebo přeskočit. Po zrušení běhu se čekající kroky už nespustí.",

@@ -4,9 +4,9 @@
     "title": "Gdzie to znaleźć",
     "items": [
       "<strong>Zapytaj w rozmowie.</strong> Powiedz agentowi, co ma robić i kiedy — „w każdy poniedziałek o 8:00 podsumuj zgłoszenia z zeszłego tygodnia” — a sam zapisze harmonogram.",
-      "Strona agenta → <strong>Wyzwalacze</strong>: wszystko, co budzi tego agenta; jednorazowe harmonogramy, które już się wykonały, są na liście pod <strong>Zakończone</strong>. <strong>Zapytaj … o nowy harmonogram</strong> otwiera rozmowę z agentem, który może sam ustawić harmonogram; <strong>Dodaj wyzwalacz samodzielnie</strong> otwiera formularz dla dowolnego rodzaju wyzwalacza.",
+      "Strona agenta → <strong>Wyzwalacze</strong>: co budzi tego agenta. Właściciel organizacji lub administrator widzi wszystko; każdy inny widzi wyzwalacze, które ustawił we własnych rozmowach z agentem. Jednorazowe harmonogramy, które już się wykonały, są na liście pod <strong>Zakończone</strong>. <strong>Zapytaj … o nowy harmonogram</strong> otwiera rozmowę z agentem, który może sam ustawić harmonogram. Właściciel organizacji lub administrator ma też <strong>Dodaj wyzwalacz samodzielnie</strong>, co otwiera formularz dla dowolnego rodzaju wyzwalacza.",
       "<strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Harmonogramy i wyzwalacze</strong> — wyzwalacze, do których masz dostęp, z filtrami według agenta, projektu, typu i statusu.",
-      "Rozmowa z twoim <strong>Osobistym asystentem</strong> inna niż jego główna rozmowa → <strong>Wyzwalacze</strong>: wyzwalacze, które ustawiłeś dla swojego asystenta. Widzisz je tylko ty.",
+      "Rozmowa z twoim <strong>Osobistym asystentem</strong> inna niż jego główna rozmowa → <strong>Wyzwalacze</strong>: ustawione przez ciebie wyzwalacze, które tam piszą. Widzisz je tylko ty.",
       "Gdy jesteście tylko ty i agent, otwórz dowolną rozmowę inną niż jego główna rozmowa i wybierz <strong>Wyzwalacze</strong>, aby zobaczyć wyzwalacze, które tam piszą. Wszystko inne, co tam pisze, jest w sekcji <strong>Tu także publikuje</strong>.",
       "Na kanale otwórz <strong>Szczegóły</strong> → <strong>Automatyzacje</strong>, aby zobaczyć, co jest skonfigurowane dla tego kanału.",
       "Ustawienia kolumn tablicy projektu, folder dokumentów i ustawienia e-mail skrzynki oferują wyzwalacze, które tam pasują: zmianę zgłoszenia, zmianę dokumentu i otrzymanie wiadomości."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Ustaw agentowi harmonogram",
     "steps": [
-      "Otwórz stronę agenta → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong>. Aby agent ustawił go za ciebie, zobacz poniżej <strong>Planowanie z poziomu rozmowy</strong>.",
+      "Właściciel organizacji lub administrator otwiera stronę agenta → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong>. Każdy może zamiast tego zlecić to agentowi: zobacz poniżej <strong>Planowanie z poziomu rozmowy</strong>.",
       "Nadaj mu <strong>Nazwę wyzwalacza</strong>, na przykład „Poranna kontrola dostaw”, a w polu <strong>Typ wyzwalacza</strong> wybierz <strong>Harmonogram</strong>.",
       "Sprawdź nazwę agenta na górze formularza i wybierz <strong>Kanał</strong>, do którego publikuje.",
       "W polu <strong>Tryb harmonogramu</strong> wybierz <strong>Jednorazowo</strong> i godzinę w polu <strong>Uruchom o</strong>, albo <strong>Cron</strong> dla harmonogramu cyklicznego.",
@@ -129,8 +129,8 @@
     "title": "Warto wiedzieć",
     "items": [
       "Zaplanowane uruchomienie zgłasza tylko wyjątki. Gdy nic nowego nie ma, agent może zakończyć pracę bez publikacji.",
-      "Wyzwalacze w twoim Osobistym asystencie należą wyłącznie do ciebie i publikują tylko w twojej rozmowie z nim.",
-      "Strona wyzwalacza podaje w polu <strong>Cel</strong> rozmowę, do której pisze, jeśli możesz ją otworzyć. Jeśli ta rozmowa jest w sekcji <strong>Bieżące</strong>, użyj w jej menu <strong>Przenieś aktualizacje do nowej rozmowy</strong>; aby przenieść jedną rutynę albo jednorazowe przypomnienie, powiedz to agentowi. Zobacz <conversations>praca z agentem</conversations>.",
+      "Wyzwalacze w twoim Osobistym asystencie należą wyłącznie do ciebie. Publikują w twojej rozmowie z nim, z wyjątkiem dokładnej wiadomości, którą prosisz go zaplanować na kanale, do którego należysz.",
+      "Strona wyzwalacza podaje w polu <strong>Cel</strong> rozmowę, do której pisze, chyba że jest to główna rozmowa agenta albo rozmowa, której nie możesz otworzyć. Jeśli ta rozmowa jest w sekcji <strong>Bieżące</strong>, użyj w jej menu <strong>Przenieś aktualizacje do nowej rozmowy</strong>; aby przenieść jedną rutynę albo jednorazowe przypomnienie, powiedz to agentowi. Zobacz <conversations>praca z agentem</conversations>.",
       "Poza twoim Osobistym asystentem wbudowanym agentom nie dodasz wyzwalaczy przez formularz. Nadal możesz w rozmowie poprosić wbudowanego agenta o zaplanowanie pracy: na przykład poproś Dashboard Designer o aktualizowanie dashboardu według harmonogramu. Do webhooka, zdarzenia lub innego rodzaju wyzwalacza użyj swojego Osobistego asystenta albo jednego z własnych agentów.",
       "Przepływy pracy i zadania wsadowe znajdują się obok wyzwalaczy w <strong>Administracja</strong> → <strong>Automatyzacje</strong>. Uruchom przepływ pracy w edytorze, aby odświeżyć przykładowe wyniki kroków dla wybranego zespołu. Otwórz zadanie wsadowe w zespole, w którym zostało utworzone. Katalog przepływów pracy zlicza instalacje, które możesz zobaczyć w wybranym zespole.",
       "Gdy przepływ pracy dotrze do zablokowanego kroku, czeka. Administrator może otworzyć szczegóły uruchomienia i odblokować lub pominąć ten krok. Po anulowaniu uruchomienia oczekujące kroki już się nie rozpoczną.",

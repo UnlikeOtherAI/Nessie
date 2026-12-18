@@ -4,9 +4,9 @@
     "title": "Hvar þetta er",
     "items": [
       "<strong>Spurðu í samtalinu.</strong> Segðu umboðsmanni hvað hann á að gera og hvenær — „alla mánudaga klukkan 8:00, taktu saman verkmiðana frá síðustu viku“ — og hann vistar tímaáætlunina sjálfur.",
-      "Síða umboðsmanns → <strong>Kveikjur</strong>: allt sem vekur þennan umboðsmann, og tímaáætlanir sem hafa þegar keyrt einu sinni birtast undir <strong>Lokið</strong>. <strong>Spyrja … um nýja tímaáætlun</strong> opnar samtalið þitt við umboðsmanninn, sem getur sjálfur sett upp tímaáætlun; <strong>Bæta við kveikju sjálfur</strong> opnar eyðublaðið fyrir hvaða tegund kveikju sem er.",
+      "Síða umboðsmanns → <strong>Kveikjur</strong>: það sem vekur þennan umboðsmann. Eigandi eða stjórnandi fyrirtækisins sér allt; aðrir sjá kveikjurnar sem þeir settu upp í eigin samtölum við hann. Tímaáætlanir sem hafa þegar keyrt einu sinni birtast undir <strong>Lokið</strong>. <strong>Spyrja … um nýja tímaáætlun</strong> opnar samtalið þitt við umboðsmanninn, sem getur sjálfur sett upp tímaáætlun. Eigandi eða stjórnandi fyrirtækisins fær líka <strong>Bæta við kveikju sjálfur</strong>, sem opnar eyðublaðið fyrir hvaða tegund kveikju sem er.",
       "<strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Tímaáætlanir og kveikjur</strong> — kveikjur sem þú hefur aðgang að, með síum eftir umboðsmanni, verkefni, gerð og stöðu.",
-      "Samtal við <strong>Persónulega aðstoðarmanninn</strong> þinn, annað en aðalsamtal hans → <strong>Kveikjur</strong>: kveikjurnar sem þú setur upp fyrir þinn eigin aðstoðarmann. Aðeins þú sérð þær.",
+      "Samtal við <strong>Persónulega aðstoðarmanninn</strong> þinn, annað en aðalsamtal hans → <strong>Kveikjur</strong>: kveikjurnar sem þú settir upp og birta þar. Aðeins þú sérð þær.",
       "Þegar aðeins þú og umboðsmaður eigið í hlut skaltu opna hvaða samtal sem er, annað en aðalsamtal umboðsmannsins, og velja <strong>Kveikjur</strong> til að sjá kveikjurnar sem birta þar. Allt annað sem birtir þar er undir <strong>Birtir líka hér</strong>.",
       "Í rás skaltu opna <strong>Details</strong> → <strong>Automations</strong> til að sjá hvað hefur verið sett upp fyrir rásina.",
       "Stillingar dálks á verkefnaborði, skjalamappa og tölvupóststillingar pósthólfs bjóða upp á þær kveikjur sem eiga heima þar: breyting á verkmiða, breyting á skjali og tölvupóstur móttekinn."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Settu umboðsmann á tímaáætlun",
     "steps": [
-      "Opnaðu síðu umboðsmannsins → <strong>Kveikjur</strong> → <strong>Bæta við kveikju sjálfur</strong>. Til að láta umboðsmanninn setja hana upp í staðinn, sjá <strong>Skipuleggja úr samtali</strong> hér að neðan.",
+      "Eigandi eða stjórnandi fyrirtækisins opnar síðu umboðsmannsins → <strong>Kveikjur</strong> → <strong>Bæta við kveikju sjálfur</strong>. Hver sem er getur í staðinn látið umboðsmanninn setja hana upp: sjá <strong>Skipuleggja úr samtali</strong> hér að neðan.",
       "Gefðu henni <strong>Heiti kveikju</strong>, til dæmis „Morgunathugun á afhendingu“, og veldu <strong>Tegund kveikju</strong> <strong>Tímaáætlun</strong>.",
       "Athugaðu nafn umboðsmannsins efst á eyðublaðinu og veldu <strong>Rás</strong> sem hann birtir í.",
       "Undir <strong>Háttur tímaáætlunar</strong> velurðu <strong>Einu sinni</strong> og tíma undir <strong>Keyra klukkan</strong>, eða <strong>Cron</strong> fyrir endurtekna áætlun.",
@@ -77,8 +77,8 @@
     "items": [
       "Biddu hvaða umboðsmann sem er um að gera eitthvað síðar eða endurtekið. Hann les tíma í tímabeltinu þínu, sem þú stillir undir <strong>Stillingarnar þínar</strong> → <strong>Prófíll</strong>.",
       "Þegar aðeins þú og umboðsmaður eigið í hlut fær tímaáætlun sem endurtekur sig eigið samtal undir <strong>Í gangi</strong>. Segðu „birtu það hér“ til að halda henni þar sem þú baðst um hana. Stök áminning kemur aftur í spjallið þar sem þú baðst um hana.",
-      "Fyrir áminningu eða teymisathugasemd skaltu gefa upp nákvæman texta, áfangastað, tíma og tímabelti. Til dæmis skaltu biðja hann um að birta „Please send your updates“ hér alla föstudaga klukkan 15:00 Europe/London. Allir í sameiginlegri rás fá sömu færslu á sama tíma.",
-      "Spyrðu „what have you scheduled?“ til að skoða vistaðan texta og næstu sendingu. Tímaáætlanirnar birtast líka undir kveikjum umboðsmannsins. Til að breyta orðalagi nákvæmra skilaboða skaltu biðja umboðsmanninn að hætta við þau og vista afleysinguna."
+      "Fyrir áminningu eða teymisathugasemd skaltu gefa upp nákvæman texta, áfangastað, tíma og tímabelti. Til dæmis skaltu biðja hann um að birta „Vinsamlegast sendið uppfærslurnar ykkar“ hér alla föstudaga klukkan 15:00 Europe/London. Allir í sameiginlegri rás fá sömu færslu á sama tíma.",
+      "Spyrðu „Hvað hefur þú tímasett?“ til að skoða vistaðan texta og næstu sendingu. Tímaáætlanirnar birtast líka undir kveikjum umboðsmannsins. Til að breyta orðalagi nákvæmra skilaboða skaltu biðja umboðsmanninn að hætta við þau og vista afleysinguna."
     ]
   },
   "manage": {
@@ -129,8 +129,8 @@
     "title": "Gott að vita",
     "items": [
       "Áætluð keyrsla skilar aðeins frávikum. Þegar ekkert nýtt er að finna getur umboðsmaðurinn lokið án þess að birta neitt.",
-      "Kveikjur á Persónulega aðstoðarmanninum þínum eru einungis þínar og birtast aðeins í þínu eigin samtali við hann.",
-      "Síða kveikju tengir undir <strong>Áfangastaður</strong> í samtalið sem hún birtir í, ef þú getur opnað það. Ef það samtal er undir <strong>Í gangi</strong> skaltu nota <strong>Færa uppfærslur í nýtt samtal</strong> í valmynd þess; til að færa eina rútínu, eða staka áminningu, skaltu segja umboðsmanninum það. Sjá <conversations>að vinna með umboðsmanni</conversations>.",
+      "Kveikjur á Persónulega aðstoðarmanninum þínum eru einungis þínar. Þær birtast í þínu eigin samtali við hann, nema orðrétt skilaboð sem þú biður hann að tímasetja fyrir rás sem þú ert í.",
+      "Síða kveikju tengir undir <strong>Áfangastaður</strong> í samtalið sem hún birtir í, nema það sé aðalsamtal umboðsmannsins eða samtal sem þú getur ekki opnað. Ef það samtal er undir <strong>Í gangi</strong> skaltu nota <strong>Færa uppfærslur í nýtt samtal</strong> í valmynd þess; til að færa eina rútínu, eða staka áminningu, skaltu segja umboðsmanninum það. Sjá <conversations>að vinna með umboðsmanni</conversations>.",
       "Fyrir utan Persónulega aðstoðarmanninn þinn taka innbyggðir umboðsmenn ekki við kveikjum af eyðublaðinu. Þú getur samt beðið innbyggðan umboðsmann í samtali um að tímasetja vinnu: til dæmis beðið Mælaborðshönnuðinn að uppfæra mælaborð samkvæmt tímaáætlun. Fyrir webhook, atburð eða aðra tegund kveikju skaltu nota Persónulega aðstoðarmanninn þinn eða einn af þínum eigin umboðsmönnum.",
       "Vinnuflæði og hópkeyrslur eru til hliðar við kveikjur undir <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>. Keyrðu verkflæðið í ritlinum til að uppfæra sýnishorn af niðurstöðum skrefanna fyrir valið teymi. Opnaðu lotuverk í teyminu þar sem þú bjóst það til. Verkflæðisskráin telur þær uppsetningar sem þú sérð í valda teyminu.",
       "Þegar verkflæði kemur að lokuðu skrefi bíður það. Stjórnandi getur opnað keyrsluna og opnað skrefið eða sleppt því. Ef keyrslan er afturkölluð hefjast skrefin sem bíða ekki.",

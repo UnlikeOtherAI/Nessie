@@ -4,9 +4,9 @@
     "title": "Kde to nájdete",
     "items": [
       "<strong>Opýtajte sa v konverzácii.</strong> Povedzte agentovi, čo a kedy má urobiť — „každý pondelok o 8:00 zhrň tikety z minulého týždňa“ — a plán si uloží sám.",
-      "Stránka agenta → <strong>Spúšťače</strong>: všetko, čo tohto agenta prebudí, a jednorazové plány, ktoré už bežali, sú uvedené pod <strong>Hotovo</strong>. <strong>Opýtať sa … na nový plán</strong> otvorí vašu konverzáciu s agentom, ktorý si plán vie nastaviť sám; <strong>Pridať spúšťač sami</strong> otvorí formulár pre ľubovoľný druh spúšťača.",
+      "Stránka agenta → <strong>Spúšťače</strong>: čo tohto agenta prebúdza. Vlastník alebo správca organizácie vidí všetko; ktokoľvek iný vidí spúšťače, ktoré nastavil vo svojich vlastných konverzáciách s agentom. Jednorazové plány, ktoré už bežali, sú uvedené pod <strong>Hotovo</strong>. <strong>Opýtať sa … na nový plán</strong> otvorí vašu konverzáciu s agentom, ktorý si plán vie nastaviť sám. Vlastník alebo správca organizácie má navyše <strong>Pridať spúšťač sami</strong>, ktoré otvorí formulár pre ľubovoľný druh spúšťača.",
       "<strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Plány a spúšťače</strong> — spúšťače, ku ktorým máte prístup, s filtrami podľa agenta, projektu, typu a stavu.",
-      "Konverzácia s vaším <strong>Osobným asistentom</strong> iná ako jeho hlavná → <strong>Spúšťače</strong>: spúšťače, ktoré ste nastavili pre svojho asistenta. Vidíte ich len vy.",
+      "Konverzácia s vaším <strong>Osobným asistentom</strong> iná ako jeho hlavná → <strong>Spúšťače</strong>: spúšťače, ktoré ste nastavili a ktoré tam píšu. Vidíte ich len vy.",
       "Keď ste len vy a agent, otvorte akúkoľvek konverzáciu okrem jeho hlavnej konverzácie a zvoľte <strong>Spúšťače</strong>, aby ste videli spúšťače, ktoré do nej píšu. Všetko ostatné, čo tam píše, je v sekcii <strong>Píše sem aj</strong>.",
       "V kanáli otvorte <strong>Podrobnosti</strong> → <strong>Automatizácie</strong>, aby ste videli, čo je pre tento kanál nastavené.",
       "Nastavenia stĺpca projektovej nástenky, priečinok dokumentov a e-mailové nastavenia schránky ponúkajú spúšťače, ktoré k nim patria: zmena tiketu, zmena dokumentu a prijatý e-mail."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Nastavte agentovi plán",
     "steps": [
-      "Otvorte stránku agenta → <strong>Spúšťače</strong> → <strong>Pridať spúšťač sami</strong>. Ak chcete, aby ho nastavil agent, pozrite nižšie <strong>Naplánujte z konverzácie</strong>.",
+      "Vlastník alebo správca organizácie otvorí stránku agenta → <strong>Spúšťače</strong> → <strong>Pridať spúšťač sami</strong>. Ktokoľvek ho môže namiesto toho nechať nastaviť agenta: pozrite nižšie <strong>Naplánujte z konverzácie</strong>.",
       "Zadajte <strong>Názov spúšťača</strong>, napríklad „Kontrola ranného doručenia“, a pri <strong>Typ spúšťača</strong> vyberte <strong>Plán</strong>.",
       "Skontrolujte meno agenta v hornej časti formulára a vyberte <strong>Kanál</strong>, do ktorého zverejňuje.",
       "Pri <strong>Režim plánu</strong> vyberte <strong>Jednorazovo</strong> a čas pri <strong>Spustiť o</strong>, alebo <strong>Cron</strong> pre opakovaný plán.",
@@ -129,8 +129,8 @@
     "title": "Dobré vedieť",
     "items": [
       "Naplánovaný beh hlási výnimky. Keď nie je nič nové, agent môže skončiť bez zverejnenia.",
-      "Spúšťače vášho Osobného asistenta sú len vaše a zverejňujú iba vo vašej konverzácii s ním.",
-      "Stránka spúšťača uvádza v poli <strong>Cieľ</strong> konverzáciu, do ktorej píše, ak ju môžete otvoriť. Ak je tá konverzácia v sekcii <strong>Prebiehajúce</strong>, použite v jej ponuke <strong>Presunúť správy do novej konverzácie</strong>; ak chcete presunúť jednu rutinu alebo jednorazovú pripomienku, povedzte to agentovi. Pozrite si <conversations>prácu s agentom</conversations>.",
+      "Spúšťače vášho Osobného asistenta sú len vaše. Zverejňujú vo vašej konverzácii s ním, okrem presnej správy, ktorú ho požiadate naplánovať do kanála, ktorého ste členom.",
+      "Stránka spúšťača uvádza v poli <strong>Cieľ</strong> konverzáciu, do ktorej píše, pokiaľ to nie je hlavná konverzácia agenta alebo konverzácia, ktorú nemôžete otvoriť. Ak je tá konverzácia v sekcii <strong>Prebiehajúce</strong>, použite v jej ponuke <strong>Presunúť správy do novej konverzácie</strong>; ak chcete presunúť jednu rutinu alebo jednorazovú pripomienku, povedzte to agentovi. Pozrite si <conversations>prácu s agentom</conversations>.",
       "Okrem vášho Osobného asistenta vstavaným agentom spúšťače cez formulár nepridáte. Vstavaného agenta však môžete v konverzácii požiadať, aby naplánoval prácu: napríklad požiadajte Dashboard Designer, aby aktualizoval dashboard podľa plánu. Na webhook, udalosť alebo iný druh spúšťača použite svojho Osobného asistenta alebo niektorého zo svojich vlastných agentov.",
       "Pracovné postupy a dávkové úlohy sú v <strong>Admin</strong> → <strong>Automatizácie</strong> spolu so spúšťačmi. Spustením pracovného postupu v editore obnovíte ukážkové výstupy krokov pre vybraný tím. Dávkovú úlohu otvorte v tíme, v ktorom ste ju vytvorili. Katalóg pracovných postupov počíta inštalácie, ktoré môžete zobraziť vo vybranom tíme.",
       "Keď pracovný postup dosiahne zablokovaný krok, počká. Správca môže otvoriť daný beh a krok odblokovať alebo preskočiť. Po zrušení behu sa čakajúce kroky už nespustia.",

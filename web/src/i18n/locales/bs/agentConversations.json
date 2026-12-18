@@ -113,18 +113,18 @@
       "Neke rutine rade kao i prije: webhook postavljen na <strong>Nepouzdan unos</strong>, događaj koji otvara nit za svaku objavu, tiket ili drugi predmet i raspored koji objavljuje samo kad njegov razgovor ima nešto novo.",
       "Razgovor se pojavljuje pod <strong>U toku</strong> čim rutina prvi put nešto kaže. Pokretanje koje ništa ne objavi ne dodaje ga i ne pomjera ga prema gore.",
       "Pod <strong>U toku</strong> prikazano je pet razgovora s najnovijom aktivnošću, svaki s oznakom onoga što u njega piše, a razgovor koji ste otvorili ostaje na vidiku. <strong>Prikaži više</strong> prikazuje starije.",
-      "Ako ste rutinu postavili sami, razgovor nosi njen naziv. Inače, a i kod okidača e-pošte, nazvan je po vrsti novosti, na primjer <strong>Novosti po rasporedu</strong>. Možete ga preimenovati.",
-      "Recite „piši ovdje” da bi rutina ostala u chatu u kojem ste je zatražili; taj chat je tada naveden pod <strong>U toku</strong>. Ako je zatražite u glavnom razgovoru agenta, rutina ostaje tamo. Jednokratni podsjetnik vraća se u chat u kojem ste ga zatražili.",
+      "Ako ste rutinu postavili sami, razgovor nosi njen naziv. Inače, a i kod pravila postavljenih u postavkama e-pošte poštanskog sandučeta, nazvan je po vrsti novosti, na primjer <strong>Novosti po rasporedu</strong>. Možete ga preimenovati.",
+      "Recite „piši ovdje” da bi rutina ostala u chatu u kojem ste je zatražili; taj chat je tada naveden pod <strong>U toku</strong>. Ako to kažete u glavnom razgovoru agenta, rutina ostaje tamo, a glavni razgovor nije naveden pod <strong>U toku</strong>. Jednokratni podsjetnik vraća se u chat u kojem ste ga zatražili.",
       "Tokovi rada, praćeni CRM zapisi i obavještenja o pretplatnicima biltena rade isto: jedan razgovor za svaki tok rada, jedan za sve praćene zapise i jedan za pretplatnike biltena.",
-      "Otvorite bilo koji razgovor s agentom osim glavnog i odaberite <strong>Okidači</strong> da vidite šta u njega piše. Možete čitati okidače koje ste postavili; samo vlasnik organizacije ili administrator može ih mijenjati na toj kartici. Da biste promijenili ili zaustavili neki od svojih, recite to agentu. Sve ostalo što tu piše navedeno je pod <strong>Ovdje piše i</strong>, samo po vrsti kad to ne smijete čitati.",
-      "U aplikacijama za telefon ti razgovori navedeni su uz vaše chatove, najnoviji prvi, a kartica <strong>Okidači</strong> je za vlasnike i administratore."
+      "Otvorite bilo koji razgovor s agentom osim glavnog i odaberite <strong>Okidači</strong> da vidite šta u njega piše. Možete čitati okidače koje ste postavili; samo vlasnik organizacije ili administrator može ih mijenjati na toj kartici. Da biste promijenili ili zaustavili raspored koji ste zatražili od agenta, recite to agentu. Sve ostalo što tu piše navedeno je pod <strong>Ovdje piše i</strong>, samo po vrsti kad to ne smijete čitati.",
+      "U aplikacijama za telefon ti razgovori navedeni su uz vaše chatove, najnoviji prvi, a kartica <strong>Okidači</strong> je za vlasnike organizacije i administratore."
     ]
   },
   "moveUpdates": {
     "title": "Premještanje novosti u drugi razgovor",
     "steps": [
       "Otvorite razgovor u koji stižu novosti.",
-      "U meniju zaglavlja razgovora odaberite <strong>Premjesti novosti u novi razgovor</strong>. Time se premješta sve što piše u ovaj razgovor. Ista radnja nalazi se na kartici <strong>Okidači</strong>, pored spiska onoga što tu piše.",
+      "U meniju zaglavlja razgovora odaberite <strong>Premjesti novosti u novi razgovor</strong>. Time se premješta sve što piše u ovaj razgovor, osim rasporeda koji piše samo kad u razgovoru ima nešto novo. Ista radnja nalazi se na kartici <strong>Okidači</strong>, pored spiska onoga što tu piše.",
       "Nessie otvara novi razgovor. Počinje bilješkom s linkom na stari, a sljedeća novost stiže tamo."
     ],
     "notes": [

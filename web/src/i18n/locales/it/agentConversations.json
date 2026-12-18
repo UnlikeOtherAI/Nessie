@@ -113,18 +113,18 @@
       "Alcune routine continuano a funzionare come prima: un webhook impostato su <strong>Input non attendibile</strong>, un evento che apre un thread per ogni post, ticket o altro argomento, e una pianificazione che pubblica solo quando la sua conversazione ha qualcosa di nuovo.",
       "La conversazione compare in <strong>In corso</strong> appena la routine dice qualcosa per la prima volta. Un’esecuzione che non pubblica nulla non la aggiunge e non la sposta in alto.",
       "<strong>In corso</strong> mostra le cinque conversazioni con l’attività più recente, ognuna con un segno di ciò che vi pubblica, e tiene in vista quella che hai aperto. <strong>Mostra altro</strong> mostra quelle meno recenti.",
-      "La conversazione ha il nome della routine se l’hai impostata tu. Altrimenti, e per i trigger email, prende il nome dal tipo di aggiornamenti, come <strong>Aggiornamenti programmati</strong>. Puoi rinominarla.",
-      "Di’ «pubblicalo qui» per tenere una routine nella chat in cui l’hai chiesta; quella chat compare poi in <strong>In corso</strong>. Se lo chiedi nella conversazione principale dell’agente, la routine resta lì. Un promemoria singolo torna nella chat in cui l’hai chiesto.",
+      "La conversazione ha il nome della routine se l’hai impostata tu. Altrimenti, e per le regole impostate nelle impostazioni email di una casella di posta, prende il nome dal tipo di aggiornamenti, come <strong>Aggiornamenti programmati</strong>. Puoi rinominarla.",
+      "Di’ «pubblicalo qui» per tenere una routine nella chat in cui l’hai chiesta; quella chat compare poi in <strong>In corso</strong>. Se lo dici nella conversazione principale dell’agente, la routine resta lì e la conversazione principale non compare in <strong>In corso</strong>. Un promemoria singolo torna nella chat in cui l’hai chiesto.",
       "Workflow, record CRM seguiti e avvisi sugli iscritti alla newsletter funzionano allo stesso modo: una conversazione per ogni workflow, una per tutti i record seguiti e una per gli iscritti alla newsletter.",
-      "Apri una qualsiasi conversazione con l’agente diversa dalla sua conversazione principale e scegli <strong>Trigger</strong> per vedere cosa vi pubblica. Puoi leggere i trigger che hai impostato tu; solo un proprietario o un amministratore dell’organizzazione può modificarli in quella scheda. Per modificare o fermare uno dei tuoi, chiedilo all’agente. Tutto il resto che vi pubblica è elencato in <strong>Pubblica anche qui</strong>, solo per tipo quando non spetta a te leggerlo.",
-      "Nelle app per telefono queste conversazioni sono elencate insieme alle tue chat, dalla più recente, e la scheda <strong>Trigger</strong> è riservata a proprietari e amministratori."
+      "Apri una qualsiasi conversazione con l’agente diversa dalla sua conversazione principale e scegli <strong>Trigger</strong> per vedere cosa vi pubblica. Puoi leggere i trigger che hai impostato tu; solo un proprietario o un amministratore dell’organizzazione può modificarli in quella scheda. Per modificare o fermare una pianificazione che hai chiesto all’agente, chiedilo all’agente. Tutto il resto che vi pubblica è elencato in <strong>Pubblica anche qui</strong>, solo per tipo quando non spetta a te leggerlo.",
+      "Nelle app per telefono queste conversazioni sono elencate insieme alle tue chat, dalla più recente, e la scheda <strong>Trigger</strong> è riservata a proprietari e amministratori dell’organizzazione."
     ]
   },
   "moveUpdates": {
     "title": "Spostare gli aggiornamenti in un’altra conversazione",
     "steps": [
       "Apri la conversazione in cui arrivano gli aggiornamenti.",
-      "Nel menu dell’intestazione della conversazione, scegli <strong>Sposta gli aggiornamenti in una nuova conversazione</strong>. Sposta tutto ciò che pubblica in questa conversazione. La stessa azione si trova nella scheda <strong>Trigger</strong>, accanto all’elenco di ciò che vi pubblica.",
+      "Nel menu dell’intestazione della conversazione, scegli <strong>Sposta gli aggiornamenti in una nuova conversazione</strong>. Sposta tutto ciò che pubblica in questa conversazione, tranne una pianificazione che pubblica solo quando la conversazione ha qualcosa di nuovo. La stessa azione si trova nella scheda <strong>Trigger</strong>, accanto all’elenco di ciò che vi pubblica.",
       "Nessie apre la nuova conversazione. Inizia con una nota che rimanda a quella vecchia, e il prossimo aggiornamento arriva lì."
     ],
     "notes": [
@@ -144,7 +144,7 @@
       "Per rispondere, scrivi un solo messaggio sotto la scheda. Se è destinato al lavoro sul ticket, l’agente lo inoltra parola per parola nel thread di lavoro del ticket, dove lo leggono le persone che possono aprire quel thread. Gli allegati non vengono inoltrati: aggiungi i file sul ticket.",
       "Ti serve il permesso di modificare la bacheca del ticket. Se hai inviato più messaggi, l’agente può chiederti di ripetere la risposta in un solo messaggio o di scriverla sul ticket. Se il lavoro è terminato o l’agente non può inoltrare la tua risposta, scrivila sul ticket. Un programma collegato tramite MCP che pubblica a tuo nome non può inoltrare una risposta.",
       "Per non ricevere più le novità di un ticket nella tua conversazione, elimina la sua scheda nell’app web. Il lavoro in sé continua.",
-      "Se un ticket passa a un progetto che non puoi aprire, il suo titolo non viene più mostrato. Viene pubblicata solo la fine del lavoro, come «un ticket spostato in un altro progetto».",
+      "Se un ticket passa a un progetto che non puoi aprire, il suo titolo non viene più mostrato. Viene pubblicata solo la fine del lavoro, come un ticket spostato in un altro progetto.",
       "Una conversazione di progetto ha la scheda <strong>Ticket</strong> con il lavoro dell’agente su quel progetto. È nell’app web; le app per telefono non la hanno ancora.",
       "Dopo che hai spostato gli aggiornamenti di un progetto, il lavoro già in corso riceve una nuova scheda nella nuova conversazione con la sua prossima novità."
     ]

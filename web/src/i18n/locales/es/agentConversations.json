@@ -113,18 +113,18 @@
       "Algunas rutinas siguen funcionando como antes: un webhook configurado como <strong>Entrada no fiable</strong>, un evento que abre un hilo para cada publicación, ticket u otro asunto, y una programación que solo publica cuando su conversación tiene algo nuevo.",
       "La conversación aparece en <strong>En curso</strong> en cuanto la rutina dice algo por primera vez. Una ejecución que no publica nada no la añade ni la sube.",
       "<strong>En curso</strong> muestra las cinco conversaciones con actividad más reciente, cada una con una marca de lo que publica en ella, y mantiene a la vista la que tienes abierta. <strong>Mostrar más</strong> muestra las anteriores.",
-      "Si configuraste tú la rutina, la conversación lleva su nombre. Si no, y en los activadores de correo electrónico, se nombra por el tipo de actualizaciones, como <strong>Actualizaciones programadas</strong>. Puedes cambiarle el nombre.",
-      "Di «publícalo aquí» para que una rutina se quede en el chat donde la pediste; ese chat pasa entonces a aparecer en <strong>En curso</strong>. Si lo pides en la conversación principal del agente, la rutina se queda ahí. Un recordatorio único vuelve al chat donde lo pediste.",
+      "Si configuraste tú la rutina, la conversación lleva su nombre. Si no, y en las reglas definidas en la configuración de correo de un buzón, se nombra por el tipo de actualizaciones, como <strong>Actualizaciones programadas</strong>. Puedes cambiarle el nombre.",
+      "Di «publícalo aquí» para que una rutina se quede en el chat donde la pediste; ese chat pasa entonces a aparecer en <strong>En curso</strong>. Si lo dices en la conversación principal del agente, la rutina se queda ahí y la conversación principal no aparece en <strong>En curso</strong>. Un recordatorio único vuelve al chat donde lo pediste.",
       "Los flujos de trabajo, los registros de CRM seguidos y los avisos de suscriptores del boletín funcionan igual: una conversación por flujo de trabajo, una para todos tus registros seguidos y una para los suscriptores del boletín.",
-      "Abre cualquier conversación con el agente que no sea su conversación principal y elige <strong>Activadores</strong> para ver qué publica en ella. Puedes leer los activadores que configuraste; solo un propietario o administrador de la organización puede cambiarlos en esa pestaña. Para cambiar o detener uno de los tuyos, pídeselo al agente. Todo lo demás que publica ahí aparece en <strong>También publica aquí</strong>, solo por su tipo cuando no te corresponde leerlo.",
-      "En las aplicaciones para teléfono, estas conversaciones aparecen junto a tus chats, primero las más recientes, y la pestaña <strong>Activadores</strong> es solo para propietarios y administradores."
+      "Abre cualquier conversación con el agente que no sea su conversación principal y elige <strong>Activadores</strong> para ver qué publica en ella. Puedes leer los activadores que configuraste; solo un propietario o administrador de la organización puede cambiarlos en esa pestaña. Para cambiar o detener una programación que le pediste al agente, pídeselo al agente. Todo lo demás que publica ahí aparece en <strong>También publica aquí</strong>, solo por su tipo cuando no te corresponde leerlo.",
+      "En las aplicaciones para teléfono, estas conversaciones aparecen junto a tus chats, primero las más recientes, y la pestaña <strong>Activadores</strong> es solo para propietarios y administradores de la organización."
     ]
   },
   "moveUpdates": {
     "title": "Mover las actualizaciones a otra conversación",
     "steps": [
       "Abre la conversación a la que llegan las actualizaciones.",
-      "En el menú de la cabecera de la conversación, elige <strong>Mover las actualizaciones a una conversación nueva</strong>. Mueve todo lo que publica en esta conversación. La misma acción está en la pestaña <strong>Activadores</strong>, junto a la lista de lo que publica ahí.",
+      "En el menú de la cabecera de la conversación, elige <strong>Mover las actualizaciones a una conversación nueva</strong>. Mueve todo lo que publica en esta conversación, salvo una programación que solo publica cuando la conversación tiene algo nuevo. La misma acción está en la pestaña <strong>Activadores</strong>, junto a la lista de lo que publica ahí.",
       "Nessie abre la conversación nueva. Empieza con una nota que enlaza con la antigua, y la siguiente actualización llega ahí."
     ],
     "notes": [
@@ -144,7 +144,7 @@
       "Para responder, escribe un solo mensaje bajo la tarjeta. Si es para el trabajo del ticket, el agente lo transmite tal cual al hilo de trabajo del ticket, donde lo leen las personas que pueden abrir ese hilo. Los adjuntos no se transmiten: añade los archivos en el ticket.",
       "Necesitas permiso para editar el tablero del ticket. Si enviaste varios mensajes, puede que el agente te pida repetir la respuesta en un solo mensaje o escribirla en el ticket. Si el trabajo ya terminó o el agente no puede transmitir tu respuesta, escríbela en el ticket. Un programa conectado por MCP que publica en tu nombre no puede transmitir una respuesta.",
       "Para dejar de recibir las novedades de un ticket en tu conversación, elimina su tarjeta en la aplicación web. El trabajo en sí continúa.",
-      "Si un ticket pasa a un proyecto que no puedes abrir, su título deja de mostrarse. Solo se publica el final del trabajo, como «un ticket que se movió a otro proyecto».",
+      "Si un ticket pasa a un proyecto que no puedes abrir, su título deja de mostrarse. Solo se publica el final del trabajo, como un ticket que se movió a otro proyecto.",
       "Una conversación de proyecto tiene la pestaña <strong>Tickets</strong> con el trabajo del agente en ese proyecto. Está en la aplicación web; las aplicaciones para teléfono aún no la tienen.",
       "Después de mover las actualizaciones de un proyecto, el trabajo que ya está en marcha recibe una tarjeta nueva en la conversación nueva con su siguiente novedad."
     ]
