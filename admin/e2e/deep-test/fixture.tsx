@@ -27,18 +27,21 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import '../../src/styles.css'
-import { agreementDocument } from './agreement'
+import { DEEP_TEST_PATH } from '../../src/components/features/deep-test/deep-test-paths'
+import { agreementDocument } from '../../src/components/features/deep-test/example/example-agreement'
 import {
   accessPeople, checkoutFindings, connectedRepositories, ORGANISATION, paymentsCoverage, paymentsFindings,
-  paymentsReviews, projects as seededProjects, runningReview, SIGNER, USERS, VIEWER, VIEWER_VERIFIED_AT, waitingProjects,
-} from './data'
-import { DEEP_TEST_PATH, DevMenu, ProjectsMenu, securityPath } from './menus'
+  paymentsReviews, projects as seededProjects, runningReview, SIGNER, startedReview, USERS, VIEWER, VIEWER_VERIFIED_AT,
+  waitingProjects,
+} from '../../src/components/features/deep-test/example/example-data'
+import { DevMenu, ProjectsMenu, securityPath } from './menus'
 
 /**
- * The DeepTest screens over mock data (`./data.ts`, `./agreement.ts`): the
- * same components a routed page will fill from the API. The page is a
- * clickable preview — pressing a button moves to the state it leads to — and
- * every state can also be opened directly. Switches, all in the query string:
+ * The DeepTest screens over the example data the product's own pages use
+ * (`src/components/features/deep-test/example`), with every state reachable
+ * by address: the review states, the dialog steps and the Projects menu as it
+ * reads once a security project is a project like any other. The page is a
+ * clickable preview — pressing a button moves to the state it leads to. Switches, all in the query string:
  *   path=<route>        where the preview stands; `/dev/deeptest` when absent
  *     /dev/deeptest                              welcome, or the projects once access is complete
  *     /dev/deeptest/agreement                    the agreement, to read and sign
@@ -151,8 +154,7 @@ const ProjectRoute = ({ finding = false, identity, projects, setProjects }: {
       onOpenFinding={(id) => navigate(`${securityPath(found.id)}/findings/${id}`)}
       onOpenMembers={() => navigate(`/projects/${found.id}/settings?section=people`)}
       onStartReview={() => setProjects((all) => all.map((item) => item.id === found.id
-        ? { ...item, review: { ...runningReview, branch: item.repository.branch, findings: 0,
-          parts: runningReview.parts.map((part) => ({ ...part, done: 0 })) } } : item))}
+        ? { ...item, review: startedReview(item, new Date().toISOString()) } : item))}
       project={project} reviews={project.review && found.id === 'payments' && !reviewOverride ? paymentsReviews
         : project.review ? [project.review] : []} />
   )

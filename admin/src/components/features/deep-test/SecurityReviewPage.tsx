@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useTabParam } from '../../../navigation/useTabParam'
@@ -23,6 +24,8 @@ export const SECURITY_REVIEW_TABS = ['findings', 'checked', 'reviews'] as const
 
 export type SecurityReviewPageProps = {
   backLabel?: string
+  /** Said first on the page: that it runs on example data, while it does. */
+  banner?: ReactNode
   /** What the latest review covered; null before a review has finished reading the repository. */
   coverage: Coverage | null
   /** Made-up data shown to somebody deciding whether to use DeepTest: it says so and offers no actions. */
@@ -47,7 +50,7 @@ export type SecurityReviewPageProps = {
  * ticket on the project's board and opens on its own page.
  */
 export const SecurityReviewPage = ({
-  backLabel, coverage, example = false, findings, initialHelpOpen, memberCount, onBack, onFixAccess, onOpenFinding,
+  backLabel, banner, coverage, example = false, findings, initialHelpOpen, memberCount, onBack, onFixAccess, onOpenFinding,
   onOpenMembers, onStartReview, project, reviews,
 }: SecurityReviewPageProps) => {
   const { t } = useTranslation('deepTest')
@@ -91,6 +94,7 @@ export const SecurityReviewPage = ({
         onBack={onBack} title={example ? t('example.title', { name: project.name }) : project.name} />
       <PageBody>
         <div className="grid gap-4" data-testid="deep-test-review">
+          {banner}
           {example ? <Notice data-testid="deep-test-example-notice" tone="info">{t('example.notice')}</Notice> : null}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {review ? <ReviewStatePill state={review.state} />

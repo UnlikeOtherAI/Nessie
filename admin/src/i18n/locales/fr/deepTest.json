@@ -431,5 +431,22 @@
       "title": "Pendant qu’un examen tourne",
       "body": "L’examen d’un grand dépôt peut prendre des heures. Les constats apparaissent au fur et à mesure qu’ils sont confirmés, et chacun reçoit son ticket. Vous n’avez pas besoin de garder la page ouverte."
     }
+  },
+  "preview": {
+    "notice": "Ceci est un aperçu sur des données d’exemple. Rien ici ne vérifie une identité, n’enregistre une signature ni ne lit un dépôt.",
+    "show": "Afficher",
+    "scenes": {
+      "first": "Première visite",
+      "refused": "Vérification d’identité refusée",
+      "verified": "Identité vérifiée, accord non signé",
+      "asked": "Une personne a été invitée à signer",
+      "colleague": "Ajout à un projet, identité non vérifiée",
+      "ready": "Accès complet, aucun projet pour l’instant",
+      "working": "Accès complet, trois projets"
+    },
+    "stops": {
+      "title": "L’aperçu s’arrête ici",
+      "text": "Les projets d’exemple n’ont ni tableau, ni membres, ni paramètres. Un vrai projet de sécurité en a, comme tout autre projet."
+    }
   }
 }

@@ -136,7 +136,7 @@ try {
   await main.getByTestId('deep-test-home').waitFor()
   assert.equal(await main.getAttribute('data-fixture-path'), HOME)
   await main.getByRole('tab', { name: 'Access' }).click()
-  await main.getByText('Ondrej Rafaj, Head of Engineering').waitFor()
+  await main.getByText('Alex Morgan, Head of Engineering').waitFor()
   await main.getByRole('tab', { name: /Projects/ }).click()
 
   // Step 3: a repository on another Git server, the declaration, a name, and the project exists.

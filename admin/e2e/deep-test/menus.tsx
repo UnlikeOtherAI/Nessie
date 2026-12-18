@@ -8,32 +8,15 @@ import {
   nothingFolds, SidebarMenu, type SidebarMenuItem, type SidebarMenuRow,
 } from '../../src/components/shared/sidebar-menu'
 
-export const DEEP_TEST_PATH = '/dev/deeptest'
+/** A security project's Security section, once it is a project like any other. */
 export const securityPath = (projectId: string): string => `/projects/${projectId}/security`
 
-/**
- * Dev's real menu with one row added: DeepTest, between CI and the model
- * preferences. The row is spliced in here rather than in `buildDevMenuModel`
- * because the product has no DeepTest route yet; when it does, the row moves
- * into the builder and this file stops adding it.
- */
+/** Dev's own menu, with no tickets or sessions in it. */
 export const DevMenu = ({ pathname }: { pathname: string }) => {
   const { t } = useTranslation('dev')
-  const { t: deepTest } = useTranslation('deepTest')
-  const model = buildDevMenuModel({ currentPath: pathname, t, work: { items: [], status: 'ready' }, workPath: '/dev' })
-  const [pages, ...rest] = model.groups
-  const rows = pages?.items.items ?? []
-  const at = rows.findIndex((row) => row.id === 'dev-model-preferences')
-  const deepTestRow: SidebarMenuItem = {
-    id: 'dev-deeptest', kind: 'row', label: deepTest('title'), leading: { icon: 'shieldAlert' },
-    selection: pathname.startsWith(DEEP_TEST_PATH) ? 'current' : undefined, testId: 'dev-deeptest', to: DEEP_TEST_PATH,
-  }
-  const withDeepTest = at < 0 ? [...rows, deepTestRow] : [...rows.slice(0, at), deepTestRow, ...rows.slice(at)]
   return (
-    <SidebarMenu expansion={nothingFolds} model={{
-      ...model,
-      groups: pages ? [{ ...pages, items: { items: withDeepTest, status: 'ready' } }, ...rest] : model.groups,
-    }} />
+    <SidebarMenu expansion={nothingFolds}
+      model={buildDevMenuModel({ currentPath: pathname, t, work: { items: [], status: 'ready' }, workPath: '/dev' })} />
   )
 }
 

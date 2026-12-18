@@ -476,3 +476,23 @@ test('Dashboards expands into the selected project and marks its detail as a chi
   assert.equal(dashboardRow(true, 'weekly').selection, 'ancestor')
   assert.equal(dashboardRow(false, 'weekly').selection, 'current')
 })
+
+test('a security project is listed with the others, under the warning triangle', () => {
+  const securityProjects = { locked: false, projects: [{ id: 'payments', name: 'Payments service' }] }
+  const model = build({ pathname: '/projects/security/payments/findings/order-lookup', securityProjects })
+  assert.deepEqual(rows(itemsOf(group(model, 'projects').items)).map((held) => held.id),
+    ['projects:delivery', 'projects:website', 'projects:research', 'security:payments', 'directory', 'new-project'])
+  const open = row(model, 'projects', 'security:payments')
+  assert.equal(open.to, '/projects/security/payments')
+  assert.equal(open.selection, 'current')
+  assert.equal(element(open.leading).props.security, true)
+  // Open to the reader: nothing marks it closed.
+  assert.equal(open.trailing, undefined)
+  // Somebody whose identity is not verified sees that it exists, and that it is closed to them.
+  const closed = row(build({ securityProjects: { ...securityProjects, locked: true } }), 'projects', 'security:payments')
+  assert.equal(element(closed.trailing).props.name, 'lock')
+  assert.equal(closed.selection, undefined)
+  // With a security project in the list, the list is not empty.
+  const only = group(build({ projects: [], securityProjects }), 'projects')
+  assert(!itemsOf(only.items).some((item) => item.id === 'empty'))
+})

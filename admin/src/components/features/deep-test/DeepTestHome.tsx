@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../primitives/icons'
@@ -17,6 +18,8 @@ export const DEEP_TEST_HOME_TABS = ['projects', 'access'] as const
 
 export type DeepTestHomeProps = {
   access: DeepTestAccess
+  /** Said first on the page: that it runs on example data, while it does. */
+  banner?: ReactNode
   document: Pick<AgreementDocument, 'revisedAt' | 'version'>
   initialHelpOpen?: boolean
   onNewProject: () => void
@@ -33,7 +36,7 @@ export type DeepTestHomeProps = {
  * action.
  */
 export const DeepTestHome = ({
-  access, document, initialHelpOpen, onNewProject, onOpenAgreement, onOpenProject, people, projects,
+  access, banner, document, initialHelpOpen, onNewProject, onOpenAgreement, onOpenProject, people, projects,
 }: DeepTestHomeProps) => {
   const { t } = useTranslation('deepTest')
   const help = useHelpRail('deep-test', initialHelpOpen)
@@ -48,6 +51,7 @@ export const DeepTestHome = ({
       <ScreenHeader actions={actions} leading={<Icon name="shieldAlert" />} title={t('title')} />
       <PageBody>
         <div className="grid gap-4" data-testid="deep-test-home">
+          {banner}
           <p className="max-w-2xl text-sm text-[color:var(--tx2)]">{t('home.description')}</p>
           <TabBar ariaLabel={t('title')} items={[
             { label: t('home.tabs.projects'), value: 'projects', count: projects.length },

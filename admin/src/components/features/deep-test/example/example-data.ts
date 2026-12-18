@@ -1,8 +1,8 @@
 import type {
   AccessPerson, Coverage, FindingDetail, Review, SecurityProject, WaitingProject,
-} from '../../src/components/features/deep-test/deep-test-model'
-import type { RepositoryChoice } from '../../src/components/features/deep-test/NewSecurityProjectDialog'
-import type { UserRecord } from '../../src/lib/api-client'
+} from '../deep-test-model'
+import type { RepositoryChoice } from '../NewSecurityProjectDialog'
+import type { UserRecord } from '../../../../lib/api-client'
 
 /**
  * Northwind Labs: a made-up organisation with three security projects, drawn
@@ -12,7 +12,7 @@ import type { UserRecord } from '../../src/lib/api-client'
 export const ORGANISATION = 'Northwind Labs'
 export const NOW = Date.parse('2026-12-18T10:00:00.000Z')
 
-const PEOPLE = ['Ondrej Rafaj', 'Jana Dvořáková', 'Marek Novák', 'Tom Hale', 'Petra Černá'] as const
+const PEOPLE = ['Alex Morgan', 'Jana Dvořáková', 'Marek Novák', 'Tom Hale', 'Petra Černá'] as const
 export const USERS: UserRecord[] = PEOPLE.map((name, index) => ({
   channelIds: [],
   createdAt: '2026-01-01T00:00:00.000Z',
@@ -27,7 +27,7 @@ export const SIGNER = { at: '2026-12-01T09:20:00.000Z', by: 'Jana Dvořáková',
 export const VIEWER_VERIFIED_AT = '2026-12-02T14:05:00.000Z'
 
 export const accessPeople: AccessPerson[] = [
-  { id: USERS[0]!.id, name: 'Ondrej Rafaj', projects: ['Payments service', 'Checkout API', 'Mobile gateway'],
+  { id: USERS[0]!.id, name: 'Alex Morgan', projects: ['Payments service', 'Checkout API', 'Mobile gateway'],
     state: 'verified', verifiedAt: VIEWER_VERIFIED_AT },
   { id: USERS[1]!.id, name: 'Jana Dvořáková', projects: ['Payments service', 'Checkout API'], state: 'verified',
     verifiedAt: '2026-12-01T09:02:00.000Z' },
@@ -344,3 +344,13 @@ export const checkoutFindings: FindingDetail[] = [
   { ...paymentsFindings[4]!, id: 'preview-debug', ticket: null,
     title: 'Preview deployments print configuration on error', where: 'app/settings/base.py:19' },
 ]
+
+/** The findings a project's page lists: the finished review's seven, or what a review in progress has confirmed so far. */
+export const exampleFindings = (project: SecurityProject): FindingDetail[] =>
+  project.id === 'payments' ? paymentsFindings : (project.review?.findings ?? 0) > 0 ? checkoutFindings : []
+
+/** A review started this moment: nothing checked yet, nothing found. */
+export const startedReview = (project: SecurityProject, startedAt: string): Review => ({
+  ...runningReview, branch: project.repository.branch, findings: 0, id: `review-${project.id}-${Date.parse(startedAt)}`,
+  parts: runningReview.parts.map((part) => ({ ...part, done: 0 })), startedAt,
+})

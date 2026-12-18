@@ -2,6 +2,7 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useCallback, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useDeepTestPreviewState } from '../../components/features/deep-test/preview/preview-store'
 import { useProjectDocumentsMenu } from '../../components/shared/project-documents-menu'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useAttentionSummary } from '../../facades/alerts/hooks'
@@ -26,9 +27,9 @@ type ProjectsSidebarNavProps = {
   toggleStarredCollapsed: () => void
 }
 
-/** The project a projects-section pathname is standing in, if any. */
+/** The project a projects-section pathname is standing in, if any. A security project's address names none. */
 const currentProjectIdFromPathname = (pathname: string): string | undefined =>
-  /^\/projects\/([^/?#]+)/.exec(pathname)?.[1]
+  /^\/projects\/(?!security\/)([^/?#]+)/.exec(pathname)?.[1]
 
 /**
  * The Projects menu: what the section knows, handed to the one sidebar menu
@@ -55,6 +56,9 @@ export const ProjectsSidebarNav = ({
   const projectsQuery = useProjects()
   const { data: projects = [] } = projectsQuery
   const { data: attention } = useAttentionSummary()
+
+  // The example security projects of the DeepTest preview, until the API lists real ones.
+  const deepTest = useDeepTestPreviewState()
 
   const archiveProject = useSetProjectArchived()
   const [archiveTarget, setArchiveTarget] = useState<string | null>(null)
@@ -124,6 +128,7 @@ export const ProjectsSidebarNav = ({
       : projectsQuery.isError ? { status: 'error', message: tProjects('directory.error'),
         onRetry: () => { void projectsQuery.refetch() }, retryLabel: tCommon('retry') }
         : { status: 'loading', label: tProjects('directory.loading') },
+    securityProjects: { locked: deepTest.identity.state !== 'verified', projects: deepTest.projects },
     showBoardSelection: Boolean(boardSettingsMatch || boardWorkMatch),
     starredProjectIds,
     t,

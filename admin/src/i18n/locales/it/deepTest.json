@@ -431,5 +431,22 @@
       "title": "Mentre una revisione è in corso",
       "body": "La revisione di un repository grande può richiedere ore. I rilievi compaiono man mano che vengono confermati e ognuno riceve il suo ticket. Non devi tenere aperta la pagina."
     }
+  },
+  "preview": {
+    "notice": "Questa è un’anteprima con dati di esempio. Qui niente verifica un’identità, registra una firma o legge un repository.",
+    "show": "Mostra",
+    "scenes": {
+      "first": "Prima visita",
+      "refused": "Verifica dell’identità rifiutata",
+      "verified": "Identità verificata, accordo non firmato",
+      "asked": "È stato chiesto a qualcuno di firmare",
+      "colleague": "Aggiunta a un progetto, identità non verificata",
+      "ready": "Accesso completo, ancora nessun progetto",
+      "working": "Accesso completo, tre progetti"
+    },
+    "stops": {
+      "title": "L’anteprima finisce qui",
+      "text": "I progetti di esempio non hanno bacheca, membri né impostazioni. Un vero progetto di sicurezza li ha, come ogni altro progetto."
+    }
   }
 }

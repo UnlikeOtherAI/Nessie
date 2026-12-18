@@ -6,10 +6,8 @@ import { ProjectAvatar } from '../../shared/ProjectAvatar'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { SETUP_DOORWAY_BODY_CLASS, SETUP_DOORWAY_PAGE_CLASS, SetupDoorway } from '../../shared/SetupDoorway'
 import type { IdentityCheck } from './deep-test-model'
+import { DEEP_TEST_PATH } from './deep-test-paths'
 import { useDeepTestWords } from './deep-test-words'
-
-/** Dev › DeepTest, where a person's identity is checked. */
-export const DEEP_TEST_HOME_PATH = '/dev/deeptest'
 
 export type SecurityProjectGateProps = {
   /** Who added the reader to the project, and when. */
@@ -45,7 +43,7 @@ export const SecurityProjectGate = ({ addedBy, identity, projectName }: Security
             </EmptyState>
           </div>
         ) : (
-          <SetupDoorway home={{ place: [shell('navigation.dev'), t('title')], to: DEEP_TEST_HOME_PATH }} mark={mark}
+          <SetupDoorway home={{ place: [shell('navigation.dev'), t('title')], to: DEEP_TEST_PATH }} mark={mark}
             testId="deep-test-gate-verify" title={t('gate.title', { project: projectName })}>
             {identity.state === 'refused'
               ? t('gate.refused', { reason: words.refusal(identity.reason) })

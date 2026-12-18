@@ -434,5 +434,22 @@
       "title": "Zatímco kontrola běží",
       "body": "Kontrola velkého repozitáře může trvat hodiny. Nálezy se objevují, jakmile jsou potvrzeny, a každý dostane svůj úkol. Stránku nemusíte nechat otevřenou."
     }
+  },
+  "preview": {
+    "notice": "Toto je náhled na ukázkových datech. Nic tu neověřuje totožnost, nezaznamenává podpis ani nečte repozitář.",
+    "show": "Zobrazit",
+    "scenes": {
+      "first": "První návštěva",
+      "refused": "Ověření totožnosti zamítnuto",
+      "verified": "Totožnost ověřena, smlouva nepodepsána",
+      "asked": "Někdo byl požádán o podpis",
+      "colleague": "Přidání do projektu, totožnost neověřena",
+      "ready": "Přístup hotový, zatím žádný projekt",
+      "working": "Přístup hotový, tři projekty"
+    },
+    "stops": {
+      "title": "Tady náhled končí",
+      "text": "Ukázkové projekty nemají nástěnku, členy ani nastavení. Skutečný bezpečnostní projekt je má jako každý jiný projekt."
+    }
   }
 }

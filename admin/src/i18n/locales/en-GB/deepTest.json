@@ -428,5 +428,22 @@
       "title": "While a review runs",
       "body": "A review of a large repository can take hours. Findings appear as they are confirmed, and each gets its ticket. You do not have to keep the page open."
     }
+  },
+  "preview": {
+    "notice": "This is a preview on example data. Nothing here checks an identity, records a signature or reads a repository.",
+    "show": "Show",
+    "scenes": {
+      "first": "First visit",
+      "refused": "Identity check refused",
+      "verified": "Identity verified, agreement not signed",
+      "asked": "Somebody was asked to sign",
+      "colleague": "Added to a project, identity not verified",
+      "ready": "Access complete, no project yet",
+      "working": "Access complete, three projects"
+    },
+    "stops": {
+      "title": "The preview stops here",
+      "text": "The example projects have no board, members or settings. A real security project has them like any other project."
+    }
   }
 }

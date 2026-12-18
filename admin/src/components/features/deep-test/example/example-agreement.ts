@@ -1,4 +1,4 @@
-import type { AgreementDocument } from '../../src/components/features/deep-test/deep-test-model'
+import type { AgreementDocument } from '../deep-test-model'
 
 /**
  * Placeholder wording for the DeepTest agreement, long enough to show how a

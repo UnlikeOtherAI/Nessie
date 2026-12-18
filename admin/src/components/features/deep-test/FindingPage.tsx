@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon, type IconName } from '../../primitives/icons'
@@ -15,6 +16,8 @@ import { SeverityPill, useDeepTestWords } from './deep-test-words'
 import { FindingTicket } from './FindingsTable'
 
 export type FindingPageProps = {
+  /** Said first on the page: that it runs on example data, while it does. */
+  banner?: ReactNode
   /** The commit the review read, which the evidence was compared with. */
   commit: string
   /** Made-up data: it says so and its ticket cannot be opened. */
@@ -47,7 +50,7 @@ const CHECK_MARK: Record<'failed' | 'open' | 'passed', { className: string; icon
  * work itself is tracked on the project's board, not here.
  */
 export const FindingPage = ({
-  commit, example = false, finding, initialHelpOpen, onBack, onOpenTicket, projectName,
+  banner, commit, example = false, finding, initialHelpOpen, onBack, onOpenTicket, projectName,
 }: FindingPageProps) => {
   const { t } = useTranslation('deepTest')
   const words = useDeepTestWords()
@@ -66,6 +69,7 @@ export const FindingPage = ({
         title={finding.title} wrapTitle />
       <PageBody>
         <div className="grid gap-4" data-testid="deep-test-finding">
+          {banner}
           {example ? <Notice tone="info">{t('example.notice')}</Notice> : null}
           <div className="flex flex-wrap items-center gap-2">
             <SeverityPill severity={finding.severity} />

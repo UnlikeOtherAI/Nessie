@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 import { Button } from '../../primitives/Button'
@@ -15,6 +15,8 @@ import { useDeepTestWords } from './deep-test-words'
 
 export type DeepTestAgreementPageProps = {
   access: DeepTestAccess
+  /** Said first on the page: that it runs on example data, while it does. */
+  banner?: ReactNode
   document: AgreementDocument
   onBack: () => void
   /** Records the signature against the signer's verified identity. Resolves false when it was not recorded. */
@@ -33,7 +35,7 @@ const strong = <strong className="font-semibold text-[color:var(--tx)]" />
  * in the organisation; signing is for somebody whose identity is verified.
  */
 export const DeepTestAgreementPage = ({
-  access, document, onBack, onSign, onVerifyFirst,
+  access, banner, document, onBack, onSign, onVerifyFirst,
 }: DeepTestAgreementPageProps) => {
   const { t } = useTranslation('deepTest')
   const words = useDeepTestWords()
@@ -56,6 +58,7 @@ export const DeepTestAgreementPage = ({
       <ScreenHeader backLabel={t('title')} leading={<Icon name="fileText" />} onBack={onBack} title={t('agreement.title')} />
       <PageBody>
         <div className="grid max-w-3xl gap-3">
+          {banner}
           <div className="flex flex-wrap items-center gap-2">
             <Pill height="control" tone={agreement.state === 'signed' ? 'success' : 'muted'} uppercase={false}>
               {t(agreement.state === 'signed' ? 'agreement.stateSigned' : 'agreement.stateUnsigned')}

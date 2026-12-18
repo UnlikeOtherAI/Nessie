@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../primitives/icons'
@@ -11,6 +12,8 @@ import type { DeepTestAccess } from './deep-test-model'
 
 export type DeepTestWelcomeProps = {
   access: DeepTestAccess
+  /** Said first on the page: that it runs on example data, while it does. */
+  banner?: ReactNode
   /** Where the example report is: a finished review of made-up software. */
   exampleHref: string
   /** Open or closed to start; absent, open on a wide screen and closed where it would be a drawer. */
@@ -28,7 +31,7 @@ export type DeepTestWelcomeProps = {
  * the page they come back to.
  */
 export const DeepTestWelcome = ({
-  access, exampleHref, initialHelpOpen, onAskToSign, onNewProject, onOpenAgreement, onVerify,
+  access, banner, exampleHref, initialHelpOpen, onAskToSign, onNewProject, onOpenAgreement, onVerify,
 }: DeepTestWelcomeProps) => {
   const { t } = useTranslation('deepTest')
   const help = useHelpRail('deep-test', initialHelpOpen)
@@ -39,6 +42,7 @@ export const DeepTestWelcome = ({
       rail={<DeepTestHelpRail onClose={() => help.setOpen(false)} topic="start" />} wide={help.wide}>
       <ScreenHeader leading={<Icon name="shieldAlert" />} title={t('title')} />
       <PageBody>
+        {banner}
         <div className="grid max-w-2xl gap-1.5" data-testid="deep-test-welcome">
           <p className="text-base text-[color:var(--tx)]">{t('welcome.lead')}</p>
           <p className="text-sm text-[color:var(--tx2)]">{t('welcome.how')}</p>

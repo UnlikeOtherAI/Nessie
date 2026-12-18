@@ -428,5 +428,22 @@
       "title": "Während eine Prüfung läuft",
       "body": "Die Prüfung eines großen Repositorys kann Stunden dauern. Befunde erscheinen, sobald sie bestätigt sind, und jeder bekommt sein Ticket. Sie müssen die Seite nicht geöffnet lassen."
     }
+  },
+  "preview": {
+    "notice": "Das ist eine Vorschau mit Beispieldaten. Hier wird keine Identität geprüft, keine Unterschrift gespeichert und kein Repository gelesen.",
+    "show": "Anzeigen",
+    "scenes": {
+      "first": "Erster Besuch",
+      "refused": "Identitätsprüfung abgelehnt",
+      "verified": "Identität bestätigt, Vereinbarung nicht unterzeichnet",
+      "asked": "Jemand wurde um die Unterschrift gebeten",
+      "colleague": "Zu einem Projekt hinzugefügt, Identität nicht bestätigt",
+      "ready": "Zugriff vollständig, noch kein Projekt",
+      "working": "Zugriff vollständig, drei Projekte"
+    },
+    "stops": {
+      "title": "Hier endet die Vorschau",
+      "text": "Die Beispielprojekte haben kein Board, keine Mitglieder und keine Einstellungen. Ein echtes Sicherheitsprojekt hat sie wie jedes andere Projekt."
+    }
   }
 }
