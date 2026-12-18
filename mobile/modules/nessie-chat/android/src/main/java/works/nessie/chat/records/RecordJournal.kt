@@ -100,9 +100,8 @@ private fun RecordJournalForm(
         ClientsPicker(session.records("personJournal.kind"), kind, listOf("note", "call", "meeting", "email",
             "message", "custom").map { it to session.records("personJournal.kinds.$it") }) { kind = it }
         ClientsField(session.records("personJournal.title"), title) { title = it }
-        if (kind != "note") ClientsField(session.records("personJournal.when"), wireTime(time)) { input ->
-            parseTime(input)?.let { time = it }
-        }
+        if (kind != "note") NessieDateField(session.records("personJournal.when"), time, { time = it },
+            mode = NessieDateMode.DateTime, locale = session.copy.locale)
         NessiePageMargin {
             NessieTextArea(body, { body = it }, session.records("personJournal.body"))
         }
@@ -180,4 +179,5 @@ internal fun RecordWatch(
         }
     }
 }
+
 

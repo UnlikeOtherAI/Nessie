@@ -203,6 +203,8 @@ private fun RecordDetails(session: PageSession, actions: PageActions, scope: Cli
         RecordLifecycleActions(session, actions, bound, record, schema, deleted)
         if (!deleted) {
             RecordJournal(session, actions, bound, schema, id, role)
+            RecordAssignedContacts(session, actions, bound, id, role)
+            RecordStageSettings(session, actions, bound, schema)
             RecordRelations(session, actions, bound, record, schema, catalog)
             if (scope.provider == "deepcrm") RecordWatch(session, actions, bound, schema, id)
             RecordFinance(session, actions, bound, schema, id, role)
@@ -213,6 +215,7 @@ private fun RecordDetails(session: PageSession, actions: PageActions, scope: Cli
         }
     }
 }
+
 
 
 

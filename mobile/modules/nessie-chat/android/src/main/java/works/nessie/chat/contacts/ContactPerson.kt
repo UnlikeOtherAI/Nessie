@@ -62,7 +62,7 @@ internal fun ContactPerson(session: PageSession, actions: PageActions, id: Strin
 }
 
 @Composable
-private fun ContactDetails(session: PageSession, actions: PageActions, contact: JSONObject) {
+internal fun ContactDetails(session: PageSession, actions: PageActions, contact: JSONObject, linked: Boolean = false) {
     val authority = readPage(session.route.owner to "contact-authority", actions.version) {
         session.get("$CLIENTS_API/crm-authorities").rows("authorities").firstOrNull {
             it.text("teamId") == session.route.team
@@ -86,7 +86,7 @@ private fun ContactDetails(session: PageSession, actions: PageActions, contact: 
     if (linkStatus == "restricted") PageNote(session.contacts("contact.restricted"))
     if (linkStatus == "unavailable") PageNote(session.contacts("contact.unavailable",
         "provider" to contact.obj("recordLink").obj("key").text("provider")))
-    if (writable && authority.value != null && linkStatus !in listOf("restricted", "unavailable")) {
+    if (writable && authority.value != null && !linked && linkStatus !in listOf("restricted", "unavailable")) {
         PageButton(session.contacts("unlinked.link")) { sheet = "link" }
         PageButton(session.contacts("unlinked.create")) { sheet = "create" }
     }
@@ -266,3 +266,4 @@ private fun ContactLanguagePolicy(
         }
     }
 }
+
