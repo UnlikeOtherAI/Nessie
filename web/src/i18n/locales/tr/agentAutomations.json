@@ -4,7 +4,7 @@
     "title": "Nerede bulunur",
     "items": [
       "<strong>Sohbette sorun.</strong> Bir ajana ne yapacağını ve ne zaman yapacağını söyleyin — “her pazartesi 08:00’de geçen haftanın görevlerini özetle” — o da zamanlamayı kendisi kaydeder.",
-      "Bir ajanın sayfası → <strong>Tetikleyiciler</strong>: bu ajanı uyandıran şeyler. Bir kuruluş sahibi ya da yöneticisi hepsini görür; diğer herkes, ajanla kendi konuşmalarında kurduğu tetikleyicileri görür. Önceden çalışmış tek seferlik zamanlamalar <strong>Tamamlananlar</strong> altında listelenir. <strong>Yeni zamanlama için sor…</strong> ajanla sohbetinizi açar; ajan kendisi bir zamanlama kurabilir. Bir kuruluş sahibi ya da yöneticisi ayrıca <strong>Kendin bir tetikleyici ekle</strong> seçeneğini görür; bu, her tür tetikleyici için formu açar.",
+      "Bir ajanın sayfası → <strong>Tetikleyiciler</strong>: bu ajanı uyandıran şeyler. Bir kuruluş sahibi ya da yöneticisi onun ekip tetikleyicilerini ve kendi özel tetikleyicilerini görür; diğer herkes, ajanla kendi konuşmalarında kurduğu tetikleyicileri görür. Önceden çalışmış tek seferlik zamanlamalar <strong>Tamamlananlar</strong> altında listelenir. <strong>Yeni zamanlama için sor…</strong> ajanla sohbetinizi açar; ajan kendisi bir zamanlama kurabilir. Bir kuruluş sahibi ya da yöneticisi ayrıca <strong>Kendin bir tetikleyici ekle</strong> seçeneğini görür; bu, her tür tetikleyici için formu açar.",
       "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Zamanlamalar ve tetikleyiciler</strong>. Erişebildiğiniz tetikleyicileri ajana, projeye, türe ve duruma göre süzebilirsiniz.",
       "<strong>Kişisel Asistan</strong> ile ana konuşması dışındaki bir konuşmanız → <strong>Tetikleyiciler</strong>: kurduğunuz ve oraya paylaşım yapan tetikleyiciler. Yalnızca siz görürsünüz.",
       "Yalnızca siz ve bir ajan olduğunuzda, ajanın ana konuşması dışındaki herhangi bir konuşmayı açın ve orada paylaşım yapan tetikleyicileri görmek için <strong>Tetikleyiciler</strong> seçeneğini seçin. Orada paylaşım yapan diğer her şey <strong>Burada ayrıca paylaşım yapanlar</strong> altında listelenir.",
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Bir ajanı zamanlayın",
     "steps": [
-      "Bir kuruluş sahibi ya da yöneticisi ajanın sayfasını açar → <strong>Tetikleyiciler</strong> → <strong>Kendin bir tetikleyici ekle</strong>. Bunun yerine herkes ajana kurdurabilir: aşağıdaki <strong>Sohbetten zamanlayın</strong> bölümüne bakın.",
+      "Bir kuruluş sahibi ya da yöneticisi ajanın sayfasını açar → <strong>Tetikleyiciler</strong> → <strong>Kendin bir tetikleyici ekle</strong>. Bunun yerine herkes ajana kurdurabilir: aşağıdaki <strong>Bir sohbetten zamanlayın</strong> bölümüne bakın.",
       "Bir <strong>Tetikleyici adı</strong> verin, örneğin “Sabah teslimat kontrolü”, ve <strong>Tetikleyici türü</strong> altında <strong>Zamanlama</strong>’yı seçin.",
       "Formun üstündeki ajan adını kontrol edin ve mesaj göndereceği <strong>Kanal</strong>’ı seçin.",
       "<strong>Zamanlama modu</strong> altında <strong>Tek seferlik</strong>’i ve <strong>Şu zamanda çalıştır</strong> altında bir saat seçin ya da tekrarlanan bir zamanlama için <strong>Cron</strong>’u seçin.",
@@ -129,7 +129,7 @@
     "title": "Bilmeniz iyi olur",
     "items": [
       "Zamanlanmış bir çalıştırma yalnızca istisnaları bildirir. Yeni bir şey yoksa ajan mesaj göndermeden tamamlanabilir.",
-      "Kişisel Asistan’ınızdaki tetikleyiciler yalnızca size aittir. Onunla olan kendi sohbetinizde mesaj gönderirler; üyesi olduğunuz bir kanal için zamanlamasını istediğiniz birebir mesaj bunun dışındadır.",
+      "Kişisel Asistan’ınızdaki tetikleyiciler yalnızca size aittir. Üyesi olduğunuz bir kanal için bir iş ya da mesaj zamanlamasını istemediğiniz sürece, onunla olan kendi sohbetinizde mesaj gönderirler.",
       "Bir tetikleyicinin sayfası, paylaşım yaptığı konuşma ajanın ana konuşması ya da açamadığınız bir konuşma değilse, o konuşmaya <strong>Hedef</strong> altında bağlantı verir. O konuşma <strong>Devam edenler</strong> altında listeleniyorsa menüsündeki <strong>Güncellemeleri yeni bir konuşmaya taşı</strong> seçeneğini kullanın; tek bir rutini ya da tek seferlik bir hatırlatıcıyı taşımak için ajana söyleyin. Bkz. <conversations>bir ajanla çalışmak</conversations>.",
       "Kişisel Asistan’ınız dışında yerleşik ajanlara formdan tetikleyici eklenemez. Yine de yerleşik bir ajandan konuşmada iş zamanlamasını isteyebilirsiniz: örneğin Dashboard Designer’dan bir panoyu zamanlanmış olarak güncellemesini isteyin. Webhook, olay ya da başka bir tetikleyici türü için Kişisel Asistan’ınızı ya da kendi ajanlarınızdan birini kullanın.",
       "İş akışları ve toplu işler, tetikleyicilerle birlikte <strong>Yönetici</strong> → <strong>Otomasyonlar</strong> altında bulunur. Seçili ekip için adımların örnek çıktılarını yenilemek üzere iş akışını düzenleyicide çalıştırın. Toplu işi oluşturduğunuz ekipte açın. İş akışı kataloğu, seçili ekipte görebildiğiniz kurulumları sayar.",
