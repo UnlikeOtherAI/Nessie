@@ -14,6 +14,8 @@ description: >-
 
 ## Clients channels, outreach, Outbox & CRM
 
+- **Native app parity (mandatory):** Every user-visible web change in Clients (`/comms*`, `/mail*`, `/calendar`, `/compose/clients-*`) or Channels (`/channels*`, `/threads`, `/unread-messages`, `/alerts`) must be reflected in the native apps in the same PR — update `mobile/modules/nessie-chat/ios/Clients/` (`ClientsRoute.swift`, `ClientsPage.swift`, `Clients*.swift`), `mobile/modules/nessie-chat/ios/` Channels views, `mobile/modules/nessie-chat/android-ui/`, and `admin/src/navigation/native-clients-routes.ts`, and verify against [iOS Clients verification](../../../docs/testing/ios-clients-native.md).
+
 - **Meta channels (Facebook Page, Instagram, WhatsApp):** Official Meta API only; one sealed token per Page, one owning org per account (DB index), verify webhook before queueing, mark sends `dispatching` before calling Meta and never resend uncertain outcomes; agents answer only on channels they were added to within 24h. Read [Clients Meta channels](../../../docs/standards/clients-meta-channels.md).
 - **Website chat:** Public `web` endpoint; visitor wakes hold only Clients reply tools and read only the named folders; `Allowed websites` locks browsers only, rate limits bound all other callers. Read [website chat overview](../../../docs/plans/2026-10-16-website-chat/overview.md) and [translation checks](../../../docs/testing/website-chat-translations.md).
 - **Nessie Support:** A person's sent report reaches the support team's `nessie` channel through their private Nessie Support DM; only people answer, as Nessie Support, and the reporter enters the CRM as whoever first answered. Read [Nessie Support](../../../docs/standards/nessie-support.md).
