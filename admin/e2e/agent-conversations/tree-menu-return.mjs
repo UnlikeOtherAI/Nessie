@@ -97,4 +97,17 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     await waitForStackSettled(page)
     await shot(page, screenshots, 'tree-menu-return', `${viewport}-latest-back`)
   }
+
+  // The following home and naming cases use this same membership. Put its
+  // initial choice back through the switch that changed it, and check the save.
+  await goto(phone, home)
+  await latest.waitFor({ timeout: 30_000 })
+  assert.equal(await latest.getAttribute('aria-checked'), 'true')
+  const [restored] = await Promise.all([
+    phone.waitForResponse((response) => response.request().method() === 'PATCH'
+      && new URL(response.url()).pathname === `/api/v1/agents/channels/${fixture.dmRoom.id}/conversation-start`),
+    latest.click(),
+  ])
+  assert.equal(restored.status(), 200)
+  assert.equal((await restored.json()).data.startWithLatestConversation, false)
 }
