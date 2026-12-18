@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Require native parity for Channels and Clients web changes",
+  "changes": [
+    "Added a mandatory rule in AGENTS.md and the admin-navigation and Clients skills requiring any web change in Channels or Clients to be reflected in the native mobile apps in the same pull request."
+  ]
+}

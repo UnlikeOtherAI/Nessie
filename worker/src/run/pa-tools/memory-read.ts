@@ -44,7 +44,9 @@ export const runMemoryReadTool = async (
     if (linked) {
       const eventId = `memory-use:${applied.recallId}:applied`
       await db.query(`INSERT INTO queue_jobs (topic, payload, idempotency_key, max_attempts)
-        VALUES ('memory.outcome.report', $1::jsonb, $2, 1000) ON CONFLICT (idempotency_key) DO NOTHING`,
+        VALUES ('memory.outcome.report', $1::jsonb, $2, 1000)
+        ON CONFLICT (idempotency_key) DO NOTHING
+        RETURNING pg_notify('nessie_queue', topic)`,
       [JSON.stringify({ actorContext: context.actorContext, eventId, recallId: applied.recallId, thoughtId: memory.id,
         runId: run.run.id, rememberRevisionId: linked.revisionId, rememberBundleHash: linked.bundleHash,
         kind: 'applied', sourceSpans: linked.sourceSpans }), eventId])
