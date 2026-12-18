@@ -1,8 +1,13 @@
 # Project guests: invite an external person to chosen projects
 
 Status: phases 1 to 4 and 6 built (Nessie #136 and #138, UnlikeOtherAI #195);
-phase 5, agents, not started. Design detail and what was decided while building
-are in [technical-design.md](technical-design.md).
+phase 5, agents, not started.
+
+## Table of Contents
+
+- [What a guest sees](#what-a-guest-sees)
+- [What a guest can do](#what-a-guest-can-do)
+- [Technical design and implementation decisions](technical-design.md)
 
 ## What was asked for
 
