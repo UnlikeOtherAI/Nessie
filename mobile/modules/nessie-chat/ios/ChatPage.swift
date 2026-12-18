@@ -11,7 +11,6 @@ struct ChatPageIdentity {
   var parts: [String] { ChatPath.parts(path) }
   /// The message a link asks the conversation to open at.
   var targetMessage: String? { ChatPath.message(path) ?? highlightMessageID }
-  var initialTab: String? { ChatPath.tab(path) }
   var researchRunID: String? {
     guard let id = ChatPath.research(path), UUID(uuidString: id) != nil else { return nil }
     return id
@@ -189,7 +188,7 @@ struct NativeChatPage: View {
         favorites = latest
         ChatSeeds.shared.remember(favorites: latest, generation: api.generation)
       }
-    } catch where !Task.isCancelled && api.isActive {
+    } catch where !Task.isCancelled && api.isActive && api.path == path {
       if directory == nil || (error as? ChatFailure)?.refusedDefinitively == true {
         directory = nil
         problem = error.localizedDescription
@@ -291,7 +290,7 @@ struct NativeChatPage: View {
     } else if let problem {
       VStack {
         Text(problem)
-        Button(L("Try again")) { Task { await load() } }
+        Button(L("Try again")) { Task { await load(revalidate: directoryRevision > 0) } }
       }
     } else if parts == ["alerts"] {
       ChatAlertsView(api: api, navigate: go)

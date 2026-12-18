@@ -65,6 +65,14 @@ struct ConversationMove {
     return Self(eligible)
   }
 
+  /// A completed move can wait under a pushed screen. It belongs to the conversation
+  /// where it was pressed even after the server removes the source from that record.
+  func destination(channel: String, thread: String, agent: String, visible: Bool) -> Destination? {
+    guard visible, channel == origin.channel, thread == origin.thread, agent == origin.agent,
+      case .moved(let answer) = status else { return nil }
+    return answer
+  }
+
   mutating func answer(_ result: ChatValue) {
     let target = result["threadId"].text
     guard result["channelId"].text == origin.channel, result["agentId"].text == origin.agent,

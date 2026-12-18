@@ -110,6 +110,30 @@ func eligibility() {
   precondition(rows == [extra])
 }
 
+func hostedSections() {
+  let path = "/channels/" + channel + "/threads/" + thread
+  let message = path + "?messageId=" + UUID().uuidString
+  func choices(_ id: String, path address: String? = nil, disabled: Bool = false) -> ChannelPanel {
+    let choice = ChannelControl(id: id, role: .choice, label: id, detail: nil, selected: nil, disabled: disabled,
+      artwork: nil, symbol: nil, trend: nil, trendLabel: nil)
+    return ChannelPanel(id: address ?? path, label: "Sections", controls: [choice], layout: .picker,
+      ink: nil, secondaryInk: nil, fill: nil, accent: nil)
+  }
+  let page = choices("tickets")
+  precondition(origin.present("tickets", from: message, homeOwned: true, panel: nil) == .web(path + "?tab=tickets"))
+  precondition(origin.present("tickets", from: message, homeOwned: false, panel: page) == .channelSection("tickets"))
+  precondition(origin.present("triggers", from: path, homeOwned: false, panel: choices("triggers"))
+    == .web(path + "?tab=triggers"))
+  let unavailable: [ChannelPanel?] = [
+    nil, choices("messages"), choices("tickets", disabled: true), choices("tickets", path: "/channels"),
+  ]
+  for panel in unavailable {
+    precondition(origin.present("tickets", from: message, homeOwned: false, panel: panel) == nil)
+  }
+  let revoked = direct(record.setting("source", source.setting("projectId", .null)))
+  precondition(revoked?.present("tickets", from: path, homeOwned: false, panel: page) == nil)
+}
+
 func ticketCard() {
   let marker = ChatValue.object([
     "schemaVersion": .number(1), "workId": .string(UUID().uuidString), "taskId": .string(UUID().uuidString),
@@ -164,6 +188,9 @@ func moving() {
   first.answer(response)
   guard case .moved(let answer) = first.status, let kept = answer.kept else { fatalError("missing notice") }
   precondition(answer.thread == destination && kept.from == thread && kept.items == [item])
+  precondition(first.destination(channel: channel, thread: thread, agent: agentID, visible: false) == nil)
+  precondition(first.destination(channel: channel, thread: destination, agent: agentID, visible: true) == nil)
+  precondition(first.destination(channel: channel, thread: thread, agent: agentID, visible: true) == answer)
   var again = press
   again.answer(response.setting("repeated", .flag(true)))
   precondition(again.status == .moved(.init(thread: destination, kept: nil)))
@@ -234,13 +261,13 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
       precondition(ChatPath.query(path, "limit") == "15")
       if let after = ChatPath.query(path, "cursor") {
         precondition(after == cursor)
-        return page([bound.last!, record.setting("id", .string("16"))])
+        return page([bound[14], record.setting("id", .string("16"))])
       }
       return page(bound, next: cursor)
     }
     precondition(ChatPath.query(path, "bound") == "exclude")
     if fail { throw URLError(.networkConnectionLost) }
-    return page([bound.first!, plain])
+    return page([bound[0], plain])
   }
   await list.start(query(firstOwner), read: read)
   precondition(list.ongoing.rows == bound && list.chats.failed && !list.empty)
@@ -264,15 +291,37 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   await list.load(.ongoing) { _ in page([]) }
   precondition(list.empty)
   list.stop()
+  await list.load(.ongoing) { _ in fatalError("read after the home disappeared") }
+}
+
+@MainActor func latePages() async {
+  let list = AgentConversationList()
+  let owner = NSObject()
+  func query(_ generation: String) -> AgentConversationList.Query {
+    .init(owner: ObjectIdentifier(owner), generation: generation, channel: channel, agent: agentID, search: "", split: true)
+  }
+  var pending: [CheckedContinuation<ChatValue, Never>] = []
+  let superseded = Task { @MainActor in
+    await list.start(query("old")) { _ in
+      await withCheckedContinuation { pending.append($0) }
+    }
+  }
+  while pending.count < 2 { await Task.yield() }
+  await list.start(query("new")) { _ in page([]) }
+  for waiter in pending { waiter.resume(returning: page([record])) }
+  await superseded.value
+  precondition(list.empty && list.query?.generation == "new")
 }
 
 identityAndTitles()
 eligibility()
+hostedSections()
 ticketCard()
 moving()
 realtime()
 Task { @MainActor in
   do { try await lists() } catch { fatalError(error.localizedDescription) }
+  await latePages()
   print("Agent conversations passed")
   exit(0)
 }

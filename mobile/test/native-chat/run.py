@@ -14,7 +14,7 @@ def main():
             "ChannelsHome", "ChannelsHomeCache",
         ],
         "agent-conversations": [
-            "ChatWire", "ChatPath", "ChatCardCatalogue", "ConversationRules", "ConversationMove",
+            "ChatWire", "Catalogue.generated", "ChatPath", "ChatCardCatalogue", "ConversationRules", "ConversationMove",
             "ChatSeeds", "AgentConversationList",
         ],
         "chat-conversation-logic": ["ChatWire", "ChatIdentityArt", "ChatConversationLogic"],
