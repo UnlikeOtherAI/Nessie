@@ -5,6 +5,7 @@ import { uploadAttachment, type AttachmentRecord } from '../../lib/uploads'
 import { agentKeys } from '../agents/keys'
 import { channelKeys } from '../channels/keys'
 import { threadKeys } from '../threads/keys'
+import { deletedMessageKeys } from '../threads/message-deletion'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { cacheSentThreadMessage } from './sent-message-cache'
@@ -136,7 +137,7 @@ export const useUpdateMessage = (threadId?: string) =>
 
 export const useDeleteMessage = (threadId?: string) =>
   useApiMutation<ThreadMessageRecord, string>({
-    invalidate: [threadKeys.messages(threadId)],
+    invalidate: (_message, messageId) => deletedMessageKeys(threadId, messageId),
     mutationFn: (api, messageId) => api.delete(`/api/v1/messaging/threads/${threadId}/messages/${messageId}`),
   })
 

@@ -19,6 +19,7 @@ import { taskKeys } from '../tasks/keys'
 import { invalidateTicketRuleReads } from '../ticket-work/realtime'
 import { iterationKeys } from '../iterations/keys'
 import { threadKeys } from '../threads/keys'
+import { deletedMessageKeys } from '../threads/message-deletion'
 import { triggerKeys } from '../triggers/keys'
 import { agentKeys } from './keys'
 import { refreshAgentRecord } from './record-realtime'
@@ -355,6 +356,14 @@ export const useAgentRealtime = (input: {
         void queryClient.invalidateQueries({
           queryKey: threadKeys.messages(message.data.threadId),
         })
+      }
+      return
+    }
+
+    // A message deleted, here or on another device: the thread's list and an open reply panel's root.
+    if (message.event === 'message.deleted') {
+      for (const queryKey of deletedMessageKeys(message.data.threadId, message.data.messageId)) {
+        void queryClient.invalidateQueries({ queryKey })
       }
       return
     }

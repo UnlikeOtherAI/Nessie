@@ -2,11 +2,14 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
+import { QueryClient } from '@tanstack/react-query'
 import { TICKET_WORK_STARTED_METADATA_KEY, type TicketWorkStarted } from '@nessie/schemas'
 
 import {
   canDeleteTicketWorkCard, messageDeleteConsequence,
 } from '../src/components/features/channels/message-delete'
+import { threadKeys } from '../src/facades/threads/keys'
+import { deletedMessageKeys } from '../src/facades/threads/message-deletion'
 
 // When a person is offered Delete on an agent's ticket work card: in their own
 // one-to-one DM with the agent, on the card as its writer stamps it
@@ -63,4 +66,24 @@ test('the confirmation names what deleting the card does', () => {
       { overhaul: Record<string, string> }
     assert.ok(channels.overhaul.deleteTicketCardConsequences, language)
   }
+})
+
+test('a deletion refreshes the open reply panel\'s root, on this device and on the person\'s others', () => {
+  const client = new QueryClient()
+  // The reply panel reads its root through `useThreadMessage`, under the message's own detail key.
+  const panelRoot = threadKeys.message('thread', 'card')
+  for (const key of [threadKeys.messages('thread'), panelRoot, threadKeys.message('thread', 'other')]) {
+    client.setQueryData(key, {})
+  }
+  for (const queryKey of deletedMessageKeys('thread', 'card')) void client.invalidateQueries({ queryKey })
+  assert.equal(client.getQueryState(panelRoot)?.isInvalidated, true, 'the panel shows the tombstone')
+  assert.equal(client.getQueryState(threadKeys.messages('thread'))?.isInvalidated, true)
+  assert.equal(client.getQueryState(threadKeys.message('thread', 'other'))?.isInvalidated, false)
+  client.clear()
+  // The delete mutation and the `message.deleted` event both refresh exactly these.
+  const hooks = readFileSync(new URL('../src/facades/messages/hooks.ts', import.meta.url), 'utf8')
+  assert.match(hooks, /useDeleteMessage[\s\S]*?invalidate: \(_message, messageId\) => deletedMessageKeys\(threadId, messageId\)/)
+  const realtime = readFileSync(new URL('../src/facades/agents/realtime.ts', import.meta.url), 'utf8')
+  assert.match(realtime,
+    /message\.event === 'message\.deleted'\) \{\s+for \(const queryKey of deletedMessageKeys\(message\.data\.threadId, message\.data\.messageId\)\)/)
 })
