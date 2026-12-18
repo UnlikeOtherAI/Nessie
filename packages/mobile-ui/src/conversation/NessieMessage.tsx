@@ -24,7 +24,12 @@ export function NessieConversationRow(props: NessieConversationRowProps) {
 export type NessieReaction = { emoji: string; count: number; isMine?: boolean }
 
 /** A reaction and its count. Pressing adds or takes back the reader's own. */
-export function NessieReactionChip(props: { reaction: NessieReaction; onPress: () => void }) {
+export function NessieReactionChip(props: {
+  reaction: NessieReaction
+  onPress: () => void
+  accessibilityLabel?: string
+  isDisabled?: boolean
+}) {
   const palette = useNessiePalette()
   const { reaction } = props
   const mine = reaction.isMine ?? false
@@ -32,8 +37,9 @@ export function NessieReactionChip(props: { reaction: NessieReaction; onPress: (
     <NessiePressable
       feedback="fade"
       onPress={props.onPress}
-      accessibilityLabel={`${reaction.emoji} ${reaction.count}`}
-      accessibilityState={{ selected: mine }}
+      accessibilityLabel={props.accessibilityLabel ?? `${reaction.emoji} ${reaction.count}`}
+      disabled={props.isDisabled}
+      accessibilityState={{ selected: mine, disabled: props.isDisabled ?? false }}
       style={{ minHeight: size.controlCompact, justifyContent: 'center' }}
     >
       <View
@@ -73,8 +79,11 @@ export type NessieMessageState = { status: 'sent' | 'sending' } | { status: 'fai
 export function NessieMessageRow(props: {
   author: string
   time: string
-  /** A `NessieAvatar`. */
+  /** A `NessieAvatar` or a portrait loaded by the host. */
   avatar: ReactElement
+  onAuthor?: () => void
+  /** A trailing control replaces the menu. */
+  trailing?: ReactElement
   text?: string
   tag?: string
   note?: string
@@ -90,6 +99,7 @@ export function NessieMessageRow(props: {
   const strings = useNessieStrings()
   const state = props.state ?? { status: 'sent' }
   const reactions = props.reactions ?? []
+  const author = <NessieText variant="labelStrong" numberOfLines={1}>{props.author}</NessieText>
   return (
     <View
       style={{
@@ -103,11 +113,11 @@ export function NessieMessageRow(props: {
       }}
     >
       {props.avatar}
-      <View style={{ flex: 1, gap: space.s4, alignItems: 'flex-start' }}>
+      <View style={{ flex: 1, gap: space.s4, alignItems: 'stretch' }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s6 }}>
-          <NessieText variant="labelStrong" numberOfLines={1}>
-            {props.author}
-          </NessieText>
+          {props.onAuthor ? (
+            <NessiePressable feedback="fade" onPress={props.onAuthor}>{author}</NessiePressable>
+          ) : author}
           {props.tag ? <NessiePill text={props.tag} outlined /> : null}
           <NessieText variant="caption" color="inkSubtle">
             {props.time}
@@ -140,7 +150,7 @@ export function NessieMessageRow(props: {
           </ScrollView>
         ) : null}
       </View>
-      {props.menu?.length ? <NessieMoreButton sections={props.menu} /> : null}
+      {props.trailing ?? (props.menu?.length ? <NessieMoreButton sections={props.menu} /> : null)}
     </View>
   )
 }
@@ -183,19 +193,26 @@ export function NessieReplySummary(props: {
   detail?: string
   unread?: number
   names?: string[]
+  participants?: ReactElement
+  unreadLabel?: string
   onPress: () => void
 }) {
   return (
     <NessiePressable
       feedback="fade"
       onPress={props.onPress}
+      accessibilityLabel={props.unread && props.unread > 0
+        ? [props.title, props.unreadLabel ?? String(props.unread), props.detail].filter(Boolean).join(', ')
+        : undefined}
       style={{ minHeight: size.controlCompact, flexDirection: 'row', alignItems: 'center', gap: space.s8 }}
     >
-      {props.names?.length ? <NessieAvatarStack names={props.names} size="xs" limit={3} /> : null}
+      {props.participants ?? (
+        props.names?.length ? <NessieAvatarStack names={props.names} size="xs" limit={3} /> : null
+      )}
       <NessieText variant="labelStrong" color="link">
         {props.title}
       </NessieText>
-      {props.unread ? <NessieBadge count={props.unread} /> : null}
+      {props.unread && props.unread > 0 ? <NessieBadge count={props.unread} /> : null}
       {props.detail ? (
         <NessieText variant="caption" color="inkSubtle" numberOfLines={1}>
           {props.detail}

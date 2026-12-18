@@ -205,6 +205,8 @@ internal fun ConversationTranscript(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val rows = listOfNotNull(state.parent) + state.rows
+    val people = rows.asSequence().filter { !it.optBoolean("restricted") && it.text("deletedAt").isEmpty() }
+        .mapNotNull { it.optJSONObject("author") }.filter { it.id.isNotEmpty() }.associateBy { it.id }
     val latest = state.rows.lastOrNull { !it.optBoolean("requiresConfirmation") }
     val target = session.uri.getQueryParameter("message")
         ?: session.uri.getQueryParameter("messageId") ?: session.route.highlightMessageId
@@ -307,7 +309,7 @@ internal fun ConversationTranscript(
                 }
             }
             ConversationMessage(
-                session, route, channel, agents, message, highlighted == message.id, { state.refresh++ },
+                session, route, channel, agents, people, message, highlighted == message.id, { state.refresh++ },
                 onReact = { mutate("POST", "/reactions", JSONObject().put("emoji", it)) },
                 onChooseReaction = { emoji = ""; reacting = message },
                 onCopy = {

@@ -28,8 +28,7 @@ internal fun ReadOnlyMessage(session: PageSession, message: JSONObject, replies:
             if (message.optInt("attachmentCount") > 0) ConversationMessageFiles(session, message)
             val count = message.optInt("replyCount")
             if (replies != null && count > 0) {
-                NessieReplySummary(copy(if (count == 1) "conversation.oneReply" else "%lld replies", count),
-                    replies, unread = message.optInt("unreadReplyCount"))
+                TranscriptReplies(session, message, replies)
             }
         }
     }

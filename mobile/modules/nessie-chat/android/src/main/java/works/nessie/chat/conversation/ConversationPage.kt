@@ -252,10 +252,15 @@ internal fun ConversationPage(session: PageSession) {
                     tab != "messages" && route.root.isEmpty() ->
                         ConversationPanel(session, route, channel, agent, agents, tab, move)
                     agentHome -> ConversationThreads(session, route, channel, listOfNotNull(agent), true, organisationRevision)
-                    route.thread.isNotEmpty() -> ConversationTranscript(
-                        session, route, if (canWrite) channel else JSONObject(channel.toString()).put("viewerCanPost", false),
-                        agents, controller, list, draft,
-                    )
+                    route.thread.isNotEmpty() -> {
+                        val portraits = remember(session) { TranscriptPictures(session) }
+                        CompositionLocalProvider(LocalTranscriptPictures provides portraits) {
+                            ConversationTranscript(
+                                session, route, if (canWrite) channel else JSONObject(channel.toString()).put("viewerCanPost", false),
+                                agents, controller, list, draft,
+                            )
+                        }
+                    }
                     else -> NessieEmptyState(copy("Conversation unavailable"))
                 }
             }

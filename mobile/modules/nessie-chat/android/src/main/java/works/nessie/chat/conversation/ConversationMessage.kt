@@ -10,6 +10,7 @@ internal fun ConversationMessage(
     route: ConversationRoute,
     channel: JSONObject,
     agents: List<JSONObject>,
+    people: Map<String, JSONObject>,
     message: JSONObject,
     highlight: Boolean,
     onRefresh: () -> Unit,
@@ -59,16 +60,17 @@ internal fun ConversationMessage(
             add(NessieMenuItem(t("Delete message"), NessieIconName.Trash, destructive = true, onClick = onDelete))
         }
     })
-    val reactions = if (canPost && readable) message.rows("reactions").filter { it.text("emoji").isNotEmpty() }
+    val reactions = if (readable) message.rows("reactions").filter { it.text("emoji").isNotEmpty() }
         .groupBy { it.text("emoji") }.map { (emoji, entries) ->
             NessieReaction(emoji, entries.size, entries.any { it.text("userId") == session.route.user })
         } else emptyList()
     NessieMessageRow(
         name, t.date(message.text("createdAt")),
-        { NessiePressable({ showAuthor = true }) {
-            NessieAvatar(name, icon = if (role == "assistant") NessieIconName.Bot else null,
-                shape = if (role == "assistant") NessieAvatarShape.Tile else NessieAvatarShape.Circle)
-        } },
+        {
+            if (readable) NessiePressable({ showAuthor = true }) {
+                TranscriptAvatar(session, name, if (role == "assistant") agent else author, role == "assistant", message.text("userId"))
+            } else NessieAvatar(t("Member"))
+        },
         text = when {
             message.optBoolean("restricted") -> t("Restricted message")
             !readable -> t("Message deleted")
@@ -77,7 +79,7 @@ internal fun ConversationMessage(
         },
         tag = if (role == "assistant" && channel.text("type") != "dm") t("agent") else null,
         note = if (readable && message.text("editedAt").isNotEmpty()) t("(edited)") else null,
-        isHighlighted = highlight, menu = menu, reactions = reactions, onReact = { onReact(it.emoji) },
+        isHighlighted = highlight, menu = menu, onAuthor = if (readable) ({ showAuthor = true }) else null,
     ) {
         if (readable) {
             ConversationCards(session, message, route.channel, route.thread, onRefresh)
@@ -87,9 +89,11 @@ internal fun ConversationMessage(
             })
             if (message.optInt("attachmentCount", -1) != 0) ConversationMessageFiles(session, message)
             if (route.root.isEmpty() && !message.optBoolean("requiresConfirmation") && message.optInt("replyCount") > 0) {
-                val count = message.optInt("replyCount")
-                NessieReplySummary(t(if (count == 1) "conversation.oneReply" else "%lld replies", count), reply,
-                    unread = message.optInt("unreadReplyCount"))
+                TranscriptReplies(session, message, reply, agents, people)
+            }
+            if (reactions.isNotEmpty()) NessieChipStrip {
+                for (reaction in reactions) NessieReactionChip(reaction, { if (canPost) onReact(reaction.emoji) },
+                    accessibilityLabel = "${t("Reaction")} ${reaction.emoji} ${reaction.count}", isDisabled = !canPost)
             }
         }
     }
