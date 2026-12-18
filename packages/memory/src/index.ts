@@ -48,7 +48,6 @@ export { loadHeldMemories, restateMemory } from './held-memories.js'
 export {
   checkMemorySave,
   MAX_HELD_COMPARED,
-  PASSING_MINIMUM_PROBABILITY,
   SAVE_CHECK_MINIMUM_PROBABILITY,
   type HeldMemory,
   type SaveCheck,

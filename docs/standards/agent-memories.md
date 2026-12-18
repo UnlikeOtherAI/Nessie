@@ -501,14 +501,15 @@ and the filing after a run (`checkConsolidationWrites`,
 match nor a distance can: "Prefiere respuestas más cortas" and "Keep it brief"
 are one wish, "refunds within 3 days" and "refunds within 5 days" are two rules.
 
-- **Asked of each held memory**: is it the `same`, does the new one `replace`
-  it, or are they `separate` (`checkMemorySave`,
-  `packages/memory/src/save-check.ts`). Yes or no would not do: a changed wish
-  is neither already there nor beside the old one. `memory_save` also asks
-  whether the memory outlasts this one answer, and whether the person's message
-  shows they have said it before.
-- **Only a sure answer does anything**: 0.9 for a relation, 0.95 for not keeping
-  it at all. Doubt, a timeout (4 s), a failure, a text too long to read whole
+- **Asked of each held memory**: is it the `same`, does the new one replace it
+  everywhere (`replaces`), is it an `exception` to it, or is it about something
+  else (`separate`) (`checkMemorySave`, `packages/memory/src/save-check.ts`).
+  Yes or no would not do: a changed wish is neither already there nor beside
+  the old one, and "long answers for legal questions" must not retire "short
+  answers". `memory_save` also asks whether the memory outlasts this one
+  answer, and whether the person's message shows they have said it before. Only
+  one that surely lasts retires another.
+- **Only a sure answer does anything** (0.9). Doubt, a timeout (4 s), a failure, a text too long to read whole
   and a run with no evaluator (a personal plan, a local model, no Ledger) save
   as before. A duplicate costs a line; a lost wish costs the person.
 - **Compared where it would count.** A preference is compared with every

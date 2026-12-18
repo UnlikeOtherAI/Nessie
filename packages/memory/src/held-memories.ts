@@ -58,7 +58,7 @@ export const loadHeldMemories = async (
  * Somebody said a held memory again. It counts as their newest word, so it is
  * read before older ones (`findExplicitPersonalThoughtCandidates`), and a
  * repeat they had to make because a reply went without it is counted. Once per
- * run. Returns how often they have had to ask again.
+ * run. Returns how often they have had to ask again, 0 for a run already counted.
  */
 export const restateMemory = async (
   db: Queryable,

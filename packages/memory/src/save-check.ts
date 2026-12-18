@@ -29,9 +29,9 @@ export type HeldMemory = { id: string; content: string }
 export type SaveCheck = {
   /** The held memory that already says all of it. */
   sameAs: string | null
-  /** Held memories that are wrong or incomplete once the new one is kept. */
+  /** Held memories that no longer hold anywhere once the new one is kept. */
   replaces: string[]
-  /** Held memories surely about something else, however alike the wording. */
+  /** Held memories that surely stay beside it, however alike the wording. */
   separate: string[]
   /** Surely nothing that outlasts this reply or this moment. */
   passing: boolean
@@ -43,10 +43,11 @@ export type SaveCheck = {
   said: 'again' | 'now' | null
 }
 
-/** A wrong "same" drops what was just said; a wrong "replaces" retires something true. */
+/**
+ * A wrong "same" or "passing" drops what was just said, and a wrong "replaces"
+ * retires something true.
+ */
 export const SAVE_CHECK_MINIMUM_PROBABILITY = 0.9
-/** Not keeping something at all needs more: nothing else holds it. */
-export const PASSING_MINIMUM_PROBABILITY = 0.95
 /** Only decides how a repeat is followed up, so the ordinary threshold does. */
 const SAID_MINIMUM_PROBABILITY = 0.8
 
@@ -66,18 +67,20 @@ const relationTo = (key: string): DecisionQuestion => decisionChoice(
   + 'not their wording or language.',
   {
     same: 'The kept one already says all of it. Keeping both adds nothing.',
-    replaces: 'It is about the same thing and corrects, withdraws or completes the kept one. '
-      + 'Once it is kept, the older one should go.',
-    separate: 'It is about something else, or each says something the other does not. Both should stay.',
+    replaces: 'It corrects, withdraws or completes the kept one everywhere it applied. Nothing the kept one '
+      + 'says still holds on its own.',
+    exception: 'It only covers one case, one occasion or one part of what the kept one says. The kept one still '
+      + 'holds everywhere else.',
+    separate: 'It is about something else, or about somebody or something else of the same sort.',
   },
 )
 
 const LASTING = decisionChoice(
-  'Will `proposed` still matter in a later conversation?',
+  'Does `proposed` still hold after this one reply? `latest_message`, when given, is what the person wrote: '
+  + 'go by what they meant, not by how `proposed` puts it.',
   {
-    lasting: 'Yes: it is a fact, a way of working or a wish that holds from now on, or the person asks to '
-      + 'have it remembered.',
-    passing: 'No: it is only about this one answer or this one moment.',
+    lasting: 'Yes: it is a fact, a way of working or a wish from now on, or they ask to have it remembered.',
+    passing: 'No: they mean this one answer, this one time or this moment.',
   },
 )
 
@@ -89,6 +92,10 @@ const SAID = decisionChoice(
     no: 'No: the message is about something else, or says it is fine as it is.',
   },
 )
+
+/** An exception and another subject both leave the kept one in place, so together they decide that it stays. */
+const staysBeside = (answer: DecisionAnswer | undefined): boolean =>
+  (answer?.probabilities['separate'] ?? 0) + (answer?.probabilities['exception'] ?? 0) >= SAVE_CHECK_MINIMUM_PROBABILITY
 
 /** `again` and `now` split one certainty between them, so together they decide that it was said. */
 const saidIn = (answer: DecisionAnswer | undefined): SaveCheck['said'] => {
@@ -144,12 +151,13 @@ export const checkMemorySave = async (
     confidentChoice(answers, key, SAVE_CHECK_MINIMUM_PROBABILITY)
   const related = (kind: string): string[] =>
     [...compared].filter(([key]) => relation(key) === kind).map(([, id]) => id)
+  const lasts = input.judgeLasting ? confidentChoice(answers, 'lasting', SAVE_CHECK_MINIMUM_PROBABILITY) : 'lasting'
   return {
     sameAs: related('same')[0] ?? null,
-    replaces: related('replaces'),
-    separate: related('separate'),
-    passing: input.judgeLasting === true
-      && confidentChoice(answers, 'lasting', PASSING_MINIMUM_PROBABILITY) === 'passing',
+    // "In German, just this once" must not cost somebody their standing wish.
+    replaces: lasts === 'lasting' ? related('replaces') : [],
+    separate: [...compared].filter(([key]) => staysBeside(answers[key])).map(([, id]) => id),
+    passing: lasts === 'passing',
     said: saidIn(answers['said']),
   }
 }

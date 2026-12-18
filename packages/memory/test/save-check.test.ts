@@ -45,8 +45,19 @@ test('a changed wish replaces the one it changes', async () => {
 
 test('an unsure answer about any held memory does nothing to it', async () => {
   const check = await checkMemorySave(jev({ m1: { same: 0.85, separate: 0.15 }, m2: { replaces: 0.6, same: 0.4 },
-    lasting: { passing: 0.9 } }), { held: [SHORTER, CZECH], judgeLasting: true, proposed: 'kratší prosim' })
+    lasting: { passing: 0.85, lasting: 0.15 } }), { held: [SHORTER, CZECH], judgeLasting: true, proposed: 'kratší prosim' })
   assert.deepEqual(check, { sameAs: null, replaces: [], separate: [], passing: false, said: null })
+})
+
+test('an exception and a wish not surely meant to last retire nothing', async () => {
+  const legal = await checkMemorySave(jev({ m1: { exception: 0.6, separate: 0.35, replaces: 0.05 } }), { held: [SHORTER],
+    proposed: 'U právních věcí odpovídat podrobně.' })
+  assert.deepEqual([legal?.replaces, legal?.separate], [[], ['shorter']], 'either way the kept one stays')
+  const once = async (lasting: Record<string, number>) => (await checkMemorySave(jev({ m1: { replaces: 0.97 }, lasting }),
+    { held: [CZECH], judgeLasting: true, latestMessage: 'nur dieses mal auf deutsch', proposed: 'Auf Deutsch antworten.' }))?.replaces
+  assert.deepEqual(await once({ passing: 0.8, lasting: 0.2 }), [])
+  assert.deepEqual(await once({ lasting: 0.8, passing: 0.2 }), [])
+  assert.deepEqual(await once({ lasting: 0.95, passing: 0.05 }), ['czech'])
 })
 
 test('only a sure "just this once" is not kept, and only when asked', async () => {
