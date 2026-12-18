@@ -33,6 +33,8 @@ export type ConversationMoveAudit = {
   actorId: string
   requestId: string
   via: 'rest' | 'agent_tool'
+  /** The connected app whose message asked for the move, when one did. */
+  agentCredentialId?: string | undefined
   ipAddress?: string | null | undefined
   userAgent?: string | null | undefined
 }
@@ -179,7 +181,9 @@ const auditMove = async (tx: Tx, request: ConversationMoveRequest, outcome: Move
       fromThreadIds: [...new Set(outcome.moved.map((source) => source.fromThreadId))],
       sourceIds: outcome.moved.map((source) => source.id),
       keptBehindIds: outcome.keptBehind.map((source) => source.id),
-      via: request.audit.via,
+      ...(request.audit.agentCredentialId
+        ? { agentCredentialId: request.audit.agentCredentialId, via: 'mcp_agent_credential' }
+        : { via: request.audit.via }),
     },
     requestId: request.audit.requestId,
     ipAddress: request.audit.ipAddress ?? null,

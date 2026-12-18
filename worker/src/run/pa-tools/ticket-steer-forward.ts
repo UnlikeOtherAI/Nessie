@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { writeAuditEntryInTransaction } from '@nessie/db'
 import { isJsonRecord, publishMessageEnvelope } from '@nessie/runtime'
 import {
   TICKET_WORK_LIVE_STATUSES, TICKET_WORK_STEER_METADATA_KEY, TICKET_WORK_STEER_WORK_ID_METADATA_KEY,
@@ -34,8 +35,8 @@ import { againstRunRead, personsOwnTypedTurn, type OwnTypedTurn } from './ticket
  * - this is their own live chat turn (`personsOwnChatTurn`, the rule the move
  *   tool reads too): the run's lineage leads to that message's own
  *   `conversation_message` delivery by them, through Restarts they pressed,
- *   and every message of the turn is their own composer message, none posted
- *   by a connected program;
+ *   and every message of the turn is their own, one a connected app sent for
+ *   them included;
  * - the turn holds exactly one message they typed (`personsOwnTypedTurn`):
  *   drained, batched and steered messages and taken thought steers of every
  *   run of the turn all count; the message carries no restricted basis or
@@ -61,6 +62,10 @@ import { againstRunRead, personsOwnTypedTurn, type OwnTypedTurn } from './ticket
  * its receipt under the lock and is answered the same way. Anything else is
  * refused with its own reason, and the ticket to point to once the person may
  * see it.
+ *
+ * Every steer written is audited as `ticket.work_steered` in its own
+ * transaction, as the person's, naming the connected app's credential when the
+ * run carries one. A repeat writes nothing, so it is not audited again.
  */
 
 const LIVE = new Set<string>(TICKET_WORK_LIVE_STATUSES)
@@ -135,6 +140,36 @@ const answerRepeat = async (
     attachmentsLeftOut: attachments > 0 }
 }
 
+/** The steer's audit row: ids only, the person's, with the credential of the connected app whose message asked. */
+const auditSteer = async (
+  tx: Prisma.TransactionClient,
+  context: BuiltinToolRuntimeContext,
+  steer: { organizationId: string; userId: string; workspaceThreadId: string; messageId: string
+    work: { id: string; taskId: string; projectId: string } },
+): Promise<void> => {
+  const { agentCredentialId, requestId } = context.actorContext.actionContext
+  await writeAuditEntryInTransaction(tx, {
+    organizationId: steer.organizationId,
+    projectId: steer.work.projectId,
+    teamId: resolveRunTeamId(context),
+    actorType: 'user',
+    actorId: steer.userId,
+    action: 'ticket.work_steered',
+    resourceType: 'thread',
+    resourceId: steer.workspaceThreadId,
+    outcome: 'success',
+    metadata: {
+      agentId: context.agentId,
+      workId: steer.work.id,
+      taskId: steer.work.taskId,
+      messageId: steer.messageId,
+      fromMessageId: context.run.messageId,
+      ...(agentCredentialId ? { agentCredentialId, via: 'mcp_agent_credential' } : { via: 'agent_tool' }),
+    },
+    requestId,
+  })
+}
+
 export const forwardTicketSteer = async (
   context: BuiltinToolRuntimeContext,
   input: { workspaceThreadId: string; proposedWords?: string },
@@ -202,7 +237,8 @@ export const forwardTicketSteer = async (
 
   const written = await context.prisma.$transaction(async (tx) => {
     // Lock order, as every writer of a card takes it: this steer's own lock, then the card's
-    // (`lockTicketWorkCard`, which the card's news and its deletion take before anything of the card), then rows.
+    // (`lockTicketWorkCard`, which the card's news and its deletion take before anything of the card), then rows,
+    // then the organisation's audit chain, held only for the last write.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${clientMessageId}, 0))`
     if (cardWorkId) await lockTicketWorkCard(tx, cardWorkId)
     // The message passed on is the person's message as it reads now: not deleted, the words the run read.
@@ -239,6 +275,8 @@ export const forwardTicketSteer = async (
       select: { id: true },
     })
     await enqueueTicketWorkThreadMessage(tx, { organizationId: workspace.organizationId, messageId: created.id })
+    await auditSteer(tx, context, { organizationId: workspace.organizationId, userId, work,
+      workspaceThreadId: input.workspaceThreadId, messageId: created.id })
     return { messageId: created.id, workId: work.id, replayed: false }
   })
   if (typeof written === 'string') return refused(REFUSALS[written], work.taskId)

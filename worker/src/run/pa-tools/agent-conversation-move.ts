@@ -137,7 +137,7 @@ export const runAgentConversationMoveTool = async (
     from, to, title: args.title, requestKey,
     room: { channelId: room.channelId, agentId: room.agentId },
     audit: { actorType: 'user', actorId: personId, requestId: context.actorContext.actionContext.requestId,
-      via: 'agent_tool' },
+      agentCredentialId: context.actorContext.actionContext.agentCredentialId, via: 'agent_tool' },
   })
   if (outcome.kind === 'refused') throw new Error(REFUSALS[outcome.reason])
 

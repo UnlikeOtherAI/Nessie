@@ -195,6 +195,9 @@ export const AuditActionSchema = z.enum([
   'trigger.paused',
   'trigger.resumed',
   'ticket.work.start_requested',
+  // A person's chat message passed on to a ticket's work thread as their
+  // steer. Ids only; a connected app that sent it is named by its credential.
+  'ticket.work_steered',
   // A person cancelled an agent's pending `check_back_in` on a ticket.
   'trigger.reminder_cancelled',
   'agent.private.paused_owner_deactivated',

@@ -79,6 +79,37 @@ withSeed('a message a connected app sent for the person is their own turn, for t
   }
 })
 
+withSeed('a steer and a move are each audited once as the person\'s, naming the credential of the connected app whose '
+  + 'message asked when one did; a repeat of either is not audited again', async (prisma, s) => {
+  const { work, card } = await startedWork(prisma, s, new Set(), 'Staging deploy')
+  const binding = await prisma.agentConversationBinding.findFirstOrThrow({ where: { threadId: card.room.threadId } })
+  const audits = (action: string) => prisma.auditLog.findMany({ where: { organizationId: s.organizationId, action },
+    orderBy: { createdAt: 'asc' }, select: { actorType: true, actorId: true, resourceType: true, resourceId: true,
+      outcome: true, metadata: true } })
+
+  for (const [index, agentCredentialId] of [undefined, randomUUID()].entries()) {
+    const via = agentCredentialId ? { agentCredentialId, via: 'mcp_agent_credential' } : { via: 'agent_tool' }
+    const turn = await typedTurn(prisma, s, card.room, { words: 'staging', rootMessageId: card.id, agentCredentialId })
+    assert.match((await send(turn, work.threadId)).outputPreview, /^Passed/)
+    assert.match((await send(turn, work.threadId)).outputPreview, /^Passed/)
+    const steer = (await userRows(prisma, work.threadId)).at(-1)!
+    const steers = await audits('ticket.work_steered')
+    assert.equal(steers.length, index + 1, 'one row per steer written, none for its repeat')
+    assert.deepEqual(steers[index], { actorType: 'user', actorId: s.editorId, resourceType: 'thread',
+      resourceId: work.threadId, outcome: 'success', metadata: { agentId: card.room.agentId, workId: work.id,
+        taskId: work.taskId, messageId: steer.id, fromMessageId: turn.messageId, ...via } })
+
+    const move = () => moveUpdates(prisma, turn, { to: 'new', sources: [binding.id] })
+    assert.match((await move()).outputPreview, /^Moved to a new conversation/)
+    assert.match((await move()).outputPreview, /^This move was already made/)
+    const moves = await audits('conversation.updates_moved')
+    assert.equal(moves.length, index + 1, 'one row per move made, none for its repeat')
+    const { agentCredentialId: named, via: door } = moves[index]!.metadata as Record<string, unknown>
+    assert.deepEqual([moves[index]!.actorType, moves[index]!.actorId], ['user', s.editorId])
+    assert.deepEqual({ ...(named ? { agentCredentialId: named } : {}), via: door }, via)
+  }
+})
+
 withSeed('a two-message batch is the person\'s turn, written twice, not somebody else\'s', async (prisma, s) => {
   const { work, card } = await startedWork(prisma, s, new Set(), 'Staging deploy')
   const first = await personMessage(prisma, card.room, s.editorId, 'staging', { rootMessageId: card.id })
