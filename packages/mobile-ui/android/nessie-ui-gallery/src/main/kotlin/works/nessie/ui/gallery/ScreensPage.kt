@@ -22,6 +22,7 @@ import works.nessie.ui.NessieButtonVariant
 import works.nessie.ui.NessieChoiceRow
 import works.nessie.ui.NessieColorRole
 import works.nessie.ui.NessieComposer
+import works.nessie.ui.NessieConversationRow
 import works.nessie.ui.NessieFormField
 import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessieMenuItem
@@ -207,8 +208,39 @@ private val dictateAction = NessieBarAction(NessieIconName.Microphone, "Dictate"
 
 @Composable
 internal fun ConversationPage() {
+    var selection by remember { mutableStateOf("invoices") }
     var draft by remember { mutableStateOf("") }
     var reply by remember { mutableStateOf("On it. I’ll send the split invoice today.") }
+    Specimen("NessieConversationRow", "Select a conversation to highlight it.", bleeds = true) {
+        NessieSection(style = NessieSectionStyle.Plain) {
+            NessieConversationRow(
+                "Daily invoices",
+                preview = "Checking payments",
+                time = "09:44",
+                unreadCount = 124,
+                sourceIcon = NessieIconName.CalendarClock,
+                sourceLabel = "Schedule",
+                isSelected = selection == "invoices",
+                runningLabel = "Running",
+                unreadLabel = "124 unread",
+            ) { selection = "invoices" }
+            NessieConversationRow(
+                "Brightwater",
+                preview = "Couldn’t open the attachment.",
+                time = "09:31",
+                sourceIcon = NessieIconName.Checklist,
+                sourceLabel = "Project",
+                isSelected = selection == "project",
+                failedLabel = "Failed",
+            ) { selection = "project" }
+            NessieConversationRow(
+                "Purchase order",
+                preview = "I’ve attached it to the ticket.",
+                time = "Mon",
+                isSelected = selection == "order",
+            ) { selection = "order" }
+        }
+    }
     Specimen("NessieTranscriptDivider", bleeds = true) {
         NessieTranscriptDivider("Yesterday")
         NessieTranscriptDivider("New messages", mark = NessieTranscriptMark.Unread)

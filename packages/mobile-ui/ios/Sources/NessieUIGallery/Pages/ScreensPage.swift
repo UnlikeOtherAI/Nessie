@@ -85,6 +85,7 @@ struct ScreensPage: View {
 }
 
 struct ConversationPage: View {
+  @State private var selection = "invoices"
   @State private var draft = ""
   @State private var reply = "On it. I’ll send the split invoice today."
 
@@ -93,6 +94,22 @@ struct ConversationPage: View {
   }
 
   var body: some View {
+    Specimen("NessieConversationRow", "Select a conversation to highlight it.", bleeds: true) {
+      NessieSection(style: .plain) {
+        NessieConversationRow(
+          "Daily invoices", preview: "Checking payments", time: "09:44", unreadCount: 124,
+          sourceIcon: .calendarClock, sourceLabel: "Schedule", isSelected: selection == "invoices",
+          runningLabel: "Running", unreadLabel: "124 unread"
+        ) { selection = "invoices" }
+        NessieConversationRow(
+          "Brightwater", preview: "Couldn’t open the attachment.", time: "09:31",
+          sourceIcon: .checklist, sourceLabel: "Project", isSelected: selection == "project", failedLabel: "Failed"
+        ) { selection = "project" }
+        NessieConversationRow(
+          "Purchase order", preview: "I’ve attached it to the ticket.", time: "Mon", isSelected: selection == "order"
+        ) { selection = "order" }
+      }
+    }
     Specimen("NessieTranscriptDivider", bleeds: true) {
       NessieTranscriptDivider("Yesterday")
       NessieTranscriptDivider("New messages", mark: .unread)
