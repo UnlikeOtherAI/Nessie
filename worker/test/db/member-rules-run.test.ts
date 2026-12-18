@@ -33,6 +33,7 @@ runDatabaseTest('member agent rules reach a run, stop it outside hours and keep 
   process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
   const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
   const { executeRunJob } = await import('../../src/run/execute.js')
+  const { assertRunAdmission } = await import('@nessie/db')
   const { runMemberGuidanceAddTool } = await import('../../src/run/pa-tools/member-guidance.js')
   const { addGuidanceLine, removeGuidanceLine, setMemberAgentHours, setMemberAllowedAgents, writeMemberSupervision } =
     await import('@nessie/team-admin')
@@ -82,7 +83,7 @@ runDatabaseTest('member agent rules reach a run, stop it outside hours and keep 
   const runAs = async (userId: string, message: string, shape?: Shape) => {
     const seeded = await seedRun(prisma, { ...scope, userId }, message)
     runIds.push(seeded.runId)
-    await prisma.run.update({ where: { id: seeded.runId }, data: { triggerMessageId: seeded.messageId } })
+    await assertRunAdmission(prisma, seeded.payload)
     await shape?.(seeded)
     const before = systemPrompts.length
     await executeRunJob(pipeline.deps, seeded.payload, { attempt: 1, maxAttempts: 3 })
@@ -157,6 +158,13 @@ runDatabaseTest('member agent rules reach a run, stop it outside hours and keep 
   })
 
   await t.test('outside hours a mention in a group, a scheduled wake and a trigger do not start either', async () => {
+    const { claimRunForExecution } = await import('../../src/run/execute/lifecycle.js')
+    const held = await runAs(child, 'ještě jsi tady?', async ({ runId }) => {
+      assert.ok((await claimRunForExecution(prisma, runId)).claimed)
+    })
+    assert.equal(held.run.status, 'running')
+    assert.deepEqual(held.replies, [], 'a duplicate that lost cancellation cannot post the away line')
+
     // A group: the same room with other people in it, the member mentioning the agent.
     const mention = await runAs(child, `@${scope.agentId} pomůžeš mi?`)
     assert.equal(mention.run.status, 'cancelled')

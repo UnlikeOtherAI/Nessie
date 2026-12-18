@@ -4,7 +4,7 @@ import { createAgentMessage } from './agent-message.js'
 import { applyRunReplyBookkeeping } from './lifecycle.js'
 import type { MemberRulesDecision } from './member-rules-admission.js'
 import { publishMessageCreated } from './realtime.js'
-import { cancelRunBeforeExecution, type RunJobTriggerMessage } from './run-job-admission.js'
+import type { RunJobTriggerMessage } from './run-job-admission.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
@@ -12,8 +12,8 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  * (docs/standards/member-agent-rules.md → "Agent hours"). When the member
  * themselves wrote the message, the agent answers with one fixed line, in the
  * member's interface language, saying when it is back; a scheduled wake or a
- * trigger has nobody waiting and posts nothing. The run is cancelled before
- * funding admission, so nothing is reserved or charged.
+ * trigger has nobody waiting and posts nothing. Only the job that cancelled
+ * the run before funding admission can post this answer.
  */
 export const answerOutsideAgentHours = async (
   deps: ExecutionDependencies,
@@ -35,5 +35,4 @@ export const answerOutsideAgentHours = async (
       content: posted.content, messageId: posted.id, role: posted.role, ...(reply ? { reply } : {}),
     })
   }
-  await cancelRunBeforeExecution(deps, context)
 }
