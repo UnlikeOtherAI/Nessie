@@ -89,6 +89,8 @@ private fun JSONObject.preview(t: PageCopy) = when {
 internal fun ThreadsPage(session: PageSession) {
     val t = session.copy
     val actions = rememberActions()
+    var research by remember(session.route.owner) { mutableStateOf(session.uri.getQueryParameter("research") != null) }
+    if (research) ConversationResearch(session, null, "", { research = false }, actions)
     var unread by remember { mutableStateOf(false) }
     val (read, state) = pagedFeed(unread, actions) { cursor ->
         val url = Uri.parse("$inbox/threads").buildUpon()

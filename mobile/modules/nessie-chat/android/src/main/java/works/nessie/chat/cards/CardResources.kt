@@ -231,9 +231,7 @@ private fun CardResearch(card: ConversationCard, pointer: JSONObject, notice: Bo
     val id = pointer.text("runId")
     val path = "/api/v1/integrations/products/deep-water/research-runs/${segment(id)}"
     val actions = rememberActions()
-    val clipboard = LocalClipboardManager.current
     val t = card.t
-    var deliveryId by remember(id) { mutableStateOf(UUID.randomUUID().toString()) }
     val read = readPage(card.session.route.owner to path, actions.version) { card.session.get(path) }
     val run = read.value?.takeIf { it.id == id }
     LaunchedEffect(run?.text("status"), actions.version, read.loading) {
@@ -248,52 +246,14 @@ private fun CardResearch(card: ConversationCard, pointer: JSONObject, notice: Bo
     }
     if (read.loading && run == null) NessieSpinner(label = t("Loading…"))
     if (run == null) return
-    val busy = actions.busy != null
     val viewer = run.obj("viewer")
-    val artifacts = run.obj("artifacts")
     NessieCard {
         if (!notice) {
             NessieCardHeader(run.text("title").ifBlank { run.text("topic") }, eyebrow = t("Research"),
                 status = cardStatus(t, run.text("status")))
             CardText(run.obj("progress").text("message"))
         }
-        val summary = run.obj("summary")
-        listOf("summary", "report").forEach { field ->
-            val page = run.obj(field)
-            val space = page.text("spaceId")
-            val pageId = page.text("pageId")
-            if (space.isNotBlank() && pageId.isNotBlank() &&
-                (field == "summary" || pageId != summary.text("pageId") || space != summary.text("spaceId"))) {
-                val title = if (field == "summary") t("Open summary") else t("Open the %@ in Documents",
-                    t(if (run.text("reportKind") == "summary") "summary" else "report"))
-                CardLink(card.session, title, cardQuery("/knowledge-base", "spaceId" to space, "pageId" to pageId))
-            }
-        }
-        if (viewer.optBoolean("canRetryDelivery")) {
-            NessieButton(t("Retry import"), enabled = !busy, onClick = {
-                actions.submit("deliver", t("Could not complete this action. Check the details and try again.")) {
-                    card.session.post("$path/deliver", cardJson("actionId" to deliveryId))
-                    deliveryId = UUID.randomUUID().toString()
-                    actions.refresh()
-                }
-            })
-        }
-        if (artifacts.optBoolean("report")) {
-            NessieButton(t("Copy markdown"), enabled = !busy, onClick = {
-                actions.submit("copy", t("The report couldn’t be read for copying. Try again.")) {
-                    val markdown = card.session.get("$path/artifacts/report").text("markdown")
-                    if (markdown.isBlank()) throw PageFailure("EMPTY_RESEARCH_REPORT")
-                    clipboard.setText(AnnotatedString(markdown))
-                }
-            })
-            val reportLabel = t(if (run.text("reportKind") == "summary") "Download summary (.md)" else "Download report (.md)")
-            CardDownload(card, actions, reportLabel, "$path/artifacts/report.md", "report.md")
-        }
-        if (artifacts.optBoolean("sources")) {
-            CardDownload(card, actions, t("Download sources (.csv)"), "$path/artifacts/sources.csv", "sources.csv")
-        }
-        CardLink(card.session, t("Open on research.deepwater.live"),
-            run.text("publicUrl").takeIf { it.startsWith("https://") }.orEmpty())
+        ResearchResults(card.session, run, actions, actions::refresh)
         if (!notice) {
             val channel = segment(run.obj("origin").text("channelId"))
             val destination = if (channel.isEmpty()) "/knowledge-base/views/deep-water-research" else "/channels/$channel"
@@ -305,12 +265,65 @@ private fun CardResearch(card: ConversationCard, pointer: JSONObject, notice: Bo
 }
 
 @Composable
-internal fun CardDownload(card: ConversationCard, actions: PageActions, label: String, path: String, name: String) {
+internal fun ResearchResults(session: PageSession, run: JSONObject, actions: PageActions, refresh: () -> Unit) {
+    val id = run.id
+    val path = "/api/v1/integrations/products/deep-water/research-runs/${segment(id)}"
+    val busy = actions.busy != null
+    val viewer = run.obj("viewer")
+    val artifacts = run.obj("artifacts")
+    val clipboard = LocalClipboardManager.current
+    val t = session.copy
+    var deliveryId by remember(id) { mutableStateOf(UUID.randomUUID().toString()) }
+    val summary = run.obj("summary")
+    listOf("summary", "report").forEach { field ->
+        val page = run.obj(field)
+        val space = page.text("spaceId")
+        val pageId = page.text("pageId")
+        if (space.isNotBlank() && pageId.isNotBlank() &&
+            (field == "summary" || pageId != summary.text("pageId") || space != summary.text("spaceId"))) {
+            val title = if (field == "summary") t("Open summary") else t("Open the %@ in Documents",
+                t(if (run.text("reportKind") == "summary") "summary" else "report"))
+            CardLink(session, title, cardQuery("/knowledge-base", "spaceId" to space, "pageId" to pageId))
+        }
+    }
+    if (viewer.optBoolean("canRetryDelivery")) {
+        NessieButton(t("Retry import"), enabled = !busy, onClick = {
+            actions.submit("deliver", t("Could not complete this action. Check the details and try again.")) {
+                session.post("$path/deliver", cardJson("actionId" to deliveryId))
+                deliveryId = UUID.randomUUID().toString()
+                refresh()
+            }
+        })
+    }
+    if (artifacts.optBoolean("report")) {
+        NessieButton(t("Copy markdown"), enabled = !busy, onClick = {
+            actions.submit("copy", t("The report couldn’t be read for copying. Try again.")) {
+                val markdown = session.get("$path/artifacts/report").text("markdown")
+                if (markdown.isBlank()) throw PageFailure("EMPTY_RESEARCH_REPORT")
+                clipboard.setText(AnnotatedString(markdown))
+            }
+        })
+        val reportLabel = t(if (run.text("reportKind") == "summary") "Download summary (.md)" else "Download report (.md)")
+        SavePageFile(session, actions, reportLabel, "$path/artifacts/report.md", "report.md")
+    }
+    if (artifacts.optBoolean("sources")) {
+        SavePageFile(session, actions, t("Download sources (.csv)"), "$path/artifacts/sources.csv", "sources.csv")
+    }
+    CardLink(session, t("Open on research.deepwater.live"),
+        run.text("publicUrl").takeIf { it.startsWith("https://") }.orEmpty())
+}
+
+@Composable
+internal fun CardDownload(card: ConversationCard, actions: PageActions, label: String, path: String, name: String) =
+    SavePageFile(card.session, actions, label, path, name)
+
+@Composable
+internal fun SavePageFile(session: PageSession, actions: PageActions, label: String, path: String, name: String) {
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { to ->
-        if (to != null && card.session.active()) {
-            actions.submit(path, card.t("That file couldn’t be downloaded. Try again.")) {
-                val temporary = Uri.parse(card.session.download(path, name))
+        if (to != null && session.active()) {
+            actions.submit(path, session.copy("That file couldn’t be downloaded. Try again.")) {
+                val temporary = Uri.parse(session.download(path, name))
                 withContext(Dispatchers.IO) {
                     val output = context.contentResolver.openOutputStream(to) ?: throw PageFailure("FILE_NOT_WRITABLE")
                     output.use { sink ->
@@ -322,6 +335,6 @@ internal fun CardDownload(card: ConversationCard, actions: PageActions, label: S
         }
     }
     NessieButton(label, enabled = actions.busy == null, onClick = {
-        if (card.session.active()) picker.launch(name.substringAfterLast('/').substringAfterLast('\\').ifBlank { "attachment" })
+        if (session.active()) picker.launch(name.substringAfterLast('/').substringAfterLast('\\').ifBlank { "attachment" })
     })
 }

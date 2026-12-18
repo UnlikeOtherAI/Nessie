@@ -85,7 +85,8 @@ internal fun ConversationPage(session: PageSession) {
                 it.conversationServes(address.channel))
     }
     val route = address.copy(thread = address.thread.ifEmpty { channel?.text("defaultThreadId").orEmpty() })
-    val agentHome = address.thread.isEmpty() && agent != null && session.uri.getQueryParameter("message").isNullOrEmpty()
+    val agentHome = address.thread.isEmpty() && agent != null && session.route.highlightMessageId.isEmpty() &&
+        session.uri.getQueryParameter("message").isNullOrEmpty() && session.uri.getQueryParameter("messageId").isNullOrEmpty()
     val organisationRevision = conversationOrganisationRevision(session, route.channel, agent != null)
     val record = readPage(route.thread to route.channel, actions.version + organisationRevision) {
         if (address.thread.isEmpty() || agent == null) JSONObject()

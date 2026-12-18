@@ -41,7 +41,7 @@ private suspend fun ticketImage(context: Context, uri: Uri): TicketImage = withC
 }
 
 @Composable
-internal fun NewTicket(session: PageSession) {
+internal fun NewTicket(session: PageSession, initialText: String = "", onClose: () -> Unit = { session.emit("close") }) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("ticket-destinations", Context.MODE_PRIVATE) }
     val key = session.route.preferenceKey("last")
@@ -50,9 +50,9 @@ internal fun NewTicket(session: PageSession) {
     val busy = actions.busy != null
     val failure = t("Could not complete this action. Check the details and try again.")
     val choices = readPage(key, actions.version) { session.ticketChoices() }
-    var title by rememberSaveable { mutableStateOf("") }
+    var title by rememberSaveable { mutableStateOf(initialText.lineSequence().first().take(120)) }
     var summary by rememberSaveable { mutableStateOf("") }
-    var detail by rememberSaveable { mutableStateOf("") }
+    var detail by rememberSaveable { mutableStateOf(initialText) }
     var project by rememberSaveable { mutableStateOf(prefs.getString("$key/project", null).orEmpty()) }
     var board by rememberSaveable { mutableStateOf(prefs.getString("$key/board", null).orEmpty()) }
     var type by rememberSaveable { mutableStateOf("") }
@@ -91,9 +91,9 @@ internal fun NewTicket(session: PageSession) {
     fun close() {
         if (busy) return
         val uploaded = images.mapNotNull { it.id }
-        if (uploaded.isEmpty()) session.emit("close") else actions.submit("discard", failure) {
+        if (uploaded.isEmpty()) onClose() else actions.submit("discard", failure) {
             for (id in uploaded) homeOptional { session.exchange("/api/attachments/" + segment(id), "DELETE") }
-            session.emit("close")
+            onClose()
         }
     }
     fun create() {
@@ -122,6 +122,7 @@ internal fun NewTicket(session: PageSession) {
             val result = session.post("/api/v1/tasks", body)
             images = emptyList()
             prefs.edit().putString("$key/project", pid).putString("$key/board", bid).apply()
+            if (initialText.isNotBlank()) onClose()
             session.open("/projects/" + segment(pid) + "/board" + if (result.id.isBlank()) "" else "?task=" + segment(result.id))
         }
     }

@@ -94,7 +94,7 @@ internal fun ConversationMessage(
         }
     }
     if (showAuthor) ConversationAuthor(session, route, author, agent, name, { showAuthor = false })
-    if (ticket) ConversationTicket(session, route, message, { ticket = false })
+    if (ticket) NewTicket(session, message.text("content")) { ticket = false }
 }
 
 @Composable
