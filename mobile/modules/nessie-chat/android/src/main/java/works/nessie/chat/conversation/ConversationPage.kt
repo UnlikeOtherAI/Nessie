@@ -51,7 +51,7 @@ internal fun conversationQuery(path: String, vararg parameters: Pair<String, Str
     }.build().toString()
 
 internal fun JSONObject.conversationLabel(): String =
-    sequenceOf("displayName", "label", "name", "title", "email").map(::text).firstOrNull { it.isNotBlank() }.orEmpty()
+    sequenceOf("displayName", "label", "name", "title", "email").map { text(it) }.firstOrNull { it.isNotBlank() }.orEmpty()
 
 @Composable
 internal fun ConversationPage(session: PageSession) {
@@ -68,12 +68,21 @@ internal fun ConversationPage(session: PageSession) {
     val directory = readPage(session.route.owner, actions.version) {
         session.page("/api/v1/agents?scope=all").rows("data")
     }
+    val assistant = readPage(session.route.owner, actions.version) {
+        session.get("/api/v1/messaging/personal-assistant")
+    }
     val restricted = detail.value?.text("access") == "limited"
-    val channel = detail.value?.optJSONObject("channel")
-    val agents = directory.value.orEmpty()
-    val agent = agents.firstOrNull {
+    val channel = detail.value?.optJSONObject("channel")?.let { channelWire ->
+        JSONObject(channelWire.toString()).apply {
+            if (!has("viewerIsMember")) put("viewerIsMember", detail.value?.optBoolean("viewerIsMember") == true)
+        }
+    }
+    val personal = assistant.value?.optJSONObject("agent")?.takeIf { it.id.isNotEmpty() }
+    val agents = (listOfNotNull(personal) + directory.value.orEmpty()).filter { it.id.isNotEmpty() }.distinctBy { it.id }
+    val agent = personal?.takeIf { assistant.value?.obj("channel")?.id == address.channel } ?: agents.firstOrNull {
         it.id == channel?.text("agentId") || it.id == channel?.text("dmAgentId") ||
-            (channel != null && channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") && it.optJSONArray("channelIds")?.toStringList()?.contains(address.channel) == true)
+            (channel != null && channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") &&
+                it.conversationServes(address.channel))
     }
     val route = address.copy(thread = address.thread.ifEmpty { channel?.text("defaultThreadId").orEmpty() })
     val agentHome = address.thread.isEmpty() && agent != null && session.uri.getQueryParameter("message").isNullOrEmpty()
@@ -94,6 +103,7 @@ internal fun ConversationPage(session: PageSession) {
         if (agent == null || channel == null) false
         else session.get("/api/v1/messaging/voice/capability").optBoolean("available")
     }
+    val header = conversationHeaderActions(session, route, channel, agent, record.value, viewer.value, actions)
     val move = rememberConversationMove(session, route, record.value, channel, agent)
     val info = address.section == "info"
     val search = address.section == "search"
@@ -118,7 +128,14 @@ internal fun ConversationPage(session: PageSession) {
         if (project.isNotEmpty()) listOf("tickets" to copy("conversation.tickets")) else emptyList())
         .distinctBy { it.first }
     var tab by remember(session.route.owner, session.route.address) {
-        mutableStateOf(session.uri.getQueryParameter("tab")?.takeIf { it != "conversations" } ?: "messages")
+        mutableStateOf(session.uri.getQueryParameter("tab")?.takeIf {
+            it in recognizedTabs && it != "conversations"
+        } ?: "messages")
+    }
+    var research by remember(session.route.owner, session.route.address) {
+        mutableStateOf(session.uri.getQueryParameter("research")?.let {
+            it == "new" || runCatching { java.util.UUID.fromString(it).toString() == it.lowercase() }.getOrDefault(false)
+        } == true)
     }
     val title = when {
         info -> copy("Details")
@@ -130,10 +147,11 @@ internal fun ConversationPage(session: PageSession) {
         else -> record.value?.let { conversationTitle(copy, it) }?.ifEmpty { null } ?: agent?.conversationLabel()?.ifEmpty { null } ?: channel?.conversationLabel()?.ifEmpty { null }
             ?: copy("Messages")
     }
-    val waitingForAgent = address.thread.isEmpty() && channel?.text("type") == "dm" && directory.loading
+    val waitingForAgent = address.thread.isEmpty() && channel?.text("type") == "dm" &&
+        (directory.loading || assistant.loading)
     val fullTranscript = !waitingForAgent && !info && !search && !files && !tools && route.thread.isNotEmpty()
     val list = rememberLazyListState()
-    val draft = rememberConversationDraft(session, address)
+    val draft = rememberConversationDraft(session, if (agentHome) address else route)
     val controller = rememberConversationTranscript(session, route, fullTranscript && !agentHome, actions)
     NessieScreen(
         scrolls = !fullTranscript || tab != "messages" || agentHome,
@@ -144,7 +162,7 @@ internal fun ConversationPage(session: PageSession) {
                         session.open("${route.roomPath}/search")
                     },
                 ),
-                overflow = if (channel == null || info || search || files || tools) emptyList() else listOf(listOf(
+                overflow = if (channel == null || info || search || files || tools) emptyList() else listOf(header, listOf(
                     NessieMenuItem(copy("Details"), onClick = { session.open(route.infoPath) }),
                     NessieMenuItem(copy("Files"), onClick = { session.open("${route.roomPath}/files") }),
                     NessieMenuItem(copy("Conversations"), onClick = {
@@ -163,7 +181,7 @@ internal fun ConversationPage(session: PageSession) {
         },
         bottomBar = if (channel != null && !info && !search && !files && !tools && tab == "messages" &&
             (route.thread.isNotEmpty() || agentHome) && !waitingForAgent && !ticket.loading &&
-            channel.optBoolean("viewerCanPost", true) &&
+            channel.optBoolean("viewerCanPost", true) && channel.optBoolean("viewerIsMember", true) &&
             ticketWork?.optBoolean("viewerCanPost", true) != false
         ) {
             { NessieBottomBar { ConversationComposer(session, route, channel, agent, agentHome, agents, draft, controller, family) } }
@@ -173,7 +191,7 @@ internal fun ConversationPage(session: PageSession) {
         when {
             detail.failed && channel == null -> NessieErrorState(copy("Conversation unavailable"), onRetry = actions::refresh)
             restricted -> ConversationLocked(session, route, detail.value ?: JSONObject(), actions)
-            channel == null || waitingForAgent -> NessieSpinner(label = copy("LoadingÃ¢â‚¬Â¦"))
+            channel == null || waitingForAgent -> NessieSpinner(label = copy("Loading…"))
             info -> ConversationInfo(session, route, channel, agents, actions)
             search || files -> ConversationMedia(session, route, search)
             tools -> ConversationThreads(session, route, channel, agents, false, organisationRevision)
@@ -192,13 +210,14 @@ internal fun ConversationPage(session: PageSession) {
                 }
                 if (move?.failed == true) NessieErrorState(copy("Try again"), onRetry = move.send)
                 if (ticketWork != null && (!ticketWork.optBoolean("viewerCanPost", true) ||
-                        ticketWork.text("messageOutcome").isNotEmpty())) {
-                    val message = when (ticketWork.text("messageOutcome")) {
-                        "work_ended" -> "This ticketâ€™s work has ended, so a message here wakes nobody. Move the ticket into a start-work column to start it again."
-                        "not_followed" -> "This ticketâ€™s trigger does not read messages in its work thread, so a message here wakes nobody. Comment on the ticket instead."
-                        "trigger_disabled" -> "This ticketâ€™s trigger is off, so a message here wakes nobody."
-                        "config_invalid" -> "This ticketâ€™s trigger no longer matches its board, so a message here wakes nobody."
-                        else -> "Only people who can edit this ticketâ€™s board can write in its work thread. Comment on the ticket to give the agent more information."
+                        ticketWork.text("messageOutcome") in setOf("work_ended", "not_followed", "trigger_disabled", "config_invalid"))) {
+                    val outcome = ticketWork.text("messageOutcome").takeIf { ticketWork.optBoolean("viewerCanPost") }
+                    val message = when (outcome) {
+                        "work_ended" -> "This ticket’s work has ended, so a message here wakes nobody. Move the ticket into a start-work column to start it again."
+                        "not_followed" -> "This ticket’s trigger does not read messages in its work thread, so a message here wakes nobody. Comment on the ticket instead."
+                        "trigger_disabled" -> "This ticket’s trigger is off, so a message here wakes nobody."
+                        "config_invalid" -> "This ticket’s trigger no longer matches its board, so a message here wakes nobody."
+                        else -> "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information."
                     }
                     NessieListRow(copy(message), subtitle = ticketWork.text("taskTitle"), onClick = {
                         val board = "/projects/${segment(ticketWork.text("projectId"))}/board"
@@ -219,7 +238,5 @@ internal fun ConversationPage(session: PageSession) {
             }
         }
     }
+    if (research && channel != null) ConversationResearch(session, route, draft.text, { research = false }, actions)
 }
-
-private fun org.json.JSONArray.toStringList() = (0 until length()).map { optString(it) }
-

@@ -64,6 +64,7 @@ internal fun ConversationAgents(
 }
 
 internal fun JSONObject.conversationServes(channel: String): Boolean {
+    if (text("homeChannelId") == channel) return true
     val values = optJSONArray("channelIds") ?: return false
     return (0 until values.length()).any { values.optString(it) == channel }
 }
@@ -175,7 +176,7 @@ private fun ConversationTodos(session: PageSession, agent: JSONObject, actions: 
             }
         }) {
         NessieFormField(t("Title")) { NessieTextField(name, { name = it }, t("Title")) }
-        NessieFormField(t("Steps")) { NessieTextField(steps, { steps = it }, t("Steps")) }
+        NessieFormField(t("Steps")) { NessieTextArea(steps, { steps = it }, t("Steps")) }
     }
 }
 

@@ -275,7 +275,7 @@ internal fun ConversationTranscript(
         } catch (error: CancellationException) { throw error }
         catch (_: Exception) { }
     }
-    if (!state.ready && !state.failed) NessieSpinner(label = copy("Loadingâ€¦"))
+    if (!state.ready && !state.failed) NessieSpinner(label = copy("Loading…"))
     if (state.failed) NessieErrorState(copy("Could not load this message."), onRetry = { state.refresh++ })
     if (missing) NessieErrorState(copy("This message is no longer available to you."))
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }

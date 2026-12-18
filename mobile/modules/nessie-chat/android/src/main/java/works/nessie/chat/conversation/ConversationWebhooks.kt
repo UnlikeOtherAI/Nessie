@@ -1,0 +1,81 @@
+package works.nessie.chat
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.PersistableBundle
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import org.json.JSONObject
+import works.nessie.ui.*
+
+@Composable
+internal fun ConversationWebhooks(session: PageSession, route: ConversationRoute) {
+    val t = session.copy
+    val context = LocalContext.current
+    val actions = rememberActions()
+    val path = "${route.channelApi}/webhooks"
+    val read = readPage(path, actions.version) { session.page(path).rows("data") }
+    var name by remember(path) { mutableStateOf("") }
+    var editing by remember(path) { mutableStateOf<String?>(null) }
+    var removing by remember(path) { mutableStateOf("") }
+    var rotating by remember(path) { mutableStateOf("") }
+    var revealed by remember(path) { mutableStateOf("") }
+    var copied by remember(revealed) { mutableStateOf(false) }
+    ConversationReadStatus(session, read, actions)
+    actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+    NessieButton(t("Create webhook"), { name = ""; editing = "" }, enabled = actions.busy == null)
+    read.value.orEmpty().forEach { hook ->
+        NessieSection(title = hook.conversationLabel()) {
+            NessieListRow(t("Rename"), onClick = {
+                name = hook.conversationLabel()
+                editing = hook.id
+            })
+            NessieListRow(t("New address"), onClick = { rotating = hook.id })
+            NessieListRow(t("Delete"), destructive = true, onClick = { removing = hook.id })
+        }
+    }
+    val target = editing
+    NessieSheet(t(if (target.isNullOrEmpty()) "Create webhook" else "Rename"), target != null, { editing = null },
+        confirm = NessieSheetAction(t("Save"), enabled = name.isNotBlank(), isLoading = actions.busy != null) {
+            actions.submit("webhook", t("Try again")) {
+                val body = JSONObject().put("name", name.trim().take(80))
+                if (target.isNullOrEmpty()) {
+                    revealed = session.post(path, body).text("url")
+                } else {
+                    session.exchange("$path/${segment(target)}", "PATCH", body)
+                }
+                editing = null
+                actions.refresh()
+            }
+        }) {
+        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+        NessieFormField(t("Name")) { NessieTextField(name, { name = it }, t("Name")) }
+    }
+    val remove = removing
+    NessieConfirm(remove.isNotEmpty(), t("Delete"), t("Delete"), t("Cancel"), onConfirm = {
+        actions.submit(remove, t("Try again")) {
+            session.exchange("$path/${segment(remove)}", "DELETE")
+            actions.refresh()
+        }
+    }, onDismiss = { removing = "" })
+    val rotate = rotating
+    NessieConfirm(rotate.isNotEmpty(), t("New address"), t("New address"), t("Cancel"), onConfirm = {
+        actions.submit(rotate, t("Try again")) {
+            revealed = session.post("$path/${segment(rotate)}/new-url", JSONObject()).text("url")
+            actions.refresh()
+        }
+    }, onDismiss = { rotating = "" })
+    NessieSheet(t("Webhook URL"), revealed.isNotEmpty(), { revealed = "" }) {
+        NessieText(revealed, selectable = true)
+        NessieButton(t(if (copied) "Copied" else "Copy URL"), {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val clip = ClipData.newPlainText(t("Webhook URL"), revealed)
+            clip.description.extras = PersistableBundle().apply {
+                putBoolean("android.content.extra.IS_SENSITIVE", true)
+            }
+            clipboard.setPrimaryClip(clip)
+            copied = true
+        })
+    }
+}

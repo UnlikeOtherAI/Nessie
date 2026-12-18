@@ -37,8 +37,8 @@ internal fun ConversationTicket(session: PageSession, route: ConversationRoute, 
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         NessieFormField(t("Title")) { NessieTextField(title, { title = it }, t("Title")) }
         NessieFormField(t("Purpose")) { NessieTextField(purpose, { purpose = it }, t("Purpose")) }
-        NessieFormField(t("Description")) { NessieTextField(detail, { detail = it }, t("Description")) }
-        NessieSection(t("Project")) {
+        NessieFormField(t("Description")) { NessieTextArea(detail, { detail = it }, t("Description")) }
+        NessieSection(title = t("Project")) {
             ConversationReadStatus(session, projects, actions)
             projects.value.orEmpty().forEach {
                 NessieListRow(it.conversationLabel(), isSelected = project == it.id, onClick = {
@@ -46,13 +46,13 @@ internal fun ConversationTicket(session: PageSession, route: ConversationRoute, 
                 })
             }
         }
-        NessieSection(t("Board")) {
+        NessieSection(title = t("Board")) {
             ConversationReadStatus(session, boards, actions)
             boards.value.orEmpty().forEach {
                 NessieListRow(it.conversationLabel(), isSelected = board == it.id, onClick = { board = it.id })
             }
         }
-        NessieSection(t("Priority")) {
+        NessieSection(title = t("Priority")) {
             listOf("low" to "Low", "medium" to "Medium", "high" to "High", "urgent" to "Urgent").forEach { (id, label) ->
                 NessieListRow(t(label), isSelected = priority == id, onClick = { priority = id })
             }
@@ -73,7 +73,7 @@ internal fun ConversationResearch(
     }
     var topic by remember(route) { mutableStateOf(initialTopic) }
     var background by remember(route) { mutableStateOf("") }
-    var run by remember(route) { mutableStateOf(session.uri.getQueryParameter("research").orEmpty()) }
+    var run by remember(route) { mutableStateOf(session.uri.getQueryParameter("research")?.takeUnless { it == "new" }.orEmpty()) }
     val action = remember(route) { UUID.randomUUID().toString() }
     if (run.isNotEmpty() && segment(run).isNotEmpty()) {
         ConversationResearchBrief(session, run, close)
