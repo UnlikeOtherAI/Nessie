@@ -70,8 +70,10 @@ const readableSaves = async (deps: RecallDeps, input: {
   category: 'fact' | 'preference'; entitlements?: LiveEntitlements; sourceChannelId?: string
   owner: { agentId: string; organizationId: string; teamId: string; userId: string }
 }) => {
-  const rows = (await findExplicitPersonalThoughtCandidates(deps.prisma, { ...input.owner, readableScopeKeys: new Set() },
-    { category: input.category, sourceChannelId: input.sourceChannelId })).filter(row => !isSuppressedMemory(row.metadata))
+  const rows = (await findExplicitPersonalThoughtCandidates(
+    deps.prisma, { ...input.owner, readableScopeKeys: new Set() },
+    { category: input.category, sourceChannelId: input.sourceChannelId },
+  )).filter(row => !isSuppressedMemory(row.metadata))
   // Most turns hold none, and then the person's reach is never resolved.
   if (rows.length === 0) return []
   const scopes = await resolveAccessibleScopes(

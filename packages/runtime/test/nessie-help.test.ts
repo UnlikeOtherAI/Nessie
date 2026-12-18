@@ -125,6 +125,7 @@ test('search reads accents, word forms and scripts without spaces', () => {
   assert.equal(first('nastaveni'), 'settings')
   assert.equal(first('how do I invite a colleague'), 'invite')
   assert.equal(first('ボード'), 'board')
-  assert.deepEqual(search(index, 'the of to'), [])
+  assert.deepEqual(search(index, 'zebra'), [])
+  assert.equal(first('to a'), 'invite', 'a question of nothing but small words, like "to do", still finds them')
   assert.deepEqual(wordsOf('Ünïcode 2FA!'), ['unicode', '2fa'])
 })

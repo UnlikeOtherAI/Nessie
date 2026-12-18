@@ -624,7 +624,9 @@ export const retrieveRunRecall = async (
       '[worker] Memory search failed, continuing without memories:',
       error instanceof Error ? error.message : error,
     )
-    const { selected } = packMemorySection({ budgetTokens, cards: [], learned: [], preferences, procedures: [], thoughts: [] })
+    const { selected } = packMemorySection({
+      budgetTokens, cards: [], learned: [], preferences, procedures: [], thoughts: [],
+    })
     const memories = await takeStated(selected.preferences ?? []).catch(() => [])
     return { learnedContext: null, memories, ...(memories.length > 0 ? { selected } : {}) }
   }

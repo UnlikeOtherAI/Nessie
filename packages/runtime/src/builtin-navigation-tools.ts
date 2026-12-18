@@ -88,7 +88,7 @@ const NESSIE_LINK_TOOL_DEFINITION: BuiltinToolDefinition = {
  */
 const NESSIE_HELP_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: NESSIE_HELP_TOOL, category: 'conversation', label: 'Nessie help',
-  summary: 'Look up how to do something in Nessie and which page it is on.', safe: true,
+  summary: 'Look up how to do something in Nessie and which page it is on.', safe: true, requiresLiveRequester: true,
   description: 'Look up how Nessie itself works and where things are: the steps from its guide and the pages to open. '
     + 'Use it before telling somebody how or where to do something in Nessie; never describe menus from memory. '
     + 'query is a few English words for the task, such as "invite colleague". language is the language the person '
@@ -107,6 +107,7 @@ const NESSIE_HELP_TOOL_DEFINITION: BuiltinToolDefinition = {
 const NESSIE_OPEN_PAGE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: NESSIE_OPEN_PAGE_TOOL, category: 'conversation', label: 'Open a page',
   summary: 'Open a page of Nessie on the screen of the person you are talking to.', safe: false,
+  requiresLiveRequester: true,
   description: 'Take the person you are talking to straight to a page of Nessie, on the screen they wrote from. '
     + 'Use it when they ask to be taken, shown or opened a page, or say yes to your offer; never uninvited. '
     + 'page is an address from nessie_help or from a link another tool returned, such as /admin/people. '

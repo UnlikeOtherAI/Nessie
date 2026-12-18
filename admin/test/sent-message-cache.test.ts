@@ -6,10 +6,17 @@ import { cacheSentThreadMessage } from '../src/facades/messages/sent-message-cac
 import { threadKeys } from '../src/facades/threads/keys'
 import { flattenThreadMessagePages, type ThreadMessagePages } from '../src/facades/threads/queries'
 
-// A sent message is kept with the screen it was written on (`sent-from-window.ts`).
-Object.defineProperty(globalThis, 'window', {
-  configurable: true, value: { location: { pathname: '/channels/thread' } },
-})
+/** A sent message is kept with the screen it was written on (`sent-from-window.ts`). */
+const onScreen = (run: () => void | Promise<void>) => async () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true, value: { location: { pathname: '/channels/thread' } },
+  })
+  try { await run() } finally {
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+}
 
 const message = (id: string, rootMessageId: string | null = null): ThreadMessageRecord => ({
   id, rootMessageId, threadId: 'thread', role: 'user', userId: 'viewer',
@@ -19,7 +26,7 @@ const client = () => new QueryClient({ defaultOptions: {
   queries: { gcTime: Infinity, retry: false }, mutations: { gcTime: Infinity },
 } })
 
-test('accepted sends preserve older pages and identical text remains separate by message id', () => {
+test('accepted sends preserve older pages and identical text remains separate by message id', onScreen(() => {
   const queries = client()
   const key = threadKeys.messages('thread')
   const older = { data: [message('old')], meta: { hasMore: false, nextCursor: null } }
@@ -37,9 +44,9 @@ test('accepted sends preserve older pages and identical text remains separate by
     assert.equal(pages.pages[0]?.meta?.nextCursor, 'older')
     assert.equal(queries.getQueryState(key)?.isInvalidated, true, 'mount still reads complete history')
   } finally { queries.clear() }
-})
+}))
 
-test('a reply acknowledgement enters only its own reply feed', () => {
+test('a reply acknowledgement enters only its own reply feed', onScreen(() => {
   const queries = client()
   try {
     cacheSentThreadMessage(queries, message('reply', 'root'))
@@ -49,9 +56,9 @@ test('a reply acknowledgement enters only its own reply feed', () => {
     const pages = queries.getQueryData<ThreadMessagePages>(threadKeys.repliesOf('thread', 'root'))
     assert.deepEqual(flattenThreadMessagePages(pages).map((row) => row.id), ['reply'])
   } finally { queries.clear() }
-})
+}))
 
-test('a history snapshot started before acceptance cannot erase the acknowledged message', async () => {
+test('a history snapshot started before acceptance cannot erase the acknowledged message', onScreen(async () => {
   const queries = client()
   const key = threadKeys.messages('thread')
   let release!: (value: { data: ThreadMessageRecord[] }) => void
@@ -75,4 +82,4 @@ test('a history snapshot started before acceptance cannot erase the acknowledged
     assert.deepEqual(flattenThreadMessagePages(queries.getQueryData<ThreadMessagePages>(key))
       .map((row) => row.id), ['accepted'])
   } finally { queries.clear() }
-})
+}))
