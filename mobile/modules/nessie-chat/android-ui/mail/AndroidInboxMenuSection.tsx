@@ -339,10 +339,15 @@ export function AndroidChannelsInboxMenu({
       }
     }
 
-    // Shared channels section
-    const sharedExpanded = !collapsed.has('channels')
+    // Shared channels section. A guest of the team has none: their rooms are all in their projects.
+    const guest = record(directory.me.context).standing === 'guest'
+    const sharedExpanded = !guest && !collapsed.has('channels')
     const sharedTotal = standalone.reduce((s, c) => s + number(c.unreadCount), 0)
-    items.push({
+    if (guest && onCreate) items.push({
+      kind: 'row', id: 'projects:new-channel', depth: 1, title: t('New channel'), icon: 'add',
+      onPress: () => onCreate('channel'),
+    })
+    if (!guest) items.push({
       kind: 'header', id: 'channels', title: t('Shared channels'), unread: sharedTotal, expanded: sharedExpanded,
       actionIcon: onCreate ? 'add' : undefined, actionLabel: onCreate ? t('New channel') : undefined,
       onAction: onCreate ? () => onCreate('channel') : undefined,
@@ -391,7 +396,7 @@ export function AndroidChannelsInboxMenu({
     }
     return items
   }, [
-    accounts, activePath, collapsed, directory.assistant.channel, directory.channels, directory.me.user,
+    accounts, activePath, collapsed, directory.assistant.channel, directory.channels, directory.me,
     expandedItems, foldersByAccount, loadFolders, loadingFolders, markScopeRead, onCreate, onNavigate, palette,
     projectsList, summary.accounts, t, unread,
   ])

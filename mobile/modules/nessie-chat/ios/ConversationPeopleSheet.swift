@@ -84,7 +84,10 @@ struct ConversationPeopleSheet: View {
     HStack(spacing: 10) {
       ChatAuthorAvatar(api: api, identity: .person(person, fallbackName: person["displayName"].text), size: 32)
       VStack(alignment: .leading) {
-        Text(person["displayName"].text)
+        HStack(spacing: 6) {
+          Text(person["displayName"].text)
+          if person["guest"].yes { ChatBadge(text: L("guest")) }
+        }
         if !person["email"].text.isEmpty {
           Text(person["email"].text).font(.caption).foregroundStyle(palette.textMuted)
         }

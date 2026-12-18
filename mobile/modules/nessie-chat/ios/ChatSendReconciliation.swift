@@ -130,13 +130,17 @@ struct ChatTicketWorkGate: Equatable {
 /// allowed, never the app's work agents.
 struct ChatComposerPolicy: Equatable {
   var plain = false
+  /// Research, computers and browsers are sections a guest of the team does not have.
+  var workTools = true
 
   static let work = ChatComposerPolicy()
 
   /// The session's team interface comes with `GET /api/auth/me` (`context.teamInterface`); anything but
   /// `family`, an older answer included, is the work interface.
   static func forSession(_ me: ChatValue) -> ChatComposerPolicy {
-    ChatComposerPolicy(plain: me["context"]["teamInterface"].text == "family")
+    ChatComposerPolicy(
+      plain: me["context"]["teamInterface"].text == "family",
+      workTools: me["context"]["standing"].text != "guest")
   }
 
   /// Whether the `@` list offers this agent (`offersAgent` on the web).

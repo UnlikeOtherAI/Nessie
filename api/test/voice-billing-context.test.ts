@@ -68,7 +68,8 @@ test('a switched team replays old usage with the original local and UOA tuple', 
 test('credential rotation rechecks the original proof and selected team without borrowing a later login', async () => {
   const deps = { authorize: async (_org: string, proof: unknown) => {
     assert.equal((proof as { tokenVersion: number }).tokenVersion, 3)
-    return { status: 'allowed' as const, role: 'member', externalTeamIds: ['external-team-a'] }
+    return { status: 'allowed' as const, role: 'member', externalTeamIds: ['external-team-a'],
+      teamRoles: { 'external-team-a': 'member' } }
   } }
   for (const options of [{ teamPresent: false }, { proofRevoked: true }]) {
     await assert.rejects(voiceSessionBillingContext(prisma(options), actor(identity), call, true, deps),

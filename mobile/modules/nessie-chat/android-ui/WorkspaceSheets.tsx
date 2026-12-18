@@ -2,7 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { ActionMenu } from '../catalogue.generated'
-import { ChatIdentityTile } from './ChatAvatar'
+import { ChatIdentityTile, GuestBadge } from './ChatAvatar'
 import { chatText } from './strings'
 import { byId, label, record, records, text, urlId, type ChatRecord, type WorkspaceProps } from './workspace-data'
 import {
@@ -199,6 +199,8 @@ export function AndroidCreationSheet({ api, palette, action, form }: WorkspacePr
   const [people, setPeople] = useState<ChatRecord[]>([])
   const [agents, setAgents] = useState<ChatRecord[]>([])
   const [projects, setProjects] = useState<ChatRecord[]>([])
+  // A guest's rooms are all in their projects, so a new one starts in the first of them.
+  const [guest, setGuest] = useState(false)
   const [selectedPeople, setSelectedPeople] = useState<ReadonlySet<string>>(new Set())
   const [selectedAgents, setSelectedAgents] = useState<ReadonlySet<string>>(new Set())
   const [name, setName] = useState('')
@@ -224,9 +226,15 @@ export function AndroidCreationSheet({ api, palette, action, form }: WorkspacePr
         setPeople(records(users))
         setAgents(records(roster))
       } else if (form === 'channel') {
-        const directory = await api.get('/api/v1/tasks/projects/directory')
+        const [directory, me] = await Promise.all([
+          api.get('/api/v1/tasks/projects/directory'), api.get('/api/auth/me'),
+        ])
         if (read.current !== id) return
-        setProjects(records(directory))
+        const listed = records(directory)
+        const isGuest = record(record(me).context).standing === 'guest'
+        setProjects(listed)
+        setGuest(isGuest)
+        if (isGuest) setProject(current => current || byId(listed[0] ?? {}))
       }
       if (read.current === id) setReadProblem(undefined)
     } catch (error) {
@@ -279,6 +287,7 @@ export function AndroidCreationSheet({ api, palette, action, form }: WorkspacePr
           person={kind === 'person' ? item : undefined}
           agent={kind === 'agent' ? item : undefined}
           viewerId={api.userId} label={label(item)} size={32} shape={kind === 'person' ? 'circle' : 'tile'} />}
+        accessory={item.guest === true ? <GuestBadge palette={palette} /> : undefined}
         onPress={() => {
           if (writing.current) return
           const next = new Set(selected)
@@ -313,7 +322,7 @@ export function AndroidCreationSheet({ api, palette, action, form }: WorkspacePr
         <ChatButton palette={palette} title={label(projects.find(item => item.id === project) ?? {})
           || t('Shared Channels')} icon={choosingProject ? 'expand-less' : 'expand-more'} disabled={busy} row
           onPress={() => setChoosingProject(value => !value)} />
-        {choosingProject && [{ id: '', label: t('Shared Channels') }, ...projects].map(item =>
+        {choosingProject && [...(guest ? [] : [{ id: '', label: t('Shared Channels') }]), ...projects].map(item =>
           <WorkspaceRow key={byId(item)} palette={palette} title={label(item)} selected={byId(item) === project}
             leading={byId(item) ? <ChatIdentityTile api={api} palette={palette} kind="project"
               project={item} label={label(item)} size={24} /> : undefined}

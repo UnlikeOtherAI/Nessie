@@ -843,6 +843,8 @@ struct ChatCreate: View {
   let api: ChatAPI
   let kind: ChatNewItem
   @State private var projects: [ChatValue] = []
+  /// A guest's rooms are all in their projects, so a new one starts in the first of them.
+  @State private var guest = false
   let cancel: () -> Void
   let confirm: (() -> Void)?
   let open: (String) -> Void
@@ -919,7 +921,7 @@ struct ChatCreate: View {
               }
               .listRowBackground(palette.surface)
             Picker(L("Project"), selection: $project) {
-              Text(L("Shared Channels")).tag("")
+              if !guest { Text(L("Shared Channels")).tag("") }
               ForEach(projects, id: \.id) { Text($0.label).tag($0.id) }
             }.listRowBackground(palette.surface)
           } else {
@@ -954,7 +956,12 @@ struct ChatCreate: View {
           }
         }.task {
           if kind == .channel {
-            do { projects = try await api.get("/api/v1/tasks/projects").items } catch {
+            do {
+              async let me = api.get("/api/auth/me")
+              projects = try await api.get("/api/v1/tasks/projects").items
+              guest = try await me["context"]["standing"].text == "guest"
+              if guest, project.isEmpty { project = projects.first?.id ?? "" }
+            } catch {
               problem = error.localizedDescription
             }
           }

@@ -102,7 +102,10 @@ import SwiftUI
               ChatAuthorAvatar(
                 api: api, identity: .person(person, fallbackName: person["displayName"].text), size: 32)
               VStack(alignment: .leading, spacing: 2) {
-                Text(person["displayName"].text).foregroundStyle(palette.text)
+                HStack(spacing: 4) {
+                  Text(person["displayName"].text).foregroundStyle(palette.text)
+                  if person["guest"].yes { ChatBadge(text: L("guest")) }
+                }
                 if !person["email"].text.isEmpty {
                   Text(person["email"].text).font(.caption).foregroundStyle(palette.textMuted)
                 }
@@ -163,6 +166,7 @@ import SwiftUI
                 if uid == api.userID {
                   Text(L("(you)")).foregroundStyle(palette.textMuted)
                 }
+                if user?["guest"].yes == true { ChatBadge(text: L("guest")) }
               }
               if let email = user?["email"].text, !email.isEmpty {
                 Text(email).font(.caption).foregroundStyle(palette.textMuted)

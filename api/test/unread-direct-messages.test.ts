@@ -167,6 +167,7 @@ const makePrisma = (options: { unreadCount?: number; restricted?: boolean } = {}
     channelMember: {
       findMany: async () => [{ channelId: dmChannelId }],
     },
+    guestSetup: { count: async () => 0 },
     teamMember: {
       findMany: async () => [],
     },

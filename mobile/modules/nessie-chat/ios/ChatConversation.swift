@@ -357,6 +357,8 @@ struct ChatConversation: View {
       var identity = ChatIdentity.person(entry, fallbackName: name(m))
       identity.userID = userID
       identity.name = name(m)
+      // A message names its author without saying they are a guest; the team's people do.
+      identity.guest = mentions.identities[userID]?["guest"].yes ?? false
       return identity
     }
   }
@@ -478,12 +480,6 @@ struct ChatConversation: View {
     }
   }
 
-  private func badge(_ text: String) -> some View {
-    Text(text).font(.caption2.weight(.semibold)).foregroundStyle(palette.textMuted)
-      .padding(.horizontal, 6).padding(.vertical, 1)
-      .overlay(RoundedRectangle(cornerRadius: 4).stroke(palette.divider, lineWidth: 1))
-  }
-
   private func message(_ m: ChatValue) -> some View {
     let author = name(m)
     let who = identity(m)
@@ -509,9 +505,11 @@ struct ChatConversation: View {
             Text(author).font(.subheadline.bold()).foregroundStyle(palette.text)
           }.buttonStyle(.plain).disabled(!openable)
           if who.webhook {
-            badge(L("webhook"))
+            ChatBadge(text: L("webhook"))
           } else if m["role"].text == "assistant" && channel["type"].text != "dm" {
-            badge(L("agent"))
+            ChatBadge(text: L("agent"))
+          } else if who.guest {
+            ChatBadge(text: L("guest"))
           }
           if let date = chatDate(m["createdAt"].text) {
             Text(ChatTranscript.clock(date)).font(.caption).foregroundStyle(palette.textMuted)
