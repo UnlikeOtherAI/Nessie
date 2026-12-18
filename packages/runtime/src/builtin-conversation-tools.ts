@@ -133,14 +133,14 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'updates to go somewhere else; what they want is your judgement from what they said, and a question '
       + 'about where something reports is not that request. The old conversation keeps its history; work '
       + 'already started finishes there, and the next update arrives in the new one. Never General, a ticket '
-      + 'or document workspace, or another room. Omit `conversation` for this one; take ids from '
-      + 'agent_conversations_list, list_scheduled_tasks or this chat. A live card for the destination is '
-      + 'posted here, so do not describe it.',
+      + 'or document workspace, or another room. To move all updates here to a separate chat, pass only '
+      + '{"to":"new"}. Only confirm a move after success. On refusal, explain what stayed and why. '
+      + 'A successful move posts a destination card here.',
     parameters: {
       type: 'object',
       properties: {
         conversation: {
-          type: 'string',
+          type: 'string', format: 'uuid',
           description: 'Omit for this chat. Otherwise use the source thread ID, never a schedule ID.',
         },
         to: {
@@ -148,13 +148,13 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           description: 'For a separate chat, pass "new". The tool creates it without a name or ID. '
             + 'For an existing chat, pass its thread ID.',
         },
-        title: { type: 'string', description: 'Optional name for a new conversation.' },
+        title: { type: 'string', minLength: 1, maxLength: 200, description: 'Optional name for a new conversation.' },
         sources: {
           type: 'array',
           minItems: 1, maxItems: 50,
-          items: { type: 'string' },
-          description: 'Omit this field entirely to move all updates. For selected updates, pass one or more '
-            + 'schedule, trigger or source IDs from this chat and omit `conversation`.',
+          items: { type: 'string', format: 'uuid' },
+          description: 'Omit for all updates. For a subset, use exact source UUIDs from the reporting list '
+            + 'or list_scheduled_tasks. Omit `conversation`. Message references like #abc123 are invalid.',
         },
       },
       required: ['to'],

@@ -65,6 +65,14 @@ test('a refused move is a failed call even when the operation is active', async 
   assert.equal(rejected.success, false, 'the judge sees rejected catalogue operations as failures')
 })
 
+test('a message reference is not a valid Move source even on a successful scenario', async () => {
+  const entry = CASES.find(item => item.scenario.name === 'move-en-direct')
+  assert.ok(entry)
+  const dispatch = evaluationDispatch(evaluationCatalog(entry.scenario.offerMove), entry, [])
+  const result = await dispatch.executeTool('agent_conversation_move', { to: 'new', sources: ['#abc123'] }, 'move')
+  assert.equal(result.success, false)
+})
+
 test('the grade reads every call of the turn, by its structured arguments', () => {
   type Call = { name: string; arguments: Record<string, unknown> }
   const catalog: Call = { name: 'tool_catalog',

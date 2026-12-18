@@ -45,7 +45,7 @@ export const MOVE_REFUSALS: Record<ConversationMoveRequestRefusal, string> = {
   destination_not_found: 'I can\'t find that destination among this chat\'s conversations. Use `new` or an id '
     + 'from agent_conversations_list.',
   nothing_to_move: 'Nothing reports into that conversation, so nothing moved.',
-  skip_when_empty: 'That schedule posts only when its own conversation has something new, so it stays where it is.',
+  skip_when_empty: 'Nothing moved. This schedule can only post when its original conversation has new activity.',
   same_conversation: 'Those updates already report into that conversation; nothing moved.',
   general: 'Updates cannot move to General. Choose `new` or another conversation.',
   workspace: 'That conversation is a ticket, document or event workspace. Choose `new` or another conversation.',

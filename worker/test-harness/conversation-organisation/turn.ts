@@ -15,6 +15,7 @@ import { BUILTIN_TOOL_DEFINITIONS, TOOL_CATALOG_NAME, type ProviderMessage, type
 import { createCatalogDispatch } from '../../src/run/execute/catalog-dispatch.js'
 import { holdStartupTools, offerConversationMove } from '../../src/run/execute/startup-tools.js'
 import type { ToolActorContext } from '../../src/run/execute/tool-authorization.js'
+import { AgentConversationMoveInputSchema } from '../../src/run/pa-tools/agent-conversation-move.js'
 import { createRunToolCatalog } from '../../src/run/tool-catalog-adapter.js'
 import { complete, type Endpoint } from '../agent-communication/model.js'
 import { scenarioMessages } from '../agent-communication/scenario-prompt.js'
@@ -91,8 +92,10 @@ export const evaluationDispatch = (catalog: ToolCatalog, entry: OrganisationCase
         const { output, success } = catalog.execute(args)
         return { inputSummary: name, output, success }
       }
-      if (name === 'agent_conversation_move' && entry.refusal) {
-        return { inputSummary: name, output: entry.refusal, success: false }
+      if (name === 'agent_conversation_move') {
+        const input = AgentConversationMoveInputSchema.safeParse(args)
+        if (!input.success) return { inputSummary: name, output: input.error.message, success: false }
+        if (entry.refusal) return { inputSummary: name, output: entry.refusal, success: false }
       }
       return { inputSummary: name, output: answer(entry, call), success: true }
     },
