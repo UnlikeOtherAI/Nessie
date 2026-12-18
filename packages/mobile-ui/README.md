@@ -86,7 +86,8 @@ ios/scripts/verify.sh                                                       # li
 `verify.sh` writes `ios/.artifacts/snapshots/<page id>-<light|dark>.png`, one for every gallery
 page in both themes. Through Builderella it is the `ios` recipe:
 `bella submit -C packages/mobile-ui --project nessie --lan-only ios`, and the pictures are the
-job's artifacts.
+job's artifacts. The run takes the gallery off the simulator and shuts down a simulator it booted;
+`NESSIE_UI_KEEP_APP=1` leaves the gallery installed for a walkthrough by hand.
 
 **Android.** The gallery runs in Expo Go, so there is nothing to compile:
 
