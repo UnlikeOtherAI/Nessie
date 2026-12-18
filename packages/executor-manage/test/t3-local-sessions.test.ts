@@ -17,7 +17,7 @@ const machine: Parameters<typeof receiveT3SessionList>[1] = {
   status: 'online', devSettings: {}, ownerPausedAt: null, devPausedAt: null, devPausedUntil: null,
   t3SessionFeed: { ownerId, teamId: randomUUID(), digest: null, key, requestedUntil: new Date(+now + 60_000),
     organizeId: null, organizeExpiresAt: null, organizeRequest: null, organizeResult: null },
-  t3ConnectObservedAt: null,
+  t3ConnectObservedAt: null, t3ConnectHost: null,
   activeConnectionEpoch: 1n, lastSeenAt: now, removedAt: null, machinePublicKey: 'fixture',
   monitorObservedAt: null, monitorRequestedUntil: null,
 }
@@ -51,4 +51,18 @@ test('session reports need a live opt-in and only update the encrypted list when
   assert.equal(await receive(saved, false), undefined)
   assert.deepEqual(await receive(saved, true, null), { key })
   assert.deepEqual(writes.slice(1), [{ digest: null, ciphertext: null }, { digest: null, ciphertext: null }])
+})
+
+test('an expired command clears the entire queue slot before another heartbeat can deliver it', async () => {
+  const writes: unknown[] = []
+  const tx = {
+    executor: { findFirst: async () => ({ id: machine.id }) },
+    team: { findFirst: async () => ({ externalTeamId: null }) },
+    executorT3SessionFeed: { update: async ({ data }: { data: unknown }) => writes.push(data) },
+  } as unknown as Parameters<typeof receiveT3SessionList>[0]
+  const t3SessionFeed = { ...machine.t3SessionFeed!, digest: report.digest, organizeId: randomUUID(),
+    organizeExpiresAt: now, organizeRequest: 'sealed', organizeResult: 'sealed' }
+  const response = await receiveT3SessionList(tx, { ...machine, t3SessionFeed }, true, report, now, now, secret)
+  assert.deepEqual(response, { key, digest: report.digest })
+  assert.deepEqual(writes, [{ organizeId: null, organizeExpiresAt: null, organizeRequest: null, organizeResult: null }])
 })

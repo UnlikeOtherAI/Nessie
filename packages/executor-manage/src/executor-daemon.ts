@@ -212,6 +212,7 @@ export const reportExecutorHeartbeat = async (
     input.signature,
   )
 
+  const received = performance.now()
   const pending = monitorEncryption && await prisma.executorT3SessionFeed.count({ where: {
     executorId: input.executorId, organizeRequest: { not: null }, organizeExpiresAt: { gt: now },
   } })
@@ -234,7 +235,7 @@ export const reportExecutorHeartbeat = async (
     })
     const t3SessionsRequest = executor.t3SessionFeed && !input.ownerPaused
       ? await receiveT3SessionList(tx, executor, discovery && !input.t3SessionsServiceOnly,
-        input.t3Sessions, observedAt, now, monitorEncryption, delivery)
+        input.t3Sessions, observedAt, new Date(+now + performance.now() - received), monitorEncryption, delivery)
       : undefined
     const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)
     const dev = input.monitor?.dev

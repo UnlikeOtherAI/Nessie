@@ -10,8 +10,10 @@ import { physicalT3OrganizePolicy } from './t3-session/dev-thread-organize.js'
 type Machine = Awaited<ReturnType<typeof requireDaemonExecutor>>
 type Feed = NonNullable<Machine['t3SessionFeed']>
 const storedRequest = z.object({ command: T3LocalOrganizeRequestSchema, origin: z.unknown() })
-const read = (encryption: EncryptionKeyRingInput, ciphertext: string) =>
-  storedRequest.safeParse(decryptExecutorCommandJson(encryption, ciphertext)).data
+function read(encryption: EncryptionKeyRingInput, ciphertext: string) {
+  try { return storedRequest.safeParse(decryptExecutorCommandJson(encryption, ciphertext)).data }
+  catch { return undefined }
+}
 
 export const clearT3Organize = { organizeId: null, organizeExpiresAt: null, organizeRequest: null, organizeResult: null }
 

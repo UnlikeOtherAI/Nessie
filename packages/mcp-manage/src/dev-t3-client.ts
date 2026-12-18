@@ -330,6 +330,10 @@ export class DevT3Client {
     const parsed = T3ThreadOrganizeSchema.parse(action)
     const input = parsed.action === 'create_group'
       ? { action: 'group' as const, group: { id: randomUUID(), name: parsed.name } } : parsed
+    if (input.action === 'group' && input.group.icon?.kind === 'monogram'
+      && [...new Intl.Segmenter().segment(input.group.icon.text)].length > 2) {
+      throw new DevT3Refusal('invalid_request')
+    }
     const call = t3OrganizeCall(threadId, input)
     if (input.action === 'group' && previousGroup && previousGroup.id !== input.group.id) {
       const clear = t3OrganizeCall(threadId, { action: 'ungroup' })

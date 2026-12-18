@@ -112,7 +112,8 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rev
     {'message' in node && field('message', node.message, t('v2.notify'))}
     {node.type === 'human_approval' && field('question', node.question, t('classify.question'))}
     {node.type === 'agent' && <WorkflowAgentPicker value={node.agentId} change={agentId => patch({ agentId: agentId || undefined })} />}
-    {node.type === 'tool' && <select value={node.tool} aria-label={t('tool')} onChange={e => patch({ tool: e.target.value, args: {} })}>
+    {node.type === 'tool' && <select value={node.tool} aria-label={t('tool')}
+      onChange={e => patch({ tool: e.target.value, args: {} })}>
       {([
         ['web_search', 'v2.tool_web_search'],
         ['web_fetch', 'v2.tool_web_fetch'],

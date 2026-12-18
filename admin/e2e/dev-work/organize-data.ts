@@ -1,4 +1,5 @@
-import { T3ThreadOrganizeSchema, type T3SessionList, type T3ThreadOrganize, type T3ThreadOrganizeState, type T3ThreadOrganizeResult } from '@nessie/schemas'
+import { T3ThreadOrganizeSchema, type T3SessionList, type T3ThreadOrganize,
+  type T3ThreadOrganizeState, type T3ThreadOrganizeResult } from '@nessie/schemas'
 import { devWorkDetails } from '../dev/work-data'
 
 const cornflower = { id: 'checkout', name: 'Checkout rewrite', color: 'blue' as const }
@@ -28,12 +29,13 @@ export function createOrganizeAnswers(scenario: string) {
       ] },
   }]
   if (scenario === 'no-groups') for (const list of seed) for (const row of list.snapshot!.rows) delete row.group
-  if (scenario === 'unsupported') {
+  if (scenario === 'unsupported' || scenario === 'groups-disabled') {
     const snapshot = seed[0]!.snapshot!
-    snapshot.supportsArchive = false
+    snapshot.supportsArchive = scenario === 'groups-disabled'
+    snapshot.groupsAvailability = scenario === 'groups-disabled' ? 'disabled' : 'unsupported'
     snapshot.supportsGroups = false
     snapshot.rows = snapshot.rows.filter(row => !row.archived).map(row => ({
-      ...row, supportsArchive: false, supportsGroups: false,
+      ...row, supportsArchive: snapshot.supportsArchive, supportsGroups: false, groupsAvailability: snapshot.groupsAvailability,
     }))
   }
   const ticket = structuredClone(devWorkDetails[ticketId]!)

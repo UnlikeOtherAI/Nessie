@@ -88,11 +88,7 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
     const pending = app.inject({ url: url + '/t3-sessions/local-thread/organize', method: 'POST',
       payload: { action: 'pin' } }).then(response => response.json().data)
     try {
-      for (let attempt = 0; attempt < 100; attempt++) {
-        if (await prisma.executorT3SessionFeed.count({ where: { executorId: world.executorId, organizeId: { not: null } } }))
-          break
-        await delay(25)
-      }
+      await waitForOrganize(prisma, world.executorId)
       const previous = { key: feed.key, digest: executorCommandDigest(withoutGroups) }
       const command = (await heartbeat(previous)).t3SessionsRequest?.organize
       assert.equal(command?.threadId, 'local-thread')
@@ -117,14 +113,47 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
     } })
     assert.deepEqual((await organize()).json().data, { ok: false, code: 'groups_disabled' })
 
+    const otherProject = await prisma.project.create({
+      data: { organizationId: world.organizationId, name: 'Another team’s project' },
+    })
+    const otherTeam = await prisma.team.create({ data: { projectId: otherProject.id, name: 'Another team' } })
+    const otherTask = await prisma.task.create({ data: {
+      organizationId: world.organizationId, projectId: otherProject.id, title: 'Private ticket', status: 'review',
+    } })
+    const env = await prisma.devEnvironment.create({ data: {
+      organizationId: world.organizationId, teamId: otherTeam.id, remoteEnvironmentId: snapshot.environmentId,
+    } })
+    const pendingHold = app.inject({ url: url + '/t3-sessions/local-thread/organize', method: 'POST',
+      payload: { action: 'settle' } }).then(response => response.json().data)
+    try {
+      await waitForOrganize(prisma, world.executorId)
+      const link = await prisma.devThreadLink.create({ data: {
+        environmentId: env.id, threadId: 'local-thread', taskId: otherTask.id, teamId: otherTeam.id,
+        projectId: otherProject.id, organizationId: world.organizationId, role: 'implementer', title: 'Hidden writer',
+        agentId: world.agentId, runId: randomUUID(), remoteProjectId: 'demo', requestKey: randomUUID(),
+        requestDigest: 'fixture', credentialDigest: 'fixture',
+      } })
+      assert.equal((await heartbeat({ key: feed.key, digest: executorCommandDigest(needsGroups) }))
+        .t3SessionsRequest?.organize, undefined)
+      assert.deepEqual(await pendingHold, { ok: false, code: 'denied' })
+      const response = await app.inject({ url: url + '/t3-sessions/local-thread/organize', method: 'POST',
+        payload: { action: 'archive' } })
+      assert.deepEqual(response.json().data, { ok: false, code: 'denied' })
+      assert.doesNotMatch(response.body, /Private ticket|Hidden writer/)
+      await prisma.devThreadLink.delete({ where: { id: link.id } })
+    } finally {
+      await pendingHold
+      await prisma.devThreadLink.deleteMany({ where: { environmentId: env.id } })
+      await prisma.devEnvironment.delete({ where: { id: env.id } })
+      await prisma.task.delete({ where: { id: otherTask.id } })
+      await prisma.team.delete({ where: { id: otherTeam.id } })
+      await prisma.project.delete({ where: { id: otherProject.id } })
+    }
+
     const revoked = app.inject({ url: url + '/t3-sessions/local-thread/organize', method: 'POST',
       payload: { action: 'pin' } }).then(response => response.json().data)
     try {
-      for (let attempt = 0; attempt < 100; attempt++) {
-        if (await prisma.executorT3SessionFeed.count({ where: { executorId: world.executorId, organizeId: { not: null } } }))
-          break
-        await delay(25)
-      }
+      await waitForOrganize(prisma, world.executorId)
       await prisma.teamMember.deleteMany({ where: { teamId, userId: world.adminId } })
       const reply = await heartbeat({ key: feed.key, digest: executorCommandDigest(needsGroups) })
       assert.equal(reply.t3SessionsRequest?.organize, undefined)
@@ -170,7 +199,8 @@ dbTest('coding-sessions MCP organizes as the admitted UOA member and requires ex
     const snapshot = { environmentId: randomUUID(), more: false, supportsOrganize: true, supportsGroups: false,
       rows: [{ id: 'fixture-thread', title: 'MCP', running: false, updatedAt: at.toISOString() }] }
     await prisma.executorT3SessionFeed.update({ where: { executorId: machine.id }, data: {
-      digest: executorCommandDigest(snapshot), ciphertext: encryptExecutorCommandJson(encryption, { key: feed.key, snapshot }),
+      digest: executorCommandDigest(snapshot),
+      ciphertext: encryptExecutorCommandJson(encryption, { key: feed.key, snapshot }),
     } })
     const context = { prisma, actorContext: raw, humanAuthority: deps.humanAuthority, encryptionKeyRing: encryption,
       taskVisibilityFor: () => ({}), personDisplays: {}, scopes: ['coding_sessions_execute'] } as unknown as McpToolContext
@@ -183,3 +213,11 @@ dbTest('coding-sessions MCP organizes as the admitted UOA member and requires ex
       message: "Thread Groups are unsupported by this computer's T3 Code version." })
   } finally { await prisma.executor.delete({ where: { id: machine.id } }) }
 })
+
+async function waitForOrganize(prisma: ReturnType<typeof leaseTestPrisma>, executorId: string) {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    if (await prisma.executorT3SessionFeed.count({ where: { executorId, organizeId: { not: null } } })) return
+    await delay(25)
+  }
+  assert.fail('No organization command was queued')
+}

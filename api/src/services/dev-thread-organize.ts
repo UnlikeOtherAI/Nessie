@@ -43,12 +43,21 @@ export async function withT3OrganizeAccess(deps: Deps, actor: AuthorizedActionCo
   const { prisma } = deps
   const viewer = await t3OrganizeViewer(prisma, actor)
   if (!viewer) return lists
-  const records = await readPhysicalT3Links(prisma, [...new Set(lists.flatMap(list =>
-    list.snapshot?.rows.map(row => row.id) ?? []))])
+  const threadIds = [...new Set(lists.flatMap(list => list.snapshot?.rows.map(row => row.id) ?? []))]
+  const recordsByThread = new Map<string, Awaited<ReturnType<typeof readPhysicalT3Links>>>()
+  for (let start = 0; start < threadIds.length; start += 1000) {
+    const batch = await readPhysicalT3Links(prisma, threadIds.slice(start, start + 1000))
+    for (const record of batch) {
+      const threadId = record.link.threadId!
+      const group = recordsByThread.get(threadId) ?? []
+      group.push(record)
+      recordsByThread.set(threadId, group)
+    }
+  }
   const hosts = await prisma.executor.findMany({ where: { id: { in: lists.map(list => list.executorId) } },
     select: { id: true, t3ConnectHost: true } })
   const host = new Map(hosts.map(item => [item.id, item.t3ConnectHost]))
-  const access = new Map(await Promise.all(records.map(async ({ link }) => {
+  const access = new Map(await Promise.all([...recordsByThread.values()].flat().map(async ({ link }) => {
     const readable = onTeam(link, viewer) && await canReadTicket(deps, actor, link)
     const policy = await t3TicketOrganizePolicy(prisma, link)
     const env = readable ? await prisma.devEnvironment.findUnique({ where: { id: link.environmentId } }) : null
@@ -59,7 +68,8 @@ export async function withT3OrganizeAccess(deps: Deps, actor: AuthorizedActionCo
     const snapshot = list.snapshot
     if (!snapshot) return list
     return { ...list, snapshot: { ...snapshot, rows: snapshot.rows.map(row => {
-      const links = matchPhysicalT3Links(records, { executorId: list.executorId, environmentId: snapshot.environmentId,
+      const links = matchPhysicalT3Links(recordsByThread.get(row.id) ?? [], {
+        executorId: list.executorId, environmentId: snapshot.environmentId,
         threadId: row.id, connectHost: host.get(list.executorId) })
       const entries = links.map(link => access.get(link.id)!)
       const hidden = entries.some(entry => entry.hold && !entry.readable)

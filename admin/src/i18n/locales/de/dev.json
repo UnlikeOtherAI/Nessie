@@ -1284,7 +1284,7 @@
     "changeTime": "Zeit ändern",
     "wake": "Jetzt zurückholen",
     "settle": "Abschließen",
-    "settleDetail": "Fürs Erste erledigt. Die Sitzung wird nach Abgeschlossen verschoben.",
+    "settleDetail": "Fürs Erste erledigt. Die Sitzung erscheint unter „Abgeschlossen“.",
     "unsettle": "Wieder aktivieren",
     "archive": "Archivieren",
     "restore": "Wiederherstellen",

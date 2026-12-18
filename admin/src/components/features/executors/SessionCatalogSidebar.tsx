@@ -289,6 +289,7 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
 
   return <>
     <SidebarMenu expansion={host.expansion} model={{ ...host.model, groups: [...host.model.groups, ...groups] }} />
-    {subject ? <T3RowOrganizeMenu key={t3OrganizeTargetKey(subject.target)} subject={subject} groups={known} anchor={menu} returnFocusRef={focus} /> : null}
+    {subject ? <T3RowOrganizeMenu key={t3OrganizeTargetKey(subject.target)} subject={subject}
+      groups={known} anchor={menu} returnFocusRef={focus} /> : null}
   </>
 }

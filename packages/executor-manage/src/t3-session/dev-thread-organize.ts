@@ -61,7 +61,9 @@ export async function t3OrganizeViewer(db: Prisma.TransactionClient, actor: Auth
     const current = await consumeActorHumanAuthority(db, actor)
     if (current.status !== 'allowed' || current.entitlements.kind !== 'uoa'
       || !current.entitlements.teamIds.includes(teamId)) return null
-  } else if (!await db.teamMember.count({ where: { teamId, userId } })) return null
+  } else if (!await db.teamMember.count({ where: { teamId, userId, user: { uoaSub: null },
+    team: { project: { organization: { id: organizationId, externalOrgId: null } } },
+  } })) return null
   return { organizationId, teamId, userId }
 }
 

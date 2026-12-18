@@ -62,7 +62,8 @@ function OrganizableRow({ row, now, groups }: {
     })
   }
   const { items, dialogs, pending, label } = useT3ThreadOrganize(row.organize ?? null, groups, 'list', onMoved)
-  return <><li ref={element} data-nessie-private="t3-session" className="flex items-center border-b border-[color:var(--sep)] last:border-b-0"
+  return <><li ref={element} data-nessie-private="t3-session"
+    className="flex items-center border-b border-[color:var(--sep)] last:border-b-0"
     {...(pending ? {} : menu.triggerPropsFor(rememberFocus))}>
     <RowControl row={{ ...row, organizing: pending }} now={now} />
     <ActionMenuButton controller={menu} onOpen={rememberFocus} returnFocusRef={focus} items={items}

@@ -28,7 +28,9 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   const executorId = auth.env.machineId
   if (!auth.workId || auth.teamId !== teamId || auth.projectId !== link.projectId || link.agentId !== ctx.agentId
     || !executorId || !await verifiedDevEnvironmentMachine(prisma, auth.env, auth.env.instanceId, executorId)
-    || !await prisma.run.count({ where: { id: link.runId, agentId: ctx.agentId, ticketWorkId: auth.workId } })) throw denied()
+    || !await prisma.run.count({ where: { id: link.runId, agentId: ctx.agentId, ticketWorkId: auth.workId } })) {
+    throw denied()
+  }
   const before = await t3TicketOrganizePolicy(prisma, link)
   if (!before.task || before.writer && before.writer.workId !== auth.workId) throw denied()
   if (before.writer?.workUnitId && !workUnitId) throw new Error('workUnitId is required for this ticket session.')
@@ -53,7 +55,8 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   const failure = await prisma.$transaction(async tx => {
     const all = await physicalT3OrganizePolicy(tx, physical, { lock: true })
     const policy = all.policies.find(candidate => candidate.link.id === link.id)
-    if (!policy?.task || policy.link.credentialDigest !== credentialDigest || policy.writer && policy.writer.workId !== auth.workId
+    if (!policy?.task || policy.link.credentialDigest !== credentialDigest
+      || policy.writer && policy.writer.workId !== auth.workId
       || (policy.writer?.workUnitId ?? undefined) !== workUnitId) throw denied()
     if (retiresT3Thread(input) && all.holds.some(hold => hold.link.id !== link.id)) throw denied()
     const refusal = checkT3Organize(input, policy, t3ThreadWorking(page.thread))

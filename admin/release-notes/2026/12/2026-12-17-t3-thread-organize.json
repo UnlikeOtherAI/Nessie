@@ -3,7 +3,7 @@
   "title": "Organize T3 Code sessions from Dev",
   "changes": [
     "Pin, snooze, settle or archive T3 Code sessions from Dev. Restore archived sessions from the Archived shelf.",
-    "Group sessions from several computers and open the same actions from a ticket or its session log.",
+    "Group sessions from several computers. Ticket views and session logs offer Settle, Group, Archive and their reversal actions.",
     "The main session stays open while its ticket is in progress or in review."
   ]
 }

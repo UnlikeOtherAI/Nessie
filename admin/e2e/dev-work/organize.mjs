@@ -121,6 +121,19 @@ try {
       assert.equal(await foldedShelf.getAttribute('aria-expanded'), 'true')
     } finally { await session.close() }
   }
+  const german = await browser.newContext({ hasTouch: true, locale: 'de-DE', viewport: { width: 390, height: 900 } })
+  try {
+    const page = await german.newPage()
+    await page.goto(url('daylight', 'groups-disabled'), { timeout: 120_000 })
+    await page.locator('main').getByRole('button', { name: 'Aktionen für Check webhook logs' }).click()
+    const explanation = page.getByText('Fürs Erste erledigt. Die Sitzung erscheint unter „Abgeschlossen“.', { exact: true })
+    assert.equal(await explanation.evaluate(element => {
+      const style = getComputedStyle(element)
+      return style.whiteSpace === 'normal' && element.scrollWidth <= element.clientWidth
+        && element.getBoundingClientRect().right <= innerWidth
+    }), true)
+    await page.getByText(/Schalte sie in T3 Code unter Einstellungen → Labs ein/).waitFor()
+  } finally { await german.close() }
   console.log('T3 group, snooze, wake, pending, archive, restore, error and ticket checks passed at 1440 and 390 px, in daylight and midnight.')
 } finally {
   await browser?.close()

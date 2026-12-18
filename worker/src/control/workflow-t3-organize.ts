@@ -5,7 +5,7 @@ import { applyDevT3Organize, createMcpSecretResolver, devT3Connection, devT3Orga
 import type { Prisma } from '@prisma/client'
 import { T3ThreadGroupSchema, workflowT3OrganizeArgs, type T3ThreadGroup, type WorkflowNodeResult, type WorkflowNodeV2 }
   from '@nessie/schemas'
-import { canModifyProject, readWorkflowEffect, saveWorkflowEffect, workflowViewer } from '@nessie/team-admin'
+import { canActorEditProjectBoards, readWorkflowEffect, saveWorkflowEffect, workflowViewer } from '@nessie/team-admin'
 import { z } from 'zod'
 import { workflowDeliveryId } from './workflow-delivery.js'
 import type { WorkflowT3Input } from './workflow-t3.js'
@@ -42,7 +42,7 @@ export async function dispatchWorkflowT3Organize(input: WorkflowT3Input,
       source: 't3', ...(change.sessionId ? { id: change.sessionId }
         : { generation: unit.generation, releasedAt: null, withdrawnAt: null }) } })
     if (!writer && change.sessionId) continue
-    if (!writer || !await canModifyProject(db, viewer, writer.projectId)) return fail('t3_session_unavailable')
+    if (!writer || !await canActorEditProjectBoards(db, actor, writer.projectId)) return fail('t3_session_unavailable')
     const operation = workflowDeliveryId(id, [...input.path, unit.id, String(unit.generation), input.request],
       input.cursor.loops, node.tool)
     const prior = await readWorkflowEffect(db, id, operation)
@@ -72,7 +72,7 @@ export async function dispatchWorkflowT3Organize(input: WorkflowT3Input,
           AND r.task_id = ${ticketId}::uuid AND i.revoked_at IS NULL AND r.delegated_actor_id = ${userId}::uuid
           AND (r.event = 'manual' OR (i.grant_id = r.grant_id AND i.responsible_actor_id = r.delegated_actor_id))
         FOR SHARE OF r, i`
-      if (!live || !await t3OrganizeViewer(tx, actor) || !await canModifyProject(tx, viewer, writer.projectId)
+      if (!live || !await t3OrganizeViewer(tx, actor) || !await canActorEditProjectBoards(tx, actor, writer.projectId)
         || !await ownedInstance(tx, instanceId)
         || !await verifiedDevEnvironmentMachine(tx, scope, instanceId, executorId)) {
         return { result: fail('AUTHORITY_REVOKED_REAUTHORIZE_INSTALLATION') }

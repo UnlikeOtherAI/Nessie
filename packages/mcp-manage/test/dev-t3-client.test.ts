@@ -135,9 +135,38 @@ test('a group move clears the old group then assigns the exact T3 group', async 
     calls.push([tool, args])
     return { isError: false, content: [], structuredContent: { sequence: 4 } }
   }, async () => {}, async () => [{ name: 't3_thread_group' }])
-  await client.organizeThread('mine', { action: 'group', group: { id: 'new', name: 'Docs', color: 'blue' } }, { id: 'old', name: 'Previous group' })
+  await client.organizeThread('mine', { action: 'group', group: { id: 'new', name: 'Docs', color: 'blue' } },
+    { id: 'old', name: 'Previous group' })
   assert.deepEqual(calls, [
     ['t3_thread_group', { threadId: 'mine', action: 'ungroup' }],
     ['t3_thread_group', { threadId: 'mine', action: 'group', group: { id: 'new', name: 'Docs' } }],
+  ])
+})
+
+test('an invalid group icon fails before clearing the previous group', async () => {
+  const client = new DevT3Client(async () => assert.fail('no upstream call'), async () => {})
+  await assert.rejects(client.organizeThread('mine', { action: 'group', group: {
+    id: 'new', name: 'Docs', icon: { kind: 'monogram', text: 'ABC', color: 'blue' },
+  } }, { id: 'old', name: 'Previous group' }), { code: 'invalid_request' })
+})
+
+test('a typed text refusal during a move restores the previous group', async () => {
+  const previousGroup = { id: 'old', name: 'Docs' }
+  const attempted = { id: 'new', name: 'New docs' }
+  const calls: unknown[] = []
+  const client = new DevT3Client(async (_, args) => {
+    calls.push(args)
+    return calls.length === 2
+      ? { isError: true, content: [{ type: 'text', text: JSON.stringify({
+        code: 'runtime_mode_escalation_denied', message: 'Insufficient T3 access',
+      }) }] }
+      : { isError: false, content: [], structuredContent: { sequence: 4 } }
+  }, async () => {})
+  await assert.rejects(client.organizeThread('mine', { action: 'group', group: attempted }, previousGroup),
+    { code: 'runtime_mode_escalation_denied' })
+  assert.deepEqual(calls, [
+    { threadId: 'mine', action: 'ungroup' },
+    { threadId: 'mine', action: 'group', group: attempted },
+    { threadId: 'mine', action: 'group', group: previousGroup },
   ])
 })

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Prisma } from '@prisma/client'
-import { checkT3Organize, t3TicketOrganizePolicy } from '../src/t3-session/dev-thread-organize.js'
+import { checkT3Organize, resolveT3GroupCreation, t3TicketOrganizePolicy } from '../src/t3-session/dev-thread-organize.js'
 
 test('the ticket hold applies to active implementers through review only', async () => {
   const link = { id: 'writer', taskId: 'ticket', organizationId: 'org', teamId: 'team', projectId: 'project',
@@ -21,4 +21,18 @@ test('the ticket hold applies to active implementers through review only', async
     assert.equal(checkT3Organize({ action: 'archive' }, allowed, false), null)
     assert.deepEqual(checkT3Organize({ action: 'archive' }, allowed, true), { ok: false, code: 'working' })
   }
+})
+
+
+test('group creation reuses visible folded labels and converges within one team', () => {
+  const scope = { organizationId: 'org', teamId: 'team' }
+  const visible = { id: 'existing', name: 'Café' }
+  const input = { action: 'create_group', name: ' CAFE\u0301 ' } as const
+  assert.deepEqual(resolveT3GroupCreation(input, scope, [visible]), { action: 'group', group: visible })
+  const next = resolveT3GroupCreation(input, scope, [])
+  assert.ok(next.action === 'group')
+  const folded = resolveT3GroupCreation({ action: 'create_group', name: 'café' }, scope, [])
+  assert.ok(folded.action === 'group')
+  assert.equal(next.group.id, folded.group.id)
+  assert.notDeepEqual(next, resolveT3GroupCreation(input, { ...scope, teamId: 'other' }, []))
 })
