@@ -29,7 +29,8 @@ export function devT3OrganizeError(error: unknown, sent = false): T3ThreadOrgani
 export async function applyDevT3Organize(client: DevT3Client, input: T3ThreadOrganize, page: Page,
   link: DevThreadLink): Promise<T3ThreadOrganizeError | null> {
   const { thread } = page
-  if (thread.readOnly || thread.projectId !== link.remoteProjectId) return 'gone'
+  if (thread.projectId !== link.remoteProjectId) return 'gone'
+  if (thread.readOnly) return 'access_too_low'
   try { await client.organizeThread(thread.threadId, input, thread.group); return null }
   catch (error) { return devT3OrganizeError(error, true) }
 }
