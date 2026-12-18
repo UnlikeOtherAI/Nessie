@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 
+import { notifyQueueTopic } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { type AuthorizedActionContext } from '@nessie/schemas'
 
@@ -372,6 +373,7 @@ export const confirmExecutorWorkspacePromotion = async (
       },
       select: { id: true },
     })
+    await notifyQueueTopic(tx, 'executor.command')
     const toolCall = await tx.toolCall.create({
       data: {
         agentId: promotion.agentId,
