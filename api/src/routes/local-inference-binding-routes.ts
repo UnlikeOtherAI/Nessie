@@ -48,7 +48,7 @@ export const registerLocalInferenceBindingRoutes = (
       id: agentId,
       deletedAt: null,
       OR: [{ organizationId: actor.tenant.organizationId,
-        AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor.tenant))] },
+        AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor))] },
       { organizationId: null, systemManaged: true, OR: [{ agentKind: 'personal_assistant' },
         { agentKind: 'shared', systemSlug: 'agent-designer' }] }],
     },

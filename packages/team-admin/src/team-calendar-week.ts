@@ -77,7 +77,9 @@ const currentTeamPeople = async (
     try {
       const snapshot = await prepareTeamMembershipSnapshot(prisma, actorContext, resolver)
       const members = await consumeTeamMembershipSnapshot(prisma, snapshot, scope)
-      return members.map((member) => ({ userId: member.userId, displayName: member.displayName ?? null }))
+      // The calendar is the whole team's; a guest is in only their projects.
+      return members.filter((member) => !member.guest)
+        .map((member) => ({ userId: member.userId, displayName: member.displayName ?? null }))
     } catch (error) {
       const status = (error as { status?: unknown }).status
       if (status === 'denied' || status === 'unavailable') throw new TeamCalendarAccessError(status)

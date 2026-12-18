@@ -201,7 +201,7 @@ export const createProjectTask = async (
   if (landingBoard && (await db.board.findUnique({ where: { id: landingBoard.id },
     select: { managedSourceId: true } }))?.managedSourceId) return { error: 'BOARD_MANAGED' }
   const recipients = input.ownerUserId || (input.assigneeUserId && !input.assignmentMember)
-    ? await ticketRecipientsForActor(prisma, input.actorContext, input.rosterDeps, input.projectId) : null
+    ? await ticketRecipientsForActor(prisma, input.actorContext, input.rosterDeps) : null
   if (input.assigneeUserId && !(input.assignmentMember ? await input.assignmentMember(input.assigneeUserId)
     : recipients?.has(input.assigneeUserId))) return { error: 'ASSIGNEE_NOT_MEMBER' }
   if (input.assigneeAgentId && !(await isAgentAccessibleToActor(db, input.actorContext, input.assigneeAgentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }

@@ -4,19 +4,27 @@ import {
   type ConfigurableTeamSection, type TeamSectionPolicy,
 } from '@nessie/schemas'
 
-import { guestReachOf } from './team-reach.js'
-
 // The empty key holds the defaults. Personal rules name the stable Nessie principal reference.
 
-type SectionReader = Pick<PrismaClient, 'teamSectionRule'>
+type SectionReader = Pick<PrismaClient, 'teamSectionRule' | 'guestSetup'>
+
+/**
+ * The configurable sections a project guest starts with, next to Channels and
+ * Documents, which everybody has. Listed as what is open, so a section added
+ * later is closed to guests until somebody puts it here.
+ */
+const guestTeamSections: readonly ConfigurableTeamSection[] = ['projects', 'search']
 
 export async function readTeamSectionPolicy(
   prisma: SectionReader, teamId: string, subject?: string,
 ): Promise<TeamSectionPolicy> {
-  const rules = await prisma.teamSectionRule.findMany({
-    where: { teamId, subject: { in: subject ? ['', subject] : [''] } },
-  })
-  const defaults = new Set<ConfigurableTeamSection>(configurableTeamSections)
+  const [rules, guest] = await Promise.all([
+    prisma.teamSectionRule.findMany({
+      where: { teamId, subject: { in: subject ? ['', subject] : [''] } },
+    }),
+    subject ? prisma.guestSetup.count({ where: { teamId, userId: subject } }) : 0,
+  ])
+  const defaults = new Set<ConfigurableTeamSection>(guest ? guestTeamSections : configurableTeamSections)
   const overrides: TeamSectionPolicy['overrides'] = {}
   for (const rule of rules) {
     const section = configurableTeamSections.find(id => id === rule.section)
@@ -36,8 +44,6 @@ export async function memberCanUseTeamSection(
 export async function canUseTeamSection(
   prisma: SectionReader, actor: AuthorizedActionContext, section: ConfigurableTeamSection,
   teamId: string | undefined | null = actor.tenant.teamId ?? actor.actionContext.teamId) {
-  // A project guest's tenant names no team (team-reach.ts): of the configurable sections they have Projects.
-  if (guestReachOf(actor.tenant)) return section === 'projects'
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
   if (!userId || !teamId) return true
   return memberCanUseTeamSection(prisma, teamId, userId, section)

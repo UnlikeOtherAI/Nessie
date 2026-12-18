@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { projectInTeamWhere, selectedTeamIdOf, stableStringify, writeAuditEntryInTransaction } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf, stableStringify, writeAuditEntryInTransaction, teamViewerOf } from '@nessie/db'
 import { currentVersionOrder } from '@nessie/knowledge'
 import { APPROVAL_ACTIONS, parseProjectId, type AuthorizedActionContext } from '@nessie/schemas'
 import type { ApprovalRequest, Prisma, PrismaClient } from '@prisma/client'
@@ -45,7 +45,7 @@ const inspectPublication = async (
   if (expectedVersionId && expectedVersionId !== review.versionId) return { error: 'APPROVAL_VERSION_CONFLICT' as const }
   const page = await tx.knowledgePage.findFirst({
     where: { id: review.pageId, organizationId: approval.organizationId, deletedAt: null,
-      project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant)) } },
+      project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)) } },
     select: { id: true, projectId: true, revision: true, spaceId: true, status: true,
       space: { select: { ownerAgentId: true } },
       versions: { orderBy: currentVersionOrder, take: 1, select: { id: true, draftRevision: true } } },

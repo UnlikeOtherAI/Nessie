@@ -420,19 +420,15 @@ export const registerAuthLoginRoute = (
           teamId: context.teamId,
           uoaIdentity: uoaSessionIdentity,
           userId: context.userId,
-          ...('standing' in context ? { standing: context.standing } : {}),
         })
-        // A project guest gets no Personal Assistant or team agents of their own.
-        if (!('standing' in context)) {
-          await ensureSystemAgentsForMember(
-            prisma,
-            { organizationId: context.organizationId, teamId: context.teamId, userId: context.userId },
-            (error) => {
-              captureApiFault(error, 'auth_login', 'system_agents_bootstrap_failed', request)
-              request.log.error({ err: error }, 'global_agent_bootstrap_failed')
-            },
-          )
-        }
+        await ensureSystemAgentsForMember(
+          prisma,
+          { organizationId: context.organizationId, teamId: context.teamId, userId: context.userId },
+          (error) => {
+            captureApiFault(error, 'auth_login', 'system_agents_bootstrap_failed', request)
+            request.log.error({ err: error }, 'global_agent_bootstrap_failed')
+          },
+        )
         const familyId = randomUUID()
         await issueRefreshCookie(request, reply, {
           userId: sessionUser.id, familyId,

@@ -52,7 +52,7 @@ export const createKelpieJob = async (
     const binding = await tx.run.findFirst({ where: {
       id: input.runId, agentId: input.agentId, threadId: input.threadId,
       agent: { organizationId: input.organizationId },
-      thread: { channel: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId) } },
+      thread: { channel: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId, null) } },
       OR: [{ principalUserId: null }, { principalUserId: input.requesterUserId }],
       status: { in: ['running', 'pending'] }, cancelRequestedAt: null,
     }, select: { id: true } })
@@ -215,7 +215,7 @@ export const registerKelpieWaiter = async (tx: Prisma.TransactionClient, scope: 
   if (waiter) {
     const current = await tx.run.findFirst({ where: { id: waiter.runId, agentId: row.agent_id,
       threadId: row.thread_id, cancelRequestedAt: null,
-      thread: { channel: { organizationId: row.organization_id, ...channelInTeamWhere(row.team_id) } } },
+      thread: { channel: { organizationId: row.organization_id, ...channelInTeamWhere(row.team_id, null) } } },
     select: { id: true } })
     const actor = AuthorizedActionContextSchema.parse(waiter.resumeState.actorContext)
     const requester = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId

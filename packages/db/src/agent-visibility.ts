@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
-import { agentInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID } from './team-scope.js'
+import { agentInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID, type TeamViewer } from './team-scope.js'
 
 /** A website agent enters ordinary conversations only after its administrator opts in. */
 export const conversableSiteAgentFilter = () => ({ isNot: { conversationEnabled: false } })
@@ -69,8 +69,8 @@ export const buildAgentVisibilityWhere = (
 })
 
 /** The selected team as an agent filter, or nothing for a viewer without one. */
-export const agentInSelectedTeamWhere = (teamId: string | null): Prisma.AgentWhereInput =>
-  agentInTeamWhere(teamId ?? NO_SELECTED_TEAM_ID)
+export const agentInSelectedTeamWhere = (teamId: string | null, viewer: TeamViewer): Prisma.AgentWhereInput =>
+  agentInTeamWhere(teamId ?? NO_SELECTED_TEAM_ID, viewer)
 
 /**
  * An agent a team works with: one of its own, or a system agent (the Personal
@@ -78,8 +78,8 @@ export const agentInSelectedTeamWhere = (teamId: string | null): Prisma.AgentWhe
  * For a list or a reference that may name either; an ordinary agent of another
  * team is never one.
  */
-export const agentWorkingInTeamWhere = (teamId: string): Prisma.AgentWhereInput => ({
-  OR: [{ systemManaged: true }, agentInTeamWhere(teamId)],
+export const agentWorkingInTeamWhere = (teamId: string, viewer: TeamViewer): Prisma.AgentWhereInput => ({
+  OR: [{ systemManaged: true }, agentInTeamWhere(teamId, viewer)],
 })
 
 /**
@@ -97,7 +97,7 @@ const buildAgentAudienceWhere = (
   siteAgentInstallation: conversableSiteAgentFilter(),
   deletedAt: null,
   AND: [
-    agentInSelectedTeamWhere(input.teamId),
+    agentInSelectedTeamWhere(input.teamId, person?.userId ?? null),
     {
       OR: [
         {
@@ -105,7 +105,7 @@ const buildAgentAudienceWhere = (
             some: {
               channel: {
                 organizationId: input.organizationId,
-                ...(input.teamId ? channelInTeamWhere(input.teamId) : {}),
+                ...(input.teamId ? channelInTeamWhere(input.teamId, person?.userId ?? null) : {}),
                 ...(person ? { OR: [
                   { visibility: 'public' },
                   { members: { some: { userId: person.userId } } },

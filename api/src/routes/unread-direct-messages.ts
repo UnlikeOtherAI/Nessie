@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import { guestReachOf, selectedTeamIdOf } from '@nessie/db'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   ChannelsInboxMarkReadInputSchema,
   ChannelsInboxUnreadResponseSchema,
@@ -30,12 +30,7 @@ const MarkMessagesReadBodySchema = z.strictObject({
 })
 
 export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  // A project guest's unread rooms are those of their projects (`UnreadMessageViewer.reach`).
-  const guestReachArm = (tenant: object) => {
-    const reach = guestReachOf(tenant)
-    return reach ? { reach } : {}
-  }
-  app.get('/api/v1/messaging/channels/unread', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/messaging/channels/unread', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!deps.requireUserActor(actorContext, reply)) return reply
@@ -46,14 +41,13 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
       organizationId: actorContext.tenant.organizationId,
       sourceActor: actorContext,
       teamId: selectedTeamIdOf(actorContext.tenant),
-      ...guestReachArm(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     }, query.channelId)
     return createApiResponse(UnreadMessagesResponseSchema.parse({ items }))
   })
 
-  app.post('/api/v1/messaging/channels/unread/read', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/messaging/channels/unread/read', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
     const scope = parseInput(MarkMessagesReadBodySchema, request.body ?? {}, reply)
@@ -63,7 +57,6 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
       organizationId: actorContext.tenant.organizationId,
       sourceActor: actorContext,
       teamId: selectedTeamIdOf(actorContext.tenant),
-      ...guestReachArm(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     }, scope)

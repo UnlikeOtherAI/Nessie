@@ -89,7 +89,7 @@ export const canAccessMessageAttachment = async (
         channel: {
           organizationId: input.organizationId,
           deletedAt: null,
-          ...channelInTeamWhere(input.teamId),
+          ...channelInTeamWhere(input.teamId, input.userId),
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },

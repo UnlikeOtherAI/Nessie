@@ -42,7 +42,7 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
   })
 
   // Manual override for the signed-in user (`null` reverts to auto-detection).
-  app.put('/api/v1/identity/presence/me', { config: { guest: true } }, async (request, reply) => {
+  app.put('/api/v1/identity/presence/me', async (request, reply) => {
     const actor = actorFromRequest(request, reply)
     if (!actor) return reply
 
@@ -55,7 +55,7 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
   })
 
   // Liveness + activity heartbeat from the signed-in client.
-  app.post('/api/v1/identity/presence/heartbeat', { config: { presenceOnly: true, guest: true } }, async (request, reply) => {
+  app.post('/api/v1/identity/presence/heartbeat', { config: { presenceOnly: true } }, async (request, reply) => {
     const actor = actorFromRequest(request, reply)
     if (!actor) return reply
 
@@ -68,7 +68,7 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
   // A short-lived per-session page signal for push suppression. The payload is
   // structured (channel or ops page), never a caller-controlled URL.
-  app.post('/api/v1/identity/push-surfaces/heartbeat', { config: { presenceOnly: true, guest: true } }, async (request, reply) => {
+  app.post('/api/v1/identity/push-surfaces/heartbeat', { config: { presenceOnly: true } }, async (request, reply) => {
     const actor = actorFromRequest(request, reply)
     if (!actor) return reply
 

@@ -13,7 +13,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 /**
  * A project guest's rooms against a real database
- * (docs/plans/2026-12-17-project-guests): the ordinary rooms of their projects
+ * (docs/standards/project-guests.md): the ordinary rooms of their projects
  * that are public or theirs, never another project's public room, a protected
  * room they are not in, or a direct message filed in their project.
  */

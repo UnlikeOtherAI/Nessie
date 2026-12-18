@@ -1,4 +1,4 @@
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import {
   getAgentSkillPolicy, listPlatformSkills, saveAgentSkillPolicy,
 } from '@nessie/knowledge'
@@ -40,7 +40,7 @@ const channelsOf = async (context: McpToolContext, actor: AuthorizedActionContex
   const admin = isAdminActor(actor)
   const rooms = await context.prisma.channel.findMany({
     where: {
-      organizationId: actor.tenant.organizationId, deletedAt: null, AND: [channelInTeamWhere(teamId)],
+      organizationId: actor.tenant.organizationId, deletedAt: null, AND: [channelInTeamWhere(teamId, teamViewerOf(actor))],
       ...(admin
         ? { OR: [{ id: { in: agent.channelIds } },
           { type: 'standard', dmKey: null, systemChannelType: null, dashboardId: null }] }

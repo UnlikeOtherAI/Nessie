@@ -102,11 +102,11 @@ const writerView = {
 
 export const agentBuildTicketProjectWhere = (agentId: string, teamId: string): Prisma.ProjectWhereInput => ({
   ...agentBoundProjectWhere(agentId, teamId), visibility: 'public', archivedAt: null,
-  AND: [teamContentProjectWhere(teamId)],
+  AND: [teamContentProjectWhere(teamId, null)],
 })
 
 const ticketWhere = (actor: AuthorizedActionContext, teamId: string): Prisma.TaskWhereInput => ({
-  organizationId: actor.tenant.organizationId, archivedAt: null, ...taskInTeamWhere(teamId),
+  organizationId: actor.tenant.organizationId, archivedAt: null, ...taskInTeamWhere(teamId, teamViewerOf(actor)),
   ...(actor.actor.actorType === 'agent'
     ? { runId: null, project: agentBuildTicketProjectWhere(actor.actor.actorId, teamId) } : {}),
 })

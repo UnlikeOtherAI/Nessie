@@ -66,7 +66,7 @@ export const resolveTableViewerForUser = async (
       answer = (async () => {
         const project = await prisma.project.findFirst({
           where: { id: projectId, organizationId: input.organizationId, deletedAt: null,
-            AND: [projectInTeamWhere(input.teamId)] },
+            AND: [projectInTeamWhere(input.teamId, input.userId)] },
           select: { visibility: true },
         })
         if (!project) return false

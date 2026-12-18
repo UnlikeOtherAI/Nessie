@@ -1,38 +1,26 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { ensureUoaPrincipalReference } from '@nessie/runtime'
-import { isUoaGuestRole } from '@nessie/schemas'
 
 import { lockExternalOrganization } from './external-organization.js'
-import type { ExternalAuthTeam } from './identity-display.js'
 import { lockExternalTeam } from './team-target.js'
 import { UoaSubjectConflictError } from './team-principal.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS, lockUserSessions } from './user-session-lock.js'
 
-/** Where a project guest's sign-in lands: their principal and the team they are a guest of. */
+/** Where a guest's sign-in lands: their principal and the team they are a guest of. */
 export type GuestTeamContext = {
   userId: string
   organizationId: string
   projectId: string
   teamId: string
-  orgRole: 'guest'
-  standing: 'guest'
+  /** Inside the team they work as an ordinary member (docs/standards/project-guests.md). */
+  orgRole: 'member'
 }
 
 /**
- * True when the verified token names this person a guest of the exact team
- * they are entering (docs/plans/2026-12-17-project-guests). Only the role in
- * that team counts: someone who is a member of another team is still a guest
- * here.
- */
-export const isUoaGuestTeamClaim = (team: ExternalAuthTeam | undefined, externalTeamId: string | undefined): boolean =>
-  Boolean(externalTeamId) && Object.hasOwn(team?.teamRoles ?? {}, externalTeamId!)
-  && isUoaGuestRole(team!.teamRoles[externalTeamId!])
-
-/**
- * A guest's sign-in. Unlike a member's it creates nothing in the team: the
- * organisation and team must already exist in Nessie, no room is joined, no
- * policy or agent is set up and no automatic membership is queued. Only the
- * person's stable UOA subject reference is made, as for anyone signing in.
+ * Where a guest lands. Unlike a member's first entry it creates nothing for
+ * the team: the organisation and team must already exist in Nessie, no team
+ * room is joined and no automatic membership is queued. Only the person's
+ * stable UOA subject reference is made, as for anyone signing in.
  * Their projects are set up when the session is issued (`ensureGuestSetup`).
  *
  * A recovery (team-switch reauthorization) passes the exact user it proved and
@@ -73,5 +61,5 @@ export const resolveGuestTeamContext = async (
     userId = (await ensureUoaPrincipalReference(tx, input.uoaSub)).id
   }
   if (input.recoveryLinkClaim) await input.recoveryLinkClaim(tx, organizationId)
-  return { userId, organizationId, projectId: team.projectId, teamId: team.id, orgRole: 'guest', standing: 'guest' }
+  return { userId, organizationId, projectId: team.projectId, teamId: team.id, orgRole: 'member' }
 }, AUTH_LOCK_TRANSACTION_OPTIONS)

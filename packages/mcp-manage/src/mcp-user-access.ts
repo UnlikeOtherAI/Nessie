@@ -81,12 +81,12 @@ export const resolveMcpUserAccess = async (
     }),
     prisma.channelMember.findMany({
       where: { userId, channel: { organizationId,
-        ...channelInTeamWhere(selectedTeamId || '') } },
+        ...channelInTeamWhere(selectedTeamId || '', userId) } },
       select: { channelId: true },
     }),
     prisma.projectMember.findMany({
       where: { userId, project: { organizationId,
-        deletedAt: null, ...projectInTeamWhere(selectedTeamId || '') } },
+        deletedAt: null, ...projectInTeamWhere(selectedTeamId || '', userId) } },
       select: { projectId: true },
     }),
   ])
@@ -101,10 +101,10 @@ export const resolveMcpUserAccess = async (
         where: { id: selectedTeamId, project: { organizationId } }, select: { id: true },
       }),
       prisma.project.findMany({
-        where: { organizationId, ...projectInTeamWhere(selectedTeamId) }, select: { id: true },
+        where: { organizationId, ...projectInTeamWhere(selectedTeamId, userId) }, select: { id: true },
       }),
       prisma.channel.findMany({
-        where: { organizationId, ...channelInTeamWhere(selectedTeamId) }, select: { id: true },
+        where: { organizationId, ...channelInTeamWhere(selectedTeamId, userId) }, select: { id: true },
       }),
     ])
     return { role, ...custom, selectedTeamId, organizationAuthorized: true, managesSelectedTeam: true,

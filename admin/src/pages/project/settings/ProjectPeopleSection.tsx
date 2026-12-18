@@ -46,7 +46,7 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
   const addMember = useAddProjectMember()
   const removeMember = useRemoveProjectMember()
   const [search, setSearch] = useState('')
-  // Someone from outside, to this project only (docs/plans/2026-12-17-project-guests):
+  // Someone from outside, to this project only (docs/standards/project-guests.md):
   // the doorway where the question comes up. Team owners and admins invite guests.
   const canInviteGuest = useIsOrganizationAdmin() && me?.context.teamInterface !== 'family'
   const [guestOpen, setGuestOpen] = useState(false)

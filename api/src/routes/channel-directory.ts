@@ -9,7 +9,6 @@ import {
 } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/team-admin'
 import { channelInTeamWhere } from '@nessie/db'
-import { guestReachArm } from '../lib/viewer-scope.js'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
@@ -39,13 +38,12 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
   const { prisma, requireActorContext, requireUserActor } = deps
 
   const CHANNEL_NOT_FOUND = 'Channel not found'
-  // A project guest reads a room of their projects only (`ChannelDirectoryViewer.reach`).
 
   app.get('/api/v1/messaging/channels/locked', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const rooms = await prisma.channel.findMany({ where: {
-      organizationId: actor.tenant.organizationId, AND: [channelInTeamWhere(selectedTeamIdOf(actor.tenant))],
+      organizationId: actor.tenant.organizationId, AND: [channelInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor))],
       dashboardId: null, systemChannelType: null, type: 'standard', visibility: 'protected',
       deletedAt: null, archivedAt: null, project: { archivedAt: null },
       members: { none: { userId: actor.actor.actorId } },
@@ -82,7 +80,7 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
     return createApiResponse(ChannelDirectoryEntrySchema.array().parse(entries))
   })
 
-  app.get('/api/v1/messaging/channels/:channelId', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/messaging/channels/:channelId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -97,7 +95,6 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
-        ...guestReachArm(actorContext),
         userId: actorContext.actor.actorId,
       },
       channelId,
@@ -118,7 +115,7 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
    * widened for them (`api/src/services/users.ts` explains what the full list
    * discloses); the room answers for itself instead.
    */
-  app.get('/api/v1/messaging/channels/:channelId/members', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/messaging/channels/:channelId/members', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -133,7 +130,6 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
-        ...guestReachArm(actorContext),
         userId: actorContext.actor.actorId,
       },
       channelId,

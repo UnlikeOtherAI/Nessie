@@ -20,7 +20,7 @@ export async function wakeStandaloneVerification(prisma: PrismaClient, tx: Prism
     deletedAt: null,
     archivedAt: null,
     systemChannelType: null,
-    AND: [channelInTeamWhere(teamId)],
+    AND: [channelInTeamWhere(teamId, null)],
     agentBindings: { some: { agentId, principalUserId: null } },
   }
   const original = task?.run?.threadId && await tx.thread.findFirst({

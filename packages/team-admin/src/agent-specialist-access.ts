@@ -39,7 +39,7 @@ export const resolveSpecialistViewer = async (
   const where: Prisma.AgentWhereInput = {
     organizationId: actor.organizationId, deletedAt: null, systemManaged: false, parentAgentId: null,
     AND: isAdminRole(role)
-      ? [agentInSelectedTeamWhere(teamId), buildAgentVisibilityWhere(scope)]
+      ? [agentInSelectedTeamWhere(teamId, actor.userId), buildAgentVisibilityWhere(scope)]
       : [buildVisibleAgentWhere(scope)],
   }
   return {

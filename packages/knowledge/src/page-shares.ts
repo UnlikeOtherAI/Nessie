@@ -1,7 +1,7 @@
 import { readableKnowledgePageVersionsWhere } from './version-disclosure-where.js'
 import { readableSpaceIdsSqlForViewer } from './native-search-access.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID, type TeamScope } from '@nessie/db'
+import { knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
 
 import { pageSharedWithUser, type KnowledgePageShareAccessLevel, type SpaceViewer } from './access.js'
 import {
@@ -291,8 +291,8 @@ export const listSharesForGrantee = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
-    /** The selected team, or a guest's projects; a share on a page outside it is not listed. */
-    teamId: TeamScope | null
+    /** The selected team; a share on another team's page is not listed. */
+    teamId: string | null
     userId: string
     cursor: { createdAt: Date; id: string } | null
     take: number
@@ -307,7 +307,7 @@ export const listSharesForGrantee = async (
         status: { not: 'archived' },
         space: {
           deletedAt: null,
-          ...knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID),
+          ...knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID, input.userId),
         },
       },
       ...(input.cursor

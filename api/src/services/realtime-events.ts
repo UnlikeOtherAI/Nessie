@@ -93,7 +93,7 @@ export const resolveUserChannelRealtimeScopes = async (
       userId: input.userId,
       channel: {
         organizationId: input.organizationId,
-        ...channelInTeamWhere(input.teamId),
+        ...channelInTeamWhere(input.teamId, input.userId),
       },
     },
     orderBy: { channelId: 'asc' },
@@ -118,7 +118,7 @@ export const resolveUserChannelRealtimeScopes = async (
       userId: input.userId,
       rootMessage: {
         thread: {
-          channel: { organizationId: input.organizationId, visibility: 'public', ...channelInTeamWhere(input.teamId) },
+          channel: { organizationId: input.organizationId, visibility: 'public', ...channelInTeamWhere(input.teamId, input.userId) },
         },
       },
     },

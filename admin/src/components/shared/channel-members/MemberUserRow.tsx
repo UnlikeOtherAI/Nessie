@@ -13,7 +13,7 @@ export type MemberUser = Pick<
   UserRecord,
   'id' | 'displayName' | 'email' | 'avatarAttachmentId' | 'avatarUrl'
 > & {
-  /** A guest from outside the team (docs/plans/2026-12-17-project-guests), so colleagues know who reads. */
+  /** A guest from outside the team (docs/standards/project-guests.md), so colleagues know who reads. */
   guest?: boolean
 }
 

@@ -98,7 +98,7 @@ export const switchActorContext = async (
       )
     }
     const admittedRole = await assertUoaSessionAdmission(prisma, {
-      organizationId, teamId, providerType: 'uoa', uoaIdentity: currentClaims.uoaIdentity,
+      organizationId, teamId, userId, providerType: 'uoa', uoaIdentity: currentClaims.uoaIdentity,
     }, input.authorizeUoaRequest)
     if (!admittedRole || await resolveProjectAccess(prisma, {
       organizationId, teamId, userId,

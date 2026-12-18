@@ -26,7 +26,7 @@ export const requireVoiceThreadReadAccess = async (
   const teamId = selectedTeamIdOf(actor.tenant)
   const channel = await prisma.channel.findFirst({ where: { id: session.channelId,
     organizationId: session.organizationId, teamId,
-    ...channelInTeamWhere(teamId), archivedAt: null, deletedAt: null },
+    ...channelInTeamWhere(teamId, teamViewerOf(actor)), archivedAt: null, deletedAt: null },
   select: { id: true, organizationId: true, teamId: true, type: true, adminOnlyPosting: true,
     systemChannelType: true, team: { select: { externalTeamId: true } },
     organization: { select: { externalOrgId: true } } } })

@@ -1,22 +1,25 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { agentInTeamWhere, listVisibleAgentIdsForUser, teamContentProjectWhere, type GuestReach } from '@nessie/db'
+import {
+  agentInTeamWhere, listVisibleAgentIdsForUser, notGuestWhere, teamContentProjectWhere, type TeamViewer,
+} from '@nessie/db'
 import type { LiveEntitlements } from '@nessie/runtime'
 import type { SpaceViewer, SpaceViewerPrincipal, SpaceViewerTeam } from './access.js'
 
-/** The selected team's projects and agents, for the viewer's own checks. */
+/** The selected team's projects and agents, as far as this person reaches, for the viewer's own checks. */
 const loadViewerTeam = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   organizationId: string,
   teamId: string | null,
+  viewer: TeamViewer,
 ): Promise<SpaceViewerTeam | null> => {
   if (!teamId) return null
   const [projects, agents] = await Promise.all([
     prisma.project.findMany({
-      where: { organizationId, ...teamContentProjectWhere(teamId) },
+      where: { organizationId, ...teamContentProjectWhere(teamId, viewer) },
       select: { id: true, archivedAt: true },
     }),
     prisma.agent.findMany({
-      where: { organizationId, ...agentInTeamWhere(teamId) },
+      where: { organizationId, ...agentInTeamWhere(teamId, viewer) },
       select: { id: true },
     }),
   ])
@@ -65,10 +68,11 @@ const loadUserViewer = async (
   const uoa = liveEntitlements.kind === 'uoa'
   // A project that mirrors a UnlikeOtherAI team has that team's members as its
   // members, and no local rows for them (projects.ts refuses to write any).
-  // Live membership of the team is membership of its project.
+  // Live membership of the team is membership of its project; a guest of the
+  // team is in only the projects they were invited to.
   const mirroredTeamIds = uoa ? liveEntitlements.teamIds.filter((id) => id === teamId) : []
   const [team, memberships, mirrored, visibleAgentIds, localMembership] = await Promise.all([
-    loadViewerTeam(prisma, organizationId, teamId),
+    loadViewerTeam(prisma, organizationId, teamId, userId),
     prisma.projectMember.findMany({
       select: { projectId: true },
       where: { userId, project: { organizationId } },
@@ -77,7 +81,8 @@ const loadUserViewer = async (
       ? Promise.resolve([])
       : prisma.team.findMany({
           select: { projectId: true },
-          where: { id: { in: mirroredTeamIds }, externalTeamId: { not: null }, project: { organizationId } },
+          where: { id: { in: mirroredTeamIds }, externalTeamId: { not: null }, project: { organizationId },
+            ...notGuestWhere(userId) },
         }),
     listVisibleAgentIdsForUser(prisma, {
       organizationId,
@@ -113,6 +118,8 @@ const loadAgentViewer = async (
   agentId: string,
   teamId: string | null,
   baseEntitled: boolean,
+  /** Who the agent works for: it reads no further than they do. */
+  delegatedUserId: TeamViewer,
 ): Promise<SpaceViewer> => {
   // One tenant-scoped agent read carries the parent, binding reach, and
   // explicit grants together. Besides avoiding another round trip, this makes
@@ -126,7 +133,7 @@ const loadAgentViewer = async (
         where: {
           channel: {
             organizationId,
-            ...(teamId ? { project: { is: teamContentProjectWhere(teamId) } } : { id: { in: [] } }),
+            ...(teamId ? { project: { is: teamContentProjectWhere(teamId, null) } } : { id: { in: [] } }),
           },
         },
         select: {
@@ -139,7 +146,7 @@ const loadAgentViewer = async (
         select: { spaceId: true },
       },
     },
-  }), loadViewerTeam(prisma, organizationId, teamId)])
+  }), loadViewerTeam(prisma, organizationId, teamId, delegatedUserId)])
   if (!agent) throw new Error('Agent viewer not found in organization')
 
   const channelIds = new Set<string>()
@@ -168,41 +175,6 @@ const loadAgentViewer = async (
       projectIds,
       memberSpaceIds: new Set(agent.knowledgeSpaceMemberships.map((m) => m.spaceId)),
     },
-  }
-}
-
-/**
- * A project guest's viewer (docs/plans/2026-12-17-project-guests). Their
- * request's admission has asked UnlikeOtherAI about them, and their team is
- * only the projects shared with them: the ordinary space rules decide inside
- * those, and nothing outside them, an agent's documents included, is in it.
- */
-export const loadGuestSpaceViewer = async (
-  prisma: PrismaClient | Prisma.TransactionClient,
-  organizationId: string,
-  userId: string,
-  reach: GuestReach,
-): Promise<SpaceViewer> => {
-  const projects = await prisma.project.findMany({
-    where: { organizationId, ...teamContentProjectWhere(reach) },
-    select: { id: true, archivedAt: true },
-  })
-  const projectIds = new Set(projects.map((project) => project.id))
-  return {
-    team: {
-      teamId: reach.teamId,
-      reach,
-      projectIds,
-      archivedProjectIds: new Set(projects.filter((project) => project.archivedAt).map((project) => project.id)),
-      agentIds: new Set(),
-    },
-    baseEntitled: true,
-    bypass: false,
-    organizationRole: null,
-    uoaMembershipVerified: false,
-    userId,
-    projectIds: new Set(projectIds),
-    visibleAgentIds: new Set(),
   }
 }
 
@@ -246,6 +218,6 @@ export const loadSpaceViewer = async (
   const baseEntitled = delegatedUserId
     ? entitlementMatches(options.liveEntitlements, organizationId, delegatedUserId)
     : true
-  return loadAgentViewer(prisma, organizationId, principal.actorId, options.teamId, baseEntitled)
-
+  return loadAgentViewer(prisma, organizationId, principal.actorId, options.teamId, baseEntitled,
+    delegatedUserId ?? null)
 }

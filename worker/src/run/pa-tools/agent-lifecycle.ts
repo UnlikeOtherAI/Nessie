@@ -72,7 +72,7 @@ export const runAgentTriggerListTool = async (
     ...holder, mailboxRules: { AND: [conversationVisibility, mailboxRules] },
   })
   const scoped = face === 'project_operator' ? new Set((await context.prisma.agentTrigger.findMany({
-    where: { agentId, targetChannel: { AND: [channelInTeamWhere(member.teamId),
+    where: { agentId, targetChannel: { AND: [channelInTeamWhere(member.teamId, member.userId),
       ...(operatorProjectId ? [{ projectId: operatorProjectId }] : [])] } }, select: { id: true },
   })).map((trigger) => trigger.id)) : null
   const triggers = scoped ? records.filter((trigger) => scoped.has(trigger.id)) : records

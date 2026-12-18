@@ -18,7 +18,7 @@ export const coreDraftApprovals = async (
   const viewer = admitted.viewer
   if (!viewer?.disclosureViewer) return []
   const mappings = await prisma.agentCoreDocument.findMany({
-    where: { agent: { organizationId, ...agentInTeamWhere(selectedTeamIdOf(actor.tenant)),
+    where: { agent: { organizationId, ...agentInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)),
       deletedAt: null, systemManaged: false, siteAgentInstallation: conversableSiteAgentFilter() },
     page: { deletedAt: null, status: { not: 'archived' },
       ...(versionId ? { versions: { some: { id: versionId } } } : {}) } },

@@ -89,7 +89,7 @@ export const resolveAgentMailboxAuthority = async (
   if (!reader || !input.teamId) return denied
   const agent = await prisma.agent.findFirst({
     where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null,
-      AND: [agentWorkingInTeamWhere(input.teamId)] },
+      AND: [agentWorkingInTeamWhere(input.teamId, input.userId)] },
     select: MAILBOX_AGENT_SELECT,
   })
   if (!agent || agent.parentAgentId) return denied
@@ -136,7 +136,7 @@ export const listReadableAgentMailboxIds = async (
     where: {
       organizationId: input.organizationId, teamId: input.teamId, retiredAt: null, deletedAt: null,
       agent: { organizationId: input.organizationId, deletedAt: null, parentAgentId: null,
-        AND: [agentWorkingInTeamWhere(input.teamId)] },
+        AND: [agentWorkingInTeamWhere(input.teamId, input.userId)] },
     },
     select: { id: true, principalUserId: true, agent: { select: MAILBOX_AGENT_SELECT } },
     orderBy: { id: 'asc' },

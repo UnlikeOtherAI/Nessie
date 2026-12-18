@@ -157,7 +157,7 @@ export const createRealtimeDeliveryEntitlements = (
       id: input.callId,
       ...(userId === inviteeId ? {} : { startedById: userId }),
       invites: { some: { userId: inviteeId } },
-      channel: { ...channelInTeamWhere(teamId), organizationId, deletedAt: null, members: { some: { userId } } },
+      channel: { ...channelInTeamWhere(teamId, userId), organizationId, deletedAt: null, members: { some: { userId } } },
     } }) === 1
   },
   canAccessApprovalEvent: async (input) => {

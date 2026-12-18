@@ -76,7 +76,7 @@ export async function readProjectSetup(ctx: Context, input: Selection, mode: 'pr
   if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId
     || (actor.actionContext.effectiveUserId && actor.actionContext.effectiveUserId !== userId)
     || !await canActorEditProjectBoards(db, actor, projectId)
-    || !await db.project.count({ where: { id: projectId, organizationId, ...projectInTeamWhere(teamId),
+    || !await db.project.count({ where: { id: projectId, organizationId, ...projectInTeamWhere(teamId, userId),
       channelRoot: false, deletedAt: null, archivedAt: null } })) return null
   if (!actor.actionContext.uoaIdentity && !await db.teamMember.count({ where: { userId, teamId } })) return null
   const agent = await findEntitledAgent(db, agentId, { organizationId, teamId, userId, sourceActor: actor,

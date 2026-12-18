@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   channelInTeamWhere,
+  isTeamGuest,
   knowledgeSpaceInTeamWhere,
   projectInTeamWhere,
 } from '@nessie/db'
@@ -11,14 +12,14 @@ import {
 } from '@nessie/team-admin'
 
 /**
- * Projects of a team a guest may be given (docs/plans/2026-12-17-project-guests):
+ * Projects of a team a guest may be given (docs/standards/project-guests.md):
  * live, not archived, and not the hidden project that holds the team's own rooms.
  */
 export const guestEligibleProjectWhere = (teamId: string): Prisma.ProjectWhereInput => ({
   deletedAt: null,
   archivedAt: null,
   channelRoot: false,
-  AND: [projectInTeamWhere(teamId)],
+  AND: [projectInTeamWhere(teamId, null)],
 })
 
 /**
@@ -60,12 +61,13 @@ const isCurrentSetup = async (
  * Makes a guest's memberships in the team match the UOA standing they now
  * hold, once per standing. A new standing (a first acceptance, or an
  * invitation back after removal) starts from the chosen projects only: every
- * project, room and document space membership the person held in the team is
- * removed first, so nothing from an earlier membership comes back. Ordinary
- * members never come here.
+ * project, room and document space membership the person held in the team, and
+ * every section somebody opened or closed for them, is removed first, so
+ * nothing from an earlier membership comes back. Their direct messages with
+ * people stay; those with the team's agents do not. Members never come here.
  *
  * It grants nothing by itself: admission needs UOA's live guest standing to
- * match the one recorded here (`admitGuest`).
+ * match the one recorded here.
  */
 export const ensureGuestSetup = async (
   prisma: PrismaClient,
@@ -94,9 +96,13 @@ export const ensureGuestSetup = async (
       : []
     // Used once: a later standing (invited again) brings its own reference.
     if (invitation && reference) await tx.projectGuestInvitation.delete({ where: { reference } })
-    const removed = await tx.projectMember.deleteMany({ where: { userId, project: projectInTeamWhere(teamId) } })
-    await tx.channelMember.deleteMany({ where: { userId, channel: channelInTeamWhere(teamId) } })
-    await tx.knowledgeSpaceMember.deleteMany({ where: { userId, space: knowledgeSpaceInTeamWhere(teamId) } })
+    const removed = await tx.projectMember.deleteMany({ where: { userId, project: projectInTeamWhere(teamId, null) } })
+    await tx.channelMember.deleteMany({ where: { userId, channel: {
+      AND: [channelInTeamWhere(teamId, null)],
+      OR: [{ type: { not: 'dm' } }, { agentBindings: { some: { agent: { teamId: { not: null } } } } }],
+    } } })
+    await tx.knowledgeSpaceMember.deleteMany({ where: { userId, space: knowledgeSpaceInTeamWhere(teamId, null) } })
+    await tx.teamSectionRule.deleteMany({ where: { teamId, subject: userId } })
     if (removed.count > 0) {
       // Out of a project, they may no longer edit its boards: machine access they gave its triggers ends.
       await endStandingPoliciesForAuthorInTransaction(tx, { organizationId: input.organizationId, userId })
@@ -129,4 +135,17 @@ export const readGuestProjectIds = async (
     orderBy: { createdAt: 'asc' },
   })
   return rows.map((row) => row.projectId)
+}
+
+/**
+ * The project a new session opens: the one asked for when it is one of a
+ * guest's, else the first shared with them. Anybody else opens what was asked.
+ */
+export const guestSessionProject = async (
+  prisma: PrismaClient,
+  session: { projectId: string; teamId: string; userId: string },
+): Promise<string> => {
+  if (!await isTeamGuest(prisma, session)) return session.projectId
+  const projectIds = await readGuestProjectIds(prisma, session)
+  return projectIds.includes(session.projectId) ? session.projectId : projectIds[0] ?? session.projectId
 }

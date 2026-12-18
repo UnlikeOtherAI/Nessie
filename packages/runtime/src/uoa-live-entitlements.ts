@@ -1,10 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
-import { isFullUoaRole, splitUoaTeamsByRole, type UoaSessionIdentity } from '@nessie/schemas'
+import { isFullUoaRole, isUoaGuestRole, splitUoaTeamsByRole, UOA_GUEST_ROLE, type UoaSessionIdentity } from '@nessie/schemas'
 
 import {
   loadUoaDelegatedIdentitySettings,
   type UoaDelegatedIdentitySettings,
 } from './uoa-delegated-identity.js'
+import { readUoaGuestStanding } from './uoa-guest-standing.js'
 import { readUoaOrgMe, type UoaOrgMeRequestScope } from './uoa-org-me.js'
 import {
   isUoaAuthorizationUnavailableRejection,
@@ -148,6 +149,33 @@ const localTeamIds = async (
 }
 
 /**
+ * The teams UOA calls this person a guest of whose memberships Nessie set up
+ * for that same standing (`ensureGuestSetup`). Inside one of them a guest is
+ * an ordinary member of fewer projects (docs/standards/project-guests.md); a
+ * standing nobody set up yet, or one whose access was ended here, admits nobody.
+ */
+const setUpGuestTeams = async (
+  prisma: UoaLiveEntitlementsPrisma,
+  input: Pick<ResolveLiveEntitlementsInput, 'organizationId' | 'userId'>,
+  externalOrgId: string,
+  externalTeamIds: readonly string[],
+  payload: unknown,
+): Promise<Array<{ id: string; externalTeamId: string }>> => {
+  const teams = await Promise.all(externalTeamIds.map(async (externalTeamId) => {
+    const guest = readUoaGuestStanding(payload, externalOrgId, externalTeamId)
+    const team = guest && await prisma.team.findFirst({
+      where: {
+        externalOrgId, externalTeamId, project: { organizationId: input.organizationId }, systemManaged: false,
+        guestSetups: { some: { userId: input.userId, standingId: guest.standing.standingId } },
+      },
+      select: { id: true },
+    })
+    return team ? [{ id: team.id, externalTeamId }] : []
+  }))
+  return teams.flat()
+}
+
+/**
  * Reads one live UOA membership response and translates it to existing Nessie
  * team ids. It intentionally neither writes nor caches UOA roster data; only a
  * read already in flight for the same identity is shared (`readUoaOrgMe`).
@@ -217,26 +245,36 @@ const resolveLiveEntitlementsInternal = async (
     const teamRoles = Object.fromEntries(Object.entries(rawTeamRoles ?? {}).flatMap(
       ([teamId, role]) => typeof role === 'string' ? [[teamId, role]] : [],
     ))
-    // Membership is the role in each exact team. A `guest` (or any role this
-    // deployment does not model) never counts, so a guest of one team who is
-    // a member of another enters only the teams they are a member of.
+    // Membership is the role in each exact team: a guest of one team who is a
+    // member of another has each team on its own terms. Any role this
+    // deployment does not model counts for nothing, and somebody who is only a
+    // guest of the organisation is a member of none of its teams.
+    const organizationMember = isFullUoaRole(organizationRole)
     if (
       resolvedOrgId !== organization.externalOrgId
-      || !isFullUoaRole(organizationRole)
+      || !organizationRole
+      || !(organizationMember || isUoaGuestRole(organizationRole))
       || !externalTeamIds
     ) return { kind: 'denied' }
-    const { memberTeamIds, memberTeamRoles } = splitUoaTeamsByRole(externalTeamIds, teamRoles)
+    const { memberTeamIds, memberTeamRoles, guestTeamIds } = splitUoaTeamsByRole(externalTeamIds, teamRoles)
+    const guestTeams = guestTeamIds.length
+      ? await setUpGuestTeams(prisma, input, organization.externalOrgId, guestTeamIds, payload) : []
+    if (!organizationMember && guestTeams.length === 0) return { kind: 'denied' }
     return {
       kind: 'uoa',
       organizationId: input.organizationId,
-      organizationRole,
-      teamRoles: memberTeamRoles,
-      teamIds: await localTeamIds(
-        prisma,
-        input.organizationId,
-        organization.externalOrgId,
-        memberTeamIds,
-      ),
+      // Somebody UOA only calls a guest works here as an ordinary member.
+      organizationRole: organizationMember ? organizationRole : 'member',
+      teamRoles: {
+        ...(organizationMember ? memberTeamRoles : {}),
+        ...Object.fromEntries(guestTeams.map(team => [team.externalTeamId, UOA_GUEST_ROLE])),
+      },
+      teamIds: [
+        ...(organizationMember ? await localTeamIds(
+          prisma, input.organizationId, organization.externalOrgId, memberTeamIds,
+        ) : []),
+        ...guestTeams.map(team => team.id),
+      ],
       userId: input.userId,
     }
   } catch (error) {

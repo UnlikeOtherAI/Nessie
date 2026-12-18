@@ -1,8 +1,8 @@
 import { ensureUoaPrincipalReference } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { isAdminRole, type TeamMemberRecord, type UoaSessionIdentity } from '@nessie/schemas'
-import { listActiveTeamMembers } from './team-people-search.js'
-import { UoaRosterIdentityError, withUoaRosterSubjectAssertion, type UoaRosterDeps } from './uoa-org-roster.js'
+import { listActiveTeamPeople } from './guest-roster.js'
+import { UoaRosterIdentityError, type UoaRosterDeps } from './uoa-org-roster.js'
 
 export type LiveTeamPerson = { userId: string }
 
@@ -12,7 +12,8 @@ type TeamPeopleInput = { organizationId: string; teamId: string; uoaIdentity?: U
  * The selected team's current roster, as the people who hold it: on an
  * unbound install the install's own rows, on a bound organisation every page
  * of the sign-in provider's answer, relayed with the given subject's
- * assertion. Null when the team is not this organisation's. Never a durable
+ * assertion, its guests included; a guest gets the people they work with
+ * (`teamPeoplePages`). Null when the team is not this organisation's. Never a durable
  * membership projection: each call reads it again.
  */
 const readLiveTeamRoster = async (
@@ -53,8 +54,8 @@ const readLiveTeamRoster = async (
     throw new UoaRosterIdentityError('The session does not match the selected team.')
   }
   const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId }
-  const subjectDeps = await withUoaRosterSubjectAssertion(rosterTeam, input.uoaIdentity, deps)
-  const people = await listActiveTeamMembers(rosterTeam, subjectDeps)
+  const people = await listActiveTeamPeople(prisma,
+    { teamId: input.teamId, team: rosterTeam, identity: input.uoaIdentity }, deps)
   const local = await prisma.user.findMany({
     where: { uoaSub: { in: people.map((person) => person.uoaSub) } },
     select: { id: true, uoaSub: true },

@@ -54,7 +54,7 @@ const agentWhere = (owner: FavoriteOwner): Prisma.AgentWhereInput => ({
   deletedAt: null,
   OR: [
     { systemManaged: false, AND: [
-      agentInTeamWhere(owner.teamId),
+      agentInTeamWhere(owner.teamId, owner.userId),
       buildAgentVisibilityWhere(owner),
       ...(owner.includeAllOrgChannels ? [] : [{
         bindings: { some: { channel: buildAccessibleChannelWhere(owner) } },

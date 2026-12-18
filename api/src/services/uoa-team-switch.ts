@@ -183,8 +183,7 @@ export const materializeUoaTeam = async (
   // organisation they just created, or an accepted invitation.
   // The organisation they land in must have its assistant and its Agent
   // Designer at once, not after their next sign-in. Best-effort, reported —
-  // see `attemptSystemAgentsBootstrap`. A project guest gets none of them.
-  if ('standing' in context) return
+  // see `attemptSystemAgentsBootstrap`.
   await attemptSystemAgentsBootstrap(
     prisma,
     { organizationId: context.organizationId, teamId: context.teamId, userId: input.userId },

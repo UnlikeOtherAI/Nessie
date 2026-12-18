@@ -1,11 +1,10 @@
 import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
-import { reachOf } from '@nessie/db'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { followReplyThread, unfollowReplyThread } from '@nessie/runtime'
 import { SetMessageThreadFollowBodySchema, ThreadMessageRecordSchema } from '../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { messageDisplayScopeOf } from '../lib/viewer-scope.js'
 import {
   mapMessageRecordWithAttachments,
   messageInclude,
@@ -20,7 +19,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
   registerReferenceListRoutes(app, deps)
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/v1/messaging/threads/:threadId/messages/:messageId', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/messaging/threads/:threadId/messages/:messageId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -32,7 +31,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      reachOf(actorContext.tenant),
+      selectedTeamIdOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
       actorContext,
@@ -72,8 +71,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
           channelId: thread.channel.id,
           organizationId: actorContext.tenant.organizationId,
           personDisplays: deps.personDisplays,
-          teamId: actorContext.tenant.teamId ?? null,
-          displayScope: messageDisplayScopeOf(actorContext),
+      teamId: actorContext.tenant.teamId ?? null,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         }),
@@ -82,8 +80,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
     })
   })
 
-  app.put('/api/v1/messaging/threads/:threadId/messages/:messageId/follow', { config: { guest: true } },
-    async (request, reply) => {
+  app.put('/api/v1/messaging/threads/:threadId/messages/:messageId/follow', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -100,7 +97,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      reachOf(actorContext.tenant),
+      selectedTeamIdOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
       actorContext,

@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { guestReachIncludesProject, isSelectedTeam, splitTeamScope, type TeamScope } from '@nessie/db'
+import { isSelectedTeam } from '@nessie/db'
 import type { ChannelRecord } from '@nessie/schemas'
 
 import { isAdminRole } from '@nessie/schemas'
@@ -252,24 +252,20 @@ export const createChannelForUser = async (
     /**
      * The caller's selected team. A channel placed in a project goes only into
      * a project of this team; `teamId` below is where in it, never a way out.
-     * A project guest passes their reach (`reachOf(tenant)`) and places a room
-     * in one of their projects only, never a standalone one.
      */
-    selectedTeamId: TeamScope
+    selectedTeamId: string
     teamId?: string
     userId: string
     visibility: 'public' | 'protected' | 'private'
   },
 ): Promise<ChannelRecord | null> => {
   const label = validateChannelLabel(input.label)
-  const { teamId: selectedTeamId, reach } = splitTeamScope(input.selectedTeamId)
-  if (reach && (input.scope === 'standalone' || !guestReachIncludesProject(reach, input.projectId))) return null
   // A team named in the request never replaces the selected one: another
   // team's id answers exactly as a missing team does.
-  if (input.scope !== 'standalone' && input.teamId !== (reach?.teamId ?? selectedTeamId)) return null
+  if (input.scope !== 'standalone' && input.teamId !== input.selectedTeamId) return null
   const teamProject = input.scope === 'standalone'
     ? await ensureStandaloneChannelTeam(prisma, {
-      organizationId: input.organizationId, teamId: selectedTeamId,
+      organizationId: input.organizationId, teamId: input.selectedTeamId,
     })
     : input.teamId
       ? await loadChannelTeamProject(prisma, {
@@ -299,17 +295,14 @@ export const createChannelForUser = async (
     if (project && !project.channelRoot && !(await canModifyProject(prisma, {
       isOrganizationAdmin,
       organizationId: input.organizationId,
-      teamId: selectedTeamId,
+      teamId: input.selectedTeamId,
       userId: input.userId,
-      ...(reach ? { reach } : {}),
     }, teamProject.projectId))) {
       throw new ChannelProjectAccessError(
         'You are not a member of that project, so a channel cannot be created in it.',
       )
     }
-    // A guest's standing in the team is their admission to it, asked of
-    // UnlikeOtherAI on this request; they are in no team roster to look up.
-    if (!reach && !(await canPlaceChannelInTeam(prisma, {
+    if (!(await canPlaceChannelInTeam(prisma, {
       isOrganizationAdmin,
       organizationId: input.organizationId,
       projectId: teamProject.projectId,

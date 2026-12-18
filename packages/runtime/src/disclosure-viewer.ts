@@ -1,13 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  agentBoundProjectWhere, channelInTeamWhere, guestReachOf, listCustomConnectorScopes, listVisibleAgentIdsForUser,
+  agentBoundProjectWhere, channelInTeamWhere, listCustomConnectorScopes, listVisibleAgentIdsForUser,
   memberCanUseTeamSection, projectInTeamWhere, teamContentProjectWhere, visibleKnowledgeSpaceWhere,
 } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
 import { projectContentReadLevel } from './project-read-policy.js'
 import { DEV_SECTION_SCOPE, type BasisScopeRow, type DisclosureViewer } from './disclosure-predicate.js'
-import { guestDisclosureScopes } from './guest-disclosure-scopes.js'
 import { resolveMailboxDisclosureScopes } from './mailbox-disclosure-scopes.js'
 import {
   resolveLiveEntitlements,
@@ -26,6 +25,7 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'channel'
   | 'channelMember'
   | 'disclosureGrant'
+  | 'guestSetup'
   | 'knowledgePageShare'
   | 'knowledgeSpace'
   | 'mcpServerInstance'
@@ -90,7 +90,7 @@ const agentScopes = async (
       projectId: true,
       teamId: true,
       bindings: teamId
-        ? { where: { channel: { ...channelInTeamWhere(teamId), deletedAt: null } }, select: { channelId: true } }
+        ? { where: { channel: { ...channelInTeamWhere(teamId, null), deletedAt: null } }, select: { channelId: true } }
         : { where: { channelId: { in: [] } }, select: { channelId: true } },
     },
   })
@@ -154,7 +154,7 @@ const userScopes = async (
       prisma.channelMember.findMany({
         where: {
           userId,
-          channel: { organizationId, ...channelInTeamWhere(teamId), deletedAt: null },
+          channel: { organizationId, ...channelInTeamWhere(teamId, userId), deletedAt: null },
         },
         select: { channelId: true },
       }),
@@ -169,7 +169,7 @@ const userScopes = async (
         : prisma.projectMember.findMany({
           where: {
             userId,
-            project: { organizationId, deletedAt: null, ...projectInTeamWhere(teamId) },
+            project: { organizationId, deletedAt: null, ...projectInTeamWhere(teamId, userId) },
           },
           select: { projectId: true },
         }),
@@ -206,7 +206,7 @@ const userScopes = async (
     const role = uoa ? entitlements.organizationRole : localMember?.role
     const candidates = await prisma.project.findMany({
       where: { id: { in: requiredProjectIds }, organizationId, deletedAt: null,
-        AND: [projectInTeamWhere(teamId)] },
+        AND: [projectInTeamWhere(teamId, userId)] },
       select: { id: true, visibility: true,
         members: { where: { userId }, select: { id: true }, take: 1 } },
     })
@@ -223,7 +223,7 @@ const userScopes = async (
     where: { id: { in: shareIds }, organizationId, granteeUserId: userId,
       page: { organizationId, kind: 'document', status: { not: 'archived' }, deletedAt: null,
         space: { organizationId, visibility: 'private', deletedAt: null, ownerAgentId: null,
-          project: { organizationId, deletedAt: null, ...teamContentProjectWhere(teamId) } } } },
+          project: { organizationId, deletedAt: null, ...teamContentProjectWhere(teamId, null) } } } },
     select: { id: true, spaceId: true, grantedByUserId: true,
       page: { select: { projectId: true, space: { select: { id: true, userId: true, projectId: true } } } } },
   }) : []
@@ -263,7 +263,7 @@ const userScopes = async (
  * common scopes and cannot borrow either participant's personal permission.
  */
 export const withDevSectionAccess = async (
-  prisma: Pick<DisclosureAccessPrisma, 'teamSectionRule'>,
+  prisma: Pick<DisclosureAccessPrisma, 'teamSectionRule' | 'guestSetup'>,
   viewer: DisclosureViewer,
   requiredScopes: readonly BasisScopeRow[],
 ): Promise<DisclosureViewer> => {
@@ -294,11 +294,6 @@ export const resolveDisclosureViewer = async (
       ? agentScopes(prisma, organizationId, authority.agentId, authority.teamId)
       : { kind: 'autonomous' }
   }
-  const reader = authority.sourceActor
-  // A project guest's own request: their admission is the live check, their projects the reach.
-  const guest = reader?.actor.actorType === 'user' && reader.actor.actorId === userId
-    && reader.tenant.organizationId === organizationId ? guestReachOf(reader.tenant) : null
-  if (guest) return guestDisclosureScopes(prisma, organizationId, userId, guest)
   const carried = authority.sourceActor ? await consumeActorHumanAuthority(
     prisma as PrismaClient, authority.sourceActor) : null
   const carriedEntitlements = carried?.status === 'allowed' ? carried.entitlements : undefined
@@ -315,6 +310,7 @@ export const resolveDisclosureViewer = async (
       uoaIdentity: authority.uoaIdentity,
       userId,
     }))
+  const reader = authority.sourceActor
   const signedThreadRead = authority.signedThreadRead && reader?.actor.actorType === 'user'
     && reader.actor.actorId === userId && !reader.actionContext.agentCredentialId
     && reader.tenant.organizationId === organizationId && reader.tenant.teamId === authority.teamId

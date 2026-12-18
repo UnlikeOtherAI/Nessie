@@ -3,13 +3,11 @@ import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
 import { pendingRequestWhere } from './channel-access-requests.js'
 import type { PrismaClient } from '@prisma/client'
 import { canReadDashboardConversation } from '@nessie/dashboard'
-import { channelInTeamWhere, type GuestReach } from '@nessie/db'
+import { channelInTeamWhere } from '@nessie/db'
 import { buildLexicalTsQuery, normalizeSearchText, parseExactReferences } from '@nessie/retrieval'
 import { resolveCommsActivityRoomAccess } from '@nessie/runtime'
 import { searchAdmittedChannels } from './channel-search.js'
 import {
-  isFullUoaRole,
-  isUoaGuestRole,
   parseChannelId,
   parseUserId,
   type AuthorizedActionContext,
@@ -17,13 +15,15 @@ import {
   type ProjectDirectoryMember,
 } from '@nessie/schemas'
 import {
+  asTeamPerson,
   channelTeamInclude,
   ensureDefaultThread,
+  guestRosterSubjects,
   listTeamMembers,
   loadLastMessageAtByThread,
   loadUnreadCountsByThread,
-  withUoaRosterSubjectAssertion,
   TeamMembershipSnapshotError,
+  teamRosterDeps,
   isGroupDm,
   mapChannelRecord,
   UoaRosterIdentityError,
@@ -69,12 +69,6 @@ type ChannelDirectoryViewer = {
   organizationId: string
   /** The session's selected team; another team's room answers as missing. */
   teamId: string
-  /**
-   * A project guest's projects (docs/plans/2026-12-17-project-guests): only an
-   * ordinary room of theirs is found, public or one they are in, and never the
-   * limited view of a protected one.
-   */
-  reach?: GuestReach
   userId: string
   actorContext?: AuthorizedActionContext
 }
@@ -96,15 +90,6 @@ export const isDirectoryVisibleChannel = (
   && !isGroupDm(channel)
 
 const rosterInclude = {select:{userId:true},orderBy:{createdAt:'asc'}} as const
-
-/** A room a project guest opens: an ordinary one of their projects, public or theirs. */
-const isGuestOpenable = (
-  channel: Parameters<typeof isDirectoryVisibleChannel>[0] & {
-    dashboardId: string | null; visibility: string; members: readonly { userId: string }[]
-  },
-  userId: string,
-): boolean => isDirectoryVisibleChannel(channel) && !channel.dashboardId
-  && (channel.visibility === 'public' || channel.members.some(member => member.userId === userId))
 
 const requireBoundRosterAuthority = async (
   prisma: PrismaClient, viewer: ChannelDirectoryViewer,
@@ -141,23 +126,25 @@ const activeBoundRosterIds = async (
   const bySubject = new Map(users.map(user => [user.uoaSub!, user.id]))
   const subjects = [...bySubject.keys()].sort()
   const target = { externalOrgId, externalTeamId: team.externalTeamId }
-  const deps = await withUoaRosterSubjectAssertion(target, actor.actionContext.uoaIdentity,
+  const onlySubjects = await guestRosterSubjects(prisma,
+    { teamId: viewer.teamId, subject: actor.actionContext.uoaIdentity.subject })
+  const deps = await teamRosterDeps(target, actor.actionContext.uoaIdentity, onlySubjects,
     { ...viewer.uoaRosterTransport, assuranceResolver: resolver })
   const activeIds = new Set<string>()
   for (let index = 0; index < subjects.length; index += 100) {
     const selected = subjects.slice(index, index + 100)
-    // A project guest in the room is listed like anyone in it.
+    // A guest of the team who is in the room is listed like anyone in it.
     const page = await listTeamMembers(target, { subjectIds: selected, status: 'ACTIVE', limit: 100,
       includeGuests: true }, deps)
     if (page.meta.hasMore) throw new TeamMembershipSnapshotError('unavailable')
     const seen = new Set<string>()
-    for (const member of page.items) {
+    for (const member of page.items.map(asTeamPerson)) {
       if (!selected.includes(member.uoaSub) || seen.has(member.uoaSub)) {
         throw new TeamMembershipSnapshotError('unavailable')
       }
       seen.add(member.uoaSub)
       if (member.status !== 'ACTIVE' || member.orgRole === null) continue
-      if (!isFullUoaRole(member.orgRole) && !isUoaGuestRole(member.orgRole)) {
+      if (!member.orgRole || !['owner', 'admin', 'member'].includes(member.orgRole)) {
         throw new TeamMembershipSnapshotError('unavailable')
       }
       activeIds.add(bySubject.get(member.uoaSub)!)
@@ -173,7 +160,6 @@ const materialiseRoster = async (
 ):Promise<ProjectDirectoryMember[]> => {
   if (!members.length) return []
   if (!viewer.personDisplays) throw new UoaRosterIdentityError('The application identity display reader is unavailable.')
-  if (viewer.reach) return guestRoster(prisma, viewer, viewer.reach, members)
   const organization = await prisma.organization.findUnique({ where: { id: viewer.organizationId },
     select: { externalOrgId: true } })
   if (!organization) throw new UoaRosterIdentityError('The selected organisation is unavailable.')
@@ -202,27 +188,6 @@ const materialiseRoster = async (
 }
 
 /**
- * A guest's view of a room's roster: UnlikeOtherAI answers no roster read made
- * as a guest, so the names are read as Nessie for the people already in a
- * room the guest may open, and anyone no longer active is left out.
- */
-const guestRoster = async (
-  prisma: PrismaClient, viewer: ChannelDirectoryViewer, reach: GuestReach, members: readonly { userId: string }[],
-): Promise<ProjectDirectoryMember[]> => {
-  const identity = viewer.actorContext?.actionContext.uoaIdentity
-  const people = await viewer.personDisplays!.resolve(prisma, { organizationId: viewer.organizationId,
-    teamId: reach.teamId, userIds: members.map(member => member.userId), asProduct: true,
-    ...(identity ? { identity } : {}) })
-  const active = new Map(people.filter(person => (person.lifecycle ?? 'ACTIVE') === 'ACTIVE')
-    .map(person => [person.userId, person]))
-  return members.flatMap(member => {
-    const person = active.get(member.userId)
-    return person ? [{ userId: parseUserId(member.userId), displayName: person.displayName ?? null,
-      avatarUrl: person.avatarUrl ?? null, avatarAttachmentId: person.avatarAttachmentId ?? null }] : []
-  })
-}
-
-/**
  * The roster behind `GET /api/v1/messaging/channels/:channelId/members`.
  *
  * It exists because the members popup used to derive who was in a channel from
@@ -241,7 +206,7 @@ export const readChannelRoster = async (
   channelId: string,
 ): Promise<ProjectDirectoryMember[] | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: channelId, AND: [channelInTeamWhere(viewer.reach ?? viewer.teamId)] },
+    where: { id: channelId, AND: [channelInTeamWhere(viewer.teamId, viewer.userId)] },
     select: {
       deletedAt: true,
       dashboardId: true,
@@ -257,8 +222,6 @@ export const readChannelRoster = async (
   if (!channel || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
     return null
   }
-  if (viewer.reach) return isGuestOpenable(channel, viewer.userId)
-    ? await materialiseRoster(prisma, viewer, channel.members) : null
   if (channel.systemChannelType === 'client_channel') {
     const access = await resolveCommsActivityRoomAccess(prisma, {
       ...viewer, channelId, uoaIdentity: viewer.actorContext?.actionContext.uoaIdentity,
@@ -302,13 +265,12 @@ export const readChannelForViewer = async (
   channelId: string,
 ): Promise<ChannelDirectoryEntry | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: channelId, AND: [channelInTeamWhere(viewer.reach ?? viewer.teamId)] },
+    where: { id: channelId, AND: [channelInTeamWhere(viewer.teamId, viewer.userId)] },
     include: { ...channelTeamInclude, members: rosterInclude },
   })
   if (!channel || channel.deletedAt || channel.organizationId !== viewer.organizationId) {
     return null
   }
-  if (viewer.reach && (!channel.project || !isGuestOpenable(channel, viewer.userId))) return null
 
   if (channel.systemChannelType === 'client_channel') {
     const access = await resolveCommsActivityRoomAccess(prisma, {

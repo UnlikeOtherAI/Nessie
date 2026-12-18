@@ -50,8 +50,8 @@ export const personalAssistantTriggerAuthorWhere = (
 ): Prisma.AgentTriggerWhereInput => ({
   config: { path: ['createdByUserId'], equals: userId },
   OR: [
-    { targetChannel: { is: channelInTeamWhere(teamId) } },
-    { targetThread: { is: { channel: channelInTeamWhere(teamId) } } },
+    { targetChannel: { is: channelInTeamWhere(teamId, userId) } },
+    { targetThread: { is: { channel: channelInTeamWhere(teamId, userId) } } },
   ],
 })
 

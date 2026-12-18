@@ -87,7 +87,7 @@ const visibleAgentWhereForActor = (
 ): Prisma.AgentWhereInput => isAdminActor(actorContext)
   ? {
       AND: [
-        agentInSelectedTeamWhere(actorContext.tenant.teamId ?? null),
+        agentInSelectedTeamWhere(actorContext.tenant.teamId ?? null, teamViewerOf(actorContext)),
         buildAgentVisibilityWhere({
           organizationId: actorContext.tenant.organizationId,
           userId: actorContext.actor.actorId,

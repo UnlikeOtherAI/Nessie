@@ -1,6 +1,6 @@
 import { AGENT_GRANT_REFERENCE_PREFIX, isAgentGrantReference, renewUoaAgentGrant } from './uoa-agent-grant.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import { isUoaGuestRole, type UoaSessionIdentity } from '@nessie/schemas'
 import { loadUoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import { assuranceReportedByOrgMe, UOA_DECISION_MAX_AGE_MS, validateUoaAssurance } from './uoa-assurance-validation.js'
 import { checkUoaCustody, type UoaAssuranceResolver } from './uoa-assurance-custody.js'
@@ -65,6 +65,22 @@ const copyAllowed = (value: Allowed): Allowed => ({ status: 'allowed',
     teamIds: [...value.entitlements.teamIds], teamRoles: { ...value.entitlements.teamRoles } }
     : { ...value.entitlements },
 })
+/** Roles that enter a team: `guest` is there only once its memberships are set up (`setUpGuestTeams`). */
+const ADMITTED_ROLES: readonly string[] = ['owner', 'admin', 'member', 'guest']
+
+/**
+ * Whether a held guest decision still stands. Ending a guest's access here
+ * takes effect at once, before UOA is asked and whatever a held decision says.
+ */
+const guestStillSetUp = async (
+  db: Pick<HumanAuthorityAdmissionDb, 'team'>, scope: HumanAuthorityScope, held: Allowed,
+): Promise<boolean> => {
+  if (held.entitlements.kind !== 'uoa'
+    || !isUoaGuestRole(held.entitlements.teamRoles[scope.uoaIdentity?.teamId ?? ''])) return true
+  return await db.team.count({ where: { id: scope.teamId,
+    guestSetups: { some: { userId: scope.userId, standingId: { not: null } } } } }) > 0
+}
+
 type LockedCustody = { kind: string; allTeams: boolean; id: string; subject: string;
   organizationId: string; teamId: string; tokenVersion: number; clientDomain: string | null;
   revokedAt: Date | null; expiresAt: Date }
@@ -154,7 +170,8 @@ export const createUoaHumanAdmission = (
     }
     const cached = decisions.allowed.get(key)
     const programGrant = reference && isAgentGrantReference(reference) ? reference : null
-    if (!programGrant && !options.fresh && cached && cached.deadline > clock()) {
+    if (!programGrant && !options.fresh && cached && cached.deadline > clock()
+      && await guestStillSetUp(prisma, scope, cached.result)) {
       shareAnswer(cached)
       return copyAllowed({ ...cached.result, recheckBy: new Date(cached.deadline) })
     }
@@ -206,8 +223,8 @@ export const createUoaHumanAdmission = (
         proofDeadline = assurance.recheckBy
       }
       if (live.entitlements.kind !== 'uoa' || !live.entitlements.teamIds.includes(scope.teamId)
-        || !['owner', 'admin', 'member'].includes(live.entitlements.organizationRole)
-        || !['owner', 'admin', 'member'].includes(live.entitlements.teamRoles[identity.teamId] ?? '')) {
+        || !ADMITTED_ROLES.includes(live.entitlements.organizationRole)
+        || !ADMITTED_ROLES.includes(live.entitlements.teamRoles[identity.teamId] ?? '')) {
         return { status: 'denied', interactionRequired: true }
       }
       const recheckBy = new Date(Math.min(proofDeadline.getTime(),
@@ -303,6 +320,7 @@ export const createUoaHumanAdmission = (
     const held = await checkUoaCustody({ ...identity, tokenVersion: identity.tokenVersion,
       clientDomain: settings.sourceDomain }, deps.assuranceResolver ?? settings.assuranceResolver, db)
     if (!held.ok) return held.decision
+    if (!await guestStillSetUp(db, scope, prepared.result)) return { status: 'denied', interactionRequired: true }
     if (prepared.deadline === null || prepared.deadline <= clock()) return { status: 'expired' }
     return copyAllowed({ ...prepared.result, recheckBy: new Date(prepared.deadline) })
   }

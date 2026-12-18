@@ -100,7 +100,7 @@ const commsUsedIn = async (
         agent: { organizationId: viewer.organizationId },
         AND: [visibleTriggerWhere(viewer.userId)],
         OR: [
-          { agent: agentInTeamWhere(viewer.teamId) },
+          { agent: agentInTeamWhere(viewer.teamId, viewer.userId) },
           { agent: { agentKind: 'personal_assistant' }, targetChannel: { teamId: viewer.teamId } },
         ],
         config: { equals: connectionId, path: ['filter', 'connectionId'] },

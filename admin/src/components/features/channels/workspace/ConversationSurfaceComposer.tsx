@@ -79,7 +79,7 @@ export const ConversationSurfaceComposer = ({
           </label>
         ) : null}
       {home ? null : threadLink}
-      {/* Phase 5 of docs/plans/2026-12-17-project-guests: until agents answer guests, a guest is told. */}
+      {/* Phase 5 of docs/standards/project-guests.md: until agents answer guests, a guest is told. */}
       {!home && me.context.standing === 'guest' ? (
         <p className="px-5 pb-1 text-xs text-[color:var(--tx2)]" role="note">{t('guestAgentsNotice')}</p>
       ) : null}

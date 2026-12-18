@@ -203,6 +203,7 @@ export const admitAgentTeam = async (
       externalOrganizationId: organization.externalOrgId,
       organizationId,
       teamId: team.teamId,
+      userId,
     }, authorization))) return revoked(team)
     roles = [authorization.role]
     uoaTeamRoles = authorization.teamRoles ?? {}

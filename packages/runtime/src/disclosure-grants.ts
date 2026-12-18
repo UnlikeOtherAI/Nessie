@@ -364,7 +364,7 @@ export const grantMessageDisclosure = async (
         where: {
           id: audienceId,
           organizationId: input.organizationId,
-          ...channelInTeamWhere(audienceTeamId ?? ''),
+          ...channelInTeamWhere(audienceTeamId ?? '', input.userId),
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },

@@ -37,7 +37,7 @@ import { requireRosterTeam, TeamTargetSchema, type TargetTeam } from './team-tar
 import type { RouteDeps } from './types.js'
 
 /**
- * Project guests, from the owner's side (docs/plans/2026-12-17-project-guests):
+ * Project guests, from the owner's side (docs/standards/project-guests.md):
  * invite someone from outside to chosen projects, see the team's guests and
  * their projects, change those projects, and remove a guest.
  *

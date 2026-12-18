@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { Prisma } from '@prisma/client'
-import { buildVisibleAgentWhere, channelInTeamWhere, recordManualStartDelivery } from '@nessie/db'
+import { buildVisibleAgentWhere, channelInTeamWhere, recordManualStartDelivery, teamViewerOf } from '@nessie/db'
 import { AgentIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { consumeCodingSessionActorGrant, readCodingSessionActorGrantStatus } from '../../coding-session-actor-grants.js'
 import { canonicalExecutorJson } from '../../executor-canonical-json.js'
@@ -30,7 +30,7 @@ const sponsorWhere = (actor: AuthorizedActionContext): Prisma.AgentWhereInput =>
     buildVisibleAgentWhere({ organizationId: actor.tenant.organizationId, teamId,
       userId: actor.actor.actorId, uoaMembershipVerified: subjectOf(actor) !== null }),
     { bindings: { some: { channel: { organizationId: actor.tenant.organizationId, deletedAt: null,
-      ...channelInTeamWhere(teamId),
+      ...channelInTeamWhere(teamId, teamViewerOf(actor)),
       OR: [{ visibility: 'public' }, { members: { some: { userId: actor.actor.actorId } } }],
     } } } },
   ] }

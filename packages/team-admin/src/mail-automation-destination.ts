@@ -24,7 +24,7 @@ export const resolveMailRoutingDestination = async (
   const target = await resolveExecutionTarget(tx, input.agentId, input.destination)
   const channel = target && await tx.channel.findFirst({ where: { id: target.channelId,
     organizationId: input.organizationId, deletedAt: null, archivedAt: null,
-    AND: [channelInTeamWhere(input.teamId), { OR: [{ visibility: 'public' },
+    AND: [channelInTeamWhere(input.teamId, input.userId), { OR: [{ visibility: 'public' },
       { members: { some: { userId: input.userId } } }] }] }, select: { id: true } })
   if (!target || !channel) throw new EmailTriggerSetupError('EMAIL_TRIGGER_DESTINATION_UNAVAILABLE',
     'Choose a readable channel in this team where the agent is already bound.')

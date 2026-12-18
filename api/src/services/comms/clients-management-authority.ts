@@ -1,4 +1,4 @@
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, teamViewerOf } from '@nessie/db'
 import { agentHoldsExplicitBuiltin, originalHumanAuthorId, prepareActorHumanAuthority } from '@nessie/runtime'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { isProjectAccessibleToUser } from '@nessie/team-admin'
@@ -43,7 +43,7 @@ export const prepareClientsManagementActor = async (deps: CarriedClientsReaderDe
     organizationId: source.tenant.organizationId, scopeKey: 'builtin', toolId } }, select: { enabled: true } })
   if (!registry?.enabled) throw denied()
   const thread = await deps.prisma.thread.findFirst({ where: { id: run.threadId, channel: {
-    organizationId: source.tenant.organizationId, AND: [channelInTeamWhere(teamId)],
+    organizationId: source.tenant.organizationId, AND: [channelInTeamWhere(teamId, teamViewerOf(source))],
     deletedAt: null, archivedAt: null, agentBindings: { some: { agentId: request.agentId } } } },
   select: { channelId: true, channel: { select: { type: true, systemChannelType: true, dmKey: true,
     projectId: true, visibility: true, members: { select: { userId: true } } } } } })

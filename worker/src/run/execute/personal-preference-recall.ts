@@ -25,7 +25,7 @@ const ownerHome = async (deps: RecallDeps, context: RunContext,
       && actor.actionContext.effectiveUserId !== userId) return null
   const [channel, message] = await Promise.all([
     deps.prisma.channel.findFirst({ where: { id: context.channel.id, organizationId: context.channel.organizationId,
-      deletedAt: null, type: 'dm', visibility: 'private', ...channelInTeamWhere(teamId),
+      deletedAt: null, type: 'dm', visibility: 'private', ...channelInTeamWhere(teamId, userId),
       agentBindings: { some: { agentId: context.agent.id } } },
     select: { dmKey: true, members: { select: { userId: true } } } }),
     deps.prisma.message.findFirst({ where: { id: payload.messageId, threadId: context.run.threadId, deletedAt: null },

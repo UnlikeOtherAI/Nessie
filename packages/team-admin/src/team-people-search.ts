@@ -5,12 +5,10 @@ import {
   buildEntityPath, personDmKey, type SearchPassage, type TeamMemberRecord, type UoaSessionIdentity,
 } from '@nessie/schemas'
 
+import { guestRosterSubjects, listActiveTeamPeople } from './guest-roster.js'
 import { hasNameQuery, matchNamedRows } from './name-search.js'
-import { listTeamMembers } from './uoa-org-roster-pages.js'
 import {
   UoaRosterIdentityError,
-  UoaRosterUnavailableError,
-  withUoaRosterSubjectAssertion,
   type UoaRosterDeps,
   type UoaRosterTeam,
 } from './uoa-org-roster.js'
@@ -20,35 +18,8 @@ import {
  * finding a person among them (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md, T5).
  */
 
-const ROSTER_PAGE_SIZE = 100
-const MAX_ROSTER_PAGES = 50
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const TITLE_MAX = 300
-
-/**
- * Every active member UnlikeOtherAI reports for one team, every page of it:
- * the same `/members` read the Members page relays. A team larger than fifty
- * pages, or a page cursor that repeats, is an incomplete answer and says so.
- */
-export const listActiveTeamMembers = async (
-  team: UoaRosterTeam,
-  deps: UoaRosterDeps,
-): Promise<TeamMemberRecord[]> => {
-  const people: TeamMemberRecord[] = []
-  const cursors = new Set<string>()
-  let cursor: string | undefined
-  for (let pageIndex = 0; pageIndex < MAX_ROSTER_PAGES; pageIndex += 1) {
-    const query = { status: 'ACTIVE', limit: ROSTER_PAGE_SIZE, ...(cursor ? { cursor } : {}) }
-    const page = await listTeamMembers(team, query, deps)
-    people.push(...page.items)
-    if (!page.meta.hasMore) return people
-    const next = page.meta.nextCursor
-    if (!next || cursors.has(next)) break
-    cursors.add(next)
-    cursor = next
-  }
-  throw new UoaRosterUnavailableError('UnlikeOtherAI returned an incomplete team roster.')
-}
 
 /** One person on the selected team's roster, as the roster's authority reports them now. */
 export type RosterPerson = {
@@ -72,7 +43,8 @@ export type TeamRosterOptions = {
    * The same `/members` read through an application's bounded cache (the
    * API's identity directory). Without it every call reads UOA again.
    */
-  listUoaMembers?: (team: UoaRosterTeam, identity: UoaSessionIdentity) => Promise<TeamMemberRecord[]>
+  listUoaMembers?: (team: UoaRosterTeam, identity: UoaSessionIdentity,
+    onlySubjects: readonly string[] | null) => Promise<TeamMemberRecord[]>
 }
 
 /**
@@ -81,7 +53,8 @@ export type TeamRosterOptions = {
  * binds, the install's own active local accounts in this team. On a bound
  * organisation, UnlikeOtherAI's active roster of exactly this team, read as the
  * asking person; Nessie keeps no copy of it, and a failed read is an error,
- * never a local answer. A team of another organisation is an empty roster.
+ * never a local answer. The team's guests are on it, and a guest reads only the
+ * people they work with. A team of another organisation is an empty roster.
  */
 export const readTeamRoster = async (
   prisma: Pick<PrismaClient, 'team' | 'user'>,
@@ -117,9 +90,9 @@ export const readTeamRoster = async (
   }
   const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId }
   const members = options.listUoaMembers
-    ? await options.listUoaMembers(rosterTeam, identity)
-    : await listActiveTeamMembers(rosterTeam,
-      await withUoaRosterSubjectAssertion(rosterTeam, identity, options.rosterDeps ?? {}))
+    ? await options.listUoaMembers(rosterTeam, identity,
+      await guestRosterSubjects(prisma, { teamId: viewer.teamId, subject: identity.subject }))
+    : await listActiveTeamPeople(prisma, { teamId: viewer.teamId, team: rosterTeam, identity }, options.rosterDeps ?? {})
   const current = new Map<string, TeamMemberRecord>()
   for (const member of members) {
     // An incomplete identity, or one no longer active, is not offered.

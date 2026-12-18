@@ -10,7 +10,7 @@ export const listExecutorsForProject = async (
   if (actor.actor.actorType !== 'user') return []
   const project = await prisma.project.findFirst({ where: {
     id: projectId, organizationId: actor.tenant.organizationId,
-    AND: [projectInTeamWhere(selectedTeamIdOf(actor.tenant))],
+    AND: [projectInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor))],
     OR: [{ visibility: 'public' }, { members: { some: { userId: actor.actor.actorId } } }],
   }, select: { teamId: true } })
   if (!project) return []

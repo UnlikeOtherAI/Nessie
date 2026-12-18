@@ -60,7 +60,7 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
     const limit = resolvePageLimit(query.limit)
     const noDueDate = new Date('9999-12-31T23:59:59.999Z')
     const rows = await deps.prisma.task.findMany({ where: {
-      organizationId: actor.tenant.organizationId, AND: [taskInTeamWhere(actor.tenant.teamId),
+      organizationId: actor.tenant.organizationId, AND: [taskInTeamWhere(actor.tenant.teamId, teamViewerOf(actor)),
         projectTaskVisibilityWhere(await visibility(actor)),
         ...Object.entries({ provider: query.provider, objectId: query.objectId, recordId: query.recordId })
           .flatMap(([key, value]) => value ? [{ clientReference: { path: [key], equals: value } }] : []),

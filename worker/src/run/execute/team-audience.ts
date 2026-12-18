@@ -76,7 +76,7 @@ export const teamAudienceBeyondTeamReadable = async (
   const [projects, channels, agents] = await Promise.all([
     projectIds.length === 0 ? [] : prisma.project.findMany({
       where: { id: { in: projectIds }, organizationId: scope.organizationId, deletedAt: null,
-        AND: [projectInTeamWhere(scope.teamId)] },
+        AND: [projectInTeamWhere(scope.teamId, null)] },
       select: { id: true, visibility: true },
     }),
     channelIds.length === 0 ? [] : prisma.channel.findMany({
@@ -85,7 +85,7 @@ export const teamAudienceBeyondTeamReadable = async (
         // direct message or system room keeps its own access boundary even
         // when its stored visibility is public.
         type: 'standard', systemChannelType: null, dashboardId: null,
-        visibility: 'public', AND: [channelInTeamWhere(scope.teamId)] },
+        visibility: 'public', AND: [channelInTeamWhere(scope.teamId, null)] },
       select: { id: true },
     }),
     agentIds.length === 0 ? [] : prisma.agent.findMany({

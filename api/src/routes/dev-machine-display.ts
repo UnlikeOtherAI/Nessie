@@ -1,4 +1,4 @@
-import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import type { AuthorizedActionContext, DevMachine } from '@nessie/schemas'
 import { liveDevThreadStates, ticketWorkSessionOriginsOf, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import type { RouteDeps } from './types.js'
@@ -34,7 +34,7 @@ export const hydrateDevMachines = async (deps: RouteDeps, actor: AuthorizedActio
   const ids = machines.flatMap(machine => machine.work.map(row => row.sessionId))
   const work = ids.length ? await deps.prisma.agentTicketWork.findMany({ where: {
     organizationId: actor.tenant.organizationId, sessionIds: { hasSome: ids },
-    project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant)) },
+    project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)) },
   }, select: { sessionIds: true, sessionOrigins: true, taskId: true,
     task: { select: { externalLink: { select: { externalKey: true } } } } } }) : []
   const eligibleMachines = machines.filter(m => m.viewer.owns || m.settings.kind === 'team')

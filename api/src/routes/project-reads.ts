@@ -1,5 +1,6 @@
 import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { z } from 'zod'
 import {
   listProjectDirectory,
@@ -8,10 +9,10 @@ import {
   mapProjectRecord,
   projectCountsInclude,
   projectInTeamWhere,
-  projectViewerScope,
 } from '@nessie/team-admin'
 import { projectContentReadLevel } from '@nessie/runtime'
 import {
+  isAdminActor,
   PaginationParamsSchema,
   parseProjectId,
   parseUserId,
@@ -20,7 +21,6 @@ import {
 
 import { ProjectRecordSchema } from '../contracts/team.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { personDisplayScopeOf, projectViewerOf } from '../lib/viewer-scope.js'
 import type { RouteDeps } from './types.js'
 
 const toProjectRecord = mapProjectRecord
@@ -45,15 +45,19 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     limit: z.coerce.number().int().positive().max(50).optional(),
   })
 
-  // Open to project guests: every read below is scoped by the caller's viewer, which carries their projects.
-  app.get('/api/v1/tasks/projects', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/tasks/projects', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
     // Anybody but an organisation owner or admin only sees the projects they
     // are a member of. The shared reader is the one the `project_list` tool
     // asks too.
-    const projects = await listProjectsForUser(prisma, projectViewerOf(actorContext))
+    const projects = await listProjectsForUser(prisma, {
+      isOrganizationAdmin: isAdminActor(actorContext),
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    })
 
     return createApiResponse(ProjectRecordSchema.array().parse(projects))
   })
@@ -62,21 +66,25 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
   // project's name, description and members only, so they know it exists and
   // whom to ask; members and organisation owners/admins get the full record.
   // Registered before `/:projectId` so the literal segment is not read as an id.
-  app.get('/api/v1/tasks/projects/directory', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/tasks/projects/directory', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
     const query = parseInput(PaginationParamsSchema, request.query, reply)
     if (!query) return reply
-    const page = await listProjectDirectoryPage(prisma, projectViewerOf(actorContext), query,
-      {personDisplays:deps.personDisplays,uoaIdentity:actorContext.actionContext.uoaIdentity})
+    const page = await listProjectDirectoryPage(prisma, {
+      isOrganizationAdmin: isAdminActor(actorContext),
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    }, query, {personDisplays:deps.personDisplays,uoaIdentity:actorContext.actionContext.uoaIdentity})
     return createApiResponse(ProjectDirectoryEntrySchema.array().parse(page.data), page.meta)
   })
 
   // Explicit lookup is wider than browsing by exactly one fact: a protected
   // project's limited card can match its name/description. It still carries no
   // board, task, count, source or settings data for a non-member.
-  app.get('/api/v1/tasks/projects/search', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/tasks/projects/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(projectSearchQuery, request.query ?? {}, reply)
@@ -84,7 +92,12 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
 
     const entries = await listProjectDirectory(
       prisma,
-      projectViewerOf(actorContext),
+      {
+        isOrganizationAdmin: isAdminActor(actorContext),
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        userId: actorContext.actor.actorId,
+      },
       {
         includeProtectedMatches: true,
         limit: query.limit ?? 20,
@@ -107,19 +120,24 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
    * with the same `404` a non-existent project gives, so the refusal never
    * confirms the room exists to somebody who may not know.
    */
-  app.get('/api/v1/tasks/projects/:projectId', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
     const { projectId } = routeParams(request.params, 'projectId')
-    const viewer = projectViewerOf(actorContext)
+    const viewer = {
+      isOrganizationAdmin: isAdminActor(actorContext),
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    }
     const project = await prisma.project.findFirst({
       where: {
         channelRoot: false,
         deletedAt: null,
         id: projectId,
         organizationId: viewer.organizationId,
-        AND: [projectInTeamWhere(projectViewerScope(viewer))],
+        AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
       },
       include: {
         ...projectCountsInclude,
@@ -142,8 +160,9 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       isOrganizationAdmin: viewer.isOrganizationAdmin,
     })
 
-    const people = await deps.personDisplays.resolve(prisma, { ...personDisplayScopeOf(actorContext),
-      userIds: project.members.map((member) => member.userId) })
+    const people = await deps.personDisplays.resolve(prisma,{organizationId:actorContext.tenant.organizationId,
+      teamId:selectedTeamIdOf(actorContext.tenant),userIds:project.members.map(member=>member.userId),
+      identity:actorContext.actionContext.uoaIdentity})
     const byId = new Map(people.map(person=>[person.userId,person]))
     const members = project.members.map(member=>({userId:parseUserId(member.userId),
       displayName:byId.get(member.userId)?.displayName ?? null,

@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { knowledgeSpaceInTeamWhere, teamContentProjectWhere, type TeamScope } from '@nessie/db'
+import { knowledgeSpaceInTeamWhere, teamContentProjectWhere } from '@nessie/db'
 import { recordKnowledgeChange } from './change-journal.js'
 import { ProjectDocumentsUnavailableError } from './errors.js'
 
@@ -86,8 +86,7 @@ export const resolveAgentDocumentProjectId = async (
 // session project â€” must be a project of that team.
 export const ensureMyDocsSpace = async (
   prisma: PrismaClient,
-  // A project guest's reach files their space in one of their projects, and finds only one there.
-  input: { organizationId: string; projectId: string; teamId: TeamScope; userId: string;
+  input: { organizationId: string; projectId: string; teamId: string; userId: string;
     consumeAuthority?: (tx: Prisma.TransactionClient) => Promise<void> },
 ): Promise<EnsureSpaceResult> =>
   prisma.$transaction(async (tx) => {
@@ -105,7 +104,7 @@ export const ensureMyDocsSpace = async (
         visibility: 'private',
         deletedAt: null,
         metadata: { path: ['personal'], equals: true },
-        ...knowledgeSpaceInTeamWhere(input.teamId),
+        ...knowledgeSpaceInTeamWhere(input.teamId, input.userId),
       },
       select: { id: true },
     })
@@ -117,7 +116,7 @@ export const ensureMyDocsSpace = async (
       where: {
         deletedAt: null,
         organizationId: input.organizationId,
-        ...teamContentProjectWhere(input.teamId),
+        ...teamContentProjectWhere(input.teamId, input.userId),
       },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: { id: true },

@@ -17,7 +17,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 /**
  * A project guest's reach against a real database
- * (docs/plans/2026-12-17-project-guests): only the projects they are in, even
+ * (docs/standards/project-guests.md): only the projects they are in, even
  * where every member of the team reads more (a public project, projectless
  * tickets); and an owner changing or ending that reach.
  */

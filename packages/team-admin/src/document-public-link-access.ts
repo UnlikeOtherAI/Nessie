@@ -28,7 +28,7 @@ export const documentPublicLinksAllowed = async (
 
 export const publicLinkPageWhere = ({ organizationId, teamId }: PublicLinkTeam): Prisma.KnowledgePageWhereInput => ({
   organizationId,
-  space: { organizationId, deletedAt: null, ...knowledgeSpaceInTeamWhere(teamId) },
+  space: { organizationId, deletedAt: null, ...knowledgeSpaceInTeamWhere(teamId, null) },
 })
 
 export const publicLinkPageBlock = (page: PublicLinkPage): DocumentPublicLinkRead['blockedBy'] => {

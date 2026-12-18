@@ -173,7 +173,7 @@ export const canModifyChannel = async (
   input: ChannelModifier,
 ): Promise<{ channel: Channel } | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: input.channelId, AND: [channelInTeamWhere(input.teamId), {
+    where: { id: input.channelId, AND: [channelInTeamWhere(input.teamId, input.userId), {
       OR: [{ projectId: null }, { project: { archivedAt: null } }],
     }] },
   })

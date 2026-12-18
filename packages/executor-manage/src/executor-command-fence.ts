@@ -227,7 +227,7 @@ export const assertExecutorCommandBindingCurrent = async (
     }),
     tx.run.findUnique({
       where: { id: binding.runId, ...(options.actorContext?.tenant.teamId
-        ? { thread: { channel: { AND: [channelInTeamWhere(options.actorContext.tenant.teamId)] } } } : {}) },
+        ? { thread: { channel: { AND: [channelInTeamWhere(options.actorContext.tenant.teamId, teamViewerOf(options.actorContext))] } } } : {}) },
       select: {
         agentId: true,
         triggerMessage: { select: { userId: true } },

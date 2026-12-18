@@ -1,5 +1,5 @@
 import { isAdminActor } from '@nessie/schemas'
-import { channelInTeamWhere, isSelectedTeam, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, isSelectedTeam, projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, ThoughtAudienceType } from '@nessie/schemas'
@@ -35,7 +35,7 @@ export const checkThoughtAudienceAccess = async (
   if (!isSelectedTeam(teamId)) return 'AUDIENCE_FORBIDDEN'
   if (placement.projectId) {
     const filed = await prisma.project.count({
-      where: { id: placement.projectId, organizationId, deletedAt: null, AND: [projectInTeamWhere(teamId)] },
+      where: { id: placement.projectId, organizationId, deletedAt: null, AND: [projectInTeamWhere(teamId, teamViewerOf(actorContext))] },
     })
     if (filed === 0) return 'AUDIENCE_FORBIDDEN'
   }
@@ -54,7 +54,7 @@ export const checkThoughtAudienceAccess = async (
           id: audience.audienceId,
           organizationId,
           AND: [
-            channelInTeamWhere(teamId),
+            channelInTeamWhere(teamId, teamViewerOf(actorContext)),
             // Clients owns these rooms; arbitrary channel-memory capture must
             // not bypass its account-bound disclosure and write authority.
             { OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }] },
@@ -82,7 +82,7 @@ export const checkThoughtAudienceAccess = async (
           id: audience.audienceId,
           organizationId,
           deletedAt: null,
-          AND: [projectInTeamWhere(teamId)],
+          AND: [projectInTeamWhere(teamId, teamViewerOf(actorContext))],
           ...(isAdmin ? {} : { members: { some: { userId } } }),
         },
       })

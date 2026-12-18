@@ -38,7 +38,7 @@ const returnedScope = async (input: ReturnedEvidenceInput) => {
   await assertDelegationLineageReadable(deps.prisma, assignment, delegationLineage(assignment, true),
     { humanAuthority: deps.humanAuthorityAdmission })
   const runs = await deps.prisma.run.findMany({ where: { delegationInvocationId: assignment.id,
-    thread: { channel: channelInTeamWhere(original.tenant.teamId) } }, select: { id: true } })
+    thread: { channel: channelInTeamWhere(original.tenant.teamId, null) } }, select: { id: true } })
   if (!runs.some(run => run.id === receipt.provenance!.runId)) {
     throw new ContextDurabilityError('Returned worker evidence is unavailable in the selected team')
   }

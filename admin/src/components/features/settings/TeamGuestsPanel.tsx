@@ -15,7 +15,7 @@ import { useToasts } from '../../../providers/ToastProvider'
 import { GuestProjectPicker } from './GuestProjectPicker'
 
 /**
- * Admin › People › Guests (docs/plans/2026-12-17-project-guests): the people
+ * Admin › People › Guests (docs/standards/project-guests.md): the people
  * from outside the team, each with the projects they work in. A team owner or
  * admin changes those projects or removes the guest here.
  */

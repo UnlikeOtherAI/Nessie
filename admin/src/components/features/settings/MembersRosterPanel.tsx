@@ -181,7 +181,7 @@ export const MembersRosterPanel = ({
   const permissions = (current ?? roster).query.data?.data.permissions
   const guestsTab = tab === 'guests' && team !== undefined
   const canInvite = permissions?.addMember === true && (list !== null || guestsTab)
-  // A team's people from outside, with the projects they work in (docs/plans/2026-12-17-project-guests).
+  // A team's people from outside, with the projects they work in (docs/standards/project-guests.md).
   const canSeeGuests = Boolean(team) && me?.context.teamInterface !== 'family'
     && (permissions?.addMember === true || tab === 'guests')
 

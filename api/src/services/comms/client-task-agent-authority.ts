@@ -17,7 +17,7 @@ export const clientTaskAgentProject = async (prisma: PrismaClient, request: Comm
   const [agent, thread, team] = await Promise.all([
     prisma.agent.findUnique({ where: { id: request.agentId }, select: { toolPolicy: true } }),
     prisma.thread.findFirst({ where: { id: threadId, channel: { organizationId: sponsor.tenant.organizationId,
-      AND: [channelInTeamWhere(teamId)], projectId: { not: null },
+      AND: [channelInTeamWhere(teamId, teamViewerOf(sponsor))], projectId: { not: null },
       deletedAt: null, archivedAt: null, agentBindings: { some: { agentId: request.agentId } } } },
     select: { channelId: true, channel: { select: { projectId: true, type: true, dmKey: true,
       systemChannelType: true, members: { select: { userId: true } } } } } }),

@@ -1,5 +1,4 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { GuestReach } from '@nessie/db'
 import { buildAccessibleThreadWhere } from './agent-record.js'
 
 /** Both base and transaction clients enforce the same conversation predicates. */
@@ -24,10 +23,7 @@ export const buildViewerThreadWhere = (
   /** The selected team: a thread follows its room into that room's team. */
   teamId: string,
   readableMailboxIds?: readonly string[],
-  /** A project guest's projects, which replace the team (`ChannelReachScope.reach`). */
-  reach?: GuestReach,
-): Prisma.ThreadWhereInput => buildAccessibleThreadWhere({ organizationId, teamId, userId, readableMailboxIds,
-  ...(reach ? { reach } : {}) })
+): Prisma.ThreadWhereInput => buildAccessibleThreadWhere({ organizationId, teamId, userId, readableMailboxIds })
 
 /**
  * The threads that belong in agent X's list for viewer V.

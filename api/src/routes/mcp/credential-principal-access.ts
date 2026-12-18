@@ -19,7 +19,7 @@ export const credentialPrincipalAccess = async (
     listLiveTeamPeople(prisma, { organizationId: actor.tenant.organizationId, teamId,
       uoaIdentity: actor.actionContext.uoaIdentity }),
     prisma.agent.findMany({ where: { organizationId: actor.tenant.organizationId,
-      ...agentWorkingInTeamWhere(teamId) }, select: { id: true } }),
+      ...agentWorkingInTeamWhere(teamId, teamViewerOf(actor)) }, select: { id: true } }),
   ])
   const users = new Set([actor.actor.actorId, ...people.map((person) => person.userId)])
   const agentIds = new Set(agents.map((agent) => agent.id))

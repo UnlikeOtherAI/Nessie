@@ -2,12 +2,13 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { actorHumanAssuranceResolver, consumeActorHumanAuthority,
   ensureUoaPrincipalReference, type UoaAssuranceResolver } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { withUoaRosterSubjectAssertion, UoaRosterRejectedError,
-  UoaRosterIdentityError, type UoaRosterDeps } from './uoa-org-roster.js'
-import { listTeamMembers } from './uoa-org-roster-pages.js'
+import { isGuestRosterRow, teamPeoplePages } from './guest-roster.js'
+import { UoaRosterRejectedError, UoaRosterIdentityError, type UoaRosterDeps } from './uoa-org-roster.js'
 
 export type TeamMembershipSnapshotMember = {
   userId: string; role: string; teamRole?: string; uoaMembershipVerified: true; displayName?: string | null
+  /** A guest of the team: a member of only their projects (docs/standards/project-guests.md). */
+  guest?: true
 }
 export class TeamMembershipSnapshotError extends Error {
   readonly statusCode: number
@@ -45,12 +46,10 @@ export const prepareTeamMembershipSnapshot = async (
   const subjects = new Set<string>()
   let authorActive = false
   try {
-    const deps = await withUoaRosterSubjectAssertion(target, actor.actionContext.uoaIdentity,
-      { ...transport, assuranceResolver: resolver ?? actorHumanAssuranceResolver(actor) })
-    let cursor: string | undefined
-    const cursors = new Set<string>()
-    for (let pageNumber = 0; pageNumber < 50; pageNumber++) {
-      const page = await listTeamMembers(target, { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) }, deps, requireCompleteRoster)
+    let total: number | undefined
+    for await (const page of teamPeoplePages(prisma, { teamId, team: target, identity: actor.actionContext.uoaIdentity },
+      { ...transport, assuranceResolver: resolver ?? actorHumanAssuranceResolver(actor) }, requireCompleteRoster)) {
+      total = page.meta.total
       for (const member of page.items) {
         if (subjects.has(member.uoaSub)) throw new TeamMembershipSnapshotError('unavailable')
         subjects.add(member.uoaSub)
@@ -66,26 +65,22 @@ export const prepareTeamMembershipSnapshot = async (
         const reference = await ensureUoaPrincipalReference(prisma, member.uoaSub)
         members.push({ userId: reference.id, role: member.orgRole, uoaMembershipVerified: true,
           ...(requireCompleteRoster && member.status === 'ACTIVE' ? { teamRole: member.teamRole } : {}),
+          ...(isGuestRosterRow(member) ? { guest: true as const } : {}),
           displayName: member.displayName ?? null })
       }
-      if (!page.meta.hasMore) {
-        if (requireCompleteRoster && page.meta.total !== undefined && page.meta.total !== subjects.size)
-          throw new TeamMembershipSnapshotError('unavailable')
-        if (!authorActive) throw new TeamMembershipSnapshotError('denied')
-        const receipt = Object.freeze(Object.create(null)) as PreparedTeamMembershipSnapshot
-        prepared.set(receipt, { actor, organizationId, teamId, members })
-        return receipt
-      }
-      if (!page.meta.nextCursor || cursors.has(page.meta.nextCursor)) break
-      cursor = page.meta.nextCursor
-      cursors.add(cursor)
     }
+    if (requireCompleteRoster && total !== undefined && total !== subjects.size) {
+      throw new TeamMembershipSnapshotError('unavailable')
+    }
+    if (!authorActive) throw new TeamMembershipSnapshotError('denied')
+    const receipt = Object.freeze(Object.create(null)) as PreparedTeamMembershipSnapshot
+    prepared.set(receipt, { actor, organizationId, teamId, members })
+    return receipt
   } catch (error) {
     if (error instanceof TeamMembershipSnapshotError) throw error
     throw new TeamMembershipSnapshotError(error instanceof UoaRosterRejectedError
       || error instanceof UoaRosterIdentityError ? 'denied' : 'unavailable')
   }
-  throw new TeamMembershipSnapshotError('unavailable')
 }
 
 /** Consume original custody/current entitlement under the delivery transaction, without HTTP. */

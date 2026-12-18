@@ -168,7 +168,7 @@ export const resumeOutcomeJobAccess = async (
     const run = await tx.run.findFirst({ where: { id: block.runId,
       outcomeJobId, agentId: block.agentId, status: 'waiting_input',
       thread: { channel: { organizationId: context.tenant.organizationId,
-        ...channelInTeamWhere(selectedTeamId) } } },
+        ...channelInTeamWhere(selectedTeamId, teamViewerOf(context)) } } },
     select: { id: true, agentId: true, threadId: true, thread: { select: {
       channelId: true, channel: { select: { projectId: true, teamId: true } },
     } } } })

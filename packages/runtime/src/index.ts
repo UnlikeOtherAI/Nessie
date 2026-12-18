@@ -184,7 +184,6 @@ export * from './uoa-principal-reference.js'
 
 export * from './uoa-human-admission.js'
 export * from './uoa-guest-standing.js'
-export * from './uoa-guest-admission.js'
 export * from './uoa-open-sign-ins.js'
 export * from './uoa-person-stand-in.js'
 export * from './actor-human-authority.js'

@@ -78,7 +78,7 @@ export const registerAuthSecurityRoutes = (
     return verification.ok ? verification.claims.sid : null
   }
 
-  app.get('/api/auth/sessions', { config: { sessionAuthority: 'organization', guest: true } }, async (request, reply) => {
+  app.get('/api/auth/sessions', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const sessions = await listUserSessions(prisma, actorContext.actor.actorId)
@@ -94,7 +94,7 @@ export const registerAuthSecurityRoutes = (
     }))))
   })
 
-  app.delete('/api/auth/sessions/:sessionId', { config: { sessionAuthority: 'organization', guest: true } }, async (request, reply) => {
+  app.delete('/api/auth/sessions/:sessionId', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const { sessionId } = routeParams(request.params, 'sessionId')

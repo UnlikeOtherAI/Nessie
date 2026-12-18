@@ -12,7 +12,7 @@ import {
 } from '@nessie/runtime'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { buildAccessibleChannelWhere, buildViewerThreadWhere, resolveReadableMailboxIds } from '@nessie/team-admin'
-import { channelInTeamWhere, splitTeamScope, type GuestReach, type TeamScope } from '@nessie/db'
+import { channelInTeamWhere } from '@nessie/db'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 
 /**
@@ -37,11 +37,6 @@ export type ThreadReader = {
   sourceActor?: AuthorizedActionContext
   /** The selected team: a thread of another team's room is not found. */
   teamId: string
-  /**
-   * A project guest's projects (docs/plans/2026-12-17-project-guests): only
-   * ordinary rooms filed under them, never a mail, Clients or dashboard room.
-   */
-  reach?: GuestReach
   uoaIdentity?: UoaSessionIdentity
   userId: string
 }
@@ -65,11 +60,11 @@ type CandidateRoom = Prisma.ChannelGetPayload<{ select: typeof candidateRoomSele
  * They are candidates only; each resource's live authority is asked after.
  */
 const integratedRoomWhere = (reader: ThreadReader): Prisma.ChannelWhereInput[] => [
-  commsActivityChannelWhere({ organizationId: reader.organizationId, teamId: reader.teamId }),
+  commsActivityChannelWhere(reader),
   { dashboardId: { not: null }, organizationId: reader.organizationId, deletedAt: null },
   // The live mailbox check also admits UOA readers without local membership rows.
   {
-    organizationId: reader.organizationId, deletedAt: null, ...channelInTeamWhere(reader.teamId),
+    organizationId: reader.organizationId, deletedAt: null, ...channelInTeamWhere(reader.teamId, reader.userId),
     systemChannelType: 'agent_email', agentMailbox: { isNot: null },
   },
 ]
@@ -82,12 +77,12 @@ const integratedRoomWhere = (reader: ThreadReader): Prisma.ChannelWhereInput[] =
 const candidateThreadWhere = (
   reader: ThreadReader,
   readableMailboxIds?: readonly string[],
-): Prisma.ThreadWhereInput => reader.reach
-  ? buildViewerThreadWhere(reader.userId, reader.organizationId, reader.teamId, [], reader.reach)
-  : { OR: [
+): Prisma.ThreadWhereInput => ({
+  OR: [
     buildViewerThreadWhere(reader.userId, reader.organizationId, reader.teamId, readableMailboxIds),
     ...integratedRoomWhere(reader).map((channel) => ({ channel })),
-  ] }
+  ],
+})
 
 const canReadClientRoom = async (
   prisma: PrismaClient,
@@ -127,12 +122,8 @@ export const findThreadForUser = async (
   threadId: string,
   userId: string,
   organizationId: string,
-  /**
-   * The selected team, or the caller's reach (`reachOf(tenant)`): a thread of
-   * another team's room, or for a guest of a room outside their projects, is
-   * not found.
-   */
-  scope: TeamScope,
+  /** The selected team: a thread of another team's room is not found. */
+  teamId: string,
   uoaIdentity?: UoaSessionIdentity,
   _uoaTeamRoles?: Record<string, string>,
   sourceActor?: AuthorizedActionContext,
@@ -148,10 +139,8 @@ export const findThreadForUser = async (
     }
   }) | null
 > => {
-  const { teamId, reach } = splitTeamScope(scope)
-  const reader: ThreadReader = { organizationId, sourceActor, teamId, uoaIdentity, userId, ...(reach ? { reach } : {}) }
-  // A guest reads no mailbox (`candidateThreadWhere`).
-  const readableMailboxIds = reach ? [] : await resolveReadableMailboxIds(prisma, { organizationId, teamId, userId })
+  const reader: ThreadReader = { organizationId, sourceActor, teamId, uoaIdentity, userId }
+  const readableMailboxIds = await resolveReadableMailboxIds(prisma, { organizationId, teamId, userId })
   const thread = await prisma.thread.findFirst({
     where: { id: threadId, ...candidateThreadWhere(reader, readableMailboxIds) },
     include: {
@@ -178,15 +167,18 @@ export const listReadableChannelThreadIds = async (
   channelId: string,
   reader: ThreadReader,
 ): Promise<string[] | null> => {
-  const readableMailboxIds = reader.reach ? [] : await resolveReadableMailboxIds(prisma, {
+  const readableMailboxIds = await resolveReadableMailboxIds(prisma, {
     organizationId: reader.organizationId, teamId: reader.teamId, userId: reader.userId,
   })
-  const accessible = buildAccessibleChannelWhere({ organizationId: reader.organizationId, teamId: reader.teamId,
-    userId: reader.userId, readableMailboxIds, ...(reader.reach ? { reach: reader.reach } : {}) })
   const channel = await prisma.channel.findFirst({
     where: {
       id: channelId,
-      OR: reader.reach ? [accessible] : [accessible, ...integratedRoomWhere(reader)],
+      OR: [
+        buildAccessibleChannelWhere({
+          organizationId: reader.organizationId, teamId: reader.teamId, userId: reader.userId, readableMailboxIds,
+        }),
+        ...integratedRoomWhere(reader),
+      ],
     },
     select: candidateRoomSelect,
   })

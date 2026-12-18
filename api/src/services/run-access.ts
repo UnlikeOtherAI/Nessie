@@ -79,12 +79,12 @@ export const loadRunForActor = async (
     where: {
       id: runId,
       ...(options?.ordinaryReplay ? { ticketWorkId: null } : {}),
-      agent: { AND: [agentWorkingInTeamWhere(actor.teamId), buildAgentVisibilityWhere(actor)] },
+      agent: { AND: [agentWorkingInTeamWhere(actor.teamId, actor.userId), buildAgentVisibilityWhere(actor)] },
       thread: {
         ...(options?.ordinaryReplay ? { ticketWork: { none: {} } } : {}),
         channel: {
           organizationId: actor.organizationId,
-          ...channelInTeamWhere(actor.teamId),
+          ...channelInTeamWhere(actor.teamId, actor.userId),
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: actor.userId } } },

@@ -30,7 +30,7 @@ test('a guest works under the rules of the team their projects are in', () => {
 
 /**
  * A project guest's documents against a real database
- * (docs/plans/2026-12-17-project-guests): the spaces of their projects the
+ * (docs/standards/project-guests.md): the spaces of their projects the
  * ordinary rules open to a project member, never another project's, a private
  * space, or an agent's documents; their own My Docs filed in their project;
  * and a disclosure viewer that reads their projects and rooms, never the team.

@@ -24,7 +24,7 @@ export const authorizeAgentPortraitTarget = async (
       id: agentId, organizationId, deletedAt: null,
       OR: [
         { agentKind: 'personal_assistant', systemManaged: true },
-        { systemManaged: false, AND: [agentWorkingInTeamWhere(teamId)],
+        { systemManaged: false, AND: [agentWorkingInTeamWhere(teamId, actor.actor.actorId)],
           siteAgentInstallation: conversableSiteAgentFilter() },
       ],
     },

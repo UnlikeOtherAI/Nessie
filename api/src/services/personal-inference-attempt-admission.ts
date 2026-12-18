@@ -59,7 +59,7 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
     const currentSource = ExecutorInferenceSourceSchema.safeParse(resource?.inferenceSource)
     if (!currentSource.success || !sameExecutorInferenceSource(source.data, currentSource.data)) return false
     const run = await tx.run.findFirst({ where: { id: original.runId,
-      thread: { channel: { organizationId: principal.organizationId, ...channelInTeamWhere(principal.teamId) } } },
+      thread: { channel: { organizationId: principal.organizationId, ...channelInTeamWhere(principal.teamId, principal.ownerUserId) } } },
       include: { thread: { include: { channel: { include: { members: { select: { userId: true }, take: 2 } } } } } } })
     const pin = PersonalInferenceRunSnapshotSchema.safeParse(run?.personalInferenceSnapshot)
     if (!run || run.status !== 'running' || run.cancelRequestedAt || run.executorToken !== original.runFence
@@ -128,7 +128,7 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
         teamId: principal.teamId, ownerUserId: principal.ownerUserId,
         entitlements: originalSources.entitlements })) return false
     const root = await tx.run.findFirst({ where: { id: authority.data.rootRunId,
-      thread: { channel: { organizationId: principal.organizationId, ...channelInTeamWhere(principal.teamId) } } },
+      thread: { channel: { organizationId: principal.organizationId, ...channelInTeamWhere(principal.teamId, principal.ownerUserId) } } },
       include: { thread: { include: { channel: { include: { members: { select: { userId: true }, take: 2 } } } } } } })
     if (!root || root.cancelRequestedAt || root.status === 'cancelled'
       || soleReaderOfChannel(root.thread.channel) !== principal.ownerUserId) return false

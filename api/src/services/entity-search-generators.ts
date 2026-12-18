@@ -68,7 +68,7 @@ export const personSearchGenerators = async (
     // The selected team's roster from its authority, through the directory's bounded cache of the same read.
     person: createPersonSearchGenerator(prisma, { roster: (viewer) => readTeamRoster(prisma, viewer, {
       uoaIdentity: actor.actionContext.uoaIdentity,
-      listUoaMembers: (team, identity) => deps.uoaIdentityDirectory.list({ ...team, identity,
+      listUoaMembers: (team, identity, onlySubjects) => deps.uoaIdentityDirectory.list({ ...team, identity, onlySubjects,
         assuranceResolver: deps.uoaAssuranceResolver }),
     }) }),
     agent: createAgentSearchGenerator(prisma, { includeUnbound: isAdminActor(actor), includeSystemManaged: true,

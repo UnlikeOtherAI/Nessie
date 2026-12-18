@@ -73,7 +73,9 @@ export const prepareAnnouncementAudience = async (
     const users = await prisma.user.findMany({ where: { id: { in: members.map(member => member.userId) } },
       select: { id: true, uoaSub: true } })
     const subjectByUser = new Map(users.map(user => [user.id, user.uoaSub]))
-    const recipients: AnnouncementRecipient[] = members.filter(member => member.userId !== authorUserId).map(member => {
+    // An announcement is the whole team's, which a guest of it does not see.
+    const recipients: AnnouncementRecipient[] = members.filter(member =>
+      member.userId !== authorUserId && !member.guest).map(member => {
       const subject = subjectByUser.get(member.userId)
       if (!subject) throw new AnnouncementAudienceIncompleteError('Announcement recipient has no UOA reference')
       return { recipientUoaSub: subject, localUserId: member.userId, displayName: member.displayName }
@@ -189,7 +191,7 @@ export const materializeAnnouncementAlerts = async (
   const organizationId = actorContext.tenant.organizationId
   const deliveries = await prisma.announcementDelivery.findMany({
     where: { recipientUoaSub: identity.subject,
-      message: { deletedAt: null, thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
+      message: { deletedAt: null, thread: { channel: { organizationId, ...channelInTeamWhere(teamId, userId) } },
         // Both writers key the row `announcement:<messageId>` on this message.
         userAlerts: { none: { userId, eventKey: { startsWith: 'announcement:' } } } },
     },
