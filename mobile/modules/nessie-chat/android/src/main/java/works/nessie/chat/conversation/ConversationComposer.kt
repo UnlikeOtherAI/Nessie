@@ -75,14 +75,16 @@ internal fun ConversationComposer(
     draft: ConversationDraft,
     state: ConversationTranscriptState,
     family: Boolean,
+    recipients: List<JSONObject>? = null,
+    resolveNew: (suspend () -> Pair<String, String>)? = null,
 ) {
     val copy = session.copy
     val context = LocalContext.current
     val actions = rememberActions()
     var tools by remember { mutableStateOf(false) }
     var research by remember { mutableStateOf(session.uri.getQueryParameter("research") != null) }
-    val members = readPage(route.channelApi, actions.version) {
-        session.page("${route.channelApi}/members").rows("data")
+    val members = readPage(route.channelApi to recipients, actions.version) {
+        recipients ?: session.page("${route.channelApi}/members").rows("data")
     }
     val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty() && draft.attempt == null) actions.submit("files", copy("Could not read the selected file.")) {
@@ -111,7 +113,11 @@ internal fun ConversationComposer(
                     conversationDeliver(session, route, agent, agentHome, draft, state, pending)
                 } else {
                     val request = conversationAttempt(draft, route, channel, session.route.user)
-                    val check = conversationCheckAudience(session, route, request)
+                    if (resolveNew != null) {
+                        val (channelId, threadId) = resolveNew()
+                        request.put("targetChannelId", channelId).put("targetThreadId", threadId)
+                    }
+                    val check = if (resolveNew != null) null else conversationCheckAudience(session, route, request)
                     if (check != null) audience = check
                     else {
                         draft.attempt = request
@@ -128,10 +134,10 @@ internal fun ConversationComposer(
         (mentionStart == 0 || draft.text[mentionStart - 1].isWhitespace())
     val roomAgents = agents.filter {
         (!family || it.text("agentKind") == "personal_assistant" || !it.optBoolean("systemManaged")) &&
-            (it.id == agent?.id || it.conversationServes(route.channel))
+            (recipients != null || it.id == agent?.id || it.conversationServes(route.channel))
     }
     val directory = readPage(route.channel to (wantsMention || audience != null), actions.version) {
-        if (!wantsMention && audience == null) emptyList() else session.page("/api/v1/identity/users").rows("data")
+        if (recipients != null || (!wantsMention && audience == null)) emptyList() else session.page("/api/v1/identity/users").rows("data")
     }
     val people = directory.value.orEmpty().map { Triple("user", it.id, it.conversationLabel()) }
     val candidates = (members.value.orEmpty().map {

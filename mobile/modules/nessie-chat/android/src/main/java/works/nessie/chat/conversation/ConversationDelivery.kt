@@ -93,7 +93,7 @@ internal suspend fun conversationDeliver(
         draft.attempt = JSONObject(request.toString())
         draft.save()
         val payload = JSONObject(request.toString()).apply {
-            listOf("targetThreadId", "requested", "sourcePosted", "copies").forEach { remove(it) }
+            listOf("targetThreadId", "targetChannelId", "requested", "sourcePosted", "copies").forEach { remove(it) }
         }
         val result = session.post("/api/v1/messaging/threads/${segment(thread)}/messages", payload)
         sourceAccepted = true
@@ -120,7 +120,9 @@ internal suspend fun conversationDeliver(
             draft.save()
         }
         draft.settled()
-        if (agentHome) session.open(route.copy(thread = thread).threadPath)
+        val destination = request.text("targetChannelId")
+        if (destination.isNotEmpty()) session.open(route.copy(channel = destination, thread = thread).threadPath)
+        else if (agentHome) session.open(route.copy(thread = thread).threadPath)
     } catch (error: PageFailure) {
         if (conversationRefusalSettles(error.code, previouslyRequested, sourceAccepted)) {
             draft.attempt = null

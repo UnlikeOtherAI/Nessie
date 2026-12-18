@@ -127,7 +127,7 @@ private fun NewMessage(session: PageSession) {
             }))
     }, bottomBar = {
         if (chosen.isNotEmpty() || draft.attempt != null) ConversationComposer(session, draftRoute, JSONObject(),
-            null, false, chosen.filter { it.agent }.map { it.record }, draft, state,
+            null, false, chosen.filter { it.agent }.map { it.record }, draft, state, family = false,
             recipients = chosen.filterNot { it.agent }.map { it.record },
             resolveNew = {
                 val room = session.startConversation(chosen)
