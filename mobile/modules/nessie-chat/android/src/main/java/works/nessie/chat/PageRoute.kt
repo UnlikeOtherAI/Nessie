@@ -69,7 +69,7 @@ internal class PageCopy private constructor(val locale: Locale, private val data
     }.getOrDefault("")
 
     companion object {
-        private val substitution = Regex("""\{\{\s*([\w.-]+)\s*(?:,\s*number\s*)?}}""")
+        private val substitution = Regex("""\{\{\s*([\w.-]+)\s*(?:,\s*number\s*)?\}\}""")
         private val token = Regex("""%%|%(?:(\d+)\$)?(?:lld|@)""")
         @Volatile private var last: PageCopy? = null
         @Volatile private var lastLaunch: PageCopy? = null

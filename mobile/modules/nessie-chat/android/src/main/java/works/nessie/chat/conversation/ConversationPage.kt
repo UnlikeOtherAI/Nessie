@@ -104,7 +104,8 @@ internal fun ConversationPage(session: PageSession) {
         if (agent == null || channel == null) false
         else session.get("/api/v1/messaging/voice/capability").optBoolean("available")
     }
-    val header = conversationHeaderActions(session, route, channel, agent, record.value, viewer.value, actions)
+    val header = conversationHeaderActions(session, route, channel, agent, record.value, viewer.value, actions) +
+        conversationCallActions(session, route, channel, voice.value == true, actions)
     val move = rememberConversationMove(session, route, record.value, channel, agent)
     val info = address.section == "info"
     val search = address.section == "search"

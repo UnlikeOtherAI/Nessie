@@ -82,6 +82,7 @@ internal fun ConversationComposer(
     val context = LocalContext.current
     val actions = rememberActions()
     var tools by remember { mutableStateOf(false) }
+    var recording by remember { mutableStateOf(false) }
     var research by remember { mutableStateOf(false) }
     val members = readPage(route.channelApi to recipients, actions.version) {
         recipients ?: session.page("${route.channelApi}/members").rows("data")
@@ -190,9 +191,12 @@ internal fun ConversationComposer(
             }
         },
     )
+    if (recording) VoiceNoteSheet(session, draft) { recording = false }
     NessieSheet(copy("conversation.tools"), tools, { tools = false }) {
         Column {
             NessieListRow(copy("conversation.attachFiles"), onClick = { tools = false; pickFiles.launch(arrayOf("*/*")) })
+            if (recipients == null) NessieListRow(copy("Record voice message"),
+                leading = NessieRowLeading.Icon(NessieIconName.Microphone), onClick = { tools = false; recording = true })
             if (route.root.isNotEmpty()) {
                 NessieListRow(copy("conversation.alsoSendToChannel"), isSelected = draft.alsoSend, onClick = {
                     draft.alsoSend = !draft.alsoSend; draft.save()

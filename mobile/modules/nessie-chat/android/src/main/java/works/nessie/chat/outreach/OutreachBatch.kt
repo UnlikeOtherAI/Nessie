@@ -205,7 +205,7 @@ internal fun OutreachBatchEditor(
     val selected = usable.firstOrNull { it.id == template }
     val placeholders = if (selected != null) {
         selected.rows("mergeFields").filter { it.text("source") == "custom" }.map { it.text("key") }
-    } else Regex("""\{\{\s*([a-z][a-z0-9_]{0,39})\s*}}""").findAll("$subject\n$body")
+    } else Regex("""\{\{\s*([a-z][a-z0-9_]{0,39})\s*\}\}""").findAll("$subject\n$body")
         .map { it.groupValues[1] }.filter { it !in listOf("name", "first_name") }.distinct().toList()
     placeholders.forEach { field ->
         ClientMarketingField(field, fields[field].orEmpty(), { fields = fields + (field to it) })
