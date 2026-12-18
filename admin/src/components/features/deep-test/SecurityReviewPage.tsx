@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { Button } from '../../primitives/Button'
 import { Notice } from '../../primitives/Notice'
@@ -71,14 +72,16 @@ export const SecurityReviewPage = ({
   const open = findings.filter((finding) => finding.ticket?.progress !== 'verified').length
   const left = active || findings.length === 0 || open === findings.length ? null
     : open === 0 ? t('review.allFixed') : t('review.stillOpen', { count: findings.length, open })
+  // A phone's header also holds Back and the team switcher, so its actions are their marks alone and keep their names.
+  const phone = useNavigationLayout() === 'single'
   const actions: PageHeaderAction[] = example ? [] : [
     ...(active ? [] : [{
-      icon: 'play' as const, id: 'start-review', label: t(review ? 'review.again' : 'review.start'),
+      compact: phone, icon: 'play' as const, id: 'start-review', label: t(review ? 'review.again' : 'review.start'),
       // Once there are findings, reading them is the page's job; starting another review is not.
       onSelect: onStartReview, primary: !review, priority: 100,
     }]),
-    { icon: 'users', id: 'project-members', label: projects('boardView.members', { count: memberCount }),
-      onSelect: onOpenMembers, priority: 80 },
+    { compact: phone, icon: 'users', id: 'project-members',
+      label: projects('boardView.members', { count: memberCount }), onSelect: onOpenMembers, priority: 80 },
   ]
   const title = example ? t('example.title', { name: project.name }) : project.name
   const mark = useHeaderMark(<ProjectAvatar security size={32} token={null} />)

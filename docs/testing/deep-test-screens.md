@@ -24,8 +24,11 @@ reader's identity is not verified. The gate points back to Dev › DeepTest.
 On a phone the header starts with Back and the team, and a mark placed after
 them is drawn on top of the team's own. So there the pages keep their mark out
 of the header (`useHeaderMark`), a security project's page starts with the
-warning triangle and the project's name (`SecurityProjectLine`), and Dev ›
-DeepTest's "New project" is the plus alone.
+warning triangle and the project's name (`SecurityProjectLine`), and the
+header's actions are their marks alone: the plus for "New project" on Dev ›
+DeepTest, and on a security project "Start review" and its members. The team
+switcher's chevron goes when the switcher has no room for it beside Back
+(`.mobile-web-home-team` in `admin/src/styles.css`), on every page.
 
 Routed pages are `admin/src/pages/DevDeepTestPage.tsx` and
 `SecurityProjectPage.tsx`. Components live in
@@ -91,7 +94,9 @@ something.
   Projects menu, a finding, where the preview stops, the gate for a colleague
   who is not verified, and no security project for somebody new. At every
   pictured state it also checks that nothing of DeepTest reaches past the
-  screen's right edge, which is how a too-wide control cuts a phone page off.
+  screen's right edge, which is how a too-wide control cuts a phone page off,
+  and on a phone that Back and the team switcher stay clear of a security
+  project's title.
   It starts a disposable PostgreSQL through Docker and needs the API's and the
   worker's packages built; pictures go to `~/.nessie/testing/deep-test-shell`.
 - `test/projects-menu-model.test.ts` covers the security rows in the Projects

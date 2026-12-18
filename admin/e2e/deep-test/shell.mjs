@@ -55,8 +55,23 @@ const walk = async (browser, seed, name) => {
   const press = async (label) => {
     const button = page.getByRole('button', { name: label }).filter({ visible: true })
     if (await button.count() > 0) return button.last().click()
-    await page.locator('button[aria-haspopup="menu"]').filter({ visible: true }).last().click()
+    // The header's own More, not the tab bar's.
+    await page.locator('button[title^="More page actions"]').filter({ visible: true }).last().click()
     return page.getByRole('menuitem', { name: label }).filter({ visible: true }).last().click()
+  }
+  // A phone's header holds Back and the team switcher before the title: neither may be drawn over the title.
+  const titleClear = async (frame) => {
+    const over = await page.evaluate(() => {
+      const shown = (node) => node.getClientRects().length > 0
+      const row = [...document.querySelectorAll('.page-header-row')].filter(shown).at(-1)
+      const title = row ? [...row.querySelectorAll('h1, h2, h3')].find(shown) : null
+      if (!row || !title) return 'no title in the header'
+      const marks = [...row.querySelectorAll('.page-header-leading :is(svg, img)')].filter(shown)
+      const reach = Math.max(0, ...marks.map((node) => node.getBoundingClientRect().right))
+      const start = title.getBoundingClientRect().left
+      return reach > start + 1 ? `${Math.round(reach - start)} px over the title` : null
+    })
+    assert.equal(over, null, `${name}: ${frame}: the header's leading controls are clear of the title`)
   }
   const show = (scene) => seen('deep-test-preview-scene').selectOption(scene)
   const absent = async (testId, message) => assert.equal(await seen(testId).count(), 0, `${name}: ${message}`)
@@ -147,6 +162,7 @@ const walk = async (browser, seed, name) => {
     if (name === 'phone') await seen('deep-test-project-line').getByText('Payments service', { exact: true }).waitFor()
     else await absent('deep-test-project-line', 'the header carries the triangle beside a sidebar')
     await picture('09-project')
+    if (name === 'phone') await titleClear('09-project')
 
     // A finding opens on its own page; its ticket is where the preview stops, and Back returns to the project.
     await finding.click()
