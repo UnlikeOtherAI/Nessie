@@ -29,6 +29,12 @@ Back to [focused gates](../focused-gates.md).
 
 ## Creating a ticket
 
+Run `pnpm --filter @nessie/admin test:e2e:task-dialog --images-only` for
+image input on a new project ticket. The browser pastes an image from its
+clipboard, selects a second image through the file chooser, and checks the
+upload requests, the inline previews, and the attachment IDs in the create
+request. Both uploads are held while the test checks that Create waits.
+
 The one input schema of the verb, its doors and its checks:
 [the ticket create sweep](../../plans/2026-12-09-nessie-ontology/step5-verb-ticket-create.md).
 Each file runs in its package's `test`; the API and worker files need an

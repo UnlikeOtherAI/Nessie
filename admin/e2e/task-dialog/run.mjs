@@ -12,6 +12,7 @@ import { runEvalProofs } from './evals-run.mjs'
 import { runEpicProofs } from './epics-run.mjs'
 import { runPickupProofs } from './pickup-run.mjs'
 import { runTypeProofs } from './types-run.mjs'
+import { runCreateImageProof } from './create-images.mjs'
 
 /**
  * The ticket dialog, rendered (docs/plans/2026-09-21-ticket-comments-
@@ -36,6 +37,7 @@ const captureBaseline = process.argv.includes('--before')
 const validationOnly = process.argv.includes('--validation-only')
 const pickupOnly = process.argv.includes('--pickup-only')
 const inactiveRulesOnly = process.argv.includes('--inactive-rules-only')
+const imagesOnly = process.argv.includes('--images-only')
 const shot = (name) => resolve(SHOTS, name)
 
 // A 320×180 gradient PNG, so a resolved description image is visibly an image.
@@ -347,6 +349,11 @@ const assertInactiveAssignmentRules = async (context) => {
 const admin = captureBaseline ? null : await startAdmin()
 const browser = await launchBrowser()
 const run = async () => {
+  if (imagesOnly) {
+    await mkdir(SHOTS, { recursive: true })
+    await runCreateImageProof({ browser, calls, open, png, routeBytes, shot })
+    return
+  }
   if (inactiveRulesOnly) {
     const context = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
     await routeBytes(context)
@@ -357,6 +364,9 @@ const run = async () => {
   if (!captureBaseline && !validationOnly) await runPickupProofs({ browser, calls, open, routeBytes })
   if (pickupOnly) return
   await mkdir(SHOTS, { recursive: true })
+  if (!captureBaseline && !validationOnly) {
+    await runCreateImageProof({ browser, calls, open, png, routeBytes, shot })
+  }
   if (!validationOnly) await runDetailsProofs({ browser, calls, open, routeBytes, settled, shot,
     failNextDocument: () => { uploads.documentFail = true } })
   const desktop = await browser.newContext({ viewport: { height: 1100, width: 1440 } })

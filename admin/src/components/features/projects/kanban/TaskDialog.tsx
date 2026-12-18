@@ -112,6 +112,7 @@ const TaskDialogEditor = ({
   // An epic rule's refusal, worded beside the field it is about (Type, Epic).
   const [fieldRefusal, setFieldRefusal] = useState<TaskHierarchyRefusal | null>(null)
   const [attemptedCreate, setAttemptedCreate] = useState(false)
+  const [descriptionUploads, setDescriptionUploads] = useState(0)
   const [dialogTab, setDialogTab] = useTabParam(
     'taskTab',
     TASK_DIALOG_TABS,
@@ -223,6 +224,7 @@ const TaskDialogEditor = ({
 
   // A field's own save never holds the dialog: it carries on after Close.
   const pending = createTask.isPending || updateTask.isPending || transition.isPending
+  const waitingToCreate = !isEdit && descriptionUploads > 0
 
   // Still gates the footer's own Close button; the shell's close paths are
   // gated by `dismissDisabled`. What was typed and not yet sent goes first.
@@ -251,7 +253,7 @@ const TaskDialogEditor = ({
     && !projects.find((project) => project.id === fieldsProjectId)?.archivedAt
   // A chosen destination must be known in full, or the ticket would land on
   // the default board rather than the one the dialog shows.
-  const canSubmit = canEdit && !pending && (!pickDestination || destination.ready)
+  const canSubmit = canEdit && !pending && !waitingToCreate && (!pickDestination || destination.ready)
 
   /** Creates the ticket. An open ticket has nothing to submit: Enter in its title saves the title. */
   const handleSubmit = () => createTask.submit({
@@ -388,6 +390,7 @@ const TaskDialogEditor = ({
           <TaskDescriptionField
             canEdit={canEdit}
             createMode={!isEdit}
+            disabled={createTask.isPending}
             key={task?.id ?? 'new'}
             onChange={(markdown) => (isEdit ? autosave.type : patchDraft)({ detail: markdown })}
             onDone={isEdit ? autosave.flush : undefined}
@@ -397,7 +400,9 @@ const TaskDialogEditor = ({
                 pendingAttachmentIds: [...(current.pendingAttachmentIds ?? []), attachmentId],
               }))
             }
+            onUploadBatchChange={(delta) => setDescriptionUploads((count) => count + delta)}
             taskId={task?.id}
+            uploadsPending={descriptionUploads > 0}
             value={detail}
           />
           {isEdit && task ? (

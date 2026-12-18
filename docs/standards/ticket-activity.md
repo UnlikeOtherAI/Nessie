@@ -267,6 +267,13 @@ reads say who made the change and how the call was authenticated.
   `inlineAttachmentIds` finds the references (ignoring fenced and inline code)
   and the Attachments list marks those rows `inline`; a URL in any other form —
   a provider URL still pending import, an external image — is left alone.
+- **On a new ticket, Description owns image input.** On the web, paste,
+  drop or choose an image from the formatting toolbar. Create waits until
+  the uploads and their inline previews settle. In the native iOS Ticket
+  sheet, use Paste in Description or Add image to choose from Photos. The
+  sheet previews the images below the text and uploads them when you choose
+  Create. The description stores the images after the text, and the create
+  request links the same upload IDs to the ticket.
 - `Task.detail` and comment bodies are **stored as Markdown**. Descriptions
   rest as a single-line excerpt; selecting it opens Tiptap + `@tiptap/markdown`
   for an editor, or the full rendered Markdown for a reader. The formatting
