@@ -137,7 +137,7 @@ dbTest('no route a guest can open answers with anything from outside their proje
   const colleagueToken = await signIn(team.colleague, 'member')
   const guestToken = await signIn(team.guest, 'member')
   for (const token of [colleagueToken, guestToken]) {
-    assert.equal((await ask(token, 'GET', '/api/v1/projects'))?.statusCode, 200, 'the walk is signed in')
+    assert.equal((await ask(token, 'GET', '/api/v1/tasks/projects'))?.statusCode, 200, 'the walk is signed in')
   }
   const colleague = await walk(colleagueToken)
   const guest = await walk(guestToken)
