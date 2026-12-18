@@ -1,0 +1,37 @@
+{
+  "name": "@nessie/mobile-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./gallery": "./src/gallery/index.ts",
+    "./tokens.json": "./tokens/tokens.json",
+    "./icons.json": "./tokens/icons.json",
+    "./catalogue.json": "./catalogue/components.json"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs --write",
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit",
+    "lint": "node scripts/generate.mjs && node scripts/check-catalogue.mjs && node ../../node_modules/eslint/bin/eslint.js \"src/**/*.{ts,tsx}\" \"scripts/*.mjs\" \"tests/*.ts\" --max-warnings 0",
+    "test": "node --import tsx --test --experimental-test-isolation=none tests/*.test.ts"
+  },
+  "peerDependencies": {
+    "@expo/vector-icons": ">=15",
+    "react": ">=19",
+    "react-native": ">=0.81",
+    "react-native-safe-area-context": ">=5"
+  },
+  "devDependencies": {
+    "@expo/vector-icons": "15.1.1",
+    "@types/node": "^22.20.7",
+    "@types/react": "~19.2.18",
+    "react": "19.2.4",
+    "react-native": "0.83.10",
+    "react-native-safe-area-context": "~5.6.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

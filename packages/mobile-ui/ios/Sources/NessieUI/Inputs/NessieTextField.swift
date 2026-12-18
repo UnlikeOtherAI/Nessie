@@ -1,0 +1,189 @@
+import SwiftUI
+
+/// The frame every field shares: surface, border, and the focus and error states.
+struct NessieFieldChrome: ViewModifier {
+  @Environment(\.nessiePalette) private var palette
+  @Environment(\.isEnabled) private var isEnabled
+  let focused: Bool
+  let hasError: Bool
+  var minHeight = NessieSize.controlRegular
+
+  func body(content: Content) -> some View {
+    let strong = focused || hasError
+    let stroke = hasError ? palette.danger : (focused ? palette.accent : palette.border)
+    content
+      .padding(.horizontal, NessieSpace.s12)
+      .frame(minHeight: minHeight)
+      .background(palette.surface, in: RoundedRectangle.nessie(NessieRadius.md))
+      .overlay {
+        RoundedRectangle.nessie(NessieRadius.md)
+          .strokeBorder(stroke, lineWidth: strong ? NessieSpace.s2 : NessieSize.borderWidth)
+      }
+      .overlay {
+        if focused {
+          RoundedRectangle.nessie(NessieRadius.md + NessieSize.focusRing)
+            .stroke(hasError ? palette.dangerSoft : palette.accentSoft, lineWidth: NessieSize.focusRing)
+            .padding(-NessieSize.focusRing / 2)
+        }
+      }
+      .opacity(isEnabled ? 1 : NessieOpacity.disabled)
+  }
+}
+
+/// A label above a control, with help below it or the error that replaces the help.
+/// Every labelled control in a form sits in one of these.
+public struct NessieFormField<Content: View>: View {
+  @Environment(\.nessieStrings) private var strings
+  private let label: String
+  private let isRequired: Bool
+  private let help: String?
+  private let error: String?
+  private let content: Content
+
+  public init(
+    _ label: String, isRequired: Bool = false, help: String? = nil, error: String? = nil,
+    @ViewBuilder content: () -> Content
+  ) {
+    self.label = label
+    self.isRequired = isRequired
+    self.help = help
+    self.error = error
+    self.content = content()
+  }
+
+  public var body: some View {
+    VStack(alignment: .leading, spacing: NessieSpace.s6) {
+      HStack(spacing: NessieSpace.s4) {
+        Text(label).nessieText(.footnote, .inkMuted)
+        if isRequired {
+          Text(verbatim: "*").nessieText(.footnote, .dangerText).accessibilityLabel(strings.required)
+        }
+      }
+      content
+      if let error, !error.isEmpty {
+        HStack(alignment: .firstTextBaseline, spacing: NessieSpace.s4) {
+          NessieIcon(.error, size: .sm)
+          Text(error)
+        }
+        .nessieText(.footnote, .dangerText)
+      } else if let help, !help.isEmpty {
+        Text(help).nessieText(.footnote, .inkSubtle)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+/// One line of text. `isSecure` hides what is typed and adds a show/hide button.
+/// Keyboard and content type are set on it with the usual SwiftUI modifiers.
+public struct NessieTextField: View {
+  @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieStrings) private var strings
+  @FocusState private var focused: Bool
+  @State private var revealed = false
+  @Binding private var text: String
+  private let placeholder: String
+  private let icon: NessieIconName?
+  private let isSecure: Bool
+  private let hasError: Bool
+
+  public init(
+    _ placeholder: String, text: Binding<String>, icon: NessieIconName? = nil, isSecure: Bool = false,
+    hasError: Bool = false
+  ) {
+    self.placeholder = placeholder
+    self._text = text
+    self.icon = icon
+    self.isSecure = isSecure
+    self.hasError = hasError
+  }
+
+  public var body: some View {
+    HStack(spacing: NessieSpace.s8) {
+      if let icon { NessieIcon(icon, role: .inkSubtle) }
+      Group {
+        if isSecure && !revealed {
+          SecureField(placeholder, text: $text)
+        } else {
+          TextField(placeholder, text: $text)
+        }
+      }
+      .focused($focused)
+      .nessieText(.body, .ink)
+      if isSecure {
+        Button { revealed.toggle() } label: { NessieIcon(revealed ? .eyeOff : .eye, role: .inkSubtle) }
+          .buttonStyle(.nessieFade)
+          .accessibilityLabel(revealed ? strings.hide : strings.show)
+      } else if focused && !text.isEmpty {
+        Button { text = "" } label: { NessieIcon(.closeCircle, role: .inkSubtle) }
+          .buttonStyle(.nessieFade)
+          .accessibilityLabel(strings.clear)
+      }
+    }
+    .modifier(NessieFieldChrome(focused: focused, hasError: hasError))
+  }
+}
+
+/// Several lines of text that grow with what is written, between a least and a most number of lines.
+public struct NessieTextArea: View {
+  @FocusState private var focused: Bool
+  @Binding private var text: String
+  private let placeholder: String
+  private let minLines: Int
+  private let maxLines: Int
+  private let hasError: Bool
+
+  public init(
+    _ placeholder: String, text: Binding<String>, minLines: Int = 3, maxLines: Int = 8, hasError: Bool = false
+  ) {
+    self.placeholder = placeholder
+    self._text = text
+    self.minLines = minLines
+    self.maxLines = maxLines
+    self.hasError = hasError
+  }
+
+  public var body: some View {
+    TextField(placeholder, text: $text, axis: .vertical)
+      .lineLimit(minLines...max(minLines, maxLines))
+      .focused($focused)
+      .nessieText(.body, .ink)
+      .padding(.vertical, NessieSpace.s12)
+      .modifier(NessieFieldChrome(focused: focused, hasError: hasError))
+  }
+}
+
+/// The search field above a list. It filters as the person types; the list below shows the result.
+public struct NessieSearchField: View {
+  @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieStrings) private var strings
+  @Binding private var text: String
+  private let placeholder: String?
+  private let onSubmit: () -> Void
+
+  /// With no placeholder it says “Search” in the host's language.
+  public init(text: Binding<String>, placeholder: String? = nil, onSubmit: @escaping () -> Void = {}) {
+    self._text = text
+    self.placeholder = placeholder
+    self.onSubmit = onSubmit
+  }
+
+  public var body: some View {
+    HStack(spacing: NessieSpace.s8) {
+      NessieIcon(.search, role: .inkSubtle)
+      TextField(placeholder ?? strings.search, text: $text)
+        .nessieText(.body, .ink)
+        .submitLabel(.search)
+        .autocorrectionDisabled()
+        .onSubmit(onSubmit)
+      if !text.isEmpty {
+        Button { text = "" } label: { NessieIcon(.closeCircle, role: .inkSubtle) }
+          .buttonStyle(.nessieFade)
+          .accessibilityLabel(strings.clear)
+      }
+    }
+    .padding(.horizontal, NessieSpace.s12)
+    .frame(minHeight: NessieSize.controlCompact)
+    .background(palette.surfaceRaised, in: RoundedRectangle.nessie(NessieRadius.md))
+  }
+}

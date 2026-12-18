@@ -1,0 +1,205 @@
+import SwiftUI
+
+/// One action in a bar.
+public struct NessieBarAction: Identifiable {
+  public let id: String
+  public var icon: NessieIconName
+  public var label: String
+  public var badge: Int?
+  public var disabled: Bool
+  public var action: () -> Void
+
+  public init(
+    id: String? = nil, _ icon: NessieIconName, label: String, badge: Int? = nil, disabled: Bool = false,
+    action: @escaping () -> Void
+  ) {
+    self.id = id ?? label
+    self.icon = icon
+    self.label = label
+    self.badge = badge
+    self.disabled = disabled
+    self.action = action
+  }
+}
+
+/// What the leading edge of a top bar does.
+public enum NessieBarLeading {
+  case none
+  /// Goes back one screen.
+  case back(() -> Void)
+  /// Leaves a flow or a full-screen cover.
+  case close(() -> Void)
+  /// Opens the section menu.
+  case menu(() -> Void)
+}
+
+/// The bar at the top of a screen: where you are, the way back, and at most two actions plus “More”.
+/// Use it where the host draws its own chrome. Inside a `NavigationStack`, use `nessieTopBar` instead,
+/// which dresses the system bar the same way.
+public struct NessieTopBar: View {
+  @Environment(\.nessieTheme) private var theme
+  @Environment(\.nessieStrings) private var strings
+  private let title: String
+  private let subtitle: String?
+  private let leading: NessieBarLeading
+  private let actions: [NessieBarAction]
+  private let overflow: [[NessieMenuItem]]
+
+  public init(
+    _ title: String, subtitle: String? = nil, leading: NessieBarLeading = .none,
+    actions: [NessieBarAction] = [], overflow: [[NessieMenuItem]] = []
+  ) {
+    self.title = title
+    self.subtitle = subtitle
+    self.leading = leading
+    self.actions = actions
+    self.overflow = overflow
+  }
+
+  @ViewBuilder private var leadingButton: some View {
+    switch leading {
+    case .none: Color.clear.frame(width: NessieSpace.s12, height: NessieSize.touchTarget)
+    case .back(let action): NessieIconButton(.back, label: strings.back, action: action)
+    case .close(let action): NessieIconButton(.close, label: strings.close, action: action)
+    case .menu(let action): NessieIconButton(.menu, label: strings.more, action: action)
+    }
+  }
+
+  public var body: some View {
+    let palette = theme.bar
+    HStack(spacing: NessieSpace.s0) {
+      leadingButton
+      VStack(alignment: .leading, spacing: NessieSpace.s0) {
+        Text(title).nessieText(.heading, .ink).lineLimit(1).accessibilityAddTraits(.isHeader)
+        if let subtitle, !subtitle.isEmpty { Text(subtitle).nessieText(.caption, .inkMuted).lineLimit(1) }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.horizontal, NessieSpace.s4)
+      ForEach(actions.prefix(2)) { item in
+        NessieIconButton(item.icon, label: item.label, badge: item.badge, action: item.action)
+          .disabled(item.disabled)
+      }
+      if !overflow.isEmpty { NessieMoreButton(sections: overflow) }
+    }
+    .padding(.horizontal, NessieSpace.s4)
+    .frame(height: NessieSize.barHeight)
+    .nessieScope(.bar)
+    .background(palette.surface.ignoresSafeArea(edges: .top))
+    .overlay(alignment: .bottom) {
+      Rectangle().fill(palette.divider).frame(height: NessieSize.borderWidth)
+    }
+  }
+}
+
+private struct NessieTopBarModifier: ViewModifier {
+  @Environment(\.nessieTheme) private var theme
+  @Environment(\.nessieStrings) private var strings
+  let title: String
+  let leading: NessieBarLeading
+  let actions: [NessieBarAction]
+  let overflow: [[NessieMenuItem]]
+
+  @ViewBuilder private var leadingButton: some View {
+    switch leading {
+    case .none, .back: EmptyView()
+    case .close(let action): NessieIconButton(.close, label: strings.close, action: action)
+    case .menu(let action): NessieIconButton(.menu, label: strings.more, action: action)
+    }
+  }
+
+  func body(content: Content) -> some View {
+    let palette = theme.bar
+    content
+      .navigationTitle(title)
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbarBackground(palette.surface, for: .navigationBar)
+      .toolbarBackground(.visible, for: .navigationBar)
+      .toolbarColorScheme(palette.scheme, for: .navigationBar)
+      .toolbar {
+        ToolbarItem(placement: .topBarLeading) { leadingButton.nessieScope(.bar) }
+        ToolbarItemGroup(placement: .topBarTrailing) {
+          ForEach(actions.prefix(2)) { item in
+            NessieIconButton(item.icon, label: item.label, badge: item.badge, action: item.action)
+              .disabled(item.disabled)
+              .nessieScope(.bar)
+          }
+          if !overflow.isEmpty { NessieMoreButton(sections: overflow).nessieScope(.bar) }
+        }
+      }
+  }
+}
+
+extension View {
+  /// Dresses the system navigation bar of this screen: title, bar colours, at most two actions and “More”.
+  /// The system supplies Back; pass `.close` or `.menu` for a screen at the root of a cover or a section.
+  public func nessieTopBar(
+    _ title: String, leading: NessieBarLeading = .none, actions: [NessieBarAction] = [],
+    overflow: [[NessieMenuItem]] = []
+  ) -> some View {
+    modifier(NessieTopBarModifier(title: title, leading: leading, actions: actions, overflow: overflow))
+  }
+}
+
+/// One destination of a `NessieTabBar`.
+public struct NessieTabItem<Value: Hashable>: Identifiable {
+  public let value: Value
+  public let title: String
+  public let icon: NessieIconName
+  public let badge: Int?
+  public var id: Value { value }
+
+  public init(_ value: Value, _ title: String, icon: NessieIconName, badge: Int? = nil) {
+    self.value = value
+    self.title = title
+    self.icon = icon
+    self.badge = badge
+  }
+}
+
+/// The bar at the bottom of the app that switches between its sections. Three to five destinations;
+/// it never holds an action.
+public struct NessieTabBar<Value: Hashable>: View {
+  @Environment(\.nessieTheme) private var theme
+  @Binding private var selection: Value
+  private let items: [NessieTabItem<Value>]
+
+  public init(selection: Binding<Value>, items: [NessieTabItem<Value>]) {
+    self._selection = selection
+    self.items = items
+  }
+
+  private func tab(_ item: NessieTabItem<Value>, palette: NessiePalette) -> some View {
+    let selected = item.value == selection
+    return Button {
+      selection = item.value
+    } label: {
+      VStack(spacing: NessieSpace.s2) {
+        NessieIcon(item.icon, size: .lg)
+          .overlay(alignment: .topTrailing) {
+            if let badge = item.badge, badge > 0 {
+              NessieBadge(badge, tone: .danger).offset(x: NessieSpace.s12, y: -NessieSpace.s4)
+            }
+          }
+        Text(item.title).nessieText(.micro).lineLimit(1)
+      }
+      .foregroundStyle(selected ? palette.link : palette.inkMuted)
+      .frame(maxWidth: .infinity, minHeight: NessieSize.bottomBarHeight)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.nessieFade)
+    .accessibilityAddTraits(selected ? [.isSelected] : [])
+  }
+
+  public var body: some View {
+    let palette = theme.bar
+    HStack(spacing: NessieSpace.s0) {
+      ForEach(items) { item in tab(item, palette: palette) }
+    }
+    .padding(.horizontal, NessieSpace.s4)
+    .nessieScope(.bar)
+    .background(palette.surface.ignoresSafeArea(edges: .bottom))
+    .overlay(alignment: .top) {
+      Rectangle().fill(palette.divider).frame(height: NessieSize.borderWidth)
+    }
+  }
+}
