@@ -22,7 +22,8 @@ internal fun ConversationInfo(
     val room = channel.text("type") != "dm"
     val startSection = if (route.addPeople || session.uri.pathSegments.contains("members")) "People"
     else session.uri.getQueryParameter("section")?.let {
-        mapOf("people" to "People", "agents" to "Agents", "decision-policy" to "conversation.decisionPolicy")[it]
+        mapOf("people" to "People", "agents" to "Agents", "decision-policy" to "conversation.decisionPolicy",
+            "webhooks" to "Webhooks")[it]
     } ?: "General"
     var section by remember(route, startSection) { mutableStateOf(startSection) }
     var editing by remember(route) { mutableStateOf(false) }
@@ -37,10 +38,11 @@ internal fun ConversationInfo(
             actions.refresh()
         }
     }
-    listOf("General", "People", "Agents", "conversation.decisionPolicy", "conversation.reminders").filter {
+    listOf("General", "People", "Agents", "conversation.decisionPolicy", "conversation.reminders", "Webhooks").filter {
         when (it) {
             "conversation.decisionPolicy" -> room
             "conversation.reminders" -> route.thread.isNotEmpty()
+            "Webhooks" -> room && canManage
             else -> true
         }
     }.forEach { tab ->
@@ -50,6 +52,7 @@ internal fun ConversationInfo(
         "People" -> ConversationPeople(session, route, canManage, actions)
         "Agents" -> ConversationAgents(session, route, channel, agents, canManage, actions)
         "conversation.reminders" -> ConversationReminders(session, route)
+        "Webhooks" -> if (canManage) ConversationWebhooks(session, route)
         "conversation.decisionPolicy" -> ConversationPolicy(session, channel, canManage, actions, patch)
         else -> {
             NessieSection {

@@ -80,7 +80,7 @@ internal fun ConversationComposer(
     val context = LocalContext.current
     val actions = rememberActions()
     var tools by remember { mutableStateOf(false) }
-    var research by remember { mutableStateOf(session.uri.getQueryParameter("research") != null) }
+    var research by remember { mutableStateOf(false) }
     val members = readPage(route.channelApi, actions.version) {
         session.page("${route.channelApi}/members").rows("data")
     }

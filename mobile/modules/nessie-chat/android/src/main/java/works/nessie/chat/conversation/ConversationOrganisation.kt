@@ -133,7 +133,7 @@ internal fun ConversationSummaryList(
     val read = readPage(path, revision + actions.version) { session.page(path) }
     val rows = (read.value?.rows("data").orEmpty() + extra).distinctBy { it.id }
     if (emptyKey == null && rows.isEmpty() && !read.loading && !read.failed) return
-    NessieSection(copy(title)) {
+    NessieSection(title = copy(title)) {
         ConversationReadStatus(session, read, actions)
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         if (rows.isEmpty() && read.value != null && emptyKey != null) NessieEmptyState(copy(emptyKey))

@@ -175,7 +175,7 @@ private fun ConversationTodos(session: PageSession, agent: JSONObject, actions: 
             }
         }) {
         NessieFormField(t("Title")) { NessieTextField(name, { name = it }, t("Title")) }
-        NessieFormField(t("Steps")) { NessieTextField(steps, { steps = it }, t("Steps")) }
+        NessieFormField(t("Steps")) { NessieTextArea(steps, { steps = it }, t("Steps")) }
     }
 }
 
