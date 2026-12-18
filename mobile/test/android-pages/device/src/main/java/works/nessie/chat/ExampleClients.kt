@@ -14,8 +14,8 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
     private val messages = JSONArray("""[{"id":"incoming","kind":"inbound","body":"Can we approve this today?",
         "streamId":"stream","senderLabel":"Alex Morgan","occurredAt":"2026-12-18T12:00:00Z"}]""")
     init { server.getString("reply", null)?.let { messages.put(JSONObject(it)) } }
-    private var held = false
-    private var sendAfter = ""
+    private var held = server.getBoolean("held", false)
+    private var sendAfter = server.getString("sendAfter", "").orEmpty()
 
     fun response(path: String, body: JSONObject?): String = when (path) {
         "/api/v1/comms/mail/accounts" -> """[{"id":"box","source":"mailbox","label":"Print desk",
@@ -38,13 +38,21 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
             require(body.optJSONArray("to")?.length() == 1)
             if (body.has("forwardedAttachments") && body.getJSONArray("forwardedAttachments").length() > 0)
                 check(body.rows("forwardedAttachments").first().text("messageId") == "m1")
-            held = true
-            sendAfter = wireTime(java.util.Date(System.currentTimeMillis() + 15_000))
+            if (!held) {
+                held = true
+                sendAfter = wireTime(java.util.Date(System.currentTimeMillis() + 15_000))
+                check(server.edit().putBoolean("held", true).putString("sendAfter", sendAfter)
+                    .putString("sendKey", body.getString("idempotencyKey")).commit())
+            } else check(body.getString("idempotencyKey") == server.getString("sendKey", null))
             """{"status":"held","actionId":"held","sendAfter":"$sendAfter"}"""
         }
         "/api/v1/comms/mail/send-actions/held" -> """{"id":"held","source":"mailbox","connectionId":"box",
             "state":"${if (held) "held" else "undone"}","sendAfter":"$sendAfter"}"""
-        "/api/v1/comms/mail/send-actions/held/undo" -> { held = false; "{}" }
+        "/api/v1/comms/mail/send-actions/held/undo" -> {
+            check(server.edit().remove("held").remove("sendAfter").remove("sendKey").commit())
+            held = false
+            "{}"
+        }
         "/api/v1/knowledge/spaces" -> """[{"id":"shared","name":"Studio","teamId":"team","canWrite":true,"visibility":"team"}]"""
         "/api/v1/knowledge/spaces/shared/page-summaries" -> """[{"id":"brief","title":"Print brief","kind":"document"}]"""
         "/api/v1/knowledge/search" -> """[{"page":{"id":"brief","title":"Print brief","status":"published",

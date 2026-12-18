@@ -138,21 +138,27 @@ internal fun MailCompose(
         forward != null -> "forward"
         else -> rawMode
     }
-    val initial = readPage(address, actions.version) {
-        when {
+    val store = rememberClientDraftStore(session, "mail/send/${account.endpoint}/$address")
+    // A held send can consume a provider draft. Reconcile it before attempting
+    // to open the draft again, including after process death or rotation.
+    val initial = readPage(store, actions.version) {
+        val receipt = store.read()
+        val seed = when {
+            receipt.has("outgoing") -> receipt.obj("form")
             segment(draftRoute).isNotEmpty() -> session.get(account.endpoint + "/drafts/" + segment(draftRoute))
             segment(thread).isNotEmpty() -> session.get(clientsQuery(account.endpoint + "/threads/" + segment(thread),
                 mapOf("folder" to folder)))
             else -> JSONObject()
         }
+        seed to receipt
     }
     if (initial.failed && initial.value == null) {
         NessieErrorState(session.mail("mail.draftUnavailable"), onRetry = actions::refresh)
         return
     }
-    val seed = initial.value ?: run { NessieSpinner(label = session.copy("Loading…")); return }
+    val (seed, receipt) = initial.value ?: run { NessieSpinner(label = session.copy("Loading…")); return }
     val messages = seed.rows("messages")
-    val message = messages.firstOrNull { it.id == reply } ?: messages.lastOrNull()
+    val message = seed.optJSONObject("original") ?: messages.firstOrNull { it.id == reply } ?: messages.lastOrNull()
     val self = grant.text("address")
     val originalTo = recipients(message?.optJSONArray("to").mailRecipients()).filterNot { it.equals(self, true) }
     val from = message?.let { recipients(it.text("replyTo").ifEmpty { it.text("from") }).firstOrNull() }.orEmpty()
@@ -160,19 +166,19 @@ internal fun MailCompose(
     val replyTo = if (mode == "replyAll") (listOfNotNull(primary) + originalTo).distinctBy { it.lowercase() }
         else listOfNotNull(primary ?: originalTo.firstOrNull())
     var to by remember(address) {
-        mutableStateOf(session.uri.getQueryParameter("to") ?: if (message != null && mode != "forward") {
+        mutableStateOf(receipt.optJSONObject("form")?.text("toText") ?: session.uri.getQueryParameter("to") ?: if (message != null && mode != "forward") {
             replyTo.joinToString(", ")
         } else seed.optJSONArray("to").mailRecipients())
     }
     var cc by remember(address) {
         val replyCc = recipients(message?.optJSONArray("cc").mailRecipients())
             .filterNot { candidate -> candidate.equals(self, true) || replyTo.any { it.equals(candidate, true) } }
-        mutableStateOf(if (mode == "replyAll") replyCc.distinctBy { it.lowercase() }.joinToString(", ")
+        mutableStateOf(receipt.optJSONObject("form")?.text("ccText") ?: if (mode == "replyAll") replyCc.distinctBy { it.lowercase() }.joinToString(", ")
         else seed.optJSONArray("cc").mailRecipients())
     }
-    var bcc by remember(address) { mutableStateOf(seed.optJSONArray("bcc").mailRecipients()) }
+    var bcc by remember(address) { mutableStateOf(receipt.optJSONObject("form")?.text("bccText") ?: seed.optJSONArray("bcc").mailRecipients()) }
     var subject by remember(address) {
-        mutableStateOf(session.uri.getQueryParameter("subject") ?: (message?.text("subject")?.ifBlank { null } ?: seed.text("subject")).let {
+        mutableStateOf(receipt.optJSONObject("form")?.text("subject") ?: session.uri.getQueryParameter("subject") ?: (message?.text("subject")?.ifBlank { null } ?: seed.text("subject")).let {
             when {
                 message == null || it.isEmpty() -> it
                 mode == "forward" -> if (it.startsWith("Fwd:", true)) it else "Fwd: $it"
@@ -187,22 +193,23 @@ internal fun MailCompose(
             "\n\n---------- ${session.copy("Forward")} ----------\n" +
                 "${session.copy("From")}: ${message.text("from")}\n${session.copy("Subject")}: ${message.text("subject")}\n\n$text"
         } else if (message == null) seed.text("body") else ""
-        mutableStateOf(session.uri.getQueryParameter("body") ?: initialText)
+        mutableStateOf(receipt.optJSONObject("form")?.text("body") ?: session.uri.getQueryParameter("body") ?: initialText)
     }
     var signature by remember(address) { mutableStateOf(seed.optBoolean("includeSignature", true)) }
     var rich by remember(address) { mutableStateOf(seed.text("format") != "plain") }
     var draftId by remember(address) { mutableStateOf(seed.id.takeIf { draftRoute.isNotEmpty() }.orEmpty()) }
     var createKey by remember(address) { mutableStateOf(UUID.randomUUID().toString()) }
     var sendKey by remember(address) { mutableStateOf(UUID.randomUUID().toString()) }
-    var sendId by remember(address) { mutableStateOf("") }
-    var undoUntil by remember(address) { mutableLongStateOf(0L) }
-    var sendingStatus by remember(address) { mutableStateOf("") }
-    var pendingSend by remember(address) { mutableStateOf<JSONObject?>(null) }
+    var sendId by remember(address) { mutableStateOf(receipt.text("actionId")) }
+    var undoUntil by remember(address) { mutableLongStateOf(receipt.optLong("undoUntil")) }
+    var sendingStatus by remember(address) { mutableStateOf(receipt.text("status")) }
+    var pendingSend by remember(address) { mutableStateOf(receipt.optJSONObject("outgoing").takeIf { sendId.isEmpty() }) }
     var savedSnapshot by remember(address) { mutableStateOf<String?>(null) }
     val providerDraft = account.source in setOf("gmail", "microsoft")
     var attachments by remember(address) { mutableStateOf(seed.rows("attachments")) }
-    var documents by remember(address) { mutableStateOf(emptyList<JSONObject>()) }
-    var forwarded by remember(address) { mutableStateOf(if (mode == "forward")
+    var documents by remember(address) { mutableStateOf(seed.rows("documents")) }
+    var forwarded by remember(address) { mutableStateOf(if (seed.has("forwarded"))
+        seed.rows("forwarded").map { ForwardedFile(it.text("name"), it.obj("reference")) } else if (mode == "forward")
         forwardedFiles(account, thread, message, folder, 10 - attachments.size) else emptyList()) }
     var picking by remember { mutableStateOf(false) }
     val room = attachments.size + documents.size + forwarded.size < 10
@@ -211,7 +218,10 @@ internal fun MailCompose(
     }
     val pickFile = rememberMailFilePicker(session, actions, onUploaded = ::attach)
     val pickMedia = rememberMailFilePicker(session, actions, media = true, onUploaded = ::attach)
-    fun releaseSend() {
+    suspend fun releaseSend() {
+        store.clear()
+        pendingSend = null
+        sendingStatus = ""
         draftId = ""
         sendId = ""
         savedSnapshot = null
@@ -252,6 +262,16 @@ internal fun MailCompose(
         return result
     }
 
+    fun freeze(outgoing: JSONObject): JSONObject {
+        val form = JSONObject().put("toText", to).put("ccText", cc).put("bccText", bcc)
+            .put("subject", subject).put("body", body).put("includeSignature", signature)
+            .put("format", if (rich) "rich" else "plain")
+            .put("attachments", JSONArray(attachments)).put("documents", JSONArray(documents))
+            .put("forwarded", JSONArray(forwarded.map { JSONObject().put("name", it.name).put("reference", it.reference) }))
+        if (message != null) form.put("original", JSONObject().put("messageId", message.text("messageId")))
+        return JSONObject().put("form", form).put("outgoing", outgoing)
+    }
+
     val snapshot = payload().toString()
     LaunchedEffect(address, snapshot, pendingSend, sendId) {
         if (providerDraft && ready && snapshot != savedSnapshot) {
@@ -283,10 +303,20 @@ internal fun MailCompose(
                 }
                 sendingStatus = status
                 when (status) {
-                    "sent" -> { session.emit("back"); break }
-                    "cancelled", "draft", "undone", "ready" -> { releaseSend(); break }
+                    "sent" -> {
+                        try { store.clear(); session.emit("back") }
+                        catch (cancelled: CancellationException) { throw cancelled }
+                        catch (_: Exception) { sendingStatus = "checking" }
+                        break
+                    }
+                    "cancelled", "draft", "undone" -> {
+                        try { releaseSend() }
+                        catch (cancelled: CancellationException) { throw cancelled }
+                        catch (_: Exception) { sendingStatus = "checking" }
+                        break
+                    }
                     "failed", "delivery_unknown" -> break
-                    "sending", "dispatching", "held", "updating" -> Unit
+                    "sending", "dispatching", "held", "updating", "ready" -> Unit
                     else -> { sendingStatus = "checking"; break }
                 }
                 delay(2_000)
@@ -349,7 +379,8 @@ internal fun MailCompose(
     }
     val media = EmailMediaReview(session, if (pendingSend == null) body else "")
     val canSubmit = ready && media.allowed || pendingSend != null && actions.busy == null && sendId.isEmpty()
-    PageButton(session.copy("Send"), canSubmit && grant.optBoolean("canSend")) {
+    if (pendingSend != null) PageNote(session.mail("compose.deliveryCheck"))
+    PageButton(if (pendingSend == null) session.copy("Send") else session.copy("Try again"), canSubmit && grant.optBoolean("canSend")) {
         actions.submit("send", session.mail("mail.draftUnavailable")) {
             val retrying = pendingSend != null
             if (!retrying) media.validate(body)
@@ -359,25 +390,32 @@ internal fun MailCompose(
                 check(draftId.isNotEmpty() && fingerprint.isNotEmpty())
                 JSONObject().put("draftId", draftId).put("expectedFingerprint", fingerprint)
             } else payload().put("folder", folder).put("idempotencyKey", sendKey)
-            pendingSend = outgoing.put("holdMs", 15_000)
+            val frozen = freeze(outgoing.put("holdMs", 15_000))
+            store.save(frozen)
+            pendingSend = outgoing
             val result = try {
                 session.post(account.endpoint + "/send", outgoing)
             } catch (error: PageFailure) {
                 val status = error.code.removePrefix("HTTP_").toIntOrNull()
                 if (!retrying && status != null && status in 400..499 && status !in setOf(408, 429) &&
-                    error.detail?.text("code") !in setOf("DELIVERY_UNKNOWN", "SEND_KEY_REUSED")) pendingSend = null
+                    error.detail?.text("code") !in setOf("DELIVERY_UNKNOWN", "SEND_KEY_REUSED")) {
+                    store.clear()
+                    pendingSend = null
+                }
                 throw error
             }
-            pendingSend = null
             undoUntil = parseTime(result.text("sendAfter"))?.time ?: 0L
             sendingStatus = result.text("status")
             when (sendingStatus) {
                 "held", "sending" -> {
-                    sendId = result.text("actionId")
-                    check(sendId.isNotEmpty())
+                    val action = result.text("actionId")
+                    check(action.isNotEmpty())
+                    store.save(frozen.put("actionId", action).put("status", sendingStatus).put("undoUntil", undoUntil))
+                    sendId = action
+                    pendingSend = null
                 }
-                "failed" -> error("Mail delivery failed")
-                else -> session.emit("back")
+                "sent" -> { store.clear(); session.emit("back") }
+                else -> error("Mail delivery could not be confirmed")
             }
         }
     }
