@@ -8,7 +8,7 @@ import works.nessie.ui.*
 
 private const val signatureApi = "$clientMarketingApi/email-signature"
 
-private val signatureToken = Regex("""\{([A-Z][A-Z0-9_]{0,63})}""")
+private val signatureToken = Regex("""\{([A-Z][A-Z0-9_]{0,63})\}""")
 internal fun resolveSignature(source: String, values: Map<String, String>) = source.lineSequence()
     .mapNotNull { line ->
         var visible = !signatureToken.containsMatchIn(line)

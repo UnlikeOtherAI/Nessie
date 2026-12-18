@@ -13,7 +13,11 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
         "customerDisplayName":"Alex Morgan","outboxReplyAnchorId":"incoming","replyWindow":{"state":"open"}}]}""")
     private val messages = JSONArray("""[{"id":"incoming","kind":"inbound","body":"Can we approve this today?",
         "streamId":"stream","senderLabel":"Alex Morgan","occurredAt":"2026-12-18T12:00:00Z"}]""")
-    init { server.getString("reply", null)?.let { messages.put(JSONObject(it)) } }
+    init {
+        // Exercise the device's ICU regex engine, which differs from the JDK.
+        check(resolveSignature("{FULL_NAME}\n{PHONE}", mapOf("FULL_NAME" to "Alex")) == "Alex")
+        server.getString("reply", null)?.let { messages.put(JSONObject(it)) }
+    }
     private var held = server.getBoolean("held", false)
     private var sendAfter = server.getString("sendAfter", "").orEmpty()
 
