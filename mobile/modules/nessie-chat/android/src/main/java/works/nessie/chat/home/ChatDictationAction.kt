@@ -78,9 +78,18 @@ internal class PageDictation(private val publish: (String, String) -> Unit) {
 
 internal val LocalPageDictation = staticCompositionLocalOf<PageDictation?> { null }
 
+internal data class DictationControl(val action: NessieBarAction, val error: String?, val active: Boolean)
+
 @Composable
 internal fun ChatDictationAction(session: PageSession, onTranscript: (String) -> Unit) {
-    val recorder = LocalPageDictation.current ?: return
+    val control = rememberDictationControl(session, onTranscript) ?: return
+    with(control.action) { NessieIconButton(icon, label, onClick, enabled = enabled) }
+    control.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+}
+
+@Composable
+internal fun rememberDictationControl(session: PageSession, onTranscript: (String) -> Unit): DictationControl? {
+    val recorder = LocalPageDictation.current ?: return null
     val owner = session.route.owner
     val answer by rememberUpdatedState(onTranscript)
     val scope = rememberCoroutineScope()
@@ -89,9 +98,9 @@ internal fun ChatDictationAction(session: PageSession, onTranscript: (String) ->
     var error by remember { mutableStateOf<String?>(null) }
     DisposableEffect(owner) { onDispose { recorder.retire(owner) } }
     val t = session.copy
-    NessieIconButton(if (recording) NessieIconName.Stop else NessieIconName.Microphone,
-        if (recording) t("Stop recording") else t("Dictate"), {
-            if (busy) return@NessieIconButton
+    val action = NessieBarAction(if (recording) NessieIconName.Stop else NessieIconName.Microphone,
+        if (recording) t("Stop recording") else t("Dictate"), enabled = !busy) {
+            if (busy) return@NessieBarAction
             busy = true
             error = null
             val wasRecording = recording
@@ -116,6 +125,6 @@ internal fun ChatDictationAction(session: PageSession, onTranscript: (String) ->
                     if (!wasRecording || error != null) { recording = false; busy = false }
                 }
             }
-        }, enabled = !busy)
-    error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+        }
+    return DictationControl(action, error, recording || busy)
 }

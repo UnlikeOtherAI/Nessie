@@ -5,6 +5,9 @@ import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
@@ -179,62 +182,67 @@ internal fun ConversationComposer(
             .distinctBy { it.text("type") to it.text("id") }
         draft.save()
     }
-    NessieComposer(
-        draft.text, {
-            if (draft.attempt == null && actions.busy == null && audience == null) {
-                draft.text = it
-                draft.save()
-            }
-        },
-        copy("Message"), send,
-        isBusy = actions.busy != null,
-        canSend = draft.attempt != null || draft.text.isNotBlank() || draft.files.isNotEmpty(),
-        leading = NessieBarAction(NessieIconName.PlusCircle, copy("conversation.tools"), enabled = draft.attempt == null) {
-            tools = true
-        },
-        accessory = {
-            actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-            if (activeCall == null && draft.attempt == null && actions.busy == null) {
-                ChatDictationAction(session) { words ->
-                    draft.text = listOf(draft.text, words).filter { it.isNotBlank() }.joinToString(" ")
+    val dictation = if (activeCall == null && draft.attempt == null && actions.busy == null && audience == null) {
+        rememberDictationControl(session) { words ->
+            draft.text = listOf(draft.text, words).filter(String::isNotBlank).joinToString(" ")
+            draft.save()
+        }
+    } else null
+    Row(verticalAlignment = Alignment.Bottom) {
+        dictation?.action?.let { NessieIconButton(it.icon, it.label, it.onClick, enabled = it.enabled) }
+        NessieComposer(
+            draft.text, {
+                if (draft.attempt == null && actions.busy == null && audience == null) {
+                    draft.text = it
                     draft.save()
                 }
-            }
-            if (top) device?.let { chosen ->
-                NessieChip(chosen.conversationLabel(), isSelected = true, onClick = { browser = true },
-                    onRemove = if (draft.attempt == null) ({ device = null }) else null)
-            }
-            if (wantsMention && roomMention) {
-                if (rooms.failed) NessieErrorState(copy("Try again"), onRetry = actions::refresh,
-                    layout = NessieStateLayout.Inline)
-                rooms.value.orEmpty().map { it.conversationLabel() }.filter { it.contains(mentionQuery, true) }
-                    .take(8).forEach { name ->
-                        NessieListRow("#$name", onClick = {
-                            draft.text = draft.text.substring(0, mentionStart) + "#$name "
+            },
+            copy("Message"), send,
+            modifier = Modifier.weight(1f),
+            isBusy = actions.busy != null || dictation?.active == true,
+            canSend = draft.attempt != null || draft.text.isNotBlank() || draft.files.isNotEmpty(),
+            leading = NessieBarAction(NessieIconName.PlusCircle, copy("conversation.tools"), enabled = draft.attempt == null) {
+                tools = true
+            },
+            accessory = {
+                dictation?.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+                actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+                if (top) device?.let { chosen ->
+                    NessieChip(chosen.conversationLabel(), isSelected = true, onClick = { browser = true },
+                        onRemove = if (draft.attempt == null) ({ device = null }) else null)
+                }
+                if (wantsMention && roomMention) {
+                    if (rooms.failed) NessieErrorState(copy("Try again"), onRetry = actions::refresh,
+                        layout = NessieStateLayout.Inline)
+                    rooms.value.orEmpty().map { it.conversationLabel() }.filter { it.contains(mentionQuery, true) }
+                        .take(8).forEach { name ->
+                            NessieListRow("#$name", onClick = {
+                                draft.text = draft.text.substring(0, mentionStart) + "#$name "
+                                draft.save()
+                            })
+                        }
+                }
+                if (wantsMention && !roomMention) candidates.filter { (_, id, name) ->
+                    id.isNotEmpty() && name.isNotEmpty() && name.startsWith(mentionQuery, ignoreCase = true)
+                }.take(5).forEach { (type, id, name) ->
+                    NessieListRow(name, meta = if (type == "user" && id in guests) copy("guest") else null,
+                        onClick = { insertMention(type, id, name) })
+                }
+                draft.files.forEach { file ->
+                    NessieListRow(file.text("filename"), accessory = NessieRowAccessory.Chevron, onClick = {
+                        if (draft.attempt == null) actions.submit(file.id, copy("Try again")) {
+                            session.exchange("/api/attachments/${segment(file.id)}", "DELETE")
+                            draft.files = draft.files.filterNot { it.id == file.id }
                             draft.save()
-                        })
-                    }
-            }
-            if (wantsMention && !roomMention) candidates.filter { (_, id, name) ->
-                id.isNotEmpty() && name.isNotEmpty() && name.startsWith(mentionQuery, ignoreCase = true)
-            }.take(5).forEach { (type, id, name) ->
-                NessieListRow(name, meta = if (type == "user" && id in guests) copy("guest") else null,
-                    onClick = { insertMention(type, id, name) })
-            }
-            draft.files.forEach { file ->
-                NessieListRow(file.text("filename"), accessory = NessieRowAccessory.Chevron, onClick = {
-                    if (draft.attempt == null) actions.submit(file.id, copy("Try again")) {
-                        session.exchange("/api/attachments/${segment(file.id)}", "DELETE")
-                        draft.files = draft.files.filterNot { it.id == file.id }
-                        draft.save()
-                    }
-                })
-            }
-            if (draft.attempt != null && !draft.sending) {
-                NessieButton(copy("Try again"), send, enabled = actions.busy == null)
-            }
-        },
-    )
+                        }
+                    })
+                }
+                if (draft.attempt != null && !draft.sending) {
+                    NessieButton(copy("Try again"), send, enabled = actions.busy == null)
+                }
+            },
+        )
+    }
     if (computer && top && bound.isNotEmpty()) {
         ConversationComputer(session, route.thread, channel.text("projectId"), bound, draft.text) { launched ->
             computer = false

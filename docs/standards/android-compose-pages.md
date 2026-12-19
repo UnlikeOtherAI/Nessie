@@ -30,7 +30,10 @@ The shell owns the route registry, including legacy addresses and sheet presenta
 The conversation calls `ConversationCards(session: PageSession, message: JSONObject,
 channelId: String, threadId: String, onRefresh: () -> Unit)` with the full message wire
 object. All navigation uses `session.open(path)` or `session.emit("back")`. Use
-`session.emit("present-web")` only for an explicit Open in web action. Page actions
+`session.emit("present-web")` only for an explicit Open in web action. Personal assistant email setup uses the
+validated Triggers address, as on iOS. Only offer it for the current non-guest
+participant with the Admin and Clients sections enabled. The active picker must
+publish the Triggers choice for that room and thread. Page actions
 carry the owner and are ignored after retirement.
 
 ## Data and lifecycle

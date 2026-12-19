@@ -46,6 +46,7 @@ import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigge
  */
 export const TriggerDetailPage = () => {
   const { t } = useTranslation('triggers')
+  const { t: shell } = useTranslation('shell')
   const navigate = useOpenRoute()
   const { triggerId } = useParams<{ triggerId?: string }>()
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -77,7 +78,7 @@ export const TriggerDetailPage = () => {
   const canOpenList = useSectionFeatures().enabled('admin')
   const backToChannels = useBack('/channels')
   const backToList = canOpenList ? () => void navigate('/admin/automations') : backToChannels
-  const backLabel = canOpenList ? t('detail.backToAutomations') : t('shell:navigation.channels')
+  const backLabel = canOpenList ? t('detail.backToAutomations') : shell('navigation.channels')
 
   if (!trigger) {
     // The header is rendered here too: loading, failure and not-found are

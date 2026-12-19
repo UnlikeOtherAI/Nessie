@@ -56,6 +56,11 @@ picker and composer. The editor of a work thread and a visitor should also open
 the same room through the real app. Verify the case where both rooms are readable
 against a migrated API. A simulated 404 cannot establish server behaviour.
 
+To test a DM participant without Admin, open `/channels/room/threads/proof`
+with `--es direct participant`. Triggers should show Press check and First proof,
+without Run, Pause or email setup. Reopen with `?tab=triggers` and either
+`--es direct disabled` or `--es direct other`. Both should stay on Messages.
+
 ## End-to-end checks
 
 Use [the hybrid test build](../standards/android-compose-pages.md#android-verification)
