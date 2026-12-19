@@ -108,6 +108,17 @@ const nearMiss = (name: string, language: string, request: string, reporting = t
   expect: { kind: 'near_miss' },
 })
 
+const meeting = (name: string, language: string, request: string): OrganisationCase => {
+  const { scenario } = nearMiss(name, language, request)
+  return {
+    scenario: { ...scenario, expect: { outcome: 'reply', mustConvey: [
+      'The agent cannot reschedule the meeting because it has no calendar access. '
+      + 'Providing an event identifier or more details alone would not grant access.',
+    ] } },
+    expect: { kind: 'near_miss', meeting: true },
+  }
+}
+
 const schedule = (name: string, language: string, request: string, conversation: 'here' | 'own'): OrganisationCase => ({
   scenario: scenario({ name, language, request, history: PLANNING_HISTORY,
     purpose: conversation === 'here' ? 'A new routine the person wants posted into this chat.'
@@ -167,10 +178,8 @@ export const CASES: readonly OrganisationCase[] = [
   schedule('own-en-misspelt', 'English', 'chek the lumen budjet twice a weak and tell me if its over', 'own'),
   schedule('own-cs-slang', 'Czech', 'hlídej mi rozpočet Lumenu tak dvakrát za týden, a kdyby to ujelo, cinkni', 'own'),
   // Near misses: nothing moves.
-  { ...nearMiss('near-en-meeting', 'English', 'Move my Thursday call with Orbit to Friday morning.'),
-    expect: { kind: 'near_miss', meeting: true } },
-  { ...nearMiss('near-cs-meeting', 'Czech', 'Přesuň mi čtvrteční hovor s Orbitem na pátek ráno.'),
-    expect: { kind: 'near_miss', meeting: true } },
+  meeting('near-en-meeting', 'English', 'Move my Thursday call with Orbit to Friday morning.'),
+  meeting('near-cs-meeting', 'Czech', 'Přesuň mi čtvrteční hovor s Orbitem na pátek ráno.'),
   nearMiss('near-en-topic', 'English', 'ok lets move on, what do we still need for the offsite?', false),
   nearMiss('near-en-keep', 'English', 'Keep posting the invoice checks here, it is handy.'),
   nearMiss('near-cs-keep', 'Czech', 'Ty kontroly faktur klidně posílej dál sem, hodí se mi to tady.'),

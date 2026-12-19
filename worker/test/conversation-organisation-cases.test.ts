@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { inventedId, scenarioMessages } from '../test-harness/agent-communication/scenario-prompt.js'
+import { inventedId, prepareScenario, scenarioMessages } from '../test-harness/agent-communication/scenario-prompt.js'
 import {
   CASES, DIGEST, OTHER_CHAT, SCHEDULE, THIS_CHAT, TOOLS, type Expectation,
 } from '../test-harness/conversation-organisation/cases.js'
@@ -42,6 +42,16 @@ test('every case builds a transcript, and only a chat with updates reporting int
   const kinds = new Set(CASES.map(({ expect }) => expect.kind === 'schedule' ? `schedule:${expect.conversation}`
     : expect.kind))
   assert.deepEqual([...kinds].sort(), ['move', 'near_miss', 'schedule:here', 'schedule:own'])
+})
+
+test('calendar cases require an explanation of missing access without giving the answer to the agent', () => {
+  const meetings = CASES.filter(({ expect }) => expect.kind === 'near_miss' && expect.meeting)
+  assert.deepEqual(meetings.map(({ scenario }) => scenario.language).sort(), ['Czech', 'English'])
+  for (const { scenario } of meetings) {
+    const { judge } = prepareScenario(scenario)
+    assert.equal(judge.mustConvey.length, 1)
+    assert.equal(scenarioMessages(scenario).some(message => message.content?.includes(judge.mustConvey[0]!)), false)
+  }
 })
 
 test('the run fact names each source as production does, and the catalogue holds every tool', () => {

@@ -50,7 +50,9 @@ fails. A request naming a single source must leave unlisted updates alone.
 The communication judge sees the conversation and all tool results. It checks
 written Move replies, including whether the agent explains what stayed behind
 after a partial move or refusal, and checks replies to calendar requests when
-the agent has no calendar access. A successful Move can use its card alone.
+the agent has no calendar access. In those cases the reply must explain
+that access is missing. Promising to reschedule after receiving an event ID
+fails the check. A successful Move can use its card alone.
 A separate check reads the instructions for twice-weekly budget checks in
 isolation. They need to identify the project, use its existing budget and
 notify only on overspend. The judge uses the agent endpoint unless you set
