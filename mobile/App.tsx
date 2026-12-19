@@ -31,7 +31,9 @@ import {
   startNativeVoiceCall,
 } from './modules/nessie-voice-call'
 import { AndroidPage, cancelAndroidLaunch, hasAndroidPages, rememberAndroidLaunch, returningToAndroid } from './src/components/AndroidPages'
-import { androidLaunchTimeout, androidPageTab, isComposePage, launchDestination } from './src/lib/android-pages'
+import {
+  androidLaunchTimeout, androidPageTab, isComposePage, launchDestination, launchTab,
+} from './src/lib/android-pages'
 import { belongsToPageConsent } from './src/lib/android-consent'
 import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'
 import {
@@ -211,7 +213,7 @@ const Shell = (): React.JSX.Element => {
   const nativeStack = chatPreview.stackActive()
   const nativeStackRef = useRef(nativeStack)
   nativeStackRef.current = nativeStack
-  const pendingTabIndexRef = useRef<number | null>(null)
+  const pendingTabKey = useRef<(typeof TABS)[number]['key'] | null>(null)
   const cachedHomeRequested = useRef(false)
   const [hasInitialCachedHome] = useState(() =>
     Boolean(nativeStack && nativeChannelsHomeEnabled && chatApiOrigin && hasCachedNativeHome()),
@@ -241,16 +243,21 @@ const Shell = (): React.JSX.Element => {
   }, [currentPath, index, lastKnownScreen.section, nativeCopy, navigationTabs, padStack,
     presentation.attentionBadges, presentation.creationOffersTicket, presentation.creationOffersProject])
   useEffect(() => {
-    if (!nativeChannelsHomeEnabled) return
+    if (!nativeChannelsHomeEnabled && !androidLaunch) return
     let active = true
     void recallNativeTheme().then(message => {
       if (active && message && !currentPathRef.current) dispatchPresentation(message)
     })
     void recallNativeTabs().then(tabs => {
-      if (active && tabs && tabsRef.current === TABS) applyNavigationTabs(tabs)
+      if (!active || !tabs || tabsRef.current !== TABS || currentPathRef.current) return
+      applyNavigationTabs(tabs)
+      if (androidLaunch) {
+        const next = launchTab(tabs, pendingTabKey.current ?? 'channels')
+        if (next >= 0) setIndex(next)
+      }
     })
     return () => { active = false }
-  }, [])
+  }, [androidLaunch])
   const kelpie = useNativeKelpie(ADMIN_URL, runScript)
   const fileExporter = useMemo(() => createNativeFileExporter(
     createNativeExportFile,
@@ -652,19 +659,19 @@ const Shell = (): React.JSX.Element => {
         launchChoice.current = undefined
         if (launchTarget) navigateTo(launchTarget)
         if (isAuthGateRoute(path)) {
-          pendingTabIndexRef.current = null
+          pendingTabKey.current = null
           clearCachedNativeHome()
           clearNativeThemeMemory()
           if (nativeStackRef.current) sendNativeStack({ t: 'reset', clearCached: true })
           return
         }
-        const queuedTab = pendingTabIndexRef.current
+        const queuedTab = pendingTabKey.current
         if (queuedTab !== null) {
-          pendingTabIndexRef.current = null
-          if (nativeStackRef.current) {
-            sendNativeStack({ t: 'tab', key: tabsRef.current[queuedTab]?.key ?? '', reselect: false })
-          }
-          changeTabIndex(queuedTab)
+          pendingTabKey.current = null
+          const next = launchTab(tabsRef.current, queuedTab, pendingPushPath)
+          if (next < 0) return
+          if (nativeStackRef.current) sendNativeStack({ t: 'tab', key: queuedTab, reselect: false })
+          changeTabIndex(next)
         }
       },
       setIndex,
@@ -708,7 +715,7 @@ const Shell = (): React.JSX.Element => {
     if (currentPathRef.current === null) {
       launchChoice.current = undefined
       wakeWebView()
-      pendingTabIndexRef.current = next
+      pendingTabKey.current = tabsRef.current[next]?.key ?? null
       setIndex(next)
       return
     }
@@ -717,7 +724,7 @@ const Shell = (): React.JSX.Element => {
     changeTabIndex(next)
   }
   const changeTabIndex = (next: number): void => applyNativeTabIndexChange({
-    tabs: navigationTabs,
+    tabs: tabsRef.current,
     closeSearchOverlay: nativeActions.closeSearchOverlay,
     closeTransientMenus: nativeActions.closeTransientMenus,
     dismissNativeMenus,
@@ -799,7 +806,7 @@ const Shell = (): React.JSX.Element => {
             if (nativeEvent.id === 'wake-web') { launchChoice.current = undefined; wakeWebView() }
             if (nativeEvent.id === 'unavailable') { setAndroidLaunch(false); wakeWebView() }
             if (nativeEvent.id !== 'navigate' || pendingPushPath) return
-            pendingTabIndexRef.current = null
+            pendingTabKey.current = null
             const current = currentPathRef.current
             if (current === null) {
               launchChoice.current = nativeEvent.value
@@ -821,7 +828,7 @@ const Shell = (): React.JSX.Element => {
       renderNativeChat={(theme, stack, header) => chatPreview.render(
         display.keyboardOpen || display.androidKeyboardOpen ? 0 : Platform.OS === 'android'
           ? androidComposeClearance(display.insets.bottom, sideTabs)
-          : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header,
+          : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header, nativeMoreOpen || teamPicker.open,
       )}
       renderNativeSheets={chatPreview.renderSheets}
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}

@@ -47,7 +47,7 @@ type Column = {
 
 /** The hosted list keeps its command handlers. Its native sibling draws only the current revision. */
 export function AndroidPageLayers({
-  page, palette, tablet, listRight, columns, hidden, painted, admissions, send, onReady,
+  page, palette, tablet, listRight, columns, hidden, covered, painted, admissions, send, onReady,
 }: {
   page?: Parameters<AndroidAdmissions['admits']>[0]
   palette: Record<string, string>
@@ -55,6 +55,7 @@ export function AndroidPageLayers({
   listRight?: number
   columns: Column[]
   hidden: boolean
+  covered: boolean
   painted: string | null
   admissions: AndroidAdmissions
   send: NativeChatViewProps['onAction']
@@ -63,21 +64,23 @@ export function AndroidPageLayers({
   const { width } = useWindowDimensions()
   const current = columns.filter(column => admissions.matches(column))
   const list = tablet ? current.find(column => column.kind === 'menu') : undefined
-  const visible = !hidden && admissions.presented(page, painted)
+  const displayed = !hidden && admissions.presented(page, painted)
+  const visible = displayed && !covered
   const { menuWidth: left, channelsWidth } = androidPageColumns(page?.path, tablet ? width : 0, listRight, list?.bounds)
-  const regions = page ? (visible && left && list ? [list] : []) : current
+  const regions = page ? (displayed && left && list ? [list] : []) : current
   return <>
     {!hidden && regions.map(column => {
       const owner = column.kind + '/' + column.owner
       const bounds = page ? { left: 0, top: 0, bottom: Number(palette.clearance) || 0, width: left } : column.bounds
       return <AndroidPage key={owner} owner={owner} column={column.json} palette={palette}
-        style={{ position: 'absolute', ...bounds }} onAction={({ nativeEvent }) => {
-          if (nativeEvent.owner === owner && admissions.matches(column)) send({ nativeEvent })
+        style={{ position: 'absolute', ...bounds }} pointerEvents={covered ? 'none' : 'auto'}
+        importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'} onAction={({ nativeEvent }) => {
+          if (!covered && nativeEvent.owner === owner && admissions.matches(column)) send({ nativeEvent })
         }} />
     })}
     {page && <AndroidPage key={page.owner} owner={page.owner} presented={visible}
       palette={{ ...palette, channelsWidth: String(channelsWidth) }}
-      style={[StyleSheet.absoluteFill, { left, opacity: visible ? 1 : 0 }]}
+      style={[StyleSheet.absoluteFill, { left, opacity: displayed ? 1 : 0 }]}
       importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
       accessibilityElementsHidden={!visible} pointerEvents={visible ? 'auto' : 'none'} onAction={event => {
         if (event.nativeEvent.owner !== page.owner || !admissions.admits(page)) return

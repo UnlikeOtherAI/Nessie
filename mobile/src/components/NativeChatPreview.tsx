@@ -450,14 +450,16 @@ export function useNativeChatPreview(
         else send({ nativeEvent })
       }} />
   }
-  const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number) => {
+  const render = (
+    bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number, covered: boolean,
+  ) => {
     if (nativePages) {
       if (stackLayer) return null
       return <AndroidPageLayers page={androidPage}
         listRight={theme.listColumn?.section === 'channels' ? theme.listColumn.right : undefined}
         palette={nativeChatPalette(theme, bottom, locale)}
         tablet={formFactor === 'tablet' || formFactor === 'large-phone-landscape'} columns={columns}
-        hidden={webMenuOpen || nativeSheetOpen} painted={painted} admissions={androidRoute.current}
+        hidden={webMenuOpen || nativeSheetOpen} covered={covered} painted={painted} admissions={androidRoute.current}
         send={send} onReady={event => { setPainted(event.owner); sendAction(event) }} />
     }
     if (!Screen || !chatPreviewEnabled) return null

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
   AndroidAdmissions, androidLaunchTimeout, androidPageColumns, androidPageTab,
-  isAndroidPage, isComposePage, launchDestination, launchPaths,
+  isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab,
 } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
 
@@ -43,6 +43,14 @@ test('Compose follows the owning tab even if a delayed screen message still name
   assert.equal(androidPageTab(tabs, 1, '/account-menu'), 1)
   assert.equal(androidPageTab(tabs.slice(1), 1, '/comms'), 1)
   assert.equal(androidPageTab(tabs, 2, undefined), 2)
+})
+
+test('a cached tab follows its key through reorder, revocation and notification launches', () => {
+  const tabs = [{ key: 'comms' }, { key: 'channels' }, { key: 'dev' }]
+  assert.equal(launchTab(tabs, 'channels'), 1)
+  assert.equal(launchTab(tabs, 'comms'), 0)
+  assert.equal(launchTab(tabs, 'project:old'), -1)
+  assert.equal(launchTab(tabs, 'comms', '/alerts'), -1)
 })
 
 test('the handoff deadline cannot drop a cached room while the document is still loading', () => {

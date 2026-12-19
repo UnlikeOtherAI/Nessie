@@ -28,6 +28,22 @@ internal class ConversationTranscriptState {
     var documents by mutableStateOf(emptyMap<String, JSONObject>())
     private val finishedRuns = mutableSetOf<String>()
     private val chunks = mutableMapOf<String, MutableSet<String>>()
+    var withdrawn by mutableStateOf(false)
+        private set
+
+    fun withdraw() {
+        rows = emptyList()
+        parent = null
+        cursor = ""
+        runs = emptyMap()
+        documents = emptyMap()
+        chunks.clear()
+        acknowledged = ""
+        ready = false
+        failed = true
+        withdrawn = true
+    }
+
     var ready by mutableStateOf(false)
     var failed by mutableStateOf(false)
     var older by mutableStateOf(false)
@@ -55,6 +71,7 @@ internal class ConversationTranscriptState {
             val meta = response.obj("meta")
             cursor = if (meta.optBoolean("hasMore")) meta.text("nextCursor").takeUnless { it == before }.orEmpty() else ""
         }
+        withdrawn = false
         ready = true
     }
 
@@ -64,7 +81,7 @@ internal class ConversationTranscriptState {
         olderFailed = false
         try { read(session, route, cursor) }
         catch (error: CancellationException) { throw error }
-        catch (_: Exception) { olderFailed = true }
+        catch (error: Exception) { if (error.accessLost) withdraw() else olderFailed = true }
         finally { older = false }
     }
 
@@ -151,10 +168,10 @@ internal fun rememberConversationTranscript(
             state.read(session, route)
             state.failed = false
         } catch (error: CancellationException) { throw error }
-        catch (_: Exception) { state.failed = true }
+        catch (error: Exception) { if (error.accessLost) state.withdraw() else state.failed = true }
     }
-    LaunchedEffect(enabled, state, revision) {
-        if (!enabled) return@LaunchedEffect
+    LaunchedEffect(enabled, state, revision, state.withdrawn) {
+        if (!enabled || state.withdrawn) return@LaunchedEffect
         coroutineScope {
             launch {
                 try { state.bootstrap(session, route) }
@@ -280,7 +297,7 @@ internal fun ConversationTranscript(
             list.scrollToItem(rows.size + runs.size + state.documents.size + if (pending == null) 1 else 2)
         }
     }
-    val reading = pageCanAcknowledge() && activity == null
+    val reading = pageCanAcknowledge() && activity == null && !state.withdrawn
     LaunchedEffect(reading, newest, positioned, state.acknowledgedEnabled, LocalGrantRevision.current) {
         if (!reading || !positioned || !state.acknowledgedEnabled || newest.isEmpty() || state.acknowledged == newest ||
             !channel.optBoolean("viewerIsMember", true)) return@LaunchedEffect
@@ -293,6 +310,10 @@ internal fun ConversationTranscript(
         catch (_: Exception) { }
     }
     if (!state.ready && !state.failed) NessieSpinner(label = copy("Loading…"))
+    if (state.withdrawn) {
+        NessieErrorState(copy("Conversation unavailable"), onRetry = { state.refresh++ })
+        return
+    }
     if (state.failed) NessieErrorState(copy("Could not load this message."), onRetry = { state.refresh++ })
     if (missing) NessieErrorState(copy("This message is no longer available to you."))
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }

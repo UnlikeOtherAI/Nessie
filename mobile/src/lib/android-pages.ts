@@ -7,6 +7,12 @@ export function launchDestination(path: string | null, push: string | null, sele
   return launchPaths.find(value => value === selected && value !== path) ?? null
 }
 
+/** A tab can move or disappear between the cached dock and the authorized
+ * navigation message. Never reinterpret an old index using the new order. */
+export function launchTab(tabs: readonly { key: string }[], key: string, push?: string | null) {
+  return push ? -1 : tabs.findIndex(tab => tab.key === key)
+}
+
 /** Document startup is bounded by useNativeBootRecovery, including a hung request,
  * a blank document and retry. Entry-ready only means the loading UI mounted.
  * Start a separate handoff deadline once Channels can actually issue a grant. */

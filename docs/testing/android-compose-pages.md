@@ -61,6 +61,23 @@ with `--es direct participant`. Triggers should show Press check and First proof
 without Run, Pause or email setup. Reopen with `?tab=triggers` and either
 `--es direct disabled` or `--es direct other`. Both should stay on Messages.
 
+For recovery checks, launch the device fixture with the following Android intent extras.
+
+- Open `/comms/conversations/client` with `--es fault revoked` and tap Refresh. The
+  second request returns 403. Check that no message or composer remains. With
+  `--es fault temporary`, the second request returns 503 and Retry recovers.
+- Open `/channels` once, then return through `/launch` with `--es fault mail`.
+  Choose Print desk. Only the first accounts read fails. Retry must open the
+  selected mailbox. Cancel must leave the person in Channels.
+- On `/channels/room/threads/proof`, use `--es approval activity`. Check the
+  localized failure message and open Thought process from the message menu.
+  The fixture also checks ambiguous mentions and principal identity on startup.
+- Open `/channels/inbox/mail/mailbox/box/compose` and edit a draft. Stop
+  the process before Send. Check that recipients, subject and body return.
+- Open `/calendar`. Inspect the guest reply on Proof review, then create an
+  event in Press. Change the destination to Personal and check the saved
+  request has no team attendees, team-wide invitation or away flag.
+
 ## End-to-end checks
 
 On a returning launch, set `ANDROID_DOCUMENT_DELAY_MS=16000` and tap the cached

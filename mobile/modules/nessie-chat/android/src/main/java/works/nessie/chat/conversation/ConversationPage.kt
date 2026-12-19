@@ -68,7 +68,9 @@ internal fun ConversationPage(session: PageSession) {
         }) }) { NessieErrorState(copy("Conversation unavailable")) }
         return
     }
-    val detail = readPage(address.channelApi, actions.version) { session.get(address.channelApi) }
+    val detail = readPageWithPolicy(address.channelApi, actions.version, clearOnAccessLoss = true) {
+        session.get(address.channelApi)
+    }
     val directory = readPage(session.route.owner, actions.version) {
         session.page("/api/v1/agents?scope=all").rows("data")
     }
@@ -76,8 +78,20 @@ internal fun ConversationPage(session: PageSession) {
         session.get("/api/v1/messaging/personal-assistant")
     }
     val restricted = detail.value?.text("access") == "limited"
-    val channel = detail.value?.optJSONObject("channel")?.let { channelWire ->
+    val room = detail.value?.optJSONObject("channel")
+    // The single-room endpoint projects the access record. Principal-bound
+    // assistants are projected by the channel directory, as in ChatDirectory.
+    val needsPresences = room != null && room.id == address.channel && room.text("type") != "dm" &&
+        !room.has("personalAssistantPresences")
+    val roomDirectory = readPageWithPolicy(address.channel to needsPresences, actions.version, clearOnAccessLoss = true) {
+        if (!needsPresences) JSONObject() else session.page("/api/v1/messaging/channels").rows("data")
+            .firstOrNull { it.id == address.channel } ?: JSONObject()
+    }
+    val channel = room?.let { channelWire ->
         JSONObject(channelWire.toString()).apply {
+            if (needsPresences && !roomDirectory.failed) {
+                roomDirectory.value?.optJSONArray("personalAssistantPresences")?.let { put("personalAssistantPresences", it) }
+            }
             if (!has("viewerIsMember")) put("viewerIsMember", detail.value?.optBoolean("viewerIsMember") == true)
         }
     }
@@ -180,7 +194,8 @@ internal fun ConversationPage(session: PageSession) {
     }
     val waitingForAgent = address.thread.isEmpty() && channel?.text("type") == "dm" &&
         (directory.loading || assistant.loading)
-    val fullTranscript = !waitingForAgent && !info && !search && !files && !tools && route.thread.isNotEmpty()
+    val fullTranscript = channel != null && !waitingForAgent && !info && !search && !files && !tools &&
+        route.thread.isNotEmpty()
     val list = rememberLazyListState()
     val draft = rememberConversationDraft(session, if (agentHome) address else route)
     val controller = rememberConversationTranscript(session, route, fullTranscript && !agentHome, actions)
@@ -207,7 +222,7 @@ internal fun ConversationPage(session: PageSession) {
             AgentVoiceBanner(session)
         },
         bottomBar = if (channel != null && !info && !search && !files && !tools && tab == "messages" &&
-            (route.thread.isNotEmpty() || agentHome) && !waitingForAgent && canWrite
+            (route.thread.isNotEmpty() || agentHome) && !waitingForAgent && !controller.withdrawn && canWrite
         ) {
             { NessieBottomBar { ConversationComposer(session, route, channel, agent, agentHome, agents, draft, controller,
                 family = family, workTools = workTools) } }

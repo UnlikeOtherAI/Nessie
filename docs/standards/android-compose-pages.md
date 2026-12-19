@@ -75,7 +75,10 @@ small copy catalogue and reading the private launch cache require no network.
 The cache contains labels and route references, never credentials or message
 bodies. A tap is an intent to navigate. Resolve it against the current account,
 team and live directory when the matching owner is visible. Either the tap or
-the directory response can arrive first. The shell starts the WebView after
+the directory response can arrive first. Keep a mailbox choice on a failed
+account read and offer Retry or Cancel. Only replace the private menu with a
+complete directory. Resolve a selected tab by key against the live tab order.
+The shell starts the WebView after
 the splash fades or on explicit navigation. If Compose never produces a menu,
 the shell abandons that mount before starting its fallback. First-time sign-in
 and account recovery still need the hosted document.
@@ -89,6 +92,18 @@ each receipt to the origin, account, organisation, team and destination. Restore
 the frozen payload or look up the server action before creating a new request.
 For Mail, check the action ID, provider and connection before accepting its
 status. A confirmed undo releases the receipt and rotates the request keys.
+Preserve editable mail and provider creation keys in that same scoped store.
+Serialize edits with send receipts so late edits cannot replace a queued send.
+
+Only acknowledge a message when its Compose owner is presented, the activity
+is resumed and the window has focus. Opening More, the team picker or a sheet
+suspends automatic receipts. Discard the Clients transcript and pagination on
+loss of access. A transient read failure can retain the previous page.
+
+The single-room endpoint determines room access. Read personal assistant
+presences from the matching channel directory entry. An explicit assistant
+mention carries both the agent ID and the principal user ID. Resolve typed
+person mentions before checking the audience and refuse ambiguous names.
 
 ## Room and team access
 
