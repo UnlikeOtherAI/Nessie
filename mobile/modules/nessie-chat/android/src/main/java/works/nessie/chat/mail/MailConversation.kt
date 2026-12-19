@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import android.text.Html
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import org.json.JSONArray
@@ -14,6 +15,7 @@ internal fun MailThread(
     session: PageSession, account: AndroidMailAccount, grant: JSONObject,
     thread: String, folder: String?, actions: PageActions,
 ) {
+    val context = LocalContext.current.applicationContext
     val endpoint = account.endpoint + "/threads/" + segment(thread)
     val path = clientsQuery(endpoint, mapOf("folder" to folder))
     val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
@@ -61,8 +63,22 @@ internal fun MailThread(
                 PageNote(session.copy("Remote images were blocked to protect your privacy."))
             }
             val raw = message.text("body")
-            if (message.text("bodyFormat") == "html") MailReading(session, raw)
-            else NessieText(raw, selectable = true)
+            if (message.text("bodyFormat") == "html") {
+                MailReading(session, raw, onCompose = if (!grant.optBoolean("canCompose")) null else { link ->
+                    actions.submit("mailto", session.mail("mail.draftUnavailable")) {
+                        // Use a stable local address so a second tap cannot overwrite a draft or a held send.
+                        val key = UUID.nameUUIDFromBytes(JSONArray(listOf(thread, message.id, link.to,
+                            link.subject, link.body)).toString().toByteArray())
+                        val address = account.path + "/compose?compose=$key"
+                        val store = ClientDraftStore(context, session.route.preferenceKey(mailDraftName(account, address)))
+                        if (store.read().length() == 0) {
+                            val form = JSONObject().put("toText", link.to).put("subject", link.subject).put("body", link.body)
+                            store.save(JSONObject().put("form", form).put("createKey", UUID.randomUUID().toString()))
+                        }
+                        session.open(address)
+                    }
+                })
+            } else PlainMailReading(session, raw)
             val zip = message.text("downloadZipPath")
             if (zip.startsWith("$endpoint/messages/")) PageButton(session.copy("Download All (.zip)"), actions.busy == null) {
                 saveFile(zip, "attachments.zip")
@@ -142,7 +158,7 @@ internal fun MailCompose(
         forward != null -> "forward"
         else -> rawMode
     }
-    val store = rememberClientDraftStore(session, "mail/send/${account.endpoint}/$address")
+    val store = rememberClientDraftStore(session, mailDraftName(account, address))
     // A held send can consume a provider draft. Reconcile it before attempting
     // to open the draft again, including after process death or rotation.
     val initial = readPage(store, actions.version) {
@@ -459,3 +475,5 @@ private fun JSONArray?.mailRecipients(): String =
 
 private fun recipients(value: String): List<String> = value.split(',', ';')
     .map { it.trim().substringAfterLast('<').substringBefore('>') }.filter(String::isNotBlank)
+
+private fun mailDraftName(account: AndroidMailAccount, address: String) = "mail/send/${account.endpoint}/$address"

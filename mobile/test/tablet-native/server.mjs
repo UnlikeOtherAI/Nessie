@@ -24,6 +24,11 @@ const fixtures = dev ? (await import('../dev-native/fixture.mjs')).createNativeD
   : (await import('../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs')).createTabletNavigationFixtures()
 if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
 const resume = androidChannels && process.env.ANDROID_RESUME_FIXTURE
+const launchEvents = []
+function recordLaunch(event) {
+  launchEvents.push({ event, at: Date.now() })
+  if (launchEvents.length > 40) launchEvents.shift()
+}
 let rotation = 0
 let documents = 0
 const recentRequests = []
@@ -98,7 +103,7 @@ const server = createServer(async (incoming, response) => {
         if (clientStates.length > 20) clientStates.shift()
       }
       response.setHeader('content-type', 'application/json')
-      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors, ...(androidChannels ? { chatEvents, transcriptEvents, rotation, documents } : {}) }))
+      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors, ...(androidChannels ? { chatEvents, transcriptEvents, launchEvents, rotation, documents } : {}) }))
       return
     }
     if (!androidChannels || url.pathname.startsWith('/api/') || incoming.headers['sec-fetch-dest'] === 'document') {
@@ -107,9 +112,11 @@ const server = createServer(async (incoming, response) => {
     if (recentRequests.length > 30) recentRequests.shift()
     if (resume && incoming.method === 'POST' && url.pathname === '/api/auth/refresh'
       && incoming.headers['x-nessie-session-client'] === 'native-android') {
+      recordLaunch('refresh')
       const valid = incoming.headers.cookie === 'nessie_refresh=fixture' + rotation
       if (!valid || resume === 'denied') { response.writeHead(401).end(); return }
       const request = { url: () => url.origin + '/api/auth/me', method: () => 'GET',
+        postData: () => null, postDataJSON: () => null,
         headers: () => ({ authorization: 'Bearer connected-mail-e2e-token' }) }
       await fixtures.respond({ fulfill: ({ json }) => {
         const me = json.data
@@ -128,8 +135,9 @@ const server = createServer(async (incoming, response) => {
           + '<path d="M12 64v-6a20 20 0 0140 0v6" fill="#fff"/></svg>')
         return
       }
-      if (androidChannels && !incoming.headers['sec-fetch-mode'] && !incoming.headers.referer &&
-        /^\/api\/v1\/messaging\/threads\/[^/]+\/(?:messages|read)$/.test(url.pathname)) {
+      const native = androidChannels && !incoming.headers['sec-fetch-mode'] && !incoming.headers.referer
+      if (native && url.pathname === '/api/v1/messaging/channels') recordLaunch('directory')
+      if (native && /^\/api\/v1\/messaging\/threads\/[^/]+\/(?:messages|read)$/.test(url.pathname)) {
         const record = event => {
           transcriptEvents.push({ event, at: Date.now() })
           if (transcriptEvents.length > 40) transcriptEvents.shift()
@@ -164,6 +172,7 @@ const server = createServer(async (incoming, response) => {
       return
     }
     if (androidChannels && incoming.headers['sec-fetch-dest'] === 'document') {
+      recordLaunch('document')
       documents++
       if (resume) response.setHeader('set-cookie',
         'nessie_refresh=fixture' + rotation + '; Path=/api/auth; HttpOnly; Max-Age=3600')

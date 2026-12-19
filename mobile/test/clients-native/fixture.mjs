@@ -81,6 +81,12 @@ export function createNativeClientsFixture() {
     if (pathname === '/api/v1/comms/email/conversations') return method === 'POST'
       ? firstEmail.post(request.postDataJSON(), json, error) : error(405, 'METHOD_NOT_ALLOWED', 'POST required')
     if (firstEmail.active() && pathname === '/api/v1/comms/endpoints' && method === 'GET') return shared(firstEmail.endpoints)
+    if (channels && method === 'GET' && pathname.startsWith('/api/v1/comms/mail/accounts/')
+        && /\/threads\/thread-[12]$/.test(pathname)) return shared(data => ({
+      ...data, messages: data.messages.map(row => ({ ...row, body: row.body + (row.bodyFormat === 'html'
+        ? '<p><a href="mailto:proof+print@studio.invalid?subject=Colour%20proof&amp;body=Hello%20Casey">Email the studio</a></p>'
+        : '\r\n> Please check the print budget.') })),
+    }))
     if (await journeys.handle(route, request, shared) !== false) return
     if (pathname === '/api/auth/me') return shared(me => {
       const { teamId, organizationId, projectId } = me.context

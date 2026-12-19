@@ -63,6 +63,14 @@ internal fun ChannelsPage(
     // A fast network can return the live directory before Expo has switched
     // the navigation handler from the launch menu to this owner.
     val presented = LocalPagePresented.current
+    // On native restoration the cached rows keep accepting selections until a live row
+    // or an actionable retry has painted. Selection still requires the live directory.
+    if (palette["waitForDirectory"] == "true" && (data != null || read.failed)) {
+        LaunchedEffect(session.route.owner) {
+            withFrameNanos { }
+            session.emit("ready")
+        }
+    }
     LaunchedEffect(data, presented, ChannelsLaunchCache.queued, actions.busy, read.loading, read.failed) {
         if (session.uri.path == "/channels" && data != null && presented && actions.busy == null &&
             !read.loading && !read.failed) {

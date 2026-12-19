@@ -110,7 +110,11 @@ Force-stop and reopen twice. Each launch should increment `rotation`, with no fu
 document request during Channels → room → Back. Opening a hosted section should add
 one document. The Android cookie store may initialize WebViewFactory after first paint.
 The server's document count distinguishes that initialization from loading Admin.
-Repeat with `denied` and `changed` to test a refused cookie and mismatched team.
+Compare the fixture's `launchEvents` with `transcriptEvents` for the first authenticated
+directory request and room response. Record the visible screen separately. A response
+timestamp alone cannot establish the time at which a person could use the screen.
+Repeat with `denied` and `changed` to test a refused cookie and mismatched team. No
+directory read should precede the next document on either rejection path.
 
 For a session without native refresh, set `ANDROID_DOCUMENT_DELAY_MS=16000` and tap the cached
 room before the first API read. The loading row must stay visible through the delay.
@@ -133,6 +137,10 @@ and the deep link. Check Back and reopen each item after a change.
   record and a read-only ticket. Test replies and attachment controls in each state.
 - In an agent conversation, verify Ongoing, Chats, ticket and trigger actions, moving
   future updates, research, a tool approval and an interrupted voice call.
+- In Alex work, open Launch checklist and tap Email the studio. Verify the recipient,
+  subject and body. Go back, open the link again and check that your edits survived
+  without including the recipient or message body in a navigation URL. Open Budget
+  and expand and collapse the quoted history.
 - From Mail, forward a message with a file. Restart during the undo window, undo the
   send and verify all fields. Review sharing warnings for documents and signature media.
   In Calendar, switch days and weeks, schedule a meeting and edit time off.

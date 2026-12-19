@@ -78,10 +78,18 @@ team and live directory when the matching owner is visible. Either the tap or
 the directory response can arrive first. Keep a mailbox choice on a failed
 account read and offer Retry or Cancel. Only replace the private menu with a
 complete directory. Resolve a selected tab by key against the live tab order.
-The shell starts the WebView after
-the splash fades or on explicit navigation. If Compose never produces a menu,
-the shell abandons that mount before starting its fallback. First-time sign-in
-and account recovery still need the hosted document.
+After the splash fades, Kotlin can renew the last signed-in account using
+the HttpOnly cookie for its slot. Use only the installed API origin and the
+saved Admin origin. Commit any rotated cookie before allowing a document to
+start. An ordinary refresh omits the slot from its body. Reject any explicit
+change of slot, user, organisation or team. Only a server-issued session can
+open the live directory and native destinations. Keep the bearer in memory.
+
+First-time sign-in, account recovery, switching teams and hosted destinations
+start Admin. If Compose cannot mount the menu or the refresh fails, let Admin
+handle recovery. Bind a pending action to the same user, organisation and
+team, and replay it only after the matching destination has painted. Never
+reuse an earlier selection after Back or a tab change.
 
 Start the Android page watchdog on the first grant. Keep the web route live
 until Compose reports ready. Renewing credentials must not restart the timer.
@@ -92,6 +100,8 @@ each receipt to the origin, account, organisation, team and destination. Restore
 the frozen payload or look up the server action before creating a new request.
 For Mail, check the action ID, provider and connection before accepting its
 status. A confirmed undo releases the receipt and rotates the request keys.
+For Dev steering, use the admitted link and the original client action ID
+for both the T3 operation and the silent notice in each launching thread.
 Preserve editable mail and provider creation keys in that same scoped store.
 Serialize edits with send receipts so late edits cannot replace a queued send.
 

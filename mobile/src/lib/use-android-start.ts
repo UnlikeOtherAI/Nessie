@@ -7,7 +7,7 @@ import { ADMIN_URL } from '../app-variant'
 import { returningSection } from './android-pages'
 
 type Transport = {
-  restoreLaunch(origin: string, admin: string): Promise<string[]>
+  restoreLaunch(origin: string, admin: string): Promise<{ scope: string[]; rejected: boolean }>
   openLaunch(address: string, section: string): string
   endLaunch(): void
 }
@@ -28,6 +28,7 @@ export function useAndroidStart(input: {
   covered: boolean
   acknowledge: (address: string) => boolean
   handoff: (pending?: AndroidHandoff) => void
+  rejected: () => void
   wake: () => void
 }) {
   const [rotating, setRotating] = useState(false)
@@ -71,9 +72,10 @@ export function useAndroidStart(input: {
     if (started.current) return
     started.current = true
     setRotating(true)
-    void transport.restoreLaunch(origin, new URL(ADMIN_URL).origin).then(identity => {
+    void transport.restoreLaunch(origin, new URL(ADMIN_URL).origin).then(({ scope: identity, rejected }) => {
       const config = latest.current
       if (!config.enabled) { transport.endLaunch(); return }
+      if (rejected) { config.rejected(); config.wake(); return }
       if (identity.length !== 3 || !identity.every(Boolean)) { config.wake(); return }
       scope.current = identity
       const target = config.push ?? pending.current ?? '/channels'
@@ -127,5 +129,8 @@ export function useAndroidStart(input: {
       }
     }
   }
-  return { begin, rotating, open, receive, page: input.enabled ? page : undefined, painted }
+  const visible = input.enabled && !!page && page.owner === painted && !input.covered
+  // Keep the same touch target above the live page while the directory and translations load.
+  const showCache = !input.enabled || (!painted && (!page || page.address === '/channels'))
+  return { begin, rotating, open, receive, page: input.enabled ? page : undefined, visible, showCache }
 }

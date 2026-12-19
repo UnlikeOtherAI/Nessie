@@ -59,11 +59,12 @@ class NessieChatModule : Module() {
             if (data["path"] == "/channels") startup.remember(context, data, origin)
         }
         AsyncFunction("restoreLaunch") { origin: String, admin: String ->
-            val restored = runCatching { startup.restore(context, client, origin, admin) }.getOrNull()
+            val result = runCatching { startup.restore(context, client, origin, admin) }
             synchronized(grants) {
                 endLaunch()
-                launchSession = restored
-                restored?.scope.orEmpty()
+                launchSession = result.getOrNull()
+                mapOf("scope" to launchSession?.scope.orEmpty(),
+                    "rejected" to (result.exceptionOrNull() is AndroidSessionStart.Rejected))
             }
         }
         Function("openLaunch") { path: String, section: String ->

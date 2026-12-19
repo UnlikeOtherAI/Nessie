@@ -55,6 +55,7 @@ internal class AndroidSessionStart {
                 for (update in updates) cookies.setCookie(endpoint, update)
                 cookies.flush()
             }
+            if (response.code == 401 || response.code == 403) throw Rejected()
             if (!response.isSuccessful || updates.isEmpty()) return null
             JSONObject(requireNotNull(response.body).string()).getJSONObject("data")
         }
@@ -63,10 +64,11 @@ internal class AndroidSessionStart {
         val user = me.getJSONObject("user").getString("id")
         val team = selection.getString("teamId")
         val org = selection.getString("organizationId")
-        if (settings.all != saved || user != saved["userId"] || team != saved["teamId"] ||
+        if (settings.all != saved) return null
+        if (user != saved["userId"] || team != saved["teamId"] ||
             org != saved["organizationId"] || selection.text("teamInterface") != "work" ||
             selection.optBoolean("bootstrapMode") || !matchesSlot(slot, data.has("accountSlot"),
-                if (data.isNull("accountSlot")) null else data.opt("accountSlot"))) return null
+                if (data.isNull("accountSlot")) null else data.opt("accountSlot"))) throw Rejected()
         val sections = if (selection.isNull("allowedSections")) null else selection.cardStrings("allowedSections").toSet()
         // Channels is always present. Only the other work sections can be disabled.
         val teams = me.rows("memberships").filter { it.text("organizationId") == org }
@@ -79,6 +81,9 @@ internal class AndroidSessionStart {
             "teams" to JSONArray().put(JSONObject().put("id", team).put("label", label)).toString())
         return Session(origin, grant, sections)
     }
+
+    // A refusal invalidates the cached menu. A network failure can still recover via Admin.
+    class Rejected : Exception()
 
     class Session(val origin: String, val grant: Map<String, String>, val sections: Set<String>?) {
         var owner: String? = null

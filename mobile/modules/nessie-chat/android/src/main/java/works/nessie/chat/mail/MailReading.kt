@@ -37,7 +37,8 @@ internal fun readMailParagraphs(html: String): List<MailParagraph> {
         val line = plain.substring(start, end).replace('\uFFFC', ' ').trim()
         if (end > start) {
             val targets = document.getSpans(start, end, URLSpan::class.java).mapNotNull { anchor ->
-                val url = cardExternalUrl(anchor.url.orEmpty()) ?: return@mapNotNull null
+                val url = anchor.url.orEmpty()
+                if (cardExternalUrl(url) == null && mailLink(url) == null) return@mapNotNull null
                 if (!links.add(url)) return@mapNotNull null
                 val label = plain.substring(document.getSpanStart(anchor), document.getSpanEnd(anchor))
                     .replace('\uFFFC', ' ').trim()
@@ -58,7 +59,9 @@ internal fun readMailParagraphs(html: String): List<MailParagraph> {
 }
 
 @Composable
-internal fun MailReading(session: PageSession, html: String, allowNavigation: Boolean = true) {
+internal fun MailReading(
+    session: PageSession, html: String, allowNavigation: Boolean = true, onCompose: ((MailLink) -> Unit)? = null,
+) {
     val handler = LocalUriHandler.current
     val actions = rememberActions()
     val body = readPage(html, actions.version) {
@@ -73,7 +76,13 @@ internal fun MailReading(session: PageSession, html: String, allowNavigation: Bo
             else -> NessieTextRole.Body
         }, isHeading = part.heading, selectable = true)
         part.links.forEach { (label, url) ->
-            if (allowNavigation) NessieListRow(label.ifBlank { url }, subtitle = url.takeIf { label.isNotBlank() && label != url },
+            val address = mailLink(url)
+            if (address != null) {
+                if (allowNavigation && onCompose != null) {
+                    NessieListRow(label.ifBlank { address.to }, subtitle = address.to.takeIf { label != it },
+                        titleLines = Int.MAX_VALUE, subtitleLines = Int.MAX_VALUE, onClick = { onCompose(address) })
+                } else NessieText(address.to, selectable = true)
+            } else if (allowNavigation) NessieListRow(label.ifBlank { url }, subtitle = url.takeIf { label.isNotBlank() && label != url },
                 titleLines = Int.MAX_VALUE, subtitleLines = Int.MAX_VALUE, onClick = {
                     if (session.active()) actions.submit("link", session.copy("Try again")) { handler.openUri(url) }
                 })
@@ -81,4 +90,15 @@ internal fun MailReading(session: PageSession, html: String, allowNavigation: Bo
         }
     }
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+}
+
+@Composable
+internal fun PlainMailReading(session: PageSession, text: String) {
+    val (primary, quoted) = remember(text) { splitQuotedMail(text) }
+    var expanded by remember(text) { mutableStateOf(false) }
+    NessieText(primary, selectable = true)
+    if (quoted != null) {
+        PageButton(session.copy(if (expanded) "Hide quoted text" else "Show quoted text")) { expanded = !expanded }
+        if (expanded) NessieText(quoted, role = NessieTextRole.Footnote, selectable = true)
+    }
 }

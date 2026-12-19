@@ -32,7 +32,7 @@ import {
 } from './modules/nessie-voice-call'
 import { AndroidPage, cancelAndroidLaunch, hasAndroidPages, rememberAndroidLaunch, returningToAndroid } from './src/components/AndroidPages'
 import {
-  androidLaunchTimeout, androidPageTab, isComposePage, launchDestination, launchTab,
+  androidLaunchTimeout, androidPageColumns, androidPageTab, isComposePage, launchDestination, launchTab,
 } from './src/lib/android-pages'
 import { belongsToPageConsent } from './src/lib/android-consent'
 import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'
@@ -324,10 +324,19 @@ const Shell = (): React.JSX.Element => {
   })
 
   const directStart = androidLaunch && !webViewMounted
+  const wideAndroid = nativeFormFactor === 'tablet' || nativeFormFactor === 'large-phone-landscape'
   const start = useAndroidStart({
     enabled: directStart, origin: chatApiOrigin, push: pendingPushPath,
-    tablet: nativeFormFactor === 'tablet' || nativeFormFactor === 'large-phone-landscape',
-    covered: nativeMoreOpen || teamPicker.open, acknowledge: acknowledgePushPath,
+    tablet: wideAndroid, covered: nativeMoreOpen || teamPicker.open,
+    acknowledge: address => {
+      launchChoice.current = undefined
+      return acknowledgePushPath(address)
+    },
+    rejected: () => {
+      launchChoice.current = undefined
+      rememberAndroidLaunch(false)
+      setAndroidLaunch(false)
+    },
     handoff: chatPreview.queueHandoff, wake: wakeWebView,
   })
   // Open the cached native Channels menu immediately on cold launch (both iPhone
@@ -815,14 +824,20 @@ const Shell = (): React.JSX.Element => {
         navigationTabs, index, NATIVE_MORE_TAB_INDEX, morePalette,
       ) : undefined}
       renderNativeHome={showAndroidLaunch ? theme => (
-        start.page ? <AndroidPage key={start.page.owner} owner={start.page.owner}
-          presented={start.page.owner === start.painted && !nativeMoreOpen && !teamPicker.open}
-          pointerEvents={start.page.owner === start.painted && !nativeMoreOpen ? 'auto' : 'none'}
-          importantForAccessibility={nativeMoreOpen ? 'no-hide-descendants' : 'auto'}
-          palette={nativeChatPalette(theme, display.androidKeyboardOpen ? 0
-            : androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale)}
-          onAction={({ nativeEvent }) => start.receive(nativeEvent)} />
-        : <AndroidPage owner="" palette={nativeChatPalette(theme,
+        <>
+        {start.page && <AndroidPage key={start.page.owner} owner={start.page.owner}
+          presented={start.visible}
+          pointerEvents={start.visible ? 'auto' : 'none'}
+          importantForAccessibility={start.visible ? 'auto' : 'no-hide-descendants'}
+          palette={{
+            ...nativeChatPalette(theme, display.androidKeyboardOpen ? 0
+              : androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale),
+            channelsWidth: String(androidPageColumns(start.page.address,
+              wideAndroid ? display.windowWidth : 0).channelsWidth),
+            waitForDirectory: String(start.page.address === '/channels'),
+          }}
+          onAction={({ nativeEvent }) => start.receive(nativeEvent)} />}
+        {start.showCache && <AndroidPage key="android-cached-home" owner="" palette={nativeChatPalette(theme,
           androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale)}
           onAction={({ nativeEvent }) => {
             if (nativeEvent.id === 'ready') setMenuPainted(true)
@@ -843,7 +858,8 @@ const Shell = (): React.JSX.Element => {
               const target = launchDestination(current, pendingPushPath, nativeEvent.value)
               if (target) navigateTo(target)
             }
-          }} />
+          }} />}
+        </>
       ) : !nativeStack && chatPreview.homeShowing
         && (!presentation.creationSuspended || chatPreview.nativeSheetOpen)
         && !connectionRecoveryVisible
