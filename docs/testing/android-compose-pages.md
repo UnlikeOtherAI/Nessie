@@ -108,7 +108,9 @@ Check that both the messages and the actions disappear.
 With `ANDROID_RESUME_FIXTURE=1`, sign in once and record `documents` at `/__tablet-state`.
 Force-stop and reopen twice. Each launch should increment `rotation`, with no further
 document request during Channels → room → Back. Opening a hosted section should add
-one document. The Android cookie store may initialize WebViewFactory after first paint.
+one document. During a delayed load check that the tab title and loading indicator
+stay visible. Choose a second tab and check that it wins when the document starts.
+The Android cookie store may initialize WebViewFactory after first paint.
 The server's document count distinguishes that initialization from loading Admin.
 Compare the fixture's `launchEvents` with `transcriptEvents` for the first authenticated
 directory request and room response. Record the visible screen separately. A response

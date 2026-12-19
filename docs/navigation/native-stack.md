@@ -5,6 +5,10 @@ route owner and team grant without advertising a system navigation stack.
 Both ends check `androidPages` and the address. Version 2 covers the shared Compose
 route and sheet registries. Version 1 covers the original phone inbox and task screens.
 The web presenter stays available until the native owner acknowledges a frame.
+A returning Android launch can renew the selected session before loading Admin.
+Keep cached Channels interactive until the live directory paints. If the person
+chooses a hosted tab, show the tab name and progress while the first document
+loads. Resolve the latest selection against the authorised tab order.
 
 Chapter of [Navigation — how it is done](overview.md), beside
 [the native shell contract](native-shell.md). On an iPhone build that advertises

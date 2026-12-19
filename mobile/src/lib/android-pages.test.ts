@@ -98,6 +98,7 @@ test('version two accepts channel, message, research and mail links without wide
   for (const path of ['/channels', '/channels/new', '/channels/inbox', '/channels/inbox/all', '/channels/inbox/compose',
     '/channels/inbox/all?query=from%3Aalex', '/channels/inbox/mail/gmail/' + id + '?folder=all&query=proof',
     '/mail/compose', '/mail/gmail/' + id + '/provider-thread?folder=all',
+    '/channels/inbox/mail/gmail/' + id + '/compose?compose=' + id,
     '/channels/inbox/mail/compose', '/channels/inbox/mail/gmail/' + id + '/threads/m?reply=1',
     '/unread-messages?channelId=' + id, '/threads?research=new', room, room + '/info/members/add',
     room + '/threads/' + id + '/replies/' + id + '?messageId=' + id, room + '?tab=files']) {

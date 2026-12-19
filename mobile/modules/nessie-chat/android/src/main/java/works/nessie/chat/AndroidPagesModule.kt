@@ -19,7 +19,10 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
+import works.nessie.ui.NessieScreen
+import works.nessie.ui.NessieSpinner
 import works.nessie.ui.NessieTheme
+import works.nessie.ui.NessieTopBar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
@@ -99,7 +102,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
         page.setContent {
             val id = owner ?: return@setContent
             val language = palette["language"]
-            val launch = id.isEmpty() || id == "dock"
+            val launch = id.isEmpty() || id == "dock" || id == "loading-tab"
             val send: (String, String) -> Unit = { name, value ->
                 onAction(mapOf("owner" to id, "id" to name, "value" to value))
             }
@@ -126,6 +129,9 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                         when (id) {
                             "team-picker" -> TeamChooser(model) { respond(it) }
                             "dock" -> ShellDock(model, ::respond)
+                            "loading-tab" -> NessieScreen(topBar = { NessieTopBar(model.text("title")) }) {
+                                NessieSpinner(label = words("Loading…"))
+                            }
                             "more" -> MoreSections(model, words, ::respond)
                             else -> {
                                 ShellColumn(model, id.startsWith("panel/"), words, palette["focus"] == "true", ::respond)

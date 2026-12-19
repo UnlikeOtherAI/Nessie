@@ -243,10 +243,12 @@ private fun WorkMembers(session: PageSession, actions: PageActions, path: String
                     val count = member.optInt("openAssigned")
                     NessieListRow(title = member.clientsLabel().ifEmpty { session.work("common.unknownUser") },
                         subtitle = session.work("dashboard.members.status." + state(member)))
-                    if (count > 0) ClientsLink(session.work("dashboard.members.open", "count" to count)) {
-                        session.open(clientsQuery("/comms/inbox", "view" to "all",
-                            "assignee" to member.text("userId")))
-                    }
+                    if (count > 0) NessieListRow(session.work("dashboard.inbox.tabsLabel"),
+                        meta = NumberFormat.getIntegerInstance(session.copy.locale).format(count),
+                        accessory = NessieRowAccessory.Chevron, onClick = {
+                            session.open(clientsQuery("/comms/inbox", "view" to "all",
+                                "assignee" to member.text("userId")))
+                        })
                 }
                 WorkPager(session, "memberPage", page, pages)
             }

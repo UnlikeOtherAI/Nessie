@@ -118,7 +118,7 @@ import {
   subscribeToPushTokenChanges,
   type NativePushRegistration,
 } from './src/lib/push-notifications'
-import { tabIndexForSection, TABS } from './src/lib/tabs'
+import { nativeTabTitles, tabIndexForSection, TABS } from './src/lib/tabs'
 import { useDirectAndroidUpdate } from './src/lib/use-direct-android-update'
 import { useAndroidStart } from './src/lib/use-android-start'
 import { useNativeBootRecovery } from './src/lib/use-native-boot-recovery'
@@ -790,6 +790,11 @@ const Shell = (): React.JSX.Element => {
       nativeActions.createFromNativeMenu(value)
     }
   }
+  // A hosted tab can take several seconds to produce its first document. Leave the dock
+  // interactive so the last selection still wins, without exposing the previous team's data.
+  const loadingTab = hasAndroidPages && webViewMounted && !androidLaunch && !currentPath
+    && !connectionRecoveryVisible && !chatPreview.active && pendingTabKey.current !== null
+    ? nativeTabTitles(nativeCopy.tabs, navigationTabs).find(tab => tab.key === pendingTabKey.current) : undefined
   const showAndroidLaunch = androidLaunch && (!currentPath || currentPath === '/channels')
     && (!pendingPushPath || directStart) && !connectionRecoveryVisible && !chatPreview.active
   useEffect(() => {
@@ -823,42 +828,46 @@ const Shell = (): React.JSX.Element => {
       onMore={hasAndroidPages ? () => setNativeMoreOpen(true) : nativeMoreEnabled ? () => presentNativeMore(
         navigationTabs, index, NATIVE_MORE_TAB_INDEX, morePalette,
       ) : undefined}
-      renderNativeHome={showAndroidLaunch ? theme => (
+      renderNativeHome={loadingTab ? theme => (
+        <AndroidPage owner="loading-tab" column={JSON.stringify({ model: { title: loadingTab.title } })}
+          palette={nativeChatPalette(theme, androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale)}
+          onAction={() => undefined} />
+      ) : showAndroidLaunch ? theme => (
         <>
-        {start.page && <AndroidPage key={start.page.owner} owner={start.page.owner}
-          presented={start.visible}
-          pointerEvents={start.visible ? 'auto' : 'none'}
-          importantForAccessibility={start.visible ? 'auto' : 'no-hide-descendants'}
-          palette={{
-            ...nativeChatPalette(theme, display.androidKeyboardOpen ? 0
-              : androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale),
-            channelsWidth: String(androidPageColumns(start.page.address,
-              wideAndroid ? display.windowWidth : 0).channelsWidth),
-            waitForDirectory: String(start.page.address === '/channels'),
-          }}
-          onAction={({ nativeEvent }) => start.receive(nativeEvent)} />}
-        {start.showCache && <AndroidPage key="android-cached-home" owner="" palette={nativeChatPalette(theme,
-          androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale)}
-          onAction={({ nativeEvent }) => {
-            if (nativeEvent.id === 'ready') setMenuPainted(true)
-            if (nativeEvent.id === 'wake-web') {
-              launchChoice.current = undefined
-              if (!directStart) wakeWebView()
-            }
-            if (nativeEvent.id === 'unavailable') { setAndroidLaunch(false); wakeWebView() }
-            if (nativeEvent.id !== 'navigate' || pendingPushPath) return
-            pendingTabKey.current = null
-            const current = currentPathRef.current
-            if (current === null) {
-              launchChoice.current = nativeEvent.value
-              if (directStart) start.open(nativeEvent.value)
-              else wakeWebView()
-            } else {
-              // A route can arrive while the first Compose owner is still waiting for its grant.
-              const target = launchDestination(current, pendingPushPath, nativeEvent.value)
-              if (target) navigateTo(target)
-            }
-          }} />}
+          {start.page && <AndroidPage key={start.page.owner} owner={start.page.owner}
+            presented={start.visible}
+            pointerEvents={start.visible ? 'auto' : 'none'}
+            importantForAccessibility={start.visible ? 'auto' : 'no-hide-descendants'}
+            palette={{
+              ...nativeChatPalette(theme, display.androidKeyboardOpen ? 0
+                : androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale),
+              channelsWidth: String(androidPageColumns(start.page.address,
+                wideAndroid ? display.windowWidth : 0).channelsWidth),
+              waitForDirectory: String(start.page.address === '/channels'),
+            }}
+            onAction={({ nativeEvent }) => start.receive(nativeEvent)} />}
+          {start.showCache && <AndroidPage key="android-cached-home" owner="" palette={nativeChatPalette(theme,
+            androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale)}
+            onAction={({ nativeEvent }) => {
+              if (nativeEvent.id === 'ready') setMenuPainted(true)
+              if (nativeEvent.id === 'wake-web') {
+                launchChoice.current = undefined
+                if (!directStart) wakeWebView()
+              }
+              if (nativeEvent.id === 'unavailable') { setAndroidLaunch(false); wakeWebView() }
+              if (nativeEvent.id !== 'navigate' || pendingPushPath) return
+              pendingTabKey.current = null
+              const current = currentPathRef.current
+              if (current === null) {
+                launchChoice.current = nativeEvent.value
+                if (directStart) start.open(nativeEvent.value)
+                else wakeWebView()
+              } else {
+                // A route can arrive while the first Compose owner is still waiting for its grant.
+                const target = launchDestination(current, pendingPushPath, nativeEvent.value)
+                if (target) navigateTo(target)
+              }
+            }} />}
         </>
       ) : !nativeStack && chatPreview.homeShowing
         && (!presentation.creationSuspended || chatPreview.nativeSheetOpen)
