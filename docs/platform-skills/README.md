@@ -43,6 +43,15 @@ always-present system prompt. They import no scripts or executable assets.
 | Organise documents | [organise-documents/SKILL.md](organise-documents/SKILL.md) |
 | Project management | [project-management/SKILL.md](project-management/SKILL.md) |
 | T3 Code MCP | [t3-mcp/SKILL.md](t3-mcp/SKILL.md) |
+| CTO onboarding | [cto-onboarding/SKILL.md](cto-onboarding/SKILL.md) |
+| Grill with docs | [grill-with-docs/SKILL.md](grill-with-docs/SKILL.md) |
+| To spec | [to-spec/SKILL.md](to-spec/SKILL.md) |
+| To tickets | [to-tickets/SKILL.md](to-tickets/SKILL.md) |
+| Implement ticket | [implement/SKILL.md](implement/SKILL.md) |
+| Diagnosing bugs | [diagnosing-bugs/SKILL.md](diagnosing-bugs/SKILL.md) |
+| Independent code review | [code-review/SKILL.md](code-review/SKILL.md) |
+| Retrospective | [retro/SKILL.md](retro/SKILL.md) |
+| Codebase design | [codebase-design/SKILL.md](codebase-design/SKILL.md) |
 
 ## Provenance and licence
 

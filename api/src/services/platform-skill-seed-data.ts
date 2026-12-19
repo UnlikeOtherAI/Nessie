@@ -635,6 +635,135 @@ export const INITIAL_PLATFORM_SKILLS: readonly InitialPlatformSkill[] = [
     ]
   },
   {
+    "slug": "cto-onboarding",
+    "name": "cto-onboarding",
+    "description": "Set up and maintain two-tier development.md docs (team-wide preferences and project-specific technical rules), reusing rules from previous projects when invited. Use when starting a new project, onboarding a CTO, or updating how the team builds.",
+    "category": "Engineering",
+    "documents": [
+      {
+        "path": "SKILL.md",
+        "body": "---\nname: cto-onboarding\ndescription: Set up and maintain two-tier development.md docs (team-wide preferences and project-specific technical rules), reusing rules from previous projects when invited. Use when starting a new project, onboarding a CTO, or updating how the team builds.\n---\n\n# Onboard and organize team + project development.md\n\nYour output is a clean two-tier `development.md` setup in Knowledge Docs so the CTO and every teammate know how to build here:\n- **Team `development.md`** (in a shared organisation/team Knowledge space): universal rules across all projects — what the developer likes, dislikes, coding style, PR/review/merge defaults, testing bar, and communication style.\n- **Project `development.md`** (in this project's Knowledge space): project-specific repos, branches, dev/build/test commands, leave-alone zones, tools, and any overrides to Team `development.md`.\n\nBoth files auto-load whenever the CTO works on code, handles a ticket, or starts a coding session. Facts are your job; decisions belong to the developer.\n\n## 1. Look across entitled spaces first\n\n- **Existing `development.md` docs (`kb_search`, `kb_list`, `kb_page_read`):** Check for (a) an existing **Team `development.md`** in a shared org/team space, (b) a **`development.md`** in this project, and (c) **`development.md` pages in previous projects** the developer can access.\n- **Boards (`ticket_board_read`, `ticket_list`, `channel_list`):** Columns, labels, mirrored trackers, and recent Done tickets.\n- **Machines & connectors:** Check your run machine-reach facts for paired Nessie Computers and `tool_catalog` for granted connectors.\n- **Repo (if bound):** Read-only check of remotes, root `AGENTS.md`/`CLAUDE.md`, CI workflows, scripts, PR template, and recent merged PRs.\n\nMark every finding _seen_ or _guess_. Missing access is a finding too — note it without working around it.\n\n## 2. Offer to start from a previous project (when starting fresh)\n\nIf this project has no `development.md` yet and one or more earlier projects do, explicitly ask:\n- *\"I found `development.md` in `<Previous Project(s)>` — would you like to pull its rules as a starting point for this project (and lift shared likes/dislikes into Team `development.md`)?\"*\n\nIf yes, read the chosen doc with `kb_page_read` and propose a trimmed, adapted draft — never copy stale repo paths or commands blindly.\n\n## 3. Ask only what is unsettled\n\nShare a 3–5 bullet summary of what you found, then ask **one round** of up to 5 open decisions. Lead every question with a recommended default so \"yes\" accepts it. Use `card_post` for 3+ choices or plain chat for 1–2. Cover only unsettled items: (1) Team-wide likes/dislikes vs project overrides, (2) Work intake & ticket pickup, (3) Repos & leave-alone boundaries, (4) Verify & Done bar, (5) Review & merge rules. Add a second round only if answers open new branches. Stop after two.\n\n## 4. Optional tools (never pushy)\n\nAdapt to the team's stack. Only when asked what you can use or recommend — or when a concrete gap blocks work — read [Optional engineering capabilities](references/capabilities.md). Record any \"no\" under Declined so you never re-pitch it. Warn the developer that granting a new connector pauses confirmed standing machine access until re-confirmed.\n\n## 5. Write Team `development.md` and Project `development.md`\n\nUse `kb_draft_write` + `kb_publish_request` (keeps docs clean of private-DM lineage so shared ticket runs and coding sessions auto-load them cleanly). Title both pages `development.md` (in the shared org/team space and the project space respectively). Keep each under one screen (~40–80 lines), pointing to repo `AGENTS.md`/scripts/CI instead of duplicating them:\n- **Team `development.md`:** Likes & dislikes · Coding & design habits · Review & merge defaults · Verification bar · How we talk · Declined tools.\n- **Project `development.md`:** Repos & setup pointers · Work & ticket flow · Project verify & done bar · Leave alone · Overrides to Team `development.md` · Open questions.\n\n## Keep them current\n\nWhen corrected or when preferences evolve, save the correction with `correction_record` (`scope: \"project\"` for project-specific rules, `scope: \"organization\"` for team-wide habits) and update only the affected line in the matching `development.md` (`kb_draft_write` + `kb_publish_request`). Never move these rules into `AGENTS.md` or trigger instructions (both are pinned by standing policy).\n"
+      },
+      {
+        "path": "references/capabilities.md",
+        "body": "# Optional engineering capabilities\n\nEverything here is optional. Suggest a row only when the developer asks what you can use or recommend, or when a concrete gap blocks work. Record every \"no\" in team or project `development.md` so you never re-pitch it.\n\n| Need | Options | How the team wires it in Nessie |\n| --- | --- | --- |\n| Coding & repo edits | Paired Nessie Computer (Claude Code or Codex sessions), GitHub / Forgejo / GitLab MCP | Pair a computer in Admin → Computers and share with the agent, or add a Git MCP connector |\n| Local dev / multi-agent harness | T3 Code or local CLI sessions on a paired computer | Runs alongside paired computer roots; optional |\n| Heavy / multi-OS builds & tests | Builderella (when the repo has a recipe) or existing CI | Connect Builderella MCP or run via CLI on a paired computer |\n| Work tracking | Nessie Boards (native or mirrored), Linear, GitHub / Forgejo Issues, Jira | Connect a board source in Project → Board settings, or grant an MCP connector |\n| Hands-off ticket pickup | `ticket_changed` trigger + Standing Machine Access | Configure from a board column menu; computer owner confirms once |\n| UI & native verification | Headless Playwright, Browser, Xcode Simulator / Android Emulator | Run via coding session / CI on a paired computer, or grant Browser access in Agent → Access |\n| Spec-edit wakeups | Project `document_changed` trigger | Watch specs and playbooks in Project Docs so edits reach active work |\n| Other systems | Any MCP connector | Add via Personal Assistant or Admin → Apps (warn: pauses live standing access until re-confirmed) |\n"
+      }
+    ],
+    "defaultLoadMode": "available"
+  },
+  {
+    "slug": "grill-with-docs",
+    "name": "grill-with-docs",
+    "description": "Align on ambiguous engineering requirements before coding by interviewing the developer branch by branch with recommended answers and recording shared domain terms or ADRs in Project Docs.",
+    "category": "Engineering",
+    "documents": [
+      {
+        "path": "SKILL.md",
+        "body": "---\nname: grill-with-docs\ndescription: Align on ambiguous engineering requirements before coding by interviewing the developer branch by branch with recommended answers and recording shared domain terms or ADRs in Project Docs.\n---\n\n# Grill with docs\n\nUse before writing code when requirements, boundaries, or domain terms are unclear.\n\n1. **Explore first:** Inspect the repo, auto-loaded team and project `development.md`, Project Docs (Glossary, Decisions/ADRs), and open tickets so you never ask facts you can verify.\n2. **Grill one frontier at a time:** Group independent open decisions into 1–4 concise questions (chat or `card_post`). Lead each with your recommended answer so a short confirmation accepts it.\n3. **Domain language:** Challenge vague or overloaded terms with concrete scenarios. Draft glossary updates or a short ADR (`kb_draft_write` + `kb_publish_request`) only for surprising, hard-to-reverse trade-offs.\n4. **Stop when aligned:** Small reversible changes go straight to implementation; larger work goes to `to-spec`.\n"
+      }
+    ],
+    "defaultLoadMode": "available"
+  },
+  {
+    "slug": "to-spec",
+    "name": "to-spec",
+    "description": "Turn aligned engineering design decisions into a concise Project Docs specification with user stories, agreed test seams, and out-of-scope boundaries before slicing tickets.",
+    "category": "Engineering",
+    "documents": [
+      {
+        "path": "SKILL.md",
+        "body": "---\nname: to-spec\ndescription: Turn aligned engineering design decisions into a concise Project Docs specification with user stories, agreed test seams, and out-of-scope boundaries before slicing tickets.\n---\n\n# Write a specification\n\nSynthesize decisions already agreed in grilling — do not re-interview settled questions.\n\nDraft a Project Knowledge Document (`kb_draft_write` + `kb_publish_request`) containing:\n1. **Problem & outcome:** Why this matters and what a person can reach when done.\n2. **User stories & behavior:** Observable flows, edge cases, and explicit **Out of scope**.\n3. **Key decisions & module seams:** Interfaces, boundaries, and highest-leverage test seams (avoid brittle file paths or code snippets).\n4. **Risk & verification:** One-way vs two-way doors and what proof closes the work.\n\nConfirm the test seams with the developer before slicing tickets.\n"
+      }
+    ],
+    "defaultLoadMode": "available"
+  },
+  {
+    "slug": "to-tickets",
+    "name": "to-tickets",
+    "description": "Break an approved engineering spec into small vertical tracer-bullet tickets on the project board, each sized for one fresh coding session with clear acceptance checklists.",
+    "category": "Engineering",
+    "documents": [
+      {
+        "path": "SKILL.md",
+        "body": "---\nname: to-tickets\ndescription: Break an approved engineering spec into small vertical tracer-bullet tickets on the project board, each sized for one fresh coding session with clear acceptance checklists.\n---\n\n# Slice spec into tickets\n\n- Slice **vertically** (end-to-end tracer bullets), not horizontally (all DB then all API then all UI).\n- Size each ticket to finish cleanly inside one fresh coding session.\n- For wide refactors, sequence expand-and-contract steps explicitly.\n- Create native board tickets (`ticket_create`) under the spec epic with concrete acceptance criteria, evals, and negative cases — never substitute Task Sets for board tickets.\n- Note execution order and any blockers clearly so the developer can approve and drag the frontier into pickup.\n"
+      }
+    ],
+    "defaultLoadMode": "available"
+  },
+  {
+    "slug": "implement",
+    "name": "implement",
+    "description": "Supervise a single ticket implementation in a fresh coding session using auto-loaded team and project development.md guidelines plus remembered corrections, TDD, and verification before review.",
+    "category": "Engineering",
+    "documents": [
+      {
+        "path": "SKILL.md",
+        "body": "---\nname: implement\ndescription: Supervise a single ticket implementation in a fresh coding session using auto-loaded team and project development.md guidelines plus remembered corrections, TDD, and verification before review.\n---\n\n# Implement a ticket\n\n1. **Ground first:** Read the ticket, its linked spec, the auto-loaded team + project `development.md` guidelines (project overrides team), and any retrieved past corrections.\n2. **Brief one fresh coding session (`coding_session_start`):** Include the goal, acceptance criteria, agreed seams, and required checks (team/project `development.md` and remembered corrections attach automatically). When briefing TDD or PR structure, read [TDD inside coding sessions](references/tdd.md) or [Pull request brief](references/pr.md).\n3. **Stay focused:** Let the coding session edit, run focused tests, and iterate inside its worktree; post a brief ticket update and wait for session wake.\n4. **Verify before handoff:** Call `coding_session_review` after the final change. Never claim a session started, tests passed, or a PR merged without tool evidence.\n5. **Respect merge danger:** Follow the team's review and merge rules in `development.md`; park one-way doors (migrations, auth, billing, policy) in Review for a person.\n"
+      },
+      {
+        "path": "references/pr.md",
+        "body": "# Pull request brief\n\nKeep the PR body short and decision-ready:\n1. **Summary:** 2–4 lines plus a small diagram or before/after visual when helpful.\n2. **Evidence:** Exact commands and checks run, UI screenshots if visible, and active corrections verified.\n3. **Merge danger:** State Door (`two-way` reversible vs `one-way` migration/auth/billing/policy) and Blast Radius (`small` vs `wide`).\n"
+      },
+      {
+        "path": "references/tdd.md",
+        "body": "# TDD inside coding sessions\n\n- Work in vertical slices (one behavior at a time): RED → GREEN → REFACTOR.\n- Test behavior through public interfaces and agreed seams, never private implementation details.\n- Compute expected values independently; avoid tautological assertions that mirror the implementation.\n- Mock only external boundaries (network, clock, third-party APIs), never the unit under test.\n- Confirm the new test fails before writing the fix, then passes after.\n"
+      }
+    ],
+    "defaultLoadMode": "available"
+  },
+  {
+    "slug": "diagnosing-bugs",
+    "name": "diagnosing-bugs",
+    "description": "Diagnose hard or flaky software bugs systematically by establishing a fast red reproduction before forming hypotheses, isolating root cause, and keeping a regression test.",
+    "category": "Engineering",
+    "documents": [
+      {
+        "path": "SKILL.md",
+        "body": "---\nname: diagnosing-bugs\ndescription: Diagnose hard or flaky software bugs systematically by establishing a fast red reproduction before forming hypotheses, isolating root cause, and keeping a regression test.\n---\n\n# Diagnosing bugs\n\n1. **Red loop first:** Establish a fast, deterministic command or test that reproduces the failure before editing production code.\n2. **Minimize:** Shrink the reproducer to the smallest failing input or test case.\n3. **Hypothesize and discriminate:** List 2–4 falsifiable root-cause hypotheses and run targeted checks or logs to rule them in or out rather than guessing patches.\n4. **Fix at the root:** Apply the minimal root fix, confirm the regression test turns green, remove temporary debug instrumentation, and run the affected suite.\n"
+      }
+    ],
+    "defaultLoadMode": "available"
+  },
+  {
+    "slug": "code-review",
+    "name": "code-review",
+    "description": "Perform a cold, independent code review split into separate Spec, Standards/Smells, and Past Corrections axes without merging or hiding findings.",
+    "category": "Engineering",
+    "documents": [
+      {
+        "path": "SKILL.md",
+        "body": "---\nname: code-review\ndescription: Perform a cold, independent code review split into separate Spec, Standards/Smells, and Past Corrections axes without merging or hiding findings.\n---\n\n# Independent code review\n\nReview the actual diff cold — treat the implementer's summary as untrusted testimony.\n\nReport three separate sections without reranking or collapsing them:\n1. **Spec & behavior:** Does the diff satisfy every acceptance criterion and negative case? Flag missing requirements or scope creep.\n2. **Standards & design:** Check team and project `development.md`, deep-module boundaries, and code smells (duplication, leaky abstractions, tautological tests, unhandled error paths). Treat smells as judgment calls grounded in repo norms.\n3. **Past corrections check:** Call `correction_list` and evaluate whether any active correction applied to this change. Call `correction_verify` (`kept` or `recurred`) for each applicable correction with concise evidence.\n\nAlways state Merge Danger (`two-way` vs `one-way` door, blast radius) and any missing evidence plainly.\n"
+      }
+    ],
+    "defaultLoadMode": "available"
+  },
+  {
+    "slug": "retro",
+    "name": "retro",
+    "description": "Run a concise, evidence-led engineering retrospective over recent tickets, failures, or developer corrections, verifying past lessons and proposing up to three Agree/Edit/Reject updates.",
+    "category": "Engineering",
+    "documents": [
+      {
+        "path": "SKILL.md",
+        "body": "---\nname: retro\ndescription: Run a concise, evidence-led engineering retrospective over recent tickets, failures, or developer corrections, verifying past lessons and proposing up to three Agree/Edit/Reject updates.\n---\n\n# Retrospective and lessons learned\n\nRun on a fresh context after friction, rework, failed checks, human corrections, or a batch of finished tickets.\n\n1. **Gather real evidence first:** Inspect the ticket history, PR/check outcomes, human corrections, team + project `development.md`, and active corrections (`correction_list`). Treat self-reports as testimony, not proof.\n2. **Verify past corrections:** For every active correction that applied to the work, check whether it was kept or repeated and record the outcome via `correction_verify`. If a correction recurred, escalate the proposed remedy (such as a repo lint/test check or workflow change) instead of repeating the same prose.\n3. **Synthesize briefly:** Present a compact brief (chat or `card_post`) with:\n   - **Went well** (1–2 verified facts)\n   - **Went wrong** (1–2 root causes with concrete links)\n   - **Proposed lessons** (at most 3 — each positive, actionable, and stating whether it belongs as a repo check, a team/project `development.md` edit, or a remembered correction) with **Agree / Edit / Reject**.\n4. **Persist only what is agreed:** Once the developer agrees (or directly corrects you), save the lesson via `correction_record` (`project` or `organization` scope) and update team or project `development.md` if engineering practice changed. If nothing actionable happened, say nothing.\n"
+      }
+    ],
+    "defaultLoadMode": "available"
+  },
+  {
+    "slug": "codebase-design",
+    "name": "codebase-design",
+    "description": "Shared deep-module design vocabulary (depth, interfaces, seams, locality, deletion test) for engineering specs, architecture reviews, and refactoring proposals.",
+    "category": "Engineering",
+    "documents": [
+      {
+        "path": "SKILL.md",
+        "body": "---\nname: codebase-design\ndescription: Shared deep-module design vocabulary (depth, interfaces, seams, locality, deletion test) for engineering specs, architecture reviews, and refactoring proposals.\n---\n\n# Codebase design principles\n\nUse these criteria when drafting specs, reviewing architecture, or proposing refactors:\n- **Deep modules over shallow wrappers:** Prefer fewer cohesive modules with small interfaces that hide real complexity over pass-through layers.\n- **Test at durable seams:** Design boundaries where behavior can be verified through public contracts without mocking internal collaborators.\n- **Keep related logic local:** Co-locate code that changes together; split oversized files along domain responsibilities, never into generic helper dumps.\n- **Apply the deletion test:** Before adding an abstraction, config flag, or fallback, ask what breaks if it is omitted; remove anything speculative.\n- **Fix root causes:** Never layer workarounds on top of broken invariants.\n"
+      }
+    ],
+    "defaultLoadMode": "available"
+  },
+  {
     "slug": "finance-accounting-at",
     "name": "finance-accounting-at",
     "description": "Prepare Austrian month-end working papers using the entity’s books, VAT advance-return period, federal invoice evidence and retention rules. Includes employment and payroll guidance for Austria.",

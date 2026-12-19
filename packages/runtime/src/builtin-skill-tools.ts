@@ -32,4 +32,36 @@ export const PLATFORM_SKILL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       limit: { type: 'integer', minimum: 1, maximum: 20_000, description: 'Maximum characters, default 12000' },
     }, required: ['skillId'] },
   },
+  {
+    id: 'correction_record', category: 'knowledge', label: 'Record correction', safe: false,
+    summary: 'Save a developer correction or lesson to project or team memory.',
+    description: 'Store a concise procedural correction in project or organisation memory so future runs, ticket work, '
+      + 'and coding sessions retrieve it automatically at session start. Deduplicates identical corrections.',
+    parameters: { type: 'object', properties: {
+      rule: { type: 'string', description: 'One clear, positive sentence stating what to do or verify.' },
+      reason: { type: 'string', description: 'Short context explaining what went wrong or why the rule matters.' },
+      scope: { type: 'string', enum: ['project', 'organization'], description: 'project (default) or organization.' },
+    }, required: ['rule'] },
+  },
+  {
+    id: 'correction_list', category: 'knowledge', label: 'List corrections', safe: true,
+    summary: 'List active team corrections for this project or organisation.',
+    description: 'Read active and regressed project/organisation corrections (excluding private DM memories) '
+      + 'before starting work, reviewing a diff, or running a retrospective.',
+    parameters: { type: 'object', properties: {
+      query: { type: 'string', description: 'Optional topic or ticket summary to rank relevant corrections first.' },
+      limit: { type: 'integer', minimum: 1, maximum: 20, description: 'Maximum corrections to return (default 10).' },
+    } },
+  },
+  {
+    id: 'correction_verify', category: 'knowledge', label: 'Verify correction', safe: false,
+    summary: 'Record whether a remembered correction held or recurred during review or retro.',
+    description: 'Mark a remembered correction as kept (builds streak toward verified) or recurred (marks regressed '
+      + 'and prioritizes it at the top of future session starts).',
+    parameters: { type: 'object', properties: {
+      thoughtId: { type: 'string', description: 'Correction thought UUID from correction_list.' },
+      verdict: { type: 'string', enum: ['kept', 'recurred'], description: 'Whether the correction held or recurred.' },
+      notes: { type: 'string', description: 'Short evidence note (PR, ticket, or check result).' },
+    }, required: ['thoughtId', 'verdict'] },
+  },
 ]

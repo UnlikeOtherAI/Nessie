@@ -1,4 +1,17 @@
 export { canonicalLearningMarkdown } from './learning-markdown.js'
+export {
+  DEFAULT_SESSION_CORRECTIONS_LIMIT,
+  DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+  formatCorrectionsBlock,
+  listActiveCorrections,
+  recordCorrection,
+  recordCorrectionVerification,
+  type CorrectionRecord,
+  type CorrectionStatus,
+  type ListActiveCorrectionsInput,
+  type RecordCorrectionInput,
+  type RecordCorrectionVerificationInput,
+} from './corrections.js'
 export { sourceNames as consolidationSourceNames } from './consolidation-writes.js'
 export { embedForCapture, getEmbedding } from './embed.js'
 export { computeFingerprint } from './fingerprint.js'

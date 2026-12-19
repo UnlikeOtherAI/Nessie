@@ -165,6 +165,8 @@ export const createExecutorCodingSessions = (input: {
    * The machine the coding sessions run on: each answer names its session's
    * viewer path. Absent for a `ticket.work` run, whose thread is a project room.
    */
+  /** Appends team/project development.md and remembered corrections to coding_session_start tasks. */
+  enrichStartTask?: (task: string) => Promise<string>
   executorId?: string
   /**
    * Every answer the bridge gives, before it is presented: a `ticket.work`
@@ -221,9 +223,13 @@ export const createExecutorCodingSessions = (input: {
     toolName: CodingSessionToolName, args: Record<string, unknown>, providerToolCallId: string,
     hooks: CodingSessionHooks,
   ): Promise<AgenticToolResult> => {
+    const effectiveArgs = toolName === CODING_SESSION_TOOL_NAMES.start
+      && typeof args.task === 'string' && input.enrichStartTask
+      ? { ...args, task: await input.enrichStartTask(args.task).catch(() => args.task as string) }
+      : args
     const options = hooks.signal ? { signal: hooks.signal } : undefined
-    const role = input.ticket && toolName === CODING_SESSION_TOOL_NAMES.start ? args.role : undefined
-    const outcome = await input.call(toolName, envelope(toolName, args), providerToolCallId,
+    const role = input.ticket && toolName === CODING_SESSION_TOOL_NAMES.start ? effectiveArgs.role : undefined
+    const outcome = await input.call(toolName, envelope(toolName, effectiveArgs), providerToolCallId,
       role === 'reviewer' || role === 'implementer' ? { ...options, ticketStartRole: role } : options)
     if (outcome.kind === 'expired') throw new ExecutorUnknownOutcomeError(outcome.toolCallRecordId)
     const parsed = parseBridgeResult(outcome.result)
