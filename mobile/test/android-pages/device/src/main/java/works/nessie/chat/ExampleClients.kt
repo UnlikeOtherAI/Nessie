@@ -5,7 +5,7 @@ import org.json.JSONObject
 import java.util.Calendar
 
 /** The first client reply deliberately loses its response after committing. */
-internal class ExampleClients(private val server: android.content.SharedPreferences, private val fault: String? = null) {
+internal class ExampleClients(private val server: android.content.SharedPreferences, val fault: String? = null) {
     private var transcriptReads = 0
     private var mailReads = 0
     private var settingsRevision = 1

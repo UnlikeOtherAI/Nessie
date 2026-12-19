@@ -12,6 +12,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -31,7 +32,9 @@ internal class ConversationTranscriptState {
     var withdrawn by mutableStateOf(false)
         private set
 
+    private var accessEpoch = 0
     fun withdraw() {
+        accessEpoch++
         rows = emptyList()
         parent = null
         cursor = ""
@@ -53,12 +56,15 @@ internal class ConversationTranscriptState {
     var acknowledgedEnabled = true
 
     suspend fun read(session: PageSession, route: ConversationRoute, before: String = "") {
+        val admitted = accessEpoch
         val base = "${route.threadApi}/messages"
         val response = session.page(conversationQuery(base, "rootMessageId" to route.root, "before" to before))
         val batch = response.rows("data")
-        if (before.isEmpty() && route.root.isNotEmpty()) {
-            parent = session.get("$base/${segment(route.root)}").optJSONObject("message")
-        }
+        val nextParent = if (before.isEmpty() && route.root.isNotEmpty()) {
+            session.get("$base/${segment(route.root)}").optJSONObject("message")
+        } else parent
+        if (accessEpoch != admitted) return
+        parent = nextParent
         rows = if (before.isEmpty()) {
             val start = batch.minWithOrNull(compareBy<JSONObject> { it.text("createdAt") }.thenBy { it.id })
             val retained = if (start == null) emptyList() else rows.filter {
@@ -161,14 +167,18 @@ internal fun rememberConversationTranscript(
 ): ConversationTranscriptState {
     val state = remember(session.route.owner, route.thread, route.root) { ConversationTranscriptState() }
     val revision = LocalGrantRevision.current
-    LaunchedEffect(enabled, state, revision, state.refresh, actions.version) {
+    // Renewals and navigation cancel the old reader. Notifications within
+    // the same grant queue one more read without interrupting a slow response.
+    LaunchedEffect(enabled, state, revision, actions) {
         if (!enabled) return@LaunchedEffect
-        if (state.ready && state.refresh > 0) delay(160)
-        try {
-            state.read(session, route)
-            state.failed = false
-        } catch (error: CancellationException) { throw error }
-        catch (error: Exception) { if (error.accessLost) state.withdraw() else state.failed = true }
+        snapshotFlow { state.refresh to actions.version }.conflate().collect {
+            if (state.ready) delay(160)
+            try {
+                state.read(session, route)
+                if (!state.withdrawn) state.failed = false
+            } catch (error: CancellationException) { throw error }
+            catch (error: Exception) { if (error.accessLost) state.withdraw() else state.failed = true }
+        }
     }
     LaunchedEffect(enabled, state, revision, state.withdrawn) {
         if (!enabled || state.withdrawn) return@LaunchedEffect
@@ -186,7 +196,7 @@ internal fun rememberConversationTranscript(
                         try {
                             session.events(path, cursor).collect { event ->
                                 if (event.cursor.isNotEmpty()) cursor = event.cursor
-                                backoff = 1000L
+                                if (event.name != "connected") backoff = 1000L
                                 state.receive(event, route, index == 1)
                             }
                         } catch (error: CancellationException) { throw error }

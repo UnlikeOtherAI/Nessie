@@ -26,6 +26,10 @@ if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].nav
 const recentRequests = []
 const clientStates = []
 const chatEvents = []
+// The WebView may also read the room during admission. Only observe native
+// transport requests so a hosted read cannot count as a Compose receipt.
+const transcriptEvents = []
+const transcriptDelay = Math.max(0, Math.min(8_000, Number(process.env.ANDROID_TRANSCRIPT_DELAY_MS) || 0))
 const clientErrors = []
 const vite = process.env.TABLET_NATIVE_VITE_URL || 'http://127.0.0.1:6515'
 const staticRoot = process.env.TABLET_NATIVE_ADMIN_DIST ? resolve(process.env.TABLET_NATIVE_ADMIN_DIST) : null
@@ -91,7 +95,7 @@ const server = createServer(async (incoming, response) => {
         if (clientStates.length > 20) clientStates.shift()
       }
       response.setHeader('content-type', 'application/json')
-      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors, ...(androidChannels ? { chatEvents } : {}) }))
+      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors, ...(androidChannels ? { chatEvents, transcriptEvents } : {}) }))
       return
     }
     if (!androidChannels || url.pathname.startsWith('/api/') || incoming.headers['sec-fetch-dest'] === 'document') {
@@ -105,6 +109,20 @@ const server = createServer(async (incoming, response) => {
           + '<rect width="64" height="64" fill="#15803d"/><circle cx="32" cy="24" r="12" fill="#fff"/>'
           + '<path d="M12 64v-6a20 20 0 0140 0v6" fill="#fff"/></svg>')
         return
+      }
+      if (androidChannels && !incoming.headers['sec-fetch-mode'] && !incoming.headers.referer &&
+        /^\/api\/v1\/messaging\/threads\/[^/]+\/(?:messages|read)$/.test(url.pathname)) {
+        const record = event => {
+          transcriptEvents.push({ event, at: Date.now() })
+          if (transcriptEvents.length > 40) transcriptEvents.shift()
+        }
+        if (url.pathname.endsWith('/read') && incoming.method === 'POST') record('receipt')
+        if (url.pathname.endsWith('/messages') && incoming.method === 'GET') {
+          record('requested')
+          if (transcriptDelay) await new Promise(resolve => setTimeout(resolve, transcriptDelay))
+          if (response.destroyed) return
+          record('answered')
+        }
       }
       const chunks = []
       for await (const chunk of incoming) chunks.push(chunk)

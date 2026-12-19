@@ -123,7 +123,11 @@ private class ExampleTeam(
         "teamId":"team","provider":"deepcrm","objectId":"people","recordId":"rowan"}}}"""
 
     suspend fun request(options: Map<String, String>, receive: ((PageEvent) -> Unit)?): String {
-        if (receive != null) awaitCancellation()
+        if (receive != null) {
+            if (clients.fault != "reconnect") awaitCancellation()
+            receive(PageEvent("connected", "", "{}"))
+            return ""
+        }
         if (options["kind"] == "render") return when (options["action"]) {
             "contact" -> {
                 val preview = """<body><div class="nessie-signup nessie-contact nessie-signup--classic">
@@ -232,6 +236,7 @@ private class ExampleTeam(
                 {"id":"second","kind":"tool","content":"Opened the approved proof."}]}"""
             "/api/v1/messaging/threads/proof/messages/one" -> JSONObject().put("message", parent).toString()
             "/api/v1/messaging/threads/proof/messages" -> if (body == null) {
+                if (clients.fault == "reconnect") delay(4600)
                 JSONArray(if (path.contains("rootMessageId=one")) replies else messages).toString()
             } else {
                 if (body.text("content").startsWith("@Morgan PA")) {

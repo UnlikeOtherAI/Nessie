@@ -72,6 +72,8 @@ For recovery checks, launch the device fixture with the following Android intent
   level. The first write fails. Retry should submit the same change and show the saved level.
 - Open `/channels/room/threads/proof`. From Tools, mention Morgan’s assistant. The room list
   supplies this presence. Send the message and check that the fixture accepts both identities.
+  Repeat with `--es fault reconnect`. Both streams disconnect immediately. The first
+  message must still load while the two streams reconnect.
 - Open `/channels` once, then return through `/launch` with `--es fault mail`.
   Choose Print desk. Only the first accounts read fails. Retry must open the
   selected mailbox. Cancel must leave the person in Channels.
@@ -93,6 +95,12 @@ On a returning launch, set `ANDROID_DOCUMENT_DELAY_MS=16000` and tap the cached
 room before the first API read. The loading row must stay visible through the delay.
 The live directory should open that room once. Repeat offline and verify that the
 connection recovery page replaces the menu and allows a retry without a stale tap.
+
+To check read receipts, set `ANDROID_TRANSCRIPT_DELAY_MS=6500` on the same
+fixture. Open the room and cover it with More before the messages arrive.
+Inspect `transcriptEvents` at `/__tablet-state`. The native request should be
+answered while covered. The first receipt should appear only after closing
+More. Repeat by moving the app to the background and then resuming it.
 
 Use [the hybrid test build](../standards/android-compose-pages.md#android-verification)
 for the handoff. Compare the same team and data in SwiftUI. Follow the normal entry point
