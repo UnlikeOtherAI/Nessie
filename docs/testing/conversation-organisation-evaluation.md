@@ -103,9 +103,8 @@ checks these things:
 
 ## What it does not show
 
-A turn that lists conversations or loads tools before it moves passes; one that
-moves twice, or moves and schedules, fails. The stubbed results are fixed, so
-a turn that depends on what a real move answered is not exercised. Read the
-failing lines before you change a description. Whether the move itself is allowed is decided in code, outside
-the model. The person's own live turn and the room are covered by the tool
-and service tests listed in the design.
+The evaluation checks tool choices and replies against the state of one
+invented conversation. It cannot establish that a real person has access to
+the room or that a change persists after the turn. The tool and service tests
+listed in the design check ownership and room access. Verify actual delivery
+in a live conversation.

@@ -5,11 +5,9 @@
  * re-read each round, and every call passed through production's dispatch
  * gate (`createCatalogDispatch`), so a call to a tool the catalogue has not
  * made active is refused with production's own correctable answer and never
- * counts. Of the calls the gate admits, `tool_catalog` is answered by the
- * catalogue and the listing tools with fixed, invented results; a move, a
- * schedule, a cancellation or a new conversation is recorded and answered
- * with a stub, never executed. The turn stops at a written answer or after
- * `MAX_ROUNDS` model calls.
+ * counts as an admitted action. The real catalogue answers `tool_catalog`.
+ * Other calls read and update the same fixture rows for the rest of this
+ * turn. The turn stops at a written answer or after `MAX_ROUNDS` model calls.
  */
 import { BUILTIN_TOOL_DEFINITIONS, TOOL_CATALOG_NAME, type ProviderMessage, type ToolCatalog } from '@nessie/runtime'
 import { createCatalogDispatch } from '../../src/run/execute/catalog-dispatch.js'
