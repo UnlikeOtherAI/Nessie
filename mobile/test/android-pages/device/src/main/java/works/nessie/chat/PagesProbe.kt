@@ -125,7 +125,16 @@ private class ExampleTeam(
     suspend fun request(options: Map<String, String>, receive: ((PageEvent) -> Unit)?): String {
         if (receive != null) awaitCancellation()
         if (options["kind"] == "render") return when (options["action"]) {
-            "contact" -> """{"value":{"preview":"<form>Request a proof</form>"}}"""
+            "contact" -> {
+                val preview = """<body><div class="nessie-signup nessie-contact nessie-signup--classic">
+                    <form><h2 class="nessie-title">Request a proof</h2>
+                    <p class="nessie-description">Tell us about your print job</p>
+                    <div class="indicates-required"><span>*</span> indicates required</div>
+                    <div data-nessie-field="EMAIL"></div><div data-nessie-field="CHOICE"></div>
+                    <div data-nessie-field="TICK"></div><div class="nessie-challenge cf-turnstile"></div>
+                    <input type="submit" name="send" value="Request proof"></form></div></body>"""
+                JSONObject().put("value", JSONObject().put("preview", preview)).toString()
+            }
             "email" -> """{"value":"<h2>Print studio</h2><p>Come and see the new press at the studio this weekend.</p>"}"""
             else -> throw PageFailure("RENDER_FAILED")
         }

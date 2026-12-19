@@ -293,7 +293,7 @@ internal fun ConversationComposer(
         }
     }
     audience?.let { pending ->
-        val displayNames = candidates.filter { it.first == "user" && it.second in pending.outside }.map { it.third }
+        val displayNames = candidates.filter { it.kind == "user" && it.id in pending.outside }.map { it.label }
         NessieSheet(copy("Message audience"), true, {
             if (actions.busy == null) audience = null
         }, subtitle = displayNames.joinToString().ifEmpty { null }) {

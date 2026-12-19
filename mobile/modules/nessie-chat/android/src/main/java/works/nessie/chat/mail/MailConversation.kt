@@ -17,7 +17,7 @@ internal fun MailThread(
     val endpoint = account.endpoint + "/threads/" + segment(thread)
     val path = clientsQuery(endpoint, mapOf("folder" to folder))
     val read = readPage(path, actions.version) { session.get(path) }
-    var marked by remember(path) { mutableStateOf(false) }
+    var marked by remember(path) { mutableStateOf<List<String>>(emptyList()) }
     var moving by remember(path) { mutableStateOf(false) }
     val data = read.value
     val messages = data?.rows("messages").orEmpty()
@@ -28,12 +28,13 @@ internal fun MailThread(
         MailDocuments(session, { saveDocument = null }, file, onSaved = { savedTitle = it })
     }
     if (savedTitle.isNotEmpty()) PageNote(session.copy("Saved %@ to Nessie Documents.", savedTitle))
-    LaunchedEffect(path, data) {
-        if (!marked && messages.isNotEmpty()) {
-            marked = true
+    val visible = pageCanAcknowledge() && saveDocument == null
+    val ids = messages.map { it.id }.filter(String::isNotEmpty).distinct().take(200)
+    LaunchedEffect(path, visible, ids, LocalGrantRevision.current) {
+        if (visible && ids.isNotEmpty() && ids != marked) {
             try {
-                session.post("$endpoint/read", JSONObject().put("folder", folder)
-                    .put("messageIds", JSONArray(messages.map { it.id }.filter(String::isNotEmpty).distinct().take(200))))
+                session.post("$endpoint/read", JSONObject().put("folder", folder).put("messageIds", JSONArray(ids)))
+                marked = ids
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
