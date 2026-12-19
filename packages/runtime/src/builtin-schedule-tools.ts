@@ -7,9 +7,9 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   category: 'scheduling',
   summary: 'Create or amend this agent\'s scheduled task.',
   label: 'Schedule Task',
-  description: 'Schedule future work. For monitoring, specify what to check and when to notify. '
-    + 'Use the conversation clock unless overridden. To amend, read by id, replace instructions, '
-    + 'keep destination and authorizer, omit unchanged schedule/name. Verify receipt.',
+  description: 'Use recurring cron for weekly checks. Pick weekdays on the conversation clock unless specified. '
+    + 'To fix timing, read by id and amend in place. Replace instructions, keep destination and authorizer, '
+    + 'omit unchanged schedule/name. Verify receipt.',
   parameters: {
     type: 'object',
     properties: {
@@ -19,7 +19,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
       },
       instructions: {
         type: 'string',
-        description: 'Work, reporting and silence conditions.',
+        description: 'What to check, when to notify and when to stay silent.',
       },
       schedule: {
         type: 'object',
@@ -90,8 +90,8 @@ export const CANCEL_SCHEDULED_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Disable a scheduled task by its ID or name.',
   label: 'Cancel Scheduled Task',
   description:
-    'Stop a task by UUID or exact name on request. '
-    + 'Never for calendar changes or moving updates.',
+    'Only stop a task on request, by UUID or exact name. '
+    + 'Never for timing edits, meetings or moving updates.',
   parameters: {
     type: 'object',
     properties: {
