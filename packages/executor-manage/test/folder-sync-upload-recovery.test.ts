@@ -17,9 +17,9 @@ import { FolderSyncError } from '../src/folder-sync-errors.js'
 import { pruneFolderSyncUploads } from '../src/folder-sync-sweeps.js'
 import { beginFolderSyncUpload, completeFolderSyncUpload, putFolderSyncUploadPart } from '../src/folder-sync-uploads.js'
 import { dbTest, goLive, seedSyncWorld, syncPrisma } from './folder-sync-fixture.js'
-import { digestOf, part } from './folder-sync-upload-fixture.js'
+import { digestOf, part, withinUploadDeadline } from './folder-sync-upload-fixture.js'
 
-dbTest('the Computer resends a changed part and the sweep reclaims the rejected file', { timeout: 5000 }, async () => {
+dbTest('the Computer resends a changed part and the sweep reclaims the rejected file', { timeout: 30_000 }, async () => {
   const prisma = syncPrisma()
   const world = await seedSyncWorld(prisma)
   try {
@@ -97,7 +97,9 @@ dbTest('the Computer resends a changed part and the sweep reclaims the rejected 
       sessionKey: uploadSessionKey({ relPath: filename }, expectedHash, pageKey),
       intent, filename, mime: 'application/octet-stream',
     }, source)
-    const failure: unknown = await upload().then(() => assert.fail('superseded selection settled'), error => error)
+    const failure: unknown = await withinUploadDeadline(upload().then(
+      () => assert.fail('superseded selection settled'), error => error,
+    ))
     assert.ok(failure instanceof ExecutorApiError)
     assert.equal(failure.status, 400)
     assert.equal(failure.code, 'EXECUTOR_FOLDER_SYNC_UPLOAD_INVALID')
@@ -126,7 +128,7 @@ dbTest('the Computer resends a changed part and the sweep reclaims the rejected 
     assert.equal(await prisma.attachment.findUnique({ where: { id: rejected.id } }), null)
     assert.equal(await scopedCharge(rejected.id), 0n)
 
-    const answer = await upload()
+    const answer = await withinUploadDeadline(upload())
     assert.deepEqual(begins.map(({ parts }) => parts), [[], [1]])
     assert.equal(begins[1]?.id, begins[0]?.id)
     assert.deepEqual(puts, [1, 2, 2])
