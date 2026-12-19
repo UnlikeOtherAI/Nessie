@@ -6,7 +6,7 @@ import works.nessie.ui.*
 import java.util.UUID
 
 internal enum class TriggerReader { Manager, Personal, Participant }
-internal data class TriggerAccess(val reader: TriggerReader?, val sources: Boolean) {
+internal data class TriggerAccess(val reader: TriggerReader?, val sources: Boolean, val emailSetup: Boolean = false) {
     val available get() = reader != null || sources
 }
 
@@ -68,7 +68,7 @@ internal fun ConversationTriggers(
                     .filter { it.optBoolean("done") && it.inConversation(thread) }
                 Feed(rows, conversationNext(data).ifBlank { null }, 0)
             } catch (failure: PageFailure) {
-                if (failure.code !in setOf("HTTP_403", "HTTP_404")) throw failure
+                if (access.reader != TriggerReader.Participant || failure.code !in setOf("HTTP_403", "HTTP_404")) throw failure
                 Feed(emptyList(), null, 0)
             }
         }
@@ -86,6 +86,9 @@ internal fun ConversationTriggers(
     val completed = pages.page.items
     val ids = (live + completed).mapTo(mutableSetOf()) { it.id }
     val other = sources.value.orEmpty().filter { ids.add(it.id) }
+    if (access.emailSetup) NessieButton(t("Set up email triggers"), {
+        session.emit("present-web", route.threadPath + "?tab=triggers")
+    }, icon = NessieIconName.Mail, variant = NessieButtonVariant.Plain, fullWidth = true)
     if (move?.offered == true) NessieButton(t("conversation.moveUpdates"), move.send, enabled = !move.busy)
     for (trigger in live) key(trigger.id) {
         TriggerRow(session, trigger, access, actions, agent, false)

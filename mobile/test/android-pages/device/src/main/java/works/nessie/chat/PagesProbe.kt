@@ -22,9 +22,10 @@ class PagesProbe : ComponentActivity() {
         val launch = PageCopy.read(this, language, true)
         getSharedPreferences("nessie-launch", MODE_PRIVATE).edit().putString("origin", "https://example.invalid").apply()
         if (intent.getBooleanExtra("clearMenu", false)) ChannelsLaunchCache.clear(this)
+        val direct = intent.getStringExtra("direct")
         val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE)),
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
-            intent.getBooleanExtra("guest", false))
+            intent.getBooleanExtra("guest", false), direct)
         setContent {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: "/launch")) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }
@@ -49,6 +50,12 @@ class PagesProbe : ComponentActivity() {
                             val session = remember(revision) {
                                 PageSession(PageRoute("test", path, "team", "me", "org", revision,
                                     generation = "test", origin = "https://example.invalid",
+                                    sections = direct?.let {
+                                        JSONObject("""{"id":"/channels/room/threads/proof","layout":"picker","controls":[
+                                            {"id":"messages","label":"Messages","role":"choice"},
+                                            {"id":"triggers","label":"Triggers","role":"choice","disabled":${it == "disabled"}},
+                                            {"id":"files","label":"Files","role":"choice"}]}""")
+                                    },
                                     teams = listOf(JSONObject().put("id", "team").put("name", "Maple Studio"))).also {
                                         ChannelsLaunchCache.enter(this@PagesProbe, it)
                                     },
@@ -75,7 +82,7 @@ class PagesProbe : ComponentActivity() {
 
 private class ExampleTeam(
     private val clients: ExampleClients, private val ticketGate: String, private val approval: String?,
-    private val guest: Boolean,
+    private val guest: Boolean, private val direct: String?,
 ) {
     private val approvalId = "aa403853-483b-4bac-89db-c6a804cac8cc"
     private val gate = "/api/v1/workflows/approvals/$approvalId"
@@ -83,7 +90,8 @@ private class ExampleTeam(
     private val publication = JSONObject("""{"id":"action","role":"assistant","content":"Post the proof?",
         "createdAt":"2026-12-18T09:30:00Z","author":{"id":"agent","displayName":"Studio"},
         "metadata":{"approvalGate":{"approvalId":"$approvalId","toolName":"ticket_comment_add","status":"pending"}}}""")
-    private val room = """{"id":"room","name":"print-studio","scope":"${if (guest) "project" else "standalone"}",
+    private val room = if (direct != null) """{"id":"room","type":"dm","defaultThreadId":"general",
+        "viewerIsMember":true,"viewerCanPost":true}""" else """{"id":"room","name":"print-studio","scope":"${if (guest) "project" else "standalone"}",
         "projectId":${if (guest) "\"press\"" else "null"},"type":"public",
         "defaultThreadId":"proof","viewerIsMember":true,"viewerCanPost":true}"""
     private val parent = JSONObject("""{"id":"one","role":"user","content":"Are the proofs ready?",
@@ -131,7 +139,9 @@ private class ExampleTeam(
                 decision = requireNotNull(body).getString("resolution")
                 """{"id":"$approvalId","toolName":"ticket_comment_add","status":"$decision"}"""
             }
-            "/api/auth/me" -> if (guest) {
+            "/api/auth/me" -> if (direct != null) {
+                """{"context":{"teamId":"team","allowedSections":["channels"]},"user":{"id":"me","displayName":"Jamie"}}"""
+            } else if (guest) {
                 """{"context":{"teamId":"team","standing":"guest"},"user":{"id":"me","displayName":"Jamie"}}"""
             } else """{"context":{"teamId":"team"},"user":{"id":"me","displayName":"Jamie","roleIds":["admin"]}}"""
             "/api/v1/workflows" -> """[{"id":"template","name":"Send proofs"}]"""
@@ -179,7 +189,15 @@ private class ExampleTeam(
             "/api/v1/messaging/channels/locked" -> "[]"
             "/api/v1/identity/users", "/api/v1/messaging/channels/room/members" ->
                 """[{"id":"me","displayName":"Jamie"},{"id":"alex","displayName":"Alex Morgan","guest":true}]"""
-            "/api/v1/agents/threads/proof/conversation" -> throw PageFailure("HTTP_404")
+            "/api/v1/agents/threads/proof/conversation" -> if (direct == null) throw PageFailure("HTTP_404")
+            else """{"id":"proof","channel":{"id":"${if (direct == "other") "elsewhere" else "room"}"},
+                "title":"Press updates","agentId":"studio","isGeneral":false,"source":null}"""
+            "/api/v1/agents/threads/proof/sources" -> "[]"
+            "/api/v1/workflows/agents/studio/triggers" -> """[
+                {"id":"job","targetThreadId":"proof","name":"Press check","status":"active","type":"scheduled"},
+                {"id":"elsewhere","targetThreadId":"other","name":"Other meeting","status":"active"}]"""
+            "/api/v1/workflows/agents/studio/triggers/done" -> """[
+                {"trigger":{"id":"previous","targetThreadId":"proof","name":"First proof","done":true}}]"""
             "/api/v1/tasks/threads/proof/ticket-work" -> when {
                 android.net.Uri.parse(path).getQueryParameter("channelId") != "room" || ticketGate == "mismatch" -> throw PageFailure("HTTP_404")
                 ticketGate == "unavailable" -> throw PageFailure("HTTP_503")

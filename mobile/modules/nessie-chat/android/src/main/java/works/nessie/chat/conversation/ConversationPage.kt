@@ -83,13 +83,11 @@ internal fun ConversationPage(session: PageSession) {
     }
     val personal = assistant.value?.optJSONObject("agent")?.takeIf { it.id.isNotEmpty() }
     val agents = (listOfNotNull(personal) + directory.value.orEmpty()).filter { it.id.isNotEmpty() }.distinctBy { it.id }
-    val agent = personal?.takeIf { assistant.value?.obj("channel")?.id == address.channel } ?: agents.firstOrNull {
-        it.id == channel?.text("agentId") || it.id == channel?.text("dmAgentId") ||
-            (channel != null && channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") &&
-                it.conversationServes(address.channel))
-    }
+    val dmAgent = directAgent(channel, directory.value.orEmpty(), assistant.value)
+    val agent = if (channel?.text("type") == "dm" && channel.optBoolean("isGroupDm"))
+        agents.singleOrNull { it.conversationServes(address.channel) } else dmAgent
     val route = address.copy(thread = address.thread.ifEmpty { channel?.text("defaultThreadId").orEmpty() })
-    val agentHome = address.thread.isEmpty() && agent != null && session.route.highlightMessageId.isEmpty() &&
+    val agentHome = address.thread.isEmpty() && dmAgent != null && session.route.highlightMessageId.isEmpty() &&
         session.uri.getQueryParameter("message").isNullOrEmpty() && session.uri.getQueryParameter("messageId").isNullOrEmpty()
     val organisationRevision = conversationOrganisationRevision(session, route.channel, agent != null)
     // Conversation metadata can be withheld even when a room is readable.
@@ -111,11 +109,12 @@ internal fun ConversationPage(session: PageSession) {
         }
         return
     }
-    val record = readPage(Triple(route.thread, route.channel, agent?.id), actions.version + organisationRevision) {
-        if (address.thread.isEmpty() || agent == null) JSONObject()
+    val record = readPage(Triple(route.thread, route.channel, dmAgent?.id), actions.version + organisationRevision) {
+        if (address.thread.isEmpty() || dmAgent == null) JSONObject()
         else session.get("/api/v1/agents/threads/${segment(route.thread)}/conversation")
     }
-    val project = record.value?.obj("source")?.text("projectId").orEmpty()
+    val current = directRecord(route, channel, dmAgent, record.value?.takeUnless { record.failed || record.loading })
+    val project = current?.ticketProject().orEmpty()
     val ticketWork = ticket.value?.takeIf { it.has("viewerCanPost") }
     val canWrite = !ticket.loading && !ticket.failed && ticket.value != null &&
         ticketWork?.optBoolean("viewerCanPost") != false &&
@@ -128,43 +127,38 @@ internal fun ConversationPage(session: PageSession) {
         if (agent == null || channel == null) false
         else session.get("/api/v1/messaging/voice/capability").optBoolean("available")
     }
-    val header = conversationHeaderActions(session, route, channel, agent, record.value, viewer.value, actions) +
+    val header = conversationHeaderActions(session, route, channel, agent, current, viewer.value, actions) +
         conversationCallActions(session, route, channel, agent != null, actions)
     val voiceAction = rememberAgentVoiceAction(session, route, agent?.takeIf { voice.value == true }, actions)
-    val move = rememberConversationMove(session, route, record.value, channel, agent)
+    val move = rememberConversationMove(session, route, current)
     val info = address.section == "info"
     val search = address.section == "search"
     val files = address.section == "files"
     val tools = address.section == "tools"
     val admin = viewer.value?.obj("user")?.cardStrings("roleIds").orEmpty().any { it == "admin" || it == "owner" }
-    val sections = session.route.sections?.takeIf {
-        it.id == session.uri.path && it.text("layout") == "picker"
-    }?.rows("controls").orEmpty()
+    val published = conversationChoices(session.route.sections, session.uri.path)
     val direct = channel?.text("type") == "dm" || agent != null
     val dashboard = !channel?.text("dashboardId").isNullOrEmpty()
     val home = address.thread.isEmpty()
-    val access = agent?.let {
-        triggerAccess(admin, it.optBoolean("systemManaged"), it.text("agentKind") == "personal_assistant",
-            direct && !home, dashboard)
+    val access = agent?.takeIf { !viewer.failed && !viewer.loading && context?.text("teamId") == session.route.team }?.let {
+        val pa = it.text("agentKind") == "personal_assistant"
+        val setup = current != null && context != null && published?.any { choice -> choice.first == "triggers" } == true &&
+            allowsEmailSetup(pa, it.text("systemSlug"), context.text("standing") == "guest",
+                if (context.isNull("allowedSections")) null else context.cardStrings("allowedSections"))
+        triggerAccess(admin, it.optBoolean("systemManaged"), pa, current != null, dashboard).copy(emailSetup = setup)
     }
     val fallbackTabs = buildList {
-        if (agent != null && !home) add("conversations" to "Conversations")
+        if (dmAgent != null && !home) add("conversations" to "Conversations")
         add("messages" to "Messages")
+        if (project.isNotEmpty()) add("tickets" to "conversation.tickets")
         add("files" to "Files")
-        if (agent != null && access?.available == true) add("triggers" to "Triggers")
+        if (access?.sources == true || access?.reader == TriggerReader.Manager) add("triggers" to "Triggers")
         if (!dashboard && agent?.optBoolean("todosEnabled") == true) add("to-dos" to "To-dos")
         if (!direct) add("automations" to "Automations")
         if (agent == null && (!direct || agents.any { it.conversationServes(route.channel) } ||
                 !channel?.rows("personalAssistantPresences").isNullOrEmpty())) add("agents" to "Agents")
     }.map { (id, name) -> id to copy(name) }
-    val offered = sections.map { it.id to it.text("label") }
-        .filter { (id, label) -> label.isNotEmpty() && fallbackTabs.any { it.first == id } }
-    val tabs = buildList<Pair<String, String>> {
-        addAll(offered.takeIf { rows -> rows.any { it.first == "messages" } } ?: fallbackTabs)
-        if (access?.sources == true && record.value?.optJSONObject("source") != null &&
-            none { it.first == "triggers" }) add("triggers" to copy("Triggers"))
-        if (agent != null && project.isNotEmpty()) add("tickets" to copy("conversation.tickets"))
-    }.distinctBy { it.first }
+    val tabs = conversationTabs(fallbackTabs, published, access?.reader == TriggerReader.Manager)
     var requested by remember(session.route.owner, session.route.address) {
         mutableStateOf(session.uri.getQueryParameter("tab") ?: "messages")
     }
@@ -181,7 +175,7 @@ internal fun ConversationPage(session: PageSession) {
         tools -> copy("Conversations")
         address.root.isNotEmpty() -> copy("Thread")
         restricted -> detail.value?.conversationLabel().orEmpty()
-        else -> record.value?.let { conversationTitle(copy, it) }?.ifEmpty { null } ?: agent?.conversationLabel()?.ifEmpty { null } ?: channel?.conversationLabel()?.ifEmpty { null }
+        else -> current?.let { conversationTitle(copy, it) }?.ifEmpty { null } ?: agent?.conversationLabel()?.ifEmpty { null } ?: channel?.conversationLabel()?.ifEmpty { null }
             ?: copy("Messages")
     }
     val waitingForAgent = address.thread.isEmpty() && channel?.text("type") == "dm" &&

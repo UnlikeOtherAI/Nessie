@@ -53,14 +53,12 @@ internal class ConversationMove(
 
 @Composable
 internal fun rememberConversationMove(
-    session: PageSession, route: ConversationRoute, record: JSONObject?, channel: JSONObject?, agent: JSONObject?,
+    session: PageSession, route: ConversationRoute, record: JSONObject?,
 ): ConversationMove? {
     val key = session.moveKey(route)
     val actions = rememberActions()
     var message by remember(key) { mutableStateOf(if (ConversationMoves.pending(key)) "unconfirmed" else null) }
-    val eligible = channel != null && channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") &&
-        agent != null && record != null && record.text("agentId") == agent.id && !record.optBoolean("isGeneral") &&
-        record.optJSONObject("source") != null && route.thread.isNotBlank()
+    val eligible = !record?.obj("source")?.text("kind").isNullOrEmpty()
     if (!eligible && message == null && actions.busy == null) return null
     return ConversationMove(eligible && message == null, actions.busy != null, message, { message = null }) {
         actions.submit("move", session.copy("conversation.move.unconfirmed")) {
