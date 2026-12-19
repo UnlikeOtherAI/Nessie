@@ -133,6 +133,9 @@ internal fun ChannelsPage(
             if (showSearch) NessieSearchField(filter, { filter = it }, Modifier.padding(NessieSpace.s12))
             if (read.loading && data == null) NessieSpinner(label = t("Loading…"))
             if (read.failed) NessieErrorState(t("Channels could not load"), onRetry = actions::refresh)
+            if (!read.failed && !read.loading && handoff == null && data?.incomplete?.contains("mail") == true) {
+                NessieErrorState(session.mail("mail.accountsError"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
+            }
             if (!read.failed && !read.loading && handoff != null) {
                 if (handoff == LaunchChoice.Retry) {
                     NessieErrorState(t("Channels could not load"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)

@@ -49,7 +49,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
         session.open("$route/client")
     }
     ClientsNativeScreen(session, name.ifBlank { subject }.ifBlank { session.inbox("views.label") },
-        actions, read, session.inbox("tickets.retry"),
+        actions, read, session.copy(if (read.accessLost) "inbox.unavailable" else "inbox.readFailed"),
         barActions = if (!senderMode && !client && ticketAnchor == null && value != null) listOf(customerDetails) else emptyList(),
         subtitle = subject.takeIf { it.isNotBlank() && name.isNotBlank() && it != name }) {
         if (value == null) return@ClientsNativeScreen

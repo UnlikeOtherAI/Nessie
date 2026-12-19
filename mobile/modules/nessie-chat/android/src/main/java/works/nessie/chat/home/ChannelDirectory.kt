@@ -185,8 +185,12 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
     val mailboxes = accounts.await()
     val groups = listOfNotNull(
         DirectoryGroup(t("Inbox"), inboxRows(t, inbox.await(), mailboxes, summary.await(), "mail" in incomplete),
-            if (mailboxes.any { it.optBoolean("canSend") && it.text("status") == "active" })
-                "/channels/inbox/mail/compose" else "/settings/accounts"),
+            when {
+                "mail" in incomplete -> null
+                mailboxes.any { it.optBoolean("canSend") && it.text("status") == "active" } ->
+                    "/channels/inbox/mail/compose"
+                else -> "/settings/accounts"
+            }),
         if (favoritesByKey.isEmpty()) null else DirectoryGroup(t("Starred"), stars.mapNotNull(favoritesByKey::get)),
         DirectoryGroup(t("Projects"), projectRows, if (guest) null else "project", t("There are no projects in this team yet.")),
         if (guest) null else DirectoryGroup(t("Shared channels"), shared, "channel",

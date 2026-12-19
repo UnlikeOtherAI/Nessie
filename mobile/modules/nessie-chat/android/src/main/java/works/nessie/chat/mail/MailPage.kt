@@ -71,7 +71,7 @@ internal fun MailPage(session: PageSession) {
     val actions = rememberActions()
     val grantRevision = LocalGrantRevision.current
     var accessEpoch by remember(session.route.owner) { mutableIntStateOf(0) }
-    val directory = readPage(session.route.owner to accessEpoch, actions.version) {
+    val directory = readPageWithPolicy(session.route.owner to accessEpoch, actions.version, clearOnAccessLoss = true) {
         session.page("$MAIL_API/accounts").rows("data")
     }
     val latestSession by rememberUpdatedState(session)
@@ -149,7 +149,7 @@ private fun MailList(
     val path = clientsQuery((account?.endpoint ?: "$MAIL_API/inbox") + "/threads", searchArgs + mapOf(
         "folder" to folder, "cursor" to cursor, "pageSize" to "25",
     ))
-    val result = readPage(path, actions.version) { session.get(path) }
+    val result = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
     if (account != null) PageButton(session.mail("mail.all")) { session.open("/channels/inbox/all") }
     accounts.forEach { row ->
         if (row.androidMailAccount() != account) NessieListRow(mailAccountTitle(row), onClick = {
@@ -212,7 +212,7 @@ private fun MailList(
 @Composable
 internal fun MailFolders(session: PageSession, account: AndroidMailAccount, actions: PageActions, pick: (String) -> Unit) {
     val route = account.endpoint + "/folders"
-    val result = readPage(route, actions.version) { session.get(route) }
+    val result = readPageWithPolicy(route, actions.version, clearOnAccessLoss = true) { session.get(route) }
     if (result.failed) NessieErrorState(session.mail("mail.loadMailboxError"), onRetry = actions::refresh)
     result.value?.rows("folders")?.filter { it.optBoolean("selectable", true) }?.forEach { row ->
         val id = row.id.ifEmpty { row.text("folderId") }

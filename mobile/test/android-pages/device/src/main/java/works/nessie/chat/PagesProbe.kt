@@ -103,7 +103,7 @@ private class ExampleTeam(
     private var paused = false
     private var ran = false
     private val messages = mutableListOf(when (approval) {
-        "activity" -> JSONObject("""{"id":"answer","role":"assistant","content":"rate_limit",
+        "activity" -> JSONObject("""{"id":"answer","role":"assistant","content":"rate_limit","attachmentCount":0,
             "createdAt":"2026-12-18T09:30:00Z","author":{"displayName":"Studio"},
             "metadata":{"postedByRunId":"run","agentFailureNotice":{"key":"rate_limit"}}}""")
         null -> parent
@@ -175,7 +175,12 @@ private class ExampleTeam(
                 paused = body?.getString("status") == "paused"
                 "{}"
             }
-            "/api/v1/messaging/channels" -> "[$room]"
+            "/api/v1/messaging/channels" -> if (direct != null) "[$room]" else {
+                val assistant = JSONObject("""{"agentId":"bb33ab88-5820-40c4-af80-feec2dcb94a8",
+                    "principalUserId":"a3fe7b07-6d82-4343-8b54-95a68a4b9f9b",
+                    "displayName":"Morgan’s assistant","mentionName":"Morgan PA"}""")
+                JSONArray().put(JSONObject(room).put("personalAssistantPresences", JSONArray().put(assistant))).toString()
+            }
             "/api/v1/messaging/channels/room" -> """{"channel":$room,"viewerIsMember":true}"""
             "/api/v1/agents" -> """[{"id":"studio","displayName":"Studio agent","channelIds":["room"]}]"""
             "/api/v1/executors/executor-availability" -> {
@@ -229,6 +234,11 @@ private class ExampleTeam(
             "/api/v1/messaging/threads/proof/messages" -> if (body == null) {
                 JSONArray(if (path.contains("rootMessageId=one")) replies else messages).toString()
             } else {
+                if (body.text("content").startsWith("@Morgan PA")) {
+                    val addressed = body.getJSONArray("agentMentions").getJSONObject(0)
+                    check(addressed.getString("agentId") == "bb33ab88-5820-40c4-af80-feec2dcb94a8")
+                    check(addressed.getString("principalUserId") == "a3fe7b07-6d82-4343-8b54-95a68a4b9f9b")
+                }
                 val message = JSONObject(body.toString()).put("id", body.getString("clientMessageId"))
                     .put("userId", "me").put("role", "user").put("attachmentCount", 0)
                     .put("author", JSONObject().put("id", "me").put("displayName", "Jamie"))

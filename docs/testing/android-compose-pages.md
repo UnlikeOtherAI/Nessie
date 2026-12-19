@@ -66,6 +66,12 @@ For recovery checks, launch the device fixture with the following Android intent
 - Open `/comms/conversations/client` with `--es fault revoked` and tap Refresh. The
   second request returns 403. Check that no message or composer remains. With
   `--es fault temporary`, the second request returns 503 and Retry recovers.
+- Open the same conversation with `--es fault conflict` and use Assign to me. A different
+  teammate claims it first. Check the conflict message and that the stale action disappears.
+- On `/comms/translation-settings` with `--es fault settings`, change the team translation
+  level. The first write fails. Retry should submit the same change and show the saved level.
+- Open `/channels/room/threads/proof`. From Tools, mention Morgan’s assistant. The room list
+  supplies this presence. Send the message and check that the fixture accepts both identities.
 - Open `/channels` once, then return through `/launch` with `--es fault mail`.
   Choose Print desk. Only the first accounts read fails. Retry must open the
   selected mailbox. Cancel must leave the person in Channels.

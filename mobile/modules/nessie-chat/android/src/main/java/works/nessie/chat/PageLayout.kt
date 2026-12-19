@@ -123,7 +123,12 @@ internal fun rememberActions(): PageActions {
     return remember(scope) { PageActions(scope) }
 }
 
-internal data class Read<T>(val value: T? = null, val loading: Boolean = true, val failed: Boolean = false)
+internal data class Read<T>(
+    val value: T? = null,
+    val loading: Boolean = true,
+    val failed: Boolean = false,
+    val accessLost: Boolean = false,
+)
 internal val Exception.accessLost: Boolean
     get() = this is PageFailure && code in setOf("HTTP_401", "HTTP_403", "HTTP_404")
 
@@ -140,11 +145,11 @@ internal fun <T> readPageWithPolicy(
 ): Read<T> {
     var state by remember(key) { mutableStateOf(Read<T>()) }
     LaunchedEffect(key, version, LocalGrantRevision.current) {
-        state = state.copy(loading = true, failed = false)
+        state = state.copy(loading = true, failed = false, accessLost = false)
         state = try { Read(value = load(), loading = false) }
         catch (cancelled: CancellationException) { throw cancelled }
         catch (error: Exception) {
-            if (clearOnAccessLoss && error.accessLost) Read(loading = false, failed = true)
+            if (clearOnAccessLoss && error.accessLost) Read(loading = false, failed = true, accessLost = true)
             else state.copy(loading = false, failed = true)
         }
     }

@@ -8,6 +8,10 @@ import java.util.Calendar
 internal class ExampleClients(private val server: android.content.SharedPreferences, private val fault: String? = null) {
     private var transcriptReads = 0
     private var mailReads = 0
+    private var settingsRevision = 1
+    private var translationTier = "low"
+    private var translationEnabled = true
+    private var failedSetting: JSONObject? = null
     private var mailingUnread = true
     private var flagged = false
     private var moved = false
@@ -19,6 +23,7 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
     private val messages = JSONArray("""[{"id":"incoming","conversationId":"client","kind":"inbound","body":"Can we approve this today?",
         "streamId":"stream","senderLabel":"Alex Morgan","occurredAt":"2026-12-18T12:00:00Z"}]""")
     init {
+        if (fault == "conflict") conversation.getJSONObject("permissions").put("canClaim", true)
         // Exercise the device's ICU regex engine, which differs from the JDK.
         check(resolveSignature("{FULL_NAME}\n{PHONE}", mapOf("FULL_NAME" to "Alex")) == "Alex")
         server.getString("reply", null)?.let { messages.put(JSONObject(it)) }
@@ -145,6 +150,28 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
             require(JSONObject(previous).getJSONObject("selection").toString() == request.getJSONObject("selection").toString())
             check(server.edit().remove("senderReceipt").commit())
             "{}"
+        }
+        "$CLIENT_CONVERSATIONS/client/claim" -> {
+            check(fault == "conflict" && requireNotNull(body).getInt("expectedRevision") == 3)
+            conversation.put("assignedUserId", "alex").put("assignedUserLabel", "Alex").put("revision", 4)
+            conversation.getJSONObject("permissions").put("canClaim", false)
+            throw PageFailure("HTTP_409")
+        }
+        "$CLIENTS_API/translation/settings" -> {
+            if (body != null) {
+                check(body.getInt("expectedRevision") == settingsRevision)
+                if (failedSetting == null && fault == "settings") {
+                    failedSetting = body
+                    throw PageFailure("HTTP_503")
+                }
+                failedSetting?.let { check(it.toString() == body.toString()) }
+                failedSetting = null
+                settingsRevision++
+                translationEnabled = body.getBoolean("enabled")
+                translationTier = body.getString("modelTier")
+            }
+            """{"revision":$settingsRevision,"canManage":true,"modelTier":"$translationTier","enabled":$translationEnabled,
+                "availableTiers":[{"tier":"low","displayName":"Swift"},{"tier":"high","displayName":"Precise"}]}"""
         }
         CLIENT_CONVERSATIONS -> JSONObject().put("conversations", JSONArray().put(conversation)).toString()
         "$CLIENT_CONVERSATIONS/client" -> {

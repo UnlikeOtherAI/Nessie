@@ -16,19 +16,19 @@ internal fun MailThread(
 ) {
     val endpoint = account.endpoint + "/threads/" + segment(thread)
     val path = clientsQuery(endpoint, mapOf("folder" to folder))
-    val read = readPage(path, actions.version) { session.get(path) }
+    val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
     var marked by remember(path) { mutableStateOf<List<String>>(emptyList()) }
     var moving by remember(path) { mutableStateOf(false) }
     val data = read.value
     val messages = data?.rows("messages").orEmpty()
     val saveFile = rememberMailFileSaver(session, actions)
-    var saveDocument by remember(path) { mutableStateOf<MailFileSource?>(null) }
+    var saveDocument by remember(path, read.accessLost) { mutableStateOf<MailFileSource?>(null) }
     var savedTitle by remember(path) { mutableStateOf("") }
     saveDocument?.let { file ->
         MailDocuments(session, { saveDocument = null }, file, onSaved = { savedTitle = it })
     }
     if (savedTitle.isNotEmpty()) PageNote(session.copy("Saved %@ to Nessie Documents.", savedTitle))
-    val visible = pageCanAcknowledge() && saveDocument == null
+    val visible = pageCanAcknowledge() && saveDocument == null && !read.failed
     val ids = messages.map { it.id }.filter(String::isNotEmpty).distinct().take(200)
     LaunchedEffect(path, visible, ids, LocalGrantRevision.current) {
         if (visible && ids.isNotEmpty() && ids != marked) {
