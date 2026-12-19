@@ -11,6 +11,7 @@ import { Notice } from '../components/primitives/Notice'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { PageBody, PageFooter, Section } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { conversationRequestRefused } from '../facades/agents/conversations/conversation-retry'
 import { useStartAgentConversation } from '../facades/agents/hooks'
 import { useBuildReport, useStopBuild } from '../facades/dev/builds'
 import { usePersonalAssistantBootstrap } from '../facades/personal-assistant/hooks'
@@ -119,7 +120,8 @@ const BuildDetail = ({ id }: { id: string }) => {
   const [pending, prepare] = useState<DevBuild | null>(null)
   const [checked, check] = useState(false)
   const [failed, fail] = useState(false)
-  const [requestId] = useState(() => crypto.randomUUID())
+  // The report refreshes while a lost response is awaiting retry.
+  const request = useRef<{ message: string; clientMessageId: string } | null>(null)
   const root = useRef<HTMLDivElement>(null)
   const open = useOpenRoute()
   const bootstrap = usePersonalAssistantBootstrap()
@@ -136,14 +138,20 @@ const BuildDetail = ({ id }: { id: string }) => {
   const ask = async () => {
     if (!job || !canAsk) return
     fail(false)
+    let sending = false
     try {
       const pa = await bootstrap.mutateAsync()
+      request.current ??= { clientMessageId: crypto.randomUUID(), message: question(job) }
+      sending = true
       const started = await conversation.mutateAsync({
-        agentId: pa.agent.id, channelId: pa.channel.id, clientMessageId: requestId,
-        message: question(job),
+        agentId: pa.agent.id, channelId: pa.channel.id, ...request.current,
       })
+      request.current = null
       void open(conversationPath(started.conversation))
-    } catch { fail(true) }
+    } catch (error) {
+      if (sending && conversationRequestRefused(error)) request.current = null
+      fail(true)
+    }
   }
   const stopLabel = (item: DevBuild) => t(item.subscription ? 'build.detach'
     : item.phase === 'queued' ? 'build.remove' : 'build.stop')

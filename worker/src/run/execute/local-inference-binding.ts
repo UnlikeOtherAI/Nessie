@@ -1,3 +1,4 @@
+import { inheritSubscriptionPin, RunFundingChanged } from './subscription-binding.js'
 import { assertBoardResearchLocalOutput, boardResearchLocalReferences, prepareBoardResearchLocalAuthority } from './board-research-local-authority.js'
 import { prepareRunLocalInferenceSource, deferUnavailablePersonalAuthority } from './local-inference-source-authority.js'
 import { publishPersonalInferenceRunSource } from '@nessie/db'
@@ -91,6 +92,17 @@ const resolveLocalInferenceBinding = async (
   // built-in waits for it, so any other agent's binding read still starts at
   // once beside the dispatch's recipient read.
   if (context.agent.systemManaged) await overlayPrivateBuiltInModelChoice(deps, context)
+  if (context.agent.localInferenceBindingId || context.agent.provider === 'executor/chatgpt'
+    || context.agent.provider === 'local/ollama') {
+    await inheritSubscriptionPin(deps, context)
+  }
+  // A changed agent default cannot move an existing subscription run to a device.
+  if (context.run.modelSubscriptionId) return { kind: 'not-local' }
+  if (context.run.localInferenceBindingId && !context.run.personalInferenceSnapshot
+    && (context.run.localInferenceBindingId !== context.agent.localInferenceBindingId
+      || context.agent.provider === 'executor/chatgpt')) {
+    return { kind: 'unavailable', reason: 'This run’s local model connection was removed or replaced' }
+  }
   const boardResearch = await prepareBoardResearchLocalAuthority(deps.prisma, context, deps.humanAuthorityAdmission)
   const personal = boardResearch ? null : await resolvePersonalInferenceBinding(deps, context)
   if (personal) return personal
@@ -276,7 +288,7 @@ export const persistRunLocalInferenceBinding = async (
 ): Promise<void> => {
   if (input.binding.personalInference) {
     if (!await publishPersonalInferenceRunSource(prisma, input.runId, input.binding.personalInference)) {
-      throw new Error('Personal inference run source changed or an opposite route already claimed it.')
+      throw new RunFundingChanged('Personal inference run source changed or an opposite route already claimed it.')
     }
     return
   }
@@ -299,7 +311,8 @@ export const persistRunLocalInferenceBinding = async (
     ],
   }
   const updated = await prisma.run.updateMany({
-    where: { id: input.runId, personalInferenceSnapshot: { equals: Prisma.DbNull }, ...existingOrExactPin },
+    where: { id: input.runId, personalInferenceSnapshot: { equals: Prisma.DbNull },
+      modelSubscriptionId: null, organisationModelPin: { equals: Prisma.DbNull }, ...existingOrExactPin },
     data: {
       localInferenceBindingId: input.binding.bindingId,
       localInferenceBindingRevision: input.binding.revision,
@@ -310,7 +323,7 @@ export const persistRunLocalInferenceBinding = async (
     },
   })
   if (updated.count !== 1) {
-    throw new Error('Local inference run pin changed before admission completed.')
+    throw new RunFundingChanged('Local inference run pin changed before admission completed.')
   }
 }
 

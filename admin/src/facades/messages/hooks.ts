@@ -4,7 +4,7 @@ import type { MessageSearchResult, ThreadMessageRecord } from '../../lib/api-cli
 import { uploadAttachment, type AttachmentRecord } from '../../lib/uploads'
 import { agentKeys } from '../agents/keys'
 import { channelKeys } from '../channels/keys'
-import { threadKeys } from '../threads/keys'
+import { deletedMessageKeys, threadKeys } from '../threads/keys'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { cacheSentThreadMessage } from './sent-message-cache'
@@ -26,13 +26,21 @@ export interface SendMessageResponse {
   conversationTitle?: string
 }
 
-export const applyConversationTitle = <Record extends { title: string; titleIsDefault: boolean }>(
+/**
+ * A conversation's stored title, written into a cached record: no longer the
+ * default, and no longer a title taken from its source (`titleFrom`).
+ */
+export const applyConversationTitle = <Record extends {
+  title: string; titleIsDefault: boolean; titleFrom?: 'sourceLabel' | 'projectName' | undefined
+}>(
   cached: Record | undefined,
   title: string | undefined,
 ): Record | undefined => {
   if (!title || cached === undefined) return cached
-  if (cached.title === title && !cached.titleIsDefault) return cached
-  return { ...cached, title, titleIsDefault: false }
+  if (cached.title === title && !cached.titleIsDefault && !cached.titleFrom) return cached
+  const titled = { ...cached, title, titleIsDefault: false }
+  delete titled.titleFrom
+  return titled
 }
 
 export interface SendMessageThreadExtras {
@@ -129,7 +137,7 @@ export const useUpdateMessage = (threadId?: string) =>
 
 export const useDeleteMessage = (threadId?: string) =>
   useApiMutation<ThreadMessageRecord, string>({
-    invalidate: [threadKeys.messages(threadId)],
+    invalidate: (_message, messageId) => deletedMessageKeys(threadId, messageId),
     mutationFn: (api, messageId) => api.delete(`/api/v1/messaging/threads/${threadId}/messages/${messageId}`),
   })
 

@@ -52,7 +52,8 @@ export const emailReplyFixture = async (t: TestContext, options: { retainOnFailu
   const home = await ensurePersonalAssistantHome(prisma, { organizationId: org.id,
     agentId: agent.id, teamId: team.id, userId: owner.id })
   const channel = await prisma.channel.findUniqueOrThrow({ where: { id: home.channelId } })
-  const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+  const thread = await prisma.thread.create({ data: { channelId: channel.id, agentId: agent.id,
+    startedByUserId: owner.id } })
   const mailbox = await prisma.mailboxConnection.create({ data: { organizationId: org.id, ownerUserId: owner.id,
     createdByUserId: owner.id, address: 'business@example.test', label: 'Business', username: 'synthetic',
     imapHost: 'imap.example.test', imapPort: 993, imapSecurity: 'tls',
@@ -73,17 +74,21 @@ export const emailReplyFixture = async (t: TestContext, options: { retainOnFailu
     emailReplyBehavior: 'automatic', prompt: 'Reply only if needed. Use our project decisions. Otherwise remain silent.' }
   const trigger = await prisma.agentTrigger.create({ data: { agentId: agent.id, name: 'Allowed replies',
     type: 'event', config, targetChannelId: channel.id, targetThreadId: thread.id, enabled: true, status: 'active' } })
-  const createRun = async (overrides: Record<string, unknown> = {}) => {
+  /** A fire of the watch; `place` puts it in another thread, the one its delivery was given (`runThreadId`). */
+  const createRun = async (overrides: Record<string, unknown> = {},
+    place: { threadId?: string; runThreadId?: string } = {}) => {
     const consent = await prisma.emailTriggerReplyConsent.findFirst({ where: { triggerId: trigger.id,
       approvedAt: { not: null }, revokedAt: null }, select: { scopeHash: true } })
     const delivery = await prisma.agentTriggerDelivery.create({ data: { triggerId: trigger.id, source: 'mailbox.events',
       payload: { eventType: 'comms.email.received', source: 'mailbox', connectionId: mailbox.id,
         uidFrom: 10, uidUntil: 12, uidValidity: 7, folder: 'INBOX', ownershipRevision: mailbox.ownershipRevision,
         observedAt: new Date().toISOString(), ...(consent ? { emailReplyScopeHash: consent.scopeHash } : {}),
-        ...overrides } as Prisma.InputJsonValue } })
-    const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, triggerId: trigger.id,
+        ...overrides } as Prisma.InputJsonValue,
+      ...(place.runThreadId ? { runThreadId: place.runThreadId } : {}) } })
+    const threadId = place.threadId ?? thread.id
+    const run = await prisma.run.create({ data: { agentId: agent.id, threadId, triggerId: trigger.id,
       triggerDeliveryId: delivery.id } })
-    return { runId: run.id, agentId: agent.id, threadId: thread.id, organizationId: org.id, interactive: false }
+    return { runId: run.id, agentId: agent.id, threadId, organizationId: org.id, interactive: false }
   }
   return { prisma, org, owner, other, project, team, actor, agent, channel, thread, mailbox, correspondent,
     trigger, config, source, createRun, markSuccessful: () => { successful = true } }

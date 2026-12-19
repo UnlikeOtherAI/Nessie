@@ -221,11 +221,11 @@
   "startedWork": {
     "title": "Când un agent începe pe tichetul dumneavoastră",
     "text": [
-      "Când atribuiți un tichet unui agent sau îl mutați într-o coloană care pornește lucrul agentului, agentul vă trimite un card <strong>Lucru început</strong> în conversația dumneavoastră cu el."
+      "Când atribuiți un tichet unui agent sau îl mutați într-o coloană care pornește lucrul agentului, un card <strong>Lucru început</strong> apare în conversația proiectului, sub <strong>În curs</strong>: în conversațiile dumneavoastră cu un agent partajat sau în cea a proprietarului, la un agent privat."
     ],
     "items": [
       "Cardul arată tichetul, starea lucrului și <strong>Deschideți firul de lucru</strong>, unde agentul publică progresul. Selectați tichetul pentru a-l deschide.",
-      "Întrebați agentul despre lucru în aceeași conversație. Își amintește că a trimis cardul.",
+      "Răspundeți sub card ca să întrebați despre lucru sau ca să răspundeți agentului.",
       "Un agent privat le spune doar proprietarului său.",
       "Agentul răspunde de tichet până când este terminat. Cât timp lucrul este în desfășurare, îl verifică cel puțin o dată pe oră.",
       "Dacă lucrul are nevoie de un computer și niciunul nu este disponibil agentului, el comentează pe tichet ce lipsește și încearcă din nou în decurs de o oră.",

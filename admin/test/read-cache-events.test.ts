@@ -185,7 +185,7 @@ test('an availability 404 cannot erase a successful conversation summary read', 
   const summaryKey = agentKeys.sidebarConversations(agentId, channelId, 15)
   const availabilityKey = agentKeys.availability(agentId, 'admitted-generation')
   const summary = { id: '44444444-4444-4444-8444-444444444444', agentId,
-    title: 'A conversation that loaded', titleIsDefault: false, isGeneral: false,
+    title: 'A conversation that loaded', titleIsDefault: false, source: null, isGeneral: false,
     channel: { id: channelId, label: 'Personal Assistant', type: 'dm',
       systemChannelType: 'personal_assistant', projectName: null },
     lastActivityAt: product.createdAt, unreadCount: 0, ticket: null, document: null,

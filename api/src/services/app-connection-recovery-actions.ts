@@ -1,6 +1,6 @@
 import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
-import { selectedTeamIdOf } from '@nessie/db'
+import { selectedTeamIdOf, StaleTriggerLaunchError } from '@nessie/db'
 import { canStartOAuthForInstance, healthcheckInstance, mcpRoleFromRoles,
   resolveCredentialRef, resolveMcpUserAccess, storeInstanceSecret, testInstance } from '@nessie/mcp-manage'
 import type { AppConnectContext } from '@nessie/mcp-manage'
@@ -9,6 +9,8 @@ import { isJsonRecord } from '@nessie/runtime'
 import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } from './app-connection-request-presenter.js'
 import { loadRecoverableAppDependencies } from './app-connection-recovery-state.js'
 import { reauthorizeAgentTrigger } from './trigger-reauthorize.js'
+import { triggerReportThreadId } from '@nessie/team-admin/agent-source-conversation'
+import { lockDispatchSlots } from './trigger-fire-commit.js'
 import { dispatchAgentTrigger } from './trigger-dispatch.js'
 import { triggerOperationScope } from './trigger-operation-scope.js'
 import { checkPolicy } from './policy.js'
@@ -113,6 +115,25 @@ export const resumeAppConnectionRecovery = async (
       instanceId, credentialRef: request.recoveryCredentialRef!, organizationId: actor.tenant.organizationId,
       userId, threadId: request.threadId, teamId: selectedTeamIdOf(actor.tenant),
     })
+    // A move changes the reporting thread without changing launchRevision.
+    // Do not acquire a different slot after taking a trigger lock.
+    const targets = dependencies.map(({ trigger }) => {
+      const threadId = triggerReportThreadId(trigger)
+      if (!trigger.agentId || !threadId) refuse('A routine no longer has a reachable agent.')
+      return { agentId: trigger.agentId, threadId, id: trigger.id }
+    })
+    try {
+      await lockDispatchSlots(tx, targets)
+    } catch (error) {
+      if (error instanceof StaleTriggerLaunchError) refuse('A routine no longer has a reachable agent.')
+      throw error
+    }
+    for (const target of targets.sort((a, b) => a.id.localeCompare(b.id))) {
+      const locked = await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT id FROM agent_triggers WHERE id = ${target.id}::uuid AND agent_id = ${target.agentId}::uuid
+          AND COALESCE(report_thread_id, target_thread_id) = ${target.threadId}::uuid FOR NO KEY UPDATE`
+      if (!locked.length) refuse('A routine changed. Reload its card.')
+    }
     for (const dependency of dependencies) {
       const trigger = dependency.trigger
       if (!trigger.agentId || !trigger.targetChannelId) refuse('A routine no longer has a reachable agent.')

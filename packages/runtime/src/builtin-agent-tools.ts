@@ -1,6 +1,8 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 import { CONVERSATION_TOOL_DEFINITIONS } from './builtin-conversation-tools.js'
-export { AGENT_CONVERSATION_START_TOOL_ID, AGENT_CONVERSATIONS_LIST_TOOL_ID } from './builtin-conversation-tools.js'
+export {
+  AGENT_CONVERSATION_MOVE_TOOL_ID, AGENT_CONVERSATION_START_TOOL_ID, AGENT_CONVERSATIONS_LIST_TOOL_ID,
+} from './builtin-conversation-tools.js'
 
 import { AGENT_AVATAR_TOOL_DEFINITIONS } from './builtin-agent-avatar-tools.js'
 
@@ -443,6 +445,13 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         targetThreadId: {
           type: 'string',
           description: 'Thread the run posts into, instead of the channel default.',
+        },
+        conversation: {
+          type: 'string',
+          enum: ['own', 'here'],
+          description: 'In an agent’s direct conversation with one person, where a standing trigger reports: '
+            + '`own` (a conversation of its own) or `here` (the thread named in targetThreadId, which it needs). '
+            + 'Default: `here` when a thread is named, else `own`.',
         },
       },
       required: ['agentId', 'type'],

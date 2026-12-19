@@ -55,7 +55,7 @@ const fixtureRunContext = (scenario: Scenario): RunContext => {
   return partial as unknown as RunContext
 }
 
-const descriptorFor = (id: string): ToolSchemaDescriptor | null => {
+export const descriptorFor = (id: string): ToolSchemaDescriptor | null => {
   const definition = BUILTIN_TOOL_DEFINITIONS.find(tool => tool.id === id)
   return definition ? { toolName: definition.id, description: definition.description,
     inputSchema: definition.parameters } : null
@@ -113,7 +113,13 @@ const appendWork = (messages: ProviderMessage[], scenario: Scenario): void => {
   })
 }
 
-export const prepareScenario = (scenario: Scenario): PreparedCase => {
+/**
+ * The transcript production would send for this turn, built by the real
+ * prompt builder and product-awareness step, before this harness asks for a
+ * written reply. The conversation-organisation evaluation reads the model's
+ * tool choice from the same transcript.
+ */
+export const scenarioMessages = (scenario: Scenario): ProviderMessage[] => {
   validateScenario(scenario)
   const context = fixtureRunContext(scenario)
   const requestId = inventedId(`${scenario.name}:request`)
@@ -126,13 +132,18 @@ export const prepareScenario = (scenario: Scenario): PreparedCase => {
     now: new Date(scenario.now),
     ...(scenario.prompt?.todoFacts ? { todoFacts: scenario.prompt.todoFacts } : {}),
     ...(scenario.prompt?.hasAccountConnectionsTool ? { hasAccountConnectionsTool: true } : {}),
+    ...(scenario.prompt?.conversationPlace ? { conversationPlace: scenario.prompt.conversationPlace } : {}),
   })
   appendWork(messages, scenario)
-  const informed = withProductAwareness(messages, {
+  return withProductAwareness(messages, {
     ...(scenario.agent.identity ? { agent: scenario.agent.identity } : {}),
     conversation: scenario.conversation ?? { type: 'dm' },
     catalog: { hasOperation: (id: string) => access.has(id) },
   })
+}
+
+export const prepareScenario = (scenario: Scenario): PreparedCase => {
+  const informed = scenarioMessages(scenario)
   // A written reply is asked for outright and no tools are sent. The quiet
   // case keeps production's shape: its tools on offer and no nudge, because
   // the nudge would ask for exactly the chat text that case must not write.

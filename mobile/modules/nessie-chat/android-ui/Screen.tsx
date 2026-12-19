@@ -5,6 +5,7 @@ import { admitChatPage, type ChatPage } from '../../../src/lib/native-chat-stack
 import type { NativeChatViewProps } from '../index'
 import { AndroidChannelPanel, AndroidMenuColumn } from './Menu'
 import { ChatForeground, useChatForeground } from './foreground'
+import { roomLocation } from './conversation-sections'
 import { canonicalizeInboxAddress, parseInboxRoute, stripAddressQuery } from './mail/mailRoutes'
 import { AndroidWorkspace } from './Workspace'
 import { AndroidPage, hasAndroidPages } from '../../../src/components/AndroidPages'
@@ -44,6 +45,9 @@ function PageContent({
   }, [initialAddress])
 
   const foreground = useChatForeground()
+  useLayoutEffect(() => {
+    if (foreground && getChatSession(api.owner) === api) api.moveArrival.enter(api.owner, initialAddress)
+  }, [api, foreground, initialAddress])
   useEffect(() => {
     if (!foreground || addressStack.length <= 1) return undefined
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -78,7 +82,8 @@ function PageContent({
     return () => { api.authorizationFailed = undefined }
   }, [api, action])
 
-  const currentAddress = addressStack[addressStack.length - 1] ?? initialAddress
+  const currentAddress = addressStack.length === 1 && roomLocation(initialAddress)
+    ? initialAddress : addressStack.at(-1) ?? initialAddress
   if (hasAndroidPages && isAndroidPage(api.path) && addressStack.length === 1) {
     return <AndroidPage owner={api.owner} palette={palette} onAction={onAction} key={api.owner} />
   }
@@ -109,7 +114,13 @@ function Navigation({ navigation, palette, onAction, pointerEvents }: NativeChat
     if (!api || api.generation !== route.generation) return
     if (stripAddressQuery(canonicalizeInboxAddress(api.path))
       !== stripAddressQuery(canonicalizeInboxAddress(route.address))) return
-    setPages(prev => admitChatPage(prev, route, api))
+    setPages(prev => {
+      const next = admitChatPage(prev, route, api)
+      const top = next.at(-1)
+      // A retained Fragment's key can survive a query change. Use the admitted room's new address.
+      return top && roomLocation(route.address) && top.address !== route.address
+        ? [...next.slice(0, -1), { ...top, address: route.address }] : next
+    })
   }, [route, revision])
   const rect = menu?.bounds
   return <ScreenStack style={styles.fill}>
@@ -128,7 +139,7 @@ function Navigation({ navigation, palette, onAction, pointerEvents }: NativeChat
       contentStyle={{ backgroundColor: palette.list }}>
       <View style={[styles.fill, { paddingBottom: effectiveClearance }]}>
         <ChatForeground.Provider value={index === pages.length - 1 && pointerEvents !== 'none'
-          && route?.owner === api.owner}>
+          && route?.owner === api.owner && route?.generation === api.generation && getChatSession(api.owner) === api}>
           <PageContent api={api} palette={innerPalette} onAction={onAction} address={address} />
         </ChatForeground.Provider>
       </View>
@@ -151,7 +162,9 @@ export function AndroidChatScreen(props: NativeChatViewProps) {
         action={(id, value = '', columnRevision) => onAction({ nativeEvent: { owner, id, value, columnRevision } })} />
         : api ? (
           <View style={[styles.fill, { paddingBottom: effectiveClearance }]}>
-            <PageContent api={api} palette={innerPalette} onAction={onAction} />
+            <ChatForeground.Provider value={props.pointerEvents !== 'none'}>
+              <PageContent api={api} palette={innerPalette} onAction={onAction} />
+            </ChatForeground.Provider>
           </View>
         ) : null}
   </View>

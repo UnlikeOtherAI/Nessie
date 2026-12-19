@@ -121,6 +121,7 @@ const triggerRowOf = (
       config,
       targetChannelId: live.targetChannelId,
       targetThreadId: live.targetThreadId,
+      reportThreadId: live.reportThreadId,
       installedByUserId: typeof installed === 'string' ? installed : null,
     },
   }
@@ -165,7 +166,9 @@ const settle = async (
     where: { id: input.deliveryId },
     data: skipped
       ? { status: 'skipped', errorMessage: input.skipReason ?? null, nextRetryAt: null, payload }
-      : { status: 'delivered', deliveredAt: input.fire.now, errorMessage: null, payload },
+      // The thread this occurrence was given, stamped in the transaction that queues it.
+      : { status: 'delivered', deliveredAt: input.fire.now, errorMessage: null, payload,
+        ...(input.threadId ? { runThreadId: input.threadId } : {}) },
   })
   if (!skipped) {
     await tx.agentTrigger.update({ where: { id: input.triggerId }, data: { lastFiredAt: input.fire.now } })
@@ -206,7 +209,7 @@ const recheckOf = async (
 const wake = async (
   tx: Prisma.TransactionClient,
   input: { row: InternalEventTriggerRow; fire: Fire; place: InternalEventThreadPlace; deliveryId: string
-    facts: Record<string, unknown>; foldOnly: boolean },
+    launchRevision: string; facts: Record<string, unknown>; foldOnly: boolean },
 ): Promise<'started' | 'pended' | 'folded' | 'limited'> => {
   const { deliveryId, facts, fire, place, row } = input
   const hooks = fireHooksFor(fire.entry.name)
@@ -215,7 +218,7 @@ const wake = async (
   const event: InternalEventKickoffEvent = { deliveryId, at: fire.now.toISOString(), payload: fire.payload }
   const pending = await findPendingInternalEventKickoff(tx, {
     agentId: row.agentId, threadId: place.threadId, triggerId: row.id, subjectKey: subject?.key ?? null,
-    purpose: fire.entry.purpose,
+    purpose: fire.entry.purpose, launchRevision: input.launchRevision,
   })
   if (pending) {
     const events = [...pending.kickoff.events, event]
@@ -302,6 +305,7 @@ const fireOne = async (
   const limited = (): Promise<Delivered> =>
     skip(tx, { deliveryId, live, fire, reason: INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON })
   const allowance = await subjectWakeAllowance(tx, {
+    launchRevision: live.launchRevision,
     entry: fire.entry, triggerId: live.id, agentId: live.agentId, subjectKey: fire.input.subject?.key ?? null,
   })
   if (allowance === 'limited') return limited()
@@ -324,7 +328,9 @@ const fireOne = async (
   const place = fire.entry.threads === 'fixed'
     ? await fixedThreadPlace(tx, row)
     : await hooks.subjectThread(tx, { entry: fire.entry, trigger: row, fire: fire.input, facts, ...fire.authorization })
-  const outcome = await wake(tx, { row, fire, place, deliveryId, facts, foldOnly: allowance === 'fold_only' })
+  const outcome = await wake(tx, {
+    row, fire, place, deliveryId, facts, launchRevision: live.launchRevision, foldOnly: allowance === 'fold_only',
+  })
   if (outcome === 'limited') return limited()
   await settle(tx, { deliveryId, triggerId: live.id, fire, outcome, threadId: place.threadId })
   return { triggerId: live.id, deliveryId, threadId: place.threadId, outcome }
@@ -364,6 +370,25 @@ export const fireInternalEvent = async (
   if (live.length === 0) return { kind: 'no_trigger' }
   const fire: Fire = { entry, input, payload, summary, now: input.now ?? new Date(), authorization }
   const deliveries: Delivered[] = []
-  for (const trigger of live) deliveries.push(await fireOne(tx, trigger, fire))
+  // Inserting a delivery locks its trigger. Secure all live parents first
+  // because a concurrent retirement holds the agent while deleting its rules.
+  const agents = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT id FROM agents WHERE id = ANY(${live.map((row) => row.agentId)}::uuid[])
+      AND deleted_at IS NULL ORDER BY id FOR KEY SHARE`
+  // Resume deletes waiting kickoffs under the rule lock. Hold the same
+  // lock through both folding and settlement, before entering any run slot.
+  // Use the current report thread for moves that kept the launch revision.
+  const rules = await tx.$queryRaw<Array<{ id: string; agentId: string; launchRevision: string; reportThreadId: string | null }>>`
+    SELECT id, agent_id AS "agentId", launch_revision AS "launchRevision", report_thread_id AS "reportThreadId"
+    FROM agent_triggers WHERE id = ANY(${live.map(row => row.id)}::uuid[])
+      AND agent_id = ANY(${agents.map(row => row.id)}::uuid[]) AND enabled AND status = 'active'
+    ORDER BY id FOR NO KEY UPDATE`
+  const current = new Map(rules.map(rule => [rule.id, rule]))
+  for (const trigger of live) {
+    const rule = current.get(trigger.id)
+    if (rule?.agentId !== trigger.agentId || rule.launchRevision !== trigger.launchRevision) continue
+    deliveries.push(await fireOne(tx, { ...trigger, reportThreadId: rule.reportThreadId }, fire))
+  }
+  if (!deliveries.length) return { kind: 'no_trigger' }
   return { kind: 'fired', deliveries }
 }

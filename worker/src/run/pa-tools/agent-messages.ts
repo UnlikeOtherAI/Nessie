@@ -37,7 +37,7 @@ export const runMessageSearchTool = async (
   // rooms, so the run inherits exactly the returned messages' scope.
   const threads = await resolveRunMessageThreads(context, channelIds)
   const hits = await searchRunMessages(context, { query: searchQuery, threads, take })
-  const { returned, lines } = await presentMessageHits(context, hits, { query: searchQuery, withThreadTitle: false })
+  const { returned, lines } = await presentMessageHits(context, hits, { query: searchQuery, threadTitles: null })
   stampReturnedMessages(context, returned)
 
   return {

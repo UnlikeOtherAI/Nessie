@@ -1052,7 +1052,7 @@
       },
       "channels_write": {
         "label": "Post and mark read in Channels › Inbox",
-        "detail": "Send replies in entitled team channels, threads, and direct messages, and mark Channels › Inbox items as read."
+        "detail": "Send replies in entitled team channels, threads, and direct messages, and mark Channels › Inbox items as read. An agent acts on a message sent this way as if you had sent it."
       }
     },
     "revokedAt": "revoked {{date}}",

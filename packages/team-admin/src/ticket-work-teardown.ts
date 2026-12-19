@@ -83,6 +83,7 @@ export const applyTicketWorkColumnEntry = async (
         work: record,
         status,
         reason: mergeEvidence ? 'merged' : 'left_flow',
+        news: 'post',
         ...(mergeEvidence ? { mergeEvidence } : {}),
         by: input.by ?? 'system',
         ...cause,
@@ -115,22 +116,26 @@ export const applyTicketWorkLeftBoard = async (
   const records = await liveRecords(tx, input.taskId)
   for (const record of records) {
     await closeTicketWorkSessionsInTransaction(tx, [record], 'ticket_left_flow', personOf(input.by))
-    await endTicketWork(tx, { work: record, status: 'cancelled', reason: 'left_flow', by: input.by ?? 'system' })
+    await endTicketWork(tx, { work: record, status: 'cancelled', reason: 'left_flow', by: input.by ?? 'system',
+      news: 'post' })
   }
   if (records.length > 0) await enqueueTicketWorkSweep(tx)
 }
 
 /** Reassignment releases the former agent's work atomically with the ticket.
  * Its next pending run can report but cannot keep driving a computer.
+ * `news`: one ticket reassigned is news under its card; a board source removed
+ * with all its tickets is a bulk teardown and quiet (`endTicketWork`).
  */
 export const applyTicketWorkAssignment = async (
-  tx: TicketWorkTeardownWriter, input: { taskId: string; assigneeAgentId: string | null; by: string },
+  tx: TicketWorkTeardownWriter,
+  input: { taskId: string; assigneeAgentId: string | null; by: string; news: 'post' | 'quiet' },
 ): Promise<void> => {
   await lockTicketForWork(tx, input.taskId)
   const records = await liveRecords(tx, input.taskId)
   for (const record of records) {
     if (record.agentId === input.assigneeAgentId) continue
     await closeTicketWorkSessionsInTransaction(tx, [record], 'ticket_left_flow', personOf(input.by))
-    await endTicketWork(tx, { work: record, status: 'cancelled', reason: 'left_flow', by: input.by })
+    await endTicketWork(tx, { work: record, status: 'cancelled', reason: 'left_flow', by: input.by, news: input.news })
   }
 }

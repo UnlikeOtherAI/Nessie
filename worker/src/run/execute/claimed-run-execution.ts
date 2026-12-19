@@ -25,6 +25,7 @@ import { RUN_RESUMED_INSTRUCTION } from './run-resume-notice.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import { organisationModelTeamId } from './organisation-model.js'
 import { resolveUtilityModel } from './utility-model.js'
+import { resumedTriggerWords } from './trigger-words.js'
 
 /** Execute a claimed run through the sole setup, inference, loop and outcome path. */
 export const executeClaimedRun = async (
@@ -34,6 +35,8 @@ export const executeClaimedRun = async (
     handoffLocator: DeepWaterHandoffRunLocator | null
     deepWaterHandoffGuard: DeepWaterHandoffGuard
     prompt: string
+    /** The trigger message's own words when the run is asked in them (`RunRequest`, `trigger-words.ts`). */
+    messageWords: string | null
     /** The message the run was asked in (`prepareRunExecution`). */
     trigger: { id: string; rootMessageId: string | null; createdAt?: Date | null }
     planContext: RunPlanContext
@@ -54,13 +57,19 @@ export const executeClaimedRun = async (
     deepWaterHandoffGuard,
     prompt, planContext, claimToken, resumeState, recoverDurableView, signal, invocations, streamStarted, onLoopResult,
     documentStream, executionDeps, presence, thinkingRecorder, onSetupDone, steeringRequesterUserId } = input
+  if (resumeState) {
+    context.loopProgress = { iterations: resumeState.iterations, toolCallsUsed: resumeState.toolCallsUsed }
+  }
   const setup = await prepareRunExecution(deps, payload, context, {
     deepWaterHandoffGuard,
     isHandoffTurn: handoffLocator !== null,
     prompt,
+    messageWords: input.messageWords,
     steeringWaiting: steeringProbeOf(deps, context, steeringRequesterUserId),
     trigger: input.trigger,
   })
+  // A resumed run continues its checkpoint's transcript, so it holds the trigger words that checkpoint sealed.
+  if (resumeState) context.triggerContentDigest = resumedTriggerWords(resumeState)
 
   if (resumeState || recoverDurableView) {
     const view = await readContextView(deps.prisma, context.run.id)
@@ -160,6 +169,7 @@ export const executeClaimedRun = async (
     assertRunHeld: () => assertExecutorHoldsRun(context.run.id),
     ...runArmToolIds(setup),
     explicitGoalIntent: setup.explicitGoalIntent,
+    offerMove: setup.offerMove,
     inference,
     isHandoffTurn: handoffLocator !== null,
     initialMessages,

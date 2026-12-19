@@ -7,12 +7,14 @@ export const AgentConversationSummarySchema = AgentConversationRecordSchema.pick
   agentId: true,
   title: true,
   titleIsDefault: true,
+  titleFrom: true,
   isGeneral: true,
   channel: true,
   lastActivityAt: true,
   unreadCount: true,
   ticket: true,
   document: true,
+  source: true,
   createdAt: true,
 })
 export type AgentConversationSummary = z.infer<typeof AgentConversationSummarySchema>

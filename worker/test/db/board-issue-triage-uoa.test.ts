@@ -12,12 +12,14 @@ import { dispatchBoardIssueArrived } from '../../src/control/board-issue-arrived
 import { revalidateQueuedRunAdmission } from '../../src/run/execute/queued-run-admission.js'
 import { runToolConfinement } from '../../src/run/execute/run-tool-confinement.js'
 import { resolveRunKickoffPrompt } from '../../src/run/execute/run-kickoff-prompt.js'
+import { messageRequest } from '../../src/run/execute/trigger-words.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 import { runAgentTriggerCreateTool } from '../../src/run/pa-tools/provisioning.js'
 import { assertHumanRunScope, consumePreparedWorkerAuthority, createWorkerHumanAuthority,
   HumanAuthorityDeferredError } from '../../src/run/human-authority.js'
 import { seedUoaProjectOperator } from './project-operator-uoa-fixture.js'
 import { runDatabaseTest } from './support.js'
+import { cancelRefusedWake } from './refused-wake.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { runTicketUpdateTool, runTicketMoveTool } from '../../src/run/pa-tools/tickets.js'
 import { runTicketCommentAddTool } from '../../src/run/pa-tools/ticket-comments.js'
@@ -110,9 +112,11 @@ runDatabaseTest('UOA custody reaches arrival, queued admission and every triage 
   } as unknown as RunContext
   assert.equal(await revalidateQueuedRunAdmission(prisma, running, payload, authority.admission), 'admitted')
   const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: payload.messageId } })
-  const prompt = await resolveRunKickoffPrompt(prisma, running, {
-    actorContext: payload.actorContext, messageId: kickoff.id, metadata: kickoff.metadata, prompt: kickoff.content,
+  const request = await resolveRunKickoffPrompt(prisma, running, {
+    actorContext: payload.actorContext, messageId: kickoff.id, metadata: kickoff.metadata,
+    request: messageRequest(kickoff.content),
   }, { humanAuthority: authority.admission, assuranceResolver: authority.resolver })
+  const { prompt } = request
   assert.match(prompt, /Label, prioritise and check duplicates/)
   assert.doesNotMatch(prompt, /authorizerOrigin|assuranceCredentialId/)
   const tool = { context: running, actorContext: payload.actorContext,
@@ -196,7 +200,8 @@ runDatabaseTest('UOA custody reaches arrival, queued admission and every triage 
     where: { id: authority.identity(w.ownerId).assuranceCredentialId }, data: { revokedAt: new Date() },
   })
   assert.equal((await runToolConfinement(prisma, tool))?.source, 'board_issue_triage')
-  assert.equal(await revalidateQueuedRunAdmission(prisma, running, payload, authority.admission), 'cancelled')
+  const refusal = await revalidateQueuedRunAdmission(prisma, running, payload, authority.admission)
+  assert.equal(await cancelRefusedWake(prisma, run.id, refusal), true)
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })).status, 'error')
   assert.equal(await prisma.agentTicketWork.count({ where: { agentId: w.ctoId } }), 0)
 })

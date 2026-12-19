@@ -126,6 +126,9 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
       ...Object.fromEntries(Object.entries(UpdateBodySchema.shape).map(([k, v]) => [k, v.optional()])),
       type: BaseCreateBodySchema.shape.type.optional(),
       visibility: BaseCreateBodySchema.shape.visibility.optional().describe(TRIGGER_CREATE_VISIBILITY_DESCRIPTION),
+      conversation: BaseCreateBodySchema.shape.conversation.describe('Create only. In an agent\'s DM with one '
+        + 'person, a standing trigger reports into a conversation of its own (`own`, the default) or into the thread '
+        + 'named by `targetThreadId` (`here`, which needs that thread).'),
     },
     run: (context, input) => withAgents(context, 'agents_write', async (runtime, actor) => {
       const { action: rawAction, agentId: rawAgentId, triggerId: rawTriggerId, ...body } = input

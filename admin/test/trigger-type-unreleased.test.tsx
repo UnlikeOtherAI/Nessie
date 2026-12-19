@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { DocumentChangedTriggerConfigSchema } from '@nessie/schemas'
 
 import { TriggerTypePicker } from '../src/components/features/triggers/TriggerTypePicker'
+import i18n, { initializeLocalization } from '../src/i18n/i18n'
 import { buildSubmitPayload, getEditState } from '../src/components/features/triggers/trigger-config'
 import {
   canRunTriggerNow,
@@ -49,6 +50,25 @@ test('the picker offers ticket_changed and document_changed for an agent only', 
   assert.match(agent, /Ticket change/)
   assert.match(agent, /Document change/)
   assert.doesNotMatch(workflow, /Document change|Ticket change/)
+})
+
+test('the picker names a schedule in the reader\'s language, as every other option', async () => {
+  await initializeLocalization()
+  const previous = i18n.language
+  try {
+    await i18n.changeLanguage('en-GB')
+    const english = renderToStaticMarkup(<TriggerTypePicker onChange={() => {}} value="manual" />)
+    assert.match(english, /Schedule/)
+    assert.match(english, /Runs on a repeating schedule or once at a set time\./)
+    await i18n.changeLanguage('cs')
+    await i18n.loadNamespaces('triggers')
+    const czech = renderToStaticMarkup(<TriggerTypePicker onChange={() => {}} value="manual" />)
+    assert.match(czech, /Plán/)
+    assert.match(czech, /Běží podle plánu Cron nebo jednou v určený čas\./)
+    assert.doesNotMatch(czech, /Schedule|Runs on a repeating schedule/)
+  } finally {
+    await i18n.changeLanguage(previous)
+  }
 })
 
 test('a ticket or document trigger is named for what it is, never as a schedule, and never run by hand', () => {

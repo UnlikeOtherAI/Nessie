@@ -1,5 +1,6 @@
 import { routeParams } from '../lib/request-input.js'
 import { isAdminActor } from '@nessie/schemas'
+import { announceConversationPlaces, triggerConversationPlace } from '@nessie/team-admin/agent-source-conversation'
 
 import type { FastifyInstance } from 'fastify'
 
@@ -26,6 +27,10 @@ import { registerTriggerPersonalAuthorizationRoutes } from './trigger-personal-a
  * under the 500-line cap (AGENTS.md), along the seam these three share — they
  * all move a schedule between running and not-running states, and none of them
  * changes what it does. Registration order is preserved by the caller.
+ *
+ * Each announces the agent-DM conversation the trigger reports into once it
+ * has committed, since that list shows whether its source runs
+ * (docs/plans/2026-12-17-agent-conversation-organisation.md → Doors, "Realtime").
  */
 export const registerTriggerLifecycleRoutes = (
   app: FastifyInstance,
@@ -39,6 +44,9 @@ export const registerTriggerLifecycleRoutes = (
     requireUserActor,
     isTriggerAccessibleToActor,
   } = deps
+  /** None of the three moves a trigger, so its one place is announced after the change. */
+  const announcePlace = async (triggerId: string) =>
+    announceConversationPlaces(deps.realtimeHub, [await triggerConversationPlace(prisma, triggerId)])
   const admit = async (actor: Parameters<typeof isTriggerAccessibleToActor>[0], triggerId: string) => {
     const scope = triggerOperationScope(actor, triggerId)
     const revision = await prisma.agentTrigger.findFirst({ where: triggerOperationWhere(scope, withoutManualStarts) })
@@ -97,6 +105,7 @@ export const registerTriggerLifecycleRoutes = (
 
     await publishTicketTriggerChange(deps, operation.scope.organizationId, result.trigger)
       .catch((err) => request.log.warn({ err }, 'Could not refresh ticket rule views'))
+    await announcePlace(triggerId)
     return createApiResponse(AgentTriggerRecordSchema.parse(result.trigger))
   })
 
@@ -135,6 +144,7 @@ export const registerTriggerLifecycleRoutes = (
 
     await publishTicketTriggerChange(deps, operation.scope.organizationId, updated)
       .catch((err) => request.log.warn({ err }, 'Could not refresh ticket rule views'))
+    await announcePlace(triggerId)
     return createApiResponse(AgentTriggerRecordSchema.parse(updated))
   })
 
@@ -190,6 +200,7 @@ export const registerTriggerLifecycleRoutes = (
 
     await publishTicketTriggerChange(deps, operation.scope.organizationId, updated)
       .catch((err) => request.log.warn({ err }, 'Could not refresh ticket rule views'))
+    await announcePlace(triggerId)
     return createApiResponse(AgentTriggerRecordSchema.parse(updated))
   })
 }

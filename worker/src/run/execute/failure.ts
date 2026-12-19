@@ -1,4 +1,4 @@
-import { stopReturningRun } from '../delegation/stop-return.js'
+import { commitRunFailure } from './failure-commit.js'
 import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
 import { readAgentMessageNotice } from '@nessie/schemas'
 import { subscriptionReplacementCard, postSubscriptionReplacementCard } from './subscription-replacement-card.js'
@@ -6,10 +6,10 @@ import { resolveRunSubscriptionBinding } from './subscription-binding.js'
 import type { Prisma } from '@prisma/client'
 import { DEEP_WATER_DELIVERY_PURPOSE, parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import { markDelegationStepFinished, markRunPlanFinished } from '../plans.js'
-import { buildScopes } from './scopes.js'
-import { updateRunStatus, updateTaskStatus, setAgentStatus, applyRunReplyBookkeeping } from './lifecycle.js'
+import { finishAgentActivity, publishTerminalStatus } from './terminal-publication.js'
+import { applyRunReplyBookkeeping } from './lifecycle.js'
 import { maybeContinueParentWorkflow } from './parent-workflow.js'
-import { publishAgentStatus, publishMessageCreated, publishRunUpdated, publishTaskUpdated } from './realtime.js'
+import { publishMessageCreated } from './realtime.js'
 import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js'
 import { classifyError, failureNoticeKeyForReason, type FailoverReason } from '../error-classification.js'
 import { LocalInferenceDispatchError } from './local-inference-dispatch.js'
@@ -68,6 +68,9 @@ export const handleRunExecutionFailure = async (
     error: unknown
     planContext: RunPlanContext | null
     streamStarted: boolean
+    invocations?: import('@nessie/runtime').InvocationRecord[]
+    stopStats?: import('./budget-stop.js').BudgetStopStats
+    onFailureCommitted?: () => Promise<void>
     // Overrides the default "I hit an error…" reply for terminal outcomes that
     // are not crashes — e.g. a budget-cap stop that produced no partial answer,
     // which posts a clear "stopped at the limit" notice instead.
@@ -75,11 +78,14 @@ export const handleRunExecutionFailure = async (
     /** Metadata for that terminal message — `runStop` (§6) for a capped run. */
     terminalMessageMetadata?: Record<string, unknown>
   },
-): Promise<void> => {
+): Promise<'cancelled' | 'failed'> => {
+  const failureReason = classifyError(input.error)
+  const mayAnswer = failureReason !== 'private_agent_placement' && failureReason !== 'global_agent_placement'
+  if (!await commitRunFailure(deps, payload, context, undefined, mayAnswer, input)) return 'cancelled'
+  await input.onFailureCommitted?.()
   const selectedEvidence = hasInvestigation(context)
   const messageText = selectedEvidence ? 'The investigation did not complete.' :
     input.error instanceof Error ? input.error.message : 'Run execution failed unexpectedly'
-  const failureReason = classifyError(input.error)
   let terminalMessageMetadata = failureReason === 'credits_exhausted'
     ? { ...input.terminalMessageMetadata, orchestrationNotice: {
       kind: 'credits_exhausted', triggerMessageId: payload.messageId,
@@ -167,8 +173,7 @@ export const handleRunExecutionFailure = async (
       || payload.actorContext.actionContext.purpose === 'agent.peer_delegation'
       || payload.actorContext.actionContext.purpose === DEEP_WATER_DELIVERY_PURPOSE
     )
-    && failureReason !== 'private_agent_placement'
-    && failureReason !== 'global_agent_placement'
+    && mayAnswer
 
   const deepWaterTold = announceFailure && await tellDeepWaterRequester(deps, payload, context, failureReason)
 
@@ -249,10 +254,6 @@ export const handleRunExecutionFailure = async (
     }
   }
 
-  if (!await stopReturningRun(deps, context, 'failed')) {
-    await updateRunStatus(deps.prisma, context.run.id, 'failed', deps.realtimeTransport)
-    await updateTaskStatus(deps.prisma, context.task.id, 'failed')
-  }
   if (input.planContext) {
     await markRunPlanFinished(deps.prisma, {
       artifacts: {
@@ -284,18 +285,8 @@ export const handleRunExecutionFailure = async (
     success: false,
     summary: messageText.slice(0, 500),
   })
-  await setAgentStatus(deps.prisma, context.agent.id, 'error')
-  await publishRunUpdated(deps.realtimeTransport, context, 'failed')
-  await publishTaskUpdated(
-    deps.realtimeTransport,
-    buildScopes(context),
-    context.task.id,
-    'failed',
-  )
-  await publishAgentStatus(deps.realtimeTransport, context, {
-    currentRunId: context.run.id,
-    status: 'error',
-  })
+  await publishTerminalStatus(deps, context, 'failed')
+  await finishAgentActivity(deps, context, 'error')
 
   await deps.prisma.taskEvent.create({
     data: {
@@ -320,4 +311,5 @@ export const handleRunExecutionFailure = async (
   if (replyPushMessage) {
     await enqueueInteractiveReplyPush(deps, payload, context, replyPushMessage)
   }
+  return 'failed'
 }

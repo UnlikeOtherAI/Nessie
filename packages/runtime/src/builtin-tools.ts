@@ -91,6 +91,7 @@ export {
 } from './builtin-handoff-tools.js'
 export {
   AGENT_CONVERSATIONS_LIST_TOOL_ID,
+  AGENT_CONVERSATION_MOVE_TOOL_ID,
   AGENT_CONVERSATION_START_TOOL_ID,
 } from './builtin-agent-tools.js'
 export type { BuiltinToolDefinition } from './builtin-tools-types.js'

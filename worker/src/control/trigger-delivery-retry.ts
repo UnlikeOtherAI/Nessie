@@ -39,6 +39,8 @@ export const recordDeliveryFailure = async (
     visibilityRevision?: string | null
     payload: Prisma.InputJsonValue
     retryCount: number
+    /** Only on a fresh row: the update arm is a retry, which never restamps it. */
+    runThreadId?: string
     preserveRetryBudget?: boolean
     deferralMs?: number
     /** Classified authority failures are terminal until a person repairs them. */
@@ -93,6 +95,7 @@ export const recordDeliveryFailure = async (
         triggerId: input.triggerId,
         dedupeKey: input.dedupeKey,
         payload: input.payload,
+        runThreadId: input.runThreadId,
         source: input.source,
         status: 'failed',
         errorMessage,

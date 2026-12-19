@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 import type { ChatSession } from './session'
+import type { ConversationActivity } from './conversation-activity'
 import { type ChatRecord, mergeTranscript, record, records, refreshesNativeTranscript, string, transcriptPath } from './conversation-model'
 
 type Transcript = { rows: ChatRecord[]; parent?: ChatRecord; cursor?: string; loaded: boolean }
@@ -45,7 +46,7 @@ export function waitForChatRetry(signal: AbortSignal): Promise<void> {
 }
 
 export function useTranscript(api: ChatSession, channelId: string, threadId: string, rootId: string | undefined,
-  focused: boolean, observe: boolean, markRead: boolean, fallback: string) {
+  focused: boolean, observe: boolean, markRead: boolean, fallback: string, onActivity?: ConversationActivity) {
   const [view, setView] = useState(emptyTranscript)
   const [runs, setRuns] = useState<Run[]>([])
   const [error, setError] = useState('')
@@ -132,6 +133,7 @@ export function useTranscript(api: ChatSession, channelId: string, threadId: str
           await api.channelEvents(channelEventId.current, (name, id, envelope) => {
             if (signal.aborted) return
             if (id) channelEventId.current = id
+            onActivity?.(name, envelope)
             if (refreshesNativeTranscript(name, envelope, channelId, threadId)) void queueRefresh()
           }, signal)
         } catch { /* Reconnect while the granted conversation is visible. */ }
@@ -187,6 +189,7 @@ export function useTranscript(api: ChatSession, channelId: string, threadId: str
               setRuns(current => current.filter(run => run.id !== runId))
             }
             if (name.startsWith('message.') || name === 'stream.done' || name === 'stream.error') {
+              onActivity?.(name, { data: { channelId, threadId } })
               void queueRefresh()
             }
           }, signal)
@@ -198,7 +201,7 @@ export function useTranscript(api: ChatSession, channelId: string, threadId: str
     void boot()
     if (observe) void observeChannel()
     return () => controller.abort()
-  }, [api, channelId, fallback, focused, foreground, markRead, observe, refresh, rootId, threadId])
+  }, [api, channelId, fallback, focused, foreground, markRead, observe, onActivity, refresh, rootId, threadId])
 
   const loadEarlier = async () => {
     if (!view.cursor || earlierBusy.current) return

@@ -220,8 +220,10 @@ export const clientsMailAccountTools = (): McpToolDefinition[] => [
           selected, SetMailSyncSettingsSchema.parse({ pollIntervalMinutes: input.pollIntervalMinutes }),
           actor), NOT_MANAGEABLE))
       }
-      return MailAutomationSettingsSchema.parse(settled(await mailAutomationSettings(deps, accountViewer(actor, deps),
-        actor, selected, MailAutomationSettingsInputSchema.parse({
+      // A routing trigger placed or retargeted is announced to its agent DM's list.
+      const writeDeps = { ...deps, ...(context.realtime ? { realtime: context.realtime } : {}) }
+      return MailAutomationSettingsSchema.parse(settled(await mailAutomationSettings(writeDeps,
+        accountViewer(actor, deps), actor, selected, MailAutomationSettingsInputSchema.parse({
           defaultAction: input.defaultAction, folderActions: input.folderActions,
         })), AUTOMATION_REFUSED))
     }),

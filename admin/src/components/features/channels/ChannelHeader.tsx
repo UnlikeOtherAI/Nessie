@@ -10,6 +10,8 @@ import { ScreenHeader } from '../../shared/ScreenHeader'
 import { agentPageHeaderActions } from './agent-page-doorway'
 import type { ChannelTitleFavorite } from './ChannelFavoriteButton'
 import { renameConversationHeaderActions, type ConversationRenameDoorway } from './rename-conversation'
+import { moveConversationUpdatesHeaderActions, type ConversationMoveDoorway } from './move-conversation-updates'
+import { ConversationMoveStatus } from './ConversationMoveStatus'
 import { chatToolHeaderActions, type ChatToolId } from './tool-rail/chat-tools'
 import { channelRoomControls } from './channel-room-controls'
 
@@ -46,6 +48,14 @@ interface ChannelHeaderProps {
    * never spelt out here.
    */
   conversationRename: ConversationRenameDoorway | null
+  /**
+   * "Move updates to a new conversation": offered where something reports into
+   * this conversation of the person's agent DM, and its notices (under way,
+   * failed, refused, what stayed) for as long as they apply; null everywhere
+   * else. The rule is `move-conversation-updates.ts`; what a press does is
+   * `useConversationMoveDoorway`.
+   */
+  conversationMove?: ConversationMoveDoorway | null
   /**
    * The one agent this conversation is with (`resolveConversationAgent`), whose
    * page the header opens; null in a room and in a conversation with several.
@@ -97,6 +107,7 @@ export const ChannelHeader = ({
   conversation,
   conversationAgent,
   conversationRename,
+  conversationMove = null,
   hasPendingReminders = false,
   externalAgentIdentity,
   isExternalAgentConversation,
@@ -246,6 +257,8 @@ export const ChannelHeader = ({
       priority: 40,
       selected: searchOpen,
     },
+    // Last of all, so it waits in More: a rare change to the conversation itself.
+    ...moveConversationUpdatesHeaderActions(conversationMove, t),
   ]
 
   return (
@@ -265,7 +278,8 @@ export const ChannelHeader = ({
       }
       below={conversationRename?.editing?.error ? (
         <p className="text-sm text-[color:var(--danger-text)]" role="alert">{conversationRename.editing.error}</p>
-      ) : undefined}
+      ) : conversationMove && (conversationMove.notice || conversationMove.kept)
+        ? <ConversationMoveStatus doorway={conversationMove} /> : undefined}
       title={title}
       titleInput={conversationRename?.editing ?? undefined}
       titleAside={titleAgent ? <AgentAvailability

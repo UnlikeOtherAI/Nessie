@@ -93,6 +93,7 @@ export const makeDeps = () => {
     $queryRaw: async (...args: unknown[]) => {
       const query = args[0]
       const sql = Array.isArray(query) ? query.join('?') : (query as { sql?: string }).sql ?? ''
+      if (sql.includes('cancel_requested_at IS NOT NULL AS stopped')) return [{ stopped: false }]
       if (sql.includes('SELECT DISTINCT a.id::text AS id FROM messages')) return []
       if (sql.includes('SET embedding_source = CASE')) return [{ source: 'deployment' }]
       if (!sql.includes('SET "reply_count" = "reply_count" + 1')) throw new Error('Unexpected completion SQL')
@@ -105,7 +106,7 @@ export const makeDeps = () => {
         },
       ]
     },
-    agent: { update: async () => ({}) },
+    agent: { update: async () => ({}), updateMany: async () => ({ count: 1 }) },
     agentCard: { findFirst: async () => null },
     agentTodo: { findFirst: async () => null },
     message: {

@@ -7,6 +7,10 @@ import { mergeTriggerConfigPreservingIdentity, stripServerOwnedTriggerConfig } f
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from './trigger-core.js'
 import {
+  defaultTriggerConversation, followTriggerDestination, placeTriggerConversation, type TriggerConversationChoice,
+} from './agent-source-conversation.js'
+import { lockLiveAgent } from './agent-source-transaction.js'
+import {
   internalEventConfigAsInput,
   internalEventScopePath,
   mergeInternalEventConfigPatch,
@@ -55,21 +59,23 @@ export const internalEventOneLiveRefusal = async (
  * Resolve and write in one transaction, answering the one-live index's
  * refusal as the resolver's. `resolve` is the resolver in production; a
  * test hands in a resolution of its own to reach the index with the check
- * out of the way.
+ * out of the way. A resolver that finds nothing to write to answers null before
+ * it writes anything itself, since what it wrote commits with `write`.
  */
-export const commitInternalEventTrigger = async <T>(
+export const commitInternalEventTrigger = async <T, R extends InternalEventResolution | null>(
   prisma: PrismaClient,
   input: {
-    resolve: (tx: Prisma.TransactionClient) => Promise<InternalEventResolution>
-    write: (tx: Prisma.TransactionClient, resolution: InternalEventResolution) => Promise<T>
+    resolve: (tx: Prisma.TransactionClient) => Promise<R>
+    write: (tx: Prisma.TransactionClient, resolution: R) => Promise<T>
     excludeTriggerId?: string
   },
 ): Promise<T> => {
   const claim: { resolution: InternalEventResolution | null } = { resolution: null }
   try {
     return await prisma.$transaction(async (tx) => {
-      claim.resolution = await input.resolve(tx)
-      return input.write(tx, claim.resolution)
+      const resolution = await input.resolve(tx)
+      claim.resolution = resolution
+      return input.write(tx, resolution)
     })
   } catch (error) {
     const resolution = claim.resolution
@@ -111,6 +117,7 @@ export const createInternalEventTrigger = async (
       nextRunAt?: string
       targetChannelId?: string
       targetThreadId?: string
+      conversation?: TriggerConversationChoice
     }
   },
 ): Promise<AgentTriggerRecord> => {
@@ -125,22 +132,29 @@ export const createInternalEventTrigger = async (
       targetChannelId: input.input.targetChannelId,
       targetThreadId: input.input.targetThreadId,
     }),
-    write: (tx, resolution) => tx.agentTrigger.create({
-      data: {
-        agentId: input.agent.id,
-        type: 'event',
-        enabled,
-        status: enabled ? 'active' : 'paused',
-        name: input.input.name,
-        description: input.input.description,
-        config: {
-          ...resolution.config,
-          ...input.authorship,
-          ...(input.author ? { installedByUserId: input.author.userId } : {}),
-        } as Prisma.InputJsonValue,
-        ...internalEventTriggerColumns(resolution),
-      },
-    }),
+    write: async (tx, resolution) => {
+      const created = await tx.agentTrigger.create({
+        data: {
+          agentId: input.agent.id,
+          type: 'event',
+          enabled,
+          status: enabled ? 'active' : 'paused',
+          name: input.input.name,
+          description: input.input.description,
+          config: {
+            ...resolution.config,
+            ...input.authorship,
+            ...(input.author ? { installedByUserId: input.author.userId } : {}),
+          } as Prisma.InputJsonValue,
+          ...internalEventTriggerColumns(resolution),
+        },
+        select: { id: true },
+      })
+      // Its own conversation unless the caller chose, or named, the thread it was set up in (D1).
+      await placeTriggerConversation(tx, { triggerId: created.id,
+        conversation: input.input.conversation ?? defaultTriggerConversation(input.input) })
+      return tx.agentTrigger.findUniqueOrThrow({ where: { id: created.id } })
+    },
   })
   return mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE)
 }
@@ -203,7 +217,8 @@ export const updateInternalEventTrigger = async (
   }
   const updated = await commitInternalEventTrigger(prisma, {
     excludeTriggerId: existing.id,
-    resolve: (tx) => resolveInternalEventTrigger(tx, {
+    // The agent before anything the resolver locks or writes: an install hook may put it in a room.
+    resolve: async (tx) => await lockLiveAgent(tx, agentId) ? resolveInternalEventTrigger(tx, {
       agent: { id: agent.id, name: agent.name, organizationId },
       author: editor,
       config,
@@ -215,19 +230,27 @@ export const updateInternalEventTrigger = async (
       nextRunAt: input.nextRunAt,
       targetChannelId: input.targetChannelId === undefined ? existing.targetChannelId : input.targetChannelId,
       targetThreadId: input.targetThreadId,
-    }),
-    write: (tx, resolution) => tx.agentTrigger.update({
-      where: { id: existing.id },
-      data: {
-        ...meta,
-        config: {
-          ...mergeTriggerConfigPreservingIdentity(existing.config, resolution.config),
-          ...(editor ? { installedByUserId: editor.userId } : {}),
-          ...(authorizerOrigin ? { authorizerOrigin } : {}),
-        } as Prisma.InputJsonValue,
-        ...internalEventTriggerColumns(resolution),
-      },
-    }),
+    }) : null,
+    write: async (tx, resolution) => {
+      if (!resolution) return null
+      const before = await tx.agentTrigger.findUniqueOrThrow({ where: { id: existing.id },
+        select: { config: true, reportThreadId: true, targetChannelId: true, targetThreadId: true, type: true } })
+      await tx.agentTrigger.update({
+        where: { id: existing.id },
+        data: {
+          ...meta,
+          config: {
+            ...mergeTriggerConfigPreservingIdentity(existing.config, resolution.config),
+            ...(editor ? { installedByUserId: editor.userId } : {}),
+            ...(authorizerOrigin ? { authorizerOrigin } : {}),
+          } as Prisma.InputJsonValue,
+          ...internalEventTriggerColumns(resolution),
+        },
+      })
+      // Another room is a real destination edit: a fresh conversation (D1).
+      await followTriggerDestination(tx, { triggerId: existing.id, before })
+      return tx.agentTrigger.findUniqueOrThrow({ where: { id: existing.id } })
+    },
   })
-  return mapTriggerRecord(updated, TRIGGER_ADMIN_AUDIENCE)
+  return updated ? mapTriggerRecord(updated, TRIGGER_ADMIN_AUDIENCE) : null
 }

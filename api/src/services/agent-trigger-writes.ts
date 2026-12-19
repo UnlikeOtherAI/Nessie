@@ -16,11 +16,13 @@ import {
   unreleasedTriggerTypeRefusal,
   updateAgentTrigger as updateSharedAgentTrigger,
 } from '@nessie/team-admin'
+import { announceConversationPlaces, triggerConversationPlace } from '@nessie/team-admin/agent-source-conversation'
 import type { z } from 'zod'
 
 import type { CreateAgentTriggerBodySchema, UpdateAgentTriggerBodySchema } from '../contracts/triggers.js'
 import type { RouteDeps } from '../routes/types.js'
 import { emitAuditEvent } from './audit.js'
+import { ownDirectRoomTriggerHolder } from './direct-room-trigger-read.js'
 import { createAgentTrigger } from './triggers.js'
 
 /*
@@ -32,7 +34,7 @@ import { createAgentTrigger } from './triggers.js'
  * answers with, so both doors refuse alike.
  */
 
-export type AgentTriggerWriteDeps = Pick<RouteDeps, 'isTriggerAccessibleToActor' | 'prisma'
+export type AgentTriggerWriteDeps = Pick<RouteDeps, 'isTriggerAccessibleToActor' | 'prisma' | 'realtimeHub'
   | 'resolveAgentTriggerHolder'>
 export type CreateAgentTriggerBody = z.infer<typeof CreateAgentTriggerBodySchema>
 export type UpdateAgentTriggerBody = z.infer<typeof UpdateAgentTriggerBodySchema>
@@ -58,8 +60,15 @@ export const requireOrganizationManager = (actor: AuthorizedActionContext): void
   if (!isAdminActor(actor)) throw new AgentTriggerWriteError(403, 'FORBIDDEN', 'Owner or admin access required')
 }
 
-/** A typed trigger's field-level refusal names the first field and carries every refusal. */
+/**
+ * A refusal the trigger writers throw, as both doors answer it: a typed
+ * trigger's names the first field and carries every one; an email trigger's
+ * keeps its own code and status.
+ */
 const triggerRefusal = (error: unknown): AgentTriggerWriteError | null => {
+  if (error instanceof EmailTriggerSetupError) {
+    return new AgentTriggerWriteError(error.status, error.code, error.message)
+  }
   if (error instanceof BoardResearchAuthorityError) {
     return new AgentTriggerWriteError(error.authorityReason === 'unavailable' ? 503 : 403,
       'BOARD_RESEARCH_AUTHORITY_REFUSED', error.message, 'boardResearch', { reason: error.authorityReason })
@@ -145,9 +154,6 @@ export const createAgentTriggerAsPerson = async (
       ...(launchOrigin ? { launchOrigin } : {}),
     })
   } catch (error) {
-    if (error instanceof EmailTriggerSetupError) {
-      throw new AgentTriggerWriteError(error.status, error.code, error.message)
-    }
     throw triggerRefusal(error) ?? error
   }
   if (!trigger) throw new AgentTriggerWriteError(400, 'TRIGGER_INVALID', 'Trigger configuration is invalid')
@@ -163,6 +169,8 @@ export const createAgentTriggerAsPerson = async (
     outcome: 'success',
     metadata: { agentId, type: body.type, visibility: trigger.visibility },
   })
+  // A trigger that reports into an agent DM changes that DM's list of conversations (`conversation.updated`).
+  await announceConversationPlaces(deps.realtimeHub, [await triggerConversationPlace(prisma, trigger.id)])
   return trigger
 }
 
@@ -173,7 +181,14 @@ export const admitAgentTriggerChange = async (
   requireOrganizationManager(actor)
   const scope = { organizationId: actor.tenant.organizationId, triggerId }
   const trigger = await getSharedAgentTrigger(deps.prisma, scope)
-  if (!trigger || !(await deps.isTriggerAccessibleToActor(actor, trigger))) {
+  let accessible = false
+  try {
+    accessible = trigger !== null && await deps.isTriggerAccessibleToActor(actor, trigger)
+  } catch (error) {
+    // Reading a shared mailbox's trigger asks the live email authority, which can be unavailable.
+    throw triggerRefusal(error) ?? error
+  }
+  if (!trigger || !accessible) {
     throw new AgentTriggerWriteError(404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
   }
   return { scope: { ...scope, viewerUserId: actor.actor.actorType === 'user' ? actor.actor.actorId : null }, trigger }
@@ -208,6 +223,7 @@ export const updateAgentTriggerAsPerson = async (
     }
     launchOrigin = captured.launchOrigin
   }
+  const placedBefore = await triggerConversationPlace(deps.prisma, scope.triggerId)
   let updated
   try {
     // The editor, for the checks that ask what the person making the edit may
@@ -236,6 +252,9 @@ export const updateAgentTriggerAsPerson = async (
     metadata: { fields: Object.keys(body), ...(launchOrigin ? { visibility: updated.visibility } : {}),
       triggerAuditVisibility: trigger.visibility === 'private' ? 'private' : updated.visibility },
   })
+  // Where it reported and where it reports now: an edit can rename, move or retire what a DM lists.
+  await announceConversationPlaces(deps.realtimeHub,
+    [placedBefore, await triggerConversationPlace(deps.prisma, scope.triggerId)])
   return updated
 }
 
@@ -244,6 +263,7 @@ export const deleteAgentTriggerAsPerson = async (
   actor: AuthorizedActionContext,
   scope: AgentTriggerScope,
 ): Promise<void> => {
+  const placed = await triggerConversationPlace(deps.prisma, scope.triggerId)
   const deleted = await deleteSharedAgentTrigger(deps.prisma, { ...scope, teamId: selectedTeamIdOf(actor.tenant) }, {
     actor: { requestId: actor.actionContext.requestId, userId: actor.actor.actorId },
   })
@@ -257,19 +277,29 @@ export const deleteAgentTriggerAsPerson = async (
     resourceId: scope.triggerId,
     outcome: 'success',
   })
+  await announceConversationPlaces(deps.realtimeHub, [placed])
 }
 
 /**
- * Whose triggers on this agent the person may read, as the agent's Triggers
- * tab lists them: an ordinary agent's for an organisation owner or admin, the
- * Personal Assistant's only its own person's.
+ * Whose triggers on this agent the caller may read, as the agent's Triggers
+ * tab lists them: all of an ordinary agent's for an organisation owner or
+ * admin; the Personal Assistant's only its own person's. In their own session
+ * (`personSession`) a person who is neither reads what they set up in their
+ * own DM with the agent (`ownDirectRoomTriggerHolder`), whatever the agent's
+ * sharing. Anyone else, MCP and tokens included, is refused as before.
  */
 export const admitAgentTriggerRead = async (
   deps: Pick<RouteDeps, 'prisma' | 'resolveAgentTriggerHolder'>, actor: AuthorizedActionContext, agentId: string,
+  options: { personSession?: boolean } = {},
 ) => {
   const holder = await deps.resolveAgentTriggerHolder(actor, agentId)
-  if (!holder) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')
   try {
+    // Never in place of the Personal Assistant's own arm.
+    if (options.personSession && (holder === null || holder.authorUserId === null)) {
+      const own = await ownDirectRoomTriggerHolder(deps.prisma, actor, agentId)
+      if (own) return own
+    }
+    if (!holder) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')
     const readable = holder.authorUserId === null ? holder
       : await readOwnPersonalAssistantTriggerHolder(deps.prisma, actor, agentId)
     if (!readable) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')

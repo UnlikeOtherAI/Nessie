@@ -24,11 +24,11 @@ export function conversationRowProps(props: NessieConversationRowProps) {
     title,
     subtitle: detail.length ? detail.join(' · ') : undefined,
     meta: time?.trim() ? time : undefined,
-    leading: sourceIcon && source ? { kind: 'icon', name: sourceIcon } : undefined,
-    accessory: unreadCount > 0 ? { kind: 'badge', count: unreadCount } : undefined,
+    leading: sourceIcon && source ? { kind: 'icon' as const, name: sourceIcon } : undefined,
+    accessory: unreadCount > 0 ? { kind: 'badge' as const, count: unreadCount } : undefined,
     isEmphasized: unreadCount > 0,
     isSelected,
     accessibilityLabel: [title, source, state, preview, time, count].filter((value) => value?.trim()).join(', '),
     onPress: props.onPress,
-  } as const
+  }
 }

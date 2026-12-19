@@ -74,7 +74,8 @@ export const removeInboundItems = async (
           await tx.task.update({ where: { id: link.taskId }, data: {
             status: next.status, archivedAt: next.archivedAt, assigneeAgentId: null,
           } })
-          await applyTicketWorkAssignment(tx, { taskId: link.taskId, assigneeAgentId: null, by: `source:${source.id}` })
+          await applyTicketWorkAssignment(tx, { taskId: link.taskId, assigneeAgentId: null, by: `source:${source.id}`,
+            news: 'quiet' })
           await tx.taskBoardPlacement.deleteMany({ where: { taskId: link.taskId, sourceId: source.id } })
           await tx.taskExternalLink.update({ where: { id: link.id }, data: {
             remoteDeletedAt: next.archivedAt, localAgentAssignment: false,

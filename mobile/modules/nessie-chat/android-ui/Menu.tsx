@@ -22,7 +22,6 @@ type Rect = { x: number; y: number; width: number; height: number }
 type Move = (source: MenuEntry, target: string, revision: number) => void
 
 const symbols: Readonly<Record<string, Glyph>> = {
-  pin: 'push-pin', pinOff: 'push-pin',
   channel: 'tag', hash: 'tag', lock: 'lock-outline', computer: 'computer', code: 'code',
   plus: 'add', document: 'description', archive: 'archive', calendar: 'calendar-today',
   clock: 'schedule', mail: 'mail-outline', list: 'format-list-bulleted', bank: 'account-balance',
@@ -59,7 +58,7 @@ const symbols: Readonly<Record<string, Glyph>> = {
   debug: 'bug-report', expand: 'fullscreen', flaskConical: 'science',
   grip: 'drag-indicator', reorder: 'reorder', hand: 'pan-tool', health: 'monitor-heart',
   lifecycleStage: 'flag', listTree: 'account-tree', loader: 'autorenew', merge: 'merge',
-  minus: 'remove', moon: 'dark-mode',
+  minus: 'remove', moon: 'dark-mode', pin: 'push-pin', pinOff: 'remove-circle-outline',
   button: 'smart-button', heading: 'title', image: 'image', newsletter: 'newspaper',
   spacer: 'height', textBlock: 'notes',
   play: 'play-arrow', packageCheck: 'inventory', pointer: 'near-me', redo: 'redo',

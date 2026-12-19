@@ -126,6 +126,8 @@ export const settleDocumentDelivery = async (
         dedupeKey: input.dedupeKey,
         payload: input.payload,
         retry: input.retry,
+        // The review's thread is decided by `act`; stamped below once it is known.
+        runThreadId: null,
         source: 'document',
         triggerId: input.triggerId,
       })
@@ -149,7 +151,9 @@ export const settleDocumentDelivery = async (
       })
       await tx.agentTriggerDelivery.update({
         where: { id: delivery.id },
-        data: { status: 'delivered', deliveredAt: new Date(), errorMessage: null, payload },
+        // The fresh occurrence's thread, in the transaction that queues it; a retry never stamps.
+        data: { status: 'delivered', deliveredAt: new Date(), errorMessage: null, payload,
+          ...(input.retry ? {} : { runThreadId: acted.threadId }) },
       })
       await tx.agentTrigger.update({ where: { id: input.triggerId }, data: { lastFiredAt: new Date() } })
     })

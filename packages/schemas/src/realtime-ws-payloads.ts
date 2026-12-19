@@ -81,6 +81,8 @@ export const MessageNewEventSchema = z.object({
   // run instead of closing the wire.
   contentPreview: z.string().optional(),
   restricted: z.literal(true).optional(),
+  // Server-created history cards refresh the transcript without an alert.
+  silent: z.literal(true).optional(),
   threadId: ThreadIdSchema,
 })
 export type MessageNewEvent = z.infer<typeof MessageNewEventSchema>

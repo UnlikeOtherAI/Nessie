@@ -35,6 +35,7 @@ const presenterInput = {
   status: 'active' as const,
   targetChannelId: null,
   targetThreadId: null,
+  reportThreadId: null,
   type: 'webhook' as const,
   updatedAt: new Date('2026-08-30T10:00:00.000Z'),
   workflowInstallationId: null,

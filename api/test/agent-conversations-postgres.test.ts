@@ -1354,17 +1354,24 @@ runDatabaseTest('a room’s unread badge counts its conversations too', async ()
 
 runDatabaseTest('a ticket\'s work thread names its ticket; every other conversation names none', async () => {
   await withSeed(async (prisma, s) => {
-    // `ensureTicketWorkThread` writes `{ taskId, triggerId }` on the thread;
-    // the list reads it back so it can fold ticket threads under Tickets.
+    // The Tickets tab and direct record both require current project membership and a work record.
+    await prisma.projectMember.create({ data: { projectId: s.projectId, userId: s.userA } })
+    const trigger = await prisma.agentTrigger.create({ data: {
+      agentId: s.agentId, type: 'event', targetChannelId: s.publicChannelId, config: {},
+    } })
     const task = await prisma.task.create({
       data: { organizationId: s.organizationId, projectId: s.projectId, title: 'Fix login redirect' },
     })
     const workThread = await prisma.thread.create({
       data: {
         agentId: s.agentId, channelId: s.publicChannelId, title: 'Fix login redirect',
-        metadata: { taskId: task.id, triggerId: randomUUID() },
+        metadata: { taskId: task.id, triggerId: trigger.id },
       },
     })
+    await prisma.agentTicketWork.create({ data: {
+      organizationId: s.organizationId, projectId: s.projectId, agentId: s.agentId, taskId: task.id,
+      threadId: workThread.id, triggerId: trigger.id, status: 'active',
+    } })
     // A thread whose metadata only happens to carry a task id is not one.
     const mentions = await prisma.thread.create({
       data: { agentId: s.agentId, channelId: s.publicChannelId, title: 'Mentions a task', metadata: { taskId: task.id } },
@@ -1382,7 +1389,12 @@ runDatabaseTest('a ticket\'s work thread names its ticket; every other conversat
     })
     assert.ok(page)
     const byTitle = new Map(page.data.map((row) => [row.title, row.ticket]))
-    assert.deepEqual(byTitle.get('Fix login redirect'), { taskId: task.id })
+    assert.equal(byTitle.has('Fix login redirect'), false)
+    const tickets = await listAgentConversationsForUser(prisma, {
+      agentId: s.agentId, organizationId: s.organizationId, teamId: s.teamId, userId: s.userA,
+      filter: { work: 'ticket' },
+    })
+    assert.deepEqual(tickets?.data.map(row => [row.id, row.ticket]), [[workThread.id, { taskId: task.id }]])
     assert.equal(byTitle.get('Mentions a task'), null)
     assert.equal(byTitle.get('public'), null)
     assert.deepEqual(
@@ -1842,7 +1854,7 @@ async function searchHistory(prisma: PrismaClient, s: Seed) {
     messageId: restricted, organizationId: s.organizationId, scopeId: s.paChannelB, scopeType: 'channel',
   } })
 
-  const titlesFor = async (userId: string, search: string): Promise<string[]> => {
+  const titlesFor = async (userId: string, search?: string): Promise<string[]> => {
     const page = await listAgentConversationsForUser(prisma, {
       agentId: s.agentId,
       organizationId: s.organizationId,
@@ -1877,7 +1889,9 @@ runDatabaseTest('conversation search hides internal and withheld messages and pr
     assert.deepEqual(await titlesFor(s.userA, 'invoice'), ['Roadmap'])
     assert.deepEqual(await titlesFor(s.userA, 'nothing like this'), [])
     // Blank is no filter at all.
-    assert.equal((await titlesFor(s.userA, '   ')).length, 7)
+    const all = await titlesFor(s.userA)
+    assert.deepEqual(await titlesFor(s.userA, '   '), all)
+    assert.ok(all.includes('Roadmap') && all.includes('Pricing review') && all.includes('public'))
   })
 })
 

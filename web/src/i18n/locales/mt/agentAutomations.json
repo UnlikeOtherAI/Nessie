@@ -4,9 +4,10 @@
     "title": "Fejn issibu",
     "items": [
       "<strong>Staqsi fil-konversazzjoni.</strong> Għidlu x’għandu jagħmel u meta — “kull Tnejn fit-8:00, iġbor il-biljetti tal-ġimgħa l-oħra” — u hu jsejvja l-iskeda waħdu.",
-      "Il-paġna tal-aġent → <strong>Triggers</strong>: kull ħaġa li tqajjem dan l-aġent, b’skedi ta’ darba biss li diġà ħadmu elenkati taħt <strong>Lest</strong>. <strong>Staqsi … għal skeda ġdida</strong> jiftaħ il-konversazzjoni tiegħek mal-aġent, li jista’ jwaqqaf skeda waħdu; <strong>Żid trigger int stess</strong> jiftaħ il-formola għal kull tip ta’ trigger.",
+      "Il-paġna tal-aġent → <strong>Triggers</strong>: x’iqajjem dan l-aġent. Sid tal-organizzazzjoni jew amministratur jara t-triggers tat-tim ta’ dan l-aġent u t-triggers privati tiegħu stess; kull ħadd ieħor jara t-triggers li waqqaf fil-konversazzjonijiet tiegħu stess mal-aġent. Skedi ta’ darba biss li diġà ħadmu huma elenkati taħt <strong>Lest</strong>. <strong>Staqsi … għal skeda ġdida</strong> jiftaħ il-konversazzjoni tiegħek mal-aġent, li jista’ jwaqqaf skeda waħdu. Sid tal-organizzazzjoni jew amministratur għandu wkoll <strong>Żid trigger int stess</strong>, li jiftaħ il-formola għal kull tip ta’ trigger.",
       "<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Skedi u triggers</strong> — it-triggers li tista’ taċċessa, b’filtri skont l-aġent, il-proġett, it-tip u l-istatus.",
-      "Il-konversazzjoni tal-<strong>Assistent Personali</strong> tiegħek → <strong>Triggers</strong>: it-triggers li waqqaft għall-assistent personali tiegħek. Int biss tarahom.",
+      "Konverżazzjoni mal-<strong>Assistent Personali</strong> tiegħek li mhix dik prinċipali → <strong>Triggers</strong>: it-triggers li waqqaft int li jippostjaw hemm. Int biss tarahom.",
+      "Meta tkunu int u aġent biss, iftaħ kwalunkwe konverżazzjoni minbarra dik prinċipali tal-aġent u agħżel <strong>Triggers</strong> biex tara t-triggers li jippostjaw hemm. Kull ħaġa oħra li tippostja hemm tidher taħt <strong>Jippostjaw ukoll hawn</strong>.",
       "Fil-kanal, iftaħ <strong>Dettalji</strong> → <strong>Awtomazzjonijiet</strong> biex tara x’inhu mwaqqaf għal dak il-kanal.",
       "L-issettjar tal-kolonni ta’ bord tal-proġett, il-kartella tad-dokumenti u l-issettjar tal-email ta’ kaxxa tal-posta joffru t-triggers li jappartjenu hemm: bidla fil-biljett, bidla fid-dokument u email riċevut."
     ]
@@ -15,7 +16,7 @@
     "title": "Qabel ma tibda",
     "items": [
       "Trigger fuq aġent kondiviż jitwaqqaf u jinbidel minn sid tal-organizzazzjoni jew amministratur. Kulħadd jista’ jitlob lil aġent fil-konversazzjoni biex jiskedalu xi ħaġa għalih.",
-      "L-aġent irid ikun diġà fil-kanal fejn trigger jippubblika. Triggers tal-biljetti u tad-dokumenti jippubblikaw f’kanal pubbliku tal-proġett, għalhekk kulmin jista’ jara x-xogħol jista’ jaqra l-thread tal-aġent dwaru."
+      "L-aġent irid ikun diġà fil-kanal fejn trigger jippubblika. Ix-xogħol fuq il-biljetti u r-reviżjonijiet tad-dokumenti ta’ aġent kondiviż jużaw kanal pubbliku tal-proġett, għalhekk kulmin jista’ jara x-xogħol jista’ jaqra l-thread tal-aġent dwaru. Ix-xogħol fuq il-biljetti ta’ aġent privat jibqa’ fil-konverżazzjoni tas-sid tiegħu miegħu."
     ]
   },
   "types": {
@@ -25,7 +26,7 @@
       "<strong>Intervall</strong> — kull ħafna minuti, minn ewwel tmexxija li tagħżel, possibilment sa ħin ta’ <strong>Waqqaf wara</strong>.",
       "<strong>Avveniment</strong> — meta jiġri xi ħaġa f’Nessie, bħal biljett li jibdel status, workflow li jintemm, kumment ġdid fuq il-Facebook Page jew l-account ta’ Instagram tat-tim, jew riċevituri li jiftħu newsletter.",
       "<strong>Webhook</strong> — meta servizz ieħor jgħid lil Nessie bil-ċavetta stess ta’ dan it-trigger. Agħżel input mhux affidabbli biex tikklassifika d-data mingħajr ma tħaddem l-aġent. L-input suspettuż jitħalla għar-reviżjoni. Tista’ tissejvja l-kategorija u r-referenza f’DeepCRM u dan jista’ jħaddem l-awtomazzjonijiet tiegħek.",
-      "<strong>Bidla fil-biljett</strong> — meta persuna tassenja biljett lill-aġent jew tqiegħdu f’kolonna ta’ bidu tax-xogħol. Kull biljett jikseb il-thread tax-xogħol tiegħu, u l-aġent jibgħat lil dik il-persuna kartuna <strong>Ix-xogħol beda</strong> fil-konverżazzjoni tagħhom miegħu.",
+      "<strong>Bidla fil-biljett</strong> — meta persuna tassenja biljett lill-aġent jew tqiegħdu f’kolonna ta’ bidu tax-xogħol. Kull biljett jikseb it-thread tax-xogħol tiegħu. Il-kartuna <strong>Ix-xogħol beda</strong> u l-aħbarijiet tiegħu jmorru f’konverżazzjoni għal kull proġett: dik tas-sid f’aġent privat, jew dik tal-persuna li bdiet ix-xogħol f’aġent kondiviż.",
       "<strong>Bidla fid-dokument</strong> — wara li persuna tissejvja dokument tal-proġett li l-aġent jara. Hu jirrevedi l-bidla f’thread.",
       "<strong>Email riċevut</strong> — meta jasal mail f’kaxxa tal-posta: <strong>Irrevedi l-email</strong>, <strong>Ipprepara tweġiba</strong> jew <strong>Wieġeb awtomatikament</strong>.",
       "<strong>Manwali</strong> — biss meta xi ħadd jagħfas <strong>Mexxi issa</strong>."
@@ -47,12 +48,13 @@
   "schedule": {
     "title": "Poġġi aġent fuq skeda",
     "steps": [
-      "Iftaħ il-paġna tal-aġent → <strong>Triggers</strong> → <strong>Żid trigger int stess</strong>. Biex ikun l-aġent innifsu jwaqqafha, ara <strong>Oħloq skeda minn konversazzjoni</strong> hawn taħt.",
+      "Sid tal-organizzazzjoni jew amministratur jiftaħ il-paġna tal-aġent → <strong>Triggers</strong> → <strong>Żid trigger int stess</strong>. Kulħadd jista’ minflok iħalli lill-aġent iwaqqafha: ara <strong>Oħloq skeda minn konversazzjoni</strong> hawn taħt.",
       "Agħtih <strong>Isem tat-trigger</strong>, bħal “Kontroll tal-kunsinni fil-għodu”, u taħt <strong>Tip ta’ trigger</strong> agħżel <strong>Skeda</strong>.",
-      "Ikkontrolla l-<strong>Aġent</strong> u agħżel il-<strong>Kanal</strong> li fih jippubblika.",
+      "Ikkontrolla l-isem tal-aġent fin-naħa ta’ fuq tal-formola u agħżel il-<strong>Kanal</strong> li fih jippubblika.",
       "Taħt <strong>Mod tal-iskeda</strong>, agħżel <strong>Darba biss</strong> u ħin taħt <strong>Mexxi fil-ħin</strong>, jew <strong>Cron</strong> għal skeda li tirrepeti.",
       "Għal skeda li tirrepeti, agħżel waħda taħt <strong>Tirrepeti</strong> — <strong>Kull siegħa</strong>, <strong>Kuljum 9:00</strong>, <strong>Ġranet tax-xogħol 9:00</strong>, <strong>Kull ġimgħa, Tnejn 9:00</strong> jew <strong>Kull xahar, l-1 9:00</strong> — u ikkontrolla l-<strong>Żona taż-żmien</strong>. <strong>Avvanzat</strong> jaċċetta kull ħin ieħor. Il-linja taħt l-għażliet tgħid meta jaħdem.",
       "Għal kontroll li ġeneralment ma jsib xejn, ixgħel <strong>Żomm it-tmexxijiet bil-kwiet f’messaġġ ta’ status wieħed</strong>: tmexxija mingħajr ġdid teditja l-aħħar messaġġ tagħha minflok ma żżid ieħor.",
+      "Jekk l-iskeda tirrepeti u għażilt il-post fejn tkunu int u l-aġent biss, tieħu hemm konverżazzjoni tagħha, u l-formola tgħid <strong>L-aġġornamenti skedati jidhru f’konverżazzjoni separata.</strong> Meta tinfetaħ mit-tab <strong>Triggers</strong> ta’ konverżazzjoni minbarra dik prinċipali tal-aġent, il-formola toffri wkoll <strong>Ippostja f’din il-konverżazzjoni minflok</strong>.",
       "Agħfas <strong>Oħloq trigger</strong>."
     ],
     "instructions": "Kull darba li jqum, l-aġent jaħdem skont l-istruzzjonijiet tiegħu stess. Għidhom hemm x’għandha tagħmel tmexxija skedata, jew staqsi lill-aġent fil-konversazzjoni, li jsejvja l-kompitu flimkien mal-iskeda. Iftaħ l-iskeda privata ta’ kull ġimgħa u attiva l-għadd tal-avvenimenti biex tippubblika kemm bdew avvenimenti fil-kalendarju personali tiegħek fil-168 siegħa ta’ qabel. Itfih biex twaqqaf il-pubblikazzjonijiet li jmiss. L-għadd ta’ qabel jibqa’ fil-kanal magħżul. Agħżel kanal protett. Jekk Nessie jitlef għalkollox għadd ta’ ġimgħa u jasal il-ħin skedat li jmiss, jaqbeż dak l-għadd. Nessie jippubblika l-għadd ta’ kull ġimgħa darba biss. Meta aġent jaħdem f’ħinijiet fissi, Nessie jaqbeż eżekuzzjoni li ntilfet għalkollox hekk kif jasal il-ħin li jmiss. Xogħol li diġà qiegħed fil-kju jista’ xorta jitħaddem jekk l-aċċess għadu permess. Jekk titfi l-għadd ta’ kull ġimgħa waqt li Nessie jkun qed iħejjih, Nessie jaqbeż dak l-għadd jekk il-bidla tidħol fis-seħħ qabel il-pubblikazzjoni. Biex tixgħel jew titfi l-pubblikazzjoni tal-għadd ta’ avvenimenti fil-kalendarju kull ġimgħa, mur fuq: Il-paġna tal-aġent → Triggers.",
@@ -74,6 +76,7 @@
     "title": "Oħloq skeda minn konversazzjoni",
     "items": [
       "Itlob lil kwalunkwe aġent biex jagħmel xi ħaġa aktar tard jew fuq repetizzjoni. Jaqra l-ħinijiet fiż-żona taż-żmien tiegħek, issettjata taħt <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Profil</strong>.",
+      "Meta tkunu int u aġent biss, skeda li tirrepeti tieħu konverżazzjoni tagħha taħt <strong>Għaddej</strong>. Għid “ippostjaha hawn” biex iżżommha fejn tlabtha. Tfakkira ta’ darba terġa’ lura fiċ-chat fejn tlabtha.",
       "Għal tfakkira jew nota tat-tim, agħti t-test eżatt, id-destinazzjoni, il-ħin u ż-żona tal-ħin. Pereżempju, itlobha tippubblika “Jekk jogħġbok ibagħtu l-aġġornamenti tagħkom” hawn kull Ġimgħa fil-15:00 Europe/London. Kulħadd f’kanal kondiviż jirċievi l-istess post fl-istess ħin.",
       "Staqsi “x’ippjanajt?” biex tiċċekkja t-test issejvjat u l-kunsinna li jmiss. L-iskedi jidhru wkoll taħt it-triggers tal-aġent. Biex tibdel il-kliem ta’ messaġġ eżatt, itlob lill-aġent jikkanċellah u jissejvja s-sostitut."
     ]
@@ -83,12 +86,12 @@
     "steps": [
       "Fil-konversazzjoni tiegħek mal-<strong>Assistent Personali</strong>, itlobu jgħidlek meta jasal xi ħaġa. Pereżempju: “Għidli meta Montage iwieġeb dwar il-kampjuni tad-DDR5, u ittraduċih għall-Ingliż.”",
       "Għid min se jasal minnu jew liema thread jwieġeb. L-assistent tiegħek isib l-indirizz, dominju sħiħ bħal @montage-tech.cn, il-thread tal-email jew il-kanal tal-Slack. Jekk għandek aktar minn kont wieħed, jistaqsik liema wieħed għandu jsegwi.",
-      "L-assistent tiegħek jikkonferma l-monitoraġġ u jorbot għalih. Meta jasal email jew messaġġ tal-Slack li jaqbel, iqum fl-istess konversazzjoni, jaqra l-messaġġ u jagħmel dak li tlabt. Jekk il-messaġġ ma jkunx dak li kont qed tistenna, ma jgħid xejn u jkompli jimmonitorja."
+      "L-assistent tiegħek jikkonferma l-monitoraġġ u jorbot għalih. Meta jasal email jew messaġġ tal-Slack li jaqbel, iqum, jaqra l-messaġġ u jagħmel dak li tlabt. Jekk il-messaġġ ma jkunx dak li kont qed tistenna, ma jgħid xejn u jkompli jimmonitorja."
     ],
     "items": [
       "<strong>X’jista’ jimmonitorja</strong> — il-kontijiet Gmail, Outlook u IMAP u s-Slack li konnettejt taħt <strong>Kontijiet konnessi</strong>. Kmamar ta’ Nessie u kanali tal-klijenti ma jistgħux jiġu mmonitorjati għadhom.",
       "<strong>Messaġġi oħra ma jiswewx xejn</strong> — Nessie jqabbel waħdu l-kont, il-thread u l-mittent. L-assistent tiegħek jaħdem biss meta jasal messaġġ li jaqbel.",
-      "<strong>Meta jispiċċa</strong> — wara li l-assistent tiegħek jgħidlek dwar il-messaġġ li kont qed tistenna, sakemm ma titlobx li jgħidlek dwar kull wieħed. Jispiċċa wkoll wara 30 jum, jew fil-ħin li tagħti, sa 90 jum. Jekk ma jasal xejn, l-assistent tiegħek jgħidlek hekk.",
+      "<strong>Meta jispiċċa</strong> — wara li l-assistent tiegħek jgħidlek dwar il-messaġġ li kont qed tistenna, sakemm ma titlobx li jgħidlek dwar kull wieħed. Jispiċċa wkoll wara 30 jum, jew fil-ħin li tagħti, sa 90 jum. Jekk ma jasal xejn, l-assistent tiegħek jgħidlek hekk. Monitoraġġ li jgħidlek dwar kull messaġġ jieħu konverżazzjoni tiegħu taħt <strong>Għaddej</strong>.",
       "<strong>Qed jimmonitorja</strong>, <strong>Wasal</strong>, <strong>Spiċċa</strong> — l-istat ta’ monitoraġġ fuq il-paġna tat-trigger tiegħu u fit-tab <strong>Triggers</strong> tal-assistent tiegħek. Staqsi lill-assistent tiegħek x’qed jistenna, jew għidlu biex iwaqqaf monitoraġġ.",
       "Jekk l-assistent tiegħek diġà jaqra l-inbox ta’ kont għalik, jisma’ dwar kull email ġdid hemm, u ma jistabbilixxix monitoraġġ separat fuq dak il-kont."
     ]
@@ -141,8 +144,9 @@
     "title": "Affarijiet utli li jridu jkunu magħrufa",
     "items": [
       "Tmexxija skedata tirrapporta biss meta jkun hemm eċċezzjoni. Meta ma jkun hemm xejn ġdid, l-aġent jista’ jispiċċa mingħajr ma jippubblika.",
-      "Triggers fuq l-Assistent Personali tiegħek huma tiegħek biss u jippubblikaw biss fil-konversazzjoni tiegħek magħhom.",
-      "L-aġenti integrati ma għandhom l-ebda trigger tagħhom stess; staqsi lill-Personal Assistant tiegħek jew lil wieħed mill-aġenti tiegħek minflok.",
+      "Triggers fuq l-Assistent Personali tiegħek huma tiegħek biss. Jippubblikaw fil-konverżazzjoni tiegħek miegħu, sakemm ma titolbux jiskeda xogħol jew messaġġ għal kanal li inti membru fih.",
+      "Il-paġna ta’ trigger torbot taħt <strong>Destinazzjoni</strong> mal-konverżazzjoni fejn jippostja, sakemm dik ma tkunx il-konverżazzjoni prinċipali tal-aġent jew waħda li ma tistax tiftaħ. Jekk dik il-konverżazzjoni tidher taħt <strong>Għaddej</strong>, uża <strong>Ċaqlaq l-aġġornamenti għal konverżazzjoni ġdida</strong> fil-menu tagħha; biex iċċaqlaq rutina waħda, jew tfakkira ta’ darba, għidlu lill-aġent. Ara <conversations>taħdem ma’ aġent</conversations>.",
+      "Minbarra l-Assistent Personali tiegħek, l-aġenti integrati ma jieħdux triggers mill-formola. Xorta tista’ titlob lil aġent integrat f’konverżazzjoni biex jippjana xogħol: pereżempju, itlob lid-Disinjatur tad-dashboards jaġġorna dashboard fuq skeda. Għal webhook, avveniment jew tip ieħor ta’ trigger, uża l-Assistent Personali tiegħek jew wieħed mill-aġenti tiegħek stess.",
       "Workflows u xogħlijiet fuq batch jinsabu flimkien mat-triggers f’<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong>. Ħaddem il-fluss tax-xogħol fl-editur biex taġġorna l-eżempji tar-riżultati tal-passi għat-tim magħżul. Iftaħ ix-xogħol tal-batch fit-tim fejn ħloqtu. Il-katalgu tal-flussi tax-xogħol jgħodd l-installazzjonijiet li tista’ tara fit-tim magħżul.",
       "Meta l-fluss tax-xogħol jasal għal pass imblukkat, jistenna. Amministratur jista’ jiftaħ l-eżekuzzjoni u jneħħi l-blokk jew jaqbeż il-pass. Jekk l-eżekuzzjoni tiġi kkanċellata, il-passi pendenti ma jibdewx.",
       "Jekk avveniment jibda fluss tax-xogħol b’pass tal-aġent li trid tibdieh persuna, l-eżekuzzjoni tfalli. Iftaħ l-eżekuzzjoni biex tara r-raġuni. Ibda eżekuzzjoni ġdida manwalment bil-permessi tiegħek.",

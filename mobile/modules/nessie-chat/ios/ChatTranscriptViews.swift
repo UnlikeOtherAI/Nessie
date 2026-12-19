@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// Who wrote a message, or who a reply summary names, with where their picture can be fetched.
@@ -74,43 +75,13 @@ struct ChatAuthorAvatar: View {
   }
 }
 
-/// The small word beside a name that says what somebody is: an agent, a webhook, a guest.
+/// A role beside a person's name in the people and mention pickers.
 struct ChatBadge: View {
   @EnvironmentObject private var palette: ChatPalette
   let text: String
 
   var body: some View {
-    Text(text).font(.caption2.weight(.semibold)).foregroundStyle(palette.textMuted)
-      .padding(.horizontal, 6).padding(.vertical, 1)
-      .overlay(RoundedRectangle(cornerRadius: 4).stroke(palette.divider, lineWidth: 1))
-  }
-}
-
-struct ChatDayDivider: View {
-  @EnvironmentObject private var palette: ChatPalette
-  let label: String
-
-  var body: some View {
-    HStack(spacing: 10) {
-      Rectangle().fill(palette.divider).frame(height: 0.5)
-      Text(label).font(.caption.bold()).foregroundStyle(palette.textMuted)
-        .padding(.horizontal, 10).padding(.vertical, 4)
-        .background(palette.controlSurface, in: Capsule())
-      Rectangle().fill(palette.divider).frame(height: 0.5)
-    }.padding(.horizontal, 14).padding(.vertical, 8).accessibilityElement(children: .combine)
-      .accessibilityAddTraits(.isHeader)
-  }
-}
-
-struct ChatUnreadDivider: View {
-  @EnvironmentObject private var palette: ChatPalette
-
-  var body: some View {
-    HStack(spacing: 8) {
-      Rectangle().fill(palette.contentAccent).frame(height: 1)
-      Text(L("New messages")).font(.caption.bold()).foregroundStyle(palette.contentAccent)
-      Rectangle().fill(palette.contentAccent).frame(height: 1)
-    }.padding(.horizontal, 14).padding(.vertical, 6).accessibilityElement(children: .combine)
+    NessiePill(text, outlined: true).nessieTheme(palette.conversationTheme)
   }
 }
 
@@ -165,32 +136,22 @@ struct ChatReplySummary: View {
   let participants: [ChatIdentity]
   let open: () -> Void
 
+  private var portraits: some View {
+    HStack(spacing: -NessieSpace.s6) {
+      ForEach(Array(participants.enumerated()), id: \.offset) { _, identity in
+        ChatAuthorAvatar(api: api, identity: identity, size: 22)
+          .overlay(RoundedRectangle(cornerRadius: 6).stroke(palette.surface, lineWidth: 2))
+      }
+    }
+  }
+
   var body: some View {
     let unread = message["unreadReplyCount"].count
-    Button(action: open) {
-      HStack(spacing: 8) {
-        if !participants.isEmpty {
-          HStack(spacing: -6) {
-            ForEach(Array(participants.enumerated()), id: \.offset) { _, identity in
-              ChatAuthorAvatar(api: api, identity: identity, size: 22)
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(palette.surface, lineWidth: 2))
-            }
-          }
-        }
-        Text(repliesLabel(message["replyCount"].count)).font(.footnote.weight(.semibold))
-          .foregroundStyle(palette.link)
-        if unread > 0 {
-          Text(String(unread)).font(.caption2.bold()).foregroundStyle(palette.contentOnAccent)
-            .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(palette.contentAccent, in: Capsule())
-            .accessibilityLabel(L("New activity"))
-        }
-        if let when = ChatTranscript.relative(message["lastReplyAt"].text) {
-          Text(String(format: L("Last reply %@"), when)).font(.caption).foregroundStyle(palette.textMuted)
-            .lineLimit(1)
-        }
-      }.frame(minHeight: 36).contentShape(Rectangle())
-    }.buttonStyle(.plain)
+    let when = ChatTranscript.relative(message["lastReplyAt"].text)
+    NessieReplySummary(
+      repliesLabel(message["replyCount"].count), detail: when.map { String(format: L("Last reply %@"), $0) },
+      unread: unread, participants: participants.isEmpty ? nil : AnyView(portraits),
+      unreadLabel: String(format: L("%lld unread"), Int64(unread)), action: open)
   }
 }
 
@@ -216,8 +177,8 @@ struct ChatThinkingBubble: View {
   let run: ChatLiveRun
   let identity: ChatIdentity
   let open: () -> Void
-  let pause: () -> Void
-  let stop: () -> Void
+  let pause: (() -> Void)?
+  let stop: (() -> Void)?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
@@ -252,7 +213,7 @@ struct ChatThinkingBubble: View {
           .accessibilityLabel(String(format: L("View %@’s thought process"), identity.name))
         if run.stopping {
           Text(L("Stopping…")).font(.caption).foregroundStyle(palette.textMuted).frame(minHeight: 44)
-        } else {
+        } else if let pause, let stop {
           Button(action: pause) {
             Image(systemName: "pause.circle").font(.title3).foregroundStyle(palette.text)
               .frame(width: 44, height: 44)

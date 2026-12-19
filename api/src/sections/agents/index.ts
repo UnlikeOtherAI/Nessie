@@ -1,6 +1,7 @@
 import { registerAgentCardRoutes } from '../../routes/agent-cards.js'
 import { registerAgentCommunicationRoutes } from '../../routes/agent-communications.js'
 import { registerAgentConversationSuggestionRoutes } from '../../routes/agent-conversation-suggestions.js'
+import { registerAgentConversationMoveRoutes } from '../../routes/agent-conversation-move.js'
 import { registerAgentConversationRoutes } from '../../routes/agent-conversations.js'
 import { registerAgentMemoryRoutes } from '../../routes/agent-memories.js'
 import { registerAgentModelFundingRoutes } from '../../routes/agent-model-funding.js'
@@ -33,6 +34,7 @@ export function registerSection(app: FastifyInstance, context: Context): void {
   registerAgentRoutes(app, deps)
   registerAgentsPinnedRoutes(app, deps)
   registerAgentConversationRoutes(app, deps)
+  registerAgentConversationMoveRoutes(app, deps)
   registerAgentCommunicationRoutes(app, deps)
   registerAgentConversationSuggestionRoutes(app, deps)
   registerAgentTodoRoutes(app, deps)

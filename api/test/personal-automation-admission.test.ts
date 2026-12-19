@@ -53,6 +53,59 @@ dbTest('signed private automation needs the exact owner grant and live local con
     dispatchFence: f.attempt.dispatchFence })).state, 'active')
 })
 
+/**
+ * The attempt's run continues an occurrence queued in the routine's own
+ * conversation, which differs from its target; the continuation holds no
+ * delivery of its own. `receiptTriggerId` names whose receipt the root holds:
+ * another trigger's is a rejected ancestry.
+ */
+const reportingOccurrence = async (f: Awaited<ReturnType<typeof fixture>>, receiptTriggerId = f.trigger.id) => {
+  const report = await f.prisma.thread.create({ data: { channelId: f.thread.channelId } })
+  f.extraThreadIds.push(report.id)
+  await f.prisma.agentTrigger.update({ where: { id: f.trigger.id }, data: { reportThreadId: report.id } })
+  assert.equal((await f.prisma.agentTrigger.findUniqueOrThrow({ where: { id: f.trigger.id } })).reportThreadId,
+    report.id, 'it reports into a conversation of its own')
+  const run = await f.prisma.run.findUniqueOrThrow({ where: { id: f.attempt.runId } })
+  const receipt = await f.prisma.agentTriggerDelivery.create({ data: { triggerId: receiptTriggerId,
+    dedupeKey: `scheduled:${randomUUID()}`, status: 'delivered', runThreadId: report.id } })
+  const root = await f.prisma.run.create({ data: { agentId: run.agentId, threadId: report.id, status: 'completed',
+    triggerId: f.trigger.id, triggerDeliveryId: receipt.id, principalUserId: run.principalUserId } })
+  await f.prisma.run.update({ where: { id: run.id }, data: { threadId: report.id, continuationOfRunId: root.id } })
+  return { report, root }
+}
+
+/** A second routine of the same agent, whose receipt no run of the first may hold. */
+const otherTrigger = (f: Awaited<ReturnType<typeof fixture>>) => f.prisma.agentTrigger.create({ data: {
+  agentId: f.seed.agentId, type: 'scheduled', config: { cron: '0 8 * * *' },
+  targetChannelId: f.thread.channelId, targetThreadId: f.thread.id } })
+
+dbTest('a continuation in the routine\'s own conversation keeps the grant its root receipt holds', async t => {
+  const f = await fixture(t)
+  await reportingOccurrence(f)
+  assert.ok(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt)
+  // Reconciliation reads the same receipt: the grant holds where the routine reports.
+  assert.deepEqual(await reconcilePersonalAutomationAttempts(f.prisma, { automationId: f.trigger.id }), [])
+  assert.equal(data(await f.invoke('accept', { attemptId: f.attempt.id,
+    dispatchFence: f.attempt.dispatchFence })).state, 'active', 'admitted where its occurrence runs')
+})
+
+dbTest('a rejected ancestry is refused where the routine reports: no claim, and reconciliation fences it', async t => {
+  const f = await fixture(t)
+  await reportingOccurrence(f, (await otherTrigger(f)).id)
+  assert.equal(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt, null)
+  assert.equal((await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: f.attempt.id } })).acceptedAt,
+    null)
+
+  // Claimed while sound, then its root is found holding another routine's receipt.
+  const g = await fixture(t)
+  const { root } = await reportingOccurrence(g)
+  assert.ok(data(await g.invoke('claim', { requestId: randomUUID(), inferenceSource: g.source })).attempt)
+  const stray = await g.prisma.agentTriggerDelivery.create({ data: { triggerId: (await otherTrigger(g)).id,
+    dedupeKey: `scheduled:${randomUUID()}`, status: 'delivered', runThreadId: root.threadId } })
+  await g.prisma.run.update({ where: { id: root.id }, data: { triggerDeliveryId: stray.id } })
+  assert.deepEqual(await reconcilePersonalAutomationAttempts(g.prisma, { automationId: g.trigger.id }), [g.attempt.id])
+})
+
 for (const withdrawn of ['grant', 'local_consent', 'local_consent_revision', 'definition'] as const) {
   dbTest(`automation ${withdrawn} withdrawal refuses private ciphertext before lease`, async t => {
     const f = await fixture(t)

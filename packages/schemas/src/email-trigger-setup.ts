@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AgentTriggerRecordSchema } from './team-records.js'
+import { AgentTriggerRecordSchema, TriggerConversationChoiceSchema } from './team-records.js'
 import { MailAutomationActionSchema, MailAutomationDefaultActionSchema } from './mail-automation-settings.js'
 
 /** A registered account reference; never an address or a credential supplied by a model. */
@@ -25,6 +25,8 @@ export const EmailTriggerSetupSchema = z.object({
   instructions: z.string().trim().max(10000).default(''),
   targetChannelId: z.string().uuid().optional(),
   targetThreadId: z.string().uuid().optional(),
+  // Where a new watch reports in an agent DM; `own` unless a thread is named.
+  conversation: TriggerConversationChoiceSchema.optional(),
 }).strict()
 export type EmailTriggerSetup = z.infer<typeof EmailTriggerSetupSchema>
 

@@ -21,4 +21,5 @@ Pod::Spec.new do |s|
     products: ['A2UISwiftCore', 'A2UISwiftUI', 'BasicCatalogSwiftUI'])
   s.dependency 'ExpoModulesCore'
   s.dependency 'NessieVoiceCall'
+  s.dependency 'NessieUI'
 end

@@ -18,10 +18,13 @@ const uuid = z.string().uuid()
  * authenticated the call stamps it, never the caller, and it is an allowlist
  * like `PERSON_MESSAGE_AUTHORSHIP`: only a route authenticated by a person's
  * own browser or app session writes `session`, and only a `session` event can
- * start or steer ticket work.
+ * start or steer ticket work. One writer is not a route: a person's message in
+ * the work's thread wakes it as `session`, once their board right is checked
+ * again, also when their own conversation passed it on and a connected app
+ * sent it there for them (docs/standards/ticket-work.md).
  *
- * - `token`: an API key or the MCP surface, which act for a member without
- *   that member being at a screen.
+ * - `token`: a ticket change by an API key or the MCP surface, which act for a
+ *   member without that member being at a screen.
  * - `agent`: a worker ticket tool, with the run it came from. Agents write
  *   only from inside a run, so the run is always known.
  * - `source`: an inbound board-source sync.

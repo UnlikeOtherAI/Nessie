@@ -430,9 +430,9 @@ service and assistant tool asks —
    outside a project may see" below.
 
 **A message belongs to its author.** Only the author deletes a message (a soft
-delete, `softDeleteMessage`); a fellow channel member, an organisation owner or
-admin, or a team role may not delete somebody else's message. The function takes
-no role, so no caller can hand one in.
+delete, `softDeleteMessage`); a fellow member, an owner or admin, or a team role
+may not. The function takes no role. One exception: the person of a one-person
+agent DM deletes a ticket work card there ([ticket work](ticket-work.md#started-work-acknowledgement)).
 
 **Read-only posting and mandatory announcements have a separate admin gate.**
 An organisation owner/admin or the exact UOA team's owner/admin may configure

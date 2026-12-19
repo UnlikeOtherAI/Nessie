@@ -1,4 +1,5 @@
-import { lockRunTriggerContributors } from '@nessie/db'
+import { lockLiveAgent } from './agent-source-transaction.js'
+import { IndependentRunAdmissionError, lockRunTriggerContributors } from '@nessie/db'
 import { agentTodoInventoryWhere, agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
@@ -383,12 +384,23 @@ export const materializeScheduledAgentTodosForRun = async (
   input: AgentTodoIdentity & {
     runId: string
     threadId: string
+    executorToken: string | null
     templateRefs: readonly { templateId: string; triggerId: string }[]
   },
 ): Promise<AgentTodoRecord[]> =>
   withTransaction(prisma, async (tx) => {
     await acquireAgentTodoRunLock(tx, input.runId)
+    if (!await lockLiveAgent(tx, input.agentId)) throw new IndependentRunAdmissionError()
     await lockRunTriggerContributors(tx, input.runId)
+    // The advisory lock may have outlived this executor. Hold the winning
+    // run through insertion and attachment so Stop or takeover cannot race it.
+    const [owner] = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM runs WHERE id = ${input.runId}::uuid AND agent_id = ${input.agentId}::uuid
+        AND thread_id = ${input.threadId}::uuid AND cancel_requested_at IS NULL
+        AND executor_token IS NOT DISTINCT FROM ${input.executorToken}::uuid
+        AND (status = 'running' OR (status = 'pending' AND ${input.executorToken === null}))
+      FOR NO KEY UPDATE`
+    if (!owner) throw new IndependentRunAdmissionError()
     await refuseIfRunAlreadyHasTodo(tx, input)
     const templateRefs = [...new Map(
       input.templateRefs.map((template) => [template.templateId, template]),

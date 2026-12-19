@@ -10,6 +10,7 @@ import {
   type AgentCardChoiceBlock,
   type PresentedAgentCardBlock,
 } from '@nessie/schemas/chat-cards'
+import { isChatId, record as object } from './conversation-model'
 
 export type CardPalette = Readonly<Record<string, string>>
 export type CardRecord = Record<string, unknown>
@@ -21,21 +22,27 @@ export type CardForm = {
 }
 export type CardAction = AgentCardPresenter['actions'][number]
 
-const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
-const isId = (value: unknown): value is string => typeof value === 'string' && uuid.test(value)
-
 /** The installed chat bridge opens this message in the selected team's existing presenter. */
 export function messageCardTarget(channelId: unknown, message: CardRecord): string | undefined {
   const ids = [channelId, message.threadId, message.rootMessageId ?? message.id, message.id]
-  return ids.every(isId) ? ids.join('/') : undefined
+  return ids.every(isChatId) ? ids.join('/') : undefined
 }
 
-export function messageCardPresentation(message: CardRecord) {
+function dmConversationRef(message: CardRecord, channelId?: unknown, agentId?: string) {
+  const pointer = object(object(message.metadata).conversationRef)
+  if (message.role !== 'assistant' || pointer.schemaVersion !== 1 || Object.keys(pointer).length !== 4
+    || !isChatId(agentId) || pointer.agentId !== agentId || !isChatId(channelId) || pointer.channelId !== channelId
+    || !isChatId(pointer.threadId) || pointer.threadId === message.threadId) return
+  return { threadId: pointer.threadId, agentId, channelId }
+}
+
+export function messageCardPresentation(message: CardRecord, channelId?: unknown, dmAgentId?: string) {
   if (message.restricted === true || message.deletedAt) return undefined
   const { id, threadId, role, metadata, chatSurface } = message
   if (typeof id !== 'string' || typeof threadId !== 'string') return undefined
   // The API projects custom cards for this viewer. The web presenter owns their data and actions.
-  const order = chatSurface === undefined ? ['IntegrationResults', 'AgentCard'] as const
+  const reference = dmConversationRef(message, channelId, dmAgentId)
+  const order = chatSurface === undefined ? ['IntegrationResults', 'AgentCard', 'Conversation'] as const
     : readChatComponents(chatSurface, id, threadId)
   const record = metadata && typeof metadata === 'object' && !Array.isArray(metadata)
     ? metadata as CardRecord : undefined
@@ -43,16 +50,19 @@ export function messageCardPresentation(message: CardRecord) {
   const cardId = order?.includes('AgentCard') && pointer.success ? pointer.data.cardId : undefined
   const results = order?.includes('IntegrationResults') ? readIntegrationUiCards(record) : []
   const components = order?.filter(name => name === 'AgentCard' ? Boolean(cardId)
-    : name === 'IntegrationResults' ? results.length > 0 : true)
+    : name === 'IntegrationResults' ? results.length > 0
+      : name === 'Conversation' ? Boolean(reference) || chatSurface !== undefined : true)
   const notice = record?.orchestrationNotice
   const needsBilling = role === 'assistant' && notice !== null && typeof notice === 'object'
     && 'kind' in notice && notice.kind === 'credits_exhausted'
   return {
     components,
+    reference,
     cardId,
     results,
     needsWeb: needsBilling || message.requiresConfirmation === true || message.restrictedSources === true
-      || Boolean(components?.some(name => name !== 'AgentCard' && name !== 'IntegrationResults')),
+      || Boolean(components?.some(name => name !== 'AgentCard' && name !== 'IntegrationResults'
+        && !(name === 'Conversation' && reference))),
   }
 }
 

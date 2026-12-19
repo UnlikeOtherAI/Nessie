@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
 import {
   useCreateAgentTrigger,
   useCreateWorkflowInstallationTrigger,
@@ -26,14 +25,12 @@ import {
 } from './trigger-config'
 import { DocumentTriggerFields } from './DocumentTriggerFields'
 import { useTriggerEditorDraft } from './useTriggerEditorDraft'
-import { groupDocumentRefusals } from './document-trigger-form'
-import { emailTriggerSetupErrorKeys, useEmailTriggerSave } from './useEmailTriggerSave'
+import { useEmailTriggerSave } from './useEmailTriggerSave'
 import { EventTriggerFields } from './EventTriggerFields'
-import { chosenInternalEvent, groupInternalEventRefusals, internalEventChannelRule } from './internal-event-form'
+import { chosenInternalEvent, internalEventChannelRule } from './internal-event-form'
 import { internalEventSubject } from './internal-event-presentation'
 import { IntervalTriggerFields } from './IntervalTriggerFields'
 import { TicketTriggerFields } from './TicketTriggerFields'
-import { groupTicketRefusals } from './ticket-trigger-form'
 import { groupTriggerRefusals, type TriggerFieldErrors } from './trigger-refusals'
 import { ScheduledTriggerFields } from './ScheduledTriggerFields'
 import { useTriggerTargetSelection } from './useTriggerTargetSelection'
@@ -42,6 +39,9 @@ import { TriggerMetaFields } from './TriggerMetaFields'
 import { WebhookTriggerFields } from './WebhookTriggerFields'
 import { isPrivateWebhookConversion, triggerVisibilityIsChosen } from './trigger-visibility'
 import { TriggerEditorFooter } from './TriggerEditorFooter'
+import { TriggerReportConversation } from './TriggerReportConversation'
+import { editorReportPlacement, triggerConversationChoice } from './trigger-report-conversation'
+import { triggerSaveRefusal } from './trigger-save-refusal'
 import { Dialog } from '../../shared/Dialog'
 import { agentDisplayName } from '../../../facades/agents/agent-display-name'
 
@@ -125,6 +125,10 @@ export const TriggerEditorDialog = ({
     [channels, eventChannel, form.triggerType, selectedAgent],
   )
   const targetChannel = channels.find((candidate) => candidate.id === form.targetChannelId)
+  const opened = defaultTarget?.targetKind === 'agent' ? defaultTarget : undefined
+  const placement = editorReportPlacement({ catalogueThreads: catalogueEvent?.threads ?? null, channels, form, isEmail,
+    mode, opened, personalAssistant: selectedAgent?.agentKind === 'personal_assistant' })
+  const conversation = triggerConversationChoice(placement, form.postHere === true)
 
   const selectedWorkflowInstallation = useMemo(
     () =>
@@ -180,32 +184,11 @@ export const TriggerEditorDialog = ({
   }
 
   const showRefusal = (error: unknown, current: TriggerFormState) => {
-    if (error instanceof ApiClientError && error.code === 'BOARD_RESEARCH_AUTHORITY_REFUSED') {
-      const detail = error.details && typeof error.details === 'object'
-        ? error.details as Record<string, unknown> : {}
-      const key = detail.reason === 'unavailable' ? 'ticket.research.authorityUnavailable'
-        : detail.reason === 'missing' ? 'ticket.research.authorityMissing' : 'ticket.research.authorityRefused'
-      setFieldErrors({ boardResearch: t(key) })
-      setFormError(t('errors.fixMarkedFields'))
-      return
-    }
-    if (error instanceof ApiClientError && error.code === 'TRIGGER_CONFIG_REFUSED') {
-      // Field by field, where the person has to change it.
-      const refused = isDocumentTrigger
-        ? groupDocumentRefusals(error.details)
-        : catalogueEvent
-          ? groupInternalEventRefusals(error.details, catalogueEvent.name)
-          : groupTicketRefusals(error.details)
-      setFieldErrors(refused.fields)
-      setFormError(refused.rest.length > 0 ? refused.rest.join(' ') : t('errors.fixMarkedFields'))
-      return
-    }
-    const emailErrorKey = isEmail && error instanceof ApiClientError && error.code
-      ? emailTriggerSetupErrorKeys[error.code] : undefined
-    if (isEmail && error instanceof ApiClientError && error.code === 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED') {
-      setJoinChannelId(current.targetChannelId || trigger?.targetChannelId || null)
-    }
-    setFormError(emailErrorKey ? t(emailErrorKey) : formErrorMessage(error, t('errors.saveFailed')))
+    const refusal = triggerSaveRefusal(error,
+      { catalogueEventName: catalogueEvent?.name ?? null, isDocumentTrigger, isEmail, t })
+    if (refusal.fieldErrors) setFieldErrors(refusal.fieldErrors)
+    if (refusal.joinRequired) setJoinChannelId(current.targetChannelId || trigger?.targetChannelId || null)
+    setFormError(refusal.formError)
   }
 
   // One committed change of a saved trigger: the whole trigger as it stands.
@@ -301,7 +284,7 @@ export const TriggerEditorDialog = ({
     if (isEmail) {
       await emailSave.submit(form, selectedAgent?.agentKind === 'personal_assistant',
         defaultTarget?.targetKind === 'agent' ? defaultTarget.targetChannelId : undefined,
-        defaultTarget?.targetKind === 'agent' ? defaultTarget.targetThreadId : undefined)
+        defaultTarget?.targetKind === 'agent' ? defaultTarget.targetThreadId : undefined, conversation)
       return
     }
     const result = payloadFor(form)
@@ -332,6 +315,7 @@ export const TriggerEditorDialog = ({
           ...(!ownChannel && defaultTarget?.targetKind === 'agent' && defaultTarget.targetThreadId
             && form.targetChannelId === defaultTarget.targetChannelId
             ? { targetThreadId: defaultTarget.targetThreadId } : {}),
+          ...(conversation ? { conversation } : {}),
         })
         onSaved(created)
         closeSaved()
@@ -486,6 +470,8 @@ export const TriggerEditorDialog = ({
               setForm={setForm}
             />
           ) : null}
+
+          <TriggerReportConversation form={form} placement={placement} setForm={setForm} />
 
           <TriggerEditorFooter form={form} setForm={setForm} error={formError} joinChannelId={joinChannelId}
             targetChannel={targetChannel}

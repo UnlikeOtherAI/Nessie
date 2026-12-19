@@ -425,6 +425,18 @@ Per-tool facts:
   target's run in the same transaction as the doorway message it writes back
   into the origin thread. It is deliberately allowed on unattended runs: a
   scheduled "every morning, ask the researcher to…" is the point.
+- `agent_conversation_move` calls `requestConversationMove`
+  (`packages/team-admin/src/agent-conversation-move-request.ts`), which is
+  the same service behind `POST /api/v1/agents/threads/:threadId/move-updates`.
+  It moves what reports into a conversation of an agent DM to a new conversation
+  or another one in that DM, and only on that person's own live turn
+  (`personsOwnChatTurn`, `worker/src/run/pa-tools/own-chat-turn.ts`, the rule the
+  ticket steer reads too): their own composer messages, or a connected app's
+  for them, also after a Restart they pressed. The run's note names the tool only
+  then, and only when something reports into the chat, so the cached tool prefix
+  does not change. The message and the arguments key the new conversation and the
+  card, so a restart writes nothing new
+  ([design](../plans/2026-12-17-agent-conversation-organisation.md), D3).
 - `agent_bind_channel` → `bindAgentToChannel`. Reproduces all four gates of
   `POST /api/v1/agents/:agentId/bindings`: channel membership
   (`getChannelIfMember`), the system-channel refusal (any non-null
@@ -623,13 +635,8 @@ the PA: they act on another agent.
 
 ### Arrival watches
 
-"Tell me when it arrives" is `watch_for`, with `list_watches` and `stop_watch`:
-a private event trigger in the person's own PA conversation that wakes when a
-matching email or Slack message arrives and ends itself once a wake tells the
-person; a wake that finds it is not the awaited message says nothing and keeps
-watching. Matching uses account, thread and sender without a model.
-`watch_for` is always loaded beside `schedule_task`, so the request finds it
-before a repeating check. Read [arrival watches](arrival-watches.md).
+"Tell me when it arrives" is `watch_for`, with `list_watches` and `stop_watch`: read
+[arrival watches](arrival-watches.md).
 
 ### Private mail arrival notifications
 

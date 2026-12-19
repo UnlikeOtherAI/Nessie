@@ -7,8 +7,11 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   category: 'scheduling',
   summary: 'Create or amend this agent\'s scheduled task.',
   label: 'Schedule Task',
-  description: 'Save future work here. Leave its searches and other actions for the scheduled time unless also asked to act now. '
-    + 'To amend, read the task by id, replace its instructions, preserve destination and authorizer. Omit unchanged schedule/name. Verify receipt.',
+  description: 'Create or edit a schedule. In a DM, repeating tasks get a separate conversation by default. '
+    + 'Use the conversation clock unless the person specifies another zone. '
+    + 'For a frequency alone, choose suitable days and times and tell the person. Leave searches and actions '
+    + 'for the scheduled time unless also asked to act now. To amend, read the task by id, replace instructions, '
+    + 'preserve destination and authorizer. Omit unchanged schedule/name. Verify receipt.',
   parameters: {
     type: 'object',
     properties: {
@@ -44,7 +47,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
           },
           timezone: {
             type: 'string',
-            description: 'IANA zone for cron. Default UTC; ask if local zone unknown.',
+            description: 'IANA zone for cron. Supply the zone from the conversation clock unless overridden.',
           },
         },
         required: ['kind'],
@@ -52,10 +55,16 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
       target: {
         type: 'string',
         description:
-          'Channel ID or project/channel slug. Default here; resolve names with channel_find.',
+          'Omit for this room. Only for another room, use its channel ID or project/channel slug from channel_find.',
       },
       name: {
         type: 'string',
+      },
+      conversation: {
+        type: 'string',
+        enum: ['own', 'here'],
+        description: 'In a DM, "own" gives repeating updates a separate chat with no prior history. '
+          + 'Use "here" only when asked to post here or for one-offs. With id, only when a one-off becomes repeating.',
       },
     },
     required: ['instructions'],
@@ -197,6 +206,7 @@ export const SCHEDULE_MESSAGE_TOOL_DEFINITION: BuiltinToolDefinition = {
     schedule: messageScheduleParameters,
     target: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['target'],
     name: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['name'],
+    conversation: { type: 'string', enum: ['own', 'here'], description: 'As for schedule_task.' },
   }, required: ['content', 'schedule'] },
 }
 

@@ -143,7 +143,9 @@ export const resolveInternalEventTrigger = async (
   if (input.nextRunAt) early.push({ path: 'nextRunAt', reason: 'an internal event runs when it happens' })
   const entry = entryOf(input.config, early)
   if (input.targetThreadId) {
-    early.push({ path: 'targetThreadId', reason: `an internal event opens one thread per ${entry.subjectNoun}; give none` })
+    early.push({ path: 'targetThreadId', reason: entry.threads === 'fixed'
+      ? 'this event reports in a conversation of its own; give none'
+      : `an internal event opens one thread per ${entry.subjectNoun}; give none` })
   }
   if (input.existing && input.existing.eventName !== entry.name) {
     early.push({ path: 'event', reason: 'the event of a trigger cannot change; create another trigger for another event' })

@@ -86,6 +86,28 @@ export const computeNextCronRunAt = (input: {
 export const isOneOffConfig = (config: unknown): boolean =>
   isJsonRecord(config) && config['mode'] === 'once'
 
+/** Every config key that says when a schedule runs: an amendment that changes its timing replaces all of them. */
+export const SCHEDULE_TIMING_KEYS = ['mode', 'at', 'cron', 'timezone', 'interval_minutes'] as const
+/** The ones only a one-off has. */
+const ONE_OFF_TIMING_KEYS = ['mode', 'at'] as const satisfies ReadonlyArray<(typeof SCHEDULE_TIMING_KEYS)[number]>
+
+/**
+ * A config patch merged over a schedule's: a patch that brings a recurring
+ * timing (`cron`, `interval_minutes`) and names no mode also drops a one-off's
+ * `mode` and `at`, which would otherwise keep it firing once
+ * (`buildNextScheduledRunAt`).
+ */
+export const mergeScheduleTiming = (
+  existing: Record<string, unknown>,
+  patch: Record<string, unknown>,
+): Record<string, unknown> => {
+  const merged = { ...existing, ...patch }
+  const recurring = patch['cron'] != null || patch['interval_minutes'] != null
+  if (!recurring || Object.hasOwn(patch, 'mode')) return merged
+  for (const key of ONE_OFF_TIMING_KEYS) if (!Object.hasOwn(patch, key)) delete merged[key]
+  return merged
+}
+
 /**
  * Optional end of a recurring schedule ("watch this until 9am tomorrow").
  *

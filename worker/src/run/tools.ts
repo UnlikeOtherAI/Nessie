@@ -25,7 +25,8 @@ import {
   runAppSearchTool,
   runCardPostTool,
   runAgentCommunicationsListTool, runAgentCommunicationReadTool,
-  runAgentConversationSendTool, runAgentConversationStartTool, runAgentConversationsListTool,
+  runAgentConversationMoveTool, runAgentConversationSendTool, runAgentConversationStartTool,
+  runAgentConversationsListTool,
   runAuthoredMessageSearchTool,
   runCallStartTool,
   runChannelArchiveTool,
@@ -347,6 +348,9 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runAgentCommunicationReadTool(context, args))
     case 'agent_conversation_send':
       return wrapTool(inputSummary, () => runAgentConversationSendTool(context, args))
+    // Where this person's updates report, moved on their own live turn (agent-conversation-move.ts).
+    case 'agent_conversation_move':
+      return wrapTool(inputSummary, () => runAgentConversationMoveTool(context, args))
     case 'agent_conversation_start':
       return wrapTool(inputSummary, () => runAgentConversationStartTool(context, args))
     case 'agent_conversations_list':

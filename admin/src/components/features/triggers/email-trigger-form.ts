@@ -59,3 +59,33 @@ export const emailLabelAddress = (label: string): string => {
   const separator = label.lastIndexOf(' · ')
   return separator < 0 ? label : label.slice(separator + 3)
 }
+
+/**
+ * An agent's email watch that replies by itself or drafts is a Clients role:
+ * Clients owns it and it posts nowhere. The Personal Assistant's watch, and an
+ * agent's in review mode, post into a conversation.
+ */
+export const isClientsEmailRole = (personalAssistant: boolean, replyBehavior: EmailTriggerFormState['replyBehavior']) =>
+  !personalAssistant && replyBehavior !== 'review'
+
+/**
+ * Where a new email watch's save names as its destination: the Personal
+ * Assistant's posts in the conversation it was set up from, an agent's in the
+ * room the form names, else that one. The room is resolved first, and the
+ * thread it was set up from goes with it exactly when the room is that
+ * thread's: "Post in this conversation instead" then names its conversation.
+ */
+export const emailTriggerDestination = (input: {
+  formChannelId: string | undefined
+  personalAssistant: boolean
+  pinnedChannelId: string | undefined
+  pinnedThreadId: string | undefined
+}): { targetChannelId: string | undefined; targetThreadId: string | undefined } => {
+  const targetChannelId = (input.personalAssistant
+    ? input.pinnedChannelId || input.formChannelId : input.formChannelId || input.pinnedChannelId) || undefined
+  return {
+    targetChannelId,
+    targetThreadId: input.pinnedThreadId && targetChannelId !== undefined && targetChannelId === input.pinnedChannelId
+      ? input.pinnedThreadId : undefined,
+  }
+}

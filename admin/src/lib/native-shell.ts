@@ -23,6 +23,8 @@ export type NativeShellInfo = {
   teamPicker?: 1
   channelsHome?: 1
   channelPanels?: 1
+  /** The conversation picker supports Tickets and the DM reader's Triggers. */
+  conversationSections?: 1
   menuColumns?: 1
   chatApiOrigin?: string
   chatPreview?: 2
@@ -140,6 +142,9 @@ const matchesNativeApi = (info: NativeShellInfo | null): boolean => {
 /** Only hand chat to a build admitted to the same API as the signed-in admin. */
 export const supportsNativeChat = (info = readNativeShellInfo()): boolean =>
   info?.chatPreview === 2 && matchesNativeApi(info)
+
+export const supportsConversationSections = (info = readNativeShellInfo()): boolean =>
+  info?.channelPanels === 1 && info.conversationSections === 1
 
 /** Standalone Compose screens use the scoped route grant, without an iOS navigation stack. */
 export function supportsAndroidPages(info = readNativeShellInfo()): boolean {

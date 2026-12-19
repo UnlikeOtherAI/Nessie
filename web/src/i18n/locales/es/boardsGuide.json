@@ -221,11 +221,11 @@
   "startedWork": {
     "title": "Cuando un agente empieza con tu ticket",
     "text": [
-      "Cuando asignas un ticket a un agente, o lo mueves a una columna que inicia el trabajo del agente, el agente te envía una tarjeta <strong>Trabajo iniciado</strong> en tu conversación con él."
+      "Cuando asignas un ticket a un agente, o lo mueves a una columna que inicia su trabajo, aparece una tarjeta <strong>Trabajo iniciado</strong> en la conversación de ese proyecto en <strong>En curso</strong>: en tus propias conversaciones con un agente compartido, o en las del propietario con un agente privado."
     ],
     "items": [
       "La tarjeta muestra el ticket, el estado del trabajo y <strong>Abrir el hilo de trabajo</strong>, donde el agente publica su progreso. Selecciona el ticket para abrirlo.",
-      "Pregúntale al agente sobre el trabajo en la misma conversación. Recuerda que envió la tarjeta.",
+      "Responde bajo la tarjeta para preguntar por el trabajo o para contestar al agente.",
       "Un agente privado solo informa a su propietario.",
       "El agente es responsable del ticket hasta que esté terminado. Mientras el trabajo está en curso, lo revisa al menos una vez por hora.",
       "Si el trabajo necesita un ordenador y no hay ninguno disponible para el agente, comenta en el ticket qué falta y vuelve a intentarlo en menos de una hora.",

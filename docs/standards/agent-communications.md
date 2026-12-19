@@ -158,6 +158,10 @@ saved authorizer cannot acquire somebody's personal access.
   different conversation with the same agent. An update does not start a run.
   `requestReply: true` explicitly queues the recipient to act; the tool reports
   that a reply was requested, never that the task completed.
+- `agent_conversation_move` moves where an agent DM's updates report: to a new
+  conversation, or to another one in the same DM. Only the DM's person can do
+  this, on their own live turn. Work already started finishes in the old
+  conversation. The new conversation opens with a card linking the old one.
 - `agent_conversation_start` opens a new conversation when existing work does
   not already have a suitable one. Configured specialists continue using
   `agent_specialist_delegate` when their result must automatically resume the

@@ -129,7 +129,7 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
     instanceId: instance.id, credentialRef: failedRef, triggerId: watched.id,
   }), false)
   const use = { instanceId: instance.id, credentialRef: failedRef, organizationId: organization.id,
-    current: { agentId: agent.id, threadId: thread.id, userId: user.id, originRunId: run.id } }
+    current: { agentId: agent.id, threadId: thread.id, userId: user.id, originRunId: run.id, triggerId: watched.id } }
   await Promise.all([offerAppConnectionRecovery(prisma, use), offerAppConnectionRecovery(prisma, use)])
   const requests = await prisma.agentAppConnectionRequest.findMany({ where: { organizationId: organization.id } })
   assert.equal(requests.length, 1)
@@ -222,3 +222,58 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
   assert.equal((await getAppConnectionRequestPresenter(prisma, actor(user.id), request.id))?.action, 'none')
   completed = true
 })
+
+databaseTest('one failure, one card: a routine run is answered where the routine reports, a person\'s turn where it ran',
+  async (t) => {
+    const prisma = new PrismaClient()
+    const organization = await prisma.organization.create({ data: { name: `recovery-place-${randomUUID()}` } })
+    const user = await prisma.user.create({ data: { email: `${randomUUID()}@recovery.test`, displayName: 'Requester' } })
+    t.after(async () => {
+      await prisma.agentAppConnectionRequest.deleteMany({ where: { organizationId: organization.id } })
+      await prisma.run.deleteMany({ where: { agent: { organizationId: organization.id } } })
+      await prisma.agentTrigger.deleteMany({ where: { agent: { organizationId: organization.id } } })
+      await prisma.message.deleteMany({ where: { thread: { channel: { organizationId: organization.id } } } })
+      await prisma.organization.delete({ where: { id: organization.id } })
+      await prisma.user.delete({ where: { id: user.id } })
+      await prisma.$disconnect()
+    })
+    const project = await prisma.project.create({ data: { name: 'Recovery place', organizationId: organization.id } })
+    const team = await prisma.team.create({ data: { name: 'Recovery place', projectId: project.id } })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+    await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'member' } })
+    const channel = await prisma.channel.create({ data: { label: 'Work', slug: randomUUID(),
+      organizationId: organization.id, projectId: project.id, teamId: team.id } })
+    await prisma.channelMember.create({ data: { channelId: channel.id, userId: user.id } })
+    const ranIn = await prisma.thread.create({ data: { channelId: channel.id } })
+    const reportsTo = await prisma.thread.create({ data: { channelId: channel.id } })
+    const agent = await prisma.agent.create({ data: { name: 'CTO', organizationId: organization.id, agentKind: 'shared' } })
+    await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
+    const catalog = await prisma.mcpCatalogEntry.create({ data: { name: `recovery-${randomUUID()}`, label: 'Linear fixture',
+      description: 'Issue tracking fixture', protocol: 'http', authMethod: 'bearer', authConfig: { method: 'bearer' },
+      defaultTransportConfig: { transport: 'http', url: 'https://example.com/mcp' }, createdBy: user.id,
+      organizationId: organization.id, status: 'published', visibility: 'public', moderationState: 'approved', trustLevel: 'verified' } })
+    const instance = await prisma.mcpServerInstance.create({ data: { catalogEntryId: catalog.id,
+      organizationId: organization.id, scopeType: 'channel', scopeId: channel.id, installedBy: user.id, lifecycleState: 'active' } })
+    const credentialRef = `secret_${randomUUID()}`
+    // A routine that reports into a conversation other than the thread its failing run was in.
+    const routine = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'interval', enabled: true,
+      status: 'active', targetChannelId: channel.id, targetThreadId: ranIn.id, reportThreadId: reportsTo.id,
+      config: { interval_minutes: 15, prompt: 'Review changed issues', launchOrigin: {
+        userId: user.id, organizationId: organization.id, teamId: team.id, projectId: project.id } } } })
+    const run = await prisma.run.create({ data: { agentId: agent.id, threadId: ranIn.id, triggerId: routine.id,
+      status: 'completed' } })
+    await recordTriggerMcpDependency(prisma, { instanceId: instance.id, credentialRef, triggerId: routine.id })
+    await recordMcpCredentialFailure(prisma, { instanceId: instance.id, credentialRef })
+    const failure = { instanceId: instance.id, credentialRef, organizationId: organization.id }
+    await offerAppConnectionRecovery(prisma, { ...failure,
+      current: { agentId: agent.id, threadId: ranIn.id, userId: user.id, originRunId: run.id, triggerId: routine.id } })
+    const cards = await prisma.agentAppConnectionRequest.findMany({ where: { organizationId: organization.id } })
+    assert.deepEqual(cards.map(card => card.threadId), [reportsTo.id],
+      'the routine\'s failure is answered once, in the conversation it reports to')
+    // A person's own turn has no routine to place it: answered where it ran.
+    const turn = await prisma.run.create({ data: { agentId: agent.id, threadId: ranIn.id, status: 'completed' } })
+    await offerAppConnectionRecovery(prisma, { ...failure,
+      current: { agentId: agent.id, threadId: ranIn.id, userId: user.id, originRunId: turn.id, triggerId: null } })
+    assert.deepEqual((await prisma.agentAppConnectionRequest.findMany({ where: { organizationId: organization.id },
+      orderBy: { createdAt: 'asc' } })).map(card => card.threadId).sort(), [ranIn.id, reportsTo.id].sort())
+  })

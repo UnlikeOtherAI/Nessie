@@ -48,6 +48,7 @@ export interface ThreadReplyPanelProps {
   mentionEntities: MentionEntity[]
   pendingMessages: PendingStreamMessage[]
   renderContent: (text: string) => ReactNode
+  postingNotice?: ReactNode
   thread: ReturnType<typeof useReplyThread>
   token: string | null
 }
@@ -67,6 +68,7 @@ export const ThreadReplyPanel = ({
   pendingMessages,
   renderContent,
   thread,
+  postingNotice,
   token,
 }: ThreadReplyPanelProps) => {
   const { t, i18n } = useTranslation('channels')
@@ -103,7 +105,7 @@ export const ThreadReplyPanel = ({
   const replyDrop = useFileDrop(
     attachments.addFiles,
     !root || Boolean(root.deletedAt) || root.requiresConfirmation === true
-      || activeChannel.viewerCanPost === false || isSendPending || hasUnresolvedAttempt,
+      || Boolean(postingNotice) || activeChannel.viewerCanPost === false || isSendPending || hasUnresolvedAttempt,
   )
   const messageActions = useChannelMessageActions(activeThreadId)
 
@@ -157,7 +159,7 @@ export const ThreadReplyPanel = ({
   })
   const rootDeleted = Boolean(root?.deletedAt)
   const replyCanPost = Boolean(root) && !rootDeleted && !root?.requiresConfirmation
-    && activeChannel.viewerCanPost !== false
+    && !postingNotice && activeChannel.viewerCanPost !== false
   const focusReplyComposer = useCallback(() => mentionRef.current?.focus(), [mentionRef])
   useArrivalComposerFocus(focusReplyComposer, replyCanPost)
   const roomAgents = useMemo(
@@ -251,7 +253,7 @@ export const ThreadReplyPanel = ({
                 optimisticMessages={composer.optimisticMessages}
                 pendingMessages={pendingMessages}
                 personalAssistantPresences={activeChannel.personalAssistantPresences}
-                readOnly={activeChannel.viewerCanPost === false}
+                readOnly={!replyCanPost}
                 renderContent={renderContent}
                 revealMessageId={messageJump.revealMessageId}
                 showLivenessHint={liveness.visible}
@@ -271,7 +273,7 @@ export const ThreadReplyPanel = ({
               <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
                 {t('overhaul.confirmAnnouncement')}
               </div>
-            ) : activeChannel.scope === 'clients' ? null : activeChannel.viewerCanPost === false ? (
+            ) : activeChannel.scope === 'clients' ? null : postingNotice ? postingNotice : activeChannel.viewerCanPost === false ? (
               <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
                 {activeChannel.adminOnlyPosting ? t('overhaul.adminsReplyOnly') : t('overhaul.joinToReply')}
               </div>

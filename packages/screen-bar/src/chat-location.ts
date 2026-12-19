@@ -1,10 +1,12 @@
 import { NATIVE_CONNECTED_MAIL_RE, nativeClientsSectionOf } from './clients'
 import { nativeDevQueryAllowed, devSectionForLayout } from './dev'
 
-const UUID = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
+const UUID = '[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}'
 export const NATIVE_UUID_RE = new RegExp(`^${UUID}$`, 'i')
 export const NATIVE_ROOM_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID}(?:/replies/${UUID})?)?/?$`, 'i')
 export const NATIVE_INFO_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID})?/info(?:/members(?:/add)?)?/?$`, 'i')
+export const NATIVE_ROOM_INFO_RE = new RegExp(`^/channels/${UUID}/info/?$`, 'i')
+export const HOSTED_THREAD_TAB_RE = new RegExp(`^/channels/${UUID}/threads/${UUID}/?\\?tab=(tickets|triggers)$`)
 const CHANNELS_INBOX_RE = /^\/channels\/inbox(?:\/(?:direct|shared|threads|unread|compose|projects\/[^/]+))?\/?$/i
 export const isNativeInboxPath = (path: string): boolean =>
   CHANNELS_INBOX_RE.test(path) || NATIVE_CONNECTED_MAIL_RE.test(path)
@@ -26,7 +28,9 @@ export function hasAllowedNativeQuery(path: string, search: string, besideList: 
   const room = !alerts && !info && NATIVE_ROOM_RE.test(path)
   const inbox = !alerts && !info && !room && isNativeInboxPath(path)
   const tabs = /^(?:conversations|messages|files|to-dos|triggers|automations|agents)$/
-  for (const [k, v] of new URLSearchParams(search)) {
+  const params = new URLSearchParams(search)
+  if ((info || room) && params.getAll('tab').length > 1) return false
+  for (const [k, v] of params) {
     if (k === 'agentCard') return false
     if (alerts) {
       if (!/^(?:unread|cursor|page|direction|limit)$/.test(k)) return false
@@ -49,7 +53,7 @@ export function hasAllowedNativeQuery(path: string, search: string, besideList: 
       if (k === 'research') {
         if (v !== 'new' && !NATIVE_UUID_RE.test(v)) return false
       } else if (k === 'tab') {
-        if (path.includes('/replies/') || !tabs.test(v)) return false
+        if (/\/replies\//i.test(path) || !tabs.test(v)) return false
       } else if ((k !== 'message' && k !== 'messageId') || !NATIVE_UUID_RE.test(v)) {
         return false
       }

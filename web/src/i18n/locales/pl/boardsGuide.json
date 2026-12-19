@@ -221,11 +221,11 @@
   "startedWork": {
     "title": "Gdy agent zaczyna pracę nad twoim zgłoszeniem",
     "text": [
-      "Gdy przypiszesz zgłoszenie agentowi albo przeniesiesz je do kolumny, która uruchamia pracę agenta, agent wyśle ci w waszej rozmowie kartę <strong>Rozpoczęta praca</strong>."
+      "Gdy przypiszesz zgłoszenie agentowi albo przeniesiesz je do kolumny, która uruchamia jego pracę, w rozmowie projektu w sekcji <strong>Bieżące</strong> pojawia się karta <strong>Rozpoczęta praca</strong>: w twoich własnych rozmowach ze współdzielonym agentem albo w rozmowie właściciela w przypadku agenta prywatnego."
     ],
     "items": [
       "Karta pokazuje zgłoszenie, status pracy i <strong>Otwórz wątek pracy</strong>, gdzie agent publikuje postępy. Zgłoszenie otworzysz, wybierając je.",
-      "Zapytaj agenta o pracę w tej samej rozmowie. Pamięta, że wysłał kartę.",
+      "Odpowiedz pod kartą, aby zapytać o pracę albo odpowiedzieć agentowi.",
       "Prywatny agent informuje tylko swojego właściciela.",
       "Agent jest właścicielem zgłoszenia, dopóki nie zostanie zakończone. Gdy praca trwa, sprawdza ją co najmniej raz na godzinę.",
       "Jeśli praca wymaga komputera, a żaden nie jest dla agenta dostępny, agent komentuje zgłoszenie, opisując, czego brakuje, i próbuje ponownie w ciągu godziny.",

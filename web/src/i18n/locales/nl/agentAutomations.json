@@ -4,9 +4,10 @@
     "title": "Waar je het vindt",
     "items": [
       "<strong>Vraag het in het gesprek.</strong> Vertel een agent wat hij moet doen en wanneer — „elke maandag om 8:00, vat de tickets van vorige week samen” — en hij slaat de planning zelf op.",
-      "Pagina van de agent → <strong>Triggers</strong>: alles wat deze agent wekt, met eenmalige planningen die al zijn uitgevoerd onder <strong>Klaar</strong>. <strong>Vraag … om een nieuwe planning</strong> opent je gesprek met de agent, die zelf een planning kan instellen; <strong>Zelf een trigger toevoegen</strong> opent het formulier voor elk type trigger.",
+      "Pagina van de agent → <strong>Triggers</strong>: wat deze agent wekt. Een eigenaar of beheerder van de organisatie ziet de teamtriggers ervan en zijn eigen privétriggers; ieder ander ziet de triggers die hij in zijn eigen gesprekken met de agent heeft ingesteld. Eenmalige planningen die al zijn uitgevoerd, staan onder <strong>Klaar</strong>. <strong>Vraag … om een nieuwe planning</strong> opent je gesprek met de agent, die zelf een planning kan instellen. Een eigenaar of beheerder van de organisatie krijgt ook <strong>Zelf een trigger toevoegen</strong>, dat het formulier opent voor elk type trigger.",
       "<strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Planningen en triggers</strong> — de triggers waartoe je toegang hebt, met filters op agent, project, type en status.",
-      "Je gesprek met je <strong>Personal Assistant</strong> → <strong>Triggers</strong>: de triggers die je voor je eigen assistent hebt ingesteld. Alleen jij ziet ze.",
+      "Een ander gesprek met je <strong>Personal Assistant</strong> dan het hoofdgesprek → <strong>Triggers</strong>: de triggers die je hebt ingesteld en die daar posten. Alleen jij ziet ze.",
+      "Wanneer het alleen jij en een agent zijn, open je een willekeurig gesprek, behalve het hoofdgesprek van de agent, en kies je <strong>Triggers</strong> om de triggers te zien die daar posten. Al het andere dat daar post, staat onder <strong>Plaatst hier ook</strong>.",
       "In een kanaal open je <strong>Details</strong> → <strong>Automatiseringen</strong> om te zien wat voor dat kanaal is ingesteld.",
       "De kolominstellingen van een projectbord, een documentmap en de e-mailinstellingen van een postbus bieden de triggers die daarbij horen: ticketwijziging, documentwijziging en e-mail ontvangen."
     ]
@@ -15,7 +16,7 @@
     "title": "Voordat je begint",
     "items": [
       "Een trigger op een gedeelde agent wordt ingesteld en gewijzigd door een eigenaar of beheerder van de organisatie. Iedereen kan een agent in een gesprek vragen iets voor hem in te plannen.",
-      "De agent moet al in het kanaal zitten waar een trigger naartoe post. Ticket- en documenttriggers posten in een openbaar projectkanaal, dus iedereen die het werk kan lezen, kan de thread van de agent erover lezen."
+      "De agent moet al in het kanaal zitten waar een trigger naartoe post. Het ticketwerk en de documentbeoordelingen van een gedeelde agent gebruiken een openbaar projectkanaal, dus iedereen die het werk kan lezen, kan de thread van de agent erover lezen. Het ticketwerk van een privéagent blijft in het gesprek van de eigenaar met die agent."
     ]
   },
   "types": {
@@ -25,7 +26,7 @@
       "<strong>Interval</strong> — elke zoveel minuten, vanaf een eerste run die je kiest, eventueel tot een tijdstip dat je instelt bij <strong>Stoppen na</strong>.",
       "<strong>Gebeurtenis</strong> — wanneer er iets gebeurt in Nessie, zoals een taak die van status verandert, een workflow die eindigt, een nieuwe reactie op de Facebook-pagina of het Instagram-account van het team, of ontvangers die een nieuwsbrief openen.",
       "<strong>Webhook</strong> — wanneer een andere dienst Nessie aanroept met de eigen sleutel van deze trigger. Kies niet-vertrouwde invoer om gegevens te sorteren zonder de agent te starten. Verdachte invoer wacht op controle. Als je de categorie en referentie opslaat in DeepCRM, kunnen je automatiseringen starten.",
-      "<strong>Ticketwijziging</strong> — wanneer iemand een ticket aan de agent toewijst of het in een kolom voor het starten van werk zet. Elk ticket krijgt zijn eigen werkthread, en de agent stuurt die persoon een kaartje <strong>Werk gestart</strong> in hun gesprek met hem.",
+      "<strong>Ticketwijziging</strong> — wanneer iemand een ticket aan de agent toewijst of het in een kolom voor het starten van werk zet. Elk ticket krijgt zijn eigen werkthread. Het kaartje <strong>Werk gestart</strong> en het nieuws erover komen in een gesprek per project: dat van de eigenaar bij een privéagent, of dat van degene die het werk startte bij een gedeelde agent.",
       "<strong>Documentwijziging</strong> — nadat iemand een projectdocument heeft opgeslagen dat de agent volgt. Hij bekijkt de wijziging in een thread.",
       "<strong>E-mail ontvangen</strong> — wanneer post in een postbus binnenkomt: <strong>E-mail beoordelen</strong>, <strong>Antwoord voorbereiden</strong> of <strong>Automatisch antwoorden</strong>.",
       "<strong>Handmatig</strong> — alleen wanneer iemand op <strong>Nu uitvoeren</strong> drukt."
@@ -47,12 +48,13 @@
   "schedule": {
     "title": "Zet een agent op een schema",
     "steps": [
-      "Open de pagina van de agent → <strong>Triggers</strong> → <strong>Zelf een trigger toevoegen</strong>. Wil je dat de agent het zelf instelt, zie <strong>Plannen vanuit een gesprek</strong> hieronder.",
+      "Een eigenaar of beheerder van de organisatie opent de pagina van de agent → <strong>Triggers</strong> → <strong>Zelf een trigger toevoegen</strong>. Iedereen kan het in plaats daarvan door de agent laten instellen: zie <strong>Plannen vanuit een gesprek</strong> hieronder.",
       "Geef de trigger een <strong>Naam van de trigger</strong>, zoals „Controle leveringen ’s ochtends”, en kies onder <strong>Type trigger</strong> de optie <strong>Planning</strong>.",
-      "Controleer de <strong>Agent</strong> en kies het <strong>Kanaal</strong> waarin hij post.",
+      "Controleer de naam van de agent bovenaan het formulier en kies het <strong>Kanaal</strong> waarin hij post.",
       "Kies onder <strong>Planningsmodus</strong> <strong>Eenmalig</strong> en een tijd onder <strong>Uitvoeren op</strong>, of <strong>Cron</strong> voor een herhalend schema.",
       "Kies voor een herhalend schema één optie onder <strong>Herhaling</strong> — <strong>Elk uur</strong>, <strong>Dagelijks 9:00</strong>, <strong>Werkdagen 9:00</strong>, <strong>Wekelijks ma 9:00</strong> of <strong>Maandelijks 1e 9:00</strong> — en controleer de <strong>Tijdzone</strong>. <strong>Geavanceerd</strong> neemt elke andere timing. De regel onder de keuzes zegt wanneer hij draait.",
       "Zet voor een controle die meestal niets vindt <strong>Stille runs samenvoegen tot één statusbericht</strong> aan: een run zonder nieuws bewerkt het laatste bericht in plaats van er een nieuw bericht aan toe te voegen.",
+      "Herhaalt het schema zich en koos je bij Kanaal de plek waar alleen jij en de agent zijn, dan krijgt het daar een eigen gesprek, en het formulier zegt <strong>De geplande updates komen in een eigen gesprek.</strong> Geopend vanaf het tabblad <strong>Triggers</strong> van een ander gesprek dan het hoofdgesprek van de agent, biedt het formulier ook <strong>In plaats daarvan in dit gesprek posten</strong>.",
       "Druk op <strong>Trigger aanmaken</strong>."
     ],
     "instructions": "Elke keer dat hij wordt gewekt, werkt de agent vanuit zijn eigen instructies. Zeg daarin wat een geplande run moet doen, of vraag het de agent in het gesprek; dan wordt de taak samen met het schema opgeslagen. Open je privéweekplanning en schakel de agendatelling in om te publiceren hoeveel afspraken in je persoonlijke agenda in de voorgaande 168 uur begonnen. Uitschakelen stopt toekomstige berichten. Eerdere aantallen blijven in het gekozen kanaal staan. Kies een beschermd kanaal. Als Nessie een wekelijkse telling helemaal mist en het volgende geplande tijdstip aanbreekt, slaat het de gemiste telling over. Nessie plaatst de telling van elke week maar één keer. Bij agenttaken die op vaste tijden terugkeren, slaat Nessie een volledig gemiste uitvoering over zodra de volgende tijd aanbreekt. Werk dat al in de wachtrij staat, kan nog worden uitgevoerd als de toegang geldig blijft. Als je de wekelijkse telling uitzet terwijl Nessie deze voorbereidt, slaat Nessie die telling over als de wijziging ingaat vóór publicatie. Zet de publicatie van het wekelijkse aantal agenda-afspraken hier aan of uit: Pagina van de agent → Triggers.",
@@ -74,7 +76,8 @@
     "title": "Plannen vanuit een gesprek",
     "items": [
       "Vraag elke agent iets later of herhaaldelijk te doen. Hij leest tijden in je tijdzone, ingesteld onder <strong>Jouw instellingen</strong> → <strong>Profiel</strong>.",
-      "Geef voor een herinnering of teamnotitie de exacte tekst, bestemming, tijd en tijdzone op. Vraag bijvoorbeeld om hier elke vrijdag om 15:00 Europe/London “Please send your updates” te plaatsen. Iedereen in een gedeeld kanaal krijgt hetzelfde bericht op hetzelfde moment.",
+      "Wanneer het alleen jij en een agent zijn, krijgt een schema dat zich herhaalt een eigen gesprek onder <strong>Doorlopend</strong>. Zeg „post het hier” om het te houden waar je erom vroeg. Een eenmalige herinnering komt terug in de chat waarin je erom vroeg.",
+      "Geef voor een herinnering of teamnotitie de exacte tekst, bestemming, tijd en tijdzone op. Vraag bijvoorbeeld om hier elke vrijdag om 15:00 Europe/London “Stuur jullie updates alsjeblieft” te plaatsen. Iedereen in een gedeeld kanaal krijgt hetzelfde bericht op hetzelfde moment.",
       "Vraag “wat heb je gepland?” om de opgeslagen tekst en de volgende bezorging te controleren. De planningen staan ook onder de triggers van de agent. Wil je de tekst van een exact bericht wijzigen, vraag de agent dan om het te annuleren en de vervanging op te slaan."
     ]
   },
@@ -83,12 +86,12 @@
     "steps": [
       "Vraag in je gesprek met je <strong>Personal Assistant</strong> om een melding wanneer er iets binnenkomt. Bijvoorbeeld: „Laat het me weten wanneer Montage antwoordt over de DDR5-samples, en vertaal het naar het Engels.”",
       "Zeg van wie het komt of welke thread het beantwoordt. Je assistent zoekt het adres, een heel domein zoals @montage-tech.cn, de e-mailthread of het Slack-kanaal uit. Heb je meer dan één account, dan vraagt hij welke hij moet volgen.",
-      "Je assistent bevestigt de volging en verwijst ernaar. Wanneer een passende e-mail of Slack-bericht binnenkomt, wordt hij wakker in hetzelfde gesprek, leest het bericht en doet wat je vroeg. Blijkt het bericht niet het bericht te zijn waar je op wachtte, dan zegt hij niets en blijft hij volgen."
+      "Je assistent bevestigt de volging en verwijst ernaar. Wanneer een passende e-mail of Slack-bericht binnenkomt, wordt hij wakker, leest het bericht en doet wat je vroeg. Blijkt het bericht niet het bericht te zijn waar je op wachtte, dan zegt hij niets en blijft hij volgen."
     ],
     "items": [
       "<strong>Wat hij kan volgen</strong> — de Gmail-, Outlook- en IMAP-accounts en de Slack die je hebt verbonden onder <strong>Gekoppelde accounts</strong>. Nessie-kamers en klantkanalen kunnen nog niet worden gevolgd.",
       "<strong>Andere berichten kosten niets</strong> — Nessie vergelijkt zelf het account, de thread en de afzender. Je assistent draait alleen wanneer een passend bericht binnenkomt.",
-      "<strong>Wanneer het stopt</strong> — nadat je assistent je over het bericht waar je op wachtte heeft verteld, tenzij je vraagt om over elk bericht te horen. Het stopt ook na 30 dagen, of na de tijd die je opgeeft, tot maximaal 90 dagen. Is er niets binnengekomen, dan meldt je assistent dat.",
+      "<strong>Wanneer het stopt</strong> — nadat je assistent je over het bericht waar je op wachtte heeft verteld, tenzij je vraagt om over elk bericht te horen. Het stopt ook na 30 dagen, of na de tijd die je opgeeft, tot maximaal 90 dagen. Is er niets binnengekomen, dan meldt je assistent dat. Een volging die je over elk bericht vertelt, krijgt een eigen gesprek onder <strong>Doorlopend</strong>.",
       "<strong>Volgt</strong>, <strong>Binnengekomen</strong>, <strong>Beëindigd</strong> — de status van een volging op de triggerpagina en op het tabblad <strong>Triggers</strong> van je assistent. Vraag je assistent waar hij op let, of zeg dat hij een volging moet stoppen.",
       "Als je assistent al de inbox van een account voor je leest, hoort hij over elke nieuwe e-mail daar, dus zet hij geen aparte volging op dat account."
     ]
@@ -141,8 +144,9 @@
     "title": "Goed om te weten",
     "items": [
       "Een geplande run meldt alleen uitzonderingen. Als er niets nieuws is, kan de agent eindigen zonder iets te posten.",
-      "Triggers op je Personal Assistant zijn alleen van jou en posten alleen in je eigen gesprek met die assistent.",
-      "Ingebouwde agents hebben zelf geen triggers; vraag je Personal Assistant of een van je eigen agents.",
+      "Triggers op je Personal Assistant zijn alleen van jou. Ze posten in je eigen gesprek met die assistent, tenzij je hem vraagt werk of een bericht in te plannen voor een kanaal waarvan je lid bent.",
+      "De pagina van een trigger linkt onder <strong>Bestemming</strong> naar het gesprek waarin hij post, tenzij dat het hoofdgesprek van de agent is of een gesprek dat je niet kunt openen. Staat dat gesprek onder <strong>Doorlopend</strong>, gebruik dan <strong>Updates naar een nieuw gesprek verplaatsen</strong> in het menu ervan; wil je één routine of een eenmalige herinnering verplaatsen, zeg het dan tegen de agent. Zie <conversations>werken met een agent</conversations>.",
+      "Behalve je Personal Assistant nemen ingebouwde agents geen triggers aan via het formulier. Je kunt een ingebouwde agent in een gesprek nog steeds vragen werk in te plannen: vraag bijvoorbeeld Dashboard Designer een dashboard volgens schema bij te werken. Gebruik voor een webhook, een gebeurtenis of een ander soort trigger je Personal Assistant of een van je eigen agents.",
       "Workflows en batchtaken staan naast triggers, onder <strong>Admin</strong> → <strong>Automatiseringen</strong>. Voer de workflow uit in de editor om de voorbeelduitvoer van de stappen voor het geselecteerde team te vernieuwen. Open een batchtaak in het team waarin je deze hebt gemaakt. De workflowcatalogus telt de installaties die je in het geselecteerde team kunt zien.",
       "Wanneer een workflow een geblokkeerde stap bereikt, wacht hij. Een beheerder kan de uitvoering openen en de stap deblokkeren of overslaan. Na het annuleren van de uitvoering starten wachtende stappen niet meer.",
       "Als een gebeurtenis een workflow start met een agentstap die een persoon moet starten, mislukt de uitvoering. Open de uitvoering om de reden te bekijken. Start handmatig een nieuwe uitvoering met je eigen rechten.",

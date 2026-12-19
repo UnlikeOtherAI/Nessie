@@ -158,7 +158,7 @@ export * from './search-query-embedding.js'
 
 export * from './agent-mail-source.js'
 export * from './agent-mail-conversations.js'
-export { stableJsonStringify, hashJsonValue } from './json-fingerprint.js'
+export { derivedUuid, stableJsonStringify, hashJsonValue } from './json-fingerprint.js'
 export * from './email-attachments.js'
 export * from './builtin-email-trigger-setup-tools.js'
 export * from './builtin-member-guidance-tools.js'

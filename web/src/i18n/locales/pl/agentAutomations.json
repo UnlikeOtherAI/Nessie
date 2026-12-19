@@ -4,9 +4,10 @@
     "title": "Gdzie to znaleźć",
     "items": [
       "<strong>Zapytaj w rozmowie.</strong> Powiedz agentowi, co ma robić i kiedy — „w każdy poniedziałek o 8:00 podsumuj zgłoszenia z zeszłego tygodnia” — a sam zapisze harmonogram.",
-      "Strona agenta → <strong>Wyzwalacze</strong>: wszystko, co budzi tego agenta; jednorazowe harmonogramy, które już się wykonały, są na liście pod <strong>Zakończone</strong>. <strong>Zapytaj … o nowy harmonogram</strong> otwiera rozmowę z agentem, który może sam ustawić harmonogram; <strong>Dodaj wyzwalacz samodzielnie</strong> otwiera formularz dla dowolnego rodzaju wyzwalacza.",
+      "Strona agenta → <strong>Wyzwalacze</strong>: co budzi tego agenta. Właściciel organizacji lub administrator widzi jego wyzwalacze zespołowe i własne wyzwalacze prywatne; każdy inny widzi wyzwalacze, które ustawił we własnych rozmowach z agentem. Jednorazowe harmonogramy, które już się wykonały, są na liście pod <strong>Zakończone</strong>. <strong>Zapytaj … o nowy harmonogram</strong> otwiera rozmowę z agentem, który może sam ustawić harmonogram. Właściciel organizacji lub administrator ma też <strong>Dodaj wyzwalacz samodzielnie</strong>, co otwiera formularz dla dowolnego rodzaju wyzwalacza.",
       "<strong>Administracja</strong> → <strong>Automatyzacje</strong> → <strong>Harmonogramy i wyzwalacze</strong> — wyzwalacze, do których masz dostęp, z filtrami według agenta, projektu, typu i statusu.",
-      "Rozmowa z twoim <strong>Osobistym asystentem</strong> → <strong>Wyzwalacze</strong>: wyzwalacze, które ustawiłeś dla swojego asystenta. Widzisz je tylko ty.",
+      "Rozmowa z twoim <strong>Osobistym asystentem</strong> inna niż jego główna rozmowa → <strong>Wyzwalacze</strong>: ustawione przez ciebie wyzwalacze, które tam piszą. Widzisz je tylko ty.",
+      "Gdy jesteście tylko ty i agent, otwórz dowolną rozmowę inną niż jego główna rozmowa i wybierz <strong>Wyzwalacze</strong>, aby zobaczyć wyzwalacze, które tam piszą. Wszystko inne, co tam pisze, jest w sekcji <strong>Tu także publikuje</strong>.",
       "Na kanale otwórz <strong>Szczegóły</strong> → <strong>Automatyzacje</strong>, aby zobaczyć, co jest skonfigurowane dla tego kanału.",
       "Ustawienia kolumn tablicy projektu, folder dokumentów i ustawienia e-mail skrzynki oferują wyzwalacze, które tam pasują: zmianę zgłoszenia, zmianę dokumentu i otrzymanie wiadomości."
     ]
@@ -15,7 +16,7 @@
     "title": "Zanim zaczniesz",
     "items": [
       "Wyzwalacz na wspólnym agencie ustawia i zmienia właściciel organizacji lub administrator. Każdy może poprosić agenta w rozmowie, by coś dla niego zaplanował.",
-      "Agent musi już być w kanale, do którego publikuje wyzwalacz. Wyzwalacze zgłoszeń i dokumentów publikują w publicznym kanale projektu, więc każdy, kto może czytać pracę, może czytać wątek agenta o niej."
+      "Agent musi już być w kanale, do którego publikuje wyzwalacz. Praca współdzielonego agenta nad zgłoszeniami i jego przeglądy dokumentów odbywają się w publicznym kanale projektu, więc każdy, kto może czytać pracę, może czytać wątek agenta o niej. Praca prywatnego agenta nad zgłoszeniami zostaje w rozmowie jego właściciela z nim."
     ]
   },
   "types": {
@@ -25,7 +26,7 @@
       "<strong>Interwał</strong> — co określoną liczbę minut, od pierwszego uruchomienia, które wybierzesz, opcjonalnie do czasu <strong>Zatrzymaj po</strong>.",
       "<strong>Zdarzenie</strong> — gdy w Nessie coś się wydarzy, na przykład zmieni się stan zadania, zakończy się przepływ pracy, pojawi się nowy komentarz na stronie Facebook lub koncie Instagram zespołu albo odbiorcy otworzą newsletter.",
       "<strong>Webhook</strong> — gdy inna usługa wywoła Nessie kluczem tego wyzwalacza. Wybierz niezaufane dane wejściowe, aby sortować bez uruchamiania agenta. Podejrzane dane czekają na sprawdzenie. Zapisanie kategorii i identyfikatora w DeepCRM może uruchomić Twoje automatyzacje.",
-      "<strong>Zmiana zgłoszenia</strong> — gdy osoba przypisze zgłoszenie agentowi albo przeniesie je do kolumny rozpoczęcia pracy. Każde zgłoszenie dostaje własny wątek pracy, a agent wysyła tej osobie w ich rozmowie kartę <strong>Rozpoczęta praca</strong>.",
+      "<strong>Zmiana zgłoszenia</strong> — gdy osoba przypisze zgłoszenie agentowi albo przeniesie je do kolumny rozpoczęcia pracy. Każde zgłoszenie dostaje własny wątek pracy. Jego karta <strong>Rozpoczęta praca</strong> i wiadomości trafiają do rozmowy projektu: właściciela w przypadku prywatnego agenta albo osoby, która rozpoczęła pracę, w przypadku współdzielonego agenta.",
       "<strong>Zmiana dokumentu</strong> — po zapisaniu przez osobę dokumentu projektu, który agent obserwuje. Agent sprawdza zmianę w wątku.",
       "<strong>Otrzymanie e-maila</strong> — gdy wiadomość przychodzi do skrzynki: <strong>Sprawdź e-mail</strong>, <strong>Przygotuj odpowiedź</strong> lub <strong>Odpowiedz automatycznie</strong>.",
       "<strong>Ręczny</strong> — tylko wtedy, gdy ktoś naciśnie <strong>Uruchom teraz</strong>."
@@ -47,12 +48,13 @@
   "schedule": {
     "title": "Ustaw agentowi harmonogram",
     "steps": [
-      "Otwórz stronę agenta → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong>. Aby agent ustawił go za ciebie, zobacz poniżej <strong>Planowanie z poziomu rozmowy</strong>.",
+      "Właściciel organizacji lub administrator otwiera stronę agenta → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong>. Każdy może zamiast tego zlecić to agentowi: zobacz poniżej <strong>Planowanie z poziomu rozmowy</strong>.",
       "Nadaj mu <strong>Nazwę wyzwalacza</strong>, na przykład „Poranna kontrola dostaw”, a w polu <strong>Typ wyzwalacza</strong> wybierz <strong>Harmonogram</strong>.",
-      "Sprawdź <strong>Agenta</strong> i wybierz <strong>Kanał</strong>, do którego publikuje.",
+      "Sprawdź nazwę agenta na górze formularza i wybierz <strong>Kanał</strong>, do którego publikuje.",
       "W polu <strong>Tryb harmonogramu</strong> wybierz <strong>Jednorazowo</strong> i godzinę w polu <strong>Uruchom o</strong>, albo <strong>Cron</strong> dla harmonogramu cyklicznego.",
       "Przy cyklicznym harmonogramie wybierz powtarzanie w polu <strong>Powtarza się</strong> — <strong>Co godzinę</strong>, <strong>Codziennie 9:00</strong>, <strong>Dni robocze 9:00</strong>, <strong>Co tydzień, pon. 9:00</strong> lub <strong>Co miesiąc, 1. dnia 9:00</strong> — i sprawdź <strong>Strefę czasową</strong>. <strong>Zaawansowane</strong> pozwala ustawić dowolny inny czas. Wiersz pod wyborami mówi, kiedy wyzwalacz się uruchomi.",
       "Przy sprawdzaniu, które zwykle niczego nie znajduje, włącz <strong>Zwijaj ciche uruchomienia do jednej wiadomości statusu</strong>: uruchomienie bez nowości zmienia ostatnią wiadomość zamiast dodawać nową.",
+      "Jeśli harmonogram się powtarza, a wybierzesz publikowanie tam, gdzie jesteście tylko ty i agent, harmonogram dostanie tam własną rozmowę, a formularz napisze <strong>Aktualizacje z harmonogramu pojawią się w osobnej rozmowie.</strong> Otwarty z karty <strong>Wyzwalacze</strong> rozmowy innej niż główna rozmowa agenta formularz oferuje też <strong>Publikuj zamiast tego w tej rozmowie</strong>.",
       "Naciśnij <strong>Utwórz wyzwalacz</strong>."
     ],
     "instructions": "Za każdym razem, gdy się obudzi, agent pracuje według własnych instrukcji. Zapisz w nich, co ma robić zaplanowane uruchomienie, albo poproś agenta w rozmowie — wtedy zadanie zapisze się razem z harmonogramem. Otwórz prywatny harmonogram tygodniowy i włącz zliczanie wydarzeń, aby publikować liczbę wydarzeń z kalendarza osobistego, które rozpoczęły się w ciągu poprzednich 168 godzin. Wyłączenie zatrzymuje kolejne publikacje. Wcześniejsze wyniki pozostają na wybranym kanale. Wybierz kanał chroniony. Jeśli Nessie całkowicie pominie tygodniowe zliczanie i nadejdzie kolejny zaplanowany termin, nie publikuje zaległego wyniku. Nessie publikuje wynik za każdy tydzień tylko raz. Gdy agent działa o stałych porach, Nessie pomija całkowicie przegapione uruchomienie, gdy nadejdzie termin kolejnego. Zadanie, które już jest w kolejce, może się wykonać, jeśli dostęp jest nadal dozwolony. Jeśli wyłączysz tygodniowe zliczanie, gdy Nessie je przygotowuje, wynik zostanie pominięty, jeśli zmiana zacznie obowiązywać przed publikacją. Publikowanie tygodniowej liczby wydarzeń w kalendarzu możesz włączyć lub wyłączyć tutaj: Strona agenta → Wyzwalacze.",
@@ -74,6 +76,7 @@
     "title": "Planowanie z poziomu rozmowy",
     "items": [
       "Poproś dowolnego agenta, by coś zrobił później lub cyklicznie. Odczytuje godziny w Twojej strefie czasowej ustawionej w sekcji <strong>Twoje ustawienia</strong> → <strong>Profil</strong>.",
+      "Gdy jesteście tylko ty i agent, powtarzający się harmonogram dostaje własną rozmowę, widoczną w sekcji <strong>Bieżące</strong>. Powiedz „publikuj to tutaj”, aby został tam, gdzie o niego prosisz. Jednorazowe przypomnienie wraca do czatu, w którym o nie prosisz.",
       "W przypadku przypomnienia lub notatki dla zespołu podaj dokładny tekst, miejsce docelowe, godzinę i strefę czasową. Na przykład poproś o opublikowanie tutaj co piątek o 15:00 czasu Europe/London wiadomości „Prześlijcie swoje aktualizacje”. Wszyscy w udostępnionym kanale zobaczą ten sam wpis o tej samej porze.",
       "Zapytaj „co masz zaplanowane?”, aby sprawdzić zapisany tekst i następne dostarczenie. Harmonogramy są też widoczne w sekcji wyzwalaczy agenta. Aby zmienić treść dokładnej wiadomości, poproś agenta o jej anulowanie i zapisanie zastępczej wersji."
     ]
@@ -83,12 +86,12 @@
     "steps": [
       "W rozmowie z <strong>Osobistym asystentem</strong> poproś go, by powiadomił cię, gdy coś nadejdzie. Na przykład: „Powiedz mi, kiedy Montage odpowie w sprawie próbek DDR5, i przetłumacz to na angielski.”",
       "Powiedz, od kogo to przyjdzie albo na który wątek odpowiada. Twój asystent ustali adres, całą domenę, na przykład @montage-tech.cn, wątek e-mailowy albo kanał Slack. Jeśli masz więcej niż jedno konto, zapyta, które ma obserwować.",
-      "Asystent potwierdzi obserwowanie i poda link do niego. Gdy przyjdzie pasujący e-mail lub wiadomość Slack, obudzi się w tej samej rozmowie, przeczyta wiadomość i zrobi to, o co prosiłeś. Jeśli okaże się, że to nie to, na co czekałeś, nic nie powie i będzie dalej obserwować."
+      "Asystent potwierdzi obserwowanie i poda link do niego. Gdy przyjdzie pasujący e-mail lub wiadomość Slack, obudzi się, przeczyta wiadomość i zrobi to, o co prosiłeś. Jeśli okaże się, że to nie to, na co czekałeś, nic nie powie i będzie dalej obserwować."
     ],
     "items": [
       "<strong>Co może obserwować</strong> — konta Gmail, Outlook i IMAP oraz Slacka, które połączyłeś w sekcji <strong>Połączone konta</strong>. Pokoi Nessie i kanałów klientów nie można jeszcze obserwować.",
       "<strong>Inne wiadomości nic nie kosztują</strong> — Nessie sam porównuje konto, wątek i nadawcę. Asystent uruchamia się tylko wtedy, gdy nadejdzie pasująca wiadomość.",
-      "<strong>Kiedy się kończy</strong> — gdy asystent poinformuje cię o wiadomości, na którą czekałeś, chyba że poprosisz, by informował o każdej. Kończy się też po 30 dniach albo o podanej przez ciebie porze, najdłużej po 90 dniach. Jeśli nic nie przyszło, asystent ci o tym powie.",
+      "<strong>Kiedy się kończy</strong> — gdy asystent poinformuje cię o wiadomości, na którą czekałeś, chyba że poprosisz, by informował o każdej. Kończy się też po 30 dniach albo o podanej przez ciebie porze, najdłużej po 90 dniach. Jeśli nic nie przyszło, asystent ci o tym powie. Obserwowanie, które informuje cię o każdej wiadomości, dostaje własną rozmowę, widoczną w sekcji <strong>Bieżące</strong>.",
       "<strong>Obserwowanie</strong>, <strong>Dotarło</strong>, <strong>Zakończone</strong> — stan obserwowania na stronie wyzwalacza i na karcie <strong>Wyzwalacze</strong> twojego asystenta. Zapytaj asystenta, czego pilnuje, albo poleć mu zatrzymać obserwowanie.",
       "Jeśli twój asystent już czyta dla ciebie skrzynkę konta, słyszy o każdym nowym e-mailu w niej, więc nie zakłada osobnego obserwowania tego konta."
     ]
@@ -141,8 +144,9 @@
     "title": "Warto wiedzieć",
     "items": [
       "Zaplanowane uruchomienie zgłasza tylko wyjątki. Gdy nic nowego nie ma, agent może zakończyć pracę bez publikacji.",
-      "Wyzwalacze w twoim Osobistym asystencie należą wyłącznie do ciebie i publikują tylko w twojej rozmowie z nim.",
-      "Wbudowani agenci nie mają własnych wyzwalaczy; poproś o nie swojego Osobistego asystenta albo jednego z twoich agentów.",
+      "Wyzwalacze w twoim Osobistym asystencie należą wyłącznie do ciebie. Publikują w twojej rozmowie z nim, chyba że poprosisz go o zaplanowanie pracy lub wiadomości na kanale, do którego należysz.",
+      "Strona wyzwalacza podaje w polu <strong>Cel</strong> rozmowę, do której pisze, chyba że jest to główna rozmowa agenta albo rozmowa, której nie możesz otworzyć. Jeśli ta rozmowa jest w sekcji <strong>Bieżące</strong>, użyj w jej menu <strong>Przenieś aktualizacje do nowej rozmowy</strong>; aby przenieść jedną rutynę albo jednorazowe przypomnienie, powiedz to agentowi. Zobacz <conversations>praca z agentem</conversations>.",
+      "Poza twoim Osobistym asystentem wbudowanym agentom nie dodasz wyzwalaczy przez formularz. Nadal możesz w rozmowie poprosić wbudowanego agenta o zaplanowanie pracy: na przykład poproś Dashboard Designer o aktualizowanie dashboardu według harmonogramu. Do webhooka, zdarzenia lub innego rodzaju wyzwalacza użyj swojego Osobistego asystenta albo jednego z własnych agentów.",
       "Przepływy pracy i zadania wsadowe znajdują się obok wyzwalaczy w <strong>Administracja</strong> → <strong>Automatyzacje</strong>. Uruchom przepływ pracy w edytorze, aby odświeżyć przykładowe wyniki kroków dla wybranego zespołu. Otwórz zadanie wsadowe w zespole, w którym zostało utworzone. Katalog przepływów pracy zlicza instalacje, które możesz zobaczyć w wybranym zespole.",
       "Gdy przepływ pracy dotrze do zablokowanego kroku, czeka. Administrator może otworzyć szczegóły uruchomienia i odblokować lub pominąć ten krok. Po anulowaniu uruchomienia oczekujące kroki już się nie rozpoczną.",
       "Jeśli zdarzenie uruchomi przepływ pracy z krokiem agenta, który musi uruchomić człowiek, wykonanie zakończy się niepowodzeniem. Otwórz szczegóły wykonania, aby poznać przyczynę. Uruchom nowy przebieg ręcznie z własnymi uprawnieniami.",

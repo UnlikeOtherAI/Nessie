@@ -872,6 +872,9 @@ importers:
       '@nessie/error-reporting':
         specifier: workspace:*
         version: link:../packages/error-reporting
+      '@nessie/mobile-ui':
+        specifier: workspace:*
+        version: link:../packages/mobile-ui
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../packages/schemas

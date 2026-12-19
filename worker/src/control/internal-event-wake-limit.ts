@@ -70,7 +70,8 @@ export const subjectWakeRetryDelay = async (tx: Prisma.TransactionClient, trigge
 
 export const subjectWakeAllowance = async (
   tx: Prisma.TransactionClient,
-  input: { entry: InternalEventDefinition; triggerId: string; agentId: string; subjectKey: string | null },
+  input: { entry: InternalEventDefinition; launchRevision: string; triggerId: string
+    agentId: string; subjectKey: string | null },
 ): Promise<SubjectWakeAllowance> => {
   const limits = input.entry.subjectWakeLimits
   if (!limits || input.subjectKey === null) return 'free'
@@ -78,7 +79,7 @@ export const subjectWakeAllowance = async (
   const counts = await subjectWakeCounts(tx, { triggerId: input.triggerId, subjectKey: input.subjectKey })
   if (counts.hour < limits.perHour && counts.day < limits.perDay) return 'free'
   const waiting = await findPendingInternalEventKickoff(tx, {
-    agentId: input.agentId,
+    agentId: input.agentId, launchRevision: input.launchRevision,
     triggerId: input.triggerId,
     subjectKey: input.subjectKey,
     purpose: input.entry.purpose,

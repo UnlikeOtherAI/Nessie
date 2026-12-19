@@ -84,7 +84,7 @@ enum ChatComposerLimits {
     let label: String
   }
 
-  let api: ChatAPI
+  var api: ChatAPI
   let draft: ChatComposerDraft
   let refresh: (ChatSendAttempt?) async throws -> Void
   var error: String?

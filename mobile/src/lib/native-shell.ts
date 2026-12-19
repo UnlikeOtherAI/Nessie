@@ -126,7 +126,7 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
       ? { androidPages: info.androidPages === 2 ? 2 : 1, chatApiOrigin: info.chatApiOrigin,
         ...(info.androidPages === 2 ? { menuColumns: 1, channelPanels: 1, conversationSections: 1 } : {}) } : {}),
     ...(info.nativeStack ? { nativeStack: 1 } : {}),
-    ...(info.chatPreview ? { chatPreview: 2, menuColumns: 1, channelPanels: 1 } : {}),
+    ...(info.chatPreview ? { chatPreview: 2, menuColumns: 1, channelPanels: 1, conversationSections: 1 } : {}),
     ...(info.chatPreview || clients ? { chatApiOrigin: info.chatApiOrigin } : {}),
     ...(clients ? { nativeClients: sections } : {}),
     ...(dev ? { nativeDev: devSections } : {}),

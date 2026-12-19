@@ -75,7 +75,7 @@ const record = (overrides: Partial<AgentConversationRecord> = {}): AgentConversa
   lastRunOutcome: null,
   startedByUserId: null,
   title: 'Pricing page copy',
-  titleIsDefault: false,
+  titleIsDefault: false, source: null,
   unreadCount: 0,
   ...overrides,
 } as AgentConversationRecord)
@@ -313,6 +313,29 @@ describe('the name a send gives a conversation', () => {
     assert.equal(updated?.titleIsDefault, false)
   })
 
+  it('stores a typed name over a title taken from the source', () => {
+    const cached = record({ title: 'Scheduled updates', titleIsDefault: false, titleFrom: 'sourceLabel',
+      source: { kind: 'schedule' } })
+    const updated = applyConversationTitle(cached, 'Scheduled updates')
+    assert.equal(updated?.titleFrom, undefined, 'the same words, now stored')
+    assert.equal(updated?.title, 'Scheduled updates')
+  })
+
+  it('translates a source label by its kind and draws a project name as sent', async () => {
+    const original = i18n.language
+    try {
+      await i18n.changeLanguage('cs')
+      const label = record({ title: 'Scheduled updates', titleIsDefault: false, titleFrom: 'sourceLabel',
+        source: { kind: 'schedule' } })
+      assert.equal(conversationDisplayTitle(label), 'Plánované zprávy', 'translated by source.kind, never the default')
+      const project = record({ title: 'Launch', titleIsDefault: false, titleFrom: 'projectName',
+        source: { kind: 'project' } })
+      assert.equal(conversationDisplayTitle(project), 'Launch')
+    } finally {
+      await i18n.changeLanguage(original)
+    }
+  })
+
   it('keeps an authored title identical to the default and translates only the generated one', async () => {
     const original = i18n.language
     try {
@@ -366,6 +389,26 @@ describe('the empty conversation the reader is standing in', () => {
     assert.equal(standing({ roomId: uuid('0098') }), null)
     assert.equal(standing({ record: { ...opened, isGeneral: true } }), null)
     assert.equal(standing({ record: { ...opened, ticket: { taskId: uuid('0097') } } as AgentConversationRecord }), null)
+  })
+
+  // Ongoing pages, so a conversation a source reports into may have spoken
+  // and still sit past the page loaded while the reader stands in it.
+  describe('when it is one a source reports into', () => {
+    const spoken = { ...opened, lastActivityAt: '2026-09-28T10:00:00.000Z', source: { kind: 'schedule' as const } }
+
+    it('stays on screen past the loaded page of Ongoing', () => {
+      assert.equal(standing({ admitBound: true, record: spoken }), spoken)
+    })
+
+    it('steps aside once its own page arrives', () => {
+      assert.equal(standing({ admitBound: true, listed: [record(), spoken], record: spoken }), null)
+    })
+
+    it('admits nothing else that has spoken, and nothing where bound records are not admitted', () => {
+      assert.equal(standing({ admitBound: true, record: { ...spoken, source: null } }), null)
+      assert.equal(standing({ record: spoken }), null)
+      assert.equal(standing({ admitBound: true, record: { ...spoken, isGeneral: true } }), null)
+    })
   })
 })
 

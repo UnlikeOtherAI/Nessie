@@ -203,7 +203,8 @@
     "todos": "Aufgaben",
     "triggers": "Auslöser",
     "automations": "Automatisierungen",
-    "sections": "Kanalbereiche"
+    "sections": "Kanalbereiche",
+    "tickets": "Tickets"
   },
   "decisions": {
     "title": "Agentenentscheidungen",
@@ -1142,7 +1143,27 @@
     },
     "genericAgent": "Agent",
     "systemName": "System",
-    "personalAssistantName": "Persönlicher Assistent"
+    "personalAssistantName": "Persönlicher Assistent",
+    "move": {
+      "headerAction": "Updates in eine neue Unterhaltung verschieben",
+      "headerTitle": "Geplante und andere automatische Updates, die hier ankommen, kommen stattdessen in einer neuen Unterhaltung an.",
+      "pending": "Updates werden verschoben…",
+      "failed": "Die Updates wurden nicht verschoben.",
+      "unconfirmed": "Wir konnten nicht feststellen, ob die Updates verschoben wurden.",
+      "retry": "Erneut versuchen",
+      "dismiss": "Schließen",
+      "nothingToMove": "In diese Unterhaltung berichtet gerade nichts.",
+      "skipWhenEmpty": "Dieser Zeitplan postet nur, wenn es in seiner Unterhaltung etwas Neues gibt, deshalb bleibt er hier.",
+      "notFound": "Diese Updates wurden bereits verschoben, oder diese Unterhaltung gibt es nicht mehr.",
+      "requestReused": "Dieser Versuch lässt sich nicht wiederholen. Wählen Sie erneut „Updates in eine neue Unterhaltung verschieben“, um neu zu beginnen.",
+      "destinationGone": "Die Unterhaltung, in die diese Updates verschoben wurden, wurde gelöscht. Verschieben Sie sie erneut, um eine neue zu beginnen.",
+      "destinationRefused": "In diese Unterhaltung lassen sich keine Updates verschieben. Verschieben Sie sie stattdessen in eine neue Unterhaltung.",
+      "sameConversation": "Diese Updates kommen bereits in dieser Unterhaltung an.",
+      "keptTitle": "Einige Updates wurden nicht verschoben.",
+      "keptSkipWhenEmpty": "Bleibt in der alten Unterhaltung. Es postet nur, wenn es dort etwas Neues gibt.",
+      "keptAlreadyThere": "Postet bereits hier.",
+      "keptBack": "Alte Unterhaltung öffnen"
+    }
   },
   "agentInfo": {
     "close": "Schließen",
@@ -1290,6 +1311,7 @@
     "adminsReplyOnly": "In diesem schreibgeschützten Kanal können nur Administratoren antworten.",
     "joinToReply": "Treten Sie diesem Kanal bei, um zu antworten.",
     "deleteAnnouncementConsequences": "Wenn Sie diese Ankündigung löschen, werden ausstehende Bestätigungen und Erinnerungen abgebrochen. Dies kann nicht rückgängig gemacht werden.",
+    "deleteTicketCardConsequences": "Wenn diese Karte gelöscht wird, kommen im Chat mit diesem Agenten keine Neuigkeiten mehr zu diesem Ticket; der Agent arbeitet weiter daran. Dies kann nicht rückgängig gemacht werden.",
     "cannotUndo": "Dies kann nicht rückgängig gemacht werden.",
     "adminAnnouncementNote": "Admin-Ankündigungen benachrichtigen alle im Geltungsbereich dieses Kanals. Diese Hinweise sind immer aktiviert.",
     "requiresConfirmation": "Bestätigung erforderlich",

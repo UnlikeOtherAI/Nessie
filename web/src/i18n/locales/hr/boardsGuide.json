@@ -221,11 +221,11 @@
   "startedWork": {
     "title": "Kad agent počne raditi na vašem zadatku",
     "text": [
-      "Kad zadatak dodijelite agentu ili ga premjestite u stupac koji pokreće rad agenta, agent vam u vašem razgovoru s njim šalje karticu <strong>Rad je započet</strong>."
+      "Kad zadatak dodijelite agentu ili ga premjestite u stupac koji pokreće njegov rad, kartica <strong>Rad je započet</strong> pojavljuje se u razgovoru projekta pod <strong>U tijeku</strong>: u vašim vlastitim razgovorima s dijeljenim agentom ili u vlasnikovu razgovoru kod privatnog agenta."
     ],
     "items": [
       "Kartica prikazuje zadatak, status rada i <strong>Otvori nit rada</strong>, gdje agent objavljuje svoj napredak. Zadatak otvarate tako da ga odaberete.",
-      "Pitajte agenta o radu u istom razgovoru. Sjeća se da je poslao karticu.",
+      "Odgovorite ispod kartice da biste pitali o radu ili odgovorili agentu.",
       "Privatni agent govori samo svom vlasniku.",
       "Agent posjeduje zadatak dok nije gotov. Dok je rad u tijeku, provjerava ga najmanje jednom na sat.",
       "Ako rad treba računalo, a nijedno nije dostupno agentu, agent na zadatku komentira što nedostaje i pokušava ponovno unutar sata.",

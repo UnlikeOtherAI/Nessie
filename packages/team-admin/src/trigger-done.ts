@@ -36,7 +36,7 @@ type DoneCandidate = {
  * One occurrence, not a recurrence. "No cron" is read at the JSON level (the
  * key absent or null) so the database can answer the same question.
  */
-const isOneOffSchedule = (trigger: Pick<DoneCandidate, 'config' | 'type'>): boolean =>
+export const isOneOffSchedule = (trigger: Pick<DoneCandidate, 'config' | 'type'>): boolean =>
   trigger.type === 'scheduled'
   && (isOneOffConfig(trigger.config) || !isJsonRecord(trigger.config) || trigger.config['cron'] == null)
 

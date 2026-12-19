@@ -3,6 +3,7 @@ import { isJsonRecord,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, EmailTriggerReplyScopeSchema } from '@nessie/schemas'
 import { resolveRunTriggerDelivery } from './run-trigger-lineage.js'
+import { isOccurrenceThread } from './agent-trigger-route.js'
 import { EmailTriggerReplyError, emailReplyScopeHash, requireEmailReplyOwner,
   resolveEmailReplyScope, withEmailReplyOwnerTransaction,
   type EmailReplyOwner } from './email-trigger-reply-authority.js'
@@ -29,12 +30,15 @@ export const prepareEmailTriggerReplyDispatch = async (
     throw new EmailTriggerReplyError()
   }
   const scope = EmailTriggerReplyScopeSchema.parse(consent.scope)
-  if (scope.agentId !== input.agentId || scope.targetThreadId !== input.threadId) throw new EmailTriggerReplyError()
+  if (scope.agentId !== input.agentId) throw new EmailTriggerReplyError()
   const delivery = await prisma.agentTriggerDelivery.findFirst({ where: {
     id: lineage.triggerDeliveryId, triggerId: lineage.triggerId,
     source: { in: ['mailbox.events', 'comms.sync'] }, createdAt: { gte: consent.approvedAt! },
   } })
   const payload = delivery?.payload
+  // The consent names the watch's target; the run is in the thread its occurrence was given (D1).
+  if (!delivery || !isOccurrenceThread({ trigger: { targetThreadId: scope.targetThreadId }, delivery,
+    run: { threadId: input.threadId } })) throw new EmailTriggerReplyError()
   if (!delivery || !isJsonRecord(payload) || payload['eventType'] !== 'comms.email.received'
     || payload['connectionId'] !== scope.account.id
     || payload['emailReplyScopeHash'] !== consent.scopeHash

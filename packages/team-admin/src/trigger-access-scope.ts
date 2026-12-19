@@ -74,6 +74,7 @@ export const agentTriggerHolderWhere = (
               targetThread: { is: { channel: channelInTeamWhere(holder.teamId, holder.viewerUserId ?? null) } } },
           ] },
         ] }] : []),
+        ...(holder.ownDirectRoom ? [holder.ownDirectRoom] : []),
       ] }
       : personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)],
 })

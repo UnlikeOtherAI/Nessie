@@ -108,19 +108,15 @@ The knowledge leg checks synthetic DOCX bytes without workspace builds; the API 
 Run `node scripts/run-tests.mjs ui test/knowledge-rich-text-image.test.ts` from `admin/` for the image round-trip check, then `pnpm --filter @nessie/admin test:e2e:docx-import` for desktop and phone evidence.
 `DOCX_IMPORT_EVIDENCE_DIR` selects an output directory outside the checkout. See [Word uploads](../standards/document-extraction.md#word-uploads-as-native-documents).
 
-Document-trigger configuration and live reader permissions use
-`turbo run test:document-triggers --filter=@nessie/team-admin` with a migrated
-`DATABASE_URL` exported; see [document triggers](../standards/document-triggers.md#tests-that-hold-these-rules). Private and team-wide triggers (who reads one, and whose access its run has) use `turbo run test:trigger-visibility` on team-admin, API, worker and admin with a migrated `DATABASE_URL`, and the local headless `pnpm --filter @nessie/admin test:e2e:trigger-visibility` for the editor and list; see [trigger visibility](../standards/trigger-visibility.md#tests-that-hold-these-rules).
+Document-trigger configuration and live reader permissions use `turbo run test:document-triggers --filter=@nessie/team-admin` with a migrated
+`DATABASE_URL` exported; see [document triggers](../standards/document-triggers.md#tests-that-hold-these-rules). Private and team-wide triggers (who reads one, and whose access its run has) use `turbo run test:trigger-visibility` on team-admin, API, worker and admin with a migrated `DATABASE_URL`, and the local headless `pnpm --filter @nessie/admin test:e2e:trigger-visibility` for the editor and list; see [trigger visibility](../standards/trigger-visibility.md#tests-that-hold-these-rules). Where an agent DM's standing sources report (report threads, occurrence threads, conversation bindings, moves) uses `pnpm --filter @nessie/team-admin test:agent-source-conversation` against a migrated `DATABASE_URL`; see [agent conversation organisation](../plans/2026-12-17-agent-conversation-organisation.md).
 
-Whole-file preparation, research, source access, indexing recovery and bulk document actions use
-`turbo run test:document-workflow` on worker, API, knowledge and admin with
+Whole-file preparation, research, source access, indexing recovery and bulk document actions use `turbo run test:document-workflow` on worker, API, knowledge and admin with
 `DATABASE_URL` exported. Run the headless admin `test:e2e:document-preview`
 journey locally for desktop and phone viewer states; see
 [document preview evidence](document-preview/README.md). Bulk selection, ZIP download, move/delete and `test:e2e:documents-bulk` follow [bulk document actions](documents-bulk-actions.md). Right-click menus, the Move to picker, one-or-two-question Delete and `test:e2e:documents-context-menu` follow [documents context menu](documents-context-menu.md).
 
-Find each changed component's gate here before verifying. Follow
-[the testing standard](../standards/testing.md): use Turbo, export `DATABASE_URL`,
-and run UI suites locally with headless Playwright, never in CI.
+Find each changed component's gate here before verifying. Follow [the testing standard](../standards/testing.md): use Turbo, export `DATABASE_URL`, and run UI suites locally with headless Playwright, never in CI.
 Scoped-settings policy authority: [focused checks](focused-gates/scoped-settings.md).
 Nessie Family (the team interface, the family shell and sections, the native app): [focused checks](focused-gates/family.md).
 

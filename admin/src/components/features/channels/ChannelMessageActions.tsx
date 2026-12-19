@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { Brain, Check, Copy, Link2, MessageSquareDot, Pencil, Reply, Smile, Trash2 } from 'lucide-react'
 import { notifyMutationError } from '../../../providers/ToastProvider'
 import { useFeedConversation } from './feed-conversation'
+import type { MessageDeleteConsequence } from './message-delete'
 import type { MenuMessage } from './useFeedMessageMenu'
 import type { MessageReaction } from '../../../lib/api-client'
 import { EmojiReactionButton } from '../../shared/EmojiReactionButton'
@@ -29,14 +30,15 @@ type ChannelMessageActionsProps = {
   content: string
   currentUserId: string
   messageId: string
-  requiresConfirmation?: boolean
+  /** What the delete confirmation names beyond "This cannot be undone". */
+  deleteConsequence?: MessageDeleteConsequence
   reactions: MessageReaction[]
   resolveReactorName: ResolveReactorName
   /** The thought process of the run that posted this message, reopened after it ended. */
   thoughtProcess?: MessageThoughtProcessAction
   touchActionsOpen?: boolean
   onAddReaction: (messageId: string, emoji: string) => void
-  onConfirmDelete: (messageId: string, requiresConfirmation?: boolean) => void
+  onConfirmDelete: (messageId: string, consequence?: MessageDeleteConsequence) => void
   onReply?: () => void
   onStartEdit: (messageId: string, content: string) => void
 }
@@ -57,7 +59,7 @@ export const ChannelMessageActions = ({
   content,
   currentUserId,
   messageId,
-  requiresConfirmation,
+  deleteConsequence,
   reactions,
   resolveReactorName,
   thoughtProcess,
@@ -202,7 +204,7 @@ export const ChannelMessageActions = ({
         {!readOnly && canDelete ? (
           <SharedActionButton
             aria-label={t('overhaul.deleteMessage')}
-            onClick={() => onConfirmDelete(messageId, requiresConfirmation)}
+            onClick={() => onConfirmDelete(messageId, deleteConsequence)}
             title={t('overhaul.deleteMessage')}
             type="button"
           >

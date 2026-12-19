@@ -358,3 +358,36 @@ for (const kind of ['basis', 'disclosure', 'receipt', 'investigation'] as const)
     await assertRefusal(research, next)
   })
 }
+
+runDatabaseTest('a pending return failure honors Stop while it waits for admission', async t => {
+  const { commitRunFailure } = await import('../../src/run/execute/failure-commit.js')
+  const { deps, context, payload, prisma, runId } = await pending(t)
+  await prisma.run.update({ where: { id: runId }, data: { cancelRequestedAt: new Date() } })
+  assert.equal(await commitRunFailure(deps, payload, context), false)
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: runId } })).status, 'cancelled')
+  assert.equal((await prisma.task.findFirstOrThrow({ where: { runId } })).status, 'cancelled')
+})
+
+runDatabaseTest('a late preclaim failure cannot take over a silent successor returning research', async t => {
+  const { commitRunFailure } = await import('../../src/run/execute/failure-commit.js')
+  const { deps, context, payload, prisma, runId, replies } = await pending(t)
+  const token = randomUUID()
+  const observed = randomUUID()
+  await prisma.run.update({ where: { id: runId }, data: {
+    status: 'running', executorToken: token, executorHeartbeatAt: new Date(Date.now() - 600_000),
+  } })
+  for (const pickup of [{}, { recoverFromToken: observed }]) {
+    await assert.rejects(commitRunFailure(deps, payload, { ...context, ...pickup }), { name: 'RunFencedError' })
+    const { withRunExecutorFence, rememberRunPickup } = await import('../../src/run/execute/lifecycle.js')
+    const { recoverReturnError } = await import('../../src/run/delegation/return-recovery.js')
+    await withRunExecutorFence(runId, async () => {
+      rememberRunPickup(runId, pickup)
+      await assert.rejects(recoverReturnError(prisma, runId, { attempt: 3, maxAttempts: 3 },
+        new Error('late admission failure')), { name: 'RunFencedError' })
+    })
+    const current = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+    assert.equal(current.status, 'running')
+    assert.equal(current.executorToken, token)
+    assert.deepEqual(await replies(), [])
+  }
+})

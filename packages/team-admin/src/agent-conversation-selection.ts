@@ -1,9 +1,13 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   buildPage, decodeKeysetCursor, resolvePageLimit,
-  type PaginationMeta, type UoaSessionIdentity, type AuthorizedActionContext,
+  type AgentConversationListFilter, type PaginationMeta, type UoaSessionIdentity, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { buildConversationSearchWhere, normalizeConversationSearch } from './agent-conversation-search.js'
+import {
+  boundProjectSearchWhere, conversationListFilterWhere, resolveViewerIsOrganizationAdmin,
+} from './agent-conversation-filters.js'
+import { afterUpdatedWhere, readAdmittedInBatches } from './feed-visible-message.js'
 import {
   buildAgentConversationArms, buildViewerThreadWhere, AGENT_CONVERSATION_CANDIDATE_LIMIT,
 } from './agent-conversation-access.js'
@@ -40,6 +44,13 @@ export type AgentConversationListInput = {
     publicSearchOnly?: boolean | undefined
     /** The selected team: rooms of another team are not listed. */
     teamId: string
+    /**
+     * What the list narrows to (`AgentConversationListFilter`): Ongoing or
+     * chats, or one kind of workspace. Absent, workspace threads are left out.
+     */
+    filter?: AgentConversationListFilter | undefined
+    /** Owner or admin, when the caller knows; otherwise read from the entitlement. */
+    isOrganizationAdmin?: boolean | undefined
     /** The caller's live UOA assertion, when the request carried one. */
     uoaIdentity?: UoaSessionIdentity | undefined
     userId: string
@@ -47,6 +58,8 @@ export type AgentConversationListInput = {
 
 export type AgentConversationSelection = {
   rows: ConversationThreadRow[]
+  /** The reader the page was chosen for, as the record's project names need it. */
+  isOrganizationAdmin: boolean
   lastActivityByThread: Map<string, string>
   liveEntitlements: LiveEntitlements
   meta: PaginationMeta
@@ -102,10 +115,23 @@ export const selectAgentConversationPage = async (
   // The room and the search each narrow the list, never widen it: every
   // clause is ANDed beside the list rule rather than spread into it, which
   // carries an OR of its own.
+  const isOrganizationAdmin = await resolveViewerIsOrganizationAdmin(prisma, { ...input, liveEntitlements })
+  const projectViewer = {
+    isOrganizationAdmin, organizationId: input.organizationId, teamId: input.teamId, userId: input.userId,
+  }
   const search = normalizeConversationSearch(input.search)
+  // A project conversation is found by its project's name only when the list
+  // would show that name: the reader's own membership, as the source loader
+  // reads it, never the organisation-admin shortcut.
+  const projectSearch = search && !input.publicSearchOnly
+    ? await boundProjectSearchWhere(prisma, { search, viewer: { ...projectViewer, isOrganizationAdmin: false } })
+    : null
   const narrowing: Prisma.ThreadWhereInput[] = [
     ...(input.channelId ? [{ channelId: input.channelId }] : []),
-    ...(search ? [buildConversationSearchWhere(search)] : []),
+    ...await conversationListFilterWhere(prisma, {
+      agentId: input.agentId, filter: input.filter ?? {}, viewer: projectViewer,
+    }),
+    ...(search ? [buildConversationSearchWhere(search, projectSearch ? [projectSearch] : [])] : []),
     ...(search && input.publicSearchOnly ? [{ channel: {
       systemChannelType: null, type: 'standard' as const, visibility: 'public' as const,
     } }] : []),
@@ -116,36 +142,45 @@ export const selectAgentConversationPage = async (
   // its own — the agent arm on `threads_agent_updated_idx` — and the union's
   // newest candidates are the newest of each arm's newest.
   const viewerWhere = buildViewerThreadWhere(input.userId, input.organizationId, input.teamId)
-  const participationArms = buildAgentConversationArms(input)
-  const arms = await Promise.all(participationArms.map((arm) => prisma.thread.findMany({
-    where: { AND: [viewerWhere, arm, ...narrowing] },
-    orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-    take: AGENT_CONVERSATION_CANDIDATE_LIMIT,
-    select: { id: true, agentId: true, createdAt: true, updatedAt: true },
-  })))
+
+  // A conversation is a candidate once something visible has been said in it
+  // (the feed-visible rule, asked on its partial index by
+  // `readAdmittedInBatches`), decided here, before the candidate limit, so
+  // threads nobody has spoken in — a bound conversation whose source has not
+  // reported yet, a silent check's hidden kickoff, an empty "New conversation"
+  // — can neither crowd the window nor be listed. The person standing in an
+  // empty one of their own is shown it by their own screen
+  // (`AgentConversationList`), as before. The list across every room keeps a
+  // General row regardless, because there it stands for a room the agent
+  // works in; a room's own list names its General thread by the same rule as
+  // any other.
+  const keepsSilentGeneral = !input.channelId && !input.filter?.work
+  type Candidate = { id: string; agentId: string | null; createdAt: Date; updatedAt: Date }
+  const arms = await Promise.all(buildAgentConversationArms(input).map((arm) =>
+    readAdmittedInBatches<Candidate>(prisma, {
+      read: (after, take) => prisma.thread.findMany({
+        where: { AND: [viewerWhere, arm, ...narrowing, afterUpdatedWhere(after)] },
+        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+        take,
+        select: { id: true, agentId: true, createdAt: true, updatedAt: true },
+      }),
+      admit: (row, spoken) => spoken || (keepsSilentGeneral && row.agentId === null),
+      take: AGENT_CONVERSATION_CANDIDATE_LIMIT,
+    })))
   const found = newestCandidates(arms.flat())
 
   const lastActivityByThread = await loadLastMessageAtByThread(
     prisma,
     found.map((row) => row.id),
   )
-  // A conversation is listed once something has been said in it. "New
-  // conversation" opens an empty thread, and one nobody said anything in is a
-  // row that reaches nothing: the person standing in it is shown it by their
-  // own screen (`AgentConversationList`), and the start door hands the same
-  // thread back to them next time (`startAgentConversation` → `reused`), so
-  // leaving it is what makes it go. The same fact — any message at all — is
-  // what the start door calls empty (`messages: { none: {} }`).
-  //
-  // A room's own list names the room's General thread by the same rule: it is
-  // listed so an agent DM's older messages stay reachable, and an empty one
-  // would only be the room's name posing as a conversation. The list across
-  // every room keeps a General row regardless, because there it stands for a
-  // room the agent works in.
+  // Activity is the newest visible message (`loadLastMessageAtByThread`), the
+  // same rule the arms admitted by, so a silent sweep never lifts a row; the
+  // filter below only drops a row whose visible messages were deleted between
+  // the two reads.
   // A conversation with another agent is listed only when that agent is
   // visible to this person: asked once per distinct agent, not once per row.
   const candidates = (await filterVisibleConversationAgents(prisma, viewer, found))
-    .filter((row) => lastActivityByThread.has(row.id) || (row.agentId === null && !input.channelId))
+    .filter((row) => lastActivityByThread.has(row.id) || (keepsSilentGeneral && row.agentId === null))
 
   // A silent General row — the only row here with no activity — sorts by its
   // own creation. The record still reports `lastActivityAt: null`.
@@ -181,13 +216,14 @@ export const selectAgentConversationPage = async (
   // repeat the complete resource predicate in case the room changed meanwhile.
   const pageRows = await prisma.thread.findMany({
     where: { id: { in: page.data.map((row) => row.id) },
-      AND: [viewerWhere, { OR: participationArms }, ...narrowing] },
+      AND: [viewerWhere, { OR: buildAgentConversationArms(input) }, ...narrowing] },
     select: conversationThreadSelect,
   })
   if (!(await isAgentVisibleForConversations(prisma, viewer))) return null
   const visibleRows = await filterVisibleConversationAgents(prisma, viewer, pageRows)
   const rowsById = new Map(visibleRows.map((row) => [row.id, row]))
   return {
+    isOrganizationAdmin,
     rows: page.data.flatMap((row) => {
       const original = rowsById.get(row.id)
       return original ? [original] : []

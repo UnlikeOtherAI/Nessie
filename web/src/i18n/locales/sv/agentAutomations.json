@@ -4,9 +4,10 @@
     "title": "Så hittar du det",
     "items": [
       "<strong>Fråga i konversationen.</strong> Berätta för en agent vad den ska göra och när, till exempel ”varje måndag kl. 8.00, sammanfatta förra veckans ärenden”, så sparar den schemat själv.",
-      "Agentens sida → <strong>Utlösare</strong>: allt som väcker den här agenten, med engångsscheman som redan körts under <strong>Klara</strong>. <strong>Fråga … om ett nytt schema</strong> öppnar din konversation med agenten, som kan ställa in ett schema själv; <strong>Lägg till en utlösare själv</strong> öppnar formuläret för alla slags utlösare.",
+      "Agentens sida → <strong>Utlösare</strong>: vad som väcker den här agenten. En ägare eller administratör i organisationen ser dess teamutlösare och sina egna privata; alla andra ser de utlösare de har lagt in i sina egna konversationer med agenten. Engångsscheman som redan körts listas under <strong>Klara</strong>. <strong>Fråga … om ett nytt schema</strong> öppnar din konversation med agenten, som kan ställa in ett schema själv. En ägare eller administratör i organisationen får också <strong>Lägg till en utlösare själv</strong>, som öppnar formuläret för alla slags utlösare.",
       "<strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Scheman och utlösare</strong> — utlösare som du har åtkomst till, med filter för agent, projekt, typ och status.",
-      "Din konversation med <strong>Din personliga assistent</strong> → <strong>Utlösare</strong>: de utlösare du har satt upp för din egen assistent. Bara du ser dem.",
+      "En annan konversation med <strong>Din personliga assistent</strong> än huvudkonversationen → <strong>Utlösare</strong>: de utlösare du har satt upp som postar där. Bara du ser dem.",
+      "När det bara är du och en agent kan du öppna vilken konversation som helst utom huvudkonversationen och välja <strong>Utlösare</strong> för att se utlösarna som postar där. Allt annat som postar där listas under <strong>Postar även här</strong>.",
       "I en kanal öppnar du <strong>Detaljer</strong> → <strong>Automatiseringar</strong> för att se vad som har ställts in för kanalen.",
       "En projekttavlas kolumninställningar, en dokumentmapp och en postlådas e-postinställningar erbjuder de utlösare som hör dit: ärendeändring, dokumentändring och e-post mottagen."
     ]
@@ -15,7 +16,7 @@
     "title": "Innan du börjar",
     "items": [
       "En utlösare för en delad agent sätts upp och ändras av en ägare eller administratör i organisationen. Vem som helst kan be en agent i konversationen att schemalägga något åt dem.",
-      "Agenten måste redan finnas i den kanal som utlösaren postar till. Utlösare för ärenden och dokument postar i en offentlig projektkanal, så alla som kan läsa arbetet kan läsa agentens tråd om det."
+      "Agenten måste redan finnas i den kanal som utlösaren postar till. En delad agents arbete med ärenden och dess granskningar av dokument sker i en offentlig projektkanal, så alla som kan läsa arbetet kan läsa agentens tråd om det. En privat agents arbete med ärenden stannar i ägarens konversation med den."
     ]
   },
   "types": {
@@ -25,7 +26,7 @@
       "<strong>Intervall</strong> — var så många minuter, från en första körning du väljer, eventuellt till en tidpunkt för <strong>Stoppa efter</strong>.",
       "<strong>Händelse</strong> — när något händer i Nessie, till exempel att en uppgift ändrar status, att ett arbetsflöde blir klart, en ny kommentar på teamets Facebook-sida eller Instagram-konto, eller att mottagare öppnar ett nyhetsbrev.",
       "<strong>Webhook</strong> — när en annan tjänst anropar Nessie med utlösarens egen nyckel. Välj ej betrodd indata för att sortera utan att starta agenten. Misstänkta indata väntar på granskning. Om du sparar kategorin och referensen i DeepCRM kan dina automatiseringar starta.",
-      "<strong>Ärendeändring</strong> — när en person tilldelar ett ärende till agenten eller flyttar det till en kolumn som startar arbetet. Varje ärende får sin egen arbetstråd, och agenten skickar personen ett kort <strong>Arbete påbörjat</strong> i deras samtal med agenten.",
+      "<strong>Ärendeändring</strong> — när en person tilldelar ett ärende till agenten eller flyttar det till en kolumn som startar arbetet. Varje ärende får sin egen arbetstråd. Kortet <strong>Arbete påbörjat</strong> och nyheterna om ärendet kommer i en konversation per projekt: ägarens för en privat agent, eller den som startade arbetet för en delad agent.",
       "<strong>Dokumentändring</strong> — efter att en person sparat ett projektdokument som agenten bevakar. Den granskar ändringen i en tråd.",
       "<strong>E-post mottagen</strong> — när post kommer in i en postlåda: <strong>Granska e-post</strong>, <strong>Förbered ett svar</strong> eller <strong>Svara automatiskt</strong>.",
       "<strong>Manuell</strong> — bara när någon trycker på <strong>Kör nu</strong>."
@@ -47,12 +48,13 @@
   "schedule": {
     "title": "Lägg en agent på ett schema",
     "steps": [
-      "Öppna agentens sida → <strong>Utlösare</strong> → <strong>Lägg till en utlösare själv</strong>. För att agenten ska ställa in den i stället, se <strong>Schemalägg från en konversation</strong> nedan.",
+      "En ägare eller administratör i organisationen öppnar agentens sida → <strong>Utlösare</strong> → <strong>Lägg till en utlösare själv</strong>. Vem som helst kan i stället låta agenten ställa in den: se <strong>Schemalägg från en konversation</strong> nedan.",
       "Ge den ett <strong>Utlösarnamn</strong>, till exempel ”Kontroll av morgonleveranser”, och välj <strong>Utlösartyp</strong> <strong>Schema</strong>.",
-      "Kontrollera <strong>Agent</strong> och välj <strong>Kanal</strong> som den postar i.",
+      "Kontrollera agentens namn högst upp i formuläret och välj <strong>Kanal</strong> som den postar i.",
       "Under <strong>Schematyp</strong> väljer du <strong>Engångskörning</strong> och en tid under <strong>Kör vid</strong>, eller <strong>Cron</strong> för ett återkommande schema.",
       "För ett återkommande schema väljer du något under <strong>Upprepas</strong> — <strong>Varje timme</strong>, <strong>Dagligen 9:00</strong>, <strong>Vardagar 9:00</strong>, <strong>Varje vecka mån 9:00</strong> eller <strong>Varje månad 1:a 9:00</strong> — och kontrollerar <strong>Tidszon</strong>. <strong>Avancerat</strong> tar emot alla andra tider. Raden under valen visar när det körs.",
       "För en kontroll som oftast inte hittar något slår du på <strong>Samla tysta körningar i ett statusmeddelande</strong>: en körning utan nytt uppdaterar sitt senaste meddelande i stället för att lägga till ett nytt.",
+      "Om schemat upprepas och du valde att posta där det bara är du och agenten, får schemat en egen konversation där, och formuläret säger <strong>Schemats uppdateringar visas i en egen konversation.</strong> Öppnat från fliken <strong>Utlösare</strong> i en annan konversation än agentens huvudkonversation erbjuder formuläret också <strong>Posta i den här konversationen i stället</strong>.",
       "Tryck på <strong>Skapa utlösare</strong>."
     ],
     "instructions": "Varje gång den väcks arbetar agenten utifrån sina egna instruktioner. Skriv i dem vad en schemalagd körning ska göra, eller be agenten i konversationen, vilket sparar uppgiften tillsammans med schemat. Öppna ditt privata veckoschema och slå på kalenderräkningen för att publicera antalet händelser i din personliga kalender som började under de föregående 168 timmarna. Stäng av för att stoppa framtida inlägg. Tidigare antal finns kvar i den valda kanalen. Välj en skyddad kanal. Om Nessie missar en veckoräkning helt och nästa schemalagda tid infaller, hoppar det över den missade räkningen. Nessie publicerar varje veckas antal bara en gång. När agentkörningar upprepas på fasta tider hoppar Nessie över en helt utebliven körning när det är dags för nästa. Arbete som redan ligger i kön kan fortfarande köras om åtkomsten är tillåten. Om du stänger av den veckovisa räkningen medan Nessie förbereder den, hoppar Nessie över den om ändringen träder i kraft före publiceringen. Slå på eller av publiceringen av veckans antal kalenderhändelser här: Agentens sida → Utlösare.",
@@ -74,6 +76,7 @@
     "title": "Schemalägg från en konversation",
     "items": [
       "Be vilken agent som helst att göra något senare eller återkommande. Den läser tider i din tidszon, som du ställer in under <strong>Dina inställningar</strong> → <strong>Profil</strong>.",
+      "När det bara är du och en agent får ett schema som upprepas en egen konversation under <strong>Pågående</strong>. Säg ”posta det här” för att behålla det där du bad om det. En engångspåminnelse kommer tillbaka till chatten du frågade i.",
       "För en påminnelse eller en teamanteckning anger du den exakta texten, destinationen, tiden och tidszonen. Du kan till exempel be den att publicera ”Skicka era uppdateringar” här varje fredag kl. 15:00 Europe/London. Alla i en delad kanal får samma inlägg samtidigt.",
       "Fråga ”vad har du schemalagt?” för att kontrollera den sparade texten och nästa leverans. Scheman visas också under agentens utlösare. Om du vill ändra ordalydelsen i ett exakt meddelande ber du agenten att avbryta det och spara ersättningen."
     ]
@@ -83,12 +86,12 @@
     "steps": [
       "I konversationen med <strong>Din personliga assistent</strong> ber du den säga till när något kommer. Till exempel: ”Säg till när Montage svarar om DDR5-proverna och översätt det till engelska.”",
       "Säg vem det kommer från eller vilken tråd det svarar på. Din assistent tar reda på adressen, en hel domän som @montage-tech.cn, e-posttråden eller Slack-kanalen. Om du har fler än ett konto frågar den vilket som ska bevakas.",
-      "Din assistent bekräftar bevakningen och länkar till den. När ett matchande e-postmeddelande eller Slack-meddelande kommer väcks den i samma konversation, läser meddelandet och gör det du bad om. Visar det sig att meddelandet inte är det du väntade på förblir den tyst och fortsätter bevaka."
+      "Din assistent bekräftar bevakningen och länkar till den. När ett matchande e-postmeddelande eller Slack-meddelande kommer väcks den, läser meddelandet och gör det du bad om. Visar det sig att meddelandet inte är det du väntade på förblir den tyst och fortsätter bevaka."
     ],
     "items": [
       "<strong>Vad den kan bevaka</strong> — Gmail-, Outlook- och IMAP-konton och Slack som du anslutit under <strong>Anslutna konton</strong>. Nessie-rum och kundkanaler kan ännu inte bevakas.",
       "<strong>Andra meddelanden kostar ingenting</strong> — Nessie jämför kontot, tråden och avsändaren själv. Din assistent körs bara när ett matchande meddelande kommer.",
-      "<strong>När den slutar</strong> — när din assistent har berättat om meddelandet du väntade på, om du inte ber den säga till om varje. Den slutar också efter 30 dagar, eller vid den tid du anger, upp till 90 dagar. Om inget kom säger din assistent till om det.",
+      "<strong>När den slutar</strong> — när din assistent har berättat om meddelandet du väntade på, om du inte ber den säga till om varje. Den slutar också efter 30 dagar, eller vid den tid du anger, upp till 90 dagar. Om inget kom säger din assistent till om det. En bevakning som säger till om varje meddelande får en egen konversation under <strong>Pågående</strong>.",
       "<strong>Bevakas</strong>, <strong>Kom in</strong>, <strong>Avslutad</strong> — en bevaknings status på dess utlösarsida och på din assistents flik <strong>Utlösare</strong>. Fråga din assistent vad den bevakar, eller säg åt den att sluta med en bevakning.",
       "Om din assistent redan läser ett kontos inkorg åt dig får den besked om varje nytt e-postmeddelande där, så den ställer inte upp en separat bevakning för det kontot."
     ]
@@ -141,8 +144,9 @@
     "title": "Bra att veta",
     "items": [
       "En schemalagd körning rapporterar bara avvikelser. När det inte finns något nytt kan agenten avsluta utan att posta något.",
-      "Utlösare på din personliga assistent är bara dina och postar bara i din egen konversation med assistenten.",
-      "Inbyggda agenter har inga egna utlösare; fråga din personliga assistent eller en av dina agenter i stället.",
+      "Utlösare på din personliga assistent är bara dina. De postar i din egen konversation med assistenten, om du inte ber den schemalägga ett arbete eller ett meddelande för en kanal du är med i.",
+      "En utlösares sida länkar under <strong>Destination</strong> till konversationen den postar i, utom när det är agentens huvudkonversation eller en konversation du inte kan öppna. Om den konversationen listas under <strong>Pågående</strong>, använd <strong>Flytta uppdateringar till en ny konversation</strong> i dess meny; vill du flytta en enskild rutin eller en engångspåminnelse, säg det till agenten. Se <conversations>arbeta med en agent</conversations>.",
+      "Förutom din personliga assistent tar inbyggda agenter inte emot utlösare från formuläret. Du kan ändå be en inbyggd agent i en konversation att schemalägga arbete: be till exempel Dashboard Designer att uppdatera en instrumentpanel enligt schema. För en webhook, en händelse eller en annan sorts utlösare, använd din personliga assistent eller en av dina egna agenter.",
       "Arbetsflöden och batchjobb finns bredvid utlösare under <strong>Admin</strong> → <strong>Automatiseringar</strong>. Kör arbetsflödet i redigeraren för att uppdatera exemplen på stegens resultat för det valda teamet. Öppna batchjobbet i det team där du skapade det. Arbetsflödeskatalogen räknar de installationer som du kan se i det valda teamet.",
       "När ett arbetsflöde når ett blockerat steg väntar det. En administratör kan öppna körningen och häva blockeringen eller hoppa över steget. Om körningen avbryts startar inte de väntande stegen.",
       "Om en händelse startar ett arbetsflöde med ett agentsteg som måste startas av en person misslyckas körningen. Öppna körningen för att se orsaken. Starta en ny körning manuellt med dina egna behörigheter.",

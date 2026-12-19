@@ -1,3 +1,4 @@
+import { lockLiveTriggerAgent } from './trigger-fire-commit.js'
 import { isDeepStrictEqual } from 'node:util'
 import { consumePrivateTicketOwnerGrant, preparePrivateTicketOwnerGrant,
   type HumanAuthorityAdmission } from '@nessie/runtime'
@@ -110,7 +111,7 @@ const fireConversationReminder = async (
     const cancel = () => tx.agentReminder.update({
       where: { id }, data: { status: 'cancelled', cancelledReason: 'undeliverable' },
     })
-    if (await agentReminderThreadRefusal(tx, reminder)) {
+    if (!await lockLiveTriggerAgent(tx, reminder.agentId) || await agentReminderThreadRefusal(tx, reminder)) {
       await cancel()
       return
     }

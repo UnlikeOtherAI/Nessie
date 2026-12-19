@@ -5,6 +5,7 @@ import { ProviderHttpError, type HumanAuthorityAdmission, type HumanAuthoritySco
 import { HumanAuthorityDeferredError } from '../src/run/human-authority.js'
 import { noteSubscriptionFailure } from '../src/run/execute/subscription-health.js'
 import { resolveStageProviderConfig } from '../src/run/inference-provider.js'
+import { resolveRunLocalInferenceBinding } from '../src/run/execute/local-inference-binding.js'
 import { resolveRunSubscriptionBinding, subscriptionUnavailableNotice } from '../src/run/execute/subscription-binding.js'
 import type { ExecutionDependencies, RunContext } from '../src/run/execute/types.js'
 
@@ -252,6 +253,23 @@ test('every inference stage refuses a credential generation newer than the run p
     routeSource: 'direct', subscription: { subscriptionId: id, ownerUserId: 'user-1', epoch: 7, secretStore: secrets },
   }), /personal subscription changed/)
 })
+
+for (const parent of ['original', 'refused-restart']) {
+  test(`a device cannot replace the subscription on Restart from ${parent}`, async () => {
+    const context = baseContext({ localInferenceBindingId: 'new-device', provider: 'local/ollama' })
+    context.run.restartOfRunId = parent
+    const deps = depsWith()
+    Object.assign(deps.prisma, { run: { findUnique: async ({ where }: { where: { id: string } }) => {
+      if (where.id === 'refused-restart') return { agentId: context.agent.id, restartOfRunId: 'original' }
+      assert.equal(where.id, 'original')
+      return { agentId: context.agent.id, modelSubscriptionId: 'original-plan', modelSubscriptionEpoch: 7,
+        modelFundingVersion: 'original-grant', modelSubscriptionModel: 'glm-4.6', modelContextWindowTokens: 262144 }
+    } } })
+    assert.equal((await resolveRunLocalInferenceBinding(deps, context)).kind, 'not-local')
+    assert.equal(context.run.modelSubscriptionId, 'original-plan')
+    assert.equal((await resolveRunSubscriptionBinding(deps, context)).kind, 'unavailable')
+  })
+}
 
 test('continuations and restarts inherit the original funding pins and cannot adopt a replacement grant', async () => {
   for (const lineage of ['continuationOfRunId', 'restartOfRunId'] as const) {

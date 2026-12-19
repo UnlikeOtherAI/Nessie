@@ -5,7 +5,7 @@ import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-type
 /** Exact delivery uses the same owner, destination and leased scheduler as scheduled work. */
 export const runScheduleMessageTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { content?: unknown; schedule?: unknown; target?: unknown; name?: unknown },
+  input: { content?: unknown; schedule?: unknown; target?: unknown; name?: unknown; conversation?: unknown },
 ): Promise<ToolExecutionResult> => {
   if (!resolveEffectiveUserId(context)) throw new Error('A saved message requires a trusted human authorizer.')
   if (typeof input.content !== 'string' || !input.content.trim()) throw new Error('content is required.')
@@ -27,6 +27,7 @@ export const runScheduleMessageTool = async (
   }
   const result = await runScheduleTaskTool(context, {
     instructions: content, schedule: input.schedule, target: input.target, name: input.name,
+    conversation: input.conversation,
   }, { content })
   return { ...result, outputPreview: result.outputPreview
     + (content !== input.content ? '\nDetected secrets were redacted in the saved message.' : '') }

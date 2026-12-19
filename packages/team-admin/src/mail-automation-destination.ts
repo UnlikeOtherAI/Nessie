@@ -6,6 +6,7 @@ import { mailAutomationTeamSettings, type AuthorizedActionContext } from '@nessi
 import { resolveExecutionTarget } from './trigger-core.js'
 import { prepareEmailTriggerAuthority } from './email-trigger-authority.js'
 import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
+import { lockLiveAgent } from './agent-source-transaction.js'
 
 /** Match standing trigger admission: browsing a public room does not authorize unattended posts into it. */
 export const assertMailRoutingLaunchMember = async (tx: Prisma.TransactionClient,
@@ -54,6 +55,9 @@ export const withMailRoutingDestination = async <T>(prisma: PrismaClient,
     if (route['source'] === 'mailbox') {
       await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${accountId}::uuid FOR UPDATE`
     } else await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${accountId}::uuid FOR UPDATE`
+    if (!await lockLiveAgent(tx, input.agentId)) {
+      throw new EmailTriggerSetupError('EMAIL_TRIGGER_UNAVAILABLE', 'Current email setup scope is unavailable.', 404)
+    }
     await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${input.triggerId}::uuid FOR UPDATE`
     const current = await authority.viewer(tx as unknown as PrismaClient).catch(error => {
       if (error instanceof PreparedUoaReadExpired) throw new EmailTriggerSetupError('EMAIL_TRIGGER_AUTHORITY_UNAVAILABLE',

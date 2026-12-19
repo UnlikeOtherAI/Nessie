@@ -29,12 +29,14 @@ import {
   loadUnreadCountsByThread,
   mapChannelRecord,
   isAnnouncementAdministrator,
+  isGroupDm,
   resolveDmUserId,
   setChannelArchived,
   updateChannel,
   UoaRosterIdentityError,
   type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
+import { loadRoomCountedThreadIds } from '@nessie/team-admin/feed-visibility'
 
 // Channel creation, the manage check, and the writes it gates are shared with
 // the worker (the assistant's `channel_create` / `channel_update` /
@@ -199,8 +201,14 @@ export const listChannelsForUser = async (
     throw new UoaRosterIdentityError('The application identity display reader is unavailable.')
   }
 
-  // Every post-list enrichment read depends only on `channels` and the caller's
-  // verified claims, so they share a single round trip instead of five in series.
+  // The threads each room counts come first, so unread and recency read only
+  // those: an agent DM's workspace threads would otherwise be scanned for
+  // totals they never join (`roomCountedThreadSql`, "One place counts").
+  const roomCountedThreadIds = await loadRoomCountedThreadIds(prisma, allThreadIds)
+  const countedThreadIds = allThreadIds.filter((id) => roomCountedThreadIds.has(id))
+
+  // Every other post-list enrichment read depends only on `channels` and the
+  // caller's verified claims, so they share a single round trip.
   const [
     unreadCountsByThread,
     lastMessageAtByThread,
@@ -210,8 +218,8 @@ export const listChannelsForUser = async (
     principalPeople,
     hierarchy,
   ] = await Promise.all([
-    loadUnreadCountsByThread(prisma, allThreadIds, userId),
-    loadLastMessageAtByThread(prisma, allThreadIds),
+    loadUnreadCountsByThread(prisma, countedThreadIds, userId),
+    loadLastMessageAtByThread(prisma, countedThreadIds),
     prisma.organization.findUnique({
       where: { id: organizationId }, select: { externalOrgId: true },
     }),
@@ -248,8 +256,14 @@ export const listChannelsForUser = async (
   // otherwise read as never used and drop out of Direct messages the moment
   // its reader left it. Every thread is readable by the room's audience, so
   // the instant says nothing the badge does not. ISO strings compare in order.
+  //
+  // An agent DM's workspace threads (ticket work, document review, event
+  // subjects) are left out of both: their news reaches the DM under its card
+  // (`roomCountedThreadSql`, "One place counts").
+  const roomThreadsOf = (channel: (typeof channels)[number]) =>
+    channel.threads.filter((thread) => roomCountedThreadIds.has(thread.id))
   const lastMessageAtOf = (channel: (typeof channels)[number]): string | null =>
-    channel.threads.reduce<string | null>((latest, thread) => {
+    roomThreadsOf(channel).reduce<string | null>((latest, thread) => {
       const at = lastMessageAtByThread.get(thread.id)
       return at && (!latest || at > latest) ? at : latest
     }, null)
@@ -331,6 +345,7 @@ export const listChannelsForUser = async (
     type: channel.type,
     systemChannelType: channel.systemChannelType ?? undefined,
     dmUserId: resolveDmUserId(channel, userId),
+    isGroupDm: isGroupDm(channel),
     visibility: channel.visibility,
     adminOnlyPosting: channel.adminOnlyPosting,
     mandatoryAnnouncements: channel.mandatoryAnnouncements,
@@ -342,7 +357,7 @@ export const listChannelsForUser = async (
     teamName: organization?.externalOrgId ? teamNames.get(channel.team.externalTeamId ?? '') ?? null : channel.team.name,
     defaultThreadId: parseThreadId(defaultThreadIdByChannel.get(channel.id)!),
     // Every thread of the room, not only General: the badge is the room's.
-    unreadCount: channel.threads.reduce(
+    unreadCount: roomThreadsOf(channel).reduce(
       (total, thread) => total + (unreadCountsByThread.get(thread.id) ?? 0),
       0,
     ),

@@ -27,7 +27,9 @@ import { assignProjectTask, createTaskComment, loadBoardSourceConnectionContext,
 import { syncTicketMerges } from '../../src/control/ticket-work-merge-sync.js'
 import { fireTicketWorkReminder } from '../../src/control/agent-reminder-fire.js'
 import { runDatabaseTest } from './support.js'
-import { drainTicketJobs, move, newTask, seedTicketWork, ticketWorkToolContext } from './ticket-work-fixture.js'
+import {
+  drainTicketJobs, drainTicketWorkNews, move, newTask, seedTicketWork, ticketWorkToolContext,
+} from './ticket-work-fixture.js'
 
 const encryption = 'ticket-work-merge-test-encryption'
 const url = 'https://github.com/acme/engineering/pull/42'
@@ -229,7 +231,8 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     tools.execute(tool, args, randomUUID())
   const status = async () => (await prisma.task.findUniqueOrThrow({ where: { id: task.id } })).status
   const completionMessages = () => prisma.message.findMany({
-    where: { metadata: { path: ['ticketWorkMerged', 'workId'], equals: work.id } },
+    where: { AND: [{ metadata: { path: ['ticketWorkNews', 'workId'], equals: work.id } },
+      { metadata: { path: ['ticketWorkNews', 'event'], equals: 'merged' } }] },
     include: { basisScopes: true, thread: { include: { channel: { include: { members: true } } } } },
   })
   const receipt = async () => deliveryReceipt.parse((await prisma.agentTicketWork.findUniqueOrThrow({
@@ -247,7 +250,7 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
     assert.ok(!isBoardSourceCredentialError(authority))
     await syncTicketMerges({ prisma, humanAuthority, publicApiUrl: null }, source, authority, readGitHub)
   }
-  assert.equal((await call('coding_session_start', { root: 'nessie', task: 'Fix the ticket' })).success, true)
+  assert.equal((await call('coding_session_start', { root: 'nessie', model: 'opus', task: 'Fix the ticket' })).success, true)
   githubAnswer = null
   await call('coding_session_review')
   assert.equal((await receipt()).repository, undefined)
@@ -540,9 +543,10 @@ for (const [scenario, title] of Object.entries(cases)) runDatabaseTest(title, as
   const attempts = await Promise.all([decide('done'), decide('done')])
   const winners = attempts.filter(attempt => attempt.output.startsWith('You moved'))
   assert.equal(winners.length, 1, attempts.map(attempt => attempt.output.split('\n', 1)[0]).join(' / '))
-  const expectedNotice = requesterLosesAccess ? 'No requester message was queued.' : 'One requester message was queued.'
-  assert.ok(winners[0]!.output.includes(expectedNotice))
-  assert.doesNotMatch((await decide('done')).output, /One requester message was queued/)
+  assert.ok(winners[0]!.output.includes('The merge is posted under the ticket\'s card'))
+  assert.doesNotMatch((await decide('done')).output, /You moved/)
+  // The end is news under the work's card, queued by the move that ended it.
+  await drainTicketWorkNews(prisma, s, new Set())
   assert.equal(await status(), 'done')
   const ended = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
   assert.deepEqual([ended.status, ended.endedReason, ended.endedBy], ['done', 'merged', 'agent:' + s.agentId])

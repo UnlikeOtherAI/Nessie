@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import type { TestContext } from 'node:test'
 
 import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 import { PrismaClient } from '@prisma/client'
@@ -20,11 +21,9 @@ import {
   drainPendingThreadMessages,
   sweepPendingThreadMessages,
 } from '../../src/run/thread-serialization.js'
+import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
 import { finalizeCancelledRun } from '../../src/run/execute/cancel-stop.js'
-import type {
-  ExecutionDependencies,
-  RunContext,
-} from '../../src/run/execute/types.js'
+import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import {
   assertGlobalQueuesQuiet,
   deleteThreadQueueJobs,
@@ -199,11 +198,19 @@ const queueJobCount = async (prisma: PrismaClient, idempotencyKey: string) => {
   return Number(rows[0]?.count ?? 0)
 }
 
-runDatabaseTest('queued policy work preserves instructions and placement and drains alone', async (t) => {
+const seedThreadTest = async (t: TestContext, options?: { checkQueues: boolean }) => {
   const prisma = new PrismaClient()
-  await assertGlobalQueuesQuiet(prisma)
+  if (options?.checkQueues) await assertGlobalQueuesQuiet(prisma)
   const seed = await seedTeam(prisma)
-  t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
+  t.after(async () => {
+    try { await cleanup(prisma, seed) }
+    finally { await prisma.$disconnect() }
+  })
+  return { prisma, seed }
+}
+
+runDatabaseTest('queued policy work preserves instructions and placement and drains alone', async (t) => {
+  const { prisma, seed } = await seedThreadTest(t, { checkQueues: true })
   const start = Date.now()
   const first = await postMessage(prisma, seed, 'Explain the proposal', new Date(start))
   const policy = await postMessage(prisma, seed, 'Platí, zapiš rozhodnutí.', new Date(start + 10))
@@ -238,13 +245,7 @@ runDatabaseTest('queued policy work preserves instructions and placement and dra
 })
 
 runDatabaseTest('5 rapid messages spawn at most 2 runs; the batch preserves order', async (t) => {
-  const prisma = new PrismaClient()
-  await assertGlobalQueuesQuiet(prisma)
-  const seed = await seedTeam(prisma)
-  t.after(async () => {
-    await cleanup(prisma, seed)
-    await prisma.$disconnect()
-  })
+  const { prisma, seed } = await seedThreadTest(t, { checkQueues: true })
 
   // Explicitly spaced arrival timestamps so array order IS the thread's arrival
   // order. What this test races is the five concurrent decides below, not the
@@ -334,13 +335,7 @@ runDatabaseTest('5 rapid messages spawn at most 2 runs; the batch preserves orde
 })
 
 runDatabaseTest('pending survives a lost drain: the re-poll sweep enqueues the follow-up', async (t) => {
-  const prisma = new PrismaClient()
-  await assertGlobalQueuesQuiet(prisma)
-  const seed = await seedTeam(prisma)
-  t.after(async () => {
-    await cleanup(prisma, seed)
-    await prisma.$disconnect()
-  })
+  const { prisma, seed } = await seedThreadTest(t, { checkQueues: true })
 
   const arrivalBase = Date.now()
   const first = await postMessage(prisma, seed, 'first', new Date(arrivalBase))
@@ -380,12 +375,7 @@ runDatabaseTest('pending survives a lost drain: the re-poll sweep enqueues the f
 })
 
 runDatabaseTest('cancelling the in-flight run still fires the batched follow-up', async (t) => {
-  const prisma = new PrismaClient()
-  const seed = await seedTeam(prisma)
-  t.after(async () => {
-    await cleanup(prisma, seed)
-    await prisma.$disconnect()
-  })
+  const { prisma, seed } = await seedThreadTest(t)
 
   const arrivalBase = Date.now()
   const first = await postMessage(prisma, seed, 'first', new Date(arrivalBase))
@@ -398,7 +388,6 @@ runDatabaseTest('cancelling the in-flight run still fires the batched follow-up'
 
   const run = (await runsForThread(prisma, seed))[0]
   assert.ok(run)
-  await prisma.run.update({ where: { id: run.id }, data: { status: 'running' } })
   const task = await prisma.task.findFirstOrThrow({ where: { runId: run.id } })
 
   const deps = {
@@ -431,11 +420,14 @@ runDatabaseTest('cancelling the in-flight run still fires the batched follow-up'
   }
 
   // The cooperative cancel terminalizes the run; the cancel path drains.
-  await finalizeCancelledRun(deps, payload, context, null, {
-    invocations: [],
-    responseText: 'partial answer',
-    hadPartialText: true,
-    notice: { version: 1, key: 'cancelled', partial: true },
+  await withRunExecutorFence(run.id, async () => {
+    assert.ok((await claimRunForExecution(prisma, run.id)).claimed)
+    await finalizeCancelledRun(deps, payload, context, null, {
+      invocations: [],
+      responseText: 'partial answer',
+      hadPartialText: true,
+      notice: { version: 1, key: 'cancelled', partial: true },
+    })
   })
 
   const cancelled = await prisma.run.findUniqueOrThrow({ where: { id: run.id } })
@@ -464,12 +456,7 @@ runDatabaseTest('cancelling the in-flight run still fires the batched follow-up'
 })
 
 runDatabaseTest('decide-job redelivery after commit is a no-op: one run, no pending, nothing to drain', async (t) => {
-  const prisma = new PrismaClient()
-  const seed = await seedTeam(prisma)
-  t.after(async () => {
-    await cleanup(prisma, seed)
-    await prisma.$disconnect()
-  })
+  const { prisma, seed } = await seedThreadTest(t)
 
   const message = await postMessage(prisma, seed, 'hello')
 

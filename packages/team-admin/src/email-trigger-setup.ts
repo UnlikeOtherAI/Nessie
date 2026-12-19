@@ -8,22 +8,36 @@ import { createAgentTrigger } from './trigger-create.js'
 import { captureScheduledLaunchOrigin } from './trigger-launch-origin.js'
 import { ensurePersonalAssistantHomeInTransaction } from './personal-assistant-home.js'
 import { mapTriggerRecord } from './trigger-core.js'
+import {
+  defaultTriggerConversation, refuseHereWithoutThread, triggerReportThreadId, type TriggerConversationChoice,
+} from './agent-source-conversation.js'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 import { mailAutomationSettings, type MailAutomationDependencies, type MailAutomationViewer } from './mail-automation-settings.js'
 import { emailTriggerAgent, emailTriggerIncomingActions, readClientsEmailTriggerSources, readEmailTriggerSetupOptions } from './email-trigger-sources.js'
 import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 import { prepareEmailTriggerAuthority } from './email-trigger-authority.js'
+import { announceConversationPlaces, triggerConversationPlace } from './agent-conversation-announce.js'
 
 const unavailable = () => new EmailTriggerSetupError('EMAIL_TRIGGER_UNAVAILABLE',
   'This agent or registered email account is not available in your selected team.', 404)
 const defaultPrompt = 'Review this newly received email using existing standing instructions and approval requirements.'
 
-/** One configuration writer for the trigger builder and its private requester tools. */
+/**
+ * One configuration writer for the trigger builder and its private requester tools.
+ *
+ * `raw.conversation` is a placement the person chose (the form, or the model
+ * naming it); `options.conversationDefault` is the caller's own default, used
+ * only when this creates the watch, and never counts as a choice against a
+ * watch that already exists.
+ */
 export const configureEmailTrigger = async (
   deps: MailAutomationDependencies, viewer: MailAutomationViewer, actor: AuthorizedActionContext,
   agentId: string, raw: EmailTriggerSetup,
+  options: { conversationDefault?: TriggerConversationChoice } = {},
 ): Promise<EmailTriggerSetupResult> => {
   const input = EmailTriggerSetupSchema.parse(raw)
+  // The caller's own choice, before a PA home or a routed room's General is filled in.
+  refuseHereWithoutThread(input)
   if (actor.actor.actorType !== 'user' || actor.actor.actorId !== viewer.userId
     || actor.tenant.organizationId !== viewer.organizationId
     || actor.tenant.teamId !== viewer.teamId) throw unavailable()
@@ -94,7 +108,8 @@ export const configureEmailTrigger = async (
       { id: input.account.id, kind: input.account.kind === 'provider' ? 'comms' : 'mailbox' },
       { defaultAction: agentId, folderActions: {} }, undefined, undefined,
       { agentId, name: input.name, prompt: input.instructions || defaultPrompt, source,
-        targetChannelId: input.targetChannelId, targetThreadId: input.targetThreadId })
+        targetChannelId: input.targetChannelId, targetThreadId: input.targetThreadId,
+        ...(input.conversation ? { conversation: input.conversation } : {}) })
     if (!saved || typeof saved === 'string') throw unavailable()
     const trigger = await deps.prisma.agentTrigger.findFirst({ where: { agentId, AND: [
       { config: { path: ['emailSource', 'account', 'id'], equals: input.account.id } },
@@ -114,7 +129,7 @@ export const configureEmailTrigger = async (
     ledgerSigningConfigured: loadLedgerIdentitySettings() !== null })
   if (capture.kind !== 'captured') throw unavailable()
   const writeAuthority = await prepareEmailTriggerAuthority(deps.prisma, viewer, actor)
-  return deps.prisma.$transaction(async tx => {
+  const watch = await deps.prisma.$transaction(async tx => {
     if (input.account.kind === 'mailbox') {
       await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${input.account.id}::uuid FOR UPDATE`
     } else await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${input.account.id}::uuid FOR UPDATE`
@@ -158,16 +173,30 @@ export const configureEmailTrigger = async (
       ? existing.config['launchOrigin']['teamId'] : null
     if (existing && (existing.agentId !== agentId || existingTeam !== viewer.teamId
       || (targetChannelId && existing.targetChannelId !== targetChannelId)
-      || (targetThreadId && existing.targetThreadId !== targetThreadId))) {
+      // Only a thread the caller named can conflict, and neither of the watch's own is another place: the form
+      // names the thread it reports to (the record's `targetThreadId`), a chat re-saving it names the thread it was
+      // set up from. The home's default thread is not named, so it never conflicts with a conversation of its own.
+      || (input.targetThreadId && input.targetThreadId !== triggerReportThreadId(existing)
+        && input.targetThreadId !== existing.targetThreadId)
+      // "Post in this conversation instead" is a place of its own: a watch reporting anywhere else conflicts,
+      // the thread it was set up from included; the person moves it with Move updates.
+      || (input.conversation === 'here' && triggerReportThreadId(existing) !== input.targetThreadId)
+      // A conversation of its own, chosen: a watch that reports at its target (no report thread, or one equal to
+      // the target, as a "here" is stored) is in the chat it was set up from or the main conversation, so saving
+      // would leave it there. One whose report thread differs from its target (its own conversation, or one its
+      // updates were moved to) re-saves. The caller's default (`conversationDefault`) is no choice and never conflicts.
+      || (input.conversation === 'own'
+        && (existing.reportThreadId === null || existing.reportThreadId === existing.targetThreadId)))) {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_DESTINATION_CONFLICT',
-        'This email watch already posts in another private conversation. Open its trigger to change it.')
+        'This email watch already exists and posts somewhere else. To change where it posts, move its updates.')
     }
     const config = { events: ['comms.email.received'], filter: { connectionId: input.account.id },
       prompt: input.instructions || (isJsonRecord(existing?.config) && typeof existing.config['prompt'] === 'string'
         ? existing.config['prompt'] : defaultPrompt) }
     const created = existing ? mapTriggerRecord(existing)
       : await createAgentTrigger(tx as unknown as typeof deps.prisma,
-      agentId, { type: 'event', name: input.name, enabled: true, config, targetChannelId, targetThreadId }, {
+      agentId, { type: 'event', name: input.name, enabled: true, config, targetChannelId, targetThreadId,
+        conversation: input.conversation ?? options.conversationDefault ?? defaultTriggerConversation(input) }, {
         actorContext: actor, authorUserId: viewer.userId, authorUoaIdentity: actor.actionContext.uoaIdentity,
         launchOrigin: capture.launchOrigin,
       })
@@ -181,4 +210,9 @@ export const configureEmailTrigger = async (
     return { kind: 'trigger' as const, trigger: mapTriggerRecord(stamped),
       incomingMailActions: incoming }
   })
+  // A re-save keeps the watch where it reports, so its one place is announced once it commits.
+  if (deps.realtime) {
+    await announceConversationPlaces(deps.realtime, [await triggerConversationPlace(deps.prisma, watch.trigger.id)])
+  }
+  return watch
 }

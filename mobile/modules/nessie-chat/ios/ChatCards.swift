@@ -24,6 +24,7 @@ struct ChatCards: View {
   let plan: ChatCardCatalogue.Plan
   let navigate: (String) -> Void
   let runChanged: () -> Void
+  var activityOnly = false
 
   static func plan(_ message: ChatValue) -> ChatCardCatalogue.Plan {
     let integration = IntegrationResult.inspect(message["metadata"])
@@ -64,7 +65,8 @@ struct ChatCards: View {
           IntegrationResultsCards(channel: channel, message: message, navigate: navigate, openInWeb: openInWeb)
         } else if NativeDisplayCard.handles.contains(component) {
           NativeDisplayCard(card: card, component: component)
-        } else if NativeInteractiveChatCard.handles.contains(component) {
+        } else if NativeInteractiveChatCard.handles.contains(component)
+          && !(activityOnly && (component == "ContinueRun" || component == "RestartRun")) {
           NativeInteractiveChatCard(
             api: api, channel: channel, message: message, component: component, navigate: navigate,
             openInWeb: openInWeb, runChanged: runChanged)

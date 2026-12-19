@@ -1,7 +1,24 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
+import { lockThreadRunSlot, lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
 import { TriggerOperationChanged } from './trigger-operation-scope.js'
 import type { DispatchTriggerResult } from './trigger-shared.js'
+
+/**
+ * Worker and API fires both claim the slot before the agent and trigger.
+ * A connector repair may resume several rules in a single transaction, so
+ * take all its slots in the same order before repairing the first rule.
+ */
+export const lockDispatchSlots = async (
+  tx: Prisma.TransactionClient, targets: Array<{ agentId: string; threadId: string }>,
+): Promise<void> => {
+  const slots = new Map(targets.map(target => [target.agentId + ':' + target.threadId, target]))
+  for (const key of [...slots.keys()].sort()) await lockThreadRunSlot(tx, slots.get(key)!)
+  const agents = [...new Set(targets.map(target => target.agentId))]
+  if (!agents.length) return
+  const live = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT id FROM agents WHERE id = ANY(${agents}::uuid[]) AND deleted_at IS NULL ORDER BY id FOR KEY SHARE`
+  if (live.length !== agents.length) throw new StaleTriggerLaunchError('The agent was deleted before dispatch.')
+}
 
 export const commitTriggerFire = async (
   tx: Prisma.TransactionClient,
@@ -27,6 +44,8 @@ export const recordManualTriggerDispatchFailure = async (
     manualAuthority?: Prisma.InputJsonObject | undefined
     launchRevision: string
     payload: Prisma.InputJsonValue
+    /** The thread this occurrence was given, stamped with its failure; null where a workflow runs it. */
+    runThreadId: string | null
     triggerId: string
     visibilityRevision: string | null
   },
@@ -42,6 +61,7 @@ export const recordManualTriggerDispatchFailure = async (
           manualAuthority: input.manualAuthority,
           nextRetryAt: null,
           payload: input.payload,
+          runThreadId: input.runThreadId,
           source: 'manual',
           status: 'failed',
           triggerId: input.triggerId,

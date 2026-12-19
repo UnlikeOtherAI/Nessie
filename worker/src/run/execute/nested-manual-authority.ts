@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client'
+import { occurrenceThreadSql } from '@nessie/team-admin/agent-source-conversation'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps,
@@ -15,13 +17,16 @@ export const assertContributingRunAuthority = async (deps: WorkerHumanAuthorityD
   if (publishers) await deps.prisma.$transaction(publishers)
   if (await assertConversationVoiceAuthority(deps, runId)) onVoiceHandoff?.()
   await assertNestedSponsoredAuthority(deps, runId)
+  // The root run is in the thread its occurrence was given (D1), not wherever the rule reports now.
+  const occurrenceThread = occurrenceThreadSql({ runThreadId: Prisma.sql`r.thread_id`,
+    deliveryRunThreadId: Prisma.sql`d.run_thread_id`, triggerTargetThreadId: Prisma.sql`rule.target_thread_id` })
   const roots = await deps.prisma.$queryRaw<Array<{
     receipt: unknown; authority: unknown; agentId: string | null; channelId: string | null
     organizationId: string | null; triggerId: string | null; current: boolean
   }>>`SELECT d.manual_authority AS receipt, r.authorization_origin AS authority, r.agent_id AS "agentId",
       c.id AS "channelId", c.organization_id AS "organizationId", d.trigger_id AS "triggerId",
       (proof.verified AND proof.nested_lineage IS NOT NULL AND launch_run_contributors_current(candidate.id) AND (d.id IS NULL OR
-        (rule.agent_id = r.agent_id AND rule.target_channel_id = c.id AND rule.target_thread_id = r.thread_id))) AS current
+        (rule.agent_id = r.agent_id AND rule.target_channel_id = c.id AND ${occurrenceThread}))) AS current
     FROM runs candidate LEFT JOIN independent_run_admission_receipts proof ON proof.run_id = candidate.id
     LEFT JOIN agent_trigger_deliveries d ON d.id = ANY(proof.trigger_delivery_ids)
       AND d.source = 'manual' AND (d.history_audience IS NULL OR d.history_audience = 'team')

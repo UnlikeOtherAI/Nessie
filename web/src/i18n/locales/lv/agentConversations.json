@@ -17,6 +17,7 @@
       "Mobilās lietotnes apakšējā navigācijas joslā pieskarieties <strong>Vairāk</strong>. Kamēr izvēlne ir atvērta, plusa poga ir paslēpta.",
       "<strong>Personīgais asistents</strong> kreisajā izvēlnē ir jūsu pašu asistenta saruna. Palūdziet asistentam atrast cilvēku pašreizējā komandas dalībnieku sarakstā.",
       "Katram aģentam, ar kuru runājat, sarunas atrodas zem tā nosaukuma izvēlnē. <strong>Jauna saruna</strong> sāk citu.",
+      "Jūsu pašu sarunu ar aģentu sarakstā <strong>Notiekošie</strong> ir virs <strong>Tērzēšanas</strong>. Tur ir sarunas, kurās raksta rutīnas un darbs pie uzdevumiem. Aģenta galvenā saruna ir tā, kurai ir aģenta vārds.",
       "Aģenta lapā — <strong>Atvērt sarunu</strong>.",
       "Kanālā ierakstiet <strong>@</strong> un aģenta nosaukumu.",
       "Lai piezvanītu aģentam, atlasītajā komandā atveriet sarunu ar to un nospiediet zvanīšanas pogu. Lai saglabātu sarunas atšifrējumu, jums ir vajadzīga atļauja rakstīt šajā sarunā.",
@@ -96,13 +97,67 @@
       "Tas, ko aģents tur raksta, ir jūsu, kamēr to nekopīgojat. Melnrakstu vai pārskatu, kas izveidots no jūsu sarunas, varat lasīt jūs, nevis pārējā komanda.",
       "Tur uzrakstīts e-pasts tiek nosūtīts tikai pēc tam, kad cilvēks to apstiprina.",
       "No turienes tas neizmanto komandas pārlūkprogrammu.",
-      "Grafiks, ko tas tur izveido, ziņo atpakaļ tajā sarunā.",
+      "Vienreizējs atgādinājums, ko tas tur iestata, atgriežas tajā sarunā. Grafiks, kas atkārtojas, saņem savu sarunu sadaļā <strong>Notiekošie</strong>.",
       "Privātā kanālā vai grupas sarunā aģents tāpat strādā ikvienam, kurš lūdz: izmanto to, ko šis cilvēks var izlasīt, arī to, ko tur rakstījuši citi. Izņēmums ir izpēte: tā sākas tikai no tā, ko pats lūdzējs ir uzrakstījis."
     ]
   },
   "handoffs": {
     "title": "Turpiniet ar speciālistu",
     "text": "Kad aģents nodod pieprasījumu tālāk, zem tā atbildes meklējiet speciālista vārdu un <strong>Continue there</strong>. Atveriet šo saiti, lai turpinātu sarunu ar speciālistu. Tur nosūtiet jebkādu papildu informāciju, kas speciālistam nepieciešama."
+  },
+  "ongoing": {
+    "title": "Jaunumi, kas turpina nākt",
+    "intro": "Kad esat tikai jūs un aģents, viss, kas pats atkal un atkal ziņo, saņem savu sarunu sadaļā <strong>Notiekošie</strong>. Jaunumi paliek kopā, un jūsu tērzēšanas paliek brīvas tam, ko jūs jautājat.",
+    "items": [
+      "Rutīna savu sarunu saņem, kad to iestata: atkārtots grafiks, intervāls, notikums, webhook vai e-pasta trigeris, kas raksta jums. Katrs tās publicētais jaunums nonāk tur.",
+      "Dažas rutīnas darbojas kā iepriekš: webhook, kas iestatīts uz <strong>Neuzticama ievade</strong>, notikums, kas katram ierakstam, uzdevumam vai citam objektam atver savu pavedienu, un grafiks, kas raksta tikai tad, kad tā sarunā ir kaut kas jauns.",
+      "Saruna parādās sadaļā <strong>Notiekošie</strong>, tiklīdz rutīna pirmo reizi kaut ko pasaka. Izpilde, kas neko nepublicē, to nepievieno un nepaceļ augstāk.",
+      "<strong>Notiekošie</strong> rāda piecas nesen aktīvākās sarunas, katru ar zīmi par to, kas tajā raksta, un patur redzamu to, kuru esat atvēris. <strong>Rādīt vairāk</strong> parāda vecākās.",
+      "Ja rutīnu iestatāt paši, saruna nes tās nosaukumu. Citādi tā nosaukta pēc jaunumu veida, piemēram, <strong>Plānotie jaunumi</strong>; tāpat ir ar e-pasta trigeri jebkuram aģentam, izņemot jūsu personīgo asistentu, un ar pastkastes e-pasta iestatījumos noteiktu noteikumu. Varat to pārdēvēt.",
+      "Sakiet „raksti šeit“, lai rutīna paliktu tērzēšanā, kurā to lūdzat; tad šī tērzēšana ir redzama sadaļā <strong>Notiekošie</strong>. Ja to sakāt aģenta galvenajā sarunā, rutīna paliek tur, un galvenā saruna sadaļā <strong>Notiekošie</strong> nav redzama. Vienreizējs atgādinājums atgriežas tērzēšanā, kurā to lūdzat.",
+      "Darbplūsmas, sekotie CRM ieraksti un paziņojumi par jaunumu vēstules abonentiem darbojas tāpat: viena saruna katrai darbplūsmai, viena visiem sekotajiem ierakstiem un viena jaunumu vēstules abonentiem.",
+      "Atveriet jebkuru sarunu ar aģentu, izņemot tā galveno sarunu, un izvēlieties <strong>Trigeri</strong>, lai redzētu, kas tajā raksta. Pašu iestatītos trigerus varat lasīt; šajā cilnē tos mainīt var tikai organizācijas īpašnieks vai administrators. Lai mainītu vai apturētu grafiku, ko lūdzāt aģentam, palūdziet to aģentam. Viss pārējais, kas tur raksta, ir sadaļā <strong>Šeit raksta arī</strong>, tikai pēc veida, ja jums to nav atļauts lasīt.",
+      "Tālruņa lietotnēs šīs sarunas ir sarakstā kopā ar jūsu tērzēšanām, jaunākās pirmās, bet cilne <strong>Trigeri</strong> ir paredzēta tikai organizācijas īpašniekiem un administratoriem."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Jaunumu pārvietošana uz citu sarunu",
+    "steps": [
+      "Atveriet sarunu, kurā jaunumi pienāk.",
+      "Sarunas galvenes izvēlnē izvēlieties <strong>Pārvietot jaunumus uz jaunu sarunu</strong>. Tā pārvieto visu, kas raksta šajā sarunā, izņemot grafiku, kas raksta tikai tad, kad sarunā ir kaut kas jauns. Tā pati darbība ir cilnē <strong>Trigeri</strong>, blakus sarakstam ar to, kas tur raksta.",
+      "Nessie atver jauno sarunu. Tā sākas ar piezīmi, kas norāda uz veco, un nākamie jaunumi pienāk tur."
+    ],
+    "notes": [
+      "Lai pārvietotu tikai vienu rutīnu vai pārvietotu jaunumus uz citu sarunu, kas jums jau ir ar aģentu, pasakiet to aģentam, piemēram, „pārvieto pirmdienas atskaiti uz jaunu tērzēšanu“. Jaunumus nevar pārvietot uz aģenta galveno sarunu vai uz uzdevuma, dokumenta, e-pasta vai SMS pavedienu.",
+      "Izvēlnes darbība ir pieejama sarunās sadaļā <strong>Notiekošie</strong>.",
+      "Vecā saruna saglabā savu vēsturi. Jau sākts darbs tiek pabeigts tur, kur tas sākās.",
+      "Grafiks, kas raksta tikai tad, kad tā paša sarunā ir kaut kas jauns, paliek savā vietā, un Nessie to pasaka.",
+      "Tikai jūs varat pārvietot jaunumus savā sarunā ar aģentu, un jums nav jābūt administratoram."
+    ]
+  },
+  "ticketWork": {
+    "title": "Darbs pie uzdevumiem",
+    "intro": "Kad aģents strādā pie uzdevumiem, katram projektam saņemat vienu sarunu sadaļā <strong>Notiekošie</strong>. Katru reizi, kad aģents sāk darbu pie uzdevuma, tur parādās kartīte <strong>Darbs sākts</strong>, un jaunumi par šo darbu pienāk kā atbildes zem kartītes.",
+    "items": [
+      "Kartīte nonāk pie īpašnieka, ja aģents ir privāts, un pie personas, kas darbu sāka, ja aģents ir koplietots, ja tā var atvērt projektu. Darbs, ko koplietots aģents uzņemas pats, kartīti nesaņem: tas paliek projekta kanālā un pie uzdevuma.",
+      "Zem kartītes aģents paziņo, kad uzdevumā ir uzdevis jautājumu, kad darbs ir iestrēdzis, līdz cilvēks to apskata, un kad darbs beidzas vai apstājas. Tā soļi paliek uzdevuma darba pavedienā.",
+      "Lai atbildētu, uzrakstiet vienu ziņu zem kartītes. Ja tā ir domāta darbam pie uzdevuma, aģents to pārsūta burtiski uz uzdevuma darba pavedienu, kur to lasa cilvēki, kas var atvērt šo pavedienu. Pielikumi netiek pārnesti: pievienojiet failus uzdevumam.",
+      "Jums ir vajadzīga atļauja rediģēt uzdevuma dēli. Ja nosūtījāt vairākas ziņas, aģents var palūgt atkārtot atbildi vienā ziņā vai uzrakstīt to pie uzdevuma. Ja darbs ir beidzies vai aģents nevar pārsūtīt jūsu atbildi, uzrakstiet to pie uzdevuma.",
+      "Lai uzdevuma jaunumi vairs nenāktu jūsu sarunā, izdzēsiet tā kartīti tīmekļa lietotnē. Pats darbs turpinās.",
+      "Ja uzdevums pāriet uz projektu, ko nevarat atvērt, tā nosaukums vairs netiek rādīts. Tiek publicētas tikai darba beigas, kā uzdevums, kas pārvietots uz citu projektu.",
+      "Projekta sarunai ir cilne <strong>Uzdevumi</strong> ar aģenta darbu šajā projektā. Tā ir tīmekļa lietotnē; tālruņa lietotnēm tās vēl nav.",
+      "Pēc projekta jaunumu pārvietošanas jau notiekošais darbs ar savu nākamo jaunumu saņem jaunu kartīti jaunajā sarunā."
+    ]
+  },
+  "unchanged": {
+    "title": "Kas paliek nemainīgs",
+    "items": [
+      "Šādi tiek kārtotas tikai sarunas ar aģentu, kurās ir viens cilvēks. Kanāli un grupu sarunas darbojas tāpat kā iepriekš.",
+      "Jau publicētās ziņas paliek savā vietā.",
+      "Rutīna, kas jau raksta kādā no jūsu tērzēšanām, turpina tur rakstīt, līdz jūs to pārvietojat. Šī tērzēšana tagad ir sadaļā <strong>Notiekošie</strong>, ja vien tā nav aģenta galvenā saruna.",
+      "Atkārtota rutīna, kas agrāk rakstīja aģenta galvenajā sarunā, tagad raksta savā sarunā sadaļā <strong>Notiekošie</strong>. Tas, ko tā jau ir publicējusi, paliek, kur bija.",
+      "Darbs pie uzdevuma, kuram jau ir kartīte <strong>Darbs sākts</strong>, turpina publicēt jaunumus zem šīs kartītes."
+    ]
   },
   "watch": {
     "title": "Vērojiet, kā tas strādā",

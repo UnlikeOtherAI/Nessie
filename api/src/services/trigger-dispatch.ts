@@ -2,6 +2,7 @@ import { isUntrustedInput } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildAgentActorContext } from '@nessie/team-admin/agent-run-start'
+import { triggerReportThreadId } from '@nessie/team-admin/agent-source-conversation'
 import { buildTriggerPrompt, isJsonRecord } from '@nessie/runtime'
 import {
   captureScheduledLaunchOrigin,
@@ -26,7 +27,7 @@ import {
 import { claimThreadRunOrPend, enqueueRunExecution, lockTriggerLaunchRevision,
   StaleTriggerLaunchError, triggerVisibilityOf } from '@nessie/db'
 import { dispatchWorkflowTrigger } from './trigger-dispatch-workflow.js'
-import { commitTriggerFire, recordManualTriggerDispatchFailure } from './trigger-fire-commit.js'
+import { commitTriggerFire, lockDispatchSlots, recordManualTriggerDispatchFailure } from './trigger-fire-commit.js'
 import { manualStartViewer, manualTriggerDedupeNamespace, withoutManualStarts } from './manual-start-visibility.js'
 import { TriggerOperationChanged, triggerOperationWhere, triggerRevisionWhere,
   type AdmittedTriggerOperation } from './trigger-operation-scope.js'
@@ -201,10 +202,12 @@ export const dispatchAgentTrigger = async (
     return { kind: 'rejected', reason: 'agent_not_bound' }
   }
 
+  // The target was checked above; the run happens where the trigger reports
+  // (D1), read with the trigger, and the delivery records it.
   const threadTarget = {
     channelId: trigger.targetChannelId,
     organizationId: thread.channel.organizationId,
-    threadId: trigger.targetThreadId,
+    threadId: triggerReportThreadId(trigger) ?? trigger.targetThreadId,
   }
 
   if (dedupeKey) {
@@ -288,6 +291,7 @@ export const dispatchAgentTrigger = async (
 
   try {
     const result = await dispatchTransaction(async (tx) => {
+      await lockDispatchSlots(tx, [{ agentId, threadId: threadTarget.threadId }])
       await lockTriggerLaunchRevision(tx, trigger.id, trigger.launchRevision)
       const delivery = await tx.agentTriggerDelivery.create({
         data: {
@@ -295,6 +299,7 @@ export const dispatchAgentTrigger = async (
           manualAuthority,
           payload: normalizedPayload,
           dedupeKey,
+          runThreadId: threadTarget.threadId,
           source: input.source,
           status: 'pending',
           triggerId: trigger.id,
@@ -460,7 +465,7 @@ export const dispatchAgentTrigger = async (
       if (admittedWhere && !await loadTrigger()) return { kind: 'rejected', reason: 'trigger_not_found' }
       return recordManualTriggerDispatchFailure(prisma, {
         ...provenance, manualAuthority, admittedWhere, dedupeKey, error,
-        payload: normalizedPayload, triggerId: trigger.id,
+        payload: normalizedPayload, runThreadId: threadTarget.threadId, triggerId: trigger.id,
       })
     }
     // sp-webhook: persist a retryable failed delivery so the worker retry poller
@@ -470,6 +475,8 @@ export const dispatchAgentTrigger = async (
       dedupeKey,
       error,
       payload: normalizedPayload,
+      // A connector-recovery retry stays in the conversation this occurrence was given.
+      runThreadId: threadTarget.threadId,
       source: input.source,
       triggerId: trigger.id,
     })

@@ -7,6 +7,11 @@ import type { TriggerRunTarget } from './trigger-run.js'
 
 type TriggerOccurrence = { source: string; dedupeKey?: string; payload: unknown; retry: boolean }
 
+/** Deletion locks the agent before removing its triggers. Take this guard before the first trigger lock. */
+export const lockLiveTriggerAgent = async (tx: Prisma.TransactionClient, agentId: string): Promise<boolean> =>
+  (await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT id FROM agents WHERE id = ${agentId}::uuid AND deleted_at IS NULL FOR SHARE`).length > 0
+
 /** Serialize the fire with trigger edits and removal of its destination grants. */
 export const lockTriggerFireScope = async (
   tx: Prisma.TransactionClient,
@@ -19,6 +24,7 @@ export const lockTriggerFireScope = async (
   )
   const claim = trigger.schedulerClaim ? Prisma.sql`AND scheduler_claim_id = ${trigger.schedulerClaim.id}::uuid
     AND next_run_at = ${trigger.schedulerClaim.nextRunAt}` : Prisma.empty
+  if (!await lockLiveTriggerAgent(tx, trigger.agentId)) return false
   const revision = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT id FROM agent_triggers
     WHERE id = ${trigger.id}::uuid AND launch_revision = ${trigger.launchRevision}
@@ -43,7 +49,7 @@ export const lockTriggerFireScope = async (
       AND a.agent_kind = ${trigger.agent.agentKind}::"AgentKind"
       AND a.team_id IS NOT DISTINCT FROM ${trigger.agent.teamId}::uuid
       AND a.project_id IS NOT DISTINCT FROM ${trigger.agent.projectId}::uuid
-    FOR SHARE OF t, c, a, o`)
+    FOR SHARE OF t, c, o`)
   if (!destination || destination.hosted !== admission.hosted || await resolveChannelOwningTeamId(tx, {
     channelId: trigger.targetChannelId, organizationId: executionOrigin.organizationId,
   }) !== (executionOrigin.teamId ?? null)) return false
@@ -79,10 +85,12 @@ export const lockTriggerFireCommit = async (
   admission: TriggerRunAdmission,
   input: Omit<TriggerOccurrence, 'retry'> & {
     savedMessage: boolean; retryDeliveryId?: string; visibilityRevision: string | null;
+    /** The occurrence's thread, whose run slot this fire claims; the target stays the approved address locked below. */
+    runThreadId: string
   },
 ): Promise<boolean> => {
   // Match the lock order used by manual fires before locking the trigger row.
-  if (!input.savedMessage) await lockThreadRunSlot(tx, { agentId: trigger.agentId, threadId: trigger.targetThreadId })
+  if (!input.savedMessage) await lockThreadRunSlot(tx, { agentId: trigger.agentId, threadId: input.runThreadId })
   const scopeLocked = await lockTriggerFireScope(tx, trigger, admission, {
     ...input, retry: Boolean(input.retryDeliveryId),
   })

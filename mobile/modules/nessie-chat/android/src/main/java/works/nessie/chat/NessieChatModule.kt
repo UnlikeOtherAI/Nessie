@@ -102,7 +102,16 @@ class NessieChatModule : Module() {
         Function("cancel") { owner: String, id: String -> synchronized(grants) { grants[owner]?.calls?.get(id)?.cancel() }; Unit }
         OnDestroy { synchronized(grants) { grants.keys.toList().forEach(::retire) } }
         AsyncFunction("perform") { owner: String, id: String, options: Map<String, String>, promise: Promise ->
-            try { perform(owner, id, options, { promise.resolve(it) }, { code, message, e, _ -> promise.reject(code, message, e) }) }
+            try {
+                perform(owner, id, options, { promise.resolve(it) }, { code, message, e, detail ->
+                    // The JS transport unpacks this pair. Never forward the full error payload.
+                    val apiCode = detail?.opt("code") as? String
+                    val reason = if (options["errorDetail"] == "1" && !apiCode.isNullOrEmpty()) {
+                        "nessie-http:" + JSONObject().put("code", apiCode).put("message", message.orEmpty())
+                    } else message
+                    promise.reject(code, reason, e)
+                })
+            }
             catch (error: Exception) { promise.reject("ERR_CHAT_REQUEST", error.message, error) }
         }
     }
@@ -197,8 +206,11 @@ class NessieChatModule : Module() {
                     }
                     next.use { result ->
                         if (!result.isSuccessful) {
-                            val detail = runCatching { JSONObject(result.peekBody(65536).string()).getJSONObject("error") }.getOrNull()
-                            reject("HTTP_${result.code}", detail?.text("message") ?: result.message, null, detail)
+                            val detail = runCatching {
+                                JSONObject(result.peekBody(65536).string()).getJSONObject("error")
+                            }.getOrNull()
+                            val message = detail?.opt("message") as? String
+                            reject("HTTP_${result.code}", message ?: result.message, null, detail)
                             return@use
                         }
                         val body = requireNotNull(result.body)

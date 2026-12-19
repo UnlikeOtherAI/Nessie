@@ -33,6 +33,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { usePagedList } from '../pagination/usePagedList'
 import { useAdmittedQuery, useApiQuery } from '../shared/api-hooks'
+import { sameConversationList } from './conversations/conversation-list-state'
 import { agentKeys } from './keys'
 
 export type AgentListScope = 'all' | 'visible'
@@ -186,7 +187,17 @@ export const useAgentDocuments = (agentId?: string) =>
 
 export type AgentConversationPage = ApiResponse<AgentConversationRecord[]>
 export type AgentConversationPages = InfiniteData<AgentConversationPage, string | undefined>
-export type AgentConversationRoom = { channelId: string | null; pageSize: number | null; search?: string }
+export type AgentConversationRoom = {
+  channelId: string | null
+  pageSize: number | null
+  search?: string
+  /** Workspace threads of this kind instead of conversations, which leave them out. */
+  work?: 'ticket' | 'document' | 'event'
+  /** With `work`: one project's workspace threads only (a project conversation's Tickets tab). */
+  projectId?: string
+  /** An agent DM's two halves: what a source reports into (`only`), or the chats (`exclude`). */
+  bound?: 'only' | 'exclude'
+}
 
 const agentConversationsPath = (
   agentId: string,
@@ -198,6 +209,9 @@ const agentConversationsPath = (
     cursor,
     limit: room?.pageSize ?? undefined,
     q: room?.search?.trim() || undefined,
+    work: room?.work,
+    projectId: room?.work ? room.projectId : undefined,
+    bound: room?.bound,
   })
 
 export const agentConversationsInfiniteQueryOptions = (
@@ -212,8 +226,10 @@ export const agentConversationsInfiniteQueryOptions = (
       apiClient.getPage<AgentConversationRecord[]>(agentConversationsPath(agentId, pageParam, room)),
     queryKey: room
       ? room.channelId
-        ? agentKeys.roomConversations(agentId, room.channelId, room.pageSize, room.search?.trim() ?? '')
-        : agentKeys.browsedConversations(agentId, room.pageSize, room.search?.trim() ?? '')
+        ? agentKeys.roomConversations(agentId, room.channelId, room.pageSize, room.search?.trim() ?? '',
+          room.bound ?? '')
+        : agentKeys.browsedConversations(agentId, room.pageSize, room.search?.trim() ?? '', room.work ?? '',
+          room.bound ?? '', room.work ? room.projectId ?? '' : '')
       : agentKeys.conversations(agentId),
   })
 
@@ -240,14 +256,13 @@ export const useAgentConversations = (
   const { refetchInterval } = options
   const room = options.room ?? null
 
+  const queryOptions = agentConversationsInfiniteQueryOptions(apiClient, agentId ?? '', room)
   const query = useInfiniteQuery({
-    ...agentConversationsInfiniteQueryOptions(apiClient, agentId ?? '', room),
+    ...queryOptions,
     enabled: Boolean(agentId) && (options.enabled ?? true),
     placeholderData: room
       ? (previousData, previousQuery) =>
-          previousQuery?.queryKey[1] === agentId && previousQuery?.queryKey[4] === room.channelId
-            ? previousData
-            : undefined
+          sameConversationList(previousQuery?.queryKey, queryOptions.queryKey) ? previousData : undefined
       : keepPreviousData,
     ...(refetchInterval === undefined
       ? {}

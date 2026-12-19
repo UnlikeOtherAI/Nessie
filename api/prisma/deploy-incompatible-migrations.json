@@ -46,5 +46,9 @@
   {
     "migration": "20261218093000_nessie_support_reporter_references",
     "reason": "Drain old API and worker replicas before dropping copied reporter profile columns. Older clients select those columns and can put the copied fields back into support records and relay jobs."
+  },
+  {
+    "migration": "20261218180000_agent_conversation_sources",
+    "reason": "Drain old API and worker replicas before trigger runs can happen in a report thread. An old worker cancels a run that is not in its trigger's target thread, and an old writer does not record an occurrence's run thread. Adding the generated threads.work_kind column also rewrites threads once, while nothing runs."
   }
 ]

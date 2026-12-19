@@ -221,11 +221,11 @@
   "startedWork": {
     "title": "Bir ajan görevinizde çalışmaya başladığında",
     "text": [
-      "Bir görevi bir ajana atadığınızda ya da ajanın işini başlatan bir sütuna taşıdığınızda, ajan sizinle olan konuşmanızda size bir <strong>Çalışma başladı</strong> kartı gönderir."
+      "Bir görevi bir ajana atadığınızda ya da ajanın işini başlatan bir sütuna taşıdığınızda, <strong>Devam edenler</strong> altındaki o projenin konuşmasında bir <strong>Çalışma başladı</strong> kartı görünür: paylaşılan bir ajanla kendi konuşmalarınızda ya da özel bir ajanda sahibinin konuşmalarında."
     ],
     "items": [
       "Kartta görev, işin durumu ve <strong>İş konuşmasını aç</strong> bulunur; ajan ilerlemesini burada paylaşır. Açmak için görevi seçin.",
-      "Aynı konuşmada ajana iş hakkında soru sorun. Kartı gönderdiğini hatırlar.",
+      "İş hakkında soru sormak ya da ajanı yanıtlamak için kartın altına yazın.",
       "Özel bir ajan yalnızca sahibine bilgi verir.",
       "Ajan, iş bitene kadar görevin sahibidir. İş devam ederken en az saatte bir kontrol eder.",
       "İş bir bilgisayar gerektiriyorsa ve ajan için uygun bir bilgisayar yoksa, görevde neyin eksik olduğunu yazar ve bir saat içinde yeniden dener.",

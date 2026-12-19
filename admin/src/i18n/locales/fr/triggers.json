@@ -173,7 +173,8 @@
     "agentInChannel": "{{agent}} dans {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "flux de travail {{id}}",
-    "unassigned": "non attribué"
+    "unassigned": "non attribué",
+    "conversationHidden": "Une conversation dans un message direct que vous ne pouvez pas ouvrir"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie n’a pas pu vérifier qui a autorisé ce déclencheur. Réautorisez-le pour le relancer.",
@@ -398,7 +399,10 @@
     "enabled": "Activé",
     "cancel": "Annuler",
     "creating": "Création…",
-    "createTrigger": "Créer le déclencheur"
+    "createTrigger": "Créer le déclencheur",
+    "reportOwn": "Ses mises à jour apparaîtront dans une conversation à part.",
+    "reportHere": "Ses mises à jour apparaîtront dans cette conversation.",
+    "postHere": "Publier plutôt dans cette conversation"
   },
   "machineAccess": {
     "ownerFallback": "la personne qui a configuré l’accès",
@@ -813,7 +817,7 @@
         "document_woken": "Travail repris après une modification du document",
         "reminder_cancelled": "Rappel annulé"
       },
-      "readOnlyNotice": "Seules les personnes autorisées à modifier le tableau de ce ticket peuvent écrire dans son fil de travail. Commentez le ticket pour donner plus d’informations à l’agent.",
+      "readOnlyNotice": "Seules les personnes autorisées à modifier le tableau de ce ticket peuvent écrire dans son fil de travail.",
       "noWake": {
         "work_ended": "Le travail sur ce ticket est terminé ; un message ici ne réveillera personne. Placez le ticket dans une colonne de démarrage pour le relancer.",
         "not_followed": "Le déclencheur de ce ticket ne lit pas les messages de son fil de travail ; un message ici ne réveillera personne. Commentez plutôt le ticket.",
@@ -1115,7 +1119,7 @@
     "sourceBlocked": "Un lecteur général prend en charge les arrivées dans la boîte de réception. Vérifiez les actions du courrier entrant de ce compte.",
     "managedInClients": "Gérer cette source dans Clients",
     "anotherAgent": "Un autre agent",
-    "destinationConflict": "Cette surveillance publie déjà dans une autre conversation privée. Ouvrez son déclencheur pour la modifier.",
+    "destinationConflict": "Cette surveillance existe déjà et publie ailleurs. Pour changer l’endroit où elle publie, demandez à l’agent de déplacer ses mises à jour.",
     "automaticUnavailable": "Les réponses automatiques ne sont pas disponibles pour ce fournisseur.",
     "loading": "Chargement des déclencheurs…",
     "loadError": "Les déclencheurs n’ont pas pu être chargés.",
