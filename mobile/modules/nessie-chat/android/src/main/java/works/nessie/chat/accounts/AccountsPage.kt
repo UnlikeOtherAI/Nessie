@@ -151,8 +151,8 @@ private fun ClientsAccountDetail(session: PageSession, endpoint: JSONObject, act
         NessieSection(title = label("accounts.activateTitle")) {
             PageNote(label("accounts.activateHelp"))
             NessiePageMargin {
-                NessieDateField(label("accounts.priorSenderStopped"), stopped, { stopped = it },
-                    mode = NessieDateMode.DateTime, max = Date(), locale = session.copy.locale)
+                LocalDateTimeRow(session.copy, label("accounts.priorSenderStopped"), stopped, { stopped = it },
+                    mode = NessieDateMode.DateTime, max = Date())
             }
             ClientMarketingField(label("accounts.handoverReference"), handover, { handover = it })
             PageButton(label("accounts.activate"), handover.trim().length >= 8 && actions.busy == null) {

@@ -273,8 +273,8 @@ private fun NewsletterCampaignAction(
         }
     }
     if (action == "schedule") NessiePageMargin {
-        NessieDateField(newsletterCopy(session, "schedule.when"), date, { date = it },
-            mode = NessieDateMode.DateTime, min = Date(), locale = session.copy.locale)
+        LocalDateTimeRow(session.copy, newsletterCopy(session, "schedule.when"), date, { date = it },
+            mode = NessieDateMode.DateTime, min = Date())
     }
     if (action == "duplicate" || action == "resend") {
         ClientMarketingField(newsletterCopy(session, if (action == "duplicate") "new.name" else "resend.subject"),

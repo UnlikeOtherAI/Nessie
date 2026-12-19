@@ -69,12 +69,12 @@ internal fun CalendarAvailability(session: PageSession, actions: PageActions) {
             })
             if (hours != null) {
                 fun time(value: String) = clock.parse(value.takeIf { clockPattern.matches(it) } ?: "00:00")!!
-                NessieDateField(t("timeOff.from"), time(hours.first), {
+                LocalDateTimeRow(session.copy, t("timeOff.from"), time(hours.first), {
                     edits[day] = clock.format(it) to hours.second
-                }, mode = NessieDateMode.Time, locale = session.copy.locale)
-                NessieDateField(t("timeOff.until"), time(hours.second), {
+                }, mode = NessieDateMode.Time)
+                LocalDateTimeRow(session.copy, t("timeOff.until"), time(hours.second), {
                     edits[day] = hours.first to clock.format(it)
-                }, mode = NessieDateMode.Time, locale = session.copy.locale)
+                }, mode = NessieDateMode.Time)
                 if (hours.first >= hours.second || !clockPattern.matches(hours.first) || !clockPattern.matches(hours.second)) {
                     NessieErrorState(t("hours.invalid"), layout = NessieStateLayout.Inline)
                 }
@@ -115,10 +115,10 @@ internal fun CalendarAvailability(session: PageSession, actions: PageActions) {
             PageNote(session.copy.date(row.text("start")) + " · " + session.copy.date(row.text("end")))
             PageButton(t("timeOff.remove"), actions.busy == null) { saveEntries(entries.filter { it.id != row.id }) }
         }
-        NessieDateField(t("timeOff.from"), from, { from = it },
-            mode = NessieDateMode.DateTime, locale = session.copy.locale)
-        NessieDateField(t("timeOff.until"), to, { to = it },
-            mode = NessieDateMode.DateTime, locale = session.copy.locale)
+        LocalDateTimeRow(session.copy, t("timeOff.from"), from, { from = it },
+            mode = NessieDateMode.DateTime)
+        LocalDateTimeRow(session.copy, t("timeOff.until"), to, { to = it },
+            mode = NessieDateMode.DateTime)
         val valid = to.time - from.time in 1L..31_622_400_000L
         PageButton(t("timeOff.add"), valid && entries.size < 50 && actions.busy == null) {
             val next = entries + JSONObject().put("id", UUID.randomUUID().toString())

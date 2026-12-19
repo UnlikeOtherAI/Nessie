@@ -13,6 +13,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.util.Calendar
+import java.util.Date
 import works.nessie.ui.*
 
 @Composable
@@ -89,6 +91,17 @@ private fun PageContent(session: PageSession) {
             "saved-replies", "email-tracking", "translation-settings") -> ClientSettingsPage(session)
         else -> LaunchedEffect(session.route.owner) { session.emit("present-web") }
     }
+}
+
+/** All NessieDateField users follow the selected language, including the spoken time controls. */
+@Composable
+internal fun LocalDateTimeRow(
+    copy: PageCopy, label: String, value: Date, update: (Date) -> Unit,
+    mode: NessieDateMode = NessieDateMode.Date, min: Date? = null, max: Date? = null,
+) {
+    val firstDay = remember(copy.locale) { Calendar.getInstance(copy.locale).firstDayOfWeek - Calendar.SUNDAY }
+    NessieDateField(label, value, update, mode = mode, min = min, max = max, locale = copy.locale,
+        weekStartsOn = firstDay, hourLabel = copy("hour"), minuteLabel = copy("minute"))
 }
 
 /** Shared by a list and its action buttons. Failed writes are never automatically replayed. */

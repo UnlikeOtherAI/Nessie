@@ -46,8 +46,7 @@ internal fun RecordHours(session: PageSession, label: String, value: JSONObject?
             fun changeException(key: String, next: Any) {
                 modify { it.getJSONArray("exceptions").getJSONObject(index).put(key, next) }
             }
-            NessieDateField(session.hours("exceptionDate"), date, { changeException("date", format.format(it)) },
-                locale = session.copy.locale)
+            LocalDateTimeRow(session.copy, session.hours("exceptionDate"), date, { changeException("date", format.format(it)) })
             HoursDay(session, exception.obj("hours")) { changeException("hours", it) }
             PageButton(session.hours("removeException")) { modify { it.getJSONArray("exceptions").remove(index) } }
         }
@@ -81,11 +80,10 @@ private fun HoursDay(session: PageSession, value: JSONObject, update: (JSONObjec
         for (key in listOf("start", "end")) {
             val minutes = row.optInt(key) % 1440
             val time = Calendar.getInstance().apply { set(2001, 0, 1, minutes / 60, minutes % 60, 0) }.time
-            NessieDateField(session.hours(key), time, { next ->
+            LocalDateTimeRow(session.copy, session.hours(key), time, { next ->
                 val calendar = Calendar.getInstance().apply { this.time = next }
                 set(key, calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE))
-            }, mode = NessieDateMode.Time, locale = session.copy.locale, hourLabel = session.copy("hour"),
-                minuteLabel = session.copy("minute"))
+            }, mode = NessieDateMode.Time)
         }
         NessieSelect(session.hours("endDay"), row.optInt("endDayOffset"), { set("endDayOffset", it) },
             listOf(NessieOption(0, session.hours("sameDay")), NessieOption(1, session.hours("nextDay"))))

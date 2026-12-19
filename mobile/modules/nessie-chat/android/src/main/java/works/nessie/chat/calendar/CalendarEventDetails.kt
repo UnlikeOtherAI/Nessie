@@ -1,16 +1,33 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.Composable
+import java.text.DateFormat
 import org.json.JSONObject
 import works.nessie.ui.*
+
+internal fun PageSession.eventTitle(event: JSONObject) = event.text("title").ifBlank {
+    when {
+        event.optBoolean("away") -> cal("away")
+        event.optBoolean("free") -> cal("free")
+        else -> cal("busy")
+    }
+}
 
 @Composable
 internal fun CalendarEventDetails(
     session: PageSession, event: JSONObject, roster: List<JSONObject>, visible: List<JSONObject>,
 ) {
-    PageNote(event.text("title").ifEmpty { session.cal("busy") })
-    PageNote(session.copy.date(event.text("start")) + " · " + session.copy.date(event.text("end")))
-    if (event.optBoolean("allDay")) PageNote(session.cal("allDay"))
+    PageNote(session.eventTitle(event))
+    val allDay = event.optBoolean("allDay")
+    calendarEventInterval(event)?.let { range ->
+        val locale = session.copy.locale
+        val format = if (allDay) DateFormat.getDateInstance(DateFormat.MEDIUM, locale)
+            else DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale)
+        val start = format.format(range.start)
+        val end = format.format(calendarLastDay(range.end, allDay))
+        PageNote(if (allDay && start == end) start else "$start · $end")
+    }
+    if (allDay) PageNote(session.cal("allDay"))
     if (event.optBoolean("free")) PageNote(session.cal("details.markedFree"))
     if (event.isNull("title")) {
         if (!event.optBoolean("free")) PageNote(session.cal("details.busyOnly"))

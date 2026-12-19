@@ -143,7 +143,7 @@ private fun EndRecordAffiliation(
         val result = outcome
         if (result != null) RecordOutcome(session, actions, result) { submit(it) }
         else {
-            NessieDateField(session.records("profiles.endDate"), date, { date = it }, locale = session.copy.locale)
+            LocalDateTimeRow(session.copy, session.records("profiles.endDate"), date, { date = it })
             if (formatted < start) PageNote(session.records("profiles.endDateBeforeStart"))
             PageButton(label, formatted >= start && actions.busy == null) { submit() }
         }

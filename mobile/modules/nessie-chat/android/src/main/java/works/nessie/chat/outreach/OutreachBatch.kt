@@ -214,8 +214,8 @@ internal fun OutreachBatchEditor(
     if (channel != "whatsapp") NessieSwitchRow(label("r.setup.translate"), translate, { translate = it })
     NessieSwitchRow(label("r.setup.whenLater"), schedule, { schedule = it })
     if (schedule) NessiePageMargin {
-        NessieDateField(label("r.setup.whenAt"), date, { date = it }, mode = NessieDateMode.DateTime,
-            min = Date(), locale = session.copy.locale)
+        LocalDateTimeRow(session.copy, label("r.setup.whenAt"), date, { date = it }, mode = NessieDateMode.DateTime,
+            min = Date())
     }
     val hasWording = selected != null || channel != "whatsapp" && body.isNotBlank() &&
         (channel != "email" || subject.isNotBlank())

@@ -156,7 +156,7 @@ internal fun NewTicket(session: PageSession, initialText: String = "", onClose: 
             NessieSelect(t("Unassigned"), owner, { owner = it }, choices.value?.owners.orEmpty(), enabled = !busy)
         }
         NessieSwitchRow(t("Deadline"), deadline, { if (!busy) deadline = it })
-        if (deadline) NessieDateField(t("Due date"), Date(due), { if (!busy) due = it.time }, locale = t.locale)
+        if (deadline) LocalDateTimeRow(t, t("Due date"), Date(due), { if (!busy) due = it.time })
         if (!fields.value?.labels.isNullOrEmpty()) NessieSection(title = t("Labels")) {
             fields.value?.labels.orEmpty().forEach { tag ->
                 NessieChoiceRow(tag.directoryName, tag.id in currentLabels, {

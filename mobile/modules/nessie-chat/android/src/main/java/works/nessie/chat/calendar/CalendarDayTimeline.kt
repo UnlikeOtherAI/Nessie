@@ -40,7 +40,7 @@ internal fun CalendarDayTimeline(
             for (event in person.rows("events")) {
                 if (account != null && event.text("connectionId") != account) continue
                 val interval = calendarEventInterval(event)?.intersect(day) ?: continue
-                entries.add(TimelineEntry(interval, event.text("title").ifBlank { session.cal("busy") },
+                entries.add(TimelineEntry(interval, session.eventTitle(event),
                     if (event.optBoolean("free")) NessieTone.Neutral else NessieTone.Info, event, detail = name))
             }
             for (event in person.rows("timeOff")) {
@@ -54,7 +54,7 @@ internal fun CalendarDayTimeline(
         if (focus != null && calendar.id != focus) continue
         for (event in calendar.rows("events")) {
             val interval = calendarEventInterval(event)?.intersect(day) ?: continue
-            entries.add(TimelineEntry(interval, event.text("title").ifBlank { session.cal("busy") },
+            entries.add(TimelineEntry(interval, session.eventTitle(event),
                 NessieTone.Accent, event, calendar, calendar.text("name")))
         }
     }
@@ -65,7 +65,7 @@ internal fun CalendarDayTimeline(
             else clock.format(entry.interval.start) + " – " + clock.format(entry.interval.end)
         NessieTimelineItem(time, Modifier.padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s8),
             tone = entry.tone, isLast = index == entries.lastIndex) {
-            NessieListRow(entry.label, subtitle = listOf(entry.detail, event?.text("location").orEmpty())
+            NessieListRow(entry.label, subtitle = listOf(entry.detail, if (event == null || event.isNull("title")) "" else event.text("location"))
                 .filter(String::isNotBlank).joinToString(" · ").ifBlank { null },
                 accessory = NessieRowAccessory.Chevron, onClick = {
                     if (event == null) onFree(entry.interval.start) else onEvent(event, entry.calendar)

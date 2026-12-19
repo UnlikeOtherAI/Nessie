@@ -1,5 +1,9 @@
 package works.nessie.chat
 
+import android.content.res.Configuration
+import android.view.ContextThemeWrapper
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
@@ -41,5 +45,19 @@ internal fun PagesTheme(copy: PageCopy, palette: Map<String, String>, content: @
             decrease = copy("ui.decrease"), increase = copy("ui.increase"),
             pageOf = copy("Page %1\$lld of %2\$lld").replace("lld", "d"))
     }
-    CompositionLocalProvider(LocalPagePalette provides palette) { NessieTheme(theme, strings, content) }
+    // Material supplies sheet dismissal and accessibility actions from Android resources.
+    // Scope their locale to this page without changing the Activity or the WebView.
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val localized = remember(copy.locale, context, configuration) {
+        if (configuration.locales[0] == copy.locale || copy.launch) context
+        else ContextThemeWrapper(context, 0).apply {
+            applyOverrideConfiguration(Configuration().apply { setLocale(copy.locale) })
+        }
+    }
+    CompositionLocalProvider(
+        LocalPagePalette provides palette,
+        LocalContext provides localized,
+        LocalConfiguration provides localized.resources.configuration,
+    ) { NessieTheme(theme, strings, content) }
 }

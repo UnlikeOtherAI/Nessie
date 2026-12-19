@@ -42,7 +42,7 @@ internal fun CalendarPage(session: PageSession) {
     val path = clientsQuery("/api/v1/comms/calendar/team-week", mapOf(
         "from" to wireTime(first.time), "to" to wireTime(first.shiftDays(count).time), "people" to query["people"],
     ))
-    val read = readPage(path, actions.version) { session.get(path) }
+    val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
     val directory = readPage(CALENDARS, actions.version) { session.get(CALENDARS) }
     val hoursPath = "/api/v1/workflows/settings/scoped?scope=user&keys=person.workingHours"
     val hours = readPage(hoursPath, actions.version) {
@@ -52,16 +52,24 @@ internal fun CalendarPage(session: PageSession) {
     val people = read.value?.rows("people").orEmpty()
     val slots = calendarFreeTime(people, hours.value?.takeUnless { it.length() == 0 },
         CalendarInterval(first.time, first.shiftDays(count).time), minutes)
-    var draft by remember(session.route.address) {
+    var draft by remember(session.route.address, read.accessLost) {
         mutableStateOf<AndroidCalendarDraft?>(if (query["schedule"] == "1") AndroidCalendarDraft(null, day.time) else null)
     }
-    var detail by remember(session.route.address) { mutableStateOf<JSONObject?>(null) }
+    // Guest and availability disclosure can change on the next authoritative read.
+    var detail by remember(session.route.address, read.value) { mutableStateOf<JSONObject?>(null) }
 
     fun change(vararg changes: Pair<String, String?>) = session.open(clientsQuery("/calendar", query + changes))
 
     ClientsNativeScreen(session, session.cal("title"), actions, read, session.copy("Something went wrong")) {
         val edit = draft
         val event = detail
+        if (edit?.event != null && read.value != null && read.value.rows("calendars").none { calendar ->
+                calendar.id == edit.calendar?.id && calendar.optBoolean("canChange") &&
+                    calendar.rows("events").any { it.id == edit.event.id }
+            }) {
+            LaunchedEffect(edit) { draft = null }
+            return@ClientsNativeScreen
+        }
         when {
             edit != null -> CalendarEditor(
                 session, edit, query["guest"].orEmpty(), read.value?.rows("roster").orEmpty(), minutes, actions,
@@ -81,9 +89,9 @@ internal fun CalendarPage(session: PageSession) {
                         listOf(NessieOption(false, session.cal("view.day")), NessieOption(true, session.cal("view.week"))))
                 }
                 NessiePageMargin {
-                    NessieDateField(session.copy("Date"), day.time, {
+                    LocalDateTimeRow(session.copy, session.copy("Date"), day.time, {
                         change("day" to dayFormat().format(it))
-                    }, locale = session.copy.locale)
+                    })
                 }
                 NessieChipStrip {
                     NessieChip(session.cal(if (week) "previousWeek" else "previousDay"),
@@ -213,12 +221,12 @@ private fun CalendarEditor(
         }
         val dateMode = if (allDay) NessieDateMode.Date else NessieDateMode.DateTime
         NessiePageMargin {
-            NessieDateField(session.cal("nessie.event.start"), from, { if (enabled) from = it },
-                mode = dateMode, locale = session.copy.locale)
+            LocalDateTimeRow(session.copy, session.cal("nessie.event.start"), from, { if (enabled) from = it },
+                mode = dateMode)
         }
         NessiePageMargin {
-            NessieDateField(session.cal("nessie.event.end"), until, { if (enabled) until = it },
-                mode = dateMode, locale = session.copy.locale)
+            LocalDateTimeRow(session.copy, session.cal("nessie.event.end"), until, { if (enabled) until = it },
+                mode = dateMode)
         }
         NessiePageMargin {
             NessieTextField(location, { location = it }, session.cal("nessie.event.place"), enabled = enabled)
@@ -289,7 +297,7 @@ private fun CalendarEditor(
                 done()
             }
         }
-        if (event != null) PageButton(session.cal(if (deleting) "nessie.event.removeAsk" else "nessie.event.remove"), enabled) {
+        if (event != null && destination != null) PageButton(session.cal(if (deleting) "nessie.event.removeAsk" else "nessie.event.remove"), enabled) {
             if (!deleting) deleting = true else actions.submit("delete", session.cal("tryAgain")) {
                 session.exchange("$CALENDARS/events/${segment(event.id)}", "DELETE")
                 actions.refresh()

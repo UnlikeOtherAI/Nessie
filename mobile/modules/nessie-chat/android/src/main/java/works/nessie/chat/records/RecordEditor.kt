@@ -209,8 +209,7 @@ internal fun RecordDate(session: PageSession, label: String, dateOnly: Boolean, 
     fun set(date: Date) = change(if (dateOnly) formatter.format(date) else wireTime(date))
     if (selected == null) PageButton(label) { set(Date()) }
     else {
-        NessieDateField(label, selected, ::set, mode = if (dateOnly) NessieDateMode.Date else NessieDateMode.DateTime,
-            locale = session.copy.locale)
+        LocalDateTimeRow(session.copy, label, selected, ::set, mode = if (dateOnly) NessieDateMode.Date else NessieDateMode.DateTime)
         PageButton(session.records("profiles.clear")) { change(null) }
     }
 }

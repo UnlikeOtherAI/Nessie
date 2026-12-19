@@ -83,6 +83,9 @@ For recovery checks, launch the device fixture with the following Android intent
 - Open `/calendar`. Inspect the guest reply on Proof review, then create an
   event in Press. Change the destination to Personal and check the saved
   request has no team attendees, team-wide invitation or away flag.
+- In Czech (`--es language cs`), open Vaše pracovní doba. Open the start time and
+  check that Hodina and Minuta identify separate controls. In Časové pásmo, search
+  for Prague and select Europe/Prague. Check that the sheet dismissal is localized.
 
 ## End-to-end checks
 

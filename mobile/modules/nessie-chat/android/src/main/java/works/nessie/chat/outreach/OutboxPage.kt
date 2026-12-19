@@ -283,8 +283,8 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
         }
         if (action == "schedule") {
             NessiePageMargin {
-                NessieDateField(label("b.schedule.when"), date, { date = it }, mode = NessieDateMode.DateTime,
-                    min = Date(), locale = session.copy.locale)
+                LocalDateTimeRow(session.copy, label("b.schedule.when"), date, { date = it }, mode = NessieDateMode.DateTime,
+                    min = Date())
             }
             PageButton(label("b.schedule.confirm"), idle && date.after(Date())) { confirmed = true }
         }
