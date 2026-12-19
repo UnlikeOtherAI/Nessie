@@ -56,23 +56,26 @@ test('a ten-minute schedule from the 21:39 preparation clock is future and keeps
 
 test('scheduling guidance only appears for an admitted tool outside a dashboard', () => {
   const context = makeContext('Aria')
-  const prompt = (hasScheduleTask: boolean, hasCalendarUpdate = false) =>
-    buildModelPrompt([], context, 'Hello', null, { hasScheduleTask, hasCalendarUpdate })
+  const prompt = (hasScheduleTask: boolean, hasCalendarUpdate = false, hasCalendarSearch = false) =>
+    buildModelPrompt([], context, 'Hello', null, { hasScheduleTask, hasCalendarUpdate, hasCalendarSearch })
       .map(message => message.content).join('\n')
-  const guidance = /Use schedule_task for recurring checks/
+  const guidance = /Checks use schedule_task without a calendar/
   assert.doesNotMatch(prompt(false), guidance)
   assert.match(prompt(true), guidance)
   assert.doesNotMatch(prompt(false), /calendar editor/)
   assert.match(prompt(true), /For meetings explain missing access/)
   assert.doesNotMatch(prompt(true, true), /No built-in calendar editor/)
-  assert.match(prompt(true, true), /Verify calendar edit access first/)
+  assert.match(prompt(true, true), /For meeting edits, verify calendar access first/)
+  assert.doesNotMatch(prompt(true, true), /calendar_events_list/)
+  assert.match(prompt(true, true, true), /For meetings use calendar_events_list first.*approval/)
+  assert.match(prompt(true, false, true), /No built-in calendar editor/)
   const turns = buildModelPrompt([{ role: 'assistant', content: 'Give me the ID and I can move it.' }],
     context, 'Can you?', null, { hasScheduleTask: true })
   const editor = turns.findIndex(turn => turn.content?.includes('No built-in calendar editor'))
   const previous = turns.findIndex(turn => turn.role === 'assistant')
   assert.ok(previous >= 0 && previous < editor && editor < turns.length - 1)
   assert.equal(providerInputOriginOf(turns[editor]!), 'run_facts')
-  assert.match(turns[editor]?.content ?? '', /Pick missing days and times without asking/)
+  assert.match(turns[editor]?.content ?? '', /Pick missing days\/times yourself/)
   assert.match(turns[editor]?.content ?? '', /Put projects in instructions, omit target unless posting elsewhere/)
   context.channel.dashboardId = '00000000-0000-4000-8000-000000000001'
   assert.doesNotMatch(prompt(true), guidance)

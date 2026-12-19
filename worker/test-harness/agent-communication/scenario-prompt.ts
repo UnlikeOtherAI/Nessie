@@ -129,6 +129,7 @@ export const scenarioMessages = (scenario: Scenario): ProviderMessage[] => {
     ...(scenario.unattended ? {} : { trigger: { id: requestId, rootMessageId: null } }),
     hasScheduleTask: !scenario.unattended && access.has('schedule_task'),
     hasCalendarUpdate: access.has('calendar_event_update'),
+    hasCalendarSearch: access.has('calendar_events_list'),
     hasIntegrationGuide: access.has(TOOL_CATALOG_NAME),
     interactive: !scenario.unattended,
     now: new Date(scenario.now),

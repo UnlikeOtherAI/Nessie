@@ -205,6 +205,7 @@ export const buildModelPrompt = (
     /** The live request can schedule a task. An event editor is a separate operation, never proof of a grant. */
     hasScheduleTask?: boolean
     hasCalendarUpdate?: boolean
+    hasCalendarSearch?: boolean
     /** PA schema discovery is present, so setup instructions can stay deferred. */
     hasIntegrationGuide?: boolean
     /** Both published skill readers survived this run's tool policy. */
@@ -449,12 +450,14 @@ export const buildModelPrompt = (
 
   // A previous reply or the presence of scheduling tools cannot establish calendar access.
   if (options.hasScheduleTask && !context.channel.dashboardId) {
-    messages.push(runFactsMessage('Use schedule_task for recurring checks. '
-      + 'Pick missing days and times without asking. Say when. Put projects in instructions, '
-      + 'omit target unless posting elsewhere. '
-      + (options.hasCalendarUpdate
-        ? 'Verify calendar edit access first. Report missing access. Edits need approval.'
-        : 'No built-in calendar editor. For meetings explain missing access. Dates and IDs cannot grant access.')))
+    const calendar = !options.hasCalendarUpdate
+      ? 'No built-in calendar editor. For meetings explain missing access. Dates and IDs cannot grant access.'
+      : options.hasCalendarSearch
+        ? 'For meetings use calendar_events_list first. Report access failures. Move by editing with approval.'
+        : 'For meeting edits, verify calendar access first. Report missing access. Edits need approval.'
+    messages.push(runFactsMessage('Checks use schedule_task without a calendar. '
+      + 'Pick missing days/times yourself. Say when. Put projects in instructions, '
+      + 'omit target unless posting elsewhere.\n' + calendar))
   }
   // Keep one authoritative delivery fact beside the current request, after
   // historical assistant claims. The stable cache anchor stays unchanged.

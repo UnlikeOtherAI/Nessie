@@ -466,6 +466,7 @@ export const prepareRunExecution = async (
       hasAccountConnectionsTool: resolvedToolIds.has('account_connections_list'),
       hasScheduleTask: liveRequester && !admission.clientsReply && hasOperation('schedule_task'),
       hasCalendarUpdate: hasOperation('calendar_event_update'),
+      hasCalendarSearch: hasOperation('calendar_events_list'),
       hasIntegrationGuide: true,
       hasPlatformSkills,
       hasCapabilityWorkers: resolvedToolIds.has(CAPABILITY_USE_TOOL_ID),
