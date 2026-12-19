@@ -55,11 +55,14 @@ test('a ten-minute schedule from the 21:39 preparation clock is future and keeps
 
 test('scheduling guidance only appears for an admitted tool outside a dashboard', () => {
   const context = makeContext('Aria')
-  const prompt = (hasScheduleTask: boolean) =>
-    buildModelPrompt([], context, 'Hello', null, { hasScheduleTask })[0]?.content ?? ''
+  const prompt = (hasScheduleTask: boolean, hasCalendarUpdate = false) =>
+    buildModelPrompt([], context, 'Hello', null, { hasScheduleTask, hasCalendarUpdate })[0]?.content ?? ''
   const guidance = /Schedule recurring checks with schedule_task/
   assert.doesNotMatch(prompt(false), guidance)
   assert.match(prompt(true), guidance)
+  assert.match(prompt(true), /Say you cannot reschedule meetings/)
+  assert.doesNotMatch(prompt(true, true), /No built-in calendar editor/)
+  assert.match(prompt(true, true), /Verify edit access before offering changes/)
   context.channel.dashboardId = '00000000-0000-4000-8000-000000000001'
   assert.doesNotMatch(prompt(true), guidance)
   assert.match(prompt(true), /Schedule updates into this conversation/)
