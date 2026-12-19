@@ -7,8 +7,8 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   category: 'scheduling',
   summary: 'Create or amend this agent\'s scheduled task.',
   label: 'Schedule Task',
-  description: 'Use recurring cron for weekly checks. Pick weekdays on the conversation clock unless specified. '
-    + 'To fix timing, read by id and amend in place. Replace instructions, keep destination and authorizer, '
+  description: 'Use recurring cron for weekly checks. Choose missing weekdays on the conversation clock. '
+    + 'For edits read by id, replace instructions, keep destination and authorizer, '
     + 'omit unchanged schedule/name. Verify receipt.',
   parameters: {
     type: 'object',
@@ -51,8 +51,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
       },
       target: {
         type: 'string',
-        description:
-          'Omit here. Else channel ID or project/channel slug from channel_find.',
+        description: 'Omit unless asked to post elsewhere. Use a channel ID or project/channel slug from channel_find.',
       },
       name: {
         type: 'string',
@@ -60,7 +59,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
       conversation: {
         type: 'string',
         enum: ['own', 'here'],
-        description: 'Repeating DM tasks default to "own" (fresh chat). '
+        description: 'DM repeats default to "own" (fresh chat). '
           + '"here" on request or for one-offs. With id only when starting repeats.',
       },
     },
