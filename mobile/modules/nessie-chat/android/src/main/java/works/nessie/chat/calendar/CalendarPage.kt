@@ -56,13 +56,16 @@ internal fun CalendarPage(session: PageSession) {
         mutableStateOf<AndroidCalendarDraft?>(if (query["schedule"] == "1") AndroidCalendarDraft(null, day.time) else null)
     }
     // Guest and availability disclosure can change on the next authoritative read.
-    var detail by remember(session.route.address, read.value) { mutableStateOf<JSONObject?>(null) }
+    var detail by remember(path, read.accessLost) { mutableStateOf<CalendarSelection?>(null) }
+    val event = read.value?.let { detail?.resolve(it, session) }
+    LaunchedEffect(detail, read.value) {
+        if (detail != null && read.value != null && event == null) detail = null
+    }
 
     fun change(vararg changes: Pair<String, String?>) = session.open(clientsQuery("/calendar", query + changes))
 
     ClientsNativeScreen(session, session.cal("title"), actions, read, session.copy("Something went wrong")) {
         val edit = draft
-        val event = detail
         if (edit?.event != null && read.value != null && read.value.rows("calendars").none { calendar ->
                 calendar.id == edit.calendar?.id && calendar.optBoolean("canChange") &&
                     calendar.rows("events").any { it.id == edit.event.id }
@@ -127,9 +130,9 @@ internal fun CalendarPage(session: PageSession) {
                         CalendarDayTimeline(session, CalendarInterval(start, end), people, calendars,
                             focus, query["account"], slots, minutes,
                             onFree = { draft = AndroidCalendarDraft(null, start, start = it) },
-                            onEvent = { row, calendar ->
+                            onEvent = { row, calendar, selection ->
                                 if (calendar?.optBoolean("canChange") == true) draft = AndroidCalendarDraft(calendar, start, row)
-                                else detail = row
+                                else detail = selection
                             })
                         calendars.filter { (focus == null || it.id == focus) && it.optBoolean("canChange") }.forEach { calendar ->
                             NessieListRow(session.cal("nessie.addEvent"), subtitle = calendar.text("name"),

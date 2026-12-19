@@ -31,6 +31,7 @@ import kotlin.coroutines.resumeWithException
 class NessieChatModule : Module() {
     private class Grant(val origin: HttpUrl, val scope: List<String>, var token: String) {
         val calls = mutableMapOf<String, Call>()
+        val activity = mutableSetOf<okhttp3.WebSocket>()
         val files = mutableListOf<File>()
     }
     private val grants = mutableMapOf<String, Grant>()
@@ -123,12 +124,28 @@ class NessieChatModule : Module() {
         routes.value -= owner
         grant.token = ""
         grant.calls.values.forEach(Call::cancel)
+        grant.activity.forEach { it.cancel() }
         grant.files.forEach(File::delete)
     }
 
     internal suspend fun request(route: PageRoute, options: Map<String, String>, receive: ((PageEvent) -> Unit)?): String =
         if (options["kind"] == "render") renderer.render(route.owner, options) { route.owner in routes.value }
-        else suspendCancellableCoroutine { continuation ->
+        else if (options["kind"] == "inboxActivity") {
+            val request = synchronized(grants) {
+                val grant = grants[route.owner] ?: throw kotlinx.coroutines.CancellationException()
+                Request.Builder().url(requireNotNull(grant.origin.resolve("/api/v1/messaging/activity")))
+                    .header("Authorization", "Bearer ${grant.token}").build()
+            }
+            listenForInboxActivity(streaming, request, route, register = { socket, open ->
+                synchronized(grants) {
+                    val grant = grants[route.owner]
+                    if (!open) grant?.activity?.remove(socket)
+                    else if (grant == null || routes.value[route.owner]?.revision != route.revision) socket.cancel()
+                    else grant.activity.add(socket)
+                }
+            }, receive = requireNotNull(receive))
+            ""
+        } else suspendCancellableCoroutine { continuation ->
             val id = "page-" + UUID.randomUUID()
             synchronized(grants) {
                 if (!routes.value.containsKey(route.owner)) {

@@ -48,16 +48,30 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
     val sort = query["sort"].takeIf { it in orders } ?: "waiting"
     var search by remember(query["search"]) { mutableStateOf(query["search"].orEmpty()) }
     val grant = LocalGrantRevision.current
-    var cursor by remember(query, sort, grant, actions.version) { mutableStateOf<String?>(null) }
-    var previous by remember(query, sort, grant, actions.version) { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var depth by remember(query, grant, actions.version) { mutableIntStateOf(1) }
+    var activity by remember(query) { mutableIntStateOf(0) }
     val args = mutableMapOf<String, String?>("state" to state.takeUnless { it == "all" }, "view" to view,
-        "sort" to sort, "groupBy" to "sender".takeIf { query["lifecycle"] == null }, "cursor" to cursor,
+        "sort" to sort, "groupBy" to "sender".takeIf { query["lifecycle"] == null },
         "onlyUnreplied" to "true".takeIf { query["unreplied"] == "true" })
     for (key in listOf("endpoint", "assignee", "team", "contact", "search", "stage", "lifecycle")) {
         args[when (key) { "team" -> "teamId"; "endpoint" -> "endpointId"; else -> key }] = query[key]
     }
     val path = clientsQuery(CLIENT_CONVERSATIONS, args)
-    val read = readPage(path, actions.version) { session.get(path) }
+    // Rebuild the visible window from the head. A stale cursor must not retain a reassigned sender.
+    val read = readPageWithPolicy(path to grant, actions.version + activity, clearOnAccessLoss = true) {
+        val loaded = linkedMapOf<String, JSONObject>()
+        val seen = mutableSetOf<String>()
+        var next = ""
+        for (page in 1..depth) {
+            val result = session.get(if (next.isEmpty()) path else
+                clientsQuery(CLIENT_CONVERSATIONS, args + ("cursor" to next)))
+            result.rows("conversations").forEach { loaded[it.id] = it }
+            next = result.text("nextCursor")
+            if (next.isEmpty() || !seen.add(next)) { next = ""; break }
+        }
+        loaded.values.toList() to next
+    }
+    if (!read.accessLost) InboxLive(session, path, 15_000L, read.loading || actions.busy != null) { activity++ }
     val endpoints = readPage(CLIENT_ENDPOINTS, actions.version) { session.get(CLIENT_ENDPOINTS) }
     var composing by remember(query) { mutableStateOf(false) }
 
@@ -75,7 +89,7 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
     }
     val newMessage = NessieBarAction(NessieIconName.Plus, session.inbox("newMessage")) { composing = true }
     ClientsNativeScreen(session, session.inbox("views.label"), actions,
-        if (previous.isEmpty()) read else Read(value = previous, loading = false), session.inbox("tickets.retry"),
+        read, session.inbox("tickets.retry"),
         barActions = if (senders.isNotEmpty() && !composing) listOf(newMessage) else emptyList()) {
         if (composing && senders.isNotEmpty()) {
             InboxNewMessage(session, senders, actions) { composing = false }
@@ -110,8 +124,7 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
             }
         }
         if (endpoints.failed) NessieErrorState(session.inbox("tickets.retry"), onRetry = actions::refresh)
-        val current = read.value?.rows("conversations").orEmpty()
-        val visible = (previous + current).associateBy { it.id }.values.toList()
+        val visible = read.value?.first.orEmpty()
         if (visible.isEmpty() && read.value != null) {
             PageNote(session.inbox(if (endpoints.value != null && accounts.isEmpty()) "queue.noChannels" else "queue.empty"))
             if (endpoints.value != null && accounts.isEmpty()) PageButton(session.inbox("queue.noChannelsAction")) {
@@ -136,10 +149,10 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
         }
         if (read.loading) NessieSpinner(label = session.copy("Loading…"))
         if (read.failed) NessieErrorState(session.inbox("tickets.retry"), onRetry = actions::refresh)
-        read.value?.text("nextCursor")?.takeIf { it.isNotEmpty() && it != cursor }?.let { next ->
+        if (!read.value?.second.isNullOrEmpty()) {
             PageButton(session.inbox("queue.more"), !read.loading) {
-                previous = visible
-                cursor = next
+                depth++
+                activity++
             }
         }
         if (!read.failed) PageButton(session.copy("Refresh"), !read.loading) { actions.refresh() }

@@ -33,6 +33,16 @@ internal class ConversationTranscriptState {
         private set
 
     private var accessEpoch = 0
+    private var documentEpoch = 0
+    var reconnect by mutableIntStateOf(0)
+        private set
+
+    fun disconnected() {
+        reconnect++
+        runs = emptyMap()
+        chunks.clear()
+    }
+
     fun withdraw() {
         accessEpoch++
         rows = emptyList()
@@ -92,7 +102,10 @@ internal class ConversationTranscriptState {
     }
 
     suspend fun bootstrap(session: PageSession, route: ConversationRoute) {
+        val admitted = accessEpoch
+        val stream = reconnect
         val active = session.get("${route.threadApi}/thinking").rows("runs")
+        if (admitted != accessEpoch || stream != reconnect || withdrawn) return
         for (run in active) {
             val id = run.text("runId")
             if (id.isEmpty() || id in finishedRuns) continue
@@ -103,11 +116,14 @@ internal class ConversationTranscriptState {
             current.put("entries", org.json.JSONArray(earlier + entries))
             runs = runs + (id to current)
         }
+        val observed = documentEpoch
         val sessions = session.get("${route.threadApi}/document-streams?active=1").rows("sessions")
+        if (admitted != accessEpoch || stream != reconnect || withdrawn || observed != documentEpoch) return
         documents = sessions.filter { it.text("sessionId").isNotEmpty() }.associateBy { it.text("sessionId") }
     }
 
     fun receive(event: PageEvent, route: ConversationRoute, channelStream: Boolean) {
+        if (withdrawn) return
         val data = runCatching { JSONObject(event.data) }.getOrNull() ?: return
         val name = event.name
         if (channelStream) {
@@ -116,6 +132,7 @@ internal class ConversationTranscriptState {
             ) refresh++
             return
         }
+        if (name.startsWith("stream.document.")) documentEpoch++
         val run = data.text("runId")
         when (name) {
             "stream.start" -> if (run.isNotEmpty()) {
@@ -150,7 +167,7 @@ internal class ConversationTranscriptState {
                 documents = documents - data.text("sessionId")
                 refresh++
             }
-            "realtime.gap" -> { runs = emptyMap(); refresh++ }
+            "realtime.gap" -> { disconnected(); refresh++ }
             else -> if (name.startsWith("message.") || name.startsWith("card.") ||
                 name.startsWith("approval.") || name.startsWith("stream.document.")
             ) refresh++
@@ -184,9 +201,12 @@ internal fun rememberConversationTranscript(
         if (!enabled || state.withdrawn) return@LaunchedEffect
         coroutineScope {
             launch {
-                try { state.bootstrap(session, route) }
-                catch (error: CancellationException) { throw error }
-                catch (_: Exception) { }
+                // A reconnect queues at most one follow-up. An older snapshot cannot overwrite a newer event.
+                snapshotFlow { state.reconnect }.conflate().collect {
+                    try { state.bootstrap(session, route) }
+                    catch (error: CancellationException) { throw error }
+                    catch (_: Exception) { }
+                }
             }
             listOf("${route.threadApi}/stream", "/api/v1/messaging/events/stream").forEachIndexed { index, path ->
                 launch {
@@ -202,14 +222,7 @@ internal fun rememberConversationTranscript(
                         } catch (error: CancellationException) { throw error }
                         catch (error: PageFailure) { if (error.code == "HTTP_401") break }
                         catch (_: Exception) { }
-                        if (index == 0) {
-                            state.runs = emptyMap()
-                            launch {
-                                try { state.bootstrap(session, route) }
-                                catch (error: CancellationException) { throw error }
-                                catch (_: Exception) { }
-                            }
-                        }
+                        if (index == 0) state.disconnected()
                         delay(backoff)
                         backoff = (backoff * 2).coerceAtMost(15000L)
                         state.refresh++

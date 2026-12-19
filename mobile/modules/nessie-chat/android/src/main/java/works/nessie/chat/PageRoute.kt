@@ -150,6 +150,12 @@ internal class PageSession(
         JSONObject(result).opt("value") ?: throw PageFailure("RENDER_FAILED")
     }
 
+    suspend fun inboxActivity(signal: (String) -> Unit) {
+        perform(mapOf("kind" to "inboxActivity", "path" to "/api/v1/messaging/activity", "method" to "GET")) {
+            if (active()) signal(it.name)
+        }
+    }
+
     fun events(path: String, after: String = "", body: JSONObject? = null): Flow<PageEvent> = channelFlow {
         val options = mutableMapOf("kind" to "stream", "path" to path, "method" to "GET", "after" to after)
         if (body != null) {

@@ -1,0 +1,37 @@
+{
+  "en-GB": {
+    "room.role.owner": "Owner",
+    "room.role.admin": "Administrator",
+    "room.role.viewer": "Viewer"
+  },
+  "en-US": {
+    "room.role.owner": "Owner",
+    "room.role.admin": "Administrator",
+    "room.role.viewer": "Viewer"
+  },
+  "cs": {
+    "room.role.owner": "Vlastník",
+    "room.role.admin": "Správce",
+    "room.role.viewer": "Čtenář"
+  },
+  "de": {
+    "room.role.owner": "Inhaber",
+    "room.role.admin": "Administrator",
+    "room.role.viewer": "Betrachter"
+  },
+  "es": {
+    "room.role.owner": "Propietario",
+    "room.role.admin": "Administrador",
+    "room.role.viewer": "Lector"
+  },
+  "fr": {
+    "room.role.owner": "Propriétaire",
+    "room.role.admin": "Administrateur",
+    "room.role.viewer": "Lecteur"
+  },
+  "it": {
+    "room.role.owner": "Proprietario",
+    "room.role.admin": "Amministratore",
+    "room.role.viewer": "Lettore"
+  }
+}

@@ -146,7 +146,13 @@ private fun ConversationPeople(session: PageSession, route: ConversationRoute, m
     roster.value.orEmpty().forEachIndexed { index, member ->
         val person = member.optJSONObject("user") ?: member
         val id = memberIds[index]
-        NessieListRow(person.conversationLabel().ifEmpty { copy("Member") }, subtitle = member.text("role"),
+        NessieListRow(person.conversationLabel().ifEmpty { copy("Member") }, subtitle = when (member.text("role")) {
+            "owner" -> copy("room.role.owner")
+            "admin" -> copy("room.role.admin")
+            "viewer" -> copy("room.role.viewer")
+            "member" -> copy("Member")
+            else -> null
+        },
             meta = if (person.optBoolean("guest")) copy("guest") else null,
             onClick = if (manage && id.isNotEmpty() && id != session.route.user) ({ removing = id }) else null)
     }

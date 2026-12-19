@@ -125,6 +125,11 @@ private class ExampleTeam(
 
     suspend fun request(options: Map<String, String>, receive: ((PageEvent) -> Unit)?): String {
         if (receive != null) {
+            if (options["kind"] == "inboxActivity" && clients.fault == "activityInbox") {
+                kotlinx.coroutines.delay(5_000)
+                receive(PageEvent("event", "", ""))
+                awaitCancellation()
+            }
             if (clients.fault != "reconnect") awaitCancellation()
             receive(PageEvent("connected", "", "{}"))
             return ""

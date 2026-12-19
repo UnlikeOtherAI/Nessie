@@ -8,6 +8,19 @@ import works.nessie.ui.*
 import java.text.DateFormat
 import java.util.Date
 
+/** The same meeting may be disclosed differently by two people's calendars. */
+internal data class CalendarSelection(val collection: String, val owner: String, val id: String, val away: Boolean = false) {
+    fun resolve(data: JSONObject, session: PageSession): JSONObject? {
+        val calendar = data.rows(collection).singleOrNull {
+            (if (collection == "people") it.text("userId") else it.id) == owner
+        } ?: return null
+        val row = calendar.rows(if (away) "timeOff" else "events").singleOrNull { eventKey(it) == id } ?: return null
+        return if (away) JSONObject(row.toString()).put("title", session.cal("away")) else row
+    }
+}
+
+private fun eventKey(event: JSONObject) = event.id.ifEmpty { event.text("start") + "/" + event.text("end") }
+
 private data class TimelineEntry(
     val interval: CalendarInterval,
     val label: String,
@@ -15,13 +28,14 @@ private data class TimelineEntry(
     val event: JSONObject? = null,
     val calendar: JSONObject? = null,
     val detail: String = "",
+    val selection: CalendarSelection? = null,
 )
 
 @Composable
 internal fun CalendarDayTimeline(
     session: PageSession, day: CalendarInterval, people: List<JSONObject>, calendars: List<JSONObject>,
     focus: String?, account: String?, slots: List<CalendarInterval>, minutes: Int,
-    onFree: (Date) -> Unit, onEvent: (JSONObject, JSONObject?) -> Unit,
+    onFree: (Date) -> Unit, onEvent: (JSONObject, JSONObject?, CalendarSelection) -> Unit,
 ) {
     val entries = mutableListOf<TimelineEntry>()
     val clock = DateFormat.getTimeInstance(DateFormat.SHORT, session.copy.locale)
@@ -37,16 +51,37 @@ internal fun CalendarDayTimeline(
         }
         for (person in people) {
             val name = person.text("label").ifBlank { person.text("name") }
+            val user = person.text("userId")
+            val details = buildList {
+                when (person.text("calendar")) {
+                    "hidden" -> add(session.cal("row.hidden"))
+                    "not_connected" -> add(session.cal("row.notConnected"))
+                    "unavailable" -> add(session.cal("row.unavailable"))
+                    "needs_permission" -> add(session.cal("row.needsPermission"))
+                    else -> Unit
+                }
+                person.optJSONObject("workingHours")?.let { hours ->
+                    val intervals = calendarWorkingHours(hours, day)
+                    if (intervals.isEmpty()) add(session.cal("notWorking"))
+                    for (interval in intervals) add(clock.format(interval.start) + " – " + clock.format(interval.end))
+                    val zone = hours.text("timeZone")
+                    if (zone.isNotBlank() && zone != java.util.TimeZone.getDefault().id) add(zone.replace('_', ' '))
+                }
+            }
+            if (details.isNotEmpty()) NessieListRow(name.ifEmpty { session.copy("Member") },
+                subtitle = details.joinToString(" · "), subtitleLines = Int.MAX_VALUE)
             for (event in person.rows("events")) {
                 if (account != null && event.text("connectionId") != account) continue
                 val interval = calendarEventInterval(event)?.intersect(day) ?: continue
                 entries.add(TimelineEntry(interval, session.eventTitle(event),
-                    if (event.optBoolean("free")) NessieTone.Neutral else NessieTone.Info, event, detail = name))
+                    if (event.optBoolean("free")) NessieTone.Neutral else NessieTone.Info, event, detail = name,
+                    selection = CalendarSelection("people", user, eventKey(event))))
             }
             for (event in person.rows("timeOff")) {
                 val interval = calendarEventInterval(event)?.intersect(day) ?: continue
                 entries.add(TimelineEntry(interval, session.cal("away"), NessieTone.Warning,
-                    JSONObject(event.toString()).put("title", session.cal("away")), detail = name))
+                    JSONObject(event.toString()).put("title", session.cal("away")), detail = name,
+                    selection = CalendarSelection("people", user, eventKey(event), away = true)))
             }
         }
     }
@@ -55,7 +90,8 @@ internal fun CalendarDayTimeline(
         for (event in calendar.rows("events")) {
             val interval = calendarEventInterval(event)?.intersect(day) ?: continue
             entries.add(TimelineEntry(interval, session.eventTitle(event),
-                NessieTone.Accent, event, calendar, calendar.text("name")))
+                NessieTone.Accent, event, calendar, calendar.text("name"),
+                CalendarSelection("calendars", calendar.id, eventKey(event))))
         }
     }
     entries.sortWith(compareBy({ it.interval.start }, { it.interval.end }))
@@ -68,7 +104,7 @@ internal fun CalendarDayTimeline(
             NessieListRow(entry.label, subtitle = listOf(entry.detail, if (event == null || event.isNull("title")) "" else event.text("location"))
                 .filter(String::isNotBlank).joinToString(" · ").ifBlank { null },
                 accessory = NessieRowAccessory.Chevron, onClick = {
-                    if (event == null) onFree(entry.interval.start) else onEvent(event, entry.calendar)
+                    if (event == null) onFree(entry.interval.start) else entry.selection?.let { onEvent(event, entry.calendar, it) }
                 })
         }
     }

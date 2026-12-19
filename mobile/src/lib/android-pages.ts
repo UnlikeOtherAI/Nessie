@@ -37,6 +37,7 @@ export function androidPageTab(
 // navigation instead, so the list can occupy that rail's share of the width.
 export function androidPageColumns(
   address: string | undefined, available: number, listRight?: number, menu?: { left: number; width: number },
+  percent?: number,
 ) {
   const single = { channelsWidth: 0, menuWidth: 0 }
   if (!address || available < 720) return single
@@ -46,7 +47,7 @@ export function androidPageColumns(
     return { ...single, channelsWidth: clamp(listRight || available / 3) }
   }
   if (path === '/channels' || !menu || menu.width <= 0) return single
-  return { ...single, menuWidth: clamp(menu.left + menu.width) }
+  return { ...single, menuWidth: clamp(percent === undefined ? menu.left + menu.width : available * percent / 100) }
 }
 
 type Target = { kind: string; key: string; address: string; generation: string }

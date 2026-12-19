@@ -9,9 +9,9 @@ import works.nessie.ui.*
 internal fun ConversationPanel(
     session: PageSession, route: ConversationRoute, channel: JSONObject, agent: JSONObject?,
     agents: List<JSONObject>, tab: String, move: ConversationMove?, access: TriggerAccess?,
+    roomActions: PageActions,
 ) {
-    val actions = rememberActions()
-    val t = session.copy
+    val actions = if (tab == "agents") roomActions else rememberActions()
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     when (tab) {
         "files" -> ConversationMedia(session, route, false)
@@ -88,8 +88,15 @@ internal fun ConversationAuthor(
         if (agent != null) {
             val note = agent.text("description")
             if (note.isNotEmpty()) NessieText(note)
-            val status = availability.value?.text("status").orEmpty()
-            if (status.isNotEmpty()) NessieText(status)
+            NessieText(t(when (agent.text("status")) {
+                "error" -> "Failed"
+                "executing" -> "Running"
+                "thinking" -> "Thinking…"
+                "waiting_approval", "waiting_input" -> "Waiting for an answer"
+                "offline" -> "Offline"
+                else -> "Idle"
+            }))
+            availability.value?.let { agentAvailabilityLabel(t, it) }?.let { NessieText(it) }
             NessieListRow(t("Conversations"), onClick = {
                 actions.submit(agent.id, t("Try again")) {
                     val room = session.post("/api/v1/messaging/channels/conversations",
@@ -146,16 +153,21 @@ internal fun ConversationReminders(session: PageSession, route: ConversationRout
 private fun ConversationTodos(session: PageSession, agent: JSONObject, actions: PageActions) {
     val t = session.copy
     val base = "/api/v1/agents/${segment(agent.id)}"
-    val read = readPage(base, actions.version) { session.page("$base/todo-items?limit=25") }
+    val read = readPageWithPolicy(base, actions.version, clearOnAccessLoss = true) {
+        session.page("$base/todo-items?limit=25")
+    }
     var creating by remember(base) { mutableStateOf(false) }
     var name by remember(base) { mutableStateOf("") }
     var steps by remember(base) { mutableStateOf("") }
-    var extra by remember(base, actions.version) { mutableStateOf(emptyList<JSONObject>()) }
-    var next by remember(base, actions.version) { mutableStateOf<String?>(null) }
+    var extra by remember(base, actions.version, LocalGrantRevision.current, read.accessLost) { mutableStateOf(emptyList<JSONObject>()) }
+    var next by remember(base, actions.version, LocalGrantRevision.current, read.accessLost) { mutableStateOf<String?>(null) }
     NessieButton(t("New to-do"), { creating = true })
     ConversationReadStatus(session, read, actions)
-    (read.value?.rows("data").orEmpty() + extra).distinctBy { it.id }.forEach { item ->
-        NessieListRow(item.conversationLabel(), subtitle = item.text("status"))
+    val itemsByPath = (read.value?.rows("data").orEmpty() + extra)
+        .mapNotNull { conversationTodo(t, agent.id, it) }.distinctBy { it.path }
+    itemsByPath.forEach { item ->
+        NessieListRow(item.title, subtitle = item.detail, accessory = NessieRowAccessory.Chevron,
+            onClick = { session.open(item.path) })
     }
     val cursor = next ?: conversationNext(read.value)
     if (cursor.isNotEmpty()) NessieLoadMore(

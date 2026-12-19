@@ -16,16 +16,19 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
     val path = if (senderMode) clientsQuery("$base/sender", args) else base
     val grant = LocalGrantRevision.current
     var invalidation by remember(path) { mutableIntStateOf(0) }
-    val read = readPageWithPolicy(Triple(path, grant, invalidation), actions.version, clearOnAccessLoss = true) { session.get(path) }
+    var activity by remember(path) { mutableIntStateOf(0) }
+    val read = readPageWithPolicy(Triple(path, grant, invalidation), actions.version + activity, clearOnAccessLoss = true) {
+        session.get(path)
+    }
+    if (!client && !read.accessLost) InboxLive(session, path, 10_000L, read.loading || actions.busy != null) { activity++ }
     val value = read.value
     val conversation = value?.obj("conversation") ?: JSONObject()
     val permissions = conversation.obj("permissions")
     var ticketAnchor by remember(path, value == null) { mutableStateOf<String?>(null) }
     var earlier by remember(path, grant, value == null) { mutableStateOf<List<JSONObject>>(emptyList()) }
-    var cursor by remember(path, value, grant) {
-        mutableStateOf(value?.text("nextCursor").orEmpty().ifEmpty { value?.text("nextMessagesCursor").orEmpty() })
-    }
-    val messages = (earlier + value?.rows("messages").orEmpty()).distinctBy { it.id }
+    var olderCursor by remember(path, grant, value == null) { mutableStateOf<String?>(null) }
+    val cursor = olderCursor ?: value?.text("nextCursor").orEmpty().ifEmpty { value?.text("nextMessagesCursor").orEmpty() }
+    val messages = (earlier + value?.rows("messages").orEmpty()).associateBy { it.id }.values
         .sortedBy { it.text("occurredAt") }
     val newestInbound = value?.rows("messages")?.lastOrNull { it.text("kind") == "inbound" }?.id.orEmpty()
     var seen by remember(base, grant) { mutableStateOf("") }
@@ -75,7 +78,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
                 val page = if (senderMode) session.get(clientsQuery("$base/sender", args + ("before" to cursor)))
                     else session.get(clientsQuery("$base/messages", mapOf("before" to cursor)))
                 earlier = (page.rows("messages") + earlier).distinctBy { it.id }
-                cursor = page.text("nextCursor").ifEmpty { page.text("before") }.takeUnless { it == cursor }.orEmpty()
+                olderCursor = page.text("nextCursor").ifEmpty { page.text("before") }.takeUnless { it == cursor }.orEmpty()
             }
         }
         val saveFile = rememberMailFileSaver(session, actions)

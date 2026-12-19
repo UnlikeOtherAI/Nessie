@@ -33,6 +33,9 @@ test('tablet navigation replaces the hosted rail and keeps the directory out of 
   assert.deepEqual(androidPageColumns('/channels/room', 1280, 325, menu), { channelsWidth: 325, menuWidth: 0 })
   assert.deepEqual(androidPageColumns('/comms/inbox', 1280, undefined, menu), { channelsWidth: 0, menuWidth: 325 })
   assert.equal(androidPageColumns('/threads', 800, 630).channelsWidth, 320)
+  assert.equal(androidPageColumns('/comms/inbox', 1280, undefined, menu, 35).menuWidth, 448)
+  assert.equal(androidPageColumns('/comms/inbox', 800, undefined, menu, 20).menuWidth, 280)
+  assert.equal(androidPageColumns('/comms/inbox', 800, undefined, menu, 50).menuWidth, 320)
 })
 
 test('Compose follows the owning tab even if a delayed screen message still names Channels', () => {

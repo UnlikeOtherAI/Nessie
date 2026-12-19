@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { requireNativeViewManager, requireOptionalNativeModule } from 'expo-modules-core'
 import { Platform, StyleSheet, useWindowDimensions } from 'react-native'
 import type { NativeChatAction, NativeChatViewProps } from '../../modules/nessie-chat'
@@ -62,20 +63,29 @@ export function AndroidPageLayers({
   onReady: (event: NativeChatAction) => void
 }) {
   const { width } = useWindowDimensions()
+  const [percent, setPercent] = useState<number>()
   const current = columns.filter(column => admissions.matches(column))
   const list = tablet ? current.find(column => column.kind === 'menu') : undefined
   const displayed = !hidden && admissions.presented(page, painted)
   const visible = displayed && !covered
-  const { menuWidth: left, channelsWidth } = androidPageColumns(page?.path, tablet ? width : 0, listRight, list?.bounds)
+  const { menuWidth: left, channelsWidth } = androidPageColumns(page?.path, tablet ? width : 0, listRight, list?.bounds, percent)
   const regions = page ? (displayed && left && list ? [list] : []) : current
   return <>
     {!hidden && regions.map(column => {
       const owner = column.kind + '/' + column.owner
       const bounds = page ? { left: 0, top: 0, bottom: Number(palette.clearance) || 0, width: left } : column.bounds
-      return <AndroidPage key={owner} owner={owner} column={column.json} palette={palette}
+      return <AndroidPage key={owner} owner={owner} column={column.json}
+        palette={page && left ? { ...palette, sidebarPercent: String(Math.round(100 * left / width)),
+          sidebarMinimum: String(Math.ceil(28000 / width)) } : palette}
         style={{ position: 'absolute', ...bounds }} pointerEvents={covered ? 'none' : 'auto'}
         importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'} onAction={({ nativeEvent }) => {
-          if (!covered && nativeEvent.owner === owner && admissions.matches(column)) send({ nativeEvent })
+          if (covered || nativeEvent.owner !== owner || !admissions.matches(column)) return
+          if (nativeEvent.id === 'resize-sidebar' && page && column === list) {
+            const next = Number(nativeEvent.value)
+            if (Number.isInteger(next) && next >= 1 && next <= 40) setPercent(next)
+            return
+          }
+          send({ nativeEvent })
         }} />
     })}
     {page && <AndroidPage key={page.owner} owner={page.owner} presented={visible}

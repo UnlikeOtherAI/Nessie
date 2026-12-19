@@ -7,6 +7,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -23,8 +25,18 @@ internal fun ShellColumn(
     choose: (String, String) -> Unit,
 ) {
     val entries = model.rows(if (panel) "controls" else "entries")
+    val width = LocalPagePalette.current["sidebarPercent"]?.toIntOrNull()
+    val minimum = LocalPagePalette.current["sidebarMinimum"]?.toIntOrNull()
+    var resize by remember { mutableStateOf(false) }
     NessieScope(if (panel) NessieScopeKind.Content else NessieScopeKind.Navigation) {
         LazyColumn(Modifier.fillMaxSize().background(NessieTheme.palette.surface)) {
+            if (!panel && width != null && minimum != null && minimum < 40) item("resize") {
+                val label = copy("Resize sidebar")
+                NessieDisclosure(label, resize, { resize = it }) {
+                    NessieStepper(label, width.coerceIn(minimum, 40), { choose("resize-sidebar", it.toString()) },
+                        min = minimum, max = 40)
+                }
+            }
             itemsIndexed(entries, key = { index, entry -> index.toString() + "/" + entry.id }) { _, entry ->
                 if (panel) PanelControl(entry) { choose(it, "") }
                 else ShellMenuRow(entry, copy, focus, choose)
@@ -119,11 +131,13 @@ internal fun TeamChooser(model: JSONObject, select: (String) -> Unit) {
         NessieSection {
             teams.forEach { team ->
                 val label = team.text("title")
-                NessieListRow(label, subtitle = team.text("detail").ifBlank { null },
+                val current = team.optBoolean("selected")
+                NessieListRow(label, Modifier.semantics { selected = current }, isSelected = current,
+                    subtitle = team.text("detail").ifBlank { null },
                     meta = team.text("organizationMarker").ifBlank { null },
                     leading = NessieRowLeading.Avatar(label, image = menuPicture(team.text("image"))),
-                    accessory = if (team.optBoolean("selected")) NessieRowAccessory.Check else null,
-                    onClick = if (locked || team.optBoolean("selected")) null else ({ select(team.id) }))
+                    accessory = if (current) NessieRowAccessory.Check else null,
+                    onClick = if (locked || current) null else ({ select(team.id) }))
             }
             if (model.text("addLabel").isNotBlank()) NessieListRow(model.text("addLabel"),
                 leading = NessieRowLeading.Icon(NessieIconName.Plus), onClick = if (locked) null else ({ select("add") }))

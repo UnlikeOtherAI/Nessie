@@ -176,6 +176,11 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
         CLIENT_CONVERSATIONS -> JSONObject().put("conversations", JSONArray().put(conversation)).toString()
         "$CLIENT_CONVERSATIONS/client" -> {
             if (++transcriptReads > 1 && fault == "revoked") throw PageFailure("HTTP_403")
+            if (fault == "activityInbox" && transcriptReads == 2) {
+                messages.put(JSONObject().put("id", "inbound2").put("kind", "inbound").put("conversationId", "client")
+                    .put("authorLabel", "Casey").put("body", "The green proof looks right.").put("occurredAt", "2026-12-18T11:00:00Z"))
+            }
+            if (fault == "activityInbox" && transcriptReads >= 3) throw PageFailure("HTTP_403")
             if (transcriptReads == 2 && fault == "temporary") throw PageFailure("HTTP_503")
             JSONObject().put("conversation", conversation).put("messages", messages).toString()
         }
@@ -212,7 +217,8 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
             val start = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 14); set(Calendar.MINUTE, 0) }
             val from = wireTime(start.time)
             start.add(Calendar.HOUR_OF_DAY, 1)
-            val roster = """[{"userId":"me","self":true},{"userId":"alex","label":"Alex Morgan"},
+            val roster = """[{"userId":"me","self":true},{"userId":"alex","label":"Alex Morgan","workingHours":{"timeZone":"Europe/Prague",
+                "days":{"sat":{"start":"09:00","end":"17:00"}}}},
                 {"userId":"sam","label":"Sam Lee"}]"""
             """{"roster":$roster,"people":$roster,"calendars":[{"id":"calendar","name":"Studio","events":[{"id":"review","title":"Proof review",
                 "start":"$from","end":"${wireTime(start.time)}","location":"Print desk","online":true,"guests":["alex@example.invalid"],
