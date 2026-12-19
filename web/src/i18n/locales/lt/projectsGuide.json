@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Patikra įdiegtoje aplinkoje",
     "text": "Projekto nustatymuose pasirinkite įdiegtą HTTPS svetainę ir, jei reikia, komandos bandomąją lentą. Užduotis lieka atvira, kol patikros sėkmingos."
+  },
+  "qualityReadiness": {
+    "title": "Programinės įrangos atsekamumo spragos",
+    "text": [
+      "Programinės įrangos projektuose <strong>Apžvalga</strong> nurodo trūkstamus kokybės ir atsekamumo signalus — klaidų sekimą, strigčių ataskaitas (pvz., Sentry), serverių stebėseną, produkto analitiką ar klientų atsiliepimus, tiesioginio tikrinimo tikslą ir <code>development.md</code>. Kiekviena eilutė atveria nustatymus.",
+      "Netaikomam punktui pasirinkite <strong>Nereikia</strong> arba <strong>Ne programinės įrangos projektas</strong>, kad paslėptumėte kortelę. Punktus atkursite arba patikras įjungsite skiltyje <strong>Nustatymai</strong> → <strong>Bendra</strong>."
+    ]
   }
 }

@@ -42,7 +42,11 @@ const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clie
   'diagnosing-bugs': 'Engineering',
   'code-review': 'Engineering',
   'retro': 'Engineering',
-  'codebase-design': 'Engineering' }
+  'codebase-design': 'Engineering',
+  'connect-sentry': 'Engineering',
+  'connect-clients-to-product': 'Engineering',
+  'connect-signals': 'Engineering',
+  'promise-keeper': 'Engineering' }
 const validPath = (path) => path && !/[\\\u0000-\u001f:%?#]/u.test(path)
   && !path.startsWith('/') && path.split('/').every((part) => part && part !== '..' && part !== '.')
 

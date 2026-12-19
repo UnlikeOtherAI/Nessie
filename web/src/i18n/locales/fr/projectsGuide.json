@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Vérification en conditions réelles",
     "text": "Dans les paramètres du projet, choisissez le site HTTPS déployé et, si besoin, un tableau de test de l’équipe. Le ticket reste ouvert jusqu’à la réussite des vérifications."
+  },
+  "qualityReadiness": {
+    "title": "Suivi qualité logiciel incomplet",
+    "text": [
+      "Dans les projets logiciels, l’<strong>Aperçu</strong> signale les indicateurs de qualité et de traçabilité manquants : suivi des bugs, rapports de plantage (comme Sentry), surveillance des serveurs, analytique produit ou retours clients, cible de vérification en direct et <code>development.md</code>. Chaque ligne mène directement à la configuration.",
+      "Choisissez <strong>Inutile</strong> pour tout élément non applicable, ou <strong>Pas un projet logiciel</strong> pour masquer la carte. Rétablissez des éléments ou activez les vérifications dans <strong>Paramètres</strong> → <strong>Général</strong>."
+    ]
   }
 }

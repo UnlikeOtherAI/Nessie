@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Weryfikacja wdrożonej wersji",
     "text": "W ustawieniach projektu wybierz wdrożoną witrynę HTTPS i opcjonalną tablicę testową zespołu. Zgłoszenie pozostaje otwarte do pomyślnego zakończenia kontroli."
+  },
+  "qualityReadiness": {
+    "title": "Braki w śledzeniu jakości oprogramowania",
+    "text": [
+      "W projektach programistycznych <strong>Przegląd</strong> wskazuje brakujące sygnały jakości i śledzenia — zgłaszanie błędów, raporty awarii (np. Sentry), monitoring serwerów, analitykę produktu lub opinie klientów, cel weryfikacji na żywo oraz <code>development.md</code>. Każdy wiersz prowadzi bezpośrednio do konfiguracji.",
+      "Wybierz <strong>Niepotrzebne</strong> przy pozycji, która nie dotyczy projektu, albo <strong>To nie projekt programistyczny</strong>, aby ukryć kartę. Ukryte pozycje przywrócisz lub włączysz kontrole w <strong>Ustawienia</strong> → <strong>Ogólne</strong>."
+    ]
   }
 }

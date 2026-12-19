@@ -1296,5 +1296,88 @@
     "evalPath": "Chemin de la requête",
     "evalExpectedText": "Texte attendu dans la réponse",
     "evalPossibleBlock": "Blocage possible"
+  },
+  "qualityReadiness": {
+    "title": "Suivi qualité logiciel incomplet",
+    "subtitle": "Connectez les outils manquants ci-dessous pour que votre équipe et le CTO suivent les bugs, plantages, la disponibilité et la demande client.",
+    "listLabel": "Vérifications manquantes de qualité et de traçabilité logicielle",
+    "manage": "Gérer",
+    "notNeeded": "Inutile",
+    "notSoftwareProject": "Pas un projet logiciel",
+    "restore": "Rétablir",
+    "updateFailed": "Impossible d’enregistrer ce paramètre qualité du projet. Réessayez.",
+    "settingsLabel": "Vérifications de qualité et traçabilité logicielle",
+    "settingsDescription": "Afficher dans l’Aperçu les alertes de suivi de bugs, rapports de crash, surveillance, analytique et development.md manquants.",
+    "dismissedHeading": "Marqués comme inutiles pour ce projet",
+    "items": {
+      "bug_tracking": {
+        "title": "Suivi des bugs et tickets",
+        "description": "Connectez Linear, Jira, GitHub ou GitLab, ou suivez les bugs directement sur ce tableau de projet.",
+        "action": "Connecter le tableau"
+      },
+      "crash_reporting": {
+        "title": "Rapports de plantage et d’erreur",
+        "description": "Reliez Sentry ou votre outil de suivi des erreurs pour envoyer automatiquement les crashs sur le tableau.",
+        "action": "Connecter Sentry"
+      },
+      "server_monitoring": {
+        "title": "Surveillance serveur et disponibilité",
+        "description": "Connectez Datadog, Grafana, New Relic, PagerDuty ou vos alertes cloud pour détecter les pannes tôt.",
+        "action": "Connecter la surveillance"
+      },
+      "analytics_demand": {
+        "title": "Analytique produit et retours clients",
+        "description": "Connectez PostHog, Google Analytics, votre support, CRM ou Clients pour transformer la demande en tickets.",
+        "action": "Connecter les signaux"
+      },
+      "live_verification": {
+        "title": "Environnement de vérification en direct",
+        "description": "Définissez l’URL de vérification et le dépôt du projet pour valider les changements sur un environnement réel.",
+        "action": "Définir la cible"
+      },
+      "development_playbook": {
+        "title": "Guide d’ingénierie (development.md)",
+        "description": "Publiez development.md dans les documents du projet avec les dépôts, tests, engagements et règles de revue.",
+        "action": "Ouvrir les documents"
+      }
+    }
+  },
+  "operationalSignals": {
+    "open": "Ouvrir",
+    "needsAction": {
+      "title": "Action requise",
+      "kinds": {
+        "trigger_health": "Automatisation arrêtée ou réautorisation requise",
+        "waiting_machine": "En attente d’un ordinateur hors ligne",
+        "approval": "En attente de votre approbation"
+      },
+      "actions": {
+        "trigger_health": "Corriger",
+        "waiting_machine": "Ouvrir",
+        "approval": "Examiner"
+      }
+    },
+    "pulse": {
+      "title": "Activité d’ingénierie en direct",
+      "kinds": {
+        "coding_session": "Session de code en cours",
+        "failed_verification": "Échec de la vérification en direct",
+        "awaiting_review": "En attente de revue"
+      }
+    },
+    "pressure": {
+      "title": "Pression clients et production",
+      "kinds": {
+        "sentry_crash": "Plantage Sentry non trié",
+        "customer_ticket": "Client en attente (Clients)"
+      }
+    },
+    "corrections": {
+      "title": "Erreurs répétées de l’agent",
+      "review": "Voir les docs",
+      "recurred_one": "Répété {{count}} fois — transformer en contrôle",
+      "recurred_many": "Répété {{count}} fois — transformer en contrôle",
+      "recurred_other": "Répété {{count}} fois — transformer en contrôle"
+    }
   }
 }

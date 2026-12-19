@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Verifika fis-sit ippubblikat",
     "text": "Agħżel is-sit HTTPS ippubblikat u, jekk meħtieġ, bord tat-test tat-tim fis-settings tal-proġett. Il-biljett jibqa’ miftuħ sakemm il-verifiki jgħaddu."
+  },
+  "qualityReadiness": {
+    "title": "Nuqqasijiet fit-traċċabbiltà tas-softwer",
+    "text": [
+      "Fi proġetti tas-softwer, <strong>Ħarsa ġenerali</strong> turi s-sinjali neqsin tal-kwalità u t-traċċabbiltà — traċċar tal-bugs, rapporti tal-ħsarat (bħal Sentry), monitoraġġ tas-servers, analitika tal-prodott jew feedback tal-klijenti, mira ta’ verifika diretta u <code>development.md</code>. Kull ringiela tiftaħ direttament l-iskrin tas-setup.",
+      "Agħżel <strong>Mhux meħtieġ</strong> fuq kwalunkwe oġġett li ma japplikax, jew <strong>Mhux proġett tas-softwer</strong> biex taħbi l-karta. Erġa’ ġib oġġetti jew ixgħel il-kontrolli f’<strong>Settings</strong> → <strong>Ġenerali</strong>."
+    ]
   }
 }

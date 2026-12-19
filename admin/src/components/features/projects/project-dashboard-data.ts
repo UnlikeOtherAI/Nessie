@@ -222,3 +222,19 @@ export const projectWorkQueue = <T extends QueueTask>(
  */
 export const backlogTaskCount = (tasks: readonly DashboardTask[]): number =>
   tasks.filter((task) => isOpenTask(task) && task.iterationId === null).length
+
+export type QualityCheckLike = {
+  id: string
+  status: 'connected' | 'missing' | 'dismissed'
+}
+
+/**
+ * Missing software quality & trackability checks that should surface on
+ * Overview. Non-software projects and checks already connected or dismissed
+ * stay silent.
+ */
+export const visibleMissingQualityChecks = <T extends QualityCheckLike>(
+  isSoftwareProject: boolean,
+  checks: readonly T[],
+): T[] =>
+  isSoftwareProject ? checks.filter((item) => item.status === 'missing') : []

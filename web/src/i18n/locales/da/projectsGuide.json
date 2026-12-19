@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Kontrol på det udrullede websted",
     "text": "Vælg det udrullede HTTPS-websted og eventuelt en testtavle i teamet i projektindstillingerne. Opgaven forbliver åben, til kontrollerne er bestået."
+  },
+  "qualityReadiness": {
+    "title": "Manglende software-sporbarhed",
+    "text": [
+      "På softwareprojekter markerer <strong>Oversigt</strong> manglende kvalitets- og sporbarhedssignaler — fejlsporing, nedbrudsrapporter (f.eks. Sentry), serverovervågning, produktanalyse eller kundefeedback, et mål til live-verificering og <code>development.md</code>. Hver række åbner opsætningen direkte.",
+      "Vælg <strong>Ikke nødvendigt</strong> på punkter, der ikke gælder, eller <strong>Ikke et softwareprojekt</strong> for at skjule kortet. Gendan afviste punkter eller slå tjek til under <strong>Indstillinger</strong> → <strong>Generelt</strong>."
+    ]
   }
 }

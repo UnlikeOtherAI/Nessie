@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Live-Prüfung",
     "text": "Wähle in den Projekteinstellungen die bereitgestellte HTTPS-Website und bei Bedarf ein Testboard im Team. Das Ticket bleibt offen, bis die Prüfungen bestanden sind."
+  },
+  "qualityReadiness": {
+    "title": "Fehlende Software-Nachverfolgbarkeit",
+    "text": [
+      "Bei Softwareprojekten zeigt die <strong>Übersicht</strong> fehlende Qualitäts- und Nachverfolgbarkeitssignale an — Fehlerverfolgung, Absturzberichte (z. B. Sentry), Server-Monitoring, Produktanalytik oder Kundenfeedback, ein Live-Prüfziel und <code>development.md</code>. Jede Zeile führt direkt zur Einrichtung.",
+      "Wählen Sie <strong>Nicht nötig</strong> für unzutreffende Punkte oder <strong>Kein Softwareprojekt</strong>, um die Karte auszublenden. Ausgeblendete Punkte lassen sich unter <strong>Einstellungen</strong> → <strong>Allgemein</strong> wiederherstellen oder aktivieren."
+    ]
   }
 }

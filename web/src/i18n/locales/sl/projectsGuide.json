@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Preverjanje v objavljenem okolju",
     "text": "V nastavitvah projekta izberite objavljeno spletno mesto HTTPS in po potrebi preskusno tablo ekipe. Zahtevek ostane odprt, dokler preverjanja ne uspejo."
+  },
+  "qualityReadiness": {
+    "title": "Vrzeli pri sledljivosti kakovosti programske opreme",
+    "text": [
+      "Pri programskih projektih <strong>Pregled</strong> opozarja na manjkajoče signale kakovosti in sledljivosti — sledenje napakam, poročanje o sesutjih (npr. Sentry), nadzor strežnikov, analitiko izdelka ali povratne informacije strank, cilj preverjanja v živo in <code>development.md</code>. Vsaka vrstica vodi neposredno v nastavitve.",
+      "Izberite <strong>Ni potrebno</strong> za neustrezno postavko ali <strong>Ni programski projekt</strong> za skritje kartice. Skrite postavke obnovite ali vklopite preverjanja v <strong>Nastavitve</strong> → <strong>Splošno</strong>."
+    ]
   }
 }

@@ -17,7 +17,15 @@ export const ENGINEERING_SKILL_SLUGS = new Set([
   'code-review',
   'retro',
   'codebase-design',
+  'connect-sentry',
+  'connect-clients-to-product',
+  'connect-signals',
+  'promise-keeper',
+  't3-mcp',
 ])
+
+export const hasEngineeringSkill = (enabledSkillSlugs: readonly string[]): boolean =>
+  enabledSkillSlugs.some((slug) => ENGINEERING_SKILL_SLUGS.has(slug))
 
 export type DevelopmentDocScope = 'team' | 'project'
 

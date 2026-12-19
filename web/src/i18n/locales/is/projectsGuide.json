@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Staðfesting á útgefnum vef",
     "text": "Veldu útgefinn HTTPS-vef og, ef þarf, prófunarborð teymisins í verkefnisstillingum. Beiðnin helst opin þar til athuganir standast."
+  },
+  "qualityReadiness": {
+    "title": "Skortur á rakjanleika hugbúnaðar",
+    "text": [
+      "Í hugbúnaðarverkefnum merkir <strong>Yfirlit</strong> gæða- og rakningarmerki sem vantar — villurakningu, hrunskýrslur (svo sem Sentry), netþjónavöktun, vörugreiningu eða endurgjöf viðskiptavina, lifandi sannprófunarmarkmið og <code>development.md</code>. Hver lína opnar uppsetninguna beint.",
+      "Veldu <strong>Ekki þörf</strong> við atriði sem eiga ekki við, eða <strong>Ekki hugbúnaðarverkefni</strong> til að fela kortið. Endurheimtu atriði eða kveiktu á athugunum í <strong>Stillingar</strong> → <strong>Almennt</strong>."
+    ]
   }
 }

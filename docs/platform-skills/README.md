@@ -52,6 +52,10 @@ always-present system prompt. They import no scripts or executable assets.
 | Independent code review | [code-review/SKILL.md](code-review/SKILL.md) |
 | Retrospective | [retro/SKILL.md](retro/SKILL.md) |
 | Codebase design | [codebase-design/SKILL.md](codebase-design/SKILL.md) |
+| Connect Sentry | [connect-sentry/SKILL.md](connect-sentry/SKILL.md) |
+| Connect Clients to Product | [connect-clients-to-product/SKILL.md](connect-clients-to-product/SKILL.md) |
+| Connect signals | [connect-signals/SKILL.md](connect-signals/SKILL.md) |
+| Promise keeper | [promise-keeper/SKILL.md](promise-keeper/SKILL.md) |
 
 ## Provenance and licence
 

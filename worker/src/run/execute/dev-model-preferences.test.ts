@@ -213,3 +213,105 @@ test('buildModelPrompt injects compiled Dev model preferences into initial syste
   assert.ok(typeof withPrefs[0]?.content === 'string' && withPrefs[0].content.includes(prompt))
   assert.ok(typeof withoutPrefs[0]?.content === 'string' && !withoutPrefs[0].content.includes(prompt))
 })
+
+test('shouldInjectDevModelPreferences enables interactive engineering planning without bloating non-dev agents', () => {
+  const allEnabled = new Set(BUILTIN_TOOL_DEFINITIONS.map((d) => d.id))
+  const emptyPolicyTools = resolveAgentTools(allEnabled, BUILTIN_TOOL_DEFINITIONS, {}, null, 'shared').allowedIds
+  const readinessOnlyTools = resolveAgentTools(
+    allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_t3_readiness: true, dev_thread_start: false }, null, 'shared',
+  ).allowedIds
+  const devMachinesOnlyTools = resolveAgentTools(
+    allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_machines: true, dev_thread_start: false, dev_t3_readiness: false },
+    null, 'shared',
+  ).allowedIds
+
+  // Non-engineering agent in interactive chat -> never injected.
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext, ticketWorkRun: false, engineeringPlanning: false, resolvedToolIds: emptyPolicyTools,
+    }),
+    false,
+  )
+
+  // CTO / engineering agent in interactive planning with dev_t3_readiness -> injected!
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext, ticketWorkRun: false, engineeringPlanning: true, resolvedToolIds: readinessOnlyTools,
+    }),
+    true,
+  )
+
+  // Without dev_t3_readiness or dev_thread_start -> still excluded even with engineeringPlanning.
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext, ticketWorkRun: false, engineeringPlanning: true, resolvedToolIds: devMachinesOnlyTools,
+    }),
+    false,
+  )
+
+  // PA stays excluded even with engineeringPlanning.
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext, agentKind: 'personal_assistant', ticketWorkRun: false,
+      engineeringPlanning: true, resolvedToolIds: readinessOnlyTools,
+    }),
+    false,
+  )
+})
+
+test('loadDevModelPreferencesPrompt appends observed fleet models & flags unverified defaults when requested', async () => {
+  const orgId = '00000000-0000-4000-8000-000000000001'
+  const teamA = '00000000-0000-4000-8000-000000000010'
+  const fakePrisma = {
+    scopedSetting: {
+      findMany: async () => [],
+    },
+    team: {
+      findFirst: async () => ({ externalTeamId: null }),
+    },
+    devEnvironment: {
+      count: async () => 2,
+    },
+    executor: {
+      findMany: async () => [
+        {
+          id: '00000000-0000-4000-8000-000000000111',
+          lastSeenAt: new Date('2026-12-19T10:00:00.000Z'),
+          localMcp: [
+            {
+              server: 'coding-sessions',
+              available: true,
+              observedAt: '2026-12-19T10:00:00.000Z',
+              codingModelCatalog: {
+                configDigest: `sha256:${'a'.repeat(64)}`,
+                checkedAt: '2026-12-19T10:00:00.000Z',
+                providers: {
+                  claude: {
+                    status: 'listed',
+                    models: [{ id: 'claude-sonnet-4-6', displayName: 'Claude Sonnet 4.6', selectable: true, efforts: [] }],
+                  },
+                  codex: {
+                    status: 'listed',
+                    models: [{
+                      id: 'gpt-5.4', displayName: 'GPT-5.4', selectable: true,
+                      efforts: [{ level: 'medium' }, { level: 'high' }],
+                    }],
+                  },
+                },
+              },
+            },
+          ],
+        },
+      ],
+    },
+  } as unknown as PrismaClient
+
+  const withFleet = await loadDevModelPreferencesPrompt(fakePrisma, {
+    organizationId: orgId, teamId: teamA, includeFleetCatalog: true,
+  })
+  assert.ok(withFleet?.includes("### Available Models & Providers Across This Team's Fleet"))
+  assert.ok(withFleet?.includes('2 T3 environments'))
+  assert.ok(withFleet?.includes('`Claude Sonnet 4.6` (`claude-sonnet-4-6`)'))
+  assert.ok(withFleet?.includes('`GPT-5.4` (`gpt-5.4`) [medium/high]'))
+  assert.ok(withFleet?.includes('Not currently observed on this fleet'))
+})

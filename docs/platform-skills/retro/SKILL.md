@@ -14,3 +14,4 @@ Run on a fresh context after friction, rework, failed checks, human corrections,
    - **Went wrong** (1–2 root causes with concrete links)
    - **Proposed lessons** (at most 3 — each positive, actionable, and stating whether it belongs as a repo check, a team/project `development.md` edit, or a remembered correction) with **Agree / Edit / Reject**.
 4. **Persist only what is agreed:** Once the developer agrees (or directly corrects you), save the lesson via `correction_record` (`project` or `organization` scope) and update team or project `development.md` if engineering practice changed. If nothing actionable happened, say nothing.
+5. **Prune monthly:** On monthly reviews, retire stale rules and workarounds from `development.md` and remembered corrections, and graduate repeated prose rules into mechanical repo checks.

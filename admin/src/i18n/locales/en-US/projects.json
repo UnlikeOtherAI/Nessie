@@ -1296,5 +1296,87 @@
     "evalPath": "Request path",
     "evalExpectedText": "Expected response text",
     "evalPossibleBlock": "Possible blocked step"
+  },
+  "qualityReadiness": {
+    "title": "Software trackability gaps",
+    "subtitle": "Connect the missing tools below so your team and CTO can track bugs, crashes, uptime, and customer demand.",
+    "listLabel": "Missing software quality and trackability checks",
+    "manage": "Manage",
+    "notNeeded": "Not needed",
+    "notSoftwareProject": "Not a software project",
+    "restore": "Restore",
+    "updateFailed": "Could not save this project quality setting. Try again.",
+    "settingsLabel": "Software quality and trackability checks",
+    "settingsDescription": "Show missing bug tracking, crash reporting, monitoring, analytics, and playbook notices on Overview.",
+    "dismissedHeading": "Marked not needed for this project",
+    "items": {
+      "bug_tracking": {
+        "title": "Bug and issue tracking",
+        "description": "Connect Linear, Jira, GitHub, or GitLab, or start tracking bugs on this project board.",
+        "action": "Connect board"
+      },
+      "crash_reporting": {
+        "title": "Crash and error reporting",
+        "description": "Wire Sentry or your error tracker so production crashes land on the board automatically.",
+        "action": "Connect Sentry"
+      },
+      "server_monitoring": {
+        "title": "Server and uptime monitoring",
+        "description": "Connect Datadog, Grafana, New Relic, PagerDuty, or your cloud alerts to catch outages early.",
+        "action": "Connect monitoring"
+      },
+      "analytics_demand": {
+        "title": "Product analytics and customer feedback",
+        "description": "Connect PostHog, Google Analytics, your helpdesk, CRM, or Clients to turn demand into tickets.",
+        "action": "Connect signals"
+      },
+      "live_verification": {
+        "title": "Live verification environment",
+        "description": "Set the project verification URL and repository so changes are proven against a real environment.",
+        "action": "Set target"
+      },
+      "development_playbook": {
+        "title": "Engineering playbook (development.md)",
+        "description": "Publish development.md in Project Docs with repos, test commands, promises, and review rules.",
+        "action": "Open docs"
+      }
+    }
+  },
+  "operationalSignals": {
+    "open": "Open",
+    "needsAction": {
+      "title": "Needs your action",
+      "kinds": {
+        "trigger_health": "Automation stopped or needs reauthorization",
+        "waiting_machine": "Waiting for an offline computer",
+        "approval": "Waiting for your approval"
+      },
+      "actions": {
+        "trigger_health": "Fix",
+        "waiting_machine": "Open",
+        "approval": "Review"
+      }
+    },
+    "pulse": {
+      "title": "Live engineering pulse",
+      "kinds": {
+        "coding_session": "Coding session running",
+        "failed_verification": "Live verification failed",
+        "awaiting_review": "Waiting in Review"
+      }
+    },
+    "pressure": {
+      "title": "Customer and production pressure",
+      "kinds": {
+        "sentry_crash": "Untriaged Sentry crash",
+        "customer_ticket": "Customer waiting (Clients)"
+      }
+    },
+    "corrections": {
+      "title": "Repeated agent mistakes",
+      "review": "Review docs",
+      "recurred_one": "Repeated {{count}} time — promote to a check",
+      "recurred_other": "Repeated {{count}} times — promote to a check"
+    }
   }
 }

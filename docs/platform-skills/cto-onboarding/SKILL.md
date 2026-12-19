@@ -15,7 +15,8 @@ Both files auto-load whenever the CTO works on code, handles a ticket, or starts
 
 - **Existing `development.md` docs (`kb_search`, `kb_list`, `kb_page_read`):** Check for (a) an existing **Team `development.md`** in a shared org/team space, (b) a **`development.md`** in this project, and (c) **`development.md` pages in previous projects** the developer can access.
 - **Boards (`ticket_board_read`, `ticket_list`, `channel_list`):** Columns, labels, mirrored trackers, and recent Done tickets.
-- **Machines & connectors:** Check your run machine-reach facts for paired Nessie Computers and `tool_catalog` for granted connectors.
+- **T3 fleet models, providers & tools (`dev_t3_readiness`, `dev_machines`, `tool_catalog`):** Every company has a different stack and model fleet. Inspect which T3 environments, coding computers, local inference hosts, providers, models, efforts, quotas, and connectors are actually available for this team before recommending any model or workflow.
+- **Software quality & signal coverage:** Note which trackability signals are wired vs missing (bug tracker, crash reporting such as Sentry, server/uptime monitoring, product analytics/Clients demand, live verification target).
 - **Repo (if bound):** Read-only check of remotes, root `AGENTS.md`/`CLAUDE.md`, CI workflows, scripts, PR template, and recent merged PRs.
 
 Mark every finding _seen_ or _guess_. Missing access is a finding too — note it without working around it.
@@ -39,7 +40,7 @@ Adapt to the team's stack. Only when asked what you can use or recommend — or 
 
 Use `kb_draft_write` + `kb_publish_request` (keeps docs clean of private-DM lineage so shared ticket runs and coding sessions auto-load them cleanly). Title both pages `development.md` (in the shared org/team space and the project space respectively). Keep each under one screen (~40–80 lines), pointing to repo `AGENTS.md`/scripts/CI instead of duplicating them:
 - **Team `development.md`:** Likes & dislikes · Coding & design habits · Review & merge defaults · Verification bar · How we talk · Declined tools.
-- **Project `development.md`:** Repos & setup pointers · Work & ticket flow · Project verify & done bar · Leave alone · Overrides to Team `development.md` · Open questions.
+- **Project `development.md`:** Repos & setup pointers · Work & ticket flow · Promises & signal cadences (bugs, crashes, monitoring, analytics) · Project verify & done bar · Leave alone · Overrides to Team `development.md` · Open questions.
 
 ## Keep them current
 

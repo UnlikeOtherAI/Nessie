@@ -1,5 +1,7 @@
 import { ProjectDocumentsSection } from './ProjectDocumentsSection'
 import { ProjectNavigationTiles } from './ProjectNavigationTiles'
+import { ProjectOperationalSignalsSection } from './ProjectOperationalSignalsSection'
+import { ProjectQualityReadinessSection } from './ProjectQualityReadinessSection'
 import { ProjectWorkSection } from './ProjectWorkSection'
 
 type ProjectDashboardProps = {
@@ -48,6 +50,8 @@ type ProjectDashboardProps = {
 export const ProjectDashboard = ({ projectId }: ProjectDashboardProps) => (
   <div className="h-full overflow-y-auto px-[var(--page-gutter)] py-5">
     <ProjectNavigationTiles className="mb-5" projectId={projectId} />
+    <ProjectOperationalSignalsSection className="mb-5" projectId={projectId} />
+    <ProjectQualityReadinessSection className="mb-5" projectId={projectId} />
     <div className="project-overview-columns">
       <div className="project-overview-column">
         <ProjectWorkSection projectId={projectId} />

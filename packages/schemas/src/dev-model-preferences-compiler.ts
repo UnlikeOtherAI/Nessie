@@ -361,3 +361,103 @@ export const compileDevModelPreferencesPrompt = (
   const prompt = `${DEV_MODEL_PROMPT_INTRO.join('\n\n')}\n\n${tableHeader}\n${tableRows.join('\n')}\n`
   return { intro: [...DEV_MODEL_PROMPT_INTRO], prompt, rows: compiledRows }
 }
+
+const FLEET_VENDOR_LABELS: Record<DevModelVendor, string> = {
+  anthropic: 'Anthropic',
+  openai: 'OpenAI',
+  google: 'Google',
+  xai: 'xAI',
+  muse: 'Muse',
+  local: 'Local inference',
+  other: 'Other',
+}
+
+const FLEET_VENDOR_ORDER: readonly DevModelVendor[] = [
+  'anthropic', 'openai', 'google', 'xai', 'muse', 'local', 'other',
+]
+
+export type DevFleetCatalogSummaryMeta = {
+  t3EnvironmentCount?: number
+  maxChars?: number
+}
+
+/**
+ * Compiles a compact, injection-fenced summary of models & providers actually
+ * observed across this team's computers, local inference hosts, and T3 Code
+ * environments so the CTO plans around what THIS company's fleet actually has.
+ */
+export const compileDevFleetCatalogSummary = (
+  sources: Readonly<Record<string, DevModelDiscoverySource>>,
+  rows: readonly DevModelPreferenceRow[] = [],
+  meta: DevFleetCatalogSummaryMeta = {},
+): string => {
+  const maxChars = Math.max(400, meta.maxChars ?? 1_600)
+  const { bySlug } = aggregateCatalogModels(sources)
+  const models = Object.values(bySlug).sort((a, b) => a.displayName.localeCompare(b.displayName))
+  const sourceList = Object.values(sources)
+  const computerIds = new Set(sourceList.map((src) => src.computerId ?? src.sourceId))
+  const t3Count = meta.t3EnvironmentCount ?? sourceList.filter((src) => src.sourceKind === 't3_env').length
+
+  if (models.length === 0) {
+    const t3Note = t3Count > 0
+      ? `${t3Count} T3 Code environment${t3Count === 1 ? ' is' : 's are'} registered for this team, `
+      : ''
+    return [
+      "### Available Models & Providers Across This Team's Fleet",
+      `${t3Note}No coding model catalog is cached yet for this team. During planning, call \`dev_t3_readiness\` `
+        + '(or `dev_machines`) to inspect live providers, models, efforts, and quotas before choosing models or reviewers.',
+    ].join('\n')
+  }
+
+  const byVendor = new Map<DevModelVendor, DevModelLastKnown[]>()
+  for (const model of models) {
+    const list = byVendor.get(model.vendor) ?? []
+    list.push(model)
+    byVendor.set(model.vendor, list)
+  }
+
+  const header = [
+    "### Available Models & Providers Across This Team's Fleet",
+    `Observed ${models.length} model${models.length === 1 ? '' : 's'} across ${computerIds.size} `
+      + `fleet source${computerIds.size === 1 ? '' : 's'}`
+      + (t3Count > 0 ? ` (${t3Count} T3 environment${t3Count === 1 ? '' : 's'})` : '')
+      + '. Call `dev_t3_readiness` when you need live provider status, options, or quota checks during planning.',
+  ]
+  const lines: string[] = [...header]
+  let omitted = 0
+
+  for (const vendor of FLEET_VENDOR_ORDER) {
+    const group = byVendor.get(vendor)
+    if (!group || group.length === 0) continue
+    const entries = group.map((model) => {
+      const slug = fenceDevModelPreferenceValue(model.slug, 100)
+      const name = model.displayName !== model.slug
+        ? `${fenceDevModelPreferenceValue(model.displayName, 120)} (${slug})`
+        : slug
+      const efforts = model.efforts.length > 0 ? ` [${model.efforts.join('/')}]` : ''
+      const where = model.where ? ` — ${fenceDevModelPreferenceValue(model.where, 80)}` : ''
+      return `${name}${efforts}${where}`
+    })
+    const line = `- **${FLEET_VENDOR_LABELS[vendor]}:** ${entries.join(', ')}`
+    const candidate = [...lines, line].join('\n')
+    if (candidate.length > maxChars - 180) {
+      omitted += group.length
+    } else {
+      lines.push(line)
+    }
+  }
+  if (omitted > 0) lines.push(`- …and ${omitted} more observed model${omitted === 1 ? '' : 's'} (call \`dev_t3_readiness\` for the full list).`)
+
+  const missingSlugs = [...new Set(
+    rows
+      .filter(isDevModelRowComplete)
+      .map((row) => cleanDevModelPreferenceText(row.modelSlug))
+      .filter((slug) => slug && !ownRecordLookup(bySlug, slug)),
+  )]
+  if (missingSlugs.length > 0) {
+    const fenced = missingSlugs.slice(0, 8).map((slug) => fenceDevModelPreferenceValue(slug, 100)).join(', ')
+    const suffix = missingSlugs.length > 8 ? ` (+${missingSlugs.length - 8} more)` : ''
+    lines.push(`- **Not currently observed on this fleet:** ${fenced}${suffix} — verify via \`dev_t3_readiness\` or pick an observed model above.`)
+  }
+  return lines.join('\n')
+}

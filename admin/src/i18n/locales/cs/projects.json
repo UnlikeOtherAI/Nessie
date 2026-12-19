@@ -1306,5 +1306,89 @@
     "evalPath": "Cesta požadavku",
     "evalExpectedText": "Očekávaný text odpovědi",
     "evalPossibleBlock": "Možná překážka"
+  },
+  "qualityReadiness": {
+    "title": "Chybějící sledování kvality softwaru",
+    "subtitle": "Připojte chybějící nástroje níže, aby tým i CTO mohli sledovat chyby, pády, dostupnost a požadavky zákazníků.",
+    "listLabel": "Chybějící kontroly kvality a sledovatelnosti softwaru",
+    "manage": "Spravovat",
+    "notNeeded": "Není potřeba",
+    "notSoftwareProject": "Není softwarový projekt",
+    "restore": "Obnovit",
+    "updateFailed": "Nastavení kontrol kvality projektu se nepodařilo uložit. Zkuste to znovu.",
+    "settingsLabel": "Kontroly kvality a sledovatelnosti softwaru",
+    "settingsDescription": "Zobrazovat na Přehledu upozornění na chybějící sledování chyb, pádů, monitoring, analytiku a development.md.",
+    "dismissedHeading": "Označeno jako nepotřebné pro tento projekt",
+    "items": {
+      "bug_tracking": {
+        "title": "Sledování chyb a úkolů",
+        "description": "Připojte Linear, Jiru, GitHub nebo GitLab, případně začněte sledovat chyby na projektové nástěnce.",
+        "action": "Připojit nástěnku"
+      },
+      "crash_reporting": {
+        "title": "Hlášení pádů a chyb",
+        "description": "Propojte Sentry nebo jiný nástroj na hlášení chyb, aby produkční pády automaticky končily na nástěnce.",
+        "action": "Připojit Sentry"
+      },
+      "server_monitoring": {
+        "title": "Monitoring serverů a dostupnosti",
+        "description": "Připojte Datadog, Grafanu, New Relic, PagerDuty nebo cloudová upozornění pro včasné zachycení výpadků.",
+        "action": "Připojit monitoring"
+      },
+      "analytics_demand": {
+        "title": "Produktová analytika a zpětná vazba",
+        "description": "Připojte PostHog, Google Analytics, helpdesk, CRM nebo Klienty pro převod poptávky na tikety.",
+        "action": "Připojit signály"
+      },
+      "live_verification": {
+        "title": "Prostředí pro živé ověření",
+        "description": "Nastavte ověřovací URL a repozitář projektu, aby se změny ověřovaly proti reálnému prostředí.",
+        "action": "Nastavit cíl"
+      },
+      "development_playbook": {
+        "title": "Vývojová příručka (development.md)",
+        "description": "Publikujte development.md v Dokumentech projektu s repozitáři, testy, závazky a pravidly review.",
+        "action": "Otevřít dokumenty"
+      }
+    }
+  },
+  "operationalSignals": {
+    "open": "Otevřít",
+    "needsAction": {
+      "title": "Vyžaduje vaši akci",
+      "kinds": {
+        "trigger_health": "Automatizace se zastavila nebo vyžaduje znovuověření",
+        "waiting_machine": "Čeká na offline počítač",
+        "approval": "Čeká na vaše schválení"
+      },
+      "actions": {
+        "trigger_health": "Opravit",
+        "waiting_machine": "Otevřít",
+        "approval": "Zkontrolovat"
+      }
+    },
+    "pulse": {
+      "title": "Živý stav vývoje",
+      "kinds": {
+        "coding_session": "Probíhá vývojová relace",
+        "failed_verification": "Živé ověření selhalo",
+        "awaiting_review": "Čeká v Review"
+      }
+    },
+    "pressure": {
+      "title": "Tlak z produkce a od zákazníků",
+      "kinds": {
+        "sentry_crash": "Nezpracovaný pád ze Sentry",
+        "customer_ticket": "Čeká zákazník (Klienti)"
+      }
+    },
+    "corrections": {
+      "title": "Opakované chyby agenta",
+      "review": "Otevřít dokumenty",
+      "recurred_one": "Opakováno {{count}}× — převeďte na automatickou kontrolu",
+      "recurred_few": "Opakováno {{count}}× — převeďte na automatickou kontrolu",
+      "recurred_many": "Opakováno {{count}}× — převeďte na automatickou kontrolu",
+      "recurred_other": "Opakováno {{count}}× — převeďte na automatickou kontrolu"
+    }
   }
 }

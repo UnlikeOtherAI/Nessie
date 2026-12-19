@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Overenie v nasadenom prostredí",
     "text": "V nastaveniach projektu vyberte nasadenú stránku HTTPS a prípadne testovaciu nástenku tímu. Úloha zostane otvorená, kým kontroly neprejdú."
+  },
+  "qualityReadiness": {
+    "title": "Chýbajúce sledovanie kvality softvéru",
+    "text": [
+      "Pri softvérových projektoch zobrazuje <strong>Prehľad</strong> chýbajúce signály kvality a sledovateľnosti — sledovanie chýb, hlásenie pádov (napr. Sentry), monitoring serverov, produktovú analytiku alebo spätnú väzbu zákazníkov, cieľ živého overenia a <code>development.md</code>. Každý riadok vedie priamo na nastavenie.",
+      "Pri neaktuálnej položke zvoľte <strong>Netreba</strong> alebo <strong>Nie je softvérový projekt</strong> na skrytie karty. Položky obnovíte alebo kontroly zapnete v <strong>Nastavenia</strong> → <strong>Všeobecné</strong>."
+    ]
   }
 }

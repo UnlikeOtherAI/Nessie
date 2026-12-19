@@ -1296,5 +1296,87 @@
     "evalPath": "Anfragepfad",
     "evalExpectedText": "Erwarteter Antworttext",
     "evalPossibleBlock": "Mögliches Hindernis"
+  },
+  "qualityReadiness": {
+    "title": "Fehlende Software-Nachverfolgbarkeit",
+    "subtitle": "Verbinden Sie die fehlenden Werkzeuge unten, damit Team und CTO Fehler, Abstürze, Verfügbarkeit und Kundenbedarf verfolgen können.",
+    "listLabel": "Fehlende Prüfungen für Softwarequalität und Nachverfolgbarkeit",
+    "manage": "Verwalten",
+    "notNeeded": "Nicht nötig",
+    "notSoftwareProject": "Kein Softwareprojekt",
+    "restore": "Wiederherstellen",
+    "updateFailed": "Die Qualitätseinstellung dieses Projekts konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "settingsLabel": "Prüfungen für Softwarequalität und Nachverfolgbarkeit",
+    "settingsDescription": "Hinweise zu fehlendem Bug-Tracking, Absturzberichten, Monitoring, Analytik und development.md in der Übersicht anzeigen.",
+    "dismissedHeading": "Für dieses Projekt als nicht nötig markiert",
+    "items": {
+      "bug_tracking": {
+        "title": "Fehler- und Aufgabenverfolgung",
+        "description": "Verbinden Sie Linear, Jira, GitHub oder GitLab oder verfolgen Sie Fehler auf diesem Projekt-Board.",
+        "action": "Board verbinden"
+      },
+      "crash_reporting": {
+        "title": "Absturz- und Fehlerberichte",
+        "description": "Verknüpfen Sie Sentry oder Ihren Fehler-Tracker, damit Produktionsabstürze automatisch auf dem Board landen.",
+        "action": "Sentry verbinden"
+      },
+      "server_monitoring": {
+        "title": "Server- und Verfügbarkeits-Monitoring",
+        "description": "Verbinden Sie Datadog, Grafana, New Relic, PagerDuty oder Cloud-Warnungen, um Ausfälle früh zu erkennen.",
+        "action": "Monitoring verbinden"
+      },
+      "analytics_demand": {
+        "title": "Produktanalytik und Kundenfeedback",
+        "description": "Verbinden Sie PostHog, Google Analytics, Helpdesk, CRM oder Kunden, um Bedarf in Tickets zu überführen.",
+        "action": "Signale verbinden"
+      },
+      "live_verification": {
+        "title": "Live-Prüfumgebung",
+        "description": "Legen Sie Prüf-URL und Repository des Projekts fest, um Änderungen an einer echten Umgebung zu prüfen.",
+        "action": "Ziel festlegen"
+      },
+      "development_playbook": {
+        "title": "Entwicklungsleitfaden (development.md)",
+        "description": "Veröffentlichen Sie development.md in den Projektdokumenten mit Repos, Tests, Zusagen und Review-Regeln.",
+        "action": "Dokumente öffnen"
+      }
+    }
+  },
+  "operationalSignals": {
+    "open": "Öffnen",
+    "needsAction": {
+      "title": "Handlungsbedarf",
+      "kinds": {
+        "trigger_health": "Automatisierung gestoppt oder Neuautorisierung nötig",
+        "waiting_machine": "Wartet auf einen Offline-Computer",
+        "approval": "Wartet auf Ihre Freigabe"
+      },
+      "actions": {
+        "trigger_health": "Beheben",
+        "waiting_machine": "Öffnen",
+        "approval": "Prüfen"
+      }
+    },
+    "pulse": {
+      "title": "Aktiver Entwicklungsstatus",
+      "kinds": {
+        "coding_session": "Coding-Sitzung läuft",
+        "failed_verification": "Live-Prüfung fehlgeschlagen",
+        "awaiting_review": "Wartet auf Review"
+      }
+    },
+    "pressure": {
+      "title": "Kunden- und Produktionsdruck",
+      "kinds": {
+        "sentry_crash": "Ungeprüfter Sentry-Absturz",
+        "customer_ticket": "Kunde wartet (Kunden)"
+      }
+    },
+    "corrections": {
+      "title": "Wiederholte Agentenfehler",
+      "review": "Dokumente prüfen",
+      "recurred_one": "{{count}}-mal wiederholt — als feste Prüfung absichern",
+      "recurred_other": "{{count}}-mal wiederholt — als feste Prüfung absichern"
+    }
   }
 }

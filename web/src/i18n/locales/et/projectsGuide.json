@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Kontroll juurutatud saidil",
     "text": "Vali projekti seadetes juurutatud HTTPS-sait ja soovi korral meeskonna testitahvel. Pilet jääb avatuks, kuni kontrollid õnnestuvad."
+  },
+  "qualityReadiness": {
+    "title": "Tarkvara jälgitavuse puudujäägid",
+    "text": [
+      "Tarkvaraprojektide <strong>Ülevaade</strong> näitab puuduvaid kvaliteedi- ja jälgitavussignaale — vigade jälgimine, krahhiaruanded (nt Sentry), serverite seire, tooteanalüütika või klienditagasiside, reaalajas kontrolli sihtmärk ja <code>development.md</code>. Iga rida viib otse seadistusse.",
+      "Vali <strong>Pole vajalik</strong> mittevajaliku punkti juures või <strong>Pole tarkvaraprojekt</strong> kaardi peitmiseks. Peidetud punkte saab taastada või kontrolle sisse lülitada jaotises <strong>Seaded</strong> → <strong>Üldine</strong>."
+    ]
   }
 }

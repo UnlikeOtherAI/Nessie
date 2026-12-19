@@ -1,22 +1,38 @@
 import type { PrismaClient } from '@prisma/client'
 import { isSelectedTeam } from '@nessie/db'
+import { executorInSelectedTeamWhere } from '@nessie/executor-manage'
+import {
+  ExecutorCodingModelCatalogSchema,
+  ExecutorLocalMcpReportSchema,
+  EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
+} from '@nessie/schemas'
 import {
   aggregateCatalogModels,
   applyDevModelDefaultsUpgrade,
+  cleanDevModelPreferenceText,
+  compileDevFleetCatalogSummary,
   compileDevModelPreferencesPrompt,
   createDefaultStoredDevModelPreferences,
   DEV_MODEL_CATALOG_SETTING_KEY,
   DEV_MODEL_PREFERENCES_SETTING_KEY,
+  DevModelSourceModelSchema,
+  inferDevModelVendor,
+  isAliasModelSlug,
+  sortEffortTokens,
   StoredDevModelCatalogSchema,
   StoredDevModelPreferencesSchema,
+  type DevModelDiscoverySource,
+  type DevModelSourceModel,
 } from '@nessie/schemas/dev-model-preferences'
 
 import { hasDevTicketLaunchTool } from '../dev-thread-authority.js'
 
 /**
- * True ONLY when a non-PA agent is doing ticket work with `dev_thread_start`
- * resolved in the run's toolset — reusing the exact runtime predicate used by
- * `dev-ticket-recovery.ts` and `dev-machine-tools.ts`.
+ * True when a non-PA agent is either:
+ * 1. Doing ticket work with `dev_thread_start` resolved in the run's toolset, or
+ * 2. In an interactive engineering/planning run (`engineeringPlanning: true`)
+ *    with `dev_t3_readiness` or `dev_thread_start` resolved, so the CTO knows
+ *    which models & providers exist across this company's fleet during planning.
  */
 export const shouldInjectDevModelPreferences = (input: {
   agentKind?: string | null
@@ -27,10 +43,10 @@ export const shouldInjectDevModelPreferences = (input: {
   confined: boolean
   emailTriggerReply: boolean
   sentryTriage: boolean
+  engineeringPlanning?: boolean
 }): boolean => {
   if (
     input.agentKind === 'personal_assistant'
-    || !input.ticketWorkRun
     || input.isHandoffTurn
     || input.clientsReply
     || input.confined
@@ -39,7 +55,81 @@ export const shouldInjectDevModelPreferences = (input: {
   ) {
     return false
   }
-  return hasDevTicketLaunchTool(input.resolvedToolIds)
+  if (input.ticketWorkRun) return hasDevTicketLaunchTool(input.resolvedToolIds)
+  if (!input.engineeringPlanning) return false
+  return input.resolvedToolIds.has('dev_t3_readiness') || hasDevTicketLaunchTool(input.resolvedToolIds)
+}
+
+const loadFallbackFleetSources = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  teamId: string,
+): Promise<{ sources: Record<string, DevModelDiscoverySource>; t3EnvironmentCount: number }> => {
+  const sources: Record<string, DevModelDiscoverySource> = {}
+  let t3EnvironmentCount = 0
+  if (typeof prisma.devEnvironment?.count === 'function') {
+    t3EnvironmentCount = await prisma.devEnvironment.count({
+      where: { organizationId, teamId, instanceId: { not: null } },
+    })
+  }
+  if (typeof prisma.executor?.findMany !== 'function' || typeof prisma.team?.findFirst !== 'function') {
+    return { sources, t3EnvironmentCount }
+  }
+  const teamScope = await executorInSelectedTeamWhere(prisma, { organizationId, teamId })
+  const executors = await prisma.executor.findMany({
+    where: {
+      AND: [teamScope],
+      organizationId,
+      scopeKind: { not: 'private' },
+      removedAt: null,
+      status: { notIn: ['revoked', 'pending_pairing'] },
+    },
+    select: { id: true, lastSeenAt: true, localMcp: true },
+    orderBy: [{ label: 'asc' }, { id: 'asc' }],
+    take: 50,
+  })
+  const nowIso = new Date().toISOString()
+  for (const executor of executors) {
+    const report = ExecutorLocalMcpReportSchema.safeParse(executor.localMcp)
+    const bridge = report.data?.find(
+      (entry) => entry.server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME && entry.available,
+    )
+    const catalog = ExecutorCodingModelCatalogSchema.safeParse(bridge?.codingModelCatalog).data
+    if (!catalog) continue
+    const checkedAt = catalog.checkedAt || executor.lastSeenAt?.toISOString() || nowIso
+    for (const providerKey of ['claude', 'codex'] as const) {
+      const provider = catalog.providers[providerKey]
+      if (!provider || provider.status !== 'listed') continue
+      const models: Record<string, DevModelSourceModel> = {}
+      for (const model of provider.models) {
+        if (model.selectable === false) continue
+        const slug = cleanDevModelPreferenceText(model.id)
+        if (!slug) continue
+        const efforts = sortEffortTokens(
+          (model.efforts ?? []).filter((e) => e.selectable !== false).map((e) => e.level),
+        )
+        const parsed = DevModelSourceModelSchema.safeParse({
+          slug,
+          displayName: cleanDevModelPreferenceText(model.displayName || slug) || slug,
+          vendor: inferDevModelVendor(slug, providerKey),
+          kind: isAliasModelSlug(slug, model.resolvedModel ? model.resolvedModel !== model.id : null)
+            ? 'alias' : 'live',
+          efforts,
+        })
+        if (parsed.success) models[parsed.data.slug] = parsed.data
+      }
+      if (Object.keys(models).length === 0) continue
+      const sourceId = `exec-cli:${executor.id}:${providerKey}`
+      sources[sourceId] = {
+        sourceId,
+        sourceKind: 'executor_cli',
+        computerId: `exec:${executor.id}`,
+        checkedAt,
+        models,
+      }
+    }
+  }
+  return { sources, t3EnvironmentCount }
 }
 
 /**
@@ -48,12 +138,16 @@ export const shouldInjectDevModelPreferences = (input: {
  * - Strictly team-scoped: missing/non-selected teamId returns null.
  * - Corrupt stored preferences NEVER silently fall back to defaults: logs and skips injection.
  * - DB / read errors NEVER fail a run: logs and returns null.
+ * - When `includeFleetCatalog` is true, appends a compact summary of models & providers
+ *   actually observed across this company's fleet (falling back to indexed team executor
+ *   catalogs when `dev.modelPreferences.catalog` has not been populated yet).
  */
 export const loadDevModelPreferencesPrompt = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
     teamId: string | null | undefined
+    includeFleetCatalog?: boolean
     onError?: (message: string, details?: unknown) => void
   },
 ): Promise<string | null> => {
@@ -87,7 +181,7 @@ export const loadDevModelPreferencesPrompt = async (
       stored = parsed.data
     }
 
-    let catalogSources: Record<string, never> | ReturnType<typeof StoredDevModelCatalogSchema.parse>['sources'] = {}
+    let catalogSources: Record<string, DevModelDiscoverySource> = {}
     if (catalogRow) {
       const parsedCatalog = StoredDevModelCatalogSchema.safeParse(catalogRow.value)
       if (parsedCatalog.success) {
@@ -100,10 +194,24 @@ export const loadDevModelPreferencesPrompt = async (
       }
     }
 
+    let t3EnvironmentCount: number | undefined
+    if (input.includeFleetCatalog && Object.keys(catalogSources).length === 0) {
+      const fallback = await loadFallbackFleetSources(prisma, input.organizationId, input.teamId)
+      catalogSources = fallback.sources
+      t3EnvironmentCount = fallback.t3EnvironmentCount
+    } else if (input.includeFleetCatalog && typeof prisma.devEnvironment?.count === 'function') {
+      t3EnvironmentCount = await prisma.devEnvironment.count({
+        where: { organizationId: input.organizationId, teamId: input.teamId, instanceId: { not: null } },
+      })
+    }
+
     const { state } = applyDevModelDefaultsUpgrade(stored)
     const { bySlug } = aggregateCatalogModels(catalogSources)
     const compiled = compileDevModelPreferencesPrompt(state.rows, bySlug)
-    return compiled.prompt || null
+    if (!input.includeFleetCatalog) return compiled.prompt || null
+
+    const fleetSummary = compileDevFleetCatalogSummary(catalogSources, state.rows, { t3EnvironmentCount })
+    return [compiled.prompt.trim(), fleetSummary].filter(Boolean).join('\n\n') || null
   } catch (error) {
     logWarn('Failed to load Dev model preferences; continuing run without preference injection.', {
       organizationId: input.organizationId,

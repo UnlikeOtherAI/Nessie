@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Verificatie op de live site",
     "text": "Kies in de projectinstellingen de uitgerolde HTTPS-site en eventueel een testbord in het team. Het ticket blijft open totdat de controles slagen."
+  },
+  "qualityReadiness": {
+    "title": "Ontbrekende software-traceerbaarheid",
+    "text": [
+      "Bij softwareprojecten toont <strong>Overzicht</strong> ontbrekende kwaliteits- en traceerbaarheidssignalen: bugtracking, crashrapportage (zoals Sentry), servermonitoring, productanalyse of klantfeedback, een live-verificatiedoel en <code>development.md</code>. Elke rij opent direct het instelscherm.",
+      "Kies <strong>Niet nodig</strong> bij onderdelen die niet gelden, of <strong>Geen softwareproject</strong> om de kaart te verbergen. Herstel onderdelen of schakel controles in via <strong>Instellingen</strong> → <strong>Algemeen</strong>."
+    ]
   }
 }

@@ -62,6 +62,7 @@ import {
 import { resolveRunTeamId } from '../pa-tools/access.js'
 import { admitRunToolset, joinInOrder } from './run-setup-toolset.js'
 import { loadEmailReplyConfinement, emailReplyConfinementPrompt } from './email-trigger-reply-confinement.js'
+import { hasEngineeringSkill } from './development-docs.js'
 import { loadSessionEngineeringContext } from './session-corrections.js'
 import { loadFormOfAddress } from './form-of-address.js'
 import { loadRunTimeZone } from './run-clock.js'
@@ -271,17 +272,18 @@ export const prepareRunExecution = async (
   }
   // The checkpoint and approval reads are pure, so they wait beside recall.
   const runTeamId = resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel })
+  const enabledSkillSlugs = context.publishedSkillIndex?.data.map((row) => row.slug) ?? []
+  const engineeringPlanning = executorToolset.handledNames.size > 0 || hasEngineeringSkill(enabledSkillSlugs)
   const injectDevModelPreferences = shouldInjectDevModelPreferences({
     agentKind: context.agent.agentKind,
     ticketWorkRun: admission.ticketWorkRun,
-    resolvedToolIds,
+    resolvedToolIds, engineeringPlanning,
     isHandoffTurn: input.isHandoffTurn, clientsReply: admission.clientsReply, confined: admission.confined,
     emailTriggerReply: Boolean(context.emailTriggerReply), sentryTriage: Boolean(context.sentryTriageScope),
   })
   const devModelPreferencesPromise = injectDevModelPreferences
     ? loadDevModelPreferencesPrompt(deps.prisma, {
-      organizationId: context.channel.organizationId,
-      teamId: runTeamId,
+      organizationId: context.channel.organizationId, teamId: runTeamId, includeFleetCatalog: true,
     })
     : Promise.resolve(null)
   const [
@@ -320,7 +322,6 @@ export const prepareRunExecution = async (
     }),
   )
   const devModelPreferences = await devModelPreferencesPromise
-  const enabledSkillSlugs = context.publishedSkillIndex?.data.map((row) => row.slug) ?? []
   const allowEng = !admission.clientsReply && !admission.confined && !context.run.delegationInvocationId
     && !context.emailTriggerReply && !input.isHandoffTurn
   const sessionEngineering = allowEng ? await loadSessionEngineeringContext({

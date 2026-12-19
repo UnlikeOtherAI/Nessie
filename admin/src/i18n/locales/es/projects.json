@@ -1296,5 +1296,88 @@
     "evalPath": "Ruta de la solicitud",
     "evalExpectedText": "Texto esperado de la respuesta",
     "evalPossibleBlock": "Posible bloqueo"
+  },
+  "qualityReadiness": {
+    "title": "Seguimiento de calidad de software incompleto",
+    "subtitle": "Conecta las herramientas que faltan abajo para que tu equipo y el CTO sigan errores, fallos, disponibilidad y demanda de clientes.",
+    "listLabel": "Comprobaciones pendientes de calidad y trazabilidad del software",
+    "manage": "Gestionar",
+    "notNeeded": "No es necesario",
+    "notSoftwareProject": "No es un proyecto de software",
+    "restore": "Restaurar",
+    "updateFailed": "No se pudo guardar esta configuración de calidad del proyecto. Inténtalo de nuevo.",
+    "settingsLabel": "Comprobaciones de calidad y trazabilidad del software",
+    "settingsDescription": "Mostrar en Resumen avisos cuando falten seguimiento de errores, reportes de fallos, monitorización, analítica o development.md.",
+    "dismissedHeading": "Marcados como no necesarios para este proyecto",
+    "items": {
+      "bug_tracking": {
+        "title": "Seguimiento de errores e incidencias",
+        "description": "Conecta Linear, Jira, GitHub o GitLab, o empieza a registrar errores en el tablero de este proyecto.",
+        "action": "Conectar tablero"
+      },
+      "crash_reporting": {
+        "title": "Reportes de fallos y errores",
+        "description": "Conecta Sentry o tu gestor de errores para que los fallos de producción lleguen al tablero automáticamente.",
+        "action": "Conectar Sentry"
+      },
+      "server_monitoring": {
+        "title": "Monitorización de servidores y disponibilidad",
+        "description": "Conecta Datadog, Grafana, New Relic, PagerDuty o tus alertas en la nube para detectar caídas pronto.",
+        "action": "Conectar monitorización"
+      },
+      "analytics_demand": {
+        "title": "Analítica de producto y comentarios de clientes",
+        "description": "Conecta PostHog, Google Analytics, tu soporte, CRM o Clientes para convertir la demanda en tickets.",
+        "action": "Conectar señales"
+      },
+      "live_verification": {
+        "title": "Entorno de verificación en vivo",
+        "description": "Define la URL de verificación y el repositorio del proyecto para comprobar los cambios en un entorno real.",
+        "action": "Definir destino"
+      },
+      "development_playbook": {
+        "title": "Guía de ingeniería (development.md)",
+        "description": "Publica development.md en los Documentos del proyecto con repositorios, pruebas, compromisos y reglas de revisión.",
+        "action": "Abrir documentos"
+      }
+    }
+  },
+  "operationalSignals": {
+    "open": "Abrir",
+    "needsAction": {
+      "title": "Requiere tu acción",
+      "kinds": {
+        "trigger_health": "Automatización detenida o requiere reautorización",
+        "waiting_machine": "Esperando un equipo sin conexión",
+        "approval": "Esperando tu aprobación"
+      },
+      "actions": {
+        "trigger_health": "Corregir",
+        "waiting_machine": "Abrir",
+        "approval": "Revisar"
+      }
+    },
+    "pulse": {
+      "title": "Pulso de ingeniería en vivo",
+      "kinds": {
+        "coding_session": "Sesión de código en curso",
+        "failed_verification": "Verificación en vivo fallida",
+        "awaiting_review": "En revisión"
+      }
+    },
+    "pressure": {
+      "title": "Presión de clientes y producción",
+      "kinds": {
+        "sentry_crash": "Fallo de Sentry sin clasificar",
+        "customer_ticket": "Cliente esperando (Clientes)"
+      }
+    },
+    "corrections": {
+      "title": "Errores repetidos del agente",
+      "review": "Ver documentos",
+      "recurred_one": "Repetido {{count}} vez — convertir en comprobación",
+      "recurred_many": "Repetido {{count}} veces — convertir en comprobación",
+      "recurred_other": "Repetido {{count}} veces — convertir en comprobación"
+    }
   }
 }

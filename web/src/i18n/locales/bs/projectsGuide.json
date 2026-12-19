@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Provjera na objavljenoj verziji",
     "text": "U postavkama projekta izaberite objavljenu HTTPS adresu i, po želji, testnu tablu u timu. Zadatak ostaje otvoren dok provjere ne prođu."
+  },
+  "qualityReadiness": {
+    "title": "Nedostaci u praćenju kvaliteta softvera",
+    "text": [
+      "Na softverskim projektima <strong>Pregled</strong> označava nedostajuće signale kvaliteta i praćenja — praćenje grešaka, izvještaje o padovima (kao Sentry), nadzor servera, analitiku proizvoda ili povratne informacije kupaca, cilj za provjeru uživo i <code>development.md</code>. Svaki red vodi direktno na ekran za postavljanje.",
+      "Odaberite <strong>Nije potrebno</strong> za stavku koja se ne primjenjuje ili <strong>Nije softverski projekat</strong> da sakrijete karticu. Vratite stavke ili uključite provjere u <strong>Postavke</strong> → <strong>Općenito</strong>."
+    ]
   }
 }

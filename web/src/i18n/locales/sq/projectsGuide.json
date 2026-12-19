@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Verifikimi në faqen e publikuar",
     "text": "Në cilësimet e projektit zgjidhni faqen HTTPS të publikuar dhe, nëse duhet, një tabelë testimi të ekipit. Kërkesa mbetet e hapur derisa të kalojnë kontrollet."
+  },
+  "qualityReadiness": {
+    "title": "Mungesa në gjurmimin e cilësisë së softuerit",
+    "text": [
+      "Në projektet e softuerit, <strong>Përmbledhja</strong> sinjalizon elementet që mungojnë për cilësinë dhe gjurmueshmërinë — gjurmimi i gabimeve, raportimi i rënieve (si Sentry), monitorimi i serverëve, analitika e produktit ose komentet e klientëve, objektivi i verifikimit live dhe <code>development.md</code>. Çdo rresht të çon direkt te konfigurimi.",
+      "Zgjidh <strong>Nuk nevojitet</strong> për çdo element që nuk vlen, ose <strong>Nuk është projekt softueri</strong> për ta fshehur kartën. Riktheji ose aktivizo kontrollet te <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong>."
+    ]
   }
 }

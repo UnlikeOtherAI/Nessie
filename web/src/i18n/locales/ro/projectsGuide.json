@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Verificare în mediul publicat",
     "text": "În setările proiectului, alege site-ul HTTPS publicat și, opțional, un panou de test al echipei. Tichetul rămâne deschis până când verificările reușesc."
+  },
+  "qualityReadiness": {
+    "title": "Lipsuri în trasabilitatea software",
+    "text": [
+      "În proiectele software, <strong>Prezentare generală</strong> semnalează elementele lipsă de calitate și trasabilitate — urmărirea erorilor, rapoarte de crash (precum Sentry), monitorizare servere, analiză de produs sau feedback de la clienți, țintă de verificare live și <code>development.md</code>. Fiecare rând duce direct la configurare.",
+      "Alege <strong>Nu este necesar</strong> pentru orice element neaplicabil sau <strong>Nu este un proiect software</strong> pentru a ascunde cardul. Poți restaura elemente sau activa verificările în <strong>Setări</strong> → <strong>General</strong>."
+    ]
   }
 }

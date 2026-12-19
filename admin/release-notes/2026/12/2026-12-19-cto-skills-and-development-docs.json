@@ -1,8 +1,9 @@
 {
   "schema": 1,
-  "title": "Add CTO engineering skills, team and project development.md auto-loading, and session-start corrections",
+  "title": "CTO engineering skills, T3 fleet planning awareness, two-tier development.md, session-start corrections, and actionable project dashboard notifications",
   "changes": [
-    "Added nine curated Engineering platform skills (cto-onboarding, grill-with-docs, to-spec, to-tickets, implement, diagnosing-bugs, code-review, retro, and codebase-design) that load on demand.",
-    "Agents working on tickets, coding sessions, or with engineering skills now automatically load published team and project development.md documents (project overrides team) alongside remembered project and organisation corrections."
+    "Added thirteen curated Engineering platform skills (cto-onboarding, grill-with-docs, to-spec, to-tickets, implement, diagnosing-bugs, code-review, retro, codebase-design, connect-sentry, connect-clients-to-product, connect-signals, and promise-keeper) that load on demand.",
+    "Agents working on tickets, coding sessions, or engineering planning now automatically load published team and project development.md docs (project overrides team), remembered corrections, and observed fleet models/providers across paired computers, local inference hosts, and T3 environments.",
+    "Project Overview now surfaces dismissible software trackability gaps (bug tracking, crash reporting, server monitoring, product analytics/feedback, live verification, and development.md) plus live operational cards for broken automations/approvals, active coding pulse, Sentry/customer pressure, and repeated agent mistakes."
   ]
 }

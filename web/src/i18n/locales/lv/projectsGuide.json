@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Pārbaude izvietotajā vidē",
     "text": "Projekta iestatījumos izvēlieties izvietoto HTTPS vietni un, ja vajadzīgs, komandas testa dēli. Uzdevums paliek atvērts, līdz pārbaudes ir sekmīgas."
+  },
+  "qualityReadiness": {
+    "title": "Programmatūras izsekojamības trūkumi",
+    "text": [
+      "Programmatūras projektos sadaļa <strong>Pārskats</strong> norāda trūkstošos kvalitātes un izsekojamības signālus — kļūdu izsekošanu, avāriju ziņojumus (piem., Sentry), serveru uzraudzību, produkta analītiku vai klientu atsauksmes, tiešās pārbaudes mērķi un <code>development.md</code>. Katra rinda ved tieši uz iestatīšanu.",
+      "Nevajadzīgam vienumam izvēlieties <strong>Nav nepieciešams</strong> vai <strong>Nav programmatūras projekts</strong>, lai paslēptu kartīti. Atjaunojiet vienumus vai ieslēdziet pārbaudes sadaļā <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>."
+    ]
   }
 }

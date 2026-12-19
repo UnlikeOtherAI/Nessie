@@ -58,4 +58,6 @@ export const projectKeys = {
   // Nested so the project mutations that already refresh `projects` reach the
   // membership list too.
   members: (projectId: string | null) => ['projects', projectId, 'members'] as const,
+  // Nested under `projects` so board/settings/document mutations refresh readiness too.
+  qualityReadiness: (projectId: string) => ['projects', projectId, 'quality-readiness'] as const,
 }

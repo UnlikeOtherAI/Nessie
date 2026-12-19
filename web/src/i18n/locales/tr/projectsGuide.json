@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Yayındaki sürümü doğrulama",
     "text": "Proje Ayarları’nda yayındaki HTTPS sitesini ve gerekiyorsa ekibin test panosunu seçin. Canlı kontroller geçilene kadar iş kaydı açık kalır."
+  },
+  "qualityReadiness": {
+    "title": "Yazılım izlenebilirlik eksikleri",
+    "text": [
+      "Yazılım projelerinde <strong>Genel Bakış</strong>; hata takibi, çökme raporlama (Sentry gibi), sunucu izleme, ürün analitiği veya müşteri geri bildirimi, canlı doğrulama hedefi ve <code>development.md</code> gibi eksik kalite sinyallerini gösterir. Her satır doğrudan kurulum ekranına gider.",
+      "Geçerli olmayan öğeler için <strong>Gerekli değil</strong> seçeneğini, kartı gizlemek için <strong>Yazılım projesi değil</strong> seçeneğini kullanın. Öğeleri geri getirmek veya kontrolleri açmak için <strong>Ayarlar</strong> → <strong>Genel</strong> yolunu izleyin."
+    ]
   }
 }

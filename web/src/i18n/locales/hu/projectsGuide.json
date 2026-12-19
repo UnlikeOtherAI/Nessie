@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Éles ellenőrzés",
     "text": "A projektbeállításokban válaszd ki a telepített HTTPS-webhelyet és szükség esetén a csapat teszttábláját. A jegy az ellenőrzések sikeréig nyitva marad."
+  },
+  "qualityReadiness": {
+    "title": "Hiányzó szoftverminőségi nyomkövetés",
+    "text": [
+      "Szoftverprojekteknél az <strong>Áttekintés</strong> jelzi a hiányzó minőségi és nyomkövetési elemeket — hibakövetés, összeomlás-jelentés (pl. Sentry), szerverfigyelés, termékanalitika vagy ügyfél-visszajelzés, élő ellenőrzési cél és <code>development.md</code>. Minden sor közvetlenül a beállításhoz vezet.",
+      "Válassza a <strong>Nem szükséges</strong> gombot a nem releváns tételeknél, vagy a <strong>Nem szoftverprojekt</strong> lehetőséget a kártya elrejtéséhez. A <strong>Beállítások</strong> → <strong>Általános</strong> menüben bármikor visszaállítható vagy bekapcsolható."
+    ]
   }
 }

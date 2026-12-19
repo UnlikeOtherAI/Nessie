@@ -25,6 +25,7 @@ import { emitAuditEvent } from '../services/audit.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { registerProjectArchiveRoutes } from './project-archive.js'
+import { registerProjectQualityReadinessRoutes } from './project-quality-readiness.js'
 import { registerProjectReadRoutes } from './project-reads.js'
 import type { RouteDeps } from './types.js'
 
@@ -77,6 +78,7 @@ export const registerProjectRoutes = (
 
   registerProjectReadRoutes(app, deps)
   registerProjectArchiveRoutes(app, deps)
+  registerProjectQualityReadinessRoutes(app, deps)
 
   const isEligibleProjectMember = async (
     actorContext: NonNullable<ReturnType<typeof requireActorContext>>,

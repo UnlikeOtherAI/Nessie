@@ -1296,5 +1296,88 @@
     "evalPath": "Percorso della richiesta",
     "evalExpectedText": "Testo atteso nella risposta",
     "evalPossibleBlock": "Possibile blocco"
+  },
+  "qualityReadiness": {
+    "title": "Tracciabilità software incompleta",
+    "subtitle": "Collega gli strumenti mancanti qui sotto così il team e il CTO possano monitorare bug, crash, uptime e richieste dei clienti.",
+    "listLabel": "Controlli mancanti di qualità e tracciabilità software",
+    "manage": "Gestisci",
+    "notNeeded": "Non necessario",
+    "notSoftwareProject": "Non è un progetto software",
+    "restore": "Ripristina",
+    "updateFailed": "Impossibile salvare questa impostazione di qualità del progetto. Riprova.",
+    "settingsLabel": "Controlli di qualità e tracciabilità software",
+    "settingsDescription": "Mostra nella Panoramica gli avvisi per bug tracking, segnalazione crash, monitoraggio, analitica e development.md mancanti.",
+    "dismissedHeading": "Contrassegnati come non necessari per questo progetto",
+    "items": {
+      "bug_tracking": {
+        "title": "Tracciamento bug e attività",
+        "description": "Collega Linear, Jira, GitHub o GitLab, oppure inizia a tracciare i bug su questa bacheca di progetto.",
+        "action": "Collega bacheca"
+      },
+      "crash_reporting": {
+        "title": "Segnalazione crash ed errori",
+        "description": "Collega Sentry o il tuo tracker di errori affinché i crash di produzione arrivino automaticamente in bacheca.",
+        "action": "Collega Sentry"
+      },
+      "server_monitoring": {
+        "title": "Monitoraggio server e disponibilità",
+        "description": "Collega Datadog, Grafana, New Relic, PagerDuty o gli avvisi cloud per individuare subito i disservizi.",
+        "action": "Collega monitoraggio"
+      },
+      "analytics_demand": {
+        "title": "Analitica prodotto e feedback clienti",
+        "description": "Collega PostHog, Google Analytics, helpdesk, CRM o Clienti per trasformare le richieste in ticket.",
+        "action": "Collega segnali"
+      },
+      "live_verification": {
+        "title": "Ambiente di verifica live",
+        "description": "Imposta l’URL di verifica e il repository del progetto per verificare le modifiche su un ambiente reale.",
+        "action": "Imposta destinazione"
+      },
+      "development_playbook": {
+        "title": "Manuale di sviluppo (development.md)",
+        "description": "Pubblica development.md nei Documenti del progetto con repository, test, obiettivi e regole di revisione.",
+        "action": "Apri documenti"
+      }
+    }
+  },
+  "operationalSignals": {
+    "open": "Apri",
+    "needsAction": {
+      "title": "Richiede la tua azione",
+      "kinds": {
+        "trigger_health": "Automazione interrotta o da riautorizzare",
+        "waiting_machine": "In attesa di un computer offline",
+        "approval": "In attesa della tua approvazione"
+      },
+      "actions": {
+        "trigger_health": "Risolvi",
+        "waiting_machine": "Apri",
+        "approval": "Esamina"
+      }
+    },
+    "pulse": {
+      "title": "Stato sviluppo in tempo reale",
+      "kinds": {
+        "coding_session": "Sessione di sviluppo in corso",
+        "failed_verification": "Verifica live non riuscita",
+        "awaiting_review": "In attesa di revisione"
+      }
+    },
+    "pressure": {
+      "title": "Urgenze clienti e produzione",
+      "kinds": {
+        "sentry_crash": "Crash Sentry da esaminare",
+        "customer_ticket": "Cliente in attesa (Clienti)"
+      }
+    },
+    "corrections": {
+      "title": "Errori ripetuti dell’agente",
+      "review": "Apri documenti",
+      "recurred_one": "Ripetuto {{count}} volta — trasformalo in un controllo",
+      "recurred_many": "Ripetuto {{count}} volte — trasformalo in un controllo",
+      "recurred_other": "Ripetuto {{count}} volte — trasformalo in un controllo"
+    }
   }
 }

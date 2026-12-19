@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Verificació al lloc desplegat",
     "text": "A la configuració del projecte, trieu el lloc HTTPS desplegat i, si cal, un tauler de proves de l’equip. El tiquet continua obert fins que passen les verificacions."
+  },
+  "qualityReadiness": {
+    "title": "Mancances de traçabilitat del programari",
+    "text": [
+      "En projectes de programari, <strong>Resum</strong> assenyala els senyals de qualitat i traçabilitat que falten: seguiment d’errors, informes de fallades (com Sentry), supervisió de servidors, analítica de producte o comentaris de clients, objectiu de verificació en directe i <code>development.md</code>. Cada fila porta directament a la configuració.",
+      "Trieu <strong>No cal</strong> en qualsevol element que no s’apliqui, o <strong>No és un projecte de programari</strong> per amagar la targeta. Restaureu elements o activeu les comprovacions a <strong>Configuració</strong> → <strong>General</strong>."
+    ]
   }
 }
