@@ -110,14 +110,14 @@
     "intro": "Kun mukana olette vain sinä ja agentti, kaikki itsestään yhä uudelleen raportoiva saa oman keskustelunsa <strong>Käynnissä</strong>-osioon. Sen päivitykset pysyvät yhdessä, ja chattisi jäävät vapaiksi omille kysymyksillesi.",
     "items": [
       "Rutiini saa keskustelunsa, kun se asetetaan: toistuva aikataulu, aikaväli, tapahtuma, webhook tai sähköpostitrigger, joka kirjoittaa sinulle. Jokainen sen päivitys menee sinne.",
+      "Kokouksen siirtäminen kalenterissa ei vaikuta ajastettuihin tarkistuksiin.",
       "Jotkin rutiinit toimivat kuten ennenkin: webhook, jonka asetus on <strong>Epäluotettava syöte</strong>, tapahtuma, joka avaa ketjun jokaista julkaisua, tikettiä tai muuta aihetta varten, ja aikataulu, joka kirjoittaa vain, kun sen keskustelussa on jotain uutta.",
       "Keskustelu näkyy <strong>Käynnissä</strong>-osiossa heti, kun rutiini sanoo jotain ensimmäisen kerran. Ajo, joka ei kirjoita mitään, ei lisää sitä eikä nosta sitä ylemmäs.",
       "<strong>Käynnissä</strong> näyttää viisi viimeksi aktiivista keskustelua, kukin merkittynä sen mukaan, mikä siihen kirjoittaa, ja pitää avoinna olevan keskustelun näkyvissä. <strong>Näytä lisää</strong> näyttää vanhemmat.",
       "Jos asetit rutiinin itse, keskustelu on nimetty sen mukaan. Muuten nimi kertoo päivitysten lajin, esimerkiksi <strong>Ajastetut päivitykset</strong>; samoin on sähköpostitriggerillä millä tahansa agentilla paitsi henkilökohtaisella avustajallasi sekä postilaatikon sähköpostiasetuksissa määritetyllä säännöllä. Voit nimetä sen uudelleen.",
       "Sano ”kirjoita se tänne”, niin rutiini pysyy chatissa, jossa pyysit sitä; se chatti näkyy silloin <strong>Käynnissä</strong>-osiossa. Jos sanot sen agentin pääkeskustelussa, rutiini pysyy siellä, eikä pääkeskustelu näy <strong>Käynnissä</strong>-osiossa. Kertamuistutus palaa chattiin, jossa pyysit sitä.",
       "Työnkulut, seuratut CRM-tietueet ja uutiskirjeen tilaajia koskevat ilmoitukset toimivat samoin: yksi keskustelu kutakin työnkulkua kohden, yksi kaikille seuraamillesi tietueille ja yksi uutiskirjeen tilaajille.",
-      "Avaa mikä tahansa agentin keskustelu paitsi sen pääkeskustelu ja valitse <strong>Triggerit</strong> nähdäksesi, mikä siihen kirjoittaa. Voit lukea itse asettamasi triggerit; vain organisaation omistaja tai ylläpitäjä voi muuttaa niitä tällä välilehdellä. Jos haluat muuttaa tai pysäyttää ajastuksen, jota pyysit agentilta, pyydä sitä agentilta. Kaikki muu, mikä sinne kirjoittaa, on kohdassa <strong>Kirjoittaa tänne myös</strong>, vain lajinsa mukaan, jos et saa lukea sitä.",
-      "Puhelinsovelluksissa nämä keskustelut ovat chattiesi joukossa, uusin ensin, ja <strong>Triggerit</strong>-välilehti on organisaation omistajia ja ylläpitäjiä varten."
+      "Avaa mikä tahansa agentin keskustelu paitsi sen pääkeskustelu ja valitse <strong>Triggerit</strong> nähdäksesi, mikä siihen kirjoittaa. Voit lukea itse asettamasi triggerit; vain organisaation omistaja tai ylläpitäjä voi muuttaa niitä tällä välilehdellä. Jos haluat muuttaa tai pysäyttää ajastuksen, jota pyysit agentilta, pyydä sitä agentilta. Kaikki muu, mikä sinne kirjoittaa, on kohdassa <strong>Kirjoittaa tänne myös</strong>, vain lajinsa mukaan, jos et saa lukea sitä."
     ]
   },
   "moveUpdates": {

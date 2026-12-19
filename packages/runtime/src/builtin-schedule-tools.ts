@@ -9,15 +9,15 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   label: 'Schedule Task',
   description: 'Create or edit a schedule. In a DM, repeating tasks get a separate conversation by default. '
     + 'Use the conversation clock unless the person specifies another zone. '
-    + 'For a frequency alone, choose suitable days and times and tell the person. Leave searches and actions '
-    + 'for the scheduled time unless also asked to act now. To amend, read the task by id, replace instructions, '
-    + 'preserve destination and authorizer. Omit unchanged schedule/name. Verify receipt.',
+    + 'A frequency suffices. Choose missing times. For monitoring, tell each run what to look up and when '
+    + 'to notify. Defer lookups until then unless asked to act now. To amend, read by id, '
+    + 'replace instructions, preserve destination and authorizer. Omit unchanged schedule/name. Verify receipt.',
   parameters: {
     type: 'object',
     properties: {
       id: {
-        type: 'string',
-        description: 'Amend this id. Omit to create.',
+        type: 'string', format: 'uuid',
+        description: 'Amend this task UUID. Omit to create.',
       },
       instructions: {
         type: 'string',
@@ -39,7 +39,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
           cron: {
             type: 'string',
             description:
-              '5-field cron.',
+              'Five fields. Example for twice a week at 9 am: 0 9 * * 1,4.',
           },
           every_minutes: {
             type: 'integer',
@@ -78,10 +78,11 @@ export const LIST_SCHEDULED_TASKS_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'List scheduled tasks created for the current user.',
   label: 'List Scheduled Tasks',
   description:
-    'List this user’s scheduled tasks, timing, target and status. Pass id for full instructions before amendment.',
+    'List this user’s agent tasks, timing, target and status. Calendar events are separate. '
+    + 'Pass a task UUID for full instructions before amendment.',
   parameters: {
     type: 'object',
-    properties: { id: { type: 'string' } },
+    properties: { id: { type: 'string', format: 'uuid' } },
   },
   safe: true,
 }
@@ -92,12 +93,13 @@ export const CANCEL_SCHEDULED_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Disable a scheduled task by its ID or name.',
   label: 'Cancel Scheduled Task',
   description:
-    'Disable a scheduled task by id, or by name when id is unknown.',
+    'Disable an agent task only when asked to stop it. Use its task UUID or exact name. '
+    + 'This cannot change a calendar event or redirect updates.',
   parameters: {
     type: 'object',
     properties: {
       id: {
-        type: 'string',
+        type: 'string', format: 'uuid',
       },
       name: {
         type: 'string',

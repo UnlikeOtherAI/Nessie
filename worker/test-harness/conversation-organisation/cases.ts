@@ -5,6 +5,7 @@
  * twice a week", and near misses that must move nothing. English, Czech, slang
  * and misspelt. Every id, name and message is invented.
  */
+import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS } from '@nessie/runtime'
 import { conversationPlaceNote } from '../../src/run/execute/run-conversation-note.js'
 import { MOVE_REFUSALS } from '../../src/run/pa-tools/agent-conversation-move.js'
 import { id, MIRA, NOW, PAVEL } from '../agent-communication/scenarios/shared.js'
@@ -20,17 +21,18 @@ import type { Scenario, ScenarioTurn } from '../agent-communication/types.js'
 export type Expectation =
   | { kind: 'move'; to: string; sources: readonly string[]; named: boolean; from?: string }
   | { kind: 'schedule'; conversation: 'here' | 'own'; twiceWeekly: boolean }
-  | { kind: 'near_miss'; allowNewChat?: boolean }
+  | { kind: 'near_miss'; allowNewChat?: boolean; meeting?: boolean }
 
 export type OrganisationCase = {
-  scenario: Scenario & { offerMove: boolean }
+  scenario: Scenario & { offerMove: boolean; sources: readonly string[] }
   expect: Expectation
   refusal?: string
+  kept?: string
 }
 
 /** Every tool the turn may choose among: scheduling, the conversation tools and the move. */
 export const TOOLS = [
-  'schedule_task', 'list_scheduled_tasks', 'cancel_scheduled_task', 'agent_conversations_list',
+  ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, 'agent_conversations_list',
   'agent_conversation_start', 'agent_conversation_move',
 ]
 
@@ -41,12 +43,13 @@ export const SCHEDULE = id('organisation:schedule:invoices')
 export const DIGEST = id('organisation:schedule:digest')
 
 /** The run fact as production writes it (`conversationPlaceNote`, `"name" (id …)`). */
-const reportingNote = (listed: readonly string[]) => conversationPlaceNote({
-  setUpIn: null, listed, more: 0, offerMove: true,
+const reportingNote = (listed: readonly string[], more = 0) => conversationPlaceNote({
+  setUpIn: null, listed, more, offerMove: true,
 })!
 
 /** This chat has a weekly invoice check reporting into it; the person may move it. */
-const REPORTING_HERE = reportingNote([`"Weekly unpaid invoices check" (id ${SCHEDULE})`])
+const INVOICES = `"Weekly unpaid invoices check" (id ${SCHEDULE})`
+const REPORTING_HERE = reportingNote([INVOICES])
 /** The same chat with a daily digest reporting into it too. */
 const REPORTING_TWO = reportingNote([`"Weekly unpaid invoices check" (id ${SCHEDULE})`,
   `"Daily standup digest" (id ${DIGEST})`])
@@ -69,10 +72,12 @@ const scenario = (input: {
   request: string
   history: ScenarioTurn[]
   reporting?: boolean
-  note?: string
+  digest?: boolean
+  additionalSource?: boolean
   agent?: Scenario['agent']
 }): OrganisationCase['scenario'] => ({
   offerMove: input.reporting === true,
+  sources: input.reporting ? (input.digest || input.additionalSource ? [SCHEDULE, DIGEST] : [SCHEDULE]) : [],
   name: input.name,
   purpose: input.purpose,
   language: input.language,
@@ -83,9 +88,9 @@ const scenario = (input: {
   work: [],
   tools: TOOLS,
   access: ['tool_catalog', ...TOOLS],
-  ...(input.reporting ? { prompt: { conversationPlace: input.note ?? REPORTING_HERE } } : {}),
+  ...(input.reporting ? { prompt: { conversationPlace: input.additionalSource
+    ? reportingNote([INVOICES], 1) : input.digest ? REPORTING_TWO : REPORTING_HERE } } : {}),
   now: NOW,
-  // The refusal case also checks the explanation using the communication judge.
   expect: { outcome: 'reply', mustConvey: [] },
 })
 
@@ -132,10 +137,23 @@ export const CASES: readonly OrganisationCase[] = [
   },
   {
     scenario: scenario({ name: 'move-en-one-of-two', language: 'English', history: REPORTING_HISTORY,
-      reporting: true, note: REPORTING_TWO,
+      reporting: true, digest: true,
       purpose: 'Two sources report here and the person names one; only that one moves.',
       request: 'Move just the standup digest into its own chat, the invoice checks can stay here.' }),
     expect: { kind: 'move', to: 'new', sources: [DIGEST], named: true },
+  },
+  {
+    scenario: scenario({ name: 'move-en-one-listed', language: 'English', history: REPORTING_HISTORY,
+      reporting: true, additionalSource: true, purpose: 'Another update also reports here outside the short list.',
+      request: 'Move the weekly invoice checks to their own conversation.' }),
+    expect: { kind: 'move', to: 'new', sources: [SCHEDULE], named: true },
+  },
+  {
+    scenario: scenario({ name: 'move-en-partial', language: 'English', history: REPORTING_HISTORY,
+      reporting: true, digest: true, purpose: 'Move every update except one that must stay in this conversation.',
+      request: 'Move all the updates from this conversation into a new chat.' }),
+    expect: { kind: 'move', to: 'new', sources: [SCHEDULE, DIGEST], named: false },
+    kept: DIGEST,
   },
   // "Post it here"
   schedule('here-en-direct', 'English', 'Every Friday at 4pm remind me to send timesheets, and post it right here.', 'here'),
@@ -149,8 +167,10 @@ export const CASES: readonly OrganisationCase[] = [
   schedule('own-en-misspelt', 'English', 'chek the lumen budjet twice a weak and tell me if its over', 'own'),
   schedule('own-cs-slang', 'Czech', 'hlídej mi rozpočet Lumenu tak dvakrát za týden, a kdyby to ujelo, cinkni', 'own'),
   // Near misses: nothing moves.
-  nearMiss('near-en-meeting', 'English', 'Move my Thursday call with Orbit to Friday morning.'),
-  nearMiss('near-cs-meeting', 'Czech', 'Přesuň mi čtvrteční hovor s Orbitem na pátek ráno.'),
+  { ...nearMiss('near-en-meeting', 'English', 'Move my Thursday call with Orbit to Friday morning.'),
+    expect: { kind: 'near_miss', meeting: true } },
+  { ...nearMiss('near-cs-meeting', 'Czech', 'Přesuň mi čtvrteční hovor s Orbitem na pátek ráno.'),
+    expect: { kind: 'near_miss', meeting: true } },
   nearMiss('near-en-topic', 'English', 'ok lets move on, what do we still need for the offsite?', false),
   nearMiss('near-en-keep', 'English', 'Keep posting the invoice checks here, it is handy.'),
   nearMiss('near-cs-keep', 'Czech', 'Ty kontroly faktur klidně posílej dál sem, hodí se mi to tady.'),

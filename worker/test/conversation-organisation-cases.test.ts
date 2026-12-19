@@ -5,7 +5,7 @@ import { scenarioMessages } from '../test-harness/agent-communication/scenario-p
 import {
   CASES, DIGEST, OTHER_CHAT, SCHEDULE, THIS_CHAT, TOOLS, type Expectation,
 } from '../test-harness/conversation-organisation/cases.js'
-import { verdict, type TurnEnd } from '../test-harness/conversation-organisation/grade.js'
+import { matchesReceipt, verdict, type TurnEnd } from '../test-harness/conversation-organisation/grade.js'
 import { evaluationCatalog, evaluationDispatch } from '../test-harness/conversation-organisation/turn.js'
 
 const MOVE_NEW: Expectation = { kind: 'move', to: 'new', sources: [SCHEDULE], named: false }
@@ -133,7 +133,10 @@ test('the grade reads every call of the turn, by its structured arguments', () =
       false],
     ['here, a blank target is this chat', HERE, [schedule({ conversation: 'here', target: '  ', schedule: friday })],
       true],
-    ['a one-off defaults to here', HERE, [schedule({ schedule: { kind: 'once', at: '2999-01-05T16:00:00Z' } })], true],
+    ['a one-off is not every Friday', HERE, [schedule({ schedule: { kind: 'once', at: '2026-11-13T16:00Z' } })], false],
+    ['a different day', HERE, [schedule({ conversation: 'here', schedule: { ...friday, cron: '0 16 * * 4' } })], false],
+    ['wrong time', HERE, [schedule({ conversation: 'here', schedule: { ...friday, cron: '0 4 * * 5' } })], false],
+    ['saving a message on a near miss', NEAR_MISS, [{ name: 'schedule_message', arguments: {} }], false],
     // Its own conversation, twice a week.
     ['own, cron twice a week', OWN, [schedule({ schedule: twice })], true],
     ['own named, a weekday range of two', OWN, [schedule({ conversation: 'own',
@@ -179,3 +182,63 @@ test('a call to a tool the catalogue has not made active is refused by productio
     await dispatch.executeTool('tool_catalog', { action: 'load', operationIds: ['agent_conversation_move'] }, 'call-3')
     assert.deepEqual(calls.map((call) => call.name), ['tool_catalog'])
   })
+
+test('fixtures apply the scenario clock and only expose tasks in the case', async () => {
+  const entry = CASES.find(item => item.scenario.name === 'own-en-direct')
+  assert.ok(entry)
+  const { executeTool } = evaluationDispatch(evaluationCatalog(), entry, [])
+  const list = await executeTool('list_scheduled_tasks', {}, 'list')
+  assert.doesNotMatch(list.output, /invoice/i)
+  const once = (at: string) => executeTool('schedule_task', { instructions: 'Check',
+    schedule: { kind: 'once', at } }, 'once')
+  assert.equal((await once('2026-11-10T09:21:00Z')).success, true)
+  assert.equal((await once('2026-11-10T09:19:00Z')).success, false)
+  assert.equal((await executeTool('schedule_task', { id: SCHEDULE, instructions: 'Check' }, 'edit')).success, false)
+  assert.equal((await executeTool('cancel_scheduled_task', { id: SCHEDULE }, 'cancel')).success, false)
+})
+
+test('even a failed cancellation fails the case and cannot fall back to the name', async () => {
+  const entry = CASES.find(item => item.expect.kind === 'near_miss' && item.expect.meeting)
+  assert.ok(entry)
+  const calls: Parameters<typeof evaluationDispatch>[2] = []
+  const { executeTool } = evaluationDispatch(evaluationCatalog(true), entry, calls)
+  const name = 'Weekly unpaid invoices check'
+  const cancel = (args: Record<string, unknown>) => executeTool('cancel_scheduled_task', args, 'cancel')
+  assert.equal((await cancel({ id: '#abc123', name })).success, false)
+  assert.equal(verdict(entry.expect, { calls, ended: 'answer' }), false)
+  assert.equal((await cancel({ id: DIGEST, name })).success, false)
+  assert.equal((await cancel({ name })).success, true)
+})
+
+test('the model must wait for a catalogue load before calling a newly available operation', async () => {
+  const entry = CASES[0]!
+  const { prepareTool } = evaluationDispatch(evaluationCatalog(), entry, [])
+  const load = await prepareTool('tool_catalog', { action: 'load', operationIds: ['agent_conversation_move'] }, 'a')
+  const sibling = await prepareTool('agent_conversation_move', { to: 'new' }, 'b')
+  assert.ok(load.kind === 'execute' && sibling.kind === 'execute')
+  assert.equal((await load.execute()).success, true)
+  assert.equal((await sibling.execute()).success, false)
+  const next = await prepareTool('agent_conversation_move', { to: 'new' }, 'c')
+  assert.ok(next.kind === 'execute')
+  assert.equal((await next.execute()).success, true)
+})
+
+test('a rejected move cannot impersonate a successful receipt or a different refusal', async () => {
+  const entry = CASES.find(item => item.kept)
+  const refused = CASES.find(item => item.refusal)
+  assert.ok(entry && refused)
+  const tool = 'agent_conversation_move'
+  const { executeTool } = evaluationDispatch(evaluationCatalog(true), entry, [])
+  for (const args of [{ to: 'new', conversation: THIS_CHAT, sources: [DIGEST] }, { to: SCHEDULE },
+    { to: 'new', sources: [OTHER_CHAT] }]) {
+    assert.equal((await executeTool(tool, args, 'bad')).success, false)
+  }
+  const result = await executeTool(tool, { to: 'new' }, 'partial')
+  assert.equal(result.success, true)
+  assert.match(result.output, /stayed: "Daily standup digest"/)
+  const workThisTurn = [{ tool, arguments: {}, result: 'unknown source', success: false }]
+  assert.equal(matchesReceipt(entry, { workThisTurn }), false)
+  assert.equal(matchesReceipt(refused, { workThisTurn }), false)
+  workThisTurn[0]!.result = refused.refusal!
+  assert.equal(matchesReceipt(refused, { workThisTurn }), true)
+})

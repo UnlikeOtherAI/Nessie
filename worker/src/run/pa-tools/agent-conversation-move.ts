@@ -112,12 +112,17 @@ const describeMoved = (
     + 'The old conversation keeps its history. A live card for the destination is posted here.',
 ].join('\n')
 
+export const parseConversationMove = (input: Record<string, unknown>) => {
+  const args = AgentConversationMoveInputSchema.parse(input)
+  if (args.sources && args.conversation) throw new Error(BOTH_FROMS)
+  return args
+}
+
 export const runAgentConversationMoveTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const args = AgentConversationMoveInputSchema.parse(input)
-  if (args.sources && args.conversation) throw new Error(BOTH_FROMS)
+  const args = parseConversationMove(input)
   const runContext = context.runContext
   const personId = context.actorContext.actor.actorId
   if (!runContext) throw new Error(NOT_LIVE)

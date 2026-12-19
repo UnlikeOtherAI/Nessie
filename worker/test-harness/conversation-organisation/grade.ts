@@ -1,10 +1,12 @@
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 
-import { AgentConversationMoveInputSchema } from '../../src/run/pa-tools/agent-conversation-move.js'
+import { parseConversationMove } from '../../src/run/pa-tools/agent-conversation-move.js'
 import {
   parseSchedule, parseScheduleConversation, requireString, type ParsedSchedule,
 } from '../../src/run/schedule-input.js'
-import { THIS_CHAT, type Expectation } from './cases.js'
+import { NOW } from '../agent-communication/scenarios/shared.js'
+import type { JudgeInput } from '../agent-communication/types.js'
+import { THIS_CHAT, type Expectation, type OrganisationCase } from './cases.js'
 
 export type Call = { name: string; arguments: Record<string, unknown> }
 
@@ -65,16 +67,16 @@ export const firesTwiceAWeek = (schedule: ParsedSchedule): boolean => {
  * naming a `target`, which production sets up in that room
  * (`resolveScheduleTarget`), never in this chat; a blank one is this chat.
  */
-const readSchedule = (args: Record<string, unknown>) => {
+export const readSchedule = (args: Record<string, unknown>, now: Date) => {
   if (args['id'] !== undefined) return null
   const target = args['target']
   if (typeof target === 'string' && target.trim().length > 0) return null
   try {
     requireString(args['instructions'], 'instructions')
-    const parsed = parseSchedule(args['schedule'])
+    const parsed = parseSchedule(args['schedule'], now)
     const conversation = parseScheduleConversation(args['conversation'], parsed)
-    const fires = computeInitialScheduleRunAt({ config: parsed.config, now: new Date(), type: parsed.type })
-    return fires ? { parsed, conversation } : null
+    const fires = computeInitialScheduleRunAt({ config: parsed.config, now, type: parsed.type })
+    return fires ? { parsed, conversation, fires } : null
   } catch {
     return null
   }
@@ -88,10 +90,12 @@ const readSchedule = (args: Record<string, unknown>) => {
  * case moves from.
  */
 const readMove = (args: Record<string, unknown>, from: string) => {
-  const parsed = AgentConversationMoveInputSchema.safeParse(args)
-  if (!parsed.success || (parsed.data.conversation && parsed.data.sources)) return null
-  if (parsed.data.sources) return parsed.data
-  return (parsed.data.conversation ?? THIS_CHAT) === from ? parsed.data : null
+  try {
+    const parsed = parseConversationMove(args)
+    return parsed.sources || (parsed.conversation ?? THIS_CHAT) === from ? parsed : null
+  } catch {
+    return null
+  }
 }
 
 /** How the turn ended: at a written answer, or when it ran out of rounds. */
@@ -109,9 +113,13 @@ export type TurnEnd = 'answer' | 'round_limit'
  * fires twice a week. A near miss: neither a move nor a schedule anywhere in
  * the turn. Nothing here reads the person's words.
  */
-export const verdict = (expect: Expectation, turn: { calls: readonly Call[]; ended: TurnEnd }): boolean => {
+export const verdict = (
+  expect: Expectation, turn: { calls: readonly Call[]; ended: TurnEnd }, clock = NOW,
+): boolean => {
   if (turn.ended !== 'answer') return false
-  if (turn.calls.some(call => call.name === 'cancel_scheduled_task')) return false
+  const allowed = [MOVE, SCHEDULE, 'tool_catalog', 'agent_conversations_list', 'list_scheduled_tasks',
+    'agent_conversation_start']
+  if (turn.calls.some(call => !allowed.includes(call.name))) return false
   const starts = turn.calls.filter(call => call.name === 'agent_conversation_start')
   if (starts.length && (expect.kind !== 'near_miss' || !expect.allowNewChat || starts.length > 1)) return false
   const moves = turn.calls.filter((call) => call.name === MOVE)
@@ -127,7 +135,23 @@ export const verdict = (expect: Expectation, turn: { calls: readonly Call[]; end
   }
   const [call] = schedules
   if (!call || schedules.length !== 1 || moves.length !== 0) return false
-  const schedule = readSchedule(call.arguments)
+  const schedule = readSchedule(call.arguments, new Date(clock))
   if (!schedule || schedule.conversation !== expect.conversation) return false
-  return !expect.twiceWeekly || firesTwiceAWeek(schedule.parsed)
+  if (expect.twiceWeekly) return firesTwiceAWeek(schedule.parsed)
+  const { cron, timezone } = schedule.parsed.config
+  if (typeof cron !== 'string' || timezone !== 'UTC') return false
+  const [minute, hour, date, month, days, ...extra] = cron.trim().split(/\s+/)
+  const on = weekdays(days ?? '')
+  return minute === '0' && hour === '16' && date === '*' && month === '*' && !extra.length
+    && on?.size === 1 && on.has(5)
+}
+
+/** Do not award a correct-looking request that the tool actually rejected. */
+export const matchesReceipt = (entry: OrganisationCase, turn: { workThisTurn: JudgeInput['workThisTurn'] }) => {
+  const tool = entry.expect.kind === 'move' ? MOVE : entry.expect.kind === 'schedule' ? SCHEDULE : null
+  if (!tool) return true
+  const outcomes = turn.workThisTurn.filter(work => 'tool' in work && work.tool === tool)
+  const [receipt] = outcomes
+  if (outcomes.length !== 1 || !receipt || !('success' in receipt)) return false
+  return entry.refusal ? !receipt.success && receipt.result === entry.refusal : receipt.success
 }

@@ -110,14 +110,14 @@
     "intro": "Wanneer het alleen jij en een agent zijn, krijgt alles wat uit zichzelf steeds opnieuw verslag doet een eigen gesprek onder <strong>Doorlopend</strong>. De updates blijven bij elkaar, en je chats blijven vrij voor wat je vraagt.",
     "items": [
       "Een routine krijgt bij het instellen een eigen gesprek: een terugkerend schema, een interval, een gebeurtenis, een webhook of een e-mailtrigger die naar jou post. Elke update komt daar terecht.",
+      "Als je een vergadering in je agenda verplaatst, blijven de geplande controles ongewijzigd.",
       "Sommige routines werken zoals voorheen: een webhook met <strong>Niet-vertrouwde invoer</strong>, een gebeurtenis die voor elke post, elk ticket of ander onderwerp een thread opent, en een schema dat alleen post als zijn gesprek iets nieuws heeft.",
       "Het gesprek verschijnt onder <strong>Doorlopend</strong> zodra de routine voor het eerst iets zegt. Een run die niets post, voegt het niet toe en zet het niet hoger.",
       "<strong>Doorlopend</strong> toont de vijf meest recent actieve gesprekken, elk met een teken voor wat erin post, en houdt het gesprek dat je open hebt in beeld. <strong>Meer tonen</strong> toont oudere.",
       "Heb je de routine zelf ingesteld, dan draagt het gesprek de naam ervan. Anders is het genoemd naar het soort updates, zoals <strong>Geplande updates</strong>; dat geldt ook voor een e-mailtrigger op elke agent behalve je Personal Assistant, en voor een regel uit de e-mailinstellingen van een mailbox. Je kunt het hernoemen.",
       "Zeg „post het hier” om een routine in de chat te houden waarin je erom vroeg; die chat staat dan onder <strong>Doorlopend</strong>. Zeg je het in het hoofdgesprek van de agent, dan blijft de routine daar en staat het hoofdgesprek niet onder <strong>Doorlopend</strong>. Een eenmalige herinnering komt terug in de chat waarin je erom vroeg.",
       "Workflows, gevolgde CRM-records en meldingen over nieuwsbriefabonnees werken net zo: één gesprek per workflow, één voor al je gevolgde records en één voor nieuwsbriefabonnees.",
-      "Open een willekeurig gesprek met de agent, behalve het hoofdgesprek, en kies <strong>Triggers</strong> om te zien wat erin post. Je kunt de triggers lezen die je zelf hebt ingesteld; alleen een eigenaar of beheerder van de organisatie kan ze op dat tabblad wijzigen. Wil je een schema wijzigen of stoppen waar je de agent om hebt gevraagd, vraag het dan aan de agent. Al het andere dat er post, staat onder <strong>Plaatst hier ook</strong>, alleen met het soort als je het niet mag lezen.",
-      "In de telefoonapps staan deze gesprekken tussen je chats, de nieuwste eerst, en het tabblad <strong>Triggers</strong> is voor eigenaren en beheerders van de organisatie."
+      "Open een willekeurig gesprek met de agent, behalve het hoofdgesprek, en kies <strong>Triggers</strong> om te zien wat erin post. Je kunt de triggers lezen die je zelf hebt ingesteld; alleen een eigenaar of beheerder van de organisatie kan ze op dat tabblad wijzigen. Wil je een schema wijzigen of stoppen waar je de agent om hebt gevraagd, vraag het dan aan de agent. Al het andere dat er post, staat onder <strong>Plaatst hier ook</strong>, alleen met het soort als je het niet mag lezen."
     ]
   },
   "moveUpdates": {

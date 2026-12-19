@@ -16,7 +16,9 @@ import {
 import { isDelegatingPersonalAssistant } from './pa-tools.js'
 import { describeScheduleDestination, resolveScheduleTarget } from './schedule-target.js'
 import { amendmentMoveGuidance, guardScheduleCreation } from './schedule-request.js'
-import { asRecord, parseSchedule, parseScheduleConversation, requireString } from './schedule-input.js'
+import {
+  asRecord, cancellationTarget, parseSchedule, parseScheduleConversation, requireString, scheduledTaskId,
+} from './schedule-input.js'
 import { resolveToolPostBasis } from './pa-tools/tool-message-basis.js'
 import type { ScheduledMessage } from '../control/scheduled-message.js'
 import { resolveRunTeamId } from './pa-tools/access.js'
@@ -286,7 +288,7 @@ export const runListScheduledTasksTool = async (
   input: { id?: unknown } = {},
 ): Promise<ToolExecutionResult> => {
   const userId = resolveEffectiveUserId(context)
-  const id = input.id === undefined ? undefined : requireString(input.id, 'id')
+  const id = input.id === undefined ? undefined : scheduledTaskId(input.id)
   const allTriggers = await context.prisma.agentTrigger.findMany({
     where: { ...buildOwnedScheduleWhere(context, userId), ...(id ? { id } : {}) },
     orderBy: [{ enabled: 'desc' }, { nextRunAt: 'asc' }],
@@ -343,7 +345,7 @@ const amendScheduledTask = async (
   input: { id?: unknown; name?: unknown; schedule?: unknown; target?: unknown; conversation?: unknown },
   instructions: string,
 ): Promise<ToolExecutionResult> => {
-  const id = requireString(input.id, 'id')
+  const id = scheduledTaskId(input.id)
   if (input.target !== undefined) throw new Error('An amendment keeps its destination; omit target.')
   if (input.conversation !== undefined && input.conversation !== 'own' && input.conversation !== 'here') {
     throw new Error('conversation must be "own" or "here".')
@@ -429,13 +431,7 @@ export const runCancelScheduledTaskTool = async (
   context: BuiltinToolRuntimeContext,
   input: { id?: unknown; name?: unknown },
 ): Promise<ToolExecutionResult> => {
-  const id = typeof input.id === 'string' && input.id.trim().length > 0 ? input.id.trim() : null
-  const name =
-    typeof input.name === 'string' && input.name.trim().length > 0 ? input.name.trim() : null
-  if (!id && !name) {
-    throw new Error('cancel_scheduled_task requires either "id" or "name".')
-  }
-
+  const { id, name } = cancellationTarget(input)
   const userId = resolveEffectiveUserId(context)
   const base = buildOwnedScheduleWhere(context, userId)
   const trigger = await context.prisma.agentTrigger.findFirst({
@@ -443,7 +439,7 @@ export const runCancelScheduledTaskTool = async (
       ...base,
       AND: [
         ...base.AND,
-        id ? { id } : { name: { equals: name as string, mode: 'insensitive' } },
+        id !== undefined ? { id } : { name: { equals: name, mode: 'insensitive' } },
       ],
     },
     select: { id: true, name: true, enabled: true, config: true, updatedAt: true },

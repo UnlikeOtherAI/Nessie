@@ -118,7 +118,10 @@ export const conversationPlaceNote = (facts: {
     lines.push(`Reporting into this conversation: ${facts.listed.join(', ')}${more}.`)
     if (facts.offerMove) {
       lines.push('Only if the person asks to redirect updates, agent_conversation_move moves them. '
-        + 'Load it through tool_catalog if needed. A question about where updates go leaves them here.')
+        + 'Use the IDs above in sources for named updates. Omit sources only for the whole chat. '
+        + 'To create the destination use to="new". '
+        + 'Load it through tool_catalog if needed. A question about where updates go leaves them here. '
+        + 'If refused, the destination stays unchanged, including on future runs.')
     }
   }
   return lines.length ? lines.join('\n') : null

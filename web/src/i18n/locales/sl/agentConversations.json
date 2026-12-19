@@ -110,14 +110,14 @@
     "intro": "Ko sta samo vi in agent, dobi vse, kar samo redno poroča, svoj pogovor pod <strong>V teku</strong>. Njegove posodobitve ostanejo skupaj, vaši klepeti pa ostanejo prosti za to, kar sprašujete.",
     "items": [
       "Rutina dobi svoj pogovor, ko jo nastavite: ponavljajoč se urnik, interval, dogodek, webhook ali e-poštni sprožilec, ki objavlja vam. Vsaka posodobitev, ki jo objavi, gre tja.",
+      "Če prestavite sestanek v koledarju, ostanejo načrtovana preverjanja nespremenjena.",
       "Nekatere rutine delujejo kot prej: webhook, nastavljen na <strong>Nezaupanja vreden vnos</strong>, dogodek, ki odpre nit za vsako objavo, nalogo ali drug predmet, in urnik, ki objavi le, kadar ima njegov pogovor kaj novega.",
       "Pogovor se prikaže pod <strong>V teku</strong>, takoj ko rutina prvič kaj reče. Zagon, ki ničesar ne objavi, ga ne doda in ga ne premakne višje.",
       "<strong>V teku</strong> pokaže pet pogovorov z najnovejšo dejavnostjo, vsakega z oznako tega, kar piše vanj, in ohrani na vidnem mestu tistega, ki ste ga odprli. <strong>Pokaži več</strong> pokaže starejše.",
       "Če ste rutino nastavili sami, ima pogovor njeno ime. Sicer je poimenovan po vrsti posodobitev, na primer <strong>Posodobitve po urniku</strong>; enako velja za e-poštni sprožilec na katerem koli agentu razen vašega osebnega pomočnika in za pravilo, nastavljeno v e-poštnih nastavitvah poštnega predala. Lahko ga preimenujete.",
       "Recite »piši tukaj«, da rutina ostane v klepetu, kjer ste jo zahtevali; ta klepet je potem naveden pod <strong>V teku</strong>. Če to rečete v agentovem glavnem pogovoru, rutina ostane tam, glavni pogovor pa ni naveden pod <strong>V teku</strong>. Enkraten opomnik se vrne v klepet, kjer ste ga zahtevali.",
       "Poteki dela, spremljani zapisi CRM in obvestila o naročnikih novic delujejo enako: en pogovor za vsak potek dela, en za vse spremljane zapise in en za naročnike novic.",
-      "Odprite kateri koli pogovor z agentom razen glavnega in izberite <strong>Sprožilci</strong>, da vidite, kaj piše vanj. Sprožilce, ki ste jih nastavili, lahko berete; na tem zavihku jih lahko spreminja samo lastnik ali skrbnik organizacije. Če želite spremeniti ali ustaviti urnik, ki ste ga zahtevali od agenta, prosite agenta. Vse drugo, kar piše tja, je navedeno pod <strong>Tukaj objavlja tudi</strong>, samo po vrsti, če tega ne smete brati.",
-      "V telefonskih aplikacijah so ti pogovori navedeni med vašimi klepeti, najnovejši prvi, zavihek <strong>Sprožilci</strong> pa je za lastnike in skrbnike organizacije."
+      "Odprite kateri koli pogovor z agentom razen glavnega in izberite <strong>Sprožilci</strong>, da vidite, kaj piše vanj. Sprožilce, ki ste jih nastavili, lahko berete; na tem zavihku jih lahko spreminja samo lastnik ali skrbnik organizacije. Če želite spremeniti ali ustaviti urnik, ki ste ga zahtevali od agenta, prosite agenta. Vse drugo, kar piše tja, je navedeno pod <strong>Tukaj objavlja tudi</strong>, samo po vrsti, če tega ne smete brati."
     ]
   },
   "moveUpdates": {
