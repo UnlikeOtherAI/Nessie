@@ -112,7 +112,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
 }) {
   const shell = useNativeShellInfo()
   const { token, me, refreshAccessToken, refreshSession, sessionMode,
-    listSignedInAccounts, switchAccount } = useAuthSession()
+    listSignedInAccounts, switchAccount, readCurrentAccountSlot } = useAuthSession()
   const { toggleFocusMode, updating } = useFocusMode()
   const open = useOpenRoute()
   const navigation = usePhoneNavigation()
@@ -310,6 +310,8 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
         watchdog = setTimeout(retire, ANDROID_PAGE_HANDOFF_MS)
       }
       if (isCurrentOwner()) post({ owner, path, routeKey, generation: scope.generation, token: credential,
+        // The slot names an existing HttpOnly cookie. Imported sessions may never refresh it.
+        ...(onAndroidPage && sessionMode === 'renewable' ? { resumeSlot: readCurrentAccountSlot() ?? '' } : {}),
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections?.json ?? '', sheetFor,
         ...(clients || isAndroidNativePage(path) ? {
           routeBase: currentTeamPath(),
@@ -335,7 +337,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     }
   }, [
     path, cleanPath, routeKey, isRoute, signedIn, userId, teamId, organizationId,
-    sessionMode, home, scope, highlightMessageId, onAndroidPage, sheetFor,
+    sessionMode, readCurrentAccountSlot, home, scope, highlightMessageId, onAndroidPage, sheetFor,
   ])
   useEffect(() => {
     if (token) sendToken.current?.(token)

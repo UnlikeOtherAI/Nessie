@@ -68,7 +68,9 @@ export function AndroidPageLayers({
   const list = tablet ? current.find(column => column.kind === 'menu') : undefined
   const displayed = !hidden && admissions.presented(page, painted)
   const visible = displayed && !covered
-  const { menuWidth: left, channelsWidth } = androidPageColumns(page?.path, tablet ? width : 0, listRight, list?.bounds, percent)
+  const { menuWidth: left, channelsWidth } = androidPageColumns(
+    page?.path, tablet ? width : 0, listRight, list?.bounds, percent,
+  )
   const regions = page ? (displayed && left && list ? [list] : []) : current
   return <>
     {!hidden && regions.map(column => {
