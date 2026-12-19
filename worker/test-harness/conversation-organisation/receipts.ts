@@ -2,7 +2,7 @@
 import { AgentConversationStartInputSchema } from '../../src/run/pa-tools/agent-conversation-start.js'
 import { MOVE_REFUSALS, moveRequestOf, parseConversationMove } from '../../src/run/pa-tools/agent-conversation-move.js'
 import { cancellationTarget, requireString, scheduledTaskId } from '../../src/run/schedule-input.js'
-import { describeScheduleDestination } from '../../src/run/schedule-target.js'
+import { describeScheduleDestination, missingScheduleChannel } from '../../src/run/schedule-target.js'
 import { id } from '../agent-communication/scenarios/shared.js'
 import { DIGEST, OTHER_CHAT, SCHEDULE, THIS_CHAT, type OrganisationCase } from './cases.js'
 import { readSchedule, type Call } from './grade.js'
@@ -87,6 +87,8 @@ export const createReceipts = (entry: OrganisationCase) => {
       Object.assign(row, { instructions, name: title })
       return `Updated scheduled task ${key} (thread ${row.thread}).`
     }
+    const target = typeof args['target'] === 'string' ? args['target'].trim() : ''
+    if (target) return fail(missingScheduleChannel(target))
     const result = readSchedule(args, new Date(now))
     if (!result) return fail('The requested schedule or destination is invalid.')
     const oneOff = result.parsed.config['mode'] === 'once'

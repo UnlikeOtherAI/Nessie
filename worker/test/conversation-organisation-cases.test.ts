@@ -205,6 +205,11 @@ test('fixtures apply the scenario clock and only expose tasks in the case', asyn
   const { executeTool } = evaluationDispatch(evaluationCatalog(), entry, [])
   const list = await executeTool('list_scheduled_tasks', {}, 'list')
   assert.doesNotMatch(list.output, /invoice/i)
+  const wrongRoom = await executeTool('schedule_task', { instructions: 'Check the Lumen project budget',
+    schedule: { kind: 'interval', every_minutes: 5040 }, target: 'Lumen project' }, 'wrong-room')
+  assert.equal(wrongRoom.success, false)
+  assert.match(wrongRoom.output, /channel_find.*retry without target/)
+  assert.equal((await executeTool('list_scheduled_tasks', {}, 'verify')).output, list.output)
   const once = (at: string) => executeTool('schedule_task', { instructions: 'Check',
     schedule: { kind: 'once', at } }, 'once')
   assert.equal((await once('2026-11-10T09:21:00Z')).success, true)

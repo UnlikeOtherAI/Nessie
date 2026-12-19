@@ -71,6 +71,7 @@ test('scheduling guidance only appears for an admitted tool outside a dashboard'
   const previous = turns.findIndex(turn => turn.role === 'assistant')
   assert.ok(previous >= 0 && previous < editor && editor < turns.length - 1)
   assert.equal(turns[editor]?.role, 'system')
+  assert.match(turns[editor]?.content ?? '', /Put projects in instructions\. Omit target unless asked/)
   context.channel.dashboardId = '00000000-0000-4000-8000-000000000001'
   assert.doesNotMatch(prompt(true), guidance)
   assert.doesNotMatch(prompt(true), /calendar editor/)

@@ -51,7 +51,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
       },
       target: {
         type: 'string',
-        description: 'Omit unless asked to post elsewhere. Use a channel ID or project/channel slug from channel_find.',
+        description: 'Delivery channel ID or scoped slug from channel_find. Omit for projects being checked.',
       },
       name: {
         type: 'string',

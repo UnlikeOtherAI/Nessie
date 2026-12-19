@@ -52,6 +52,22 @@ test('computeInitialScheduleRunAt: invalid cron yields null', () => {
   assert.equal(result, null)
 })
 
+test('a missing delivery channel never silently becomes a schedule in this chat', async () => {
+  const prisma = makeFakePrisma()
+  const context = makeContext(prisma)
+  const check = {
+    instructions: 'Check the Lumen project budget. Notify me only on overspend.',
+    schedule: { kind: 'recurring', cron: '0 9 * * 1,4', timezone: 'UTC' },
+  }
+  for (const target of ['Lumen project', '00000000-0000-4000-8000-000000000001']) {
+    await assert.rejects(runScheduleTaskTool(context, { ...check, target }), /channel_find.*retry without target/)
+  }
+  const writes = () => (prisma.calls['agentTrigger.create'] ?? []) as { data: { targetChannelId: string } }[]
+  assert.equal(writes().length, 0)
+  await runScheduleTaskTool(context, check)
+  assert.deepEqual(writes().map(({ data }) => data.targetChannelId), [context.channel.id])
+})
+
 test('schedule_task one-off into the current conversation creates a trigger', async () => {
   const prisma = makeFakePrisma()
   const result = await runScheduleTaskTool(makeContext(prisma), {
