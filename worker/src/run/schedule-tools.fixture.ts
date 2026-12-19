@@ -17,7 +17,10 @@ type FakePrisma = {
     findFirst: (args: unknown) => Promise<unknown>
     findMany: (args: unknown) => Promise<unknown[]>
   }
-  thread: { findFirst: (args: unknown) => Promise<unknown> }
+  thread: {
+    findFirst: (args: unknown) => Promise<unknown>
+    findUnique: (args: unknown) => Promise<unknown>
+  }
   agentBinding: { findFirst: (args: unknown) => Promise<unknown> }
 }
 
@@ -82,6 +85,8 @@ export const makeFakePrisma = (overrides: {
       },
     },
     thread: {
+      // The post-commit announcement looks for a direct room. This fixture has none.
+      findUnique: async () => null,
       findFirst: async (args) => {
         record('thread.findFirst', args)
         return overrides.thread ?? null

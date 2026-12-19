@@ -35,13 +35,14 @@ export const createReceipts = (entry: OrganisationCase) => {
     const { from, to, requestKey } = moveRequestOf(id(name), THIS_CHAT, parsed)
     const replay = moved.get(requestKey)
     if (replay) return replay
+    const named = from.sourceIds
     const selected = visible.filter(task => task.active && !task.oneOff
-      && ('sourceIds' in from ? from.sourceIds.includes(task.id) : task.thread === from.threadId))
-    if ('sourceIds' in from && selected.length !== from.sourceIds.length) return fail(MOVE_REFUSALS.not_found)
+      && (named ? named.includes(task.id) : task.thread === from.threadId))
+    if (named && selected.length !== named.length) return fail(MOVE_REFUSALS.not_found)
     if (!selected.length) return fail(MOVE_REFUSALS.nothing_to_move)
     if (entry.refusal) return fail(entry.refusal)
     const blocked = selected.some(task => task.id === entry.kept)
-    if (blocked && ('sourceIds' in from || selected.length === 1)) return fail(MOVE_REFUSALS.skip_when_empty)
+    if (blocked && (named || selected.length === 1)) return fail(MOVE_REFUSALS.skip_when_empty)
     if (to !== 'new' && !chats.has(to.threadId)) return fail(MOVE_REFUSALS.destination_not_found)
     const thread = to === 'new' ? open(parsed.title) : to.threadId
     if (selected.every(task => task.id === entry.kept || task.thread === thread)) {

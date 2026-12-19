@@ -180,7 +180,7 @@ test('a call to a tool the catalogue has not made active is refused by productio
     assert.match(unknown.output, /not in the active capability catalog/)
     const unloaded = await dispatch.executeTool('agent_conversation_move', { to: 'new' }, 'call-2')
     assert.match(unloaded.output, /available but not loaded/)
-    assert.deepEqual(calls, [], 'a refused call is not graded')
+    assert.equal(calls.length, 0, 'a refused call is not graded')
     await dispatch.executeTool('tool_catalog', { action: 'load', operationIds: ['agent_conversation_move'] }, 'call-3')
     assert.deepEqual(calls.map((call) => call.name), ['tool_catalog'])
   })

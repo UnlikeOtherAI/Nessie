@@ -118,9 +118,11 @@ export const conversationPlaceNote = (facts: {
     lines.push(`Reporting into this conversation: ${facts.listed.join(', ')}${more}.`)
     if (facts.offerMove) {
       lines.push('Only if the person asks to redirect updates, agent_conversation_move moves them. '
-        + 'Use the IDs above in sources for named updates. Omit sources only for the whole chat. '
-        + 'To create the destination use to="new". '
-        + 'Load it through tool_catalog if needed. A question about where updates go leaves them here. '
+        + 'To move a named routine to a new chat use {"sources":["<its UUID above>"],"to":"new"}. '
+        + 'For the whole chat use {"to":"new"} alone. Never pass empty or null sources. '
+        + 'For an existing chat replace "new" with its thread ID. '
+        + 'Load it through tool_catalog if needed. If asked where updates go or to keep them here, '
+        + 'answer without editing or moving anything. '
         + 'On refusal, say the move failed and why. Verify where updates report before naming a destination.')
     }
   }
