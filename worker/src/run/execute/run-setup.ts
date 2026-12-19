@@ -77,7 +77,7 @@ import {
   resolveAgentDocumentsHome,
 } from './agent-documents.js'
 import { loadEnabledAgentSkills } from './skill-runtime.js'
-import { loadSessionCorrectionsBlock } from './session-corrections.js'
+import { loadSessionEngineeringContext } from './session-corrections.js'
 
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
 // conversation window, retrieved memories, any checkpoint left by an earlier
@@ -360,25 +360,31 @@ export const prepareRunExecution = async (
   const injectedRecallIds = memories.flatMap((memory) =>
     memory.recallId ? [memory.recallId] : [],
   )
-  const sessionCorrections = !clientsReply && !confined && !context.run.delegationInvocationId
-    ? await loadSessionCorrectionsBlock(
-      deps.searchConfig?.pool,
-      {
+  const enabledSkills = await loadEnabledAgentSkills(deps.prisma, {
+    agentId: context.agent.id,
+    organizationId: context.channel.organizationId,
+  }).catch(() => [])
+  const sessionEngineering = !clientsReply && !confined && !context.run.delegationInvocationId
+    ? await loadSessionEngineeringContext({
+      consumedSources: context.consumedSources,
+      enabledSkillSlugs: enabledSkills.map((skill) => skill.slug),
+      hasExecutorTools: executorToolset.handledNames.size > 0,
+      isTicketWork: Boolean(ticketWork),
+      pool: deps.searchConfig?.pool,
+      prisma: deps.prisma,
+      query: input.prompt,
+      scope: {
         agentId: context.agent.id,
         channelId: context.channel.id,
         organizationId: context.channel.organizationId,
         projectId: context.channel.projectId ?? null,
         requesterUserId: effectiveUserId,
         sessionId: context.run.threadId,
+        teamId: context.channel.teamId ?? null,
       },
-      input.prompt,
-    )
-    : { block: null, corrections: [] }
-  const enabledSkills = await loadEnabledAgentSkills(deps.prisma, {
-    agentId: context.agent.id,
-    organizationId: context.channel.organizationId,
-  }).catch(() => [])
-  const memoryContext = [sessionCorrections.block, legacyMemoryContext, history.context]
+    })
+    : { block: null, corrections: [], developmentDocs: [] }
+  const memoryContext = [sessionEngineering.block, legacyMemoryContext, history.context]
     .filter((value): value is string => Boolean(value))
     .join('\n\n') || null
 

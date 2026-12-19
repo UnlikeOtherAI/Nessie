@@ -62,6 +62,34 @@ carries the one-line summary and points here; **this file is the rule.**
   - `correction_verify`: marks a correction `kept` or `recurred` during review
     or retro.
 
+## Two-tier `development.md` engineering guidelines
+
+Engineering workflow preferences live in Nessie's existing Knowledge Docs (never
+in `AGENTS.md`, which is pinned by standing machine access):
+
+- **Team `development.md`** (in a shared organisation-visible or team-visible
+  Knowledge space): universal engineering rules across all projects — developer
+  likes/dislikes, coding style, PR/review/merge defaults, testing bar, and
+  communication preferences.
+- **Project `development.md`** (in the current project's Knowledge space):
+  project-specific repos, dev/build/test commands, leave-alone zones, tools,
+  and any overrides to Team `development.md` (project overrides team).
+
+`cto-onboarding` inspects all entitled spaces (`kb_search` / `kb_list`) so when
+starting a brand-new project it proactively offers to adapt a previous
+project's `development.md` as a starting point, and saves both docs via
+`kb_draft_write` + `kb_publish_request` (zero private-DM disclosure lineage).
+
+`worker/src/run/execute/development-docs.ts` auto-loads both published,
+non-DM-tainted `development.md` (or `developer.md`) docs into:
+- every `ticket.work` run, every run with paired executor/coding tools, and
+  every run for an agent with an engineering skill enabled (injected via
+  `memoryContext`, after the cached prompt anchor so `buildPromptCacheKey`
+  remains byte-identical; non-engineering agents spend zero queries and zero
+  tokens), and
+- every `coding_session_start` task via `enrichCodingSessionStartTask`, alongside
+  remembered team/project corrections.
+
 ## Curated engineering skills
 
 Ten curated read-only skills are idempotently seeded per organisation via
@@ -69,12 +97,6 @@ Ten curated read-only skills are idempotently seeded per organisation via
 `cto-onboarding` (with `capabilities.md`), `grill-with-docs`, `to-spec`,
 `to-tickets`, `implement` (with `tdd.md` and `pr.md`), `diagnosing-bugs`,
 `code-review`, `retro`, `codebase-design`, and `writing-for-agents`.
-
-`cto-onboarding` writes the team's `< 1 page` `How we build` playbook into
-**Project Documents** using `kb_draft_write` + `kb_publish_request` (never
-`kb_document_compose`, which stamps private-DM disclosure lineage onto `.md`
-versions, and never editing `AGENTS.md`, which would trigger standing-policy
-suspension).
 
 ## Verification invariants
 

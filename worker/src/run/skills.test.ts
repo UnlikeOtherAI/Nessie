@@ -263,7 +263,7 @@ test('skill_load loads instructions and references, preloads granted tools, and 
     slug: string
   }
   assert.equal(firstData.slug, 'cto-onboarding')
-  assert.match(firstData.instructions, /How we build/)
+  assert.match(firstData.instructions, /development\.md/)
   assert.deepEqual(firstData.references, ['capabilities.md'])
   assert.ok(firstData.preloadedTools.includes('kb_list'))
   assert.ok(firstData.preloadedTools.includes('kb_search'))
