@@ -162,7 +162,10 @@ internal fun <T> readPageWithPolicy(
         state = try { Read(value = load(), loading = false) }
         catch (cancelled: CancellationException) { throw cancelled }
         catch (error: Exception) {
-            if (clearOnAccessLoss && error.accessLost) Read(loading = false, failed = true, accessLost = true)
+            // A refused or removed resource can never be shown from a stale snapshot. A 401 also
+            // starts grant renewal. Sensitive readers clear immediately, editors keep their draft.
+            val withdraw = error.accessLost && (clearOnAccessLoss || (error as? PageFailure)?.code != "HTTP_401")
+            if (withdraw) Read(loading = false, failed = true, accessLost = true)
             else state.copy(loading = false, failed = true)
         }
     }

@@ -41,6 +41,16 @@ export function createClientJourneys() {
     const method = request.method()
     const json = data => route.fulfill({ json: { data } })
     const error = (status, code) => route.fulfill({ status, json: { error: { code, message: code } } })
+    // The People directory and record requests must use the same HubSpot connection and record.
+    if (method === 'GET' && (pathname === '/api/v1/comms/contacts' || pathname === '/api/v1/comms/customers')) {
+      return shared(data => {
+        const bind = record => ({ ...record, key: { provider: 'hubspot', orgId: 'org',
+          teamId: 'external-team', recordId: 'person-1' } })
+        if (data.rows) return { ...data, rows: data.rows.map(row => row.record
+          ? { ...row, record: bind(row.record), seed: 'hubspot:external-team:person-1' } : row) }
+        return { ...data, records: data.records.map(bind) }
+      })
+    }
     if (pathname === '/api/v1/comms/crm-records/objects' && params.get('role') === 'location') {
       if (params.get('teamId') !== base.ids.team) return error(403, 'CRM_SCOPE_NOT_FOUND')
       const limit = Number(params.get('limit') ?? 25)

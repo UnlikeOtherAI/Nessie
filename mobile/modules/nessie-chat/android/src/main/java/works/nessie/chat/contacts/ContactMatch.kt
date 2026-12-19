@@ -12,6 +12,7 @@ internal fun ContactMatch(
     contact: JSONObject,
     identity: JSONObject?,
     action: String,
+    authority: JSONObject?,
     suggestion: JSONObject?,
     close: () -> Unit,
 ) {
@@ -84,8 +85,8 @@ internal fun ContactMatch(
             if (rows.isEmpty()) PageNote(session.contacts("contacts.noMatch"))
             rows.forEach { row ->
                 val recordKey = row.obj("key")
-                val target = session.contactRecordPath(recordKey)
-                PageButton(row.clientsLabel(), actions.busy == null && (merging || assigning || target != null)) {
+                val target = session.contactRecordPath(recordKey, authority)
+                PageButton(row.clientsLabel(), actions.busy == null && (merging || (assigning && kind != "person") || target != null)) {
                     when {
                         merging -> peer = row.id
                         assigning -> assign(row)

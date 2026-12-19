@@ -100,6 +100,18 @@ is resumed and the window has focus. Opening More, the team picker or a sheet
 suspends automatic receipts. Discard the Clients transcript and pagination on
 loss of access. A transient read failure can retain the previous page.
 
+The composer checks for the credential formats in the shared secret scanner before
+saving draft text or sending a message. Hold a detected value in memory. Offer
+Personal by default and only offer project scope to an authorised administrator
+in an ordinary project room. Only the vault receives the original value. Run
+the masked draft through the usual length and audience checks before delivery.
+Keep the same ten-file and 25 MiB per-file limits as SwiftUI.
+
+Resolve an external CRM workspace key only when it belongs to the selected
+team's current CRM authority and provider. Open the record with the Nessie
+team ID. On a person's record, changing newsletter consent and undoing an
+address suppression are separate actions. Confirming consent needs a source.
+
 The single-room endpoint determines room access. Read personal assistant
 presences from the matching channel directory entry. An explicit assistant
 mention carries both the agent ID and the principal user ID. Resolve typed

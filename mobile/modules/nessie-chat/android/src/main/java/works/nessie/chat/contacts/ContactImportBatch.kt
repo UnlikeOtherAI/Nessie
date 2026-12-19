@@ -9,7 +9,9 @@ import works.nessie.ui.*
 private val completedImportStates = setOf("completed", "expired", "cancelled")
 
 @Composable
-internal fun ContactImportBatch(session: PageSession, actions: PageActions, id: String, lists: List<JSONObject>) {
+internal fun ContactImportBatch(
+    session: PageSession, actions: PageActions, id: String, lists: List<JSONObject>, authority: JSONObject,
+) {
     val path = "$CLIENTS_API/customer-imports/" + segment(id)
     val read = readPage(session.route.owner to path, actions.version) {
         session.get(path).also { require(it.text("teamId") == session.route.team && it.id == id) }
@@ -58,7 +60,7 @@ internal fun ContactImportBatch(session: PageSession, actions: PageActions, id: 
                             update("/retry-row", clientsBody("mappingHash" to hash, "ordinal" to row.optInt("ordinal")))
                         }
                     }
-                    session.contactRecordPath(row.obj("recordKey"))?.let { destination ->
+                    session.contactRecordPath(row.obj("recordKey"), authority)?.let { destination ->
                         ClientsLink(session.contacts("import.openRecord")) { session.open(destination) }
                     }
                 }

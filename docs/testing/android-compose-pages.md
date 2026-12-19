@@ -89,6 +89,13 @@ For recovery checks, launch the device fixture with the following Android intent
   check that Hodina and Minuta identify separate controls. In Časové pásmo, search
   for Prague and select Europe/Prague. Check that the sheet dismissal is localized.
 
+Use the isolated room at `/channels/room/threads/proof` to check credential
+handling. Type `password=` and the word `fixture` three times without spaces.
+Restart while editing to check that the value was never saved. Type it again
+and send. Discard should leave no message. Repeat and choose Save securely.
+The fixture accepts only the synthetic value in the personal vault request
+and rejects a message containing it. Check the masked result in the transcript.
+
 ## End-to-end checks
 
 On a returning launch, set `ANDROID_DOCUMENT_DELAY_MS=16000` and tap the cached
@@ -118,6 +125,12 @@ and the deep link. Check Back and reopen each item after a change.
 - In Clients, reply with a saved response and interrupt confirmation. Reopen and check
   delivery. Follow the same customer into Contacts, records and Tasks. Check account
   consent, language settings, a newsletter draft, form publication and Outbox review.
+- In People, open Casey Morgan through the connected CRM. Check the newsletter
+  consent source requirement, change consent, then undo the bounce separately.
+- With `DEV_NATIVE_FIXTURE=1`, go to More, Dev, Work and Review the print proof.
+  Send a steering message. The fixture accepts it but drops its first response.
+  Retry and check that `/__dev-fixture` shows two submissions and one delivery.
+  Repeat after resetting the fixture and restarting the app before retry.
 - From More, open Dev, a ticket, a session log and machine availability. Check access
   again after switching teams. On tablets repeat with the column visible and collapsed.
 - Verify accessibility labels, large text, light and dark appearance and a translated

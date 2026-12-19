@@ -42,18 +42,21 @@ internal fun ContactSuggestion(session: PageSession, actions: PageActions, sugge
 
 @Composable
 internal fun ContactPerson(session: PageSession, actions: PageActions, id: String) {
-    val read = readPage(session.route.owner to id, actions.version) {
+    val read = readPageWithPolicy(session.route.owner to id, actions.version, clearOnAccessLoss = true) {
         val response = session.get(contactApi(id))
         require(response.text("status") == "merged" || response.obj("contact").text("teamId") == session.route.team)
-        response
+        val linked = response.obj("contact").obj("recordLink").text("status") == "ready"
+        val authority = if (linked) session.get("$CLIENTS_API/crm-authorities").rows("authorities")
+            .firstOrNull { it.text("teamId") == session.route.team } else null
+        response to authority
     }
-    ClientsRead(session, read, actions, session.contacts("contacts.unavailable")) { result ->
+    ClientsRead(session, read, actions, session.contacts("contacts.unavailable")) { (result, authority) ->
         val contact = result.obj("contact")
         val link = contact.obj("recordLink")
         val destination = when {
             result.text("status") == "merged" && segment(result.text("survivorId")).isNotEmpty() ->
                 contactPath(result.text("survivorId"))
-            link.text("status") == "ready" -> session.contactRecordPath(link.obj("key"))
+            link.text("status") == "ready" -> session.contactRecordPath(link.obj("key"), authority)
             else -> null
         }
         if (destination != null) {
@@ -154,7 +157,7 @@ internal fun ContactDetails(session: PageSession, actions: PageActions, contact:
                 "create" -> authority.value?.let {
                     ContactCreateRecord(session, actions, it, contact, "") { sheet = "" }
                 }
-                else -> ContactMatch(session, actions, contact, identity, sheet,
+                else -> ContactMatch(session, actions, contact, identity, sheet, authority.value,
                     suggestions.firstOrNull { it.id == review }) { sheet = "" }
             }
         }

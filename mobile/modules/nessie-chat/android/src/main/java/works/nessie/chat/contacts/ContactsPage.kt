@@ -11,11 +11,23 @@ internal fun PageSession.contacts(key: String, vararg args: Pair<String, Any?>) 
 internal fun contactPath(id: String) = "/comms/customers/" + segment(id)
 internal fun contactApi(id: String) = "$CLIENTS_API/contacts/" + segment(id)
 
-internal fun PageSession.contactRecordPath(key: JSONObject): String? {
+// CRM person keys can carry the provider's workspace ID. Only resolve it through the selected team's authority.
+internal fun matchesRecordTeam(
+    team: String, provider: String, keyTeam: String,
+    authorityTeam: String?, authorityProvider: String?, externalTeam: String?,
+): Boolean {
+    if (team.isBlank() || provider.isBlank() || keyTeam.isBlank()) return false
+    if (authorityTeam != team || authorityProvider != provider) return false
+    return keyTeam == team || keyTeam == externalTeam
+}
+
+internal fun PageSession.contactRecordPath(key: JSONObject, authority: JSONObject?): String? {
     val provider = segment(key.text("provider"))
     val record = segment(key.text("recordId"))
     val team = segment(route.team)
-    if (key.text("teamId") != route.team || listOf(provider, record, team).any { it.isEmpty() }) return null
+    if (listOf(provider, record, team).any { it.isEmpty() }) return null
+    if (!matchesRecordTeam(route.team, key.text("provider"), key.text("teamId"), authority?.text("teamId"),
+            authority?.text("provider"), authority?.text("externalTeamId"))) return null
     return "/comms/customers/$provider/$team/$record"
 }
 
@@ -153,7 +165,7 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
         }))
         rows.forEach { row ->
             if (view == "suggestions") ContactSuggestion(session, actions, row)
-            else ContactDirectoryRow(session, actions, row, data.lists, list)
+            else ContactDirectoryRow(session, actions, row, data.lists, list, data.authority)
         }
         ContactPager(session, data.page, view, page)
         ClientsPicker(session.contacts("common.pagination.itemsPerPage"), limit, listOf("10", "25", "50", "100")
@@ -168,6 +180,7 @@ private fun ContactDirectoryRow(
     row: JSONObject,
     lists: List<JSONObject>,
     list: String,
+    authority: JSONObject?,
 ) {
     val record = row.optJSONObject("record")
     val recordKey = record?.optJSONObject("key") ?: row.obj("recordLink").obj("key")
@@ -175,9 +188,15 @@ private fun ContactDirectoryRow(
         PageNote(session.contacts("contacts.unavailable"))
         return
     }
-    val target = session.contactRecordPath(recordKey) ?: contactPath(row.id)
-    val details = listOf(row.text("email"), row.text("phone"), row.text("lifecycle")).filter { it.isNotEmpty() }
-    ClientsLink(record?.clientsLabel() ?: row.clientsLabel(), details.joinToString(" · ").ifEmpty { null }) {
+    val person = session.contactRecordPath(recordKey, authority)
+    val target = person ?: row.id.takeIf { record == null && segment(it).isNotBlank() }?.let(::contactPath)
+    if (target == null) {
+        NessieListRow(record?.clientsLabel() ?: row.clientsLabel(), subtitle = session.contacts("contacts.unavailable"))
+        return
+    }
+    val details = listOf(row.text("email"), row.text("phone"), row.text("lifecycle")) +
+        record?.cardStrings("emails").orEmpty() + record?.cardStrings("phones").orEmpty()
+    ClientsLink(record?.clientsLabel() ?: row.clientsLabel(), details.filter(String::isNotBlank).distinct().joinToString(" · ").ifEmpty { null }) {
         session.open(target)
     }
     val openCount = row.optInt("openConversations")
@@ -194,7 +213,7 @@ private fun ContactDirectoryRow(
             actions.refresh()
         }
     }
-    if (session.contactRecordPath(recordKey) != null) {
+    if (person != null) {
         if (list.isNotEmpty()) {
             PageButton(session.contacts("lists.remove"), actions.busy == null) { membership(list, false) }
         } else if (lists.isNotEmpty()) {

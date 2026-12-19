@@ -36,7 +36,7 @@ internal fun ContactImport(session: PageSession, actions: PageActions) {
         } else if (version.isEmpty()) {
             ContactImportSources(session, actions, authority)
         } else if (segment(version).isNotEmpty()) {
-            ContactImportBatch(session, actions, version, lists)
+            ContactImportBatch(session, actions, version, lists, authority)
         }
     }
 }

@@ -115,6 +115,22 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
     request: (path, method = 'GET', body) => fetch(origin + path, {
       method, headers: { authorization, 'content-type': 'application/json' }, body: JSON.stringify(body),
     }) }
+  await t.test('a directory record uses its team CRM and keeps consent separate from a bounced address', async () => {
+    const { key } = (await read('/api/v1/comms/contacts')).rows[0].record
+    const authority = (await read('/api/v1/comms/crm-authorities')).authorities[0]
+    assert.equal(key.teamId, authority.externalTeamId)
+    assert.equal(key.provider, authority.provider)
+    const path = '/api/v1/comms/newsletter/records/' + key.recordId
+    const before = await read(path)
+    assert.equal(before.consent.state, 'not_confirmed')
+    assert.equal((await http.request(path + '/consent', 'PUT', { state: 'confirmed' })).status, 400)
+    assert.equal((await http.request(path + '/consent', 'PUT', { state: 'confirmed', reason: 'Signup card' })).status, 200)
+    assert.equal((await read(path)).consent.state, 'confirmed')
+    assert.deepEqual((await read(path)).skipped, before.skipped)
+    const removal = '/api/v1/comms/newsletter/suppressions/' + before.skipped[0].id
+    assert.equal((await http.request(removal, 'DELETE', { delete: true })).status, 204)
+    assert.deepEqual((await read(path)).skipped, [])
+  })
   await t.test('folder-scoped read receipt, reply address and attachment bytes', () => checkMailbox(http))
   await t.test('CRM search cursor and related contact stay scoped to the chosen location', () => checkDirectory(http, me.context.teamId))
   await t.test('stale Outbox edit requires reapplying against the new revision', () => checkOutbox(http))
