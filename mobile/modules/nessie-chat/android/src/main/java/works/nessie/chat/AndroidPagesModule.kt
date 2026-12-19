@@ -41,6 +41,7 @@ class AndroidPagesModule : Module() {
             val update = preferences.edit().clear()
             if (signedIn) update.putString("origin", origin).putLong("visited", System.currentTimeMillis())
             else {
+                AndroidSessionStart.clear(requireNotNull(appContext.reactContext))
                 ConversationMoves.retire()
                 AgentCalls.retire()
                 ChannelsLaunchCache.clear(requireNotNull(appContext.reactContext))
@@ -52,6 +53,7 @@ class AndroidPagesModule : Module() {
             PageConsent.finish(owner, state, kind, url)
         }
         Function("retireScope") { generation: String ->
+            AndroidSessionStart.clear(requireNotNull(appContext.reactContext), generation)
             ConversationMoves.retire(generation)
             AgentCalls.retire(generation)
             ChannelsLaunchCache.retire(requireNotNull(appContext.reactContext), generation)

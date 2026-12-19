@@ -55,34 +55,30 @@ class NessieChatModule : Module() {
         Function("dictationReply") { id: String, json: String -> dictation.reply(id, json) }
         Function("dictationEvent") { json: String -> dictation.event(json) }
         Function("admit") { data: Map<String, String>, origin: String ->
-            val url = origin.toHttpUrl()
-            require(url.encodedPath == "/" && url.query == null && url.fragment == null
-                && url.username.isEmpty() && url.password.isEmpty()
-                && (url.isHttps || url.host in setOf("localhost", "127.0.0.1", "::1")))
-            val owner = data.getValue("owner")
-            UUID.fromString(owner)
-            val scope = listOf("generation", "userId", "teamId", "organizationId", "path").map { data.getValue(it) }
+            admit(data, origin)
+            if (data["path"] == "/channels") startup.remember(context, data, origin)
+        }
+        AsyncFunction("restoreLaunch") { origin: String, admin: String ->
+            val restored = runCatching { startup.restore(context, client, origin, admin) }.getOrNull()
             synchronized(grants) {
-                val existing = grants[owner]
-                val token = data.getValue("token")
-                if (existing == null) grants[owner] = Grant(url, scope, token)
-                else {
-                    require(existing.scope == scope && existing.origin == url)
-                }
-                val previous = routes.value[owner]
-                val revision = (previous?.revision ?: 0) + if (existing?.token == token) 0 else 1
-                if (existing != null) existing.token = token
-                val route = PageRoute(owner, data.getValue("path"), data.getValue("teamId"),
-                    data.getValue("userId"), data.getValue("organizationId"), revision, data.getValue("generation"),
-                    origin, data["messageLinkEntry"].orEmpty(),
-                    runCatching { JSONArray(data["teams"] ?: "[]").rows() }.getOrDefault(emptyList()),
-                    data["sections"]?.let { runCatching { JSONObject(it) }.getOrNull() }
-                        ?.takeIf { it.id == data.getValue("path").substringBefore('?').substringBefore('#') }, previous?.accounts.orEmpty(),
-                    data["adminOrigin"] ?: origin, data["teamGoogleReviewURL"], data["highlightMessageId"].orEmpty())
-                ChannelsLaunchCache.enter(context, route)
-                routes.value += owner to route
+                endLaunch()
+                launchSession = restored
+                restored?.scope.orEmpty()
             }
         }
+        Function("openLaunch") { path: String, section: String ->
+            synchronized(grants) {
+                val session = launchSession ?: return@synchronized ""
+                if (section != "channels" && (section != "comms" || session.sections?.contains(section) == false))
+                    return@synchronized ""
+                val owner = UUID.randomUUID().toString()
+                admit(session.grant + mapOf("owner" to owner, "path" to path), session.origin)
+                session.owner?.let(::retire)
+                session.owner = owner
+                owner
+            }
+        }
+        Function("endLaunch") { synchronized(grants) { endLaunch() } }
         Function("accounts") { owner: String, wire: String ->
             synchronized(grants) {
                 val current = routes.value[owner] ?: return@synchronized
@@ -100,7 +96,7 @@ class NessieChatModule : Module() {
             }
         }
         Function("cancel") { owner: String, id: String -> synchronized(grants) { grants[owner]?.calls?.get(id)?.cancel() }; Unit }
-        OnDestroy { synchronized(grants) { grants.keys.toList().forEach(::retire) } }
+        OnDestroy { synchronized(grants) { endLaunch(); grants.keys.toList().forEach(::retire) } }
         AsyncFunction("perform") { owner: String, id: String, options: Map<String, String>, promise: Promise ->
             try {
                 perform(owner, id, options, { promise.resolve(it) }, { code, message, e, detail ->
@@ -113,6 +109,44 @@ class NessieChatModule : Module() {
                 })
             }
             catch (error: Exception) { promise.reject("ERR_CHAT_REQUEST", error.message, error) }
+        }
+    }
+
+    private val startup = AndroidSessionStart()
+    private var launchSession: AndroidSessionStart.Session? = null
+
+    private fun endLaunch() {
+        launchSession?.owner?.let(::retire)
+        launchSession = null
+    }
+
+    private fun admit(data: Map<String, String>, origin: String) {
+        val url = origin.toHttpUrl()
+        require(url.encodedPath == "/" && url.query == null && url.fragment == null
+            && url.username.isEmpty() && url.password.isEmpty()
+            && (url.isHttps || url.host in setOf("localhost", "127.0.0.1", "::1")))
+        val owner = data.getValue("owner")
+        UUID.fromString(owner)
+        val scope = listOf("generation", "userId", "teamId", "organizationId", "path").map { data.getValue(it) }
+        synchronized(grants) {
+            val existing = grants[owner]
+            val token = data.getValue("token")
+            if (existing == null) grants[owner] = Grant(url, scope, token)
+            else {
+                require(existing.scope == scope && existing.origin == url)
+            }
+            val previous = routes.value[owner]
+            val revision = (previous?.revision ?: 0) + if (existing?.token == token) 0 else 1
+            if (existing != null) existing.token = token
+            val route = PageRoute(owner, data.getValue("path"), data.getValue("teamId"),
+                data.getValue("userId"), data.getValue("organizationId"), revision, data.getValue("generation"),
+                origin, data["messageLinkEntry"].orEmpty(),
+                runCatching { JSONArray(data["teams"] ?: "[]").rows() }.getOrDefault(emptyList()),
+                data["sections"]?.let { runCatching { JSONObject(it) }.getOrNull() }
+                    ?.takeIf { it.id == data.getValue("path").substringBefore('?').substringBefore('#') }, previous?.accounts.orEmpty(),
+                data["adminOrigin"] ?: origin, data["teamGoogleReviewURL"], data["highlightMessageId"].orEmpty())
+            ChannelsLaunchCache.enter(context, route)
+            routes.value += owner to route
         }
     }
 

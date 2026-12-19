@@ -23,6 +23,9 @@ const fixtures = dev ? (await import('../dev-native/fixture.mjs')).createNativeD
   : appearance ? await (await import('../../../admin/e2e/appearance/fixtures.mjs')).createAppearanceFixture()
   : (await import('../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs')).createTabletNavigationFixtures()
 if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
+const resume = androidChannels && process.env.ANDROID_RESUME_FIXTURE
+let rotation = 0
+let documents = 0
 const recentRequests = []
 const clientStates = []
 const chatEvents = []
@@ -95,13 +98,28 @@ const server = createServer(async (incoming, response) => {
         if (clientStates.length > 20) clientStates.shift()
       }
       response.setHeader('content-type', 'application/json')
-      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors, ...(androidChannels ? { chatEvents, transcriptEvents } : {}) }))
+      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors, ...(androidChannels ? { chatEvents, transcriptEvents, rotation, documents } : {}) }))
       return
     }
     if (!androidChannels || url.pathname.startsWith('/api/') || incoming.headers['sec-fetch-dest'] === 'document') {
       recentRequests.push(url.pathname)
     }
     if (recentRequests.length > 30) recentRequests.shift()
+    if (resume && incoming.method === 'POST' && url.pathname === '/api/auth/refresh'
+      && incoming.headers['x-nessie-session-client'] === 'native-android') {
+      const valid = incoming.headers.cookie === 'nessie_refresh=fixture' + rotation
+      if (!valid || resume === 'denied') { response.writeHead(401).end(); return }
+      const request = { url: () => url.origin + '/api/auth/me', method: () => 'GET',
+        headers: () => ({ authorization: 'Bearer connected-mail-e2e-token' }) }
+      await fixtures.respond({ fulfill: ({ json }) => {
+        const me = json.data
+        if (resume === 'changed') me.context.teamId = 'another-team'
+        response.writeHead(200, { 'content-type': 'application/json',
+          'set-cookie': 'nessie_refresh=fixture' + (++rotation) + '; Path=/api/auth; HttpOnly; Max-Age=3600' })
+        response.end(JSON.stringify({ data: { me, token: 'connected-mail-e2e-token', accountSlot: null } }))
+      } }, request)
+      return
+    }
     if (url.pathname.startsWith('/api/')) {
       if (process.env.TABLET_NATIVE_PERSON_AVATAR === '1' && /^\/api\/v1\/identity\/users\/[^/]+\/avatar$/.test(url.pathname)) {
         response.writeHead(200, { 'content-type': 'image/svg+xml' })
@@ -146,6 +164,9 @@ const server = createServer(async (incoming, response) => {
       return
     }
     if (androidChannels && incoming.headers['sec-fetch-dest'] === 'document') {
+      documents++
+      if (resume) response.setHeader('set-cookie',
+        'nessie_refresh=fixture' + rotation + '; Path=/api/auth; HttpOnly; Max-Age=3600')
       const delay = Math.min(20_000, Number(process.env.ANDROID_DOCUMENT_DELAY_MS || 0))
       if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay))
     }

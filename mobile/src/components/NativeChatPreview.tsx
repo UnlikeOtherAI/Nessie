@@ -1,3 +1,4 @@
+import type { AndroidHandoff } from '../lib/use-android-start'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, StyleSheet } from 'react-native'
 import { AndroidPage, AndroidPageLayers, hasAndroidPages, retireAndroidScope } from './AndroidPages'
@@ -96,6 +97,8 @@ export function useNativeChatPreview(
   const capabilities = nativeChatCapabilities(formFactor)
   const nativePages = capabilities.androidPages && !chatPreviewEnabled
   const androidRoute = useRef(new AndroidAdmissions())
+  const handoff = useRef<(AndroidHandoff & { owner?: string; generation?: string }) | undefined>(undefined)
+  const queueHandoff = (pending?: AndroidHandoff) => { handoff.current = pending }
   const [painted, setPainted] = useState<string | null>(null)
   const sendAction = useCallback((event: NativeChatAction) => {
     runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(event)}}))`)
@@ -292,6 +295,7 @@ export function useNativeChatPreview(
     }
     if (typeof data.retireScope === 'string' && data.retireScope.length > 0) {
       const scope = data.retireScope
+      if (handoff.current?.generation === scope) queueHandoff()
       if (nativePages) { androidRoute.current.retireScope(scope); retireAndroidScope(scope) }
       if (clientsStackGeneration.current === scope) {
         if (capabilities.nativeStack) clientsStackGeneration.current = null
@@ -330,6 +334,16 @@ export function useNativeChatPreview(
       if (nativePages) {
         if (!isComposePage(grant.path ?? '', formFactor === 'tablet') || !androidRoute.current.admits(data)) return
         chatModule.admit(grant, chatApiOrigin)
+        const pending = handoff.current
+        if (pending && !data.sheetFor) {
+          const scope = [grant.userId, grant.organizationId, grant.teamId]
+          if (scope.some((value, index) => pending.scope[index] !== value)
+            || (pending.generation && pending.generation !== grant.generation)) queueHandoff()
+          else {
+            pending.owner = data.owner
+            pending.generation = data.generation
+          }
+        }
       } else if (!previewGrant) {
         if (clientsStackGeneration.current !== data.generation
           || !chatModule.admitClients?.(grant, chatApiOrigin)) return
@@ -450,6 +464,20 @@ export function useNativeChatPreview(
         else send({ nativeEvent })
       }} />
   }
+  // Rebind an outstanding navigation or menu action to the painted, freshly authenticated owner.
+  const onAndroidReady = (event: NativeChatAction) => {
+    setPainted(event.owner)
+    sendAction(event)
+    const pending = handoff.current
+    if (!pending || pending.owner !== event.owner || !androidPage || androidPage.owner !== event.owner) return
+    queueHandoff()
+    if (androidPage.path === pending.path) {
+      if (pending.action) homeAction({ ...pending.action, owner: event.owner }, event.owner)
+    } else if (androidPage.path === '/channels') {
+      if (pending.action) queueHandoff({ ...pending, owner: undefined })
+      sendAction({ owner: event.owner, id: 'navigate', value: pending.path })
+    }
+  }
   const render = (
     bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number, covered: boolean,
   ) => {
@@ -460,7 +488,7 @@ export function useNativeChatPreview(
         palette={nativeChatPalette(theme, bottom, locale)}
         tablet={formFactor === 'tablet' || formFactor === 'large-phone-landscape'} columns={columns}
         hidden={webMenuOpen || nativeSheetOpen} covered={covered} painted={painted} admissions={androidRoute.current}
-        send={send} onReady={event => { setPainted(event.owner); sendAction(event) }} />
+        send={send} onReady={onAndroidReady} />
     }
     if (!Screen || !chatPreviewEnabled) return null
     const palette = nativeChatPalette(theme, bottom, locale)
@@ -498,8 +526,8 @@ export function useNativeChatPreview(
   const webOverlay = (suspended: boolean) => webMenuOpen || (suspended && screens.length === 0)
   // Keep the frame geometry stable while a web popover covers chat. A WebView
   // resize dismisses the section switcher, including the tap that just opened it.
-  return { receiveColumn, documentReady, active, homeShowing, nativeChannelsRoot, nativeSheetOpen, stackActive,
-    overlayOpen, renderHome, renderSheets, renderStack, stackTop, webOverlay,
+  return { queueHandoff, receiveColumn, documentReady, active, homeShowing, nativeChannelsRoot, nativeSheetOpen,
+    stackActive, overlayOpen, renderHome, renderSheets, renderStack, stackTop, webOverlay,
     androidAddress: androidPage?.path,
     stableFrame: Boolean(destination), coversWeb,
     receive, render, retire, setWebMenuOpen }

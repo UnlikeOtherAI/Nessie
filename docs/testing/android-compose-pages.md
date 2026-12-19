@@ -1,8 +1,9 @@
 # Android Compose screens in the hybrid app
 
 A regular Nessie Android build advertises `androidPages: 2`. The app and the hosted admin share
-`isComposePage` and `isComposeSheet` in `packages/screen-bar`. The page still owns access, navigation, history, the selected
-team and token renewal. Android owns the view, reads, user actions and request cancellation.
+`isComposePage` and `isComposeSheet` in `packages/screen-bar`. Android owns the view, reads,
+user actions and request cancellation. On a returning launch it can restore the selected session
+and open a native route without a document. Once Admin mounts it owns navigation and renewal.
 No preview flag is needed. Test phones, large phones in landscape and tablets. The v1 matcher remains
 for older installations. Family, unsupported addresses, a different API origin and explicit
 web presentation keep their existing presenter.
@@ -16,10 +17,12 @@ web presentation keep their existing presenter.
    route references scoped to the last account and team. Both expire after seven days.
    A cached entry never authorizes a request. Switch teams and check that an old selection
    cannot open in the new team.
-3. Tap a shortcut during startup. The page must first report the signed-in Channels route.
-   A later tab tap replaces a queued shortcut. Push links, a different first route and login
-   take priority. Sign-out clears the marker. If the native menu cannot mount within
-   four seconds, the shell abandons that launch surface and starts the document.
+3. Tap a shortcut during startup. After the splash fades, Kotlin uses the existing HttpOnly
+   refresh cookie for the active account slot. It commits rotation before starting any document.
+   Check the user, organisation and team against the new response. Never open a cached address
+   on a different team. A room selection waits for live directory membership. A push takes
+   priority. A session without a cookie goes through Admin. Sign-out clears the marker and slot.
+   If the menu cannot mount within four seconds the shell starts the document.
 4. Exercise retry after a failed document load. Rotate the phone and check that no stale page
    occludes the web screen. Check the same steps in dark mode and with large text.
 5. When recording launch performance, distinguish the first frame, an actionable menu, and
@@ -96,9 +99,20 @@ and send. Discard should leave no message. Repeat and choose Save securely.
 The fixture accepts only the synthetic value in the personal vault request
 and rejects a message containing it. Check the masked result in the transcript.
 
+On `/comms/conversations/client` with `--es fault activityInbox`, wait without tapping.
+The event after five seconds adds Casey's reply. The next periodic read returns 403.
+Check that both the messages and the actions disappear.
+
 ## End-to-end checks
 
-On a returning launch, set `ANDROID_DOCUMENT_DELAY_MS=16000` and tap the cached
+With `ANDROID_RESUME_FIXTURE=1`, sign in once and record `documents` at `/__tablet-state`.
+Force-stop and reopen twice. Each launch should increment `rotation`, with no further
+document request during Channels → room → Back. Opening a hosted section should add
+one document. The Android cookie store may initialize WebViewFactory after first paint.
+The server's document count distinguishes that initialization from loading Admin.
+Repeat with `denied` and `changed` to test a refused cookie and mismatched team.
+
+For a session without native refresh, set `ANDROID_DOCUMENT_DELAY_MS=16000` and tap the cached
 room before the first API read. The loading row must stay visible through the delay.
 The live directory should open that room once. Repeat offline and verify that the
 connection recovery page replaces the menu and allows a retry without a stale tap.

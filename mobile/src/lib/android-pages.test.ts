@@ -4,9 +4,21 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
   AndroidAdmissions, androidLaunchTimeout, androidPageColumns, androidPageTab,
-  isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab,
+  isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab, returningSection,
 } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
+
+test('a refreshed session can open a native address without assuming a different team or hosted menu', () => {
+  for (const path of ['/channels', '/channels/inbox/threads', '/alerts', '/threads', '/unread-messages']) {
+    assert.equal(returningSection(path, false), 'channels')
+  }
+  assert.equal(returningSection('/comms/inbox', false), 'comms')
+  assert.equal(returningSection('/comms/inbox', true), undefined)
+  for (const path of ['/channels?team=other', '/comms/inbox?teamId=other', '/compose/project',
+    '/admin/agents', '//channels', '/account-menu', '/channels/../admin']) {
+    assert.equal(returningSection(path, false), undefined)
+  }
+})
 
 test('only a matching painted owner takes over from the launch menu and hosted accessibility', () => {
   const admissions = new AndroidAdmissions()
