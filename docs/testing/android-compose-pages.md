@@ -63,6 +63,11 @@ without Run, Pause or email setup. Reopen with `?tab=triggers` and either
 
 ## End-to-end checks
 
+On a returning launch, set `ANDROID_DOCUMENT_DELAY_MS=16000` and tap the cached
+room before the first API read. The loading row must stay visible through the delay.
+The live directory should open that room once. Repeat offline and verify that the
+connection recovery page replaces the menu and allows a retry without a stale tap.
+
 Use [the hybrid test build](../standards/android-compose-pages.md#android-verification)
 for the handoff. Compare the same team and data in SwiftUI. Follow the normal entry point
 and the deep link. Check Back and reopen each item after a change.

@@ -763,15 +763,17 @@ const Shell = (): React.JSX.Element => {
   useEffect(() => {
     if (!androidLaunch) return
     if (chatPreview.active) { setAndroidLaunch(false); return }
-    const timeout = androidLaunchTimeout(webViewMounted, bootRecovery.entryReady, currentPath)
-    if (timeout == null) return
-    const timer = setTimeout(() => {
+    const release = () => {
       launchChoice.current = undefined
       cancelAndroidLaunch()
       setAndroidLaunch(false)
-    }, timeout)
+    }
+    if (connectionRecoveryVisible) { release(); return }
+    const timeout = androidLaunchTimeout(webViewMounted, currentPath)
+    if (timeout == null) return
+    const timer = setTimeout(release, timeout)
     return () => clearTimeout(timer)
-  }, [androidLaunch, chatPreview.active, bootRecovery.entryReady, currentPath, webViewMounted])
+  }, [androidLaunch, chatPreview.active, connectionRecoveryVisible, currentPath, webViewMounted])
   return (
     <>
     <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}

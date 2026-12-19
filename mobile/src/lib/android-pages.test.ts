@@ -45,12 +45,13 @@ test('Compose follows the owning tab even if a delayed screen message still name
   assert.equal(androidPageTab(tabs, 2, undefined), 2)
 })
 
-test('the launch menu yields to an offline document even without a bridge route', () => {
-  assert.equal(androidLaunchTimeout(false, false, null), null)
-  assert.equal(androidLaunchTimeout(true, false, null), 12000)
-  assert.equal(androidLaunchTimeout(true, true, null), 4500)
-  assert.equal(androidLaunchTimeout(true, false, '/channels'), 12000)
-  assert.equal(androidLaunchTimeout(true, true, '/channels'), 12000)
+test('the handoff deadline cannot drop a cached room while the document is still loading', () => {
+  assert.equal(androidLaunchTimeout(false, null), null)
+  assert.equal(androidLaunchTimeout(true, null), null)
+  assert.equal(androidLaunchTimeout(false, '/channels'), null)
+  assert.equal(androidLaunchTimeout(true, '/channels'), 12000)
+  assert.equal(androidLaunchTimeout(true, '/login'), null)
+  assert.equal(androidLaunchTimeout(true, '/settings'), null)
 })
 
 test('version two admits every Swift Clients pattern and Dev destination', () => {

@@ -7,12 +7,11 @@ export function launchDestination(path: string | null, push: string | null, sele
   return launchPaths.find(value => value === selected && value !== path) ?? null
 }
 
-/** An offline shell can display its own recovery page without ever sending
- * a route or an entry-ready event. It must remain reachable on cold start. */
-export function androidLaunchTimeout(mounted: boolean, entryReady: boolean, path: string | null) {
-  if (!mounted) return null
-  if (path === '/channels') return ANDROID_PAGE_HANDOFF_MS
-  return entryReady || path ? 4500 : 12000
+/** Document startup is bounded by useNativeBootRecovery, including a hung request,
+ * a blank document and retry. Entry-ready only means the loading UI mounted.
+ * Start a separate handoff deadline once Channels can actually issue a grant. */
+export function androidLaunchTimeout(mounted: boolean, path: string | null) {
+  return mounted && path === '/channels' ? ANDROID_PAGE_HANDOFF_MS : null
 }
 
 // Compose can own a page before the hosted screen bar publishes its new section.
