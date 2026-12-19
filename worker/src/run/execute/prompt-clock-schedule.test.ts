@@ -52,3 +52,15 @@ test('a ten-minute schedule from the 21:39 preparation clock is future and keeps
   }), /must be in the future/)
   assert.equal(prisma.calls['agentTrigger.create']?.length, 1)
 })
+
+test('scheduling guidance only appears for an admitted tool outside a dashboard', () => {
+  const context = makeContext('Aria')
+  const prompt = (hasScheduleTask: boolean) =>
+    buildModelPrompt([], context, 'Hello', null, { hasScheduleTask })[0]?.content ?? ''
+  const guidance = /Schedule recurring checks with schedule_task/
+  assert.doesNotMatch(prompt(false), guidance)
+  assert.match(prompt(true), guidance)
+  context.channel.dashboardId = '00000000-0000-4000-8000-000000000001'
+  assert.doesNotMatch(prompt(true), guidance)
+  assert.match(prompt(true), /Schedule updates into this conversation/)
+})

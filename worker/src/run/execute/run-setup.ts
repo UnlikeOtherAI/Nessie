@@ -462,6 +462,8 @@ export const prepareRunExecution = async (
       canGrantBrowserTools: resolvedToolIds.has('agent_tool_access_set'),
       ownToolsetFixed: Boolean(context.agent.systemSlug),
       hasAccountConnectionsTool: resolvedToolIds.has('account_connections_list'),
+      hasScheduleTask: liveRequester && !admission.clientsReply && resolvedToolIds.has('schedule_task')
+        && (!admission.selectedOperationIds || admission.selectedOperationIds.has('schedule_task')),
       hasIntegrationGuide: true,
       hasPlatformSkills,
       hasCapabilityWorkers: resolvedToolIds.has(CAPABILITY_USE_TOOL_ID),

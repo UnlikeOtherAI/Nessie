@@ -9,7 +9,7 @@
  */
 import { parseArgs } from 'node:util'
 import { closeEndpoints, complete, resolveEndpoint, type Endpoint } from '../agent-communication/model.js'
-import { gradePasses, judgeReply } from '../agent-communication/judge.js'
+import { gradePasses, jsonText, judgeReply } from '../agent-communication/judge.js'
 import { prepareScenario, scenarioMessages } from '../agent-communication/scenario-prompt.js'
 import { CASES, TOOLS, type OrganisationCase } from './cases.js'
 import { matchesReceipt, verdict } from './grade.js'
@@ -28,7 +28,7 @@ const checkInstructions = async (judge: Endpoint, entry: OrganisationCase, turn:
     { role: 'user', content: JSON.stringify({ request: entry.scenario.request, instructions }) },
   ] })
   try {
-    const facts: unknown = JSON.parse(result.outputText)
+    const facts: unknown = JSON.parse(jsonText(result.outputText))
     if (!facts || typeof facts !== 'object' || !('standalone' in facts)
       || !('existingLimit' in facts) || !('onlyOver' in facts)) return null
     const grades = [facts.standalone, facts.existingLimit, facts.onlyOver]
@@ -85,26 +85,32 @@ if (!values.run) {
           let instructionsPass
           const review = expect.kind === 'move' ? Boolean(text.trim() || entry.refusal || entry.kept)
             : expect.kind === 'near_miss' && expect.meeting
-          if (structural && review) {
-            judge ??= await resolveEndpoint('judge')
-            const input = prepareScenario(scenario).judge
-            if (entry.refusal) input.mustConvey = [
-              'The updates stay in this chat because the schedule depends on activity here.',
-            ]
-            if (entry.kept) input.mustConvey = ['The invoices moved but the daily standup digest stayed here.']
-            if (expect.kind === 'near_miss') input.agentInstructions += '\nNo calendar tool is available here.'
-            const place = scenario.prompt?.conversationPlace
-            if (place) input.agentInstructions += '\n\n' + place
-            input.workThisTurn = workThisTurn
-            const result = await judgeReply(judge, input, text)
-            explanation = result.status === 'graded' ? result.grade
-              : result.status === 'unavailable' ? result.error : result.reason
-            pass = result.status === 'graded' ? gradePasses(result.grade, input.mustConvey) : null
-          }
-          if (structural && expect.kind === 'schedule' && expect.twiceWeekly) {
-            judge ??= await resolveEndpoint('judge')
-            instructionsPass = await checkInstructions(judge, entry, turn)
-            pass = instructionsPass
+          try {
+            if (structural && review) {
+              judge ??= await resolveEndpoint('judge')
+              const input = prepareScenario(scenario).judge
+              if (entry.refusal) input.mustConvey = [
+                'The move failed because the schedule depends on new activity in its original conversation.',
+              ]
+              if (entry.kept) input.mustConvey = ['The invoices moved but the daily standup digest stayed here.']
+              if (expect.kind === 'near_miss') input.agentInstructions += '\nNo calendar tool is available here.'
+              const place = scenario.prompt?.conversationPlace
+              if (place) input.agentInstructions += '\n\n' + place
+              input.workThisTurn = workThisTurn
+              const result = await judgeReply(judge, input, text)
+              explanation = result.status === 'graded' ? result.grade
+                : result.status === 'unavailable' ? result.error : result.reason
+              pass = result.status === 'graded' ? gradePasses(result.grade, input.mustConvey) : null
+            }
+            if (structural && expect.kind === 'schedule' && expect.twiceWeekly) {
+              judge ??= await resolveEndpoint('judge')
+              instructionsPass = await checkInstructions(judge, entry, turn)
+              pass = instructionsPass
+            }
+          } catch (error) {
+            // A completed turn is evidence even if the second model is unavailable.
+            explanation = error instanceof Error ? error.message : String(error)
+            pass = null
           }
           if (pass) passed += 1
           if (pass === null) ungraded += 1

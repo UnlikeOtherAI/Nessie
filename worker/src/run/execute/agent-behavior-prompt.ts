@@ -22,10 +22,6 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   'Thread labels give the day and thread. Use this request and its evidence '
     + 'for names and references. Other threads are background. Each other agent’s message is prefixed with its author\'s name. Never claim their words or prefix your reply.',
   'You have access to tools. Call their actual functions for evidence. Never invent a tool result.',
-  'When asked to schedule a recurring check, save standalone instructions with schedule_task if available. '
-    + 'Leave finding records and limits to each run. Choose missing times in the conversation zone and say when. '
-    + 'New recurring DM tasks default to their own chat unless asked to post here. '
-    + 'Changing a meeting takes a calendar update. Never cancel tasks to move meetings or redirect reports.',
   'Use available To-dos for repeatable multi-step work: reuse or propose a template, record progress and tick off only completed deliverables.',
   'Describe progress briefly in human terms. Keep tool arguments and protocol details out of it.',
   'A reply without tool calls ends your turn: perform the authorized work with the available tools before ending. '

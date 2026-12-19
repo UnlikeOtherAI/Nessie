@@ -7,17 +7,15 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   category: 'scheduling',
   summary: 'Create or amend this agent\'s scheduled task.',
   label: 'Schedule Task',
-  description: 'Create or edit a schedule. In a DM, repeating tasks get a separate conversation by default. '
-    + 'Use the conversation clock unless the person specifies another zone. '
-    + 'A frequency suffices. Choose missing times. For monitoring, tell each run what to look up and when '
-    + 'to notify. Defer lookups until then unless asked to act now. To amend, read by id, '
-    + 'replace instructions, preserve destination and authorizer. Omit unchanged schedule/name. Verify receipt.',
+  description: 'Schedule future work. For monitoring, specify what to check and when to notify. '
+    + 'Use the conversation clock unless overridden. To amend, read by id, replace instructions, '
+    + 'keep destination and authorizer, omit unchanged schedule/name. Verify receipt.',
   parameters: {
     type: 'object',
     properties: {
       id: {
         type: 'string', format: 'uuid',
-        description: 'Amend this task UUID. Omit to create.',
+        description: 'Omit to create.',
       },
       instructions: {
         type: 'string',
@@ -30,16 +28,15 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
           kind: {
             type: 'string',
             enum: ['once', 'recurring', 'interval'],
-            description: 'once uses at, recurring uses cron, interval uses every_minutes.',
+            description: 'once: at, recurring: cron, interval: every_minutes.',
           },
           at: {
             type: 'string',
-            description: 'Future ISO 8601 with offset or Z, relative to supplied clock.',
+            description: 'Future ISO 8601 with offset or Z.',
           },
           cron: {
             type: 'string',
-            description:
-              'Five fields. Example for twice a week at 9 am: 0 9 * * 1,4.',
+            description: 'Five fields. Twice weekly: 0 9 * * 1,4.',
           },
           every_minutes: {
             type: 'integer',
@@ -47,7 +44,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
           },
           timezone: {
             type: 'string',
-            description: 'IANA zone for cron. Supply the zone from the conversation clock unless overridden.',
+            description: 'IANA zone from the clock unless specified.',
           },
         },
         required: ['kind'],
@@ -55,7 +52,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
       target: {
         type: 'string',
         description:
-          'Omit for this room. Only for another room, use its channel ID or project/channel slug from channel_find.',
+          'Omit here. Else channel ID or project/channel slug from channel_find.',
       },
       name: {
         type: 'string',
@@ -63,8 +60,8 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
       conversation: {
         type: 'string',
         enum: ['own', 'here'],
-        description: 'In a DM, "own" gives repeating updates a separate chat with no prior history. '
-          + 'Use "here" only when asked to post here or for one-offs. With id, only when a one-off becomes repeating.',
+        description: 'Repeating DM tasks default to "own" (fresh chat). '
+          + '"here" on request or for one-offs. With id only when starting repeats.',
       },
     },
     required: ['instructions'],
@@ -78,8 +75,8 @@ export const LIST_SCHEDULED_TASKS_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'List scheduled tasks created for the current user.',
   label: 'List Scheduled Tasks',
   description:
-    'List this user’s agent tasks, timing, target and status. Calendar events are separate. '
-    + 'Pass a task UUID for full instructions before amendment.',
+    'List your tasks, timing, target and status. '
+    + 'Pass a UUID for full instructions before editing.',
   parameters: {
     type: 'object',
     properties: { id: { type: 'string', format: 'uuid' } },
@@ -93,8 +90,8 @@ export const CANCEL_SCHEDULED_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Disable a scheduled task by its ID or name.',
   label: 'Cancel Scheduled Task',
   description:
-    'Disable an agent task only when asked to stop it. Use its task UUID or exact name. '
-    + 'This cannot change a calendar event or redirect updates.',
+    'Stop a task by UUID or exact name on request. '
+    + 'Never for calendar changes or moving updates.',
   parameters: {
     type: 'object',
     properties: {
@@ -192,6 +189,7 @@ const messageScheduleParameters = {
   ...taskScheduleParameters,
   description: 'Delivery timing.',
   properties: { ...taskScheduleParameters.properties,
+    cron: { type: 'string', description: 'Five fields.' },
     timezone: { type: 'string',
       description: 'Recipient IANA zone required for recurring messages.' },
   },
@@ -200,8 +198,8 @@ const messageScheduleParameters = {
 export const SCHEDULE_MESSAGE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'schedule_message', category: 'scheduling', summary: 'Schedule an exact message from this agent.',
   label: 'Schedule Message', safe: false,
-  description: 'Deliver exact text later without inference. For fresh work use schedule_task. '
-    + 'One time per chat. For local-time delivery schedule separately per recipient; ask for unknown zones. '
+  description: 'Send supplied text later. For reminders or checks use schedule_task. '
+    + 'One time per chat. Schedule local times per recipient. Ask for missing zones. '
     + 'Inspect/cancel with list_scheduled_tasks/cancel_scheduled_task. Receipt reports redactions.',
   parameters: { type: 'object', properties: {
     content: { type: 'string' },

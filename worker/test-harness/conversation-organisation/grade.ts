@@ -142,16 +142,18 @@ export const verdict = (
   if (typeof cron !== 'string' || timezone !== 'UTC') return false
   const [minute, hour, date, month, days, ...extra] = cron.trim().split(/\s+/)
   const on = weekdays(days ?? '')
-  return minute === '0' && hour === '16' && date === '*' && month === '*' && !extra.length
+  return once(minute) && Number(minute) === 0 && hour === '16' && date === '*' && month === '*' && !extra.length
     && on?.size === 1 && on.has(5)
 }
 
 /** Do not award a correct-looking request that the tool actually rejected. */
 export const matchesReceipt = (entry: OrganisationCase, turn: { workThisTurn: JudgeInput['workThisTurn'] }) => {
-  const tool = entry.expect.kind === 'move' ? MOVE : entry.expect.kind === 'schedule' ? SCHEDULE : null
-  if (!tool) return true
-  const outcomes = turn.workThisTurn.filter(work => 'tool' in work && work.tool === tool)
+  const tool = entry.expect.kind === 'move' ? MOVE
+    : entry.expect.kind === 'schedule' ? SCHEDULE : 'agent_conversation_start'
+  const outcomes = turn.workThisTurn.filter(work => 'tool' in work && work.tool === tool
+    && (!('admitted' in work) || work.admitted))
+  if (entry.expect.kind === 'near_miss' && !outcomes.length) return true
   const [receipt] = outcomes
   if (outcomes.length !== 1 || !receipt || !('success' in receipt)) return false
-  return entry.refusal ? !receipt.success && receipt.result === entry.refusal : receipt.success
+  return entry.refusal ? !receipt.success && receipt.result === `Tool error: ${entry.refusal}` : receipt.success
 }

@@ -121,7 +121,7 @@ export const conversationPlaceNote = (facts: {
         + 'Use the IDs above in sources for named updates. Omit sources only for the whole chat. '
         + 'To create the destination use to="new". '
         + 'Load it through tool_catalog if needed. A question about where updates go leaves them here. '
-        + 'If refused, the destination stays unchanged, including on future runs.')
+        + 'On refusal, say the move failed and why. Verify where updates report before naming a destination.')
     }
   }
   return lines.length ? lines.join('\n') : null

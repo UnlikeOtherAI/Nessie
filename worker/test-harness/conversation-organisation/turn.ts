@@ -15,10 +15,11 @@ import { BUILTIN_TOOL_DEFINITIONS, TOOL_CATALOG_NAME, type ProviderMessage, type
 import { createCatalogDispatch } from '../../src/run/execute/catalog-dispatch.js'
 import { holdStartupTools, offerConversationMove } from '../../src/run/execute/startup-tools.js'
 import type { ToolActorContext } from '../../src/run/execute/tool-authorization.js'
+import { wrapTool } from '../../src/run/tool-util.js'
 import { createRunToolCatalog } from '../../src/run/tool-catalog-adapter.js'
 import { complete, type Endpoint } from '../agent-communication/model.js'
 import { scenarioMessages } from '../agent-communication/scenario-prompt.js'
-import { receipt } from './receipts.js'
+import { createReceipts } from './receipts.js'
 import type { JudgeInput } from '../agent-communication/types.js'
 import { TOOLS, type OrganisationCase } from './cases.js'
 import type { Call } from './grade.js'
@@ -44,7 +45,7 @@ export const evaluationCatalog = (offerMove = false): ToolCatalog => {
 
 export type TurnResult = {
   calls: Call[]
-  workThisTurn: JudgeInput['workThisTurn']
+  workThisTurn: Array<JudgeInput['workThisTurn'][number] & { admitted: boolean }>
   text: string
   rounds: number
   ended: 'answer' | 'round_limit'
@@ -55,8 +56,9 @@ export type TurnResult = {
  * (the evaluation runs as the person, who may use every evaluated tool),
  * recorded and answered; anything else gets the gate's own refusal.
  */
-export const evaluationDispatch = (catalog: ToolCatalog, entry: OrganisationCase, calls: Call[]) =>
-  createCatalogDispatch({
+export const evaluationDispatch = (catalog: ToolCatalog, entry: OrganisationCase, calls: Call[]) => {
+  const receipt = createReceipts(entry)
+  return createCatalogDispatch({
     authorize: async () => ({ decision: 'allow' as const, toolActorContext: {} as ToolActorContext }),
     catalog,
     canonical: (name, args) => ({ name, args }),
@@ -68,16 +70,17 @@ export const evaluationDispatch = (catalog: ToolCatalog, entry: OrganisationCase
         const { output, success } = catalog.execute(args)
         return { inputSummary: name, output, success }
       }
-      return { inputSummary: name, ...receipt(entry, call) }
+      return wrapTool(name, async () => ({ outputPreview: receipt(call) }))
     },
     normalizeToolName: (name) => name,
   })
+}
 
 export const runTurn = async (agent: Endpoint, entry: OrganisationCase): Promise<TurnResult> => {
   const catalog = evaluationCatalog(entry.scenario.offerMove)
   const messages: ProviderMessage[] = scenarioMessages(entry.scenario)
   const calls: Call[] = []
-  const workThisTurn: JudgeInput['workThisTurn'] = []
+  const workThisTurn: TurnResult['workThisTurn'] = []
   const dispatch = evaluationDispatch(catalog, entry, calls)
   let text = ''
   for (let round = 1; round <= MAX_ROUNDS; round += 1) {
@@ -91,9 +94,10 @@ export const runTurn = async (agent: Endpoint, entry: OrganisationCase): Promise
     })))
     for (const { toolCall, plan } of batch) {
       if (plan.kind !== 'execute') throw new Error('Unexpected approval in the isolated evaluation')
+      const count = calls.length
       const result = await plan.execute()
       workThisTurn.push({ tool: toolCall.toolName, arguments: toolCall.arguments,
-        result: result.output, success: result.success })
+        result: result.output, success: result.success, admitted: calls.length > count })
       messages.push({ role: 'tool', toolCallId: toolCall.toolCallId, content: result.output })
     }
   }

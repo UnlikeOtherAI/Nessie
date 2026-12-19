@@ -127,6 +127,7 @@ export const scenarioMessages = (scenario: Scenario): ProviderMessage[] => {
   const messages = buildModelPrompt(conversationOf(scenario, requestId), context, scenario.request, null, {
     // A saved trigger's instructions arrive as the direct prompt, not as a person's message.
     ...(scenario.unattended ? {} : { trigger: { id: requestId, rootMessageId: null } }),
+    hasScheduleTask: !scenario.unattended && access.has('schedule_task'),
     hasIntegrationGuide: access.has(TOOL_CATALOG_NAME),
     interactive: !scenario.unattended,
     now: new Date(scenario.now),

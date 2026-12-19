@@ -35,7 +35,10 @@ startup tests check that extra tools cannot displace earlier selections.
 The turn can use up to six model calls. The evaluation prepares the full
 batch through production's dispatch gate before executing it. A load takes
 effect on the next batch. Catalogue calls use the real catalogue. Listings
-and receipts use invented rows for the case and the same clock as the prompt.
+and receipts share invented rows for one turn and the same clock as the
+prompt. A later read sees the new destination, an amended task or a
+cancellation. A named selection with a blocked source fails as a unit.
+Moving all updates can leave that source behind.
 A rejected mutation still counts as an attempt once the catalogue admits it.
 An unexpected action, including a saved message or a cancellation, fails the
 turn even when a later call corrects it.
@@ -52,7 +55,9 @@ A separate check reads the instructions for twice-weekly budget checks in
 isolation. They need to identify the project, use its existing budget and
 notify only on overspend. The judge uses the agent endpoint unless you set
 `AGENT_COMMUNICATION_JUDGE_*` separately. An unavailable grade counts as
-ungraded (`pass: null`). Structural failures stay failed.
+ungraded (`pass: null`). The completed turn retains its calls, their
+admission decisions, results and reply even if the judge cannot run.
+Structural failures stay failed.
 
 This evaluation sends requests only. It never runs in CI, needs no database
 and touches no product data. Without `--run` it prints the plan and contacts no
