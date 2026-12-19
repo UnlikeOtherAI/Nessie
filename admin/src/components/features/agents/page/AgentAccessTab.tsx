@@ -16,6 +16,7 @@ import { isDeepCrmNotConfigured } from '../../deep-crm/deep-crm-readiness-copy'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { CheckAccessDialog } from '../../accounts/CheckAccessDialog'
 import { AgentBrowserPanel } from '../../browser-cloud/AgentBrowserPanel'
+import { AgentSkillsSection } from '../../skills/AgentSkillsSection'
 import { AgentAvailableTools } from '../AgentAvailableTools'
 import { AgentEmailSection } from '../AgentEmailSection'
 import { ToolPicker } from '../designer/ToolPicker'
@@ -144,6 +145,8 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
         <AgentAvailableTools agent={agent} editable={!builtIn} />
       </Section>
       <CheckAccessDialog agentId={agent.id} onClose={() => setCheckOpen(false)} open={checkOpen} />
+
+      <AgentSkillsSection agentId={agent.id} builtIn={builtIn} canEdit={canEdit} />
 
       {builtIn ? null : (
         <Section title={t('access.cloudBrowser')}>

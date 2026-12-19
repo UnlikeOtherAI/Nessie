@@ -824,6 +824,10 @@
       "team": {
         "label": "People & team",
         "description": "Searching the team directory and changing preferences."
+      },
+      "skills": {
+        "label": "Skills & learning",
+        "description": "Load agent skills, read skill references, and remember or verify team corrections."
       }
     }
   },

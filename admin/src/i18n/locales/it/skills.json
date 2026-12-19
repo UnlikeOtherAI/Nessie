@@ -1,0 +1,78 @@
+{
+  "eyebrow": "Amministrazione",
+  "title": "Competenze",
+  "loading": "Caricamento competenze…",
+  "kind": {
+    "curated": "Fornita da Nessie",
+    "custom": "Personalizzata"
+  },
+  "tabs": {
+    "ariaLabel": "Filtra competenze",
+    "all": "Tutte",
+    "curated": "Curate",
+    "custom": "Personalizzate"
+  },
+  "actions": {
+    "newSkill": "Nuova competenza",
+    "import": "Importa SKILL.md",
+    "create": "Crea",
+    "saving": "Salvataggio…",
+    "importing": "Importazione…",
+    "importSubmit": "Importa",
+    "cancel": "Annulla",
+    "edit": "Modifica",
+    "save": "Salva modifiche",
+    "export": "Esporta SKILL.md",
+    "archive": "Archivia"
+  },
+  "fields": {
+    "name": "Nome",
+    "description": "Descrizione",
+    "instructions": "Istruzioni"
+  },
+  "create": {
+    "title": "Crea una competenza personalizzata",
+    "namePlaceholder": "Checklist di rilascio",
+    "descriptionPlaceholder": "Breve descrizione per scegliere questa competenza.",
+    "instructionsPlaceholder": "# Passaggi\n\nScrivi i passaggi per l'agente."
+  },
+  "import": {
+    "title": "Importa SKILL.md",
+    "hint": "Incolla un file SKILL.md con frontmatter YAML. Script e URL esterni non sono ammessi.",
+    "placeholder": "---\nname: La mia competenza\ndescription: Quando usarla.\n---\n\n# Passaggi",
+    "droppedTools": "Strumenti non disponibili ignorati: {{tools}}.",
+    "skippedFiles": "File o script ignorati: {{files}}."
+  },
+  "list": {
+    "title": "Directory",
+    "description": "Modalità di lavoro caricate dagli agenti solo quando servono.",
+    "empty": "Nessuna competenza corrisponde al filtro.",
+    "referencesCount": "{{count}} rif.",
+    "agentsCount": "Attiva su {{count}} agenti"
+  },
+  "detail": {
+    "loadingTitle": "Competenza",
+    "about": "Informazioni",
+    "revision": "Revisione {{revision}}",
+    "curatedNote": "Fornita da Nessie (sola lettura). Esporta e importa per creare una copia modificabile.",
+    "references": "File di riferimento opzionali",
+    "tools": "Strumenti suggeriti",
+    "agentsFollowing": "Agenti con questa competenza",
+    "noAgents": "Nessun agente ha ancora attivato questa competenza.",
+    "exportPreview": "SKILL.md esportato"
+  },
+  "access": {
+    "title": "Competenze",
+    "openDirectory": "Apri directory competenze",
+    "editDescription": "Attiva o disattiva le competenze per questo agente.",
+    "readDescription": "Competenze attive per questo agente.",
+    "pickerLabel": "Lascia che Jev scelga una competenza a ogni turno",
+    "pickerHint": "Carica automaticamente al massimo una competenza se sicuro; altrimenti l'agente la carica su richiesta."
+  },
+  "errors": {
+    "loadFailed": "Impossibile caricare le competenze.",
+    "saveFailed": "Impossibile salvare la competenza.",
+    "importFailed": "Impossibile importare SKILL.md.",
+    "updateFailed": "Impossibile aggiornare la competenza dell'agente."
+  }
+}

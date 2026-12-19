@@ -2,6 +2,7 @@ import type { ProviderMessage } from '@nessie/runtime'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import type { LoadedRunCheckpoint } from './checkpoint.js'
+import type { LoadedAgentSkill } from './skill-runtime.js'
 import type { RetrievedMemory } from './types.js'
 
 export type RunExecutionSetup = {
@@ -26,6 +27,8 @@ export type RunExecutionSetup = {
   memories: RetrievedMemory[]
   resolvedToolIds: Set<string>
   selectedOperationIds: Set<string> | null
+  enabledSkills: LoadedAgentSkill[]
+  skillPickerEnabled: boolean
   toolPolicy: Record<string, boolean> | null
 }
 

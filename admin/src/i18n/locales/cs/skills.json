@@ -1,0 +1,78 @@
+{
+  "eyebrow": "Administrace",
+  "title": "Dovednosti",
+  "loading": "Načítání dovedností…",
+  "kind": {
+    "curated": "Od Nessie",
+    "custom": "Vlastní"
+  },
+  "tabs": {
+    "ariaLabel": "Filtrovat dovednosti",
+    "all": "Vše",
+    "curated": "Kurátorované",
+    "custom": "Vlastní"
+  },
+  "actions": {
+    "newSkill": "Nová dovednost",
+    "import": "Importovat SKILL.md",
+    "create": "Vytvořit dovednost",
+    "saving": "Ukládání…",
+    "importing": "Importování…",
+    "importSubmit": "Importovat",
+    "cancel": "Zrušit",
+    "edit": "Upravit",
+    "save": "Uložit změny",
+    "export": "Exportovat SKILL.md",
+    "archive": "Archivovat"
+  },
+  "fields": {
+    "name": "Název",
+    "description": "Popis",
+    "instructions": "Instrukce"
+  },
+  "create": {
+    "title": "Vytvořit vlastní dovednost",
+    "namePlaceholder": "Kontrolní seznam vydání",
+    "descriptionPlaceholder": "Krátký popis, podle kterého agent vybere tuto dovednost.",
+    "instructionsPlaceholder": "# Kontrolní seznam\n\nNapište stručné kroky pro agenta."
+  },
+  "import": {
+    "title": "Importovat SKILL.md",
+    "hint": "Vložte soubor SKILL.md s YAML hlavičkou (name a description). Skripty a externí URL jsou zamítnuty.",
+    "placeholder": "---\nname: Moje dovednost\ndescription: Kdy tuto dovednost použít.\n---\n\n# Kroky",
+    "droppedTools": "Přeskočené nedostupné nástroje: {{tools}}.",
+    "skippedFiles": "Přeskočené soubory nebo skripty: {{files}}."
+  },
+  "list": {
+    "title": "Adresář",
+    "description": "Pojmenované postupy, které agenti načítají jen tehdy, když jsou potřeba.",
+    "empty": "Žádné dovednosti neodpovídají filtru.",
+    "referencesCount": "{{count}} příl.",
+    "agentsCount": "Zapnuto pro {{count}} agentů"
+  },
+  "detail": {
+    "loadingTitle": "Dovednost",
+    "about": "Přehled",
+    "revision": "Revize {{revision}}",
+    "curatedNote": "Poskytováno Nessie (jen pro čtení). Exportujte a naimportujte pro vlastní upravitelnou kopii.",
+    "references": "Volitelné referenční soubory",
+    "tools": "Doporučené nástroje",
+    "agentsFollowing": "Agenti s touto dovedností",
+    "noAgents": "Žádný agent tuto dovednost zatím nemá zapnutou.",
+    "exportPreview": "Exportovaný SKILL.md"
+  },
+  "access": {
+    "title": "Dovednosti",
+    "openDirectory": "Otevřít adresář dovedností",
+    "editDescription": "Zapněte nebo vypněte dovednosti pro tohoto agenta. Popisy nezatěžují základní prompt.",
+    "readDescription": "Dovednosti zapnuté pro tohoto agenta. Měnit je může jen jeho správce.",
+    "pickerLabel": "Nechat Jev vybrat dovednost pro každý tah",
+    "pickerHint": "Automaticky načte nejvýše jednu odpovídající dovednost, pokud je si jistý; jinak si ji agent načte sám."
+  },
+  "errors": {
+    "loadFailed": "Nepodařilo se načíst dovednosti.",
+    "saveFailed": "Nepodařilo se uložit dovednost.",
+    "importFailed": "Nepodařilo se importovat SKILL.md.",
+    "updateFailed": "Nepodařilo se aktualizovat dovednost agenta."
+  }
+}

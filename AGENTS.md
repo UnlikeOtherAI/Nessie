@@ -341,6 +341,13 @@ when one changes, the same turn updates it, not this section.
   live requester's own turn in a project channel it is in.
   Read [`docs/standards/personal-assistant-tools.md`](docs/standards/personal-assistant-tools.md)
   before writing code here.
+- **Skills directory, on-demand loading, and session-start corrections.** Skill
+  descriptions stay out of the cached prompt anchor (loaded via `tool_catalog`,
+  `skill_load`, or the optional Jev picker), artifacts seal closed without
+  external URLs, and developer corrections persist in project/org memory and
+  inject at session start (including `ticket.work` and `coding_session_start`).
+  Read [`docs/standards/skills.md`](docs/standards/skills.md) before writing
+  code here.
 - **Designed specialist teams and temporary workers.** Ordinary agents form
   reusable teams; the Designer and Sub-agents tab share the graph, authority
   and durable return contract. Read [specialist teams](docs/standards/specialist-teams.md)

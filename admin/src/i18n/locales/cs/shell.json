@@ -56,7 +56,8 @@
       "backClients": "Zpět na klienty",
       "backInbox": "Zpět do doručených",
       "backContacts": "Zpět na kontakty",
-      "backCustomers": "Zpět na zákazníky"
+      "backCustomers": "Zpět na zákazníky",
+      "backSkills": "Zpět na Dovednosti"
     },
     "projectsRail": "Projekty",
     "helpAndFeedback": "Nápověda a zpětná vazba"
@@ -173,7 +174,8 @@
         "announcements": "Oznámení",
         "systemHealth": "Stav systému",
         "mobilePush": "Nastavení mobilních oznámení",
-        "sessionDebug": "Ladění relace"
+        "sessionDebug": "Ladění relace",
+        "skills": "Dovednosti"
       }
     }
   },

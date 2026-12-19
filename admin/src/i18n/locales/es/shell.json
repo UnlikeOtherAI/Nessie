@@ -56,7 +56,8 @@
       "backClients": "Volver a clientes",
       "backInbox": "Volver a la bandeja de entrada",
       "backContacts": "Volver a contactos",
-      "backCustomers": "Volver a los clientes"
+      "backCustomers": "Volver a los clientes",
+      "backSkills": "Volver a Habilidades"
     },
     "projectsRail": "Proy.",
     "helpAndFeedback": "Ayuda y comentarios"
@@ -173,7 +174,8 @@
         "announcements": "Anuncios",
         "systemHealth": "Estado del sistema",
         "mobilePush": "Configuración de notificaciones móviles",
-        "sessionDebug": "Depuración de sesión"
+        "sessionDebug": "Depuración de sesión",
+        "skills": "Habilidades"
       }
     }
   },

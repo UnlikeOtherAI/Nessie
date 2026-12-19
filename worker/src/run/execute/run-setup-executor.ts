@@ -4,6 +4,7 @@ import {
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { buildExecutorToolset, type ExecutorToolset } from '../executor-toolset.js'
+import { enrichCodingSessionStartTask } from './session-corrections.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 type HostOutput = Parameters<typeof buildExecutorToolset>[1]['hostOutput']
@@ -69,6 +70,18 @@ export const prepareRunExecutorToolset = async (
     agentId: context.agent.id,
     agentToolPolicy: input.toolPolicy,
     encryptionSecret: deps.executorCommandEncryptionSecret,
+    enrichStartTask: (task) => enrichCodingSessionStartTask(
+      deps.searchConfig?.pool,
+      {
+        agentId: context.agent.id,
+        channelId: context.channel.id,
+        organizationId: context.channel.organizationId,
+        projectId: context.channel.projectId ?? null,
+        requesterUserId: payload.actorContext.actionContext.effectiveUserId ?? null,
+        sessionId: context.run.threadId,
+      },
+      task,
+    ),
     hostOutput: input.hostOutput,
     organizationId: context.channel.organizationId,
     runId: context.run.id,

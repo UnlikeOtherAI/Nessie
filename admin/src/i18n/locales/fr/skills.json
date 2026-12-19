@@ -1,0 +1,78 @@
+{
+  "eyebrow": "Administration",
+  "title": "Compétences",
+  "loading": "Chargement des compétences…",
+  "kind": {
+    "curated": "Fournie par Nessie",
+    "custom": "Personnalisée"
+  },
+  "tabs": {
+    "ariaLabel": "Filtrer les compétences",
+    "all": "Toutes",
+    "curated": "Intégrées",
+    "custom": "Personnalisées"
+  },
+  "actions": {
+    "newSkill": "Nouvelle compétence",
+    "import": "Importer SKILL.md",
+    "create": "Créer",
+    "saving": "Enregistrement…",
+    "importing": "Importation…",
+    "importSubmit": "Importer",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "save": "Enregistrer",
+    "export": "Exporter SKILL.md",
+    "archive": "Archiver"
+  },
+  "fields": {
+    "name": "Nom",
+    "description": "Description",
+    "instructions": "Instructions"
+  },
+  "create": {
+    "title": "Créer une compétence personnalisée",
+    "namePlaceholder": "Liste de publication",
+    "descriptionPlaceholder": "Brève description lue pour choisir cette compétence.",
+    "instructionsPlaceholder": "# Étapes\n\nDécrivez les étapes pour l'agent."
+  },
+  "import": {
+    "title": "Importer SKILL.md",
+    "hint": "Collez un fichier SKILL.md avec en-tête YAML. Les scripts et URL externes sont refusés.",
+    "placeholder": "---\nname: Ma compétence\ndescription: Quand l'utiliser.\n---\n\n# Étapes",
+    "droppedTools": "Outils indisponibles ignorés : {{tools}}.",
+    "skippedFiles": "Fichiers ou scripts ignorés : {{files}}."
+  },
+  "list": {
+    "title": "Répertoire",
+    "description": "Méthodes de travail chargées uniquement lorsque le contexte le demande.",
+    "empty": "Aucune compétence ne correspond à ce filtre.",
+    "referencesCount": "{{count}} réf.",
+    "agentsCount": "Active pour {{count}} agents"
+  },
+  "detail": {
+    "loadingTitle": "Compétence",
+    "about": "À propos",
+    "revision": "Révision {{revision}}",
+    "curatedNote": "Fournie par Nessie (lecture seule). Exportez et importez pour obtenir une copie modifiable.",
+    "references": "Fichiers de référence optionnels",
+    "tools": "Outils suggérés",
+    "agentsFollowing": "Agents utilisant cette compétence",
+    "noAgents": "Aucun agent n'utilise encore cette compétence.",
+    "exportPreview": "SKILL.md exporté"
+  },
+  "access": {
+    "title": "Compétences",
+    "openDirectory": "Ouvrir le répertoire des compétences",
+    "editDescription": "Activez ou désactivez les compétences pour cet agent.",
+    "readDescription": "Compétences activées pour cet agent.",
+    "pickerLabel": "Laisser Jev choisir une compétence à chaque tour",
+    "pickerHint": "Charge automatiquement au plus une compétence si la confiance est suffisante ; sinon l'agent la charge à la demande."
+  },
+  "errors": {
+    "loadFailed": "Impossible de charger les compétences.",
+    "saveFailed": "Impossible d'enregistrer la compétence.",
+    "importFailed": "Impossible d'importer SKILL.md.",
+    "updateFailed": "Impossible de mettre à jour la compétence de l'agent."
+  }
+}

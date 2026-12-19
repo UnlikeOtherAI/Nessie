@@ -1,0 +1,78 @@
+{
+  "eyebrow": "Administración",
+  "title": "Habilidades",
+  "loading": "Cargando habilidades…",
+  "kind": {
+    "curated": "De Nessie",
+    "custom": "Personalizada"
+  },
+  "tabs": {
+    "ariaLabel": "Filtrar habilidades",
+    "all": "Todas",
+    "curated": "Curadas",
+    "custom": "Personalizadas"
+  },
+  "actions": {
+    "newSkill": "Nueva habilidad",
+    "import": "Importar SKILL.md",
+    "create": "Crear habilidad",
+    "saving": "Guardando…",
+    "importing": "Importando…",
+    "importSubmit": "Importar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "save": "Guardar cambios",
+    "export": "Exportar SKILL.md",
+    "archive": "Archivar"
+  },
+  "fields": {
+    "name": "Nombre",
+    "description": "Descripción",
+    "instructions": "Instrucciones"
+  },
+  "create": {
+    "title": "Crear una habilidad personalizada",
+    "namePlaceholder": "Lista de lanzamiento",
+    "descriptionPlaceholder": "Descripción breve para seleccionar esta habilidad.",
+    "instructionsPlaceholder": "# Pasos\n\nDescribe los pasos para el agente."
+  },
+  "import": {
+    "title": "Importar SKILL.md",
+    "hint": "Pega un archivo SKILL.md con cabecera YAML. Los scripts y URLs externas se rechazan.",
+    "placeholder": "---\nname: Mi habilidad\ndescription: Cuándo usarla.\n---\n\n# Pasos",
+    "droppedTools": "Herramientas omitidas: {{tools}}.",
+    "skippedFiles": "Archivos o scripts omitidos: {{files}}."
+  },
+  "list": {
+    "title": "Directorio",
+    "description": "Formas de trabajar que los agentes cargan solo cuando son relevantes.",
+    "empty": "No hay habilidades para este filtro.",
+    "referencesCount": "{{count}} ref.",
+    "agentsCount": "Activa en {{count}} agentes"
+  },
+  "detail": {
+    "loadingTitle": "Habilidad",
+    "about": "Acerca de",
+    "revision": "Revisión {{revision}}",
+    "curatedNote": "Proporcionada por Nessie (solo lectura). Exporta e importa para crear una copia editable.",
+    "references": "Archivos de referencia opcionales",
+    "tools": "Herramientas sugeridas",
+    "agentsFollowing": "Agentes usando esta habilidad",
+    "noAgents": "Ningún agente tiene esta habilidad activa.",
+    "exportPreview": "SKILL.md exportado"
+  },
+  "access": {
+    "title": "Habilidades",
+    "openDirectory": "Abrir directorio de habilidades",
+    "editDescription": "Activa o desactiva habilidades para este agente.",
+    "readDescription": "Habilidades activas para este agente.",
+    "pickerLabel": "Dejar que Jev elija una habilidad en cada turno",
+    "pickerHint": "Carga automáticamente como máximo una habilidad cuando tiene confianza; si no, el agente la carga bajo demanda."
+  },
+  "errors": {
+    "loadFailed": "No se pudieron cargar las habilidades.",
+    "saveFailed": "No se pudo guardar la habilidad.",
+    "importFailed": "No se pudo importar SKILL.md.",
+    "updateFailed": "No se pudo actualizar la habilidad del agente."
+  }
+}

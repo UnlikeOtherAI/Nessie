@@ -76,6 +76,7 @@ import { handleRunFailurePath } from './run-failure-path.js'
 import { handleRunLoopOutcome } from './run-outcome.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import { loadGlobalAgentCatalogueBlock } from './global-agent-catalogue.js'
+import { buildSkillCatalogGuide, pickSkillForTurn } from './skill-runtime.js'
 import { assertGlobalAgentRunPlacement } from './global-agent-placement.js'
 import { assertPrivateAgentRunPlacement } from './private-agent-placement.js'
 import { resolveRunKickoffPrompt } from './run-kickoff-prompt.js'
@@ -537,6 +538,25 @@ const runJobUnderFence = async (
       utilityModel,
     })
 
+    const pickedSkill = handoffLocator === null
+      ? await pickSkillForTurn({
+        decide: inference.decide,
+        prompt,
+        skillPickerEnabled: setup.skillPickerEnabled,
+        skills: setup.enabledSkills,
+      })
+      : null
+    const runMessages = pickedSkill
+      ? [
+        ...initialMessages.slice(0, -1),
+        coverProviderInputComponent(
+          { content: pickedSkill.renderedBlock, role: 'system' as const },
+          'prompt_system',
+        ),
+        initialMessages[initialMessages.length - 1]!,
+      ]
+      : initialMessages
+
     const budgetBlockedProbe = createBudgetBlockedProbe(deps, context, payload, {
       subscriptionPinned: subscriptionBinding !== null,
     })
@@ -581,9 +601,14 @@ const runJobUnderFence = async (
       ...runArmToolIds(setup),
       inference,
       isHandoffTurn: handoffLocator !== null,
-      initialMessages,
-      catalogGuides: catalogueBlock ? [catalogueBlock.guide] : [],
+      initialMessages: runMessages,
+      catalogGuides: [
+        ...(catalogueBlock ? [catalogueBlock.guide] : []),
+        ...buildSkillCatalogGuide(setup.enabledSkills),
+      ],
       catalogGuideSourceUserId: catalogueBlock?.sourceUserId ?? null,
+      enabledSkills: setup.enabledSkills,
+      ...(pickedSkill ? { pickedSkill } : {}),
       executorToolset: setup.executorToolset,
       invocationSink: invocations,
       deepWaterHandoffGuard,

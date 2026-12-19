@@ -25,6 +25,8 @@ import {
   AppsPage,
   AuditEntryPage,
   AutomationsPage,
+  SkillDetailPage,
+  SkillsPage,
   BillingPage,
   BoardSettingsPage,
   ChannelConversationComposePage,
@@ -341,6 +343,8 @@ export const router = createBrowserRouter([
         element: lazyElement(ExecutorSessionPage, 'detail'),
       },
       { path: '/admin/automations', element: lazyElement(AutomationsPage, 'list') },
+      { path: '/admin/skills', element: lazyElement(SkillsPage, 'list') },
+      { path: '/admin/skills/:skillId', element: lazyElement(SkillDetailPage, 'detail') },
       {
         path: '/admin/automations/triggers/:triggerId',
         element: lazyElement(TriggerDetailPage, 'detail'),

@@ -113,6 +113,8 @@ export const buildExecutorToolset = async (
     runId: string
     /** Internal partition of a live chat run's machine bindings. */
     executorId?: string
+    /** Optional hook to append remembered corrections when starting a coding session. */
+    enrichStartTask?: (task: string) => Promise<string>
     /**
      * A `ticket.work` run the standing binder bound: its coding tools are the
      * ticket's own (`ticket-work-coding-sessions.ts`).
@@ -342,6 +344,7 @@ export const buildExecutorToolset = async (
         sessionProfile: null,
       }, toolName, args, providerToolCallId, options),
       endRecord: endRecord('A status read of the coding session.'),
+      ...(input.enrichStartTask ? { enrichStartTask: input.enrichStartTask } : {}),
       facts: codingOffer.facts,
       ...(ticketWork
         ? {

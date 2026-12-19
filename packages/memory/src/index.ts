@@ -89,4 +89,17 @@ export {
   type ExperienceStats,
   forgetMessageThoughts,
 } from './lifecycle.js'
+export {
+  DEFAULT_SESSION_CORRECTIONS_LIMIT,
+  DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+  formatCorrectionsBlock,
+  listActiveCorrections,
+  recordCorrection,
+  recordCorrectionVerification,
+  type CorrectionRecord,
+  type CorrectionStatus,
+  type ListActiveCorrectionsInput,
+  type RecordCorrectionInput,
+  type RecordCorrectionVerificationInput,
+} from './corrections.js'
 export { withTransaction } from './transaction.js'

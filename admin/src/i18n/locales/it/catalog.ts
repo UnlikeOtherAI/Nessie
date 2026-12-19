@@ -36,6 +36,7 @@ import settingsConnections from './settingsConnections.json'
 import commsCrm from './commsCrm.json'
 import commsSavedReplies from './commsSavedReplies.json'
 import modelTiers from './modelTiers.json'
+import skills from './skills.json'
 import executors from './executors.json'
 import statusSentences from './statusSentences.json'
 
@@ -78,6 +79,7 @@ export default {
   commsCrm,
   commsSavedReplies,
   modelTiers,
+  skills,
   executors,
   statusSentences,
 } satisfies Record<TranslationNamespace, unknown>

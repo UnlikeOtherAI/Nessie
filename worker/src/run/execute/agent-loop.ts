@@ -13,6 +13,11 @@ import type { LoopResumeState } from '../loop-resume.js'
 import type { CrashCheckpointWriter } from './crash-checkpoint.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, restoreRunCatalog } from '../tool-catalog-adapter.js'
+import {
+  createRunSkillRuntimeState,
+  type LoadedAgentSkill,
+  type PickedSkillResult,
+} from './skill-runtime.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
 import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
 import { createInlineWorkerExecutor, inlineWorkerTimeoutMs } from './inline-workers.js'
@@ -82,6 +87,8 @@ export const runExecutionAgentLoop = async (
     initialMessages: ProviderMessage[]
     catalogGuides?: readonly CatalogGuide[]
     catalogGuideSourceUserId?: string | null
+    enabledSkills?: readonly LoadedAgentSkill[]
+    pickedSkill?: PickedSkillResult
     inference: RunInference
     /** DeepWater turns retain their own recovery matrix and never suspend. */
     isHandoffTurn: boolean
@@ -121,6 +128,16 @@ export const runExecutionAgentLoop = async (
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
+  if (input.pickedSkill && input.pickedSkill.skill.toolIds.length > 0) {
+    const preloadIds = input.pickedSkill.skill.toolIds.filter((id) => !id.startsWith('group:'))
+    for (const operationId of preloadIds) {
+      catalog.execute({ action: 'load', operationIds: [operationId] })
+    }
+  }
+  const skillRuntime = createRunSkillRuntimeState(
+    input.enabledSkills ?? [],
+    input.pickedSkill?.skill.id,
+  )
   const describeTool = createToolProgressDescriber({ catalog, mcpEntries: input.mcpToolset.entries })
   const mcpExposedNames = new Set(input.mcpToolset.entries.map((entry) => entry.exposedName))
   const mcpView = { handledNames: mcpExposedNames, dispatch: input.mcpToolset.dispatch }
@@ -142,6 +159,8 @@ export const runExecutionAgentLoop = async (
     context,
     deps,
     payload,
+    skillRuntime,
+    toolCatalog: catalog,
   })
   // A coding-session wait watches for the worker's drain between its reads,
   // keeps its one line in the thought process current instead of adding a

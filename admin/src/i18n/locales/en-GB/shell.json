@@ -56,7 +56,8 @@
       "backClients": "Back to Clients",
       "backInbox": "Back to Inbox",
       "backContacts": "Back to Contacts",
-      "backCustomers": "Back to Customers"
+      "backCustomers": "Back to Customers",
+      "backSkills": "Back to Skills"
     },
     "projectsRail": "Projects",
     "helpAndFeedback": "Help and feedback"
@@ -173,7 +174,8 @@
         "announcements": "Announcements",
         "systemHealth": "System health",
         "mobilePush": "Mobile push setup",
-        "sessionDebug": "Session debug"
+        "sessionDebug": "Session debug",
+        "skills": "Skills"
       }
     }
   },

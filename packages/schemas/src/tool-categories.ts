@@ -281,6 +281,17 @@ export const TOOL_CATEGORIES = [
     id: 'team',
     label: 'People & team',
   },
+  {
+    description: 'Loading enabled skills, reading their reference files, and managing skill selection.',
+    discoveryBrief: 'Inspect and load skills switched on for this agent, read optional skill reference files, and record or verify learned corrections.',
+    operatingGuide: [
+      'Open the skills capability guide to see which skills are switched on for this agent before calling skill_load.',
+      'Load a skill only when the current work matches its description; read optional reference files only when needed.',
+      'Use correction tools to record durable team corrections and track whether later sessions kept or repeated them.',
+    ],
+    id: 'skills',
+    label: 'Skills & learning',
+  },
 ] as const
 
 export type ToolCategory = (typeof TOOL_CATEGORIES)[number]

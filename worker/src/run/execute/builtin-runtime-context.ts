@@ -1,6 +1,8 @@
 import { parseOrganizationId, type RunExecuteJobPayload } from '@nessie/schemas'
+import type { ToolCatalog } from '@nessie/runtime'
 import { executeBuiltinTool } from '../tools.js'
 import { summarizeToolInput } from '../tool-util.js'
+import type { RunSkillRuntimeState } from './skill-runtime.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './tool-authorization.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -19,6 +21,8 @@ type BuiltinRuntimeContextInput = {
   payload: RunExecuteJobPayload
   context: RunContext
   resolvedBuiltinToolIds: ReadonlySet<string>
+  skillRuntime?: RunSkillRuntimeState
+  toolCatalog?: ToolCatalog
 }
 
 /**
@@ -32,6 +36,8 @@ export const createBuiltinToolExecutor = ({
   payload,
   context,
   resolvedBuiltinToolIds,
+  skillRuntime,
+  toolCatalog,
 }: BuiltinRuntimeContextInput) => {
   const buildContext = (
     toolActorContext: ToolActorContext,
@@ -94,6 +100,8 @@ export const createBuiltinToolExecutor = ({
       threadId: context.run.threadId,
     },
     runContext: context,
+    ...(skillRuntime ? { skillRuntime } : {}),
+    ...(toolCatalog ? { toolCatalog } : {}),
     toolCallId,
   })
 

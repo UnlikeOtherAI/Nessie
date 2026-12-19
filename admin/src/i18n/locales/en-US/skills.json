@@ -1,0 +1,78 @@
+{
+  "eyebrow": "Admin",
+  "title": "Skills",
+  "loading": "Loading skills…",
+  "kind": {
+    "curated": "Provided by Nessie",
+    "custom": "Custom"
+  },
+  "tabs": {
+    "ariaLabel": "Filter skills",
+    "all": "All",
+    "curated": "Curated",
+    "custom": "Custom"
+  },
+  "actions": {
+    "newSkill": "New skill",
+    "import": "Import SKILL.md",
+    "create": "Create skill",
+    "saving": "Saving…",
+    "importing": "Importing…",
+    "importSubmit": "Import skill",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "save": "Save changes",
+    "export": "Export SKILL.md",
+    "archive": "Archive"
+  },
+  "fields": {
+    "name": "Name",
+    "description": "Description",
+    "instructions": "Instructions"
+  },
+  "create": {
+    "title": "Create a custom skill",
+    "namePlaceholder": "Release checklist",
+    "descriptionPlaceholder": "Short description the agent and picker read to choose this skill.",
+    "instructionsPlaceholder": "# Release checklist\n\nWrite concise steps the agent follows when this skill loads."
+  },
+  "import": {
+    "title": "Import SKILL.md",
+    "hint": "Paste a SKILL.md file with YAML frontmatter (name and description). Scripts and undeclared external URLs are rejected.",
+    "placeholder": "---\nname: My Skill\ndescription: When to use this skill.\n---\n\n# Steps",
+    "droppedTools": "Skipped unavailable tools: {{tools}}.",
+    "skippedFiles": "Skipped non-text or script files: {{files}}."
+  },
+  "list": {
+    "title": "Directory",
+    "description": "Named ways of working that agents load only when relevant, keeping prompts lean.",
+    "empty": "No skills match this filter.",
+    "referencesCount": "{{count}} ref",
+    "agentsCount": "On for {{count}} agents"
+  },
+  "detail": {
+    "loadingTitle": "Skill",
+    "about": "About",
+    "revision": "Revision {{revision}}",
+    "curatedNote": "Provided by Nessie (read-only). Export and import to create an editable custom copy.",
+    "references": "Optional reference files",
+    "tools": "Suggested tools",
+    "agentsFollowing": "Agents following this skill",
+    "noAgents": "No agents have this skill switched on yet.",
+    "exportPreview": "Exported SKILL.md"
+  },
+  "access": {
+    "title": "Skills",
+    "openDirectory": "Open Skills directory",
+    "editDescription": "Switch skills on or off for this agent. Descriptions stay out of the prompt anchor until needed.",
+    "readDescription": "Skills switched on for this agent. Only someone who manages it can change them.",
+    "pickerLabel": "Let Jev choose a skill for each turn",
+    "pickerHint": "Automatically loads at most one matching skill before the turn when confident; otherwise the agent loads skills on demand."
+  },
+  "errors": {
+    "loadFailed": "Could not load skills.",
+    "saveFailed": "Could not save skill.",
+    "importFailed": "Could not import SKILL.md.",
+    "updateFailed": "Could not update agent skill."
+  }
+}

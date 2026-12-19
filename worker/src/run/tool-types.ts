@@ -6,6 +6,7 @@ import type { CaptureConfig } from '@nessie/memory'
 import type { ConsumedSourceSink } from './execute/disclosure-basis.js'
 import type { DocumentStreamRecorder } from './execute/document-stream.js'
 import type { RunContext } from './execute/types.js'
+import type { RunSkillRuntimeState } from './execute/skill-runtime.js'
 import type { ToolImageRef } from './tool-images.js'
 import type {
   ConnectorUsage,
@@ -13,6 +14,7 @@ import type {
   LedgerIdentityService,
   ModelClient,
   PgRealtimeTransport,
+  ToolCatalog,
 } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { WatchReport } from './tool-loop-detection.js'
@@ -182,5 +184,9 @@ export type BuiltinToolRuntimeContext = {
   }
   /** The complete run context used by the one disclosure-stamped message write. */
   runContext?: RunContext
+  /** Per-run skill registry state (enabled skills + load cap + once-per-run picker toggle). */
+  skillRuntime?: RunSkillRuntimeState
+  /** Active run tool catalog so skill_load can preload requested operation schemas. */
+  toolCatalog?: ToolCatalog
   toolCallId: string | null
 }

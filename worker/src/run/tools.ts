@@ -86,6 +86,7 @@ import { runAgentSpecialistDelegateTool, runAgentSpecialistStatusTool } from './
 import { dispatchOutcomeJobTool } from './outcome-jobs/dispatch.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
+import { dispatchSkillOrCorrectionTool, isSkillOrCorrectionTool } from './pa-tools/skills.js'
 import { dispatchMessageReadTool } from './message-read-dispatch.js'
 import { dispatchSheetTool } from './sheet-tool-dispatch.js'
 import { TICKET_ACTIVITY_TOOL_RUNNERS } from './pa-tools/tickets.js'
@@ -464,6 +465,9 @@ const executeBuiltinToolUncorrected = async (
     case 'call_start':
       return wrapTool(inputSummary, () => runCallStartTool(context, args))
     default:
+      if (isSkillOrCorrectionTool(toolName)) {
+        return dispatchSkillOrCorrectionTool(toolName, args, context)
+      }
       return { inputSummary, output: 'Unknown tool: ' + toolName, success: false }
   }
 }

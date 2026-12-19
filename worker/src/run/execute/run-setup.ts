@@ -76,6 +76,8 @@ import {
   hasDocumentsPromptTools,
   resolveAgentDocumentsHome,
 } from './agent-documents.js'
+import { loadEnabledAgentSkills } from './skill-runtime.js'
+import { loadSessionCorrectionsBlock } from './session-corrections.js'
 
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
 // conversation window, retrieved memories, any checkpoint left by an earlier
@@ -102,6 +104,7 @@ export const prepareRunExecution = async (
       toolPolicy: true,
       parentAgentId: true,
       projectId: true,
+      skillPickerEnabled: true,
       todosEnabled: true,
       systemManaged: true,
       parentAgent: { select: { id: true, name: true, projectId: true, systemManaged: true } },
@@ -357,7 +360,25 @@ export const prepareRunExecution = async (
   const injectedRecallIds = memories.flatMap((memory) =>
     memory.recallId ? [memory.recallId] : [],
   )
-  const memoryContext = [legacyMemoryContext, history.context]
+  const sessionCorrections = !clientsReply && !confined && !context.run.delegationInvocationId
+    ? await loadSessionCorrectionsBlock(
+      deps.searchConfig?.pool,
+      {
+        agentId: context.agent.id,
+        channelId: context.channel.id,
+        organizationId: context.channel.organizationId,
+        projectId: context.channel.projectId ?? null,
+        requesterUserId: effectiveUserId,
+        sessionId: context.run.threadId,
+      },
+      input.prompt,
+    )
+    : { block: null, corrections: [] }
+  const enabledSkills = await loadEnabledAgentSkills(deps.prisma, {
+    agentId: context.agent.id,
+    organizationId: context.channel.organizationId,
+  }).catch(() => [])
+  const memoryContext = [sessionCorrections.block, legacyMemoryContext, history.context]
     .filter((value): value is string => Boolean(value))
     .join('\n\n') || null
 
@@ -499,6 +520,8 @@ export const prepareRunExecution = async (
     memories,
     resolvedToolIds,
     selectedOperationIds,
+    enabledSkills,
+    skillPickerEnabled: agentRecord?.skillPickerEnabled ?? false,
     toolPolicy,
   }
 }

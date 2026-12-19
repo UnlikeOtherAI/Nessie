@@ -201,6 +201,8 @@ export const buildModelPrompt = (
       grantId: string
       origins: string[]
     } | null
+    /** Optional pre-picked skill instructions (Block 3 — rides after the cache anchor). */
+    skillInstructions?: string | null
     /** Clock for the volatile time message. Injectable so tests can prove the
      * stable anchor carries no time at all. */
     now?: Date
@@ -276,6 +278,15 @@ export const buildModelPrompt = (
       content: memoryContext,
       role: 'system',
     }, 'memory'))
+  }
+
+  // Picked skill instructions ride after the stable anchor so prompt caching
+  // never invalidates when a different skill (or none) is chosen for a turn.
+  if (options.skillInstructions) {
+    messages.push(coverProviderInputComponent({
+      content: options.skillInstructions,
+      role: 'system',
+    }, 'prompt_system'))
   }
 
   // Checkpoint notes carry their own untrusted framing (§5).

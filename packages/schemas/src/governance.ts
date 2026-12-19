@@ -239,6 +239,12 @@ export const AuditActionSchema = z.enum([
   'agent.bound',
   'agent.unbound',
   'agent.todo_template.published',
+  'agent.skills.updated',
+  'agent.skill_picker.updated',
+  'skill.created',
+  'skill.updated',
+  'skill.archived',
+  'skill.imported',
   // Agent triggers: arming an automation decides what runs unattended, on
   // whose identity and how often, so its full lifecycle is audited.
   'trigger.created',

@@ -9,12 +9,13 @@ import {
 const agentsGroup = ADMIN_NAV.find((group) => group.id === 'agents')
 const agentsItem = agentsGroup?.items.find((item) => item.path === '/admin/agents')
 
-test('the Agents group is Agents, Apps, Computers and Automations, with no Designer item', () => {
+test('the Agents group is Agents, Skills, Apps, Computers and Automations, with no Designer item', () => {
   assert.ok(agentsGroup, 'agents group exists')
   assert.deepEqual(
     agentsGroup.items.map((item) => [item.path, item.label]),
     [
       ['/admin/agents', 'Agents'],
+      ['/admin/skills', 'Skills'],
       ['/admin/apps', 'Apps'],
       ['/admin/computers', 'Computers'],
       ['/admin/automations', 'Automations'],

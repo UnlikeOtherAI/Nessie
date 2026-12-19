@@ -56,7 +56,8 @@
       "backClients": "Retour aux clients",
       "backInbox": "Retour à la boîte de réception",
       "backContacts": "Retour aux contacts",
-      "backCustomers": "Retour aux clients"
+      "backCustomers": "Retour aux clients",
+      "backSkills": "Retour aux Compétences"
     },
     "projectsRail": "Projets",
     "helpAndFeedback": "Aide et commentaires"
@@ -173,7 +174,8 @@
         "announcements": "Annonces",
         "systemHealth": "État du système",
         "mobilePush": "Configuration des notifications mobiles",
-        "sessionDebug": "Diagnostic de session"
+        "sessionDebug": "Diagnostic de session",
+        "skills": "Compétences"
       }
     }
   },

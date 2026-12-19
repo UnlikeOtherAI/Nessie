@@ -824,6 +824,10 @@
       "team": {
         "label": "Lidé a tým",
         "description": "Vyhledávání v adresáři týmu a změna předvoleb."
+      },
+      "skills": {
+        "label": "Dovednosti a učení",
+        "description": "Načítat dovednosti agentů, číst jejich reference a ukládat či ověřovat týmové korekce."
       }
     }
   },

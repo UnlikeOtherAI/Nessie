@@ -824,6 +824,10 @@
       "team": {
         "label": "Persone e team",
         "description": "Cercare nell’elenco del team e modificare le preferenze."
+      },
+      "skills": {
+        "label": "Skill e apprendimento",
+        "description": "Caricare skill degli agenti, leggere i riferimenti e ricordare o verificare le correzioni del team."
       }
     }
   },

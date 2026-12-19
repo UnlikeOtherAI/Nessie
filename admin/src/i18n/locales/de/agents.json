@@ -824,6 +824,10 @@
       "team": {
         "label": "Personen und Team",
         "description": "Im Teamverzeichnis suchen und Einstellungen ändern."
+      },
+      "skills": {
+        "label": "Skills & Lernen",
+        "description": "Agenten-Skills laden, Referenzen lesen und Teamkorrekturen merken oder prüfen."
       }
     }
   },

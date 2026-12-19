@@ -1537,6 +1537,8 @@ model Organization {
   workflowInstallations            WorkflowInstallation[]
   workflowStateEntrys              WorkflowStateEntry[]
   workflowRuns                     WorkflowRun[]
+  skills                           Skill[]
+  agentSkills                      AgentSkill[]
   executionEnvironmentTemplates    ExecutionEnvironmentTemplate[]
   executionEnvironmentInstances    ExecutionEnvironmentInstance[]
   executionRunners                 ExecutionRunner[]
@@ -3612,6 +3614,7 @@ model Agent {
   // see docs/plans/2026-08-05-run-budgets-context-and-research-routing.md.
   runLimits                      Json?                           @map("run_limits")
   todosEnabled                   Boolean                         @default(false) @map("todos_enabled")
+  skillPickerEnabled             Boolean                         @default(false) @map("skill_picker_enabled")
   /// The Gemini Live voice this agent speaks in on a call, as one of
   /// `GEMINI_LIVE_VOICES` (`packages/schemas/src/voice.ts`). NULL = the
   /// deployment default (`NESSIE_VOICE_GEMINI_VOICE`). Stored as text rather
@@ -3711,6 +3714,7 @@ model Agent {
   runThreadPendingMessages       RunThreadPendingMessage[]
   todoTemplates                  AgentTodoTemplate[]             @relation("AgentTodoTemplateAgent")
   todos                          AgentTodo[]                     @relation("AgentTodoAgent")
+  agentSkills                    AgentSkill[]
   appConnectionRequests          AgentAppConnectionRequest[]
   handoffsMade                   AgentHandoffRequest[]           @relation("AgentHandoffFromAgent")
   handoffsReceived               AgentHandoffRequest[]           @relation("AgentHandoffTargetAgent")
@@ -11755,4 +11759,73 @@ model CommsContactMerge {
   @@index([survivorId, mergedAt])
   @@index([mergedId])
   @@map("comms_contact_merges")
+}
+
+enum SkillKind {
+  curated
+  custom
+}
+
+model Skill {
+  id                 String           @id @default(uuid()) @db.Uuid
+  organizationId     String           @map("organization_id") @db.Uuid
+  kind               SkillKind        @default(custom)
+  curatedSlug        String?          @map("curated_slug")
+  slug               String
+  name               String
+  description        String
+  instructions       String
+  artifact           Json
+  artifactHash       String           @map("artifact_hash")
+  toolIds            String[]         @default([]) @map("tool_ids")
+  rules              String[]         @default([])
+  revision           Int              @default(1)
+  createdByActorType String           @map("created_by_actor_type")
+  createdByActorId   String           @map("created_by_actor_id")
+  archivedAt         DateTime?        @map("archived_at") @db.Timestamptz(6)
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization       Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  references         SkillReference[]
+  agentSkills        AgentSkill[]
+
+  @@unique([organizationId, slug])
+  @@unique([organizationId, curatedSlug])
+  @@index([organizationId, kind, archivedAt])
+  @@index([organizationId, updatedAt(sort: Desc)])
+  @@map("skills")
+}
+
+model SkillReference {
+  id          String   @id @default(uuid()) @db.Uuid
+  skillId     String   @map("skill_id") @db.Uuid
+  name        String
+  mimeType    String   @default("text/markdown") @map("mime_type")
+  contentHash String   @map("content_hash")
+  body        String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  skill       Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([skillId, name])
+  @@index([skillId])
+  @@map("skill_references")
+}
+
+model AgentSkill {
+  id                 String       @id @default(uuid()) @db.Uuid
+  organizationId     String       @map("organization_id") @db.Uuid
+  agentId            String       @map("agent_id") @db.Uuid
+  skillId            String       @map("skill_id") @db.Uuid
+  enabledByActorType String       @map("enabled_by_actor_type")
+  enabledByActorId   String       @map("enabled_by_actor_id")
+  enabledAt          DateTime     @default(now()) @map("enabled_at") @db.Timestamptz(6)
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  agent              Agent        @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  skill              Skill        @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([agentId, skillId])
+  @@index([organizationId, agentId])
+  @@index([skillId])
+  @@map("agent_skills")
 }

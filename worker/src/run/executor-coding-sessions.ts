@@ -121,6 +121,8 @@ export const createExecutorCodingSessions = (input: {
   endRecord: (toolCallRecordId: string, result: AgenticToolResult, durationMs: number) => Promise<void>
   /** Descriptors in place of the ordinary seven: a `ticket.work` run's (`ticket-work-coding-sessions.ts`). */
   descriptors?: ToolSchemaDescriptor[]
+  /** Optional hook to enrich the initial `coding_session_start` task (e.g. remembered team corrections). */
+  enrichStartTask?: (task: string) => Promise<string>
   facts: ExecutorCodingSessionsFacts
   /**
    * The machine the coding sessions run on: each answer names its session's
@@ -287,10 +289,13 @@ export const createExecutorCodingSessions = (input: {
   const schemaOf = new Map(descriptors.map((descriptor) => [descriptor.toolName, descriptor.inputSchema]))
   return {
     descriptors,
-    execute: (toolName, modelArgs, providerToolCallId, hooks = {}) => {
+    execute: async (toolName, modelArgs, providerToolCallId, hooks = {}) => {
       // The builtins' rule, against the tool's own schema: `"4096"` for an
       // integer, an object sent as a JSON string.
       const args = coerceToolArgumentsToSchema(schemaOf.get(toolName), modelArgs)
+      if (toolName === CODING_SESSION_TOOL_NAMES.start && input.enrichStartTask && typeof args.task === 'string') {
+        args.task = await input.enrichStartTask(args.task)
+      }
       return toolName === CODING_SESSION_TOOL_NAMES.wait && args.wait !== false
         ? wait(args, providerToolCallId, hooks)
         : once(toolName, args, providerToolCallId)

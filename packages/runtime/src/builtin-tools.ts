@@ -41,6 +41,7 @@ import { KB_TOOL_DEFINITIONS } from './builtin-kb-tools.js'
 import { SHEET_TOOL_DEFINITIONS } from './builtin-sheet-tools.js'
 import { TASK_SET_TOOL_DEFINITIONS } from './builtin-task-set-tools.js'
 import { TODO_TOOL_DEFINITIONS } from './builtin-todo-tools.js'
+import { SKILL_TOOL_DEFINITIONS } from './builtin-skill-tools.js'
 import { WEB_FETCH_TOOL_DEFINITION, WEB_SEARCH_TOOL_DEFINITION } from './builtin-web-tools.js'
 
 export { KB_DOCUMENT_COMPOSE_TOOL_ID, KB_DOCUMENT_EDIT_TOOL_ID } from './builtin-kb-tools.js'
@@ -73,6 +74,14 @@ export {
   APP_SEARCH_TOOL_ID,
 } from './builtin-app-setup-tools.js'
 export { TODO_TOOL_DEFINITIONS } from './builtin-todo-tools.js'
+export {
+  CORRECTION_LIST_TOOL_ID,
+  CORRECTION_RECORD_TOOL_ID,
+  CORRECTION_VERIFY_TOOL_ID,
+  SKILL_LOAD_TOOL_ID,
+  SKILL_PICKER_SET_TOOL_ID,
+  SKILL_TOOL_DEFINITIONS,
+} from './builtin-skill-tools.js'
 export {
   FILE_GLOB_TOOL_DEFINITION,
   FILE_READ_TOOL_DEFINITION,
@@ -503,6 +512,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   MAIL_PRESENT_TOOL_DEFINITION,
   ...APP_SETUP_TOOL_DEFINITIONS,
   ...TODO_TOOL_DEFINITIONS,
+  ...SKILL_TOOL_DEFINITIONS,
   ...TASK_SET_TOOL_DEFINITIONS,
 ]
 

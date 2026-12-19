@@ -20,6 +20,10 @@ export const toAutomations = (): SurfaceParent => ({
   label: 'Back to Automations',
   pathname: '/admin/automations',
 })
+export const toSkills = (): SurfaceParent => ({
+  label: 'Back to Skills',
+  pathname: '/admin/skills',
+})
 export const toTeams = (): SurfaceParent => ({ label: 'Back to Teams', pathname: '/admin/teams' })
 export const toCompanyConnections = (): SurfaceParent => ({
   label: 'Back to Company connections',

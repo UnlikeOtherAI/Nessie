@@ -134,6 +134,12 @@ export const TaskSetDetailPage = lazy(() =>
 export const AutomationsPage = lazy(() =>
   import('./pages/admin/AutomationsPage').then((m) => ({ default: m.AutomationsPage })),
 )
+export const SkillsPage = lazy(() =>
+  import('./pages/admin/SkillsPage').then((m) => ({ default: m.SkillsPage })),
+)
+export const SkillDetailPage = lazy(() =>
+  import('./pages/admin/SkillDetailPage').then((m) => ({ default: m.SkillDetailPage })),
+)
 export const PeoplePage = lazy(() =>
   import('./pages/admin/PeoplePage').then((m) => ({ default: m.PeoplePage })),
 )

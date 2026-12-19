@@ -6,6 +6,7 @@ import {
   toAutomations,
   toComputerSessions,
   toComputers,
+  toSkills,
 } from './surface-parents'
 
 // The Admin section: `/admin` is its root — on a phone the sidebar list is the
@@ -73,6 +74,27 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     intent: { state: ['tab', 'view', 'sort', 'folder'] },
     parentOf: toAgents,
     pattern: /^\/admin\/agents\/(?!new$)([^/]+)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+
+  // ── Skills ───────────────────────────────────────────────────────────────
+  {
+    depth: 1,
+    intent: { state: ['source'] },
+    parentOf: toAdmin,
+    pattern: /^\/admin\/skills$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    depth: 2,
+    identityOf: (match) => `skill:${match[1]}`,
+    keyScope: () => 'skill',
+    parentOf: toSkills,
+    pattern: /^\/admin\/skills\/([^/]+)$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',

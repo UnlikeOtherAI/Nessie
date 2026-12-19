@@ -1,0 +1,78 @@
+{
+  "eyebrow": "Verwaltung",
+  "title": "Skills",
+  "loading": "Skills werden geladen…",
+  "kind": {
+    "curated": "Von Nessie",
+    "custom": "Eigene"
+  },
+  "tabs": {
+    "ariaLabel": "Skills filtern",
+    "all": "Alle",
+    "curated": "Kuratiert",
+    "custom": "Eigene"
+  },
+  "actions": {
+    "newSkill": "Neuer Skill",
+    "import": "SKILL.md importieren",
+    "create": "Skill erstellen",
+    "saving": "Wird gespeichert…",
+    "importing": "Wird importiert…",
+    "importSubmit": "Importieren",
+    "cancel": "Abbrechen",
+    "edit": "Bearbeiten",
+    "save": "Änderungen speichern",
+    "export": "SKILL.md exportieren",
+    "archive": "Archivieren"
+  },
+  "fields": {
+    "name": "Name",
+    "description": "Beschreibung",
+    "instructions": "Anweisungen"
+  },
+  "create": {
+    "title": "Eigenen Skill erstellen",
+    "namePlaceholder": "Release-Checkliste",
+    "descriptionPlaceholder": "Kurze Beschreibung für die automatische Auswahl.",
+    "instructionsPlaceholder": "# Checkliste\n\nKurze Schritte für den Agenten."
+  },
+  "import": {
+    "title": "SKILL.md importieren",
+    "hint": "Fügen Sie eine SKILL.md-Datei mit YAML-Frontmatter ein. Skripte und externe URLs werden abgelehnt.",
+    "placeholder": "---\nname: Mein Skill\ndescription: Wann dieser Skill verwendet wird.\n---\n\n# Schritte",
+    "droppedTools": "Nicht verfügbare Tools übersprungen: {{tools}}.",
+    "skippedFiles": "Übersprungene Dateien oder Skripte: {{files}}."
+  },
+  "list": {
+    "title": "Verzeichnis",
+    "description": "Benannte Arbeitsweisen, die Agenten nur bei Bedarf laden.",
+    "empty": "Keine Skills für diesen Filter.",
+    "referencesCount": "{{count}} Ref.",
+    "agentsCount": "Aktiv für {{count}} Agenten"
+  },
+  "detail": {
+    "loadingTitle": "Skill",
+    "about": "Über",
+    "revision": "Revision {{revision}}",
+    "curatedNote": "Von Nessie bereitgestellt (schreibgeschützt). Zum Bearbeiten exportieren und neu importieren.",
+    "references": "Optionale Referenzdateien",
+    "tools": "Empfohlene Tools",
+    "agentsFollowing": "Agenten mit diesem Skill",
+    "noAgents": "Kein Agent hat diesen Skill aktiviert.",
+    "exportPreview": "Exportierte SKILL.md"
+  },
+  "access": {
+    "title": "Skills",
+    "openDirectory": "Skill-Verzeichnis öffnen",
+    "editDescription": "Skills für diesen Agenten aktivieren oder deaktivieren.",
+    "readDescription": "Aktivierte Skills dieses Agenten.",
+    "pickerLabel": "Jev pro Zug einen Skill auswählen lassen",
+    "pickerHint": "Lädt bei hoher Sicherheit höchstens einen passenden Skill vorab; sonst lädt der Agent bei Bedarf."
+  },
+  "errors": {
+    "loadFailed": "Skills konnten nicht geladen werden.",
+    "saveFailed": "Skill konnte nicht gespeichert werden.",
+    "importFailed": "SKILL.md konnte nicht importiert werden.",
+    "updateFailed": "Agenten-Skill konnte nicht aktualisiert werden."
+  }
+}
