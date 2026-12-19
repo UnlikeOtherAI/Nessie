@@ -12,6 +12,7 @@ export function createNativeDevFixture() {
   const base = createTabletNavigationFixtures()
   let machines = structuredClone(devMachines)
   let empty = false
+  let t3 = createSteeringSession(machines.machines[0])
   /** Every write the app or the page made, newest last: method and address only. */
   let writes = []
   const answers = () => createDevWorkAnswers({ empty: () => empty, machines: () => machines.machines, noT3: false })
@@ -21,12 +22,13 @@ export function createNativeDevFixture() {
     if (method === 'POST' && action === 'reset') {
       machines = structuredClone(devMachines)
       empty = false
+      t3 = createSteeringSession(machines.machines[0])
       writes = []
       answer = answers()
     } else if (method === 'POST' && (action === 'empty' || action === 'filled')) {
       empty = action === 'empty'
     } else if (method !== 'GET') return { status: 400, data: {} }
-    return { status: 200, data: { empty, writes, machines: machines.machines.map(machine => ({
+    return { status: 200, data: { empty, writes, steering: t3.counts(), machines: machines.machines.map(machine => ({
       id: machine.id, label: machine.label, pause: machine.pause, settings: machine.settings,
     })) } }
   }
@@ -44,7 +46,7 @@ export function createNativeDevFixture() {
   const respond = async (route, request) => {
     const { pathname, search } = new URL(request.url())
     const method = request.method()
-    const dev = pathname.startsWith('/api/v1/executors/dev/') || /^\/api\/v1\/executors\/[^/]+\/dev-(?:settings|pause)$/.test(pathname)
+    const dev = t3.owns(pathname) || pathname.startsWith('/api/v1/executors/dev/') || /^\/api\/v1\/executors\/[^/]+\/dev-(?:settings|pause)$/.test(pathname)
     const executors = pathname === '/api/v1/executors' || pathname.startsWith('/api/v1/executors/executor-sessions')
       || (pathname.startsWith('/api/v1/executors/') && pathname.endsWith('/monitor'))
     if ((dev || executors) && request.headers().authorization !== TOKEN) {
@@ -52,6 +54,7 @@ export function createNativeDevFixture() {
     }
     if (dev) {
       if (method !== 'GET') writes.push(method + ' ' + pathname)
+      if (t3.owns(pathname)) return route.fulfill(t3.respond(pathname, request, empty))
       const result = answer(pathname + search, { method, body: request.postData() || undefined })
       if (result instanceof Response) {
         return route.fulfill({ status: result.status, body: await result.text(), contentType: 'application/json' })
@@ -68,4 +71,51 @@ export function createNativeDevFixture() {
     return base.respond(route, request)
   }
   return { control, respond }
+}
+
+// The first send commits but the app loses the receipt. Reopening and retrying must
+// use the same request ID and content. A second ID would deliver a second message.
+function createSteeringSession(machine) {
+  const list = '/api/v1/executors/dev/machines/t3-sessions'
+  const environmentId = '30000000-0000-4000-8000-000000000001'
+  const row = {
+    id: 'proof-review', title: 'Review the print proof', projectTitle: 'Launch', branch: 'review-proof',
+    updatedAt: '2026-12-18T09:30:00.000Z', running: false, section: 'active', status: 'input',
+    provider: 'codex', model: 'gpt-6.2-sol', pullRequestCount: 1,
+  }
+  const detail = `/api/v1/executors/${machine.id}/t3-sessions/${row.id}`
+  const messages = [{ id: '1', kind: 'assistant', text: 'Which paper should I use?', at: row.updatedAt }]
+  const attempts = new Map()
+  let submitted = 0
+  return {
+    owns: path => path === list || path === detail || path === detail + '/send',
+    counts: () => ({ submitted, delivered: attempts.size }),
+    respond(path, request, empty) {
+      const method = request.method()
+      if (path === list && method === 'GET') return { json: { data: empty ? [] : [{
+        executorId: machine.id, label: machine.label, enabled: true, available: true, serviceOnly: false,
+        snapshot: { environmentId, rows: [row], more: false },
+      }] } }
+      if (!empty && path === detail && method === 'GET') return { json: { data: {
+        executorId: machine.id, machineLabel: machine.label, environmentId, threadId: row.id,
+        session: row, messages, launchingAgent: null, canSend: true,
+        providers: [{ provider: row.provider, models: [row.model] }],
+      } } }
+      if (empty || path !== detail + '/send' || method !== 'POST') return { status: 404, json: {} }
+      const { message, provider, model, steer, clientActionId } = JSON.parse(request.postData() || '{}')
+      if (!clientActionId || !message || !steer || provider !== row.provider || model !== row.model) {
+        return { status: 400, json: {} }
+      }
+      submitted++
+      const prior = attempts.get(clientActionId)
+      if (prior && prior.text !== message) return { status: 409, json: {} }
+      if (!prior) {
+        const sent = { id: clientActionId, kind: 'user', text: message, at: new Date().toISOString() }
+        attempts.set(clientActionId, sent)
+        messages.push(sent)
+        return { status: 503, json: { error: { code: 'UNAVAILABLE' } } }
+      }
+      return { json: { data: { delivered: true, steeredAt: prior.at, notifiedAgents: [] } } }
+    },
+  }
 }

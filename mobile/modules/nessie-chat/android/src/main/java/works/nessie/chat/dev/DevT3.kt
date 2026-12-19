@@ -14,8 +14,10 @@ private data class DevLocalThread(val machine: JSONObject, val thread: JSONObjec
 @Composable
 internal fun DevOtherSessions(session: PageSession, other: List<JSONObject>, actions: PageActions) {
     val path = "$DEV_API/machines/t3-sessions"
-    val read = readPage(session.route.owner to path, actions.version) { session.page(path).rows("data") }
-    if (read.failed) NessieErrorState(session.dev("work.loadError"), onRetry = actions::refresh,
+    val read = readPageWithPolicy(session.route.owner to path, actions.version, clearOnAccessLoss = true) {
+        session.page(path).rows("data")
+    }
+    if (read.failed) NessieErrorState(session.copy("dev.t3.loadError"), onRetry = actions::refresh,
         layout = NessieStateLayout.Inline)
     val threads = read.value.orEmpty().filter {
         it.optBoolean("enabled") && it.optBoolean("available") && !it.optBoolean("serviceOnly") &&
@@ -38,9 +40,13 @@ internal fun DevOtherSessions(session: PageSession, other: List<JSONObject>, act
                     val shown = if (group == "settled") rows.take(limit) else rows
                     shown.forEach { item ->
                         val thread = item.thread
+                        val status = thread.text("status").ifEmpty { if (thread.optBoolean("running")) "working" else "ready" }
+                        val pulls = thread.optInt("pullRequestCount")
                         NessieListRow(thread.text("title").ifBlank { session.copy("dev.t3.untitled") },
-                            subtitle = devDetails(item.machine.text("label"), thread.text("provider"), thread.text("model")),
-                            meta = session.copy.date(thread.text("updatedAt")),
+                            subtitle = devDetails(session.copy("dev.t3.status.$status"), item.machine.text("label"),
+                                thread.text("projectTitle"), thread.text("branch"), thread.text("provider"), thread.text("model"),
+                                if (pulls > 0) session.copy("dev.t3.pullRequests", pulls) else ""),
+                            subtitleLines = Int.MAX_VALUE, meta = session.copy.date(thread.text("updatedAt")),
                             accessory = NessieRowAccessory.Chevron, onClick = { session.open(item.target) })
                     }
                     if (shown.size < rows.size) NessieButton(session.copy("Load more"), onClick = { limit += 25 })
@@ -72,7 +78,7 @@ private fun DevSession(
     val detail = read.value
     val current = detail?.obj("session")
     val title = current?.text("title")?.ifBlank { null } ?: session.copy("dev.t3.title")
-    val canSend = detail?.optBoolean("canSend") == true
+    val canSend = detail?.optBoolean("canSend") == true && !read.failed
     val launching = detail?.obj("launchingAgent")?.text("name").orEmpty()
     var draft by remember { mutableStateOf(saved?.text("message").orEmpty()) }
     var selection by remember { mutableStateOf(saved?.let { it.text("provider") to it.text("model") }) }
@@ -87,7 +93,13 @@ private fun DevSession(
     val chosen = selection?.takeIf { it in providers } ?: initial?.takeIf {
         it.first.isNotBlank() && (providers.isEmpty() || it in providers)
     } ?: providers.firstOrNull()
-    val enabled = canSend && actions.busy == null && chosen != null && (attempt == null || chosen == selection)
+    val pendingChoice = attempt?.let { it.text("provider") to it.text("model") }
+    val enabled = canSend && actions.busy == null && chosen != null && (pendingChoice == null || chosen == pendingChoice)
+    fun discardAttempt() {
+        if (attempt == null) return
+        attempt = null
+        store.enqueueEdit(JSONObject())
+    }
     DevScreen(session, title, actions, bottomBar = {
         if (detail != null) NessieCard {
             if (providers.isNotEmpty() && chosen != null) {
@@ -96,12 +108,18 @@ private fun DevSession(
                     providers.mapIndexed { i, value -> i.toString() to devDetails(value.first, value.second) },
                     canSend && actions.busy == null) {
                     selection = providers[it.toInt()]
-                    attempt = null; store.enqueueEdit(JSONObject())
+                    if (pendingChoice != selection) discardAttempt()
                 }
             }
-            NessieComposer(draft, { if (canSend && actions.busy == null) { draft = it; if (attempt != null) store.enqueueEdit(JSONObject()); attempt = null } },
+            NessieComposer(draft, { value ->
+                if (canSend && actions.busy == null) {
+                    if (value.trim() != attempt?.text("message")) discardAttempt()
+                    draft = value
+                }
+            },
                 session.copy(if (canSend) "dev.t3.ask" else "dev.t3.readOnly"),
-                canSend = enabled && draft.isNotBlank(), isBusy = actions.busy != null, onSend = {
+                canSend = enabled && draft.isNotBlank() && draft.trim().length <= 32_000, isBusy = actions.busy != null, onSend = {
+                if (!enabled || draft.isBlank() || draft.trim().length > 32_000) return@NessieComposer
                 val choice = chosen ?: return@NessieComposer
                 val text = draft.trim()
                 val payload = attempt ?: cardJson("message" to text, "provider" to choice.first, "steer" to true,

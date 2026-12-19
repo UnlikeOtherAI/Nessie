@@ -56,7 +56,9 @@ internal fun DevScreen(
 internal fun devRead(
     session: PageSession, path: String, actions: PageActions, interval: (JSONObject) -> Long? = { null },
 ): Read<JSONObject> {
-    val read = readPage(session.route.owner to path, actions.version) { session.get(path) }
+    val read = readPageWithPolicy(session.route.owner to path, actions.version, clearOnAccessLoss = true) {
+        session.get(path)
+    }
     val pause = read.value?.let(interval)
     LaunchedEffect(path, actions.version, pause, read.loading) {
         if (pause != null && !read.loading) {
