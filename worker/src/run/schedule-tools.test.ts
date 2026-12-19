@@ -311,6 +311,7 @@ test('list_scheduled_tasks reports nothing when empty', async () => {
   const prisma = makeFakePrisma({ findManyTriggers: [] })
   const result = await runListScheduledTasksTool(makeContext(prisma))
   assert.match(result.outputPreview, /no scheduled tasks/i)
+  assert.match(result.outputPreview, /No built-in calendar editor/)
   assert.doesNotMatch(result.outputPreview, /list_watches/, 'only the Personal Assistant has watches')
 })
 
@@ -347,6 +348,11 @@ test('list_scheduled_tasks formats existing schedules', async () => {
   assert.match(result.outputPreview, /trigger-1/)
   assert.match(result.outputPreview, /#research/)
   assert.match(result.outputPreview, /cron "0 9 \* \* \*"/)
+  const available = await runListScheduledTasksTool({
+    ...makeContext(prisma), resolvedBuiltinToolIds: new Set(['calendar_event_update']),
+  })
+  assert.match(available.outputPreview, /Check calendar access separately/)
+  assert.doesNotMatch(available.outputPreview, /No built-in calendar editor/)
 })
 
 const TASK_ID = '39357f15-c4ea-4c0e-ad92-e42af199cb11'

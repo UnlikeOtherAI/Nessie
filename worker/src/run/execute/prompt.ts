@@ -449,14 +449,12 @@ export const buildModelPrompt = (
 
   // A previous reply or the presence of scheduling tools cannot establish calendar access.
   if (options.hasScheduleTask && !context.channel.dashboardId) {
-    messages.push(coverProviderInputComponent({
-      role: 'system',
-      content: (options.hasCalendarUpdate
-        ? 'Verify calendar edit access before asking for meeting details. Report missing access. Edits need approval.'
-        : 'No built-in calendar editor. Unless a tool proves access, say you cannot move meetings. Do not ask for IDs.')
-        + '\nSchedule recurring checks with schedule_task. Pick missing days/times by the clock. Say when. '
-        + 'Put projects in instructions. Omit target unless asked to post elsewhere.',
-    }, 'prompt_system'))
+    messages.push(runFactsMessage('Use schedule_task for recurring checks. '
+      + 'Pick missing days and times without asking. Say when. Put projects in instructions, '
+      + 'omit target unless posting elsewhere. '
+      + (options.hasCalendarUpdate
+        ? 'Verify calendar edit access first. Report missing access. Edits need approval.'
+        : 'No built-in calendar editor. For meetings explain missing access. Dates and IDs cannot grant access.')))
   }
   // Keep one authoritative delivery fact beside the current request, after
   // historical assistant claims. The stable cache anchor stays unchanged.

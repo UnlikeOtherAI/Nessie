@@ -283,6 +283,14 @@ const watchesPointer = (context: BuiltinToolRuntimeContext): string =>
   context.resolvedBuiltinToolIds?.has('list_watches')
     ? '\nArrival watches ("tell me when it arrives") are not scheduled tasks: list_watches lists them.' : ''
 
+export const scheduledTaskList = (lines: string[], hasCalendarUpdate: boolean) => {
+  const calendar = hasCalendarUpdate
+    ? 'Check calendar access separately before editing meetings.'
+    : 'No built-in calendar editor. Explain that meeting changes need calendar access, not a task ID.'
+  const items = lines.length ? `Your scheduled tasks:\n${lines.join('\n')}` : 'You have no scheduled tasks.'
+  return `This lists agent routines only. ${calendar}\n${items}`
+}
+
 export const runListScheduledTasksTool = async (
   context: BuiltinToolRuntimeContext,
   input: { id?: unknown } = {},
@@ -308,14 +316,6 @@ export const runListScheduledTasksTool = async (
   })
   const triggers = allTriggers.filter((t) => scheduleBelongsToCaller(t.config, userId))
 
-  if (triggers.length === 0) {
-    return {
-      inputSummary: 'list',
-      outputPreview: `You have no scheduled tasks.${watchesPointer(context)}`,
-      toolName: 'list_scheduled_tasks',
-    }
-  }
-
   const lines = triggers.map((trigger) => {
     admitScheduledTaskDisclosure(context.consumedSources, readScheduledTaskDisclosure(trigger.config))
     const record = asRecord(trigger.config)
@@ -334,7 +334,8 @@ export const runListScheduledTasksTool = async (
 
   return {
     inputSummary: 'list',
-    outputPreview: `Your scheduled tasks:\n${lines.join('\n')}${watchesPointer(context)}`,
+    outputPreview: scheduledTaskList(lines, context.resolvedBuiltinToolIds?.has('calendar_event_update') === true)
+      + watchesPointer(context),
     toolName: 'list_scheduled_tasks',
   }
 }

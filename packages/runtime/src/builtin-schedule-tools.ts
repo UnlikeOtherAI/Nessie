@@ -74,8 +74,7 @@ export const LIST_SCHEDULED_TASKS_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'List scheduled tasks created for the current user.',
   label: 'List Scheduled Tasks',
   description:
-    'List your tasks, timing, target and status. '
-    + 'Pass a UUID for full instructions before editing.',
+    'Agent routines only. Excludes calendar events. Pass a UUID for instructions before editing.',
   parameters: {
     type: 'object',
     properties: { id: { type: 'string', format: 'uuid' } },

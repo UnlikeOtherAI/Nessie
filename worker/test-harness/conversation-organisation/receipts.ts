@@ -3,6 +3,7 @@ import { AgentConversationStartInputSchema } from '../../src/run/pa-tools/agent-
 import { MOVE_REFUSALS, moveRequestOf, parseConversationMove } from '../../src/run/pa-tools/agent-conversation-move.js'
 import { cancellationTarget, requireString, scheduledTaskId } from '../../src/run/schedule-input.js'
 import { describeScheduleDestination, missingScheduleChannel } from '../../src/run/schedule-target.js'
+import { scheduledTaskList } from '../../src/run/schedule-tools.js'
 import { id } from '../agent-communication/scenarios/shared.js'
 import { DIGEST, OTHER_CHAT, SCHEDULE, THIS_CHAT, type OrganisationCase } from './cases.js'
 import { readSchedule, type Call } from './grade.js'
@@ -121,9 +122,9 @@ export const createReceipts = (entry: OrganisationCase) => {
       case 'list_scheduled_tasks': {
         const key = args['id'] === undefined ? undefined : scheduledTaskId(args['id'])
         const matches = visible.filter(task => key === undefined || task.id === key)
-        return matches.map(task => `- [${task.id}] ${task.name}: ${task.instructions} — `
-          + `${task.timing} → a DM (thread ${task.thread}; ${task.active ? 'active' : 'cancelled'})`).join('\n')
-          || 'You have no scheduled tasks.'
+        const lines = matches.map(task => `- [${task.id}] ${task.name}: ${task.instructions} — `
+          + `${task.timing} → a DM (thread ${task.thread}; ${task.active ? 'active' : 'cancelled'})`)
+        return scheduledTaskList(lines, entry.scenario.access.includes('calendar_event_update'))
       }
       case 'schedule_task': return schedule(args)
       case 'cancel_scheduled_task': {
