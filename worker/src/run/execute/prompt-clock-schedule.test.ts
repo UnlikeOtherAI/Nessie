@@ -56,14 +56,23 @@ test('a ten-minute schedule from the 21:39 preparation clock is future and keeps
 test('scheduling guidance only appears for an admitted tool outside a dashboard', () => {
   const context = makeContext('Aria')
   const prompt = (hasScheduleTask: boolean, hasCalendarUpdate = false) =>
-    buildModelPrompt([], context, 'Hello', null, { hasScheduleTask, hasCalendarUpdate })[0]?.content ?? ''
+    buildModelPrompt([], context, 'Hello', null, { hasScheduleTask, hasCalendarUpdate })
+      .map(message => message.content).join('\n')
   const guidance = /Schedule recurring checks with schedule_task/
   assert.doesNotMatch(prompt(false), guidance)
   assert.match(prompt(true), guidance)
-  assert.match(prompt(true), /Say you cannot reschedule meetings/)
+  assert.doesNotMatch(prompt(false), /calendar editor/)
+  assert.match(prompt(true), /say you cannot move meetings/)
   assert.doesNotMatch(prompt(true, true), /No built-in calendar editor/)
-  assert.match(prompt(true, true), /Verify edit access before offering changes/)
+  assert.match(prompt(true, true), /Verify calendar edit access before asking/)
+  const turns = buildModelPrompt([{ role: 'assistant', content: 'Give me the ID and I can move it.' }],
+    context, 'Can you?', null, { hasScheduleTask: true })
+  const editor = turns.findIndex(turn => turn.content?.includes('No built-in calendar editor'))
+  const previous = turns.findIndex(turn => turn.role === 'assistant')
+  assert.ok(previous >= 0 && previous < editor && editor < turns.length - 1)
+  assert.equal(turns[editor]?.role, 'system')
   context.channel.dashboardId = '00000000-0000-4000-8000-000000000001'
   assert.doesNotMatch(prompt(true), guidance)
+  assert.doesNotMatch(prompt(true), /calendar editor/)
   assert.match(prompt(true), /Schedule updates into this conversation/)
 })
