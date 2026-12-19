@@ -321,20 +321,18 @@ export const prepareRunExecution = async (
   )
   const devModelPreferences = await devModelPreferencesPromise
   const enabledSkillSlugs = context.publishedSkillIndex?.data.map((row) => row.slug) ?? []
-  const sessionEngineering = !admission.clientsReply && !admission.confined && !context.run.delegationInvocationId
+  const allowEng = !admission.clientsReply && !admission.confined && !context.run.delegationInvocationId
     && !context.emailTriggerReply && !input.isHandoffTurn
-    ? await loadSessionEngineeringContext({
-      consumedSources: context.consumedSources, enabledSkillSlugs,
-      hasExecutorTools: executorToolset.handledNames.size > 0, isTicketWork: admission.ticketWorkRun,
-      pool: deps.searchConfig?.pool, prisma: deps.prisma, query: input.prompt,
-      scope: {
-        agentId: context.agent.id, channelId: context.channel.id, organizationId: context.channel.organizationId,
-        projectId: context.channel.projectId ?? null,
-        requesterUserId: payload.actorContext.actionContext.effectiveUserId ?? null,
-        sessionId: context.run.threadId, teamId: runTeamId,
-      },
-    })
-    : { block: null, corrections: [], developmentDocs: [] }
+  const sessionEngineering = allowEng ? await loadSessionEngineeringContext({
+    consumedSources: context.consumedSources, enabledSkillSlugs,
+    hasExecutorTools: executorToolset.handledNames.size > 0, isTicketWork: admission.ticketWorkRun,
+    pool: deps.searchConfig?.pool, prisma: deps.prisma, query: input.prompt,
+    scope: {
+      agentId: context.agent.id, channelId: context.channel.id, organizationId: context.channel.organizationId,
+      projectId: context.channel.projectId ?? null, sessionId: context.run.threadId, teamId: runTeamId,
+      requesterUserId: payload.actorContext.actionContext.effectiveUserId ?? null,
+    },
+  }) : { block: null, corrections: [], developmentDocs: [] }
   // Recall already fitted both halves to the memory budget (`retrieveRunRecall`).
   const memorySection = buildMemoryContext({ learned: learnedContext, memories, selected })
   const combinedMemoryText = [sessionEngineering.block, memorySection.text].filter(Boolean).join('\n\n') || null
