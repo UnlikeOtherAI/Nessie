@@ -134,7 +134,7 @@ private fun DevSession(
                     if (!result.optBoolean("delivered")) throw PageFailure("STEER_NOT_DELIVERED")
                     store.clear()
                     sent = sent + DevSteer(actionId, text, result.text("steeredAt"),
-                        result.optJSONArray("notifiedAgents")?.length()?.let { it > 0 } == true)
+                        result.optInt("notifiedAgents") > 0)
                     draft = ""
                     attempt = null
                     actions.refresh()

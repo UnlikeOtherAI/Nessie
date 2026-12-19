@@ -116,7 +116,7 @@ const server = createServer(async (incoming, response) => {
         if (resume === 'changed') me.context.teamId = 'another-team'
         response.writeHead(200, { 'content-type': 'application/json',
           'set-cookie': 'nessie_refresh=fixture' + (++rotation) + '; Path=/api/auth; HttpOnly; Max-Age=3600' })
-        response.end(JSON.stringify({ data: { me, token: 'connected-mail-e2e-token', accountSlot: null } }))
+        response.end(JSON.stringify({ data: { me, token: 'connected-mail-e2e-token' } }))
       } }, request)
       return
     }

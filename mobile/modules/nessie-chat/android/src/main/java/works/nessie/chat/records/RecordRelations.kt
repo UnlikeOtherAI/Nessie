@@ -34,7 +34,13 @@ internal fun RecordRelations(
         val path = clientsQuery(base, "relationId" to chosen.relation.id, "relationDirection" to chosen.direction,
             "history" to "false", "cursor" to cursor, "limit" to "25")
         val read = readPage(session.route.owner to path, actions.version) {
-            val pending = session.get("$base/pending")
+            val response = session.page("$base/pending")
+            // The API returns an explicit null when there is no unfinished relationship change.
+            val pending = when (val data = response.get("data")) {
+                JSONObject.NULL -> JSONObject()
+                is JSONObject -> data
+                else -> throw PageFailure("INVALID_PENDING_RELATION")
+            }
             pending to session.get(path)
         }
         var outcome by remember(chosen.id, actions.version) { mutableStateOf<JSONObject?>(null) }

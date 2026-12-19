@@ -32,7 +32,7 @@ internal fun RecordJournal(
             session.open(clientsQuery("/comms/tasks", *reference, "assignee" to "all"))
         }
     }
-    if (role != "person") return
+    if (role != "person" || scope.provider != "deepcrm") return
     val path = "$CLIENTS_API/crm-profiles/" + scope.identity + "/objects/" + segment(scope.objectId) +
         "/records/" + segment(id) + "/journal"
     var entry by remember(id) { mutableStateOf(session.clientsParam("entry").takeIf { it == "note" }.orEmpty()) }
@@ -62,11 +62,31 @@ internal fun RecordJournal(
             if (next.isNotEmpty()) PageButton(session.records("profiles.showMore")) { cursor = next }
         }
     }
+    JournalRelationships(session, actions, scope, path)
     if (entry.isNotEmpty()) {
         NessieSheet(title = session.records(if (entry == "note") "personJournal.addNote" else "personJournal.logInteraction"),
             isPresented = true, onClose = { if (actions.busy == null) entry = "" }) {
             RecordJournalForm(session, actions, schema, path, entry) { entry = ""; actions.refresh() }
         }
+    }
+}
+
+@Composable
+private fun JournalRelationships(session: PageSession, actions: PageActions, scope: ClientsRecordScope, path: String) {
+    var cursor by remember(path, actions.version, LocalGrantRevision.current) { mutableStateOf("") }
+    val read = readPageWithPolicy(path to cursor, actions.version, true) {
+        session.get(clientsQuery("$path/context", "limit" to "20", "cursor" to cursor))
+    }
+    ClientsRead(session, read, actions, session.records("fields.loadFailed")) { data ->
+        for (item in data.rows("items")) {
+            val key = item.text("objectId")
+            val id = item.text("recordId")
+            if (segment(key).isEmpty() || segment(id).isEmpty()) continue
+            ClientsLink(item.text("displayName"), item.text("relationship")) { session.open(scope.detail(key, id)) }
+        }
+        if (cursor.isNotEmpty()) PageButton(session.records("previous")) { cursor = "" }
+        val next = data.text("nextCursor")
+        if (next.isNotEmpty() && next != cursor) PageButton(session.records("profiles.showMore")) { cursor = next }
     }
 }
 

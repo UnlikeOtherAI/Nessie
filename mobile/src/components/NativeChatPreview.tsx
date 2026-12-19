@@ -474,7 +474,7 @@ export function useNativeChatPreview(
     if (androidPage.path === pending.path) {
       if (pending.action) homeAction({ ...pending.action, owner: event.owner }, event.owner)
     } else if (androidPage.path === '/channels') {
-      if (pending.action) queueHandoff({ ...pending, owner: undefined })
+      if (pending.action) handoff.current = { ...pending, owner: undefined }
       sendAction({ owner: event.owner, id: 'navigate', value: pending.path })
     }
   }

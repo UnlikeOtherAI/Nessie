@@ -115,7 +115,7 @@ function createSteeringSession(machine) {
         messages.push(sent)
         return { status: 503, json: { error: { code: 'UNAVAILABLE' } } }
       }
-      return { json: { data: { delivered: true, steeredAt: prior.at, notifiedAgents: [] } } }
+      return { json: { data: { delivered: true, steeredAt: prior.at, notifiedAgents: 1 } } }
     },
   }
 }

@@ -37,8 +37,12 @@ internal fun RecordMarketing(session: PageSession, parent: PageActions, id: Stri
                 if (state == value) continue
                 val title = label("consent.actions.$action")
                 NessieButton(title, enabled = ready, onClick = {
-                    val message = if (action == "confirm") "confirmDialog.lead" else action + "Dialog.body"
-                    change = StandingChange(action, title, label("consent.$message"))
+                    val message = when (action) {
+                        "confirm" -> label("consent.confirmDialog.lead")
+                        "decline" -> label("consent.declineDialog.body")
+                        else -> session.copy("marketing.reset")
+                    }
+                    change = StandingChange(action, title, message)
                 })
             }
         }

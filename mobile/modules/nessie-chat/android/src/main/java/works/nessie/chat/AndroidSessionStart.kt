@@ -65,7 +65,8 @@ internal class AndroidSessionStart {
         val org = selection.getString("organizationId")
         if (settings.all != saved || user != saved["userId"] || team != saved["teamId"] ||
             org != saved["organizationId"] || selection.text("teamInterface") != "work" ||
-            selection.optBoolean("bootstrapMode") || data.text("accountSlot") != slot) return null
+            selection.optBoolean("bootstrapMode") || !matchesSlot(slot, data.has("accountSlot"),
+                if (data.isNull("accountSlot")) null else data.opt("accountSlot"))) return null
         val sections = if (selection.isNull("allowedSections")) null else selection.cardStrings("allowedSections").toSet()
         // Channels is always present. Only the other work sections can be disabled.
         val teams = me.rows("memberships").filter { it.text("organizationId") == org }
@@ -89,6 +90,11 @@ internal class AndroidSessionStart {
             val prefs = context.getSharedPreferences("nessie-return", Context.MODE_PRIVATE)
             if (generation == null || prefs.getString("generation", null) == generation) prefs.edit().clear().apply()
         }
+        // Ordinary refreshes rotate the requested cookie without echoing accountSlot.
+        // Handoff responses can name a slot explicitly and must never switch this owner.
+        internal fun matchesSlot(requested: String, reported: Boolean, slot: Any?): Boolean =
+            !reported || (if (requested.isEmpty()) slot == null else requested == slot)
+
         private fun validSlot(slot: String) = slot.isEmpty() || slot.matches(Regex("[a-f0-9]{16}"))
     }
 }
