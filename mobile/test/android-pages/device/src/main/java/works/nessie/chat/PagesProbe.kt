@@ -88,6 +88,7 @@ private class ExampleTeam(
     private val approvalId = "aa403853-483b-4bac-89db-c6a804cac8cc"
     private val gate = "/api/v1/workflows/approvals/$approvalId"
     private var decision = "pending"
+    private var savedToVault = false
     private val publication = JSONObject("""{"id":"action","role":"assistant","content":"Post the proof?",
         "createdAt":"2026-12-18T09:30:00Z","author":{"id":"agent","displayName":"Studio"},
         "metadata":{"approvalGate":{"approvalId":"$approvalId","toolName":"ticket_comment_add","status":"pending"}}}""")
@@ -234,11 +235,20 @@ private class ExampleTeam(
             "/api/v1/messaging/threads/proof/runs/run/thinking" -> """{"run":{"status":"failed"},"entries":[
                 {"id":"first","kind":"status","content":"Checked the print queue."},
                 {"id":"second","kind":"tool","content":"Opened the approved proof."}]}"""
+            "/api/v1/workflows/secrets" -> {
+                val request = requireNotNull(body)
+                check(request.text("name") == "SERVICE_SECRET" && request.text("scopeType") == "personal")
+                check(request.text("value") == "fixture".repeat(3))
+                savedToVault = true
+                JSONObject().put("name", request.text("name")).toString()
+            }
             "/api/v1/messaging/threads/proof/messages/one" -> JSONObject().put("message", parent).toString()
             "/api/v1/messaging/threads/proof/messages" -> if (body == null) {
                 if (clients.fault == "reconnect") delay(4600)
                 JSONArray(if (path.contains("rootMessageId=one")) replies else messages).toString()
             } else {
+                check(!body.toString().contains("fixture".repeat(3)))
+                if (body.text("content").contains("saved as SERVICE_SECRET")) check(savedToVault)
                 if (body.text("content").startsWith("@Morgan PA")) {
                     val addressed = body.getJSONArray("agentMentions").getJSONObject(0)
                     check(addressed.getString("agentId") == "bb33ab88-5820-40c4-af80-feec2dcb94a8")

@@ -133,9 +133,11 @@ internal class PageSession(
         exchange(path, if (body == null) "GET" else "POST", body)
     suspend fun get(path: String) = page(path).getJSONObject("data")
     suspend fun post(path: String, body: JSONObject) = page(path, body).obj("data")
-    suspend fun upload(uri: String, name: String, mimeType: String, path: String = "/api/v1/knowledge/uploads"): JSONObject {
+    suspend fun upload(
+        uri: String, name: String, mimeType: String, path: String = "/api/v1/knowledge/uploads", maxBytes: Long = Long.MAX_VALUE,
+    ): JSONObject {
         val wire = perform(mapOf("kind" to "upload", "path" to path, "method" to "POST", "uri" to uri,
-            "name" to name, "mimeType" to mimeType))
+            "name" to name, "mimeType" to mimeType, "maxBytes" to maxBytes.toString()))
         return JSONObject(wire).getJSONObject("data")
     }
     suspend fun download(path: String, name: String, maxBytes: Long = Long.MAX_VALUE) =

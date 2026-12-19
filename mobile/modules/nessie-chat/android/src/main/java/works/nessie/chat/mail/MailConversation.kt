@@ -50,7 +50,9 @@ internal fun MailThread(
         NessieSpinner(label = session.copy("Loading…"))
         return
     }
-    PageNote(data.text("subject").ifEmpty { session.mail("mail.noSubject") })
+    PageNote(messages.firstOrNull()?.text("subject").orEmpty().ifBlank {
+        data.text("subject").ifBlank { session.mail("mail.noSubject") }
+    })
     messages.forEach { message ->
         NessieSection {
             PageNote(message.text("from"))

@@ -16,7 +16,6 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.BufferedSink
-import okio.source
 import org.json.JSONObject
 import org.json.JSONArray
 import java.io.File
@@ -306,7 +305,18 @@ class NessieChatModule : Module() {
         val part = object : RequestBody() {
             override fun contentType() = options.getValue("mimeType").toMediaType()
             override fun writeTo(sink: BufferedSink) {
-                requireNotNull(context.contentResolver.openInputStream(uri)).source().use { sink.writeAll(it) }
+                val limit = options["maxBytes"]?.toLongOrNull() ?: Long.MAX_VALUE
+                requireNotNull(context.contentResolver.openInputStream(uri)).use { input ->
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    var total = 0L
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        check(total <= limit) { "Attachment too large" }
+                        sink.write(buffer, 0, count)
+                    }
+                }
             }
         }
         return MultipartBody.Builder().setType(MultipartBody.FORM)

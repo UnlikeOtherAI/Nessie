@@ -29,7 +29,9 @@ internal class ConversationDraft(private val store: SharedPreferences, private v
     var goal by mutableStateOf(saved.optBoolean("goal"))
     var sending by mutableStateOf(false)
 
-    private fun snapshot() = JSONObject().put("content", text).put("files", JSONArray(files))
+    // A held value lives in memory only. Do not include it in the recoverable draft.
+    private fun snapshot() = JSONObject().put("content", if (ChatSecretScan.capture(text) == null) text else "")
+            .put("files", JSONArray(files))
             .put("mentions", JSONArray(mentions)).put("alsoSend", alsoSend)
             .put("confirmation", confirmation).put("goal", goal).putOpt("attempt", attempt)
 
@@ -91,6 +93,8 @@ internal fun ConversationComposer(
     val copy = session.copy
     val context = LocalContext.current
     val actions = rememberActions()
+    var held by remember(draft) { mutableStateOf<HeldCredential?>(null) }
+    var oversized by remember(draft) { mutableStateOf(false) }
     var tools by remember { mutableStateOf(false) }
     var computer by remember { mutableStateOf(false) }
     var browser by remember { mutableStateOf(false) }
@@ -106,16 +110,24 @@ internal fun ConversationComposer(
         recipients ?: session.page("${route.channelApi}/members").rows("data")
     }
     val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if (uris.isNotEmpty() && draft.attempt == null) actions.submit("files", copy("Could not read the selected file.")) {
+        if (uris.isEmpty() || draft.attempt != null) return@rememberLauncherForActivityResult
+        actions.submitRecovering("files", { error ->
+            if ((error as? PageFailure)?.code == "TOO_MANY_FILES") copy("You can attach up to %lld files per message.", 10)
+            else copy("Could not read the selected file.")
+        }) {
+            if (uris.size + draft.files.size > 10) throw PageFailure("TOO_MANY_FILES")
             for (uri in uris) {
                 val resolver = context.contentResolver
                 val local = withContext(Dispatchers.IO) {
-                    val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-                        if (it.moveToFirst()) it.getString(0) else null
+                    val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use {
+                        if (!it.moveToFirst()) return@use null
+                        val size = it.getColumnIndex(OpenableColumns.SIZE)
+                        if (size >= 0 && !it.isNull(size)) require(it.getLong(size) <= 25L * 1024 * 1024)
+                        it.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { column -> column >= 0 }?.let(it::getString)
                     } ?: copy("Files")
                     name to (resolver.getType(uri) ?: "application/octet-stream")
                 }
-                val uploaded = session.upload(uri.toString(), local.first, local.second)
+                val uploaded = session.upload(uri.toString(), local.first, local.second, maxBytes = 25L * 1024 * 1024)
                 if (uploaded.id.isEmpty()) throw PageFailure("ATTACHMENT_UNAVAILABLE")
                 if (uploaded.text("filename").isEmpty()) uploaded.put("filename", local.first)
                 draft.files = draft.files + uploaded
@@ -156,14 +168,37 @@ internal fun ConversationComposer(
             .distinctBy { Triple(it.text("type"), it.id, it.text("principalUserId")) }
         draft.save()
     }
-    val send: () -> Unit = {
-        if (draft.attempt != null || draft.text.isNotBlank() || draft.files.isNotEmpty()) {
+    fun beginSend(asFile: Boolean = false) {
+        if (held != null || actions.busy != null || audience != null) return
+        val content = draft.attempt?.text("content") ?: draft.text.trim()
+        val credential = ChatSecretScan.capture(content)
+        if (credential != null) {
+            held = credential
+            draft.text = ""
+            draft.attempt = null
+            draft.save()
+            return
+        }
+        if (draft.attempt == null && content.length > 4000 && !asFile) {
+            oversized = true
+            return
+        }
+        if (draft.attempt != null || content.isNotEmpty() || draft.files.isNotEmpty()) {
             actions.submitRecovering("send", copy::sendFailure) {
                 val pending = draft.attempt
                 if (pending != null) {
                     conversationDeliver(session, route, agent, agentHome, draft, state, pending)
                 } else {
-                    val available = if (needsDirectory && directory.value == null) {
+                    if (asFile) {
+                        if (draft.files.size >= 10) throw PageFailure("TOO_MANY_FILES")
+                        val file = uploadPastedText(session, context, content)
+                        draft.files = draft.files + file
+                        draft.text = "Shared file: " + file.text("filename").ifBlank { "pasted-text.txt" }
+                        draft.mentions = emptyList()
+                        draft.goal = false
+                        draft.save()
+                    }
+                    val available = if (!asFile && needsDirectory && directory.value == null) {
                         val users = session.page("/api/v1/identity/users").rows("data")
                         mentionTargets(members.value.orEmpty(), users, roomAgents, channel, session.route.user, copy("Personal Assistant"))
                     } else candidates
@@ -184,7 +219,25 @@ internal fun ConversationComposer(
             }
         }
     }
-    val dictation = if (activeCall == null && draft.attempt == null && actions.busy == null && audience == null) {
+    val send: () -> Unit = { beginSend() }
+    held?.let { credential ->
+        ConversationCredential(session, channel, credential, discard = {
+            held = null
+            draft.mentions = emptyList()
+            draft.save()
+        }, saved = { safe ->
+            held = null
+            draft.text = safe
+            draft.goal = false
+            draft.save()
+            beginSend()
+        })
+    }
+    NessieConfirm(oversized, copy("Send as a file?"), copy("Send as a file"), copy("Keep editing"),
+        onConfirm = { oversized = false; beginSend(asFile = true) }, onDismiss = { oversized = false },
+        message = copy("This message is longer than %lld characters. Send it as a text file instead?", 4000),
+        destructive = false)
+    val dictation = if (held == null && activeCall == null && draft.attempt == null && actions.busy == null && audience == null) {
         rememberDictationControl(session) { words ->
             draft.text = listOf(draft.text, words).filter(String::isNotBlank).joinToString(" ")
             draft.save()
@@ -201,7 +254,7 @@ internal fun ConversationComposer(
             },
             copy("Message"), send,
             modifier = Modifier.weight(1f),
-            isBusy = actions.busy != null || dictation?.active == true,
+            isBusy = held != null || actions.busy != null || dictation?.active == true,
             canSend = draft.attempt != null || draft.text.isNotBlank() || draft.files.isNotEmpty(),
             leading = NessieBarAction(NessieIconName.PlusCircle, copy("conversation.tools"), enabled = draft.attempt == null) {
                 tools = true
@@ -249,7 +302,7 @@ internal fun ConversationComposer(
         )
     }
     if (computer && top && bound.isNotEmpty()) {
-        ConversationComputer(session, route.thread, channel.text("projectId"), bound, draft.text) { launched ->
+        ConversationComputer(session, route.thread, channel.text("projectId"), bound, safeChatDraft(draft.text)) { launched ->
             computer = false
             if (launched) {
                 draft.text = ""
@@ -265,7 +318,7 @@ internal fun ConversationComposer(
     NessieSheet(copy("conversation.tools"), tools, { tools = false }) {
         Column {
             NessieListRow(copy("conversation.attachFiles"), onClick = { tools = false; pickFiles.launch(arrayOf("*/*")) })
-            if (recipients == null && activeCall == null) NessieListRow(copy("Record voice message"),
+            if (recipients == null && activeCall == null && draft.files.size < 10) NessieListRow(copy("Record voice message"),
                 leading = NessieRowLeading.Icon(NessieIconName.Microphone), onClick = { tools = false; recording = true })
             NessieListRow(copy("Mention person or agent"), onClick = { trigger("@") })
             if (!plain) NessieListRow(copy("Mention channel"), onClick = { trigger("#") })
@@ -318,7 +371,7 @@ internal fun ConversationComposer(
             }
         }
     }
-    if (workTools && research) ConversationResearch(session, route, draft.text, { research = false }, actions)
+    if (workTools && research) ConversationResearch(session, route, safeChatDraft(draft.text), { research = false }, actions)
 }
 
 private fun conversationAttempt(

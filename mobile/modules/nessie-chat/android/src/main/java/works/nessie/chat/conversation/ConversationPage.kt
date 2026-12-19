@@ -284,5 +284,5 @@ internal fun ConversationPage(session: PageSession) {
             }
         }
     }
-    if (research && canWrite) ConversationResearch(session, route, draft.text, { research = false }, actions)
+    if (research && canWrite) ConversationResearch(session, route, safeChatDraft(draft.text), { research = false }, actions)
 }

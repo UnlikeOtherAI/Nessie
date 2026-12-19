@@ -94,10 +94,14 @@ internal fun addressMentions(
     if (people.isNotEmpty()) body.put("channelMentionUserIds", JSONArray(people.toList()))
 }
 
-internal fun PageCopy.sendFailure(error: Exception): String = invoke(when ((error as? PageFailure)?.code) {
-    "AMBIGUOUS_PERSON" -> "Choose the person from the @ menu. More than one teammate has this name."
-    "AMBIGUOUS_AGENT" -> "Pick each assistant again from the @ menu. Two of them have the same name."
-    "ASSISTANT_GONE" -> "A mentioned assistant is no longer in this conversation. Update the mention before sending."
-    "MENTION_UNAVAILABLE" -> "A mentioned person is no longer available in this team. Update the mention before sending."
-    else -> "conversation.couldNotSendMessage"
-})
+internal fun PageCopy.sendFailure(error: Exception): String {
+    val code = (error as? PageFailure)?.code
+    if (code == "TOO_MANY_FILES") return invoke("You can attach up to %lld files per message.", 10)
+    return invoke(when (code) {
+        "AMBIGUOUS_PERSON" -> "Choose the person from the @ menu. More than one teammate has this name."
+        "AMBIGUOUS_AGENT" -> "Pick each assistant again from the @ menu. Two of them have the same name."
+        "ASSISTANT_GONE" -> "A mentioned assistant is no longer in this conversation. Update the mention before sending."
+        "MENTION_UNAVAILABLE" -> "A mentioned person is no longer available in this team. Update the mention before sending."
+        else -> "conversation.couldNotSendMessage"
+    })
+}

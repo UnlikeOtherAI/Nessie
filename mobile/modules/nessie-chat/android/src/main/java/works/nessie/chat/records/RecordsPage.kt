@@ -204,6 +204,7 @@ private fun RecordDetails(session: PageSession, actions: PageActions, scope: Cli
         if (!deleted) {
             RecordJournal(session, actions, bound, schema, id, role)
             RecordAssignedContacts(session, actions, bound, id, role)
+            if (role == "person" && scope.kind == "contacts") RecordMarketing(session, actions, id)
             RecordStageSettings(session, actions, bound, schema)
             RecordAffiliations(session, actions, bound, record, schema, catalog, role)
             RecordRelations(session, actions, bound, record, schema, catalog)
