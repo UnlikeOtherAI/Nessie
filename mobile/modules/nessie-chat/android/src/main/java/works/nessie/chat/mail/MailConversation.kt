@@ -145,7 +145,7 @@ internal fun MailCompose(
     val initial = readPage(store, actions.version) {
         val receipt = store.read()
         val seed = when {
-            receipt.has("outgoing") -> receipt.obj("form")
+            receipt.has("form") -> receipt.obj("form")
             segment(draftRoute).isNotEmpty() -> session.get(account.endpoint + "/drafts/" + segment(draftRoute))
             segment(thread).isNotEmpty() -> session.get(clientsQuery(account.endpoint + "/threads/" + segment(thread),
                 mapOf("folder" to folder)))
@@ -198,8 +198,8 @@ internal fun MailCompose(
     }
     var signature by remember(address) { mutableStateOf(seed.optBoolean("includeSignature", true)) }
     var rich by remember(address) { mutableStateOf(seed.text("format") != "plain") }
-    var draftId by remember(address) { mutableStateOf(seed.id.takeIf { draftRoute.isNotEmpty() }.orEmpty()) }
-    var createKey by remember(address) { mutableStateOf(UUID.randomUUID().toString()) }
+    var draftId by remember(address) { mutableStateOf(receipt.text("draftId").ifEmpty { seed.id.takeIf { draftRoute.isNotEmpty() }.orEmpty() }) }
+    var createKey by remember(address) { mutableStateOf(receipt.text("createKey").ifEmpty { UUID.randomUUID().toString() }) }
     var sendKey by remember(address) { mutableStateOf(UUID.randomUUID().toString()) }
     var sendId by remember(address) { mutableStateOf(receipt.text("actionId")) }
     var undoUntil by remember(address) { mutableLongStateOf(receipt.optLong("undoUntil")) }
@@ -219,16 +219,6 @@ internal fun MailCompose(
     }
     val pickFile = rememberMailFilePicker(session, actions, onUploaded = ::attach)
     val pickMedia = rememberMailFilePicker(session, actions, media = true, onUploaded = ::attach)
-    suspend fun releaseSend() {
-        store.clear()
-        pendingSend = null
-        sendingStatus = ""
-        draftId = ""
-        sendId = ""
-        savedSnapshot = null
-        createKey = UUID.randomUUID().toString()
-        sendKey = UUID.randomUUID().toString()
-    }
     val enabled = actions.busy == null && sendId.isEmpty() && pendingSend == null
     val ready = enabled && recipients(to).isNotEmpty() && body.isNotBlank()
 
@@ -248,22 +238,7 @@ internal fun MailCompose(
             }
         }
 
-    suspend fun save(): JSONObject {
-        val outgoing = payload()
-        val snapshot = outgoing.toString()
-        val current = draftId
-        val path = account.endpoint + "/drafts"
-        val result = if (current.isEmpty()) session.post(path, outgoing.put("idempotencyKey", createKey))
-        else session.exchange("$path/${segment(current)}", "PATCH", outgoing).obj("data")
-        if (current.isEmpty()) {
-            check(result.id.isNotEmpty())
-            draftId = result.id
-        }
-        savedSnapshot = snapshot
-        return result
-    }
-
-    fun freeze(outgoing: JSONObject): JSONObject {
+    fun freeze(outgoing: JSONObject? = null): JSONObject {
         val form = JSONObject().put("toText", to).put("ccText", cc).put("bccText", bcc)
             .put("subject", subject).put("body", body).put("includeSignature", signature)
             .put("format", if (rich) "rich" else "plain")
@@ -271,9 +246,52 @@ internal fun MailCompose(
             .put("forwarded", JSONArray(forwarded.map { JSONObject().put("name", it.name).put("reference", it.reference) }))
         if (message != null) form.put("original", JSONObject().put("messageId", message.text("messageId")))
         return JSONObject().put("form", form).put("outgoing", outgoing)
+            .put("createKey", createKey).put("draftId", draftId)
+    }
+
+    suspend fun releaseSend() {
+        draftId = ""
+        savedSnapshot = null
+        createKey = UUID.randomUUID().toString()
+        sendKey = UUID.randomUUID().toString()
+        store.save(freeze())
+        pendingSend = null
+        sendingStatus = ""
+        sendId = ""
+    }
+
+    suspend fun save(): JSONObject {
+        val outgoing = payload()
+        val snapshot = outgoing.toString()
+        val current = draftId
+        val path = account.endpoint + "/drafts"
+        // Persist the creation key before any request that can create a draft.
+        store.save(freeze())
+        val result = if (current.isEmpty()) session.post(path, outgoing.put("idempotencyKey", createKey))
+        else session.exchange("$path/${segment(current)}", "PATCH", outgoing).obj("data")
+        if (current.isEmpty()) {
+            check(result.id.isNotEmpty())
+            draftId = result.id
+            store.save(freeze())
+        }
+        savedSnapshot = snapshot
+        return result
     }
 
     val snapshot = payload().toString()
+    val form = freeze()
+    val formKey = form.toString()
+    val initialForm = remember(address) { formKey }
+    var edited by remember(address) { mutableStateOf(receipt.has("form")) }
+    DisposableEffect(store, formKey, pendingSend == null && sendId.isEmpty()) {
+        if (pendingSend == null && sendId.isEmpty() && (edited || formKey != initialForm)) {
+            edited = true
+            store.enqueueEdit(form)
+        }
+        onDispose { }
+    }
+    if (store.editFailed && enabled) NessieErrorState(session.mail("mail.draftUnavailable"),
+        layout = NessieStateLayout.Inline, onRetry = { store.enqueueEdit(form) })
     LaunchedEffect(address, snapshot, pendingSend, sendId) {
         if (providerDraft && ready && snapshot != savedSnapshot) {
             delay(1_500)
@@ -396,15 +414,15 @@ internal fun MailCompose(
                 JSONObject().put("draftId", draftId).put("expectedFingerprint", fingerprint)
             } else payload().put("folder", folder).put("idempotencyKey", sendKey)
             val frozen = freeze(outgoing.put("holdMs", 15_000))
-            store.save(frozen)
             pendingSend = outgoing
+            store.save(frozen)
             val result = try {
                 session.post(account.endpoint + "/send", outgoing)
             } catch (error: PageFailure) {
                 val status = error.code.removePrefix("HTTP_").toIntOrNull()
                 if (!retrying && status != null && status in 400..499 && status !in setOf(408, 429) &&
                     error.detail?.text("code") !in setOf("DELIVERY_UNKNOWN", "SEND_KEY_REUSED")) {
-                    store.clear()
+                    store.save(freeze())
                     pendingSend = null
                 }
                 throw error

@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import org.json.JSONArray
+import org.json.JSONObject
 import java.util.Locale
 import works.nessie.ui.*
 
@@ -88,9 +89,35 @@ private fun ClientTranslationSettings(session: PageSession, actions: PageActions
     val team = readPage(session.route.owner to path, actions.version) { session.get(path) }
     fun text(key: String) = session.clientSettings("comms.translation.$key")
     fun name(code: String) = Locale.forLanguageTag(code).getDisplayName(session.copy.locale).ifEmpty { code }
+    var personalRetry by remember { mutableStateOf<Pair<String, Any>?>(null) }
+    var teamRetry by remember { mutableStateOf<JSONObject?>(null) }
+    var personalSaved by remember { mutableStateOf(false) }
+    var teamSaved by remember { mutableStateOf(false) }
+    val failure = session.copy("settings.unsaved")
+    val saved = session.clientSettings("common.autosave.saved")
     fun preference(key: String, value: Any) {
-        actions.submit(key, session.records("fields.loadFailed")) {
+        actions.submit(key, failure) {
+            personalRetry = key to value
+            personalSaved = false
             session.clientsWrite("/api/auth/me/preferences", "PATCH", clientsBody(key to value))
+            personalRetry = null
+            personalSaved = true
+            actions.refresh()
+        }
+    }
+    fun writeTeam(payload: JSONObject) {
+        actions.submitRecovering("translation-team", { error ->
+            actions.refresh()
+            if (error is PageFailure && error.code in setOf("HTTP_403", "HTTP_409", "HTTP_412")) {
+                teamRetry = null
+                text("changedElsewhere")
+            } else failure
+        }) {
+            teamRetry = payload
+            teamSaved = false
+            session.clientsWrite(path, "PATCH", payload)
+            teamRetry = null
+            teamSaved = true
             actions.refresh()
         }
     }
@@ -115,19 +142,31 @@ private fun ClientTranslationSettings(session: PageSession, actions: PageActions
                     "automatic" to text("modeAutomatic"))) { preference("clientsTranslationMode", it) }
         }
     }
+    if (actions.busy == null) personalRetry?.let { choice ->
+        PageButton(session.copy("Try again")) { preference(choice.first, choice.second) }
+    }
+    if (personalSaved) PageNote(saved)
     ClientsRead(session, team, actions, session.records("fields.loadFailed")) { data ->
+        val pending = teamRetry
+        if (pending != null && actions.busy == null && !team.loading && !team.failed) {
+            val changed = pending.optInt("expectedRevision") != data.optInt("revision")
+            when {
+                !data.optBoolean("canManage") -> PageNote(text("changedElsewhere"))
+                changed && pending.optBoolean("enabled") == data.optBoolean("enabled") &&
+                    pending.text("modelTier") == data.text("modelTier") -> PageNote(saved)
+                changed -> PageNote(text("changedElsewhere"))
+                else -> {
+                    PageNote(session.clientSettings("modelTiers.tiers.${pending.text("modelTier")}.name"))
+                    PageButton(session.copy("Try again")) { writeTeam(pending) }
+                }
+            }
+        }
+        if (teamSaved) PageNote(saved)
         if (data.optBoolean("canManage")) NessieSection(title = text("thisTeam")) {
             val tier = data.text("modelTier")
             fun save(enabled: Boolean, model: String) {
-                if (model.isEmpty()) return
-                actions.submit("translation-team", text("changedElsewhere")) {
-                    try {
-                        session.clientsWrite(path, "PATCH", clientsBody("expectedRevision" to data.optInt("revision"),
-                            "enabled" to enabled, "modelTier" to model))
-                    } finally {
-                        if (session.active()) actions.refresh()
-                    }
-                }
+                if (model.isEmpty() || team.loading || team.failed) return
+                writeTeam(clientsBody("expectedRevision" to data.optInt("revision"), "enabled" to enabled, "modelTier" to model))
             }
             NessieSwitchRow(text("aiTranslation"), data.optBoolean("enabled"), { save(it, tier) },
                 isBusy = actions.busy != null, lockedReason = if (tier.isEmpty()) text("chooseLevelFirst") else null)

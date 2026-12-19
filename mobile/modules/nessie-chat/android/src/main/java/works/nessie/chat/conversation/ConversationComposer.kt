@@ -124,14 +124,50 @@ internal fun ConversationComposer(
         }
     }
     var audience by remember(route) { mutableStateOf<ConversationAudience?>(null) }
+    fun trigger(prefix: String) {
+        tools = false
+        draft.text = draft.text.let { if (it.isEmpty() || it.last().isWhitespace()) it else "$it " } + prefix
+        draft.save()
+    }
+    val mentionStart = if (plain) draft.text.lastIndexOf('@') else draft.text.lastIndexOfAny(charArrayOf('@', '#'))
+    val roomMention = draft.text.getOrNull(mentionStart) == '#'
+    val mentionQuery = if (mentionStart >= 0) draft.text.substring(mentionStart + 1) else ""
+    val wantsMention = draft.attempt == null && actions.busy == null && audience == null && mentionStart >= 0 && mentionQuery.none { it.isWhitespace() } &&
+        (mentionStart == 0 || draft.text[mentionStart - 1].isWhitespace())
+    val roomAgents = agents.filter {
+        (!family || it.text("agentKind") == "personal_assistant" || !it.optBoolean("systemManaged")) &&
+            (recipients != null || it.id == agent?.id || it.conversationServes(route.channel))
+    }
+    val needsDirectory = recipients == null && draft.text.indices.any { isMentionStart(draft.text, it) }
+    val directory = readPage(route.channel to needsDirectory, actions.version) {
+        if (needsDirectory) session.page("/api/v1/identity/users").rows("data") else emptyList()
+    }
+    val rooms = readPage(wantsMention && roomMention, actions.version) {
+        if (!roomMention || !wantsMention) emptyList() else session.page("/api/v1/messaging/channels").rows("data")
+            .filter { it.text("type") != "dm" && it.text("systemChannelType").isBlank() && it.conversationLabel().isNotBlank() }
+    }
+    val guests = (members.value.orEmpty().map { it.optJSONObject("user") ?: it } + directory.value.orEmpty())
+        .filter { it.optBoolean("guest") }.map { it.id }.toSet()
+    val candidates = mentionTargets(members.value.orEmpty(), directory.value.orEmpty(), roomAgents,
+        channel, session.route.user, copy("Personal Assistant"))
+    fun insertMention(target: MentionTarget) {
+        draft.text = draft.text.substring(0, mentionStart) + "@${target.insertion} "
+        draft.mentions = (draft.mentions + target.pick())
+            .distinctBy { Triple(it.text("type"), it.id, it.text("principalUserId")) }
+        draft.save()
+    }
     val send: () -> Unit = {
         if (draft.attempt != null || draft.text.isNotBlank() || draft.files.isNotEmpty()) {
-            actions.submit("send", copy("conversation.couldNotSendMessage")) {
+            actions.submitRecovering("send", copy::sendFailure) {
                 val pending = draft.attempt
                 if (pending != null) {
                     conversationDeliver(session, route, agent, agentHome, draft, state, pending)
                 } else {
-                    val request = conversationAttempt(draft, route, channel, session.route.user)
+                    val available = if (needsDirectory && directory.value == null) {
+                        val users = session.page("/api/v1/identity/users").rows("data")
+                        mentionTargets(members.value.orEmpty(), users, roomAgents, channel, session.route.user, copy("Personal Assistant"))
+                    } else candidates
+                    val request = conversationAttempt(draft, route, channel, session.route.user, available)
                     if (top) device?.let { request.put("kelpieDeviceId", it.id) }
                     if (resolveNew != null) {
                         val (channelId, threadId) = resolveNew()
@@ -147,40 +183,6 @@ internal fun ConversationComposer(
                 }
             }
         }
-    }
-    fun trigger(prefix: String) {
-        tools = false
-        draft.text = draft.text.let { if (it.isEmpty() || it.last().isWhitespace()) it else "$it " } + prefix
-        draft.save()
-    }
-    val mentionStart = if (plain) draft.text.lastIndexOf('@') else draft.text.lastIndexOfAny(charArrayOf('@', '#'))
-    val roomMention = draft.text.getOrNull(mentionStart) == '#'
-    val mentionQuery = if (mentionStart >= 0) draft.text.substring(mentionStart + 1) else ""
-    val wantsMention = draft.attempt == null && actions.busy == null && audience == null && mentionStart >= 0 && mentionQuery.none { it.isWhitespace() } &&
-        (mentionStart == 0 || draft.text[mentionStart - 1].isWhitespace())
-    val roomAgents = agents.filter {
-        (!family || it.text("agentKind") == "personal_assistant" || !it.optBoolean("systemManaged")) &&
-            (recipients != null || it.id == agent?.id || it.conversationServes(route.channel))
-    }
-    val directory = readPage(route.channel to (wantsMention && !roomMention || audience != null), actions.version) {
-        if (recipients != null || ((!wantsMention || roomMention) && audience == null)) emptyList() else session.page("/api/v1/identity/users").rows("data")
-    }
-    val rooms = readPage(wantsMention && roomMention, actions.version) {
-        if (!roomMention || !wantsMention) emptyList() else session.page("/api/v1/messaging/channels").rows("data")
-            .filter { it.text("type") != "dm" && it.text("systemChannelType").isBlank() && it.conversationLabel().isNotBlank() }
-    }
-    val guests = (members.value.orEmpty().map { it.optJSONObject("user") ?: it } + directory.value.orEmpty())
-        .filter { it.optBoolean("guest") }.map { it.id }.toSet()
-    val people = directory.value.orEmpty().map { Triple("user", it.id, it.conversationLabel()) }
-    val candidates = (members.value.orEmpty().map {
-        val user = it.optJSONObject("user") ?: it
-        Triple("user", it.text("userId").ifEmpty { user.id }, user.conversationLabel())
-    } + people + roomAgents.map { Triple("agent", it.id, it.conversationLabel()) }).distinctBy { it.first to it.second }
-    val insertMention = { type: String, id: String, name: String ->
-        draft.text = draft.text.substring(0, mentionStart) + "@$name "
-        draft.mentions = (draft.mentions + JSONObject().put("type", type).put("id", id).put("name", name))
-            .distinctBy { it.text("type") to it.text("id") }
-        draft.save()
     }
     val dictation = if (activeCall == null && draft.attempt == null && actions.busy == null && audience == null) {
         rememberDictationControl(session) { words ->
@@ -222,11 +224,14 @@ internal fun ConversationComposer(
                             })
                         }
                 }
-                if (wantsMention && !roomMention) candidates.filter { (_, id, name) ->
-                    id.isNotEmpty() && name.isNotEmpty() && name.startsWith(mentionQuery, ignoreCase = true)
-                }.take(5).forEach { (type, id, name) ->
-                    NessieListRow(name, meta = if (type == "user" && id in guests) copy("guest") else null,
-                        onClick = { insertMention(type, id, name) })
+                if (wantsMention && !roomMention) candidates.filter {
+                    it.label.startsWith(mentionQuery, ignoreCase = true) || it.insertion.startsWith(mentionQuery, ignoreCase = true)
+                }.take(5).forEach { target ->
+                    NessieListRow(target.label, meta = when {
+                        target.kind == "user" && target.id in guests -> copy("guest")
+                        target.principal.isNotEmpty() -> "@${target.insertion}"
+                        else -> null
+                    }, onClick = { insertMention(target) })
                 }
                 draft.files.forEach { file ->
                     NessieListRow(file.text("filename"), accessory = NessieRowAccessory.Chevron, onClick = {
@@ -318,16 +323,11 @@ internal fun ConversationComposer(
 
 private fun conversationAttempt(
     draft: ConversationDraft, route: ConversationRoute, channel: JSONObject, user: String,
+    candidates: List<MentionTarget>,
 ): JSONObject {
     val body = JSONObject().put("content", draft.text.trim()).put("clientMessageId", UUID.randomUUID().toString())
     if (draft.files.isNotEmpty()) body.put("attachmentIds", JSONArray(draft.files.map { it.id }))
-    val mentions = draft.mentions.filter { conversationContainsMention(draft.text, it.text("name")) }
-    val agents = mentions.filter { it.text("type") == "agent" }
-    if (agents.isNotEmpty()) body.put("agentMentions", JSONArray(agents.map {
-        JSONObject().put("type", "agent").put("agentId", it.id)
-    }))
-    val users = mentions.filter { it.text("type") == "user" && it.id != user }
-    if (users.isNotEmpty()) body.put("channelMentionUserIds", JSONArray(users.map { it.id }))
+    addressMentions(body, draft.text, draft.mentions, candidates, user)
     if (route.root.isNotEmpty()) body.put("rootMessageId", route.root).put("alsoSendToChannel", draft.alsoSend)
     if (draft.goal) body.put("explicitGoalIntent", true)
     if (draft.confirmation && channel.optBoolean("adminOnlyPosting") && channel.text("visibility") == "public") {

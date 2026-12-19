@@ -20,6 +20,7 @@ internal fun ConversationMessage(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onUnread: () -> Unit,
+    onThoughts: (String) -> Unit,
 ) {
     val t = session.copy
     val role = message.text("role")
@@ -50,7 +51,9 @@ internal fun ConversationMessage(
     val menu = if (!readable) emptyList() else listOf(buildList {
         if (canReply) add(NessieMenuItem(t("Reply in thread"), NessieIconName.Reply, onClick = reply))
         if (canPost) add(NessieMenuItem(t("Reaction"), onClick = onChooseReaction))
-        val content = message.text("content")
+        val content = t.messageText(message)
+        val run = message.obj("metadata").text("postedByRunId")
+        if (run.isNotEmpty()) add(NessieMenuItem(t("Thought process")) { onThoughts(run) })
         if (content.isNotEmpty()) add(NessieMenuItem(t("Copy text"), NessieIconName.Copy) { onCopy(content) })
         val scope = session.route
         messageLink(scope.messageLinkEntry, scope.organization, scope.team, channel.id, message.text("threadId"),
@@ -93,7 +96,7 @@ internal fun ConversationMessage(
     ) {
         if (readable) {
             if (!conversationCardsReplaceText(message)) {
-                TranscriptText(session, message.text("content"))
+                TranscriptText(session, t.messageText(message))
                 TranscriptMentions(session, route, message, agents, people)
             }
             ConversationCards(session, message, route.channel, route.thread, onRefresh)
@@ -112,7 +115,7 @@ internal fun ConversationMessage(
         }
     }
     if (showAuthor) ConversationAuthor(session, route, author, agent, name, { showAuthor = false })
-    if (ticket) NewTicket(session, message.text("content")) { ticket = false }
+    if (ticket) NewTicket(session, t.messageText(message)) { ticket = false }
 }
 
 @Composable
@@ -131,6 +134,7 @@ internal fun ConversationRun(
     data: JSONObject,
     agents: List<JSONObject>,
     actions: PageActions,
+    onThoughts: () -> Unit,
 ) {
     val copy = session.copy
     val agent = agents.firstOrNull { it.id == data.text("agentId") }
@@ -150,7 +154,8 @@ internal fun ConversationRun(
                 actions.submit(id, copy("Try again")) { session.post("$base/cancel", JSONObject()) }
             }),
         ))) {
-        TranscriptText(session, data.text("content").ifEmpty { data.text("thinking").ifEmpty { copy("Thinking…") } })
+        TranscriptText(session, data.text("content").ifEmpty { copy("Thinking…") })
+        NessieLink(copy("Thought process"), onClick = onThoughts)
     }
     NessieSheet(copy("conversation.steer"), steering, { steering = false },
         confirm = NessieSheetAction(copy("Send"), enabled = input.isNotBlank(), isLoading = actions.busy != null) {

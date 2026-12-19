@@ -37,13 +37,12 @@ internal fun DevMachines(session: PageSession) {
                     CardText(session.dev("machines.group.$group.description"))
                     if (rows.isEmpty()) NessieText(session.dev("machines.group.team.none"))
                     rows.forEach { machine ->
-                        NessieListRow(machine.text("label"), subtitle = devDetails(
-                            devInUse(session, machine.obj("sessions")),
-                            devAvailability(session, machine.obj("now").obj("sessions"), "machines.takingWork"),
-                            devMachineLoad(session, machine),
-                        ), meta = if (machine.isNull("pause")) null else session.dev("pauseAll.pill"),
+                        NessieListRow(machine.text("label"), subtitle = devInUse(session, machine.obj("sessions")),
+                            subtitleLines = Int.MAX_VALUE, meta = if (machine.isNull("pause")) null else session.dev("pauseAll.pill"),
                             accessory = NessieRowAccessory.Chevron,
                             onClick = { session.open(devMachinePath(machine.id)) })
+                        CardText(devAvailability(session, machine.obj("now").obj("sessions"), "machines.takingWork"))
+                        CardText(devMachineLoad(session, machine))
                     }
                 }
             }

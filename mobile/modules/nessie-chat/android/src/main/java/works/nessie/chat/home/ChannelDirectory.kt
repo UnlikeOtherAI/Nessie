@@ -35,7 +35,14 @@ internal data class ChannelDirectory(
     val teamName: String,
     val userName: String,
     val guest: Boolean,
+    val incomplete: Set<String> = emptySet(),
 ) {
+    fun awaits(path: String): Boolean = when {
+        path == "/channels/inbox/all" || path.startsWith("/channels/inbox/mail/") -> "mail" in incomplete
+        path.startsWith("/channels/inbox/") -> "inbox" in incomplete
+        else -> "favorites" in incomplete
+    }
+
     val allRows: List<DirectoryRow> get() = groups.flatMap { group -> group.rows.flatMap { listOf(it) + it.children } }
 }
 
@@ -55,13 +62,29 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
     val agents = async { page("/api/v1/agents?scope=all").rows("data") }
     fun list(path: String) = async { homeOptional { page("/api/v1/$path").rows("data") }.orEmpty() }
     fun optional(path: String) = async { homeOptional { get("/api/v1/$path") } ?: JSONObject() }
-    val favorites = list("messaging/favorites")
+    // Unavailable auxiliary lists must not masquerade as authoritative removals.
+    val incomplete = mutableSetOf<String>()
+    suspend fun <T> directoryPart(name: String, empty: T, fetch: suspend () -> T): T = try {
+        fetch()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        if (error !is PageFailure || error.code !in setOf("HTTP_403", "HTTP_404")) incomplete.add(name)
+        empty
+    }
+    val favorites = async {
+        directoryPart("favorites", emptyList()) { page("/api/v1/messaging/favorites").rows("data") }
+    }
     val assistant = optional("messaging/personal-assistant")
     val locked = list("messaging/channels/locked")
     val alerts = optional("messaging/alerts/summary")
-    val accounts = list("comms/mail/accounts")
+    val accounts = async {
+        directoryPart("mail", emptyList()) { page("/api/v1/comms/mail/accounts").rows("data") }
+    }
     val summary = optional("comms/mail/accounts/summary")
-    val inbox = optional("messaging/channels/inbox/unread")
+    val inbox = async {
+        directoryPart("inbox", JSONObject()) { get("/api/v1/messaging/channels/inbox/unread") }
+    }
     val presence = optional("identity/presence")
     val identity = me.await()
     check(identity.obj("context").text("teamId") == route.team && identity.obj("user").id == route.user)
@@ -161,7 +184,7 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
     }
     val mailboxes = accounts.await()
     val groups = listOfNotNull(
-        DirectoryGroup(t("Inbox"), inboxRows(t, inbox.await(), mailboxes, summary.await()),
+        DirectoryGroup(t("Inbox"), inboxRows(t, inbox.await(), mailboxes, summary.await(), "mail" in incomplete),
             if (mailboxes.any { it.optBoolean("canSend") && it.text("status") == "active" })
                 "/channels/inbox/mail/compose" else "/settings/accounts"),
         if (favoritesByKey.isEmpty()) null else DirectoryGroup(t("Starred"), stars.mapNotNull(favoritesByKey::get)),
@@ -170,15 +193,16 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
             t("There are no shared channels yet.")),
         DirectoryGroup(t("Direct messages"), direct, "message"),
     )
-    ChannelDirectory(groups, prefs, stars, alerts.await().optInt("unreadCount"), team, identity.obj("user").directoryName, guest)
+    ChannelDirectory(groups, prefs, stars, alerts.await().optInt("unreadCount"), team, identity.obj("user").directoryName, guest, incomplete.toSet())
 }
 
-private fun inboxRows(copy: PageCopy, inbox: JSONObject, accounts: List<JSONObject>, summary: JSONObject) = buildList {
+private fun inboxRows(copy: PageCopy, inbox: JSONObject, accounts: List<JSONObject>, summary: JSONObject,
+    loadingMail: Boolean) = buildList {
     val mail = accounts.filter { it.optBoolean("canRead") || it.text("status") == "needs_reauthorization" }
     val counts = summary.rows("accounts").associateBy { it.text("source") + ":" + it.text("accountId") }
     if (mail.size > 1) add(DirectoryRow(copy("All Inboxes"), "/channels/inbox/all", NessieIconName.Mailboxes,
         counts.values.sumOf { it.optInt("unreadCount") }))
-    if (mail.isEmpty()) add(DirectoryRow(copy("Connect email"), "/settings/accounts", NessieIconName.Mail))
+    if (!loadingMail && mail.isEmpty()) add(DirectoryRow(copy("Connect email"), "/settings/accounts", NessieIconName.Mail))
     mail.forEach { account ->
         val source = account.text("source")
         val id = segment(account.id)

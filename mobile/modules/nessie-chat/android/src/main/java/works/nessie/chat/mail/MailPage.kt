@@ -172,7 +172,12 @@ private fun MailList(
             session.open(clientsQuery(route, query + ("folder" to id)))
         }
     }
-    NessieTextField(search, { search = it }, session.mail("mail.search"), onSubmit = {
+    NessieTextField(search, {
+        search = it
+        if (it.isEmpty() && !query["query"].isNullOrEmpty()) {
+            session.open(clientsQuery(route, query - "query"))
+        }
+    }, session.mail("mail.search"), onSubmit = {
         session.open(clientsQuery(route, query + ("query" to search.trim().ifEmpty { null })))
     })
     val label = filters.first { it.first == filter }.second

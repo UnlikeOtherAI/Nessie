@@ -5,7 +5,9 @@ import org.json.JSONObject
 import java.util.Calendar
 
 /** The first client reply deliberately loses its response after committing. */
-internal class ExampleClients(private val server: android.content.SharedPreferences) {
+internal class ExampleClients(private val server: android.content.SharedPreferences, private val fault: String? = null) {
+    private var transcriptReads = 0
+    private var mailReads = 0
     private var mailingUnread = true
     private var flagged = false
     private var moved = false
@@ -56,7 +58,8 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
         "$newsletterApi/campaigns" -> JSONObject().put("campaigns", JSONArray(reports)).toString()
         in reports.map { "$newsletterApi/campaigns/${it.id}" } -> reports.first { path.endsWith(it.id) }.toString()
         in reports.map { "$newsletterApi/campaigns/${it.id}/report" } -> """{"links":[]}"""
-        "/api/v1/comms/mail/accounts" -> """[{"id":"box","source":"mailbox","label":"Print desk",
+        "/api/v1/comms/mail/accounts" -> if (fault == "mail" && mailReads++ == 0) throw PageFailure("HTTP_503")
+            else """[{"id":"box","source":"mailbox","label":"Print desk",
             "address":"desk@example.invalid","scope":"personal","status":"active","canRead":true,"canSend":true,"canCompose":true}]"""
         "/api/v1/comms/mail/accounts/summary" -> """{"accounts":[{"source":"mailbox","accountId":"box","unreadCount":1}]}"""
         "/api/v1/comms/mail/inbox/threads", "$mailbox/threads" ->
@@ -144,7 +147,11 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
             "{}"
         }
         CLIENT_CONVERSATIONS -> JSONObject().put("conversations", JSONArray().put(conversation)).toString()
-        "$CLIENT_CONVERSATIONS/client" -> JSONObject().put("conversation", conversation).put("messages", messages).toString()
+        "$CLIENT_CONVERSATIONS/client" -> {
+            if (++transcriptReads > 1 && fault == "revoked") throw PageFailure("HTTP_403")
+            if (transcriptReads == 2 && fault == "temporary") throw PageFailure("HTTP_503")
+            JSONObject().put("conversation", conversation).put("messages", messages).toString()
+        }
         "$CLIENT_CONVERSATIONS/client/seen", "$CLIENT_CONVERSATIONS/client/tickets",
         "$CLIENT_CONVERSATIONS/client/records", "$CLIENT_CONVERSATIONS/client/service-requests",
         "$CLIENT_CONVERSATIONS/client/crm-suggestions" -> "{}"
@@ -169,6 +176,11 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
         "/api/v1/identity/team/members" -> """{"items":[{"userId":"alex","email":"alex@example.invalid"}]}"""
         "/api/v1/comms/calendar/meetings" -> throw PageFailure("HTTP_409", JSONObject(
             """{"code":"CALENDAR_NOT_WRITABLE","details":{"reason":"not_connected"}}"""))
+        "/api/v1/comms/calendars/mine/events" -> {
+            val payload = requireNotNull(body)
+            check(!payload.getBoolean("everyone") && !payload.getBoolean("away") && payload.getJSONArray("attendees").length() == 0)
+            "{}"
+        }
         "/api/v1/comms/calendar/team-week" -> {
             val start = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 14); set(Calendar.MINUTE, 0) }
             val from = wireTime(start.time)
@@ -176,7 +188,9 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
             val roster = """[{"userId":"me","self":true},{"userId":"alex","label":"Alex Morgan"},
                 {"userId":"sam","label":"Sam Lee"}]"""
             """{"roster":$roster,"people":$roster,"calendars":[{"id":"calendar","name":"Studio","events":[{"id":"review","title":"Proof review",
-                "start":"$from","end":"${wireTime(start.time)}","location":"Print desk"}]}]}"""
+                "start":"$from","end":"${wireTime(start.time)}","location":"Print desk","online":true,"guests":["alex@example.invalid"],
+                "guestReplies":["accepted"],"moreGuests":2}]},{"id":"work","kind":"team","name":"Press","canChange":true},
+                {"id":"mine","kind":"person","name":"Personal","canChange":true}]}"""
         }
         else -> throw PageFailure("HTTP_404")
     }

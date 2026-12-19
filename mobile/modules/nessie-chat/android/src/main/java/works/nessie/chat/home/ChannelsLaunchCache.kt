@@ -15,6 +15,12 @@ import java.io.File
 
 private const val WEEK = 7L * 86_400_000
 
+internal sealed interface LaunchChoice {
+    data class Open(val row: DirectoryRow) : LaunchChoice
+    data object Retry : LaunchChoice
+    data object Unavailable : LaunchChoice
+}
+
 internal data class CachedDirectory(val scope: String, val team: String, val groups: List<DirectoryGroup>)
 
 /** Display only. Never persist a grant, a message preview, a command or a permission. */
@@ -48,11 +54,16 @@ internal object ChannelsLaunchCache {
 
     @Synchronized fun queue(scope: String, path: String) { pending = scope to path }
     @Synchronized fun cancel() { pending = null }
-    @Synchronized fun take(route: PageRoute, live: ChannelDirectory): DirectoryRow? {
+    @Synchronized fun take(route: PageRoute, live: ChannelDirectory): LaunchChoice? {
         val choice = pending ?: return null
+        if (scope(route) != choice.first) {
+            pending = null
+            return null
+        }
+        val row = live.allRows.find { !it.locked && it.path == choice.second }
+        if (row == null && live.awaits(choice.second)) return LaunchChoice.Retry
         pending = null
-        if (scope(route) != choice.first) return null
-        return live.allRows.find { !it.locked && it.path == choice.second }
+        return if (row == null) LaunchChoice.Unavailable else LaunchChoice.Open(row)
     }
 
     suspend fun save(context: Context, session: PageSession, directory: ChannelDirectory) =

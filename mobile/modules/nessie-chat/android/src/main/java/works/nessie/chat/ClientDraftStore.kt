@@ -4,7 +4,10 @@ import android.content.Context
 import android.util.AtomicFile
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
@@ -13,18 +16,32 @@ import java.security.MessageDigest
 /** A private draft is only ever reopened under its original server, person,
  * organisation and team. Reads and writes are serialized across route owners. */
 internal class ClientDraftStore(context: Context, scope: String) {
-    private companion object { val lock = Any() }
+    // All owners use the same ordered IO dispatcher. An edit queued before a send
+    // cannot subsequently replace the delivery receipt or recreate a cleared draft.
+    private companion object {
+        val lock = Any()
+        val io = Dispatchers.IO.limitedParallelism(1)
+        val edits = CoroutineScope(SupervisorJob() + io)
+    }
+    var editFailed by mutableStateOf(false)
+        private set
+
+    fun enqueueEdit(snapshot: JSONObject) {
+        edits.launch {
+            editFailed = try { save(snapshot); false } catch (_: java.io.IOException) { true }
+        }
+    }
     private val key = MessageDigest.getInstance("SHA-256").digest(scope.toByteArray()).joinToString("") { "%02x".format(it) }
     private val file = AtomicFile(File(context.noBackupFilesDir, "client-$key.json"))
 
-    suspend fun read(): JSONObject = withContext(Dispatchers.IO) {
+    suspend fun read(): JSONObject = withContext(io) {
         synchronized(lock) {
             try { JSONObject(file.readFully().decodeToString()) }
             catch (_: java.io.FileNotFoundException) { JSONObject() }
         }
     }
 
-    suspend fun save(snapshot: JSONObject) = withContext(Dispatchers.IO) {
+    suspend fun save(snapshot: JSONObject) = withContext(io) {
         synchronized(lock) {
             val stream = file.startWrite()
             try {
@@ -37,7 +54,7 @@ internal class ClientDraftStore(context: Context, scope: String) {
         }
     }
 
-    suspend fun clear() = withContext(Dispatchers.IO) {
+    suspend fun clear() = withContext(io) {
         synchronized(lock) { file.delete(); check(!file.baseFile.exists()) }
     }
 }

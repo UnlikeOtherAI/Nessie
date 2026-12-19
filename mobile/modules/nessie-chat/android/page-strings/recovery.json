@@ -1,0 +1,37 @@
+{
+  "en-GB": {
+    "Refresh": "Refresh",
+    "launch.unavailable": "This item is no longer available in this team.",
+    "settings.unsaved": "Your changes couldn’t be saved. Try again."
+  },
+  "en-US": {
+    "Refresh": "Refresh",
+    "launch.unavailable": "This item is no longer available in this team.",
+    "settings.unsaved": "Your changes couldn’t be saved. Try again."
+  },
+  "cs": {
+    "Refresh": "Obnovit",
+    "launch.unavailable": "Tato položka už v tomto týmu není dostupná.",
+    "settings.unsaved": "Změny se nepodařilo uložit. Zkuste to znovu."
+  },
+  "de": {
+    "Refresh": "Aktualisieren",
+    "launch.unavailable": "Dieser Eintrag ist in diesem Team nicht mehr verfügbar.",
+    "settings.unsaved": "Deine Änderungen konnten nicht gespeichert werden. Versuche es erneut."
+  },
+  "es": {
+    "Refresh": "Actualizar",
+    "launch.unavailable": "Este elemento ya no está disponible en este equipo.",
+    "settings.unsaved": "No se han podido guardar los cambios. Inténtalo de nuevo."
+  },
+  "fr": {
+    "Refresh": "Actualiser",
+    "launch.unavailable": "Cet élément n’est plus disponible dans cette équipe.",
+    "settings.unsaved": "Impossible d’enregistrer vos modifications. Réessayez."
+  },
+  "it": {
+    "Refresh": "Aggiorna",
+    "launch.unavailable": "Questo elemento non è più disponibile in questo team.",
+    "settings.unsaved": "Non è stato possibile salvare le modifiche. Riprova."
+  }
+}

@@ -76,8 +76,8 @@ internal class ConversationTranscriptState {
             val current = JSONObject((runs[id] ?: run).toString())
             val seen = chunks.getOrPut(id) { mutableSetOf() }
             val entries = run.rows("entries").filter { it.id.isEmpty() || seen.add(it.id) }
-            val text = entries.takeLast(40).joinToString("\n") { it.text("content") }
-            if (text.isNotBlank()) current.put("thinking", text)
+            val earlier = runs[id]?.rows("entries").orEmpty()
+            current.put("entries", org.json.JSONArray(earlier + entries))
             runs = runs + (id to current)
         }
         val sessions = session.get("${route.threadApi}/document-streams?active=1").rows("sessions")
@@ -103,9 +103,13 @@ internal class ConversationTranscriptState {
                 val previous = runs[run] ?: return
                 val chunk = data.id
                 if (chunk.isNotEmpty() && !chunks.getOrPut(run) { mutableSetOf() }.add(chunk)) return
-                val field = if (name == "stream.delta") "content" else "thinking"
                 val delta = data.text("content").ifEmpty { data.obj("preview").text("title") }
-                val next = JSONObject(previous.toString()).put(field, previous.text(field) + delta)
+                val next = JSONObject(previous.toString())
+                if (name == "stream.delta") next.put("content", previous.text("content") + delta)
+                else {
+                    val entry = JSONObject().put("id", chunk).put("content", delta).put("kind", name.substringAfterLast('.'))
+                    next.put("entries", org.json.JSONArray((previous.rows("entries") + entry).takeLast(200)))
+                }
                 runs = runs + (run to next)
             }
             "stream.done", "stream.error" -> {
@@ -219,6 +223,7 @@ internal fun ConversationTranscript(
     val target = session.uri.getQueryParameter("message")
         ?: session.uri.getQueryParameter("messageId") ?: session.route.highlightMessageId
     val unreadCount = channel.optInt("unreadCount")
+    var activity by remember(state) { mutableStateOf<String?>(null) }
     var unread by remember(state) { mutableStateOf("") }
     var positioned by remember(state, target) { mutableStateOf(false) }
     var highlighted by remember(state, target) { mutableStateOf("") }
@@ -275,8 +280,9 @@ internal fun ConversationTranscript(
             list.scrollToItem(rows.size + runs.size + state.documents.size + if (pending == null) 1 else 2)
         }
     }
-    LaunchedEffect(newest, positioned, state.acknowledgedEnabled, LocalGrantRevision.current) {
-        if (!positioned || !state.acknowledgedEnabled || newest.isEmpty() || state.acknowledged == newest ||
+    val reading = pageCanAcknowledge() && activity == null
+    LaunchedEffect(reading, newest, positioned, state.acknowledgedEnabled, LocalGrantRevision.current) {
+        if (!reading || !positioned || !state.acknowledgedEnabled || newest.isEmpty() || state.acknowledged == newest ||
             !channel.optBoolean("viewerIsMember", true)) return@LaunchedEffect
         val body = JSONObject()
         if (route.root.isNotEmpty()) body.put("rootMessageId", route.root).put("lastReadMessageId", newest)
@@ -328,6 +334,7 @@ internal fun ConversationTranscript(
                 },
                 onEdit = { editText = message.text("content"); editing = message },
                 onDelete = { removing = message },
+                onThoughts = { activity = it },
                 onUnread = {
                     actions.submit(message.id, copy("Try again")) {
                         session.post("${route.threadApi}/read", JSONObject()
@@ -349,13 +356,14 @@ internal fun ConversationTranscript(
             }
         }
         runs.forEach { (id, data) ->
-            item("run:$id") { ConversationRun(session, data, agents, actions) }
+            item("run:$id") { ConversationRun(session, data, agents, actions) { activity = id } }
         }
         state.documents.forEach { (id, document) ->
             item("document:$id") { NessieListRow(document.text("title"), subtitle = copy("Thinking…")) }
         }
         item("end") { Spacer(Modifier.height(NessieSpace.s8)) }
     }
+    activity?.let { id -> ConversationActivity(session, route, id, runs[id]) { activity = null } }
     if (!channel.optBoolean("viewerCanPost", true)) return
     editing?.let { message ->
         NessieSheet(copy("Edit message"), true, { editing = null },

@@ -15,12 +15,13 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
     val args = mapOf("identityId" to sender, "endpointId" to query["endpoint"])
     val path = if (senderMode) clientsQuery("$base/sender", args) else base
     val grant = LocalGrantRevision.current
-    val read = readPage(path to grant, actions.version) { session.get(path) }
+    var invalidation by remember(path) { mutableIntStateOf(0) }
+    val read = readPageWithPolicy(Triple(path, grant, invalidation), actions.version, clearOnAccessLoss = true) { session.get(path) }
     val value = read.value
     val conversation = value?.obj("conversation") ?: JSONObject()
     val permissions = conversation.obj("permissions")
-    var ticketAnchor by remember(base) { mutableStateOf<String?>(null) }
-    var earlier by remember(path, grant) { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var ticketAnchor by remember(path, value == null) { mutableStateOf<String?>(null) }
+    var earlier by remember(path, grant, value == null) { mutableStateOf<List<JSONObject>>(emptyList()) }
     var cursor by remember(path, value, grant) {
         mutableStateOf(value?.text("nextCursor").orEmpty().ifEmpty { value?.text("nextMessagesCursor").orEmpty() })
     }
@@ -28,8 +29,9 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
         .sortedBy { it.text("occurredAt") }
     val newestInbound = value?.rows("messages")?.lastOrNull { it.text("kind") == "inbound" }?.id.orEmpty()
     var seen by remember(base, grant) { mutableStateOf("") }
-    LaunchedEffect(base, newestInbound, grant) {
-        if (!client && !senderMode && newestInbound.isNotEmpty() && seen != newestInbound) {
+    val reading = pageCanAcknowledge() && ticketAnchor == null
+    LaunchedEffect(base, newestInbound, grant, reading) {
+        if (reading && !client && !senderMode && newestInbound.isNotEmpty() && seen != newestInbound) {
             try {
                 session.post("$base/seen", JSONObject().put("messageId", newestInbound))
                 seen = newestInbound
@@ -61,11 +63,15 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
             return@ClientsNativeScreen
         }
         if (!senderMode) {
-            InboxReaderActions(session, base, conversation, value.obj("translation"), actions) { ticketAnchor = "" }
+            InboxReaderActions(session, base, conversation, value.obj("translation"), actions,
+                invalidate = { invalidation++ }) { ticketAnchor = "" }
             InboxTicketLinks(session, base, actions)
         }
         if (cursor.isNotEmpty()) PageButton(session.inbox("reader.earlierMessages"), actions.busy == null) {
-            actions.submit("earlier", session.inbox("tickets.retry")) {
+            actions.submitRecovering("earlier", { error ->
+                if (error.accessLost) invalidation++
+                session.inbox("tickets.retry")
+            }) {
                 val page = if (senderMode) session.get(clientsQuery("$base/sender", args + ("before" to cursor)))
                     else session.get(clientsQuery("$base/messages", mapOf("before" to cursor)))
                 earlier = (page.rows("messages") + earlier).distinctBy { it.id }
@@ -93,7 +99,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
 @Composable
 private fun InboxReaderActions(
     session: PageSession, base: String, conversation: JSONObject, translation: JSONObject, actions: PageActions,
-    createTicket: () -> Unit,
+    invalidate: () -> Unit, createTicket: () -> Unit,
 ) {
     val permissions = conversation.obj("permissions")
     val holder = conversation.text("assignedUserId")
@@ -101,7 +107,11 @@ private fun InboxReaderActions(
     val automation = conversation.obj("automation")
     val revision = conversation.optInt("revision")
     fun write(path: String, method: String, body: JSONObject = JSONObject()) {
-        actions.submit(path, session.inbox("tickets.retry")) {
+        actions.submitRecovering(path, { error ->
+            if (error.accessLost) invalidate() else actions.refresh()
+            if (error is PageFailure && error.code == "HTTP_409") session.inbox("agentLine.changed")
+            else session.inbox("tickets.retry")
+        }) {
             session.exchange(path, method, body.put("expectedRevision", revision))
             actions.refresh()
         }

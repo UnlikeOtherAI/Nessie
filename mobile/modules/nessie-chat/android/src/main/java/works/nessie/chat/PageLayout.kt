@@ -102,13 +102,16 @@ internal class PageActions(private val scope: CoroutineScope) {
 
     fun refresh() { version++ }
     fun submit(id: String, failure: String, run: suspend () -> Unit) {
+        submitRecovering(id, { failure }, run)
+    }
+    fun submitRecovering(id: String, onFailure: (Exception) -> String, run: suspend () -> Unit) {
         if (busy != null) return
         busy = id
         error = null
         scope.launch {
             try { run() }
             catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { error = failure }
+            catch (error: Exception) { this@PageActions.error = onFailure(error) }
             finally { busy = null }
         }
     }
@@ -121,16 +124,29 @@ internal fun rememberActions(): PageActions {
 }
 
 internal data class Read<T>(val value: T? = null, val loading: Boolean = true, val failed: Boolean = false)
+internal val Exception.accessLost: Boolean
+    get() = this is PageFailure && code in setOf("HTTP_401", "HTTP_403", "HTTP_404")
+
 internal val LocalGrantRevision = compositionLocalOf { 0 }
 
 @Composable
 internal fun <T> readPage(key: Any, version: Int, load: suspend () -> T): Read<T> {
+    return readPageWithPolicy(key, version, clearOnAccessLoss = false, load)
+}
+
+@Composable
+internal fun <T> readPageWithPolicy(
+    key: Any, version: Int, clearOnAccessLoss: Boolean, load: suspend () -> T,
+): Read<T> {
     var state by remember(key) { mutableStateOf(Read<T>()) }
     LaunchedEffect(key, version, LocalGrantRevision.current) {
         state = state.copy(loading = true, failed = false)
         state = try { Read(value = load(), loading = false) }
         catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { state.copy(loading = false, failed = true) }
+        catch (error: Exception) {
+            if (clearOnAccessLoss && error.accessLost) Read(loading = false, failed = true)
+            else state.copy(loading = false, failed = true)
+        }
     }
     return state
 }

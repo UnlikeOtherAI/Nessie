@@ -5,6 +5,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.text.DateFormatSymbols
 import java.util.Calendar
+import java.text.SimpleDateFormat
+import java.util.Locale
 import java.util.TimeZone
 import java.util.UUID
 import works.nessie.ui.*
@@ -58,6 +60,7 @@ internal fun CalendarAvailability(session: PageSession, actions: PageActions) {
                 }
             }
         }
+        val clock = remember { SimpleDateFormat("HH:mm", Locale.ROOT).apply { isLenient = false } }
         val labels = DateFormatSymbols.getInstance(session.copy.locale).weekdays
         weekdays.forEachIndexed { index, day ->
             val hours = edits[day]
@@ -65,11 +68,25 @@ internal fun CalendarAvailability(session: PageSession, actions: PageActions) {
                 if (hours == null) edits[day] = "09:00" to "17:00" else edits.remove(day)
             })
             if (hours != null) {
-                NessieTextField(hours.first, { edits[day] = it to hours.second }, t("timeOff.from"))
-                NessieTextField(hours.second, { edits[day] = hours.first to it }, t("timeOff.until"))
+                fun time(value: String) = clock.parse(value.takeIf { clockPattern.matches(it) } ?: "00:00")!!
+                NessieDateField(t("timeOff.from"), time(hours.first), {
+                    edits[day] = clock.format(it) to hours.second
+                }, mode = NessieDateMode.Time, locale = session.copy.locale)
+                NessieDateField(t("timeOff.until"), time(hours.second), {
+                    edits[day] = hours.first to clock.format(it)
+                }, mode = NessieDateMode.Time, locale = session.copy.locale)
+                if (hours.first >= hours.second || !clockPattern.matches(hours.first) || !clockPattern.matches(hours.second)) {
+                    NessieErrorState(t("hours.invalid"), layout = NessieStateLayout.Inline)
+                }
             }
         }
-        NessieTextField(zone, { zone = it }, t("hours.zone"))
+        val zones = remember { TimeZone.getAvailableIDs().filter { '/' in it || it == "UTC" }.sorted() }
+        var choosingZone by remember { mutableStateOf(false) }
+        NessieListRow(t("hours.zone"), subtitle = zone, accessory = NessieRowAccessory.Chevron,
+            onClick = { choosingZone = true })
+        if (choosingZone) NessieSelectSheet(t("hours.zone"), true, { choosingZone = false },
+            zones.map { NessieOption(it, it) }, t("hours.zone"), zone, { zone = it; choosingZone = false })
+        if (edits.isEmpty() || zone !in TimeZone.getAvailableIDs()) PageNote(t("hours.invalid"))
         val valid = zone in TimeZone.getAvailableIDs() && edits.isNotEmpty() && edits.values.all {
             clockPattern.matches(it.first) && clockPattern.matches(it.second) && it.first < it.second
         }

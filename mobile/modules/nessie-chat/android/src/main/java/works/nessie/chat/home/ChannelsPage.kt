@@ -47,22 +47,34 @@ internal fun ChannelsPage(
         collapsed = if (key in collapsed) collapsed - key else collapsed + key
         settings.edit().putStringSet(collapseKey, collapsed).apply()
     }
+    var handoff by remember(session.route.owner) { mutableStateOf<LaunchChoice?>(null) }
+    fun clearHandoff() {
+        handoff = null
+        ChannelsLaunchCache.cancel()
+    }
     fun create(type: String) {
+        clearHandoff()
         if (type.startsWith("/")) session.open(type) else session.emit("create", type)
     }
     fun open(row: DirectoryRow) {
+        clearHandoff()
         actions.submit(row.path, failure) { session.openDirectoryItem(row) }
     }
     // A fast network can return the live directory before Expo has switched
     // the navigation handler from the launch menu to this owner.
     val presented = LocalPagePresented.current
-    LaunchedEffect(data, presented, ChannelsLaunchCache.queued, actions.busy) {
-        if (session.uri.path == "/channels" && data != null && presented && actions.busy == null) {
-            ChannelsLaunchCache.take(session.route, data)?.let(::open)
+    LaunchedEffect(data, presented, ChannelsLaunchCache.queued, actions.busy, read.loading, read.failed) {
+        if (session.uri.path == "/channels" && data != null && presented && actions.busy == null &&
+            !read.loading && !read.failed) {
+            when (val choice = ChannelsLaunchCache.take(session.route, data)) {
+                is LaunchChoice.Open -> open(choice.row)
+                null -> Unit
+                else -> handoff = choice
+            }
         }
     }
     LaunchedEffect(data, presented) {
-        if (data != null && presented) ChannelsLaunchCache.save(context, session, data)
+        if (data != null && presented && data.incomplete.isEmpty()) ChannelsLaunchCache.save(context, session, data)
     }
     LaunchedEffect(session.route.revision) {
         var cursor = ""
@@ -121,6 +133,15 @@ internal fun ChannelsPage(
             if (showSearch) NessieSearchField(filter, { filter = it }, Modifier.padding(NessieSpace.s12))
             if (read.loading && data == null) NessieSpinner(label = t("Loading…"))
             if (read.failed) NessieErrorState(t("Channels could not load"), onRetry = actions::refresh)
+            if (!read.failed && !read.loading && handoff != null) {
+                if (handoff == LaunchChoice.Retry) {
+                    NessieErrorState(t("Channels could not load"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
+                    NessieLink(t("Cancel"), onClick = ::clearHandoff)
+                } else {
+                    NessieNotice(t("launch.unavailable"))
+                    NessieLink(t("Close"), onClick = ::clearHandoff)
+                }
+            }
             actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
             LazyColumn(Modifier.fillMaxSize()) {
                 for ((index, group) in groups.withIndex()) {

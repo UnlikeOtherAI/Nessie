@@ -18,12 +18,13 @@ import org.json.JSONObject
 class PagesProbe : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        checkMentionDelivery()
         val language = intent.getStringExtra("language")
         val launch = PageCopy.read(this, language, true)
         getSharedPreferences("nessie-launch", MODE_PRIVATE).edit().putString("origin", "https://example.invalid").apply()
         if (intent.getBooleanExtra("clearMenu", false)) ChannelsLaunchCache.clear(this)
         val direct = intent.getStringExtra("direct")
-        val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE)),
+        val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE), intent.getStringExtra("fault")),
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
             intent.getBooleanExtra("guest", false), direct)
         setContent {
@@ -101,7 +102,13 @@ private class ExampleTeam(
     private var stopped = false
     private var paused = false
     private var ran = false
-    private val messages = mutableListOf(if (approval == null) parent else publication)
+    private val messages = mutableListOf(when (approval) {
+        "activity" -> JSONObject("""{"id":"answer","role":"assistant","content":"rate_limit",
+            "createdAt":"2026-12-18T09:30:00Z","author":{"displayName":"Studio"},
+            "metadata":{"postedByRunId":"run","agentFailureNotice":{"key":"rate_limit"}}}""")
+        null -> parent
+        else -> publication
+    })
     private val replies = mutableListOf(JSONObject("""{"id":"two","role":"user","content":"Ready to print.\n~~~\nA4\n~~~\n[See tasks](/comms/tasks)",
         "createdAt":"2026-12-18T10:20:00Z","attachmentCount":0,"rootMessageId":"one",
         "author":{"id":"sam","displayName":"Sam Lee"}}"""))
@@ -206,6 +213,9 @@ private class ExampleTeam(
             }
             "/api/v1/messaging/personal-assistant",
             "/api/v1/messaging/threads/proof/thinking", "/api/v1/messaging/threads/proof/document-streams" -> "{}"
+            "/api/v1/messaging/threads/proof/runs/run/thinking" -> """{"run":{"status":"failed"},"entries":[
+                {"id":"first","kind":"status","content":"Checked the print queue."},
+                {"id":"second","kind":"tool","content":"Opened the approved proof."}]}"""
             "/api/v1/messaging/threads/proof/messages/one" -> JSONObject().put("message", parent).toString()
             "/api/v1/messaging/threads/proof/messages" -> if (body == null) {
                 JSONArray(if (path.contains("rootMessageId=one")) replies else messages).toString()

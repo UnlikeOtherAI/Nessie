@@ -58,19 +58,27 @@ private data class DevSteer(val id: String, val text: String, val at: String, va
 
 @Composable
 internal fun DevT3(session: PageSession, machine: String, thread: String) {
-    val actions = rememberActions()
     val path = "/api/v1/executors/${segment(machine)}/t3-sessions/${segment(thread)}"
+    val store = rememberClientDraftStore(session, "dev/steer/$path")
+    RestoredClientRequest(session, store) { saved -> DevSession(session, machine, thread, path, store, saved) }
+}
+
+@Composable
+private fun DevSession(
+    session: PageSession, machine: String, thread: String, path: String, store: ClientDraftStore, saved: JSONObject?,
+) {
+    val actions = rememberActions()
     val read = devRead(session, path, actions) { 10_000L }
     val detail = read.value
     val current = detail?.obj("session")
     val title = current?.text("title")?.ifBlank { null } ?: session.copy("dev.t3.title")
     val canSend = detail?.optBoolean("canSend") == true
     val launching = detail?.obj("launchingAgent")?.text("name").orEmpty()
-    var draft by remember { mutableStateOf("") }
-    var selection by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var draft by remember { mutableStateOf(saved?.text("message").orEmpty()) }
+    var selection by remember { mutableStateOf(saved?.let { it.text("provider") to it.text("model") }) }
     var drawer by remember { mutableStateOf("") }
     var sent by remember { mutableStateOf(emptyList<DevSteer>()) }
-    var attempt by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var attempt by remember { mutableStateOf(saved) }
     val providers = detail?.rows("providers").orEmpty().flatMap { row ->
         val provider = row.text("provider")
         row.cardStrings("models").filter(String::isNotBlank).ifEmpty { listOf("") }.map { provider to it }
@@ -79,7 +87,7 @@ internal fun DevT3(session: PageSession, machine: String, thread: String) {
     val chosen = selection?.takeIf { it in providers } ?: initial?.takeIf {
         it.first.isNotBlank() && (providers.isEmpty() || it in providers)
     } ?: providers.firstOrNull()
-    val enabled = canSend && actions.busy == null && chosen != null
+    val enabled = canSend && actions.busy == null && chosen != null && (attempt == null || chosen == selection)
     DevScreen(session, title, actions, bottomBar = {
         if (detail != null) NessieCard {
             if (providers.isNotEmpty() && chosen != null) {
@@ -88,23 +96,25 @@ internal fun DevT3(session: PageSession, machine: String, thread: String) {
                     providers.mapIndexed { i, value -> i.toString() to devDetails(value.first, value.second) },
                     canSend && actions.busy == null) {
                     selection = providers[it.toInt()]
-                    attempt = null
+                    attempt = null; store.enqueueEdit(JSONObject())
                 }
             }
-            NessieComposer(draft, { if (canSend && actions.busy == null) { draft = it; attempt = null } },
+            NessieComposer(draft, { if (canSend && actions.busy == null) { draft = it; if (attempt != null) store.enqueueEdit(JSONObject()); attempt = null } },
                 session.copy(if (canSend) "dev.t3.ask" else "dev.t3.readOnly"),
                 canSend = enabled && draft.isNotBlank(), isBusy = actions.busy != null, onSend = {
                 val choice = chosen ?: return@NessieComposer
                 val text = draft.trim()
-                val fingerprint = text + "\u0000" + choice.first + "\u0000" + choice.second
-                val actionId = attempt?.takeIf { it.first == fingerprint }?.second ?: UUID.randomUUID().toString()
-                attempt = fingerprint to actionId
+                val payload = attempt ?: cardJson("message" to text, "provider" to choice.first, "steer" to true,
+                    "clientActionId" to UUID.randomUUID().toString()).apply {
+                    if (choice.second.isNotBlank()) put("model", choice.second)
+                }
+                val actionId = payload.text("clientActionId")
+                attempt = payload
                 actions.submit("send", session.copy("dev.t3.sendError")) {
-                    val payload = cardJson("message" to text, "provider" to choice.first, "steer" to true,
-                        "clientActionId" to actionId)
-                    if (choice.second.isNotBlank()) payload.put("model", choice.second)
+                    store.save(payload)
                     val result = session.post("$path/send", payload)
                     if (!result.optBoolean("delivered")) throw PageFailure("STEER_NOT_DELIVERED")
+                    store.clear()
                     sent = sent + DevSteer(actionId, text, result.text("steeredAt"),
                         result.optJSONArray("notifiedAgents")?.length()?.let { it > 0 } == true)
                     draft = ""
