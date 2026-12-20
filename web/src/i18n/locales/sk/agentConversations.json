@@ -110,14 +110,14 @@
     "intro": "Keď ste len vy a agent, všetko, čo sa samo opakovane ozýva, dostane vlastnú konverzáciu v sekcii <strong>Prebiehajúce</strong>. Jeho správy zostanú pokope a vaše chaty zostanú voľné na to, na čo sa pýtate.",
     "items": [
       "Rutina dostane svoju konverzáciu pri nastavení: opakovaný plán, interval, udalosť, webhook alebo e-mailový spúšťač, ktorý vám píše. Každá správa, ktorú pošle, ide tam.",
+      "Keď v kalendári presuniete stretnutie, naplánované kontroly sa nezmenia.",
       "Niektoré rutiny fungujú ako doteraz: webhook nastavený na <strong>Nedôveryhodný vstup</strong>, udalosť, ktorá otvorí vlákno pre každý príspevok, tiket alebo inú tému, a plán, ktorý píše, len keď je v jeho konverzácii niečo nové.",
       "Konverzácia sa objaví v sekcii <strong>Prebiehajúce</strong>, keď rutina prvýkrát niečo napíše. Beh, ktorý nič nenapíše, ju nepridá ani neposunie vyššie.",
       "<strong>Prebiehajúce</strong> ukazuje päť naposledy aktívnych konverzácií, každú so značkou toho, čo do nej píše, a otvorenú konverzáciu drží na očiach. <strong>Zobraziť viac</strong> ukáže staršie.",
       "Ak rutinu nastavíte sami, konverzácia nesie jej názov. Inak je pomenovaná podľa druhu správ, napríklad <strong>Plánované správy</strong>; rovnako aj pri e-mailovom spúšťači na akomkoľvek agentovi okrem vášho osobného asistenta a pri pravidle nastavenom v e-mailových nastaveniach schránky. Môžete ju premenovať.",
       "Povedzte „píš to sem“ a rutina zostane v chate, kde ste o ňu požiadali; tento chat sa potom zobrazí v sekcii <strong>Prebiehajúce</strong>. Ak to poviete v hlavnej konverzácii agenta, rutina zostane tam a hlavná konverzácia sa v sekcii <strong>Prebiehajúce</strong> nezobrazí. Jednorazová pripomienka sa vráti do chatu, kde ste o ňu požiadali.",
       "Rovnako fungujú pracovné postupy, sledované záznamy v CRM a upozornenia na odberateľov newslettera: jedna konverzácia pre každý pracovný postup, jedna pre všetky sledované záznamy a jedna pre odberateľov newslettera.",
-      "Otvorte akúkoľvek konverzáciu s agentom okrem jeho hlavnej konverzácie a zvoľte <strong>Spúšťače</strong>, aby ste videli, čo do nej píše. Spúšťače, ktoré ste nastavili, si môžete prečítať; na tej karte ich môže zmeniť iba vlastník alebo správca organizácie. Ak chcete zmeniť alebo zastaviť plán, o ktorý ste agenta požiadali, požiadajte agenta. Všetko ostatné, čo tam píše, je v sekcii <strong>Píše sem aj</strong>, len podľa druhu, ak to nesmiete čítať.",
-      "V telefónnych aplikáciách sú tieto konverzácie v zozname spolu s chatmi, od najnovšej, a karta <strong>Spúšťače</strong> je len pre vlastníkov a správcov organizácie."
+      "Otvorte akúkoľvek konverzáciu s agentom okrem jeho hlavnej konverzácie a zvoľte <strong>Spúšťače</strong>, aby ste videli, čo do nej píše. Spúšťače, ktoré ste nastavili, si môžete prečítať; na tej karte ich môže zmeniť iba vlastník alebo správca organizácie. Ak chcete zmeniť alebo zastaviť plán, o ktorý ste agenta požiadali, požiadajte agenta. Všetko ostatné, čo tam píše, je v sekcii <strong>Píše sem aj</strong>, len podľa druhu, ak to nesmiete čítať."
     ]
   },
   "moveUpdates": {

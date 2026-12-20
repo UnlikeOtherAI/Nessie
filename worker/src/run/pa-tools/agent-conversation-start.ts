@@ -17,7 +17,7 @@ import { computeDelegatedPostBasis, requireConsumedSources } from './tool-messag
 import { CONVERSATION_DELIVERY_METADATA_KEY, nextConversationDeliveryHop, wakeConversationAgent } from './agent-conversation-delivery.js'
 import { agentNotFound, describeRoom, resolveAddressableAgent, resolveNamedRoom } from './agent-conversation-directory.js'
 
-const AgentConversationStartInputSchema = z.object({
+export const AgentConversationStartInputSchema = z.object({
   agent: z.string().trim().min(1, 'agent is required — a name or an agentId.'),
   message: z.string().trim().min(1, 'message is required — the job for that agent.').max(CHAT_MESSAGE_MAX_CHARS),
   title: z.string().trim().min(1).max(80).optional(),

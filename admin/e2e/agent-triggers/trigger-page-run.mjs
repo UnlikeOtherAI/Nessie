@@ -68,10 +68,14 @@ const editWarning = async (browser, { name, options }) => {
   await context.close()
 }
 
-const authorPage = async (browser, { name, options }) => {
+const authorPage = async (browser, { name, options }, viewer) => {
   const width = options.viewport.width
-  const { context, errors, page } = await openTriggerPage(browser, options, 'author', 'live')
-  await page.getByText('When a person moves a ticket into In progress', { exact: false }).waitFor()
+  const { context, errors, page } = await openTriggerPage(browser, options, viewer, 'live')
+  // The phone shell owns Back. On desktop the page labels the destination.
+  if (name === 'desktop') {
+    const back = viewer === 'reader' ? 'Channels' : 'Back to Automations'
+    await page.getByRole('button', { exact: true, name: back }).first().waitFor()
+  }
   for (const label of ['Run now', 'Edit', 'Pause', 'Delete trigger', 'More page actions']) {
     assert.equal(await page.getByRole('button', { exact: true, name: label }).count(), 0, `${name}: no ${label}`)
   }
@@ -80,12 +84,13 @@ const authorPage = async (browser, { name, options }) => {
   assert.equal(await page.getByTestId('ticket-delivery-line').count(), 9, `${name}: the deliveries, read as the author`)
   await assertNoSidewaysScroll(page, `${name} author page`)
   await settled(page)
-  await page.screenshot({ fullPage: true, path: shot('trigger-page-author', width) })
+  await page.screenshot({ fullPage: true, path: shot(`trigger-page-${viewer}`, width) })
   assert.deepEqual(errors, [], `${name} author page: no page errors`)
   await context.close()
 }
 
 export const triggerPage = async (browser, viewport) => {
   await editWarning(browser, viewport)
-  await authorPage(browser, viewport)
+  await authorPage(browser, viewport, 'author')
+  await authorPage(browser, viewport, 'reader')
 }

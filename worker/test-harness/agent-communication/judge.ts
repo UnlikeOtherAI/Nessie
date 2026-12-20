@@ -37,7 +37,7 @@ const GradeSchema = z.object({
 })
 
 /** Pull the one JSON object out of a reply that may wrap it in a code fence. */
-const jsonText = (raw: string): string => {
+export const jsonText = (raw: string): string => {
   const fenced = /```(?:json)?\s*([\s\S]*?)```/u.exec(raw)
   return (fenced?.[1] ?? raw).trim()
 }

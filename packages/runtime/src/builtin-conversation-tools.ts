@@ -133,7 +133,9 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'updates to go somewhere else; what they want is your judgement from what they said, and a question '
       + 'about where something reports is not that request. The old conversation keeps its history; work '
       + 'already started finishes there, and the next update arrives in the new one. Never General, a ticket '
-      + 'or document workspace, or another room. To move all updates here to a separate chat, pass only '
+      + 'or document workspace, or another room. For a specific routine, take its UUID from the reporting '
+      + 'list or look it up with list_scheduled_tasks. Never ask the person to supply internal IDs. '
+      + 'To move all updates here to a separate chat, pass only '
       + '{"to":"new"}. Only confirm a move after success. On refusal, explain what stayed and why. '
       + 'A successful move posts a destination card here.',
     parameters: {

@@ -158,7 +158,9 @@ const measure = (name: string) => {
     summary: 'Inspect, edit or recover working context', descriptor: contextViewDescriptor(false) }])
   holdStartupTools(catalogue, { liveRequester: name !== 'generic_worker' })
   const prompt = conversation.at(-1)?.content ?? 'Summarise the release checklist for the requester.'
-  const built = buildModelPrompt(conversation, context, prompt, packed?.text ?? null, options)
+  const built = buildModelPrompt(conversation, context, prompt, packed?.text ?? null, {
+    ...options, hasScheduleTask: name !== 'generic_worker' && catalogue.hasOperation('schedule_task'),
+  })
   const sections = measurePromptSections(built, {
     memory: packed?.sections ?? {}, todoFacts: buildAgentTodoFactsBlock(options?.todoFacts ?? null),
   })
