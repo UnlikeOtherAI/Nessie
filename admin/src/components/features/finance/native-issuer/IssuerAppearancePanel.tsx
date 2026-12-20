@@ -24,6 +24,7 @@ import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { Section } from '../../../shared/PageBody'
 import { InvoiceLivePreview } from './InvoiceLivePreview'
+import { previewLocaleWords } from './preview-locales'
 
 const TEMPLATES: readonly FinanceInvoiceTemplate[] = ['classic', 'modern', 'minimal', 'executive']
 const PLACEMENTS: readonly FinanceInvoiceLogoPlacement[] = ['left', 'center', 'right']
@@ -252,8 +253,10 @@ export function IssuerAppearancePanel({ editor, entityId }: Props) {
                 value={form.documentLocale}
                 onChange={event => editor.change('documentLocale', event.target.value)}
               >
-                <option value="">{t('appearance.localeDefault', { locale: defaultLocale })}</option>
-                {orderedLocales.map(locale => <option key={locale} value={locale}>{locale}</option>)}
+                <option value="">{t('appearance.localeDefault', { locale: `${previewLocaleWords(defaultLocale).nativeName} (${defaultLocale})` })}</option>
+                {orderedLocales.map(locale => (
+                  <option key={locale} value={locale}>{`${previewLocaleWords(locale).nativeName} (${locale})`}</option>
+                ))}
               </Select>
             </FormField>
           </div>

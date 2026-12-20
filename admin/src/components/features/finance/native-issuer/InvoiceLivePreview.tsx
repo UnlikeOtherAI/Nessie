@@ -14,6 +14,7 @@ import { downloadSampleInvoicePdf } from '../../../../facades/finance-native-iss
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { readTeamContentContext } from '../../../../lib/team-content-context'
 import { Button } from '../../../primitives/Button'
+import { previewLocaleWords } from './preview-locales'
 
 type Props = {
   form: IssuerForm
@@ -29,7 +30,10 @@ const LOGO_HEIGHT_CLASS: Record<IssuerForm['logoSize'], string> = {
 }
 
 const VALID_HEX = /^#[0-9A-Fa-f]{6}$/
-const cleanFieldLabel = (label: string) => label.replace(/\s*\([^)]*\)$/, '')
+const SAMPLE_ISSUE_DATE = '2026-12-20'
+
+const addDaysIso = (iso: string, days: number): string =>
+  new Date(Date.parse(iso + 'T00:00:00.000Z') + Math.max(0, Math.min(365, days)) * 86_400_000).toISOString().slice(0, 10)
 
 export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: Props) {
   const { t } = useTranslation('financeNativeIssuer')
@@ -38,6 +42,8 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
   const [downloadError, setDownloadError] = useState('')
 
   const spec = getFinanceInvoicingJurisdiction(form.country || 'GB') ?? getFinanceInvoicingJurisdiction('GB')!
+  const previewLocale = (form.documentLocale || defaultInvoiceLocaleForCountry(spec.countryCode)) as FinanceInvoiceLocale
+  const w = previewLocaleWords(previewLocale)
   const accent = VALID_HEX.test(form.accentColor.trim()) ? form.accentColor.trim() : '#152235'
   const currency = (form.currency || spec.currency) as FinanceCurrency
   const vatRegistered = form.vatStatus !== 'non_registered'
@@ -45,7 +51,11 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
   const net = 1627.5
   const tax = Math.round(net * vatRate) / 100
   const gross = net + tax
-  const formatAmount = (amount: number) => `${amount.toFixed(2)} ${currency}`
+  const numberFmt = new Intl.NumberFormat(previewLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const formatNum = (amount: number) => numberFmt.format(amount)
+  const formatAmount = (amount: number) => `${formatNum(amount)} ${currency}`
+  const dueDaysNum = Number.parseInt(form.defaultDueDays, 10)
+  const sampleDueDate = addDaysIso(SAMPLE_ISSUE_DATE, Number.isFinite(dueDaysNum) ? dueDaysNum : 14)
   const disclosures = buildStatutoryDisclosures(form, form.registerEntry)
   const statements = buildMandatoryStatutoryStatements({
     countryCode: spec.countryCode,
@@ -54,12 +64,19 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
     legalForm: form.legalForm || 'eu_private_limited',
     disclosures,
   })
+  const cityPostal = spec.countryCode === 'GB' || spec.countryCode === 'IE'
+    ? [form.locality, form.postalCode].filter(Boolean).join(' ')
+    : [form.postalCode, form.locality].filter(Boolean).join(' ')
   const addressParts = [
     form.address1, form.address2, form.address3, form.address4,
-    [form.postalCode, form.locality].filter(Boolean).join(' '),
+    cityPostal,
     form.region,
     form.addressCountry || spec.countryCode,
   ].filter(Boolean)
+  const issuerIds = [
+    ...form.registrations.filter(r => r.value.trim()).map(r => `${spec.companyRegister.registrationLabel}: ${r.value.trim()}`),
+    ...form.taxRegistrations.filter(r => r.value.trim()).map(r => `${spec.vat.vatLabel}: ${r.value.trim()}`),
+  ]
 
   const handleDownloadSample = async () => {
     if (downloading || !canUse()) return
@@ -158,10 +175,13 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
               {addressParts.length > 0 ? (
                 <div className="text-[10px] text-[#4b5563]">{addressParts.join(', ')}</div>
               ) : null}
+              {issuerIds.length > 0 ? (
+                <div className="font-mono text-[9px] text-[#4b5563]">{issuerIds.join(' · ')}</div>
+              ) : null}
             </div>
             <div className="text-right">
               <div className="text-xs font-bold tracking-wide uppercase" style={{ color: accent }}>
-                {t('appearance.sampleInvoiceHeading')}
+                {w.invoice}
               </div>
               <div className="font-mono text-[10px] text-[#374151]">{`${spec.countryCode}-2026-0001`}</div>
             </div>
@@ -175,15 +195,14 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
         <div className="grid gap-3 p-4">
           <div className="grid grid-cols-2 gap-2 text-[10px]">
             <div>
-              <div className="font-semibold uppercase text-[#6b7280]">{t('appearance.sampleBillTo')}</div>
+              <div className="font-semibold uppercase text-[#6b7280]">{w.billTo}</div>
               <div className="font-medium">{t('appearance.sampleCustomerName')}</div>
               <div className="text-[#4b5563]">{t('appearance.sampleCustomerAddress', { country: spec.countryCode })}</div>
             </div>
             <div className="text-right">
-              <div><span className="text-[#6b7280]">{t('appearance.sampleIssueDate')}:</span> 2026-12-20</div>
+              <div><span className="text-[#6b7280]">{w.issueDate}:</span> {SAMPLE_ISSUE_DATE}</div>
               <div>
-                <span className="text-[#6b7280]">{t('appearance.sampleDueDays')}:</span>{' '}
-                {form.defaultDueDays || '14'}d
+                <span className="text-[#6b7280]">{w.dueDate}:</span> {sampleDueDate}
               </div>
             </div>
           </div>
@@ -191,60 +210,58 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
             <thead>
               <tr style={{ backgroundColor: isMinimal ? 'transparent' : `${accent}14`, borderBottom: `1px solid ${accent}` }}>
                 {form.showLineNumbers ? <th className="py-1 text-left font-semibold">#</th> : null}
-                <th className="py-1 text-left font-semibold">{t('appearance.sampleDescription')}</th>
-                <th className="py-1 text-right font-semibold">{t('appearance.sampleQty')}</th>
-                <th className="py-1 text-right font-semibold">{t('appearance.sampleUnit')}</th>
-                <th className="py-1 text-right font-semibold">%</th>
-                <th className="py-1 text-right font-semibold">{t('appearance.sampleTotal')}</th>
+                <th className="py-1 text-left font-semibold">{w.description}</th>
+                <th className="py-1 text-right font-semibold">{w.qty}</th>
+                <th className="py-1 text-right font-semibold">{w.unit}</th>
+                <th className="py-1 text-right font-semibold">{w.discount}</th>
+                <th className="py-1 text-right font-semibold">{w.amount}</th>
               </tr>
             </thead>
             <tbody>
               <tr className="border-b border-[#e5e7eb]">
                 {form.showLineNumbers ? <td className="py-1">1</td> : null}
-                <td className="py-1">{t('appearance.sampleLine1')}</td>
+                <td className="py-1">{w.line1}</td>
                 <td className="py-1 text-right">10</td>
-                <td className="py-1 text-right">120.00</td>
+                <td className="py-1 text-right">{formatNum(120)}</td>
                 <td className="py-1 text-right">{form.showDiscountColumn ? '0%' : '—'}</td>
-                <td className="py-1 text-right">1200.00</td>
+                <td className="py-1 text-right">{formatNum(1200)}</td>
               </tr>
               <tr className="border-b border-[#e5e7eb]">
                 {form.showLineNumbers ? <td className="py-1">2</td> : null}
-                <td className="py-1">{t('appearance.sampleLine2')}</td>
+                <td className="py-1">{w.line2}</td>
                 <td className="py-1 text-right">1</td>
-                <td className="py-1 text-right">450.00</td>
+                <td className="py-1 text-right">{formatNum(450)}</td>
                 <td className="py-1 text-right">5%</td>
-                <td className="py-1 text-right">427.50</td>
+                <td className="py-1 text-right">{formatNum(427.5)}</td>
               </tr>
             </tbody>
           </table>
-          <div className="ml-auto grid w-44 gap-0.5 text-[10px]">
-            <div className="flex justify-between">
-              <span className="text-[#4b5563]">{t('appearance.sampleNet')}</span>
-              <span>{formatAmount(net)}</span>
+          <div className="ml-auto grid w-48 gap-0.5 text-[10px]">
+            <div className="flex justify-between gap-2">
+              <span className="text-[#4b5563]">{w.net}</span>
+              <span className="tabular-nums">{formatAmount(net)}</span>
             </div>
             {vatRegistered ? (
-              <div className="flex justify-between">
-                <span className="text-[#4b5563]">
-                  {t('appearance.sampleVat', { rate: vatRate })}
-                </span>
-                <span>{formatAmount(tax)}</span>
+              <div className="flex justify-between gap-2">
+                <span className="text-[#4b5563]">{`${w.vat} (${vatRate}%)`}</span>
+                <span className="tabular-nums">{formatAmount(tax)}</span>
               </div>
             ) : null}
-            <div className="flex justify-between border-t pt-1 font-bold" style={{ borderColor: accent, color: accent }}>
-              <span>{t('appearance.sampleTotalLabel')}</span>
-              <span>{formatAmount(gross)}</span>
+            <div className="flex justify-between gap-2 border-t pt-1 font-bold" style={{ borderColor: accent, color: accent }}>
+              <span>{w.total}</span>
+              <span className="tabular-nums">{formatAmount(gross)}</span>
             </div>
           </div>
           {form.showPaymentDetails && (form.iban || form.bankName || form.ukSortCode || form.czAccountNumber || form.paymentInstructions) ? (
             <div className="rounded bg-[#f9fafb] p-2 text-[10px]">
-              <div className="font-semibold" style={{ color: accent }}>{t('appearance.paymentDetails')}</div>
+              <div className="font-semibold" style={{ color: accent }}>{w.paymentDetails}</div>
               {form.bankAccountHolder ? <div>{form.bankAccountHolder}</div> : null}
               {form.bankName ? <div>{form.bankName}</div> : null}
-              {form.iban ? <div className="font-mono">{`${t('fields.iban')}: ${form.iban}`}</div> : null}
-              {form.bic ? <div className="font-mono">{`${t('fields.bic')}: ${form.bic}`}</div> : null}
-              {form.ukSortCode ? <div className="font-mono">{`${cleanFieldLabel(t('fields.ukSortCode'))}: ${form.ukSortCode}`}</div> : null}
-              {form.ukAccountNumber ? <div className="font-mono">{`${cleanFieldLabel(t('fields.ukAccountNumber'))}: ${form.ukAccountNumber}`}</div> : null}
-              {form.czAccountNumber ? <div className="font-mono">{`${cleanFieldLabel(t('fields.czAccountNumber'))}: ${form.czAccountNumber}`}</div> : null}
+              {form.iban ? <div className="font-mono">{`${w.iban}: ${form.iban}`}</div> : null}
+              {form.bic ? <div className="font-mono">{`${w.bic}: ${form.bic}`}</div> : null}
+              {form.ukSortCode ? <div className="font-mono">{`${w.sortCode}: ${form.ukSortCode}`}</div> : null}
+              {form.ukAccountNumber ? <div className="font-mono">{`${w.accountNumber}: ${form.ukAccountNumber}`}</div> : null}
+              {form.czAccountNumber ? <div className="font-mono">{`${w.accountNumber}: ${form.czAccountNumber}`}</div> : null}
               {form.paymentInstructions ? <div className="mt-1 text-[#4b5563]">{form.paymentInstructions}</div> : null}
             </div>
           ) : null}

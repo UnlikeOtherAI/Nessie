@@ -180,10 +180,14 @@ export function isStandalonePdfIssuePermitted(
     return true
   }
   if (!gate.domesticB2bNonVat) return false
+  // Only apply phased cutoffs to non-VAT domestic PDFs in jurisdictions whose mandate actually covers
+  // non-VAT businesses (e.g. France). Countries exempting non-VAT small businesses (DE § 34a UStDV, SK)
+  // leave nonVatPhasedMandateFrom unset and remain permitted.
+  if (!gate.nonVatPhasedMandateFrom) return true
   const nonVatCutoff = isDeferredSmeCohort
-    ? (gate.nonVatPhasedMandateFrom ?? gate.phasedMandateFrom)
+    ? gate.nonVatPhasedMandateFrom
     : (gate.phasedMandateFrom ?? gate.nonVatPhasedMandateFrom)
-  if (nonVatCutoff && params.issueDate >= nonVatCutoff) return false
+  if (params.issueDate >= nonVatCutoff) return false
   return true
 }
 

@@ -172,7 +172,7 @@ function buildFixture(country: EuUkCountryCode, opts: Opts = {}): FinanceNativeI
       dueDateBasis: 'agreed_date',
       electronicRecipientAgreement: true,
       plannedAvailabilityDate: issueDate,
-      accountingPeriodEnd: '2026-12-31',
+      accountingPeriodEnd: `${issueDate.slice(0, 4)}-12-31`,
       vatPeriodEnd: opts.vatPeriodEnd !== undefined ? opts.vatPeriodEnd : (vatStatus === 'registered' ? '2026-06-30' : null),
       retentionExtensionThrough: null,
       legalHold: false,
@@ -243,6 +243,13 @@ test('L1: Belgium small-business VAT exemption and France cross-border e-reporti
     taxTreatment: 'out_of_scope', currency: 'USD', vatPeriodEnd: null,
     supplyDate: '2026-09-01', issueDate: '2026-09-01', dueDate: '2026-09-15',
   })).status, 'refused')
+  // Germany Kleinunternehmer (§ 34a UStDV) & Slovakia non-VAT businesses remain exempt from 2027 e-invoicing issuance.
+  for (const cc of ['DE', 'SK'] as const) {
+    assert.equal(evaluateFinanceNativeIssueRules(buildFixture(cc, {
+      vat: false, vatStatus: 'non_registered', taxTreatment: 'non_registered_domestic', vatPeriodEnd: null,
+      supplyDate: '2027-02-01', issueDate: '2027-02-01', dueDate: '2027-02-15',
+    })).status, 'accepted')
+  }
 })
 
 test('L2: Goods movement requires explicit destination, EU->NI Windsor Framework requires BT postcode, and all 28 VAT IDs verify checksums', () => {
@@ -310,20 +317,14 @@ test('L4: France immediate domestic deadline (including franchise en base) and P
     supplyDate: '2026-06-15', issueDate: '2026-06-16', dueDate: '2026-06-30',
   }))
   assert.equal(frNextDay.status, 'refused')
-  if (frNextDay.status === 'refused') {
-    assert.ok(frNextDay.failures.some(f => f.code === 'issue_deadline_unsupported'))
-  }
-
+  if (frNextDay.status === 'refused') assert.ok(frNextDay.failures.some(f => f.code === 'issue_deadline_unsupported'))
   // French franchise en base (non_registered_domestic) remains subject to Art. 289 CGI immediate issuance.
   const frFranchiseLate = evaluateFinanceNativeIssueRules(buildFixture('FR', {
     vat: false, vatStatus: 'non_registered', taxTreatment: 'non_registered_domestic', vatPeriodEnd: null,
     supplyDate: '2026-06-15', issueDate: '2026-06-16', dueDate: '2026-06-30',
   }))
   assert.equal(frFranchiseLate.status, 'refused')
-  if (frFranchiseLate.status === 'refused') {
-    assert.ok(frFranchiseLate.failures.some(f => f.code === 'issue_deadline_unsupported'))
-  }
-
+  if (frFranchiseLate.status === 'refused') assert.ok(frFranchiseLate.failures.some(f => f.code === 'issue_deadline_unsupported'))
   // Portugal 2026-06-03 + 5 working days skips Corpus Christi (2026-06-04), Sat/Sun (06-06/07), and Dia de Portugal (2026-06-10).
   assert.equal(addWorkingDays('2026-06-03', 5, 'PT'), '2026-06-12')
   // Good Friday 2026-04-03 is skipped too: 2026-04-02 + 1 PT working day -> 2026-04-06.

@@ -47,8 +47,8 @@ export function IssuerJurisdictionCard({ countryCode }: { countryCode: string })
           { label: t('jurisdiction.currency'), value: spec.currency },
           { label: t('jurisdiction.standardVat'), value: `${spec.vat.standardRatePercent}%` },
           { label: t('jurisdiction.reducedVat'), value: reduced },
-          { label: t('jurisdiction.vatIdentifier'), value: `${spec.vat.vatScheme} (${spec.vat.vatExample})` },
-          { label: t('jurisdiction.register'), value: `${spec.companyRegister.registrationLabel} (${spec.companyRegister.registrationExample})` },
+          { label: t('jurisdiction.vatIdentifier'), value: `${spec.vat.vatLabel} (e.g. ${spec.vat.vatExample})` },
+          { label: t('jurisdiction.register'), value: `${spec.companyRegister.registrationLabel} (e.g. ${spec.companyRegister.registrationExample})` },
           {
             label: t('jurisdiction.retention'),
             value: t('jurisdiction.retentionYears', { years: minRetentionYears }),
