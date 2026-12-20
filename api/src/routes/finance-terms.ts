@@ -64,6 +64,7 @@ export function registerFinanceTermsRoutes(app: FastifyInstance, deps: RouteDeps
         teamId: actor.tenant.teamId ?? null,
         userId: actor.actor.actorId,
         termsVersion: body.termsVersion,
+        termsContentSha256: body.termsContentSha256,
         uiLocale: body.uiLocale,
         clientTimezone: body.clientTimezone,
         surface: body.surface,
@@ -80,6 +81,9 @@ export function registerFinanceTermsRoutes(app: FastifyInstance, deps: RouteDeps
       if (error instanceof FinanceTermsError) {
         if (error.code === 'version_mismatch') {
           return sendApiError(reply, 400, 'FINANCE_TERMS_VERSION_MISMATCH', error.message, 'termsVersion')
+        }
+        if (error.code === 'content_hash_mismatch') {
+          return sendApiError(reply, 400, 'FINANCE_TERMS_CONTENT_MISMATCH', error.message, 'termsContentSha256')
         }
         if (error.code === 'acknowledgements_incomplete') {
           return sendApiError(reply, 400, 'FINANCE_TERMS_INCOMPLETE', error.message, 'acknowledgements')

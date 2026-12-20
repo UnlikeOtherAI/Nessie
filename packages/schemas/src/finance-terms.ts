@@ -41,6 +41,7 @@ export type FinanceTermsClientMetadata = z.infer<typeof FinanceTermsClientMetada
 
 export const AcceptFinanceTermsRequestSchema = z.object({
   termsVersion: z.string().trim().min(1).max(64),
+  termsContentSha256: z.string().regex(/^[0-9a-f]{64}$/),
   uiLocale: z.string().trim().min(2).max(32),
   clientTimezone: z.string().trim().min(1).max(64),
   surface: FinanceTermsSurfaceSchema.default('web_admin'),

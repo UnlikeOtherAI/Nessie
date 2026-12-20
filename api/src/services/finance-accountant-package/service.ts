@@ -7,7 +7,11 @@ import { prepareReceivableExport } from '../finance-cash-reports/sections.js'
 import { readBankStatementOriginal } from '../finance-cash/statement-read.js'
 import { readCashReceiptOriginal } from '../finance-cash/receipts.js'
 import { cashOriginalSha256 } from '../finance-cash/original.js'
-import { financeBookKeyWhere } from '../finance-entities/scope.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceEntityRef,
+} from '../finance-entities/scope.js'
 import type { ArtifactSourceDeps } from '../finance-native-artifacts/source.js'
 import { collectDocumentFiles } from './document-files.js'
 import { collectPeriodFiles } from './period-evidence.js'
@@ -23,8 +27,14 @@ import { accountantOriginalIndex, renderAccountantPackage } from './archive.js'
 export async function downloadAccountantPackage(db: PrismaClient, actor: AuthorizedActionContext,
   files: FileService | null | undefined,
   model: AccountantPackageModel, month: string, clients: () => ArtifactSourceDeps['clients'], add: AddMember,
-  prepareOwn?: () => Promise<EmployeeAccess>) {
-  const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
+  prepareOwn?: () => Promise<EmployeeAccess>, entityRef?: FinanceEntityRef) {
+  const baseScope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
+  const resolved = await resolveFinanceEntityKey(db, baseScope, entityRef?.entityId ?? entityRef?.entityKey)
+  const scope = { ...baseScope, entityKey: resolved.entityKey, entityId: resolved.entityId }
+  const resolvedRef: FinanceEntityRef = {
+    ...(resolved.entityId ? { entityId: resolved.entityId } : {}),
+    entityKey: resolved.entityKey,
+  }
   const period = accountantPeriod(month)
   const included = new Set(model.parts.map(part => part.source))
   const documentsIncluded = included.has('invoices') || included.has('credits')
@@ -48,7 +58,7 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
     const documents = await collectDocumentFiles(db, actor, model, data, clients, originals.stage)
     const linked = model.originals ? await collectPeriodFiles(db, actor, month, originals.stage) : undefined
     if (linked?.unavailable) data.gaps.push({ source: 'period', reason: 'period_evidence_unavailable' })
-    const payroll = prepareOwn ? await stagePayrollPapers(db, actor, { month }, prepareOwn, add) : null
+    const payroll = prepareOwn ? await stagePayrollPapers(db, actor, { month }, prepareOwn, add, resolvedRef) : null
     await renderAccountantPackage(model, data, async original => {
       try {
         if (original.source === 'statements') {

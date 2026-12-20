@@ -482,11 +482,15 @@ test('Astra Round 3: UK CTM03925, period/taxYear guard, RO grossProceeds, LU NWT
     personalCapitalGain: { amount: 100_000, grossProceeds: 500_000, assetClass: 'real_estate', holdingMonths: 24 },
   })
   assert.equal(roGross.personalAndDistribution.capitalGainTax, 15_000)
-  const luNwt = (credit: number) => run('LU', {
-    unitaryNetWorth: 2_000_000, balanceSheetTotal: 2_500_000, priorYearCitForNwtCredit: credit,
+  // LU NWT (ACD I.Fort. n° 56 Ex. 7): §8(2) min reduced directly by prior CIT; §8a ordinary needs 5y reserve
+  const lu = (unw: number, cit: number, res?: boolean) => run('LU', {
+    unitaryNetWorth: unw, balanceSheetTotal: 2_500_000, priorYearCitForNwtCredit: cit,
+    ...(res ? { nwtFiveYearReserveElected: true } : {}),
   }).corporateTax.totalCorporateTax
-  assert.equal(luNwt(5_000), 5_000)
-  assert.equal(luNwt(20_000), 4_815)
+  assert.deepEqual(
+    [lu(0, 1_815), lu(600_000, 5_000), lu(2_000_000, 5_000), lu(2_000_000, 5_000, true), lu(2_000_000, 20_000, true)],
+    [3_000, 3_000, 10_000, 5_000, 4_815],
+  )
   class MultiArgDe extends DeCountryFinanceHandler { constructor(_a: string, _b: number) { super() } }
   const fixed = { now: () => new Date('2026-06-01T00:00:00Z') }
   assert.throws(() => reg.fork().override('DE', Object.assign({}, reg.get('DE'))).fork(fixed),

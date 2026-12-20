@@ -17,7 +17,9 @@ import { sendApiError } from '../lib/api.js'
 import {
   FinanceEntityError,
   extractFinanceEntityQuery,
+  financeBookKeyWhere,
   readFinanceEntityRef,
+  resolveFinanceEntityKey,
   type FinanceEntityRef,
 } from '../services/finance-entities/scope.js'
 import type { RouteDeps } from './types.js'
@@ -68,6 +70,43 @@ export const registerFinanceNativeCommandRoutes = (app: FastifyInstance, deps: R
       }
     }) })
   }
+  const assertLedgerEntity = async (
+    actor: AuthorizedActionContext,
+    ledgerId: string,
+    entityRef?: FinanceEntityRef,
+  ): Promise<void> => {
+    const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
+    if (entityRef) {
+      const resolved = await resolveFinanceEntityKey(
+        deps.prisma, scope, entityRef.entityId ?? entityRef.entityKey,
+      )
+      const ledger = await deps.prisma.financeNativeLedger.findUnique({
+        where: financeBookKeyWhere({ ...scope, entityKey: resolved.entityKey }),
+        select: { id: true },
+      })
+      if (!ledger || !sameFinanceNativeId(ledger.id, ledgerId)) {
+        throw new FinanceEntityError('not_found')
+      }
+      return
+    }
+    if (typeof deps.prisma.financeNativeLedger?.findFirst === 'function') {
+      const ledger = await deps.prisma.financeNativeLedger.findFirst({
+        where: { id: ledgerId, organizationId: scope.organizationId, teamId: scope.teamId },
+        select: { entityKey: true },
+      })
+      if (ledger && typeof deps.prisma.financeEntity?.findFirst === 'function') {
+        await resolveFinanceEntityKey(deps.prisma, scope, ledger.entityKey)
+      }
+    }
+  }
+  const scopedCommand = <C extends Command>(
+    fn?: (db: RouteDeps['prisma'], actor: AuthorizedActionContext, command: C) => Promise<FinanceNativeMutationResult>,
+  ) =>
+    fn && (async (actor: AuthorizedActionContext, command: C, entityRef?: FinanceEntityRef) => {
+      await assertLedgerEntity(actor, command.ledgerId, entityRef)
+      return fn(deps.prisma, actor, command)
+    })
+
   register('/issuer', 'PUT', 'issuer.configure', FinanceNativeIssuerSetupSchema,
     (actor, command, entityRef) => services.configureFinanceNativeIssuer(
       deps.prisma, actor, command, undefined, undefined, entityRef,
@@ -77,24 +116,17 @@ export const registerFinanceNativeCommandRoutes = (app: FastifyInstance, deps: R
       deps.prisma, actor, command, undefined, undefined, entityRef,
     ))
   register('/invoices', 'POST', 'invoice.issue', FinanceNativeInvoiceCommitSchema,
-    commands.issueFinanceNativeInvoice && ((actor, command) =>
-      commands.issueFinanceNativeInvoice!(deps.prisma, actor, command)))
+    scopedCommand(commands.issueFinanceNativeInvoice))
   register('/credits', 'POST', 'credit.issue', FinanceNativeCreditCommitSchema,
-    commands.issueFinanceNativeCredit && ((actor, command) =>
-      commands.issueFinanceNativeCredit!(deps.prisma, actor, command)))
+    scopedCommand(commands.issueFinanceNativeCredit))
   register('/settlements', 'POST', 'settlement.record', FinanceNativeSettlementCommitSchema,
-    commands.recordFinanceNativeSettlement && ((actor, command) =>
-      commands.recordFinanceNativeSettlement!(deps.prisma, actor, command)))
+    scopedCommand(commands.recordFinanceNativeSettlement))
   register('/allocations', 'POST', 'allocation.create', FinanceNativeAllocationCreateSchema,
-    commands.allocateFinanceNativeSource && ((actor, command) =>
-      commands.allocateFinanceNativeSource!(deps.prisma, actor, command)))
+    scopedCommand(commands.allocateFinanceNativeSource))
   register('/allocations/reverse', 'POST', 'allocation.reverse', FinanceNativeAllocationReverseSchema,
-    commands.reverseFinanceNativeAllocation && ((actor, command) =>
-      commands.reverseFinanceNativeAllocation!(deps.prisma, actor, command)))
+    scopedCommand(commands.reverseFinanceNativeAllocation))
   register('/refunds', 'POST', 'refund.record', FinanceNativeRefundRecordSchema,
-    commands.recordFinanceNativeRefund && ((actor, command) =>
-      commands.recordFinanceNativeRefund!(deps.prisma, actor, command)))
+    scopedCommand(commands.recordFinanceNativeRefund))
   register('/associations', 'POST', 'association.remap', FinanceNativeAssociationRemapSchema,
-    commands.remapFinanceNativeAssociation && ((actor, command) =>
-      commands.remapFinanceNativeAssociation!(deps.prisma, actor, command)))
+    scopedCommand(commands.remapFinanceNativeAssociation))
 }

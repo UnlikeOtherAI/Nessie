@@ -289,23 +289,54 @@ export class LuCountryFinanceHandler extends BaseCountryFinanceHandler {
 
   private computeNwtSummary(request: CountryTaxCalculationRequest): {
     ordinaryNwt: number
-    minimumNwt: number
-    grossNwt: number
-    creditApplied: number
+    rawMinimumNwt: number
+    minimumReduction: number
+    reducedMinimumNwt: number
+    ordinaryReserveCredit: number
+    netOrdinaryNwt: number
     netNwt: number
+    appliedBasis: 'ordinary' | 'minimum'
   } {
     const bs = request.balanceSheetTotal
-    const minimumNwt = bs === undefined ? 0 : bs <= 350_000 ? 535 : bs <= 2_000_000 ? 1_605 : 4_815
+    const rawMinimumNwt = bs === undefined ? 0 : bs <= 350_000 ? 535 : bs <= 2_000_000 ? 1_605 : 4_815
     const unw = request.unitaryNetWorth
     const ordinaryNwt = unw === undefined
       ? 0
       : this.round(Math.min(unw, 500_000_000) * 0.005 + Math.max(0, unw - 500_000_000) * 0.0005)
-    const grossNwt = Math.max(ordinaryNwt, minimumNwt)
-    const maxReducible = Math.max(0, this.round(grossNwt - minimumNwt))
     const priorCitCredit = request.priorYearCitForNwtCredit ?? 0
-    const creditApplied = this.round(Math.min(priorCitCredit, maxReducible))
-    const netNwt = Math.max(0, this.round(grossNwt - creditApplied))
-    return { ordinaryNwt, minimumNwt, grossNwt, creditApplied, netNwt }
+    // §8(2) VStG & ACD Circular I.Fort. n° 56 (12 May 2026, Example 7):
+    // Minimum NWT is reduced directly by prior-year CIT (incl. solidarity surcharge) down to €0.
+    const minimumReduction = this.round(Math.min(priorCitCredit, rawMinimumNwt))
+    const reducedMinimumNwt = Math.max(0, this.round(rawMinimumNwt - minimumReduction))
+    // §8a VStG: Ordinary NWT relief requires electing a 5-year special reserve (5x reduction),
+    // capped at prior-year CIT and never reducing NWT below the statutory minimum NWT tier.
+    const maxOrdinaryReserveCredit = request.nwtFiveYearReserveElected === true
+      ? Math.max(0, this.round(ordinaryNwt - rawMinimumNwt))
+      : 0
+    const ordinaryReserveCredit = this.round(Math.min(priorCitCredit, maxOrdinaryReserveCredit))
+    const netOrdinaryNwt = Math.max(0, this.round(ordinaryNwt - ordinaryReserveCredit))
+    if (request.unitaryNetWorth !== undefined && netOrdinaryNwt >= reducedMinimumNwt) {
+      return {
+        ordinaryNwt,
+        rawMinimumNwt,
+        minimumReduction,
+        reducedMinimumNwt,
+        ordinaryReserveCredit,
+        netOrdinaryNwt,
+        netNwt: netOrdinaryNwt,
+        appliedBasis: 'ordinary',
+      }
+    }
+    return {
+      ordinaryNwt,
+      rawMinimumNwt,
+      minimumReduction,
+      reducedMinimumNwt,
+      ordinaryReserveCredit: 0,
+      netOrdinaryNwt: ordinaryNwt,
+      netNwt: reducedMinimumNwt,
+      appliedBasis: 'minimum',
+    }
   }
 
   override calculateCorporateTax(
@@ -319,43 +350,55 @@ export class LuCountryFinanceHandler extends BaseCountryFinanceHandler {
     ) {
       return res
     }
-    const { ordinaryNwt, minimumNwt, creditApplied, netNwt } = this.computeNwtSummary(request)
+    const nwt = this.computeNwtSummary(request)
     const nwtLines: CountryTaxCalculationResult['corporateTax']['breakdown'] = []
-    if (request.unitaryNetWorth !== undefined && ordinaryNwt >= minimumNwt) {
+    if (nwt.appliedBasis === 'ordinary' && request.unitaryNetWorth !== undefined) {
       const unw = request.unitaryNetWorth
       nwtLines.push({
         code: 'lu_ordinary_nwt',
         label: `LU Ordinary Net Wealth Tax (0.5% ≤€500M / 0.05% >€500M, unitary value €${unw.toFixed(2)})`,
         base: unw,
         ratePercent: unw <= 500_000_000 ? 0.5 : null,
-        amount: ordinaryNwt,
+        amount: nwt.ordinaryNwt,
         statutoryRef: '§8(1) VStG (Luxembourg Ordinary NWT)',
       })
-      if (creditApplied > 0) {
+      if (nwt.ordinaryReserveCredit > 0) {
+        const requiredReserve = this.round(nwt.ordinaryReserveCredit * 5)
         nwtLines.push({
-          code: 'lu_nwt_cit_credit',
-          label: `LU Prior-Year CIT NWT Credit (floor: minimum NWT €${minimumNwt.toFixed(2)})`,
-          base: request.priorYearCitForNwtCredit ?? creditApplied,
+          code: 'lu_nwt_reserve_credit',
+          label: `LU §8a VStG NWT Reserve Credit (5-yr reserve €${requiredReserve.toFixed(2)}, `
+            + `min floor €${nwt.rawMinimumNwt.toFixed(2)})`,
+          base: request.priorYearCitForNwtCredit ?? nwt.ordinaryReserveCredit,
           ratePercent: null,
-          amount: -creditApplied,
-          statutoryRef: '§8a VStG (Luxembourg NWT Reduction Reserve)',
+          amount: -nwt.ordinaryReserveCredit,
+          statutoryRef: '§8a VStG (Luxembourg 5-Year NWT Reduction Reserve)',
         })
       }
     } else if (request.balanceSheetTotal !== undefined) {
       const bs = request.balanceSheetTotal
       const detail = request.unitaryNetWorth !== undefined
-        ? `, exceeds ordinary NWT €${ordinaryNwt.toFixed(2)}`
+        ? `, reduced min €${nwt.reducedMinimumNwt.toFixed(2)} vs ordinary €${nwt.ordinaryNwt.toFixed(2)}`
         : ''
       nwtLines.push({
         code: 'lu_minimum_nwt',
-        label: `LU Minimum Net Wealth Tax (€${minimumNwt}, balance sheet €${bs.toFixed(2)}${detail})`,
+        label: `LU Minimum Net Wealth Tax (€${nwt.rawMinimumNwt}, balance sheet €${bs.toFixed(2)}${detail})`,
         base: bs,
         ratePercent: null,
-        amount: minimumNwt,
+        amount: nwt.rawMinimumNwt,
         statutoryRef: '§8(2) VStG (Luxembourg Minimum NWT)',
       })
+      if (nwt.minimumReduction > 0) {
+        nwtLines.push({
+          code: 'lu_minimum_nwt_cit_credit',
+          label: `LU Minimum NWT Prior-Year CIT Reduction (ACD Circular I.Fort. n° 56)`,
+          base: request.priorYearCitForNwtCredit ?? nwt.minimumReduction,
+          ratePercent: null,
+          amount: -nwt.minimumReduction,
+          statutoryRef: '§8(2) al. 2 VStG & ACD Circular I.Fort. n° 56 (12 May 2026)',
+        })
+      }
     }
-    const surchargesAndLocalTradeTax = this.round(res.surchargesAndLocalTradeTax + netNwt)
+    const surchargesAndLocalTradeTax = this.round(res.surchargesAndLocalTradeTax + nwt.netNwt)
     const totalCorporateTax = this.round(res.nationalCit + surchargesAndLocalTradeTax)
     const effectiveRatePercent = res.taxableProfit > 0
       ? this.round((totalCorporateTax / res.taxableProfit) * 100, 2)
@@ -378,10 +421,11 @@ export class LuCountryFinanceHandler extends BaseCountryFinanceHandler {
     const notes = super.collectCalculationNotes(request, corporateTax, payroll)
     if (request.entityKind === 'company') {
       if (request.balanceSheetTotal !== undefined || request.unitaryNetWorth !== undefined) {
-        const { ordinaryNwt, minimumNwt, creditApplied, netNwt } = this.computeNwtSummary(request)
+        const nwt = this.computeNwtSummary(request)
         notes.push(
-          `LU NWT €${netNwt.toFixed(2)} (ordinary €${ordinaryNwt.toFixed(2)},`
-          + ` minimum €${minimumNwt.toFixed(2)}, CIT credit €${creditApplied.toFixed(2)})`
+          `LU NWT €${nwt.netNwt.toFixed(2)} (basis: ${nwt.appliedBasis}, ordinary €${nwt.ordinaryNwt.toFixed(2)},`
+          + ` minimum €${nwt.rawMinimumNwt.toFixed(2)}, §8(2) min CIT reduction €${nwt.minimumReduction.toFixed(2)},`
+          + ` §8a reserve credit €${nwt.ordinaryReserveCredit.toFixed(2)})`
           + ' added to surchargesAndLocalTradeTax.',
         )
       } else {

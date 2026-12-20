@@ -122,6 +122,8 @@ export const CountryTaxCalculationRequestSchema = z.object({
   balanceSheetTotal: z.number().min(0).optional(),
   unitaryNetWorth: z.number().min(0).optional(),
   priorYearCitForNwtCredit: z.number().min(0).optional(),
+  /** Luxembourg §8a VStG: set true only when the company allocates a 5-year special NWT reserve (5x the reduction). */
+  nwtFiveYearReserveElected: z.boolean().optional(),
   annualTurnoverOverride: z.number().min(0).optional(),
   priorLossesBroughtForward: z.number().min(0).default(0),
   invoices: z.array(CountryTaxInvoiceInputSchema).default([]),

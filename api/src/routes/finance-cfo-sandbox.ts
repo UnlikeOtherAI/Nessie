@@ -25,6 +25,10 @@ import {
 import { FinanceEntityError } from '../services/finance-entities/scope.js'
 import { getFinanceEntity } from '../services/finance-entities/service.js'
 import {
+  FinanceTermsRequiredError,
+  requireFinanceTermsAccepted,
+} from '../services/finance-terms/service.js'
+import {
   createFinanceNativeRouteBoundary,
   parseFinanceNativeTransport as parse,
 } from './finance-native-boundary.js'
@@ -82,7 +86,24 @@ export function registerFinanceCfoSandboxRoutes(
   deps: RouteDeps,
   registry: CountryFinanceRegistry = createDefaultCountryFinanceRegistry(),
 ) {
-  const run = createFinanceNativeRouteBoundary(deps)
+  const baseRun = createFinanceNativeRouteBoundary(deps)
+  const run: typeof baseRun = (request, reply, json, work) =>
+    baseRun(request, reply, json, async (actor, protect) => {
+      if (actor.actor.actorType === 'user') {
+        try {
+          await requireFinanceTermsAccepted(deps.prisma, {
+            organizationId: actor.tenant.organizationId,
+            userId: actor.actor.actorId,
+          })
+        } catch (error) {
+          if (error instanceof FinanceTermsRequiredError) {
+            return sendApiError(reply, 403, 'FINANCE_TERMS_REQUIRED', error.message)
+          }
+          throw error
+        }
+      }
+      return work(actor, protect)
+    })
 
   app.post(`${entitiesBase}/:entityId/import-data`, (request, reply) =>
     run(request, reply, true, async (actor, protect) => {

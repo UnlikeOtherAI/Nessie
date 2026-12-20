@@ -115,6 +115,7 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
       const evidence = await collectBrowserSignatureMetadata()
       const response = await acceptFinanceTerms(api, {
         termsVersion: currentVersion,
+        termsContentSha256: authoritativeDoc.contentSha256,
         uiLocale: (i18n.resolvedLanguage || i18n.language || 'en-GB').slice(0, 32),
         clientTimezone: evidence.clientTimezone,
         surface,

@@ -143,6 +143,7 @@ const createInMemoryPrisma = (
 
 const VALID_PAYLOAD = {
   termsVersion: CURRENT_FINANCE_TERMS_VERSION,
+  termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
   uiLocale: 'cs',
   clientTimezone: 'Europe/Prague',
   surface: 'web_admin' as const,
@@ -286,6 +287,15 @@ describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate',
     })
     assert.equal(staleVersion.statusCode, 400)
     assert.equal(staleVersion.json().error.code, 'FINANCE_TERMS_VERSION_MISMATCH')
+
+    const staleDigest = await app.inject({
+      method: 'POST',
+      url: '/api/v1/finance/terms/accept',
+      headers: { origin: TEST_ORIGIN, 'content-type': 'application/json' },
+      payload: { ...VALID_PAYLOAD, termsContentSha256: 'f'.repeat(64) },
+    })
+    assert.equal(staleDigest.statusCode, 400)
+    assert.equal(staleDigest.json().error.code, 'FINANCE_TERMS_CONTENT_MISMATCH')
 
     const userAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/537.36'
     const acceptLanguage = 'cs-CZ,cs;q=0.9,en-GB;q=0.8'

@@ -25,6 +25,7 @@ import {
 
 export type FinanceTermsErrorCode =
   | 'version_mismatch'
+  | 'content_hash_mismatch'
   | 'acknowledgements_incomplete'
   | 'user_not_found'
 
@@ -325,6 +326,7 @@ export type AcceptFinanceTermsServiceInput = {
   teamId?: string | null
   userId: string
   termsVersion: string
+  termsContentSha256: string
   uiLocale: string
   clientTimezone: string
   surface: FinanceTermsSurface
@@ -346,6 +348,12 @@ export async function acceptFinanceTerms(
     throw new FinanceTermsError(
       'version_mismatch',
       `Finance terms version must be "${CURRENT_FINANCE_TERMS_VERSION}".`,
+    )
+  }
+  if (input.termsContentSha256 !== CURRENT_FINANCE_TERMS_SHA256) {
+    throw new FinanceTermsError(
+      'content_hash_mismatch',
+      'Displayed Finance terms digest does not match the active legal text. Reload and review the latest terms.',
     )
   }
   const ack = input.acknowledgements

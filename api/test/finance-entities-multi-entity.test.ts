@@ -18,6 +18,9 @@ import { issueRefreshToken } from '../src/services/refresh-token-issuance.js'
 import { createRequestAdmission, getAuthorizationToken } from '../src/services/request-admission.js'
 import { createUoaHumanAdmission } from '@nessie/runtime'
 import { CURRENT_FINANCE_TERMS_VERSION } from '@nessie/schemas/finance-terms'
+import { CURRENT_FINANCE_TERMS_SHA256 } from '../src/services/finance-terms/content.js'
+import { mapAlertRecord, type AlertWithRelations } from '../src/services/alert-record-mapping.js'
+import { registerFinanceCfoSandboxRoutes } from '../src/routes/finance-cfo-sandbox.js'
 import { registerFinanceEntityRoutes } from '../src/routes/finance-entities.js'
 import { registerFinanceComplianceRoutes } from '../src/routes/finance-compliance.js'
 import { registerFinanceCashRoutes } from '../src/routes/finance-cash.js'
@@ -259,6 +262,7 @@ dbTest('HTTP transport enforces 201 { data } envelopes, authoritative entity tax
   registerFinanceTermsRoutes(app, deps)
   registerFinanceEntityRoutes(app, deps)
   registerFinanceComplianceRoutes(app, deps)
+  registerFinanceCfoSandboxRoutes(app, deps)
   registerFinanceCashRoutes(app, deps)
 
   const headers = {
@@ -284,12 +288,32 @@ dbTest('HTTP transport enforces 201 { data } envelopes, authoritative entity tax
   assert.equal(blockedCompliance.statusCode, 403, blockedCompliance.body)
   assert.equal(blockedCompliance.json().error.code, 'FINANCE_TERMS_REQUIRED')
 
+  const dummyEntityId = randomUUID()
+  for (const sandboxPath of [
+    `/api/v1/finance/entities/${dummyEntityId}/import-data`,
+    `/api/v1/finance/entities/${dummyEntityId}/export-data`,
+    `/api/v1/finance/entities/${dummyEntityId}/verify-script`,
+    `/api/v1/finance/entities/${dummyEntityId}/adversarial-review`,
+    '/api/v1/finance/tax-engine/verify-script',
+    '/api/v1/finance/tax-engine/adversarial-review',
+  ]) {
+    const blockedSandbox = await app.inject({
+      method: 'POST',
+      url: sandboxPath,
+      headers,
+      payload: { probe: true },
+    })
+    assert.equal(blockedSandbox.statusCode, 403, `${sandboxPath}: ${blockedSandbox.body}`)
+    assert.equal(blockedSandbox.json().error.code, 'FINANCE_TERMS_REQUIRED')
+  }
+
   const acceptTermsRes = await app.inject({
     method: 'POST',
     url: '/api/v1/finance/terms/accept',
     headers,
     payload: {
       termsVersion: CURRENT_FINANCE_TERMS_VERSION,
+      termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
       uiLocale: 'en-GB',
       clientTimezone: 'Europe/London',
       surface: 'web_admin',
@@ -417,4 +441,38 @@ dbTest('HTTP transport enforces 201 { data } envelopes, authoritative entity tax
   assert.equal(czAccounts.statusCode, 200, czAccounts.body)
   assert.deepEqual(gbAccounts.json().data.rows.map((r: { title: string }) => r.title), ['UK Barclays GBP'])
   assert.deepEqual(czAccounts.json().data.rows.map((r: { title: string }) => r.title), ['CZ Fio Banka CZK'])
+
+  // 6) Compliance reminder alert mapping preserves typed financeCompliance metadata (P1.26)
+  const complianceAlert = mapAlertRecord({
+    id: randomUUID(), organizationId: org.id, userId: user.id, kind: 'task_due',
+    messageId: null, threadId: null, channelId: null, projectId: null, taskId: null,
+    taskSetId: null, knowledgePageId: null, triggerId: null, automaticMembershipRuleId: null,
+    boardSourceId: null, workflowRunId: null, callId: null, localInferenceHostId: null,
+    localInferenceBindingId: null, budgetAlertId: null, commsEndpointId: null,
+    commsConversationId: null, productTeamEnablementId: null, billingTeamId: null,
+    agentListingVersionId: null, executorId: null, executorSessionId: null,
+    supervisorConcernId: null, safeguardingCaseId: null, actorUserId: null, actorAgentId: null,
+    eventKey: 'finance-compliance-reminder:test', isAnnouncement: false, readAt: null,
+    createdAt: new Date('2026-06-01T08:00:00Z'),
+    metadata: {
+      source: 'finance_compliance',
+      obligationId: randomUUID(),
+      entityId: gbEntity.id,
+      teamId: team.id,
+      countryCode: 'GB',
+      obligationCode: 'GB_CT600',
+      title: 'UK Corporation Tax CT600',
+      authority: 'HMRC',
+      dueDate: '2027-09-30',
+      daysRemaining: 14,
+      route: `/finance/live/compliance?entityId=${gbEntity.id}`,
+    },
+    task: null, message: null, channel: null, actorUser: null, actorAgent: null,
+    automaticMembershipRule: null, trigger: null, budgetAlert: null, commsEndpoint: null,
+    commsConversation: null, productTeamEnablement: null, agentListingVersion: null,
+    executorHostSession: null, supervisorConcern: null, safeguardingCase: null,
+  } as unknown as AlertWithRelations, new Map())
+  assert.equal(complianceAlert.financeCompliance?.entityId, gbEntity.id)
+  assert.equal(complianceAlert.financeCompliance?.countryCode, 'GB')
+  assert.equal(complianceAlert.financeCompliance?.route, `/finance/live/compliance?entityId=${gbEntity.id}`)
 })
