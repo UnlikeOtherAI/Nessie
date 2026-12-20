@@ -352,6 +352,29 @@ export async function upsertRegisterMonitor(
   const identityChanged = Boolean(
     existing && (existing.externalCompanyId !== cleanId || existing.registerCode !== spec.registerCode),
   )
+  const scheduleOrModeChanged = Boolean(
+    existing
+    && (existing.enabled !== input.enabled
+      || existing.monitorMode !== monitorMode
+      || existing.pollIntervalHours !== input.pollIntervalHours),
+  )
+  const configChanged = identityChanged || scheduleOrModeChanged
+  const recomputeNextCheckAt = (): Date | null => {
+    if (!input.enabled || monitorMode !== 'auto_api') return null
+    if (!existing || identityChanged || !existing.enabled || existing.monitorMode !== 'auto_api') {
+      return now
+    }
+    const intervalMs = input.pollIntervalHours * 3_600_000
+    if (existing.lastCheckedAt) {
+      const candidateMs = existing.lastCheckedAt.getTime() + intervalMs
+      return new Date(candidateMs <= now.getTime() ? now.getTime() : candidateMs)
+    }
+    const capMs = now.getTime() + intervalMs
+    if (existing.nextCheckAt && existing.nextCheckAt.getTime() < capMs) {
+      return existing.nextCheckAt
+    }
+    return new Date(capMs)
+  }
   const row = existing
     ? await prisma.financeRegisterMonitor.update({
         where: { id: existing.id },
@@ -362,8 +385,9 @@ export async function upsertRegisterMonitor(
           portalUrl,
           pollIntervalHours: input.pollIntervalHours,
           enabled: input.enabled,
-          ...(identityChanged ? { configVersion: { increment: 1 }, nextCheckAt: now } : {}),
-          ...(!existing.enabled && input.enabled ? { nextCheckAt: now } : {}),
+          ...(configChanged
+            ? { configVersion: { increment: 1 }, nextCheckAt: recomputeNextCheckAt() }
+            : {}),
         },
         include: monitorEntitySelect,
       })
@@ -379,7 +403,7 @@ export async function upsertRegisterMonitor(
           monitorMode,
           portalUrl,
           pollIntervalHours: input.pollIntervalHours,
-          nextCheckAt: now,
+          nextCheckAt: input.enabled && monitorMode === 'auto_api' ? now : null,
           enabled: input.enabled,
         },
         include: monitorEntitySelect,

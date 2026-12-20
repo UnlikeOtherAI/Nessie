@@ -5,6 +5,7 @@ import type {
 } from '@nessie/schemas/finance-country-tax'
 import { BaseCountryFinanceHandler, computeProgressiveBrackets } from '../base-handler.js'
 import { renderFrFecExport } from '../custom-exports.js'
+import { getReportingPeriodInfo } from '../tax-math.js'
 import {
   verifyFrSirenOrSiret,
   verifyFrVatMod97,
@@ -71,7 +72,7 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
         vatRegex: /^(GB\d{9}(\d{3})?|GB(GD|HA)\d{3}|XI\d{9}(\d{3})?)$/,
         companyRegRegex: /^([0-9]{8}|(SC|NI|OC|SO|NC|LP|SL|NL)[0-9]{6})$/i,
         personalTinRegex: /^[A-CEGHJ-PR-TW-Z]{2}\d{6}[A-D]$/i,
-        vatExample: 'GB123456789',
+        vatExample: 'GB999999973',
       },
       primaryExportDialect: {
         id: 'gb-mtd-vat-working',
@@ -132,14 +133,21 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
     return { total, breakdown: slices }
   }
 
+  private isEmploymentAllowanceEligible(request: CountryTaxCalculationRequest): boolean {
+    const { periodFactor } = getReportingPeriodInfo(request)
+    const periodSt = this.round((this.spec.social.employerThreshold ?? 5_000) * periodFactor)
+    const aboveSt = request.employees.filter(e => {
+      const periodGross = periodFactor === 1 ? e.annualGrossSalary : this.round(e.annualGrossSalary * periodFactor)
+      return periodGross > periodSt
+    })
+    return aboveSt.length >= 2 || aboveSt.some(e => !e.isDirector)
+  }
+
   override calculatePayroll(request: CountryTaxCalculationRequest): CountryTaxCalculationResult['payroll'] {
     const base = super.calculatePayroll(request)
-    const isSoleDirectorOnly = request.employees.length === 1 && request.employees[0]!.isDirector
-    const isEligible = request.employees.length > 0
-      && !isSoleDirectorOnly
-      && (request.employees.some(e => !e.isDirector) || request.employees.length >= 2)
-    if (request.claimEmploymentAllowance === true && isEligible) {
-      const allowance = this.spec.social.employerAllowance ?? 10_500
+    const { periodFactor } = getReportingPeriodInfo(request)
+    if (request.claimEmploymentAllowance === true && this.isEmploymentAllowanceEligible(request)) {
+      const allowance = this.round((this.spec.social.employerAllowance ?? 10_500) * periodFactor)
       const applied = this.round(Math.min(base.totalEmployerSocialContributions, allowance))
       const totalEmployerSocialContributions = this.round(base.totalEmployerSocialContributions - applied)
       return {
@@ -158,10 +166,10 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
     payroll: CountryTaxCalculationResult['payroll'],
   ): string[] {
     const notes = super.collectCalculationNotes(request, corporateTax, payroll)
-    const isSoleDirectorOnly = request.employees.length === 1 && request.employees[0]!.isDirector
-    if (request.claimEmploymentAllowance === true && isSoleDirectorOnly) {
+    if (request.claimEmploymentAllowance === true && !this.isEmploymentAllowanceEligible(request)) {
       notes.push(
-        'Employment Allowance claim disallowed: sole-director companies are ineligible under HMRC rules.',
+        'Employment Allowance disallowed: HMRC requires at least 2 earners above the £5,000 Secondary'
+        + ' Threshold (or at least 1 non-director earning above it).',
       )
     }
     return notes
@@ -174,9 +182,11 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
     const base = super.calculateCorporateTax(request, employerPayrollCost)
     if (request.entityKind !== 'company' || base.taxableProfit <= 0) return base
     const profit = base.taxableProfit
+    const periodInfo = getReportingPeriodInfo(request)
     const assocCount = request.associatedCompaniesCount ?? 0
-    const periodDays = request.accountingPeriodDays ?? 365
-    const scale = (periodDays / 365) / (assocCount + 1)
+    const derivedDays = request.periodStart || request.periodEnd ? periodInfo.periodDays : periodInfo.yearDays
+    const periodDays = request.accountingPeriodDays ?? derivedDays
+    const scale = (periodDays / periodInfo.yearDays) / (assocCount + 1)
     const lowerLimit = this.round(50_000 * scale)
     const upperLimit = this.round(250_000 * scale)
     let nationalCit: number
@@ -184,20 +194,14 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
     if (profit <= lowerLimit) {
       nationalCit = this.round(profit * 0.19)
       breakdown.push({
-        code: 'uk_ct_small',
-        label: `UK Small Profits CT (19%, limit £${lowerLimit.toFixed(2)})`,
-        base: profit,
-        ratePercent: 19,
-        amount: nationalCit,
+        code: 'uk_ct_small', label: `UK Small Profits CT (19%, limit £${lowerLimit.toFixed(2)})`,
+        base: profit, ratePercent: 19, amount: nationalCit,
       })
     } else if (profit >= upperLimit) {
       nationalCit = this.round(profit * 0.25)
       breakdown.push({
-        code: 'uk_ct_main',
-        label: `UK Main Rate CT (25%, upper limit £${upperLimit.toFixed(2)})`,
-        base: profit,
-        ratePercent: 25,
-        amount: nationalCit,
+        code: 'uk_ct_main', label: `UK Main Rate CT (25%, upper limit £${upperLimit.toFixed(2)})`,
+        base: profit, ratePercent: 25, amount: nationalCit,
       })
     } else {
       const mainTax = this.round(profit * 0.25)
@@ -208,9 +212,7 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
         {
           code: 'uk_ct_marginal_relief',
           label: `UK Marginal Relief (3/200, upper limit £${upperLimit.toFixed(2)})`,
-          base: this.round(upperLimit - profit),
-          ratePercent: 1.5,
-          amount: -marginalRelief,
+          base: this.round(upperLimit - profit), ratePercent: 1.5, amount: -marginalRelief,
         },
       )
     }
@@ -295,7 +297,7 @@ export class IeCountryFinanceHandler extends BaseCountryFinanceHandler {
         vatRegex: /^IE(\d{7}[A-W]{1,2}|\d[A-Z+*]\d{5}[A-W])$/,
         companyRegRegex: /^\d{4,7}$/,
         personalTinRegex: /^\d{7}[A-W]{1,2}$/,
-        vatExample: 'IE1234567FA',
+        vatExample: 'IE6388047V',
       },
       primaryExportDialect: {
         id: 'ie-ros-vat3-rtd',
@@ -442,7 +444,7 @@ export class FrCountryFinanceHandler extends BaseCountryFinanceHandler {
         vatRegex: /^FR[0-9A-HJ-NP-Z]{2}\d{9}$/,
         companyRegRegex: /^\d{9}(\d{5})?$/,
         personalTinRegex: /^[0-3]\d{12}$/,
-        vatExample: 'FR40123456789',
+        vatExample: 'FR27552032534',
       },
       primaryExportDialect: {
         id: 'fr-fec-18col',
@@ -480,11 +482,9 @@ export class FrCountryFinanceHandler extends BaseCountryFinanceHandler {
     _summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
     identifiers?: CountryIdentifierInput,
   ): CountryExportArtifact[] {
-    const normalized = this.getNormalizedTransactions(request)
-    const normalizedReq = { ...request, invoices: normalized.invoices, receipts: normalized.receipts }
     return [
       renderFrFecExport(
-        normalizedReq,
+        request,
         this.spec,
         d => this.formatDate(d),
         (fields, rows) => this.renderCustomCsv(fields, rows),

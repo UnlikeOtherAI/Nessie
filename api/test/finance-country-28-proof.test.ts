@@ -353,3 +353,107 @@ test('injectable DI override via registry.fork().override() customises tax & exp
   assert.equal(manifest.countryHandler, 'BavariaMunichDeHandler')
   assert.ok(zip.readAsText('receipts.csv').includes('EUR 119.00'))
 })
+
+test('Astra Round 2 statutory, date/FX, reverse-charge export & VAT-example regression suite', () => {
+  const registry = createDefaultCountryFinanceRegistry()
+
+  // Every handler's own vatExample must pass its own validator; punctuation-only taxId must fail
+  for (const h of registry.listHandlers()) {
+    const ok = h.validateIdentifiers({ vatNumber: h.spec.identifiers.vatExample })
+    assert.equal(ok[0]?.valid, true, `${h.countryCode} vatExample ${h.spec.identifiers.vatExample} failed`)
+    const badTax = h.validateIdentifiers({ taxId: '----' })
+    assert.equal(badTax[0]?.valid, false, `${h.countryCode} must reject taxId ----`)
+  }
+
+  // Malta: 0 CIT -> 0 shareholder refund estimate even with distribution
+  const mtZero = registry.get('MT').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'MT', taxYear: 2026, entityKind: 'company', entityName: 'Zero MT Ltd',
+    invoices: [], receipts: [], employees: [],
+    dividendDistribution: { grossAmount: 10_000, recipientKind: 'resident_individual' },
+  }))
+  assert.equal(mtZero.result.corporateTax.totalCorporateTax, 0)
+  assert.equal(mtZero.result.corporateTax.shareholderRefundEstimate, 0)
+
+  // Spain 2025 ERD €24k, 2026 ERD €23k, non-SME €25k; Slovakia 2025 min tax €3,840 vs 2026 €11,520
+  const es2025 = registry.get('ES').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'ES', taxYear: 2025, entityKind: 'company', entityName: 'ES S.L.', isSme: true,
+    annualTurnoverOverride: 2_000_000,
+    invoices: [{ id: '1', date: '2025-06-01', number: 'E1', customerName: 'C', customerCountry: 'ES', netAmount: 100_000, vatRatePercent: 21, vatTreatment: 'domestic_standard' }],
+  }))
+  assert.equal(es2025.result.corporateTax.totalCorporateTax, 24_000)
+
+  const esLarge = registry.get('ES').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'ES', taxYear: 2026, entityKind: 'company', entityName: 'ES Corp S.A.', isSme: false,
+    annualTurnoverOverride: 2_000_000,
+    invoices: [{ id: '1', date: '2026-06-01', number: 'E2', customerName: 'C', customerCountry: 'ES', netAmount: 100_000, vatRatePercent: 21, vatTreatment: 'domestic_standard' }],
+  }))
+  assert.equal(esLarge.result.corporateTax.totalCorporateTax, 25_000)
+
+  const sk2025 = registry.get('SK').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'SK', taxYear: 2025, entityKind: 'company', entityName: 'SK 2025 s.r.o.', isSme: false,
+    annualTurnoverOverride: 6_000_000,
+    invoices: [{ id: '1', date: '2025-06-01', number: 'S1', customerName: 'C', customerCountry: 'SK', netAmount: 1_000, vatRatePercent: 23, vatTreatment: 'domestic_standard' }],
+  }))
+  assert.equal(sk2025.result.corporateTax.totalCorporateTax, 3_840)
+
+  // Invalid calendar date (2026-02-31), stale 1990 FX date, and 0% domestic_standard must be rejected
+  assert.throws(() => registry.get('GB').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'GB', taxYear: 2026, entityKind: 'company', entityName: 'Bad Date Ltd',
+    invoices: [{ id: '1', date: '2026-02-31', number: 'B1', customerName: 'C', customerCountry: 'GB', netAmount: 1_000, vatRatePercent: 20, vatTreatment: 'domestic_standard' }],
+  })))
+  assert.throws(() => registry.get('DE').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'DE', taxYear: 2026, entityKind: 'company', entityName: 'Bad FX GmbH',
+    invoices: [{ id: '1', date: '2026-06-01', number: 'F1', customerName: 'US', customerCountry: 'US', netAmount: 100, vatRatePercent: 0, vatTreatment: 'export_non_eu', currency: 'USD', fxRateToFunctional: 0.8, fxRateDate: '1990-01-01' }],
+  })))
+  assert.throws(() => registry.get('GB').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'GB', taxYear: 2026, entityKind: 'company', entityName: 'Zero Std Ltd',
+    invoices: [{ id: '1', date: '2026-06-01', number: 'Z1', customerName: 'C', customerCountry: 'GB', netAmount: 1_000, vatRatePercent: 0, vatTreatment: 'domestic_standard' }],
+  })))
+
+  // UK: 90-day period auto-scales limits & pro-rates payroll; director + £1k employee gets £0 EA
+  const ukQ1 = registry.get('GB').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'GB', taxYear: 2026, periodStart: '2026-04-06', periodEnd: '2026-07-04',
+    entityKind: 'company', entityName: 'Q1 UK Ltd', claimEmploymentAllowance: true,
+    invoices: [{ id: '1', date: '2026-05-01', number: 'Q1', customerName: 'C', customerCountry: 'GB', netAmount: 100_000, vatRatePercent: 20, vatTreatment: 'domestic_standard' }],
+    employees: [
+      { id: 'd1', name: 'Director', annualGrossSalary: 50_000, isDirector: true },
+      { id: 'e2', name: 'Casual', annualGrossSalary: 1_000, isDirector: false },
+    ],
+  }))
+  assert.equal(ukQ1.result.payroll.employmentAllowanceApplied, 0)
+  assert.ok(ukQ1.result.corporateTax.taxableProfit > 80_000, 'Q1 payroll must be pro-rated, not full-year')
+
+  // CY uncapped 2% Social Cohesion Fund (+€621.92 on €100k), RO real estate 3% + default foreign 16%, NL Box 3 = 0
+  const cyEr = registry.get('CY').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'CY', taxYear: 2026, entityKind: 'company', entityName: 'CY Co',
+    employees: [{ id: 'e1', name: 'Exec', annualGrossSalary: 100_000 }],
+  }))
+  // 68904 * 10.5% (7234.92) + 100000 * 2.9% GeSY (2900) + 100000 * 2.0% SCF (2000) = 12134.92
+  assert.equal(cyEr.result.payroll.totalEmployerSocialContributions, 12_134.92)
+
+  const roRe = registry.get('RO').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'RO', taxYear: 2026, entityKind: 'personal', entityName: 'RO Person',
+    personalCapitalGain: { amount: 100_000, assetClass: 'real_estate', holdingMonths: 24 },
+  }))
+  assert.equal(roRe.result.personalAndDistribution.capitalGainTax, 3_000)
+
+  const nlBox3 = registry.get('NL').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'NL', taxYear: 2026, entityKind: 'personal', entityName: 'NL Person',
+    personalCapitalGain: { amount: 100_000, assetClass: 'listed_shares', holdingMonths: 12 },
+  }))
+  assert.equal(nlBox3.result.personalAndDistribution.capitalGainTax, 0)
+
+  // Reverse-charge €100 invoice at 20% must emit 0 output VAT in ALL 5 custom exports (CZ, DE, FR, SE, LU)
+  for (const cc of ['CZ', 'DE', 'FR', 'SE', 'LU'] as const) {
+    const out = registry.get(cc).calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+      countryCode: cc, taxYear: 2026, entityKind: 'company', entityName: `RC ${cc} Co`,
+      invoices: [{
+        id: 'rc1', date: '2026-06-01', number: 'RC-1', customerName: 'EU "Client"',
+        customerCountry: cc === 'DE' ? 'FR' : 'DE', netAmount: 100, vatRatePercent: 20, vatTreatment: 'reverse_charge',
+      }],
+    }), DEMO_FIXTURES[cc].identifiers)
+    assert.equal(out.result.vat.outputVat, 0, `${cc} RC outputVat must be 0`)
+    const body = out.artifacts[0]!.content.toString('utf8')
+    assert.ok(!body.includes('120,00') && !body.includes('120.00'), `${cc} export must not add 20% VAT to RC invoice`)
+  }
+})

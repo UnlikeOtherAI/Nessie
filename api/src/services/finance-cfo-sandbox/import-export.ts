@@ -16,10 +16,11 @@ import {
   CountryTaxEmployeeInputSchema,
   CountryTaxInvoiceInputSchema,
   CountryTaxReceiptInputSchema,
+  type CountryExportConformanceLevel,
   type CountryTaxCalculationRequest,
 } from '@nessie/schemas/finance-country-tax'
 import { z } from 'zod'
-import type { CountryFinanceHandler } from '../finance-country/index.js'
+import type { CountryFinanceHandler, CountryIdentifierInput } from '../finance-country/index.js'
 import { exportFinanceDataToCsv, neutralizeCsvCell, parseCsvMatrix } from './csv.js'
 
 export { exportFinanceDataToCsv, neutralizeCsvCell, parseCsvMatrix }
@@ -73,17 +74,25 @@ function normalizeRowForKind(
   if (kind === 'invoices') {
     row.netAmount = coerceNumber(row.netAmount)
     row.vatRatePercent = coerceNumber(row.vatRatePercent)
+    row.fxRateToFunctional = coerceNumber(row.fxRateToFunctional)
     row.customerVatNumber = coerceNullableString(row.customerVatNumber)
-    stripEmptyOptionals(row, ['vatTreatment', 'currency', 'customerVatNumber'])
+    stripEmptyOptionals(
+      row,
+      ['vatTreatment', 'currency', 'customerVatNumber', 'fxRateToFunctional', 'fxRateDate'],
+    )
   } else if (kind === 'receipts') {
     row.netAmount = coerceNumber(row.netAmount)
     row.vatRatePercent = coerceNumber(row.vatRatePercent)
     row.vatDeductiblePercent = coerceNumber(row.vatDeductiblePercent)
+    row.fxRateToFunctional = coerceNumber(row.fxRateToFunctional)
     row.reverseCharge = coerceBoolean(row.reverseCharge)
     row.supplierVatNumber = coerceNullableString(row.supplierVatNumber)
     stripEmptyOptionals(
       row,
-      ['category', 'currency', 'vatDeductiblePercent', 'reverseCharge', 'supplierVatNumber'],
+      [
+        'category', 'currency', 'vatDeductiblePercent', 'reverseCharge',
+        'supplierVatNumber', 'fxRateToFunctional', 'fxRateDate',
+      ],
     )
   } else if (kind === 'employees') {
     row.annualGrossSalary = coerceNumber(row.annualGrossSalary)
@@ -98,8 +107,7 @@ function normalizeRowForKind(
   } else if (kind === 'obligations') {
     if (typeof row.reminderDaysBefore === 'string') {
       const trimmed = row.reminderDaysBefore.trim()
-      if (trimmed === '') delete row.reminderDaysBefore
-      else row.reminderDaysBefore = trimmed.split('|').map(s => coerceNumber(s))
+      row.reminderDaysBefore = trimmed === '' ? [] : trimmed.split('|').map(s => coerceNumber(s))
     }
     stripEmptyOptionals(row, [
       'entityId', 'obligationCode', 'periodKey', 'category', 'exportFormat', 'exportDialect',
@@ -244,16 +252,31 @@ export function importFinanceData(input: FinanceImportRequest): FinanceImportRes
   }
 }
 
-export type FinanceExportFile = { filename: string; mimeType: string; content: Buffer }
+export type FinanceExportFile = {
+  filename: string
+  mimeType: string
+  content: Buffer
+  conformanceLevel?: CountryExportConformanceLevel
+  dialectId?: string
+  dialect?: string
+}
+
+export type ExportEntityDatasetOptions = {
+  delimiter?: FinanceCsvDelimiter
+  obligations?: readonly Record<string, unknown>[]
+  identifiers?: CountryIdentifierInput
+  dialectId?: string
+}
 
 const INVOICE_COLS = [
-  'id', 'number', 'date', 'customerName', 'customerCountry',
-  'customerVatNumber', 'netAmount', 'vatRatePercent', 'vatTreatment', 'currency',
+  'id', 'number', 'date', 'customerName', 'customerCountry', 'customerVatNumber',
+  'netAmount', 'vatRatePercent', 'vatTreatment', 'currency', 'fxRateToFunctional', 'fxRateDate',
 ] as const
 
 const RECEIPT_COLS = [
   'id', 'number', 'date', 'supplierName', 'supplierCountry', 'supplierVatNumber',
-  'category', 'netAmount', 'vatRatePercent', 'vatDeductiblePercent', 'reverseCharge', 'currency',
+  'category', 'netAmount', 'vatRatePercent', 'vatDeductiblePercent', 'reverseCharge',
+  'currency', 'fxRateToFunctional', 'fxRateDate',
 ] as const
 
 const DEFAULT_OBLIGATION_COLS = [
@@ -271,15 +294,30 @@ export function exportEntityDataset(
   request: CountryTaxCalculationRequest,
   kind: FinanceExportKind,
   format: FinanceExportFormat,
-  options: { delimiter?: FinanceCsvDelimiter; obligations?: readonly Record<string, unknown>[] } = {},
+  options: ExportEntityDatasetOptions = {},
 ): FinanceExportFile {
   const delimiter = options.delimiter ?? ','
   const prefix = `${handler.countryCode.toLowerCase()}-${request.taxYear}`
 
   if (kind === 'statutory_dialect' || format === 'statutory') {
-    const primary = handler.calculateTaxSuite(request).artifacts[0]
-    if (!primary) return jsonFile(`${prefix}-statutory.json`, {})
-    return { filename: primary.filename, mimeType: primary.mimeType, content: primary.content }
+    const { artifacts } = handler.calculateTaxSuite(request, options.identifiers)
+    const selected = options.dialectId
+      ? artifacts.find(a => a.id === options.dialectId)
+      : artifacts[0]
+    if (!selected) {
+      const detail = options.dialectId
+        ? `Statutory export artifact "${options.dialectId}" was not produced for ${handler.countryCode}`
+        : `No statutory export artifact was produced for ${handler.countryCode}`
+      throw new Error(detail)
+    }
+    return {
+      filename: selected.filename,
+      mimeType: selected.mimeType,
+      content: selected.content,
+      conformanceLevel: selected.conformanceLevel,
+      dialectId: selected.id,
+      dialect: selected.dialect,
+    }
   }
 
   if (kind === 'invoices') {
@@ -315,7 +353,7 @@ export function exportEntityDataset(
     }
   }
 
-  const { result } = handler.calculateTaxSuite(request)
+  const { result } = handler.calculateTaxSuite(request, options.identifiers)
   if (format === 'json') return jsonFile(`${prefix}-tax-summary.json`, result)
   const summaryRows: Record<string, unknown>[] = [
     { metric: 'outputVat', value: result.vat.outputVat, currency: result.currency },

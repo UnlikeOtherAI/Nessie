@@ -2213,5 +2213,42 @@
       "dac8": "DAC8",
       "other": "Other"
     }
+  },
+  "terms": {
+    "screenTitle": "Finance & CFO terms",
+    "heading": "Finance & CFO Agent Terms and Legal Disclaimer",
+    "versionBadge": "Version {{version}}",
+    "intro": "Before opening Finance or using the CFO agent, read and confirm these terms.",
+    "aiWarningTitle": "AI agents make mistakes — always verify with a competent human",
+    "aiWarningBody": "AI agents, although highly capable, can and do make mistakes (including miscalculations, misclassifications, outdated rules, or extraction errors). Every output, number, and draft MUST always be reviewed and verified by a competent human before relying on it or submitting anything to any authority.",
+    "sections": {
+      "notFinancialServiceTitle": "Software & AI workflow tool only — not a financial, tax, accounting, or audit service",
+      "notFinancialServiceBody": "Nessie (operated by UnlikeOtherAI) is a software and AI workflow tool only. It is not a financial services firm, financial advisor, accounting or audit firm, or tax advisor, and does not provide regulated financial, investment, legal, accounting, or tax advice.",
+      "ukTitle": "United Kingdom (FCA / FSMA 2000)",
+      "ukBody": "UnlikeOtherAI / Nessie is not authorised or regulated by the Financial Conduct Authority (FCA) under the Financial Services and Markets Act 2000 (FSMA 2000, s.19), and does not provide regulated financial advice, investment advice, statutory audit, or regulated tax or accounting representation.",
+      "czTitle": "Czech Republic (KDP ČR / ČNB)",
+      "czBody": "UnlikeOtherAI / Nessie is not a registered tax advisor (daňový poradce under Act No. 523/1992 Sb. / KDP ČR), not a statutory auditor (auditor under Act No. 93/2009 Sb.), not an accounting firm under the Trade Licensing Act (živnostenský zákon, Act No. 455/1991 Sb.), and is not supervised by the Czech National Bank (ČNB).",
+      "responsibilityTitle": "Your sole and final responsibility",
+      "responsibilityBody": "You — and your business, statutory body (statutární orgán), or appointed qualified accountant or tax advisor — hold sole and final legal responsibility for verifying every calculation, figure, ledger entry, invoice, receipt, payroll figure, and tax return, and for submitting filings and payments to HMRC, Companies House, Finanční správa ČR, ČSSZ, health insurers, or any other government authority.",
+      "liabilityTitle": "Limitation of liability & mandatory statutory carve-outs",
+      "liabilityBody": "To the fullest extent permitted by applicable law, UnlikeOtherAI / Nessie takes no responsibility and accepts no liability for any loss, tax penalty, interest, missed deadline, or error arising from reliance on Finance tools or the CFO agent.",
+      "statutoryCarveOut": "Nothing in these terms limits or excludes any liability that cannot lawfully be limited or excluded under applicable law, including liability for fraud, fraudulent misrepresentation, death or personal injury caused by negligence under the UK Unfair Contract Terms Act 1977 (UCTA 1977 s.2), or harm caused intentionally, by gross negligence, or to natural rights under Section 2898 of the Czech Civil Code (Act No. 89/2012 Sb.).",
+      "optOutNotice": "If you do not agree with these terms, you must not access the Finance section or use the CFO agent."
+    },
+    "auditNoticeTitle": "Immutable acceptance record",
+    "auditNoticeBody": "Your acceptance of version {{version}} (SHA-256 {{digest}}…) is logged in an immutable audit record storing your account, email, server UTC timestamp, IP address, UI locale, timezone, and browser signature as legal proof of agreement.",
+    "acknowledgementsHeading": "Confirm all four statements to continue",
+    "checks": {
+      "notFinancialService": "I understand that Nessie / UnlikeOtherAI is a software and AI tool only — not an FCA-regulated firm, tax advisor (daňový poradce), statutory auditor, or accounting firm.",
+      "userResponsibleForVerificationAndFiling": "I accept sole and final responsibility (with my statutory body or appointed accountant/tax advisor) for verifying every figure and submitting filings and payments to HMRC, Companies House, Finanční správa ČR, ČSSZ, health insurers, or other authorities.",
+      "aiMakesMistakesHumanReviewRequired": "I understand that AI agents can and do make mistakes, and that every output, calculation, and draft must be reviewed and verified by a competent human before use or filing.",
+      "liabilityLimitsAndAuditLogConsent": "I agree to the limitation of liability (subject to mandatory UK and Czech statutory carve-outs) and acknowledge that my acceptance is permanently logged with timestamp, IP address, locale, timezone, and browser signature."
+    },
+    "acceptAndContinue": "Accept & continue",
+    "accepting": "Recording acceptance…",
+    "declineAndLeave": "Decline & leave",
+    "loadError": "Could not verify your Finance & CFO terms status. Try again before opening Finance.",
+    "submitError": "Could not record your acceptance. Check your connection and try again.",
+    "retry": "Try again"
   }
 }

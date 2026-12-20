@@ -118,15 +118,20 @@ describe('worker finance-register-sync sweep & reminders', () => {
     assert.equal(computeNextReminderAt('2026-07-01', [30, 14, 7, 1], now), null)
   })
 
-  it('diffs live CZ ARES snapshot, logs change event, updates entity, and advances due reminders', async () => {
+  it('diffs live CZ ARES snapshot, delivers real UserAlert reminders, and advances due reminders', async () => {
     const now = new Date('2026-07-20T10:00:00.000Z')
     const createdEvents: unknown[] = []
     const entityUpdates: unknown[] = []
-    const obligationUpdates: unknown[] = []
+    const obligationUpdates: Array<{ where: unknown; data: unknown }> = []
+    const createdAlerts: unknown[] = []
 
     const fakeTx = {
       financeRegisterMonitor: {
-        findUnique: async () => ({ configVersion: 1, lastCheckedAt: null, lastSnapshotJson: { legalName: 'Old Name s.r.o.', vatStatus: 'not_registered' } }),
+        findUnique: async () => ({
+          configVersion: 1,
+          lastCheckedAt: null,
+          lastSnapshotJson: { legalName: 'Old Name s.r.o.', vatStatus: 'not_registered' },
+        }),
         updateMany: async () => ({ count: 1 }),
         update: async () => ({}),
       },
@@ -144,13 +149,23 @@ describe('worker finance-register-sync sweep & reminders', () => {
       },
       financeComplianceObligation: {
         findFirst: async () => null,
-        update: async ({ data }: { data: unknown }) => {
-          obligationUpdates.push(data)
+        findUnique: async () => null,
+        updateMany: async ({ where, data }: { where: unknown; data: unknown }) => {
+          obligationUpdates.push({ where, data })
+          return { count: 1 }
+        },
+        create: async ({ data }: { data: unknown }) => {
+          obligationUpdates.push({ where: null, data })
           return {}
         },
-        upsert: async ({ create }: { create: unknown }) => {
-          obligationUpdates.push(create)
-          return {}
+      },
+      teamMember: {
+        findMany: async () => [{ userId: 'user-1' }, { userId: 'user-2' }],
+      },
+      userAlert: {
+        createMany: async ({ data }: { data: unknown[] }) => {
+          createdAlerts.push(...data)
+          return { count: data.length }
         },
       },
     }
@@ -170,22 +185,31 @@ describe('worker finance-register-sync sweep & reminders', () => {
           configVersion: 1,
           lastCheckedAt: null,
           lastSnapshotJson: { legalName: 'Old Name s.r.o.', vatStatus: 'not_registered' },
-          entity: { id: 'ent-1', countryCode: 'CZ', reportingTimezone: 'Europe/Prague' },
+          entity: {
+            id: 'ent-1',
+            countryCode: 'CZ',
+            reportingTimezone: 'Europe/Prague',
+            fiscalYearStartMonth: 1,
+            fiscalYearStartDay: 1,
+          },
         }],
-        update: async () => ({}),
+        updateMany: async () => ({ count: 1 }),
       },
       financeComplianceObligation: {
         findMany: async () => [{
           id: 'ob-1',
+          organizationId: 'org-1',
+          teamId: 'team-1',
+          entityId: 'ent-1',
+          obligationCode: 'cz_dph',
+          title: 'VAT Return (2026-07)',
+          authority: 'Financni sprava',
           dueDate: '2026-08-07',
           status: 'upcoming',
+          nextReminderAt: new Date('2026-07-20T09:00:00.000Z'),
           reminderDaysBefore: [30, 14, 7, 1],
           entity: { reportingTimezone: 'Europe/Prague' },
         }],
-        update: async ({ data }: { data: unknown }) => {
-          obligationUpdates.push(data)
-          return {}
-        },
       },
       $transaction: async <T>(fn: (tx: typeof fakeTx) => Promise<T>) => fn(fakeTx),
     }
@@ -193,6 +217,7 @@ describe('worker finance-register-sync sweep & reminders', () => {
     const res = await sweepDueFinanceRegisterMonitors(fakePrisma as never, {
       now,
       fetchFn: async () => new Response(JSON.stringify({
+        ico: '27082440',
         obchodniJmeno: 'New Name s.r.o.',
         dic: 'CZ27082440',
         seznamRegistraci: { stavZdrojeVr: 'AKTIVNI', stavZdrojeDph: 'AKTIVNI' },
@@ -210,7 +235,144 @@ describe('worker finance-register-sync sweep & reminders', () => {
       vatNumber: 'CZ27082440',
       vatRegistered: true,
     })
+    assert.equal(createdAlerts.length, 2)
+    assert.equal((createdAlerts[0] as { kind: string }).kind, 'task_due')
     assert.equal(obligationUpdates.length, 1)
-    assert.ok((obligationUpdates[0] as { lastRemindedAt?: Date }).lastRemindedAt instanceof Date)
+    assert.ok((obligationUpdates[0]!.data as { lastRemindedAt?: Date }).lastRemindedAt instanceof Date)
+  })
+
+  it('does not advance lastRemindedAt when zero reminder notifications are delivered', async () => {
+    const now = new Date('2026-07-20T10:00:00.000Z')
+    let obligationUpdated = false
+    const fakeTx = {
+      teamMember: { findMany: async () => [] },
+      userAlert: { createMany: async () => ({ count: 0 }) },
+      financeComplianceObligation: {
+        updateMany: async () => {
+          obligationUpdated = true
+          return { count: 1 }
+        },
+      },
+    }
+    const fakePrisma = {
+      financeRegisterMonitor: { findMany: async () => [] },
+      financeComplianceObligation: {
+        findMany: async () => [{
+          id: 'ob-no-members',
+          organizationId: 'org-1',
+          teamId: 'team-empty',
+          entityId: 'ent-1',
+          obligationCode: 'gb_vat_mtd',
+          title: 'VAT Return',
+          authority: 'HMRC',
+          dueDate: '2026-08-07',
+          status: 'upcoming',
+          nextReminderAt: new Date('2026-07-20T09:00:00.000Z'),
+          reminderDaysBefore: [30, 14, 7, 1],
+          entity: { reportingTimezone: 'UTC' },
+        }],
+      },
+      $transaction: async <T>(fn: (tx: typeof fakeTx) => Promise<T>) => fn(fakeTx),
+    }
+
+    const res = await sweepDueFinanceRegisterMonitors(fakePrisma as never, { now })
+    assert.equal(res.remindersAdvanced, 0)
+    assert.equal(obligationUpdated, false)
+  })
+
+  it('updates only the open obligation with periodEnd < dueDate using atomic closed-status predicate', async () => {
+    const now = new Date('2026-07-20T10:00:00.000Z')
+    const obligations = [
+      {
+        id: 'ob-fy2025',
+        entityId: 'ent-uk',
+        obligationCode: 'gb_annual_accounts',
+        periodKey: '2025',
+        periodEnd: '2025-12-31',
+        dueDate: '2026-09-30',
+        status: 'upcoming',
+        reminderDaysBefore: [60, 30, 14, 7, 1],
+      },
+      {
+        id: 'ob-fy2026',
+        entityId: 'ent-uk',
+        obligationCode: 'gb_annual_accounts',
+        periodKey: '2026',
+        periodEnd: '2026-12-31',
+        dueDate: '2027-09-30',
+        status: 'upcoming',
+        reminderDaysBefore: [60, 30, 14, 7, 1],
+      },
+    ]
+    const updateCalls: Array<{ where: Record<string, unknown>; data: Record<string, unknown> }> = []
+    const fakeTx = {
+      financeRegisterMonitor: {
+        findUnique: async () => ({
+          configVersion: 1,
+          lastCheckedAt: null,
+          lastSnapshotJson: { accountsNextDue: '2026-09-30' },
+        }),
+        updateMany: async () => ({ count: 1 }),
+      },
+      financeRegisterChangeEvent: { create: async () => ({}) },
+      financeEntity: { update: async () => ({}) },
+      financeComplianceObligation: {
+        findFirst: async ({ where }: { where: { periodEnd?: { lt?: string } } }) => {
+          const lt = where.periodEnd?.lt
+          return obligations
+            .filter(o => !lt || o.periodEnd < lt)
+            .sort((a, b) => b.periodEnd.localeCompare(a.periodEnd))[0] ?? null
+        },
+        findUnique: async () => null,
+        updateMany: async (args: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+          updateCalls.push(args)
+          const row = obligations.find(o => o.id === args.where.id)
+          if (row) row.dueDate = String(args.data.dueDate)
+          return { count: row ? 1 : 0 }
+        },
+        create: async () => ({}),
+      },
+    }
+    const fakePrisma = {
+      financeRegisterMonitor: {
+        findMany: async () => [{
+          id: 'mon-uk',
+          organizationId: 'org-1',
+          teamId: 'team-1',
+          entityId: 'ent-uk',
+          registerCode: 'gb_companies_house',
+          registerName: 'Companies House',
+          countryCode: 'GB',
+          externalCompanyId: '12345678',
+          pollIntervalHours: 12,
+          configVersion: 1,
+          lastCheckedAt: null,
+          entity: { reportingTimezone: 'Europe/London', fiscalYearStartMonth: 1, fiscalYearStartDay: 1 },
+        }],
+        updateMany: async () => ({ count: 1 }),
+      },
+      financeComplianceObligation: { findMany: async () => [] },
+      $transaction: async <T>(fn: (tx: typeof fakeTx) => Promise<T>) => fn(fakeTx),
+    }
+
+    const res = await sweepDueFinanceRegisterMonitors(fakePrisma as never, {
+      now,
+      companiesHouseApiKey: 'test-key',
+      fetchFn: async () => new Response(JSON.stringify({
+        company_name: 'ACME UK LTD',
+        company_status: 'active',
+        accounts: { next_due: '2026-10-15' },
+      }), { status: 200, headers: { 'content-type': 'application/json' } }),
+    })
+
+    assert.equal(res.changed, 1)
+    assert.equal(obligations[0]!.dueDate, '2026-10-15')
+    assert.equal(obligations[1]!.dueDate, '2027-09-30')
+    assert.equal(updateCalls.length, 1)
+    assert.equal(updateCalls[0]!.where.id, 'ob-fy2025')
+    assert.deepEqual(
+      (updateCalls[0]!.where.status as { notIn: string[] }).notIn,
+      ['submitted', 'paid', 'waived', 'dismissed'],
+    )
   })
 })

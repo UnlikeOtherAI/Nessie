@@ -148,7 +148,7 @@ const DUE_RULES: Record<string, PeriodDueRule> = {
   lt_fr0600: m(1, 25), lt_isaf: m(1, 20), lt_saft: fy(6),
   lt_pln204: f(6, 15), lt_annual_accounts: fy(5), lt_sam: m(1, 15), lt_fr0564: m(1, 25),
   // ES, PT, IT
-  es_mod303: m(1, 20), es_mod200: f(7, 25), es_annual_accounts: fy(7),
+  es_mod303: m(1, 20), es_mod200: fy(6, 25), es_annual_accounts: fy(7),
   es_mod111: m(1, 20), es_mod349: m(1, 20),
   pt_iva: m(2, 20), pt_saft_faturacao: m(1, 5), pt_irc_m22: f(5, 31),
   pt_ies: f(7, 15), pt_dmr: m(1, 10), pt_recap: m(1, 20),
@@ -398,4 +398,75 @@ export function generateStatutoryObligationsForYear(
   }
 
   return seeds
+}
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+
+const EVENT_TRIGGERED_CADENCES: ReadonlySet<ComplianceCadence> = new Set([
+  'event_triggered',
+  'event_driven',
+  'real_time',
+])
+
+const EVENT_DUE_OFFSETS: Readonly<Record<string, { daysAfter: number; rollWeekendForward: boolean }>> = {
+  gb_payroll_fps: { daysAfter: 0, rollWeekendForward: false },
+  fi_tulorekisteri: { daysAfter: 5, rollWeekendForward: true },
+}
+
+export interface CreateEventTriggeredObligationInput {
+  countryCode: EuUkCountryCode
+  obligationCode: string
+  /** ISO date (YYYY-MM-DD) of the triggering event, e.g. employee payday or invoice issue date. */
+  eventDate: string
+  /** Optional disambiguator when multiple events happen on the same date (e.g. payroll run ID). */
+  eventId?: string
+  /** Optional explicit due date override (YYYY-MM-DD). */
+  dueDateOverride?: string
+}
+
+/**
+ * Builds a statutory obligation seed for an event-triggered or real-time filing
+ * (such as UK HMRC RTI FPS on/before payday or Finnish Tulorekisteri within 5 days of payment)
+ * that is intentionally omitted from static annual calendar generation.
+ */
+export function createEventTriggeredObligation(
+  input: CreateEventTriggeredObligationInput,
+): GeneratedObligationSeed {
+  if (!ISO_DATE_RE.test(input.eventDate)) {
+    throw new Error(`Invalid eventDate "${input.eventDate}": expected YYYY-MM-DD`)
+  }
+  if (input.dueDateOverride !== undefined && !ISO_DATE_RE.test(input.dueDateOverride)) {
+    throw new Error(`Invalid dueDateOverride "${input.dueDateOverride}": expected YYYY-MM-DD`)
+  }
+  const entry = getCountryComplianceCatalogue(input.countryCode)
+  const spec = entry.exports.find(e => e.obligationCode === input.obligationCode)
+  if (!spec) {
+    throw new Error(`Unknown obligationCode "${input.obligationCode}" for ${input.countryCode}`)
+  }
+  if (!EVENT_TRIGGERED_CADENCES.has(spec.cadence)) {
+    throw new Error(`Obligation "${spec.obligationCode}" has cadence "${spec.cadence}", not event-triggered`)
+  }
+  const rule = EVENT_DUE_OFFSETS[spec.obligationCode] ?? { daysAfter: 0, rollWeekendForward: false }
+  const rawDue = input.dueDateOverride ?? (rule.daysAfter === 0
+    ? input.eventDate
+    : addDaysUtc(input.eventDate, rule.daysAfter))
+  const statutoryDueDate = input.dueDateOverride || !rule.rollWeekendForward
+    ? rawDue
+    : shiftWeekendToMonday(rawDue)
+  const suffix = input.eventId?.trim()
+  const periodKey = (suffix ? `${input.eventDate}-${suffix}` : input.eventDate).slice(0, 40)
+  return {
+    obligationCode: spec.obligationCode,
+    periodKey,
+    title: `${spec.title} (${input.eventDate})`,
+    category: spec.category,
+    exportFormat: spec.exportFormat,
+    exportDialect: spec.exportDialect,
+    authority: spec.authority,
+    cadence: spec.cadence,
+    periodStart: input.eventDate,
+    periodEnd: input.eventDate,
+    statutoryDueDate,
+    defaultReminderDays: [...spec.defaultReminderDays],
+  }
 }

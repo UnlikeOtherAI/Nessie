@@ -8,10 +8,7 @@ import {
 } from '@nessie/schemas/finance-compliance'
 
 export type RegisterFetchFn = typeof safeFetch
-export interface RegisterFetchOptions {
-  fetchFn?: RegisterFetchFn
-  apiKey?: string
-}
+export interface RegisterFetchOptions { fetchFn?: RegisterFetchFn; apiKey?: string }
 export interface NationalRegisterAdapter {
   readonly registerCode: string
   readonly supportsLiveFetch: boolean
@@ -24,16 +21,11 @@ export class RegisterFetchError extends Error {
     public readonly code: 'missing_api_key' | 'http_error' | 'invalid_payload' | 'not_found',
     message?: string,
     public readonly status?: number,
-  ) {
-    super(message ?? `${registerCode}_${code}`)
-  }
+  ) { super(message ?? `${registerCode}_${code}`) }
 }
 
 export const LIVE_REGISTER_CODES: ReadonlySet<string> = new Set([
-  'cz_ares',
-  'gb_companies_house',
-  'fr_annuaire_entreprises',
-  'fi_prh_ytj',
+  'cz_ares', 'gb_companies_house', 'fr_annuaire_entreprises', 'fi_prh_ytj',
 ])
 export const DEFAULT_REMINDER_DAYS = [30, 14, 7, 3, 1] as const
 const MS_PER_DAY = 86_400_000
@@ -103,8 +95,7 @@ export function resolveRegisterObligationSpec(
   return {
     obligationCode: isAcc ? `${lower}_annual_accounts` : `${lower}_confirmation_stmt`,
     title: isAcc ? `${upper} Annual Accounts` : `${upper} Confirmation Statement`,
-    category,
-    authority: fallbackAuthority,
+    category, authority: fallbackAuthority,
   }
 }
 
@@ -149,17 +140,34 @@ const mapCzVat = (v: unknown): 'registered' | 'not_registered' | undefined => {
   return undefined
 }
 
+const normalizeCzIco = (raw: string): string => {
+  const digits = raw.replace(/\D/g, '')
+  return digits.length > 0 && digits.length <= 8 ? digits.padStart(8, '0') : raw.trim()
+}
+
 export class CzAresRegisterAdapter implements NationalRegisterAdapter {
   readonly registerCode = 'cz_ares'
   readonly supportsLiveFetch = true
 
   async fetchSnapshot(externalCompanyId: string, opts?: RegisterFetchOptions): Promise<RegisterSnapshot> {
-    const ico = externalCompanyId.trim()
+    const requestedIco = normalizeCzIco(externalCompanyId)
     const base = 'https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty'
-    const payload = await fetchJson(this.registerCode, `${base}/${encodeURIComponent(ico)}`, {
+    const payload = await fetchJson(this.registerCode, `${base}/${encodeURIComponent(requestedIco)}`, {
       Accept: 'application/json',
     }, opts)
     if (!isRecord(payload)) throw new RegisterFetchError(this.registerCode, 'invalid_payload')
+    const hasIcoField = Object.prototype.hasOwnProperty.call(payload, 'ico')
+      || Object.prototype.hasOwnProperty.call(payload, 'icoId')
+    const rawReturnedIco = asString(payload.ico)
+      ?? (typeof payload.ico === 'number' ? String(payload.ico) : null)
+      ?? asString(payload.icoId)
+    if (hasIcoField && (!rawReturnedIco || normalizeCzIco(rawReturnedIco) !== requestedIco)) {
+      throw new RegisterFetchError(
+        this.registerCode,
+        'invalid_payload',
+        `${this.registerCode}_ico_mismatch:${rawReturnedIco ?? 'missing'}!=${requestedIco}`,
+      )
+    }
     const sidlo = isRecord(payload.sidlo) ? payload.sidlo : null
     const reg = isRecord(payload.seznamRegistraci) ? payload.seznamRegistraci : null
     const vatStatus = mapCzVat(reg?.stavZdrojeDph)
@@ -282,14 +290,28 @@ const extractFiAddress = (c: JsonRecord): string | undefined => {
   return parts.length > 0 ? parts.join(', ') : undefined
 }
 
+const isFiVatEntry = (e: unknown): e is JsonRecord => {
+  if (!isRecord(e)) return false
+  if (String(e.register ?? '').trim() === '6') return true
+  const desc = Array.isArray(e.descriptions)
+    ? JSON.stringify(e.descriptions).toLowerCase()
+    : (asString(e.description)?.toLowerCase() ?? '')
+  return desc.includes('value added tax') || desc.includes('arvonlisävero') || /\b(alv|vat)\b/.test(desc)
+}
+
 const extractFiVat = (c: JsonRecord): 'registered' | 'not_registered' | undefined => {
   if (Array.isArray(c.registeredEntries)) {
-    const vatEntry = c.registeredEntries.find(e => {
-      if (!isRecord(e)) return false
-      const desc = Array.isArray(e.descriptions) ? JSON.stringify(e.descriptions).toLowerCase() : ''
-      return asString(e.register) === '6' || desc.includes('value added tax') || desc.includes('arvonlisävero')
-    })
-    if (isRecord(vatEntry)) return vatEntry.endDate ? 'not_registered' : 'registered'
+    const vatEntries = c.registeredEntries.filter(isFiVatEntry)
+    if (vatEntries.length > 0) {
+      const today = todayIsoUtc()
+      const hasActive = vatEntries.some(e => {
+        const rawEnd = asString(e.endDate)
+        if (!rawEnd) return true
+        const isoEnd = toIsoDate(rawEnd)
+        return isoEnd !== null && isoEnd > today
+      })
+      return hasActive ? 'registered' : 'not_registered'
+    }
   }
   return typeof c.vatRegistered === 'boolean' ? (c.vatRegistered ? 'registered' : 'not_registered') : undefined
 }
@@ -329,19 +351,10 @@ export class FiYtjRegisterAdapter implements NationalRegisterAdapter {
 
 export class NationalRegisterAdapterRegistry {
   private readonly adapters = new Map<string, NationalRegisterAdapter>()
-  register(adapter: NationalRegisterAdapter): this {
-    this.adapters.set(adapter.registerCode, adapter)
-    return this
-  }
-  override(adapter: NationalRegisterAdapter): this {
-    return this.register(adapter)
-  }
-  get(registerCode: string): NationalRegisterAdapter | undefined {
-    return this.adapters.get(registerCode)
-  }
-  list(): NationalRegisterAdapter[] {
-    return Array.from(this.adapters.values())
-  }
+  register(adapter: NationalRegisterAdapter): this { this.adapters.set(adapter.registerCode, adapter); return this }
+  override(adapter: NationalRegisterAdapter): this { return this.register(adapter) }
+  get(registerCode: string): NationalRegisterAdapter | undefined { return this.adapters.get(registerCode) }
+  list(): NationalRegisterAdapter[] { return Array.from(this.adapters.values()) }
   fork(): NationalRegisterAdapterRegistry {
     const copy = new NationalRegisterAdapterRegistry()
     for (const adapter of this.adapters.values()) copy.register(adapter)

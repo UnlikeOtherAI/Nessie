@@ -152,7 +152,8 @@ export class BaseCountryFinanceHandler implements CountryFinanceHandler {
     }
     if (input.taxId) {
       const value = input.taxId.trim().toUpperCase()
-      const matchesFormat = value.length >= 4 && /^[A-Z0-9.\-/\s]+$/.test(value)
+      const alnumCount = value.replace(/[^A-Z0-9]/g, '').length
+      const matchesFormat = value.length >= 4 && alnumCount >= 4 && /^[A-Z0-9.\-/\s]+$/.test(value)
       const checksum = matchesFormat ? this.checkTaxIdChecksum(value) : null
       checks.push(this.buildCheckEntry(
         'tax_id',
@@ -288,7 +289,13 @@ export class BaseCountryFinanceHandler implements CountryFinanceHandler {
     summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
   ): string {
     return renderStandardTaxXml(
-      request, summary, this.spec, this.deps.now, d => this.formatDate(d), v => this.formatDecimal(v),
+      request,
+      summary,
+      this.spec,
+      this.deps.now,
+      d => this.formatDate(d),
+      v => this.formatDecimal(v),
+      (v, d) => this.round(v, d),
     )
   }
 

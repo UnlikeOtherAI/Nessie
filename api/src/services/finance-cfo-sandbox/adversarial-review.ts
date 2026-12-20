@@ -34,18 +34,36 @@ function findDuplicates(values: readonly string[]): string[] {
   return [...dupes]
 }
 
+function normalizeVatId(vat: string | null | undefined): string {
+  if (!vat) return ''
+  return vat.replace(/[\s.-]+/g, '').toUpperCase()
+}
+
 function findDuplicateReceipts(
-  receipts: readonly { supplierName: string; number: string }[],
+  receipts: readonly {
+    supplierName: string
+    supplierCountry: string
+    supplierVatNumber?: string | null
+    number: string
+  }[],
 ): string[] {
   const seen = new Set<string>()
   const dupes = new Set<string>()
   for (const receipt of receipts) {
-    const supplier = receipt.supplierName.trim().toUpperCase()
     const num = receipt.number.trim().toUpperCase()
     if (!num) continue
-    const key = `${supplier}::${num}`
-    if (seen.has(key)) dupes.add(`${receipt.supplierName.trim()} / ${receipt.number.trim()}`)
-    else seen.add(key)
+    const supplier = receipt.supplierName.trim().toUpperCase()
+    const country = receipt.supplierCountry.trim().toUpperCase()
+    const vat = normalizeVatId(receipt.supplierVatNumber)
+    const key = `${supplier}::${country}::${vat}::${num}`
+    if (seen.has(key)) {
+      const label = vat
+        ? `${receipt.supplierName.trim()} (${country}, ${vat}) / ${receipt.number.trim()}`
+        : `${receipt.supplierName.trim()} (${country}) / ${receipt.number.trim()}`
+      dupes.add(label)
+    } else {
+      seen.add(key)
+    }
   }
   return [...dupes]
 }

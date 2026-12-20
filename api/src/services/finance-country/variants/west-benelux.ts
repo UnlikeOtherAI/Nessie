@@ -60,7 +60,7 @@ export class BeCountryFinanceHandler extends BaseCountryFinanceHandler {
         vatRegex: /^BE[01]\d{9}$/,
         companyRegRegex: /^[01]\d{3}\.?\d{3}\.?\d{3}$/,
         personalTinRegex: /^\d{11}$/,
-        vatExample: 'BE0403199702',
+        vatExample: 'BE0417497106',
       },
       primaryExportDialect: {
         id: 'be-peppol-ubl',
@@ -124,8 +124,8 @@ export class NlCountryFinanceHandler extends BaseCountryFinanceHandler {
           { from: 78_426, upTo: null, ratePercent: 49.5, label: 'NL Box 1 Band 3 (49.50%)' },
         ],
         dividendTaxRate: 15,
-        capitalGainsRate: 36,
-        cryptoTaxRate: 36,
+        capitalGainsRate: 0,
+        cryptoTaxRate: 0,
       },
       social: {
         employeeRatePercent: 0,
@@ -142,7 +142,7 @@ export class NlCountryFinanceHandler extends BaseCountryFinanceHandler {
         vatRegex: /^NL\d{9}B\d{2}$/,
         companyRegRegex: /^\d{8}$/,
         personalTinRegex: /^\d{9}$/,
-        vatExample: 'NL001234567B01',
+        vatExample: 'NL850123458B01',
       },
       primaryExportDialect: {
         id: 'nl-xaf-auditfile',
@@ -171,6 +171,21 @@ export class NlCountryFinanceHandler extends BaseCountryFinanceHandler {
     corporateTax: CountryTaxCalculationResult['corporateTax'],
   ): CountryTaxCalculationResult['personalAndDistribution'] {
     const res = super.calculatePersonalAndDistribution(request, corporateTax)
+    let breakdown = [...res.breakdown]
+    let capitalGainTax = res.capitalGainTax
+    if (request.personalCapitalGain && request.personalCapitalGain.amount > 0) {
+      capitalGainTax = 0
+      breakdown = breakdown.filter(item => item.code !== 'capital_gains_tax' && item.code !== 'crypto_cgt')
+      breakdown.push({
+        code: 'nl_box3_wealth_return_required',
+        label: 'NL Box 3 taxes deemed/actual return on 1 Jan net wealth (savings/investments/debts),'
+          + ' not realised transaction CGT — requires 1 Jan asset/debt composition',
+        base: request.personalCapitalGain.amount,
+        ratePercent: null,
+        amount: 0,
+        statutoryRef: 'Wet IB 2001 Box 3 (2026)',
+      })
+    }
     if (request.dividendDistribution && request.dividendDistribution.grossAmount > 0
       && request.dividendDistribution.recipientKind === 'resident_individual') {
       const gross = request.dividendDistribution.grossAmount
@@ -178,22 +193,16 @@ export class NlCountryFinanceHandler extends BaseCountryFinanceHandler {
         Math.min(gross, 68_843) * 0.245 + Math.max(0, gross - 68_843) * 0.31,
       )
       const box2BalanceDue = Math.max(0, this.round(box2Gross - res.dividendTaxWithheld))
-      return {
-        ...res,
-        breakdown: [
-          ...res.breakdown,
-          {
-            code: 'nl_box2_reference',
-            label: `NL Box 2 reference liability €${box2Gross.toFixed(2)}`
-              + ` (balance after 15% WHT credit: €${box2BalanceDue.toFixed(2)})`,
-            base: gross,
-            ratePercent: null,
-            amount: 0,
-          },
-        ],
-      }
+      breakdown.push({
+        code: 'nl_box2_reference',
+        label: `NL Box 2 reference liability €${box2Gross.toFixed(2)}`
+          + ` (balance after 15% WHT credit: €${box2BalanceDue.toFixed(2)})`,
+        base: gross,
+        ratePercent: null,
+        amount: 0,
+      })
     }
-    return res
+    return { ...res, capitalGainTax, breakdown }
   }
 }
 
@@ -278,6 +287,39 @@ export class LuCountryFinanceHandler extends BaseCountryFinanceHandler {
     }, deps)
   }
 
+  override calculateCorporateTax(
+    request: CountryTaxCalculationRequest,
+    employerPayrollCost: number,
+  ): CountryTaxCalculationResult['corporateTax'] {
+    const res = super.calculateCorporateTax(request, employerPayrollCost)
+    if (request.entityKind !== 'company' || request.balanceSheetTotal === undefined) return res
+    const bs = request.balanceSheetTotal
+    const nwt = bs <= 350_000 ? 535 : bs <= 2_000_000 ? 1_605 : 4_815
+    const surchargesAndLocalTradeTax = this.round(res.surchargesAndLocalTradeTax + nwt)
+    const totalCorporateTax = this.round(res.nationalCit + surchargesAndLocalTradeTax)
+    const effectiveRatePercent = res.taxableProfit > 0
+      ? this.round((totalCorporateTax / res.taxableProfit) * 100, 2)
+      : 0
+    return {
+      ...res,
+      surchargesAndLocalTradeTax,
+      totalCorporateTax,
+      effectiveRatePercent,
+      netProfitAfterTax: this.round(res.accountingProfitBeforeTax - totalCorporateTax),
+      breakdown: [
+        ...res.breakdown,
+        {
+          code: 'lu_minimum_nwt',
+          label: `LU Minimum Net Wealth Tax (€${nwt}, balance sheet €${bs.toFixed(2)})`,
+          base: bs,
+          ratePercent: null,
+          amount: nwt,
+          statutoryRef: '§8(2) VStG (Luxembourg Minimum NWT)',
+        },
+      ],
+    }
+  }
+
   protected override collectCalculationNotes(
     request: CountryTaxCalculationRequest,
     corporateTax: CountryTaxCalculationResult['corporateTax'],
@@ -292,8 +334,8 @@ export class LuCountryFinanceHandler extends BaseCountryFinanceHandler {
             ? 1_605
             : 4_815
         notes.push(
-          `LU minimum NWT estimate: €${nwt} (balance sheet €${request.balanceSheetTotal.toFixed(2)};`
-          + ' not applied as a floor on IRC+ICC).',
+          `LU minimum NWT (€${nwt} on balance sheet €${request.balanceSheetTotal.toFixed(2)})`
+          + ' added to surchargesAndLocalTradeTax.',
         )
       } else {
         notes.push(
@@ -315,10 +357,8 @@ export class LuCountryFinanceHandler extends BaseCountryFinanceHandler {
     request: CountryTaxCalculationRequest,
     summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
   ): CountryExportArtifact[] {
-    const normalized = this.getNormalizedTransactions(request)
-    const normalizedReq = { ...request, invoices: normalized.invoices, receipts: normalized.receipts }
     return [
-      renderLuFaiaExport(normalizedReq, summary, this.spec, v => this.formatDecimal(v), (v, d) => this.round(v, d)),
+      renderLuFaiaExport(request, summary, this.spec, v => this.formatDecimal(v), (v, d) => this.round(v, d)),
     ]
   }
 }

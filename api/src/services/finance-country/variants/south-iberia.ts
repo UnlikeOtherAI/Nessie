@@ -107,48 +107,56 @@ export class EsCountryFinanceHandler extends BaseCountryFinanceHandler {
     const { invoices } = this.getNormalizedTransactions(request)
     const rev = request.annualTurnoverOverride ?? invoices.reduce((s, i) => this.round(s + i.netAmount), 0)
     const profit = res.taxableProfit
+    const isMicro = request.isSme && rev < 1_000_000
+    const isErd = request.isSme && rev >= 1_000_000 && rev < 10_000_000
+    const year = request.taxYear
     let cit: number
     let breakdown: CountryTaxLineItem[]
-    if (rev < 1_000_000) {
+    if (isMicro) {
+      const lowRate = year <= 2025 ? 21 : year === 2026 ? 19 : 17
+      const highRate = year <= 2025 ? 22 : year === 2026 ? 21 : 20
       const low = Math.min(profit, 50_000)
       const high = Math.max(0, profit - 50_000)
-      const lowTax = this.round(low * 0.19)
-      const highTax = this.round(high * 0.21)
+      const lowTax = this.round((low * lowRate) / 100)
+      const highTax = this.round((high * highRate) / 100)
       cit = this.round(lowTax + highTax)
       breakdown = [
-        { code: 'es_is_micro_19', label: 'ES Micro IS 19% (≤€50k)', base: low, ratePercent: 19, amount: lowTax },
+        {
+          code: `es_is_micro_${lowRate}`,
+          label: `ES Micro IS ${lowRate}% (${year}, ≤€50k)`,
+          base: low,
+          ratePercent: lowRate,
+          amount: lowTax,
+        },
         ...(high > 0
           ? [{
-              code: 'es_is_micro_21',
-              label: 'ES Micro IS 21% (>€50k)',
+              code: `es_is_micro_${highRate}`,
+              label: `ES Micro IS ${highRate}% (${year}, >€50k)`,
               base: high,
-              ratePercent: 21,
+              ratePercent: highRate,
               amount: highTax,
             }]
           : []),
       ]
-    } else if (rev < 10_000_000) {
-      cit = this.round(profit * 0.23)
-      breakdown = [
-        {
-          code: 'es_is_erd_23',
-          label: 'ES ERD SME IS 23% (€1M–€10M turnover)',
-          base: profit,
-          ratePercent: 23,
-          amount: cit,
-        },
-      ]
+    } else if (isErd) {
+      const erdRate = year <= 2025 ? 24 : year === 2026 ? 23 : 22
+      cit = this.round((profit * erdRate) / 100)
+      breakdown = [{
+        code: `es_is_erd_${erdRate}`,
+        label: `ES ERD SME IS ${erdRate}% (${year}, €1M–€10M turnover)`,
+        base: profit,
+        ratePercent: erdRate,
+        amount: cit,
+      }]
     } else {
       cit = this.round(profit * 0.25)
-      breakdown = [
-        {
-          code: 'es_is_general_25',
-          label: 'ES General IS 25% (≥€10M turnover)',
-          base: profit,
-          ratePercent: 25,
-          amount: cit,
-        },
-      ]
+      breakdown = [{
+        code: 'es_is_general_25',
+        label: request.isSme ? 'ES General IS 25% (≥€10M turnover)' : 'ES General IS 25% (non-SME)',
+        base: profit,
+        ratePercent: 25,
+        amount: cit,
+      }]
     }
     return {
       ...res,
@@ -431,10 +439,13 @@ export class ItCountryFinanceHandler extends BaseCountryFinanceHandler {
     if (request.entityKind !== 'company') return res
     const { invoices, receipts } = this.getNormalizedTransactions(request)
     const sales = request.annualTurnoverOverride ?? invoices.reduce((s, i) => this.round(s + i.netAmount), 0)
-    const nonPayrollCosts = receipts
-      .filter(r => r.category !== 'entertainment_non_deductible')
+    const deductibleIrapCategories = new Set([
+      'cost_of_sales', 'operating_expense', 'professional_services', 'rent', 'rd_qualifying',
+    ])
+    const deductibleCosts = receipts
+      .filter(r => deductibleIrapCategories.has(r.category))
       .reduce((s, r) => this.round(s + r.netAmount), 0)
-    const irapBase = Math.max(0, this.round(sales - nonPayrollCosts))
+    const irapBase = Math.max(0, this.round(sales - deductibleCosts))
     const irapRate = request.localMultiplier ?? 3.9
     const irapTax = this.round((irapBase * irapRate) / 100)
     const surcharges = this.round(res.surchargesAndLocalTradeTax + irapTax)
@@ -452,10 +463,11 @@ export class ItCountryFinanceHandler extends BaseCountryFinanceHandler {
         ...res.breakdown,
         {
           code: 'it_irap',
-          label: `IT IRAP Regional Production Tax (${irapRate}% net production value excl. payroll)`,
+          label: `IT IRAP (${irapRate}% of revenue − deductible operating/COGS/professional/rent/R&D receipts)`,
           base: irapBase,
           ratePercent: irapRate,
           amount: irapTax,
+          statutoryRef: 'D.Lgs. 446/1997 Art. 5 (Valore della Produzione Netta)',
         },
       ],
     }

@@ -6,6 +6,7 @@ import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { ConnectedFinanceNativeProvider } from '../../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
 import { useFinanceNativeIntegration } from '../../components/features/finance/native-summary/integration'
 import { FinanceLiveHelp } from '../../components/features/finance/help/FinanceLiveHelp'
+import { FinanceTermsGate } from '../../components/features/finance/terms/FinanceTermsGate'
 import { LedgerAccountForm, LedgerDrafts, LedgerSetupForm } from '../../components/features/finance/general-ledger/LedgerForms'
 import { FinanceKeyValueList } from '../../components/features/finance/FinanceProposalSection'
 import { FinanceReadState } from '../../components/features/finance/FinanceReadState'
@@ -112,7 +113,9 @@ function SettingsContent() {
   </div>
 }
 export function FinanceSettingsPage() {
-  return <ConnectedFinanceNativeProvider>
-    <FinanceLiveHelp><SettingsContent /></FinanceLiveHelp>
-  </ConnectedFinanceNativeProvider>
+  return <FinanceTermsGate>
+    <ConnectedFinanceNativeProvider>
+      <FinanceLiveHelp><SettingsContent /></FinanceLiveHelp>
+    </ConnectedFinanceNativeProvider>
+  </FinanceTermsGate>
 }

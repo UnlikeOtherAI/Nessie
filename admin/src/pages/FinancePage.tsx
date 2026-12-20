@@ -12,6 +12,7 @@ import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { FinanceClientState } from '../components/features/finance/live/FinanceClientState'
 import { ConnectedFinanceNativeProvider } from '../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
 import { FinanceLiveHelp } from '../components/features/finance/help/FinanceLiveHelp'
+import { FinanceTermsGate } from '../components/features/finance/terms/FinanceTermsGate'
 import { useFinanceClientAdmission } from '../facades/finance-clients/hooks'
 import { financeRouteReference } from '../facades/finance-clients/model'
 import { generalLedgerPath } from '../facades/finance-general-ledger'
@@ -134,19 +135,27 @@ export const FinancePage = () => {
   const { pathname, search } = useLocation()
   const employeeScope = useFinanceClientAdmission()
   if (pathname.startsWith('/finance/live/me/payslips/')) {
-    return <Suspense fallback={routeFallback}><OwnPayslipPage key={employeeScope.identity + pathname} /></Suspense>
+    return <FinanceTermsGate>
+      <Suspense fallback={routeFallback}><OwnPayslipPage key={employeeScope.identity + pathname} /></Suspense>
+    </FinanceTermsGate>
   }
   if (pathname === '/finance/live/me' || pathname.startsWith('/finance/live/me/receipts/')) {
-    return <Suspense fallback={routeFallback}><EmployeeFinancePage key={employeeScope.identity + pathname} /></Suspense>
+    return <FinanceTermsGate>
+      <Suspense fallback={routeFallback}><EmployeeFinancePage key={employeeScope.identity + pathname} /></Suspense>
+    </FinanceTermsGate>
   }
   if (pathname === '/finance/live/cash/receipts' && new URLSearchParams(search).get('tab') === 'review') {
-    return <Suspense fallback={routeFallback}>
-      <EmployeeFinancePage key={employeeScope.identity + search} staff />
-    </Suspense>
+    return <FinanceTermsGate>
+      <Suspense fallback={routeFallback}>
+        <EmployeeFinancePage key={employeeScope.identity + search} staff />
+      </Suspense>
+    </FinanceTermsGate>
   }
-  return <ConnectedFinanceNativeProvider>
-    <FinanceLiveHelp>
-      <Suspense fallback={routeFallback}><FinancePageContent /></Suspense>
-    </FinanceLiveHelp>
-  </ConnectedFinanceNativeProvider>
+  return <FinanceTermsGate>
+    <ConnectedFinanceNativeProvider>
+      <FinanceLiveHelp>
+        <Suspense fallback={routeFallback}><FinancePageContent /></Suspense>
+      </FinanceLiveHelp>
+    </ConnectedFinanceNativeProvider>
+  </FinanceTermsGate>
 }

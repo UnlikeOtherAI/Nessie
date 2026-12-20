@@ -21951,3 +21951,35 @@ model LiveVerificationChallenge {
   @@index([expiresAt])
   @@map("live_verification_challenges")
 }
+
+/// Immutable, append-only evidentiary audit record of a human user's explicit
+/// acceptance of the versioned Finance & CFO Terms & Legal Disclaimer (UK & CZ).
+model FinanceTermsAcceptance {
+  id                     String   @id @default(uuid()) @db.Uuid
+  organizationId         String   @map("organization_id") @db.Uuid
+  teamId                 String?  @map("team_id") @db.Uuid
+  userId                 String   @map("user_id") @db.Uuid
+  userEmail              String   @map("user_email") @db.VarChar(320)
+  userDisplayName        String?  @map("user_display_name") @db.VarChar(256)
+  uoaSub                 String?  @map("uoa_sub") @db.VarChar(256)
+  termsVersion           String   @map("terms_version") @db.VarChar(64)
+  termsContentSha256     String   @map("terms_content_sha256") @db.Char(64)
+  acceptedAt             DateTime @default(now()) @map("accepted_at")
+  ipAddress              String   @map("ip_address") @db.VarChar(64)
+  forwardedFor           String?  @map("forwarded_for") @db.VarChar(256)
+  userAgent              String   @map("user_agent") @db.VarChar(512)
+  acceptLanguage         String?  @map("accept_language") @db.VarChar(256)
+  uiLocale               String   @map("ui_locale") @db.VarChar(32)
+  clientTimezone         String   @map("client_timezone") @db.VarChar(64)
+  surface                String   @db.VarChar(32)
+  pageUrl                String?  @map("page_url") @db.VarChar(512)
+  browserSignatureHash   String   @map("browser_signature_hash") @db.Char(64)
+  clientMetadataJson     Json     @map("client_metadata_json")
+  acknowledgementsJson   Json     @map("acknowledgements_json")
+  acceptanceDigestSha256 String   @map("acceptance_digest_sha256") @db.Char(64)
+
+  @@index([organizationId, userId, termsVersion])
+  @@index([userId, acceptedAt])
+  @@index([organizationId, acceptedAt])
+  @@map("finance_terms_acceptances")
+}

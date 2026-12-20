@@ -21,7 +21,7 @@ Before applying any rate or rule:
 - **Corporate income tax & local trade taxes:** Distinguish headline CIT from SME bands, revenue cliffs (`SK`, `ES`, `HR`), marginal relief (`GB`), distributed-profit regimes (`EE`, `LV`), full imputation (`MT`), and mandatory local business taxes (`DE` Gewerbesteuer, `IT` IRAP, `HU` HIPA, `LU` ICC + NWT, `PT` Derrama, `FR` CFE/CVAE).
 - **Non-deductible add-backs & caps:** Flag client entertainment, fines/penalties, passenger-car VAT/CIT caps, thin-cap / ATAD 30% EBITDA interest limits, and loss carryforward caps before quoting taxable profit.
 - **Withholding taxes (WHT):** Check outbound dividend, interest, and royalty WHT alongside EU Parent-Subsidiary / Interest & Royalties Directive conditions, domestic participation exemptions, and non-cooperative jurisdiction defensive rules.
-- **Statutory accounting exports:** Generate the jurisdiction's native dialect through the injectable country handler (`/api/v1/finance/entities/:id/tax-export`) — e.g. `DE` DATEV EXTF CSV, `FR` 18-column pipe-delimited FEC, `SE` SIE4 `.se`, `CZ` EPO2 KH XML, `PL` JPK_V7M(3) XML, `PT`/`LU`/`NO`/`RO`/`BG`/`LT` SAF-T XML, `GB` MTD JSON.
+- **Statutory accounting exports:** Generate the jurisdiction's native dialect through the injectable country handler (`POST /api/v1/finance/entities/:entityId/export-data` with `kind: "statutory_dialect"`, `format: "statutory"`; treat unvalidated outputs as working papers or structured drafts, not authority-validated filings) — e.g. `DE` DATEV EXTF CSV, `FR` 18-column pipe-delimited FEC, `SE` SIE4 `.se`, `CZ` EPO2 KH XML, `PL` JPK_V7M(3) XML, `PT`/`LU`/`NO`/`RO`/`BG`/`LT` SAF-T XML, `GB` MTD JSON.
 
 ## 3. Country skill router (`commercial-tax.md`)
 
@@ -35,5 +35,5 @@ Open the matching country skill for exact 2026/2027 rates, thresholds, deadlines
 ## 4. Verification, compliance calendar & cross-model review
 
 - **Compliance calendar & national registers:** Track every entity's statutory exports, day countdowns, adjusted due dates, and same-day national register changes (`gb_companies_house`, `cz_ares`, `fr_annuaire_entreprises`, `fi_prh_ytj`, and 24 EU portals) on `/finance/live/compliance` (reference: `docs/finance-research/country-exports-and-registers.md`).
-- **Declarative transformation checks:** Run safe, zero-Docker input→output assertion scripts (`POST /api/v1/finance/entities/:id/verify-script`) to verify row counts, net/VAT/gross totals, and statutory outputs automatically.
-- **Adversarial peer-weight review:** Reconcile totals through the country tax engine, never describe a draft as filed, and obtain an independent cross-model adversarial review (`role="reviewer"` or `POST /api/v1/finance/entities/:id/adversarial-review`) before finalizing any return pack.
+- **Declarative transformation checks:** Run safe, zero-Docker input→output assertion scripts (`POST /api/v1/finance/entities/:entityId/verify-script`) to verify row counts, net/VAT/gross totals, and statutory outputs automatically.
+- **Adversarial peer-weight review:** Reconcile totals through the country tax engine, never describe a draft as filed, and obtain an independent cross-model adversarial review (`role="reviewer"` or `POST /api/v1/finance/entities/:entityId/adversarial-review`) before finalizing any return pack.

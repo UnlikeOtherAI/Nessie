@@ -220,12 +220,18 @@ export function registerFinanceCfoSandboxRoutes(
             handler.countryCode as EuUkCountryCode,
           )
           const identifiers = {
+            ...(body.identifiers?.vatNumber && entity.vatRegistered
+              ? { vatNumber: body.identifiers.vatNumber }
+              : {}),
+            ...(body.identifiers?.companyRegistrationNumber
+              ? { companyRegistrationNumber: body.identifiers.companyRegistrationNumber }
+              : {}),
+            ...(body.identifiers?.personalTin ? { personalTin: body.identifiers.personalTin } : {}),
             ...(entity.vatNumber ? { vatNumber: entity.vatNumber } : {}),
             ...(entity.companyRegistrationNumber
               ? { companyRegistrationNumber: entity.companyRegistrationNumber }
               : {}),
             ...(entity.taxId ? { personalTin: entity.taxId } : {}),
-            ...body.identifiers,
           }
           const report = runAdversarialFinanceReview(
             {

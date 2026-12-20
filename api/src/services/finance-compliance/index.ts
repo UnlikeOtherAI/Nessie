@@ -1,11 +1,13 @@
 export {
   COUNTRY_COMPLIANCE_CATALOGUE,
   buildRegisterPortalUrl,
+  createEventTriggeredObligation,
   generateStatutoryObligationsForYear,
   getCountryComplianceCatalogue,
   getPrimaryNationalRegister,
   listAllCountryComplianceCatalogues,
   shiftWeekendToMonday,
+  type CreateEventTriggeredObligationInput,
 } from './catalogue.js'
 export {
   CzAresRegisterAdapter,

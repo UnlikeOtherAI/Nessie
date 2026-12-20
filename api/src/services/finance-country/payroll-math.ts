@@ -3,7 +3,7 @@ import type {
   CountryTaxCalculationResult,
   CountryTaxLineItem,
 } from '@nessie/schemas/finance-country-tax'
-import { computeProgressiveBrackets, type MoneyRounder } from './tax-math.js'
+import { computeProgressiveBrackets, getReportingPeriodInfo, type MoneyRounder } from './tax-math.js'
 import type { CountryJurisdictionSpec } from './types.js'
 
 export function calculateSocialContribution(
@@ -87,6 +87,7 @@ export function calculatePayrollResult(
     ) => { total: number; breakdown: CountryTaxLineItem[] }
   },
 ): CountryTaxCalculationResult['payroll'] {
+  const { periodFactor } = getReportingPeriodInfo(request)
   const employees: CountryTaxCalculationResult['payroll']['employees'] = []
   let totalGrossPayroll = 0
   let totalEmployeeIncomeTax = 0
@@ -95,30 +96,49 @@ export function calculatePayrollResult(
   let totalEmployerSocialContributions = 0
 
   for (const emp of request.employees) {
-    const employeeSocial = hooks.computeEmployeeSocial(emp.annualGrossSalary)
-    const employerSocial = hooks.computeEmployerSocial(emp.annualGrossSalary)
-    const deductibleForPit = hooks.isEmployeeSocialDeductibleForPit() ? employeeSocial : 0
-    const pitResult = hooks.computePersonalIncomeTax(emp.annualGrossSalary, deductibleForPit, {
+    const periodGross = periodFactor === 1
+      ? emp.annualGrossSalary
+      : round(emp.annualGrossSalary * periodFactor)
+    const annualEmployeeSocial = hooks.computeEmployeeSocial(emp.annualGrossSalary)
+    const annualEmployerSocial = hooks.computeEmployerSocial(emp.annualGrossSalary)
+    const deductibleForPit = hooks.isEmployeeSocialDeductibleForPit() ? annualEmployeeSocial : 0
+    const annualPitResult = hooks.computePersonalIncomeTax(emp.annualGrossSalary, deductibleForPit, {
       isEmployed: true,
       churchTaxOptIn: emp.churchTaxOptIn,
       regionCode: emp.regionCode ?? request.regionCode,
     })
-    const netPay = round(emp.annualGrossSalary - pitResult.total - employeeSocial)
-    const totalEmployerCost = round(emp.annualGrossSalary + employerSocial)
+    const employeeSocial = periodFactor === 1
+      ? annualEmployeeSocial
+      : round(annualEmployeeSocial * periodFactor)
+    const employerSocial = periodFactor === 1
+      ? annualEmployerSocial
+      : round(annualEmployerSocial * periodFactor)
+    const incomeTax = periodFactor === 1
+      ? annualPitResult.total
+      : round(annualPitResult.total * periodFactor)
+    const pitBreakdown = periodFactor === 1
+      ? annualPitResult.breakdown
+      : annualPitResult.breakdown.map(item => ({
+          ...item,
+          base: round(item.base * periodFactor),
+          amount: round(item.amount * periodFactor),
+        }))
+    const netPay = round(periodGross - incomeTax - employeeSocial)
+    const totalEmployerCost = round(periodGross + employerSocial)
 
     const breakdown: CountryTaxLineItem[] = [
-      ...pitResult.breakdown,
+      ...pitBreakdown,
       {
         code: 'employee_social',
         label: spec.social.contributionLabels.employee,
-        base: emp.annualGrossSalary,
+        base: periodGross,
         ratePercent: spec.social.employeeRatePercent,
         amount: employeeSocial,
       },
       {
         code: 'employer_social',
         label: spec.social.contributionLabels.employer,
-        base: emp.annualGrossSalary,
+        base: periodGross,
         ratePercent: spec.social.employerRatePercent,
         amount: employerSocial,
       },
@@ -127,8 +147,8 @@ export function calculatePayrollResult(
     employees.push({
       id: emp.id,
       name: emp.name,
-      grossSalary: emp.annualGrossSalary,
-      incomeTax: pitResult.total,
+      grossSalary: periodGross,
+      incomeTax,
       employeeSocial,
       netPay,
       employerSocial,
@@ -136,8 +156,8 @@ export function calculatePayrollResult(
       breakdown,
     })
 
-    totalGrossPayroll = round(totalGrossPayroll + emp.annualGrossSalary)
-    totalEmployeeIncomeTax = round(totalEmployeeIncomeTax + pitResult.total)
+    totalGrossPayroll = round(totalGrossPayroll + periodGross)
+    totalEmployeeIncomeTax = round(totalEmployeeIncomeTax + incomeTax)
     totalEmployeeSocialContributions = round(totalEmployeeSocialContributions + employeeSocial)
     totalEmployeeNetPay = round(totalEmployeeNetPay + netPay)
     totalEmployerSocialContributions = round(totalEmployerSocialContributions + employerSocial)
@@ -176,7 +196,7 @@ export function calculatePersonalAndDistributionResult(
   let distributedCorporateTax = 0
   if (request.dividendDistribution && request.dividendDistribution.grossAmount > 0) {
     dividendGross = request.dividendDistribution.grossAmount
-    if (spec.cit.distributionModel === 'distributed_profit') {
+    if (request.entityKind === 'company' && spec.cit.distributionModel === 'distributed_profit') {
       distributedCorporateTax = round((dividendGross * spec.cit.standardRate) / 100)
       breakdown.push({
         code: 'cit_distributed_profit_deduction',
@@ -194,7 +214,7 @@ export function calculatePersonalAndDistributionResult(
       const taxableDividend = Math.max(0, dividendGross - (pit.dividendAllowance ?? 0))
       dividendTaxWithheld = round((taxableDividend * pit.dividendTaxRate) / 100)
     }
-    if (spec.cit.distributionModel !== 'distributed_profit' || dividendTaxWithheld > 0) {
+    if (distributedCorporateTax === 0 || dividendTaxWithheld > 0) {
       breakdown.push({
         code: 'dividend_tax',
         label: `${countryCode} Dividend withholding tax (${pit.dividendTaxRate}%)`,

@@ -2,7 +2,13 @@ import type {
   CountryTaxCalculationRequest,
   CountryTaxCalculationResult,
 } from '@nessie/schemas/finance-country-tax'
-import { escapeXml, type MoneyRounder } from './tax-math.js'
+import {
+  computeInvoiceOutputVat,
+  escapeXml,
+  normalizeTransactionsToFunctional,
+  roundHalfUpMoney,
+  type MoneyRounder,
+} from './tax-math.js'
 import type {
   CountryExportArtifact,
   CountryExportDialect,
@@ -60,17 +66,22 @@ export function renderStandardTaxXml(
   now: () => Date,
   formatDate: (isoDate: string) => string,
   formatDecimal: (value: number) => string,
+  round: MoneyRounder = roundHalfUpMoney,
 ): string {
-  const invXml = request.invoices.map(inv => [
-    '      <Invoice>',
-    `        <Number>${escapeXml(inv.number)}</Number>`,
-    `        <Date>${escapeXml(formatDate(inv.date))}</Date>`,
-    `        <Customer>${escapeXml(inv.customerName)}</Customer>`,
-    `        <NetAmount>${formatDecimal(inv.netAmount)}</NetAmount>`,
-    `        <VatRate>${formatDecimal(inv.vatRatePercent)}</VatRate>`,
-    `        <VatAmount>${formatDecimal((inv.netAmount * inv.vatRatePercent) / 100)}</VatAmount>`,
-    '      </Invoice>',
-  ].join('\n')).join('\n')
+  const { invoices } = normalizeTransactionsToFunctional(request, spec, round)
+  const invXml = invoices.map(inv => {
+    const vatAmount = computeInvoiceOutputVat(inv, request.vatRegistered, round)
+    return [
+      '      <Invoice>',
+      `        <Number>${escapeXml(inv.number)}</Number>`,
+      `        <Date>${escapeXml(formatDate(inv.date))}</Date>`,
+      `        <Customer>${escapeXml(inv.customerName)}</Customer>`,
+      `        <NetAmount>${formatDecimal(inv.netAmount)}</NetAmount>`,
+      `        <VatRate>${formatDecimal(vatAmount > 0 ? inv.vatRatePercent : 0)}</VatRate>`,
+      `        <VatAmount>${formatDecimal(vatAmount)}</VatAmount>`,
+      '      </Invoice>',
+    ].join('\n')
+  }).join('\n')
   const dialectAttr = escapeXml(spec.primaryExportDialect.dialectName)
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -123,16 +134,20 @@ export function buildStandardCountryExports(
     }]
   }
   if (dialect.format === 'csv' || dialect.format === 'txt') {
-    const rows = request.invoices.map(inv => hooks.transformExportRow('invoices', {
-      DocumentDate: hooks.formatDate(inv.date),
-      DocumentNumber: inv.number,
-      Counterparty: inv.customerName,
-      Country: inv.customerCountry,
-      NetAmount: inv.netAmount,
-      VatRate: inv.vatRatePercent,
-      VatAmount: round((inv.netAmount * inv.vatRatePercent) / 100),
-      Currency: inv.currency ?? spec.currency,
-    }))
+    const { invoices } = normalizeTransactionsToFunctional(request, spec, round)
+    const rows = invoices.map(inv => {
+      const vatAmount = computeInvoiceOutputVat(inv, request.vatRegistered, round)
+      return hooks.transformExportRow('invoices', {
+        DocumentDate: hooks.formatDate(inv.date),
+        DocumentNumber: inv.number,
+        Counterparty: inv.customerName,
+        Country: inv.customerCountry,
+        NetAmount: inv.netAmount,
+        VatRate: vatAmount > 0 ? inv.vatRatePercent : 0,
+        VatAmount: vatAmount,
+        Currency: spec.currency,
+      })
+    })
     const fields = [
       'DocumentDate', 'DocumentNumber', 'Counterparty', 'Country',
       'NetAmount', 'VatRate', 'VatAmount', 'Currency',

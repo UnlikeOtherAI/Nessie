@@ -232,6 +232,10 @@
       "types": "./src/finance-cfo-sandbox.ts",
       "default": "./dist/finance-cfo-sandbox.js"
     },
+    "./finance-terms": {
+      "types": "./src/finance-terms.ts",
+      "default": "./dist/finance-terms.js"
+    },
     "./dev-model-preferences": {
       "types": "./src/dev-model-preferences.ts",
       "default": "./dist/dev-model-preferences.js"

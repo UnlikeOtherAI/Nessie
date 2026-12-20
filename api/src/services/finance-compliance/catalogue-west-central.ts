@@ -192,7 +192,7 @@ export const WEST_CENTRAL_CATALOGUE: Record<WestCentralCountryCode, CountryCatal
         'LU',
         false,
         'manual_or_agent',
-        'https://www.lbr.lu/mjrcs/',
+        'https://www.lbr.lu/',
         'RCS number (e.g. B123456).',
         SIG_STD,
       ),

@@ -124,7 +124,7 @@ export async function createFinanceEntity(
 
     let bookKey: string = id
     if (existingCount === 0 && !defaultBookTaken) {
-      const [legacyCashBook, legacyGlBook] = await Promise.all([
+      const [legacyCashBook, legacyGlBook, legacyPayrollBook, legacyNativeLedger] = await Promise.all([
         tx.financeCashBook.findUnique({
           where: { organizationId_teamId_entityKey: { ...scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY } },
           select: { id: true, entityId: true, currency: true },
@@ -133,46 +133,82 @@ export async function createFinanceEntity(
           where: { organizationId_teamId_entityKey: { ...scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY } },
           select: { id: true, entityId: true, currency: true },
         }),
+        tx.payrollBook.findUnique({
+          where: { organizationId_teamId_entityKey: { ...scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY } },
+          select: { id: true, entityId: true },
+        }),
+        tx.financeNativeLedger.findUnique({
+          where: { organizationId_teamId_entityKey: { ...scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY } },
+          select: { id: true, entityId: true },
+        }),
       ])
       const requestedCurrency = input.currency.toUpperCase()
-      const glMismatch = legacyGlBook !== null
-        && legacyGlBook.entityId === null
+      const cashOwnedByOther = legacyCashBook !== null && legacyCashBook.entityId !== null
+      const glOwnedByOther = legacyGlBook !== null && legacyGlBook.entityId !== null
+      const payrollOwnedByOther = legacyPayrollBook !== null && legacyPayrollBook.entityId !== null
+      const nativeOwnedByOther = legacyNativeLedger !== null && legacyNativeLedger.entityId !== null
+      const glCurrencyMismatch = legacyGlBook !== null
         && legacyGlBook.currency.toUpperCase() !== requestedCurrency
 
-      if (!legacyCashBook && !glMismatch) {
-        bookKey = DEFAULT_FINANCE_ENTITY_KEY
-      } else if (legacyCashBook && legacyCashBook.entityId === null && !glMismatch) {
-        const [accountCurrencies, receiptCurrencies] = await Promise.all([
-          tx.financeCashAccount.findMany({
-            where: { bookId: legacyCashBook.id },
-            select: { currency: true },
-            distinct: ['currency'],
-          }),
-          tx.financeCashReceipt.findMany({
-            where: { bookId: legacyCashBook.id },
-            select: { currency: true },
-            distinct: ['currency'],
-          }),
-        ])
-        const hasActivity = accountCurrencies.length > 0 || receiptCurrencies.length > 0
-        const hasBookCurrencyMismatch = legacyCashBook.currency !== null
-          && legacyCashBook.currency.toUpperCase() !== requestedCurrency
-        const hasItemCurrencyMismatch = accountCurrencies.some(
-          row => row.currency.toUpperCase() !== requestedCurrency,
-        ) || receiptCurrencies.some(row => row.currency.toUpperCase() !== requestedCurrency)
-        const matchesCurrency = !hasBookCurrencyMismatch && !hasItemCurrencyMismatch
-        const canAdoptLegacy = matchesCurrency && (
+      const [
+        accountCurrencies,
+        receiptCurrencies,
+        cashEntryCount,
+        glOperationCount,
+        payrollEmployeeCount,
+        payrollPeriodCount,
+        nativeOperationCount,
+      ] = await Promise.all([
+        legacyCashBook
+          ? tx.financeCashAccount.findMany({
+              where: { bookId: legacyCashBook.id },
+              select: { currency: true },
+              distinct: ['currency'],
+            })
+          : [],
+        legacyCashBook
+          ? tx.financeCashReceipt.findMany({
+              where: { bookId: legacyCashBook.id },
+              select: { currency: true },
+              distinct: ['currency'],
+            })
+          : [],
+        legacyCashBook ? tx.financeCashEntry.count({ where: { bookId: legacyCashBook.id } }) : 0,
+        legacyGlBook ? tx.financeGeneralLedgerOperation.count({ where: { bookId: legacyGlBook.id } }) : 0,
+        legacyPayrollBook ? tx.payrollEmployee.count({ where: { bookId: legacyPayrollBook.id } }) : 0,
+        legacyPayrollBook ? tx.payrollPeriod.count({ where: { bookId: legacyPayrollBook.id } }) : 0,
+        legacyNativeLedger ? tx.financeNativeOperation.count({ where: { ledgerId: legacyNativeLedger.id } }) : 0,
+      ])
+      const hasActivity = accountCurrencies.length > 0
+        || receiptCurrencies.length > 0
+        || cashEntryCount > 0
+        || glOperationCount > 0
+        || payrollEmployeeCount > 0
+        || payrollPeriodCount > 0
+        || nativeOperationCount > 0
+      const hasBookCurrencyMismatch = legacyCashBook !== null
+        && legacyCashBook.currency !== null
+        && legacyCashBook.currency.toUpperCase() !== requestedCurrency
+      const hasItemCurrencyMismatch = accountCurrencies.some(
+        row => row.currency.toUpperCase() !== requestedCurrency,
+      ) || receiptCurrencies.some(row => row.currency.toUpperCase() !== requestedCurrency)
+      const matchesCurrency = !glCurrencyMismatch && !hasBookCurrencyMismatch && !hasItemCurrencyMismatch
+      const canAdoptLegacy = !cashOwnedByOther
+        && !glOwnedByOther
+        && !payrollOwnedByOther
+        && !nativeOwnedByOther
+        && matchesCurrency
+        && (
           options.adoptLegacyDefaultBook === true
-          || (options.adoptLegacyDefaultBook !== false && (!hasActivity || matchesCurrency))
+          || (options.adoptLegacyDefaultBook !== false && !hasActivity)
         )
-        if (canAdoptLegacy) {
-          bookKey = DEFAULT_FINANCE_ENTITY_KEY
-        }
+      if (canAdoptLegacy) {
+        bookKey = DEFAULT_FINANCE_ENTITY_KEY
       }
 
       if (bookKey !== DEFAULT_FINANCE_ENTITY_KEY) {
         const candidate = slug.slice(0, 64)
-        const [slugBookTaken, cashBookTaken] = await Promise.all([
+        const [slugBookTaken, cashBookTaken, glBookTaken] = await Promise.all([
           tx.financeEntity.findUnique({
             where: { organizationId_teamId_bookKey: { ...scope, bookKey: candidate } },
             select: { id: true },
@@ -181,8 +217,12 @@ export async function createFinanceEntity(
             where: { organizationId_teamId_entityKey: { ...scope, entityKey: candidate } },
             select: { id: true },
           }),
+          tx.financeGeneralLedgerBook.findUnique({
+            where: { organizationId_teamId_entityKey: { ...scope, entityKey: candidate } },
+            select: { id: true },
+          }),
         ])
-        bookKey = candidate !== DEFAULT_FINANCE_ENTITY_KEY && !slugBookTaken && !cashBookTaken
+        bookKey = candidate !== DEFAULT_FINANCE_ENTITY_KEY && !slugBookTaken && !cashBookTaken && !glBookTaken
           ? candidate
           : id
       }
@@ -261,12 +301,13 @@ export async function updateFinanceEntity(
           select: { id: true },
         }),
       ])
-      const [cashAccounts, cashReceipts, glOperations] = await Promise.all([
+      const [cashAccounts, cashEntries, cashReceipts, glOperations] = await Promise.all([
         cashBook ? tx.financeCashAccount.count({ where: { bookId: cashBook.id } }) : 0,
+        cashBook ? tx.financeCashEntry.count({ where: { bookId: cashBook.id } }) : 0,
         cashBook ? tx.financeCashReceipt.count({ where: { bookId: cashBook.id } }) : 0,
         glBook ? tx.financeGeneralLedgerOperation.count({ where: { bookId: glBook.id } }) : 0,
       ])
-      if (cashAccounts > 0 || cashReceipts > 0 || glOperations > 0) {
+      if (cashAccounts > 0 || cashEntries > 0 || cashReceipts > 0 || glOperations > 0) {
         throw new FinanceEntityError('currency_locked')
       }
     }

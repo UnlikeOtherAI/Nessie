@@ -69,7 +69,7 @@ export function CountryExportsCataloguePanel() {
                   <Pill radius="chip" size="sm" tone="outline">{entry.countryCode}</Pill>
                   <Pill radius="chip" size="sm" tone="muted">{entry.currency}</Pill>
                 </div>
-                <span className="text-xs text-[color:var(--tx2)]">{entry.taxAuthority}</span>
+                <span className="text-xs text-[color:var(--tx2)]" lang="en">{entry.taxAuthority}</span>
               </div>
 
               <div className="grid min-w-0 gap-2">
@@ -80,12 +80,24 @@ export function CountryExportsCataloguePanel() {
                   {entry.exports.map((spec) => (
                     <Row
                       key={spec.obligationCode}
-                      subtitle={`${spec.authority} · ${spec.dueRuleSummary}`}
+                      subtitle={
+                        <span>
+                          <span>{t('compliance.fields.authority')}:</span>{' '}
+                          <span lang="en">{spec.authority}</span>
+                          {' · '}
+                          <span lang="en">{spec.dueRuleSummary}</span>
+                        </span>
+                      }
                       title={
                         <span className="inline-flex flex-wrap items-center gap-2">
-                          <span>{spec.title}</span>
+                          <span lang="en">{spec.title}</span>
+                          <Pill radius="chip" size="sm" tone="muted" uppercase={false}>
+                            {t(`compliance.categories.${spec.category}`, {
+                              defaultValue: spec.category,
+                            })}
+                          </Pill>
                           <Pill radius="chip" size="sm" tone="info" uppercase={false}>
-                            {spec.exportDialect}
+                            <span lang="en">{spec.exportDialect}</span>
                           </Pill>
                           <Pill radius="chip" size="sm" tone="muted" uppercase={false}>
                             {t(`compliance.formats.${spec.exportFormat}`, {
@@ -93,7 +105,9 @@ export function CountryExportsCataloguePanel() {
                             })}
                           </Pill>
                           <Pill radius="chip" size="sm" tone="outline" uppercase={false}>
-                            {t(`compliance.cadences.${spec.cadence}`)}
+                            {t(`compliance.cadences.${spec.cadence}`, {
+                              defaultValue: spec.cadence,
+                            })}
                           </Pill>
                         </span>
                       }
@@ -121,14 +135,15 @@ export function CountryExportsCataloguePanel() {
                         key={reg.registerCode}
                         subtitle={
                           <span>
-                            {reg.lookupHelp}
+                            <span>{t('compliance.fields.externalCompanyId')}:</span>{' '}
+                            <span lang="en">{reg.lookupHelp}</span>
                             {' · '}
                             {t('compliance.catalogue.signals', { signals: signalText })}
                           </span>
                         }
                         title={
                           <span className="inline-flex flex-wrap items-center gap-2">
-                            <span>{reg.registerName}</span>
+                            <span lang="en">{reg.registerName}</span>
                             <Pill radius="chip" size="sm" tone={apiTone} uppercase={false}>{apiLabel}</Pill>
                           </span>
                         }

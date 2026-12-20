@@ -99,9 +99,10 @@ export class SkCountryFinanceHandler extends BaseCountryFinanceHandler {
         ? 960
         : rev <= 500_000
           ? 1_920
-          : rev <= 5_000_000
-            ? 3_840
-            : 11_520
+          : request.taxYear >= 2026 && rev > 5_000_000
+            ? 11_520
+            : 3_840
+    const tierCountLabel = request.taxYear >= 2026 ? '5-tier' : '4-tier'
     const breakdown: CountryTaxLineItem[] = [{
       code: 'sk_cit_tier',
       label: `SK Corporate Income Tax (${citRate}%, revenue tier)`,
@@ -115,7 +116,7 @@ export class SkCountryFinanceHandler extends BaseCountryFinanceHandler {
       nationalCit = minTax
       breakdown.push({
         code: 'sk_cit_minimum_topup',
-        label: `SK 5-tier minimum corporate tax top-up (€${minTax})`,
+        label: `SK ${tierCountLabel} minimum corporate tax top-up (${request.taxYear}, €${minTax})`,
         base: minTax,
         ratePercent: null,
         amount: topUp,
@@ -302,10 +303,11 @@ export class HuCountryFinanceHandler extends BaseCountryFinanceHandler {
     if (request.entityKind !== 'company') return res
     const { invoices, receipts } = this.getNormalizedTransactions(request)
     const revenue = request.annualTurnoverOverride ?? invoices.reduce((s, i) => this.round(s + i.netAmount), 0)
-    const cogs = receipts
-      .filter(r => r.category === 'cost_of_sales')
+    const hipaDeductibleCategories = new Set(['cost_of_sales', 'professional_services', 'rd_qualifying'])
+    const qualifyingDeductions = receipts
+      .filter(r => hipaDeductibleCategories.has(r.category))
       .reduce((s, r) => this.round(s + r.netAmount), 0)
-    const hipaBase = Math.max(0, this.round(revenue - cogs))
+    const hipaBase = Math.max(0, this.round(revenue - qualifyingDeductions))
     const hipaRate = Math.min(2, Math.max(0, request.localMultiplier ?? 2))
     const hipaTax = this.round((hipaBase * hipaRate) / 100)
     const surchargesAndLocalTradeTax = this.round(res.surchargesAndLocalTradeTax + hipaTax)
@@ -323,10 +325,11 @@ export class HuCountryFinanceHandler extends BaseCountryFinanceHandler {
         ...res.breakdown,
         {
           code: 'hu_hipa',
-          label: `HU HIPA Local Business Tax (${hipaRate}% of revenue minus COGS)`,
+          label: `HU HIPA Local Business Tax (${hipaRate}% of revenue − COGS/subcontractors/R&D)`,
           base: hipaBase,
           ratePercent: hipaRate,
           amount: hipaTax,
+          statutoryRef: 'Act C of 1990 (Htv.) §39(1)',
         },
       ],
     }

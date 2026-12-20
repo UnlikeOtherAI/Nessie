@@ -14,6 +14,30 @@ export type CountryFinanceHandlerFactory = (deps: CountryFinanceDeps) => Country
  * registry.override('DE', new CustomBavariaDeHandler(deps))
  * ```
  */
+function reinstantiateHandler(
+  handler: CountryFinanceHandler,
+  deps: CountryFinanceDeps,
+): CountryFinanceHandler {
+  const ctor = handler.constructor as (new (...args: unknown[]) => CountryFinanceHandler) | undefined
+  if (typeof ctor !== 'function' || (ctor as unknown) === Object) {
+    return handler
+  }
+  try {
+    if (ctor.name === 'BaseCountryFinanceHandler') {
+      return new ctor(handler.spec, deps)
+    }
+    if (ctor.length <= 1) {
+      const rebuilt = new ctor(deps)
+      if (rebuilt && rebuilt.countryCode === handler.countryCode) {
+        return rebuilt
+      }
+    }
+  } catch {
+    // Keep existing instance when a custom subclass requires extra constructor arguments.
+  }
+  return handler
+}
+
 export class CountryFinanceRegistry {
   private readonly handlers = new Map<EuUkCountryCode, CountryFinanceHandler>()
   private readonly factories = new Map<EuUkCountryCode, CountryFinanceHandlerFactory>()
@@ -24,7 +48,7 @@ export class CountryFinanceRegistry {
   }
 
   register(handler: CountryFinanceHandler): this {
-    this.factories.delete(handler.countryCode)
+    this.factories.set(handler.countryCode, deps => reinstantiateHandler(handler, deps))
     this.handlers.set(handler.countryCode, handler)
     return this
   }
@@ -37,18 +61,32 @@ export class CountryFinanceRegistry {
   }
 
   /**
-   * Explicitly override a registered country handler with a custom subclass or
-   * bespoke modification (e.g. regional multiplier, custom export serializer,
-   * or tenant-specific tax regime).
+   * Explicitly override a registered country handler with a custom subclass
+   * instance or factory `(deps) => CountryFinanceHandler` (e.g. regional
+   * multiplier, custom export serializer, or tenant-specific tax regime).
    */
-  override(countryCode: EuUkCountryCode, handler: CountryFinanceHandler): this {
-    if (handler.countryCode !== countryCode) {
+  override(
+    countryCode: EuUkCountryCode,
+    handlerOrFactory: CountryFinanceHandler | CountryFinanceHandlerFactory,
+  ): this {
+    if (typeof handlerOrFactory === 'function') {
+      const handler = handlerOrFactory(this.deps)
+      if (handler.countryCode !== countryCode) {
+        throw new Error(
+          `Country handler mismatch: expected ${countryCode}, received ${handler.countryCode}`,
+        )
+      }
+      this.factories.set(countryCode, handlerOrFactory)
+      this.handlers.set(countryCode, handler)
+      return this
+    }
+    if (handlerOrFactory.countryCode !== countryCode) {
       throw new Error(
-        `Country handler mismatch: expected ${countryCode}, received ${handler.countryCode}`,
+        `Country handler mismatch: expected ${countryCode}, received ${handlerOrFactory.countryCode}`,
       )
     }
-    this.factories.delete(countryCode)
-    this.handlers.set(countryCode, handler)
+    this.factories.set(countryCode, deps => reinstantiateHandler(handlerOrFactory, deps))
+    this.handlers.set(countryCode, handlerOrFactory)
     return this
   }
 

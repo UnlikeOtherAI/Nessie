@@ -127,7 +127,7 @@ export class CyCountryFinanceHandler extends BaseCountryFinanceHandler {
         selfEmployedRatePercent: 21.1,
         contributionLabels: {
           employee: 'Cyprus SI (8.8% cap €68,904) + GeSY (2.65% cap €180,000)',
-          employer: 'Cyprus SI (8.8%) + Funds (3.7%) cap €68,904 + GeSY (2.9% cap €180,000)',
+          employer: 'Cyprus SI/Redund/HRDA (10.5% cap €68,904) + Cohesion (2% uncapped) + GeSY (2.9% cap €180k)',
         },
       },
       retention: { accountingYears: 6, vatYears: 6, payrollYears: 6 },
@@ -166,9 +166,10 @@ export class CyCountryFinanceHandler extends BaseCountryFinanceHandler {
   }
 
   protected override computeEmployerSocial(grossSalary: number): number {
-    const siAndFunds = this.round(Math.min(grossSalary, 68_904) * (0.088 + 0.037))
+    const cappedFunds = this.round(Math.min(grossSalary, 68_904) * (0.088 + 0.012 + 0.005))
+    const socialCohesion = this.round(grossSalary * 0.02)
     const gesy = this.round(Math.min(grossSalary, 180_000) * 0.029)
-    return this.round(siAndFunds + gesy)
+    return this.round(cappedFunds + socialCohesion + gesy)
   }
 
   override calculatePersonalAndDistribution(

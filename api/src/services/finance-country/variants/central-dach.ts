@@ -65,7 +65,7 @@ export class DeCountryFinanceHandler extends BaseCountryFinanceHandler {
         vatRegex: /^DE\d{9}$/,
         companyRegRegex: /^(HRA|HRB|GsR)\s?\d{1,8}[A-Z]?$/i,
         personalTinRegex: /^\d{11}$/,
-        vatExample: 'DE123456789',
+        vatExample: 'DE129274202',
       },
       primaryExportDialect: {
         id: 'de-datev-extf',
@@ -127,16 +127,16 @@ export class DeCountryFinanceHandler extends BaseCountryFinanceHandler {
   override generateCountryExports(
     request: CountryTaxCalculationRequest,
     _summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
+    identifiers?: CountryIdentifierInput,
   ): CountryExportArtifact[] {
-    const normalized = this.getNormalizedTransactions(request)
-    const normalizedReq = { ...request, invoices: normalized.invoices, receipts: normalized.receipts }
     return [
       renderDeDatevExport(
-        normalizedReq,
+        request,
         this.spec,
         v => this.formatDecimal(v),
         (v, d) => this.round(v, d),
         this.deps.now(),
+        identifiers,
       ),
     ]
   }
@@ -267,7 +267,7 @@ export class CzCountryFinanceHandler extends BaseCountryFinanceHandler {
         vatRegex: /^CZ\d{8,10}$/,
         companyRegRegex: /^\d{8}$/,
         personalTinRegex: /^\d{9,10}$/,
-        vatExample: 'CZ12345678',
+        vatExample: 'CZ27082440',
       },
       primaryExportDialect: {
         id: 'cz-epo2-kh-xml',
@@ -299,11 +299,9 @@ export class CzCountryFinanceHandler extends BaseCountryFinanceHandler {
     _summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
     identifiers?: CountryIdentifierInput,
   ): CountryExportArtifact[] {
-    const normalized = this.getNormalizedTransactions(request)
-    const normalizedReq = { ...request, invoices: normalized.invoices, receipts: normalized.receipts }
     return [
       renderCzDphkh1Export(
-        normalizedReq,
+        request,
         this.spec,
         d => this.formatDate(d),
         v => this.formatDecimal(v),

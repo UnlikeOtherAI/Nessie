@@ -26,12 +26,120 @@ export { computeNextReminderAt }
 
 export type RegisterSyncFetchFn = typeof safeFetch
 
+export interface ComplianceReminderDeliveryInput {
+  obligation: {
+    id: string
+    organizationId: string
+    teamId: string
+    entityId: string
+    obligationCode: string
+    title: string
+    authority: string
+    dueDate: string
+    status: string
+    nextReminderAt: Date | null
+  }
+  now: Date
+  tx: Prisma.TransactionClient
+}
+
+export interface ComplianceReminderDeliveryResult {
+  deliveredCount: number
+  receiptId?: string
+}
+
+export type DeliverComplianceReminderFn = (
+  input: ComplianceReminderDeliveryInput,
+) => Promise<ComplianceReminderDeliveryResult>
+
 export interface FinanceRegisterSweepOptions {
   now?: Date
   limit?: number
   fetchFn?: RegisterSyncFetchFn
   companiesHouseApiKey?: string
   registry?: NationalRegisterAdapterRegistry
+  deliverReminder?: DeliverComplianceReminderFn
+}
+
+const CLOSED_OBLIGATION_STATUSES = ['submitted', 'paid', 'waived', 'dismissed'] as const
+const CLOSED_OBLIGATION_STATUS_SET: ReadonlySet<string> = new Set(CLOSED_OBLIGATION_STATUSES)
+
+const pad2 = (n: number): string => String(n).padStart(2, '0')
+const lastDayOfMonth = (year: number, month1: number): number =>
+  new Date(Date.UTC(year, month1, 0)).getUTCDate()
+
+function computeFiscalPeriodBounds(
+  taxYear: number,
+  startMonth: number,
+  startDay: number,
+): { periodStart: string; periodEnd: string } {
+  const m = Math.min(12, Math.max(1, startMonth))
+  const d = Math.min(lastDayOfMonth(taxYear, m), Math.max(1, startDay))
+  const periodStart = `${taxYear}-${pad2(m)}-${pad2(d)}`
+  const nextD = Math.min(lastDayOfMonth(taxYear + 1, m), d)
+  const endDt = new Date(Date.UTC(taxYear + 1, m - 1, nextD))
+  endDt.setUTCDate(endDt.getUTCDate() - 1)
+  const periodEnd = `${endDt.getUTCFullYear()}-${pad2(endDt.getUTCMonth() + 1)}-${pad2(endDt.getUTCDate())}`
+  return { periodStart, periodEnd }
+}
+
+function derivePeriodEndingBefore(
+  dueDate: string,
+  fiscalYearStartMonth?: number | null,
+  fiscalYearStartDay?: number | null,
+): { periodKey: string; periodStart: string; periodEnd: string } {
+  const startMonth = fiscalYearStartMonth ?? 1
+  const startDay = fiscalYearStartDay ?? 1
+  const dueYear = Number(dueDate.slice(0, 4))
+  for (let year = dueYear; year >= dueYear - 3; year -= 1) {
+    const bounds = computeFiscalPeriodBounds(year, startMonth, startDay)
+    if (bounds.periodEnd < dueDate) {
+      return { periodKey: String(year), ...bounds }
+    }
+  }
+  const fallbackYear = dueYear - 1
+  return { periodKey: String(fallbackYear), ...computeFiscalPeriodBounds(fallbackYear, startMonth, startDay) }
+}
+
+async function deliverComplianceReminderViaUserAlerts(
+  input: ComplianceReminderDeliveryInput,
+): Promise<ComplianceReminderDeliveryResult> {
+  const { obligation, now, tx } = input
+  const members = await tx.teamMember.findMany({
+    where: {
+      teamId: obligation.teamId,
+      user: { organizationMembers: { some: { organizationId: obligation.organizationId, deactivatedAt: null } } },
+    },
+    select: { userId: true },
+  })
+  const userIds = Array.from(new Set(members.map(m => m.userId)))
+  if (userIds.length === 0) return { deliveredCount: 0 }
+  const scheduleKey = obligation.nextReminderAt?.toISOString() ?? now.toISOString().slice(0, 10)
+  const eventKey = `finance-compliance-reminder:${obligation.id}:${obligation.dueDate}:${scheduleKey}`
+  const metadata: Prisma.InputJsonObject = {
+    source: 'finance_compliance_reminder',
+    obligationId: obligation.id,
+    entityId: obligation.entityId,
+    teamId: obligation.teamId,
+    obligationCode: obligation.obligationCode,
+    title: obligation.title,
+    authority: obligation.authority,
+    dueDate: obligation.dueDate,
+  }
+  const created = await tx.userAlert.createMany({
+    data: userIds.map(userId => ({
+      organizationId: obligation.organizationId,
+      userId,
+      kind: 'task_due' as const,
+      eventKey,
+      metadata,
+    })),
+    skipDuplicates: true,
+  })
+  return {
+    deliveredCount: created.count,
+    ...(created.count > 0 ? { receiptId: eventKey } : {}),
+  }
 }
 
 export interface FinanceRegisterSweepResult {
@@ -66,7 +174,11 @@ async function applyDueDateFromRegister(
     entityId: string
     registerName: string
     countryCode: string
-    entity?: { reportingTimezone?: string | null } | null
+    entity?: {
+      reportingTimezone?: string | null
+      fiscalYearStartMonth?: number | null
+      fiscalYearStartDay?: number | null
+    } | null
   },
   category: 'annual_accounts' | 'confirmation_statement',
   dueDate: string,
@@ -74,67 +186,71 @@ async function applyDueDateFromRegister(
   now: Date,
 ): Promise<void> {
   const spec = resolveRegisterObligationSpec(monitor.countryCode, category, monitor.registerName)
-  const dueYear = dueDate.slice(0, 4)
-  const prevYear = String(Number(dueYear) - 1)
   const timeZone = monitor.entity?.reportingTimezone ?? 'UTC'
-  const isClosed = (status: string) => status === 'submitted' || status === 'dismissed'
+  const derived = derivePeriodEndingBefore(
+    dueDate,
+    monitor.entity?.fiscalYearStartMonth,
+    monitor.entity?.fiscalYearStartDay,
+  )
 
-  const exact = await tx.financeComplianceObligation.findUnique({
+  const openPeriodMatch = await tx.financeComplianceObligation.findFirst({
     where: {
-      entityId_obligationCode_periodKey: {
-        entityId: monitor.entityId,
-        obligationCode: spec.obligationCode,
-        periodKey: dueYear,
-      },
+      organizationId: monitor.organizationId,
+      teamId: monitor.teamId,
+      entityId: monitor.entityId,
+      obligationCode: spec.obligationCode,
+      status: { notIn: [...CLOSED_OBLIGATION_STATUSES] },
+      periodEnd: { not: null, lt: dueDate },
     },
+    orderBy: [{ periodEnd: 'desc' }, { dueDate: 'desc' }],
   })
 
   let targetId: string | null = null
-  let targetPeriodKey = dueYear
+  let targetPeriodKey = derived.periodKey
   let targetReminderDays: number[] = [...DEFAULT_REMINDER_DAYS]
   let targetStatus = 'upcoming'
 
-  if (exact) {
-    if (!isClosed(exact.status)) {
-      targetId = exact.id
-      targetReminderDays = normalizeReminderDays(exact.reminderDaysBefore)
-      targetStatus = exact.status
-    } else if (exact.dueDate === dueDate) {
-      return
-    } else {
-      targetPeriodKey = `${dueYear}-register`
-      const fallback = await tx.financeComplianceObligation.findUnique({
-        where: {
-          entityId_obligationCode_periodKey: {
-            entityId: monitor.entityId,
-            obligationCode: spec.obligationCode,
-            periodKey: targetPeriodKey,
-          },
-        },
-      })
-      if (fallback && isClosed(fallback.status)) return
-      if (fallback) {
-        targetId = fallback.id
-        targetReminderDays = normalizeReminderDays(fallback.reminderDaysBefore)
-        targetStatus = fallback.status
-      }
-    }
+  if (openPeriodMatch && (!openPeriodMatch.periodEnd || openPeriodMatch.periodEnd < dueDate)) {
+    targetId = openPeriodMatch.id
+    targetReminderDays = normalizeReminderDays(openPeriodMatch.reminderDaysBefore)
+    targetStatus = openPeriodMatch.status
   } else {
-    const periodMatch = await tx.financeComplianceObligation.findFirst({
+    const exact = await tx.financeComplianceObligation.findUnique({
       where: {
-        organizationId: monitor.organizationId,
-        teamId: monitor.teamId,
-        entityId: monitor.entityId,
-        obligationCode: spec.obligationCode,
-        status: { notIn: ['submitted', 'dismissed'] },
-        OR: [{ periodKey: dueYear }, { periodKey: prevYear }, { dueDate: { startsWith: `${dueYear}-` } }],
+        entityId_obligationCode_periodKey: {
+          entityId: monitor.entityId,
+          obligationCode: spec.obligationCode,
+          periodKey: derived.periodKey,
+        },
       },
-      orderBy: { dueDate: 'asc' },
     })
-    if (periodMatch) {
-      targetId = periodMatch.id
-      targetReminderDays = normalizeReminderDays(periodMatch.reminderDaysBefore)
-      targetStatus = periodMatch.status
+    if (exact) {
+      if (!CLOSED_OBLIGATION_STATUS_SET.has(exact.status)) {
+        if (exact.periodEnd && exact.periodEnd >= dueDate) return
+        targetId = exact.id
+        targetReminderDays = normalizeReminderDays(exact.reminderDaysBefore)
+        targetStatus = exact.status
+      } else if (exact.dueDate === dueDate) {
+        return
+      } else {
+        targetPeriodKey = `${derived.periodKey}-register`
+        const fallback = await tx.financeComplianceObligation.findUnique({
+          where: {
+            entityId_obligationCode_periodKey: {
+              entityId: monitor.entityId,
+              obligationCode: spec.obligationCode,
+              periodKey: targetPeriodKey,
+            },
+          },
+        })
+        if (fallback && CLOSED_OBLIGATION_STATUS_SET.has(fallback.status)) return
+        if (fallback) {
+          if (fallback.periodEnd && fallback.periodEnd >= dueDate) return
+          targetId = fallback.id
+          targetReminderDays = normalizeReminderDays(fallback.reminderDaysBefore)
+          targetStatus = fallback.status
+        }
+      }
     }
   }
 
@@ -150,7 +266,14 @@ async function applyDueDateFromRegister(
     status,
   }
   if (targetId) {
-    await tx.financeComplianceObligation.update({ where: { id: targetId }, data: patch })
+    await tx.financeComplianceObligation.updateMany({
+      where: {
+        id: targetId,
+        status: { notIn: [...CLOSED_OBLIGATION_STATUSES] },
+        OR: [{ periodEnd: null }, { periodEnd: { lt: dueDate } }],
+      },
+      data: patch,
+    })
     return
   }
   await tx.financeComplianceObligation.create({
@@ -160,6 +283,8 @@ async function applyDueDateFromRegister(
       entityId: monitor.entityId,
       obligationCode: spec.obligationCode,
       periodKey: targetPeriodKey,
+      periodStart: derived.periodStart,
+      periodEnd: derived.periodEnd,
       title: spec.title,
       category: spec.category,
       exportFormat: 'portal',
@@ -187,7 +312,11 @@ export async function sweepDueFinanceRegisterMonitors(
       registerCode: { in: [...LIVE_REGISTER_CODES] },
       OR: [{ nextCheckAt: null }, { nextCheckAt: { lte: now } }],
     },
-    include: { entity: { select: { reportingTimezone: true } } },
+    include: {
+      entity: {
+        select: { reportingTimezone: true, fiscalYearStartMonth: true, fiscalYearStartDay: true },
+      },
+    },
     orderBy: [{ nextCheckAt: { sort: 'asc', nulls: 'first' } }, { createdAt: 'asc' }],
     take: limit,
   })
@@ -291,9 +420,10 @@ export async function sweepDueFinanceRegisterMonitors(
     }
   }
 
+  const deliverReminder = opts.deliverReminder ?? deliverComplianceReminderViaUserAlerts
   const dueObligations = await prisma.financeComplianceObligation.findMany({
     where: {
-      status: { notIn: ['submitted', 'dismissed'] },
+      status: { notIn: [...CLOSED_OBLIGATION_STATUSES] },
       nextReminderAt: { not: null, lte: now },
     },
     include: { entity: { select: { reportingTimezone: true } } },
@@ -304,15 +434,30 @@ export async function sweepDueFinanceRegisterMonitors(
     const timeZone = ob.entity?.reportingTimezone ?? 'UTC'
     const obTodayIso = todayIsoInTimezone(now, timeZone)
     const days = normalizeReminderDays(ob.reminderDaysBefore)
-    await prisma.financeComplianceObligation.update({
-      where: { id: ob.id },
-      data: {
-        status: deriveObligationStatus(ob.status, ob.dueDate, obTodayIso),
-        nextReminderAt: computeNextReminderAt(ob.dueDate, days, now, timeZone),
-        lastRemindedAt: now,
-      },
-    })
-    result.remindersAdvanced += 1
+    try {
+      const advanced = await prisma.$transaction(async (tx) => {
+        const delivery = await deliverReminder({ obligation: ob, now, tx })
+        if (delivery.deliveredCount <= 0 && !delivery.receiptId) {
+          return false
+        }
+        const updated = await tx.financeComplianceObligation.updateMany({
+          where: {
+            id: ob.id,
+            status: { notIn: [...CLOSED_OBLIGATION_STATUSES] },
+          },
+          data: {
+            status: deriveObligationStatus(ob.status, ob.dueDate, obTodayIso),
+            nextReminderAt: computeNextReminderAt(ob.dueDate, days, now, timeZone),
+            lastRemindedAt: now,
+          },
+        })
+        return updated.count > 0
+      })
+      if (advanced) result.remindersAdvanced += 1
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      result.errors.push({ monitorId: ob.id, error: message })
+    }
   }
 
   return result

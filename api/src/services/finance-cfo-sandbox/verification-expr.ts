@@ -6,36 +6,110 @@ import { FINANCE_SCRIPT_MAX_EXPR_DEPTH } from '@nessie/schemas/finance-cfo-sandb
  */
 
 export const BLOCKED_IDENTIFIERS: ReadonlySet<string> = new Set([
-  '__proto__',
-  'prototype',
-  'constructor',
-  'process',
-  'global',
-  'import',
-  'require',
-  'eval',
-  'Function',
-  '__defineGetter__',
-  '__defineSetter__',
-  '__lookupGetter__',
-  '__lookupSetter__',
+  '__proto__', 'prototype', 'constructor', 'process', 'global', 'import', 'require',
+  'eval', 'Function', '__defineGetter__', '__defineSetter__', '__lookupGetter__', '__lookupSetter__',
 ])
 
-const ALLOWED_FUNCTIONS: ReadonlySet<string> = new Set([
-  'sum',
-  'count',
-  'round',
-  'abs',
-  'min',
-  'max',
-])
+const ALLOWED_FUNCTIONS: ReadonlySet<string> = new Set(['sum', 'count', 'round', 'abs', 'min', 'max'])
 
 export class SafeExpressionError extends Error {
   override readonly name = 'SafeExpressionError'
 }
 
+type Decimal = { readonly coeff: bigint; readonly scale: number }
+
+const ZERO_DEC: Decimal = { coeff: 0n, scale: 0 }
+const MAX_DIV_SCALE = 18
+
+const pow10 = (n: number): bigint => 10n ** BigInt(n)
+
+function normalizeDecimal(coeff: bigint, scale: number): Decimal {
+  if (coeff === 0n) return ZERO_DEC
+  let c = coeff
+  let s = scale
+  while (s > 0 && c % 10n === 0n) {
+    c /= 10n
+    s -= 1
+  }
+  return { coeff: c, scale: s }
+}
+
+function parseDecimalString(raw: string): Decimal {
+  const trimmed = raw.trim().toLowerCase()
+  const sign = trimmed.startsWith('-') ? -1n : 1n
+  const unsigned = trimmed.startsWith('-') || trimmed.startsWith('+') ? trimmed.slice(1) : trimmed
+  const [mantissa = '0', expPart] = unsigned.split('e')
+  const exp = expPart ? Number.parseInt(expPart, 10) : 0
+  const dotIdx = mantissa.indexOf('.')
+  const fracLen = dotIdx >= 0 ? mantissa.length - dotIdx - 1 : 0
+  const digits = dotIdx >= 0 ? mantissa.slice(0, dotIdx) + mantissa.slice(dotIdx + 1) : mantissa
+  let coeff = sign * BigInt(digits || '0')
+  let scale = fracLen - exp
+  if (scale < 0) {
+    coeff *= pow10(-scale)
+    scale = 0
+  }
+  return normalizeDecimal(coeff, scale)
+}
+
+function decimalFromNumber(value: number): Decimal {
+  if (!Number.isFinite(value)) throw new SafeExpressionError('Non-finite numeric value')
+  return value === 0 ? ZERO_DEC : parseDecimalString(String(value))
+}
+
+function decimalAdd(a: Decimal, b: Decimal): Decimal {
+  const scale = Math.max(a.scale, b.scale)
+  const ac = a.scale === scale ? a.coeff : a.coeff * pow10(scale - a.scale)
+  const bc = b.scale === scale ? b.coeff : b.coeff * pow10(scale - b.scale)
+  return normalizeDecimal(ac + bc, scale)
+}
+
+const decimalNeg = (d: Decimal): Decimal => (d.coeff === 0n ? ZERO_DEC : { coeff: -d.coeff, scale: d.scale })
+const decimalSub = (a: Decimal, b: Decimal): Decimal => decimalAdd(a, decimalNeg(b))
+const decimalMul = (a: Decimal, b: Decimal): Decimal => normalizeDecimal(a.coeff * b.coeff, a.scale + b.scale)
+const decimalAbs = (d: Decimal): Decimal => (d.coeff < 0n ? decimalNeg(d) : d)
+
+function divRoundHalfUp(num: bigint, den: bigint): bigint {
+  const neg = (num < 0n) !== (den < 0n)
+  const absNum = num < 0n ? -num : num
+  const absDen = den < 0n ? -den : den
+  let q = absNum / absDen
+  if ((absNum % absDen) * 2n >= absDen) q += 1n
+  return neg ? -q : q
+}
+
+function decimalDiv(a: Decimal, b: Decimal): Decimal {
+  if (b.coeff === 0n) throw new SafeExpressionError('Division by zero')
+  const targetScale = Math.max(MAX_DIV_SCALE, a.scale, b.scale)
+  const shift = b.scale - a.scale + targetScale
+  const num = shift >= 0 ? a.coeff * pow10(shift) : a.coeff
+  const den = shift >= 0 ? b.coeff : b.coeff * pow10(-shift)
+  return normalizeDecimal(divRoundHalfUp(num, den), targetScale)
+}
+
+function decimalRoundHalfUp(d: Decimal, digits: number): Decimal {
+  if (d.coeff === 0n || d.scale <= digits) return d
+  return normalizeDecimal(divRoundHalfUp(d.coeff, pow10(d.scale - digits)), digits)
+}
+
+function decimalCompare(a: Decimal, b: Decimal): number {
+  const diff = decimalSub(a, b).coeff
+  return diff < 0n ? -1 : diff > 0n ? 1 : 0
+}
+
+function decimalToNumber(d: Decimal): number {
+  if (d.coeff === 0n) return 0
+  if (d.scale === 0) return Number(d.coeff)
+  const neg = d.coeff < 0n
+  const digits = (neg ? -d.coeff : d.coeff).toString()
+  const str = digits.length > d.scale
+    ? `${digits.slice(0, digits.length - d.scale)}.${digits.slice(digits.length - d.scale)}`
+    : `0.${'0'.repeat(d.scale - digits.length)}${digits}`
+  return Number(neg ? `-${str}` : str)
+}
+
 type Token =
-  | { kind: 'number'; value: number }
+  | { kind: 'number'; raw: string; value: number }
   | { kind: 'ident'; value: string }
   | { kind: 'op'; value: '+' | '-' | '*' | '/' }
   | { kind: 'lparen' }
@@ -50,17 +124,10 @@ function assertAllowedIdentifier(ident: string): void {
   }
 }
 
-function isDigit(ch: string): boolean {
-  return ch >= '0' && ch <= '9'
-}
-
-function isIdentStart(ch: string): boolean {
-  return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch === '_'
-}
-
-function isIdentPart(ch: string): boolean {
-  return isIdentStart(ch) || isDigit(ch)
-}
+const isDigit = (ch: string): boolean => ch >= '0' && ch <= '9'
+const isIdentStart = (ch: string): boolean =>
+  (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || ch === '_'
+const isIdentPart = (ch: string): boolean => isIdentStart(ch) || isDigit(ch)
 
 const SINGLE_CHAR_TOKENS: Readonly<Record<string, Token>> = {
   '+': { kind: 'op', value: '+' },
@@ -88,8 +155,8 @@ function tokenize(source: string): Token[] {
     if (afterDot && isDigit(ch)) {
       let end = i
       while (end < source.length && isDigit(source[end]!)) end += 1
-      const value = Number(source.slice(i, end))
-      tokens.push({ kind: 'number', value })
+      const raw = source.slice(i, end)
+      tokens.push({ kind: 'number', raw, value: Number(raw) })
       i = end
       continue
     }
@@ -107,11 +174,12 @@ function tokenize(source: string): Token[] {
           break
         }
       }
-      const value = Number(source.slice(i, end))
+      const raw = source.slice(i, end)
+      const value = Number(raw)
       if (!Number.isFinite(value)) {
         throw new SafeExpressionError(`Invalid numeric literal at position ${i}`)
       }
-      tokens.push({ kind: 'number', value })
+      tokens.push({ kind: 'number', raw, value })
       i = end
       continue
     }
@@ -137,7 +205,7 @@ function tokenize(source: string): Token[] {
 }
 
 type ExprNode =
-  | { kind: 'number'; value: number }
+  | { kind: 'number'; decimal: Decimal }
   | { kind: 'path'; segments: string[] }
   | { kind: 'unary'; op: '+' | '-'; operand: ExprNode }
   | { kind: 'binary'; op: '+' | '-' | '*' | '/'; left: ExprNode; right: ExprNode }
@@ -221,7 +289,7 @@ class Parser {
     const tok = this.peek()
     if (tok.kind === 'number') {
       this.consume()
-      return { kind: 'number', value: tok.value }
+      return { kind: 'number', decimal: parseDecimalString(tok.raw) }
     }
     if (tok.kind === 'lparen') {
       this.consume()
@@ -309,56 +377,40 @@ function resolvePath(root: Record<string, unknown>, segments: readonly string[])
   return current
 }
 
-function roundHalfUp(value: number, digits: number): number {
-  if (!Number.isFinite(value) || value === 0) return 0
-  const sign = value < 0 ? -1 : 1
-  const abs = Math.abs(value)
-  const str = String(abs)
-  if (!str.includes('e') && !str.includes('E')) {
-    const scaled = Number(`${str}e${digits}`)
-    if (Number.isFinite(scaled)) {
-      const rounded = Math.floor(scaled + 0.5)
-      return sign * Number(`${rounded}e-${digits}`)
-    }
-  }
-  const factor = 10 ** digits
-  return sign * (Math.floor(abs * factor + 0.5) / factor)
-}
-
-function evaluateSumPath(root: Record<string, unknown>, segments: readonly string[]): number {
+function evaluateSumPath(root: Record<string, unknown>, segments: readonly string[]): Decimal {
   if (segments.length >= 2) {
     const parentPath = segments.slice(0, -1)
     const field = segments[segments.length - 1]!
     assertAllowedIdentifier(field)
     const collection = resolvePath(root, parentPath)
     if (Array.isArray(collection)) {
-      let total = 0
+      let total = ZERO_DEC
       for (const item of collection) {
         const val = readOwnProperty(item, field)
         if (typeof val !== 'number' || !Number.isFinite(val)) {
           throw new SafeExpressionError(`sum(${segments.join('.')}) encountered non-numeric "${field}"`)
         }
-        total += val
+        total = decimalAdd(total, decimalFromNumber(val))
       }
       return total
     }
   }
   const direct = resolvePath(root, segments)
   if (Array.isArray(direct)) {
-    let total = 0
+    let total = ZERO_DEC
     for (const item of direct) {
       if (typeof item !== 'number' || !Number.isFinite(item)) {
         throw new SafeExpressionError(`sum(${segments.join('.')}) encountered non-numeric element`)
       }
-      total += item
+      total = decimalAdd(total, decimalFromNumber(item))
     }
     return total
   }
-  if (typeof direct === 'number' && Number.isFinite(direct)) return direct
+  if (typeof direct === 'number' && Number.isFinite(direct)) return decimalFromNumber(direct)
   throw new SafeExpressionError(`sum(${segments.join('.')}) requires a collection or number`)
 }
 
-function evaluateCall(name: string, args: readonly ExprNode[], root: Record<string, unknown>): number {
+function evaluateCall(name: string, args: readonly ExprNode[], root: Record<string, unknown>): Decimal {
   if (name === 'count') {
     if (args.length !== 1 || args[0]?.kind !== 'path') {
       throw new SafeExpressionError('count() requires exactly one collection path argument')
@@ -367,63 +419,59 @@ function evaluateCall(name: string, args: readonly ExprNode[], root: Record<stri
     if (!Array.isArray(target)) {
       throw new SafeExpressionError(`count(${args[0].segments.join('.')}) requires an array`)
     }
-    return target.length
+    return { coeff: BigInt(target.length), scale: 0 }
   }
   if (name === 'sum') {
     if (args.length === 0) throw new SafeExpressionError('sum() requires at least one argument')
-    if (args.length === 1 && args[0]?.kind === 'path') {
-      return evaluateSumPath(root, args[0].segments)
-    }
-    let total = 0
-    for (const arg of args) total += evaluateNode(arg, root)
+    if (args.length === 1 && args[0]?.kind === 'path') return evaluateSumPath(root, args[0].segments)
+    let total = ZERO_DEC
+    for (const arg of args) total = decimalAdd(total, evaluateNode(arg, root))
     return total
   }
   if (name === 'abs') {
     if (args.length !== 1) throw new SafeExpressionError('abs() requires exactly one argument')
-    return Math.abs(evaluateNode(args[0]!, root))
+    return decimalAbs(evaluateNode(args[0]!, root))
   }
   if (name === 'round') {
-    if (args.length < 1 || args.length > 2) {
-      throw new SafeExpressionError('round() requires 1 or 2 arguments')
-    }
+    if (args.length < 1 || args.length > 2) throw new SafeExpressionError('round() requires 1 or 2 arguments')
     const value = evaluateNode(args[0]!, root)
-    const digits = args[1] ? Math.trunc(evaluateNode(args[1], root)) : 2
-    if (digits < 0 || digits > 8) {
+    const digits = args[1] ? Math.trunc(decimalToNumber(evaluateNode(args[1], root))) : 2
+    if (!Number.isFinite(digits) || digits < 0 || digits > 8) {
       throw new SafeExpressionError('round() digits must be between 0 and 8')
     }
-    return roundHalfUp(value, digits)
+    return decimalRoundHalfUp(value, digits)
   }
   if (name === 'min' || name === 'max') {
     if (args.length === 0) throw new SafeExpressionError(`${name}() requires at least one argument`)
     const vals = args.map(arg => evaluateNode(arg, root))
-    return name === 'min' ? Math.min(...vals) : Math.max(...vals)
+    return vals.reduce((best, cur) => {
+      const cmp = decimalCompare(cur, best)
+      return (name === 'min' ? cmp < 0 : cmp > 0) ? cur : best
+    })
   }
   throw new SafeExpressionError(`Function "${name}" is not permitted`)
 }
 
-function evaluateNode(node: ExprNode, root: Record<string, unknown>): number {
-  if (node.kind === 'number') return node.value
+function evaluateNode(node: ExprNode, root: Record<string, unknown>): Decimal {
+  if (node.kind === 'number') return node.decimal
   if (node.kind === 'path') {
     const value = resolvePath(root, node.segments)
     if (typeof value !== 'number' || !Number.isFinite(value)) {
       throw new SafeExpressionError(`Path "${node.segments.join('.')}" did not resolve to a finite number`)
     }
-    return value
+    return decimalFromNumber(value)
   }
   if (node.kind === 'unary') {
     const operand = evaluateNode(node.operand, root)
-    return node.op === '-' ? -operand : operand
+    return node.op === '-' ? decimalNeg(operand) : operand
   }
   if (node.kind === 'binary') {
     const left = evaluateNode(node.left, root)
     const right = evaluateNode(node.right, root)
-    if (node.op === '+') return left + right
-    if (node.op === '-') return left - right
-    if (node.op === '*') return left * right
-    if (right === 0) throw new SafeExpressionError('Division by zero')
-    const out = left / right
-    if (!Number.isFinite(out)) throw new SafeExpressionError('Non-finite arithmetic result')
-    return out
+    if (node.op === '+') return decimalAdd(left, right)
+    if (node.op === '-') return decimalSub(left, right)
+    if (node.op === '*') return decimalMul(left, right)
+    return decimalDiv(left, right)
   }
   return evaluateCall(node.name, node.args, root)
 }
@@ -431,9 +479,8 @@ function evaluateNode(node: ExprNode, root: Record<string, unknown>): number {
 export function evaluateSafeExpression(expr: string, root: Record<string, unknown>): number {
   const trimmed = expr.trim()
   if (trimmed.length === 0) throw new SafeExpressionError('Expression is empty')
-  const tokens = tokenize(trimmed)
-  const ast = new Parser(tokens).parse()
-  const result = evaluateNode(ast, root)
+  const ast = new Parser(tokenize(trimmed)).parse()
+  const result = decimalToNumber(evaluateNode(ast, root))
   if (!Number.isFinite(result)) {
     throw new SafeExpressionError('Expression evaluated to a non-finite number')
   }

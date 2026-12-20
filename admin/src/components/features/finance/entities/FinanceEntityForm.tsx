@@ -186,7 +186,11 @@ export function FinanceEntityForm({ busy, isFirst, error, onCancel, onSubmit }: 
             maxLength={80}
             mono
             value={vatNumber}
-            onChange={(event) => setVatNumber(event.target.value)}
+            onChange={(event) => {
+              const next = event.target.value
+              setVatNumber(next)
+              if (next.trim().length > 0 && !vatRegistered) setVatRegistered(true)
+            }}
           />
         </FormField>
         <FormField className="finance-field" label={t('entities.fields.taxId')}>

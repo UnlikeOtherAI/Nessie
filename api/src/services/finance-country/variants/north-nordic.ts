@@ -4,6 +4,7 @@ import type {
 } from '@nessie/schemas/finance-country-tax'
 import { BaseCountryFinanceHandler } from '../base-handler.js'
 import { renderSeSie4Export } from '../custom-exports.js'
+import { getReportingPeriodInfo } from '../tax-math.js'
 import { verifyFiYtunnus, verifySeOrgNrLuhn } from '../tax-id-validators.js'
 import type { CountryExportArtifact, CountryFinanceDeps } from '../types.js'
 
@@ -85,8 +86,12 @@ export class DkCountryFinanceHandler extends BaseCountryFinanceHandler {
     const base = super.calculatePayroll(request)
     const count = base.employees.length
     if (count === 0) return base
+    const { periodFactor } = getReportingPeriodInfo(request)
     const exemptedCount = 1 + Math.floor(count / 50)
-    const deduction = Math.min(base.totalEmployerSocialContributions, exemptedCount * 2_821)
+    const periodDeduction = periodFactor === 1
+      ? exemptedCount * 2_821
+      : this.round(exemptedCount * 2_821 * periodFactor)
+    const deduction = Math.min(base.totalEmployerSocialContributions, periodDeduction)
     const totalEmployerSocialContributions = this.round(base.totalEmployerSocialContributions - deduction)
     return {
       ...base,
@@ -158,7 +163,7 @@ export class SeCountryFinanceHandler extends BaseCountryFinanceHandler {
         vatRegex: /^SE\d{10}01$/,
         companyRegRegex: /^\d{6}-?\d{4}$/,
         personalTinRegex: /^\d{6,8}[-+]?\d{4}$/,
-        vatExample: 'SE556012345601',
+        vatExample: 'SE559123456101',
       },
       primaryExportDialect: {
         id: 'se-sie4-export',
@@ -192,11 +197,9 @@ export class SeCountryFinanceHandler extends BaseCountryFinanceHandler {
     request: CountryTaxCalculationRequest,
     _summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
   ): CountryExportArtifact[] {
-    const normalized = this.getNormalizedTransactions(request)
-    const normalizedReq = { ...request, invoices: normalized.invoices, receipts: normalized.receipts }
     return [
       renderSeSie4Export(
-        normalizedReq, this.spec, d => this.formatDate(d), (v, d) => this.round(v, d), this.deps.now(),
+        request, this.spec, d => this.formatDate(d), (v, d) => this.round(v, d), this.deps.now(),
       ),
     ]
   }

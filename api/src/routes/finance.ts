@@ -11,8 +11,10 @@ import { registerFinanceTeamAccessRoutes } from './finance-team-access.js'
 import { registerFinanceEntityRoutes } from './finance-entities.js'
 import { registerFinanceComplianceRoutes } from './finance-compliance.js'
 import { registerFinanceCfoSandboxRoutes } from './finance-cfo-sandbox.js'
+import { registerFinanceTermsRoutes } from './finance-terms.js'
 
 export function registerFinanceRoutes(app: FastifyInstance, deps: RouteDeps) {
+  registerFinanceTermsRoutes(app, deps)
   registerFinanceTeamAccessRoutes(app, deps)
   registerFinanceEntityRoutes(app, deps)
   registerFinanceComplianceRoutes(app, deps)

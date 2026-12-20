@@ -34,7 +34,7 @@ export class RoCountryFinanceHandler extends BaseCountryFinanceHandler {
         personalAllowance: 0,
         brackets: [{ from: 0, upTo: null, ratePercent: 10, label: 'RO Impozit pe venit Flat 10%' }],
         dividendTaxRate: 16,
-        capitalGainsRate: 6,
+        capitalGainsRate: 16,
         cryptoTaxRate: 16,
       },
       social: {
@@ -80,18 +80,30 @@ export class RoCountryFinanceHandler extends BaseCountryFinanceHandler {
     if (request.personalCapitalGain && request.personalCapitalGain.amount > 0) {
       const gain = request.personalCapitalGain
       const isCrypto = gain.assetClass === 'crypto'
+      const isRealEstate = gain.assetClass === 'real_estate'
       const holding = gain.holdingPeriodMonths ?? gain.holdingMonths
-      const viaLocal = gain.localIntermediary !== false
-      const rate = isCrypto ? 16 : viaLocal ? (holding >= 12 ? 3 : 6) : 16
+      const viaLocal = gain.localIntermediary === true
+      const rate = isRealEstate
+        ? (holding <= 36 ? 3 : 1)
+        : isCrypto
+          ? 16
+          : viaLocal
+            ? (holding >= 12 ? 3 : 6)
+            : 16
       const tax = this.round((gain.amount * rate) / 100)
-      const code = isCrypto ? 'crypto_cgt' : 'capital_gains_tax'
-      const label = isCrypto
-        ? 'RO Crypto-asset tax (16%)'
-        : viaLocal
-          ? `RO Securities CGT (${rate}%, local intermediary, ${holding >= 12 ? '≥12m' : '<12m'})`
-          : 'RO Securities CGT (16%, non-local/direct)'
+      const oldCode = isCrypto ? 'crypto_cgt' : 'capital_gains_tax'
+      const newCode = isRealEstate ? 'ro_real_estate_transfer_tax' : oldCode
+      const label = isRealEstate
+        ? `RO Real Estate notary transfer tax (${rate}%, held ${holding <= 36 ? '≤36m' : '>36m'})`
+        : isCrypto
+          ? 'RO Crypto-asset tax (16%)'
+          : viaLocal
+            ? `RO Securities CGT (${rate}%, local intermediary, ${holding >= 12 ? '≥12m' : '<12m'})`
+            : 'RO Securities CGT (16%, non-local/direct or unspecified intermediary)'
       const breakdown = res.breakdown.map(item =>
-        item.code === code ? { ...item, label, base: gain.amount, ratePercent: rate, amount: tax } : item,
+        item.code === oldCode
+          ? { ...item, code: newCode, label, base: gain.amount, ratePercent: rate, amount: tax }
+          : item,
       )
       return { ...res, capitalGainTax: tax, breakdown }
     }

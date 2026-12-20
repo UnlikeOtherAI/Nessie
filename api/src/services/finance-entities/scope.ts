@@ -17,6 +17,12 @@ export type FinanceEntityRef = {
   entityKey?: string | null
 }
 
+export type FinanceBookKeyScope = {
+  organizationId: string
+  teamId: string
+  entityKey?: string
+}
+
 export type FinanceBookUniqueWhere = {
   organizationId_teamId_entityKey: {
     organizationId: string
@@ -25,7 +31,11 @@ export type FinanceBookUniqueWhere = {
   }
 }
 
-export function financeBookKeyWhere(scope: FinanceTenantScope): FinanceBookUniqueWhere {
+export function financeBookKeyWhere(scope: FinanceBookKeyScope): FinanceBookUniqueWhere {
+  const unresolvedEntityId = (scope as { entityId?: string | null }).entityId
+  if (unresolvedEntityId && !scope.entityKey) {
+    throw new FinanceEntityError('invalid')
+  }
   return {
     organizationId_teamId_entityKey: {
       organizationId: scope.organizationId,
@@ -74,20 +84,36 @@ export async function resolveFinanceEntityKey(
       where: { organizationId: scope.organizationId, teamId: scope.teamId, isDefault: true, archivedAt: null },
       select: { id: true, bookKey: true },
     })
-    return {
-      entityKey: defaultEntity?.bookKey ?? DEFAULT_FINANCE_ENTITY_KEY,
-      entityId: defaultEntity?.id ?? null,
+    if (defaultEntity) {
+      return { entityKey: defaultEntity.bookKey, entityId: defaultEntity.id }
     }
+    const earliestActive = await db.financeEntity.findFirst({
+      where: { organizationId: scope.organizationId, teamId: scope.teamId, archivedAt: null },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: { id: true, bookKey: true },
+    })
+    if (earliestActive) {
+      return { entityKey: earliestActive.bookKey, entityId: earliestActive.id }
+    }
+    const totalEntities = await db.financeEntity.count({
+      where: { organizationId: scope.organizationId, teamId: scope.teamId },
+    })
+    if (totalEntities === 0) {
+      return { entityKey: DEFAULT_FINANCE_ENTITY_KEY, entityId: null }
+    }
+    throw new FinanceEntityError('not_found')
   }
   const where: Prisma.FinanceEntityWhereInput = UUID_RE.test(ref)
     ? {
         organizationId: scope.organizationId,
         teamId: scope.teamId,
+        archivedAt: null,
         OR: [{ id: ref }, { bookKey: ref }, { slug: ref }],
       }
     : {
         organizationId: scope.organizationId,
         teamId: scope.teamId,
+        archivedAt: null,
         OR: [{ bookKey: ref }, { slug: ref }],
       }
   const entity = await db.financeEntity.findFirst({

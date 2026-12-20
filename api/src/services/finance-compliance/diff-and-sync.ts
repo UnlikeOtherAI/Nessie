@@ -65,6 +65,46 @@ function buildMonitorCasWhere(monitorId: string, capturedConfigVersion: number, 
   }
 }
 
+const CLOSED_OBLIGATION_STATUSES = ['submitted', 'paid', 'waived', 'dismissed'] as const
+const CLOSED_OBLIGATION_STATUS_SET: ReadonlySet<string> = new Set(CLOSED_OBLIGATION_STATUSES)
+
+const pad2 = (n: number): string => String(n).padStart(2, '0')
+const lastDayOfMonth = (year: number, month1: number): number =>
+  new Date(Date.UTC(year, month1, 0)).getUTCDate()
+
+function computeFiscalPeriodBounds(
+  taxYear: number,
+  startMonth: number,
+  startDay: number,
+): { periodStart: string; periodEnd: string } {
+  const m = Math.min(12, Math.max(1, startMonth))
+  const d = Math.min(lastDayOfMonth(taxYear, m), Math.max(1, startDay))
+  const periodStart = `${taxYear}-${pad2(m)}-${pad2(d)}`
+  const nextD = Math.min(lastDayOfMonth(taxYear + 1, m), d)
+  const endDt = new Date(Date.UTC(taxYear + 1, m - 1, nextD))
+  endDt.setUTCDate(endDt.getUTCDate() - 1)
+  const periodEnd = `${endDt.getUTCFullYear()}-${pad2(endDt.getUTCMonth() + 1)}-${pad2(endDt.getUTCDate())}`
+  return { periodStart, periodEnd }
+}
+
+function derivePeriodEndingBefore(
+  dueDate: string,
+  fiscalYearStartMonth?: number | null,
+  fiscalYearStartDay?: number | null,
+): { periodKey: string; periodStart: string; periodEnd: string } {
+  const startMonth = fiscalYearStartMonth ?? 1
+  const startDay = fiscalYearStartDay ?? 1
+  const dueYear = Number(dueDate.slice(0, 4))
+  for (let year = dueYear; year >= dueYear - 3; year -= 1) {
+    const bounds = computeFiscalPeriodBounds(year, startMonth, startDay)
+    if (bounds.periodEnd < dueDate) {
+      return { periodKey: String(year), ...bounds }
+    }
+  }
+  const fallbackYear = dueYear - 1
+  return { periodKey: String(fallbackYear), ...computeFiscalPeriodBounds(fallbackYear, startMonth, startDay) }
+}
+
 async function applyRegisterDueDate(
   tx: Prisma.TransactionClient,
   scope: ComplianceScope,
@@ -74,65 +114,65 @@ async function applyRegisterDueDate(
   todayIso: string,
   now: Date,
 ): Promise<FinanceComplianceObligation | null> {
-  const dueYear = dueDate.slice(0, 4)
-  const prevYear = String(Number(dueYear) - 1)
-  const exact = await tx.financeComplianceObligation.findUnique({
+  const derived = derivePeriodEndingBefore(dueDate, entity.fiscalYearStartMonth, entity.fiscalYearStartDay)
+  const openPeriodMatch = await tx.financeComplianceObligation.findFirst({
     where: {
-      entityId_obligationCode_periodKey: {
-        entityId: entity.id,
-        obligationCode: spec.obligationCode,
-        periodKey: dueYear,
-      },
+      organizationId: scope.organizationId,
+      teamId: scope.teamId,
+      entityId: entity.id,
+      obligationCode: spec.obligationCode,
+      status: { notIn: [...CLOSED_OBLIGATION_STATUSES] },
+      periodEnd: { not: null, lt: dueDate },
     },
-    include: obligationEntitySelect,
+    orderBy: [{ periodEnd: 'desc' }, { dueDate: 'desc' }],
   })
-  const isClosed = (status: string) => status === 'submitted' || status === 'dismissed'
+
   let targetId: string | null = null
-  let targetPeriodKey = dueYear
+  let targetPeriodKey = derived.periodKey
   let targetReminderDays: number[] = [...DEFAULT_REMINDER_DAYS]
   let targetStatus = 'upcoming'
 
-  if (exact) {
-    if (!isClosed(exact.status)) {
-      targetId = exact.id
-      targetReminderDays = normalizeReminderDays(exact.reminderDaysBefore)
-      targetStatus = exact.status
-    } else if (exact.dueDate === dueDate) {
-      return null
-    } else {
-      targetPeriodKey = `${dueYear}-register`
-      const fallback = await tx.financeComplianceObligation.findUnique({
-        where: {
-          entityId_obligationCode_periodKey: {
-            entityId: entity.id,
-            obligationCode: spec.obligationCode,
-            periodKey: targetPeriodKey,
-          },
-        },
-      })
-      if (fallback && isClosed(fallback.status)) return null
-      if (fallback) {
-        targetId = fallback.id
-        targetReminderDays = normalizeReminderDays(fallback.reminderDaysBefore)
-        targetStatus = fallback.status
-      }
-    }
+  if (openPeriodMatch && (!openPeriodMatch.periodEnd || openPeriodMatch.periodEnd < dueDate)) {
+    targetId = openPeriodMatch.id
+    targetReminderDays = normalizeReminderDays(openPeriodMatch.reminderDaysBefore)
+    targetStatus = openPeriodMatch.status
   } else {
-    const periodMatch = await tx.financeComplianceObligation.findFirst({
+    const exact = await tx.financeComplianceObligation.findUnique({
       where: {
-        organizationId: scope.organizationId,
-        teamId: scope.teamId,
-        entityId: entity.id,
-        obligationCode: spec.obligationCode,
-        status: { notIn: ['submitted', 'dismissed'] },
-        OR: [{ periodKey: dueYear }, { periodKey: prevYear }, { dueDate: { startsWith: `${dueYear}-` } }],
+        entityId_obligationCode_periodKey: {
+          entityId: entity.id,
+          obligationCode: spec.obligationCode,
+          periodKey: derived.periodKey,
+        },
       },
-      orderBy: { dueDate: 'asc' },
     })
-    if (periodMatch) {
-      targetId = periodMatch.id
-      targetReminderDays = normalizeReminderDays(periodMatch.reminderDaysBefore)
-      targetStatus = periodMatch.status
+    if (exact) {
+      if (!CLOSED_OBLIGATION_STATUS_SET.has(exact.status)) {
+        if (exact.periodEnd && exact.periodEnd >= dueDate) return null
+        targetId = exact.id
+        targetReminderDays = normalizeReminderDays(exact.reminderDaysBefore)
+        targetStatus = exact.status
+      } else if (exact.dueDate === dueDate) {
+        return null
+      } else {
+        targetPeriodKey = `${derived.periodKey}-register`
+        const fallback = await tx.financeComplianceObligation.findUnique({
+          where: {
+            entityId_obligationCode_periodKey: {
+              entityId: entity.id,
+              obligationCode: spec.obligationCode,
+              periodKey: targetPeriodKey,
+            },
+          },
+        })
+        if (fallback && CLOSED_OBLIGATION_STATUS_SET.has(fallback.status)) return null
+        if (fallback) {
+          if (fallback.periodEnd && fallback.periodEnd >= dueDate) return null
+          targetId = fallback.id
+          targetReminderDays = normalizeReminderDays(fallback.reminderDaysBefore)
+          targetStatus = fallback.status
+        }
+      }
     }
   }
 
@@ -147,30 +187,42 @@ async function applyRegisterDueDate(
     nextReminderAt,
     status,
   }
-  const saved = targetId
-    ? await tx.financeComplianceObligation.update({
-        where: { id: targetId },
-        data: syncPatch,
-        include: obligationEntitySelect,
-      })
-    : await tx.financeComplianceObligation.create({
-        data: {
-          organizationId: scope.organizationId,
-          teamId: scope.teamId,
-          entityId: entity.id,
-          obligationCode: spec.obligationCode,
-          periodKey: targetPeriodKey,
-          title: spec.title,
-          category: spec.category,
-          exportFormat: 'portal',
-          authority: spec.authority,
-          cadence: 'annual',
-          reminderDaysBefore: targetReminderDays as Prisma.InputJsonValue,
-          ...syncPatch,
-          adjustmentReason: 'Synced from national register',
-        },
-        include: obligationEntitySelect,
-      })
+  if (targetId) {
+    const updated = await tx.financeComplianceObligation.updateMany({
+      where: {
+        id: targetId,
+        status: { notIn: [...CLOSED_OBLIGATION_STATUSES] },
+        OR: [{ periodEnd: null }, { periodEnd: { lt: dueDate } }],
+      },
+      data: syncPatch,
+    })
+    if (updated.count === 0) return null
+    const saved = await tx.financeComplianceObligation.findUnique({
+      where: { id: targetId },
+      include: obligationEntitySelect,
+    })
+    return saved ? serializeObligation(saved, todayIso) : null
+  }
+  const saved = await tx.financeComplianceObligation.create({
+    data: {
+      organizationId: scope.organizationId,
+      teamId: scope.teamId,
+      entityId: entity.id,
+      obligationCode: spec.obligationCode,
+      periodKey: targetPeriodKey,
+      periodStart: derived.periodStart,
+      periodEnd: derived.periodEnd,
+      title: spec.title,
+      category: spec.category,
+      exportFormat: 'portal',
+      authority: spec.authority,
+      cadence: 'annual',
+      reminderDaysBefore: targetReminderDays as Prisma.InputJsonValue,
+      ...syncPatch,
+      adjustmentReason: 'Synced from national register',
+    },
+    include: obligationEntitySelect,
+  })
   return serializeObligation(saved, todayIso)
 }
 
@@ -291,16 +343,19 @@ export async function syncRegisterMonitor(
 
     const appliedBaseline = parseSnapshot(current.lastSnapshotJson)
     const observedBaseline = parseSnapshot(current.observedSnapshotJson) ?? appliedBaseline
-    const { diffs, changeType, summary } = diffRegisterSnapshots(appliedBaseline, nextSnapshot)
+    const diffBaseline = applyChanges ? appliedBaseline : observedBaseline
+    const { diffs, changeType, summary } = diffRegisterSnapshots(diffBaseline, nextSnapshot)
     const mergedObserved = mergeRegisterSnapshots(observedBaseline, nextSnapshot)
     const mergedApplied = applyChanges ? mergeRegisterSnapshots(appliedBaseline, nextSnapshot) : null
+    const hasUnappliedDelta = !applyChanges
+      && diffRegisterSnapshots(appliedBaseline, mergedObserved).diffs.length > 0
 
     const casResult = await tx.financeRegisterMonitor.updateMany({
       where: buildMonitorCasWhere(monitor.id, capturedConfigVersion, capturedLastCheckedAt),
       data: {
         lastCheckedAt: now,
         nextCheckAt,
-        lastStatus: diffs.length > 0 ? 'changed' : 'ok',
+        lastStatus: diffs.length > 0 || hasUnappliedDelta ? 'changed' : 'ok',
         lastChangedAt: diffs.length > 0 ? now : current.lastChangedAt,
         observedSnapshotJson: mergedObserved as Prisma.InputJsonValue,
         ...(mergedApplied ? { lastSnapshotJson: mergedApplied as Prisma.InputJsonValue } : {}),

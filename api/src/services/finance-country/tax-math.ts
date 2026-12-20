@@ -1,13 +1,30 @@
 import type {
   CountryTaxCalculationRequest,
   CountryTaxCalculationResult,
-  CountryTaxInvoiceInput,
   CountryTaxLineItem,
-  CountryTaxReceiptInput,
 } from '@nessie/schemas/finance-country-tax'
+import {
+  assertValidInvoiceVatTreatment,
+  computeInvoiceOutputVat,
+  normalizeTransactionsToFunctional,
+  type MoneyRounder,
+} from './period-and-fx.js'
 import type { CountryJurisdictionSpec, ProgressiveBracket } from './types.js'
 
-export type MoneyRounder = (value: number, decimals?: number) => number
+export {
+  assertSupportedTaxPeriod,
+  assertValidInvoiceVatTreatment,
+  computeInvoiceOutputVat,
+  convertDocumentToFunctional,
+  getReportingPeriodInfo,
+  isLeapYear,
+  isValidIsoDate,
+  normalizeTransactionsToFunctional,
+  parseIsoDateUtcMs,
+  roundHalfUpMoney,
+  type FunctionalConversionResult,
+  type MoneyRounder,
+} from './period-and-fx.js'
 
 export type VatReturnBoxTotals = {
   outputVat: number
@@ -19,87 +36,6 @@ export type VatReturnBoxTotals = {
   reverseChargePurchasesNet: number
   intraEuSalesNet: number
   exportsNet: number
-}
-
-const ZERO_VAT_TREATMENTS = new Set<CountryTaxInvoiceInput['vatTreatment']>([
-  'zero_rated',
-  'exempt',
-  'export_non_eu',
-  'intra_eu_b2b',
-])
-
-export function roundHalfUpMoney(value: number, decimals = 2): number {
-  const factor = 10 ** decimals
-  return Math.round((value + Number.EPSILON) * factor) / factor
-}
-
-export function assertSupportedTaxPeriod(request: CountryTaxCalculationRequest): {
-  periodStart: string
-  periodEnd: string
-} {
-  if (!Number.isInteger(request.taxYear) || request.taxYear < 2025 || request.taxYear > 2027) {
-    throw new Error(`unsupported_tax_year: ${request.taxYear} (supported range: 2025..2027)`)
-  }
-  const periodStart = request.periodStart ?? `${request.taxYear}-01-01`
-  const periodEnd = request.periodEnd ?? `${request.taxYear}-12-31`
-  if (periodStart > periodEnd) {
-    throw new Error(`invalid_reporting_period: periodStart ${periodStart} is after periodEnd ${periodEnd}`)
-  }
-  return { periodStart, periodEnd }
-}
-
-function convertToFunctionalAmount(
-  docKind: 'invoice' | 'receipt',
-  doc: { number: string; date: string; netAmount: number; currency?: string; fxRateToFunctional?: number },
-  functionalCurrency: string,
-  periodStart: string,
-  periodEnd: string,
-  round: MoneyRounder,
-): number {
-  if (doc.date < periodStart || doc.date > periodEnd) {
-    throw new Error(
-      `out_of_period_transaction: ${docKind} ${doc.number} date ${doc.date}`
-      + ` is outside [${periodStart}, ${periodEnd}]`,
-    )
-  }
-  const docCurrency = (doc.currency ?? functionalCurrency).toUpperCase()
-  const targetCurrency = functionalCurrency.toUpperCase()
-  if (docCurrency !== targetCurrency) {
-    if (
-      doc.fxRateToFunctional === undefined
-      || !Number.isFinite(doc.fxRateToFunctional)
-      || doc.fxRateToFunctional <= 0
-    ) {
-      throw new Error(
-        `missing_fx_rate: ${docKind} ${doc.number} currency ${docCurrency}`
-        + ` requires positive fxRateToFunctional to convert to ${targetCurrency}`,
-      )
-    }
-    return round(doc.netAmount * doc.fxRateToFunctional)
-  }
-  return doc.netAmount
-}
-
-export function normalizeTransactionsToFunctional(
-  request: CountryTaxCalculationRequest,
-  spec: CountryJurisdictionSpec,
-  round: MoneyRounder,
-): {
-  periodStart: string
-  periodEnd: string
-  invoices: CountryTaxInvoiceInput[]
-  receipts: CountryTaxReceiptInput[]
-} {
-  const { periodStart, periodEnd } = assertSupportedTaxPeriod(request)
-  const invoices = request.invoices.map(inv => ({
-    ...inv,
-    netAmount: convertToFunctionalAmount('invoice', inv, spec.currency, periodStart, periodEnd, round),
-  }))
-  const receipts = request.receipts.map(rcpt => ({
-    ...rcpt,
-    netAmount: convertToFunctionalAmount('receipt', rcpt, spec.currency, periodStart, periodEnd, round),
-  }))
-  return { periodStart, periodEnd, invoices, receipts }
 }
 
 export function computeProgressiveBrackets(
@@ -169,20 +105,14 @@ export function calculateVatTotals(
   let exportsNet = 0
 
   for (const inv of invoices) {
-    if (ZERO_VAT_TREATMENTS.has(inv.vatTreatment) && inv.vatRatePercent > 0) {
-      throw new Error(
-        `invalid_vat_rate: invoice ${inv.number} with treatment ${inv.vatTreatment}`
-        + ` must have vatRatePercent = 0 (received ${inv.vatRatePercent})`,
-      )
-    }
+    assertValidInvoiceVatTreatment(inv)
     totalTaxableSalesNet = round(totalTaxableSalesNet + inv.netAmount)
     if (inv.vatTreatment === 'intra_eu_b2b') {
       intraEuSalesNet = round(intraEuSalesNet + inv.netAmount)
     } else if (inv.vatTreatment === 'export_non_eu') {
       exportsNet = round(exportsNet + inv.netAmount)
-    } else if (request.vatRegistered && !ZERO_VAT_TREATMENTS.has(inv.vatTreatment)
-      && inv.vatTreatment !== 'reverse_charge') {
-      outputVat = round(outputVat + (inv.netAmount * inv.vatRatePercent) / 100)
+    } else {
+      outputVat = round(outputVat + computeInvoiceOutputVat(inv, request.vatRegistered, round))
     }
   }
 
@@ -276,10 +206,11 @@ export function calculateCorporateTaxResult(
         amount: grossCit,
       })
       const distributedGross = request.dividendDistribution?.grossAmount ?? 0
-      if (distributedGross > 0 && cit.imputationRefundFraction) {
-        const distributedTaxBase = grossCit > 0
-          ? Math.min(grossCit, round((distributedGross * effectiveStandardRate) / 100))
-          : round((distributedGross * effectiveStandardRate) / 100)
+      if (nationalCit > 0 && distributedGross > 0 && cit.imputationRefundFraction) {
+        const distributedTaxBase = Math.min(
+          nationalCit,
+          round((distributedGross * effectiveStandardRate) / 100),
+        )
         shareholderRefundEstimate = round(distributedTaxBase * cit.imputationRefundFraction)
       } else {
         shareholderRefundEstimate = 0
