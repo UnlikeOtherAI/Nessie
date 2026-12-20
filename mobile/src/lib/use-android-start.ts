@@ -4,7 +4,7 @@ import { BackHandler, Platform } from 'react-native'
 import { ANDROID_PAGE_HANDOFF_MS, isComposeSheet } from '@nessie/screen-bar'
 import type { NativeChatAction } from '../../modules/nessie-chat'
 import { ADMIN_URL } from '../app-variant'
-import { recordNativeDestination, returningCreation, returningSection } from './android-pages'
+import { androidMountTimedOut, recordNativeDestination, returningCreation, returningSection } from './android-pages'
 
 type Transport = {
   restoreLaunch(origin: string, admin: string): Promise<{ scope: string[]; rejected: boolean }>
@@ -44,6 +44,7 @@ export function useAndroidStart(input: {
   const pending = useRef<string | undefined>(undefined)
   const scope = useRef<string[]>([])
   const current = useRef<Page | undefined>(undefined)
+  const mountedDirectory = useRef<string | undefined>(undefined)
   const started = useRef(false)
   const renewing = useRef(false)
   const pendingRenewal = useRef<NativeChatAction | undefined>(undefined)
@@ -130,7 +131,11 @@ export function useAndroidStart(input: {
 
   useEffect(() => {
     if (!input.enabled || !page || rotating || painted === page.owner) return
-    const timeout = setTimeout(() => hosted(page.address), ANDROID_PAGE_HANDOFF_MS)
+    const timeout = setTimeout(() => {
+      if (latest.current.enabled && androidMountTimedOut(page, current.current?.owner, mountedDirectory.current)) {
+        hosted(page.address)
+      }
+    }, ANDROID_PAGE_HANDOFF_MS)
     return () => clearTimeout(timeout)
   }, [hosted, input.enabled, page, painted, rotating])
 
@@ -186,7 +191,9 @@ export function useAndroidStart(input: {
       return
     }
     if (route.owner !== event.owner) return
-    if (event.id === 'defer-push') {
+    if (event.id === 'directory-mounted') {
+      if (route.address === '/channels') mountedDirectory.current = route.owner
+    } else if (event.id === 'defer-push') {
       setEditingOwner(event.value === 'true' ? route.owner : undefined)
     } else if (event.id === 'ready') {
       setPainted(route.owner)

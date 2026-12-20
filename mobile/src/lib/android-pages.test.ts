@@ -3,7 +3,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
-  AndroidAdmissions, androidLaunchFallback, androidLaunchTimeout, androidPageColumns, androidPageTab,
+  AndroidAdmissions, androidLaunchFallback, androidLaunchTimeout, androidMountTimedOut, androidPageColumns, androidPageTab,
   isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab,
   recordNativeDestination, returningCreation, returningMenu, returningSection, returningTab,
 } from './android-pages'
@@ -16,6 +16,16 @@ test('a late cached menu starts one native restore while a live page keeps its p
   assert.equal(androidLaunchFallback(false, true, true, false, false), null)
   assert.equal(androidLaunchFallback(true, false, false, false, false), null)
   assert.deepEqual(androidLaunchFallback(false, false, false, false, false), { native: false, delay: 700 })
+})
+
+test('a mounted directory waits for its own read, without excusing another missing native frame', () => {
+  const page = { owner: 'new', address: '/channels' }
+  assert.equal(androidMountTimedOut(page, 'new', 'new'), false)
+  assert.equal(androidMountTimedOut(page, 'old'), false)
+  assert.equal(androidMountTimedOut(page, undefined), false)
+  assert.equal(androidMountTimedOut(page, 'new'), true)
+  assert.equal(androidMountTimedOut(page, 'new', 'old'), true)
+  assert.equal(androidMountTimedOut({ ...page, address: '/dev' }, 'new', 'new'), true)
 })
 
 test('Channels creation menu actions reach the native forms before Admin starts', () => {

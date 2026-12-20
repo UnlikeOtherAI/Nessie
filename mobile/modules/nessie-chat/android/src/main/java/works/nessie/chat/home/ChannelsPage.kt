@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -29,7 +30,9 @@ internal fun ChannelsPage(
     val t = session.copy
     val context = LocalContext.current
     val actions = rememberActions()
-    val read = readPage(session.route.owner, actions.version) { session.directory() }
+    val read = readPage(session.route.owner, actions.version) {
+        withTimeoutOrNull(30_000L) { session.directory() } ?: error("Directory timed out")
+    }
     val data = read.value
     val palette = LocalPagePalette.current
     val failure = t("Could not complete this action. Try again.")
@@ -65,10 +68,11 @@ internal fun ChannelsPage(
     val presented = LocalPagePresented.current
     // On native restoration the cached rows keep accepting selections until a live row
     // or an actionable retry has painted. Selection still requires the live directory.
-    if (palette["waitForDirectory"] == "true" && (data != null || read.failed)) {
-        LaunchedEffect(session.route.owner) {
+    if (palette["waitForDirectory"] == "true") {
+        val ready = data != null || read.failed
+        LaunchedEffect(session.route.owner, ready) {
             withFrameNanos { }
-            session.emit("ready")
+            session.emit(if (ready) "ready" else "directory-mounted")
         }
     }
     LaunchedEffect(data, presented, ChannelsLaunchCache.queued, actions.busy, read.loading, read.failed) {

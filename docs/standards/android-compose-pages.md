@@ -123,6 +123,10 @@ address. A creation sheet owns a child grant. Only the child takes input while
 the parent stays mounted. Closing the matching child restores that parent.
 Navigating elsewhere retires both grants. The menu watchdog stays paused during
 cookie rotation, including while committing the response to the cookie store.
+During direct startup the first Channels frame stops the mount watchdog for
+that owner. Keep the cached menu interactive until the live directory or Retry
+paints. Only then acknowledge a push. The directory has a 30-second read
+deadline and can recover in Compose without starting Admin.
 On a 401, refresh once for both current owners. Validate the account slot,
 identity and section access again, keep the owner IDs and generation stable,
 and advance the credential revision. Never replay a write automatically.

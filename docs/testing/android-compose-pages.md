@@ -193,6 +193,12 @@ timestamp alone cannot establish the time at which a person could use the screen
 Repeat with `denied` and `changed` to test a refused cookie and mismatched team. No
 directory read should precede the next document on either rejection path.
 
+With native refresh enabled and a warm cache, restart the fixture with
+`ANDROID_DIRECTORY_DELAY_MS=16000`. Tap a cached room before the live directory
+arrives. Check that the document count stays flat past 12 seconds and the room
+opens once after `directory-resumed`. Repeat with 35000 ms. Expect native Retry
+at the directory deadline, then a successful retry without a hosted document.
+
 For a session without native refresh, set `ANDROID_DOCUMENT_DELAY_MS=16000` and tap the cached
 room before the first API read. The loading row must stay visible through the delay.
 The live directory should open that room once. Repeat offline and verify that the

@@ -24,6 +24,7 @@ const fixtures = dev ? (await import('../dev-native/fixture.mjs')).createNativeD
   : (await import('../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs')).createTabletNavigationFixtures()
 if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
 const resume = androidChannels && process.env.ANDROID_RESUME_FIXTURE
+let directoryDelay = Math.max(0, Math.min(45_000, Number(process.env.ANDROID_DIRECTORY_DELAY_MS) || 0))
 const refreshDelay = Math.max(0, Math.min(12_000, Number(process.env.ANDROID_REFRESH_DELAY_MS) || 0))
 const launchEvents = []
 function recordLaunch(event) {
@@ -169,7 +170,8 @@ const server = createServer(async (incoming, response) => {
         if (response.destroyed) return
         recordLaunch('reader-resumed')
       }
-      if (native && url.pathname === '/api/v1/messaging/channels') recordLaunch('directory')
+      const directory = native && url.pathname === '/api/v1/messaging/channels'
+      if (directory) recordLaunch('directory')
       if (native && /^\/api\/v1\/messaging\/threads\/[^/]+\/(?:messages|read)$/.test(url.pathname)) {
         const record = event => {
           transcriptEvents.push({ event, at: Date.now() })
@@ -191,6 +193,20 @@ const server = createServer(async (incoming, response) => {
         postDataJSON: () => body ? JSON.parse(body) : null }
       const fulfill = async ({ status = 200, json, body: output, contentType, headers }) => {
         response.writeHead(status, { 'content-type': contentType || 'application/json', ...headers })
+        if (directory && directoryDelay && json !== undefined) {
+          // Hold the first live directory beyond the mount deadline without triggering
+          // the socket idle timeout. Whitespace is legal before the JSON document.
+          let remaining = directoryDelay
+          directoryDelay = 0
+          while (remaining > 0) {
+            response.write(' ')
+            const step = Math.min(4000, remaining)
+            await new Promise(resolve => setTimeout(resolve, step))
+            if (response.destroyed) return
+            remaining -= step
+          }
+          recordLaunch('directory-resumed')
+        }
         response.end(json !== undefined ? JSON.stringify(json) : output)
       }
       const route = { request: () => request, fulfill }
