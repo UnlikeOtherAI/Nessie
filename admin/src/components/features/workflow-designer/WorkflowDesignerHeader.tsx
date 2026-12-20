@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { DEFAULT_WORKFLOW_NAME } from '../../../lib/workflow-designer/constants'
 import type { WorkflowTestRunState } from './useWorkflowTestRun'
+import { Notice } from '../../primitives/Notice'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import type { PageHeaderAction } from '../../shared/page-header-action-types'
 
@@ -57,9 +58,7 @@ export const WorkflowDesignerHeader = ({
     ? t('loadingWorkflow')
     : versionConflict
       ? t('staleWorkflow')
-      : saveError
-        ? saveError
-        : saveMessage ?? (workflowTemplateId ? t('savedWorkflow') : t('newWorkflow'))
+      : saveMessage ?? (workflowTemplateId ? t('savedWorkflow') : t('newWorkflow'))
   const actions: PageHeaderAction[] = [
     {
       disabled: !hasWorkflowToSave || isTestRunBusy || isSavingWorkflow,
@@ -101,6 +100,11 @@ export const WorkflowDesignerHeader = ({
   return (
     <ScreenHeader
       actions={actions}
+      below={saveError ? (
+        <Notice data-testid="workflow-designer-error" role="alert" size="sm" tone="danger">
+          {saveError}
+        </Notice>
+      ) : undefined}
       eyebrow={status}
       // The designer's edit origin is not something the registry can name —
       // it is whichever workflow (or the list) sent the reader here, carried
