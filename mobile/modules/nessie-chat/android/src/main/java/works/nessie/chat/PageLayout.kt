@@ -28,25 +28,37 @@ internal fun AndroidDestination(session: PageSession) {
         }) { PageButton(session.copy("Switch team")) { session.emit("team-picker") } }
         return
     }
-    val channelsWidth = LocalPagePalette.current["channelsWidth"]?.toFloatOrNull() ?: 0f
+    val palette = LocalPagePalette.current
+    val channelsWidth = palette["channelsWidth"]?.toFloatOrNull() ?: 0f
+    val menu = palette["returningMenu"].orEmpty()
+    val root = menu.isNotEmpty() && session.uri.path == "/$menu"
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val available = maxWidth.value
+        val beside = available >= 720f && (channelsWidth > 0f || menu.isNotEmpty())
+        if (root && !beside) {
+            ReturningMenu(session, menu)
+            return@BoxWithConstraints
+        }
         Row(Modifier.fillMaxSize()) {
-            if (channelsWidth > 0f && available >= 720f) {
+            if (beside) {
                 val context = LocalContext.current
                 val preferences = remember { context.getSharedPreferences("channels-layout", 0) }
                 val min = kotlin.math.ceil(28000f / available).toInt().coerceIn(20, 40)
-                val initial = (100 * channelsWidth / available).toInt().coerceIn(min, 40)
+                val initial = if (menu.isEmpty()) (100 * channelsWidth / available).toInt().coerceIn(min, 40) else 25
                 var fraction by remember { mutableIntStateOf(preferences.getInt("sidebar-percent", initial)) }
                 val percent = fraction.coerceIn(min, 40)
+                fun resize(value: Int) {
+                    fraction = value
+                    preferences.edit().putInt("sidebar-percent", value).apply()
+                }
                 Box(Modifier.fillMaxWidth(percent / 100f)) {
-                    ChannelsPage(session, percent, min) { value ->
-                        fraction = value
-                        preferences.edit().putInt("sidebar-percent", value).apply()
-                    }
+                    if (menu.isEmpty()) ChannelsPage(session, percent, min, ::resize)
+                    else ReturningMenu(session, menu, percent, min, ::resize)
                 }
             }
-            Box(Modifier.weight(1f)) { PageContent(session) }
+            Box(Modifier.weight(1f)) {
+                if (root && menu == "comms") ClientWorkPage(session) else PageContent(session)
+            }
         }
     }
 }

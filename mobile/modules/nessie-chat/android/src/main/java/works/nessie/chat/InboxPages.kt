@@ -146,6 +146,18 @@ internal fun ThreadsPage(session: PageSession) {
 
 private data class Queue(val name: String, val rows: List<JSONObject>, val mark: JSONObject)
 
+internal fun nextUnreadQueue(data: JSONObject, projectId: String?, filter: String): String? {
+    if (projectId != null) {
+        val next = data.rows("projects").firstOrNull {
+            it.text("projectId") != projectId && it.text("projectId").isNotEmpty() && it.optInt("unreadCount") > 0
+        }
+        if (next != null) return "/channels/inbox/projects/" + segment(next.text("projectId"))
+    }
+    if (filter != "direct" && data.optInt("directUnreadTotal") > 0) return "/channels/inbox/direct"
+    if (filter != "shared" && data.optInt("sharedUnreadTotal") > 0) return "/channels/inbox/shared"
+    return null
+}
+
 @Composable
 internal fun UnreadPage(session: PageSession) {
     val t = session.copy
@@ -171,7 +183,10 @@ internal fun UnreadPage(session: PageSession) {
         if (filter == "all" || filter == "shared") add(Queue(t("Shared channels"), data.rows("shared"),
             JSONObject().put("scope", "shared")))
     }.mapNotNull { group ->
-        val visible = group.rows.filter { channelId == null || it.text("channelId") == channelId }
+        val visible = group.rows.filter {
+            it.optInt("unreadCount") > 0 && it.text("channelId").isNotEmpty() &&
+                (channelId == null || it.text("channelId") == channelId)
+        }
         if (visible.isEmpty()) null else group.copy(rows = visible)
     }
     fun mark(body: JSONObject) {
@@ -186,7 +201,13 @@ internal fun UnreadPage(session: PageSession) {
                 .forEach { (key, label) -> NessieChip(t(label), isSelected = filter == key, onClick = { filter = key }) }
         }
     }) {
-        if (read.value != null && groups.isEmpty()) item { NessieEmptyState(t("No unread messages")) }
+        if (read.value != null && groups.isEmpty()) item {
+            NessieEmptyState(t("No unread messages")) {
+                nextUnreadQueue(read.value, projectId, filter)?.let { next ->
+                    PageButton(t("Next unread")) { session.open(next) }
+                }
+            }
+        }
         groups.forEach { group ->
             item {
                 PageNote(group.name)

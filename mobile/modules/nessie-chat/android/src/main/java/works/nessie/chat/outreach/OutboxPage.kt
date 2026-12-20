@@ -31,7 +31,7 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     val queuePath = clientMarketingQuery(outboxHome, *filters.toTypedArray())
     if (id.isNotEmpty()) {
         val path = "$outboxApi/items/$id"
-        val read = readPage(path, actions.version) { session.get(path) }
+        val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
         LaunchedEffect(queuePath) {
             if (!OutboxOrder.matches(session.route, queuePath)) {
                 try {
@@ -47,8 +47,11 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                 if (actions.busy == null) actions.refresh()
             }
         }
-        ClientMarketingScreen(session, label("b.reader.title"), label("b.problem.conflict"), actions, read) {
-            if (!read.failed) read.value?.let { OutboxReader(session, path, it, queuePath, actions) }
+        ClientMarketingScreen(session, label("b.reader.title"), label("b.problem.conflict"), actions, read,
+            keepDuringRefreshFailure = true) {
+            // An offline poll keeps the editor, selection and idempotency key mounted.
+            // A revoked grant removes the snapshot and disposes the entire editing session.
+            read.value?.let { key(path) { OutboxReader(session, path, it, queuePath, actions) } }
         }
         return
     }

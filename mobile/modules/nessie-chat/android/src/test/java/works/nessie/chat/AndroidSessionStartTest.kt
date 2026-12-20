@@ -5,6 +5,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AndroidSessionStartTest {
+    @Test fun restoredTabsCannotBypassTheFreshSectionPolicy() {
+        val limited = AndroidSessionStart.Session("https://test.invalid", emptyMap(), setOf("dev"))
+        assertTrue(limited.permits("/channels/inbox", "channels"))
+        assertTrue(limited.permits("/dev/work?view=done", "dev"))
+        assertFalse(limited.permits("/comms", "comms"))
+        assertFalse(limited.permits("/calendar", "comms"))
+        assertFalse(limited.permits("/mail", "channels"))
+        assertFalse(limited.permits("/comms/tasks", "dev"))
+        val standard = AndroidSessionStart.Session("https://test.invalid", emptyMap(), null)
+        assertTrue(standard.permits("/calendar", "comms"))
+        assertTrue(standard.permits("/dev", "dev"))
+        assertFalse(standard.permits("/admin", "admin"))
+    }
+
     @Test fun refreshMayOmitTheSlotButCannotChangeAccounts() {
         val requested = "0011223344556677"
         assertTrue(AndroidSessionStart.matchesSlot(requested, false, null))

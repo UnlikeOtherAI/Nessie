@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
   AndroidAdmissions, androidLaunchTimeout, androidPageColumns, androidPageTab,
-  isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab, returningSection,
+  isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab, returningMenu, returningSection, returningTab,
 } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
 
@@ -13,7 +13,20 @@ test('a refreshed session can open a native address without assuming a different
     assert.equal(returningSection(path, false), 'channels')
   }
   assert.equal(returningSection('/comms/inbox', false), 'comms')
-  assert.equal(returningSection('/comms/inbox', true), undefined)
+  for (const tablet of [false, true]) {
+    for (const key of ['channels', 'dev', 'comms']) {
+      assert.equal(returningSection(returningTab(key)!, tablet), key)
+    }
+    for (const path of ['/comms/inbox', '/mail', '/calendar', '/comms/tasks']) {
+      assert.equal(returningSection(path, tablet), 'comms')
+      assert.equal(returningMenu(path), 'comms')
+    }
+    assert.equal(returningSection('/dev/work?view=done', tablet), 'dev')
+    assert.equal(returningSection('/dev/machines?view=builds', tablet), undefined)
+    assert.equal(returningSection('/dev/work?teamId=other', tablet), undefined)
+    assert.equal(returningTab('admin'), undefined)
+    assert.equal(returningMenu('/channels/inbox/all'), undefined)
+  }
   for (const path of ['/channels?team=other', '/comms/inbox?teamId=other', '/compose/project',
     '/admin/agents', '//channels', '/account-menu', '/channels/../admin']) {
     assert.equal(returningSection(path, false), undefined)

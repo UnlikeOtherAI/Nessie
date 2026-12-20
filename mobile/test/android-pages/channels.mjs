@@ -8,6 +8,8 @@ const api = '/api/v1/messaging'
 const base = api + '/threads/' + thread
 
 export function androidChannels() {
+  const cardId = randomUUID()
+  let waiting = process.env.ANDROID_WAITING_FIXTURE === '1'
   const channel = {
     id: room, name: 'print-studio', type: 'public', scope: 'standalone', createdAt: new Date().toISOString(),
     defaultThreadId: thread, viewerIsMember: true, viewerCanPost: true, memberCount: 2, unreadCount: 0,
@@ -23,6 +25,20 @@ export function androidChannels() {
     const { pathname, searchParams } = new URL(request.url())
     const result = data => { void route.fulfill({ json: { data } }); return true }
     if (pathname === api + '/channels') return result([{ ...channel, teamId: team }])
+    if (pathname === '/api/v1/agents/threads/' + thread + '/waiting-card') {
+      const matches = searchParams.get('channelId') === room &&
+        (!searchParams.has('rootMessageId') || searchParams.get('rootMessageId') === parent)
+      return result({ card: waiting && matches ? { cardId, messageId: parent, rootMessageId: null } : null })
+    }
+    if (pathname === '/api/v1/agents/agent-cards/' + cardId) {
+      return result({ cardId, threadId: thread, messageId: parent, action: waiting ? 'respond' : 'none',
+        status: waiting ? 'open' : 'resolved', title: 'Can the proofs go to print?', blocks: [],
+        actions: [{ key: 'print', label: 'Ready for print', submits: true, style: 'primary' }] })
+    }
+    if (pathname === '/api/v1/agents/agent-cards/' + cardId + '/respond' && request.method() === 'POST') {
+      waiting = false
+      return result({ status: 'resolved' })
+    }
     if (pathname === api + '/channels/' + room) return result({ channel: { ...channel, teamId: team }, viewerIsMember: true })
     if (pathname === api + '/channels/' + room + '/members') return result([author, { id: user, displayName: 'Jamie' }])
     if (pathname === api + '/channels/inbox/unread') return result({ direct: [], shared: [], projects: [] })

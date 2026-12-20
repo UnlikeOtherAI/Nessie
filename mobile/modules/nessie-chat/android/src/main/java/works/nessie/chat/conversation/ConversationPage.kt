@@ -154,9 +154,11 @@ internal fun ConversationPage(session: PageSession) {
     val direct = channel?.text("type") == "dm" || agent != null
     val dashboard = !channel?.text("dashboardId").isNullOrEmpty()
     val home = address.thread.isEmpty()
+    val restoring = LocalPagePalette.current["restoring"] == "true"
     val access = agent?.takeIf { !viewer.failed && !viewer.loading && context?.text("teamId") == session.route.team }?.let {
         val pa = it.text("agentKind") == "personal_assistant"
-        val setup = current != null && context != null && published?.any { choice -> choice.first == "triggers" } == true &&
+        val setup = current != null && context != null &&
+            (published?.any { choice -> choice.first == "triggers" } ?: restoring) &&
             allowsEmailSetup(pa, it.text("systemSlug"), context.text("standing") == "guest",
                 if (context.isNull("allowedSections")) null else context.cardStrings("allowedSections"))
         triggerAccess(admin, it.optBoolean("systemManaged"), pa, current != null, dashboard).copy(emailSetup = setup)
@@ -224,8 +226,13 @@ internal fun ConversationPage(session: PageSession) {
         bottomBar = if (channel != null && !info && !search && !files && !tools && tab == "messages" &&
             (route.thread.isNotEmpty() || agentHome) && !waitingForAgent && !controller.withdrawn && canWrite
         ) {
-            { NessieBottomBar { ConversationComposer(session, route, channel, agent, agentHome, agents, draft, controller,
-                family = family, workTools = workTools) } }
+            { NessieBottomBar {
+                if (!agentHome && route.thread.isNotEmpty() && channel.optBoolean("viewerIsMember", true)) {
+                    ConversationWaiting(session, route, controller)
+                }
+                ConversationComposer(session, route, channel, agent, agentHome, agents, draft, controller,
+                    family = family, workTools = workTools)
+            } }
         } else null,
     ) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }

@@ -70,8 +70,7 @@ class NessieChatModule : Module() {
         Function("openLaunch") { path: String, section: String ->
             synchronized(grants) {
                 val session = launchSession ?: return@synchronized ""
-                if (section != "channels" && (section != "comms" || session.sections?.contains(section) == false))
-                    return@synchronized ""
+                if (!session.permits(path, section)) return@synchronized ""
                 val owner = UUID.randomUUID().toString()
                 admit(session.grant + mapOf("owner" to owner, "path" to path), session.origin)
                 session.owner?.let(::retire)

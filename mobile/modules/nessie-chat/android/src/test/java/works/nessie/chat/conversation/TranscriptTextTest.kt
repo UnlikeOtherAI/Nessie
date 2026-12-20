@@ -32,6 +32,7 @@ class TranscriptTextTest {
     @Test fun displayTargetsStaySeparateFromUntrustedLabels() {
         val item = transcriptParts("[Proof](/channels/one) and [site](https://example.invalid) [x](//invalid) [no](data:text/html)").single()
         assertEquals(listOf("/channels/one", "https://example.invalid"), item.links)
+        assertEquals(listOf("Proof", "site"), item.linkLabels)
         assertTrue(item.text.contains("[x](//invalid)"))
         assertTrue(item.text.contains("[no](data:text/html)"))
     }

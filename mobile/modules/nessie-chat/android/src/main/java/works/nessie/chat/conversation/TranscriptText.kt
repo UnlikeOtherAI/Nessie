@@ -15,6 +15,7 @@ internal data class TranscriptPart(
     val heading: Boolean = false,
     val strong: Boolean = false,
     val links: List<String> = emptyList(),
+    val linkLabels: List<String> = emptyList(),
     val checked: Boolean? = null,
     val quote: Boolean = false,
     val rule: Boolean = false,
@@ -57,21 +58,23 @@ internal fun transcriptParts(source: String): List<TranscriptPart> = buildList {
         val strong = text.length > 4 && text.startsWith("**") && text.endsWith("**") &&
             text.indexOf("**", 2) == text.length - 2
         val body = title ?: task?.groupValues?.get(2) ?: quote ?: if (strong) text.drop(2).dropLast(2) else text
-        val links = linkedSetOf<String>()
+        val links = linkedSetOf<Pair<String, String>>()
         val display = inline.replace(body) { match ->
             val token = match.value
             if (token.startsWith('`')) return@replace token
             val target = if (token.startsWith('[')) match.groupValues[2] else token.trimEnd('.', ',', '!', ';', ')')
             if (cardAppPath(target) != null || cardExternalUrl(target) != null) {
-                links.add(target)
-                if (token.startsWith('[')) return@replace match.groupValues[1].ifBlank { target }
+                val label = match.groupValues[1].ifBlank { target }
+                links.add(target to label)
+                if (token.startsWith('[')) return@replace label
             }
             token
         }
         val rows = if ('|' in display) display.lines().map(::cells) else emptyList()
         val table = if (rows.size >= 3 && rows.first().size > 1 && rows[1].all(alignment::matches) &&
             rows.all { it.size == rows.first().size }) listOf(rows.first()) + rows.drop(2) else emptyList()
-        add(TranscriptPart(display, heading = title != null, strong = strong, links = links.toList(),
+        add(TranscriptPart(display, heading = title != null, strong = strong,
+            links = links.map { it.first }, linkLabels = links.map { it.second },
             checked = task?.groupValues?.get(1)?.equals("x", true), quote = quote != null, table = table))
     }
     for (line in source.lineSequence()) {
@@ -123,9 +126,9 @@ internal fun TranscriptText(session: PageSession, content: String) {
                 else -> NessieTextRole.Body
             }, isHeading = part.heading, selectable = true)
         }
-        for (url in part.links) {
+        for ((url, label) in part.links.zip(part.linkLabels)) {
             // Show the destination even when a message supplied a different link label.
-            NessieLink(url, onClick = {
+            NessieLink(if (label == url) url else "$label · $url", onClick = {
                 if (session.active()) {
                     if (url.startsWith("/")) session.open(url) else runCatching { handler.openUri(url) }
                 }

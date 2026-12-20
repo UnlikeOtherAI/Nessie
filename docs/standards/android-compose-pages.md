@@ -85,6 +85,12 @@ start. An ordinary refresh omits the slot from its body. Reject any explicit
 change of slot, user, organisation or team. Only a server-issued session can
 open the live directory and native destinations. Keep the bearer in memory.
 
+On this path, resolve Channels, Clients and Dev dock actions in the native shell.
+Check the actual address against the section and the renewed section policy.
+On tablets, keep the section menu beside its detail and preserve the chosen
+sidebar width. Opening a conversation's email trigger settings requires the
+new owner's published section model as well as a painted destination.
+
 First-time sign-in, account recovery, switching teams and hosted destinations
 start Admin. If Compose cannot mount the menu or the refresh fails, let Admin
 handle recovery. Bind a pending action to the same user, organisation and
