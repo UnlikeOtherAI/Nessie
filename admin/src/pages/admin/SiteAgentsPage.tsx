@@ -154,7 +154,7 @@ export const NewSiteAgentPage = () => {
   </div>
 }
 
-const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
+const SiteAgentEditor = ({ onDeleted, row }: { onDeleted?: () => void; row: SiteAgentInstallation }) => {
   const { t } = useTranslation('siteAgents')
   const navigate = useOpenRoute()
   const [input, setInput] = useState<SiteAgentInput>({
@@ -208,7 +208,7 @@ const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
       errorFallback={t('deleteError')}
       mutation={remove}
       onClose={() => setConfirmDelete(false)}
-      onSuccess={() => { void navigate(home, { replace: true }) }}
+      onSuccess={onDeleted ?? (() => { void navigate(home, { replace: true }) })}
       open={confirmDelete}
       title={t('deleteTitle', { name: row.name })}
       variables={row.id}
@@ -218,6 +218,7 @@ const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
 
 export const SiteAgentDetailPage = () => {
   const { t } = useTranslation('siteAgents')
+  const navigate = useOpenRoute()
   const access = useAccess()
   const { installationId } = useParams()
   const query = useSiteAgentInstallation(access.teamId, installationId, access.allowed)
@@ -226,7 +227,9 @@ export const SiteAgentDetailPage = () => {
     <PageBody>
       {!access.allowed ? <AccessMessage isAdmin={access.isAdmin} /> :
         <QueryState query={query} loadingLabel={t('loading')} errorLabel={t('loadError')}>
-          {() => query.data ? <SiteAgentEditor key={query.data.id} row={query.data} /> : null}
+          {() => query.data
+            ? <SiteAgentEditor key={query.data.id} onDeleted={() => void navigate(home, { replace: true })} row={query.data} />
+            : null}
         </QueryState>}
     </PageBody>
   </div>

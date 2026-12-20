@@ -54,6 +54,7 @@ type ReadyProps = {
   documents?: ReturnType<typeof useAgentDocuments>
   funding?: NonNullable<ReturnType<typeof useAgentModelFunding>['data']>
   onBack: () => void
+  onDeleted?: () => void
   instructionsReadable: boolean
 }
 
@@ -62,7 +63,7 @@ type ReadyProps = {
  * fenced until the published pair arrives; the availability key then mounts
  * the form from those exact values without creating an unsaved edit.
  */
-const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, funding, onBack,
+const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, funding, onBack, onDeleted,
   instructionsReadable }: ReadyProps) => {
   const { t } = useTranslation('agentPage')
   const managed = useManagedRunSources(agent.id, builtIn)
@@ -105,7 +106,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
       case 'advanced':
         return (
           <AgentAdvancedTab agent={agent} builtIn={builtIn} canEdit={canEdit}
-            surfaces={agentAdvancedSurfaces(agent)} />
+            onDeleted={onDeleted} surfaces={agentAdvancedSurfaces(agent)} />
         )
       case 'documents':
         // The workspace scrolls inside itself, so it takes the height that is left.
@@ -213,7 +214,11 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
  * anybody else reads the same tabs with nothing to change and the way to a
  * copy of their own; a built-in agent shows only the tabs that work for it.
  */
-export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () => void }) => {
+export const AgentPage = ({ agent, onBack, onDeleted }: {
+  agent: AgentRecord
+  onBack: () => void
+  onDeleted?: () => void
+}) => {
   const canEdit = useCanEditAgent(agent)
   const builtIn = isBuiltInAgent(agent)
   // A built-in agent's document read is closed; its instructions come from
@@ -246,6 +251,7 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
         {...(builtIn ? {} : { documents })}
         key={`${agent.id}:${instructionsReadable ? 'ready' : 'unavailable'}`}
         onBack={onBack}
+        onDeleted={onDeleted}
       />
     </DesignerAssistantPanelProvider>
   )

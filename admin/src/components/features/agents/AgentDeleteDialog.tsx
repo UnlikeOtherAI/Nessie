@@ -38,7 +38,16 @@ export const AgentDeleteDialog = ({ agent, onClose, onDeleted }: {
     destructive
     onCancel={onClose}
     onConfirm={() => {
-      if (agent) remove.mutate(agent.id, { onSuccess: () => { onClose(); onDeleted?.() } })
+      if (!agent) return
+      // `useDeleteAgent` awaits query invalidation, which can unmount this dialog on
+      // the agent detail route before TanStack Query notifies `mutate`'s `onSuccess`.
+      void remove.mutateAsync(agent.id).then(
+        () => {
+          onClose()
+          onDeleted?.()
+        },
+        () => undefined,
+      )
     }}
     open={agent !== null}
     pending={remove.isPending || download.isPending}
