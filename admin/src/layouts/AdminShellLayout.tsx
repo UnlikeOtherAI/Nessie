@@ -1,4 +1,6 @@
-import { isAndroidNativePage, readNativeShellInfo } from '../lib/native-shell'
+import {
+  isAndroidNativePage, isReactNativeWebView, nativeTeamInterface, readNativeShellInfo, supportsNativeChat,
+} from '../lib/native-shell'
 import { canPresentNativeChatLocation } from './admin-shell/native-chat-location'
 import { NativePhoneChat, isNativePhoneChatRoute, NativePhoneDestination } from './admin-shell/NativePhoneChat'
 import { useBillingAccess } from '../facades/billing/access'
@@ -29,19 +31,12 @@ import { KnowledgeProviderDoorway, ShellKnowledgeProvider } from './admin-shell/
 import { lazyDoorway, preloadWhenIdle } from '../hooks/lazy-doorway';
 import { preloadConversationScreenCode } from '../navigation/screen-code';
 import { isDesktopApp } from '../lib/desktop';
-import { supportsNativeChat, isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
 import { useNativePadStack, useNativeSplitStack, useNativeStack, useNativeStackList } from '../navigation/native-stack';
 import { NativeListColumn } from './admin-shell/NativeListColumn';
 import { NativeTeamEntry } from './admin-shell/NativeTeamEntry';
 import {
-  useMobileLayout,
-  useNativeAndroidApp,
-  useNativeLargePhoneLandscapeApp,
-  useNativeTabletSidebarApp,
-  useNativeTabletToolbarApp,
-  useNativeIPadApp,
-  useNativePhoneApp,
-  useNavigationLayout,
+  useMobileLayout, useNativeAndroidApp, useNativeIPadApp, useNativeLargePhoneLandscapeApp,
+  useNativePhoneApp, useNativeTabletSidebarApp, useNativeTabletToolbarApp, useNavigationLayout,
 } from '../navigation/mobile-shell';
 import { AgentIdentityProvider } from '../providers/AgentIdentityProvider';
 import { PresenceProvider } from '../providers/PresenceProvider';
@@ -60,10 +55,7 @@ import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
 import { useAppViewport } from '../navigation/app-viewport';
 import { SeededRoute, useShellRoutes } from '../navigation/SeededRoute';
 import { SHELL_MAIN_ID, SkipToContentLink } from '../navigation/SkipToContentLink';
-import {
-  isPhoneTabRoot,
-  phoneTabRootHasContextualList,
-} from '../navigation/phone-navigation';
+import { isPhoneTabRoot, phoneTabRootHasContextualList } from '../navigation/phone-navigation';
 import { PhoneNavigationProvider } from './admin-shell/PhoneNavigationProvider';
 import { NativeCreationBridge } from './admin-shell/NativeCreationBridge';
 import { NativeSearchOverlay } from './admin-shell/NativeSearchOverlay';
@@ -263,8 +255,9 @@ const AuthenticatedAdminShellLayout = () => {
   const padStack = useNativePadStack() && !phoneLayout;
   const splitStack = useNativeSplitStack() && !phoneLayout;
   const [paintedAndroidRoute, setPaintedAndroidRoute] = useState<string | null>(null);
-  const nativeChatRoute = (phoneLayout || splitStack) && isNativePhoneChatRoute(shell.pathname + location.search);
-  const androidPage = phoneLayout && isAndroidNativePage(shell.pathname + location.search);
+  const androidPage = isAndroidNativePage(shell.pathname + location.search);
+  const nativeChatRoute = androidPage
+    || ((phoneLayout || splitStack) && isNativePhoneChatRoute(shell.pathname + location.search));
   const showNativeChat = !billingAccess.held && nativeChatRoute
     && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
   useLayoutEffect(() => {
@@ -411,8 +404,11 @@ const AuthenticatedAdminShellLayout = () => {
   // On `split` the pinned list column is the section's root, and the detail
   // column is its own navigation stack: a detail → nested push slides inside
   // this column with the detail retained beneath, exactly as on a phone.
-  const showWebDetail = !splitStack || keepWebStack
-    || (!showNativeChat && !(nativePadChannelsHome && shell.pathname === '/channels'));
+  // Android tablets use the wide web layout without an iOS split stack. Retire only
+  // the covered detail once its owner paints. The sidebar still supplies live actions.
+  const showWebDetail = androidPage && showNativeChat
+    ? paintedAndroidRoute !== location.key
+    : !splitStack || keepWebStack || (!showNativeChat && !(nativePadChannelsHome && shell.pathname === '/channels'));
   const mainContent = phoneLayout ? (
     <main
       className="min-w-0 flex-1 overflow-clip bg-[color:var(--main)]"
@@ -429,7 +425,7 @@ const AuthenticatedAdminShellLayout = () => {
     >
       {/* A split stack opened on a native page has no web screen beneath it yet. */}
       {showWebDetail ? (
-        <PhoneNavigationViewport frozen={splitStack && showNativeChat} layout="split"
+        <PhoneNavigationViewport frozen={splitStack && showNativeChat && !androidPage} layout="split"
           pathname={shell.pathname} seed={seedScreen}>
           {outlet}
         </PhoneNavigationViewport>

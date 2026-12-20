@@ -7,24 +7,113 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.util.Calendar
+import java.util.Date
 import works.nessie.ui.*
 
 @Composable
 internal fun AndroidDestination(session: PageSession) {
-    when (val path = session.uri.path?.trimEnd('/')) {
-        "/alerts" -> AlertsPage(session)
-        "/threads", "/channels/inbox/threads" -> ThreadsPage(session)
-        "/comms/tasks" -> TasksPage(session)
-        else -> when {
-            path?.startsWith("/comms/tasks/") == true -> TaskDetailPage(session)
-            path == "/unread-messages" || path?.startsWith("/channels/inbox/") == true -> UnreadPage(session)
-            else -> PageButton(session.copy("Open in web")) { session.emit("present-web") }
+    val wrongTeam = listOf("team", "teamId").any { key ->
+        session.uri.getQueryParameters(key).any { it.isNotEmpty() && it != session.route.team }
+    }
+    if (wrongTeam) {
+        NessieScreen(topBar = {
+            NessieTopBar(session.copy("Switch team"), leading = NessieBarLeading.Back { session.emit("back") })
+        }) { PageButton(session.copy("Switch team")) { session.emit("team-picker") } }
+        return
+    }
+    val palette = LocalPagePalette.current
+    val channelsWidth = palette["channelsWidth"]?.toFloatOrNull() ?: 0f
+    val menu = palette["returningMenu"].orEmpty()
+    val root = menu.isNotEmpty() && session.uri.path == "/$menu"
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val available = maxWidth.value
+        val beside = available >= 720f && (channelsWidth > 0f || menu.isNotEmpty())
+        if (root && !beside) {
+            ReturningMenu(session, menu)
+            return@BoxWithConstraints
+        }
+        Row(Modifier.fillMaxSize()) {
+            if (beside) {
+                val context = LocalContext.current
+                val preferences = remember { context.getSharedPreferences("channels-layout", 0) }
+                val min = kotlin.math.ceil(28000f / available).toInt().coerceIn(20, 40)
+                val initial = if (menu.isEmpty()) (100 * channelsWidth / available).toInt().coerceIn(min, 40) else 25
+                var fraction by remember { mutableIntStateOf(preferences.getInt("sidebar-percent", initial)) }
+                val percent = fraction.coerceIn(min, 40)
+                fun resize(value: Int) {
+                    fraction = value
+                    preferences.edit().putInt("sidebar-percent", value).apply()
+                }
+                Box(Modifier.fillMaxWidth(percent / 100f)) {
+                    if (menu.isEmpty()) ChannelsPage(session, percent, min, ::resize)
+                    else ReturningMenu(session, menu, percent, min, ::resize)
+                }
+            }
+            Box(Modifier.weight(1f)) {
+                if (root && menu == "comms") ClientWorkPage(session) else PageContent(session)
+            }
         }
     }
+}
+
+@Composable
+private fun PageContent(session: PageSession) {
+    val parts = session.uri.pathSegments
+    val root = parts.firstOrNull()
+    val area = parts.getOrNull(1)
+    val child = parts.getOrNull(2)
+    // AndroidAdmissions has already validated the complete address against the shared registry.
+    when {
+        root == "account-menu" -> AccountPage(session)
+        root == "alerts" -> AlertsPage(session)
+        root == "dev" -> DevPage(session)
+        root == "calendar" -> CalendarPage(session)
+        root == "mail" -> MailPage(session)
+        root == "threads" -> ThreadsPage(session)
+        root == "unread-messages" -> UnreadPage(session)
+        root == "channels" && area == null -> ChannelsPage(session)
+        root == "channels" && area == "new" -> CreationPage(session)
+        root == "channels" && area == "inbox" -> when (child) {
+            "threads" -> ThreadsPage(session)
+            "unread", "direct", "shared", "projects" -> UnreadPage(session)
+            else -> MailPage(session)
+        }
+        root == "channels" -> ConversationPage(session)
+        root == "compose" && area in listOf("project", "ticket", "channel") -> CreationPage(session)
+        root == "compose" && area in listOf("clients-contacts", "clients-list") -> ContactsPage(session)
+        root == "compose" && area == "clients-intro" -> ClientSettingsPage(session)
+        root == "compose" && area == "clients-channel" -> AccountsPage(session)
+        root == "comms" && area == "accounts" -> AccountsPage(session)
+        root == "comms" && (area == "contact-forms" || area == "newsletter" && child == "forms") -> FormsPage(session)
+        root == "comms" && area == "newsletter" -> NewsletterPage(session)
+        root == "comms" && area in listOf("outreach", "outbox") -> OutreachPage(session)
+        root == "comms" && area == "tasks" -> if (child == null) TasksPage(session) else TaskDetailPage(session)
+        root == "comms" && area == "dashboard" -> ClientWorkPage(session)
+        root == "comms" && area in listOf("inbox", "conversations") -> ClientInboxPage(session)
+        root == "comms" && area == "customers" && parts.size <= 3 -> ContactsPage(session)
+        root == "comms" && area in listOf("objects", "records", "customers", "locations", "businesses") -> RecordsPage(session)
+        root == "comms" && area in listOf("crm-settings", "profile-model", "fields", "sales-lifecycle",
+            "saved-replies", "email-tracking", "translation-settings") -> ClientSettingsPage(session)
+        else -> LaunchedEffect(session.route.owner) { session.emit("present-web") }
+    }
+}
+
+/** All NessieDateField users follow the selected language, including the spoken time controls. */
+@Composable
+internal fun LocalDateTimeRow(
+    copy: PageCopy, label: String, value: Date, update: (Date) -> Unit,
+    mode: NessieDateMode = NessieDateMode.Date, min: Date? = null, max: Date? = null,
+) {
+    val firstDay = remember(copy.locale) { Calendar.getInstance(copy.locale).firstDayOfWeek - Calendar.SUNDAY }
+    NessieDateField(label, value, update, mode = mode, min = min, max = max, locale = copy.locale,
+        weekStartsOn = firstDay, hourLabel = copy("hour"), minuteLabel = copy("minute"))
 }
 
 /** Shared by a list and its action buttons. Failed writes are never automatically replayed. */
@@ -38,13 +127,16 @@ internal class PageActions(private val scope: CoroutineScope) {
 
     fun refresh() { version++ }
     fun submit(id: String, failure: String, run: suspend () -> Unit) {
+        submitRecovering(id, { failure }, run)
+    }
+    fun submitRecovering(id: String, onFailure: (Exception) -> String, run: suspend () -> Unit) {
         if (busy != null) return
         busy = id
         error = null
         scope.launch {
             try { run() }
             catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { error = failure }
+            catch (error: Exception) { this@PageActions.error = onFailure(error) }
             finally { busy = null }
         }
     }
@@ -56,17 +148,38 @@ internal fun rememberActions(): PageActions {
     return remember(scope) { PageActions(scope) }
 }
 
-internal data class Read<T>(val value: T? = null, val loading: Boolean = true, val failed: Boolean = false)
+internal data class Read<T>(
+    val value: T? = null,
+    val loading: Boolean = true,
+    val failed: Boolean = false,
+    val accessLost: Boolean = false,
+)
+internal val Exception.accessLost: Boolean
+    get() = this is PageFailure && code in setOf("HTTP_401", "HTTP_403", "HTTP_404")
+
 internal val LocalGrantRevision = compositionLocalOf { 0 }
 
 @Composable
 internal fun <T> readPage(key: Any, version: Int, load: suspend () -> T): Read<T> {
+    return readPageWithPolicy(key, version, clearOnAccessLoss = false, load)
+}
+
+@Composable
+internal fun <T> readPageWithPolicy(
+    key: Any, version: Int, clearOnAccessLoss: Boolean, load: suspend () -> T,
+): Read<T> {
     var state by remember(key) { mutableStateOf(Read<T>()) }
     LaunchedEffect(key, version, LocalGrantRevision.current) {
-        state = state.copy(loading = true, failed = false)
+        state = state.copy(loading = true, failed = false, accessLost = false)
         state = try { Read(value = load(), loading = false) }
         catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { state.copy(loading = false, failed = true) }
+        catch (error: Exception) {
+            // A refused or removed resource can never be shown from a stale snapshot. A 401 also
+            // starts grant renewal. Sensitive readers clear immediately, editors keep their draft.
+            val withdraw = error.accessLost && (clearOnAccessLoss || (error as? PageFailure)?.code != "HTTP_401")
+            if (withdraw) Read(loading = false, failed = true, accessLost = true)
+            else state.copy(loading = false, failed = true)
+        }
     }
     return state
 }

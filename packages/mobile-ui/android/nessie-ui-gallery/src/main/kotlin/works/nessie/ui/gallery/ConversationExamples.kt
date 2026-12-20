@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import works.nessie.ui.NessieActions
+import works.nessie.ui.NessieAttachmentPreview
 import works.nessie.ui.NessieAvatar
 import works.nessie.ui.NessieAvatarShape
 import works.nessie.ui.NessieBarAction
@@ -42,6 +43,7 @@ import works.nessie.ui.NessieScreen
 import works.nessie.ui.NessieScreenSurface
 import works.nessie.ui.NessieScreenWidth
 import works.nessie.ui.NessieSection
+import works.nessie.ui.NessieSheetSize
 import works.nessie.ui.NessieSelectSheet
 import works.nessie.ui.NessieSheet
 import works.nessie.ui.NessieSheetAction
@@ -132,7 +134,11 @@ internal fun ConversationExample(onBack: () -> Unit) {
                         shape = if (message.isAgent) NessieAvatarShape.Tile else NessieAvatarShape.Circle,
                     )
                 },
-                text = message.text,
+                text = message.text.takeUnless { message.id == 3 },
+                // NessieRichText uses the message content slot so links stay in the paragraph.
+                content = {
+                    if (message.id == 3) RichTextSample()
+                },
                 tag = if (message.isAgent) "Agent" else null,
                 state = state,
                 reactions = message.reactions,
@@ -193,10 +199,12 @@ internal fun ConversationExample(onBack: () -> Unit) {
  * - `NessieSelectSheet`: picking from a long list.
  * - `NessieConfirm`: before something that cannot be taken back. The button names the act.
  * - `NessieActions`: a few ways to go on from one tap.
+ * - `NessieAttachmentPreview`: a local attachment shown in a large sheet.
  * - `toast` on `NessieScreen`: a passing confirmation, with one action to take it back.
  */
 @Composable
 internal fun OverlaysExample(onBack: () -> Unit) {
+    var showPreview by remember { mutableStateOf(false) }
     var showRename by remember { mutableStateOf(false) }
     var showOwner by remember { mutableStateOf(false) }
     var showActions by remember { mutableStateOf(false) }
@@ -212,6 +220,12 @@ internal fun OverlaysExample(onBack: () -> Unit) {
         onDismissToast = { toast = null },
     ) {
         NessieSection(title = "Sheets", footer = "A sheet is for a task that ends where it started.") {
+            NessieListRow(
+                "Proof.pdf",
+                leading = NessieRowLeading.Icon(NessieIconName.FileText),
+                accessory = NessieRowAccessory.Chevron,
+                onClick = { showPreview = true },
+            )
             NessieListRow(
                 "Rename",
                 leading = NessieRowLeading.Icon(NessieIconName.Pencil),
@@ -246,6 +260,11 @@ internal fun OverlaysExample(onBack: () -> Unit) {
                 onClick = { toast = NessieToast("Client archived", actionTitle = "Undo") },
             )
         }
+    }
+    NessieSheet("Proof.pdf", showPreview, { showPreview = false }, size = NessieSheetSize.Large, scrolls = false) {
+        var page by remember { mutableStateOf(1) }
+        NessieAttachmentPreview("Proof.pdf", proofImage(page), "Loading…", Modifier.weight(1f),
+            page = page, pageCount = 2, onPageChange = { page = it })
     }
     NessieSheet(
         "Rename client",

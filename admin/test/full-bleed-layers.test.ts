@@ -3,10 +3,31 @@ import test from 'node:test'
 
 import {
   holdNativeChromeSuspended,
+  holdNativeDetail,
+  nativeMenuSuspended,
   nativeChromeSuspended,
   nativeChromeOverlayOwner,
   subscribeNativeChromeSuspended,
 } from '../src/navigation/full-bleed-layers'
+
+test('only the section menu survives a tablet detail and a covering sheet still withdraws it', () => {
+  const before = nativeMenuSuspended()
+  const detail = holdNativeDetail()
+  try {
+    assert.equal(nativeChromeSuspended(), true)
+    assert.equal(nativeMenuSuspended(), before)
+    const sheet = holdNativeChromeSuspended()
+    try {
+      assert.equal(nativeMenuSuspended(), true)
+    } finally {
+      sheet()
+    }
+    assert.equal(nativeMenuSuspended(), before)
+    assert.equal(nativeChromeSuspended(), true)
+  } finally {
+    detail()
+  }
+})
 
 /**
  * The iPad shell draws its creation control over the list column the web

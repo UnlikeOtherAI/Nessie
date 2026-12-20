@@ -54,6 +54,9 @@ export const DevMachinesPage = () => {
     <div className={`flex h-full min-h-0 flex-col ${noComputers ? SETUP_DOORWAY_PAGE_CLASS : ''}`}>
       <ScreenHeader
         actions={[{
+          id: 'builderella', icon: 'code', label: t('builderella.title'),
+          onSelect: () => { void openRoute('/dev/builderella') }, priority: 3,
+        }, {
           id: 'model-preferences',
           icon: 'sliders',
           label: t('modelPreferences.title'),

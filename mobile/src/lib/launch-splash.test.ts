@@ -34,5 +34,8 @@ test('Nessie uses a single centred app-icon splash screen without secondary laun
 
   const appSource = readFileSync(`${mobileRoot}/App.tsx`, 'utf8')
   assert.match(appSource, /webViewMounted/, 'WebView must lazy-mount after the cached native menu paints')
-  assert.match(appSource, /onSplashHidden=\{wakeWebView\}/, 'WebView must wake once the splash fade completes')
+  assert.match(appSource, /onSplashHidden=\{directStart \? start\.begin : wakeWebView\}/,
+    'after the fade a returning Android launch must try native restoration before loading a document')
+  assert.match(appSource, /webViewMounted && !start\.rotating/,
+    'the document must not race a native session refresh')
 })

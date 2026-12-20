@@ -3,40 +3,61 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { resolve, sep, extname, delimiter } from 'node:path'
-import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
-import { createAppearanceFixture } from '../../../admin/e2e/appearance/fixtures.mjs'
-import { createProjectIconsFixture } from '../../../admin/e2e/appearance/project-icons-fixture.mjs'
-import { createProjectShortcutFixtures, ids } from '../../../admin/e2e/navigation/project-shortcut-fixtures.mjs'
 import { createNativeClientsFixture } from '../clients-native/fixture.mjs'
 
 // Dev's fixture shares the web suite's TypeScript mock data, so start the server with `tsx` for it.
 const dev = process.env.DEV_NATIVE_FIXTURE === '1'
 const clients = !dev && process.env.CLIENTS_NATIVE_FIXTURE === '1'
+const androidChannels = clients && process.env.ANDROID_CHANNELS_FIXTURE === '1'
 const projectIcons = process.env.PROJECT_ICONS_NATIVE_FIXTURE === '1'
 const appearance = process.env.APPEARANCE_NATIVE_FIXTURE === '1' || projectIcons
 const projectShortcuts = !clients && process.env.TABLET_NATIVE_PROJECT_SHORTCUTS === '1'
+// Load only the active fixture. Room and client runs do not require the
+// desktop navigation fixtures or their generated workspace dependencies.
+const { createProjectShortcutFixtures, ids } = projectShortcuts
+  ? await import('../../../admin/e2e/navigation/project-shortcut-fixtures.mjs') : {}
 const fixtures = dev ? (await import('../dev-native/fixture.mjs')).createNativeDevFixture()
-  : clients ? createNativeClientsFixture() : projectIcons ? await createProjectIconsFixture()
+  : clients ? createNativeClientsFixture() : projectIcons ? await (await import('../../../admin/e2e/appearance/project-icons-fixture.mjs')).createProjectIconsFixture()
   : projectShortcuts ? createProjectShortcutFixtures({ pinned: [ids.project],
   identity: process.env.TABLET_NATIVE_PROJECT_IDENTITY === 'emoji' ? 'emoji' : 'image' })
-  : appearance ? await createAppearanceFixture() : createTabletNavigationFixtures()
+  : appearance ? await (await import('../../../admin/e2e/appearance/fixtures.mjs')).createAppearanceFixture()
+  : (await import('../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs')).createTabletNavigationFixtures()
 if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
+const resume = androidChannels && process.env.ANDROID_RESUME_FIXTURE
+const launchEvents = []
+function recordLaunch(event) {
+  launchEvents.push({ event, at: Date.now() })
+  if (launchEvents.length > 40) launchEvents.shift()
+}
+let rotation = 0
+let documents = 0
 const recentRequests = []
 const clientStates = []
+const chatEvents = []
+// The WebView may also read the room during admission. Only observe native
+// transport requests so a hosted read cannot count as a Compose receipt.
+const transcriptEvents = []
+const transcriptDelay = Math.max(0, Math.min(8_000, Number(process.env.ANDROID_TRANSCRIPT_DELAY_MS) || 0))
 const clientErrors = []
 const vite = process.env.TABLET_NATIVE_VITE_URL || 'http://127.0.0.1:6515'
 const staticRoot = process.env.TABLET_NATIVE_ADMIN_DIST ? resolve(process.env.TABLET_NATIVE_ADMIN_DIST) : null
 const archiveRoots = (process.env.TABLET_NATIVE_ARCHIVE_DIRS || '').split(delimiter).filter(Boolean).map(path => resolve(path))
 const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
 const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-mail-e2e-token");'
-  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(dev ? '/dev' : clients ? '/comms' : projectShortcuts
+  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(dev ? '/dev' : androidChannels ? '/channels' : clients ? '/comms' : projectShortcuts
     ? `/projects/${ids.project}/settings` : appearance ? '/settings/appearance?tab=sections' : '/admin/agents')});`
   + 'const report=console.error.bind(console);console.error=(...args)=>{report(...args);'
   + 'fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:args.map(a=>a?.stack||String(a)).join(" ").slice(0,4000)})})};'
   + 'window.addEventListener("unhandledrejection",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({rejection:String(e.reason)})}));'
   + 'window.addEventListener("error",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:e.message})}));'
   + 'const post=window.ReactNativeWebView.postMessage.bind(window.ReactNativeWebView);'
+  + (androidChannels ? 'for(const kind of ["menu-command","menu-presented"])window.addEventListener("nessie:"+kind,'
+    + 'e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({chat:{kind,revision:e.detail?.revision}})}));' : '')
   + 'window.ReactNativeWebView.postMessage=(raw)=>{post(raw);try{const m=JSON.parse(raw);'
+  + (androidChannels ? 'if(m.type==="nessie:menu-column")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({'
+    + 'chat:{kind:"column",key:m.routeKey,revision:m.revision,bounds:m.bounds,rows:m.model?.entries?.length,retire:!!m.retire}})});'
+    + 'if(m.type==="nessie:chat-preview")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({'
+    + 'chat:{kind:m.destination?.kind,key:m.destination?.key??m.routeKey,path:m.destination?.address??m.path,grant:!!m.token,retire:!!m.retire,denied:!!m.denied}})});' : '')
   + (clients ? 'if(m.type==="nessie:chat-preview"&&m.token&&m.path)fetch("/__clients-grant",{method:"POST",'
     + 'body:JSON.stringify({path:m.path,owner:m.owner,routeKey:m.routeKey,generation:m.generation,userId:m.userId,'
     + 'teamId:m.teamId,organizationId:m.organizationId,apiOrigin:m.apiOrigin,'
@@ -73,16 +94,39 @@ const server = createServer(async (incoming, response) => {
         const chunks = []
         for await (const chunk of incoming) chunks.push(chunk)
         const value = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+        if (androidChannels && value.chat) {
+          chatEvents.push(value.chat)
+          if (chatEvents.length > 40) chatEvents.shift()
+        }
         clientStates.push(value)
         if (value.error || value.rejection) clientErrors.push(value)
         if (clientStates.length > 20) clientStates.shift()
       }
       response.setHeader('content-type', 'application/json')
-      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors }))
+      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors, ...(androidChannels ? { chatEvents, transcriptEvents, launchEvents, rotation, documents } : {}) }))
       return
     }
-    recentRequests.push(url.pathname)
+    if (!androidChannels || url.pathname.startsWith('/api/') || incoming.headers['sec-fetch-dest'] === 'document') {
+      recentRequests.push(url.pathname)
+    }
     if (recentRequests.length > 30) recentRequests.shift()
+    if (resume && incoming.method === 'POST' && url.pathname === '/api/auth/refresh'
+      && incoming.headers['x-nessie-session-client'] === 'native-android') {
+      recordLaunch('refresh')
+      const valid = incoming.headers.cookie === 'nessie_refresh=fixture' + rotation
+      if (!valid || resume === 'denied') { response.writeHead(401).end(); return }
+      const request = { url: () => url.origin + '/api/auth/me', method: () => 'GET',
+        postData: () => null, postDataJSON: () => null,
+        headers: () => ({ authorization: 'Bearer connected-mail-e2e-token' }) }
+      await fixtures.respond({ fulfill: ({ json }) => {
+        const me = json.data
+        if (resume === 'changed') me.context.teamId = 'another-team'
+        response.writeHead(200, { 'content-type': 'application/json',
+          'set-cookie': 'nessie_refresh=fixture' + (++rotation) + '; Path=/api/auth; HttpOnly; Max-Age=3600' })
+        response.end(JSON.stringify({ data: { me, token: 'connected-mail-e2e-token' } }))
+      } }, request)
+      return
+    }
     if (url.pathname.startsWith('/api/')) {
       if (process.env.TABLET_NATIVE_PERSON_AVATAR === '1' && /^\/api\/v1\/identity\/users\/[^/]+\/avatar$/.test(url.pathname)) {
         response.writeHead(200, { 'content-type': 'image/svg+xml' })
@@ -90,6 +134,21 @@ const server = createServer(async (incoming, response) => {
           + '<rect width="64" height="64" fill="#15803d"/><circle cx="32" cy="24" r="12" fill="#fff"/>'
           + '<path d="M12 64v-6a20 20 0 0140 0v6" fill="#fff"/></svg>')
         return
+      }
+      const native = androidChannels && !incoming.headers['sec-fetch-mode'] && !incoming.headers.referer
+      if (native && url.pathname === '/api/v1/messaging/channels') recordLaunch('directory')
+      if (native && /^\/api\/v1\/messaging\/threads\/[^/]+\/(?:messages|read)$/.test(url.pathname)) {
+        const record = event => {
+          transcriptEvents.push({ event, at: Date.now() })
+          if (transcriptEvents.length > 40) transcriptEvents.shift()
+        }
+        if (url.pathname.endsWith('/read') && incoming.method === 'POST') record('receipt')
+        if (url.pathname.endsWith('/messages') && incoming.method === 'GET') {
+          record('requested')
+          if (transcriptDelay) await new Promise(resolve => setTimeout(resolve, transcriptDelay))
+          if (response.destroyed) return
+          record('answered')
+        }
       }
       const chunks = []
       for await (const chunk of incoming) chunks.push(chunk)
@@ -105,6 +164,20 @@ const server = createServer(async (incoming, response) => {
       await fixtures.respond(route, request)
       if (!response.writableEnded) route.fulfill({ json: { data: [] } })
       return
+    }
+    // When timing a deliberately slow document, do not let a previous service
+    // worker answer the navigation before the HTTP boundary sees it.
+    if (androidChannels && process.env.ANDROID_DOCUMENT_DELAY_MS && url.pathname === '/sw.js') {
+      response.writeHead(404).end()
+      return
+    }
+    if (androidChannels && incoming.headers['sec-fetch-dest'] === 'document') {
+      recordLaunch('document')
+      documents++
+      if (resume) response.setHeader('set-cookie',
+        'nessie_refresh=fixture' + rotation + '; Path=/api/auth; HttpOnly; Max-Age=3600')
+      const delay = Math.min(20_000, Number(process.env.ANDROID_DOCUMENT_DELAY_MS || 0))
+      if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay))
     }
     if (staticRoot) {
       let target = resolve(staticRoot, '.' + decodeURIComponent(url.pathname))

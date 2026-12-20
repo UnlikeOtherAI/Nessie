@@ -1,0 +1,228 @@
+/* --------------------------------------------------------------- dialogs */
+
+dialog.dialog {
+  width: min(480px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+}
+
+dialog.dialog h2 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.dialog-body {
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+
+dialog::backdrop {
+  background: var(--scrim);
+}
+
+dialog.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(520px, 100vw);
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+}
+
+dialog.drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.drawer-head h2 {
+  font-size: 16px;
+}
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* -------------------------------------------------------------- activity */
+
+.activity {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.activity li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.activity li:last-child {
+  border-bottom: 0;
+}
+
+.activity time {
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding-top: 1px;
+}
+
+.activity-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.activity-what {
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------- log */
+
+.log {
+  display: flex;
+  flex-direction: column;
+}
+
+.log-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  padding: 0 16px 12px;
+}
+
+.log-controls .field {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.log-controls .field-check {
+  display: flex;
+}
+
+.log-box {
+  max-height: 62vh;
+  min-height: 240px;
+  overflow: auto;
+  padding: 10px 0;
+  background: var(--log-bg);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.log-line {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.log-line pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.log-meta {
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: none;
+}
+
+.log-stderr pre {
+  color: var(--bad);
+}
+
+.log-system pre {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.log-marker {
+  margin: 6px 16px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 12.5px;
+}
+
+.log-truncated {
+  color: var(--warn);
+}
+
+.log-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+}
+
+.log-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* ---------------------------------------------------------------- live */
+
+.live-label {
+  font-size: 13px;
+}
+
+/* --------------------------------------------------------------- sign in */
+
+.signin {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.signin-card {
+  width: min(420px, 100%);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.signin-card .brand {
+  padding: 0;
+}

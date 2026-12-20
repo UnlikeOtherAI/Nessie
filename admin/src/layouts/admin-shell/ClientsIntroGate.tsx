@@ -8,6 +8,7 @@ import { useCommsTeams } from '../../facades/comms/teams'
 import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { isNativeClientsRoute } from '../../navigation/native-clients-routes'
+import { isAndroidNativePage } from '../../lib/native-shell'
 import { NativePhoneChat } from './NativePhoneChat'
 
 const ClientsIntroDialog = lazyDoorway(() => import('../../components/features/comms/setup/ClientsIntroDialog')
@@ -25,7 +26,7 @@ const ClientsIntroDialog = lazyDoorway(() => import('../../components/features/c
  * reads first land, so a channel added later does not close it mid-sentence.
  */
 export const ClientsIntroGate = () => {
-  const native = isNativeClientsRoute('/compose/clients-intro')
+  const native = isNativeClientsRoute('/compose/clients-intro') || isAndroidNativePage('/compose/clients-intro')
   const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const endpointsQuery = useCommsEndpoints()

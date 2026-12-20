@@ -92,6 +92,9 @@ const pages = (input: DevMenuInput): SidebarMenuItem[] => [
     selection: input.currentPath === '/dev/machines' || input.currentPath.startsWith('/dev/computers/')
       || input.currentPath.startsWith('/dev/builds/')
       ? 'current' : undefined },
+  { id: 'dev-builderella', kind: 'row', label: input.t('builderella.title'), leading: { icon: 'code' },
+    testId: 'dev-builderella', to: '/dev/builderella',
+    selection: input.currentPath === '/dev/builderella' ? 'current' : undefined },
   { id: 'dev-failing-ci', kind: 'row', label: input.t('dashboard.ci'), leading: { icon: 'list' },
     testId: 'dev-failing-ci', to: '/dev/failing-ci',
     selection: input.currentPath === '/dev/failing-ci' ? 'current' : undefined },

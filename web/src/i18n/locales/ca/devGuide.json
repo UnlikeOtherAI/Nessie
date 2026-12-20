@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "Al teu Nessie Computer privat que executa el controlador, inicia la sessió amb bella login i permet Builderella a les aplicacions locals. A Dev › Builderella tria un grup i inicia la sessió amb el teu testimoni de Builderella. Canviar de grup tanca la sessió.",
     "title": "Dev › Machines › Builds",
     "text": "Amb accés a Builderella de l’equip, compareu la CPU i la memòria reservades amb l’ús real. Obriu una compilació per revisar els passos i l’espera. La durada no prova cap bloqueig. Demaneu a l’assistent que ho investigui. Aturar-la requereix permís i confirmació separada. Els recursos s’alliberen després de la neteja. Una compilació compartida pot continuar sense vosaltres. Si falten lectures, demana a un administrador que comprovi la connexió de l’equip i el teu accés al projecte i a l’ordinador. Al xat del projecte, pregunta al director tècnic per les compilacions del projecte. Només tu veus les dades privades de la resposta. Els activadors privats fan servir els permisos del propietari. Els de l’equip fan servir els permisos de l’agent i exclouen els ordinadors privats. Treballar en un tiquet no dona accés a les compilacions.",
     "revision": "Obriu un tiquet a Dev › Work per veure les compilacions vinculades. Els detalls mostren la revisió del codi font i el resultat de la comprovació independent quan està disponible. Si pugeu una revisió nova, el resultat anterior continua vinculat a la revisió comprovada."
@@ -160,7 +161,7 @@
       "Una màquina: a <strong>Availability</strong>, defineix què és la màquina, les hores per a sessions de programació i compilacions, <strong>Sessions at once</strong> i <strong>Lend to the team</strong>, o prem <strong>Pause all work</strong> o <strong>Resume work</strong>. Cada canvi es desa quan el fas. Les hores usen el fus horari que es mostra sota els dies."
     ],
     "pages": "Les pestanyes <strong>Monitor</strong> i <strong>Sessions</strong> d’una màquina, <strong>Live load</strong> a <strong>Machines</strong>, <strong>Failing CI</strong> i una sessió que Nessie Computer executa ell mateix s’obren dins l’aplicació com les mateixes pàgines que mostra el navegador. Enrere et porta on eres. Un telèfon en horitzontal mostra tot Dev com a pàgines. Els tiquets, les màquines i qui els pot canviar són els mateixos que al navegador.",
-    "android": "A Android, l’aplicació mostra Dev com les mateixes pàgines que el navegador."
+    "android": "A Android, obriu Més i trieu Dev per consultar els tiquets, llegir els registres de les sessions o canviar la disponibilitat d’una màquina."
   },
   "words": {
     "title": "Què volen dir les paraules",

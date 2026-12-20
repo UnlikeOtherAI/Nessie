@@ -1,0 +1,23 @@
+{
+  "en-GB": {
+    "forms.preview.local": "Try the fields here. This preview won’t submit your answers."
+  },
+  "en-US": {
+    "forms.preview.local": "Try the fields here. This preview won’t submit your answers."
+  },
+  "cs": {
+    "forms.preview.local": "Vyzkoušejte si pole formuláře. V náhledu se odpovědi neodesílají."
+  },
+  "de": {
+    "forms.preview.local": "Probieren Sie die Felder aus. In der Vorschau werden Ihre Antworten nicht gesendet."
+  },
+  "es": {
+    "forms.preview.local": "Prueba los campos. La vista previa no enviará tus respuestas."
+  },
+  "fr": {
+    "forms.preview.local": "Essayez les champs. Vos réponses ne seront pas envoyées depuis cet aperçu."
+  },
+  "it": {
+    "forms.preview.local": "Prova a compilare i campi. In questa anteprima le risposte non vengono inviate."
+  }
+}

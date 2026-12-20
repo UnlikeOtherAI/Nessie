@@ -8,8 +8,19 @@ struct ListsPage: View {
   @State private var plan = "team"
   @State private var days: Set<String> = ["mon", "wed"]
   @State private var expanded = true
+  @State private var event = ""
 
   var body: some View {
+    Specimen("NessieCalendarGrid", "Shared hours, selectable overlapping events and availability.") {
+      NessieCalendarGrid(ticks: calendarTicks, lanes: calendarLanes { event = $0 })
+      if !event.isEmpty { Text(event).nessieText(.captionStrong) }
+    }
+    Specimen("NessieTrendChart", "A shared numeric scale with readable values.") {
+      NessieTrendChart("Closed tickets", series: trendSeries, points: trendPoints)
+      ForEach(trendValues.indices, id: \.self) { index in
+        NessieValueRow(trendValues[index].0, value: trendValues[index].1.formatted())
+      }
+    }
     Specimen("NessieSection · grouped", "Rows on a card. For settings, forms and details.", bleeds: true) {
       NessieSection("Account", footer: "A footer explains what the group does, in a sentence.") {
         NessieListRow("Profile", leading: .icon(.person), accessory: .chevron) {}

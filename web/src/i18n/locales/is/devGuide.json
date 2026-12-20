@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "Skráðu þig inn með bella login á þínum eigin Nessie Computer sem keyrir stýringuna og leyfðu Builderella í staðbundnum forritum. Veldu hóp í Dev › Builderella og skráðu þig inn með þínum eigin Builderella-lykli. Þú skráist út þegar þú skiptir um hóp.",
     "title": "Dev › Machines › Builds",
     "text": "Með aðgangi að Builderella teymisins geturðu borið frátekinn örgjörva og minni saman við raunnotkun. Opnaðu smíði til að sjá skref og biðtíma. Langur tími sannar ekki að vinnan sitji föst. Biddu aðstoðarmanninn að kanna málið. Stöðvun þarf heimild og sérstaka staðfestingu. Tilföng losna eftir tiltekt. Sameiginleg smíði getur haldið áfram án þín. Ef mælingar vantar skaltu biðja stjórnanda að athuga tengingu teymisins og aðgang þinn að verkefninu og tölvunni. Spurðu tæknistjórann um smíðar verkefnisins í verkefnaspjallinu. Aðeins þú sérð einkaupplýsingar í svarinu. Einkakveikjur nota heimildir eigandans. Kveikjur teymisins nota heimildir fulltrúans og sleppa einkatölvum. Vinna við verkbeiðni veitir ekki aðgang að smíðum.",
     "revision": "Opnaðu verkbeiðni í Dev › Work til að sjá tengdar smíðar. Í smíðarupplýsingum sést útgáfa frumkóðans og niðurstaða óháðrar athugunar þegar hún liggur fyrir. Þegar ný útgáfa er send inn helst eldri niðurstaðan tengd útgáfunni sem var prófuð."
@@ -160,7 +161,7 @@
       "Vél: undir <strong>Availability</strong> stillirðu hvað vélin er, tímana fyrir forritunarlotur og smíðar, <strong>Sessions at once</strong> og <strong>Lend to the team</strong>, eða ýtir á <strong>Pause all work</strong> eða <strong>Resume work</strong>. Hver valkostur vistast um leið og þú velur hann. Tímar fylgja tímabeltinu sem sýnt er undir dögunum."
     ],
     "pages": "<strong>Monitor</strong> og <strong>Sessions</strong> flipar véla, <strong>Live load</strong> á <strong>Machines</strong>, <strong>Failing CI</strong> og lota sem Nessie Computer keyrir sjálft opnast inni í forritinu sem sömu síður og vafrinn sýnir. Til baka fer með þig þangað sem þú varst. Sími sem er haldið á hlið sýnir allt Dev sem síður. Verkmiðarnir, vélarnar og hverjir mega breyta þeim eru þau sömu og í vafranum.",
-    "android": "Í Android sýnir forritið Dev sem sömu síður og vafrinn."
+    "android": "Á Android skaltu opna Meira og velja Dev til að skoða verkbeiðnir, lesa lotuskrár eða breyta því hvenær tölva er tiltæk."
   },
   "words": {
     "title": "Hvað orðin þýða",

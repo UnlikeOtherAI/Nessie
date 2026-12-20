@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Return to a channel and follow up with clients on Android",
+  "changes": [
+    "When you reopen Nessie, choose a recent channel while the app checks your access. Open a conversation to reply, find a file or start a call.",
+    "Open Clients to read messages, update a contact, prepare a newsletter or check the Outbox. If a reply loses its confirmation, reopen the conversation and check delivery before trying again.",
+    "Open Mail to reply or forward an attachment. You can undo a queued send. Calendar shows meetings and available times by day or week.",
+    "Choose Dev under More to check a ticket, read a session log or change when a computer is available."
+  ]
+}

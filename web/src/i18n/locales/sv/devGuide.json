@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "Logga in med bella login på din privata Nessie Computer som kör styrenheten och tillåt Builderella i lokala appar. Välj en maskingrupp under Dev › Builderella och logga in med din egen Builderella-token. Du loggas ut när du byter grupp.",
     "title": "Dev › Machines › Builds",
     "text": "Med tillgång till teamets Builderella kan du jämföra reserverad CPU och minne med faktisk användning. Öppna ett bygge och kontrollera steg och väntetid. Lång tid bevisar inte att det fastnat. Be assistenten undersöka saken. Stopp kräver behörighet och separat bekräftelse. Resurser frigörs efter städning. Ett delat bygge kan fortsätta utan dig. Om mätvärden saknas kan du be en administratör kontrollera teamets anslutning och din åtkomst till projektet och datorn. Fråga teknikchefen om projektets byggen i projektchatten. Bara du ser de privata uppgifterna i svaret. Privata utlösare använder ägarens behörigheter. Teamets utlösare använder agentens behörigheter och utesluter privata datorer. Arbete med ett ärende ger inte åtkomst till byggen.",
     "revision": "Öppna ett ärende i Dev › Work för att se länkade byggen. Byggdetaljerna visar källkodsrevisionen och resultatet från en oberoende kontroll när det finns. Efter en ny push ligger det tidigare resultatet kvar på revisionen som testades."
@@ -160,7 +161,7 @@
       "En maskin: under <strong>Tillgänglighet</strong> anger du vad maskinen är, timmarna för kodsessioner och byggen, <strong>Sessioner samtidigt</strong> och <strong>Låna ut till teamet</strong>, eller trycker på <strong>Pausa allt arbete</strong> eller <strong>Återuppta arbetet</strong>. Varje val sparas när du gör det. Timmarna använder den tidszon som visas under dagarna."
     ],
     "pages": "Maskinens flikar <strong>Övervakning</strong> och <strong>Sessioner</strong>, <strong>Belastning i realtid</strong> under <strong>Maskiner</strong>, <strong>Misslyckad CI</strong> och en session som Nessie Computer kör själv öppnas i appen som samma sidor som webbläsaren visar. Tillbaka tar dig dit du var. En telefon som hålls på tvären visar hela Dev som sidor. Ärendena, maskinerna och vem som får ändra dem är desamma som i webbläsaren.",
-    "android": "På Android visar appen Dev som samma sidor som webbläsaren."
+    "android": "På Android öppnar du Mer och väljer Dev för att granska ärenden, läsa sessionsloggar eller ändra när en dator är tillgänglig."
   },
   "words": {
     "title": "Vad orden betyder",

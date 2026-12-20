@@ -15,6 +15,7 @@ const zodRoot = dirname(requireSchema.resolve('zod/package.json'))
 export default {
   input: resolve(here, 'clients-renderer.mjs'),
   output: { file: resolve(here, '../ios/ClientsRenderer.generated.js'), format: 'iife', name: 'ClientsRenderer',
+    footer: 'if (typeof module !== "undefined" && module.exports) module.exports = ClientsRenderer;',
     banner: '// Generated from the newsletter and contact form contract. See renderers/rollup.config.mjs.\n'
       + '/*! Zod\n' + readFileSync(resolve(zodRoot, 'LICENSE'), 'utf8').replaceAll('\r\n', '\n').trim() + '\n*/' },
   treeshake: { moduleSideEffects: false, propertyReadSideEffects: false },

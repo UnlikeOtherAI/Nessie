@@ -1,0 +1,23 @@
+{
+  "en-GB": {
+    "inbox.filters": "Filters"
+  },
+  "en-US": {
+    "inbox.filters": "Filters"
+  },
+  "cs": {
+    "inbox.filters": "Filtry"
+  },
+  "de": {
+    "inbox.filters": "Filter"
+  },
+  "es": {
+    "inbox.filters": "Filtros"
+  },
+  "fr": {
+    "inbox.filters": "Filtres"
+  },
+  "it": {
+    "inbox.filters": "Filtri"
+  }
+}

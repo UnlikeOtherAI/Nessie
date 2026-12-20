@@ -89,6 +89,8 @@ private fun JSONObject.preview(t: PageCopy) = when {
 internal fun ThreadsPage(session: PageSession) {
     val t = session.copy
     val actions = rememberActions()
+    var research by remember(session.route.owner) { mutableStateOf(session.uri.getQueryParameter("research") != null) }
+    if (research) ConversationResearch(session, null, "", { research = false }, actions)
     var unread by remember { mutableStateOf(false) }
     val (read, state) = pagedFeed(unread, actions) { cursor ->
         val url = Uri.parse("$inbox/threads").buildUpon()
@@ -144,14 +146,27 @@ internal fun ThreadsPage(session: PageSession) {
 
 private data class Queue(val name: String, val rows: List<JSONObject>, val mark: JSONObject)
 
+internal fun nextUnreadQueue(data: JSONObject, projectId: String?, filter: String): String? {
+    if (projectId != null) {
+        val next = data.rows("projects").firstOrNull {
+            it.text("projectId") != projectId && it.text("projectId").isNotEmpty() && it.optInt("unreadCount") > 0
+        }
+        if (next != null) return "/channels/inbox/projects/" + segment(next.text("projectId"))
+    }
+    if (filter != "direct" && data.optInt("directUnreadTotal") > 0) return "/channels/inbox/direct"
+    if (filter != "shared" && data.optInt("sharedUnreadTotal") > 0) return "/channels/inbox/shared"
+    return null
+}
+
 @Composable
 internal fun UnreadPage(session: PageSession) {
     val t = session.copy
     val actions = rememberActions()
     val projectId = session.uri.pathSegments.takeIf { it.getOrNull(2) == "projects" }?.getOrNull(3)
+    val channelId = session.uri.getQueryParameter("channelId")?.takeIf { it.isNotBlank() }
     var filter by remember {
-        mutableStateOf(when (session.uri.lastPathSegment) {
-            "direct", "shared" -> session.uri.lastPathSegment
+        mutableStateOf(when (val section = session.uri.lastPathSegment.orEmpty()) {
+            "direct", "shared" -> section
             else -> if (projectId != null) "projects" else session.uri.getQueryParameter("section") ?: "all"
         })
     }
@@ -167,7 +182,13 @@ internal fun UnreadPage(session: PageSession) {
             JSONObject().put("scope", "direct")))
         if (filter == "all" || filter == "shared") add(Queue(t("Shared channels"), data.rows("shared"),
             JSONObject().put("scope", "shared")))
-    }.filter { it.rows.isNotEmpty() }
+    }.mapNotNull { group ->
+        val visible = group.rows.filter {
+            it.optInt("unreadCount") > 0 && it.text("channelId").isNotEmpty() &&
+                (channelId == null || it.text("channelId") == channelId)
+        }
+        if (visible.isEmpty()) null else group.copy(rows = visible)
+    }
     fun mark(body: JSONObject) {
         actions.submit(body.toString(), t("Try again")) {
             session.post("$inbox/mark-read", body)
@@ -175,16 +196,22 @@ internal fun UnreadPage(session: PageSession) {
         }
     }
     PageList(session, t("Unread messages"), actions, read, t("Unread messages could not load"), controls = {
-        if (projectId == null) NessieChipStrip {
+        if (projectId == null && channelId == null) NessieChipStrip {
             listOf("all" to "All", "projects" to "Projects", "direct" to "Direct", "shared" to "Shared")
                 .forEach { (key, label) -> NessieChip(t(label), isSelected = filter == key, onClick = { filter = key }) }
         }
     }) {
-        if (read.value != null && groups.isEmpty()) item { NessieEmptyState(t("No unread messages")) }
+        if (read.value != null && groups.isEmpty()) item {
+            NessieEmptyState(t("No unread messages")) {
+                nextUnreadQueue(read.value, projectId, filter)?.let { next ->
+                    PageButton(t("Next unread")) { session.open(next) }
+                }
+            }
+        }
         groups.forEach { group ->
             item {
                 PageNote(group.name)
-                PageButton(t("Mark all read"), actions.busy == null) { mark(group.mark) }
+                if (channelId == null) PageButton(t("Mark all read"), actions.busy == null) { mark(group.mark) }
             }
             items(group.rows) { channel ->
                 val id = channel.text("channelId")

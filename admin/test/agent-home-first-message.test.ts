@@ -28,18 +28,27 @@ test('the agent home has a message box in place of a New conversation button', (
   const surface = readSource('../src/components/features/channels/workspace/ChannelConversationSurface.tsx')
   assert.match(surface, /inline=\{homeShown && !phoneLayout\}/)
   assert.match(surface, /composer=\{phoneLayout \? null : surfaceComposer\}/)
-  assert.match(surface, /\(sessionHome \? phoneLayout : roomControls\.canPost/)
+  assert.match(surface, /\(sessionHome \? phoneLayout : canPostHere\)/)
 
   const box = readSource('../src/components/features/channels/workspace/ConversationSurfaceComposer.tsx')
   assert.match(box, /<ChannelComposer\s/)
   // In the middle of a page it stands open, so focus moves nothing under it.
   assert.match(box, /alwaysOpen=\{inline\}/)
   // What needs a conversation to exist first is not offered before one does.
-  assert.match(box, /const conversationTools = !packageEditor && !home && !plain\n/)
+  const conversationToolsPattern = new RegExp(
+    "const conversationTools = !packageEditor && !home && !plain && me\\.context\\.standing !== 'guest'\\n",
+  )
+  assert.match(box, conversationToolsPattern)
   for (const tool of ['researchButton', 'onOpenExecutorRun', 'kelpieControl']) {
     assert.match(box, new RegExp(`${tool}=\\{conversationTools \\? `), `${tool} needs a conversation`)
   }
-  assert.match(box, /executorLeaseIndicator=\{home \|\| plain \? undefined : executorLauncher\.leaseIndicator\}/)
+  assert.match(
+    box,
+    new RegExp(
+      'executorLeaseIndicator=\\{home \\|\\| plain \\|\\| !conversationTools '
+      + '\\? undefined : executorLauncher\\.leaseIndicator\\}',
+    ),
+  )
   // A touch screen is not focused: that would raise the keyboard over the page.
   assert.match(box, /if \(!homeChannelId \|\| coarsePointer\) return/)
 })

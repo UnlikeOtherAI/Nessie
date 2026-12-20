@@ -1,0 +1,109 @@
+// Opt-in journeys for the bundled Android app against the loopback service.
+import { readFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+
+function proofPdf() {
+  const page = id => '<< /Type /Page /Parent 1 0 R /MediaBox [0 0 420 500] /Resources ' +
+    '<< /Font << /F 4 0 R >> >> /Contents ' + id + ' 0 R >>'
+  const content = label => {
+    const stream = 'BT /F 20 Tf 40 400 Td (' + label + ') Tj ET\n'
+    return '<< /Length ' + stream.length + ' >>\nstream\n' + stream + 'endstream'
+  }
+  const records = ['<< /Type /Pages /Kids [2 0 R 3 0 R] /Count 2 >>', page(5), page(6),
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    content('Front cover - November'), content('Back cover - Studio'), '<< /Type /Catalog /Pages 1 0 R >>']
+  let pdf = '%PDF-1.4\n'
+  let xref = 'xref\n0 8\n0000000000 65535 f \n'
+  for (const [index, object] of records.entries()) {
+    xref += String(pdf.length).padStart(10, '0') + ' 00000 n \n'
+    pdf += String(index + 1) + ' 0 obj\n' + object + '\nendobj\n'
+  }
+  return Buffer.from(pdf + xref + 'trailer\n<< /Size 8 /Root 7 0 R >>\nstartxref\n' + pdf.length + '\n%%EOF\n')
+}
+
+function proofFiles() {
+  return [
+    ['proof.pdf', 'application/pdf', proofPdf()],
+    ['print-mark.png', 'image/png', readFileSync(new URL('../../assets/icon.png', import.meta.url))],
+  ]
+}
+
+export function androidWork(form) {
+  const attachments = proofFiles()
+  const formPath = '/api/v1/comms/contact-forms/' + form.id
+  const message = { id: randomUUID(), email: 'sofia@studio.invalid', values: {}, readAt: null,
+    createdAt: new Date().toISOString() }
+  const guest = 'sofia@studio.invalid'
+  const me = 'Alex Example'
+  const colleague = 'Sofia Rossi'
+  const meetings = []
+  let attempts = 0
+  let reads = 0
+  return (route, request, ids) => {
+    const { pathname, searchParams } = new URL(request.url())
+    const post = request.method() === 'POST'
+    const reply = (data, status = 200) => {
+      void route.fulfill({ status, json: status === 200 ? { data } : { error: { code: 'NOT_AVAILABLE' } } })
+      return true
+    }
+    if (pathname === '/api/v1/executors/dev/work') return reply({
+      items: searchParams.get('view') === 'done' ? [] : [
+        { taskId: ids.conversation, title: 'Check the print layout', project: { name: 'Studio' }, stage: 'running' },
+      ],
+    })
+    if (pathname === '/api/v1/executors/dev/machines') return reply({ machines: [] })
+    if (pathname === '/api/v1/comms/calendars') return reply({ accounts: [], calendars: [] })
+    if (pathname === '/api/v1/identity/team/members' && searchParams.get('status') === 'ACTIVE') {
+      return reply({ items: [{ userId: ids.colleague, displayName: colleague, email: guest }] })
+    }
+    if (pathname === '/api/v1/comms/calendar/meetings' && post) {
+      const input = request.postDataJSON()
+      if (!input.title || !Array.isArray(input.guests) || Date.parse(input.start) >= Date.parse(input.end)) {
+        return reply(null, 400)
+      }
+      meetings.push({ ...input, id: randomUUID(), online: true, allDay: false })
+      return reply({ id: meetings.at(-1).id, invited: input.guests.length })
+    }
+    if (pathname === '/api/v1/comms/calendar/team-week') {
+      const from = searchParams.get('from')
+      const to = searchParams.get('to')
+      const at = h => new Date(Date.parse(from) + h * 3600000).toISOString()
+      const roster = [{ userId: ids.user, self: true, displayName: me, colour: null },
+        { userId: ids.colleague, self: false, displayName: colleague, colour: null }]
+      const workingHours = { timeZone: 'UTC', days: Object.fromEntries(
+        ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map(key => [key, { start: '08:00', end: '20:00' }])) }
+      const people = roster.filter(person => !searchParams.has('people') ||
+        searchParams.get('people').split(',').includes(person.userId)).map(person => ({
+        ...person, sharing: person.self ? 'everything' : 'busy', calendar: 'connected', workingHours, timeOff: [],
+        events: person.self ? [{ id: 'proof', title: 'Review colour proof', online: true, allDay: false,
+          start: at(9), end: at(11), guests: [guest], guestReplies: ['accepted'] },
+        { id: 'design', title: 'Cover design', start: at(10), end: at(11.5), allDay: false }, ...meetings]
+          : [{ id: 'busy', start: at(8), end: at(10), allDay: false }],
+      }))
+      return reply({ from, to, roster, people, calendars: [], items: [] })
+    }
+    if (pathname === formPath) return reply(form)
+    if (pathname === formPath + '/submissions') return reply({ submissions: [message] })
+    if (pathname === formPath + '/submissions/' + message.id && request.method() === 'PATCH') {
+      if (!request.postDataJSON().read) return reply(null, 400)
+      if (!attempts++) return reply(null, 503)
+      message.readAt = new Date().toISOString()
+      return reply(message)
+    }
+    if (pathname.endsWith('/outbox/items/a0000000-0000-4000-8000-000000000001') &&
+        request.method() === 'GET' && ++reads === 2) return reply(null, 503)
+    const match = /\/threads\/thread-1\/messages\/[^/]+\/attachments\/([01])$/.exec(pathname)
+    if (match) {
+      const [, contentType, body] = attachments[Number(match[1])]
+      void route.fulfill({ contentType, body })
+      return true
+    }
+    return false
+  }
+}
+
+export function proofAttachments(path, message) {
+  return proofFiles().map(([filename, contentType, bytes], index) =>
+    ({ filename, contentType, sizeBytes: bytes.length,
+      downloadPath: path + '/messages/' + encodeURIComponent(message) + '/attachments/' + index }))
+}

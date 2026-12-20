@@ -5,34 +5,56 @@ import groovy.json.JsonSlurper
 // a time so the launcher never has to evaluate the whole conversation catalogue.
 def source = new File(buildscript.sourceFile.parentFile, '../ios')
 def additional = new File(buildscript.sourceFile.parentFile, 'page-strings.json')
-def tables = ['NativeChat', 'ClientsWork']
+def features = fileTree(new File(buildscript.sourceFile.parentFile, 'page-strings')) { include '*.json' }
+def tables = fileTree(source) { include '**/*.xcstrings' }
 def output = layout.buildDirectory.dir('generated/pageCopy')
 def generatePageCopy = tasks.register('generatePageCopy') {
-    inputs.files(tables.collect { new File(source, "${it}.xcstrings") })
+    inputs.files(tables)
     inputs.file(additional)
+    inputs.files(features)
     outputs.dir(output)
     doLast {
         def dir = new File(output.get().asFile, 'pages')
         dir.mkdirs()
         def languages = ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']
         def strings = [:]
-        tables.each { table ->
-            def catalogue = new JsonSlurper().parse(new File(source, "${table}.xcstrings"), 'UTF-8')
+        tables.each { file ->
+            def table = file.name - '.xcstrings'
+            def catalogue = new JsonSlurper().parse(file, 'UTF-8')
             catalogue.strings.each { key, entry ->
-                if (table == 'NativeChat' || key.startsWith('tasks.') || key.startsWith('common.') || key.startsWith('dashboard.')) {
+                // Different Clients tables reuse keys such as title and common.save.
+                if (table != 'NativeChat') strings[table + ':' + key] = entry.localizations
+                if (table == 'NativeChat' || (table == 'ClientsWork' &&
+                    (key.startsWith('tasks.') || key.startsWith('common.') || key.startsWith('dashboard.')))) {
                     strings[key] = entry.localizations
                 }
             }
         }
         def android = new JsonSlurper().parse(additional, 'UTF-8')
+        features.each { file ->
+            def words = new JsonSlurper().parse(file, 'UTF-8')
+            def keys = words['en-GB'].keySet()
+            languages.each { language ->
+                if (words[language]?.keySet() != keys || keys.any { !words[language][it] || android[language][it] || strings[it] }) {
+                    throw new GradleException("Missing or duplicate Android strings in ${file.name} for ${language}")
+                }
+                android[language].putAll(words[language])
+            }
+        }
         languages.each { language ->
             def copy = new LinkedHashMap(android[language])
             strings.each { key, translations ->
                 def text = translations?.get(language)?.stringUnit?.value
                 if (text) copy[key] = text
+                translations?.get(language)?.variations?.plural?.each { category, variant ->
+                    def plural = variant?.stringUnit?.value
+                    if (plural) copy[key + ':' + category] = plural
+                }
             }
             new File(dir, "${language}.json").setText(JsonOutput.toJson(copy), 'UTF-8')
-            def launch = copy.subMap(['Channels', 'Unread messages', 'Threads', 'Alerts', 'tasks.title', 'Clients', 'Loading…'])
+            def launch = copy.subMap(['Channels', 'Unread messages', 'Threads', 'Alerts', 'tasks.title', 'Clients', 'Loading…',
+                'Back', 'Try again', 'Cancel', 'Done', 'Close', 'Clear', 'Search', 'More', 'Next', 'Previous', 'Load more',
+                'Required', 'Remove', 'Inbox', 'Direct messages', 'Projects', 'Shared channels'])
             def required = ['Channels', 'Unread messages', 'Threads', 'Alerts', 'tasks.title', 'Loading…',
                             'Open in web', 'Back', 'Try again', 'Mark read', 'Required', 'tasks.add', 'tasks.confirmCancel']
             def missing = required.findAll { !copy[it] }

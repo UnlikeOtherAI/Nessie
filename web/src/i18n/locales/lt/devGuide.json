@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "Privačiame Nessie Computer kompiuteryje su valdikliu prisijunkite komanda bella login ir leiskite Builderella vietinėse programose. Skiltyje Dev › Builderella pasirinkite grupę ir prisijunkite su savo Builderella prieigos raktu. Pakeitus grupę būsite atjungti.",
     "title": "Dev › Machines › Builds",
     "text": "Turėdami prieigą prie komandos „Builderella“, palyginkite rezervuotą procesoriaus galią ir atmintį su faktiniu naudojimu. Atverkite užduotį ir patikrinkite veiksmus bei laukimą. Ilga trukmė neįrodo strigties. Paprašykite asistento patikrinti. Stabdymui reikia teisės ir atskiro patvirtinimo. Ištekliai atlaisvinami išvalius. Bendra užduotis gali tęstis be jūsų. Jei nėra rodmenų, paprašykite administratoriaus patikrinti komandos ryšį ir jūsų prieigą prie projekto bei kompiuterio. Projekto pokalbyje paklauskite technologijų vadovo apie projekto kompiliavimą. Privačius atsakymo duomenis matote tik jūs. Privatūs paleidikliai naudoja savininko teises. Komandos paleidikliai naudoja agento teises ir neįtraukia privačių kompiuterių. Darbas su bilietu nesuteikia prieigos prie komponavimo užduočių.",
     "revision": "Atverkite užduotį skiltyje „Dev › Work“, kad pamatytumėte susietas versijas. Išsamioje informacijoje rodoma šaltinio kodo revizija ir nepriklausomos patikros rezultatas, jei jis pasiekiamas. Įkėlus naują reviziją, ankstesnis rezultatas lieka susietas su patikrinta revizija."
@@ -160,7 +161,7 @@
       "Mašina: skiltyje <strong>Prieinamumas</strong> nustatykite, kas yra mašina, kodavimo seansų ir komponavimų valandas, <strong>Seansų vienu metu</strong> ir <strong>Paskolinti komandai</strong> arba spauskite <strong>Pristabdyti visą darbą</strong> ar <strong>Tęsti darbą</strong>. Kiekvienas pasirinkimas išsaugomas iškart. Valandos naudoja laiko juostą, rodomą po dienomis."
     ],
     "pages": "Mašinos skirtukai <strong>Stebėjimas</strong> ir <strong>Seansai</strong>, <strong>Tiesioginė apkrova</strong> puslapyje <strong>Mašinos</strong>, <strong>Nesėkmingas CI</strong> ir seansas, kurį Nessie Computer vykdo pats, programėlėje atsidaro kaip tie patys puslapiai, kuriuos rodo naršyklė. Atgal grąžina jus ten, kur buvote. Šonu laikomas telefonas visą Dev rodo kaip puslapius. Užduotys, mašinos ir tai, kas gali jas keisti, tokie patys kaip naršyklėje.",
-    "android": "Android programėlė rodo Dev kaip tuos pačius puslapius, kaip ir naršyklė."
+    "android": "„Android“ atverkite „Daugiau“ ir pasirinkite „Dev“. Čia galite peržiūrėti bilietus, skaityti seansų žurnalus arba keisti kompiuterio prieinamumą."
   },
   "words": {
     "title": "Ką reiškia žodžiai",

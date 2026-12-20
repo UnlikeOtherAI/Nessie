@@ -1,5 +1,42 @@
 # Builderella in Dev
 
+## Dev → Builderella
+
+Use the Builderella menu item in Dev or the shortcut in Machines. The dashboard
+uses only a live, private Nessie Computer belonging to the person in the selected
+team. Each signed heartbeat reports the stable fleet ID and temporary public key.
+The owner must permit Builderella in local apps and have a private pinned HTTPS
+login on the controller computer. The Computer checks /whoami on IPv4 loopback
+at the login's port. It never resolves or calls the configured hostname. A worker,
+a remote CLI login or a server reader alone cannot populate the dashboard.
+
+Each fleet has a separate tab. Labels identify the reporting Computers. The first
+eligible Computer in label and ID order supplies that fleet. New sign-in is
+required if the source changes. The embedded dashboard is the MIT Builderella
+client, including its English copy and its role-based controls. It has no direct
+network transport, persistent login or access to the discovery credential.
+Use a secure origin or localhost for Web Crypto.
+
+Apply the builderella_dashboard migration and deploy the API before updating
+Computers. The envelope carries a fresh browser P-256 public key, request ID,
+expiry and AES-GCM ciphertext. The request and response authenticate separate
+directions, fleet and connection key. Requests expire after 30 seconds and
+leave the queue on completion or timeout. The next dispatch clears expired
+rows after an interrupted API process. An ordinary heartbeat wake delivers up
+to eight requests once, without retrying an ambiguous write. After a timeout,
+check the controller state before repeating an action. Large responses are
+bounded to 8 MiB of input and 390 kB compressed. Event reads resume by sequence.
+
+In the Dev fixture, open /e2e/dev/index.html?page=builderella, enter demo,
+check Overview and Jobs, then switch from London to Prague. The second fleet
+must ask for a new sign-in. Try an invalid entry and &fleets=none. On a private
+test connection, verify pause, app withdrawal and a mismatched certificate
+each remove the dashboard. Check that a different pairing owner or team cannot
+read the Computer or dispatch an exchange. Use only disposable test resources
+to check write actions.
+
+## Team build observations
+
 Open **Dev → Machines → Builds**. Capacity and Live load link to the same inventory.
 A computer's Monitor includes its own rows. Availability still controls Dev admission.
 It neither reports a Builderella installation nor stops a build.

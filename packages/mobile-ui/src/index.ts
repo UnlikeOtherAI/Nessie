@@ -34,6 +34,8 @@ export type { NessieMenuItem } from './actions/NessieMenu'
 export * from './marks/NessiePill'
 
 // Inputs
+export { NessieRichTextEditor } from './inputs/NessieRichTextEditor'
+export type { NessieRichTextCommand, NessieRichTextLabels } from './inputs/NessieRichTextEditor'
 export { NessieFormField, NessieSearchField, NessieTextArea, NessieTextField } from './inputs/NessieTextField'
 export * from './inputs/NessieSelect'
 export { NessieDateField } from './inputs/NessieDateField'
@@ -46,6 +48,8 @@ export * from './lists/NessieSwipeRow'
 
 // Containers
 export * from './containers/NessieCard'
+export { NessieHTMLPreview } from './containers/NessieHTMLPreview'
+export type { NessieHTMLDocument } from './containers/NessieHTMLPreview'
 
 // States
 export {
@@ -72,7 +76,18 @@ export type {
 export * from './screens/NessieScreen'
 export * from './screens/NessieBars'
 export * from './screens/NessieSheet'
+export { NessieAttachmentPreview } from './screens/NessieAttachmentPreview'
+
+// Calendar and charts
+export { NessieCalendarGrid } from './lists/NessieCalendarGrid'
+export type {
+  NessieCalendarBlock, NessieCalendarLane, NessieCalendarSpan, NessieCalendarTick,
+} from './lists/NessieCalendarGrid'
+export { NessieTrendChart } from './lists/NessieTrendChart'
+export type { NessieTrendPoint, NessieTrendSeries } from './lists/NessieTrendChart'
 
 // Conversation
 export type { NessieConversationRowProps } from './conversation/conversationRow'
 export * from './conversation/NessieMessage'
+export { NessieRichText } from './theme/NessieRichText'
+export type { NessieRichRun } from './theme/NessieRichText'

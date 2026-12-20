@@ -218,6 +218,9 @@ export const DevBuildPage = lazy(() =>
 export const DevMachinesPage = lazy(() =>
   import('./pages/DevMachinesPage').then((m) => ({ default: m.DevMachinesPage })),
 )
+export const DevBuilderellaPage = lazy(() =>
+  import('./pages/DevBuilderellaPage').then((m) => ({ default: m.DevBuilderellaPage })),
+)
 export const DevCiPage = lazy(() =>
   import('./pages/DevCiPage').then((m) => ({ default: m.DevCiPage })),
 )

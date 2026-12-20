@@ -1,0 +1,23 @@
+{
+  "en-GB": {
+    "marketing.reset": "Consent will be marked as unconfirmed. Bounces and unsubscribes will still apply. No email will be sent."
+  },
+  "cs": {
+    "marketing.reset": "Souhlas se označí jako nepotvrzený. Nedoručitelné adresy a odhlášení z odběru zůstanou v platnosti. Žádný e-mail se neodešle."
+  },
+  "de": {
+    "marketing.reset": "Die Einwilligung wird als unbestätigt markiert. Unzustellbare Adressen und Abmeldungen bleiben gesperrt. Es wird keine E-Mail gesendet."
+  },
+  "es": {
+    "marketing.reset": "El consentimiento se marcará como no confirmado. Se seguirán respetando los rebotes y las bajas. No se enviará ningún correo."
+  },
+  "fr": {
+    "marketing.reset": "Le consentement sera marqué comme non confirmé. Les adresses en échec et les désinscriptions resteront exclues. Aucun e-mail ne sera envoyé."
+  },
+  "it": {
+    "marketing.reset": "Il consenso verrà contrassegnato come non confermato. Gli indirizzi non raggiungibili e le disiscrizioni resteranno esclusi. Non verrà inviata alcuna email."
+  },
+  "en-US": {
+    "marketing.reset": "Consent will be marked as unconfirmed. Bounces and unsubscribes will still apply. No email will be sent."
+  }
+}

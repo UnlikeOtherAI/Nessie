@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "Na súkromnom počítači s Nessie Computer a radičom sa prihláste príkazom bella login a povoľte Builderellu v miestnych aplikáciách. V Dev › Builderella vyberte skupinu a prihláste sa vlastným tokenom Builderella. Po zmene skupiny sa odhlásite.",
     "title": "Dev › Machines › Builds",
     "text": "S prístupom k tímovej službe Builderella porovnajte rezervácie CPU a pamäte so skutočným využitím. Otvorte zostavenie a skontrolujte kroky a čakanie. Dlhé trvanie nedokazuje zaseknutie. Požiadajte asistenta o preverenie. Zastavenie vyžaduje oprávnenie a samostatné potvrdenie. Prostriedky sa uvoľnia po vyčistení. Zdieľaná úloha môže pokračovať bez vás. Ak chýbajú merania, požiadajte správcu, aby skontroloval pripojenie tímu a váš prístup k projektu a počítaču. V čete projektu sa na jeho zostavenia opýtajte technického riaditeľa. Súkromné údaje v odpovedi vidíte iba vy. Súkromné spúšťače používajú oprávnenia vlastníka. Tímové spúšťače používajú oprávnenia agenta a vynechávajú súkromné počítače. Práca na tikete nesprístupní zostavenia.",
     "revision": "Otvorte úlohu v Dev › Work, kde nájdete prepojené zostavenia. Podrobnosti zostavenia zobrazujú revíziu zdrojového kódu a výsledok nezávislej kontroly, ak je dostupný. Po odoslaní novej revízie zostáva predchádzajúci výsledok pri testovanej revízii."
@@ -160,7 +161,7 @@
       "Stroj: v časti <strong>Dostupnosť</strong> nastavte, čo stroj je, hodiny pre programátorské relácie a zostavy, <strong>Relácie naraz</strong> a <strong>Požičať tímu</strong>, alebo stlačte <strong>Pozastaviť všetku prácu</strong> alebo <strong>Obnoviť prácu</strong>. Každá voľba sa uloží hneď, ako ju urobíte. Hodiny používajú časové pásmo zobrazené pod dňami."
     ],
     "pages": "Karty <strong>Monitor</strong> a <strong>Relácie</strong> stroja, <strong>Zaťaženie naživo</strong> v časti <strong>Stroje</strong>, <strong>Zlyhávajúce CI</strong> a relácia, ktorú Nessie Computer spúšťa sám, sa v aplikácii otvoria ako tie isté stránky, aké zobrazuje prehliadač. Tlačidlo Späť vás vráti tam, kde ste boli. Telefón držaný nabok zobrazí celé Dev ako stránky. Tikety, stroje a to, kto ich môže meniť, sú rovnaké ako v prehliadači.",
-    "android": "V aplikácii pre Android sa Dev zobrazuje ako tie isté stránky ako v prehliadači."
+    "android": "V Androide otvorte Viac a vyberte Dev. Môžete si pozrieť tikety, prečítať záznamy relácií a zmeniť dostupnosť počítača."
   },
   "words": {
     "title": "Čo znamenajú slová",

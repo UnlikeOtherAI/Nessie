@@ -1,64 +1,55 @@
+import NessieUI
 import SwiftUI
 
-/// Every lane uses the same elapsed-time scale, including short and long daylight-saving days.
+/// Adapts only the entries disclosed for this lane to the shared elapsed-time scale.
 struct ClientsCalendarTimeline: View {
   let day: Date
   let events: [ChatValue]
   var away: [ChatValue] = []
   var hours: ChatValue = .null
   var free: [Range<Date>] = []
-  var unknown = false
+  var openEvent: ((ChatValue) -> Void)?
+  var meeting: ((Date) -> Void)?
 
   var body: some View {
     let range = ClientsCalendarClock.dayRange(day)
-    let duration = range.upperBound.timeIntervalSince(day)
-    VStack(spacing: 2) {
-      GeometryReader { geometry in
-        let width = geometry.size.width
-        ZStack(alignment: .leading) {
-          Rectangle().fill(Color.secondary.opacity(hours == .null && !unknown ? 0.08 : 0.22))
-          strips(ClientsCalendarClock.working(hours, within: range), color: Color(uiColor: .systemBackground), width: width)
-          strips(free, color: .green, width: width)
-          ForEach(events, id: \.self) { event in
-            if let value = ClientsCalendarClock.range(event) {
-              strips([value], color: event["away"].yes ? .orange : event["free"].yes ? .green : .accentColor, width: width)
-            }
-          }
-          strips(away.compactMap(ClientsCalendarClock.range), color: .orange, width: width)
-          ForEach([6, 12, 18], id: \.self) { hour in
-            if let mark = ClientsCalendarClock.local.date(bySettingHour: hour, minute: 0, second: 0, of: day) {
-              Rectangle().fill(.secondary.opacity(0.45)).frame(width: 1)
-                .offset(x: width * mark.timeIntervalSince(day) / duration)
-            }
-          }
-          if range.contains(Date()) {
-            Rectangle().fill(.red).frame(width: 2).offset(x: width * Date().timeIntervalSince(day) / duration)
-          }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 3))
-      }.frame(height: 12)
-      HStack {
-        Text(verbatim: "0")
-        Spacer()
-        Text(verbatim: "6")
-        Spacer()
-        Text(verbatim: "12")
-        Spacer()
-        Text(verbatim: "18")
-        Spacer()
-        Text(verbatim: "24")
-      }.font(.caption2).foregroundStyle(.secondary)
-    }.accessibilityHidden(true)
+    let ticks = [0, 6, 12, 18].compactMap { hour -> NessieCalendarTick? in
+      guard let value = ClientsCalendarClock.local.date(bySettingHour: hour, minute: 0, second: 0, of: day),
+            range.contains(value) else { return nil }
+      return NessieCalendarTick(position(value, in: range), value.formatted(date: .omitted, time: .shortened))
+    }
+    let working = ClientsCalendarClock.working(hours, within: range).map { span($0, in: range) }
+    let eventBlocks = events.compactMap { event -> NessieCalendarBlock? in
+      guard let interval = ClientsCalendarClock.range(event), interval.overlaps(range) else { return nil }
+      let title = ClientsCalendarDay.title(event)
+      let tone: NessieTone = event["away"].yes ? .warning : event["free"].yes ? .success : .info
+      let action: (() -> Void)? = openEvent.map { open in { open(event) } }
+      return block(interval, in: range, title: title, tone: tone, action: action)
+    }
+    let awayBlocks = away.compactMap { event -> NessieCalendarBlock? in
+      guard let interval = ClientsCalendarClock.range(event), interval.overlaps(range) else { return nil }
+      return block(interval, in: range, title: calendarText("away"), tone: .warning)
+    }
+    let freeBlocks = free.filter { $0.overlaps(range) }.map { slot in
+      let action: (() -> Void)? = meeting.map { schedule in { schedule(max(slot.lowerBound, range.lowerBound)) } }
+      return block(slot, in: range, title: calendarText("freeTime.title"), tone: .success, action: action)
+    }
+    NessieCalendarGrid(ticks: ticks, lanes: [
+      NessieCalendarLane("", working: working, blocks: eventBlocks + awayBlocks + freeBlocks)
+    ], now: position(Date(), in: range))
   }
 
-  private func strips(_ intervals: [Range<Date>], color: Color, width: CGFloat) -> some View {
-    let range = ClientsCalendarClock.dayRange(day)
-    let duration = range.upperBound.timeIntervalSince(day)
-    let blocks = intervals.filter { $0.overlaps(range) }.map { $0.clamped(to: range) }
-    return ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
-      Rectangle().fill(color)
-        .frame(width: max(1, width * block.upperBound.timeIntervalSince(block.lowerBound) / duration))
-        .offset(x: width * block.lowerBound.timeIntervalSince(day) / duration)
-    }
+  private func position(_ date: Date, in range: Range<Date>) -> CGFloat {
+    CGFloat(date.timeIntervalSince(range.lowerBound) / range.upperBound.timeIntervalSince(range.lowerBound))
+  }
+
+  private func span(_ interval: Range<Date>, in range: Range<Date>) -> NessieCalendarSpan {
+    NessieCalendarSpan(position(interval.lowerBound, in: range), position(interval.upperBound, in: range))
+  }
+
+  private func block(_ interval: Range<Date>, in range: Range<Date>, title: String,
+                     tone: NessieTone, action: (() -> Void)? = nil) -> NessieCalendarBlock {
+    let times = ClientsCalendarClock.times(interval.clamped(to: range), includingDate: false)
+    return NessieCalendarBlock(span(interval, in: range), label: title + " · " + times, tone: tone, action: action)
   }
 }

@@ -21,6 +21,7 @@ import { NessieSheetScaffold } from '../../screens/NessieSheet'
 import { NessieText } from '../../theme/primitives'
 import { space } from '../../theme/tokens.generated'
 import { Flow, Frame, FramePlaceholder, NoInsets, Specimen, noop } from '../furniture'
+import { AttachmentExample } from '../examples/AttachmentExample'
 
 const people = [
   { value: 'ana', title: 'Ana Novak', detail: 'Finance' },
@@ -118,6 +119,11 @@ export function ScreensPage() {
               </NessieFormField>
             </NessiePageMargin>
           </NessieSheetScaffold>
+        </Frame>
+      </Specimen>
+      <Specimen name="NessieAttachmentPreview" note="The full image or active PDF page." bleeds>
+        <Frame height={230}>
+          <AttachmentExample />
         </Frame>
       </Specimen>
       <Specimen name="NessieSelectSheet" note="Picks from a long list, with search past eight choices." bleeds>

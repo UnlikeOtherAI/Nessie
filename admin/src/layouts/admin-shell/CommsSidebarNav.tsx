@@ -27,7 +27,7 @@ import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
 import { useOpenMailSettings } from '../../components/shared/useOpenMailSettings'
 import { useMailboxOrder } from './clients-menu/useMailboxOrder'
 import { commsContactsPath } from './comms-menu'
-import { isReactNativeWebView } from '../../lib/native-shell'
+import { isAndroidNativePage, isReactNativeWebView } from '../../lib/native-shell'
 import { withNativeFinanceDoorway } from './clients-menu/native-finance-doorway'
 import { isNativeClientsRoute } from '../../navigation/native-clients-routes'
 import { NativePhoneChat } from './NativePhoneChat'
@@ -53,8 +53,8 @@ const NO_OUTBOX_COUNTS = { scheduled: 0, sent: 0, skipped: 0, to_review: 0, with
 const noImportToForget = () => undefined
 
 export const CommsSidebarNav = () => {
-  const nativeAddContacts = isNativeClientsRoute('/compose/clients-contacts')
-  const nativeConnect = isNativeClientsRoute('/compose/clients-channel')
+  const nativeAddContacts = isNativeClientsRoute('/compose/clients-contacts') || isAndroidNativePage('/compose/clients-contacts')
+  const nativeConnect = isNativeClientsRoute('/compose/clients-channel') || isAndroidNativePage('/compose/clients-channel')
   const sectionFeatures = useSectionFeatures()
   const { pathname, search } = useLocation()
   const navigate = useOpenRoute()

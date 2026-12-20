@@ -53,6 +53,7 @@ This file states the rules someone changing the section must keep.
 | `/dev/machines?view=monitor` | `DevMachinesPage` → `ComputersDashboard` | Live load of every machine |
 | `/dev/computers/:executorId` | `DevComputerPage` | One machine: Monitor, Computer sessions, Availability, Pause all work |
 | `/dev/:executorId/:sessionId` | `DevSessionPage` → `ExecutorSessionWatch` | One native session, where its owner answers |
+| `/dev/builderella` | Builderella | Choose a local controller by fleet and open its signed-in dashboard |
 | `/dev/failing-ci` | `DevCiPage` | Pull requests with failing checks ([GitHub CI](../testing/github-ci.md)) |
 | `/dev/model-preferences` | `DevModelPreferencesPage` | Team model and effort priority table, live computer discovery, and compiled prompt preview |
 

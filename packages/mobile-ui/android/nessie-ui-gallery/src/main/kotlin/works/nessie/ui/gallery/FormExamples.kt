@@ -41,7 +41,7 @@ import works.nessie.ui.NessieStep
 import works.nessie.ui.NessieStepList
 import works.nessie.ui.NessieStepState
 import works.nessie.ui.NessieSwitchRow
-import works.nessie.ui.NessieTextArea
+import works.nessie.ui.NessieRichTextEditor
 import works.nessie.ui.NessieTextField
 import works.nessie.ui.NessieTone
 import works.nessie.ui.NessieTopBar
@@ -95,9 +95,7 @@ internal fun FormExample(onBack: () -> Unit) {
                 NessieFormField("Title", isRequired = true, error = titleError) {
                     NessieTextField(title, { title = it }, "What needs doing?", hasError = titleError != null)
                 }
-                NessieFormField("Details", help = "Anything the owner needs to start.") {
-                    NessieTextArea(details, { details = it }, "Add details")
-                }
+                NessieRichTextEditor(details, { details = it }, "Details", richTextExampleLabels)
                 NessieFormField("Priority") {
                     NessieSelect("Priority", priority, { priority = it }, priorityOptions)
                 }

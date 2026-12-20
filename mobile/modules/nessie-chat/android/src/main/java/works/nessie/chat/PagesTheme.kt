@@ -1,26 +1,34 @@
 package works.nessie.chat
 
+import android.content.res.Configuration
+import android.view.ContextThemeWrapper
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import works.nessie.ui.*
+
+internal val LocalPagePalette = compositionLocalOf<Map<String, String>> { emptyMap() }
 
 /** Keep the three scopes independent. A team can choose light pages and a dark navigation bar. */
 @Composable
 internal fun PagesTheme(copy: PageCopy, palette: Map<String, String>, content: @Composable () -> Unit) {
     val system = nessieSystemTheme()
     val theme = remember(palette, system) {
-        fun color(key: String) = palette[key]?.let { value ->
-            runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrNull()
-        }
         fun scope(background: String, text: String, muted: String?): NessiePalette {
-            val surface = color(background) ?: return system.content
-            val base = if (surface.luminance() < 0.18f) NessieThemes.dark.content else NessieThemes.light.content
-            return base.copy(surface = surface, ink = color(text) ?: base.ink,
-                inkMuted = muted?.let(::color) ?: base.inkMuted,
-                accent = color("accent") ?: base.accent, onAccent = color("onAccent") ?: base.onAccent,
-                link = if (background == "surface") color("link") ?: base.link else base.link)
+            val dark = palette[background]?.let(NessieColor::isDarkSurface) ?: system.content.isDark
+            val base = if (dark) NessieThemes.dark.content else NessieThemes.light.content
+            return base.applying(buildMap {
+                palette[background]?.let { put(NessieColorRole.Surface, it) }
+                palette[text]?.let { put(NessieColorRole.Ink, it) }
+                muted?.let(palette::get)?.let { put(NessieColorRole.InkMuted, it) }
+                palette["accent"]?.let { put(NessieColorRole.Accent, it) }
+                palette["onAccent"]?.let { put(NessieColorRole.OnAccent, it) }
+                palette[if (background == "surface") "link" else "accent"]?.let { put(NessieColorRole.Link, it) }
+            })
         }
         if (palette.isEmpty()) system else NessieThemeSpec(
             content = scope("surface", "text", "textMuted"),
@@ -32,7 +40,26 @@ internal fun PagesTheme(copy: PageCopy, palette: Map<String, String>, content: @
         NessieStrings(back = copy("Back"), retry = copy("Try again"), loading = copy("Loading…"),
             cancel = copy("Cancel"), done = copy("Done"), close = copy("Close"), clear = copy("Clear"),
             search = copy("Search"), more = copy("More"), next = copy("Next"), previous = copy("Previous"),
-            loadMore = copy("Load more"), required = copy("Required"), remove = copy("Remove"))
+            loadMore = copy("Load more"), required = copy("Required"), remove = copy("Remove"),
+            saving = copy("Saving…"), saved = copy("Saved"), saveFailed = copy("ui.saveFailed"),
+            show = copy("ui.show"), hide = copy("ui.hide"), send = copy("Send"),
+            decrease = copy("ui.decrease"), increase = copy("ui.increase"),
+            pageOf = copy("Page %1\$lld of %2\$lld").replace("lld", "d"))
     }
-    NessieTheme(theme, strings, content)
+    // Material supplies sheet dismissal and accessibility actions from Android resources.
+    // Scope their locale to this page without changing the Activity or the WebView.
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val localized = remember(copy.locale, context, configuration) {
+        if (configuration.locales[0] == copy.locale || copy.launch) context
+        else ContextThemeWrapper(context, 0).apply {
+            applyOverrideConfiguration(Configuration().apply { setLocale(copy.locale) })
+        }
+    }
+    CompositionLocalProvider(
+        LocalPagePalette provides palette,
+        LocalContext provides localized,
+        LocalResources provides localized.resources,
+        LocalConfiguration provides localized.resources.configuration,
+    ) { NessieTheme(theme, strings, content) }
 }

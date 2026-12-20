@@ -1,0 +1,300 @@
+/* One stylesheet. Colours, type and spacing are custom properties; the dark
+   theme has its own values, not inverted ones. `data-theme` on <html> is a
+   manual choice, otherwise the system setting decides. Spacing follows an
+   8 px scale (4 for fine adjustments). */
+
+:root {
+  color-scheme: light;
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --surface-3: #e6e9ee;
+  --text: #171a1f;
+  --muted: #5b6370;
+  --faint: #8a919c;
+  --border: #e1e4ea;
+  --border-strong: #ccd1d9;
+  --accent: #2f5fd0;
+  --accent-hover: #244db0;
+  --accent-weak: #e8eefc;
+  --accent-contrast: #ffffff;
+  --danger: #c4321f;
+  --danger-hover: #a52715;
+  --focus: #2f5fd0;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-pop: 0 8px 28px rgb(16 24 40 / 0.16);
+  --scrim: rgb(15 18 24 / 0.4);
+
+  --ok: #1d7f3e;
+  --ok-bg: #e6f4ea;
+  --info: #2f5fd0;
+  --info-bg: #e8eefc;
+  --warn: #9a5b00;
+  --warn-dot: #d48806;
+  --warn-bg: #fdf3dc;
+  --bad: #c4321f;
+  --bad-bg: #fde8e5;
+  --neutral: #5b6370;
+  --neutral-dot: #98a0ac;
+  --neutral-bg: #eef0f3;
+
+  --bar-track: #eef0f3;
+  --bar-use: #2f5fd0;
+  --bar-reserved: #9fb6ec;
+  --bar-external: #6c7686;
+  --bar-protected: #b6bcc6;
+  --log-bg: #fafbfc;
+
+  --radius: 10px;
+  --radius-small: 6px;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --sidebar: 224px;
+  --sidebar-collapsed: 64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0f1115;
+    --surface: #171a20;
+    --surface-2: #1d2128;
+    --surface-3: #262b34;
+    --text: #e7e9ee;
+    --muted: #a0a8b5;
+    --faint: #737b88;
+    --border: #2a2f39;
+    --border-strong: #3a404c;
+    --accent: #7aa2ff;
+    --accent-hover: #9bb9ff;
+    --accent-weak: #1d2a45;
+    --accent-contrast: #0c1222;
+    --danger: #ff8a7a;
+    --danger-hover: #ffa597;
+    --focus: #7aa2ff;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5);
+    --scrim: rgb(0 0 0 / 0.55);
+
+    --ok: #5fd08a;
+    --ok-bg: #15301f;
+    --info: #7aa2ff;
+    --info-bg: #1b2846;
+    --warn: #f2c25c;
+    --warn-dot: #e5a93a;
+    --warn-bg: #33280e;
+    --bad: #ff8a7a;
+    --bad-bg: #3a1a17;
+    --neutral: #a0a8b5;
+    --neutral-dot: #7d8592;
+    --neutral-bg: #232832;
+
+    --bar-track: #242933;
+    --bar-use: #7aa2ff;
+    --bar-reserved: #3b5591;
+    --bar-external: #8d96a5;
+    --bar-protected: #4a515e;
+    --log-bg: #12151a;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --surface: #171a20;
+  --surface-2: #1d2128;
+  --surface-3: #262b34;
+  --text: #e7e9ee;
+  --muted: #a0a8b5;
+  --faint: #737b88;
+  --border: #2a2f39;
+  --border-strong: #3a404c;
+  --accent: #7aa2ff;
+  --accent-hover: #9bb9ff;
+  --accent-weak: #1d2a45;
+  --accent-contrast: #0c1222;
+  --danger: #ff8a7a;
+  --danger-hover: #ffa597;
+  --focus: #7aa2ff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5);
+  --scrim: rgb(0 0 0 / 0.55);
+
+  --ok: #5fd08a;
+  --ok-bg: #15301f;
+  --info: #7aa2ff;
+  --info-bg: #1b2846;
+  --warn: #f2c25c;
+  --warn-dot: #e5a93a;
+  --warn-bg: #33280e;
+  --bad: #ff8a7a;
+  --bad-bg: #3a1a17;
+  --neutral: #a0a8b5;
+  --neutral-dot: #7d8592;
+  --neutral-bg: #232832;
+
+  --bar-track: #242933;
+  --bar-use: #7aa2ff;
+  --bar-reserved: #3b5591;
+  --bar-external: #8d96a5;
+  --bar-protected: #4a515e;
+  --log-bg: #12151a;
+}
+
+/* ------------------------------------------------------------------ base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 15px;
+}
+
+h3 {
+  font-size: 14px;
+}
+
+h4 {
+  font-size: 13px;
+}
+
+p {
+  margin: 0 0 8px;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.offscreen {
+  position: fixed;
+  left: -9999px;
+  opacity: 0;
+}
+
+.skip {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 100;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+}
+
+.skip:focus {
+  top: 8px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 12.5px;
+}
+
+.pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-bad {
+  color: var(--bad);
+}
+
+.text-warn {
+  color: var(--warn);
+}
+
+.wrap {
+  overflow-wrap: anywhere;
+}
+
+.icon {
+  flex: none;
+  vertical-align: -0.2em;
+}
