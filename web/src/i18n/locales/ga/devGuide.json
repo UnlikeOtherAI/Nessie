@@ -163,7 +163,7 @@
       "Meaisín: ar <strong>Availability</strong>, socraigh cad é an meaisín, na huaireanta do sheisiúin códaithe agus tógálacha, <strong>Sessions at once</strong> agus <strong>Lend to the team</strong>, nó brúigh <strong>Pause all work</strong> nó <strong>Resume work</strong>. Sábháltar gach rogha nuair a dhéanann tú í. Úsáideann na huaireanta an crios ama a thaispeántar faoi na laethanta."
     ],
     "pages": "Osclaíonn cluaisíní <strong>Monitor</strong> agus <strong>Sessions</strong> meaisín, <strong>Live load</strong> ar <strong>Machines</strong>, <strong>Failing CI</strong> agus seisiún a ritheann Nessie Computer é féin istigh san aip mar na leathanaigh chéanna a thaispeánann an brabhsálaí. Tugann Back ar ais thú go dtí an áit a raibh tú. Taispeánann guthán a choinnítear ar a thaobh Dev ar fad mar leathanaigh. Is iad na ticéid, na meaisíní agus an té a fhéadfaidh iad a athrú na cinn chéanna agus atá sa bhrabhsálaí.",
-    "android": "Ar Android, oscail Tuilleadh agus roghnaigh Dev chun ticéid a sheiceáil, logaí seisiúin a léamh nó infhaighteacht ríomhaire a athrú."
+    "android": "Ar Android, oscail Tuilleadh agus roghnaigh Dev chun ticéid a sheiceáil, logaí seisiúin a léamh nó infhaighteacht ríomhaire a athrú. Oscail ticéad nó seisiún ríomhchláraithe ón roghchlár Dev. Is iad na ticéid atá ag fanacht le do fhreagra a fheicfidh tú ar dtús."
   },
   "words": {
     "title": "Cad is brí leis na focail",

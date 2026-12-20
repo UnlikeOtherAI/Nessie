@@ -248,7 +248,7 @@
     "items": [
       "Kompiuteryje atverkite <strong>Clients</strong> ir pamatysite <strong>Dashboard</strong>. „iPhone“ skirtukų juostoje arba meniu <strong>More</strong> palieskite <strong>Clients</strong>, tada iš meniu pasirinkite puslapį. Jei „Android“ negavote atsakymo išsiuntimo patvirtinimo, vėl atverkite pokalbį ir prieš siųsdami dar kartą patikrinkite pristatymą.",
       "„Android“ įrenginyje „Nessie“ automatiškai atnaujina prisijungimo seansą. Jei matote parinktį bandyti dar kartą, palieskite ją, kad puslapis būtų įkeltas iš naujo. Jei negavote patvirtinimo, kad susitikimas sukurtas, prieš dar kartą siųsdami kvietimus patikrinkite kalendorių.",
-      "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>. Pagal numatytuosius nustatymus skiltis sutraukta ir šiame įrenginyje įsimena jūsų pasirinkimą.",
+      "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>. Pagal numatytuosius nustatymus skiltis sutraukta ir šiame įrenginyje įsimena jūsų pasirinkimą. „Android“ įrenginyje pasirinkto kalendoriaus ar paskyros pavadinimas rodomas virš visų kalendorių rodymo mygtuko.",
       "Klientų meniu yra <strong>Gautieji</strong> su <strong>Visi</strong>, <strong>Mano</strong> ir <strong>Nepriskirti</strong>, tada po vieną eilutę kiekvienam kanalui skiltyje <strong>Paskyros</strong> ir po vieną kiekvienam etapui skiltyje <strong>Gyvavimo ciklas</strong>. Jūsų asmeniniai kanalai pažymėti <strong>Tik jums</strong>, o šalia <strong>Gautieji</strong> esantis + atveria <strong>Pridėti kanalą</strong>.",
       "<strong>Užduotys</strong> meniu viršuje išvardija tolesnius veiksmus, kuriuos jūsų komanda turi atlikti.",
       "Visos komandos nustatymai yra <strong>Administravimas</strong> › <strong>Klientai</strong>: <strong>Kanalai</strong>, <strong>Išsaugoti atsakymai</strong> ir <strong>Kalbos ir vertimas</strong>."
@@ -348,7 +348,7 @@
       "Naudokite <strong>Įterpti</strong> skiltyse <strong>Klientai</strong> › <strong>Naujas laiškas</strong>, laiško juodraštyje <strong>Siuntimo dėžutė</strong>, laiške, atidarytame su <strong>Rašyti su DI</strong>, arba rašydami <strong>Gautuosiuose</strong> iš prijungtos pašto dėžutės.",
       "„Android“ pašte atverkite paieškos filtrus, kad rastumėte laiškus pagal siuntėją, gavėją, temą arba datą. Galite įvesti visą temą su tarpais.",
       "Perbraukite laišką sąraše, kad pažymėtumėte jį kaip skaitytą ar neskaitytą, perkeltumėte į archyvą arba peržiūrėtumėte kitus veiksmus.",
-      "„Android“ įrenginyje galite pasirinkti gijas keliuose puslapiuose ir visoms pritaikyti vieną veiksmą. Jei netekote prieigos prie pašto dėžutės, atverkite jos nuostatas pašte.",
+      "„Android“ įrenginyje galite pasirinkti gijas keliuose puslapiuose ir visoms pritaikyti vieną veiksmą. Jei netekote prieigos prie pašto dėžutės, atverkite jos nuostatas pašte. Jei veiksmas pavyko tik iš dalies, pakartokite jį tik tiems pokalbiams, kurie liko pažymėti.",
       "„Android“ įrenginyje pažymėkite tekstą formatuotame el. laiške ir palieskite formatavimo mygtuką. Palietę priedą galite peržiūrėti PDF failą, vaizdą arba „Office“ dokumento tekstą. Plačiaekraniame planšetiniame kompiuteryje laiškas atidaromas šalia sąrašo.",
       "El. laiškų gijoje atverkite „Daugiau“, jei norite bendrinti nuorodą kanale, paklausti agento arba sukurti projekto bilietą. Tinkamą priedą galite siųsti ir į Finansus. Patikrinkite, kas matys iš privačios pašto dėžutės nukopijuotą turinį."
     ],

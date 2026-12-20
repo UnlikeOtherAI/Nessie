@@ -163,7 +163,7 @@
       "Mašina: skiltyje <strong>Prieinamumas</strong> nustatykite, kas yra mašina, kodavimo seansų ir komponavimų valandas, <strong>Seansų vienu metu</strong> ir <strong>Paskolinti komandai</strong> arba spauskite <strong>Pristabdyti visą darbą</strong> ar <strong>Tęsti darbą</strong>. Kiekvienas pasirinkimas išsaugomas iškart. Valandos naudoja laiko juostą, rodomą po dienomis."
     ],
     "pages": "Mašinos skirtukai <strong>Stebėjimas</strong> ir <strong>Seansai</strong>, <strong>Tiesioginė apkrova</strong> puslapyje <strong>Mašinos</strong>, <strong>Nesėkmingas CI</strong> ir seansas, kurį Nessie Computer vykdo pats, programėlėje atsidaro kaip tie patys puslapiai, kuriuos rodo naršyklė. Atgal grąžina jus ten, kur buvote. Šonu laikomas telefonas visą Dev rodo kaip puslapius. Užduotys, mašinos ir tai, kas gali jas keisti, tokie patys kaip naršyklėje.",
-    "android": "„Android“ atverkite „Daugiau“ ir pasirinkite „Dev“. Čia galite peržiūrėti bilietus, skaityti seansų žurnalus arba keisti kompiuterio prieinamumą."
+    "android": "„Android“ atverkite „Daugiau“ ir pasirinkite „Dev“. Čia galite peržiūrėti bilietus, skaityti seansų žurnalus arba keisti kompiuterio prieinamumą. Meniu „Dev“ atidarykite užduotį arba programavimo seansą. Pirmiausia rodomos užduotys, kurioms reikia jūsų atsakymo."
   },
   "words": {
     "title": "Ką reiškia žodžiai",

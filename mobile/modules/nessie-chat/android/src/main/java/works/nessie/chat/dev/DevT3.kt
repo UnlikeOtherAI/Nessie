@@ -2,7 +2,6 @@ package works.nessie.chat
 
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.*
-import kotlinx.coroutines.delay
 import org.json.JSONObject
 import works.nessie.ui.*
 import java.util.UUID
@@ -19,13 +18,9 @@ internal fun DevOtherSessions(session: PageSession, other: List<JSONObject>, act
     val read = readPageWithPolicy(session.route.owner to path, actions.version + revision, clearOnAccessLoss = true) {
         session.page(path).rows("data")
     }
-    LaunchedEffect(read.loading, revision) {
-        if (!read.loading) {
-            val waiting = read.value.orEmpty().any { it.optBoolean("enabled") && it.isNull("snapshot") }
-            delay(if (waiting) 3_000L else 10_000L)
-            if (session.active()) revision++
-        }
-    }
+    // The Work feed already refreshes these rows. Poll faster only until the first snapshot arrives.
+    val waiting = read.value.orEmpty().any { it.optBoolean("enabled") && it.isNull("snapshot") }
+    if (waiting) RefreshVisiblePage(session, read.loading, 3_000L) { revision++ }
     if (read.failed) NessieErrorState(session.copy("dev.t3.loadError"), onRetry = actions::refresh,
         layout = NessieStateLayout.Inline)
     val threads = read.value.orEmpty().filter {

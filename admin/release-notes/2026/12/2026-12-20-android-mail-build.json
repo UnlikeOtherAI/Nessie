@@ -1,7 +1,10 @@
 {
   "schema": 1,
-  "title": "Restore the Android Mail build",
+  "title": "Retry unfinished Mail actions and resume work on Android",
   "changes": [
+    "Mail keeps failed threads selected so you can retry the original action, even when the remaining threads already look flagged or read.",
+    "Calendar shows the active calendar or account name, including in an empty week.",
+    "Open tickets and coding sessions directly from the Dev menu. Tickets waiting for you appear first.",
     "Fixed a build error in the Android mailbox list. Mail still skips the current mailbox and entries without a usable address."
   ]
 }

@@ -115,10 +115,10 @@ internal fun CalendarDayTimeline(
         for (event in calendar.rows("events")) {
             val interval = calendarEventInterval(event)?.intersect(day) ?: continue
             entries.add(TimelineEntry(interval, session.eventTitle(event),
-                NessieTone.Accent, event, calendar, calendar.text("name"),
+                NessieTone.Accent, event, calendar, session.calendarName(calendar),
                 CalendarSelection("calendars", calendar.id, eventKey(event))))
         }
-        lane(calendar.text("name"), first)
+        lane(session.calendarName(calendar), first)
     }
     if (lanes.isNotEmpty()) {
         val ticks = listOf(0, 6, 12, 18).mapNotNull { hour ->

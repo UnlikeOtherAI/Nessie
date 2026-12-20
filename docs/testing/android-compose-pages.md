@@ -286,15 +286,21 @@ succeeds, stop retrying and verify that composing again does not repost it.
   Use `enable-mail` to restore the fixture.
 - On page two choose Select and Select all. Both visited pages should count.
   Set `partial-mail` before flagging. Only Budget should remain selected.
-  Retry and check that the first thread did not receive another request.
+  Tap Retry · Flag and check that only Budget received a second request.
+  Repeat with Budget already flagged and the first thread unflagged. The retry
+  must still flag Budget. Check the same case for Mark read with Budget read.
+  For Move, verify that retry uses the original destination in each mailbox.
   If the reader is open on Budget during a partial archive, it must stay open.
 - From the account list check Connect your own and AI apps. Open the More
   actions menu of a readable mailbox and verify both account settings and
   AI apps. Check the same programs destination from a live email endpoint.
 - In Calendar, choose two people, focus a Nessie calendar and use Show all.
-  Both people should still be selected. Leaving a connected account instead
+  Check the focused name above Show all even in an empty week. Both people
+  should still be selected after clearing the focus. Leaving a connected account instead
   clears its implicit personal week and people filter.
-- In a restored Dev menu, open Builderella, Failing CI, DeepTest and Model
+- In a restored Dev menu, find ST-2 above ST-1 on both phone and tablet.
+  Open each ticket directly and check its title, status and Back destination.
+  Open Builderella, Failing CI, DeepTest and Model
   preferences in turn. Each should open its own hosted page in the selected team.
 - Use `ANDROID_RESUME_FIXTURE=expire-sheet` and `ANDROID_TRANSCRIPT_DELAY_MS=5000`.
   Write part of an internal note in Casey Morgan's conversation and tap a

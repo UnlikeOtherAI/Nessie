@@ -163,7 +163,7 @@
       "Vél: undir <strong>Availability</strong> stillirðu hvað vélin er, tímana fyrir forritunarlotur og smíðar, <strong>Sessions at once</strong> og <strong>Lend to the team</strong>, eða ýtir á <strong>Pause all work</strong> eða <strong>Resume work</strong>. Hver valkostur vistast um leið og þú velur hann. Tímar fylgja tímabeltinu sem sýnt er undir dögunum."
     ],
     "pages": "<strong>Monitor</strong> og <strong>Sessions</strong> flipar véla, <strong>Live load</strong> á <strong>Machines</strong>, <strong>Failing CI</strong> og lota sem Nessie Computer keyrir sjálft opnast inni í forritinu sem sömu síður og vafrinn sýnir. Til baka fer með þig þangað sem þú varst. Sími sem er haldið á hlið sýnir allt Dev sem síður. Verkmiðarnir, vélarnar og hverjir mega breyta þeim eru þau sömu og í vafranum.",
-    "android": "Á Android skaltu opna Meira og velja Dev til að skoða verkbeiðnir, lesa lotuskrár eða breyta því hvenær tölva er tiltæk."
+    "android": "Á Android skaltu opna Meira og velja Dev til að skoða verkbeiðnir, lesa lotuskrár eða breyta því hvenær tölva er tiltæk. Opnaðu verkbeiðni eða forritunarlotu í Dev-valmyndinni. Verkbeiðnir sem bíða eftir svari frá þér birtast fyrst."
   },
   "words": {
     "title": "Hvað orðin þýða",

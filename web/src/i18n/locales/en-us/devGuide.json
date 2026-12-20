@@ -163,7 +163,7 @@
       "A machine: on <strong>Availability</strong>, set what the machine is, the hours for coding sessions and builds, <strong>Sessions at once</strong> and <strong>Lend to the team</strong>, or press <strong>Pause all work</strong> or <strong>Resume work</strong>. Each choice saves when you make it. Hours use the time zone shown under the days."
     ],
     "pages": "A machine's <strong>Monitor</strong> and <strong>Sessions</strong> tabs, <strong>Live load</strong> on <strong>Machines</strong>, <strong>Failing CI</strong> and a session that Nessie Computer runs itself open inside the app as the same pages the browser shows. Back returns you to where you were. A phone held sideways shows all of Dev as pages. The tickets, the machines and who may change them are the same as in the browser.",
-    "android": "On Android, open More and choose Dev to check tickets, read session logs or change a machine’s availability."
+    "android": "On Android, open More and choose Dev to check tickets, read session logs or change a machine’s availability. Open a ticket or coding session from the Dev menu. Tickets waiting for your input appear first."
   },
   "words": {
     "title": "What the words mean",

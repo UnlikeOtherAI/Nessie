@@ -163,7 +163,7 @@
       "Mašina: pod <strong>Dostupnost</strong> podesite šta je mašina, sate za programerske sesije i buildove, <strong>Sesija odjednom</strong> i <strong>Posudi timu</strong>, ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki izbor se sprema čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana."
     ],
     "pages": "Kartice <strong>Nadzor</strong> i <strong>Sesije</strong> mašine, <strong>Opterećenje uživo</strong> na stranici <strong>Mašine</strong>, <strong>CI koji ne prolazi</strong> i sesija koju Nessie Computer sam pokreće otvaraju se unutar aplikacije kao iste stranice koje prikazuje preglednik. Natrag vas vraća tamo gdje ste bili. Telefon okrenut vodoravno prikazuje cijeli Dev kao stranice. Tiketi, mašine i ko ih smije mijenjati isti su kao u pregledniku.",
-    "android": "Na Androidu otvorite Više i odaberite Dev da pregledate tikete, pročitate zapise sesija ili promijenite dostupnost računara."
+    "android": "Na Androidu otvorite Više i odaberite Dev da pregledate tikete, pročitate zapise sesija ili promijenite dostupnost računara. Iz menija Dev otvorite zadatak ili sesiju programiranja. Prvi su zadaci koji čekaju vaš odgovor."
   },
   "words": {
     "title": "Šta riječi znače",

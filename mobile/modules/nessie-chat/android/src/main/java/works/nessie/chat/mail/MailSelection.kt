@@ -37,10 +37,35 @@ internal fun mailThreadStatus(
 
 internal data class MailFlags(val unread: Boolean, val flagged: Boolean)
 
-/** Belongs to the mailbox search, not one server cursor. */
+internal data class MailRetry(val action: String, val destinations: Map<AndroidMailAccount, String>) {
+    val titleKey get() = when (action) {
+        "flag" -> "Flag"
+        "unflag" -> "Unflag"
+        "mark_read" -> "Mark read"
+        "mark_unread" -> "Mark unread"
+        "trash" -> "Trash"
+        "move" -> "Move"
+        "archive" -> "Archive"
+        else -> error("Unknown mail action")
+    }
+}
+
+/** Loaded and selected identities belong to one mailbox search across all its cursors. */
 internal class MailBatch {
     var editing by mutableStateOf(false)
     var selected by mutableStateOf<Map<MailSelectionId, MailFlags>>(emptyMap())
+
+    var retry by mutableStateOf<MailRetry?>(null)
+        private set
+
+    fun begin(action: String, destinations: Map<AndroidMailAccount, String>) {
+        if (editing) retry = MailRetry(action, destinations.toMap())
+    }
+
+    fun choose(items: Map<MailSelectionId, MailFlags>) {
+        if (items.keys != selected.keys) retry = null
+        selected = items
+    }
 
     private val pages = linkedMapOf<String?, Map<MailSelectionId, MailFlags>>()
 
@@ -51,11 +76,12 @@ internal class MailBatch {
         if (editing) selected = refreshed(page)
     }
 
-    fun selectAll() {
-        selected = buildMap {
+    fun selectAll(readable: Set<AndroidMailAccount>) {
+        restrictTo(readable)
+        choose(buildMap {
             putAll(selected)
             for (page in pages.values) putAll(page)
-        }
+        })
     }
 
     fun forget(ids: Set<MailSelectionId>) {
@@ -85,6 +111,7 @@ internal class MailBatch {
     fun clear() {
         selected = emptyMap()
         editing = false
+        retry = null
     }
 
     fun restrictTo(readable: Set<AndroidMailAccount>) = retain { it in readable }
@@ -92,6 +119,7 @@ internal class MailBatch {
 
     private fun retain(allowed: (AndroidMailAccount) -> Boolean) {
         selected = selected.filterKeys { allowed(it.account) }
+        retry = if (selected.isEmpty()) null else retry?.let { it.copy(destinations = it.destinations.filterKeys(allowed)) }
         for (entry in pages.entries) entry.setValue(entry.value.filterKeys { allowed(it.account) })
     }
 
@@ -127,7 +155,7 @@ internal fun MailThreadRows(
     var moveTo by remember { mutableStateOf<Map<AndroidMailAccount, String>?>(null) }
     var movingSingle by remember { mutableStateOf<MailSelectionId?>(null) }
     val page = items.mapValues { (_, row) -> MailFlags(row.optBoolean("unread"), row.optBoolean("flagged")) }
-    val refreshed = batch.refreshed(page)
+    val refreshed = batch.refreshed(page).filterKeys { it.account in readable }
     LaunchedEffect(batch, cursor, rows, readable) { batch.loaded(cursor, page) }
     val targets = if (editing) refreshed else page.filterKeys { it == (more ?: movingSingle) }
     val enabled = actions.busy == null
@@ -135,11 +163,13 @@ internal fun MailThreadRows(
         action: String, destinations: Map<AndroidMailAccount, String> = emptyMap(),
         ids: Set<MailSelectionId> = targets.keys,
     ) {
-        val groups = mailBatches(ids)
+        val groups = mailBatches(ids.filterTo(mutableSetOf()) { it.account in readable })
         if (groups.isEmpty() || !enabled) return
         actions.submit("mail-batch", copy("mail.organiseFailed")) {
+            batch.begin(action, destinations)
             try {
                 for (group in groups) {
+                    if (editing) check(batch.selected.keys.containsAll(group))
                     val mailbox = group.first().account
                     val source = group.first().folder
                     val destination = if (action == "move") destinations.getValue(mailbox) else null
@@ -164,9 +194,15 @@ internal fun MailThreadRows(
     }
     if (editing) {
         NessieText(copy("%lld selected", targets.size), role = NessieTextRole.LabelStrong)
-        PageButton(copy("Select all"), enabled) { batch.selectAll() }
+        PageButton(copy("Select all"), enabled) { batch.selectAll(readable) }
     }
-    if (targets.isNotEmpty() && (editing || more != null)) {
+    val retry = batch.retry
+    if (editing && targets.isNotEmpty() && retry != null && enabled) {
+        // Preserve the operation even when the remaining rows would suggest the opposite toggle.
+        PageButton(copy("Retry") + " · " + copy(retry.titleKey)) {
+            organise(retry.action, retry.destinations)
+        }
+    } else if (targets.isNotEmpty() && (editing || more != null)) {
         val allRead = targets.values.none { it.unread }
         val flagged = targets.values.all { it.flagged }
         val entries = listOf(
@@ -221,7 +257,7 @@ internal fun MailThreadRows(
                 isSelected = chosen || !editing && id == reading,
                 isEmphasized = row.optBoolean("unread"),
                 onClick = if (!enabled) null else ({
-                    if (editing) batch.selected = if (chosen) refreshed - id else refreshed + (id to page.getValue(id))
+                    if (editing) batch.choose(if (chosen) refreshed - id else refreshed + (id to page.getValue(id)))
                     else if (onRead != null) onRead(id)
                     else session.open(clientsQuery(id.account.path + "/threads/" + segment(id.thread), mapOf("folder" to id.folder)))
                 }),

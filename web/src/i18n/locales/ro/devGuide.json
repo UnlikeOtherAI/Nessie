@@ -163,7 +163,7 @@
       "O mașină: la <strong>Availability</strong> (Disponibilitate) stabiliți ce este mașina, orele pentru sesiunile de programare și compilări, <strong>Sessions at once</strong> (Sesiuni simultane) și <strong>Lend to the team</strong> (Împrumută echipei), sau apăsați <strong>Pause all work</strong> (Pune pe pauză tot lucrul) ori <strong>Resume work</strong> (Reia lucrul). Fiecare alegere se salvează când o faceți. Orele folosesc fusul orar afișat sub zile."
     ],
     "pages": "Filele <strong>Monitor</strong> (Monitorizare) și <strong>Sessions</strong> (Sesiuni) ale unei mașini, <strong>Live load</strong> (Încărcare în direct) din <strong>Machines</strong>, <strong>Failing CI</strong> (CI cu erori) și o sesiune pe care Nessie Computer o rulează singur se deschid în aplicație ca aceleași pagini pe care le afișează browserul. Înapoi vă duce unde ați fost. Un telefon ținut orizontal afișează tot Dev ca pagini. Tichetele, mașinile și cine le poate modifica sunt aceleași ca în browser.",
-    "android": "Pe Android, deschide Mai multe și alege Dev pentru a verifica tichetele, a citi jurnalele sesiunilor sau a modifica disponibilitatea unui calculator."
+    "android": "Pe Android, deschide Mai multe și alege Dev pentru a verifica tichetele, a citi jurnalele sesiunilor sau a modifica disponibilitatea unui calculator. Deschide un tichet sau o sesiune de programare din meniul Dev. Tichetele care așteaptă răspunsul tău apar primele."
   },
   "words": {
     "title": "Ce înseamnă cuvintele",

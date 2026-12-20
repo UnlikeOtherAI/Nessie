@@ -163,7 +163,7 @@
       "Stroj: v <strong>Dostupnost</strong> nastavte, čím stroj je, hodiny pro programovací relace a buildy, <strong>Relace najednou</strong> a <strong>Půjčit týmu</strong>, nebo stiskněte <strong>Pozastavit všechnu práci</strong> či <strong>Obnovit práci</strong>. Každá volba se uloží, jakmile ji provedete. Hodiny používají časové pásmo zobrazené pod dny."
     ],
     "pages": "Karty <strong>Sledování</strong> a <strong>Relace</strong> stroje, <strong>Živá zátěž</strong> na stránce <strong>Stroje</strong>, <strong>Neúspěšné kontroly CI</strong> a relace, kterou Nessie Computer spouští sám, se v aplikaci otevřou jako stejné stránky, jaké ukazuje prohlížeč. Zpět vás vrátí tam, kde jste byli. Telefon držený na šířku zobrazí celý Vývoj jako stránky. Tikety, stroje i to, kdo je smí měnit, jsou stejné jako v prohlížeči.",
-    "android": "Na Androidu otevřete Další a vyberte Dev. Můžete prohlížet tikety, číst záznamy relací a měnit dostupnost počítače."
+    "android": "Na Androidu otevřete Další a vyberte Dev. Můžete prohlížet tikety, číst záznamy relací a měnit dostupnost počítače. Z nabídky Dev otevřete úkol nebo programovací relaci. Jako první uvidíte úkoly, které čekají na vaši odpověď."
   },
   "words": {
     "title": "Co slova znamenají",

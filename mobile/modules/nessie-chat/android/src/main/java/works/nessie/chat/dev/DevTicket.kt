@@ -12,7 +12,7 @@ internal fun DevTicket(session: PageSession, id: String) {
     DevScreen(session, key.takeIf { it.isNotBlank() && it != id } ?: session.dev("ticket.title"), actions) {
         DevReadResult(session, read, actions, "ticket.loadError") { ticket ->
             NessieCard {
-                NessieCardHeader(ticket.text("title"), status = session.devWord("stage", ticket.text("stage")))
+                NessieCardHeader(ticket.text("title"), status = session.devWord("workStage", ticket.text("stage")))
                 CardText(devDetails(ticket.obj("project").text("name"), ticket.obj("board").text("name")))
                 CardText(session.devWord("stageReason", ticket.text("stageReason")))
                 val agent = ticket.obj("agent").text("name")

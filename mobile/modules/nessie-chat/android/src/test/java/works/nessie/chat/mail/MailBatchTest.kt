@@ -33,20 +33,44 @@ class MailBatchTest {
         batch.loaded(null, mapOf(a to unread, c to read))
         batch.loaded("next", mapOf(b to read))
         batch.editing = true
-        batch.selectAll()
+        batch.selectAll(setOf(first, second))
         assertEquals(setOf(a, b, c), batch.selected.keys)
         batch.confirmed(setOf(a), "archive")
         assertEquals(setOf(b, c), batch.selected.keys)
         batch.remove(second)
         batch.clear()
-        batch.selectAll()
+        batch.selectAll(setOf(first, second))
         assertEquals(mapOf(b to read), batch.selected)
         batch.loaded("next", mapOf(b to unread))
-        batch.selectAll()
+        batch.selectAll(setOf(first, second))
         assertEquals(mapOf(b to unread), batch.selected)
         batch.reset()
-        batch.selectAll()
+        batch.selectAll(setOf(first, second))
         assertTrue(batch.selected.isEmpty())
+    }
+
+    @Test fun retryKeepsTheOriginalActionWhenOnlyAnAlreadyFlaggedThreadRemains() {
+        val batch = MailBatch()
+        val a = MailSelectionId(first, "inbox", "1")
+        val b = MailSelectionId(second, null, "1")
+        batch.loaded(null, mapOf(a to unread))
+        batch.loaded("page2", mapOf(b to read))
+        batch.editing = true
+        batch.selectAll(setOf(first, second))
+        batch.begin("flag", emptyMap())
+        batch.confirmed(setOf(a), "flag")
+        assertEquals(mapOf(b to read), batch.selected)
+        assertEquals("flag", batch.retry?.action)
+        batch.loaded("page2", mapOf(b to read.copy(flagged = false)))
+        assertEquals("flag", batch.retry?.action)
+        batch.choose(emptyMap())
+        assertNull(batch.retry)
+        batch.selectAll(setOf(first))
+        assertEquals(setOf(a), batch.selected.keys)
+        batch.begin("move", mapOf(first to "archive"))
+        assertEquals("archive", batch.retry?.destinations?.get(first))
+        batch.remove(first)
+        assertNull(batch.retry)
     }
 
     @Test fun selectionsAreSeparatedByAccountAndFolderWithinTheRequestLimit() {
