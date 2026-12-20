@@ -10,6 +10,9 @@ test('debug export contains only app URL and issued code', () => {
 test('account menu and Advanced reuse the debug dialog without a floating shell issuer', () => {
   assert.doesNotMatch(read('layouts/AdminShellLayout.tsx'), /SessionDebugCode/)
   assert.match(read('layouts/admin-shell/UserMenuTrigger.tsx'), /<SessionDebugCode open=\{debugOpen\}/)
-  assert.match(read('pages/admin/SessionDebugPage.tsx'), /<SessionDebugCode open=\{open\}/)
+  const page = read('pages/admin/SessionDebugPage.tsx')
+  assert.match(page, /<SessionDebugCode open=\{open\}/)
+  assert.match(page, /<EmptyState\b/)
+  assert.match(page, /label:\s*commonT\('sessionDebug\.create'\)/)
   assert.match(read('components/shared/LoginSessionImportButton.tsx'), /parseSessionDebugImport/)
 })

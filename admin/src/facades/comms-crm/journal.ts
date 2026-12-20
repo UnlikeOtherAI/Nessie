@@ -9,10 +9,11 @@ import { useCrmIdentity } from './records'
 export const crmJournalBase = (schema: CrmObject, recordId: string) =>
   `${crmProfilesBase(schema)}/objects/${encodeURIComponent(schema.objectId)}/records/${encodeURIComponent(recordId)}/journal`
 
-export const useCrmJournal = (schema: CrmObject, recordId: string) => {
+export const useCrmJournal = (schema: CrmObject, recordId: string, enabled = true) => {
   const api = useApiClient()
   const identity = useCrmIdentity()
   return useInfiniteQuery({
+    enabled: enabled && Boolean(recordId),
     queryKey: commsCrmKeys.journal(identity, 'timeline', schema, recordId),
     initialPageParam: '',
     queryFn: async ({ pageParam }) =>
@@ -23,10 +24,11 @@ export const useCrmJournal = (schema: CrmObject, recordId: string) => {
   })
 }
 
-export const useCrmRelationshipContext = (schema: CrmObject, recordId: string) => {
+export const useCrmRelationshipContext = (schema: CrmObject, recordId: string, enabled = true) => {
   const api = useApiClient()
   const identity = useCrmIdentity()
   return useInfiniteQuery({
+    enabled: enabled && Boolean(recordId),
     queryKey: commsCrmKeys.journal(identity, 'context', schema, recordId),
     initialPageParam: '',
     queryFn: async ({ pageParam }) =>

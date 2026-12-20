@@ -83,6 +83,8 @@ export type ListConnectedMailThreadsInput = {
   pageSize: number
   query?: string
   unreadOnly?: boolean
+  flaggedOnly?: boolean
+  hasAttachments?: boolean
   filter?: ConnectedMailThreadFilter
   /** A sender filter: IMAP FROM substring, Gmail `from:` token match. */
   from?: string
@@ -107,6 +109,7 @@ const listMicrosoftMail = async (
   try {
     const page = await listMicrosoftThreads(microsoftClient(deps), credential.credential.accessToken, {
       folder: input.folder, pageSize: input.pageSize, pageToken: input.cursor, unreadOnly: input.unreadOnly,
+      flaggedOnly: input.flaggedOnly, hasAttachments: input.hasAttachments,
       filter: input.filter, query: input.query, from: input.from, to: input.to, subject: input.subject,
       since: input.since, before: input.before,
       ...(external ? { externalReader: { signal: external.signal } } : {}),

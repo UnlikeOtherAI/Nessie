@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Fix MCP mail search filters, spreadsheet skill guidance, and table create schema copy",
+  "changes": [
+    "Paired mail search (`nessie_mail_search`) now applies `flaggedOnly` and `hasAttachments` together across Gmail, Microsoft 365, and IMAP instead of dropping `hasAttachments`.",
+    "Updated the spreadsheets MCP skill to match supported `nessie_sheet_structure` actions without advertising unsupported cell merges, and documented all table column kinds and text formats on `nessie_table_create`."
+  ]
+}

@@ -6,7 +6,7 @@ import { Icon } from '../../components/primitives/icons'
 import { IdentityTile } from '../../components/primitives/IdentityTile'
 import { fetchTeamHostUrl, useTenantHost, type TenantOrganisation } from '../../facades/team/tenant-host'
 import { formErrorMessage } from '../../facades/forms/form-errors'
-import { createApiClient } from '../../lib/api-client'
+import { createSessionAuthClient } from '../../lib/api-client'
 import { readTeamAddressHandoffUrl, tenantHandoffNavigation } from '../../lib/browser-handoff'
 import { identityInitials } from '../../lib/identity-shape'
 import { teamDirectoryImageUrl } from '../../lib/team-avatar'
@@ -50,8 +50,10 @@ export const OrgPortal = ({
   signInOrigin: string | null
 }) => {
   const { t } = useTranslation('shell')
-  const { me, readCurrentToken, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam }
-    = useAuthSession()
+  const {
+    admission, me, readCurrentToken, readCurrentAccountSlot, readCurrentUserId,
+    refreshAccessToken, sessionMode, sessionState, switchUoaTeam,
+  } = useAuthSession()
   const { data: host } = useTenantHost()
   const depart = useEntryDeparture()
   // The pick is owned above the appearance boundary: applying the switched
@@ -109,6 +111,7 @@ export const OrgPortal = ({
         departure = 'document'
         return
       }
+      const sessionAuth = { admission, refreshAccessToken, sessionMode }
       // Resolve the selected team's address before navigating. Its same-host
       // address recovers a failed cold lookup; another origin must be its
       // verified address rather than a canonical origin with a separate session.
@@ -123,12 +126,14 @@ export const OrgPortal = ({
         // was on before and refuses to run once that has changed, so the
         // lookup was never sent, read as "no address", and every team picked
         // here opened on the canonical origin instead of its own.
-        fetchTeamUrl: () => fetchTeamHostUrl(createApiClient(readCurrentToken()), team.teamId, { throwOnError: true }),
+        fetchTeamUrl: () => fetchTeamHostUrl(
+          createSessionAuthClient(readCurrentToken(), sessionAuth), team.teamId, { throwOnError: true },
+        ),
         inNativeShell: isNativeShell(),
       })
       if (!isCurrent(attempt)) return
       if (destination.kind === 'document') {
-        const href = await prepareTenantDocumentNavigation(destination.href, readCurrentToken())
+        const href = await prepareTenantDocumentNavigation(destination.href, readCurrentToken(), sessionAuth)
         if (!isCurrent(attempt)) return
         depart(href)
         departure = 'document'

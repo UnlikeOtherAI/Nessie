@@ -286,3 +286,14 @@ test('trailing assistant actions follow shell controls without losing their resp
   published.handlers.assistant?.()
   assert.equal(opened, true)
 })
+
+test('ResponsivePageHeader never renders an unlabelled ellipsis measurement button and labels overflow triggers', () => {
+  const header = source('../src/components/shared/ResponsivePageHeader.tsx')
+  // Measurement mirrors live inside inert hidden containers and use non-button
+  // placeholders for the ellipsis trigger so no unlabelled <button> leaks into DOM.
+  assert.doesNotMatch(header, /ref=\{moreMeasureRef\}>\s*<button\b/)
+  assert.match(header, /ref=\{moreMeasureRef\}>\s*<span\b/)
+  assert.match(header, /aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden" inert/)
+  assert.match(header, /tabIndex=\{measuring \? -1 : undefined\}/)
+  assert.match(header, /action\.icon === 'ellipsis' \? t\('header\.moreActions'\) : ''/)
+})

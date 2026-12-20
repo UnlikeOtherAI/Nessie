@@ -62,11 +62,11 @@ const searchSource = async (
 ) => {
   if (isDisallowedExternalFolder(target.folder)) return { status: 'unsupported_folder' }
   const folder = normalizeFolderForGrant(grant, target.folder)
-  const filter = filters.flaggedOnly ? 'flagged' : filters.hasAttachments ? 'files' : undefined
   const binding = mailCursorBinding([
     'search', mail.credentialId, mail.userId, mail.teamId, grant.grantId, grant.source, grant.accountId,
     folder ?? null, filters.query ?? null, filters.from ?? null, filters.to ?? null,
-    filters.subject ?? null, filters.since ?? null, filters.unreadOnly ?? false, filter ?? null,
+    filters.subject ?? null, filters.since ?? null, filters.unreadOnly ?? false,
+    filters.flaggedOnly ?? false, filters.hasAttachments ?? false,
   ])
   const resume = target.cursor ? resumeMailCursor(mail.secret, binding, target.cursor) : undefined
   if (resume === null) return { status: 'search_again' }
@@ -84,7 +84,8 @@ const searchSource = async (
           subject: filters.subject,
           since: filters.since,
           unreadOnly: filters.unreadOnly,
-          filter,
+          flaggedOnly: filters.flaggedOnly,
+          hasAttachments: filters.hasAttachments,
           folder,
           cursor,
           pageSize: filters.pageSize,

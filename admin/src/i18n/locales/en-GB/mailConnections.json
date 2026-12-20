@@ -263,7 +263,7 @@
     "unknownSender": "Unknown sender",
     "to": "To",
     "you": "you",
-    "cc": "cc",
+    "cc": "Cc",
     "reply": "Reply",
     "replyAll": "Reply all",
     "restore": "Restore",
@@ -324,7 +324,11 @@
     "selectDocument": "Select document",
     "sendingCountdown": "Sending in {{seconds}}s…",
     "showAllRecipients": "Show all",
-    "untitledDocument": "Untitled document"
+    "untitledDocument": "Untitled document",
+    "leaveTitle": "Discard this draft?",
+    "leaveBody": "Your unsent email will be lost if you leave this page.",
+    "leaveStay": "Keep editing",
+    "leaveDiscard": "Discard draft"
   },
   "mailErrors": {
     "chooseMailbox": "Choose a mailbox first.",

@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ApiClientError } from '@nessie/client-core'
 import { INTERFACE_APP_BASE_PATH } from '@nessie/schemas'
 
 import { tenantHostKeys } from './keys'
@@ -8,6 +7,9 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useSessionQueryClient } from '../../providers/session-query-client'
 import { createSessionReadClient, renewExpiredBearer } from '../../lib/api-client'
 import { resolveTenantHost, type TenantHost, type TenantTeam } from '../../lib/tenant-host'
+import {
+  shouldForgetTenantTeamAnswer, shouldRetryTenantHostError, tenantHostRetryDelay,
+} from '../../lib/tenant-host-retry'
 import {
   forgetTenantTeamAnswer, readTenantTeamAnswer, rememberTenantTeamAnswer,
 } from '../../lib/tenant-team-storage'
@@ -72,9 +74,11 @@ export const useTenantHost = () => {
     // for the document — so never refetch it.
     staleTime: Infinity,
     gcTime: Infinity,
-    // Retry one dropped read before the gate offers recovery. A failed public
-    // lookup never establishes that the browser is on the ordinary host.
-    retry: 1,
+    // Retry transient gateway/transport drops with bounded jittered backoff
+    // before the gate offers recovery. A failed public lookup never
+    // establishes that the browser is on the ordinary host.
+    retry: shouldRetryTenantHostError,
+    retryDelay: tenantHostRetryDelay,
     placeholderData: keepPreviousData,
     queryFn: () =>
       // This is a public hostname lookup. A stale bearer must not turn its
@@ -124,8 +128,10 @@ export const useTenantTeam = (enabled: boolean, userId: string | null) => {
     staleTime: Infinity,
     gcTime: Infinity,
     // An unavailable resolver is different from a verified no-team answer.
-    // One bounded retry recovers a dropped upstream read on a cold link.
-    retry: (failureCount, error) => failureCount < 1 && error instanceof ApiClientError && error.status === 503,
+    // Bounded jittered retries recover transient 502/503/504 and network drops
+    // during rolling deploys without surfacing unavailable prematurely.
+    retry: shouldRetryTenantHostError,
+    retryDelay: tenantHostRetryDelay,
     placeholderData: keepPreviousData,
     queryFn: () => {
       const renew = () => refreshAccessToken({ mode: sessionMode, token })
@@ -135,15 +141,15 @@ export const useTenantTeam = (enabled: boolean, userId: string | null) => {
   }, queryClient)
 
   const answeredTeam = query.isSuccess && !query.isPlaceholderData ? query.data.team : undefined
-  const failed = query.isError
+  const forgetOnError = query.isError && shouldForgetTenantTeamAnswer(query.error)
   const addressKey = address ? JSON.stringify([address.origin, address.slug, address.userId]) : null
   useEffect(() => {
     if (!address) return
-    if (failed) forgetTenantTeamAnswer(address)
+    if (forgetOnError) forgetTenantTeamAnswer(address)
     else if (answeredTeam) rememberTenantTeamAnswer(address, answeredTeam, query.dataUpdatedAt)
     // `address` is rebuilt every render; `addressKey` is its identity.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [addressKey, answeredTeam, failed, query.dataUpdatedAt])
+  }, [addressKey, answeredTeam, forgetOnError, query.dataUpdatedAt])
 
   return query
 }

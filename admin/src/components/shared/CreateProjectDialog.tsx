@@ -40,8 +40,13 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const trimmedName = name.trim()
-    setNameError(trimmedName ? undefined : tCommon('required'))
-    if (!trimmedName || !teamId) return
+    if (!trimmedName) {
+      setNameError(t('createDialog.nameRequired'))
+      nameInputRef.current?.focus()
+      return
+    }
+    setNameError(undefined)
+    if (!teamId) return
 
     setFormError(null)
     try {

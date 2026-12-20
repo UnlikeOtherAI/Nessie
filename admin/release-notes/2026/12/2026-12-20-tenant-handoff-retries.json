@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep team sign-in and host routing resilient during deployments",
+  "changes": [
+    "Retry transient 502, 503, 504, and network errors with bounded backoff when resolving team hosts and switching teams, without wiping cached team routing state.",
+    "Renew expired access tokens automatically before and during tenant handoff requests instead of failing after tab sleep or deployment restarts."
+  ]
+}

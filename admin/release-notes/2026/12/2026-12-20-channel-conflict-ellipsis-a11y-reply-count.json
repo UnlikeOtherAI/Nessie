@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Fix duplicate channel errors, page-header overflow accessibility, and live reply counts",
+  "changes": [
+    "Show a localized conflict error when creating a channel whose name already exists (HTTP 409) and trim leading or trailing hyphens from the channel name on submit.",
+    "Remove unlabelled hidden ellipsis buttons from ResponsivePageHeader measurement mirrors and mark measurement wrappers inert while ensuring header overflow triggers always expose accessible labels and titles.",
+    "Update cached parent message reply counts immediately when posting a thread reply or receiving reply metadata events so the channel timeline reflects new replies without reloading."
+  ]
+}

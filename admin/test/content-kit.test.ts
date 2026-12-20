@@ -260,7 +260,7 @@ test('a FormField without an error leaves the control valid and undescribed', ()
   assert.doesNotMatch(markup, /role="alert"/)
 })
 
-test('a required field says so visibly, not only by refusing to submit', () => {
+test('a required field says so visibly and on the control itself, not only by refusing to submit', () => {
   const markup = render(
     createElement(
       FormField,
@@ -270,6 +270,7 @@ test('a required field says so visibly, not only by refusing to submit', () => {
   )
 
   assert.match(markup, /title="Required"/)
+  assert.match(markup, /<input[^>]*\brequired(?:=""|\b)/)
 })
 
 test('form-level messages carry the right urgency and render nothing when empty', () => {

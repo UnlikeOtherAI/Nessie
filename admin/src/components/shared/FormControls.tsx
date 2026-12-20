@@ -61,6 +61,7 @@ export const Input = ({ className, mono = false, size = 'default', ...rest }: In
       aria-invalid={field?.invalid || undefined}
       className={controlClass(size, mono, className)}
       id={field?.id}
+      required={field?.required || undefined}
       {...rest}
     />
   )
@@ -80,6 +81,7 @@ export const Select = ({ className, mono = false, size = 'default', ...rest }: S
       aria-invalid={field?.invalid || undefined}
       className={controlClass(size, mono, className)}
       id={field?.id}
+      required={field?.required || undefined}
       {...rest}
     />
   )
@@ -101,6 +103,7 @@ export const Textarea = ({
       aria-invalid={field?.invalid || undefined}
       className={controlClass(size, mono, className)}
       id={field?.id}
+      required={field?.required || undefined}
       {...rest}
     />
   )

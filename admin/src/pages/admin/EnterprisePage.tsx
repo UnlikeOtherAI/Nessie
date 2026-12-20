@@ -9,10 +9,14 @@ import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useTeamCustomDomain } from '../../facades/organization/custom-domain'
 import { OrganizationAdministrationGate } from '../settings/OrganizationAdministrationGate'
 
-function DomainSettings() {
+const isCustomDomainsUnavailable = (error: unknown): boolean =>
+  error instanceof ApiClientError && error.code === 'CUSTOM_DOMAINS_UNAVAILABLE'
+
+export function DomainSettings() {
   const { t } = useTranslation('settings')
   const { settings, save, test, remove } = useTeamCustomDomain()
   const [draft, setDraft] = useState<string | null>(null)
+  const unavailable = isCustomDomainsUnavailable(settings.error)
   const saved = settings.data?.domain
   const hostname = draft ?? saved?.hostname ?? ''
   const dirty = hostname.trim().toLowerCase() !== (saved?.hostname ?? '')
@@ -20,11 +24,15 @@ function DomainSettings() {
   const error = save.error ?? test.error ?? remove.error
   const feedback = error instanceof ApiClientError && error.code === 'INVALID_HOSTNAME' ? t('enterprise.invalid')
     : error instanceof ApiClientError && error.code === 'DOMAIN_IN_USE' ? t('enterprise.inUse')
+    : isCustomDomainsUnavailable(error) ? t('enterprise.unavailable')
     : formErrorMessage(error, t('enterprise.retry'))
   const checked = !dirty && test.data?.hostname === saved?.hostname ? test.data : null
 
   return <SettingsPanel title={t('enterprise.title')}>
-    <QueryState query={settings} loadingLabel={t('organization.checkingAccess')} errorLabel={t('enterprise.retry')}>
+    {unavailable ? (
+      <p className="text-sm text-[color:var(--tx2)]" role="status">{t('enterprise.unavailable')}</p>
+    ) : (
+      <QueryState query={settings} loadingLabel={t('organization.checkingAccess')} errorLabel={t('enterprise.retry')}>
       {() => <div className="grid max-w-2xl gap-4">
         <form className="grid gap-2" onSubmit={event => {
           event.preventDefault()
@@ -73,7 +81,8 @@ function DomainSettings() {
         <p className="text-sm text-[color:var(--tx2)]">{t('enterprise.original', { url: settings.data?.canonical })}</p>
         {error && <p role="alert">{feedback}</p>}
       </div>}
-    </QueryState>
+      </QueryState>
+    )}
   </SettingsPanel>
 }
 

@@ -153,5 +153,6 @@
   "columnNamed": "Sloupec {{column}}",
   "liveStructuralConflictUnparseable": "Spreadsheet se změnil způsobem, který tato stránka nedokáže zpracovat.",
   "liveBatchRefused": "Změnu ve spreadsheetu se nepodařilo použít.",
-  "importedSpreadsheet": "Spreadsheet importován"
+  "importedSpreadsheet": "Spreadsheet importován",
+  "formulaBar": "Řádek vzorců"
 }

@@ -33,6 +33,9 @@ import { SupervisedConversationsDialog } from '../supervision/SupervisionDialogs
 import type { SupervisedMember } from '../supervision/SupervisedConversationsReader'
 import { MemberInvitationDetailsDialog } from './MemberInvitationDetailsDialog'
 import { TeamGuestsPanel } from './TeamGuestsPanel'
+import { invitationSubtitle } from './invitation-subtitle'
+
+export { invitationSubtitle }
 
 /** A list of the roster on screen: its members, its invitations, or the people switched off. */
 type RosterList = 'active' | 'pending' | 'deactivated'
@@ -66,12 +69,6 @@ const ORGANISATION_TAB = {
   label: 'members.everyone', value: 'organisation', compactLabel: 'members.everyoneCompact',
 } as const
 
-const dateLabel = (value: string | undefined, locale: string) => {
-  if (!value) return '—'
-  const date = new Date(value)
-  return Number.isNaN(date.valueOf()) ? '—' : date.toLocaleDateString(locale)
-}
-
 const disclosure = <span aria-hidden="true" className="text-xl leading-none text-[color:var(--tx3)]">›</span>
 
 /**
@@ -93,17 +90,6 @@ export const memberSubtitle = (member: ProviderPerson, scope: MemberRosterScope,
 /** The roster read answered that this team has no counterpart at the sign-in provider. */
 const teamNotLinked = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'TEAM_NOT_LINKED'
-
-const invitationSubtitle = (
-  invite: TeamInvitationRecord,
-  scope: MemberRosterScope,
-  locale: string,
-  t: (key: string, options?: Record<string, unknown>) => string,
-) => [
-  invite.email,
-  scope === 'organization' ? invite.team?.name : undefined,
-  invite.expiresAt ? t('members.teamSection.expires', { date: dateLabel(invite.expiresAt, locale) }) : undefined,
-].filter(Boolean).join(' · ')
 
 /**
  * The one roster of People, on an organisation bound to the sign-in provider:

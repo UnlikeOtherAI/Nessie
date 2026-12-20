@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Fix direct-message header names and call button tooltips",
+  "changes": [
+    "Show the person's live display name in the channel header, page title, and composer for self-DMs and 1:1 direct messages instead of \"Direct Message\".",
+    "Hide the call button in self-DMs and show an accurate \"Add another person to start a call\" tooltip on shared channels with fewer than two members instead of \"You can only start a call with humans for now\"."
+  ]
+}

@@ -267,7 +267,7 @@ export const AccountPage = ({ home }: { home: Home }) => {
       )}
       title={account.label}
     >
-      <AccountBody detail={detail.data} onGone={back} />
+      <AccountBody detail={detail.data} onGone={() => void navigate(settingsPath(listPath(home, account)), { replace: true })} />
     </SettingsPanel>
   )
 }

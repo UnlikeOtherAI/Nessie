@@ -19,9 +19,10 @@ export const PersonOverview = ({ schema, record, onSection }: {
 }) => {
   const { t, i18n } = useTranslation('commsCrm')
   const reference = { provider: schema.provider, teamId: schema.teamId, objectId: schema.objectId, recordId: record.id }
+  const isActive = !record.deletedAt
   const tasks = useClientTaskPreview(reference)
-  const timeline = useCrmJournal(schema, record.id)
-  const relationships = useCrmRelationshipContext(schema, record.id)
+  const timeline = useCrmJournal(schema, record.id, isActive)
+  const relationships = useCrmRelationshipContext(schema, record.id, isActive)
   const latest = timeline.data?.pages[0]?.items[0]
   const links = relationships.data?.pages.flatMap(page => page.items) ?? []
   const facts = schema.fields.flatMap(field => {

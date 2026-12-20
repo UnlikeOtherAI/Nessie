@@ -18,7 +18,10 @@ import {
 } from './spreadsheet-theme'
 import { buildWorkbook, initSpreadsheetEngine } from './workbook-engine'
 import { createWorkbookSiteAgentCapabilities } from './workbook-site-agent'
+import { FORMULA_BAR_TEXTAREA_SELECTOR, syncFormulaBarAccessibility } from './formula-bar-a11y'
 import { workbookViewport } from './workbook-visible-cells'
+
+export { FORMULA_BAR_TEXTAREA_SELECTOR, syncFormulaBarAccessibility }
 
 /** What the live layer (Phase 3b) is handed once the model is on screen. */
 export type WorkbookSession = {
@@ -219,6 +222,13 @@ export const WorkbookHost = ({
   // The widget mutates this object into CSS custom properties on its root, so a
   // new identity every render would restyle (and re-render) on every keystroke.
   const themeVariables = useMemo(() => theme, [theme])
+  const formulaBarLabel = t('formulaBar')
+
+  useEffect(() => {
+    const host = hostRef.current
+    if (!built || !themeVariables || !host) return undefined
+    return syncFormulaBarAccessibility(host, formulaBarLabel)
+  }, [built, formulaBarLabel, themeVariables])
 
   /**
    * The widget element itself is memoised, and that is load-bearing.

@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
 import type { KnowledgeInferenceOrigin } from '@nessie/schemas'
 
 const KNOWLEDGE_INDEX_SYSTEM_AGENT_ID =
@@ -42,13 +43,23 @@ export const resolvePersistedKnowledgeOrigin = async (
       authorType: true,
       page: {
         select: {
+          spaceId: true,
           teamId: true,
           userId: true,
         },
       },
     },
   })
-  if (!version?.page.teamId) {
+  if (!version) {
+    return null
+  }
+  const teamId = version.page.teamId ?? (version.page.spaceId
+    ? await resolveKnowledgeSpaceTeamId(client, {
+      organizationId: input.organizationId,
+      spaceId: version.page.spaceId,
+    })
+    : null)
+  if (!teamId) {
     return null
   }
 
@@ -70,7 +81,7 @@ export const resolvePersistedKnowledgeOrigin = async (
     runId: input.versionId,
     systemComponent:
       version.authorType === 'agent' ? undefined : input.systemComponent,
-    teamId: version.page.teamId,
+    teamId,
     userId,
   }
 }

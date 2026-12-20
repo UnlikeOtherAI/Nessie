@@ -5,14 +5,16 @@ import { formatCell, linkHref } from './cell-format'
 import { columnType, isNumericType, type GridColumn } from './column-types'
 
 type GridCellViewProps = {
+  canEdit?: boolean
   column: GridColumn
   value: TableCellValue | undefined
   locale: string
+  onToggleBoolean?: () => void
   yesNo: { yes: string; no: string }
 }
 
 /** The box a Yes/No cell is drawn as. */
-const BOX = 'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm'
+const BOX = 'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm p-0'
 
 /**
  * A cell's value in its type's form: a box for Yes/No — ticked for Yes, empty
@@ -21,23 +23,38 @@ const BOX = 'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm
  * with the column's unit and decimal places, dates as the admin writes them.
  * Any other empty cell is empty.
  */
-export const GridCellView = ({ column, locale, value, yesNo }: GridCellViewProps) => {
+export const GridCellView = ({
+  canEdit = false, column, locale, onToggleBoolean, value, yesNo,
+}: GridCellViewProps) => {
   const type = columnType(column)
   if (type === 'boolean') {
-    // A ticked or empty box, as a spreadsheet's checkbox column draws it.
-    if (value === true) {
-      return (
-        <span className={`${BOX} bg-[color:var(--sheet-cursor)] text-[color:var(--on-accent)]`}
-          data-testid="yes-no-box" title={yesNo.yes}>
-          <Icon name="check" size="xs" title={yesNo.yes} />
-        </span>
-      )
-    }
+    const checked = value === true
     const set = value === false
+    const label = column.name || (checked ? yesNo.yes : yesNo.no)
     return (
-      <span aria-hidden={set ? undefined : true} aria-label={set ? yesNo.no : undefined}
-        className={`${BOX} border-[1.5px] border-[color:var(--sheet-header-edge)] bg-[color:var(--sheet-bg)]`}
-        data-testid="yes-no-box" role={set ? 'img' : undefined} title={set ? yesNo.no : undefined} />
+      <button
+        aria-checked={checked}
+        aria-label={label}
+        className={`${BOX} ${checked
+          ? 'border-0 bg-[color:var(--sheet-cursor)] text-[color:var(--on-accent)]'
+          : 'border-[1.5px] border-[color:var(--sheet-header-edge)] bg-[color:var(--sheet-bg)]'} ${
+          canEdit ? 'cursor-pointer' : 'cursor-default'}`}
+        data-testid="yes-no-box"
+        disabled={!canEdit}
+        onClick={(event) => {
+          if (!canEdit || !onToggleBoolean || event.shiftKey) return
+          event.stopPropagation()
+          onToggleBoolean()
+        }}
+        onDoubleClick={(event) => event.stopPropagation()}
+        onMouseDown={(event) => event.preventDefault()}
+        role="checkbox"
+        tabIndex={-1}
+        title={checked ? yesNo.yes : set ? yesNo.no : undefined}
+        type="button"
+      >
+        {checked ? <Icon name="check" size="xs" /> : null}
+      </button>
     )
   }
   if (value === null || value === undefined || value === '') return null

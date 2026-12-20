@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Workflow designer save feedback and reliable agent creation",
+  "changes": [
+    "Switch the workflow designer into saved editing mode immediately after creating a workflow so the header updates cleanly and repeat clicks cannot create duplicates.",
+    "Show workflow save validation errors in a visible alert banner below the designer header.",
+    "Fix singular and plural step counts in the workflow detail summary across all supported languages.",
+    "Return the created agent instead of a 500 error if post-commit core document provisioning fails transiently, letting the next read or run repair it."
+  ]
+}

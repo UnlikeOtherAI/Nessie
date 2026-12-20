@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep signed-in sessions across browser tabs during token refresh",
+  "changes": [
+    "Persist the account cookie slot before updating or clearing the stored access token so other open browser tabs do not lose their account slot and get signed out during token refreshes or updates."
+  ]
+}

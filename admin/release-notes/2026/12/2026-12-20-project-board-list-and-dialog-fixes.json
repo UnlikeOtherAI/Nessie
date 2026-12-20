@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Hide cancelled and failed tickets in Board List view and clarify project/ticket form validation",
+  "changes": [
+    "Hide cancelled and failed tickets in the board List view unless Show archived is enabled, and display them as archived rows when shown.",
+    "Show create-specific validation copy when creating a ticket without a title or a project without a name, and focus the project name field on empty submit."
+  ]
+}

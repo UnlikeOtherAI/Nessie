@@ -29,7 +29,10 @@ type GrantFixture = {
 }
 
 type FindManyArgs = {
-  where?: { toolId?: { in?: string[] } }
+  where?: {
+    OR?: Array<{ agent?: { deletedAt?: unknown } }>
+    toolId?: { in?: string[] }
+  }
   orderBy?: unknown
 }
 
@@ -131,6 +134,8 @@ test('attachGrantsToRegistryEntries returns each entry with its own grants', asy
   // One findMany call carrying every tool id — no N+1.
   assert.equal(findManyCalls.length, 1)
   assert.deepEqual(findManyCalls[0]!.where?.toolId?.in, ['tool-1', 'tool-2'])
+  const agentClause = findManyCalls[0]!.where?.OR?.find((clause) => 'agent' in clause)?.agent
+  assert.equal(agentClause?.deletedAt, null)
 })
 
 test('attachGrantsToRegistryEntries leaves grants empty for tools with no grants', async () => {
