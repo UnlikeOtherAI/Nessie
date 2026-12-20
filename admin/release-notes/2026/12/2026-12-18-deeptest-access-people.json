@@ -2,6 +2,7 @@
   "schema": 1,
   "title": "DeepTest preview: Access lists the right projects",
   "changes": [
-    "In the DeepTest preview, Access now lists people in the security projects in your tab, including people you add when you create a project. The list appears when you have a project."
+    "In the DeepTest preview, Access now lists people in the security projects in your tab, including people you add when you create a project. The list appears when you have a project.",
+    "The people picker closes after you select someone, so you can press Create project straight away."
   ]
 }
