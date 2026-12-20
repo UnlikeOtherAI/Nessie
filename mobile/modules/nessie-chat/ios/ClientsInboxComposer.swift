@@ -373,7 +373,8 @@ import UniformTypeIdentifiers
     do {
       if isNote && pending == nil && !prepared {
         guard !body.isEmpty else { return }
-        try await api.get(base + "/notes", "POST", ["body": body])
+        let key = writing.beginSubmission()
+        try await api.get(base + "/notes", "POST", ["body": body, "idempotencyKey": key.uuidString])
         writing.clear()
       } else {
         var payload: [String: Any]

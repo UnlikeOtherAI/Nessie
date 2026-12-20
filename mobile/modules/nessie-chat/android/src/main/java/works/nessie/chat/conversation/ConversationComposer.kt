@@ -243,6 +243,8 @@ internal fun ConversationComposer(
             draft.save()
         }
     } else null
+    val posted = draft.attempt
+    val waitingForCopies = posted?.optBoolean("sourcePosted") == true && posted.rows("copies").isNotEmpty()
     Row(verticalAlignment = Alignment.Bottom) {
         dictation?.action?.let { NessieIconButton(it.icon, it.label, it.onClick, enabled = it.enabled) }
         NessieComposer(
@@ -261,7 +263,12 @@ internal fun ConversationComposer(
             },
             accessory = {
                 dictation?.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-                actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+                if (waitingForCopies && !draft.sending) {
+                    NessieErrorState(
+                        copy("Posted here. Direct delivery is unconfirmed. Retry to finish sending without duplicating the post."),
+                        layout = NessieStateLayout.Inline,
+                    )
+                } else actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
                 if (top) device?.let { chosen ->
                     NessieChip(chosen.conversationLabel(), isSelected = true, onClick = { browser = true },
                         onRemove = if (draft.attempt == null) ({ device = null }) else null)
@@ -297,8 +304,7 @@ internal fun ConversationComposer(
                 }
                 if (draft.attempt != null && !draft.sending) {
                     NessieButton(copy("Try again"), send, enabled = actions.busy == null)
-                    val posted = draft.attempt
-                    if (posted?.optBoolean("sourcePosted") == true && posted.rows("copies").isNotEmpty()) {
+                    if (waitingForCopies) {
                         NessieButton(copy("Stop retrying direct messages"), {
                             actions.submit("stop-copies", copy("Try again")) {
                                 if (posted === draft.attempt && !draft.sending) draft.settled()

@@ -146,7 +146,7 @@ internal fun MailPage(session: PageSession) {
 private fun MailDestination(
     session: PageSession, actions: PageActions, directory: Read<List<JSONObject>>, tail: List<String>,
     account: AndroidMailAccount, query: Map<String, String?>, folder: String?,
-    reading: MailSelectionId?, onRead: ((MailSelectionId) -> Unit)?,
+    reading: MailSelectionId?, onRead: ((MailSelectionId?) -> Unit)?,
 ) {
     ClientsNativeScreen(session, session.mail("mail.mail"), actions, directory, session.mail("mail.accountsError")) {
         val accounts = directory.value.orEmpty()
@@ -183,14 +183,15 @@ private fun mailAccountTitle(row: JSONObject) = row.text("label").ifEmpty { row.
 @Composable
 private fun MailList(
     session: PageSession, selected: JSONObject?, accounts: List<JSONObject>, folder: String?, actions: PageActions,
-    reading: MailSelectionId?, onRead: ((MailSelectionId) -> Unit)?,
+    reading: MailSelectionId?, onRead: ((MailSelectionId?) -> Unit)?,
 ) {
     val account = selected?.androidMailAccount()
     val route = account?.path ?: "/channels/inbox/all"
     val query = session.clientsQueryValues()
     var search by remember(route, folder, query["query"]) { mutableStateOf(query["query"].orEmpty()) }
-    var cursor by remember(route, folder, query, actions.version) { mutableStateOf<String?>(null) }
-    var previous by remember(route, folder, query, actions.version) { mutableStateOf<List<String?>>(emptyList()) }
+    // Live changes and reconnects revalidate the visible page without discarding its trail.
+    var cursor by remember(route, folder, query) { mutableStateOf<String?>(null) }
+    var previous by remember(route, folder, query) { mutableStateOf<List<String?>>(emptyList()) }
     var showFolders by remember(route) { mutableStateOf(false) }
     val filters = listOf("all" to session.mail("mail.all"), "unread" to session.mail("mail.unread"),
         "flagged" to session.copy("Flagged"), "files" to session.copy("Files"))

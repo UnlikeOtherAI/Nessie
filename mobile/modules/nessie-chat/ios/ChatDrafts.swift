@@ -78,9 +78,9 @@ struct ChatDraftScope: Equatable {
     persist?(stored)
   }
 
-  /// Starting an agent conversation uses its own endpoint. A retry of the same
-  /// opening message keeps its key, including when the app has relaunched.
-  func beginConversation() -> UUID {
+  /// Each destination keeps its own submission key until the text changes
+  /// or the send is confirmed. A retry after relaunch reuses the saved key.
+  func beginSubmission() -> UUID {
     if let conversationKey { return conversationKey }
     let key = UUID()
     conversationKey = key

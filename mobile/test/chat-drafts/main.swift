@@ -11,16 +11,16 @@ func store(team: String) -> ChatDraftStore {
 let first = ChatComposerDraft()
 first.restore(from: store(team: "product"), destination: "agent")
 first.text = "Review the agenda"
-let firstKey = first.beginConversation()
-precondition(first.beginConversation() == firstKey)
+let firstKey = first.beginSubmission()
+precondition(first.beginSubmission() == firstKey)
 precondition(store(team: "finance").read("agent") == nil)
 precondition(store(team: "product").read("other-agent") == nil)
 
 let reopened = ChatComposerDraft()
 reopened.restore(from: store(team: "product"), destination: "agent")
-precondition(reopened.text == first.text && reopened.beginConversation() == firstKey)
+precondition(reopened.text == first.text && reopened.beginSubmission() == firstKey)
 reopened.text += " for Friday"
-precondition(reopened.beginConversation() != firstKey)
+precondition(reopened.beginSubmission() != firstKey)
 reopened.clear()
 precondition(store(team: "product").read("agent") == nil)
 

@@ -150,6 +150,16 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
   const read = async path => (await (await fetch(origin + path, { headers })).json()).data
   const path = '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads/thread-1'
+  await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': 'page-mail' } })
+  const list = path.slice(0, path.lastIndexOf('/'))
+  const page = await read(list)
+  assert.equal(page.items[0].id, 'thread-1')
+  const next = list + '?cursor=' + page.nextCursor
+  assert.equal((await read(next)).items[0].id, 'thread-2')
+  await fetch(origin + list + '/organise', {
+    method: 'POST', headers, body: JSON.stringify({ action: 'flag', threadIds: ['thread-2'] }),
+  })
+  assert.equal((await read(next)).items[0].flagged, true)
   const mail = await read(path)
   const pdf = await fetch(origin + mail.messages[0].attachments[0].downloadPath, { headers })
   assert.equal(pdf.headers.get('content-type'), 'application/pdf')
@@ -309,7 +319,16 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   const inbox = await read('/api/v1/comms/conversations')
   assert.ok(inbox.conversations.some(row => row.id === queue.rows[0].id))
   const path = '/api/v1/comms/conversations/' + queue.rows[0].id
+  await control('lose-note-receipt')
+  const key = crypto.randomUUID()
+  const addNote = body => fetch(origin + path + '/notes', {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization }, body: JSON.stringify({ body, idempotencyKey: key }),
+  })
+  assert.equal((await addNote('Internal')).status, 502)
+  assert.equal((await addNote('Internal')).status, 200)
+  assert.equal((await addNote('Changed')).status, 409)
   const reader = await read(path)
+  assert.equal(reader.messages.filter(row => row.body === 'Internal').length, 1)
   const latest = reader.messages.find(row => row.body === 'Fixture receipt ' + marker)
   const reply = { expectedRevision: reader.conversation.revision, expectedSendFenceRevision: reader.conversation.sendFenceRevision,
     streamId: latest.streamId, inReplyToMessageId: latest.id, body: 'Fixture reply ' + marker, idempotencyKey: crypto.randomUUID() }

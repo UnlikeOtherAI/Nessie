@@ -64,9 +64,11 @@ internal fun InboxReply(
     val anchor = latest(target.id)?.id.orEmpty()
     if (!writingNote && pending == null && anchor.isEmpty()) return
     val lane = if (writingNote) "note" else "reply/" + target.id
-    key(base, lane) {
+    // Keep a single hold across lane changes, including the incoming draft read.
+    val hold = key(base, lane) {
         ReplyEditor(session, base, detail, target, senders[target.text("endpointId")], anchor, writingNote, messages, delivery, actions)
     }
+    HoldLaunchPush(session, hold)
 }
 
 @Composable
@@ -74,16 +76,17 @@ private fun ReplyEditor(
     session: PageSession, base: String, detail: JSONObject, stream: JSONObject, endpoint: JSONObject?,
     anchor: String, note: Boolean,
     messages: List<JSONObject>, delivery: InboxDelivery, actions: PageActions,
-) {
+): Boolean {
     val pending = delivery.request
     val provider = stream.text("provider")
     val conversation = detail.obj("conversation")
     val target = if (note) "note" else stream.id
     val store = rememberClientDraftStore(session, "writing/$base/$target")
     val saved = readPage(store, 0) { store.read() }
-    if (saved.failed) { NessieErrorState(session.inbox("reader.replyError")); return }
-    val initial = saved.value ?: return
+    if (saved.failed) { NessieErrorState(session.inbox("reader.replyError")); return false }
+    val initial = saved.value ?: return true
     var draft by remember { mutableStateOf(if (pending != null) delivery.recoveredBody else initial.text("body")) }
+    var noteKey by remember { mutableStateOf(initial.text("idempotencyKey").ifBlank { null }) }
     var files by remember { mutableStateOf(if (pending != null) delivery.files else initial.rows("files")) }
     var fields by remember { mutableStateOf(replyFields(initial.text("template"))) }
     var prepared by remember { mutableStateOf(initial.optJSONObject("review")) }
@@ -92,7 +95,6 @@ private fun ReplyEditor(
     var localError by remember { mutableStateOf("") }
     val busy = actions.busy != null
     val editable = pending == null && !busy
-    HoldLaunchPush(session, draft.isNotEmpty() || files.isNotEmpty() || prepared != null || busy || pending != null)
     // Enqueue before navigation can dispose this composition, even when switching
     // between a private note and a reply. The ordered store also serializes send cleanup.
     fun persistEdit() {
@@ -106,6 +108,7 @@ private fun ReplyEditor(
         }
     }
     fun update(text: String) {
+        if (text != draft) noteKey = null
         draft = text
         persistEdit()
         creditRefused = null
@@ -161,8 +164,15 @@ private fun ReplyEditor(
         localError = ""
         actions.submit("reply", session.inbox("reader.replyError")) {
             if (note) {
-                session.post("$base/notes", JSONObject().put("body", body))
-                draft = ""; store.clear(); actions.refresh()
+                // Checkpoint the identity before sending, including for a process restart.
+                val requestId = noteKey ?: UUID.randomUUID().toString().also { noteKey = it }
+                store.save(JSONObject().put("body", draft).put("idempotencyKey", requestId))
+                val result = session.post("$base/notes", JSONObject().put("body", body).put("idempotencyKey", requestId))
+                check(result.id.isNotBlank())
+                store.clear()
+                noteKey = null
+                draft = ""
+                actions.refresh()
                 return@submit
             }
             val existing = delivery.request
@@ -267,4 +277,5 @@ private fun ReplyEditor(
     }
     PageButton(session.inbox(button), !busy && media.allowed && !delivery.editRequired &&
         (pending != null || draft.isNotBlank() || files.isNotEmpty())) { send(false) }
+    return draft.isNotEmpty() || files.isNotEmpty() || prepared != null || busy || pending != null
 }

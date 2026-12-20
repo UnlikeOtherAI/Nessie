@@ -15,7 +15,7 @@ class OutboxRecoveryTest {
     }
 
     @Test fun sendingRequiresTheExactNormalizedWriteAndNoLaterRevision() {
-        val words = mapOf("subject" to "  Budget\r\nreview ", "senderEndpointId" to "primary", "body" to "A\r\nB")
+        val words = mapOf("subject" to "\uFEFF  Budget\r\nreview \uFEFF", "senderEndpointId" to "primary", "body" to "A\r\nB")
         val expected = expectedOutboxFields(mapOf("trackOpens" to true), words, true, "primary")
         assertEquals(mapOf("trackOpens" to true, "subject" to "Budget review", "body" to "A\nB"), expected)
         assertEquals(true, matchesOutboxWrite(4, 5, 4, expected, expected))

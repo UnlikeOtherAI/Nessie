@@ -151,8 +151,11 @@ const Shell = (): React.JSX.Element => {
   const display = useNativeShellDisplay()
   const { duoLayout, insets, nativeFormFactor } = display
   const sideTabs = duoLayout !== null
-  const [index, setIndex] = useState(() => tabIndexForSection(DEFAULT_LAST_KNOWN_SCREEN.section))
+  const [androidLaunch, setAndroidLaunch] = useState(returningToAndroid)
   const [initialStartupTabs] = useState(() => readStartupNativeTabs())
+  const [index, setIndex] = useState(() => androidLaunch && initialStartupTabs
+    ? Math.max(0, launchTab(initialStartupTabs, 'channels'))
+    : tabIndexForSection(DEFAULT_LAST_KNOWN_SCREEN.section))
   const [navigationTabs, setNavigationTabs] = useState(() => initialStartupTabs ?? TABS)
   // Bridge messages and native reorder events can arrive before React commits the next render.
   const tabsRef = useRef(navigationTabs)
@@ -227,7 +230,6 @@ const Shell = (): React.JSX.Element => {
   const [hasInitialCachedHome] = useState(() =>
     Boolean(nativeStack && nativeChannelsHomeEnabled && chatApiOrigin && hasCachedNativeHome()),
   )
-  const [androidLaunch, setAndroidLaunch] = useState(returningToAndroid)
   const [menuPainted, setMenuPainted] = useState(false)
   const launchChoice = useRef<string | undefined>(undefined)
   // Defer mounting the underlying WKWebView when a cached native menu is on disk

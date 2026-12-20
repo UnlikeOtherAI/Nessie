@@ -16,6 +16,14 @@ session. Retire those entries on loss of access, a team change or session retire
 Mail keeps its thread list beside the reader from 540 dp of available content width. Removing
 a thread closes the reader and refreshes the list. Personal mailbox excerpts, project tickets,
 Finance files and questions to team agents require confirmation before sharing.
+Swipe actions and selection use the same mailbox and folder grouping. A live refresh
+revalidates the current page. Only a change of mailbox, folder or search resets the cursor trail.
+
+The Inbox editor holds notification navigation while restoring the selected note or reply.
+Both native apps persist a UUID with the internal note before posting it. The notes endpoint
+accepts an optional `idempotencyKey` and checks current note permission before every attempt.
+The original note is the receipt. A repeat must match the author, conversation and text.
+Only the insert advances the conversation revision and reply fence. A new draft gets a new key.
 
 Android renders native destinations inside the Expo shell with Kotlin and Jetpack Compose. Each
 destination has one entry point in the package `works.nessie.chat` under

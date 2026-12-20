@@ -158,6 +158,17 @@ class OfficePreviewTest {
         assertFalse(inheritedSlides(slideBg = solid.replace("113355", "a;bad!")).html.contains("bad!"))
     }
 
+    @Test fun inheritedGradientKeepsConsecutiveStopsAtTheSamePosition() {
+        val fill = """<bg><bgPr><gradFill><gsLst>
+            <gs pos="0"><srgbClr val="111111"/></gs>
+            <gs pos="10000"><srgbClr val="112233"/></gs>
+            <gs pos="10%"><srgbClr val="445566"/></gs>
+            <gs pos="100000"><srgbClr val="FFFFFF"/></gs>
+        </gsLst></gradFill></bgPr></bg>"""
+        val html = inheritedSlides(masterBg = fill).html
+        assertTrue(html.contains("#111111 0.0%,#112233 10.0%,#445566 10.0%,#FFFFFF 100.0%"))
+    }
+
     private fun inheritedSlides(
         masterBg: String = "", layoutBg: String = "", slideBg: String = "",
         slideFlags: String = "",

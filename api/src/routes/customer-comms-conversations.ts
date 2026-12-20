@@ -189,7 +189,7 @@ export const registerCustomerCommsConversationRoutes = (
     const input = parseInput(CommsNoteInputSchema, request.body, reply)
     if (!params || !input) return reply
     try {
-      return createApiResponse(await addCommsConversationNote(prisma, actor, params.id, input.body))
+      return createApiResponse(await addCommsConversationNote(prisma, actor, params.id, input.body, input.idempotencyKey))
     } catch (error) { return sendChangeError(reply, error) }
   })
 

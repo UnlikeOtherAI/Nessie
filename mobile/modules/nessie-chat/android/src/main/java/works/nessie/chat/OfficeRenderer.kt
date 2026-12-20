@@ -237,7 +237,14 @@ internal class OfficeRenderer(
                 ?.takeIf(colors::matches)
         }
         if (fill.name == "gradFill") {
-            val stops = fill.nested("gs").mapNotNull { rgb(it) }.map { "#$it" }.take(32).toList()
+            val stops = fill.nested("gs").mapNotNull { stop ->
+                val color = rgb(stop) ?: return@mapNotNull null
+                val raw = stop["pos"].orEmpty()
+                val percent = if (raw.endsWith('%')) raw.dropLast(1).toDoubleOrNull()
+                    else raw.toIntOrNull()?.div(1000.0)
+                // Adjacent stops at the same position produce a hard boundary.
+                if (percent != null && percent in 0.0..100.0) "#$color $percent%" else "#$color"
+            }.take(32).toList()
             if (stops.size < 2) return ""
             val angle = (fill.child("lin")?.get("ang")?.toLongOrNull() ?: 0L) / 60000.0
             return "background:linear-gradient(${90 + angle}deg,${stops.joinToString(",")});"

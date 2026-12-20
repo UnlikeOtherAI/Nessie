@@ -24,6 +24,7 @@ import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { mintAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
 import { createConversationTicketActions } from '../src/services/comms/conversation-ticket-actions.js'
+import { addCommsConversationNote } from '../src/services/comms/conversation-changes.js'
 import { loadCommsConversationAccess } from '../src/services/comms/access.js'
 import { actor, commsRouteDeps, enableCommsMonitor, withFixture } from './comms-fixture.js'
 import { PNG } from './newsletter-fixture.js'
@@ -365,6 +366,25 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
         data: { requiredApproverUserId: fixture.outsiderId } })
       assert.equal((await call('conversation_approvals_get', { view: 'draft', conversationId, approvalId: approval.id })).code, 'NOT_FOUND')
       assert.equal(await prisma.mailboxSendAction.count({ where: { connectionId: fixture.mailboxId } }), 0)
+
+      const noteKey = randomUUID()
+      const noteRevision = () => prisma.commsConversation.findUniqueOrThrow({
+        where: { id: conversationId }, select: { revision: true, sendFenceRevision: true },
+      })
+      const beforeNote = await noteRevision()
+      const submitNote = () => addCommsConversationNote(prisma, person, conversationId, 'Checked the print size', noteKey)
+      const [firstNote, secondNote] = await Promise.all([submitNote(), submitNote()])
+      assert.deepEqual(secondNote, firstNote)
+      assert.deepEqual(await submitNote(), firstNote)
+      await assert.rejects(addCommsConversationNote(prisma, person, conversationId, 'Changed', noteKey),
+        { status: 409, code: 'NOTE_KEY_REUSED' })
+      await assert.rejects(addCommsConversationNote(prisma, actor(organizationId, memberId, teamId),
+        conversationId, 'Checked the print size', noteKey), { status: 409, code: 'NOTE_KEY_REUSED' })
+      assert.deepEqual(await noteRevision(), {
+        revision: beforeNote.revision + 1, sendFenceRevision: beforeNote.sendFenceRevision + 1,
+      })
+      assert.notEqual((await addCommsConversationNote(prisma, person, conversationId, 'Checked the print size', randomUUID())).id,
+        firstNote.id)
     } finally {
       await Promise.all(clients.map(client => client.close()))
       await app.close()

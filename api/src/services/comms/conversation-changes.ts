@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, CommsConversationPatchInputSchema } from '@nessie/schemas'
 import { appendCommsConversationNote, lockClientsEmailTakeover } from '@nessie/team-admin'
 import type { z } from 'zod'
@@ -44,13 +44,27 @@ export const addCommsConversationNote = async (
   actor: AuthorizedActionContext,
   conversationId: string,
   body: string,
+  clientRequestId?: string,
 ): Promise<{ id: string }> => {
   const access = await loadCommsConversationAccess(prisma, actor, conversationId)
   if (!access?.permissions.canNote) throw notFound()
-  const note = await prisma.$transaction((tx) => appendCommsConversationNote(tx, {
-    conversationId, body, authorUserId: actor.actor.actorId,
-  }))
-  return { id: note.id }
+  const authorUserId = actor.actor.actorId
+  try {
+    const note = await prisma.$transaction((tx) => appendCommsConversationNote(tx, {
+      conversationId, body, authorUserId, ...(clientRequestId ? { clientRequestId } : {}),
+    }))
+    return { id: note.id }
+  } catch (error) {
+    // The unique message key serializes simultaneous retries. The losing
+    // transaction has rolled back before we read the winning receipt.
+    if (!clientRequestId || !(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') throw error
+    const receipt = await prisma.commsMessage.findFirst({
+      where: { clientRequestId, conversationId, authorUserId, kind: 'note', body },
+      select: { id: true },
+    })
+    if (!receipt) throw new CommsConversationChangeError(409, 'NOTE_KEY_REUSED', 'This note request changed')
+    return receipt
+  }
 }
 
 export const claimCommsConversation = async (

@@ -11,6 +11,8 @@ type Pages = {
   version: number
   returning(origin: string): boolean
   remember(origin: string, signedIn: boolean): void
+  readAppearance?(origin: string, key: string): string | null
+  saveAppearance?(origin: string, key: string, value: string): void
   cancelLaunch(): void
   retireScope(generation: string): void
   finishConsent(owner: string, state: string, kind: string, url: string): void
@@ -20,6 +22,11 @@ const pages = Platform.OS === 'android' && APP_VARIANT.id === 'nessie'
 const origin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
 export const hasAndroidPages = Boolean(origin && pages?.version === 2)
 export const returningToAndroid = () => Boolean(hasAndroidPages && origin && pages?.returning(origin))
+export const readAndroidAppearance = (key: 'theme' | 'tabs') =>
+  hasAndroidPages && origin ? pages?.readAppearance?.(origin, key) : null
+export function saveAndroidAppearance(key: 'theme' | 'tabs', json: string) {
+  if (hasAndroidPages && origin) pages?.saveAppearance?.(origin, key, json)
+}
 export const cancelAndroidLaunch = () => { if (hasAndroidPages) pages?.cancelLaunch() }
 export const retireAndroidScope = (generation: string) => { if (hasAndroidPages) pages?.retireScope(generation) }
 export function rememberAndroidLaunch(signedIn: boolean) {
