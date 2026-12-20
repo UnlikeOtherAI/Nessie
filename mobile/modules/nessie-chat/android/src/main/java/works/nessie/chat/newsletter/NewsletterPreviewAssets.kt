@@ -9,6 +9,7 @@ import java.io.File
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -22,7 +23,13 @@ private val snapshotPath = Regex("/api/newsletter/assets/[A-Za-z0-9._-]+")
 private val socialIcon = Regex("""<img src="https://assets\.invalid(/newsletter-social/[a-z-]+/[a-z0-9-]+\.png)"""")
 private val pngHeader = byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10)
 
-internal suspend fun newsletterPreviewArtwork(html: String, admin: String): String {
+private val previewFamily = Regex("[A-Za-z0-9][A-Za-z0-9 -]{0,99}")
+private val fontFace = Regex("""@font-face\s*\{([^{}]+)\}""")
+private val fontWeight = Regex("""font-weight:\s*([1-9]00)\s*;""")
+private val fontPath = Regex("""src:\s*url\(([a-z0-9-]+/[a-z0-9-]+\.woff2)\)""")
+private val fontRanges = Regex("""unicode-range:\s*([Uu0-9a-fA-F+,? -]+);""")
+
+internal suspend fun newsletterPreviewArtwork(html: String, style: JSONObject, admin: String): String {
     val paths = socialIcon.findAll(html).map { it.groupValues[1] }.toSet()
     var embedded = html
     for (path in paths) {
@@ -34,7 +41,37 @@ internal suspend fun newsletterPreviewArtwork(html: String, admin: String): Stri
             "<img src=\"data:image/png;base64,$data\"",
         )
     }
-    return embedded
+    val fonts = listOf(style.text("fontFamily"), style.text("headingFontFamily"))
+        .distinct().filter(previewFamily::matches)
+    val inlineFonts = buildString {
+        for (family in fonts) append(newsletterPreviewFont(admin, family))
+    }
+    val head = embedded.indexOf("</head>")
+    return if (inlineFonts.isEmpty() || head < 0) embedded
+    else embedded.replaceRange(head, head, "<style>$inlineFonts</style>")
+}
+
+private suspend fun newsletterPreviewFont(admin: String, family: String): String {
+    val slug = family.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]+"), "-")
+    val root = "/newsletter-fonts/"
+    val css = readPublicPreviewAsset(admin, "$root$slug.css", 64 * 1024)?.toString(Charsets.UTF_8).orEmpty()
+    val files = mutableMapOf<String, String>()
+    return buildString {
+        for (face in fontFace.findAll(css).take(16)) {
+            val rule = face.groupValues[1]
+            val weight = fontWeight.find(rule)?.groupValues?.get(1) ?: continue
+            val path = fontPath.find(rule)?.groupValues?.get(1)?.takeIf { it.startsWith("$slug/") } ?: continue
+            val ranges = fontRanges.find(rule)?.groupValues?.get(1) ?: continue
+            if (path !in files) {
+                val bytes = readPublicPreviewAsset(admin, root + path, 512 * 1024) ?: continue
+                if (bytes.size < 4 || String(bytes, 0, 4, Charsets.US_ASCII) != "wOF2") continue
+                files[path] = Base64.encodeToString(bytes, Base64.NO_WRAP)
+            }
+            val font = files.getValue(path)
+            append("@font-face{font-family:'$family';font-weight:$weight;font-style:normal;")
+            append("unicode-range:$ranges;src:url(data:font/woff2;base64,$font) format('woff2')}")
+        }
+    }
 }
 
 internal suspend fun newsletterPreviewAssets(

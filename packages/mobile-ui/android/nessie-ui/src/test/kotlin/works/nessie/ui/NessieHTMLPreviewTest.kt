@@ -16,6 +16,14 @@ class NessieHTMLPreviewTest {
         assertFalse(policy.contains("https:"))
     }
 
+    @Test fun selectedPreviewWidthOverridesTheDocumentViewport() {
+        val viewport = """<meta name="viewport" content="width=device-width,initial-scale=1">"""
+        val document = nessiePreviewDocument(viewport + authored, remoteImages = false, viewportWidth = 640)
+        assertTrue(document.contains("""name="viewport" content="width=640""""))
+        assertFalse(document.contains(viewport))
+        assertTrue(document.endsWith(authored))
+    }
+
     @Test fun consentAllowsRemoteImageSourcesWithoutOpeningOtherResourceTypes() {
         val policy = nessiePreviewDocument(authored, remoteImages = true).removeSuffix(authored)
         assertTrue(policy.contains("default-src 'none'; img-src data: https: http:;"))

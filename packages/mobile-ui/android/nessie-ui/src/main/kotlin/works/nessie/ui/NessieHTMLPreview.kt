@@ -27,12 +27,13 @@ fun NessieHTMLPreview(
     modifier: Modifier = Modifier,
     height: Dp = 320.dp,
     allowRemoteImages: Boolean = false,
+    viewportWidth: Int? = null,
     onLink: ((String) -> Unit)? = null,
     onReachedEnd: (() -> Unit)? = null,
 ) {
     val link = rememberUpdatedState(onLink)
     val end = rememberUpdatedState(onReachedEnd)
-    key(html, allowRemoteImages) {
+    key(html, allowRemoteImages, viewportWidth) {
         AndroidView(
             modifier = modifier.fillMaxWidth().height(height),
             factory = { context ->
@@ -69,6 +70,10 @@ fun NessieHTMLPreview(
                         allowContentAccess = false
                         domStorageEnabled = false
                         cacheMode = WebSettings.LOAD_NO_CACHE
+                        useWideViewPort = true
+                        loadWithOverviewMode = viewportWidth != null
+                        builtInZoomControls = viewportWidth != null
+                        displayZoomControls = false
                         blockNetworkLoads = !allowRemoteImages
                     }
                     webViewClient = object : WebViewClient() {
@@ -96,7 +101,8 @@ fun NessieHTMLPreview(
                             })
                         }
                     }
-                    loadDataWithBaseURL(null, nessiePreviewDocument(html, allowRemoteImages), "text/html", "utf-8", null)
+                    val document = nessiePreviewDocument(html, allowRemoteImages, viewportWidth)
+                    loadDataWithBaseURL(null, document, "text/html", "utf-8", null)
                 }
             },
             onRelease = { view ->
@@ -107,10 +113,15 @@ fun NessieHTMLPreview(
     }
 }
 
-internal fun nessiePreviewDocument(html: String, remoteImages: Boolean): String {
+private val authoredViewport = Regex("""<meta\s+name=["']viewport["'][^>]*>""", RegexOption.IGNORE_CASE)
+
+internal fun nessiePreviewDocument(html: String, remoteImages: Boolean, viewportWidth: Int? = null): String {
     val images = if (remoteImages) "data: https: http:" else "data:"
+    val width = viewportWidth?.toString() ?: "device-width, initial-scale=1"
+    val document = if (viewportWidth == null) html else authoredViewport.replace(html, "")
     return "<!doctype html><meta http-equiv=\"Content-Security-Policy\" content=\"" +
-        "default-src 'none'; img-src $images; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">" +
+        "default-src 'none'; img-src $images; style-src 'unsafe-inline'; font-src data:; " +
+        "base-uri 'none'; form-action 'none'\">" +
         "<meta name=\"referrer\" content=\"no-referrer\">" +
-        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" + html
+        "<meta name=\"viewport\" content=\"width=$width\">" + document
 }

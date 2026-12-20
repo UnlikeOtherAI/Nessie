@@ -1,12 +1,9 @@
 package works.nessie.chat
 
 import android.text.Html
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -249,7 +246,7 @@ private fun NewsletterPreview(
             .put("postalAddress", postal)
         val html = session.render("email", document, context) as String
         require(html.isNotBlank())
-        newsletterPreviewArtwork(html, session.route.adminOrigin)
+        newsletterPreviewArtwork(html, document.obj("root").obj("props"), session.route.adminOrigin)
     }
     val html = preview.value
     when {
@@ -265,11 +262,7 @@ private fun NewsletterPreview(
                 NessieSegmentedControl(newsletterCopy(session, "preview.widthLabel"), narrow, { phone = it },
                     listOf(NessieOption(true, newsletterCopy(session, "preview.width.phone")),
                         NessieOption(false, newsletterCopy(session, "preview.width.desktop"))))
-                key(narrow) {
-                    Column(Modifier.horizontalScroll(rememberScrollState()).width(if (narrow) 360.dp else 640.dp)) {
-                        NessieHTMLPreview(html)
-                    }
-                }
+                NessieHTMLPreview(html, viewportWidth = if (narrow) 360 else 640)
             }
         }
     }
