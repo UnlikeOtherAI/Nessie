@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
@@ -11,7 +11,7 @@ import { toPublishedBar, pageHeaderPresentation } from './screen-bar-actions'
 import { PhoneBackButton } from '../../navigation/PhoneBackButton'
 import { PhoneNavigationButton } from '../../navigation/PhoneNavigationButton'
 import { useNativeScreenBar, useNavigationLayout } from '../../navigation/mobile-shell'
-import { publishScreenTitle, retireScreenTitle } from '../../navigation/screen'
+import { usePublishScreenTitle } from '../../navigation/screen'
 import { isPhoneTabRoot, getPhoneTabRootPath } from '../../navigation/phone-navigation'
 import { useShellState } from '../../providers/ShellStateContext'
 import { shellItemsForRoot } from '../../navigation/shell-items'
@@ -147,11 +147,7 @@ export const ScreenHeader = ({
   const adminFrame = useAdminContentFrame()
   const ownsAdminDestination = adminFrame.owns(pathname)
   const adminHome = adminFrame.useHome(pathname)
-  useEffect(() => {
-    if (role !== 'screen' || !active) return undefined
-    publishScreenTitle(pathname, title)
-    return () => { retireScreenTitle(pathname, title) }
-  }, [active, pathname, role, title])
+  usePublishScreenTitle(pathname, title, role === 'screen' && active)
 
   // What the native bar publishes as Back is the Back this header would
   // actually run — not the resolver's answer. A Flow that owns its Back

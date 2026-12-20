@@ -13,7 +13,7 @@
 // mounted with their own `UNSAFE_LocationContext`, so several headers are
 // alive at once and each publishes under the route it actually renders.
 
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import type { SurfaceSection, SurfaceType } from './page-types'
 import { matchSurface, normalizeNavigationPathname } from './surfaces'
 
@@ -128,6 +128,18 @@ export const retireScreenTitle = (pathname: string, title: string): void => {
   if (next.length === 0) titles.delete(key)
   else titles.set(key, next)
   if (topTitle(next) !== before) notify()
+}
+
+// A screen names itself for as long as it is on screen. `ScreenHeader` is the
+// usual publisher; a screen whose only face is a dialog (the News route on a
+// wide layout) has no header to render, so it publishes through this same hook
+// rather than leaving the tab reading a bare product name.
+export const usePublishScreenTitle = (pathname: string, title: string, active = true): void => {
+  useEffect(() => {
+    if (!active) return undefined
+    publishScreenTitle(pathname, title)
+    return () => { retireScreenTitle(pathname, title) }
+  }, [active, pathname, title])
 }
 
 export const screenTitleFor = (pathname: string): string =>

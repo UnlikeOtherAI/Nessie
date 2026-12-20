@@ -42,6 +42,7 @@
     "messageWorkingAgent": "Message {{recipient}} — it reads this at its next step",
     "messageRoom": "Message #{{channel}} or @mention an agent",
     "channelFallback": "channel",
+    "listLoadFailed": "Could not load channels.",
     "scope": "Channels",
     "openIn": "Open #{{channel}} in {{scope}}",
     "findMatches": "Find #{{channel}} ({{count}} matches)",

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Cleaner Channels, News and sign-in recovery",
+  "changes": [
+    "Opening Channels before the list has loaded, or on a team with no channels, now shows loading, a retry, or “There are no channels yet.” instead of an empty channel with Members (0) and tabs.",
+    "The News dialog now closes when you move to another page, and the News page names the browser tab on wide screens.",
+    "When your session ends because UnlikeOtherAI could not confirm your access, for example after a team role change, the sign-in screen explains why and waits for you to press Sign in."
+  ]
+}

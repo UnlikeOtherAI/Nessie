@@ -42,6 +42,7 @@
     "messageWorkingAgent": "Zpráva pro {{recipient}} — přečte si ji v dalším kroku",
     "messageRoom": "Napište do #{{channel}} nebo zmiňte agenta pomocí @",
     "channelFallback": "kanál",
+    "listLoadFailed": "Kanály se nepodařilo načíst.",
     "scope": "Kanály",
     "openIn": "Otevřít #{{channel}} v {{scope}}",
     "findMatches": "Najít #{{channel}} (počet shod: {{count}})",

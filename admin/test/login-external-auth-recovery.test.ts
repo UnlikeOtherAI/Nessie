@@ -607,7 +607,7 @@ test('cancelled native sign-in stays silent and a real failure renders once on n
   }
 })
 
-test('LoginPage omits notices for expired or signed-out sessions and keeps them for genuine account blocks', async () => {
+test('LoginPage explains a session that ended mid-use, stays silent for a signed-out device, and never launches the provider itself', async () => {
   const restoreDom = installDom()
   const previousFetch = globalThis.fetch
   const React = await import('react')
@@ -620,6 +620,7 @@ test('LoginPage omits notices for expired or signed-out sessions and keeps them 
   const { ThemeProvider } = await import('../src/providers/ThemeProvider.js')
   const { LocalizationProvider } = await import('../src/providers/LocalizationProvider.js')
   const { LoginPage } = await import('../src/pages/LoginPage.js')
+  const { readPendingExternalAuth } = await import('../src/lib/pkce.js')
 
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
   globalThis.fetch = async (input) => {
@@ -638,7 +639,7 @@ test('LoginPage omits notices for expired or signed-out sessions and keeps them 
   }
 
   const cases = [
-    { expected: null, reason: 'access-unverified' as const },
+    { expected: catalogs['en-GB'].auth.login.accessUnverified, reason: 'access-unverified' as const },
     { expected: null, reason: 'device-signed-out' as const },
     { expected: catalogs['en-GB'].auth.login.accessDeactivated, reason: 'access-deactivated' as const },
     { expected: catalogs['en-GB'].auth.login.membershipEnded, reason: 'membership-ended' as const },
@@ -684,6 +685,8 @@ test('LoginPage omits notices for expired or signed-out sessions and keeps them 
         await settle(act)
         const notice = container.querySelector('.signin-notice')?.textContent ?? null
         assert.equal(notice, entry.expected, `signedOutReason=${entry.reason}`)
+        // The person's own press is what opens the provider; nothing started one.
+        assert.equal(readPendingExternalAuth(), null, `no sign-in launched for ${entry.reason}`)
       } finally {
         await act(async () => root.unmount())
         queryClient.clear()

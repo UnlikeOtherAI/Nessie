@@ -24,7 +24,7 @@ import { clearPendingExternalAuth } from '../lib/pkce'
 import { subscribeToNativeExternalAuthResults } from '../lib/native-external-auth'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useTheme } from '../providers/ThemeProvider'
-import { isAccountBlockedReason, type AccountBlockedReason } from '../providers/session-startup'
+import { isAccountBlockedReason, type AccountBlockedReason, type SignedOutReason } from '../providers/session-startup'
 import { LoginFooterLinks, LoginLanguageControl } from './login/LoginFooter'
 import { useSignedInAside } from './login/SignedInAside'
 import { TEAM_CHOOSER_INTENT } from '../lib/tenant-return'
@@ -291,12 +291,18 @@ export const LoginPage = () => {
     setCancelledEntry(entryIntent.serial)
   }
 
-  // Only real account/organisation blocks need a notice explaining why this
-  // account cannot enter and what to do next.
-  const blockedNotes: Record<AccountBlockedReason, string> = {
+  // A session that ended under somebody who was using it says why, and the
+  // person presses Sign in themselves: nothing here launches the provider.
+  // `access-unverified` is the one that is not an account block — UnlikeOtherAI
+  // could not confirm the person's access, as after a team role change — so it
+  // is explained but keeps the ordinary sign-in. A signed-out device is
+  // self-explanatory and stays silent.
+  const signedOutNotes: Partial<Record<SignedOutReason, string>> = {
     'access-deactivated': t('login.accessDeactivated'),
+    'access-unverified': t('login.accessUnverified'),
     'membership-ended': t('login.membershipEnded'),
   }
+  const signedOutNote = signedOutReason ? signedOutNotes[signedOutReason] : undefined
 
   return (
     <>
@@ -317,9 +323,7 @@ export const LoginPage = () => {
         title={addingAccount ? t('accounts.addTitle') : family ? <FamilySignInHeadline /> : <SignInHeadline />}
         lede={addingAccount && me ? t('accounts.addLede', { email: me.user.email }) : undefined}
       >
-        {blockedReason ? (
-          <p className="signin-notice mb-4" role="status">{blockedNotes[blockedReason]}</p>
-        ) : null}
+        {signedOutNote ? <p className="signin-notice mb-4" role="status">{signedOutNote}</p> : null}
         {enterpriseEntry && <p className="signin-notice mb-4" role={intentInvalid ? 'alert' : 'status'}>
           {t(intentInvalid ? 'sso.invalidLink' : nativeEnterpriseEntry ? 'sso.browserRequired' : 'sso.continue')}
         </p>}
