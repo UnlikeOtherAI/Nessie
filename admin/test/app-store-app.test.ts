@@ -2,14 +2,17 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { isAppStoreApp } from '../src/lib/app-store-app.js'
+import { installTestGlobals } from './support/install-test-globals'
 
+// Installed through the shared helper: it defines `window` writable and puts back
+// exactly what was there, so no later file in the same test process inherits a
+// read-only `window` it cannot assign.
 const inShell = (globals: Record<string, unknown>, check: () => void) => {
-  const originalWindow = globalThis.window
-  Object.defineProperty(globalThis, 'window', { configurable: true, value: globals })
+  const restore = installTestGlobals({ window: globals })
   try {
     check()
   } finally {
-    Object.defineProperty(globalThis, 'window', { configurable: true, value: originalWindow })
+    restore()
   }
 }
 

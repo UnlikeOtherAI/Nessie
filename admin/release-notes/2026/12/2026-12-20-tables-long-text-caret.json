@@ -1,7 +1,0 @@
-{
-  "schema": 1,
-  "title": "Tables: typing into a Long text cell no longer puts characters in front of the first one",
-  "changes": [
-    "In a table, a Long text cell opened by typing used to start with the caret at the beginning, so each following character was inserted in front of the last. The caret now starts after the character that opened the cell, as it already did for short text."
-  ]
-}
