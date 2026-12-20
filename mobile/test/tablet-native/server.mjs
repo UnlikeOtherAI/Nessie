@@ -121,6 +121,7 @@ const server = createServer(async (incoming, response) => {
       await fixtures.respond({ fulfill: ({ json }) => {
         const me = json.data
         if (resume === 'changed') me.context.teamId = 'another-team'
+        if (resume === 'no-dev') me.context.allowedSections = ['channels', 'comms']
         response.writeHead(200, { 'content-type': 'application/json',
           'set-cookie': 'nessie_refresh=fixture' + (++rotation) + '; Path=/api/auth; HttpOnly; Max-Age=3600' })
         response.end(JSON.stringify({ data: { me, token: 'connected-mail-e2e-token' } }))

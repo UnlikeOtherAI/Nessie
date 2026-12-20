@@ -29,6 +29,7 @@ function proofFiles() {
 }
 
 export function androidWork(form) {
+  form.counts = { total: 1, unread: 1 }
   const attachments = proofFiles()
   const formPath = '/api/v1/comms/contact-forms/' + form.id
   const message = { id: randomUUID(), email: 'sofia@studio.invalid', values: {}, readAt: null,
@@ -88,6 +89,7 @@ export function androidWork(form) {
       if (!request.postDataJSON().read) return reply(null, 400)
       if (!attempts++) return reply(null, 503)
       message.readAt = new Date().toISOString()
+      form.counts.unread = 0
       return reply(message)
     }
     if (pathname.endsWith('/outbox/items/a0000000-0000-4000-8000-000000000001') &&

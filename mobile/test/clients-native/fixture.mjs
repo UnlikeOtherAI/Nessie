@@ -5,7 +5,7 @@ import { createFirstEmail } from './first-email.mjs'
 import { createClientJourneys } from './journeys.mjs'
 
 const timestamp = '2026-11-04T10:30:00.000Z'
-const form = {
+const sampleForm = {
   blocked: null, buttonLabel: 'Send', challenge: false, channel: true, counts: { total: 0, unread: 0 },
   createdAt: timestamp, description: 'Contact our studio', id: 'c0000000-0000-4000-8000-000000000001',
   fields: [{ help: '', kind: 'email', label: 'Email', options: [], propertyKey: 'email', required: true, tag: 'EMAIL' }],
@@ -15,6 +15,7 @@ const form = {
 }
 
 export function createNativeClientsFixture() {
+  const form = { ...sampleForm }
   let channels = process.env.ANDROID_CHANNELS_FIXTURE === '1' ? androidChannels() : null
   let work = channels && process.env.ANDROID_WORK_FIXTURE === '1' ? androidWork(form) : null
   let journeys = createClientJourneys()
@@ -97,8 +98,9 @@ export function createNativeClientsFixture() {
     if (pathname === '/api/auth/me') return shared(me => {
       const { teamId, organizationId, projectId } = me.context
       sessionOrganization = organizationId
+      const navigation = work ? ['comms', 'channels', 'dev', 'admin'] : ['comms', 'channels', 'admin']
       return { ...me, context: { ...me.context, teamInterface: 'work' },
-        user: { ...me.user, preferences: { navigationSections: { [teamId]: ['comms', 'channels', 'admin'] } } },
+        user: { ...me.user, preferences: { navigationSections: { [teamId]: navigation } } },
         memberships: [{ organizationId, organizationName: 'Example Studio', role: 'owner',
           projects: [{ projectId, projectName: 'Launch', teams: [
             { teamId, teamName: 'Support and Studio Operations', interface: 'work' },

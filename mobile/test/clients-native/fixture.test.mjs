@@ -49,12 +49,29 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   assert.equal(week.people[1].displayName, week.roster[1].displayName)
   assert.equal(week.people[1].events[0].title, undefined)
   const form = (await read('/api/v1/comms/contact-forms')).forms[0]
+  assert.equal(form.counts.unread, 1)
   const submissions = '/api/v1/comms/contact-forms/' + form.id + '/submissions'
   const receipt = origin + submissions + '/' + (await read(submissions)).submissions[0].id
   const mark = () => fetch(receipt, { method: 'PATCH', headers, body: JSON.stringify({ read: true }) })
   assert.equal((await mark()).status, 503)
+  assert.equal((await read('/api/v1/comms/contact-forms')).forms[0].counts.unread, 1)
   assert.equal((await mark()).status, 200)
+  assert.equal((await read('/api/v1/comms/contact-forms')).forms[0].counts.unread, 0)
   assert.ok((await read(submissions)).submissions[0].readAt)
+})
+
+test('a visible Dev shortcut can lose access at native refresh', { timeout: 30000 }, async t => {
+  const origin = await startFixture(t, {
+    ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1', ANDROID_RESUME_FIXTURE: 'no-dev',
+  })
+  const first = await fetch(origin, { headers: { 'sec-fetch-dest': 'document' } })
+  const cookie = first.headers.get('set-cookie')?.split(';')[0]
+  const response = await fetch(origin + '/api/auth/refresh', {
+    method: 'POST', headers: { 'x-nessie-session-client': 'native-android', cookie }, body: '{}',
+  })
+  const { me } = (await response.json()).data
+  assert.ok(me.user.preferences.navigationSections[me.context.teamId].includes('dev'))
+  assert.ok(!me.context.allowedSections.includes('dev'))
 })
 
 test('Android rotates a session twice without requesting another document', { timeout: 30000 }, async t => {

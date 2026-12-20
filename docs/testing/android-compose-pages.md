@@ -109,7 +109,8 @@ With `ANDROID_RESUME_FIXTURE=1`, sign in once and record `documents` at `/__tabl
 Force-stop and reopen twice. Each launch should increment `rotation`, with no further
 document request during Channels → room → Back. Open Clients → All, Mail, Calendar
 and Dev → Work on phone and tablet. These should also leave the count unchanged.
-Remove Dev from the refreshed policy and confirm a cached tab cannot load Dev.
+Set `ANDROID_RESUME_FIXTURE=no-dev` to remove Dev from the refreshed policy.
+Confirm a cached tab cannot load Dev.
 Opening a hosted section should add
 one document. During a delayed load check that the tab title and loading indicator
 stay visible. Choose a second tab and check that it wins when the document starts.
