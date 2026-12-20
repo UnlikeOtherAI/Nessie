@@ -97,6 +97,7 @@
   },
   "builds": {
     "dashboard": "Skráðu þig inn með bella login á þínum eigin Nessie Computer sem keyrir stýringuna og leyfðu Builderella í staðbundnum forritum. Veldu hóp í Dev › Builderella og skráðu þig inn með þínum eigin Builderella-lykli. Þú skráist út þegar þú skiptir um hóp.",
+    "adaptive": "Opnaðu Machines í Builderella til að bera saman meðalnotkun örgjörva og tímabundin mörk fyrir ný verk. Veldu tölvu til að sjá hvers vegna mörkin voru lækkuð og hvernig gengur að hækka þau aftur.",
     "title": "Dev › Machines › Builds",
     "text": "Með aðgangi að Builderella teymisins geturðu borið frátekinn örgjörva og minni saman við raunnotkun. Opnaðu smíði til að sjá skref og biðtíma. Langur tími sannar ekki að vinnan sitji föst. Biddu aðstoðarmanninn að kanna málið. Stöðvun þarf heimild og sérstaka staðfestingu. Tilföng losna eftir tiltekt. Sameiginleg smíði getur haldið áfram án þín. Ef mælingar vantar skaltu biðja stjórnanda að athuga tengingu teymisins og aðgang þinn að verkefninu og tölvunni. Spurðu tæknistjórann um smíðar verkefnisins í verkefnaspjallinu. Aðeins þú sérð einkaupplýsingar í svarinu. Einkakveikjur nota heimildir eigandans. Kveikjur teymisins nota heimildir fulltrúans og sleppa einkatölvum. Vinna við verkbeiðni veitir ekki aðgang að smíðum.",
     "revision": "Opnaðu verkbeiðni í Dev › Work til að sjá tengdar smíðar. Í smíðarupplýsingum sést útgáfa frumkóðans og niðurstaða óháðrar athugunar þegar hún liggur fyrir. Þegar ný útgáfa er send inn helst eldri niðurstaðan tengd útgáfunni sem var prófuð."

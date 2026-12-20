@@ -97,6 +97,7 @@
   },
   "builds": {
     "dashboard": "Di Nessie Computer pribadi yang menjalankan pengontrol, masuk dengan bella login dan izinkan Builderella di aplikasi lokal. Di Dev › Builderella pilih grup dan masuk dengan token Builderella Anda. Berpindah grup akan mengakhiri sesi.",
+    "adaptive": "Di Builderella, buka Machines untuk membandingkan penggunaan CPU rata-rata dan batas sementara untuk pekerjaan baru. Pilih komputer untuk melihat alasan penurunan batas dan kemajuan pemulihannya.",
     "title": "Dev › Machines › Builds",
     "text": "Dengan akses ke Builderella tim, bandingkan CPU dan memori yang dicadangkan dengan pemakaian nyata. Buka build untuk melihat langkah dan waktu tunggu. Durasi panjang saja bukan bukti kemacetan. Minta asisten menyelidiki. Penghentian memerlukan izin dan konfirmasi terpisah. Sumber daya dilepas setelah pembersihan. Build bersama bisa tetap berjalan setelah Anda keluar. Jika data tidak muncul, minta administrator memeriksa koneksi tim dan akses Anda ke proyek serta komputer. Di obrolan proyek, tanyakan kepada CTO tentang build proyek tersebut. Hanya Anda yang bisa melihat detail pribadi dalam jawaban. Pemicu pribadi menggunakan izin pemiliknya. Pemicu tim menggunakan izin agen dan mengecualikan komputer pribadi. Mengerjakan tiket tidak memberi akses ke build.",
     "revision": "Buka tiket di Dev › Work untuk melihat build yang tertaut. Detail build menampilkan revisi kode sumber dan hasil pemeriksaan independen jika tersedia. Setelah revisi baru di-push, hasil sebelumnya tetap terkait dengan revisi yang diuji."

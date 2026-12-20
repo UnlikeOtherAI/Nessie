@@ -80,6 +80,58 @@
   min-width: 150px;
 }
 
+/* Both sidebars can be visible in Dev. Fit the table to the space left
+   inside its card, even when the dashboard itself is in desktop mode. */
+.machines-wrap {
+  container-type: inline-size;
+}
+
+.adaptive-cap {
+  display: inline-block;
+}
+
+.adaptive-cap::before {
+  content: ' · ';
+  white-space: pre;
+}
+
+@container (width < 1024px) {
+  .machines-wrap .table tbody th,
+  .machines-wrap .load-text {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .machines-wrap .chips {
+    flex-wrap: wrap;
+  }
+
+  @media (width > 640px) {
+    .machines-wrap .table :is(th, td) {
+      padding-inline: 8px;
+    }
+
+    .machines-wrap .load {
+      min-width: 0;
+    }
+
+    .adaptive-cap {
+      display: block;
+    }
+
+    .adaptive-cap::before {
+      content: none;
+    }
+  }
+}
+
+@container (width < 690px) {
+  .machines-wrap .cell-bar {
+    min-width: 96px;
+  }
+}
+
 .cell-actions {
   text-align: right;
   white-space: nowrap;
