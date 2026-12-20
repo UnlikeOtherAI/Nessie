@@ -2,6 +2,7 @@ import { PreparationDelivery, PreparationMailProposals } from './PreparationDeli
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { FinanceNativeIdSchema } from '@nessie/schemas'
+import { defaultInvoiceLocaleForCountry } from '@nessie/schemas/finance-invoicing-jurisdictions'
 import { useTranslation } from 'react-i18next'
 import type { NativeActionKind } from '../../../../facades/finance-native-actions/contracts'
 import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
@@ -60,7 +61,7 @@ function PreparationDetail({ detail, canUse, canManage, reload, declaration, set
     pending.current = true; setBusy(true); setError('')
     try {
       const pdf = selected ?? await runInTeamContent(context, () => createArtifact(api, { ledgerId, documentId, kind,
-        locale: detail.issuingCountryCode === 'CZ' ? 'cs-CZ' : 'en-GB', format: 'pdf' }))
+        locale: detail.documentLocale ?? defaultInvoiceLocaleForCountry(detail.issuingCountryCode), format: 'pdf' }))
       if (!canUse()) return
       await downloadArtifact({ ledgerId, kind, artifact: pdf, filename: detail.number + '.pdf',
         token: session?.token ?? null, context, canUse })

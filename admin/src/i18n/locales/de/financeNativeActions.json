@@ -15,7 +15,7 @@
   "notRecorded": "Nicht erfasst",
   "series": "Nummernkreis",
   "numberOnlySeries": "Nummern ohne Präfix",
-  "supportedInvoice": "Unterstützt werden abgeschlossene inländische Leistungen zwischen Unternehmen im Jahr 2026 durch eine britische Limited in Großbritannien oder eine tschechische s.r.o. Andere Fälle bleiben nicht verfügbar.",
+  "supportedInvoice": "Unterstützt: Rechnungsstellung 2026 für alle 27 EU-Staaten und das Vereinigte Königreich (Inland, ermäßigt/Null/befreit, Kleinunternehmer, EU-B2B-Reverse-Charge, Ausfuhr und Fremdwährungs-USt-Umrechnung).",
   "supportedCredit": "Unterstützt wird eine vereinbarte Preisminderung mit Bezug auf die ursprüngliche Rechnung. Diese Prüfung erstattet kein Geld und legt keinen Zeitraum für die steuerliche Berichtigung fest.",
   "rawInputHint": "Genaue Beträge mit Dezimalpunkt beibehalten. Leere optionale Felder bleiben unerfasst.",
   "reductionLines": "Was wird gemindert?",
@@ -111,7 +111,12 @@
     "vatStatusValidFrom": "Umsatzsteuerstatus gültig ab",
     "vatStatusValidThrough": "Umsatzsteuerstatus gültig bis",
     "issuerContact": "Kontakt des Ausstellers",
-    "czechRegisterEntry": "Tschechischer Registereintrag"
+    "czechRegisterEntry": "Tschechischer Registereintrag",
+    "fxSourceCurrency": "Rechnungswährung (für lokale USt-Umrechnung)",
+    "fxTargetCurrency": "Gesetzliche lokale USt-Währung",
+    "fxRate": "Gesetzlicher Wechselkurs",
+    "fxRateDate": "Wechselkursdatum",
+    "fxRateSource": "Kursquelle (z. B. EZB / ČNB / HMRC)"
   },
   "options": {
     "yes": "Ja",
@@ -161,7 +166,18 @@
     "self_billing": "Abrechnung durch den Empfänger",
     "non_registered": "Nicht umsatzsteuerregistriert",
     "registered": "Umsatzsteuerregistriert",
-    "identified_person": "Identifizierte Person"
+    "identified_person": "Identifizierte Person",
+    "eu_private_limited": "EU-Kapitalgesellschaft",
+    "eu_mainland": "EU-Festland",
+    "uk_plc": "Britische Aktiengesellschaft (PLC)",
+    "uk_llp": "Britische Partnerschaft (LLP)",
+    "uk_sole_trader": "Britisches Einzelunternehmen (Sole Trader)",
+    "cz_as": "Tschechische Aktiengesellschaft (a.s.)",
+    "cz_osvc": "Tschechischer Einzelunternehmer (OSVČ)",
+    "eu_public_limited": "EU-Aktiengesellschaft (AG / SA / NV / SpA)",
+    "eu_partnership": "EU-Personengesellschaft",
+    "eu_sole_trader": "EU-Einzelunternehmen / Freiberufler",
+    "eu_branch": "EU-Zweigniederlassung"
   },
   "fixtureNotice": "Lokale Testansicht. Alle Datensätze und Ergebnisse sind synthetisch; es entsteht keine finanzielle Wirkung.",
   "sourceReviewed": "Die gespeicherte Quelle wurde geprüft. Die Länderregeln wurden noch nicht validiert; die Ausstellung bleibt gesperrt.",

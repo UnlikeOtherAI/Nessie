@@ -14,9 +14,15 @@ import { createFinanceClientService } from '../services/finance-clients/service.
 import { FinanceClientError } from '../services/finance-clients/errors.js'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
 import { requireMailMutationRequest } from './connected-mail-route-context.js'
+import { FinanceEntityError, extractFinanceEntityQuery, readFinanceEntityRef } from '../services/finance-entities/scope.js'
 import type { RouteDeps } from './types.js'
 
 const Base = '/api/v1/finance/drafts'
+const readDraftEntity = (request: { query?: unknown; headers: Record<string, string | string[] | undefined> }) => {
+  const { entityRef, rest } = extractFinanceEntityQuery(request.query)
+  const ref = entityRef ?? readFinanceEntityRef(request)
+  return { entityRef: ref ? { entityKey: ref } : undefined, query: rest }
+}
 const Id = z.string().uuid()
 const Params = z.object({ draftId: Id }).strict()
 const Empty = z.object({}).strict()
@@ -45,6 +51,8 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
       if (error instanceof FinanceDraftError || error instanceof FinanceClientError)
         return sendApiError(reply, error.status, error.code, error.code, undefined,
           error instanceof FinanceDraftError ? error.details : { state: error.state })
+      if (error instanceof FinanceEntityError && error.code === 'not_found')
+        return sendApiError(reply, 404, 'FINANCE_ENTITY_NOT_FOUND', 'FINANCE_ENTITY_NOT_FOUND')
       if (error instanceof FinanceMoneyError) return sendApiError(reply, 400, 'FINANCE_DRAFT_MONEY_INVALID',
         'FINANCE_DRAFT_MONEY_INVALID', undefined, { reason: error.code })
       if (error instanceof ZodError) return sendApiError(reply, 400, 'FINANCE_DRAFT_INVALID', 'FINANCE_DRAFT_INVALID')
@@ -83,9 +91,10 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
   app.get(Base, async (request, reply) => {
     const actor = await actorFor(request, reply)
     if (!actor) return reply
-    const query = parseInput(FinanceDraftInventoryQuerySchema, request.query, reply, 'query')
+    const { entityRef, query: rest } = readDraftEntity(request)
+    const query = parseInput(FinanceDraftInventoryQuerySchema, rest, reply, 'query')
     if (!query) return reply
-    return answer(reply, async () => FinanceDraftInventorySchema.parse(await service.list(actor, query)))
+    return answer(reply, async () => FinanceDraftInventorySchema.parse(await service.list(actor, query, entityRef)))
   })
   app.get(Base + '/receipts/:key', async (request, reply) => {
     const actor = await actorFor(request, reply)
@@ -96,28 +105,31 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
   })
   app.get(Base + '/:draftId', async (request, reply) => {
     const actor = await actorFor(request, reply)
-    if (!actor || !parseInput(Empty, request.query, reply, 'query')) return reply
+    const { entityRef, query: rest } = readDraftEntity(request)
+    if (!actor || !parseInput(Empty, rest, reply, 'query')) return reply
     const params = parseInput(Params, request.params, reply, 'params')
     if (!params) return reply
-    return answer(reply, async () => FinanceDraftRecordSchema.parse(await service.get(actor, params.draftId)))
+    return answer(reply, async () => FinanceDraftRecordSchema.parse(await service.get(actor, params.draftId, entityRef)))
   })
   app.put(Base + '/:draftId', async (request, reply) => {
     const actor = await actorFor(request, reply, true)
-    if (!actor || !parseInput(Empty, request.query, reply, 'query')) return reply
+    const { entityRef, query: rest } = readDraftEntity(request)
+    if (!actor || !parseInput(Empty, rest, reply, 'query')) return reply
     const params = parseInput(Params, request.params, reply, 'params')
     const input = parseInput(FinanceDraftWriteSchema, request.body, reply)
     if (!params || !input) return reply
     if (params.draftId !== input.draftId) return sendApiError(reply, 400, 'FINANCE_DRAFT_ID_MISMATCH', 'FINANCE_DRAFT_ID_MISMATCH')
-    return answer(reply, async () => FinanceDraftMutationResultSchema.parse(await service.save(actor, input)))
+    return answer(reply, async () => FinanceDraftMutationResultSchema.parse(await service.save(actor, input, entityRef)))
   })
   app.delete(Base + '/:draftId', async (request, reply) => {
     const actor = await actorFor(request, reply, true)
-    if (!actor || !parseInput(Empty, request.query, reply, 'query')) return reply
+    const { entityRef, query: rest } = readDraftEntity(request)
+    if (!actor || !parseInput(Empty, rest, reply, 'query')) return reply
     const params = parseInput(Params, request.params, reply, 'params')
     const input = parseInput(FinanceDraftDeleteSchema, request.body, reply)
     if (!params || !input) return reply
     if (params.draftId !== input.draftId) return sendApiError(reply, 400, 'FINANCE_DRAFT_ID_MISMATCH', 'FINANCE_DRAFT_ID_MISMATCH')
-    return answer(reply, async () => FinanceDraftMutationResultSchema.parse(await service.delete(actor, input)))
+    return answer(reply, async () => FinanceDraftMutationResultSchema.parse(await service.delete(actor, input, entityRef)))
   })
   app.get(Base + '/:draftId/files/:attachmentId/source', async (request, reply) => {
     const actor = await actorFor(request, reply)

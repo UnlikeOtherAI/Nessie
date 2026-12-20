@@ -7,6 +7,12 @@ import {
 import { type FinanceAcceptedLine } from '@nessie/schemas/finance-money'
 import { calculateFinanceLineCredit } from '../finance-money/credit.js'
 import { amountString, decimalUnits, FinanceMoneyError, minorAmount, roundHalfUp } from '../finance-money/exact.js'
+import {
+  FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM,
+  FINANCE_NATIVE_RULES_V2_EFFECTIVE_THROUGH,
+  FINANCE_NATIVE_RULES_V2_VERSION,
+  getFinanceInvoicingJurisdiction,
+} from '@nessie/schemas/finance-invoicing-jurisdictions'
 import { evaluateFinanceNativeIssueRules } from './issue.js'
 import { addYears, commitment, day, invalid, inVersion, refused, same, type Fail } from './common.js'
 
@@ -30,13 +36,18 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
   if (!same(value.numbering.policy, FINANCE_NATIVE_NUMBERING_POLICY)
     || value.numbering.issuerId !== evidence.issuerReference.issuerId)
     fail(['numbering'], 'numbering_policy_mismatch')
-  if (!inVersion(value.issueDate)) fail(['issueDate'], 'date_outside_rules_version')
+  const isV2 = evidence.rulesVersion === FINANCE_NATIVE_RULES_V2_VERSION
+  const spec = getFinanceInvoicingJurisdiction(evidence.country)
+  const inCorrectionWindow = (d: string) => isV2
+    ? d >= FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM && d <= FINANCE_NATIVE_RULES_V2_EFFECTIVE_THROUGH
+    : inVersion(d)
+  if (!inCorrectionWindow(value.issueDate)) fail(['issueDate'], 'date_outside_rules_version')
   if (value.eventDate < evidence.issueDate || value.issueDate < value.eventDate
     || (value.refundOrOffsetDate !== null && (value.refundOrOffsetDate < value.eventDate
       || value.refundOrOffsetDate > value.issueDate))) fail(['eventDate'], 'correction_dates_invalid')
-  const vat = evidence.taxTreatment === 'domestic_standard'
+  const vat = evidence.taxTreatment === 'domestic_standard' || evidence.taxTreatment === 'reduced'
   // The Czech event period sets a retention floor, not proof of recipient-availability efforts.
-  const periodBasis = vat ? (evidence.country === 'CZ' ? value.eventDate : value.refundOrOffsetDate) : null
+  const periodBasis = vat ? (evidence.country === 'GB' ? value.refundOrOffsetDate : value.eventDate) : null
   const recognitionDate = vat && evidence.country === 'GB' ? value.refundOrOffsetDate : null
   if (value.accountingPeriodEnd < value.issueDate || day(value.accountingPeriodEnd) - day(value.issueDate) > 366)
     fail(['accountingPeriodEnd'], 'retention_period_invalid')
@@ -72,11 +83,17 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
   let previousTax = 0n
   let cumulativeNet = 0n
   let cumulativeTax = 0n
-  const rate = evidence.country === 'GB' ? 20n : 21n
+  const lineRateUnits = (lineId: string): bigint => {
+    const orig = value.original.draft.lines.find(item => item.lineId === lineId)
+    const rateStr = orig?.tax.value.mode === 'exclusive' ? orig.tax.value.components[0]?.ratePercent : undefined
+    return rateStr ? decimalUnits(rateStr, 6) : 0n
+  }
+  const rateScale = 100_000_000n
   for (const [index, line] of originals.entries()) {
     const state = prior.get(line.lineId)
     if (!state) throw new Error('Validated correction state missing')
     const request = requested.get(line.lineId)
+    const lineRate = lineRateUnits(line.lineId)
     try {
       const originalNet = minorAmount(currency, line.netAmount)
       const oldNet = minorAmount(currency, state.netAmount)
@@ -93,8 +110,8 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
         const oldTax = oldTaxes.get(component.componentId) ?? 0n
         const expected = originalNet === 0n ? 0n : roundHalfUp(originalTax * oldNet, originalNet)
         if (oldTax > originalTax || oldTax !== expected) valid = false
-        if (vat && oldNet > 0n && oldNet < originalNet && (oldTax !== roundHalfUp(oldNet * rate, 100n)
-          || originalTax - oldTax !== roundHalfUp((originalNet - oldNet) * rate, 100n))) valid = false
+        if (vat && oldNet > 0n && oldNet < originalNet && (oldTax !== roundHalfUp(oldNet * lineRate, rateScale)
+          || originalTax - oldTax !== roundHalfUp((originalNet - oldNet) * lineRate, rateScale))) valid = false
       }
       if (!valid) { fail(['priorCredits', index], 'correction_state_invalid'); continue }
       let updated = state
@@ -113,9 +130,9 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
           const newTax = minorAmount(currency, result.cumulativeTaxComponents[0]?.amount ?? '0')
           const creditTax = minorAmount(currency, result.line.taxComponents[0]?.amount ?? '0')
           const remainingTax = minorAmount(currency, result.remainingTaxComponents[0]?.amount ?? '0')
-          if (newTax !== roundHalfUp(newNet * rate, 100n)
-            || creditTax !== roundHalfUp(minorAmount(currency, request.netAmount) * rate, 100n)
-            || remainingTax !== roundHalfUp((originalNet - newNet) * rate, 100n))
+          if (newTax !== roundHalfUp(newNet * lineRate, rateScale)
+            || creditTax !== roundHalfUp(minorAmount(currency, request.netAmount) * lineRate, rateScale)
+            || remainingTax !== roundHalfUp((originalNet - newNet) * lineRate, rateScale))
             fail(['lines', value.lines.indexOf(request)], 'correction_rounding_unsupported')
         }
         lines.push(result.line)
@@ -138,17 +155,20 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
         capacity ? 'correction_capacity_exceeded' : basis ? 'correction_case_unsupported' : 'correction_state_invalid')
     }
   }
-  if (vat && evidence.country === 'CZ') {
+  if (vat && evidence.country === 'CZ' && !isV2) {
+    const czRate = 21n
     const originalNet = minorAmount(currency, evidence.calculation.netAmount)
     const originalTax = minorAmount(currency, evidence.calculation.taxAmount)
-    if (originalTax - previousTax !== roundHalfUp((originalNet - previousNet) * rate, 100n)
-      || originalTax - cumulativeTax !== roundHalfUp((originalNet - cumulativeNet) * rate, 100n))
+    if (originalTax - previousTax !== roundHalfUp((originalNet - previousNet) * czRate, 100n)
+      || originalTax - cumulativeTax !== roundHalfUp((originalNet - cumulativeNet) * czRate, 100n))
       fail(['lines'], 'correction_rounding_unsupported')
   }
   if (failures.length) return refused(failures)
+  const accountingYears = spec?.retention.accountingYears ?? (evidence.country === 'GB' ? 6 : 5)
+  const vatYears = spec?.retention.vatYears ?? (evidence.country === 'GB' ? 6 : 10)
   const retentionFloors = [evidence.minimumRetainThrough,
-    addYears(value.accountingPeriodEnd, evidence.country === 'GB' ? 6 : 5)]
-  if (value.vatPeriodEnd) retentionFloors.push(addYears(value.vatPeriodEnd, evidence.country === 'GB' ? 6 : 10))
+    addYears(value.accountingPeriodEnd, accountingYears)]
+  if (value.vatPeriodEnd) retentionFloors.push(addYears(value.vatPeriodEnd, vatYears))
   if (value.retentionExtensionThrough) retentionFloors.push(value.retentionExtensionThrough)
   return FinanceNativeCorrectionRuleResultSchema.parse({ status: 'accepted',
     evidence, context: value.context, inputHash: commitment(value), inputHashVersion: 'native-rules-input-v1',

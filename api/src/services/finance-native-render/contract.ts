@@ -1,8 +1,14 @@
 import { z } from 'zod'
 import { FinanceNativeDocumentSchema } from '@nessie/schemas'
 import { FinanceNativeDocumentEvidenceSchema } from '@nessie/schemas/finance-native-operations'
+import {
+  FinanceInvoiceAppearanceSchema,
+  FinanceInvoiceLocaleSchema,
+  FinanceIssuerStatutoryDisclosuresSchema,
+} from '@nessie/schemas/finance-invoice-appearance'
 import { FinanceDraftContentSchema, FinanceDraftPreviewSchema, FinanceIssuerConfigurationSchema,
   FinanceIssuerReferenceSchema } from '@nessie/schemas'
+import type { ValidatedLogoBytes } from './logo.js'
 
 export const FINANCE_NATIVE_RENDER_VERSION = 'finance-native-document-v2' as const
 export const FINANCE_NATIVE_RENDER_LIMITS = Object.freeze({
@@ -23,30 +29,48 @@ const Correction = z.object({ original: Original, eventDate: DateOnly, reason: z
 /** Composition of frozen domain evidence, never a writable invoice or identity store. */
 export const FinanceNativeRenderLayoutSchema = z.object({
   renderVersion: z.literal(FINANCE_NATIVE_RENDER_VERSION),
-  locale: z.enum(['en-GB', 'cs-CZ']),
+  locale: FinanceInvoiceLocaleSchema,
   document: Identity.extend({ kind: z.enum(['invoice', 'credit_note']), supplyDate: DateOnly,
     taxPointDate: DateOnly.nullable() }).strict(),
   content: FinanceDraftContentSchema,
   accepted: FinanceDraftPreviewSchema,
   issuer: FinanceIssuerConfigurationSchema,
-  issuerCommercial: z.object({ issuerContact: Text, czechRegisterEntry: Text.nullable() }).strict(),
+  issuerCommercial: z.object({
+    issuerContact: Text,
+    czechRegisterEntry: Text.nullable(),
+    statutoryDisclosures: FinanceIssuerStatutoryDisclosuresSchema.nullable().optional(),
+  }).strict(),
+  // Optional visual/layout settings frozen with the issuer version. Omitted on legacy v1 documents.
+  appearance: FinanceInvoiceAppearanceSchema.nullable().optional(),
   // Country-rule wording/classification is accepted evidence, never inferred by this renderer.
   acceptedText: z.object({ title: Text.nullable(), statements: z.array(Text).max(20) }).strict(),
   correction: Correction.nullable(),
 }).strict()
 export type FinanceNativeRenderLayout = z.infer<typeof FinanceNativeRenderLayoutSchema>
+
 /** Only the core's full immutable legal source enters the public renderer. */
 export const FinanceNativeRenderInputSchema = z.object({
-  renderVersion: z.literal(FINANCE_NATIVE_RENDER_VERSION), locale: z.enum(['en-GB', 'cs-CZ']),
-  legalSource: z.object({ document: FinanceNativeDocumentSchema,
+  renderVersion: z.literal(FINANCE_NATIVE_RENDER_VERSION),
+  locale: FinanceInvoiceLocaleSchema,
+  legalSource: z.object({
+    document: FinanceNativeDocumentSchema,
     legalEvidence: FinanceNativeDocumentEvidenceSchema,
     issuerCommercial: FinanceNativeRenderLayoutSchema.shape.issuerCommercial,
-    customerAvailability: z.literal('not_asserted') }).strict(),
+    appearance: FinanceInvoiceAppearanceSchema.nullable().optional(),
+    customerAvailability: z.literal('not_asserted'),
+  }).strict(),
 }).strict()
 export type FinanceNativeRenderInput = z.infer<typeof FinanceNativeRenderInputSchema>
 
+/** Trusted server-verified runtime assets (never parsed from untrusted JSON). */
+export type FinanceNativeRenderAssets = {
+  logo?: ValidatedLogoBytes | null
+  sampleWatermark?: boolean
+}
+
 export type FinanceNativeRenderErrorCode = 'invalid_input' | 'unsupported_version' | 'scope_mismatch'
-  | 'inconsistent_snapshot' | 'unsupported_glyph' | 'font_unavailable' | 'render_limit_exceeded' | 'pdf_failed'
+  | 'inconsistent_snapshot' | 'unsupported_glyph' | 'font_unavailable' | 'render_limit_exceeded'
+  | 'pdf_failed' | 'logo_unavailable'
 export class FinanceNativeRenderError extends Error {
   readonly retryable: boolean
   constructor(readonly code: FinanceNativeRenderErrorCode) {

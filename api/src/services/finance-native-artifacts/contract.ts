@@ -1,9 +1,10 @@
 import { z } from 'zod'
 import { FinanceDraftEvidenceSourceSchema, FinanceNativeIdSchema, FinanceNativeHashSchema } from '@nessie/schemas'
+import { FinanceInvoiceLocaleSchema, type FinanceInvoiceLocale } from '@nessie/schemas/finance-invoice-appearance'
 import { FinanceNativeRenderInputSchema } from '../finance-native-render/contract.js'
 
 export const FinanceNativeArtifactPrepareSchema = z.object({ ledgerId: FinanceNativeIdSchema,
-  documentId: FinanceNativeIdSchema, kind: z.enum(['invoice', 'credit']), locale: z.enum(['en-GB', 'cs-CZ']),
+  documentId: FinanceNativeIdSchema, kind: z.enum(['invoice', 'credit']), locale: FinanceInvoiceLocaleSchema,
   format: z.enum(['pdf', 'html']) }).strict()
 export const FinanceNativeArtifactReadSchema = z.object({ ledgerId: FinanceNativeIdSchema,
   documentId: FinanceNativeIdSchema, artifactId: FinanceNativeIdSchema,
@@ -38,7 +39,7 @@ export const parseArtifact = <S extends z.ZodTypeAny>(schema: S, raw: unknown): 
   return result.success ? result.data : refuseArtifact('invalid_request')
 }
 export type ArtifactRow = { id: string; ledgerId: string; documentId: string; documentVersion: number;
-  renderVersion: string; locale: 'en-GB' | 'cs-CZ'; inputHash: string; input: unknown }
+  renderVersion: string; locale: FinanceInvoiceLocale; inputHash: string; input: unknown }
 export type ArtifactOutputRow = { artifactId: string; format: FinanceNativeArtifactFormat; attachmentId: string;
   sha256: string; byteLength: number; pageCount: number | null }
 export const FinanceNativeArtifactReceiptSchema = z.object({ artifactId: FinanceNativeIdSchema,

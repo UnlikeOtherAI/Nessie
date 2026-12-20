@@ -1999,7 +1999,8 @@
       "save": "Save entity",
       "manage": "Manage entities",
       "setDefault": "Set as default",
-      "archive": "Archive"
+      "archive": "Archive",
+      "invoiceSettings": "Invoice settings"
     },
     "validation": {
       "nameRequired": "Enter an entity name.",

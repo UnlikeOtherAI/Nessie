@@ -1,0 +1,63 @@
+import { useTranslation } from 'react-i18next'
+import { getFinanceInvoicingJurisdiction } from '@nessie/schemas/finance-invoicing-jurisdictions'
+import { Pill } from '../../../primitives/Pill'
+import { CountryFlag } from '../../../shared/CountryFlag'
+import { FinanceKeyValueList } from '../FinanceProposalSection'
+
+export function IssuerJurisdictionCard({ countryCode }: { countryCode: string }) {
+  const { t } = useTranslation('financeNativeIssuer')
+  const spec = countryCode ? getFinanceInvoicingJurisdiction(countryCode) : null
+  if (!spec) return null
+
+  const reduced = spec.vat.reducedRatePercents.length > 0
+    ? spec.vat.reducedRatePercents.map(rate => `${rate}%`).join(', ')
+    : t('jurisdiction.none')
+
+  const pdfAllowed = spec.eInvoicing2026.domesticB2bStatus === 'pdf_permitted_with_consent'
+  const eInvTone = pdfAllowed ? 'outline' : 'warning'
+  const eInvBadge = pdfAllowed
+    ? t('jurisdiction.eInvoicingPdfAllowed')
+    : t('jurisdiction.eInvoicingMandate')
+  const minRetentionYears = Math.max(spec.retention.accountingYears, spec.retention.vatYears)
+  const vatActCitation = spec.statutorySources[0]?.citation ?? spec.retention.statutoryBasis
+
+  return (
+    <section
+      className="admin-card grid min-w-0 gap-3 p-4"
+      data-finance-jurisdiction-card={spec.countryCode}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <CountryFlag country={spec.countryCode} />
+          <h3 className="text-sm font-semibold text-[color:var(--tx)]">
+            {t('jurisdiction.title', { country: spec.countryName, code: spec.countryCode })}
+          </h3>
+        </div>
+        <Pill radius="chip" size="sm" tone={eInvTone}>{eInvBadge}</Pill>
+      </div>
+      <FinanceKeyValueList
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        variant="grid"
+        items={[
+          { label: t('jurisdiction.currency'), value: spec.currency },
+          { label: t('jurisdiction.standardVat'), value: `${spec.vat.standardRatePercent}%` },
+          { label: t('jurisdiction.reducedVat'), value: reduced },
+          { label: t('jurisdiction.vatIdentifier'), value: `${spec.vat.vatScheme} (${spec.vat.vatExample})` },
+          { label: t('jurisdiction.register'), value: `${spec.companyRegister.registrationLabel} (${spec.companyRegister.registrationExample})` },
+          {
+            label: t('jurisdiction.retention'),
+            value: t('jurisdiction.retentionYears', { years: minRetentionYears }),
+          },
+        ]}
+      />
+      <p className="text-sm text-[color:var(--tx2)]">{spec.eInvoicing2026.effectiveNote}</p>
+      <p className="text-xs text-[color:var(--tx3)]">
+        {t('jurisdiction.legalBasis', {
+          vatAct: vatActCitation,
+          deadline: spec.issueDeadline.ruleSummary,
+          fx: spec.vat.fxSourceLabel,
+        })}
+      </p>
+    </section>
+  )
+}

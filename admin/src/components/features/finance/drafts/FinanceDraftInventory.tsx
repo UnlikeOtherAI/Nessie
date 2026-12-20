@@ -24,7 +24,7 @@ export const FinanceDraftInventory = ({ views, invoiceList = false }: { views?: 
   const admission = useFinancePageAdmission()
   const open = useOpenRoute()
   const trail = (params.get('trail') ?? '').split(',').filter(Boolean)
-  const parsed = FinanceDraftInventoryQuerySchema.safeParse(Object.fromEntries([...params].filter(([key]) => key !== 'trail' && !(invoiceList && key === 'tab'))))
+  const parsed = FinanceDraftInventoryQuerySchema.safeParse(Object.fromEntries([...params].filter(([key]) => key !== 'trail' && key !== 'entityId' && !(invoiceList && key === 'tab'))))
   const validTrail = trail.every(cursor => /^[0-9a-f-]{36}$/i.test(cursor))
     && (!trail.length || (parsed.success && parsed.data.afterId === trail.at(-1)))
   const query = useFinanceDraftInventory(parsed.success ? parsed.data : { limit: 25 },

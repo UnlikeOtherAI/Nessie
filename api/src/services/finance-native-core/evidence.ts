@@ -28,6 +28,10 @@ const checkProfile = (raw: unknown, facts: FinanceNativeCommercialFacts) => {
   const profile = FinanceNativeIssuerCommercialProfileSchema.parse(raw)
   if (profileKeys.some(key => !Object.hasOwn(profile, key))) return refuse('incomplete_issuer_profile')
   if (profileKeys.some(key => !same(profile[key], facts[key]))) return refuse('evidence_mismatch')
+  if (Object.hasOwn(profile, 'statutoryDisclosures')
+    && !same(profile.statutoryDisclosures ?? null, facts.statutoryDisclosures ?? null)) {
+    return refuse('evidence_mismatch')
+  }
 }
 const seal = (value: Omit<FinanceNativeDocumentEvidence, 'evidenceHash'>): FinanceNativeDocumentEvidence =>
   FinanceNativeDocumentEvidenceSchema.parse({ ...value, evidenceHash: financeNativeHash(value) })

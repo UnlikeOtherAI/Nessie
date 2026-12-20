@@ -214,6 +214,7 @@
       "Em Finanças, abra a nota de crédito emitida. Atribua o crédito disponível a uma fatura ou registe um reembolso já efetuado."
     ],
     "after": [
+      "Em <strong>Admin › Finance settings › Business entities</strong>, escolha <strong>Invoice settings</strong> em qualquer empresa (ou mude de empresa dentro de <strong>Issuer and numbering</strong>). Cada entidade empresarial da equipa mantém os seus endereços, menções legais, regras de 2026 para os 27 países da UE e o Reino Unido, logótipo PNG ou JPEG, modelo, cor de destaque, dados bancários, séries de numeração, rascunhos e faturas emitidas. Escolha <strong>Download sample PDF</strong> em <strong>Appearance &amp; logo</strong> para verificar o aspeto antes de guardar.",
       "Para enviar por email o PDF corrigido a partir da preparação numerada, escolha <strong>Enviar o PDF por email</strong> na data de emissão do documento (UTC). Selecione uma caixa de correio Mail partilhada com a equipa e verifique o destinatário guardado, o PDF e a mensagem. Escolha <strong>Rever email</strong> e, em seguida, <strong>Enviar email</strong>. Se o resultado não for claro, escolha <strong>Verificar estado do envio</strong>. A aceitação pelo servidor de correio regista a prova de transmissão. Regresse à preparação para confirmar a emissão."
     ]
   },

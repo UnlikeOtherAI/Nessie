@@ -1,0 +1,290 @@
+import type { FinanceInvoicingJurisdictionSpec, FinanceInvoicingLegalForm } from './types.js'
+
+const EU_LEGAL_FORMS: readonly FinanceInvoicingLegalForm[] = [
+  'eu_private_limited', 'eu_public_limited', 'eu_partnership', 'eu_sole_trader', 'eu_branch',
+]
+const EU_CORP_FORMS: readonly FinanceInvoicingLegalForm[] = ['eu_private_limited', 'eu_public_limited', 'eu_branch']
+
+export const NORDIC_BALTIC_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdictionSpec[] = Object.freeze([
+  {
+    countryCode: 'AT', countryName: 'Austria', isEuMember: true, currency: 'EUR',
+    defaultLocale: 'de-AT', supportedLocales: ['de-AT', 'en-GB'],
+    defaultTerritory: 'eu_mainland', allowedTerritories: ['eu_mainland'],
+    legalForms: EU_LEGAL_FORMS, corporateLegalForms: EU_CORP_FORMS,
+    vat: {
+      euVatPrefix: 'AT', vatScheme: 'AT_UID', domesticTaxIdScheme: null,
+      standardRatePercent: '20', reducedRatePercents: ['13', '10'], zeroRatePermitted: false,
+      vatPattern: '^ATU\\d{8}$', vatExample: 'ATU12345678',
+      fxMethod: 'ecb', fxSourceLabel: 'ECB reference rate / BMF monthly customs rate',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'AT_FN', registrationLabel: 'Firmenbuchnummer (FN)',
+      registrationPattern: '^(FN\\s?)?\\d{1,6}[a-zA-Z]$', registrationExample: 'FN 123456a',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: ['register_entry'],
+      recommendedStatutoryFields: ['managing_directors'],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: 180, intraEuFollowMonthDay: 15,
+      ruleSummary: '§ 11 Abs. 1 UStG 1994: B2B invoice within 6 months; intra-EU reverse-charge/exempt supplies by the 15th of the following month.',
+    },
+    retention: { accountingYears: 7, vatYears: 7, statutoryBasis: '§ 132 Abs. 1 BAO & § 212 UGB (7 years; 22 years for real estate).' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'ebInterface / Peppol (B2G mandatory; B2B PDF permitted)',
+      effectiveNote: 'PDF permitted for domestic B2B with recipient consent (§ 11 Abs. 2 UStG); structured ebInterface/Peppol required for federal B2G.',
+      statutoryNotice: 'Federal B2G invoices in Austria require structured e-Rechnung (ebInterface / Peppol).',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Übergang der Steuerschuld auf den Leistungsempfänger (Reverse Charge, Art. 196 MwStSystRL)',
+      intraEuGoodsExempt: 'Steuerfreie innergemeinschaftliche Lieferung (Art. 7 UStG 1994 / Art. 138 MwStSystRL)',
+      nonVatRegistered: 'Umsatzsteuerfrei aufgrund der Kleinunternehmerregelung (§ 6 Abs. 1 Z 27 UStG 1994)',
+      outsideScopeExport: 'Nicht steuerbarer Umsatz im Drittland (Reverse Charge / Leistungsort beim Empfänger)',
+      creditNoteTitle: 'Gutschrift / Rechnungskorrektur',
+    },
+    statutorySources: [
+      { id: 'AT-USTG-11', url: 'https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=11', citation: 'UStG 1994 § 11 (Rechnungsausstellung)', effectiveFrom: '2026-01-01' },
+      { id: 'AT-UGB-14', url: 'https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10001702&Paragraf=14', citation: 'UGB § 14 (Geschäftsbriefe: Firma, Rechtsform, Sitz, FN, Firmenbuchgericht)', effectiveFrom: '2026-01-01' },
+    ],
+  },
+  {
+    countryCode: 'DK', countryName: 'Denmark', isEuMember: true, currency: 'DKK',
+    defaultLocale: 'da-DK', supportedLocales: ['da-DK', 'en-GB'],
+    defaultTerritory: 'eu_mainland', allowedTerritories: ['eu_mainland'],
+    legalForms: EU_LEGAL_FORMS, corporateLegalForms: EU_CORP_FORMS,
+    vat: {
+      euVatPrefix: 'DK', vatScheme: 'DK_CVR_MOMS', domesticTaxIdScheme: null,
+      standardRatePercent: '25', reducedRatePercents: [], zeroRatePermitted: true,
+      vatPattern: '^DK\\d{8}$', vatExample: 'DK12345678',
+      fxMethod: 'national_central_bank', fxSourceLabel: 'Danmarks Nationalbank / ECB rate',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'DK_CVR', registrationLabel: 'CVR-nummer',
+      registrationPattern: '^\\d{8}$', registrationExample: '12345678',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: [],
+      recommendedStatutoryFields: ['register_entry'],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: null, intraEuFollowMonthDay: 15,
+      ruleSummary: 'Momsbekendtgørelsen § 58: without undue delay; intra-EU supplies by 15th of following month.',
+    },
+    retention: { accountingYears: 5, vatYears: 5, statutoryBasis: 'Bogføringsloven (Act 700/2022) § 12 & Momsbekendtgørelsen (5 years from financial year-end).' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'NemHandel / OIOUBL / Peppol (B2G mandatory; digital bookkeeping Act)',
+      effectiveNote: 'PDF permitted for domestic B2B; registered digital bookkeeping systems must support Peppol/OIOUBL under the Danish Bookkeeping Act.',
+      statutoryNotice: 'Danish B2G invoices require OIOUBL/Peppol via NemHandel; Danish entities must comply with Bogføringsloven digital archiving rules.',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Omvendt betalingspligt — Reverse charge (Art. 196 Directive 2006/112/EC)',
+      intraEuGoodsExempt: 'Momsfri EU-leverance — Exempt intra-EU supply (Art. 138 Directive 2006/112/EC)',
+      nonVatRegistered: 'Ikke momsregistreret — ingen moms opkrævet',
+      outsideScopeExport: 'Uden for dansk momsområde — B2B levering uden for EU',
+      creditNoteTitle: 'Kreditnota',
+    },
+    statutorySources: [
+      { id: 'DK-MOMS', url: 'https://www.retsinformation.dk/', citation: 'Momsloven § 52a & Momsbekendtgørelsen § 58; Selskabsloven § 2 (CVR); Bogføringsloven (Act 700/2022)', effectiveFrom: '2026-01-01' },
+    ],
+  },
+  {
+    countryCode: 'SE', countryName: 'Sweden', isEuMember: true, currency: 'SEK',
+    defaultLocale: 'sv-SE', supportedLocales: ['sv-SE', 'en-GB'],
+    defaultTerritory: 'eu_mainland', allowedTerritories: ['eu_mainland'],
+    legalForms: EU_LEGAL_FORMS, corporateLegalForms: EU_CORP_FORMS,
+    vat: {
+      euVatPrefix: 'SE', vatScheme: 'SE_MOMS', domesticTaxIdScheme: null,
+      standardRatePercent: '25', reducedRatePercents: ['12', '6'], zeroRatePermitted: true,
+      vatPattern: '^SE\\d{10}01$', vatExample: 'SE556012345601',
+      fxMethod: 'national_central_bank', fxSourceLabel: 'Sveriges Riksbank / ECB rate (ML 2023:200 Ch. 8)',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'SE_ORGNR', registrationLabel: 'Organisationsnummer',
+      registrationPattern: '^\\d{6}-?\\d{4}$', registrationExample: '556012-3456',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: ['place_of_registration'],
+      recommendedStatutoryFields: ['f_tax_status'],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: null, intraEuFollowMonthDay: 15,
+      ruleSummary: 'Mervärdesskattelag (2023:200) Ch. 17: intra-EU goods & reverse-charge services by 15th of following month.',
+    },
+    retention: { accountingYears: 7, vatYears: 7, statutoryBasis: 'Bokföringslag (1999:1078) Ch. 7 § 2 (7 years from calendar year-end in which financial year closed).' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'Peppol BIS Billing 3.0 (B2G mandatory; B2B PDF permitted)',
+      effectiveNote: 'PDF permitted for Swedish domestic B2B with recipient consent; Peppol BIS 3.0 is mandatory for public-sector B2G.',
+      statutoryNotice: 'Swedish public-sector B2G invoices require Peppol BIS 3.0 (Act 2018:1277).',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Omvänd betalningsskyldighet — Reverse charge (ML 2023:200 / Art. 196 Directive 2006/112/EC)',
+      intraEuGoodsExempt: 'Unionsinternt undantag — Exempt intra-EU supply (Art. 138 Directive 2006/112/EC)',
+      nonVatRegistered: 'Ej momsregistrerad — befrielse från mervärdesskatt (ML 2023:200 Ch. 18)',
+      outsideScopeExport: 'Omsättning utanför EU — ingen svensk moms',
+      creditNoteTitle: 'Kreditfaktura',
+    },
+    statutorySources: [
+      { id: 'SE-ML-2023', url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/mervardesskattelag-2023200_sfs-2023-200/', citation: 'Mervärdesskattelag (2023:200) Ch. 17; Aktiebolagslag (2005:551) Ch. 28 § 5; Bokföringslag (1999:1078) Ch. 7 § 2', effectiveFrom: '2026-01-01' },
+    ],
+  },
+  {
+    countryCode: 'FI', countryName: 'Finland', isEuMember: true, currency: 'EUR',
+    defaultLocale: 'fi-FI', supportedLocales: ['fi-FI', 'sv-SE', 'en-GB'],
+    defaultTerritory: 'eu_mainland', allowedTerritories: ['eu_mainland'],
+    legalForms: EU_LEGAL_FORMS, corporateLegalForms: EU_CORP_FORMS,
+    vat: {
+      euVatPrefix: 'FI', vatScheme: 'FI_ALV', domesticTaxIdScheme: null,
+      standardRatePercent: '25.5', reducedRatePercents: ['13.5', '10'], zeroRatePermitted: true,
+      vatPattern: '^FI\\d{8}$', vatExample: 'FI12345678',
+      fxMethod: 'ecb', fxSourceLabel: 'ECB reference rate',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'FI_YTUNNUS', registrationLabel: 'Y-tunnus (Business ID)',
+      registrationPattern: '^\\d{7}-\\d$', registrationExample: '1234567-8',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: [],
+      recommendedStatutoryFields: ['register_entry'],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: null, intraEuFollowMonthDay: 15,
+      ruleSummary: 'AVL § 209c: intra-EU goods & reverse-charge services by 15th of following month.',
+    },
+    retention: { accountingYears: 6, vatYears: 6, statutoryBasis: 'Kirjanpitolaki (1336/1997) Ch. 2 § 10 (6 years for vouchers/invoices; 10 years for financial statements) & AVL § 209n.' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'Finvoice / TEAPPSXML / Peppol (buyer right to request e-invoice)',
+      effectiveNote: 'PDF permitted with buyer consent; Finnish businesses with turnover > €10,000 may request an EN 16931 e-invoice under Act 241/2019.',
+      statutoryNotice: 'Under Finnish Act 241/2019, B2B buyers may require EN 16931 structured e-invoices (Finvoice / TEAPPSXML / Peppol).',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Käännetty verovelvollisuus — Reverse charge (AVL § 209e / Art. 196 Directive 2006/112/EC)',
+      intraEuGoodsExempt: 'Veroton yhteisömyynti — Exempt intra-EU supply (AVL § 72a / Art. 138 Directive 2006/112/EC)',
+      nonVatRegistered: 'Ei arvonlisäverovelvollinen (ALV 0 % — AVL § 3)',
+      outsideScopeExport: 'Veroton myynti EU:n ulkopuolelle — Outside scope of Finnish VAT',
+      creditNoteTitle: 'Hyvityslasku',
+    },
+    statutorySources: [
+      { id: 'FI-AVL-209E', url: 'https://www.finlex.fi/fi/laki/ajantasa/1993/19931501', citation: 'Arvonlisäverolaki (1501/1993) § 84 (25.5%), § 85 (13.5% from 2026-01-01), § 209e', effectiveFrom: '2026-01-01' },
+    ],
+  },
+  {
+    countryCode: 'EE', countryName: 'Estonia', isEuMember: true, currency: 'EUR',
+    defaultLocale: 'et-EE', supportedLocales: ['et-EE', 'en-GB'],
+    defaultTerritory: 'eu_mainland', allowedTerritories: ['eu_mainland'],
+    legalForms: EU_LEGAL_FORMS, corporateLegalForms: EU_CORP_FORMS,
+    vat: {
+      euVatPrefix: 'EE', vatScheme: 'EE_KMKR', domesticTaxIdScheme: null,
+      standardRatePercent: '24', reducedRatePercents: ['13', '9'], zeroRatePermitted: true,
+      vatPattern: '^EE\\d{9}$', vatExample: 'EE100123456',
+      fxMethod: 'ecb', fxSourceLabel: 'ECB reference rate',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'EE_REGISTRIKOOD', registrationLabel: 'Äriregistri kood (Registrikood)',
+      registrationPattern: '^[1789]\\d{7}$', registrationExample: '12345678',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: [],
+      recommendedStatutoryFields: ['register_entry'],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: 7, intraEuFollowMonthDay: 15,
+      ruleSummary: 'KMS § 37(1)–(2): domestic VAT invoice within 7 calendar days of supply; intra-EU by 15th of following month.',
+    },
+    retention: { accountingYears: 7, vatYears: 7, statutoryBasis: 'Raamatupidamise seadus § 12 & Käibemaksuseadus § 36 (7 years from financial year-end).' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'EN 16931 / Peppol (buyer right to request e-invoice from Jul 2025)',
+      effectiveNote: 'PDF permitted for domestic B2B unless the Estonian recipient is registered as an e-invoice receiver and requests an EN 16931 e-invoice.',
+      statutoryNotice: 'From July 2025, Estonian buyers registered as e-invoice receivers may require EN 16931 e-invoices under the Accounting Act.',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Pöördmaksustamine — Reverse charge (Art. 196 Directive 2006/112/EC)',
+      intraEuGoodsExempt: '0% käibemaks — Ühendusesisene käive (KMS § 15(3) / Art. 138 Directive 2006/112/EC)',
+      nonVatRegistered: 'Ettevõte ei ole käibemaksukohustuslane (KMS § 19)',
+      outsideScopeExport: 'Käive ei teki Eestis — 0% / väljaspool EL-i (KMS § 10)',
+      creditNoteTitle: 'Kreeditarve',
+    },
+    statutorySources: [
+      { id: 'EE-KMS-37', url: 'https://www.riigiteataja.ee/en/eli/ee/Riigikogu/act/509072025003/consolide', citation: 'Käibemaksuseadus (KMS) § 15 (24% from Jul 2025), § 36, § 37 & Äriseadustik § 15', effectiveFrom: '2026-01-01' },
+    ],
+  },
+  {
+    countryCode: 'LV', countryName: 'Latvia', isEuMember: true, currency: 'EUR',
+    defaultLocale: 'lv-LV', supportedLocales: ['lv-LV', 'en-GB'],
+    defaultTerritory: 'eu_mainland', allowedTerritories: ['eu_mainland'],
+    legalForms: EU_LEGAL_FORMS, corporateLegalForms: EU_CORP_FORMS,
+    vat: {
+      euVatPrefix: 'LV', vatScheme: 'LV_PVN', domesticTaxIdScheme: null,
+      standardRatePercent: '21', reducedRatePercents: ['12', '5'], zeroRatePermitted: true,
+      vatPattern: '^LV\\d{11}$', vatExample: 'LV40003000001',
+      fxMethod: 'ecb', fxSourceLabel: 'ECB reference rate',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'LV_REGNR', registrationLabel: 'Reģistrācijas numurs',
+      registrationPattern: '^\\d{11}$', registrationExample: '40003000001',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: [],
+      recommendedStatutoryFields: ['register_entry'],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: 15, intraEuFollowMonthDay: 15,
+      ruleSummary: 'PVN likums Art. 131: within 15 days of supply; intra-EU by 15th of following month.',
+    },
+    retention: { accountingYears: 5, vatYears: 5, statutoryBasis: 'Grāmatvedības likums Art. 28 & PVN likums Art. 133 (5 years for invoices/source documents).' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'Peppol / EN 16931 (B2G mandatory; B2B postponed to 2028-01-01)',
+      effectiveNote: 'PDF permitted for domestic B2B through 2027 (mandatory B2B e-invoicing postponed to 1 Jan 2028; B2G mandatory since 2025).',
+      statutoryNotice: 'Latvia mandates structured e-invoicing for B2G (with VID reporting from Jan 2026); domestic B2B mandate takes effect 2028-01-01.',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Nodokļa apgrieztā maksāšana — Reverse charge (Art. 196 Directive 2006/112/EC)',
+      intraEuGoodsExempt: '0% PVN — preču piegāde ES teritorijā (PVN likuma 43. p. / Art. 138 Directive 2006/112/EC)',
+      nonVatRegistered: 'Nav PVN maksātājs — PVN netiek piemērots',
+      outsideScopeExport: 'Darījuma vieta ārpus ES — PVN netiek piemērots',
+      creditNoteTitle: 'Kredītrēķins',
+    },
+    statutorySources: [
+      { id: 'LV-PVN-125', url: 'https://likumi.lv/ta/id/253451', citation: 'Pievienotās vērtības nodokļa likums Art. 125, 131, 133 & Grāmatvedības likums Art. 28', effectiveFrom: '2026-01-01' },
+    ],
+  },
+  {
+    countryCode: 'LT', countryName: 'Lithuania', isEuMember: true, currency: 'EUR',
+    defaultLocale: 'lt-LT', supportedLocales: ['lt-LT', 'en-GB'],
+    defaultTerritory: 'eu_mainland', allowedTerritories: ['eu_mainland'],
+    legalForms: EU_LEGAL_FORMS, corporateLegalForms: EU_CORP_FORMS,
+    vat: {
+      euVatPrefix: 'LT', vatScheme: 'LT_PVM', domesticTaxIdScheme: null,
+      standardRatePercent: '21', reducedRatePercents: ['12', '5'], zeroRatePermitted: true,
+      vatPattern: '^LT(\\d{9}|\\d{12})$', vatExample: 'LT123456789',
+      fxMethod: 'ecb', fxSourceLabel: 'ECB / Bank of Lithuania rate',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'LT_IMONES_KODAS', registrationLabel: 'Įmonės kodas (Legal entity code)',
+      registrationPattern: '^\\d{9}$', registrationExample: '123456789',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: ['register_entry'],
+      recommendedStatutoryFields: [],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: null, intraEuFollowMonthDay: 15,
+      ruleSummary: 'PVM įstatymas Art. 79: immediately upon supply; monthly summary by 10th; intra-EU by 15th of following month.',
+    },
+    retention: { accountingYears: 10, vatYears: 10, statutoryBasis: 'PVM įstatymas Art. 78(10) & Financial Accounting Law (10 years).' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'SABIS (B2G) / i.SAF monthly VAT register',
+      effectiveNote: 'PDF permitted for domestic B2B with buyer consent; VAT payers must report invoice registers monthly via VMI i.SAF.',
+      statutoryNotice: 'Lithuanian VAT payers must submit monthly invoice registers to VMI i.SAF; B2G requires SABIS e-invoices.',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Atvirkštinis apmokestinimas — Reverse charge (Art. 196 Directive 2006/112/EC)',
+      intraEuGoodsExempt: '0 % PVM — tiekimas į kitą ES valstybę narę (PVMĮ 49 str. / Art. 138 Directive 2006/112/EC)',
+      nonVatRegistered: 'Ne PVM mokėtojas — PVM neskaičiuojamas',
+      outsideScopeExport: 'Ne PVM objektas Lietuvoje — B2B paslaugos už ES ribų',
+      creditNoteTitle: 'Kreditinė PVM sąskaita faktūra',
+    },
+    statutorySources: [
+      { id: 'LT-PVM-80', url: 'https://e-seimas.lrs.lt/', citation: 'PVM įstatymas Art. 19 (12%/5% reduced rates from 2026-01-01), Art. 78, Art. 80 & Civil Code Art. 2.44', effectiveFrom: '2026-01-01' },
+    ],
+  },
+])

@@ -214,6 +214,7 @@
       "Te Financat, hapni notën e kreditit të lëshuar. Caktoni kredinë e disponueshme në një faturë ose regjistroni një rimbursim të kryer."
     ],
     "after": [
+      "Te <strong>Admin › Finance settings › Business entities</strong>, zgjidhni <strong>Invoice settings</strong> për çdo kompani (ose ndërroni kompanitë brenda <strong>Issuer and numbering</strong>). Çdo entitet biznesi në ekip ruan adresat e veta, deklarimet ligjore, rregullat e vitit 2026 për të 27 vendet e BE-së dhe Mbretërinë e Bashkuar, logon PNG ose JPEG, shabllonin, ngjyrën e theksit, të dhënat bankare, seritë e numërimit, draftet dhe faturat e lëshuara. Zgjidhni <strong>Download sample PDF</strong> te <strong>Appearance &amp; logo</strong> për të kontrolluar paraqitjen përpara se të ruani.",
       "Për të dërguar me email PDF-in e fiksuar nga përgatitja e numëruar, zgjidhni <strong>Dërgo PDF-in me email</strong> në datën e lëshimit të dokumentit (UTC). Zgjidhni një kutinë postare Mail të ndarë me ekipin dhe kontrolloni marrësin e ruajtur, PDF-in dhe mesazhin. Zgjidhni <strong>Shqyrto email-in</strong>, pastaj <strong>Dërgo email-in</strong>. Nëse rezultati është i paqartë, zgjidhni <strong>Kontrollo statusin e dërgimit</strong>. Pranimi nga serveri i postës regjistron provën e transmetimit. Kthehuni te përgatitja për të konfirmuar lëshimin."
     ]
   },

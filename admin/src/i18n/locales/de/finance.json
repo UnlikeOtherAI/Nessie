@@ -1999,7 +1999,8 @@
       "save": "Einheit speichern",
       "manage": "Einheiten verwalten",
       "setDefault": "Als Standard festlegen",
-      "archive": "Archivieren"
+      "archive": "Archivieren",
+      "invoiceSettings": "Rechnungseinstellungen"
     },
     "validation": {
       "nameRequired": "Geben Sie einen Namen ein.",

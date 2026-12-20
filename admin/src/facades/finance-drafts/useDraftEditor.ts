@@ -7,6 +7,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { draftKey, useDraft } from '../../hooks/useDraft'
 import { readTeamContentContext, isCurrentTeamContent, runInTeamContent } from '../../lib/team-content-context'
 import { readStored, writeStored } from '../../lib/draft-storage'
+import { useActiveFinanceEntity } from '../finance-entities/active-entity'
 import { useFinancePageAdmission } from '../finance-page-read'
 import { useFinanceDraftCapabilities, useFinanceDraftRecord, draftFailure } from './reads'
 import { buildDraftContent, emptyBuffer, reviveBuffer, DraftBufferSchema, type DraftAttempt, type DraftBuffer } from './model'
@@ -15,6 +16,8 @@ export const financeDraftStorageKey = (id: string) => draftKey('finance-document
 export const useDraftEditor = (id: string) => {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
+  const { activeEntityId } = useActiveFinanceEntity()
+  const entityQuery = activeEntityId ? '?' + new URLSearchParams({ entityId: activeEntityId }).toString() : ''
   const capabilities = useFinanceDraftCapabilities()
   const draft = useDraft<DraftBuffer>(financeDraftStorageKey(id), { initial: emptyBuffer(id),
     isEmpty: value => !value.base && !value.isNew && !value.attempt,
@@ -58,7 +61,7 @@ export const useDraftEditor = (id: string) => {
     // A receipt establishes an old outcome. Only a fresh detail establishes current content.
     if (!guard()) return
     if (action === 'delete') { setState('gone'); return }
-    const current = FinanceDraftRecordSchema.parse(await api.get('/api/v1/finance/drafts/' + id))
+    const current = FinanceDraftRecordSchema.parse(await api.get('/api/v1/finance/drafts/' + id + entityQuery))
     if (!guard()) return
     if (current.id !== id || current.organizationId !== admission.organizationId || current.teamId !== admission.teamId)
       throw new Error('Finance scope mismatch')
@@ -119,8 +122,8 @@ export const useDraftEditor = (id: string) => {
       if (!canWrite || !guard()) { setState('writeDenied'); return }
       setState('saving')
       const result = FinanceDraftMutationResultSchema.parse(await runInTeamContent(context, () =>
-        original.method === 'put' ? api.put('/api/v1/finance/drafts/' + id, original.body)
-          : api.delete('/api/v1/finance/drafts/' + id, original.body)))
+        original.method === 'put' ? api.put('/api/v1/finance/drafts/' + id + entityQuery, original.body)
+          : api.delete('/api/v1/finance/drafts/' + id + entityQuery, original.body)))
       if (!guard()) return
       if (result.receipt.key !== attempt.body.key || result.receipt.draftId !== id) throw new Error('Receipt mismatch')
       await settle(attempt, result.receipt.revision, result.receipt.action, guard)

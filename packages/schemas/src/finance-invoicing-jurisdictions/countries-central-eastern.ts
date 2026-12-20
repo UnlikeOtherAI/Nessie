@@ -1,0 +1,292 @@
+import type { FinanceInvoicingJurisdictionSpec, FinanceInvoicingLegalForm } from './types.js'
+
+const EU_LEGAL_FORMS: readonly FinanceInvoicingLegalForm[] = [
+  'eu_private_limited', 'eu_public_limited', 'eu_partnership', 'eu_sole_trader', 'eu_branch',
+]
+const EU_CORP_FORMS: readonly FinanceInvoicingLegalForm[] = ['eu_private_limited', 'eu_public_limited', 'eu_branch']
+
+export const CENTRAL_EASTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdictionSpec[] = Object.freeze([
+  {
+    countryCode: 'CZ', countryName: 'Czech Republic', isEuMember: true, currency: 'CZK',
+    defaultLocale: 'cs-CZ', supportedLocales: ['cs-CZ', 'en-GB'],
+    defaultTerritory: 'czech_republic', allowedTerritories: ['czech_republic'],
+    legalForms: ['cz_sro', 'cz_as', 'cz_osvc'],
+    corporateLegalForms: ['cz_sro', 'cz_as'],
+    vat: {
+      euVatPrefix: 'CZ', vatScheme: 'CZ_DIC', domesticTaxIdScheme: null,
+      standardRatePercent: '21', reducedRatePercents: ['12'], zeroRatePermitted: true,
+      vatPattern: '^CZ\\d{8,10}$', vatExample: 'CZ12345678',
+      fxMethod: 'cnb_daily', fxSourceLabel: 'ČNB daily exchange rate (or ECB rate per § 4(5) ZDPH)',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'CZ_ICO', registrationLabel: 'IČO',
+      registrationPattern: '^\\d{8}$', registrationExample: '12345678',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: ['register_entry', 'accounting_responsibility_reference'],
+      recommendedStatutoryFields: [],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: 15, intraEuFollowMonthDay: 15,
+      ruleSummary: '§ 28(4) Act No. 235/2004 Sb. (ZDPH): within 15 days of DUZP/taxable supply; intra-EU by 15th of following month.',
+    },
+    retention: { accountingYears: 5, vatYears: 10, statutoryBasis: 'Act No. 235/2004 Sb. § 35 (10 years VAT) & Act No. 563/1991 Sb. § 31 (5 years accounting documents).' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'PDF / ISDOC 6.0.2 (recipient consent per § 26(3) ZDPH)',
+      effectiveNote: 'PDF invoices are legally permitted for Czech domestic B2B with recipient consent (§ 26(3) ZDPH); VAT payers also file monthly Kontrolní hlášení (KH1).',
+      statutoryNotice: 'Electronic tax documents in Czechia require recipient consent and authenticity/integrity controls (§ 26 & § 34 ZDPH).',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Daň odvede zákazník — Reverse charge (§ 29(2)(c) ZDPH / Art. 196 Directive 2006/112/EC)',
+      intraEuGoodsExempt: 'Dodání zboží do jiného členského státu osvobozené od daně (§ 64 ZDPH / Art. 138 Directive 2006/112/EC)',
+      nonVatRegistered: 'Neplátce DPH',
+      outsideScopeExport: 'Místo plnění mimo EU — daň odvede příjemce služby (§ 9(1) ZDPH)',
+      creditNoteTitle: 'Opravný daňový doklad / Dobropis',
+    },
+    statutorySources: [
+      { id: 'CZ-ZDPH-29', url: 'https://e-sbirka.gov.cz/sb/2004/235/2026-01-01', citation: 'Act No. 235/2004 Sb. (ZDPH) §§ 26, 28, 29, 35, 37, 42, 45', effectiveFrom: '2026-01-01' },
+      { id: 'CZ-OZ-435', url: 'https://e-sbirka.gov.cz/sb/2012/89/2026-01-01', citation: 'Act No. 89/2012 Sb. (Civil Code) § 435 (obchodní listiny: název, sídlo, IČO, zápis v rejstříku)', effectiveFrom: '2026-01-01' },
+      { id: 'CZ-ZOU-11', url: 'https://e-sbirka.gov.cz/sb/1991/563/2026-01-01', citation: 'Act No. 563/1991 Sb. (Accounting Act) §§ 11, 31, 32', effectiveFrom: '2026-01-01' },
+    ],
+  },
+  {
+    countryCode: 'SK', countryName: 'Slovakia', isEuMember: true, currency: 'EUR',
+    defaultLocale: 'sk-SK', supportedLocales: ['sk-SK', 'en-GB'],
+    defaultTerritory: 'eu_mainland', allowedTerritories: ['eu_mainland'],
+    legalForms: EU_LEGAL_FORMS, corporateLegalForms: EU_CORP_FORMS,
+    vat: {
+      euVatPrefix: 'SK', vatScheme: 'SK_ICDPH', domesticTaxIdScheme: 'SK_DIC',
+      standardRatePercent: '23', reducedRatePercents: ['19', '5'], zeroRatePermitted: false,
+      vatPattern: '^SK\\d{10}$', vatExample: 'SK2021234567',
+      fxMethod: 'ecb', fxSourceLabel: 'ECB reference exchange rate',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'SK_ICO', registrationLabel: 'IČO',
+      registrationPattern: '^\\d{8}$', registrationExample: '12345678',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: ['register_entry'],
+      recommendedStatutoryFields: [],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: 15, intraEuFollowMonthDay: 15,
+      ruleSummary: 'Zákon č. 222/2004 Z. z. § 73: within 15 days of supply; intra-EU by 15th of following month.',
+    },
+    retention: { accountingYears: 10, vatYears: 10, statutoryBasis: 'Zákon č. 222/2004 Z. z. § 76 & Zákon č. 431/2002 Z. z. § 35 (10 years).' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'PDF / IS EFA (Peppol B2B planned 2027)',
+      effectiveNote: 'PDF permitted for domestic B2B with recipient consent through 2026; mandatory Peppol B2B e-invoicing planned from 2027.',
+      statutoryNotice: 'Electronic invoices in Slovakia require recipient consent and authenticity/integrity controls (§ 71 Act 222/2004 Z. z.).',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Prenesenie daňovej povinnosti — Reverse charge (§ 74 Act 222/2004 Z. z. / Art. 196 Directive 2006/112/EC)',
+      intraEuGoodsExempt: 'Dodanie tovaru je oslobodené od dane (§ 43 Act 222/2004 Z. z. / Art. 138 Directive 2006/112/EC)',
+      nonVatRegistered: 'Nie som platiteľom DPH',
+      outsideScopeExport: 'Miesto dodania mimo EÚ — prenesenie daňovej povinnosti (§ 15(1) Act 222/2004 Z. z.)',
+      creditNoteTitle: 'Dobropis / Opravná faktúra',
+    },
+    statutorySources: [
+      { id: 'SK-ZDPH-74', url: 'https://www.slov-lex.sk/pravne-predpisy/SK/ZZ/2004/222/', citation: 'Act No. 222/2004 Z. z. § 27 (23%/19%/5% rates), §§ 71–76 & Commercial Code 513/1991 Zb. § 3a (ORSR)', effectiveFrom: '2026-01-01' },
+    ],
+  },
+  {
+    countryCode: 'PL', countryName: 'Poland', isEuMember: true, currency: 'PLN',
+    defaultLocale: 'pl-PL', supportedLocales: ['pl-PL', 'en-GB'],
+    defaultTerritory: 'eu_mainland', allowedTerritories: ['eu_mainland'],
+    legalForms: EU_LEGAL_FORMS, corporateLegalForms: EU_CORP_FORMS,
+    vat: {
+      euVatPrefix: 'PL', vatScheme: 'PL_VAT_EU', domesticTaxIdScheme: 'PL_NIP',
+      standardRatePercent: '23', reducedRatePercents: ['8', '5'], zeroRatePermitted: true,
+      vatPattern: '^PL\\d{10}$', vatExample: 'PL1234567890',
+      fxMethod: 'national_central_bank', fxSourceLabel: 'NBP average rate (day before tax point/issue) or ECB rate (Art. 31a UoVAT)',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'PL_KRS', registrationLabel: 'KRS / NIP',
+      registrationPattern: '^\\d{10}$', registrationExample: '0000123456',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: ['register_entry', 'share_capital'],
+      recommendedStatutoryFields: [],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: null, intraEuFollowMonthDay: 15,
+      ruleSummary: 'Art. 106i UoVAT: no later than the 15th day of the month following the month of supply.',
+    },
+    retention: { accountingYears: 5, vatYears: 5, statutoryBasis: 'Art. 112 UoVAT & Art. 74 Accounting Act (5 years from end of calendar year of tax deadline; KSeF retains XML 10 years).' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'mandatory_clearance_gateway', systemName: 'KSeF (Krajowy System e-Faktur)',
+      effectiveNote: 'KSeF structured clearance became mandatory 1 Feb 2026 (large taxpayers > PLN 200M) and 1 Apr 2026 (all VAT-registered businesses; micro transitional grace through 31 Dec 2026).',
+      statutoryNotice: 'Poland mandates KSeF structured e-invoice clearance (from Feb/Apr 2026); a standalone PDF does not replace KSeF submission for domestic B2B VAT invoices.',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Odwrotne obciążenie — Reverse charge (Art. 106e UoVAT / Art. 196 Directive 2006/112/EC)',
+      intraEuGoodsExempt: 'Wewnątrzwspólnotowa dostawa towarów (WDT) — stawka 0% (Art. 42 UoVAT / Art. 138 Directive 2006/112/EC)',
+      nonVatRegistered: 'Zwolnienie podmiotowe z VAT na podstawie art. 113 ust. 1 lub 9 ustawy o VAT',
+      outsideScopeExport: 'Świadczenie usług poza terytorium kraju — odwrotne obciążenie (Art. 28b UoVAT)',
+      creditNoteTitle: 'Faktura korygująca',
+    },
+    statutorySources: [
+      { id: 'PL-UOVAT-106E', url: 'https://isap.sejm.gov.pl/', citation: 'Ustawa o VAT Art. 31a, 106e, 106i, 112; KSH Art. 206 (KRS, kapitał zakładowy); KSeF Act (2026)', effectiveFrom: '2026-01-01' },
+    ],
+  },
+  {
+    countryCode: 'HU', countryName: 'Hungary', isEuMember: true, currency: 'HUF',
+    defaultLocale: 'hu-HU', supportedLocales: ['hu-HU', 'en-GB'],
+    defaultTerritory: 'eu_mainland', allowedTerritories: ['eu_mainland'],
+    legalForms: EU_LEGAL_FORMS, corporateLegalForms: EU_CORP_FORMS,
+    vat: {
+      euVatPrefix: 'HU', vatScheme: 'HU_EU_VAT', domesticTaxIdScheme: 'HU_ADOSZAM',
+      standardRatePercent: '27', reducedRatePercents: ['18', '5'], zeroRatePermitted: false,
+      vatPattern: '^HU\\d{8}$', vatExample: 'HU12345678',
+      fxMethod: 'national_central_bank', fxSourceLabel: 'MNB (Magyar Nemzeti Bank) / ECB rate (Áfa tv. § 80)',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'HU_CGJ', registrationLabel: 'Cégjegyzékszám',
+      registrationPattern: '^\\d{2}-\\d{2}-\\d{6}$', registrationExample: '01-09-123456',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: [],
+      recommendedStatutoryFields: ['register_entry'],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: 8, intraEuFollowMonthDay: 15,
+      ruleSummary: 'Áfa tv. § 163: within 8 calendar days of supply (by 15th of following month for intra-EU).',
+    },
+    retention: { accountingYears: 8, vatYears: 5, statutoryBasis: 'Számviteli tv. (2000. évi C. tv.) § 169 (8 years) & Art. 78 Act CL/2017 (5 years tax).' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'real_time_reporting_mandatory', systemName: 'NAV Online Számla (XML v3.0 real-time reporting)',
+      effectiveNote: 'Every invoice issued by a Hungarian taxpayer must be reported in real time to NAV Online Számla (XML v3.0).',
+      statutoryNotice: 'Hungary mandates real-time invoice reporting to NAV Online Számla (XML v3.0); a standalone PDF without NAV reporting does not satisfy Hungarian law.',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Fordított adózás — Reverse charge (Áfa tv. § 169 / Art. 196 Directive 2006/112/EC)',
+      intraEuGoodsExempt: 'Adómentes Közösségen belüli értékesítés (Áfa tv. § 89 / Art. 138 Directive 2006/112/EC)',
+      nonVatRegistered: 'Alanyi adómentes (Áfa tv. XIII. fejezet)',
+      outsideScopeExport: 'Áfa területi hatályán kívüli szolgáltatás (EU-n kívüli B2B)',
+      creditNoteTitle: 'Helyesbítő / Sztornó számla',
+    },
+    statutorySources: [
+      { id: 'HU-AFA-169', url: 'https://onlineszamla.nav.gov.hu/', citation: 'Áfa tv. (2007. évi CXXVII. tv.) §§ 80, 163, 169; Számviteli tv. § 169; NAV Online Számla 3.0', effectiveFrom: '2026-01-01' },
+    ],
+  },
+  {
+    countryCode: 'RO', countryName: 'Romania', isEuMember: true, currency: 'RON',
+    defaultLocale: 'ro-RO', supportedLocales: ['ro-RO', 'en-GB'],
+    defaultTerritory: 'eu_mainland', allowedTerritories: ['eu_mainland'],
+    legalForms: EU_LEGAL_FORMS, corporateLegalForms: EU_CORP_FORMS,
+    vat: {
+      euVatPrefix: 'RO', vatScheme: 'RO_TVA', domesticTaxIdScheme: 'RO_CIF',
+      standardRatePercent: '21', reducedRatePercents: ['11'], zeroRatePermitted: true,
+      vatPattern: '^RO\\d{2,10}$', vatExample: 'RO12345678',
+      fxMethod: 'national_central_bank', fxSourceLabel: 'BNR (Banca Națională a României) / ECB rate (Art. 290 Fiscal Code)',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'RO_ORC', registrationLabel: 'Nr. Reg. Com. (ORC) / CUI',
+      registrationPattern: '^[JFC](\\d{1,2}\\/\\d+\\/\\d{4}|\\d{13})$', registrationExample: 'J40/1234/2024',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: ['register_entry', 'share_capital'],
+      recommendedStatutoryFields: [],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: 5, intraEuFollowMonthDay: 15,
+      ruleSummary: 'Codul Fiscal Art. 319(16): by 15th of following month; RO e-Factura transmission within 5 calendar days of issue.',
+    },
+    retention: { accountingYears: 5, vatYears: 5, statutoryBasis: 'Accounting Law 82/1991 Art. 25 (5 years per Law 36/2023) & Fiscal Code Art. 319(22).' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'mandatory_clearance_gateway', systemName: 'RO e-Factura (ANAF CIUS-RO UBL XML)',
+      effectiveNote: 'Mandatory for all domestic B2B and B2C invoices via ANAF RO e-Factura (within 5 calendar days).',
+      statutoryNotice: 'Romania mandates CIUS-RO XML submission through ANAF RO e-Factura for domestic B2B/B2C; a PDF alone is not valid as the original domestic fiscal invoice.',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Taxare inversă — Reverse charge (Art. 319 Codul Fiscal / Art. 196 Directive 2006/112/EC)',
+      intraEuGoodsExempt: 'Scutit cu drept de deducere — livrare intracomunitară (Art. 294(2) Codul Fiscal / Art. 138 Directive 2006/112/EC)',
+      nonVatRegistered: 'Neplătitor de TVA — scutit conform art. 310 Codul Fiscal',
+      outsideScopeExport: 'Neimpozabil în România — prestare servicii B2B în afara UE (Art. 278(2) Codul Fiscal)',
+      creditNoteTitle: 'Factură de stornare / corecție',
+    },
+    statutorySources: [
+      { id: 'RO-CF-319', url: 'https://www.anaf.ro/', citation: 'Codul Fiscal (Law 227/2015) Art. 291 (21%/11% from Aug 2025), Art. 319; Law 31/1990 Art. 74; OUG 120/2021 (RO e-Factura)', effectiveFrom: '2026-01-01' },
+    ],
+  },
+  {
+    countryCode: 'BG', countryName: 'Bulgaria', isEuMember: true, currency: 'EUR',
+    defaultLocale: 'bg-BG', supportedLocales: ['bg-BG', 'en-GB'],
+    defaultTerritory: 'eu_mainland', allowedTerritories: ['eu_mainland'],
+    legalForms: EU_LEGAL_FORMS, corporateLegalForms: EU_CORP_FORMS,
+    vat: {
+      euVatPrefix: 'BG', vatScheme: 'BG_DDS', domesticTaxIdScheme: null,
+      standardRatePercent: '20', reducedRatePercents: ['9'], zeroRatePermitted: true,
+      vatPattern: '^BG\\d{9,10}$', vatExample: 'BG123456789',
+      fxMethod: 'ecb', fxSourceLabel: 'ECB reference rate (Bulgaria adopted EUR on 2026-01-01)',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'BG_EIK', registrationLabel: 'ЕИК / БУЛСТАТ (UIC)',
+      registrationPattern: '^\\d{9}(\\d{4})?$', registrationExample: '123456789',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: [],
+      recommendedStatutoryFields: ['register_entry'],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: 5, intraEuFollowMonthDay: 15,
+      ruleSummary: 'ЗДДС Art. 113(4): within 5 calendar days of chargeable event; intra-EU by 15th of following month.',
+    },
+    retention: { accountingYears: 10, vatYears: 5, statutoryBasis: 'Accountancy Act Art. 12 (10y registers; 5y tax control invoices after limitation period) & ЗДДС Art. 121.' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'PDF / electronic invoice (ЗДДС Art. 114(6))',
+      effectiveNote: 'PDF permitted for domestic B2B with recipient acceptance; Bulgaria joined the Eurozone on 2026-01-01 (Council Decision (EU) 2025/1407).',
+      statutoryNotice: 'Bulgarian invoices from 2026-01-01 use EUR as domestic statutory currency (1 EUR = 1.95583 BGN fixed changeover rate).',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Обратно начисляване — Reverse charge (ЗДДС чл. 114 / Art. 196 Directive 2006/112/EC)',
+      intraEuGoodsExempt: 'Вътреобщностна доставка с нулева ставка (ЗДДС чл. 53 / Art. 138 Directive 2006/112/EC)',
+      nonVatRegistered: 'Не е регистрирано по ЗДДС — ДДС не се начислява',
+      outsideScopeExport: 'Място на изпълнение извън ЕС — ЗДДС чл. 21(2)',
+      creditNoteTitle: 'Кредитно известие',
+    },
+    statutorySources: [
+      { id: 'BG-ZDDS-114', url: 'https://nra.bg/', citation: 'ЗДДС Art. 113, 114, 121; Commercial Act Art. 13 (EIK); Council Decision (EU) 2025/1407 (EUR 2026-01-01)', effectiveFrom: '2026-01-01' },
+    ],
+  },
+  {
+    countryCode: 'HR', countryName: 'Croatia', isEuMember: true, currency: 'EUR',
+    defaultLocale: 'hr-HR', supportedLocales: ['hr-HR', 'en-GB'],
+    defaultTerritory: 'eu_mainland', allowedTerritories: ['eu_mainland'],
+    legalForms: EU_LEGAL_FORMS, corporateLegalForms: EU_CORP_FORMS,
+    vat: {
+      euVatPrefix: 'HR', vatScheme: 'HR_PDV', domesticTaxIdScheme: 'HR_OIB',
+      standardRatePercent: '25', reducedRatePercents: ['13', '5'], zeroRatePermitted: true,
+      vatPattern: '^HR\\d{11}$', vatExample: 'HR12345678901',
+      fxMethod: 'ecb', fxSourceLabel: 'ECB reference exchange rate',
+      requireLocalCurrencyVatOnForeignInvoice: true,
+    },
+    companyRegister: {
+      registrationScheme: 'HR_MBS', registrationLabel: 'MBS / OIB',
+      registrationPattern: '^\\d{8,11}$', registrationExample: '080123456',
+      registrationRequiredForCorporate: true,
+      requiredCorporateStatutoryFields: ['register_entry', 'share_capital', 'managing_directors'],
+      recommendedStatutoryFields: [],
+    },
+    issueDeadline: {
+      domesticB2bMaxDays: null, intraEuFollowMonthDay: 15,
+      ruleSummary: 'Zakon o PDV-u Art. 78: without delay; intra-EU supplies by 15th of following month.',
+    },
+    retention: { accountingYears: 11, vatYears: 10, statutoryBasis: 'Zakon o računovodstvu Art. 10 (11 years) & Zakon o PDV-u Art. 82 (10 years).' },
+    eInvoicing2026: {
+      domesticB2bStatus: 'mandatory_clearance_gateway', systemName: 'Fiskalizacija 2.0 (structured e-Račun & e-reporting)',
+      effectiveNote: 'Mandatory from 1 January 2026 for domestic B2B e-invoicing and fiscalization in Croatia.',
+      statutoryNotice: 'Croatia mandates Fiskalizacija 2.0 structured B2B e-invoicing and real-time reporting from 2026-01-01; a standalone PDF does not satisfy domestic B2B clearance.',
+    },
+    mandatoryMentions: {
+      reverseChargeEuB2b: 'Prijenos porezne obveze — Reverse charge (čl. 79 Zakon o PDV-u / Art. 196 Directive 2006/112/EC)',
+      intraEuGoodsExempt: 'Oslobođeno PDV-a — isporuka dobara unutar EU (čl. 41 Zakon o PDV-u / Art. 138 Directive 2006/112/EC)',
+      nonVatRegistered: 'Obveznik nije u sustavu PDV-a — PDV nije obračunat temeljem čl. 90 Zakona o PDV-u',
+      outsideScopeExport: 'Ne podliježe oporezivanju PDV-om u RH — B2B izvoz izvan EU',
+      creditNoteTitle: 'Odobrenje / Knjižno odobrenje',
+    },
+    statutorySources: [
+      { id: 'HR-PDV-79', url: 'https://www.porezna-uprava.hr/', citation: 'Zakon o PDV-u Art. 78–82; Zakon o trgovačkim društvima Art. 21; Fiskalizacija 2.0 (2026-01-01)', effectiveFrom: '2026-01-01' },
+    ],
+  },
+])

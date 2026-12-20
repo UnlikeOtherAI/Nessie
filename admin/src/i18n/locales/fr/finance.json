@@ -1999,7 +1999,8 @@
       "save": "Enregistrer l’entité",
       "manage": "Gérer les entités",
       "setDefault": "Définir par défaut",
-      "archive": "Archiver"
+      "archive": "Archiver",
+      "invoiceSettings": "Paramètres de facturation"
     },
     "validation": {
       "nameRequired": "Saisissez un nom d’entité.",

@@ -15,7 +15,7 @@
   "notRecorded": "No registrado",
   "series": "Serie de numeración",
   "numberOnlySeries": "Números sin prefijo",
-  "supportedInvoice": "Se admiten operaciones nacionales completadas entre empresas en 2026, emitidas por una sociedad británica limited en Gran Bretaña o una s.r.o. checa. Los demás casos siguen sin estar disponibles.",
+  "supportedInvoice": "Compatible: facturación 2026 para los 27 países de la UE y el Reino Unido (nacional, tipo reducido/cero/exento, no registrado, inversión del sujeto pasivo B2B UE, exportaciones y conversión local de IVA).",
   "supportedCredit": "Se admite una reducción de precio acordada y vinculada a la factura original. Esta revisión no devuelve dinero ni determina el período de la rectificación fiscal.",
   "rawInputHint": "Mantén los importes exactos con punto decimal. Los campos opcionales vacíos seguirán sin registrarse.",
   "reductionLines": "¿Qué se reduce?",
@@ -111,7 +111,12 @@
     "vatStatusValidFrom": "Situación del IVA válida desde",
     "vatStatusValidThrough": "Situación del IVA válida hasta",
     "issuerContact": "Contacto del emisor",
-    "czechRegisterEntry": "Inscripción en el registro checo"
+    "czechRegisterEntry": "Inscripción en el registro checo",
+    "fxSourceCurrency": "Moneda de factura (para conversión local de IVA)",
+    "fxTargetCurrency": "Moneda legal local del IVA",
+    "fxRate": "Tipo de cambio legal",
+    "fxRateDate": "Fecha del tipo de cambio",
+    "fxRateSource": "Fuente del tipo de cambio (p. ej., BCE / ČNB / HMRC)"
   },
   "options": {
     "yes": "Sí",
@@ -161,7 +166,18 @@
     "self_billing": "Autofacturación",
     "non_registered": "Sin registro de IVA",
     "registered": "Registrado a efectos de IVA",
-    "identified_person": "Persona identificada"
+    "identified_person": "Persona identificada",
+    "eu_private_limited": "Sociedad limitada europea",
+    "eu_mainland": "UE continental",
+    "uk_plc": "Sociedad anónima británica (PLC)",
+    "uk_llp": "Sociedad británica LLP",
+    "uk_sole_trader": "Autónomo en Reino Unido (sole trader)",
+    "cz_as": "Sociedad anónima checa (a.s.)",
+    "cz_osvc": "Autónomo checo (OSVČ)",
+    "eu_public_limited": "Sociedad anónima UE (AG / SA / NV / SpA)",
+    "eu_partnership": "Sociedad personalista UE",
+    "eu_sole_trader": "Autónomo UE",
+    "eu_branch": "Sucursal registrada UE"
   },
   "fixtureNotice": "Vista de evaluación local. Todos los registros y resultados son sintéticos; no se produce ningún efecto financiero.",
   "sourceReviewed": "Se ha revisado la fuente guardada. Las reglas nacionales aún no se han validado; la emisión sigue sin estar disponible.",

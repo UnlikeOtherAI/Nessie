@@ -6,6 +6,7 @@ import {
   FinanceNativeLegalFinalizeSchema, FinanceNativeLegalReadSchema, FinanceNativeLegalRecordCommandSchema,
   type FinanceNativeLegalTarget
 } from '@nessie/schemas/finance-native-legal'
+import { defaultInvoiceLocaleForCountry } from '@nessie/schemas/finance-invoicing-jurisdictions'
 import { deepCrmConnectionFor } from '../comms/customer-provider-resolution.js'
 import type { CrmProfileDeps } from '../comms/crm-records/access.js'
 import { createFinanceClientService } from '../finance-clients/service.js'
@@ -89,6 +90,8 @@ export function financeDocumentLifecycleFor(crm: CrmProfileDeps, files: FileServ
         number: original.document.number, issueDate: original.document.issueDate,
         economicDebtorHash: financeNativeHash(original.document.economicDebtor),
         issuingCountryCode: original.issue.issuer.issuingCountryCode,
+        documentLocale: input.render.legalSource.appearance?.documentLocale
+          ?? defaultInvoiceLocaleForCountry(original.issue.issuer.issuingCountryCode),
         responsibilityReference: original.issue.facts.accountingResponsibilityReference,
         responsibleSubject: financeNativeAttribution(current).humanSubject, state,
         artifacts: rows.map(row => FinanceNativeArtifactReceiptSchema.parse(row))

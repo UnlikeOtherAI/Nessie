@@ -50,9 +50,23 @@ export const buildNativeActionCommand = (context: NativeActionContext, buffer: N
     const status = fields.recipientTaxIdentifierStatus
     const recipientTaxIdentifier = status === 'allocated' ? { status, value: fields.recipientTaxIdentifierValue }
       : status ? { status } : undefined
+    const hasFx = Boolean(
+      fields.fxSourceCurrency || fields.fxTargetCurrency || fields.fxRate
+      || fields.fxRateDate || fields.fxRateSource,
+    )
+    const localTaxFx = hasFx ? {
+      sourceCurrency: fields.fxSourceCurrency,
+      targetCurrency: fields.fxTargetCurrency,
+      rate: fields.fxRate,
+      rateDate: fields.fxRateDate,
+      ...(fields.fxRateSource ? { rateSource: fields.fxRateSource } : {}),
+    } : null
+    const statutoryDisclosures = context.issuer.appearance?.statutoryDisclosures
+      ?? context.issuer.commercialProfile?.statutoryDisclosures
     return { kind: 'invoice', command: FinanceNativeInvoiceCommitSchema.parse({ ...common,
       draftId: context.draft.id, expectedDraftRevision: context.draft.revision, expectedDraftHash: context.draftHash,
       facts: { ...context.issuer.commercialProfile,
+        ...(statutoryDisclosures ? { statutoryDisclosures } : {}),
         debtorEstablishedCountryCode: fields.debtorEstablishedCountryCode,
         placeOfSupplyCountryCode: fields.placeOfSupplyCountryCode, recipientKind: fields.recipientKind,
         supplyKind: fields.supplyKind, supplyStatus: fields.supplyStatus,
@@ -62,7 +76,7 @@ export const buildNativeActionCommand = (context: NativeActionContext, buffer: N
         electronicRecipientAgreement: bool('electronicRecipientAgreement'),
         plannedAvailabilityDate: fields.plannedAvailabilityDate, accountingPeriodEnd: fields.accountingPeriodEnd,
         vatPeriodEnd: nullable('vatPeriodEnd'), retentionExtensionThrough: nullable('retentionExtensionThrough'),
-        legalHold: bool('legalHold'), localTaxFx: null,
+        legalHold: bool('legalHold'), localTaxFx,
       },
     }) }
   }

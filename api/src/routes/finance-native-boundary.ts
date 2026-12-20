@@ -7,6 +7,7 @@ import { protectFinanceNativeAction, type FinanceNativeRequirement } from '../se
 import { financeNativeFailure } from '../services/finance-native-transport/failure.js'
 import { readFinanceNativeTransportContext,
   requireFinanceNativeTransportHuman } from '../services/finance-native-transport/context.js'
+import { extractFinanceEntityQuery, readFinanceEntityRef } from '../services/finance-entities/scope.js'
 import { requireMailMutationRequest } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
@@ -65,9 +66,15 @@ export const createFinanceNativeContextBoundary = (deps: RouteDeps, query: z.Zod
     withFinanceResponse(reply, async () => {
       const source = requestActor(deps, request, reply, false)
       if (!source) return reply
-      if (!query.safeParse(request.query).success) {
+      const { entityRef, rest } = extractFinanceEntityQuery(request.query)
+      const resolvedRef = entityRef ?? readFinanceEntityRef(request)
+      if (!query.safeParse(rest).success) {
         await requireFinanceNativeTransportHuman(deps.prisma, source)
         return invalidNativeRequest(reply)
       }
-      return work(await readFinanceNativeTransportContext(deps.prisma, source))
+      return work(await readFinanceNativeTransportContext(
+        deps.prisma,
+        source,
+        resolvedRef ? { entityKey: resolvedRef } : undefined,
+      ))
     })

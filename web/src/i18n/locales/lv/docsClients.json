@@ -214,6 +214,7 @@
       "Sadaļā Finanses atveriet izrakstīto kredītrēķinu. Piesaistiet pieejamo kredītu rēķinam vai reģistrējiet jau veikto atmaksu."
     ],
     "after": [
+      "Sadaļā <strong>Admin › Finance settings › Business entities</strong> izvēlieties jebkura uzņēmuma <strong>Invoice settings</strong> (vai pārslēdziet uzņēmumus sadaļā <strong>Issuer and numbering</strong>). Katram komandas uzņēmumam ir savas adreses, likumā noteiktās norādes, 2026. gada noteikumi visām 27 ES valstīm un Apvienotajai Karalistei, PNG vai JPEG logotips, veidne, akcenta krāsa, bankas rekvizīti, numerācijas sērijas, melnraksti un izrakstītie rēķini. Pirms saglabāšanas pārbaudiet izkārtojumu sadaļā <strong>Appearance &amp; logo</strong> ar pogu <strong>Download sample PDF</strong>.",
       "Lai nosūtītu e-pastā laboto PDF no numurētās sagatavošanas, dokumenta izrakstīšanas datumā (UTC) izvēlieties <strong>Sūtīt PDF e-pastā</strong>. Izvēlieties Mail pastkasti, kas kopīga ar komandu, un pārbaudiet saglabāto saņēmēju, PDF un ziņojumu. Izvēlieties <strong>Pārskatīt e-pastu</strong>, pēc tam <strong>Nosūtīt e-pastu</strong>. Ja rezultāts nav skaidrs, izvēlieties <strong>Pārbaudīt nosūtīšanas statusu</strong>. Mail servera pieņemšana saglabā nosūtīšanas pierādījumus. Atgriezieties sagatavošanā, lai apstiprinātu izrakstīšanu."
     ]
   },

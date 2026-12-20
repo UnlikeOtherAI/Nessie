@@ -84,18 +84,63 @@ export const configureFinanceNativeIssuer = (db: PrismaClient, actor: Authorized
   schema: FinanceNativeIssuerSetupSchema, action: 'issuer.configure',
   prepare: async (context, command) => {
     const { configuration, issuer } = await reviewFinanceNativeIssuerSetup(context, command)
+    const logo = command.appearance?.logo ?? null
+    if (logo) {
+      const ledgerRow = await context.tx.financeNativeLedger.findFirst({
+        where: { id: context.ledgerId, organizationId: context.organizationId, teamId: context.teamId },
+        select: { entityKey: true },
+      })
+      if (!ledgerRow) return refuse('scope_not_found')
+      const logoRecord = await context.tx.financeInvoiceLogo.findFirst({
+        where: {
+          attachmentId: logo.attachmentId,
+          organizationId: context.organizationId,
+          teamId: context.teamId,
+          entityKey: ledgerRow.entityKey,
+        },
+        include: {
+          attachment: {
+            select: { id: true, mime: true, sizeBytes: true, contentDigest: true, removedAt: true },
+          },
+        },
+      })
+      const attachment = logoRecord?.attachment
+      if (
+        !logoRecord
+        || !attachment
+        || attachment.removedAt
+        || logoRecord.sha256 !== logo.sha256
+        || logoRecord.mimeType !== logo.mimeType
+        || logoRecord.width !== logo.width
+        || logoRecord.height !== logo.height
+        || logoRecord.byteLength !== logo.byteLength
+        || attachment.mime !== logo.mimeType
+        || Number(attachment.sizeBytes) !== logo.byteLength
+        || (attachment.contentDigest && attachment.contentDigest !== `sha256:${logo.sha256}`)
+      ) {
+        return refuse('scope_not_found')
+      }
+    }
     const reference = configuration.reference
     return { resultId: reference.issuerId, apply: async () => {
       if (!issuer) await context.tx.financeNativeIssuer.create({
         data: { id: reference.issuerId, ledgerId: context.ledgerId },
       })
-      const data = { ledgerId: context.ledgerId, issuerId: reference.issuerId,
-        version: reference.configurationVersion, configuration: configuration as Prisma.InputJsonValue,
-        configurationHash: financeNativeHash(configuration), operationId: context.operationId }
-      // SQL NULL records missing profile; no empty object is expanded into inferred commercial facts.
-      if (command.commercialProfile === null) await context.tx.financeNativeIssuerVersion.create({ data })
-      else await context.tx.financeNativeIssuerVersion.create({ data: { ...data,
-        commercialProfile: command.commercialProfile as Prisma.InputJsonValue } })
+      const data: Prisma.FinanceNativeIssuerVersionUncheckedCreateInput = {
+        ledgerId: context.ledgerId,
+        issuerId: reference.issuerId,
+        version: reference.configurationVersion,
+        configuration: configuration as Prisma.InputJsonValue,
+        configurationHash: financeNativeHash(configuration),
+        operationId: context.operationId,
+        ...(command.commercialProfile !== null
+          ? { commercialProfile: command.commercialProfile as Prisma.InputJsonValue }
+          : {}),
+        ...(command.appearance !== undefined && command.appearance !== null
+          ? { appearance: command.appearance as Prisma.InputJsonValue }
+          : {}),
+      }
+      await context.tx.financeNativeIssuerVersion.create({ data })
     } }
   },
 }, runtime, approval, entityRef)
@@ -131,9 +176,14 @@ export const readFinanceNativeIssuer = (db: PrismaClient, actor: AuthorizedActio
       where: { ledgerId: ledger.id, ...(query.version ? { version: query.version } : {}),
         ...(query.issuerId ? { issuerId: query.issuerId } : {}) }, orderBy: { version: 'desc' },
     })
-    return version ? FinanceNativeIssuerStateSchema.parse({ configuration: version.configuration,
-      commercialProfile: version.commercialProfile, configurationHash: version.configurationHash,
-      operationId: version.operationId, issueReadiness: 'unavailable' }) : null
+    return version ? FinanceNativeIssuerStateSchema.parse({
+      configuration: version.configuration,
+      commercialProfile: version.commercialProfile,
+      ...(version.appearance !== null && version.appearance !== undefined ? { appearance: version.appearance } : {}),
+      configurationHash: version.configurationHash,
+      operationId: version.operationId,
+      issueReadiness: 'unavailable',
+    }) : null
   }, runtime, query.version && query.issuerId ? { kind: 'issuer_configuration',
     ledgerId: query.ledgerId, issuerId: query.issuerId, version: query.version } : undefined)
 }

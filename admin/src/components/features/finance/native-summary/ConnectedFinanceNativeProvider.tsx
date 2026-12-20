@@ -1,6 +1,8 @@
 import { settlementSelectors } from '../native-settlements/SettlementSelectors'
 import { useMemo, type ReactNode } from 'react'
+import { defaultInvoiceLocaleForCountry } from '@nessie/schemas/finance-invoicing-jurisdictions'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
+import { ActiveFinanceEntityProvider, useActiveFinanceEntity } from '../../../../facades/finance-entities/active-entity'
 import { createConnectedFinanceNativeActionGateway } from '../../../../facades/finance-native-actions/gateway'
 import { createFinanceNativeDocumentsHttpReader } from '../../../../facades/finance-native-summary/document-reader'
 import { createArtifact, downloadArtifact } from '../../../../facades/finance-native-preparations/api'
@@ -14,14 +16,25 @@ import { NativeDocumentDetailSchema } from '../../../../facades/finance-native-d
 import { z } from 'zod'
 import { FinanceNativeIntegrationProvider, type FinanceNativeIntegrationPorts } from './integration'
 
-/** Shared production composition for Finance and its Clients entry points. Constructors perform no I/O. */
-export const ConnectedFinanceNativeProvider = ({ children }: { children: ReactNode }) => {
+function ConnectedFinanceNativeInner({ children }: { children: ReactNode }) {
   const api = useApiClient()
   const readToken = useOptionalAuthSession()?.readCurrentToken
+  const { activeEntityId } = useActiveFinanceEntity()
   const bindings = useMemo(() => {
-    const gateway = createFinanceNativeIssuerGateway(api, async ledgerId => z.array(FinanceNativeSeriesSchema).max(100)
-      .parse(await api.get('/api/v1/finance/native/series?' + new URLSearchParams({ ledgerId }))))
-    const adapter = createFinanceNativeSettlementApiAdapter(api, undefined, () => api.get('/api/v1/finance/native/settlements/capabilities'))
+    const gateway = createFinanceNativeIssuerGateway(
+      api,
+      async ledgerId => {
+        const params = new URLSearchParams({ ledgerId })
+        if (activeEntityId) params.set('entityId', activeEntityId)
+        return z.array(FinanceNativeSeriesSchema).max(100)
+          .parse(await api.get('/api/v1/finance/native/series?' + params.toString()))
+      },
+      activeEntityId,
+    )
+    const capabilitiesPath = activeEntityId
+      ? '/api/v1/finance/native/settlements/capabilities?' + new URLSearchParams({ entityId: activeEntityId }).toString()
+      : '/api/v1/finance/native/settlements/capabilities'
+    const adapter = createFinanceNativeSettlementApiAdapter(api, undefined, () => api.get(capabilitiesPath))
     const documents = createFinanceNativeDocumentsHttpReader(api)
     const actions = createConnectedFinanceNativeActionGateway(api, gateway, documents)
     const ports: FinanceNativeIntegrationPorts = { issuer: { gateway }, issueGateway: actions, creditGateway: actions,
@@ -36,8 +49,10 @@ export const ConnectedFinanceNativeProvider = ({ children }: { children: ReactNo
         if (!canUse() || document.id !== documentId || document.kind !== kind
           || document.evidenceHash !== input.evidenceHash)
           throw new Error('Issued document changed')
-        const artifact = await runInTeamContent(context, () => createArtifact(api, { ledgerId, documentId, kind, format,
-          locale: document.issuerConfiguration.issuingCountryCode === 'CZ' ? 'cs-CZ' : 'en-GB' }))
+        const issuerState = await runInTeamContent(context, () => gateway.issuer(ledgerId)).catch(() => null)
+        const locale = issuerState?.appearance?.documentLocale
+          ?? defaultInvoiceLocaleForCountry(document.issuerConfiguration.issuingCountryCode)
+        const artifact = await runInTeamContent(context, () => createArtifact(api, { ledgerId, documentId, kind, format, locale }))
         if (canUse()) await downloadArtifact({ ledgerId, kind, artifact, filename: document.number + '.' + format,
           token: readToken?.() ?? null, context, canUse })
       } },
@@ -46,10 +61,17 @@ export const ConnectedFinanceNativeProvider = ({ children }: { children: ReactNo
       settlementPage: ({ settlementId }) => ({ source: { kind: 'settlement', settlementId } }),
     }
     return { ports, adapter }
-  }, [api, readToken])
+  }, [activeEntityId, api, readToken])
   return <FinanceNativeIntegrationProvider ports={bindings.ports}>
     <FinanceNativeSettlementProvider adapter={bindings.adapter} selectors={settlementSelectors}>
       {children}
     </FinanceNativeSettlementProvider>
   </FinanceNativeIntegrationProvider>
 }
+
+/** Shared production composition for Finance and its Clients entry points. Constructors perform no I/O. */
+export const ConnectedFinanceNativeProvider = ({ children }: { children: ReactNode }) => (
+  <ActiveFinanceEntityProvider>
+    <ConnectedFinanceNativeInner>{children}</ConnectedFinanceNativeInner>
+  </ActiveFinanceEntityProvider>
+)

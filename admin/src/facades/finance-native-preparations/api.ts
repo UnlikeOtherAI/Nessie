@@ -1,6 +1,7 @@
 import type { ApiClient } from '@nessie/client-core'
 import { FINANCE_NATIVE_API_BASE as base } from '@nessie/schemas/finance-native-transport'
 import type { FinanceNativeLegalFinalize, FinanceNativeLegalRecordCommand } from '@nessie/schemas/finance-native-legal'
+import type { FinanceInvoiceLocale } from '@nessie/schemas/finance-invoice-appearance'
 import type { NativeActionKind } from '../finance-native-actions/contracts'
 import { preparationAction } from '../finance-native-actions/model'
 import { parseNativeMutation } from '../finance-native-actions/contracts'
@@ -47,7 +48,7 @@ export const finalizePreparation = async (api: ApiClient, command: FinanceNative
   parseNativeMutation(await api.post(base + '/legal/finalize', command))
 
 export const createArtifact = async (api: ApiClient, input: { ledgerId: string; documentId: string;
-  kind: NativeActionKind; locale: 'en-GB' | 'cs-CZ'; format: 'pdf' | 'html' }) => {
+  kind: NativeActionKind; locale: FinanceInvoiceLocale; format: 'pdf' | 'html' }) => {
   const artifact = NativePreparationArtifactSchema.parse(await api.post(base + '/artifacts/prepare', input))
   if (artifact.documentId !== input.documentId || artifact.format !== input.format)
     throw new Error('Artifact scope mismatch')

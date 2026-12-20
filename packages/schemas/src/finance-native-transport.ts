@@ -23,6 +23,15 @@ export const FinanceNativeTransportRequirementSchema = z.discriminatedUnion('res
 export const FinanceNativeTransportContextSchema = z.object({ contractVersion: z.literal(1),
   organizationId: FinanceNativeIdSchema, teamId: FinanceNativeIdSchema,
   ledger: z.object({ id: FinanceNativeIdSchema }).strict().nullable(),
+  entity: z.object({
+    id: FinanceNativeIdSchema,
+    slug: z.string().min(1).max(80),
+    bookKey: z.string().min(1).max(64),
+    name: z.string().min(1).max(160),
+    legalName: z.string().min(1).max(240),
+    countryCode: z.string().regex(/^[A-Z]{2}$/),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+  }).strict().nullable().optional(),
   admittedActions: z.array(FinanceNativeTransportRequirementSchema).max(14),
   // Deliberately independent of admittedActions and of installed source modules.
   effects: z.literal('unavailable'), customerAvailability: z.literal('not_asserted'),

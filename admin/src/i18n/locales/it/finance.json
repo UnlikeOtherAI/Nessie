@@ -1999,7 +1999,8 @@
       "save": "Salva entità",
       "manage": "Gestisci entità",
       "setDefault": "Imposta come predefinita",
-      "archive": "Archivia"
+      "archive": "Archivia",
+      "invoiceSettings": "Impostazioni fatturazione"
     },
     "validation": {
       "nameRequired": "Inserisci il nome dell’entità.",

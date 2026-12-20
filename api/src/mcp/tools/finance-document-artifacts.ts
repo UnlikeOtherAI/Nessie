@@ -1,4 +1,5 @@
 import { FinanceNativeIdSchema } from '@nessie/schemas'
+import { FinanceInvoiceLocaleSchema } from '@nessie/schemas/finance-invoice-appearance'
 import { z } from 'zod'
 import { FinanceNativeArtifactError } from '../../services/finance-native-artifacts/index.js'
 import type { McpToolDefinition } from '../tool-context.js'
@@ -6,7 +7,7 @@ import { financeTool, guardFinance } from './finance-access.js'
 
 const pdf = z.object({ ledgerId: FinanceNativeIdSchema, documentId: FinanceNativeIdSchema,
   artifactId: FinanceNativeIdSchema, kind: z.enum(['invoice', 'credit']) }).strict()
-const freezePdf = pdf.omit({ artifactId: true }).extend({ locale: z.enum(['en-GB', 'cs-CZ']) }).strict()
+const freezePdf = pdf.omit({ artifactId: true }).extend({ locale: FinanceInvoiceLocaleSchema }).strict()
 
 export const financeDocumentPdfPrepareTool = (): McpToolDefinition => financeTool({
   name: 'nessie_finance_document_pdf_prepare', title: 'Freeze a numbered invoice or credit PDF', effect: 'write',

@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { issuerForm, issuerSetup, rebaseIssuerForm } from '../src/facades/finance-native-issuer/model'
+import { issuerForm, issuerSetup, prefillIssuerFormFromEntity, rebaseIssuerForm } from '../src/facades/finance-native-issuer/model'
+import { issuerBufferKey } from '../src/facades/finance-native-issuer/useIssuerEditor'
+import type { FinanceEntity } from '../src/facades/finance-entities/api'
 import { createSeriesAttempt, issuerAttemptHash, validateIssuerReceipt } from '../src/facades/finance-native-issuer/attempts'
 import { emptyIssuerBuffer, reviveIssuerBuffer } from '../src/facades/finance-native-issuer/buffer'
 import { validateIssuerSetupRejection } from '../src/facades/finance-native-issuer/reconciliation'
@@ -194,4 +196,56 @@ test('issuer shows loading until the configured record arrives and offers refres
     buffer: { ...input.buffer, base, initialized: true, form: issuerForm(base) } })
   assert.equal(configured.readNotice, null)
   assert.ok(configured.current?.submit)
+})
+
+test('multi-entity team prefill configures UK and Czech companies independently with v2 EU/UK rulesets and appearance', () => {
+  const ukEntity: FinanceEntity = {
+    id: randomUUID(), organizationId: issuerIds.organizationId, teamId: issuerIds.teamId,
+    slug: 'unlikeotherai-uk', name: 'UnlikeOtherAI Ltd', entityKind: 'company',
+    countryCode: 'GB', currency: 'GBP', legalForm: 'Private Limited Company',
+    vatRegistered: true, vatNumber: 'GB123456789', companyRegistrationNumber: '12345678',
+    taxId: null, fiscalYearStartMonth: 1, fiscalYearStartDay: 1, reportingTimezone: 'Europe/London',
+    isDefault: true, archivedAt: null, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+  }
+  const czEntity: FinanceEntity = {
+    id: randomUUID(), organizationId: issuerIds.organizationId, teamId: issuerIds.teamId,
+    slug: 'unlikeotherai-cz', name: 'UnlikeOtherAI s.r.o.', entityKind: 'company',
+    countryCode: 'CZ', currency: 'CZK', legalForm: 's.r.o.',
+    vatRegistered: true, vatNumber: 'CZ12345678', companyRegistrationNumber: '12345678',
+    taxId: null, fiscalYearStartMonth: 1, fiscalYearStartDay: 1, reportingTimezone: 'Europe/Prague',
+    isDefault: false, archivedAt: null, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+  }
+
+  const ukForm = prefillIssuerFormFromEntity(issuerForm(null), ukEntity)
+  ukForm.template = 'executive'
+  ukForm.accentColor = '#0F4C81'
+  ukForm.ukSortCode = '04-00-04'
+  ukForm.ukAccountNumber = '12345678'
+  ukForm.placeOfRegistration = 'England and Wales'
+  const ukCmd = issuerSetup(issuerIds, null, ukForm, key)
+  assert.equal(ukCmd.configuration.issuingCountryCode, 'GB')
+  assert.equal(ukCmd.configuration.defaultCurrencyCode, 'GBP')
+  assert.equal(ukCmd.configuration.ruleset?.id, 'native-gb-eu-uk-invoicing')
+  assert.equal(ukCmd.configuration.ruleset?.version, '2026-12-20.v2')
+  assert.equal(ukCmd.appearance?.template, 'executive')
+  assert.equal(ukCmd.appearance?.accentColor, '#0F4C81')
+  assert.equal(ukCmd.appearance?.paymentDetails?.ukSortCode, '04-00-04')
+  assert.equal(ukCmd.appearance?.statutoryDisclosures?.placeOfRegistration, 'England and Wales')
+
+  const czForm = prefillIssuerFormFromEntity(issuerForm(null), czEntity)
+  czForm.template = 'modern'
+  czForm.accentColor = '#0D6E52'
+  czForm.czAccountNumber = '123456789/0800'
+  czForm.registerEntry = 'Městský soud v Praze, C 12345'
+  const czCmd = issuerSetup(issuerIds, null, czForm, key)
+  assert.equal(czCmd.configuration.issuingCountryCode, 'CZ')
+  assert.equal(czCmd.configuration.defaultCurrencyCode, 'CZK')
+  assert.equal(czCmd.configuration.ruleset?.id, 'native-cz-eu-uk-invoicing')
+  assert.equal(czCmd.appearance?.template, 'modern')
+  assert.equal(czCmd.appearance?.paymentDetails?.czAccountNumber, '123456789/0800')
+  assert.equal(czCmd.appearance?.statutoryDisclosures?.registerEntry, 'Městský soud v Praze, C 12345')
+  assert.equal(czCmd.commercialProfile?.czechRegisterEntry, 'Městský soud v Praze, C 12345')
+
+  // Entity-scoped draft buffer keys are distinct when team context is present
+  assert.equal(issuerBufferKey(ukEntity.id) === issuerBufferKey(czEntity.id) && issuerBufferKey(ukEntity.id) !== null, false)
 })

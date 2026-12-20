@@ -10,6 +10,7 @@ import { createFinanceNativeSettlementReadService } from '../finance-native-sett
 import { configureFinanceNativeIssuer, createFinanceNativeSeries, readFinanceNativeIssuer,
   readFinanceNativeSeries, listFinanceNativeSeries, recoverFinanceNativeOperation, reconcileFinanceNativeSetup } from '../finance-native-core/index.js'
 import { createFinanceNativeReadService } from '../finance-native-read/index.js'
+import type { FinanceEntityRef } from '../finance-entities/scope.js'
 import { readFinanceNativeTransportContext } from './context.js'
 
 type Command<S extends z.ZodTypeAny> = (db: PrismaClient, actor: AuthorizedActionContext,
@@ -26,7 +27,8 @@ export type FinanceNativeTransportCommands = {
 }
 export type FinanceNativeTransportSettlementReaders = ReturnType<typeof createFinanceNativeSettlementReadService>
 export const createFinanceNativeTransportServices = (db: PrismaClient) => ({
-  readContext: (actor: AuthorizedActionContext) => readFinanceNativeTransportContext(db, actor),
+  readContext: (actor: AuthorizedActionContext, entityRef?: FinanceEntityRef) =>
+    readFinanceNativeTransportContext(db, actor, entityRef),
   configureFinanceNativeIssuer, createFinanceNativeSeries, readFinanceNativeIssuer,
   readFinanceNativeSeries, listFinanceNativeSeries, recoverFinanceNativeOperation, reconcileFinanceNativeSetup,
   readers: createFinanceNativeReadService(db), settlements: createFinanceNativeSettlementReadService(db),

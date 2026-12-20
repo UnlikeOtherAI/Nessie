@@ -32,9 +32,10 @@ export async function prepareFinanceNativeCredit(context: FinanceNativeTransacti
     'accountingResponsibilityReference', 'ukTaxPointBasis'] as const
   if (completeProfile.some(key => !Object.hasOwn(profile, key))) return refuse('incomplete_issuer_profile')
   const address = configuration.business.postalAddress
+  const czRegister = profile.statutoryDisclosures?.registerEntry ?? profile.czechRegisterEntry
   if (!configuration.business.legalName || !address?.lines?.length || !address.locality || !address.postalCode
     || address.countryCode !== configuration.issuingCountryCode || !profile.issuerContact
-    || configuration.issuingCountryCode === 'CZ' && (!profile.czechRegisterEntry
+    || configuration.issuingCountryCode === 'CZ' && (!czRegister
       || !profile.accountingResponsibilityReference)
     || !sameCreditFact(configuration.business.registrations, original.configuration.business.registrations)
     || !sameCreditFact(configuration.business.taxRegistrations, original.configuration.business.taxRegistrations))
