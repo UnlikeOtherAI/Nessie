@@ -51,6 +51,7 @@ const EXACT_TEST_OWNER = {
   'invitation-return': 'shell-nav',
   'landing': 'shell-nav',
   'landing-teams-gate': 'shell-nav',
+  'leave-guard-registry': 'shell-nav',
   'live-directory': 'shell-nav',
   'live-view-recovery': 'shell-nav',
   'local-back-registry': 'shell-nav',

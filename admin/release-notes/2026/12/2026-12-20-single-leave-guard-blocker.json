@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Fix leave-guard navigation blocker collisions across mounted screens",
+  "changes": [
+    "Coordinate all unsaved-changes and in-flight upload leave guards through a single router-level blocker so navigating across Channels, Docs, and Finance no longer drops active leave confirmations or emits React Router blocker collision warnings."
+  ]
+}
