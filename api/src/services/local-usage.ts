@@ -7,6 +7,7 @@ import type {
   LocalUsageResponse,
   LocalUsageRow,
 } from '@nessie/schemas'
+import { effectiveTotalTokensSql } from './token-ledger.js'
 
 /**
  * Admin › Usage and limits: what the organisation's teams, agents and people
@@ -32,6 +33,8 @@ const GROUP_COLUMN: Record<LocalUsageBy, Prisma.Sql> = {
   person: Prisma.raw('"user_id"'),
   team: Prisma.raw('"team_id"'),
 }
+
+const EFFECTIVE_TOTAL_TOKENS = Prisma.raw(effectiveTotalTokensSql())
 
 type GroupRow = {
   key: string | null
@@ -158,10 +161,10 @@ export const getLocalUsage = async (
       COALESCE(SUM(input_tokens), 0) AS input_tokens,
       COALESCE(SUM(cache_read_tokens), 0) AS cache_read_tokens,
       COALESCE(SUM(output_tokens), 0) AS output_tokens,
-      COALESCE(SUM(total_tokens), 0) AS total_tokens,
+      COALESCE(SUM(${EFFECTIVE_TOTAL_TOKENS}), 0) AS total_tokens,
       COALESCE(SUM(estimated_cost_amount), 0) AS estimated_cost,
       COALESCE(SUM(CASE
-        WHEN estimated_cost_amount IS NULL AND billing_source = 'ledger' THEN total_tokens
+        WHEN estimated_cost_amount IS NULL AND billing_source = 'ledger' THEN ${EFFECTIVE_TOTAL_TOKENS}
         ELSE 0
       END), 0) AS unpriced_tokens
     FROM token_ledger_events

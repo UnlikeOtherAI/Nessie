@@ -23,7 +23,7 @@ const isAccessNotice = (row: { role: string; metadata: Prisma.JsonValue }) =>
  */
 
 export type UpdateMessageResult =
-  | { kind: 'updated'; message: MessageWithReactions }
+  | { kind: 'updated'; message: MessageWithReactions; unchanged?: boolean }
   | { kind: 'not_found' }
   | { kind: 'forbidden' }
   /** A card press, or the research card a person's research was started from. */
@@ -36,7 +36,7 @@ export const updateMessage = async (
 ): Promise<UpdateMessageResult> => {
   const existing = await prisma.message.findFirst({
     where: { id: input.messageId, threadId: input.threadId },
-    select: { id: true, userId: true, role: true, deletedAt: true, metadata: true, requiresConfirmation: true,
+    select: { id: true, content: true, userId: true, role: true, deletedAt: true, metadata: true, requiresConfirmation: true,
       thread: { select: { channel: { select: {
         id: true, organizationId: true, teamId: true, type: true, systemChannelType: true,
         adminOnlyPosting: true, organization: { select: { externalOrgId: true } },
@@ -67,6 +67,17 @@ export const updateMessage = async (
   // one it shows. Deleting it stays allowed; the research is untouched.
   if (isResearchRunRefMessage(existing.metadata)) {
     return { kind: 'immutable', record: 'research_card' }
+  }
+
+  if (existing.content === input.content) {
+    const current = await prisma.message.findFirst({
+      where: { id: input.messageId, threadId: input.threadId },
+      include: messageInclude,
+    })
+    if (!current || current.deletedAt) {
+      return { kind: 'not_found' }
+    }
+    return { kind: 'updated', message: current, unchanged: true }
   }
 
   const message = await prisma.message.update({
