@@ -1,6 +1,16 @@
 {
   "actions": {
-    "cancel": "Cancel"
+    "archive": "Archive",
+    "cancel": "Cancel",
+    "more": "More",
+    "restore": "Restore"
+  },
+  "archive": {
+    "archivedNotice": "This template is archived. Restore it to change its wording or use it in a batch.",
+    "body": "This template will leave your team’s list. Batches already started from it keep their messages.",
+    "failed": "The template could not be archived.",
+    "restoreFailed": "The template could not be restored.",
+    "title": "Archive “{{name}}”?"
   },
   "channels": {
     "sms": "SMS",

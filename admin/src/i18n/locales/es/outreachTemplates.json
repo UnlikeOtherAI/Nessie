@@ -1,6 +1,16 @@
 {
   "actions": {
-    "cancel": "Cancelar"
+    "archive": "Archivar",
+    "cancel": "Cancelar",
+    "more": "Más",
+    "restore": "Restaurar"
+  },
+  "archive": {
+    "archivedNotice": "Esta plantilla está archivada. Restáurala para cambiar su texto o usarla en un envío.",
+    "body": "Esta plantilla desaparecerá de la lista de tu equipo. Los envíos ya iniciados a partir de ella conservan sus mensajes.",
+    "failed": "No se pudo archivar la plantilla.",
+    "restoreFailed": "No se pudo restaurar la plantilla.",
+    "title": "¿Archivar «{{name}}»?"
   },
   "channels": {
     "sms": "SMS",

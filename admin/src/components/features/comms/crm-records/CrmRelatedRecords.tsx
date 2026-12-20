@@ -38,15 +38,17 @@ export const CrmRelatedRecords = ({
   schema,
   record,
   relationRoles,
+  targetObjectIds,
 }: {
   catalog: CrmCatalog
   schema: CrmObject
   record: CrmRecord
   relationRoles?: ClientRelationRole[]
+  targetObjectIds?: string[]
 }) => {
   const { t } = useTranslation('commsCrm')
   const [params, patchParams] = useSearchParamPatch()
-  const relations = relationshipChoices(catalog, schema, relationRoles)
+  const relations = relationshipChoices(catalog, schema, relationRoles, targetObjectIds)
   const selected =
     relations.find(
         (item) => item.value === params.get('relationship'),
