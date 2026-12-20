@@ -12,19 +12,20 @@ swiped the same way. The page still decides where a route leads. An iPad build
 that advertises it keeps that stack for the detail and draws the sections and a
 section's list in a column of its own ([iPad](#ipad)).
 
-The iPhone and iPad preview (`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`) uses the native
-stack throughout the signed-in app. Regular Nessie iOS builds use it in Clients,
-including Mail and Calendar, and in Dev ([native Dev addresses](#native-dev-addresses)). On those builds, the hosted admin uses the
-surface registry to request the handoff as the person enters Clients and returns
-the WebView to the regular shell when they leave. The installed app accepts that
-request from its configured admin origin, for the current document and API
-audience. On an iPhone that supports the large-phone landscape layout, Clients
-pins its native menu beside the detail. Rotation keeps the route and the detail
-controller and moves the menu between the phone stack and the leading column.
-Returning to portrait leaves an open conversation in place, with Back available.
-This handoff is scoped to Clients in landscape, including in the direct chat
-preview build. Other landscape sections, Android and Nessie Family use the
-presenters described in [the native shell contract](native-shell.md).
+Regular Nessie iOS builds now enable the native stack and native Channels by
+default (opt out with `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=0`), so Channels,
+Clients (including Mail and Calendar), Dev ([native Dev addresses](#native-dev-addresses)),
+and web pages all share one persistent system navigation controller without
+tearing down or remounting the stack between tabs. Older builds that omit
+`nativeStack: 1` keep the scoped Clients/Dev handoff, where the hosted admin
+requests the stack as the person enters Clients and returns the WebView to the
+regular shell when they leave. On an iPhone that supports the large-phone
+landscape layout, Clients pins its native menu beside the detail. Rotation
+keeps the route and the detail controller and moves the menu between the phone
+stack and the leading column. Returning to portrait leaves an open conversation
+in place, with Back available. This handoff is scoped to Clients in landscape.
+Other landscape sections, Android and Nessie Family use the presenters
+described in [the native shell contract](native-shell.md).
 
 ## What changed
 
@@ -127,14 +128,18 @@ chooses the tab bar icon and label colors.
 
 - **A native screen** pops natively. A conversation the page's ledger admitted
   also tells the page, as before.
-- **A web screen's Back control** is the system's, with the page's own action:
-  `__nessieScreenBarBack(layerKey)`. The page may refuse (an unsaved form) or
-  go somewhere the stack could not guess; the stack follows what the page says.
+- **A web screen's Back control** is the system's, bound on the preceding
+  controller's `navigationItem.backAction` (`syncBackActions`), running the top
+  web screen's own `__nessieScreenBarBack(layerKey)`. The page may refuse (an
+  unsaved form) or go somewhere the stack could not guess; the stack follows
+  what the page says. When a native screen sits on top, the preceding
+  controller's `backAction` is cleared so UIKit pops the native screen directly.
 - **The edge swipe** on a web screen is armed only when the page reported
   `swipeBack` for that layer: a plain return, or a swipeable stage. The stack
-  pops first and then calls `__nessieNativeBack()`. From iOS 26 a swipe from
-  anywhere leaves a native screen; a page scrolls sideways itself, so only its
-  edge does.
+  pops first and then calls `__nessieNativeBack()`, adopting the revealed web
+  screen in place when the subsequent `nessie:stack-change` arrives so it never
+  runs a second pop animation. From iOS 26 a swipe from anywhere leaves a native
+  screen; a page scrolls sideways itself, so only its edge does.
 
 ## Opening a conversation
 
