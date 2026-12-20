@@ -50,7 +50,7 @@ internal fun MailThread(
         return
     }
     if (data == null) {
-        NessieSpinner(label = session.copy("LoadingÃ¢â‚¬Â¦"))
+        NessieSpinner(label = session.copy("Loading…"))
         return
     }
     val subject = messages.firstOrNull()?.text("subject").orEmpty().ifBlank { data.text("subject") }
@@ -177,7 +177,7 @@ internal fun MailCompose(
         NessieErrorState(session.mail("mail.draftUnavailable"), onRetry = actions::refresh)
         return
     }
-    val (seed, receipt) = initial.value ?: run { NessieSpinner(label = session.copy("LoadingÃ¢â‚¬Â¦")); return }
+    val (seed, receipt) = initial.value ?: run { NessieSpinner(label = session.copy("Loading…")); return }
     val messages = seed.rows("messages")
     val message = seed.optJSONObject("original") ?: messages.firstOrNull { it.id == reply } ?: messages.lastOrNull()
     val self = grant.text("address")

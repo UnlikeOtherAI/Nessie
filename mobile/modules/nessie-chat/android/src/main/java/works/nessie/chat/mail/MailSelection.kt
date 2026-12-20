@@ -84,10 +84,18 @@ internal fun MailThreadRows(
     }
     for ((id, row) in items) {
         val chosen = editing && id in selection
+        val ref = row.obj("accountRef")
+        val attachments = row.optBoolean("hasAttachments")
+        val context = mailRowContext(
+            ref.text("label").ifBlank { ref.text("address") }.takeIf { account == null }.orEmpty(),
+            ref.text("scope"), attachments, copy("Only you"), copy("Attachments"),
+        )
+        val subtitle = (context + row.text("from") + row.text("snippet")).filter(String::isNotBlank)
         NessieListRow(
             title = row.text("subject").ifEmpty { session.mail("mail.noSubject") },
-            subtitle = listOf(row.text("from"), row.text("snippet")).filter(String::isNotBlank).joinToString(" Ã‚Â· "),
+            subtitle = subtitle.joinToString(" · "),
             meta = copy.date(row.text("receivedAt")),
+            subtitleLines = if (context.isEmpty()) 2 else 3,
             leading = when {
                 row.optBoolean("flagged") -> NessieRowLeading.Icon(NessieIconName.Star)
                 attachments -> NessieRowLeading.Icon(NessieIconName.Paperclip)
@@ -111,7 +119,7 @@ internal fun MailThreadRows(
         val sources = targets.keys.map { it.account }.distinct()
         val next = sources.firstOrNull { it !in chosen } ?: return@let
         val mailbox = accounts.firstOrNull { it.androidMailAccount() == next }
-        NessieSheet(copy("Move toÃ¢â‚¬Â¦"), true, { moveTo = null }, subtitle = mailbox?.conversationLabel()) {
+        NessieSheet(copy("Move to…"), true, { moveTo = null }, subtitle = mailbox?.conversationLabel()) {
             MailFolders(session, next, actions) { target ->
                 val updated = chosen + (next to target)
                 if (sources.all { it in updated }) {

@@ -46,15 +46,15 @@ internal fun MailInvitation(
         NessieText(invite.text("summary").ifBlank { copy("Calendar invitation") }, role = NessieTextRole.LabelStrong)
         NessiePill(copy(mailRsvpStatus(status)), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         PageNote(listOf("startsAt", "endsAt").map { copy.date(invite.text(it)) }
-            .filter(String::isNotBlank).joinToString(" â€“ "))
+            .filter(String::isNotBlank).joinToString(" – "))
         listOf("location", "organizer").map { invite.text(it) }.filter(String::isNotBlank).forEach { PageNote(it) }
         val conflicts = result?.rows("conflicts").orEmpty()
         if (conflicts.isNotEmpty()) {
             NessieNotice(copy("Calendar conflicts"), tone = NessieTone.Warning, content = {
                 conflicts.forEach { conflict ->
                     val whenBusy = listOf("start", "end").map { copy.date(conflict.text(it)) }
-                        .filter(String::isNotBlank).joinToString(" â€“ ")
-                    PageNote(listOf(conflict.text("title"), whenBusy).filter(String::isNotBlank).joinToString(" Â· "))
+                        .filter(String::isNotBlank).joinToString(" – ")
+                    PageNote(listOf(conflict.text("title"), whenBusy).filter(String::isNotBlank).joinToString(" · "))
                 }
             })
         }
