@@ -84,7 +84,9 @@ internal fun MailPage(session: PageSession) {
     val actions = rememberActions()
     val grantRevision = LocalGrantRevision.current
     var accessEpoch by remember(session.route.owner) { mutableIntStateOf(0) }
-    val directory = readPageWithPolicy(session.route.owner to accessEpoch, actions.version, clearOnAccessLoss = true) {
+    val composeGrant = grantRevision.takeIf { tail.getOrNull(2) == "compose" }
+    val directoryKey = Triple(session.route.owner, accessEpoch, composeGrant)
+    val directory = readPageWithPolicy(directoryKey, actions.version, clearOnAccessLoss = true) {
         session.page("$MAIL_API/accounts").rows("data")
     }
     val pagination = remember(session.route.owner, session.route.address, directory.denied) { MailPagination() }
