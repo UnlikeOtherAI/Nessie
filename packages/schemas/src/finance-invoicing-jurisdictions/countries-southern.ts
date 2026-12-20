@@ -14,13 +14,13 @@ export const SOUTHERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdic
     vat: {
       euVatPrefix: 'ES', vatScheme: 'ES_NIF_IVA', domesticTaxIdScheme: 'ES_NIF',
       standardRatePercent: '21', reducedRatePercents: ['10', '4'], zeroRatePermitted: true,
-      vatPattern: '^ES([A-Z]\\d{7}[A-Z0-9]|\\d{8}[A-Z]|[XYZ]\\d{7}[A-Z])$', vatExample: 'ESB12345678',
+      vatPattern: '^ES([A-Z]\\d{7}[A-Z0-9]|\\d{8}[A-Z]|[XYZ]\\d{7}[A-Z])$', vatExample: 'ESB12345674',
       fxMethod: 'ecb', fxSourceLabel: 'ECB / Banco de España rate (Art. 79.Eleven LIVA)',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
     companyRegister: {
       registrationScheme: 'ES_NIF', registrationLabel: 'NIF / Registro Mercantil',
-      registrationPattern: '^([A-HJNP-SUVW]\\d{7}[0-9A-J]|\\d{8}[A-Z]|[XYZ]\\d{7}[A-Z])$', registrationExample: 'B12345678',
+      registrationPattern: '^([A-HJNP-SUVW]\\d{7}[0-9A-J]|\\d{8}[A-Z]|[XYZ]\\d{7}[A-Z])$', registrationExample: 'B12345674',
       registrationRequiredForCorporate: true,
       requiredCorporateStatutoryFields: ['register_entry'],
       recommendedStatutoryFields: ['share_capital'],
@@ -57,13 +57,13 @@ export const SOUTHERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdic
     vat: {
       euVatPrefix: 'PT', vatScheme: 'PT_NIF_IVA', domesticTaxIdScheme: 'PT_NIF',
       standardRatePercent: '23', reducedRatePercents: ['13', '6'], zeroRatePermitted: false,
-      vatPattern: '^PT\\d{9}$', vatExample: 'PT501234567',
+      vatPattern: '^PT\\d{9}$', vatExample: 'PT501964843',
       fxMethod: 'ecb', fxSourceLabel: 'ECB / Banco de Portugal rate (CIVA Art. 16(8)–(9))',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
     companyRegister: {
       registrationScheme: 'PT_NIPC', registrationLabel: 'NIPC / NIF',
-      registrationPattern: '^\\d{9}$', registrationExample: '501234567',
+      registrationPattern: '^\\d{9}$', registrationExample: '501964843',
       registrationRequiredForCorporate: true,
       requiredCorporateStatutoryFields: ['register_entry', 'share_capital'],
       recommendedStatutoryFields: [],
@@ -100,13 +100,13 @@ export const SOUTHERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdic
     vat: {
       euVatPrefix: 'IT', vatScheme: 'IT_PIVA', domesticTaxIdScheme: 'IT_CF',
       standardRatePercent: '22', reducedRatePercents: ['10', '5', '4'], zeroRatePermitted: false,
-      vatPattern: '^IT\\d{11}$', vatExample: 'IT12345678901',
+      vatPattern: '^IT\\d{11}$', vatExample: 'IT01234567897',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference exchange rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
     companyRegister: {
       registrationScheme: 'IT_REA', registrationLabel: 'Registro Imprese / REA number',
-      registrationPattern: '^([A-Z]{2}-?\\d{1,7}|\\d{11})$', registrationExample: 'MI-1234567',
+      registrationPattern: '^([A-Z]{2}-?\\d{1,7}|\\d{11})$', registrationExample: '01234567897',
       registrationRequiredForCorporate: true,
       requiredCorporateStatutoryFields: ['register_entry', 'share_capital'],
       recommendedStatutoryFields: ['sole_shareholder_notice'],
@@ -143,7 +143,7 @@ export const SOUTHERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdic
     vat: {
       euVatPrefix: 'EL', vatScheme: 'GR_EL_VAT', domesticTaxIdScheme: 'GR_AFM',
       standardRatePercent: '24', reducedRatePercents: ['13', '6', '4'], zeroRatePermitted: false,
-      vatPattern: '^EL\\d{9}$', vatExample: 'EL123456789',
+      vatPattern: '^EL\\d{9}$', vatExample: 'EL094014201',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference exchange rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
@@ -186,7 +186,7 @@ export const SOUTHERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdic
     vat: {
       euVatPrefix: 'CY', vatScheme: 'CY_VAT', domesticTaxIdScheme: null,
       standardRatePercent: '19', reducedRatePercents: ['9', '5', '3'], zeroRatePermitted: true,
-      vatPattern: '^CY\\d{8}[A-Z]$', vatExample: 'CY10123456L',
+      vatPattern: '^CY\\d{8}[A-Z]$', vatExample: 'CY10259033P',
       fxMethod: 'ecb', fxSourceLabel: 'ECB / Central Bank of Cyprus rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
@@ -229,7 +229,7 @@ export const SOUTHERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdic
     vat: {
       euVatPrefix: 'MT', vatScheme: 'MT_VAT', domesticTaxIdScheme: null,
       standardRatePercent: '18', reducedRatePercents: ['12', '7', '5'], zeroRatePermitted: true,
-      vatPattern: '^MT[1-9]\\d{7}$', vatExample: 'MT12345678',
+      vatPattern: '^MT[1-9]\\d{7}$', vatExample: 'MT12345634',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference exchange rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
@@ -272,7 +272,7 @@ export const SOUTHERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdic
     vat: {
       euVatPrefix: 'SI', vatScheme: 'SI_DDV', domesticTaxIdScheme: null,
       standardRatePercent: '22', reducedRatePercents: ['9.5', '5'], zeroRatePermitted: false,
-      vatPattern: '^SI\\d{8}$', vatExample: 'SI12345678',
+      vatPattern: '^SI\\d{8}$', vatExample: 'SI50223054',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference exchange rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },

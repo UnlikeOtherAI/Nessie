@@ -15,13 +15,13 @@ export const CENTRAL_EASTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJ
     vat: {
       euVatPrefix: 'CZ', vatScheme: 'CZ_DIC', domesticTaxIdScheme: null,
       standardRatePercent: '21', reducedRatePercents: ['12'], zeroRatePermitted: true,
-      vatPattern: '^CZ\\d{8,10}$', vatExample: 'CZ12345678',
+      vatPattern: '^CZ\\d{8,10}$', vatExample: 'CZ27082440',
       fxMethod: 'cnb_daily', fxSourceLabel: 'ČNB daily exchange rate (or ECB rate per § 4(5) ZDPH)',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
     companyRegister: {
       registrationScheme: 'CZ_ICO', registrationLabel: 'IČO',
-      registrationPattern: '^\\d{8}$', registrationExample: '12345678',
+      registrationPattern: '^\\d{8}$', registrationExample: '27082440',
       registrationRequiredForCorporate: true,
       soleTraderRegisterRequired: true,
       requiredCorporateStatutoryFields: ['register_entry', 'accounting_responsibility_reference'],
@@ -61,13 +61,13 @@ export const CENTRAL_EASTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJ
     vat: {
       euVatPrefix: 'SK', vatScheme: 'SK_ICDPH', domesticTaxIdScheme: 'SK_DIC',
       standardRatePercent: '23', reducedRatePercents: ['19', '5'], zeroRatePermitted: false,
-      vatPattern: '^SK\\d{10}$', vatExample: 'SK2021234567',
+      vatPattern: '^SK\\d{10}$', vatExample: 'SK2020123456',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference exchange rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
     companyRegister: {
       registrationScheme: 'SK_ICO', registrationLabel: 'IČO',
-      registrationPattern: '^\\d{8}$', registrationExample: '12345678',
+      registrationPattern: '^\\d{8}$', registrationExample: '27082440',
       registrationRequiredForCorporate: true,
       requiredCorporateStatutoryFields: ['register_entry'],
       recommendedStatutoryFields: [],
@@ -104,7 +104,7 @@ export const CENTRAL_EASTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJ
     vat: {
       euVatPrefix: 'PL', vatScheme: 'PL_VAT_EU', domesticTaxIdScheme: 'PL_NIP',
       standardRatePercent: '23', reducedRatePercents: ['8', '5'], zeroRatePermitted: true,
-      vatPattern: '^PL\\d{10}$', vatExample: 'PL1234567890',
+      vatPattern: '^PL\\d{10}$', vatExample: 'PL5261040828',
       fxMethod: 'national_central_bank', fxSourceLabel: 'NBP average rate (day before tax point/issue) or ECB rate (Art. 31a UoVAT)',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
@@ -147,7 +147,7 @@ export const CENTRAL_EASTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJ
     vat: {
       euVatPrefix: 'HU', vatScheme: 'HU_EU_VAT', domesticTaxIdScheme: 'HU_ADOSZAM',
       standardRatePercent: '27', reducedRatePercents: ['18', '5'], zeroRatePermitted: true,
-      vatPattern: '^HU\\d{8}$', vatExample: 'HU12345678',
+      vatPattern: '^HU\\d{8}$', vatExample: 'HU12345676',
       fxMethod: 'national_central_bank', fxSourceLabel: 'MNB (Magyar Nemzeti Bank) / ECB rate (Áfa tv. § 80)',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
@@ -190,7 +190,7 @@ export const CENTRAL_EASTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJ
     vat: {
       euVatPrefix: 'RO', vatScheme: 'RO_TVA', domesticTaxIdScheme: 'RO_CIF',
       standardRatePercent: '21', reducedRatePercents: ['11'], zeroRatePermitted: true,
-      vatPattern: '^RO\\d{2,10}$', vatExample: 'RO12345678',
+      vatPattern: '^RO\\d{2,10}$', vatExample: 'RO18547290',
       fxMethod: 'national_central_bank', fxSourceLabel: 'BNR (Banca Națională a României) / ECB rate (Art. 290 Fiscal Code)',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
@@ -277,7 +277,7 @@ export const CENTRAL_EASTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJ
     vat: {
       euVatPrefix: 'HR', vatScheme: 'HR_PDV', domesticTaxIdScheme: 'HR_OIB',
       standardRatePercent: '25', reducedRatePercents: ['13', '5'], zeroRatePermitted: true,
-      vatPattern: '^HR\\d{11}$', vatExample: 'HR12345678901',
+      vatPattern: '^HR\\d{11}$', vatExample: 'HR12345678903',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference exchange rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },

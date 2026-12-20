@@ -302,15 +302,15 @@ test('Ireland accepts addresses without optional Eircode and enforces 15th-of-fo
 test('UK Windsor Framework (GB vs XI), private 3-year vs public 6-year retention, and Czech OSVC Civil Code §435', () => {
   // GB mainland rejects XI VAT ID
   const gbWithXi = evaluateFinanceNativeIssueRules(euUkFixture('GB', {
-    territory: 'great_britain', issuerVatId: 'XI123456789',
+    territory: 'great_britain', issuerVatId: 'XI999999973',
   }))
   assert.equal(gbWithXi.status, 'refused')
 
   // NI-EU goods requires XI VAT ID + EU buyer VAT ID and emits Art. 138 wording
   const niEuGoods = evaluateFinanceNativeIssueRules(euUkFixture('GB', {
-    territory: 'northern_ireland', issuerVatId: 'XI123456789',
+    territory: 'northern_ireland', issuerVatId: 'XI999999973',
     supplyKind: 'goods', debtorCountry: 'IE', placeOfSupply: 'IE',
-    taxTreatment: 'zero', recipientVatId: 'IE1234567T',
+    taxTreatment: 'zero', recipientVatId: 'IE6388047V',
   }))
   assert.equal(niEuGoods.status, 'accepted')
   if (niEuGoods.status === 'accepted') {
@@ -347,14 +347,14 @@ test('strict VAT treatment scoping, non-EU export wording, and 10-year Czech VAT
 
   // Domestic reverse charge refused without qualifying supply basis
   const domesticRc = evaluateFinanceNativeIssueRules(euUkFixture('CZ', {
-    taxTreatment: 'reverse_charge', recipientVatId: 'CZ12345678',
+    taxTreatment: 'reverse_charge', recipientVatId: 'CZ27082440',
   }))
   assert.equal(domesticRc.status, 'refused')
 
   // CZ -> DE intra-EU reverse charge services: accepted AND retains 10-year VAT retention under §35(2)!
   const czToDe = evaluateFinanceNativeIssueRules(euUkFixture('CZ', {
     debtorCountry: 'DE', placeOfSupply: 'DE', supplyKind: 'services',
-    taxTreatment: 'reverse_charge', currency: 'EUR', recipientVatId: 'DE123456789',
+    taxTreatment: 'reverse_charge', currency: 'EUR', recipientVatId: 'DE129274202',
     vatPeriodEnd: '2026-06-30',
   }))
   assert.equal(czToDe.status, 'accepted')

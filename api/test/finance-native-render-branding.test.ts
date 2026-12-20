@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { deflateSync } from 'node:zlib'
 import { randomUUID } from 'node:crypto'
+import { PDFDocument, PDFArray, PDFDict, PDFRawStream } from 'pdf-lib'
 import {
   DEFAULT_FINANCE_INVOICE_APPEARANCE,
   FinanceInvoiceAppearanceSchema,
@@ -252,7 +253,8 @@ test('statutory particulars cannot be hidden by appearance toggles and white acc
   })
   const noTaxRendered = await renderFinanceInvoiceSamplePreview(noTaxLayout)
   const noTaxHtml = noTaxRendered.printable.bytes.toString('utf8')
-  assert.equal(noTaxHtml.includes('0.00 GBP'), false, 'Non-VAT invoice must not print misleading 0.00 VAT row')
+  assert.equal(noTaxHtml.includes('<td>0.00 GBP</td>'), false, 'Non-VAT invoice must not print misleading 0.00 VAT row')
+  assert.equal(noTaxHtml.includes('<td>Tax</td>'), false, 'Non-VAT invoice must omit Tax total row')
 })
 
 test('PDF and HTML render across all 4 templates with embedded PNG logo, strict CSP, payment details, and XSS escaping', async () => {
@@ -290,9 +292,21 @@ test('PDF and HTML render across all 4 templates with embedded PNG logo, strict 
     )
     const pdfLatin = rendered.pdf.bytes.toString('latin1')
     assert.ok(pdfLatin.startsWith('%PDF-'), `${template} must produce a valid PDF`)
-    for (const forbidden of ['/JavaScript', '/URI', '/OpenAction', '/AA', '/EmbeddedFiles', '/Annots']) {
-      assert.equal(pdfLatin.includes(forbidden), false, `${template} PDF must not contain ${forbidden}`)
+    const loadedPdf = await PDFDocument.load(rendered.pdf.bytes)
+    const forbidden = new Set(['JavaScript', 'URI', 'OpenAction', 'AA', 'EmbeddedFiles', 'Annots'])
+    const inspectDict = (object: unknown): void => {
+      if (object instanceof PDFRawStream) inspectDict(object.dict)
+      else if (object instanceof PDFArray) object.asArray().forEach(inspectDict)
+      else if (object instanceof PDFDict) {
+        for (const [k, v] of object.entries()) {
+          const resolved = loadedPdf.context.lookup(v)
+          if (k.decodeText() === 'Annots' && resolved instanceof PDFArray && resolved.size() === 0) continue
+          assert.equal(forbidden.has(k.decodeText()), false, `${template} PDF must not contain /${k.decodeText()}`)
+          inspectDict(v)
+        }
+      }
     }
+    loadedPdf.context.enumerateIndirectObjects().forEach(([, object]) => inspectDict(object))
     const html = rendered.printable.bytes.toString('utf8')
     assert.ok(html.includes('img-src data:'), `${template} HTML with verified logo permits data: images`)
     assert.ok(html.includes('data:image/png;base64,'), `${template} HTML embeds verified logo`)

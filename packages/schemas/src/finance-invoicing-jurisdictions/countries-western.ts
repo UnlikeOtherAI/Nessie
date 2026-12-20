@@ -15,7 +15,7 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
     vat: {
       euVatPrefix: 'GB', vatScheme: 'GB_VAT', domesticTaxIdScheme: null,
       standardRatePercent: '20', reducedRatePercents: ['5'], zeroRatePermitted: true,
-      vatPattern: '^(GB\\d{9}(\\d{3})?|GB(GD|HA)\\d{3}|XI\\d{9}(\\d{3})?)$', vatExample: 'GB123456789',
+      vatPattern: '^(GB\\d{9}(\\d{3})?|GB(GD|HA)\\d{3}|XI\\d{9}(\\d{3})?)$', vatExample: 'GB999999973',
       fxMethod: 'hmrc_period', fxSourceLabel: 'HMRC period rate / UK market selling rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
@@ -66,7 +66,7 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
     vat: {
       euVatPrefix: 'IE', vatScheme: 'IE_VAT', domesticTaxIdScheme: null,
       standardRatePercent: '23', reducedRatePercents: ['13.5', '9', '4.8'], zeroRatePermitted: true,
-      vatPattern: '^IE(\\d{7}[A-W]{1,2}|\\d[A-Z+*]\\d{5}[A-W])$', vatExample: 'IE1234567T',
+      vatPattern: '^IE(\\d{7}[A-W]{1,2}|\\d[A-Z+*]\\d{5}[A-W])$', vatExample: 'IE6388047V',
       fxMethod: 'ecb', fxSourceLabel: 'ECB / Central Bank of Ireland rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
@@ -110,13 +110,13 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
     vat: {
       euVatPrefix: 'FR', vatScheme: 'FR_TVA', domesticTaxIdScheme: null,
       standardRatePercent: '20', reducedRatePercents: ['10', '5.5', '2.1'], zeroRatePermitted: false,
-      vatPattern: '^FR[0-9A-HJ-NP-Z]{2}\\d{9}$', vatExample: 'FR40123456789',
+      vatPattern: '^FR[0-9A-HJ-NP-Z]{2}\\d{9}$', vatExample: 'FR27552032534',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference exchange rate (Art. 266-1 bis CGI)',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
     companyRegister: {
       registrationScheme: 'FR_SIREN', registrationLabel: 'SIREN (9 digits)',
-      registrationPattern: '^\\d{9}$', registrationExample: '123456789',
+      registrationPattern: '^\\d{9}$', registrationExample: '552032534',
       registrationRequiredForCorporate: true,
       requiredCorporateStatutoryFields: ['register_entry', 'share_capital', 'late_payment_terms'],
       recommendedStatutoryFields: [],
@@ -154,13 +154,13 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
     vat: {
       euVatPrefix: 'BE', vatScheme: 'BE_BTW', domesticTaxIdScheme: null,
       standardRatePercent: '21', reducedRatePercents: ['12', '6'], zeroRatePermitted: true,
-      vatPattern: '^BE[01]\\d{9}$', vatExample: 'BE0123456789',
+      vatPattern: '^BE[01]\\d{9}$', vatExample: 'BE0417497106',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference exchange rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
     companyRegister: {
       registrationScheme: 'BE_KBO', registrationLabel: 'KBO / BCE enterprise number',
-      registrationPattern: '^[01]\\d{3}\\.?\\d{3}\\.?\\d{3}$', registrationExample: '0123.456.789',
+      registrationPattern: '^[01]\\d{3}\\.?\\d{3}\\.?\\d{3}$', registrationExample: '0417.497.106',
       registrationRequiredForCorporate: true,
       requiredCorporateStatutoryFields: ['register_entry'],
       recommendedStatutoryFields: [],
@@ -198,7 +198,7 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
     vat: {
       euVatPrefix: 'NL', vatScheme: 'NL_BTW', domesticTaxIdScheme: null,
       standardRatePercent: '21', reducedRatePercents: ['9'], zeroRatePermitted: true,
-      vatPattern: '^NL\\d{9}B\\d{2}$', vatExample: 'NL123456789B01',
+      vatPattern: '^NL\\d{9}B\\d{2}$', vatExample: 'NL850123458B01',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference exchange rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
@@ -242,7 +242,7 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
     vat: {
       euVatPrefix: 'LU', vatScheme: 'LU_TVA', domesticTaxIdScheme: null,
       standardRatePercent: '17', reducedRatePercents: ['14', '8', '3'], zeroRatePermitted: false,
-      vatPattern: '^LU\\d{8}$', vatExample: 'LU12345678',
+      vatPattern: '^LU\\d{8}$', vatExample: 'LU26375245',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference exchange rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
@@ -285,13 +285,13 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
     vat: {
       euVatPrefix: 'DE', vatScheme: 'DE_USTID', domesticTaxIdScheme: 'DE_STEUERNUMMER',
       standardRatePercent: '19', reducedRatePercents: ['7'], zeroRatePermitted: true,
-      vatPattern: '^DE\\d{9}$', vatExample: 'DE123456789',
+      vatPattern: '^DE\\d{9}$', vatExample: 'DE129274202',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference rate / BMF monthly rate (§ 16 Abs. 6 UStG)',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
     companyRegister: {
       registrationScheme: 'DE_HRB', registrationLabel: 'Handelsregister (HRA/HRB)',
-      registrationPattern: '^(HRA|HRB|GsR|PR|VR)\\s?\\d{1,8}[A-Z]?$', registrationExample: 'HRB 123456 B',
+      registrationPattern: '^(HRA|HRB|GsR|PR|VR)\\s?\\d{1,8}[A-Z]?$', registrationExample: 'HRB 123456B',
       registrationRequiredForCorporate: true,
       requiredCorporateStatutoryFields: ['register_entry', 'managing_directors'],
       recommendedStatutoryFields: ['tax_office'],

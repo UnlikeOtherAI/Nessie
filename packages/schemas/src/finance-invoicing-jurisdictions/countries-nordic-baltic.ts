@@ -108,13 +108,13 @@ export const NORDIC_BALTIC_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJur
     vat: {
       euVatPrefix: 'SE', vatScheme: 'SE_MOMS', domesticTaxIdScheme: null,
       standardRatePercent: '25', reducedRatePercents: ['12', '6'], zeroRatePermitted: true,
-      vatPattern: '^SE\\d{10}01$', vatExample: 'SE556012345601',
+      vatPattern: '^SE\\d{10}01$', vatExample: 'SE559123456101',
       fxMethod: 'national_central_bank', fxSourceLabel: 'Sveriges Riksbank / ECB rate (ML 2023:200 Ch. 8)',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
     companyRegister: {
       registrationScheme: 'SE_ORGNR', registrationLabel: 'Organisationsnummer',
-      registrationPattern: '^\\d{6}-?\\d{4}$', registrationExample: '556012-3456',
+      registrationPattern: '^\\d{6}-?\\d{4}$', registrationExample: '559123-4561',
       registrationRequiredForCorporate: true,
       requiredCorporateStatutoryFields: ['place_of_registration'],
       recommendedStatutoryFields: ['f_tax_status'],
@@ -151,13 +151,13 @@ export const NORDIC_BALTIC_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJur
     vat: {
       euVatPrefix: 'FI', vatScheme: 'FI_ALV', domesticTaxIdScheme: null,
       standardRatePercent: '25.5', reducedRatePercents: ['13.5', '10'], zeroRatePermitted: true,
-      vatPattern: '^FI\\d{8}$', vatExample: 'FI12345678',
+      vatPattern: '^FI\\d{8}$', vatExample: 'FI20774740',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
     companyRegister: {
       registrationScheme: 'FI_YTUNNUS', registrationLabel: 'Y-tunnus (Business ID)',
-      registrationPattern: '^\\d{7}-\\d$', registrationExample: '1234567-8',
+      registrationPattern: '^\\d{7}-\\d$', registrationExample: '2077474-0',
       registrationRequiredForCorporate: true,
       requiredCorporateStatutoryFields: [],
       recommendedStatutoryFields: ['register_entry'],
@@ -194,7 +194,7 @@ export const NORDIC_BALTIC_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJur
     vat: {
       euVatPrefix: 'EE', vatScheme: 'EE_KMKR', domesticTaxIdScheme: null,
       standardRatePercent: '24', reducedRatePercents: ['13', '9'], zeroRatePermitted: true,
-      vatPattern: '^EE\\d{9}$', vatExample: 'EE100123456',
+      vatPattern: '^EE\\d{9}$', vatExample: 'EE100000007',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
@@ -280,7 +280,7 @@ export const NORDIC_BALTIC_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJur
     vat: {
       euVatPrefix: 'LT', vatScheme: 'LT_PVM', domesticTaxIdScheme: null,
       standardRatePercent: '21', reducedRatePercents: ['12', '5'], zeroRatePermitted: true,
-      vatPattern: '^LT(\\d{9}|\\d{12})$', vatExample: 'LT123456789',
+      vatPattern: '^LT(\\d{9}|\\d{12})$', vatExample: 'LT100001919017',
       fxMethod: 'ecb', fxSourceLabel: 'ECB / Bank of Lithuania rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },

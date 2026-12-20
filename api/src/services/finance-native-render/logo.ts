@@ -156,7 +156,11 @@ async function readBoundedStream(stream: NodeJS.ReadableStream, limit: number): 
   const chunks: Buffer[] = []
   let total = 0
   for await (const chunk of stream) {
-    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array)
+    const buf = Buffer.isBuffer(chunk)
+      ? chunk
+      : typeof chunk === 'string'
+        ? Buffer.from(chunk, 'utf8')
+        : Buffer.from(chunk)
     total += buf.length
     if (total > limit) throw new FinanceInvoiceLogoError('too_large')
     chunks.push(buf)
