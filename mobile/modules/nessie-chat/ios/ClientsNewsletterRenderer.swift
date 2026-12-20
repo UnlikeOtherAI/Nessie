@@ -11,7 +11,32 @@ struct ClientsRenderedForm {
 
 @MainActor
 enum ClientsOfflineRenderer {
-  private static let context: JSContext? = {
+  private static var cachedContext: JSContext?
+  private static var idleReleaseTask: Task<Void, Never>?
+  private static let memoryObserver: NSObjectProtocol = NotificationCenter.default.addObserver(
+    forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+  ) { _ in
+    Task { @MainActor in releaseContext() }
+  }
+
+  static func releaseContext() {
+    idleReleaseTask?.cancel()
+    idleReleaseTask = nil
+    cachedContext = nil
+  }
+
+  private static func scheduleRelease() {
+    idleReleaseTask?.cancel()
+    idleReleaseTask = Task {
+      try? await Task.sleep(nanoseconds: 60_000_000_000)
+      guard !Task.isCancelled else { return }
+      releaseContext()
+    }
+  }
+
+  private static func acquireContext() -> JSContext? {
+    _ = memoryObserver
+    if let cachedContext { return cachedContext }
     guard let context = JSContext(),
           let url = nativeStrings.url(forResource: "ClientsRenderer.generated", withExtension: "js"),
           let source = try? String(contentsOf: url, encoding: .utf8) else { return nil }
@@ -23,11 +48,14 @@ enum ClientsOfflineRenderer {
     // JavaScriptCore has no browser structuredClone global.
     context.evaluateScript("globalThis.structuredClone ??= value => JSON.parse(JSON.stringify(value))")
     context.evaluateScript(source, withSourceURL: url)
-    return context.exception == nil ? context : nil
-  }()
+    guard context.exception == nil else { return nil }
+    cachedContext = context
+    return context
+  }
 
   static func call(_ name: String, _ args: [Any]) throws -> JSValue {
-    guard let context else { throw ChatFailure(message: newsletterText("errors.notSaved")) }
+    guard let context = acquireContext() else { throw ChatFailure(message: newsletterText("errors.notSaved")) }
+    defer { scheduleRelease() }
     context.exception = nil
     let result = context.objectForKeyedSubscript("ClientsRenderer")?.invokeMethod(name, withArguments: args)
     guard context.exception == nil, let result, !result.isUndefined else {
@@ -102,12 +130,13 @@ struct ClientsNativeHTMLView: View {
       defer { session.invalidateAndCancel() }
       for url in urls.prefix(20) {
         guard !Task.isCancelled else { return }
-        guard let (file, response) = try? await session.download(from: url),
-              (response as? HTTPURLResponse)?.statusCode == 200,
+        guard let (file, response) = try? await session.download(from: url) else { continue }
+        defer { try? FileManager.default.removeItem(at: file) }
+        guard (response as? HTTPURLResponse)?.statusCode == 200,
               response.mimeType?.hasPrefix("image/") == true,
               let size = try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize,
               (1...5_000_000).contains(size),
-              let image = UIImage(contentsOfFile: file.path),
+              let image = ChatAvatarImages.downsample(url: file, maxPixelSize: 1200),
               !Task.isCancelled else { continue }
         loaded[url] = image
       }
@@ -320,7 +349,7 @@ enum ClientsNativeHTML {
           ["data:image/png;base64", "data:image/jpeg;base64", "data:image/gif;base64", "data:image/webp;base64"]
             .contains(source[..<comma].lowercased()),
           let data = Data(base64Encoded: String(source[source.index(after: comma)...])) else { return nil }
-    return UIImage(data: data)
+    return ChatAvatarImages.downsample(data, maxPixelSize: 1200)
   }
 
   private static func styled(_ tag: String, href: String? = nil, alignment: String? = nil,

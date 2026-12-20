@@ -375,7 +375,14 @@ extension ChatDictation {
     totalSamples = 0
     seconds = 0
     jobs = []
-    try engine.start()
+    do {
+      try engine.start()
+    } catch {
+      input.removeTap(onBus: 0)
+      engine.stop()
+      try? session.setActive(false, options: .notifyOthersOnDeactivation)
+      throw error
+    }
     self.engine = engine
     // A call or another app taking the microphone leaves a recording with nothing in it: end it and say so.
     interruption = NotificationCenter.default.addObserver(

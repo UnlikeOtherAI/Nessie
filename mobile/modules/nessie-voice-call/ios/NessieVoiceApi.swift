@@ -83,6 +83,8 @@ actor NessieVoiceApi {
         session = URLSession(configuration: configuration)
     }
 
+    deinit { session.invalidateAndCancel() }
+
     var installationId: String { credential.installationId }
 
     // MARK: - Calls

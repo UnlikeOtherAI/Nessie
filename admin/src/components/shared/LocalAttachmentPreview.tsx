@@ -32,10 +32,10 @@ export const LocalAttachmentPreview = ({ blob, kind, filename, fallback }: {
       <pre className="whitespace-pre-wrap break-words p-4 text-sm text-[color:var(--tx)]">{ready?.text}</pre>
     </div> : kind === 'pdf' ? <div className="h-[calc(100dvh-7rem)] w-full sm:h-[calc(100dvh-9rem)]">
       <PdfPreview title={filename} url={ready!.url} />
-    </div> : kind === 'audio' ? <audio aria-label={filename} controls src={ready!.url} />
+    </div> : kind === 'audio' ? <audio aria-label={filename} controls preload="metadata" src={ready!.url} />
       : kind === 'video' ? <video aria-label={filename} className="max-h-[calc(100dvh-9rem)] max-w-full"
-        controls src={ready!.url} />
+        controls preload="metadata" src={ready!.url} />
         : <img alt={filename} className="max-h-[calc(100dvh-9rem)] max-w-full object-contain"
-          onError={() => setFailed(true)} src={ready!.url} />}
+          decoding="async" onError={() => setFailed(true)} src={ready!.url} />}
   </QueryState>
 }

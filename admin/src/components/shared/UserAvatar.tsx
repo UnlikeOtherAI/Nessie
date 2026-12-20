@@ -71,20 +71,16 @@ export const useResolvedAvatarUrl = (
   const { data: liveRevision } = useQuery({ queryKey: userKeys.avatarRevision(sources.userId ?? sources.uoaSub ?? ''),
     enabled: false, initialData: 0, queryFn: () => 0 })
   const revision = (sources.revision ?? 0) + liveRevision
-  const customUrl = useAuthedObjectUrl(sources.avatarAttachmentId ?? null, token)
-  // The relay answers image/png, image/jpeg, image/webp or (for UOA's generated
-  // avatars) image/svg+xml, so the blob type is not pinned — it is rendered in
-  // an <img>, which never runs scripts in an SVG, and the API allowlists the
-  // upstream content type before any bytes reach the browser. The relay
-  // authenticates with the bearer, so without one — the sign-in screen's
-  // accounts — it could only refuse, and is not asked.
   const relayPath = token ? uoaAvatarPath(sources) : null
   const uoaUrl = useAuthedObjectUrlFromPath(
     relayPath && revision ? `${relayPath}?v=${revision}` : relayPath,
     token,
   )
+  // UOA takes precedence over legacy attachment avatars; skip fetching or
+  // retaining a second blob once the UOA avatar resolves.
+  const customUrl = useAuthedObjectUrl(uoaUrl ? null : (sources.avatarAttachmentId ?? null), token)
   return resolveAvatarSource(sources, {
-    customUrl: sources.avatarAttachmentId ? customUrl : null,
+    customUrl: !uoaUrl && sources.avatarAttachmentId ? customUrl : null,
     uoaUrl,
   })
 }

@@ -137,9 +137,14 @@ struct ClientsMailMedia: View {
         guard size > 0, size <= 32 * 1024 * 1024, UUID(uuidString: attachmentID) != nil else {
           target = path; targetName = row["title"].text; return
         }
-        let bytes = try await api.bytes("/api/attachments/" + attachmentID)
-        guard bytes.count <= 32 * 1024 * 1024 else { throw CocoaError(.fileReadTooLarge) }
-        let jpeg = try await Self.still(bytes, mime: row["mime"].text)
+        let ext = UTType(mimeType: row["mime"].text)?.preferredFilenameExtension ?? "mp4"
+        let tempURL = FileManager.default.temporaryDirectory
+          .appendingPathComponent(UUID().uuidString).appendingPathExtension(ext)
+        defer { try? FileManager.default.removeItem(at: tempURL) }
+        try await api.download("/api/attachments/" + attachmentID, to: tempURL)
+        let downloaded = (try? tempURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        guard downloaded > 0, downloaded <= 32 * 1024 * 1024 else { throw CocoaError(.fileReadTooLarge) }
+        let jpeg = try await Self.still(url: tempURL)
         let file = try await api.upload(jpeg, name: "video.jpg", mime: "image/jpeg")
         picture(file.id, title: row["title"].text, href: path)
       } else { picture(attachmentID, title: row["title"].text) }
@@ -148,11 +153,7 @@ struct ClientsMailMedia: View {
       else { self.error = error.localizedDescription }
     }
   }
-  private static func still(_ data: Data, mime: String) async throws -> Data {
-    let type = UTType(mimeType: mime)?.preferredFilenameExtension ?? "mp4"
-    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension(type)
-    defer { try? FileManager.default.removeItem(at: url) }
-    try data.write(to: url, options: [.atomic, .completeFileProtection])
+  private static func still(url: URL) async throws -> Data {
     let asset = AVURLAsset(url: url)
     let duration = try await asset.load(.duration)
     let generator = AVAssetImageGenerator(asset: asset)

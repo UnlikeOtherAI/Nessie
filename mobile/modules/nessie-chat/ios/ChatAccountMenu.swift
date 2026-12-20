@@ -1,6 +1,4 @@
 import SwiftUI
-import WebKit
-import ImageIO
 
 struct ChatAccountMenu: View {
   @EnvironmentObject private var palette: ChatPalette
@@ -404,88 +402,5 @@ struct ChatAvatar: View {
           picture = (pictureKey, bitmap)
         }
       }
-  }
-}
-
-/// UOA serves generated artwork as SVG. Decode it as an image in WebKit, with no page navigation
-/// or script execution inside the SVG. Photos use UIKit. Both paths produce an ordinary toolbar image.
-@MainActor
-enum ChatAvatarImages {
-  private static let cache: NSCache<NSString, UIImage> = {
-    let cache = NSCache<NSString, UIImage>()
-    cache.countLimit = 96
-    cache.totalCostLimit = 8 * 1024 * 1024
-    return cache
-  }()
-  private static let session: URLSession = {
-    let config = URLSessionConfiguration.ephemeral
-    config.httpShouldSetCookies = false
-    config.urlCredentialStorage = nil
-    config.timeoutIntervalForRequest = 15
-    return URLSession(configuration: config)
-  }()
-  private static let vectorRenderer: WKWebView = {
-    let config = WKWebViewConfiguration()
-    config.websiteDataStore = .nonPersistent()
-    return WKWebView(frame: .zero, configuration: config)
-  }()
-
-  static func image(_ source: String) async -> UIImage? {
-    guard !source.isEmpty else { return nil }
-    let limit = 5 * 1024 * 1024
-    let data: Data
-    let type: String
-    if source.hasPrefix("data:image/"), let comma = source.firstIndex(of: ","),
-      source.utf8.count <= 4 * ((limit + 2) / 3) + 80,
-      source[..<comma].hasSuffix(";base64"),
-      let decoded = Data(base64Encoded: String(source[source.index(after: comma)...])) {
-      data = decoded
-      type = String(source[source.index(source.startIndex, offsetBy: 5)..<comma].prefix(while: { $0 != ";" }))
-    } else {
-      guard let url = URL(string: source), url.user == nil, url.password == nil,
-        url.scheme == "https" || (url.scheme == "http" && ["127.0.0.1", "localhost", "::1"].contains(url.host))
-      else { return nil }
-      // Only provider-versioned URLs are immutable. An upload can replace an unversioned URL.
-      let versioned = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.contains {
-        $0.name == "v" && $0.value?.isEmpty == false
-      } == true
-      if versioned, let image = cache.object(forKey: source as NSString) { return image }
-      guard let (bytes, response) = try? await session.data(from: url),
-        (response as? HTTPURLResponse)?.statusCode == 200, bytes.count <= limit, !Task.isCancelled
-      else { return nil }
-      data = bytes
-      type = response.mimeType ?? ""
-      guard let image = await decode(data, type) else { return nil }
-      if versioned { cache.setObject(image, forKey: source as NSString, cost: 144 * 144 * 4) }
-      return image
-    }
-    return await decode(data, type)
-  }
-
-  private static func decode(_ data: Data, _ type: String) async -> UIImage? {
-    if type != "image/svg+xml" {
-      guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-        let thumb = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-          kCGImageSourceCreateThumbnailFromImageAlways: true,
-          kCGImageSourceCreateThumbnailWithTransform: true,
-          kCGImageSourceThumbnailMaxPixelSize: 144,
-        ] as CFDictionary) else { return nil }
-      return UIImage(cgImage: thumb)
-    }
-    let draw = """
-      const img = new Image();
-      img.src = 'data:image/svg+xml;base64,' + encoded;
-      await img.decode();
-      const scale = 144 / Math.max(img.naturalWidth, img.naturalHeight);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL('image/png').split(',')[1];
-      """
-    guard !Task.isCancelled, let png = try? await vectorRenderer.callAsyncJavaScript(draw,
-      arguments: ["encoded": data.base64EncodedString()], in: nil, contentWorld: .defaultClient) as? String,
-      let decoded = Data(base64Encoded: png) else { return nil }
-    return UIImage(data: decoded)
   }
 }

@@ -109,6 +109,7 @@ export const WorkbookHost = ({
   const [built, setBuilt] = useState<{ appliedSeq: number; missingSeqs: number[]; model: Model }>()
   const [error, setError] = useState<string>()
   const [theme, setTheme] = useState<SpreadsheetThemeVariables>()
+  const attachedModel = useRef<Model | null>(null)
   const bridgeRef = useRef<ModelBridge | null>(null)
   const builtSnapshot = useRef<string | null>(null)
   const snapshotKey = `${bootstrap.pageId}:${bootstrap.snapshot.seq}`
@@ -154,6 +155,7 @@ export const WorkbookHost = ({
       onFlush: (flush) => flushRef.current(flush),
       onPresence: (frame) => presenceRef.current?.(frame),
     })
+    attachedModel.current = model
     bridgeRef.current = bridge
     sessionRef.current?.({
       appliedSeq,
@@ -168,6 +170,12 @@ export const WorkbookHost = ({
       if (bridgeRef.current === bridge) bridgeRef.current = null
       bridge.detach()
       sessionRef.current?.(null)
+      attachedModel.current = null
+      // Finish the bridge's queued flush first. React can detach and reattach
+      // the same effect synchronously when replaying a mount.
+      queueMicrotask(() => {
+        if (attachedModel.current !== model) model.free()
+      })
     }
   }, [built])
 

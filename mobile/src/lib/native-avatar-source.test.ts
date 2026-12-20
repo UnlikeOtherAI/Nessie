@@ -125,3 +125,23 @@ test('the team picker shows inline team images with their original proportions',
   const uri = 'data:image/jpeg;base64,AQID'
   assert.deepEqual(await loadNativeAvatar(uri, { purpose: 'team' }), { kind: 'raster', uri, fit: 'contain' })
 })
+
+test('bounds the fetched avatar cache to an LRU cap', async () => {
+  resetNativeAvatarCache()
+  const { fetchImpl } = fakeFetch(Array.from({ length: 20 }, () => ({ body: new Uint8Array([1]) })))
+  for (let i = 0; i < 20; i += 1) {
+    await loadNativeAvatar(`https://auth.example/avatar/${i}`, { fetchImpl })
+  }
+  assert.equal(lastLoadedNativeAvatar('https://auth.example/avatar/0'), null)
+  assert.ok(lastLoadedNativeAvatar('https://auth.example/avatar/19'))
+  resetNativeAvatarCache()
+})
+
+test('a memory warning prevents in-flight photos from refilling the cache', async () => {
+  resetNativeAvatarCache()
+  const { fetchImpl } = fakeFetch([{ body: new Uint8Array([1]) }])
+  const pending = loadNativeAvatar(URL, { fetchImpl })
+  resetNativeAvatarCache()
+  assert.equal((await pending).kind, 'raster')
+  assert.equal(lastLoadedNativeAvatar(URL), null)
+})

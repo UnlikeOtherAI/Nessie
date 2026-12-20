@@ -278,6 +278,22 @@ final class WebScreenController: UIViewController {
     }
   }
 
+  override func didReceiveMemoryWarning() {
+    super.didReceiveMemoryWarning()
+    releaseSnapshot()
+  }
+
+  /// Drop the retained GPU snapshot when buried deep in the stack or under memory pressure.
+  func releaseSnapshot() {
+    guard picture != nil else { return }
+    picture?.removeFromSuperview()
+    picture = nil
+    if isViewLoaded && !hostedLive {
+      cover.isHidden = false
+      content.bringSubviewToFront(cover)
+    }
+  }
+
   /// The page has drawn: show the live document.
   func reveal() {
     waitTimer?.invalidate()

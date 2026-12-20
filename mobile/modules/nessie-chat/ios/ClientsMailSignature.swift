@@ -134,7 +134,9 @@ private struct ClientsMailSignatureImage: View {
     Group { if let image { Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 100) } }
       .task(id: path) {
         image = nil
-        if let bytes = try? await api.bytes(path), !Task.isCancelled, api.isActive { image = UIImage(data: bytes) }
+        if let bytes = try? await api.bytes(path), !Task.isCancelled, api.isActive {
+          image = ChatAvatarImages.downsample(bytes, maxPixelSize: 600)
+        }
       }
   }
 }

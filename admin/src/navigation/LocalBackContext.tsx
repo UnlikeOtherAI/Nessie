@@ -74,7 +74,7 @@ export const useLocalBack = (options: UseLocalBackOptions): void => {
   const onBack = useCallback(() => actionRef.current(), [])
 
   useLayoutEffect(() => {
-    if (!registry) return undefined
+    if (!registry || !active) return undefined
     return registry.register({ active, id, label, onBack, priority })
   }, [active, id, label, onBack, priority, registry])
 }

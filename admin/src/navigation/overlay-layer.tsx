@@ -61,10 +61,10 @@ const NEVER_COVERED = () => () => undefined
  * asks about its own container, so it gives up Back while a route is pushed
  * over it.
  */
-export const useLayerCovered = (getElement: LayerElementGetter | null): boolean => {
+export const useLayerCovered = (getElement: LayerElementGetter | null, enabled = true): boolean => {
   const subscribe = useCallback(
     (onChange: () => void) => {
-      if (!getElement || typeof MutationObserver === 'undefined') return () => undefined
+      if (!enabled || !getElement || typeof MutationObserver === 'undefined') return () => undefined
       const observer = new MutationObserver(onChange)
       let watched: HTMLElement | null = null
       const watch = () => {
@@ -91,13 +91,14 @@ export const useLayerCovered = (getElement: LayerElementGetter | null): boolean 
         observer.disconnect()
       }
     },
-    [getElement],
+    [enabled, getElement],
   )
   return useSyncExternalStore(
-    getElement ? subscribe : NEVER_COVERED,
-    () => (getElement ? isLayerCovered(getElement()) : false),
+    enabled && getElement ? subscribe : NEVER_COVERED,
+    () => (enabled && getElement ? isLayerCovered(getElement()) : false),
     () => false,
   )
 }
 
-export const useOverlayLayerCovered = (): boolean => useLayerCovered(useContext(OverlayLayerContext))
+export const useOverlayLayerCovered = (enabled = true): boolean =>
+  useLayerCovered(useContext(OverlayLayerContext), enabled)

@@ -183,7 +183,6 @@ final class NessieClient: @unchecked Sendable {
   // ─── WebSocket state ────────────────────────────────────────────────────────
 
   private var webSocketTask: URLSessionWebSocketTask?
-  private var wsContinuation: AsyncStream<ServerEvent>.Continuation?
   private var wsReceiveTask: Task<Void, Never>?
 
   init(baseURL: URL? = nil) {
@@ -193,8 +192,10 @@ final class NessieClient: @unchecked Sendable {
     if let provided = baseURL {
       self.baseURL = provided
     } else {
-      // swiftlint:disable:next force_unwrapping
-      self.baseURL = URL(string: rawURL) ?? URL(string: "http://127.0.0.1:4317")!
+      guard let url = URL(string: rawURL) ?? URL(string: "http://127.0.0.1:4317") else {
+        preconditionFailure("Invalid local service URL")
+      }
+      self.baseURL = url
     }
 
     // WebSocket URL derived from the HTTP base URL
@@ -259,7 +260,8 @@ final class NessieClient: @unchecked Sendable {
     targetAgentId: String
   ) -> AsyncStream<ServerEvent> {
     AsyncStream { continuation in
-      Task {
+      let producer = Task {
+        defer { continuation.finish() }
         var request = URLRequest(url: baseURL.appendingPathComponent("chat"))
         request.httpMethod = "POST"
         request.timeoutInterval = 120
@@ -273,47 +275,44 @@ final class NessieClient: @unchecked Sendable {
         )
         request.httpBody = try? JSONEncoder().encode(body)
 
-        let task = session.dataTask(with: request) { data, _, error in
-          if let error = error {
-            continuation.yield(.error(message: error.localizedDescription))
-            continuation.finish()
-            return
-          }
-
-          guard let data = data, let text = String(data: data, encoding: .utf8) else {
-            continuation.yield(.error(message: "Empty response"))
-            continuation.finish()
-            return
-          }
-
-          // Parse SSE lines: "event: <name>\ndata: <json>\n\n"
-          var currentEvent = ""
-          var currentData = ""
-
-          for line in text.components(separatedBy: "\n") {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            if trimmed.isEmpty {
-              // End of event — dispatch
-              if !currentEvent.isEmpty || !currentData.isEmpty {
-                if let event = self.parseSSELine(event: currentEvent, data: currentData) {
-                  continuation.yield(event)
-                }
-              }
-              currentEvent = ""
-              currentData = ""
-            } else if trimmed.hasPrefix("event:") {
-              currentEvent = String(trimmed.dropFirst(6)).trimmingCharacters(in: .whitespaces)
-            } else if trimmed.hasPrefix("data:") {
-              currentData = String(trimmed.dropFirst(5)).trimmingCharacters(in: .whitespaces)
+        do {
+          let (bytes, _) = try await session.bytes(for: request)
+          var frame = SSEFrame()
+          for try await byte in bytes {
+            if let (name, data) = frame.consume(byte), let event = parseSSELine(event: name, data: data) {
+              if case .terminated = continuation.yield(event) { return }
             }
           }
-
-          continuation.finish()
+        } catch {
+          if !Task.isCancelled { continuation.yield(.error(message: error.localizedDescription)) }
         }
-
-        _ = task
-        task.resume()
       }
+      continuation.onTermination = { _ in producer.cancel() }
+    }
+  }
+
+  // AsyncBytes.lines omits empty lines. SSE uses them to delimit events, so
+  // retain only the current line and its frame, including split UTF-8 input.
+  struct SSEFrame {
+    private var line = Data()
+    private var name = ""
+    private var payload: [String] = []
+
+    mutating func consume(_ byte: UInt8) -> (String, String)? {
+      guard byte == 10 else {
+        if byte != 13 { line.append(byte) }
+        return nil
+      }
+      let decoded = String(data: line, encoding: .utf8)
+      line.removeAll()
+      guard let text = decoded else { return nil }
+      if text.isEmpty {
+        defer { name = ""; payload.removeAll() }
+        return payload.isEmpty ? nil : (name, payload.joined(separator: "\n"))
+      }
+      if text.hasPrefix("event:") { name = String(text.dropFirst(6)).trimmingCharacters(in: .whitespaces) }
+      if text.hasPrefix("data:") { payload.append(String(text.dropFirst(5))) }
+      return nil
     }
   }
 
@@ -322,73 +321,50 @@ final class NessieClient: @unchecked Sendable {
   // Events include full state on connect and incremental updates thereafter.
   // The caller should hold the stream alive; it terminates on disconnect.
 
-  func connectWebSocket() -> AsyncStream<ServerEvent> {
-    AsyncStream { continuation in
-      // Receive loop — runs until WS closes or stream is cancelled
-      let receiveTask = Task { [weak self] in
-        guard let self = self else { return }
-        await self.wsReceiveLoop(continuation: continuation)
-        continuation.finish()
-      }
-
-      // Ping keepalive — runs until cancelled
-      Task { [weak self] in
-        guard let self = self else { return }
+  @MainActor func connectWebSocket() -> AsyncStream<ServerEvent> {
+    disconnectWebSocket()
+    let socket = session.webSocketTask(with: wsURL)
+    webSocketTask = socket
+    socket.resume()
+    return AsyncStream { continuation in
+      // Bind both tasks to this socket. A delayed cleanup can never cancel
+      // or send a ping to its successor after reconnect.
+      let ping = Task {
         while !Task.isCancelled {
-          try? await Task.sleep(for: .seconds(25))
-          self.webSocketTask?.sendPing { error in
+          do { try await Task.sleep(for: .seconds(25)) } catch { return }
+          socket.sendPing { error in
             if error == nil {
               continuation.yield(.ping(timestamp: Int64(Date().timeIntervalSince1970 * 1000)))
             }
           }
         }
       }
-
-      // Store receiveTask so disconnect() can cancel it
-      self.wsReceiveTask = receiveTask
-    }
-  }
-
-  private func wsReceiveLoop(
-    continuation: AsyncStream<ServerEvent>.Continuation
-  ) async {
-    guard let task = URLSession.shared.webSocketTask(with: wsURL) as URLSessionWebSocketTask? else {
-      continuation.yield(.error(message: "Failed to create WebSocket task"))
-      return
-    }
-
-    self.webSocketTask = task
-    task.resume()
-
-    while !Task.isCancelled {
-      do {
-        let message = try await task.receive()
-        switch message {
-        case .string(let text):
-          if let event = parseWSMessage(text) {
-            continuation.yield(event)
+      let receive = Task { [weak self] in
+        defer { continuation.finish() }
+        do {
+          while !Task.isCancelled {
+            if case .string(let text) = try await socket.receive(), let event = self?.parseWSMessage(text) {
+              if case .terminated = continuation.yield(event) { break }
+            }
           }
-        case .data:
-          break
-        @unknown default:
-          break
+        } catch {
+          if !Task.isCancelled { continuation.yield(.error(message: error.localizedDescription)) }
         }
-      } catch {
-        // Socket closed or errored — yield error and terminate
-        continuation.yield(.error(message: error.localizedDescription))
-        break
+      }
+      wsReceiveTask = receive
+      continuation.onTermination = { _ in
+        ping.cancel()
+        receive.cancel()
+        socket.cancel(with: .goingAway, reason: nil)
       }
     }
-
-    self.webSocketTask?.cancel(with: .goingAway, reason: nil)
-    self.webSocketTask = nil
   }
 
-  func disconnectWebSocket() {
-    webSocketTask?.cancel(with: .goingAway, reason: nil)
-    webSocketTask = nil
+  @MainActor func disconnectWebSocket() {
     wsReceiveTask?.cancel()
     wsReceiveTask = nil
+    webSocketTask?.cancel(with: .goingAway, reason: nil)
+    webSocketTask = nil
   }
 
   // ─── Internal helpers ───────────────────────────────────────────────────────

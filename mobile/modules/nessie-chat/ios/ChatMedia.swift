@@ -40,7 +40,6 @@ struct ChatFile: View {
           busy = true
           defer { busy = false }
           do {
-            let bytes = try await api.bytes("/api/attachments/" + file.id)
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
               UUID().uuidString, isDirectory: true)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -48,9 +47,9 @@ struct ChatFile: View {
             let name = (file["filename"].text as NSString).lastPathComponent
             let url = folder.appendingPathComponent(
               name.isEmpty || name == "." || name == ".." ? file.id : name)
-            try bytes.write(to: url, options: [.atomic, .completeFileProtection])
+            try await api.download("/api/attachments/" + file.id, to: url)
             preview = AttachmentFile(url: url)
-          } catch { self.error = error.localizedDescription }
+          } catch { clean(); self.error = error.localizedDescription }
         }
       } label: {
         if let thumb {
@@ -69,7 +68,7 @@ struct ChatFile: View {
     .task(id: file.id) {
       guard file["mime"].text.hasPrefix("image/") || file["hasThumbnail"].yes else { return }
       if let data = try? await api.bytes("/api/attachments/" + file.id + "/thumbnail") {
-        thumb = UIImage(data: data)
+        thumb = ChatAvatarImages.downsample(data, maxPixelSize: 600)
       }
     }
     .sheet(item: $preview, onDismiss: clean) { file in

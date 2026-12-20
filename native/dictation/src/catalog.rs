@@ -1,7 +1,16 @@
 use crate::{model, Dictation, Status};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::{collections::BTreeMap, path::PathBuf};
+use std::{collections::BTreeMap, path::PathBuf, sync::OnceLock};
+
+pub(crate) fn total_memory_bytes() -> u64 {
+    static TOTAL_MEMORY: OnceLock<u64> = OnceLock::new();
+    *TOTAL_MEMORY.get_or_init(|| {
+        let mut system = sysinfo::System::new();
+        system.refresh_memory();
+        system.total_memory()
+    })
+}
 
 pub const DEFAULT: &str = "parakeet-unified-en-0.6b-4b50b6dd862b";
 #[derive(Clone, Deserialize, Serialize)]
@@ -85,13 +94,12 @@ impl Dictation {
             .iter()
             .filter_map(Value::as_str)
             .collect();
-        let mut memory = sysinfo::System::new();
-        memory.refresh_memory();
+        let total_memory = total_memory_bytes();
         let items = self.catalog_entries();
         let recommended = items
             .iter()
             .filter(|e| {
-                fits_memory(memory.total_memory(), e.minimum_memory_bytes)
+                fits_memory(total_memory, e.minimum_memory_bytes)
                     && !chosen.is_empty()
                     && chosen.iter().all(|code| {
                         e.grades
@@ -105,7 +113,7 @@ impl Dictation {
         Ok(Value::Array(items.iter().map(|e| {
             let progress = inner.downloads.get(&e.id);
             let installed = self.model_directory(e).join("installed").exists();
-            let phase = if !fits_memory(memory.total_memory(), e.minimum_memory_bytes) { "unsupported" }
+            let phase = if !fits_memory(total_memory, e.minimum_memory_bytes) { "unsupported" }
                 else { progress.map(|s| s.phase.as_str()).unwrap_or(if installed { "ready" } else { "missing" }) };
             json!({"id":e.id,"languages":e.languages,"grades":e.grades,
                 "speed":e.seconds_per30s.map(|n| if n<=2.0 {"fast"} else if n<=5.0 {"medium"} else {"slow"}),
@@ -136,9 +144,7 @@ impl Dictation {
     pub fn model_download(&self, id: &str, activate: bool) -> Result<Status, String> {
         let item = self.catalog_entry(id)?;
         let directory = self.model_directory(&item);
-        let mut memory = sysinfo::System::new();
-        memory.refresh_memory();
-        if !fits_memory(memory.total_memory(), item.minimum_memory_bytes) {
+        if !fits_memory(total_memory_bytes(), item.minimum_memory_bytes) {
             return Err("unsupported".into());
         }
         self.discard_stale_partials();
@@ -242,9 +248,7 @@ impl Dictation {
             return Err("note_active".into());
         }
         let item = self.catalog_entry(id)?;
-        let mut memory = sysinfo::System::new();
-        memory.refresh_memory();
-        if !fits_memory(memory.total_memory(), item.minimum_memory_bytes) {
+        if !fits_memory(total_memory_bytes(), item.minimum_memory_bytes) {
             return Err("unsupported".into());
         }
         let directory = self.model_directory(&item);
@@ -256,22 +260,14 @@ impl Dictation {
         if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
             return Err("note_active".into());
         }
-        // Release the old weights before loading another large model.
-        engine.take();
+        engine.clear();
         self.with_core(|c| c.unready())?;
         self.inner.lock().map_err(|_| "runtime")?.status.enabled = false;
-        let loaded = match crate::engine::load(&directory) {
-            Ok(engine) => engine,
-            Err(error) => {
-                self.fail(&error);
-                return Err(error);
-            }
-        };
         self.library("modelPin", &json!({"id":item.id,"descriptor":item}))?;
         self.library("modelSelect", &json!({"id":id}))?;
         self.with_core(|c| c.ready())?;
         let enabled = self.settings()?["enabled"].as_bool().unwrap_or(false);
-        *engine = Some(loaded);
+        engine.select(directory, file);
         let mut inner = self.inner.lock().map_err(|_| "runtime")?;
         inner.status.phase = "ready".into();
         inner.status.total_bytes = item.total_bytes;
@@ -299,7 +295,7 @@ impl Dictation {
             return Err("busy".into());
         }
         if selected {
-            engine.take();
+            engine.clear();
             self.with_core(|c| c.unready())?;
             inner.status.enabled = false;
             inner.status.phase = "missing".into();

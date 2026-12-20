@@ -7,7 +7,8 @@ import { totalMemory, supportedCpuArchitectures } from 'expo-device'
 import { Directory, File, Paths } from 'expo-file-system'
 import { downloadModelFiles, resumedBytes } from './dictation-download'
 import { fileStore, verifiedFile } from './dictation-download-store'
-import { createDictationEngine, type DictationEngine } from './dictation-engine'
+import { DictationEngineLifetime } from './dictation-engine-lifetime'
+import { createDictationEngine } from './dictation-engine'
 import { toByteArray } from 'base64-js'
 import { bundledMobileModel, DICTATION_CATALOGUE_URL, fitsMemory, mobileModel, selectMobileModel } from './dictation-catalogue'
 import { DICTATION_SEGMENT_MAX_SECONDS, type DictationRequest, type DictationStatus } from '../../../native/dictation/contract'
@@ -26,13 +27,18 @@ let status: DictationStatus = {
   totalBytes: model.files.reduce((sum, file) => sum + file.bytes, 0),
   enabled: false, error: null, serviceUrl: null,
 }
-let engine: DictationEngine | null = null
 let initialization: Promise<void> | null = null
+let keyboardSessionActive = false
+const engine = new DictationEngineLifetime(
+  () => createDictationEngine(directory.uri.replace(/^file:\/\//u, '')),
+  Platform.OS === 'ios' ? 90_000 : null,
+)
+const transcribe = (audio: string) => engine.use((decoder) => decoder.transcribe(audio))
+export const releaseDictationEngine = () => engine.release()
 const recognition = new DictationRecognition(
   () => { status = { ...status, phase: 'error', error: 'recognition_timeout' } },
   async () => {
-    const previous = engine; engine = null
-    try { await previous?.destroy(); await load() } catch { fail() }
+    try { await engine.release(); await prepareReady() } catch { fail() }
   },
 )
 /** One continuous app dictation: segments recognized as they close, one core session at Stop. */
@@ -48,9 +54,10 @@ const engineAudio = (audio: string) => {
 const DICTATION_TRANSCRIPT_BYTES = 262_144
 let segments = 0
 
-const load = async () => {
+const prepareReady = async () => {
   manifest.write(JSON.stringify({ ...model, runtime: 'sherpa-onnx', format: 'onnx' }))
-  engine = await createDictationEngine(directory.uri.replace(/^file:\/\//u, ''))
+  // Android verifies through the shared keyboard engine. iOS verifies files without loading ONNX.
+  if (Platform.OS === 'android') await engine.use(async () => undefined)
   installed.write('1')
   if (requested.exists) requested.delete()
   await dictationCore('ready', 'true')
@@ -80,7 +87,7 @@ const initialize = async () => {
         if (!await verifiedFile(new File(directory, entry.name), entry)) throw new Error('integrity')
       }
     }
-    await load()
+    await prepareReady()
   } catch { fail() }
 }
 const download = async () => {
@@ -102,7 +109,7 @@ const download = async () => {
     })
     status = { ...status, phase: 'checking' }
     retries = 0
-    await load()
+    await prepareReady()
   } catch (error) {
     fail()
     if (error instanceof Error && error.message === 'unsupported' && requested.exists) requested.delete()
@@ -122,6 +129,7 @@ function startDownload() {
 }
 // Returning to the app continues a download the person started that stopped meanwhile.
 AppState.addEventListener('change', (state) => {
+  if (Platform.OS === 'ios' && state === 'background' && !keyboardSessionActive) void engine.release()
   if (state !== 'active' || !eligible || status.phase !== 'error' || installed.exists || !requested.exists) return
   retries = 0
   startDownload()
@@ -129,23 +137,38 @@ AppState.addEventListener('change', (state) => {
 
 // Module lifetime: closing the host UI must not disconnect a native keyboard recording.
 if (Platform.OS === 'ios') listenForKeyboardRecognition(dictationMicrophone, recognition, async (audioBase64) => {
-  if (!status.enabled || !engine) throw new Error('not_ready')
+  if (!status.enabled || status.phase !== 'ready') throw new Error('not_ready')
   const bytes = toByteArray(audioBase64)
   if (!bytes.length || bytes.length % 2 || bytes.length > 55 * 16000 * 2) throw new Error('audio')
-  return engine.transcribe(audioBase64)
+  return transcribe(audioBase64)
 }, (id, text, failed) => dictationMicrophone.keyboardTranscribed(id, text, failed))
+const setKeyboardActive = (active: boolean) => {
+  keyboardSessionActive = active
+  engine.pinKeyboard(active)
+  if (!active && AppState.currentState === 'background') void engine.release()
+}
+if (Platform.OS === 'ios') dictationMicrophone.addListener('keyboardSessionEnded', () => setKeyboardActive(false))
 let keyboardActivation = 0
 export const stopKeyboardSession = async () => {
   keyboardActivation += 1
   await dictationMicrophone.keyboardSessionStop()
+  setKeyboardActive(false)
 }
 export const startKeyboardSession = async () => {
   const activation = ++keyboardActivation
   initialization ??= initialize()
   await initialization
   if (activation !== keyboardActivation) return
-  if (!status.enabled || !engine || recognition.busy) throw new Error('not_ready')
-  await dictationMicrophone.keyboardSessionStart()
+  if (!status.enabled || status.phase !== 'ready' || recognition.busy) throw new Error('not_ready')
+  setKeyboardActive(true)
+  try {
+    await engine.use(async () => undefined)
+    if (activation !== keyboardActivation) return
+    await dictationMicrophone.keyboardSessionStart()
+  } catch (error) {
+    if (activation === keyboardActivation) setKeyboardActive(false)
+    throw error
+  }
 }
 
 /** Module lifetime, outside the WebView and every popup/component. */
@@ -168,8 +191,9 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     if (status.phase !== 'ready' || typeof request.enabled !== 'boolean') throw new Error('not_ready')
     await dictationCore('enable', String(request.enabled))
     status = { ...status, enabled: request.enabled }
+    if (!request.enabled && Platform.OS === 'ios') await engine.release()
   } else if (request.action === 'beginTranscription') {
-    if (recognition.busy || !status.enabled || !engine) throw new Error('not_ready')
+    if (recognition.busy || !status.enabled || status.phase !== 'ready') throw new Error('not_ready')
     if (!Number.isInteger(request.sampleCount)) throw new Error('audio')
     return dictationCore('begin', String(request.sampleCount))
   } else if (request.action === 'cancelTranscription') {
@@ -178,13 +202,12 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     return dictationCore('cancel', '', request.session)
   } else if (request.action === 'transcribeSegment') {
     // One closed segment of a continuous dictation: the engine only, no core session or history.
-    if (!status.enabled || !engine || recognition.busy) throw new Error('not_ready')
+    if (!status.enabled || status.phase !== 'ready' || recognition.busy) throw new Error('not_ready')
     const audio = request.audioBase64 ?? ''
     if (!engineAudio(audio)) throw new Error('audio')
-    const recognizer = engine
-    return { text: await recognition.run(`segment:${++segments}`, () => recognizer.transcribe(audio)) }
+    return { text: await recognition.run(`segment:${++segments}`, () => transcribe(audio)) }
   } else if (request.action === 'transcribe') {
-    if (!status.enabled || !engine || recognition.busy) throw new Error('not_ready')
+    if (!status.enabled || status.phase !== 'ready' || recognition.busy) throw new Error('not_ready')
     const audio = request.audioBase64 ?? ''
     const prefix = request.prefix
     if (prefix !== undefined && (typeof prefix !== 'string' || prefix.length > DICTATION_TRANSCRIPT_BYTES)) {
@@ -192,10 +215,9 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     }
     // With the earlier segments' text, the tail may be empty: everything was already recognized.
     if (!(prefix && audio === '') && !engineAudio(audio)) throw new Error('audio')
-    const recognizer = engine
     const session = request.session
     if (!session) throw new Error('session')
-    const text = audio ? await recognition.run(`core:${session}`, () => recognizer.transcribe(audio)) : ''
+    const text = audio ? await recognition.run(`core:${session}`, () => transcribe(audio)) : ''
     return dictationCore('complete', prefix === undefined ? text : joinTranscripts([prefix, text]), session)
   } else if (['settings', 'history', 'clearHistory', 'retainHistory'].includes(request.action)) {
     return dictationCore(request.action, String(request.enabled ?? ''))

@@ -113,10 +113,27 @@ final class ChatAvatarStore {
   private let cache: NSCache<NSString, UIImage> = {
     let cache = NSCache<NSString, UIImage>()
     cache.countLimit = 150
+    cache.totalCostLimit = 8 * 1024 * 1024
     return cache
   }()
   private var missing: [String: Date] = [:]
   private var inflight: [String: Task<UIImage?, Never>] = [:]
+  private var cacheGeneration = 0
+  private var memoryObserver: NSObjectProtocol?
+
+  private init() {
+    memoryObserver = NotificationCenter.default.addObserver(
+      forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      Task { @MainActor [weak self] in self?.clear() }
+    }
+  }
+
+  func clear() {
+    cacheGeneration += 1
+    cache.removeAllObjects()
+    missing.removeAll()
+  }
 
   /// The first path that answers with a picture. A 404 from the profile relay means "none held",
   /// so the next source is tried; the answer is remembered for a few minutes.
@@ -129,7 +146,8 @@ final class ChatAvatarStore {
   }
 
   private func load(_ api: ChatAPI, _ path: String) async -> UIImage? {
-    let key = api.generation + path
+    let generation = cacheGeneration
+    let key = api.generation + ":" + path
     if let hit = cache.object(forKey: key as NSString) { return hit }
     if let when = missing[key], Date().timeIntervalSince(when) < 300 { return nil }
     let task: Task<UIImage?, Never>
@@ -138,23 +156,26 @@ final class ChatAvatarStore {
     } else {
       task = Task { () -> UIImage? in
         guard let data = try? await api.bytes(path), !data.isEmpty, data.count <= 5 * 1024 * 1024 else { return nil }
-        return await ChatAvatarImages.image(Self.uri(data))
+        let svg = data.prefix(2048).range(of: Data("<svg".utf8)) != nil
+        let type = svg ? "image/svg+xml" : "image/png"
+        return await ChatAvatarImages.decode(data, type)
       }
       inflight[key] = task
     }
     let image = await task.value
     inflight.removeValue(forKey: key)
+    guard api.isActive else { return nil }
+    guard generation == cacheGeneration else { return image }
     if let image {
-      cache.setObject(image, forKey: key as NSString)
-    } else if api.isActive {
+      cache.setObject(image, forKey: key as NSString, cost: ChatAvatarImages.pixelCost(image))
+    } else {
+      if missing.count >= 256 {
+        let now = Date()
+        missing = missing.filter { now.timeIntervalSince($0.value) < 300 }
+        if missing.count >= 256 { missing.removeAll(keepingCapacity: true) }
+      }
       missing[key] = Date()
     }
     return image
-  }
-
-  private static func uri(_ data: Data) -> String {
-    let head = String(decoding: data.prefix(2048), as: UTF8.self)
-    let type = head.contains("<svg") ? "image/svg+xml" : "image/png"
-    return "data:" + type + ";base64," + data.base64EncodedString()
   }
 }

@@ -8,6 +8,7 @@ import { NATIVE_CONSENT_REFRESH_EVENT, takeNativeConsentRefresh } from '../lib/n
 import { accountKeys } from '../facades/accounts/keys'
 import { commsKeys } from '../facades/connections/keys'
 import { useAuthSession } from './AuthSessionProvider'
+import { useMemoryWarning } from './native-memory-warning'
 import { createTeamQueryState } from './team-query-state'
 import { readCacheScope } from './read-cache-policy'
 
@@ -16,6 +17,7 @@ export const TeamQueryProvider = ({ children, realtime = true }: PropsWithChildr
   const { me } = useAuthSession()
   const sessionClient = useQueryClient()
   const state = useMemo(createTeamQueryState, [])
+  useMemoryWarning(state.client)
   // The scope comes from the session's `me` — the admitted /me, or on a return
   // visit the bearer-bound session snapshot until /me answers — never from the
   // read-cache file itself. A changed or refused /me retires this generation.

@@ -37,10 +37,30 @@ const UNKNOWN_ETAG = '"nessie-native-avatar-unknown"'
 // Match the authenticated avatar relay's 5 MiB response ceiling, including
 // base64 expansion. A personal photo is not a small uploaded theme mark.
 const MAX_ACCOUNT_PICTURE_BASE64 = 4 * Math.ceil(5 * 1024 * 1024 / 3)
+const MAX_CACHED_AVATARS = 16
+const MAX_CACHED_CHARACTERS = 4 * 1024 * 1024
 
 const loaded = new Map<string, CachedAvatar>()
+const inflight = new Map<string, Promise<AvatarImageSource>>()
 const listeners = new Set<() => void>()
 let refreshGeneration = 0
+let cacheGeneration = 0
+
+const cost = ({ source }: CachedAvatar) =>
+  source.kind === 'raster' ? source.uri.length : source.kind === 'svg' ? source.xml.length : 0
+
+const rememberAvatar = (url: string, entry: CachedAvatar): void => {
+  if (loaded.has(url)) loaded.delete(url)
+  if (cost(entry) > MAX_CACHED_CHARACTERS) return
+  loaded.set(url, entry)
+  let characters = Array.from(loaded.values()).reduce((total, avatar) => total + cost(avatar), 0)
+  while (loaded.size > MAX_CACHED_AVATARS || characters > MAX_CACHED_CHARACTERS) {
+    const oldest = loaded.keys().next().value
+    if (oldest === undefined) break
+    characters -= cost(loaded.get(oldest)!)
+    loaded.delete(oldest)
+  }
+}
 
 /** Ask every mounted native avatar to revalidate its picture. */
 export const requestNativeAvatarRefresh = (): void => {
@@ -99,31 +119,48 @@ export const loadNativeAvatar = async (
     return { kind: 'raster', uri: logo.data, fit: 'contain' }
   }
   const fetchImpl = options.fetchImpl ?? (fetch as unknown as AvatarFetch)
+  const generation = cacheGeneration
   const previous = loaded.get(url)
-  const response = await fetchImpl(url, {
-    headers: { 'If-None-Match': previous?.etag ?? UNKNOWN_ETAG },
-    ...(options.signal ? { signal: options.signal } : {}),
-  })
-  if (response.status === 304 && previous) return previous.source
-  if (!response.ok) throw new Error(`Avatar request failed: ${response.status}`)
-
-  const type = contentType(response.headers)
-  let source: AvatarImageSource
-  if (type === 'image/svg+xml') {
-    const xml = await response.text()
-    if (!xml.trim()) throw new Error('Avatar SVG is empty')
-    source = { kind: 'svg', xml }
-  } else {
-    const bytes = await response.arrayBuffer()
-    if (bytes.byteLength === 0) throw new Error('Avatar image is empty')
-    const mime = type.startsWith('image/') ? type : 'image/png'
-    source = { kind: 'raster', uri: `data:${mime};base64,${base64FromBytes(bytes)}`, fit: 'cover' }
+  const canDeduplicate = !options.fetchImpl && !options.signal
+  if (canDeduplicate) {
+    const existing = inflight.get(url)
+    if (existing) return existing
   }
-  loaded.set(url, { etag: response.headers.get('etag'), source })
-  return source
+  const run = async (): Promise<AvatarImageSource> => {
+    const response = await fetchImpl(url, {
+      headers: { 'If-None-Match': previous?.etag ?? UNKNOWN_ETAG },
+      ...(options.signal ? { signal: options.signal } : {}),
+    })
+    if (response.status === 304 && previous) {
+      if (generation === cacheGeneration && loaded.get(url) === previous) rememberAvatar(url, previous)
+      return previous.source
+    }
+    if (!response.ok) throw new Error(`Avatar request failed: ${response.status}`)
+
+    const type = contentType(response.headers)
+    let source: AvatarImageSource
+    if (type === 'image/svg+xml') {
+      const xml = await response.text()
+      if (!xml.trim()) throw new Error('Avatar SVG is empty')
+      source = { kind: 'svg', xml }
+    } else {
+      const bytes = await response.arrayBuffer()
+      if (bytes.byteLength === 0) throw new Error('Avatar image is empty')
+      const mime = type.startsWith('image/') ? type : 'image/png'
+      source = { kind: 'raster', uri: `data:${mime};base64,${base64FromBytes(bytes)}`, fit: 'cover' }
+    }
+    if (generation === cacheGeneration) rememberAvatar(url, { etag: response.headers.get('etag'), source })
+    return source
+  }
+  if (!canDeduplicate) return run()
+  const promise = run().finally(() => { if (inflight.get(url) === promise) inflight.delete(url) })
+  inflight.set(url, promise)
+  return promise
 }
 
-/** Test seam: forget every loaded picture. */
+/** Forget every cached picture and invalidate pending cache writes. */
 export const resetNativeAvatarCache = (): void => {
+  cacheGeneration++
   loaded.clear()
+  inflight.clear()
 }
