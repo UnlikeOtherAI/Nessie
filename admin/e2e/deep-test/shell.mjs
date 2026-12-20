@@ -380,7 +380,7 @@ const walk = async (browser, seed, name) => {
     await seen('deep-test-home').waitFor()
     await picture('04-home-empty')
 
-    // 4. Create a live security project with private Git token + colleague invite -> opens project & persists on reload.
+    // 4. Create a live security project with private Git token + colleague invite.
     await page.getByRole('button', { name: 'New project' }).filter({ visible: true }).first().click()
     const dialog = page.getByRole('dialog')
     await dialog.getByLabel('Another Git server').check()
@@ -399,7 +399,7 @@ const walk = async (browser, seed, name) => {
     await seen('deep-test-review-progress').waitFor()
     await picture('06-new-project')
 
-    // 5. Projects menu lists security projects with warning triangle alongside regular projects, and findings open & create tickets.
+    // 5. Projects menu lists security projects under the warning triangle; findings open and create tickets.
     bridge.seedFinishedPayments()
     await gotoPath(page, '/projects')
     await seen(`security-project-${EXISTING_PROJECT_ID}`).waitFor({ timeout: 120_000 })

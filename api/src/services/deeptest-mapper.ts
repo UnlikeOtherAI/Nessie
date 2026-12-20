@@ -116,7 +116,14 @@ export const mapTaskStatusToTicketProgress = (status: string | null | undefined)
 
 export const mapInvestigationToReview = (
   inv: DeepTestInvestigation,
-  fallback: { id: string; branch: string; commit: string | null; startedAt: string; finishedAt: string | null; state: string },
+  fallback: {
+    id: string
+    branch: string
+    commit: string | null
+    startedAt: string
+    finishedAt: string | null
+    state: string
+  },
   findingCount: number,
 ): Review => {
   const state = mapReviewState(inv.status || fallback.state)
