@@ -17,6 +17,13 @@ client, including its English copy and its role-based controls. It has no direct
 network transport, persistent login or access to the discovery credential.
 Use a secure origin or localhost for Web Crypto.
 
+Machines reads the controller's optional `adaptive` values from the same fleet
+response as the capacity bars. Live avg is rolling host CPU use. The adaptive
+cap scales scheduling capacity for new work. Display whole percentages by
+rounding down basis points, as Builderella does. Below 100%, the Load card
+also shows clean attempts towards the next recovery step and the last reported
+cause when present. Omit adaptive readings for controllers without this field.
+
 Apply the builderella_dashboard migration and deploy the API before updating
 Computers. The envelope carries a fresh browser P-256 public key, request ID,
 expiry and AES-GCM ciphertext. The request and response authenticate separate
@@ -173,6 +180,10 @@ dialog in Dev. Only the signed-in person can submit it.
 
 ## Check the flow
 
+- Open Dev → Builderella in the Dev fixture and sign in with `demo`. The
+  `test:e2e:dev-builds` journey checks a reduced cap, an uncapped machine,
+  Compatibility, and switching to a second fleet without adaptive data at
+  1280 and 390 pixels. Both fleets use the same sample machine IDs.
 - Use the Dev fixture at `/e2e/dev/index.html?page=builds`. Try
   `&builds=none`, `&builds=readonly`, and `&builds=changed`. The focused
   `pnpm --filter @nessie/admin test:e2e:dev-builds` journey exercises phone and desktop

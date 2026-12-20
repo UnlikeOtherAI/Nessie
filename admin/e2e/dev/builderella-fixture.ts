@@ -18,6 +18,41 @@ async function make(label: string, i: number) {
 }
 let controllers: Promise<Awaited<ReturnType<typeof make>>[]> | undefined
 
+// The second controller predates adaptive scheduling. Keep the two responses
+// independent so changing tabs also exercises the dashboard's query lifetime.
+function fleet(fleetId: string, adaptive: boolean) {
+  const machines = sample.fleet.machines.map((machine, index) => {
+    if (!adaptive) return machine
+    if (index === 0) return { ...machine, adaptive: {
+      cpu_scale_bps: 8075, avg_cpu_used_milli: 24_640, avg_cpu_percent: 77,
+      clean_runs: 1, distress_events: 2, last_distress_at: sample.fleet.server_time - 360_000,
+      last_distress_reason: 'memory pressure while running work',
+    } }
+    if (index === 1) return { ...machine, adaptive: {
+      cpu_scale_bps: 10_000, avg_cpu_used_milli: 2880, avg_cpu_percent: 12,
+      clean_runs: 0, distress_events: 0,
+    } }
+    return machine
+  })
+  return { ...sample.fleet, fleet_id: fleetId, machines }
+}
+
+const compatibility = {
+  machines: sample.fleet.machines.map(({ id, name, connected, managed_ceiling, inventory }) => ({
+    id, name, connected, managed_ceiling, platform: inventory.os.platform, os_version: inventory.os.os_version,
+  })),
+  jobs: sample.jobs.slice(0, 1).map(job => ({
+    job_id: job.id, project: job.project_name, recipe: job.recipe, phase: job.phase,
+    placement: { type: 'machine', machine: 'builder-1' }, peak: job.envelope.peak,
+    cells: sample.fleet.machines.map(machine => ({
+      machine_id: machine.id, eligible_now: machine.name === 'builder-1',
+      blocker: machine.name === 'builder-1' ? undefined : {
+        machine: machine.name, code: 'placement_constraint', message: 'Pinned to builder-1', permanent: true,
+      },
+    })),
+  })),
+}
+
 export async function builderellaFixture(params: URLSearchParams, init?: RequestInit) {
   if (params.get('fleets') === 'none') return Response.json({ data: [] })
   const sources = await (controllers ??= Promise.all([make('London', 1), make('Prague', 2)]))
@@ -39,9 +74,10 @@ export async function builderellaFixture(params: URLSearchParams, init?: Request
   const resource = path.split('?')[0].slice(1)
   const status = token === 'demo' ? 200 : 401
   const data = resource === 'whoami' ? { ...sample.whoami, fleet_id: fleetId, name: source.host.label }
-    : resource === 'fleet' ? { ...sample.fleet, fleet_id: fleetId }
-      : resource.startsWith('jobs/') ? sample.jobs.find(job => job.id === resource.slice(5))
-        : sample[resource as keyof typeof sample]
+    : resource === 'fleet' ? fleet(fleetId, source === sources[0])
+      : resource === 'fleet/compatibility' ? compatibility
+        : resource.startsWith('jobs/') ? sample.jobs.find(job => job.id === resource.slice(5))
+          : sample[resource as keyof typeof sample]
   if (resource === 'events') await new Promise(resolve => setTimeout(resolve, 1800))
   const text = status !== 200 || resource === 'events' ? '' : JSON.stringify(data ?? [])
   const input = new Blob([JSON.stringify({ status, text })]).stream().pipeThrough(new CompressionStream('gzip'))

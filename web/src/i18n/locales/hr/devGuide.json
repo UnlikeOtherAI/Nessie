@@ -97,6 +97,7 @@
   },
   "builds": {
     "dashboard": "Na privatnom računalu Nessie Computer s kontrolerom prijavite se naredbom bella login i dopustite Builderellu u lokalnim aplikacijama. U odjeljku Dev › Builderella odaberite grupu i prijavite se svojim tokenom za Builderellu. Promjenom grupe odjavljujete se.",
+    "adaptive": "U aplikaciji Builderella otvorite Machines i usporedite prosječno korištenje procesora i privremena ograničenja za nove zadatke. Odaberite računalo da biste vidjeli zašto je ograničenje smanjeno i kako napreduje oporavak.",
     "title": "Dev › Machines › Builds",
     "text": "Uz pristup timskom servisu Builderella usporedite rezervirani procesor i memoriju sa stvarnom potrošnjom. Otvorite izgradnju i provjerite korake i čekanje. Dugo trajanje ne znači zastoj. Zamolite pomoćnika da provjeri. Za prekid trebate ovlast i zasebnu potvrdu. Resursi se oslobađaju nakon čišćenja. Zajednički posao može se nastaviti bez vas. Ako nema očitanja, zamolite administratora da provjeri vezu tima i vaš pristup projektu i računalu. U razgovoru o projektu pitajte tehničkog direktora o izgradnjama projekta. Samo vi vidite privatne podatke u odgovoru. Privatni okidači koriste ovlasti vlasnika. Timski okidači koriste ovlasti agenta i izostavljaju privatna računala. Rad na zadatku ne daje pristup međuverzijama.",
     "revision": "Otvorite zadatak u Dev › Work da vidite povezane buildove. Pojedinosti prikazuju reviziju izvornog koda i rezultat neovisne provjere ako je dostupan. Nakon slanja nove revizije raniji rezultat ostaje povezan s testiranom revizijom."

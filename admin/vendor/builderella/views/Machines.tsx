@@ -75,7 +75,7 @@ function MachinesBody({ fleet }: { fleet: FleetOverview }) {
         actions={<LoadLegend />}
         flush
       >
-        <div className="table-wrap">
+        <div className="table-wrap machines-wrap">
           <table className="table table-stack">
             <thead>
               <tr>
@@ -110,7 +110,17 @@ function MachinesBody({ fleet }: { fleet: FleetOverview }) {
                       <StatusBadge status={status} />
                     </td>
                     <td data-label="CPU" className="cell-bar">
-                      <LoadBar label="CPU" capacity={capacity.cpu} format={formatCpu} />
+                      <span className="cell-main">
+                        <LoadBar label="CPU" capacity={capacity.cpu} format={formatCpu} />
+                        {machine.adaptive ? (
+                          <span className="cell-sub">
+                            Live avg {machine.adaptive.avg_cpu_percent}%
+                            {machine.adaptive.cpu_scale_bps < 10_000
+                              ? <span className="adaptive-cap">Adaptive cap {Math.floor(machine.adaptive.cpu_scale_bps / 100)}%</span>
+                              : ''}
+                          </span>
+                        ) : null}
+                      </span>
                     </td>
                     <td data-label="Memory" className="cell-bar">
                       <LoadBar label="Memory" capacity={capacity.memory} format={formatBytes} />
