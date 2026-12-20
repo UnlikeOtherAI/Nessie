@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import type { MeResponse } from '@nessie/schemas'
 import { isRenewableAdmissionRefusal, type AuthSessionApi, type AuthSessionState, type BootstrapModeResponse,
   type SessionMutationCoordinator, type SessionPayload } from '@nessie/client-core'
-import { clearStoredToken, loadStoredAccountSlot, loadStoredToken, loadStoredTokenMode,
+import { clearStoredToken, loadStoredToken, loadStoredTokenMode, readStoredAccountSlot,
   storeAccountSlot, type StoredTokenMode } from '../lib/storage'
 import { retireTeamContent } from '../lib/team-content-context'
 import { setActiveWebPushUser } from '../lib/web-push'
@@ -12,9 +12,14 @@ import type { AmbientRefreshGateHost } from './ambient-refresh-gate-host'
 import { signedOutReasonForRefusal, type SignedOutReason } from './session-startup'
 
 type StoredSession = { accountSlot: string | null; mode: StoredTokenMode; token: string | null }
-const storedSession = (): StoredSession => ({
-  accountSlot: loadStoredAccountSlot(), mode: loadStoredTokenMode(), token: loadStoredToken(),
-})
+const storedSession = (fallbackAccountSlot: string | null): StoredSession => {
+  const slot = readStoredAccountSlot()
+  return {
+    accountSlot: slot.matched ? slot.slot : fallbackAccountSlot,
+    mode: loadStoredTokenMode(),
+    token: loadStoredToken(),
+  }
+}
 
 /** A storage event is an invalidation signal. Only /auth/me or refresh proves its replacement. */
 export const useCrossTabSessionRecovery = (input: {
@@ -46,7 +51,8 @@ export const useCrossTabSessionRecovery = (input: {
     const onStorage = (event: StorageEvent): void => {
       if (event.key !== 'nessie.admin.token' || event.storageArea !== window.localStorage) return
       if (isExplicitRestorationPending?.()) return
-      const stored = storedSession()
+      const previousAccountSlot = accountSlotRef.current
+      const stored = storedSession(previousAccountSlot)
       if (stored.token === tokenRef.current) return
       const ownGeneration = ++generation
       if (retry) clearTimeout(retry)
@@ -66,17 +72,24 @@ export const useCrossTabSessionRecovery = (input: {
       const cleared = clearTenantQueries()
       const current = (): boolean => generation === ownGeneration && loadStoredToken() === stored.token
       const complete = (): void => setCoordinatorGeneration((value) => value + 1)
+      const resolveAccountSlot = (): string | null => {
+        const latest = readStoredAccountSlot()
+        return latest.matched ? latest.slot : (stored.accountSlot ?? previousAccountSlot)
+      }
       const unauthenticated = (): void => {
-        if (stored.token) clearStoredToken()
-        storeAccountSlot(null, stored.accountSlot)
+        const slot = resolveAccountSlot()
+        accountSlotRef.current = slot
+        if (stored.token) clearStoredToken(slot)
+        else storeAccountSlot(null, slot)
         setSessionState('unauthenticated')
         complete()
       }
       const verified = (payload: SessionPayload): void => {
-        accountSlotRef.current = payload.accountSlot ?? stored.accountSlot
+        const slot = payload.accountSlot ?? resolveAccountSlot()
+        accountSlotRef.current = slot
         const imported = stored.mode === 'imported' && payload.token === stored.token
         if (imported) importedApplyTracker.add(payload.token)
-        try { applySession(payload) } finally {
+        try { applySession({ ...payload, accountSlot: slot }) } finally {
           if (imported) importedApplyTracker.delete(payload.token)
         }
         // The tab that signed in reopened the persisted fence; this one's
@@ -96,11 +109,11 @@ export const useCrossTabSessionRecovery = (input: {
           const snapshot = await authApi.fetchSession(stored.token)
           if (!current()) return
           if (snapshot.kind === 'authenticated') {
-            verified({ me: snapshot.me, token: stored.token, accountSlot: stored.accountSlot })
+            verified({ me: snapshot.me, token: stored.token, accountSlot: resolveAccountSlot() })
             return
           }
           if (snapshot.kind === 'bootstrap') {
-            accountSlotRef.current = stored.accountSlot
+            accountSlotRef.current = resolveAccountSlot()
             tokenRef.current = stored.token
             importedSessionTokenRef.current = stored.mode === 'imported' ? stored.token : null
             setToken(stored.token)
@@ -117,7 +130,7 @@ export const useCrossTabSessionRecovery = (input: {
             // A replaced bearer can have expired before the other tab opened.
             // One slot-bound refresh asks the server for the current session;
             // never infer its team from storage or silently choose another slot.
-            const refreshed = await authApi.refresh({ accountSlot: stored.accountSlot })
+            const refreshed = await authApi.refresh({ accountSlot: resolveAccountSlot() })
             if (!current()) return
             if (refreshed) {
               verified(refreshed)
