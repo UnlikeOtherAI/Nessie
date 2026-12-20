@@ -308,10 +308,11 @@ export class LuCountryFinanceHandler extends BaseCountryFinanceHandler {
     // Minimum NWT is reduced directly by prior-year CIT (incl. solidarity surcharge) down to €0.
     const minimumReduction = this.round(Math.min(priorCitCredit, rawMinimumNwt))
     const reducedMinimumNwt = Math.max(0, this.round(rawMinimumNwt - minimumReduction))
-    // §8a VStG: Ordinary NWT relief requires electing a 5-year special reserve (5x reduction),
-    // capped at prior-year CIT and never reducing NWT below the statutory minimum NWT tier.
+    // §8a VStG & ACD Circular I.Fort. n° 56 (12 May 2026, pp. 16-17, Example 12):
+    // Ordinary NWT relief requires electing a 5-year special reserve (5x reduction),
+    // capped at prior-year CIT and never reducing NWT below the reduced minimum NWT floor (which can be €0).
     const maxOrdinaryReserveCredit = request.nwtFiveYearReserveElected === true
-      ? Math.max(0, this.round(ordinaryNwt - rawMinimumNwt))
+      ? Math.max(0, this.round(ordinaryNwt - reducedMinimumNwt))
       : 0
     const ordinaryReserveCredit = this.round(Math.min(priorCitCredit, maxOrdinaryReserveCredit))
     const netOrdinaryNwt = Math.max(0, this.round(ordinaryNwt - ordinaryReserveCredit))
@@ -367,7 +368,7 @@ export class LuCountryFinanceHandler extends BaseCountryFinanceHandler {
         nwtLines.push({
           code: 'lu_nwt_reserve_credit',
           label: `LU §8a VStG NWT Reserve Credit (5-yr reserve €${requiredReserve.toFixed(2)}, `
-            + `min floor €${nwt.rawMinimumNwt.toFixed(2)})`,
+            + `reduced min floor €${nwt.reducedMinimumNwt.toFixed(2)})`,
           base: request.priorYearCitForNwtCredit ?? nwt.ordinaryReserveCredit,
           ratePercent: null,
           amount: -nwt.ordinaryReserveCredit,

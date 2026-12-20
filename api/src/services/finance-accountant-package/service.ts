@@ -40,7 +40,7 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
   const documentsIncluded = included.has('invoices') || included.has('credits')
   const native = documentsIncluded ? await prepareReceivableExport(db, actor) : null
   try {
-    const data = await db.$transaction(async tx => {
+    const { data, cashBookId } = await db.$transaction(async tx => {
       const book = await tx.financeCashBook.findUnique({ where: financeBookKeyWhere(scope),
         select: { id: true, currency: true, reportingTimezone: true } })
       const now = new Date()
@@ -52,11 +52,13 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
       if (included.has('journal') || included.has('trialBalance')) await collectJournal(tx, result, included)
       for (const access of native ?? []) await access.consume(tx)
       if (documentsIncluded) await collectNativeDocuments(tx, result, Boolean(native), included)
-      return result
+      return { data: result, cashBookId: book?.id ?? null }
     }, { isolationLevel: 'RepeatableRead', timeout: 30000 })
     const originals = accountantOriginalIndex(add)
     const documents = await collectDocumentFiles(db, actor, model, data, clients, originals.stage)
-    const linked = model.originals ? await collectPeriodFiles(db, actor, month, originals.stage) : undefined
+    const linked = model.originals
+      ? await collectPeriodFiles(db, actor, month, originals.stage, { bookId: cashBookId, entityRef: resolvedRef })
+      : undefined
     if (linked?.unavailable) data.gaps.push({ source: 'period', reason: 'period_evidence_unavailable' })
     const payroll = prepareOwn ? await stagePayrollPapers(db, actor, { month }, prepareOwn, add, resolvedRef) : null
     await renderAccountantPackage(model, data, async original => {

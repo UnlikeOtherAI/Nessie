@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 import { safeFetch } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import {
   RegisterSnapshotSchema,
   type RegisterSnapshot,
@@ -8,6 +9,7 @@ import {
 import {
   DEFAULT_REMINDER_DAYS,
   LIVE_REGISTER_CODES,
+  checkPolicy,
   computeDaysRemaining,
   computeNextReminderAt,
   createDefaultRegisterAdapterRegistry,
@@ -112,9 +114,29 @@ async function deliverComplianceReminderViaUserAlerts(
       teamId: obligation.teamId,
       user: { organizationMembers: { some: { organizationId: obligation.organizationId, deactivatedAt: null } } },
     },
-    select: { userId: true },
+    select: {
+      userId: true,
+      role: true,
+      user: { select: { organizationMembers: {
+        where: { organizationId: obligation.organizationId, deactivatedAt: null }, select: { role: true },
+      } } },
+    },
   })
-  const userIds = Array.from(new Set(members.map(m => m.userId)))
+  const seen = new Set<string>()
+  const userIds: string[] = []
+  for (const m of members) {
+    if (seen.has(m.userId)) continue
+    seen.add(m.userId)
+    const roleList = Array.from(new Set([
+      ...(m.role ? [m.role] : []), ...((m.user?.organizationMembers ?? []).map(om => om.role)),
+    ]))
+    const actorContext = AuthorizedActionContextSchema.parse({
+      actor: { actorType: 'user', actorId: m.userId, roles: roleList.length > 0 ? roleList : ['member'] },
+      tenant: { organizationId: obligation.organizationId, teamId: obligation.teamId },
+      actionContext: { requestId: `finance-compliance-reminder:${obligation.id}` },
+    })
+    if ((await checkPolicy(tx, actorContext, 'finance_cash', 'view')).allowed) userIds.push(m.userId)
+  }
   if (userIds.length === 0) return { deliveredCount: 0 }
   const scheduleKey = obligation.nextReminderAt?.toISOString() ?? now.toISOString().slice(0, 10)
   const eventKey = `finance-compliance-reminder:${obligation.id}:${obligation.dueDate}:${scheduleKey}`
