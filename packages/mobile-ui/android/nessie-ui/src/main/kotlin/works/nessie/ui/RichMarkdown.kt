@@ -14,6 +14,7 @@ internal data class MarkdownSpan(
     val end: Int,
     val contentStart: Int,
     val contentEnd: Int,
+    val media: Boolean = false,
 )
 
 internal data class MarkdownEdit(val source: String, val selection: TextRange)
@@ -81,7 +82,7 @@ internal class RichMarkdown(val source: String) {
             hidden.fill(true, start, lo)
             hidden.fill(true, hi, end)
             if (exclusive) verbatim.fill(true, start, end)
-            spans += MarkdownSpan(if (media) null else command, start, end, lo, hi)
+            spans += MarkdownSpan(if (media) null else command, start, end, lo, hi, media)
         }
     }
 
@@ -113,14 +114,16 @@ internal class RichMarkdown(val source: String) {
         val selected = source.substring(range.min, range.max)
         if (command == NessieRichTextCommand.Link) {
             if (href.isEmpty() && existing == null || href.isNotEmpty() && !isRichTextLink(href)) return null
-            val caption = existing?.let { source.substring(it.contentStart, it.contentEnd) } ?: selected.ifEmpty { href }
+            val caption = existing?.let { source.substring(it.contentStart, it.contentEnd) }
+                ?: selected.ifEmpty { href }
             val target = if (href.any { it == '(' || it == ')' }) "<$href>" else href
             val markup = if (href.isEmpty()) caption else "[$caption]($target)"
             return replace(existing?.start ?: range.min, existing?.end ?: range.max, markup)
         }
         if (existing != null && (command.marker != null || command == NessieRichTextCommand.CodeBlock)) {
             val inner = source.substring(existing.contentStart, existing.contentEnd)
-            return replace(existing.start, existing.end, inner, TextRange(existing.start, existing.start + inner.length))
+            val contentSelection = TextRange(existing.start, existing.start + inner.length)
+            return replace(existing.start, existing.end, inner, contentSelection)
         }
         command.marker?.let { marker ->
             if (selected.isEmpty()) return null
@@ -187,7 +190,8 @@ internal class RichMarkdown(val source: String) {
             it.command in listOf(NessieRichTextCommand.InlineCode, NessieRichTextCommand.CodeBlock) &&
                 lo >= it.contentStart && hi <= it.contentEnd
         }
-        if (heldCode != null && ('`' in input || '\n' in input && heldCode.command == NessieRichTextCommand.InlineCode)) {
+        val needsFence = '`' in input || '\n' in input && heldCode?.command == NessieRichTextCommand.InlineCode
+        if (heldCode != null && needsFence) {
             val original = source.substring(heldCode.contentStart, heldCode.contentEnd)
             val from = lo - heldCode.contentStart
             val result = original.replaceRange(from, hi - heldCode.contentStart, input)

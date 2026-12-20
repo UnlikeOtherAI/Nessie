@@ -52,7 +52,7 @@ public struct NessieRichTextEditor: View {
   @Binding var words: String
   let title: String
   let labels: NessieRichTextLabels
-  @StateObject private var controller = ReachFormatting()
+  @StateObject private var controller = RichTextFormatting()
   @State private var link = ""
   @State private var linking = false
   public var body: some View {
@@ -90,12 +90,12 @@ public struct NessieRichTextEditor: View {
           Button(labels.cancel) { linking = false }
         }
       }
-      ReachTextView(words: $words, editor: controller, title: title).frame(minHeight: 140, maxHeight: 320)
+      RichTextView(words: $words, editor: controller, title: title).frame(minHeight: 140, maxHeight: 320)
     }
   }
 }
 
-@MainActor private final class ReachFormatting: NSObject, ObservableObject, UITextViewDelegate {
+@MainActor private final class RichTextFormatting: NSObject, ObservableObject, UITextViewDelegate {
   weak var view: UITextView?
   var save: ((String) -> Void)?
   var model = NessieRichMarkdown("")
@@ -117,8 +117,9 @@ public struct NessieRichTextEditor: View {
     keyboardEdit = nil
     model = next
     view.attributedText = next.rendered
-    let lo = next.displayOffset(selection.location), hi = next.displayOffset(NSMaxRange(selection))
-    view.selectedRange = NSRange(location: lo, length: max(0, hi - lo))
+    let lower = next.displayOffset(selection.location)
+    let upper = next.displayOffset(NSMaxRange(selection))
+    view.selectedRange = NSRange(location: lower, length: max(0, upper - lower))
     applying = false
   }
 
@@ -169,7 +170,9 @@ public struct NessieRichTextEditor: View {
     }
   }
   private func enclosing(_ kind: String, _ range: NSRange) -> NessieRichMarkdown.Span? {
-    model.spans.first { $0.type == kind && $0.content.location <= range.location && NSMaxRange($0.content) >= NSMaxRange(range) }
+    model.spans.first {
+      $0.type == kind && $0.content.location <= range.location && NSMaxRange($0.content) >= NSMaxRange(range)
+    }
   }
   func apply(_ kind: String, href: String = "") {
     guard let view, view.markedTextRange == nil else { return }
@@ -185,7 +188,8 @@ public struct NessieRichTextEditor: View {
       replace(existing?.outer ?? range, with: markup)
     } else if let existing = enclosing(kind, range) {
       let content = model.source.substring(with: existing.content)
-      replace(existing.outer, with: content, selection: NSRange(location: existing.outer.location, length: content.utf16.count))
+      let selection = NSRange(location: existing.outer.location, length: content.utf16.count)
+      replace(existing.outer, with: content, selection: selection)
     } else if let delimiter = markers(kind) {
       if selected.isEmpty { pending = pending == kind ? "" : kind }
       else {
@@ -212,7 +216,7 @@ public struct NessieRichTextEditor: View {
         default: pattern = #"^[-*+] "#
         }
         let remove = lines.allSatisfy { $0.range(of: pattern, options: .regularExpression) != nil }
-        result = lines.enumerated().map { i, line in
+        result = lines.enumerated().map { index, line in
           let bare = line.replacingOccurrences(of: #"^(#{1,6}|>|[-*+]|\d+\.) "#, with: "", options: .regularExpression)
           if remove { return bare }
           let prefix: String
@@ -220,14 +224,14 @@ public struct NessieRichTextEditor: View {
           case "h2": prefix = "## "
           case "h3": prefix = "### "
           case "quote": prefix = "> "
-          case "numberedList": prefix = "\(i + 1). "
+          case "numberedList": prefix = "\(index + 1). "
           default: prefix = "- "
           }
           return prefix + bare
         }.joined(separator: "\n")
       }
-      replace(block, with: result + (finalBreak ? "\n" : ""),
-        selection: NSRange(location: block.location + (kind == "codeBlock" ? 4 + content.utf16.count : result.utf16.count), length: 0))
+      let caret = block.location + (kind == "codeBlock" ? 4 + content.utf16.count : result.utf16.count)
+      replace(block, with: result + (finalBreak ? "\n" : ""), selection: NSRange(location: caret, length: 0))
     }
     view.becomeFirstResponder()
   }
@@ -238,9 +242,9 @@ public struct NessieRichTextEditor: View {
   }
 }
 
-private struct ReachTextView: UIViewRepresentable {
+private struct RichTextView: UIViewRepresentable {
   @Binding var words: String
-  let editor: ReachFormatting
+  let editor: RichTextFormatting
   let title: String
   func makeUIView(context: Context) -> UITextView {
     let view = UITextView()
@@ -258,7 +262,7 @@ private struct ReachTextView: UIViewRepresentable {
     editor.bind(words, to: view)
   }
   static func dismantleUIView(_ view: UITextView, coordinator: ()) {
-    (view.delegate as? ReachFormatting)?.save = nil
+    (view.delegate as? RichTextFormatting)?.save = nil
     view.delegate = nil
   }
 }

@@ -155,7 +155,8 @@ export class RichMarkdown {
     const content = this.source.slice(start, end)
     if (command === 'codeBlock') {
       const fence = delimiter(content, 3)
-      return this.replace(range(start, end), `${fence}\n${content}\n${fence}`, range(start + fence.length + 1 + content.length))
+      const caret = range(start + fence.length + 1 + content.length)
+      return this.replace(range(start, end), `${fence}\n${content}\n${fence}`, caret)
     }
     const prefix = (i: number) => {
       switch (command) {

@@ -56,6 +56,7 @@ fun NessieRichTextEditor(
 ) {
     var model by remember { mutableStateOf(RichMarkdown(value)) }
     var field by remember { mutableStateOf(TextFieldValue(model.text)) }
+    var compositionSelection by remember { mutableStateOf<TextRange?>(null) }
     var pending by remember { mutableStateOf<NessieRichTextCommand?>(null) }
     var linkSelection by remember { mutableStateOf<TextRange?>(null) }
     var href by remember { mutableStateOf("") }
@@ -67,6 +68,7 @@ fun NessieRichTextEditor(
     fun display(source: String, sourceSelection: TextRange) {
         val next = RichMarkdown(source)
         model = next
+        compositionSelection = null
         field = TextFieldValue(next.text, TextRange(
             next.displayOffset(sourceSelection.start), next.displayOffset(sourceSelection.end),
         ))
@@ -141,14 +143,20 @@ fun NessieRichTextEditor(
             onValueChange = { next ->
                 val previousSelection = field.selection
                 field = next
-                if (next.composition == null && next.text != model.text) {
-                    val change = richTextChange(model.text, next.text, previousSelection)
-                    saveEdit(model.literalEdit(change.first, change.second, pending?.marker))
-                    if (change.second.isNotEmpty()) pending = null
+                if (next.composition != null) {
+                    if (compositionSelection == null) compositionSelection = previousSelection
+                } else {
+                    val originalSelection = compositionSelection ?: previousSelection
+                    compositionSelection = null
+                    if (next.text != model.text) {
+                        val (replaced, inserted) = richTextChange(model.text, next.text, originalSelection)
+                        saveEdit(model.literalEdit(replaced, inserted, pending?.marker))
+                        if (inserted.isNotEmpty()) pending = null
+                    }
                 }
             },
             modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label },
-            enabled = linkSelection == null,
+            readOnly = linkSelection != null,
             minLines = 5,
             maxLines = 12,
             textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
@@ -194,7 +202,8 @@ private fun RichMarkdown.styled(palette: NessiePalette) = buildAnnotatedString {
             NessieRichTextCommand.InlineCode, NessieRichTextCommand.CodeBlock ->
                 SpanStyle(fontFamily = FontFamily.Monospace, background = palette.surfaceRaised)
             NessieRichTextCommand.Link -> SpanStyle(color = palette.link, textDecoration = TextDecoration.Underline)
-            else -> continue
+            else -> if (span.media) SpanStyle(color = palette.link, textDecoration = TextDecoration.Underline)
+                else continue
         }
         addStyle(style, displayOffset(span.contentStart), displayOffset(span.contentEnd))
     }
