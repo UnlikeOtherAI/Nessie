@@ -158,7 +158,9 @@ export const isProjectAccessibleToUser = async (
       organizationId: viewer.organizationId,
       deletedAt: null,
       ...(options.activeOnly ? { archivedAt: null } : {}),
-      ...(viewer.isOrganizationAdmin ? {} : { members: { some: { userId: viewer.userId } } }),
+      ...(viewer.isOrganizationAdmin
+        ? { OR: [{ isSecurityProject: false }, { members: { some: { userId: viewer.userId } } }] }
+        : { members: { some: { userId: viewer.userId } } }),
       AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
     },
   })
@@ -204,13 +206,19 @@ export const resolveProjectAccess = async (
       AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
     },
     select: {
+      isSecurityProject: true,
       visibility: true,
       members: { where: { userId: viewer.userId }, select: { id: true }, take: 1 },
     },
   })
   if (!project) return 'none'
-  return projectContentReadLevel({ visibility: project.visibility,
-    isMember: project.members.length > 0, isOrganizationAdmin: viewer.isOrganizationAdmin })
+  const isMember = project.members.length > 0
+  if (project.isSecurityProject && !isMember) return 'none'
+  return projectContentReadLevel({
+    visibility: project.visibility,
+    isMember,
+    isOrganizationAdmin: project.isSecurityProject ? false : viewer.isOrganizationAdmin,
+  })
 }
 
 /** The list `GET /api/v1/tasks/projects` returns, scoped by the entitlement above. */

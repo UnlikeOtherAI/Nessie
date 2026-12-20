@@ -1,6 +1,6 @@
 import { resolveOriginalReaderEntitlements } from '../services/original-reader-authority.js'
 import { UoaRosterIdentityError } from '@nessie/team-admin'
-import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import type { HumanAuthorityAdmission, UoaDeepTestComplianceClient } from '@nessie/runtime'
 import { createChannelViewerAccess } from '../services/channel-viewer-access.js'
 import { isAdminActor, isAdminRole } from '@nessie/schemas'
 // Executor inventory scopes expose presence only after a per-machine delivery check.
@@ -33,7 +33,11 @@ import { buildChannelRealtimeScopes, withSessionTeamScope } from '../services/re
  * Extracted into their own factory so neither file breaches the 500-line cap
  * (AGENTS.md). Behaviour is unchanged — pure code movement.
  */
-export const createRequestHelpers = (prisma: PrismaClient, humanAuthority?: HumanAuthorityAdmission) => {
+export const createRequestHelpers = (
+  prisma: PrismaClient,
+  humanAuthority?: HumanAuthorityAdmission,
+  uoaDeepTestCompliance?: UoaDeepTestComplianceClient | null,
+) => {
   const loadPersonalAssistantState = (
     actorContext: Parameters<typeof loadPersonalAssistantStateRecord>[1],
   ) => loadPersonalAssistantStateRecord(prisma, actorContext)
@@ -199,20 +203,49 @@ export const createRequestHelpers = (prisma: PrismaClient, humanAuthority?: Huma
     userId: actorContext.actor.actorId,
   })
 
+  const hasVerifiedSecurityProjectKyc = async (
+    actorContext: AuthorizedActionContext,
+    projectId: string,
+  ): Promise<boolean> => {
+    const row = await prisma.project.findUnique({
+      where: { id: projectId },
+      select: { isSecurityProject: true },
+    })
+    if (!row?.isSecurityProject) return true
+    if (actorContext.actor.actorType !== 'user') return false
+    const uoaIdentity = actorContext.actionContext.uoaIdentity
+    if (!uoaDeepTestCompliance || !uoaIdentity) return false
+    try {
+      const status = await uoaDeepTestCompliance.getKycStatus(uoaIdentity)
+      return status.self.state === 'verified'
+    } catch {
+      return false
+    }
+  }
+
   const isProjectAccessibleToActor = async (
     actorContext: AuthorizedActionContext,
     projectId: string,
-  ): Promise<boolean> =>
-    isProjectAccessibleToUser(prisma, projectViewer(actorContext), projectId)
+  ): Promise<boolean> => {
+    if (!(await isProjectAccessibleToUser(prisma, projectViewer(actorContext), projectId))) {
+      return false
+    }
+    return hasVerifiedSecurityProjectKyc(actorContext, projectId)
+  }
 
   // Who may change a project — rename, members, lifecycle, boards, fields,
   // sources, iterations, watchers: any member of it, or an organisation owner
-  // or admin. See `@nessie/team-admin` `canModifyProject`.
+  // or admin. See `@nessie/team-admin` `canModifyProject`. Security projects
+  // require explicit membership and live verified UOA KYC.
   const canActorModifyProject = async (
     actorContext: AuthorizedActionContext,
     projectId: string,
-  ): Promise<boolean> =>
-    canModifyProject(prisma, projectViewer(actorContext), projectId)
+  ): Promise<boolean> => {
+    if (!(await canModifyProject(prisma, projectViewer(actorContext), projectId))) {
+      return false
+    }
+    return hasVerifiedSecurityProjectKyc(actorContext, projectId)
+  }
 
   // Every project of the selected team for owners and admins, otherwise the
   // projects of it the actor belongs to.

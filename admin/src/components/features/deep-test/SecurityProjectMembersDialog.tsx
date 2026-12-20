@@ -37,6 +37,7 @@ export const SecurityProjectMembersDialog = ({
 }: SecurityProjectMembersDialogProps) => {
   const { t } = useTranslation('deepTest')
   const { t: common } = useTranslation('common')
+  const { t: projects } = useTranslation('projects')
   const [selected, setSelected] = useState<Recipient[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -57,7 +58,7 @@ export const SecurityProjectMembersDialog = ({
       }
       setSelected([])
     } catch (err) {
-      setError(err instanceof Error ? err.message : common('error'))
+      setError(err instanceof Error ? err.message : common('forms.actionFailed'))
     } finally {
       setBusy(false)
     }
@@ -85,13 +86,13 @@ export const SecurityProjectMembersDialog = ({
                       setBusy(true)
                       setError(null)
                       void onRemove(member.id)
-                        .catch((err) => setError(err instanceof Error ? err.message : common('error')))
+                        .catch((err) => setError(err instanceof Error ? err.message : common('forms.actionFailed')))
                         .finally(() => setBusy(false))
                     }}
                     size="sm"
                     variant="ghost"
                   >
-                    {common('remove')}
+                    {projects('membersDialog.remove')}
                   </Button>
                 ) : null}
               </div>
@@ -115,7 +116,7 @@ export const SecurityProjectMembersDialog = ({
             {selected.length > 0 ? (
               <div>
                 <Button disabled={busy} loading={busy} onClick={() => void addSelected()} variant="primary">
-                  {common('add')}
+                  {projects('membersDialog.add')}
                 </Button>
               </div>
             ) : null}

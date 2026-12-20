@@ -18,6 +18,7 @@ import {
   ensureSecurityFindingTicket,
   getSecurityFindingDetail,
 } from '../src/services/deeptest-findings.js'
+import { createRequestHelpers } from '../src/lib/request-helpers.js'
 
 const ORG_ID = '00000000-0000-4000-8000-000000000001'
 const TEAM_ID = '00000000-0000-4000-8000-000000000002'
@@ -399,4 +400,52 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
   )
   assert.equal(ticket.taskId, TASK_ID)
   assert.equal(ticket.boardPath, `/projects/${PROJECT_ID}/board`)
+})
+
+test('createRequestHelpers blocks org-admin non-members and unverified members from security project boards/tasks', async () => {
+  const kycBySub: Record<string, 'none' | 'verified'> = {
+    'uoa-alice': 'verified',
+    'uoa-bob': 'none',
+    'uoa-carol': 'verified',
+  }
+  const members = new Set([ALICE_ID, BOB_ID])
+  const mockPrisma = {
+    project: {
+      count: async ({ where }: any) => {
+        // Verify org-admin arm never bypasses membership for isSecurityProject: true.
+        if (where?.OR) {
+          const memberClause = where.OR.find((c: any) => c.members?.some?.userId)
+          const uid = memberClause?.members?.some?.userId
+          return uid && members.has(uid) ? 1 : 0
+        }
+        const uid = where?.members?.some?.userId
+        return uid && members.has(uid) ? 1 : 0
+      },
+      findUnique: async () => ({ isSecurityProject: true }),
+    },
+  } as any
+  const compliance: Pick<UoaDeepTestComplianceClient, 'getKycStatus'> = {
+    getKycStatus: async (identity) => ({
+      self: {
+        user_id: identity.subject,
+        state: kycBySub[identity.subject] ?? 'none',
+        verified_at: null,
+        verified_name: null,
+        refusal_reason: null,
+      },
+      members: {},
+    }),
+  }
+
+  const helpers = createRequestHelpers(mockPrisma, undefined, compliance as UoaDeepTestComplianceClient)
+
+  // Verified member Alice: allowed
+  assert.equal(await helpers.isProjectAccessibleToActor(actorFor(ALICE_ID, 'uoa-alice'), PROJECT_ID), true)
+  assert.equal(await helpers.canActorModifyProject(actorFor(ALICE_ID, 'uoa-alice'), PROJECT_ID), true)
+  // Unverified invited member Bob: denied even though he is a ProjectMember
+  assert.equal(await helpers.isProjectAccessibleToActor(actorFor(BOB_ID, 'uoa-bob'), PROJECT_ID), false)
+  assert.equal(await helpers.canActorModifyProject(actorFor(BOB_ID, 'uoa-bob'), PROJECT_ID), false)
+  // Verified org-owner Carol who is NOT a member: denied
+  assert.equal(await helpers.isProjectAccessibleToActor(actorFor(CAROL_ID, 'uoa-carol'), PROJECT_ID), false)
+  assert.equal(await helpers.canActorModifyProject(actorFor(CAROL_ID, 'uoa-carol'), PROJECT_ID), false)
 })

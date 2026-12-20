@@ -111,7 +111,7 @@ export const DevDeepTestPage = () => {
 
   if (accessQuery.isError || !accessData) {
     const message =
-      accessQuery.error instanceof Error ? accessQuery.error.message : common('error')
+      accessQuery.error instanceof Error ? accessQuery.error.message : common('forms.actionFailed')
     return (
       <div className="flex h-full min-h-0 flex-col">
         <ScreenHeader title={t('title')} />
@@ -148,7 +148,7 @@ export const DevDeepTestPage = () => {
         },
         onError: (err) => {
           pushToast({
-            body: err instanceof Error ? err.message : common('error'),
+            body: err instanceof Error ? err.message : common('forms.actionFailed'),
             title: t('title'),
           })
         },
@@ -243,7 +243,7 @@ export const DevDeepTestAgreementPage = () => {
 
   if (accessQuery.isError || !accessQuery.data) {
     const message =
-      accessQuery.error instanceof Error ? accessQuery.error.message : common('error')
+      accessQuery.error instanceof Error ? accessQuery.error.message : common('forms.actionFailed')
     return (
       <div className="flex h-full min-h-0 flex-col">
         <ScreenHeader backLabel={t('title')} onBack={back} title={t('agreement.title')} />

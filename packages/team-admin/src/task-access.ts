@@ -86,9 +86,15 @@ export const taskEventAuthorship = (
 
 export type ProjectTaskVisibility = {
   accessibleProjectIds: string[]
+  /** Security project IDs whose caller passed explicit membership + live KYC. */
+  securityProjectIds?: string[]
   actorUserId: string
   teamId: string
   includePublicProjects?: boolean
+}
+
+const nonSecurityProjectOrNull: Prisma.TaskWhereInput = {
+  OR: [{ projectId: null }, { project: { is: { isSecurityProject: false } } }],
 }
 
 /**
@@ -96,6 +102,8 @@ export type ProjectTaskVisibility = {
  * (every project of the team for an organisation owner/admin), projectless
  * work, and whatever they own or are assigned. The team is asked first, so the
  * projectless, owner and assignee arms never reach another team's ticket.
+ * Security projects (`isSecurityProject: true`) are excluded from general arms
+ * and reachable only when explicitly passed via `securityProjectIds`.
  */
 export const projectTaskVisibilityWhere = (visibility: ProjectTaskVisibility): Prisma.TaskWhereInput => ({
   AND: [
@@ -103,12 +111,15 @@ export const projectTaskVisibilityWhere = (visibility: ProjectTaskVisibility): P
     {
       OR: [
         { projectId: { in: visibility.accessibleProjectIds } },
+        ...(visibility.securityProjectIds?.length
+          ? [{ projectId: { in: visibility.securityProjectIds } }]
+          : []),
         ...(visibility.includePublicProjects ? [{ project: { is: {
-          visibility: 'public' as const, channelRoot: false, deletedAt: null,
+          visibility: 'public' as const, channelRoot: false, deletedAt: null, isSecurityProject: false,
         } } }] : []),
         { projectId: null },
-        { ownerUserId: visibility.actorUserId },
-        { assigneeUserId: visibility.actorUserId },
+        { AND: [{ ownerUserId: visibility.actorUserId }, nonSecurityProjectOrNull] },
+        { AND: [{ assigneeUserId: visibility.actorUserId }, nonSecurityProjectOrNull] },
       ],
     },
   ],

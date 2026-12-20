@@ -17,7 +17,6 @@ import {
   createDeepCrmMcpIdentityServiceFromEnv,
   createDeepSignalMcpIdentityServiceFromEnv,
   createDeepTestIdentityServiceFromEnv,
-  createUoaDeepTestComplianceClientFromEnv,
   createLedgerDecisionClient,
   createLedgerIdentityServiceFromEnv,
   createModelClient,
@@ -322,8 +321,6 @@ export const buildApp = async (
     { assuranceResolver: uoaAssuranceResolver })
   const deepTestIdentity = createDeepTestIdentityServiceFromEnv(process.env,
     { assuranceResolver: uoaAssuranceResolver })
-  const uoaDeepTestCompliance = createUoaDeepTestComplianceClientFromEnv(process.env,
-    { assuranceResolver: uoaAssuranceResolver })
 
   // Wire the Individual Communications Connector adapters into the shared
   // registry so the OAuth callback (`connect`) and disconnect paths resolve.
@@ -359,7 +356,6 @@ export const buildApp = async (
     deepSignalMcpIdentity,
     deepCrmMcpIdentity,
     deepTestIdentity,
-    uoaDeepTestCompliance,
     fileService,
     mcpSecretStore: createPgSecretStore(prisma, encryptionKeyRing, {
       refPrefix: 'secret_mcp_',

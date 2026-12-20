@@ -88,7 +88,7 @@ export const SecurityProjectPage = () => {
 
   if (detailQuery.isError || !detailQuery.data) {
     const message =
-      detailQuery.error instanceof Error ? detailQuery.error.message : common('error')
+      detailQuery.error instanceof Error ? detailQuery.error.message : common('forms.actionFailed')
     return (
       <div className="flex h-full min-h-0 flex-col">
         <ScreenHeader title={t('title')} />
@@ -122,7 +122,7 @@ export const SecurityProjectPage = () => {
           startReview.mutate(undefined, {
             onError: (err) => {
               pushToast({
-                body: err instanceof Error ? err.message : common('error'),
+                body: err instanceof Error ? err.message : common('forms.actionFailed'),
                 title: detail.project.name,
               })
             },
@@ -197,7 +197,7 @@ export const SecurityProjectFindingPage = () => {
           },
           onError: (err) => {
             pushToast({
-              body: err instanceof Error ? err.message : common('error'),
+              body: err instanceof Error ? err.message : common('forms.actionFailed'),
               title: projectName,
             })
           },
