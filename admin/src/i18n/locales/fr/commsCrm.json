@@ -326,6 +326,7 @@
       "location": "Un lieu d’une entreprise : une boutique, un bureau, un site."
     },
     "recovery": "Le résultat de cette demande de création est en attente. Réessayer vérifie la même demande. Ses détails restent verrouillés tant que le résultat est inconnu.",
+    "discardDraft": "Supprimer le brouillon",
     "keepOpen": "Vos informations n’ont pas pu être enregistrées. Gardez cette fenêtre ouverte et réessayez."
   },
   "businesses": {

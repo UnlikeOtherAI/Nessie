@@ -326,6 +326,7 @@
       "location": "Un lugar de una empresa: una tienda, una oficina, una sede."
     },
     "recovery": "Esta solicitud de creación está esperando un resultado. Reintentar comprueba la misma solicitud. Sus datos seguirán bloqueados hasta que se conozca el resultado.",
+    "discardDraft": "Descartar borrador",
     "keepOpen": "No se han podido guardar tus datos. Mantén esta ventana abierta e inténtalo de nuevo."
   },
   "businesses": {

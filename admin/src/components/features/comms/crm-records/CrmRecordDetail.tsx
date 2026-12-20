@@ -35,7 +35,7 @@ import { usePersonRecord } from '../person/usePersonRecord'
 import { PersonOverview } from '../person/PersonOverview'
 import { PersonTimeline } from '../person/PersonTimeline'
 import { useTabParam } from '../../../../navigation/useTabParam'
-import { useCrmRecordWatch } from '../../../../facades/comms-crm/watch'
+import { isValidWatchTarget, useCrmRecordWatch } from '../../../../facades/comms-crm/watch'
 import { CrmRecordWatchDialog } from './CrmRecordWatchDialog'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 
@@ -81,7 +81,9 @@ export const CrmRecordDetail = ({ below, kind }: {
     : null
   const query = useCrmRecordDetail(scope, recordId ?? '', true)
   const detail = query.isSuccess ? query.data : null
-  const watchScope = authorityScope ?? (provider === 'deepcrm' && teamId ? { provider, teamId } : null)
+  const fallbackWatchScope = provider === 'deepcrm' && teamId ? { provider, teamId } : null
+  const watchScope = authorityScope
+    ?? (isValidWatchTarget(fallbackWatchScope, recordId ?? '') ? fallbackWatchScope : null)
   const watchSource = useCrmRecordWatch(watchScope, recordId ?? '', detail?.schema ?? null)
   const [lifecycleOpen, setLifecycleOpen] = useState(false)
   const [watchOpen, setWatchOpen] = useState(false)
