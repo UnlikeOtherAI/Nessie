@@ -316,6 +316,7 @@
     "project": "Projekt",
     "board": "Board",
     "boardsLoadError": "Die Boards dieses Projekts konnten nicht geladen werden.",
+    "noWritableDestination": "Sie haben in keinem aktiven Projekt dieses Teams die Berechtigung, Tickets zu erstellen. Treten Sie zuerst einem Projekt bei oder erstellen Sie ein neues.",
     "ticketAdded": "Ticket zu {{project}} hinzugefügt",
     "cancelBody": "Die Aufgabe wird vom Board entfernt. Du findest sie weiterhin im Archiv.",
     "cancelTask": "Aufgabe abbrechen",

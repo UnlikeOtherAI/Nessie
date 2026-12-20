@@ -370,11 +370,22 @@ export const useFinderMenus = ({
 
   const rowProps = useCallback((input: FinderMenuRowRef): FinderRowMenuProps => {
     const row = asRowRef(input)
+    const gestures = gesturesFor(() => targetFor(row))
+    if (row.kind !== 'page') return { gestures }
     return {
-      gestures: gesturesFor(() => targetFor(row)),
-      ...(row.kind === 'page' ? { rename: renameProps(row.page.id) } : {}),
+      gestures: {
+        ...gestures,
+        onKeyDown: (event) => {
+          gestures.onKeyDown?.(event)
+          if (event.defaultPrevented || event.key !== 'F2') return
+          if (!resolveFinderSpaceTarget(targetFor(row), space, ownPersonal)?.canWrite) return
+          event.preventDefault()
+          setRenamingId(row.page.id)
+        },
+      },
+      rename: renameProps(row.page.id),
     }
-  }, [gesturesFor, renameProps, targetFor])
+  }, [gesturesFor, ownPersonal, renameProps, space, targetFor])
 
   const rowMenuButton = useCallback((input: FinderMenuRowRef): FinderRowMenuButton => ({
     label: t('actions'),
@@ -414,79 +425,34 @@ export const useFinderMenus = ({
 
   const dialogs = (
     <>
-      <ContextMenu
-        anchor={menu.anchor}
-        fallbackFocusRef={fallbackFocusRef}
-        items={items}
+      <ContextMenu anchor={menu.anchor} fallbackFocusRef={fallbackFocusRef} items={items}
         label={menuTarget ? finderMenuLabel(menuTarget) : t('actions')}
-        onClose={closeMenu}
-        returnFocusRef={returnFocusRef}
-      />
+        onClose={closeMenu} returnFocusRef={returnFocusRef} />
       {dialog?.kind === 'info' ? (
-        <GetInfoDialog
-          indexing={dialog.indexing}
+        <GetInfoDialog indexing={dialog.indexing}
           onBrowseHome={({ folderId, spaceId }) => {
             setDialog(null)
-            void navigate(
-              `/knowledge-base/spaces/${encodeURIComponent(spaceId)}`
-              + (folderId ? `?folder=${encodeURIComponent(folderId)}` : ''),
-            )
+            void navigate(`/knowledge-base/spaces/${encodeURIComponent(spaceId)}${folderId ? `?folder=${encodeURIComponent(folderId)}` : ''}`)
           }}
           onClose={() => setDialog(null)}
-          onRetryIndexing={dialog.pageId
-            ? () => reindex.mutate(
-              dialog.pageId as string,
-              { onError: failed(t('couldNotStartIndexing')) },
-            )
-            : undefined}
-          onSharing={() => {
-            setDialog(null)
-            openSharing()
-          }}
-          open
-          target={dialog.target}
-        />
+          onRetryIndexing={dialog.pageId ? () => reindex.mutate(dialog.pageId as string, { onError: failed(t('couldNotStartIndexing')) }) : undefined}
+          onSharing={() => { setDialog(null); openSharing() }} open target={dialog.target} />
       ) : null}
       {dialog?.kind === 'share' ? (
-        <ShareDialog
-          onClose={() => setDialog(null)}
-          open
-          pageId={dialog.pageId}
-          spaceId={dialog.spaceId}
-          subjectKind={dialog.subjectKind}
-          title={dialog.title}
-        />
+        <ShareDialog onClose={() => setDialog(null)} open pageId={dialog.pageId}
+          spaceId={dialog.spaceId} subjectKind={dialog.subjectKind} title={dialog.title} />
       ) : null}
       {dialog?.kind === 'readout' ? (
-        <AccessReadoutDialog
-          access={dialog.access}
-          onClose={() => setDialog(null)}
-          onOpenAgent={() => {
-            const agentId = space?.ownerAgentId
-            if (agentId) void navigate(`/admin/agents/${agentId}`)
-          }}
-          onOpenProjectMembers={() => {
-            // The project's people are Settings › People.
-            if (space?.projectId) void navigate(projectSettingsPath(space.projectId, 'people'))
-          }}
-          onRemoveShare={dialog.pageId && me?.user.id
-            ? () => {
-              removeShare.mutate(
-                { granteeUserId: me.user.id, pageId: dialog.pageId as string },
-                { onError: failed(t('couldNotRemoveThat')) },
-              )
-              setDialog(null)
-            }
-            : undefined}
-          onSpaceSettings={() => {
+        <AccessReadoutDialog access={dialog.access} onClose={() => setDialog(null)}
+          onOpenAgent={() => { if (space?.ownerAgentId) void navigate(`/admin/agents/${space.ownerAgentId}`) }}
+          onOpenProjectMembers={() => { if (space?.projectId) void navigate(projectSettingsPath(space.projectId, 'people')) }}
+          onRemoveShare={dialog.pageId && me?.user.id ? () => {
+            removeShare.mutate({ granteeUserId: me.user.id, pageId: dialog.pageId as string }, { onError: failed(t('couldNotRemoveThat')) })
             setDialog(null)
-            knowledge.openSpaceSettings()
-          }}
-          open pageId={dialog.pageId ?? undefined}
-          projectName={dialog.projectName}
-          subjectKind={dialog.subjectKind}
-          title={dialog.title}
-        />
+          } : undefined}
+          onSpaceSettings={() => { setDialog(null); knowledge.openSpaceSettings() }}
+          open pageId={dialog.pageId ?? undefined} projectName={dialog.projectName}
+          subjectKind={dialog.subjectKind} title={dialog.title} />
       ) : null}
       {pageActions.dialogs}
       {documentTriggerDialog}

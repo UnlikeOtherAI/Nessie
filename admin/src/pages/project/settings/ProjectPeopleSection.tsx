@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Notice } from '../../../components/primitives/Notice'
 import { Input } from '../../../components/shared/FormControls'
 import { Section } from '../../../components/shared/PageBody'
 import {
@@ -58,6 +59,7 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
     onError: (cause: unknown) => setRefusal(projectChangeRefusal(cause)),
     onSuccess: () => setRefusal(null),
   }
+  const membershipManagedBySso = project.membershipManagedBySso === true
   const memberUsers: MemberUser[] = members.map((member) => ({
     displayName: member.displayName,
     email: member.email,
@@ -82,11 +84,14 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
         value={search}
       />
       <FormError>{refusal ?? undefined}</FormError>
+      {membershipManagedBySso ? (
+        <Notice size="sm" tone="neutral">{t('projectSettings.changeRefusal.membershipManaged')}</Notice>
+      ) : null}
 
       <div className="grid gap-0.5" aria-label={t('membersDialog.inProject')} role="group">
         {filteredUsers.map((user) => (
           <CurrentUserRow
-            canRemove={canModify}
+            canRemove={canModify && !membershipManagedBySso}
             currentUserId={me?.user.id ?? ''}
             key={user.id}
             onRemove={(userId) => removeMember.mutate({ projectId: project.id, userId }, onRefused)}
@@ -100,7 +105,7 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
         ) : null}
       </div>
 
-      {canModify && availableUsers.length > 0 ? (
+      {canModify && !membershipManagedBySso && availableUsers.length > 0 ? (
         <div className="grid gap-0.5 border-t border-[color:var(--sep)] pt-3" aria-label={t('membersDialog.add')} role="group">
           <p className="px-3 text-xs font-semibold text-[color:var(--tx3)]">{t('projectSettings.addToThisProject')}</p>
           {availableUsers.map((user) => (

@@ -316,6 +316,7 @@
     "project": "Progetto",
     "board": "Bacheca",
     "boardsLoadError": "Impossibile caricare le bacheche di questo progetto.",
+    "noWritableDestination": "Non hai l’autorizzazione per creare ticket in nessun progetto attivo di questo team. Unisciti a un progetto o creane uno prima.",
     "ticketAdded": "Attività aggiunta a {{project}}",
     "cancelBody": "L’attività verrà rimossa dalla bacheca. Potrai trovarla nell’archivio.",
     "cancelTask": "Annulla attività",

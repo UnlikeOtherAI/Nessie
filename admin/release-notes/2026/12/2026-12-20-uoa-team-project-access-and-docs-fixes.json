@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Fix team project access, ticket project picker, Docs rename, and Agent tab query params",
+  "changes": [
+    "Grant non-guest members of a sign-in-provider team full access to their team's mirrored default project without requiring local project membership rows, and show the managed roster cleanly in Project Settings -> People without broken Add/Remove buttons.",
+    "Filter the Create Ticket project picker to projects you can write to and show a clear notice when no writable projects exist in the team.",
+    "Fix Docs sidebar Actions -> Rename (and F2) so renaming a document or folder opens an inline input and saves the new title.",
+    "Clear stale row selections in empty Docs views such as Shared with me so the status bar never shows '0 items, 1 selected'.",
+    "Remove the stale memoryScope query parameter when switching away from an agent's Memories tab."
+  ]
+}

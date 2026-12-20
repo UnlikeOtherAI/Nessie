@@ -8,6 +8,7 @@ import {
   resolveTicketBoardId,
   resolveTicketProjectId,
   ticketDestinationStorageKey,
+  writableTicketProjects,
   type TicketDestination,
 } from './ticket-destination'
 
@@ -29,7 +30,7 @@ export const useTicketDestination = (enabled: boolean) => {
   const remembered = stored.key === storageKey ? stored.value : readStored(storageKey)
 
   const projectsQuery = useProjects(enabled)
-  const projects = projectsQuery.data ?? []
+  const projects = writableTicketProjects(projectsQuery.data ?? [])
   const projectId = resolveTicketProjectId(remembered, projects)
   const boardsQuery = useProjectBoards(enabled ? projectId ?? undefined : undefined)
   const boards = (boardsQuery.data ?? []).filter(board => !board.managedSourceId)
@@ -47,6 +48,7 @@ export const useTicketDestination = (enabled: boolean) => {
     boardsFailed: boardsQuery.isError,
     projectId,
     projects,
+    projectsLoaded: projectsQuery.isSuccess,
     /** Both the project and its board are known, so a create lands where it says. */
     ready: projectId !== null && boardId !== null && boardsQuery.isSuccess,
     selectBoard: (nextBoardId: string) => {

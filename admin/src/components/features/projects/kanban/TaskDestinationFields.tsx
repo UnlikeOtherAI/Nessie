@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { BoardRecord } from '../../../../facades/boards/hooks'
+import { Notice } from '../../../primitives/Notice'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
 import { projectBoardName } from '../../../../facades/boards/board-name-presentation'
@@ -13,6 +14,7 @@ type TaskDestinationFieldsProps = {
   onProjectChange: (projectId: string) => void
   projectId: string | null
   projects: readonly { id: string; name: string }[]
+  projectsLoaded?: boolean
 }
 
 /**
@@ -30,8 +32,16 @@ export const TaskDestinationFields = ({
   onProjectChange,
   projectId,
   projects,
+  projectsLoaded = false,
 }: TaskDestinationFieldsProps) => {
   const { t } = useTranslation('projects')
+  if (projectsLoaded && projects.length === 0) {
+    return (
+      <Notice role="status" size="sm" tone="warning">
+        {t('taskDialog.noWritableDestination')}
+      </Notice>
+    )
+  }
   return (
     <>
       {/* Create waits for the project's boards; when they cannot be read the

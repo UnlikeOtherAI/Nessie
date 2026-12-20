@@ -316,6 +316,7 @@
     "project": "Projekt",
     "board": "Tabule",
     "boardsLoadError": "Tabule tohoto projektu se nepodařilo načíst.",
+    "noWritableDestination": "V žádném aktivním projektu tohoto týmu nemáte oprávnění vytvářet úkoly. Nejprve se připojte k projektu nebo vytvořte nový.",
     "ticketAdded": "Úkol přidán do projektu {{project}}",
     "cancelBody": "Úkol opustí nástěnku. Stále ho najdete v archivu.",
     "cancelTask": "Zrušit úkol",

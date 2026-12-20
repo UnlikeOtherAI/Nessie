@@ -29,7 +29,7 @@ import { FinderFolderLanding } from './FinderFolderLanding'
 import { FinderScopeReadState, finderKnowledgeReadState } from './FinderScopeReadState'
 import type { FinderFolderLevel } from './FinderFolderColumn'
 import { buildFinderFolderColumns } from './FinderFolderBrowserColumns'
-import { emptyFinderSelection, finderSelectionReducer } from './finder-selection'
+import { emptyFinderSelection, finderSelectionReducer, visibleSelectedCount } from './finder-selection'
 import {
   agentDraftVisibleIds,
   DEFAULT_FINDER_SORT,
@@ -87,6 +87,13 @@ export const DocumentsFinder = ({
     virtualKind === 'latest',
   )
   const sharedQuery = useSharedWithMe(virtualKind === 'shared-with-me')
+  const virtualQuery = virtualKind === 'latest' ? latestQuery : sharedQuery
+  const virtualList = useMemo<FinderVirtualRow[]>(
+    () => (virtualKind === 'latest'
+      ? virtualRows(latestQuery.data)
+      : virtualKind === 'shared-with-me' ? virtualRows(sharedQuery.data) : []),
+    [latestQuery.data, sharedQuery.data, virtualKind],
+  )
   const rememberView = useRememberFinderView()
   const [view, selectView] = useTabParam('view', FINDER_VIEWS, defaultView)
   const [storedSort] = useState(() => {
@@ -139,13 +146,22 @@ export const DocumentsFinder = ({
     [activeLevel, rowsIn, virtualColumnKey],
   )
   useEffect(() => {
-    if (virtualColumnKey || !activeLevel) return
+    if (virtualColumnKey) {
+      if (virtualQuery.isLoading) return
+      dispatch({
+        columnKey: virtualColumnKey,
+        order: virtualList.map((row) => row.id),
+        type: 'reconcile',
+      })
+      return
+    }
+    if (!activeLevel) return
     dispatch({
       columnKey: activeLevel.key,
       order: activeRows.map((page) => page.id),
       type: 'reconcile',
     })
-  }, [activeLevel, activeRows, virtualColumnKey])
+  }, [activeLevel, activeRows, virtualColumnKey, virtualList, virtualQuery.isLoading])
   const { agentsDirectoryOpen, backToAgents, backToRoot, openAgentHome, openRootRow,
     selectedRootRowId } = useFinderRootNavigation({ dispatch, knowledge, navigate, orgScope, search })
   const { archiveDialog, openArchive, openDocument, openFileOrDocument, openPageIn,
@@ -260,10 +276,6 @@ export const DocumentsFinder = ({
     selectedIds: selection.ids,
   })
   const { resizeFor, widthFor } = useFinderColumnWidths()
-  const virtualList: FinderVirtualRow[] = virtualKind === 'latest'
-    ? virtualRows(latestQuery.data)
-    : virtualKind === 'shared-with-me' ? virtualRows(sharedQuery.data) : []
-  const virtualQuery = virtualKind === 'latest' ? latestQuery : sharedQuery
   const siblingSpaces = scope.kind === 'project'
     ? knowledge.spaces.filter((space) => space.id !== selectedSpaceId)
     : []
@@ -304,6 +316,12 @@ export const DocumentsFinder = ({
   const agentsDirectoryActive = knowledge.selectedRoot?.kind === 'agents'
   const activeRead = orgScope && (rootColumnActive || agentsDirectoryActive)
     ? rootQuery : virtualColumnKey ? virtualQuery : pagesQuery
+  const statusColumnKey = virtualColumnKey ?? activeLevel?.key ?? viewScopeKey
+  const statusDisplayedIds = agentsDirectoryActive
+    ? []
+    : virtualColumnKey
+      ? virtualList.map((row) => row.id)
+      : activeRows.map((page) => page.id)
   const statusBar = <FinderStatusStrip
       itemCount={agentsDirectoryActive
         ? rootQuery.data?.agentHomes.length ?? 0
@@ -311,7 +329,7 @@ export const DocumentsFinder = ({
       message={uploads.statusMessage}
       readState={activeRead.isError ? 'error' : activeRead.isLoading ? 'loading' : 'ready'}
       more={Boolean(virtualColumnKey && virtualQuery.hasNextPage)}
-      selectedCount={selection.ids.length}
+      selectedCount={visibleSelectedCount(selection, statusColumnKey, statusDisplayedIds)}
       showStorage={orgScope}
       single={single}
       transferRows={transfers.progressRows}

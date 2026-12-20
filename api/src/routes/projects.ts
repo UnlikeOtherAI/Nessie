@@ -15,7 +15,6 @@ import {
 import {
   CreateProjectBodySchema,
   MembershipInputSchema,
-  ProjectMemberRecordSchema,
   ProjectRecordSchema,
   UpdateProjectBodySchema,
 } from '../contracts/team.js'
@@ -73,7 +72,6 @@ export const registerProjectRoutes = (
     requireProjectModifier,
     resolveMembershipRole,
     MEMBERSHIP_ROLES,
-    isProjectAccessibleToActor,
   } = deps
 
   registerProjectReadRoutes(app, deps)
@@ -103,55 +101,6 @@ export const registerProjectRoutes = (
     return count > 0
   }
 
-
-  app.get('/api/v1/tasks/projects/:projectId/members', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-
-    const { projectId } = routeParams(request.params, 'projectId')
-    if (!(await isProjectAccessibleToActor(actorContext, projectId))) {
-      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
-      return reply
-    }
-    const project = await prisma.project.findFirst({
-      where: {
-        channelRoot: false,
-        deletedAt: null,
-        id: projectId,
-        organizationId: actorContext.tenant.organizationId,
-      },
-      include: {
-        members: {
-
-          orderBy: { createdAt: 'asc' },
-        },
-      },
-    })
-    if (!project) {
-      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
-      return reply
-    }
-
-    const userIds = project.members.map((member) => member.userId)
-    const [people, guests] = await Promise.all([
-      deps.personDisplays.resolve(prisma, { organizationId: actorContext.tenant.organizationId,
-        teamId: selectedTeamIdOf(actorContext.tenant),
-        ...(actorContext.actionContext.uoaIdentity ? { identity: actorContext.actionContext.uoaIdentity } : {}),
-        userIds }),
-      // Who here is a guest from outside the team (docs/standards/project-guests.md), so colleagues know who reads.
-      project.teamId ? prisma.guestSetup.findMany({ where: { teamId: project.teamId, userId: { in: userIds } },
-        select: { userId: true } }) : [],
-    ])
-    const byId = new Map(people.map(person=>[person.userId,person]))
-    const guestIds = new Set(guests.map((row) => row.userId))
-    return createApiResponse(ProjectMemberRecordSchema.array().parse(project.members.map((m) => ({
-      userId: m.userId,
-      displayName: byId.get(m.userId)?.displayName ?? null,
-      email: byId.get(m.userId)?.email ?? null,
-      role: m.role,
-      guest: guestIds.has(m.userId),
-    }))))
-  })
 
   // Creating a project requires access at the team level. The shared
   // `createProjectForUser` checks placement for both the API and agent tools.

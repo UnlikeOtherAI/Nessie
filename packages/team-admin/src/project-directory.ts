@@ -7,7 +7,14 @@ import { UoaRosterIdentityError } from './uoa-org-roster.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { LivePersonDisplayResolver } from './live-person-display.js'
 import { hasNameQuery, matchNamedRows } from './name-search.js'
-import { mapProjectRecord, projectCountsInclude, type ProjectViewer } from './project-structure.js'
+import {
+  isMirroredUoaTeamMember,
+  mapProjectRecord,
+  mirroredUoaTeamWhere,
+  projectMembershipWhere,
+  projectViewerCountsInclude,
+  type ProjectViewer,
+} from './project-structure.js'
 
 type DirectoryDisplay = { personDisplays?: LivePersonDisplayResolver; uoaIdentity?: UoaSessionIdentity }
 type DirectoryOptions = { includeProtectedMatches?: boolean; limit?: number; query?: string } & DirectoryDisplay
@@ -35,7 +42,7 @@ const directoryWhere = (
     : {
         OR: [
           { visibility: 'public' },
-          { members: { some: { userId: viewer.userId } } },
+          projectMembershipWhere(viewer),
           ...(options.includeProtected ? [{ visibility: 'protected' as const }] : []),
         ],
       }),
@@ -68,7 +75,11 @@ export const searchAdmittedProjects = async (
   if (!hasNameQuery({ text: query.text, exactIds })) return []
   const projects = await prisma.project.findMany({
     where: directoryWhere(viewer, options),
-    select: { ...PROJECT_SEARCH_SELECT, members: { where: { userId: viewer.userId }, select: { userId: true } } },
+    select: {
+      ...PROJECT_SEARCH_SELECT,
+      members: { where: { userId: viewer.userId }, select: { userId: true } },
+      teams: { where: mirroredUoaTeamWhere(viewer), select: { id: true }, take: 1 },
+    },
   })
   return matchNamedRows(projects, { text: query.text, exactIds }, (project) => ({
     id: project.id,
@@ -88,7 +99,7 @@ export const createProjectSearchGenerator = (
     state: 'searched',
     hits: (await searchAdmittedProjects(prisma, { ...viewer, ...authority }, query, take))
       .map(({ row: project, exact, passage }): SearchHit<'project'> => {
-        const full = authority.isOrganizationAdmin || project.members.length > 0
+        const full = authority.isOrganizationAdmin || project.members.length > 0 || project.teams.length > 0
         return {
           card: {
             ref: { kind: 'project', id: project.id },
@@ -137,12 +148,11 @@ const readDirectory = async (
     prisma.project.findMany({
       where: { AND: [directoryWhere(viewer, options), boundary] },
       include: {
-        ...projectCountsInclude,
+        ...projectViewerCountsInclude(viewer.userId),
         members: {
           select: {
             role: true,
             userId: true,
-
           },
           orderBy: { createdAt: 'asc' },
         },
@@ -165,6 +175,7 @@ const readDirectory = async (
         userId: parseUserId(member.userId),
       }))
     const viewerIsMember = project.members.some((member) => member.userId === viewer.userId)
+      || isMirroredUoaTeamMember(project, viewer)
     const base = {
       description: project.description,
       id: parseProjectId(project.id),
@@ -175,7 +186,8 @@ const readDirectory = async (
     if (!viewerIsMember && !viewer.isOrganizationAdmin) {
       return { access: 'limited', ...base }
     }
-    return { access: 'full', ...base, project: mapProjectRecord(project), viewerIsMember }
+    const viewerCanWrite = !project.archivedAt && (viewer.isOrganizationAdmin || viewerIsMember)
+    return { access: 'full', ...base, project: mapProjectRecord(project, { viewerCanWrite }), viewerIsMember }
   })
   return { rows: projects, data }
 }
