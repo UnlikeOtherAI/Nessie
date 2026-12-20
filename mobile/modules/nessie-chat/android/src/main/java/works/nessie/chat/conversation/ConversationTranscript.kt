@@ -273,7 +273,6 @@ internal fun ConversationTranscript(
     var removing by remember(state) { mutableStateOf<JSONObject?>(null) }
     var reacting by remember(state) { mutableStateOf<JSONObject?>(null) }
     var editText by remember(state) { mutableStateOf("") }
-    var emoji by remember(state) { mutableStateOf("") }
     val newest = latest?.id.orEmpty()
     val pending = draft.attempt?.takeUnless { attempt ->
         attempt.optBoolean("sourcePosted") || state.rows.any { row ->
@@ -372,7 +371,7 @@ internal fun ConversationTranscript(
             ConversationMessage(
                 session, route, channel, agents, people, message, highlighted == message.id, { state.refresh++ },
                 onReact = { mutate("POST", "/reactions", JSONObject().put("emoji", it)) },
-                onChooseReaction = { emoji = ""; reacting = message },
+                onChooseReaction = { reacting = message },
                 onCopy = { text ->
                     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
                         .setPrimaryClip(ClipData.newPlainText(copy("Messages"), text))
@@ -433,14 +432,13 @@ internal fun ConversationTranscript(
             message = if (conversationTicketCanDelete(channel, message)) copy("conversation.deleteTicketCard") else null)
     }
     reacting?.let { message ->
-        NessieSheet(copy("Emoji"), true, { reacting = null },
-            confirm = NessieSheetAction(copy("Reaction"), enabled = emoji.isNotBlank()) {
-                actions.submit(message.id, copy("Try again")) {
-                    session.post("${route.threadApi}/messages/${segment(message.id)}/reactions",
-                        JSONObject().put("emoji", emoji.trim()))
-                    reacting = null
-                    state.refresh++
-                }
-            }) { NessieTextField(emoji, { emoji = it }, copy("Emoji")) }
+        ConversationReactionPicker(copy, actions.busy != null, { reacting = null }) { emoji ->
+            actions.submit(message.id, copy("Try again")) {
+                session.post("${route.threadApi}/messages/${segment(message.id)}/reactions",
+                    JSONObject().put("emoji", emoji))
+                reacting = null
+                state.refresh++
+            }
+        }
     }
 }
