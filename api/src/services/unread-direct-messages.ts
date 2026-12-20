@@ -14,6 +14,7 @@ import { z } from 'zod'
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import {
   loadUnreadCountsByThread,
+  resolveDmUserId,
   type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
 import {
@@ -106,6 +107,9 @@ const listUnreadChannels = async (
     select: {
       id: true,
       label: true,
+      type: true,
+      dmKey: true,
+      systemChannelType: true,
       threads: { orderBy: { createdAt: 'asc' }, select: { agentId: true, id: true } },
     },
   })
@@ -118,20 +122,21 @@ const listUnreadChannels = async (
   const threadIds = candidateThreadIds.filter((id) => roomThreadIds.has(id))
   const unreadByThread = await loadUnreadCountsByThread(prisma, threadIds, input.userId)
   return channels.flatMap((channel) => {
+    const dmUserId = resolveDmUserId(channel, input.userId)
     const defaultThreadId = channel.threads.find((thread) => !thread.agentId)?.id
     const unreadThreads = channel.threads.flatMap(({ id }) => {
       const count = unreadByThread.get(id) ?? 0
       return count > 0 ? [{ id, count }] : []
     })
     if (channelId) return unreadThreads.map(({ id, count }) => ({
-      id: channel.id, label: channel.label, previewThreadIds: [id], unreadCount: count,
+      dmUserId, id: channel.id, label: channel.label, previewThreadIds: [id], unreadCount: count,
     }))
     const previewThreadIds = directOnly
       ? unreadThreads.filter((thread) => thread.id === defaultThreadId).map((thread) => thread.id)
       : unreadThreads.map((thread) => thread.id)
     const unreadCount = unreadThreads.reduce((total, thread) => total + thread.count, 0)
     return previewThreadIds.length > 0
-      ? [{ id: channel.id, label: channel.label, previewThreadIds, unreadCount }]
+      ? [{ dmUserId, id: channel.id, label: channel.label, previewThreadIds, unreadCount }]
       : []
   })
 }
@@ -141,6 +146,7 @@ const listUnreadMessages = async (
   input: UnreadMessageViewer,
   directOnly: boolean,
   channelId?: string,
+  personDisplays?: LivePersonDisplayResolver,
 ): Promise<UnreadMessageRecord[]> => {
   const unreadChannels = await listUnreadChannels(prisma, input, directOnly, channelId)
   const latestMessageIdByThread = await findLatestUnreadMessageByThread(prisma, {
@@ -149,19 +155,31 @@ const listUnreadMessages = async (
   })
   if (latestMessageIdByThread.size === 0) return []
 
-  const messages = await prisma.message.findMany({
-    where: { id: { in: [...latestMessageIdByThread.values()] } },
-    select: {
-      id: true,
-      threadId: true,
-      rootMessageId: true,
-      content: true,
-      createdAt: true,
-      deletedAt: true,
-      agentId: true,
-      ...previewMessageInclude,
-    },
-  })
+  const dmUserIds = [...new Set(unreadChannels.flatMap((channel) => (channel.dmUserId ? [channel.dmUserId] : [])))]
+  const [messages, dmPeople] = await Promise.all([
+    prisma.message.findMany({
+      where: { id: { in: [...latestMessageIdByThread.values()] } },
+      select: {
+        id: true,
+        threadId: true,
+        rootMessageId: true,
+        content: true,
+        createdAt: true,
+        deletedAt: true,
+        agentId: true,
+        ...previewMessageInclude,
+      },
+    }),
+    dmUserIds.length > 0 && personDisplays
+      ? personDisplays.resolve(prisma, {
+          organizationId: input.organizationId,
+          teamId: input.teamId,
+          userIds: dmUserIds,
+          identity: input.uoaIdentity,
+        })
+      : Promise.resolve([]),
+  ])
+  const dmNameByUserId = new Map(dmPeople.map((person) => [person.userId, person.displayName?.trim() || null]))
   const messagesById = new Map(messages.map((message) => [message.id, message]))
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
     requiredScopes: messages.flatMap((message) => message.basisScopes),
@@ -192,7 +210,7 @@ const listUnreadMessages = async (
       })
       const record = {
         channelId: parseChannelId(channel.id),
-        channelLabel: channel.label,
+        channelLabel: (channel.dmUserId ? dmNameByUserId.get(channel.dmUserId) : null) || channel.label,
         href: !access.readable
           ? `/channels/${channel.id}`
           : unreadMessageHref(channel.id, message),
@@ -241,14 +259,21 @@ const unreadMessageHref = (
   return `${path}?message=${encodeURIComponent(message.id)}`
 }
 
-export const listUnreadChannelMessages = (prisma: PrismaClient, viewer: UnreadMessageViewer, channelId?: string) =>
-  listUnreadMessages(prisma, viewer, false, channelId)
+export const listUnreadChannelMessages = (
+  prisma: PrismaClient,
+  viewer: UnreadMessageViewer,
+  channelId?: string,
+  personDisplays?: LivePersonDisplayResolver,
+) =>
+  listUnreadMessages(prisma, viewer, false, channelId, personDisplays)
 
 export const listUnreadDirectMessages = async (
   prisma: PrismaClient,
   viewer: UnreadMessageViewer,
+  personDisplays?: LivePersonDisplayResolver,
 ): Promise<UnreadDirectMessageRecord[]> =>
-  (await listUnreadMessages(prisma, viewer, true)).map(({ href: _href, threadId: _threadId, ...item }) => item)
+  (await listUnreadMessages(prisma, viewer, true, undefined, personDisplays))
+    .map(({ href: _href, threadId: _threadId, ...item }) => item)
 
 export const markUnreadChannelMessagesRead = async (
   prisma: PrismaClient,
@@ -309,7 +334,7 @@ export const listChannelsInboxUnread = async (
   personDisplays?: LivePersonDisplayResolver,
 ): Promise<ChannelsInboxUnreadResponse> => {
   const [unreadRecords, threadActivity] = await Promise.all([
-    listUnreadChannelMessages(prisma, viewer),
+    listUnreadChannelMessages(prisma, viewer, undefined, personDisplays),
     listThreadActivity(prisma, {
       ...viewer,
       ...(personDisplays ? { personDisplays } : {}),

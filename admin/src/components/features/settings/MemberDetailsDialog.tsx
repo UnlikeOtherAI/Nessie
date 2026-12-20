@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isAdminRole, type MemberRosterPermissions, type TeamMemberRecord } from '@nessie/schemas'
+import { isAdminRole, isUoaGuestRole, type MemberRosterPermissions, type TeamMemberRecord } from '@nessie/schemas'
+import i18n from '../../../i18n/i18n'
 
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { OwnershipTransferDialog } from '../people/OwnershipTransferDialog'
@@ -90,9 +91,11 @@ export const MemberDetailsDialog = ({
   )
   const organizationRoleOptions = permissions?.orgRoleOptions
   const roleOptions = useMemo(() => {
-    const options = scope === 'team'
+    const rawOptions = scope === 'team'
       ? permissions?.teamRoleOptions ?? []
       : organizationRoleOptions ?? []
+    // A full member is never turned into a guest (docs/standards/project-guests.md).
+    const options = rawOptions.filter((option) => !isUoaGuestRole(option))
     const currentRole = scope === 'team' ? member?.teamRole : member?.orgRole
     return scope === 'team' && currentRole && !options.includes(currentRole)
       ? [currentRole, ...options]
@@ -201,7 +204,11 @@ export const MemberDetailsDialog = ({
               onChange={(event) => chooseRole(event.target.value)}
               value={role}
             >
-              {roleOptions.map((option) => <option key={option} value={option}>{t(`members.roles.${option}`)}</option>)}
+              {roleOptions.map((option) => {
+                const roleKey = `members.roles.${option}`
+                const label = i18n.exists(roleKey, { ns: 'settings' }) ? t(roleKey) : option
+                return <option key={option} value={option}>{label}</option>
+              })}
             </Select>
             {!canChangeRole ? (
               <p className="text-xs text-[color:var(--tx3)]">

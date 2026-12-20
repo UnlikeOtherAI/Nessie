@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { DelegatedTicketWorkSchema, parseAgentId, type TaskCommentRecord, type TaskAttachmentRecord } from '@nessie/schemas'
 import { projectTicketActors, readTicketActorDisplay } from '../src/ticket-actor-display.js'
 import { projectTicketComments, projectTicketAttachments } from '../src/ticket-comment-display.js'
+import type { ProjectTaskRecord } from '../src/project-task-records.js'
 import { mapProjectTask, projectTaskInclude } from '../src/project-task-records.js'
 import { seedTaskActivity } from './task-activity-db-fixture.js'
 
@@ -84,6 +85,67 @@ test('a missing owner never matches an unattended viewer', async () => {
   const actors = await readTicketActorDisplay(prisma, { organizationId: 'org', teamId: 'team',
     viewerUserId: null, agentIds: ['unowned'], personNames: async () => new Map() })
   assert.deepEqual(actors.get('unowned'), { kind: 'unavailable' })
+})
+
+test('projectTicketActors resolves live names for UOA assignees and owners with null stored displayName', async () => {
+  const assigneeUserId = '10000000-0000-4000-8000-000000000011'
+  const ownerUserId = '10000000-0000-4000-8000-000000000012'
+  const lookedUp: string[][] = []
+  const prisma = {
+    agent: { findMany: async () => [] },
+  } as unknown as PrismaClient
+
+  const uoaAssignedTask = {
+    id: '20000000-0000-4000-8000-000000000001',
+    organizationId: '30000000-0000-4000-8000-000000000001',
+    projectId: '40000000-0000-4000-8000-000000000001',
+    boardId: null,
+    iterationId: null,
+    fieldValues: {},
+    externalLink: null,
+    storyPoints: null,
+    agentId: null,
+    parentTaskId: null,
+    type: null,
+    runId: null,
+    status: 'assigned',
+    priority: 'medium',
+    dueDate: null,
+    archivedAt: null,
+    title: 'Support ticket',
+    purpose: null,
+    detail: null,
+    assigneeUserId,
+    assigneeAgentId: null,
+    assigneeName: null,
+    ownerUserId,
+    ownerName: null,
+    createdByUserId: ownerUserId,
+    labels: [],
+    commentCount: 0,
+    attachmentCount: 0,
+    evalProgress: null,
+    viewerCanEdit: true,
+    createdAt: '2026-12-20T10:00:00.000Z',
+    updatedAt: '2026-12-20T10:00:00.000Z',
+  } satisfies ProjectTaskRecord
+
+  const [projected] = await projectTicketActors(prisma, [uoaAssignedTask], {
+    organizationId: uoaAssignedTask.organizationId,
+    teamId: '50000000-0000-4000-8000-000000000001',
+    viewerUserId: ownerUserId,
+    personNames: async (userIds) => {
+      lookedUp.push([...userIds])
+      return new Map([
+        [assigneeUserId, 'QA Support Member'],
+        [ownerUserId, 'Ondra Rafaj'],
+      ])
+    },
+  })
+
+  assert.deepEqual(lookedUp, [[assigneeUserId, ownerUserId]])
+  assert.equal(projected?.assigneeName, 'QA Support Member')
+  assert.equal(projected?.ownerName, 'Ondra Rafaj')
 })
 
 test('delegated work cannot carry private references or free text', () => {

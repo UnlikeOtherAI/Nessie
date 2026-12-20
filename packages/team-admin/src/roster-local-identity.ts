@@ -11,9 +11,12 @@ import type { PrismaClient } from '@prisma/client'
  * id for a stranger, and anything keyed on it (agent ownership, mentions,
  * direct messages) would then point across a tenant boundary.
  *
- * The membership predicate is therefore not an optimisation; it is the tenancy
- * boundary. A returned `userId` means "the local row **in this organization**,
- * when one exists" — never an identity claim about the subject.
+ * The organization-scoped predicate (`OrganizationMember` for legacy/local
+ * principals, or `ProductAccountLink` for UOA-bound principals who have signed
+ * into this organization without a local `OrganizationMember` row) is
+ * therefore not an optimisation; it is the tenancy boundary. A returned
+ * `userId` means "the local row **in this organization**, when one exists" —
+ * never an identity claim about the subject.
  *
  * Deactivated members are still resolved: they are real principals in this
  * organization whose rows must still render (as departed) rather than vanish.
@@ -29,8 +32,11 @@ export const resolveLocalUserIdsByUoaSub = async (
 
   const users = await prisma.user.findMany({
     where: {
-      organizationMembers: { some: { organizationId } },
       uoaSub: { in: subs },
+      OR: [
+        { organizationMembers: { some: { organizationId } } },
+        { productAccountLinks: { some: { organizationId } } },
+      ],
     },
     select: { id: true, uoaSub: true },
   })

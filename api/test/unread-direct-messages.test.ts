@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
+import { personDmKey } from '@nessie/schemas'
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 
 import { listUnreadChannelMessages, listUnreadDirectMessages } from '../src/services/unread-direct-messages.js'
 import { answerRoomCountedThreads } from './fixtures/room-counted-threads.js'
@@ -20,6 +22,7 @@ const visibleAgentId = '00000000-0000-4000-8000-000000000011'
 const viewer = { organizationId, teamId, userId }
 
 const channel = (input: {
+  dmKey?: string | null
   id: string
   label: string
   threadId: string
@@ -28,9 +31,11 @@ const channel = (input: {
   archivedAt: null,
   createdAt: new Date('2026-08-01T00:00:00.000Z'),
   description: null,
-  dmKey: input.type === 'dm'
-    ? [organizationId, teamId, userId, foreignUserId].join(':')
-    : null,
+  dmKey: input.dmKey !== undefined
+    ? input.dmKey
+    : input.type === 'dm'
+      ? [organizationId, teamId, userId, foreignUserId].join(':')
+      : null,
   id: input.id,
   label: input.label,
   organizationId,
@@ -60,7 +65,12 @@ const message = {
   threadId: dmThreadId,
 }
 
-const makePrisma = (options: { unreadCount?: number; restricted?: boolean } = {}) => {
+const makePrisma = (options: {
+  dmKey?: string
+  dmLabel?: string
+  unreadCount?: number
+  restricted?: boolean
+} = {}) => {
   const unreadCount = options.unreadCount ?? 2
   const agents = [
     {
@@ -142,7 +152,13 @@ const makePrisma = (options: { unreadCount?: number; restricted?: boolean } = {}
       findMany: async (args: { where: { AND?: unknown[]; type?: string } }) => {
         if (args.where.type) assert.equal(args.where.AND?.length, 1)
         return [
-          channel({ id: dmChannelId, label: 'Ada Lovelace', threadId: dmThreadId, type: 'dm' }),
+          channel({
+            dmKey: options.dmKey,
+            id: dmChannelId,
+            label: options.dmLabel ?? 'Ada Lovelace',
+            threadId: dmThreadId,
+            type: 'dm',
+          }),
           channel({ id: standardChannelId, label: 'general', threadId: standardThreadId, type: 'standard' }),
         ].filter((row) => !args.where.type || row.type === args.where.type)
       },
@@ -238,4 +254,31 @@ test('a restricted unread entry links to its channel without identifying the mes
   assert.equal(items[0]?.href, `/channels/${dmChannelId}`)
   assert.equal(items[0]?.latestMessage.content, '')
   assert.equal(items[0]?.latestMessage.restricted, true)
+})
+
+test('unread 1:1 human DMs resolve the participant live display name instead of Direct Message', async () => {
+  const dmKey = personDmKey({ organizationId, teamId, userIds: [userId, foreignUserId] })
+  const prisma = makePrisma({ dmKey, dmLabel: 'Direct Message' })
+  const resolvedIds: string[][] = []
+  const personDisplays: LivePersonDisplayResolver = {
+    invalidateOrganization: () => {},
+    resolve: async (_prisma, input) => {
+      resolvedIds.push([...input.userIds])
+      return [{
+        userId: foreignUserId,
+        subject: 'uoa_owner',
+        displayName: 'Ondra Rafaj',
+        email: 'ondra@example.test',
+        avatarUrl: null,
+        lifecycle: 'ACTIVE',
+      }]
+    },
+  }
+
+  const directItems = await listUnreadDirectMessages(prisma, viewer, personDisplays)
+  const channelItems = await listUnreadChannelMessages(prisma, viewer, undefined, personDisplays)
+
+  assert.deepEqual(resolvedIds, [[foreignUserId], [foreignUserId]])
+  assert.equal(directItems[0]?.channelLabel, 'Ondra Rafaj')
+  assert.equal(channelItems[0]?.channelLabel, 'Ondra Rafaj')
 })

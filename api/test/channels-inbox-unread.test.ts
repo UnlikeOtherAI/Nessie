@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { personDmKey, type AuthorizedActionContext } from '@nessie/schemas'
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import Fastify from 'fastify'
 
 import { registerUnreadDirectMessageRoutes } from '../src/routes/unread-direct-messages.js'
@@ -97,9 +98,9 @@ dbTest('Channels > INBOX unread, threads, and mark-read respect team boundary an
     const sharedRoom = await makeRoom({
       teamId: teamA.id, projectId: rootProject.id, label: 'Town Hall', type: 'standard',
     })
-    const dmKey = [organizationId, teamA.id, viewerId, senderId].sort().join(':')
+    const dmKey = personDmKey({ organizationId, teamId: teamA.id, userIds: [viewerId, senderId] })
     const dmRoom = await makeRoom({
-      teamId: teamA.id, projectId: rootProject.id, label: 'Sender DM', type: 'dm', dmKey,
+      teamId: teamA.id, projectId: rootProject.id, label: 'Direct Message', type: 'dm', dmKey,
     })
 
     // Seed unread messages
@@ -184,10 +185,24 @@ dbTest('Channels > INBOX unread, threads, and mark-read respect team boundary an
       actionContext: { requestId: 'channels-inbox-unread-test' },
       tenant: { organizationId, teamId: teamA.id },
     }
+    const personDisplays: LivePersonDisplayResolver = {
+      invalidateOrganization: () => {},
+      resolve: async (_prisma, input) =>
+        input.userIds.includes(senderId)
+          ? [{
+              userId: senderId,
+              subject: null,
+              displayName: 'Ondra Rafaj',
+              email: null,
+              avatarUrl: null,
+              lifecycle: null,
+            }]
+          : [],
+    }
     const app = Fastify()
     registerUnreadDirectMessageRoutes(app, {
       prisma,
-      personDisplays: { resolve: async () => [] },
+      personDisplays,
       realtimeHub: {
         publishWs: async (_targets, event) => {
           realtimeEvents.push(event.event)
@@ -206,6 +221,7 @@ dbTest('Channels > INBOX unread, threads, and mark-read respect team boundary an
     assert.equal(initialBody.projects[0].unreadCount, 2)
     assert.equal(initialBody.direct.length, 1)
     assert.equal(initialBody.direct[0].channelId, dmRoom.channel.id)
+    assert.equal(initialBody.direct[0].label, 'Ondra Rafaj')
     assert.equal(initialBody.shared.length, 1)
     assert.equal(initialBody.shared[0].channelId, sharedRoom.channel.id)
     assert.equal(initialBody.projectsUnreadTotal, 2)

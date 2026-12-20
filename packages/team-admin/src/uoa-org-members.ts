@@ -1,11 +1,12 @@
 import { createUoaSubjectAssertion } from '@nessie/runtime'
-import type {
-  MemberInvitationTarget,
-  MemberTeamAccess,
-  MemberRosterPermissions,
-  TeamInvitationRecord,
-  UoaSessionIdentity,
-  TeamMemberRecord,
+import {
+  isUoaGuestRole,
+  type MemberInvitationTarget,
+  type MemberTeamAccess,
+  type MemberRosterPermissions,
+  type TeamInvitationRecord,
+  type UoaSessionIdentity,
+  type TeamMemberRecord,
 } from '@nessie/schemas'
 import type { PaginationMeta } from '@nessie/schemas'
 
@@ -17,6 +18,7 @@ import {
   type UoaRosterDeps,
 } from './uoa-org-request.js'
 import {
+  adjustFilteredRosterMeta,
   delegatedSettings,
   keepRosterRow,
   parseOrgMembers,
@@ -111,10 +113,12 @@ export const listOrganisationMembers = async (
     deps,
   )
   const permissions = asRecord(asRecord(payload)?.permissions)
+  const rawItems = [...parseOrgMembers(payload).values()]
+  // A guest of the organisation is on its UOA roster but is not one of its members.
+  const items = rawItems.filter((item) => keepRosterRow(item.orgRole, query))
   return {
-    // A guest of the organisation is on its UOA roster but is not one of its members.
-    items: [...parseOrgMembers(payload).values()].filter((item) => keepRosterRow(item.orgRole, query)),
-    meta: parseUoaPaginationMeta(payload),
+    items,
+    meta: adjustFilteredRosterMeta(parseUoaPaginationMeta(payload), rawItems.length, items.length),
     permissions: {
       addMember: permissions?.addMember === true,
       changeMemberRole: permissions?.changeMemberRole === true,
@@ -126,7 +130,9 @@ export const listOrganisationMembers = async (
       ...(Array.isArray(permissions?.orgRoleOptions)
         ? {
             orgRoleOptions: permissions.orgRoleOptions.flatMap((role) =>
-              typeof role === 'string' && role.trim() && role.trim() !== 'owner' ? [role.trim()] : []),
+              typeof role === 'string' && role.trim() && role.trim() !== 'owner' && !isUoaGuestRole(role)
+                ? [role.trim()]
+                : []),
           }
         : {}),
     },
