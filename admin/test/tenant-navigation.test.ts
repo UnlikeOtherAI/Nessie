@@ -210,12 +210,12 @@ const assertUsesTeamSwitchDestination = (source: string, departures: number) => 
   assert.match(source, /resolveTeamSwitchDestination\(\{/)
   assert.match(source, /inNativeShell: isNativeShell\(\)/)
   assert.match(source,
-    /prepareTenantDocumentNavigation\(destination\.href, readCurrentToken\(\)\)/)
+    /prepareTenantDocumentNavigation\(destination\.href, readCurrentToken\(\), sessionAuth\)/)
   // A team's address is another document, and the document leaves through the
   // entry stage (providers/EntryStageProvider.tsx), which keeps the waiting card up
   // until it has gone. The guarded departures are the only document navigations.
   assert.match(source, /const depart = useEntryDeparture\(\)/)
-  const guarded = 'await prepareTenantDocumentNavigation(destination.href, readCurrentToken())'
+  const guarded = 'await prepareTenantDocumentNavigation(destination.href, readCurrentToken(), sessionAuth)'
   assert.ok(source.includes(`depart(${guarded}`) || source.includes('depart(href)'))
   assert.equal(source.match(/\bdepart\(/g)?.length, departures)
   assert.doesNotMatch(source, /window\.location\.(?:assign|replace)\(|window\.location\.href =/)

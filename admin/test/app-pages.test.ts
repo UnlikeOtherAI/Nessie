@@ -12,12 +12,13 @@ import { OUTSIDE_STACK_PATHS, matchSurface } from '../src/navigation/surfaces'
  */
 const NOT_A_PLACE_TO_SEND_SOMEBODY: Record<string, readonly string[]> = {
   'It forwards to a page that is listed': [
-    '/', '/admin', '/admin/keys', '/comms', '/finance', '/finance/live/issuer', '/mail', '/settings',
+    '/', '/admin', '/admin/keys', '/channels/threads', '/comms', '/finance', '/finance/live/issuer', '/mail', '/settings',
     '/settings/hubspot', '/settings/keys', '/settings/usage', '/threads', '/unread-messages',
   ],
   'A filter or a step inside a page that is listed': [
     '/admin/automations/batch-jobs/new', '/admin/billing/cycles', '/admin/computers/sessions',
     '/admin/email-addresses/new', '/admin/phone-numbers/new', '/admin/site-agents/new',
+    '/dev/deeptest/agreement', '/dev/deeptest/example',
     '/channels/inbox/all', '/channels/inbox/direct', '/channels/inbox/shared', '/comms/accounts/connect',
     '/finance/live/*', '/finance/live/credits/preparations', '/finance/live/drafts',
     '/finance/live/general-ledger/accounts/new', '/finance/live/invoices/preparations',

@@ -56,13 +56,19 @@ export const createPublicFormAutosave = <
 
   const hasQueuedFollowUp = () => queued !== null
 
+  // The queue is read through a call: `enqueue` refills it while `drain` is
+  // awaiting a send, which narrowing of a plain read in `drain` cannot see.
+  const takeQueued = (): QueuedBatch<TForm, TPatch> | null => {
+    const taken = queued
+    queued = null
+    return taken
+  }
+
   const drain = async (): Promise<void> => {
     inFlight = true
     options.onPendingChange?.(true)
     try {
-      while (queued !== null) {
-        const batch = queued
-        queued = null
+      for (let batch = takeQueued(); batch !== null; batch = takeQueued()) {
         const sentFieldsRevision = fieldsRevision
         try {
           const saved = await options.send(batch.patch, hasQueuedFollowUp)
@@ -76,8 +82,7 @@ export const createPublicFormAutosave = <
           }
           for (const waiter of batch.waiters) waiter.resolve(saved)
         } catch (error) {
-          const dropped = queued
-          queued = null
+          const dropped = takeQueued()
           if (batch.hasFields || dropped?.hasFields) {
             latestFields = [...confirmedFields]
             fieldsRevision += 1

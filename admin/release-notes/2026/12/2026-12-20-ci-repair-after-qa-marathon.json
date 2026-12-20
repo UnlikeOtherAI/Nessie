@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Fix build and check failures left by the QA marathon merge",
+  "changes": [
+    "Fix three TypeScript errors in the admin app: a pending agent invite only offers Bind to someone who may manage the channel's agents, the public form autosave queue is read correctly after an awaited save fails, and member role options stay strings once guest roles are removed.",
+    "Declare the /channels/threads redirect and the DeepTest pages so the route and code-splitting checks pass, and update the team-switch navigation check for session renewal."
+  ]
+}
