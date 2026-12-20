@@ -155,6 +155,7 @@ internal data class Read<T>(
     val loading: Boolean = true,
     val failed: Boolean = false,
     val accessLost: Boolean = false,
+    val denied: Boolean = false,
 )
 internal val Exception.accessLost: Boolean
     get() = this is PageFailure && code in setOf("HTTP_401", "HTTP_403", "HTTP_404")
@@ -164,7 +165,7 @@ internal suspend fun <T> Read<T>.failedRead(
 ): Read<T> {
     val expired = error is PageFailure && error.code == "HTTP_401"
     val withdraw = error.accessLost && (clearOnAccessLoss || !expired)
-    val pending = if (withdraw) Read<T>(accessLost = true) else copy(loading = true, failed = false)
+    val pending = if (withdraw) Read<T>(accessLost = true, denied = !expired) else copy(loading = true, failed = false)
     if (expired) awaitRenewal(pending)
     return pending.copy(loading = false, failed = true)
 }
@@ -182,7 +183,7 @@ internal fun <T> readPageWithPolicy(
 ): Read<T> {
     var state by remember(key) { mutableStateOf(Read<T>()) }
     LaunchedEffect(key, version, LocalGrantRevision.current) {
-        state = state.copy(loading = true, failed = false, accessLost = false)
+        state = state.copy(loading = true, failed = false, accessLost = false, denied = false)
         state = try { Read(value = load(), loading = false) }
         catch (cancelled: CancellationException) { throw cancelled }
         catch (error: Exception) {

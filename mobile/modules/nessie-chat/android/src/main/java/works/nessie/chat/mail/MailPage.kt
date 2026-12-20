@@ -61,9 +61,9 @@ internal data class AndroidMailAccount(val source: String, val id: String) {
 
 internal fun JSONObject.androidMailAccount() = AndroidMailAccount(text("source"), id)
 
-// Keep only route-scoped cursors while a grant is renewed or the reader
-// takes the whole pane. Message data still follows the directory access policy.
+// Keep navigation and batch identities, never message bodies, during renewal or resize.
 private class MailPagination {
+    val batch = MailBatch()
     var cursor by mutableStateOf<String?>(null)
     var previous by mutableStateOf<List<String?>>(emptyList())
 }
@@ -83,9 +83,13 @@ internal fun MailPage(session: PageSession) {
     val actions = rememberActions()
     val grantRevision = LocalGrantRevision.current
     var accessEpoch by remember(session.route.owner) { mutableIntStateOf(0) }
-    val pagination = remember(session.route.owner, session.route.address, accessEpoch) { MailPagination() }
     val directory = readPageWithPolicy(session.route.owner to accessEpoch, actions.version, clearOnAccessLoss = true) {
         session.page("$MAIL_API/accounts").rows("data")
+    }
+    val pagination = remember(session.route.owner, session.route.address, accessEpoch, directory.denied) { MailPagination() }
+    directory.value?.let { accounts ->
+        val readable = accounts.filter { it.optBoolean("canRead") }.map { it.androidMailAccount() }.toSet()
+        SideEffect { pagination.batch.restrictTo(readable) }
     }
     val latestSession by rememberUpdatedState(session)
     LaunchedEffect(session.route.owner, grantRevision, account) {
@@ -113,7 +117,7 @@ internal fun MailPage(session: PageSession) {
         }
     }
     val list = tail.size <= 2 && tail != listOf("compose")
-    var selection by remember(session.route.owner, accessEpoch, directory.accessLost) {
+    var selection by remember(session.route.owner, accessEpoch, directory.denied) {
         mutableStateOf<MailSelectionId?>(null)
     }
     val mailboxes = directory.value.orEmpty()
@@ -172,9 +176,9 @@ private fun MailDestination(
             }
             selected != null && tail.getOrNull(2) == "compose" -> {
                 if (selected.optBoolean("canCompose")) MailCompose(session, account, selected, folder, actions)
-                else PageNote(session.mail("mail.accessOff"))
+                else MailAccessProblem(session, selected, composing = true)
             }
-            selected != null && !selected.optBoolean("canRead") -> PageNote(session.mail("mail.accessOff"))
+            selected != null && !selected.optBoolean("canRead") -> MailAccessProblem(session, selected)
             selected != null && tail.size == 4 && tail[2] == "threads" && segment(tail[3]).isNotEmpty() ->
                 MailThread(session, account, selected, tail[3], folder, actions)
             selected != null && tail.size == 3 && segment(tail[2]).isNotEmpty() ->
@@ -182,6 +186,27 @@ private fun MailDestination(
             else -> MailList(session, selected, accounts, folder, actions, pagination, reading, onRead)
         }
         PageButton(session.mail("mail.refresh")) { actions.refresh() }
+    }
+}
+
+internal fun AndroidMailAccount.settingsPath(shared: Boolean): String {
+    val mailbox = source == "mailbox"
+    val root = if (mailbox && shared) "/admin/connections/" else "/settings/accounts/"
+    return root + (if (mailbox) "mailbox:" else "comms:") + segment(id)
+}
+
+@Composable
+private fun MailAccessProblem(session: PageSession, row: JSONObject, composing: Boolean = false) {
+    val reason = when {
+        composing -> "mail.draftUnavailable"
+        row.text("status") == "needs_reauthorization" -> "mail.needReconnect"
+        row.text("status") == "disabled" -> "mail.accessOff"
+        else -> "mail.unavailable"
+    }
+    PageNote(session.mail(reason))
+    val account = row.androidMailAccount()
+    if (account.valid) PageButton(session.mail("mail.openSettings")) {
+        session.open(account.settingsPath(row.text("scope") == "shared"))
     }
 }
 
@@ -207,6 +232,7 @@ private fun MailList(
         "folder" to folder, "cursor" to cursor, "pageSize" to "25",
     ))
     val result = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
+    if (result.denied) SideEffect { pagination.batch.clear() }
     if (account != null) PageButton(session.mail("mail.all")) { session.open("/channels/inbox/all") }
     accounts.forEach { row ->
         if (row.androidMailAccount() != account) NessieListRow(mailAccountTitle(row), onClick = {
@@ -257,13 +283,13 @@ private fun MailList(
             filter == "unread" -> "mail.emptyUnread"
             else -> "mail.emptyAll"
         }))
-        MailThreadRows(session, rows, accounts, account, folder, path, actions, reading, onRead)
-        if (previous.isNotEmpty()) PageButton(session.mail("mail.previous")) {
+        MailThreadRows(session, rows, accounts, account, folder, pagination.batch, actions, reading, onRead)
+        if (previous.isNotEmpty()) PageButton(session.mail("mail.previous"), actions.busy == null) {
             pagination.cursor = previous.last()
             pagination.previous = previous.dropLast(1)
         }
         data.text("nextCursor").takeIf { it.isNotEmpty() && it != cursor }?.let { next ->
-            PageButton(session.mail("mail.next")) {
+            PageButton(session.mail("mail.next"), actions.busy == null) {
                 pagination.previous = previous + cursor
                 pagination.cursor = next
             }
