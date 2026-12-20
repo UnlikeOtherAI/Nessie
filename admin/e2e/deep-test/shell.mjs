@@ -41,29 +41,41 @@ const DOCUMENT = {
   ],
 }
 
-const SAMPLE_FINDING = {
+const SAMPLE_FINDING_SUMMARY = {
   id: FINDING_ID,
   severity: 'high',
   confidence: 'confirmed',
   title: FINDING_TITLE,
-  location: { file: 'src/orders/get.ts', line: 42 },
-  summary: 'GET /orders/:id returns any order without checking the caller owns it.',
-  impact: 'Any signed-in user can read another customer order.',
+  where: 'src/orders/get.ts:42',
+  ticket: null,
+}
+
+const SAMPLE_FINDING = {
+  ...SAMPLE_FINDING_SUMMARY,
+  statement: 'GET /orders/:id returns any order without checking the caller owns it.',
+  rule: 'authorization.tenant-scope',
+  foundAt: '2026-12-20T09:12:00.000Z',
+  fixBy: '2026-12-27T09:12:00.000Z',
+  scoring: { exploitability: 4, exposure: 4, impact: 5 },
+  found: ['The handler reads the order by primary key without scoping to the signed-in organisation.'],
+  impact: ['Any signed-in user can read another customer order.'],
+  path: ['GET /orders/:id', 'src/orders/get.ts:42'],
+  fix: ['Filter by the authenticated caller organisation and user ID.'],
   evidence: [
     {
-      id: 'ev-1',
-      label: 'Missing tenant filter',
-      file: 'src/orders/get.ts',
+      path: 'src/orders/get.ts',
       startLine: 40,
-      endLine: 45,
-      code: 'export async function getOrder(id: string) {\n  return db.orders.findUnique({ where: { id } })\n}',
-      note: 'No organisation or owner predicate on the query.',
+      lines: [
+        'export async function getOrder(id: string) {',
+        '  return db.orders.findUnique({ where: { id } })',
+        '}',
+      ],
+      highlight: [41, 41],
       verified: true,
     },
   ],
-  fix: 'Filter by the authenticated caller organisation and user ID.',
-  recheck: ['Request another customer order and assert HTTP 404.'],
-  ticket: null,
+  checklist: [{ text: 'Request another customer order and assert HTTP 404.', passed: null }],
+  secondOpinion: { state: 'agreed', text: 'Confirmed cross-tenant read on the order route.' },
 }
 
 const createLiveBridge = (seed) => {
@@ -80,13 +92,13 @@ const createLiveBridge = (seed) => {
       return {
         access: {
           organisation: 'Northwind Labs',
+          viewerName: 'Navigation E2E',
           identity: { state: 'none' },
           agreement: {
             state: 'signed',
             by: 'Navigation E2E',
             role: 'Head of Engineering',
             at: '2026-12-20T10:00:00.000Z',
-            version: '1.0',
           },
           waiting: [
             {
@@ -104,6 +116,7 @@ const createLiveBridge = (seed) => {
     return {
       access: {
         organisation: 'Northwind Labs',
+        viewerName: 'Navigation E2E',
         identity,
         agreement,
         waiting: [],
@@ -166,7 +179,6 @@ const createLiveBridge = (seed) => {
           by: 'Navigation E2E',
           role: body.role || 'CTO',
           at: '2026-12-20T10:01:00.000Z',
-          version: body.version || '1.0',
         }
         return ok(accessPayload(), 201)
       }
@@ -206,8 +218,8 @@ const createLiveBridge = (seed) => {
             finishedAt: null,
             branch: body.branch || 'main',
             commit: 'HEAD',
-            findingCount: 0,
-            stage: { step: 2, total: 5, label: 'Reading code' },
+            findings: 0,
+            parts: [{ kind: 'security', done: 2, total: 5 }],
           },
         }
         projects.unshift(project)
@@ -237,7 +249,7 @@ const createLiveBridge = (seed) => {
         return ok({
           finding: {
             ...SAMPLE_FINDING,
-            ticket: linked ? { key: linked.key, state: 'todo' } : null,
+            ticket: linked ? { id: linked.taskId, key: linked.key, progress: 'todo' } : null,
           },
           projectName: project?.name ?? 'Payments service',
           commit: project?.review?.commit ?? 'abc1234',
@@ -255,14 +267,13 @@ const createLiveBridge = (seed) => {
           project,
           reviews: project.review ? [project.review] : [],
           findings: isFinished
-            ? [{ ...SAMPLE_FINDING, ticket: linked ? { key: linked.key, state: 'todo' } : null }]
+            ? [{ ...SAMPLE_FINDING_SUMMARY, ticket: linked ? { id: linked.taskId, key: linked.key, progress: 'todo' } : null }]
             : [],
           coverage: isFinished
             ? {
-                files: { checked: 18, skipped: 0 },
-                startedAt: project.review.startedAt,
-                finishedAt: project.review.finishedAt,
-                model: 'deeptest-v2',
+                files: { total: 18, checked: 18, context: 0, leftOut: 0 },
+                limits: [],
+                rules: [{ key: 'authorization.tenant-scope', title: 'Tenant scope', checked: 18, passed: 17, problems: 1, undecided: 0 }],
               }
             : null,
           memberCount: members.length,
@@ -289,7 +300,8 @@ const createLiveBridge = (seed) => {
             finishedAt: '2026-12-20T09:12:00.000Z',
             branch: 'main',
             commit: 'abc1234',
-            findingCount: 1,
+            findings: 1,
+            parts: [{ kind: 'security', done: 5, total: 5 }],
           },
         })
         membersByProject.set(EXISTING_PROJECT_ID, [
