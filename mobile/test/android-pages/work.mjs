@@ -51,7 +51,9 @@ export function androidWork(form) {
   const calendars = [
     { id: randomUUID(), kind: 'team', name: 'Studio holidays', projectId: null, mine: false, canChange: false, events: [] },
     { id: randomUUID(), kind: 'person', name: null, projectId: null, mine: true, canChange: true, events: [] },
+    { id: randomUUID(), kind: 'team', name: 'Studio reviews', projectId: null, mine: false, canChange: false, events: [] },
   ]
+  const reviewId = randomUUID()
   const accounts = [{ id: randomUUID(), provider: 'google', account: 'alex@studio.invalid', state: 'connected' }]
   const meetings = []
   const statusId = randomUUID()
@@ -113,6 +115,10 @@ export function androidWork(form) {
       const from = searchParams.get('from')
       const to = searchParams.get('to')
       const at = h => new Date(Date.parse(from) + h * 3600000).toISOString()
+      const review = {
+        id: reviewId, title: 'Print review', start: at(11), end: at(12), allDay: false,
+        everyone: false, attendees: [ids.colleague],
+      }
       const roster = [{ userId: ids.user, self: true, displayName: me, colour: null },
         { userId: ids.colleague, self: false, displayName: colleague, colour: null }]
       const workingHours = { timeZone: 'UTC', days: Object.fromEntries(
@@ -120,12 +126,17 @@ export function androidWork(form) {
       const people = roster.filter(person => !searchParams.has('people') ||
         searchParams.get('people').split(',').includes(person.userId)).map(person => ({
         ...person, sharing: person.self ? 'everything' : 'busy', calendar: 'connected', workingHours, timeOff: [],
+        ...(person.self ? { connections: accounts } : {}),
         events: person.self ? [{ id: 'proof', title: 'Review colour proof', online: true, allDay: false,
           start: at(9), end: at(11), guests: [guest], guestReplies: ['accepted'] },
         { id: 'design', title: 'Cover design', start: at(10), end: at(11.5), allDay: false }, ...meetings]
-          : [{ id: 'busy', start: at(8), end: at(10), allDay: false }],
+          : [{ id: 'busy', start: at(8), end: at(10), allDay: false },
+            { id: 'n0', title: review.title, start: review.start, end: review.end, allDay: false,
+              people: review.attendees }],
       }))
-      return reply({ from, to, roster, people, calendars, items: [] })
+      const weekCalendars = calendars.map(calendar => calendar.name === 'Studio reviews'
+        ? { ...calendar, events: [review] } : calendar)
+      return reply({ from, to, roster, people, calendars: weekCalendars, items: [] })
     }
     if (pathname === formPath) return reply(form)
     if (pathname === formPath + '/submissions') return reply({ submissions: [message] })
