@@ -155,12 +155,14 @@ export function isStandalonePdfIssuePermitted(
   params: {
     isDomestic: boolean
     isVatRegistered: boolean
+    isVatGroup?: boolean
     issueDate: string
-    enterpriseSizeTier?: 'large_or_eti' | 'sme_or_micro'
+    enterpriseSizeTier?: 'large_or_eti' | 'vat_group' | 'sme_or_micro'
   },
 ): boolean {
   const gate = spec.eInvoicing2026.pdfIssuePermitted
-  const isDeferredSmeCohort = !params.isVatRegistered || params.enterpriseSizeTier === 'sme_or_micro'
+  const isVatGroup = Boolean(params.isVatGroup || params.enterpriseSizeTier === 'vat_group')
+  const isDeferredSmeCohort = !isVatGroup && (!params.isVatRegistered || params.enterpriseSizeTier === 'sme_or_micro')
   if (!params.isDomestic) {
     if (!gate.crossBorderB2b) return false
     const cutoff = isDeferredSmeCohort
@@ -169,9 +171,9 @@ export function isStandalonePdfIssuePermitted(
     if (cutoff && params.issueDate >= cutoff) return false
     return true
   }
-  if (params.isVatRegistered) {
+  if (params.isVatRegistered || isVatGroup) {
     if (!gate.domesticB2bVat) return false
-    const cutoff = params.enterpriseSizeTier === 'sme_or_micro'
+    const cutoff = !isVatGroup && params.enterpriseSizeTier === 'sme_or_micro'
       ? (gate.nonVatPhasedMandateFrom ?? gate.phasedMandateFrom)
       : gate.phasedMandateFrom
     if (cutoff && params.issueDate >= cutoff) return false
@@ -200,10 +202,27 @@ export function convertExactLocalAmount(
 }
 
 const allowedFxMethodsForCountry = (spec: FinanceInvoicingJurisdictionSpec): readonly string[] => {
-  if (spec.countryCode === 'GB') return ['hmrc_period', 'market_selling']
+  // UK offline rules admit only market_selling (exact tax-point date); HMRC monthly period rates require
+  // a live HMRC amendment feed to verify threshold-triggered mid-month changes without false rejections.
+  if (spec.countryCode === 'GB') return ['market_selling']
   if (spec.countryCode === 'CZ') return ['cnb_daily', 'ecb']
   if (spec.currency !== 'EUR') return ['national_central_bank', 'ecb']
   return ['ecb', 'national_central_bank']
+}
+
+/** Compute Orthodox Easter Sunday (Gregorian date in UTC via Meeus Julian algorithm) for Romania BNR holidays. */
+function orthodoxEasterSundayUtc(year: number): Date {
+  const a = year % 4
+  const b = year % 7
+  const c = year % 19
+  const d = (19 * c + 15) % 30
+  const e = (2 * a + 4 * b - d + 34) % 7
+  const month = Math.floor((d + e + 114) / 31)
+  const dayOfMonth = ((d + e + 114) % 31) + 1
+  // Julian-to-Gregorian offset for 1900-2099 is 13 days.
+  const julianAsUtc = new Date(Date.UTC(year, month - 1, dayOfMonth))
+  julianAsUtc.setUTCDate(julianAsUtc.getUTCDate() + 13)
+  return julianAsUtc
 }
 
 /** Official central-bank non-fixing bank holidays by publishing authority (ECB TARGET, ČNB, NBP, MNB, BNR, Nationalbank, Riksbank). */
@@ -237,21 +256,30 @@ function centralBankHolidays(year: number, method: string, countryCode: string):
       ])
     }
     if (countryCode === 'RO') {
+      const orthodoxEaster = orthodoxEasterSundayUtc(year)
       return new Set([
         `${y}-01-01`, `${y}-01-02`, `${y}-01-06`, `${y}-01-07`, `${y}-01-24`,
-        `${y}-05-01`, `${y}-06-01`, `${y}-08-15`, `${y}-11-30`, `${y}-12-01`, `${y}-12-25`, `${y}-12-26`,
+        shiftUtcDate(orthodoxEaster, -2), // Vinerea Mare (Orthodox Good Friday)
+        shiftUtcDate(orthodoxEaster, 1), // A doua zi de Paști (Orthodox Easter Monday)
+        `${y}-05-01`,
+        shiftUtcDate(orthodoxEaster, 50), // A doua zi de Rusalii (Orthodox Pentecost Monday)
+        `${y}-06-01`, `${y}-08-15`, `${y}-11-30`, `${y}-12-01`, `${y}-12-25`, `${y}-12-26`,
       ])
     }
     if (countryCode === 'DK') {
       return new Set([
         `${y}-01-01`, shiftUtcDate(easter, -3), shiftUtcDate(easter, -2), shiftUtcDate(easter, 1),
-        shiftUtcDate(easter, 39), shiftUtcDate(easter, 40), shiftUtcDate(easter, 50),
+        `${y}-05-01`, shiftUtcDate(easter, 39), shiftUtcDate(easter, 40), shiftUtcDate(easter, 50),
         `${y}-06-05`, `${y}-12-24`, `${y}-12-25`, `${y}-12-26`, `${y}-12-31`,
       ])
     }
     if (countryCode === 'SE') {
+      // Swedish Midsummer Eve (Midsommarafton) is always the Friday between June 19 and June 25.
+      const jun19Dow = new Date(Date.UTC(year, 5, 19)).getUTCDay()
+      const midsummerEveDay = 19 + ((5 - jun19Dow + 7) % 7)
       return new Set([
-        ...base, `${y}-01-06`, shiftUtcDate(easter, 39), `${y}-06-06`, `${y}-12-24`, `${y}-12-31`,
+        ...base, `${y}-01-06`, shiftUtcDate(easter, 39), `${y}-06-06`,
+        `${y}-06-${String(midsummerEveDay).padStart(2, '0')}`, `${y}-12-24`, `${y}-12-31`,
       ])
     }
   }
@@ -276,17 +304,6 @@ export function previousCentralBankBusinessDay(isoDate: string, method = 'ecb', 
   return formatIsoDate(cursor)
 }
 
-/** HMRC mid-month period-rate amendments take effect on Wednesdays; reject older rates once a Wednesday has passed. */
-function hasInterveningWednesday(fromIso: string, toIso: string): boolean {
-  const cursor = new Date(fromIso + 'T00:00:00.000Z')
-  const end = new Date(toIso + 'T00:00:00.000Z')
-  while (cursor < end) {
-    cursor.setUTCDate(cursor.getUTCDate() + 1)
-    if (cursor.getUTCDay() === 3) return true
-  }
-  return false
-}
-
 /**
  * Verify whether a recorded delivery location is physically in Northern Ireland (Windsor Framework /
  * HMRC VATNIEU3100): countryCode must be GB and postal code must be a Northern Ireland BT postcode.
@@ -302,9 +319,9 @@ export function isNorthernIrelandDeliveryAddress(
 
 /**
  * Verify FX rate provenance and exact in-force applicability on the statutory tax point:
- * - Method must be statutorily accepted for the issuing jurisdiction (e.g. no HMRC rate for CZ).
- * - HMRC period rates must belong to the tax point's calendar month with NO intervening HMRC weekly
- *   Wednesday mid-month amendment day between `effectiveDate` and the tax point.
+ * - Method must be statutorily accepted and deterministically verifiable offline for the issuing
+ *   jurisdiction (GB uses UK market selling rate at the time of supply; HMRC monthly period rates
+ *   are refused offline until an authoritative HMRC amendment feed is connected).
  * - UK market selling rates must be effective on the exact tax point date.
  * - Daily central-bank rates (ECB / ČNB / national central banks) use their respective official holiday
  *   calendars and accept ONLY the exact tax-point business day or immediately preceding publishing day.
@@ -320,10 +337,6 @@ export function validateLocalTaxFxProvenance(
   if (fx.sourceCurrency !== sourceCurrency || fx.targetCurrency !== localCurrency) return false
   if (!allowedFxMethodsForCountry(spec).includes(fx.method)) return false
   if (fx.effectiveDate > issueDate || fx.effectiveDate > referenceDate) return false
-  if (fx.method === 'hmrc_period') {
-    if (fx.effectiveDate.slice(0, 7) !== referenceDate.slice(0, 7)) return false
-    return !hasInterveningWednesday(fx.effectiveDate, referenceDate)
-  }
   if (fx.method === 'market_selling') {
     return fx.effectiveDate === referenceDate
   }

@@ -83,6 +83,7 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
   if (draft.issueDate && !isStandalonePdfIssuePermitted(spec, {
     isDomestic,
     isVatRegistered: facts.vatStatus === 'registered' || facts.vatStatus === 'identified_person',
+    isVatGroup: facts.regime === 'vat_group',
     issueDate: draft.issueDate.value,
     enterpriseSizeTier: facts.enterpriseSizeTier,
   })) {
@@ -137,10 +138,15 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
       }
     } else if (!isDomestic && facts.supplyKind === 'goods' && !isIntraEu && !isNiToEuGoods && !isEuToNiGoods) {
       supplyContext = 'export_goods'
+      // For EU -> GB deliveries, a UK postcode is mandatory to distinguish Great Britain (export)
+      // from Northern Ireland (BT postcode / Windsor Framework intra-EU supply).
+      const gbDestinationPostcodeMissing = spec.isEuMember && goodsDestinationCountry === 'GB'
+        && !draft.serviceLocation?.address.postalCode?.value.trim()
       const destMatchesExport = goodsDestinationCountry !== null
         && goodsDestinationCountry !== country
         && goodsDestinationCountry === facts.debtorEstablishedCountryCode
         && (!spec.isEuMember || !isEuMemberCountry(goodsDestinationCountry))
+        && !gbDestinationPostcodeMissing
       if (!destMatchesExport) {
         fail(['draft', 'serviceLocation'], 'scenario_unsupported')
       }

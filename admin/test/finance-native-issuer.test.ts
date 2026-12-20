@@ -260,4 +260,14 @@ test('multi-entity team prefill configures UK and Czech companies independently 
   const rulesOptions = taxFields.find(f => f.id === 'rules')?.options.map(o => o.id).filter(Boolean) ?? []
   assert.equal(rulesOptions.includes('v2:CZ'), true)
   assert.equal(rulesOptions.includes('v2:GB'), false)
+
+  // French issuer profile persists enterpriseSizeTier (large_or_eti / vat_group / sme_or_micro) and renders selector for FR.
+  const frForm = { ...issuerForm(null), country: 'FR', currency: 'EUR', rules: 'v2:FR', enterpriseSizeTier: 'sme_or_micro' }
+  const frCmd = issuerSetup(issuerIds, null, frForm, key)
+  assert.equal(frCmd.commercialProfile?.enterpriseSizeTier, 'sme_or_micro')
+  const frTax = issuerFormPresentation(frForm, {}, true, false, k => k, 'FR').tax.flatMap(s => s.fields)
+  assert.deepEqual(
+    frTax.find(f => f.id === 'enterpriseSizeTier')?.options.map(o => o.id).filter(Boolean),
+    ['large_or_eti', 'vat_group', 'sme_or_micro'],
+  )
 })

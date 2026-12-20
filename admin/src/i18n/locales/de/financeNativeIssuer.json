@@ -78,7 +78,8 @@
     "defaultDueDays": "Standard-Zahlungsziel (Tage)",
     "defaultTerms": "Standard-Zahlungsbedingungen",
     "headerNote": "Kopfzeilenhinweis",
-    "footerNote": "Fußzeilenhinweis"
+    "footerNote": "Fußzeilenhinweis",
+    "enterpriseSizeTier": "Unternehmensgröße (E-Rechnung Frankreich)"
   },
   "options": {
     "legalForm": {
@@ -138,6 +139,11 @@
     "kind": {
       "invoice": "Rechnung",
       "credit": "Gutschrift"
+    },
+    "enterpriseSizeTier": {
+      "large_or_eti": "Großunternehmen oder ETI (ab Sept. 2026)",
+      "vat_group": "MwSt.-Gruppe / assujetti unique (ab Sept. 2026)",
+      "sme_or_micro": "KMU oder Kleinstunternehmen (ab Sept. 2027)"
     }
   },
   "seriesTitle": "Nummernserien",
@@ -280,5 +286,5 @@
     "sampleVat": "USt ({{rate}} %)",
     "sampleTotalLabel": "Gesamt"
   },
-  "seriesIssuedCount": "In Reihe ausgestellt"
+  "seriesIssuedCount": "In Reihe nummeriert"
 }

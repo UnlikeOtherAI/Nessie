@@ -19,9 +19,9 @@ export const useSettlementBinding = () => useContext(Binding)
 export const useSettlementContext = () => {
   const binding = useSettlementBinding()
   const admission = useFinancePageAdmission()
-  const { activeEntityId, isLoading: entityLoading } = useActiveFinanceEntity()
-  return useFinancePageRead(['native-settlement-context', activeEntityId], async () => {
+  const { activeEntityId, isLoading: entityLoading, entitySelectionInvalid } = useActiveFinanceEntity()
+  return useFinancePageRead(['native-settlement-context', activeEntityId, entitySelectionInvalid], async () => {
     if (!binding || !admission.organizationId || !admission.teamId) throw new Error('Native binding unavailable')
     return readSettlementContext(await binding.adapter.context(), admission.organizationId, admission.teamId)
-  }, Boolean(binding) && !entityLoading)
+  }, Boolean(binding) && !entityLoading && !entitySelectionInvalid)
 }

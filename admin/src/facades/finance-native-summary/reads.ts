@@ -17,13 +17,13 @@ export const hasNativeAction = (context: NativeHomeContext, requirement: Finance
 export const nativeSummaryFailure = (error: unknown) => error instanceof NativeSummaryLimitError ? 'tooMany'
   : error instanceof ApiClientError && (error.status === 401 || error.status === 403) ? 'denied' : 'unavailable'
 export const useFinanceNativeHomeContext = (enabled = true) => {
-  const { activeEntityId, isLoading: entityLoading } = useActiveFinanceEntity()
+  const { activeEntityId, isLoading: entityLoading, entitySelectionInvalid } = useActiveFinanceEntity()
   return useScopedFinanceRead(
-    ['native-home-context', activeEntityId],
+    ['native-home-context', activeEntityId, entitySelectionInvalid],
     FINANCE_NATIVE_API_BASE + '/context',
     FinanceNativeTransportContextSchema,
     {
-      enabled: enabled && !entityLoading,
+      enabled: enabled && !entityLoading && !entitySelectionInvalid,
       params: activeEntityId ? { entityId: activeEntityId } : undefined,
       scopeError: 'Native Finance context scope mismatch',
     },

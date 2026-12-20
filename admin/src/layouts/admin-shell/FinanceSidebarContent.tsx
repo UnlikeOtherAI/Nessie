@@ -4,6 +4,7 @@ import { useCashPage } from '../../facades/finance-cash/api'
 import { cashAreaLabel, cashPagePath } from '../../facades/finance-cash/presentation'
 import { useFinanceClientCapabilities, useFinanceClientSettings } from '../../facades/finance-clients/hooks'
 import { useFinanceDraftCapabilities } from '../../facades/finance-drafts/reads'
+import { ActiveFinanceEntityProvider, useActiveFinanceEntity, withFinanceEntityParam } from '../../facades/finance-entities/active-entity'
 import { generalLedgerPath, useGeneralLedger } from '../../facades/finance-general-ledger'
 import { hasNativeAction, useFinanceNativeHomeContext } from '../../facades/finance-native-summary/reads'
 import { useFinancePageAdmission } from '../../facades/finance-page-read'
@@ -17,11 +18,15 @@ import { nothingFolds, SidebarMenu, type SidebarMenuGroup, type SidebarMenuModel
 
 export const FinanceSidebarContent = () => {
   const { pathname } = useLocation()
-  return <LiveFinanceMenu pathname={pathname} />
+  return (
+    <ActiveFinanceEntityProvider>
+      <LiveFinanceMenu pathname={pathname} />
+    </ActiveFinanceEntityProvider>
+  )
 }
 
-function row(to: string, label: string, icon: IconName, current: boolean): SidebarMenuRow {
-  return { id: to, kind: 'row', label, to, leading: { icon }, selection: current ? 'current' : undefined }
+function row(id: string, to: string, label: string, icon: IconName, current: boolean): SidebarMenuRow {
+  return { id, kind: 'row', label, to, leading: { icon }, selection: current ? 'current' : undefined }
 }
 
 function group(id: string, rows: SidebarMenuRow[], label?: string): SidebarMenuGroup {
@@ -61,8 +66,10 @@ function LiveFinanceMenu({ pathname }: { pathname: string }) {
   const clientSettings = useFinanceClientSettings(!canReadClients && Boolean(clients.data || clients.isError))
   const canConfigureClients = clientSettings.canUse()
     && clientSettings.data?.teams.some(team => team.id === admission.teamId && team.canConfigure)
+  const { activeEntityId } = useActiveFinanceEntity()
   const dest = (path: string, label: string, icon: IconName, selected?: boolean) =>
-    row(path, label, icon, selected ?? (pathname === path || pathname.startsWith(path + '/')))
+    row(path, withFinanceEntityParam(path, activeEntityId), label, icon,
+      selected ?? (pathname === path || pathname.startsWith(path + '/')))
   const cashDest = (area: Parameters<typeof cashAreaLabel>[0], icon: IconName, label = cashAreaLabel(area, t)) =>
     dest(cashPagePath(area), label, icon)
   const root = [dest('/finance/live', t('title'), 'credits', pathname === '/finance' || pathname === '/finance/live')]

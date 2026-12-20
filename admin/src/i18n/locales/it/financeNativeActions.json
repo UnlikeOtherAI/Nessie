@@ -116,7 +116,8 @@
     "fxTargetCurrency": "Valuta legale locale IVA",
     "fxRate": "Tasso di cambio legale",
     "fxRateDate": "Data del tasso di cambio",
-    "fxRateSource": "Fonte del tasso (es. BCE / ČNB / HMRC)"
+    "fxRateSource": "Fonte del tasso (es. BCE / ČNB / HMRC)",
+    "awarenessDate": "Data di conoscenza dell’evento (facoltativo)"
   },
   "options": {
     "yes": "Sì",

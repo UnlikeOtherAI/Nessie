@@ -3,6 +3,7 @@ import { normalizeOutboundAddress } from '@nessie/agent-mail'
 import { ConnectedMailError, dispatchMailboxSendAction, listConnectedMailAccounts, mailboxForActor,
   mailboxSendFingerprint, MAILBOX_SEND_STALE_CLAIM_WINDOW_MS, type ConnectedMailDeps } from '@nessie/team-admin'
 import { FinanceDraftContentSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { FINANCE_NATIVE_RENDER_VERSION } from '@nessie/schemas/finance-invoice-appearance'
 import type { FinanceNativeLegalRecordCommand } from '@nessie/schemas/finance-native-legal'
 import type { FinanceMailSelection, FinanceMailSend, FinanceMailStatus } from '@nessie/schemas/finance-native-legal'
 import type { FinanceMailProposalReceipt } from '@nessie/schemas/finance-native-legal'
@@ -140,6 +141,7 @@ export function createFinanceNativeMailDelivery(deps: Dependencies) {
     const document = await loadPreparation(db, access, query)
     const artifact = await db.financeNativeArtifact.findFirst({ where: { id: query.artifactId,
       ledgerId: query.ledgerId, documentId: query.documentId, documentVersion: 1,
+      renderVersion: FINANCE_NATIVE_RENDER_VERSION,
       outputs: { some: { format: 'pdf' } },
     }, select: { id: true } })
     if (!artifact) return refuseLegal('artifact_unavailable')
@@ -234,7 +236,8 @@ export function createFinanceNativeMailDelivery(deps: Dependencies) {
       artifactId: query.artifactId, kind: query.documentKind, format: 'pdf' })
     const chunks: Buffer[] = []
     try {
-      if (pdf.receipt.sha256 !== input.pdfSha256 || pdf.receipt.documentVersion !== 1)
+      if (pdf.receipt.sha256 !== input.pdfSha256 || pdf.receipt.documentVersion !== 1
+        || pdf.receipt.renderVersion !== FINANCE_NATIVE_RENDER_VERSION)
         return refuseLegal('artifact_unavailable')
       for await (const chunk of pdf.stream) chunks.push(Buffer.from(chunk))
     } finally { pdf.stream.destroy() }

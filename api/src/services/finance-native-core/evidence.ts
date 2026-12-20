@@ -32,6 +32,9 @@ const checkProfile = (raw: unknown, facts: FinanceNativeCommercialFacts) => {
     && !same(profile.statutoryDisclosures ?? null, facts.statutoryDisclosures ?? null)) {
     return refuse('evidence_mismatch')
   }
+  if ((profile.enterpriseSizeTier ?? null) !== (facts.enterpriseSizeTier ?? null)) {
+    return refuse('evidence_mismatch')
+  }
 }
 const seal = (value: Omit<FinanceNativeDocumentEvidence, 'evidenceHash'>): FinanceNativeDocumentEvidence =>
   FinanceNativeDocumentEvidenceSchema.parse({ ...value, evidenceHash: financeNativeHash(value) })

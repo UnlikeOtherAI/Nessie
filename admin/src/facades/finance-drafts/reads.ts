@@ -21,10 +21,10 @@ export const useFinanceDraftCapabilities = (enabled = true) => useScopedFinanceR
 )
 
 export const useFinanceDraftInventory = (query: FinanceDraftInventoryQuery, enabled: boolean) => {
-  const { activeEntityId, isLoading: entityLoading } = useActiveFinanceEntity()
+  const { activeEntityId, isLoading: entityLoading, entitySelectionInvalid } = useActiveFinanceEntity()
   return useFinanceGetRead(
-    ['draft-inventory', activeEntityId, query], '/api/v1/finance/drafts', FinanceDraftInventorySchema, {
-      enabled: enabled && !entityLoading,
+    ['draft-inventory', activeEntityId, entitySelectionInvalid, query], '/api/v1/finance/drafts', FinanceDraftInventorySchema, {
+      enabled: enabled && !entityLoading && !entitySelectionInvalid,
       params: activeEntityId ? { ...query, entityId: activeEntityId } : query,
       verify: (data, admission) => data.drafts.every(row =>
         row.organizationId === admission.organizationId && row.teamId === admission.teamId),
@@ -33,11 +33,11 @@ export const useFinanceDraftInventory = (query: FinanceDraftInventoryQuery, enab
 }
 
 export const useFinanceDraftRecord = (id: string, enabled: boolean) => {
-  const { activeEntityId, isLoading: entityLoading } = useActiveFinanceEntity()
+  const { activeEntityId, isLoading: entityLoading, entitySelectionInvalid } = useActiveFinanceEntity()
   return useScopedFinanceRead(
-    ['draft-record', activeEntityId, id],
+    ['draft-record', activeEntityId, entitySelectionInvalid, id],
     `/api/v1/finance/drafts/${encodeURIComponent(id)}`,
     FinanceDraftRecordSchema,
-    { enabled: enabled && !entityLoading, params: activeEntityId ? { entityId: activeEntityId } : undefined, verify: data => data.id === id },
+    { enabled: enabled && !entityLoading && !entitySelectionInvalid, params: activeEntityId ? { entityId: activeEntityId } : undefined, verify: data => data.id === id },
   )
 }

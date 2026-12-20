@@ -16,7 +16,7 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
       euVatPrefix: 'GB', vatScheme: 'GB_VAT', domesticTaxIdScheme: null,
       standardRatePercent: '20', reducedRatePercents: ['5'], zeroRatePermitted: true,
       vatPattern: '^(GB\\d{9}(\\d{3})?|GB(GD|HA)\\d{3}|XI\\d{9}(\\d{3})?)$', vatExample: 'GB999999973',
-      fxMethod: 'hmrc_period', fxSourceLabel: 'HMRC period rate / UK market selling rate',
+      fxMethod: 'market_selling', fxSourceLabel: 'UK market selling rate at the time of supply (HMRC Valuation tertiary legislation)',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
     companyRegister: {
@@ -130,8 +130,8 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
     retention: { accountingYears: 10, vatYears: 6, vatAnchor: 'vat_period_end', statutoryBasis: 'Code de commerce Art. L123-22 (10 years accounting) & LPF Art. L102 B (6 years tax).' },
     eInvoicing2026: {
       domesticB2bStatus: 'phased_2026_mandatory', systemName: 'Factur-X / UBL / CII via PA (PDP)',
-      effectiveNote: 'From 1 September 2026, all French VAT businesses must receive e-invoices and large/ETI enterprises must issue via accredited PA/PDP and submit cross-border e-reporting (BOI-TVA-DECLA-20-30-50-10; SME issuance/e-reporting 1 September 2027).',
-      statutoryNotice: 'France mandates accredited PA/PDP e-invoice issuance and cross-border e-reporting from 2026-09-01 for large/ETI companies (SMEs 2027-09-01); Nessie gates French VAT domestic and cross-border PDF issuance from 2026-09-01 (non-VAT micro from 2027-09-01) until PA/PDP is connected.',
+      effectiveNote: 'From 1 September 2026, all French VAT businesses must receive e-invoices and large enterprises, ETI, and VAT groups (assujetti unique, Art. 256 C CGI) must issue via accredited PA/PDP and submit cross-border e-reporting (BOI-TVA-DECLA-20-30-50; SME/micro issuance and e-reporting 1 September 2027).',
+      statutoryNotice: 'France mandates accredited PA/PDP e-invoice issuance and cross-border e-reporting from 2026-09-01 for large/ETI companies and VAT groups (SMEs/micro 2027-09-01). Configure your enterprise size tier in Tax and rules.',
       pdfIssuePermitted: {
         domesticB2bVat: true,
         domesticB2bNonVat: true,

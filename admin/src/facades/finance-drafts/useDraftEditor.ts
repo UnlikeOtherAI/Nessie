@@ -32,13 +32,13 @@ const migrateLegacyDefaultKey = (
 export const useDraftEditor = (id: string) => {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
-  const { activeEntityId, defaultEntityId, isLoading: entityLoading, entityLoadFailed } = useActiveFinanceEntity()
-  const entityScope = activeEntityId ?? 'default'
-  const isDefaultEntity = !entityLoadFailed && (!activeEntityId || activeEntityId === defaultEntityId)
+  const { activeEntityId, defaultEntityId, isLoading: entityLoading, entityLoadFailed, entitySelectionInvalid } = useActiveFinanceEntity()
+  const entityScope = entitySelectionInvalid ? 'invalid' : (activeEntityId ?? 'default')
+  const isDefaultEntity = !entityLoadFailed && !entitySelectionInvalid && (!activeEntityId || activeEntityId === defaultEntityId)
   const entityQuery = activeEntityId ? '?' + new URLSearchParams({ entityId: activeEntityId }).toString() : ''
   const capabilities = useFinanceDraftCapabilities()
-  const storageKey = entityLoading ? null : financeDraftStorageKey(id, activeEntityId)
-  const previousStorageKey = entityLoading ? null : financeDraftPreviousStorageKey(id, activeEntityId)
+  const storageKey = entityLoading || entitySelectionInvalid ? null : financeDraftStorageKey(id, activeEntityId)
+  const previousStorageKey = entityLoading || entitySelectionInvalid ? null : financeDraftPreviousStorageKey(id, activeEntityId)
   // Run strictly before useDraft's own effects so legacy pre-multi-entity default drafts/attempts migrate seamlessly.
   useEffect(() => {
     if (entityLoading || !isDefaultEntity) return
@@ -56,7 +56,7 @@ export const useDraftEditor = (id: string) => {
   const draft = useDraft<DraftBuffer>(storageKey, { initial: emptyBuffer(id),
     isEmpty: value => !value.base && !value.isNew && !value.attempt,
     revive: value => reviveBuffer(value, id, admission.organizationId, admission.teamId) })
-  const record = useFinanceDraftRecord(id, Boolean(capabilities.data) && !entityLoading)
+  const record = useFinanceDraftRecord(id, Boolean(capabilities.data) && !entityLoading && !entitySelectionInvalid)
   const [state, setState] = useState('')
   const [storageFailure, setStorageFailure] = useState<'buffer' | 'continue' | null>(null)
   const [busy, setBusy] = useState(false)
@@ -78,7 +78,7 @@ export const useDraftEditor = (id: string) => {
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   const freshNew = draft.draft.isNew && draft.draft.revision === 0 && draftFailure(record.error) === 'notFound'
   const recoveryOnly = Boolean(draft.draft.attempt) && ['notFound', 'gone'].includes(draftFailure(record.error))
-  const active = !entityLoading && capabilities.canUse() && (record.canUse() || freshNew || recoveryOnly)
+  const active = !entityLoading && !entitySelectionInvalid && capabilities.canUse() && (record.canUse() || freshNew || recoveryOnly)
   const activeRef = useRef({ active, identity: admission.identity, entityScope })
   activeRef.current = { active, identity: admission.identity, entityScope }
   const allowed = useCallback((identity: string, scope: string) => mounted.current && activeRef.current.active

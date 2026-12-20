@@ -116,7 +116,8 @@
     "fxTargetCurrency": "Statutory local VAT currency",
     "fxRate": "Statutory exchange rate",
     "fxRateDate": "Exchange rate date",
-    "fxRateSource": "Exchange rate source (e.g. ECB / CNB / HMRC)"
+    "fxRateSource": "Exchange rate source (e.g. ECB / CNB / HMRC)",
+    "awarenessDate": "Date the issuer became aware of the event (optional)"
   },
   "options": {
     "yes": "Yes",

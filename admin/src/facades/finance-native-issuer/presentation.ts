@@ -146,6 +146,9 @@ export function issuerFormPresentation(form: IssuerForm, errors: Record<string, 
       choice('territory', ['great_britain', 'northern_ireland', 'czech_republic', 'eu_mainland', 'other']),
       customChoice('rules', ruleOptions),
       choice('regime', ['ordinary', 'cash_accounting', 'flat_rate', 'margin', 'vat_group', 'self_billing', 'other']),
+      ...(form.country === 'FR' || form.enterpriseSizeTier
+        ? [choice('enterpriseSizeTier', ['large_or_eti', 'vat_group', 'sme_or_micro'])]
+        : []),
     ],
   }, {
     title: t('vat'), description: t('datedHint'),

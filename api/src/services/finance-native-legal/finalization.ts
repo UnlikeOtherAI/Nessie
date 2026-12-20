@@ -57,6 +57,7 @@ export async function finalizeFinanceNativeLegalDocument(db: PrismaClient, actor
         if (spec && !isStandalonePdfIssuePermitted(spec, {
           isDomestic,
           isVatRegistered: facts.vatStatus === 'registered' || facts.vatStatus === 'identified_person',
+          isVatGroup: facts.regime === 'vat_group',
           issueDate: original.row.issueDate.toISOString().slice(0, 10),
           enterpriseSizeTier: facts.enterpriseSizeTier,
         })) {

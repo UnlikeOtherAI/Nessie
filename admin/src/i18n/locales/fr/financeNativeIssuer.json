@@ -78,7 +78,8 @@
     "defaultDueDays": "Délai de paiement par défaut (jours)",
     "defaultTerms": "Conditions de paiement par défaut",
     "headerNote": "Note d’en-tête",
-    "footerNote": "Note de pied de page"
+    "footerNote": "Note de pied de page",
+    "enterpriseSizeTier": "Catégorie d’entreprise (facturation électronique France)"
   },
   "options": {
     "legalForm": {
@@ -138,6 +139,11 @@
     "kind": {
       "invoice": "Facture",
       "credit": "Avoir"
+    },
+    "enterpriseSizeTier": {
+      "large_or_eti": "Grande entreprise ou ETI (dès sept. 2026)",
+      "vat_group": "Assujetti unique / groupe TVA (dès sept. 2026)",
+      "sme_or_micro": "PME ou micro-entreprise (dès sept. 2027)"
     }
   },
   "seriesTitle": "Séries de numérotation",
@@ -280,5 +286,5 @@
     "sampleVat": "TVA ({{rate}} %)",
     "sampleTotalLabel": "Total TTC"
   },
-  "seriesIssuedCount": "Émis dans la série"
+  "seriesIssuedCount": "Numérotés dans la série"
 }

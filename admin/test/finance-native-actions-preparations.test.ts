@@ -133,19 +133,19 @@ test('retired pre-v3 artifacts are excluded from finalizationCandidate and FX fo
       fxTargetCurrency: 'GBP',
       fxRate: '0.8550',
       fxRateDate: '2026-11-09',
-      fxRateSource: 'HMRC period rate Nov 2026',
+      fxRateSource: 'UK market selling rate 2026-11-09',
     },
   }, id(91))
   assert.equal(built.kind, 'invoice')
   if (built.kind === 'invoice') {
     assert.deepEqual(built.command.facts.localTaxFx, {
-      method: 'hmrc_period',
+      method: 'market_selling',
       sourceCurrency: 'EUR',
       targetCurrency: 'GBP',
       sourceUnits: '1',
       targetUnits: '0.8550',
       effectiveDate: '2026-11-09',
-      sourceReference: 'HMRC period rate Nov 2026',
+      sourceReference: 'UK market selling rate 2026-11-09',
     })
   }
 })

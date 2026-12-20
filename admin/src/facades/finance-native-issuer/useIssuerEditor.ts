@@ -24,14 +24,18 @@ const Context = z.object({ organizationId: z.string().uuid(), teamId: z.string()
 export const issuerBufferKey = (entityScope?: string | null) =>
   draftKey('finance-native-issuer', entityScope && entityScope !== 'default' ? `configuration:${entityScope}` : 'configuration')
 
-export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway, entityScope: string | null = null) => {
+export const useIssuerEditor = (
+  gateway: FinanceNativeIssuerGateway,
+  entityScope: string | null = null,
+  entityReady = true,
+) => {
   const admission = useFinancePageAdmission()
-  const discovery = useFinancePageRead(['native-issuer-context', entityScope], async () => {
+  const discovery = useFinancePageRead(['native-issuer-context', entityScope, entityReady], async () => {
     const value = Context.parse(await gateway.context())
     if (value.organizationId !== admission.organizationId || value.teamId !== admission.teamId)
       throw new Error('Finance context mismatch')
     return value
-  }, true)
+  }, entityReady)
   const initial = useRef(emptyIssuerBuffer({ organizationId: admission.organizationId!, teamId: admission.teamId!,
     ledgerId: crypto.randomUUID(), issuerId: crypto.randomUUID() }))
   const draft = useDraft<IssuerBuffer>(issuerBufferKey(entityScope), { initial: initial.current,

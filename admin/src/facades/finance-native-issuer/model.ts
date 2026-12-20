@@ -24,6 +24,7 @@ export const IssuerFormSchema = IssuerAppearanceFieldsSchema.extend({
   registrations: z.array(z.object({ scheme: text, value: text }).strict()).max(20),
   taxRegistrations: z.array(z.object({ scheme: text, value: text }).strict()).max(20),
   legalForm: text, establishedCountry: text, territory: text, regime: text,
+  enterpriseSizeTier: text.default(''),
   vatStatus: text, vatFrom: text, vatUntil: text, vatEnd: z.enum(['', 'open', 'dated']),
   contact: text, registerEntry: text, ukMethod: text, ukFrom: text, ukUntil: text,
   ukEnd: z.enum(['', 'open', 'dated']),
@@ -86,7 +87,8 @@ export const issuerForm = (state: FinanceNativeIssuerState | null): IssuerForm =
     registrations: structuredClone(c?.business.registrations ?? []),
     taxRegistrations: structuredClone(c?.business.taxRegistrations ?? []),
     legalForm: p?.legalForm ?? '', establishedCountry: p?.issuerEstablishedCountryCode ?? '',
-    territory: p?.territory ?? '', regime: p?.regime ?? '', vatStatus: p?.vatStatus ?? '',
+    territory: p?.territory ?? '', regime: p?.regime ?? '', enterpriseSizeTier: p?.enterpriseSizeTier ?? '',
+    vatStatus: p?.vatStatus ?? '',
     vatFrom: p?.vatStatusValidFrom ?? '', vatUntil: p?.vatStatusValidThrough ?? '',
     vatEnd: p?.vatStatusValidThrough === null ? 'open' : p?.vatStatusValidThrough ? 'dated' : '',
     contact: p?.issuerContact ?? '',
@@ -130,7 +132,8 @@ export const issuerSetup = (scope: IssuerScope, state: FinanceNativeIssuerState 
   })
   const profile: Record<string, unknown> = { ...state?.commercialProfile }
   const fields = { legalForm: form.legalForm, issuerEstablishedCountryCode: form.establishedCountry,
-    territory: form.territory, regime: form.regime, vatStatus: form.vatStatus, vatStatusValidFrom: form.vatFrom,
+    territory: form.territory, regime: form.regime, enterpriseSizeTier: form.enterpriseSizeTier,
+    vatStatus: form.vatStatus, vatStatusValidFrom: form.vatFrom,
     issuerContact: form.contact, czechRegisterEntry: form.registerEntry }
   for (const [field, value] of Object.entries(fields)) {
     if (value === '') delete profile[field]
@@ -173,6 +176,7 @@ export const issuerFieldForIssue = (path: PropertyKey[]): IssuerField | null => 
   const fields: Record<string, IssuerField> = { legalName: 'legalName', issuingCountryCode: 'country',
     defaultCurrencyCode: 'currency', ruleset: 'rules', retentionPolicy: 'rules',
     legalForm: 'legalForm', issuerEstablishedCountryCode: 'establishedCountry', territory: 'territory', regime: 'regime',
+    enterpriseSizeTier: 'enterpriseSizeTier',
     vatStatus: 'vatStatus', vatStatusValidFrom: 'vatFrom', vatStatusValidThrough: 'vatUntil',
     issuerContact: 'contact', czechRegisterEntry: 'registerEntry', ukMethod: 'ukMethod',
     registrations: 'registrations', taxRegistrations: 'taxRegistrations', locality: 'locality',

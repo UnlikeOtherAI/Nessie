@@ -53,6 +53,7 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
     }
   }
   if (value.eventDate < evidence.issueDate || value.issueDate < value.eventDate
+    || (value.awarenessDate !== undefined && (value.awarenessDate < value.eventDate || value.awarenessDate > value.issueDate))
     || (value.refundOrOffsetDate !== null && (value.refundOrOffsetDate < value.eventDate
       || value.refundOrOffsetDate > value.issueDate))) fail(['eventDate'], 'correction_dates_invalid')
   const vat = evidence.taxTreatment === 'domestic_standard' || evidence.taxTreatment === 'reduced'
@@ -93,9 +94,13 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
     const lastYear = Number(evidence.supplyDate.slice(0, 4)) + (spec?.retention.vatCorrectionWindowYears ?? 7)
     if (value.eventDate > String(lastYear) + '-12-31') fail(['eventDate'], 'correction_window_unsupported')
   } else if (isV2 && evidence.country === 'ES' && isVatRelevantSupply) {
-    // Spanish RD 1619/2012 Art. 15(3) & LIVA Art. 80(1): factura rectificativa for a later agreed
-    // price reduction must be issued promptly upon awareness (eventDate), within 4 years of the Art. 80 event.
-    if (value.issueDate > value.eventDate) fail(['issueDate'], 'issue_deadline_unsupported')
+    // Spanish RD 1619/2012 Art. 15(3) & LIVA Art. 80(1): promptness is measured from awarenessDate
+    // (when the issuer learned of the Art. 80 event), while the 4-year outer limit runs from eventDate.
+    const awarenessDate = value.awarenessDate ?? value.eventDate
+    if (awarenessDate < value.eventDate || awarenessDate > value.issueDate) {
+      fail(['awarenessDate'], 'correction_dates_invalid')
+    }
+    if (value.issueDate > awarenessDate) fail(['issueDate'], 'issue_deadline_unsupported')
     if (value.issueDate > addYears(value.eventDate, 4)) fail(['issueDate'], 'correction_window_unsupported')
   } else if (isV2 && spec && isVatRelevantSupply) {
     // Enforce statutory correction event-date cutoffs only where national law caps agreed price reductions,

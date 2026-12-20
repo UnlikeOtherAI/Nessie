@@ -17,10 +17,10 @@ export const FinanceDraftLinkedEvidence = ({ draftId, attachmentId }: { draftId:
   const { t } = useTranslation('finance'); const { t: common } = useTranslation('common')
   const api = useApiClient(); const session = useOptionalAuthSession(); const actor = useFinancePageAdmission()
   const navigate = useOpenRoute()
-  const { activeEntityId, isLoading: entityLoading } = useActiveFinanceEntity()
+  const { activeEntityId, isLoading: entityLoading, entitySelectionInvalid } = useActiveFinanceEntity()
   const path = withFinanceEntityParam('/api/v1/finance/drafts/' + draftId + '/files/' + attachmentId, activeEntityId)
-  const metadata = useFinancePageRead(['draft-file', activeEntityId, draftId, attachmentId], () =>
-    readLinkedFinanceEvidence(api, draftId, attachmentId, activeEntityId), !entityLoading)
+  const metadata = useFinancePageRead(['draft-file', activeEntityId, entitySelectionInvalid, draftId, attachmentId], () =>
+    readLinkedFinanceEvidence(api, draftId, attachmentId, activeEntityId), !entityLoading && !entitySelectionInvalid)
   const holder = metadata.data?.source
   const source = useFinancePageRead(['linked-evidence-ticket', holder], () =>
     readFinanceEvidenceTicket(api, holder!.id, actor.organizationId!), holder?.kind === 'ticket')

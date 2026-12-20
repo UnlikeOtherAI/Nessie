@@ -50,7 +50,8 @@ function PreparationDetail({ detail, canUse, canManage, reload, declaration, set
   const { ledgerId } = detail.preparedCommand
   const issued = detail.state.lifecycle === 'issued'
   const artifacts = detail.artifacts.filter(item => item.format === 'pdf')
-  const artifact = artifacts.filter(item => item.renderVersion === FINANCE_NATIVE_RENDER_VERSION).at(-1)
+  const currentPdfArtifacts = artifacts.filter(item => item.renderVersion === FINANCE_NATIVE_RENDER_VERSION)
+  const artifact = currentPdfArtifacts.at(-1)
   const records = [...detail.state.records, ...detail.state.preparationRecords]
   const candidates = canManage ? detail.state.records.filter(row => finalizationCandidate(detail, row.id)) : []
   const recordId = chosenId ?? (candidates.length === 1 ? candidates[0]?.id : undefined)
@@ -102,6 +103,7 @@ function PreparationDetail({ detail, canUse, canManage, reload, declaration, set
         <p role="status">{t('preparation.lifecycle.' + detail.state.lifecycle)}</p>
         <DocumentProposals ledgerId={ledgerId} subjectId={documentId}
           stage={kind === 'invoice' ? 'invoiceIssue' : 'creditIssue'} canApprove={canManage && !issued}
+          eligibleArtifacts={currentPdfArtifacts}
           onCompleted={id => { if (id && canUse()) void open(nativeDocumentPath(kind, id)); else reload() }} />
         {artifacts.length ? <PreparationMailProposals detail={detail} artifacts={artifacts}
           canUse={() => canUse() && canManage && !issued} onRecorded={reload}

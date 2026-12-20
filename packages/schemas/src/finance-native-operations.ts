@@ -14,6 +14,7 @@ export const FinanceNativeIssuerCommercialProfileSchema = FinanceNativeCommercia
   legalForm: true, issuerEstablishedCountryCode: true, territory: true, regime: true,
   vatStatus: true, vatStatusValidFrom: true, vatStatusValidThrough: true, issuerContact: true,
   czechRegisterEntry: true, statutoryDisclosures: true, accountingResponsibilityReference: true, ukTaxPointBasis: true,
+  enterpriseSizeTier: true,
 }).partial().strict().superRefine((value, ctx) => {
   if (value.vatStatusValidFrom && value.vatStatusValidThrough
     && value.vatStatusValidFrom > value.vatStatusValidThrough)
@@ -101,8 +102,8 @@ export const FinanceNativeInvoiceCommitSchema = FinanceNativeInvoiceIssueSchema.
 export type FinanceNativeInvoiceCommit = z.infer<typeof FinanceNativeInvoiceCommitSchema>
 export const FinanceNativeCreditCommitSchema = FinanceNativeCreditIssueSchema.innerType().extend({
   correction: FinanceNativeCorrectionRuleInputSchema.pick({ correctionCase: true, eventDate: true,
-    vatStatusUnchanged: true, refundOrOffsetDate: true, accountingPeriodEnd: true, vatPeriodEnd: true,
-    retentionExtensionThrough: true, legalHold: true }),
+    awarenessDate: true, vatStatusUnchanged: true, refundOrOffsetDate: true, accountingPeriodEnd: true,
+    vatPeriodEnd: true, retentionExtensionThrough: true, legalHold: true }),
   lines: FinanceNativeCorrectionRuleInputSchema.shape.lines,
 }).strict().superRefine((value, ctx) => {
   if (new Set(value.lines.map(line => line.lineId)).size !== value.lines.length

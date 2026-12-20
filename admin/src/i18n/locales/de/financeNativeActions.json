@@ -116,7 +116,8 @@
     "fxTargetCurrency": "Gesetzliche lokale USt-Währung",
     "fxRate": "Gesetzlicher Wechselkurs",
     "fxRateDate": "Wechselkursdatum",
-    "fxRateSource": "Kursquelle (z. B. EZB / ČNB / HMRC)"
+    "fxRateSource": "Kursquelle (z. B. EZB / ČNB / HMRC)",
+    "awarenessDate": "Datum der Kenntnisnahme des Ereignisses (optional)"
   },
   "options": {
     "yes": "Ja",

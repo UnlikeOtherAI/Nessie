@@ -10,6 +10,7 @@ type ActiveFinanceEntityValue = {
   readonly defaultEntityId: string | null
   readonly isLoading: boolean
   readonly entityLoadFailed: boolean
+  readonly entitySelectionInvalid: boolean
   readonly hasMultiple: boolean
   selectEntity(entityId: string): void
 }
@@ -44,6 +45,7 @@ const fallbackValue: ActiveFinanceEntityValue = {
   defaultEntityId: null,
   isLoading: false,
   entityLoadFailed: false,
+  entitySelectionInvalid: false,
   hasMultiple: false,
   selectEntity: () => undefined,
 }
@@ -62,12 +64,20 @@ export function ActiveFinanceEntityProvider({ children }: { children: ReactNode 
     [query],
   )
   const defaultEntityId = query.canUse() && query.data ? query.data.defaultEntityId : null
-  const urlEntityId = useMemo(() => new URLSearchParams(search).get('entityId'), [search])
+  const urlEntityParam = useMemo(() => {
+    const params = new URLSearchParams(search)
+    if (!params.has('entityId')) return { present: false as const, value: null }
+    const raw = (params.get('entityId') ?? '').trim()
+    return { present: true as const, value: raw.length > 0 ? raw : null }
+  }, [search])
+  const entitySelectionInvalid = urlEntityParam.present && urlEntityParam.value === null
+  const urlEntityId = urlEntityParam.value
 
   const teamKey = admission.teamId ?? ''
   const remembered = (teamKey ? selectedByTeam[teamKey] : undefined) ?? readStoredEntityId(admission.teamId)
 
   const activeEntity = useMemo(() => {
+    if (entitySelectionInvalid) return null
     if (!entities.length) return null
     // When an explicit URL entity is requested, never silently fall back to another entity if it is absent.
     if (urlEntityId) {
@@ -82,7 +92,7 @@ export function ActiveFinanceEntityProvider({ children }: { children: ReactNode 
       if (fallbackDefault) return fallbackDefault
     }
     return entities[0] ?? null
-  }, [defaultEntityId, entities, remembered, urlEntityId])
+  }, [defaultEntityId, entities, entitySelectionInvalid, remembered, urlEntityId])
 
   const selectEntity = useCallback((entityId: string) => {
     const match = entities.find(e => e.id === entityId || e.slug === entityId)
@@ -101,7 +111,10 @@ export function ActiveFinanceEntityProvider({ children }: { children: ReactNode 
   const entityLoadFailed = Boolean(admission.enabled && query.isError)
   // Always keep an explicit URL entity (even when missing from the list or when the list failed) so
   // downstream API calls stay strictly scoped to the requested entity instead of falling back to default.
-  const activeEntityId = activeEntity?.id ?? urlEntityId ?? (entityLoadFailed ? remembered : null)
+  // When an explicit `?entityId=` is blank, keep activeEntityId null and flag entitySelectionInvalid.
+  const activeEntityId = entitySelectionInvalid
+    ? null
+    : (activeEntity?.id ?? urlEntityId ?? (entityLoadFailed ? remembered : null))
 
   const value = useMemo<ActiveFinanceEntityValue>(() => ({
     entities,
@@ -110,9 +123,10 @@ export function ActiveFinanceEntityProvider({ children }: { children: ReactNode 
     defaultEntityId,
     isLoading: Boolean(admission.enabled && query.isLoading),
     entityLoadFailed,
+    entitySelectionInvalid,
     hasMultiple: entities.length > 1,
     selectEntity,
-  }), [activeEntity, activeEntityId, admission.enabled, defaultEntityId, entities, entityLoadFailed, query.isLoading, selectEntity])
+  }), [activeEntity, activeEntityId, admission.enabled, defaultEntityId, entities, entityLoadFailed, entitySelectionInvalid, query.isLoading, selectEntity])
 
   return <ActiveFinanceEntityContext.Provider value={value}>{children}</ActiveFinanceEntityContext.Provider>
 }

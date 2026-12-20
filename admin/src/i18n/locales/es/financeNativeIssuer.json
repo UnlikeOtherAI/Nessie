@@ -78,7 +78,8 @@
     "defaultDueDays": "Días de vencimiento predeterminados",
     "defaultTerms": "Condiciones de pago predeterminadas",
     "headerNote": "Nota de encabezado",
-    "footerNote": "Nota de pie de página"
+    "footerNote": "Nota de pie de página",
+    "enterpriseSizeTier": "Tamaño de empresa (factura electrónica Francia)"
   },
   "options": {
     "legalForm": {
@@ -138,6 +139,11 @@
     "kind": {
       "invoice": "Factura",
       "credit": "Nota de crédito"
+    },
+    "enterpriseSizeTier": {
+      "large_or_eti": "Gran empresa o ETI (desde sept. 2026)",
+      "vat_group": "Grupo de IVA / assujetti unique (desde sept. 2026)",
+      "sme_or_micro": "Pyme o microempresa (desde sept. 2027)"
     }
   },
   "seriesTitle": "Series de numeración",
@@ -280,5 +286,5 @@
     "sampleVat": "IVA ({{rate}} %)",
     "sampleTotalLabel": "Total"
   },
-  "seriesIssuedCount": "Emitidos en la serie"
+  "seriesIssuedCount": "Numerados en la serie"
 }

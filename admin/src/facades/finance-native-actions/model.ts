@@ -92,6 +92,7 @@ export const buildNativeActionCommand = (context: NativeActionContext, buffer: N
     originalInvoiceId: context.original.id, expectedCorrectionSequence: context.correctionSequence,
     issueDate: fields.issueDate, reason: fields.reason,
     correction: { correctionCase: fields.correctionCase, eventDate: fields.eventDate,
+      ...(fields.awarenessDate ? { awarenessDate: fields.awarenessDate } : {}),
       vatStatusUnchanged: bool('vatStatusUnchanged'), refundOrOffsetDate: nullable('refundOrOffsetDate'),
       accountingPeriodEnd: fields.accountingPeriodEnd, vatPeriodEnd: nullable('vatPeriodEnd'),
       retentionExtensionThrough: nullable('retentionExtensionThrough'), legalHold: bool('legalHold') },

@@ -24,14 +24,18 @@ const IssuerEditorPage = ({
   embedded,
   entityId,
   lockedCountry,
+  entityReady,
+  entitySelectionInvalid,
 }: {
   gateway: FinanceNativeIssuerGateway
   embedded?: boolean
   entityId: string | null
   lockedCountry: string | null
+  entityReady: boolean
+  entitySelectionInvalid: boolean
 }) => {
   const { t } = useTranslation('financeNativeIssuer')
-  const editor = useIssuerEditor(gateway, entityId)
+  const editor = useIssuerEditor(gateway, entityId, entityReady)
   const open = useOpenRoute()
   const [tab, setTab] = useTabParam('tab', issuerTabs, 'identity')
   const [history, setHistory] = useState(false)
@@ -39,7 +43,8 @@ const IssuerEditorPage = ({
   const actions = editor.discovery.data?.actions
   const model = issuerPagePresentation({
     buffer, tab, history, state: editor.state, active: editor.active,
-    failure: editor.discovery.isError ? issuerFailure(editor.discovery.error)
+    failure: entitySelectionInvalid ? 'unavailable'
+      : editor.discovery.isError ? issuerFailure(editor.discovery.error)
       : editor.record.isError ? issuerFailure(editor.record.error) : null,
     loadingRecord: Boolean(editor.discovery.data?.ledgerId && editor.record.isLoading),
     canDisplay: Boolean(editor.canDisplay), canConfigure: Boolean(editor.canConfigure),
@@ -124,7 +129,7 @@ type IssuerPageProps = { gateway?: FinanceNativeIssuerGateway; embedded?: boolea
 export const FinanceNativeIssuerPage = ({ gateway, embedded }: IssuerPageProps = {}) => {
   const { t } = useTranslation('financeNativeIssuer')
   const admission = useFinancePageAdmission()
-  const { activeEntity, activeEntityId } = useActiveFinanceEntity()
+  const { activeEntity, activeEntityId, isLoading: entityLoading, entitySelectionInvalid } = useActiveFinanceEntity()
   const open = useOpenRoute()
   if (!gateway || !admission.enabled) return embedded ? <p role="status">{t('unavailable')}</p> : <div className="flex h-full min-h-0 flex-col">
     <ScreenHeader title={t('title')} leading={<Icon name="organisation" size="lg" />}
@@ -133,11 +138,13 @@ export const FinanceNativeIssuerPage = ({ gateway, embedded }: IssuerPageProps =
   </div>
   return (
     <IssuerEditorPage
-      key={`${admission.identity}:${activeEntityId ?? 'default'}`}
+      key={`${admission.identity}:${entitySelectionInvalid ? 'invalid' : (activeEntityId ?? 'default')}`}
       gateway={gateway}
       embedded={embedded}
       entityId={activeEntityId}
       lockedCountry={activeEntity?.countryCode ?? null}
+      entityReady={!entityLoading && !entitySelectionInvalid}
+      entitySelectionInvalid={entitySelectionInvalid}
     />
   )
 }

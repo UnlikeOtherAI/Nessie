@@ -78,7 +78,8 @@
     "defaultDueDays": "Giorni di scadenza predefiniti",
     "defaultTerms": "Termini di pagamento predefiniti",
     "headerNote": "Nota intestazione",
-    "footerNote": "Nota piè di pagina"
+    "footerNote": "Nota piè di pagina",
+    "enterpriseSizeTier": "Dimensione dell’impresa (fatturazione elettronica Francia)"
   },
   "options": {
     "legalForm": {
@@ -138,6 +139,11 @@
     "kind": {
       "invoice": "Fattura",
       "credit": "Nota di credito"
+    },
+    "enterpriseSizeTier": {
+      "large_or_eti": "Grande impresa o ETI (da sett. 2026)",
+      "vat_group": "Gruppo IVA / assujetti unique (da sett. 2026)",
+      "sme_or_micro": "PMI o microimpresa (da sett. 2027)"
     }
   },
   "seriesTitle": "Serie di numerazione",
@@ -280,5 +286,5 @@
     "sampleVat": "IVA ({{rate}}%)",
     "sampleTotalLabel": "Totale"
   },
-  "seriesIssuedCount": "Emessi nella serie"
+  "seriesIssuedCount": "Numerati nella serie"
 }

@@ -48,6 +48,7 @@ export const creditFieldGroups: readonly (readonly NativeField[])[] = [
   [
     { key: 'correctionCase', options: ['agreed_price_reduction', 'increase', 'tax_error', 'bad_debt', 'void', 'other'] },
     { key: 'reason' }, { key: 'issueDate', control: 'calendar' }, { key: 'eventDate', control: 'calendar' },
+    { key: 'awarenessDate', control: 'calendar', optional: true },
     { key: 'vatStatusUnchanged', options: ['yes', 'no'] }, { key: 'refundOrOffsetDate', control: 'calendar', optional: true },
   ],
   invoiceFieldGroups[2]!,
