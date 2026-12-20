@@ -7,7 +7,7 @@ import works.nessie.ui.*
  * wakes Admin through the same scoped handoff as other native page links. */
 @Composable
 internal fun ReturningMenu(
-    session: PageSession, section: String, percent: Int? = null, minimum: Int = 0,
+    session: PageSession, section: String, work: DevOpenWork?, percent: Int? = null, minimum: Int = 0,
     resize: (Int) -> Unit = {},
 ) {
     val t = session.copy
@@ -32,7 +32,7 @@ internal fun ReturningMenu(
             if (dev) {
                 NessieSection {
                     row(session.dev("work.title"), "/dev/work", NessieIconName.Terminal,
-                        current == "/dev" || current.startsWith("/dev/work"))
+                        current == "/dev" || current == "/dev/work")
                     row(session.dev("machines.title"), "/dev/machines", NessieIconName.Computer,
                         current == "/dev/machines" || current.startsWith("/dev/computers/"))
                     row(session.dev("builderella.title"), "/dev/builderella", NessieIconName.Terminal)
@@ -40,6 +40,7 @@ internal fun ReturningMenu(
                     row(session.dev("nav.deepTest"), "/dev/deeptest", NessieIconName.Checklist)
                     row(session.dev("modelPreferences.title"), "/dev/model-preferences", NessieIconName.Settings)
                 }
+                if (work != null) DevResumeRows(session, work, current)
             } else {
                 NessieSection {
                     row(t("Dashboard"), "/comms/dashboard", NessieIconName.Dashboard,

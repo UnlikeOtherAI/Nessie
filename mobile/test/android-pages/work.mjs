@@ -40,13 +40,19 @@ export function androidWork(form) {
   const attachments = proofFiles()
   const project = { id: randomUUID(), name: 'Studio' }
   const done = { taskId: randomUUID(), title: 'Approve the colour proof', project, stage: 'done' }
-  const open = { taskId: randomUUID(), title: 'Check the print layout', project, stage: 'running' }
+  const open = { taskId: randomUUID(), title: 'Check the print layout', project, key: 'ST-1', stage: 'working' }
+  const waiting = { taskId: randomUUID(), title: 'Review the paper stock', project, key: 'ST-2', stage: 'needs_you' }
   const formPath = '/api/v1/comms/contact-forms/' + form.id
   const message = { id: randomUUID(), email: 'sofia@studio.invalid', values: {}, readAt: null,
     createdAt: new Date().toISOString() }
   const guest = 'sofia@studio.invalid'
   const me = 'Alex Example'
   const colleague = 'Sofia Rossi'
+  const calendars = [
+    { id: randomUUID(), kind: 'team', name: 'Studio holidays', projectId: null, mine: false, canChange: false, events: [] },
+    { id: randomUUID(), kind: 'person', name: null, projectId: null, mine: true, canChange: true, events: [] },
+  ]
+  const accounts = [{ id: randomUUID(), provider: 'google', account: 'alex@studio.invalid', state: 'connected' }]
   const meetings = []
   const statusId = randomUUID()
   let manualState = null
@@ -84,12 +90,13 @@ export function androidWork(form) {
     }
     if (pathname === '/api/v1/tasks/projects' && !post) return reply([project])
     const dev = '/api/v1/executors/dev/work'
-    if (pathname === dev) return reply({ items: [searchParams.get('view') === 'done' ? done : open] })
-    for (const item of [open, done]) {
+    if (pathname === dev) return reply({ items: searchParams.get('view') === 'done' ? [done] : [open, waiting] })
+    for (const item of [open, waiting, done]) {
       if (pathname === dev + '/' + item.taskId) return reply({ ...item, sessions: [] })
     }
+    if (pathname === '/api/v1/executors/dev/machines/t3-sessions') return reply([])
     if (pathname === '/api/v1/executors/dev/machines') return reply({ machines: [] })
-    if (pathname === '/api/v1/comms/calendars') return reply({ accounts: [], calendars: [] })
+    if (pathname === '/api/v1/comms/calendars') return reply({ accounts, calendars })
     if (pathname === '/api/v1/identity/team/members' && searchParams.get('status') === 'ACTIVE') {
       return reply({ items: [{ userId: ids.colleague, displayName: colleague, email: guest }] })
     }
@@ -118,7 +125,7 @@ export function androidWork(form) {
         { id: 'design', title: 'Cover design', start: at(10), end: at(11.5), allDay: false }, ...meetings]
           : [{ id: 'busy', start: at(8), end: at(10), allDay: false }],
       }))
-      return reply({ from, to, roster, people, calendars: [], items: [] })
+      return reply({ from, to, roster, people, calendars, items: [] })
     }
     if (pathname === formPath) return reply(form)
     if (pathname === formPath + '/submissions') return reply({ submissions: [message] })

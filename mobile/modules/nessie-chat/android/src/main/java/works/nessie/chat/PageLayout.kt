@@ -36,8 +36,9 @@ internal fun AndroidDestination(session: PageSession) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val available = maxWidth.value
         val beside = available >= 720f && (channelsWidth > 0f || menu.isNotEmpty())
+        val work = if (menu == "dev" && (root || beside)) devOpenWork(session) else null
         if (root && !beside) {
-            ReturningMenu(session, menu)
+            ReturningMenu(session, menu, work)
             return@BoxWithConstraints
         }
         Row(Modifier.fillMaxSize()) {
@@ -54,18 +55,18 @@ internal fun AndroidDestination(session: PageSession) {
                 }
                 Box(Modifier.fillMaxWidth(percent / 100f)) {
                     if (menu.isEmpty()) ChannelsPage(session, percent, min, ::resize)
-                    else ReturningMenu(session, menu, percent, min, ::resize)
+                    else ReturningMenu(session, menu, work, percent, min, ::resize)
                 }
             }
             Box(Modifier.weight(1f)) {
-                if (root && menu == "comms") ClientWorkPage(session) else PageContent(session)
+                if (root && menu == "comms") ClientWorkPage(session) else PageContent(session, work)
             }
         }
     }
 }
 
 @Composable
-private fun PageContent(session: PageSession) {
+private fun PageContent(session: PageSession, work: DevOpenWork?) {
     val parts = session.uri.pathSegments
     val root = parts.firstOrNull()
     val area = parts.getOrNull(1)
@@ -74,7 +75,7 @@ private fun PageContent(session: PageSession) {
     when {
         root == "account-menu" -> AccountPage(session)
         root == "alerts" -> AlertsPage(session)
-        root == "dev" -> DevPage(session)
+        root == "dev" -> DevPage(session, work)
         root == "calendar" -> CalendarPage(session)
         root == "mail" -> MailPage(session)
         root == "threads" -> ThreadsPage(session)

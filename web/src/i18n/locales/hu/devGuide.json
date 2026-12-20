@@ -163,7 +163,7 @@
       "Egy gép: az <strong>Elérhetőség</strong> alatt állítsa be, mi a gép, a kódolási munkamenetek és buildek óráit, az <strong>Egyidejű munkamenetek</strong> számát és a <strong>Kölcsönadás a csapatnak</strong> beállítást, vagy nyomja meg a <strong>Minden munka szüneteltetése</strong> vagy a <strong>Munka folytatása</strong> gombot. Minden választás azonnal mentődik. Az órák a napok alatt látható időzónában értendők."
     ],
     "pages": "Egy gép <strong>Megfigyelés</strong> és <strong>Munkamenetek</strong> lapja, az <strong>Élő terhelés</strong> a <strong>Gépek</strong> oldalon, a <strong>Hibás CI</strong> és a Nessie Computer által futtatott munkamenet az alkalmazáson belül ugyanazokként az oldalakként nyílik meg, mint a böngészőben. A Vissza oda visz, ahol korábban járt. Oldalra fordított telefonon a teljes Dev oldalakként látszik. A jegyek, a gépek és az, hogy ki módosíthatja őket, megegyezik a böngészőben láthatókkal.",
-    "android": "Androidon nyissa meg a Továbbiak menüt, majd válassza a Dev lehetőséget. Itt ellenőrizheti a jegyeket, elolvashatja a munkamenetek naplóit, és módosíthatja egy gép elérhetőségét."
+    "android": "Androidon nyissa meg a Továbbiak menüt, majd válassza a Dev lehetőséget. Itt ellenőrizheti a jegyeket, elolvashatja a munkamenetek naplóit, és módosíthatja egy gép elérhetőségét. A Dev menüből megnyithatsz egy feladatot vagy programozási munkamenetet. A válaszodra váró feladatok jelennek meg először."
   },
   "words": {
     "title": "Mit jelentenek a szavak",

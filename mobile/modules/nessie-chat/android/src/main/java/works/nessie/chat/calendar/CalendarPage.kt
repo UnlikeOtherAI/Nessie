@@ -13,6 +13,9 @@ import works.nessie.ui.*
 
 private const val CALENDARS = "/api/v1/comms/calendars"
 internal fun PageSession.cal(key: String) = copy.text("ClientsCalendar", key)
+internal fun PageSession.calendarName(calendar: JSONObject) =
+    if (calendar.text("kind") == "person") cal("nessie.kind.person") else calendar.text("name")
+
 private fun dayFormat() = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false }
 
 internal fun calendarWireDate(raw: String): Date? =
@@ -172,8 +175,15 @@ internal fun CalendarPage(session: PageSession) {
                 schedule()
             }
             val calendars = data.rows("calendars")
+            val connections = people.firstOrNull { it.optBoolean("self") }?.rows("connections").orEmpty()
+            val accounts = directory.value?.rows("accounts").orEmpty().map { account ->
+                connections.firstOrNull { it.id == account.id } ?: account
+            }
             val focus = query["calendar"]
             if (focus != null || query["account"] != null) {
+                val focusedName = calendars.firstOrNull { it.id == focus }?.let(session::calendarName)
+                    ?: accounts.firstOrNull { it.id == query["account"] }?.text("account")
+                if (!focusedName.isNullOrBlank()) NessieText(focusedName, role = NessieTextRole.LabelStrong)
                 PageButton(session.cal("nessie.showAll")) {
                     if (query["account"] == null) change("calendar" to null)
                     else change("account" to null, "view" to null, "people" to null, "calendar" to null)
@@ -193,7 +203,7 @@ internal fun CalendarPage(session: PageSession) {
                             else detail = selection
                         })
                     calendars.filter { (focus == null || it.id == focus) && it.optBoolean("canChange") }.forEach { calendar ->
-                        NessieListRow(session.cal("nessie.addEvent"), subtitle = calendar.text("name"),
+                        NessieListRow(session.cal("nessie.addEvent"), subtitle = session.calendarName(calendar),
                             onClick = { draft = AndroidCalendarDraft(calendar, start) })
                     }
                 }
@@ -209,17 +219,14 @@ internal fun CalendarPage(session: PageSession) {
                     accessory = if (included) NessieRowAccessory.Check else null,
                     onClick = { change("people" to calendarSelection(ids, selected, id)) })
             }
-            val connections = people.firstOrNull { it.optBoolean("self") }?.rows("connections").orEmpty()
-            val accounts = directory.value?.rows("accounts").orEmpty().map { account ->
-                connections.firstOrNull { it.id == account.id } ?: account
-            }
             CalendarConnections(session, accounts, actions) { account ->
                 change("account" to account, "people" to session.route.user, "view" to "week", "calendar" to null)
             }
             PageButton(session.cal("schedule.openAccounts")) { session.open("/settings/accounts?tab=mail") }
             CalendarAvailability(session, actions)
             CalendarManagement(session, calendars, directory.value?.rows("accounts").orEmpty().isNotEmpty(), actions) {
-                change("calendar" to it, "view" to "week")
+                change("calendar" to it, "view" to "week", "account" to null,
+                    "people" to query["people"].takeIf { query["account"] == null })
             }
             if (!read.failed) PageButton(session.copy("Refresh"), !read.loading) { actions.refresh() }
         }
@@ -274,7 +281,7 @@ private fun CalendarEditor(
             val label = session.cal("nessie.event.calendar")
             NessieFormField(label) {
                 NessieSelect(label, destination?.id, { calendarId = it },
-                    writable.map { NessieOption(it.id, it.text("name")) }, enabled = enabled)
+                    writable.map { NessieOption(it.id, session.calendarName(it)) }, enabled = enabled)
             }
         }
         NessiePageMargin {
@@ -397,7 +404,7 @@ private fun CalendarManagement(
     }
     NessieSection(title = session.cal("nessie.title")) {
         calendars.forEach { row ->
-            NessieListRow(row.text("name"), onClick = { focus(row.id) })
+            NessieListRow(session.calendarName(row), onClick = { focus(row.id) })
             if (row.optBoolean("canChange") && row.text("kind") != "person") {
                 NessieMenu(listOf(listOf(
                     NessieMenuItem(session.cal("nessie.rename")) { rename = row; replacement = row.text("name") },

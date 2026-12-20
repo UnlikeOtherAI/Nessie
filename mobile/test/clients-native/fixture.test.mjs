@@ -203,8 +203,18 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   const dev = '/api/v1/executors/dev/work'
   const completed = (await read(dev + '?view=done')).items[0]
   assert.equal((await read(dev + '/' + completed.taskId)).title, completed.title)
-  assert.notEqual((await read(dev + '?view=open')).items[0].taskId, completed.taskId)
+  const current = (await read(dev + '?view=open')).items
+  assert.deepEqual(current.map(item => item.stage), ['working', 'needs_you'])
+  for (const item of current) {
+    assert.notEqual(item.taskId, completed.taskId)
+    assert.equal((await read(dev + '/' + item.taskId)).key, item.key)
+  }
+  assert.deepEqual(await read('/api/v1/executors/dev/machines/t3-sessions'), [])
   const week = await read('/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09')
+  const directory = await read('/api/v1/comms/calendars')
+  assert.equal(directory.accounts[0].account, 'alex@studio.invalid')
+  assert.deepEqual(week.calendars, directory.calendars)
+  assert.equal(week.calendars.find(calendar => !calendar.canChange).name, 'Studio holidays')
   assert.equal(week.people.length, 2)
   assert.ok(week.people[1].userId)
   assert.equal(week.roster[1].displayName, 'Sofia Rossi')

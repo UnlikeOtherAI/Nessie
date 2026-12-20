@@ -163,7 +163,7 @@
       "Une machine : dans <strong>Disponibilité</strong>, réglez ce qu’est la machine, les heures pour les sessions de programmation et les builds, <strong>Sessions simultanées</strong> et <strong>Prêter à l’équipe</strong>, ou appuyez sur <strong>Mettre tout le travail en pause</strong> ou <strong>Reprendre le travail</strong>. Chaque choix s’enregistre dès que vous le faites. Les heures suivent le fuseau horaire affiché sous les jours."
     ],
     "pages": "Les onglets <strong>Surveillance</strong> et <strong>Sessions</strong> d’une machine, <strong>Charge en direct</strong> dans <strong>Machines</strong>, <strong>Échecs CI</strong> et une session que Nessie Computer exécute lui-même s’ouvrent dans l’app comme les mêmes pages que celles du navigateur. Retour vous ramène là où vous étiez. Un téléphone tenu à l’horizontale affiche tout Dev sous forme de pages. Les tickets, les machines et les personnes qui peuvent les modifier sont les mêmes que dans le navigateur.",
-    "android": "Sur Android, ouvrez Plus et choisissez Dev pour consulter les tickets, lire les journaux des sessions ou modifier la disponibilité d’une machine."
+    "android": "Sur Android, ouvrez Plus et choisissez Dev pour consulter les tickets, lire les journaux des sessions ou modifier la disponibilité d’une machine. Ouvrez un ticket ou une session de programmation depuis le menu Dev. Les tickets qui attendent votre réponse apparaissent en premier."
   },
   "words": {
     "title": "Ce que veulent dire les mots",
