@@ -61,13 +61,17 @@ export const IssuerTaxFields = ({ editor, model }: { editor: IssuerEditor; model
     if (id === 'country' && value) {
       const spec = getFinanceInvoicingJurisdiction(value)
       if (spec) {
+        // Reset country-dependent tax/territory/locale defaults when changing jurisdiction on an unbound ledger.
         editor.changeMany({
           country: value,
-          currency: form.currency || spec.currency,
-          establishedCountry: form.establishedCountry || value,
-          territory: form.territory || inferTerritoryForCountry(value),
-          rules: !form.rules || form.rules.startsWith('v2:') ? `v2:${spec.countryCode}` : form.rules,
-          regime: form.regime || 'ordinary',
+          currency: spec.currency,
+          establishedCountry: value,
+          addressCountry: value,
+          territory: inferTerritoryForCountry(value),
+          rules: `v2:${spec.countryCode}`,
+          regime: 'ordinary',
+          documentLocale: '',
+          ...(value !== 'GB' ? { ukMethod: '', ukFrom: '', ukEnd: 'open', ukUntil: '' } : {}),
         })
         return
       }

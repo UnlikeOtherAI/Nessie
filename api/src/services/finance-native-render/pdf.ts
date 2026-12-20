@@ -316,9 +316,12 @@ export async function financeNativePdf(
     if (block.kind === 'watermark') {
       const boxH = 22
       if (y - boxH < BOTTOM) newPage()
-      page.drawRectangle({ x: MARGIN, y: y - boxH, width: CONTENT_WIDTH, height: boxH, color: tintFromHex(accentHex, 0.12) })
+      // Fixed high-contrast red sample watermark so light/white accent colors cannot obscure it.
+      page.drawRectangle({ x: MARGIN, y: y - boxH, width: CONTENT_WIDTH, height: boxH, color: rgb(0.99, 0.93, 0.93) })
+      page.drawLine({ start: { x: MARGIN, y }, end: { x: WIDTH - MARGIN, y }, thickness: 0.75, color: rgb(0.74, 0.16, 0.16) })
+      page.drawLine({ start: { x: MARGIN, y: y - boxH }, end: { x: WIDTH - MARGIN, y: y - boxH }, thickness: 0.75, color: rgb(0.74, 0.16, 0.16) })
       const textWidth = boldLayout.measure(block.text, 9)
-      draw(block.text, MARGIN + Math.max(0, (CONTENT_WIDTH - textWidth) / 2), y - 14.5, 9, accentColor, true)
+      draw(block.text, MARGIN + Math.max(0, (CONTENT_WIDTH - textWidth) / 2), y - 14.5, 9, rgb(0.74, 0.16, 0.16), true)
       y -= boxH + 10
     } else if (block.kind === 'table') {
       table(block)

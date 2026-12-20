@@ -14,6 +14,7 @@ import {
   FINANCE_NATIVE_RENDER_VERSION,
   FinanceInvoiceLogoError,
   FinanceNativeRenderError,
+  canonicalizeAndInspectInvoiceLogoBytes,
   inspectInvoiceLogoBytes,
   renderFinanceInvoiceSamplePreview,
   type FinanceNativeRenderLayout,
@@ -200,6 +201,58 @@ test('inspectInvoiceLogoBytes accepts valid PNG and rejects SVG, HTML, tiny, ove
     inspectInvoiceLogoBytes(corruptPng),
     (err: unknown) => err instanceof FinanceInvoiceLogoError && err.code === 'corrupt_image',
   )
+
+  // Canonicalization strips trailing polyglot payloads and produces a clean re-encoded PNG
+  const polyglotPng = Buffer.concat([makeSolidPng(64, 32), Buffer.from('<script>alert("xss")</script>')])
+  const canonical = await canonicalizeAndInspectInvoiceLogoBytes(polyglotPng)
+  assert.equal(canonical.mimeType, 'image/png')
+  assert.equal(canonical.width, 64)
+  assert.equal(canonical.height, 32)
+  assert.equal(canonical.bytes.toString('latin1').includes('<script>'), false)
+})
+
+test('statutory particulars cannot be hidden by appearance toggles and white accent cannot obscure sample watermark', async () => {
+  const appearance = FinanceInvoiceAppearanceSchema.parse({
+    ...DEFAULT_FINANCE_INVOICE_APPEARANCE,
+    accentColor: '#FFFFFF',
+    showUnitPrice: false,
+    showTaxBreakdown: false,
+    showDiscountColumn: false,
+  })
+  const layout = sampleLayout({
+    country: 'GB',
+    locale: 'en-GB',
+    currency: 'GBP',
+    legalName: 'UnlikeOtherAI Ltd',
+    description: 'Statutory particulars test',
+    appearance,
+  })
+  const rendered = await renderFinanceInvoiceSamplePreview(layout, { sampleWatermark: true })
+  const html = rendered.printable.bytes.toString('utf8')
+  // Unit price and VAT rate breakdown must still render despite showUnitPrice: false / showTaxBreakdown: false.
+  assert.ok(html.includes('150.00 GBP'), 'Unit price must remain visible')
+  assert.ok(html.includes('20%'), 'VAT rate breakdown must remain visible')
+  // Fixed high-contrast red watermark must be present despite #FFFFFF accent color.
+  assert.ok(html.includes('#b91c1c'), 'Sample watermark must use fixed high-contrast red')
+
+  // Non-VAT / reverse-charge invoice omits misleading 0.00 VAT total row.
+  const noTaxLayout = sampleLayout({
+    country: 'GB',
+    locale: 'en-GB',
+    currency: 'GBP',
+    legalName: 'UnlikeOtherAI Ltd',
+    description: 'Non-VAT supply',
+    appearance,
+  })
+  noTaxLayout.content.lines[0]!.tax = entered({ mode: 'none' })
+  noTaxLayout.accepted = calculateFinanceInvoice({
+    policyVersion: FINANCE_MONEY_POLICY_VERSION,
+    currency: 'GBP',
+    lines: [{ lineId: 'line-1', quantity: '2', unitPrice: '150.00', discountPercent: '0', tax: { mode: 'none' } }],
+  })
+  const noTaxRendered = await renderFinanceInvoiceSamplePreview(noTaxLayout)
+  const noTaxHtml = noTaxRendered.printable.bytes.toString('utf8')
+  assert.equal(noTaxHtml.includes('0.00 GBP'), false, 'Non-VAT invoice must not print misleading 0.00 VAT row')
 })
 
 test('PDF and HTML render across all 4 templates with embedded PNG logo, strict CSP, payment details, and XSS escaping', async () => {

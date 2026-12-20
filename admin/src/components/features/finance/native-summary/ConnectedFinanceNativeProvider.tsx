@@ -34,7 +34,12 @@ function ConnectedFinanceNativeInner({ children }: { children: ReactNode }) {
     const capabilitiesPath = activeEntityId
       ? '/api/v1/finance/native/settlements/capabilities?' + new URLSearchParams({ entityId: activeEntityId }).toString()
       : '/api/v1/finance/native/settlements/capabilities'
-    const adapter = createFinanceNativeSettlementApiAdapter(api, undefined, () => api.get(capabilitiesPath))
+    const adapter = createFinanceNativeSettlementApiAdapter(
+      api,
+      undefined,
+      () => api.get(capabilitiesPath),
+      activeEntityId,
+    )
     const documents = createFinanceNativeDocumentsHttpReader(api)
     const actions = createConnectedFinanceNativeActionGateway(api, gateway, documents)
     const ports: FinanceNativeIntegrationPorts = { issuer: { gateway }, issueGateway: actions, creditGateway: actions,
@@ -49,7 +54,11 @@ function ConnectedFinanceNativeInner({ children }: { children: ReactNode }) {
         if (!canUse() || document.id !== documentId || document.kind !== kind
           || document.evidenceHash !== input.evidenceHash)
           throw new Error('Issued document changed')
-        const issuerState = await runInTeamContent(context, () => gateway.issuer(ledgerId)).catch(() => null)
+        // Resolve issue-time historical issuer configuration so older documents retain their original locale.
+        const issuerState = await runInTeamContent(
+          context,
+          () => gateway.issuer(ledgerId, document.authority.issuer.configurationVersion),
+        ).catch(() => null)
         const locale = issuerState?.appearance?.documentLocale
           ?? defaultInvoiceLocaleForCountry(document.issuerConfiguration.issuingCountryCode)
         const artifact = await runInTeamContent(context, () => createArtifact(api, { ledgerId, documentId, kind, format, locale }))

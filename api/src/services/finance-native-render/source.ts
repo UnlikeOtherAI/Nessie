@@ -57,7 +57,8 @@ export function financeNativeRenderLayout(raw: FinanceNativeRenderInput): Financ
   }
   const statements = rules.kind === 'invoice'
     ? [...(rules.result.evidence.mandatoryStatements ?? [])]
-    : [...(rules.result.evidence.mandatoryStatements ?? [])]
+    : [...(rules.result.creditMandatoryStatements
+      ?? (rules.result.evidence.mandatoryStatements ?? []).filter(s => !s.startsWith('Statutory VAT equivalent')))]
   return readFinanceNativeRenderLayout({
     renderVersion: input.renderVersion,
     locale: input.locale,

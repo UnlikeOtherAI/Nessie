@@ -23,10 +23,12 @@ const IssuerEditorPage = ({
   gateway,
   embedded,
   entityId,
+  lockedCountry,
 }: {
   gateway: FinanceNativeIssuerGateway
   embedded?: boolean
   entityId: string | null
+  lockedCountry: string | null
 }) => {
   const { t } = useTranslation('financeNativeIssuer')
   const editor = useIssuerEditor(gateway, entityId)
@@ -49,7 +51,7 @@ const IssuerEditorPage = ({
     currentName: editor.record.data?.issuer?.configuration.business.legalName,
   }, t)
   const form = issuerFormPresentation(buffer.form, editor.errors, Boolean(editor.canConfigure),
-    Boolean(buffer.base?.commercialProfile?.ukTaxPointBasis?.evidenceReference), t)
+    Boolean(buffer.base?.commercialProfile?.ukTaxPointBasis?.evidenceReference), t, lockedCountry)
   const { readNotice, intro, status, pending, retryStorage, rebase, current } = model
   const canPrefill = Boolean(editor.canConfigure && !buffer.base && !buffer.attempt)
   const refresh = <button type="button" className={secondary} onClick={editor.refresh}>{model.refresh.label}</button>
@@ -122,7 +124,7 @@ type IssuerPageProps = { gateway?: FinanceNativeIssuerGateway; embedded?: boolea
 export const FinanceNativeIssuerPage = ({ gateway, embedded }: IssuerPageProps = {}) => {
   const { t } = useTranslation('financeNativeIssuer')
   const admission = useFinancePageAdmission()
-  const { activeEntityId } = useActiveFinanceEntity()
+  const { activeEntity, activeEntityId } = useActiveFinanceEntity()
   const open = useOpenRoute()
   if (!gateway || !admission.enabled) return embedded ? <p role="status">{t('unavailable')}</p> : <div className="flex h-full min-h-0 flex-col">
     <ScreenHeader title={t('title')} leading={<Icon name="organisation" size="lg" />}
@@ -135,6 +137,7 @@ export const FinanceNativeIssuerPage = ({ gateway, embedded }: IssuerPageProps =
       gateway={gateway}
       embedded={embedded}
       entityId={activeEntityId}
+      lockedCountry={activeEntity?.countryCode ?? null}
     />
   )
 }

@@ -25,6 +25,52 @@ END $$;
 CREATE INDEX IF NOT EXISTS "finance_drafts_org_team_entity_idx"
     ON "finance_drafts"("organization_id", "team_id", "entity_key", "id");
 
+-- Reconcile any preexisting legacy drafts onto their team's matching or default active FinanceEntity.
+UPDATE "finance_drafts" AS d
+SET "entity_id" = e."id",
+    "entity_key" = e."book_key"
+FROM "finance_entities" AS e
+WHERE d."entity_id" IS NULL
+  AND e."organization_id" = d."organization_id"
+  AND e."team_id" = d."team_id"
+  AND (
+    e."book_key" = d."entity_key"
+    OR (d."entity_key" = 'default' AND e."is_default" = true AND e."archived_at" IS NULL)
+  );
+
+-- Enforce tenant, entity_id, and entity_key (book_key) consistency in PostgreSQL whenever entity_id is set.
+CREATE OR REPLACE FUNCTION public.finance_drafts_entity_consistency() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    IF NEW."entity_id" IS NOT NULL THEN
+        IF NOT EXISTS (
+            SELECT 1
+            FROM "finance_entities" e
+            WHERE e."id" = NEW."entity_id"
+              AND e."organization_id" = NEW."organization_id"
+              AND e."team_id" = NEW."team_id"
+              AND e."book_key" = NEW."entity_key"
+        ) THEN
+            RAISE EXCEPTION 'finance_drafts entity_id/entity_key tenant mismatch' USING ERRCODE = '23514';
+        END IF;
+    END IF;
+    RETURN NEW;
+END $$;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger WHERE tgname = 'finance_drafts_entity_consistency_trg'
+    ) THEN
+        CREATE TRIGGER "finance_drafts_entity_consistency_trg"
+            BEFORE INSERT OR UPDATE OF "organization_id", "team_id", "entity_id", "entity_key"
+            ON "finance_drafts"
+            FOR EACH ROW
+            EXECUTE FUNCTION public.finance_drafts_entity_consistency();
+    END IF;
+END $$;
+
 -- Dedicated registry binding validated invoice logo attachments to their owning
 -- team and business entity so arbitrary team/ticket/chat attachments cannot be
 -- referenced as invoice logos or read via the logo preview endpoint.

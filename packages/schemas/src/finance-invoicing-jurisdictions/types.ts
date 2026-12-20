@@ -64,6 +64,19 @@ export type FinanceStatutorySource = {
   readonly effectiveFrom: string
 }
 
+export type FinanceDomesticIssueDeadline =
+  | { readonly kind: 'calendar_days'; readonly days: number; readonly anchor: 'supply_date' | 'tax_point' }
+  | { readonly kind: 'working_days'; readonly days: number; readonly anchor: 'supply_date' }
+  | { readonly kind: 'calendar_months'; readonly months: number; readonly anchor: 'supply_date' }
+  | { readonly kind: 'follow_month_day'; readonly day: number }
+  | { readonly kind: 'prompt_or_follow_month_15' }
+
+export type FinanceDatedReducedRate = {
+  readonly ratePercent: string
+  readonly effectiveFrom: string
+  readonly note: string
+}
+
 export type FinanceInvoicingJurisdictionSpec = {
   readonly countryCode: EuUkCountryCode
   readonly countryName: string
@@ -81,12 +94,14 @@ export type FinanceInvoicingJurisdictionSpec = {
     readonly domesticTaxIdScheme: string | null
     readonly standardRatePercent: string
     readonly reducedRatePercents: readonly string[]
+    readonly datedReducedRates?: readonly FinanceDatedReducedRate[]
     readonly zeroRatePermitted: boolean
     readonly vatPattern: string
     readonly vatExample: string
     readonly fxMethod: 'ecb' | 'cnb_daily' | 'hmrc_period' | 'market_selling' | 'national_central_bank'
     readonly fxSourceLabel: string
     readonly requireLocalCurrencyVatOnForeignInvoice: boolean
+    readonly domesticBuyerVatRequiredAboveGross?: number
   }
   readonly companyRegister: {
     readonly registrationScheme: string
@@ -94,18 +109,21 @@ export type FinanceInvoicingJurisdictionSpec = {
     readonly registrationPattern: string
     readonly registrationExample: string
     readonly registrationRequiredForCorporate: boolean
+    readonly soleTraderRegisterRequired?: boolean
+    readonly postalCodeOptional?: boolean
     readonly requiredCorporateStatutoryFields: readonly FinanceStatutoryFieldKey[]
     readonly recommendedStatutoryFields: readonly FinanceStatutoryFieldKey[]
   }
   readonly issueDeadline: {
-    /** Conservative calendar-day cap for domestic B2B VAT invoices; null means end-of-following-month / 15th rule. */
-    readonly domesticB2bMaxDays: number | null
+    readonly domesticB2b: FinanceDomesticIssueDeadline
     readonly intraEuFollowMonthDay: number | null
     readonly ruleSummary: string
   }
   readonly retention: {
     readonly accountingYears: number
+    readonly privateCompanyAccountingYears?: number
     readonly vatYears: number
+    readonly vatAnchor?: 'vat_period_end' | 'issue_date' | 'calendar_year_end'
     readonly statutoryBasis: string
   }
   readonly eInvoicing2026: {
@@ -113,10 +131,24 @@ export type FinanceInvoicingJurisdictionSpec = {
     readonly systemName: string
     readonly effectiveNote: string
     readonly statutoryNotice: string
+    /**
+     * Whether standalone PDF issuance (with recipient consent) satisfies 2026 statutory issuance rules
+     * without an unconnected national structured clearance/reporting gateway.
+     */
+    readonly pdfIssuePermitted: {
+      readonly domesticB2bVat: boolean
+      readonly domesticB2bNonVat: boolean
+      readonly crossBorderB2b: boolean
+      /** Optional ISO date on or after which domesticB2bVat requires a structured PA/gateway unless exempted. */
+      readonly phasedMandateFrom?: string
+    }
+    /** Bulgaria VAT Act Art. 114(1) requires strictly 10-digit sequential numeric invoice numbers. */
+    readonly requiresTenDigitNumericNumber?: boolean
   }
   readonly mandatoryMentions: {
     readonly reverseChargeEuB2b: string
     readonly intraEuGoodsExempt: string
+    readonly nonEuGoodsExport?: string
     readonly nonVatRegistered: string
     readonly outsideScopeExport: string
     readonly creditNoteTitle: string

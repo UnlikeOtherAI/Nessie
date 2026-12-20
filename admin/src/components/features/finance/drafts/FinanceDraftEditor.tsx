@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import type { FinanceDraftRecord } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useDraftEditor } from '../../../../facades/finance-drafts/useDraftEditor'
+import { useActiveFinanceEntity } from '../../../../facades/finance-entities/active-entity'
 import { replaceParty, type DraftBuffer } from '../../../../facades/finance-drafts/model'
 import { draftFailure } from '../../../../facades/finance-drafts/reads'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -20,7 +21,7 @@ import { DraftParty } from './DraftParty'
 import { FinanceDraftClientPicker } from './FinanceDraftClientPicker'
 import { FinanceDraftState } from './FinanceDraftState'
 
-export const FinanceDraftEditor = ({ id, renderIssueAction }: { id: string;
+const FinanceDraftEditorInner = ({ id, renderIssueAction }: { id: string;
   renderIssueAction?: (record: FinanceDraftRecord) => ReactNode }) => {
   const { t } = useTranslation('finance')
   const editor = useDraftEditor(id)
@@ -160,4 +161,16 @@ export const FinanceDraftEditor = ({ id, renderIssueAction }: { id: string;
       pending={editor.busy} onCancel={() => setDeleting(false)}
       onConfirm={() => { setDeleting(false); void editor.remove() }} /> : null}
   </div>
+}
+
+export const FinanceDraftEditor = ({ id, renderIssueAction }: { id: string;
+  renderIssueAction?: (record: FinanceDraftRecord) => ReactNode }) => {
+  const { activeEntityId } = useActiveFinanceEntity()
+  return (
+    <FinanceDraftEditorInner
+      key={`${id}:${activeEntityId ?? 'default'}`}
+      id={id}
+      renderIssueAction={renderIssueAction}
+    />
+  )
 }

@@ -192,8 +192,8 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
                 {form.showLineNumbers ? <th className="py-1 text-left font-semibold">#</th> : null}
                 <th className="py-1 text-left font-semibold">{t('appearance.sampleDescription')}</th>
                 <th className="py-1 text-right font-semibold">{t('appearance.sampleQty')}</th>
-                {form.showUnitPrice ? <th className="py-1 text-right font-semibold">{t('appearance.sampleUnit')}</th> : null}
-                {form.showDiscountColumn ? <th className="py-1 text-right font-semibold">%</th> : null}
+                <th className="py-1 text-right font-semibold">{t('appearance.sampleUnit')}</th>
+                <th className="py-1 text-right font-semibold">%</th>
                 <th className="py-1 text-right font-semibold">{t('appearance.sampleTotal')}</th>
               </tr>
             </thead>
@@ -202,16 +202,16 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
                 {form.showLineNumbers ? <td className="py-1">1</td> : null}
                 <td className="py-1">{t('appearance.sampleLine1')}</td>
                 <td className="py-1 text-right">10</td>
-                {form.showUnitPrice ? <td className="py-1 text-right">120.00</td> : null}
-                {form.showDiscountColumn ? <td className="py-1 text-right">0%</td> : null}
+                <td className="py-1 text-right">120.00</td>
+                <td className="py-1 text-right">{form.showDiscountColumn ? '0%' : '—'}</td>
                 <td className="py-1 text-right">1200.00</td>
               </tr>
               <tr className="border-b border-[#e5e7eb]">
                 {form.showLineNumbers ? <td className="py-1">2</td> : null}
                 <td className="py-1">{t('appearance.sampleLine2')}</td>
                 <td className="py-1 text-right">1</td>
-                {form.showUnitPrice ? <td className="py-1 text-right">450.00</td> : null}
-                {form.showDiscountColumn ? <td className="py-1 text-right">5%</td> : null}
+                <td className="py-1 text-right">450.00</td>
+                <td className="py-1 text-right">5%</td>
                 <td className="py-1 text-right">427.50</td>
               </tr>
             </tbody>
@@ -221,10 +221,10 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
               <span className="text-[#4b5563]">{t('appearance.sampleNet')}</span>
               <span>{formatAmount(net)}</span>
             </div>
-            {form.showTaxBreakdown ? (
+            {vatRegistered ? (
               <div className="flex justify-between">
                 <span className="text-[#4b5563]">
-                  {t('appearance.sampleVat', { rate: vatRegistered ? vatRate : 0 })}
+                  {t('appearance.sampleVat', { rate: vatRate })}
                 </span>
                 <span>{formatAmount(tax)}</span>
               </div>
@@ -239,12 +239,11 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
               <div className="font-semibold" style={{ color: accent }}>{t('appearance.paymentDetails')}</div>
               {form.bankAccountHolder ? <div>{form.bankAccountHolder}</div> : null}
               {form.bankName ? <div>{form.bankName}</div> : null}
-              {form.iban ? <div className="font-mono">{`IBAN: ${form.iban}`}</div> : null}
-              {form.bic ? <div className="font-mono">{`BIC: ${form.bic}`}</div> : null}
-              {form.ukSortCode || form.ukAccountNumber ? (
-                <div className="font-mono">{`Sort ${form.ukSortCode || '—'} · Acc ${form.ukAccountNumber || '—'}`}</div>
-              ) : null}
-              {form.czAccountNumber ? <div className="font-mono">{`CZ: ${form.czAccountNumber}`}</div> : null}
+              {form.iban ? <div className="font-mono">{`${t('fields.iban')}: ${form.iban}`}</div> : null}
+              {form.bic ? <div className="font-mono">{`${t('fields.bic')}: ${form.bic}`}</div> : null}
+              {form.ukSortCode ? <div className="font-mono">{`${t('fields.ukSortCode')}: ${form.ukSortCode}`}</div> : null}
+              {form.ukAccountNumber ? <div className="font-mono">{`${t('fields.ukAccountNumber')}: ${form.ukAccountNumber}`}</div> : null}
+              {form.czAccountNumber ? <div className="font-mono">{`${t('fields.czAccountNumber')}: ${form.czAccountNumber}`}</div> : null}
               {form.paymentInstructions ? <div className="mt-1 text-[#4b5563]">{form.paymentInstructions}</div> : null}
             </div>
           ) : null}

@@ -9,11 +9,16 @@ export function IssuerJurisdictionCard({ countryCode }: { countryCode: string })
   const spec = countryCode ? getFinanceInvoicingJurisdiction(countryCode) : null
   if (!spec) return null
 
-  const reduced = spec.vat.reducedRatePercents.length > 0
-    ? spec.vat.reducedRatePercents.map(rate => `${rate}%`).join(', ')
+  const allReduced = [
+    ...spec.vat.reducedRatePercents,
+    ...(spec.vat.datedReducedRates ?? []).map(item => `${item.ratePercent}% (${item.effectiveFrom})`),
+  ]
+  const reduced = allReduced.length > 0
+    ? allReduced.map(rate => (rate.includes('%') ? rate : `${rate}%`)).join(', ')
     : t('jurisdiction.none')
 
-  const pdfAllowed = spec.eInvoicing2026.domesticB2bStatus === 'pdf_permitted_with_consent'
+  const pdfAllowed = spec.eInvoicing2026.pdfIssuePermitted.domesticB2bVat
+    && spec.eInvoicing2026.domesticB2bStatus === 'pdf_permitted_with_consent'
   const eInvTone = pdfAllowed ? 'outline' : 'warning'
   const eInvBadge = pdfAllowed
     ? t('jurisdiction.eInvoicingPdfAllowed')

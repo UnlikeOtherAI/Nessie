@@ -7,6 +7,7 @@ import {
   FINANCE_NATIVE_EU_UK_ISSUER_RULESETS,
 } from '@nessie/schemas/finance-invoicing-jurisdictions'
 import {
+  FINANCE_NATIVE_NUMBERING_POLICY,
   FinanceNativeIssueRuleResultSchema,
   FinanceNativeCorrectionRuleResultSchema,
   type FinanceNativeIssueRuleInput,
@@ -22,21 +23,32 @@ import {
 const id = (n: number) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0')
 const entered = <T>(value: T) => ({ value, source: { kind: 'entered' as const } })
 
-function euUkFixture(
-  country: EuUkCountryCode,
-  options: {
-    vat?: boolean
-    ratePercent?: string
-    currency?: FinanceCurrency
-    debtorCountry?: string
-    placeOfSupply?: string
-    taxTreatment?: FinanceNativeIssueRuleInput['facts']['taxTreatment']
-    recipientVatId?: string | null
-    localTaxFx?: FinanceNativeIssueRuleInput['facts']['localTaxFx']
-    legalForm?: FinanceNativeIssueRuleInput['facts']['legalForm']
-    statutoryDisclosures?: FinanceNativeIssueRuleInput['facts']['statutoryDisclosures']
-  } = {},
-): FinanceNativeIssueRuleInput {
+type FixtureOpts = {
+  vat?: boolean
+  vatStatus?: FinanceNativeIssueRuleInput['facts']['vatStatus']
+  ratePercent?: string
+  currency?: FinanceCurrency
+  unitPrice?: string
+  debtorCountry?: string
+  placeOfSupply?: string
+  supplyKind?: 'goods' | 'services'
+  territory?: FinanceNativeIssueRuleInput['facts']['territory']
+  supplyDate?: string
+  issueDate?: string
+  dueDate?: string
+  taxTreatment?: FinanceNativeIssueRuleInput['facts']['taxTreatment']
+  issuerVatId?: string
+  recipientVatId?: string | null
+  localTaxFx?: FinanceNativeIssueRuleInput['facts']['localTaxFx']
+  legalForm?: FinanceNativeIssueRuleInput['facts']['legalForm']
+  statutoryDisclosures?: FinanceNativeIssueRuleInput['facts']['statutoryDisclosures']
+  czechRegisterEntry?: string | null
+  omitPostalCode?: boolean
+  accountingPeriodEnd?: string
+  vatPeriodEnd?: string | null
+}
+
+function euUkFixture(country: EuUkCountryCode, options: FixtureOpts = {}): FinanceNativeIssueRuleInput {
   const spec = FINANCE_INVOICING_JURISDICTIONS[country]
   const rule = FINANCE_NATIVE_EU_UK_ISSUER_RULESETS.find(item => item.issuingCountryCode === country)
   assert.ok(rule, `Expected v2 ruleset for ${country}`)
@@ -47,10 +59,19 @@ function euUkFixture(
   const placeOfSupply = options.placeOfSupply ?? debtorCountry
   const chargeTax = taxTreatment === 'domestic_standard' || taxTreatment === 'reduced'
   const ratePercent = options.ratePercent ?? spec.vat.standardRatePercent
+  const supplyDate = options.supplyDate ?? '2026-06-15'
+  const issueDate = options.issueDate ?? supplyDate
+  const dueDate = options.dueDate ?? '2026-06-30'
 
   const reference = {
     organizationId: id(1), teamId: id(2), provider: 'deepcrm' as const,
     authorityBindingId: id(3), nativeObjectId: 'business', nativeRecordId: 'synthetic-debtor',
+  }
+  const recipientAddress: NonNullable<FinanceNativeIssueRuleInput['draft']['billTo']['commercial']['address']> = {
+    lines: [entered('2 Client Street')],
+    locality: entered('Client City'),
+    ...(options.omitPostalCode ? {} : { postalCode: entered('10000') }),
+    countryCode: entered(debtorCountry),
   }
   const draft: FinanceNativeIssueRuleInput['draft'] = {
     schemaVersion: 1,
@@ -59,24 +80,20 @@ function euUkFixture(
       reference,
       commercial: {
         legalName: entered('Test Debtor Business'),
-        address: {
-          lines: [entered('2 Client Street')],
-          locality: entered('Client City'),
-          postalCode: entered('10000'),
-          countryCode: entered(debtorCountry),
-        },
+        address: recipientAddress,
+        ...(options.recipientVatId ? { taxIdentifier: entered(options.recipientVatId) } : {}),
       },
     },
     serviceLocation: null, deliveryContact: null, payer: null, issuerIntent: {},
     currency: entered(currency),
-    issueDate: entered('2026-12-20'),
-    dueDate: entered('2027-01-03'),
+    issueDate: entered(issueDate),
+    dueDate: entered(dueDate),
     terms: entered('Payment due within 14 days'),
     lines: [{
       lineId: 'svc-1',
       description: entered('Software engineering services'),
       quantity: entered('10'),
-      unitPrice: entered('100.00'),
+      unitPrice: entered(options.unitPrice ?? '100.00'),
       discountPercent: entered('0'),
       tax: entered(chargeTax
         ? { mode: 'exclusive' as const, components: [{ componentId: 'vat', ratePercent }] }
@@ -101,6 +118,11 @@ function euUkFixture(
     ...(country === 'SE' ? { fTaxApproved: true } : {}),
     ...(options.statutoryDisclosures ?? {}),
   }
+  const vatStatus = options.vatStatus ?? (vat ? 'registered' : 'non_registered')
+  const taxPointDate = chargeTax ? (country === 'GB' ? issueDate : supplyDate) : null
+  const czechEntry = options.czechRegisterEntry !== undefined
+    ? options.czechRegisterEntry
+    : (country === 'CZ' ? 'Městský soud v Praze, oddíl C, vložka 12345' : null)
 
   return {
     contractVersion: 1,
@@ -113,7 +135,7 @@ function euUkFixture(
         postalAddress: {
           lines: ['1 Business Way'],
           locality: 'Capital City',
-          postalCode: '10001',
+          ...(options.omitPostalCode ? {} : { postalCode: '10001' }),
           countryCode: country,
         },
         registrations: [{
@@ -122,7 +144,7 @@ function euUkFixture(
         }],
         taxRegistrations: vat ? [{
           scheme: spec.vat.vatScheme,
-          value: spec.vat.vatExample,
+          value: options.issuerVatId ?? spec.vat.vatExample,
         }] : [],
       },
       issuingCountryCode: country,
@@ -147,38 +169,39 @@ function euUkFixture(
       issuerEstablishedCountryCode: country,
       debtorEstablishedCountryCode: debtorCountry,
       placeOfSupplyCountryCode: placeOfSupply,
-      territory: country === 'GB' ? 'great_britain' : country === 'CZ' ? 'czech_republic' : 'eu_mainland',
+      territory: options.territory ?? spec.defaultTerritory,
       recipientKind: 'business',
-      supplyKind: 'services',
+      supplyKind: options.supplyKind ?? 'services',
       supplyStatus: 'completed',
       regime: 'ordinary',
       discountTreatment: 'none',
       earlierPaymentOrInvoice: false,
-      supplyDate: '2026-12-20',
-      taxPointDate: chargeTax ? '2026-12-20' : null,
+      supplyDate,
+      taxPointDate,
       ukTaxPointBasis: country === 'GB' && chargeTax
         ? { method: 'invoice_within_14_days', validFrom: '2026-01-01', validThrough: null, evidenceReference: id(9) }
         : null,
       taxTreatment,
-      vatStatus: vat ? 'registered' : 'non_registered',
+      vatStatus,
       vatStatusValidFrom: '2026-01-01',
       vatStatusValidThrough: null,
       issuerContact: 'billing@unlikeotherai.invalid',
-      czechRegisterEntry: country === 'CZ' ? 'Městský soud v Praze, oddíl C, vložka 12345' : null,
+      czechRegisterEntry: czechEntry,
       statutoryDisclosures: disclosures,
       recipientTaxIdentifier: options.recipientVatId
         ? { status: 'allocated', value: options.recipientVatId }
         : { status: 'not_allocated' },
       dueDateBasis: 'agreed_date',
       electronicRecipientAgreement: true,
-      plannedAvailabilityDate: '2026-12-20',
-      accountingPeriodEnd: '2026-12-31',
-      vatPeriodEnd: vat ? '2026-12-31' : null,
+      plannedAvailabilityDate: issueDate,
+      accountingPeriodEnd: options.accountingPeriodEnd ?? '2026-12-31',
+      vatPeriodEnd: options.vatPeriodEnd !== undefined ? options.vatPeriodEnd : (vatStatus === 'registered' ? '2026-06-30' : null),
       retentionExtensionThrough: null,
       legalHold: false,
       accountingResponsibilityReference: country === 'CZ' ? id(10) : null,
       localTaxFx: options.localTaxFx ?? null,
     },
+    numbering: { seriesId: id(7), issuerId: id(6), policy: FINANCE_NATIVE_NUMBERING_POLICY },
   }
 }
 
@@ -188,199 +211,273 @@ test('all 28 EU27 + UK jurisdictions are registered with verified 2026 rates, cu
   for (const code of EU_UK_COUNTRY_CODES) {
     assert.ok(FINANCE_INVOICING_JURISDICTIONS[code], `Missing spec for ${code}`)
   }
-  // 2026 verified legislative anchors:
-  assert.equal(FINANCE_INVOICING_JURISDICTIONS.BG.currency, 'EUR', 'Bulgaria adopted EUR on 2026-01-01')
+  assert.equal(FINANCE_INVOICING_JURISDICTIONS.BG.currency, 'EUR')
+  assert.equal(FINANCE_INVOICING_JURISDICTIONS.BG.eInvoicing2026.requiresTenDigitNumericNumber, true)
   assert.equal(FINANCE_INVOICING_JURISDICTIONS.EE.vat.standardRatePercent, '24')
   assert.equal(FINANCE_INVOICING_JURISDICTIONS.FI.vat.standardRatePercent, '25.5')
   assert.equal(FINANCE_INVOICING_JURISDICTIONS.SK.vat.standardRatePercent, '23')
   assert.equal(FINANCE_INVOICING_JURISDICTIONS.RO.vat.standardRatePercent, '21')
-  assert.equal(FINANCE_INVOICING_JURISDICTIONS.DE.retention.vatYears, 8, 'Germany BEG IV 8-year invoice retention')
-  assert.equal(FINANCE_INVOICING_JURISDICTIONS.BE.retention.vatYears, 7, 'Belgium 7-year VAT retention')
-  assert.equal(FINANCE_INVOICING_JURISDICTIONS.BE.eInvoicing2026.domesticB2bStatus, 'mandatory_structured_network')
-  assert.equal(FINANCE_INVOICING_JURISDICTIONS.PL.eInvoicing2026.domesticB2bStatus, 'mandatory_clearance_gateway')
-  assert.equal(FINANCE_INVOICING_JURISDICTIONS.GB.eInvoicing2026.domesticB2bStatus, 'pdf_permitted_with_consent')
-  assert.equal(FINANCE_INVOICING_JURISDICTIONS.CZ.eInvoicing2026.domesticB2bStatus, 'pdf_permitted_with_consent')
+  assert.equal(FINANCE_INVOICING_JURISDICTIONS.GR.vat.reducedRatePercents.includes('4'), true)
+  assert.equal(FINANCE_INVOICING_JURISDICTIONS.DE.retention.vatYears, 8)
+  assert.equal(FINANCE_INVOICING_JURISDICTIONS.BE.retention.vatYears, 7)
+  assert.equal(FINANCE_INVOICING_JURISDICTIONS.BE.vat.zeroRatePermitted, true)
+  assert.equal(FINANCE_INVOICING_JURISDICTIONS.HU.vat.zeroRatePermitted, true)
+  assert.equal(FINANCE_INVOICING_JURISDICTIONS.IE.companyRegister.postalCodeOptional, true)
 })
 
-test('domestic standard VAT invoice is accepted across all 28 EU27 + UK jurisdictions', () => {
+test('2026 standalone PDF jurisdictions pass domestic standard VAT while mandatory clearance/e-invoicing states refuse', () => {
+  const gatedDomesticVat = new Set<EuUkCountryCode>(['BE', 'PL', 'IT', 'RO', 'HR', 'HU', 'PT', 'GR'])
   for (const code of EU_UK_COUNTRY_CODES) {
-    const input = euUkFixture(code)
-    const result = FinanceNativeIssueRuleResultSchema.parse(evaluateFinanceNativeIssueRules(input))
-    assert.equal(result.outcome, 'accepted', `Expected ${code} domestic standard VAT to pass, got: ${JSON.stringify(result)}`)
-    if (result.outcome !== 'accepted') continue
-    assert.equal(result.policyEvidence.issuingCountryCode, code)
-    assert.equal(result.policyEvidence.eInvoicingStatus,
-      FINANCE_INVOICING_JURISDICTIONS[code].eInvoicing2026.domesticB2bStatus)
+    const result = FinanceNativeIssueRuleResultSchema.parse(
+      evaluateFinanceNativeIssueRules(euUkFixture(code, { supplyDate: '2026-06-15', issueDate: '2026-06-15' })),
+    )
+    if (gatedDomesticVat.has(code)) {
+      assert.equal(result.status, 'refused', `Expected ${code} domestic VAT PDF to be gated`)
+      if (result.status === 'refused') {
+        assert.ok(result.failures.some(f => f.code === 'e_invoicing_clearance_required'), `${code} must cite e_invoicing_clearance_required`)
+      }
+    } else {
+      assert.equal(result.status, 'accepted', `Expected ${code} domestic standard VAT PDF to pass, got: ${JSON.stringify(result)}`)
+      if (result.status === 'accepted') {
+        assert.equal(result.evidence.country, code)
+      }
+    }
+  }
+  // France phased mandate: permitted before 2026-09-01, refused on/after 2026-09-01.
+  const frAug = evaluateFinanceNativeIssueRules(euUkFixture('FR', { supplyDate: '2026-08-31', issueDate: '2026-08-31', dueDate: '2026-09-15' }))
+  assert.equal(frAug.status, 'accepted')
+  const frSep = evaluateFinanceNativeIssueRules(euUkFixture('FR', { supplyDate: '2026-09-01', issueDate: '2026-09-01', dueDate: '2026-09-15', vatPeriodEnd: '2026-09-30' }))
+  assert.equal(frSep.status, 'refused')
+  if (frSep.status === 'refused') {
+    assert.ok(frSep.failures.some(f => f.code === 'e_invoicing_clearance_required'))
   }
 })
 
-test('reduced VAT rates are validated strictly against each jurisdiction 2026 statutory rates', () => {
-  const czReduced = evaluateFinanceNativeIssueRules(euUkFixture('CZ', { taxTreatment: 'reduced', ratePercent: '12' }))
-  assert.equal(czReduced.outcome, 'accepted')
-
-  const fiReduced = evaluateFinanceNativeIssueRules(euUkFixture('FI', { taxTreatment: 'reduced', ratePercent: '13.5' }))
-  assert.equal(fiReduced.outcome, 'accepted')
-
-  const deInvalid = evaluateFinanceNativeIssueRules(euUkFixture('DE', { taxTreatment: 'reduced', ratePercent: '12' }))
-  assert.equal(deInvalid.outcome, 'refused')
-  if (deInvalid.outcome === 'refused') {
-    assert.ok(deInvalid.reasons.some(r => r.code === 'vat_rate_unsupported'))
-  }
-})
-
-test('non-VAT-registered businesses issue zero-tax invoices with statutory exemption notices and cannot charge VAT', () => {
-  const ukSmall = evaluateFinanceNativeIssueRules(euUkFixture('GB', { vat: false, taxTreatment: 'non_registered_domestic' }))
-  assert.equal(ukSmall.outcome, 'accepted')
-  if (ukSmall.outcome === 'accepted') {
-    assert.ok(ukSmall.policyEvidence.mandatoryStatements?.some(s => s.includes('Not VAT registered')))
-  }
-
-  const czSmallChargingVat = evaluateFinanceNativeIssueRules(euUkFixture('CZ', {
-    vat: false,
-    taxTreatment: 'domestic_standard',
-    ratePercent: '21',
+test('Austria dated 4.9% rate, 6-calendar-month deadline, and >10,000 EUR domestic buyer UID enforcement', () => {
+  const beforeJuly = evaluateFinanceNativeIssueRules(euUkFixture('AT', {
+    taxTreatment: 'reduced', ratePercent: '4.9', supplyDate: '2026-06-30', issueDate: '2026-06-30', dueDate: '2026-07-15',
   }))
-  assert.equal(czSmallChargingVat.outcome, 'refused')
+  assert.equal(beforeJuly.status, 'refused')
+
+  const fromJuly = evaluateFinanceNativeIssueRules(euUkFixture('AT', {
+    taxTreatment: 'reduced', ratePercent: '4.9', supplyDate: '2026-07-01', issueDate: '2026-07-01', dueDate: '2026-07-15', vatPeriodEnd: '2026-09-30',
+  }))
+  assert.equal(fromJuly.status, 'accepted')
+
+  // Exact 6 calendar months: 2026-01-31 -> 2026-07-31 accepted; 2026-08-01 refused.
+  const sixMonthsOk = evaluateFinanceNativeIssueRules(euUkFixture('AT', {
+    supplyDate: '2026-01-31', issueDate: '2026-07-31', dueDate: '2026-08-15', vatPeriodEnd: '2026-03-31',
+  }))
+  assert.equal(sixMonthsOk.status, 'accepted')
+  const sixMonthsLate = evaluateFinanceNativeIssueRules(euUkFixture('AT', {
+    supplyDate: '2026-01-31', issueDate: '2026-08-01', dueDate: '2026-08-15', vatPeriodEnd: '2026-03-31',
+  }))
+  assert.equal(sixMonthsLate.status, 'refused')
+  if (sixMonthsLate.status === 'refused') {
+    assert.ok(sixMonthsLate.failures.some(f => f.code === 'issue_deadline_unsupported'))
+  }
+
+  // > €10,000 gross (10 * 1000 = 10,000 net + 20% = 12,000 gross) requires buyer ATU UID.
+  const highValueNoUid = evaluateFinanceNativeIssueRules(euUkFixture('AT', { unitPrice: '1000.00', recipientVatId: null }))
+  assert.equal(highValueNoUid.status, 'refused')
+  const highValueWithUid = evaluateFinanceNativeIssueRules(euUkFixture('AT', { unitPrice: '1000.00', recipientVatId: 'ATU12345678' }))
+  assert.equal(highValueWithUid.status, 'accepted')
 })
 
-test('intra-EU B2B reverse charge requires valid EU buyer VAT ID and emits statutory reverse-charge mention', () => {
+test('Ireland accepts addresses without optional Eircode and enforces 15th-of-following-month domestic deadline', () => {
+  const noEircode = evaluateFinanceNativeIssueRules(euUkFixture('IE', {
+    omitPostalCode: true, supplyDate: '2026-06-10', issueDate: '2026-07-15', dueDate: '2026-07-30',
+  }))
+  assert.equal(noEircode.status, 'accepted')
+
+  const late = evaluateFinanceNativeIssueRules(euUkFixture('IE', {
+    omitPostalCode: true, supplyDate: '2026-06-10', issueDate: '2026-07-16', dueDate: '2026-07-30',
+  }))
+  assert.equal(late.status, 'refused')
+  if (late.status === 'refused') {
+    assert.ok(late.failures.some(f => f.code === 'issue_deadline_unsupported'))
+  }
+})
+
+test('UK Windsor Framework (GB vs XI), private 3-year vs public 6-year retention, and Czech OSVC Civil Code §435', () => {
+  // GB mainland rejects XI VAT ID
+  const gbWithXi = evaluateFinanceNativeIssueRules(euUkFixture('GB', {
+    territory: 'great_britain', issuerVatId: 'XI123456789',
+  }))
+  assert.equal(gbWithXi.status, 'refused')
+
+  // NI-EU goods requires XI VAT ID + EU buyer VAT ID and emits Art. 138 wording
+  const niEuGoods = evaluateFinanceNativeIssueRules(euUkFixture('GB', {
+    territory: 'northern_ireland', issuerVatId: 'XI123456789',
+    supplyKind: 'goods', debtorCountry: 'IE', placeOfSupply: 'IE',
+    taxTreatment: 'zero', recipientVatId: 'IE1234567T',
+  }))
+  assert.equal(niEuGoods.status, 'accepted')
+  if (niEuGoods.status === 'accepted') {
+    assert.ok(niEuGoods.evidence.mandatoryStatements?.some(s => s.includes('138')))
+  }
+
+  // Non-VAT UK private company gets 3y accounting floor (Companies Act §388); PLC gets 6y
+  const ukPrivateNonVat = evaluateFinanceNativeIssueRules(euUkFixture('GB', {
+    vat: false, legalForm: 'uk_private_limited', accountingPeriodEnd: '2026-12-31',
+  }))
+  assert.equal(ukPrivateNonVat.status, 'accepted')
+  if (ukPrivateNonVat.status === 'accepted') {
+    assert.equal(ukPrivateNonVat.evidence.minimumRetainThrough, '2029-12-31')
+  }
+  const ukPlcNonVat = evaluateFinanceNativeIssueRules(euUkFixture('GB', {
+    vat: false, legalForm: 'uk_plc', accountingPeriodEnd: '2026-12-31',
+  }))
+  assert.equal(ukPlcNonVat.status, 'accepted')
+  if (ukPlcNonVat.status === 'accepted') {
+    assert.equal(ukPlcNonVat.evidence.minimumRetainThrough, '2032-12-31')
+  }
+
+  // Czech OSVC without §435 register entry is refused
+  const czOsvcNoReg = evaluateFinanceNativeIssueRules(euUkFixture('CZ', {
+    legalForm: 'cz_osvc', czechRegisterEntry: null, statutoryDisclosures: {},
+  }))
+  assert.equal(czOsvcNoReg.status, 'refused')
+})
+
+test('strict VAT treatment scoping, non-EU export wording, and 10-year Czech VAT retention on intra-EU reverse charge', () => {
+  // Generic exempt refused without line-level statutory basis
+  const genericExempt = evaluateFinanceNativeIssueRules(euUkFixture('CZ', { taxTreatment: 'exempt' }))
+  assert.equal(genericExempt.status, 'refused')
+
+  // Domestic reverse charge refused without qualifying supply basis
+  const domesticRc = evaluateFinanceNativeIssueRules(euUkFixture('CZ', {
+    taxTreatment: 'reverse_charge', recipientVatId: 'CZ12345678',
+  }))
+  assert.equal(domesticRc.status, 'refused')
+
+  // CZ -> DE intra-EU reverse charge services: accepted AND retains 10-year VAT retention under §35(2)!
   const czToDe = evaluateFinanceNativeIssueRules(euUkFixture('CZ', {
-    debtorCountry: 'DE',
-    placeOfSupply: 'DE',
-    taxTreatment: 'reverse_charge',
-    currency: 'EUR',
-    recipientVatId: 'DE123456789',
+    debtorCountry: 'DE', placeOfSupply: 'DE', supplyKind: 'services',
+    taxTreatment: 'reverse_charge', currency: 'EUR', recipientVatId: 'DE123456789',
+    vatPeriodEnd: '2026-06-30',
   }))
-  assert.equal(czToDe.outcome, 'accepted')
-  if (czToDe.outcome === 'accepted') {
-    assert.ok(czToDe.policyEvidence.mandatoryStatements?.some(s => s.includes('Daň odvede zákazník')))
+  assert.equal(czToDe.status, 'accepted')
+  if (czToDe.status === 'accepted') {
+    assert.ok(czToDe.evidence.mandatoryStatements?.some(s => s.includes('Daň odvede zákazník')))
+    assert.equal(czToDe.evidence.minimumRetainThrough, '2036-06-30', 'CZ intra-EU VAT invoice must retain 10y VAT floor')
   }
 
-  // Missing buyer VAT ID must be refused
-  const missingVat = evaluateFinanceNativeIssueRules(euUkFixture('CZ', {
-    debtorCountry: 'DE',
-    placeOfSupply: 'DE',
-    taxTreatment: 'reverse_charge',
-    recipientVatId: null,
+  // CZ -> US goods export emits Art. 146 export wording, NEVER Art. 138 intra-EU wording!
+  const czExport = evaluateFinanceNativeIssueRules(euUkFixture('CZ', {
+    debtorCountry: 'US', placeOfSupply: 'US', supplyKind: 'goods',
+    taxTreatment: 'zero', currency: 'USD',
   }))
-  assert.equal(missingVat.outcome, 'refused')
-  if (missingVat.outcome === 'refused') {
-    assert.ok(missingVat.reasons.some(r => r.code === 'recipient_vat_id_required'))
+  assert.equal(czExport.status, 'accepted')
+  if (czExport.status === 'accepted') {
+    assert.ok(czExport.evidence.mandatoryStatements?.some(s => s.includes('146')))
+    assert.equal(czExport.evidence.mandatoryStatements?.some(s => s.includes('138')), false)
   }
 
-  // UK issuer cannot use intra-EU reverse charge (UK left EU VAT area)
-  const ukReverse = evaluateFinanceNativeIssueRules(euUkFixture('GB', {
-    debtorCountry: 'DE',
-    placeOfSupply: 'DE',
-    taxTreatment: 'reverse_charge',
-    recipientVatId: 'DE123456789',
-  }))
-  assert.equal(ukReverse.outcome, 'refused')
-})
-
-test('UK to EU/US outside-scope exports are accepted with outside-scope statutory mention', () => {
+  // UK -> US outside-scope services accepted; EU -> EU out_of_scope refused (must use reverse_charge)
   const ukToUs = evaluateFinanceNativeIssueRules(euUkFixture('GB', {
-    debtorCountry: 'US',
-    placeOfSupply: 'US',
-    taxTreatment: 'out_of_scope',
-    currency: 'USD',
+    debtorCountry: 'US', placeOfSupply: 'US', supplyKind: 'services', taxTreatment: 'out_of_scope', currency: 'USD',
   }))
-  assert.equal(ukToUs.outcome, 'accepted')
-  if (ukToUs.outcome === 'accepted') {
-    assert.ok(ukToUs.policyEvidence.mandatoryStatements?.some(s => s.includes('Outside the scope of UK VAT')))
-  }
+  assert.equal(ukToUs.status, 'accepted')
+  const deToFrOos = evaluateFinanceNativeIssueRules(euUkFixture('DE', {
+    debtorCountry: 'FR', placeOfSupply: 'FR', supplyKind: 'services', taxTreatment: 'out_of_scope',
+  }))
+  assert.equal(deToFrOos.status, 'refused')
 })
 
-test('foreign-currency domestic VAT requires statutory localTaxFx and computes exact BigInt half-up equivalents', () => {
-  // UnlikeOtherAI CZ billing a Czech business in EUR with 21% CZ VAT requires CZK statutory FX
-  const missingFx = evaluateFinanceNativeIssueRules(euUkFixture('CZ', {
+test('FX provenance/recency validation and credit-note local VAT delta computation across 7-year window', () => {
+  // Wrong FX method (hmrc_period on CZ invoice) is refused
+  const wrongMethod = evaluateFinanceNativeIssueRules(euUkFixture('CZ', {
     currency: 'EUR',
-    taxTreatment: 'domestic_standard',
-    ratePercent: '21',
-    localTaxFx: null,
-  }))
-  assert.equal(missingFx.outcome, 'refused')
-  if (missingFx.outcome === 'refused') {
-    assert.ok(missingFx.reasons.some(r => r.code === 'foreign_currency_vat_fx_required'))
-  }
-
-  const withFx = evaluateFinanceNativeIssueRules(euUkFixture('CZ', {
-    currency: 'EUR',
-    taxTreatment: 'domestic_standard',
-    ratePercent: '21',
     localTaxFx: {
-      sourceCurrency: 'EUR',
-      targetCurrency: 'CZK',
-      rate: '25.125',
-      rateDate: '2026-12-20',
-      rateSource: 'CNB daily fixing',
+      method: 'hmrc_period', sourceCurrency: 'EUR', targetCurrency: 'CZK',
+      sourceUnits: '1', targetUnits: '25.125', effectiveDate: '2026-06-15', sourceReference: 'HMRC',
     },
   }))
-  assert.equal(withFx.outcome, 'accepted')
-  if (withFx.outcome === 'accepted') {
-    const stmt = withFx.policyEvidence.mandatoryStatements?.find(s => s.includes('Statutory VAT equivalent (CZK)'))
-    assert.ok(stmt, 'Expected CZK statutory VAT equivalent statement')
-    assert.ok(stmt.includes('25125.00 CZK'), `Unexpected net conversion: ${stmt}`)
-    assert.ok(stmt.includes('5276.25 CZK'), `Unexpected VAT conversion: ${stmt}`)
-  }
-})
+  assert.equal(wrongMethod.status, 'refused')
 
-test('statutory corporate disclosures are enforced per country (UK place of registration, DE directors, SE F-skatt)', () => {
-  const ukNoPlace = evaluateFinanceNativeIssueRules(euUkFixture('GB', {
-    statutoryDisclosures: { placeOfRegistration: null },
+  // Stale daily rate (>7 days old) is refused
+  const staleRate = evaluateFinanceNativeIssueRules(euUkFixture('CZ', {
+    currency: 'EUR',
+    localTaxFx: {
+      method: 'cnb_daily', sourceCurrency: 'EUR', targetCurrency: 'CZK',
+      sourceUnits: '1', targetUnits: '25.125', effectiveDate: '2026-06-01', sourceReference: 'CNB',
+    },
   }))
-  assert.equal(ukNoPlace.outcome, 'refused')
-  if (ukNoPlace.outcome === 'refused') {
-    assert.ok(ukNoPlace.reasons.some(r => r.code === 'place_of_registration_required'))
+  assert.equal(staleRate.status, 'refused')
+
+  // Valid ČNB daily fixing accepted & credit note in 2029 recomputes exact CZK VAT delta (not original invoice VAT!)
+  const original = euUkFixture('CZ', {
+    currency: 'EUR',
+    localTaxFx: {
+      method: 'cnb_daily', sourceCurrency: 'EUR', targetCurrency: 'CZK',
+      sourceUnits: '1', targetUnits: '25.125', effectiveDate: '2026-06-15', sourceReference: 'CNB daily fixing',
+    },
+  })
+  const origRes = evaluateFinanceNativeIssueRules(original)
+  assert.equal(origRes.status, 'accepted')
+  if (origRes.status === 'accepted') {
+    assert.equal(origRes.evidence.localVat?.netAmount, '25125.00')
+    assert.equal(origRes.evidence.localVat?.taxAmount, '5276.25')
   }
 
-  const deNoDirectors = evaluateFinanceNativeIssueRules(euUkFixture('DE', {
-    statutoryDisclosures: { managingDirectors: null },
-  }))
-  assert.equal(deNoDirectors.outcome, 'refused')
-  if (deNoDirectors.outcome === 'refused') {
-    assert.ok(deNoDirectors.reasons.some(r => r.code === 'managing_directors_required'))
-  }
-
-  const seAccepted = evaluateFinanceNativeIssueRules(euUkFixture('SE'))
-  assert.equal(seAccepted.outcome, 'accepted')
-  if (seAccepted.outcome === 'accepted') {
-    assert.ok(seAccepted.policyEvidence.mandatoryStatements?.includes('Godkänd för F-skatt'))
-  }
-})
-
-test('v2 linked credit notes work across EU27 + UK jurisdictions and preserve statutory retention', () => {
-  const original = euUkFixture('DE')
-  const originalEvaluated = evaluateFinanceNativeIssueRules(original)
-  assert.equal(originalEvaluated.outcome, 'accepted')
   const creditInput: FinanceNativeCorrectionRuleInput = {
     contractVersion: 1,
     context: original.context,
     original,
-    originalInvoiceNumber: 'DE-2026-0001',
-    priorCredits: [],
-    credit: {
-      issueDate: '2026-12-21',
-      reason: 'Agreed partial discount',
-      lines: [{ lineId: 'svc-1', quantity: '2', netAmount: '200.00' }],
-    },
-    facts: {
-      correctionCase: 'agreed_price_reduction',
-      eventDate: '2026-12-21',
-      vatStatusUnchanged: true,
-      refundOrOffsetDate: null,
-      accountingPeriodEnd: '2026-12-31',
-      vatPeriodEnd: '2026-12-31',
-      retentionExtensionThrough: null,
-      legalHold: false,
-    },
+    originalDocument: { id: id(20), revision: 1, number: 'CZ-2026-0001', issueDate: '2026-06-15' },
+    correctionCase: 'agreed_price_reduction',
+    reason: 'Agreed partial discount',
+    eventDate: '2029-05-10',
+    issueDate: '2029-05-15',
+    vatStatusUnchanged: true,
+    refundOrOffsetDate: null,
+    accountingPeriodEnd: '2029-12-31',
+    vatPeriodEnd: '2029-06-30',
+    retentionExtensionThrough: null,
+    legalHold: false,
+    priorCredits: [{ lineId: 'svc-1', netAmount: '0.00', taxComponents: [{ componentId: 'vat', amount: '0.00' }] }],
+    lines: [{ lineId: 'svc-1', netAmount: '200.00', quantity: '10' }],
+    numbering: { seriesId: id(8), issuerId: id(6), policy: FINANCE_NATIVE_NUMBERING_POLICY },
   }
-  const result = FinanceNativeCorrectionRuleResultSchema.parse(evaluateFinanceNativeCorrectionRules(creditInput))
-  assert.equal(result.outcome, 'accepted')
-  if (result.outcome === 'accepted') {
-    assert.equal(result.calculation.netAmount, '200.00')
-    assert.equal(result.calculation.taxAmount, '38.00')
-    assert.equal(result.calculation.grossAmount, '238.00')
-    assert.equal(result.policyEvidence.minimumRetainThrough, '2034-12-31', 'DE 8-year retention from end of 2026')
+  const creditRes = FinanceNativeCorrectionRuleResultSchema.parse(evaluateFinanceNativeCorrectionRules(creditInput))
+  assert.equal(creditRes.status, 'accepted')
+  if (creditRes.status === 'accepted') {
+    assert.equal(creditRes.recognition, 'requires_recipient_availability_efforts')
+    assert.equal(creditRes.netAmount, '200.00')
+    assert.equal(creditRes.taxAmount, '42.00')
+    assert.equal(creditRes.creditLocalVat?.netAmount, '5025.00')
+    assert.equal(creditRes.creditLocalVat?.taxAmount, '1055.25')
+    assert.ok(creditRes.creditMandatoryStatements?.some(s => s.includes('Credit note statutory VAT adjustment (CZK)') && s.includes('1055.25 CZK')))
+    assert.equal(creditRes.creditMandatoryStatements?.some(s => s.includes('5276.25 CZK')), false)
+  }
+})
+
+test('non-CZ EU credit notes use statutory_credit_note recognition instead of Czech recipient-availability rules', () => {
+  const original = euUkFixture('DE')
+  const creditInput: FinanceNativeCorrectionRuleInput = {
+    contractVersion: 1,
+    context: original.context,
+    original,
+    originalDocument: { id: id(30), revision: 1, number: 'DE-2026-0001', issueDate: '2026-06-15' },
+    correctionCase: 'agreed_price_reduction',
+    reason: 'Agreed partial price reduction',
+    eventDate: '2026-06-20',
+    issueDate: '2026-06-21',
+    vatStatusUnchanged: true,
+    refundOrOffsetDate: null,
+    accountingPeriodEnd: '2026-12-31',
+    vatPeriodEnd: null,
+    retentionExtensionThrough: null,
+    legalHold: false,
+    priorCredits: [{ lineId: 'svc-1', netAmount: '0.00', taxComponents: [{ componentId: 'vat', amount: '0.00' }] }],
+    lines: [{ lineId: 'svc-1', netAmount: '200.00', quantity: '10' }],
+    numbering: { seriesId: id(8), issuerId: id(6), policy: FINANCE_NATIVE_NUMBERING_POLICY },
+  }
+  const res = FinanceNativeCorrectionRuleResultSchema.parse(evaluateFinanceNativeCorrectionRules(creditInput))
+  assert.equal(res.status, 'accepted')
+  if (res.status === 'accepted') {
+    assert.equal(res.recognition, 'statutory_credit_note')
+    assert.equal(res.minimumRetainThrough, '2034-12-31')
   }
 })

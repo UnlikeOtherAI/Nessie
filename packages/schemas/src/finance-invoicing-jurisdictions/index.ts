@@ -50,6 +50,18 @@ export function supportedInvoiceLocalesForCountry(countryCode: string | null | u
   return getFinanceInvoicingJurisdiction(countryCode)?.supportedLocales ?? ['en-GB']
 }
 
+/** Return all statutory reduced rates active on the given supply/issue date (including dated mid-year changes such as AT 4.9% from 2026-07-01). */
+export function activeReducedVatRatesForJurisdiction(
+  spec: FinanceInvoicingJurisdictionSpec,
+  effectiveDate: string,
+): readonly string[] {
+  const rates = new Set<string>(spec.vat.reducedRatePercents)
+  for (const dated of spec.vat.datedReducedRates ?? []) {
+    if (effectiveDate >= dated.effectiveFrom) rates.add(dated.ratePercent)
+  }
+  return [...rates]
+}
+
 const ALL_SUPPORTED_INVOICE_CURRENCIES: readonly FinanceCurrency[] = Object.freeze([
   'GBP', 'EUR', 'USD', 'CZK', 'JPY', 'KWD', 'PLN', 'HUF', 'RON', 'DKK', 'SEK', 'BGN',
 ])
@@ -84,48 +96,60 @@ export const FINANCE_NATIVE_EU_UK_ISSUER_RULESETS: readonly FinanceIssuerRuleset
   }),
 )
 
+const clampStatement = (value: string, maxLen = 480): string =>
+  value.length <= maxLen ? value : `${value.slice(0, maxLen - 1)}…`
+
 /**
- * Derive mandatory statutory disclosures that must appear on the rendered invoice
- * for the given jurisdiction, tax treatment, and issuer corporate profile.
+ * Derive mandatory statutory disclosures that must appear on the rendered invoice or credit note
+ * for the given jurisdiction, verified supply context, and issuer corporate profile.
  */
 export function buildMandatoryStatutoryStatements(input: {
   countryCode: EuUkCountryCode
   taxTreatment: string
   vatStatus: string
   legalForm: string
+  supplyContext?: 'domestic_standard' | 'domestic_reduced' | 'domestic_zero' | 'intra_eu_goods' | 'export_goods' | 'reverse_charge' | 'out_of_scope' | 'non_registered'
   disclosures?: FinanceIssuerStatutoryDisclosures | null
-  localVatSummary?: { currency: string; netAmount: string; taxAmount: string; fxRateText?: string } | null
+  localVatSummary?: { currency: string; netAmount: string; taxAmount: string; fxRateText?: string; isCreditNote?: boolean } | null
 }): string[] {
   const spec = FINANCE_INVOICING_JURISDICTIONS[input.countryCode]
   const statements: string[] = []
   const d = input.disclosures ?? null
-  if (input.taxTreatment === 'reverse_charge') {
+  if (input.taxTreatment === 'reverse_charge' || input.supplyContext === 'reverse_charge') {
     statements.push(spec.mandatoryMentions.reverseChargeEuB2b)
-  } else if (input.taxTreatment === 'zero' && spec.isEuMember) {
+  } else if (input.supplyContext === 'intra_eu_goods') {
     statements.push(spec.mandatoryMentions.intraEuGoodsExempt)
-  } else if (input.taxTreatment === 'out_of_scope') {
+  } else if (input.supplyContext === 'export_goods') {
+    statements.push(spec.mandatoryMentions.nonEuGoodsExport ?? 'Zero-rated export of goods outside the VAT territory (Art. 146 Directive 2006/112/EC)')
+  } else if (input.supplyContext === 'domestic_zero') {
+    statements.push('Zero-rated domestic supply (0% VAT)')
+  } else if (input.taxTreatment === 'out_of_scope' || input.supplyContext === 'out_of_scope') {
     statements.push(spec.mandatoryMentions.outsideScopeExport)
   } else if (input.taxTreatment === 'non_registered_domestic' || input.vatStatus === 'non_registered') {
     statements.push(d?.smallBusinessExemptionNotice?.trim() || spec.mandatoryMentions.nonVatRegistered)
   }
   if (input.localVatSummary) {
-    const base = `Statutory VAT equivalent (${input.localVatSummary.currency}): Net ${input.localVatSummary.netAmount} ${input.localVatSummary.currency}, VAT ${input.localVatSummary.taxAmount} ${input.localVatSummary.currency}`
-    statements.push(input.localVatSummary.fxRateText ? `${base} (${input.localVatSummary.fxRateText})` : base)
+    const label = input.localVatSummary.isCreditNote
+      ? `Credit note statutory VAT adjustment (${input.localVatSummary.currency})`
+      : `Statutory VAT equivalent (${input.localVatSummary.currency})`
+    const base = `${label}: Net ${input.localVatSummary.netAmount} ${input.localVatSummary.currency}, VAT ${input.localVatSummary.taxAmount} ${input.localVatSummary.currency}`
+    const full = input.localVatSummary.fxRateText ? `${base} (${input.localVatSummary.fxRateText})` : base
+    statements.push(clampStatement(full, 480))
   }
   if (d?.placeOfRegistration) {
-    statements.push(
+    statements.push(clampStatement(
       input.countryCode === 'GB'
         ? `Registered in ${d.placeOfRegistration}`
         : `Place of registration: ${d.placeOfRegistration}`,
-    )
+    ))
   }
-  if (d?.registerEntry) statements.push(d.registerEntry)
-  if (d?.shareCapital) statements.push(`Share capital: ${d.shareCapital}`)
-  if (d?.managingDirectors) statements.push(`Directors / Management: ${d.managingDirectors}`)
-  if (d?.taxOffice) statements.push(`Tax office: ${d.taxOffice}`)
-  if (d?.soleShareholderNotice) statements.push(d.soleShareholderNotice)
+  if (d?.registerEntry) statements.push(clampStatement(d.registerEntry))
+  if (d?.shareCapital) statements.push(clampStatement(`Share capital: ${d.shareCapital}`))
+  if (d?.managingDirectors) statements.push(clampStatement(`Directors / Management: ${d.managingDirectors}`))
+  if (d?.taxOffice) statements.push(clampStatement(`Tax office: ${d.taxOffice}`))
+  if (d?.soleShareholderNotice) statements.push(clampStatement(d.soleShareholderNotice))
   if (d?.fTaxApproved && input.countryCode === 'SE') statements.push('Godkänd för F-skatt')
-  if (d?.latePaymentTerms) statements.push(d.latePaymentTerms)
+  if (d?.latePaymentTerms) statements.push(clampStatement(d.latePaymentTerms))
   if (d?.inLiquidation) statements.push('Company in liquidation')
   return statements
 }

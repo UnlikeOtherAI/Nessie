@@ -51,9 +51,14 @@ export const prepareFinanceNativeIssueEvidence = async (context: FinanceNativeTr
     || !same(command.facts, input.facts) || !same(command.issuer, input.issuer.reference)
     || command.seriesId !== input.numbering.seriesId || command.issuer.issuerId !== input.numbering.issuerId)
     return refuse('evidence_mismatch')
+  const ledger = await context.tx.financeNativeLedger.findFirst({
+    where: { id: context.ledgerId, organizationId: context.organizationId, teamId: context.teamId },
+    select: { entityKey: true },
+  })
+  if (!ledger) return refuse('scope_not_found')
   const draft = await context.tx.financeDraft.findFirst({ where: { id: command.draftId,
-    organizationId: context.organizationId, teamId: context.teamId,
-      revision: command.expectedDraftRevision, deletedAt: null } })
+    organizationId: context.organizationId, teamId: context.teamId, entityKey: ledger.entityKey,
+    revision: command.expectedDraftRevision, deletedAt: null } })
   const event = await context.tx.financeDraftEvent.findFirst({ where: { draftId: command.draftId,
     organizationId: context.organizationId, teamId: context.teamId, revision: command.expectedDraftRevision,
     contentHash: command.expectedDraftHash } })

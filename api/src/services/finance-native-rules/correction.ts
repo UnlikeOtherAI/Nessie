@@ -9,12 +9,13 @@ import { calculateFinanceLineCredit } from '../finance-money/credit.js'
 import { amountString, decimalUnits, FinanceMoneyError, minorAmount, roundHalfUp } from '../finance-money/exact.js'
 import {
   FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM,
-  FINANCE_NATIVE_RULES_V2_EFFECTIVE_THROUGH,
   FINANCE_NATIVE_RULES_V2_VERSION,
+  buildMandatoryStatutoryStatements,
   getFinanceInvoicingJurisdiction,
 } from '@nessie/schemas/finance-invoicing-jurisdictions'
 import { evaluateFinanceNativeIssueRules } from './issue.js'
 import { addYears, commitment, day, invalid, inVersion, refused, same, type Fail } from './common.js'
+import { computeStatutoryRetentionFloor, convertExactLocalAmount } from './eu-uk-helpers.js'
 
 /** Positive credit magnitudes; no issue, allocation, refund, VAT-return or recovery effect is performed. */
 export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNativeCorrectionRuleResult {
@@ -36,10 +37,13 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
   if (!same(value.numbering.policy, FINANCE_NATIVE_NUMBERING_POLICY)
     || value.numbering.issuerId !== evidence.issuerReference.issuerId)
     fail(['numbering'], 'numbering_policy_mismatch')
+
   const isV2 = evidence.rulesVersion === FINANCE_NATIVE_RULES_V2_VERSION
   const spec = getFinanceInvoicingJurisdiction(evidence.country)
+  // V2 credit notes follow the 7-calendar-year statutory ordinary correction window (e.g. Czech VAT Act §42).
+  const v2MaxCorrectionDate = `${Number(evidence.supplyDate.slice(0, 4)) + 7}-12-31`
   const inCorrectionWindow = (d: string) => isV2
-    ? d >= FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM && d <= FINANCE_NATIVE_RULES_V2_EFFECTIVE_THROUGH
+    ? d >= FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM && d <= v2MaxCorrectionDate
     : inVersion(d)
   if (!inCorrectionWindow(value.issueDate)) fail(['issueDate'], 'date_outside_rules_version')
   if (value.eventDate < evidence.issueDate || value.issueDate < value.eventDate
@@ -51,10 +55,13 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
   const recognitionDate = vat && evidence.country === 'GB' ? value.refundOrOffsetDate : null
   if (value.accountingPeriodEnd < value.issueDate || day(value.accountingPeriodEnd) - day(value.issueDate) > 366)
     fail(['accountingPeriodEnd'], 'retention_period_invalid')
-  if ((periodBasis !== null && (!value.vatPeriodEnd || value.vatPeriodEnd < periodBasis
-    || day(value.vatPeriodEnd) - day(periodBasis) > 92))
-    || (periodBasis === null && value.vatPeriodEnd !== null))
-    fail(['vatPeriodEnd'], 'retention_period_invalid')
+  const usesVatPeriodEnd = !isV2 || (spec?.retention.vatAnchor ?? 'vat_period_end') === 'vat_period_end'
+  if (usesVatPeriodEnd) {
+    if ((periodBasis !== null && (!value.vatPeriodEnd || value.vatPeriodEnd < periodBasis
+      || day(value.vatPeriodEnd) - day(periodBasis) > 92))
+      || (periodBasis === null && value.vatPeriodEnd !== null))
+      fail(['vatPeriodEnd'], 'retention_period_invalid')
+  }
   if (vat && (!value.vatStatusUnchanged || (value.original.facts.vatStatusValidThrough !== null
     && value.original.facts.vatStatusValidThrough < value.issueDate))) fail(['vatStatusUnchanged'], 'vat_status_unsupported')
   if (vat && evidence.country === 'GB' && value.refundOrOffsetDate !== null
@@ -74,6 +81,7 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
     || [...requested.keys()].some(id => !originals.some(line => line.lineId === id)))
     fail(['lines'], 'correction_lines_invalid')
   if (failures.length) return refused(failures)
+
   const lines: FinanceAcceptedLine[] = []
   const lineParticulars = []
   const cumulativeCredits = []
@@ -164,23 +172,110 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
       fail(['lines'], 'correction_rounding_unsupported')
   }
   if (failures.length) return refused(failures)
-  const accountingYears = spec?.retention.accountingYears ?? (evidence.country === 'GB' ? 6 : 5)
-  const vatYears = spec?.retention.vatYears ?? (evidence.country === 'GB' ? 6 : 10)
-  const retentionFloors = [evidence.minimumRetainThrough,
-    addYears(value.accountingPeriodEnd, accountingYears)]
-  if (value.vatPeriodEnd) retentionFloors.push(addYears(value.vatPeriodEnd, vatYears))
-  if (value.retentionExtensionThrough) retentionFloors.push(value.retentionExtensionThrough)
-  return FinanceNativeCorrectionRuleResultSchema.parse({ status: 'accepted',
+
+  const creditNetStr = amountString(currency, net)
+  const creditTaxStr = amountString(currency, tax)
+  const creditGrossStr = amountString(currency, net + tax)
+
+  let minimumRetainThrough: string
+  if (isV2 && spec) {
+    const floor = computeStatutoryRetentionFloor(spec, {
+      legalForm: value.original.facts.legalForm,
+      vatStatus: value.original.facts.vatStatus,
+      accountingPeriodEnd: value.accountingPeriodEnd,
+      vatPeriodEnd: value.vatPeriodEnd,
+      issueDate: value.issueDate,
+      retentionExtensionThrough: value.retentionExtensionThrough,
+    })
+    minimumRetainThrough = [evidence.minimumRetainThrough, floor].sort().at(-1)!
+  } else {
+    const retentionFloors = [evidence.minimumRetainThrough,
+      addYears(value.accountingPeriodEnd, evidence.country === 'GB' ? 6 : 5)]
+    if (value.vatPeriodEnd) retentionFloors.push(addYears(value.vatPeriodEnd, evidence.country === 'GB' ? 6 : 10))
+    if (value.retentionExtensionThrough) retentionFloors.push(value.retentionExtensionThrough)
+    minimumRetainThrough = retentionFloors.sort().at(-1)!
+  }
+
+  // Country-scoped credit recognition: Czech recipient-availability rules apply ONLY to CZ.
+  const recognition = !vat
+    ? 'commercial_only'
+    : evidence.country === 'GB'
+      ? 'requires_refund_or_offset'
+      : evidence.country === 'CZ'
+        ? 'requires_recipient_availability_efforts'
+        : 'statutory_credit_note'
+  const taxRecognitionPeriodPending = vat && (
+    evidence.country === 'CZ' || (evidence.country === 'GB' && recognitionDate === null)
+  )
+
+  // Recompute credit-note local VAT adjustment delta using original pinned FX rate (never copy original VAT verbatim).
+  let creditLocalVat: { currency: 'GBP' | 'EUR' | 'CZK' | 'DKK' | 'HUF' | 'PLN' | 'RON' | 'SEK'; netAmount: string; taxAmount: string } | null | undefined
+  let creditMandatoryStatements: string[] | undefined
+  if (isV2 && spec) {
+    const origFx = value.original.facts.localTaxFx
+    if (vat && evidence.localVat) {
+      const localCurrency = evidence.localVat.currency
+      if (currency !== localCurrency && origFx) {
+        creditLocalVat = {
+          currency: localCurrency,
+          netAmount: convertExactLocalAmount(creditNetStr, currency, localCurrency, origFx),
+          taxAmount: convertExactLocalAmount(creditTaxStr, currency, localCurrency, origFx),
+        }
+      } else {
+        creditLocalVat = { currency: localCurrency, netAmount: creditNetStr, taxAmount: creditTaxStr }
+      }
+    } else {
+      creditLocalVat = null
+    }
+    const origFacts = value.original.facts
+    const origIsDomestic = origFacts.debtorEstablishedCountryCode === spec.countryCode
+      && origFacts.placeOfSupplyCountryCode === spec.countryCode
+    const origIsIntraEu = spec.isEuMember && origFacts.debtorEstablishedCountryCode !== spec.countryCode
+      && Boolean(getFinanceInvoicingJurisdiction(origFacts.debtorEstablishedCountryCode)?.isEuMember)
+    const origIsNiEuGoods = spec.countryCode === 'GB' && origFacts.territory === 'northern_ireland'
+      && origFacts.supplyKind === 'goods'
+      && Boolean(getFinanceInvoicingJurisdiction(origFacts.debtorEstablishedCountryCode)?.isEuMember)
+    const origSupplyContext =
+      evidence.taxTreatment === 'domestic_standard' ? 'domestic_standard' as const
+        : evidence.taxTreatment === 'reduced' ? 'domestic_reduced' as const
+        : evidence.taxTreatment === 'reverse_charge' ? 'reverse_charge' as const
+        : evidence.taxTreatment === 'out_of_scope' ? 'out_of_scope' as const
+        : evidence.taxTreatment === 'non_registered_domestic' ? 'non_registered' as const
+        : evidence.taxTreatment === 'zero'
+          ? (origIsIntraEu || origIsNiEuGoods ? 'intra_eu_goods' as const
+            : origIsDomestic ? 'domestic_zero' as const : 'export_goods' as const)
+          : undefined
+    const fxRateText = origFx
+      ? `${origFx.sourceUnits} ${origFx.sourceCurrency} = ${origFx.targetUnits} ${origFx.targetCurrency} (${origFx.sourceReference}, ${origFx.effectiveDate})`
+      : undefined
+    creditMandatoryStatements = buildMandatoryStatutoryStatements({
+      countryCode: spec.countryCode,
+      taxTreatment: evidence.taxTreatment,
+      vatStatus: origFacts.vatStatus,
+      legalForm: origFacts.legalForm,
+      ...(origSupplyContext ? { supplyContext: origSupplyContext } : {}),
+      disclosures: origFacts.statutoryDisclosures ?? (origFacts.czechRegisterEntry ? { registerEntry: origFacts.czechRegisterEntry } : null),
+      localVatSummary: creditLocalVat && currency !== creditLocalVat.currency
+        ? { ...creditLocalVat, fxRateText, isCreditNote: true }
+        : null,
+    })
+  }
+
+  return FinanceNativeCorrectionRuleResultSchema.parse({
+    status: 'accepted',
     evidence, context: value.context, inputHash: commitment(value), inputHashVersion: 'native-rules-input-v1',
     originalDocument: value.originalDocument,
     correctionPolicy: FINANCE_NATIVE_CORRECTION_POLICY, reason: value.reason, correctionDate: value.eventDate,
     issueDate: value.issueDate, refundOrOffsetDate: value.refundOrOffsetDate,
-    minimumRetainThrough: retentionFloors.sort().at(-1), legalHold: evidence.legalHold || value.legalHold,
-    taxRecognitionPeriodPending: vat && recognitionDate === null,
-    recognition: vat ? (evidence.country === 'GB' ? 'requires_refund_or_offset'
-      : 'requires_recipient_availability_efforts') : 'commercial_only', displayDirection: 'reduction',
-    lines, lineParticulars, cumulativeCredits, netAmount: amountString(currency, net),
-    taxAmount: amountString(currency, tax),
-    grossAmount: amountString(currency, net + tax),
+    minimumRetainThrough, legalHold: evidence.legalHold || value.legalHold,
+    taxRecognitionPeriodPending,
+    recognition,
+    displayDirection: 'reduction',
+    lines, lineParticulars, cumulativeCredits,
+    netAmount: creditNetStr,
+    taxAmount: creditTaxStr,
+    grossAmount: creditGrossStr,
+    ...(creditLocalVat !== undefined ? { creditLocalVat } : {}),
+    ...(creditMandatoryStatements !== undefined ? { creditMandatoryStatements } : {}),
   })
 }

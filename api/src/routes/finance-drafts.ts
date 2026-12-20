@@ -98,10 +98,11 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
   })
   app.get(Base + '/receipts/:key', async (request, reply) => {
     const actor = await actorFor(request, reply)
-    if (!actor || !parseInput(Empty, request.query, reply, 'query')) return reply
+    const { entityRef, query: rest } = readDraftEntity(request)
+    if (!actor || !parseInput(Empty, rest, reply, 'query')) return reply
     const params = parseInput(z.object({ key: Id }).strict(), request.params, reply, 'params')
     if (!params) return reply
-    return answer(reply, async () => FinanceDraftReceiptReadbackSchema.parse(await service.receipt(actor, params.key)))
+    return answer(reply, async () => FinanceDraftReceiptReadbackSchema.parse(await service.receipt(actor, params.key, entityRef)))
   })
   app.get(Base + '/:draftId', async (request, reply) => {
     const actor = await actorFor(request, reply)
@@ -133,27 +134,30 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
   })
   app.get(Base + '/:draftId/files/:attachmentId/source', async (request, reply) => {
     const actor = await actorFor(request, reply)
-    if (!actor || !parseInput(Empty, request.query, reply, 'query')) return reply
+    const { entityRef, query: rest } = readDraftEntity(request)
+    if (!actor || !parseInput(Empty, rest, reply, 'query')) return reply
     const params = parseInput(Params.extend({ attachmentId: Id }).strict(), request.params, reply, 'params')
     if (!params) return reply
     return answer(reply, async () => FinanceDraftEvidenceSourceSchema.parse(
-      await service.fileSource(actor, params.draftId, params.attachmentId)))
+      await service.fileSource(actor, params.draftId, params.attachmentId, entityRef)))
   })
   app.get(Base + '/:draftId/files/:attachmentId/metadata', async (request, reply) => {
     const actor = await actorFor(request, reply)
-    if (!actor || !parseInput(Empty, request.query, reply, 'query')) return reply
+    const { entityRef, query: rest } = readDraftEntity(request)
+    if (!actor || !parseInput(Empty, rest, reply, 'query')) return reply
     const params = parseInput(Params.extend({ attachmentId: Id }).strict(), request.params, reply, 'params')
     if (!params) return reply
     return answer(reply, async () => FinanceDraftFileMetadataSchema.parse(
-      await service.fileMetadata(actor, params.draftId, params.attachmentId)))
+      await service.fileMetadata(actor, params.draftId, params.attachmentId, entityRef)))
   })
   app.get(Base + '/:draftId/files/:attachmentId', async (request, reply) => {
     const actor = await actorFor(request, reply)
-    if (!actor || !parseInput(FileReadQuery, request.query, reply, 'query')) return reply
+    const { entityRef, query: rest } = readDraftEntity(request)
+    if (!actor || !parseInput(FileReadQuery, rest, reply, 'query')) return reply
     const params = parseInput(Params.extend({ attachmentId: Id }).strict(), request.params, reply, 'params')
     if (!params) return reply
     return answer(reply, async () => {
-      const { stream, attachment, recheck } = await service.file(actor, params.draftId, params.attachmentId)
+      const { stream, attachment, recheck } = await service.file(actor, params.draftId, params.attachmentId, entityRef)
       try { await recheck() } catch (error) { stream.destroy(); throw error }
       reply.header('Content-Type', attachment.mime)
       reply.header('X-Content-Type-Options', 'nosniff')

@@ -15,7 +15,7 @@ export type FinanceNativeIssuerContext = {
 }
 export type FinanceNativeIssuerGateway = {
   context(): Promise<FinanceNativeIssuerContext>
-  issuer(ledgerId: string): Promise<FinanceNativeIssuerState | null>
+  issuer(ledgerId: string, version?: number): Promise<FinanceNativeIssuerState | null>
   series(ledgerId: string): Promise<FinanceNativeSeries[]>
   execute(attempt: IssuerAttempt): Promise<unknown>
   recover(attempt: IssuerAttempt): Promise<unknown>
@@ -48,8 +48,11 @@ export const createFinanceNativeIssuerGateway = (
   context: async () => issuerContextFromTransport(
     await api.get(withEntityQuery('/api/v1/finance/native/context', entityId))),
   series: inventory,
-  issuer: async ledgerId => {
-    const value = await api.get(withEntityQuery('/api/v1/finance/native/issuer', entityId, { ledgerId }))
+  issuer: async (ledgerId, version) => {
+    const query: Record<string, string> = version !== undefined
+      ? { ledgerId, version: String(version) }
+      : { ledgerId }
+    const value = await api.get(withEntityQuery('/api/v1/finance/native/issuer', entityId, query))
     return value === null ? null : FinanceNativeIssuerStateSchema.parse(value)
   },
   execute: async attempt => FinanceNativeMutationResultSchema.parse(attempt.action === 'issuer.configure'

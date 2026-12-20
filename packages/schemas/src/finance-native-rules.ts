@@ -146,6 +146,7 @@ export const FinanceNativeRuleFailureSchema = z.object({
     'numbering_policy_mismatch', 'calculation_mismatch', 'calculation_invalid', 'tax_base_rounding_unsupported',
     'tax_group_rounding_unsupported', 'local_tax_fx_missing', 'vat_fx_policy_unsupported', 'unexpected_tax_fx',
     'retention_period_invalid', 'responsibility_reference_required', 'issuer_intent_mismatch',
+    'e_invoicing_clearance_required',
     'correction_case_unsupported', 'correction_dates_invalid', 'correction_window_unsupported',
     'original_reference_invalid', 'correction_state_invalid', 'correction_capacity_exceeded',
     'correction_rounding_unsupported', 'correction_lines_invalid']),
@@ -216,7 +217,8 @@ export const FinanceNativeCorrectionRuleResultSchema = z.discriminatedUnion('sta
     inputHashVersion: z.literal('native-rules-input-v1'),
     originalDocument: FinanceNativeCorrectionRuleInputSchema.shape.originalDocument,
     correctionPolicy: FinancePolicyReferenceSchema, reason: Text, correctionDate: DateValue, issueDate: DateValue,
-    recognition: z.enum(['requires_refund_or_offset', 'requires_recipient_availability_efforts', 'commercial_only']),
+    recognition: z.enum(['requires_refund_or_offset', 'requires_recipient_availability_efforts',
+      'statutory_credit_note', 'commercial_only']),
     refundOrOffsetDate: DateValue.nullable(),
     minimumRetainThrough: DateValue, legalHold: z.boolean(), taxRecognitionPeriodPending: z.boolean(),
     displayDirection: z.literal('reduction'),
@@ -226,6 +228,10 @@ export const FinanceNativeCorrectionRuleResultSchema = z.discriminatedUnion('sta
     cumulativeCredits: z.array(CreditState).min(1).max(1000),
     netAmount: FinanceNonnegativeAmountSchema, taxAmount: FinanceNonnegativeAmountSchema,
     grossAmount: FinanceNonnegativeAmountSchema,
+    creditLocalVat: z.object({ currency: z.enum(['GBP', 'EUR', 'CZK', 'DKK', 'HUF', 'PLN', 'RON', 'SEK']),
+      netAmount: FinanceNonnegativeAmountSchema,
+      taxAmount: FinanceNonnegativeAmountSchema }).strict().nullable().optional(),
+    creditMandatoryStatements: z.array(Text).max(20).optional(),
   }).strict(),
 ])
 export type FinanceNativeCorrectionRuleResult = z.infer<typeof FinanceNativeCorrectionRuleResultSchema>

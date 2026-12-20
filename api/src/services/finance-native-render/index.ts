@@ -11,8 +11,8 @@ export { FINANCE_NATIVE_RENDER_VERSION, FINANCE_NATIVE_RENDER_LIMITS, FinanceNat
   FinanceNativeRenderInputSchema } from './contract.js'
 export type { FinanceNativeRenderInput, FinanceNativeRenderAssets, FinanceNativeRenderErrorCode,
   FinanceNativeRenderedBytes, FinanceNativePrintable, FinanceNativeRenderedDocument } from './contract.js'
-export { inspectInvoiceLogoBytes, loadVerifiedInvoiceLogoBytes, FinanceInvoiceLogoError,
-  type ValidatedLogoBytes } from './logo.js'
+export { canonicalizeAndInspectInvoiceLogoBytes, inspectInvoiceLogoBytes, loadVerifiedInvoiceLogoBytes,
+  FinanceInvoiceLogoError, type ValidatedLogoBytes } from './logo.js'
 
 function prepare(raw: FinanceNativeRenderInput, assets?: FinanceNativeRenderAssets) {
   const input = financeNativeRenderLayout(raw)

@@ -40,7 +40,7 @@ const APPEARANCE_ERROR_FIELDS = new Set([
 ])
 
 export function issuerFormPresentation(form: IssuerForm, errors: Record<string, boolean>, canConfigure: boolean,
-  hasPolicyEvidence: boolean, t: FinanceText) {
+  hasPolicyEvidence: boolean, t: FinanceText, lockedCountry?: string | null) {
   const field = (id: IssuerTextField, control: FinanceField['control'] = 'text') =>
     financeField(id, t('fields.' + id), form[id], { control, disabled: !canConfigure,
       error: errors[id] ? t('invalidField') : undefined })
@@ -52,11 +52,12 @@ export function issuerFormPresentation(form: IssuerForm, errors: Record<string, 
       ...(model.value && !options.includes(model.value) ? [{ id: model.value, label: t('retainedUnsupported') }] : []),
     ] }
   }
-  const customChoice = (id: IssuerTextField, options: readonly { id: string; label: string }[]) => {
+  const customChoice = (id: IssuerTextField, options: readonly { id: string; label: string }[], disabled = false) => {
     const model = field(id, 'choice')
     const hasCurrent = options.some(option => option.id === model.value)
     return {
       ...model,
+      disabled: model.disabled || disabled,
       options: [
         { id: '', label: t('missing') },
         ...options,
@@ -122,21 +123,26 @@ export function issuerFormPresentation(form: IssuerForm, errors: Record<string, 
     })),
     add: canConfigure && form[id].length < 20 ? financeAction('add', t('registration.add')) : null,
   })
-  const ruleOptions = [
+  const allRuleOptions = [
     ...FINANCE_INVOICING_JURISDICTION_LIST.map(item => ({
       id: `v2:${item.countryCode}`,
+      countryCode: item.countryCode as string,
       label: `${item.countryName} (${item.countryCode}) — 2026 EU/UK invoicing rules`,
     })),
-    { id: 'GB', label: t('options.rules.GB') },
-    { id: 'CZ', label: t('options.rules.CZ') },
-    ...(form.rules === 'retained' ? [{ id: 'retained', label: t('options.rules.retained') }] : []),
+    { id: 'GB', countryCode: 'GB', label: t('options.rules.GB') },
+    { id: 'CZ', countryCode: 'CZ', label: t('options.rules.CZ') },
+    ...(form.rules === 'retained' ? [{ id: 'retained', countryCode: lockedCountry ?? '', label: t('options.rules.retained') }] : []),
   ]
+  const ruleOptions = (lockedCountry
+    ? allRuleOptions.filter(item => item.countryCode === lockedCountry || item.id === form.rules)
+    : allRuleOptions
+  ).map(({ id, label }) => ({ id, label }))
   const tax: Section[] = [{
     title: t('countryAndRules'), description: t('countryHint'), notice: t('supportedBounds'),
     fields: [
-      customChoice('country', COUNTRY_OPTIONS),
-      customChoice('currency', SUPPORTED_CURRENCIES.map(code => ({ id: code, label: code }))),
-      customChoice('establishedCountry', COUNTRY_OPTIONS),
+      customChoice('country', COUNTRY_OPTIONS, Boolean(lockedCountry)),
+      customChoice('currency', SUPPORTED_CURRENCIES.map(code => ({ id: code, label: code })), Boolean(lockedCountry)),
+      customChoice('establishedCountry', COUNTRY_OPTIONS, Boolean(lockedCountry)),
       choice('territory', ['great_britain', 'northern_ireland', 'czech_republic', 'eu_mainland', 'other']),
       customChoice('rules', ruleOptions),
       choice('regime', ['ordinary', 'cash_accounting', 'flat_rate', 'margin', 'vat_group', 'self_billing', 'other']),

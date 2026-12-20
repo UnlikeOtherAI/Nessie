@@ -47,7 +47,7 @@ function buildStyledCss(input: FinanceNativeRenderLayout): string {
     + `main{max-width:190mm;margin:auto;padding:8mm}`
     + `.logo-wrap{display:flex;justify-content:${logoJustify};margin-bottom:10pt}`
     + `.logo-img{max-height:${logoMaxH};max-width:210pt;width:auto;height:auto;object-fit:contain}`
-    + `.watermark{padding:5pt 8pt;border:1pt dashed ${accent};color:${accent};font-size:9pt;font-weight:700;text-align:center;margin-bottom:10pt;letter-spacing:0.06em}`
+    + `.watermark{padding:5pt 8pt;border:1pt dashed #b91c1c;background:#fef2f2;color:#b91c1c;font-size:9pt;font-weight:700;text-align:center;margin-bottom:10pt;letter-spacing:0.06em}`
     + `h1{font-size:22pt;line-height:1.2;margin:0 0 6pt}`
     + `h2{font-size:12pt;margin:16pt 0 6pt;break-after:avoid}`
     + `p{margin:0 0 8pt;overflow-wrap:anywhere}.note{font-size:8.5pt;color:#4a5568}`

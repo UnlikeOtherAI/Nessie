@@ -27,7 +27,7 @@ import {
   FINANCE_NATIVE_RENDER_VERSION,
   FinanceInvoiceLogoError,
   FinanceNativeRenderError,
-  inspectInvoiceLogoBytes,
+  canonicalizeAndInspectInvoiceLogoBytes,
   loadVerifiedInvoiceLogoBytes,
   renderFinanceInvoiceSamplePreview,
   type ValidatedLogoBytes,
@@ -81,7 +81,7 @@ const entered = <T>(value: T) => ({ value, source: { kind: 'entered' as const } 
 
 /**
  * Per-entity invoice branding routes:
- * - Logo upload & safe retrieval (strict PNG/JPEG magic bytes + pdf-lib verification, no SVG)
+ * - Logo upload & safe retrieval (strict bounded canonical PNG/JPEG raster, atomic registry, entity-scoped)
  * - Live watermarked sample invoice preview (PDF or HTML)
  * - 28-country EU27 + UK statutory invoicing jurisdictions catalogue
  */
@@ -113,24 +113,24 @@ export function registerFinanceNativeBrandingRoutes(app: FastifyInstance, deps: 
     if (!source || !deps.requireUserActor(source, reply)) return reply
     try {
       const actor = await requireFinanceNativeTransportHuman(deps.prisma, source)
-      return await protectFinanceNativeAction(
+      const outcome = await protectFinanceNativeAction(
         deps.prisma,
         actor,
         [{ resourceType: 'finance_issuer', action: 'admin' }],
         async () => {
           const part = await request.file({ limits: { fileSize: FINANCE_INVOICE_LOGO_MAX_BYTES } })
-          if (!part) return sendApiError(reply, 400, 'FINANCE_LOGO_REQUIRED', 'A logo file is required')
+          if (!part) return { error: { status: 400, code: 'FINANCE_LOGO_REQUIRED', message: 'A logo file is required' } }
           let raw: Buffer
           try {
             raw = await part.toBuffer()
           } catch (error) {
             const code = (error as { code?: string })?.code
             if (code === 'FST_REQ_FILE_TOO_LARGE') {
-              return sendApiError(reply, 413, 'FINANCE_LOGO_TOO_LARGE', 'Logo file exceeds 2 MiB limit')
+              return { error: { status: 413, code: 'FINANCE_LOGO_TOO_LARGE', message: 'Logo file exceeds 2 MiB limit' } }
             }
-            return sendApiError(reply, 400, 'FINANCE_LOGO_INVALID', 'Unable to read logo upload')
+            return { error: { status: 400, code: 'FINANCE_LOGO_INVALID', message: 'Unable to read logo upload' } }
           }
-          const validated = await inspectInvoiceLogoBytes(raw)
+          const validated = await canonicalizeAndInspectInvoiceLogoBytes(raw)
           const organizationId = actor.tenant.organizationId
           const teamId = actor.tenant.teamId!
           const { entityRef: queryEntity } = extractFinanceEntityQuery(request.query)
@@ -141,41 +141,61 @@ export function registerFinanceNativeBrandingRoutes(app: FastifyInstance, deps: 
             rawEntityRef,
           )
           const filename = validated.mimeType === 'image/png' ? 'invoice-logo.png' : 'invoice-logo.jpg'
-          const stored = await deps.fileService.store({
+          let registeredLogo: z.infer<typeof FinanceInvoiceLogoSchema> | null = null
+          // uploaderId is null so generic uploader-shortcut attachment routes can never read finance logos.
+          await deps.fileService.store({
             organizationId,
-            uploaderId: actor.actor.actorId,
+            uploaderId: null,
             scope: { teamId },
             attribution: { ...attributionFromActorContext(actor), teamId, userId: actor.actor.actorId },
             filename,
             mime: validated.mimeType,
             body: Readable.from([validated.bytes]),
-            computeDigest: true,
-          })
-          await deps.prisma.financeInvoiceLogo.create({
-            data: {
-              attachmentId: stored.attachment.id,
-              organizationId,
-              teamId,
-              entityKey: resolvedEntity.entityKey,
-              sha256: validated.sha256,
-              mimeType: validated.mimeType,
-              width: validated.width,
-              height: validated.height,
-              byteLength: validated.byteLength,
-              createdByUserId: actor.actor.actorId,
-            },
-          })
-          const result = FinanceInvoiceLogoSchema.parse({
-            attachmentId: stored.attachment.id,
-            sha256: validated.sha256,
-            mimeType: validated.mimeType,
             width: validated.width,
             height: validated.height,
-            byteLength: validated.byteLength,
+            computeDigest: true,
+            onStored: async (tx, attachment, written) => {
+              const digest = written.contentDigest?.startsWith('sha256:')
+                ? written.contentDigest.slice('sha256:'.length)
+                : null
+              const byteLength = Number(attachment.sizeBytes)
+              if (!digest || byteLength <= 0 || byteLength > FINANCE_INVOICE_LOGO_MAX_BYTES) {
+                throw new FinanceInvoiceLogoError('too_large', 'Stored logo exceeds size or integrity limits')
+              }
+              const width = attachment.width ?? validated.width
+              const height = attachment.height ?? validated.height
+              await tx.financeInvoiceLogo.create({
+                data: {
+                  attachmentId: attachment.id,
+                  organizationId,
+                  teamId,
+                  entityKey: resolvedEntity.entityKey,
+                  sha256: digest,
+                  mimeType: validated.mimeType,
+                  width,
+                  height,
+                  byteLength,
+                  createdByUserId: actor.actor.actorId,
+                },
+              })
+              registeredLogo = FinanceInvoiceLogoSchema.parse({
+                attachmentId: attachment.id,
+                sha256: digest,
+                mimeType: validated.mimeType,
+                width,
+                height,
+                byteLength,
+              })
+            },
           })
-          return reply.status(201).send(createApiResponse(result))
+          if (!registeredLogo) throw new FinanceInvoiceLogoError('corrupt_image', 'Logo registration failed')
+          return { result: registeredLogo }
         },
       )
+      if ('error' in outcome && outcome.error) {
+        return sendApiError(reply, outcome.error.status, outcome.error.code, outcome.error.message)
+      }
+      return reply.status(201).send(createApiResponse(outcome.result))
     } catch (error) {
       if (error instanceof FinanceEntityError && error.code === 'not_found') {
         return sendApiError(reply, 404, 'FINANCE_ENTITY_NOT_FOUND', 'Finance entity not found')
@@ -198,58 +218,60 @@ export function registerFinanceNativeBrandingRoutes(app: FastifyInstance, deps: 
     boundary(request, reply, false, async (actor, protect) => {
       const params = parse(IdParams, request.params, reply)
       if (!params) return undefined
-      return protect([{ resourceType: 'finance_issuer', action: 'view' }], async () => {
+      // Authorize, resolve entity, and verify logo bytes inside protect() BEFORE any byte is sent.
+      const loaded = await protect([{ resourceType: 'finance_issuer', action: 'view' }], async () => {
+        const organizationId = actor.tenant.organizationId
+        const teamId = actor.tenant.teamId!
         const { entityRef: queryEntity } = extractFinanceEntityQuery(request.query)
         const rawEntityRef = queryEntity ?? readFinanceEntityRef(request)
-        let entityKey: string | undefined
-        if (rawEntityRef) {
-          try {
-            const resolved = await resolveFinanceEntityKey(
-              deps.prisma,
-              { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! },
-              rawEntityRef,
-            )
-            entityKey = resolved.entityKey
-          } catch (error) {
-            if (error instanceof FinanceEntityError && error.code === 'not_found') {
-              return sendApiError(reply, 404, 'FINANCE_LOGO_NOT_FOUND', 'Logo not found')
-            }
-            throw error
+        let resolvedEntity: { entityKey: string; entityId: string | null }
+        try {
+          resolvedEntity = await resolveFinanceEntityKey(
+            deps.prisma,
+            { organizationId, teamId },
+            rawEntityRef,
+          )
+        } catch (error) {
+          if (error instanceof FinanceEntityError && error.code === 'not_found') {
+            return { notFound: true as const }
           }
+          throw error
         }
         const logoRecord = await deps.prisma.financeInvoiceLogo.findFirst({
           where: {
             attachmentId: params.attachmentId,
-            organizationId: actor.tenant.organizationId,
-            teamId: actor.tenant.teamId!,
-            ...(entityKey !== undefined ? { entityKey } : {}),
-          },
-          include: {
-            attachment: {
-              select: { id: true, storageKey: true, mime: true, sizeBytes: true, removedAt: true },
-            },
+            organizationId,
+            teamId,
+            entityKey: resolvedEntity.entityKey,
           },
         })
-        const attachment = logoRecord?.attachment
-        if (
-          !logoRecord
-          || !attachment
-          || attachment.removedAt
-          || (attachment.mime !== 'image/png' && attachment.mime !== 'image/jpeg')
-          || Number(attachment.sizeBytes) > FINANCE_INVOICE_LOGO_MAX_BYTES
-        ) {
-          return sendApiError(reply, 404, 'FINANCE_LOGO_NOT_FOUND', 'Logo not found')
+        if (!logoRecord) return { notFound: true as const }
+        try {
+          const verified = await loadVerifiedInvoiceLogoBytes(
+            deps.prisma,
+            deps.fileService,
+            { organizationId, teamId, entityKey: resolvedEntity.entityKey },
+            FinanceInvoiceLogoSchema.parse({
+              attachmentId: logoRecord.attachmentId,
+              sha256: logoRecord.sha256,
+              mimeType: logoRecord.mimeType,
+              width: logoRecord.width,
+              height: logoRecord.height,
+              byteLength: logoRecord.byteLength,
+            }),
+          )
+          return { notFound: false as const, verified }
+        } catch (error) {
+          if (error instanceof FinanceInvoiceLogoError) return { notFound: true as const }
+          throw error
         }
-        const { stream } = await deps.fileService.openStream({
-          organizationId: actor.tenant.organizationId,
-          storageKey: attachment.storageKey,
-        })
-        reply.header('Content-Type', attachment.mime)
-        reply.header('Cache-Control', 'private, max-age=300')
-        reply.header('Content-Security-Policy', "default-src 'none'")
-        reply.header('X-Content-Type-Options', 'nosniff')
-        return reply.send(stream)
       })
+      if (loaded.notFound) return sendApiError(reply, 404, 'FINANCE_LOGO_NOT_FOUND', 'Logo not found')
+      reply.header('Content-Type', loaded.verified.mimeType)
+      reply.header('Cache-Control', 'private, no-store')
+      reply.header('Content-Security-Policy', "default-src 'none'")
+      reply.header('X-Content-Type-Options', 'nosniff')
+      return reply.send(loaded.verified.bytes)
     }),
   )
 
@@ -259,28 +281,27 @@ export function registerFinanceNativeBrandingRoutes(app: FastifyInstance, deps: 
       if (!parse(Empty, rest, reply)) return undefined
       const body = parse(PreviewRequestSchema, request.body, reply)
       if (!body) return undefined
-      return protect([{ resourceType: 'finance_issuer', action: 'view' }], async () => {
+      const outcome = await protect([{ resourceType: 'finance_issuer', action: 'view' }], async () => {
+        const organizationId = actor.tenant.organizationId
+        const teamId = actor.tenant.teamId!
         const rawEntityRef = queryEntity ?? readFinanceEntityRef(request)
-        let entityKey: string | undefined
-        if (rawEntityRef) {
-          try {
-            const resolved = await resolveFinanceEntityKey(
-              deps.prisma,
-              { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! },
-              rawEntityRef,
-            )
-            entityKey = resolved.entityKey
-          } catch (error) {
-            if (error instanceof FinanceEntityError && error.code === 'not_found') {
-              return sendApiError(reply, 404, 'FINANCE_ENTITY_NOT_FOUND', 'Finance entity not found')
-            }
-            throw error
+        let resolvedEntity: { entityKey: string; entityId: string | null }
+        try {
+          resolvedEntity = await resolveFinanceEntityKey(
+            deps.prisma,
+            { organizationId, teamId },
+            rawEntityRef,
+          )
+        } catch (error) {
+          if (error instanceof FinanceEntityError && error.code === 'not_found') {
+            return { error: { status: 404, code: 'FINANCE_ENTITY_NOT_FOUND', message: 'Finance entity not found' } }
           }
+          throw error
         }
         const spec = getFinanceInvoicingJurisdiction(body.countryCode)
         const ruleset = FINANCE_NATIVE_EU_UK_ISSUER_RULESETS.find(r => r.issuingCountryCode === body.countryCode)
         if (!spec || !ruleset) {
-          return sendApiError(reply, 400, 'FINANCE_JURISDICTION_UNSUPPORTED', 'Unsupported invoicing country')
+          return { error: { status: 400, code: 'FINANCE_JURISDICTION_UNSUPPORTED', message: 'Unsupported invoicing country' } }
         }
         const appearance = body.appearance ?? null
         const locale = body.locale ?? appearance?.documentLocale ?? defaultInvoiceLocaleForCountry(body.countryCode)
@@ -318,16 +339,23 @@ export function registerFinanceNativeBrandingRoutes(app: FastifyInstance, deps: 
             discountPercent: line.discountPercent.value, tax: line.tax.value,
           })),
         })
-        const organizationId = actor.tenant.organizationId
-        const teamId = actor.tenant.teamId!
         const today = '2026-12-20'
         const dueDays = appearance?.defaultDueDays ?? 14
         const dueDate = new Date(Date.parse(today + 'T00:00:00Z') + dueDays * 86_400_000).toISOString().slice(0, 10)
+        const supplyContext =
+          body.taxTreatment === 'domestic_standard' ? 'domestic_standard' as const
+            : body.taxTreatment === 'reduced' ? 'domestic_reduced' as const
+            : body.taxTreatment === 'reverse_charge' ? 'reverse_charge' as const
+            : body.taxTreatment === 'out_of_scope' ? 'out_of_scope' as const
+            : body.taxTreatment === 'non_registered_domestic' ? 'non_registered' as const
+            : body.taxTreatment === 'zero' ? (spec.vat.zeroRatePermitted ? 'domestic_zero' as const : 'intra_eu_goods' as const)
+            : undefined
         const statements = buildMandatoryStatutoryStatements({
           countryCode: spec.countryCode,
           taxTreatment: body.taxTreatment,
           vatStatus: chargeVat || body.taxTreatment === 'reverse_charge' ? 'registered' : 'non_registered',
           legalForm: body.legalForm,
+          ...(supplyContext ? { supplyContext } : {}),
           disclosures: appearance?.statutoryDisclosures ?? null,
         })
         let logoBytes: ValidatedLogoBytes | null = null
@@ -336,11 +364,11 @@ export function registerFinanceNativeBrandingRoutes(app: FastifyInstance, deps: 
             logoBytes = await loadVerifiedInvoiceLogoBytes(
               deps.prisma,
               deps.fileService,
-              { organizationId, teamId, ...(entityKey !== undefined ? { entityKey } : {}) },
+              { organizationId, teamId, entityKey: resolvedEntity.entityKey },
               appearance.logo,
             )
           } catch {
-            return sendApiError(reply, 400, 'FINANCE_LOGO_UNAVAILABLE', 'Configured logo could not be loaded')
+            return { error: { status: 400, code: 'FINANCE_LOGO_UNAVAILABLE', message: 'Configured logo could not be loaded' } }
           }
         }
         try {
@@ -366,7 +394,8 @@ export function registerFinanceNativeBrandingRoutes(app: FastifyInstance, deps: 
                     lines: body.address?.lines?.length ? body.address.lines : ['1 Sample Street'],
                     locality: body.address?.locality ?? 'Capital City',
                     ...(body.address?.region ? { region: body.address.region } : {}),
-                    postalCode: body.address?.postalCode ?? '10000',
+                    ...(body.address?.postalCode ? { postalCode: body.address.postalCode }
+                      : spec.companyRegister.postalCodeOptional ? {} : { postalCode: '10000' }),
                     countryCode: body.address?.countryCode ?? spec.countryCode,
                   },
                   registrations: body.registrations ?? [{
@@ -421,22 +450,26 @@ export function registerFinanceNativeBrandingRoutes(app: FastifyInstance, deps: 
             },
             { logo: logoBytes, sampleWatermark: true },
           )
-          if (body.format === 'html') {
-            reply.header('Content-Type', rendered.printable.contentType)
-            reply.header('Content-Disposition', `inline; filename="sample-invoice-${spec.countryCode.toLowerCase()}.html"`)
-            reply.header('Content-Security-Policy', "sandbox; style-src 'unsafe-inline'; img-src data:; default-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
-            return reply.send(rendered.printable.bytes)
-          }
-          reply.header('Content-Type', 'application/pdf')
-          reply.header('Content-Disposition', `attachment; filename="sample-invoice-${spec.countryCode.toLowerCase()}.pdf"`)
-          return reply.send(rendered.pdf.bytes)
+          return { rendered, countryCode: spec.countryCode }
         } catch (error) {
           if (error instanceof FinanceNativeRenderError) {
-            return sendApiError(reply, 422, 'FINANCE_PREVIEW_' + error.code.toUpperCase(), error.code)
+            return { error: { status: 422, code: 'FINANCE_PREVIEW_' + error.code.toUpperCase(), message: error.code } }
           }
           throw error
         }
       })
+      if ('error' in outcome && outcome.error) {
+        return sendApiError(reply, outcome.error.status, outcome.error.code, outcome.error.message)
+      }
+      if (body.format === 'html') {
+        reply.header('Content-Type', outcome.rendered.printable.contentType)
+        reply.header('Content-Disposition', `inline; filename="sample-invoice-${outcome.countryCode.toLowerCase()}.html"`)
+        reply.header('Content-Security-Policy', "sandbox; style-src 'unsafe-inline'; img-src data:; default-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
+        return reply.send(outcome.rendered.printable.bytes)
+      }
+      reply.header('Content-Type', 'application/pdf')
+      reply.header('Content-Disposition', `attachment; filename="sample-invoice-${outcome.countryCode.toLowerCase()}.pdf"`)
+      return reply.send(outcome.rendered.pdf.bytes)
     }),
   )
 }

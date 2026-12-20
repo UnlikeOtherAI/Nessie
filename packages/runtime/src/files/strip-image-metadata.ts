@@ -125,3 +125,18 @@ export const renderReceiptScanJpeg = (bytes: Buffer): Promise<Buffer> =>
   sharp(bytes, { limitInputPixels: 25_000_000 }).rotate()
     .resize({ width: 3072, height: 3072, fit: 'inside', withoutEnlargement: true })
     .flatten({ background: 'white' }).jpeg({ quality: 90 }).toBuffer()
+
+/**
+ * Strictly decode and re-encode an invoice logo (PNG or JPEG only) within a 16.8 MP pixel ceiling,
+ * baking EXIF orientation and stripping all EXIF/XMP/trailing polyglot payloads.
+ */
+export const canonicalizeInvoiceLogoRaster = async (
+  bytes: Buffer,
+  mimeType: 'image/png' | 'image/jpeg',
+): Promise<{ bytes: Buffer; width: number; height: number }> => {
+  const pipeline = sharp(bytes, { limitInputPixels: 16_777_216, failOn: 'error' }).rotate()
+  if (mimeType === 'image/png') pipeline.png({ compressionLevel: 9 })
+  else pipeline.jpeg({ quality: 92, mozjpeg: false })
+  const { data, info } = await pipeline.toBuffer({ resolveWithObject: true })
+  return { bytes: data, width: info.width, height: info.height }
+}

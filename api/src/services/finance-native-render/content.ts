@@ -1,4 +1,5 @@
 import type { FinanceDraftContent } from '@nessie/schemas'
+import { decimalUnits } from '../finance-money/exact.js'
 import { FinanceNativeRenderError, type FinanceNativeRenderLayout } from './contract.js'
 import { formatInvoiceLocaleDate, INVOICE_LOCALE_WORDS } from './locales.js'
 
@@ -89,8 +90,8 @@ export function financeRenderBlocks(
 
   const acceptedLines = new Map(input.accepted.lines.map(line => [line.lineId, line]))
   const showLineNumbers = appearance?.showLineNumbers ?? true
-  const showUnitPrice = appearance?.showUnitPrice ?? true
-  const showDiscount = appearance?.showDiscountColumn ?? true
+  // Statutory particulars (unit price, non-zero discounts, VAT breakdown) are never hidden by appearance toggles.
+  const showZeroDiscounts = appearance?.showDiscountColumn ?? true
   text('heading', w.lines)
   blocks.push({
     kind: 'table',
@@ -102,11 +103,9 @@ export function financeRenderBlocks(
       if (input.correction) {
         lineParticulars.push(w.originalQuantity + ': ' + line.quantity.value)
       } else {
-        const qtyPart = showUnitPrice
-          ? w.quantity + ': ' + line.quantity.value + '; ' + w.unit + ': ' + amount(line.unitPrice.value)
-          : w.quantity + ': ' + line.quantity.value
-        lineParticulars.push(qtyPart)
-        const taxPart = showDiscount
+        lineParticulars.push(w.quantity + ': ' + line.quantity.value + '; ' + w.unit + ': ' + amount(line.unitPrice.value))
+        const hasDiscount = decimalUnits(line.discountPercent.value, 6) !== 0n
+        const taxPart = showZeroDiscounts || hasDiscount
           ? w.discount + ': ' + line.discountPercent.value + '%; ' + w.basis + ': ' + w[line.tax.value.mode]
           : w.basis + ': ' + w[line.tax.value.mode]
         lineParticulars.push(taxPart)
@@ -123,20 +122,21 @@ export function financeRenderBlocks(
     return accepted.taxComponents.map(tax => [String(index + 1),
       rates.find(rate => rate.componentId === tax.componentId)!.ratePercent + '%', amount(tax.amount)])
   })
-  if (taxRows.length && (appearance?.showTaxBreakdown ?? true)) {
+  if (taxRows.length) {
     text('heading', w.taxes)
     blocks.push({ kind: 'table', widths: [110, 170, 235],
       headers: [w.line, w.rate, input.correction ? w.creditTax : w.tax], rows: taxRows })
   }
 
   text('heading', w.totals)
+  const totalRows: string[][] = [
+    [input.correction ? w.creditNet : w.net, amount(input.accepted.netAmount)],
+    ...(taxRows.length ? [[input.correction ? w.creditTax : w.tax, amount(input.accepted.taxAmount)]] : []),
+    [input.correction ? w.creditGross : w.gross, amount(input.accepted.grossAmount)],
+  ]
   blocks.push({
     kind: 'table', widths: [345, 170], headers: [w.description, w.gross],
-    rows: [
-      [input.correction ? w.creditNet : w.net, amount(input.accepted.netAmount)],
-      [input.correction ? w.creditTax : w.tax, amount(input.accepted.taxAmount)],
-      [input.correction ? w.creditGross : w.gross, amount(input.accepted.grossAmount)],
-    ],
+    rows: totalRows,
   })
 
   if (input.correction) {

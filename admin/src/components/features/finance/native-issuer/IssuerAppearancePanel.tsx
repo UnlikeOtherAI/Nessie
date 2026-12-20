@@ -265,22 +265,10 @@ export function IssuerAppearancePanel({ editor, entityId }: Props) {
               onChange={value => editor.change('showLineNumbers', value)}
             />
             <Checkbox
-              checked={form.showUnitPrice}
-              disabled={disabled}
-              label={t('appearance.showUnitPrice')}
-              onChange={value => editor.change('showUnitPrice', value)}
-            />
-            <Checkbox
               checked={form.showDiscountColumn}
               disabled={disabled}
               label={t('appearance.showDiscountColumn')}
               onChange={value => editor.change('showDiscountColumn', value)}
-            />
-            <Checkbox
-              checked={form.showTaxBreakdown}
-              disabled={disabled}
-              label={t('appearance.showTaxBreakdown')}
-              onChange={value => editor.change('showTaxBreakdown', value)}
             />
             <Checkbox
               checked={form.showPaymentDetails}
