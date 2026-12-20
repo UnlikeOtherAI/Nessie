@@ -38,6 +38,10 @@ export const useFinanceDraftRecord = (id: string, enabled: boolean) => {
     ['draft-record', activeEntityId, entitySelectionInvalid, id],
     `/api/v1/finance/drafts/${encodeURIComponent(id)}`,
     FinanceDraftRecordSchema,
-    { enabled: enabled && !entityLoading && !entitySelectionInvalid, params: activeEntityId ? { entityId: activeEntityId } : undefined, verify: data => data.id === id },
+    {
+      enabled: enabled && !entityLoading && !entitySelectionInvalid,
+      params: activeEntityId ? { entityId: activeEntityId } : undefined,
+      verify: data => data.id === id,
+    },
   )
 }

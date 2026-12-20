@@ -21,7 +21,10 @@ import {
 const inV2Window = (value: string): boolean =>
   value >= FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM && value <= FINANCE_NATIVE_RULES_V2_EFFECTIVE_THROUGH
 
-/** Validate scope, issuer/recipient statutory particulars, dates, deadlines, and retention anchors for v2 EU27+UK rules. */
+/**
+ * Validate scope, issuer/recipient statutory particulars, dates, deadlines,
+ * and retention anchors for v2 EU27+UK rules.
+ */
 export function validateV2Particulars(
   input: FinanceNativeIssueRuleInput,
   spec: FinanceInvoicingJurisdictionSpec,
@@ -116,7 +119,9 @@ export function validateV2Particulars(
     fail(['draft', 'billTo', 'commercial', 'legalName'], 'recipient_incomplete')
   }
   const recipientAddress = recipient.address
-  const recipientCountrySpec = recipientAddress ? getFinanceInvoicingJurisdiction(recipientAddress.countryCode.value) : null
+  const recipientCountrySpec = recipientAddress
+    ? getFinanceInvoicingJurisdiction(recipientAddress.countryCode.value)
+    : null
   const recipientPostalOptional = Boolean(recipientCountrySpec?.companyRegister.postalCodeOptional)
   if (!recipientAddress || !recipientAddress.lines.every(line => line.value.trim())
     || !recipientAddress.locality?.value.trim()
@@ -225,7 +230,8 @@ export function validateV2Particulars(
     fail(['facts', 'accountingPeriodEnd'], 'retention_period_invalid')
   }
 
-  // VAT retention period applies to ALL VAT-registered / identified-person invoices (including zero-rated & reverse charge).
+  // VAT retention period applies to ALL VAT-registered / identified-person invoices
+  // (including zero-rated & reverse charge).
   const needsVatPeriodEnd = (facts.vatStatus === 'registered' || facts.vatStatus === 'identified_person')
     && (spec.retention.vatAnchor ?? 'vat_period_end') === 'vat_period_end'
   if (needsVatPeriodEnd) {

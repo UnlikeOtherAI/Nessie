@@ -53,8 +53,10 @@ function ConnectedFinanceNativeInner({ children }: { children: ReactNode }) {
         if (!canUse() || document.id !== documentId || document.kind !== kind
           || document.evidenceHash !== input.evidenceHash)
           throw new Error('Issued document changed')
-        // Server resolves the retained issued artifact and its historical issuer-version locale without needing issuer:view access.
-        const artifact = await runInTeamContent(context, () => createArtifact(api, { ledgerId, documentId, kind, format }))
+        // Server resolves the retained issued artifact and its historical issuer-version locale
+        // without needing issuer:view access.
+        const artifact = await runInTeamContent(context,
+          () => createArtifact(api, { ledgerId, documentId, kind, format }))
         if (canUse()) await downloadArtifact({ ledgerId, kind, artifact, filename: document.number + '.' + format,
           token: readToken?.() ?? null, context, canUse })
       } },

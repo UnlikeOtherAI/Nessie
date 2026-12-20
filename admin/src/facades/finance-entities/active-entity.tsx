@@ -126,7 +126,10 @@ export function ActiveFinanceEntityProvider({ children }: { children: ReactNode 
     entitySelectionInvalid,
     hasMultiple: entities.length > 1,
     selectEntity,
-  }), [activeEntity, activeEntityId, admission.enabled, defaultEntityId, entities, entityLoadFailed, entitySelectionInvalid, query.isLoading, selectEntity])
+  }), [
+    activeEntity, activeEntityId, admission.enabled, defaultEntityId, entities, entityLoadFailed,
+    entitySelectionInvalid, query.isLoading, selectEntity,
+  ])
 
   return <ActiveFinanceEntityContext.Provider value={value}>{children}</ActiveFinanceEntityContext.Provider>
 }

@@ -67,7 +67,10 @@ export async function findCurrentArtifact(db: Db, query: { ledgerId: string; doc
   return rows[0] ?? null
 }
 
-/** Look up the exact retained artifact recorded on legal finalization so issued documents never drift in locale or version. */
+/**
+ * Look up the exact retained artifact recorded on legal finalization so issued documents
+ * never drift in locale or version.
+ */
 export async function findRetainedIssuedArtifact(
   db: Db,
   ledgerId: string,
@@ -83,7 +86,10 @@ export async function findRetainedIssuedArtifact(
   return rows[0] ?? null
 }
 
-/** Resolve the authoritative issue-time locale from the document's pinned issuer version (independent of caller permissions). */
+/**
+ * Resolve the authoritative issue-time locale from the document's pinned issuer version
+ * (independent of caller permissions).
+ */
 export async function resolveDocumentAuthoritativeLocale(
   db: Db,
   ledgerId: string,

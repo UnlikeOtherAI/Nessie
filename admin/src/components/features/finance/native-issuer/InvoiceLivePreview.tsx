@@ -42,7 +42,8 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
   const [downloadError, setDownloadError] = useState('')
 
   const spec = getFinanceInvoicingJurisdiction(form.country || 'GB') ?? getFinanceInvoicingJurisdiction('GB')!
-  const previewLocale = (form.documentLocale || defaultInvoiceLocaleForCountry(spec.countryCode)) as FinanceInvoiceLocale
+  const previewLocale = (form.documentLocale
+    || defaultInvoiceLocaleForCountry(spec.countryCode)) as FinanceInvoiceLocale
   const w = previewLocaleWords(previewLocale)
   const accent = VALID_HEX.test(form.accentColor.trim()) ? form.accentColor.trim() : '#152235'
   const currency = (form.currency || spec.currency) as FinanceCurrency
@@ -254,7 +255,8 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
               <span className="tabular-nums">{formatAmount(gross)}</span>
             </div>
           </div>
-          {form.showPaymentDetails && (form.iban || form.bankName || form.ukSortCode || form.czAccountNumber || form.paymentInstructions) ? (
+          {form.showPaymentDetails
+            && (form.iban || form.bankName || form.ukSortCode || form.czAccountNumber || form.paymentInstructions) ? (
             <div className="rounded bg-[#f9fafb] p-2 text-[10px]">
               <div className="font-semibold" style={{ color: accent }}>{w.paymentDetails}</div>
               {form.bankAccountHolder ? <div>{form.bankAccountHolder}</div> : null}

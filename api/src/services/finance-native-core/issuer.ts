@@ -59,7 +59,8 @@ export async function reviewFinanceNativeIssuerSetup(context: IssuerContext, com
     }
     if (configuration.ruleset) {
       const matched = FINANCE_NATIVE_ALL_ISSUER_RULESETS.find(
-        rule => rule.reference.id === configuration.ruleset?.id && rule.reference.version === configuration.ruleset?.version,
+        rule => rule.reference.id === configuration.ruleset?.id
+          && rule.reference.version === configuration.ruleset?.version,
       )
       if (matched && matched.issuingCountryCode !== ledger.entity.countryCode) {
         return refuse('issuer_mismatch')

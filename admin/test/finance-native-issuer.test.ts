@@ -249,7 +249,8 @@ test('multi-entity team prefill configures UK and Czech companies independently 
   assert.equal(czCmd.commercialProfile?.czechRegisterEntry, 'Městský soud v Praze, C 12345')
 
   // Entity-scoped draft buffer keys are distinct when team context is present
-  assert.equal(issuerBufferKey(ukEntity.id) === issuerBufferKey(czEntity.id) && issuerBufferKey(ukEntity.id) !== null, false)
+  const ukBufferKey = issuerBufferKey(ukEntity.id)
+  assert.equal(ukBufferKey === issuerBufferKey(czEntity.id) && ukBufferKey !== null, false)
 
   // Locked country from bound FinanceEntity disables country/currency changes and restricts rules to that country
   const lockedCz = issuerFormPresentation(czForm, {}, true, false, k => k, 'CZ')
@@ -261,7 +262,8 @@ test('multi-entity team prefill configures UK and Czech companies independently 
   assert.equal(rulesOptions.includes('v2:CZ'), true)
   assert.equal(rulesOptions.includes('v2:GB'), false)
 
-  // French issuer profile persists enterpriseSizeTier (large_or_eti / vat_group / sme_or_micro) and renders selector for FR.
+  // French issuer profile persists enterpriseSizeTier (large_or_eti / vat_group / sme_or_micro)
+  // and renders selector for FR.
   const frForm = { ...issuerForm(null), country: 'FR', currency: 'EUR', rules: 'v2:FR', enterpriseSizeTier: 'sme_or_micro' }
   const frCmd = issuerSetup(issuerIds, null, frForm, key)
   assert.equal(frCmd.commercialProfile?.enterpriseSizeTier, 'sme_or_micro')

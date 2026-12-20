@@ -61,7 +61,8 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
         const scope = await db.financeNativeLedger.findFirst({ where: { id: query.ledgerId,
           organizationId: access.organizationId, teamId: access.teamId }, select: { id: true, entityKey: true } })
         if (!scope) return refuseArtifact('not_found')
-        // Once legally finalized, the retained issued artifact is immutable; never select a different locale or rendition.
+        // Once legally finalized, the retained issued artifact is immutable;
+        // never select a different locale or rendition.
         const retained = await findRetainedIssuedArtifact(db, query.ledgerId, query.documentId)
         if (retained) {
           if (query.locale && query.locale !== retained.locale) return refuseArtifact('invalid_request')
@@ -70,7 +71,9 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
           const docLocale = await resolveDocumentAuthoritativeLocale(db, query.ledgerId, query.documentId)
           const effectiveLocale = docLocale?.appearanceLocale ?? query.locale ?? docLocale?.fallbackLocale
           artifact = effectiveLocale
-            ? await findCurrentArtifact(db, { ledgerId: query.ledgerId, documentId: query.documentId, locale: effectiveLocale })
+            ? await findCurrentArtifact(db, {
+              ledgerId: query.ledgerId, documentId: query.documentId, locale: effectiveLocale,
+            })
             : null
         }
         if (!artifact) {

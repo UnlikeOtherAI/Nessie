@@ -198,8 +198,10 @@
   },
   "issuer": {
     "summary": "Das Unternehmen, das Rechnungen und Gutschriften ausstellt, und seine Nummerierung.",
+    "entity": "Führt das Team mehrere Unternehmen, wählen Sie das, das Sie gerade einrichten. Jedes hat eigene Angaben, Logo, Layout, Bankverbindung und Nummernkreise.",
     "identity": "Firmenname und Rechtsform, Anschrift und Registrierungen.",
     "tax": "Ausstellungsland, Währung, Umsatzsteuerstatus und Belegregeln.",
+    "appearance": "Logo, Vorlage, Farbe, Rechnungssprache und Bankverbindung mit Live-Vorschau. „{{download}}“ liefert ein Muster mit Wasserzeichen. Gespeicherte Änderungen gelten nur für danach ausgestellte Rechnungen.",
     "save": "Speichert eine Fassung. Unvollständige Angaben dürfen gespeichert werden; das Speichern allein erlaubt nie die Ausstellung.",
     "series": "Rechnungen und Gutschriften brauchen getrennte Nummernkreise. Nutzen Sie „{{create}}“ mit der ersten unbenutzten Nummer. Dabei wird nichts ausgestellt.",
     "recovery": "Ging eine Antwort verloren, wird vor einem neuen Versuch geprüft, was mit der ursprünglichen Anfrage geschah."

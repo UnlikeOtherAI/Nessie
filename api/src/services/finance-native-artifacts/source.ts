@@ -38,7 +38,8 @@ export async function loadArtifactInput(deps: ArtifactSourceDeps, actor: Authori
   const appearance = issuerVersion?.appearance !== null && issuerVersion?.appearance !== undefined
     ? FinanceInvoiceAppearanceSchema.parse(issuerVersion.appearance)
     : undefined
-  // Issue-time historical issuer appearance locale is authoritative; caller locale only applies to legacy v1 versions without appearance.
+  // Issue-time historical issuer appearance locale is authoritative; caller locale only applies
+  // to legacy v1 versions without appearance.
   const effectiveLocale = appearance?.documentLocale
     ?? query.locale
     ?? defaultInvoiceLocaleForCountry(original.document.issuerConfiguration.issuingCountryCode)

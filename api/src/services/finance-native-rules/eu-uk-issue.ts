@@ -122,7 +122,8 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
   } else if (treatment === 'zero') {
     if ((isIntraEu || isNiToEuGoods || isEuToNiGoods) && facts.supplyKind === 'goods') {
       supplyContext = 'intra_eu_goods'
-      // Art. 138 / Windsor Framework requires recorded cross-border dispatch/delivery destination outside issuer territory.
+      // Art. 138 / Windsor Framework requires recorded cross-border dispatch/delivery destination
+      // outside issuer territory.
       const destMatchesIntraEu = goodsDestinationCountry !== null
         && goodsDestinationCountry !== country
         && goodsDestinationCountry === facts.debtorEstablishedCountryCode
@@ -285,7 +286,8 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
     // Domestic high-value buyer VAT ID requirement (e.g. Austria UStG §11(1)(3)(b) > €10,000 gross).
     if (isDomestic && chargesVat && spec.vat.domesticBuyerVatRequiredAboveGross !== undefined && localVat) {
       const thresholdMinor = minorAmount(localCurrency, `${spec.vat.domesticBuyerVatRequiredAboveGross}.00`)
-      const localGrossMinor = minorAmount(localCurrency, localVat.netAmount) + minorAmount(localCurrency, localVat.taxAmount)
+      const localGrossMinor = minorAmount(localCurrency, localVat.netAmount)
+        + minorAmount(localCurrency, localVat.taxAmount)
       if (localGrossMinor > thresholdMinor) {
         if (facts.recipientTaxIdentifier.status !== 'allocated') {
           fail(['facts', 'recipientTaxIdentifier'], 'recipient_tax_identifier_missing')
@@ -319,7 +321,8 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
     vatStatus: facts.vatStatus,
     legalForm: facts.legalForm,
     supplyContext,
-    disclosures: facts.statutoryDisclosures ?? (facts.czechRegisterEntry ? { registerEntry: facts.czechRegisterEntry } : null),
+    disclosures: facts.statutoryDisclosures
+      ?? (facts.czechRegisterEntry ? { registerEntry: facts.czechRegisterEntry } : null),
     localVatSummary: localVat && currency !== localCurrency ? { ...localVat, fxRateText } : null,
   })
 

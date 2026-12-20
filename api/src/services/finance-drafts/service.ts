@@ -71,7 +71,9 @@ export const createFinanceDraftService = (deps: FinanceDraftDeps) => {
       deletedAt: row!.deletedAt.toISOString() })
     return row!
   }
-  const requireLinkedFile = async (actor: AuthorizedActionContext, id: string, attachmentId: string, entityKey: string) => {
+  const requireLinkedFile = async (
+    actor: AuthorizedActionContext, id: string, attachmentId: string, entityKey: string,
+  ) => {
     const row = await current(actor, id, entityKey)
     const content = FinanceDraftContentSchema.parse(row.content)
     if (!content.evidence.some(file => file.attachmentId === attachmentId))
@@ -286,7 +288,9 @@ export const createFinanceDraftService = (deps: FinanceDraftDeps) => {
         const resolvedEntity = await resolveDraftEntity(deps.prisma, actor, entityRef)
         const operation = await readFinanceDraftOperation(deps.prisma, actor, key)
         await requireFinanceDraftAccess(deps.prisma, actor)
-        if (!operation || !await assertOperationMatchesEntity(deps.prisma, actor, operation, resolvedEntity.entityKey)) {
+        if (!operation || !await assertOperationMatchesEntity(
+          deps.prisma, actor, operation, resolvedEntity.entityKey,
+        )) {
           return { receipt: null }
         }
         return { receipt: await financeDraftReceipt(deps.prisma, operation) }

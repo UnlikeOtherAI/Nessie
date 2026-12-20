@@ -126,7 +126,8 @@ export function financeRenderBlocks(
     text('heading', w.taxes)
     blocks.push({ kind: 'table', widths: [110, 170, 235],
       headers: [w.line, w.rate, input.correction ? w.creditTax : w.tax], rows: taxRows })
-    // Statutory VAT rate summary (taxable base + VAT per rate; EU VAT Directive Art. 226(8)-(10) & FR BOI-TVA-DED-40-10-10).
+    // Statutory VAT rate summary (taxable base + VAT per rate;
+    // EU VAT Directive Art. 226(8)-(10) & FR BOI-TVA-DED-40-10-10).
     const rateGroups = new Map<string, { sortKey: bigint; label: string; net: bigint; tax: bigint }>()
     for (const line of input.content.lines) {
       const accepted = acceptedLines.get(line.lineId)!

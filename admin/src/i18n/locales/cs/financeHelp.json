@@ -198,8 +198,10 @@
   },
   "issuer": {
     "summary": "Firma, která vystavuje faktury a dobropisy, a jejich číslování.",
+    "entity": "Když tým vede víc firem, vyberte tu, kterou právě nastavujete. Každá má vlastní údaje, logo, vzhled, bankovní spojení a číslování.",
     "identity": "Obchodní název a právní forma, adresa a registrace.",
     "tax": "Země vystavení, měna, plátcovství DPH a pravidla dokladů.",
+    "appearance": "Logo, šablona, barva, jazyk faktury a bankovní spojení s živým náhledem. „{{download}}“ stáhne vzorovou fakturu s vodoznakem. Uložené změny platí jen pro faktury vystavené potom.",
     "save": "Uloží verzi. Neúplné údaje uložit lze, samotné uložení však nikdy neopravňuje k vystavení.",
     "series": "Faktury a dobropisy potřebují samostatné řady. Použijte „{{create}}“ s prvním nepoužitým číslem. Nic se tím nevystaví.",
     "recovery": "Když se odpověď ztratí, zjistí, jak dopadl původní požadavek, než to zkusíte znovu."

@@ -232,7 +232,10 @@ function orthodoxEasterSundayUtc(year: number): Date {
   return julianAsUtc
 }
 
-/** Official central-bank non-fixing bank holidays by publishing authority (ECB TARGET, ČNB, NBP, MNB, BNR, Nationalbank, Riksbank). */
+/**
+ * Official central-bank non-fixing bank holidays by publishing authority
+ * (ECB TARGET, ČNB, NBP, MNB, BNR, Nationalbank, Riksbank).
+ */
 function centralBankHolidays(year: number, method: string, countryCode: string): ReadonlySet<string> {
   const easter = easterSundayUtc(year)
   const y = String(year).padStart(4, '0')
@@ -312,7 +315,11 @@ export function previousCentralBankBusinessDay(isoDate: string, method = 'ecb', 
 }
 
 /** Official ONS / BS 7666 UK postcode format (excludes malformed strings and incomplete prefixes). */
-const UK_POSTCODE_RE = /^(?:GIR\s?0AA|(?:[A-PR-UWYZ][0-9]{1,2}|[A-PR-UWYZ][A-HK-Y][0-9]{1,2}|[A-PR-UWYZ][0-9][A-HJKPSTUW]|[A-PR-UWYZ][A-HK-Y][0-9][ABEHMNPRVWXY])\s?[0-9][ABD-HJLNP-UW-Z]{2})$/
+const UK_POSTCODE_OUTWARD = [
+  '[A-PR-UWYZ][0-9]{1,2}', '[A-PR-UWYZ][A-HK-Y][0-9]{1,2}',
+  '[A-PR-UWYZ][0-9][A-HJKPSTUW]', '[A-PR-UWYZ][A-HK-Y][0-9][ABEHMNPRVWXY]',
+].join('|')
+const UK_POSTCODE_RE = new RegExp(`^(?:GIR\\s?0AA|(?:${UK_POSTCODE_OUTWARD})\\s?[0-9][ABD-HJLNP-UW-Z]{2})$`)
 
 /**
  * Resolve a recorded UK (`GB`) delivery address physically under the Windsor Framework / HMRC VATNIEU3100:
@@ -403,7 +410,10 @@ export function verifyDomesticTaxId(countryCode: string, rawValue: string): bool
   return cleaned.length >= 5 && cleaned.length <= 24
 }
 
-/** Validate German Kleinunternehmer-Identifikationsnummer (KU-IdNr., § 19a UStG / § 34a UStDV: DE + 9 digits + optional -EX). */
+/**
+ * Validate German Kleinunternehmer-Identifikationsnummer
+ * (KU-IdNr., § 19a UStG / § 34a UStDV: DE + 9 digits + optional -EX).
+ */
 export function verifyGermanKleinunternehmerId(rawValue: string): boolean {
   const normalized = rawValue.trim().toUpperCase()
   if (!/^DE[0-9]{9}-?EX$/.test(normalized)) return false

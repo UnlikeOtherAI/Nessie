@@ -122,10 +122,12 @@ test('shouldAutoLoadFinanceDocs and skill/tool helpers gate strictly on structur
   assert.equal(hasFinanceToolIds(new Set(['memory_save', 'kb_page_read'])), false)
   assert.equal(hasFinanceToolIds(new Set(['finance_invoice_lookup'])), true)
 
-  assert.equal(shouldAutoLoadFinanceDocs({ isCfoAgent: false, hasFinanceTools: false, hasExplicitFinanceSkill: false }), false)
-  assert.equal(shouldAutoLoadFinanceDocs({ isCfoAgent: true, hasFinanceTools: false, hasExplicitFinanceSkill: false }), true)
-  assert.equal(shouldAutoLoadFinanceDocs({ isCfoAgent: false, hasFinanceTools: true, hasExplicitFinanceSkill: false }), true)
-  assert.equal(shouldAutoLoadFinanceDocs({ isCfoAgent: false, hasFinanceTools: false, hasExplicitFinanceSkill: true }), true)
+  const autoLoad = (isCfoAgent: boolean, hasFinanceTools: boolean, hasExplicitFinanceSkill: boolean) =>
+    shouldAutoLoadFinanceDocs({ isCfoAgent, hasFinanceTools, hasExplicitFinanceSkill })
+  assert.equal(autoLoad(false, false, false), false)
+  assert.equal(autoLoad(true, false, false), true)
+  assert.equal(autoLoad(false, true, false), true)
+  assert.equal(autoLoad(false, false, true), true)
 
   // Ordinary agent with no CFO slug, no finance tools, no explicit finance skill -> zero knowledgePage queries.
   const ordinary = makeMockPrisma({
@@ -157,7 +159,8 @@ test('shouldAutoLoadFinanceDocs and skill/tool helpers gate strictly on structur
   assert.equal(disallowed.knowledgeCalls.length, 0)
   assert.equal(disallowed.skillCalls.length, 0)
 
-  // Ordinary agent through loadRunFinanceDocsContext checks explicit AgentSkillSelection once, then skips knowledgePage.
+  // Ordinary agent through loadRunFinanceDocsContext checks explicit AgentSkillSelection once,
+  // then skips knowledgePage.
   const ordinaryRun = makeMockPrisma({ findFirstSkill: null })
   const ordinaryRunResult = await loadRunFinanceDocsContext({
     agentId: 'agent-plain',
@@ -397,7 +400,8 @@ test('finance.md enforces draft, private, restricted, disclosureSources, cross-t
     version: '3',
   }])
 
-  // Verify Prisma where clauses enforce published, non-private, non-restricted, clean disclosureSources, and team boundary.
+  // Verify Prisma where clauses enforce published, non-private, non-restricted, clean disclosureSources,
+  // and team boundary.
   assert.ok(knowledgeCalls.length >= 2)
   for (const call of knowledgeCalls) {
     const where = call.where as Record<string, unknown>

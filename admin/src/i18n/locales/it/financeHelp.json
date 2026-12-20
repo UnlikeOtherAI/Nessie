@@ -198,8 +198,10 @@
   },
   "issuer": {
     "summary": "L’azienda che emette fatture e note di credito e la sua numerazione.",
+    "entity": "Se il team gestisce più aziende, scegli quella che stai configurando. Ognuna ha i propri dati, logo, impaginazione, coordinate bancarie e numerazione.",
     "identity": "Ragione sociale e forma giuridica, indirizzo e registrazioni.",
     "tax": "Paese di emissione, valuta, posizione IVA e regole dei documenti.",
+    "appearance": "Logo, modello, colore, lingua della fattura e coordinate bancarie, con anteprima dal vivo. «{{download}}» scarica un esempio con filigrana. Le modifiche salvate valgono solo per le fatture emesse dopo.",
     "save": "Salva una versione. Si possono salvare dati incompleti, ma il salvataggio da solo non autorizza mai l’emissione.",
     "series": "Fatture e note di credito richiedono serie separate. Usa «{{create}}» con il primo numero libero. Non emette nulla.",
     "recovery": "Se una risposta è andata persa, verifica l’esito della richiesta originale prima di riprovare."
