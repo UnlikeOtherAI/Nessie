@@ -16,6 +16,16 @@ private fun JSONObject.selectionId(account: AndroidMailAccount?, folder: String?
     return MailSelectionId(target, source.ifEmpty { null }, id)
 }
 
+internal fun mailRowContext(
+    label: String, scope: String, hasAttachments: Boolean, personalLabel: String, attachmentsLabel: String,
+): List<String> = buildList {
+    if (label.isNotBlank()) {
+        add(label)
+        if (scope.isEmpty() || scope == "personal") add(personalLabel)
+    }
+    if (hasAttachments) add(attachmentsLabel)
+}
+
 @Composable
 internal fun MailThreadRows(
     session: PageSession, rows: List<JSONObject>, accounts: List<JSONObject>, account: AndroidMailAccount?,
@@ -76,9 +86,13 @@ internal fun MailThreadRows(
         val chosen = editing && id in selection
         NessieListRow(
             title = row.text("subject").ifEmpty { session.mail("mail.noSubject") },
-            subtitle = listOf(row.text("from"), row.text("snippet")).filter(String::isNotBlank).joinToString(" · "),
+            subtitle = listOf(row.text("from"), row.text("snippet")).filter(String::isNotBlank).joinToString(" Ã‚Â· "),
             meta = copy.date(row.text("receivedAt")),
-            leading = if (row.optBoolean("flagged")) NessieRowLeading.Icon(NessieIconName.Star) else null,
+            leading = when {
+                row.optBoolean("flagged") -> NessieRowLeading.Icon(NessieIconName.Star)
+                attachments -> NessieRowLeading.Icon(NessieIconName.Paperclip)
+                else -> null
+            },
             accessory = when {
                 chosen -> NessieRowAccessory.Check
                 editing -> null
@@ -97,7 +111,7 @@ internal fun MailThreadRows(
         val sources = targets.keys.map { it.account }.distinct()
         val next = sources.firstOrNull { it !in chosen } ?: return@let
         val mailbox = accounts.firstOrNull { it.androidMailAccount() == next }
-        NessieSheet(copy("Move to…"), true, { moveTo = null }, subtitle = mailbox?.conversationLabel()) {
+        NessieSheet(copy("Move toÃ¢â‚¬Â¦"), true, { moveTo = null }, subtitle = mailbox?.conversationLabel()) {
             MailFolders(session, next, actions) { target ->
                 val updated = chosen + (next to target)
                 if (sources.all { it in updated }) {
