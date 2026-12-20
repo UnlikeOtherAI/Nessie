@@ -249,6 +249,6 @@ export function richTextChange(old: string, next: string, selection: RichSelecti
   if (/[\uDC00-\uDFFF]/.test(old[start] ?? '')) start--
   while (suffix < old.length - start && suffix < next.length - start &&
     old[old.length - suffix - 1] === next[next.length - suffix - 1]) suffix++
-  if (suffix && /[\uDC00-\uDFFF]/.test(old[old.length - suffix])) suffix--
+  if (suffix && /[\uDC00-\uDFFF]/.test(old[old.length - suffix] ?? '')) suffix--
   return [range(start, old.length - suffix), next.slice(start, next.length - suffix)]
 }

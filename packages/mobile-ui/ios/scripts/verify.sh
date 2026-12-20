@@ -57,14 +57,14 @@ APP="$OUT/derived/Build/Products/Debug-iphonesimulator/NessieGalleryApp.app"
 echo "== snapshots"
 xcrun simctl bootstatus "$UDID" -b >/dev/null
 xcrun simctl install "$UDID" "$APP"
-( sleep 240; xcrun simctl terminate "$UDID" works.nessie.ui.gallery >/dev/null 2>&1 || true ) &
+( sleep 360; xcrun simctl terminate "$UDID" works.nessie.ui.gallery >/dev/null 2>&1 || true ) &
 WATCHDOG=$!
 SIMCTL_CHILD_NESSIE_SNAPSHOT_DIR="$OUT/snapshots" \
   xcrun simctl launch --console "$UDID" works.nessie.ui.gallery >"$OUT/gallery-run.log" 2>&1 || true
 kill "$WATCHDOG" 2>/dev/null || true
 grep "NESSIE_SNAPSHOTS_WRITTEN" "$OUT/gallery-run.log" || { tail -30 "$OUT/gallery-run.log"; echo "The gallery wrote no pictures."; exit 1; }
-COUNT=$(ls "$OUT/snapshots" | grep -c "\.png$" || true)
+COUNT=$(find "$OUT/snapshots" -name "*.png" | wc -l | tr -d ' ')
 echo "$COUNT pictures in $OUT/snapshots"
 rm -rf "$OUT/derived"
-[ "$COUNT" -ge 30 ] || { echo "Expected a picture of every page in both themes."; exit 1; }
+[ "$COUNT" -ge 60 ] || { echo "Expected phone and tablet pictures of every page in both themes."; exit 1; }
 [ "$LINT" = "0" ] || { echo "SwiftLint reported the violations above."; exit 1; }

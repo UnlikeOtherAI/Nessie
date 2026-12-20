@@ -13,6 +13,9 @@ another app can use it as it is.
 
 The rules for using and changing it in Nessie are in
 [docs/standards/mobile-design-system.md](../../docs/standards/mobile-design-system.md).
+Open the always-up-to-date interactive screenshot and component catalogue at
+[docs/design-system/mobile-ui/index.html](../../docs/design-system/mobile-ui/index.html)
+([guide](../../docs/design-system/mobile-ui/README.md)).
 
 ## What is in the folder
 
@@ -32,6 +35,8 @@ The rules for using and changing it in Nessie are in
 | `expo-gallery/` | an Expo app that shows the React Native gallery on Android |
 | `catalogue/components.json` | every component: its name on each platform, where it is shown, whether it is approved |
 | `scripts/check-catalogue.mjs` | fails when the libraries, the galleries and the catalogue disagree |
+| `scripts/build-catalogue.mjs` | builds and validates `docs/design-system/mobile-ui/index.html`, tracked change history and screenshots |
+| `android/scripts/capture-snapshots.mjs` | runs the Compose gallery exporter on an Android emulator/device for phone + tablet PNGs |
 
 ## Use it
 
@@ -149,17 +154,25 @@ cd ios/GalleryApp && xcodegen generate && open NessieGalleryApp.xcodeproj   # ru
 ios/scripts/verify.sh                                                       # lint, tests, pictures
 ```
 
-`verify.sh` writes `ios/.artifacts/snapshots/<page id>-<light|dark>.png`, one for every gallery
-page in both themes. Through Builderella it is the `ios` recipe:
-`bella submit -C packages/mobile-ui --project nessie --lan-only ios`, and the pictures are the
-job's artifacts. The run takes the gallery off the simulator and shuts down a simulator it booted;
-`NESSIE_UI_KEEP_APP=1` leaves the gallery installed for a walkthrough by hand.
+`verify.sh` writes `ios/.artifacts/snapshots/<phone|tablet>/<page id>-<light|dark>.png`, one for
+every gallery page in both themes across phone and tablet layouts. Through Builderella it is the
+`ios` recipe: `bella submit -C packages/mobile-ui --project nessie --lan-only ios`, and the
+pictures are the job's artifacts. The run takes the gallery off the simulator and shuts down a
+simulator it booted; `NESSIE_UI_KEEP_APP=1` leaves the gallery installed for a walkthrough by hand.
 
 **Android, Compose.** On a machine with an Android SDK and a JDK 17 or newer:
 
 ```sh
-node android/scripts/verify.mjs    # unit tests, compile with warnings as errors, the gallery app
+node android/scripts/verify.mjs              # unit tests, compile with warnings as errors, the gallery app
+node android/scripts/capture-snapshots.mjs   # export phone + tablet PNGs in light and dark from a connected emulator
 adb install -r android/gallery-app/build/outputs/apk/debug/gallery-app-debug.apk
+```
+
+After capturing snapshots, rebuild the always-up-to-date HTML catalogue in the repository:
+
+```sh
+pnpm mobile-ui:catalogue -- --ios-snapshots <ios-dir> --android-snapshots <android-dir>
+pnpm lint:mobile-ui
 ```
 
 Through Builderella it is the `compose` recipe, and the app is the job's artifact. The app opens on

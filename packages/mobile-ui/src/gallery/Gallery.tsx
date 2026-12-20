@@ -7,6 +7,7 @@ import { NessieSection } from '../lists/NessieSection'
 import { NessieTopBar } from '../screens/NessieBars'
 import { NessieScreen } from '../screens/NessieScreen'
 import { NessieThemeProvider, builtInTheme } from '../theme/theme'
+import { ChatActionsExample, OverlayStatesExample } from './examples/ComplexExamples'
 import { ConversationExample, OverlaysExample } from './examples/ConversationExamples'
 import { DashboardExample, DetailExample } from './examples/DetailExamples'
 import { FormExample, SettingsExample, SetupExample } from './examples/FormExamples'
@@ -143,6 +144,13 @@ export const nessieGalleryPages: readonly NessieGalleryPage[] = [
     render: (props) => <ConversationExample {...props} />,
   },
   {
+    id: 'example-chat-actions',
+    title: 'Chat actions & threads',
+    summary: 'Inbox rows, message actions, reactions, replies, attachments, delivery states',
+    kind: 'example',
+    render: (props) => <ChatActionsExample {...props} />,
+  },
+  {
     id: 'example-dashboard',
     title: 'Dashboard',
     summary: 'Stats, progress, a short list',
@@ -162,6 +170,13 @@ export const nessieGalleryPages: readonly NessieGalleryPage[] = [
     summary: 'Sheet, select sheet, confirm, toast',
     kind: 'example',
     render: (props) => <OverlaysExample {...props} />,
+  },
+  {
+    id: 'example-overlay-states',
+    title: 'Open sheets & previews',
+    summary: 'Open form sheet, owner picker, paginated attachment preview, toast',
+    kind: 'example',
+    render: (props) => <OverlayStatesExample {...props} />,
   },
 ]
 

@@ -11,17 +11,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import works.nessie.ui.gallery.NessieGallery
 
 /**
- * Shows the gallery. It opens on the index, or on one page when it is started with
- * `nessieui://gallery/<page id>?scheme=light|dark` or with the extras `page` and `scheme`.
+ * Shows the gallery. It opens on the index, on one page when started with
+ * `nessieui://gallery/<page id>?scheme=light|dark` or extras `page`/`scheme`, or exports every
+ * page as PNGs for phone and tablet when started with `--es export_snapshots 1`.
  */
 class MainActivity : ComponentActivity() {
     private var request by mutableStateOf(Request(page = null, dark = null))
+    private val exportScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent.getStringExtra("export_snapshots") == "1") {
+            startExport(intent)
+            return
+        }
         enableEdgeToEdge()
         request = read(intent)
         setContent {
@@ -33,7 +44,29 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.getStringExtra("export_snapshots") == "1") {
+            startExport(intent)
+            return
+        }
         request = read(intent)
+    }
+
+    override fun onDestroy() {
+        exportScope.cancel()
+        super.onDestroy()
+    }
+
+    private fun startExport(intent: Intent) {
+        val rawFactors = intent.getStringExtra("form_factors")?.split(",")?.map { it.trim().lowercase() }
+        val factors = rawFactors
+            ?.mapNotNull { name -> SnapshotFormFactor.entries.firstOrNull { it.folder == name } }
+            ?.takeIf { it.isNotEmpty() }
+            ?: SnapshotFormFactor.entries
+        val pages = intent.getStringExtra("pages")?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+        exportScope.launch {
+            exportGallerySnapshots(this@MainActivity, factors, pages)
+            finish()
+        }
     }
 
     /** The clock and the system buttons follow the gallery's own theme, not the system's. */
