@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella derleme ve testleri müsait makineler arasında dağıtır. Pano görünmüyorsa denetleyicinin çalıştığı makinede Nessie Computer bağlantısını kontrol edin.",
     "dashboard": "Denetleyiciyi çalıştıran özel Nessie Computer üzerinde bella login ile oturum açın ve yerel uygulamalarda Builderella’ya izin verin. Dev › Builderella bölümünde bir grup seçin ve kendi Builderella belirtecinizle oturum açın. Grup değiştirdiğinizde oturumunuz kapanır.",
     "adaptive": "Builderella’da Machines bölümünü açarak ortalama CPU kullanımını ve yeni işler için geçici sınırları karşılaştırın. Sınırın neden düşürüldüğünü ve eski düzeyine ne kadar yaklaştığını görmek için bir bilgisayar seçin.",
     "title": "Dev › Machines › Builds",

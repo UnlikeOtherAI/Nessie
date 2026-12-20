@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella répartit les builds et les tests entre les machines disponibles. Si le tableau de bord ne s’affiche pas, vérifiez que Nessie Computer est connecté sur la machine du contrôleur.",
     "dashboard": "Sur votre Nessie Computer privé qui héberge le contrôleur, utilisez bella login en HTTPS avec certificat épinglé et autorisez Builderella dans les applications locales. Dans Dev › Builderella, choisissez un parc et connectez-vous avec votre jeton Builderella. Changer de parc vous déconnecte. Les machines de travail seules ne figurent pas dans la liste.",
     "adaptive": "Dans Builderella, ouvrez Machines pour comparer l’utilisation moyenne du processeur et les limites temporaires appliquées aux nouvelles tâches. Sélectionnez une machine pour voir pourquoi sa limite a baissé et où en est son rétablissement.",
     "title": "Dev › Machines › Builds",

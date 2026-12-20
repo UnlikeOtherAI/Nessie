@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella raspoređuje izgradnju i testiranje na slobodna računala. Ako se nadzorna ploča ne prikaže, provjerite je li Nessie Computer povezan na računalu s kontrolerom.",
     "dashboard": "Na privatnom računalu Nessie Computer s kontrolerom prijavite se naredbom bella login i dopustite Builderellu u lokalnim aplikacijama. U odjeljku Dev › Builderella odaberite grupu i prijavite se svojim tokenom za Builderellu. Promjenom grupe odjavljujete se.",
     "adaptive": "U aplikaciji Builderella otvorite Machines i usporedite prosječno korištenje procesora i privremena ograničenja za nove zadatke. Odaberite računalo da biste vidjeli zašto je ograničenje smanjeno i kako napreduje oporavak.",
     "title": "Dev › Machines › Builds",

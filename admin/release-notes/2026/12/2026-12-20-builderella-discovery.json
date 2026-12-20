@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Connect your build machines to Builderella",
+  "changes": [
+    "Dev → Builderella now explains how jobs reach your build machines and links to setup instructions. The first fleet appears as soon as Nessie Computer detects its controller.",
+    "An updated Nessie Computer can find a controller that listens only on one of the computer’s own network addresses, even when local name resolution is unavailable."
+  ]
+}

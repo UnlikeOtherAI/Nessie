@@ -2,8 +2,14 @@
   "builderella": {
     "title": "Builderella",
     "fleets": "Gruppi di macchine",
-    "empty": "Nessun controller Builderella locale disponibile",
-    "setup": "Collega il tuo Nessie Computer privato sulla macchina che esegue il controller. Accedi da lì con bella login e consenti Builderella nelle app locali."
+    "headline": "Distribuisci le build tra i tuoi computer",
+    "why": "Builderella esegue build e test sui computer che hai già. Quando le attività si accumulano, più macchine possono lavorare in parallelo mentre continui a programmare.",
+    "jobs": "Coda di build",
+    "workers": "Macchine",
+    "how": "Il controller invia ogni attività a una macchina libera con gli strumenti necessari. In Nessie puoi seguire la coda, leggere i log e vedere quali macchine sono occupate. Ogni gruppo ha la propria scheda.",
+    "connect": "Collega un controller",
+    "setup": "Sulla macchina che esegue il controller, collega Nessie Computer a questo team in modalità privata. Esegui bella login su quella macchina e consenti Builderella nelle app locali.",
+    "repo": "Builderella su GitHub"
   },
   "title": "Dev",
   "stage": {

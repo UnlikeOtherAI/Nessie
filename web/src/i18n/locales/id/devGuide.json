@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella membagi tugas build dan pengujian di antara mesin yang tersedia. Jika dasbor tidak muncul, pastikan Nessie Computer terhubung di mesin yang menjalankan pengontrol.",
     "dashboard": "Di Nessie Computer pribadi yang menjalankan pengontrol, masuk dengan bella login dan izinkan Builderella di aplikasi lokal. Di Dev › Builderella pilih grup dan masuk dengan token Builderella Anda. Berpindah grup akan mengakhiri sesi.",
     "adaptive": "Di Builderella, buka Machines untuk membandingkan penggunaan CPU rata-rata dan batas sementara untuk pekerjaan baru. Pilih komputer untuk melihat alasan penurunan batas dan kemajuan pemulihannya.",
     "title": "Dev › Machines › Builds",

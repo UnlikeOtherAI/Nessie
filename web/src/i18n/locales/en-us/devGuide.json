@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella distributes builds and tests across available machines. If you see the setup guide instead of a dashboard, check that Nessie Computer is online on the machine running the controller.",
     "dashboard": "On your private Nessie Computer running the controller, use bella login with pinned HTTPS and allow Builderella in local apps. In Dev › Builderella, choose a fleet and sign in with your own Builderella token. Switching fleets signs you out. Workers alone do not appear.",
     "adaptive": "In Builderella, open Machines to compare average CPU use and any temporary limits on new jobs. Choose a machine to see why its limit dropped and how close it is to recovering.",
     "title": "Dev › Machines › Builds",

@@ -2,8 +2,14 @@
   "builderella": {
     "title": "Builderella",
     "fleets": "Parcs",
-    "empty": "Aucun contrôleur Builderella local disponible",
-    "setup": "Connectez votre Nessie Computer privé sur la machine qui exécute le contrôleur. Connectez-vous sur cette machine avec bella login et autorisez Builderella dans les applications locales."
+    "headline": "Répartissez les builds entre vos ordinateurs",
+    "why": "Builderella exécute les builds et les tests sur les ordinateurs que vous avez déjà. Quand les tâches s’accumulent, plusieurs machines peuvent travailler en parallèle pendant que vous continuez à coder.",
+    "jobs": "File d’attente",
+    "workers": "Machines",
+    "how": "Le contrôleur envoie chaque tâche à une machine libre qui dispose des outils nécessaires. Dans Nessie, vous pouvez suivre la file d’attente, consulter les journaux et voir quelles machines sont occupées. Chaque parc a son propre onglet.",
+    "connect": "Connecter un contrôleur",
+    "setup": "Sur la machine qui héberge le contrôleur, connectez Nessie Computer à cette équipe en mode privé. Exécutez-y bella login et autorisez Builderella dans les applications locales.",
+    "repo": "Builderella sur GitHub"
   },
   "title": "Dev",
   "stage": {

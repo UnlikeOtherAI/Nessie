@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella distribuisce le build e i test tra le macchine disponibili. Se la dashboard non compare, verifica che Nessie Computer sia connesso sulla macchina che esegue il controller.",
     "dashboard": "Sul Nessie Computer privato che ospita il controller usa bella login con certificato HTTPS verificato e consenti Builderella nelle app locali. In Dev › Builderella scegli un gruppo e accedi con il tuo token Builderella. Cambiando gruppo esci dal precedente. Le macchine che eseguono solo lavori non compaiono.",
     "adaptive": "In Builderella, apri Machines per confrontare l’uso medio della CPU e gli eventuali limiti temporanei per i nuovi lavori. Seleziona una macchina per vedere perché il limite è stato ridotto e a che punto è il ripristino.",
     "title": "Dev › Macchine › Build",

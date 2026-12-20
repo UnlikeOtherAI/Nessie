@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella jagab tarkvara koostamise ja testimise vabade arvutite vahel. Kui töölauda ei kuvata, kontrolli, kas Nessie Computer on kontrollerit käitavas arvutis ühendatud.",
     "dashboard": "Logige kontrolleriga privaatses Nessie Computeris sisse käsuga bella login ja lubage Builderella kohalike rakenduste hulgas. Valige jaotises Dev › Builderella masinarühm ja logige sisse oma Builderella pääsmikuga. Rühma vahetamine logib teid välja.",
     "adaptive": "Avage Builderellas Machines, et võrrelda protsessori keskmist kasutust ja uute tööde ajutisi piiranguid. Valige arvuti, et näha, miks piirangut vähendati ja kuidas taastumine edeneb.",
     "title": "Dev › Machines › Builds",

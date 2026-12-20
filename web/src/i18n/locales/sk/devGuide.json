@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella rozdeľuje zostavenia a testy medzi voľné počítače. Ak sa prehľad nezobrazí, skontrolujte, či je Nessie Computer pripojený na počítači s riadiacim serverom.",
     "dashboard": "Na súkromnom počítači s Nessie Computer a radičom sa prihláste príkazom bella login a povoľte Builderellu v miestnych aplikáciách. V Dev › Builderella vyberte skupinu a prihláste sa vlastným tokenom Builderella. Po zmene skupiny sa odhlásite.",
     "adaptive": "V aplikácii Builderella otvorte Machines a porovnajte priemerné vyťaženie procesora a dočasné limity pre nové úlohy. Vyberte počítač a zistite, prečo sa limit znížil a ako postupuje jeho obnova.",
     "title": "Dev › Machines › Builds",

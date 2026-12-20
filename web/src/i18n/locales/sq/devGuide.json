@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella i shpërndan ndërtimet dhe testet mes kompjuterëve të lirë. Nëse nuk shfaqet paneli, kontrolloni lidhjen e Nessie Computer në kompjuterin ku funksionon kontrolluesi.",
     "dashboard": "Në Nessie Computer privat ku punon kontrolluesi, hyni me bella login dhe lejoni Builderella tek aplikacionet lokale. Te Dev › Builderella zgjidhni një grup dhe hyni me kodin tuaj të hyrjes në Builderella. Ndërrimi i grupit ju nxjerr nga llogaria.",
     "adaptive": "Në Builderella, hapni Machines për të krahasuar përdorimin mesatar të procesorit dhe kufijtë e përkohshëm për detyrat e reja. Zgjidhni një kompjuter për të parë pse u ul kufiri dhe si po ecën rikthimi i tij.",
     "title": "Dev › Machines › Builds",

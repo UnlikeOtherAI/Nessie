@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella distribueix les compilacions i les proves entre els ordinadors disponibles. Si no apareix el tauler, comprova que Nessie Computer estigui connectat a l’ordinador del controlador.",
     "dashboard": "Al teu Nessie Computer privat que executa el controlador, inicia la sessió amb bella login i permet Builderella a les aplicacions locals. A Dev › Builderella tria un grup i inicia la sessió amb el teu testimoni de Builderella. Canviar de grup tanca la sessió.",
     "adaptive": "A Builderella, obriu Machines per comparar l’ús mitjà de la CPU i els límits temporals de les tasques noves. Seleccioneu una màquina per veure per què se n’ha reduït el límit i com avança la recuperació.",
     "title": "Dev › Machines › Builds",

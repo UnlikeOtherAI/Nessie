@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella는 사용 가능한 컴퓨터에 빌드와 테스트를 분배합니다. 대시보드가 보이지 않으면 컨트롤러를 실행하는 컴퓨터에서 Nessie Computer가 연결되어 있는지 확인하세요.",
     "dashboard": "컨트롤러를 실행하는 개인 Nessie Computer에서 bella login으로 로그인하고 로컬 앱에서 Builderella를 허용하세요. Dev › Builderella에서 그룹을 선택하고 본인의 Builderella 토큰으로 로그인하세요. 그룹을 바꾸면 로그아웃됩니다.",
     "adaptive": "Builderella에서 Machines를 열어 평균 CPU 사용률과 새 작업에 적용되는 임시 한도를 비교하세요. 컴퓨터를 선택하면 한도가 낮아진 이유와 복구 진행 상황을 확인할 수 있습니다.",
     "title": "Dev › Machines › Builds",

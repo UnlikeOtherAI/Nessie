@@ -2,8 +2,14 @@
   "builderella": {
     "title": "Builderella",
     "fleets": "Grupos de máquinas",
-    "empty": "No hay ningún controlador local de Builderella disponible",
-    "setup": "Conecta tu Nessie Computer privado en el equipo que ejecuta el controlador. Inicia sesión allí con bella login y permite Builderella en las aplicaciones locales."
+    "headline": "Reparte las compilaciones entre tus equipos",
+    "why": "Builderella ejecuta compilaciones y pruebas en los equipos que ya tienes. Si se acumulan las tareas, varios equipos pueden trabajar en paralelo mientras sigues programando.",
+    "jobs": "Cola de tareas",
+    "workers": "Máquinas",
+    "how": "El controlador envía cada tarea a una máquina libre que tenga las herramientas necesarias. En Nessie puedes seguir la cola, consultar los registros y ver qué máquinas están ocupadas. Cada grupo tiene su propia pestaña.",
+    "connect": "Conecta un controlador",
+    "setup": "En la máquina que ejecuta el controlador, conecta Nessie Computer a este equipo en modo privado. Ejecuta allí bella login y permite el uso de Builderella en las aplicaciones locales.",
+    "repo": "Builderella en GitHub"
   },
   "title": "Dev",
   "stage": {

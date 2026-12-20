@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "„Builderella“ paskirsto programų kūrimo ir testavimo užduotis laisviems kompiuteriams. Jei nematote skydelio, patikrinkite, ar „Nessie Computer“ prijungtas kompiuteryje, kuriame veikia valdiklis.",
     "dashboard": "Privačiame Nessie Computer kompiuteryje su valdikliu prisijunkite komanda bella login ir leiskite Builderella vietinėse programose. Skiltyje Dev › Builderella pasirinkite grupę ir prisijunkite su savo Builderella prieigos raktu. Pakeitus grupę būsite atjungti.",
     "adaptive": "„Builderella“ skiltyje Machines palyginkite vidutinę procesoriaus apkrovą ir laikinus naujų užduočių apribojimus. Pasirinkite kompiuterį, kad pamatytumėte, kodėl sumažintas limitas ir kaip vyksta jo atkūrimas.",
     "title": "Dev › Machines › Builds",

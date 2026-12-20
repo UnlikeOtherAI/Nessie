@@ -55,6 +55,10 @@ const compatibility = {
 
 export async function builderellaFixture(params: URLSearchParams, init?: RequestInit) {
   if (params.get('fleets') === 'none') return Response.json({ data: [] })
+  if (params.get('fleets') === 'arriving') {
+    params.delete('fleets')
+    return Response.json({ data: [] })
+  }
   const sources = await (controllers ??= Promise.all([make('London', 1), make('Prague', 2)]))
   if (!init?.body) return Response.json({ data: sources.map(item => item.host) })
   const request: BuilderellaDispatch = JSON.parse(String(init.body))
