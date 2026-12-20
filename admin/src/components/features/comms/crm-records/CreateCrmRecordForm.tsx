@@ -101,8 +101,13 @@ export const CreateCrmRecordForm = ({
       typeof nameValue === 'string' ? nameValue : '')
   }, { recovered: showChallenge && !attempt?.reconcile ? attempt?.result : null,
     onRefused: (failure) => {
-      if (failure.details && typeof failure.details === 'object'
-        && 'createAttemptState' in failure.details && failure.details.createAttemptState === 'not_applied') {
+      const notApplied =
+        (failure.details && typeof failure.details === 'object'
+          && 'createAttemptState' in failure.details
+          && failure.details.createAttemptState === 'not_applied')
+        || failure.status === 400
+        || failure.status === 422
+      if (notApplied) {
         setDraft((current) => ({ ...current, attempt: null }))
         void flush()
       }

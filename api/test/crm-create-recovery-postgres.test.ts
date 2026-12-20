@@ -128,6 +128,21 @@ dbTest('only a proved pre-dispatch refusal releases an attempt; pending native w
   assert.equal(f.state.creates, 1)
 })
 
+dbTest('a deterministic 400 validation refusal from the provider releases a fresh create attempt', async t => {
+  const f = await world(t)
+  const originalCreate = f.provider.create
+  f.provider.create = async () => { throw new CrmRecordError(400, 'CRM_FIELD_VALUE_INVALID') }
+  const firstKey = randomUUID()
+  await assert.rejects(f.service.write(f.actor, f.scope, { ...f.body, idempotencyKey: firstKey }),
+    { status: 400, code: 'CRM_FIELD_VALUE_INVALID', createAttemptState: 'not_applied' })
+  assert.equal(f.state.creates, 0)
+  const released = await f.prisma.commsCrmCreateAttempt.findFirstOrThrow({
+    where: { teamId: f.scope.teamId, key: `client:${firstKey}` },
+  })
+  assert.equal(released.state, 'not_applied')
+  f.provider.create = originalCreate
+})
+
 dbTest('a lost initial challenge returns the same bounded token across cache revision drift', async t => {
   const f = await world(t)
   const create = f.provider.create

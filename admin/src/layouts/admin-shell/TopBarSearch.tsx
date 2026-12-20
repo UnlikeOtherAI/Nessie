@@ -2,6 +2,7 @@ import { usePopoverOutsidePress } from '../../components/overlays/usePopoverOuts
 import { OVERLAY_LAYER } from '../../navigation/overlay'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 
 import { useTranslation } from 'react-i18next'
 
@@ -77,6 +78,7 @@ export const TopBarSearch = ({
 }: TopBarSearchProps) => {
   const { t: shellT } = useTranslation('shell')
   const navigate = useOpenRoute()
+  const location = useLocation()
   const { data: organization } = useCurrentOrganization()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -86,8 +88,16 @@ export const TopBarSearch = ({
   const [mode, setMode] = usePersistedGlobalSearchMode()
   const containerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const routeKey = `${location.pathname}${location.search}${location.hash}`
+  const lastRouteRef = useRef(routeKey)
   const listboxId = useId()
   const { load, surface } = useResultsSurface()
+
+  useEffect(() => {
+    if (lastRouteRef.current === routeKey) return
+    lastRouteRef.current = routeKey
+    setOpen(false)
+  }, [routeKey])
 
   const results = useEntitySearch(query, mode, { kinds: LOCAL_SEARCH_KINDS, perKind: 4 })
   const active = query.trim().length >= 2
@@ -168,6 +178,16 @@ export const TopBarSearch = ({
         'admin-topbar-search',
         variant === 'overlay' ? 'admin-topbar-search--overlay' : '',
       ].filter(Boolean).join(' ')}
+      onBlur={(event) => {
+        const next = event.relatedTarget
+        if (
+          next instanceof HTMLElement
+          && !containerRef.current?.contains(next)
+          && !next.closest('.tabbar-menu')
+        ) {
+          setOpen(false)
+        }
+      }}
       onPointerEnter={() => load(false)}
       ref={containerRef}
     >
@@ -203,14 +223,14 @@ export const TopBarSearch = ({
           value={query}
         />
       </div>
-      {/* The toggle opens with its content: before the surface arrives there
-          is nothing to make room for, and it slides in as it always does. */}
+      {/* The toggle mounts only while search is open so any collapsed mode
+          popover unmounts cleanly on result navigation, Escape, or blur. */}
       <div
         className={['admin-topbar-search-toggle', open && surface ? 'is-open' : '']
           .filter(Boolean)
           .join(' ')}
       >
-        {surface ? <surface.SearchModeToggle compact mode={mode} onChange={setMode} /> : null}
+        {open && surface ? <surface.SearchModeToggle compact mode={mode} onChange={setMode} /> : null}
       </div>
 
       {showDropdown ? (

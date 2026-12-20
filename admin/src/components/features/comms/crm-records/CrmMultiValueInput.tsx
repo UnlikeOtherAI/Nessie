@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../../primitives/icons'
@@ -33,6 +33,7 @@ export const CrmMultiValueInput = ({ disabled, label, onChange, placeholder, typ
   value: unknown
 }) => {
   const { t } = useTranslation('commsCrm')
+  const baseId = useId()
   const [rows, setRows] = useState<string[]>(() => rowsOf(value))
   useEffect(() => {
     setRows((current) =>
@@ -47,8 +48,9 @@ export const CrmMultiValueInput = ({ disabled, label, onChange, placeholder, typ
       {rows.map((row, index) => (
         <div className="flex items-center gap-2" key={index}>
           <Input
-            aria-label={rows.length > 1 ? `${label} ${index + 1}` : undefined}
+            aria-label={rows.length > 1 ? `${label} ${index + 1}` : label}
             disabled={disabled}
+            id={`${baseId}-${index}`}
             onChange={(event) => update(rows.map((item, position) => (position === index ? event.target.value : item)))}
             placeholder={placeholder}
             type={type}
