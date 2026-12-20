@@ -197,7 +197,7 @@ internal fun OutreachBatchEditor(
             usable.clientMarketingOptions()) { template = it }
     if (template.isEmpty() && channel != "whatsapp") {
         if (channel == "email") ClientMarketingField(label("r.message.subject"), subject, { subject = it })
-        ClientMarketingField(label("r.message.body"), body, { body = it }, true)
+        OutreachBodyEditor(session, label("r.message.body"), body, channel == "email") { body = it }
         if (channel == "email") OutreachEmailMedia(session, actions) {
             body = listOf(body.trimEnd(), it).filter(String::isNotEmpty).joinToString("\n\n")
         }

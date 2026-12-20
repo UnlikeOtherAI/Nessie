@@ -2,18 +2,18 @@ import UIKit
 
 /// The stored Markdown is the source of truth. Hidden delimiters are mapped to visible UTF-16
 /// offsets so editing a paragraph leaves other paragraphs, merge fields and media URLs intact.
-struct ReachMarkdown {
+public struct NessieRichMarkdown {
   struct Span {
     let type: String
     let outer: NSRange
     let content: NSRange
   }
   let source: NSString
-  let rendered: NSAttributedString
+  public let rendered: NSAttributedString
   let visible: [Int]
   let spans: [Span]
 
-  init(_ markdown: String) {
+  public init(_ markdown: String) {
     let text = markdown as NSString
     source = text
     let length = text.length
@@ -61,7 +61,7 @@ struct ReachMarkdown {
         if type == "link" {
           let start = NSMaxRange(inner) + 2
           let href = text.substring(with: NSRange(location: start, length: NSMaxRange(match.range) - start - 1))
-          if let url = reachLink(href) { value.addAttribute(.link, value: url, range: inner) }
+          if let url = Self.link(href) { value.addAttribute(.link, value: url, range: inner) }
         }
         verbatim.insert(integersIn: match.range.location..<NSMaxRange(match.range))
       }
@@ -174,23 +174,23 @@ struct ReachMarkdown {
     }
     return lo
   }
-}
 
-func reachLink(_ raw: String) -> URL? {
-  let href = raw.hasPrefix("<") && raw.hasSuffix(">") ? String(raw.dropFirst().dropLast()) : raw
-  guard !href.contains(where: { $0.isWhitespace || $0.isNewline || "\\<>".contains($0) }),
-    let parts = URLComponents(string: href) else { return nil }
-  if href.hasPrefix("/") {
-    let ids = href.split(separator: "/", omittingEmptySubsequences: false)
-    guard ids.count == 4, ids[0].isEmpty, ids[1] == "documents",
-      ids.dropFirst(2).allSatisfy({ $0.count == 36 && UUID(uuidString: String($0)) != nil })
-    else { return nil }
-    return URL(string: "nessie-document:" + href)
-  }
-  switch parts.scheme?.lowercased() {
-  case "https", "http":
-    return parts.host?.isEmpty == false && parts.user == nil && parts.password == nil ? parts.url : nil
-  case "mailto", "tel": return parts.path.isEmpty ? nil : parts.url
-  default: return nil
+  public static func link(_ raw: String) -> URL? {
+    let href = raw.hasPrefix("<") && raw.hasSuffix(">") ? String(raw.dropFirst().dropLast()) : raw
+    guard !href.contains(where: { $0.isWhitespace || $0.isNewline || "\\<>".contains($0) }),
+      let parts = URLComponents(string: href) else { return nil }
+    if href.hasPrefix("/") {
+      let ids = href.split(separator: "/", omittingEmptySubsequences: false)
+      guard ids.count == 4, ids[0].isEmpty, ids[1] == "documents",
+        ids.dropFirst(2).allSatisfy({ $0.count == 36 && UUID(uuidString: String($0)) != nil })
+      else { return nil }
+      return URL(string: "nessie-document:" + href)
+    }
+    switch parts.scheme?.lowercased() {
+    case "https", "http":
+      return parts.host?.isEmpty == false && parts.user == nil && parts.password == nil ? parts.url : nil
+    case "mailto", "tel": return parts.path.isEmpty ? nil : parts.url
+    default: return nil
+    }
   }
 }

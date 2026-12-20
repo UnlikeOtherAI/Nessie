@@ -199,7 +199,7 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     }
     if (editable && !conflict) {
         if (email) ClientMarketingField(label("b.message.subject"), draft.text("subject"), { change("subject", it) })
-        ClientMarketingField(label("b.message.body"), draft.text("body"), { change("body", it) }, true)
+        OutreachBodyEditor(session, label("b.message.body"), draft.text("body"), email) { change("body", it) }
         if (email) senders.value?.find { it.id == from }?.let { OutreachSignature(session, it) }
         if (email) OutreachEmailMedia(session, actions) { markup ->
             draft = JSONObject(draft.toString()).put("body",
