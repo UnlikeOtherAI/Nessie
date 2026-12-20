@@ -98,6 +98,20 @@ internal class PageCopy private constructor(val locale: Locale, private val data
     }
 }
 
+internal const val RENEWAL_TIMEOUT_MS = 12_000L
+
+/** Coalesce simultaneous 401s, but allow Retry after a lost bridge event. */
+internal class RenewalWindow {
+    private var requestedAt: Long? = null
+
+    @Synchronized fun acquire(nowNanos: Long): Boolean {
+        val previous = requestedAt
+        if (previous != null && nowNanos - previous < RENEWAL_TIMEOUT_MS * 1_000_000) return false
+        requestedAt = nowNanos
+        return true
+    }
+}
+
 internal class PageSession(
     val route: PageRoute,
     val copy: PageCopy,
@@ -106,7 +120,7 @@ internal class PageSession(
     private val action: (String, String) -> Unit,
 ) {
     val uri: Uri = Uri.parse(route.address)
-    private var renewing = false
+    private val renewal = RenewalWindow()
     fun emit(name: String, value: String = "") {
         if (active()) action(name, value)
     }
@@ -126,8 +140,7 @@ internal class PageSession(
             return result
         } catch (error: PageFailure) {
             if (!active()) throw CancellationException()
-            if (error.code == "HTTP_401" && !renewing) {
-                renewing = true
+            if (error.code == "HTTP_401" && renewal.acquire(System.nanoTime())) {
                 emit("renew", route.revision.toString())
             }
             throw error

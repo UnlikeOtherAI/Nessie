@@ -127,6 +127,7 @@ internal class PageActions(private val scope: CoroutineScope) {
         private set
 
     fun refresh() { version++ }
+    fun clearError() { error = null }
     fun submit(id: String, failure: String, run: suspend () -> Unit) {
         submitRecovering(id, { failure }, run)
     }
@@ -190,7 +191,7 @@ internal fun <T> readPageWithPolicy(
                 // this effect and restarts the read. Give the ten-second restore plus bridge
                 // delivery a deadline so a missing callback still leaves an actionable retry.
                 state = pending
-                delay(12_000)
+                delay(RENEWAL_TIMEOUT_MS)
             }
         }
     }

@@ -1,26 +1,44 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import java.util.UUID
 import org.json.JSONObject
 
 internal data class OutboxWrite(val revision: Int, val content: String, val idempotencyKey: String)
 
+// OutboxMessage contains only scalar fields. JSONObject order can change after a server round trip.
+internal fun JSONObject.outboxFields(): Map<String, Any> = keys().asSequence().associateWith { get(it) }
+
+internal enum class OutboxRefresh { Keep, Adopt, Rebase, Conflict }
+
+internal fun outboxRefresh(
+    previous: Int, incoming: Int, original: Map<String, Any>, draft: Map<String, Any>,
+    server: Map<String, Any>, submitted: Map<String, Any>?,
+): OutboxRefresh = when {
+    incoming <= previous -> OutboxRefresh.Keep
+    server == draft || draft == original -> OutboxRefresh.Adopt
+    server == original || server == submitted -> OutboxRefresh.Rebase
+    else -> OutboxRefresh.Conflict
+}
+
 /** Only in memory for this signed-in generation. The reader still has to
  * fetch an authorized, editable item before looking up the draft. */
 internal class OutboxEdit(revision: Int, message: JSONObject) {
     val baseRevision = mutableIntStateOf(revision)
-    val original = mutableStateOf(message.toString())
+    val original = mutableStateOf(message.outboxFields())
     val draft = mutableStateOf(message)
     val pending = mutableStateOf<OutboxWrite?>(null)
     val note = mutableStateOf("")
     val editSession = UUID.randomUUID().toString()
+    val unsaved: Boolean get() = pending.value != null || note.value.isNotEmpty() ||
+        draft.value.outboxFields() != original.value
 }
 
 internal object OutboxEdits {
     private var scope: String? = null
-    private val edits = linkedMapOf<String, OutboxEdit>()
+    private val edits = mutableStateMapOf<String, OutboxEdit>()
 
     @Synchronized fun enter(route: PageRoute) {
         val key = route.preferenceKey(route.generation)
@@ -31,11 +49,12 @@ internal object OutboxEdits {
     @Synchronized fun get(route: PageRoute, path: String, revision: Int, message: JSONObject): OutboxEdit {
         if (route.preferenceKey(route.generation) != scope) return OutboxEdit(revision, message)
         // Browsing through the queue must not evict an older unsaved edit or its retry key.
-        edits.entries.removeAll { (_, edit) ->
-            edit.pending.value == null && edit.draft.value.toString() == edit.original.value && edit.note.value.isEmpty()
-        }
+        edits.filterValues { !it.unsaved }.keys.forEach { edits.remove(it) }
         return edits.getOrPut(path) { OutboxEdit(revision, message) }
     }
+
+    @Synchronized fun editing(route: PageRoute, path: String): Boolean =
+        scope == route.preferenceKey(route.generation) && edits[path]?.unsaved == true
 
     @Synchronized fun forget(route: PageRoute, path: String) {
         if (scope == route.preferenceKey(route.generation)) edits.remove(path)

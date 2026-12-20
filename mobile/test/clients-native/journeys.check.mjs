@@ -105,5 +105,11 @@ export async function checkOutbox({ read, request, control, state }) {
   assert.deepEqual(saved.message, message)
   assert.equal(saved.revision, concurrent.revision + 1)
   assert.equal((await state()).staleWrites, 1)
+  await control('lose-outbox-receipt')
+  message.body += ' Confirm the colour.'
+  assert.equal((await patch(saved.revision)).status, 503)
+  const reconciled = await read(path)
+  assert.deepEqual(reconciled.message, message)
+  assert.equal(reconciled.revision, saved.revision + 1)
   assert.equal((await request(path + '/send', 'POST', {})).status, 403)
 }

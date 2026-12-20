@@ -109,6 +109,7 @@ export function useNativeChatPreview(
   }) | undefined>(undefined)
   const queueHandoff = (pending?: AndroidHandoff) => { handoff.current = pending }
   const [painted, setPainted] = useState<string | null>(null)
+  const [editingOwner, setEditingOwner] = useState<string>()
   const sendAction = useCallback((event: NativeChatAction) => {
     runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(event)}}))`)
   }, [runScript])
@@ -431,6 +432,12 @@ export function useNativeChatPreview(
     else sendAction(nativeEvent)
   }
   const send = ({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
+    if (nativePages && nativeEvent.id === 'defer-push') {
+      if (androidPage?.owner === nativeEvent.owner && androidRoute.current.admits(androidPage)) {
+        setEditingOwner(nativeEvent.value === 'true' ? nativeEvent.owner : undefined)
+      }
+      return
+    }
     if (webMenuOpen && !(nativePages && (nativeEvent.id === 'renew' || nativeEvent.id === 'present-web'))) return
     const column = liveColumns.current.find(item => nativeEvent.owner === item.kind + '/' + item.owner)
     if (column) {
@@ -551,6 +558,7 @@ export function useNativeChatPreview(
   return { queueHandoff, receiveColumn, documentReady, active, homeShowing, nativeChannelsRoot, nativeSheetOpen,
     stackActive, overlayOpen, renderHome, renderSheets, renderStack, stackTop, webOverlay,
     androidAddress: androidPage?.path,
+    deferPush: nativePages && (nativeSheetOpen || Boolean(androidPage && editingOwner === androidPage.owner)),
     stableFrame: Boolean(destination), coversWeb,
     receive, render, retire, setWebMenuOpen }
 }

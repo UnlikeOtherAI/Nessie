@@ -322,6 +322,7 @@ const Shell = (): React.JSX.Element => {
     replayPendingPushPath,
   } = useNativePushNavigation({
     cachePushPath,
+    defer: chatPreview.deferPush,
   })
 
   const directStart = androidLaunch && !webViewMounted

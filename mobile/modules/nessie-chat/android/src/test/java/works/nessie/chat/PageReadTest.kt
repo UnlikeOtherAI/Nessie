@@ -9,6 +9,24 @@ import org.junit.Test
 class PageReadTest {
     private val current = Read(value = "previous", loading = false)
 
+    @Test fun meetingInvitationsAreNeverAutomaticallyRepeated() {
+        val request = pageJsonBody("POST", "/api/v1/comms/calendar/meetings", "{}")
+        assertTrue(request.isOneShot())
+        assertEquals(2L, request.contentLength())
+        assertFalse(pageJsonBody("POST", "/api/v1/comms/calendar/availability", "{}").isOneShot())
+    }
+
+    @Test fun simultaneousFailuresCoalesceAndRetryCanReplaceALostRequest() {
+        val window = RenewalWindow()
+        val first = -1234L
+        val retryAt = first + RENEWAL_TIMEOUT_MS * 1_000_000
+        assertTrue(window.acquire(first))
+        assertFalse(window.acquire(first))
+        assertFalse(window.acquire(retryAt - 1))
+        assertTrue(window.acquire(retryAt))
+        assertFalse(window.acquire(retryAt))
+    }
+
     @Test fun renewalKeepsTheEditorBusyUntilTheNewRevisionCancelsTheOldRead() = runBlocking {
         try {
             current.failedRead(PageFailure("HTTP_401"), false) { pending ->

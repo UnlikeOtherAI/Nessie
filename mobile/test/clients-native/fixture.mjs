@@ -55,6 +55,8 @@ export function createNativeClientsFixture() {
       denied = action === 'deny-forms'
     } else if (method === 'POST' && action === 'advance-outbox') {
       journeys.advance()
+    } else if (method === 'POST' && action === 'lose-outbox-receipt') {
+      journeys.loseReceipt()
     } else if (method !== 'GET' && !(method === 'POST' && firstEmail.control(action))) return { status: 400, data: {} }
     return { status: 200, data: { marker, replies, denied, dashboardQueueReads, grants: [...grants],
       firstEmail: firstEmail.state(), ...journeys.state() } }

@@ -42,6 +42,8 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                 throw failure
             }
         }
+        // Keep the hold outside the reader. A 401 withdraws its contents while the draft survives.
+        HoldLaunchPush(session, OutboxEdits.editing(session.route, path))
         LaunchedEffect(queuePath) {
             if (!OutboxOrder.matches(session.route, queuePath)) {
                 try {
@@ -137,13 +139,17 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     var confirmed by remember(path, revision) { mutableStateOf(false) }
     var date by remember(path) { mutableStateOf(Date(System.currentTimeMillis() + 3_600_000)) }
     val editSession = state.editSession
-    val dirty = draft.toString() != original
-    HoldLaunchPush(session, editable && (dirty || pending != null || note.isNotEmpty()))
-    val conflict = baseRevision != revision && dirty
-    LaunchedEffect(revision, editable) {
-        if (!dirty || !editable) {
-            draft = message
-            original = message.toString()
+    val words = draft.outboxFields()
+    val dirty = words != original
+    val server = message.outboxFields()
+    val submittedWords = remember(pending) { pending?.let { JSONObject(it.content).outboxFields() } }
+    val update = outboxRefresh(baseRevision, revision, original, words, server, submittedWords)
+    val conflict = update == OutboxRefresh.Conflict
+    LaunchedEffect(revision, editable, update) {
+        if (update == OutboxRefresh.Adopt || update == OutboxRefresh.Rebase) {
+            if (pending != null && server == submittedWords) actions.clearError()
+            if (update == OutboxRefresh.Adopt) draft = message
+            original = server
             baseRevision = revision
             pending = null
         }
@@ -186,13 +192,13 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     if (conflict) {
         NessieErrorState(label("b.problem.conflict"))
         PageButton(label("b.history.reapply")) {
-            original = message.toString()
+            original = server
             baseRevision = revision
             pending = null
         }
         PageButton(label("b.history.discard")) {
             draft = message
-            original = message.toString()
+            original = server
             baseRevision = revision
             pending = null
         }
@@ -233,7 +239,10 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     fun submit(kind: String) {
         val submitted = JSONObject(draft.toString())
         val initialRevision = baseRevision
-        actions.submit(kind, label("b.problem.conflict")) {
+        actions.submitRecovering(kind, { error ->
+            if (pending != null && (error !is PageFailure || error.code != "HTTP_409")) label("b.problem.checkSave")
+            else label("b.problem.conflict")
+        }) {
             if (kind in listOf("send", "schedule") && email) {
                 review.validate(submitted.text("body"))
             }
@@ -253,7 +262,7 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
                         current.optInt("revision") > initialRevision)
                     baseRevision = current.getInt("revision")
                     draft = current.obj("message")
-                    original = draft.toString()
+                    original = draft.outboxFields()
                     pending = null
                 }
                 if (kind != "save") {

@@ -71,6 +71,7 @@ internal fun MailPage(session: PageSession) {
         else -> parts.drop(3)
     }
     val account = AndroidMailAccount(tail.getOrElse(0) { "" }, tail.getOrElse(1) { "" })
+    HoldLaunchPush(session, tail.getOrNull(2) == "compose")
     val query = session.clientsQueryValues()
     val folder = query["folder"]
     val actions = rememberActions()
