@@ -222,7 +222,7 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
             id="finance-terms-top-summary"
             padding="md"
             radius="lg"
-            role="note"
+            role="status"
             tone="warning"
           >
             <p className="text-sm leading-relaxed text-[color:var(--tx)]">
