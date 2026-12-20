@@ -1,5 +1,5 @@
 import { AuthSessionApiError, type SessionPayload } from '@nessie/client-core'
-import { createApiClient, getBaseUrl } from './api-client'
+import { createApiClient, createSessionAuthClient, getBaseUrl, type SessionClientAuth } from './api-client'
 import { parseTeamArrivalCallbackUrl } from './external-auth-callback'
 import { readPortableSignIn, type PortableSignIn } from './portable-sign-in'
 import { readPendingExternalAuth } from './pkce'
@@ -123,11 +123,16 @@ export const readIncomingTenantSession = (href: string | undefined): IncomingTen
   href && !isNativeShell() ? readBrowserEntryFragment(href) ?? readTeamSignIn(href) : null
 
 /** Called after the session switch; no bearer or refresh token travels in the address. */
-export const prepareTenantDocumentNavigation = async (href: string, token: string | null): Promise<string> => {
+export const prepareTenantDocumentNavigation = async (
+  href: string,
+  token: string | null,
+  auth?: SessionClientAuth,
+): Promise<string> => {
   const target = new URL(href)
   if (isNativeShell() || target.origin === window.location.origin) return href
   const slot = loadStoredAccountSlot()
-  const result = await createApiClient(token).post<{ proof: string }>('/api/auth/tenant-handoff', {
+  const client = auth ? createSessionAuthClient(token, auth) : createApiClient(token)
+  const result = await client.post<{ proof: string }>('/api/auth/tenant-handoff', {
     targetOrigin: target.origin,
   }, slot ? { 'x-nessie-account-slot': slot } : {})
   return tenantHandoffUrl(href, result.proof)
