@@ -53,7 +53,7 @@ export function androidWork(form) {
   let active = false
   let attempts = 0
   let reads = 0
-  return (route, request, ids) => {
+  return (route, request, ids, loseMeetingReceipt) => {
     const { pathname, searchParams } = new URL(request.url())
     const post = request.method() === 'POST'
     const reply = (data, status = 200) => {
@@ -99,6 +99,7 @@ export function androidWork(form) {
         return reply(null, 400)
       }
       meetings.push({ ...input, id: randomUUID(), online: true, allDay: false })
+      if (loseMeetingReceipt?.()) return reply(null, 502)
       return reply({ id: meetings.at(-1).id, invited: input.guests.length })
     }
     if (pathname === '/api/v1/comms/calendar/team-week') {

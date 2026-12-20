@@ -24,6 +24,10 @@ export function createNativeClientsFixture() {
   let sessionOrganization
   const grants = new Set()
   const removedThreads = new Set()
+  let rsvp = 'needs_action'
+  let loseRsvp = false
+  let roomRole = 'member'
+  let loseMeetingReceipt = false
   const recordGrant = (grant, origin) => {
     const { ids } = journeys.base
     if (grant.fixtureToken === true && grant.apiOrigin === origin
@@ -45,6 +49,10 @@ export function createNativeClientsFixture() {
       firstEmail = createFirstEmail(marker, journeys.base.ids)
       grants.clear()
       removedThreads.clear()
+      rsvp = 'needs_action'
+      loseRsvp = false
+      roomRole = 'member'
+      loseMeetingReceipt = false
       denied = false
       replies = 0
       dashboardQueueReads = 0
@@ -57,6 +65,12 @@ export function createNativeClientsFixture() {
       journeys.advance()
     } else if (method === 'POST' && action === 'lose-outbox-receipt') {
       journeys.loseReceipt()
+    } else if (method === 'POST' && action === 'fail-rsvp') {
+      loseRsvp = true
+    } else if (method === 'POST' && ['room-member', 'room-team', 'room-org'].includes(action)) {
+      roomRole = action.slice(5)
+    } else if (method === 'POST' && action === 'lose-meeting-receipt') {
+      loseMeetingReceipt = true
     } else if (method !== 'GET' && !(method === 'POST' && firstEmail.control(action))) return { status: 400, data: {} }
     return { status: 200, data: { marker, replies, denied, dashboardQueueReads, grants: [...grants],
       firstEmail: firstEmail.state(), ...journeys.state() } }
@@ -72,8 +86,12 @@ export function createNativeClientsFixture() {
     if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
     }
-    if (channels?.(route, request, ids)) return
-    if (work?.(route, request, ids)) return
+    if (channels?.(route, request, ids, roomRole)) return
+    if (work?.(route, request, ids, () => {
+      const drop = loseMeetingReceipt
+      loseMeetingReceipt = false
+      return drop
+    })) return
     // Count the native team's projection separately from the embedded admin's fetches.
     if (method === 'GET' && pathname === '/api/v1/comms/overview/queue' && searchParams.get('teamId') === ids.team
       && !request.headers()['sec-fetch-mode'] && !request.headers().referer) {
@@ -93,10 +111,24 @@ export function createNativeClientsFixture() {
     const inbox = '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads'
     if (work && method === 'GET' && pathname === inbox) return shared(data => {
       const items = data.items.filter(row => !removedThreads.has(row.id))
+        .map(row => ({ ...row, hasAttachments: row.id === 'thread-1' }))
       return { ...data, items, estimate: items.length, nextCursor: null }
     })
     if (work && method === 'POST' && pathname.startsWith(inbox + '/')) {
       const body = request.postDataJSON()
+      if (pathname === inbox + '/thread-1/calendar-rsvp') {
+        const status = { accept: 'accepted', tentative: 'tentative', decline: 'declined' }[body.response]
+        if (body.messageId !== 'message-1' || body.inviteUid !== 'print-review' || !status) {
+          return error(400, 'INVALID_RSVP', 'Check the invitation')
+        }
+        if (loseRsvp) {
+          loseRsvp = false
+          return error(503, 'CALENDAR_UNAVAILABLE', 'Calendar unavailable')
+        }
+        rsvp = status
+        return json({ status, conflicts: status === 'declined' ? [] : [{ title: 'Paper samples',
+          start: '2026-11-05T11:00:00.000Z', end: '2026-11-05T11:15:00.000Z' }] })
+      }
       if (pathname === inbox + '/organise') {
         if (['archive', 'move', 'trash'].includes(body.action)) {
           for (const id of body.threadIds) removedThreads.add(id)
@@ -113,6 +145,13 @@ export function createNativeClientsFixture() {
     if (channels && method === 'GET' && pathname.startsWith('/api/v1/comms/mail/accounts/')
         && /\/threads\/thread-[12]$/.test(pathname)) return shared(data => ({
       ...data, messages: data.messages.map(row => ({ ...row,
+        ...(work && pathname === inbox + '/thread-1' ? { calendarInvite: {
+          uid: 'print-review', summary: 'Print review', startsAt: '2026-11-05T10:30:00.000Z',
+          endsAt: '2026-11-05T11:30:00.000Z', location: 'Studio 3', organizer: 'casey@example.invalid', status: rsvp,
+        } } : {}),
+        ...(work && pathname === inbox + '/thread-2' ? { deliveryReport: {
+          action: 'failed', status: '5.1.1', finalRecipient: 'proofs@example.invalid', diagnostic: 'Unknown mailbox',
+        } } : {}),
         ...(work && pathname.endsWith('thread-1') ? { cc: ['studio@example.invalid'],
           replyTo: 'proofs@example.invalid', attachments: proofAttachments(pathname, row.id) } : {}),
         body: row.body + (row.bodyFormat === 'html'
