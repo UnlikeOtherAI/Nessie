@@ -12,6 +12,49 @@ import { finishDirectoryRecovery, scheduleDirectoryRecovery } from '../navigatio
 
 type KnowledgeEvent = Extract<DirectoryUpdatedEvent, { kind: 'knowledge-page' | 'knowledge-space' }>
 const pending = new WeakMap<QueryClient, Map<string, { event: object; dirty: boolean; promise: Promise<void> }>>()
+const recentlyArchived = new WeakMap<QueryClient, Map<string, number>>()
+const ARCHIVED_ECHO_WINDOW_MS = 10_000
+
+const archivedKey = (generation: string, id: string) => `${generation}:${id}`
+
+const markRecentlyArchived = (cache: QueryClient, generation: string, ids: readonly string[]) => {
+  let map = recentlyArchived.get(cache)
+  if (!map) { map = new Map(); recentlyArchived.set(cache, map) }
+  const expiresAt = Date.now() + ARCHIVED_ECHO_WINDOW_MS
+  for (const id of ids) map.set(archivedKey(generation, id), expiresAt)
+}
+
+const isRecentlyArchived = (cache: QueryClient, generation: string, id: string): boolean => {
+  const map = recentlyArchived.get(cache)
+  if (!map) return false
+  const key = archivedKey(generation, id)
+  const expiresAt = map.get(key)
+  if (expiresAt === undefined) return false
+  if (expiresAt <= Date.now()) { map.delete(key); return false }
+  return true
+}
+
+/**
+ * Retire an archived page (and any loaded folder descendants) directly from the
+ * client cache without issuing a guaranteed-404 `GET /directory/pages/:id`, and
+ * absorb the immediate realtime echo from our own archive commit.
+ */
+export const retireArchivedKnowledgePage = async (
+  cache: QueryClient, page: { id: string; spaceId: string },
+): Promise<void> => {
+  const content = readTeamContentContext()
+  const descendants = loadedKnowledgePages(cache, page.spaceId, page.id)
+  const targets = [page.id, ...descendants]
+  markRecentlyArchived(cache, content.generation, targets)
+  await Promise.all(targets.flatMap((id) => [
+    cache.cancelQueries({ queryKey: knowledgeKeys.page(id), exact: true }),
+    cache.cancelQueries({ queryKey: knowledgeKeys.itemAccess(id), exact: true }),
+    cache.cancelQueries({ queryKey: knowledgeKeys.pageInfo(id), exact: true }),
+    cache.cancelQueries({ queryKey: knowledgeKeys.packageRoutes(id), exact: true }),
+  ]))
+  if (!isCurrentTeamContent(content)) return
+  for (const id of targets) cacheKnowledgePage(cache, id, null)
+}
 
 /** Every subscriber shares a single read; later writes during that read schedule one more. */
 export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, event: KnowledgeEvent): Promise<void> => {
@@ -45,6 +88,10 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
         ])
         if (!isCurrentTeamContent(content)) return
         if (event.kind === 'knowledge-page') {
+          if (isRecentlyArchived(cache, content.generation, event.id)) {
+            cacheKnowledgePage(cache, event.id, null)
+            continue
+          }
           const routes = { queryKey: knowledgeKeys.packageRoutes(event.id), exact: true }
           // An in-flight index may predate this write or access change.
           await cache.cancelQueries(routes)

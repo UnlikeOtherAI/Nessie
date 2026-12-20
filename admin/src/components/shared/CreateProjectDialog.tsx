@@ -1,7 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreateProject } from '../../facades/projects/hooks'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import type { ProjectRecord } from '../../lib/api-client'
 import { Dialog } from './Dialog'
 import { FormField } from './FormField'
 import { Input, Select } from './FormControls'
@@ -15,6 +17,7 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
   const { t } = useTranslation('projects')
   const { t: tCommon } = useTranslation('common')
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const openRoute = useOpenRoute()
   const createProject = useCreateProject()
   // A project is created in the team the person is working in — the session's
   // active team — never one picked from a list. Placing it elsewhere is a team
@@ -49,8 +52,9 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
     if (!teamId) return
 
     setFormError(null)
+    let created: ProjectRecord
     try {
-      await createProject.mutateAsync({ name: trimmedName, teamId, visibility })
+      created = await createProject.mutateAsync({ name: trimmedName, teamId, visibility })
     } catch {
       // The server is the authority on placement; its refusal belongs on the
       // form rather than in a rejected promise nobody sees.
@@ -58,6 +62,7 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
       return
     }
     handleClose()
+    void openRoute(`/projects/${created.id}`)
   }
 
   return (

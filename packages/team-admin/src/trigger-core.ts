@@ -111,6 +111,7 @@ const watchStateOf = (trigger: { config: unknown }): Pick<AgentTriggerRecord, 'w
 
 export const mapTriggerRecord = (
   trigger: {
+    agent?: { name: string } | null
     agentId: string | null
     config: unknown
     createdAt: Date
@@ -140,6 +141,7 @@ export const mapTriggerRecord = (
 ): AgentTriggerRecord => ({
   id: trigger.id,
   agentId: trigger.agentId ? parseAgentId(trigger.agentId) : undefined,
+  ...(trigger.agent?.name ? { agentName: trigger.agent.name } : {}),
   workflowInstallationId: trigger.workflowInstallationId ?? undefined,
   type: trigger.type,
   status: trigger.status,

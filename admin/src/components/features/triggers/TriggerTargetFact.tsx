@@ -19,7 +19,7 @@ import { formatTriggerTarget, type TriggerRegistryMaps } from './trigger-present
  */
 export const TriggerTargetFact = ({ registry, trigger }: {
   registry: TriggerRegistryMaps
-  trigger: Pick<AgentTriggerRecord, 'agentId' | 'targetChannelId' | 'targetThreadId' | 'workflowInstallationId'>
+  trigger: Pick<AgentTriggerRecord, 'agentId' | 'agentName' | 'targetChannelId' | 'targetThreadId' | 'workflowInstallationId'>
 }) => {
   const { t } = useTranslation('triggers')
   const target = formatTriggerTarget(trigger, registry)

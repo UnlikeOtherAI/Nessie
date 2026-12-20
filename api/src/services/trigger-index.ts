@@ -66,7 +66,10 @@ export const triggerIndexWhere = (
   ],
 })
 
-const receiptSelect = { deliveries: { where: manualStartDeliveryWhere, take: 1, select: { id: true } } }
+const receiptSelect = {
+  agent: { select: { name: true } },
+  deliveries: { where: manualStartDeliveryWhere, take: 1, select: { id: true } },
+}
 
 const mapIndexTrigger = (row: Parameters<typeof mapTriggerRecord>[0] & { deliveries: { id: string }[] }) => ({
   ...mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE),

@@ -25,6 +25,7 @@ import {
 import type { PageCreationRecovery } from './page-creation-recovery-state'
 import { creationRecoveryStore, recoverPageCreation } from './recover-page-creation'
 import { retryFailedKnowledgeRead, useSavedKnowledgeRead } from './useSavedKnowledgeRead'
+import { retireArchivedKnowledgePage } from './directory-realtime'
 import { refreshWrittenKnowledgePage, refreshWrittenKnowledgeSpace } from './written-directory'
 
 export { fetchKnowledgeSpace, fetchKnowledgeSpacePages }
@@ -312,7 +313,12 @@ export const usePublishKnowledgePage = () =>
   )
 
 export const useArchiveKnowledgePage = () =>
-  usePageMutation<{ pageId: string }>((api, input) => api.delete(`/api/v1/knowledge/pages/${input.pageId}`))
+  useApiMutation<KnowledgePageRecord, { pageId: string }>({
+    mutationFn: (api, input) => api.delete(`/api/v1/knowledge/pages/${input.pageId}`),
+    onSuccess: (page, _input, { queryClient }) => {
+      void retireArchivedKnowledgePage(queryClient, page)
+    },
+  })
 
 export const useRestoreKnowledgeVersion = () =>
   usePageMutation<{ pageId: string; versionId: string; changeComment?: string; revision?: number }>(

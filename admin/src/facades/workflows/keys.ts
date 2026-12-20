@@ -21,6 +21,8 @@ export const workflowKeys = {
   template: (workflowTemplateId?: string) =>
     ['workflow-templates', workflowTemplateId] as const,
   templates: ['workflow-templates'] as const,
+  // Kept outside ['workflow-templates'] so autosaving a template does not
+  // invalidate and refetch step samples; only recording a test run invalidates them.
   templateStepSamples: (workflowTemplateId?: string) =>
-    ['workflow-templates', workflowTemplateId, 'step-samples'] as const,
+    ['workflow-step-samples', workflowTemplateId] as const,
 }

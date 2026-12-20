@@ -12,7 +12,6 @@ import {
 } from '../../facades/workflows/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { workflowKeys } from '../../facades/workflows/keys'
-import { formErrorMessage } from '../../facades/forms/form-errors'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import {
   CANVAS_NODE_INSERT_OFFSET,
@@ -24,12 +23,11 @@ import {
   loadWorkflowDraft,
   storeWorkflowDraft,
 } from '../../lib/workflow-designer/draft-storage'
+import { WorkflowCanvasStructureError, type WorkflowPreservedStep } from '../../lib/workflow-designer/graph-serialization'
 import {
-  buildWorkflowGraph,
-  buildWorkflowTriggers,
-  WorkflowCanvasStructureError,
-} from '../../lib/workflow-designer/graph-serialization'
-import type { WorkflowPreservedStep } from '../../lib/workflow-designer/graph-serialization'
+  buildValidatedWorkflowPayload,
+  extractWorkflowSaveError,
+} from '../../lib/workflow-designer/validate-nodes'
 import { parseWorkflowTemplate } from '../../lib/workflow-designer/template-parsing'
 import type {
   WorkflowCanvasNode,
@@ -44,6 +42,8 @@ type UseWorkflowGraphIoInput = {
   setConnections: Dispatch<SetStateAction<WorkflowConnection[]>>
   nodes: WorkflowCanvasNode[]
   setNodes: Dispatch<SetStateAction<WorkflowCanvasNode[]>>
+  selectedNodeConfigError?: string | null
+  selectedNodeId?: string | null
   setSelectedNodeId: Dispatch<SetStateAction<string | null>>
   workflowName: string
   setWorkflowName: Dispatch<SetStateAction<string>>
@@ -56,6 +56,8 @@ export const useWorkflowGraphIo = ({
   setConnections,
   nodes,
   setNodes,
+  selectedNodeConfigError,
+  selectedNodeId,
   setSelectedNodeId,
   workflowName,
   setWorkflowName,
@@ -253,33 +255,36 @@ export const useWorkflowGraphIo = ({
 
   const persistWorkflow = useCallback(
     async (mode: 'auto' | 'manual' | 'overwrite') => {
-      if (!hasWorkflowToSave || isSavingWorkflow) {
+      if (isSavingWorkflow) {
+        return null
+      }
+      if (!hasWorkflowToSave) {
+        if (mode !== 'auto') {
+          setSaveError(i18n.t('testRunNeedsStep', { ns: 'workflows' }))
+        }
         return null
       }
 
       setSaveError(null)
 
-      // W11: refuse to save a canvas the runner cannot execute (forks,
-      // merges, cycles, disconnected nodes) — locally, before any request.
+      // Validate step config + W11 canvas structure locally before any request.
       let payload
       try {
-        payload = {
-          graph: buildWorkflowGraph(
-            nodes,
-            connections,
-            preservedStepsRef.current,
-            loadedStepOrderRef.current,
-          ),
-          name: workflowName.trim() === DEFAULT_WORKFLOW_NAME
-            ? i18n.t('untitledWorkflow', { ns: 'workflows' })
-            : workflowName.trim(),
-          triggers: buildWorkflowTriggers(nodes, connections),
-        }
+        payload = buildValidatedWorkflowPayload({
+          connections,
+          loadedStepOrder: loadedStepOrderRef.current,
+          nodes,
+          preservedSteps: preservedStepsRef.current,
+          selectedNodeConfigError,
+          selectedNodeId,
+          workflowName,
+        })
       } catch (error) {
-        if (error instanceof WorkflowCanvasStructureError) {
-          lastFailedSignatureRef.current = workflowSignature
-          setSaveError(error.message)
-          throw error
+        lastFailedSignatureRef.current = workflowSignature
+        const message = extractWorkflowSaveError(error, i18n.t('saveError', { ns: 'workflows' }))
+        setSaveError(message)
+        if (mode !== 'auto' && error instanceof WorkflowCanvasStructureError && error.nodeId) {
+          setSelectedNodeId(error.nodeId)
         }
         throw error
       }
@@ -309,12 +314,7 @@ export const useWorkflowGraphIo = ({
         // Surface server-side validation (400 WORKFLOW_TEMPLATE_INVALID etc.)
         // in the designer's alert banner instead of dying as an unhandled rejection.
         lastFailedSignatureRef.current = workflowSignature
-        const validationDetail = code === 'WORKFLOW_TEMPLATE_INVALID'
-          && error instanceof Error
-          && error.message.trim().length > 0
-          ? error.message.trim()
-          : null
-        setSaveError(validationDetail ?? formErrorMessage(error, i18n.t('saveError', { ns: 'workflows' })))
+        setSaveError(extractWorkflowSaveError(error, i18n.t('saveError', { ns: 'workflows' })))
         throw error
       }
 
@@ -352,6 +352,9 @@ export const useWorkflowGraphIo = ({
       navigate,
       nodes,
       queryClient,
+      selectedNodeConfigError,
+      selectedNodeId,
+      setSelectedNodeId,
       updateWorkflowTemplate,
       workflowName,
       workflowSignature,
@@ -476,6 +479,7 @@ export const useWorkflowGraphIo = ({
     versionConflict,
     saveError,
     saveMessage,
+    workflowSignature,
     workflowTemplateId,
     isWorkflowTemplateLoading,
     hasWorkflowToSave,

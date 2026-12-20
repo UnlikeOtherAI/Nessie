@@ -36,6 +36,7 @@ export const AgentTriggerRecordSchema = z.object({
   scopeProjectId: z.string().uuid().optional(),
   id: z.string().uuid(),
   agentId: AgentIdSchema.optional(),
+  agentName: z.string().optional(),
   workflowInstallationId: z.string().uuid().optional(),
   type: AgentTriggerTypeSchema,
   status: AgentTriggerStatusSchema,
