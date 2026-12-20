@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { isMailServiceUnavailable } from '@nessie/comms-connect'
 
 import { GmailApiError } from '../src/errors.js'
-import { requestJson, type FetchLike } from '../src/http.js'
+import {
+  CALENDAR_API_BASE,
+  GMAIL_API_BASE,
+  requestJson,
+  type FetchLike,
+} from '../src/http.js'
 
 const respond = (status: number, body: unknown): FetchLike =>
   async () => ({
@@ -20,9 +26,13 @@ const googleError = (reason: string, status = 403): unknown => ({
   },
 })
 
-const call = async (status: number, body: unknown): Promise<GmailApiError> => {
+const call = async (
+  status: number,
+  body: unknown,
+  url = 'https://example/x',
+): Promise<GmailApiError> => {
   try {
-    await requestJson(respond(status, body), 'test.op', 'https://example/x')
+    await requestJson(respond(status, body), 'test.op', url)
   } catch (error) {
     assert.ok(error instanceof GmailApiError)
     return error
@@ -143,4 +153,88 @@ test('bounded provider reads stop the response stream before it can grow unbound
   )
   assert.equal(reads, 1)
   assert.equal(cancelled, true)
+})
+
+test('400 failedPrecondition on Gmail flags mailServiceUnavailable from machine codes', async () => {
+  const classic = await call(
+    400,
+    {
+      error: {
+        code: 400,
+        message: 'Mail service not enabled',
+        status: 'FAILED_PRECONDITION',
+        errors: [
+          {
+            domain: 'global',
+            message: 'Mail service not enabled',
+            reason: 'failedPrecondition',
+          },
+        ],
+      },
+    },
+    `${GMAIL_API_BASE}/profile`,
+  )
+  assert.equal(classic.status, 400)
+  assert.equal(classic.retryable, false)
+  assert.equal(classic.code, 'failedPrecondition')
+  assert.equal(classic.mailServiceUnavailable, true)
+  assert.equal(isMailServiceUnavailable(classic), true)
+
+  const grpcShape = await call(
+    400,
+    {
+      error: {
+        code: 400,
+        message: 'Unrelated text',
+        status: 'FAILED_PRECONDITION',
+      },
+    },
+    `${GMAIL_API_BASE}/profile`,
+  )
+  assert.equal(grpcShape.retryable, false)
+  assert.equal(grpcShape.code, 'FAILED_PRECONDITION')
+  assert.equal(grpcShape.mailServiceUnavailable, true)
+  assert.equal(isMailServiceUnavailable(grpcShape), true)
+})
+
+test('mailServiceUnavailable ignores prose, non-Gmail endpoints, and other status codes', async () => {
+  // Prose alone never sets mailServiceUnavailable.
+  const proseOnly = await call(
+    400,
+    {
+      error: {
+        code: 400,
+        message: 'Mail service not enabled',
+        errors: [{ domain: 'global', message: 'Mail service not enabled', reason: 'invalidArgument' }],
+      },
+    },
+    `${GMAIL_API_BASE}/profile`,
+  )
+  assert.equal(proseOnly.code, 'invalidArgument')
+  assert.equal(proseOnly.mailServiceUnavailable, false)
+  assert.equal(isMailServiceUnavailable(proseOnly), false)
+
+  // Non-Gmail Google APIs (e.g. Calendar) do not trigger Gmail disablement.
+  const calendarPrecondition = await call(
+    400,
+    {
+      error: {
+        code: 400,
+        status: 'FAILED_PRECONDITION',
+        errors: [{ reason: 'failedPrecondition' }],
+      },
+    },
+    `${CALENDAR_API_BASE}/calendars/primary/events`,
+  )
+  assert.equal(calendarPrecondition.mailServiceUnavailable, false)
+
+  // Auth, scope, rate-limit, and server errors stay distinct.
+  for (const status of [401, 403, 429, 500, 503]) {
+    const err = await call(
+      status,
+      { error: { code: status, status: 'FAILED_PRECONDITION', errors: [{ reason: 'failedPrecondition' }] } },
+      `${GMAIL_API_BASE}/profile`,
+    )
+    assert.equal(err.mailServiceUnavailable, false, `status ${status} must not flag mailServiceUnavailable`)
+  }
 })

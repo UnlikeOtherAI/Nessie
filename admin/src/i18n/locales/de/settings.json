@@ -1345,6 +1345,7 @@
     "teamSection": {
       "invitedBy": "eingeladen von {{name}}",
       "expires": "läuft ab am {{date}}",
+      "expired": "abgelaufen am {{date}}",
       "needsApproval": "Genehmigung erforderlich",
       "approveFailed": "Einladung konnte nicht genehmigt werden. Versuchen Sie es erneut.",
       "approve": "Genehmigen",

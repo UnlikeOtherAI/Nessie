@@ -85,6 +85,12 @@ const SCOPE_REASONS = new Set([
   'insufficientScope',
 ])
 
+/** Google's machine reasons for "Gmail is not enabled on this account" (HTTP 400). */
+const MAIL_SERVICE_UNAVAILABLE_REASONS = new Set([
+  'failedPrecondition',
+  'FAILED_PRECONDITION',
+])
+
 const isRetryableStatus = (status: number, reason: string | undefined): boolean => {
   if (status === 429 || status >= 500) {
     return true
@@ -98,6 +104,15 @@ export const isScopeReason = (
   status: number,
   reason: string | undefined,
 ): boolean => status === 403 && reason !== undefined && SCOPE_REASONS.has(reason)
+
+export const isMailServiceUnavailableReason = (
+  status: number,
+  reason: string | undefined,
+): boolean =>
+  status === 400 && reason !== undefined && MAIL_SERVICE_UNAVAILABLE_REASONS.has(reason)
+
+const isGmailApiUrl = (input: string): boolean =>
+  input === GMAIL_API_BASE || input.startsWith(`${GMAIL_API_BASE}/`)
 
 /**
  * Google's structured machine reason, distinct from the human `message`:
@@ -245,7 +260,7 @@ export const requestJson = async (
   if (init.notFoundOk && response.status === 404) {
     return { status: 404, body: undefined }
   }
-  throw await classifiedError(response, operation, init.maxResponseBytes)
+  throw await classifiedError(response, operation, init.maxResponseBytes, input)
 }
 
 /** A non-2xx response as a classified {@link GmailApiError}, read from Google's machine reason. */
@@ -253,6 +268,7 @@ const classifiedError = async (
   response: FetchResponse,
   operation: string,
   maxResponseBytes: number | undefined,
+  input: string,
 ): Promise<GmailApiError> => {
   let reason: string | undefined
   let code: string | undefined
@@ -274,6 +290,8 @@ const classifiedError = async (
     reason,
     code,
     scopeMissing: isScopeReason(response.status, code),
+    mailServiceUnavailable:
+      isGmailApiUrl(input) && isMailServiceUnavailableReason(response.status, code),
   })
 }
 
@@ -294,7 +312,7 @@ export const requestBytes = async (
   init: { headers: Record<string, string>; maxBytes: number; overflow: 'refuse' | 'truncate' },
 ): Promise<{ bytes: Buffer; truncated: boolean }> => {
   const response = await fetchImpl(input, { headers: init.headers })
-  if (!response.ok) throw await classifiedError(response, operation, ERROR_BODY_MAX_BYTES)
+  if (!response.ok) throw await classifiedError(response, operation, ERROR_BODY_MAX_BYTES, input)
   const contentLength = Number(response.headers?.get('content-length'))
   if (init.overflow === 'refuse' && Number.isFinite(contentLength) && contentLength > init.maxBytes) {
     throw responseLimitError(operation, init.maxBytes)

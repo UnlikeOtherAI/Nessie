@@ -1,4 +1,10 @@
-import { commsMailSyncEnabled, loadCommsSyncCredential, markCommsConnectionNeedsReauthorization, PRIVATE_OUTBOX_PREFIX } from '@nessie/team-admin'
+import {
+  commsMailSyncEnabled,
+  disableCommsConnectionCapability,
+  loadCommsSyncCredential,
+  markCommsConnectionNeedsReauthorization,
+  PRIVATE_OUTBOX_PREFIX,
+} from '@nessie/team-admin'
 import { authorizeCurrentCommsSync } from './comms-sync-authority.js'
 import { claimCommsSync, releaseCommsSync, renewCommsSyncClaim } from './comms-sync-claim.js'
 import type { PgRealtimeTransport } from '@nessie/runtime'
@@ -9,6 +15,7 @@ import { getOrCreateSyncJob, resetJobForResync, type SyncPhase } from './comms-s
 import { persistCommsSyncPage } from './comms-sync-page.js'
 import {
   ConnectorNotRegisteredError,
+  isMailServiceUnavailable,
   needsReauthorization,
   listIncrementalPollingConnectors,
   resolveConnector,
@@ -230,6 +237,25 @@ const runSyncPhase = async (
       console.warn(
         `[comms-sync] connection ${connection.id} needs reauthorization — `
           + `job ${job.id} failed`,
+      )
+      return
+    }
+    // A Google Workspace / Cloud Identity account without Gmail enabled returns
+    // HTTP 400 failedPrecondition forever: disable gmail.read so future sweeps
+    // skip mail sync while leaving Calendar/Drive active, park the job, and
+    // stop retrying.
+    if (connection.provider === 'google' && isMailServiceUnavailable(error)) {
+      await disableCommsConnectionCapability(prisma, connection.id, 'gmail.read')
+      await prisma.commsSyncJob.update({
+        where: { id: job.id },
+        data: {
+          status: 'failed',
+          lastError: 'mail service is not enabled on this Google account; mail sync disabled',
+        },
+      })
+      console.warn(
+        `[comms-sync] mail service not enabled for Google connection ${connection.id} — `
+          + `disabled gmail.read and parked job ${job.id}`,
       )
       return
     }

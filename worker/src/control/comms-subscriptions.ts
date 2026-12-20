@@ -1,6 +1,15 @@
 import type { PrismaClient } from '@prisma/client'
-import { needsReauthorization, resolveConnector, type CommsProviderId } from '@nessie/comms-connect'
-import { commsMailSyncEnabled, loadCommsSyncCredential } from '@nessie/team-admin'
+import {
+  isMailServiceUnavailable,
+  needsReauthorization,
+  resolveConnector,
+  type CommsProviderId,
+} from '@nessie/comms-connect'
+import {
+  commsMailSyncEnabled,
+  disableCommsConnectionCapability,
+  loadCommsSyncCredential,
+} from '@nessie/team-admin'
 import { authorizeCurrentCommsSync } from './comms-sync-authority.js'
 import { enqueueQueueJob } from '@nessie/db'
 import { COMMS_SYNC_INCREMENTAL_TOPIC } from '@nessie/schemas'
@@ -63,6 +72,9 @@ export const renewCommsSubscriptions = async (
       if (needsReauthorization(error)) await deps.prisma.commsConnection.updateMany({
         where: { id: connection.id, status: 'active' }, data: { status: 'needs_reauthorization' },
       })
+      else if (connection.provider === 'google' && isMailServiceUnavailable(error)) {
+        await disableCommsConnectionCapability(deps.prisma, connection.id, 'gmail.read')
+      }
       console.warn(`[comms-sync] watch renewal unavailable for connection ${connection.id}`)
     } finally { await releaseCommsSync(deps.prisma, connection.id, claimId) }
   }
