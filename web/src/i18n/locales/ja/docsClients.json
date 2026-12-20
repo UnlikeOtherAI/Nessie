@@ -343,7 +343,8 @@
   "email": {
     "title": "メールを書く",
     "text": [
-      "<strong>挿入</strong>は、<strong>Clients</strong> › <strong>新しいメール</strong>、<strong>Outbox</strong>のメールの下書き、<strong>AIで下書き</strong>で開いたメール、または接続済みのメールボックスから<strong>受信トレイ</strong>で作成するときに使えます。"
+      "<strong>挿入</strong>は、<strong>Clients</strong> › <strong>新しいメール</strong>、<strong>Outbox</strong>のメールの下書き、<strong>AIで下書き</strong>で開いたメール、または接続済みのメールボックスから<strong>受信トレイ</strong>で作成するときに使えます。",
+      "Android では、リッチテキスト形式のメールで文字を選択し、書式設定ボタンをタップします。添付ファイルをタップすると、PDF、画像、Office 文書のテキストをプレビューできます。画面の広いタブレットでは、一覧の横にメールが開きます。"
     ],
     "steps": [
       "本文を書きます。ツールバーで太字、斜体、見出し、リスト、引用、リンクを追加できます。",

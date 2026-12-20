@@ -343,7 +343,8 @@
   "email": {
     "title": "Skriv en e-post",
     "text": [
-      "Bruk <strong>Sett inn</strong> i <strong>Clients</strong> › <strong>Ny e-post</strong>, et e-postutkast i <strong>Utboks</strong>, en e-post åpnet med <strong>Lag utkast med KI</strong>, eller når du skriver i <strong>Innboks</strong> fra en tilkoblet postboks."
+      "Bruk <strong>Sett inn</strong> i <strong>Clients</strong> › <strong>Ny e-post</strong>, et e-postutkast i <strong>Utboks</strong>, en e-post åpnet med <strong>Lag utkast med KI</strong>, eller når du skriver i <strong>Innboks</strong> fra en tilkoblet postboks.",
+      "På Android markerer du tekst i en formatert e-post og trykker på en formateringsknapp. Trykk på et vedlegg for å forhåndsvise en PDF, et bilde eller teksten i et Office-dokument. På nettbrett med bred skjerm åpnes meldingen ved siden av listen."
     ],
     "steps": [
       "Skriv meldingen. Verktøylinjen legger til fet og kursiv skrift, overskrifter, lister, sitater og lenker.",

@@ -343,7 +343,8 @@
   "email": {
     "title": "Skriv ett mejl",
     "text": [
-      "Använd <strong>Infoga</strong> i <strong>Clients</strong> › <strong>Nytt mejl</strong>, ett mejlutkast i <strong>Utkorg</strong>, ett mejl som öppnats med <strong>Skriv utkast med AI</strong> eller när du skriver i <strong>Inkorg</strong> från en ansluten brevlåda."
+      "Använd <strong>Infoga</strong> i <strong>Clients</strong> › <strong>Nytt mejl</strong>, ett mejlutkast i <strong>Utkorg</strong>, ett mejl som öppnats med <strong>Skriv utkast med AI</strong> eller när du skriver i <strong>Inkorg</strong> från en ansluten brevlåda.",
+      "Markera text i ett formaterat mejl på Android och tryck på en formateringsknapp. Tryck på en bilaga för att förhandsgranska en PDF, en bild eller texten i ett Office-dokument. På en surfplatta med bred skärm öppnas meddelandet bredvid listan."
     ],
     "steps": [
       "Skriv meddelandet. Verktygsfältet lägger till fetstil, kursiv, rubriker, listor, citat och länkar.",

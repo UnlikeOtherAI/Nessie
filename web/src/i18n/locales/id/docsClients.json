@@ -343,7 +343,8 @@
   "email": {
     "title": "Menulis email",
     "text": [
-      "Gunakan <strong>Sisipkan</strong> di <strong>Clients</strong> › <strong>Email baru</strong>, draf email di <strong>Outbox</strong>, email yang dibuka dengan <strong>Susun dengan AI</strong>, atau saat menulis di <strong>Kotak Masuk</strong> dari kotak surat yang terhubung."
+      "Gunakan <strong>Sisipkan</strong> di <strong>Clients</strong> › <strong>Email baru</strong>, draf email di <strong>Outbox</strong>, email yang dibuka dengan <strong>Susun dengan AI</strong>, atau saat menulis di <strong>Kotak Masuk</strong> dari kotak surat yang terhubung.",
+      "Di Android, pilih teks dalam email berformat kaya, lalu ketuk tombol pemformatan. Ketuk lampiran untuk melihat pratinjau PDF, gambar, atau teks dokumen Office. Di tablet berlayar lebar, pesan terbuka di samping daftar."
     ],
     "steps": [
       "Tulis pesannya. Bilah alat menambahkan tebal, miring, judul, daftar, kutipan, dan tautan.",

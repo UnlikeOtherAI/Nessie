@@ -343,7 +343,8 @@
   "email": {
     "title": "이메일 쓰기",
     "text": [
-      "<strong>삽입</strong>은 <strong>Clients</strong> › <strong>새 이메일</strong>, <strong>아웃박스</strong>의 이메일 초안, <strong>AI로 초안 작성</strong>으로 연 이메일, 또는 연결된 메일박스의 <strong>받은편지함</strong>에서 작성할 때 사용할 수 있습니다."
+      "<strong>삽입</strong>은 <strong>Clients</strong> › <strong>새 이메일</strong>, <strong>아웃박스</strong>의 이메일 초안, <strong>AI로 초안 작성</strong>으로 연 이메일, 또는 연결된 메일박스의 <strong>받은편지함</strong>에서 작성할 때 사용할 수 있습니다.",
+      "Android에서 서식 있는 이메일의 텍스트를 선택한 다음 서식 버튼을 탭하세요. 첨부 파일을 탭하면 PDF, 이미지 또는 Office 문서의 텍스트를 미리 볼 수 있습니다. 화면이 넓은 태블릿에서는 목록 옆에 메시지가 열립니다."
     ],
     "steps": [
       "본문을 씁니다. 도구 모음으로 굵게, 기울임꼴, 제목, 목록, 인용, 링크를 추가할 수 있습니다.",

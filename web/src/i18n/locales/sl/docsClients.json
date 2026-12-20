@@ -343,7 +343,8 @@
   "email": {
     "title": "Napišite e-pošto",
     "text": [
-      "Uporabite <strong>Vstavi</strong> v <strong>Clients</strong> › <strong>Novo e-sporočilo</strong>, pri osnutku e-sporočila v <strong>Odhodni nabiralnik</strong>, pri e-sporočilu, odprtem z <strong>Osnutek z UI</strong>, ali pri sestavljanju v <strong>Prejeto</strong> iz povezanega poštnega predala."
+      "Uporabite <strong>Vstavi</strong> v <strong>Clients</strong> › <strong>Novo e-sporočilo</strong>, pri osnutku e-sporočila v <strong>Odhodni nabiralnik</strong>, pri e-sporočilu, odprtem z <strong>Osnutek z UI</strong>, ali pri sestavljanju v <strong>Prejeto</strong> iz povezanega poštnega predala.",
+      "V Androidu izberite besedilo v oblikovanem e-poštnem sporočilu in tapnite gumb za oblikovanje. Tapnite prilogo za predogled datoteke PDF, slike ali besedila Officeovega dokumenta. Na tablici s širokim zaslonom se sporočilo odpre poleg seznama."
     ],
     "steps": [
       "Napišite sporočilo. Orodna vrstica doda krepko, ležeče, naslove, sezname, citate in povezave.",

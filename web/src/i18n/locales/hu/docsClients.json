@@ -343,7 +343,8 @@
   "email": {
     "title": "E-mail írása",
     "text": [
-      "A <strong>Beszúrás</strong> gomb elérhető a <strong>Clients</strong> › <strong>Új e-mail</strong> menüpontban, a <strong>Kimenő üzenetek</strong> piszkozataiban, a <strong>Piszkozat MI-vel</strong> gombbal megnyitott e-mailekben, illetve a <strong>Beérkezett</strong>ben, ha csatlakoztatott postafiókból ír."
+      "A <strong>Beszúrás</strong> gomb elérhető a <strong>Clients</strong> › <strong>Új e-mail</strong> menüpontban, a <strong>Kimenő üzenetek</strong> piszkozataiban, a <strong>Piszkozat MI-vel</strong> gombbal megnyitott e-mailekben, illetve a <strong>Beérkezett</strong>ben, ha csatlakoztatott postafiókból ír.",
+      "Androidon jelöljön ki szöveget egy formázott e-mailben, majd koppintson egy formázógombra. A mellékletre koppintva megtekintheti a PDF, a kép vagy az Office-dokumentum szövegének előnézetét. Széles képernyős táblagépen az üzenet a lista mellett nyílik meg."
     ],
     "steps": [
       "Írja meg az üzenetet. Az eszköztár félkövér és dőlt betűt, címsorokat, listákat, idézeteket és hivatkozásokat ad hozzá.",

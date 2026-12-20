@@ -343,7 +343,8 @@
   "email": {
     "title": "Skriv en e-mail",
     "text": [
-      "Brug <strong>Indsæt</strong> i <strong>Clients</strong> › <strong>Ny e-mail</strong>, et e-mailudkast i <strong>Udbakke</strong>, en e-mail åbnet med <strong>Udkast med AI</strong>, eller når du skriver i <strong>Indbakke</strong> fra en tilsluttet postkasse."
+      "Brug <strong>Indsæt</strong> i <strong>Clients</strong> › <strong>Ny e-mail</strong>, et e-mailudkast i <strong>Udbakke</strong>, en e-mail åbnet med <strong>Udkast med AI</strong>, eller når du skriver i <strong>Indbakke</strong> fra en tilsluttet postkasse.",
+      "På Android kan du markere tekst i en formateret mail og trykke på en formateringsknap. Tryk på en vedhæftet fil for at se en PDF, et billede eller teksten i et Office-dokument. På en tablet med bred skærm åbner beskeden ved siden af listen."
     ],
     "steps": [
       "Skriv beskeden. Værktøjslinjen tilføjer fed, kursiv, overskrifter, lister, citater og links.",

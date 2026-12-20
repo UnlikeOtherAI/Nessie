@@ -343,7 +343,8 @@
   "email": {
     "title": "Napisz e-mail",
     "text": [
-      "Użyj <strong>Wstaw</strong> w <strong>Clients</strong> › <strong>Nowy e-mail</strong>, przy szkicu e-maila w <strong>Skrzynce wychodzącej</strong>, przy e-mailu otwartym przez <strong>Napisz szkic z AI</strong> albo podczas pisania w <strong>Skrzynce odbiorczej</strong> z podłączonej skrzynki."
+      "Użyj <strong>Wstaw</strong> w <strong>Clients</strong> › <strong>Nowy e-mail</strong>, przy szkicu e-maila w <strong>Skrzynce wychodzącej</strong>, przy e-mailu otwartym przez <strong>Napisz szkic z AI</strong> albo podczas pisania w <strong>Skrzynce odbiorczej</strong> z podłączonej skrzynki.",
+      "Na Androidzie zaznacz tekst w sformatowanej wiadomości e-mail i stuknij przycisk formatowania. Stuknij załącznik, aby wyświetlić podgląd pliku PDF, obrazu lub tekstu dokumentu pakietu Office. Na tablecie z szerokim ekranem wiadomość otwiera się obok listy."
     ],
     "steps": [
       "Napisz wiadomość. Pasek narzędzi dodaje pogrubienie, kursywę, nagłówki, listy, cytaty i linki.",

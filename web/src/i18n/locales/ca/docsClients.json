@@ -343,7 +343,8 @@
   "email": {
     "title": "Escriure un correu",
     "text": [
-      "<strong>Insereix</strong> està disponible a <strong>Clients</strong> › <strong>Correu nou</strong>, en un esborrany de correu de la <strong>Safata de sortida</strong>, en un correu obert amb <strong>Redacta amb IA</strong>, o quan redactes a <strong>Safata d’entrada</strong> des d’una safata connectada."
+      "<strong>Insereix</strong> està disponible a <strong>Clients</strong> › <strong>Correu nou</strong>, en un esborrany de correu de la <strong>Safata de sortida</strong>, en un correu obert amb <strong>Redacta amb IA</strong>, o quan redactes a <strong>Safata d’entrada</strong> des d’una safata connectada.",
+      "A Android, selecciona text en un correu amb format i toca un botó de format. Toca un fitxer adjunt per previsualitzar un PDF, una imatge o el text d’un document de l’Office. En una tauleta de pantalla ampla, el missatge s’obre al costat de la llista."
     ],
     "steps": [
       "Escriu el missatge. La barra d’eines afegeix negreta, cursiva, títols, llistes, cites i enllaços.",

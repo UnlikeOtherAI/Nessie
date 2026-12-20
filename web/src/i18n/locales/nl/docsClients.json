@@ -343,7 +343,8 @@
   "email": {
     "title": "Een e-mail schrijven",
     "text": [
-      "Gebruik <strong>Invoegen</strong> in <strong>Clients</strong> › <strong>Nieuwe e-mail</strong>, een e-mailconcept in de <strong>Outbox</strong>, een e-mail die je opent met <strong>Met AI concipiëren</strong>, of wanneer je in <strong>Postvak IN</strong> opstelt vanuit een gekoppelde mailbox."
+      "Gebruik <strong>Invoegen</strong> in <strong>Clients</strong> › <strong>Nieuwe e-mail</strong>, een e-mailconcept in de <strong>Outbox</strong>, een e-mail die je opent met <strong>Met AI concipiëren</strong>, of wanneer je in <strong>Postvak IN</strong> opstelt vanuit een gekoppelde mailbox.",
+      "Selecteer op Android tekst in een opgemaakte e-mail en tik op een opmaakknop. Tik op een bijlage voor een voorbeeld van een pdf, een afbeelding of de tekst van een Office-document. Op een tablet met een breed scherm opent het bericht naast de lijst."
     ],
     "steps": [
       "Schrijf het bericht. De werkbalk voegt vet, cursief, koppen, lijsten, citaten en links toe.",

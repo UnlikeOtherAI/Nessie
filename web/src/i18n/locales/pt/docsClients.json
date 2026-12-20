@@ -343,7 +343,8 @@
   "email": {
     "title": "Escrever um email",
     "text": [
-      "<strong>Inserir</strong> está disponível em <strong>Clientes</strong> › <strong>Novo email</strong>, num rascunho de email na <strong>Caixa de saída</strong>, num email aberto com <strong>Redigir com IA</strong>, ou ao compor no <strong>Caixa de entrada</strong> a partir de uma caixa ligada."
+      "<strong>Inserir</strong> está disponível em <strong>Clientes</strong> › <strong>Novo email</strong>, num rascunho de email na <strong>Caixa de saída</strong>, num email aberto com <strong>Redigir com IA</strong>, ou ao compor no <strong>Caixa de entrada</strong> a partir de uma caixa ligada.",
+      "No Android, selecione o texto num e-mail formatado e toque num botão de formatação. Toque num anexo para pré-visualizar um PDF, uma imagem ou o texto de um documento do Office. Num tablet com ecrã largo, a mensagem abre-se ao lado da lista."
     ],
     "steps": [
       "Escreva a mensagem. A barra de ferramentas acrescenta negrito, itálico, títulos, listas, citações e ligações.",

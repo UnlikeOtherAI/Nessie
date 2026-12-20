@@ -343,7 +343,8 @@
   "email": {
     "title": "Napišite imejl",
     "text": [
-      "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi imejl</strong>, nacrt imejla u <strong>Odlaznoj pošti</strong>, imejl otvoren sa <strong>Napiši uz AI</strong>, ili pri sastavljanju u <strong>Premnoj pošti</strong> iz povezanog sandučeta."
+      "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi imejl</strong>, nacrt imejla u <strong>Odlaznoj pošti</strong>, imejl otvoren sa <strong>Napiši uz AI</strong>, ili pri sastavljanju u <strong>Premnoj pošti</strong> iz povezanog sandučeta.",
+      "На Android уређају означите текст у форматираној е-поруци и додирните дугме за форматирање. Додирните прилог да бисте прегледали PDF, слику или текст Office документа. На таблету са широким екраном порука се отвара поред листе."
     ],
     "steps": [
       "Napišite poruku. Traka sa alatkama dodaje podebljano, kurziv, naslove, liste, citate i linkove.",
