@@ -1836,6 +1836,7 @@
   },
   "bankSettings": {
     "tabs": {
+      "entities": "Entités",
       "banks": "Connexions bancaires",
       "reporting": "Rapports",
       "labels": "Catégories et étiquettes",
@@ -1966,5 +1967,55 @@
     "accountant": "Comptable (lecture seule)",
     "all": "Tous les services, y compris les personnes sans service",
     "help": "Adressez-vous à un administrateur d’équipe autorisé à attribuer les rôles de paie ou à un administrateur de la plateforme."
+  },
+  "entities": {
+    "title": "Entités commerciales",
+    "intro": "Gérez les sociétés, entrepreneurs individuels, partenariats et comptes personnels suivis par cette équipe.",
+    "addTitle": "Ajouter une entité",
+    "empty": "Aucune entité n’a encore été ajoutée.",
+    "defaultBadge": "Par défaut",
+    "vatLabel": "TVA {{number}}",
+    "kinds": {
+      "company": "Société",
+      "sole_trader": "Entrepreneur individuel",
+      "partnership": "Partenariat",
+      "personal": "Personnel",
+      "branch": "Succursale"
+    },
+    "fields": {
+      "name": "Nom de l’entité",
+      "country": "Pays",
+      "kind": "Type d’entité",
+      "currency": "Devise",
+      "legalForm": "Forme juridique (facultatif)",
+      "vatRegistered": "Assujetti à la TVA",
+      "vatNumber": "Numéro de TVA",
+      "companyRegistrationNumber": "Numéro d’immatriculation",
+      "taxId": "Numéro fiscal personnel (NIF)",
+      "isDefault": "Définir comme entité par défaut"
+    },
+    "actions": {
+      "add": "Ajouter une entité",
+      "save": "Enregistrer l’entité",
+      "manage": "Gérer les entités",
+      "setDefault": "Définir par défaut",
+      "archive": "Archiver"
+    },
+    "validation": {
+      "nameRequired": "Saisissez un nom d’entité.",
+      "currencyInvalid": "Saisissez un code devise ISO à 3 lettres."
+    },
+    "status": {
+      "created": "Entité ajoutée.",
+      "defaultUpdated": "Entité par défaut mise à jour.",
+      "archived": "Entité archivée."
+    },
+    "errors": {
+      "conflict": "Une entité portant ce nom ou cet identifiant existe déjà dans cette équipe.",
+      "notFound": "Cette entité est introuvable.",
+      "denied": "Vous n’avez pas l’autorisation de gérer les entités.",
+      "invalid": "Vérifiez les informations saisies et réessayez.",
+      "unavailable": "Impossible de charger les entités. Réessayez."
+    }
   }
 }

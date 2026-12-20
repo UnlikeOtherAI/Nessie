@@ -70,7 +70,9 @@ dbTest('supplier bill originals respect team boundaries and recheck permission a
   assert.deepEqual(evidence.payableBill, { id: billId, supplierId })
   const receipts = await readFinanceCash(db, actor, FinanceCashQuerySchema.parse({ area: 'receipts' }))
   assert.deepEqual(receipts.rows.find(row => row.id === receiptId)?.payableBill, { id: billId, supplierId })
-  const book = await db.financeCashBook.findUniqueOrThrow({ where: { organizationId_teamId: scope } })
+  const book = await db.financeCashBook.findUniqueOrThrow({
+    where: { organizationId_teamId_entityKey: { ...scope, entityKey: 'default' } },
+  })
   const permission = (action: 'view' | 'create', effect: 'allow' | 'deny') =>
     updatePolicyRule(db, viewerRules.get(action)!, organizationId, { effect })
   await permission('view', 'deny')
@@ -135,7 +137,9 @@ async function paidLedger(t: TestContext) {
   const item = (await ledger.detail()).adjustments.find(row => row.kind === 'payment')!
   const reverse = { action: 'reversal', billId: ledger.billId, adjustmentId: item.id, expectedRevision: 3,
     reference: 'Correction', date: '2026-01-03' } as const
-  const book = await ledger.db.financeCashBook.findUniqueOrThrow({ where: { organizationId_teamId: ledger.scope } })
+  const book = await ledger.db.financeCashBook.findUniqueOrThrow({
+    where: { organizationId_teamId_entityKey: { ...ledger.scope, entityKey: 'default' } },
+  })
   const closeJanuary = () => {
     const statement = Buffer.from('date,reference,description,amount\n')
     return ledger.db.financeCashStatement.create({ data: { bookId: book.id, accountId: ledger.accountId,

@@ -1836,6 +1836,7 @@
   },
   "bankSettings": {
     "tabs": {
+      "entities": "Entidades",
       "banks": "Conexiones bancarias",
       "reporting": "Informes",
       "labels": "Categorías y etiquetas",
@@ -1966,5 +1967,55 @@
     "accountant": "Contabilidad (solo lectura)",
     "all": "Todos los departamentos, incluidas las personas sin departamento",
     "help": "Pida ayuda a un administrador del equipo autorizado para asignar roles de nóminas o a un administrador de la plataforma."
+  },
+  "entities": {
+    "title": "Entidades comerciales",
+    "intro": "Gestione las empresas, autónomos, sociedades y cuentas personales de este equipo.",
+    "addTitle": "Añadir entidad comercial",
+    "empty": "Todavía no hay entidades añadidas.",
+    "defaultBadge": "Predeterminada",
+    "vatLabel": "IVA {{number}}",
+    "kinds": {
+      "company": "Empresa",
+      "sole_trader": "Autónomo",
+      "partnership": "Sociedad",
+      "personal": "Personal",
+      "branch": "Sucursal"
+    },
+    "fields": {
+      "name": "Nombre de la entidad",
+      "country": "País",
+      "kind": "Tipo de entidad",
+      "currency": "Moneda",
+      "legalForm": "Forma jurídica (opcional)",
+      "vatRegistered": "Registrada en IVA",
+      "vatNumber": "Número de IVA",
+      "companyRegistrationNumber": "Número de registro mercantil",
+      "taxId": "NIF / identificación fiscal",
+      "isDefault": "Establecer como entidad predeterminada"
+    },
+    "actions": {
+      "add": "Añadir entidad",
+      "save": "Guardar entidad",
+      "manage": "Gestionar entidades",
+      "setDefault": "Hacer predeterminada",
+      "archive": "Archivar"
+    },
+    "validation": {
+      "nameRequired": "Introduzca un nombre para la entidad.",
+      "currencyInvalid": "Introduzca un código de moneda ISO de 3 letras."
+    },
+    "status": {
+      "created": "Entidad añadida.",
+      "defaultUpdated": "Entidad predeterminada actualizada.",
+      "archived": "Entidad archivada."
+    },
+    "errors": {
+      "conflict": "Ya existe una entidad con ese nombre o identificador en este equipo.",
+      "notFound": "No se ha encontrado esta entidad.",
+      "denied": "No tiene permiso para gestionar entidades comerciales.",
+      "invalid": "Revise los datos de la entidad e inténtelo de nuevo.",
+      "unavailable": "No se pudieron cargar las entidades. Inténtelo de nuevo."
+    }
   }
 }

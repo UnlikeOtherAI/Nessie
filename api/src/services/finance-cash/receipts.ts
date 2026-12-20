@@ -16,6 +16,7 @@ import { assertCashPeriodOpen } from './bank-period.js'
 import { carryReceiptCategory, decideReceiptCategory, setExpenseCategory } from './receipt-category.js'
 import { planCashEntryReversal, reverseCashEntry } from './reversal.js'
 import { cashAmount, cashCurrency, cashDate, dayString, entryAmount, FinanceCashError } from './values.js'
+import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
 
 type Tx = Prisma.TransactionClient
 type ReceiptAction = Extract<FinanceCashCommand, { action: 'editReceipt' | 'postReceipt' | 'voidReceipt'
@@ -209,12 +210,12 @@ export async function applyCashReceipt(tx: Tx, bookId: string, command: ReceiptA
   return receipt.id
 }
 
-type CashBookScope = { organizationId: string; teamId: string }
+type CashBookScope = FinanceTenantScope
 export async function readCashReceipt(db: PrismaClient, scope: CashBookScope,
   receiptId: string, historyPage: number, access: Pick<FinanceCashReceiptDetail, 'write' | 'post' | 'void' | 'link'>) {
   return db.$transaction(async tx => {
     const book = await tx.financeCashBook.findUnique({
-      where: { organizationId_teamId: scope }, select: { id: true },
+      where: financeBookKeyWhere(scope), select: { id: true },
     })
     if (!book) throw new FinanceCashError('not_found')
     const receipt = await currentReceipt(tx, book.id, receiptId)
@@ -228,7 +229,9 @@ export async function readCashReceipt(db: PrismaClient, scope: CashBookScope,
       ? readReceiptLines(cashCurrency(receipt.currency), receipt.lineEvidence, receipt.lineTotal) : undefined
     const existing = movement && receipt.matchedExisting
       ? { existing: true, locked: await cashReceiptPeriodLocked(tx, book.id, movement) } : undefined
-    return FinanceCashReceiptDetailSchema.parse({ ...scope, id: receipt.id, ...snapshot(receipt), ...access,
+    return FinanceCashReceiptDetailSchema.parse({
+      organizationId: scope.organizationId, teamId: scope.teamId,
+      id: receipt.id, ...snapshot(receipt), ...access,
       ...(lines && { lines }),
       revision: receipt.revision, filename: receipt.filename, originalMime: receipt.mime,
       status: receipt.voidedAt ? 'voided' : movement ? 'posted' : 'unposted',

@@ -1836,6 +1836,7 @@
   },
   "bankSettings": {
     "tabs": {
+      "entities": "Business entities",
       "banks": "Bank connections",
       "reporting": "Reporting",
       "labels": "Categories and tags",
@@ -1966,5 +1967,55 @@
     "accountant": "Accountant (read only)",
     "all": "All departments, including people without a department",
     "help": "Ask a team administrator with permission to assign payroll roles, or a platform administrator."
+  },
+  "entities": {
+    "title": "Business entities",
+    "intro": "Manage the companies, sole proprietors, partnerships, and personal accounts tracked by this team.",
+    "addTitle": "Add business entity",
+    "empty": "No business entities added yet.",
+    "defaultBadge": "Default",
+    "vatLabel": "VAT {{number}}",
+    "kinds": {
+      "company": "Company",
+      "sole_trader": "Sole proprietor",
+      "partnership": "Partnership",
+      "personal": "Personal",
+      "branch": "Branch"
+    },
+    "fields": {
+      "name": "Entity name",
+      "country": "Country",
+      "kind": "Entity type",
+      "currency": "Currency",
+      "legalForm": "Legal form (optional)",
+      "vatRegistered": "VAT registered",
+      "vatNumber": "VAT number",
+      "companyRegistrationNumber": "Company registration number",
+      "taxId": "Personal TIN / tax ID",
+      "isDefault": "Set as default entity"
+    },
+    "actions": {
+      "add": "Add business entity",
+      "save": "Save entity",
+      "manage": "Manage entities",
+      "setDefault": "Set as default",
+      "archive": "Archive"
+    },
+    "validation": {
+      "nameRequired": "Enter an entity name.",
+      "currencyInvalid": "Enter a 3-letter ISO currency code."
+    },
+    "status": {
+      "created": "Business entity added.",
+      "defaultUpdated": "Default entity updated.",
+      "archived": "Business entity archived."
+    },
+    "errors": {
+      "conflict": "An entity with this name or slug already exists in this team.",
+      "notFound": "This entity could not be found.",
+      "denied": "You do not have permission to manage business entities.",
+      "invalid": "Check the entity details and try again.",
+      "unavailable": "Business entities could not be loaded. Try again."
+    }
   }
 }

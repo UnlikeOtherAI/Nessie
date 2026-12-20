@@ -1836,6 +1836,7 @@
   },
   "bankSettings": {
     "tabs": {
+      "entities": "Entità",
       "banks": "Collegamenti bancari",
       "reporting": "Report",
       "labels": "Categorie e tag",
@@ -1966,5 +1967,55 @@
     "accountant": "Contabile (sola lettura)",
     "all": "Tutti i reparti, incluse le persone senza reparto",
     "help": "Rivolgiti a un amministratore del team con il permesso di assegnare i ruoli per le paghe o a un amministratore della piattaforma."
+  },
+  "entities": {
+    "title": "Entità aziendali",
+    "intro": "Gestisci le società, ditte individuali, partnership e conti personali monitorati da questo team.",
+    "addTitle": "Aggiungi entità aziendale",
+    "empty": "Nessuna entità aziendale aggiunta.",
+    "defaultBadge": "Predefinita",
+    "vatLabel": "P. IVA {{number}}",
+    "kinds": {
+      "company": "Società",
+      "sole_trader": "Ditta individuale",
+      "partnership": "Partnership",
+      "personal": "Personale",
+      "branch": "Filiale"
+    },
+    "fields": {
+      "name": "Nome dell’entità",
+      "country": "Paese",
+      "kind": "Tipo di entità",
+      "currency": "Valuta",
+      "legalForm": "Forma giuridica (opzionale)",
+      "vatRegistered": "Registrata ai fini IVA",
+      "vatNumber": "Partita IVA",
+      "companyRegistrationNumber": "Numero di registrazione",
+      "taxId": "Codice fiscale / TIN",
+      "isDefault": "Imposta come entità predefinita"
+    },
+    "actions": {
+      "add": "Aggiungi entità",
+      "save": "Salva entità",
+      "manage": "Gestisci entità",
+      "setDefault": "Imposta come predefinita",
+      "archive": "Archivia"
+    },
+    "validation": {
+      "nameRequired": "Inserisci il nome dell’entità.",
+      "currencyInvalid": "Inserisci un codice valuta ISO di 3 lettere."
+    },
+    "status": {
+      "created": "Entità aziendale aggiunta.",
+      "defaultUpdated": "Entità predefinita aggiornata.",
+      "archived": "Entità aziendale archiviata."
+    },
+    "errors": {
+      "conflict": "Esiste già un’entità con questo nome o identificatore nel team.",
+      "notFound": "Entità non trovata.",
+      "denied": "Non hai i permessi per gestire le entità aziendali.",
+      "invalid": "Controlla i dati dell’entità e riprova.",
+      "unavailable": "Impossibile caricare le entità aziendali. Riprova."
+    }
   }
 }

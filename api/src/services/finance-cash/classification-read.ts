@@ -9,6 +9,7 @@ import { FINANCE_CASH_CLASSIFICATION_HISTORY_SIZE, FinanceCashClassificationSche
 } from '@nessie/schemas/finance-cash-classification'
 import { isFinanceNativePermissionRefusal, prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { cashAmount, cashCurrency, FinanceCashError } from './values.js'
+import { financeBookKeyWhere } from '../finance-entities/scope.js'
 
 type Db = Prisma.TransactionClient
 const readLabels = async (db: Db, bookId: string) => (await db.financeCashLabel.findMany({ where: { bookId },
@@ -42,7 +43,7 @@ export async function readCashClassification(db: PrismaClient, actor: Authorized
   try {
     const write = await canWrite()
     const result = await db.$transaction<FinanceCashClassification | FinanceCashLabels>(async tx => {
-      const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } },
+      const book = await tx.financeCashBook.findUnique({ where: financeBookKeyWhere({ organizationId, teamId }),
         select: { id: true } })
       const scope = { organizationId, teamId, write }
       if (!selection) return FinanceCashLabelsSchema.parse({

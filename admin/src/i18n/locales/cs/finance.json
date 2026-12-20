@@ -1837,6 +1837,7 @@
   },
   "bankSettings": {
     "tabs": {
+      "entities": "Podnikatelské subjekty",
       "banks": "Bankovní připojení",
       "reporting": "Výkaznictví",
       "labels": "Kategorie a štítky",
@@ -1967,5 +1968,55 @@
     "accountant": "Účetní (pouze čtení)",
     "all": "Všechna oddělení včetně lidí bez oddělení",
     "help": "Obraťte se na správce týmu, který smí přidělovat mzdové role, nebo na správce platformy."
+  },
+  "entities": {
+    "title": "Podnikatelské subjekty",
+    "intro": "Spravujte firmy, OSVČ, sdružení a osobní účty vedené tímto týmem.",
+    "addTitle": "Přidat podnikatelský subjekt",
+    "empty": "Zatím nejsou přidány žádné subjekty.",
+    "defaultBadge": "Výchozí",
+    "vatLabel": "DIČ {{number}}",
+    "kinds": {
+      "company": "Firma",
+      "sole_trader": "OSVČ",
+      "partnership": "Sdružení / v.o.s.",
+      "personal": "Osobní",
+      "branch": "Pobočka"
+    },
+    "fields": {
+      "name": "Název subjektu",
+      "country": "Země",
+      "kind": "Typ subjektu",
+      "currency": "Měna",
+      "legalForm": "Právní forma (volitelné)",
+      "vatRegistered": "Plátce DPH",
+      "vatNumber": "DIČ / DPH číslo",
+      "companyRegistrationNumber": "IČO / registrační číslo",
+      "taxId": "Osobní daňové ID (TIN)",
+      "isDefault": "Nastavit jako výchozí subjekt"
+    },
+    "actions": {
+      "add": "Přidat podnikatelský subjekt",
+      "save": "Uložit subjekt",
+      "manage": "Spravovat subjekty",
+      "setDefault": "Nastavit jako výchozí",
+      "archive": "Archivovat"
+    },
+    "validation": {
+      "nameRequired": "Zadejte název subjektu.",
+      "currencyInvalid": "Zadejte 3písmenný kód měny ISO."
+    },
+    "status": {
+      "created": "Podnikatelský subjekt přidán.",
+      "defaultUpdated": "Výchozí subjekt aktualizován.",
+      "archived": "Podnikatelský subjekt archivován."
+    },
+    "errors": {
+      "conflict": "Subjekt s tímto názvem nebo identifikátorem již v týmu existuje.",
+      "notFound": "Tento subjekt nebyl nalezen.",
+      "denied": "Nemáte oprávnění spravovat podnikatelské subjekty.",
+      "invalid": "Zkontrolujte údaje subjektu a zkuste to znovu.",
+      "unavailable": "Podnikatelské subjekty se nepodařilo načíst. Zkuste to znovu."
+    }
   }
 }

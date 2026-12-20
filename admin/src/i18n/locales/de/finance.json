@@ -1836,6 +1836,7 @@
   },
   "bankSettings": {
     "tabs": {
+      "entities": "Geschäftseinheiten",
       "banks": "Bankverbindungen",
       "reporting": "Berichtswesen",
       "labels": "Kategorien und Tags",
@@ -1966,5 +1967,55 @@
     "accountant": "Buchhaltung (nur Lesen)",
     "all": "Alle Abteilungen, einschließlich Personen ohne Abteilung",
     "help": "Wenden Sie sich an einen Teamadministrator mit Berechtigung zur Vergabe von Lohnabrechnungsrollen oder an einen Plattformadministrator."
+  },
+  "entities": {
+    "title": "Geschäftseinheiten",
+    "intro": "Verwalten Sie die Unternehmen, Einzelunternehmen, Personengesellschaften und Privatkonten dieses Teams.",
+    "addTitle": "Geschäftseinheit hinzufügen",
+    "empty": "Noch keine Geschäftseinheiten hinzugefügt.",
+    "defaultBadge": "Standard",
+    "vatLabel": "USt-IdNr. {{number}}",
+    "kinds": {
+      "company": "Unternehmen",
+      "sole_trader": "Einzelunternehmen",
+      "partnership": "Personengesellschaft",
+      "personal": "Privat",
+      "branch": "Niederlassung"
+    },
+    "fields": {
+      "name": "Name der Einheit",
+      "country": "Land",
+      "kind": "Rechtsart",
+      "currency": "Währung",
+      "legalForm": "Rechtsform (optional)",
+      "vatRegistered": "Umsatzsteuerpflichtig",
+      "vatNumber": "USt-IdNr.",
+      "companyRegistrationNumber": "Handelsregisternummer",
+      "taxId": "Steuer-ID (TIN)",
+      "isDefault": "Als Standardeinheit festlegen"
+    },
+    "actions": {
+      "add": "Geschäftseinheit hinzufügen",
+      "save": "Einheit speichern",
+      "manage": "Einheiten verwalten",
+      "setDefault": "Als Standard festlegen",
+      "archive": "Archivieren"
+    },
+    "validation": {
+      "nameRequired": "Geben Sie einen Namen ein.",
+      "currencyInvalid": "Geben Sie einen dreistelligen ISO-Währungscode ein."
+    },
+    "status": {
+      "created": "Geschäftseinheit hinzugefügt.",
+      "defaultUpdated": "Standardeinheit aktualisiert.",
+      "archived": "Geschäftseinheit archiviert."
+    },
+    "errors": {
+      "conflict": "In diesem Team existiert bereits eine Einheit mit diesem Namen oder Slug.",
+      "notFound": "Diese Geschäftseinheit wurde nicht gefunden.",
+      "denied": "Sie haben keine Berechtigung, Geschäftseinheiten zu verwalten.",
+      "invalid": "Prüfen Sie die Angaben und versuchen Sie es erneut.",
+      "unavailable": "Die Geschäftseinheiten konnten nicht geladen werden. Versuchen Sie es erneut."
+    }
   }
 }

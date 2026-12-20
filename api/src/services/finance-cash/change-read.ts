@@ -3,6 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { readFrozenCashReport } from '../finance-cash-reports/service.js'
 import { protectFinanceNativeAction } from '../finance-native-access.js'
 import { FinanceCashError } from './values.js'
+import { financeBookKeyWhere } from '../finance-entities/scope.js'
 
 /**
  * The recovery read of an idempotent cash change: the caller's own receipt for a
@@ -16,7 +17,7 @@ export const readFinanceCashChange = (db: PrismaClient, actor: AuthorizedActionC
     const teamId = actor.tenant.teamId!
     const actorId = actor.actor.actorId
     const book = await db.financeCashBook.findUnique({
-      where: { organizationId_teamId: { organizationId, teamId } }, select: { id: true },
+      where: financeBookKeyWhere({ organizationId, teamId }), select: { id: true },
     })
     if (!book) return { key, committed: false as const }
     const saved = await db.financeCashMutation.findUnique({ where: { bookId_key: { bookId: book.id, key } },

@@ -17,6 +17,7 @@ import { checkPayConflicts, validateRunDates } from './deferred.js'
 import { entryTerm, saveEntry } from './entries.js'
 import { validatePayment, normalizePaymentCommand } from './payments.js'
 import { createPayrollCorrection, prepareTermCorrection, saveTerms } from './terms.js'
+import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere } from '../finance-entities/scope.js'
 
 export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   bookId: string, actorId: string, command: PayrollCommand) {
@@ -145,8 +146,8 @@ export async function writePayroll(db: PrismaClient, actor: AuthorizedActionCont
       await checkDepartments(tx)
       for (const admission of accesses) await admission.lockForCommit(tx)
       for (const admission of accesses) await admission.consume(tx)
-      const book = await tx.payrollBook.upsert({ where: { organizationId_teamId: { organizationId, teamId } },
-        create: { organizationId, teamId }, update: {}, select: { id: true } })
+      const book = await tx.payrollBook.upsert({ where: financeBookKeyWhere({ organizationId, teamId }),
+        create: { organizationId, teamId, entityKey: DEFAULT_FINANCE_ENTITY_KEY }, update: {}, select: { id: true } })
       const where = { bookId: book.id, key }
       const existing = await tx.payrollMutation.findUnique({ where: { bookId_key: where } })
       if (existing && (existing.actorId !== actorId || existing.inputHash !== inputHash)) return conflict()

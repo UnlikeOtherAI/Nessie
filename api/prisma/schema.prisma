@@ -1819,6 +1819,7 @@ model Organization {
   projectSetupReferences ProjectSetupReference[]
   boardCreationReceipts BoardCreationReceipt[]
   inboundEmailSendClaims InboundEmailSendClaim[]
+  financeEntities FinanceEntity[]
   financeCashBooks FinanceCashBook[]
   payrollBooks PayrollBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
@@ -3258,6 +3259,7 @@ model Team {
   customDomain TeamCustomDomain?
   namedEmailSignatures NamedEmailSignature[]
   emailSignatureChoices EmailSignatureChoice[]
+  financeEntities FinanceEntity[]
   financeCashBooks FinanceCashBook[]
   payrollBooks PayrollBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
@@ -19880,18 +19882,61 @@ model FinanceBooksPreparation {
 }
 
 
+/// Business entity account within a selected team. Allows one team to maintain
+/// separate legal/personal entities (company, sole trader, personal, branch),
+/// each with its own currency, country jurisdiction, tax registrations, cash
+/// book, general ledger, native invoice ledger, and payroll book.
+model FinanceEntity {
+  id                        String    @id @default(uuid()) @db.Uuid
+  organizationId            String    @map("organization_id") @db.Uuid
+  teamId                    String    @map("team_id") @db.Uuid
+  slug                      String    @db.VarChar(80)
+  bookKey                   String    @map("book_key") @db.VarChar(64)
+  name                      String    @db.VarChar(160)
+  legalName                 String    @map("legal_name") @db.VarChar(240)
+  entityKind                String    @default("company") @map("entity_kind") @db.VarChar(24)
+  countryCode               String    @map("country_code") @db.VarChar(2)
+  currency                  String    @db.VarChar(3)
+  legalForm                 String?   @map("legal_form") @db.VarChar(80)
+  companyRegistrationNumber String?   @map("company_registration_number") @db.VarChar(80)
+  taxId                     String?   @map("tax_id") @db.VarChar(80)
+  vatNumber                 String?   @map("vat_number") @db.VarChar(80)
+  vatRegistered             Boolean   @default(false) @map("vat_registered")
+  fiscalYearStartMonth      Int       @default(1) @map("fiscal_year_start_month")
+  fiscalYearStartDay        Int       @default(1) @map("fiscal_year_start_day")
+  reportingTimezone         String    @default("UTC") @map("reporting_timezone") @db.VarChar(30)
+  isDefault                 Boolean   @default(false) @map("is_default")
+  archivedAt                DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  organization              Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  team                      Team         @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  cashBooks                 FinanceCashBook[]
+  generalLedgerBooks        FinanceGeneralLedgerBook[]
+  nativeLedgers             FinanceNativeLedger[]
+  payrollBooks              PayrollBook[]
+
+  @@unique([organizationId, teamId, slug])
+  @@unique([organizationId, teamId, bookKey])
+  @@index([organizationId, teamId])
+  @@map("finance_entities")
+}
+
 /// Cash accounts and associated expense evidence belong to the selected team.
 model FinanceGeneralLedgerBook {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId         String @map("team_id") @db.Uuid
+  entityKey      String @default("default") @map("entity_key") @db.VarChar(64)
+  entityId       String? @map("entity_id") @db.Uuid
   currency       String @db.VarChar(3)
   opensOn        DateTime @map("opens_on") @db.Date
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   team Team @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  entity FinanceEntity? @relation(fields: [entityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   operations FinanceGeneralLedgerOperation[]
 
-  @@unique([organizationId, teamId])
+  @@unique([organizationId, teamId, entityKey])
   @@map("finance_gl_books")
 }
 
@@ -19971,9 +20016,12 @@ model FinanceCashBook {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId         String @map("team_id") @db.Uuid
+  entityKey      String @default("default") @map("entity_key") @db.VarChar(64)
+  entityId       String? @map("entity_id") @db.Uuid
   currency       String? @db.VarChar(3)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   team           Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  entity         FinanceEntity? @relation(fields: [entityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   templates      FinanceCashTemplate[]
   accounts       FinanceCashAccount[]
   suppliers      FinanceCashSupplier[]
@@ -19989,7 +20037,7 @@ model FinanceCashBook {
   reportExports  FinanceCashReportExport[]
   bankConnections FinanceBankConnection[]
   labels         FinanceCashLabel[]
-  @@unique([organizationId, teamId])
+  @@unique([organizationId, teamId, entityKey])
   @@map("finance_cash_books")
 }
 
@@ -20465,14 +20513,17 @@ model FinanceNativeLedger {
   id String @id @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId String @map("team_id") @db.Uuid
+  entityKey String @default("default") @map("entity_key") @db.VarChar(64)
+  entityId String? @map("entity_id") @db.Uuid
   lastSequence BigInt @default(0) @map("last_sequence")
   createdAt DateTime @default(now()) @map("created_at")
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   team Team @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  entity FinanceEntity? @relation(fields: [entityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   issuer FinanceNativeIssuer?
   operations FinanceNativeOperation[]
   events FinanceNativeEvent[]
-  @@unique([organizationId, teamId])
+  @@unique([organizationId, teamId, entityKey])
   @@map("finance_native_ledgers")
 }
 
@@ -21081,15 +21132,18 @@ model PayrollBook {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId         String @map("team_id") @db.Uuid
+  entityKey      String @default("default") @map("entity_key") @db.VarChar(64)
+  entityId       String? @map("entity_id") @db.Uuid
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   team           Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  entity         FinanceEntity? @relation(fields: [entityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   approverLimits PayrollApproverLimit[]
   employers      PayrollEmployer[]
   settings       PayrollSetupVersion[]
   employees      PayrollEmployee[]
   periods        PayrollPeriod[]
   mutations      PayrollMutation[]
-  @@unique([organizationId, teamId])
+  @@unique([organizationId, teamId, entityKey])
   @@map("payroll_books")
 }
 

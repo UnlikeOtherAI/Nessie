@@ -9,9 +9,10 @@ import { readCashReceiptVoidPlan } from './receipts.js'
 import { planCashEntryReversal } from './reversal.js'
 import { cashTransferTerms } from './transfers.js'
 import { amountWithCurrency, cashCurrency, cashDate, dayString, entryAmount, FinanceCashError } from './values.js'
+import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
 
 type Db = Prisma.TransactionClient
-type Scope = { organizationId: string; teamId: string }
+type Scope = FinanceTenantScope
 type Movement = FinanceCashEffectReview['movements'][number]
 type OriginalLeg = Awaited<ReturnType<typeof planCashEntryReversal>>['legs'][number]
 
@@ -37,7 +38,7 @@ export async function readCashEffectReview(tx: Db, scope: Scope, command: Financ
     review.opening = { name: command.name, date: command.date, money: normalizeFinanceMoney(command.opening) }
     return FinanceCashEffectReviewSchema.parse(review)
   }
-  const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: scope }, select: { id: true } })
+  const book = await tx.financeCashBook.findUnique({ where: financeBookKeyWhere(scope), select: { id: true } })
   if (!book) throw new FinanceCashError('not_found')
   if (command.action === 'voidReceipt') {
     const { receipt, legs, sha256 } = await readCashReceiptVoidPlan(tx, book.id, command)

@@ -8,6 +8,7 @@ import { isFinanceNativePermissionRefusal, prepareFinanceNativeAccess } from '..
 import { FinanceCashError, cashDate } from '../finance-cash/values.js'
 import { recordCashMutation } from '../finance-cash/mutation-record.js'
 import { exchangeRateRecord, financeRateBook, loadFinanceRateBook } from './exchange.js'
+import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere } from '../finance-entities/scope.js'
 
 const resourceType = 'finance_cash'
 
@@ -29,7 +30,7 @@ export async function readFinanceReporting(db: PrismaClient, actor: AuthorizedAc
   try {
     const canEdit = await mayEdit()
     return await db.$transaction(async tx => {
-      const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } } })
+      const book = await tx.financeCashBook.findUnique({ where: financeBookKeyWhere({ organizationId, teamId }) })
       const where = { bookId: book?.id, id: rateId, fromCurrency: query.from, toCurrency: query.to,
         effectiveOn: query.date ? cashDate(query.date) : undefined }
       const [total, rows] = book ? await Promise.all([tx.financeExchangeRate.count({ where }),
@@ -53,7 +54,7 @@ export async function previewFinanceConversion(db: PrismaClient, actor: Authoriz
   const { organizationId, teamId } = access
   try {
     return await db.$transaction(async tx => {
-      const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } },
+      const book = await tx.financeCashBook.findUnique({ where: financeBookKeyWhere({ organizationId, teamId }),
         select: { id: true } })
       const rates = book && input.money.currency !== input.to
         ? await loadFinanceRateBook(tx, book.id, input.date, input.date)
@@ -93,8 +94,9 @@ export async function saveFinanceReporting(db: PrismaClient, actor: AuthorizedAc
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-cash:' + organizationId + ':' + teamId},0))`
       await access.lockForCommit(tx)
       await access.consume(tx)
-      const book = await tx.financeCashBook.upsert({ where: { organizationId_teamId: { organizationId, teamId } },
-        update: {}, create: { organizationId, teamId }, select: { id: true, preferencesRevision: true } })
+      const book = await tx.financeCashBook.upsert({ where: financeBookKeyWhere({ organizationId, teamId }),
+        update: {}, create: { organizationId, teamId, entityKey: DEFAULT_FINANCE_ENTITY_KEY },
+        select: { id: true, preferencesRevision: true } })
       const receipt = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId: book.id, key } } })
       if (receipt && (receipt.inputHash !== inputHash || receipt.actorId !== actorId)) throw new FinanceCashError('conflict')
       const resultId = receipt?.resultId ?? await applyReportingCommand(tx, book, command)

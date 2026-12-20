@@ -7,13 +7,14 @@ import { readScheduledPostingReview } from './finance-cash/schedules.js'
 import { lockFinanceCashBook } from './finance-cash/command-book.js'
 import { saveFinanceCash } from './finance-cash/service.js'
 import { FinanceCashError } from './finance-cash/values.js'
+import { financeBookKeyWhere, type FinanceTenantScope } from './finance-entities/scope.js'
 
 const view = { resourceType: 'finance_cash', action: 'view' } as const
 
 /** The occurrence as `postScheduled` would record it now, under the same checks that writer applies. */
-async function scheduledPostingReview(db: Db, scope: { organizationId: string; teamId: string },
+async function scheduledPostingReview(db: Db, scope: FinanceTenantScope,
   command: FinanceCashPostScheduled) {
-  const book = await db.financeCashBook.findUnique({ where: { organizationId_teamId: scope }, select: { id: true } })
+  const book = await db.financeCashBook.findUnique({ where: financeBookKeyWhere(scope), select: { id: true } })
   if (!book) throw new FinanceCashError('not_found')
   return readScheduledPostingReview(db, book.id, command, new Date())
 }

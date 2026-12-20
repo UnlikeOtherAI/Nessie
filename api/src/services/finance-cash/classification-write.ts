@@ -6,6 +6,7 @@ import { FINANCE_CASH_LABEL_LIMIT, FinanceCashClassificationSnapshotSchema, fina
 import { prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { cashAmount, cashCurrency, FinanceCashError } from './values.js'
 import { recordCashMutation } from './mutation-record.js'
+import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere } from '../finance-entities/scope.js'
 
 type Db = Prisma.TransactionClient
 type Change = { label: FinanceCashLabelCommand } | { entryId: string; classification: FinanceCashClassificationCommand }
@@ -99,9 +100,9 @@ export async function saveCashClassificationChange(db: PrismaClient, actor: Auth
       await access.lockForCommit(tx)
       await access.consume(tx)
       const book = 'label' in change && change.label.action === 'create'
-        ? await tx.financeCashBook.upsert({ where: { organizationId_teamId: identity },
-          create: identity, update: {}, select: { id: true } })
-        : await tx.financeCashBook.findUnique({ where: { organizationId_teamId: identity }, select: { id: true } })
+        ? await tx.financeCashBook.upsert({ where: financeBookKeyWhere(identity),
+          create: { ...identity, entityKey: DEFAULT_FINANCE_ENTITY_KEY }, update: {}, select: { id: true } })
+        : await tx.financeCashBook.findUnique({ where: financeBookKeyWhere(identity), select: { id: true } })
       if (!book) throw new FinanceCashError('not_found')
       const bookId = book.id
       const existing = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId, key } } })

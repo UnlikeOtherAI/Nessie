@@ -5,18 +5,21 @@ import { inspectBankSource } from './bank-import.js'
 import { bankOriginalFilename, bankStatementContentHash } from './bank-original.js'
 import { readCashOriginal } from './original.js'
 import { dayString, FinanceCashError } from './values.js'
+import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
 
-type Scope = { organizationId: string; teamId: string }
+type Scope = FinanceTenantScope
 
 /** Parse a bank file against the selected team's account without importing anything. */
 export const reviewBankStatement = (db: PrismaClient, scope: Scope, input: FinanceCashStatementInput) =>
   db.$transaction(async tx => {
     const book = await tx.financeCashBook.findUnique({
-      where: { organizationId_teamId: scope }, select: { id: true },
+      where: financeBookKeyWhere(scope), select: { id: true },
     })
     if (!book) throw new FinanceCashError('not_found')
     const { review } = await inspectBankSource(tx, book.id, input)
-    return FinanceCashStatementReviewSchema.parse({ ...scope, ...review })
+    return FinanceCashStatementReviewSchema.parse({
+      organizationId: scope.organizationId, teamId: scope.teamId, ...review,
+    })
   }, { isolationLevel: 'RepeatableRead' })
 
 /** The imported bank file of one of the selected team's statements, as it was saved. */

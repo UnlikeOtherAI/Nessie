@@ -6,6 +6,7 @@ import { prepareFinanceNativeAccess, type FinanceNativeRequirement,
   type PreparedFinanceNativeAccess } from '../finance-native-access.js'
 import { cashMutationTarget, recordCashMutation } from './mutation-record.js'
 import { FinanceCashError } from './values.js'
+import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere } from '../finance-entities/scope.js'
 
 export const cashCommandHash = (command: FinanceCashCommand) =>
   createHash('sha256').update(JSON.stringify(command)).digest('hex')
@@ -34,8 +35,8 @@ export async function openCashCommand(tx: Prisma.TransactionClient, accesses: re
   await lockFinanceCashBook(tx, { organizationId, teamId })
   for (const access of accesses) await access.lockForCommit(tx)
   for (const access of accesses) await access.consume(tx)
-  const book = await tx.financeCashBook.upsert({ where: { organizationId_teamId: { organizationId, teamId } },
-    update: {}, create: { organizationId, teamId }, select: { id: true } })
+  const book = await tx.financeCashBook.upsert({ where: financeBookKeyWhere({ organizationId, teamId }),
+    update: {}, create: { organizationId, teamId, entityKey: DEFAULT_FINANCE_ENTITY_KEY }, select: { id: true } })
   const existing = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId: book.id, key } } })
   if (existing && (existing.inputHash !== inputHash || existing.actorId !== actorId)) throw new FinanceCashError('conflict')
   return { bookId: book.id, replayed: existing?.resultId }

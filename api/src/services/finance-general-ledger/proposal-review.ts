@@ -8,12 +8,13 @@ import { readGeneralLedgerJournal } from './read.js'
 import type { GeneralLedgerScope } from './report.js'
 import { preparePostingSources, readGeneralLedgerCloseCoverage } from './sources.js'
 import { balancedJournalUnits } from './write.js'
+import { financeBookKeyWhere } from '../finance-entities/scope.js'
 
 /** Resolve the chart and pin authorized source evidence without disclosing another resource's details. */
 export async function readGeneralLedgerProposalReview(
   db: Prisma.TransactionClient, scope: GeneralLedgerScope, command: GeneralLedgerCommand,
 ) {
-  const book = await db.financeGeneralLedgerBook.findUnique({ where: { organizationId_teamId: scope } })
+  const book = await db.financeGeneralLedgerBook.findUnique({ where: financeBookKeyWhere(scope) })
   if (!book) {
     if (command.action !== 'setup') throw new GeneralLedgerError('not_found')
     return GeneralLedgerProposalReviewSchema.parse({ command, book: null, lines: [],

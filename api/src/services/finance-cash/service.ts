@@ -20,6 +20,7 @@ import { applyCashReceipt, postLegacyReceipt } from './receipts.js'
 import { uploadCashReceipt, type CashReceiptUpload } from './receipt-upload.js'
 import { cashCommandHash, closeCashCommand, openCashCommand, prepareCashActions, type CashAction } from './command-book.js'
 import { cashDate, FinanceCashError } from './values.js'
+import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
 
 type LedgerCommand = Exclude<FinanceCashCommand, CashReceiptUpload | { action: 'statementImport' }>
 
@@ -108,7 +109,8 @@ export async function saveFinanceCash(
   } finally { for (const access of accesses) await access.recheckDelivery(db) }
 }
 
-export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionContext, query: FinanceCashQuery) {
+export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionContext, query: FinanceCashQuery,
+  entity?: Pick<FinanceTenantScope, 'entityKey'>) {
   const resourceType = 'finance_cash'
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'view' })
   const { organizationId, teamId } = access
@@ -118,7 +120,9 @@ export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionC
       canUseFinanceCashAction(db, actor, 'link'),
     ])
     return await db.$transaction(async tx => {
-      const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } } })
+      const book = await tx.financeCashBook.findUnique({
+        where: financeBookKeyWhere({ organizationId, teamId, entityKey: entity?.entityKey }),
+      })
       if (!book && (query.templateId || query.entryId ||
         (query.area === 'transactions' || query.area === 'reconciliation') && query.accountId)) {
         throw new FinanceCashError('not_found')

@@ -1,5 +1,6 @@
 import type { AccountantSource } from '@nessie/schemas/finance-cash-reports'
 import { cashAmount, cashDate, dayString, FinanceCashError } from '../finance-cash/values.js'
+import { financeBookKeyWhere } from '../finance-entities/scope.js'
 import { cashReportEffectiveThrough } from '../finance-cash-reports/sections.js'
 import { readFinanceLedgerStatement } from '../finance-general-ledger-statements/statement.js'
 import { loadLegalFacts } from '../finance-native-legal/storage.js'
@@ -36,7 +37,7 @@ export async function collectJournal(tx: ReadDb, result: PackageEvidence, includ
 export async function collectNativeDocuments(tx: ReadDb, result: PackageEvidence, admitted: boolean,
   included: Set<AccountantSource>) {
   const { period, scope } = result
-  const ledger = admitted && await tx.financeNativeLedger.findUnique({ where: { organizationId_teamId: scope },
+  const ledger = admitted && await tx.financeNativeLedger.findUnique({ where: financeBookKeyWhere(scope),
     select: { id: true, lastSequence: true } })
   if (!ledger) {
     for (const source of ['invoices', 'credits'] as const)

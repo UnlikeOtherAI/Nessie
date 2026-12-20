@@ -14,6 +14,7 @@ import { exchangeRateRecord, financeRateBook } from '../finance-reporting/exchan
 import { lockFinancePayableBook } from '../finance-payables/service.js'
 import { GeneralLedgerError } from './errors.js'
 import type { GeneralLedgerScope } from './report.js'
+import { financeBookKeyWhere } from '../finance-entities/scope.js'
 
 export const generalLedgerSourceAccess = (kind: GeneralLedgerSourceKind): FinanceNativeRequirement[] => {
   switch (kind) {
@@ -61,8 +62,8 @@ export async function lockGeneralLedgerSources(tx: Prisma.TransactionClient, sco
 
 async function scopedSourceIds(tx: Prisma.TransactionClient, scope: GeneralLedgerScope): Promise<ScopeIds> {
   const [cash, native] = await Promise.all([
-    tx.financeCashBook.findUnique({ where: { organizationId_teamId: scope }, select: { id: true } }),
-    tx.financeNativeLedger.findUnique({ where: { organizationId_teamId: scope }, select: { id: true } }),
+    tx.financeCashBook.findUnique({ where: financeBookKeyWhere(scope), select: { id: true } }),
+    tx.financeNativeLedger.findUnique({ where: financeBookKeyWhere(scope), select: { id: true } }),
   ])
   return { cashBookId: cash?.id, nativeLedgerId: native?.id }
 }
@@ -177,7 +178,7 @@ async function potentialCounterparts(
 
 export async function readGeneralLedgerCounterparts(tx: Prisma.TransactionClient, identity: GeneralLedgerScope,
   ref: GeneralLedgerSourceRef) {
-  const book = await tx.financeGeneralLedgerBook.findUnique({ where: { organizationId_teamId: identity } })
+  const book = await tx.financeGeneralLedgerBook.findUnique({ where: financeBookKeyWhere(identity) })
   if (!book) throw new GeneralLedgerError('not_found')
   const scope = await scopedSourceIds(tx, identity)
   const [source] = await readSources(tx, scope, ref.kind, { id: ref.id })
@@ -188,7 +189,7 @@ export async function readGeneralLedgerCounterparts(tx: Prisma.TransactionClient
     OR: page.map(({ ref }) => ({ kind: ref.kind, sourceId: ref.id })),
   }, select: { kind: true, sourceId: true, operationId: true } }) : []
   const postedByRef = new Map(posted.map(row => [row.kind + ':' + row.sourceId, row.operationId]))
-  return { ...identity, more: candidates.length > counterpartLimit,
+  return { organizationId: identity.organizationId, teamId: identity.teamId, more: candidates.length > counterpartLimit,
     rows: page.map(row => ({ ...row, journalId: postedByRef.get(referenceKey(row.ref)) ?? null })) }
 }
 
@@ -291,11 +292,13 @@ export async function readGeneralLedgerCloseCoverage(tx: Prisma.TransactionClien
     hash: hashJsonValue({ from, until, identities }) })
 }
 
-const bookScope = ({ organizationId, teamId }: GeneralLedgerScope) => ({ organizationId, teamId })
+const bookScope = ({ organizationId, teamId, entityKey }: GeneralLedgerScope) => ({
+  organizationId, teamId, ...(entityKey !== undefined ? { entityKey } : {}),
+})
 
 export async function readGeneralLedgerSources(tx: Prisma.TransactionClient, identity: GeneralLedgerScope,
   kind: GeneralLedgerSourceKind, after?: string, period: SourcePeriod = {}) {
-  const book = await tx.financeGeneralLedgerBook.findUnique({ where: { organizationId_teamId: identity } })
+  const book = await tx.financeGeneralLedgerBook.findUnique({ where: financeBookKeyWhere(identity) })
   if (!book) throw new GeneralLedgerError('not_found')
   const sequence = period.throughSequence ? BigInt(period.throughSequence) : undefined
   if (sequence && !await tx.financeGeneralLedgerOperation.findUnique({ where: { bookId_sequence: {

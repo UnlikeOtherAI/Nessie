@@ -13,6 +13,7 @@ import { GeneralLedgerError } from './errors.js'
 import { generalLedgerCloseSourceAccess, lockGeneralLedgerSources, preparePostingSources, postingSourcePermissions,
   readGeneralLedgerCloseCoverage } from './sources.js'
 import type { GeneralLedgerScope } from './report.js'
+import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere } from '../finance-entities/scope.js'
 
 type Book = { id: string; currency: string; opensOn: Date; organizationId: string; teamId: string }
 type Posting = Extract<GeneralLedgerCommand, { action: 'post' }>
@@ -95,7 +96,7 @@ export async function saveGeneralLedger(
         for (const access of accesses) await access.consume(tx)
         return receipt
       }
-      let book = await tx.financeGeneralLedgerBook.findUnique({ where: { organizationId_teamId: scope } })
+      let book = await tx.financeGeneralLedgerBook.findUnique({ where: financeBookKeyWhere(scope) })
       if (book) await lockBook(tx, book.id)
       const existing = book && await tx.financeGeneralLedgerOperation.findUnique({
         where: { bookId_key: { bookId: book.id, key } },
@@ -109,7 +110,7 @@ export async function saveGeneralLedger(
       if (!book) {
         if (command.action !== 'setup') throw new GeneralLedgerError('not_found')
         book = await tx.financeGeneralLedgerBook.create({ data: {
-          ...scope, currency: command.currency, opensOn: cashDate(command.opensOn),
+          ...scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY, currency: command.currency, opensOn: cashDate(command.opensOn),
         } })
         await lockBook(tx, book.id)
       }

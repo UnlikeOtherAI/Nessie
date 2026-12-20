@@ -32,6 +32,10 @@ const PayrollSetupPanel = lazyDoorway(
   () => import('../../components/features/finance/payroll-setup/PayrollSetupPanel')
     .then((module) => module.default),
 )
+const FinanceBusinessEntitiesPanel = lazyDoorway(
+  () => import('../../components/features/finance/entities/FinanceBusinessEntitiesPanel')
+    .then((module) => module.FinanceBusinessEntitiesPanel),
+)
 const BankConnections = lazyDoorway(
   () => import('../../components/features/finance/bank/BankConnections')
     .then((module) => module.BankConnections),
@@ -95,6 +99,7 @@ function SettingsContent() {
         items={financeSettingsTabs.map(value => ({ value, label: t('bankSettings.tabs.' + value) }))} />
       <div key={identity + pathname + section} role="tabpanel" id={'finance-settings-tabpanel-' + section}
         aria-labelledby={'finance-settings-tab-' + section} className="grid min-w-0 gap-4">
+        {section === 'entities' && <FinanceBusinessEntitiesPanel />}
         {section === 'access' && <><FinanceTeamAccess /><PayrollAccess /></>}
         {section === 'banks' && <BankConnections />}
         {section === 'reporting' && <CashReportingPreferences />}

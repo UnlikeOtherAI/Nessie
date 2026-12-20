@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "EU27 + UK 2026 commercial and personal tax engine, CFO platform skills, two-tier finance.md, and multi-entity business accounts per team",
+  "changes": [
+    "Added multi-entity business accounts per team so one team can manage multiple independent companies, sole traders, partnerships, or personal tax accounts (each with its own jurisdiction, currency, tax identifiers, and isolated cash, general ledger, invoicing, and payroll books) from Finance Settings and Finance Home.",
+    "Added an injectable 28-country (EU27 + UK) commercial and personal tax engine covering 2026/2027 VAT, corporate income tax, local trade taxes, employee and employer payroll/NI equivalents, dividends, capital gains, crypto/DAC8, sole-trader regimes, identifier validation, and country-specific statutory exports (DATEV EXTF, French FEC, Swedish SIE4, Czech EPO2, Polish JPK, Portuguese/Luxembourg/Romanian/Bulgarian/Lithuanian SAF-T, Italian FatturaPA, Spanish SII, UK MTD, and more).",
+    "Added navigable on-demand CFO platform skills (cfo-onboarding, finance-commercial-tax, finance-personal-tax, and commercial-tax/personal-tax guides across all 28 country bundles) alongside two-tier team and project finance.md auto-loading for CFO runs."
+  ]
+}

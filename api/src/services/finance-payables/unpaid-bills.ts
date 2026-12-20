@@ -4,6 +4,7 @@ import { FINANCE_PAYABLE_PAGE_SIZE, UnpaidBillPageSchema, type UnpaidBillQuery }
 import { prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { amountWithCurrency, cashDate, dayString } from '../finance-cash/values.js'
 import { outstandingAt } from './outstanding.js'
+import { financeBookKeyWhere } from '../finance-entities/scope.js'
 
 type BillRow = { id: string; reference: string; supplierId: string; supplierName: string; dueOn: Date
   currency: string; amount: Prisma.Decimal; due: Prisma.Decimal }
@@ -15,7 +16,7 @@ export async function readUnpaidBills(db: PrismaClient, actor: AuthorizedActionC
   try {
     return await db.$transaction(async tx => {
       await access.consume(tx)
-      const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } },
+      const book = await tx.financeCashBook.findUnique({ where: financeBookKeyWhere({ organizationId, teamId }),
         select: { id: true } })
       const scope = { organizationId, teamId, ...query }
       if (!book) return UnpaidBillPageSchema.parse({ ...scope, page: 1, bills: [], balances: [], count: 0 })

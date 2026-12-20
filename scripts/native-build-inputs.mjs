@@ -31,6 +31,7 @@ export const SERVER_ADMIN_SCHEMA_MODULES = new Set([
   'finance-native-legal', 'finance-native-read', 'finance-native-settlement',
   'finance-native-setup', 'finance-native-source', 'finance-native-transport',
   'finance-accountant-package', 'finance-accountant-country-models', 'finance-payroll-live',
+  'finance-entities', 'finance-country-tax',
   'finance-payroll/contract', 'finance-payroll/uk-payroll', 'finance-payroll/eu-west/shared',
   'finance-payroll/live/calculation', 'finance-payroll/live/fields',
   'dev-model-preferences',

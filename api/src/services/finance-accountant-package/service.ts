@@ -7,6 +7,7 @@ import { prepareReceivableExport } from '../finance-cash-reports/sections.js'
 import { readBankStatementOriginal } from '../finance-cash/statement-read.js'
 import { readCashReceiptOriginal } from '../finance-cash/receipts.js'
 import { cashOriginalSha256 } from '../finance-cash/original.js'
+import { financeBookKeyWhere } from '../finance-entities/scope.js'
 import type { ArtifactSourceDeps } from '../finance-native-artifacts/source.js'
 import { collectDocumentFiles } from './document-files.js'
 import { collectPeriodFiles } from './period-evidence.js'
@@ -30,7 +31,7 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
   const native = documentsIncluded ? await prepareReceivableExport(db, actor) : null
   try {
     const data = await db.$transaction(async tx => {
-      const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: scope },
+      const book = await tx.financeCashBook.findUnique({ where: financeBookKeyWhere(scope),
         select: { id: true, currency: true, reportingTimezone: true } })
       const now = new Date()
       const result = emptyEvidence(scope, period, now, book?.reportingTimezone ?? 'UTC')

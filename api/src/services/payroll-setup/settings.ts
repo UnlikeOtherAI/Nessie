@@ -6,6 +6,7 @@ import { EmployerDetailsSchema, PayrollSettingsSchema, defaultPayrollSettings, P
 import { prepareFinanceNativeAccess, protectFinanceNativeAction, isFinanceNativePermissionRefusal } from '../finance-native-access.js'
 import { conflict, missing, digest } from '../finance-payroll/records.js'
 import { lockPayrollBook } from '../finance-payroll/book-lock.js'
+import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere } from '../finance-entities/scope.js'
 
 type Tx = Prisma.TransactionClient
 const view = { resourceType: 'finance_payroll_setup', action: 'view' } as const
@@ -34,7 +35,7 @@ export async function readPayrollSetup(db: PrismaClient, actor: AuthorizedAction
   return protectFinanceNativeAction(db, actor, [view], () => db.$transaction(async tx => {
     const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
     const today = dateString(new Date())
-    const book = await tx.payrollBook.findUnique({ where: { organizationId_teamId: scope }, include: {
+    const book = await tx.payrollBook.findUnique({ where: financeBookKeyWhere(scope), include: {
       settings: { orderBy: { revision: 'desc' } },
       employers: { include: { _count: { select: { employees: true } }, versions: { orderBy: { revision: 'desc' } },
         departments: { where: { archived: false }, orderBy: { name: 'asc' } } } },
@@ -119,8 +120,8 @@ export async function savePayrollSetup(db: PrismaClient, actor: AuthorizedAction
       await lockPayrollBook(tx, { organizationId, teamId })
       await access.lockForCommit(tx)
       await access.consume(tx)
-      const { id: bookId } = await tx.payrollBook.upsert({ where: { organizationId_teamId: { organizationId, teamId } },
-        create: { organizationId, teamId }, update: {}, select: { id: true } })
+      const { id: bookId } = await tx.payrollBook.upsert({ where: financeBookKeyWhere({ organizationId, teamId }),
+        create: { organizationId, teamId, entityKey: DEFAULT_FINANCE_ENTITY_KEY }, update: {}, select: { id: true } })
       const action = 'setup.' + command.action
       const inputHash = digest({ action, command })
       const receipt = await tx.payrollMutation.findUnique({ where: { bookId_key: { bookId, key } } })
