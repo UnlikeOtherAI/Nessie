@@ -232,11 +232,17 @@ test('L1: Belgium small-business VAT exemption and France cross-border e-reporti
     lines: [{ lineId: 'line-1', netAmount: '10.00', quantity: '1' }],
     numbering: { seriesId: id(8), issuerId: id(6), policy: FINANCE_NATIVE_NUMBERING_POLICY },
   }).status, 'refused')
-  // France non-VAT franchise en base micro-enterprise enters cross-border e-reporting on 2027-09-01.
+  // France non-VAT franchise en base requires explicit sme_or_micro tier for 2027 deferral; omitted tier fails closed at Sep 2026.
   assert.equal(evaluateFinanceNativeIssueRules(buildFixture('FR', {
     vat: false, vatStatus: 'non_registered', debtorCountry: 'US', placeOfSupply: 'US', supplyKind: 'services',
-    taxTreatment: 'out_of_scope', currency: 'USD', vatPeriodEnd: null, supplyDate: '2026-09-01', issueDate: '2026-09-01', dueDate: '2026-09-15',
+    taxTreatment: 'out_of_scope', currency: 'USD', vatPeriodEnd: null, enterpriseSizeTier: 'sme_or_micro',
+    supplyDate: '2026-09-01', issueDate: '2026-09-01', dueDate: '2026-09-15',
   })).status, 'accepted')
+  assert.equal(evaluateFinanceNativeIssueRules(buildFixture('FR', {
+    vat: false, vatStatus: 'non_registered', debtorCountry: 'US', placeOfSupply: 'US', supplyKind: 'services',
+    taxTreatment: 'out_of_scope', currency: 'USD', vatPeriodEnd: null,
+    supplyDate: '2026-09-01', issueDate: '2026-09-01', dueDate: '2026-09-15',
+  })).status, 'refused')
 })
 
 test('L2: Goods movement requires explicit destination, EU->NI Windsor Framework requires BT postcode, and all 28 VAT IDs verify checksums', () => {
@@ -271,8 +277,8 @@ test('L2: Goods movement requires explicit destination, EU->NI Windsor Framework
     assert.equal(deToXiInGb.evidence.mandatoryStatements?.some(s => s.includes('6a UStG')), false)
   }
 
-  // EU -> Northern Ireland (BT) without XI, blank GB postcode, and malformed nonblank GB postcode are all refused.
-  for (const postcode of ['BT1 5GS', null, 'INVALID-123']) {
+  // EU -> NI (BT) without XI, blank, malformed, and BFPO (BF1 1AA = Lisburn NI) postcodes are all refused.
+  for (const postcode of ['BT1 5GS', null, 'INVALID-123', 'BF1 1AA']) {
     assert.equal(evaluateFinanceNativeIssueRules(buildFixture('DE', {
       debtorCountry: 'GB', placeOfSupply: 'GB', serviceLocationCountry: 'GB', serviceLocationPostalCode: postcode,
       supplyKind: 'goods', taxTreatment: 'zero', recipientVatId: 'GB999999973',

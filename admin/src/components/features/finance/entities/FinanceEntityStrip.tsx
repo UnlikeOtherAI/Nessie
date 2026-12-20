@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useActiveFinanceEntity } from '../../../../facades/finance-entities/active-entity'
+import { useActiveFinanceEntity, withFinanceEntityParam } from '../../../../facades/finance-entities/active-entity'
 import { useFinanceEntities } from '../../../../facades/finance-entities/api'
 import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -9,16 +9,15 @@ import { CountryFlag } from '../../../shared/CountryFlag'
 export function FinanceEntityStrip() {
   const { t } = useTranslation('finance')
   const query = useFinanceEntities()
-  const { activeEntityId, selectEntity } = useActiveFinanceEntity()
+  const { activeEntity, activeEntityId, entitySelectionInvalid, selectEntity } = useActiveFinanceEntity()
   const open = useOpenRoute()
 
   if (query.isError || !query.data || !query.canUse()) return null
 
   const entities = query.data.entities.filter((entity) => !entity.archivedAt)
-  const defaultId = query.data.defaultEntityId
-  const selectedId = activeEntityId ?? defaultId
+  const selectedId = entitySelectionInvalid ? null : (activeEntity?.id ?? null)
   const openEntities = () => {
-    void open(financeSettingsPath('entities'))
+    void open(withFinanceEntityParam(financeSettingsPath('entities'), activeEntityId, entitySelectionInvalid))
   }
 
   if (entities.length === 0) {
@@ -76,10 +75,7 @@ export function FinanceEntityStrip() {
         <Button
           className="min-h-11 shrink-0"
           onClick={() => {
-            const path = selectedId
-              ? `/finance/live/compliance?entityId=${encodeURIComponent(selectedId)}`
-              : '/finance/live/compliance'
-            void open(path)
+            void open(withFinanceEntityParam('/finance/live/compliance', activeEntityId, entitySelectionInvalid))
           }}
           variant="secondary"
         >

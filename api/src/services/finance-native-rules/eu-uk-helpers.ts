@@ -162,8 +162,7 @@ export function isStandalonePdfIssuePermitted(
 ): boolean {
   const gate = spec.eInvoicing2026.pdfIssuePermitted
   const isVatGroup = Boolean(params.isVatGroup || params.enterpriseSizeTier === 'vat_group')
-  const isEarlyCohort = isVatGroup || params.enterpriseSizeTier === 'large_or_eti'
-  const isDeferredSmeCohort = !isEarlyCohort && (params.enterpriseSizeTier === 'sme_or_micro' || !params.isVatRegistered)
+  const isDeferredSmeCohort = !isVatGroup && params.enterpriseSizeTier === 'sme_or_micro'
   if (!params.isDomestic) {
     if (!gate.crossBorderB2b) return false
     const cutoff = isDeferredSmeCohort
@@ -181,9 +180,9 @@ export function isStandalonePdfIssuePermitted(
     return true
   }
   if (!gate.domesticB2bNonVat) return false
-  const nonVatCutoff = isEarlyCohort
-    ? (gate.phasedMandateFrom ?? gate.nonVatPhasedMandateFrom)
-    : gate.nonVatPhasedMandateFrom
+  const nonVatCutoff = isDeferredSmeCohort
+    ? (gate.nonVatPhasedMandateFrom ?? gate.phasedMandateFrom)
+    : (gate.phasedMandateFrom ?? gate.nonVatPhasedMandateFrom)
   if (nonVatCutoff && params.issueDate >= nonVatCutoff) return false
   return true
 }
@@ -324,6 +323,8 @@ export function classifyUkDeliveryDestination(
   if (!serviceLocation || serviceLocation.address.countryCode.value !== 'GB') return null
   const postal = serviceLocation.address.postalCode?.value.trim().toUpperCase() ?? ''
   if (!UK_POSTCODE_RE.test(postal)) return 'unresolved'
+  // BFPO postcodes (BF*) span Northern Ireland (e.g. BF1 Lisburn), GB, and overseas bases; treat as unresolved.
+  if (postal.startsWith('BF')) return 'unresolved'
   return postal.startsWith('BT') ? 'northern_ireland' : 'great_britain'
 }
 

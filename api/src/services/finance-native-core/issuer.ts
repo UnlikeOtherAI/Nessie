@@ -1,7 +1,8 @@
 import type { Prisma, PrismaClient, FinanceNativeSeries } from '@prisma/client'
 import { FinanceIssuerConfigurationSchema, FinanceNativeSeriesCreateSchema, FinanceNativeSeriesSchema,
   type AuthorizedActionContext, type FinanceNativeReceipt } from '@nessie/schemas'
-import { FinanceNativeIssuerQuerySchema, FinanceNativeIssuerSetupSchema, FinanceNativeIssuerStateSchema,
+import { FinanceNativeIssuerCommercialProfileSchema, FinanceNativeIssuerQuerySchema,
+  FinanceNativeIssuerSetupSchema, FinanceNativeIssuerStateSchema,
   FinanceNativeSeriesQuerySchema, type FinanceNativeIssuerSetup } from '@nessie/schemas/finance-native-operations'
 import type { z } from 'zod'
 import { FINANCE_NATIVE_ALL_ISSUER_RULESETS, FINANCE_NATIVE_NUMBERING_POLICY } from '@nessie/schemas/finance-native-rules'
@@ -71,6 +72,15 @@ export async function reviewFinanceNativeIssuerSetup(context: IssuerContext, com
     where: { ledgerId: context.ledgerId, issuerId: issuer.id }, orderBy: { version: 'desc' },
   }) : null
   if ((latest?.version ?? 0) !== command.expectedConfigurationVersion) return refuse('stale_issuer')
+  // HMRC VAT Valuation Tertiary Legislation §1(b) prohibits switching away from adopted HMRC period rates
+  // without prior HMRC agreement; refuse unilateral replacement or clearing of hmrc_period at the write boundary.
+  const latestProfile = latest?.commercialProfile
+    ? FinanceNativeIssuerCommercialProfileSchema.safeParse(latest.commercialProfile)
+    : null
+  if (latestProfile?.success && latestProfile.data.ukVatFxMethod === 'hmrc_period'
+    && command.commercialProfile?.ukVatFxMethod !== 'hmrc_period') {
+    return refuse('rules_refused')
+  }
   return { configuration, issuer, latest }
 }
 

@@ -169,7 +169,7 @@ export const FinanceDraftEditor = ({ id, renderIssueAction }: { id: string;
   const { activeEntityId, entitySelectionInvalid } = useActiveFinanceEntity()
   return (
     <FinanceDraftEditorInner
-      key={`${id}:${activeEntityId ?? 'default'}`}
+      key={`${id}:${entitySelectionInvalid ? 'invalid' : (activeEntityId ?? 'default')}`}
       id={id}
       renderIssueAction={renderIssueAction}
     />
