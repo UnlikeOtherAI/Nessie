@@ -3,7 +3,12 @@ import type { FinanceDraftEvidenceSource } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import type { AccountantSource } from '@nessie/schemas/finance-cash-reports'
 
-export type PackageScope = { organizationId: string; teamId: string }
+export type PackageScope = {
+  organizationId: string
+  teamId: string
+  entityKey?: string
+  entityId?: string | null
+}
 export type Period = { since: string; until: string }
 export type EvidenceRow = { id: string } & Record<string, unknown>
 export type Original = {

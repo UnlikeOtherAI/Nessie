@@ -111,7 +111,7 @@ dbTest('an explicitly granted successor can read a typed cash effect by key', { 
 
   // An idempotency row from before typed references can still be read only by its original actor.
   const book = await prisma.financeCashBook.findUniqueOrThrow({
-    where: { organizationId_teamId: { organizationId, teamId } }, select: { id: true },
+    where: { organizationId_teamId_entityKey: { organizationId, teamId, entityKey: 'default' } }, select: { id: true },
   })
   const original = await prisma.financeCashMutation.findUniqueOrThrow({
     where: { bookId_key: { bookId: book.id, key: billKey } }, select: { actorId: true, inputHash: true },

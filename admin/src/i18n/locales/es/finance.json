@@ -1836,6 +1836,7 @@
   },
   "bankSettings": {
     "tabs": {
+      "entities": "Entidades",
       "banks": "Conexiones bancarias",
       "reporting": "Informes",
       "labels": "Categorías y etiquetas",
@@ -1966,5 +1967,288 @@
     "accountant": "Contabilidad (solo lectura)",
     "all": "Todos los departamentos, incluidas las personas sin departamento",
     "help": "Pida ayuda a un administrador del equipo autorizado para asignar roles de nóminas o a un administrador de la plataforma."
+  },
+  "entities": {
+    "title": "Entidades comerciales",
+    "intro": "Gestione las empresas, autónomos, sociedades y cuentas personales de este equipo.",
+    "addTitle": "Añadir entidad comercial",
+    "empty": "Todavía no hay entidades añadidas.",
+    "defaultBadge": "Predeterminada",
+    "vatLabel": "IVA {{number}}",
+    "kinds": {
+      "company": "Empresa",
+      "sole_trader": "Autónomo",
+      "partnership": "Sociedad",
+      "personal": "Personal",
+      "branch": "Sucursal"
+    },
+    "fields": {
+      "name": "Nombre de la entidad",
+      "country": "País",
+      "kind": "Tipo de entidad",
+      "currency": "Moneda",
+      "legalForm": "Forma jurídica (opcional)",
+      "vatRegistered": "Registrada en IVA",
+      "vatNumber": "Número de IVA",
+      "companyRegistrationNumber": "Número de registro mercantil",
+      "taxId": "NIF / identificación fiscal",
+      "isDefault": "Establecer como entidad predeterminada"
+    },
+    "actions": {
+      "add": "Añadir entidad",
+      "save": "Guardar entidad",
+      "manage": "Gestionar entidades",
+      "setDefault": "Hacer predeterminada",
+      "archive": "Archivar"
+    },
+    "validation": {
+      "nameRequired": "Introduzca un nombre para la entidad.",
+      "currencyInvalid": "Introduzca un código de moneda ISO de 3 letras."
+    },
+    "status": {
+      "created": "Entidad añadida.",
+      "defaultUpdated": "Entidad predeterminada actualizada.",
+      "archived": "Entidad archivada."
+    },
+    "errors": {
+      "conflict": "Ya existe una entidad con ese nombre o identificador en este equipo.",
+      "notFound": "No se ha encontrado esta entidad.",
+      "denied": "No tiene permiso para gestionar entidades comerciales.",
+      "invalid": "Revise los datos de la entidad e inténtelo de nuevo.",
+      "unavailable": "No se pudieron cargar las entidades. Inténtelo de nuevo."
+    }
+  },
+  "compliance": {
+    "title": "Cumplimiento y registros",
+    "subtitle": "Sigue plazos legales, cambios en registros nacionales y formatos de exportación de 28 países.",
+    "navLabel": "Cumplimiento y registros",
+    "allEntities": "Todas las entidades",
+    "kpis": {
+      "overdue": "Plazos vencidos",
+      "dueSoon": "Vencen en 30 días",
+      "changes": "Cambios sin revisar",
+      "monitors": "Monitores activos"
+    },
+    "tabs": {
+      "deadlines": "Plazos",
+      "registers": "Registros nacionales",
+      "catalogue": "Exportaciones (28 países)"
+    },
+    "actions": {
+      "openCompliance": "Cumplimiento y registros",
+      "entityCalendar": "Calendario",
+      "seedYear": "Generar calendario {{year}}",
+      "addDeadline": "Añadir recordatorio / plazo",
+      "saveDeadline": "Guardar plazo",
+      "markSubmitted": "Marcar como presentado",
+      "adjust": "Ajustar fecha y recordatorios",
+      "saveAdjustment": "Guardar cambios",
+      "addMonitor": "Vigilar registro",
+      "saveMonitor": "Guardar monitor",
+      "openPortal": "Abrir portal",
+      "checkNow": "Comprobar ahora",
+      "recordCheck": "Registrar comprobación",
+      "saveCheck": "Guardar comprobación",
+      "acknowledge": "Confirmar",
+      "seedSelectEntityHint": "Selecciona una entidad concreta antes de generar su calendario fiscal."
+    },
+    "fields": {
+      "entityFilter": "Filtrar por entidad",
+      "entity": "Entidad empresarial",
+      "title": "Título",
+      "authority": "Autoridad",
+      "dueDate": "Fecha de vencimiento",
+      "category": "Categoría",
+      "exportFormat": "Formato de exportación",
+      "cadence": "Periodicidad",
+      "exportDialect": "Dialecto de exportación (opcional)",
+      "reminders": "Días de recordatorio previos (por comas)",
+      "notes": "Notas (opcional)",
+      "adjustmentReason": "Motivo del ajuste",
+      "externalCompanyId": "ID externo de empresa",
+      "monitorMode": "Modo de vigilancia",
+      "legalName": "Razón social",
+      "companyStatus": "Estado de la empresa",
+      "vatStatus": "Estado de IVA",
+      "accountsNextDue": "Próximas cuentas anuales",
+      "confirmationNextDue": "Próxima confirmación",
+      "publishedDate": "Fecha de publicación",
+      "taxYear": "Ejercicio fiscal"
+    },
+    "status": {
+      "submitted": "Presentado",
+      "dismissed": "Descartado",
+      "seeded": "Se generaron {{count}} plazos para {{year}}.",
+      "deadlineCreated": "Plazo añadido.",
+      "deadlineUpdated": "Plazo actualizado.",
+      "monitorSaved": "Monitor de registro guardado.",
+      "checkChanged": "Comprobación registrada ({{count}} cambios detectados).",
+      "checkUnchanged": "Registro comprobado. Sin cambios.",
+      "changeAcknowledged": "Cambio confirmado."
+    },
+    "countdown": {
+      "overdue": "{{count}} días de retraso",
+      "today": "Vence hoy",
+      "daysLeft": "quedan {{count}} días"
+    },
+    "adjustedBy": {
+      "manual": "Ajustado manualmente",
+      "agent": "Ajustado por agente",
+      "register_sync": "Sincronizado del registro"
+    },
+    "cadences": {
+      "real_time": "Tiempo real",
+      "monthly": "Mensual",
+      "quarterly": "Trimestral",
+      "annual": "Anual",
+      "one_off": "Puntual",
+      "event_driven": "Por evento",
+      "bi_monthly": "Bimestral",
+      "event_triggered": "Según evento"
+    },
+    "monitorModes": {
+      "auto_api": "API automática",
+      "manual_portal": "Portal manual",
+      "agent_check": "Revisión por agente"
+    },
+    "monitorStatuses": {
+      "pending": "Pendiente",
+      "ok": "Actualizado",
+      "changed": "Modificado",
+      "error": "Error"
+    },
+    "deadlines": {
+      "intro": "Plazos legales generados según la jurisdicción de cada entidad y recordatorios propios.",
+      "addTitle": "Añadir plazo personalizado",
+      "empty": "Aún no hay plazos. Selecciona una entidad y genera el calendario legal.",
+      "dueOn": "Vence el {{due}}",
+      "adjustedFrom": "Vence {{due}} (legal {{statutory}} · {{by}})",
+      "remindersList": "Recordatorios: {{days}}",
+      "noReminders": "ninguno"
+    },
+    "registers": {
+      "intro": "Vigila registros mercantiles oficiales de la UE y Reino Unido ante cambios de estado, IVA o plazos.",
+      "monitorsHeading": "Registros vigilados",
+      "addTitle": "Vigilar un registro nacional",
+      "autoDetectMode": "Automático según país",
+      "empty": "Aún no hay monitores configurados.",
+      "neverChecked": "nunca",
+      "lastChecked": "Última comprobación: {{when}}",
+      "changesHeading": "Cambios recientes en registros",
+      "noChanges": "Aún no se han registrado cambios.",
+      "acknowledged": "Confirmado",
+      "needsReview": "Requiere revisión",
+      "manualOnlyHint": "Las comprobaciones por API en directo no están disponibles para este país; usa Portal manual o Comprobación por agente."
+    },
+    "catalogue": {
+      "countryFilter": "País",
+      "allCountries": "Los {{count}} países (UE27 + Reino Unido)",
+      "showingCount": "Mostrando {{count}} jurisdicciones",
+      "exportsHeading": "Exportaciones y declaraciones legales",
+      "registersHeading": "Registros nacionales oficiales",
+      "publicApi": "API abierta",
+      "keyedApi": "API con clave",
+      "manualPortal": "Portal manual",
+      "signals": "Señales: {{signals}}"
+    },
+    "validation": {
+      "requiredFields": "Selecciona entidad e introduce título, autoridad y vencimiento (AAAA-MM-DD).",
+      "requiredRegisterFields": "Selecciona entidad e introduce su ID externo.",
+      "invalidReminders": "Introduce hasta 12 números enteros entre 0 y 365 separados por comas.",
+      "invalidDate": "Introduce fechas válidas con formato AAAA-MM-DD."
+    },
+    "errors": {
+      "notFound": "No se encontró este registro de cumplimiento.",
+      "conflict": "Ya existe un registro equivalente.",
+      "denied": "No tienes permiso para ver o modificar datos de cumplimiento.",
+      "invalid": "Revisa los valores introducidos e inténtalo de nuevo.",
+      "adapterUnavailable": "La API en vivo no está disponible para este registro. Registra una comprobación manual.",
+      "fetchFailed": "No se pudo conectar con el registro nacional. Inténtalo más tarde o regístralo manualmente.",
+      "unavailable": "No se pudieron cargar los datos de cumplimiento. Inténtalo de nuevo."
+    },
+    "formats": {
+      "xml": "XML",
+      "csv": "CSV",
+      "json": "JSON",
+      "xbrl": "XBRL",
+      "portal": "Portal",
+      "pdf": "PDF",
+      "txt": "TXT",
+      "sie4": "SIE4",
+      "none": "Ninguno"
+    },
+    "apiKinds": {
+      "public_open_api": "API abierta",
+      "keyed_api": "API con clave",
+      "manual_or_agent": "Manual / agente"
+    },
+    "signals": {
+      "legal_name": "Razón social",
+      "status": "Estado societario",
+      "registered_address": "Domicilio social",
+      "annual_accounts": "Cuentas anuales",
+      "accounts_next_due": "Próximo vencimiento de cuentas",
+      "confirmation_next_due": "Próxima declaración de confirmación",
+      "officers": "Administradores",
+      "annual_return_due": "Vencimiento de la declaración anual",
+      "accounts_filed": "Cuentas presentadas",
+      "naf_code": "Código de actividad NAF",
+      "vat_status": "Estado de IVA",
+      "vat_number": "Número de IVA"
+    },
+    "categories": {
+      "vat": "Declaración de IVA",
+      "vat_ledger": "Libro registro de IVA",
+      "ec_sales": "Operaciones intracomunitarias",
+      "intrastat": "Intrastat",
+      "einvoice": "Facturación electrónica",
+      "cit": "Impuesto sobre sociedades",
+      "cit_advance": "Pago fraccionado IS",
+      "annual_accounts": "Cuentas anuales",
+      "confirmation_statement": "Declaración de confirmación",
+      "beneficial_owner": "Titular real",
+      "payroll": "Nóminas",
+      "payroll_annual": "Resumen anual de nóminas",
+      "saft_export": "Exportación SAF-T",
+      "dac8": "DAC8",
+      "other": "Otros"
+    }
+  },
+  "terms": {
+    "screenTitle": "Términos de Finanzas y CFO",
+    "heading": "Términos y Aviso Legal de Finanzas y Agente CFO",
+    "versionBadge": "Versión {{version}}",
+    "intro": "Antes de abrir Finanzas o usar el agente CFO, lea y confirme estos términos.",
+    "aiWarningTitle": "Los agentes de IA cometen errores — verifique siempre con una persona competente",
+    "aiWarningBody": "Aunque los agentes de IA son muy capaces, pueden cometer y cometen errores (incluidos errores de cálculo, clasificaciones incorrectas, normas desactualizadas o errores de extracción). Cada resultado, cifra y borrador DEBE ser revisado y verificado siempre por una persona competente antes de confiar en él o presentarlo ante cualquier autoridad.",
+    "sections": {
+      "notFinancialServiceTitle": "Solo herramienta de software e IA — no es un servicio financiero, fiscal, contable ni de auditoría",
+      "notFinancialServiceBody": "Nessie (operado por UnlikeOtherAI) es únicamente una herramienta de software y flujo de trabajo con IA. No es una entidad de servicios financieros, asesor financiero, firma de contabilidad o auditoría ni asesor fiscal, y no presta asesoramiento financiero, de inversión, legal, contable ni fiscal regulado.",
+      "ukTitle": "Reino Unido (FCA / FSMA 2000)",
+      "ukBody": "UnlikeOtherAI / Nessie no está autorizado ni regulado por la Financial Conduct Authority (FCA) bajo la Financial Services and Markets Act 2000 (FSMA 2000, s.19), y no ofrece asesoramiento financiero o de inversión regulado, auditoría legal ni representación fiscal o contable regulada.",
+      "czTitle": "República Checa (KDP ČR / ČNB)",
+      "czBody": "UnlikeOtherAI / Nessie no es un asesor fiscal registrado (daňový poradce conforme a la Ley n.º 523/1992 Sb. / KDP ČR), no es auditor legal (auditor conforme a la Ley n.º 93/2009 Sb.), no es una empresa contable bajo la Ley de Licencias Comerciales (živnostenský zákon, n.º 455/1991 Sb.) y no está supervisado por el Banco Nacional Checo (ČNB).",
+      "responsibilityTitle": "Su responsabilidad exclusiva y final",
+      "responsibilityBody": "Usted — y su empresa, órgano estatutario (statutární orgán) o su contable o asesor fiscal cualificado designado — asumen la responsabilidad legal exclusiva y final de verificar cada cálculo, cifra, asiento contable, factura, recibo, nómina y declaración fiscal, así como de presentar declaraciones y pagos ante HMRC, Companies House, Finanční správa ČR, ČSSZ, aseguradoras sanitarias o cualquier otra autoridad.",
+      "liabilityTitle": "Limitación de responsabilidad y excepciones legales obligatorias",
+      "liabilityBody": "En la máxima medida permitida por la ley aplicable, UnlikeOtherAI / Nessie no asume responsabilidad alguna por pérdidas, sanciones fiscales, intereses, plazos vencidos o errores derivados de confiar en las herramientas de Finanzas o en el agente CFO.",
+      "statutoryCarveOut": "Nada en estos términos limita o excluye ninguna responsabilidad que no pueda limitarse o excluirse legalmente según la ley aplicable, incluida la responsabilidad por fraude, tergiversación fraudulenta, muerte o lesiones personales causadas por negligencia conforme a la Unfair Contract Terms Act 1977 del Reino Unido (UCTA 1977 s.2), o daños causados intencionadamente, por negligencia grave o a derechos naturales conforme al artículo 2898 del Código Civil checo (Ley n.º 89/2012 Sb.).",
+      "optOutNotice": "Si no está de acuerdo con estos términos, no debe acceder a la sección de Finanzas ni utilizar el agente CFO."
+    },
+    "auditNoticeTitle": "Registro inmutable de aceptación",
+    "auditNoticeBody": "Su aceptación de la versión {{version}} (SHA-256 {{digest}}…) se guarda en un registro de auditoría inmutable con su cuenta, correo electrónico, marca de tiempo UTC del servidor, dirección IP, idioma de la interfaz, zona horaria y firma del navegador como prueba legal del acuerdo.",
+    "acknowledgementsHeading": "Confirme las cuatro declaraciones para continuar",
+    "checks": {
+      "notFinancialService": "Entiendo que Nessie / UnlikeOtherAI es solo una herramienta de software e IA — no una entidad regulada por la FCA, asesor fiscal (daňový poradce), auditor legal ni firma contable.",
+      "userResponsibleForVerificationAndFiling": "Acepto la responsabilidad exclusiva y final (junto con mi órgano estatutario o contable/asesor fiscal designado) de verificar cada cifra y presentar declaraciones y pagos ante HMRC, Companies House, Finanční správa ČR, ČSSZ, aseguradoras sanitarias u otras autoridades.",
+      "aiMakesMistakesHumanReviewRequired": "Entiendo que los agentes de IA pueden cometer y cometen errores, y que cada resultado, cálculo y borrador debe ser revisado y verificado por una persona competente antes de su uso o presentación.",
+      "liabilityLimitsAndAuditLogConsent": "Acepto la limitación de responsabilidad (sujeta a las excepciones legales obligatorias del Reino Unido y la República Checa) y reconozco que mi aceptación quedará registrada de forma permanente con marca de tiempo, dirección IP, idioma, zona horaria y firma del navegador."
+    },
+    "acceptAndContinue": "Aceptar y continuar",
+    "accepting": "Registrando aceptación…",
+    "declineAndLeave": "Rechazar y salir",
+    "loadError": "No se pudo verificar el estado de los términos de Finanzas y CFO. Inténtelo de nuevo.",
+    "submitError": "No se pudo registrar su aceptación. Compruebe su conexión e inténtelo de nuevo.",
+    "retry": "Intentar de nuevo"
   }
 }

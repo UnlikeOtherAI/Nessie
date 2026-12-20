@@ -65,7 +65,7 @@ dbTest('signed bank originals preserve published storage and charge only a commi
       base64: bytes.toString('base64') })
   }
   const book = await prisma.financeCashBook.findUniqueOrThrow({
-    where: { organizationId_teamId: { organizationId, teamId } }, select: { id: true },
+    where: { organizationId_teamId_entityKey: { organizationId, teamId, entityKey: 'default' } }, select: { id: true },
   })
   const { userId } = await prisma.agentAccessCredential.findUniqueOrThrow({ where: { id: f.credentialIds.full },
     select: { userId: true } })

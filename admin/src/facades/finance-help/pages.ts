@@ -12,7 +12,7 @@ export const FINANCE_HELP_PAGES = [
   'ledger', 'ledgerProposal', 'ledgerAccount', 'ledgerHistory', 'ledgerSources', 'ledgerClose', 'ledgerNewJournal',
   'ledgerJournal', 'employee', 'ownPayslip', 'employeeReceipt', 'payroll', 'payRunStart', 'payRun',
   'payRunCorrection', 'payEntry', 'payAmountsImport', 'payPeople', 'payPerson', 'payPeopleImport',
-  'staffPayslip', 'payTime', 'monthEnd',
+  'staffPayslip', 'payTime', 'monthEnd', 'compliance',
   'bankConnections', 'ledgerStatements', 'ledgerStatementActivity', 'unknown',
 ] as const
 export type FinanceHelpPageId = typeof FINANCE_HELP_PAGES[number]
@@ -27,6 +27,7 @@ const payrollRoutes: readonly [string, FinanceHelpPageId][] = [
   ['/finance/live/payroll/people/import', 'payPeopleImport'],
   ['/finance/live/payroll/time', 'payTime'],
   ['/finance/live/month-end', 'monthEnd'],
+  ['/finance/live/compliance', 'compliance'],
   ['/finance/live/me/payslips/:ownPayslipId', 'ownPayslip'],
   ['/finance/live/me/receipts/:submissionId', 'employeeReceipt'],
   ['/finance/live/payroll/runs/:runId', 'payRun'],
@@ -109,7 +110,7 @@ export const financeHelpPage = (pathname: string, search = ''): FinanceHelpPageI
   const [root, live, section, ...rest] = pathname.split('/').filter(Boolean)
   if (root !== 'finance' || (live !== undefined && live !== 'live')) return 'unknown'
   if (!section) return 'home'
-  if (section === 'payroll' || section === 'me' || section === 'month-end') {
+  if (section === 'payroll' || section === 'me' || section === 'month-end' || section === 'compliance') {
     return payrollRoutes.find(([pattern]) => matchPath(pattern, pathname))?.[1] ?? 'unknown'
   }
   const query = new URLSearchParams(search)

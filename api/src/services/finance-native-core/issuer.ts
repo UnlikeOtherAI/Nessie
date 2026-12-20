@@ -10,6 +10,11 @@ import { financeNativeHash } from './commitment.js'
 import { refuseFinanceNativeCore as refuse } from './errors.js'
 import { executeFinanceNativeMutation, type FinanceNativeTransaction } from './transaction.js'
 import type { FinanceProposalCommit } from '../finance-proposals.js'
+import {
+  FinanceEntityError,
+  resolveFinanceEntityKey,
+  type FinanceEntityRef,
+} from '../finance-entities/scope.js'
 
 type IssuerContext = Pick<FinanceNativeTransaction, 'tx' | 'organizationId' | 'teamId' | 'ledgerId'>
 
@@ -56,9 +61,25 @@ export async function reviewFinanceNativeSeriesSetup(context: IssuerContext,
   return issuer
 }
 
+const resolveOptionalLedgerEntityKey = async (
+  db: PrismaClient,
+  scope: { organizationId: string; teamId: string },
+  entityRef?: FinanceEntityRef,
+): Promise<string | undefined> => {
+  if (!entityRef?.entityId && !entityRef?.entityKey) return undefined
+  try {
+    const resolved = await resolveFinanceEntityKey(db, scope, entityRef.entityId ?? entityRef.entityKey)
+    return resolved.entityKey
+  } catch (error) {
+    if (error instanceof FinanceEntityError) return refuse('scope_not_found')
+    throw error
+  }
+}
+
 /** Partial setup is intentionally persisted. No configuration state grants issue or chooses tax defaults. */
 export const configureFinanceNativeIssuer = (db: PrismaClient, actor: AuthorizedActionContext,
-  input: unknown, runtime?: FinanceNativeRuntime, approval?: FinanceProposalCommit<FinanceNativeReceipt>) =>
+  input: unknown, runtime?: FinanceNativeRuntime, approval?: FinanceProposalCommit<FinanceNativeReceipt>,
+  entityRef?: FinanceEntityRef) =>
   executeFinanceNativeMutation(db, actor, input, {
   schema: FinanceNativeIssuerSetupSchema, action: 'issuer.configure',
   prepare: async (context, command) => {
@@ -77,10 +98,11 @@ export const configureFinanceNativeIssuer = (db: PrismaClient, actor: Authorized
         commercialProfile: command.commercialProfile as Prisma.InputJsonValue } })
     } }
   },
-}, runtime, approval)
+}, runtime, approval, entityRef)
 
 export const createFinanceNativeSeries = (db: PrismaClient, actor: AuthorizedActionContext,
-  input: unknown, runtime?: FinanceNativeRuntime, approval?: FinanceProposalCommit<FinanceNativeReceipt>) =>
+  input: unknown, runtime?: FinanceNativeRuntime, approval?: FinanceProposalCommit<FinanceNativeReceipt>,
+  entityRef?: FinanceEntityRef) =>
   executeFinanceNativeMutation(db, actor, input, {
   schema: FinanceNativeSeriesCreateSchema, action: 'series.create',
   prepare: async (context, command) => {
@@ -92,14 +114,18 @@ export const createFinanceNativeSeries = (db: PrismaClient, actor: AuthorizedAct
         numberingPolicy: command.numberingPolicy as Prisma.InputJsonValue, operationId: context.operationId } })
     } }
   },
-}, runtime, approval)
+}, runtime, approval, entityRef)
 
 export const readFinanceNativeIssuer = (db: PrismaClient, actor: AuthorizedActionContext,
-  input: unknown, runtime?: FinanceNativeRuntime) => {
+  input: unknown, runtime?: FinanceNativeRuntime, entityRef?: FinanceEntityRef) => {
   const query = FinanceNativeIssuerQuerySchema.parse(input)
   return withFinanceNativeRead(db, actor, 'finance_issuer', async current => {
-    const ledger = await db.financeNativeLedger.findFirst({ where: { id: query.ledgerId,
-      organizationId: current.tenant.organizationId, teamId: current.tenant.teamId! }, select: { id: true } })
+    const scope = { organizationId: current.tenant.organizationId, teamId: current.tenant.teamId! }
+    const entityKey = await resolveOptionalLedgerEntityKey(db, scope, entityRef)
+    const ledger = await db.financeNativeLedger.findFirst({
+      where: { id: query.ledgerId, ...scope, ...(entityKey !== undefined ? { entityKey } : {}) },
+      select: { id: true },
+    })
     if (!ledger) return refuse('scope_not_found')
     const version = await db.financeNativeIssuerVersion.findFirst({
       where: { ledgerId: ledger.id, ...(query.version ? { version: query.version } : {}),
@@ -112,11 +138,15 @@ export const readFinanceNativeIssuer = (db: PrismaClient, actor: AuthorizedActio
     ledgerId: query.ledgerId, issuerId: query.issuerId, version: query.version } : undefined)
 }
 export const readFinanceNativeSeries = (db: PrismaClient, actor: AuthorizedActionContext,
-  input: unknown, runtime?: FinanceNativeRuntime) => {
+  input: unknown, runtime?: FinanceNativeRuntime, entityRef?: FinanceEntityRef) => {
   const query = FinanceNativeSeriesQuerySchema.parse(input)
   return withFinanceNativeRead(db, actor, 'finance_issuer', async current => {
-    const ledger = await db.financeNativeLedger.findFirst({ where: { id: query.ledgerId,
-      organizationId: current.tenant.organizationId, teamId: current.tenant.teamId! }, select: { id: true } })
+    const scope = { organizationId: current.tenant.organizationId, teamId: current.tenant.teamId! }
+    const entityKey = await resolveOptionalLedgerEntityKey(db, scope, entityRef)
+    const ledger = await db.financeNativeLedger.findFirst({
+      where: { id: query.ledgerId, ...scope, ...(entityKey !== undefined ? { entityKey } : {}) },
+      select: { id: true },
+    })
     if (!ledger) return refuse('scope_not_found')
     const row = await db.financeNativeSeries.findFirst({ where: { ledgerId: ledger.id, id: query.seriesId } })
     return row ? seriesValue(row) : null
@@ -125,12 +155,15 @@ export const readFinanceNativeSeries = (db: PrismaClient, actor: AuthorizedActio
 
 /** Finite canonical inventory. Exceeding the bound refuses instead of implying a complete truncated list. */
 export const listFinanceNativeSeries = (db: PrismaClient, actor: AuthorizedActionContext,
-  input: unknown, runtime?: FinanceNativeRuntime) => {
+  input: unknown, runtime?: FinanceNativeRuntime, entityRef?: FinanceEntityRef) => {
   const query = FinanceNativeIssuerQuerySchema.pick({ ledgerId: true }).parse(input)
   return withFinanceNativeRead(db, actor, 'finance_issuer', async current => {
-    if (!await db.financeNativeLedger.findFirst({ where: { id: query.ledgerId,
-      organizationId: current.tenant.organizationId, teamId: current.tenant.teamId! }, select: { id: true } }))
-      return refuse('scope_not_found')
+    const scope = { organizationId: current.tenant.organizationId, teamId: current.tenant.teamId! }
+    const entityKey = await resolveOptionalLedgerEntityKey(db, scope, entityRef)
+    if (!await db.financeNativeLedger.findFirst({
+      where: { id: query.ledgerId, ...scope, ...(entityKey !== undefined ? { entityKey } : {}) },
+      select: { id: true },
+    })) return refuse('scope_not_found')
     const rows = await db.financeNativeSeries.findMany({ where: { ledgerId: query.ledgerId },
       orderBy: { id: 'asc' }, take: 101 })
     if (rows.length > 100) return refuse('transaction_failed')

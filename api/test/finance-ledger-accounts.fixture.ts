@@ -8,7 +8,9 @@ type Account = Pick<Extract<GeneralLedgerCommand, { action: 'account' }>, 'code'
 /** Seed a chart in its own freshly opened book, keeping the operation and account in one transaction. */
 export async function seedLedgerAccounts<T extends Record<string, Account>>(db: PrismaClient,
   scope: { organizationId: string; teamId: string }, actorId: string, chart: T) {
-  const book = await db.financeGeneralLedgerBook.findUniqueOrThrow({ where: { organizationId_teamId: scope } })
+  const book = await db.financeGeneralLedgerBook.findUniqueOrThrow({
+    where: { organizationId_teamId_entityKey: { ...scope, entityKey: 'default' } },
+  })
   const rows = Object.entries(chart).map(([label, data]) => ({ label, data, id: randomUUID() }))
   await db.$transaction(async tx => {
     const last = await tx.financeGeneralLedgerOperation.findFirstOrThrow({

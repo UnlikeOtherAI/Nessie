@@ -18,6 +18,7 @@ import { Icon } from '../../../primitives/icons'
 import { FinanceNativeSummary } from './FinanceNativeSummary'
 import { FinanceDraftState } from '../drafts/FinanceDraftState'
 import { CashOverview } from '../cash/CashReportsWorkspace'
+import { FinanceEntityStrip } from '../entities/FinanceEntityStrip'
 
 const quiet = 'admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start'
 
@@ -71,6 +72,7 @@ export const FinanceNativeHome = () => {
     <PageBody>
       {newInvoice.storageFailed && <FinanceDraftState state="storage" />}
       {!admission.enabled ? <><p role="status">{t('pilot')}</p>{admission.teamId && ownDesk}</> : <>
+        <FinanceEntityStrip />
         {failed.length > 0 && <div role="alert"><p>{t('state.unavailable')}</p>
           <button className={quiet} type="button" onClick={() => failed.forEach(read => read.refetch())}>{t('retry')}</button>
         </div>}

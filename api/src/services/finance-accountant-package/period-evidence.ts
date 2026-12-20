@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { lockFinanceCashBook, prepareCashActions } from '../finance-cash/command-book.js'
+import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere } from '../finance-entities/scope.js'
 import { FinanceCashError } from '../finance-cash/values.js'
 import { retainTicketBytes } from '../finance-native-legal/custody.js'
 import { readRetainedTicket } from './retained-ticket.js'
@@ -16,8 +17,8 @@ export async function linkPeriodEvidence(db: PrismaClient, files: FileService, a
     await lockFinanceCashBook(tx, scope)
     for (const access of accesses) await access.lockForCommit(tx)
     for (const access of accesses) await access.consume(tx)
-    const book = await tx.financeCashBook.upsert({ where: { organizationId_teamId: scope }, update: {},
-      create: scope, select: { id: true } })
+    const book = await tx.financeCashBook.upsert({ where: financeBookKeyWhere(scope), update: {},
+      create: { ...scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY }, select: { id: true } })
     const where = { bookId: book.id, month }
     const ref = { attachmentId, source: { kind: 'ticket' as const, id: ticketId } }
     await retainTicketBytes({ tx, actor, ...scope }, files, ref)

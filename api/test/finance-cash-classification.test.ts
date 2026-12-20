@@ -59,7 +59,10 @@ async function classificationWorld(t: test.TestContext) {
     saveCashClassificationChange(db, author, key, { label })
   const openAccount = async () => {
     const scope = { organizationId: org.id, teamId: actor.tenant.teamId! }
-    const book = await db.financeCashBook.upsert({ where: { organizationId_teamId: scope }, create: scope, update: {} })
+    const book = await db.financeCashBook.upsert({
+      where: { organizationId_teamId_entityKey: { ...scope, entityKey: 'default' } },
+      create: { ...scope, entityKey: 'default' }, update: {},
+    })
     const { id: accountId } = await db.financeCashAccount.create({ data: {
       bookId: book.id, name: 'Yen', openedOn: cashDate('2024-01-01'), currency: 'JPY', opening: '0',
     } })

@@ -93,6 +93,7 @@ function LiveFinanceMenu({ pathname }: { pathname: string }) {
   const books = []
   if (hasCash || (payroll.canUse() && payroll.data?.canExportPapers))
     books.push(dest('/finance/live/month-end', t('cashReports.monthEnd'), 'calendarClock'))
+  if (hasCash) books.push(dest('/finance/live/compliance', t('compliance.navLabel'), 'calendarClock'))
   if (hasCash) books.push(cashDest('reports', 'barChart'))
   if (hasLedger) books.push(dest(generalLedgerPath, t('ledger.title'), 'book'))
   if (books.length) groups.push(group('books', books, native('groups.books')))
