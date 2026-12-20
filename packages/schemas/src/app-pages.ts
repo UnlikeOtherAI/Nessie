@@ -72,6 +72,8 @@ export const APP_PAGES: readonly AppPage[] = [
     does: 'Automated checks that fail on GitHub.' },
   { path: '/dev/model-preferences', name: 'Model preferences', menu: 'Dev › Model preferences', guide: 'dev#model-preferences',
     does: 'Which AI model the team’s coding agents pick for each kind of work, and how much effort they spend.' },
+  { path: '/dev/deeptest', name: 'DeepTest', menu: 'Dev › DeepTest', guide: 'dev',
+    does: 'Security checks run on this team’s projects, and the reports they produce.' },
 
   // Docs
   { path: '/knowledge-base', name: 'Docs', menu: 'Docs', guide: 'documents',
