@@ -23,7 +23,8 @@ const PERSON_TONE: Record<AccessPersonState, PillTone> = {
  * Who may use DeepTest here and on what terms: the agreement and who signed
  * it, the reader's own identity check, and everybody in a security project
  * with whether they can open it yet. It is where somebody finds out why a
- * colleague still cannot see a finding.
+ * colleague still cannot see a finding. With nobody in a project yet, the
+ * list is left out.
  */
 export const DeepTestAccessTab = ({ access, document, onOpenAgreement, people }: DeepTestAccessTabProps) => {
   const { t } = useTranslation('deepTest')
@@ -52,37 +53,39 @@ export const DeepTestAccessTab = ({ access, document, onOpenAgreement, people }:
         </p>
       </Section>
 
-      <Section description={t('access.people.text')} title={t('access.people.title')}>
-        <DataTable<AccessPerson>
-          columns={[
-            { key: 'person', header: t('access.people.person'), render: (person) => (
-              <div className="grid min-w-0 gap-0.5">
-                <span className="truncate font-medium text-[color:var(--tx)]">{person.name}</span>
-                <span className="truncate text-xs text-[color:var(--tx3)]">{person.projects.join(', ')}</span>
-              </div>
-            ) },
-            { key: 'identity', header: t('access.people.identity'), width: '17rem', render: (person) => (
-              <div className="grid justify-items-start gap-1">
-                <Pill height="control" tone={PERSON_TONE[person.state]} uppercase={false}>
-                  {t(`access.people.state.${person.state}`)}
-                </Pill>
-                <span className="text-xs text-[color:var(--tx3)]">
-                  {person.state === 'verified' && person.verifiedAt
-                    ? t('access.people.verifiedOn', { date: words.date(person.verifiedAt) })
-                    : t(`access.people.note.${person.state}`)}
-                </span>
-              </div>
-            ) },
-          ]}
-          empty={null}
-          expandable={false}
-          label={t('access.people.title')}
-          layout="fixed"
-          rowKey={(person) => person.id}
-          rows={people}
-          stackBelowSm
-        />
-      </Section>
+      {people.length > 0 ? (
+        <Section description={t('access.people.text')} title={t('access.people.title')}>
+          <DataTable<AccessPerson>
+            columns={[
+              { key: 'person', header: t('access.people.person'), render: (person) => (
+                <div className="grid min-w-0 gap-0.5">
+                  <span className="truncate font-medium text-[color:var(--tx)]">{person.name}</span>
+                  <span className="truncate text-xs text-[color:var(--tx3)]">{person.projects.join(', ')}</span>
+                </div>
+              ) },
+              { key: 'identity', header: t('access.people.identity'), width: '17rem', render: (person) => (
+                <div className="grid justify-items-start gap-1">
+                  <Pill height="control" tone={PERSON_TONE[person.state]} uppercase={false}>
+                    {t(`access.people.state.${person.state}`)}
+                  </Pill>
+                  <span className="text-xs text-[color:var(--tx3)]">
+                    {person.state === 'verified' && person.verifiedAt
+                      ? t('access.people.verifiedOn', { date: words.date(person.verifiedAt) })
+                      : t(`access.people.note.${person.state}`)}
+                  </span>
+                </div>
+              ) },
+            ]}
+            empty={null}
+            expandable={false}
+            label={t('access.people.title')}
+            layout="fixed"
+            rowKey={(person) => person.id}
+            rows={people}
+            stackBelowSm
+          />
+        </Section>
+      ) : null}
     </div>
   )
 }

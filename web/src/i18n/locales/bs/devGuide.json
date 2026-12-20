@@ -272,5 +272,10 @@
     "title": "Organizujte sesije T3 Code",
     "text": "U Dev → Work → Sve sesije programiranja otvorite ⋯ da zakačite, odgodite, zaključite ili arhivirate sesiju. Grupe mogu sadržavati sesije s više računara. Sesiju možete vratiti iz arhive. Meni je i na sesiji, zadatku i u zapisniku. Glavna sesija ostaje otvorena dok je zadatak u toku ili na pregledu.",
     "availability": "U meniju zadatka i zapisa možete zaključiti, ponovo otvoriti, grupisati, arhivirati ili vratiti sesiju. Uključite Thread Groups u T3 Codeu pod Postavke → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Otvorite <strong>Dev → DeepTest</strong> da pročitate primjer izvještaja i isprobate provjeru identiteta i sporazum na oglednim podacima.",
+    "access": "Nakon toga otvorite <strong>Pristup</strong> da vidite primjer sporazuma i simulirani status provjere identiteta. Lista osoba prikazuje se kada u ovoj kartici postoji sigurnosni projekt."
   }
 }

@@ -272,5 +272,10 @@
     "title": "T3 Code -istuntojen järjestäminen",
     "text": "Avaa Dev → Work → Kaikki koodausistunnot ja valitse ⋯, kun haluat kiinnittää, siirtää myöhemmäksi, päättää tai arkistoida istunnon. Ryhmä voi sisältää istuntoja usealta tietokoneelta. Palauta istunto arkistosta. Valikko on myös istunnossa, tehtävässä ja lokissa. Pääistunto pysyy auki, kun tehtävä on kesken tai tarkastettavana.",
     "availability": "Tehtävän ja lokin valikossa voit päättää, avata uudelleen, ryhmitellä, arkistoida tai palauttaa istunnon. Ota Thread Groups käyttöön T3 Codessa kohdassa Asetukset → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Avaa <strong>Dev → DeepTest</strong>, niin voit lukea esimerkkiraportin ja kokeilla henkilöllisyyden tarkistusta ja sopimusta esimerkkitiedoilla.",
+    "access": "Avaa sitten <strong>Pääsy</strong>, niin näet esimerkkisopimuksen ja henkilöllisyyden tarkistuksen simuloidun tilan. Henkilöluettelo näkyy, kun tällä välilehdellä on tietoturvaprojekti."
   }
 }

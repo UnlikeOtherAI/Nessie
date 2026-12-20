@@ -272,5 +272,10 @@
     "title": "A T3 Code-munkamenetek rendezése",
     "text": "A Dev → Work → Összes kódolási munkamenet alatt nyisd meg a ⋯ menüt a munkamenet rögzítéséhez, elhalasztásához, lezárásához vagy archiválásához. Egy csoportban több számítógép munkamenetei is lehetnek. Az archivált munkamenet visszaállítható. A menü a munkamenetnél, a feladatnál és a naplóban is elérhető. A fő munkamenet nyitva marad, amíg a feladat folyamatban vagy felülvizsgálat alatt van.",
     "availability": "A jegy és a napló menüjében lezárhatod, újranyithatod, csoportosíthatod, archiválhatod vagy visszaállíthatod a munkamenetet. A Thread Groups beállítást a T3 Code Beállítások → Labs menüjében kapcsold be."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Nyisd meg a <strong>Dev → DeepTest</strong> menüpontot, ahol elolvashatsz egy mintajelentést, és mintaadatokkal kipróbálhatod a személyazonosság ellenőrzését és a megállapodást.",
+    "access": "Ezután nyisd meg a <strong>Hozzáférés</strong> lapot a mintamegállapodás és a személyazonosság-ellenőrzés szimulált állapotának megtekintéséhez. A személyek listája akkor jelenik meg, ha ezen a lapon van biztonsági projekt."
   }
 }

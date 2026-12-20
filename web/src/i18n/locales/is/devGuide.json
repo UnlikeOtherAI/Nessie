@@ -272,5 +272,10 @@
     "title": "Skipuleggja T3 Code-lotur",
     "text": "Í Dev → Work → Allar forritunarlotur skaltu opna ⋯ til að festa, fresta, ljúka eða setja lotu í safn. Hópur getur innihaldið lotur frá fleiri en einni tölvu. Endurheimtu lotu úr safninu. Valmyndin er einnig í lotunni, verkbeiðninni og ferilskránni. Aðallotan er opin meðan unnið er að verkbeiðninni eða hún er í yfirferð.",
     "availability": "Í valmynd verksins og annálsins má ljúka lotu, opna hana aftur, flokka hana, setja í safn eða endurheimta. Kveiktu á Thread Groups í T3 Code undir Stillingar → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Opnaðu <strong>Dev → DeepTest</strong> til að lesa sýniskýrslu og prófa auðkenningarferlið og samkomulagið með sýnigögnum.",
+    "access": "Opnaðu síðan <strong>Aðgang</strong> til að sjá sýnishorn samkomulagsins og hermda stöðu auðkenningarinnar. Listi yfir fólk birtist þegar öryggisverkefni er á þessum flipa."
   }
 }

@@ -272,5 +272,10 @@
     "title": "Mengatur sesi T3 Code",
     "text": "Di Dev → Work → Semua sesi pemrograman, buka ⋯ untuk menyematkan, menunda, menyelesaikan, atau mengarsipkan sesi. Grup dapat memuat sesi dari beberapa komputer. Pulihkan sesi dari arsip. Menu ini juga ada di sesi, tiket, dan log. Sesi utama tetap terbuka selama tiket dikerjakan atau ditinjau.",
     "availability": "Menu tiket dan log memungkinkan Anda menuntaskan, membuka kembali, mengelompokkan, mengarsipkan, atau memulihkan sesi. Aktifkan Thread Groups di T3 Code melalui Pengaturan → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Buka <strong>Dev → DeepTest</strong> untuk membaca contoh laporan dan mencoba pemeriksaan identitas serta perjanjian dengan data contoh.",
+    "access": "Setelah itu, buka <strong>Akses</strong> untuk melihat contoh perjanjian dan status pemeriksaan identitas yang disimulasikan. Daftar orang muncul saat ada proyek keamanan di tab ini."
   }
 }

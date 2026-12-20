@@ -272,5 +272,10 @@
     "title": "Urejanje sej T3 Code",
     "text": "V Dev → Work → Vse seje programiranja odprite ⋯, da sejo pripnete, odložite, zaključite ali arhivirate. Skupine lahko združujejo seje iz več računalnikov. Arhivirano sejo lahko obnovite. Meni je tudi v seji, zahtevku in dnevniku. Glavna seja ostane odprta, dokler je zahtevek v delu ali v pregledu.",
     "availability": "V meniju opravila in dnevnika lahko sejo zaključite, znova odprete, združite v skupino, arhivirate ali obnovite. V T3 Code v Nastavitve → Labs vklopite Thread Groups."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Odprite <strong>Dev → DeepTest</strong>, preberite vzorčno poročilo ter z vzorčnimi podatki preizkusite preverjanje identitete in sporazum.",
+    "access": "Nato odprite <strong>Dostop</strong> in si oglejte vzorčni sporazum ter simulirano stanje preverjanja identitete. Seznam oseb se prikaže, ko je na tem zavihku varnostni projekt."
   }
 }

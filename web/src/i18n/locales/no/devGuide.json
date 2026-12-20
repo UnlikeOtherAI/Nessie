@@ -272,5 +272,10 @@
     "title": "Organiser T3 Code-økter",
     "text": "Åpne ⋯ under Dev → Work → Alle kodeøkter for å feste, utsette, avslutte eller arkivere en økt. Grupper kan samle økter fra flere datamaskiner. Gjenopprett en økt fra arkivet. Menyen finnes også på økten, oppgaven og i loggen. Hovedøkten forblir åpen mens oppgaven pågår eller blir gjennomgått.",
     "availability": "I menyen på oppgaven og i loggen kan du avslutte, åpne på nytt, gruppere, arkivere og gjenopprette økten. Slå på Thread Groups i T3 Code under Innstillinger → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Åpne <strong>Dev → DeepTest</strong> for å lese en eksempelrapport og prøve identitetskontrollen og avtalen med eksempeldata.",
+    "access": "Åpne deretter <strong>Tilgang</strong> for å se eksempelavtalen og den simulerte statusen for identitetskontrollen. Listen over personer vises når denne fanen har et sikkerhetsprosjekt."
   }
 }

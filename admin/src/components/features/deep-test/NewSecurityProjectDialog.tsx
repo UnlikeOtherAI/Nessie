@@ -222,7 +222,7 @@ export const NewSecurityProjectDialog = ({
               <Input disabled={busy} onChange={(event) => setName(event.target.value)} value={name} />
             </FormField>
             <div className="grid gap-1.5">
-              <RecipientBar agents={[]} disabled={busy} label={t('new.people.people')} onChange={setPeople}
+              <RecipientBar agents={[]} closeAfterSelection disabled={busy} label={t('new.people.people')} onChange={setPeople}
                 placeholder={t('new.people.search')} recipients={people} token={null} users={users} />
             </div>
             <Notice tone="neutral">{t('new.people.note')}</Notice>

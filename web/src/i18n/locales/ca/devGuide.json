@@ -272,5 +272,10 @@
     "title": "Organitza les sessions de T3 Code",
     "text": "A Dev → Work → Totes les sessions de programació, obre ⋯ per fixar, ajornar, donar per acabada o arxivar una sessió. Els grups poden reunir sessions de diversos ordinadors. Restaura una sessió des de l’arxiu. També hi ha el menú a la sessió, al tiquet i al registre. La sessió principal es manté oberta mentre el tiquet està en curs o en revisió.",
     "availability": "El menú del tiquet i del registre permet tancar, reobrir, agrupar, arxivar i restaurar la sessió. Activa Thread Groups a T3 Code, a Configuració → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Obre <strong>Dev → DeepTest</strong> per llegir un informe d’exemple i provar la verificació de la identitat i l’acord amb dades de mostra.",
+    "access": "Després, obre <strong>Accés</strong> per veure l’acord d’exemple i l’estat simulat de la teva identitat. La llista de persones apareix quan hi ha un projecte de seguretat en aquesta pestanya."
   }
 }

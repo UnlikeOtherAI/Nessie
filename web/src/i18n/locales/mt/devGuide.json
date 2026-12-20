@@ -272,5 +272,10 @@
     "title": "Organizza s-sessjonijiet ta’ T3 Code",
     "text": "F’Dev → Work → Is-sessjonijiet kollha tal-kodiċi, iftaħ ⋯ biex twaħħal, tipposponi, tagħlaq jew tarkivja sessjoni. Grupp jista’ jiġbor sessjonijiet minn diversi kompjuters. Irrestawra sessjoni mill-arkivju. Il-menu jinsab ukoll fis-sessjoni, fil-biljett u fir-reġistru. Is-sessjoni ewlenija tibqa’ miftuħa waqt li l-biljett ikun għaddej jew qed jiġi rivedut.",
     "availability": "Mill-menu tal-biljett u tar-reġistru tista’ tagħlaq, terġa’ tiftaħ, tiggruppa, tarkivja jew tirrestawra s-sessjoni. Ixgħel Thread Groups f’T3 Code minn Settings → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Iftaħ <strong>Dev → DeepTest</strong> biex taqra rapport ta’ eżempju u tipprova l-verifika tal-identità u l-ftehim b’dejta ta’ eżempju.",
+    "access": "Imbagħad iftaħ <strong>Aċċess</strong> biex tara l-ftehim ta’ eżempju u l-istatus simulat tal-verifika tal-identità tiegħek. Il-lista tan-nies tidher meta jkun hemm proġett tas-sigurtà f’din it-tab."
   }
 }

@@ -272,5 +272,10 @@
     "title": "Uspořádání relací T3 Code",
     "text": "V části Dev → Práce → Všechny relace programování otevřete nabídku ⋯. Relaci můžete připnout, odložit, uzavřít nebo archivovat. Skupiny spojují relace z více počítačů. Relaci můžete obnovit z archivu. Nabídku najdete i v relaci, úkolu a jeho protokolu. Hlavní relace zůstává otevřená, dokud je úkol rozpracovaný nebo v kontrole.",
     "availability": "V nabídce úkolu a protokolu můžete relaci uzavřít, znovu otevřít, seskupit, archivovat nebo obnovit. Skupiny vláken zapnete v T3 Code v Nastavení → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "V nabídce <strong>Vývoj → DeepTest</strong> si můžete přečíst ukázkovou zprávu a vyzkoušet ověření totožnosti a práci se smlouvou na vzorových datech.",
+    "access": "Po dokončení kroků otevřete <strong>Přístup</strong>. Uvidíte ukázkovou smlouvu a simulovaný stav ověření totožnosti. Seznam lidí se zobrazí, jakmile je v této kartě bezpečnostní projekt."
   }
 }

@@ -272,5 +272,10 @@
     "title": "T3 Code sesiju kārtošana",
     "text": "Sadaļā Dev → Work → Visas programmēšanas sesijas atveriet ⋯, lai piespraustu, atliktu, pabeigtu vai arhivētu sesiju. Grupā var apvienot sesijas no vairākiem datoriem. Atjaunojiet sesiju no arhīva. Izvēlne ir arī sesijā, uzdevumā un žurnālā. Galvenā sesija paliek atvērta, kamēr uzdevums tiek veikts vai pārskatīts.",
     "availability": "Uzdevuma un žurnāla izvēlnē sesiju var pabeigt, atvērt no jauna, grupēt, arhivēt vai atjaunot. T3 Code iestatījumos atveriet Labs un ieslēdziet Thread Groups."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Atveriet <strong>Dev → DeepTest</strong>, lai izlasītu pārskata piemēru un ar parauga datiem izmēģinātu identitātes pārbaudi un vienošanās procesu.",
+    "access": "Pēc tam atveriet <strong>Piekļuve</strong>, lai skatītu vienošanās paraugu un simulēto identitātes pārbaudes statusu. Personu saraksts tiek parādīts, ja šajā cilnē ir drošības projekts."
   }
 }

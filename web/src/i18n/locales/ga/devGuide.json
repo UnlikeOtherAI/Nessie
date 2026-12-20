@@ -272,5 +272,10 @@
     "title": "Seisiúin T3 Code a eagrú",
     "text": "In Dev → Work → Gach seisiún códaithe, oscail ⋯ chun seisiún a phionnáil, a chur ar athló, a chríochnú nó a chur sa chartlann. Is féidir le grúpa seisiúin ó roinnt ríomhairí a choinneáil. Cuir seisiún ar ais ón gcartlann. Tá an roghchlár ar an seisiún, ar an ticéad agus sa loga freisin. Fanann an príomhsheisiún ar oscailt fad atá an ticéad ar siúl nó faoi athbhreithniú.",
     "availability": "Sa roghchlár ar an ticéad agus sa loga is féidir seisiún a chríochnú, a chur ar ais sa liosta gníomhach, a ghrúpáil, a chur sa chartlann nó a aischur. Cumasaigh Thread Groups in T3 Code faoi Socruithe → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Oscail <strong>Dev → DeepTest</strong> chun tuarascáil shamplach a léamh agus triail a bhaint as an tseiceáil aitheantais agus an comhaontú le sonraí samplacha.",
+    "access": "Ansin oscail <strong>Rochtain</strong> chun an comhaontú samplach agus stádas ionsamhlaithe do sheiceála aitheantais a fheiceáil. Taispeántar liosta na ndaoine nuair atá tionscadal slándála sa chluaisín seo."
   }
 }

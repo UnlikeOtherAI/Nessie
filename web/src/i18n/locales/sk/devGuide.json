@@ -272,5 +272,10 @@
     "title": "Usporiadanie relácií T3 Code",
     "text": "V časti Dev → Work → Všetky relácie programovania otvorte ⋯. Reláciu môžete pripnúť, odložiť, uzavrieť alebo archivovať. Skupiny môžu spájať relácie z viacerých počítačov. Reláciu môžete obnoviť z archívu. Ponuka je aj v relácii, úlohe a denníku. Hlavná relácia zostáva otvorená, kým sa na úlohe pracuje alebo sa kontroluje.",
     "availability": "V ponuke úlohy a záznamu môžete reláciu uzavrieť, znovu otvoriť, zoskupiť, archivovať alebo obnoviť. Skupiny vlákien zapnete v T3 Code v Nastaveniach → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Otvorte <strong>Dev → DeepTest</strong>, prečítajte si ukážkovú správu a na vzorových údajoch si vyskúšajte overenie totožnosti a prácu s dohodou.",
+    "access": "Potom otvorte <strong>Prístup</strong>. Zobrazí sa ukážková dohoda a simulovaný stav overenia vašej totožnosti. Zoznam ľudí sa zobrazí, keď je na tejto karte bezpečnostný projekt."
   }
 }

@@ -272,5 +272,10 @@
     "title": "T3 Code’i seansside korraldamine",
     "text": "Ava Dev → Work → Kõik kodeerimisseansid ja vali ⋯, et seanss kinnitada, edasi lükata, lõpetada või arhiivida. Rühm võib koondada mitme arvuti seansse. Taasta seanss arhiivist. Menüü on ka seansi, tööülesande ja logi juures. Põhiseanss jääb avatuks, kuni tööülesanne on töös või ülevaatamisel.",
     "availability": "Ülesande ja logi menüüs saab seansi lõpetada, uuesti avada, rühmitada, arhiivida või taastada. Lülita T3 Code’is sisse Thread Groups menüüs Seaded → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Ava <strong>Dev → DeepTest</strong>, et lugeda näidisaruannet ning proovida näidisandmetega isikusamasuse kontrolli ja lepingu sõlmimist.",
+    "access": "Seejärel ava <strong>Juurdepääs</strong>, et näha näidislepingut ja oma isikusamasuse kontrolli simuleeritud olekut. Inimeste loend ilmub, kui sellel vahekaardil on turbeprojekt."
   }
 }
