@@ -413,6 +413,7 @@ export function useNativeChatPreview(
   const homeAction = (nativeEvent: NativeChatAction, owner: string) => {
     if (nativeEvent.id === 'team-picker') runScript('window.__nessieToggleTeamMenu?.(16)')
     else if (nativeEvent.id === 'account') runScript('window.__nessieToggleAccountMenu?.()')
+    else if (nativeEvent.id === 'present-account-web') runScript('window.__nessieOpenWebAccountMenu?.()')
     else if (nativeEvent.id === 'create' && nativeEvent.value.startsWith('channel:')) {
       const projectId = nativeEvent.value.slice('channel:'.length)
       runScript(`window.__nessieCreateChannelForProject?.(${JSON.stringify(projectId)})`)

@@ -8,6 +8,7 @@ import { recordNativeDestination, returningCreation, returningSection } from './
 
 type Transport = {
   restoreLaunch(origin: string, admin: string): Promise<{ scope: string[]; rejected: boolean }>
+  renewLaunch(owner: string, revision: string): Promise<'renewed' | 'stale' | 'rejected' | 'restricted' | 'unavailable'>
   openLaunch(address: string, section: string): string
   dismissLaunchSheet(child: string, parent: string): boolean
   endLaunch(): void
@@ -43,6 +44,8 @@ export function useAndroidStart(input: {
   const scope = useRef<string[]>([])
   const current = useRef<Page | undefined>(undefined)
   const started = useRef(false)
+  const renewing = useRef(false)
+  const pendingRenewal = useRef<NativeChatAction | undefined>(undefined)
 
   const hosted = useCallback((path: string, action?: NativeChatAction) => {
     const { handoff, wake, push } = latest.current
@@ -114,33 +117,82 @@ export function useAndroidStart(input: {
   }, [back, input.enabled])
 
   useEffect(() => {
-    if (!input.enabled || !input.push || !page || page.address === input.push) return
+    if (!input.enabled || !input.push || !page) return
+    if (page.address === input.push) {
+      if (painted === page.owner) latest.current.acknowledge(page.address)
+      return
+    }
+    // Keep the notification pending while a creation draft is open.
+    if (isComposeSheet(page.address)) return
     open(input.push)
-  }, [input.enabled, input.push, open, page])
+  }, [input.enabled, input.push, open, page, painted])
 
   useEffect(() => {
-    if (!input.enabled || !page || painted === page.owner) return
+    if (!input.enabled || !page || rotating || painted === page.owner) return
     const timeout = setTimeout(() => hosted(page.address), ANDROID_PAGE_HANDOFF_MS)
     return () => clearTimeout(timeout)
-  }, [hosted, input.enabled, page, painted])
+  }, [hosted, input.enabled, page, painted, rotating])
+
+  const renew = async (event: NativeChatAction) => {
+    if (renewing.current) {
+      pendingRenewal.current = event
+      return
+    }
+    const active = current.current
+    if (!active) return
+    if (!transport?.renewLaunch) {
+      hosted(active.address)
+      return
+    }
+    renewing.current = true
+    setRotating(true)
+    try {
+      // A sheet can close while its 401 is queued. If that owner was already
+      // retired, service the retained parent's request instead. Kotlin checks
+      // the revision again so two refusals rotate a shared cookie only once.
+      let request: NativeChatAction | undefined = event
+      while (request) {
+        pendingRenewal.current = undefined
+        const result = await transport.renewLaunch(request.owner, request.value)
+        const config = latest.current
+        if (!config.enabled || !current.current) return
+        if (result === 'rejected' || result === 'restricted') {
+          config.rejected()
+          config.wake()
+          return
+        }
+        if (result === 'unavailable') {
+          hosted(current.current.address)
+          return
+        }
+        request = pendingRenewal.current
+      }
+    } catch {
+      if (latest.current.enabled && current.current) hosted(current.current.address)
+    } finally {
+      pendingRenewal.current = undefined
+      renewing.current = false
+      setRotating(false)
+    }
+  }
 
   const receive = (event: NativeChatAction) => {
     const config = latest.current
     const route = current.current
     if (!config.enabled || !route) return
-    if (route.parent && route.parent.owner === event.owner && event.id === 'renew') {
-      hosted(route.address)
+    if (event.id === 'renew' && (route.owner === event.owner || route.parent?.owner === event.owner)) {
+      void renew(event)
       return
     }
     if (route.owner !== event.owner) return
     if (event.id === 'ready') {
       setPainted(route.owner)
       config.acknowledge(route.address)
-    } else if (event.id === 'renew') hosted(route.address)
-    else if (event.id === 'present-web') hosted(route.address, event)
+    } else if (event.id === 'present-web') hosted(route.address, event)
     else if (!config.covered && painted === route.owner) {
       const creation = event.id === 'create' ? returningCreation(event.value) : undefined
-      if (creation) open(creation)
+      if (event.id === 'account') open('/account-menu')
+      else if (creation) open(creation)
       else if (event.id === 'navigate') {
         if (route.address === '/channels/new') history.current.pop()
         open(event.value)
@@ -152,8 +204,8 @@ export function useAndroidStart(input: {
         if (removed && selected === removed) history.current.pop()
         open(removed && selected === removed ? '/comms/customers?view=people' : parent ?? '/comms/customers')
       } else if (event.id === 'back' || event.id === 'close') back()
-      else if (!['status-ink', 'creation-available', 'membership-changed'].includes(event.id)) {
-        hosted(route.address, event)
+      else if (!['status-ink', 'creation-available', 'membership-changed', 'accounts'].includes(event.id)) {
+        hosted(route.address === '/account-menu' ? '/channels' : route.address, event)
       }
     }
   }

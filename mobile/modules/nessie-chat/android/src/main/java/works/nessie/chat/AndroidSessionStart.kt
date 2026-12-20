@@ -31,7 +31,7 @@ internal class AndroidSessionStart {
     /** Called on Expo's background queue after the first native frame and splash transition.
      * The WebView stays unmounted for the whole rotation, including committing Set-Cookie.
      * Neither the cookie nor the issued bearer crosses the React Native bridge. */
-    fun restore(context: Context, client: OkHttpClient, origin: String, admin: String): Session? {
+    fun restore(context: Context, client: OkHttpClient, origin: String, admin: String, previous: Session? = null): Session? {
         val settings = settings(context)
         val saved = settings.all
         val slot = saved["slot"] as? String ?: return null
@@ -49,17 +49,11 @@ internal class AndroidSessionStart {
             .apply { if (slot.isNotEmpty()) header("x-nessie-account-slot", slot) }
             .post("{}".toRequestBody("application/json".toMediaType())).build()
         val transport = client.newBuilder().retryOnConnectionFailure(false).callTimeout(10, TimeUnit.SECONDS).build()
-        val data = transport.newCall(request).execute().use { response ->
-            if (settings.all != saved || cookies.getCookie(endpoint)?.split(';')?.map(String::trim)
-                    ?.singleOrNull { it.startsWith("$name=") } != cookie) return null
+        val (data, updates) = transport.newCall(request).execute().use { response ->
             val updates = response.headers("Set-Cookie").filter { it.startsWith("$name=") }
-            if (updates.isNotEmpty()) {
-                for (update in updates) cookies.setCookie(endpoint, update)
-                cookies.flush()
-            }
             if (response.code == 401 || response.code == 403) throw Rejected()
             if (!response.isSuccessful || updates.isEmpty()) return null
-            JSONObject(requireNotNull(response.body).string()).getJSONObject("data")
+            JSONObject(requireNotNull(response.body).string()).getJSONObject("data") to updates
         }
         val me = data.getJSONObject("me")
         val selection = me.getJSONObject("context")
@@ -77,22 +71,57 @@ internal class AndroidSessionStart {
             .flatMap { it.rows("projects") }.flatMap { it.rows("teams") }.filter { it.text("teamId") == team }
         val label = teams.firstOrNull()?.text("teamName").orEmpty()
         val token = data.text("token").takeIf { it.isNotBlank() } ?: return null
-        val grant = mapOf("generation" to UUID.randomUUID().toString(), "token" to token, "userId" to user,
+        if (previous != null && (previous.scope != listOf(user, org, team) || previous.slot != slot)) throw Rejected()
+        val generation = previous?.grant?.getValue("generation") ?: UUID.randomUUID().toString()
+        val grant = mapOf("generation" to generation, "token" to token, "userId" to user,
             "organizationId" to org, "teamId" to team, "adminOrigin" to admin,
             "messageLinkEntry" to (saved["messageLinkEntry"] as? String).orEmpty(),
             "teams" to JSONArray().put(JSONObject().put("id", team).put("label", label)).toString())
-        return Session(origin, grant, sections)
+        // Check the server identity and the current local selection before changing the shared cookie jar.
+        if (settings.all != saved || cookies.getCookie(endpoint)?.split(';')?.map(String::trim)
+                ?.singleOrNull { it.startsWith("$name=") } != cookie) return null
+        for (update in updates) cookies.setCookie(endpoint, update)
+        cookies.flush()
+        return Session(origin, grant, sections, slot)
+    }
+
+    /** Only the account picker requests all signed-in slots. It needs a public
+     * label and user ID, never the slot or cookies in the screen model. */
+    fun accounts(client: OkHttpClient, session: Session): List<JSONObject> {
+        val endpoint = session.origin + "/api/auth/accounts"
+        val header = CookieManager.getInstance().getCookie(endpoint).orEmpty().split(';')
+            .map(String::trim).filter {
+                val name = it.substringBefore('=')
+                name == "nessie_refresh" || name.startsWith("nessie_refresh_") &&
+                    name.length > "nessie_refresh_".length && validSlot(name.removePrefix("nessie_refresh_"))
+            }.joinToString("; ")
+        if (header.isEmpty()) return emptyList()
+        val request = Request.Builder().url(endpoint).header("Cookie", header)
+            .header("Origin", session.grant.getValue("adminOrigin")).build()
+        return client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) return emptyList()
+            val accounts = JSONObject(requireNotNull(response.body).string()).obj("data").rows("accounts")
+            accounts.map { it.obj("user") }.filter { it.id.isNotBlank() && it.id != session.grant["userId"] }
+                .distinctBy { it.id }.map { user ->
+                    JSONObject().put("user", JSONObject().put("id", user.id)
+                        .put("displayName", user.text("displayName").ifBlank { user.text("email") }))
+                }
+        }
     }
 
     // A refusal invalidates the cached menu. A network failure can still recover via Admin.
     class Rejected : Exception()
 
-    class Session(val origin: String, val grant: Map<String, String>, val sections: Set<String>?) {
+    class Session(val origin: String, val grant: Map<String, String>, val sections: Set<String>?, val slot: String = "") {
         var owner: String? = null
         var parentOwner: String? = null
+        var renewedAt: Long? = null
+        fun owns(id: String): Boolean = id == owner || id == parentOwner
+        fun permits(address: String): Boolean = listOf("channels", "comms", "dev").any { permits(address, it) }
         // App shortcuts and push URLs are hints. Use the freshly issued policy and
         // require that the address actually belongs to the requested section.
         fun permits(address: String, section: String): Boolean {
+            if (address == "/account-menu") return section == "channels"
             val root = address.substringBefore('?').removePrefix("/").substringBefore('/')
             if (root == "compose") return when (address.substringBefore('?')) {
                 "/compose/channel", "/compose/project", "/compose/ticket" -> section == "channels"
@@ -112,6 +141,7 @@ internal class AndroidSessionStart {
     }
 
     companion object {
+        fun isSheet(address: String) = address == "/account-menu" || address.startsWith("/compose/")
         fun clear(context: Context, generation: String? = null) {
             val prefs = context.getSharedPreferences("nessie-return", Context.MODE_PRIVATE)
             if (generation == null || prefs.getString("generation", null) == generation) prefs.edit().clear().apply()

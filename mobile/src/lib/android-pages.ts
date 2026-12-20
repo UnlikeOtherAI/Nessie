@@ -26,6 +26,7 @@ export function returningCreation(action: string) {
 }
 
 export function returningSection(address: string, tablet: boolean) {
+  if (address === '/account-menu') return 'channels'
   if (address === '/comms' || address === '/dev') return returningMenu(address)
   if (!isComposePage(address, tablet)) return undefined
   const [path, query] = address.split('?', 2)

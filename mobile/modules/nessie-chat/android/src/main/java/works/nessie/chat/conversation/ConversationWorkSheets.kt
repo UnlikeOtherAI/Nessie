@@ -101,6 +101,7 @@ private fun ConversationResearchBrief(session: PageSession, id: String, close: (
     val requests = remember(id) { ResearchRequests() }
     val edits = remember(id) { BriefEdits() }
     var reply by remember(id) { mutableStateOf("") }
+    var lastReply by remember(id) { mutableStateOf("") }
     var tier by remember(id) { mutableStateOf("full") }
     var publish by remember(id) { mutableStateOf(false) }
     var confirming by remember(id) { mutableStateOf(false) }
@@ -132,7 +133,10 @@ private fun ConversationResearchBrief(session: PageSession, id: String, close: (
             try {
                 session.post("$path/$operation", requests.identify(operation, payload))
                 requests.accepted()
-                if (operation == "messages") reply = ""
+                if (operation == "messages") {
+                    lastReply = payload.text("message")
+                    if (reply.trim() == lastReply) reply = ""
+                }
                 edits.reset()
             } catch (failure: PageFailure) {
                 if (failure.detail?.text("code") != "DEEP_WATER_BRIEF_REVISION_CONFLICT") throw failure
@@ -158,10 +162,20 @@ private fun ConversationResearchBrief(session: PageSession, id: String, close: (
                 else -> author.conversationLabel()
             }
             if (name.isNotEmpty()) NessieText(name, role = NessieTextRole.Label)
-            NessieText(message.text("content"), selectable = true)
+            if (author.text("kind") == "planner") TranscriptText(session, message.text("content"))
+            else NessieText(message.text("content"), selectable = true)
         }
         if (replying) NessieSpinner(label = t("%@ is replying…", planner))
-        if (brief.obj("plannerTurn").optBoolean("retryable")) NessieErrorState(t("DeepWater’s research planner couldn’t answer."))
+        val turn = brief.obj("plannerTurn")
+        if (turn.text("status") == "failed") {
+            NessieErrorState(t("DeepWater’s research planner couldn’t answer."), layout = NessieStateLayout.Inline)
+            if (turn.optBoolean("retryable") && drafting && viewer.optBoolean("canEdit")) {
+                if (lastReply.isBlank()) NessieText(t("Write your reply again below to send it."))
+                else NessieButton(t("Send again"), {
+                    submit("messages", edits.body(brief, true).put("message", lastReply))
+                }, enabled = edit && edits.problem(brief) == null)
+            }
+        }
         if (drafting) {
             val questions = brief.rows("openQuestions")
             if (questions.isNotEmpty()) NessieSection(title = t("Questions from the planner")) {

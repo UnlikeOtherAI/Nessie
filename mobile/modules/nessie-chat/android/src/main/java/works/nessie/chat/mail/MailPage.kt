@@ -118,7 +118,7 @@ internal fun MailPage(session: PageSession) {
     }
     BackHandler(enabled = LocalPagePresented.current && reading != null) { selection = null }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val split = list && maxWidth >= 700.dp
+        val split = list && maxWidth >= 600.dp
         Row(Modifier.fillMaxSize()) {
             if (split || reading == null) Box(Modifier.weight(if (reading == null) 1f else 0.42f)) {
                 MailDestination(session, actions, directory, tail, account, query, folder, reading,

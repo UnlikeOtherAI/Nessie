@@ -24,12 +24,14 @@ const fixtures = dev ? (await import('../dev-native/fixture.mjs')).createNativeD
   : (await import('../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs')).createTabletNavigationFixtures()
 if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
 const resume = androidChannels && process.env.ANDROID_RESUME_FIXTURE
+const refreshDelay = Math.max(0, Math.min(12_000, Number(process.env.ANDROID_REFRESH_DELAY_MS) || 0))
 const launchEvents = []
 function recordLaunch(event) {
   launchEvents.push({ event, at: Date.now() })
   if (launchEvents.length > 40) launchEvents.shift()
 }
 let rotation = 0
+let expired = false
 let documents = 0
 const recentRequests = []
 const clientStates = []
@@ -113,6 +115,8 @@ const server = createServer(async (incoming, response) => {
     if (resume && incoming.method === 'POST' && url.pathname === '/api/auth/refresh'
       && incoming.headers['x-nessie-session-client'] === 'native-android') {
       recordLaunch('refresh')
+      if (refreshDelay) await new Promise(resolve => setTimeout(resolve, refreshDelay))
+      if (response.destroyed) return
       const valid = incoming.headers.cookie === 'nessie_refresh=fixture' + rotation
       if (!valid || resume === 'denied') { response.writeHead(401).end(); return }
       const request = { url: () => url.origin + '/api/auth/me', method: () => 'GET',
@@ -122,6 +126,7 @@ const server = createServer(async (incoming, response) => {
         const me = json.data
         if (resume === 'changed') me.context.teamId = 'another-team'
         if (resume === 'no-dev') me.context.allowedSections = ['channels', 'comms']
+        recordLaunch('rotated')
         response.writeHead(200, { 'content-type': 'application/json',
           'set-cookie': 'nessie_refresh=fixture' + (++rotation) + '; Path=/api/auth; HttpOnly; Max-Age=3600' })
         response.end(JSON.stringify({ data: { me, token: 'connected-mail-e2e-token' } }))
@@ -137,6 +142,14 @@ const server = createServer(async (incoming, response) => {
         return
       }
       const native = androidChannels && !incoming.headers['sec-fetch-mode'] && !incoming.headers.referer
+      if (native && !expired && rotation && resume === 'expire-sheet' &&
+          url.pathname === '/api/v1/tasks/projects' && incoming.method === 'GET') {
+        expired = true
+        recordLaunch('expired')
+        response.writeHead(401, { 'content-type': 'application/json' })
+        response.end(JSON.stringify({ error: { code: 'UNAUTHORIZED' } }))
+        return
+      }
       if (native && url.pathname === '/api/v1/messaging/channels') recordLaunch('directory')
       if (native && /^\/api\/v1\/messaging\/threads\/[^/]+\/(?:messages|read)$/.test(url.pathname)) {
         const record = event => {

@@ -137,8 +137,18 @@ for these checks. Use the synthetic account, never a customer account.
 - In print-studio, open the waiting card above the composer, close it and jump
   to its original message. Answer once and confirm the prompt disappears.
 - In Alex work → Launch checklist, open the PDF, change to the second page and
-  close it. Reopen the message and inspect the PNG. Neither action should launch
-  a file chooser. Verify Save separately.
+  close it. Reopen the message and inspect the PNG, Word and plain text files.
+  The Word document includes “Table value 42”. None should launch a file chooser.
+  Verify Save separately.
+- In Dev → Work, select Done, open Approve the colour proof and press Back.
+  The completed item should still be visible. Open shows Check the print layout.
+- Set `ANDROID_REFRESH_DELAY_MS=5500` and tap a native destination while the
+  refresh is pending. Check for refresh, rotated and native content with no
+  intervening document. Repeat at 12000 to exercise the ten-second timeout.
+- With `ANDROID_RESUME_FIXTURE=expire-sheet`, reopen the signed-in app and
+  choose New channel. Type a name during the second refresh. The name and
+  parent directory must survive the 401. Dismiss the sheet and check that
+  the document count has stayed constant through both refreshes.
 - In Calendar, find Sofia Rossi by name. Compare the overlapping meetings and
   the busy-only interval. Open an event and go Back without leaving Calendar.
   Select a free interval, invite Sofia and check the invitation count.

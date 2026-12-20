@@ -10,6 +10,13 @@ import { checkDirectory, checkFirstEmail, checkMailbox, checkOutbox } from './jo
 import { checkActivity, checkNewsletterDraft, checkRecordTask } from './families.check.mjs'
 import { CUSTOMER_PICTURE_URL } from '../../../admin/e2e/comms/customer-pictures.mjs'
 
+const nativeStatus = (url, headers) => new Promise((resolve, reject) => {
+  get(url, { headers }, response => {
+    response.resume()
+    resolve(response.statusCode)
+  }).on('error', reject)
+})
+
 async function startFixture(t, flags = {}) {
   const assets = createServer((request, response) => {
     assert.equal(request.url, '/')
@@ -84,7 +91,8 @@ test('a visible Dev shortcut can lose access at native refresh', { timeout: 3000
 })
 
 test('Android rotates a session twice without requesting another document', { timeout: 30000 }, async t => {
-  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_RESUME_FIXTURE: '1' })
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_RESUME_FIXTURE: '1',
+    ANDROID_REFRESH_DELAY_MS: '60' })
   const first = await fetch(origin, { headers: { 'sec-fetch-dest': 'document' } })
   const cookie = response => response.headers.get('set-cookie')?.split(';')[0]
   const renew = value => fetch(origin + '/api/auth/refresh', {
@@ -101,9 +109,34 @@ test('Android rotates a session twice without requesting another document', { ti
   const state = await (await fetch(origin + '/__tablet-state')).json()
   assert.equal(state.documents, 1)
   assert.equal(state.rotation, 2)
+  assert.deepEqual(state.launchEvents.map(row => row.event),
+    ['document', 'refresh', 'rotated', 'refresh', 'refresh', 'rotated'])
   const mail = await fetch(origin + '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads/thread-1',
     { headers: { authorization: 'Bearer connected-mail-e2e-token' } })
   assert.match((await mail.json()).data.messages[0].body, /mailto:proof\+print@studio.invalid/)
+})
+
+test('a sheet can renew a refused credential without booting another document', async t => {
+  const origin = await startFixture(t, {
+    ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1', ANDROID_RESUME_FIXTURE: 'expire-sheet',
+  })
+  const cookie = response => response.headers.get('set-cookie')?.split(';')[0]
+  const first = await fetch(origin, { headers: { 'sec-fetch-dest': 'document' } })
+  const renew = previous => fetch(origin + '/api/auth/refresh', {
+    method: 'POST', headers: { 'x-nessie-session-client': 'native-android', cookie: cookie(previous) }, body: '{}',
+  })
+  const session = await renew(first)
+  const projects = () => fetch(origin + '/api/v1/tasks/projects', {
+    headers: { authorization: 'Bearer connected-mail-e2e-token' },
+  })
+  assert.equal(await nativeStatus(origin + '/api/v1/tasks/projects', {
+    authorization: 'Bearer connected-mail-e2e-token',
+  }), 401)
+  assert.equal((await renew(session)).status, 200)
+  assert.equal((await (await projects()).json()).data[0].name, 'Studio')
+  const state = await (await fetch(origin + '/__tablet-state')).json()
+  assert.equal(state.documents, 1)
+  assert.equal(state.rotation, 2)
 })
 
 test('signed-in Clients fixture serves the real shell and API on one loopback origin', { timeout: 30000 }, async t => {
@@ -148,17 +181,11 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   assert.deepEqual(await reportGrant(grant), ['/comms/dashboard'])
   await t.test('a Dashboard retry recovers exactly one team-scoped native queue failure', async () => {
     const queue = origin + '/api/v1/comms/overview/queue?tab=open&teamId=' + me.context.teamId
-    const status = (url, headers) => new Promise((resolve, reject) => {
-      get(url, { headers }, response => {
-        response.resume()
-        resolve(response.statusCode)
-      }).on('error', reject)
-    })
     assert.equal((await control('fail-next-dashboard-queue')).dashboardQueueReads, 0)
-    assert.equal(await status(queue, {}), 401)
-    assert.equal(await status(queue, { authorization, referer: origin + '/comms/dashboard' }), 200)
-    assert.equal(await status(queue, { authorization }), 503)
-    assert.equal(await status(queue, { authorization }), 200)
+    assert.equal(await nativeStatus(queue, {}), 401)
+    assert.equal(await nativeStatus(queue, { authorization, referer: origin + '/comms/dashboard' }), 200)
+    assert.equal(await nativeStatus(queue, { authorization }), 503)
+    assert.equal(await nativeStatus(queue, { authorization }), 200)
     const state = await (await fetch(origin + '/__clients-fixture')).json()
     assert.equal(state.dashboardQueueReads, 2)
   })

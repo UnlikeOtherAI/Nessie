@@ -67,6 +67,9 @@ class NessieChatModule : Module() {
                     "rejected" to (result.exceptionOrNull() is AndroidSessionStart.Rejected))
             }
         }
+        AsyncFunction("renewLaunch") { owner: String, revision: String ->
+            renewLaunch(owner, revision)
+        }
         Function("openLaunch") { path: String, section: String ->
             synchronized(grants) {
                 val session = launchSession ?: return@synchronized ""
@@ -74,10 +77,11 @@ class NessieChatModule : Module() {
                 val owner = UUID.randomUUID().toString()
                 admit(session.grant + mapOf("owner" to owner, "path" to path), session.origin)
                 val previous = session.owner
-                val retain = path.startsWith("/compose/") && previous != null &&
-                    routes.value[previous]?.address?.startsWith("/compose/") == false
+                val sheet = AndroidSessionStart.isSheet(path)
+                val retain = sheet && previous != null &&
+                    routes.value[previous]?.address?.let { !AndroidSessionStart.isSheet(it) } == true
                 if (retain) session.parentOwner = previous else previous?.let(::retire)
-                if (!path.startsWith("/compose/")) {
+                if (!sheet) {
                     session.parentOwner?.let(::retire)
                     session.parentOwner = null
                 }
@@ -134,13 +138,64 @@ class NessieChatModule : Module() {
     private val startup = AndroidSessionStart()
     private var launchSession: AndroidSessionStart.Session? = null
 
+    internal fun listLaunchAccounts(owner: String) {
+        val session = synchronized(grants) {
+            launchSession?.takeIf { it.owner == owner && routes.value[owner]?.address == "/account-menu" }
+        } ?: return
+        val accounts = runCatching { startup.accounts(client, session) }.getOrNull() ?: return
+        synchronized(grants) {
+            if (launchSession !== session || session.owner != owner) return
+            val current = routes.value[owner] ?: return
+            routes.value += owner to current.copy(accounts = accounts)
+        }
+    }
+
+    private fun renewLaunch(owner: String, revision: String): String {
+        val previous = synchronized(grants) {
+            val active = launchSession ?: return "stale"
+            if (!active.owns(owner) || routes.value[owner]?.revision?.toString() != revision) return "stale"
+            // A new credential immediately refused a second time needs account recovery.
+            if (active.renewedAt?.let { android.os.SystemClock.elapsedRealtime() - it < 10_000 } == true) {
+                return "unavailable"
+            }
+            active
+        }
+        // Keep network I/O outside the grant lock. A navigation can change which
+        // owners need the new credential while the request is in flight.
+        val fresh = try {
+            startup.restore(context, client, previous.origin, previous.grant.getValue("adminOrigin"), previous)
+        } catch (_: AndroidSessionStart.Rejected) {
+            return "rejected"
+        } catch (_: Exception) {
+            null
+        } ?: return "unavailable"
+        synchronized(grants) {
+            if (previous !== launchSession) return "stale"
+            val owners = listOfNotNull(previous.parentOwner, previous.owner)
+            val active = owners.map { routes.value[it] ?: return "unavailable" }
+            if (active.any { !fresh.permits(it.address) }) {
+                endLaunch()
+                return "restricted"
+            }
+            fresh.owner = previous.owner
+            fresh.parentOwner = previous.parentOwner
+            fresh.renewedAt = android.os.SystemClock.elapsedRealtime()
+            launchSession = fresh
+            // The owner and generation stay stable. Only reads restart on a new revision.
+            for (route in active) {
+                admit(fresh.grant + mapOf("owner" to route.owner, "path" to route.address), fresh.origin, renewed = true)
+            }
+            return "renewed"
+        }
+    }
+
     private fun endLaunch() {
         launchSession?.owner?.let(::retire)
         launchSession?.parentOwner?.let(::retire)
         launchSession = null
     }
 
-    private fun admit(data: Map<String, String>, origin: String) {
+    private fun admit(data: Map<String, String>, origin: String, renewed: Boolean = false) {
         val url = origin.toHttpUrl()
         require(url.encodedPath == "/" && url.query == null && url.fragment == null
             && url.username.isEmpty() && url.password.isEmpty()
@@ -156,7 +211,7 @@ class NessieChatModule : Module() {
                 require(existing.scope == scope && existing.origin == url)
             }
             val previous = routes.value[owner]
-            val revision = (previous?.revision ?: 0) + if (existing?.token == token) 0 else 1
+            val revision = (previous?.revision ?: 0) + if (!renewed && existing?.token == token) 0 else 1
             if (existing != null) existing.token = token
             val route = PageRoute(owner, data.getValue("path"), data.getValue("teamId"),
                 data.getValue("userId"), data.getValue("organizationId"), revision, data.getValue("generation"),

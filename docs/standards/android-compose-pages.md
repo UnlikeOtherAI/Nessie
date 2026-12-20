@@ -87,6 +87,15 @@ open the live directory and native destinations. Keep the bearer in memory.
 
 On this path, resolve Channels, Clients and Dev dock actions in the native shell.
 Check the actual address against the section and the renewed section policy.
+Map Channels creation actions to the same destinations that Clients opens by
+address. A creation sheet owns a child grant. Only the child takes input while
+the parent stays mounted. Closing the matching child restores that parent.
+Navigating elsewhere retires both grants. The menu watchdog stays paused during
+cookie rotation, including while committing the response to the cookie store.
+On a 401, refresh once for both current owners. Validate the account slot,
+identity and section access again, keep the owner IDs and generation stable,
+and advance the credential revision. Never replay a write automatically.
+While a creation sheet is open, keep incoming pushes pending until dismissal.
 On tablets, keep the section menu beside its detail and preserve the chosen
 sidebar width. Opening a conversation's email trigger settings requires the
 new owner's published section model as well as a painted destination.

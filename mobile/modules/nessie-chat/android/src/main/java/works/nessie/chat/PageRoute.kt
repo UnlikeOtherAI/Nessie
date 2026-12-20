@@ -120,7 +120,7 @@ internal class PageSession(
             if (!active()) throw CancellationException()
             if (error.code == "HTTP_401" && !renewing) {
                 renewing = true
-                emit("renew")
+                emit("renew", route.revision.toString())
             }
             throw error
         }

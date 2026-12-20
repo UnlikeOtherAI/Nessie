@@ -47,9 +47,10 @@ test('a refreshed session can open a native address without assuming a different
     assert.equal(returningSection(path, true), 'comms')
   }
   for (const path of ['/channels?team=other', '/comms/inbox?teamId=other', '/compose/project?team=other',
-    '/admin/agents', '//channels', '/account-menu', '/channels/../admin']) {
+    '/admin/agents', '//channels', '/account-menu?team=other', '/channels/../admin']) {
     assert.equal(returningSection(path, false), undefined)
   }
+  assert.equal(returningSection('/account-menu', true), 'channels')
 })
 
 test('native restoration replaces list filters, preserves detail Back and removes consumed schedule links', () => {

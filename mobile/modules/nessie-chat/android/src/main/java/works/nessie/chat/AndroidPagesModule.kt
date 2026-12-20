@@ -147,6 +147,11 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                         val routes by transport.routes.collectAsState()
                         val route = routes[id] ?: return@Box
                         key(id) {
+                            if (palette["restoring"] == "true" && route.address == "/account-menu") {
+                                LaunchedEffect(id, route.revision) {
+                                    withContext(Dispatchers.IO) { transport.listLaunchAccounts(id) }
+                                }
+                            }
                             // A fresh credential should restart reads, without discarding a task draft
                             // or automatically repeating a write that may already have reached the server.
                             val session = remember(route, words) {
