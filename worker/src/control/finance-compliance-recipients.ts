@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { canUseTeamSection } from '@nessie/db'
-import { AuthorizedActionContextSchema, type TeamMemberRecord } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, isFullUoaRole, type TeamMemberRecord } from '@nessie/schemas'
 import {
   checkPolicy,
   listTeamMembers,
@@ -23,7 +23,13 @@ export type ListUoaFinanceTeamMembersFn = (
 
 export interface PreloadedUoaTeamRoster {
   kind: 'uoa'
-  members: Array<{ uoaSub: string; userId?: string | null; orgRole: string | null }>
+  members: Array<{
+    uoaSub: string
+    userId?: string | null
+    orgRole: string | null
+    teamRole: string | null
+    status: string | null
+  }>
 }
 
 export interface LocalTeamRosterMarker {
@@ -83,7 +89,14 @@ export async function preloadComplianceTeamRoster(
   for (let page = 0; page < MAX_UOA_ROSTER_PAGES; page += 1) {
     const res = await reader(target, { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) })
     for (const item of res.items) {
-      members.push({ uoaSub: item.uoaSub, userId: item.userId ?? null, orgRole: item.orgRole ?? null })
+      if (item.status !== 'ACTIVE' || !isFullUoaRole(item.teamRole)) continue
+      members.push({
+        uoaSub: item.uoaSub,
+        userId: item.userId ?? null,
+        orgRole: item.orgRole ?? null,
+        teamRole: item.teamRole ?? null,
+        status: item.status ?? null,
+      })
     }
     if (!res.meta.hasMore) {
       return { kind: 'uoa', members }
@@ -119,6 +132,7 @@ async function resolveCandidates(
     const candidates: Array<{ userId: string; orgRole: FinanceComplianceMemberRole }> = []
     const seen = new Set<string>()
     for (const m of roster.members) {
+      if (m.status !== 'ACTIVE' || !isFullUoaRole(m.teamRole)) continue
       const orgRole = mapUoaFinanceRole(m.orgRole)
       if (!orgRole) continue
       const userId = m.userId ?? subToUserId.get(m.uoaSub) ?? null

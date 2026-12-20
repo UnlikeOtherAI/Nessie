@@ -55,6 +55,8 @@ describe('compliance reminder authoritative recipients & canonical Finance eligi
           const all = [
             { id: USER_A, uoaSub: 'uoa-sub-org-admin' },
             { id: USER_B, uoaSub: 'uoa-sub-team-admin-only' },
+            { id: USER_C, uoaSub: 'uoa-sub-missing-team-role' },
+            { id: '88888888-8888-4888-8888-888888888888', uoaSub: 'uoa-sub-inactive' },
           ]
           return all.filter(u => where.uoaSub.in.includes(u.uoaSub))
         },
@@ -107,6 +109,24 @@ describe('compliance reminder authoritative recipients & canonical Finance eligi
             status: 'ACTIVE',
             displayName: 'UOA Team Admin Only',
             email: 'team-admin@example.co.uk',
+          },
+          // Missing teamRole -> rejected even when orgRole is admin and status is ACTIVE.
+          {
+            uoaSub: 'uoa-sub-missing-team-role',
+            orgRole: 'admin',
+            teamRole: null,
+            status: 'ACTIVE',
+            displayName: 'Missing Team Role',
+            email: 'missing-team-role@example.co.uk',
+          },
+          // Inactive UOA member -> rejected even when orgRole and teamRole are admin.
+          {
+            uoaSub: 'uoa-sub-inactive',
+            orgRole: 'admin',
+            teamRole: 'admin',
+            status: 'DEACTIVATED',
+            displayName: 'Inactive Admin',
+            email: 'inactive@example.co.uk',
           },
         ] as never,
         meta: { hasMore: false, nextCursor: null },
