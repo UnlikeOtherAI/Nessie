@@ -5,6 +5,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -161,26 +162,19 @@ internal fun MailCompose(
         else -> rawMode
     }
     val store = rememberClientDraftStore(session, mailDraftName(account, address))
-    // A held send can consume a provider draft. Reconcile it before attempting
-    // to open the draft again, including after process death or rotation.
-    val initial = readPage(store, actions.version) {
-        val receipt = store.read()
-        val seed = when {
-            receipt.has("form") -> receipt.obj("form")
-            segment(draftRoute).isNotEmpty() -> session.get(account.endpoint + "/drafts/" + segment(draftRoute))
-            segment(thread).isNotEmpty() -> session.get(clientsQuery(account.endpoint + "/threads/" + segment(thread),
-                mapOf("folder" to folder)))
-            else -> JSONObject()
-        }
-        seed to receipt
+    var admissionRetry by remember(store) { mutableIntStateOf(0) }
+    val admissionKey = Triple(store, LocalGrantRevision.current, admissionRetry)
+    val initial = readPageWithPolicy(admissionKey, 0, clearOnAccessLoss = true) {
+        snapshotFlow { actions.busy }.first { it == null }
+        val receipt = session.recoverMailSendReceipt(account, store.read())
+        val (seed, message) = loadMailComposeSeed(session, account, receipt, draftRoute, thread, reply, folder)
+        Triple(seed, receipt, message)
     }
-    if (initial.failed && initial.value == null) {
-        NessieErrorState(session.mail("mail.draftUnavailable"), onRetry = actions::refresh)
+    if (initial.failed) {
+        NessieErrorState(session.mail("mail.draftUnavailable"), onRetry = { admissionRetry++ })
         return
     }
-    val (seed, receipt) = initial.value ?: run { NessieSpinner(label = session.copy("Loading…")); return }
-    val messages = seed.rows("messages")
-    val message = seed.optJSONObject("original") ?: messages.firstOrNull { it.id == reply } ?: messages.lastOrNull()
+    val (seed, receipt, message) = initial.value ?: run { NessieSpinner(label = session.copy("Loading…")); return }
     val self = grant.text("address")
     val originalTo = recipients(message?.optJSONArray("to").mailRecipients()).filterNot { it.equals(self, true) }
     val from = message?.let { recipients(it.text("replyTo").ifEmpty { it.text("from") }).firstOrNull() }.orEmpty()
@@ -219,7 +213,7 @@ internal fun MailCompose(
     }
     var signature by remember(address) { mutableStateOf(seed.optBoolean("includeSignature", true)) }
     var rich by remember(address) { mutableStateOf(seed.text("format") != "plain") }
-    var draftId by remember(address) { mutableStateOf(receipt.text("draftId").ifEmpty { seed.id.takeIf { draftRoute.isNotEmpty() }.orEmpty() }) }
+    var draftId by remember(address) { mutableStateOf(receipt.mailProviderDraftId(draftRoute)) }
     var createKey by remember(address) { mutableStateOf(receipt.text("createKey").ifEmpty { UUID.randomUUID().toString() }) }
     var sendKey by remember(address) { mutableStateOf(UUID.randomUUID().toString()) }
     var sendId by remember(address) { mutableStateOf(receipt.text("actionId")) }
@@ -265,17 +259,16 @@ internal fun MailCompose(
             .put("format", if (rich) "rich" else "plain")
             .put("attachments", JSONArray(attachments)).put("documents", JSONArray(documents))
             .put("forwarded", JSONArray(forwarded.map { JSONObject().put("name", it.name).put("reference", it.reference) }))
-        if (message != null) form.put("original", JSONObject().put("messageId", message.text("messageId")))
+        val original = message?.let { JSONObject().put("id", it.id).put("messageId", it.text("messageId")) }
+            ?: receipt.optJSONObject("form")?.optJSONObject("original")
+        if (original != null) form.put("original", original)
         return JSONObject().put("form", form).put("outgoing", outgoing)
             .put("createKey", createKey).put("draftId", draftId)
     }
 
     suspend fun releaseSend() {
-        draftId = ""
-        savedSnapshot = null
-        createKey = UUID.randomUUID().toString()
-        sendKey = UUID.randomUUID().toString()
-        store.save(freeze())
+        store.save(freeze().put("draftId", "").put("createKey", UUID.randomUUID().toString()))
+        admissionRetry++
         pendingSend = null
         sendingStatus = ""
         sendId = ""
@@ -300,6 +293,7 @@ internal fun MailCompose(
     }
 
     val snapshot = payload().toString()
+    val admittedSnapshot = remember(address) { snapshot }
     val form = freeze()
     val formKey = form.toString()
     val initialForm = remember(address) { formKey }
@@ -314,7 +308,7 @@ internal fun MailCompose(
     if (store.editFailed && enabled) NessieErrorState(session.mail("mail.draftUnavailable"),
         layout = NessieStateLayout.Inline, onRetry = { store.enqueueEdit(form) })
     LaunchedEffect(address, snapshot, pendingSend, sendId) {
-        if (providerDraft && ready && snapshot != savedSnapshot) {
+        if (providerDraft && ready && snapshot != admittedSnapshot && snapshot != savedSnapshot) {
             delay(1_500)
             if (actions.busy == null) actions.submit("draft", session.mail("mail.draftUnavailable")) { save() }
         }
@@ -329,9 +323,7 @@ internal fun MailCompose(
         LaunchedEffect(expected, actions.version) {
             while (sendId == expected) {
                 val status = try {
-                    val result = session.get("$MAIL_API/send-actions/" + segment(expected))
-                    check(result.id == expected && result.text("source") == account.source &&
-                        result.text("connectionId") == account.id)
+                    val result = session.readMailSendAction(account, expected)
                     if (sendId != expected) break
                     undoUntil = parseTime(result.text("sendAfter"))?.time ?: 0L
                     result.text("state")
@@ -369,53 +361,53 @@ internal fun MailCompose(
                     if (sendId == expected) releaseSend()
                 }
             }
-        NessieListRow(subject, subtitle = to)
-        PageNote(body)
         return
     }
-    MailRecipientField(session, "To", to, enabled) { to = it }
-    MailRecipientField(session, "Cc", cc, enabled) { cc = it }
-    MailRecipientField(session, "Bcc", bcc, enabled) { bcc = it }
-    NessiePageMargin {
-        NessieTextField(subject, { subject = it }, session.mail("compose.subject"), enabled = enabled, maxLength = 500)
-    }
-    NessiePageMargin {
-        val label = session.mail("compose.message")
-        if (rich && enabled) EmailBodyEditor(session, label, body) { body = it }
-        else NessieTextArea(body, { body = it }, label, enabled = enabled)
-    }
-    val call by AgentCalls.current.collectAsState()
-    if (enabled) {
-        if (call == null) ChatDictationAction(session) { body = listOf(body, it).filter(String::isNotBlank).joinToString(" ") }
-        NessieChipStrip {
-            NessieChip(session.copy(if (rich) "Rich" else "Plain"), isSelected = rich, onClick = { rich = !rich })
-            NessieChip(session.copy("Signature"), isSelected = signature, onClick = { signature = !signature })
+    if (pendingSend == null) {
+        MailRecipientField(session, "To", to, enabled) { to = it }
+        MailRecipientField(session, "Cc", cc, enabled) { cc = it }
+        MailRecipientField(session, "Bcc", bcc, enabled) { bcc = it }
+        NessiePageMargin {
+            NessieTextField(subject, { subject = it }, session.mail("compose.subject"), enabled = enabled, maxLength = 500)
         }
-    }
-    if (savedSnapshot == snapshot) PageNote(session.copy("Draft saved"))
-    attachments.forEach { file ->
-        NessieAttachmentPill(file.text("filename").ifEmpty { file.text("name") },
-            onRemove = if (enabled) ({ attachments = attachments - file }) else null)
-    }
-    forwarded.forEach { file ->
-        NessieAttachmentPill(file.name, onRemove = if (enabled) ({ forwarded = forwarded - file }) else null)
-    }
-    documents.forEach { file ->
-        NessieAttachmentPill(file.text("title"), onRemove = if (enabled) ({ documents = documents - file }) else null)
-    }
-    PageButton(session.mail("addAttachment"), enabled && room, pickFile)
-    PageButton(session.copy("Photos and videos"), enabled && room, pickMedia)
-    PageButton(session.copy("Attach from Nessie Documents"), enabled && room) { picking = true }
-    if (picking) MailDocuments(session, { picking = false }, onPicked = { document, link ->
-        if (link) {
-            val title = document.text("title").ifEmpty { session.copy("Untitled document") }.replace("]", "\\]")
-            val path = "/documents/${segment(document.text("spaceId"))}/${segment(document.id)}"
-            body += (if (body.isBlank()) "" else "\n") + "[$title]($path)"
-            rich = true
-        } else if (documents.none { it.id == document.id }) documents = documents + document
-    })
-    if (providerDraft) PageButton(session.copy("Save"), ready) {
-        actions.submit("draft", session.mail("mail.draftUnavailable")) { save() }
+        NessiePageMargin {
+            val label = session.mail("compose.message")
+            if (rich && enabled) EmailBodyEditor(session, label, body) { body = it }
+            else NessieTextArea(body, { body = it }, label, enabled = enabled)
+        }
+        val call by AgentCalls.current.collectAsState()
+        if (enabled) {
+            if (call == null) ChatDictationAction(session) { body = listOf(body, it).filter(String::isNotBlank).joinToString(" ") }
+            NessieChipStrip {
+                NessieChip(session.copy(if (rich) "Rich" else "Plain"), isSelected = rich, onClick = { rich = !rich })
+                NessieChip(session.copy("Signature"), isSelected = signature, onClick = { signature = !signature })
+            }
+        }
+        if (savedSnapshot == snapshot) PageNote(session.copy("Draft saved"))
+        attachments.forEach { file ->
+            NessieAttachmentPill(file.text("filename").ifEmpty { file.text("name") },
+                onRemove = if (enabled) ({ attachments = attachments - file }) else null)
+        }
+        forwarded.forEach { file ->
+            NessieAttachmentPill(file.name, onRemove = if (enabled) ({ forwarded = forwarded - file }) else null)
+        }
+        documents.forEach { file ->
+            NessieAttachmentPill(file.text("title"), onRemove = if (enabled) ({ documents = documents - file }) else null)
+        }
+        PageButton(session.mail("addAttachment"), enabled && room, pickFile)
+        PageButton(session.copy("Photos and videos"), enabled && room, pickMedia)
+        PageButton(session.copy("Attach from Nessie Documents"), enabled && room) { picking = true }
+        if (picking) MailDocuments(session, { picking = false }, onPicked = { document, link ->
+            if (link) {
+                val title = document.text("title").ifEmpty { session.copy("Untitled document") }.replace("]", "\\]")
+                val path = "/documents/${segment(document.text("spaceId"))}/${segment(document.id)}"
+                body += (if (body.isBlank()) "" else "\n") + "[$title]($path)"
+                rich = true
+            } else if (documents.none { it.id == document.id }) documents = documents + document
+        })
+        if (providerDraft) PageButton(session.copy("Save"), ready) {
+            actions.submit("draft", session.mail("mail.draftUnavailable")) { save() }
+        }
     }
     val media = EmailMediaReview(session, if (pendingSend == null) body else "")
     val canSubmit = ready && media.allowed || pendingSend != null && actions.busy == null && sendId.isEmpty()
@@ -423,6 +415,11 @@ internal fun MailCompose(
     PageButton(if (pendingSend == null) session.copy("Send") else session.copy("Try again"), canSubmit && grant.optBoolean("canSend")) {
         actions.submit("send", session.mail("mail.draftUnavailable")) {
             val retrying = pendingSend != null
+            val pendingAction = pendingSend?.text("draftId").orEmpty()
+            if (pendingAction.isNotEmpty() && session.readMailSendAction(account, pendingAction).text("state") != "draft") {
+                admissionRetry++
+                return@submit
+            }
             if (!retrying) media.validate(body)
             val outgoing = pendingSend ?: if (providerDraft) {
                 val saved = save()
@@ -441,6 +438,7 @@ internal fun MailCompose(
                     error.detail?.text("code") !in setOf("DELIVERY_UNKNOWN", "SEND_KEY_REUSED")) {
                     store.save(freeze())
                     pendingSend = null
+                    admissionRetry++
                 }
                 throw error
             }
