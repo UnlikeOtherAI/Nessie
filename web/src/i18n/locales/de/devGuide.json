@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella verteilt Builds und Tests auf freie Rechner. Wenn das Dashboard fehlt, prüfe die Verbindung von Nessie Computer auf dem Rechner, auf dem der Controller läuft.",
     "dashboard": "Melde dich auf deinem privaten Nessie Computer mit dem Controller über bella login mit fest hinterlegtem HTTPS-Zertifikat an und erlaube Builderella in den lokalen Apps. Wähle unter Dev › Builderella eine Flotte und melde dich mit deinem eigenen Builderella-Token an. Ein Flottenwechsel meldet dich ab. Reine Arbeitsrechner erscheinen hier nicht.",
     "adaptive": "Öffne in Builderella den Bereich Machines, um die durchschnittliche CPU-Auslastung und vorübergehende Limits für neue Aufträge zu vergleichen. Wähle einen Rechner aus, um zu sehen, warum sein Limit gesenkt wurde und wie weit die Erholung fortgeschritten ist.",
     "title": "Dev › Rechner › Builds",

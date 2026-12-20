@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella fördelar byggen och tester mellan lediga datorer. Om du inte ser översikten kontrollerar du att Nessie Computer är ansluten på datorn som kör styrenheten.",
     "dashboard": "Logga in med bella login på din privata Nessie Computer som kör styrenheten och tillåt Builderella i lokala appar. Välj en maskingrupp under Dev › Builderella och logga in med din egen Builderella-token. Du loggas ut när du byter grupp.",
     "adaptive": "Öppna Machines i Builderella för att jämföra genomsnittlig CPU-användning och tillfälliga gränser för nya jobb. Välj en dator för att se varför gränsen sänktes och hur långt återställningen har kommit.",
     "title": "Dev › Machines › Builds",

@@ -1,17 +1,15 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BuilderellaRequestSchema, type BuilderellaComputer } from '@nessie/schemas'
 import { useBuilderellaComputers, useBuilderellaExchange } from '../facades/dev/builderella'
 import { useOverlayLayerCovered } from '../navigation/overlay-layer'
 import { useTabParam } from '../navigation/useTabParam'
-import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { Icon } from '../components/primitives/icons'
 import { TabBar } from '../components/primitives/TabBar'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { QueryState } from '../components/shared/QueryState'
-import { GuideLink } from '../components/shared/GuideLink'
-import { PageBody } from '../components/shared/PageBody'
+import { BuilderellaIntro } from '../components/features/dev/BuilderellaIntro'
 
 function Dashboard({ host }: { host: BuilderellaComputer }) {
   const { t } = useTranslation('dev')
@@ -44,16 +42,18 @@ function Dashboard({ host }: { host: BuilderellaComputer }) {
 
 function Controllers({ computers }: { computers: BuilderellaComputer[] }) {
   const { t } = useTranslation('dev')
-  const open = useOpenRoute()
-  // Never silently move an open dashboard to a newly arrived fleet.
-  const initial = useRef(computers[0]?.fleetId)
+  // The first successful poll may be empty. Remember the first fleet we
+  // actually see so that a later disconnect never switches to another fleet.
+  const first = computers[0]?.fleetId
+  const [initial, setInitial] = useState(first)
+  if (!initial && first) setInitial(first)
   const groups = new Map<string, BuilderellaComputer[]>()
   for (const host of computers) {
     const group = groups.get(host.fleetId) ?? []
     group.push(host)
     groups.set(host.fleetId, group)
   }
-  const [selected, setSelected, raw] = useTabParam('fleet', [...groups.keys()], initial.current ?? '')
+  const [selected, setSelected, raw] = useTabParam('fleet', [...groups.keys()], initial ?? '')
   const selectedId = raw ?? selected
   const host = groups.get(selectedId)?.[0]
   return <>
@@ -63,16 +63,7 @@ function Controllers({ computers }: { computers: BuilderellaComputer[] }) {
           value: id, label: owners.map(item => item.label).join(', ') + ' · ' + id.slice(-8), title: id,
         }))} />
     </div>}
-    {host ? <Dashboard key={host.executorId + host.publicKey} host={host} /> : <PageBody>
-      <div className="mx-auto flex max-w-lg flex-col items-center gap-4 py-12 text-center">
-        <h2 className="text-xl font-semibold">{t('builderella.empty')}</h2>
-        <p className="text-[color:var(--tx2)]">{t('builderella.setup')}</p>
-        <button type="button" className="min-h-11 font-medium underline" onClick={() => open('/dev/machines')}>
-          {t('machines.title')}
-        </button>
-        <GuideLink href="https://nessie.works/docs/dev#builderella" testId="builderella-guide" />
-      </div>
-    </PageBody>}
+    {host ? <Dashboard key={host.executorId + host.publicKey} host={host} /> : <BuilderellaIntro />}
   </>
 }
 

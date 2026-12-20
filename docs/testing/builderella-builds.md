@@ -6,8 +6,12 @@ Use the Builderella menu item in Dev or the shortcut in Machines. The dashboard
 uses only a live, private Nessie Computer belonging to the person in the selected
 team. Each signed heartbeat reports the stable fleet ID and temporary public key.
 The owner must permit Builderella in local apps and have a private pinned HTTPS
-login on the controller computer. The Computer checks /whoami on IPv4 loopback
-at the login's port. It never resolves or calls the configured hostname. A worker,
+login on the controller computer. At the login's port, the Computer checks
+loopback and its assigned IPv4 and IPv6 addresses. A numeric local login
+address goes first. Hostnames, including mDNS names, never supply targets.
+Every connection binds to its destination address as its own source, checks
+both endpoints against the current interfaces and verifies the certificate
+pin before sending credentials. The controller must answer /whoami. A worker,
 a remote CLI login or a server reader alone cannot populate the dashboard.
 
 Each fleet has a separate tab. Labels identify the reporting Computers. The first
@@ -38,6 +42,10 @@ rows after an interrupted API process. An ordinary heartbeat wake delivers up
 to eight requests once, without retrying an ambiguous write. After a timeout,
 check the controller state before repeating an action. Large responses are
 bounded to 8 MiB of input and 390 kB compressed. Event reads resume by sequence.
+
+With no controller, Dev shows how the build queue works, links to the upstream
+repository and opens Machines for setup. The first fleet to appear opens its
+sign-in automatically. Losing an already selected fleet never selects another.
 
 In the Dev fixture, open /e2e/dev/index.html?page=builderella, enter demo,
 check Overview and Jobs, then switch from London to Prague. The second fleet

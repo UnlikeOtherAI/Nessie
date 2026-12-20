@@ -17,6 +17,25 @@ export async function checkBuilderella(browser) {
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 844 } })
     try {
+      const entry = ADMIN_URL + '/e2e/dev/index.html?page=builderella'
+      await page.goto(entry + '&fleets=none')
+      const intro = page.getByTestId('builderella-intro')
+      await intro.waitFor()
+      assert.equal(await page.locator('iframe').count(), 0)
+      assert.equal(await intro.getByTestId('builderella-repo').getAttribute('href'),
+        'https://github.com/UnlikeOtherAI/builderella')
+      assert.equal(await intro.getByTestId('builderella-guide').getAttribute('href'),
+        'https://nessie.works/docs/dev#builderella')
+      assert.ok(await intro.locator('img').evaluate(img => img.complete && img.naturalWidth > 0))
+      assert.ok(await intro.evaluate(el => el.scrollWidth <= el.clientWidth))
+      await intro.getByRole('button', { name: 'Machines' }).click()
+      await page.getByRole('main').getByTestId('dev-machines').waitFor()
+
+      await page.goto(entry + '&fleets=arriving')
+      await intro.waitFor()
+      await page.frameLocator('iframe[title="Builderella"]').getByLabel('API token').waitFor()
+      assert.equal(await intro.count(), 0)
+
       await page.goto(ADMIN_URL + '/e2e/dev/index.html')
       await page.getByTestId('dev-builderella').click()
       const frame = page.frameLocator('iframe[title="Builderella"]')

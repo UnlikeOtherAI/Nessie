@@ -2,8 +2,14 @@
   "builderella": {
     "title": "Builderella",
     "fleets": "Flotten",
-    "empty": "Kein lokaler Builderella-Controller verfügbar",
-    "setup": "Verbinde deinen privaten Nessie Computer auf dem Rechner mit dem Controller. Melde dich dort mit bella login an und erlaube Builderella in den lokalen Apps."
+    "headline": "Builds auf mehrere Rechner verteilen",
+    "why": "Builderella führt Builds und Tests auf deinen vorhandenen Rechnern aus. Wenn sich die Aufträge stauen, können mehrere Rechner parallel arbeiten, während du weiter programmierst.",
+    "jobs": "Warteschlange",
+    "workers": "Worker",
+    "how": "Der Controller weist jeden Auftrag einem freien Worker mit den passenden Werkzeugen zu. In Nessie siehst du die Warteschlange, die Protokolle und die Auslastung der Rechner. Jede Flotte hat einen eigenen Tab.",
+    "connect": "Controller verbinden",
+    "setup": "Verbinde Nessie Computer auf dem Rechner mit dem Controller privat mit diesem Team. Führe dort bella login aus und erlaube Builderella in den lokalen Apps.",
+    "repo": "Builderella auf GitHub"
   },
   "title": "Dev",
   "stage": {

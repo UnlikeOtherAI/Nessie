@@ -2,8 +2,14 @@
   "builderella": {
     "title": "Builderella",
     "fleets": "Fleets",
-    "empty": "No local Builderella controller is available",
-    "setup": "Connect your private Nessie Computer on the controller machine. Sign in there with bella login and allow Builderella in local apps."
+    "headline": "Share builds across your computers",
+    "why": "Builderella runs builds and tests on computers you already have. When jobs pile up, several machines can work in parallel while you keep coding.",
+    "jobs": "Build queue",
+    "workers": "Workers",
+    "how": "The controller sends each job to a free worker with the right tools. In Nessie, you can follow the queue, read logs and see which machines are busy. Each fleet has its own tab.",
+    "connect": "Connect a controller",
+    "setup": "On the machine running the controller, connect Nessie Computer privately to this team. Run bella login there and allow Builderella in local apps.",
+    "repo": "Builderella on GitHub"
   },
   "title": "Dev",
   "stage": {

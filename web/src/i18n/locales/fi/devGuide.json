@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella jakaa koontityöt ja testit vapaille koneille. Jos hallintanäkymä ei avaudu, tarkista Nessie Computerin yhteys koneessa, jossa ohjain toimii.",
     "dashboard": "Kirjaudu ohjainta käyttävässä yksityisessä Nessie Computerissa komennolla bella login ja salli Builderella paikallisissa sovelluksissa. Valitse Dev › Builderella -kohdassa koneryhmä ja kirjaudu omalla Builderella-tunnisteellasi. Ryhmän vaihtaminen kirjaa sinut ulos.",
     "adaptive": "Avaa Builderellassa Machines ja vertaa suorittimen keskimääräistä käyttöä ja uusien töiden tilapäisiä rajoja. Valitse kone, niin näet, miksi rajaa laskettiin ja miten sen palautuminen edistyy.",
     "title": "Dev › Machines › Builds",

@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella reparte las compilaciones y las pruebas entre las máquinas disponibles. Si no aparece el panel, comprueba que Nessie Computer esté conectado en la máquina que ejecuta el controlador.",
     "dashboard": "En tu Nessie Computer privado que ejecuta el controlador, usa bella login con el certificado HTTPS fijado y permite Builderella en las aplicaciones locales. En Dev › Builderella elige un grupo e inicia sesión con tu token de Builderella. Cambiar de grupo cierra la sesión. Los equipos que solo ejecutan trabajos no aparecen.",
     "adaptive": "En Builderella, abre Machines para comparar el uso medio de CPU y los límites temporales para nuevos trabajos. Selecciona un equipo para ver por qué se redujo su límite y cómo avanza la recuperación.",
     "title": "Dev › Máquinas › Compilaciones",

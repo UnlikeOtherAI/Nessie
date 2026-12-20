@@ -2,8 +2,14 @@
   "builderella": {
     "title": "Builderella",
     "fleets": "Skupiny počítačů",
-    "empty": "Žádný místní řadič Builderella není dostupný",
-    "setup": "Připojte svůj soukromý Nessie Computer na počítači s řadičem. Přihlaste se tam příkazem bella login a povolte Builderellu v místních aplikacích."
+    "headline": "Rozdělte sestavení mezi své počítače",
+    "why": "Builderella spouští sestavení a testy na počítačích, které už máte. Když se úlohy nahromadí, může na nich pracovat několik počítačů současně a vy můžete dál psát kód.",
+    "jobs": "Fronta úloh",
+    "workers": "Pracovní stroje",
+    "how": "Řídicí server pošle každou úlohu na volný počítač s potřebnými nástroji. V Nessie můžete sledovat frontu, číst protokoly a kontrolovat vytížení počítačů. Každá skupina má vlastní kartu.",
+    "connect": "Připojte řídicí server",
+    "setup": "Na počítači s řídicím serverem připojte Nessie Computer k tomuto týmu jako soukromý počítač. Spusťte tam bella login a povolte aplikaci Builderella v místních aplikacích.",
+    "repo": "Builderella na GitHubu"
   },
   "title": "Vývoj",
   "stage": {
