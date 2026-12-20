@@ -29,7 +29,7 @@
       "<strong>Każdy programista sam go instaluje i sam się loguje.</strong> Nessie nie instaluje T3 Code, nie zawiera żadnej jego części i go nie zastępuje.",
       "<strong>Nessie łączy się z nim z zewnątrz, jako aplikacja</strong>, i tylko wtedy, gdy programista tego chce. Programista zatwierdza połączenie w T3 Code i może je tam cofnąć.",
       "<strong>Wątek, który Nessie uruchamia dla zgłoszenia, to zwykły wątek T3 Code.</strong> Pojawia się w aplikacjach T3 Code obok innych wątków programisty.",
-      "<strong>Na wątki odpowiadasz i kierujesz nimi w T3 Code.</strong> Dev pokazuje tylko do odczytu, co zrobił wątek, i otwiera go w T3 Code przyciskiem <strong>Open in T3 Code</strong> (Otwórz w T3 Code).",
+      "W sekcji Dev otwórz lokalną sesję T3 Code, aby przeczytać wcześniejsze wiadomości, wysłać instrukcje lub zatrzymać wykonywanie zadania. Nie musisz logować się ponownie.",
       "<strong>Nessie czyta tylko wątki, które sama uruchomiła dla zgłoszeń.</strong> Inne wątki programisty w T3 Code nigdy nie są w Nessie wyświetlane ani czytane. W zgłoszeniu widać gałąź roboczą i model użyty przy ostatnim uruchomieniu. Po utracie połączenia wznów tę samą sesję. Po każdym wysłaniu zmian poprzednia ocena traci ważność. Właściciel komputera zatwierdza każdy wniosek o konfigurację osobno. W sekcji Dev wątki zgłoszeń są tylko do odczytu."
     ],
     "native": "Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: widać je na tych samych listach, a właściciel odpowiada na nie na ich stronie w Dev."

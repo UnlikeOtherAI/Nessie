@@ -85,10 +85,11 @@ function createSteeringSession(machine) {
   }
   const detail = `/api/v1/executors/${machine.id}/t3-sessions/${row.id}`
   const messages = [{ id: '1', kind: 'assistant', text: 'Which paper should I use?', at: row.updatedAt }]
+  let running = true
   const attempts = new Map()
   let submitted = 0
   return {
-    owns: path => path === list || path === detail || path === detail + '/send',
+    owns: path => path === list || path === detail || ['/send', '/history', '/interrupt'].some(suffix => path === detail + suffix),
     counts: () => ({ submitted, delivered: attempts.size }),
     respond(path, request, empty) {
       const method = request.method()
@@ -98,12 +99,25 @@ function createSteeringSession(machine) {
       }] } }
       if (!empty && path === detail && method === 'GET') return { json: { data: {
         executorId: machine.id, machineLabel: machine.label, environmentId, threadId: row.id,
-        session: row, messages, launchingAgent: null, canSend: true,
+        session: row, messages, launchingAgent: null, canSend: true, bridgeReady: true,
+        historyCursor: 'before+1=/2', hasMoreHistory: true,
+        runs: running ? [{ id: 'proof-run', status: 'running', ordinal: 1 }] : [],
         providers: [{ provider: row.provider, models: [row.model] }],
       } } }
+      if (!empty && path === detail + '/history' && method === 'GET'
+        && new URL(request.url()).searchParams.get('cursor') === 'before+1=/2') {
+        return { json: { data: { messages: [{ id: '0', kind: 'user', text: 'Prepare the proof.' }],
+          nextCursor: null, hasMoreHistory: false } } }
+      }
+      if (!empty && path === detail + '/interrupt' && method === 'POST'
+        && JSON.parse(request.postData() || '{}').runId === 'proof-run') {
+        running = false
+        return { json: { data: { interrupted: true } } }
+      }
       if (empty || path !== detail + '/send' || method !== 'POST') return { status: 404, json: {} }
-      const { message, provider, model, steer, clientActionId } = JSON.parse(request.postData() || '{}')
-      if (!clientActionId || !message || !steer || provider !== row.provider || model !== row.model) {
+      const { message, provider, model, steer, targetRunId, clientActionId } = JSON.parse(request.postData() || '{}')
+      if (!clientActionId || !message || steer !== running || (running && targetRunId !== 'proof-run')
+        || (provider && provider !== row.provider) || (model && model !== row.model)) {
         return { status: 400, json: {} }
       }
       submitted++

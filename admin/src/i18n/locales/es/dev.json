@@ -1028,7 +1028,9 @@
     "chooseProvider": "Elegir proveedor",
     "availableProviders": "Proveedores disponibles",
     "askAnything": "Pregunta lo que quieras",
-    "readOnlyPlaceholder": "Solo lectura — vincula un entorno Dev para dirigir",
+    "steerPlaceholder": "Guía la ejecución…",
+    "ticketPlaceholder": "Continúa desde el ticket",
+    "readOnlyPlaceholder": "Esperando a Nessie Computer…",
     "composerLabel": "Dirigir o enviar mensaje a la sesión",
     "shelves": {
       "working": "En curso",
@@ -1055,14 +1057,19 @@
       "inspectDiffInT3": "Ver diff en T3",
       "localWorkspace": "Espacio local de T3",
       "onMachine": "en {{machine}}",
-      "openFilesInT3": "Abrir archivos en T3"
+      "openFilesInT3": "Abrir archivos en T3",
+      "loadDiff": "Cargar diff",
+      "emptyDiff": "No hay cambios registrados para esta sesión.",
+      "loadFailed": "No se pudieron cargar los detalles desde T3 Code.",
+      "listFiles": "Explorar archivos",
+      "noFiles": "No hay archivos listados."
     },
     "steering": {
       "managedBy": "Gestionado por {{agent}} · Dirigir aquí actualiza el contexto de {{agent}} en silencio sin provocar respuesta.",
       "connected": "Conectado a {{machine}}. Escribe abajo para dirigir esta sesión.",
       "connectedWithAgent": "Conectado a {{machine}}. Escribe abajo para dirigir esta sesión ({{agent}} verá el aviso al despertar).",
-      "readOnlyInfo": "Viendo sesión local de T3 en {{machine}}. Vincula este ordenador como entorno Dev para ver el historial y dirigir desde Nessie, o ábrelo en T3 Code.",
-      "steerTag": "↪ Dirigir ·",
+      "readOnlyInfo": "Esperando a que Nessie Computer en {{machine}} se conecte a T3 Code. Inicia o actualiza Nessie Computer para ver el historial y controlar esta sesión aquí.",
+      "steerTag": "Enviado durante la ejecución",
       "notified": "· {{agent}} notificado"
     },
     "status": {
@@ -1077,6 +1084,40 @@
       "limited": "Limitada",
       "done": "Hecho",
       "woke": "Reactivada"
+    },
+    "stop": "Detener",
+    "items": {
+      "plan": "Plan propuesto",
+      "thinking": "Razonamiento",
+      "exitCode": "Código de salida {{code}}",
+      "command": "Comando",
+      "fileChange": "Cambio de archivo",
+      "tool": "Llamada a herramienta",
+      "steps": "Pasos del plan",
+      "subagent": "Subagente",
+      "errorFallback": "La sesión informó de un error.",
+      "compaction": "Resumen del contexto",
+      "checkpoint": "Punto de control",
+      "checkpointFiles": "Punto de control · {{count}} archivos"
+    },
+    "requests": {
+      "approvalTitle": "Aprobación necesaria",
+      "questionTitle": "Pregunta de la sesión",
+      "secretTitle": "Secreto solicitado",
+      "resolved": "Resuelto",
+      "feedbackPlaceholder": "Nota o instrucción opcional…",
+      "answerPlaceholder": "Escribe tu respuesta…",
+      "approve": "Aprobar",
+      "approveSession": "Aprobar para esta sesión",
+      "decline": "Rechazar",
+      "submit": "Enviar",
+      "dismiss": "Descartar",
+      "failed": "No se pudo enviar la respuesta a T3 Code."
+    },
+    "errors": {
+      "sendUndelivered": "No se pudo entregar el mensaje a la sesión T3. Se conservó tu borrador.",
+      "sendFailed": "No se pudo enviar el mensaje. Se conservó tu borrador.",
+      "interruptFailed": "No se pudo detener el turno en curso."
     }
   },
   "modelPreferences": {

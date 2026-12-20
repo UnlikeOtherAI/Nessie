@@ -29,7 +29,7 @@
       "<strong>Katrs izstrādātājs to instalē un pierakstās pats.</strong> Nessie neinstalē T3 Code, nesatur nevienu tā daļu un to neaizstāj.",
       "<strong>Nessie savienojas ar to no ārpuses, kā lietotne</strong>, un tikai tad, kad izstrādātājs to izvēlas. Izstrādātājs apstiprina savienojumu T3 Code un tur var to atsaukt.",
       "<strong>Pavediens, ko Nessie sāk uzdevumam, ir parasts T3 Code pavediens.</strong> Tas redzams paša T3 Code lietotnēs blakus citiem izstrādātāja pavedieniem.",
-      "<strong>Uz pavedieniem atbildat un tos vadāt T3 Code.</strong> Dev tikai lasīšanai parāda, ko pavediens izdarīja, un atver to T3 Code ar <strong>Open in T3 Code</strong> (Atvērt T3 Code).",
+      "Sadaļā Dev atveriet vietējo T3 Code sesiju, lai lasītu agrākos ziņojumus, sūtītu norādījumus vai apturētu izpildi. Atkārtoti pierakstīties nav nepieciešams.",
       "<strong>Nessie lasa tikai tos pavedienus, ko pats sācis uzdevumiem.</strong> Citi izstrādātāja T3 Code pavedieni Nessie netiek ne uzskaitīti, ne lasīti. Pieteikumā redzams darba zars un pēdējā izpildē izmantotais modelis. Ja savienojums pārtrūkst, turpiniet to pašu sesiju. Pēc katras izmaiņu nosūtīšanas ir nepieciešama jauna pārskatīšana. Datora īpašnieks katru iestatīšanas pieprasījumu apstiprina atsevišķi. Sadaļā Dev pieteikumu sarakstes var tikai lasīt."
     ],
     "native": "Kodēšanas sesijas, ko darbina pats Nessie Computer, strādā kā iepriekš: tās redzamas tajos pašos sarakstos, un īpašnieks uz tām atbild sesijas lapā sadaļā Dev."

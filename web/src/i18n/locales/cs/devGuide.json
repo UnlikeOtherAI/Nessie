@@ -29,7 +29,7 @@
       "<strong>Každý vývojář si ho sám nainstaluje a přihlásí se.</strong> Nessie T3 Code neinstaluje, žádnou jeho část neobsahuje a nenahrazuje ho.",
       "<strong>Nessie se k němu připojuje zvenčí jako aplikace</strong>, a to jen když se tak vývojář rozhodne. Vývojář připojení schvaluje v T3 Code a může ho tam zrušit.",
       "<strong>Vlákno, které Nessie spustí pro tiket, je obyčejné vlákno T3 Code.</strong> Objeví se ve vlastních aplikacích T3 Code vedle ostatních vláken vývojáře.",
-      "<strong>Na vlákna odpovídáte a řídíte je v T3 Code.</strong> Vývoj jen pro čtení ukazuje, co vlákno udělalo, a v T3 Code ho otevře tlačítkem <strong>Otevřít v T3 Code</strong>.",
+      "V části Dev otevřete místní relaci T3 Code. Můžete si přečíst starší zprávy, poslat pokyny nebo zastavit běh bez dalšího přihlášení.",
       "<strong>Nessie čte jen vlákna, která sama spustila pro tikety.</strong> Ostatní vlákna vývojáře v T3 Code se v Nessie nikdy nevypisují ani nečtou. Na kartě úkolu uvidíte pracovní větev a model použitý při posledním spuštění. Po výpadku spojení pokračujte ve stejné relaci. Po každém odeslání změn je potřeba nová kontrola. Vlastník počítače schvaluje každý požadavek na nastavení zvlášť. V sekci Dev lze vlákna úkolů pouze číst."
     ],
     "native": "Programovací relace, které spouští sama aplikace Nessie Computer, fungují jako dřív: jsou ve stejných seznamech a jejich vlastník na ně odpovídá na jejich stránce v sekci Vývoj."

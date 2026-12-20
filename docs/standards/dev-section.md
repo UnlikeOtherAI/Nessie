@@ -17,21 +17,30 @@ and appears in T3 Code's own apps; a person answers or steers it there, and Dev
 shows its log and its session organization actions. **Nessie Computer's own sessions** (`native`) keep
 the session screen Dev has always had, where their owner answers requests.
 
-Dev can discover T3 Code on a paired private Nessie Computer in the selected
-team. The computer reports its T3 Connect host and its T3 session list only
-while that connection allows T3 Code as an app: **All installed apps**, or
-**Only apps you list** with `t3-code` (or `t3`) among the owner's entries. Its
-command rules must also allow `t3 status --json` and `t3 thread list --json`.
-Releases up to 1.1.25 report the host only under **All installed apps**. On
-Windows the T3 server may run elevated, for example from an S4U scheduled task,
-from release 1.1.30. The computer then reports it only when T3's `userdata`
-folder is inside the owner's profile, nobody but the owner, the administrators
-and Windows can change it, and the server process is older than its
-`server-runtime.json`. Earlier releases report neither for an elevated T3.
-Without a reported host Dev creates no session feed by itself; the pairing owner's **Show
-T3 sessions** switch still can. When the pairing owner turns off local session listing, Dev remembers
-that choice and clears cached titles. Turning listing back on starts a fresh
-read lease.
+Dev lists local T3 Code sessions by default for the owner of an online private
+Nessie Computer in the selected team. The computer must be paired and T3
+Code must be running under the same user account. The first list read opens
+a renewable feed. Pause, session hours, local app settings and explicit
+command restrictions still apply. Turning off **Show T3 sessions** clears
+the list and pending exchanges. Re-enabling it starts a fresh feed.
+
+Opening a listed session requests T3's bounded snapshot over the signed
+Nessie Computer connection. No T3 Connect tunnel, separate Dev environment
+or per-session grant is needed. The web view polls the latest window, pages
+back with the conversation cursor and uses each work section's own cursor
+to expand it. The session routes under
+`/api/v1/executors/:id/t3-sessions/:threadId` include `/history`,
+`/items?itemId=…`, `/send`, `/interrupt`, `/respond` and `/inspect`.
+The computer resolves the workspace and diff from the session itself.
+The native views show paged messages, sending, steering and stopping.
+The web view also supports approvals, input requests and work details.
+Ticket pages keep their own controls and organization holds.
+
+On Windows the T3 server may run elevated, for example from an S4U scheduled
+task, from release 1.1.30. The computer then reports it only when T3's
+`userdata` folder is inside the owner's profile, nobody but the owner, the
+administrators and Windows can change it, and the server process is older than
+its `server-runtime.json`. Earlier releases report neither for an elevated T3.
 
 The decisions, routes, storage and tranche ownership are in
 [the Dev on T3 Code plan](../plans/2026-12-07-dev-on-t3/overview.md); the T3

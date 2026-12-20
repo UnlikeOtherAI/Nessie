@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 import works.nessie.ui.*
 import java.util.UUID
@@ -14,8 +15,16 @@ private data class DevLocalThread(val machine: JSONObject, val thread: JSONObjec
 @Composable
 internal fun DevOtherSessions(session: PageSession, other: List<JSONObject>, actions: PageActions) {
     val path = "$DEV_API/machines/t3-sessions"
-    val read = readPageWithPolicy(session.route.owner to path, actions.version, clearOnAccessLoss = true) {
+    var revision by remember(session.route.owner) { mutableIntStateOf(0) }
+    val read = readPageWithPolicy(session.route.owner to path, actions.version + revision, clearOnAccessLoss = true) {
         session.page(path).rows("data")
+    }
+    LaunchedEffect(read.loading, revision) {
+        if (!read.loading) {
+            val waiting = read.value.orEmpty().any { it.optBoolean("enabled") && it.isNull("snapshot") }
+            delay(if (waiting) 3_000L else 10_000L)
+            if (session.active()) revision++
+        }
     }
     if (read.failed) NessieErrorState(session.copy("dev.t3.loadError"), onRetry = actions::refresh,
         layout = NessieStateLayout.Inline)
@@ -77,6 +86,24 @@ private fun DevSession(
     val read = devRead(session, path, actions) { 10_000L }
     val detail = read.value
     val current = detail?.obj("session")
+    val run = detail?.rows("runs")?.lastOrNull {
+        it.text("status") in setOf("preparing", "starting", "running", "waiting")
+    }?.id?.takeIf { it.isNotBlank() }
+    val environment = detail?.text("environmentId")
+    var earlier by remember(path, environment) { mutableStateOf(emptyList<JSONObject>()) }
+    var previous by remember(path, environment) { mutableStateOf(emptyList<JSONObject>()) }
+    var cursor by remember(path, environment) { mutableStateOf<String?>(null) }
+    LaunchedEffect(detail) {
+        val latest = detail?.rows("messages").orEmpty()
+        val start = previous.indexOfFirst { it.id == latest.firstOrNull()?.id }
+        if (detail?.optBoolean("hasMoreHistory") != true || (previous.isNotEmpty() && start < 0)) {
+            earlier = emptyList()
+            cursor = null
+        } else if (start > 0) {
+            earlier = (earlier + previous.take(start)).distinctBy { it.id }
+        }
+        previous = latest
+    }
     val title = current?.text("title")?.ifBlank { null } ?: session.copy("dev.t3.title")
     val canSend = detail?.optBoolean("canSend") == true && !read.failed
     val launching = detail?.obj("launchingAgent")?.text("name").orEmpty()
@@ -89,11 +116,13 @@ private fun DevSession(
         val provider = row.text("provider")
         row.cardStrings("models").filter(String::isNotBlank).ifEmpty { listOf("") }.map { provider to it }
     }.filter { it.first.isNotBlank() }
-    val initial = current?.let { it.text("provider") to it.text("model") }
+    val model = detail?.obj("thread")?.obj("modelSelection")
+    val initial = current?.let { model?.text("instanceId").orEmpty().ifEmpty { it.text("provider") } to
+        model?.text("model").orEmpty().ifEmpty { it.text("model") } }
     val chosen = selection?.takeIf { it in providers } ?: initial?.takeIf {
         it.first.isNotBlank() && (providers.isEmpty() || it in providers)
-    } ?: providers.firstOrNull() ?: if (canSend) "antigravity" to current?.text("model").orEmpty() else null
-    val pendingChoice = attempt?.let { it.text("provider") to it.text("model") }
+    } ?: providers.firstOrNull() ?: if (canSend) "" to "" else null
+    val pendingChoice = attempt?.takeIf { it.has("model") }?.let { it.text("provider") to it.text("model") }
     val enabled = canSend && actions.busy == null && chosen != null && (pendingChoice == null || chosen == pendingChoice)
     fun discardAttempt() {
         if (attempt == null) return
@@ -111,6 +140,12 @@ private fun DevSession(
                     if (pendingChoice != selection) discardAttempt()
                 }
             }
+            if (canSend && run != null) NessieButton(session.copy("Stop"), onClick = {
+                actions.submit("stop", session.copy("dev.t3.sendError")) {
+                    session.post("$path/interrupt", cardJson("runId" to run))
+                    actions.refresh()
+                }
+            })
             NessieComposer(draft, { value ->
                 if (canSend && actions.busy == null) {
                     if (value.trim() != attempt?.text("message")) discardAttempt()
@@ -122,9 +157,11 @@ private fun DevSession(
                 if (!enabled || draft.isBlank() || draft.trim().length > 32_000) return@NessieComposer
                 val choice = chosen ?: return@NessieComposer
                 val text = draft.trim()
-                val payload = attempt ?: cardJson("message" to text, "provider" to choice.first, "steer" to true,
+                val payload = attempt ?: cardJson("message" to text, "steer" to (run != null),
                     "clientActionId" to UUID.randomUUID().toString()).apply {
-                    if (choice.second.isNotBlank()) put("model", choice.second)
+                    if (run != null) put("targetRunId", run)
+                    if (choice.first.isNotBlank()) put("provider", choice.first)
+                    if (selection != null && choice.second.isNotBlank()) put("model", choice.second)
                 }
                 val actionId = payload.text("clientActionId")
                 attempt = payload
@@ -178,7 +215,23 @@ private fun DevSession(
                 NessieButton(session.copy("Close"), onClick = { drawer = "" })
             }
             if (launching.isNotEmpty()) NessieNotice(session.copy("dev.t3.managed", launching, launching))
-            val messages = data.rows("messages")
+            val before = cursor ?: data.text("historyCursor")
+            if (before.isNotBlank() && data.optBoolean("hasMoreHistory")) {
+                NessieLoadMore(
+                    if (actions.busy == "history") NessiePagingState.Loading else NessiePagingState.More,
+                    {
+                        actions.submit("history", session.dev("log.loadError")) {
+                            val page = session.get(cardQuery("$path/history", "cursor" to before))
+                            earlier = (page.rows("messages") + earlier).distinctBy { it.id }
+                            cursor = if (page.optBoolean("hasMoreHistory")) page.text("nextCursor") else ""
+                        }
+                    },
+                    title = session.copy("Earlier messages"),
+                )
+            }
+            val latest = data.rows("messages")
+            val seen = latest.map { it.id }.toSet()
+            val messages = earlier.filterNot { it.id in seen } + latest
             val pending = sent.filter { local ->
                 messages.none { it.text("kind") == "user" && it.text("text").trim() == local.text &&
                     (it.text("at") == local.at || (parseTime(it.text("at"))?.time ?: 0L) >=

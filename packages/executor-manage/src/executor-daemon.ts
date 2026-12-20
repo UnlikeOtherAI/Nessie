@@ -3,6 +3,7 @@ import { lockExecutorConnection, requireDaemonExecutor, verifyExecutorDaemonSign
 export { verifyExecutorDaemonSignature, verifyExecutorDescriptorSignature } from './executor-daemon-proof.js'
 export type { ExecutorDaemonControlType } from './executor-daemon-proof.js'
 import { exchangeBuilderella } from './builderella-dashboard.js'
+import { handleT3LocalBridgeHeartbeat } from './t3-local-bridge.js'
 import { receiveT3SessionList } from './t3-local-sessions.js'
 import { cancelT3OrganizeTurns, clearT3Organize, prepareT3OrganizeDelivery } from './t3-organize-queue.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
@@ -17,8 +18,8 @@ import {
   ExecutorPlatformFactsSchema,
   type ExecutorMonitorSnapshot,
   type BuilderellaReport, type BuilderellaRequest,
-  type T3SessionsReport,
-  type T3SessionsRequest,
+  type T3LocalBridgeReport, type T3LocalBridgeRequest,
+  type T3SessionsReport, type T3SessionsRequest,
   type ExecutorSoftwareStatus,
   type ExecutorLocalMcpReport,
   type FolderSyncHeartbeatSummary,
@@ -54,29 +55,15 @@ export const recordExecutorDaemonChallenge = async (
 ): Promise<void> => {
   await prisma.$transaction(async (tx) => {
     await lockExecutorConnection(tx, input.executorId)
-    const executor = await tx.executor.findUnique({
-      where: { id: input.executorId },
-      select: { id: true, machinePublicKey: true, status: true },
-    })
-    if (
-      !executor
-      || !executor.machinePublicKey
-      || executor.status === 'pending_pairing'
-      || executor.status === 'revoked'
-    ) return
+    const executor = await tx.executor.findUnique({ where: { id: input.executorId },
+      select: { id: true, machinePublicKey: true, status: true } })
+    if (!executor?.machinePublicKey || executor.status === 'pending_pairing' || executor.status === 'revoked') return
     const now = new Date()
     await tx.executorDaemonChallenge.deleteMany({
-      where: {
-        executorId: executor.id,
-        OR: [{ expiresAt: { lte: now } }, { consumedAt: null }],
-      },
+      where: { executorId: executor.id, OR: [{ expiresAt: { lte: now } }, { consumedAt: null }] },
     })
     await tx.executorDaemonChallenge.create({
-      data: {
-        executorId: executor.id,
-        challengeHash: challengeHash(input.challenge),
-        expiresAt: input.expiresAt,
-      },
+      data: { executorId: executor.id, challengeHash: challengeHash(input.challenge), expiresAt: input.expiresAt },
     })
   })
 }
@@ -124,8 +111,8 @@ export const claimExecutorConnection = async (
       activeConnectionEpoch: { increment: 1 },
       lastSeenAt: claimedAt,
       builderellaHost: Prisma.DbNull, builderellaObservedAt: null,
-      t3ConnectHost: null,
-      t3ConnectObservedAt: null,
+      t3LocalBridgeObservedAt: null, t3LocalBridgeEnvironmentId: null,
+      t3ConnectHost: null, t3ConnectObservedAt: null,
       status: executor.status === 'offline' ? 'online' : executor.status,
       statusDetail: executor.status === 'offline'
         ? 'Authenticated executor daemon connected.'
@@ -161,6 +148,7 @@ export const reportExecutorHeartbeat = async (
     monitor?: ExecutorMonitorSnapshot
     monitorVersion?: 1
     builderella?: BuilderellaReport
+    t3LocalBridge?: T3LocalBridgeReport
     t3ConnectHost?: string
     t3Sessions?: T3SessionsReport
     t3SessionsServiceOnly?: true
@@ -178,6 +166,8 @@ export const reportExecutorHeartbeat = async (
   existingSessionsAllowed: boolean
   builderellaSupported?: true
   builderellaRequests?: BuilderellaRequest[]
+  t3LocalBridgeSupported?: true
+  t3LocalBridgeRequests?: T3LocalBridgeRequest[]
   t3Discovery?: true
   t3SessionsRequest?: T3SessionsRequest
   t3SessionsSupported?: true
@@ -211,6 +201,7 @@ export const reportExecutorHeartbeat = async (
       ...(input.t3Sessions === undefined ? {} : { t3Sessions: input.t3Sessions }),
       ...(input.t3SessionsServiceOnly ? { t3SessionsServiceOnly: true } : {}),
       ...(input.builderella ? { builderella: input.builderella } : {}),
+      ...(input.t3LocalBridge ? { t3LocalBridge: input.t3LocalBridge } : {}),
       ...(input.t3ConnectHost === undefined ? {} : { t3ConnectHost: input.t3ConnectHost }),
       ...(input.monitorVersion === undefined ? {} : { monitorVersion: input.monitorVersion }),
       // Absent while not paused, so an unpaused daemon signs what an older one did.
@@ -254,6 +245,11 @@ export const reportExecutorHeartbeat = async (
       ? await receiveT3SessionList(tx, executor, discovery && !input.t3SessionsServiceOnly,
         input.t3Sessions, observedAt, new Date(+now + performance.now() - received), monitorEncryption, delivery)
       : undefined
+    const t3BridgeAllowed =
+      Boolean(t3SessionsRequest && !executor.removedAt && monitorEncryption)
+    const t3Bridge = await handleT3LocalBridgeHeartbeat(
+      tx, executor, input.t3LocalBridge, t3BridgeAllowed, observedAt, monitorEncryption, now,
+    )
     const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)
     const dev = input.monitor?.dev
     const sampled = dev && new Date(dev.capturedAt)
@@ -276,6 +272,7 @@ export const reportExecutorHeartbeat = async (
           builderellaObservedAt: observedAt,
           builderellaHost: dashboard ? { publicKey: dashboard.publicKey, fleetId: dashboard.fleetId } : Prisma.DbNull,
         } : {}),
+        ...t3Bridge.update,
         // Never admit using a sample older than the identity evidence that freed its slots.
         ...(complete && retired && !('devMonitorCiphertext' in monitor.data) ? { devMonitorCiphertext: null } : {}),
         // A newer signed omission withdraws the suggestion. Other proof-bearing
@@ -340,6 +337,8 @@ export const reportExecutorHeartbeat = async (
       existingSessionsAllowed: privatePairing,
       ...(dashboardAllowed ? { builderellaSupported: true as const } : {}),
       ...(builderellaRequests.length ? { builderellaRequests } : {}),
+      ...(t3BridgeAllowed ? { t3LocalBridgeSupported: true as const } : {}),
+      ...(t3Bridge.requests.length ? { t3LocalBridgeRequests: t3Bridge.requests } : {}),
       ...(t3SessionsRequest ? { t3SessionsRequest } : {}),
       ...(discovery ? { t3Discovery: true as const, t3SessionsSupported: true as const,
         t3ThreadOrganizeSupported: true as const } : {}),

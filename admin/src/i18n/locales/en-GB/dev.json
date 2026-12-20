@@ -1028,7 +1028,9 @@
     "chooseProvider": "Choose provider",
     "availableProviders": "Available providers",
     "askAnything": "Ask anything",
-    "readOnlyPlaceholder": "Read-only — link Dev environment to steer",
+    "steerPlaceholder": "Steer this run…",
+    "ticketPlaceholder": "Continue from the ticket",
+    "readOnlyPlaceholder": "Waiting for Nessie Computer…",
     "composerLabel": "Steer or message session",
     "shelves": {
       "working": "Working",
@@ -1055,14 +1057,19 @@
       "inspectDiffInT3": "Inspect diff in T3",
       "localWorkspace": "Local T3 workspace",
       "onMachine": "on {{machine}}",
-      "openFilesInT3": "Open files in T3"
+      "openFilesInT3": "Open files in T3",
+      "loadDiff": "Load diff",
+      "emptyDiff": "No diff changes reported for this session.",
+      "loadFailed": "Could not load details from T3 Code.",
+      "listFiles": "Browse files",
+      "noFiles": "No files listed."
     },
     "steering": {
       "managedBy": "Managed by {{agent}} · Steering here updates {{agent}}’s context silently without triggering a reply.",
       "connected": "Connected to {{machine}}. Type below to steer this session.",
       "connectedWithAgent": "Connected to {{machine}}. Type below to steer this session ({{agent}} will see your steering notice on next wake).",
-      "readOnlyInfo": "Viewing local T3 session on {{machine}}. Link this computer as a Dev environment to stream history and steer from Nessie, or open it in T3 Code.",
-      "steerTag": "↪ Steer ·",
+      "readOnlyInfo": "Waiting for Nessie Computer on {{machine}} to connect to T3 Code. Start or update Nessie Computer to view history and control this session here.",
+      "steerTag": "Sent while running",
       "notified": "· {{agent}} notified"
     },
     "status": {
@@ -1077,6 +1084,40 @@
       "limited": "Limited",
       "done": "Done",
       "woke": "Woke"
+    },
+    "stop": "Stop",
+    "items": {
+      "plan": "Proposed plan",
+      "thinking": "Thinking",
+      "exitCode": "Exit {{code}}",
+      "command": "Command",
+      "fileChange": "File change",
+      "tool": "Tool call",
+      "steps": "Plan steps",
+      "subagent": "Subagent",
+      "errorFallback": "Session reported an error.",
+      "compaction": "Context summary",
+      "checkpoint": "Checkpoint",
+      "checkpointFiles": "Checkpoint · {{count}} files"
+    },
+    "requests": {
+      "approvalTitle": "Approval required",
+      "questionTitle": "Question from session",
+      "secretTitle": "Secret requested",
+      "resolved": "Resolved",
+      "feedbackPlaceholder": "Optional note or instruction…",
+      "answerPlaceholder": "Type your answer…",
+      "approve": "Approve",
+      "approveSession": "Approve for session",
+      "decline": "Decline",
+      "submit": "Submit",
+      "dismiss": "Dismiss",
+      "failed": "Could not send response to T3 Code."
+    },
+    "errors": {
+      "sendUndelivered": "Message could not be delivered to the T3 session. Your draft was kept.",
+      "sendFailed": "Unable to send message. Your draft was kept.",
+      "interruptFailed": "Could not stop the running turn."
     }
   },
   "modelPreferences": {

@@ -19,6 +19,7 @@ const machine: Parameters<typeof receiveT3SessionList>[1] = {
   t3SessionFeed: { executorId, ownerId, teamId: randomUUID(), digest: null, key,
     requestedUntil: new Date(+now + 60_000), ciphertext: null, snapshotRefreshedAt: null,
     organizeId: null, organizeExpiresAt: null, organizeRequest: null, organizeResult: null },
+  builderellaObservedAt: null, t3LocalBridgeObservedAt: null, t3LocalBridgeEnvironmentId: null,
   t3ConnectObservedAt: null, t3ConnectHost: null,
   activeConnectionEpoch: 1n, lastSeenAt: now, removedAt: null, machinePublicKey: 'fixture',
   monitorObservedAt: null, monitorRequestedUntil: null,

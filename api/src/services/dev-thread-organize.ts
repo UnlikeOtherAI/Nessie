@@ -25,7 +25,7 @@ const offline = { ok: false, code: 'offline' } as const
 const onTeam = (link: DevThreadLink, viewer: Viewer) =>
   link.organizationId === viewer.organizationId && link.teamId === viewer.teamId
 
-async function canReadTicket(deps: Deps, actor: AuthorizedActionContext, link: DevThreadLink,
+export async function canReadTicket(deps: Deps, actor: AuthorizedActionContext, link: DevThreadLink,
   db: Prisma.TransactionClient = deps.prisma) {
   const visibility = await deps.taskVisibilityFor(actor)
   const task = await db.task.findFirst({ where: { id: link.taskId, organizationId: link.organizationId,
@@ -76,16 +76,16 @@ export async function withT3OrganizeAccess(deps: Deps, actor: AuthorizedActionCo
   return lists.map(list => {
     const snapshot = list.snapshot
     if (!snapshot) return list
-    return { ...list, snapshot: { ...snapshot, rows: snapshot.rows.map(row => {
+    return { ...list, snapshot: { ...snapshot, rows: snapshot.rows.flatMap(row => {
       const links = matchPhysicalT3Links(recordsByThread.get(row.id) ?? [], {
         executorId: list.executorId, environmentId: snapshot.environmentId,
         threadId: row.id, connectHost: host.get(list.executorId) })
       const entries = links.map(link => access.get(link.id)!)
-      const hidden = entries.some(entry => entry.hold && !entry.readable)
-      return { ...row, canOrganize: !hidden && (links.length ? entries.some(entry => entry.canUse)
-        : snapshot.supportsOrganize === true), supportsArchive: snapshot.supportsArchive === true,
+      if (entries.some(entry => !entry.readable)) return []
+      return [{ ...row, canOrganize: links.length ? entries.some(entry => entry.canUse)
+        : snapshot.supportsOrganize === true, supportsArchive: snapshot.supportsArchive === true,
       supportsGroups: snapshot.supportsGroups === true, groupsAvailability: snapshot.groupsAvailability,
-      ticketHold: hidden ? null : entries.find(entry => entry.hold)?.hold ?? null }
+      ticketHold: entries.find(entry => entry.hold)?.hold ?? null }]
     }) } }
   })
 }

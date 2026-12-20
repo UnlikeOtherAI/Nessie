@@ -29,7 +29,7 @@
       "<strong>Kiekvienas kūrėjas ją įdiegia ir prisijungia pats.</strong> Nessie neįdiegia T3 Code, neturi jokios jos dalies ir jos nepakeičia.",
       "<strong>Nessie jungiasi prie jos iš išorės, kaip programa</strong>, ir tik kai kūrėjas taip nusprendžia. Kūrėjas patvirtina ryšį T3 Code ir ten gali jį atšaukti.",
       "<strong>Gija, kurią Nessie pradeda užduočiai, yra įprasta T3 Code gija.</strong> Ji rodoma pačiose T3 Code programose šalia kitų kūrėjo gijų.",
-      "<strong>Į gijas atsakote ir jas valdote T3 Code.</strong> Dev tik parodo, ką gija padarė, ir atveria ją T3 Code mygtuku <strong>Atidaryti T3 Code</strong>.",
+      "Skiltyje „Dev“ atverkite vietinį „T3 Code“ seansą, kad galėtumėte skaityti ankstesnius pranešimus, siųsti nurodymus ar sustabdyti vykdymą. Dar kartą prisijungti nereikia.",
       "<strong>Nessie skaito tik tas gijas, kurias pati pradėjo užduotims.</strong> Kitos kūrėjo T3 Code gijos Nessie niekada nerodomos ir neskaitomos. Užduotyje matysite darbinę šaką ir paskutinį kartą naudotą modelį. Nutrūkus ryšiui, tęskite tą patį seansą. Išsiuntus pakeitimus, ankstesnė peržiūra nebegalioja. Kompiuterio savininkas kiekvieną sąrankos užklausą patvirtina atskirai. Skiltyje „Dev“ užduočių pokalbius galima tik skaityti."
     ],
     "native": "Kodavimo seansai, kuriuos vykdo pati Nessie Computer, veikia kaip anksčiau: jie rodomi tuose pačiuose sąrašuose, o jų savininkas atsako į juos seanso puslapyje skiltyje Dev."

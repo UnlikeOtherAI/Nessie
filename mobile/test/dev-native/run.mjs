@@ -20,9 +20,15 @@ try {
   execFileSync(executable, [], { stdio: 'inherit' })
 
   const sdk = execFileSync('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-path'], { encoding: 'utf8' }).trim()
+  const ui = here('../../../packages/mobile-ui/ios/Sources/NessieUI/')
+  const components = readdirSync(ui, { recursive: true }).filter(file => file.endsWith('.swift'))
+  execFileSync('xcrun', ['swiftc', '-swift-version', '5', '-emit-module', '-sdk', sdk,
+    '-target', 'arm64-apple-ios17.0-simulator', '-module-name', 'NessieUI',
+    '-emit-module-path', join(dir, 'NessieUI.swiftmodule'), ...components.map(file => join(ui, file))],
+  { stdio: 'inherit' })
   const screens = readdirSync(ios).filter(name => /^Dev\w*\.swift$/.test(name)).map(name => join(ios, name))
   execFileSync('xcrun', ['swiftc', '-swift-version', '5', '-typecheck', '-sdk', sdk,
-    '-target', 'arm64-apple-ios17.0-simulator', ...screens,
+    '-target', 'arm64-apple-ios17.0-simulator', '-I', dir, ...screens,
     ...['ChatAPI', 'ChatWire', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan', 'ChatPath',
       'Clients/ClientsRoute'].map(source),
     here('../chat-api-renewal/PresentationStubs.swift'), here('TypecheckStubs.swift')], { stdio: 'inherit' })
