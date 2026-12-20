@@ -29,6 +29,7 @@ export function createNativeClientsFixture() {
   let loseNoteReceipt = false
   let pagedMail = false
   let disabledMail = false
+  let partialMail = false
   let rsvp = 'needs_action'
   let loseRsvp = false
   let direct
@@ -62,6 +63,7 @@ export function createNativeClientsFixture() {
       loseNoteReceipt = false
       pagedMail = false
       disabledMail = false
+      partialMail = false
       rsvp = 'needs_action'
       loseRsvp = false
       direct = undefined
@@ -87,6 +89,8 @@ export function createNativeClientsFixture() {
       direct = { outsider: { id: randomUUID(), displayName: 'Taylor' }, thread: randomUUID(), copies: new Map(), requests: 0, posts: 0 }
     } else if (method === 'POST' && action === 'lose-note-receipt') {
       loseNoteReceipt = true
+    } else if (method === 'POST' && action === 'partial-mail') {
+      partialMail = true
     } else if (method === 'POST' && action === 'page-mail') {
       pagedMail = true
     } else if (method === 'POST' && ['disable-mail', 'enable-mail'].includes(action)) {
@@ -189,15 +193,18 @@ export function createNativeClientsFixture() {
           start: '2026-11-05T11:00:00.000Z', end: '2026-11-05T11:15:00.000Z' }] })
       }
       if (pathname === inbox + '/organise') {
+        const failedThreadIds = partialMail && body.threadIds.includes('thread-2') ? ['thread-2'] : []
+        const threadIds = body.threadIds.filter(id => !failedThreadIds.includes(id))
+        if (failedThreadIds.length) partialMail = false
         if (['archive', 'move', 'trash'].includes(body.action)) {
-          for (const id of body.threadIds) removedThreads.add(id)
+          for (const id of threadIds) removedThreads.add(id)
         } else {
-          for (const id of body.threadIds) {
+          for (const id of threadIds) {
             const change = body.action.startsWith('mark_') ? { unread: body.action === 'mark_unread' } : { flagged: body.action === 'flag' }
             mailFlags.set(id, { ...mailFlags.get(id), ...change })
           }
         }
-        return json({ ok: true })
+        return json({ updatedCount: threadIds.length, threadIds, failedThreadIds })
       }
       if (pathname === inbox + '/thread-1/create-ticket') return body.confirmSharedProject && body.projectId
         ? json({ title: body.title }) : error(409, 'CONFIRM_SHARED_PROJECT_REQUIRED', 'Confirm ticket')

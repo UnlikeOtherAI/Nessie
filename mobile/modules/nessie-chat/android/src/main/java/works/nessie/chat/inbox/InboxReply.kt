@@ -15,6 +15,12 @@ internal class InboxReplyState {
     var selected by mutableStateOf("")
     var note by mutableStateOf(false)
     var holding by mutableStateOf(false)
+
+    fun awaitEndpoints(read: Read<*>, canReply: Boolean) = read.value == null && !read.denied &&
+        (read.loading || (holding && !note && canReply))
+
+    fun writingNote(canNote: Boolean, canRespond: Boolean, pending: Boolean) =
+        !pending && canNote && (note || !canRespond)
 }
 
 @Composable
@@ -47,7 +53,9 @@ private fun inboxEditor(
     val record = recovery.value ?: return null
     val delivery = remember(store) { InboxDelivery(store, record) }
     val pending = delivery.request
-    val accounts = readPage(CLIENT_ENDPOINTS, actions.version) { session.get(CLIENT_ENDPOINTS).rows("endpoints") }
+    val accounts = readPageWithPolicy(CLIENT_ENDPOINTS, actions.version, clearOnAccessLoss = true) {
+        session.get(CLIENT_ENDPOINTS).rows("endpoints")
+    }
     val senders = accounts.value.orEmpty().filter { it.optBoolean("canReply") }.associateBy { it.id }
     val streams = conversation.rows("streams")
     fun latest(id: String) = messages.lastOrNull { it.text("kind") == "inbound" && it.text("streamId") == id }
@@ -57,13 +65,13 @@ private fun inboxEditor(
         canReply && stream.text("endpointId") in senders && window.text("state") != "closed" && (close == null || close > Date())
     }.sortedByDescending { latest(it.id)?.text("occurredAt") }
     if (accounts.failed) NessieErrorState(session.inbox("reader.replyUnavailable"), onRetry = actions::refresh)
-    if (accounts.value == null && (accounts.loading || (editor.holding && !editor.note && canReply))) return null
+    if (editor.awaitEndpoints(accounts, canReply)) return null
     val stream = if (pending != null) streams.firstOrNull { it.id == pending.text("streamId") }
         else targets.firstOrNull { it.id == editor.selected } ?: targets.firstOrNull()
-    val writingNote = pending == null && canNote && (editor.note || stream == null || !canReply)
+    val writingNote = editor.writingNote(canNote, canReply && stream != null, pending != null)
     SideEffect {
-        if (writingNote) editor.note = true
-        else if (stream != null) editor.selected = stream.id
+        // Automatic note mode ends when a reply stream becomes available again.
+        if (!writingNote && stream != null) editor.selected = stream.id
     }
     val editable = pending == null && actions.busy == null
     if (targets.isEmpty() && canReply && streams.any { it.obj("replyWindow").text("state") == "closed" })
@@ -78,7 +86,7 @@ private fun inboxEditor(
     }
     if (!writingNote && (stream == null || !canReply || stream.text("endpointId") !in senders)) {
         if (pending != null) PageNote(session.inbox("reader.deliveryUnknown"))
-        return if (accounts.failed) null else false
+        return if (accounts.failed && !accounts.denied) null else false
     }
     val target = stream ?: JSONObject()
     val anchor = latest(target.id)?.id.orEmpty()

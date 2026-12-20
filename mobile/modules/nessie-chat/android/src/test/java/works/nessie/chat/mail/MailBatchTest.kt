@@ -25,6 +25,30 @@ class MailBatchTest {
         assertTrue(batch.selected.isEmpty())
     }
 
+    @Test fun selectAllIncludesVisitedPagesAndKeepsOnlyUnconfirmedChangesSelected() {
+        val a = MailSelectionId(first, "inbox", "1")
+        val b = MailSelectionId(first, "inbox", "2")
+        val c = MailSelectionId(second, null, "1")
+        val batch = MailBatch()
+        batch.loaded(null, mapOf(a to unread, c to read))
+        batch.loaded("next", mapOf(b to read))
+        batch.editing = true
+        batch.selectAll()
+        assertEquals(setOf(a, b, c), batch.selected.keys)
+        batch.confirmed(setOf(a), "archive")
+        assertEquals(setOf(b, c), batch.selected.keys)
+        batch.remove(second)
+        batch.clear()
+        batch.selectAll()
+        assertEquals(mapOf(b to read), batch.selected)
+        batch.loaded("next", mapOf(b to unread))
+        batch.selectAll()
+        assertEquals(mapOf(b to unread), batch.selected)
+        batch.reset()
+        batch.selectAll()
+        assertTrue(batch.selected.isEmpty())
+    }
+
     @Test fun selectionsAreSeparatedByAccountAndFolderWithinTheRequestLimit() {
         val ids = (1..101).map { MailSelectionId(first, "a", it.toString()) }.toSet() +
             MailSelectionId(first, "b", "1") + MailSelectionId(second, "a", "1")

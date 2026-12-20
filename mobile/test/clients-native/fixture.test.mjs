@@ -173,10 +173,16 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   assert.equal(page.items[0].id, 'thread-1')
   const next = list + '?cursor=' + page.nextCursor
   assert.equal((await read(next)).items[0].id, 'thread-2')
-  await fetch(origin + list + '/organise', {
-    method: 'POST', headers, body: JSON.stringify({ action: 'flag', threadIds: ['thread-1', 'thread-2'] }),
+  await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': 'partial-mail' } })
+  const flag = async threadIds => (await (await fetch(origin + list + '/organise', {
+    method: 'POST', headers, body: JSON.stringify({ action: 'flag', threadIds }),
+  })).json()).data
+  assert.deepEqual(await flag(['thread-1', 'thread-2']), {
+    updatedCount: 1, threadIds: ['thread-1'], failedThreadIds: ['thread-2'],
   })
   assert.equal((await read(list)).items[0].flagged, true)
+  assert.equal(Boolean((await read(next)).items[0].flagged), false)
+  assert.deepEqual((await flag(['thread-2'])).threadIds, ['thread-2'])
   assert.equal((await read(next)).items[0].flagged, true)
   const gmail = async () => (await read('/api/v1/comms/mail/accounts')).find(row => row.id === mailAccountIds.gmail)
   for (const action of ['disable-mail', 'enable-mail']) {

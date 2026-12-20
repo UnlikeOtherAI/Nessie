@@ -2,9 +2,10 @@
   "schema": 1,
   "title": "Select mail across pages and keep writing through a session refresh",
   "changes": [
-    "In Android Mail, select threads on several pages and apply one action to all of them. If a mailbox needs reconnecting, open its settings from Mail.",
+    "In Android Mail, select threads on several pages and apply one action to all of them. If some changes fail, the remaining threads stay selected for retry. Open mailbox settings and AI apps from Mail.",
     "A notification waits while your Inbox reply or internal note reloads after a session refresh.",
     "Open Builderella, Failing CI, DeepTest and Model preferences from the Android Dev menu after restarting Nessie.",
-    "PowerPoint previews show more filled shapes and follow the outlines of shapes with gradient fills."
+    "Show all in Calendar keeps your people filter when you leave a Nessie calendar.",
+    "PowerPoint previews show grouped diagrams, custom arcs and more shapes with gradient fills."
   ]
 }

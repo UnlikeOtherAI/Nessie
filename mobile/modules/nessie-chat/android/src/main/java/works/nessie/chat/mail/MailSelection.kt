@@ -42,13 +42,57 @@ internal class MailBatch {
     var editing by mutableStateOf(false)
     var selected by mutableStateOf<Map<MailSelectionId, MailFlags>>(emptyMap())
 
+    private val pages = linkedMapOf<String?, Map<MailSelectionId, MailFlags>>()
+
+    fun loaded(cursor: String?, page: Map<MailSelectionId, MailFlags>) {
+        // Later observations win when live updates shift a thread between pages.
+        pages.remove(cursor)
+        pages[cursor] = page
+        if (editing) selected = refreshed(page)
+    }
+
+    fun selectAll() {
+        selected = buildMap {
+            putAll(selected)
+            for (page in pages.values) putAll(page)
+        }
+    }
+
+    fun forget(ids: Set<MailSelectionId>) {
+        selected = selected - ids
+        for (entry in pages.entries) entry.setValue(entry.value - ids)
+    }
+
+    fun confirmed(ids: Set<MailSelectionId>, action: String) {
+        if (action in setOf("archive", "trash", "move")) return forget(ids)
+        selected = selected - ids
+        for (entry in pages.entries) {
+            entry.setValue(entry.value.mapValues { (id, flags) ->
+                if (id !in ids) flags else when (action) {
+                    "flag", "unflag" -> flags.copy(flagged = action == "flag")
+                    "mark_unread", "mark_read" -> flags.copy(unread = action == "mark_unread")
+                    else -> flags
+                }
+            })
+        }
+    }
+
+    fun reset() {
+        pages.clear()
+        clear()
+    }
+
     fun clear() {
         selected = emptyMap()
         editing = false
     }
 
-    fun restrictTo(readable: Set<AndroidMailAccount>) {
-        selected = selected.filterKeys { it.account in readable }
+    fun restrictTo(readable: Set<AndroidMailAccount>) = retain { it in readable }
+    fun remove(account: AndroidMailAccount) = retain { it != account }
+
+    private fun retain(allowed: (AndroidMailAccount) -> Boolean) {
+        selected = selected.filterKeys { allowed(it.account) }
+        for (entry in pages.entries) entry.setValue(entry.value.filterKeys { allowed(it.account) })
     }
 
     fun refreshed(page: Map<MailSelectionId, MailFlags>): Map<MailSelectionId, MailFlags> =
@@ -58,21 +102,33 @@ internal class MailBatch {
 internal fun mailBatches(ids: Set<MailSelectionId>) =
     ids.groupBy { it.account to it.folder }.values.flatMap { it.chunked(100) }
 
+/** A 200 can cover only part of the request. A missing receipt never confirms delivery. */
+internal fun JSONObject.confirmedMailThreads(): Set<String> {
+    fun ids(key: String): Set<String> {
+        val values = optJSONArray(key) ?: return emptySet()
+        return (0 until values.length()).mapNotNull { values.opt(it) as? String }.toSet()
+    }
+    return ids("threadIds") - ids("failedThreadIds")
+}
+
 @Composable
 internal fun MailThreadRows(
     session: PageSession, rows: List<JSONObject>, accounts: List<JSONObject>, account: AndroidMailAccount?,
-    folder: String?, batch: MailBatch, actions: PageActions,
+    folder: String?, cursor: String?, batch: MailBatch, actions: PageActions,
     reading: MailSelectionId?, onRead: ((MailSelectionId?) -> Unit)?,
 ) {
     val copy = session.copy
-    val items = rows.mapNotNull { item -> item.selectionId(account, folder)?.let { it to item } }.toMap()
+    val readable = accounts.filter { it.optBoolean("canRead") }.map { it.androidMailAccount() }.toSet()
+    val items = rows.mapNotNull { item ->
+        item.selectionId(account, folder)?.takeIf { it.account in readable }?.let { it to item }
+    }.toMap()
     val editing = batch.editing
     var more by remember { mutableStateOf<MailSelectionId?>(null) }
     var moveTo by remember { mutableStateOf<Map<AndroidMailAccount, String>?>(null) }
     var movingSingle by remember { mutableStateOf<MailSelectionId?>(null) }
     val page = items.mapValues { (_, row) -> MailFlags(row.optBoolean("unread"), row.optBoolean("flagged")) }
     val refreshed = batch.refreshed(page)
-    SideEffect { if (batch.editing) batch.selected = batch.refreshed(page) }
+    LaunchedEffect(batch, cursor, rows, readable) { batch.loaded(cursor, page) }
     val targets = if (editing) refreshed else page.filterKeys { it == (more ?: movingSingle) }
     val enabled = actions.busy == null
     fun organise(
@@ -81,18 +137,20 @@ internal fun MailThreadRows(
     ) {
         val groups = mailBatches(ids)
         if (groups.isEmpty() || !enabled) return
-        actions.submit("mail-batch", session.mail("mail.loadMailboxError")) {
+        actions.submit("mail-batch", copy("mail.organiseFailed")) {
             try {
                 for (group in groups) {
                     val mailbox = group.first().account
                     val source = group.first().folder
                     val destination = if (action == "move") destinations.getValue(mailbox) else null
                     val body = mailThreadBody(group.map { it.thread }, action, source, destination)
-                    session.page(mailbox.endpoint + "/threads/organise", body)
-                    if (reading != null && reading in group && action in setOf("archive", "trash", "move")) {
+                    val updated = session.post(mailbox.endpoint + "/threads/organise", body).confirmedMailThreads()
+                    val confirmed = group.filterTo(mutableSetOf()) { it.thread in updated }
+                    batch.confirmed(confirmed, action)
+                    if (reading != null && reading in confirmed && action in setOf("archive", "trash", "move")) {
                         onRead?.invoke(null)
                     }
-                    batch.selected = batch.selected - group.toSet()
+                    check(confirmed.size == group.size)
                 }
                 batch.clear()
             } finally {
@@ -106,7 +164,7 @@ internal fun MailThreadRows(
     }
     if (editing) {
         NessieText(copy("%lld selected", targets.size), role = NessieTextRole.LabelStrong)
-        PageButton(copy("Select all"), enabled) { batch.selected = refreshed + page }
+        PageButton(copy("Select all"), enabled) { batch.selectAll() }
     }
     if (targets.isNotEmpty() && (editing || more != null)) {
         val allRead = targets.values.none { it.unread }

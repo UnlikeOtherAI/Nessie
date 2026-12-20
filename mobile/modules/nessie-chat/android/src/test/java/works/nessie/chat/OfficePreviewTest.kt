@@ -195,6 +195,33 @@ class OfficePreviewTest {
         assertTrue(invalid.contains("Master legend"))
     }
 
+    @Test fun groupedShapesUseTheirLocalFrameAndSkipHiddenChildren() {
+        val diagram = """<grpSp>
+            <grpSpPr><xfrm rot="5400000" flipH="1"><off x="50" y="50"/><ext cx="400" cy="200"/>
+            <chOff x="300" y="500"/><chExt cx="800" cy="400"/></xfrm></grpSpPr>
+            <sp><spPr><xfrm><off x="500" y="700"/><ext cx="400" cy="200"/></xfrm>
+            <prstGeom prst="rightArrow"/><solidFill><srgbClr val="21ACFF"/></solidFill></spPr></sp>
+            <sp><spPr><xfrm><off x="300" y="500"/><ext cx="200" cy="100"/></xfrm>
+            <prstGeom prst="diamond"/><solidFill><srgbClr val="F29810"/></solidFill></spPr></sp>
+            <sp><nvSpPr><cNvPr hidden="1"/></nvSpPr><txBody><p><r><t>Secret child</t></r></p></txBody></sp>
+            </grpSp>"""
+        val html = inheritedSlides(diagram = diagram).html
+        assertTrue(html.contains("rotate(90.0deg) scale(-1,1)"))
+        assertTrue(html.contains("left:25.0%;top:80.0px;width:50.0%;"))
+        assertTrue(html.contains("M0 25H50V0L100 50"))
+        assertTrue(html.contains("M50 0L100 50L50 100L0 50Z"))
+        assertFalse(html.contains("Secret child"))
+    }
+
+    @Test fun customArcsSupportDimensionsAndCalculatedGuides() {
+        val geometry = """<custGeom><gdLst><gd name="radius" fmla="*/ w 1 2"/></gdLst><pathLst><path>
+            <moveTo><pt x="r" y="vc"/></moveTo><arcTo wR="radius" hR="hd2" stAng="0" swAng="cd2"/>
+            <lnTo><pt x="hc" y="t"/></lnTo><close/></path></pathLst></custGeom>"""
+        val html = inheritedSlides(geometry = geometry).html
+        assertTrue(html.contains("M100.0 50.0 A50.0 50.0 0 0 1 "))
+        assertTrue(html.contains("L50.0 0.0 Z"))
+    }
+
     @Test fun rectangularAndShapeGradientsFollowTheirBoundariesAndInsets() {
         val fill = """<gradFill><gsLst><gs pos="0"><srgbClr val="000000"/></gs>
             <gs pos="100000"><srgbClr val="FFFFFF"/></gs></gsLst>
@@ -212,6 +239,7 @@ class OfficePreviewTest {
         slideFlags: String = "",
         layoutFlags: String = "",
         layoutFields: String = "",
+        diagram: String = "",
         geometry: String = """<prstGeom prst="rect"/>""",
         shapeFill: String = """<solidFill><srgbClr val="FFAA00"/></solidFill>""",
     ): OfficePreview {
@@ -226,6 +254,7 @@ class OfficePreviewTest {
         return preview(PreviewKind.Slides,
             "ppt/presentation.xml" to """<presentation><sldSz cx="1000" cy="1000"/></presentation>""",
             "ppt/slides/slide1.xml" to """<sld $slideFlags><cSld>$slideBg<spTree>
+                $diagram
                 ${shape("Slide body", body)}
                 ${shape("Slide footer", footer)}
                 <pic><blip embed="logo"/></pic>

@@ -173,9 +173,10 @@ internal fun CalendarPage(session: PageSession) {
             }
             val calendars = data.rows("calendars")
             val focus = query["calendar"]
-            if (focus != null || query["account"] != null || query["people"] != null) {
+            if (focus != null || query["account"] != null) {
                 PageButton(session.cal("nessie.showAll")) {
-                    change("calendar" to null, "account" to null, "people" to null)
+                    if (query["account"] == null) change("calendar" to null)
+                    else change("account" to null, "view" to null, "people" to null, "calendar" to null)
                 }
             }
             for (offset in 0 until count) {
