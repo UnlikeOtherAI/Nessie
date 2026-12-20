@@ -4,7 +4,7 @@ import { BackHandler, Platform } from 'react-native'
 import { ANDROID_PAGE_HANDOFF_MS } from '@nessie/screen-bar'
 import type { NativeChatAction } from '../../modules/nessie-chat'
 import { ADMIN_URL } from '../app-variant'
-import { returningSection } from './android-pages'
+import { recordNativeDestination, returningSection } from './android-pages'
 
 type Transport = {
   restoreLaunch(origin: string, admin: string): Promise<{ scope: string[]; rejected: boolean }>
@@ -50,18 +50,14 @@ export function useAndroidStart(input: {
     wake()
   }, [])
 
-  const open = useCallback((address: string, back = false) => {
+  const open = useCallback((address: string) => {
     const config = latest.current
     if (!config.enabled) return
     if (!scope.current.length) { pending.current = address; return }
     const section = returningSection(address, config.tablet)
     const owner = section && transport?.openLaunch(address, section)
     if (!owner) { hosted(address); return }
-    const stack = history.current
-    const at = stack.lastIndexOf(address)
-    if (back || at >= 0) stack.splice(Math.max(0, at))
-    stack.push(address)
-    if (stack.length > 40) stack.splice(1, 1)
+    recordNativeDestination(history.current, address)
     current.current = { owner, address }
     setPage(current.current)
   }, [hosted])
@@ -87,7 +83,7 @@ export function useAndroidStart(input: {
   const back = useCallback(() => {
     const previous = history.current.at(-2)
     if (!current.current || !previous || latest.current.covered) return false
-    open(previous, true)
+    open(previous)
     return true
   }, [open])
 

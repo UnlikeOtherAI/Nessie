@@ -23,7 +23,7 @@ internal fun FormsPage(session: PageSession) {
     val root = if (signup) "$signupApi/forms" else "$clientMarketingApi/contact-forms"
     val identifier = segment(parts.getOrNull(if (signup) 3 else 2).orEmpty())
     if (signup && identifier.isEmpty() && session.uri.getQueryParameter("new") != "1") {
-        LaunchedEffect(session.route.address) { session.open("/comms/newsletter?tab=forms") }
+        PageRedirect(session, "/comms/newsletter?tab=forms")
         return
     }
     val tab = session.uri.getQueryParameter("tab") ?: "form"

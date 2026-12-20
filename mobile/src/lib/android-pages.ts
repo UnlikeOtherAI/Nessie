@@ -27,6 +27,18 @@ export function returningSection(address: string, tablet: boolean) {
   return returningMenu(address)
 }
 
+/** Follow the same replacement rules as the mounted Clients and Dev presenters.
+ * Query changes update a list in place. Returning to an existing entry unwinds to it. */
+export function recordNativeDestination(stack: string[], address: string) {
+  const current = stack.at(-1)
+  const path = address.split('?', 1)[0]
+  if (current && returningMenu(address) && current.split('?', 1)[0] === path) stack.pop()
+  const at = stack.lastIndexOf(address)
+  if (at >= 0) stack.splice(at)
+  stack.push(address)
+  if (stack.length > 40) stack.splice(1, 1)
+}
+
 export const launchPaths = ['/channels', '/threads', '/unread-messages', '/alerts', '/comms/tasks'] as const
 export function launchDestination(path: string | null, push: string | null, selected?: string) {
   if (path !== '/channels' || push || !selected) return null

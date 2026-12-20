@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
   AndroidAdmissions, androidLaunchTimeout, androidPageColumns, androidPageTab,
-  isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab, returningMenu, returningSection, returningTab,
+  isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab,
+  recordNativeDestination, returningMenu, returningSection, returningTab,
 } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
 
@@ -31,6 +32,23 @@ test('a refreshed session can open a native address without assuming a different
     '/admin/agents', '//channels', '/account-menu', '/channels/../admin']) {
     assert.equal(returningSection(path, false), undefined)
   }
+})
+
+test('native restoration replaces list filters, preserves detail Back and removes consumed schedule links', () => {
+  const stack = ['/channels', '/comms', '/calendar?schedule=1&guest=studio']
+  recordNativeDestination(stack, '/calendar')
+  recordNativeDestination(stack, '/calendar?view=week')
+  assert.deepEqual(stack, ['/channels', '/comms', '/calendar?view=week'])
+  recordNativeDestination(stack, '/comms/tasks?status=open')
+  recordNativeDestination(stack, '/comms/tasks?status=done')
+  recordNativeDestination(stack, '/comms/tasks/new')
+  assert.deepEqual(stack.slice(-2), ['/comms/tasks?status=done', '/comms/tasks/new'])
+  recordNativeDestination(stack, '/comms/tasks?status=done')
+  assert.equal(stack.at(-2), '/calendar?view=week')
+  recordNativeDestination(stack, '/channels')
+  recordNativeDestination(stack, '/dev/work')
+  recordNativeDestination(stack, '/dev/work?view=done')
+  assert.deepEqual(stack, ['/channels', '/dev/work?view=done'])
 })
 
 test('only a matching painted owner takes over from the launch menu and hosted accessibility', () => {

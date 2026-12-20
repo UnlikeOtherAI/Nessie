@@ -33,6 +33,28 @@ async function startFixture(t, flags = {}) {
   return origin
 }
 
+test('Android work fixture serves both PDF pages, calendar guests and a retryable receipt', async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
+  const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
+  const read = async path => (await (await fetch(origin + path, { headers })).json()).data
+  const path = '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads/thread-1'
+  const mail = await read(path)
+  const pdf = await fetch(origin + mail.messages[0].attachments[0].downloadPath, { headers })
+  assert.equal(pdf.headers.get('content-type'), 'application/pdf')
+  assert.match(await pdf.text(), /\/Count 2/)
+  const week = await read('/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09')
+  assert.equal(week.people.length, 2)
+  assert.ok(week.people[1].userId)
+  assert.equal(week.people[1].events[0].title, null)
+  const form = (await read('/api/v1/comms/contact-forms')).forms[0]
+  const submissions = '/api/v1/comms/contact-forms/' + form.id + '/submissions'
+  const receipt = origin + submissions + '/' + (await read(submissions)).submissions[0].id
+  const mark = () => fetch(receipt, { method: 'PATCH', headers, body: JSON.stringify({ read: true }) })
+  assert.equal((await mark()).status, 503)
+  assert.equal((await mark()).status, 200)
+  assert.ok((await read(submissions)).submissions[0].readAt)
+})
+
 test('Android rotates a session twice without requesting another document', { timeout: 30000 }, async t => {
   const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_RESUME_FIXTURE: '1' })
   const first = await fetch(origin, { headers: { 'sec-fetch-dest': 'document' } })
