@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Fix phone navigation locking up after background tab transitions",
+  "changes": [
+    "Forward navigation now commits immediately when the browser tab is hidden instead of waiting for animation frames that never run.",
+    "Hiding a tab mid-transition or suspending animation frames no longer leaves the destination screen off-screen and unresponsive."
+  ]
+}
