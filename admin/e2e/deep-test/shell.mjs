@@ -21,7 +21,7 @@ import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs
  */
 const output = process.env.DEEP_TEST_SHELL_SHOTS?.trim() || resolve(homedir(), '.nessie/testing/deep-test-shell')
 const HOME = '/dev/deeptest'
-const EXISTING_PROJECT_ID = '00000000-0000-4000-8000-000000000701'
+const EXISTING_PROJECT_ID = '00000000-0000-4000-8000-000000000799'
 const FINDING_ID = 'find-order-lookup'
 const FINDING_TITLE = 'Order lookup does not check who is asking'
 const COLLEAGUE = { id: '00000000-0000-4000-8000-000000000801', displayName: 'Tom Hale', email: 'tom@northwind.test' }
