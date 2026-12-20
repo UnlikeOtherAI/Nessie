@@ -153,5 +153,6 @@
   "columnNamed": "Spalte {{column}}",
   "liveStructuralConflictUnparseable": "Das Spreadsheet wurde auf eine Weise geändert, die diese Seite nicht verarbeiten kann.",
   "liveBatchRefused": "Diese Spreadsheet-Änderung konnte nicht übernommen werden.",
-  "importedSpreadsheet": "Spreadsheet importiert"
+  "importedSpreadsheet": "Spreadsheet importiert",
+  "formulaBar": "Bearbeitungsleiste"
 }

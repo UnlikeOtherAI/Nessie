@@ -37,7 +37,7 @@ export const FormDialog = ({
   error,
   initialFocusRef,
   largeClose = true,
-  noValidate,
+  noValidate = true,
   onClose,
   onSubmit,
   open,
