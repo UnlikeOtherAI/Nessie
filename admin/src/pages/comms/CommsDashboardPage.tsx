@@ -35,10 +35,9 @@ const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 /**
  * The Clients home (docs/plans/2026-09-28-comms/dashboard.md §4 and §7). A
  * team with no channel yet reads the two setup steps where the cards will
- * be. A team at work reads lifecycle
- * stages, the merge suggestions waiting for an answer, the open queue beside
- * the people working it, and how many conversations opened and closed. Every
- * choice on it lives in the URL.
+ * be. A team with channels sees lifecycle stages, pending merge suggestions,
+ * the open queue, the people working it and conversation activity. Every
+ * filter lives in the URL.
  */
 export const CommsDashboardPage = () => {
   const { t, i18n } = useTranslation('comms')

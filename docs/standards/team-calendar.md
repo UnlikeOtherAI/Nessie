@@ -158,12 +158,9 @@ sidebar as Overview under Calendars, immediately above Outbox.
 
 - **Not a rail section.** The native apps accept only the section ids they
   know, so a new rail section would need a native release.
-- **Outside `/comms`.** The shell covers every `/comms` address with the
-  Clients introduction until a team starts Clients (`ClientsIntroGate`), and a
-  team's calendar is for every team, with or without Clients. So the page
-  keeps its own address, `/calendar`, and joins the Clients section the way
-  `/mail` does: the surface registry files it under `comms`, and the shell
-  draws the Clients sidebar for it.
+- **Address.** The team calendar opens at `/calendar`. The surface registry
+  assigns it to Clients so the shell shows the Clients sidebar, as it does
+  for `/mail`.
 
 - **Day and week.** A day shows its hours (07:00 to 20:00, widened to the hour
   by any event outside them); a week shows seven days, each at the same
