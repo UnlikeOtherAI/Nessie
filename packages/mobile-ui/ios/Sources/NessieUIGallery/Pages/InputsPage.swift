@@ -1,12 +1,30 @@
 import NessieUI
 import SwiftUI
 
+let richTextExampleLabels = NessieRichTextLabels(
+  command: { command in
+    switch command {
+    case .bold: "Bold"
+    case .italic: "Italic"
+    case .heading2: "Heading 2"
+    case .heading3: "Heading 3"
+    case .bulletList: "Bullet list"
+    case .numberedList: "Numbered list"
+    case .quote: "Quote"
+    case .inlineCode: "Inline code"
+    case .codeBlock: "Code block"
+    case .link: "Link"
+    }
+  },
+  linkURL: "Link URL", save: "Save", cancel: "Cancel")
+
 struct InputsPage: View {
   @State private var name = "Quarterly review"
   @State private var email = "ana@"
   @State private var secret = "hunter2"
   @State private var empty = ""
   @State private var notes = "Customer asked for the invoice to be split across two cost centres."
+  @State private var message = "## Follow-up\nThanks for the **review**.\n- Send the final invoice"
   @State private var query = "invoice"
   @State private var priority: String? = "normal"
   @State private var owner: String?
@@ -36,6 +54,9 @@ struct InputsPage: View {
     }
     Specimen("NessieTextArea", "Grows from its minimum to its maximum, then scrolls.") {
       NessieTextArea("Add a note", text: $notes)
+    }
+    Specimen("NessieRichTextEditor", "Select text to format it or add a link.") {
+      NessieRichTextEditor("Message", text: $message, labels: richTextExampleLabels)
     }
     Specimen("NessieSearchField", "Filters the list under it as you type.") {
       NessieSearchField(text: $query, placeholder: "Search tickets")

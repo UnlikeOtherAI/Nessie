@@ -26,6 +26,7 @@ import works.nessie.ui.NessieErrorState
 import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessieInset
 import works.nessie.ui.NessieLoadMore
+import works.nessie.ui.NessieHTMLPreview
 import works.nessie.ui.NessieNotice
 import works.nessie.ui.NessiePager
 import works.nessie.ui.NessiePagingState
@@ -82,6 +83,9 @@ internal fun ContainersPage() {
                 NessieButton("Decline", noop, size = NessieButtonSize.Compact)
             }
         }
+    }
+    Specimen("NessieHTMLPreview", "An authored document in a scrollable viewport.") {
+        NessieHTMLPreview("<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>", height = 160.dp)
     }
     Specimen("NessieNotice", "Something the reader needs to know here, with what to do about it.") {
         NessieNotice("Your trial ends in 3 days.", tone = NessieTone.Info)

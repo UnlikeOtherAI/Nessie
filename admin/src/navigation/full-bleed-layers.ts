@@ -15,7 +15,7 @@
  * there is exactly one of those per WebView.
  */
 
-const openLayers = new Set<symbol>()
+const openLayers = new Map<symbol, 'viewport' | 'detail'>()
 const listeners = new Set<(suspended: boolean) => void>()
 
 const publish = (): void => {
@@ -27,15 +27,24 @@ const publish = (): void => {
 export const nativeChromeSuspended = (): boolean => openLayers.size > 0
 
 /** Opaque lifetime of the newest covering overlay; presentation only, never authority. */
-export const nativeChromeOverlayOwner = (): symbol | null => [...openLayers].at(-1) ?? null
+export const nativeChromeOverlayOwner = (): symbol | null => [...openLayers.keys()].at(-1) ?? null
+
+/** The tablet's native detail covers the page, but leaves its section menu alongside it. */
+export const nativeMenuSuspended = (): boolean => {
+  for (const layer of openLayers.values()) if (layer === 'viewport') return true
+  return false
+}
 
 /**
  * Register a layer for as long as it is open. Returns the retraction, so the
  * caller can hand it straight back from a `useEffect`.
  */
-export const holdNativeChromeSuspended = (): (() => void) => {
+export const holdNativeChromeSuspended = () => holdLayer('viewport')
+export const holdNativeDetail = () => holdLayer('detail')
+
+function holdLayer(layer: 'viewport' | 'detail'): () => void {
   const owner = Symbol()
-  openLayers.add(owner)
+  openLayers.set(owner, layer)
   publish()
   return () => {
     if (!openLayers.delete(owner)) return

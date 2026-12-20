@@ -265,6 +265,12 @@ dbTest('a work thread says who may write in it; an ordinary thread is none', asy
     assert.equal(ordinary.data, null)
     const wrongRoom = `/api/v1/tasks/threads/${s.ordinaryThread.id}/ticket-work?channelId=${randomUUID()}`
     assert.equal((await read(app, wrongRoom)).status, 404)
+
+    // The editor can read both Engineering and Leads. That does not make a
+    // Leads conversation a valid destination under the Engineering room.
+    const leads = `/api/v1/tasks/threads/${s.closedRecord.threadId}/ticket-work`
+    assert.equal((await read(app, leads)).status, 200)
+    assert.equal((await read(app, leads + '?channelId=' + s.room.id)).status, 404)
   })
 })
 

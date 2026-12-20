@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "Brug bella login på din private Nessie Computer med controlleren, og tillad Builderella i lokale apps. Vælg en flåde under Dev › Builderella, og log ind med dit eget Builderella-token. Du logges ud, når du skifter flåde.",
     "title": "Dev › Machines › Builds",
     "text": "Med adgang til teamets Builderella kan du sammenligne reserveret CPU og hukommelse med det faktiske forbrug. Åbn et build og se trin og ventetid. Lang køretid beviser ikke et stop. Bed assistenten undersøge det. Stop kræver tilladelse og særskilt bekræftelse. Ressourcer frigives efter oprydning. Et delt build kan fortsætte uden dig. Mangler der målinger, så bed en administrator tjekke teamets forbindelse og din adgang til projektet og computeren. Spørg den tekniske chef om projektets builds i projektchatten. Kun du kan se de private oplysninger i svaret. Private udløsere bruger ejerens rettigheder. Teamets udløsere bruger agentens rettigheder og udelader private computere. Arbejde på en sag giver ikke adgang til builds.",
     "revision": "Åbn en opgave i Dev › Work for at se tilknyttede builds. Detaljerne viser kilderevisionen og resultatet af en uafhængig kontrol, når det findes. Når du pusher en ny revision, forbliver det tidligere resultat knyttet til den testede revision."
@@ -160,7 +161,7 @@
       "En maskine: under <strong>Tilgængelighed</strong> indstiller du, hvad maskinen er, timerne til kodesessioner og builds, <strong>Sessioner ad gangen</strong> og <strong>Lån ud til teamet</strong>, eller du trykker på <strong>Sæt alt arbejde på pause</strong> eller <strong>Genoptag arbejdet</strong>. Hvert valg gemmes, når du træffer det. Timerne bruger den tidszone, der vises under dagene."
     ],
     "pages": "En maskines faner <strong>Overvågning</strong> og <strong>Sessioner</strong>, <strong>Live-belastning</strong> under <strong>Maskiner</strong>, <strong>Fejlende CI</strong> og en session, som Nessie Computer selv kører, åbnes i appen som de samme sider, som browseren viser. Tilbage fører dig til det sted, du kom fra. En telefon holdt på langs viser hele Dev som sider. Tickets, maskiner og hvem der må ændre dem er de samme som i browseren.",
-    "android": "På Android viser appen Dev som de samme sider som browseren."
+    "android": "På Android skal du åbne Mere og vælge Dev for at se sager, læse sessionslogfiler eller ændre en maskines tilgængelighed."
   },
   "words": {
     "title": "Hvad ordene betyder",

@@ -176,7 +176,9 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(phoneHeader, /NativeFocusModeButton/)
   assert.match(nativeShell, /requestNativeFullRefresh/)
   assert.match(nativeShell, /type: 'nessie:full-refresh'/)
-  assert.match(creation, /onCreateProject\(\)/)
+  assert.match(creation, /onCreateProject\?\.\(\)/)
+  assert.match(creation, /const offersProject = Boolean\(onCreateProject\)/)
+  assert.match(nativeFrame, /offersProject=\{focusedPresentation\.creationOffersProject\}/)
   assert.match(creation, /onCreateChannel\(\)/)
   assert.match(creation, /onCreateMessage\(\)/)
   assert.match(creation, /onCreateAgent\(\)/)
@@ -207,7 +209,7 @@ test('the native phone home chrome delegates team, history, account, and Channel
   // The sheet's rows are data now (one Pressable over NATIVE_CREATION_OPTIONS,
   // less Ticket for somebody with no project), so the copy is asserted where
   // it lives rather than in the component.
-  assert.match(creationMenu, /visibleNativeCreationOptions\(offersTicket\)\.map/)
+  assert.match(creationMenu, /visibleNativeCreationOptions\(offersTicket, offersProject\)\.map/)
   assert.match(creationMenu, /Message/)
   // One control, two lanes: the phone hands it the screen, the iPad its
   // pinned channels column.

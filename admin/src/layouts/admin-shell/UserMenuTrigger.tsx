@@ -1,5 +1,5 @@
 import { NativePhoneChat } from './NativePhoneChat'
-import { supportsNativeChat } from '../../lib/native-shell'
+import { isAndroidNativePage, supportsNativeChat } from '../../lib/native-shell'
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { Suspense, useEffect, useRef, useState } from 'react'
@@ -56,7 +56,7 @@ export const UserMenuTrigger = ({
   const navigate = useOpenRoute()
   const layout = useNavigationLayout()
   const avatarButtonRef = useRef<HTMLButtonElement>(null)
-  const nativeAccount = nativeShellBridge && supportsNativeChat()
+  const nativeAccount = nativeShellBridge && (supportsNativeChat() || isAndroidNativePage('/account-menu'))
   const accountMenu = useTransientMenu(nativeAccount)
   const webPopover = useTransientMenu()
   const menuOpen = accountMenu.isOpen || webPopover.isOpen

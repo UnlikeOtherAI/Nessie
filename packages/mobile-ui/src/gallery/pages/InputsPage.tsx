@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { NessieRichTextEditor } from '../../inputs/NessieRichTextEditor'
+import type { NessieRichTextLabels } from '../../inputs/NessieRichTextEditor'
 import { NessieDateField } from '../../inputs/NessieDateField'
 import { NessieSegmentedControl, NessieSelect, NessieStepper, NessieTabStrip } from '../../inputs/NessieSelect'
 import type { NessieOption } from '../../inputs/NessieSelect'
@@ -11,12 +13,24 @@ const priorities: NessieOption<string>[] = [
   { value: 'high', title: 'High' },
 ]
 
+export const richTextExampleLabels: NessieRichTextLabels = {
+  command: command => ({
+    bold: 'Bold', italic: 'Italic', heading2: 'Heading 2', heading3: 'Heading 3',
+    bulletList: 'Bullet list', numberedList: 'Numbered list', quote: 'Quote',
+    inlineCode: 'Inline code', codeBlock: 'Code block', link: 'Link',
+  })[command],
+  linkUrl: 'Link URL',
+  save: 'Save',
+  cancel: 'Cancel',
+}
+
 export function InputsPage() {
   const [name, setName] = useState('Quarterly review')
   const [email, setEmail] = useState('ana@')
   const [secret, setSecret] = useState('hunter2')
   const [empty, setEmpty] = useState('')
   const [notes, setNotes] = useState('Customer asked for the invoice to be split across two cost centres.')
+  const [message, setMessage] = useState('## Follow-up\nThanks for the **review**.\n- Send the final invoice')
   const [query, setQuery] = useState('invoice')
   const [priority, setPriority] = useState<string | null>('normal')
   const [owner, setOwner] = useState<string | null>(null)
@@ -42,6 +56,9 @@ export function InputsPage() {
       </Specimen>
       <Specimen name="NessieTextArea" note="Grows from its minimum to its maximum, then scrolls.">
         <NessieTextArea placeholder="Add a note" value={notes} onChangeText={setNotes} />
+      </Specimen>
+      <Specimen name="NessieRichTextEditor" note="Select text to format it or add a link.">
+        <NessieRichTextEditor label="Message" value={message} onChangeText={setMessage} labels={richTextExampleLabels} />
       </Specimen>
       <Specimen name="NessieSearchField" note="Filters the list under it as you type.">
         <NessieSearchField value={query} onChangeText={setQuery} placeholder="Search tickets" />

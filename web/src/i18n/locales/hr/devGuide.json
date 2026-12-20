@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "Na privatnom računalu Nessie Computer s kontrolerom prijavite se naredbom bella login i dopustite Builderellu u lokalnim aplikacijama. U odjeljku Dev › Builderella odaberite grupu i prijavite se svojim tokenom za Builderellu. Promjenom grupe odjavljujete se.",
     "title": "Dev › Machines › Builds",
     "text": "Uz pristup timskom servisu Builderella usporedite rezervirani procesor i memoriju sa stvarnom potrošnjom. Otvorite izgradnju i provjerite korake i čekanje. Dugo trajanje ne znači zastoj. Zamolite pomoćnika da provjeri. Za prekid trebate ovlast i zasebnu potvrdu. Resursi se oslobađaju nakon čišćenja. Zajednički posao može se nastaviti bez vas. Ako nema očitanja, zamolite administratora da provjeri vezu tima i vaš pristup projektu i računalu. U razgovoru o projektu pitajte tehničkog direktora o izgradnjama projekta. Samo vi vidite privatne podatke u odgovoru. Privatni okidači koriste ovlasti vlasnika. Timski okidači koriste ovlasti agenta i izostavljaju privatna računala. Rad na zadatku ne daje pristup međuverzijama.",
     "revision": "Otvorite zadatak u Dev › Work da vidite povezane buildove. Pojedinosti prikazuju reviziju izvornog koda i rezultat neovisne provjere ako je dostupan. Nakon slanja nove revizije raniji rezultat ostaje povezan s testiranom revizijom."
@@ -160,7 +161,7 @@
       "Stroj: pod <strong>Dostupnost</strong> postavite što je stroj, sate za programske sesije i buildove, <strong>Sesija odjednom</strong> i <strong>Posudi timu</strong> ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki se odabir sprema čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana."
     ],
     "pages": "Kartice <strong>Nadzor</strong> i <strong>Sesije</strong> stroja, <strong>Opterećenje uživo</strong> na stranici <strong>Strojevi</strong>, <strong>CI koji ne prolazi</strong> i sesija koju Nessie Computer pokreće sam otvaraju se unutar aplikacije kao iste stranice koje prikazuje preglednik. Natrag vas vraća ondje gdje ste bili. Telefon okrenut vodoravno prikazuje cijeli Dev kao stranice. Zadaci, strojevi i tko ih smije mijenjati isti su kao u pregledniku.",
-    "android": "Na Androidu aplikacija prikazuje Dev kao iste stranice kao preglednik."
+    "android": "Na Androidu otvorite Više i odaberite Dev da biste pregledali tikete, pročitali zapisnike sesija ili promijenili dostupnost računala."
   },
   "words": {
     "title": "Što riječi znače",

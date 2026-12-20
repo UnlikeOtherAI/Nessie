@@ -11,6 +11,9 @@ import works.nessie.ui.NessieDateMode
 import works.nessie.ui.NessieFormField
 import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessieOption
+import works.nessie.ui.NessieRichTextCommand
+import works.nessie.ui.NessieRichTextEditor
+import works.nessie.ui.NessieRichTextLabels
 import works.nessie.ui.NessieSearchField
 import works.nessie.ui.NessieSegmentedControl
 import works.nessie.ui.NessieSelect
@@ -30,6 +33,24 @@ private val priorities = listOf(
     NessieOption("high", "High"),
 )
 
+internal val richTextExampleLabels = NessieRichTextLabels(
+    command = {
+        when (it) {
+            NessieRichTextCommand.Bold -> "Bold"
+            NessieRichTextCommand.Italic -> "Italic"
+            NessieRichTextCommand.Heading2 -> "Heading 2"
+            NessieRichTextCommand.Heading3 -> "Heading 3"
+            NessieRichTextCommand.BulletList -> "Bullet list"
+            NessieRichTextCommand.NumberedList -> "Numbered list"
+            NessieRichTextCommand.Quote -> "Quote"
+            NessieRichTextCommand.InlineCode -> "Inline code"
+            NessieRichTextCommand.CodeBlock -> "Code block"
+            NessieRichTextCommand.Link -> "Link"
+        }
+    },
+    linkUrl = "Link URL", save = "Save", cancel = "Cancel",
+)
+
 @Composable
 internal fun InputsPage() {
     var name by remember { mutableStateOf("Quarterly review") }
@@ -39,6 +60,7 @@ internal fun InputsPage() {
     var notes by remember {
         mutableStateOf("Customer asked for the invoice to be split across two cost centres.")
     }
+    var message by remember { mutableStateOf("## Follow-up\nThanks for the **review**.\n- Send the final invoice") }
     var query by remember { mutableStateOf("invoice") }
     var priority by remember { mutableStateOf<String?>("normal") }
     var owner by remember { mutableStateOf<String?>(null) }
@@ -62,6 +84,9 @@ internal fun InputsPage() {
     }
     Specimen("NessieTextArea", "Grows from its minimum to its maximum, then scrolls.") {
         NessieTextArea(notes, { notes = it }, "Add a note")
+    }
+    Specimen("NessieRichTextEditor", "Select text to format it or add a link.") {
+        NessieRichTextEditor(message, { message = it }, "Message", richTextExampleLabels)
     }
     Specimen("NessieSearchField", "Filters the list under it as you type.") {
         NessieSearchField(query, { query = it }, placeholder = "Search tickets")

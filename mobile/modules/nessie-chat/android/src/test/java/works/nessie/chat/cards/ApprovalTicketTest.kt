@@ -1,0 +1,33 @@
+package works.nessie.chat
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class ApprovalTicketTest {
+    @Test
+    fun malformedOrIncompletePreviewNeverEnablesApproval() {
+        assertFalse(ticketPreviewReviewed(null, setOf("first", "second")))
+        assertFalse(ticketPreviewReviewed(listOf("first", "second"), setOf("first", "other")))
+        assertTrue(ticketPreviewReviewed(listOf("first", "second"), setOf("first", "second")))
+        assertTrue(ticketPreviewReviewed(emptyList(), emptySet()))
+    }
+
+    @Test
+    fun previewMustBelongToThisApprovalAndFile() {
+        val path = "/api/v1/workflows/approvals/A/ticket-comment/files/b"
+        assertTrue(ticketFileMatches("a", "B", "image/png", path))
+        assertFalse(ticketFileMatches("c", "b", "image/png", path))
+        assertFalse(ticketFileMatches("a", "c", "image/png", path))
+        assertFalse(ticketFileMatches("a", "b", "text/html", path))
+        assertFalse(ticketFileMatches("a", "b", "image/png", "$path?other"))
+    }
+
+    @Test
+    fun namesInlineScreenshotsAndShowsExternalAddressesWithoutLoadingThem() {
+        val body = "Review ![proof](/file) and ![alt](https://example.com/a) and ![](/other)"
+        assertEquals("Review file:proof.png and link:alt https://example.com/a and link:/other",
+            ticketCommentText(body, mapOf("/file" to "proof.png")) { label, attached ->
+                (if (attached) "file:" else "link:") + label
+            })
+    }
+}

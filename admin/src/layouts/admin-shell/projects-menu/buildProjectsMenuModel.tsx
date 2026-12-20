@@ -190,7 +190,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
       kind: 'row' as const,
       label: t('projects.newProject'),
       leading: { icon: 'plus' as const },
-      onSelect: input.onCreateProject,
+      onSelect: () => input.onCreateProject?.(),
       tone: 'quiet' as const,
     }] : []),
   ]

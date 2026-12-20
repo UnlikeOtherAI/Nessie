@@ -26,6 +26,8 @@ import works.nessie.ui.NessieIconSize
 import works.nessie.ui.NessiePill
 import works.nessie.ui.NessiePressable
 import works.nessie.ui.NessieRadius
+import works.nessie.ui.NessieRichRun
+import works.nessie.ui.NessieRichText
 import works.nessie.ui.NessieScope
 import works.nessie.ui.NessieScopeKind
 import works.nessie.ui.NessieSize
@@ -126,6 +128,7 @@ internal fun FoundationsPage() {
             NessieText("${role.name.tokenName()} · The quick brown fox", role = role)
         }
     }
+    Specimen("NessieRichText") { RichTextSample() }
     Specimen("NessieSpace", "Padding and gaps.") {
         for ((name, value) in spacing) {
             Row(
@@ -203,4 +206,21 @@ internal fun FoundationsPage() {
             }
         }
     }
+}
+
+@Composable
+internal fun RichTextSample() {
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    NessieRichText(
+        listOf(
+            NessieRichRun("Open the "),
+            NessieRichRun("example site", target = "https://example.com"),
+            NessieRichRun(" and review the "),
+            NessieRichRun("draft", bold = true),
+            NessieRichRun(" before running "),
+            NessieRichRun("preview", code = true),
+            NessieRichRun("."),
+        ),
+        onLink = uriHandler::openUri,
+    )
 }

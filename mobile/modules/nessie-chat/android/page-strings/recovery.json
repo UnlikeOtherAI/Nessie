@@ -1,0 +1,51 @@
+{
+  "en-GB": {
+    "Refresh": "Refresh",
+    "launch.unavailable": "This item is no longer available in this team.",
+    "settings.unsaved": "Your changes couldn’t be saved. Try again.",
+    "inbox.unavailable": "This conversation is no longer available to you.",
+    "inbox.readFailed": "Couldn’t load the latest messages."
+  },
+  "en-US": {
+    "Refresh": "Refresh",
+    "launch.unavailable": "This item is no longer available in this team.",
+    "settings.unsaved": "Your changes couldn’t be saved. Try again.",
+    "inbox.unavailable": "This conversation is no longer available to you.",
+    "inbox.readFailed": "Couldn’t load the latest messages."
+  },
+  "cs": {
+    "Refresh": "Obnovit",
+    "launch.unavailable": "Tato položka už v tomto týmu není dostupná.",
+    "settings.unsaved": "Změny se nepodařilo uložit. Zkuste to znovu.",
+    "inbox.unavailable": "K této konverzaci už nemáte přístup.",
+    "inbox.readFailed": "Nejnovější zprávy se nepodařilo načíst."
+  },
+  "de": {
+    "Refresh": "Aktualisieren",
+    "launch.unavailable": "Dieser Eintrag ist in diesem Team nicht mehr verfügbar.",
+    "settings.unsaved": "Deine Änderungen konnten nicht gespeichert werden. Versuche es erneut.",
+    "inbox.unavailable": "Diese Unterhaltung ist für dich nicht mehr verfügbar.",
+    "inbox.readFailed": "Die neuesten Nachrichten konnten nicht geladen werden."
+  },
+  "es": {
+    "Refresh": "Actualizar",
+    "launch.unavailable": "Este elemento ya no está disponible en este equipo.",
+    "settings.unsaved": "No se han podido guardar los cambios. Inténtalo de nuevo.",
+    "inbox.unavailable": "Ya no tienes acceso a esta conversación.",
+    "inbox.readFailed": "No se han podido cargar los últimos mensajes."
+  },
+  "fr": {
+    "Refresh": "Actualiser",
+    "launch.unavailable": "Cet élément n’est plus disponible dans cette équipe.",
+    "settings.unsaved": "Impossible d’enregistrer vos modifications. Réessayez.",
+    "inbox.unavailable": "Vous n’avez plus accès à cette conversation.",
+    "inbox.readFailed": "Impossible de charger les derniers messages."
+  },
+  "it": {
+    "Refresh": "Aggiorna",
+    "launch.unavailable": "Questo elemento non è più disponibile in questo team.",
+    "settings.unsaved": "Non è stato possibile salvare le modifiche. Riprova.",
+    "inbox.unavailable": "Non hai più accesso a questa conversazione.",
+    "inbox.readFailed": "Impossibile caricare gli ultimi messaggi."
+  }
+}

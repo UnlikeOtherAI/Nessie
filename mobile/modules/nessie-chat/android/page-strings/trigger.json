@@ -1,0 +1,23 @@
+{
+  "en-GB": {
+    "conversation.otherSources": "Also posts here"
+  },
+  "en-US": {
+    "conversation.otherSources": "Also posts here"
+  },
+  "cs": {
+    "conversation.otherSources": "Také sem přispívají"
+  },
+  "de": {
+    "conversation.otherSources": "Weitere Quellen in diesem Chat"
+  },
+  "es": {
+    "conversation.otherSources": "También publican aquí"
+  },
+  "fr": {
+    "conversation.otherSources": "Publient aussi ici"
+  },
+  "it": {
+    "conversation.otherSources": "Pubblicano anche qui"
+  }
+}

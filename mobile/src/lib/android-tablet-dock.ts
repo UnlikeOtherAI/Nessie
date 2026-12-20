@@ -97,3 +97,9 @@ export const androidDockContentClearance = (input: {
   const inset = Number.isFinite(input.bottomInset) ? Math.max(0, input.bottomInset) : 0
   return androidDockGeometry(input.landscape).contentClearance + inset
 }
+
+// The native NessieTabBar includes a 1dp divider above its 64dp Android bar.
+export const ANDROID_COMPOSE_DOCK_HEIGHT = 65
+export function androidComposeClearance(bottom: number, sideTabs: boolean) {
+  return bottom + (sideTabs ? 0 : ANDROID_COMPOSE_DOCK_HEIGHT)
+}

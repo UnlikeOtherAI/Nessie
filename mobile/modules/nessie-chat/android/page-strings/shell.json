@@ -1,0 +1,51 @@
+{
+  "en-GB": {
+    "ui.saveFailed": "Couldn’t save",
+    "ui.show": "Show",
+    "ui.hide": "Hide",
+    "ui.decrease": "Decrease",
+    "ui.increase": "Increase"
+  },
+  "en-US": {
+    "ui.saveFailed": "Couldn’t save",
+    "ui.show": "Show",
+    "ui.hide": "Hide",
+    "ui.decrease": "Decrease",
+    "ui.increase": "Increase"
+  },
+  "cs": {
+    "ui.saveFailed": "Uložení se nezdařilo",
+    "ui.show": "Zobrazit",
+    "ui.hide": "Skrýt",
+    "ui.decrease": "Snížit",
+    "ui.increase": "Zvýšit"
+  },
+  "de": {
+    "ui.saveFailed": "Speichern fehlgeschlagen",
+    "ui.show": "Anzeigen",
+    "ui.hide": "Ausblenden",
+    "ui.decrease": "Verringern",
+    "ui.increase": "Erhöhen"
+  },
+  "es": {
+    "ui.saveFailed": "No se pudo guardar",
+    "ui.show": "Mostrar",
+    "ui.hide": "Ocultar",
+    "ui.decrease": "Reducir",
+    "ui.increase": "Aumentar"
+  },
+  "fr": {
+    "ui.saveFailed": "Échec de l’enregistrement",
+    "ui.show": "Afficher",
+    "ui.hide": "Masquer",
+    "ui.decrease": "Diminuer",
+    "ui.increase": "Augmenter"
+  },
+  "it": {
+    "ui.saveFailed": "Salvataggio non riuscito",
+    "ui.show": "Mostra",
+    "ui.hide": "Nascondi",
+    "ui.decrease": "Riduci",
+    "ui.increase": "Aumenta"
+  }
+}

@@ -10,12 +10,14 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { recordAgentSteeringNotice } from '../services/dev-session-steering-notice.js'
 import { getTask } from '../services/tasks.js'
 import { withT3OrganizeAccess } from '../services/dev-thread-organize.js'
+import { registerBuilderellaRoutes } from './dev-builderella.js'
 import { registerDevThreadOrganizeRoutes } from './dev-thread-organize.js'
 import { registerDevBuildRoutes } from './dev-builds.js'
 import { devPauseNames, hydrateDevMachines } from './dev-machine-display.js'
 import type { RouteDeps } from './types.js'
 
 export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerBuilderellaRoutes(app, deps)
   registerDevBuildRoutes(app, deps)
   registerDevThreadOrganizeRoutes(app, deps)
   app.get('/api/v1/executors/dev/machines/t3-sessions', async (request, reply) => {
@@ -198,6 +200,7 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
       source: 't3',
       steeredByUserId: actor.actor.actorId,
       admittedLinkId: authorized.link.id,
+      requestKey,
       message: body.message,
       provider: body.provider,
       model: body.model,

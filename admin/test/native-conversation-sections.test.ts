@@ -106,6 +106,20 @@ test('cold links only enter a transcript that implements their whole query', () 
   assert.equal(native(ios, '', undefined, path + '/info'), true)
 })
 
+test('Compose owns the expanded panels, message jumps and connected inbox search it can render', () => {
+  const compose: NativeShellInfo = { ...android, androidPages: 2 }
+  for (const tab of ['triggers', 'agents', 'to-dos', 'automations']) {
+    assert.equal(native(compose, '?tab=' + tab), true)
+    assert.equal(native(compose, '?tab=' + tab + '&tab=files'), false)
+  }
+  assert.equal(native({ ...compose, conversationSections: undefined }, '?tab=triggers'), false)
+  assert.equal(native(compose, '?message=' + message), true)
+  assert.equal(native(compose, '', { highlightMessageId: message }), true)
+  assert.equal(native(compose, '?tab=files', undefined, path + '/replies/' + message), false)
+  assert.equal(native(compose, '?query=proof', undefined, '/channels/inbox/all'), true)
+  assert.equal(native(compose, '?query=proof', { interfaceChatPresenter: 'web' }, '/channels/inbox/all'), false)
+})
+
 test('a web tab pushes over the exact native caller and Back pops to its message link', () => {
   for (const shell of [ios, pad]) {
     const result = conversationSectionRoute(entry, picker('tickets'), choose('tickets'), shell)

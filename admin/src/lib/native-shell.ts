@@ -14,12 +14,12 @@ import {
 } from '@nessie/schemas/team-interface'
 
 import { getBaseUrl } from './api-base-url'
-import { isAndroidPage } from '@nessie/screen-bar'
+import { isAndroidPage, isComposePage } from '@nessie/screen-bar'
 import { readDesktopPlatform } from './desktop'
 import { invokeDesktop } from './desktop-invoke'
 
 export type NativeShellInfo = {
-  androidPages?: 1
+  androidPages?: 1 | 2
   teamPicker?: 1
   channelsHome?: 1
   channelPanels?: 1
@@ -148,12 +148,14 @@ export const supportsConversationSections = (info = readNativeShellInfo()): bool
 
 /** Standalone Compose screens use the scoped route grant, without an iOS navigation stack. */
 export function supportsAndroidPages(info = readNativeShellInfo()): boolean {
-  return info?.androidPages === 1 && info.app === 'nessie' && info.platform === 'android'
-    && info.formFactor === 'phone' && matchesNativeApi(info)
+  return info?.app === 'nessie' && info.platform === 'android' && matchesNativeApi(info)
+    && ((info.androidPages === 1 && info.formFactor === 'phone')
+      || (info.androidPages === 2 && ['phone', 'tablet', 'large-phone-landscape'].includes(info.formFactor ?? '')))
 }
 
 export function isAndroidNativePage(address: string, info = readNativeShellInfo()): boolean {
-  return supportsAndroidPages(info) && isAndroidPage(address)
+  return supportsAndroidPages(info) && (info?.androidPages === 2
+    ? isComposePage(address, info.formFactor === 'tablet') : isAndroidPage(address))
 }
 
 /**

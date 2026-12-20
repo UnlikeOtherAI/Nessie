@@ -49,6 +49,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/projects/security/:projectId",
   "/projects/security/:projectId/findings/:findingId",
   "/dev",
+  "/dev/builderella",
   "/dev/failing-ci",
   "/dev/machines",
   "/dev/work",

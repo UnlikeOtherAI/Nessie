@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "Na privatnom računaru sa Nessie Computer i kontrolerom prijavite se komandom bella login i dozvolite Builderellu u lokalnim aplikacijama. U Dev › Builderella izaberite grupu i prijavite se svojim tokenom za Builderellu. Promena grupe vas odjavljuje.",
     "title": "Dev › Machines › Builds",
     "text": "Уз приступ тимском сервису Builderella упоредите резервисани процесор и меморију са стварном потрошњом. Отворите изградњу и проверите кораке и чекање. Дуго трајање не доказује застој. Замолите помоћника да провери. За прекид су потребни дозвола и посебна потврда. Ресурси се ослобађају после чишћења. Заједнички посао може да се настави без вас. Ako nedostaju merenja, zamolite administratora da proveri vezu tima i vaš pristup projektu i računaru. U razgovoru o projektu pitajte tehničkog direktora o kompilacijama projekta. Samo vi vidite privatne podatke u odgovoru. Приватни окидачи користе дозволе власника. Тимски окидачи користе дозволе агента и изостављају приватне рачунаре. Рад на тикету не даје приступ верзијама програма.",
     "revision": "Отворите задатак у Dev › Work да видите повезане билдове. Детаљи приказују ревизију изворног кода и резултат независне провере када је доступан. После слања нове ревизије претходни резултат остаје повезан са тестираном ревизијом."
@@ -160,7 +161,7 @@
       "Mašina: pod <strong>Dostupnost</strong> podesite šta je mašina, sate za sesije kodiranja i buildove, <strong>Sesija odjednom</strong> i <strong>Pozajmi timu</strong>, ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki izbor se čuva čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana."
     ],
     "pages": "Kartice <strong>Nadzor</strong> i <strong>Sesije</strong> jedne mašine, <strong>Opterećenje uživo</strong> pod <strong>Mašine</strong>, <strong>CI koji ne prolazi</strong> i sesija koju Nessie Computer sam pokreće otvaraju se u aplikaciji kao iste stranice koje prikazuje pregledač. Nazad vas vraća tamo gde ste bili. Telefon držan vodoravno prikazuje ceo Dev kao stranice. Zadaci, mašine i ko sme da ih menja isti su kao u pregledaču.",
-    "android": "Na Androidu aplikacija prikazuje Dev kao iste stranice kao pregledač."
+    "android": "На Android-у отворите „Још“ и изаберите Dev да прегледате тикете, прочитате евиденцију сесија или промените доступност рачунара."
   },
   "words": {
     "title": "Šta reči znače",

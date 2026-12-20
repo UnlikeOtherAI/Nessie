@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "Logige kontrolleriga privaatses Nessie Computeris sisse käsuga bella login ja lubage Builderella kohalike rakenduste hulgas. Valige jaotises Dev › Builderella masinarühm ja logige sisse oma Builderella pääsmikuga. Rühma vahetamine logib teid välja.",
     "title": "Dev › Machines › Builds",
     "text": "Kui pääsed ligi tiimi Builderellale, võrdle broneeritud protsessorit ja mälu tegeliku kasutusega. Ava järk ning vaata samme ja ooteaega. Pikk kestus üksi ei näita seiskumist. Palu abilisel uurida. Peatamine nõuab õigust ja eraldi kinnitust. Ressursid vabanevad pärast puhastust. Jagatud töö võib jätkuda sinuta. Kui mõõtmistulemused puuduvad, palu administraatoril kontrollida tiimi ühendust ning sinu juurdepääsu projektile ja arvutile. Küsi projekti vestluses tehnoloogiajuhilt projekti järkude kohta. Vastuse privaatseid andmeid näed ainult sina. Privaatsed päästikud kasutavad omaniku õigusi. Tiimi päästikud kasutavad agendi õigusi ja jätavad eraarvutid välja. Piletiga töötamine ei anna juurdepääsu järkudele.",
     "revision": "Seotud järkude nägemiseks ava ülesanne vaates Dev › Work. Üksikasjades kuvatakse lähtekoodi versioon ja olemasolu korral sõltumatu kontrolli tulemus. Pärast uue versiooni üleslaadimist jääb varasem tulemus seotuks kontrollitud versiooniga."
@@ -160,7 +161,7 @@
       "Masin: jaotises <strong>Availability</strong> sea, mis masin see on, kodeerimisseansside ja järkude tunnid, <strong>Sessions at once</strong> ja <strong>Lend to the team</strong>, või vajuta <strong>Pause all work</strong> või <strong>Resume work</strong>. Iga valik salvestub, kui selle teed. Tunnid kasutavad päevade all näidatud ajavööndit."
     ],
     "pages": "Masina vahekaardid <strong>Monitor</strong> ja <strong>Sessions</strong>, <strong>Live load</strong> lehel <strong>Machines</strong>, <strong>Failing CI</strong> ja seanss, mida Nessie Computer ise käitab, avanevad rakenduses samade lehtedena, mida brauser näitab. Tagasi viib sind sinna, kus olid. Külgasendis hoitud telefon näitab kogu Devi lehtedena. Piletid, masinad ja see, kes neid muuta tohib, on samad mis brauseris.",
-    "android": "Androidis näitab rakendus Devi samade lehtedena nagu brauser."
+    "android": "Androidis ava Rohkem ja vali Dev, et vaadata pileteid, lugeda seansilogisid või muuta arvuti saadavust."
   },
   "words": {
     "title": "Mida sõnad tähendavad",

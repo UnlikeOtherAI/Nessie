@@ -1,0 +1,108 @@
+package works.nessie.chat
+
+import androidx.compose.runtime.*
+import org.json.JSONObject
+import works.nessie.ui.*
+
+/** Thread ids and folder ids are local to one mailbox. */
+internal data class MailSelectionId(val account: AndroidMailAccount, val folder: String?, val thread: String)
+
+private fun JSONObject.selectionId(account: AndroidMailAccount?, folder: String?): MailSelectionId? {
+    val ref = obj("accountRef")
+    val target = AndroidMailAccount(ref.text("source"), ref.text("accountId")).takeIf { it.valid }
+        ?: account ?: return null
+    if (segment(id).isBlank()) return null
+    val source = text("folder").ifBlank { folder.takeIf { account != null }.orEmpty() }
+    return MailSelectionId(target, source.ifEmpty { null }, id)
+}
+
+@Composable
+internal fun MailThreadRows(
+    session: PageSession, rows: List<JSONObject>, accounts: List<JSONObject>, account: AndroidMailAccount?,
+    folder: String?, path: String, actions: PageActions,
+) {
+    val copy = session.copy
+    val items = rows.mapNotNull { item -> item.selectionId(account, folder)?.let { it to item } }.toMap()
+    var editing by remember(path) { mutableStateOf(false) }
+    var selection by remember(path) { mutableStateOf(setOf<MailSelectionId>()) }
+    var moveTo by remember(path) { mutableStateOf<Map<AndroidMailAccount, String>?>(null) }
+    val targets = items.filterKeys { it in selection }
+    val enabled = actions.busy == null
+    fun organise(action: String, destinations: Map<AndroidMailAccount, String> = emptyMap()) {
+        val groups = targets.keys.groupBy { it.account to it.folder }
+        if (groups.isEmpty() || !enabled) return
+        actions.submit("mail-batch", session.mail("mail.loadMailboxError")) {
+            try {
+                for ((key, group) in groups) {
+                    val (mailbox, source) = key
+                    val destination = if (action == "move") destinations.getValue(mailbox) else null
+                    val body = mailThreadBody(group.map { it.thread }, action, source, destination)
+                    session.page(mailbox.endpoint + "/threads/organise", body)
+                    selection = selection - group.toSet()
+                }
+                editing = false
+            } finally {
+                // Earlier mailboxes may have succeeded even when a later one failed.
+                actions.refresh()
+            }
+        }
+    }
+    if (items.isNotEmpty()) PageButton(copy(if (editing) "Done" else "Select"), enabled) {
+        selection = emptySet()
+        editing = !editing
+    }
+    if (editing) {
+        NessieText(copy("%lld selected", targets.size), role = NessieTextRole.LabelStrong)
+        PageButton(copy("Select all"), enabled) { selection = items.keys.toSet() }
+        if (targets.isNotEmpty()) {
+            val allRead = targets.values.none { it.optBoolean("unread") }
+            val flagged = targets.values.all { it.optBoolean("flagged") }
+            val entries = listOf(
+                NessieMenuItem(copy(if (allRead) "Mark unread" else "Mark read"), enabled = enabled) {
+                    organise(if (allRead) "mark_unread" else "mark_read")
+                },
+                NessieMenuItem(copy(if (flagged) "Unflag" else "Flag"), enabled = enabled) {
+                    organise(if (flagged) "unflag" else "flag")
+                },
+                NessieMenuItem(copy("Move"), enabled = enabled) { moveTo = emptyMap() },
+                NessieMenuItem(copy("Archive"), enabled = enabled) { organise("archive") },
+                NessieMenuItem(copy("Trash"), destructive = true, enabled = enabled) { organise("trash") },
+            )
+            NessieMenu(listOf(entries), copy("More actions")) { PageNote(copy("More actions")) }
+        }
+    }
+    for ((id, row) in items) {
+        val chosen = editing && id in selection
+        NessieListRow(
+            title = row.text("subject").ifEmpty { session.mail("mail.noSubject") },
+            subtitle = listOf(row.text("from"), row.text("snippet")).filter(String::isNotBlank).joinToString(" · "),
+            meta = copy.date(row.text("receivedAt")),
+            leading = if (row.optBoolean("flagged")) NessieRowLeading.Icon(NessieIconName.Star) else null,
+            accessory = when {
+                chosen -> NessieRowAccessory.Check
+                editing -> null
+                else -> NessieRowAccessory.Chevron
+            },
+            isSelected = chosen,
+            isEmphasized = row.optBoolean("unread"),
+            onClick = if (!enabled) null else ({
+                if (editing) selection = if (chosen) selection - id else selection + id
+                else session.open(clientsQuery(id.account.path + "/threads/" + segment(id.thread), mapOf("folder" to id.folder)))
+            }),
+        )
+    }
+    moveTo?.let { chosen ->
+        val sources = targets.keys.map { it.account }.distinct()
+        val next = sources.firstOrNull { it !in chosen } ?: return@let
+        val mailbox = accounts.firstOrNull { it.androidMailAccount() == next }
+        NessieSheet(copy("Move to…"), true, { moveTo = null }, subtitle = mailbox?.conversationLabel()) {
+            MailFolders(session, next, actions) { target ->
+                val updated = chosen + (next to target)
+                if (sources.all { it in updated }) {
+                    moveTo = null
+                    organise("move", updated)
+                } else moveTo = updated
+            }
+        }
+    }
+}

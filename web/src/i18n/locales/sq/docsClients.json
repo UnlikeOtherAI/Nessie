@@ -245,7 +245,7 @@
   "where": {
     "title": "Ku ta gjeni",
     "items": [
-      "Në kompjuter, hapni <strong>Clients</strong> për të parë <strong>Dashboard</strong>. Në iPhone, prekni <strong>Clients</strong> në shiritin e skedave ose te <strong>More</strong>, pastaj zgjidhni një faqe nga menyja.",
+      "Në kompjuter, hapni <strong>Clients</strong> për të parë <strong>Dashboard</strong>. Në iPhone, prekni <strong>Clients</strong> në shiritin e skedave ose te <strong>More</strong>, pastaj zgjidhni një faqe nga menyja. Nëse përgjigjja nuk është konfirmuar në Android, rihapni bisedën dhe kontrolloni dorëzimin para se ta dërgoni përsëri.",
       "Hapni <strong>Calendars</strong> menjëherë mbi <strong>Outbox</strong>. Seksioni është i palosur si parazgjedhje dhe e mban mend zgjedhjen tuaj në këtë pajisje.",
       "Menuja e Klientëve ka <strong>Kutinë hyrëse</strong> me <strong>Të gjitha</strong>, <strong>Të mijat</strong> dhe <strong>Të pacaktuara</strong>, pastaj një rresht për çdo kanal nën <strong>Llogaritë</strong> dhe një për çdo fazë nën <strong>Ciklin e jetës</strong>. Kanalet personale shënohen me <strong>Vetëm ju</strong>, dhe shenja + pranë <strong>Kutisë hyrëse</strong> hap <strong>Shto kanal</strong>.",
       "<strong>Detyrat</strong>, në krye të menusë, liston ndjekjet që ekipi juaj duhet t’i bëjë.",
