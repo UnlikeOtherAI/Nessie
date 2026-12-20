@@ -4,6 +4,7 @@ import { lazy, Suspense, useState } from 'react'
 
 import { useWorkflowTemplate } from '../../../facades/workflows/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { appDocumentPath } from '../../../lib/team-path'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { Dialog } from '../../shared/Dialog'
 import { useWorkflowDesignerAvailable } from '../workflow-designer/designer-availability'
@@ -48,7 +49,7 @@ export const WorkflowPreviewCard = ({
   }
   if (!template.data) return null
 
-  const designerHref = `/admin/automations/workflows/designer/${template.data.id}`
+  const designerHref = appDocumentPath(`/admin/automations/workflows/designer/${template.data.id}`)
   return (
     <>
       <section

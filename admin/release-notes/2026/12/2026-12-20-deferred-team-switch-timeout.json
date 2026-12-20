@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Stop background or unfocused tabs from showing access-check timeouts",
+  "changes": [
+    "Stopped the 12-second access-check timeout from expiring while a team switch is intentionally waiting for a hidden or unfocused tab to regain focus.",
+    "Cleared any expired access-check state when a tab regains visibility and focus so the team switch completes cleanly."
+  ]
+}

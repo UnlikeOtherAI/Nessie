@@ -31,6 +31,8 @@ export type MicrosoftMailThreadsQuery = {
   pageSize?: number
   pageToken?: string
   unreadOnly?: boolean
+  flaggedOnly?: boolean
+  hasAttachments?: boolean
   filter?: 'all' | 'unread' | 'flagged' | 'attachments' | 'files'
   query?: string
   from?: string
@@ -221,8 +223,8 @@ export const listMicrosoftThreads = async (
     : new Set<string>()
   const filters = {
     unread: Boolean(query.unreadOnly || query.filter === 'unread'),
-    flagged: Boolean(selection === FLAGGED_FOLDER || query.filter === 'flagged'),
-    attachments: query.filter === 'attachments' || query.filter === 'files',
+    flagged: Boolean(selection === FLAGGED_FOLDER || query.flaggedOnly || query.filter === 'flagged'),
+    attachments: Boolean(query.hasAttachments || query.filter === 'attachments' || query.filter === 'files'),
     since: dateFilter(query.since),
     before: dateFilter(query.before),
     archive: selection === 'archive' ? await microsoftFolderIdFor(client, accessToken, 'archive', signal) : undefined,

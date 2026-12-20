@@ -4,6 +4,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TranscriptTextTest {
+    @Test fun nestedQuotesPreserveCodeListsLinksAndTableAlignment() {
+        val source = "> > [Proof](/channels/one)\n> - Review\n>   - [ ] Print\n> ~~~\n> > raw\n> ~~~\n" +
+            "| Format | Paper | Total |\n| :--- | :---: | ---: |\n| A4 | Silk | 3 |"
+        val parts = transcriptParts(source)
+        val quote = parts.first().children
+        assertEquals("/channels/one", quote.first().children.single().runs.single().target)
+        assertEquals(1, quote[2].indent)
+        assertEquals(false, quote[2].checked)
+        assertTrue(quote.last().code)
+        assertEquals("> raw", quote.last().text)
+        assertEquals(listOf(TranscriptColumn.Start, TranscriptColumn.Center, TranscriptColumn.End), parts.last().columns)
+    }
+
     @Test fun distinguishesTasksQuotesAndTabularDataFromCode() {
         val parts = transcriptParts("- [x] Ready\n- [ ] Print\n> Proof\n| Size | Count |\n| --- | ---: |\n| A4 | 3 |\n~~~\n- [x] raw\n~~~")
         assertEquals(listOf(true, false), parts.take(2).map { it.checked })

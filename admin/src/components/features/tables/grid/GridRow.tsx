@@ -15,6 +15,7 @@ import { cellKey } from '../query/live/live-changes'
 export type GridRowEvents = {
   pointerDown: (cell: GridCell, extend: boolean) => void
   doubleClick: (cell: GridCell) => void
+  toggle: (cell: GridCell) => void
   check: (row: TableRow) => void
   commit: (commit: CellCommit) => void
   cancel: () => void
@@ -95,7 +96,9 @@ export const GridRow = memo(({
             {/* A Yes/No box sits in the middle of its cell, across and down. */}
             <div className={type === 'boolean' ? 'flex min-w-0 flex-1 items-center justify-center self-stretch'
               : 'min-w-0 flex-1 overflow-hidden'}>
-              <GridCellView column={column} locale={locale} value={row.values[column.key]} yesNo={yesNo} />
+              <GridCellView canEdit={canEdit} column={column} locale={locale}
+                onToggleBoolean={type === 'boolean' ? () => events.toggle({ row: index, col }) : undefined}
+                value={row.values[column.key]} yesNo={yesNo} />
             </div>
             {isEditing && editing ? (
               <CellEditor column={column} error={editing.error} initialText={editing.initialText}

@@ -3,7 +3,7 @@ import { useCallback } from 'react'
 
 
 import { fetchTeamHostUrl, useTenantHost } from '../facades/team/tenant-host'
-import { createApiClient } from '../lib/api-client'
+import { createSessionAuthClient } from '../lib/api-client'
 import { prepareTenantDocumentNavigation } from '../lib/tenant-session-handoff'
 import { tenantHandoffNavigation } from '../lib/browser-handoff'
 import {
@@ -37,7 +37,7 @@ export const useTeamSwitchNavigation = (): (
   // The address is read with the bearer the switch just produced, not the one
   // this render was given: after a switch to another signed-in account, the
   // previous account's bearer cannot look up the new account's team.
-  const { readCurrentToken } = useAuthSession()
+  const { admission, readCurrentToken, refreshAccessToken, sessionMode } = useAuthSession()
   const navigate = useOpenRoute()
   // Which hostname this is. A tenant host serves the app, but only for its own
   // team, so a switch to any other team has to leave it.
@@ -49,6 +49,7 @@ export const useTeamSwitchNavigation = (): (
     if (!isCurrent()) return
     let href = tenantHandoffUrl && !isNativeShell() ? tenantHandoffNavigation(tenantHandoffUrl) : null
     if (!href) {
+      const sessionAuth = { admission, refreshAccessToken, sessionMode }
       const destination = await resolveTeamSwitchDestination({
         // Only meaningful on a tenant host — on the canonical origin the app is
         // already where it belongs and nothing needs an origin to leave for.
@@ -57,7 +58,7 @@ export const useTeamSwitchNavigation = (): (
         currentHostIsTenant: Boolean(tenantHost?.kind),
         currentHostServesApp: true,
         currentTeamPrefix: currentTeamPath(),
-        fetchTeamUrl: () => fetchTeamHostUrl(createApiClient(readCurrentToken()), teamId, {
+        fetchTeamUrl: () => fetchTeamHostUrl(createSessionAuthClient(readCurrentToken(), sessionAuth), teamId, {
           throwOnError: landingPath !== TEAM_LANDING_PATH,
         }),
         inNativeShell: isNativeShell(),
@@ -69,10 +70,10 @@ export const useTeamSwitchNavigation = (): (
         void navigate(destination.path, { replace: true })
         return 'route'
       }
-      href = await prepareTenantDocumentNavigation(destination.href, readCurrentToken())
+      href = await prepareTenantDocumentNavigation(destination.href, readCurrentToken(), sessionAuth)
       if (!isCurrent()) return
     }
     depart(href)
     return 'document'
-  }, [depart, navigate, readCurrentToken, tenantHost])
+  }, [admission, depart, navigate, readCurrentToken, refreshAccessToken, sessionMode, tenantHost])
 }

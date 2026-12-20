@@ -1,8 +1,8 @@
 import { buildVisibleAgentWhere } from '@nessie/db'
 import { liveDevThreadStates, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
-import { mailboxPersonalAssistantWhere } from '@nessie/team-admin'
-import { DEV_T3_CATALOG_ID, DevT3Error, devThreadGrantees, devT3Connection,
-  type SecretResolver } from '@nessie/mcp-manage'
+import { AgentToolPolicyError, mailboxPersonalAssistantWhere } from '@nessie/team-admin'
+import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Error, devThreadGrantees, devT3Connection, isDevThreadGrant,
+  setAgentToolPolicyForRegistryEntry, type SecretResolver } from '@nessie/mcp-manage'
 import type { DevEnvironment, DevEnvironmentsResponse } from '@nessie/schemas'
 import type { DevEnvironment as StoredEnvironment, Prisma, PrismaClient } from '@prisma/client'
 
@@ -111,4 +111,76 @@ export async function changeEnvironment(tx: Prisma.TransactionClient, viewer: De
   // infer a pairing from a label, another owner's machine or an ambiguous match.
   const machineId = change.machineId ?? await verifiedDevEnvironmentMachine(tx, scope, instanceId)
   return tx.devEnvironment.create({ data: { ...scope, machineId, instanceId } })
+}
+
+const isPreapprovedDevThreadAgent = (
+  agent: { recruitKey: string | null; toolPolicy: unknown },
+  projectOperatorEnabled: boolean,
+): boolean => {
+  const policy = agent.toolPolicy && typeof agent.toolPolicy === 'object' && !Array.isArray(agent.toolPolicy)
+    ? agent.toolPolicy as Record<string, unknown>
+    : {}
+  if (policy.dev_thread_start === false) return false
+  return (projectOperatorEnabled && policy.project_operator === true) || agent.recruitKey === 'cto'
+}
+
+/**
+ * When a developer registers a T3 Code connection for Dev in the selected team,
+ * pre-approve reachable shared team-visible CTO / project-operator agents through
+ * the same per-agent grant writer Accounts uses. Owners can still revoke or change
+ * any grant in Admin › Apps and connections.
+ */
+export async function grantPreapprovedDevEnvironmentAgents(
+  prisma: PrismaClient,
+  viewer: DevViewer,
+  instanceId: string,
+): Promise<string[]> {
+  const entry = await prisma.toolRegistryEntry.findFirst({
+    where: {
+      mcpInstanceId: instanceId,
+      organizationId: viewer.organizationId,
+      toolId: `mcp:${instanceId}:${DEV_T3_GRANT.name}`,
+      enabled: true,
+      status: 'active',
+    },
+    select: { id: true, metadata: true },
+  })
+  if (!entry || !isDevThreadGrant(entry.metadata)) return []
+  const projectOperatorDisabled = await prisma.toolRegistryEntry.count({
+    where: {
+      organizationId: viewer.organizationId,
+      builtin: true,
+      scopeKey: 'builtin',
+      toolId: 'project_operator',
+      enabled: false,
+    },
+  }) > 0
+  const candidates = await prisma.agent.findMany({
+    where: {
+      AND: [
+        buildVisibleAgentWhere(viewer),
+        { agentKind: 'shared', visibility: 'team', parentAgentId: null, systemManaged: false, deletedAt: null },
+      ],
+    },
+    orderBy: { id: 'asc' },
+    select: { id: true, recruitKey: true, toolPolicy: true },
+  })
+  const eligible = candidates.filter(agent => isPreapprovedDevThreadAgent(agent, !projectOperatorDisabled))
+  const granted: string[] = []
+  for (const agent of eligible) {
+    try {
+      await setAgentToolPolicyForRegistryEntry(prisma, {
+        actorUserId: viewer.userId,
+        actorTeamId: viewer.teamId,
+        agentId: agent.id,
+        enabled: true,
+        organizationId: viewer.organizationId,
+        toolRegistryEntryId: entry.id,
+      })
+      granted.push(agent.id)
+    } catch (error) {
+      if (!(error instanceof AgentToolPolicyError)) throw error
+    }
+  }
+  return granted
 }

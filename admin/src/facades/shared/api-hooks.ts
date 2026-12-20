@@ -91,6 +91,24 @@ export const useAdmittedQuery = <TData>({
   return { ...query, data: content.key === null ? undefined : query.data }
 }
 
+export const DEFAULT_INVALIDATION_WAIT_TIMEOUT_MS = 4_000
+
+const settleInvalidations = (
+  refreshes: Promise<void>[],
+  timeoutMs = DEFAULT_INVALIDATION_WAIT_TIMEOUT_MS,
+): Promise<void> => {
+  if (refreshes.length === 0) return Promise.resolve()
+  const settled = Promise.allSettled(refreshes).then(() => undefined)
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) return settled
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timedOut = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, timeoutMs)
+  })
+  return Promise.race([settled, timedOut]).finally(() => {
+    if (timer !== undefined) clearTimeout(timer)
+  })
+}
+
 export type ApiMutationOptions<TData, TVariables> = {
   gcTime?: number
   /** Query keys invalidated automatically on success. */
@@ -99,6 +117,8 @@ export type ApiMutationOptions<TData, TVariables> = {
   invalidateOnSettled?:
     | readonly QueryKey[]
     | ((data: NoInfer<TData> | undefined, error: Error | null, variables: NoInfer<TVariables>) => readonly QueryKey[])
+  /** Upper bound in milliseconds to wait when `waitForInvalidation` is true. */
+  invalidationTimeoutMs?: number
   mutationFn: (apiClient: ApiClient, variables: TVariables) => Promise<TData>
   onError?: (error: Error, variables: NoInfer<TVariables>, context: { queryClient: QueryClient }) => unknown
   onSettled?: (
@@ -122,6 +142,7 @@ export const useApiMutation = <TData = unknown, TVariables = void>({
   gcTime,
   invalidate,
   invalidateOnSettled,
+  invalidationTimeoutMs,
   mutationFn,
   onError,
   onSettled,
@@ -134,7 +155,7 @@ export const useApiMutation = <TData = unknown, TVariables = void>({
   const queryClient = useQueryClient()
   const refreshQueries = (keys: readonly QueryKey[]) => {
     const refreshes = keys.map((queryKey) => queryClient.invalidateQueries({ queryKey }))
-    return waitForInvalidation ? Promise.all(refreshes) : undefined
+    return waitForInvalidation ? settleInvalidations(refreshes, invalidationTimeoutMs) : undefined
   }
   return useMutation<TData, Error, TVariables>({
     ...(gcTime !== undefined ? { gcTime } : {}),

@@ -343,7 +343,9 @@
   "email": {
     "title": "Uzrakstīt e-pastu",
     "text": [
-      "Izmantojiet <strong>Ievietot</strong> sadaļā <strong>Clients</strong> › <strong>Jauns e-pasts</strong>, e-pasta melnrakstu sadaļā <strong>Izejošās ziņas</strong>, e-pastu, kas atvērts ar <strong>Melnraksts ar MI</strong>, vai rakstot sadaļā <strong>Iesūtne</strong> no savienotās pasta kastes."
+      "Izmantojiet <strong>Ievietot</strong> sadaļā <strong>Clients</strong> › <strong>Jauns e-pasts</strong>, e-pasta melnrakstu sadaļā <strong>Izejošās ziņas</strong>, e-pastu, kas atvērts ar <strong>Melnraksts ar MI</strong>, vai rakstot sadaļā <strong>Iesūtne</strong> no savienotās pasta kastes.",
+      "Android ierīcē atlasiet tekstu formatētā e-pasta ziņojumā un pieskarieties formatēšanas pogai. Pieskarieties pielikumam, lai priekšskatītu PDF failu, attēlu vai Office dokumenta tekstu. Planšetdatorā ar platu ekrānu ziņojums tiek atvērts blakus sarakstam.",
+      "E-pasta sarakstē atveriet sadaļu Vairāk, lai kopīgotu saiti kanālā, uzdotu jautājumu aģentam vai izveidotu projekta pieteikumu. Piemērotu pielikumu varat nosūtīt arī finanšu nodaļai. Pārbaudiet, kurš redzēs saturu, ko kopējat no privātās pastkastes."
     ],
     "steps": [
       "Uzrakstiet ziņu. Rīkjosla pievieno treknrakstu, slīprakstu, virsrakstus, sarakstus, citātus un saites.",

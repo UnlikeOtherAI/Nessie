@@ -1,0 +1,237 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+import type { ChannelRecord } from '../src/lib/api-client'
+import {
+  channelCallHeaderAction,
+  resolveChannelRoomTitle,
+  resolveUserDmLabel,
+} from '../src/components/features/channels/channel-header-presentation'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const source = (relative: string): string =>
+  readFileSync(resolve(here, '../src', relative), 'utf8')
+
+const VIEWER_ID = '00000000-0000-4000-8000-000000000001'
+const COLLEAGUE_ID = '00000000-0000-4000-8000-000000000002'
+
+const channel = (overrides: Partial<ChannelRecord> = {}): ChannelRecord => ({
+  id: '00000000-0000-4000-8000-000000000010' as ChannelRecord['id'],
+  label: 'Direct Message',
+  type: 'dm',
+  visibility: 'private',
+  organizationId: '00000000-0000-4000-8000-000000000000' as ChannelRecord['organizationId'],
+  teamId: '00000000-0000-4000-8000-000000000003' as ChannelRecord['teamId'],
+  defaultThreadId: '00000000-0000-4000-8000-000000000011' as ChannelRecord['defaultThreadId'],
+  dmUserId: VIEWER_ID as ChannelRecord['dmUserId'],
+  isGroupDm: false,
+  createdAt: '2026-12-20T00:00:00.000Z',
+  updatedAt: '2026-12-20T00:00:00.000Z',
+  ...overrides,
+})
+
+const identityT = (key: string): string => key
+const noop = () => {}
+
+test('resolveUserDmLabel resolves live display name for self-DM and 1:1 DM even when channel.label is Direct Message', () => {
+  const selfDm = channel({ dmUserId: VIEWER_ID as ChannelRecord['dmUserId'], label: 'Direct Message' })
+  assert.equal(
+    resolveUserDmLabel(selfDm, [{ id: VIEWER_ID, displayName: 'Ondra Rafaj' }]),
+    'Ondra Rafaj',
+  )
+  // Falls back to viewer session identity before channelUsers finishes loading.
+  assert.equal(
+    resolveUserDmLabel(selfDm, [], { id: VIEWER_ID, displayName: 'Ondra Rafaj' }),
+    'Ondra Rafaj',
+  )
+
+  const peerDm = channel({ dmUserId: COLLEAGUE_ID as ChannelRecord['dmUserId'], label: 'Direct Message' })
+  assert.equal(
+    resolveUserDmLabel(peerDm, [
+      { id: VIEWER_ID, displayName: 'Ondra Rafaj' },
+      { id: COLLEAGUE_ID, displayName: 'Jakub Rafaj' },
+    ]),
+    'Jakub Rafaj',
+  )
+
+  // Non-DM rooms and agent DMs do not use user DM label resolution.
+  assert.equal(
+    resolveUserDmLabel(channel({ type: 'standard', dmUserId: null, label: 'random' }), []),
+    null,
+  )
+  assert.equal(
+    resolveUserDmLabel(channel({ dmUserId: null, label: 'Research Agent' }), []),
+    null,
+  )
+})
+
+test('resolveChannelRoomTitle shows live person name for self-DM and preserves PA, external agent, and room titles', () => {
+  assert.equal(
+    resolveChannelRoomTitle({
+      activeChannel: channel({ dmUserId: VIEWER_ID as ChannelRecord['dmUserId'], label: 'Direct Message' }),
+      channelUsers: [],
+      externalAgentIdentity: null,
+      isExternalAgentConversation: false,
+      isPersonalAssistantConversation: false,
+      t: identityT,
+      viewerUser: { id: VIEWER_ID, displayName: 'Ondra Rafaj' },
+    }),
+    'Ondra Rafaj',
+  )
+
+  assert.equal(
+    resolveChannelRoomTitle({
+      activeChannel: channel({ type: 'standard', dmUserId: null, label: 'random' }),
+      channelUsers: [{ id: VIEWER_ID, displayName: 'Ondra Rafaj' }],
+      externalAgentIdentity: null,
+      isExternalAgentConversation: false,
+      isPersonalAssistantConversation: false,
+      t: identityT,
+      viewerUser: { id: VIEWER_ID, displayName: 'Ondra Rafaj' },
+    }),
+    'random',
+  )
+
+  assert.equal(
+    resolveChannelRoomTitle({
+      activeChannel: channel({ systemChannelType: 'personal_assistant', dmUserId: null }),
+      channelUsers: [],
+      externalAgentIdentity: null,
+      isExternalAgentConversation: false,
+      isPersonalAssistantConversation: true,
+      t: identityT,
+      viewerUser: { id: VIEWER_ID, displayName: 'Ondra Rafaj' },
+    }),
+    'header.personalAssistant',
+  )
+})
+
+test('channelCallHeaderAction hides the call button in a self-DM', () => {
+  const action = channelCallHeaderAction({
+    activeCall: false,
+    activeChannel: channel({ dmUserId: VIEWER_ID as ChannelRecord['dmUserId'] }),
+    callEligible: false,
+    callMeetingUri: null,
+    callStarting: false,
+    isExternalAgentConversation: false,
+    isPersonalAssistantConversation: false,
+    onCallButton: noop,
+    t: identityT,
+    viewerUserId: VIEWER_ID,
+    voiceCallActive: false,
+    voiceCallSupported: false,
+  })
+  assert.equal(action, null)
+})
+
+test('channelCallHeaderAction uses callNeedsMembers instead of humanCallsOnly on shared team channels with fewer than 2 people', () => {
+  const action = channelCallHeaderAction({
+    activeCall: false,
+    activeChannel: channel({ type: 'standard', dmUserId: null, label: 'random' }),
+    callEligible: false,
+    callMeetingUri: null,
+    callStarting: false,
+    isExternalAgentConversation: false,
+    isPersonalAssistantConversation: false,
+    onCallButton: noop,
+    t: identityT,
+    viewerUserId: VIEWER_ID,
+    voiceCallActive: false,
+    voiceCallSupported: false,
+  })
+  assert.ok(action)
+  assert.equal(action.label, 'header.callNeedsMembers')
+  assert.equal('disabled' in action && action.disabled, true)
+})
+
+test('channelCallHeaderAction keeps humanCallsOnly for agent-only conversations without voice support', () => {
+  const cases = [
+    {
+      activeChannel: channel({ systemChannelType: 'personal_assistant', dmUserId: null }),
+      isExternalAgentConversation: false,
+      isPersonalAssistantConversation: true,
+    },
+    {
+      activeChannel: channel({ systemChannelType: 'external_agent', dmUserId: null }),
+      isExternalAgentConversation: true,
+      isPersonalAssistantConversation: false,
+    },
+    {
+      activeChannel: channel({ systemChannelType: 'system_agent', dmUserId: null }),
+      isExternalAgentConversation: false,
+      isPersonalAssistantConversation: false,
+    },
+    {
+      activeChannel: channel({ dmUserId: null, isGroupDm: false, type: 'dm' }),
+      isExternalAgentConversation: false,
+      isPersonalAssistantConversation: false,
+    },
+  ]
+
+  for (const item of cases) {
+    const action = channelCallHeaderAction({
+      activeCall: false,
+      activeChannel: item.activeChannel,
+      callEligible: false,
+      callMeetingUri: null,
+      callStarting: false,
+      isExternalAgentConversation: item.isExternalAgentConversation,
+      isPersonalAssistantConversation: item.isPersonalAssistantConversation,
+      onCallButton: noop,
+      t: identityT,
+      viewerUserId: VIEWER_ID,
+      voiceCallActive: false,
+      voiceCallSupported: false,
+    })
+    assert.ok(action)
+    assert.equal(action.label, 'header.humanCallsOnly')
+    assert.equal('disabled' in action && action.disabled, true)
+  }
+})
+
+test('channelCallHeaderAction enables Start a call on eligible channels and voice call on supported agents', () => {
+  const roomAction = channelCallHeaderAction({
+    activeCall: false,
+    activeChannel: channel({ type: 'standard', dmUserId: null, label: 'general' }),
+    callEligible: true,
+    callMeetingUri: null,
+    callStarting: false,
+    isExternalAgentConversation: false,
+    isPersonalAssistantConversation: false,
+    onCallButton: noop,
+    t: identityT,
+    viewerUserId: VIEWER_ID,
+    voiceCallActive: false,
+    voiceCallSupported: false,
+  })
+  assert.ok(roomAction)
+  assert.equal(roomAction.label, 'header.startCall')
+  assert.equal('disabled' in roomAction && roomAction.disabled, false)
+
+  const voiceAction = channelCallHeaderAction({
+    activeCall: false,
+    activeChannel: channel({ systemChannelType: 'personal_assistant', dmUserId: null }),
+    callEligible: false,
+    callMeetingUri: null,
+    callStarting: false,
+    isExternalAgentConversation: false,
+    isPersonalAssistantConversation: true,
+    onCallButton: noop,
+    t: identityT,
+    viewerUserId: VIEWER_ID,
+    voiceCallActive: false,
+    voiceCallSupported: true,
+  })
+  assert.ok(voiceAction)
+  assert.equal(voiceAction.label, 'header.callAssistant')
+  assert.equal('disabled' in voiceAction && voiceAction.disabled, false)
+})
+
+test('ChannelHeader delegates room title and call action to channel-header-presentation', () => {
+  const header = source('components/features/channels/ChannelHeader.tsx')
+  assert.match(header, /resolveChannelRoomTitle\(/)
+  assert.match(header, /channelCallHeaderAction\(/)
+})

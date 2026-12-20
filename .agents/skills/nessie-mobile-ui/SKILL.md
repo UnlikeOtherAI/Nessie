@@ -42,6 +42,6 @@ Stop and ask the developer before writing a new component or a one-off view. Say
 
 ## What the library does not cover
 
-Charts, rich-text and code editors, drag-and-drop boards, calendar timelines, the terminal, the workflow canvas and spreadsheets. Those keep their existing renderer or stay web pages; raise the gap with the developer.
+Code editors, drag-and-drop boards, the terminal, the workflow canvas and spreadsheets keep their existing renderer or stay web pages. Raise a gap with the developer. For formatted messages, documents, email editing, trend charts and calendar lanes, see the proposed components and examples in the catalogue.
 
-The existing native screens in `mobile/modules/nessie-chat/ios` and `android-ui` predate the library and do not use it yet. Moving one onto it is its own change.
+Check existing SwiftUI, Compose and React Native screens for shared components before changing their presentation. Keep authentication, routing and file access in the host.

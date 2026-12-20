@@ -31,3 +31,8 @@ Accounting books and ordinary vouchers generally have a five-year accounting ret
 ## Employment and payroll
 
 For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)
+
+## Tax guides
+
+- [Commercial and corporate tax](commercial-tax.md)
+- [Personal tax and sole traders](personal-tax.md)

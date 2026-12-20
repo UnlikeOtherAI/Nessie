@@ -145,7 +145,7 @@
       "T3 Code deschide o pagină de autentificare care numește Nessie. Aprobați-o cu un cod de împerechere din <strong>Settings → Sharing & access</strong> sau dintr-un browser deja autentificat în T3 Code. Alegeți <strong>Supervised</strong> sau un mod cu mai mult acces: <strong>Read only</strong> nu îi permite lui Nessie să pornească fire.",
       "Înapoi în <strong>Dev → Machines</strong>, secțiunea T3 Code spune că T3 Code este conectat, dar Dev nu îl folosește încă. Apăsați <strong>Use for Dev</strong> (Folosește pentru Dev).",
       "La <strong>Runs on</strong>, alegeți computerul pe care rulează T3 Code. Orele, limita de sesiuni și pauza acelui computer se aplică apoi firelor pe care agenții le pornesc acolo.",
-      "Alegeți ce agenți îl pot folosi: în <strong>Admin › Apps and connections</strong>, deschideți T3 Code și activați agenții la <strong>Agents with access</strong> (Agenți cu acces). Secțiunea T3 Code din Machines îi va lista."
+      "Coordonatorii de echipă preaproubați (cum ar fi CTO-ul dvs. cu acces de operator de proiect) primesc acces automat imediat ce apăsați <strong>Use for Dev</strong>. Pentru a permite sau elimina orice agent, deschideți T3 Code în <strong>Admin › Apps and connections</strong> la <strong>Agents with access</strong>. Secțiunea T3 Code din Machines îi listează pe toți cei a căror acces este permis."
     ],
     "states": "Coloana <strong>Connection</strong> (Conexiune) arată <strong>Connected</strong>, <strong>Not answering</strong> (Nu răspunde; verificați că T3 Code rulează pe acea mașină) sau <strong>Signed out</strong> (Deconectat; conectați din nou). Autentificarea Nessie în T3 Code durează 30 de zile; apoi conectați din nou. Puteți revoca accesul Nessie în T3 Code la <strong>Settings → Sharing & access</strong>.",
     "who": "Doar dumneavoastră vedeți proiectele din T3 Code și puteți schimba unde rulează. Ceilalți din echipă văd dacă este conectat și ce agenți îl pot folosi.",
@@ -273,5 +273,10 @@
     "title": "Organizarea sesiunilor T3 Code",
     "text": "În Dev → Work → Toate sesiunile de programare, deschide ⋯ pentru a fixa, amâna, încheia sau arhiva o sesiune. Grupurile pot reuni sesiuni de pe mai multe calculatoare. Restaurează o sesiune din arhivă. Meniul se găsește și în sesiune, în tichet și în jurnal. Sesiunea principală rămâne deschisă cât timp tichetul este în lucru sau în revizuire.",
     "availability": "Din meniul tichetului și al jurnalului poți încheia, redeschide, grupa, arhiva sau restaura sesiunea. Activează Thread Groups în T3 Code, la Setări → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Deschide <strong>Dev → DeepTest</strong> pentru a citi un raport demonstrativ și a încerca verificarea identității și acordul cu date de exemplu.",
+    "access": "Apoi deschide <strong>Acces</strong> pentru a vedea acordul demonstrativ și starea simulată a verificării identității. Lista de persoane apare când în această filă există un proiect de securitate."
   }
 }

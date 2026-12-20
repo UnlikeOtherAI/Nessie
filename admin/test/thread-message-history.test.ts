@@ -6,6 +6,7 @@ import type { ApiClient, ThreadMessageRecord } from '../src/lib/api-client.js'
 import {
   fetchThreadMessages,
   flattenThreadMessagePages,
+  patchThreadMessageReplyMeta,
   threadMessagesInfiniteQueryOptions,
   upsertNewestThreadMessage,
   type ThreadMessagePage,
@@ -116,6 +117,28 @@ test('a streamed completion creates the first cache page when history has not ar
       meta: { hasMore: false, nextCursor: null, prevCursor: null },
     }],
   })
+})
+
+test('patchThreadMessageReplyMeta updates the matching root across pages without altering others', () => {
+  const existing: ThreadMessagePages = {
+    pageParams: [undefined, 'older-cursor'],
+    pages: [
+      page([message('m-3', '2026-09-04T10:03:00.000Z')], 'older-cursor'),
+      page([{ ...message('m-1', '2026-09-04T10:01:00.000Z'), replyCount: 1 }], null),
+    ],
+  }
+  const patched = patchThreadMessageReplyMeta(existing, {
+    rootMessageId: 'm-1',
+    replyCount: 2,
+    lastReplyAt: '2026-09-04T10:05:00.000Z',
+    replyParticipantIds: ['user-1', 'user-2'],
+  })
+
+  assert.equal(patched?.pages[0], existing.pages[0], 'unchanged page keeps reference')
+  const updatedRoot = patched?.pages[1]?.data[0]
+  assert.equal(updatedRoot?.replyCount, 2)
+  assert.equal(updatedRoot?.lastReplyAt, '2026-09-04T10:05:00.000Z')
+  assert.deepEqual(updatedRoot?.replyParticipantIds, ['user-1', 'user-2'])
 })
 
 test('every message scroller is wired to the shared older-history loader', async () => {

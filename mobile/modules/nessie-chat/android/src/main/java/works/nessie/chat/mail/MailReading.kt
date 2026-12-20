@@ -26,6 +26,12 @@ internal fun MailReading(
     val handler = LocalUriHandler.current
     val actions = rememberActions()
     var reveal by remember(session, messageId, html) { mutableStateOf(false) }
+    val dark = NessieTheme.palette.isDark
+    var light by remember(session.route.owner, messageId, html) { mutableStateOf(false) }
+    if (dark) {
+        NessieIconButton(if (light) NessieIconName.Moon else NessieIconName.Sun,
+            session.copy("Toggle light paper"), { light = !light })
+    }
     if (!reveal && (blocked || remoteImage.containsMatchIn(html))) {
         PageNote(session.mail("mail.remoteImagesBlocked"))
         PageButton(session.mail("mail.loadImages")) { reveal = true }
@@ -34,7 +40,7 @@ internal fun MailReading(
         val styled = html.replace("type=\"text/x-nessie-email\"", "type=\"text/css\"", ignoreCase = true)
         if (reveal) parkedSrc.replace(styled, "$1src") else styled
     }
-    NessieHTMLPreview(document, allowRemoteImages = reveal, onLink = { url ->
+    NessieHTMLPreview(document, allowRemoteImages = reveal, darkPaper = dark && !light, onLink = { url ->
         val address = mailLink(url)
         if (session.active()) {
             if (address != null) onCompose?.invoke(address)

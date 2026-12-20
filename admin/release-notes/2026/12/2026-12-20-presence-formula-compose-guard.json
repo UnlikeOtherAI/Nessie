@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Single-flight presence heartbeats, spreadsheet/table accessibility fixes, and mail compose leave guard",
+  "changes": [
+    "Added a single-flight guard and 15-second AbortController timeout to presence heartbeats so stalled connections never stack overlapping requests, while state transitions abort stale heartbeats and send immediately.",
+    "Added a localized aria-label to the IronCalc spreadsheet formula bar textarea across all 7 languages and ensured required FormField inputs (including New table's Name field) expose both their programmatic label and native required attribute.",
+    "Added a leave-confirmation guard to Connected Mail compose so unsaved drafts are not silently dropped on navigation, and standardized Cc capitalization alongside Bcc across all 7 languages."
+  ]
+}

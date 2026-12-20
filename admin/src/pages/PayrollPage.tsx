@@ -9,6 +9,8 @@ import { useOpenRoute } from '../navigation/useOpenRoute'
 import { ownPayslipPath } from '../components/features/finance/employee/useEmployeeFinance'
 import { PayslipDocument } from '../components/features/finance/payroll/PayslipDocument'
 import { button, PayrollPage, PayrollReadState, usePayrollCopy } from '../components/features/finance/payroll/shared'
+import { FinanceTermsGate } from '../components/features/finance/terms/FinanceTermsGate'
+import { PayrollTimePage as InnerPayrollTimePage } from '../components/features/finance/payroll-time/PayrollTimePage'
 
 function PayrollContents() {
   const { pathname } = useLocation()
@@ -62,7 +64,9 @@ function PayrollContents() {
 export function StaffPayrollPage() {
   const { pathname } = useLocation()
   const admission = useFinancePageAdmission()
-  return <PayrollContents key={admission.identity + pathname} />
+  return <FinanceTermsGate><PayrollContents key={admission.identity + pathname} /></FinanceTermsGate>
 }
 
-export { PayrollTimePage } from '../components/features/finance/payroll-time/PayrollTimePage'
+export function PayrollTimePage() {
+  return <FinanceTermsGate><InnerPayrollTimePage /></FinanceTermsGate>
+}

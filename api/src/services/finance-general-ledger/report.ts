@@ -4,14 +4,24 @@ import {
   GeneralLedgerReportSchema, type GeneralLedgerReport, type GeneralLedgerReportQuery,
 } from '@nessie/schemas/finance-general-ledger'
 import { GeneralLedgerError } from './errors.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceTenantScope,
+} from '../finance-entities/scope.js'
 
-export type GeneralLedgerScope = { organizationId: string; teamId: string }
+export type GeneralLedgerScope = FinanceTenantScope
 const add = (values: bigint[]) => values.reduce((sum, value) => sum + value, 0n)
 
 /** Run inside the caller's authorized, selected-team repeatable-read transaction. */
 export async function readGeneralLedgerReport(tx: Prisma.TransactionClient, scope: GeneralLedgerScope,
   { from, until, throughSequence }: GeneralLedgerReportQuery): Promise<GeneralLedgerReport | null> {
-  const book = await tx.financeGeneralLedgerBook.findUnique({ where: { organizationId_teamId: scope } })
+  const resolved = await resolveFinanceEntityKey(tx, scope, scope.entityId ?? scope.entityKey)
+  const book = await tx.financeGeneralLedgerBook.findUnique({
+    where: financeBookKeyWhere({
+      organizationId: scope.organizationId, teamId: scope.teamId, entityKey: resolved.entityKey,
+    }),
+  })
   if (!book) return null
   const latest = await tx.financeGeneralLedgerOperation.findFirst({
     where: { bookId: book.id }, orderBy: { sequence: 'desc' }, select: { sequence: true },
@@ -59,7 +69,8 @@ export async function readGeneralLedgerReport(tx: Prisma.TransactionClient, scop
   const debit = add(closing.filter(amount => amount > 0n))
   const credit = -add(closing.filter(amount => amount < 0n))
   return GeneralLedgerReportSchema.parse({
-    ...scope, bookId: book.id, currency, coverage: 'posted_journals', from, until, throughSequence: sequence.toString(),
+    organizationId: scope.organizationId, teamId: scope.teamId,
+    bookId: book.id, currency, coverage: 'posted_journals', from, until, throughSequence: sequence.toString(),
     accounts: accounts.map(row => ({ ...row, debit: row.debit.toFixed(precision), credit: row.credit.toFixed(precision),
       periodDebit: row.periodDebit.toFixed(precision), periodCredit: row.periodCredit.toFixed(precision) })),
     trialBalance: { debit: format(debit), credit: format(credit) },

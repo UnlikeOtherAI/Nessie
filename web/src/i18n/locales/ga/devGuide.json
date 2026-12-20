@@ -145,7 +145,7 @@
       "Osclaíonn T3 Code leathanach logála isteach a ainmníonn Nessie. Ceadaigh é le cód péireála ó <strong>Settings → Sharing & access</strong>, nó ó bhrabhsálaí atá logáilte isteach i T3 Code cheana. Roghnaigh <strong>Supervised</strong> (Faoi mhaoirseacht) nó mód le níos mó rochtana: ní ligeann <strong>Read only</strong> (Léamh amháin) do Nessie snáitheanna a thosú.",
       "Ar ais in <strong>Dev → Machines</strong>, deir an rannán T3 Code go bhfuil do T3 Code ceangailte ach nach n-úsáideann Dev fós é. Brúigh <strong>Use for Dev</strong> (Úsáid le haghaidh Dev).",
       "Faoi <strong>Runs on</strong>, roghnaigh an ríomhaire a ritheann T3 Code air. Baineann uaireanta, teorainn seisiún agus sos an ríomhaire sin ansin leis na snáitheanna a thosaíonn gníomhairí ann.",
-      "Roghnaigh cé na gníomhairí a fhéadfaidh é a úsáid: in <strong>Admin › Apps and connections</strong>, oscail do T3 Code agus cas na gníomhairí air faoi <strong>Agents with access</strong> (Gníomhairí a bhfuil rochtain acu). Liostaíonn rannán T3 Code ar Machines ansin iad."
+      "Faigheann comhordaitheoirí foirne réamhcheadaithe (amhail do CTO le rochtain oibreora Tionscadail) rochtain go huathoibríoch chomh luath agus a bhrúnn tú <strong>Use for Dev</strong>. Chun aon ghníomhaire a cheadú nó a bhaint, oscail do T3 Code in <strong>Admin › Apps and connections</strong> faoi <strong>Agents with access</strong>. Liostaíonn rannán T3 Code ar Machines ansin iad."
     ],
     "states": "Deir an colún <strong>Connection</strong> (Ceangal) <strong>Connected</strong>, <strong>Not answering</strong> (Gan freagra) (seiceáil go bhfuil T3 Code ag rith ar an meaisín sin) nó <strong>Signed out</strong> (Logáilte amach) (ceangail arís é). Maireann logáil isteach T3 Code do Nessie 30 lá; ina dhiaidh sin, ceangail arís é. Is féidir leat rochtain Nessie a chúlghairm i T3 Code faoi <strong>Settings → Sharing & access</strong>.",
     "who": "Ní fheiceann ach tusa tionscadail do T3 Code agus ní féidir ach leatsa an áit a ritheann sé a athrú. Feiceann daoine eile san fhoireann an bhfuil sé ceangailte agus cé na gníomhairí a fhéadfaidh é a úsáid.",
@@ -273,5 +273,10 @@
     "title": "Seisiúin T3 Code a eagrú",
     "text": "In Dev → Work → Gach seisiún códaithe, oscail ⋯ chun seisiún a phionnáil, a chur ar athló, a chríochnú nó a chur sa chartlann. Is féidir le grúpa seisiúin ó roinnt ríomhairí a choinneáil. Cuir seisiún ar ais ón gcartlann. Tá an roghchlár ar an seisiún, ar an ticéad agus sa loga freisin. Fanann an príomhsheisiún ar oscailt fad atá an ticéad ar siúl nó faoi athbhreithniú.",
     "availability": "Sa roghchlár ar an ticéad agus sa loga is féidir seisiún a chríochnú, a chur ar ais sa liosta gníomhach, a ghrúpáil, a chur sa chartlann nó a aischur. Cumasaigh Thread Groups in T3 Code faoi Socruithe → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Oscail <strong>Dev → DeepTest</strong> chun tuarascáil shamplach a léamh agus triail a bhaint as an tseiceáil aitheantais agus an comhaontú le sonraí samplacha.",
+    "access": "Ansin oscail <strong>Rochtain</strong> chun an comhaontú samplach agus stádas ionsamhlaithe do sheiceála aitheantais a fheiceáil. Taispeántar liosta na ndaoine nuair atá tionscadal slándála sa chluaisín seo."
   }
 }

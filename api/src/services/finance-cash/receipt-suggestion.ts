@@ -14,9 +14,14 @@ import { readCashReceiptOriginal } from './receipts.js'
 import { resolveReceiptModel, receiptReadPlan, readReceiptSource, type ReceiptSuggestionDeps } from './receipt-reading.js'
 export type { ReceiptSuggestionDeps } from './receipt-reading.js'
 import { FinanceCashError } from './values.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceTenantScope,
+} from '../finance-entities/scope.js'
 
 type Db = Prisma.TransactionClient
-type Scope = { organizationId: string; teamId: string }
+type Scope = FinanceTenantScope
 
 const SYSTEM_COMPONENT = 'finance-receipt-category'
 
@@ -33,7 +38,13 @@ const suggestionSelect = {
 } satisfies Prisma.FinanceCashReceiptSuggestionSelect
 
 async function loadSubject(db: Db, deps: ReceiptSuggestionDeps, scope: Scope, receiptId: string) {
-  const book = await db.financeCashBook.findUnique({ where: { organizationId_teamId: scope }, select: { id: true } })
+  const resolved = await resolveFinanceEntityKey(db, scope, scope.entityId ?? scope.entityKey)
+  const book = await db.financeCashBook.findUnique({
+    where: financeBookKeyWhere({
+      organizationId: scope.organizationId, teamId: scope.teamId, entityKey: resolved.entityKey,
+    }),
+    select: { id: true },
+  })
   if (!book) throw new FinanceCashError('not_found')
   const bookId = book.id
   const receipt = await db.financeCashReceipt.findUnique({

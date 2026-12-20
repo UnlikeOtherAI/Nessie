@@ -145,7 +145,7 @@
       "T3 Code avaa kirjautumissivun, jolla mainitaan Nessie. Hyväksy se parituskoodilla kohdasta <strong>Asetukset → Jakaminen ja käyttöoikeudet</strong> tai selaimella, joka on jo kirjautunut T3 Codeen. Valitse <strong>Valvottu</strong> tai laajemman käyttöoikeuden tila: <strong>Vain luku</strong> ei anna Nessien aloittaa säikeitä.",
       "Takaisin kohdassa <strong>Dev → Koneet</strong> T3 Code -osio kertoo, että T3 Codesi on yhdistetty mutta Dev ei vielä käytä sitä. Paina <strong>Käytä Devissä</strong>.",
       "Valitse kohdassa <strong>Pyörii koneella</strong> tietokone, jolla T3 Code pyörii. Sen jälkeen tuon tietokoneen ajat, istuntoraja ja keskeytys koskevat säikeitä, joita agentit aloittavat siellä.",
-      "Valitse, mitkä agentit saavat käyttää sitä: avaa T3 Codesi kohdassa <strong>Ylläpito › Sovellukset ja yhteydet</strong> ja kytke agentit kohdassa <strong>Agentit, joilla on pääsy</strong>. Koneet-sivun T3 Code -osio luettelee ne sen jälkeen."
+      "Ennakkohyväksytyt tiimikoordinaattorit (kuten CTO, jolla on projektioperaattoripääsy) saavat pääsyn automaattisesti heti, kun painat <strong>Käytä Devissä</strong>. Salliaksesi tai poistaaksesi minkä tahansa agentin avaa T3 Codesi kohdassa <strong>Ylläpito › Sovellukset ja yhteydet</strong> kohdassa <strong>Agentit, joilla on pääsy</strong>. Koneet-sivun T3 Code -osio luettelee ne sen jälkeen."
     ],
     "states": "Sarake <strong>Yhteys</strong> näyttää <strong>Yhdistetty</strong>, <strong>Ei vastaa</strong> (tarkista, että T3 Code on käynnissä koneella) tai <strong>Kirjautunut ulos</strong> (yhdistä uudelleen). T3 Coden kirjautuminen Nessielle on voimassa 30 päivää; sen jälkeen yhdistä uudelleen. Voit perua Nessien pääsyn T3 Codessa kohdassa <strong>Asetukset → Jakaminen ja käyttöoikeudet</strong>.",
     "who": "Vain sinä näet T3 Codesi projektit ja voit muuttaa, missä se pyörii. Muut tiimin jäsenet näkevät, onko se yhdistetty ja mitkä agentit saavat käyttää sitä.",
@@ -273,5 +273,10 @@
     "title": "T3 Code -istuntojen järjestäminen",
     "text": "Avaa Dev → Work → Kaikki koodausistunnot ja valitse ⋯, kun haluat kiinnittää, siirtää myöhemmäksi, päättää tai arkistoida istunnon. Ryhmä voi sisältää istuntoja usealta tietokoneelta. Palauta istunto arkistosta. Valikko on myös istunnossa, tehtävässä ja lokissa. Pääistunto pysyy auki, kun tehtävä on kesken tai tarkastettavana.",
     "availability": "Tehtävän ja lokin valikossa voit päättää, avata uudelleen, ryhmitellä, arkistoida tai palauttaa istunnon. Ota Thread Groups käyttöön T3 Codessa kohdassa Asetukset → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Avaa <strong>Dev → DeepTest</strong>, niin voit lukea esimerkkiraportin ja kokeilla henkilöllisyyden tarkistusta ja sopimusta esimerkkitiedoilla.",
+    "access": "Avaa sitten <strong>Pääsy</strong>, niin näet esimerkkisopimuksen ja henkilöllisyyden tarkistuksen simuloidun tilan. Henkilöluettelo näkyy, kun tällä välilehdellä on tietoturvaprojekti."
   }
 }

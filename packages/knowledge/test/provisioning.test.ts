@@ -9,6 +9,7 @@ import { listNativeLatestPages } from '../src/native-latest-pages.js'
 import type { SpaceViewer } from '../src/access.js'
 import {
   ensureAgentDocsSpace,
+  ensureMyDocsSpace,
   ensureProjectDocumentsSpace,
   resolveAgentDocumentProjectId,
 } from '../src/provisioning.js'
@@ -415,4 +416,50 @@ dbTest('a page may be filed only under a folder', async (t) => {
   assert.equal(intoFile, null)
   const unmoved = await provider.getPage(organization.id, subject.id)
   assert.equal(unmoved?.parentPageId, folderId, 'a refused move must change nothing')
+})
+
+dbTest('ensureMyDocsSpace and createPage persist the owning team on My Documents spaces and pages', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const organization = await prisma.organization.create({ data: { name: `my-docs-team-${suffix}` } })
+  const user = await prisma.user.create({
+    data: { email: `my-docs-${suffix}@example.test`, name: 'My Docs Owner' },
+  })
+  const project = await prisma.project.create({
+    data: { name: `my-docs-project-${suffix}`, organizationId: organization.id },
+  })
+  const team = await prisma.team.create({ data: { name: 'FullSend', projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.$disconnect()
+  })
+
+  const { spaceId } = await ensureMyDocsSpace(prisma, {
+    organizationId: organization.id,
+    projectId: project.id,
+    teamId: team.id,
+    userId: user.id,
+  })
+  const space = await prisma.knowledgeSpace.findUniqueOrThrow({
+    where: { id: spaceId },
+    select: { teamId: true },
+  })
+  assert.equal(space.teamId, team.id)
+
+  // Simulate an already-provisioned legacy My Documents space whose space.teamId is null.
+  await prisma.knowledgeSpace.update({ where: { id: spaceId }, data: { teamId: null } })
+  const provider = createNativeKnowledgeProvider(prisma)
+  const created = await provider.createPage({
+    authorId: user.id,
+    authorType: 'user',
+    body: '<p>Notes</p>',
+    createdBy: user.id,
+    organizationId: organization.id,
+    projectId: project.id,
+    spaceId,
+    title: 'Personal note',
+  })
+  assert.equal(created.teamId, team.id)
 })

@@ -22,6 +22,9 @@ const MAX_QUERY_LENGTH = 200
 const DEBOUNCE_MS = 250
 const SEARCH_MODE_STORAGE_KEY = 'nessie.search.mode'
 
+const normalizeSearchText = (value: string): string =>
+  value.normalize('NFC').replace(/\s+/g, ' ').trim()
+
 export const GLOBAL_SEARCH_MODES = ['fulltext', 'semantic'] as const
 export type GlobalSearchMode = (typeof GLOBAL_SEARCH_MODES)[number]
 
@@ -92,10 +95,14 @@ export const useEntitySearch = (
   const ready = active && trimmed.length >= MIN_QUERY_LENGTH
   const wireMode = toEntitySearchMode(mode)
   const kinds = options.kinds
-  const queryKey = useMemo(() => searchKeys.results(trimmed, wireMode, kinds), [trimmed, wireMode, kinds])
+  const queryKey = useMemo(
+    () => searchKeys.results(trimmed, wireMode, kinds, options.perKind, options.limit),
+    [trimmed, wireMode, kinds, options.perKind, options.limit],
+  )
 
   const result = useInfiniteQuery({
     enabled: ready,
+    placeholderData: undefined,
     queryFn: ({ pageParam }) =>
       apiClient.get(
         withQueryParams('/api/v1/messaging/search', {
@@ -114,11 +121,19 @@ export const useEntitySearch = (
   })
 
   const pages = result.data?.pages
+  const firstPage = pages?.[0]
+  const normalizedTrimmed = normalizeSearchText(trimmed)
+  const matched = current && ready && !result.isPlaceholderData
+    && Boolean(
+      firstPage
+      && normalizeSearchText(firstPage.query) === normalizedTrimmed
+      && firstPage.mode === wireMode,
+    )
   const hits = useMemo(
-    () => (current && ready ? pages?.flatMap((page) => page.hits) ?? [] : []),
-    [current, pages, ready],
+    () => (matched ? pages?.flatMap((page) => page.hits) ?? [] : []),
+    [matched, pages],
   )
-  const coverage = useMemo(() => (current && ready ? pages?.[0]?.coverage ?? [] : []), [current, pages, ready])
+  const coverage = useMemo(() => (matched ? firstPage?.coverage ?? [] : []), [firstPage, matched])
   const invalidCursor = isInvalidSearchCursor(result.error)
   const failed = ready && result.isError && !invalidCursor
 
@@ -126,11 +141,11 @@ export const useEntitySearch = (
     appliedQuery: trimmed,
     coverage,
     errorMessage: failed ? i18n.t('searchFailed', { ns: 'search' }) : null,
-    hasMore: Boolean(result.hasNextPage),
+    hasMore: Boolean(matched && result.hasNextPage),
     hits,
     invalidCursor,
     isFetchingMore: result.isFetchingNextPage,
-    isLoading: requested.length >= MIN_QUERY_LENGTH && (!current || result.isLoading),
+    isLoading: requested.length >= MIN_QUERY_LENGTH && (!current || result.isLoading || (ready && result.isFetching && !matched)),
     loadMore: () => { if (result.hasNextPage && !result.isFetchingNextPage) void result.fetchNextPage() },
     restart: () => { void queryClient.resetQueries({ queryKey }) },
   }

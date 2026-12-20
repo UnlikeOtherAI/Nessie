@@ -145,7 +145,7 @@
       "T3 Code obre una pàgina d’inici de sessió que anomena Nessie. Aprova-la amb un codi d’emparellament de <strong>Settings → Sharing & access</strong>, o des d’un navegador que ja tingui la sessió de T3 Code iniciada. Tria <strong>Supervised</strong> o un mode amb més accés: <strong>Read only</strong> no deixa que Nessie iniciï fils.",
       "De tornada a <strong>Dev → Machines</strong>, la secció T3 Code diu que el teu T3 Code està connectat però que Dev encara no el fa servir. Prem <strong>Use for Dev</strong> (Fes-lo servir a Dev).",
       "A <strong>Runs on</strong>, tria l’ordinador on s’executa T3 Code. L’horari, el límit de sessions i la pausa d’aquell ordinador s’apliquen llavors als fils que els agents hi iniciïn.",
-      "Tria quins agents el poden fer servir: a <strong>Admin › Apps and connections</strong>, obre el teu T3 Code i activa els agents a <strong>Agents with access</strong> (Agents amb accés). La secció T3 Code de Machines els llista després."
+      "Els coordinadors d’equip preaprovats (com ara el vostre CTO amb accés d’operador de projecte) reben accés automàticament tan bon punt premeu <strong>Use for Dev</strong>. Per permetre o suprimir qualsevol agent, obriu el vostre T3 Code a <strong>Admin › Apps and connections</strong> a <strong>Agents with access</strong>. La secció T3 Code de Machines llista tots els permesos."
     ],
     "states": "La columna <strong>Connection</strong> (Connexió) diu <strong>Connected</strong>, <strong>Not answering</strong> (No respon; comprova que T3 Code s’executi en aquella màquina) o <strong>Signed out</strong> (Sessió tancada; torna’l a connectar). L’inici de sessió de Nessie a T3 Code dura 30 dies; després, torna’l a connectar. Pots revocar l’accés de Nessie a T3 Code a <strong>Settings → Sharing & access</strong>.",
     "who": "Només tu veus els projectes del teu T3 Code i pots canviar on s’executa. La resta de l’equip veu si està connectat i quins agents el poden fer servir.",
@@ -273,5 +273,10 @@
     "title": "Organitza les sessions de T3 Code",
     "text": "A Dev → Work → Totes les sessions de programació, obre ⋯ per fixar, ajornar, donar per acabada o arxivar una sessió. Els grups poden reunir sessions de diversos ordinadors. Restaura una sessió des de l’arxiu. També hi ha el menú a la sessió, al tiquet i al registre. La sessió principal es manté oberta mentre el tiquet està en curs o en revisió.",
     "availability": "El menú del tiquet i del registre permet tancar, reobrir, agrupar, arxivar i restaurar la sessió. Activa Thread Groups a T3 Code, a Configuració → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Obre <strong>Dev → DeepTest</strong> per llegir un informe d’exemple i provar la verificació de la identitat i l’acord amb dades de mostra.",
+    "access": "Després, obre <strong>Accés</strong> per veure l’acord d’exemple i l’estat simulat de la teva identitat. La llista de persones apareix quan hi ha un projecte de seguretat en aquesta pestanya."
   }
 }

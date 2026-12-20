@@ -5,6 +5,7 @@ import { attributionFromActorContext, FileTooLargeError, QuotaExceededError, typ
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FinanceCashCommand } from '@nessie/schemas/finance-cash'
 import type { PreparedFinanceNativeAccess } from '../finance-native-access.js'
+import type { FinanceEntityRef } from '../finance-entities/scope.js'
 import { cashCommandHash, closeCashCommand, openCashCommand } from './command-book.js'
 import { receiptDetails } from './receipts.js'
 import { FinanceCashError, receiptBytes } from './values.js'
@@ -50,13 +51,14 @@ export async function keepReceiptOriginal(tx: Prisma.TransactionClient, bookId: 
  * commit with the stored file, or none of them do.
  */
 export async function uploadCashReceipt(db: PrismaClient, files: FileService, actor: AuthorizedActionContext,
-  key: string, command: CashReceiptUpload, accesses: readonly PreparedFinanceNativeAccess[]) {
+  key: string, command: CashReceiptUpload, accesses: readonly PreparedFinanceNativeAccess[],
+  entityRef?: FinanceEntityRef) {
   const { organizationId, teamId, sponsorUserId } = accesses[0]!
   const inputHash = cashCommandHash(command)
   const original = receiptBytes(command)
   const originalSha256 = createHash('sha256').update(original).digest('hex')
   const find = async (tx: Prisma.TransactionClient) => {
-    const book = await openCashCommand(tx, accesses, key, inputHash)
+    const book = await openCashCommand(tx, accesses, key, inputHash, entityRef)
     if (book.replayed) return { book, receiptId: book.replayed, details: null }
     const details = await receiptDetails(tx, book.bookId, command)
     return { book, receiptId: await keptReceipt(tx, book.bookId, originalSha256, details, sponsorUserId), details }

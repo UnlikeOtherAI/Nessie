@@ -145,7 +145,7 @@
       "A T3 Code megnyit egy bejelentkezési oldalt, amely a Nessie-t nevezi meg. Hagyja jóvá a <strong>Beállítások → Megosztás és hozzáférés</strong> alatti párosítási kóddal, vagy egy már bejelentkezett böngészőből. Válassza a <strong>Felügyelt</strong> vagy egy több hozzáférést adó módot: a <strong>Csak olvasás</strong> nem engedi, hogy a Nessie szálakat indítson.",
       "Visszatérve a <strong>Dev → Gépek</strong> oldalra, a T3 Code rész jelzi, hogy a T3 Code csatlakozik, de a Dev még nem használja. Nyomja meg a <strong>Használat a Devhez</strong> gombot.",
       "Az <strong>Ezen fut</strong> alatt válassza ki a számítógépet, amelyen a T3 Code fut. Ezután annak a gépnek az órái, munkamenet-korlátja és szüneteltetése érvényes az ügynökök által ott indított szálakra.",
-      "Válassza ki, mely ügynökök használhatják: az <strong>Admin › Alkalmazások és kapcsolatok</strong> alatt nyissa meg a saját T3 Code-ját, és kapcsolja be az ügynököket a <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt. A Gépek oldal T3 Code része ezután felsorolja őket."
+      "Az előre jóváhagyott csapatkoordinátorok (például a projektkezelői jogosultsággal rendelkező CTO) automatikusan hozzáférést kapnak, amint a <strong>Használat a Devhez</strong> gombra kattint. Bármely ügynök engedélyezéséhez vagy eltávolításához nyissa meg a T3 Code-ját az <strong>Admin › Alkalmazások és kapcsolatok</strong> alatt a <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt. A Gépek oldal T3 Code része felsorolja az összes engedélyezettet."
     ],
     "states": "A <strong>Kapcsolat</strong> oszlop értéke <strong>Csatlakozva</strong>, <strong>Nem válaszol</strong> (ellenőrizze, fut-e a T3 Code azon a gépen) vagy <strong>Kijelentkezve</strong> (csatlakoztassa újra). A T3 Code bejelentkezése a Nessie számára 30 napig érvényes; utána csatlakoztassa újra. A Nessie hozzáférését a T3 Code-ban a <strong>Beállítások → Megosztás és hozzáférés</strong> alatt vonhatja vissza.",
     "who": "Csak Ön látja a T3 Code-ja projektjeit, és csak Ön módosíthatja, hol fut. A csapat többi tagja azt látja, csatlakozik-e, és mely ügynökök használhatják.",
@@ -273,5 +273,10 @@
     "title": "A T3 Code-munkamenetek rendezése",
     "text": "A Dev → Work → Összes kódolási munkamenet alatt nyisd meg a ⋯ menüt a munkamenet rögzítéséhez, elhalasztásához, lezárásához vagy archiválásához. Egy csoportban több számítógép munkamenetei is lehetnek. Az archivált munkamenet visszaállítható. A menü a munkamenetnél, a feladatnál és a naplóban is elérhető. A fő munkamenet nyitva marad, amíg a feladat folyamatban vagy felülvizsgálat alatt van.",
     "availability": "A jegy és a napló menüjében lezárhatod, újranyithatod, csoportosíthatod, archiválhatod vagy visszaállíthatod a munkamenetet. A Thread Groups beállítást a T3 Code Beállítások → Labs menüjében kapcsold be."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Nyisd meg a <strong>Dev → DeepTest</strong> menüpontot, ahol elolvashatsz egy mintajelentést, és mintaadatokkal kipróbálhatod a személyazonosság ellenőrzését és a megállapodást.",
+    "access": "Ezután nyisd meg a <strong>Hozzáférés</strong> lapot a mintamegállapodás és a személyazonosság-ellenőrzés szimulált állapotának megtekintéséhez. A személyek listája akkor jelenik meg, ha ezen a lapon van biztonsági projekt."
   }
 }

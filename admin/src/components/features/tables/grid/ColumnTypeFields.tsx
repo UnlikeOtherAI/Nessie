@@ -17,25 +17,44 @@ type FieldsProps = {
 export const ColumnTypeList = ({ draft, onChange }: FieldsProps) => {
   const { t } = useTranslation('tablesGrid')
   const name = useId()
+  const idPrefix = useId()
   return (
     <fieldset className="grid gap-1.5">
       <legend className="mb-1.5 text-sm font-medium text-[color:var(--tx)]">{t('column.type')}</legend>
       <div className="grid gap-1 sm:grid-cols-2">
-        {COLUMN_TYPES.map((type: ColumnType) => (
-          <label className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-[var(--radius-sm)] px-2 py-1.5
-            ${draft.type === type ? 'bg-[color:var(--accent-soft)]' : 'hover:bg-[color:var(--overlay-weak)]'}`}
-            key={type}>
-            <input checked={draft.type === type} className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]" name={name}
-              onChange={() => onChange({ type })} type="radio" value={type} />
-            <span className="mt-0.5 shrink-0 text-[color:var(--tx3)]">
-              <Icon name={COLUMN_TYPE_ICONS[type]} size="sm" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm text-[color:var(--tx)]">{t(`types.${type}.label`)}</span>
-              <span className="block text-xs text-[color:var(--tx3)]">{t(`types.${type}.gloss`)}</span>
-            </span>
-          </label>
-        ))}
+        {COLUMN_TYPES.map((type: ColumnType) => {
+          const optionId = `${idPrefix}-${type}`
+          const glossId = `${optionId}-gloss`
+          const typeLabel = t(`types.${type}.label`)
+          const typeGloss = t(`types.${type}.gloss`)
+          return (
+            <label
+              className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-[var(--radius-sm)] px-2 py-1.5
+                ${draft.type === type ? 'bg-[color:var(--accent-soft)]' : 'hover:bg-[color:var(--overlay-weak)]'}`}
+              htmlFor={optionId}
+              key={type}
+            >
+              <input
+                aria-describedby={glossId}
+                aria-label={typeLabel}
+                checked={draft.type === type}
+                className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
+                id={optionId}
+                name={name}
+                onChange={() => onChange({ type })}
+                type="radio"
+                value={type}
+              />
+              <span aria-hidden="true" className="mt-0.5 shrink-0 text-[color:var(--tx3)]">
+                <Icon name={COLUMN_TYPE_ICONS[type]} size="sm" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm text-[color:var(--tx)]">{typeLabel}</span>
+                <span className="block text-xs text-[color:var(--tx3)]" id={glossId}>{typeGloss}</span>
+              </span>
+            </label>
+          )
+        })}
       </div>
     </fieldset>
   )
@@ -48,12 +67,14 @@ export const ColumnNumberFields = ({ draft, onChange, scaleError }: FieldsProps)
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <FormField label={t('column.unit')}>
-        <Input autoComplete="off" maxLength={40} onChange={(event) => onChange({ unit: event.target.value })}
+        <Input aria-label={t('column.unit')} autoComplete="off" maxLength={40}
+          onChange={(event) => onChange({ unit: event.target.value })}
           placeholder={t('column.unitPlaceholder')} value={draft.unit} />
       </FormField>
       {draft.type === 'decimal' ? (
         <FormField error={scaleError} label={t('column.scale')}>
-          <Input inputMode="numeric" max={10} min={0} onChange={(event) => onChange({ scale: event.target.value })}
+          <Input aria-label={t('column.scale')} inputMode="numeric" max={10} min={0}
+            onChange={(event) => onChange({ scale: event.target.value })}
             type="number" value={draft.scale} />
         </FormField>
       ) : null}

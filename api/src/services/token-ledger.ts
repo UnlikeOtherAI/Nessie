@@ -29,6 +29,14 @@ const BILLABLE_CONNECTOR_COST =
   `CASE WHEN metadata->>'metering' = 'operational_only' THEN 0 ELSE cost_amount END`
 
 /**
+ * Effective token total for a `token_ledger_events` row. Historical rows from
+ * local/provider adapters that reported input and output tokens without
+ * `total_tokens` (or with `0`) fall back to `input_tokens + output_tokens`.
+ */
+export const effectiveTotalTokensSql = (prefix = ''): string =>
+  `COALESCE(NULLIF(${prefix}total_tokens, 0), COALESCE(${prefix}input_tokens, 0) + COALESCE(${prefix}output_tokens, 0))`
+
+/**
  * Every ledger read below is one team's: a usage row of another team is never
  * counted, for an owner either (docs/standards/team-model.md). Pricing and
  * budgets are organisation inputs and are not read here.
@@ -123,8 +131,9 @@ export const getTokenUsageSummary = async (
   // them out, so a total of $0 is "no price", not "free" — the same count
   // Usage and limits shows (`local-usage.ts`). Personal-plan and own-computer
   // usage has no estimate by design and is not counted.
+  const effectiveTotalTokens = effectiveTotalTokensSql()
   const unpricedTokensSql = `COALESCE(SUM(CASE
-         WHEN estimated_cost_amount IS NULL AND billing_source = 'ledger' THEN total_tokens
+         WHEN estimated_cost_amount IS NULL AND billing_source = 'ledger' THEN ${effectiveTotalTokens}
          ELSE 0
        END), 0)`
 
@@ -144,7 +153,7 @@ export const getTokenUsageSummary = async (
        COALESCE(SUM(input_tokens), 0) as total_input,
        COALESCE(SUM(cache_read_tokens), 0) as total_cache_read,
        COALESCE(SUM(output_tokens), 0) as total_output,
-       COALESCE(SUM(total_tokens), 0) as total_tokens,
+       COALESCE(SUM(${effectiveTotalTokens}), 0) as total_tokens,
        COALESCE(SUM(estimated_cost_amount), 0) as total_estimated,
        COALESCE(SUM(provider_cost_amount), 0) as total_provider,
        ${unpricedTokensSql} as total_unpriced
@@ -185,7 +194,7 @@ export const getTokenUsageSummary = async (
          COALESCE(SUM(input_tokens), 0) as input_tokens,
          COALESCE(SUM(cache_read_tokens), 0) as cache_read_tokens,
          COALESCE(SUM(output_tokens), 0) as output_tokens,
-         COALESCE(SUM(total_tokens), 0) as total_tokens,
+         COALESCE(SUM(${effectiveTotalTokens}), 0) as total_tokens,
          COALESCE(SUM(estimated_cost_amount), 0) as estimated_cost,
          COALESCE(SUM(provider_cost_amount), 0) as provider_cost,
          ${unpricedTokensSql} as unpriced_tokens
@@ -259,7 +268,7 @@ export const getRunOutcomeUsageSummary = async (
   >(
     `SELECT
        COALESCE(r."status"::text, 'unknown') as outcome,
-       COALESCE(SUM(e.total_tokens), 0) as total_tokens,
+       COALESCE(SUM(${effectiveTotalTokensSql('e.')}), 0) as total_tokens,
        COALESCE(SUM(e.estimated_cost_amount), 0) as estimated_cost,
        COUNT(e.id) as event_count,
        COUNT(DISTINCT e.run_id) as run_count

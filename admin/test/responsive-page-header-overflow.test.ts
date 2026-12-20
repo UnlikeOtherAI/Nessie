@@ -146,6 +146,62 @@ test('a header narrower than its actions still collapses the low-priority ones i
 
     const moreTrigger = mount.querySelector('[aria-label="More page actions"]')
     assert.ok(moreTrigger, 'a "More" trigger renders once actions overflow')
+    assert.equal(moreTrigger?.getAttribute('title'), 'More page actions')
+
+    for (const button of Array.from(mount.querySelectorAll('button'))) {
+      const accessibleName = button.getAttribute('aria-label')?.trim() || button.textContent?.trim() || ''
+      assert.ok(accessibleName.length > 0, `every header button must have an accessible name: ${button.outerHTML}`)
+    }
+  } finally {
+    act(() => root.unmount())
+    mount.remove()
+    for (const [key, descriptor] of previousGlobals) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else Reflect.deleteProperty(globalThis, key)
+    }
+  }
+})
+
+test('a non-overflowing header and action bar render no unlabelled ellipsis buttons in the DOM', () => {
+  const previousGlobals = new Map<string, PropertyDescriptor | undefined>()
+  for (const [key, value] of Object.entries(domGlobals)) {
+    previousGlobals.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
+    Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
+  }
+
+  const mount = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(mount)
+  const root = createRoot(mount)
+
+  const actions = [
+    { id: 'save', label: 'Save', onSelect: () => {}, priority: 30 },
+  ]
+
+  try {
+    for (const actionBar of [false, true]) {
+      act(() => root.render(h(ResponsivePageHeader, {
+        ...pageHeaderRenderProps(actions, () => undefined),
+        actionBar,
+        title: 'Channel info',
+      })))
+      const container = (actionBar
+        ? mount.querySelector('.knowledge-floating-action-bar')
+        : mount.querySelector('header')) as HTMLElement
+      Object.defineProperty(container, 'clientWidth', { configurable: true, value: 800 })
+      act(() => fireResize?.())
+
+      const buttons = Array.from(mount.querySelectorAll('button'))
+      assert.ok(buttons.length > 0, 'expected at least one rendered action button')
+      for (const button of buttons) {
+        const accessibleName = button.getAttribute('aria-label')?.trim() || button.textContent?.trim() || ''
+        assert.ok(accessibleName.length > 0, `no button may be unlabelled (actionBar=${actionBar}): ${button.outerHTML}`)
+      }
+      assert.equal(
+        mount.querySelector('[aria-label="More page actions"]'),
+        null,
+        `non-overflowing header should not expose a hidden More trigger (actionBar=${actionBar})`,
+      )
+    }
   } finally {
     act(() => root.unmount())
     mount.remove()

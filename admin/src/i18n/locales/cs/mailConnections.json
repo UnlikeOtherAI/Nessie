@@ -263,7 +263,7 @@
     "unknownSender": "Neznámý odesílatel",
     "to": "Komu",
     "you": "vám",
-    "cc": "kopie",
+    "cc": "Kopie",
     "reply": "Odpovědět",
     "replyAll": "Odpovědět všem",
     "restore": "Obnovit",
@@ -324,7 +324,11 @@
     "selectDocument": "Vybrat dokument",
     "sendingCountdown": "Odesílání za {{seconds}} s…",
     "showAllRecipients": "Zobrazit vše",
-    "untitledDocument": "Dokument bez názvu"
+    "untitledDocument": "Dokument bez názvu",
+    "leaveTitle": "Zahodit tento koncept?",
+    "leaveBody": "Pokud tuto stránku opustíte, neodeslaný e-mail se ztratí.",
+    "leaveStay": "Pokračovat v psaní",
+    "leaveDiscard": "Zahodit koncept"
   },
   "mailErrors": {
     "chooseMailbox": "Nejprve vyberte poštovní schránku.",

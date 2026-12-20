@@ -15,13 +15,13 @@ import {
 
 type CanonicalRecipients = {actorContext?:AuthorizedActionContext;identityDirectory?:UoaIdentityDirectory}
 const canonicalRecipients = async (prisma:PrismaClient,
-  input:CanonicalRecipients & {organizationId:string;teamId:string}):Promise<Set<string>|null> => {
+  input:CanonicalRecipients & {organizationId:string;teamId:string}):Promise<Map<string, string | null>|null> => {
   const org = await prisma.organization.findUnique({where:{id:input.organizationId},select:{externalOrgId:true}})
   if (!org?.externalOrgId) return null
   if (!input.identityDirectory) throw new UoaRosterIdentityError('The selected team directory is unavailable.')
   const people = await listSelectedTeamPeople(prisma,{organizationId:input.organizationId,teamId:input.teamId,
     identity:input.actorContext?.actionContext.uoaIdentity},input.identityDirectory)
-  return new Set(people.map(person=>person.id))
+  return new Map(people.map(person=>[person.id, person.displayName ?? null]))
 }
 
 const uniqueParticipantIds = (currentUserId: string, targetUserId: string): string[] =>
@@ -79,7 +79,12 @@ export const findOrCreateDmChannel = async (
     where: { id: input.targetUserId },
     select: { displayName: true },
   })
+  // UOA owns human display names: Postgres keeps the generic placeholder while
+  // the returned channel projects the live display name for this viewer.
   const label = targetUser?.displayName ?? 'Direct Message'
+  const resolvedLabel = canonical
+    ? canonical.get(input.targetUserId) ?? null
+    : targetUser?.displayName ?? null
 
   if (legacySelfKey && legacySelfKey !== dmKey) {
     const legacyChannel = await prisma.channel.findUnique({
@@ -97,7 +102,7 @@ export const findOrCreateDmChannel = async (
           },
           include: channelTeamInclude,
         })
-        return mapChannelRecord(prisma, migratedChannel, input.currentUserId)
+        return mapChannelRecord(prisma, migratedChannel, input.currentUserId, { label: resolvedLabel })
       } catch (error) {
         if (!isUniqueConstraintError(error)) {
           throw error
@@ -124,14 +129,14 @@ export const findOrCreateDmChannel = async (
       update: {},
       include: channelTeamInclude,
     })
-    return mapChannelRecord(prisma, channel, input.currentUserId)
+    return mapChannelRecord(prisma, channel, input.currentUserId, { label: resolvedLabel })
   } catch (error) {
     if (isUniqueConstraintError(error)) {
       const existing = await prisma.channel.findUniqueOrThrow({
         where: { dmKey },
         include: channelTeamInclude,
       })
-      return mapChannelRecord(prisma, existing, input.currentUserId)
+      return mapChannelRecord(prisma, existing, input.currentUserId, { label: resolvedLabel })
     }
     throw error
   }

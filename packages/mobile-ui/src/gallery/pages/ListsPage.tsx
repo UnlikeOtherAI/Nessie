@@ -36,7 +36,9 @@ export function ListsPage() {
       </Specimen>
       <Specimen name="NessieTrendChart" note="A shared numeric scale with readable values.">
         <NessieTrendChart label="Closed tickets" series={trendSeries} points={trendPoints} />
-        {trendPoints.map((point) => <NessieValueRow key={point.label} label={point.label} value={String(point.values[0])} />)}
+        {trendPoints.map((point) => (
+          <NessieValueRow key={point.label} label={point.label} value={String(point.values[0])} />
+        ))}
       </Specimen>
       <Specimen name="NessieSection · grouped" note="Rows on a card. For settings, forms and details." bleeds>
         <NessieSection title="Account" footer="A footer explains what the group does, in a sentence.">

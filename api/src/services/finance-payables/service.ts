@@ -19,11 +19,12 @@ import { amountWithCurrency, cashDate, dayString, entryAmount, FinanceCashError 
 import { choosePayableDebit, eligiblePayableDebit, payableDebitContext, payableDebitFacts } from './allocations.js'
 
 import { outstandingAt } from './outstanding.js'
+import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
 
 type Tx = Prisma.TransactionClient
 type Bill = Prisma.FinancePayableBillGetPayload<object>
 type Position = { id: string; due: Prisma.Decimal; voidedOn: Date | null }
-type Scope = { organizationId: string; teamId: string }
+type Scope = FinanceTenantScope
 type Operation = Pick<FinancePayableEffectReceipt, 'key' | 'actorId'>
 type PayableEffect = Omit<FinancePayableEffectReceipt, keyof Operation>
 type PayableApproval = {
@@ -291,7 +292,7 @@ async function inspectAdjustment(tx: Tx, bookId: string, reportingTimezone: stri
 }
 
 export async function readFinancePayableProposalReview(tx: Tx, scope: Scope, command: FinancePayableCommand) {
-  const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: scope },
+  const book = await tx.financeCashBook.findUnique({ where: financeBookKeyWhere(scope),
     select: { id: true, reportingTimezone: true } })
   if (!book) throw new FinanceCashError('not_found')
   const base = { action: command.action, bookId: book.id, reference: command.reference }
@@ -377,7 +378,7 @@ export async function saveFinancePayable(db: PrismaClient, actor: AuthorizedActi
       const { actor: writer } = await access.consume(tx)
       await sourceAccess?.consume(tx)
       const actorId = writer.actorId
-      const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } },
+      const book = await tx.financeCashBook.findUnique({ where: financeBookKeyWhere({ organizationId, teamId }),
         select: { id: true, reportingTimezone: true } })
       if (!book) throw new FinanceCashError('not_found')
       const bookId = book.id

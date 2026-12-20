@@ -10,6 +10,7 @@ import { lockPayrollBook } from '../finance-payroll/book-lock.js'
 import { assignedRoles, grants, lockPayrollGrantChanges, payrollDelegation, payrollSelfAssignable,
   payrollTeamAdmin, rolePrefix } from './role-grants.js'
 import { createPolicyRule, deletePolicyRule } from '../policy-rules.js'
+import { financeBookKeyWhere } from '../finance-entities/scope.js'
 
 const denied = (): never => { throw new FinanceNativeAccessError('policy_denied') }
 type Change = z.infer<typeof PayrollRoleChangeSchema>
@@ -66,7 +67,7 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
     if ((!available.length || editingSelf) && !soleAdmin) return denied()
     const rules = await tx.policyRule.findMany({ where: { organizationId: scope.organizationId, scope: 'team',
       scopeId: scope.teamId, seedKey: { startsWith: prefix } }, include: { bindings: true } })
-    const book = await tx.payrollBook.findUnique({ where: { organizationId_teamId: scope }, select: { id: true } })
+    const book = await tx.payrollBook.findUnique({ where: financeBookKeyWhere(scope), select: { id: true } })
     const departments = book && available.length ? await tx.payrollDepartment.findMany({
       where: { bookId: book.id, archived: false }, select: { id: true, name: true }, orderBy: { name: 'asc' },
     }) : []

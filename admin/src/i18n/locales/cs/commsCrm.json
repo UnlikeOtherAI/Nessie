@@ -330,6 +330,7 @@
       "location": "Místo, které firma má: obchod, kancelář, provozovna."
     },
     "recovery": "Čekáme na výsledek vytvoření záznamu. Opakování ověří stejný požadavek. Údaje zůstanou uzamčené, dokud nebude výsledek znám.",
+    "discardDraft": "Zahodit koncept",
     "keepOpen": "Údaje se nepodařilo uložit. Nechte toto okno otevřené a zkuste to znovu."
   },
   "businesses": {
@@ -408,7 +409,8 @@
       "CRM_FIELD_NOT_WRITABLE": "Změna nebyla uložena. Zkontrolujte oprávnění v CRM a zkuste to znovu.",
       "CRM_FIELD_PROTECTED": "Změna nebyla uložena. Zkontrolujte oprávnění v CRM a zkuste to znovu.",
       "CRM_FIELD_IMMUTABLE": "Změna nebyla uložena. Zkontrolujte oprávnění v CRM a zkuste to znovu.",
-      "CRM_FIELD_VALUE_INVALID": "Změna nebyla uložena. Zkontrolujte oprávnění v CRM a zkuste to znovu.",
+      "CRM_FIELD_VALUE_INVALID": "Změna nebyla uložena. Zkontrolujte zadané hodnoty a zkuste to znovu.",
+      "VALIDATION_ERROR": "Změna nebyla uložena. Zkontrolujte zadané hodnoty a zkuste to znovu.",
       "CRM_FIELD_REQUIRED": "Vyplňte povinná pole. Příslušnost potřebuje osobu a firmu nebo místo.",
       "CRM_SCOPE_NOT_FOUND": "Změna nebyla uložena. Zkontrolujte oprávnění v CRM a zkuste to znovu.",
       "CRM_RECORD_NOT_FOUND": "Změna nebyla uložena. Zkontrolujte oprávnění v CRM a zkuste to znovu.",

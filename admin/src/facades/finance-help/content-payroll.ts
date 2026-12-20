@@ -34,4 +34,7 @@ export const payrollHelp = {
   monthEnd: page(fin('cashReports.monthEnd'), fin('cashReports.accountantCoverage'),
     [fin('cashReports.monthlyPackage'), fin('cashReports.payrollSeparate')],
     [fin('cashReports.payrollPapers'), fin('cashReports.payrollPermission')]),
+  compliance: page(fin('compliance.title'), fin('compliance.subtitle'),
+    [fin('compliance.tabs.deadlines'), fin('compliance.deadlines.intro')],
+    [fin('compliance.tabs.registers'), fin('compliance.registers.intro')]),
 }

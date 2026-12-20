@@ -52,7 +52,11 @@ internal fun alertDestination(alert: JSONObject): String? {
         "billing_attention", "billing_funding_request" -> "/admin/billing"
         "workflow_run_failed" -> "/admin/automations?tab=workflows" + id("workflowRunId").suffix("&failedRuns=1&run=")
         "task_set_health" -> "/admin/automations" + id("taskSetId").suffix("/batch-jobs/")
-        "task_due" -> "/comms/tasks" + task.suffix("/")
+        "task_due" -> {
+            val entityId = nested("financeCompliance", "entityId")
+            if (task.isEmpty() && entityId.isNotEmpty()) "/finance/live/compliance?entityId=$entityId"
+            else "/comms/tasks" + task.suffix("/")
+        }
         "task_assigned", "board_ticket_changed" -> if (project.isEmpty()) null else "/projects/$project/board" + task.suffix("?task=")
         "knowledge_published" -> id("knowledgePageId").takeIf { it.isNotEmpty() && project.isNotEmpty() }
             ?.let { "/projects/$project/docs?pageId=$it" }
@@ -179,7 +183,16 @@ internal fun alertTitle(a: JSONObject, t: PageCopy): String {
         "workflow_run_failed" -> t("A workflow run failed")
         "task_set_health" -> t("A task set needs attention")
         "approval_requested" -> if (name.isEmpty()) t("An agent needs your approval") else t("%@ needs your approval", actor)
-        "task_due" -> t("A task reminder is due")
+        "task_due" -> {
+            val compliance = a.optJSONObject("financeCompliance")
+            val title = compliance?.text("title").orEmpty()
+            val dueDate = compliance?.text("dueDate").orEmpty()
+            when {
+                a.text("taskId").isEmpty() && title.isNotEmpty() && dueDate.isNotEmpty() -> "$title ($dueDate)"
+                a.text("taskId").isEmpty() && title.isNotEmpty() -> title
+                else -> t("A task reminder is due")
+            }
+        }
         "task_assigned" -> t("%@ assigned work to you", actor)
         "knowledge_published" -> t("%@ published knowledge for you", actor)
         "knowledge_shared" -> t("%@ shared a document with you", actor)

@@ -4,6 +4,7 @@ import type { PayrollPeriod, Prisma, PrismaClient } from '@prisma/client'
 import { PayrollPaymentCommandSchema, type PayrollCommand, type PayrollDetail } from '@nessie/schemas/finance-payroll-records'
 import type { LivePersonDisplayInput, LivePersonDisplayResolver } from '@nessie/team-admin'
 import { conflict, digest, invalid, PayrollError, payslip, slipInclude } from './records.js'
+import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
 
 type PaymentCommand = Extract<PayrollCommand, { action: 'markPaid' | 'undoPayment' }>
 type Batch = Omit<PayrollDetail['payments']['batches'][number], 'recordedBy' | 'undoneBy'>
@@ -51,10 +52,10 @@ async function readBatches(tx: Prisma.TransactionClient, period: PayrollPeriod) 
   return { batches, settled, version: events.length }
 }
 
-export async function paymentTimezone(tx: Prisma.TransactionClient, scope: { organizationId: string; teamId: string }) {
-  const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: {
-    organizationId: scope.organizationId, teamId: scope.teamId,
-  } }, select: { reportingTimezone: true } })
+export async function paymentTimezone(tx: Prisma.TransactionClient, scope: FinanceTenantScope) {
+  const book = await tx.financeCashBook.findUnique({
+    where: financeBookKeyWhere(scope), select: { reportingTimezone: true },
+  })
   return FinanceReportingTimezoneSchema.parse(book?.reportingTimezone ?? 'UTC')
 }
 

@@ -141,6 +141,8 @@ const walk = async (browser, seed, name) => {
     await dialog.getByRole('checkbox').check()
     await dialog.getByTestId('deep-test-new-permission-next').click()
     assert.equal(await dialog.getByLabel('Project name').inputValue(), 'Ledger core')
+    await dialog.getByLabel('People who can open it').fill('Tom Hale')
+    await dialog.getByRole('button', { name: /^Tom Hale/ }).click()
     await dialog.getByTestId('deep-test-new-create').click()
     await dialog.getByTestId('deep-test-new-ready').waitFor()
     await picture('05-project-created')
@@ -156,11 +158,28 @@ const walk = async (browser, seed, name) => {
     await seen('deep-test-review-progress').waitFor({ timeout: 120_000 })
     assert.equal(new URL(page.url()).pathname, created, `${name}: the project is still there after a reload`)
 
+    // Access shows the reader and invitee in the project that survived the reload.
+    await gotoPath(page, HOME)
+    await seen('deep-test-home').getByRole('tab', { name: /^Access/ }).click()
+    const access = seen('deep-test-access')
+    await access.getByText('People in security projects', { exact: true }).first().scrollIntoViewIfNeeded()
+    await picture('06-access-people')
+    await access.getByText('Tom Hale', { exact: true }).waitFor()
+    await access.getByText('Not verified yet', { exact: true }).waitFor()
+    assert.equal(await access.getByText('Ledger core', { exact: true }).count(), 2, `${name}: both people share the project`)
+    assert.equal(await access.getByText(/Checkout API|Payments service|Mobile gateway/).count(), 0,
+      `${name}: Access names only the project in the current preview`)
+    await seen('deep-test-home').getByRole('tab', { name: /^Projects/ }).click()
+
     // The Projects menu lists the security projects with the team's own project, each under the warning triangle.
     // The reader's own project already counts as "with projects"; passing through another state loads the example ones.
-    await gotoPath(page, HOME)
     await show('ready')
     await text('No security projects yet').waitFor()
+    await seen('deep-test-home').getByRole('tab', { name: /^Access/ }).click()
+    await access.waitFor()
+    assert.equal(await access.getByText('People in security projects', { exact: true }).count(), 0,
+      `${name}: Access hides the people list until there is a project`)
+    await seen('deep-test-home').getByRole('tab', { name: /^Projects/ }).click()
     await show('working')
     await text('Checkout API').waitFor()
     await picture('07-home-projects')

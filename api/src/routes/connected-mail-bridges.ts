@@ -28,6 +28,7 @@ import {
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { financeBookKeyWhere } from '../services/finance-entities/scope.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { saveFinanceCash } from '../services/finance-cash/service.js'
 import { scanCashReceipt } from '../services/finance-cash/receipt-scan.js'
@@ -246,12 +247,10 @@ export const registerConnectedMailBridgeRoutes = (
         return sendApiError(reply, 413, 'FINANCE_ATTACHMENT_TOO_LARGE', 'Receipt files must be 10 MiB or smaller.')
       }
       const book = await prisma.financeCashBook.findUnique({
-        where: {
-          organizationId_teamId: {
-            organizationId: resolved.mailActor.organizationId,
-            teamId: resolved.mailActor.teamId,
-          },
-        },
+        where: financeBookKeyWhere({
+          organizationId: resolved.mailActor.organizationId,
+          teamId: resolved.mailActor.teamId,
+        }),
         select: { currency: true },
       })
       const filename = attachment.filename.slice(0, 240)

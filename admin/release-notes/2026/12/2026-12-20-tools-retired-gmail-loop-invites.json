@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Hide retired agents in tool permissions, stop Gmail sync loops, and fix expired invitation labels",
+  "changes": [
+    "Exclude soft-deleted agents from Admin > Advanced > Tools per-agent permission lists and new tool grants.",
+    "Disable Gmail read sync on Google accounts without an enabled mail service instead of retrying and dead-lettering every sync sweep.",
+    "Show expired dates in past tense on People > Pending invitations."
+  ]
+}

@@ -7,20 +7,23 @@ import {
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { canUseFinanceCashAction } from '../finance-cash/service.js'
 import { cashAmount, FinanceCashError } from '../finance-cash/values.js'
+import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess, type PreparedFinanceNativeAccess } from '../finance-native-access.js'
 import { cashBalances, cashPeriodSources, cashReportPeriodKey } from './read.js'
 import {
   exportReceivables, exportStatements, prepareReceivableExport, type ReadCashReportPayables,
 } from './sections.js'
 
-type Scope = { organizationId: string; teamId: string }
+type Scope = FinanceTenantScope
 const bookFor = (tx: Prisma.TransactionClient, scope: Scope) => tx.financeCashBook.findUnique({
-  where: { organizationId_teamId: scope }, select: { id: true, reportingTimezone: true },
+  where: financeBookKeyWhere(scope), select: { id: true, reportingTimezone: true },
 })
 const nativeLedgerFor = (tx: Prisma.TransactionClient, scope: Scope) => tx.financeNativeLedger.findUnique({
-  where: { organizationId_teamId: scope }, select: { id: true },
+  where: financeBookKeyWhere(scope), select: { id: true },
 })
-const reportHeader = (scope: Scope, period: FinanceReportPeriod) => ({ ...scope, period })
+const reportHeader = (scope: Scope, period: FinanceReportPeriod) => ({
+  organizationId: scope.organizationId, teamId: scope.teamId, period,
+})
 const emptyPeriod = (period: FinanceReportPeriod) => {
   const zero = period.currency ? cashAmount(period.currency, new Prisma.Decimal(0)) : '0'
   return {
@@ -61,7 +64,10 @@ export async function readCashHome(db: PrismaClient, scope: Scope) {
     const unmatchedLines = book ? await tx.financeCashStatementLine.count({
       where: { bookId: book.id, entries: { none: {} } },
     }) : 0
-    return FinanceCashHomeSchema.parse({ ...scope, started: Boolean(book), awaitingEntry, unmatchedLines })
+    return FinanceCashHomeSchema.parse({
+      organizationId: scope.organizationId, teamId: scope.teamId,
+      started: Boolean(book), awaitingEntry, unmatchedLines,
+    })
   }, { isolationLevel: 'RepeatableRead' })
 }
 
@@ -70,7 +76,9 @@ export async function readCashOverview(db: PrismaClient, scope: Scope, now = new
     const book = await bookFor(tx, scope)
     const through = cashBusinessDate(now, book?.reportingTimezone ?? 'UTC')
     const balances = book ? (await cashBalances(tx, book.id, through)).balances : []
-    return FinanceCashOverviewSchema.parse({ ...scope, through, balances })
+    return FinanceCashOverviewSchema.parse({
+      organizationId: scope.organizationId, teamId: scope.teamId, through, balances,
+    })
   }, { isolationLevel: 'RepeatableRead' })
 }
 
@@ -124,7 +132,9 @@ export async function freezeCashReport(db: PrismaClient, actor: AuthorizedAction
         for (const access of receivableAccess) await access.consume(tx)
         usedReceivableAuthority = true
         if (!await nativeLedgerFor(tx, scope)) throw new FinanceCashError('not_found')
-        book = await tx.financeCashBook.create({ data: scope, select: { id: true, reportingTimezone: true } })
+        book = await tx.financeCashBook.create({
+          data: { ...scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY }, select: { id: true, reportingTimezone: true },
+        })
       }
       const existing = await tx.financeCashReportExport.findUnique({
         where: { bookId_actorId_commandKey: { bookId: book.id, actorId, commandKey: key } },

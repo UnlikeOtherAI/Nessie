@@ -10,6 +10,7 @@ type MutationLike<TVariables> = {
     variables: TVariables,
     options?: { onSuccess?: () => void },
   ) => void
+  mutateAsync?: (variables: TVariables) => Promise<unknown>
   reset: () => void
 }
 
@@ -80,13 +81,18 @@ export const ConfirmMutationDialog = <TVariables,>({
       onCancel={handleClose}
       onConfirm={() => {
         if (variables === null) return
-        mutation.mutate(variables, {
-          onSuccess: () => {
-            mutation.reset()
-            onClose()
-            onSuccess?.()
-          },
-        })
+        const finish = () => {
+          mutation.reset()
+          onClose()
+          onSuccess?.()
+        }
+        // Prefer `mutateAsync`: TanStack Query drops per-call `mutate` callbacks if the
+        // component holding the mutation unmounts while query invalidation is awaited.
+        if (mutation.mutateAsync) {
+          void mutation.mutateAsync(variables).then(finish, () => undefined)
+          return
+        }
+        mutation.mutate(variables, { onSuccess: finish })
       }}
       open={open}
       pending={mutation.isPending}

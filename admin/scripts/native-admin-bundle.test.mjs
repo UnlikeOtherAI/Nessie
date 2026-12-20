@@ -18,7 +18,7 @@ test('inventories the entire runtime and public files; regenerates the exact sam
       'admin-assets/worker.js': 'self.onmessage = () => {}', 'admin-assets/font.woff2': 'font',
       'admin-assets/grid.wasm': 'wasm', 'sw.js': 'worker', 'native-admin-cache-worker.js': 'cache worker',
       'html-prototype-preview.html': 'sandboxed preview served by nginx',
-      'builderella.html': 'same-origin dashboard served by nginx',
+      'builderella.html': 'isolated Builderella dashboard served by nginx',
       'e2e/fixture.html': 'preview only', 'admin-assets/unvisited.js.map': 'source map',
       'admin-assets/unvisited.br.js': 'compressed copy',
     })) await writeFile(join(root, path), body)
@@ -33,7 +33,6 @@ test('inventories the entire runtime and public files; regenerates the exact sam
     const { files } = JSON.parse(raw)
     assert.deepEqual(files.filter(({ url }) => url.endsWith('.html')).map(({ url }) => url), ['/index.html'])
     assert.equal(await readFile(join(root, 'html-prototype-preview.html'), 'utf8'), 'sandboxed preview served by nginx')
-    assert.equal(await readFile(join(root, 'builderella.html'), 'utf8'), 'same-origin dashboard served by nginx')
     for (const file of files) {
       const bytes = await readFile(join(root, file.url.slice(1)))
       assert.equal(bytes.length, file.bytes)

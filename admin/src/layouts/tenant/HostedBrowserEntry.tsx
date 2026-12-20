@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 import { fetchTeamHostUrl, useTenantHost } from '../../facades/team/tenant-host'
-import { createApiClient } from '../../lib/api-client'
+import { createSessionAuthClient } from '../../lib/api-client'
 import { isNativeShell } from '../../lib/tenant-navigation'
 import { readTenantReturn } from '../../lib/tenant-return'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
@@ -27,7 +27,10 @@ import { EntryHold, useEntryDeparture } from '../../providers/EntryStageProvider
  */
 export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
   const { data: host } = useTenantHost()
-  const { me, token, readCurrentUserId, readCurrentAccountSlot } = useAuthSession()
+  const {
+    admission, me, token, readCurrentToken, readCurrentUserId, readCurrentAccountSlot,
+    refreshAccessToken, sessionMode,
+  } = useAuthSession()
   const location = useLocation()
   const navigate = useOpenRoute()
   const { t } = useTranslation('shell')
@@ -54,12 +57,17 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
     // location object without changing the route. Keep one attempt for this
     // exact session/team/route until the person asks to retry.
     const key = JSON.stringify([token, teamId, route, retry])
+    const sessionAuth = { admission, refreshAccessToken, sessionMode }
     if (attempt.current?.key !== key) attempt.current = { key, result: (async () => {
-        const address = await fetchTeamHostUrl(createApiClient(token), teamId, { throwOnError: true })
+        const address = await fetchTeamHostUrl(
+          createSessionAuthClient(token, sessionAuth), teamId, { throwOnError: true },
+        )
         if (!address) throw new Error('Team address unavailable')
         const target = new URL(address)
         return prepareTenantDocumentNavigation(
-          new URL(teamAddressPath(target, route), target.origin).href, token,
+          new URL(teamAddressPath(target, route), target.origin).href,
+          readCurrentToken() ?? token,
+          sessionAuth,
         )
       })() }
     void attempt.current.result
@@ -67,7 +75,8 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
       .then((href) => { if (!abandoned) depart(href, { replace: true }) })
       .catch(() => { if (!abandoned) setFailed(true) })
     return () => { abandoned = true }
-  }, [depart, shared, chooseTeam, teamId, token, returnPending, route, retry])
+  }, [admission, depart, shared, chooseTeam, teamId, token, readCurrentToken, refreshAccessToken,
+    returnPending, route, retry, sessionMode])
   if (!shared) return <>{children}</>
   if (chooseTeam && request) {
     const choose = async (team: Team) => {
@@ -75,7 +84,11 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
       setChoosing(team)
       setFailed(false)
       try {
-        const address = await fetchTeamHostUrl(createApiClient(token), team.teamId, { throwOnError: true })
+        const address = await fetchTeamHostUrl(
+          createSessionAuthClient(readCurrentToken() ?? token, { admission, refreshAccessToken, sessionMode }),
+          team.teamId,
+          { throwOnError: true },
+        )
         if (slot !== readCurrentAccountSlot() || me?.user.id !== readCurrentUserId()) {
           setChoosing(null)
           return

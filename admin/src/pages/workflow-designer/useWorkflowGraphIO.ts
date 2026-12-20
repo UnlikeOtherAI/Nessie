@@ -65,7 +65,15 @@ export const useWorkflowGraphIo = ({
   const navigation = usePhoneNavigation()
   const queryClient = useQueryClient()
   const location = useLocation()
-  const { workflowTemplateId } = useParams<{ workflowTemplateId?: string }>()
+  const { workflowTemplateId: routeWorkflowTemplateId } = useParams<{ workflowTemplateId?: string }>()
+  const [createdWorkflowId, setCreatedWorkflowId] = useState<string | undefined>(undefined)
+  const workflowTemplateId = routeWorkflowTemplateId ?? createdWorkflowId
+
+  useEffect(() => {
+    if (routeWorkflowTemplateId && createdWorkflowId) {
+      setCreatedWorkflowId(undefined)
+    }
+  }, [createdWorkflowId, routeWorkflowTemplateId])
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const {
     data: workflowTemplate,
@@ -249,6 +257,8 @@ export const useWorkflowGraphIo = ({
         return null
       }
 
+      setSaveError(null)
+
       // W11: refuse to save a canvas the runner cannot execute (forks,
       // merges, cycles, disconnected nodes) — locally, before any request.
       let payload
@@ -297,9 +307,14 @@ export const useWorkflowGraphIo = ({
           throw error
         }
         // Surface server-side validation (400 WORKFLOW_TEMPLATE_INVALID etc.)
-        // in the header instead of dying as an unhandled rejection.
+        // in the designer's alert banner instead of dying as an unhandled rejection.
         lastFailedSignatureRef.current = workflowSignature
-        setSaveError(formErrorMessage(error, i18n.t('saveError', { ns: 'workflows' })))
+        const validationDetail = code === 'WORKFLOW_TEMPLATE_INVALID'
+          && error instanceof Error
+          && error.message.trim().length > 0
+          ? error.message.trim()
+          : null
+        setSaveError(validationDetail ?? formErrorMessage(error, i18n.t('saveError', { ns: 'workflows' })))
         throw error
       }
 
@@ -317,6 +332,9 @@ export const useWorkflowGraphIo = ({
       setSaveMessage(mode === 'auto' ? i18n.t('draftSaved', { ns: 'workflows' }) : i18n.t('workflowSaved', { ns: 'workflows' }))
 
       if (!workflowTemplateId) {
+        hydratedWorkflowIdRef.current = savedWorkflow.id
+        setCreatedWorkflowId(savedWorkflow.id)
+        queryClient.setQueryData(workflowKeys.template(savedWorkflow.id), savedWorkflow)
         void navigate(`/admin/automations/workflows/designer/${savedWorkflow.id}`, {
           replace: true,
           state: location.state ?? undefined,
@@ -333,6 +351,7 @@ export const useWorkflowGraphIo = ({
       isSavingWorkflow,
       navigate,
       nodes,
+      queryClient,
       updateWorkflowTemplate,
       workflowName,
       workflowSignature,
@@ -340,6 +359,16 @@ export const useWorkflowGraphIo = ({
       location.state,
     ],
   )
+
+  useEffect(() => {
+    if (
+      saveError
+      && lastFailedSignatureRef.current
+      && workflowSignature !== lastFailedSignatureRef.current
+    ) {
+      setSaveError(null)
+    }
+  }, [saveError, workflowSignature])
 
   useEffect(() => {
     if (!saveMessage) {

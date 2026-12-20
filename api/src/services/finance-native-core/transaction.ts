@@ -12,6 +12,7 @@ import { financeNativeInputCommitment, freezeFinanceNativeIntent } from './commi
 import { FinanceNativeCoreError, refuseFinanceNativeCore as refuse } from './errors.js'
 import { FinanceCashError } from '../finance-cash/values.js'
 import type { FinanceProposalCommit } from '../finance-proposals.js'
+import { resolveFinanceEntityKey, type FinanceEntityRef } from '../finance-entities/scope.js'
 
 type Command = { contractVersion: 1; ledgerId: string; key: string }
 export type FinanceNativeTransaction = {
@@ -64,7 +65,8 @@ export const financeNativeReceipt = (row: Prisma.FinanceNativeOperationGetPayloa
 export const executeFinanceNativeMutation = async <C extends Command>(db: PrismaClient,
   source: AuthorizedActionContext, input: unknown, writer: FinanceNativeWriter<C>,
   runtime?: FinanceNativeRuntime,
-  approval?: FinanceProposalCommit<FinanceNativeReceipt>): Promise<FinanceNativeMutationResult> => {
+  approval?: FinanceProposalCommit<FinanceNativeReceipt>,
+  entityRef?: FinanceEntityRef): Promise<FinanceNativeMutationResult> => {
   const action = writer.action
   const command = writer.schema.parse(input)
   // Validate the action's full strict payload without replacing the writer's already parsed intent.
@@ -87,15 +89,42 @@ export const executeFinanceNativeMutation = async <C extends Command>(db: Prisma
       await lockFinanceNativeLedger(tx, command.ledgerId)
       await access.lockForCommit(tx)
       const actor = await access.consume(tx)
+      const resolvedEntity = await resolveFinanceEntityKey(
+        tx,
+        { organizationId: access.organizationId, teamId: access.teamId },
+        entityRef?.entityId ?? entityRef?.entityKey,
+      )
       const scope = { id: command.ledgerId, organizationId: access.organizationId, teamId: access.teamId }
-      let ledger = await tx.financeNativeLedger.findFirst({ where: scope, select: { id: true } })
+      let ledger = await tx.financeNativeLedger.findFirst({
+        where: scope,
+        select: { id: true, entityKey: true },
+      })
+      if (ledger && (entityRef?.entityId || entityRef?.entityKey) && ledger.entityKey !== resolvedEntity.entityKey) {
+        return refuse('scope_not_found')
+      }
       if (!ledger && action === 'issuer.configure') {
-        const existing = await tx.financeNativeLedger.findFirst({ where: { organizationId: access.organizationId,
-          teamId: access.teamId }, select: { id: true } })
+        const existing = await tx.financeNativeLedger.findFirst({
+          where: {
+            organizationId: access.organizationId,
+            teamId: access.teamId,
+            entityKey: resolvedEntity.entityKey,
+          },
+          select: { id: true },
+        })
         if (existing) return refuse('setup_namespace_conflict')
         await access.consume(tx)
-        await tx.financeNativeLedger.createMany({ data: scope, skipDuplicates: true })
-        ledger = await tx.financeNativeLedger.findFirst({ where: scope, select: { id: true } })
+        await tx.financeNativeLedger.createMany({
+          data: {
+            ...scope,
+            entityKey: resolvedEntity.entityKey,
+            entityId: resolvedEntity.entityId,
+          },
+          skipDuplicates: true,
+        })
+        ledger = await tx.financeNativeLedger.findFirst({
+          where: scope,
+          select: { id: true, entityKey: true },
+        })
       }
       if (!ledger) return refuse('scope_not_found')
       const original = await tx.financeNativeOperation.findFirst({

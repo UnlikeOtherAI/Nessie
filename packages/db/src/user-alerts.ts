@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import {
   alertReaderWhere,
   alertAdministratorWhere,
@@ -22,6 +22,36 @@ import {
 
 const TERMINAL_TASK_STATUSES = ['done', 'cancelled'] as const
 
+export const resolveFinanceComplianceAlertRoute = (metadata: unknown): string | null => {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return null
+  const record = metadata as Record<string, unknown>
+  if (record.source !== 'finance_compliance') return null
+  const entityId = typeof record.entityId === 'string' && record.entityId.trim() ? record.entityId.trim() : null
+  return entityId ? `/finance/live/compliance?entityId=${encodeURIComponent(entityId)}` : '/finance/live/compliance'
+}
+
+const financeComplianceAlertWhere = (input: UserAlertVisibilityInput): Prisma.UserAlertWhereInput => ({
+  taskId: null,
+  AND: [
+    { metadata: { path: ['source'], equals: 'finance_compliance' } },
+    ...(input.teamId
+      ? [
+          { metadata: { path: ['teamId'], equals: input.teamId } },
+          ...(input.currentAuthority
+            ? []
+            : [{ user: { id: input.userId, teamMembers: { some: { teamId: input.teamId } } } }]),
+        ]
+      : [
+          { metadata: { path: ['teamId'], not: Prisma.AnyNull } },
+          ...(input.currentAuthority
+            ? []
+            : [{ user: { id: input.userId, teamMembers: {
+                some: { team: { project: { organizationId: input.organizationId } } },
+              } } }]),
+        ]),
+  ],
+})
+
 /**
  * A durable alert row is not proof that its recipient can still see its
  * source. Every list, count, read, and delivery caller uses this predicate so
@@ -41,33 +71,27 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       } },
     },
     {
-      // A mention surfaces while its recipient can read the room: as a member,
-      // or — for an open channel (public, not a DM, not a system conversation)
-      // — as any active member of the organisation, which the outer clause
-      // already requires. A private channel's alert to a non-member never
-      // surfaces, even if one were written.
+      // A mention surfaces while its recipient can read the room (member, or open public non-DM channel).
       kind: 'mention',
-      channel: {
-        is: {
-          organizationId: input.organizationId,
-          ...(input.teamId ? channelInTeamWhere(input.teamId, input.userId) : {}),
-          OR: [
-            { members: { some: { userId: input.userId } } },
-            {
-              deletedAt: null,
-              systemChannelType: null,
-              type: { not: 'dm' },
-              visibility: 'public',
-            },
-          ],
-        },
-      },
+      channel: { is: {
+        organizationId: input.organizationId,
+        ...(input.teamId ? channelInTeamWhere(input.teamId, input.userId) : {}),
+        OR: [
+          { members: { some: { userId: input.userId } } },
+          { deletedAt: null, systemChannelType: null, type: { not: 'dm' }, visibility: 'public' },
+        ],
+      } },
     },
     {
       kind: 'task_due',
-      task: { is: { ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId, input.userId)] } : {}),
-        archivedAt: null, assigneeUserId: input.userId, organizationId: input.organizationId,
-        status: { notIn: [...TERMINAL_TASK_STATUSES, 'failed'] }, remindAt: { lte: new Date() } } },
+      OR: [
+        {
+          task: { is: { ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId, input.userId)] } : {}),
+            archivedAt: null, assigneeUserId: input.userId, organizationId: input.organizationId,
+            status: { notIn: [...TERMINAL_TASK_STATUSES, 'failed'] }, remindAt: { lte: new Date() } } },
+        },
+        financeComplianceAlertWhere(input),
+      ],
     },
     {
       kind: 'task_assigned',
@@ -107,46 +131,26 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       ],
     },
     {
-      // A schedule that stopped. Revalidated against the trigger's live health
-      // exactly as the other kinds revalidate their resource: once somebody
-      // repairs it the alert stops surfacing, the same way a completed task's
-      // does. Deletion is handled by the FK cascade, and the outer clause
-      // already scopes the recipient to an active membership of the alert's
-      // organisation.
+      // A schedule that stopped; revalidated against live trigger health.
       kind: 'trigger_health',
-      trigger: {
-        is: {
-          status: { in: ['error', 'needs_reauthorization'] },
-          healthAlerts: readerAlertsWhere(input),
-          AND: [visibleTriggerWhere(input.userId), { OR: [
-            { agent: null },
-            { agent: { visibility: 'team' } },
-            { agent: { ownerUserId: input.userId } },
-          ] }],
-        },
-      },
+      trigger: { is: {
+        status: { in: ['error', 'needs_reauthorization'] },
+        healthAlerts: readerAlertsWhere(input),
+        AND: [visibleTriggerWhere(input.userId), { OR: [
+          { agent: null }, { agent: { visibility: 'team' } }, { agent: { ownerUserId: input.userId } },
+        ] }],
+      } },
     },
     {
-      // A ticket trigger an agent set up for this person, whose machine access
-      // is still to be set up by the machines' owner. It surfaces while the
-      // trigger's agent is live, no standing policy for it is being prepared or
-      // live yet — once the owner sets machine access up the item stops
-      // surfacing, as trigger_health does once its trigger is repaired — and
-      // the person can still open the trigger: the Triggers routes are an
-      // organisation owner's, so a demoted owner keeps no doorway into it.
-      // Deletion cascades the row away.
+      // A ticket trigger waiting on machine access; org admin only, stops surfacing once standing policy exists.
       kind: 'trigger_machine_access',
       AND: [
-        {
-          trigger: {
-            is: {
-              agent: { is: { deletedAt: null } },
-              standingPolicies: { none: { status: { in: ['preparing', 'live'] } } },
-              type: 'ticket_changed',
-              healthAlerts: readerAlertsWhere(input),
-            },
-          },
-        },
+        { trigger: { is: {
+          agent: { is: { deletedAt: null } },
+          standingPolicies: { none: { status: { in: ['preparing', 'live'] } } },
+          type: 'ticket_changed',
+          healthAlerts: readerAlertsWhere(input),
+        } } },
         alertAdministratorWhere(input),
       ],
     },
@@ -251,46 +255,22 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       },
     },
     {
-      // Workflow failures only remain visible while the run is still failed
-      // and the recipient can still read its installation. This mirrors the
-      // run route's channel entitlement without trusting the alert row's
-      // original audience after membership changes.
+      // Workflow failures remain visible while the run is failed and the recipient can still read its installation.
       kind: 'workflow_run_failed',
       AND: [
         { workflowRun: { is: { organizationId: input.organizationId, status: 'failed' } } },
-        {
-          OR: [
-            alertAdministratorWhere(input),
-            {
-              // An installation with no channel, or one whose channel the
-              // recipient can read.
-              workflowRun: {
-                is: {
-                  organizationId: input.organizationId,
-                  installation: {
-                    is: {
-                      organizationId: input.organizationId,
-                      OR: [
-                        { channelId: null },
-                        {
-                          channel: {
-                            is: {
-                              organizationId: input.organizationId,
-                              OR: [
-                                { visibility: 'public' },
-                                { members: { some: { userId: input.userId } } },
-                              ],
-                            },
-                          },
-                        },
-                      ],
-                    },
-                  },
-                },
-              },
-            },
-          ],
-        },
+        { OR: [
+          alertAdministratorWhere(input),
+          { workflowRun: { is: { organizationId: input.organizationId, installation: { is: {
+            organizationId: input.organizationId,
+            OR: [
+              { channelId: null },
+              { channel: { is: { organizationId: input.organizationId, OR: [
+                { visibility: 'public' }, { members: { some: { userId: input.userId } } },
+              ] } } },
+            ],
+          } } } } },
+        ] },
       ],
     },
     {
@@ -487,11 +467,17 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
     ...connectionHealthAlertVisibility(input),
     ...billingAlertVisibility(input),
   ], input.onlyKinds)
+  const includeFinanceCompliance = input.onlyKinds === undefined || input.onlyKinds.includes('task_due')
   return {
     organizationId: input.organizationId,
     userId: input.userId,
     ...alertReaderWhere(input),
-    ...(input.teamId ? { AND: [userAlertTeamWhere(input.teamId, input)] } : {}),
+    ...(input.teamId
+      ? { AND: [{ OR: [
+          userAlertTeamWhere(input.teamId, input),
+          ...(includeFinanceCompliance ? [{ kind: 'task_due' as const, ...financeComplianceAlertWhere(input) }] : []),
+        ] }] }
+      : {}),
     ...kindArms,
   }
 }

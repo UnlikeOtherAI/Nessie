@@ -145,7 +145,7 @@
       "O T3 Code abre uma página de início de sessão que indica o Nessie. Aprove-a com um código de emparelhamento de <strong>Settings → Sharing & access</strong>, ou a partir de um navegador já com sessão no T3 Code. Escolha <strong>Supervised</strong> ou um modo com mais acesso: <strong>Read only</strong> não permite que o Nessie inicie threads.",
       "De volta a <strong>Dev → Machines</strong>, a secção T3 Code diz que o seu T3 Code está ligado, mas o Dev ainda não o usa. Carregue em <strong>Use for Dev</strong> (Usar no Dev).",
       "Em <strong>Runs on</strong>, escolha o computador onde o T3 Code corre. O horário, o limite de sessões e a pausa desse computador passam a aplicar-se às threads que os agentes iniciam lá.",
-      "Escolha que agentes o podem usar: em <strong>Admin › Apps and connections</strong>, abra o seu T3 Code e ative os agentes em <strong>Agents with access</strong> (Agentes com acesso). A secção T3 Code em Machines passa a listá-los."
+      "Os coordenadores de equipa pré-aprovados (como o seu CTO com acesso de operador de projeto) recebem acesso automaticamente assim que prime <strong>Use for Dev</strong>. Para permitir ou remover qualquer agente, abra o seu T3 Code em <strong>Admin › Apps and connections</strong> em <strong>Agents with access</strong>. A secção T3 Code em Machines lista todos os permitidos."
     ],
     "states": "A coluna <strong>Connection</strong> (Ligação) diz <strong>Connected</strong>, <strong>Not answering</strong> (Sem resposta; verifique se o T3 Code está a correr nessa máquina) ou <strong>Signed out</strong> (Sessão terminada; ligue-o de novo). O início de sessão do Nessie no T3 Code dura 30 dias; depois, ligue-o de novo. Pode revogar o acesso do Nessie no T3 Code em <strong>Settings → Sharing & access</strong>.",
     "who": "Só você vê os projetos do seu T3 Code e pode mudar onde ele corre. As outras pessoas da equipa veem se está ligado e que agentes o podem usar.",
@@ -273,5 +273,10 @@
     "title": "Organizar sessões do T3 Code",
     "text": "Em Dev → Work → Todas as sessões de programação, abra ⋯ para fixar, adiar, concluir ou arquivar uma sessão. Os grupos podem reunir sessões de vários computadores. Restaure uma sessão a partir do arquivo. O menu também está na sessão, no pedido e no registo. A sessão principal permanece aberta enquanto o pedido estiver em curso ou em revisão.",
     "availability": "No menu do pedido e do registo, pode concluir, reabrir, agrupar, arquivar ou restaurar a sessão. Ative os grupos de tópicos no T3 Code em Definições → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Abra <strong>Dev → DeepTest</strong> para ler um relatório de exemplo e experimentar a verificação de identidade e o acordo com dados de exemplo.",
+    "access": "Em seguida, abra <strong>Acesso</strong> para ver o acordo de exemplo e o estado simulado da verificação de identidade. A lista de pessoas aparece quando existe um projeto de segurança neste separador."
   }
 }

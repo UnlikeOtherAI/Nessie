@@ -109,7 +109,7 @@ export const OutboxQueue = ({
           <EmptyState className="m-3">{t('tracking.noMatches')}</EmptyState>
         ) : criteria.mine && rows.length === 0 ? (
           <EmptyState className="m-3">{t('empty.mine')}</EmptyState>
-        ) : firstTime && rows.length === 0 ? (
+        ) : firstTime && criteria.view === 'to_review' && rows.length === 0 ? (
           <EmptyState className="m-3" title={t('empty.firstTitle')}>{t('empty.firstBody')}</EmptyState>
         ) : rows.length === 0 ? (
           <EmptyState className="m-3">{criteria.lifecycle ? <>

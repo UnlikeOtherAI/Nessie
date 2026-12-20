@@ -6,6 +6,7 @@ import { prepareFinanceNativeAccess, type PreparedFinanceNativeAccess } from '..
 import { canUseFinanceCashAction } from '../finance-cash/service.js'
 import { FinanceCashError } from '../finance-cash/values.js'
 import { lockFinanceCashBook } from '../finance-cash/command-book.js'
+import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere } from '../finance-entities/scope.js'
 import { readBankCredential, sealBankCredential } from './custody.js'
 import { BankProviderError, type FinanceBankProvider } from './provider.js'
 
@@ -85,8 +86,8 @@ export async function startBankConnection(deps: BankServices, grants: Access[], 
   // Only the recorded link is returned. A simultaneous first request may create another
   // unissued, short-lived link upstream, but cannot expose it or associate it with a bank.
   return commit(deps.prisma, grants, async tx => {
-    const book = await tx.financeCashBook.upsert({ where: { organizationId_teamId: bookWhere(scope) },
-      create: bookWhere(scope), update: {}, select: { id: true } })
+    const book = await tx.financeCashBook.upsert({ where: financeBookKeyWhere(scope),
+      create: { ...bookWhere(scope), entityKey: DEFAULT_FINANCE_ENTITY_KEY }, update: {}, select: { id: true } })
     const existing = await tx.financeBankConnection.findFirst({ where: { id, bookId: book.id } })
     if (existing) return resume(existing)
     const owner = { id, bookId: book.id, provider: provider.id, environment: provider.environment }

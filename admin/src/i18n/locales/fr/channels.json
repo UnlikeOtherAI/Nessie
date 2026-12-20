@@ -64,6 +64,7 @@
   },
   "createChannel": {
     "error": "Impossible de créer le canal.",
+    "alreadyExists": "Un canal portant ce nom existe déjà.",
     "title": "Créer un canal",
     "name": "Nom",
     "placeholder": "ex. revues-design",
@@ -185,6 +186,7 @@
     "startingCall": "Démarrage de l’appel…",
     "startCall": "Démarrer un appel",
     "humanCallsOnly": "Pour le moment, vous pouvez uniquement appeler des personnes",
+    "callNeedsMembers": "Ajoutez une autre personne pour lancer un appel",
     "removeFavorite": "Retirer des favoris",
     "addFavorite": "Ajouter aux favoris",
     "conversationInfo": "Infos sur la conversation",

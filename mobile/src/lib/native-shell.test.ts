@@ -9,6 +9,7 @@ import {
   nativePushPathScript,
   nativeShellInfoScript,
   readNativeClientsSections,
+  resolveChatPreviewEnabled,
   type NativeShellInfo,
 } from './native-shell'
 import { TABS } from './tabs'
@@ -341,4 +342,23 @@ test('only well-formed Clients section names leave the module', () => {
   assert.deepEqual(readNativeClientsSections(['outbox', 'outbox', 'crmSettings', '../x', 7, '']), ['outbox', 'crmSettings'])
   assert.deepEqual(readNativeClientsSections('outbox'), [])
   assert.deepEqual(readNativeClientsSections(undefined), [])
+})
+
+test('iOS enables native Channels and the unified stack by default across dev, direct and store builds', () => {
+  for (const input of [
+    { installed: true, platform: 'ios', dev: true },
+    { installed: true, platform: 'ios', dev: false, releaseChannel: 'direct' },
+    { installed: true, platform: 'ios', dev: false, releaseChannel: 'store' },
+    { installed: true, platform: 'ios', dev: false, releaseChannel: 'store', envValue: '1' },
+  ]) {
+    assert.equal(resolveChatPreviewEnabled(input), true, JSON.stringify(input))
+  }
+  assert.equal(resolveChatPreviewEnabled({ installed: true, platform: 'ios', dev: true, envValue: '0' }), false)
+  assert.equal(resolveChatPreviewEnabled({ installed: false, platform: 'ios', dev: true }), false)
+  assert.equal(resolveChatPreviewEnabled({ installed: true, platform: 'android', dev: true }), false)
+  assert.equal(resolveChatPreviewEnabled({ installed: true, platform: 'android', dev: true, envValue: '1' }), true)
+  assert.equal(
+    resolveChatPreviewEnabled({ installed: true, platform: 'android', dev: false, releaseChannel: 'store', envValue: '1' }),
+    false,
+  )
 })

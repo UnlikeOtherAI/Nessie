@@ -51,7 +51,9 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     19_500,
   )
   const launchMessage = preparedLaunch.message
-  const lineage = outgoingTicketLineage(projectId, ctx.consumedSources, sourceIds)
+  const lineage = await outgoingTicketLineage(
+    { prisma, organizationId, teamId, projectId, selfAgentId: ctx.agentId }, ctx.consumedSources, sourceIds,
+  )
   const fence = await ticketWriterFence(prisma, workId)
   if (!fence || fence.agentId !== ctx.agentId || fence.teamId !== teamId || fence.projectId !== projectId
     || fence.taskId !== taskId || fence.organizationId !== organizationId) throw new Error('Ticket authority changed.')

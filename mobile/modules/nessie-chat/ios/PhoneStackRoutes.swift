@@ -10,8 +10,11 @@ extension PhoneStackHost {
     if message.clientsSplit == true, let previous = route, previous.generation != generation { idle() }
     if route?.key != key {
       phoneClientsMenu?.menuOwner = nil
+      for waiter in barWaiters.values { waiter.cancel() }
+      barWaiters = [:]
       // Which of its layers the page stands on follows in its own message.
       if kind != "chat" { layer = nil }
+      if kind != "web" { poppedToWeb = nil }
       if pendingBackKey != key { pendingBackKey = nil }
     }
     route = Route(
@@ -227,8 +230,9 @@ extension PhoneStackHost {
     ) { [weak self] screen, id, value in self?.conversation(screen, id, value) }
     if takeTabSwitch() || screens.isEmpty || navigation.isNavigationBarHidden {
       show(rootBeneath(route) + [chat], animated: false, fade: true)
-    } else if let top = screens.last as? WebScreenController, top.ledgerKey == route.key,
-        samePage(top.address, route.address) {
+    } else if let top = screens.last as? WebScreenController,
+      samePage(top.address, route.address),
+      top.ledgerKey == route.key || (route.parent.map { !samePage(top.address, $0) } ?? true) {
       // The same conversation, handed from the page to the app: it changes in place.
       show(Array(screens.dropLast()) + [chat], animated: false, fade: true)
     } else if screens.count == 1, let idle = screens.first as? WebScreenController, idle.ledgerKey == nil,
@@ -267,8 +271,10 @@ extension PhoneStackHost {
       // Which screen this route belongs to is known once the page says where it stands.
       return
     }
-    if let chat = screens.last as? ChatScreenController, chat.ledgerKey == route.key,
-      samePage(chat.path, route.address) {
+    if let chat = screens.last as? ChatScreenController,
+      samePage(chat.path, route.address),
+      chat.ledgerKey == route.key
+        || (!chat.homeOwned && (route.parent.map { !samePage(chat.path, $0) } ?? true)) {
       // The same conversation, handed from the app to the page: it changes in place.
       let web = webScreen(layer: layer, title: chat.navigationItem.title)
       web.hold(until: .route(route.key))

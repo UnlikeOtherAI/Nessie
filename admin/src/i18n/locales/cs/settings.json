@@ -1345,6 +1345,7 @@
     "teamSection": {
       "invitedBy": "pozval {{name}}",
       "expires": "platnost do {{date}}",
+      "expired": "platnost vypršela {{date}}",
       "needsApproval": "Vyžaduje schválení",
       "approveFailed": "Pozvání se nepodařilo schválit. Zkuste to znovu.",
       "approve": "Schválit",
@@ -1781,6 +1782,7 @@
     "original": "Přihlášení a tým se otevřou na {{url}}. Tuto adresu můžete vždy použít přímo.",
     "invalid": "Zadejte veřejný název domény bez protokolu, portu nebo cesty.",
     "inUse": "Tato doména už je připojená k týmu.",
+    "unavailable": "Vlastní domény nejsou pro toto nasazení nakonfigurovány.",
     "retry": "Požadavek se nezdařil. Zkuste to prosím znovu."
   }
 }

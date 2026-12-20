@@ -64,6 +64,7 @@
   },
   "createChannel": {
     "error": "Kanal konnte nicht erstellt werden.",
+    "alreadyExists": "Ein Kanal mit diesem Namen existiert bereits.",
     "title": "Kanal erstellen",
     "name": "Name",
     "placeholder": "z. B. design-reviews",
@@ -185,6 +186,7 @@
     "startingCall": "Anruf wird gestartet…",
     "startCall": "Anruf starten",
     "humanCallsOnly": "Derzeit kannst du nur Menschen anrufen",
+    "callNeedsMembers": "Füge eine weitere Person hinzu, um einen Anruf zu starten",
     "removeFavorite": "Aus Favoriten entfernen",
     "addFavorite": "Zu Favoriten hinzufügen",
     "conversationInfo": "Konversationsinfo",

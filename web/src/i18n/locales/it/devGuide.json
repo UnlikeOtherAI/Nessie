@@ -145,7 +145,7 @@
       "T3 Code apre una pagina di accesso che nomina Nessie. Approvala con un codice di abbinamento preso da <strong>Settings → Sharing & access</strong>, o da un browser già connesso a T3 Code. Scegli <strong>Supervised</strong> o una modalità con più accesso: <strong>Read only</strong> non consente a Nessie di avviare thread.",
       "Tornato in <strong>Dev → Macchine</strong>, la sezione T3 Code dice che il tuo T3 Code è collegato ma Dev non lo usa ancora. Premi <strong>Usa per Dev</strong>.",
       "In <strong>In esecuzione su</strong>, scegli il computer su cui gira T3 Code. Orari, limite di sessioni e pausa di quel computer si applicano allora ai thread che gli agenti avviano lì.",
-      "Scegli quali agenti possono usarlo: in <strong>Amministrazione › App e connessioni</strong>, apri il tuo T3 Code e attiva gli agenti in <strong>Agenti con accesso</strong>. La sezione T3 Code in Macchine li elenca."
+      "I coordinatori di team preapprovati (come il tuo CTO con accesso da operatore di progetto) ricevono l’accesso automaticamente non appena premi <strong>Usa per Dev</strong>. Per consentire o rimuovere qualsiasi agente, apri il tuo T3 Code in <strong>Amministrazione › App e connessioni</strong> sotto <strong>Agenti con accesso</strong>. La sezione T3 Code su Machines elenca tutti gli utenti autorizzati."
     ],
     "states": "La colonna <strong>Connessione</strong> dice <strong>Collegato</strong>, <strong>Non risponde</strong> (controlla che T3 Code sia in esecuzione su quella macchina) o <strong>Disconnesso</strong> (collegalo di nuovo). L’accesso di Nessie a T3 Code dura 30 giorni; dopo, collegalo di nuovo. Puoi revocare l’accesso di Nessie in T3 Code in <strong>Settings → Sharing & access</strong>.",
     "who": "Solo tu vedi i progetti del tuo T3 Code e puoi cambiare dove gira. Gli altri del team vedono se è collegato e quali agenti possono usarlo.",
@@ -273,5 +273,10 @@
     "title": "Organizzare le sessioni di T3 Code",
     "text": "In Dev → Lavoro → Tutte le sessioni di programmazione, apri ⋯ per fissare, rimandare, concludere o archiviare una sessione. I gruppi possono riunire sessioni di più computer. Ripristina una sessione dall’archivio. Il menu è disponibile anche nella sessione, nel ticket e nel registro. La sessione principale resta aperta finché il ticket è in corso o in revisione.",
     "availability": "Nei menu del ticket e del registro puoi concludere, riaprire, raggruppare, archiviare o ripristinare la sessione. Attiva i gruppi di thread in T3 Code da Impostazioni → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Apri <strong>Dev → DeepTest</strong> per leggere un rapporto di esempio e provare la verifica dell’identità e l’accordo con dati di esempio.",
+    "access": "Poi apri <strong>Accesso</strong> per vedere l’accordo di esempio e lo stato simulato della verifica. L’elenco delle persone compare quando in questa scheda c’è un progetto di sicurezza."
   }
 }
