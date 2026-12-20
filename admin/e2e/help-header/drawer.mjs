@@ -86,12 +86,11 @@ try {
     await rail.waitFor()
     await shot('blocking-dialog')
     if (!before) {
-      const coversRail = await rail.evaluate((node) => {
-        const box = node.getBoundingClientRect()
-        const dialog = document.querySelector('[role="dialog"]')
-        const scrim = dialog.parentElement
+      const coversRail = await dialog.evaluate((node, railElement) => {
+        const box = railElement.getBoundingClientRect()
+        const scrim = node.parentElement
         return scrim.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
-      })
+      }, await rail.elementHandle())
       assert.ok(coversRail, 'The blocking dialog and its scrim cover the assistant')
       for (let index = 0; index < 6; index += 1) {
         await page.keyboard.press('Tab')
