@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Fix supervised member invitation sign-in, owner role guard, dashboards, search, and wireframe delete URLs",
+  "changes": [
+    "Unwrap UnlikeOtherAI invitation envelopes, read alternative accepted-subject fields, fall back to complete unpaged team invitation history on 404, and fail closed on unparseable or unrecognized invitation responses so supervised member invitations never drop supervision on sign-in.",
+    "Hide the role dropdown, team removal, and deactivation actions when viewing an owner in Admin › People.",
+    "Add inline dashboard title renaming on dashboard headers and show an empty data-sources notice with doorways to Dashboard Designer and Apps & connections in Add widget.",
+    "Return app icon URLs in Global Search only when a built-in or cached icon is ready (eliminating 404 icon probes) and suppress duplicate search snippet lines that repeat the result title.",
+    "Clear stale wfPackage, wfFile, and wfFullscreen query parameters when deleting or closing an open wireframe in Docs."
+  ]
+}

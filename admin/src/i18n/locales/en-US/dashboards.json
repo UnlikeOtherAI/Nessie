@@ -223,5 +223,13 @@
   "other": "Other",
   "stat_trend": "Trend over the period",
   "change_up": "Up {{change}}",
-  "change_down": "Down {{change}}"
+  "change_down": "Down {{change}}",
+  "noSourcesTitle": "No data sources connected yet",
+  "noSourcesBody": "Widgets read from a team data source. Ask Dashboard Designer to create one, or connect an app first.",
+  "openDesigner": "Open Dashboard Designer",
+  "openAppsAndConnections": "Open Apps & connections",
+  "rename": {
+    "label": "Rename dashboard",
+    "failed": "Could not rename the dashboard. Try again."
+  }
 }

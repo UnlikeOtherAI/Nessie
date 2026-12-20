@@ -9,6 +9,7 @@ import {
   declaredAppIconCandidate,
   resolveAppIcon,
 } from '../src/apps/app-icon-resolve.js'
+import { readyAppIconUrl } from '../src/apps/app-presenter.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -43,6 +44,21 @@ test('a row is only worth asking about while an icon is still possible', () => {
   assert.equal(appIconIsResolvable({ ...base, repositoryUrl: 'https://gitlab.com/acme/app' }), false)
   // Nowhere to look.
   assert.equal(appIconIsResolvable(base), false)
+})
+
+test('readyAppIconUrl emits an icon path only for built-in Nessie apps or cached icons', () => {
+  assert.equal(
+    readyAppIconUrl({ id: 'app-1', appSource: 'registry', nessieAppKind: null, iconAttachmentId: null }),
+    null,
+  )
+  assert.equal(
+    readyAppIconUrl({ id: 'app-2', appSource: 'registry', nessieAppKind: null, iconAttachmentId: 'att-1' }),
+    '/api/v1/integrations/apps/app-2/icon',
+  )
+  assert.equal(
+    readyAppIconUrl({ id: 'app-3', appSource: 'nessie', nessieAppKind: 'connector', iconAttachmentId: null }),
+    '/api/v1/integrations/apps/app-3/icon',
+  )
 })
 
 test('lazy resolution reselects from preserved Registry icon metadata', () => {

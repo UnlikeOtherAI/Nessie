@@ -223,5 +223,13 @@
   "other": "Otros",
   "stat_trend": "Tendencia del periodo",
   "change_up": "Sube un {{change}}",
-  "change_down": "Baja un {{change}}"
+  "change_down": "Baja un {{change}}",
+  "noSourcesTitle": "Aún no hay fuentes de datos conectadas",
+  "noSourcesBody": "Los widgets leen de una fuente de datos del equipo. Pide al Diseñador de paneles que cree una o conecta primero una aplicación.",
+  "openDesigner": "Abrir Diseñador de paneles",
+  "openAppsAndConnections": "Abrir Aplicaciones y conexiones",
+  "rename": {
+    "label": "Renombrar panel",
+    "failed": "No se pudo renombrar el panel. Inténtalo de nuevo."
+  }
 }

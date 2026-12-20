@@ -223,5 +223,13 @@
   "other": "Autres",
   "stat_trend": "Tendance sur la période",
   "change_up": "En hausse de {{change}}",
-  "change_down": "En baisse de {{change}}"
+  "change_down": "En baisse de {{change}}",
+  "noSourcesTitle": "Aucune source de données connectée pour le moment",
+  "noSourcesBody": "Les widgets lisent une source de données de l’équipe. Demandez au Concepteur de tableaux de bord d’en créer une, ou connectez d’abord une application.",
+  "openDesigner": "Ouvrir le Concepteur de tableaux de bord",
+  "openAppsAndConnections": "Ouvrir Applications et connexions",
+  "rename": {
+    "label": "Renommer le tableau de bord",
+    "failed": "Impossible de renommer le tableau de bord. Réessayez."
+  }
 }

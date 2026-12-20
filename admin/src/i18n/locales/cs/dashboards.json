@@ -227,5 +227,13 @@
   "other": "Ostatní",
   "stat_trend": "Vývoj za období",
   "change_up": "Nárůst o {{change}}",
-  "change_down": "Pokles o {{change}}"
+  "change_down": "Pokles o {{change}}",
+  "noSourcesTitle": "Zatím nejsou připojené žádné zdroje dat",
+  "noSourcesBody": "Widgety čtou z týmového zdroje dat. Požádejte Návrháře dashboardů o jeho vytvoření, nebo nejdříve připojte aplikaci.",
+  "openDesigner": "Otevřít Návrháře dashboardů",
+  "openAppsAndConnections": "Otevřít Aplikace a připojení",
+  "rename": {
+    "label": "Přejmenovat dashboard",
+    "failed": "Dashboard se nepodařilo přejmenovat. Zkuste to znovu."
+  }
 }
