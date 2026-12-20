@@ -1,7 +1,6 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
-import kotlinx.coroutines.delay
 import org.json.JSONObject
 import works.nessie.ui.*
 import java.util.Date
@@ -52,12 +51,9 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                 catch (_: Exception) { /* The queue remains available from Back. */ }
             }
         }
-        LaunchedEffect(path, read.value?.text("status")) {
-            while (true) {
-                delay(if (read.value?.text("status") == "sending") 4_000 else 30_000)
-                if (actions.busy == null) actions.refresh()
-            }
-        }
+        RefreshVisiblePage(session, read.loading || actions.busy != null,
+            interval = if (read.value?.text("status") == "sending") 4_000 else 30_000,
+            refresh = actions::refresh)
         ClientMarketingScreen(session, label("b.reader.title"), label("b.problem.conflict"), actions, read,
             keepDuringRefreshFailure = true) {
             // An offline poll keeps the editor, selection and idempotency key mounted.

@@ -229,6 +229,8 @@ excerpt should work without confirmation. At 900 dp with the sidebar at 40%, arc
 thread and check that Budget remains visible in the inbox. Reset the fixture to restore the row.
 
 Open Calendar, tap Sofia Rossi and check that her week opens. Return from background and
-check the request log for a fresh calendar read. Start editing an event, open a notification,
+check the request log for a fresh calendar read. Repeat with a draft and an expired token.
+Confirm that the draft survives renewal, then revoke access and check that it disappears.
+Start editing an event, open a notification,
 and check that the event survives until dismissal. Reopen an edited Outbox item in the same
 team, then switch teams and ensure the previous draft is absent.

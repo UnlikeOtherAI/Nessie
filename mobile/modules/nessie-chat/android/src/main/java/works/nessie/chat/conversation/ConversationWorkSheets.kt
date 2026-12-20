@@ -140,8 +140,10 @@ private fun ConversationResearchBrief(session: PageSession, id: String, close: (
                 if (failure.detail?.text("code") != "DEEP_WATER_BRIEF_REVISION_CONFLICT") throw failure
                 problem = t("The brief changed just before you sent that. Check it, then try again.")
                 requests.accepted()
+            } finally {
+                // Reconcile a planner turn even if its submission response was lost.
+                if (session.active()) actions.refresh()
             }
-            actions.refresh()
         }
     }
     NessieSheet(brief?.conversationLabel()?.ifBlank { null } ?: t("Research"), true,

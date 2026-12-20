@@ -42,7 +42,11 @@ internal fun CalendarPage(session: PageSession) {
     val path = clientsQuery("/api/v1/comms/calendar/team-week", mapOf(
         "from" to wireTime(first.time), "to" to wireTime(first.shiftDays(count).time), "people" to query["people"],
     ))
-    val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
+    var draft by remember(session.route.address) { mutableStateOf<AndroidCalendarDraft?>(null) }
+    // A 401 starts same-owner credential renewal. Preserve the open editor while that
+    // happens. Only an authoritative 403/404 or retirement destroys an active draft.
+    val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = draft == null) { session.get(path) }
+    LaunchedEffect(read.accessLost) { if (read.accessLost) draft = null }
     val directory = readPage(CALENDARS, actions.version) { session.get(CALENDARS) }
     val hoursPath = "/api/v1/workflows/settings/scoped?scope=user&keys=person.workingHours"
     val hours = readPage(hoursPath, actions.version) {
@@ -52,7 +56,6 @@ internal fun CalendarPage(session: PageSession) {
     val people = read.value?.rows("people").orEmpty()
     val slots = calendarFreeTime(people, hours.value?.takeUnless { it.length() == 0 },
         CalendarInterval(first.time, first.shiftDays(count).time), minutes)
-    var draft by remember(session.route.address, read.accessLost) { mutableStateOf<AndroidCalendarDraft?>(null) }
     HoldLaunchPush(session, draft != null)
     RefreshVisiblePage(session, read.loading || directory.loading || hours.loading || actions.busy != null) {
         actions.refresh()
@@ -102,10 +105,12 @@ internal fun CalendarPage(session: PageSession) {
                 else -> "nessie.event.new"
             })
             NessieSheet(title, true, ::dismiss, size = NessieSheetSize.Large) {
+                if (read.failed) NessieErrorState(session.copy("Something went wrong"),
+                    layout = NessieStateLayout.Inline, onRetry = actions::refresh)
                 actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
                 CalendarEditor(
                     session, edit, query["guest"].orEmpty(), read.value?.rows("roster").orEmpty(), minutes, actions,
-                    people, read.loading, read.value?.rows("calendars").orEmpty(),
+                    people, read.loading || read.failed, read.value?.rows("calendars").orEmpty(),
                 ) { count ->
                     draft = null
                     invited = count
@@ -254,7 +259,7 @@ private fun CalendarEditor(
         val loadingGuests = meeting && (loadingPeople || ids.isNotEmpty() && addresses.loading)
         val suggested = ids.mapNotNull { addresses.value?.get(it) } + guest
         val guests = guestText ?: suggested.filter(String::isNotBlank).joinToString(", ")
-        val enabled = actions.busy == null
+        val enabled = actions.busy == null && !loadingPeople
         if (!meeting && event == null) NessiePageMargin {
             val label = session.cal("nessie.event.calendar")
             NessieFormField(label) {
@@ -350,7 +355,7 @@ private fun CalendarEditor(
                 done(null)
             }
         }
-        PageButton(session.cal("nessie.cancel"), enabled) { done(null) }
+        PageButton(session.cal("nessie.cancel"), actions.busy == null) { done(null) }
     }
 }
 

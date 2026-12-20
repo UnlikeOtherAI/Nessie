@@ -2,7 +2,9 @@
 
 Inline Calendar and Mail editors defer direct-launch notifications until dismissal. Calendar
 refreshes on return to the foreground. Contacts refreshes every 15 seconds while visible and
-idle. Outbox retains edits and the pending save identity per item and viewer in the active team
+idle. During credential renewal, keep the Calendar editor mounted and block saves until the
+current account can read the event again. Drop the editor if that read confirms access loss.
+Outbox polls while visible and retains edits and the pending save identity per item and viewer in the active team
 session. Retire those entries on loss of access, a team change or session retirement.
 
 Mail keeps its thread list beside the reader from 540 dp of available content width. Removing
