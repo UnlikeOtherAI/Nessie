@@ -20,7 +20,6 @@ import {
 import { useQueryClient } from '@tanstack/react-query'
 import {
   clearStoredToken,
-  storeAccountSlot,
   storeToken,
   type StoredTokenMode,
 } from '../lib/storage'
@@ -137,8 +136,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     // A payload names the slot its cookie lives in; one that names none (a
     // a session restoration) leaves the slot where it was.
     if (payload.accountSlot !== undefined) accountSlotRef.current = payload.accountSlot
-    storeToken(payload.token, imported ? 'imported' : 'renewable')
-    storeAccountSlot(payload.token, accountSlotRef.current)
+    storeToken(payload.token, imported ? 'imported' : 'renewable', accountSlotRef.current)
     tokenRef.current = payload.token
     importedSessionTokenRef.current = imported ? payload.token : null
     meRef.current = payload.me
@@ -161,14 +159,14 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     setMe(null)
     setBootstrapState(null)
     setSessionState('unauthenticated')
+    // Keep the ended sign-in's slot before removing TOKEN_KEY: a reload or peer
+    // tab retries that sign-in and stops there, instead of reading the original
+    // cookie as whoever that might be.
     try {
-      clearStoredToken()
+      clearStoredToken(accountSlotRef.current)
     } catch {
       // In-memory auth is already gone when browser storage is unavailable.
     }
-    // Keep the ended sign-in's slot: a reload retries it and stops there,
-    // instead of reading the original cookie as whoever that might be.
-    storeAccountSlot(null, accountSlotRef.current)
   }, [])
 
   // The bearer a fenced startup would not resume leaves storage as well, which
