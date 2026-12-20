@@ -214,6 +214,7 @@
       "재무에서 발행된 대변 전표를 엽니다. 사용 가능한 크레딧을 청구서에 배정하거나 이미 지급한 환불을 기록합니다."
     ],
     "after": [
+      "<strong>Admin › Finance settings › Business entities</strong>에서 각 회사의 <strong>Invoice settings</strong>를 선택하거나 <strong>Issuer and numbering</strong> 안에서 회사를 전환합니다. 팀의 각 사업체는 주소, 법정 고지, EU 27개국 및 영국의 2026년 규칙, PNG 또는 JPEG 로고, 템플릿, 강조 색상, 은행 계좌 정보, 번호 체계, 초안 및 발행 인보이스를 독립적으로 유지합니다. 저장하기 전에 <strong>Appearance &amp; logo</strong>에서 <strong>Download sample PDF</strong>로 레이아웃을 확인하세요.",
       "번호가 매겨진 준비 화면에서 고정된 PDF를 이메일로 보내려면 문서 발행일(UTC 기준)에 <strong>PDF 이메일 보내기</strong>를 선택합니다. 팀과 공유된 Mail 사서함을 선택하고 저장된 수신자, PDF, 메시지를 확인합니다. <strong>이메일 검토</strong>를 선택한 다음 <strong>이메일 보내기</strong>를 선택합니다. 결과가 불분명하면 <strong>발송 상태 확인</strong>을 선택합니다. Mail 서버 수락 기록이 전송 증빙을 남깁니다. 발행을 확인하려면 준비 화면으로 돌아갑니다."
     ]
   },

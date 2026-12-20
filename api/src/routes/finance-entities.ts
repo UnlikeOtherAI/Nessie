@@ -8,8 +8,15 @@ import {
   CountryTaxCalculationRequestSchema,
   CountryTaxCalculationResultSchema,
 } from '@nessie/schemas/finance-country-tax'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
+import {
+  isFinanceNativePermissionRefusal,
+  prepareFinanceNativeAccess,
+  type FinanceNativeRequirement,
+  type PreparedFinanceNativeAccess,
+} from '../services/finance-native-access.js'
 import {
   createFinanceEntity,
   getFinanceEntity,
@@ -31,6 +38,14 @@ const entitiesPath = '/api/v1/finance/entities'
 const idParams = z.object({ id: z.string().uuid() }).strict()
 const listQuery = z.object({ includeArchived: z.enum(['true', 'false']).optional() }).strict()
 const viewAccess = [{ resourceType: 'finance_cash', action: 'view' }] as const
+const entityViewCandidates: readonly FinanceNativeRequirement[] = [
+  { resourceType: 'finance_cash', action: 'view' },
+  { resourceType: 'finance_draft', action: 'view' },
+  { resourceType: 'finance_invoice', action: 'view' },
+  { resourceType: 'finance_credit', action: 'view' },
+  { resourceType: 'finance_issuer', action: 'view' },
+  { resourceType: 'finance_settlement', action: 'view' },
+]
 const writeAccess = [
   { resourceType: 'finance_cash', action: 'view' },
   { resourceType: 'finance_cash', action: 'create' },
@@ -65,21 +80,48 @@ export function registerFinanceEntityRoutes(
       return work(actor, protect)
     })
 
-  app.get(entitiesPath, (request, reply) => run(request, reply, false, async (actor, protect) => {
+  const protectEntityRead = async <T>(actor: AuthorizedActionContext, action: () => Promise<T>): Promise<T> => {
+    let granted: PreparedFinanceNativeAccess | null = null
+    let lastPermissionRefusal: unknown = null
+    for (const requirement of entityViewCandidates) {
+      try {
+        granted = await prepareFinanceNativeAccess(deps.prisma, actor, requirement)
+        break
+      } catch (error) {
+        if (isFinanceNativePermissionRefusal(error)) {
+          lastPermissionRefusal = error
+          continue
+        }
+        throw error
+      }
+    }
+    if (!granted) throw lastPermissionRefusal
+    await granted.recheckDelivery(deps.prisma)
+    try {
+      const result = await action()
+      await granted.recheckDelivery(deps.prisma)
+      return result
+    } catch (error) {
+      await granted.recheckDelivery(deps.prisma)
+      throw error
+    }
+  }
+
+  app.get(entitiesPath, (request, reply) => run(request, reply, false, async (actor) => {
     const query = parse(listQuery, request.query, reply)
     if (!query) return
-    return protect(viewAccess, () =>
+    return protectEntityRead(actor, () =>
       listFinanceEntities(deps.prisma, tenantScope(actor.tenant), {
         includeArchived: query.includeArchived === 'true',
       }),
     )
   }))
 
-  app.get(`${entitiesPath}/:id`, (request, reply) => run(request, reply, false, async (actor, protect) => {
+  app.get(`${entitiesPath}/:id`, (request, reply) => run(request, reply, false, async (actor) => {
     const params = parse(idParams, request.params, reply)
     if (!params) return
     try {
-      return await protect(viewAccess, () =>
+      return await protectEntityRead(actor, () =>
         getFinanceEntity(deps.prisma, tenantScope(actor.tenant), params.id),
       )
     } catch (error) {

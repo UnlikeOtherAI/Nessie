@@ -56,7 +56,9 @@ export const createIssuerFixture = (first = false) => {
           throw new ApiClientError('Synthetic CAS', 'FINANCE_NATIVE_STALE_ISSUER', 409)
         ledgerId = attempt.command.ledgerId
         state = { configuration: structuredClone(attempt.command.configuration),
-          commercialProfile: structuredClone(attempt.command.commercialProfile), configurationHash: 'c'.repeat(64),
+          commercialProfile: structuredClone(attempt.command.commercialProfile),
+          ...(attempt.command.appearance !== undefined ? { appearance: structuredClone(attempt.command.appearance) } : {}),
+          configurationHash: 'c'.repeat(64),
           operationId: crypto.randomUUID(), issueReadiness: 'unavailable' }
       } else {
         if (state?.configuration.reference.configurationVersion !== attempt.command.issuer.configurationVersion)

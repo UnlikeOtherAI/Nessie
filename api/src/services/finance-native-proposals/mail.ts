@@ -1,4 +1,5 @@
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
+import { FINANCE_NATIVE_RENDER_VERSION } from '@nessie/schemas/finance-invoice-appearance'
 import { FinanceMailProposalCommandSchema, FinanceMailProposalReceiptSchema, FinanceMailProposalReviewSchema }
   from '@nessie/schemas/finance-native-legal'
 import { MAILBOX_SEND_STALE_CLAIM_WINDOW_MS } from '@nessie/team-admin'
@@ -42,7 +43,8 @@ export const financeMailProposal = (kind: 'invoice' | 'credit', runtime?: () => 
           status: 'active', ownerUserId: null, clientsOnly: false, commsEndpoint: null, credential: { isNot: null } },
         select: { ownershipRevision: true, username: true, smtpSecurity: true, smtpHost: true, smtpPort: true } }),
         tx.financeNativeArtifactOutput.findFirst({ where: { artifactId, format: 'pdf', sha256: message.pdfSha256,
-          artifact: { ledgerId, documentId, documentVersion: 1 } }, select: { attachmentId: true } }),
+          artifact: { ledgerId, documentId, documentVersion: 1, renderVersion: FINANCE_NATIVE_RENDER_VERSION } },
+        select: { attachmentId: true } }),
         loadMailAttempt(tx, scope, ledgerId, documentId),
       ])
       if (!document || !mailbox || !pdf || document.number !== message.subject

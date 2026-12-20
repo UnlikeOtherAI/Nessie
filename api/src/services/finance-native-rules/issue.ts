@@ -9,6 +9,11 @@ import {
 import { calculateFinanceInvoice } from '../finance-money/invoice.js'
 import { decimalUnits, getFinanceCurrencyPrecision, minorAmount, roundHalfUp } from '../finance-money/exact.js'
 import { addYears, commitment, invalid, refused, same, type Fail } from './common.js'
+import {
+  FINANCE_NATIVE_RULES_V2_VERSION,
+  getFinanceInvoicingJurisdiction,
+} from '@nessie/schemas/finance-invoicing-jurisdictions'
+import { evaluateFinanceNativeEuUkV2IssueRules } from './eu-uk-issue.js'
 import { validateParticulars } from './particulars.js'
 
 function validateTaxAndAmounts(input: FinanceNativeIssueRuleInput, country: 'GB' | 'CZ', fail: Fail): void {
@@ -74,6 +79,13 @@ export function evaluateFinanceNativeIssueRules(input: unknown): FinanceNativeIs
   const failures: FinanceNativeRuleFailure[] = []
   const fail: Fail = (path, code) => { failures.push({ path, code }) }
   const country = issuer.issuingCountryCode
+  if (issuer.ruleset?.version === FINANCE_NATIVE_RULES_V2_VERSION) {
+    const spec = country ? getFinanceInvoicingJurisdiction(country) : null
+    if (!spec) {
+      return refused([{ path: ['issuer', 'issuingCountryCode'], code: 'issuer_country_unsupported' }])
+    }
+    return evaluateFinanceNativeEuUkV2IssueRules(value, spec)
+  }
   if (country !== 'GB' && country !== 'CZ') return refused([{ path: ['issuer', 'issuingCountryCode'],
     code: 'issuer_country_unsupported' }])
   const ruleset = FINANCE_NATIVE_ISSUER_RULESETS.find(rule => rule.issuingCountryCode === country)

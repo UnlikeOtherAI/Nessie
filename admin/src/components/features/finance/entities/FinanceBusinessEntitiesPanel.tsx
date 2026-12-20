@@ -9,6 +9,7 @@ import {
   type FinanceEntityCreateInput,
   type FinanceEntityErrorKey,
 } from '../../../../facades/finance-entities/api'
+import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { Button } from '../../../primitives/Button'
@@ -166,6 +167,16 @@ export function FinanceBusinessEntitiesPanel() {
                 }
                 trailing={
                   <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      compact
+                      disabled={busy}
+                      onClick={() => {
+                        void open(financeSettingsPath('issuer', `entityId=${encodeURIComponent(entity.id)}`))
+                      }}
+                      variant="secondary"
+                    >
+                      {t('entities.actions.invoiceSettings')}
+                    </Button>
                     <Button
                       compact
                       disabled={busy}

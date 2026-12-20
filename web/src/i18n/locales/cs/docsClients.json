@@ -214,6 +214,7 @@
       "Ve Financích otevřete vystavený dobropis. Dostupnou částku přiřaďte k faktuře nebo zaevidujte už provedenou vratku."
     ],
     "after": [
+      "V <strong>Admin › Nastavení financí › Obchodní subjekty</strong> zvolte u libovolné firmy <strong>Nastavení fakturace</strong> (nebo přepněte firmu přímo v <strong>Výstavce a číslování</strong>). Každá společnost v týmu má vlastní adresy, zákonné údaje, pravidla pro rok 2026 pro všech 27 zemí EU a Spojené království, logo PNG nebo JPEG, šablonu, doplňkovou barvu, bankovní spojení, číselné řady, koncepty i vystavené faktury. V kartě <strong>Vzhled a logo</strong> zvolte <strong>Stáhnout ukázkové PDF</strong> a zkontrolujte rozvržení před uložením.",
       "Chcete-li odeslat neměnné PDF z přípravy očíslovaného dokladu, zvolte v den vystavení (podle UTC) <strong>Odeslat PDF e-mailem</strong>. Vyberte poštovní schránku Mail sdílenou s týmem a zkontrolujte uloženého příjemce, PDF i zprávu. Zvolte <strong>Zkontrolovat e-mail</strong> a poté <strong>Odeslat e-mail</strong>. Pokud není výsledek jasný, zvolte <strong>Zkontrolovat stav odeslání</strong>. Jakmile poštovní server přijme zprávu, Nessie uloží doklad o odeslání. Vraťte se k připravenému dokladu a potvrďte vystavení."
     ]
   },

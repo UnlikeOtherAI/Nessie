@@ -4,8 +4,8 @@
   "identity": "Identità aziendale",
   "commercial": "Contatti e iscrizione al registro",
   "countryAndRules": "Paese, valuta e regole",
-  "countryHint": "Inserisci codici paese di due lettere e un codice valuta di tre lettere. Le informazioni mancanti restano tali.",
-  "supportedBounds": "Le regole del 2026 coprono le forniture nazionali completate tra imprese da società britanniche private limited in Gran Bretagna e s.r.o. ceche, nel regime ordinario senza registrazione IVA o con IVA ordinaria. Gli altri casi non sono supportati.",
+  "countryHint": "Scegli il paese di emissione tra tutti i 27 Stati membri dell’UE e il Regno Unito, la valuta e le regole 2026.",
+  "supportedBounds": "Le regole 2026 coprono fatture nazionali (aliquota ordinaria, ridotta, zero, esente e non registrata), inversione contabile B2B intra-UE, esportazioni fuori campo e conversione IVA in valuta estera per tutti i 27 paesi UE e il Regno Unito.",
   "vat": "Stato IVA con validità temporale",
   "datedHint": "Indica le date effettive di validità. Una scadenza sconosciuta è diversa dall’assenza di scadenza. Usa AAAA-MM-GG.",
   "ukTaxPoint": "Momento impositivo IVA britannico",
@@ -46,20 +46,57 @@
     "vatUntil": "Stato IVA valido fino al",
     "vatEnd": "Scadenza dello stato IVA",
     "contact": "Recapiti dell’emittente",
-    "registerEntry": "Iscrizione al registro delle imprese ceco",
+    "registerEntry": "Iscrizione al registro delle imprese / REA",
     "ukMethod": "Regola del momento impositivo britannico",
     "ukFrom": "Regola valida dal",
     "ukUntil": "Regola valida fino al",
     "ukEnd": "Scadenza della regola",
     "kind": "Tipo di documento",
     "prefix": "Prefisso del numero",
-    "firstNumber": "Primo numero"
+    "firstNumber": "Primo numero",
+    "tradingName": "Nome commerciale (facoltativo)",
+    "placeOfRegistration": "Luogo di registrazione (es. England and Wales)",
+    "managingDirectors": "Amministratori / consiglio di gestione",
+    "shareCapital": "Capitale sociale",
+    "taxOffice": "Ufficio fiscale (DOY / Finanzamt)",
+    "latePaymentTerms": "Interessi di mora e clausola di recupero",
+    "soleShareholderNotice": "Avviso socio unico / liquidazione",
+    "smallBusinessExemptionNotice": "Dichiarazione regime forfettario / esenzione IVA",
+    "website": "Sito web",
+    "phone": "Telefono",
+    "fTaxApproved": "Approvato per F-skatt (Godkänd för F-skatt)",
+    "inLiquidation": "Società in liquidazione",
+    "bankAccountHolder": "Intestatario del conto",
+    "bankName": "Nome della banca",
+    "iban": "IBAN",
+    "bic": "BIC / SWIFT",
+    "ukSortCode": "Sort code UK (es. 04-00-04)",
+    "ukAccountNumber": "Numero di conto UK (8 cifre)",
+    "czAccountNumber": "Numero di conto ceco (es. 123456789/0800)",
+    "paymentReferencePrefix": "Prefisso causale di pagamento",
+    "paymentInstructions": "Istruzioni di pagamento",
+    "defaultDueDays": "Giorni di scadenza predefiniti",
+    "defaultTerms": "Termini di pagamento predefiniti",
+    "headerNote": "Nota intestazione",
+    "footerNote": "Nota piè di pagina",
+    "enterpriseSizeTier": "Dimensione dell’impresa (fatturazione elettronica Francia)",
+    "ukVatFxMethod": "Metodo di cambio IVA adottato nel Regno Unito"
   },
   "options": {
     "legalForm": {
       "uk_private_limited": "Società britannica private limited",
       "cz_sro": "s.r.o. ceca",
-      "other": "Altra (non supportata)"
+      "other": "Altra (non supportata)",
+      "eu_private_limited": "Società a responsabilità limitata UE (GmbH / SARL / BV / SRL / Sp. z o.o. / SL)",
+      "uk_plc": "Società per azioni britannica (PLC)",
+      "uk_llp": "Partnership britannica (LLP)",
+      "uk_sole_trader": "Ditta individuale UK (sole trader)",
+      "cz_as": "Società per azioni ceca (a.s.)",
+      "cz_osvc": "Ditta individuale ceca (OSVČ)",
+      "eu_public_limited": "Società per azioni UE (AG / SA / NV / SpA)",
+      "eu_partnership": "Società di persone UE",
+      "eu_sole_trader": "Ditta individuale UE",
+      "eu_branch": "Succursale registrata UE"
     },
     "rules": {
       "GB": "Documenti commerciali nazionali britannici — 2026",
@@ -70,7 +107,8 @@
       "great_britain": "Gran Bretagna",
       "czech_republic": "Repubblica Ceca",
       "northern_ireland": "Irlanda del Nord (non supportata)",
-      "other": "Altro (non supportato)"
+      "other": "Altro (non supportato)",
+      "eu_mainland": "UE continentale"
     },
     "regime": {
       "ordinary": "Ordinario",
@@ -102,6 +140,15 @@
     "kind": {
       "invoice": "Fattura",
       "credit": "Nota di credito"
+    },
+    "enterpriseSizeTier": {
+      "large_or_eti": "Grande impresa o ETI (da sett. 2026)",
+      "vat_group": "Gruppo IVA / assujetti unique (da sett. 2026)",
+      "sme_or_micro": "PMI o microimpresa (da sett. 2027)"
+    },
+    "ukVatFxMethod": {
+      "market_selling": "Tasso di vendita di mercato UK al momento dell’operazione (supportato offline)",
+      "hmrc_period": "Tassi periodici HMRC (non supportato offline; serve accordo HMRC per cambiare)"
     }
   },
   "seriesTitle": "Serie di numerazione",
@@ -136,7 +183,8 @@
   "tabs": {
     "identity": "Dati aziendali",
     "tax": "Imposte e regole",
-    "series": "Numerazione"
+    "series": "Numerazione",
+    "appearance": "Aspetto e logo"
   },
   "status": {
     "local": "Le tue modifiche sono conservate sul dispositivo.",
@@ -151,5 +199,97 @@
     "denied": "Il permesso attuale non consente questa azione. La richiesta originale resta disponibile per recuperarne l’esito. Chiedi a un amministratore del team informazioni sulla sezione Accesso delle impostazioni di Finanze.",
     "invalid": "Controlla i campi evidenziati. I dati mancanti possono restare non registrati.",
     "review": "Confronta le modifiche conservate con l’ultima versione prima di salvare."
-  }
+  },
+  "entityBar": {
+    "label": "Entità aziendale per le impostazioni di fatturazione",
+    "title": "Entità aziendale",
+    "hint": "Ogni azienda in questo team mantiene i propri indirizzi, dati obbligatori, logo, layout, coordinate bancarie, serie di numerazione e fatture.",
+    "prefillHint": "Nessun dato emittente salvato per {{name}} ({{country}}). Precompila dalla scheda dell’entità aziendale.",
+    "prefillAction": "Precompila dall’entità aziendale"
+  },
+  "jurisdiction": {
+    "title": "{{country}} ({{code}}) — normativa fatturazione 2026",
+    "none": "Nessuna",
+    "eInvoicingPdfAllowed": "PDF consentito (B2B nazionale)",
+    "eInvoicingMandate": "Obbligo fattura elettronica 2026",
+    "currency": "Valuta legale",
+    "standardVat": "IVA ordinaria",
+    "reducedVat": "Aliquote IVA ridotte",
+    "vatIdentifier": "Partita IVA",
+    "register": "Registro imprese",
+    "retention": "Conservazione minima",
+    "retentionYears": "{{years}} anni",
+    "legalBasis": "Base legale: {{vatAct}}. Termine di emissione: {{deadline}}. IVA in valuta estera: {{fx}}."
+  },
+  "appearance": {
+    "logoTitle": "Logo aziendale",
+    "logoHint": "Carica un logo PNG o JPEG (fino a 2 MiB, 16–4096 px). Mostrato sui futuri PDF e fatture stampabili di questa entità.",
+    "logoAlt": "Logo fattura aziendale",
+    "noLogo": "Nessun logo caricato",
+    "uploadLogo": "Carica logo",
+    "replaceLogo": "Sostituisci logo",
+    "removeLogo": "Rimuovi logo",
+    "logoMeta": "{{width}} × {{height}} px · {{kb}} KB",
+    "logoPlacement": "Posizione logo",
+    "logoSize": "Dimensione logo",
+    "placements": {
+      "left": "Sinistra",
+      "center": "Centro",
+      "right": "Destra"
+    },
+    "sizes": {
+      "small": "Piccolo",
+      "medium": "Medio",
+      "large": "Grande"
+    },
+    "logoErrors": {
+      "too_large": "Il file del logo supera il limite di 2 MiB.",
+      "unsupported_format": "Carica un’immagine PNG o JPEG valida. SVG e altri formati non sono consentiti.",
+      "invalid_dimensions": "Le dimensioni del logo devono essere comprese tra 16 px e 4096 px.",
+      "corrupt_image": "Impossibile decodificare in sicurezza l’immagine per il PDF.",
+      "denied": "Serve l’autorizzazione di amministrazione emittente per caricare un logo.",
+      "unavailable": "Caricamento logo non riuscito. Controlla la connessione e riprova."
+    },
+    "layoutTitle": "Modello e layout",
+    "layoutHint": "Scegli l’aspetto delle fatture e le colonne visibili. Le modifiche salvate si applicano solo alle fatture future.",
+    "template": "Modello fattura",
+    "templates": {
+      "classic": "Classico",
+      "modern": "Moderno",
+      "minimal": "Minimale",
+      "executive": "Executive"
+    },
+    "paperSize": "Formato carta",
+    "accentColor": "Colore accento",
+    "documentLocale": "Lingua della fattura",
+    "localeDefault": "Predefinita del paese ({{locale}})",
+    "showLineNumbers": "Mostra numeri di riga",
+    "showUnitPrice": "Mostra colonna prezzo unitario",
+    "showDiscountColumn": "Mostra colonna sconto",
+    "showTaxBreakdown": "Mostra riepilogo IVA",
+    "showPaymentDetails": "Mostra coordinate bancarie e pagamento",
+    "paymentDetails": "Coordinate bancarie e pagamento",
+    "paymentHint": "Stampate nel riquadro pagamenti delle fatture emesse da questa entità.",
+    "previewTitle": "Anteprima fattura in tempo reale",
+    "previewMeta": "{{paper}} · esempio {{country}}",
+    "downloadSamplePdf": "Scarica PDF di esempio",
+    "previewFailed": "Impossibile generare il PDF di esempio. Verifica il colore accento e i campi bancari.",
+    "sampleInvoiceHeading": "Fattura",
+    "sampleBusinessName": "Azienda di esempio ({{country}})",
+    "sampleBillTo": "Intestata a",
+    "sampleCustomerName": "Cliente Esempio S.r.l.",
+    "sampleCustomerAddress": "Via Cliente 42, {{country}}",
+    "sampleIssueDate": "Data emissione",
+    "sampleDueDays": "Scadenza",
+    "sampleDescription": "Descrizione",
+    "sampleQty": "Qtà",
+    "sampleUnit": "Prezzo",
+    "sampleTotal": "Importo",
+    "sampleLine1": "Servizi di consulenza",
+    "sampleLine2": "Revisione iniziale",
+    "sampleNet": "Imponibile",
+    "sampleVat": "IVA ({{rate}}%)",
+    "sampleTotalLabel": "Totale"
+  },
+  "seriesIssuedCount": "Numerati nella serie"
 }

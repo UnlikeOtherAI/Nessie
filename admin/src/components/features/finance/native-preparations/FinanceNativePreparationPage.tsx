@@ -2,6 +2,7 @@ import { PreparationDelivery, PreparationMailProposals } from './PreparationDeli
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { FinanceNativeIdSchema } from '@nessie/schemas'
+import { FINANCE_NATIVE_RENDER_VERSION } from '@nessie/schemas/finance-invoice-appearance'
 import { useTranslation } from 'react-i18next'
 import type { NativeActionKind } from '../../../../facades/finance-native-actions/contracts'
 import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
@@ -49,22 +50,26 @@ function PreparationDetail({ detail, canUse, canManage, reload, declaration, set
   const { ledgerId } = detail.preparedCommand
   const issued = detail.state.lifecycle === 'issued'
   const artifacts = detail.artifacts.filter(item => item.format === 'pdf')
-  const artifact = artifacts[0]
+  const currentPdfArtifacts = artifacts.filter(item => item.renderVersion === FINANCE_NATIVE_RENDER_VERSION)
+  const artifact = currentPdfArtifacts.at(-1)
   const records = [...detail.state.records, ...detail.state.preparationRecords]
   const candidates = canManage ? detail.state.records.filter(row => finalizationCandidate(detail, row.id)) : []
   const recordId = chosenId ?? (candidates.length === 1 ? candidates[0]?.id : undefined)
   const candidate = recordId ? finalizationCandidate(detail, recordId) : undefined
-  const save = async (selected = artifact) => {
+  const save = async (selected?: typeof artifact) => {
     if (!canUse() || pending.current) return
     const context = readTeamContentContext()
     pending.current = true; setBusy(true); setError('')
     try {
-      const pdf = selected ?? await runInTeamContent(context, () => createArtifact(api, { ledgerId, documentId, kind,
-        locale: detail.issuingCountryCode === 'CZ' ? 'cs-CZ' : 'en-GB', format: 'pdf' }))
+      // For issued documents (and whenever no explicit mail-proposal artifact was picked), ask the
+      // server to resolve the exact retained finalized artifact or current-version preparation PDF.
+      const pdf = selected ?? await runInTeamContent(context, () => createArtifact(api, {
+        ledgerId, documentId, kind, format: 'pdf',
+      }))
       if (!canUse()) return
       await downloadArtifact({ ledgerId, kind, artifact: pdf, filename: detail.number + '.pdf',
         token: session?.token ?? null, context, canUse })
-      if (canUse() && !selected) reload()
+      if (canUse() && !selected && !issued) reload()
     } catch { if (canUse()) setError('preparation.downloadFailed') }
     finally { pending.current = false; setBusy(false) }
   }
@@ -98,6 +103,7 @@ function PreparationDetail({ detail, canUse, canManage, reload, declaration, set
         <p role="status">{t('preparation.lifecycle.' + detail.state.lifecycle)}</p>
         <DocumentProposals ledgerId={ledgerId} subjectId={documentId}
           stage={kind === 'invoice' ? 'invoiceIssue' : 'creditIssue'} canApprove={canManage && !issued}
+          eligibleArtifacts={currentPdfArtifacts}
           onCompleted={id => { if (id && canUse()) void open(nativeDocumentPath(kind, id)); else reload() }} />
         {artifacts.length ? <PreparationMailProposals detail={detail} artifacts={artifacts}
           canUse={() => canUse() && canManage && !issued} onRecorded={reload}

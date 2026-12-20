@@ -214,6 +214,7 @@
       "Åbn den udstedte kreditnota i Finans. Fordel det disponible beløb på en faktura, eller registrer en allerede foretaget tilbagebetaling."
     ],
     "after": [
+      "Under <strong>Admin › Finance settings › Business entities</strong> vælger du <strong>Invoice settings</strong> for en virksomhed (eller skifter virksomhed i <strong>Issuer and numbering</strong>). Hver juridisk enhed i teamet har egne adresser, lovpligtige oplysninger, 2026-regler for alle 27 EU-lande og Storbritannien, PNG- eller JPEG-logo, skabelon, accentfarve, bankoplysninger, nummerserier, kladder og udstedte fakturaer. Vælg <strong>Download sample PDF</strong> under <strong>Appearance &amp; logo</strong> for at tjekke layoutet, før du gemmer.",
       "For at sende den fastlagte PDF fra den nummererede forberedelse, vælg <strong>Send PDF på e-mail</strong> på dokumentets udstedelsesdato (UTC). Vælg en Mail-postkasse, der deles med teamet, og kontrollér den gemte modtager, PDF’en og meddelelsen. Vælg <strong>Gennemgå e-mail</strong>, og vælg derefter <strong>Send e-mail</strong>. Hvis resultatet er uklart, vælg <strong>Kontrollér afsendelsesstatus</strong>. Mailserverens modtagelse registrerer dokumentation for afsendelsen. Gå tilbage til forberedelsen for at bekræfte udstedelsen."
     ]
   },

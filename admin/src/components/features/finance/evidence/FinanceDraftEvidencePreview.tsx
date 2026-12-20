@@ -13,7 +13,8 @@ export const FinanceDraftEvidencePreview = ({ file, path, label, onClose, onLink
   const [ready, setReady] = useState(false)
   const [requestId] = useState(() => crypto.randomUUID())
   const previewReady = useCallback(() => setReady(true), [])
-  return <AttachmentViewer attachment={{ ...file, downloadPath: path + '?requestId=' + requestId, privateContent: true }} blocking
+  const previewSeparator = path.includes('?') ? '&' : '?'
+  return <AttachmentViewer attachment={{ ...file, downloadPath: path + previewSeparator + 'requestId=' + requestId, privateContent: true }} blocking
     token={session?.token ?? null} onClose={onClose} onPreviewReady={previewReady} downloadErrorMessage={t('evidence.downloadFailed')}
     actions={onLink ? <button type="button" disabled={choosing || !ready}
       className="admin-button admin-button-primary admin-button-wrap min-h-11" onClick={() => { if (ready && !choosing) onLink?.() }}>

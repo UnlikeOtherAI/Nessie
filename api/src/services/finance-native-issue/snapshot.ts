@@ -22,7 +22,7 @@ export const readFinanceNativeIssueSnapshot = async (tx: Prisma.TransactionClien
   if (command.issuer.organizationId !== scope.organizationId || command.issuer.teamId !== scope.teamId)
     throw new FinanceNativeCoreError('scope_not_found')
   const ledger = await tx.financeNativeLedger.findFirst({ where: { id: command.ledgerId,
-    organizationId: scope.organizationId, teamId: scope.teamId }, select: { id: true } })
+    organizationId: scope.organizationId, teamId: scope.teamId }, select: { id: true, entityKey: true } })
   if (!ledger) throw new FinanceNativeCoreError('scope_not_found')
   const draft = await tx.financeDraft.findFirst({ where: { id: command.draftId,
     organizationId: scope.organizationId, teamId: scope.teamId,
@@ -31,6 +31,7 @@ export const readFinanceNativeIssueSnapshot = async (tx: Prisma.TransactionClien
     organizationId: scope.organizationId, teamId: scope.teamId,
     revision: command.expectedDraftRevision, contentHash: command.expectedDraftHash } })
   if (!draft || !event) throw new FinanceNativeCoreError('stale_draft')
+  if (draft.entityKey !== ledger.entityKey) throw new FinanceNativeCoreError('scope_not_found')
   if (financeDraftHash(event.content) !== command.expectedDraftHash) throw new FinanceNativeCoreError('evidence_mismatch')
   const saved = Saved.parse(event.content)
   if (!sameFinanceNativeIssueValue(draft.content, saved.content)
@@ -49,6 +50,7 @@ export const readFinanceNativeIssueSnapshot = async (tx: Prisma.TransactionClien
   if (!version || version.version !== command.issuer.configurationVersion) throw new FinanceNativeCoreError('stale_issuer')
   const issuer = FinanceNativeIssuerStateSchema.parse({ configuration: version.configuration,
     configurationHash: version.configurationHash, commercialProfile: version.commercialProfile,
+    ...(version.appearance !== null && version.appearance !== undefined ? { appearance: version.appearance } : {}),
     operationId: version.operationId, issueReadiness: 'unavailable' })
   if (!sameFinanceNativeIssueValue(issuer.configuration.reference, command.issuer)
     || financeNativeHash(issuer.configuration) !== issuer.configurationHash) throw new FinanceNativeCoreError('evidence_mismatch')

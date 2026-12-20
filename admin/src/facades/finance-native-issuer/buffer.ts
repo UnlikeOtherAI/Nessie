@@ -8,7 +8,7 @@ import { IssuerAttemptSchema, SeriesFormSchema, emptySeriesForm } from './attemp
 const Id = z.string().uuid()
 export const IssuerBufferSchema = z.object({ scope: z.object({ organizationId: Id, teamId: Id,
   ledgerId: Id, issuerId: Id }).strict(), base: FinanceNativeIssuerStateSchema.nullable(),
-  form: IssuerFormSchema, touched: z.array(z.string()).max(40), initialized: z.boolean(),
+  form: IssuerFormSchema, touched: z.array(z.string()).max(120), initialized: z.boolean(),
   series: SeriesFormSchema, submitted: IssuerFormSchema.nullable(), attempt: IssuerAttemptSchema.nullable(),
   receipt: FinanceNativeReceiptSchema.nullable(),
   history: z.array(z.object({ attempt: IssuerAttemptSchema,

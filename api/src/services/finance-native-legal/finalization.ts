@@ -7,6 +7,9 @@ import type { FinanceNativeRuntime } from '../finance-native-access.js'
 import type { FinanceProposalCommit } from '../finance-proposals.js'
 import { canReadLegalSourceFile } from './source-access.js'
 import { financeDraftFileSource } from '../finance-drafts/files.js'
+import { FINANCE_NATIVE_RULES_V2_VERSION, getFinanceInvoicingJurisdiction } from '@nessie/schemas/finance-invoicing-jurisdictions'
+import { FinanceNativeIssuerCommercialProfileSchema } from '@nessie/schemas/finance-native-operations'
+import { isStandalonePdfIssuePermitted } from '../finance-native-rules/eu-uk-helpers.js'
 import { loadOriginalInvoiceHistory, loadLegalFacts } from './storage.js'
 import { legalResponsibility, legalRetention, requireLegalAvailabilityForFinalization, type LegalFact, type LegalRetention } from './state.js'
 import { requireFinanceNativePreparedDocument, type FinanceNativePreparedCommand } from './preparation.js'
@@ -43,6 +46,33 @@ export async function finalizeFinanceNativeLegalDocument(db: PrismaClient, actor
         return refuse('evidence_mismatch')
       if (await context.tx.financeNativeLegalFinalization.findFirst({ where: {
         ledgerId: context.ledgerId, documentId: target.documentId } })) return refuse('already_finalized')
+      // Defense-in-depth: refuse finalizing standalone PDFs where 2026+ mandatory e-invoicing clearance applies.
+      const rulesEvidence = original.evidence.rules.kind === 'invoice'
+        ? original.evidence.rules.result.evidence
+        : original.evidence.rules.result.evidence
+      if (rulesEvidence.rulesVersion === FINANCE_NATIVE_RULES_V2_VERSION) {
+        const spec = getFinanceInvoicingJurisdiction(rulesEvidence.country)
+        const facts = original.issue.facts
+        const issuerVersion = await context.tx.financeNativeIssuerVersion.findFirst({
+          where: { ledgerId: context.ledgerId, issuerId: original.row.issuerId, version: original.row.issuerVersion },
+          select: { commercialProfile: true },
+        })
+        const parsedProfile = issuerVersion?.commercialProfile
+          ? FinanceNativeIssuerCommercialProfileSchema.safeParse(issuerVersion.commercialProfile)
+          : null
+        const effectiveProfile = parsedProfile?.success ? parsedProfile.data : null
+        const isDomestic = facts.debtorEstablishedCountryCode === rulesEvidence.country
+          && facts.placeOfSupplyCountryCode === rulesEvidence.country
+        if (spec && !isStandalonePdfIssuePermitted(spec, {
+          isDomestic,
+          isVatRegistered: facts.vatStatus === 'registered' || facts.vatStatus === 'identified_person',
+          isVatGroup: facts.regime === 'vat_group' || effectiveProfile?.regime === 'vat_group',
+          issueDate: original.row.issueDate.toISOString().slice(0, 10),
+          enterpriseSizeTier: effectiveProfile?.enterpriseSizeTier ?? facts.enterpriseSizeTier,
+        })) {
+          return refuse('unsupported')
+        }
+      }
       if (!dependencies.recheckPreparedSources || !dependencies.recheckFinancialFinalization
         || !dependencies.consumeRetainedLegalCustody) return refuse('retention_unavailable')
       await dependencies.recheckPreparedSources(context, original.preparedCommand)

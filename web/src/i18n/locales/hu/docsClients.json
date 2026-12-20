@@ -214,6 +214,7 @@
       "A Pénzügyekben nyissa meg a kiállított jóváíró számlát. Rendeljen hozzá elérhető jóváírást egy számlához, vagy rögzítse a már teljesített visszatérítést."
     ],
     "after": [
+      "Az <strong>Admin › Finance settings › Business entities</strong> menüpontban válassza a <strong>Invoice settings</strong> lehetőséget bármely vállalkozásnál (vagy váltson céget az <strong>Issuer and numbering</strong> nézetben). A csapat minden üzleti egysége külön kezeli saját címeit, jogszabályi közléseit, a 27 EU-tagállam és az Egyesült Királyság 2026-os szabályait, PNG vagy JPEG logóját, sablonját, kiemelőszínét, banki adatait, sorszámtartományait, piszkozatait és kiállított számláit. Mentés előtt az <strong>Appearance &amp; logo</strong> fülön a <strong>Download sample PDF</strong> gombbal ellenőrizheti az elrendezést.",
       "A rögzített PDF e-mailben történő elküldéséhez a számozott előkészítésből válassza a <strong>PDF e-mailben küldése</strong> lehetőséget a dokumentum kibocsátásának dátumán (UTC). Válasszon egy csapattal megosztott Mail postafiókot, majd ellenőrizze a mentett címzettet, a PDF-et és az üzenetet. Válassza az <strong>E-mail áttekintése</strong> lehetőséget, majd az <strong>E-mail küldése</strong> lehetőséget. Ha a kimenetel nem egyértelmű, válassza a <strong>Küldési állapot ellenőrzése</strong> lehetőséget. A levelezőszerver általi elfogadás rögzíti az átvitel bizonyítékát. Térjen vissza az előkészítéshez a kibocsátás megerősítéséhez."
     ]
   },

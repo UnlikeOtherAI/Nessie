@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NativeActionContext } from '../../../../facades/finance-native-actions/contracts'
 import { invoiceFieldGroups, creditFieldGroups } from '../../../../facades/finance-native-actions/fields'
@@ -10,11 +11,22 @@ import { Section } from '../../../shared/PageBody'
 type Props = { context: NativeActionContext; buffer: NativeActionBuffer; step: number; disabled: boolean
   change: (next: (current: NativeActionBuffer) => NativeActionBuffer) => void }
 export const NativeFactsForm = ({ context, buffer, step, disabled, change }: Props) => {
-  const { t } = useTranslation('financeNativeActions')
+  const { t, i18n } = useTranslation('financeNativeActions')
+  const regionNames = useMemo(() => {
+    try { return new Intl.DisplayNames([i18n.language], { type: 'region' }) } catch { return undefined }
+  }, [i18n.language])
   const groups = context.kind === 'invoice' ? invoiceFieldGroups : creditFieldGroups
   const fields = groups[step] ?? []
   const edit = (key: string, value: string) => change(current => ({ ...current,
     fields: { ...current.fields, [key]: value } }))
+  const optionLabel = (field: (typeof fields)[number], id: string) => {
+    if (field.rawOptionLabels) return id
+    if (field.countryOptions) {
+      const display = regionNames?.of(id)
+      return display ? `${display} (${id})` : id
+    }
+    return t('options.' + id)
+  }
   return <div className="grid min-w-0 gap-6">
     {step === 0 ? <>
       <p>{t(context.kind === 'invoice' ? 'supportedInvoice' : 'supportedCredit')}</p>
@@ -32,7 +44,7 @@ export const NativeFactsForm = ({ context, buffer, step, disabled, change }: Pro
       {fields.map(field => <FinanceCatalogueField key={field.key} disabled={disabled}
         field={{ id: field.key, label: t('fields.' + field.key), value: buffer.fields[field.key] ?? '',
           control: field.options ? 'choice' : field.control ?? 'text', required: !field.optional,
-          options: field.options?.map(id => ({ id, label: t('options.' + id) })) ?? [] }}
+          options: field.options?.map(id => ({ id, label: optionLabel(field, id) })) ?? [] }}
         choose={field.optional ? t('notRecorded') : t('choose')} maxLength={field.key === 'reason' ? 500 : 4000}
         onChange={value => edit(field.key, value)} />)}
     </div>

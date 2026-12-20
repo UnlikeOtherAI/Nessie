@@ -4,12 +4,13 @@ import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess, type FinanceNativeRuntime } from '../finance-native-access.js'
 import { isPairedFinanceHuman, pairedFinanceScopes } from '../finance-paired-access.js'
-import { FINANCE_NATIVE_RENDER_VERSION, FinanceNativeRenderError, renderFinanceNativeDocument,
-  renderFinanceNativePrintable } from '../finance-native-render/index.js'
+import { FINANCE_NATIVE_RENDER_VERSION, FinanceNativeRenderError, loadVerifiedInvoiceLogoBytes,
+  renderFinanceNativeDocument, renderFinanceNativePrintable,
+  type FinanceNativeRenderAssets } from '../finance-native-render/index.js'
 import { FinanceNativeRenderInputSchema } from '../finance-native-render/contract.js'
 import { financeNativeRenderLayout } from '../finance-native-render/source.js'
 import { findArtifact, findOutput, freezeArtifact, lockArtifact, persistOutput, recordRenderFailure,
-  findCurrentArtifact } from './persistence.js'
+  findCurrentArtifact, findRetainedIssuedArtifact, resolveDocumentAuthoritativeLocale } from './persistence.js'
 import { loadArtifactInput, recheckArtifactSources, fenceArtifactTicketSources, artifactInputHash, type ArtifactSourceDeps } from './source.js'
 import { FinanceNativeArtifactPrepareSchema, FinanceNativeArtifactReadSchema, FinanceNativeArtifactStoredInputSchema,
   FinanceNativeArtifactReceiptSchema, FinanceNativeArtifactError, parseArtifact, refuseArtifact,
@@ -58,9 +59,20 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
       try {
         let actor = await access.consume(db)
         const scope = await db.financeNativeLedger.findFirst({ where: { id: query.ledgerId,
-          organizationId: access.organizationId, teamId: access.teamId }, select: { id: true } })
+          organizationId: access.organizationId, teamId: access.teamId }, select: { id: true, entityKey: true } })
         if (!scope) return refuseArtifact('not_found')
-        artifact = await findCurrentArtifact(db, query)
+        // Once legally finalized, the retained issued artifact is immutable; never select a different locale or rendition.
+        const retained = await findRetainedIssuedArtifact(db, query.ledgerId, query.documentId)
+        if (retained) {
+          if (query.locale && query.locale !== retained.locale) return refuseArtifact('invalid_request')
+          artifact = retained
+        } else {
+          const docLocale = await resolveDocumentAuthoritativeLocale(db, query.ledgerId, query.documentId)
+          const effectiveLocale = docLocale?.appearanceLocale ?? query.locale ?? docLocale?.fallbackLocale
+          artifact = effectiveLocale
+            ? await findCurrentArtifact(db, { ledgerId: query.ledgerId, documentId: query.documentId, locale: effectiveLocale })
+            : null
+        }
         if (!artifact) {
           const input = await loadArtifactInput(deps, actor, query)
           financeNativeRenderLayout(input.render)
@@ -80,9 +92,23 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
           // Never relabel a retired template or refresh the stored commercial source.
           if (artifact.renderVersion !== FINANCE_NATIVE_RENDER_VERSION) return refuseArtifact('render_failed')
           const renderInput = FinanceNativeRenderInputSchema.parse(input.render)
+          let assets: FinanceNativeRenderAssets | undefined
+          const logo = renderInput.legalSource.appearance?.logo ?? null
+          if (logo) {
+            try {
+              const verifiedLogo = await loadVerifiedInvoiceLogoBytes(
+                db, deps.fileService,
+                { organizationId: access.organizationId, teamId: access.teamId, entityKey: scope.entityKey },
+                logo,
+              )
+              assets = { logo: verifiedLogo }
+            } catch {
+              throw new FinanceNativeRenderError('logo_unavailable')
+            }
+          }
           const bytes = query.format === 'pdf'
-            ? { ...(await renderFinanceNativeDocument(renderInput)).pdf }
-            : { ...renderFinanceNativePrintable(renderInput).printable, pageCount: null }
+            ? { ...(await renderFinanceNativeDocument(renderInput, assets)).pdf }
+            : { ...renderFinanceNativePrintable(renderInput, assets).printable, pageCount: null }
           const pageCount = bytes.pageCount
           actor = await access.consume(db)
           await recheckArtifactSources(deps, actor, input, runtime)
@@ -138,7 +164,7 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
       await access.recheckDelivery(db)
       try {
         const scope = await db.financeNativeLedger.findFirst({ where: { id: query.ledgerId,
-          organizationId: access.organizationId, teamId: access.teamId }, select: { id: true } })
+          organizationId: access.organizationId, teamId: access.teamId }, select: { id: true, entityKey: true } })
         if (!scope) return refuseArtifact('not_found')
         const artifact = await findArtifact(db, query.ledgerId, query.documentId, query.artifactId)
         if (!artifact) return refuseArtifact('not_found')
@@ -163,6 +189,7 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
         const range = financeNativeArtifactRange(rangeHeader, bytes.length)
         const body = range ? bytes.subarray(range.start, range.end + 1) : bytes
         const named = financeNativeArtifactFilename(input.render.legalSource.document.number, query.format)
+        const hasLogo = Boolean(input.render.legalSource.appearance?.logo)
         const headers: Record<string, string> = { 'Content-Type': query.format === 'pdf'
           ? 'application/pdf' : 'text/html; charset=utf-8', 'Content-Length': String(body.length),
         'Content-Disposition': (query.disposition === 'preview' ? 'inline; ' : 'attachment; ')
@@ -170,7 +197,9 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
         'Cache-Control': 'private, no-store', 'Accept-Ranges': 'bytes', ETag: etag,
         'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
         'X-Frame-Options': 'SAMEORIGIN',
-        'Content-Security-Policy': (query.format === 'html' ? "sandbox; style-src 'unsafe-inline'; " : '')
+        'Content-Security-Policy': (query.format === 'html'
+          ? (hasLogo ? "sandbox; style-src 'unsafe-inline'; img-src data:; " : "sandbox; style-src 'unsafe-inline'; ")
+          : '')
           + "default-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" }
         if (range) headers['Content-Range'] = 'bytes ' + range.start + '-' + range.end + '/' + bytes.length
         // The stream retains the original opaque authority, rechecking before every bounded byte release.

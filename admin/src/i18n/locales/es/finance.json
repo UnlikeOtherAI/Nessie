@@ -1999,7 +1999,8 @@
       "save": "Guardar entidad",
       "manage": "Gestionar entidades",
       "setDefault": "Hacer predeterminada",
-      "archive": "Archivar"
+      "archive": "Archivar",
+      "invoiceSettings": "Configuración de facturas"
     },
     "validation": {
       "nameRequired": "Introduzca un nombre para la entidad.",

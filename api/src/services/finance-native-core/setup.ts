@@ -6,10 +6,11 @@ import { prepareFinanceNativeAccess, type FinanceNativeRuntime } from '../financ
 import { financeNativeInputCommitment, freezeFinanceNativeIntent } from './commitment.js'
 import { lockFinanceNativeLedger, lockFinanceNativeTeamSetup } from './transaction.js'
 import { refuseFinanceNativeCore as refuse } from './errors.js'
+import { FinanceEntityError, resolveFinanceEntityKey, type FinanceEntityRef } from '../finance-entities/scope.js'
 
 /** Immutable team/issuer identity can prove rejection; an absent operation alone never does. */
 export const reconcileFinanceNativeSetup = async (db: PrismaClient, actor: AuthorizedActionContext,
-  input: unknown, runtime?: FinanceNativeRuntime) => {
+  input: unknown, runtime?: FinanceNativeRuntime, entityRef?: FinanceEntityRef) => {
   const command = freezeFinanceNativeIntent(FinanceNativeIssuerSetupSchema.parse(input))
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_issuer', action: 'admin' }, runtime,
     { inspectIssuerNamespace: true })
@@ -25,8 +26,19 @@ export const reconcileFinanceNativeSetup = async (db: PrismaClient, actor: Autho
       await lockFinanceNativeLedger(tx, command.ledgerId)
       await access.lockForCommit(tx)
       await access.consume(tx)
+      let entityKey: string
+      try {
+        entityKey = (await resolveFinanceEntityKey(
+          tx,
+          { organizationId: access.organizationId, teamId: access.teamId },
+          entityRef?.entityId ?? entityRef?.entityKey,
+        )).entityKey
+      } catch (error) {
+        if (error instanceof FinanceEntityError) return refuse('scope_not_found')
+        throw error
+      }
       const ledger = await tx.financeNativeLedger.findFirst({ where: { organizationId: access.organizationId,
-        teamId: access.teamId }, select: { id: true } })
+        teamId: access.teamId, entityKey }, select: { id: true } })
       if (ledger) await lockFinanceNativeLedger(tx, ledger.id)
       const version = ledger ? await tx.financeNativeIssuerVersion.findFirst({
         where: { ledgerId: ledger.id }, orderBy: { version: 'desc' },

@@ -214,6 +214,7 @@
       "Opnaðu útgefinn kreditreikning í Fjármálum. Ráðstafaðu tiltækri inneign á reikning eða skráðu endurgreiðslu sem þegar hefur verið greidd."
     ],
     "after": [
+      "Undir <strong>Admin › Finance settings › Business entities</strong> velurðu <strong>Invoice settings</strong> hjá hvaða fyrirtæki sem er (eða skiptir um fyrirtæki innan <strong>Issuer and numbering</strong>). Hvert félag í teyminu heldur utan um eigin heimilisföng, lögbundnar upplýsingar, reglur 2026 fyrir öll 27 ESB-lönd og Bretland, PNG- eða JPEG-merki, sniðmát, áherslulit, bankaupplýsingar, númeraraðir, drög og útgefna reikninga. Veldu <strong>Download sample PDF</strong> í <strong>Appearance &amp; logo</strong> til að skoða útlitið áður en vistað er.",
       "Til að senda endanlegt PDF-skjal úr númeruðum undirbúningi með tölvupósti, veljið <strong>Senda PDF með tölvupósti</strong> á útgáfudegi skjalsins (UTC). Veljið Mail-pósthólf sem deilt er með teyminu og athugið vistaðan viðtakanda, PDF-skjalið og skilaboðin. Veljið <strong>Yfirfara tölvupóst</strong> og síðan <strong>Senda tölvupóst</strong>. Ef niðurstaðan er óljós, veljið <strong>Athuga sendingarstöðu</strong>. Móttaka hjá Mail server skráir sönnunargögn um sendingu. Farið aftur í undirbúninginn til að staðfesta útgáfu."
     ]
   },

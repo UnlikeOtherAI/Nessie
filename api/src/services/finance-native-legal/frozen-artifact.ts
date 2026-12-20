@@ -2,6 +2,7 @@ import { isSmtpLegalSource, type FinanceSmtpReceiptEvidence } from './smtp-recei
 import type { FileService } from '@nessie/runtime'
 import type { FinanceNativeLegalArtifact } from '@nessie/schemas/finance-native-legal'
 import type { FinanceNativeTransaction } from '../finance-native-core/index.js'
+import { FINANCE_NATIVE_RENDER_VERSION } from '../finance-native-render/contract.js'
 import { FinanceNativeArtifactStoredInputSchema } from '../finance-native-artifacts/contract.js'
 import { findArtifact, findOutput } from '../finance-native-artifacts/persistence.js'
 import { readFrozenArtifactBytes } from '../finance-native-artifacts/bytes.js'
@@ -14,7 +15,9 @@ export async function requireFrozenArtifact(context: FinanceNativeTransaction, f
   documentId: string, selected: FinanceNativeLegalArtifact) {
   const { tx, ledgerId, organizationId } = context
   const artifact = await findArtifact(tx, ledgerId, documentId, selected.id)
-  if (!artifact || artifact.documentVersion !== selected.version) return refuse('artifact_unavailable')
+  if (!artifact || artifact.documentVersion !== selected.version || artifact.renderVersion !== FINANCE_NATIVE_RENDER_VERSION) {
+    return refuse('artifact_unavailable')
+  }
   const input = FinanceNativeArtifactStoredInputSchema.parse(artifact.input)
   if (artifactInputHash(input) !== artifact.inputHash || input.render.legalSource.document.id !== documentId)
     return refuse('artifact_unavailable')

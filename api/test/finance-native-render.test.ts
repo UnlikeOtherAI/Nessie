@@ -122,7 +122,7 @@ test('real Czech PDF preserves Unicode, exact amounts, dates and document partic
     assert.ok(inspected.text.includes(expected), expected)
   }
   for (const internal of ['finance-line-half-up-v1', 'finance-currencies-v1', 'synthetic-cz-fixture',
-    'line-1', 'finance-native-document-v2']) assert.equal(inspected.text.includes(internal), false, internal)
+    'line-1', FINANCE_NATIVE_RENDER_VERSION]) assert.equal(inspected.text.includes(internal), false, internal)
   assert.equal(inspected.pdf.getAuthor(), '')
   assert.equal(inspected.pdf.getCreationDate()?.toISOString(), '2026-11-08T00:00:00.000Z')
   assert.equal(result.pdf.pageCount, inspected.pdf.getPageCount())

@@ -1,4 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react'
+import { useActiveFinanceEntity } from '../finance-entities/active-entity'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
 import { readSettlementContext } from './boundary'
 import type { FinanceNativeSettlementAdapter, SettlementSelection, SettlementEvidenceSelection } from './contracts'
@@ -18,8 +19,9 @@ export const useSettlementBinding = () => useContext(Binding)
 export const useSettlementContext = () => {
   const binding = useSettlementBinding()
   const admission = useFinancePageAdmission()
-  return useFinancePageRead(['native-settlement-context'], async () => {
+  const { activeEntityId, isLoading: entityLoading, entitySelectionInvalid } = useActiveFinanceEntity()
+  return useFinancePageRead(['native-settlement-context', activeEntityId, entitySelectionInvalid], async () => {
     if (!binding || !admission.organizationId || !admission.teamId) throw new Error('Native binding unavailable')
     return readSettlementContext(await binding.adapter.context(), admission.organizationId, admission.teamId)
-  }, Boolean(binding))
+  }, Boolean(binding) && !entityLoading && !entitySelectionInvalid)
 }

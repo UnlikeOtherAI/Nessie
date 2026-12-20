@@ -11834,6 +11834,7 @@ model Attachment {
   financeCashReceiptOriginal FinanceCashReceipt?
   financeCashStatementOriginal FinanceCashStatement?
   financeRetainedFile FinanceRetainedFile?
+  financeInvoiceLogo FinanceInvoiceLogo?
   personalAssistantPortrait PersonalAssistantPortrait?
   nativeLegalRecords FinanceNativeLegalRecord[]
   financeNativeArtifactOutput FinanceNativeArtifactOutput?
@@ -19795,6 +19796,8 @@ model FinanceDraft {
   id String @id @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId String @map("team_id") @db.Uuid
+  entityKey String @default("default") @map("entity_key") @db.VarChar(64)
+  entityId String? @map("entity_id") @db.Uuid
   authorityBindingId String @map("authority_binding_id") @db.Uuid
   nativeObjectId String @map("native_object_id")
   nativeRecordId String @map("native_record_id")
@@ -19809,10 +19812,12 @@ model FinanceDraft {
   deletedAt DateTime? @map("deleted_at")
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   team Team @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  entity FinanceEntity? @relation(fields: [entityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   operations FinanceDraftOperation[] @relation("FinanceDraftOperations")
   lastReceipt FinanceDraftOperation @relation("FinanceDraftLastReceipt", fields: [lastReceiptId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "finance_draft_last_receipt_fk")
   events FinanceDraftEvent[]
   @@index([organizationId, teamId, id])
+  @@index([organizationId, teamId, entityKey, id], map: "finance_drafts_org_team_entity_idx")
   @@index([organizationId, teamId, authorityBindingId, nativeObjectId, nativeRecordId, id], map: "finance_draft_client_idx")
   @@map("finance_drafts")
 }
@@ -19948,6 +19953,7 @@ model FinanceEntity {
   cashBooks                 FinanceCashBook[]
   generalLedgerBooks        FinanceGeneralLedgerBook[]
   nativeLedgers             FinanceNativeLedger[]
+  drafts                    FinanceDraft[]
   payrollBooks              PayrollBook[]
   complianceObligations     FinanceComplianceObligation[]
   registerMonitors          FinanceRegisterMonitor[]
@@ -20684,6 +20690,7 @@ model FinanceNativeIssuerVersion {
   configuration Json
   configurationHash String @map("configuration_hash")
   commercialProfile Json? @map("commercial_profile")
+  appearance Json?
   operationId String @map("operation_id") @db.Uuid
   issuer FinanceNativeIssuer @relation(fields: [ledgerId, issuerId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
   operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
@@ -21160,6 +21167,24 @@ model FinanceRetainedFile {
   periodEvidence FinancePeriodEvidence[]
   documents FinanceRetainedDocumentCustody[]
   @@map("finance_retained_files")
+}
+
+model FinanceInvoiceLogo {
+  attachmentId String @id @map("attachment_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  entityKey String @default("default") @map("entity_key") @db.VarChar(64)
+  sha256 String @db.VarChar(64)
+  mimeType String @map("mime_type") @db.VarChar(32)
+  width Int
+  height Int
+  byteLength Int @map("byte_length")
+  createdByUserId String? @map("created_by_user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([organizationId, teamId, entityKey, createdAt(sort: Desc)], map: "finance_invoice_logos_scope_idx")
+  @@map("finance_invoice_logos")
 }
 
 /// Admission at issuance. Later holds and extensions remain in the append-only legal record.

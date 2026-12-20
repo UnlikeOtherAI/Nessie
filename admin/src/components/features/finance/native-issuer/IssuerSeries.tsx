@@ -14,6 +14,7 @@ export const IssuerSeries = ({ editor }: { editor: IssuerEditor }) => {
     loading: editor.series.isLoading,
     readError: editor.series.isError, pending: Boolean(editor.draft.draft.attempt), busy: editor.busy,
     conflict: editor.conflict, errors: editor.errors,
+    issuingCountryCode: editor.draft.draft.form.country,
   }, t)
   const { inventory, create } = model
   return <div className="grid min-w-0 gap-6">

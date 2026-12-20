@@ -81,10 +81,10 @@ export async function readFinanceDraftRevision(db: PrismaClient, actor: Authoriz
   const result = await db.$transaction(async tx => {
     await requireFinanceDraftAccess(tx, actor)
     const ledger = await tx.financeNativeLedger.findFirst({
-      where: { id: ledgerId, ...selected }, select: { id: true } })
+      where: { id: ledgerId, ...selected }, select: { id: true, entityKey: true } })
     const draft = await tx.financeDraft.findFirst({ where: { id: draftId, ...selected, deletedAt: null },
-      select: { revision: true } })
-    if (!ledger || !draft) return refuseRead('not_found')
+      select: { revision: true, entityKey: true } })
+    if (!ledger || !draft || draft.entityKey !== ledger.entityKey) return refuseRead('not_found')
     const saved = await tx.financeDraftEvent.findFirst({ where: { draftId, revision: draft.revision, ...selected },
       select: { content: true, contentHash: true } })
     if (!saved || financeDraftHash(saved.content) !== saved.contentHash) return refuseRead('invalid_history')

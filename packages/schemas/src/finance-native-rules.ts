@@ -1,5 +1,16 @@
 import { z } from 'zod'
+import { EuUkCountryCodeSchema } from './finance-entities.js'
 import { FinanceIssuerConfigurationSchema, FinanceIssuerRulesetSchema, FinancePolicyReferenceSchema } from './finance-issuer.js'
+import { FinanceIssuerStatutoryDisclosuresSchema } from './finance-invoice-appearance.js'
+import {
+  FINANCE_NATIVE_EU_UK_ISSUER_RULESETS,
+  FINANCE_NATIVE_RULES_V2_EFFECTIVE_THROUGH,
+  FINANCE_NATIVE_RULES_V2_VERSION,
+  FINANCE_NATIVE_RULE_V2_SOURCE_DATE,
+  FinanceEInvoicing2026StatusSchema,
+  FinanceInvoicingLegalFormSchema,
+  FinanceInvoicingTerritorySchema,
+} from './finance-invoicing-jurisdictions/index.js'
 import { FinanceDraftContentSchema, FinanceDraftPreviewSchema } from './finance-drafts.js'
 import { FinanceAcceptedLineSchema, FinanceNonnegativeAmountSchema, FinanceTaxComponentAmountSchema, FinanceQuantitySchema } from './finance-money.js'
 
@@ -50,6 +61,12 @@ for (const rule of FINANCE_NATIVE_ISSUER_RULESETS) {
   Object.freeze(rule.supportedCurrencyCodes)
   Object.freeze(rule.requiredIssuerFields)
 }
+export { FINANCE_NATIVE_EU_UK_ISSUER_RULESETS }
+/** Combined v1 (historical GB/CZ) + v2 (all 28 EU27 + UK) executable ruleset catalogue. */
+export const FINANCE_NATIVE_ALL_ISSUER_RULESETS = Object.freeze([
+  ...FINANCE_NATIVE_ISSUER_RULESETS,
+  ...FINANCE_NATIVE_EU_UK_ISSUER_RULESETS,
+])
 
 const Id = z.string().uuid()
 const Text = z.string().trim().min(1).max(500)
@@ -69,10 +86,10 @@ export const FinanceNativeRuleContextSchema = z.object({
 export type FinanceNativeRuleContext = z.infer<typeof FinanceNativeRuleContextSchema>
 
 export const FinanceNativeCommercialFactsSchema = z.object({
-  legalForm: z.enum(['uk_private_limited', 'cz_sro', 'other']),
+  legalForm: FinanceInvoicingLegalFormSchema,
   issuerEstablishedCountryCode: Country, debtorEstablishedCountryCode: Country,
   placeOfSupplyCountryCode: Country,
-  territory: z.enum(['great_britain', 'czech_republic', 'northern_ireland', 'other']),
+  territory: FinanceInvoicingTerritorySchema,
   recipientKind: z.enum(['business', 'consumer', 'public_authority']),
   supplyKind: z.enum(['goods', 'services', 'other']),
   supplyStatus: z.enum(['completed', 'advance', 'continuous', 'instalment', 'other']),
@@ -88,6 +105,7 @@ export const FinanceNativeCommercialFactsSchema = z.object({
   vatStatusValidFrom: DateValue, vatStatusValidThrough: DateValue.nullable(),
   issuerContact: Text,
   czechRegisterEntry: Text.nullable(),
+  statutoryDisclosures: FinanceIssuerStatutoryDisclosuresSchema.nullable().optional(),
   recipientTaxIdentifier: z.discriminatedUnion('status', [
     z.object({ status: z.literal('not_allocated') }).strict(),
     z.object({ status: z.literal('allocated'), value: Text }).strict(),
@@ -98,9 +116,14 @@ export const FinanceNativeCommercialFactsSchema = z.object({
   accountingPeriodEnd: DateValue, vatPeriodEnd: DateValue.nullable(),
   retentionExtensionThrough: DateValue.nullable(), legalHold: z.boolean(),
   accountingResponsibilityReference: Id.nullable(),
-  // Deliberately represent unsupported FX instead of treating foreign VAT as local VAT.
-  localTaxFx: z.object({ method: z.enum(['cnb_daily', 'ecb', 'hmrc_period', 'market_selling', 'other']),
-    sourceCurrency: z.string().regex(/^[A-Z]{3}$(?![\s\S])/), targetCurrency: z.enum(['GBP', 'CZK']),
+  // Optional enterprise size tier for phased national e-invoicing/e-reporting mandates (e.g. FR Sep 2026 large/ETI/VAT group vs Sep 2027 SME/micro).
+  enterpriseSizeTier: z.enum(['large_or_eti', 'vat_group', 'sme_or_micro']).optional(),
+  // Optional adopted UK VAT FX conversion method (HMRC tertiary legislation prohibits switching from HMRC period rates without HMRC agreement).
+  ukVatFxMethod: z.enum(['market_selling', 'hmrc_period']).optional(),
+  // Explicit local-currency FX rate required when VAT is charged in a foreign currency (Art. 230 / Reg 14).
+  localTaxFx: z.object({ method: z.enum(['cnb_daily', 'ecb', 'hmrc_period', 'market_selling', 'national_central_bank', 'other']),
+    sourceCurrency: z.string().regex(/^[A-Z]{3}$(?![\s\S])/),
+    targetCurrency: z.enum(['GBP', 'EUR', 'CZK', 'DKK', 'HUF', 'PLN', 'RON', 'SEK']),
     sourceUnits: z.string().regex(/^[1-9][0-9]{0,11}$(?![\s\S])/),
     targetUnits: z.string().regex(/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,8})?$(?![\s\S])/)
       .refine(value => /[1-9]/.test(value), 'FX units must be positive'),
@@ -127,6 +150,7 @@ export const FinanceNativeRuleFailureSchema = z.object({
     'numbering_policy_mismatch', 'calculation_mismatch', 'calculation_invalid', 'tax_base_rounding_unsupported',
     'tax_group_rounding_unsupported', 'local_tax_fx_missing', 'vat_fx_policy_unsupported', 'unexpected_tax_fx',
     'retention_period_invalid', 'responsibility_reference_required', 'issuer_intent_mismatch',
+    'e_invoicing_clearance_required',
     'correction_case_unsupported', 'correction_dates_invalid', 'correction_window_unsupported',
     'original_reference_invalid', 'correction_state_invalid', 'correction_capacity_exceeded',
     'correction_rounding_unsupported', 'correction_lines_invalid']),
@@ -135,20 +159,26 @@ export type FinanceNativeRuleFailure = z.infer<typeof FinanceNativeRuleFailureSc
 
 export const FinanceNativePolicyEvidenceSchema = z.object({
   inputHash: z.string().regex(/^[a-f0-9]{64}$/), inputHashVersion: z.literal('native-rules-input-v1'),
-  rulesVersion: z.literal(FINANCE_NATIVE_RULES_VERSION), country: z.enum(['GB', 'CZ']),
+  rulesVersion: z.enum([FINANCE_NATIVE_RULES_VERSION, FINANCE_NATIVE_RULES_V2_VERSION]),
+  country: EuUkCountryCodeSchema,
   effectiveFrom: z.literal(FINANCE_NATIVE_RULES_EFFECTIVE_FROM),
-  effectiveThrough: z.literal(FINANCE_NATIVE_RULES_EFFECTIVE_THROUGH),
+  effectiveThrough: z.enum([FINANCE_NATIVE_RULES_EFFECTIVE_THROUGH, FINANCE_NATIVE_RULES_V2_EFFECTIVE_THROUGH]),
   ruleset: FinanceIssuerRulesetSchema, issuerReference: FinanceIssuerConfigurationSchema.shape.reference,
   context: FinanceNativeRuleContextSchema,
   supplyDate: DateValue, issueDate: DateValue, taxPointDate: DateValue.nullable(), dueDate: DateValue,
-  taxTreatment: z.enum(['non_registered_domestic', 'domestic_standard']),
-  standardRatePercent: z.enum(['20', '21']).nullable(),
+  taxTreatment: z.enum(['non_registered_domestic', 'domestic_standard', 'reduced', 'zero', 'exempt',
+    'reverse_charge', 'out_of_scope']),
+  standardRatePercent: z.string().regex(/^(0|[1-9][0-9]*)(\.[0-9]{1,2})?$/).nullable(),
   calculation: FinanceDraftPreviewSchema,
-  localVat: z.object({ currency: z.enum(['GBP', 'CZK']), netAmount: FinanceNonnegativeAmountSchema,
+  localVat: z.object({ currency: z.enum(['GBP', 'EUR', 'CZK', 'DKK', 'HUF', 'PLN', 'RON', 'SEK']),
+    netAmount: FinanceNonnegativeAmountSchema,
     taxAmount: FinanceNonnegativeAmountSchema }).strict().nullable(),
   minimumRetainThrough: DateValue, legalHold: z.boolean(),
-  sourceIds: z.array(Text).min(1), sourceAccessDate: z.literal(FINANCE_NATIVE_RULE_SOURCE_DATE),
+  sourceIds: z.array(Text).min(1),
+  sourceAccessDate: z.enum([FINANCE_NATIVE_RULE_SOURCE_DATE, FINANCE_NATIVE_RULE_V2_SOURCE_DATE]),
   roundingInterpretation: z.literal('bounded_product_policy_not_universal_statutory_method'),
+  mandatoryStatements: z.array(Text).max(20).optional(),
+  eInvoicingStatus: FinanceEInvoicing2026StatusSchema.optional(),
   // Rules validation cannot attest to a deployed correction service, retention store or current grants.
   effectAdmission: z.literal('requires_current_service_admission'),
   issueReadiness: z.literal('unavailable'),
@@ -173,7 +203,7 @@ export const FinanceNativeCorrectionRuleInputSchema = z.object({
   originalDocument: z.object({ id: Id, revision: z.number().int().positive().safe(),
     number: DocumentNumber, issueDate: DateValue }).strict(),
   correctionCase: z.enum(['agreed_price_reduction', 'increase', 'tax_error', 'bad_debt', 'void', 'other']),
-  reason: Text, eventDate: DateValue, issueDate: DateValue, vatStatusUnchanged: z.boolean(),
+  reason: Text, eventDate: DateValue, awarenessDate: DateValue.optional(), issueDate: DateValue, vatStatusUnchanged: z.boolean(),
   refundOrOffsetDate: DateValue.nullable(),
   accountingPeriodEnd: DateValue, vatPeriodEnd: DateValue.nullable(),
   retentionExtensionThrough: DateValue.nullable(), legalHold: z.boolean(),
@@ -191,7 +221,8 @@ export const FinanceNativeCorrectionRuleResultSchema = z.discriminatedUnion('sta
     inputHashVersion: z.literal('native-rules-input-v1'),
     originalDocument: FinanceNativeCorrectionRuleInputSchema.shape.originalDocument,
     correctionPolicy: FinancePolicyReferenceSchema, reason: Text, correctionDate: DateValue, issueDate: DateValue,
-    recognition: z.enum(['requires_refund_or_offset', 'requires_recipient_availability_efforts', 'commercial_only']),
+    recognition: z.enum(['requires_refund_or_offset', 'requires_recipient_availability_efforts',
+      'statutory_credit_note', 'commercial_only']),
     refundOrOffsetDate: DateValue.nullable(),
     minimumRetainThrough: DateValue, legalHold: z.boolean(), taxRecognitionPeriodPending: z.boolean(),
     displayDirection: z.literal('reduction'),
@@ -201,6 +232,10 @@ export const FinanceNativeCorrectionRuleResultSchema = z.discriminatedUnion('sta
     cumulativeCredits: z.array(CreditState).min(1).max(1000),
     netAmount: FinanceNonnegativeAmountSchema, taxAmount: FinanceNonnegativeAmountSchema,
     grossAmount: FinanceNonnegativeAmountSchema,
+    creditLocalVat: z.object({ currency: z.enum(['GBP', 'EUR', 'CZK', 'DKK', 'HUF', 'PLN', 'RON', 'SEK']),
+      netAmount: FinanceNonnegativeAmountSchema,
+      taxAmount: FinanceNonnegativeAmountSchema }).strict().nullable().optional(),
+    creditMandatoryStatements: z.array(Text).max(20).optional(),
   }).strict(),
 ])
 export type FinanceNativeCorrectionRuleResult = z.infer<typeof FinanceNativeCorrectionRuleResultSchema>

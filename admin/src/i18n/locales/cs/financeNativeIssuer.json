@@ -4,8 +4,8 @@
   "identity": "Identifikace firmy",
   "commercial": "Kontakt a zápis v rejstříku",
   "countryAndRules": "Země, měna a pravidla",
-  "countryHint": "Zadejte dvoupísmenné kódy zemí a třípísmenný kód měny. Chybějící údaje zůstanou nevyplněné.",
-  "supportedBounds": "Pravidla pro rok 2026 pokrývají dokončená tuzemská plnění mezi podnikateli u britských společností private limited ve Velké Británii a českých s.r.o., v běžném režimu neplátce nebo se základní sazbou DPH. Ostatní případy nejsou podporovány.",
+  "countryHint": "Vyberte zemi vystavení z 27 členských států EU a Spojeného království, měnu a sadu pravidel pro rok 2026.",
+  "supportedBounds": "Pravidla pro rok 2026 pokrývají tuzemské faktury (základní, snížená, nulová sazba, osvobozené a neplátci), přenesení daňové povinnosti v EU (B2B reverse charge), vývoz mimo EU a přepočet DPH v cizí měně pro všech 27 zemí EU a Spojené království.",
   "vat": "Časová platnost registrace k DPH",
   "datedHint": "Uveďte skutečná data platnosti. Neznámý konec platnosti není totéž jako neomezená platnost. Použijte formát RRRR-MM-DD.",
   "ukTaxPoint": "Okamžik vzniku britské DPH",
@@ -46,20 +46,57 @@
     "vatUntil": "Stav DPH platí do",
     "vatEnd": "Konec platnosti stavu DPH",
     "contact": "Kontaktní údaje vystavovatele",
-    "registerEntry": "Zápis v českém obchodním rejstříku",
+    "registerEntry": "Zápis v obchodním rejstříku",
     "ukMethod": "Pravidlo vzniku britské DPH",
     "ukFrom": "Pravidlo platí od",
     "ukUntil": "Pravidlo platí do",
     "ukEnd": "Konec platnosti pravidla",
     "kind": "Typ dokladu",
     "prefix": "Předpona čísla",
-    "firstNumber": "První číslo"
+    "firstNumber": "První číslo",
+    "tradingName": "Obchodní označení (volitelné)",
+    "placeOfRegistration": "Místo registrace (např. England and Wales)",
+    "managingDirectors": "Jednatelé / statutární orgán",
+    "shareCapital": "Základní kapitál",
+    "taxOffice": "Finanční úřad (DOY / Finanzamt)",
+    "latePaymentTerms": "Ujednání o úroku z prodlení a nákladech vymáhání",
+    "soleShareholderNotice": "Upozornění na jediného společníka / likvidaci",
+    "smallBusinessExemptionNotice": "Prohlášení o osvobození od DPH pro malé podniky",
+    "website": "Webová stránka",
+    "phone": "Telefon",
+    "fTaxApproved": "Schváleno pro F-skatt (Godkänd för F-skatt)",
+    "inLiquidation": "Společnost je v likvidaci",
+    "bankAccountHolder": "Majitel účtu",
+    "bankName": "Název banky",
+    "iban": "IBAN",
+    "bic": "BIC / SWIFT",
+    "ukSortCode": "Britský sort code (např. 04-00-04)",
+    "ukAccountNumber": "Britské číslo účtu (8 číslic)",
+    "czAccountNumber": "České číslo účtu (např. 123456789/0800)",
+    "paymentReferencePrefix": "Předpona variabilního symbolu",
+    "paymentInstructions": "Platební instrukce",
+    "defaultDueDays": "Výchozí splatnost (dny)",
+    "defaultTerms": "Výchozí platební podmínky",
+    "headerNote": "Poznámka v hlavičce",
+    "footerNote": "Poznámka v patičce",
+    "enterpriseSizeTier": "Velikost podniku (francouzská e-fakturace)",
+    "ukVatFxMethod": "Zvolená metoda směnného kurzu DPH ve Spojeném království"
   },
   "options": {
     "legalForm": {
       "uk_private_limited": "Britská private limited company",
       "cz_sro": "Česká s.r.o.",
-      "other": "Jiná (nepodporovaná)"
+      "other": "Jiná (nepodporovaná)",
+      "eu_private_limited": "Evropská společnost s r.o. (GmbH / SARL / BV / SRL / Sp. z o.o. / SL)",
+      "uk_plc": "Britská veřejná akciová společnost (PLC)",
+      "uk_llp": "Britská společnost LLP",
+      "uk_sole_trader": "Britský živnostník (sole trader)",
+      "cz_as": "Česká akciová společnost (a.s.)",
+      "cz_osvc": "Česká OSVČ",
+      "eu_public_limited": "Evropská akciová společnost (AG / SA / NV / SpA)",
+      "eu_partnership": "Evropská osobní společnost",
+      "eu_sole_trader": "Evropský živnostník / OSVČ",
+      "eu_branch": "Evropský odštěpný závod / pobočka"
     },
     "rules": {
       "GB": "Britské tuzemské firemní doklady — 2026",
@@ -70,7 +107,8 @@
       "great_britain": "Velká Británie",
       "czech_republic": "Česká republika",
       "northern_ireland": "Severní Irsko (nepodporované)",
-      "other": "Jiné (nepodporované)"
+      "other": "Jiné (nepodporované)",
+      "eu_mainland": "Pevninská EU"
     },
     "regime": {
       "ordinary": "Běžný",
@@ -102,6 +140,15 @@
     "kind": {
       "invoice": "Faktura",
       "credit": "Opravný doklad"
+    },
+    "enterpriseSizeTier": {
+      "large_or_eti": "Velký podnik nebo ETI (od září 2026)",
+      "vat_group": "Skupina DPH / assujetti unique (od září 2026)",
+      "sme_or_micro": "Malý, střední nebo mikropodnik (od září 2027)"
+    },
+    "ukVatFxMethod": {
+      "market_selling": "Tržní prodejní kurz UK v den zdanitelného plnění (podporováno offline)",
+      "hmrc_period": "Obdobové kurzy HMRC (nepodporováno offline; změna vyžaduje souhlas HMRC)"
     }
   },
   "seriesTitle": "Číselné řady",
@@ -136,7 +183,8 @@
   "tabs": {
     "identity": "Firemní údaje",
     "tax": "Daně a pravidla",
-    "series": "Číslování"
+    "series": "Číslování",
+    "appearance": "Vzhled a logo"
   },
   "status": {
     "local": "Vaše změny jsou uchovány na tomto zařízení.",
@@ -151,5 +199,97 @@
     "denied": "Aktuální oprávnění tuto akci nepovoluje. Původní požadavek zůstává uchován pro obnovení výsledku. Požádejte správce týmu o pomoc v nastavení financí v části Přístup.",
     "invalid": "Zkontrolujte označená pole. Chybějící skutečnosti lze ponechat nevyplněné.",
     "review": "Před uložením porovnejte zachované změny s aktuální verzí."
-  }
+  },
+  "entityBar": {
+    "label": "Obchodní subjekt pro nastavení fakturace",
+    "title": "Obchodní subjekt",
+    "hint": "Každá společnost v tomto týmu má vlastní adresy, zákonné údaje, logo, vzhled, bankovní spojení, číselné řady i faktury.",
+    "prefillHint": "Pro subjekt {{name}} ({{country}}) zatím nejsou uloženy údaje výstavce. Předvyplňte je ze záznamu subjektu.",
+    "prefillAction": "Předvyplnit z obchodního subjektu"
+  },
+  "jurisdiction": {
+    "title": "{{country}} ({{code}}) — fakturační legislativa 2026",
+    "none": "Žádná",
+    "eInvoicingPdfAllowed": "PDF povoleno (tuzemské B2B)",
+    "eInvoicingMandate": "Povinná e-fakturace 2026",
+    "currency": "Zákonná měna",
+    "standardVat": "Základní DPH",
+    "reducedVat": "Snížené sazby DPH",
+    "vatIdentifier": "DIČ / VAT ID",
+    "register": "Obchodní rejstřík",
+    "retention": "Minimální archivace",
+    "retentionYears": "{{years}} let",
+    "legalBasis": "Základ: {{vatAct}}. Lhůta vystavení: {{deadline}}. DPH v cizí měně: {{fx}}."
+  },
+  "appearance": {
+    "logoTitle": "Logo společnosti",
+    "logoHint": "Nahrajte logo ve formátu PNG nebo JPEG (do 2 MiB, 16–4096 px). Zobrazí se na budoucích PDF a tiskových fakturách tohoto subjektu.",
+    "logoAlt": "Logo společnosti na faktuře",
+    "noLogo": "Logo není nahráno",
+    "uploadLogo": "Nahrát logo",
+    "replaceLogo": "Nahradit logo",
+    "removeLogo": "Odebrat logo",
+    "logoMeta": "{{width}} × {{height}} px · {{kb}} KB",
+    "logoPlacement": "Zarovnání loga",
+    "logoSize": "Velikost loga",
+    "placements": {
+      "left": "Vlevo",
+      "center": "Na střed",
+      "right": "Vpravo"
+    },
+    "sizes": {
+      "small": "Malé",
+      "medium": "Střední",
+      "large": "Velké"
+    },
+    "logoErrors": {
+      "too_large": "Soubor loga přesahuje limit 2 MiB.",
+      "unsupported_format": "Nahrajte platný obrázek PNG nebo JPEG. SVG a jiné formáty nejsou povoleny.",
+      "invalid_dimensions": "Rozměry loga musí být mezi 16 px a 4096 px.",
+      "corrupt_image": "Obrázek se nepodařilo bezpečně dekódovat pro výstup do PDF.",
+      "denied": "Pro nahrání loga potřebujete oprávnění správce výstavce.",
+      "unavailable": "Nahrání loga selhalo. Zkontrolujte připojení a zkuste to znovu."
+    },
+    "layoutTitle": "Šablona a rozvržení",
+    "layoutHint": "Vyberte vzhled faktur a zobrazené sloupce. Uložené změny platí pro budoucí faktury a nemění dříve vystavené doklady.",
+    "template": "Šablona faktury",
+    "templates": {
+      "classic": "Klasická",
+      "modern": "Moderní",
+      "minimal": "Minimalistická",
+      "executive": "Reprezentativní"
+    },
+    "paperSize": "Formát papíru",
+    "accentColor": "Doplňková barva",
+    "documentLocale": "Jazyk faktury",
+    "localeDefault": "Výchozí pro zemi ({{locale}})",
+    "showLineNumbers": "Zobrazit čísla řádků",
+    "showUnitPrice": "Zobrazit jednotkovou cenu",
+    "showDiscountColumn": "Zobrazit sloupec slevy",
+    "showTaxBreakdown": "Zobrazit rozpis DPH",
+    "showPaymentDetails": "Zobrazit bankovní a platební údaje",
+    "paymentDetails": "Bankovní a platební údaje",
+    "paymentHint": "Tiskne se v platebním poli na fakturách vystavených tímto subjektem.",
+    "previewTitle": "Živý náhled faktury",
+    "previewMeta": "{{paper}} · ukázka {{country}}",
+    "downloadSamplePdf": "Stáhnout ukázkové PDF",
+    "previewFailed": "Ukázkové PDF se nepodařilo vygenerovat. Zkontrolujte barvu a bankovní údaje.",
+    "sampleInvoiceHeading": "Faktura",
+    "sampleBusinessName": "Ukázková společnost ({{country}})",
+    "sampleBillTo": "Odběratel",
+    "sampleCustomerName": "Ukázkový klient s.r.o.",
+    "sampleCustomerAddress": "Klientská 42, {{country}}",
+    "sampleIssueDate": "Datum vystavení",
+    "sampleDueDays": "Splatnost",
+    "sampleDescription": "Popis",
+    "sampleQty": "Mn.",
+    "sampleUnit": "Cena/j.",
+    "sampleTotal": "Celkem",
+    "sampleLine1": "Poradenské služby",
+    "sampleLine2": "Úvodní revize",
+    "sampleNet": "Základ",
+    "sampleVat": "DPH ({{rate}} %)",
+    "sampleTotalLabel": "Celkem"
+  },
+  "seriesIssuedCount": "Číslováno v řadě"
 }

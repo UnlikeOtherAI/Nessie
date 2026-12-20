@@ -28,20 +28,29 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
       evidence.push({ width, state, name, url: page.url() })
     }
+    const selectTab = async name => {
+      await page.locator('[role="tab"], button[aria-haspopup="listbox"]').first().waitFor()
+      const tab = page.getByRole('tab', { name, exact: true })
+      if (await tab.count() > 0) await tab.click()
+      else {
+        await page.locator('button[aria-haspopup="listbox"]').first().click()
+        await page.getByRole('option', { name, exact: true }).click()
+      }
+    }
     try {
       await page.goto(base + '/e2e/finance-native-issuer/index.html?state=' + state)
       if (state === 'denied') { await page.getByText(/do not have current access/).waitFor(); await take('denied'); continue }
       const legal = page.getByRole('textbox', { name: 'Legal business name', exact: true }); await legal.waitFor()
       assert.equal(await legal.isDisabled(), state === 'viewOnly')
       await take('identity')
-      await page.getByRole('tab', { name: 'Tax and rules', exact: true }).click()
+      await selectTab('Tax and rules')
       await page.getByText('Country, currency and rules', { exact: true }).waitFor(); await take('tax')
-      await page.getByRole('tab', { name: 'Numbering', exact: true }).click(); await take('series')
+      await selectTab('Numbering'); await take('series')
       if (state === 'viewOnly') {
         assert.equal(await page.getByRole('button', { name: 'Create numbering series', exact: true }).count(), 0)
         continue
       }
-      await page.getByRole('tab', { name: 'Business details', exact: true }).click()
+      await selectTab('Business details')
       await legal.fill('Fixture saved business')
       await page.evaluate(() => window.__issuerFixture.loseResponse())
       await page.getByRole('button', { name: 'Save issuer details', exact: true }).click()

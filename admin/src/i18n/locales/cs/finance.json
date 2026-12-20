@@ -2000,7 +2000,8 @@
       "save": "Uložit subjekt",
       "manage": "Spravovat subjekty",
       "setDefault": "Nastavit jako výchozí",
-      "archive": "Archivovat"
+      "archive": "Archivovat",
+      "invoiceSettings": "Nastavení fakturace"
     },
     "validation": {
       "nameRequired": "Zadejte název subjektu.",
