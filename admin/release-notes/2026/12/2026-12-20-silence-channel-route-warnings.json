@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Silence React Router leaf-route console warnings on Channels and Family routes",
+  "changes": [
+    "Added explicit null elements to parent-rendered leaf child routes under Channels and Family sections so navigating between conversations, lists, notes, and child pages no longer emits React Router console warnings. This internal change has no visible effect."
+  ]
+}

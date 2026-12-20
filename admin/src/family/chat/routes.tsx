@@ -20,10 +20,10 @@ export const createFamilyChatRoutes = (
     path: '/family/chat',
     element: lazyElement(FamilyChatPage, 'list'),
     children: [
-      { index: true },
+      { index: true, element: null },
       { path: 'new', element: lazyElement(FamilyNewChatPage, 'list') },
-      { path: ':channelId/threads/:threadId/replies/:rootMessageId' },
-      { path: ':channelId' },
+      { path: ':channelId/threads/:threadId/replies/:rootMessageId', element: null },
+      { path: ':channelId', element: null },
     ],
   },
 ]

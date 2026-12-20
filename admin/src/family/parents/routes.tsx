@@ -25,9 +25,9 @@ export const createFamilyParentsRoutes = (
     path: '/family/parents/children/:userId',
     element: lazyElement(FamilyChildPage, 'detail'),
     children: [
-      { index: true },
-      { path: 'chats/:threadId' },
-      { path: 'memories' },
+      { index: true, element: null },
+      { path: 'chats/:threadId', element: null },
+      { path: 'memories', element: null },
     ],
   },
 ]
