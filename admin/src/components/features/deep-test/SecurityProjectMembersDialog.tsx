@@ -89,8 +89,8 @@ export const SecurityProjectMembersDialog = ({
                         .catch((err) => setError(err instanceof Error ? err.message : common('forms.actionFailed')))
                         .finally(() => setBusy(false))
                     }}
-                    size="sm"
-                    variant="ghost"
+                    compact
+                    variant="secondary"
                   >
                     {projects('membersDialog.remove')}
                   </Button>

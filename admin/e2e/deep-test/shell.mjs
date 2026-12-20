@@ -126,8 +126,8 @@ const createLiveBridge = (seed) => {
     return [...byId.values()]
   }
 
-  const install = async (context) => {
-    await context.route('**/api/v1/identity/users**', async (route) => {
+  const install = async (page) => {
+    await page.route('**/api/v1/identity/users**', async (route) => {
       const resp = await route.fetch()
       const json = await resp.json()
       const items = Array.isArray(json?.data) ? json.data : []
@@ -142,7 +142,7 @@ const createLiveBridge = (seed) => {
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: items }) })
     })
 
-    await context.route('**/api/v1/integrations/deeptest/**', async (route) => {
+    await page.route('**/api/v1/integrations/deeptest/**', async (route) => {
       const url = new URL(route.request().url())
       const path = url.pathname.replace(/^\/api\/v1\/integrations\/deeptest/, '')
       const method = route.request().method()
@@ -307,8 +307,8 @@ const createLiveBridge = (seed) => {
 const walk = async (browser, seed, name) => {
   const context = await openViewportContext(browser, { name, token: seed.token })
   const bridge = createLiveBridge(seed)
-  await bridge.install(context)
   const { errors, page } = await context.newPage()
+  await bridge.install(page)
   const seen = (testId) => page.locator(`[data-testid="${testId}"]`).filter({ visible: true }).last()
   const at = (path) => page.waitForURL((url) => url.pathname === path, { timeout: 60_000 })
   const fits = async (frame) => {
