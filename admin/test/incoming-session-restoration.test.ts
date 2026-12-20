@@ -231,9 +231,10 @@ test('a throttled short tenant handoff still returns to its source for a fresh p
     location: { origin: 'https://acme.nessie.works', hostname: 'acme.nessie.works',
       assign: (href: string) => { assigned = href } },
   } })
+  let restore: ReturnType<typeof createIncomingSessionRestoration> | null = null
   try {
     const state = fixture()
-    const restore = createIncomingSessionRestoration({ kind: 'handoff', proof: 'short-proof', cleanPath: '/design/channels' })
+    restore = createIncomingSessionRestoration({ kind: 'handoff', proof: 'short-proof', cleanPath: '/design/channels' })
     const urls: string[] = []
     t.mock.method(globalThis, 'fetch', async url => {
       urls.push(String(url))
@@ -253,6 +254,7 @@ test('a throttled short tenant handoff still returns to its source for a fresh p
     assert.equal(urls.length, 3, 'explicit recovery remains available if navigation did not complete')
     assert.equal(state.applied.length, 0)
   } finally {
+    restore?.dispose()
     if (previous) Object.defineProperty(globalThis, 'window', previous)
     else Reflect.deleteProperty(globalThis, 'window')
   }
