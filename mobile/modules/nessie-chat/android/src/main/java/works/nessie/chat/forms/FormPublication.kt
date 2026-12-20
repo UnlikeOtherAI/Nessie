@@ -55,9 +55,8 @@ internal fun FormPublication(
     val result = rendered.value ?: return
     if (previewOnly) {
         val document = result.text("preview")
-        val preview = remember(document, form.toString()) { publicationPreview(document, form) }
-        if (preview == null) NessieErrorState(formsCopy(session, "loadFailedOne"))
-        else key(document) { FormPreview(session, preview) }
+        if (document.isBlank()) NessieErrorState(formsCopy(session, "loadFailedOne"))
+        else NessieHTMLPreview(document)
         return
     }
     val hosted = result.text("pageURL")

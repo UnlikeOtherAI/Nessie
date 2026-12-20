@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { View } from 'react-native'
+import { NessieHTMLPreview } from '../../containers/NessieHTMLPreview'
 import { NessieButton, NessieButtonRow, NessieLink } from '../../actions/NessieButton'
 import {
   NessieCard,
@@ -17,6 +18,7 @@ import { NessieTopBar } from '../../screens/NessieBars'
 import { NessieBottomBar, NessiePageHeader, NessiePageMargin, NessieScreen } from '../../screens/NessieScreen'
 import { nessieConfirm } from '../../screens/NessieSheet'
 import type { NessieToast } from '../../states/NessieStates'
+import { NessieText } from '../../theme/primitives'
 import { space } from '../../theme/tokens.generated'
 import { noop } from '../furniture'
 import type { ExampleProps } from '../furniture'
@@ -82,6 +84,16 @@ export function DetailExample(props: ExampleProps) {
           />
         </NessieNotice>
       </NessiePageMargin>
+      <NessieHTMLPreview
+        html="<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>"
+        height={160}
+        renderDocument={() => (
+          <View>
+            <NessieText variant="title">Renewal reminder</NessieText>
+            <NessieText>Your plan renews on Friday.</NessieText>
+          </View>
+        )}
+      />
       <NessieSection title="Details">
         <NessieValueRow label="Customer" value="Brightwater Ltd" />
         <NessieValueRow label="Due" value="12 Dec 2026" tone="danger" />
