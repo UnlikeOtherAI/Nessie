@@ -1,4 +1,9 @@
+import NessieUI
 import SwiftUI
+
+private extension ChatValue {
+  var messageID: String { self["id"].text }
+}
 
 private enum T3DetailDrawer: Equatable {
   case terminal
@@ -25,9 +30,16 @@ struct DevT3SessionDetailPage: View {
   @State private var draft = ""
   @State private var sending = false
   @State private var sendError: String?
-  @State private var selectedProvider = "antigravity"
+  @State private var selectedProvider = ""
+  @State private var changedModel = false
+  @State private var loadID = UUID()
   @State private var selectedModel: String?
   @State private var localSteers: [(id: String, text: String, at: String, notified: String?)] = []
+  @State private var olderMessages: [ChatValue] = []
+  @State private var pagedCursor: String?
+  @State private var pagedHasMore: Bool?
+  @State private var loadingEarlier = false
+  @State private var interrupting = false
 
   private var encodedExecutor: String {
     executorID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? executorID
@@ -58,7 +70,13 @@ struct DevT3SessionDetailPage: View {
     let name = detail["launchingAgent"]["name"].text
     return name.isEmpty ? nil : name
   }
-  private var canSend: Bool { detail["canSend"].yes }
+  private var canSend: Bool { detail["canSend"].yes && loadError == nil }
+  private var activeRunID: String? {
+    detail["runs"].items.reversed().first { run in
+      ["preparing", "running", "starting", "waiting"].contains(run["status"].text)
+    }?["id"].text
+  }
+
   private var externalURL: URL? {
     let envID = detail["environmentId"].text
     guard !envID.isEmpty else { return nil }
@@ -69,7 +87,7 @@ struct DevT3SessionDetailPage: View {
     let list = detail["providers"].items.map { entry in
       (entry["provider"].text, entry["models"].items.map(\.text).filter { !$0.isEmpty })
     }.filter { !$0.0.isEmpty }
-    return list.isEmpty ? [(selectedProvider, selectedModel.map { [$0] } ?? [])] : list
+    return list
   }
 
   var body: some View {
@@ -102,23 +120,32 @@ struct DevT3SessionDetailPage: View {
             .padding(.top, 24)
           } else {
             let serverMessages = detail["messages"].items
+            let seenIDs = Set(serverMessages.map { $0["id"].text }.filter { !$0.isEmpty })
+            let combinedMessages = olderMessages.filter { !seenIDs.contains($0["id"].text) } + serverMessages
+            let currentCursor = pagedCursor ?? (detail["historyCursor"].text.isEmpty ? nil : detail["historyCursor"].text)
+            let hasMore = pagedHasMore ?? detail["hasMoreHistory"].yes
             let serverUserTexts = Set(
-              serverMessages
+              combinedMessages
                 .filter { $0["kind"].text == "user" }
                 .map { $0["text"].text.trimmingCharacters(in: .whitespacesAndNewlines) }
             )
             let pendingSteers = localSteers.filter {
               !serverUserTexts.contains($0.text.trimmingCharacters(in: .whitespacesAndNewlines))
             }
-            if serverMessages.isEmpty && pendingSteers.isEmpty {
+            if hasMore, currentCursor != nil {
+              NessieLoadMore(loadingEarlier ? .loading : .more, title: L("Earlier messages")) {
+                Task { await loadEarlier() }
+              }
+            }
+            if combinedMessages.isEmpty && pendingSteers.isEmpty {
               Text(canSend
                 ? "Connected to \(machineLabel). Type below to steer this session."
-                : "Viewing local T3 session on \(machineLabel). Link this computer as a Dev environment to steer.")
+                : L("Loading…"))
                 .font(.subheadline)
                 .foregroundStyle(palette.textMuted)
                 .padding(.top, 8)
             }
-            ForEach(Array(serverMessages.enumerated()), id: \.offset) { _, msg in
+            ForEach(combinedMessages, id: \.messageID) { msg in
               messageBubble(
                 kind: msg["kind"].text,
                 text: msg["text"].text,
@@ -171,8 +198,16 @@ struct DevT3SessionDetailPage: View {
       draft = ""
       sendError = nil
       localSteers = []
+      olderMessages = []
+      pagedCursor = nil
+      pagedHasMore = nil
       drawer = nil
-      await load()
+      detail = .null
+      changedModel = false
+      while !Task.isCancelled {
+        await load()
+        do { try await Task.sleep(for: .seconds(5)) } catch { return }
+      }
     }
   }
 
@@ -261,7 +296,7 @@ struct DevT3SessionDetailPage: View {
 
   private var composerBar: some View {
     HStack(spacing: 8) {
-      TextField(canSend ? "Ask anything" : "Read-only — link Dev environment", text: $draft, axis: .vertical)
+      TextField(canSend ? "Ask anything" : L("Loading…"), text: $draft, axis: .vertical)
         .lineLimit(1...4)
         .disabled(!canSend)
         .textFieldStyle(.plain)
@@ -272,6 +307,7 @@ struct DevT3SessionDetailPage: View {
           let models = option.models.isEmpty ? [nil as String?] : option.models.map { Optional($0) }
           ForEach(Array(models.enumerated()), id: \.offset) { _, model in
             Button {
+              changedModel = true
               selectedProvider = option.provider
               selectedModel = model
             } label: {
@@ -293,15 +329,20 @@ struct DevT3SessionDetailPage: View {
         .padding(.vertical, 6)
       }
       .accessibilityLabel("Choose provider")
-      Button {
-        Task { await sendMessage() }
-      } label: {
-        Image(systemName: "arrow.up.circle.fill")
-          .font(.system(size: 28))
+      if canSend && activeRunID != nil && draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        NessieButton(L("Stop"), size: .compact, destructive: true) { Task { await stopSession() } }
+          .disabled(interrupting)
+      } else {
+        Button {
+          Task { await sendMessage() }
+        } label: {
+          Image(systemName: "arrow.up.circle.fill")
+            .font(.system(size: 28))
+        }
+        .disabled(!canSend || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || sending)
+        .padding(.trailing, 6)
+        .accessibilityLabel("Send")
       }
-      .disabled(!canSend || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || sending)
-      .padding(.trailing, 6)
-      .accessibilityLabel("Send")
     }
     .background(Color.primary.opacity(0.08))
     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -310,19 +351,64 @@ struct DevT3SessionDetailPage: View {
   }
 
   private func load() async {
+    let id = UUID()
+    loadID = id
     loading = detail == .null
-    loadError = nil
     do {
       let result = try await api.get(detailPath)
+      guard id == loadID, !Task.isCancelled else { return }
+      let current = detail["messages"].items
+      let first = result["messages"].items.first?.messageID
+      if result["hasMoreHistory"].yes, detail["environmentId"] == result["environmentId"],
+         let index = current.firstIndex(where: { $0.messageID == first }) {
+        olderMessages.append(contentsOf: current.prefix(index))
+      } else {
+        olderMessages = []
+        pagedCursor = nil
+        pagedHasMore = nil
+      }
       detail = result
-      let initialProvider = result["session"]["provider"].text
-      if !initialProvider.isEmpty { selectedProvider = initialProvider }
-      let initialModel = result["session"]["model"].text
-      if !initialModel.isEmpty { selectedModel = initialModel }
+      loadError = nil
+      if !changedModel {
+        selectedProvider = result["session"]["provider"].text
+        selectedModel = result["session"]["model"].text
+      }
     } catch {
+      guard id == loadID, !Task.isCancelled else { return }
       loadError = error.localizedDescription
     }
     loading = false
+  }
+
+  private func loadEarlier() async {
+    let cursor = pagedCursor ?? (detail["historyCursor"].text.isEmpty ? nil : detail["historyCursor"].text)
+    guard let cursor, !loadingEarlier, pagedHasMore != false else { return }
+    loadingEarlier = true
+    defer { loadingEarlier = false }
+    let encodedCursor = cursor.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? cursor
+    sendError = nil
+    do {
+      let page = try await api.get(detailPath + "/history?cursor=\(encodedCursor)")
+      guard !Task.isCancelled, cursor == (pagedCursor ?? detail["historyCursor"].text) else { return }
+      var seen = Set(olderMessages.map(\.messageID))
+      olderMessages = page["messages"].items.filter { seen.insert($0.messageID).inserted } + olderMessages
+      let next = page["nextCursor"].text
+      pagedCursor = next.isEmpty ? nil : next
+      pagedHasMore = page["hasMoreHistory"].yes
+    } catch { sendError = L("Earlier messages could not be loaded.") }
+  }
+
+  private func stopSession() async {
+    guard canSend, let runID = activeRunID, !interrupting else { return }
+    interrupting = true
+    defer { interrupting = false }
+    let body: [String: Any] = ["runId": runID]
+    do {
+      _ = try await api.get(detailPath + "/interrupt", "POST", body)
+      await load()
+    } catch {
+      sendError = error.localizedDescription
+    }
   }
 
   private func sendMessage() async {
@@ -333,11 +419,14 @@ struct DevT3SessionDetailPage: View {
     let actionID = UUID().uuidString
     var body: [String: Any] = [
       "message": text,
-      "provider": selectedProvider,
-      "steer": true,
+      "steer": activeRunID != nil,
       "clientActionId": actionID,
     ]
-    if let model = selectedModel { body["model"] = model }
+    if let runID = activeRunID { body["targetRunId"] = runID }
+    if changedModel {
+      body["provider"] = selectedProvider
+      if let model = selectedModel { body["model"] = model }
+    }
     do {
       let result = try await api.get(detailPath + "/send", "POST", body)
       if result["delivered"].yes {

@@ -229,7 +229,8 @@ function T3Row({ palette, item, slim, onOpen }: {
 export function AndroidDevLocalT3Sections({ api, palette, other, navigate }: {
   api: ChatSession; palette: Palette; other: ChatRecord[]; navigate: (path: string) => void
 }) {
-  const localT3 = useDevRead(api, '/api/v1/executors/dev/machines/t3-sessions', () => 10_000)
+  const localT3 = useDevRead(api, '/api/v1/executors/dev/machines/t3-sessions', value =>
+    records(value).some(list => list.enabled && list.available && !list.snapshot) ? 3_000 : 10_000, true)
   const [workingOpen, setWorkingOpen] = useState(true)
   const [snoozedOpen, setSnoozedOpen] = useState(false)
   const [settledOpen, setSettledOpen] = useState(true)

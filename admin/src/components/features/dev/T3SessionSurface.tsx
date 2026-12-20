@@ -1,23 +1,22 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScreenHeader, type ScreenHeaderProps } from '../../shared/ScreenHeader'
 import { T3ProviderIcon } from './T3ProviderIcons'
+import type { T3RespondPayload } from './T3RuntimeRequestCard'
 import { T3SessionDrawerPanel, type T3HeaderDrawer } from './T3SessionDrawers'
+import {
+  T3SessionTimeline,
+  type T3LocalMessageItem,
+  type T3ProjectedTurnItemRow,
+  type T3RuntimeRequestSummary,
+} from './T3SessionTimeline'
 
-export type { T3HeaderDrawer }
+export type { T3HeaderDrawer, T3LocalMessageItem, T3ProjectedTurnItemRow, T3RuntimeRequestSummary }
 
 export type T3LocalProviderOption = {
   provider: string
+  label?: string
   models: string[]
-}
-
-export type T3LocalMessageItem = {
-  id: string
-  kind: 'user' | 'assistant' | 'tool' | 'status'
-  text: string
-  at: string | null
-  steered?: boolean
-  notifiedAgent?: string | null
 }
 
 const PROVIDER_LABELS: Record<string, string> = {
@@ -30,15 +29,8 @@ const PROVIDER_LABELS: Record<string, string> = {
   gemini: 'Gemini',
 }
 
-const providerDisplayName = (provider: string): string =>
-  PROVIDER_LABELS[provider] ?? provider
-
-const formatClockTime = (iso: string | null): string => {
-  if (!iso) return ''
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return ''
-  return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date)
-}
+const providerDisplayName = (provider: string, label?: string): string =>
+  label || PROVIDER_LABELS[provider] || provider
 
 export type T3SessionSurfaceProps = {
   title: string
@@ -48,8 +40,27 @@ export type T3SessionSurfaceProps = {
   machineLabel: string
   threadId: string
   branch?: string | null
+  worktreePath?: string | null
   pullRequestCount?: number
   messages: readonly T3LocalMessageItem[]
+  pendingSteers?: readonly T3LocalMessageItem[]
+  items?: readonly T3ProjectedTurnItemRow[]
+  hydratedItems?: Readonly<Record<string, Record<string, unknown>>>
+  runtimeRequests?: readonly T3RuntimeRequestSummary[]
+  hasMoreHistory?: boolean
+  loadingEarlier?: boolean
+  historyError?: string | null
+  onLoadEarlier?: () => void
+  onLoadItem?: (sourceThreadId: string, itemId: string) => Promise<void>
+  onLoadWork?: (anchor: T3ProjectedTurnItemRow) => Promise<void>
+  onRespond?: (payload: T3RespondPayload) => Promise<void>
+  responding?: boolean
+  activeRunId?: string | null
+  interrupting?: boolean
+  onInterrupt?: () => void
+  bridgeReady?: boolean
+  bridgeError?: string | null
+  onInspect?: (kind: 'diff' | 'workspace') => Promise<unknown>
   providers: readonly T3LocalProviderOption[]
   selectedProvider: string
   selectedModel?: string | null
@@ -68,12 +79,6 @@ export type T3SessionSurfaceProps = {
   initialDrawer?: T3HeaderDrawer
 }
 
-/**
- * T3 mobile-parity session interface: glass header bar with working Terminal,
- * Branches/Git and Folder drawers, conversation timeline with right-aligned
- * user bubbles + Steer timestamps + Copy, silent agent-steering indicator,
- * and floating composer pill with provider/model picker.
- */
 export const T3SessionSurface = ({
   title,
   projectTitle,
@@ -82,8 +87,27 @@ export const T3SessionSurface = ({
   machineLabel,
   threadId,
   branch,
+  worktreePath,
   pullRequestCount = 0,
   messages,
+  pendingSteers = [],
+  items = [],
+  hydratedItems = {},
+  runtimeRequests = [],
+  hasMoreHistory = false,
+  loadingEarlier = false,
+  historyError = null,
+  onLoadEarlier,
+  onLoadItem,
+  onLoadWork,
+  onRespond,
+  responding = false,
+  activeRunId = null,
+  interrupting = false,
+  onInterrupt,
+  bridgeReady = false,
+  bridgeError = null,
+  onInspect,
   providers,
   selectedProvider,
   selectedModel,
@@ -108,7 +132,7 @@ export const T3SessionSurface = ({
   const subtitle = [projectTitle, machineLabel, statusLabel].filter(Boolean).join(' · ')
   const providerList = providers.length
     ? providers
-    : [{ provider: selectedProvider || 'antigravity', models: selectedModel ? [selectedModel] : [] }]
+    : []
 
   const toggleDrawer = (target: Exclude<T3HeaderDrawer, null>) => {
     setPickerOpen(false)
@@ -139,15 +163,17 @@ export const T3SessionSurface = ({
     setTimeout(() => setCopiedId(prev => (prev === id ? null : prev)), 1500)
   }
 
+  const emptyMessage = bridgeError
+    ? bridgeError
+    : canSend
+      ? (launchingAgentName
+        ? t('t3Session.steering.connectedWithAgent', { machine: machineLabel, agent: launchingAgentName })
+        : t('t3Session.steering.connected', { machine: machineLabel }))
+      : t('t3Session.steering.readOnlyInfo', { machine: machineLabel })
+
   return (
     <div
-      className="flex h-full min-h-0 flex-col bg-[#09090b] text-[#f4f4f5]"
-      style={{
-        '--tx': '#f4f4f5',
-        '--tx2': '#a1a1aa',
-        '--tx3': '#71717a',
-        '--border': 'rgba(255,255,255,0.09)',
-      } as CSSProperties}
+      className="flex h-full min-h-0 flex-col bg-[var(--panel)] text-[color:var(--tx)]"
       data-t3-session-surface="true"
       data-private-content="true"
     >
@@ -167,7 +193,10 @@ export const T3SessionSurface = ({
           projectTitle={projectTitle}
           threadId={threadId}
           branch={branch}
+          worktreePath={worktreePath}
           pullRequestCount={pullRequestCount}
+          bridgeReady={bridgeReady}
+          onInspect={onInspect}
           copiedId={copiedId}
           onCopy={copyText}
           onClose={() => setDrawer(null)}
@@ -177,74 +206,33 @@ export const T3SessionSurface = ({
       ) : null}
 
       {launchingAgentName ? (
-        <div className="shrink-0 border-b border-white/10 bg-[#18181b] px-4 py-1.5 text-xs text-[#a1a1aa]">
+        <div className="shrink-0 border-b border-[color:var(--sep)] bg-[var(--panel)] px-4 py-1.5 text-xs text-[color:var(--tx2)]">
           {t('t3Session.steering.managedBy', { agent: launchingAgentName })}
         </div>
       ) : null}
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
-        {messages.length === 0 ? (
-          <p className="text-sm text-[#71717a]">
-            {canSend
-              ? (launchingAgentName
-                ? t('t3Session.steering.connectedWithAgent', {
-                  machine: machineLabel,
-                  agent: launchingAgentName,
-                })
-                : t('t3Session.steering.connected', { machine: machineLabel }))
-              : t('t3Session.steering.readOnlyInfo', { machine: machineLabel })}
-          </p>
-        ) : (
-          messages.map(item => {
-            if (item.kind === 'user') {
-              return (
-                <div key={item.id} className="flex flex-col items-end gap-1">
-                  <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-[#27272a] px-3.5 py-2.5 text-[14.5px] leading-relaxed text-[#f4f4f5]">
-                    {item.text}
-                  </div>
-                  <div className="flex items-center gap-1.5 pr-1 text-[11px] text-[#71717a]">
-                    {item.steered ? <span>{t('t3Session.steering.steerTag')}</span> : null}
-                    {item.at ? <span>{formatClockTime(item.at)}</span> : null}
-                    {item.notifiedAgent ? (
-                      <span>{t('t3Session.steering.notified', { agent: item.notifiedAgent })}</span>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={() => copyText(item.id, item.text)}
-                      aria-label={t('t3Session.copyMessage')}
-                      className="rounded px-1 text-[#71717a] hover:bg-white/10 hover:text-[#d4d4d8]"
-                    >
-                      {copiedId === item.id ? '✓' : t('t3Session.copy')}
-                    </button>
-                  </div>
-                </div>
-              )
-            }
-            return (
-              <div key={item.id} className="flex flex-col gap-1.5">
-                <div className="whitespace-pre-wrap text-[14.5px] leading-relaxed text-[#e4e4e7]">
-                  {item.text}
-                </div>
-                <div className="flex items-center gap-3 text-[11px] text-[#71717a]">
-                  {item.at ? <span>{formatClockTime(item.at)}</span> : null}
-                  <button
-                    type="button"
-                    onClick={() => copyText(item.id, item.text)}
-                    aria-label={t('t3Session.copyMessage')}
-                    className="rounded px-1 text-[#71717a] hover:bg-white/10 hover:text-[#d4d4d8]"
-                  >
-                    {copiedId === item.id ? t('t3Session.copied') : t('t3Session.copy')}
-                  </button>
-                </div>
-              </div>
-            )
-          })
-        )}
-      </div>
+      <T3SessionTimeline
+        items={items}
+        hydratedItems={hydratedItems}
+        runtimeRequests={runtimeRequests}
+        fallbackMessages={messages}
+        pendingSteers={pendingSteers}
+        hasMoreHistory={hasMoreHistory}
+        loadingEarlier={loadingEarlier}
+        historyError={historyError}
+        onLoadEarlier={onLoadEarlier}
+        onLoadItem={onLoadItem}
+        onLoadWork={onLoadWork}
+        onRespond={onRespond}
+        responding={responding}
+        emptyMessage={emptyMessage}
+        copiedId={copiedId}
+        onCopy={copyText}
+      />
 
       <div className="relative shrink-0 px-3 pb-3 pt-1">
         {sendError ? (
-          <div role="alert" className="mb-2 rounded-xl border border-red-500/30 bg-red-950/60 px-3 py-1.5 text-xs text-red-200">
+          <div role="alert" className="mb-2 rounded-xl border border-[color:var(--danger-border)] bg-[var(--danger-soft)] px-3 py-1.5 text-xs text-[color:var(--danger-text)]">
             {sendError}
           </div>
         ) : null}
@@ -252,9 +240,9 @@ export const T3SessionSurface = ({
         {pickerOpen ? (
           <div
             role="menu"
-            className="absolute bottom-[74px] right-4 z-[var(--layer-popover)] max-h-[280px] min-w-[240px] overflow-y-auto rounded-2xl border border-white/15 bg-[#18181b] p-1.5 shadow-2xl"
+            className="absolute bottom-[74px] right-4 z-[var(--layer-popover)] max-h-[280px] min-w-[240px] overflow-y-auto rounded-2xl border border-[color:var(--sep)] bg-[var(--panel)] p-1.5 shadow-2xl"
           >
-            <div className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#71717a]">
+            <div className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--tx3)]">
               {t('t3Session.availableProviders')}
             </div>
             {providerList.map(option => {
@@ -273,17 +261,17 @@ export const T3SessionSurface = ({
                       setPickerOpen(false)
                     }}
                     className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm ${
-                      active ? 'bg-white/10 text-white' : 'text-[#d4d4d8] hover:bg-white/5'
+                      active ? 'bg-[var(--panel-soft)] text-[color:var(--tx)]' : 'text-[color:var(--tx2)] hover:bg-[var(--overlay-weak)]'
                     }`}
                   >
                     <T3ProviderIcon provider={option.provider} model={model} size={16} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{providerDisplayName(option.provider)}</span>
+                      <span className="block truncate font-medium">{providerDisplayName(option.provider, option.label)}</span>
                       {model ? (
-                        <span className="block truncate text-[11px] text-[#71717a]">{model}</span>
+                        <span className="block truncate text-[11px] text-[color:var(--tx3)]">{model}</span>
                       ) : null}
                     </span>
-                    {active ? <span className="text-xs text-[#38bdf8]">✓</span> : null}
+                    {active ? <span className="text-xs text-[color:var(--accent)]">✓</span> : null}
                   </button>
                 )
               })
@@ -296,7 +284,7 @@ export const T3SessionSurface = ({
             event.preventDefault()
             if (canSend && draft.trim() && !sending) onSend()
           }}
-          className="flex items-center gap-2 rounded-3xl border border-white/15 bg-[#18181b] px-3 py-1.5 shadow-lg"
+          className="flex items-center gap-2 rounded-3xl border border-[color:var(--sep)] bg-[var(--panel)] px-3 py-1.5 shadow-lg"
         >
           <textarea
             rows={1}
@@ -311,7 +299,7 @@ export const T3SessionSurface = ({
             }}
             placeholder={canSend ? t('t3Session.askAnything') : t('t3Session.readOnlyPlaceholder')}
             aria-label={t('t3Session.composerLabel')}
-            className="max-h-28 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[15px] text-[#f4f4f5] placeholder-[#71717a] focus:outline-none disabled:opacity-60"
+            className="max-h-28 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[15px] text-[color:var(--tx)] placeholder-[var(--tx3)] focus:outline-none disabled:opacity-60"
           />
           <button
             type="button"
@@ -326,7 +314,7 @@ export const T3SessionSurface = ({
                 ? `${providerDisplayName(selectedProvider)} · ${selectedModel}`
                 : providerDisplayName(selectedProvider)
             }
-            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2 hover:bg-white/10"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2 hover:bg-[var(--overlay-weak)]"
           >
             <T3ProviderIcon provider={selectedProvider} model={selectedModel} size={17} />
             <svg
@@ -334,7 +322,7 @@ export const T3SessionSurface = ({
               height="11"
               viewBox="0 0 16 16"
               fill="none"
-              stroke="#a1a1aa"
+              stroke="currentColor"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -342,29 +330,41 @@ export const T3SessionSurface = ({
               <path d="m4 6 4 4 4-4" />
             </svg>
           </button>
-          <button
-            type="submit"
-            disabled={!canSend || !draft.trim() || sending}
-            aria-label={t('t3Session.send')}
-            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
-              canSend && draft.trim() && !sending
-                ? 'bg-[#f4f4f5] text-[#09090b] hover:bg-white'
-                : 'bg-white/10 text-[#71717a]'
-            }`}
-          >
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          {activeRunId && onInterrupt && !draft.trim() ? (
+            <button
+              type="button"
+              disabled={interrupting}
+              onClick={onInterrupt}
+              aria-label={t('t3Session.stop')}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--danger-soft)] text-[color:var(--tx)] hover:bg-[var(--danger-border)] disabled:opacity-50"
             >
-              <path d="M12 19V5M5 12l7-7 7 7" />
-            </svg>
-          </button>
+              <span className="size-2.5 rounded-[2px] bg-current" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={!canSend || !draft.trim() || sending}
+              aria-label={t('t3Session.send')}
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
+                canSend && draft.trim() && !sending
+                  ? 'bg-[var(--accent)] text-[color:var(--on-accent)] hover:bg-[var(--accent-hover)]'
+                  : 'bg-[var(--panel-soft)] text-[color:var(--tx3)]'
+              }`}
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </svg>
+            </button>
+          )}
         </form>
       </div>
     </div>

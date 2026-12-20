@@ -1028,7 +1028,7 @@
     "chooseProvider": "Anbieter wählen",
     "availableProviders": "Verfügbare Anbieter",
     "askAnything": "Frag irgendetwas",
-    "readOnlyPlaceholder": "Schreibgeschützt — Dev-Umgebung zum Steuern verknüpfen",
+    "readOnlyPlaceholder": "Warte auf Nessie Computer…",
     "composerLabel": "Sitzung steuern oder Nachricht senden",
     "shelves": {
       "working": "In Arbeit",
@@ -1055,13 +1055,18 @@
       "inspectDiffInT3": "Diff in T3 ansehen",
       "localWorkspace": "Lokaler T3-Arbeitsbereich",
       "onMachine": "auf {{machine}}",
-      "openFilesInT3": "Dateien in T3 öffnen"
+      "openFilesInT3": "Dateien in T3 öffnen",
+      "loadDiff": "Diff laden",
+      "emptyDiff": "Keine Diff-Änderungen für diese Sitzung gemeldet.",
+      "loadFailed": "Details konnten nicht aus T3 Code geladen werden.",
+      "listFiles": "Dateien durchsuchen",
+      "noFiles": "Keine Dateien aufgelistet."
     },
     "steering": {
       "managedBy": "Verwaltet von {{agent}} · Eingaben hier aktualisieren den Kontext von {{agent}} still, ohne eine Antwort auszulösen.",
       "connected": "Verbunden mit {{machine}}. Unten tippen, um diese Sitzung zu steuern.",
       "connectedWithAgent": "Verbunden mit {{machine}}. Unten tippen, um diese Sitzung zu steuern ({{agent}} sieht den Hinweis beim nächsten Aufwachen).",
-      "readOnlyInfo": "Lokale T3-Sitzung auf {{machine}}. Verknüpfe diesen Computer als Dev-Umgebung, um Verlauf und Steuerung in Nessie zu nutzen, oder öffne ihn in T3 Code.",
+      "readOnlyInfo": "Warte auf die Verbindung von Nessie Computer auf {{machine}} mit T3 Code. Starten oder aktualisieren Sie Nessie Computer, um den Verlauf hier anzusehen und die Sitzung zu steuern.",
       "steerTag": "↪ Steuern ·",
       "notified": "· {{agent}} benachrichtigt"
     },
@@ -1077,6 +1082,39 @@
       "limited": "Eingeschränkt",
       "done": "Erledigt",
       "woke": "Wieder aktiv"
+    },
+    "stop": "Stoppen",
+    "items": {
+      "plan": "Vorgeschlagener Plan",
+      "thinking": "Überlegung",
+      "command": "Befehl",
+      "fileChange": "Dateiänderung",
+      "tool": "Werkzeugaufruf",
+      "steps": "Planschritte",
+      "subagent": "Unteragent",
+      "errorFallback": "Die Sitzung hat einen Fehler gemeldet.",
+      "compaction": "Kontextzusammenfassung",
+      "checkpoint": "Kontrollpunkt",
+      "checkpointFiles": "Kontrollpunkt · {{count}} Dateien"
+    },
+    "requests": {
+      "approvalTitle": "Genehmigung erforderlich",
+      "questionTitle": "Frage aus der Sitzung",
+      "secretTitle": "Geheimnis angefordert",
+      "resolved": "Erledigt",
+      "feedbackPlaceholder": "Optionaler Hinweis oder Anweisung…",
+      "answerPlaceholder": "Antwort eingeben…",
+      "approve": "Genehmigen",
+      "approveSession": "Für Sitzung genehmigen",
+      "decline": "Ablehnen",
+      "submit": "Absenden",
+      "dismiss": "Verwerfen",
+      "failed": "Antwort konnte nicht an T3 Code gesendet werden."
+    },
+    "errors": {
+      "sendUndelivered": "Nachricht konnte nicht an die T3-Sitzung zugestellt werden. Ihr Entwurf wurde behalten.",
+      "sendFailed": "Nachricht konnte nicht gesendet werden. Ihr Entwurf wurde behalten.",
+      "interruptFailed": "Der laufende Durchlauf konnte nicht gestoppt werden."
     }
   },
   "modelPreferences": {

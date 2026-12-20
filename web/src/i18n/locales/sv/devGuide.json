@@ -29,7 +29,7 @@
       "<strong>Varje utvecklare installerar den och loggar in själv.</strong> Nessie installerar inte T3 Code, innehåller inget av den och ersätter den inte.",
       "<strong>Nessie ansluter till den utifrån, som en app</strong>, och bara när utvecklaren väljer det. Utvecklaren godkänner anslutningen i T3 Code och kan återkalla den där.",
       "<strong>En tråd som Nessie startar för ett ärende är en vanlig T3 Code-tråd.</strong> Den visas i T3 Codes egna appar bredvid utvecklarens andra trådar.",
-      "<strong>Du svarar på och styr trådar i T3 Code.</strong> Dev visar vad en tråd gjorde, skrivskyddat, och öppnar den i T3 Code med <strong>Öppna i T3 Code</strong>.",
+      "Öppna din lokala T3 Code-session i Dev för att läsa tidigare meddelanden, skicka instruktioner eller stoppa en körning. Du behöver inte logga in igen.",
       "<strong>Nessie läser bara trådar som Nessie har startat för ärenden.</strong> En utvecklares andra T3 Code-trådar listas eller läses aldrig i Nessie. Ärendet visar arbetsgrenen och modellen från den senaste körningen. Fortsätt i samma session om anslutningen bryts. Efter varje push krävs en ny granskning. Datorns ägare godkänner varje begäran om konfigurering separat. I Dev kan du bara läsa trådar som hör till ärenden."
     ],
     "native": "Kodsessioner som Nessie Computer själv kör fungerar som förut: de visas i samma listor, och deras ägare svarar på dem på deras egen sida i Dev."

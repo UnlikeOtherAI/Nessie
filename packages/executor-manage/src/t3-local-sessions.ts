@@ -28,7 +28,7 @@ const leaseUntil = (now: Date) => new Date(now.getTime() + VIEW_LEASE_MS)
 const wakeFeed = (db: Client, executorId: string) =>
   db.$executeRaw`SELECT nessie_executor_daemon_wake(${executorId}::uuid, 'heartbeat', false)`
 
-const decryptFeed = (encryption: EncryptionKeyRingInput, ciphertext: string, key: string) => {
+export const decryptFeed = (encryption: EncryptionKeyRingInput, ciphertext: string, key: string) => {
   try {
     const payload = decryptExecutorCommandJson(encryption, ciphertext)
     return payload.key === key ? T3LocalSnapshotSchema.safeParse(payload.snapshot).data : undefined
@@ -37,7 +37,7 @@ const decryptFeed = (encryption: EncryptionKeyRingInput, ciphertext: string, key
 
 // Listing does not consume a slot. The owner's pause, session hours and
 // session switch apply both at receipt and whenever the list is opened.
-const permitsSessions = (machine: Pick<Executor, 'devSettings' | 'devPausedAt' | 'devPausedUntil'>, now: Date) => {
+export const permitsSessions = (machine: Pick<Executor, 'devSettings' | 'devPausedAt' | 'devPausedUntil'>, now: Date) => {
   const overrides = storedDevSettingsSchema.safeParse(machine.devSettings)
   return overrides.success && evaluateDevAdmission({
     settings: { ...defaultDevSettings(), ...overrides.data }, use: 'sessions', running: 0,
@@ -128,6 +128,7 @@ export const setT3SessionList = async (db: PrismaClient, actor: AuthorizedAction
       // Keep the opt-out across discovery and invalidate reports from the old lease.
       const disabled = { ...scope, requestedUntil: null, digest: null, ciphertext: null, snapshotRefreshedAt: null }
       await cancelT3OrganizeTurns(tx, executorId)
+      await tx.executorT3LocalBridgeExchange.deleteMany({ where: { executorId } })
       await tx.executorT3SessionFeed.upsert({
         where: { executorId },
         create: disabled,
@@ -147,7 +148,7 @@ export const readT3SessionLists = async (db: Client, encryption: EncryptionKeyRi
   const machines = await db.executor.findMany({ where: { ...await privateComputers(db, actor),
     ...(executorId ? { id: executorId } : { OR: [
       { t3SessionFeed: { is: { teamId, ownerId } } },
-      { t3ConnectHost: { not: null }, t3SessionsServiceOnly: false },
+      { t3SessionsServiceOnly: false },
     ] }) },
     include: { t3SessionFeed: true }, orderBy: [{ label: 'asc' }, { id: 'asc' }], take: 200 })
   const lists: T3SessionList[] = []
@@ -156,9 +157,9 @@ export const readT3SessionLists = async (db: Client, encryption: EncryptionKeyRi
     let feed = machine.t3SessionFeed
     const available = executorTakesWork(machine, now) && permitsSessions(machine, now)
     const serviceOnly = machine.t3SessionsServiceOnly
-    const t3Detected = Boolean(machine.t3ConnectHost) && Boolean(machine.t3ConnectObservedAt)
-      && machine.t3ConnectObservedAt! >= executorHeartbeatCutoff(now)
-    if (!feed && t3Detected && available && !serviceOnly) {
+    const observedAt = machine.t3ConnectObservedAt ?? machine.lastSeenAt
+    const onlineFresh = Boolean(observedAt && observedAt >= executorHeartbeatCutoff(now))
+    if (!feed && onlineFresh && available && !serviceOnly) {
       const requestedUntil = leaseUntil(now)
       try {
         feed = await db.executorT3SessionFeed.create({
@@ -185,9 +186,9 @@ export const readT3SessionLists = async (db: Client, encryption: EncryptionKeyRi
         })
         if (renewed.count && feed.requestedUntil <= now) await wakeFeed(db, machine.id)
       }
-      const refreshed = feed.snapshotRefreshedAt ?? machine.t3ConnectObservedAt
-      if (feed.ciphertext && feed.requestedUntil && feed.requestedUntil > now && machine.t3ConnectObservedAt
-        && machine.t3ConnectObservedAt >= executorHeartbeatCutoff(now) && refreshed
+      const refreshed = feed.snapshotRefreshedAt ?? observedAt
+      if (feed.ciphertext && feed.requestedUntil && feed.requestedUntil > now && observedAt
+        && observedAt >= executorHeartbeatCutoff(now) && refreshed
         && +refreshed >= +now - SNAPSHOT_GRACE_MS) {
         snapshot = decryptFeed(encryption, feed.ciphertext, feed.key) ?? null
         if (!snapshot) {

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Continue local T3 Code sessions in Dev",
+  "changes": [
+    "Your private Nessie Computer now lists local sessions automatically while T3 Code is running. You can still turn off Show T3 sessions.",
+    "Open a session to read earlier messages, expand work details, send instructions, answer requests or stop a run. No separate T3 Connect sign-in is needed."
+  ]
+}
