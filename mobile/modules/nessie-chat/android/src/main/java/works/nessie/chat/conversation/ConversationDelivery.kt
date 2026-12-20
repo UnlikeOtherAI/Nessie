@@ -114,7 +114,9 @@ internal suspend fun conversationDeliver(
             val target = room.text("defaultThreadId")
             if (segment(target).isEmpty()) throw PageFailure("CONVERSATION_UNAVAILABLE")
             session.post("/api/v1/messaging/threads/${segment(target)}/messages",
-                JSONObject().put("content", request.text("content")).put("clientMessageId", copy.text("clientMessageId")))
+                JSONObject().put("content", request.text("content"))
+                    .put("clientMessageId", copy.text("clientMessageId"))
+                    .put("directTextRecipientId", copy.text("userId")))
             request.put("copies", JSONArray(copies.drop(index + 1)))
             draft.attempt = JSONObject(request.toString())
             draft.checkpoint()

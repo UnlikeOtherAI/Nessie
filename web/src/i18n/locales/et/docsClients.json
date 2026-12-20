@@ -214,6 +214,7 @@
       "Ava Finantsides väljastatud kreeditarve. Seo saadaolev summa arvega või registreeri juba tehtud tagasimakse."
     ],
     "after": [
+      "Jaotises <strong>Admin › Finance settings › Business entities</strong> valige mis tahes ettevõtte juures <strong>Invoice settings</strong> (või vahetage ettevõtet jaotises <strong>Issuer and numbering</strong>). Igal meeskonna äriüksusel on oma aadressid, kohustuslikud andmed, 2026. aasta reeglid kõigi 27 EL-i riigi ja Ühendkuningriigi jaoks, PNG- või JPEG-logo, mall, aktsentvärv, pangaandmed, numbriseeriad, mustandid ja väljastatud arved. Enne salvestamist saate kujundust kontrollida jaotises <strong>Appearance &amp; logo</strong> nupuga <strong>Download sample PDF</strong>.",
       "Fikseeritud PDF-i saatmiseks nummerdatud koostamisest valige dokumendi väljastamiskuupäeval (UTC) <strong>Saada PDF e-kirjaga</strong>. Valige meeskonnaga jagatud Mail-postkast ja kontrollige salvestatud adressaati, PDF-i ja sõnumit. Valige <strong>Vaata e-kirja üle</strong> ja seejärel <strong>Saada e-kiri</strong>. Kui tulemus on ebaselge, valige <strong>Kontrolli saatmise olekut</strong>. Postiserveri vastuvõtt salvestab edastustõendi. Väljastamise kinnitamiseks naaske koostamise juurde."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "<strong>Lisa</strong> on saadaval kohas <strong>Kliendid</strong> › <strong>Uus e-kiri</strong>, <strong>Väljuvas kastis</strong> oleval e-kirja mustandil, <strong>Koosta tehisintellektiga</strong> avatud e-kirjas või siis, kui kirjutad <strong>Postkastis</strong> ühendatud postkastist.",
       "Androidi postivaates ava otsingufiltrid, et leida kirju saatja, saaja, teema või kuupäeva järgi. Võid sisestada terve teema koos tühikutega.",
+      "Libista loendis kirjale sõrmega, et märkida see loetuks või lugemata kirjaks, arhiivida see või vaadata muid toiminguid.",
       "Androidis vali vormindatud meilis tekst ja puuduta vormindusnuppu. PDF-faili, pildi või Office’i dokumendi teksti eelvaate nägemiseks puuduta manust. Laia ekraaniga tahvelarvutis avaneb kiri loendi kõrval.",
       "Ava meililõimes „Rohkem“, et jagada kanalil linki, küsida agendilt või luua projekti pilet. Sobiva manuse saad saata ka finantsosakonda. Kontrolli, kes näeb sinu privaatsest postkastist kopeeritud sisu."
     ],

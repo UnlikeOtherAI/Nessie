@@ -214,6 +214,7 @@
       "Skiltyje „Finansai“ atidarykite išrašytą kreditinę sąskaitą. Priskirkite turimą kreditą sąskaitai arba užregistruokite jau grąžintą sumą."
     ],
     "after": [
+      "Skiltyje <strong>Admin › Finance settings › Business entities</strong> pasirinkite bet kurios įmonės <strong>Invoice settings</strong> (arba perjunkite įmones skiltyje <strong>Issuer and numbering</strong>). Kiekvienas komandos verslo subjektas saugo savo adresus, privalomus rekvizitus, 2026 m. taisykles visoms 27 ES šalims ir Jungtinei Karalystei, PNG arba JPEG logotipą, šabloną, akcento spalvą, banko duomenis, numeravimo serijas, juodraščius ir išrašytas sąskaitas. Prieš išsaugodami patikrinkite maketą paspaudę <strong>Download sample PDF</strong> skiltyje <strong>Appearance &amp; logo</strong>.",
       "Norėdami išsiųsti fiksuotą PDF failą el. paštu iš sunumeruoto paruošimo, dokumento išrašymo dieną (UTC) pasirinkite <strong>Siųsti PDF el. paštu</strong>. Pasirinkite komandai bendrą „Mail“ pašto dėžutę ir patikrinkite išsaugotą gavėją, PDF failą bei pranešimą. Pasirinkite <strong>Peržiūrėti el. laišką</strong>, tada – <strong>Siųsti el. laišką</strong>. Jei rezultatas neaiškus, pasirinkite <strong>Tikrinti siuntimo būseną</strong>. Pašto serverio priėmimas fiksuoja perdavimo įrodymą. Grįžkite į paruošimą ir patvirtinkite išrašymą."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "Naudokite <strong>Įterpti</strong> skiltyse <strong>Klientai</strong> › <strong>Naujas laiškas</strong>, laiško juodraštyje <strong>Siuntimo dėžutė</strong>, laiške, atidarytame su <strong>Rašyti su DI</strong>, arba rašydami <strong>Gautuosiuose</strong> iš prijungtos pašto dėžutės.",
       "„Android“ pašte atverkite paieškos filtrus, kad rastumėte laiškus pagal siuntėją, gavėją, temą arba datą. Galite įvesti visą temą su tarpais.",
+      "Perbraukite laišką sąraše, kad pažymėtumėte jį kaip skaitytą ar neskaitytą, perkeltumėte į archyvą arba peržiūrėtumėte kitus veiksmus.",
       "„Android“ įrenginyje pažymėkite tekstą formatuotame el. laiške ir palieskite formatavimo mygtuką. Palietę priedą galite peržiūrėti PDF failą, vaizdą arba „Office“ dokumento tekstą. Plačiaekraniame planšetiniame kompiuteryje laiškas atidaromas šalia sąrašo.",
       "El. laiškų gijoje atverkite „Daugiau“, jei norite bendrinti nuorodą kanale, paklausti agento arba sukurti projekto bilietą. Tinkamą priedą galite siųsti ir į Finansus. Patikrinkite, kas matys iš privačios pašto dėžutės nukopijuotą turinį."
     ],

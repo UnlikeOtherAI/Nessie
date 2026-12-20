@@ -253,7 +253,9 @@ function loadGitCommitsByFile(repoRoot) {
   try {
     const output = execFileSync(
       'git',
-      ['log', '-n', '400', '--name-only', '--date=short', '--format=COMMIT%x09%h%x09%ad%x09%an%x09%s'],
+      // Unrelated app commits should not evict a component's entire history.
+      ['log', '-n', '400', '--name-only', '--date=short', '--format=COMMIT%x09%h%x09%ad%x09%an%x09%s',
+        '--', 'packages/mobile-ui'],
       { cwd: repoRoot, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] },
     );
     let current = null;

@@ -214,6 +214,7 @@
       "Finans’ta düzenlenmiş alacak dekontunu açın. Kullanılabilir alacağı bir faturaya uygulayın veya daha önce yapılmış bir iadeyi kaydedin."
     ],
     "after": [
+      "<strong>Admin › Finance settings › Business entities</strong> altında herhangi bir şirket için <strong>Invoice settings</strong> seçeneğini açın (veya <strong>Issuer and numbering</strong> içinde şirket değiştirin). Ekipteki her işletme kendi adreslerini, yasal bildirimlerini, 27 AB ülkesi ve Birleşik Krallık için 2026 kurallarını, PNG veya JPEG logosunu, şablonunu, vurgu rengini, banka bilgilerini, numaralandırma serilerini, taslaklarını ve kesilen faturalarını ayrı tutar. Kaydetmeden önce düzeni kontrol etmek için <strong>Appearance &amp; logo</strong> altında <strong>Download sample PDF</strong> seçeneğini kullanın.",
       "Numaralandırılmış hazırlıktan sabitlenmiş PDF’i e-postayla göndermek için, belgenin düzenleme tarihinde (UTC) <strong>PDF’i e-postayla gönder</strong> seçeneğini seçin. Ekiple paylaşılan bir Mail posta kutusu seçin ve kayıtlı alıcıyı, PDF’i ve iletiyi kontrol edin. <strong>E-postayı gözden geçir</strong> seçeneğini, ardından <strong>E-postayı gönder</strong> seçeneğini seçin. Sonuç belirsizse <strong>Gönderim durumunu denetle</strong> seçeneğini seçin. Mail sunucusunun iletiyi kabul etmesi, iletim kanıtını kaydeder. Faturanın düzenlendiğini onaylamak için hazırlık ekranına dönün."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "<strong>Clients</strong> › <strong>Yeni e-posta</strong> bölümünde <strong>Ekle</strong>, <strong>Outbox</strong> içindeki bir e-posta taslağı, <strong>Yapay zekâ ile taslak yaz</strong> ile açılan bir e-posta ya da bağlı bir posta kutusundan <strong>Gelen Kutusu</strong> içinde yazarken kullanın.",
       "Android’de posta arama filtrelerini açarak iletileri gönderene, alıcıya, konuya veya tarihe göre bulabilirsiniz. Konunun tamamını boşluklarla birlikte girebilirsiniz.",
+      "Listedeki bir e-postayı okundu veya okunmadı olarak işaretlemek, arşivlemek ya da diğer işlemleri görmek için yana kaydırın.",
       "Android’de biçimlendirilmiş bir e-postada metni seçip bir biçimlendirme düğmesine dokunun. PDF’yi, görseli veya Office belgesindeki metni önizlemek için eke dokunun. Geniş ekranlı tabletlerde ileti listenin yanında açılır.",
       "E-posta yazışmasında Diğer'i açarak bir kanalda bağlantı paylaşabilir, bir temsilciye soru sorabilir veya projede kayıt oluşturabilirsiniz. Uygun bir eki Finans bölümüne de gönderebilirsiniz. Özel posta kutunuzdan kopyaladığınız içeriği kimlerin görebileceğini kontrol edin."
     ],

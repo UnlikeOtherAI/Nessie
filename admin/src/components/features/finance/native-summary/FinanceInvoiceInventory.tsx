@@ -28,7 +28,7 @@ export function FinanceInvoiceInventory() {
     clears: ['afterId', 'limit', 'cursor', 'trail', 'page'],
   })
   // A pinned history or an explicit client filter must never open a broader inventory.
-  const teamInventory = [...params.keys()].every(key => ['tab', 'afterId', 'limit', 'cursor', 'trail', 'page'].includes(key))
+  const teamInventory = [...params.keys()].every(key => ['tab', 'afterId', 'limit', 'cursor', 'trail', 'page', 'entityId'].includes(key))
   const visible = invoiceTabs.filter(value => value === 'drafts' ? canDraft : canView)
   const active = teamInventory ? tab : 'issued'
   const views = teamInventory && visible.includes(active) && visible.length > 1 ?

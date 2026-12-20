@@ -214,6 +214,7 @@
       "In Finanza, apri la nota di credito emessa. Assegna l’importo disponibile a una fattura o registra un rimborso già effettuato."
     ],
     "after": [
+      "In <strong>Admin › Impostazioni finanziarie › Entità aziendali</strong>, scegli <strong>Impostazioni fatturazione</strong> per qualsiasi azienda (oppure cambia azienda in <strong>Emittente e numerazione</strong>). Ogni entità aziendale del team mantiene propri indirizzi, diciture obbligatorie, regole 2026 per tutti i 27 paesi UE e il Regno Unito, logo PNG o JPEG, modello, colore accento, coordinate bancarie, serie di numerazione, bozze e fatture emesse. Scegli <strong>Scarica PDF di esempio</strong> in <strong>Aspetto e logo</strong> per verificare il layout prima di salvare.",
       "Per inviare via email il PDF bloccato dalla preparazione numerata, scegli <strong>Invia il PDF per email</strong> nella data di emissione del documento (UTC). Seleziona una casella Mail condivisa con il team e verifica il destinatario salvato, il PDF e il messaggio. Scegli <strong>Rivedi l’email</strong>, quindi <strong>Invia email</strong>. Se l'esito non è chiaro, scegli <strong>Controlla lo stato dell’invio</strong>. L'accettazione da parte del server di posta registra la prova di trasmissione. Torna alla preparazione per confermare l'emissione."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "<strong>Inserisci</strong> è disponibile in <strong>Clienti</strong> › <strong>Nuova email</strong>, in una bozza nella <strong>Posta in uscita</strong>, in un’email aperta con <strong>Scrivi una bozza con l’IA</strong>, oppure quando scrivi in <strong>Posta in arrivo</strong> da una casella collegata.",
       "Nella posta su Android, apri i filtri di ricerca per trovare i messaggi per mittente, destinatario, oggetto o data. Puoi inserire l’intero oggetto, spazi inclusi.",
+      "Scorri con il dito su un’email nell’elenco per contrassegnarla come letta o non letta, archiviarla o vedere altre azioni.",
       "Su Android, seleziona il testo in un’email formattata e tocca un pulsante di formattazione. Tocca un allegato per visualizzare l’anteprima di un PDF, di un’immagine o del testo di un documento di Office. Sui tablet con schermo largo, il messaggio si apre accanto all’elenco.",
       "In una conversazione email, apri Altro per condividere un link in un canale, fare una domanda a un agente o creare un ticket di progetto. Puoi anche inviare un allegato compatibile a Finanze. Controlla chi potrà vedere ciò che copi dalla tua casella privata."
     ],

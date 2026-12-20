@@ -1,6 +1,8 @@
 package works.nessie.chat
 
 import android.view.ViewTreeObserver
+import androidx.activity.compose.BackHandler
+import java.util.concurrent.ConcurrentHashMap
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.Lifecycle
@@ -59,6 +61,40 @@ internal fun HoldLaunchPush(session: PageSession, editing: Boolean) {
     DisposableEffect(session.route.owner) {
         session.emit("defer-push", "true")
         onDispose { session.emit("defer-push", "false") }
+    }
+}
+
+// ReactActivity sends hardware Back to JS before it can reach the Activity's
+// Compose dispatcher. Only the presented owner can consume a local dismissal.
+internal object PageBackActions {
+    private val handlers = ConcurrentHashMap<String, () -> Boolean>()
+
+    fun register(owner: String, handler: () -> Boolean): () -> Unit {
+        handlers[owner] = handler
+        return { handlers.remove(owner, handler) }
+    }
+
+    fun consume(owner: String): Boolean = handlers[owner]?.invoke() == true
+}
+
+@Composable
+internal fun PageBackHandler(session: PageSession, enabled: Boolean, dismiss: () -> Unit) {
+    val view = LocalView.current
+    val presented = LocalPagePresented.current
+    val current by rememberUpdatedState(dismiss)
+    BackHandler(enabled = presented && enabled) { current() }
+    if (!presented || !enabled) return
+    DisposableEffect(view, session.route.owner) {
+        var attached = true
+        val unregister = PageBackActions.register(session.route.owner) {
+            session.active() && view.post {
+                if (attached && session.active() && view.isAttachedToWindow) current()
+            }
+        }
+        onDispose {
+            attached = false
+            unregister()
+        }
     }
 }
 

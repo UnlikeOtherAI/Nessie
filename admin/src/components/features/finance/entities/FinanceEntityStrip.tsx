@@ -1,22 +1,23 @@
 import { useTranslation } from 'react-i18next'
+import { useActiveFinanceEntity, withFinanceEntityParam } from '../../../../facades/finance-entities/active-entity'
 import { useFinanceEntities } from '../../../../facades/finance-entities/api'
 import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Button } from '../../../primitives/Button'
-import { Pill } from '../../../primitives/Pill'
 import { CountryFlag } from '../../../shared/CountryFlag'
 
 export function FinanceEntityStrip() {
   const { t } = useTranslation('finance')
   const query = useFinanceEntities()
+  const { activeEntity, activeEntityId, entitySelectionInvalid, selectEntity } = useActiveFinanceEntity()
   const open = useOpenRoute()
 
   if (query.isError || !query.data || !query.canUse()) return null
 
   const entities = query.data.entities.filter((entity) => !entity.archivedAt)
-  const defaultId = query.data.defaultEntityId
+  const selectedId = entitySelectionInvalid ? null : (activeEntity?.id ?? null)
   const openEntities = () => {
-    void open(financeSettingsPath('entities'))
+    void open(withFinanceEntityParam(financeSettingsPath('entities'), activeEntityId, entitySelectionInvalid))
   }
 
   if (entities.length === 0) {
@@ -36,31 +37,46 @@ export function FinanceEntityStrip() {
       data-finance-entity-strip
       data-nessie-private
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2" role="radiogroup" aria-label={t('entities.title')}>
         {entities.map((entity) => {
-          const isDefault = entity.isDefault || entity.id === defaultId
+          const isSelected = entity.id === selectedId
           return (
-            <Pill
+            <button
               key={entity.id}
-              className="gap-1.5"
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
               data-testid={`finance-entity-chip-${entity.slug}`}
-              height="control"
-              radius="capsule"
-              size="md"
-              tone={isDefault ? 'accent' : 'outline'}
-              uppercase={false}
+              onClick={() => selectEntity(entity.id)}
+              className={
+                'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors '
+                + (isSelected
+                  ? 'border-[color:var(--accent)] bg-[color:var(--accent-soft,var(--bg-subtle))] text-[color:var(--tx)]'
+                  : 'border-[color:var(--sep)] bg-transparent text-[color:var(--tx2)] hover:text-[color:var(--tx)]')
+              }
             >
               <CountryFlag country={entity.countryCode} />
               <span className="truncate">{entity.name}</span>
               <span className="opacity-80">{`${entity.countryCode} · ${entity.currency}`}</span>
-            </Pill>
+            </button>
           )
         })}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
+        {selectedId ? (
+          <Button
+            className="min-h-11 shrink-0"
+            onClick={() => { void open(financeSettingsPath('issuer', `entityId=${encodeURIComponent(selectedId)}`)) }}
+            variant="secondary"
+          >
+            {t('entities.actions.invoiceSettings')}
+          </Button>
+        ) : null}
         <Button
           className="min-h-11 shrink-0"
-          onClick={() => { void open('/finance/live/compliance') }}
+          onClick={() => {
+            void open(withFinanceEntityParam('/finance/live/compliance', activeEntityId, entitySelectionInvalid))
+          }}
           variant="secondary"
         >
           {t('compliance.actions.openCompliance')}

@@ -214,6 +214,7 @@
       "У Финансијама отворите издато књижно одобрење. Распоредите расположиви износ на фактуру или евидентирајте већ извршени повраћај."
     ],
     "after": [
+      "У <strong>Admin › Finance settings › Business entities</strong> изаберите <strong>Invoice settings</strong> за било коју фирму (или промените фирму у <strong>Issuer and numbering</strong>). Сваки пословни субјект у тиму чува сопствене адресе, законске податке, правила за 2026. за свих 27 земаља ЕУ и Уједињено Краљевство, PNG или JPEG логотип, шаблон, акцентну боју, банковне податке, серије нумерисања, нацрте и издате фактуре. Изаберите <strong>Download sample PDF</strong> у <strong>Appearance &amp; logo</strong> да проверите изглед пре чувања.",
       "Da biste poslali popravljeni PDF iz numerisane pripreme, izaberite <strong>Pošalji PDF e-poštom</strong> na datumu izdavanja dokumenta (UTC). Izaberite poštansko sanduče Mail koje deli tim i proverite sačuvanog primaoca, PDF i poruku. Izaberite <strong>Pregledaj e-poruku</strong>, zatim <strong>Pošalji e-poruku</strong>. Ako ishod nije jasan, izaberite <strong>Proveri status slanja</strong>. Prihvatanje na poštanskom serveru beleži dokaz o prenosu. Vratite se na pripremu da potvrdite izdavanje."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi imejl</strong>, nacrt imejla u <strong>Odlaznoj pošti</strong>, imejl otvoren sa <strong>Napiši uz AI</strong>, ili pri sastavljanju u <strong>Premnoj pošti</strong> iz povezanog sandučeta.",
       "У пошти на Андроиду отворите филтере претраге да бисте пронашли поруке по пошиљаоцу, примаоцу, наслову или датуму. Можете да унесете цео наслов са размацима.",
+      "Превуците поруку на листи да бисте је означили као прочитану или непрочитану, архивирали је или видели још радњи.",
       "На Android уређају означите текст у форматираној е-поруци и додирните дугме за форматирање. Додирните прилог да бисте прегледали PDF, слику или текст Office документа. На таблету са широким екраном порука се отвара поред листе.",
       "U prepisci e-poštom otvorite „Više“ da podelite link u kanalu, pitate agenta ili otvorite tiket u projektu. Odgovarajući prilog možete poslati u Finansije. Proverite ko će videti sadržaj koji kopirate iz privatnog sandučeta."
     ],

@@ -90,6 +90,23 @@ test('assistant ownership, binding and announcement permissions are independent'
   const first = await room()
   const path = 'messaging/channels/' + first.id
   const presence = path + '/personal-assistant'
+  await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': 'lose-direct-receipt' } })
+  const directory = (await (await api('identity/users')).json()).data
+  const recipient = directory.find(person => person.displayName === 'Taylor')
+  const audience = (await (await api(path + '/mention-audience?userIds=' + recipient.id)).json()).data
+  assert.deepEqual(audience.outsiderUserIds, [recipient.id])
+  const dm = (await (await api('messaging/dm/' + recipient.id, 'POST', {})).json()).data
+  const send = (target, payload) => api('messaging/threads/' + target.defaultThreadId + '/messages', 'POST', payload)
+  const source = { clientMessageId: crypto.randomUUID(), content: '@Taylor print' }
+  const copy = { ...source, clientMessageId: crypto.randomUUID(), directTextRecipientId: recipient.id }
+  assert.equal((await send(first, source)).status, 200)
+  assert.equal((await send(dm, { ...copy, directTextRecipientId: undefined })).status, 403)
+  assert.equal((await send(dm, { ...copy, directTextRecipientId: crypto.randomUUID() })).status, 403)
+  assert.equal((await send(dm, copy)).status, 502)
+  assert.equal((await send(first, source)).status, 200)
+  assert.equal((await send(dm, copy)).status, 200)
+  const delivered = (await (await fetch(origin + '/__clients-fixture')).json()).direct
+  assert.deepEqual(delivered, { copies: 1, requests: 2, posts: 1 })
   assert.equal(first.viewerCanManage, true)
   assert.equal(first.viewerCanManageAgents, false)
   assert.equal((await api(presence, 'POST', {})).status, 200)
@@ -150,6 +167,16 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
   const read = async path => (await (await fetch(origin + path, { headers })).json()).data
   const path = '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads/thread-1'
+  await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': 'page-mail' } })
+  const list = path.slice(0, path.lastIndexOf('/'))
+  const page = await read(list)
+  assert.equal(page.items[0].id, 'thread-1')
+  const next = list + '?cursor=' + page.nextCursor
+  assert.equal((await read(next)).items[0].id, 'thread-2')
+  await fetch(origin + list + '/organise', {
+    method: 'POST', headers, body: JSON.stringify({ action: 'flag', threadIds: ['thread-2'] }),
+  })
+  assert.equal((await read(next)).items[0].flagged, true)
   const mail = await read(path)
   const pdf = await fetch(origin + mail.messages[0].attachments[0].downloadPath, { headers })
   assert.equal(pdf.headers.get('content-type'), 'application/pdf')
@@ -230,7 +257,7 @@ test('Android rotates a session twice without requesting another document', { ti
   assert.match((await mail.json()).data.messages[0].body, /mailto:proof\+print@studio.invalid/)
 })
 
-test('a sheet can renew a refused credential without booting another document', async t => {
+test('a sheet and paged mailbox can renew refused credentials without booting another document', async t => {
   const origin = await startFixture(t, {
     ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1', ANDROID_RESUME_FIXTURE: 'expire-sheet',
   })
@@ -248,11 +275,22 @@ test('a sheet can renew a refused credential without booting another document', 
     method: 'POST', headers: { 'x-android-fixture': 'expire-sheet' },
   })).status, 204)
   assert.equal(await projects(), 401)
-  assert.equal((await renew(session)).status, 200)
+  const renewed = await renew(session)
+  assert.equal(renewed.status, 200)
   assert.equal(await projects(), 200)
+  const accounts = () => nativeStatus(origin + '/api/v1/comms/mail/accounts', {
+    authorization: 'Bearer connected-mail-e2e-token',
+  })
+  assert.equal((await fetch(origin + '/__android-expire', {
+    method: 'POST', headers: { 'x-android-fixture': 'expire-mail' },
+  })).status, 204)
+  assert.equal(await projects(), 200)
+  assert.equal(await accounts(), 401)
+  assert.equal((await renew(renewed)).status, 200)
+  assert.equal(await accounts(), 200)
   const state = await (await fetch(origin + '/__tablet-state')).json()
   assert.equal(state.documents, 1)
-  assert.equal(state.rotation, 2)
+  assert.equal(state.rotation, 3)
 })
 
 test('signed-in Clients fixture serves the real shell and API on one loopback origin', { timeout: 30000 }, async t => {
@@ -309,7 +347,16 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   const inbox = await read('/api/v1/comms/conversations')
   assert.ok(inbox.conversations.some(row => row.id === queue.rows[0].id))
   const path = '/api/v1/comms/conversations/' + queue.rows[0].id
+  await control('lose-note-receipt')
+  const key = crypto.randomUUID()
+  const addNote = body => fetch(origin + path + '/notes', {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization }, body: JSON.stringify({ body, idempotencyKey: key }),
+  })
+  assert.equal((await addNote('Internal')).status, 502)
+  assert.equal((await addNote('Internal')).status, 200)
+  assert.equal((await addNote('Changed')).status, 409)
   const reader = await read(path)
+  assert.equal(reader.messages.filter(row => row.body === 'Internal').length, 1)
   const latest = reader.messages.find(row => row.body === 'Fixture receipt ' + marker)
   const reply = { expectedRevision: reader.conversation.revision, expectedSendFenceRevision: reader.conversation.sendFenceRevision,
     streamId: latest.streamId, inReplyToMessageId: latest.id, body: 'Fixture reply ' + marker, idempotencyKey: crypto.randomUUID() }

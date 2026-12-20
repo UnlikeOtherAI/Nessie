@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { FinanceIssuerConfigurationSchema, type AuthorizedActionContext, type FinanceNativeReceipt } from '@nessie/schemas'
-import { FINANCE_NATIVE_ISSUER_RULESETS } from '@nessie/schemas/finance-native-rules'
+import { FINANCE_NATIVE_ALL_ISSUER_RULESETS } from '@nessie/schemas/finance-native-rules'
 import type { CrmProfileDeps } from '../comms/crm-records/access.js'
 import type { FinanceNativeRuntime } from '../finance-native-access.js'
 import { executeFinanceNativeMutation, requireFinanceNativeIssuerVersion, financeNativeHash,
@@ -29,7 +29,7 @@ export async function reviewFinanceNativeSettlementState(
   if (financeNativeHash(configuration) !== version.configurationHash
     || financeNativeHash(configuration.reference) !== financeNativeHash(command.issuer))
     throw new FinanceNativeCoreError('evidence_mismatch')
-  const rules = FINANCE_NATIVE_ISSUER_RULESETS.find(candidate =>
+  const rules = FINANCE_NATIVE_ALL_ISSUER_RULESETS.find(candidate =>
     financeNativeHash(candidate.reference) === financeNativeHash(configuration.ruleset)
     && candidate.issuingCountryCode === configuration.issuingCountryCode)
   if (!rules?.supportedCurrencyCodes.includes(command.money.currency)) return refuseSettlement('currency_unsupported')

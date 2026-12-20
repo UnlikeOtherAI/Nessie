@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { FinanceIssuerConfigurationSchema } from './finance-issuer.js'
+import { FinanceInvoiceAppearanceSchema } from './finance-invoice-appearance.js'
 import { FinanceNativeInvoiceIssueSchema, FinanceNativeCreditIssueSchema } from './finance-native-ledger-documents.js'
 import { FinanceNativeSeriesCreateSchema } from './finance-native-ledger.js'
 import { FinanceNativeActionSchema, FinanceNativeCommandBaseSchema, FinanceNativeHashSchema,
@@ -12,7 +13,8 @@ import { FinanceNativeCommercialFactsSchema, FinanceNativeCorrectionRuleInputSch
 export const FinanceNativeIssuerCommercialProfileSchema = FinanceNativeCommercialFactsSchema.pick({
   legalForm: true, issuerEstablishedCountryCode: true, territory: true, regime: true,
   vatStatus: true, vatStatusValidFrom: true, vatStatusValidThrough: true, issuerContact: true,
-  czechRegisterEntry: true, accountingResponsibilityReference: true, ukTaxPointBasis: true,
+  czechRegisterEntry: true, statutoryDisclosures: true, accountingResponsibilityReference: true, ukTaxPointBasis: true,
+  enterpriseSizeTier: true, ukVatFxMethod: true,
 }).partial().strict().superRefine((value, ctx) => {
   if (value.vatStatusValidFrom && value.vatStatusValidThrough
     && value.vatStatusValidFrom > value.vatStatusValidThrough)
@@ -25,6 +27,7 @@ export const FinanceNativeIssuerSetupSchema = FinanceNativeCommandBaseSchema.ext
   expectedConfigurationVersion: z.number().int().min(0).max(2147483646),
   configuration: FinanceIssuerConfigurationSchema,
   commercialProfile: FinanceNativeIssuerCommercialProfileSchema.nullable(),
+  appearance: FinanceInvoiceAppearanceSchema.nullable().optional(),
 }).strict().superRefine((value, ctx) => {
   if (value.configuration.reference.configurationVersion !== value.expectedConfigurationVersion + 1)
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['configuration'], message: 'Configuration must append the next version' })
@@ -55,6 +58,7 @@ export const FinanceNativeIssuerProposalSchema = z.discriminatedUnion('operation
 export const FinanceNativeIssuerStateSchema = z.object({
   configuration: FinanceIssuerConfigurationSchema,
   commercialProfile: FinanceNativeIssuerCommercialProfileSchema.nullable(),
+  appearance: FinanceInvoiceAppearanceSchema.nullable().optional(),
   configurationHash: FinanceNativeHashSchema, operationId: FinanceNativeIdSchema,
   issueReadiness: z.literal('unavailable'),
 }).strict()
@@ -98,8 +102,8 @@ export const FinanceNativeInvoiceCommitSchema = FinanceNativeInvoiceIssueSchema.
 export type FinanceNativeInvoiceCommit = z.infer<typeof FinanceNativeInvoiceCommitSchema>
 export const FinanceNativeCreditCommitSchema = FinanceNativeCreditIssueSchema.innerType().extend({
   correction: FinanceNativeCorrectionRuleInputSchema.pick({ correctionCase: true, eventDate: true,
-    vatStatusUnchanged: true, refundOrOffsetDate: true, accountingPeriodEnd: true, vatPeriodEnd: true,
-    retentionExtensionThrough: true, legalHold: true }),
+    awarenessDate: true, vatStatusUnchanged: true, refundOrOffsetDate: true, accountingPeriodEnd: true,
+    vatPeriodEnd: true, retentionExtensionThrough: true, legalHold: true }),
   lines: FinanceNativeCorrectionRuleInputSchema.shape.lines,
 }).strict().superRefine((value, ctx) => {
   if (new Set(value.lines.map(line => line.lineId)).size !== value.lines.length

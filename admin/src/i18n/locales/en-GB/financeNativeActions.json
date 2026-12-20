@@ -15,7 +15,7 @@
   "notRecorded": "Not recorded",
   "series": "Numbering series",
   "numberOnlySeries": "Numbers without a prefix",
-  "supportedInvoice": "Supported: completed domestic business supplies by a UK limited company in Great Britain or a Czech s.r.o. in 2026. Other cases remain unavailable.",
+  "supportedInvoice": "Supported: 2026 EU27 and UK business invoicing (domestic standard/reduced/zero/exempt/non-registered, intra-EU B2B reverse charge, outside-scope exports, and foreign-currency statutory VAT conversion).",
   "supportedCredit": "Supported: an agreed reduction linked to the original invoice. This review does not refund money or establish when a tax correction is recognised.",
   "rawInputHint": "Keep exact amounts with a decimal point. Blank optional fields remain unrecorded.",
   "reductionLines": "What is being reduced?",
@@ -111,7 +111,13 @@
     "vatStatusValidFrom": "VAT status valid from",
     "vatStatusValidThrough": "VAT status valid through",
     "issuerContact": "Issuer contact",
-    "czechRegisterEntry": "Czech register entry"
+    "czechRegisterEntry": "Czech register entry",
+    "fxSourceCurrency": "Invoice currency (for local VAT conversion)",
+    "fxTargetCurrency": "Statutory local VAT currency",
+    "fxRate": "Statutory exchange rate",
+    "fxRateDate": "Exchange rate date",
+    "fxRateSource": "Exchange rate source (e.g. ECB, ČNB, or UK market selling rate)",
+    "awarenessDate": "Date the issuer became aware of the event (optional)"
   },
   "options": {
     "yes": "Yes",
@@ -161,7 +167,18 @@
     "self_billing": "Self-billing",
     "non_registered": "Not VAT registered",
     "registered": "VAT registered",
-    "identified_person": "Identified person"
+    "identified_person": "Identified person",
+    "eu_private_limited": "EU private limited company",
+    "eu_mainland": "EU mainland",
+    "uk_plc": "UK public limited company (PLC)",
+    "uk_llp": "UK limited liability partnership (LLP)",
+    "uk_sole_trader": "UK sole trader",
+    "cz_as": "Czech joint-stock company (a.s.)",
+    "cz_osvc": "Czech self-employed (OSVČ)",
+    "eu_public_limited": "EU public limited company (AG / SA / NV / SpA)",
+    "eu_partnership": "EU partnership",
+    "eu_sole_trader": "EU sole trader / self-employed",
+    "eu_branch": "EU registered branch"
   },
   "fixtureNotice": "Local evaluation fixture. All records and outcomes are synthetic; no financial effect occurs.",
   "sourceReviewed": "The saved source has been reviewed. Country rules have not yet been validated; issuance remains unavailable.",

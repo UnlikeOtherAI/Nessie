@@ -164,7 +164,8 @@ internal class OfficeRenderer(
             }.toMap()
 
             val showMaster = !root["showMasterSp"].isOff() && !layout?.root?.get("showMasterSp").isOff()
-            val background = slideBackground(slide, layout, master)
+            val palette = SlidePalette(slide, layout, master)
+            val background = slideBackground(slide, layout, master, palette)
             emit("<div class='slide' style='min-height:${slideHeight}px;$background'>")
             for (layer in listOfNotNull(master, layout, slide)) {
                 if (layer === master && !showMaster) continue
@@ -191,7 +192,7 @@ internal class OfficeRenderer(
                     } else null
                     // Template placeholders supply geometry. Their editing prompts are never slide content.
                     val transform = transform(shape) ?: layoutShape?.let(::transform) ?: masterShape?.let(::transform)
-                    slideShape(shape, transform, width, height, slideHeight)
+                    slideShape(shape, transform, width, height, slideHeight, palette)
                 }
             }
             emit("</div>")
@@ -205,26 +206,37 @@ internal class OfficeRenderer(
 
     // Backgrounds are inherited separately from the master shape tree. A local
     // noFill is an explicit override and images belong to the defining part.
-    private fun slideBackground(slide: SlideLayer, layout: SlideLayer?, master: SlideLayer?): String {
+    private fun slideBackground(slide: SlideLayer, layout: SlideLayer?, master: SlideLayer?, palette: SlidePalette): String {
         val layers = listOfNotNull(slide, layout, master)
         val owner = layers.firstOrNull { it.root.child("cSld")?.child("bg") != null } ?: return ""
         val bg = owner.root.child("cSld")?.child("bg") ?: return ""
         val properties = bg.child("bgPr")
         val reference = bg.child("bgRef")
-        val theme by lazy { master?.let { template(it, "theme", "theme") } }
         val style = reference?.get("idx")?.toIntOrNull()?.takeIf { it in 1001..2000 }?.let {
-            theme?.root?.nested("bgFillStyleLst")?.firstOrNull()?.children?.getOrNull(it - 1001)
+            palette.theme?.root?.nested("bgFillStyleLst")?.firstOrNull()?.children?.getOrNull(it - 1001)
         }
         val fill = properties?.children?.firstOrNull { it.name.endsWith("Fill") } ?: style ?: reference ?: return ""
         if (fill.name == "blipFill") {
-            val assets = if (properties == null) theme?.assets else owner.assets
+            val assets = if (properties == null) palette.theme?.assets else owner.assets
             val path = assets?.get(fill.child("blip")?.get("embed")) ?: return ""
             if (!path.startsWith("ppt/media/")) return ""
             val data = archive.media(path)?.let(image) ?: return ""
             visible = true
             return "background:url(\"$data\") center/100% 100% no-repeat;"
         }
-        fun rgb(node: OfficeNode?): String? {
+        if (fill.name == "gradFill") return palette.gradient(fill, reference)
+        val color = palette.rgb(fill, reference) ?: return ""
+        val light = 299 * color.take(2).toInt(16) + 587 * color.substring(2, 4).toInt(16) +
+            114 * color.takeLast(2).toInt(16) > 128000
+        return "background-color:#$color;color:" + (if (light) "#000;" else "#fff;")
+    }
+
+    private inner class SlidePalette(
+        val slide: SlideLayer, val layout: SlideLayer?, val master: SlideLayer?,
+    ) {
+        val theme by lazy { master?.let { template(it, "theme", "theme") } }
+
+        fun rgb(node: OfficeNode?, reference: OfficeNode? = null): String? {
             val direct = node?.child("srgbClr")?.get("val")
             if (direct != null) return direct.takeIf(colors::matches)
             val scheme = node?.child("schemeClr")?.get("val") ?: return null
@@ -236,16 +248,34 @@ internal class OfficeRenderer(
             return (token?.child("srgbClr")?.get("val") ?: token?.child("sysClr")?.get("lastClr"))
                 ?.takeIf(colors::matches)
         }
-        if (fill.name == "gradFill") {
-            val stops = fill.nested("gs").mapNotNull { rgb(it) }.map { "#$it" }.take(32).toList()
+
+        private fun percentage(raw: String?): Double? {
+            val value = raw ?: return null
+            return (if (value.endsWith('%')) value.dropLast(1).toDoubleOrNull()
+                else value.toIntOrNull()?.div(1000.0))?.takeIf { it in 0.0..100.0 }
+        }
+
+        fun gradient(fill: OfficeNode, reference: OfficeNode? = null): String {
+            val stops = fill.nested("gs").mapNotNull { stop ->
+                val color = rgb(stop, reference) ?: return@mapNotNull null
+                val percent = percentage(stop["pos"])
+                // Adjacent stops at the same position produce a hard boundary.
+                if (percent != null) "#$color $percent%" else "#$color"
+            }.take(32).toList()
             if (stops.size < 2) return ""
+            val path = fill.child("path")
+            if (path != null) {
+                // DrawingML insets are measured from each of the four edges.
+                val rect = path.child("fillToRect")
+                fun center(start: String, end: String): Double =
+                    (100.0 + (percentage(rect?.get(start)) ?: 0.0) - (percentage(rect?.get(end)) ?: 0.0)) / 2
+                val at = "${center("l", "r")}% ${center("t", "b")}%"
+                val shape = if (path["path"] == "circle") "circle" else "ellipse"
+                return "background:radial-gradient($shape at $at,${stops.joinToString(",")});"
+            }
             val angle = (fill.child("lin")?.get("ang")?.toLongOrNull() ?: 0L) / 60000.0
             return "background:linear-gradient(${90 + angle}deg,${stops.joinToString(",")});"
         }
-        val color = rgb(fill) ?: return ""
-        val light = 299 * color.take(2).toInt(16) + 587 * color.substring(2, 4).toInt(16) +
-            114 * color.takeLast(2).toInt(16) > 128000
-        return "background-color:#$color;color:" + (if (light) "#000;" else "#fff;")
     }
 
     private data class Placeholder(val index: Long, val type: String) {
@@ -282,7 +312,9 @@ internal class OfficeRenderer(
     private fun transform(shape: OfficeNode): OfficeNode? =
         shape.child("spPr")?.child("xfrm") ?: shape.child("grpSpPr")?.child("xfrm") ?: shape.child("xfrm")
 
-    private fun slideShape(shape: OfficeNode, transform: OfficeNode?, width: Long, height: Long, slideHeight: Int) {
+    private fun slideShape(
+        shape: OfficeNode, transform: OfficeNode?, width: Long, height: Long, slideHeight: Int, palette: SlidePalette,
+    ) {
         val offset = transform?.child("off")
         val extent = transform?.child("ext")
         val x = offset?.get("x")?.toLongOrNull()
@@ -297,7 +329,9 @@ internal class OfficeRenderer(
         val span = (100.0 * w / width).coerceIn(2.0, 100.0 - left)
         val props = shape.child("spPr")
         val geometry = props?.child("prstGeom")?.get("prst")
-        val fill = props?.child("solidFill")?.child("srgbClr")?.get("val")?.takeIf(colors::matches)
+        val reference = shape.child("style")?.child("fillRef")
+        val fill = props?.child("gradFill")?.let { palette.gradient(it, reference) }
+            ?: palette.rgb(props?.child("solidFill"), reference)?.let { "background-color:#$it;" }
         val boxHeight = extent?.get("cy")?.toLongOrNull()?.let {
             (slideHeight.toDouble() * it / height).coerceIn(0.0, slideHeight.toDouble())
         }
@@ -305,7 +339,7 @@ internal class OfficeRenderer(
             (geometry == "rect" || geometry == "ellipse")) {
             visible = true
             val radius = if (geometry == "ellipse") "border-radius:50%;" else ""
-            "min-height:${boxHeight}px;background-color:#$fill;$radius"
+            "min-height:${boxHeight}px;$fill$radius"
         } else ""
         emit("<div style='position:absolute;left:$left%;top:${top}px;width:$span%;$decoration'>")
         blocks(shape)

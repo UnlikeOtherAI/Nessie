@@ -1,7 +1,6 @@
 package works.nessie.chat
 
 import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -62,6 +61,13 @@ internal data class AndroidMailAccount(val source: String, val id: String) {
 
 internal fun JSONObject.androidMailAccount() = AndroidMailAccount(text("source"), id)
 
+// Keep only route-scoped cursors while a grant is renewed or the reader
+// takes the whole pane. Message data still follows the directory access policy.
+private class MailPagination {
+    var cursor by mutableStateOf<String?>(null)
+    var previous by mutableStateOf<List<String?>>(emptyList())
+}
+
 @Composable
 internal fun MailPage(session: PageSession) {
     val parts = session.uri.pathSegments
@@ -77,6 +83,7 @@ internal fun MailPage(session: PageSession) {
     val actions = rememberActions()
     val grantRevision = LocalGrantRevision.current
     var accessEpoch by remember(session.route.owner) { mutableIntStateOf(0) }
+    val pagination = remember(session.route.owner, session.route.address, accessEpoch) { MailPagination() }
     val directory = readPageWithPolicy(session.route.owner to accessEpoch, actions.version, clearOnAccessLoss = true) {
         session.page("$MAIL_API/accounts").rows("data")
     }
@@ -117,14 +124,14 @@ internal fun MailPage(session: PageSession) {
     LaunchedEffect(permission, selection) {
         if (permission == null && directory.value != null) selection = null
     }
-    BackHandler(enabled = LocalPagePresented.current && reading != null) { selection = null }
+    PageBackHandler(session, enabled = reading != null) { selection = null }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Even with a 40% navigation column, a 900 dp tablet has room
         // for a 227 dp message list and 313 dp reader.
         val split = list && maxWidth >= 540.dp
         Row(Modifier.fillMaxSize()) {
             if (split || reading == null) Box(Modifier.weight(if (reading == null) 1f else 0.42f)) {
-                MailDestination(session, actions, directory, tail, account, query, folder, reading,
+                MailDestination(session, actions, directory, tail, account, query, folder, pagination, reading,
                     if (split) ({ selection = it }) else null)
             }
             if (reading != null && permission != null) key(reading) {
@@ -146,7 +153,7 @@ internal fun MailPage(session: PageSession) {
 private fun MailDestination(
     session: PageSession, actions: PageActions, directory: Read<List<JSONObject>>, tail: List<String>,
     account: AndroidMailAccount, query: Map<String, String?>, folder: String?,
-    reading: MailSelectionId?, onRead: ((MailSelectionId) -> Unit)?,
+    pagination: MailPagination, reading: MailSelectionId?, onRead: ((MailSelectionId?) -> Unit)?,
 ) {
     ClientsNativeScreen(session, session.mail("mail.mail"), actions, directory, session.mail("mail.accountsError")) {
         val accounts = directory.value.orEmpty()
@@ -172,7 +179,7 @@ private fun MailDestination(
                 MailThread(session, account, selected, tail[3], folder, actions)
             selected != null && tail.size == 3 && segment(tail[2]).isNotEmpty() ->
                 MailThread(session, account, selected, tail[2], folder, actions)
-            else -> MailList(session, selected, accounts, folder, actions, reading, onRead)
+            else -> MailList(session, selected, accounts, folder, actions, pagination, reading, onRead)
         }
         PageButton(session.mail("mail.refresh")) { actions.refresh() }
     }
@@ -183,14 +190,14 @@ private fun mailAccountTitle(row: JSONObject) = row.text("label").ifEmpty { row.
 @Composable
 private fun MailList(
     session: PageSession, selected: JSONObject?, accounts: List<JSONObject>, folder: String?, actions: PageActions,
-    reading: MailSelectionId?, onRead: ((MailSelectionId) -> Unit)?,
+    pagination: MailPagination, reading: MailSelectionId?, onRead: ((MailSelectionId?) -> Unit)?,
 ) {
     val account = selected?.androidMailAccount()
     val route = account?.path ?: "/channels/inbox/all"
     val query = session.clientsQueryValues()
     var search by remember(route, folder, query["query"]) { mutableStateOf(query["query"].orEmpty()) }
-    var cursor by remember(route, folder, query, actions.version) { mutableStateOf<String?>(null) }
-    var previous by remember(route, folder, query, actions.version) { mutableStateOf<List<String?>>(emptyList()) }
+    val cursor = pagination.cursor
+    val previous = pagination.previous
     var showFolders by remember(route) { mutableStateOf(false) }
     val filters = listOf("all" to session.mail("mail.all"), "unread" to session.mail("mail.unread"),
         "flagged" to session.copy("Flagged"), "files" to session.copy("Files"))
@@ -252,13 +259,13 @@ private fun MailList(
         }))
         MailThreadRows(session, rows, accounts, account, folder, path, actions, reading, onRead)
         if (previous.isNotEmpty()) PageButton(session.mail("mail.previous")) {
-            cursor = previous.last()
-            previous = previous.dropLast(1)
+            pagination.cursor = previous.last()
+            pagination.previous = previous.dropLast(1)
         }
         data.text("nextCursor").takeIf { it.isNotEmpty() && it != cursor }?.let { next ->
             PageButton(session.mail("mail.next")) {
-                previous = previous + cursor
-                cursor = next
+                pagination.previous = previous + cursor
+                pagination.cursor = next
             }
         }
     }

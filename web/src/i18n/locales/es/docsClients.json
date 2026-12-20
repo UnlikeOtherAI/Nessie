@@ -214,6 +214,7 @@
       "En Finanzas, abre la nota de crédito emitida. Asigna el importe disponible a una factura o registra un reembolso ya efectuado."
     ],
     "after": [
+      "En <strong>Admin › Configuración de finanzas › Entidades empresariales</strong>, elija <strong>Configuración de facturas</strong> en cualquier empresa (o cambie de empresa dentro de <strong>Emisor y numeración</strong>). Cada entidad del equipo mantiene sus direcciones, menciones legales, reglas de 2026 para los 27 países de la UE y el Reino Unido, logotipo PNG o JPEG, plantilla, color de acento, datos bancarios, series de numeración, borradores y facturas emitidas. Use <strong>Descargar PDF de muestra</strong> en <strong>Apariencia y logotipo</strong> para revisar el diseño antes de guardar.",
       "Para enviar por correo el PDF definitivo de la preparación numerada, elija <strong>Enviar el PDF por correo</strong> en la fecha de emisión del documento (UTC). Seleccione un buzón de Mail compartido con el equipo y compruebe el destinatario guardado, el PDF y el mensaje. Elija <strong>Revisar correo</strong> y, después, <strong>Enviar correo</strong>. Si el resultado no está claro, elija <strong>Comprobar estado de envío</strong>. La aceptación por parte del servidor de Mail registra la prueba de transmisión. Vuelva a la preparación para confirmar la emisión."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "<strong>Insertar</strong> está disponible en <strong>Clientes</strong> › <strong>Nuevo correo</strong>, en un borrador de correo de la <strong>Bandeja de salida</strong>, en un correo abierto con <strong>Redactar con IA</strong> o al redactar en <strong>Bandeja de entrada</strong> desde un buzón conectado.",
       "En el correo de Android, abre los filtros de búsqueda para encontrar mensajes por remitente, destinatario, asunto o fecha. Puedes escribir el asunto completo con espacios.",
+      "Desliza un correo en la lista para marcarlo como leído o no leído, archivarlo o ver más acciones.",
       "En Android, selecciona texto en un correo con formato y toca un botón de formato. Toca un archivo adjunto para ver una vista previa de un PDF, una imagen o el texto de un documento de Office. En una tableta de pantalla ancha, el mensaje se abre junto a la lista.",
       "En un hilo de correo, abre Más para compartir un enlace en un canal, preguntar a un agente o crear un ticket de proyecto. Si hay un archivo adjunto compatible, puedes enviarlo a Finanzas. Comprueba quién podrá ver lo que copies de tu buzón privado."
     ],

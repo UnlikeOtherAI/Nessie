@@ -28,6 +28,16 @@ const checkProfile = (raw: unknown, facts: FinanceNativeCommercialFacts) => {
   const profile = FinanceNativeIssuerCommercialProfileSchema.parse(raw)
   if (profileKeys.some(key => !Object.hasOwn(profile, key))) return refuse('incomplete_issuer_profile')
   if (profileKeys.some(key => !same(profile[key], facts[key]))) return refuse('evidence_mismatch')
+  if (Object.hasOwn(profile, 'statutoryDisclosures')
+    && !same(profile.statutoryDisclosures ?? null, facts.statutoryDisclosures ?? null)) {
+    return refuse('evidence_mismatch')
+  }
+  if ((profile.enterpriseSizeTier ?? null) !== (facts.enterpriseSizeTier ?? null)) {
+    return refuse('evidence_mismatch')
+  }
+  if ((profile.ukVatFxMethod ?? null) !== (facts.ukVatFxMethod ?? null)) {
+    return refuse('evidence_mismatch')
+  }
 }
 const seal = (value: Omit<FinanceNativeDocumentEvidence, 'evidenceHash'>): FinanceNativeDocumentEvidence =>
   FinanceNativeDocumentEvidenceSchema.parse({ ...value, evidenceHash: financeNativeHash(value) })
@@ -47,9 +57,14 @@ export const prepareFinanceNativeIssueEvidence = async (context: FinanceNativeTr
     || !same(command.facts, input.facts) || !same(command.issuer, input.issuer.reference)
     || command.seriesId !== input.numbering.seriesId || command.issuer.issuerId !== input.numbering.issuerId)
     return refuse('evidence_mismatch')
+  const ledger = await context.tx.financeNativeLedger.findFirst({
+    where: { id: context.ledgerId, organizationId: context.organizationId, teamId: context.teamId },
+    select: { entityKey: true },
+  })
+  if (!ledger) return refuse('scope_not_found')
   const draft = await context.tx.financeDraft.findFirst({ where: { id: command.draftId,
-    organizationId: context.organizationId, teamId: context.teamId,
-      revision: command.expectedDraftRevision, deletedAt: null } })
+    organizationId: context.organizationId, teamId: context.teamId, entityKey: ledger.entityKey,
+    revision: command.expectedDraftRevision, deletedAt: null } })
   const event = await context.tx.financeDraftEvent.findFirst({ where: { draftId: command.draftId,
     organizationId: context.organizationId, teamId: context.teamId, revision: command.expectedDraftRevision,
     contentHash: command.expectedDraftHash } })

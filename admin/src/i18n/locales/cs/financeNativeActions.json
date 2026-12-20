@@ -15,7 +15,7 @@
   "notRecorded": "Není zaznamenáno",
   "series": "Číselná řada",
   "numberOnlySeries": "Čísla bez předpony",
-  "supportedInvoice": "Podporovány jsou dokončené tuzemské dodávky mezi podnikateli v roce 2026 od britské společnosti typu limited ve Velké Británii nebo české s.r.o. Ostatní případy nejsou dostupné.",
+  "supportedInvoice": "Podporováno: fakturace pro 27 zemí EU a Spojené království pro rok 2026 (tuzemské, snížené/nulové/osvobozené, neplátci, B2B reverse charge v EU, vývoz a přepočet DPH v cizí měně).",
   "supportedCredit": "Podporováno je dohodnuté snížení ceny navázané na původní fakturu. Tato kontrola nevrací peníze ani neurčuje období daňové opravy.",
   "rawInputHint": "Přesné částky zadávejte s desetinnou tečkou. Prázdná nepovinná pole zůstanou nezaznamenaná.",
   "reductionLines": "Co se snižuje?",
@@ -111,7 +111,13 @@
     "vatStatusValidFrom": "Status DPH platný od",
     "vatStatusValidThrough": "Status DPH platný do",
     "issuerContact": "Kontakt na vystavitele",
-    "czechRegisterEntry": "Zápis v českém rejstříku"
+    "czechRegisterEntry": "Zápis v českém rejstříku",
+    "fxSourceCurrency": "Měna faktury (pro přepočet DPH)",
+    "fxTargetCurrency": "Zákonná lokální měna DPH",
+    "fxRate": "Zákonný směnný kurz",
+    "fxRateDate": "Datum směnného kurzu",
+    "fxRateSource": "Zdroj směnného kurzu (např. ECB, ČNB nebo tržní prodejní kurz UK)",
+    "awarenessDate": "Datum zjištění rozhodné skutečnosti (volitelné)"
   },
   "options": {
     "yes": "Ano",
@@ -161,7 +167,18 @@
     "self_billing": "Samofakturace",
     "non_registered": "Neplátce DPH",
     "registered": "Plátce DPH",
-    "identified_person": "Identifikovaná osoba"
+    "identified_person": "Identifikovaná osoba",
+    "eu_private_limited": "Evropská s.r.o.",
+    "eu_mainland": "Pevninská EU",
+    "uk_plc": "Britská veřejná akciová společnost (PLC)",
+    "uk_llp": "Britská společnost LLP",
+    "uk_sole_trader": "Britský živnostník (sole trader)",
+    "cz_as": "Česká akciová společnost (a.s.)",
+    "cz_osvc": "Česká OSVČ",
+    "eu_public_limited": "Evropská akciová společnost (AG / SA / NV / SpA)",
+    "eu_partnership": "Evropská osobní společnost",
+    "eu_sole_trader": "Evropský živnostník / OSVČ",
+    "eu_branch": "Evropský odštěpný závod / pobočka"
   },
   "fixtureNotice": "Místní testovací ukázka. Všechny záznamy a výsledky jsou syntetické; neprobíhá žádná finanční operace.",
   "sourceReviewed": "Uložený zdroj byl zkontrolován. Právní pravidla země dosud nebyla ověřena; vystavení není dostupné.",

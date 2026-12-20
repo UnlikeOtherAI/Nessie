@@ -36,13 +36,19 @@ const recording = async <T,>(work: Promise<T>): Promise<T> => {
   }
 }
 export const createFinanceNativeSettlementApiAdapter = (api: ApiClient,
-  reviewed?: ReviewedBindings, readCapabilities?: () => Promise<unknown>): FinanceNativeSettlementAdapter => ({
+  reviewed?: ReviewedBindings, readCapabilities?: () => Promise<unknown>,
+  entityId?: string | null): FinanceNativeSettlementAdapter => ({
   context: async () => {
-    const context = FinanceNativeTransportContextSchema.parse(await api.get(Base + '/context'))
+    const contextUrl = entityId
+      ? Base + '/context?' + new URLSearchParams({ entityId }).toString()
+      : Base + '/context'
+    const context = FinanceNativeTransportContextSchema.parse(await api.get(contextUrl))
     if (!context.ledger) return unavailable()
     const canViewIssuer = context.admittedActions.some(pair => pair.resourceType === 'finance_issuer' && pair.action === 'view')
+    const issuerParams = new URLSearchParams({ ledgerId: context.ledger.id })
+    if (entityId) issuerParams.set('entityId', entityId)
     const issuerRead = canViewIssuer
-      ? api.get(Base + '/issuer?' + params({ ledgerId: context.ledger.id })).then(value =>
+      ? api.get(Base + '/issuer?' + issuerParams.toString()).then(value =>
         FinanceNativeIssuerStateSchema.nullable().parse(value)?.configuration.reference ?? null)
       : Promise.resolve(null)
     const capabilitiesRead = readCapabilities?.().then(value => FinanceSettlementCapabilitiesSchema.parse(value))

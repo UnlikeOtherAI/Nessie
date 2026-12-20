@@ -214,6 +214,7 @@
       "V Financah odprite izdani dobropis. Razpoložljivi znesek dodelite računu ali zabeležite že izvedeno vračilo."
     ],
     "after": [
+      "V razdelku <strong>Admin › Finance settings › Business entities</strong> pri katerem koli podjetju izberite <strong>Invoice settings</strong> (ali preklopite podjetje v <strong>Issuer and numbering</strong>). Vsak poslovni subjekt v ekipi hrani lastne naslove, zakonske podatke, pravila za leto 2026 za vseh 27 držav EU in Združeno kraljestvo, logotip PNG ali JPEG, predlogo, poudarno barvo, bančne podatke, serije oštevilčevanja, osnutke in izdane račune. Pred shranjevanjem preverite postavitev z gumbom <strong>Download sample PDF</strong> v <strong>Appearance &amp; logo</strong>.",
       "Če želite popravljeni PDF poslati po e-pošti iz oštevilčene priprave, na datum izdaje dokumenta (UTC) izberite <strong>Pošlji PDF po e-pošti</strong>. Izberite poštni predal Mail, ki ga deli ekipa, in preverite shranjenega prejemnika, PDF in sporočilo. Izberite <strong>Preglej e-pošto</strong>, nato <strong>Pošlji e-pošto</strong>. Če izid ni jasen, izberite <strong>Preveri stanje pošiljanja</strong>. Sprejem na poštnem strežniku zabeleži dokaz o prenosu. Vrnite se na pripravo in potrdite izdajo."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "Uporabite <strong>Vstavi</strong> v <strong>Clients</strong> › <strong>Novo e-sporočilo</strong>, pri osnutku e-sporočila v <strong>Odhodni nabiralnik</strong>, pri e-sporočilu, odprtem z <strong>Osnutek z UI</strong>, ali pri sestavljanju v <strong>Prejeto</strong> iz povezanega poštnega predala.",
       "V pošti v sistemu Android odprite iskalne filtre za iskanje sporočil po pošiljatelju, prejemniku, zadevi ali datumu. Vnesete lahko celotno zadevo s presledki.",
+      "Podrsajte po e-poštnem sporočilu na seznamu, da ga označite kot prebrano ali neprebrano, ga arhivirate ali si ogledate več dejanj.",
       "V Androidu izberite besedilo v oblikovanem e-poštnem sporočilu in tapnite gumb za oblikovanje. Tapnite prilogo za predogled datoteke PDF, slike ali besedila Officeovega dokumenta. Na tablici s širokim zaslonom se sporočilo odpre poleg seznama.",
       "V e-poštnem pogovoru odprite Več, da delite povezavo v kanalu, vprašate agenta ali ustvarite zahtevek v projektu. Ustrezno prilogo lahko pošljete tudi v Finance. Preverite, kdo bo videl vsebino, ki jo kopirate iz zasebnega nabiralnika."
     ],

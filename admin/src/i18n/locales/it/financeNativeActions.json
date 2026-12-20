@@ -15,7 +15,7 @@
   "notRecorded": "Non registrato",
   "series": "Serie di numerazione",
   "numberOnlySeries": "Numeri senza prefisso",
-  "supportedInvoice": "Sono supportate le forniture nazionali completate tra imprese nel 2026, da una società britannica limited in Gran Bretagna o da una s.r.o. ceca. Gli altri casi restano non disponibili.",
+  "supportedInvoice": "Supportato: fatturazione 2026 per tutti i 27 paesi UE e il Regno Unito (nazionale, ridotta/zero/esente, non registrata, reverse charge B2B UE, esportazioni e conversione locale IVA).",
   "supportedCredit": "È supportata una riduzione di prezzo concordata e collegata alla fattura originale. Questa verifica non rimborsa denaro e non stabilisce il periodo della rettifica fiscale.",
   "rawInputHint": "Mantieni gli importi esatti con il punto decimale. I campi facoltativi vuoti restano non registrati.",
   "reductionLines": "Che cosa viene ridotto?",
@@ -111,7 +111,13 @@
     "vatStatusValidFrom": "Stato IVA valido dal",
     "vatStatusValidThrough": "Stato IVA valido fino al",
     "issuerContact": "Contatto dell’emittente",
-    "czechRegisterEntry": "Iscrizione al registro ceco"
+    "czechRegisterEntry": "Iscrizione al registro ceco",
+    "fxSourceCurrency": "Valuta fattura (per conversione locale IVA)",
+    "fxTargetCurrency": "Valuta legale locale IVA",
+    "fxRate": "Tasso di cambio legale",
+    "fxRateDate": "Data del tasso di cambio",
+    "fxRateSource": "Fonte del tasso di cambio (es. BCE, ČNB o tasso di vendita di mercato UK)",
+    "awarenessDate": "Data di conoscenza dell’evento (facoltativo)"
   },
   "options": {
     "yes": "Sì",
@@ -161,7 +167,18 @@
     "self_billing": "Autofatturazione",
     "non_registered": "Non registrato ai fini IVA",
     "registered": "Registrato ai fini IVA",
-    "identified_person": "Persona identificata"
+    "identified_person": "Persona identificata",
+    "eu_private_limited": "Società a responsabilità limitata UE",
+    "eu_mainland": "UE continentale",
+    "uk_plc": "Società per azioni britannica (PLC)",
+    "uk_llp": "Partnership britannica (LLP)",
+    "uk_sole_trader": "Ditta individuale UK (sole trader)",
+    "cz_as": "Società per azioni ceca (a.s.)",
+    "cz_osvc": "Ditta individuale ceca (OSVČ)",
+    "eu_public_limited": "Società per azioni UE (AG / SA / NV / SpA)",
+    "eu_partnership": "Società di persone UE",
+    "eu_sole_trader": "Ditta individuale UE",
+    "eu_branch": "Succursale registrata UE"
   },
   "fixtureNotice": "Vista di test locale. Tutti i dati e gli esiti sono sintetici; non si verifica alcun effetto finanziario.",
   "sourceReviewed": "La fonte salvata è stata verificata. Le regole nazionali non sono ancora state convalidate; l’emissione resta non disponibile.",

@@ -214,6 +214,7 @@
       "Open in Financiën de uitgegeven creditnota. Wijs het beschikbare tegoed toe aan een factuur of registreer een terugbetaling die al is gedaan."
     ],
     "after": [
+      "Kies in <strong>Admin › Finance settings › Business entities</strong> bij elk bedrijf <strong>Invoice settings</strong> (of wissel van bedrijf binnen <strong>Issuer and numbering</strong>). Elke bedrijfsentiteit in het team bewaart eigen adressen, wettelijke vermeldingen, 2026-regels voor alle 27 EU-landen en het Verenigd Koninkrijk, PNG- of JPEG-logo, sjabloon, accentkleur, bankgegevens, nummerreeksen, concepten en uitgegeven facturen. Kies <strong>Download sample PDF</strong> bij <strong>Appearance &amp; logo</strong> om de opmaak vóór het opslaan te controleren.",
       "Om het vaste PDF-bestand uit de genummerde voorbereiding per e-mail te versturen, kies je <strong>PDF per e-mail versturen</strong> op de uitgiftedatum van het document (UTC). Selecteer een met het team gedeelde Mail-postbus en controleer de opgeslagen ontvanger, het PDF-bestand en het bericht. Kies <strong>E-mail controleren</strong> en daarna <strong>E-mail verzenden</strong>. Als het resultaat onduidelijk is, kies je <strong>Verzendstatus controleren</strong>. Acceptatie door de mailserver legt het bewijs van verzending vast. Keer terug naar de voorbereiding om de uitgifte te bevestigen."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "Gebruik <strong>Invoegen</strong> in <strong>Clients</strong> › <strong>Nieuwe e-mail</strong>, een e-mailconcept in de <strong>Outbox</strong>, een e-mail die je opent met <strong>Met AI concipiëren</strong>, of wanneer je in <strong>Postvak IN</strong> opstelt vanuit een gekoppelde mailbox.",
       "Open de zoekfilters in Mail op Android om te zoeken op afzender, ontvanger, onderwerp of datum. Je kunt het hele onderwerp inclusief spaties invoeren.",
+      "Veeg over een e-mail in de lijst om die als gelezen of ongelezen te markeren, te archiveren of meer acties te bekijken.",
       "Selecteer op Android tekst in een opgemaakte e-mail en tik op een opmaakknop. Tik op een bijlage voor een voorbeeld van een pdf, een afbeelding of de tekst van een Office-document. Op een tablet met een breed scherm opent het bericht naast de lijst.",
       "Open Meer in een e-mailgesprek om een link in een kanaal te delen, een agent iets te vragen of een projectticket te maken. Je kunt ook een geschikte bijlage naar Financiën sturen. Controleer wie kan zien wat je uit je privépostvak kopieert."
     ],

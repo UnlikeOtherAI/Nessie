@@ -236,6 +236,14 @@
       "types": "./src/finance-terms.ts",
       "default": "./dist/finance-terms.js"
     },
+    "./finance-invoice-appearance": {
+      "types": "./src/finance-invoice-appearance.ts",
+      "default": "./dist/finance-invoice-appearance.js"
+    },
+    "./finance-invoicing-jurisdictions": {
+      "types": "./src/finance-invoicing-jurisdictions/index.ts",
+      "default": "./dist/finance-invoicing-jurisdictions/index.js"
+    },
     "./dev-model-preferences": {
       "types": "./src/dev-model-preferences.ts",
       "default": "./dist/dev-model-preferences.js"

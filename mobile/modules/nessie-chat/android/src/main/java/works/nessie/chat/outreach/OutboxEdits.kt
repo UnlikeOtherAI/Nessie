@@ -17,7 +17,11 @@ internal fun expectedOutboxFields(
 ): Map<String, Any> = (original + submitted).toMutableMap().apply {
     this["body"] = (get("body") as? String).orEmpty().replace("\r\n", "\n")
     if (email) {
-        this["subject"] = (get("subject") as? String).orEmpty().replace(Regex("[\\r\\n]+"), " ").trim()
+        this["subject"] = (get("subject") as? String).orEmpty().replace(Regex("[\\r\\n]+"), " ").trim {
+            // ECMAScript WhiteSpace and LineTerminator, including the byte-order mark.
+            it == '\uFEFF' || it in '\u0009'..'\u000D' || it == '\u2028' || it == '\u2029' ||
+                Character.getType(it) == Character.SPACE_SEPARATOR.toInt()
+        }
         if (get("senderEndpointId") == endpoint) remove("senderEndpointId")
     }
 }

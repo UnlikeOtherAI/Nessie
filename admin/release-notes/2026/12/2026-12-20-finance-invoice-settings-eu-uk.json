@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Per-entity EU27 & UK invoicing settings, logo upload, templates, and live PDF preview",
+  "changes": [
+    "Added per-business-entity invoice configuration so a single team operating multiple companies (such as a UK company and a Czech company) keeps independent addresses, statutory disclosures, logos, layouts, bank details, numbering series, drafts, and issued invoices.",
+    "Added invoice appearance settings under Admin › Finance settings › Issuer and numbering: validated PNG/JPEG logo upload (up to 2 MiB), four document templates (Classic, Modern, Minimal, Executive), accent colour, A4/Letter paper size, 31 EU/UK invoice locales with Greek and Cyrillic PDF font embedding, payment details, header/footer notes, live preview, and watermarked sample PDF download.",
+    "Expanded executable 2026 invoicing legislation rules across all 27 EU Member States and the UK (domestic standard/reduced/zero/exempt VAT, intra-EU B2B reverse charge, outside-scope exports, foreign-currency local VAT conversion, corporate disclosures, retention floors, and 2026 e-invoicing mandate guidance)."
+  ]
+}

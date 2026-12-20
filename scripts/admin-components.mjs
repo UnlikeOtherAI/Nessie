@@ -93,6 +93,7 @@ const EXACT_TEST_OWNER = {
   'app-setup-card': 'conversations-agents',
   'card-previews': 'conversations-agents',
   'composer-send-attempt': 'conversations-agents',
+  'create-channel-dialog': 'conversations-agents',
   'dictation-text': 'conversations-agents',
   'document-trigger-form': 'conversations-agents',
   'email-trigger-form': 'conversations-agents',

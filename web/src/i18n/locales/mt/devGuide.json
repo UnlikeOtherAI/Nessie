@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella jqassam il-kompiti tal-bini u tal-ittestjar bejn il-magni disponibbli. Jekk il-pannell ma jidhirx, iċċekkja li Nessie Computer ikun konness fuq il-magna li tħaddem il-kontrollur.",
     "dashboard": "Fuq in-Nessie Computer privat tiegħek li jħaddem il-kontrollur, idħol b’bella login u ppermetti Builderella fl-apps lokali. F’Dev › Builderella agħżel grupp u idħol bit-token tiegħek ta’ Builderella. Meta tibdel il-grupp toħroġ mis-sessjoni.",
     "adaptive": "F’Builderella, iftaħ Machines biex tqabbel l-użu medju tas-CPU u l-limiti temporanji fuq xogħlijiet ġodda. Agħżel kompjuter biex tara għaliex tbaxxa l-limitu u kif miexi l-irkupru.",
     "title": "Dev › Machines › Builds",

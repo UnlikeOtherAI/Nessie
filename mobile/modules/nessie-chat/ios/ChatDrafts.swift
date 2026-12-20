@@ -38,7 +38,7 @@ struct ChatDraftScope: Equatable {
   var hasContent: Bool { !text.isEmpty || !attachments.isEmpty || attempt != nil }
   var locked: Bool { attempt != nil }
 
-  @ObservationIgnored private var persist: ((ChatStoredDraft) -> Void)?
+  @ObservationIgnored private var persist: ((ChatStoredDraft) -> Bool)?
   @ObservationIgnored private var pending: DispatchWorkItem?
   @ObservationIgnored private var restoring = false
 
@@ -72,19 +72,22 @@ struct ChatDraftScope: Equatable {
   }
 
   /// Writes the draft now. A send calls this before its request so the attempt outlives the process.
-  func flush() {
+  func flush() { _ = checkpoint() }
+
+  private func checkpoint() -> Bool {
     pending?.cancel()
     pending = nil
-    persist?(stored)
+    return persist?(stored) ?? false
   }
 
-  /// Starting an agent conversation uses its own endpoint. A retry of the same
-  /// opening message keeps its key, including when the app has relaunched.
-  func beginConversation() -> UUID {
-    if let conversationKey { return conversationKey }
-    let key = UUID()
+  /// Each destination keeps its own submission key until the text changes
+  /// or the send is confirmed. A retry after relaunch reuses the saved key.
+  func beginSubmission() throws -> UUID {
+    let key = conversationKey ?? UUID()
     conversationKey = key
-    flush()
+    // A failed checkpoint leaves the key in memory. A retry must persist it
+    // before the first request, even if the text is unchanged.
+    guard checkpoint() else { throw CocoaError(.fileWriteUnknown) }
     return key
   }
 

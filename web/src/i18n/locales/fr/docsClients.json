@@ -214,6 +214,7 @@
       "Dans Finance, ouvrez l’avoir émis. Affectez le montant disponible à une facture ou enregistrez un remboursement déjà effectué."
     ],
     "after": [
+      "Dans <strong>Admin › Paramètres financiers › Entités commerciales</strong>, choisissez <strong>Paramètres de facturation</strong> pour chaque société (ou changez de société dans <strong>Émetteur et numérotation</strong>). Chaque entité de l’équipe conserve ses adresses, mentions légales, règles 2026 pour les 27 pays de l’UE et le Royaume-Uni, logo PNG ou JPEG, modèle, couleur d’accent, coordonnées bancaires, séries de numérotation, brouillons et factures émises. Choisissez <strong>Télécharger un PDF d’exemple</strong> dans <strong>Apparence et logo</strong> pour vérifier la mise en page avant d’enregistrer.",
       "Pour envoyer par e-mail le PDF figé de la préparation numérotée, choisissez <strong>Envoyer le PDF par e-mail</strong> à la date d’émission du document (UTC). Sélectionnez une boîte Mail partagée avec l’équipe, puis vérifiez le destinataire enregistré, le PDF et le message. Choisissez <strong>Relire l’e-mail</strong>, puis <strong>Envoyer l’e-mail</strong>. Si le résultat n’est pas clair, choisissez <strong>Vérifier l’état de l’envoi</strong>. L’acceptation par le serveur Mail enregistre la preuve de transmission. Revenez à la préparation pour confirmer l’émission."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "<strong>Insérer</strong> est disponible dans <strong>Clients</strong> › <strong>Nouvel e-mail</strong>, un brouillon d’e-mail dans la <strong>Boîte d’envoi</strong>, un e-mail ouvert avec <strong>Rédiger avec l’IA</strong>, ou lors de la rédaction dans <strong>Boîte de réception</strong> depuis une boîte connectée.",
       "Dans la messagerie sur Android, ouvrez les filtres de recherche pour trouver des messages par expéditeur, destinataire, objet ou date. Vous pouvez saisir l’objet entier avec les espaces.",
+      "Balayez un e-mail dans la liste pour le marquer comme lu ou non lu, l’archiver ou afficher d’autres actions.",
       "Sur Android, sélectionnez du texte dans un e-mail au format enrichi, puis appuyez sur un bouton de mise en forme. Touchez une pièce jointe pour afficher un aperçu d’un PDF, d’une image ou du texte d’un document Office. Sur une tablette à écran large, le message s’ouvre à côté de la liste.",
       "Dans un fil de discussion, ouvrez Plus pour partager un lien dans un canal, interroger un agent ou créer un ticket de projet. Vous pouvez aussi envoyer une pièce jointe compatible aux Finances. Vérifiez qui pourra voir ce que vous copiez depuis votre boîte privée."
     ],

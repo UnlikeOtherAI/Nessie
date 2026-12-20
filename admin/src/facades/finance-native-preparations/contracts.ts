@@ -4,6 +4,8 @@ import { FinanceNativeDateSchema, FinanceNativeHashSchema, FinanceNativeIdSchema
 import { FinanceNativeCreditPrepareSchema, FinanceNativeInvoicePrepareSchema,
   FinanceNativeLegalSourceSchema, FinanceNativeLegalStatementSchema, FinanceNativeLegalTargetSchema } from
   '@nessie/schemas/finance-native-legal'
+import { EuUkCountryCodeSchema } from '@nessie/schemas/finance-entities'
+import { FinanceInvoiceLocaleSchema } from '@nessie/schemas/finance-invoice-appearance'
 
 const documentTarget = FinanceNativeLegalTargetSchema.options[0]
 const legalRecord = z.object({ sequence: FinanceNativeSequenceSchema, id: FinanceNativeIdSchema,
@@ -19,7 +21,8 @@ export const NativePreparationSchema = z.object({
     inputHash: FinanceNativeHashSchema }).strict(),
   preparedCommand: z.union([FinanceNativeInvoicePrepareSchema, FinanceNativeCreditPrepareSchema]),
   economicDebtorHash: FinanceNativeHashSchema, number: z.string().min(1),
-  issueDate: FinanceNativeDateSchema, issuingCountryCode: z.enum(['GB', 'CZ']),
+  issueDate: FinanceNativeDateSchema, issuingCountryCode: EuUkCountryCodeSchema,
+  documentLocale: FinanceInvoiceLocaleSchema.optional(),
   responsibilityReference: FinanceNativeIdSchema.nullable(),
   responsibleSubject: z.string().min(1).max(500),
   artifacts: z.array(NativePreparationArtifactSchema),

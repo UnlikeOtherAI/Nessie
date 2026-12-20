@@ -6,6 +6,7 @@ import { prepareFinanceHumanAuthority, requireFinanceHumanAccess } from '../fina
 import { FinanceNativeAccessError } from '../finance-native-access.js'
 import { isPairedFinanceHuman, pairedFinanceScopes } from '../finance-paired-access.js'
 import { checkPolicyBatch } from '../policy.js'
+import { FinanceEntityError, resolveFinanceEntityKey, type FinanceEntityRef } from '../finance-entities/scope.js'
 
 const reject = (failure: 'not_found' | 'unavailable' | 'denied'): never => {
   throw new FinanceNativeAccessError(failure === 'not_found' ? 'scope_not_found'
@@ -39,19 +40,48 @@ async function admittedActions(db: Prisma.TransactionClient, actor: AuthorizedAc
   return candidates.filter((_, index) => decisions[index]?.allowed)
 }
 
-/** Prepare once, then recheck current authority and policy after reading the selected team's ledger. */
-export const readFinanceNativeTransportContext = async (db: PrismaClient, source: AuthorizedActionContext) => {
+/** Prepare once, then recheck current authority and policy after reading the selected team's entity ledger. */
+export const readFinanceNativeTransportContext = async (
+  db: PrismaClient,
+  source: AuthorizedActionContext,
+  entityRef?: FinanceEntityRef,
+) => {
   const paired = isPairedFinanceHuman(source)
   // Preparing can call UOA, so it must finish before either database transaction takes a custody lock.
   const prepared = await prepareTransportHuman(source, !paired)
   const candidates = paired ? requirements.filter(item => item.action === 'view') : requirements
-  const { admitted, ledger } = await db.$transaction(async tx => {
+  const { admitted, ledger, entity } = await db.$transaction(async tx => {
     const actor = await requireFinanceHumanAccess(tx, prepared, reject)
     const admitted = await admittedActions(tx, actor, candidates)
+    let resolved: { entityKey: string; entityId: string | null } = { entityKey: 'default', entityId: null }
+    try {
+      resolved = await resolveFinanceEntityKey(
+        tx,
+        { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! },
+        entityRef?.entityId ?? entityRef?.entityKey,
+      )
+    } catch (error) {
+      if (error instanceof FinanceEntityError) throw new FinanceNativeAccessError('scope_not_found')
+      throw error
+    }
     const ledger = admitted.length ? await tx.financeNativeLedger.findFirst({
-      where: { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, select: { id: true },
+      where: {
+        organizationId: actor.tenant.organizationId,
+        teamId: actor.tenant.teamId!,
+        entityKey: resolved.entityKey,
+      },
+      select: { id: true },
     }) : null
-    return { admitted, ledger }
+    const entity = resolved.entityId ? await tx.financeEntity.findFirst({
+      where: {
+        id: resolved.entityId,
+        organizationId: actor.tenant.organizationId,
+        teamId: actor.tenant.teamId!,
+        archivedAt: null,
+      },
+      select: { id: true, slug: true, bookKey: true, name: true, legalName: true, countryCode: true, currency: true },
+    }) : null
+    return { admitted, ledger, entity }
   }, { isolationLevel: 'ReadCommitted', timeout: 15000 })
   const current = await db.$transaction(async tx => {
     // This fresh phase sees revocations committed while the source was being read.
@@ -60,8 +90,14 @@ export const readFinanceNativeTransportContext = async (db: PrismaClient, source
     await requireFinanceHumanAccess(tx, actor, reject)
     return paired && !(await pairedFinanceScopes(tx, actor))?.includes('finance_read') ? [] : current
   }, { isolationLevel: 'ReadCommitted', timeout: 15000 })
-  return FinanceNativeTransportContextSchema.parse({ contractVersion: 1,
-    organizationId: prepared.tenant.organizationId, teamId: prepared.tenant.teamId,
-    ledger: current.length ? ledger : null, admittedActions: current,
-    effects: 'unavailable', customerAvailability: 'not_asserted' })
+  return FinanceNativeTransportContextSchema.parse({
+    contractVersion: 1,
+    organizationId: prepared.tenant.organizationId,
+    teamId: prepared.tenant.teamId,
+    ledger: current.length ? ledger : null,
+    ...(entity ? { entity } : {}),
+    admittedActions: current,
+    effects: 'unavailable',
+    customerAvailability: 'not_asserted',
+  })
 }

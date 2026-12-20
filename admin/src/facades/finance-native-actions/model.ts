@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { FinanceNativeIdSchema, type FinanceNativeReceipt } from '@nessie/schemas'
+import { getFinanceInvoicingJurisdiction } from '@nessie/schemas/finance-invoicing-jurisdictions'
 import { FinanceNativeInvoiceCommitSchema, FinanceNativeCreditCommitSchema } from '@nessie/schemas/finance-native-operations'
 import { nativeActionFieldNames } from './fields'
 import { NativeActionAttemptSchema, type NativeActionCommand, type NativeActionContext,
@@ -50,9 +51,33 @@ export const buildNativeActionCommand = (context: NativeActionContext, buffer: N
     const status = fields.recipientTaxIdentifierStatus
     const recipientTaxIdentifier = status === 'allocated' ? { status, value: fields.recipientTaxIdentifierValue }
       : status ? { status } : undefined
+    const hasFx = Boolean(
+      fields.fxSourceCurrency || fields.fxTargetCurrency || fields.fxRate
+      || fields.fxRateDate || fields.fxRateSource,
+    )
+    const countrySpec = context.issuer.configuration.issuingCountryCode
+      ? getFinanceInvoicingJurisdiction(context.issuer.configuration.issuingCountryCode)
+      : null
+    // For UK issuers, emit the issuer's explicitly adopted UK VAT FX method (never silently relabeling
+    // an undeclared or HMRC-period-rate issuer as market_selling, which HMRC prohibits without agreement).
+    const fxMethod = countrySpec?.countryCode === 'GB'
+      ? (context.issuer.commercialProfile?.ukVatFxMethod ?? 'other')
+      : (countrySpec?.vat.fxMethod ?? 'ecb')
+    const localTaxFx = hasFx ? {
+      method: fxMethod,
+      sourceCurrency: fields.fxSourceCurrency,
+      targetCurrency: fields.fxTargetCurrency,
+      sourceUnits: '1',
+      targetUnits: fields.fxRate,
+      effectiveDate: fields.fxRateDate,
+      sourceReference: fields.fxRateSource?.trim() || countrySpec?.vat.fxSourceLabel || 'Central bank rate',
+    } : null
+    const statutoryDisclosures = context.issuer.appearance?.statutoryDisclosures
+      ?? context.issuer.commercialProfile?.statutoryDisclosures
     return { kind: 'invoice', command: FinanceNativeInvoiceCommitSchema.parse({ ...common,
       draftId: context.draft.id, expectedDraftRevision: context.draft.revision, expectedDraftHash: context.draftHash,
       facts: { ...context.issuer.commercialProfile,
+        ...(statutoryDisclosures ? { statutoryDisclosures } : {}),
         debtorEstablishedCountryCode: fields.debtorEstablishedCountryCode,
         placeOfSupplyCountryCode: fields.placeOfSupplyCountryCode, recipientKind: fields.recipientKind,
         supplyKind: fields.supplyKind, supplyStatus: fields.supplyStatus,
@@ -62,7 +87,7 @@ export const buildNativeActionCommand = (context: NativeActionContext, buffer: N
         electronicRecipientAgreement: bool('electronicRecipientAgreement'),
         plannedAvailabilityDate: fields.plannedAvailabilityDate, accountingPeriodEnd: fields.accountingPeriodEnd,
         vatPeriodEnd: nullable('vatPeriodEnd'), retentionExtensionThrough: nullable('retentionExtensionThrough'),
-        legalHold: bool('legalHold'), localTaxFx: null,
+        legalHold: bool('legalHold'), localTaxFx,
       },
     }) }
   }
@@ -72,6 +97,7 @@ export const buildNativeActionCommand = (context: NativeActionContext, buffer: N
     originalInvoiceId: context.original.id, expectedCorrectionSequence: context.correctionSequence,
     issueDate: fields.issueDate, reason: fields.reason,
     correction: { correctionCase: fields.correctionCase, eventDate: fields.eventDate,
+      ...(fields.awarenessDate ? { awarenessDate: fields.awarenessDate } : {}),
       vatStatusUnchanged: bool('vatStatusUnchanged'), refundOrOffsetDate: nullable('refundOrOffsetDate'),
       accountingPeriodEnd: fields.accountingPeriodEnd, vatPeriodEnd: nullable('vatPeriodEnd'),
       retentionExtensionThrough: nullable('retentionExtensionThrough'), legalHold: bool('legalHold') },

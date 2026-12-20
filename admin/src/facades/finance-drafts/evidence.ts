@@ -38,10 +38,16 @@ export const readFinanceEvidenceTicket = async (api: ApiClient, ticketId: string
 export const financeEvidencePreviewPath = (source: FinanceDraftEvidenceSource, attachmentId: string) =>
   '/api/v1/finance/drafts/evidence/' + source.kind + '/' + source.id + '/files/' + attachmentId
 
-export const readLinkedFinanceEvidence = async (api: ApiClient, draftId: string, attachmentId: string) => {
+export const readLinkedFinanceEvidence = async (
+  api: ApiClient,
+  draftId: string,
+  attachmentId: string,
+  entityId?: string | null,
+) => {
+  const query = entityId ? '?' + new URLSearchParams({ entityId }).toString() : ''
   const base = '/api/v1/finance/drafts/' + draftId + '/files/' + attachmentId
-  const file = FinanceDraftFileMetadataSchema.parse(await api.get(base + '/metadata'))
+  const file = FinanceDraftFileMetadataSchema.parse(await api.get(base + '/metadata' + query))
   if (file.id !== attachmentId) throw new Error('Finance file identity mismatch')
-  const source = FinanceDraftEvidenceSourceSchema.parse(await api.get(base + '/source'))
+  const source = FinanceDraftEvidenceSourceSchema.parse(await api.get(base + '/source' + query))
   return { file, source }
 }

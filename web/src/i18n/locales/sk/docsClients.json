@@ -214,6 +214,7 @@
       "Vo Financiách otvorte vystavený dobropis. Dostupnú sumu priraďte k faktúre alebo zaevidujte už vykonanú refundáciu."
     ],
     "after": [
+      "V <strong>Admin › Finance settings › Business entities</strong> zvoľte pri ľubovoľnej firme <strong>Invoice settings</strong> (alebo prepnite firmu priamo v <strong>Issuer and numbering</strong>). Každý obchodný subjekt v tíme má vlastné adresy, zákonné údaje, pravidlá na rok 2026 pre všetkých 27 krajín EÚ a Spojené kráľovstvo, logo PNG alebo JPEG, šablónu, doplnkovú farbu, bankové údaje, číselné rady, koncepty aj vystavené faktúry. V časti <strong>Appearance &amp; logo</strong> zvoľte <strong>Download sample PDF</strong> a skontrolujte rozloženie pred uložením.",
       "Ak chcete e-mailom odoslať uzamknuté PDF z očíslovanej prípravy, vyberte pri dátume vystavenia dokladu (UTC) možnosť <strong>Odoslať PDF e-mailom</strong>. Vyberte poštovú schránku Mail zdieľanú s tímom a skontrolujte uloženého príjemcu, PDF aj správu. Vyberte <strong>Skontrolovať e-mail</strong> a potom <strong>Odoslať e-mail</strong>. Ak výsledok nie je jasný, vyberte <strong>Skontrolovať stav odoslania</strong>. Potvrdenie prijatia zo strany poštového servera Mail zaznamenáva dôkaz o prenose. Vráťte sa do prípravy a potvrďte vystavenie dokladu."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "Použite <strong>Vložiť</strong> v <strong>Clients</strong> › <strong>Nový e-mail</strong>, pri koncepte e-mailu v <strong>Odchádzajúce</strong>, pri e-maile otvorenom cez <strong>Napísať s AI</strong>, alebo pri písaní v <strong>Doručená pošta</strong> z pripojenej schránky.",
       "V pošte na Androide otvorte filtre vyhľadávania a vyhľadajte správy podľa odosielateľa, príjemcu, predmetu alebo dátumu. Môžete zadať celý predmet vrátane medzier.",
+      "Potiahnutím prsta po e-maile v zozname ho môžete označiť ako prečítaný alebo neprečítaný, archivovať ho alebo zobraziť ďalšie akcie.",
       "V Androide vyberte text vo formátovanom e-maile a klepnite na tlačidlo formátovania. Klepnutím na prílohu zobrazíte ukážku PDF súboru, obrázka alebo textu dokumentu balíka Office. Na tablete so širokou obrazovkou sa správa otvorí vedľa zoznamu.",
       "Vo vlákne e-mailov otvorte ponuku Viac. Môžete zdieľať odkaz v kanáli, opýtať sa agenta alebo vytvoriť tiket v projekte. Vhodnú prílohu môžete poslať do Financií. Overte si, kto uvidí obsah skopírovaný zo súkromnej schránky."
     ],

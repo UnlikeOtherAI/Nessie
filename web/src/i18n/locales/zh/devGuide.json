@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella 会将构建和测试分配给空闲的机器。如果看不到仪表板，请检查运行控制器的机器上是否已连接 Nessie Computer。",
     "dashboard": "在运行控制器的个人 Nessie Computer 上使用 bella login 登录，并在本地应用中允许 Builderella。在 Dev › Builderella 中选择机器组，使用自己的 Builderella 令牌登录。切换机器组时会退出登录。",
     "adaptive": "在 Builderella 中打开 Machines，比较各台计算机的平均 CPU 使用率和新任务的临时上限。选择一台计算机，查看上限降低的原因和恢复进度。",
     "title": "Dev › Machines › Builds",

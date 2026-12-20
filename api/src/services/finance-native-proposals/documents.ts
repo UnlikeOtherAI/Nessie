@@ -1,5 +1,6 @@
 import { APPROVAL_ACTIONS, FinanceNativeReceiptSchema, type FinanceNativeMutationResult,
   type FinanceNativeReceipt, type AuthorizedActionContext } from '@nessie/schemas'
+import { FINANCE_NATIVE_RENDER_VERSION } from '@nessie/schemas/finance-invoice-appearance'
 import { FinanceNativeCreditFinalizeSchema, FinanceNativeCreditPrepareSchema, FinanceNativeDocumentProposalReviewSchema,
   FinanceNativeInvoiceFinalizeSchema, FinanceNativeInvoicePrepareSchema, type FinanceNativeLegalFinalize,
   type FinanceNativeLegalRecordCommand }
@@ -63,7 +64,7 @@ async function readFinalization(tx: FinanceProposalDb, scope: Scope,
   const [facts, linked, frozen] = await Promise.all([
     loadLegalFacts(tx, ledgerId, preparation.target), loadLegalFacts(tx, ledgerId, source),
     tx.financeNativeArtifactOutput.findFirst({ where: { artifactId: artifact.id, sha256: artifact.sha256,
-      artifact: { ledgerId, documentId: row.id, documentVersion: artifact.version } },
+      artifact: { ledgerId, documentId: row.id, documentVersion: artifact.version, renderVersion: FINANCE_NATIVE_RENDER_VERSION } },
     select: { attachmentId: true } }),
   ])
   const through = [...facts, ...linked]

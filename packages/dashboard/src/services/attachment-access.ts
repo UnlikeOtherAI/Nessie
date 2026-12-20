@@ -437,6 +437,14 @@ export const canAccessAttachment = async (
   if (kbVersion) return input.allowDocumentFileVersions === true && canReadDocumentAttachment(prisma, attachment, input)
   const customerPicture = await canAccessCommsCustomerPicture(prisma, attachment.id, input)
   if (customerPicture !== null) return customerPicture
+  // Invoice logos are served strictly through the team+entity-scoped Finance issuer logo route.
+  if (typeof prisma.financeInvoiceLogo?.findUnique === 'function') {
+    const financeLogo = await prisma.financeInvoiceLogo.findUnique({
+      where: { attachmentId: attachment.id },
+      select: { attachmentId: true },
+    })
+    if (financeLogo) return false
+  }
   // The uploader can always fetch their own pending upload; everyone else only
   // once it has been published as an avatar, logo or feedback attachment.
   if (attachment.uploaderId && attachment.uploaderId === input.userId) return true

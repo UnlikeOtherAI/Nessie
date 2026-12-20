@@ -434,9 +434,11 @@ export function useNativeChatPreview(
     else sendAction(nativeEvent)
   }
   const send = ({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
-    if (nativePages && nativeEvent.id === 'defer-push') {
-      if (androidPage?.owner === nativeEvent.owner && androidRoute.current.admits(androidPage)) {
-        setEditingOwner(nativeEvent.value === 'true' ? nativeEvent.owner : undefined)
+    if (nativeEvent.id === 'defer-push') {
+      const admitted = liveAdmissions.current.find(page => page.owner === nativeEvent.owner)
+      if (admitted && (!nativePages || androidRoute.current.admits(admitted))) {
+        setEditingOwner(current => nativeEvent.value === 'true' ? nativeEvent.owner
+          : current === nativeEvent.owner ? undefined : current)
       }
       return
     }
@@ -560,7 +562,11 @@ export function useNativeChatPreview(
   return { queueHandoff, receiveColumn, documentReady, active, homeShowing, nativeChannelsRoot, nativeSheetOpen,
     stackActive, overlayOpen, renderHome, renderSheets, renderStack, stackTop, webOverlay,
     androidAddress: androidPage?.path,
-    deferPush: nativePages && (nativeSheetOpen || Boolean(androidPage && editingOwner === androidPage.owner)),
+    deferPush: nativePages
+      ? nativeSheetOpen || Boolean(androidPage && editingOwner === androidPage.owner)
+      : Boolean(editingOwner && destination?.kind === 'chat' && screens.some(screen =>
+        screen.owner === editingOwner && screen.routeKey === destination.key
+        && screen.generation === destination.generation)),
     stableFrame: Boolean(destination), coversWeb,
     receive, render, retire, setWebMenuOpen }
 }

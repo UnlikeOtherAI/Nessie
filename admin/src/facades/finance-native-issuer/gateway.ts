@@ -15,7 +15,7 @@ export type FinanceNativeIssuerContext = {
 }
 export type FinanceNativeIssuerGateway = {
   context(): Promise<FinanceNativeIssuerContext>
-  issuer(ledgerId: string): Promise<FinanceNativeIssuerState | null>
+  issuer(ledgerId: string, version?: number): Promise<FinanceNativeIssuerState | null>
   series(ledgerId: string): Promise<FinanceNativeSeries[]>
   execute(attempt: IssuerAttempt): Promise<unknown>
   recover(attempt: IssuerAttempt): Promise<unknown>
@@ -29,24 +29,40 @@ export const issuerContextFromTransport = (input: unknown): FinanceNativeIssuerC
   return { organizationId: value.organizationId, teamId: value.teamId, ledgerId: value.ledger?.id ?? null,
     actions: { view, configure: admin, createSeries: admin } }
 }
+
+const withEntityQuery = (path: string, entityId?: string | null, extra: Record<string, string> = {}): string => {
+  const params = new URLSearchParams(extra)
+  if (entityId) params.set('entityId', entityId)
+  const query = params.toString()
+  return query ? `${path}?${query}` : path
+}
+
 /** Parent supplies a bounded canonical series inventory; absence never becomes an empty list. */
-export const createFinanceNativeIssuerGateway = (api: ApiClient,
-  inventory: FinanceNativeIssuerGateway['series']): FinanceNativeIssuerGateway => ({
+export const createFinanceNativeIssuerGateway = (
+  api: ApiClient,
+  inventory: FinanceNativeIssuerGateway['series'],
+  entityId?: string | null,
+): FinanceNativeIssuerGateway => ({
   reconcileSetup: async attempt => FinanceNativeSetupReconciliationSchema.parse(
-    await api.post('/api/v1/finance/native/issuer/reconcile', attempt.command)),
-  context: async () => issuerContextFromTransport(await api.get('/api/v1/finance/native/context')),
+    await api.post(withEntityQuery('/api/v1/finance/native/issuer/reconcile', entityId), attempt.command)),
+  context: async () => issuerContextFromTransport(
+    await api.get(withEntityQuery('/api/v1/finance/native/context', entityId))),
   series: inventory,
-  issuer: async ledgerId => {
-    const value = await api.get('/api/v1/finance/native/issuer?' + new URLSearchParams({ ledgerId }))
+  issuer: async (ledgerId, version) => {
+    const query: Record<string, string> = version !== undefined
+      ? { ledgerId, version: String(version) }
+      : { ledgerId }
+    const value = await api.get(withEntityQuery('/api/v1/finance/native/issuer', entityId, query))
     return value === null ? null : FinanceNativeIssuerStateSchema.parse(value)
   },
   execute: async attempt => FinanceNativeMutationResultSchema.parse(attempt.action === 'issuer.configure'
-    ? await api.put('/api/v1/finance/native/issuer', attempt.command)
-    : await api.post('/api/v1/finance/native/series', attempt.command)),
+    ? await api.put(withEntityQuery('/api/v1/finance/native/issuer', entityId), attempt.command)
+    : await api.post(withEntityQuery('/api/v1/finance/native/series', entityId), attempt.command)),
   recover: async attempt => FinanceNativeRecoveredOperationSchema.parse(await api.get('/api/v1/finance/native/operations/'
     + encodeURIComponent(attempt.command.key) + '?'
     + new URLSearchParams({ ledgerId: attempt.command.ledgerId, action: attempt.action }))),
 })
+
 export const validateIssuerSeries = (rows: unknown[], ledgerId: string, issuerId?: string) =>
   z.array(FinanceNativeSeriesSchema).max(100).parse(rows).map(row => {
   if (row.ledgerId !== ledgerId || issuerId && row.issuerId !== issuerId) throw new Error('Finance series scope mismatch')

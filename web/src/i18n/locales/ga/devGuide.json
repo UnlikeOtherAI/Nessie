@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Dáileann Builderella tógálacha agus tástálacha ar na ríomhairí atá saor. Mura bhfeiceann tú an deais, seiceáil go bhfuil Nessie Computer nasctha ar an ríomhaire a ritheann an rialaitheoir.",
     "dashboard": "Ar do Nessie Computer príobháideach atá ag rith an rialaitheora, sínigh isteach le bella login agus ceadaigh Builderella sna haipeanna áitiúla. Faoi Dev › Builderella roghnaigh grúpa agus sínigh isteach le do chomhartha Builderella féin. Sínítear amach thú nuair a athraíonn tú grúpa.",
     "adaptive": "In Builderella, oscail Machines chun meánúsáid an LAP agus aon teorainneacha sealadacha ar jabanna nua a chur i gcomparáid. Roghnaigh ríomhaire le fáil amach cén fáth ar íslíodh an teorainn agus conas atá an téarnamh ag dul ar aghaidh.",
     "title": "Dev › Machines › Builds",

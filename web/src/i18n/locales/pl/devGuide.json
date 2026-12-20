@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella rozdziela kompilacje i testy między dostępne maszyny. Jeśli panel się nie wyświetla, sprawdź połączenie Nessie Computer na maszynie, na której działa kontroler.",
     "dashboard": "Na prywatnym komputerze z Nessie Computer i kontrolerem zaloguj się poleceniem bella login i zezwól na Builderella w aplikacjach lokalnych. W Dev › Builderella wybierz grupę i zaloguj się własnym tokenem Builderella. Zmiana grupy powoduje wylogowanie.",
     "adaptive": "W Builderella otwórz Machines, aby porównać średnie użycie procesora i tymczasowe limity dla nowych zadań. Wybierz komputer, aby sprawdzić, dlaczego obniżono limit i jak przebiega jego przywracanie.",
     "title": "Dev › Machines › Builds",

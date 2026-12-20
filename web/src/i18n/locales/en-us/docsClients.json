@@ -214,6 +214,7 @@
       "In Finance, open the issued credit note. Allocate the available credit to an invoice or record a refund that has already been paid."
     ],
     "after": [
+      "In <strong>Admin › Finance settings › Business entities</strong>, choose <strong>Invoice settings</strong> on any company (or switch companies inside <strong>Issuer and numbering</strong>). Each business entity in the team keeps its own addresses, statutory disclosures, 2026 rules across all 27 EU countries and the UK, PNG or JPEG logo, template, accent color, bank details, numbering series, drafts, and issued invoices. Choose <strong>Download sample PDF</strong> in <strong>Appearance &amp; logo</strong> to check the layout before saving.",
       "To email the fixed PDF from the numbered preparation, choose <strong>Email the PDF</strong> on the document’s issue date (UTC). Select a Mail mailbox shared with the team and check the saved recipient, PDF, and message. Choose <strong>Review email</strong>, then <strong>Send email</strong>. If the outcome is unclear, choose <strong>Check send status</strong>. Acceptance by the mail server records transmission evidence. Return to the preparation to confirm issuance."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "Use <strong>Insert</strong> in <strong>Clients</strong> › <strong>New email</strong>, an email draft in the <strong>Outbox</strong>, an email opened with <strong>Draft with AI</strong>, or when composing in <strong>Inbox</strong> from a connected mailbox.",
       "In Mail on Android, open Search filters to find messages by sender, recipient, subject or date. You can enter the whole subject, including spaces.",
+      "Swipe an email in the list to mark it as read or unread, archive it, or see more actions.",
       "On Android, select text in a rich email, then tap a formatting button. Tap an attachment to preview a PDF, an image or the text of an Office document. On a wide tablet, the message opens beside the list.",
       "In an email thread, open More to share a link in a channel, ask an agent, or create a project ticket. You can also send an eligible attachment to Finance. Check who can see anything you copy from a private mailbox."
     ],

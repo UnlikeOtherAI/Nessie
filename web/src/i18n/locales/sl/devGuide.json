@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella razporedi gradnje in preizkuse med proste računalnike. Če nadzorna plošča ni prikazana, preverite povezavo Nessie Computer na računalniku, na katerem deluje krmilnik.",
     "dashboard": "V zasebnem računalniku Nessie Computer s krmilnikom se prijavite z ukazom bella login in dovolite Builderello med lokalnimi aplikacijami. V Dev › Builderella izberite skupino in se prijavite s svojim žetonom za Builderello. Ob zamenjavi skupine se odjavite.",
     "adaptive": "V aplikaciji Builderella odprite Machines ter primerjajte povprečno porabo procesorja in začasne omejitve za nova opravila. Izberite računalnik, da vidite, zakaj se je omejitev znižala in kako poteka njena obnova.",
     "title": "Dev › Machines › Builds",

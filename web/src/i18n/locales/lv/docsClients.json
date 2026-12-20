@@ -214,6 +214,7 @@
       "Sadaļā Finanses atveriet izrakstīto kredītrēķinu. Piesaistiet pieejamo kredītu rēķinam vai reģistrējiet jau veikto atmaksu."
     ],
     "after": [
+      "Sadaļā <strong>Admin › Finance settings › Business entities</strong> izvēlieties jebkura uzņēmuma <strong>Invoice settings</strong> (vai pārslēdziet uzņēmumus sadaļā <strong>Issuer and numbering</strong>). Katram komandas uzņēmumam ir savas adreses, likumā noteiktās norādes, 2026. gada noteikumi visām 27 ES valstīm un Apvienotajai Karalistei, PNG vai JPEG logotips, veidne, akcenta krāsa, bankas rekvizīti, numerācijas sērijas, melnraksti un izrakstītie rēķini. Pirms saglabāšanas pārbaudiet izkārtojumu sadaļā <strong>Appearance &amp; logo</strong> ar pogu <strong>Download sample PDF</strong>.",
       "Lai nosūtītu e-pastā laboto PDF no numurētās sagatavošanas, dokumenta izrakstīšanas datumā (UTC) izvēlieties <strong>Sūtīt PDF e-pastā</strong>. Izvēlieties Mail pastkasti, kas kopīga ar komandu, un pārbaudiet saglabāto saņēmēju, PDF un ziņojumu. Izvēlieties <strong>Pārskatīt e-pastu</strong>, pēc tam <strong>Nosūtīt e-pastu</strong>. Ja rezultāts nav skaidrs, izvēlieties <strong>Pārbaudīt nosūtīšanas statusu</strong>. Mail servera pieņemšana saglabā nosūtīšanas pierādījumus. Atgriezieties sagatavošanā, lai apstiprinātu izrakstīšanu."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "Izmantojiet <strong>Ievietot</strong> sadaļā <strong>Clients</strong> › <strong>Jauns e-pasts</strong>, e-pasta melnrakstu sadaļā <strong>Izejošās ziņas</strong>, e-pastu, kas atvērts ar <strong>Melnraksts ar MI</strong>, vai rakstot sadaļā <strong>Iesūtne</strong> no savienotās pasta kastes.",
       "Android pastā atveriet meklēšanas filtrus, lai atrastu vēstules pēc sūtītāja, adresāta, tēmas vai datuma. Varat ievadīt visu tēmu ar atstarpēm.",
+      "Pavelciet e-pasta vēstuli sarakstā, lai to atzīmētu kā lasītu vai nelasītu, arhivētu vai skatītu citas darbības.",
       "Android ierīcē atlasiet tekstu formatētā e-pasta ziņojumā un pieskarieties formatēšanas pogai. Pieskarieties pielikumam, lai priekšskatītu PDF failu, attēlu vai Office dokumenta tekstu. Planšetdatorā ar platu ekrānu ziņojums tiek atvērts blakus sarakstam.",
       "E-pasta sarakstē atveriet sadaļu Vairāk, lai kopīgotu saiti kanālā, uzdotu jautājumu aģentam vai izveidotu projekta pieteikumu. Piemērotu pielikumu varat nosūtīt arī finanšu nodaļai. Pārbaudiet, kurš redzēs saturu, ko kopējat no privātās pastkastes."
     ],

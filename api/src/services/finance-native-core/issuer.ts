@@ -1,10 +1,11 @@
 import type { Prisma, PrismaClient, FinanceNativeSeries } from '@prisma/client'
 import { FinanceIssuerConfigurationSchema, FinanceNativeSeriesCreateSchema, FinanceNativeSeriesSchema,
   type AuthorizedActionContext, type FinanceNativeReceipt } from '@nessie/schemas'
-import { FinanceNativeIssuerQuerySchema, FinanceNativeIssuerSetupSchema, FinanceNativeIssuerStateSchema,
+import { FinanceNativeIssuerCommercialProfileSchema, FinanceNativeIssuerQuerySchema,
+  FinanceNativeIssuerSetupSchema, FinanceNativeIssuerStateSchema,
   FinanceNativeSeriesQuerySchema, type FinanceNativeIssuerSetup } from '@nessie/schemas/finance-native-operations'
 import type { z } from 'zod'
-import { FINANCE_NATIVE_NUMBERING_POLICY } from '@nessie/schemas/finance-native-rules'
+import { FINANCE_NATIVE_ALL_ISSUER_RULESETS, FINANCE_NATIVE_NUMBERING_POLICY } from '@nessie/schemas/finance-native-rules'
 import { withFinanceNativeRead, type FinanceNativeRuntime } from '../finance-native-access.js'
 import { financeNativeHash } from './commitment.js'
 import { refuseFinanceNativeCore as refuse } from './errors.js'
@@ -41,12 +42,45 @@ export async function reviewFinanceNativeIssuerSetup(context: IssuerContext, com
   const configuration = FinanceIssuerConfigurationSchema.parse(command.configuration)
   const reference = configuration.reference
   selectedIssuer(context, reference)
+  const ledger = await context.tx.financeNativeLedger.findFirst({
+    where: { id: context.ledgerId, organizationId: context.organizationId, teamId: context.teamId },
+    include: { entity: { select: { id: true, countryCode: true, currency: true } } },
+  })
+  if (ledger?.entity) {
+    if (configuration.issuingCountryCode && configuration.issuingCountryCode !== ledger.entity.countryCode) {
+      return refuse('issuer_mismatch')
+    }
+    if (configuration.business.postalAddress?.countryCode
+      && configuration.business.postalAddress.countryCode !== ledger.entity.countryCode) {
+      return refuse('issuer_mismatch')
+    }
+    if (configuration.defaultCurrencyCode && configuration.defaultCurrencyCode !== ledger.entity.currency) {
+      return refuse('issuer_mismatch')
+    }
+    if (configuration.ruleset) {
+      const matched = FINANCE_NATIVE_ALL_ISSUER_RULESETS.find(
+        rule => rule.reference.id === configuration.ruleset?.id && rule.reference.version === configuration.ruleset?.version,
+      )
+      if (matched && matched.issuingCountryCode !== ledger.entity.countryCode) {
+        return refuse('issuer_mismatch')
+      }
+    }
+  }
   const issuer = await context.tx.financeNativeIssuer.findFirst({ where: { ledgerId: context.ledgerId } })
   if (issuer && issuer.id !== reference.issuerId) return refuse('issuer_mismatch')
   const latest = issuer ? await context.tx.financeNativeIssuerVersion.findFirst({
     where: { ledgerId: context.ledgerId, issuerId: issuer.id }, orderBy: { version: 'desc' },
   }) : null
   if ((latest?.version ?? 0) !== command.expectedConfigurationVersion) return refuse('stale_issuer')
+  // HMRC VAT Valuation Tertiary Legislation §1(b) prohibits switching away from adopted HMRC period rates
+  // without prior HMRC agreement; refuse unilateral replacement or clearing of hmrc_period at the write boundary.
+  const latestProfile = latest?.commercialProfile
+    ? FinanceNativeIssuerCommercialProfileSchema.safeParse(latest.commercialProfile)
+    : null
+  if (latestProfile?.success && latestProfile.data.ukVatFxMethod === 'hmrc_period'
+    && command.commercialProfile?.ukVatFxMethod !== 'hmrc_period') {
+    return refuse('rules_refused')
+  }
   return { configuration, issuer, latest }
 }
 
@@ -58,6 +92,19 @@ export async function reviewFinanceNativeSeriesSetup(context: IssuerContext,
   select: { id: true } })) return refuse('series_conflict')
   if (financeNativeHash(command.numberingPolicy) !== financeNativeHash(FINANCE_NATIVE_NUMBERING_POLICY))
     return refuse('unsupported_numbering')
+  // Bulgaria VAT Act Art. 114(1) & PPZDDS Art. 78 mandate a single common ascending 10-digit numeric
+  // sequence (0000000001-9999999999) across invoices and debit/credit notices; the DB trigger assigns
+  // the issuer-wide common counter while prefix remains a numeric-only series discriminator.
+  const parsedConfig = FinanceIssuerConfigurationSchema.safeParse(issuer.configuration)
+  if (parsedConfig.success && parsedConfig.data.issuingCountryCode === 'BG') {
+    if (!/^[0-9]{0,9}$/.test(command.prefix)) {
+      return refuse('unsupported_numbering')
+    }
+    const first = BigInt(command.firstNumber)
+    if (first < 1n || first > 9_999_999_999n) {
+      return refuse('unsupported_numbering')
+    }
+  }
   return issuer
 }
 
@@ -84,18 +131,63 @@ export const configureFinanceNativeIssuer = (db: PrismaClient, actor: Authorized
   schema: FinanceNativeIssuerSetupSchema, action: 'issuer.configure',
   prepare: async (context, command) => {
     const { configuration, issuer } = await reviewFinanceNativeIssuerSetup(context, command)
+    const logo = command.appearance?.logo ?? null
+    if (logo) {
+      const ledgerRow = await context.tx.financeNativeLedger.findFirst({
+        where: { id: context.ledgerId, organizationId: context.organizationId, teamId: context.teamId },
+        select: { entityKey: true },
+      })
+      if (!ledgerRow) return refuse('scope_not_found')
+      const logoRecord = await context.tx.financeInvoiceLogo.findFirst({
+        where: {
+          attachmentId: logo.attachmentId,
+          organizationId: context.organizationId,
+          teamId: context.teamId,
+          entityKey: ledgerRow.entityKey,
+        },
+        include: {
+          attachment: {
+            select: { id: true, mime: true, sizeBytes: true, contentDigest: true, removedAt: true },
+          },
+        },
+      })
+      const attachment = logoRecord?.attachment
+      if (
+        !logoRecord
+        || !attachment
+        || attachment.removedAt
+        || logoRecord.sha256 !== logo.sha256
+        || logoRecord.mimeType !== logo.mimeType
+        || logoRecord.width !== logo.width
+        || logoRecord.height !== logo.height
+        || logoRecord.byteLength !== logo.byteLength
+        || attachment.mime !== logo.mimeType
+        || Number(attachment.sizeBytes) !== logo.byteLength
+        || (attachment.contentDigest && attachment.contentDigest !== `sha256:${logo.sha256}`)
+      ) {
+        return refuse('scope_not_found')
+      }
+    }
     const reference = configuration.reference
     return { resultId: reference.issuerId, apply: async () => {
       if (!issuer) await context.tx.financeNativeIssuer.create({
         data: { id: reference.issuerId, ledgerId: context.ledgerId },
       })
-      const data = { ledgerId: context.ledgerId, issuerId: reference.issuerId,
-        version: reference.configurationVersion, configuration: configuration as Prisma.InputJsonValue,
-        configurationHash: financeNativeHash(configuration), operationId: context.operationId }
-      // SQL NULL records missing profile; no empty object is expanded into inferred commercial facts.
-      if (command.commercialProfile === null) await context.tx.financeNativeIssuerVersion.create({ data })
-      else await context.tx.financeNativeIssuerVersion.create({ data: { ...data,
-        commercialProfile: command.commercialProfile as Prisma.InputJsonValue } })
+      const data: Prisma.FinanceNativeIssuerVersionUncheckedCreateInput = {
+        ledgerId: context.ledgerId,
+        issuerId: reference.issuerId,
+        version: reference.configurationVersion,
+        configuration: configuration as Prisma.InputJsonValue,
+        configurationHash: financeNativeHash(configuration),
+        operationId: context.operationId,
+        ...(command.commercialProfile !== null
+          ? { commercialProfile: command.commercialProfile as Prisma.InputJsonValue }
+          : {}),
+        ...(command.appearance !== undefined && command.appearance !== null
+          ? { appearance: command.appearance as Prisma.InputJsonValue }
+          : {}),
+      }
+      await context.tx.financeNativeIssuerVersion.create({ data })
     } }
   },
 }, runtime, approval, entityRef)
@@ -131,9 +223,14 @@ export const readFinanceNativeIssuer = (db: PrismaClient, actor: AuthorizedActio
       where: { ledgerId: ledger.id, ...(query.version ? { version: query.version } : {}),
         ...(query.issuerId ? { issuerId: query.issuerId } : {}) }, orderBy: { version: 'desc' },
     })
-    return version ? FinanceNativeIssuerStateSchema.parse({ configuration: version.configuration,
-      commercialProfile: version.commercialProfile, configurationHash: version.configurationHash,
-      operationId: version.operationId, issueReadiness: 'unavailable' }) : null
+    return version ? FinanceNativeIssuerStateSchema.parse({
+      configuration: version.configuration,
+      commercialProfile: version.commercialProfile,
+      ...(version.appearance !== null && version.appearance !== undefined ? { appearance: version.appearance } : {}),
+      configurationHash: version.configurationHash,
+      operationId: version.operationId,
+      issueReadiness: 'unavailable',
+    }) : null
   }, runtime, query.version && query.issuerId ? { kind: 'issuer_configuration',
     ledgerId: query.ledgerId, issuerId: query.issuerId, version: query.version } : undefined)
 }

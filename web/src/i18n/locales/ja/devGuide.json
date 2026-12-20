@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella は空いているマシンにビルドとテストを振り分けます。ダッシュボードが表示されない場合は、コントローラーが動作するマシンで Nessie Computer が接続されているか確認してください。",
     "dashboard": "コントローラーを実行する自分専用の Nessie Computer で bella login を使ってログインし、ローカルアプリで Builderella を許可します。Dev › Builderella でグループを選び、自分の Builderella トークンでログインします。グループを切り替えるとログアウトします。",
     "adaptive": "Builderella の Machines を開くと、CPU の平均使用率と新しいジョブに対する一時的な上限を比較できます。マシンを選ぶと、上限が下がった理由と回復状況を確認できます。",
     "title": "Dev › Machines › Builds",

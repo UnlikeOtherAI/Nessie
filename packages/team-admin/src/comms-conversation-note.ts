@@ -7,10 +7,11 @@ import type { Prisma } from '@prisma/client'
  */
 export const appendCommsConversationNote = async (
   tx: Prisma.TransactionClient,
-  input: { conversationId: string; body: string; now?: Date }
+  input: { conversationId: string; body: string; now?: Date; clientRequestId?: string }
     & ({ authorUserId: string; authorAgentId?: never } | { authorAgentId: string; authorUserId?: never }),
 ) => {
   const note = await tx.commsMessage.create({ data: { conversationId: input.conversationId,
+    ...(input.clientRequestId ? { clientRequestId: input.clientRequestId } : {}),
     kind: 'note', body: input.body, occurredAt: input.now ?? new Date(),
     ...(input.authorUserId ? { authorUserId: input.authorUserId } : { authorAgentId: input.authorAgentId }) } })
   await tx.commsConversation.update({ where: { id: input.conversationId },

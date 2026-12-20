@@ -370,6 +370,7 @@ export const CommsEndpointEnrollInputSchema = z.object({
 }).strict()
 
 export const CommsNoteInputSchema = z.object({
+  idempotencyKey: z.string().uuid().optional(),
   body: z.string().trim().min(1).max(20_000),
 }).strict()
 

@@ -65,6 +65,14 @@ export function launchTab(tabs: readonly { key: string }[], key: string, push?: 
   return push ? -1 : tabs.findIndex(tab => tab.key === key)
 }
 
+/** The cached surface can lag a healthy native session under startup load. */
+export function androidLaunchFallback(
+  mounted: boolean, returning: boolean, menuPainted: boolean, rotating: boolean, hasPage: boolean,
+) {
+  if (mounted || rotating || (returning && (menuPainted || hasPage))) return null
+  return returning ? { native: true, delay: 4000 } : { native: false, delay: 700 }
+}
+
 /** Document startup is bounded by useNativeBootRecovery, including a hung request,
  * a blank document and retry. Entry-ready only means the loading UI mounted.
  * Start a separate handoff deadline once Channels can actually issue a grant. */

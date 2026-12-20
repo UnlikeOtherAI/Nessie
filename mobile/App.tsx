@@ -32,8 +32,8 @@ import {
 } from './modules/nessie-voice-call'
 import { AndroidPage, cancelAndroidLaunch, hasAndroidPages, rememberAndroidLaunch, returningToAndroid } from './src/components/AndroidPages'
 import {
-  androidLaunchTimeout, androidPageColumns, androidPageTab, isComposePage, launchDestination, launchTab,
-  returningMenu, returningTab,
+  androidLaunchFallback, androidLaunchTimeout, androidPageColumns, androidPageTab, isComposePage,
+  launchDestination, launchTab, returningMenu, returningTab,
 } from './src/lib/android-pages'
 import { belongsToPageConsent } from './src/lib/android-consent'
 import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'
@@ -151,8 +151,11 @@ const Shell = (): React.JSX.Element => {
   const display = useNativeShellDisplay()
   const { duoLayout, insets, nativeFormFactor } = display
   const sideTabs = duoLayout !== null
-  const [index, setIndex] = useState(() => tabIndexForSection(DEFAULT_LAST_KNOWN_SCREEN.section))
+  const [androidLaunch, setAndroidLaunch] = useState(returningToAndroid)
   const [initialStartupTabs] = useState(() => readStartupNativeTabs())
+  const [index, setIndex] = useState(() => androidLaunch && initialStartupTabs
+    ? Math.max(0, launchTab(initialStartupTabs, 'channels'))
+    : tabIndexForSection(DEFAULT_LAST_KNOWN_SCREEN.section))
   const [navigationTabs, setNavigationTabs] = useState(() => initialStartupTabs ?? TABS)
   // Bridge messages and native reorder events can arrive before React commits the next render.
   const tabsRef = useRef(navigationTabs)
@@ -227,7 +230,6 @@ const Shell = (): React.JSX.Element => {
   const [hasInitialCachedHome] = useState(() =>
     Boolean(nativeStack && nativeChannelsHomeEnabled && chatApiOrigin && hasCachedNativeHome()),
   )
-  const [androidLaunch, setAndroidLaunch] = useState(returningToAndroid)
   const [menuPainted, setMenuPainted] = useState(false)
   const launchChoice = useRef<string | undefined>(undefined)
   // Defer mounting the underlying WKWebView when a cached native menu is on disk
@@ -383,15 +385,14 @@ const Shell = (): React.JSX.Element => {
     }
   }, [pendingPushPath, wakeWebView, directStart])
 
-  // A broken native mount must relinquish the launch surface before falling back.
+  // A delayed cached menu can still recover through the live native directory.
+  // Restore is single-flight. Its own request and presentation deadlines bound recovery.
   useEffect(() => {
-    if (webViewMounted || start.rotating || (androidLaunch && menuPainted)) return undefined
-    const timer = setTimeout(() => {
-      if (androidLaunch) { cancelAndroidLaunch(); setAndroidLaunch(false) }
-      wakeWebView()
-    }, androidLaunch ? 4000 : 700)
+    const fallback = androidLaunchFallback(webViewMounted, androidLaunch, menuPainted, start.rotating, !!start.page)
+    if (!fallback) return undefined
+    const timer = setTimeout(fallback.native ? start.begin : wakeWebView, fallback.delay)
     return () => clearTimeout(timer)
-  }, [webViewMounted, wakeWebView, androidLaunch, menuPainted, start.rotating])
+  }, [webViewMounted, wakeWebView, androidLaunch, menuPainted, start.begin, start.page, start.rotating])
 
   // Orientation changes keep the WebView mounted. Re-publish the shell shape
   // so the hosted admin switches between the phone stack and fixed two-column
@@ -941,7 +942,7 @@ const Shell = (): React.JSX.Element => {
         start.page?.parent?.address ?? start.page?.address ?? chatPreview.androidAddress)}
       entryReady={bootRecovery.entryReady}
       initialLoadPending={bootRecovery.initialLoadPending}
-      launchMenuPending={showAndroidLaunch && !menuPainted}
+      launchMenuPending={showAndroidLaunch && !menuPainted && !start.visible}
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}
       onSplashHidden={directStart ? start.begin : wakeWebView}

@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella distribuie compilările și testele între calculatoarele disponibile. Dacă nu apare panoul, verifică dacă Nessie Computer este conectat pe calculatorul pe care rulează controlerul.",
     "dashboard": "Pe Nessie Computer privat care rulează controlerul, conectează-te cu bella login și permite Builderella în aplicațiile locale. În Dev › Builderella alege un grup și conectează-te cu propriul token Builderella. Schimbarea grupului te deconectează.",
     "adaptive": "În Builderella, deschideți Machines pentru a compara utilizarea medie a procesorului și limitele temporare pentru sarcinile noi. Selectați un calculator pentru a vedea de ce a scăzut limita și cum avansează restabilirea ei.",
     "title": "Dev › Machines › Builds",

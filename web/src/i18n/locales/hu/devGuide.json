@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "A Builderella elosztja a fordításokat és a teszteket a szabad gépek között. Ha nem jelenik meg az irányítópult, ellenőrizd a Nessie Computer kapcsolatát a vezérlőt futtató gépen.",
     "dashboard": "A vezérlőt futtató saját Nessie Computer gépen jelentkezzen be a bella login paranccsal, és engedélyezze a Builderellát a helyi alkalmazások között. A Dev › Builderella alatt válasszon gépcsoportot, és lépjen be saját Builderella-tokenjével. A csoportváltás kijelentkezteti.",
     "adaptive": "A Builderella Machines nézetében összehasonlíthatja az átlagos CPU-használatot és az új feladatokra vonatkozó ideiglenes korlátokat. Válasszon ki egy gépet, hogy lássa a korlát csökkentésének okát és a helyreállítás állapotát.",
     "title": "Dev › Machines › Builds",

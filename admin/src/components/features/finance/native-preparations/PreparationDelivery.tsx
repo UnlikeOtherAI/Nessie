@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { FinanceNativeIdSchema } from '@nessie/schemas'
+import { FINANCE_NATIVE_RENDER_VERSION } from '@nessie/schemas/finance-invoice-appearance'
 import { FinanceMailProposalSchema, FinanceMailSendSchema, type FinanceMailSelection,
   type FinanceMailSend } from '@nessie/schemas/finance-native-legal'
 import { createFinanceMailGateway } from '../../../../facades/finance-native-delivery/api'
@@ -17,7 +18,7 @@ import { useFinanceProposalReview } from '../../../../facades/finance-proposals'
 type Props = {
   detail: { preparation: { target: Pick<FinanceMailSelection, 'documentId' | 'documentKind'> };
     preparedCommand: Pick<FinanceMailSelection, 'ledgerId'>; number: string }
-  artifact: { artifactId: string; sha256: string }
+  artifact: { artifactId: string; sha256: string; renderVersion?: string }
   canUse: () => boolean
   onRecorded: () => void
 }
@@ -186,6 +187,7 @@ export function PreparationMailProposals({ detail, artifacts, canUse, onRecorded
       const { message } = row.review
       const exact = artifacts.find(artifact => artifact.artifactId === row.review.selection.artifactId
         && artifact.sha256 === message.pdfSha256)
+      const currentExact = Boolean(exact && exact.renderVersion === FINANCE_NATIVE_RENDER_VERSION)
       return <div key={row.id} className="grid gap-3" data-nessie-private>
         <p role="status">{statuses[row.status]}</p>
         <EnvelopeFacts facts={[
@@ -197,7 +199,7 @@ export function PreparationMailProposals({ detail, artifacts, canUse, onRecorded
           onClick={() => onDownload(exact.artifactId)}>{t('attachment')}</button> : null}
         {row.status === 'pending' ? <div className="flex gap-2 flex-wrap">
           <button type="button" className="admin-button admin-button-primary min-h-11"
-            disabled={proposals.saving || !canUse() || !proposals.canUse() || !exact}
+            disabled={proposals.saving || !canUse() || !proposals.canUse() || !currentExact}
             onClick={() => { void proposals.decide(row, 'approved') }}>{t('send')}</button>
           <button type="button" className={button} disabled={proposals.saving || !proposals.canUse()}
             onClick={() => { void proposals.decide(row, 'declined') }}>{decision('decline')}</button>

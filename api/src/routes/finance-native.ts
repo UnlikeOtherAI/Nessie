@@ -23,9 +23,16 @@ import { registerFinanceNativeDisputeRoutes } from './finance-native-disputes.js
 import { registerFinanceNativeReadRoutes } from './finance-native-reads.js'
 import { registerFinanceIssuerProposalRoutes } from './finance-issuer-proposals.js'
 import { registerFinanceDocumentProposalRoutes } from './finance-document-proposals.js'
+import { registerFinanceNativeBrandingRoutes } from './finance-native-branding.js'
+import { extractFinanceEntityQuery, readFinanceEntityRef } from '../services/finance-entities/scope.js'
 import type { RouteDeps } from './types.js'
 
 const Empty = z.object({}).strict()
+const readEntityFromReq = (request: { query?: unknown; headers: Record<string, string | string[] | undefined> }) => {
+  const { entityRef, rest } = extractFinanceEntityQuery(request.query)
+  const ref = entityRef ?? readFinanceEntityRef(request)
+  return { entityRef: ref ? { entityKey: ref } : undefined, query: rest }
+}
 const Id = z.string().uuid()
 const IssuerQuery = z.object({ ledgerId: Id,
   version: z.string().regex(/^[1-9][0-9]{0,9}$/).transform(Number)
@@ -68,26 +75,29 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
   app.get(Base + '/context', (request, reply) => contextBoundary(request, reply, context =>
     output(FinanceNativeTransportContextSchema, context)))
   app.post(Base + '/issuer/reconcile', (request, reply) => boundary(request, reply, true, async (actor, protect) => {
-    if (!parse(Empty, request.query, reply)) return undefined
+    const { entityRef, query: rest } = readEntityFromReq(request)
+    if (!parse(Empty, rest, reply)) return undefined
     const command = parse(FinanceNativeIssuerSetupSchema, request.body, reply)
     if (!command) return undefined
     return protect([{ resourceType: 'finance_issuer', action: 'admin' }], async () =>
       output(FinanceNativeSetupReconciliationSchema,
-        await services.reconcileFinanceNativeSetup(deps.prisma, actor, command)))
+        await services.reconcileFinanceNativeSetup(deps.prisma, actor, command, undefined, entityRef)))
   }))
   app.get(Base + '/issuer', (request, reply) => boundary(request, reply, false, async (actor, protect) => {
-    const query = parse(IssuerQuery, request.query, reply)
+    const { entityRef, query: rest } = readEntityFromReq(request)
+    const query = parse(IssuerQuery, rest, reply)
     if (!query) return undefined
     return protect([{ resourceType: 'finance_issuer', action: 'view' }], async () =>
       output(FinanceNativeIssuerStateSchema.nullable(), await services.readFinanceNativeIssuer(deps.prisma, actor,
-        FinanceNativeIssuerQuerySchema.parse(query))))
+        FinanceNativeIssuerQuerySchema.parse(query), undefined, entityRef)))
   }))
   app.get(Base + '/series', (request, reply) => boundary(request, reply, false, async (actor, protect) => {
-    const query = parse(z.object({ ledgerId: Id }).strict(), request.query, reply)
+    const { entityRef, query: rest } = readEntityFromReq(request)
+    const query = parse(z.object({ ledgerId: Id }).strict(), rest, reply)
     if (!query) return undefined
     return protect([{ resourceType: 'finance_issuer', action: 'view' }], async () =>
       output(z.array(FinanceNativeSeriesSchema).max(100),
-        await services.listFinanceNativeSeries(deps.prisma, actor, query)))
+        await services.listFinanceNativeSeries(deps.prisma, actor, query, undefined, entityRef)))
   }))
   app.get(Base + '/operation-ids/:operationId', (request, reply) => boundary(request, reply, false, async actor => {
     const params = parse(z.object({ operationId: Id }).strict(), request.params, reply)
@@ -98,11 +108,12 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
   }))
   app.get(Base + '/series/:seriesId', (request, reply) => boundary(request, reply, false, async (actor, protect) => {
     const params = parse(z.object({ seriesId: Id }).strict(), request.params, reply)
-    const query = parse(z.object({ ledgerId: Id }).strict(), request.query, reply)
+    const { entityRef, query: rest } = readEntityFromReq(request)
+    const query = parse(z.object({ ledgerId: Id }).strict(), rest, reply)
     if (!params || !query) return undefined
     return protect([{ resourceType: 'finance_issuer', action: 'view' }], async () =>
       output(FinanceNativeSeriesSchema.nullable(), await services.readFinanceNativeSeries(deps.prisma, actor,
-        FinanceNativeSeriesQuerySchema.parse({ ...query, ...params }))))
+        FinanceNativeSeriesQuerySchema.parse({ ...query, ...params }), undefined, entityRef)))
   }))
   app.get(Base + '/operations/:key', (request, reply) => boundary(request, reply, false, async (actor, protect) => {
     const params = parse(z.object({ key: Id }).strict(), request.params, reply)
@@ -127,6 +138,7 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
         await reviewed().settlements.reviewFinanceNativeSettlement(actor, command)))
   }))
   registerFinanceNativeDisputeRoutes(app, deps)
+  registerFinanceNativeBrandingRoutes(app, deps)
   registerFinanceIssuerProposalRoutes(app, deps)
   registerFinanceDocumentProposalRoutes(app, deps)
   registerFinanceNativeDeliveryRoutes(app, deps, options.delivery ?? (() => defaults().delivery))

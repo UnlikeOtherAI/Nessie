@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
+import { useActiveFinanceEntity } from '../../../../facades/finance-entities/active-entity'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { useIssuerEditor } from '../../../../facades/finance-native-issuer/useIssuerEditor'
 import { issuerFormPresentation, issuerPagePresentation, issuerTabs } from '../../../../facades/finance-native-issuer/presentation'
@@ -10,14 +11,31 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
+import { IssuerAppearancePanel } from './IssuerAppearancePanel'
+import { IssuerEntityBar } from './IssuerEntityBar'
 import { IssuerIdentityFields, IssuerTaxFields } from './IssuerFields'
 import { IssuerSeries } from './IssuerSeries'
 import { IssuerProposals } from './IssuerProposals'
 
 const secondary = 'admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start'
-const IssuerEditorPage = ({ gateway, embedded }: { gateway: FinanceNativeIssuerGateway; embedded?: boolean }) => {
+
+const IssuerEditorPage = ({
+  gateway,
+  embedded,
+  entityId,
+  lockedCountry,
+  entityReady,
+  entitySelectionInvalid,
+}: {
+  gateway: FinanceNativeIssuerGateway
+  embedded?: boolean
+  entityId: string | null
+  lockedCountry: string | null
+  entityReady: boolean
+  entitySelectionInvalid: boolean
+}) => {
   const { t } = useTranslation('financeNativeIssuer')
-  const editor = useIssuerEditor(gateway)
+  const editor = useIssuerEditor(gateway, entityId, entityReady)
   const open = useOpenRoute()
   const [tab, setTab] = useTabParam('tab', issuerTabs, 'identity')
   const [history, setHistory] = useState(false)
@@ -25,7 +43,8 @@ const IssuerEditorPage = ({ gateway, embedded }: { gateway: FinanceNativeIssuerG
   const actions = editor.discovery.data?.actions
   const model = issuerPagePresentation({
     buffer, tab, history, state: editor.state, active: editor.active,
-    failure: editor.discovery.isError ? issuerFailure(editor.discovery.error)
+    failure: entitySelectionInvalid ? 'unavailable'
+      : editor.discovery.isError ? issuerFailure(editor.discovery.error)
       : editor.record.isError ? issuerFailure(editor.record.error) : null,
     loadingRecord: Boolean(editor.discovery.data?.ledgerId && editor.record.isLoading),
     canDisplay: Boolean(editor.canDisplay), canConfigure: Boolean(editor.canConfigure),
@@ -37,10 +56,12 @@ const IssuerEditorPage = ({ gateway, embedded }: { gateway: FinanceNativeIssuerG
     currentName: editor.record.data?.issuer?.configuration.business.legalName,
   }, t)
   const form = issuerFormPresentation(buffer.form, editor.errors, Boolean(editor.canConfigure),
-    Boolean(buffer.base?.commercialProfile?.ukTaxPointBasis?.evidenceReference), t)
+    Boolean(buffer.base?.commercialProfile?.ukTaxPointBasis?.evidenceReference), t, lockedCountry)
   const { readNotice, intro, status, pending, retryStorage, rebase, current } = model
+  const canPrefill = Boolean(editor.canConfigure && !buffer.base && !buffer.attempt && !buffer.form.legalName.trim())
   const refresh = <button type="button" className={secondary} onClick={editor.refresh}>{model.refresh.label}</button>
   const content = <div className="grid min-w-0 gap-6" data-nessie-private data-finance-native-issuer>
+        <IssuerEntityBar canPrefill={canPrefill} onPrefill={editor.prefillFromEntity} />
         {actions?.view ? <IssuerProposals canConfigure={Boolean(editor.canConfigure)}
           canCreateSeries={Boolean(editor.canCreateSeries)} refresh={editor.refresh} /> : null}
         {intro ? <>
@@ -73,7 +94,8 @@ const IssuerEditorPage = ({ gateway, embedded }: { gateway: FinanceNativeIssuerG
             {current.tab === 'series' ? <IssuerSeries editor={editor} /> : <form noValidate className="grid min-w-0 gap-6"
               onSubmit={event => { event.preventDefault(); void editor.perform('configure') }}>
               {current.tab === 'identity' ? <IssuerIdentityFields editor={editor} model={form} />
-                : <IssuerTaxFields editor={editor} model={form} />}
+                : current.tab === 'appearance' ? <IssuerAppearancePanel editor={editor} entityId={entityId} />
+                  : <IssuerTaxFields editor={editor} model={form} />}
               {current.formError ? <p role="alert">{current.formError}</p> : null}
               {current.showErrors ? <button type="button" className={secondary}
                 onClick={() => { if (current.showErrors) setTab(current.showErrors.tab) }}>
@@ -107,11 +129,22 @@ type IssuerPageProps = { gateway?: FinanceNativeIssuerGateway; embedded?: boolea
 export const FinanceNativeIssuerPage = ({ gateway, embedded }: IssuerPageProps = {}) => {
   const { t } = useTranslation('financeNativeIssuer')
   const admission = useFinancePageAdmission()
+  const { activeEntity, activeEntityId, isLoading: entityLoading, entitySelectionInvalid } = useActiveFinanceEntity()
   const open = useOpenRoute()
   if (!gateway || !admission.enabled) return embedded ? <p role="status">{t('unavailable')}</p> : <div className="flex h-full min-h-0 flex-col">
     <ScreenHeader title={t('title')} leading={<Icon name="organisation" size="lg" />}
       onBack={() => { void open('/finance/live') }} />
     <PageBody><p role="status">{t('unavailable')}</p></PageBody>
   </div>
-  return <IssuerEditorPage key={admission.identity} gateway={gateway} embedded={embedded} />
+  return (
+    <IssuerEditorPage
+      key={`${admission.identity}:${entitySelectionInvalid ? 'invalid' : (activeEntityId ?? 'default')}`}
+      gateway={gateway}
+      embedded={embedded}
+      entityId={activeEntityId}
+      lockedCountry={activeEntity?.countryCode ?? null}
+      entityReady={!entityLoading && !entitySelectionInvalid}
+      entitySelectionInvalid={entitySelectionInvalid}
+    />
+  )
 }

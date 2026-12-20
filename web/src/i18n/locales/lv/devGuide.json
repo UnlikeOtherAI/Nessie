@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella sadala būvēšanas un testēšanas uzdevumus starp brīvajiem datoriem. Ja informācijas panelis nav redzams, pārbaudiet Nessie Computer savienojumu datorā, kurā darbojas kontrolleris.",
     "dashboard": "Privātajā Nessie Computer, kur darbojas kontrolleris, piesakieties ar bella login un atļaujiet Builderella vietējās lietotnēs. Sadaļā Dev › Builderella izvēlieties grupu un piesakieties ar savu Builderella pilnvaru. Mainot grupu, jūs izrakstīs.",
     "adaptive": "Lietotnē Builderella atveriet Machines, lai salīdzinātu vidējo procesora noslodzi un pagaidu ierobežojumus jauniem darbiem. Atlasiet datoru, lai redzētu, kāpēc limits samazināts un kā norit tā atjaunošana.",
     "title": "Dev › Machines › Builds",

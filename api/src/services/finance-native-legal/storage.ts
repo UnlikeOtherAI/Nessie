@@ -27,8 +27,13 @@ export async function assertLegalTarget(context: Pick<FinanceNativeTransaction, 
   target: FinanceNativeLegalTarget) {
   const { tx, ledgerId, organizationId, teamId } = context
   if (target.kind === 'draft') {
+    const ledger = await tx.financeNativeLedger.findFirst({
+      where: { id: ledgerId, organizationId, teamId },
+      select: { entityKey: true },
+    })
+    if (!ledger) return refuse('not_found')
     const draft = await tx.financeDraft.findFirst({ where: { id: target.draftId, organizationId, teamId,
-      deletedAt: null, revision: target.revision } })
+      entityKey: ledger.entityKey, deletedAt: null, revision: target.revision } })
     const event = draft && await tx.financeDraftEvent.findFirst({ where: { draftId: draft.id,
       organizationId, teamId, revision: target.revision, contentHash: target.contentHash } })
     if (!event) return refuse('not_found')

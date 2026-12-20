@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "intro": "Builderella dreifir smíðum og prófunum á lausar tölvur. Ef stjórnborðið birtist ekki skaltu athuga hvort Nessie Computer sé tengt á tölvunni sem keyrir stýringuna.",
     "dashboard": "Skráðu þig inn með bella login á þínum eigin Nessie Computer sem keyrir stýringuna og leyfðu Builderella í staðbundnum forritum. Veldu hóp í Dev › Builderella og skráðu þig inn með þínum eigin Builderella-lykli. Þú skráist út þegar þú skiptir um hóp.",
     "adaptive": "Opnaðu Machines í Builderella til að bera saman meðalnotkun örgjörva og tímabundin mörk fyrir ný verk. Veldu tölvu til að sjá hvers vegna mörkin voru lækkuð og hvernig gengur að hækka þau aftur.",
     "title": "Dev › Machines › Builds",

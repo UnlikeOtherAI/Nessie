@@ -214,6 +214,7 @@
       "A Pénzügyekben nyissa meg a kiállított jóváíró számlát. Rendeljen hozzá elérhető jóváírást egy számlához, vagy rögzítse a már teljesített visszatérítést."
     ],
     "after": [
+      "Az <strong>Admin › Finance settings › Business entities</strong> menüpontban válassza a <strong>Invoice settings</strong> lehetőséget bármely vállalkozásnál (vagy váltson céget az <strong>Issuer and numbering</strong> nézetben). A csapat minden üzleti egysége külön kezeli saját címeit, jogszabályi közléseit, a 27 EU-tagállam és az Egyesült Királyság 2026-os szabályait, PNG vagy JPEG logóját, sablonját, kiemelőszínét, banki adatait, sorszámtartományait, piszkozatait és kiállított számláit. Mentés előtt az <strong>Appearance &amp; logo</strong> fülön a <strong>Download sample PDF</strong> gombbal ellenőrizheti az elrendezést.",
       "A rögzített PDF e-mailben történő elküldéséhez a számozott előkészítésből válassza a <strong>PDF e-mailben küldése</strong> lehetőséget a dokumentum kibocsátásának dátumán (UTC). Válasszon egy csapattal megosztott Mail postafiókot, majd ellenőrizze a mentett címzettet, a PDF-et és az üzenetet. Válassza az <strong>E-mail áttekintése</strong> lehetőséget, majd az <strong>E-mail küldése</strong> lehetőséget. Ha a kimenetel nem egyértelmű, válassza a <strong>Küldési állapot ellenőrzése</strong> lehetőséget. A levelezőszerver általi elfogadás rögzíti az átvitel bizonyítékát. Térjen vissza az előkészítéshez a kibocsátás megerősítéséhez."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "A <strong>Beszúrás</strong> gomb elérhető a <strong>Clients</strong> › <strong>Új e-mail</strong> menüpontban, a <strong>Kimenő üzenetek</strong> piszkozataiban, a <strong>Piszkozat MI-vel</strong> gombbal megnyitott e-mailekben, illetve a <strong>Beérkezett</strong>ben, ha csatlakoztatott postafiókból ír.",
       "Androidon a levelezésben nyisd meg a keresési szűrőket, ha feladó, címzett, tárgy vagy dátum szerint keresel üzeneteket. A teljes tárgyat megadhatod szóközökkel együtt.",
+      "Húzd el az e-mailt a listában, ha olvasottként vagy olvasatlanként szeretnéd megjelölni, archiválnád, vagy további műveleteket néznél meg.",
       "Androidon jelöljön ki szöveget egy formázott e-mailben, majd koppintson egy formázógombra. A mellékletre koppintva megtekintheti a PDF, a kép vagy az Office-dokumentum szövegének előnézetét. Széles képernyős táblagépen az üzenet a lista mellett nyílik meg.",
       "A levélváltásban a Továbbiak menüben megoszthatsz egy hivatkozást egy csatornán, kérdezhetsz egy ügynöktől vagy létrehozhatsz egy projektjegyet. A megfelelő mellékletet a Pénzügynek is elküldheted. Ellenőrizd, ki láthatja a privát postaládádból kimásolt tartalmat."
     ],

@@ -17,6 +17,7 @@ import {
   type UpdateComplianceObligationInput,
 } from '../../../../facades/finance-compliance/api'
 import { useFinanceEntities } from '../../../../facades/finance-entities/api'
+import { withFinanceEntityParam } from '../../../../facades/finance-entities/active-entity'
 import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -43,10 +44,16 @@ export function FinanceComplianceDashboard() {
   const api = useApiClient()
   const open = useOpenRoute()
   const [params, setParams] = useSearchParams()
-  const selectedEntityId = params.get('entityId') ?? ''
+  const hasEntityParam = params.has('entityId')
+  const rawEntityId = (params.get('entityId') ?? '').trim()
+  const entitySelectionInvalid = hasEntityParam && rawEntityId.length === 0
+  const selectedEntityId = rawEntityId
   const [tab, setTab] = useTabParam('tab', COMPLIANCE_TABS, 'deadlines')
   const entitiesQuery = useFinanceEntities()
-  const dashboard = useComplianceDashboard(selectedEntityId ? { entityId: selectedEntityId } : undefined)
+  const dashboard = useComplianceDashboard(
+    selectedEntityId ? { entityId: selectedEntityId } : undefined,
+    !entitySelectionInvalid,
+  )
   const [busy, setBusy] = useState(false)
   const [taxYear, setTaxYear] = useState<number>(DEFAULT_TAX_YEAR)
   const [notice, setNotice] = useState<NoticeState | undefined>()
@@ -137,10 +144,10 @@ export function FinanceComplianceDashboard() {
             id: 'compliance-entities',
             label: t('entities.actions.manage'),
             priority: 1,
-            onSelect: () => { void open(financeSettingsPath('entities')) },
+            onSelect: () => { void open(withFinanceEntityParam(financeSettingsPath('entities'), selectedEntityId || null, entitySelectionInvalid)) },
           },
         ]}
-        onBack={() => { void open('/finance') }}
+        onBack={() => { void open(withFinanceEntityParam('/finance', selectedEntityId || null, entitySelectionInvalid)) }}
         subtitle={t('compliance.subtitle')}
         title={t('compliance.title')}
       />
@@ -150,9 +157,12 @@ export function FinanceComplianceDashboard() {
             <FormField className="finance-field min-w-[220px]" label={t('compliance.fields.entityFilter')}>
               <Select
                 disabled={busy}
-                value={selectedEntityId}
+                value={entitySelectionInvalid ? '__invalid__' : selectedEntityId}
                 onChange={(event) => handleEntityChange(event.target.value)}
               >
+                {entitySelectionInvalid ? (
+                  <option value="__invalid__" disabled hidden>{t('compliance.errors.invalid')}</option>
+                ) : null}
                 <option value="">{t('compliance.allEntities')}</option>
                 {entities.map((entity) => (
                   <option key={entity.id} value={entity.id}>{entity.name} ({entity.countryCode})</option>
@@ -228,6 +238,12 @@ export function FinanceComplianceDashboard() {
 
           {tab === 'catalogue' ? (
             <CountryExportsCataloguePanel />
+          ) : entitySelectionInvalid ? (
+            <FinanceReadState
+              message={t('compliance.errors.invalid')}
+              minHeight
+              role="alert"
+            />
           ) : dashboard.isError ? (
             <FinanceReadState
               message={t(`compliance.errors.${complianceErrorKey(dashboard.error)}`)}

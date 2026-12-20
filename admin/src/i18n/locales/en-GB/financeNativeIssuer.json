@@ -4,8 +4,8 @@
   "identity": "Business identity",
   "commercial": "Contact and register details",
   "countryAndRules": "Country, currency and rules",
-  "countryHint": "Enter two-letter country codes and a three-letter currency code. Missing information stays missing.",
-  "supportedBounds": "The 2026 rules cover completed domestic business supplies by UK private limited companies in Great Britain and Czech s.r.o., under the ordinary regime with no VAT registration or standard VAT. Other cases remain unsupported.",
+  "countryHint": "Choose the business entity’s issuing country across all 27 EU Member States and the UK, its currency, and the 2026 ruleset.",
+  "supportedBounds": "The 2026 rules cover domestic standard, reduced, zero, exempt and non-registered invoices, intra-EU B2B reverse charge, outside-scope exports, and foreign-currency local VAT conversion across all 27 EU countries and the UK.",
   "vat": "Dated VAT status",
   "datedHint": "Record the actual validity dates. An unknown end date is different from no end date. Use YYYY-MM-DD.",
   "ukTaxPoint": "UK VAT tax point",
@@ -46,20 +46,57 @@
     "vatUntil": "VAT status valid through",
     "vatEnd": "VAT status end date",
     "contact": "Issuer contact details",
-    "registerEntry": "Czech commercial register entry",
+    "registerEntry": "Commercial register entry",
     "ukMethod": "UK tax-point policy",
     "ukFrom": "Policy valid from",
     "ukUntil": "Policy valid through",
     "ukEnd": "Policy end date",
     "kind": "Document type",
     "prefix": "Number prefix",
-    "firstNumber": "First number"
+    "firstNumber": "First number",
+    "tradingName": "Trading name (optional)",
+    "placeOfRegistration": "Place of registration (e.g. England and Wales)",
+    "managingDirectors": "Managing directors / management board",
+    "shareCapital": "Share capital",
+    "taxOffice": "Tax office (DOY / Finanzamt)",
+    "latePaymentTerms": "Late-payment interest and recovery notice",
+    "soleShareholderNotice": "Sole shareholder / liquidation notice",
+    "smallBusinessExemptionNotice": "Small-business VAT exemption statement",
+    "website": "Website",
+    "phone": "Telephone",
+    "fTaxApproved": "Approved for F-tax (Godkänd för F-skatt)",
+    "inLiquidation": "Company is in liquidation",
+    "bankAccountHolder": "Account holder name",
+    "bankName": "Bank name",
+    "iban": "IBAN",
+    "bic": "BIC / SWIFT",
+    "ukSortCode": "UK sort code (e.g. 04-00-04)",
+    "ukAccountNumber": "UK account number (8 digits)",
+    "czAccountNumber": "Czech account number (e.g. 123456789/0800)",
+    "paymentReferencePrefix": "Payment reference prefix",
+    "paymentInstructions": "Payment instructions",
+    "defaultDueDays": "Default due days",
+    "defaultTerms": "Default payment terms",
+    "headerNote": "Header note",
+    "footerNote": "Footer note",
+    "enterpriseSizeTier": "Enterprise size tier (France e-invoicing)",
+    "ukVatFxMethod": "Adopted UK VAT exchange rate method"
   },
   "options": {
     "legalForm": {
       "uk_private_limited": "UK private limited company",
       "cz_sro": "Czech s.r.o.",
-      "other": "Other (unsupported)"
+      "other": "Other (unsupported)",
+      "eu_private_limited": "EU private limited company (GmbH / SARL / BV / SRL / Sp. z o.o. / SL)",
+      "uk_plc": "UK public limited company (PLC)",
+      "uk_llp": "UK limited liability partnership (LLP)",
+      "uk_sole_trader": "UK sole trader",
+      "cz_as": "Czech joint-stock company (a.s.)",
+      "cz_osvc": "Czech self-employed (OSVČ)",
+      "eu_public_limited": "EU public limited company (AG / SA / NV / SpA)",
+      "eu_partnership": "EU partnership",
+      "eu_sole_trader": "EU sole trader / self-employed",
+      "eu_branch": "EU registered branch"
     },
     "rules": {
       "GB": "UK domestic business documents — 2026",
@@ -70,7 +107,8 @@
       "great_britain": "Great Britain",
       "czech_republic": "Czech Republic",
       "northern_ireland": "Northern Ireland (unsupported)",
-      "other": "Other (unsupported)"
+      "other": "Other (unsupported)",
+      "eu_mainland": "EU mainland"
     },
     "regime": {
       "ordinary": "Ordinary",
@@ -102,6 +140,15 @@
     "kind": {
       "invoice": "Invoice",
       "credit": "Credit note"
+    },
+    "enterpriseSizeTier": {
+      "large_or_eti": "Large enterprise or ETI (from Sep 2026)",
+      "vat_group": "VAT group / assujetti unique (from Sep 2026)",
+      "sme_or_micro": "SME or micro-enterprise (from Sep 2027)"
+    },
+    "ukVatFxMethod": {
+      "market_selling": "UK market selling rate at time of supply (supported offline)",
+      "hmrc_period": "HMRC period rates (unsupported offline; HMRC agreement required to switch)"
     }
   },
   "seriesTitle": "Numbering series",
@@ -136,7 +183,8 @@
   "tabs": {
     "identity": "Business details",
     "tax": "Tax and rules",
-    "series": "Numbering"
+    "series": "Numbering",
+    "appearance": "Appearance & logo"
   },
   "status": {
     "local": "Your changes are kept on this device.",
@@ -151,5 +199,97 @@
     "denied": "Current permission does not allow this action. The original request remains available for recovery. Ask a team administrator about Finance settings › Access.",
     "invalid": "Check the highlighted fields. Missing facts may be left unrecorded.",
     "review": "Review your retained changes against the latest version before saving."
-  }
+  },
+  "entityBar": {
+    "label": "Business entity for invoice settings",
+    "title": "Business entity",
+    "hint": "Each company in this team keeps its own addresses, statutory disclosures, logo, layout, bank details, numbering series, and invoices.",
+    "prefillHint": "No saved issuer details yet for {{name}} ({{country}}). Prefill from its business entity record to get started.",
+    "prefillAction": "Prefill from business entity"
+  },
+  "jurisdiction": {
+    "title": "{{country}} ({{code}}) — 2026 invoicing legislation",
+    "none": "None",
+    "eInvoicingPdfAllowed": "PDF permitted (domestic B2B)",
+    "eInvoicingMandate": "2026 e-invoicing mandate",
+    "currency": "Statutory currency",
+    "standardVat": "Standard VAT",
+    "reducedVat": "Reduced VAT rates",
+    "vatIdentifier": "VAT identifier",
+    "register": "Company register",
+    "retention": "Minimum retention",
+    "retentionYears": "{{years}} years",
+    "legalBasis": "Basis: {{vatAct}}. Issue deadline: {{deadline}}. Foreign-currency VAT: {{fx}}."
+  },
+  "appearance": {
+    "logoTitle": "Company logo",
+    "logoHint": "Upload a PNG or JPEG logo (up to 2 MiB, 16–4096 px). Shown on future PDFs and printable invoices for this business entity.",
+    "logoAlt": "Company invoice logo",
+    "noLogo": "No logo uploaded",
+    "uploadLogo": "Upload logo",
+    "replaceLogo": "Replace logo",
+    "removeLogo": "Remove logo",
+    "logoMeta": "{{width}} × {{height}} px · {{kb}} KB",
+    "logoPlacement": "Logo placement",
+    "logoSize": "Logo size",
+    "placements": {
+      "left": "Left",
+      "center": "Centre",
+      "right": "Right"
+    },
+    "sizes": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    },
+    "logoErrors": {
+      "too_large": "The logo file exceeds the 2 MiB limit.",
+      "unsupported_format": "Upload a valid PNG or JPEG image. SVG and other formats are not permitted.",
+      "invalid_dimensions": "Logo dimensions must be between 16 px and 4096 px.",
+      "corrupt_image": "The image file could not be decoded safely for PDF output.",
+      "denied": "You need issuer administration permission to upload a logo.",
+      "unavailable": "Logo upload failed. Check your connection and try again."
+    },
+    "layoutTitle": "Template and layout",
+    "layoutHint": "Choose how invoices look and which columns appear. Saved changes apply to future invoices without altering past documents.",
+    "template": "Invoice template",
+    "templates": {
+      "classic": "Classic",
+      "modern": "Modern",
+      "minimal": "Minimal",
+      "executive": "Executive"
+    },
+    "paperSize": "Paper size",
+    "accentColor": "Accent colour",
+    "documentLocale": "Invoice language",
+    "localeDefault": "Country default ({{locale}})",
+    "showLineNumbers": "Show line numbers",
+    "showUnitPrice": "Show unit price column",
+    "showDiscountColumn": "Show discount column",
+    "showTaxBreakdown": "Show VAT breakdown",
+    "showPaymentDetails": "Show bank and payment details",
+    "paymentDetails": "Bank and payment details",
+    "paymentHint": "Printed in the payment box on invoices issued by this business entity.",
+    "previewTitle": "Live invoice preview",
+    "previewMeta": "{{paper}} · {{country}} sample",
+    "downloadSamplePdf": "Download sample PDF",
+    "previewFailed": "Sample PDF preview could not be generated. Check the accent colour and bank fields.",
+    "sampleInvoiceHeading": "Invoice",
+    "sampleBusinessName": "{{country}} Sample Business",
+    "sampleBillTo": "Bill to",
+    "sampleCustomerName": "Sample Customer Ltd",
+    "sampleCustomerAddress": "42 Client Avenue, {{country}}",
+    "sampleIssueDate": "Issue date",
+    "sampleDueDays": "Due",
+    "sampleDescription": "Description",
+    "sampleQty": "Qty",
+    "sampleUnit": "Unit",
+    "sampleTotal": "Amount",
+    "sampleLine1": "Advisory services",
+    "sampleLine2": "Onboarding review",
+    "sampleNet": "Net",
+    "sampleVat": "VAT ({{rate}}%)",
+    "sampleTotalLabel": "Total"
+  },
+  "seriesIssuedCount": "Numbered in series"
 }

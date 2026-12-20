@@ -1,4 +1,5 @@
 import { FinanceNativeDocumentSchema, type FinanceNativeDocument } from '@nessie/schemas'
+import type { FinanceIssuerStatutoryDisclosures } from '@nessie/schemas/finance-invoice-appearance'
 import type { FinanceNativeDocumentEvidence } from '@nessie/schemas/finance-native-operations'
 import { decimalUnits } from '../finance-money/exact.js'
 import { financeNativeHash } from './commitment.js'
@@ -9,7 +10,11 @@ import { refuseFinanceNativeCore as refuse } from './errors.js'
 export type FinanceNativeLegalRenderSource = {
   document: FinanceNativeDocument
   legalEvidence: FinanceNativeDocumentEvidence
-  issuerCommercial: { issuerContact: string; czechRegisterEntry: string | null }
+  issuerCommercial: {
+    issuerContact: string
+    czechRegisterEntry: string | null
+    statutoryDisclosures?: FinanceIssuerStatutoryDisclosures | null
+  }
   customerAvailability: 'not_asserted'
 }
 /** Uses only the original full snapshot. Call behind current canonical document/source delivery authority. */
@@ -55,9 +60,14 @@ export const financeNativeLegalRenderSource = (rawDocument: FinanceNativeDocumen
     }
   }
   const facts = issue.facts
-  if (!facts.issuerContact || issue.issuer.issuingCountryCode === 'CZ' && !facts.czechRegisterEntry)
+  const czRegister = facts.statutoryDisclosures?.registerEntry ?? facts.czechRegisterEntry
+  if (!facts.issuerContact || issue.issuer.issuingCountryCode === 'CZ' && !czRegister)
     return refuse('evidence_mismatch')
   return { document, legalEvidence: evidence,
-    issuerCommercial: { issuerContact: facts.issuerContact, czechRegisterEntry: facts.czechRegisterEntry },
+    issuerCommercial: {
+      issuerContact: facts.issuerContact,
+      czechRegisterEntry: facts.czechRegisterEntry,
+      ...(facts.statutoryDisclosures !== undefined ? { statutoryDisclosures: facts.statutoryDisclosures } : {}),
+    },
     customerAvailability: 'not_asserted' }
 }

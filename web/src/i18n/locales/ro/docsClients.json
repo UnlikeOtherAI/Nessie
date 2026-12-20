@@ -214,6 +214,7 @@
       "În Finanțe, deschideți nota de credit emisă. Alocați creditul disponibil unei facturi sau înregistrați o rambursare deja efectuată."
     ],
     "after": [
+      "În <strong>Admin › Finance settings › Business entities</strong>, alegeți <strong>Invoice settings</strong> pentru orice firmă (sau comutați firmele în <strong>Issuer and numbering</strong>). Fiecare entitate din echipă își păstrează propriile adrese, mențiuni legale, regulile din 2026 pentru toate cele 27 de state UE și Regatul Unit, sigla PNG sau JPEG, șablonul, culoarea de accent, detaliile bancare, seriile de numerotare, ciornele și facturile emise. Alegeți <strong>Download sample PDF</strong> în <strong>Appearance &amp; logo</strong> pentru a verifica aspectul înainte de salvare.",
       "Pentru a trimite prin e-mail PDF-ul fix din pregătirea numerotată, alegeți <strong>Trimiteți PDF-ul prin e-mail</strong> la data emiterii (UTC). Selectați o cutie poștală Mail partajată cu echipa și verificați destinatarul salvat, PDF-ul și mesajul. Alegeți <strong>Verificați e-mailul</strong>, apoi <strong>Trimiteți e-mailul</strong>. Dacă rezultatul nu este clar, alegeți <strong>Verificați starea trimiterii</strong>. Acceptarea de către serverul Mail înregistrează dovada transmiterii. Reveniți la pregătire pentru a confirma emiterea."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "Folosiți <strong>Inserare</strong> în <strong>Clienți</strong> › <strong>E-mail nou</strong>, o ciornă de e-mail din <strong>Cutia de ieșire</strong>, un e-mail deschis cu <strong>Redactează cu AI</strong> sau când compuneți în <strong>Mesaje primite</strong> dintr-o căsuță conectată.",
       "În aplicația de e-mail pe Android, deschide filtrele de căutare pentru a găsi mesaje după expeditor, destinatar, subiect sau dată. Poți introduce tot subiectul, inclusiv spațiile.",
+      "Glisează pe un e-mail din listă pentru a-l marca drept citit sau necitit, a-l arhiva sau a vedea mai multe acțiuni.",
       "Pe Android, selectați textul dintr-un e-mail formatat și atingeți un buton de formatare. Atingeți un atașament pentru a previzualiza un PDF, o imagine sau textul unui document Office. Pe o tabletă cu ecran lat, mesajul se deschide lângă listă.",
       "Într-o conversație prin e-mail, deschide Mai multe pentru a distribui un link pe un canal, a întreba un agent sau a crea un tichet de proiect. Poți trimite un atașament compatibil și la Finanțe. Verifică cine poate vedea ce copiezi din căsuța poștală privată."
     ],

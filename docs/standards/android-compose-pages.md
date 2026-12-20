@@ -16,6 +16,18 @@ session. Retire those entries on loss of access, a team change or session retire
 Mail keeps its thread list beside the reader from 540 dp of available content width. Removing
 a thread closes the reader and refreshes the list. Personal mailbox excerpts, project tickets,
 Finance files and questions to team agents require confirmation before sharing.
+Swipe actions and selection use the same mailbox and folder grouping. A live refresh
+revalidates the current page. The cursor trail belongs to the route, outside the reader and the sensitive account snapshot.
+Resizing or renewing a grant preserves it. New addresses and revoked account access reset it.
+Hardware Back asks the presented Compose owner to dismiss its local reader before the shell
+pops a route.
+
+The Inbox editor holds notification navigation while restoring the selected note or reply.
+Both native apps persist a UUID with the internal note before posting it. If local storage
+fails, keep the draft and wait for a successful checkpoint before posting. The notes endpoint
+accepts an optional `idempotencyKey` and checks current note permission before every attempt.
+The original note is the receipt. A repeat must match the author, conversation and text.
+Only the insert advances the conversation revision and reply fence. A new draft gets a new key.
 
 Android renders native destinations inside the Expo shell with Kotlin and Jetpack Compose. Each
 destination has one entry point in the package `works.nessie.chat` under
@@ -87,7 +99,9 @@ against the current document, team generation and owner. A route grant alone
 does not hide the hosted page. A matching Compose frame must acknowledge it.
 Opening a sheet keeps the matching parent mounted underneath it.
 
-On a returning Android launch, show the local Channels menu first. Loading its
+On a returning Android launch, show the local Channels menu first. If the cached surface
+takes more than four seconds to draw, begin native session restoration once. Keep the
+hosted document unmounted during that attempt. Loading its
 small copy catalogue and reading the private launch cache require no network.
 The cache contains labels and route references, never credentials or message
 bodies. A tap is an intent to navigate. Resolve it against the current account,

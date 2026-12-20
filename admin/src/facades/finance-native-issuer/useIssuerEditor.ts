@@ -6,8 +6,12 @@ import { draftKey, useDraft } from '../../hooks/useDraft'
 import { writeStored } from '../../lib/draft-storage'
 import { isCurrentTeamContent, readTeamContentContext, runInTeamContent } from '../../lib/team-content-context'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
+import type { FinanceEntity } from '../finance-entities/api'
 import { retainIssuerAttempt, retainIssuerReceipt, resolveIssuerAttempt, pendingIssuerAttempts } from './journal'
-import { issuerForm, issuerSetup, rebaseIssuerForm, issuerFieldForIssue, type IssuerField } from './model'
+import {
+  issuerForm, issuerSetup, prefillIssuerFormFromEntity, rebaseIssuerForm,
+  issuerFieldForIssue, type IssuerField, type IssuerForm,
+} from './model'
 import { emptyIssuerBuffer, reviveIssuerBuffer, type IssuerBuffer } from './buffer'
 import { createSeriesAttempt, emptySeriesForm, validateIssuerReceipt, type IssuerAttempt } from './attempts'
 import { validateIssuerSetupRejection } from './reconciliation'
@@ -16,22 +20,29 @@ import { issuerFailure, validateIssuerSeries, type FinanceNativeIssuerGateway } 
 const Context = z.object({ organizationId: z.string().uuid(), teamId: z.string().uuid(),
   ledgerId: z.string().uuid().nullable(),
   actions: z.object({ view: z.boolean(), configure: z.boolean(), createSeries: z.boolean() }).strict() }).strict()
-export const issuerBufferKey = () => draftKey('finance-native-issuer', 'configuration')
-export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
+
+export const issuerBufferKey = (entityScope?: string | null) =>
+  draftKey('finance-native-issuer', entityScope && entityScope !== 'default' ? `configuration:${entityScope}` : 'configuration')
+
+export const useIssuerEditor = (
+  gateway: FinanceNativeIssuerGateway,
+  entityScope: string | null = null,
+  entityReady = true,
+) => {
   const admission = useFinancePageAdmission()
-  const discovery = useFinancePageRead(['native-issuer-context'], async () => {
+  const discovery = useFinancePageRead(['native-issuer-context', entityScope, entityReady], async () => {
     const value = Context.parse(await gateway.context())
     if (value.organizationId !== admission.organizationId || value.teamId !== admission.teamId)
       throw new Error('Finance context mismatch')
     return value
-  }, true)
+  }, entityReady)
   const initial = useRef(emptyIssuerBuffer({ organizationId: admission.organizationId!, teamId: admission.teamId!,
     ledgerId: crypto.randomUUID(), issuerId: crypto.randomUUID() }))
-  const draft = useDraft<IssuerBuffer>(issuerBufferKey(), { initial: initial.current,
+  const draft = useDraft<IssuerBuffer>(issuerBufferKey(entityScope), { initial: initial.current,
     isEmpty: value => !value.initialized && !value.attempt,
     revive: value => reviveIssuerBuffer(value, initial.current.scope, discovery.data?.ledgerId ?? null) })
   const { readDraft, setDraft, flush } = draft
-  const record = useFinancePageRead(['native-issuer', discovery.data?.ledgerId], async () => {
+  const record = useFinancePageRead(['native-issuer', entityScope, discovery.data?.ledgerId], async () => {
     const ledgerId = discovery.data!.ledgerId!
     const raw = await gateway.issuer(ledgerId)
     const issuer = raw === null ? null : FinanceNativeIssuerStateSchema.parse(raw)
@@ -39,7 +50,7 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
       || issuer.configuration.reference.teamId !== admission.teamId)) throw new Error('Finance issuer scope mismatch')
     return { issuer }
   }, Boolean(discovery.data?.actions.view && discovery.data.ledgerId))
-  const series = useFinancePageRead(['native-issuer-series', discovery.data?.ledgerId], async () => {
+  const series = useFinancePageRead(['native-issuer-series', entityScope, discovery.data?.ledgerId], async () => {
     const ledgerId = discovery.data!.ledgerId!
     return { rows: validateIssuerSeries(await gateway.series(ledgerId), ledgerId,
       record.data?.issuer?.configuration.reference.issuerId) }
@@ -77,7 +88,7 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
     const buffer = readDraft()
     if (buffer.attempt) return
     try {
-      const pending = pendingIssuerAttempts(buffer.scope)[0]
+      const pending = pendingIssuerAttempts(buffer.scope, entityScope)[0]
       if (pending) {
         const reference = pending.action === 'issuer.configure'
           ? pending.command.configuration.reference : pending.command.issuer
@@ -92,7 +103,7 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
       issuerId: saved.configuration.reference.issuerId }
       : { ...buffer.scope, ledgerId: discovery.data?.ledgerId ?? buffer.scope.ledgerId }
     setDraft({ ...buffer, scope, base: saved ?? null, form: issuerForm(saved ?? null), initialized: true })
-  }, [canDisplay, discovery.data, draft.draft, first, readDraft, saved, setDraft])
+  }, [canDisplay, discovery.data, draft.draft, entityScope, first, readDraft, saved, setDraft])
   // Persist the accepted receipt before doing any current-state read. A failed read cannot undo acceptance.
   const accept = async (attempt: IssuerAttempt, input: unknown, guard: () => boolean) => {
     const receipt = await validateIssuerReceipt(attempt, input)
@@ -102,7 +113,7 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
     verifiedKey.current = attempt.command.key
     setDraft({ ...buffer, receipt })
     try {
-      if (!retainIssuerReceipt(attempt, receipt)) { setState('storage'); return }
+      if (!retainIssuerReceipt(attempt, receipt, entityScope)) { setState('storage'); return }
       await flush({ requireLocal: true })
     } catch { if (guard()) setState('storage'); return }
     // The current-version read can retire this attempt while its durable write is in flight.
@@ -125,11 +136,13 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
       series: unchangedSeries ? emptySeriesForm() : buffer.series, attempt: null, submitted: null, receipt: null,
       history: [...buffer.history.slice(-99), { attempt, receipt: buffer.receipt }] }
     // Do not clear the old attempt unless the replacement history has survived local readback.
-    const key = issuerBufferKey()
+    const key = issuerBufferKey(entityScope)
     if (!key || !writeStored(key, next)) { setState('storage'); return }
-    if (!retainIssuerReceipt(attempt, buffer.receipt) || !resolveIssuerAttempt(attempt)) { setState('storage'); return }
+    if (!retainIssuerReceipt(attempt, buffer.receipt, entityScope) || !resolveIssuerAttempt(attempt, entityScope)) {
+      setState('storage'); return
+    }
     setDraft(next); setState('saved'); refusal.current = ''; setAbsent(false)
-  }, [canDisplay, draft.draft, readDraft, record, saved, setDraft, version])
+  }, [canDisplay, draft.draft, entityScope, readDraft, record, saved, setDraft, version])
   const perform = async (mode: 'configure' | 'series' | 'check' | 'retry') => {
     if (lock.current || !discovery.canUse()) return
     const context = readTeamContentContext(); const identity = admission.identity
@@ -152,7 +165,7 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
         buffer = { ...buffer, attempt, submitted: structuredClone(buffer.form) }; setDraft(buffer)
       }
       try {
-        if (!retainIssuerAttempt(attempt)) { setState('storage'); return }
+        if (!retainIssuerAttempt(attempt, entityScope)) { setState('storage'); return }
         await flush({ requireLocal: true })
       } catch { setState('storage'); return }
       if (!dispatchable()) return
@@ -216,8 +229,10 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
           form: rebaseIssuerForm(saved, latest.form, latest.touched as IssuerField[]),
           attempt: null, submitted: null, receipt: null,
           history: [...latest.history.slice(-99), { attempt: original, receipt: null, rejection }] }
-        const key = issuerBufferKey()
-        if (!key || !writeStored(key, next) || !resolveIssuerAttempt(buffer.attempt)) { setState('storage'); return }
+        const key = issuerBufferKey(entityScope)
+        if (!key || !writeStored(key, next) || !resolveIssuerAttempt(buffer.attempt, entityScope)) {
+          setState('storage'); return
+        }
         setDraft(next); setState('review'); setAbsent(false); refusal.current = ''
       } catch { if (guard()) { setState('unavailable'); record.refetch(); discovery.refetch() } }
       finally { lock.current = false; if (guard()) setBusy(false) }
@@ -230,10 +245,20 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
       attempt: null, submitted: null,
       history: buffer.attempt
         ? [...buffer.history.slice(-99), { attempt: buffer.attempt, receipt: null }] : buffer.history }
-    const key = issuerBufferKey()
+    const key = issuerBufferKey(entityScope)
     if (!key || !writeStored(key, next)) { setState('storage'); return }
-    if (buffer.attempt && !resolveIssuerAttempt(buffer.attempt)) { setState('storage'); return }
+    if (buffer.attempt && !resolveIssuerAttempt(buffer.attempt, entityScope)) { setState('storage'); return }
     setDraft(next); setState('review'); setAbsent(false); refusal.current = ''
+  }
+  const changeMany = (patch: Partial<IssuerForm>) => {
+    if (!canConfigure) return
+    const buffer = readDraft()
+    const keys = Object.keys(patch) as IssuerField[]
+    setDraft({
+      ...buffer,
+      form: { ...buffer.form, ...patch },
+      touched: [...new Set([...buffer.touched, ...keys])],
+    })
   }
   return { draft, discovery, record, series, active, canDisplay, canConfigure, canCreateSeries,
     conflict, state, errors, busy, absent, continueCurrent, canRebaseSetup,
@@ -243,6 +268,20 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
       if (!canConfigure) return
       const buffer = readDraft(); setDraft({ ...buffer, form: { ...buffer.form, [field]: value },
         touched: [...new Set([...buffer.touched, field])] })
+    },
+    changeMany,
+    prefillFromEntity: (entity: FinanceEntity) => {
+      if (!canConfigure) return
+      const buffer = readDraft()
+      const nextForm = prefillIssuerFormFromEntity(buffer.form, entity, buffer.touched as IssuerField[])
+      const changedKeys = (Object.keys(nextForm) as IssuerField[]).filter(
+        key => JSON.stringify(nextForm[key]) !== JSON.stringify(buffer.form[key]),
+      )
+      setDraft({
+        ...buffer,
+        form: nextForm,
+        touched: [...new Set([...buffer.touched, ...changedKeys])],
+      })
     },
     changeSeries: (value: IssuerBuffer['series']) => {
       if (canCreateSeries) setDraft(buffer => ({ ...buffer, series: value }))

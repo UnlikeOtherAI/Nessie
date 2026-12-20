@@ -214,6 +214,7 @@
       "A Finances, obriu la nota de crèdit emesa. Assigneu l’import disponible a una factura o registreu un reemborsament ja efectuat."
     ],
     "after": [
+      "A <strong>Admin › Finance settings › Business entities</strong>, trieu <strong>Invoice settings</strong> en qualsevol empresa (o canvieu d’empresa dins <strong>Issuer and numbering</strong>). Cada entitat empresarial de l’equip manté les seves adreces, mencions legals, regles de 2026 per als 27 països de la UE i el Regne Unit, logotip PNG o JPEG, plantilla, color d’accent, dades bancàries, sèries de numeració, esborranys i factures emeses. Trieu <strong>Download sample PDF</strong> a <strong>Appearance &amp; logo</strong> per revisar el disseny abans de desar.",
       "Per enviar per correu electrònic el PDF definitiu de la preparació numerada, trieu <strong>Enviar el PDF per correu electrònic</strong> en la data d’emissió del document (UTC). Seleccioneu una bústia de Mail compartida amb l’equip i comproveu el destinatari desat, el PDF i el missatge. Trieu <strong>Revisar el correu electrònic</strong> i després <strong>Enviar el correu electrònic</strong>. Si el resultat no és clar, trieu <strong>Comprovar l’estat de l’enviament</strong>. L’acceptació del servidor de correu registra l’evidència de la transmissió. Torneu a la preparació per confirmar l’emissió."
     ]
   },
@@ -346,6 +347,7 @@
     "text": [
       "<strong>Insereix</strong> està disponible a <strong>Clients</strong> › <strong>Correu nou</strong>, en un esborrany de correu de la <strong>Safata de sortida</strong>, en un correu obert amb <strong>Redacta amb IA</strong>, o quan redactes a <strong>Safata d’entrada</strong> des d’una safata connectada.",
       "Al correu d’Android, obre els filtres de cerca per trobar missatges per remitent, destinatari, assumpte o data. Pots escriure tot l’assumpte, inclosos els espais.",
+      "Llisca el dit sobre un correu de la llista per marcar-lo com a llegit o no llegit, arxivar-lo o veure més accions.",
       "A Android, selecciona text en un correu amb format i toca un botó de format. Toca un fitxer adjunt per previsualitzar un PDF, una imatge o el text d’un document de l’Office. En una tauleta de pantalla ampla, el missatge s’obre al costat de la llista.",
       "En un fil de correu, obre «Més» per compartir un enllaç en un canal, preguntar a un agent o crear un tiquet de projecte. Si hi ha un adjunt compatible, el pots enviar a Finances. Comprova qui podrà veure el contingut que copiïs de la bústia privada."
     ],
