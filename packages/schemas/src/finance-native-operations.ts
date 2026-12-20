@@ -14,7 +14,7 @@ export const FinanceNativeIssuerCommercialProfileSchema = FinanceNativeCommercia
   legalForm: true, issuerEstablishedCountryCode: true, territory: true, regime: true,
   vatStatus: true, vatStatusValidFrom: true, vatStatusValidThrough: true, issuerContact: true,
   czechRegisterEntry: true, statutoryDisclosures: true, accountingResponsibilityReference: true, ukTaxPointBasis: true,
-  enterpriseSizeTier: true,
+  enterpriseSizeTier: true, ukVatFxMethod: true,
 }).partial().strict().superRefine((value, ctx) => {
   if (value.vatStatusValidFrom && value.vatStatusValidThrough
     && value.vatStatusValidFrom > value.vatStatusValidThrough)

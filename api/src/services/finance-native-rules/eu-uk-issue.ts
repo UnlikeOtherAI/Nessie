@@ -22,9 +22,9 @@ import { calculateFinanceInvoice } from '../finance-money/invoice.js'
 import { decimalUnits, getFinanceCurrencyPrecision, minorAmount } from '../finance-money/exact.js'
 import { commitment, refused, same, type Fail } from './common.js'
 import {
+  classifyUkDeliveryDestination,
   computeStatutoryRetentionFloor,
   convertExactLocalAmount,
-  isNorthernIrelandDeliveryAddress,
   isStandalonePdfIssuePermitted,
   validateLocalTaxFxProvenance,
   verifyCountryVatId,
@@ -74,8 +74,8 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
     && facts.supplyKind === 'goods' && isEuMemberCountry(facts.debtorEstablishedCountryCode)
   // Resolve physical destination BEFORE checking VAT eligibility so Northern Ireland deliveries
   // without an XI VAT number are refused under intra-EU rules instead of falling through to export.
-  const isEuToNiGoods = spec.isEuMember && facts.supplyKind === 'goods'
-    && isNorthernIrelandDeliveryAddress(draft.serviceLocation)
+  const ukDeliveryDest = classifyUkDeliveryDestination(draft.serviceLocation)
+  const isEuToNiGoods = spec.isEuMember && facts.supplyKind === 'goods' && ukDeliveryDest === 'northern_ireland'
   const goodsDestinationCountry = draft.serviceLocation?.address.countryCode.value ?? null
   const chargesVat = treatment === 'domestic_standard' || treatment === 'reduced'
 
@@ -138,15 +138,15 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
       }
     } else if (!isDomestic && facts.supplyKind === 'goods' && !isIntraEu && !isNiToEuGoods && !isEuToNiGoods) {
       supplyContext = 'export_goods'
-      // For EU -> GB deliveries, a UK postcode is mandatory to distinguish Great Britain (export)
-      // from Northern Ireland (BT postcode / Windsor Framework intra-EU supply).
-      const gbDestinationPostcodeMissing = spec.isEuMember && goodsDestinationCountry === 'GB'
-        && !draft.serviceLocation?.address.postalCode?.value.trim()
+      // For EU -> GB deliveries, a valid UK postcode must resolve Great Britain (export) vs
+      // Northern Ireland (BT postcode / Windsor Framework intra-EU); blank or malformed postcodes fail closed.
+      const gbDestinationUnresolved = spec.isEuMember && goodsDestinationCountry === 'GB'
+        && ukDeliveryDest !== 'great_britain'
       const destMatchesExport = goodsDestinationCountry !== null
         && goodsDestinationCountry !== country
         && goodsDestinationCountry === facts.debtorEstablishedCountryCode
         && (!spec.isEuMember || !isEuMemberCountry(goodsDestinationCountry))
-        && !gbDestinationPostcodeMissing
+        && !gbDestinationUnresolved
       if (!destMatchesExport) {
         fail(['draft', 'serviceLocation'], 'scenario_unsupported')
       }
@@ -253,7 +253,8 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
       if (!facts.localTaxFx) {
         fail(['facts', 'localTaxFx'], 'local_tax_fx_missing')
       } else if (!draft.issueDate || !validateLocalTaxFxProvenance(
-        spec, facts.localTaxFx, currency, localCurrency, facts.taxPointDate ?? facts.supplyDate, draft.issueDate.value,
+        spec, facts.localTaxFx, currency, localCurrency, facts.taxPointDate ?? facts.supplyDate,
+        draft.issueDate.value, facts.ukVatFxMethod,
       )) {
         fail(['facts', 'localTaxFx'], 'vat_fx_policy_unsupported')
       } else {

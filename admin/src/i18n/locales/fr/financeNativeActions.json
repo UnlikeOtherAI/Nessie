@@ -116,7 +116,7 @@
     "fxTargetCurrency": "Devise légale locale de TVA",
     "fxRate": "Taux de change légal",
     "fxRateDate": "Date du taux de change",
-    "fxRateSource": "Source du taux (ex. BCE / ČNB / HMRC)",
+    "fxRateSource": "Source du taux de change (p. ex. BCE, ČNB ou taux vendeur du marché britannique)",
     "awarenessDate": "Date de connaissance de l’événement (facultatif)"
   },
   "options": {

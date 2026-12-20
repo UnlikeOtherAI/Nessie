@@ -79,7 +79,8 @@
     "defaultTerms": "Standard-Zahlungsbedingungen",
     "headerNote": "Kopfzeilenhinweis",
     "footerNote": "Fußzeilenhinweis",
-    "enterpriseSizeTier": "Unternehmensgröße (E-Rechnung Frankreich)"
+    "enterpriseSizeTier": "Unternehmensgröße (E-Rechnung Frankreich)",
+    "ukVatFxMethod": "Gewählte UK-MwSt.-Wechselkursmethode"
   },
   "options": {
     "legalForm": {
@@ -144,6 +145,10 @@
       "large_or_eti": "Großunternehmen oder ETI (ab Sept. 2026)",
       "vat_group": "MwSt.-Gruppe / assujetti unique (ab Sept. 2026)",
       "sme_or_micro": "KMU oder Kleinstunternehmen (ab Sept. 2027)"
+    },
+    "ukVatFxMethod": {
+      "market_selling": "UK-Marktverkaufskurs zum Leistungszeitpunkt (offline unterstützt)",
+      "hmrc_period": "HMRC-Periodenkurse (offline nicht unterstützt; Wechsel erfordert HMRC-Zustimmung)"
     }
   },
   "seriesTitle": "Nummernserien",

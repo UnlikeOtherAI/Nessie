@@ -8,6 +8,7 @@ import type { FinanceProposalCommit } from '../finance-proposals.js'
 import { canReadLegalSourceFile } from './source-access.js'
 import { financeDraftFileSource } from '../finance-drafts/files.js'
 import { FINANCE_NATIVE_RULES_V2_VERSION, getFinanceInvoicingJurisdiction } from '@nessie/schemas/finance-invoicing-jurisdictions'
+import { FinanceNativeIssuerCommercialProfileSchema } from '@nessie/schemas/finance-native-operations'
 import { isStandalonePdfIssuePermitted } from '../finance-native-rules/eu-uk-helpers.js'
 import { loadOriginalInvoiceHistory, loadLegalFacts } from './storage.js'
 import { legalResponsibility, legalRetention, requireLegalAvailabilityForFinalization, type LegalFact, type LegalRetention } from './state.js'
@@ -52,14 +53,22 @@ export async function finalizeFinanceNativeLegalDocument(db: PrismaClient, actor
       if (rulesEvidence.rulesVersion === FINANCE_NATIVE_RULES_V2_VERSION) {
         const spec = getFinanceInvoicingJurisdiction(rulesEvidence.country)
         const facts = original.issue.facts
+        const issuerVersion = await context.tx.financeNativeIssuerVersion.findFirst({
+          where: { ledgerId: context.ledgerId, issuerId: original.row.issuerId, version: original.row.issuerVersion },
+          select: { commercialProfile: true },
+        })
+        const parsedProfile = issuerVersion?.commercialProfile
+          ? FinanceNativeIssuerCommercialProfileSchema.safeParse(issuerVersion.commercialProfile)
+          : null
+        const effectiveProfile = parsedProfile?.success ? parsedProfile.data : null
         const isDomestic = facts.debtorEstablishedCountryCode === rulesEvidence.country
           && facts.placeOfSupplyCountryCode === rulesEvidence.country
         if (spec && !isStandalonePdfIssuePermitted(spec, {
           isDomestic,
           isVatRegistered: facts.vatStatus === 'registered' || facts.vatStatus === 'identified_person',
-          isVatGroup: facts.regime === 'vat_group',
+          isVatGroup: facts.regime === 'vat_group' || effectiveProfile?.regime === 'vat_group',
           issueDate: original.row.issueDate.toISOString().slice(0, 10),
-          enterpriseSizeTier: facts.enterpriseSizeTier,
+          enterpriseSizeTier: effectiveProfile?.enterpriseSizeTier ?? facts.enterpriseSizeTier,
         })) {
           return refuse('unsupported')
         }

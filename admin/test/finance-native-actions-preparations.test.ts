@@ -125,17 +125,19 @@ test('retired pre-v3 artifacts are excluded from finalizationCandidate and FX fo
   assert.equal(finalizationCandidate(afterRetired, id(36)), undefined)
 
   const buffer = emptyNativeActionBuffer('invoice', data.invoice.ledgerId, id(8))
-  const built = buildNativeActionCommand(data.invoice, {
-    ...buffer,
-    fields: {
-      ...data.fields,
-      fxSourceCurrency: 'EUR',
-      fxTargetCurrency: 'GBP',
-      fxRate: '0.8550',
-      fxRateDate: '2026-11-09',
-      fxRateSource: 'UK market selling rate 2026-11-09',
-    },
-  }, id(91))
+  const fxFields = {
+    ...data.fields,
+    fxSourceCurrency: 'EUR',
+    fxTargetCurrency: 'GBP',
+    fxRate: '0.8550',
+    fxRateDate: '2026-11-09',
+    fxRateSource: 'UK market selling rate 2026-11-09',
+  }
+  const marketContext = {
+    ...data.invoice,
+    issuer: { ...data.invoice.issuer, commercialProfile: { ...data.invoice.issuer.commercialProfile, ukVatFxMethod: 'market_selling' as const } },
+  }
+  const built = buildNativeActionCommand(marketContext, { ...buffer, fields: fxFields }, id(91))
   assert.equal(built.kind, 'invoice')
   if (built.kind === 'invoice') {
     assert.deepEqual(built.command.facts.localTaxFx, {
@@ -148,4 +150,13 @@ test('retired pre-v3 artifacts are excluded from finalizationCandidate and FX fo
       sourceReference: 'UK market selling rate 2026-11-09',
     })
   }
+  // Undeclared or HMRC-period UK issuers must never be silently relabeled as market_selling.
+  const hmrcContext = {
+    ...data.invoice,
+    issuer: { ...data.invoice.issuer, commercialProfile: { ...data.invoice.issuer.commercialProfile, ukVatFxMethod: 'hmrc_period' as const } },
+  }
+  const builtHmrc = buildNativeActionCommand(hmrcContext, { ...buffer, fields: fxFields }, id(92))
+  assert.equal(builtHmrc.kind === 'invoice' ? builtHmrc.command.facts.localTaxFx?.method : null, 'hmrc_period')
+  const builtUnset = buildNativeActionCommand(data.invoice, { ...buffer, fields: fxFields }, id(93))
+  assert.equal(builtUnset.kind === 'invoice' ? builtUnset.command.facts.localTaxFx?.method : null, 'other')
 })

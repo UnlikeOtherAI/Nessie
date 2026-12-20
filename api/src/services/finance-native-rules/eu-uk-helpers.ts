@@ -162,7 +162,8 @@ export function isStandalonePdfIssuePermitted(
 ): boolean {
   const gate = spec.eInvoicing2026.pdfIssuePermitted
   const isVatGroup = Boolean(params.isVatGroup || params.enterpriseSizeTier === 'vat_group')
-  const isDeferredSmeCohort = !isVatGroup && (!params.isVatRegistered || params.enterpriseSizeTier === 'sme_or_micro')
+  const isEarlyCohort = isVatGroup || params.enterpriseSizeTier === 'large_or_eti'
+  const isDeferredSmeCohort = !isEarlyCohort && (params.enterpriseSizeTier === 'sme_or_micro' || !params.isVatRegistered)
   if (!params.isDomestic) {
     if (!gate.crossBorderB2b) return false
     const cutoff = isDeferredSmeCohort
@@ -173,14 +174,17 @@ export function isStandalonePdfIssuePermitted(
   }
   if (params.isVatRegistered || isVatGroup) {
     if (!gate.domesticB2bVat) return false
-    const cutoff = !isVatGroup && params.enterpriseSizeTier === 'sme_or_micro'
+    const cutoff = isDeferredSmeCohort
       ? (gate.nonVatPhasedMandateFrom ?? gate.phasedMandateFrom)
       : gate.phasedMandateFrom
     if (cutoff && params.issueDate >= cutoff) return false
     return true
   }
   if (!gate.domesticB2bNonVat) return false
-  if (gate.nonVatPhasedMandateFrom && params.issueDate >= gate.nonVatPhasedMandateFrom) return false
+  const nonVatCutoff = isEarlyCohort
+    ? (gate.phasedMandateFrom ?? gate.nonVatPhasedMandateFrom)
+    : gate.nonVatPhasedMandateFrom
+  if (nonVatCutoff && params.issueDate >= nonVatCutoff) return false
   return true
 }
 
@@ -304,24 +308,37 @@ export function previousCentralBankBusinessDay(isoDate: string, method = 'ecb', 
   return formatIsoDate(cursor)
 }
 
+/** Official ONS / BS 7666 UK postcode format (excludes malformed strings and incomplete prefixes). */
+const UK_POSTCODE_RE = /^(?:GIR\s?0AA|(?:[A-PR-UWYZ][0-9]{1,2}|[A-PR-UWYZ][A-HK-Y][0-9]{1,2}|[A-PR-UWYZ][0-9][A-HJKPSTUW]|[A-PR-UWYZ][A-HK-Y][0-9][ABEHMNPRVWXY])\s?[0-9][ABD-HJLNP-UW-Z]{2})$/
+
 /**
- * Verify whether a recorded delivery location is physically in Northern Ireland (Windsor Framework /
- * HMRC VATNIEU3100): countryCode must be GB and postal code must be a Northern Ireland BT postcode.
+ * Resolve a recorded UK (`GB`) delivery address physically under the Windsor Framework / HMRC VATNIEU3100:
+ * - Valid UK postcode starting with `BT` -> `'northern_ireland'`
+ * - Valid UK postcode not starting with `BT` -> `'great_britain'`
+ * - Missing or malformed postcode on a `GB` destination -> `'unresolved'` (must be refused)
+ * - Non-`GB` or absent delivery location -> `null`
  */
+export function classifyUkDeliveryDestination(
+  serviceLocation: FinanceNativeIssueRuleInput['draft']['serviceLocation'],
+): 'northern_ireland' | 'great_britain' | 'unresolved' | null {
+  if (!serviceLocation || serviceLocation.address.countryCode.value !== 'GB') return null
+  const postal = serviceLocation.address.postalCode?.value.trim().toUpperCase() ?? ''
+  if (!UK_POSTCODE_RE.test(postal)) return 'unresolved'
+  return postal.startsWith('BT') ? 'northern_ireland' : 'great_britain'
+}
+
 export function isNorthernIrelandDeliveryAddress(
   serviceLocation: FinanceNativeIssueRuleInput['draft']['serviceLocation'],
 ): boolean {
-  if (!serviceLocation) return false
-  if (serviceLocation.address.countryCode.value !== 'GB') return false
-  const postal = serviceLocation.address.postalCode?.value.trim().toUpperCase() ?? ''
-  return /^BT\d/.test(postal)
+  return classifyUkDeliveryDestination(serviceLocation) === 'northern_ireland'
 }
 
 /**
  * Verify FX rate provenance and exact in-force applicability on the statutory tax point:
  * - Method must be statutorily accepted and deterministically verifiable offline for the issuing
- *   jurisdiction (GB uses UK market selling rate at the time of supply; HMRC monthly period rates
- *   are refused offline until an authoritative HMRC amendment feed is connected).
+ *   jurisdiction (GB requires the issuer's adopted `ukVatFxMethod` to be `'market_selling'` — HMRC
+ *   tertiary legislation prohibits switching away from adopted HMRC period rates without HMRC agreement,
+ *   and HMRC period rates are refused offline until an authoritative HMRC amendment feed is connected).
  * - UK market selling rates must be effective on the exact tax point date.
  * - Daily central-bank rates (ECB / ČNB / national central banks) use their respective official holiday
  *   calendars and accept ONLY the exact tax-point business day or immediately preceding publishing day.
@@ -333,8 +350,10 @@ export function validateLocalTaxFxProvenance(
   localCurrency: FinanceCurrency,
   referenceDate: string,
   issueDate: string,
+  adoptedUkFxMethod?: 'market_selling' | 'hmrc_period',
 ): boolean {
   if (fx.sourceCurrency !== sourceCurrency || fx.targetCurrency !== localCurrency) return false
+  if (spec.countryCode === 'GB' && adoptedUkFxMethod !== 'market_selling') return false
   if (!allowedFxMethodsForCountry(spec).includes(fx.method)) return false
   if (fx.effectiveDate > issueDate || fx.effectiveDate > referenceDate) return false
   if (fx.method === 'market_selling') {

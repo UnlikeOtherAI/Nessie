@@ -24,7 +24,7 @@ export const IssuerFormSchema = IssuerAppearanceFieldsSchema.extend({
   registrations: z.array(z.object({ scheme: text, value: text }).strict()).max(20),
   taxRegistrations: z.array(z.object({ scheme: text, value: text }).strict()).max(20),
   legalForm: text, establishedCountry: text, territory: text, regime: text,
-  enterpriseSizeTier: text.default(''),
+  enterpriseSizeTier: text.default(''), ukVatFxMethod: text.default(''),
   vatStatus: text, vatFrom: text, vatUntil: text, vatEnd: z.enum(['', 'open', 'dated']),
   contact: text, registerEntry: text, ukMethod: text, ukFrom: text, ukUntil: text,
   ukEnd: z.enum(['', 'open', 'dated']),
@@ -88,6 +88,7 @@ export const issuerForm = (state: FinanceNativeIssuerState | null): IssuerForm =
     taxRegistrations: structuredClone(c?.business.taxRegistrations ?? []),
     legalForm: p?.legalForm ?? '', establishedCountry: p?.issuerEstablishedCountryCode ?? '',
     territory: p?.territory ?? '', regime: p?.regime ?? '', enterpriseSizeTier: p?.enterpriseSizeTier ?? '',
+    ukVatFxMethod: p?.ukVatFxMethod ?? '',
     vatStatus: p?.vatStatus ?? '',
     vatFrom: p?.vatStatusValidFrom ?? '', vatUntil: p?.vatStatusValidThrough ?? '',
     vatEnd: p?.vatStatusValidThrough === null ? 'open' : p?.vatStatusValidThrough ? 'dated' : '',
@@ -133,6 +134,7 @@ export const issuerSetup = (scope: IssuerScope, state: FinanceNativeIssuerState 
   const profile: Record<string, unknown> = { ...state?.commercialProfile }
   const fields = { legalForm: form.legalForm, issuerEstablishedCountryCode: form.establishedCountry,
     territory: form.territory, regime: form.regime, enterpriseSizeTier: form.enterpriseSizeTier,
+    ukVatFxMethod: form.ukVatFxMethod,
     vatStatus: form.vatStatus, vatStatusValidFrom: form.vatFrom,
     issuerContact: form.contact, czechRegisterEntry: form.registerEntry }
   for (const [field, value] of Object.entries(fields)) {
@@ -176,7 +178,7 @@ export const issuerFieldForIssue = (path: PropertyKey[]): IssuerField | null => 
   const fields: Record<string, IssuerField> = { legalName: 'legalName', issuingCountryCode: 'country',
     defaultCurrencyCode: 'currency', ruleset: 'rules', retentionPolicy: 'rules',
     legalForm: 'legalForm', issuerEstablishedCountryCode: 'establishedCountry', territory: 'territory', regime: 'regime',
-    enterpriseSizeTier: 'enterpriseSizeTier',
+    enterpriseSizeTier: 'enterpriseSizeTier', ukVatFxMethod: 'ukVatFxMethod',
     vatStatus: 'vatStatus', vatStatusValidFrom: 'vatFrom', vatStatusValidThrough: 'vatUntil',
     issuerContact: 'contact', czechRegisterEntry: 'registerEntry', ukMethod: 'ukMethod',
     registrations: 'registrations', taxRegistrations: 'taxRegistrations', locality: 'locality',

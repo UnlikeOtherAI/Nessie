@@ -20,6 +20,7 @@ import {
   computeStatutoryRetentionFloor,
   convertExactLocalAmount,
   isNorthernIrelandDeliveryAddress,
+  isStandalonePdfIssuePermitted,
 } from './eu-uk-helpers.js'
 
 /** Positive credit magnitudes; no issue, allocation, refund, VAT-return or recovery effect is performed. */
@@ -50,6 +51,22 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
   } else {
     if (value.eventDate < FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM || value.issueDate < FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM) {
       fail(['issueDate'], 'date_outside_rules_version')
+    }
+    // Enforce 2026+ national e-invoicing / e-reporting mandate at the credit note's own issue date
+    // even when correcting a pre-mandate original invoice (e.g. FR Sep 2026 / Sep 2027 cohorts).
+    if (spec) {
+      const origFacts = value.original.facts
+      const origDomestic = origFacts.debtorEstablishedCountryCode === evidence.country
+        && origFacts.placeOfSupplyCountryCode === evidence.country
+      if (!isStandalonePdfIssuePermitted(spec, {
+        isDomestic: origDomestic,
+        isVatRegistered: origFacts.vatStatus === 'registered' || origFacts.vatStatus === 'identified_person',
+        isVatGroup: origFacts.regime === 'vat_group',
+        issueDate: value.issueDate,
+        enterpriseSizeTier: origFacts.enterpriseSizeTier,
+      })) {
+        fail(['issueDate'], 'e_invoicing_clearance_required')
+      }
     }
   }
   if (value.eventDate < evidence.issueDate || value.issueDate < value.eventDate

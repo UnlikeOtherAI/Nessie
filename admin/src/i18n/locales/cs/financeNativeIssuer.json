@@ -79,7 +79,8 @@
     "defaultTerms": "Výchozí platební podmínky",
     "headerNote": "Poznámka v hlavičce",
     "footerNote": "Poznámka v patičce",
-    "enterpriseSizeTier": "Velikost podniku (francouzská e-fakturace)"
+    "enterpriseSizeTier": "Velikost podniku (francouzská e-fakturace)",
+    "ukVatFxMethod": "Zvolená metoda směnného kurzu DPH ve Spojeném království"
   },
   "options": {
     "legalForm": {
@@ -144,6 +145,10 @@
       "large_or_eti": "Velký podnik nebo ETI (od září 2026)",
       "vat_group": "Skupina DPH / assujetti unique (od září 2026)",
       "sme_or_micro": "Malý, střední nebo mikropodnik (od září 2027)"
+    },
+    "ukVatFxMethod": {
+      "market_selling": "Tržní prodejní kurz UK v den zdanitelného plnění (podporováno offline)",
+      "hmrc_period": "Obdobové kurzy HMRC (nepodporováno offline; změna vyžaduje souhlas HMRC)"
     }
   },
   "seriesTitle": "Číselné řady",

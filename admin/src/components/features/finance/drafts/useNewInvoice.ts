@@ -16,19 +16,21 @@ export function useNewInvoice(
   capabilities: ReturnType<typeof useFinanceDraftCapabilities>, client?: FinanceClientRef | null,
 ) {
   const { t } = useTranslation('finance')
-  const { activeEntity, activeEntityId, isLoading: entityLoading } = useActiveFinanceEntity()
+  const { activeEntity, activeEntityId, isLoading: entityLoading, entitySelectionInvalid } = useActiveFinanceEntity()
   const integration = useFinanceNativeIntegration()
   const [storageFailed, setStorageFailed] = useState(false)
   const open = useOpenRoute()
   const startingRef = useRef(false)
   const activeEntityIdRef = useRef(activeEntityId)
+  const entitySelectionInvalidRef = useRef(entitySelectionInvalid)
   activeEntityIdRef.current = activeEntityId
+  entitySelectionInvalidRef.current = entitySelectionInvalid
 
   const finalize = (
     entityId: string | null,
     defaults: { currency?: string | null; defaultDueDays?: number | null; defaultTerms?: string | null },
   ) => {
-    if (activeEntityIdRef.current !== entityId) return
+    if (entitySelectionInvalidRef.current || activeEntityIdRef.current !== entityId) return
     const id = crypto.randomUUID()
     const key = financeDraftStorageKey(id, entityId)
     const initial = emptyBuffer(id, true)
@@ -48,7 +50,8 @@ export function useNewInvoice(
   }
 
   const start = () => {
-    if (startingRef.current || entityLoading || !capabilities.canUse() || !capabilities.data?.actions.create) return
+    if (startingRef.current || entityLoading || entitySelectionInvalid
+      || !capabilities.canUse() || !capabilities.data?.actions.create) return
     const entityId = activeEntityId
     const entityCurrency = activeEntity?.currency ?? null
     const gateway = integration.issuer?.gateway
@@ -80,7 +83,7 @@ export function useNewInvoice(
     })()
   }
 
-  const action = capabilities.data?.actions.create && capabilities.canUse() && !entityLoading
+  const action = capabilities.data?.actions.create && capabilities.canUse() && !entityLoading && !entitySelectionInvalid
     ? { id: 'new-finance-draft', label: t('headerActions.newInvoice'), priority: 100, primary: true, onSelect: start }
     : null
   return { action, storageFailed }

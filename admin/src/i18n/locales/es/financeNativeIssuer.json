@@ -79,7 +79,8 @@
     "defaultTerms": "Condiciones de pago predeterminadas",
     "headerNote": "Nota de encabezado",
     "footerNote": "Nota de pie de página",
-    "enterpriseSizeTier": "Tamaño de empresa (factura electrónica Francia)"
+    "enterpriseSizeTier": "Tamaño de empresa (factura electrónica Francia)",
+    "ukVatFxMethod": "Método de tipo de cambio de IVA adoptado en Reino Unido"
   },
   "options": {
     "legalForm": {
@@ -144,6 +145,10 @@
       "large_or_eti": "Gran empresa o ETI (desde sept. 2026)",
       "vat_group": "Grupo de IVA / assujetti unique (desde sept. 2026)",
       "sme_or_micro": "Pyme o microempresa (desde sept. 2027)"
+    },
+    "ukVatFxMethod": {
+      "market_selling": "Tipo de venta de mercado del Reino Unido en el devengo (compatible sin conexión)",
+      "hmrc_period": "Tipos periódicos de HMRC (no compatible sin conexión; requiere acuerdo de HMRC para cambiar)"
     }
   },
   "seriesTitle": "Series de numeración",

@@ -58,8 +58,13 @@ export const buildNativeActionCommand = (context: NativeActionContext, buffer: N
     const countrySpec = context.issuer.configuration.issuingCountryCode
       ? getFinanceInvoicingJurisdiction(context.issuer.configuration.issuingCountryCode)
       : null
+    // For UK issuers, emit the issuer's explicitly adopted UK VAT FX method (never silently relabeling
+    // an undeclared or HMRC-period-rate issuer as market_selling, which HMRC prohibits without agreement).
+    const fxMethod = countrySpec?.countryCode === 'GB'
+      ? (context.issuer.commercialProfile?.ukVatFxMethod ?? 'other')
+      : (countrySpec?.vat.fxMethod ?? 'ecb')
     const localTaxFx = hasFx ? {
-      method: countrySpec?.vat.fxMethod ?? 'ecb',
+      method: fxMethod,
       sourceCurrency: fields.fxSourceCurrency,
       targetCurrency: fields.fxTargetCurrency,
       sourceUnits: '1',

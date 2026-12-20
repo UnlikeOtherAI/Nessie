@@ -79,7 +79,8 @@
     "defaultTerms": "Default payment terms",
     "headerNote": "Header note",
     "footerNote": "Footer note",
-    "enterpriseSizeTier": "Enterprise size tier (France e-invoicing)"
+    "enterpriseSizeTier": "Enterprise size tier (France e-invoicing)",
+    "ukVatFxMethod": "Adopted UK VAT exchange rate method"
   },
   "options": {
     "legalForm": {
@@ -144,6 +145,10 @@
       "large_or_eti": "Large enterprise or ETI (from Sep 2026)",
       "vat_group": "VAT group / assujetti unique (from Sep 2026)",
       "sme_or_micro": "SME or micro-enterprise (from Sep 2027)"
+    },
+    "ukVatFxMethod": {
+      "market_selling": "UK market selling rate at time of supply (supported offline)",
+      "hmrc_period": "HMRC period rates (unsupported offline; HMRC agreement required to switch)"
     }
   },
   "seriesTitle": "Numbering series",

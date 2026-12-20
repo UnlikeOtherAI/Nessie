@@ -149,6 +149,9 @@ export function issuerFormPresentation(form: IssuerForm, errors: Record<string, 
       ...(form.country === 'FR' || form.enterpriseSizeTier
         ? [choice('enterpriseSizeTier', ['large_or_eti', 'vat_group', 'sme_or_micro'])]
         : []),
+      ...(form.country === 'GB' || form.ukVatFxMethod
+        ? [choice('ukVatFxMethod', ['market_selling', 'hmrc_period'])]
+        : []),
     ],
   }, {
     title: t('vat'), description: t('datedHint'),

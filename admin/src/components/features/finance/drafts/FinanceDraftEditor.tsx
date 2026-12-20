@@ -33,7 +33,7 @@ const FinanceDraftEditorInner = ({ id, renderIssueAction }: { id: string;
   const [deleting, setDeleting] = useState(false)
   const [localError, setLocalError] = useState(false)
   const open = useOpenRoute()
-  const { activeEntityId } = useActiveFinanceEntity()
+  const { activeEntityId, entitySelectionInvalid } = useActiveFinanceEntity()
   const accepted = editor.record.data ?? editor.latest
   const model = draftEditorPresentation({
     buffer, tab, active: editor.active, canEdit: editor.canEdit,
@@ -73,14 +73,14 @@ const FinanceDraftEditorInner = ({ id, renderIssueAction }: { id: string;
   const document = draftDocumentFields(fields, t)
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-draft-editor>
     <ScreenHeader title={model.title} wrapTitle leading={<Icon name="fileText" size="lg" />}
-      onBack={() => { void open(withFinanceEntityParam(model.back.path, activeEntityId)) }} actions={remove ? [{ id: 'draft-actions', kind: 'menu',
+      onBack={() => { void open(withFinanceEntityParam(model.back.path, activeEntityId, entitySelectionInvalid)) }} actions={remove ? [{ id: 'draft-actions', kind: 'menu',
         label: remove.menuLabel, priority: 10, items: [{ id: remove.action.id, label: remove.action.label,
           onSelect: () => { void cover().then(() => setDeleting(true)).catch(() => setLocalError(true)) } }],
       }] : []} />
     <PageBody>
       {knownGone ? <div className="grid gap-4"><FinanceDraftState state="gone" />
         <button type="button" className="admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start"
-          onClick={() => { void open(model.back.path) }}>{model.back.label}</button>
+          onClick={() => { void open(withFinanceEntityParam(model.back.path, activeEntityId, entitySelectionInvalid)) }}>{model.back.label}</button>
       </div> : failure ? <FinanceDraftState state={failure} retry={editor.capabilities.refetch} /> : <div
         className="grid min-w-0 gap-6" data-nessie-private onBlur={validation.review}>
         <p>{model.intro}</p>
@@ -166,7 +166,7 @@ const FinanceDraftEditorInner = ({ id, renderIssueAction }: { id: string;
 
 export const FinanceDraftEditor = ({ id, renderIssueAction }: { id: string;
   renderIssueAction?: (record: FinanceDraftRecord) => ReactNode }) => {
-  const { activeEntityId } = useActiveFinanceEntity()
+  const { activeEntityId, entitySelectionInvalid } = useActiveFinanceEntity()
   return (
     <FinanceDraftEditorInner
       key={`${id}:${activeEntityId ?? 'default'}`}

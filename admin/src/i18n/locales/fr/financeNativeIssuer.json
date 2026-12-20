@@ -79,7 +79,8 @@
     "defaultTerms": "Conditions de paiement par défaut",
     "headerNote": "Note d’en-tête",
     "footerNote": "Note de pied de page",
-    "enterpriseSizeTier": "Catégorie d’entreprise (facturation électronique France)"
+    "enterpriseSizeTier": "Catégorie d’entreprise (facturation électronique France)",
+    "ukVatFxMethod": "Méthode de taux de change TVA adoptée au Royaume-Uni"
   },
   "options": {
     "legalForm": {
@@ -144,6 +145,10 @@
       "large_or_eti": "Grande entreprise ou ETI (dès sept. 2026)",
       "vat_group": "Assujetti unique / groupe TVA (dès sept. 2026)",
       "sme_or_micro": "PME ou micro-entreprise (dès sept. 2027)"
+    },
+    "ukVatFxMethod": {
+      "market_selling": "Taux vendeur du marché britannique au fait générateur (pris en charge hors ligne)",
+      "hmrc_period": "Taux périodiques HMRC (non pris en charge hors ligne ; accord HMRC requis pour changer)"
     }
   },
   "seriesTitle": "Séries de numérotation",

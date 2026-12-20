@@ -3,6 +3,8 @@ import type { Prisma } from '@prisma/client'
 import { FinanceIssuerConfigurationSchema } from '@nessie/schemas'
 import { FinanceNativeIssuerCommercialProfileSchema, type FinanceNativeCreditCommit } from '@nessie/schemas/finance-native-operations'
 import { FINANCE_NATIVE_NUMBERING_POLICY } from '@nessie/schemas/finance-native-rules'
+import { FINANCE_NATIVE_RULES_V2_VERSION, getFinanceInvoicingJurisdiction } from '@nessie/schemas/finance-invoicing-jurisdictions'
+import { isStandalonePdfIssuePermitted } from '../finance-native-rules/eu-uk-helpers.js'
 import { financeNativeRuleContext, prepareFinanceNativeCorrectionEvidence,
   persistFinanceNativeDocumentEvidence, requireFinanceNativeIssuerVersion,
   type FinanceNativeTransaction } from '../finance-native-core/index.js'
@@ -45,6 +47,23 @@ export async function prepareFinanceNativeCredit(context: FinanceNativeTransacti
     || !profile.vatStatusValidFrom || profile.vatStatusValidFrom > command.issueDate
     || profile.vatStatusValidThrough !== null && profile.vatStatusValidThrough! < command.issueDate)
     return refuse('rules_refused')
+  // Apply the issuer's current cohort (e.g. upgraded to large/ETI or VAT group) at the credit note's issue date.
+  if (original.evidence.rules.kind === 'invoice'
+    && original.evidence.rules.result.evidence.rulesVersion === FINANCE_NATIVE_RULES_V2_VERSION) {
+    const spec = getFinanceInvoicingJurisdiction(original.evidence.rules.result.evidence.country)
+    const origFacts = original.input.facts
+    const isDomestic = origFacts.debtorEstablishedCountryCode === original.evidence.rules.result.evidence.country
+      && origFacts.placeOfSupplyCountryCode === original.evidence.rules.result.evidence.country
+    if (spec && !isStandalonePdfIssuePermitted(spec, {
+      isDomestic,
+      isVatRegistered: profile.vatStatus === 'registered' || profile.vatStatus === 'identified_person',
+      isVatGroup: profile.regime === 'vat_group' || origFacts.regime === 'vat_group',
+      issueDate: command.issueDate,
+      enterpriseSizeTier: profile.enterpriseSizeTier ?? origFacts.enterpriseSizeTier,
+    })) {
+      return refuse('rules_refused')
+    }
+  }
   const series = await context.tx.financeNativeSeries.findFirst({ where: { ledgerId: context.ledgerId,
     id: command.seriesId, issuerId: command.issuer.issuerId, kind: 'credit' } })
   if (!series || !sameCreditFact(series.numberingPolicy, FINANCE_NATIVE_NUMBERING_POLICY))

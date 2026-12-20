@@ -59,7 +59,7 @@ export function IssuerJurisdictionCard({ countryCode }: { countryCode: string })
       <p className="text-xs text-[color:var(--tx3)]">
         {t('jurisdiction.legalBasis', {
           vatAct: vatActCitation,
-          deadline: spec.issueDeadline.ruleSummary,
+          deadline: spec.issueDeadline.ruleSummary.replace(/\.+$/, ''),
           fx: spec.vat.fxSourceLabel,
         })}
       </p>

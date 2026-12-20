@@ -270,4 +270,9 @@ test('multi-entity team prefill configures UK and Czech companies independently 
     frTax.find(f => f.id === 'enterpriseSizeTier')?.options.map(o => o.id).filter(Boolean),
     ['large_or_eti', 'vat_group', 'sme_or_micro'],
   )
+  // UK issuer profile persists adopted ukVatFxMethod and exposes selector on GB.
+  const ukFxForm = { ...ukForm, ukVatFxMethod: 'market_selling' }
+  assert.equal(issuerSetup(issuerIds, null, ukFxForm, key).commercialProfile?.ukVatFxMethod, 'market_selling')
+  const ukTax = issuerFormPresentation(ukFxForm, {}, true, false, k => k, 'GB').tax.flatMap(s => s.fields)
+  assert.deepEqual(ukTax.find(f => f.id === 'ukVatFxMethod')?.options.map(o => o.id).filter(Boolean), ['market_selling', 'hmrc_period'])
 })

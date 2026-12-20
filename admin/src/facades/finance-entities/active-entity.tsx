@@ -133,10 +133,14 @@ export function ActiveFinanceEntityProvider({ children }: { children: ReactNode 
 
 export const useActiveFinanceEntity = (): ActiveFinanceEntityValue => useContext(ActiveFinanceEntityContext)
 
-export function withFinanceEntityParam(path: string, entityId: string | null | undefined): string {
-  if (!entityId) return path
+export function withFinanceEntityParam(
+  path: string,
+  entityId: string | null | undefined,
+  preserveEmpty = false,
+): string {
+  if (!entityId && !preserveEmpty) return path
   const [pathname, rawSearch = ''] = path.split('?')
   const params = new URLSearchParams(rawSearch)
-  params.set('entityId', entityId)
+  params.set('entityId', entityId ?? '')
   return `${pathname}?${params.toString()}`
 }

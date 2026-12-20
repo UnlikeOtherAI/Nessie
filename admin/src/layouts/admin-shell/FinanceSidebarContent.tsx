@@ -66,9 +66,9 @@ function LiveFinanceMenu({ pathname }: { pathname: string }) {
   const clientSettings = useFinanceClientSettings(!canReadClients && Boolean(clients.data || clients.isError))
   const canConfigureClients = clientSettings.canUse()
     && clientSettings.data?.teams.some(team => team.id === admission.teamId && team.canConfigure)
-  const { activeEntityId } = useActiveFinanceEntity()
+  const { activeEntityId, entitySelectionInvalid } = useActiveFinanceEntity()
   const dest = (path: string, label: string, icon: IconName, selected?: boolean) =>
-    row(path, withFinanceEntityParam(path, activeEntityId), label, icon,
+    row(path, withFinanceEntityParam(path, activeEntityId, entitySelectionInvalid), label, icon,
       selected ?? (pathname === path || pathname.startsWith(path + '/')))
   const cashDest = (area: Parameters<typeof cashAreaLabel>[0], icon: IconName, label = cashAreaLabel(area, t)) =>
     dest(cashPagePath(area), label, icon)

@@ -29,6 +29,7 @@ const LOGO_HEIGHT_CLASS: Record<IssuerForm['logoSize'], string> = {
 }
 
 const VALID_HEX = /^#[0-9A-Fa-f]{6}$/
+const cleanFieldLabel = (label: string) => label.replace(/\s*\([^)]*\)$/, '')
 
 export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: Props) {
   const { t } = useTranslation('financeNativeIssuer')
@@ -110,7 +111,7 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
     : form.logoPlacement === 'right' ? 'justify-end' : 'justify-start'
 
   return (
-    <aside className="grid min-w-0 content-start gap-3" data-invoice-live-preview>
+    <aside className="grid min-w-0 content-start gap-3 lg:sticky lg:top-4" data-invoice-live-preview>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-[color:var(--tx)]">{t('appearance.previewTitle')}</h3>
@@ -241,9 +242,9 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
               {form.bankName ? <div>{form.bankName}</div> : null}
               {form.iban ? <div className="font-mono">{`${t('fields.iban')}: ${form.iban}`}</div> : null}
               {form.bic ? <div className="font-mono">{`${t('fields.bic')}: ${form.bic}`}</div> : null}
-              {form.ukSortCode ? <div className="font-mono">{`${t('fields.ukSortCode')}: ${form.ukSortCode}`}</div> : null}
-              {form.ukAccountNumber ? <div className="font-mono">{`${t('fields.ukAccountNumber')}: ${form.ukAccountNumber}`}</div> : null}
-              {form.czAccountNumber ? <div className="font-mono">{`${t('fields.czAccountNumber')}: ${form.czAccountNumber}`}</div> : null}
+              {form.ukSortCode ? <div className="font-mono">{`${cleanFieldLabel(t('fields.ukSortCode'))}: ${form.ukSortCode}`}</div> : null}
+              {form.ukAccountNumber ? <div className="font-mono">{`${cleanFieldLabel(t('fields.ukAccountNumber'))}: ${form.ukAccountNumber}`}</div> : null}
+              {form.czAccountNumber ? <div className="font-mono">{`${cleanFieldLabel(t('fields.czAccountNumber'))}: ${form.czAccountNumber}`}</div> : null}
               {form.paymentInstructions ? <div className="mt-1 text-[#4b5563]">{form.paymentInstructions}</div> : null}
             </div>
           ) : null}

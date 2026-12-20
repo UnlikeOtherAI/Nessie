@@ -116,7 +116,7 @@
     "fxTargetCurrency": "Zákonná lokální měna DPH",
     "fxRate": "Zákonný směnný kurz",
     "fxRateDate": "Datum směnného kurzu",
-    "fxRateSource": "Zdroj kurzu (např. ČNB / ECB / HMRC)",
+    "fxRateSource": "Zdroj směnného kurzu (např. ECB, ČNB nebo tržní prodejní kurz UK)",
     "awarenessDate": "Datum zjištění rozhodné skutečnosti (volitelné)"
   },
   "options": {
