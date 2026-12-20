@@ -10,8 +10,10 @@ import {
   NessieStatTile,
   NessieTimelineItem,
 } from '../../containers/NessieCard'
+import { NessieCalendarGrid } from '../../lists/NessieCalendarGrid'
 import { NessieListRow, NessieValueRow } from '../../lists/NessieListRow'
 import { NessieSection, NessieSectionHeader } from '../../lists/NessieSection'
+import { NessieTrendChart } from '../../lists/NessieTrendChart'
 import { NessiePill } from '../../marks/NessiePill'
 import { NessieTopBar } from '../../screens/NessieBars'
 import { NessieBottomBar, NessiePageHeader, NessiePageMargin, NessieScreen } from '../../screens/NessieScreen'
@@ -20,6 +22,7 @@ import type { NessieToast } from '../../states/NessieStates'
 import { space } from '../../theme/tokens.generated'
 import { noop } from '../furniture'
 import type { ExampleProps } from '../furniture'
+import { calendarLanes, calendarTicks, trendPoints, trendSeries } from './calendarAndTrendData'
 import { wait } from './data'
 
 /**
@@ -182,6 +185,3 @@ export function DashboardExample(props: ExampleProps) {
     </NessieScreen>
   )
 }
-import { NessieCalendarGrid } from '../../lists/NessieCalendarGrid'
-import { NessieTrendChart } from '../../lists/NessieTrendChart'
-import { calendarLanes, calendarTicks, trendPoints, trendSeries } from './calendarAndTrendData'

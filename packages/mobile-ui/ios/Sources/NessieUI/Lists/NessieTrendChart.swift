@@ -18,6 +18,17 @@ public struct NessieTrendSeries {
   }
 }
 
+/// Position measured from the top of a zero-inclusive numeric axis.
+func trendScale(_ values: [Double]) -> (Double) -> CGFloat {
+  let high = max(values.max() ?? 0, 0)
+  let low = min(values.min() ?? 0, 0)
+  let peak = max(high, -low)
+  let magnitude = peak > 0 ? peak : 1
+  let top = high / magnitude
+  let extent = top - low / magnitude
+  return { value in extent == 0 ? 1 : CGFloat((top - value / magnitude) / extent) }
+}
+
 /// Supply the same values in a readable table or list alongside the chart.
 public struct NessieTrendChart: View {
   private let label: String
@@ -34,10 +45,8 @@ public struct NessieTrendChart: View {
   public var body: some View {
     let values = points.flatMap { $0.values.prefix(series.count) }.compactMap { $0 }.filter(\.isFinite)
     if !values.isEmpty, let first = points.first {
-      let high = max(values.max() ?? 0, 0)
-      let low = min(values.min() ?? 0, 0)
       VStack(alignment: .leading, spacing: NessieSpace.s4) {
-        plot(high: high, extent: high > low ? high - low : 1)
+        plot(position: trendScale(values))
           .frame(height: NessieSpace.s40 * 3)
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(label)
@@ -53,11 +62,11 @@ public struct NessieTrendChart: View {
     }
   }
 
-  private func plot(high: Double, extent: Double) -> some View {
+  private func plot(position: @escaping (Double) -> CGFloat) -> some View {
     Canvas { context, size in
       let group = size.width / CGFloat(points.count)
       let bar = group / CGFloat(series.count + 1)
-      let baseline = CGFloat(high / extent) * size.height
+      let baseline = position(0) * size.height
       var line = Path()
       line.move(to: CGPoint(x: 0, y: baseline))
       line.addLine(to: CGPoint(x: size.width, y: baseline))
@@ -66,7 +75,7 @@ public struct NessieTrendChart: View {
         for (seriesIndex, item) in series.enumerated() {
           guard point.values.indices.contains(seriesIndex), let value = point.values[seriesIndex],
                 value.isFinite else { continue }
-          let y = CGFloat((high - value) / extent) * size.height
+          let y = position(value) * size.height
           let x = CGFloat(index) * group + (CGFloat(seriesIndex) + 0.5) * bar
           let rect = CGRect(x: x, y: min(y, baseline), width: bar, height: abs(y - baseline))
           context.fill(Path(rect), with: .color(item.tone.fill(palette)))

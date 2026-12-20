@@ -3,6 +3,7 @@ import { NessieText } from '../theme/primitives'
 import { toneFill, useNessiePalette } from '../theme/theme'
 import type { NessieTone } from '../theme/theme'
 import { space } from '../theme/tokens.generated'
+import { trendScale } from './trendScale'
 
 export type NessieTrendPoint = { label: string; values: readonly (number | null)[] }
 export type NessieTrendSeries = { label: string; tone: NessieTone }
@@ -17,11 +18,9 @@ export function NessieTrendChart({ label, series, points }: {
   const values = points.flatMap((point) => point.values.slice(0, series.length))
     .filter((value): value is number => value != null && Number.isFinite(value))
   if (!values.length) return null
-  const high = values.reduce((maximum, value) => Math.max(maximum, value), 0)
-  const low = values.reduce((minimum, value) => Math.min(minimum, value), 0)
-  const extent = high - low || 1
   const height = space.s40 * 3
-  const baseline = high / extent * height
+  const position = trendScale(values)
+  const baseline = position(0) * height
   return (
     <View style={styles.chart}>
       <View accessible accessibilityLabel={label} style={[styles.plot, { height }]}>
@@ -31,7 +30,7 @@ export function NessieTrendChart({ label, series, points }: {
             {series.map((item, seriesIndex) => {
               const value = point.values[seriesIndex]
               if (value == null || !Number.isFinite(value)) return null
-              const y = (high - value) / extent * height
+              const y = position(value) * height
               return (
                 <View key={seriesIndex} style={[styles.bar, {
                   top: Math.min(y, baseline),
@@ -60,7 +59,7 @@ export function NessieTrendChart({ label, series, points }: {
 
 const styles = StyleSheet.create({
   chart: { gap: space.s4 },
-  plot: { flexDirection: 'row' },
+  plot: { flexDirection: 'row', direction: 'ltr' },
   baseline: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
   group: { flex: 1 },
   bar: { position: 'absolute' },

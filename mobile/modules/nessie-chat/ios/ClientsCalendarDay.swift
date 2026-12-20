@@ -22,8 +22,9 @@ struct ClientsCalendarDay: View {
           Text(calendarText(count == 0 ? "freeTime.nobody" : "freeTime.checked",
                             ["checked": String(count), "total": String(people.count)])).font(.caption)
           ClientsCalendarTimeline(day: day, events: [], free: slots, meeting: meeting)
-          ForEach(slots.filter { range.contains($0.lowerBound) }, id: \.lowerBound) { slot in
-            Button(ClientsCalendarClock.times(slot)) { meeting(slot.lowerBound) }
+          ForEach(slots.filter { $0.overlaps(range) }, id: \.lowerBound) { slot in
+            let available = slot.clamped(to: range)
+            Button(ClientsCalendarClock.times(available)) { meeting(available.lowerBound) }
               .buttonStyle(.borderless)
           }
         }

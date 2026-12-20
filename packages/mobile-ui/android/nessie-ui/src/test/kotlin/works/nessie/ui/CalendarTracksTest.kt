@@ -5,6 +5,14 @@ import org.junit.Test
 
 class CalendarTracksTest {
     @Test
+    fun trendScaleIncludesZeroAndSupportsSignedAndConstantValues() {
+        val signed = trendScale(listOf(-2.0, 6.0))
+        assertEquals(listOf(0.0, 0.75, 1.0), listOf(signed(6.0), signed(0.0), signed(-2.0)))
+        assertEquals(1.0, trendScale(listOf(0.0, 0.0))(0.0), 0.0)
+        assertEquals(0.5, trendScale(listOf(-Double.MAX_VALUE, Double.MAX_VALUE))(0.0), 0.0)
+    }
+
+    @Test
     fun separatesOverlapsAndReusesTrackAtTouchingEndpoint() {
         fun block(label: String, start: Double, end: Double) =
             NessieCalendarBlock(NessieCalendarSpan(start, end), label)

@@ -47,13 +47,13 @@ public struct NessieCalendarLane {
 }
 
 func calendarTracks(_ blocks: [NessieCalendarBlock]) -> [[NessieCalendarBlock]] {
-  var tracks: [[NessieCalendarBlock]] = []
-  for block in blocks.sorted(by: { $0.span.start < $1.span.start }) {
+  let visible = blocks.filter { block in
     let span = block.span
-    guard span.start.isFinite, span.end.isFinite, span.start < span.end, span.end > 0, span.start < 1 else {
-      continue
-    }
-    if let index = tracks.firstIndex(where: { ($0.last?.span.end ?? 0) <= span.start }) {
+    return span.start.isFinite && span.end.isFinite && span.start < span.end && span.end > 0 && span.start < 1
+  }
+  var tracks: [[NessieCalendarBlock]] = []
+  for block in visible.sorted(by: { $0.span.start < $1.span.start }) {
+    if let index = tracks.firstIndex(where: { ($0.last?.span.end ?? 0) <= block.span.start }) {
       tracks[index].append(block)
     } else {
       tracks.append([block])
