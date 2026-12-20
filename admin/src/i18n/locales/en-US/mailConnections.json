@@ -434,6 +434,7 @@
     "includeExcerpt": "Include email excerpt",
     "note": "Note (optional)",
     "notePlaceholder": "Add context for your team…",
+    "noWritableProjects": "You don’t have write access to any active project.",
     "openChannel": "Open channel",
     "openFinance": "Open Finance",
     "openProject": "Open project",

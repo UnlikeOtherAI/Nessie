@@ -27,17 +27,20 @@ export const NewListDialog = ({ lists, onClose, onCreated }: {
   const [name, setName] = useState('')
   const [failure, setFailure] = useState<'failed' | 'taken' | null>(null)
   const [showRequired, setShowRequired] = useState(false)
+  const [created, setCreated] = useState(false)
   const pending = create.isPending
-  const clash = newListNameTaken(lists, name)
+  const clash = !pending && !created && newListNameTaken(lists, name)
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (pending) return
+    if (pending || created) return
     if (!name.trim()) { setShowRequired(true); return }
     if (clash) return
     setShowRequired(false)
     setFailure(null)
     try {
-      onCreated?.((await create.mutateAsync(name.trim())).id)
+      const made = await create.mutateAsync(name.trim())
+      setCreated(true)
+      onCreated?.(made.id)
       onClose()
     } catch (error) {
       setFailure(taken(error) ? 'taken' : 'failed')
@@ -117,12 +120,13 @@ export const AddToListDialog = ({ lists, name, onClose, recordId }: {
     lists[0] ? { id: lists[0].id, kind: 'existing' } : { kind: 'new', name: '' })
   const [failure, setFailure] = useState<'failed' | 'taken' | null>(null)
   const [nameError, setNameError] = useState('')
+  const [completed, setCompleted] = useState(false)
   const pending = create.isPending || add.isPending
-  const clash = choice.kind === 'new' && newListNameTaken(lists, choice.name)
+  const clash = !pending && !completed && choice.kind === 'new' && newListNameTaken(lists, choice.name)
   const ready = choice.kind === 'existing' || (choice.kind === 'new' && choice.name.trim().length > 0 && !clash)
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (pending) return
+    if (pending || completed) return
     if (choice.kind === 'new' && !choice.name.trim()) { setNameError(commonT('required')); return }
     if (!ready) return
     setNameError('')
@@ -135,6 +139,7 @@ export const AddToListDialog = ({ lists, name, onClose, recordId }: {
         setChoice({ id, kind: 'existing' })
       }
       await add.mutateAsync({ id, recordIds: [recordId] })
+      setCompleted(true)
       onClose()
     } catch (error) {
       setFailure(taken(error) ? 'taken' : 'failed')
@@ -154,7 +159,7 @@ export const AddToListDialog = ({ lists, name, onClose, recordId }: {
       submitLabel={t('lists.addOne.submit')}
       title={t('lists.addOne.title', { name })}
     >
-      <ListChooser allowNone={false} disabled={pending} lists={lists} nameError={nameError}
+      <ListChooser allowNone={false} disabled={pending || completed} lists={lists} nameError={nameError}
         onChange={(next) => { setChoice(next); setFailure(null); setNameError('') }} value={choice} />
     </FormDialog>
   )

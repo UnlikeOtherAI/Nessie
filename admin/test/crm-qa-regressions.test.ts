@@ -3,6 +3,7 @@ import test from 'node:test'
 import { QueryClient } from '@tanstack/react-query'
 import { commsContactKeys } from '../src/facades/comms-contacts/keys'
 import { commsCrmKeys, isDeletedRecordSubresourceQuery, isValidWatchTarget } from '../src/facades/comms-crm/keys'
+import { crmScopeBase, resolveCrmRecordDetailScope } from '../src/facades/comms-crm/records'
 
 const TEAM_UUID = '00000000-0000-4000-8000-0000000000aa'
 const RECORD_UUID = '447899b6-8b91-4313-a9a7-4b7d0872e130'
@@ -69,4 +70,96 @@ test('BUG-022: soft-delete subresource matcher identifies active-only queries wi
   } finally {
     client.clear()
   }
+})
+
+test('MARATHON-BUG-056: DeepCRM record detail waits for catalog before querying when objectId is absent', () => {
+  const deepCrmAuthority = { provider: 'deepcrm' as const, teamId: TEAM_UUID }
+  const catalogData = {
+    authorityId: 'auth-1',
+    authorityVersion: 'v2',
+    mapping: {
+      version: 1 as const,
+      objects: { business: 'obj-business-uuid', person: 'obj-person-uuid' },
+      relations: {},
+    },
+  }
+
+  // While catalog is still loading and URL has no objectId, do not build a scope without objectId (avoids spurious 404).
+  assert.deepEqual(
+    resolveCrmRecordDetailScope({
+      authority: deepCrmAuthority,
+      kind: 'businesses',
+      catalog: { data: undefined, isError: false },
+    }),
+    { scope: null, waitingForCatalog: true },
+  )
+  assert.deepEqual(
+    resolveCrmRecordDetailScope({
+      authority: deepCrmAuthority,
+      kind: 'contacts',
+      catalog: { data: undefined, isError: false },
+    }),
+    { scope: null, waitingForCatalog: true },
+  )
+
+  // Once catalog resolves, scope carries the mapped object UUID and authority revision.
+  const resolved = resolveCrmRecordDetailScope({
+    authority: deepCrmAuthority,
+    kind: 'businesses',
+    catalog: { data: catalogData, isError: false },
+  })
+  assert.equal(resolved.waitingForCatalog, false)
+  assert.deepEqual(resolved.scope, {
+    kind: 'businesses',
+    provider: 'deepcrm',
+    teamId: TEAM_UUID,
+    objectId: 'obj-business-uuid',
+    authorityId: 'auth-1',
+    authorityVersion: 'v2',
+  })
+  assert.equal(
+    crmScopeBase(resolved.scope!),
+    `/api/v1/comms/crm-records/businesses/deepcrm/${TEAM_UUID}/objects/obj-business-uuid`,
+  )
+
+  // If catalog fails, stop waiting so the error / contact fallback surfaces instead of spinning forever.
+  assert.deepEqual(
+    resolveCrmRecordDetailScope({
+      authority: deepCrmAuthority,
+      kind: 'businesses',
+      catalog: { data: undefined, isError: true },
+    }),
+    {
+      scope: { kind: 'businesses', provider: 'deepcrm', teamId: TEAM_UUID },
+      waitingForCatalog: false,
+    },
+  )
+
+  // Explicit route objectId is preserved immediately even before catalog loads.
+  const explicit = resolveCrmRecordDetailScope({
+    authority: deepCrmAuthority,
+    kind: 'objects',
+    objectId: 'obj-explicit-uuid',
+    catalog: { data: undefined, isError: false },
+  })
+  assert.equal(explicit.waitingForCatalog, false)
+  assert.deepEqual(explicit.scope, {
+    kind: 'objects',
+    provider: 'deepcrm',
+    teamId: TEAM_UUID,
+    objectId: 'obj-explicit-uuid',
+  })
+
+  // HubSpot does not wait on DeepCRM catalog resolution.
+  assert.deepEqual(
+    resolveCrmRecordDetailScope({
+      authority: { provider: 'hubspot', teamId: TEAM_UUID },
+      kind: 'contacts',
+      catalog: { data: undefined, isError: false },
+    }),
+    {
+      scope: { kind: 'contacts', provider: 'hubspot', teamId: TEAM_UUID },
+      waitingForCatalog: false,
+    },
+  )
 })
