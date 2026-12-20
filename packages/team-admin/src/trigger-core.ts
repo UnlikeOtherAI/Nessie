@@ -112,7 +112,9 @@ const watchStateOf = (trigger: { config: unknown }): Pick<AgentTriggerRecord, 'w
 export const mapTriggerRecord = (
   trigger: {
     // Callers select the agent columns they need; the name is read when present.
-    agent?: { name?: string | null } | null
+    // `id` is listed so a caller that selects only other columns still matches
+    // (an all-optional type rejects an object that shares no property with it).
+    agent?: { id?: string; name?: string | null } | null
     agentId: string | null
     config: unknown
     createdAt: Date

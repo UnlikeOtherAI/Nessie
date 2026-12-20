@@ -35,7 +35,7 @@ test('the agent page strip is six tabs, and built-ins and temporary workers show
   assert.equal(agentPageTabs({ systemManaged: false, parentAgentId: 'parent' }).includes('sub-agents'), false)
 
   const page = readSource('../src/components/features/agents/page/AgentPage.tsx')
-  assert.match(page, /useTabParam\('tab', views, 'about'\)/)
+  assert.match(page, /useTabParam\('tab', views, 'about', \{ clears: AGENT_TAB_OWNED_PARAMS \}\)/)
   assert.match(page, /<TabBar\n\s+ariaLabel=\{t\('tabs\.ariaLabel'\)\}/)
   // The strip shows Advanced while one of its surfaces is open.
   assert.match(page, /value=\{agentPageTabOf\(view\)\}/)
