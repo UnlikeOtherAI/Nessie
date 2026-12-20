@@ -35,7 +35,7 @@ async function canShareAgentWithTicketWriter(scope: TicketAudienceScope, agentId
   return (await prisma.agent.count({ where: {
     id: agentId, organizationId, agentKind: 'shared', visibility: 'team',
     systemManaged: false, deletedAt: null, siteAgentInstallation: conversableSiteAgentFilter(),
-    AND: [agentInSelectedTeamWhere(teamId)],
+    AND: [agentInSelectedTeamWhere(teamId, null)],
   } })) > 0
 }
 
