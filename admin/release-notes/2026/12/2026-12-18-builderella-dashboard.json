@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Open Builderella from Dev",
+  "changes": [
+    "Select a fleet in Dev → Builderella to see machines, jobs, queues, services and settings. Each dashboard comes from a Nessie Computer running that controller.",
+    "Use your own Builderella sign-in. Switching fleets closes the previous dashboard."
+  ]
+}

@@ -1,4 +1,10 @@
 {
+  "builderella": {
+    "title": "Builderella",
+    "fleets": "Skupiny počítačů",
+    "empty": "Žádný místní řadič Builderella není dostupný",
+    "setup": "Připojte svůj soukromý Nessie Computer na počítači s řadičem. Přihlaste se tam příkazem bella login a povolte Builderellu v místních aplikacích."
+  },
   "title": "Vývoj",
   "stage": {
     "attention": "Čeká na vás",

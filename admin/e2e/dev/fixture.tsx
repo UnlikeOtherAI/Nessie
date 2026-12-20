@@ -12,6 +12,8 @@ import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavi
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { DevBuildPage } from '../../src/pages/DevBuildPage'
 import { answerBuilds, question } from './builds-fixture'
+import { DevBuilderellaPage } from '../../src/pages/DevBuilderellaPage'
+import { builderellaFixture } from './builderella-fixture'
 import { DevCiPage } from '../../src/pages/DevCiPage'
 import { DevComputerPage } from '../../src/pages/DevComputerPage'
 import { answerGithubCi } from './ci-fixture'
@@ -141,7 +143,7 @@ const watched = { ...ALL[0]!, ...(mode === 'queue' ? { agent: 'codex' } : {}),
     status: mode === 'push' ? 'waiting_for_input' : 'unknown' } : {}) }
 /** Which Dev address the pictures are taken at. */
 const ENTRIES: Record<string, string> = {
-  ci: '/dev/failing-ci', computer: `/dev/computers/${params.get('computer') ?? STUDIO}`, dashboard: '/dev/machines',
+  builderella: '/dev/builderella', ci: '/dev/failing-ci', computer: `/dev/computers/${params.get('computer') ?? STUDIO}`, dashboard: '/dev/machines',
   builds: '/dev/machines', machines: '/dev/machines', notifications: '/settings/notifications', watch: `/dev/${STUDIO}/${watched.sessionId}`,
   work: '/dev/work',
 }
@@ -453,6 +455,7 @@ window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
         { headers: { 'content-type': 'application/json' }, status: 200 })
     })
   }
+  if (pathname.startsWith('/api/v1/executors/dev/builderella')) return builderellaFixture(params, init)
   const result = answer(pathname + search, init)
   const response = result instanceof Response ? result : new Response(JSON.stringify(result), {
     headers: { 'content-type': 'application/json' }, status: 200,
@@ -483,7 +486,7 @@ const Fixture = () => {
   const watching = pathname !== '/dev'
   const ciPage = pathname === '/dev/failing-ci'
   // A page that is one centred doorway needs the shell's fixed height to centre in.
-  const fixed = ciPage || pathname.startsWith('/dev/builds/') || (state === 'first' && ['/dev', '/dev/work', '/dev/machines'].includes(pathname))
+  const fixed = ciPage || pathname === '/dev/builderella' || pathname.startsWith('/dev/builds/') || (state === 'first' && ['/dev', '/dev/work', '/dev/machines'].includes(pathname))
   return (
     <div className={`flex flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row ${fixed
       ? 'h-dvh overflow-hidden' : 'min-h-screen'}`}>
@@ -492,6 +495,7 @@ const Fixture = () => {
       </div>
       <main data-fixture-path={pathname} data-fixture-search={search} className={`${watching ? 'flex' : 'hidden md:flex'} ${fixed ? 'min-h-0' : 'min-h-screen'} min-w-0 flex-1 flex-col`}>
         <Routes>
+          <Route element={<OverlayLayerProvider element={monitorLayer}><DevBuilderellaPage /></OverlayLayerProvider>} path="/dev/builderella" />
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevCiPage /></OverlayLayerProvider>} path="/dev/failing-ci" />
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevMachinesPage /></OverlayLayerProvider>}
             path="/dev/machines" />

@@ -2,7 +2,7 @@ import type { ComponentType, ReactElement } from 'react'
 import type { RouteObject } from 'react-router-dom'
 import type { SkeletonVariant } from './components/primitives/Skeleton'
 import {
-  DevBuildPage, DevCiPage, DevComputerPage, DevDeepTestAgreementPage, DevDeepTestExampleFindingPage,
+  DevBuilderellaPage, DevBuildPage, DevCiPage, DevComputerPage, DevDeepTestAgreementPage, DevDeepTestExampleFindingPage,
   DevDeepTestExamplePage, DevDeepTestPage, DevMachinesPage, DevModelPreferencesPage, DevSessionLogPage,
   DevSessionPage, DevTicketPage, DevWorkDoorwayPage, DevWorkPage,
 } from './router-lazy-pages'
@@ -16,6 +16,7 @@ export const createDevRoutes = (
   lazyElement: (component: ComponentType, variant: SkeletonVariant) => ReactElement,
 ): RouteObject[] => [
   { path: '/dev/computers/:executorId', element: lazyElement(DevComputerPage, 'detail') },
+  { path: '/dev/builderella', element: lazyElement(DevBuilderellaPage, 'detail') },
   { path: '/dev/failing-ci', element: lazyElement(DevCiPage, 'detail') },
   { path: '/dev/model-preferences', element: lazyElement(DevModelPreferencesPage, 'detail') },
   { path: '/dev/deeptest', element: lazyElement(DevDeepTestPage, 'detail') },

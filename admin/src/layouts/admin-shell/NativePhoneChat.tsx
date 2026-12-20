@@ -99,7 +99,9 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
   }, [scope, location.key, address, depth, kind, parent, preview, clientsAvailable, clientsStack,
     apiOrigin, stackForm, androidPages])
   useLayoutEffect(() => () => {
-    if (supportsNativeChat() || supportsNativeClientsStack() || supportsAndroidPages()) post({ retireScope: scope.generation })
+    if (supportsNativeChat() || supportsNativeClientsStack() || supportsAndroidPages()) {
+      post({ retireScope: scope.generation })
+    }
   }, [scope])
   return null
 }

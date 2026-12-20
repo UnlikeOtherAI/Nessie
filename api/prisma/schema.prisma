@@ -8630,6 +8630,9 @@ model Executor {
   t3SessionFeed          ExecutorT3SessionFeed?
   t3OrganizeTurns        ExecutorT3OrganizeTurn[]
   t3SessionsServiceOnly  Boolean                       @default(false) @map("t3_sessions_service_only")
+  builderellaHost        Json?                           @map("builderella_host")
+  builderellaObservedAt  DateTime?                       @map("builderella_observed_at")
+  builderellaExchanges   BuilderellaExchange[]
   t3ConnectHost          String?                         @map("t3_connect_host")
   t3ConnectObservedAt    DateTime?                       @map("t3_connect_observed_at")
   localMcp               Json?                           @map("local_mcp")
@@ -8699,6 +8702,24 @@ model Executor {
   @@index([projectId])
   @@index([pairingOwnerUserId])
   @@map("executors")
+}
+
+/// Short-lived, encrypted messages between a private Computer and its owner.
+model BuilderellaExchange {
+  id         String   @id @db.Uuid
+  executorId String   @map("executor_id") @db.Uuid
+  executor   Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+  epoch      BigInt
+  publicKey  String   @map("public_key")
+  fleetId    String   @map("fleet_id")
+  expiresAt  DateTime @map("expires_at")
+  request    Json
+  delivered  Boolean  @default(false)
+  response   String?  @db.Text
+
+  @@index([executorId, expiresAt])
+  @@index([expiresAt])
+  @@map("builderella_exchanges")
 }
 
 /// The pairing owner's opt-in. The encrypted list is never part of computer inventory.
