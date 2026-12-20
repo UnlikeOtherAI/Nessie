@@ -1230,6 +1230,16 @@
     "ticketCount_few": "{{count}} tikety uvnitř",
     "ticketCount_many": "{{count}} tiketu uvnitř",
     "ticketCount": "{{count}} tiketů uvnitř",
+    "hiddenByFilter_one": "{{count}} tiket skrytý filtry",
+    "hiddenByFilter_other": "{{count}} tiketů skrytých filtry",
+    "hiddenByFilter_few": "{{count}} tikety skryté filtry",
+    "hiddenByFilter_many": "{{count}} tiketu skrytých filtry",
+    "hiddenByFilter": "{{count}} tiketů skrytých filtry",
+    "matchingTicketCount_one": "{{count}} odpovídající tiket",
+    "matchingTicketCount_other": "{{count}} odpovídajících tiketů",
+    "matchingTicketCount_few": "{{count}} odpovídající tikety",
+    "matchingTicketCount_many": "{{count}} odpovídajícího tiketu",
+    "matchingTicketCount": "{{count}} odpovídajících tiketů",
     "reorderNamed": "Změnit pořadí {{title}} v tomto sloupci"
   },
   "columnIcon": {

@@ -117,6 +117,7 @@ export const ChannelAgentInfoDrawer = ({
     activeThreadId: activeThreadId ?? undefined,
     currentUserId: meUserId,
     draftKey: channelComposerDraftKey(activeChannel?.id),
+    loadedMessages: threadMessages,
   })
   const { message, mentionRef, sendText } = composer
   const messageActions = useChannelMessageActions(activeThreadId ?? undefined)

@@ -100,6 +100,7 @@ export const ThreadReplyPanel = ({
     currentUserId: meUserId,
     draftKey: replyComposerDraftKey(openRootMessageId),
     getSendExtras,
+    loadedMessages: repliesQuery.isPlaceholderData ? undefined : replies,
   })
   const { attachments, hasUnresolvedAttempt, isSendPending, mentionInvite, mentionRef, message } = composer
   const replyDrop = useFileDrop(

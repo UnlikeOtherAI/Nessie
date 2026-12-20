@@ -1220,6 +1220,16 @@
     "ticketCount": "{{count}} ticket al suo interno",
     "ticketCount_few": "{{count}} ticket al suo interno",
     "ticketCount_many": "{{count}} ticket al suo interno",
+    "hiddenByFilter_one": "{{count}} ticket nascosto dai filtri",
+    "hiddenByFilter_other": "{{count}} ticket nascosti dai filtri",
+    "hiddenByFilter": "{{count}} ticket nascosti dai filtri",
+    "hiddenByFilter_few": "{{count}} ticket nascosti dai filtri",
+    "hiddenByFilter_many": "{{count}} ticket nascosti dai filtri",
+    "matchingTicketCount_one": "{{count}} ticket corrispondente",
+    "matchingTicketCount_other": "{{count}} ticket corrispondenti",
+    "matchingTicketCount": "{{count}} ticket corrispondenti",
+    "matchingTicketCount_few": "{{count}} ticket corrispondenti",
+    "matchingTicketCount_many": "{{count}} ticket corrispondenti",
     "reorderNamed": "Riordina {{title}} in questa colonna"
   },
   "columnIcon": {
