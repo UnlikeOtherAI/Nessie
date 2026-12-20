@@ -129,10 +129,12 @@ export const listOrganisationMembers = async (
       transferOwnership: permissions?.transferOwnership === true,
       ...(Array.isArray(permissions?.orgRoleOptions)
         ? {
-            orgRoleOptions: permissions.orgRoleOptions.flatMap((role) =>
-              typeof role === 'string' && role.trim() && role.trim() !== 'owner' && !isUoaGuestRole(role)
-                ? [role.trim()]
-                : []),
+            // `isUoaGuestRole` narrows its own argument away from `string` when
+            // it answers no, so the kept value is read from a separate reference.
+            orgRoleOptions: permissions.orgRoleOptions.flatMap((role): string[] => {
+              const value = text(role)
+              return value && value !== 'owner' && !isUoaGuestRole(role) ? [value] : []
+            }),
           }
         : {}),
     },

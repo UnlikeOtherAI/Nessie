@@ -127,7 +127,8 @@ export const mirroredUoaTeamSelect = (userId: string) => ({
   select: {
     id: true,
     externalTeamId: true,
-    guestSetups: { where: { userId }, select: { id: true }, take: 1 },
+    // `GuestSetup` is keyed by (teamId, userId); it has no `id` column.
+    guestSetups: { where: { userId }, select: { userId: true }, take: 1 },
   },
 }) as const
 
@@ -139,7 +140,7 @@ export const projectViewerCountsInclude = (userId: string) => ({
 export const isMirroredUoaTeamMember = (
   project: {
     isSecurityProject?: boolean
-    teams?: readonly { id: string; externalTeamId: string | null; guestSetups?: readonly { id: string }[] }[]
+    teams?: readonly { id: string; externalTeamId: string | null; guestSetups?: readonly { userId: string }[] }[]
   },
   viewer: Pick<ProjectViewer, 'teamId'>,
 ): boolean => {

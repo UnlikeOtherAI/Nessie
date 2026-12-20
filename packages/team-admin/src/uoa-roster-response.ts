@@ -56,16 +56,20 @@ export const parseUoaRosterPermissions = (payload: unknown): MemberRosterPermiss
     ...(Array.isArray(permissions?.teamRoleOptions)
       ? {
           // A full member is never turned into a guest; remove and re-invite instead.
-          teamRoleOptions: permissions.teamRoleOptions.flatMap((role) =>
-            typeof role === 'string' && role.trim() && !isUoaGuestRole(role) ? [role.trim()] : []),
+          // `isUoaGuestRole` narrows its own argument away from `string` when it
+          // answers no, so the kept value is read from a separate reference.
+          teamRoleOptions: permissions.teamRoleOptions.flatMap((role): string[] => {
+            const value = trimString(role)
+            return value && !isUoaGuestRole(role) ? [value] : []
+          }),
         }
       : {}),
     ...(Array.isArray(permissions?.orgRoleOptions)
       ? {
-          orgRoleOptions: permissions.orgRoleOptions.flatMap((role) =>
-            typeof role === 'string' && role.trim() && role.trim() !== 'owner' && !isUoaGuestRole(role)
-              ? [role.trim()]
-              : []),
+          orgRoleOptions: permissions.orgRoleOptions.flatMap((role): string[] => {
+            const value = trimString(role)
+            return value && value !== 'owner' && !isUoaGuestRole(role) ? [value] : []
+          }),
         }
       : {}),
   }
