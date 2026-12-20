@@ -70,14 +70,16 @@ export const T3RuntimeRequestCard = ({
   }
 
   if (kind === 'approval') {
+    const heading = pending ? t('t3Session.requests.approvalTitle') : t('t3Session.requests.resolved')
     const buttons = options?.length
       ? options.map(opt => ({ decision: opt.decision, label: opt.label || opt.decision }))
       : DEFAULT_APPROVAL_DECISIONS.map(opt => ({ decision: opt.decision, label: t(opt.labelKey) }))
     return (
-      <div className="rounded-xl border border-[color:var(--warning-border)] bg-[var(--warning-soft)] p-3 text-sm text-[color:var(--tx)]">
-        <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-semibold text-[color:var(--warning-text)]">
-          <span>{appName ? `${t('t3Session.requests.approvalTitle')} · ${appName}` : t('t3Session.requests.approvalTitle')}</span>
-          {!pending ? <span className="text-[color:var(--tx2)]">{t('t3Session.requests.resolved')}</span> : null}
+      <div className={`rounded-xl border p-3 text-sm text-[color:var(--tx)] ${pending
+        ? 'border-[color:var(--warning-border)] bg-[var(--warning-soft)]'
+        : 'border-[color:var(--sep)] bg-[var(--panel)]'}`}>
+        <div className={`mb-1.5 text-xs font-semibold ${pending ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx2)]'}`}>
+          {appName ? `${heading} · ${appName}` : heading}
         </div>
         {prompt ? <div className="mb-1.5 text-sm"><Markdown text={prompt} /></div> : null}
         {reason ? <p className="mb-2 text-xs text-[color:var(--tx2)]">{reason}</p> : null}

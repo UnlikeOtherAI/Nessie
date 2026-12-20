@@ -1028,6 +1028,8 @@
     "chooseProvider": "Elegir proveedor",
     "availableProviders": "Proveedores disponibles",
     "askAnything": "Pregunta lo que quieras",
+    "steerPlaceholder": "Guía la ejecución…",
+    "ticketPlaceholder": "Continúa desde el ticket",
     "readOnlyPlaceholder": "Esperando a Nessie Computer…",
     "composerLabel": "Dirigir o enviar mensaje a la sesión",
     "shelves": {
@@ -1067,7 +1069,7 @@
       "connected": "Conectado a {{machine}}. Escribe abajo para dirigir esta sesión.",
       "connectedWithAgent": "Conectado a {{machine}}. Escribe abajo para dirigir esta sesión ({{agent}} verá el aviso al despertar).",
       "readOnlyInfo": "Esperando a que Nessie Computer en {{machine}} se conecte a T3 Code. Inicia o actualiza Nessie Computer para ver el historial y controlar esta sesión aquí.",
-      "steerTag": "↪ Dirigir ·",
+      "steerTag": "Enviado durante la ejecución",
       "notified": "· {{agent}} notificado"
     },
     "status": {
@@ -1087,6 +1089,7 @@
     "items": {
       "plan": "Plan propuesto",
       "thinking": "Razonamiento",
+      "exitCode": "Código de salida {{code}}",
       "command": "Comando",
       "fileChange": "Cambio de archivo",
       "tool": "Llamada a herramienta",

@@ -164,12 +164,13 @@ export const T3TurnItemRow = ({
       ? item.title
       : (cmd.split('\n')[0]?.slice(0, 90) || t('t3Session.items.command'))
     return (
-      <details className="rounded-xl border border-[color:var(--sep)] bg-[var(--panel)] px-3 py-2 text-xs text-[color:var(--tx2)]" data-t3-item-type="command_execution">
+      <details className="group rounded-xl border border-[color:var(--sep)] bg-[var(--panel)] px-3 py-2 text-xs text-[color:var(--tx2)]" data-t3-item-type="command_execution">
         <summary className="flex cursor-pointer select-none items-center justify-between gap-2 font-mono text-[11.5px] text-[color:var(--tx2)]">
-          <span className="truncate">$ {label}</span>
+          <span aria-hidden="true" className="shrink-0 group-open:rotate-90">▸</span>
+          <span className="min-w-0 flex-1 truncate">$ {label}</span>
           {exitCode !== null ? (
             <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] ${exitCode === 0 ? 'bg-[var(--success-soft)] text-[color:var(--success-text)]' : 'bg-[var(--danger-soft)] text-[color:var(--danger-text)]'}`}>
-              exit {exitCode}
+              {t('t3Session.items.exitCode', { code: exitCode })}
             </span>
           ) : null}
         </summary>
@@ -197,9 +198,10 @@ export const T3TurnItemRow = ({
     const deletions = typeof item.deletions === 'number' ? item.deletions : null
     const diffStr = typeof item.diffStr === 'string' ? item.diffStr : ''
     return (
-      <details className="rounded-xl border border-[color:var(--sep)] bg-[var(--panel)] px-3 py-2 text-xs text-[color:var(--tx2)]" data-t3-item-type="file_change">
+      <details className="group rounded-xl border border-[color:var(--sep)] bg-[var(--panel)] px-3 py-2 text-xs text-[color:var(--tx2)]" data-t3-item-type="file_change">
         <summary className="flex cursor-pointer select-none items-center justify-between gap-2 font-mono text-[11.5px]">
-          <span className="truncate">{fileName}</span>
+          <span aria-hidden="true" className="shrink-0 group-open:rotate-90">▸</span>
+          <span className="min-w-0 flex-1 truncate">{fileName}</span>
           <span className="flex shrink-0 items-center gap-1.5 text-[11px]">
             {additions !== null ? <span className="text-[color:var(--success-text)]">+{additions}</span> : null}
             {deletions !== null ? <span className="text-[color:var(--danger-text)]">-{deletions}</span> : null}
@@ -249,7 +251,7 @@ export const T3TurnItemRow = ({
               <span className="shrink-0 text-[color:var(--tx2)]">
                 {step.status === 'completed'
                   ? '✓'
-                  : (step.status === 'in_progress' || step.status === 'running' ? '◔' : '○')}
+                  : (step.status === 'in_progress' || step.status === 'running' ? '●' : '○')}
               </span>
               <span className="flex-1">{step.text ?? ''}</span>
             </li>

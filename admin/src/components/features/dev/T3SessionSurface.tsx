@@ -129,7 +129,8 @@ export const T3SessionSurface = ({
   const [pickerOpen, setPickerOpen] = useState(initialPickerOpen)
   const [drawer, setDrawer] = useState<T3HeaderDrawer>(initialDrawer)
   const [copiedId, setCopiedId] = useState<string | null>(null)
-  const subtitle = [projectTitle, machineLabel, statusLabel].filter(Boolean).join(' · ')
+  const subtitle = [projectTitle, machineLabel && t('t3Session.drawers.onMachine', { machine: machineLabel }), statusLabel]
+    .filter(Boolean).join(' · ')
   const providerList = providers.length
     ? providers
     : []
@@ -163,13 +164,15 @@ export const T3SessionSurface = ({
     setTimeout(() => setCopiedId(prev => (prev === id ? null : prev)), 1500)
   }
 
+  const readOnlyHint = bridgeReady ? t('t3Session.ticketPlaceholder')
+    : t('t3Session.steering.readOnlyInfo', { machine: machineLabel })
   const emptyMessage = bridgeError
     ? bridgeError
     : canSend
       ? (launchingAgentName
         ? t('t3Session.steering.connectedWithAgent', { machine: machineLabel, agent: launchingAgentName })
         : t('t3Session.steering.connected', { machine: machineLabel }))
-      : t('t3Session.steering.readOnlyInfo', { machine: machineLabel })
+      : readOnlyHint
 
   return (
     <div
@@ -297,7 +300,9 @@ export const T3SessionSurface = ({
                 if (canSend && draft.trim() && !sending) onSend()
               }
             }}
-            placeholder={canSend ? t('t3Session.askAnything') : t('t3Session.readOnlyPlaceholder')}
+            placeholder={canSend
+              ? t(activeRunId ? 't3Session.steerPlaceholder' : 't3Session.askAnything')
+              : t(bridgeReady ? 't3Session.ticketPlaceholder' : 't3Session.readOnlyPlaceholder')}
             aria-label={t('t3Session.composerLabel')}
             className="max-h-28 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[15px] text-[color:var(--tx)] placeholder-[var(--tx3)] focus:outline-none disabled:opacity-60"
           />
@@ -336,9 +341,10 @@ export const T3SessionSurface = ({
               disabled={interrupting}
               onClick={onInterrupt}
               aria-label={t('t3Session.stop')}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--danger-soft)] text-[color:var(--tx)] hover:bg-[var(--danger-border)] disabled:opacity-50"
+              className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--danger-soft)] px-3 text-xs font-medium text-[color:var(--tx)] hover:bg-[var(--danger-border)] disabled:opacity-50"
             >
               <span className="size-2.5 rounded-[2px] bg-current" />
+              {t('t3Session.stop')}
             </button>
           ) : (
             <button

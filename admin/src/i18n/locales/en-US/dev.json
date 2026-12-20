@@ -1028,6 +1028,8 @@
     "chooseProvider": "Choose provider",
     "availableProviders": "Available providers",
     "askAnything": "Ask anything",
+    "steerPlaceholder": "Steer this run…",
+    "ticketPlaceholder": "Continue from the ticket",
     "readOnlyPlaceholder": "Waiting for Nessie Computer…",
     "composerLabel": "Steer or message session",
     "shelves": {
@@ -1067,7 +1069,7 @@
       "connected": "Connected to {{machine}}. Type below to steer this session.",
       "connectedWithAgent": "Connected to {{machine}}. Type below to steer this session ({{agent}} will see your steering notice on next wake).",
       "readOnlyInfo": "Waiting for Nessie Computer on {{machine}} to connect to T3 Code. Start or update Nessie Computer to view history and control this session here.",
-      "steerTag": "↪ Steer ·",
+      "steerTag": "Sent while running",
       "notified": "· {{agent}} notified"
     },
     "status": {
@@ -1087,6 +1089,7 @@
     "items": {
       "plan": "Proposed plan",
       "thinking": "Thinking",
+      "exitCode": "Exit {{code}}",
       "command": "Command",
       "fileChange": "File change",
       "tool": "Tool call",

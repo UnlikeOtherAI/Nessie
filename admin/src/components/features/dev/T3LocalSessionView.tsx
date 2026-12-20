@@ -263,6 +263,7 @@ const T3LocalSessionViewInner = ({
   const section = session && resolveSection(session, Date.now())
   const statusLabel = section === 'archived' ? dev('t3Organize.archived') : section === 'settled'
     ? dev('t3Organize.settled') : section === 'snoozed' ? dev('t3Session.shelves.snoozed') : undefined
+  const canControl = data?.bridgeReady && data.canSend
   const activeProvider = chosenProvider?.provider
     ?? data?.thread?.modelSelection?.instanceId
     ?? data?.thread?.providerInstanceId
@@ -321,11 +322,11 @@ const T3LocalSessionViewInner = ({
       onLoadEarlier={hasMoreHistory ? () => { void loadHistoryPage() } : undefined}
       onLoadItem={data?.bridgeReady ? loadItem : undefined}
       onLoadWork={data?.bridgeReady ? loadHistoryPage : undefined}
-      onRespond={data?.bridgeReady && data.canSend ? async payload => { await respond.mutateAsync(payload) } : undefined}
+      onRespond={canControl ? async payload => { await respond.mutateAsync(payload) } : undefined}
       responding={respond.isPending}
       activeRunId={activeRunId}
       interrupting={interrupt.isPending}
-      onInterrupt={data?.bridgeReady && data.canSend ? () => interrupt.mutate() : undefined}
+      onInterrupt={canControl ? () => interrupt.mutate() : undefined}
       bridgeReady={Boolean(data?.bridgeReady)}
       bridgeError={query.isError ? dev('detail.historyFailed') : data?.bridgeError ?? null}
       onInspect={data?.bridgeReady ? inspect : undefined}

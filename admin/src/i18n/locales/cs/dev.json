@@ -1034,6 +1034,8 @@
     "chooseProvider": "Vybrat poskytovatele",
     "availableProviders": "Dostupní poskytovatelé",
     "askAnything": "Zeptejte se na cokoli",
+    "steerPlaceholder": "Upřesněte pokyny…",
+    "ticketPlaceholder": "Pokračujte v úkolu",
     "readOnlyPlaceholder": "Čeká se na Nessie Computer…",
     "composerLabel": "Řídit relaci nebo poslat zprávu",
     "shelves": {
@@ -1073,7 +1075,7 @@
       "connected": "Připojeno k {{machine}}. Napište níže pro řízení této relace.",
       "connectedWithAgent": "Připojeno k {{machine}}. Napište níže pro řízení této relace ({{agent}} uvidí upozornění při příštím probuzení).",
       "readOnlyInfo": "Čeká se na připojení Nessie Computer na {{machine}} k T3 Code. Spusťte nebo aktualizujte Nessie Computer, abyste zde viděli historii a mohli relaci ovládat.",
-      "steerTag": "↪ Řízení ·",
+      "steerTag": "Odesláno za běhu",
       "notified": "· {{agent}} informován"
     },
     "status": {
@@ -1093,6 +1095,7 @@
     "items": {
       "plan": "Navržený plán",
       "thinking": "Uvažování",
+      "exitCode": "Návratový kód {{code}}",
       "command": "Příkaz",
       "fileChange": "Změna souboru",
       "tool": "Volání nástroje",

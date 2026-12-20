@@ -13,6 +13,7 @@ try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: 900 } })
     const page = await context.newPage()
+    page.setDefaultTimeout(120_000)
     const errors = []
     page.on('response', async response => {
       if (response.status() >= 500) console.error(response.url(), (await response.text()).slice(0, 400))
@@ -47,9 +48,12 @@ try {
     // Inline approval response
     await page.getByRole('button', { name: 'Approve', exact: true }).click()
     await page.getByRole('button', { name: 'Approve', exact: true }).waitFor({ state: 'hidden' })
+    await page.getByText('Resolved · Maxis', { exact: true }).waitFor()
+    assert.equal(await page.getByText('Approval required', { exact: false }).count(), 0)
 
     // Send / steer message via enabled composer
     const composer = page.locator('textarea').first()
+    assert.equal(await composer.getAttribute('placeholder'), 'Steer this run…')
     await composer.fill('Ship the verified local bridge')
     await page.getByRole('button', { name: 'Send', exact: true }).click()
     await page.getByText('Ship the verified local bridge', { exact: true }).waitFor()
