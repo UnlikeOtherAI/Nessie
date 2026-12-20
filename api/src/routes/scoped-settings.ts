@@ -47,9 +47,17 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isGuestActor } from '../lib/guest-api-access.js'
 import {
-  documentSharingSettingRefusal, isTeamInOrganization, readScopedSettingViews, writeScopedSettingView,
+  documentSharingSettingRefusal,
+  isActiveScopedSettingMember,
+  isTeamInOrganization,
+  readScopedSettingViews,
+  resolveMemberScopedTeamId,
+  writeScopedSettingView,
 } from '../services/scoped-setting-management.js'
-import { resolveOrganizationAdministrationAccess } from '../services/uoa-organization-administration.js'
+import {
+  resolveOrganizationAdministrationAccess,
+  type OrganizationAdministrationAccess,
+} from '../services/uoa-organization-administration.js'
 import type { RouteDeps } from './types.js'
 import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
 
@@ -89,34 +97,6 @@ const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
  * so the surface can grey the control and say why instead of offering an edit
  * the write below would refuse.
  */
-
-/**
- * The team level of a personal cascade, verified.
- *
- * A person's own setting still sits under whatever their team locked, so the
- * team must be part of resolving it. The id is never taken on the caller's
- * word: an unverified one would let any member ask whether an arbitrary team
- * has locked a key. Only a team the caller actually belongs to is used, and
- * anything else is dropped rather than refused — the personal answer is still
- * a real answer without it.
- */
-const memberTeamId = async (
-  prisma: RouteDeps['prisma'],
-  organizationId: string,
-  userId: string,
-  teamId: string | undefined,
-): Promise<string | null> => {
-  if (!teamId) return null
-  const team = await prisma.team.findFirst({
-    where: {
-      id: teamId,
-      members: { some: { userId } },
-      project: { organizationId },
-    },
-    select: { id: true },
-  })
-  return team?.id ?? null
-}
 
 export const registerScopedSettingsRoutes = (
   app: FastifyInstance, deps: RouteDeps, rosterDeps: UoaRosterDeps = {},
@@ -170,73 +150,95 @@ export const registerScopedSettingsRoutes = (
     keys: readonly string[],
     scope: SettingScope,
     teamId?: string | null,
-  ): Promise<boolean> => {
+  ): Promise<{ externalOrgId: string | null } | null> => {
     const { organizationId } = actorContext.tenant
     const userId = actorContext.actor.actorId
     if (isGuestActor(actorContext)) {
       const selectedTeamId = actorContext.tenant.teamId
       if (scope === 'user' && selectedTeamId && (!teamId || teamId === selectedTeamId)
-        && keys.length > 0 && keys.every(key => isPersonalOnlySettingKey(key) || key === TIME_ZONE_SETTING_KEY)) return true
+        && keys.length > 0 && keys.every(key => isPersonalOnlySettingKey(key) || key === TIME_ZONE_SETTING_KEY)) {
+        return { externalOrgId: actorContext.actionContext.uoaIdentity?.organizationId ?? null }
+      }
       sendApiError(reply, 403, 'FORBIDDEN', 'Only personal settings are available here.')
-      return false
+      return null
     }
     if (keys.includes(DOCUMENT_PUBLIC_LINKS_SETTING_KEY) && scope !== 'organization' && scope !== 'team') {
       sendApiError(reply, 400, 'VALIDATION_ERROR', 'Document links are set for the organisation or the selected team.')
-      return false
+      return null
     }
     if (keys.length === 1 && keys[0] === DOCUMENT_PUBLIC_LINKS_SETTING_KEY
       && (scope === 'organization' || scope === 'team')) {
       const refusal = await documentSharingSettingRefusal(prisma, actorContext, rosterDeps, scope, teamId)
-      if (!refusal) return true
+      if (!refusal) return { externalOrgId: actorContext.actionContext.uoaIdentity?.organizationId ?? null }
       sendApiError(reply, refusal.status, refusal.code, refusal.error)
-      return false
+      return null
     }
-    const policyOnly = keys.length === 1 && keys.some(isAdminAuthoredScopedSettingKey)
-      && (scope === 'organization' || scope === 'team')
-
-    // Organisation/team policy keys use administration standing alone.
-    // Personal, mixed-key and ordinary requests retain their membership gate.
-    const membership = policyOnly ? null : await activeMembership(organizationId, userId)
-    if (!policyOnly) {
-      if (!membership) {
-        sendApiError(reply, 403, 'FORBIDDEN', 'Your access to this organisation is not active.')
-        return false
-      }
-      const isOwnerOrAdmin = isAdminRole(membership.role)
-      if (!await authorizeScope(reply, { isOwnerOrAdmin, organizationId, scope, teamId: teamId ?? undefined })) {
-        return false
-      }
-    }
-    if (!keys.some(isAdminAuthoredScopedSettingKey)) return true
-
     const organization = await prisma.organization.findUnique({
       where: { id: organizationId },
       select: { externalOrgId: true },
     })
     if (!organization) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Organisation not found')
-      return false
+      return null
     }
-    const localRole = organization.externalOrgId ? null : membership ?? await activeMembership(organizationId, userId)
-    const access = await resolveOrganizationAdministrationAccess({
+    const isUoaBound = organization.externalOrgId !== null
+    const hasAdminAuthoredKey = keys.some(isAdminAuthoredScopedSettingKey)
+    const policyOnly = keys.length === 1 && hasAdminAuthoredKey && (scope === 'organization' || scope === 'team')
+    const membership = policyOnly || isUoaBound ? null : await activeMembership(organizationId, userId)
+    let adminAccess: OrganizationAdministrationAccess | null = null
+
+    if (!policyOnly) {
+      let isOwnerOrAdmin = false
+      if (isUoaBound) {
+        const uoaIdentity = actorContext.actionContext.uoaIdentity
+        if (!uoaIdentity || uoaIdentity.organizationId !== organization.externalOrgId) {
+          sendApiError(reply, 403, 'FORBIDDEN', 'Your access to this organisation is not active.')
+          return null
+        }
+        if (scope !== 'user') {
+          adminAccess = await resolveOrganizationAdministrationAccess({
+            actorContext, localRole: null, organization,
+          }, rosterDeps)
+          if (adminAccess.status === 'unavailable') {
+            sendApiError(reply, 503, 'UOA_ORGANIZATION_ACCESS_UNAVAILABLE',
+              'UnlikeOtherAI could not confirm organisation administrator access. Try again shortly.')
+            return null
+          }
+          isOwnerOrAdmin = adminAccess.status === 'allowed'
+        }
+      } else {
+        if (!membership) {
+          sendApiError(reply, 403, 'FORBIDDEN', 'Your access to this organisation is not active.')
+          return null
+        }
+        isOwnerOrAdmin = isAdminRole(membership.role)
+      }
+      if (!await authorizeScope(reply, { isOwnerOrAdmin, organizationId, scope, teamId: teamId ?? undefined })) {
+        return null
+      }
+    }
+    if (!hasAdminAuthoredKey) return organization
+
+    const localRole = isUoaBound ? null : membership ?? await activeMembership(organizationId, userId)
+    const access = adminAccess ?? await resolveOrganizationAdministrationAccess({
       actorContext, localRole: localRole?.role ?? null, organization,
     }, rosterDeps)
     if (access.status === 'allowed') {
       if (scope === 'team' && (!teamId || teamId !== actorContext.tenant.teamId
         || !await isTeamInOrganization(prisma, organizationId, teamId))) {
         sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
-        return false
+        return null
       }
-      return true
+      return organization
     }
     if (access.status === 'unavailable') {
       sendApiError(reply, 503, 'UOA_ORGANIZATION_ACCESS_UNAVAILABLE',
         'UnlikeOtherAI could not confirm organisation administrator access. Try again shortly.')
-      return false
+      return null
     }
     sendApiError(reply, 403, 'ORGANIZATION_ADMIN_REQUIRED',
       'Organisation administrator access is required for this setting.')
-    return false
+    return null
   }
 
   app.get('/api/v1/workflows/settings/scoped', async (request, reply) => {
@@ -288,7 +290,8 @@ export const registerScopedSettingsRoutes = (
       return reply
     }
 
-    if (!await authorizeSettings(reply, actorContext, keys, scope, query.teamId)) return reply
+    const organization = await authorizeSettings(reply, actorContext, keys, scope, query.teamId)
+    if (!organization) return reply
 
     let resolvedUserId = userId
     if (targetedLocalInferenceRead) {
@@ -298,11 +301,15 @@ export const registerScopedSettingsRoutes = (
         return reply
       }
       resolvedUserId = targetUserId.data
-      const target = await prisma.organizationMember.findFirst({
-        where: { organizationId, userId: resolvedUserId, deactivatedAt: null },
-        select: { userId: true },
-      })
-      if (!target) {
+      const target = await isActiveScopedSettingMember(
+        prisma, actorContext, organization, resolvedUserId, deps.uoaIdentityDirectory,
+      )
+      if (target === 'unavailable') {
+        sendApiError(reply, 503, 'UOA_ORGANIZATION_ACCESS_UNAVAILABLE',
+          'UnlikeOtherAI could not confirm organisation membership. Try again shortly.')
+        return reply
+      }
+      if (target === 'missing') {
         sendApiError(reply, 404, 'NOT_FOUND', 'Member not found')
         return reply
       }
@@ -310,7 +317,7 @@ export const registerScopedSettingsRoutes = (
 
     const teamId = scope === 'user'
       ? (isGuestActor(actorContext) ? actorContext.tenant.teamId ?? null
-        : await memberTeamId(prisma, organizationId, resolvedUserId, query.teamId))
+        : await resolveMemberScopedTeamId(prisma, actorContext, organization, resolvedUserId, query.teamId))
       : scope === 'organization' && keys.some(isAdminAuthoredScopedSettingKey) ? null : query.teamId ?? null
 
     const result = await readScopedSettingViews(prisma, {
@@ -385,7 +392,8 @@ export const registerScopedSettingsRoutes = (
 
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
-    if (!await authorizeSettings(reply, actorContext, [key], body.scope, body.teamId)) return reply
+    const organization = await authorizeSettings(reply, actorContext, [key], body.scope, body.teamId)
+    if (!organization) return reply
     if (key === DOCUMENT_PUBLIC_LINKS_SETTING_KEY && body.value != null
       && !DocumentPublicLinksSettingSchema.safeParse(body.value).success) {
       return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Set document links to allowed or off.')
@@ -400,11 +408,15 @@ export const registerScopedSettingsRoutes = (
           sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose the person this administrative setting applies to.')
           return reply
         }
-        const target = await prisma.organizationMember.findFirst({
-          where: { organizationId, userId: body.userId, deactivatedAt: null },
-          select: { userId: true },
-        })
-        if (!target) {
+        const target = await isActiveScopedSettingMember(
+          prisma, actorContext, organization, body.userId, deps.uoaIdentityDirectory,
+        )
+        if (target === 'unavailable') {
+          sendApiError(reply, 503, 'UOA_ORGANIZATION_ACCESS_UNAVAILABLE',
+            'UnlikeOtherAI could not confirm organisation membership. Try again shortly.')
+          return reply
+        }
+        if (target === 'missing') {
           sendApiError(reply, 404, 'NOT_FOUND', 'Member not found')
           return reply
         }
@@ -419,7 +431,7 @@ export const registerScopedSettingsRoutes = (
       const teamId = isAdminAuthoredScopedSettingKey(key)
         ? body.teamId ?? null
         : isGuestActor(actorContext) ? actorContext.tenant.teamId ?? null
-          : await memberTeamId(prisma, organizationId, userId, body.teamId ?? undefined)
+          : await resolveMemberScopedTeamId(prisma, actorContext, organization, userId, body.teamId ?? undefined)
       const current = await resolveScopedSetting(prisma, { organizationId, teamId, userId: targetUserId }, key)
       if (isLockedAbove(current, 'user')) {
         sendApiError(reply, 409, SCOPED_SETTING_ERROR_CODES.LOCKED_ABOVE, lockExplanation(
