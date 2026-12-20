@@ -111,8 +111,11 @@ public struct NessieCalendarGrid: View {
     let tracks = calendarTracks(lane.blocks)
     return VStack(alignment: .leading, spacing: NessieSpace.s4) {
       if !lane.label.isEmpty {
-        if let action = lane.onLabel { NessieLink(lane.label, action: action) }
-        else { Text(lane.label).nessieText(.captionStrong) }
+        if let action = lane.onLabel {
+          NessieLink(lane.label, action: action)
+        } else {
+          Text(lane.label).nessieText(.captionStrong)
+        }
       }
       if !lane.detail.isEmpty { Text(lane.detail).nessieText(.caption) }
       VStack(spacing: 0) {

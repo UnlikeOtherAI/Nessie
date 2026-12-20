@@ -65,6 +65,7 @@ class AndroidPagesModule : Module() {
             }
             update.apply()
         }
+        Function("consumePageBack") { owner: String -> PageBackActions.consume(owner) }
         Function("cancelLaunch") { ChannelsLaunchCache.cancel() }
         Function("finishConsent") { owner: String, state: String, kind: String, url: String ->
             PageConsent.finish(owner, state, kind, url)

@@ -1,7 +1,6 @@
 package works.nessie.chat
 
 import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -125,7 +124,7 @@ internal fun MailPage(session: PageSession) {
     LaunchedEffect(permission, selection) {
         if (permission == null && directory.value != null) selection = null
     }
-    BackHandler(enabled = LocalPagePresented.current && reading != null) { selection = null }
+    PageBackHandler(session, enabled = reading != null) { selection = null }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Even with a 40% navigation column, a 900 dp tablet has room
         // for a 227 dp message list and 313 dp reader.

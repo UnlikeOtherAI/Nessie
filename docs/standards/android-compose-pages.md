@@ -19,6 +19,8 @@ Finance files and questions to team agents require confirmation before sharing.
 Swipe actions and selection use the same mailbox and folder grouping. A live refresh
 revalidates the current page. The cursor trail belongs to the route, outside the reader and the sensitive account snapshot.
 Resizing or renewing a grant preserves it. New addresses and revoked account access reset it.
+Hardware Back asks the presented Compose owner to dismiss its local reader before the shell
+pops a route.
 
 The Inbox editor holds notification navigation while restoring the selected note or reply.
 Both native apps persist a UUID with the internal note before posting it. If local storage

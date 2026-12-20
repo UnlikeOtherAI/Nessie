@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { requireNativeViewManager, requireOptionalNativeModule } from 'expo-modules-core'
-import { Platform, StyleSheet, useWindowDimensions } from 'react-native'
+import { BackHandler, Platform, StyleSheet, useWindowDimensions } from 'react-native'
 import type { NativeChatAction, NativeChatViewProps } from '../../modules/nessie-chat'
 import { type AndroidAdmissions, androidPageColumns } from '../lib/android-pages'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
@@ -13,6 +13,7 @@ type Pages = {
   remember(origin: string, signedIn: boolean): void
   readAppearance?(origin: string, key: string): string | null
   saveAppearance?(origin: string, key: string, value: string): void
+  consumePageBack?(owner: string): boolean
   cancelLaunch(): void
   retireScope(generation: string): void
   finishConsent(owner: string, state: string, kind: string, url: string): void
@@ -38,6 +39,14 @@ let PagesView: ReturnType<typeof requireNativeViewManager<NativeChatViewProps>> 
 /** The grant stays in the native transport. A launch menu has no owner and can't make requests. */
 export function AndroidPage(props: NativeChatViewProps) {
   const Surface = PagesView ??= requireNativeViewManager<NativeChatViewProps>('NessieAndroidPages')
+  const { owner, presented } = props
+  useEffect(() => {
+    if (!presented || !owner || !pages?.consumePageBack) return undefined
+    // A presented page registers after the shell route handler. React Native
+    // asks the most recent listener first and continues only if it declines.
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => pages.consumePageBack?.(owner) ?? false)
+    return () => listener.remove()
+  }, [owner, presented])
   return <Surface style={StyleSheet.absoluteFill} {...props} onAction={event => {
     const { owner, id, value } = event.nativeEvent
     if (id !== 'connector-consent') return props.onAction(event)
