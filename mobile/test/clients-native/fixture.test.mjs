@@ -259,6 +259,7 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   assert.equal((await read('/api/v1/comms/contacts')).rows[0].record.displayName, 'Casey Morgan')
   assert.equal((await read('/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09')).people[0].userId, me.user.id)
   assert.equal((await read('/api/v1/comms/newsletter/settings')).postalAddress, 'Studio House')
+  assert.deepEqual((await read('/api/v1/comms/newsletter/forms/properties')).properties, [])
   assert.equal((await read('/api/v1/comms/outbox/lifecycle')).stages[1].label, 'Waiting for a reply')
   const mailAccounts = await read('/api/v1/comms/mail/accounts')
   assert.deepEqual(mailAccounts.map(account => account.id), Object.values(mailAccountIds))

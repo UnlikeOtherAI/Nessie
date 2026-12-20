@@ -168,8 +168,10 @@ for these checks. Use the synthetic account, never a customer account.
 - In Calendar, find Sofia Rossi by name. Compare the overlapping meetings and
   the busy-only interval. Open an event and go Back without leaving Calendar.
   Select a free interval, invite Sofia and check the invitation count.
-- In Clients → Contact forms, open Studio enquiries. The first read receipt
-  fails. Retry in place, then check the unread count. In Outbox, edit a draft
+- In Clients → Contact forms, open Studio enquiries. Check the form fields before
+  opening Messages. The first read receipt fails. Check that only marking the
+  message read is reported as failed. Retry in place, then check the unread
+  count. In Outbox, edit a draft
   through a failed refresh and check that a repeated word can be formatted
   independently of its other occurrences.
 Compare the fixture's `launchEvents` with `transcriptEvents` for the first authenticated

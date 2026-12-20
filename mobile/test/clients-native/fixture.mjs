@@ -156,6 +156,7 @@ export function createNativeClientsFixture() {
     })
     if (method === 'GET' && ['/api/v1/comms/newsletter/agents', '/api/v1/comms/newsletter/subscriber-alerts/agents'].includes(pathname)) return json({ agents: [] })
     if (method === 'GET' && pathname === '/api/v1/comms/newsletter/senders') return json({ senders: [] })
+    if (method === 'GET' && pathname === '/api/v1/comms/newsletter/forms/properties') return json({ properties: [] })
     if (method === 'GET' && pathname === '/api/v1/comms/newsletter/subscriber-alerts') return json({
       agentId: null, channel: 'off', cadence: 'daily', timezone: 'Europe/London', agentUnavailable: false, emailUnavailable: false,
     })
