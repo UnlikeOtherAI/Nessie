@@ -31,6 +31,7 @@ export function createClientJourneys() {
   let staleWrites = 0
   let loseEditReceipt = false
   let concurrentEdit = false
+  let dispatchAttempts = 0
   let item = { id: draftID, requestId: null, requestTitle: null, endpointId: base.ids.endpoint, channel: 'sms',
     status: 'to_review', revision: 1, recipient: { name: 'Studio proofreader', address: '+447700900123', seed: draftID },
     agent: null, from: '+447700900120', preparedAt: dated, reason: '', findings: [], evidence: [],
@@ -139,9 +140,18 @@ export function createClientJourneys() {
       }
       return json(item)
     }
-    if (pathname.startsWith(outbox + '/' + draftID + '/')) return error(403, 'FIXTURE_ACTION_DISABLED')
+    if (pathname.startsWith(outbox + '/' + draftID + '/')) {
+      if (method === 'POST' && ['/send', '/schedule'].some(action => pathname.endsWith(action))) dispatchAttempts++
+      return error(403, 'FIXTURE_ACTION_DISABLED')
+    }
     return false
   }
-  return { base, advance, raceEdit: () => { concurrentEdit = true }, loseReceipt: () => { loseEditReceipt = true },
-    state: () => ({ markedRead, previews, staleWrites, outboxBody: item.message.body }), handle }
+  return { base, advance,
+    raceEdit: () => {
+      // Make confirmation reachable. The fake endpoint still refuses every dispatch.
+      item = { ...item, canSend: true }
+      concurrentEdit = true
+    },
+    loseReceipt: () => { loseEditReceipt = true },
+    state: () => ({ markedRead, previews, staleWrites, dispatchAttempts, outboxBody: item.message.body }), handle }
 }

@@ -250,7 +250,7 @@ the first column. Use `reset` to restore the synthetic accounts between journeys
 | Scenario | Check in the app |
 | --- | --- |
 | `lose-outbox-receipt` | Edit the Studio proofreader message and save. The server commits and returns 503. Check the fetched text against the local draft. No conflict or second PATCH should be required. Repeat with `advance-outbox` before Save to see a real conflict. |
-| `race-outbox-patch` | Change the message and confirm Send. A second editor changes it between PATCH and its response. Keep the local words available to reapply and verify no send request follows the conflict. |
+| `race-outbox-patch` | Open the item after arming this case. Change the message and confirm Send. A second editor changes it between PATCH and its response. Keep the local words available to reapply and verify `dispatchAttempts` remains zero. |
 | `lose-meeting-receipt` | Schedule a meeting. The service records it but returns 502. Check the calendar from the retained editor. The meeting must appear once. |
 | `fail-rsvp` | Open Launch checklist. Check the time, room and organiser. Accept once to see a failure, then retry to see the conflict with Paper samples. Reopen to check the accepted response. |
 | `room-member` | In print-studio, add and remove your assistant. Alex’s assistant must remain present. Check that the agent placement actions are absent. |
