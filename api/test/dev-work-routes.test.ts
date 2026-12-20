@@ -322,9 +322,11 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     const catalog = await prisma.mcpCatalogEntry.createMany({ skipDuplicates: true, data: { id: DEV_T3_CATALOG_ID,
       name: 'nessie-t3-code', label: 'T3 Code', description: 'Fixture', protocol: 'http', authMethod: 'oauth2',
       createdBy: userId, defaultTransportConfig: {} } })
-    const instance = await prisma.mcpServerInstance.create({ data: { organizationId, catalogEntryId: DEV_T3_CATALOG_ID,
-      scopeType: 'user', scopeId: userId, installedBy: userId, accountLabel: 'Preapproval ' + randomUUID(),
-      transportConfig: { transport: 'http', url: 'https://preapprove.example.test/mcp' }, lifecycleState: 'active' } })
+    const instance = await prisma.mcpServerInstance.create({ data: {
+      organizationId, catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: userId, installedBy: userId,
+      accountLabel: 'Preapproval ' + randomUUID(),
+      transportConfig: { transport: 'http', url: 'https://preapprove.example.test/mcp' }, lifecycleState: 'active',
+    } })
     await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
       descriptors: [DEV_T3_GRANT], classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
     const entry = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
@@ -346,12 +348,14 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
         actorUserId: userId, actorTeamId: teamId, toolRegistryEntryId: entry.id, enabled: false })
       const afterRevoke = await app.inject({ method: 'GET', url })
       assert.equal(afterRevoke.statusCode, 200, afterRevoke.body)
-      const env = afterRevoke.json().data.environments.find((item: { id: string }) => item.id === created.json().data.id)
+      const createdId = created.json().data.id
+      const env = afterRevoke.json().data.environments.find((item: { id: string }) => item.id === createdId)
       assert.deepEqual(env?.agents, [])
     } finally {
       await prisma.devEnvironment.deleteMany({ where: { instanceId: instance.id } })
       await prisma.mcpServerInstance.delete({ where: { id: instance.id } })
-      await prisma.agent.deleteMany({ where: { id: { in: [cto.id, banned.id, privateCto.id, ordinary.id, otherTeamCto.id] } } })
+      const createdAgentIds = [cto.id, banned.id, privateCto.id, ordinary.id, otherTeamCto.id]
+      await prisma.agent.deleteMany({ where: { id: { in: createdAgentIds } } })
       if (catalog.count) await prisma.mcpCatalogEntry.delete({ where: { id: DEV_T3_CATALOG_ID } })
       await prisma.team.delete({ where: { id: other.id } })
     }

@@ -28,9 +28,10 @@ export type TicketAudienceScope = {
  */
 async function canShareAgentWithTicketWriter(scope: TicketAudienceScope, agentId: string): Promise<boolean> {
   const { prisma, organizationId, teamId, selfAgentId, allowedSpecialistAgentIds = [] } = scope
-  if (await prisma.agent.count({ where: { id: agentId, ...buildTeamReadableAgentWhere({ organizationId, teamId }) } }) > 0) {
-    return true
-  }
+  const teamReadable = await prisma.agent.count({
+    where: { id: agentId, ...buildTeamReadableAgentWhere({ organizationId, teamId }) },
+  })
+  if (teamReadable > 0) return true
   if (agentId !== selfAgentId && !allowedSpecialistAgentIds.includes(agentId)) return false
   return (await prisma.agent.count({ where: {
     id: agentId, organizationId, agentKind: 'shared', visibility: 'team',

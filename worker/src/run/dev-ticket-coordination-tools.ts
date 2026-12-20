@@ -70,10 +70,10 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
         return { itemId: prior.id, status: prior.status }
       }
       await readTicketSpecialistSources(tx, writer, input.sourceDelegationIds, true)
-      const lineage = await outgoingTicketLineage(
-        { prisma: tx, organizationId: scope.organizationId, teamId: scope.teamId, projectId: writer.projectId, selfAgentId: ctx.agentId },
-        ctx.consumedSources, input.sourceDelegationIds,
-      )
+      const lineage = await outgoingTicketLineage({
+        prisma: tx, organizationId: scope.organizationId, teamId: scope.teamId,
+        projectId: writer.projectId, selfAgentId: ctx.agentId,
+      }, ctx.consumedSources, input.sourceDelegationIds)
       const order = await tx.devTicketCoordination.aggregate({ where: { ...scope, kind: 'instruction' },
         _max: { position: true } })
       const row = await tx.devTicketCoordination.create({ data: { ...base, key,
@@ -226,10 +226,10 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
   }
   return transact(async tx => {
     await readTicketSpecialistSources(tx, writer, input.sourceDelegationIds, true)
-    const lineage = await outgoingTicketLineage(
-      { prisma: tx, organizationId: scope.organizationId, teamId: scope.teamId, projectId: writer.projectId, selfAgentId: ctx.agentId },
-      ctx.consumedSources, input.sourceDelegationIds, item.id,
-    )
+    const lineage = await outgoingTicketLineage({
+      prisma: tx, organizationId: scope.organizationId, teamId: scope.teamId,
+      projectId: writer.projectId, selfAgentId: ctx.agentId,
+    }, ctx.consumedSources, input.sourceDelegationIds, item.id)
     const result = await tx.devTicketCoordination.updateMany({ where: { ...scope, id: item.id,
       status: 'open', verdict: 'engineering', questionDigest: item.questionDigest },
     data: { status: 'ready', digest: digest([item.key, input.answers]),
