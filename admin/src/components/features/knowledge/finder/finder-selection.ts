@@ -186,3 +186,20 @@ export const isRowSelected = (
   selection.columnKey === columnKey
     ? selection.ids.includes(id)
     : pathSelectionId === id
+
+/**
+ * Selected count for the currently displayed list: intersects `selection.ids`
+ * with `displayedIds` only when `selection.columnKey` matches `columnKey`, so
+ * switching views or emptying a list never reports stale selection counts.
+ */
+export const visibleSelectedCount = (
+  selection: FinderSelection,
+  columnKey: string,
+  displayedIds: readonly string[],
+): number => {
+  if (selection.columnKey !== columnKey || selection.ids.length === 0 || displayedIds.length === 0) return 0
+  const visible = new Set(displayedIds)
+  let count = 0
+  for (const id of selection.ids) if (visible.has(id)) count += 1
+  return count
+}

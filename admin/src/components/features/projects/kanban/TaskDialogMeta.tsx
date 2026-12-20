@@ -170,6 +170,7 @@ export const TaskDialogMeta = ({
           }}
           projectId={destination.projectId}
           projects={destination.projects}
+          projectsLoaded={destination.projectsLoaded}
         />
       ) : null}
 

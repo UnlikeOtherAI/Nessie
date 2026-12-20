@@ -316,6 +316,7 @@
     "project": "Projet",
     "board": "Tableau",
     "boardsLoadError": "Impossible de charger les tableaux de ce projet.",
+    "noWritableDestination": "Vous n’avez pas l’autorisation de créer des tickets dans un projet actif de cette équipe. Rejoignez un projet ou créez-en un d’abord.",
     "ticketAdded": "Ticket ajouté à {{project}}",
     "cancelBody": "La tâche quittera le tableau. Vous pourrez toujours la retrouver dans les archives.",
     "cancelTask": "Annuler la tâche",

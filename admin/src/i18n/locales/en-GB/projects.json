@@ -316,6 +316,7 @@
     "project": "Project",
     "board": "Board",
     "boardsLoadError": "This project’s boards could not be loaded.",
+    "noWritableDestination": "You don’t have access to create tickets in any active project in this team. Join a project or create one first.",
     "ticketAdded": "Ticket added to {{project}}",
     "cancelBody": "It leaves the board. You can still find it under Archived.",
     "cancelTask": "Cancel task",

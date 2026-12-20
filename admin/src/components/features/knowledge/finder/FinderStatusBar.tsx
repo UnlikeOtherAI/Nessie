@@ -64,8 +64,9 @@ const itemLine = (
     itemCount === 1 ? '{{count}} item' : '{{count}} items', { count: itemCount })
   const parts = [more
     ? finderText('statusShowingMore', 'Showing first {{items}}', { items }) : items]
-  if (selectedCount > 0) {
-    parts.push(finderText('statusSelected', '{{count}} selected', { count: selectedCount }))
+  const clampedSelected = itemCount > 0 ? Math.min(selectedCount, itemCount) : 0
+  if (clampedSelected > 0) {
+    parts.push(finderText('statusSelected', '{{count}} selected', { count: clampedSelected }))
   }
   if (truncated) parts.push(finderText('statusMoreFolders', 'more folders than shown'))
   return parts.join(', ')
