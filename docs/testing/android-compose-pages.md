@@ -152,6 +152,9 @@ for these checks. Use the synthetic account, never a customer account.
 - In Dev → Work, select Done, open Approve the colour proof and press Back.
   The completed item should still be visible. Open shows Check the print layout.
 - Set `ANDROID_REFRESH_DELAY_MS=5500` and tap a native destination while the
+  cached directory is visible. Check the first frame of the destination, including
+  on the first read of the full language catalogue. A visible loading state or
+  the destination should replace the menu. Repeat a tap while the
   refresh is pending. Check for refresh, rotated and native content with no
   intervening document. Repeat at 12000 to exercise the ten-second timeout.
 - With `ANDROID_RESUME_FIXTURE=expire-sheet`, reopen the signed-in app. After

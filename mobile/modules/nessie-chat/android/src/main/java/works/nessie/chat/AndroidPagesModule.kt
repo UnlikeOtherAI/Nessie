@@ -106,13 +106,26 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
             val send: (String, String) -> Unit = { name, value ->
                 onAction(mapOf("owner" to id, "id" to name, "value" to value))
             }
-            val copy by produceState<PageCopy?>(null, language, launch) {
+            var copy by remember(language, launch) { mutableStateOf(PageCopy.cached(language, launch)) }
+            LaunchedEffect(language, launch) {
+                if (copy != null) return@LaunchedEffect
                 try {
-                    value = withContext(Dispatchers.IO) { PageCopy.read(context, language, launch) }
+                    copy = withContext(Dispatchers.IO) { PageCopy.read(context, language, launch) }
                 } catch (cancelled: CancellationException) { throw cancelled }
                 catch (_: Exception) { send(if (launch) "unavailable" else "present-web", "") }
             }
-            val words = copy?.takeIf { it.launch == launch } ?: return@setContent
+            val words = copy
+            if (words == null) {
+                // Keep hosted routes and retained sheet parents visible until admission.
+                // Only the standalone restored page has no presenter underneath it.
+                if (!launch && palette["restoring"] == "true" && palette["sheet"] != "true") {
+                    val labels = PageCopy.cached(language, true) ?: return@setContent
+                    PagesTheme(labels, palette) {
+                        NessieScreen { NessieSpinner(label = labels("Loading…")) }
+                    }
+                }
+                return@setContent
+            }
             PagesTheme(words, palette) {
                 // The dock is removed for the keyboard. Consume the complete
                 // keyboard inset before the shell's navigation-bar allowance.

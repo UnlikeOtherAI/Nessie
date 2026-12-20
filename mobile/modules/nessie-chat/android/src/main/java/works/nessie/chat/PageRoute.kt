@@ -78,10 +78,18 @@ internal class PageCopy private constructor(val locale: Locale, private val data
         private val token = Regex("""%%|%(?:(\d+)\$)?(?:lld|@)""")
         @Volatile private var last: PageCopy? = null
         @Volatile private var lastLaunch: PageCopy? = null
+        private fun languageTag(language: String?) =
+            language?.takeIf { it in setOf("en-GB", "en-US", "cs", "de", "es", "fr", "it") } ?: "en-GB"
+
+        // The first composition of a newly mounted owner can reuse already parsed
+        // copy immediately. This lookup must never open the assets on the UI thread.
+        fun cached(language: String?, launch: Boolean): PageCopy? =
+            (if (launch) lastLaunch else last)?.takeIf { it.locale.toLanguageTag() == languageTag(language) }
+
         fun read(context: Context, language: String?, launch: Boolean): PageCopy {
-            val tag = language?.takeIf { it in setOf("en-GB", "en-US", "cs", "de", "es", "fr", "it") } ?: "en-GB"
+            cached(language, launch)?.let { return it }
+            val tag = languageTag(language)
             val file = if (launch) "launch-$tag" else tag
-            (if (launch) lastLaunch else last)?.takeIf { it.locale.toLanguageTag() == tag }?.let { return it }
             val data = context.assets.open("pages/$file.json").bufferedReader().use { JSONObject(it.readText()) }
             return PageCopy(Locale.forLanguageTag(tag), data, launch).also {
                 if (launch) lastLaunch = it else last = it
