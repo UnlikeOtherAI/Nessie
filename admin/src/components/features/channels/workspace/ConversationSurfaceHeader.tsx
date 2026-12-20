@@ -33,6 +33,7 @@ export const ConversationSurfaceHeader = ({ conversationMove, surface }: {
     joinPending={surface.joinPending}
     searchOpen={surface.search.searchOpen}
     titleFavorite={surface.titleFavorite}
+    viewerUser={surface.me.user}
     chatToolAgents={surface.chatToolAgents}
     selfBrowser={surface.selfBrowser}
     conversationRename={surface.conversationRename}

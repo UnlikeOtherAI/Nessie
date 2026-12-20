@@ -27,7 +27,9 @@ export const isGlobalAgentChannel = (channel?: Pick<ChannelRecord, 'systemChanne
 export const isNessieSupportChannel = (channel?: Pick<ChannelRecord, 'systemChannelType'> | null): boolean =>
   channel?.systemChannelType === 'nessie_support'
 
-export const isUserDmChannel = (channel?: ChannelRecord | null): boolean =>
+export const isUserDmChannel = (
+  channel?: Pick<ChannelRecord, 'dmUserId' | 'systemChannelType' | 'type'> | null,
+): boolean =>
   channel?.type === 'dm'
   && !isPersonalAssistantChannel(channel)
   && !isExternalAgentChannel(channel)

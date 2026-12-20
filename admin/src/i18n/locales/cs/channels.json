@@ -185,6 +185,7 @@
     "startingCall": "Zahajování hovoru…",
     "startCall": "Zahájit hovor",
     "humanCallsOnly": "Zatím můžete volat pouze lidem",
+    "callNeedsMembers": "Přidejte dalšího člověka pro zahájení hovoru",
     "removeFavorite": "Odebrat z oblíbených",
     "addFavorite": "Přidat do oblíbených",
     "conversationInfo": "Informace o konverzaci",

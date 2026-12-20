@@ -185,6 +185,7 @@
     "startingCall": "Starting call…",
     "startCall": "Start a call",
     "humanCallsOnly": "You can only start a call with humans for now",
+    "callNeedsMembers": "Add another person to start a call",
     "removeFavorite": "Remove favorite",
     "addFavorite": "Add favorite",
     "conversationInfo": "Conversation info",
