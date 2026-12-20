@@ -1,5 +1,8 @@
 package works.nessie.ui.gallery
 
+import works.nessie.ui.NessieCalendarGrid
+import works.nessie.ui.NessieTrendChart
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
@@ -194,6 +197,15 @@ internal fun DashboardExample(onBack: () -> Unit) {
             }
         }
         NessieSectionHeader("Needs you", count = 3, trailing = { NessieLink("Show all", noop) })
+        NessiePageMargin {
+            NessieCard {
+                NessieCardHeader("Today’s schedule")
+                NessieCalendarGrid(calendarTicks, calendarLanes {})
+                NessieCardHeader("Tickets this week")
+                NessieTrendChart("Closed tickets", trendSeries, trendPoints)
+                trendValues.forEach { (day, value) -> NessieListRow(day, meta = value.toString()) }
+            }
+        }
         NessieSection {
             NessieListRow(
                 "Send the renewal reminder?",

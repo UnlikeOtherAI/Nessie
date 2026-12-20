@@ -137,9 +137,12 @@ NessieTheme(theme = theme, strings = strings) { content() }
 
 ## What is not in it
 
-Charts, rich-text and code editors, boards with drag and drop, calendar timelines, the terminal,
-the workflow canvas and spreadsheets are not components of this library. A screen that needs one
-keeps its existing renderer or stays a web page, and the gap goes to the developer under rule 2.
+The proposed calendar grid and trend chart live on the Lists gallery page. Calendar lanes share
+an elapsed-time scale and expose labelled events alongside an agenda. Trend charts use a shared
+numeric scale and require a readable data alternative.
+
+Rich-text and code editors, boards with drag and drop, the terminal, the workflow canvas and
+spreadsheets keep their existing renderer or stay on the web. Raise gaps under rule 2.
 
 The app's existing native screens (`mobile/modules/nessie-chat/ios` and `android-ui`) were written
 before the library and do not use it yet. New native screens use it from the start: SwiftUI on

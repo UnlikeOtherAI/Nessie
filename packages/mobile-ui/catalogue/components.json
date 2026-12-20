@@ -2,6 +2,8 @@
   "schema": 1,
   "about": "Every component of the library, by its name on each platform: swift (SwiftUI), reactNative, compose (Jetpack Compose). page: the gallery page that shows it. examples: example screens that use it. Either is written per platform where the platforms differ. status: proposed until the developer has seen its pictures and approved it, then approved.",
   "components": [
+    {"swift":"NessieCalendarGrid","reactNative":"NessieCalendarGrid","compose":"NessieCalendarGrid","family":"lists","page":"lists","examples":["example-dashboard"],"status":"proposed","use":"Aligns selectable events, working hours and availability across calendar lanes."},
+    {"swift":"NessieTrendChart","reactNative":"NessieTrendChart","compose":"NessieTrendChart","family":"lists","page":"lists","examples":["example-dashboard"],"status":"proposed","use":"Plots comparable numeric series alongside a readable data alternative."},
     {"swift":"nessieTheme","reactNative":"NessieThemeProvider","compose":"NessieTheme","family":"foundations","page":null,"examples":[],"status":"proposed","use":"Gives a tree its theme and the host’s words.","note":"Not a picture: it wraps the whole tree. Every gallery sets it at its root."},
     {"swift":"nessieScope","reactNative":"NessieScope","compose":"NessieScope","family":"foundations","page":"foundations","examples":[],"status":"proposed","use":"Draws what is inside it with the palette of the content, navigation or bar scope."},
     {"swift":"nessieText","reactNative":"NessieText","compose":"NessieText","family":"foundations","page":"foundations","examples":[],"status":"proposed","use":"Every piece of text: a type role and a colour role."},

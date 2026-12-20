@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import org.json.JSONObject
 import works.nessie.ui.*
 import java.text.DateFormat
+import java.util.Calendar
 import java.util.Date
 
 /** The same meeting may be disclosed differently by two people's calendars. */
@@ -38,7 +39,26 @@ internal fun CalendarDayTimeline(
     onFree: (Date) -> Unit, onEvent: (JSONObject, JSONObject?, CalendarSelection) -> Unit,
 ) {
     val entries = mutableListOf<TimelineEntry>()
+    val lanes = mutableListOf<NessieCalendarLane>()
     val clock = DateFormat.getTimeInstance(DateFormat.SHORT, session.copy.locale)
+    val duration = (day.end.time - day.start.time).toDouble()
+    if (duration <= 0) return
+    fun position(date: Date) = (date.time - day.start.time) / duration
+    fun span(interval: CalendarInterval) = NessieCalendarSpan(position(interval.start), position(interval.end))
+    fun time(entry: TimelineEntry) =
+        if (entry.event?.optBoolean("allDay") == true || entry.interval == day) session.cal("allDay")
+        else clock.format(entry.interval.start) + " – " + clock.format(entry.interval.end)
+    fun select(entry: TimelineEntry) {
+        val event = entry.event
+        if (event == null) onFree(entry.interval.start)
+        else entry.selection?.let { onEvent(event, entry.calendar, it) }
+    }
+    fun lane(label: String, start: Int, detail: String = "", working: List<CalendarInterval> = emptyList()) {
+        lanes.add(NessieCalendarLane(label, detail, working.map(::span), entries.drop(start).map { entry ->
+            NessieCalendarBlock(span(entry.interval), listOf(label, entry.label, time(entry))
+                .filter(String::isNotBlank).distinct().joinToString(" · "), entry.tone) { select(entry) }
+        }))
+    }
     if (focus == null) {
         val connected = people.count { it.text("calendar") == "connected" }
         if (people.isNotEmpty()) PageNote(session.copy.text("ClientsCalendar",
@@ -49,9 +69,12 @@ internal fun CalendarDayTimeline(
             if (available.end.time - available.start.time >= minutes * 60_000L)
                 entries.add(TimelineEntry(available, session.cal("freeTime.title"), NessieTone.Success))
         }
+        if (entries.isNotEmpty()) lane(session.cal("freeTime.title"), 0)
         for (person in people) {
+            val first = entries.size
             val name = person.text("label").ifBlank { person.text("name") }
             val user = person.text("userId")
+            val working = person.optJSONObject("workingHours")?.let { calendarWorkingHours(it, day) }.orEmpty()
             val details = buildList {
                 when (person.text("calendar")) {
                     "hidden" -> add(session.cal("row.hidden"))
@@ -61,15 +84,12 @@ internal fun CalendarDayTimeline(
                     else -> Unit
                 }
                 person.optJSONObject("workingHours")?.let { hours ->
-                    val intervals = calendarWorkingHours(hours, day)
-                    if (intervals.isEmpty()) add(session.cal("notWorking"))
-                    for (interval in intervals) add(clock.format(interval.start) + " – " + clock.format(interval.end))
+                    if (working.isEmpty()) add(session.cal("notWorking"))
+                    for (interval in working) add(clock.format(interval.start) + " – " + clock.format(interval.end))
                     val zone = hours.text("timeZone")
                     if (zone.isNotBlank() && zone != java.util.TimeZone.getDefault().id) add(zone.replace('_', ' '))
                 }
             }
-            if (details.isNotEmpty()) NessieListRow(name.ifEmpty { session.copy("Member") },
-                subtitle = details.joinToString(" · "), subtitleLines = Int.MAX_VALUE)
             for (event in person.rows("events")) {
                 if (account != null && event.text("connectionId") != account) continue
                 val interval = calendarEventInterval(event)?.intersect(day) ?: continue
@@ -83,29 +103,41 @@ internal fun CalendarDayTimeline(
                     JSONObject(event.toString()).put("title", session.cal("away")), detail = name,
                     selection = CalendarSelection("people", user, eventKey(event), away = true)))
             }
+            lane(name.ifEmpty { session.copy("Member") }, first, details.joinToString(" · "), working)
         }
     }
     for (calendar in calendars) {
         if (focus != null && calendar.id != focus) continue
+        val first = entries.size
         for (event in calendar.rows("events")) {
             val interval = calendarEventInterval(event)?.intersect(day) ?: continue
             entries.add(TimelineEntry(interval, session.eventTitle(event),
                 NessieTone.Accent, event, calendar, calendar.text("name"),
                 CalendarSelection("calendars", calendar.id, eventKey(event))))
         }
+        lane(calendar.text("name"), first)
+    }
+    if (lanes.isNotEmpty()) {
+        val ticks = listOf(0, 6, 12, 18).mapNotNull { hour ->
+            val mark = Calendar.getInstance().apply {
+                time = day.start
+                set(Calendar.HOUR_OF_DAY, hour)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.time
+            position(mark).takeIf { it in 0.0..<1.0 }?.let { NessieCalendarTick(it, clock.format(mark)) }
+        }
+        NessieCalendarGrid(ticks, lanes, Modifier.padding(horizontal = NessieSpace.s16), now = position(Date()))
     }
     entries.sortWith(compareBy({ it.interval.start }, { it.interval.end }))
     for ((index, entry) in entries.withIndex()) {
         val event = entry.event
-        val time = if (event?.optBoolean("allDay") == true || entry.interval == day) session.cal("allDay")
-            else clock.format(entry.interval.start) + " – " + clock.format(entry.interval.end)
-        NessieTimelineItem(time, Modifier.padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s8),
+        NessieTimelineItem(time(entry), Modifier.padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s8),
             tone = entry.tone, isLast = index == entries.lastIndex) {
             NessieListRow(entry.label, subtitle = listOf(entry.detail, if (event == null || event.isNull("title")) "" else event.text("location"))
                 .filter(String::isNotBlank).joinToString(" · ").ifBlank { null },
-                accessory = NessieRowAccessory.Chevron, onClick = {
-                    if (event == null) onFree(entry.interval.start) else entry.selection?.let { onEvent(event, entry.calendar, it) }
-                })
+                accessory = NessieRowAccessory.Chevron, onClick = { select(entry) })
         }
     }
 }
