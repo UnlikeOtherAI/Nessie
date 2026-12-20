@@ -124,6 +124,13 @@ export const TenantEntrySignIn = ({ organisation, signInOrigin }: {
   const [launching, setLaunching] = useState(false)
   // The sign-ins this browser holds that this organisation's address can be opened as.
   const here = startsHere ? signedInAccountsOf(accounts.data, organisation.externalOrgId) : []
+  // A session that ended because the provider could not confirm this person's
+  // access, as after a team role change, says so here. This door starts the
+  // provider itself, so the shared entry's explanation would never be read.
+  // A signed-out device explains itself. Nothing launches without a press.
+  const ended = signedOutReason === 'access-unverified'
+    ? <p className="signin-notice mb-4" role="status">{authT('login.accessUnverified')}</p>
+    : null
 
   useEffect(() => {
     // Back from the provider restores this document as it was left, still
@@ -167,6 +174,7 @@ export const TenantEntrySignIn = ({ organisation, signInOrigin }: {
     // Continuing is the way in; a new sign-in is the quiet alternative beneath it.
     return (
       <>
+        {ended}
         <SignedInAccountsChooser accounts={here} onStale={() => void accounts.refetch()} />
         <p className="signin-note">
           <button className="signin-link" disabled={launching} onClick={() => void signIn()} type="button">
@@ -177,13 +185,16 @@ export const TenantEntrySignIn = ({ organisation, signInOrigin }: {
     )
   }
   return (
-    <button
-      className="signin-cta signin-cta-primary"
-      disabled={launching}
-      onClick={() => void signIn()}
-      type="button"
-    >
-      {launching ? authT('login.signingIn') : t('tenantPortal.signIn')}
-    </button>
+    <>
+      {ended}
+      <button
+        className="signin-cta signin-cta-primary"
+        disabled={launching}
+        onClick={() => void signIn()}
+        type="button"
+      >
+        {launching ? authT('login.signingIn') : t('tenantPortal.signIn')}
+      </button>
+    </>
   )
 }

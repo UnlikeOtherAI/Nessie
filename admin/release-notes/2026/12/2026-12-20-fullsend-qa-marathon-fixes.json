@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "title": "Fix UOA team access, supervised sign-in, My Documents publish, and multi-area QA bugs",
+  "title": "FullSend QA marathon: fix UOA team access, supervised sign-in, My Documents publish, and 50 bugs across Channels, Projects, Clients, Docs and sign-in",
   "changes": [
     "Newly joined UnlikeOtherAI members can read and save their own scoped personal settings without local membership rows, and have full access to their team's mirrored default project without broken Add/Remove buttons in Project Settings > People.",
     "Unwrap UnlikeOtherAI invitation envelopes, read alternative accepted-subject fields, fall back to complete team invitation history on 404, and fail closed on unrecognized responses so supervised member invitations keep supervision on sign-in.",
@@ -19,6 +19,15 @@
     "Stop Global Search from probing missing app icon URLs (404) and suppress duplicate search snippet lines that repeat the result title.",
     "Add Archive and Restore actions to Outreach templates, show People linked via works at on Business records while preserving Business name capitalization, and serialize public contact and signup form autosave writes so rapid edits cannot overwrite each other.",
     "Hide Revoke on Access keys the viewer cannot manage and remove the duplicate revoke confirmation dialog.",
-    "Exclude inactive T3 Code instances and disambiguate unregistered connection banners on Dev Machines, remove the duplicate Apps and connections card in Apps Public store, keep Profile · Nessie in the Profile tab title, remove the duplicate Add number modal heading, navigate straight to newly created projects, validate empty Site Agent visitor auth fields inline, and drop stale memoryScope query params when leaving an agent's Memories tab."
-  ]
+    "Exclude inactive T3 Code instances and disambiguate unregistered connection banners on Dev Machines, remove the duplicate Apps and connections card in Apps Public store, keep Profile · Nessie in the Profile tab title, remove the duplicate Add number modal heading, navigate straight to newly created projects, validate empty Site Agent visitor auth fields inline, and drop stale memoryScope query params when leaving an agent's Memories tab.",
+    "Wait for DeepCRM catalog resolution before requesting a record detail without a route object ID, avoiding a spurious 404 on reload while preserving error and fallback handling.",
+    "Surface contact phone numbers in People and contact list tables across DeepCRM phone object shapes and attribute slugs while respecting redacted attributes.",
+    "Suppress client-side duplicate name warnings while creating a contact list or saving a newsletter template so the dialog does not flash an error as it closes.",
+    "Filter archived and non-writable projects out of the Connected Mail Create Project Ticket dialog and show an empty state when no writable projects exist.",
+    "Opening Channels before the list has loaded, or on a team with no channels, now shows loading, a retry, or “There are no channels yet.” instead of an empty channel with Members (0) and tabs.",
+    "The News dialog now closes when you move to another page, and the News page names the browser tab on wide screens.",
+    "When your session ends because UnlikeOtherAI could not confirm your access, for example after a team role change, the sign-in screen explains why and waits for you to press Sign in.",
+    "Explain on a team address why a session ended when UnlikeOtherAI could not confirm access, the same way the shared sign-in screen does."
+  ],
+  "pullRequest": 218
 }
