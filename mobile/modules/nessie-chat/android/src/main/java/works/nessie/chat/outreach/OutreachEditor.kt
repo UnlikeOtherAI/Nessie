@@ -17,7 +17,12 @@ internal fun OutreachBodyEditor(
         ClientMarketingField(label, value, onValueChange, true)
         return
     }
-    NessieRichTextEditor(value, onValueChange, label, NessieRichTextLabels(
+    EmailBodyEditor(session, label, value, onValueChange)
+}
+
+@Composable
+internal fun EmailBodyEditor(session: PageSession, label: String, value: String, change: (String) -> Unit) {
+    NessieRichTextEditor(value, change, label, NessieRichTextLabels(
         command = { command ->
             when (command) {
                 NessieRichTextCommand.Heading2 -> outreachCopy(session, "f.heading", "level" to "2")

@@ -47,7 +47,9 @@ export function NessieTrendChart({ label, series, points }: {
       <View style={styles.ends}>
         <NessieText variant="caption" style={styles.group}>{points[0]?.label}</NessieText>
         {points.length > 1 && (
-          <NessieText variant="caption" align="right" style={styles.group}>{points[points.length - 1]?.label}</NessieText>
+          <NessieText variant="caption" align="right" style={styles.group}>
+            {points[points.length - 1]?.label}
+          </NessieText>
         )}
       </View>
       {series.map((item, index) => (

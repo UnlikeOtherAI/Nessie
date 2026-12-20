@@ -2,14 +2,18 @@ import type { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { lockFinanceCashBook, prepareCashActions } from '../finance-cash/command-book.js'
-import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere } from '../finance-entities/scope.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceEntityRef,
+} from '../finance-entities/scope.js'
 import { FinanceCashError } from '../finance-cash/values.js'
 import { retainTicketBytes } from '../finance-native-legal/custody.js'
 import { readRetainedTicket } from './retained-ticket.js'
 
 /** An uploaded ticket original remains governed by that ticket even after an accountant links it to a month. */
 export async function linkPeriodEvidence(db: PrismaClient, files: FileService, actor: AuthorizedActionContext,
-  month: string, attachmentId: string, ticketId: string) {
+  month: string, attachmentId: string, ticketId: string, entityRef?: FinanceEntityRef) {
   const accesses = await prepareCashActions(db, actor, ['view', 'create'])
   const { organizationId, teamId } = accesses[0]!
   const scope = { organizationId, teamId }
@@ -17,8 +21,10 @@ export async function linkPeriodEvidence(db: PrismaClient, files: FileService, a
     await lockFinanceCashBook(tx, scope)
     for (const access of accesses) await access.lockForCommit(tx)
     for (const access of accesses) await access.consume(tx)
-    const book = await tx.financeCashBook.upsert({ where: financeBookKeyWhere(scope), update: {},
-      create: { ...scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY }, select: { id: true } })
+    const resolved = await resolveFinanceEntityKey(tx, scope, entityRef?.entityId ?? entityRef?.entityKey)
+    const bookScope = { ...scope, entityKey: resolved.entityKey }
+    const book = await tx.financeCashBook.upsert({ where: financeBookKeyWhere(bookScope), update: {},
+      create: bookScope, select: { id: true } })
     const where = { bookId: book.id, month }
     const ref = { attachmentId, source: { kind: 'ticket' as const, id: ticketId } }
     await retainTicketBytes({ tx, actor, ...scope }, files, ref)
@@ -31,10 +37,23 @@ export async function linkPeriodEvidence(db: PrismaClient, files: FileService, a
 
 export type PeriodOriginal = { source: 'period'; id: string; attachmentId: string; filename: string; mime: string; bytes: Buffer }
 export async function collectPeriodFiles(db: PrismaClient, actor: AuthorizedActionContext, month: string,
-  stageOriginal: (original: PeriodOriginal) => Promise<void>) {
+  stageOriginal: (original: PeriodOriginal) => Promise<void>,
+  target?: { bookId?: string | null; entityRef?: FinanceEntityRef }) {
   const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
-  const links = await db.financePeriodEvidence.findMany({ where: { book: scope, month }, orderBy: { attachmentId: 'asc' },
-    select: { attachmentId: true, retained: { select: { holderId: true, sha256: true } } } })
+  let bookId = target?.bookId
+  if (bookId === undefined) {
+    const ref = target?.entityRef?.entityId ?? target?.entityRef?.entityKey
+    const resolved = await resolveFinanceEntityKey(db, scope, ref)
+    const book = await db.financeCashBook.findUnique({
+      where: financeBookKeyWhere({ ...scope, entityKey: resolved.entityKey }),
+      select: { id: true },
+    })
+    bookId = book?.id ?? null
+  }
+  const links = bookId
+    ? await db.financePeriodEvidence.findMany({ where: { bookId, month }, orderBy: { attachmentId: 'asc' },
+      select: { attachmentId: true, retained: { select: { holderId: true, sha256: true } } } })
+    : []
   const checks: Array<() => Promise<unknown>> = []
   let unavailable = false
   for (const link of links) {

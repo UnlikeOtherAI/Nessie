@@ -14,6 +14,7 @@ import works.nessie.ui.*
 internal fun MailThread(
     session: PageSession, account: AndroidMailAccount, grant: JSONObject,
     thread: String, folder: String?, actions: PageActions,
+    onRemoved: () -> Unit = { session.emit("back") },
 ) {
     val context = LocalContext.current.applicationContext
     val endpoint = account.endpoint + "/threads/" + segment(thread)
@@ -52,74 +53,72 @@ internal fun MailThread(
         NessieSpinner(label = session.copy("Loading…"))
         return
     }
-    PageNote(messages.firstOrNull()?.text("subject").orEmpty().ifBlank {
-        data.text("subject").ifBlank { session.mail("mail.noSubject") }
-    })
+    val subject = messages.firstOrNull()?.text("subject").orEmpty().ifBlank { data.text("subject") }
+    PageNote(subject.ifBlank { session.mail("mail.noSubject") })
+    MailThreadActions(session, account, thread, folder, subject, messages, grant.text("scope") == "personal")
+    fun openSeededDraft(message: JSONObject, purpose: String, draft: MailLink) {
+        actions.submit(purpose, session.mail("mail.draftUnavailable")) {
+            // Reopening the same compose doorway preserves edits and held sends.
+            val seed = JSONArray(if (purpose == "mailto") {
+                listOf(thread, message.id, draft.to, draft.subject, draft.body)
+            } else listOf(purpose, folder, thread, message.id))
+            val key = UUID.nameUUIDFromBytes(seed.toString().toByteArray(Charsets.UTF_8))
+            val address = clientsQuery(account.path + "/compose", mapOf(
+                "compose" to key.toString(), "folder" to folder.takeUnless { purpose == "mailto" },
+            ))
+            val store = ClientDraftStore(context, session.route.preferenceKey(mailDraftName(account, address)))
+            if (store.read().length() == 0) {
+                val form = JSONObject().put("toText", draft.to).put("subject", draft.subject).put("body", draft.body)
+                store.save(JSONObject().put("form", form).put("createKey", UUID.randomUUID().toString()))
+            }
+            session.open(address)
+        }
+    }
+    val rsvpActions = rememberActions()
     messages.forEach { message ->
-        NessieSection {
-            PageNote(message.text("from"))
-            PageNote(session.copy.date(message.text("receivedAt")))
-            val raw = message.text("body")
-            if (message.text("bodyFormat") == "html") {
-                MailReading(
-                    session, raw, message.id, message.optBoolean("blockedRemoteContent"),
-                    onCompose = if (!grant.optBoolean("canCompose")) null else { link ->
-                        actions.submit("mailto", session.mail("mail.draftUnavailable")) {
-                            // A second tap must preserve the existing draft or held send.
-                            val seed = JSONArray(listOf(thread, message.id, link.to, link.subject, link.body))
-                            val key = UUID.nameUUIDFromBytes(seed.toString().toByteArray())
-                            val address = account.path + "/compose?compose=$key"
-                            val store = ClientDraftStore(
-                                context, session.route.preferenceKey(mailDraftName(account, address)),
-                            )
-                            if (store.read().length() == 0) {
-                                val form = JSONObject().put("toText", link.to)
-                                    .put("subject", link.subject).put("body", link.body)
-                                store.save(JSONObject().put("form", form).put("createKey", UUID.randomUUID().toString()))
-                            }
-                            session.open(address)
-                        }
-                    },
-                )
-            } else PlainMailReading(session, raw)
-            val zip = message.text("downloadZipPath")
-            if (zip.startsWith("$endpoint/messages/")) PageButton(session.copy("Download All (.zip)"), actions.busy == null) {
-                saveFile(zip, "attachments.zip")
-            }
-            message.rows("attachments").forEachIndexed { index, file ->
-                val name = file.text("filename").ifEmpty { file.text("name") }
-                val id = segment(message.id)
-                if (id.isNotEmpty() && name.isNotEmpty()) {
-                    val base = "$endpoint/messages/$id/attachments/$index"
-                    val url = clientsQuery(base, mapOf("folder" to folder))
-                    key(message.id, url) {
-                        PageAttachment(session, actions, name, url, file.attachmentContentType(), saveFile)
-                    }
-                    PageButton(session.copy("Save to Nessie Documents"), actions.busy == null) {
-                        saveDocument = MailFileSource(base, name, folder, grant.text("scope") == "personal")
-                    }
+        key(message.id) {
+            NessieSection {
+                PageNote(message.text("from"))
+                PageNote(session.copy.date(message.text("receivedAt")))
+                MailEnvelope(session, message)
+                MailInvitation(session, endpoint, folder, message, grant.optBoolean("canSend"), rsvpActions)
+                MailDeliveryFailure(session, message, grant.optBoolean("canCompose"), actions.busy == null) { draft ->
+                    openSeededDraft(message, "resend", draft)
                 }
-            }
-            val invite = message.optJSONObject("calendarInvite")
-            if (invite != null && grant.optBoolean("canSend")) {
-                PageNote(invite.text("summary").ifEmpty { invite.text("title") })
-                listOf("Accept" to "accept", "Tentative" to "tentative", "Decline" to "decline").forEach { (key, value) ->
-                    PageButton(session.copy(key), actions.busy == null) {
-                        actions.submit("calendar-rsvp", session.mail("mail.loadConversationError")) {
-                            val body = JSONObject().put("messageId", message.id).put("response", value)
-                                .put("folder", folder)
-                            invite.text("uid").takeIf(String::isNotEmpty)?.let { body.put("inviteUid", it) }
-                            session.post("$endpoint/calendar-rsvp", body)
-                            actions.refresh()
+                val raw = message.text("body")
+                if (message.text("bodyFormat") == "html") {
+                    MailReading(
+                        session, raw, message.id, message.optBoolean("blockedRemoteContent"),
+                        onCompose = if (!grant.optBoolean("canCompose")) null else { link ->
+                            openSeededDraft(message, "mailto", link)
+                        },
+                    )
+                } else PlainMailReading(session, raw)
+                val zip = message.text("downloadZipPath")
+                if (zip.startsWith("$endpoint/messages/")) PageButton(session.copy("Download All (.zip)"), actions.busy == null) {
+                    saveFile(zip, "attachments.zip")
+                }
+                message.rows("attachments").forEachIndexed { index, file ->
+                    val name = file.text("filename").ifEmpty { file.text("name") }
+                    val id = segment(message.id)
+                    if (id.isNotEmpty() && name.isNotEmpty()) {
+                        val base = "$endpoint/messages/$id/attachments/$index"
+                        val url = clientsQuery(base, mapOf("folder" to folder))
+                        key(message.id, url) {
+                            PageAttachment(session, actions, name, url, file.attachmentContentType(), saveFile,
+                                sizeBytes = file.optLong("sizeBytes", -1))
+                        }
+                        PageButton(session.copy("Save to Nessie Documents"), actions.busy == null) {
+                            saveDocument = MailFileSource(base, name, folder, grant.text("scope") == "personal")
                         }
                     }
                 }
-            }
-            if (grant.optBoolean("canCompose") && message.id.isNotEmpty()) {
-                listOf("Reply" to "reply", "Reply All" to "replyAll", "Forward" to "forward").forEach { (label, mode) ->
-                    PageButton(session.copy(label)) {
-                        session.open(clientsQuery(account.path + "/compose",
-                            mapOf("threadId" to thread, "reply" to message.id, "mode" to mode, "folder" to folder)))
+                if (grant.optBoolean("canCompose") && message.id.isNotEmpty()) {
+                    listOf("Reply" to "reply", "Reply All" to "replyAll", "Forward" to "forward").forEach { (label, mode) ->
+                        PageButton(session.copy(label)) {
+                            session.open(clientsQuery(account.path + "/compose",
+                                mapOf("threadId" to thread, "reply" to message.id, "mode" to mode, "folder" to folder)))
+                        }
                     }
                 }
             }
@@ -129,7 +128,7 @@ internal fun MailThread(
     fun organise(action: String, target: String? = null) {
         actions.submit(action, session.mail("mail.loadConversationError")) {
             session.post(account.endpoint + "/threads/organise", mailThreadBody(thread, action, folder, target))
-            if (action in setOf("archive", "trash", "move")) session.emit("back") else actions.refresh()
+            if (action in setOf("archive", "trash", "move")) onRemoved() else actions.refresh()
         }
     }
     if (grant.text("status") != "revoked") {
@@ -380,7 +379,9 @@ internal fun MailCompose(
         NessieTextField(subject, { subject = it }, session.mail("compose.subject"), enabled = enabled, maxLength = 500)
     }
     NessiePageMargin {
-        NessieTextArea(body, { body = it }, session.mail("compose.message"), enabled = enabled)
+        val label = session.mail("compose.message")
+        if (rich && enabled) EmailBodyEditor(session, label, body) { body = it }
+        else NessieTextArea(body, { body = it }, label, enabled = enabled)
     }
     val call by AgentCalls.current.collectAsState()
     if (enabled) {
@@ -388,12 +389,6 @@ internal fun MailCompose(
         NessieChipStrip {
             NessieChip(session.copy(if (rich) "Rich" else "Plain"), isSelected = rich, onClick = { rich = !rich })
             NessieChip(session.copy("Signature"), isSelected = signature, onClick = { signature = !signature })
-            for ((label, token) in listOf("Bold" to "**", "Italic" to "*", "List" to "- ", "Quote" to "> ")) {
-                NessieChip(session.copy(label), onClick = {
-                    rich = true
-                    body += if (token.endsWith(' ')) "\n$token" else " $token${session.copy("text")}$token"
-                })
-            }
         }
     }
     if (savedSnapshot == snapshot) PageNote(session.copy("Draft saved"))
@@ -465,7 +460,7 @@ internal fun MailCompose(
     }
 }
 
-private fun JSONArray?.mailRecipients(): String =
+internal fun JSONArray?.mailRecipients(): String =
     (0 until (this?.length() ?: 0)).mapNotNull { index ->
         val item = this?.opt(index)
         when (item) {
@@ -475,7 +470,7 @@ private fun JSONArray?.mailRecipients(): String =
         }
     }.joinToString(", ")
 
-private fun recipients(value: String): List<String> = value.split(',', ';')
+internal fun recipients(value: String): List<String> = value.split(',', ';')
     .map { it.trim().substringAfterLast('<').substringBefore('>') }.filter(String::isNotBlank)
 
 private fun mailDraftName(account: AndroidMailAccount, address: String) = "mail/send/${account.endpoint}/$address"

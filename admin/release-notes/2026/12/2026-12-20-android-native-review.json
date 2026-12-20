@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Keep formatting intact while editing mobile email",
+  "changes": [
+    "Select text in an Android email to format it. Replacing an emoji keeps the surrounding text intact.",
+    "Read email beside your message list on a wide Android tablet. Preview Word, Excel and PowerPoint attachments without leaving Mail.",
+    "Open More in a message thread to share it in a channel, ask an agent, create a project ticket or send an eligible attachment to Finance.",
+    "Tap a name in the Calendar grid to see that person’s week. Calendar refreshes when you return to the app.",
+    "When you reopen Nessie on Android, you can start a channel or add contacts without waiting for the web app to load."
+  ]
+}

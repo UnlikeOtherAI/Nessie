@@ -120,6 +120,11 @@ describe('worker finance-register-sync sweep & reminders', () => {
 
   it('diffs live CZ ARES snapshot, delivers real UserAlert reminders, and advances due reminders', async () => {
     const now = new Date('2026-07-20T10:00:00.000Z')
+    const orgId = '11111111-1111-4111-8111-111111111111'
+    const teamId = '22222222-2222-4222-8222-222222222222'
+    const entityId = '33333333-3333-4333-8333-333333333333'
+    const entitledUserId = '44444444-4444-4444-8444-444444444444'
+    const nonFinanceUserId = '55555555-5555-4555-8555-555555555555'
     const createdEvents: unknown[] = []
     const entityUpdates: unknown[] = []
     const obligationUpdates: Array<{ where: unknown; data: unknown }> = []
@@ -160,8 +165,25 @@ describe('worker finance-register-sync sweep & reminders', () => {
         },
       },
       teamMember: {
-        findMany: async () => [{ userId: 'user-1' }, { userId: 'user-2' }],
+        findMany: async () => [
+          { userId: entitledUserId, role: 'member', user: { organizationMembers: [{ role: 'admin' }] } },
+          { userId: nonFinanceUserId, role: 'admin', user: { organizationMembers: [{ role: 'member' }] } },
+        ],
       },
+      teamSectionRule: { findMany: async () => [] },
+      guestSetup: { count: async () => 0 },
+      $queryRaw: async () => [{
+        id: 'rule-finance-view',
+        scope: 'team',
+        scopeId: teamId,
+        resourceType: 'finance_cash',
+        action: 'view',
+        effect: 'allow',
+        priority: 1,
+        conditions: null,
+        actorType: 'user',
+        actorId: entitledUserId,
+      }],
       userAlert: {
         createMany: async ({ data }: { data: unknown[] }) => {
           createdAlerts.push(...data)
@@ -174,9 +196,9 @@ describe('worker finance-register-sync sweep & reminders', () => {
       financeRegisterMonitor: {
         findMany: async () => [{
           id: 'mon-1',
-          organizationId: 'org-1',
-          teamId: 'team-1',
-          entityId: 'ent-1',
+          organizationId: orgId,
+          teamId,
+          entityId,
           registerCode: 'cz_ares',
           registerName: 'ARES',
           countryCode: 'CZ',
@@ -186,7 +208,7 @@ describe('worker finance-register-sync sweep & reminders', () => {
           lastCheckedAt: null,
           lastSnapshotJson: { legalName: 'Old Name s.r.o.', vatStatus: 'not_registered' },
           entity: {
-            id: 'ent-1',
+            id: entityId,
             countryCode: 'CZ',
             reportingTimezone: 'Europe/Prague',
             fiscalYearStartMonth: 1,
@@ -198,9 +220,9 @@ describe('worker finance-register-sync sweep & reminders', () => {
       financeComplianceObligation: {
         findMany: async () => [{
           id: 'ob-1',
-          organizationId: 'org-1',
-          teamId: 'team-1',
-          entityId: 'ent-1',
+          organizationId: orgId,
+          teamId,
+          entityId,
           obligationCode: 'cz_dph',
           title: 'VAT Return (2026-07)',
           authority: 'Financni sprava',
@@ -235,20 +257,22 @@ describe('worker finance-register-sync sweep & reminders', () => {
       vatNumber: 'CZ27082440',
       vatRegistered: true,
     })
-    assert.equal(createdAlerts.length, 2)
+    assert.equal(createdAlerts.length, 1)
     const firstAlert = createdAlerts[0] as {
+      userId: string
       kind: string
       metadata: Record<string, unknown>
     }
+    assert.equal(firstAlert.userId, entitledUserId)
     assert.equal(firstAlert.kind, 'task_due')
     assert.equal(firstAlert.metadata.source, 'finance_compliance')
     assert.equal(firstAlert.metadata.obligationId, 'ob-1')
-    assert.equal(firstAlert.metadata.entityId, 'ent-1')
-    assert.equal(firstAlert.metadata.teamId, 'team-1')
+    assert.equal(firstAlert.metadata.entityId, entityId)
+    assert.equal(firstAlert.metadata.teamId, teamId)
     assert.equal(firstAlert.metadata.countryCode, 'CZ')
     assert.equal(firstAlert.metadata.dueDate, '2026-08-07')
     assert.equal(firstAlert.metadata.daysRemaining, 18)
-    assert.equal(firstAlert.metadata.route, '/finance/live/compliance?entityId=ent-1')
+    assert.equal(firstAlert.metadata.route, `/finance/live/compliance?entityId=${entityId}`)
     assert.equal(obligationUpdates.length, 1)
     assert.ok((obligationUpdates[0]!.data as { lastRemindedAt?: Date }).lastRemindedAt instanceof Date)
   })
@@ -258,6 +282,8 @@ describe('worker finance-register-sync sweep & reminders', () => {
     let obligationUpdated = false
     const fakeTx = {
       teamMember: { findMany: async () => [] },
+      teamSectionRule: { findMany: async () => [] },
+      guestSetup: { count: async () => 0 },
       userAlert: { createMany: async () => ({ count: 0 }) },
       financeComplianceObligation: {
         updateMany: async () => {

@@ -44,6 +44,11 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   struct Admission { let path, generation: String; let routeKey: String? }
   struct Menu { let owner, generation, routeKey: String; let revision: Int; let model: MenuColumn }
   struct Pending { let screens: [UIViewController]; let animated, fade: Bool }
+  private struct BarAppearanceKey: Equatable {
+    let rail, railInk, list, surface, ink, text: String
+    let style: UIUserInterfaceStyle
+    let count: Int
+  }
 
   static weak var current: PhoneStackHost?
   static var backlog: [String] = []
@@ -72,7 +77,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   var phoneClientsColumn: UINavigationController?
   /// What the surface holds: the stack itself, or the two columns it is one of.
   var container: UIViewController { pad?.split ?? navigation }
-  var paletteObservation: AnyCancellable?
+  private var appliedBarAppearance: BarAppearanceKey?
   var adoption: Timer?
 
   var screens: [UIViewController] = []
@@ -89,6 +94,10 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   /// False for a page older than the stack's own messages: it names its layer only with its bar.
   var pageReports = false
   var pendingBackKey: String?
+  /// The web screen UIKit just interactively popped onto; avoids a duplicate pop when `change` catches up.
+  weak var poppedToWeb: WebScreenController?
+  /// Tracks which layer key each controller's `navigationItem.backAction` is currently bound to.
+  var backActionKeys: [ObjectIdentifier: String] = [:]
   var tabSwitchAt: Date?
   var overlayOpen = false
   var webPush: DispatchWorkItem?
@@ -142,15 +151,12 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       }
     }
     navigation.interactivePopGestureRecognizer?.delegate = self
-    paletteObservation = palette.$values.sink { [weak self] _ in
-      DispatchQueue.main.async { self?.applyPalette() }
-    }
     if pad != nil {
       sessionObservation = ChatSessions.shared.$sessions.sink { [weak self] _ in
         DispatchQueue.main.async { self?.syncPadHome() }
       }
     }
-    applyPalette()
+    applyPalette(force: true)
     idle()
   }
 
@@ -220,37 +226,52 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     settleLive()
   }
 
-  func applyPalette() {
+  func applyPalette(force: Bool = false) {
     let rail = UIColor(palette.rail)
     let ink = UIColor(palette.railInk)
-    let appearance = UINavigationBarAppearance()
-    appearance.configureWithOpaqueBackground()
-    appearance.backgroundColor = rail
-    appearance.shadowColor = .clear
-    appearance.titleTextAttributes = [.foregroundColor: ink]
+    let barStyle: UIUserInterfaceStyle = palette.railScheme == .dark ? .dark : .light
     let bars = [navigation.navigationBar, phoneClientsColumn?.navigationBar,
-      pad?.list.navigationBar, pad?.supplementary.navigationBar]
-    for bar in bars.compactMap({ $0 }) {
-      bar.standardAppearance = appearance
-      bar.scrollEdgeAppearance = appearance
-      bar.compactAppearance = appearance
-      bar.tintColor = ink
-      // One appearance for every screen: a control never arrives in one colour and settles in another.
-      bar.overrideUserInterfaceStyle = palette.railScheme == .dark ? .dark : .light
+      pad?.list.navigationBar, pad?.supplementary.navigationBar].compactMap { $0 }
+    let key = BarAppearanceKey(
+      rail: palette.values["rail"] ?? "", railInk: palette.values["railInk"] ?? "",
+      list: palette.values["list"] ?? "", surface: palette.values["surface"] ?? "",
+      ink: palette.values["ink"] ?? "", text: palette.values["text"] ?? "",
+      style: barStyle, count: bars.count
+    )
+    if force || appliedBarAppearance != key {
+      appliedBarAppearance = key
+      let appearance = UINavigationBarAppearance()
+      appearance.configureWithOpaqueBackground()
+      appearance.backgroundColor = rail
+      appearance.shadowColor = .clear
+      appearance.titleTextAttributes = [.foregroundColor: ink]
+      appearance.largeTitleTextAttributes = [.foregroundColor: ink]
+      for bar in bars {
+        bar.standardAppearance = appearance
+        bar.scrollEdgeAppearance = appearance
+        bar.compactAppearance = appearance
+        bar.compactScrollEdgeAppearance = appearance
+        bar.barTintColor = rail
+        bar.tintColor = ink
+        // One appearance for every screen: a control never arrives in one colour and settles in another.
+        bar.overrideUserInterfaceStyle = barStyle
+      }
     }
     pad?.paletteChanged()
     let surface = UIColor(palette.surface)
     let list = UIColor(palette.list)
-    for case let home as HomeScreenController in screens { home.updateSurface(list) }
-    for case let menu as MenuScreenController in screens { menu.updateSurface(list) }
+    for case let home as HomeScreenController in screens { home.updateSurface(list, rail: rail) }
+    for case let menu as MenuScreenController in screens { menu.updateSurface(list, rail: rail) }
     for case let web as WebScreenController in screens {
       web.surface = surface
       web.rail = rail
     }
     for case let chat as ChatScreenController in screens { chat.updateSurface(surface, rail: rail) }
-    for case let inbox as InboxScreenController in screens { inbox.updateSurface(surface) }
+    for case let inbox as InboxScreenController in screens { inbox.updateSurface(surface, rail: rail) }
     for case let empty as ChannelsEmptyFloorController in screens { empty.updateSurface(surface, rail: rail) }
-    for case let placeholder as PadInboxPlaceholderController in screens { placeholder.updateSurface(surface) }
+    for case let placeholder as PadInboxPlaceholderController in screens {
+      placeholder.updateSurface(surface, rail: rail)
+    }
     overlay.backgroundColor = surface
   }
 
@@ -375,6 +396,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       home.homeNavigation.conversation = { [weak self] id, value in self?.conversation(nil, id, value) }
       pad.showCachedHome(home)
       navigation.setNavigationBarHidden(false, animated: false)
+      applyPalette(force: true)
       show([ChannelsEmptyFloorController(palette: palette, loading: false)], animated: false)
       return
     }
@@ -383,6 +405,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     home.homeNavigation.open = { [weak self] path in self?.openFromHome(path) }
     home.homeNavigation.conversation = { [weak self] id, value in self?.conversation(nil, id, value) }
     navigation.setNavigationBarHidden(false, animated: false)
+    applyPalette(force: true)
     show([home], animated: false)
   }
 
@@ -403,6 +426,8 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     layer = nil
     pageReports = false
     pendingBackKey = nil
+    poppedToWeb = nil
+    backActionKeys = [:]
     tabSwitchAt = nil
     webPush?.cancel()
     webPush = nil

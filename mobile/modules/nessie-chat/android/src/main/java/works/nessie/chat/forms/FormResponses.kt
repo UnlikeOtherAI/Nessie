@@ -25,9 +25,12 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
             return
         }
         failedReceipt = null
-        actions.submitRecovering("read", {
-            failedReceipt = id
-            failure
+        actions.submitRecovering("read", { error ->
+            if (error.accessLost) {
+                selected = null
+                actions.refresh()
+            } else failedReceipt = id
+            label("readError")
         }) {
             session.exchange("$base/${segment(id)}", "PATCH", clientMarketingBody("read" to true))
             actions.refresh()
@@ -36,7 +39,7 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
     var remove by remember { mutableStateOf<JSONObject?>(null) }
     var cursor by remember(path, filter, query, actions.version) { mutableStateOf("") }
     var previous by remember(path, filter, query, actions.version) { mutableStateOf(emptyList<JSONObject>()) }
-    val read = readPage(listOf(base, filter, query, cursor), actions.version) {
+    val read = readPageWithPolicy(listOf(base, filter, query, cursor), actions.version, clearOnAccessLoss = true) {
         session.get(clientMarketingQuery(base, "filter" to filter, "q" to query, "cursor" to cursor))
     }
     ClientMarketingChoice(label("filterLabel"), filter,
@@ -49,6 +52,15 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
     PageButton(label("search")) { query = search.trim(); selected = null }
     if (read.failed) NessieErrorState(failure, onRetry = actions::refresh)
     if (read.loading) NessieSpinner(label = session.copy("Loading…"))
+    if (read.accessLost) {
+        LaunchedEffect(base) {
+            previous = emptyList()
+            selected = null
+            failedReceipt = null
+            remove = null
+        }
+        return
+    }
     val data = read.value
     val rows = (previous + data?.rows(if (signup) "rows" else "submissions").orEmpty()).distinctBy { it.id }
     if (data != null && rows.isEmpty()) NessieEmptyState(label("empty"))
@@ -123,6 +135,7 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
         onConfirm = {
             if (target != null) actions.submit("remove", failure) {
                 session.exchange("$base/${segment(target.id)}", "DELETE", clientMarketingBody("delete" to true))
+                remove = null
                 selected = null
                 actions.refresh()
             }

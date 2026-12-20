@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native'
+import { NessieLink } from '../actions/NessieButton'
 import { NessieText } from '../theme/primitives'
 import { toneFill, useNessiePalette } from '../theme/theme'
 import type { NessieTone } from '../theme/theme'
@@ -19,6 +20,7 @@ export type NessieCalendarLane = {
   detail?: string
   working?: readonly NessieCalendarSpan[]
   blocks?: readonly NessieCalendarBlock[]
+  onLabelPress?: () => void
 }
 
 function strip({ start, end }: NessieCalendarSpan) {
@@ -32,19 +34,26 @@ export function NessieCalendarGrid(props: {
   now?: number
 }) {
   const marks = props.ticks.filter(({ position }) => position >= 0 && position <= 1)
-  const width = 1 / Math.max(marks.length, 1)
+    .sort((a, b) => a.position - b.position)
+    .filter((tick, index, all) => tick.position !== all[index - 1]?.position)
+  const closed = marks[marks.length - 1]?.position === 1
+  const boundaries = marks.map(({ position }, index) => {
+    if (!closed) return position
+    return index ? (position + (marks[index - 1]?.position ?? 0)) / 2 : 0
+  })
   return (
     <View style={styles.grid}>
       <View style={styles.header}>
-        {marks.map(({ position, label }) => {
-          const start = Math.max(0, Math.min(1 - width, position - width / 2))
+        {marks.map(({ position, label }, index) => {
+          const start = boundaries[index] ?? 0
+          const end = boundaries[index + 1] ?? 1
           return (
             <NessieText
               key={position}
               variant="caption"
-              align="center"
-              numberOfLines={1}
-              style={[styles.tick, strip({ start, end: start + width })]}
+              align={position === 1 ? 'right' : closed && index > 0 ? 'center' : 'left'}
+              style={[styles.tick, { width: `${(end - start) * 100}%`,
+                marginLeft: `${index === 0 ? start * 100 : 0}%` }]}
             >
               {label}
             </NessieText>
@@ -65,7 +74,9 @@ function CalendarLane({ lane, marks, now }: {
   const tracks = calendarTracks(lane.blocks ?? [])
   return (
     <View style={styles.grid}>
-      {lane.label ? <NessieText variant="captionStrong">{lane.label}</NessieText> : null}
+      {lane.label && lane.onLabelPress
+        ? <NessieLink title={lane.label} onPress={lane.onLabelPress} />
+        : lane.label ? <NessieText variant="captionStrong">{lane.label}</NessieText> : null}
       {lane.detail ? <NessieText variant="caption">{lane.detail}</NessieText> : null}
       <View style={[styles.trackDirection, { backgroundColor: palette.surfacePressed }]}>
         {lane.working?.filter(visibleCalendarSpan).map((span, index) => (
@@ -82,7 +93,8 @@ function CalendarLane({ lane, marks, now }: {
         {(tracks.length ? tracks : [[]]).map((track, index) => (
           <View key={index} style={styles.track}>
             {track.map((block, blockIndex) => {
-              const bar = <View style={{ height: space.s16, backgroundColor: toneFill(palette, block.tone ?? 'info') }} />
+              const color = toneFill(palette, block.tone ?? 'info')
+              const bar = <View style={{ height: space.s16, backgroundColor: color }} />
               const style = [styles.block, strip(block.span)]
               return block.onPress ? (
                 <Pressable key={blockIndex} style={style} accessibilityRole="button"
@@ -102,9 +114,9 @@ function CalendarLane({ lane, marks, now }: {
 
 const styles = StyleSheet.create({
   grid: { gap: space.s4 },
-  header: { height: space.s24, direction: 'ltr' },
+  header: { minHeight: space.s24, direction: 'ltr', flexDirection: 'row' },
   trackDirection: { direction: 'ltr' },
-  tick: { position: 'absolute' },
+  tick: { paddingHorizontal: space.s2 },
   band: { position: 'absolute', top: 0, bottom: 0 },
   track: { height: size.touchTarget },
   block: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },

@@ -39,8 +39,87 @@ const PresenceContext = createContext<PresenceContextValue | null>(null)
 
 const OFFLINE_VIEW: PresenceView = { state: 'offline', statusEmoji: null, statusLabel: null, since: null }
 const IDLE_AFTER_MS = 5 * 60_000
-const HEARTBEAT_MS = 25_000
+export const HEARTBEAT_MS = 25_000
+export const HEARTBEAT_TIMEOUT_MS = 15_000
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const
+
+export type HeartbeatSender = (
+  body: { active: boolean },
+  options: { signal: AbortSignal },
+) => Promise<unknown>
+
+export type PresenceHeartbeatController = {
+  /** Send a heartbeat. Interval ticks skip if one is already in flight; state transitions abort any stale in-flight request and send immediately. */
+  send: (active: boolean, mode?: 'interval' | 'transition') => boolean
+  /** Abort any in-flight heartbeat and clear its timeout (e.g. on unmount or disable). */
+  cancel: () => void
+  /** Whether a heartbeat request is currently in flight. */
+  isInFlight: () => boolean
+}
+
+export const createPresenceHeartbeatController = (
+  postHeartbeat: HeartbeatSender,
+  timeoutMs = HEARTBEAT_TIMEOUT_MS,
+): PresenceHeartbeatController => {
+  type InFlightEntry = { controller: AbortController; timer: ReturnType<typeof setTimeout> }
+  let inFlight: InFlightEntry | null = null
+
+  const clearEntry = (entry: InFlightEntry) => {
+    clearTimeout(entry.timer)
+    if (inFlight === entry) {
+      inFlight = null
+    }
+  }
+
+  const cancel = () => {
+    if (!inFlight) return
+    const current = inFlight
+    inFlight = null
+    clearTimeout(current.timer)
+    current.controller.abort()
+  }
+
+  const send = (active: boolean, mode: 'interval' | 'transition' = 'interval'): boolean => {
+    if (inFlight) {
+      if (mode === 'interval') return false
+      cancel()
+    }
+
+    const controller = new AbortController()
+    const entry: InFlightEntry = {
+      controller,
+      timer: setTimeout(() => {
+        if (inFlight === entry) {
+          inFlight = null
+        }
+        controller.abort()
+      }, timeoutMs),
+    }
+    inFlight = entry
+
+    let request: Promise<unknown>
+    try {
+      request = postHeartbeat({ active }, { signal: controller.signal })
+    } catch {
+      clearEntry(entry)
+      return true
+    }
+
+    void Promise.resolve(request)
+      .catch(() => undefined)
+      .finally(() => {
+        clearEntry(entry)
+      })
+
+    return true
+  }
+
+  return {
+    send,
+    cancel,
+    isInFlight: () => inFlight !== null,
+  }
+}
 
 // The current user's own state, derived locally for instant feedback: offline
 // when the network drops, away when the tab is hidden or idle, else online.
@@ -93,23 +172,33 @@ export const PresenceProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [enabled])
 
-  // Keepalive heartbeat (drives offline/online for everyone else).
+  // Keepalive heartbeat (drives offline/online for everyone else) with a
+  // single-flight guard and bounded timeout so stalled connections never stack
+  // overlapping POSTs across ticks.
+  const heartbeatRef = useRef<PresenceHeartbeatController | null>(null)
+
   useEffect(() => {
     if (!enabled) return undefined
+    const controller = createPresenceHeartbeatController((body, options) =>
+      apiClient.post('/api/v1/identity/presence/heartbeat', body, undefined, undefined, options),
+    )
+    heartbeatRef.current = controller
     const id = window.setInterval(() => {
-      void apiClient
-        .post('/api/v1/identity/presence/heartbeat', { active: localStateRef.current === 'online' })
-        .catch(() => undefined)
+      controller.send(localStateRef.current === 'online', 'interval')
     }, HEARTBEAT_MS)
-    return () => window.clearInterval(id)
+    return () => {
+      window.clearInterval(id)
+      controller.cancel()
+      if (heartbeatRef.current === controller) {
+        heartbeatRef.current = null
+      }
+    }
   }, [enabled, apiClient])
 
   // Immediate heartbeat on every local-state transition (incl. mount).
   useEffect(() => {
     if (!enabled) return
-    void apiClient
-      .post('/api/v1/identity/presence/heartbeat', { active: localState === 'online' })
-      .catch(() => undefined)
+    heartbeatRef.current?.send(localState === 'online', 'transition')
   }, [localState, enabled, apiClient])
 
   const presenceMap = useMemo(() => {

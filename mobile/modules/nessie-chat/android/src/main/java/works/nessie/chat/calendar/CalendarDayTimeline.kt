@@ -35,8 +35,8 @@ private data class TimelineEntry(
 @Composable
 internal fun CalendarDayTimeline(
     session: PageSession, day: CalendarInterval, people: List<JSONObject>, calendars: List<JSONObject>,
-    focus: String?, account: String?, slots: List<CalendarInterval>, minutes: Int,
-    onFree: (Date) -> Unit, onEvent: (JSONObject, JSONObject?, CalendarSelection) -> Unit,
+    focus: String?, account: String?, slots: List<CalendarInterval>, minutes: Int, now: Date,
+    onPerson: (String) -> Unit, onFree: (Date) -> Unit, onEvent: (JSONObject, JSONObject?, CalendarSelection) -> Unit,
 ) {
     val entries = mutableListOf<TimelineEntry>()
     val lanes = mutableListOf<NessieCalendarLane>()
@@ -53,11 +53,12 @@ internal fun CalendarDayTimeline(
         if (event == null) onFree(entry.interval.start)
         else entry.selection?.let { onEvent(event, entry.calendar, it) }
     }
-    fun lane(label: String, start: Int, detail: String = "", working: List<CalendarInterval> = emptyList()) {
+    fun lane(label: String, start: Int, detail: String = "", working: List<CalendarInterval> = emptyList(),
+        onLabel: (() -> Unit)? = null) {
         lanes.add(NessieCalendarLane(label, detail, working.map(::span), entries.drop(start).map { entry ->
             NessieCalendarBlock(span(entry.interval), listOf(label, entry.label, time(entry))
                 .filter(String::isNotBlank).distinct().joinToString(" · "), entry.tone) { select(entry) }
-        }))
+        }, onLabelClick = onLabel))
     }
     if (focus == null) {
         val connected = people.count { it.text("calendar") == "connected" }
@@ -76,6 +77,7 @@ internal fun CalendarDayTimeline(
             val user = person.text("userId")
             val working = person.optJSONObject("workingHours")?.let { calendarWorkingHours(it, day) }.orEmpty()
             val details = buildList {
+                if (now >= day.start && now < day.end) session.calendarAvailabilityLabel(person, now)?.let(::add)
                 when (person.text("calendar")) {
                     "hidden" -> add(session.cal("row.hidden"))
                     "not_connected" -> add(session.cal("row.notConnected"))
@@ -84,7 +86,7 @@ internal fun CalendarDayTimeline(
                     else -> Unit
                 }
                 person.optJSONObject("workingHours")?.let { hours ->
-                    if (working.isEmpty()) add(session.cal("notWorking"))
+                    if (working.isEmpty() && session.cal("notWorking") !in this) add(session.cal("notWorking"))
                     for (interval in working) add(clock.format(interval.start) + " – " + clock.format(interval.end))
                     val zone = hours.text("timeZone")
                     if (zone.isNotBlank() && zone != java.util.TimeZone.getDefault().id) add(zone.replace('_', ' '))
@@ -103,7 +105,8 @@ internal fun CalendarDayTimeline(
                     JSONObject(event.toString()).put("title", session.cal("away")), detail = name,
                     selection = CalendarSelection("people", user, eventKey(event), away = true)))
             }
-            lane(name.ifEmpty { session.copy("Member") }, first, details.joinToString(" · "), working)
+            lane(name.ifEmpty { session.copy("Member") }, first, details.joinToString(" · "), working,
+                if (user.isNotBlank()) ({ onPerson(user) }) else null)
         }
     }
     for (calendar in calendars) {
@@ -128,7 +131,7 @@ internal fun CalendarDayTimeline(
             }.time
             position(mark).takeIf { it in 0.0..<1.0 }?.let { NessieCalendarTick(it, clock.format(mark)) }
         }
-        NessieCalendarGrid(ticks, lanes, Modifier.padding(horizontal = NessieSpace.s16), now = position(Date()))
+        NessieCalendarGrid(ticks, lanes, Modifier.padding(horizontal = NessieSpace.s16), now = position(now))
     }
     entries.sortWith(compareBy({ it.interval.start }, { it.interval.end }))
     for ((index, entry) in entries.withIndex()) {

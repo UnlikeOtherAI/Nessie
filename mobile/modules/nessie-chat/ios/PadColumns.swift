@@ -33,7 +33,7 @@ private struct PadSectionsView: View {
       .padding(.horizontal, 10)
       .padding(.vertical, 8)
     }
-    .background(palette.list.ignoresSafeArea())
+    .background(palette.list.ignoresSafeArea(edges: .bottom))
     .environment(\.colorScheme, palette.listScheme)
     .accessibilityIdentifier("nessie.interface.sections")
   }
@@ -265,6 +265,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
   private var shellBar: StackBar?
   private var rootBar: BarKey?
   private var listBar: BarKey?
+  private var barIdentityKey: (teamName: String, language: String) = ("", "")
   var shellActions: StackBarActions?
 
   private var activeSectionKey: String {
@@ -289,6 +290,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
       palette: palette,
       content: PadSectionsView(state: state) { [weak self] key in self?.choose(key) }))
     root.navigationItem.backButtonDisplayMode = .minimal
+    root.view.backgroundColor = UIColor(palette.rail)
     wanted = [root]
     list.setViewControllers([root], animated: false)
     list.delegate = self
@@ -522,14 +524,22 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
   }
 
   func paletteChanged() {
-    split.view.backgroundColor = UIColor(palette.list)
-    homeController?.updateSurface(UIColor(palette.list))
+    let listColor = UIColor(palette.list)
+    let railColor = UIColor(palette.rail)
+    split.view.backgroundColor = listColor
+    root.viewIfLoaded?.backgroundColor = railColor
+    homeController?.updateSurface(listColor, rail: railColor)
+    screen?.updateSurface(listColor, rail: railColor)
     splitter.applyPalette(palette)
     secondaryContainer.divider.backgroundColor = UIColor(palette.divider)
-    supplementaryController?.updateSurface(UIColor(palette.surface))
-    rootBar = nil
-    listBar = nil
-    refreshBars()
+    supplementaryController?.updateSurface(UIColor(palette.surface), rail: railColor)
+    let nextIdentity = (palette.values["teamName"] ?? "", palette.values["language"] ?? "")
+    if nextIdentity != barIdentityKey {
+      barIdentityKey = nextIdentity
+      rootBar = nil
+      listBar = nil
+      refreshBars()
+    }
   }
 
   /// A dialog the page opened belongs to the detail, and a section's list waits behind it:

@@ -337,3 +337,31 @@ export const markCommsConnectionNeedsReauthorization = async (
   if (!changed.count) return
   await recordCommsConnectionHealth(prisma, { connectionId, reason: 'sign_in_again' })
 }
+
+/**
+ * Permanently disable one capability on a connection (e.g. `'gmail.read'` when
+ * Google reports HTTP 400 `failedPrecondition` because Gmail is not enabled on
+ * the account). Deduplicates against existing blocks and bumps
+ * `authorizationRevision` only when the list changes.
+ */
+export const disableCommsConnectionCapability = async (
+  prisma: PrismaClient,
+  connectionId: string,
+  capability: string,
+): Promise<void> => {
+  const current = await prisma.commsConnection.findUnique({
+    where: { id: connectionId },
+    select: { disabledCapabilities: true },
+  })
+  if (!current) return
+  const existing = toStringArray(current.disabledCapabilities)
+  if (existing.includes(capability)) return
+  const disabledCapabilities = [...existing, capability]
+  await prisma.commsConnection.update({
+    where: { id: connectionId },
+    data: {
+      disabledCapabilities: disabledCapabilities as Prisma.InputJsonValue,
+      authorizationRevision: { increment: 1 },
+    },
+  })
+}

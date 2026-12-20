@@ -12,7 +12,7 @@ extension PhoneStackHost {
       phoneClientsColumn = UINavigationController(rootViewController: sidebar)
       attachPhoneClientsColumn()
       setPhoneClientsMenuEnabled(!overlayOpen)
-      applyPalette()
+      applyPalette(force: true)
       refreshPhoneClientsBar()
       if screens.count > 1, let previousMenu = screens.first as? MenuScreenController,
          samePage(previousMenu.address, "/comms") {

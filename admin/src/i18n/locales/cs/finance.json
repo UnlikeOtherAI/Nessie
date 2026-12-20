@@ -2218,39 +2218,23 @@
   },
   "terms": {
     "screenTitle": "Podmínky sekce Finance a CFO",
-    "heading": "Podmínky používání sekce Finance a CFO agenta a právní upozornění",
+    "heading": "Podmínky sekce Finance a CFO agenta a právní upozornění",
     "versionBadge": "Verze {{version}}",
-    "intro": "Před vstupem do sekce Finance nebo použitím CFO agenta si pečlivě přečtěte a potvrďte následující podmínky.",
-    "aiWarningTitle": "AI agenti dělají chyby — každý výstup musí zkontrolovat kompetentní člověk",
-    "aiWarningBody": "AI agenti, přestože jsou velmi schopní, mohou dělat a dělají chyby (včetně chybných výpočtů, nesprávného zařazení, zastaralých předpisů či chyb při vytěžování dokladů). Každý výstup, číslo i návrh MUSÍ být vždy zkontrolován a ověřen kompetentní lidskou osobou dříve, než se na něj spolehnete nebo cokoli odešlete jakémukoli úřadu.",
-    "sections": {
-      "notFinancialServiceTitle": "Pouze softwarový a AI nástroj — nikoli finanční, daňová, účetní ani auditorská služba",
-      "notFinancialServiceBody": "Nessie (provozovaný společností UnlikeOtherAI) je výhradně softwarový a AI nástroj pro podporu pracovních postupů. Není poskytovatelem finančních služeb, finančním poradcem, účetní ani auditorskou společností ani daňovým poradcem a neposkytuje regulované finanční, investiční, právní, účetní ani daňové poradenství.",
-      "ukTitle": "Spojené království (FCA / FSMA 2000)",
-      "ukBody": "UnlikeOtherAI / Nessie nemá povolení ani nepodléhá dohledu britského úřadu Financial Conduct Authority (FCA) podle zákona Financial Services and Markets Act 2000 (FSMA 2000, s. 19) a neposkytuje regulované finanční ani investiční poradenství, zákonný audit ani regulované daňové či účetní zastoupení.",
-      "czTitle": "Česká republika (KDP ČR / ČNB)",
-      "czBody": "UnlikeOtherAI / Nessie není zapsaným daňovým poradcem dle zákona č. 523/1992 Sb. (KDP ČR), není statutárním auditorem dle zákona č. 93/2009 Sb., není poskytovatelem účetních služeb dle živnostenského zákona č. 455/1991 Sb. a nepodléhá dohledu České národní banky (ČNB).",
-      "responsibilityTitle": "Vaše výhradní a konečná odpovědnost",
-      "responsibilityBody": "Vy — případně vaše společnost, její statutární orgán nebo vámi pověřená kvalifikovaná účetní či daňový poradce — nesete výhradní a konečnou právní odpovědnost za kontrolu a ověření každého výpočtu, částky, účetního zápisu, faktury, dokladu, mzdového údaje a daňového přiznání i za řádné podání a úhrady vůči Finanční správě ČR, ČSSZ, zdravotním pojišťovnám, HMRC, Companies House či jakémukoli jinému orgánu veřejné moci.",
-      "liabilityTitle": "Omezení odpovědnosti a zákonné výjimky",
-      "liabilityBody": "V nejširším rozsahu povoleném platným právem nenese UnlikeOtherAI / Nessie žádnou odpovědnost za jakoukoli škodu, doměrek, penále, úrok z prodlení, zmeškanou lhůtu ani jinou chybu vzniklou spoléháním se na nástroje sekce Finance nebo na CFO agenta.",
-      "statutoryCarveOut": "Nic v těchto podmínkách neomezuje ani nevylučuje odpovědnost, kterou nelze podle platného práva platně omezit či vyloučit, zejména odpovědnost za újmu způsobenou úmyslně, z hrubé nedbalosti nebo na přirozených právech člověka dle § 2898 občanského zákoníku (zákon č. 89/2012 Sb.), ani odpovědnost za podvod, podvodné uvedení v omyl nebo smrt či újmu na zdraví způsobenou nedbalostí dle britského zákona Unfair Contract Terms Act 1977 (UCTA 1977, s. 2).",
-      "optOutNotice": "Pokud s těmito podmínkami nesouhlasíte, nesmíte vstupovat do sekce Finance ani používat CFO agenta."
-    },
-    "auditNoticeTitle": "Neměnný důkazní záznam o souhlasu",
-    "auditNoticeBody": "Váš souhlas s verzí {{version}} (SHA-256 {{digest}}…) je uložen do neměnného auditního záznamu obsahujícího váš účet, e-mail, serverové UTC časové razítko, IP adresu, jazyk rozhraní, časové pásmo a otisk prohlížeče jako důkaz uzavření dohody.",
+    "scrollRegionLabel": "Úplné znění podmínek sekce Finance a CFO",
+    "fullTermsHeading": "Úplné závazné znění podmínek",
+    "scrollToBottomHint": "Pro zpřístupnění přijetí sjeďte na konec podmínek výše.",
     "acknowledgementsHeading": "Pro pokračování potvrďte všechna čtyři prohlášení",
     "checks": {
-      "notFinancialService": "Beru na vědomí, že Nessie / UnlikeOtherAI je pouze softwarový a AI nástroj — nikoli daňový poradce (zák. č. 523/1992 Sb.), auditor, účetní firma ani subjekt regulovaný FCA či ČNB.",
-      "userResponsibleForVerificationAndFiling": "Přijímám výhradní a konečnou odpovědnost (společně se statutárním orgánem či pověřeným účetním/daňovým poradcem) za ověření všech údajů a za podání a platby vůči Finanční správě ČR, ČSSZ, zdravotním pojišťovnám, HMRC, Companies House a dalším úřadům.",
-      "aiMakesMistakesHumanReviewRequired": "Rozumím tomu, že AI agenti mohou dělat a dělají chyby a že každý výstup, výpočet i návrh musí před použitím nebo odesláním zkontrolovat a ověřit kompetentní člověk.",
-      "liabilityLimitsAndAuditLogConsent": "Souhlasím s omezením odpovědnosti (s výhradou zákonných výjimek podle českého a britského práva) a beru na vědomí, že můj souhlas bude trvale zaznamenán včetně času, IP adresy, jazyka, časového pásma a otisku prohlížeče."
+      "notFinancialService": "Beru na vědomí, že Nessie / UnlikeOtherAI s.r.o. je pouze softwarový a AI nástroj — nikoli daňový poradce (zák. č. 523/1992 Sb.), auditor podle zákona č. 93/2009 Sb., účetní firma ani subjekt regulovaný FCA.",
+      "userResponsibleForVerificationAndFiling": "Beru na vědomí, že za kontrolu a ověření všech údajů a za podání a platby vůči Finanční správě ČR, ČSSZ, zdravotním pojišťovnám, HMRC, Companies House a dalším úřadům zůstává odpovědná účetní jednotka / daňový subjekt nebo já.",
+      "aiMakesMistakesHumanReviewRequired": "Beru na vědomí, že AI systémy, vestavěné výpočty i data třetích stran dělají chyby a že každý výstup musí před použitím nebo podáním zkontrolovat a ověřit odborně způsobilá osoba.",
+      "liabilityLimitsAccepted": "Výslovně přijímám omezení odpovědnosti a zákonné výjimky podle článku 1."
     },
-    "acceptAndContinue": "Souhlasím a pokračovat",
-    "accepting": "Ukládám souhlas…",
-    "declineAndLeave": "Nesouhlasím a odejít",
-    "loadError": "Nepodařilo se ověřit stav vašeho souhlasu s podmínkami Finance a CFO. Zkuste to znovu.",
-    "submitError": "Souhlas se nepodařilo uložit. Zkontrolujte připojení a zkuste to znovu.",
+    "acceptAndContinue": "Přijímám podmínky a pokračuji",
+    "accepting": "Ukládám přijetí podmínek…",
+    "declineAndLeave": "Odmítnout a odejít",
+    "loadError": "Nepodařilo se ověřit stav přijetí podmínek Finance a CFO. Zkuste to znovu.",
+    "submitError": "Přijetí podmínek se nepodařilo uložit. Zkontrolujte připojení a zkuste to znovu.",
     "retry": "Zkusit znovu"
   }
 }

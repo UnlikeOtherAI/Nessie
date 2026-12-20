@@ -85,7 +85,7 @@ internal fun ApprovalTicket(
         val save = rememberMailFileSaver(card.session, actions)
         for (file in files) key(readKey, snapshot, file.id) {
             PageAttachment(card.session, actions, file.text("filename"), file.text("previewPath"),
-                file.text("mime"), save, fullResolution = true,
+                file.text("mime"), save, fullResolution = true, sizeBytes = file.optLong("sizeBytes", -1),
                 onDisplayed = {
                     reviewed = reviewed + file.id
                     unavailable = unavailable - file.id

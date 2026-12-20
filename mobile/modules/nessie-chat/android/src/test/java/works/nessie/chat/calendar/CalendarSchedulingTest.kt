@@ -7,6 +7,16 @@ import org.junit.Test
 
 class CalendarSchedulingTest {
     @Test
+    fun distinguishesExplicitRejectionsFromUncertainMeetingOutcomes() {
+        assertTrue(meetingWasRejected("HTTP_400", "VALIDATION_ERROR"))
+        assertTrue(meetingWasRejected("HTTP_409", "CALENDAR_NOT_WRITABLE"))
+        assertTrue(meetingWasRejected("HTTP_401", null))
+        assertFalse(meetingWasRejected("HTTP_502", "CALENDAR_UNAVAILABLE"))
+        assertFalse(meetingWasRejected("HTTP_409", null))
+        assertFalse(meetingWasRejected("ERR_CHAT_NETWORK", null))
+    }
+
+    @Test
     fun sameDayAllDayEventSurvivesBothClockChanges() {
         val zone = TimeZone.getTimeZone("Europe/London")
         for ((month, day, hours) in listOf(Triple(2, 29, 23L), Triple(9, 25, 25L))) {

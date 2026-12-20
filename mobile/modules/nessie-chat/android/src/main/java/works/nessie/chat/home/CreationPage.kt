@@ -55,7 +55,7 @@ private fun ProjectOrChannel(session: PageSession, channel: Boolean) {
         else -> projects.any { it.id == selected }
     }
     NessieSheet(title, true, { session.emit("close") },
-        confirm = NessieSheetAction(t("Create"), enabled = !busy && label.isNotBlank() && valid, isLoading = busy) {
+        confirm = NessieSheetAction(t("Create"), enabled = !busy && label.isNotBlank() && valid, isLoading = busy || access.loading) {
             actions.submit("create", failure) {
                 val body = JSONObject().put("teamId", session.route.team).put("visibility", visibility)
                     .put(if (channel) "label" else "name", label)

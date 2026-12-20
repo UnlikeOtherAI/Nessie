@@ -1,5 +1,6 @@
 import type { ScreenBarItem } from '@nessie/screen-bar'
 import { Icon } from '../primitives/icons'
+import { appDocumentPath } from '../../lib/team-path'
 import type { ScreenBarHandlers } from '../../navigation/screen-bar'
 import type { HeaderPresentation, HeaderRenderItem } from './page-header-render-types'
 import { FocusModeButton } from './FocusModeButton'
@@ -174,14 +175,16 @@ export const ResponsivePageHeader = ({
   </span>
   const renderAction = (action: HeaderRenderItem, measuring = false): ReactNode => {
     if (action.kind === 'link') {
+      const linkLabel = action.accessibilityLabel || action.label || (action.icon === 'ellipsis' ? t('header.moreActions') : '')
       return (
         <a
-          aria-label={action.accessibilityLabel ?? (action.compact ? action.label : undefined)}
+          aria-label={action.accessibilityLabel || (action.compact ? linkLabel || undefined : undefined)}
           className={actionClassName(action, false)}
           data-page-header-action={action.id}
-          href={action.href}
+          href={appDocumentPath(action.href)}
           rel={action.external ? 'noopener' : undefined}
           style={actionStyle(action)}
+          tabIndex={measuring ? -1 : undefined}
           target={action.external ? '_blank' : undefined}
           aria-disabled={action.disabled}
           onClick={(event) => {
@@ -190,7 +193,7 @@ export const ResponsivePageHeader = ({
               if (!measuring) selectMenuItem(action.id)
             }
           }}
-          title={('accessibilityLabel' in action ? action.accessibilityLabel : null) ?? action.label}
+          title={linkLabel || undefined}
         >
           {actionIcon(action)}
           {action.compact ? null : <span>{action.label}</span>}
@@ -233,12 +236,13 @@ export const ResponsivePageHeader = ({
     const isMenu = action.kind === 'menu'
     const isOpen = !measuring && openMenu === action.id
     const menuId = `${menuIdPrefix}-${action.id}`
+    const buttonLabel = action.accessibilityLabel || action.label || (action.icon === 'ellipsis' ? t('header.moreActions') : '')
     return (
       <button
         aria-controls={isMenu ? menuId : action.dialogPopup?.open ? action.dialogPopup.id : undefined}
         aria-expanded={isMenu ? isOpen : action.dialogPopup?.open}
         aria-haspopup={isMenu ? 'menu' : action.dialogPopup ? 'dialog' : undefined}
-        aria-label={action.accessibilityLabel ?? (action.compact ? action.label : undefined)}
+        aria-label={action.accessibilityLabel || (action.compact ? buttonLabel || undefined : undefined)}
         aria-pressed={isMenu || action.dialogPopup ? undefined : action.selected}
         className={actionClassName(action, isOpen)}
         // The screen's own actions, marked so a test can tell them from the
@@ -261,7 +265,8 @@ export const ResponsivePageHeader = ({
           }
         }}
         style={actionStyle(action)}
-        title={('accessibilityLabel' in action ? action.accessibilityLabel : null) ?? action.label}
+        tabIndex={measuring ? -1 : undefined}
+        title={buttonLabel || undefined}
         type="button"
       >
         {actionIcon(action)}
@@ -291,7 +296,7 @@ export const ResponsivePageHeader = ({
                 anchorRef={anchorRefFor(action.id)}
                 id={`${menuIdPrefix}-${action.id}`}
                 label={action.label}
-                onClose={() => closeMenu()}
+                onClose={() => closeMenu(false)}
                 open={openMenu === action.id}
                 placement="top-end"
                 actions={[action]}
@@ -317,7 +322,7 @@ export const ResponsivePageHeader = ({
               anchorRef={anchorRefFor(MORE_ACTION_ID)}
               id={`${menuIdPrefix}-${MORE_ACTION_ID}`}
               label={t('header.moreActions')}
-              onClose={() => closeMenu()}
+              onClose={() => closeMenu(false)}
               open={openMenu === MORE_ACTION_ID}
               placement="top-end"
               actions={overflowActions}
@@ -325,14 +330,14 @@ export const ResponsivePageHeader = ({
             />
           </div>
         ) : null}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden" inert>
           <div aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex w-max items-center gap-2 whitespace-nowrap" ref={measurementRef}>
             {actions.map((action) => (
               <div key={action.id} ref={(element) => { if (action.kind !== 'account') actionMeasureRefs.current[action.id] = element }}>
                 {renderAction(action, true)}
               </div>
             ))}
-            <div ref={moreMeasureRef}><button className={actionClassName(moreAction, false)} type="button">{moreGlyph}</button></div>
+            <div ref={moreMeasureRef}><span aria-hidden="true" className={actionClassName(moreAction, false)}>{moreGlyph}</span></div>
           </div>
         </div>
         </div>
@@ -415,7 +420,7 @@ export const ResponsivePageHeader = ({
                     anchorRef={anchorRefFor(action.id)}
                     id={`${menuIdPrefix}-${action.id}`}
                     label={action.label}
-                    onClose={() => closeMenu()}
+                    onClose={() => closeMenu(false)}
                     open={openMenu === action.id}
                     placement="bottom-end"
                     actions={[action]}
@@ -443,7 +448,7 @@ export const ResponsivePageHeader = ({
                   anchorRef={anchorRefFor(MORE_ACTION_ID)}
                   id={`${menuIdPrefix}-${MORE_ACTION_ID}`}
                   label={t('header.moreActions')}
-                  onClose={() => closeMenu()}
+                  onClose={() => closeMenu(false)}
                   open={openMenu === MORE_ACTION_ID}
                   placement="bottom-end"
                   actions={overflowActions}
@@ -460,7 +465,7 @@ export const ResponsivePageHeader = ({
       ) : null}
       {below ? <div className="page-header-below min-w-0 px-[var(--page-gutter)] pb-2">{below}</div> : null}
 
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden" inert>
         <div
           aria-hidden="true"
           className="pointer-events-none invisible absolute left-0 top-0 flex w-max items-center gap-2 whitespace-nowrap"
@@ -482,9 +487,9 @@ export const ResponsivePageHeader = ({
             </div>
           ))}
           <div ref={moreMeasureRef}>
-            <button className={actionClassName(moreAction, false)} type="button">
+            <span aria-hidden="true" className={actionClassName(moreAction, false)}>
               <Icon name="ellipsis" size="sm" />
-            </button>
+            </span>
           </div>
         </div>
       </div>

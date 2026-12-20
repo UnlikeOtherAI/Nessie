@@ -5,7 +5,7 @@ description: Handle personal income tax, director extraction, sole-trader regime
 
 # Personal tax, payroll and sole-trader workflow (EU27 + UK)
 
-Use this workflow when advising on or computing personal income tax (PIT), employee/employer social security (NI / SV / URSSAF / ZUS / ČSSZ), founder salary-vs-dividend extraction, sole-trader lump-sum regimes, capital gains, crypto/DAC8 reporting, or cross-border expat reliefs across EU27 and the UK.
+Use this workflow when modelling or computing personal income tax (PIT) estimates for human review, employee/employer social security (NI / SV / URSSAF / ZUS / ČSSZ), founder salary-vs-dividend extraction, sole-trader lump-sum regimes, capital gains, crypto/DAC8 reporting, or cross-border expat reliefs across EU27 and the UK.
 
 ## 1. Establish personal tax residency and entity boundary
 

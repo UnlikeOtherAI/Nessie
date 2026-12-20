@@ -97,6 +97,7 @@
   },
   "builds": {
     "dashboard": "Melde dich auf deinem privaten Nessie Computer mit dem Controller über bella login mit fest hinterlegtem HTTPS-Zertifikat an und erlaube Builderella in den lokalen Apps. Wähle unter Dev › Builderella eine Flotte und melde dich mit deinem eigenen Builderella-Token an. Ein Flottenwechsel meldet dich ab. Reine Arbeitsrechner erscheinen hier nicht.",
+    "adaptive": "Öffne in Builderella den Bereich Machines, um die durchschnittliche CPU-Auslastung und vorübergehende Limits für neue Aufträge zu vergleichen. Wähle einen Rechner aus, um zu sehen, warum sein Limit gesenkt wurde und wie weit die Erholung fortgeschritten ist.",
     "title": "Dev › Rechner › Builds",
     "text": "Mit Zugriff auf Builderella im Team vergleichst du reservierte CPU und Speicher mit der Nutzung. Auch Kapazität und der Monitor eines Rechners führen zu den Builds. Öffne einen Build und prüfe Schritte und Wartezeit. Lange Laufzeit allein bedeutet keinen Stillstand. Bitte deinen Assistenten um Prüfung. Ein Stopp erfordert die Berechtigung und eine eigene Bestätigung. Ressourcen werden nach der Bereinigung frei. Geteilte Builds können nach deinem Ausstieg weiterlaufen. Wenn Messwerte fehlen, bitte die Administration, die Verbindung des Teams und deinen Zugriff auf das Projekt und den Computer zu prüfen. Frage im Projektchat den CTO nach den Builds des Projekts. Nur du siehst die privaten Angaben in der Antwort. Private Auslöser nutzen die Rechte ihres Besitzers. Teamauslöser nutzen die Rechte des Agenten und schließen private Computer aus. Die Arbeit an einem Ticket gewährt keinen Zugriff auf Builds.",
     "revision": "Öffnen Sie ein Ticket unter Dev › Work, um die verknüpften Builds zu sehen. Die Build-Details zeigen die Quellrevision und gegebenenfalls das Ergebnis der unabhängigen Prüfung. Nach einem Push bleibt das frühere Ergebnis der geprüften Revision zugeordnet."
@@ -144,7 +145,7 @@
       "T3 Code öffnet eine Anmeldeseite, die Nessie nennt. Genehmigen Sie sie mit einem Kopplungscode aus <strong>Settings → Sharing & access</strong> oder aus einem Browser, der bereits bei T3 Code angemeldet ist. Wählen Sie <strong>Supervised</strong> oder einen Modus mit mehr Zugriff: <strong>Read only</strong> erlaubt Nessie nicht, Threads zu starten.",
       "Zurück unter <strong>Dev → Rechner</strong> meldet der Abschnitt T3 Code, dass Ihr T3 Code verbunden ist, Dev es aber noch nicht nutzt. Drücken Sie <strong>Für Dev verwenden</strong>.",
       "Wählen Sie unter <strong>Läuft auf</strong> den Computer, auf dem T3 Code läuft. Dessen Stunden, Sitzungslimit und Pause gelten dann für die Threads, die Agenten dort starten.",
-      "Wählen Sie, welche Agenten es nutzen dürfen: Öffnen Sie unter <strong>Verwaltung › Apps und Verbindungen</strong> Ihr T3 Code und schalten Sie die Agenten unter <strong>Agenten mit Zugriff</strong> ein. Der Abschnitt T3 Code unter Rechner listet sie dann auf."
+      "Vorgenehmigte Teamkoordinatoren (wie Ihr CTO mit Projekt-Operator-Zugriff) erhalten automatisch Zugriff, sobald Sie auf <strong>Für Dev verwenden</strong> drücken. Um einen Agenten zuzulassen oder zu entfernen, öffnen Sie Ihr T3 Code unter <strong>Verwaltung › Apps und Verbindungen</strong> in <strong>Agenten mit Zugriff</strong>. Der Abschnitt T3 Code unter Rechner listet alle Zulässigen auf."
     ],
     "states": "Die Spalte <strong>Verbindung</strong> zeigt <strong>Verbunden</strong>, <strong>Antwortet nicht</strong> (prüfen Sie, ob T3 Code auf diesem Rechner läuft) oder <strong>Abgemeldet</strong> (neu verbinden). Die Anmeldung von Nessie bei T3 Code gilt 30 Tage; danach verbinden Sie neu. Den Zugriff von Nessie können Sie in T3 Code unter <strong>Settings → Sharing & access</strong> widerrufen.",
     "who": "Nur Sie sehen die Projekte Ihres T3 Code und können ändern, wo es läuft. Andere im Team sehen, ob es verbunden ist und welche Agenten es nutzen dürfen.",
@@ -272,5 +273,10 @@
     "title": "T3-Code-Sitzungen organisieren",
     "text": "Öffne unter Dev → Arbeit → Alle Coding-Sitzungen das Menü ⋯, um eine Sitzung anzuheften, zurückzustellen, abzuschließen oder zu archivieren. Gruppen können Sitzungen von mehreren Computern enthalten. Stelle eine Sitzung aus dem Archiv wieder her. Das Menü gibt es auch in der Sitzung, im Ticket und im Protokoll. Die Hauptsitzung bleibt offen, solange das Ticket bearbeitet oder geprüft wird.",
     "availability": "Im Ticket und im Protokoll kannst du Sitzungen abschließen, wieder öffnen, gruppieren, archivieren und wiederherstellen. Aktiviere Thread-Gruppen in T3 Code unter Einstellungen → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Öffne <strong>Dev → DeepTest</strong>, um einen Beispielbericht zu lesen und die Identitätsprüfung und die Vereinbarung mit Beispieldaten auszuprobieren.",
+    "access": "Öffne danach <strong>Zugriff</strong>, um die Beispielvereinbarung und den simulierten Status deiner Identitätsprüfung zu sehen. Die Personenliste erscheint, sobald es in diesem Tab ein Sicherheitsprojekt gibt."
   }
 }

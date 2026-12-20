@@ -125,6 +125,11 @@ export const DocumentsFinder = ({
   const agentsColumnKey = agentsDirectoryRendered ? 'virtual:agents' : null
   const deepestKey = virtualColumnKey ?? levels.at(-1)?.key ?? agentsColumnKey ?? 'root'
   const [selection, dispatch] = useReducer(finderSelectionReducer, emptyFinderSelection(deepestKey))
+  const viewScopeKey = virtualColumnKey
+    ?? (selectedSpaceId ? `space:${selectedSpaceId}` : agentsDirectorySelected ? 'virtual:agents' : 'root')
+  useEffect(() => {
+    dispatch({ columnKey: viewScopeKey, type: 'enterColumn' })
+  }, [viewScopeKey])
   const activeKey = !single && selection.ids.length > 0 ? selection.columnKey : deepestKey
   const activeLevel = levels.find((level) => level.key === activeKey)
   const activeParentPageId = activeLevel?.parentPageId ?? null

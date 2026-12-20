@@ -3,41 +3,38 @@ import { useEffect, useRef, useState } from 'react'
 
 import {
   applyNativeFocusChrome,
-  blendNativeChrome,
-  nativeChromeKey,
-  pickNativeChrome,
-  type NativeChromeColors,
+  blendNativeAnimatedPalette,
+  nativeAnimatedPaletteKey,
+  pickNativeAnimatedPalette,
+  type NativeAnimatedPalette,
 } from '../components/native-focus-chrome'
 import { FOCUS_CHROME_DURATION_MS, easeStandard } from './chrome-transition'
 import type { NativeShellPresentation } from '../components/native-shell-presentation'
 
 /**
- * Run the native chrome to focus mode's palette on the page's own curve.
+ * Run all native surface colours (header, tab bar, list, chat palette, and
+ * backdrop) on the page's own 300ms ease curve so colour changes stay
+ * synchronized across every native surface.
  *
- * The colours have to arrive as plain strings: the header, the iPad chrome and
- * the native tab controller all take colour props rather than animated nodes,
- * so there is nothing to hand an `Animated.Value` to. Stepping the interpolated
- * strings per frame is what makes all three move together.
- *
- * Only the chrome colours travel. Everything else on the presentation --
- * badges, toolbar state, the account, and the page-supplied `background` --
- * passes straight through, so a badge arriving mid-transition is not held back
- * by it.
+ * When `animate` is false (e.g. while the cold-start splash still covers the
+ * window), target colours snap immediately so cached or early startup palettes
+ * settle before the screen becomes visible.
  */
 export const useNativeFocusChrome = (
   presentation: NativeShellPresentation,
+  { animate = true }: { animate?: boolean } = {},
 ): NativeShellPresentation => {
   const target = applyNativeFocusChrome(presentation)
-  const targetChrome = pickNativeChrome(target)
-  const targetKey = nativeChromeKey(targetChrome)
+  const targetPalette = pickNativeAnimatedPalette(target)
+  const targetKey = nativeAnimatedPaletteKey(targetPalette)
 
-  const [shown, setShown] = useState<NativeChromeColors>(targetChrome)
+  const [shown, setShown] = useState<NativeAnimatedPalette>(targetPalette)
   // What is on screen right now, so a toggle part-way through the previous
   // transition starts from the colour actually being shown rather than
   // jumping back to the palette it set out from.
-  const shownRef = useRef<NativeChromeColors>(targetChrome)
-  const targetRef = useRef<NativeChromeColors>(targetChrome)
-  targetRef.current = targetChrome
+  const shownRef = useRef<NativeAnimatedPalette>(targetPalette)
+  const targetRef = useRef<NativeAnimatedPalette>(targetPalette)
+  targetRef.current = targetPalette
 
   const [reduceMotion, setReduceMotion] = useState(false)
   useEffect(() => {
@@ -51,9 +48,12 @@ export const useNativeFocusChrome = (
   useEffect(() => {
     const from = shownRef.current
     const to = targetRef.current
-    if (nativeChromeKey(from) === targetKey) return undefined
+    if (nativeAnimatedPaletteKey(from) === targetKey) {
+      shownRef.current = to
+      return undefined
+    }
 
-    if (reduceMotion) {
+    if (reduceMotion || !animate) {
       shownRef.current = to
       setShown(to)
       return undefined
@@ -64,19 +64,24 @@ export const useNativeFocusChrome = (
     const step = (): void => {
       const elapsed = (Date.now() - started) / FOCUS_CHROME_DURATION_MS
       const progress = Math.min(1, elapsed)
-      const next = blendNativeChrome(from, to, easeStandard(progress))
+      const next = blendNativeAnimatedPalette(from, to, easeStandard(progress))
       shownRef.current = next
       setShown(next)
       if (progress < 1) frame = requestAnimationFrame(step)
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [targetKey, reduceMotion])
+  }, [animate, targetKey, reduceMotion])
+
+  const active = !animate ? targetPalette : shown
 
   return {
-    ...target, ...shown,
-    listSurface: target.listSurface === null ? null : shown.listSurface,
-    listText: target.listText === null ? null : shown.listText,
-    listTextMuted: target.listTextMuted === null ? null : shown.listTextMuted,
+    ...target,
+    ...active.chrome,
+    background: active.background,
+    chatColors: target.chatColors === undefined ? undefined : active.chatColors,
+    listSurface: target.listSurface === null ? null : active.chrome.listSurface,
+    listText: target.listText === null ? null : active.chrome.listText,
+    listTextMuted: target.listTextMuted === null ? null : active.chrome.listTextMuted,
   }
 }

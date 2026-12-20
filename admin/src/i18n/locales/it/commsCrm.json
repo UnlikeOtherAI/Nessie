@@ -326,6 +326,7 @@
       "location": "Un luogo di un’azienda: un negozio, un ufficio, una sede."
     },
     "recovery": "Questa richiesta di creazione è in attesa di un risultato. Riprova verifica la stessa richiesta. I dettagli restano bloccati finché l’esito non è noto.",
+    "discardDraft": "Scarta bozza",
     "keepOpen": "Non è stato possibile salvare i dati. Tieni aperta questa finestra e riprova."
   },
   "businesses": {
@@ -404,7 +405,8 @@
       "CRM_FIELD_NOT_WRITABLE": "La modifica non è stata salvata. Controlla i permessi CRM e riprova.",
       "CRM_FIELD_PROTECTED": "La modifica non è stata salvata. Controlla i permessi CRM e riprova.",
       "CRM_FIELD_IMMUTABLE": "La modifica non è stata salvata. Controlla i permessi CRM e riprova.",
-      "CRM_FIELD_VALUE_INVALID": "La modifica non è stata salvata. Controlla i permessi CRM e riprova.",
+      "CRM_FIELD_VALUE_INVALID": "La modifica non è stata salvata. Controlla i valori inseriti e riprova.",
+      "VALIDATION_ERROR": "La modifica non è stata salvata. Controlla i valori inseriti e riprova.",
       "CRM_FIELD_REQUIRED": "Compila i campi obbligatori. Un’affiliazione richiede una persona e un’azienda o una sede.",
       "CRM_SCOPE_NOT_FOUND": "La modifica non è stata salvata. Controlla i permessi CRM e riprova.",
       "CRM_RECORD_NOT_FOUND": "La modifica non è stata salvata. Controlla i permessi CRM e riprova.",

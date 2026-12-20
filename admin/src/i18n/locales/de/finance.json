@@ -2216,40 +2216,24 @@
     }
   },
   "terms": {
-    "screenTitle": "Finanz- & CFO-Bedingungen",
-    "heading": "Nutzungsbedingungen und Haftungsausschluss für Finanzen & CFO-Agent",
+    "screenTitle": "Finance- & CFO-Bedingungen",
+    "heading": "Nutzungsbedingungen und rechtlicher Hinweis für Finance & CFO-Agent",
     "versionBadge": "Version {{version}}",
-    "intro": "Lesen und bestätigen Sie diese Bedingungen, bevor Sie den Bereich Finanzen öffnen oder den CFO-Agenten nutzen.",
-    "aiWarningTitle": "KI-Agenten machen Fehler — immer von einer fachkundigen Person prüfen lassen",
-    "aiWarningBody": "Obwohl KI-Agenten sehr leistungsfähig sind, können und werden sie Fehler machen (einschließlich Rechenfehlern, Fehlklassifizierungen, veralteter Regeln oder Extraktionsfehlern). Jedes Ergebnis, jede Zahl und jeder Entwurf MUSS vor der Verwendung oder Übermittlung an Behörden stets von einer fachkundigen Person geprüft und verifiziert werden.",
-    "sections": {
-      "notFinancialServiceTitle": "Nur Software- & KI-Workflow-Tool — keine Finanz-, Steuer-, Buchhaltungs- oder Prüfungsdienstleistung",
-      "notFinancialServiceBody": "Nessie (betrieben von UnlikeOtherAI) ist ausschließlich ein Software- und KI-Workflow-Tool. Es ist kein Finanzdienstleistungsunternehmen, kein Finanzberater, keine Buchhaltungs- oder Wirtschaftsprüfungsgesellschaft und kein Steuerberater und erbringt keine regulierte Finanz-, Anlage-, Rechts-, Buchhaltungs- oder Steuerberatung.",
-      "ukTitle": "Vereinigtes Königreich (FCA / FSMA 2000)",
-      "ukBody": "UnlikeOtherAI / Nessie ist nicht von der Financial Conduct Authority (FCA) gemäß dem Financial Services and Markets Act 2000 (FSMA 2000, s.19) zugelassen oder beaufsichtigt und erbringt keine regulierte Finanz- oder Anlageberatung, gesetzliche Abschlussprüfung oder regulierte Steuer- bzw. Buchhaltungsvertretung.",
-      "czTitle": "Tschechische Republik (KDP ČR / ČNB)",
-      "czBody": "UnlikeOtherAI / Nessie ist kein eingetragener Steuerberater (daňový poradce nach Gesetz Nr. 523/1992 Sb. / KDP ČR), kein gesetzlicher Abschlussprüfer (auditor nach Gesetz Nr. 93/2009 Sb.), kein Buchhaltungsunternehmen nach dem Gewerbegesetz (živnostenský zákon, Nr. 455/1991 Sb.) und unterliegt nicht der Aufsicht der Tschechischen Nationalbank (ČNB).",
-      "responsibilityTitle": "Ihre alleinige und endgültige Verantwortung",
-      "responsibilityBody": "Sie — sowie Ihr Unternehmen, dessen gesetzliches Organ (statutární orgán) oder Ihr beauftragter qualifizierter Buchhalter bzw. Steuerberater — tragen die alleinige und endgültige rechtliche Verantwortung für die Prüfung aller Berechnungen, Zahlen, Buchungen, Rechnungen, Belege, Lohnabrechnungen und Steuererklärungen sowie für Meldungen und Zahlungen an HMRC, Companies House, Finanční správa ČR, ČSSZ, Krankenkassen oder andere Behörden.",
-      "liabilityTitle": "Haftungsbeschränkung & zwingende gesetzliche Ausnahmen",
-      "liabilityBody": "Soweit gesetzlich zulässig, übernimmt UnlikeOtherAI / Nessie keine Verantwortung und keine Haftung für Verluste, Steuerstrafen, Zinsen, versäumte Fristen oder Fehler infolge des Vertrauens auf Finanzfunktionen oder den CFO-Agenten.",
-      "statutoryCarveOut": "Nichts in diesen Bedingungen beschränkt oder schließt eine Haftung aus, die nach geltendem Recht nicht wirksam beschränkt oder ausgeschlossen werden darf, einschließlich der Haftung für Betrug, arglistige Täuschung, fahrlässige Tötung oder Körperverletzung nach dem britischen Unfair Contract Terms Act 1977 (UCTA 1977 s.2) oder für vorsätzlich, grob fahrlässig oder an natürlichen Rechten verursachte Schäden gemäß § 2898 des tschechischen Bürgerlichen Gesetzbuchs (Gesetz Nr. 89/2012 Sb.).",
-      "optOutNotice": "Wenn Sie diesen Bedingungen nicht zustimmen, dürfen Sie den Bereich Finanzen nicht aufrufen und den CFO-Agenten nicht verwenden."
-    },
-    "auditNoticeTitle": "Unveränderlicher Zustimmungsnachweis",
-    "auditNoticeBody": "Ihre Zustimmung zu Version {{version}} (SHA-256 {{digest}}…) wird als unveränderlicher Audit-Eintrag mit Konto, E-Mail, Server-UTC-Zeitstempel, IP-Adresse, UI-Sprache, Zeitzone und Browser-Signatur als rechtlicher Nachweis protokolliert.",
+    "scrollRegionLabel": "Vollständige Nutzungsbedingungen für Finance und CFO",
+    "fullTermsHeading": "Vollständige verbindliche Bedingungen",
+    "scrollToBottomHint": "Scrollen Sie zum Ende der obigen Bedingungen, um die Zustimmung zu aktivieren.",
     "acknowledgementsHeading": "Bestätigen Sie alle vier Aussagen, um fortzufahren",
     "checks": {
-      "notFinancialService": "Mir ist bekannt, dass Nessie / UnlikeOtherAI nur ein Software- und KI-Tool ist — kein von der FCA reguliertes Unternehmen, kein Steuerberater (daňový poradce), kein Abschlussprüfer und keine Buchhaltungsfirma.",
-      "userResponsibleForVerificationAndFiling": "Ich übernehme die alleinige und endgültige Verantwortung (zusammen mit meinem gesetzlichen Organ oder beauftragten Buchhalter/Steuerberater) für die Prüfung aller Zahlen sowie für Meldungen und Zahlungen an HMRC, Companies House, Finanční správa ČR, ČSSZ, Krankenkassen oder andere Behörden.",
-      "aiMakesMistakesHumanReviewRequired": "Mir ist bekannt, dass KI-Agenten Fehler machen können und machen, und dass jedes Ergebnis, jede Berechnung und jeder Entwurf vor Nutzung oder Einreichung von einer fachkundigen Person geprüft werden muss.",
-      "liabilityLimitsAndAuditLogConsent": "Ich stimme der Haftungsbeschränkung (vorbehaltlich zwingender britischer und tschechischer gesetzlicher Ausnahmen) zu und nehme zur Kenntnis, dass meine Zustimmung dauerhaft mit Zeitstempel, IP-Adresse, Sprache, Zeitzone und Browser-Signatur protokolliert wird."
+      "notFinancialService": "Ich verstehe, dass Nessie / UnlikeOtherAI s.r.o. ausschließlich ein Software- und KI-Werkzeug ist — kein von der FCA zugelassenes Institut, kein Steuerberater (daňový poradce), kein Wirtschaftsprüfer und kein Buchhaltungsbüro.",
+      "userResponsibleForVerificationAndFiling": "Ich verstehe, dass mein Unternehmen bzw. ich selbst für die Prüfung aller Zahlen sowie für fristgerechte Meldungen und Zahlungen an Finanzämter, HMRC, Companies House, Finanční správa ČR, Sozial- und Krankenversicherungen verantwortlich bleibe.",
+      "aiMakesMistakesHumanReviewRequired": "Ich verstehe, dass KI-Systeme, integrierte Berechnungen und Drittanbieterdaten Fehler enthalten können und jede Ausgabe vor Verwendung oder Einreichung von einer fachkundigen Person geprüft werden muss.",
+      "liabilityLimitsAccepted": "Ich akzeptiere ausdrücklich die Haftungsbeschränkung und die gesetzlichen Ausnahmen in Abschnitt 1."
     },
     "acceptAndContinue": "Akzeptieren & fortfahren",
-    "accepting": "Zustimmung wird gespeichert…",
+    "accepting": "Bestätigung wird gespeichert…",
     "declineAndLeave": "Ablehnen & verlassen",
-    "loadError": "Ihr Zustimmungsstatus für Finanzen & CFO konnte nicht geprüft werden. Bitte versuchen Sie es erneut.",
-    "submitError": "Ihre Zustimmung konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "loadError": "Der Status Ihrer Finance- & CFO-Bedingungen konnte nicht geprüft werden. Versuchen Sie es erneut.",
+    "submitError": "Ihre Bestätigung konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     "retry": "Erneut versuchen"
   }
 }

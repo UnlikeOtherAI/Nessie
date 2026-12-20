@@ -1,9 +1,14 @@
 package works.nessie.ui.gallery
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import works.nessie.ui.LocalNessiePalette
 import works.nessie.ui.NessieBarLeading
 import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessieListRow
@@ -19,6 +25,7 @@ import works.nessie.ui.NessieScreen
 import works.nessie.ui.NessieScreenSurface
 import works.nessie.ui.NessieScreenWidth
 import works.nessie.ui.NessieSection
+import works.nessie.ui.NessieSpace
 import works.nessie.ui.NessieSwitchRow
 import works.nessie.ui.NessieTheme
 import works.nessie.ui.NessieThemes
@@ -83,6 +90,12 @@ private val pages = listOf(
         GalleryPageKind.Example,
     ) { ConversationExample(it) },
     GalleryPage(
+        "example-chat-actions",
+        "Chat actions & threads",
+        "Inbox rows, message actions, reactions, replies, attachments, delivery states",
+        GalleryPageKind.Example,
+    ) { ChatActionsExample(it) },
+    GalleryPage(
         "example-dashboard",
         "Dashboard",
         "Stats, progress, a short list",
@@ -100,10 +113,44 @@ private val pages = listOf(
         "Sheet, select sheet, confirm, toast",
         GalleryPageKind.Example,
     ) { OverlaysExample(it) },
+    GalleryPage(
+        "example-overlay-states",
+        "Open sheets & previews",
+        "Open form sheet, owner picker, paginated attachment preview, toast",
+        GalleryPageKind.Example,
+    ) { OverlayStatesExample(it) },
 )
 
 /** The ids of the gallery's pages, in the order the index lists them. */
 val nessieGalleryPageIds: List<String> get() = pages.map { it.id }
+
+/** Whether a gallery page is a component specimen page (`true`) or an example screen (`false`). */
+fun nessieGalleryPageIsComponentPage(pageId: String): Boolean =
+    pages.firstOrNull { it.id == pageId }?.kind == GalleryPageKind.Components
+
+/**
+ * Draws one gallery page in the requested theme for automated snapshot export. Component pages are
+ * laid out without an inner scroll container so the exporter can capture their full vertical height.
+ */
+@Composable
+fun NessieGalleryPageContent(pageId: String, dark: Boolean, onBack: () -> Unit = {}) {
+    val page = pages.firstOrNull { it.id == pageId } ?: return
+    NessieTheme(theme = if (dark) NessieThemes.dark else NessieThemes.light) {
+        if (page.kind == GalleryPageKind.Components) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(LocalNessiePalette.current.surface)
+                    .padding(vertical = NessieSpace.s16),
+                verticalArrangement = Arrangement.spacedBy(NessieSpace.s16),
+            ) {
+                page.body(onBack)
+            }
+        } else {
+            Box(Modifier.fillMaxSize()) { page.body(onBack) }
+        }
+    }
+}
 
 /**
  * The gallery: an index of every component page and example screen, and the pages themselves.

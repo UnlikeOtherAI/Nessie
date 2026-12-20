@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep signed-in sessions intact across deployments",
+  "changes": [
+    "Incoming team sign-in handoffs no longer persist an origin-wide lockout marker when a deployment reload happens mid-flight, and automatically renew if a deployment outage outlasts the handoff lifetime.",
+    "Sibling tabs no longer stay locked out after another tab clears the ambient refresh fence, and build-freshness reloads wait until OAuth callbacks, handoffs, and active session refreshes finish."
+  ]
+}

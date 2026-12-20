@@ -21,7 +21,7 @@ export const SkillHistoryDialog = ({ page, onClose, onRestore, pending, error }:
   return <Dialog description={page.title} onClose={onClose} open size="xl" title={t('history')}>
     <FormError className="px-4">{error}</FormError>
     <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')} query={history.query}>
-      {() => <VersionHistory authorLabel={(type) => t(`author.${type}`)} canRestore
+      {() => <VersionHistory authorLabel={(version) => t(`author.${version.authorType}`)} canRestore
         onDownload={() => undefined} onRestore={onRestore} page={skillDocument(page)} pending={pending}
         versions={history.items.map(skillDocumentVersion)} />}
     </QueryState>

@@ -247,6 +247,7 @@
     "title": "Ku ta gjeni",
     "items": [
       "Në kompjuter, hapni <strong>Clients</strong> për të parë <strong>Dashboard</strong>. Në iPhone, prekni <strong>Clients</strong> në shiritin e skedave ose te <strong>More</strong>, pastaj zgjidhni një faqe nga menyja. Nëse përgjigjja nuk është konfirmuar në Android, rihapni bisedën dhe kontrolloni dorëzimin para se ta dërgoni përsëri.",
+      "Në Android, Nessie e rinovon automatikisht seancën tuaj. Nëse shfaqet mundësia për të provuar përsëri, prekeni për të ringarkuar faqen. Nëse nuk merr konfirmim se takimi është krijuar, kontrollo kalendarin para se t’i dërgosh sërish ftesat.",
       "Hapni <strong>Calendars</strong> menjëherë mbi <strong>Outbox</strong>. Seksioni është i palosur si parazgjedhje dhe e mban mend zgjedhjen tuaj në këtë pajisje.",
       "Menuja e Klientëve ka <strong>Kutinë hyrëse</strong> me <strong>Të gjitha</strong>, <strong>Të mijat</strong> dhe <strong>Të pacaktuara</strong>, pastaj një rresht për çdo kanal nën <strong>Llogaritë</strong> dhe një për çdo fazë nën <strong>Ciklin e jetës</strong>. Kanalet personale shënohen me <strong>Vetëm ju</strong>, dhe shenja + pranë <strong>Kutisë hyrëse</strong> hap <strong>Shto kanal</strong>.",
       "<strong>Detyrat</strong>, në krye të menusë, liston ndjekjet që ekipi juaj duhet t’i bëjë.",
@@ -344,7 +345,10 @@
   "email": {
     "title": "Shkruani një email",
     "text": [
-      "Përdorni <strong>Fut</strong> te <strong>Klientët</strong> › <strong>Email i ri</strong>, te një draft email-i te <strong>Kutia e daljes</strong>, te një email i hapur me <strong>Harto me IA</strong>, ose kur shkruani te <strong>Kutia hyrëse</strong> nga një kuti postare e lidhur."
+      "Përdorni <strong>Fut</strong> te <strong>Klientët</strong> › <strong>Email i ri</strong>, te një draft email-i te <strong>Kutia e daljes</strong>, te një email i hapur me <strong>Harto me IA</strong>, ose kur shkruani te <strong>Kutia hyrëse</strong> nga një kuti postare e lidhur.",
+      "Te posta në Android, hap filtrat e kërkimit për të gjetur mesazhe sipas dërguesit, marrësit, subjektit ose datës. Mund ta shkruash të gjithë subjektin bashkë me hapësirat.",
+      "Në Android, përzgjidhni tekstin në një email të formatuar dhe prekni një buton formatimi. Prekni një bashkëngjitje për të parë një PDF, një imazh ose tekstin e një dokumenti të Office. Në tablet me ekran të gjerë, mesazhi hapet përkrah listës.",
+      "Në një bisedë me email, hapni Më shumë për të ndarë një lidhje në kanal, për të pyetur një agjent ose për të krijuar një kërkesë në projekt. Mund t’i dërgoni Financës edhe një bashkëngjitje të përshtatshme. Kontrolloni kush mund ta shohë atë që kopjoni nga kutia juaj private postare."
     ],
     "steps": [
       "Shkruani mesazhin. Shiriti i veglave shton shkronja të trasha, të pjerrëta, tituj, lista, citate dhe lidhje.",

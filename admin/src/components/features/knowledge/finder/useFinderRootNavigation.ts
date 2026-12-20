@@ -63,9 +63,11 @@ export const useFinderRootNavigation = (input: {
         return void navigate(withFinderQuery('/knowledge-base/agents', search))
       case 'latest':
         knowledge.selectVirtual('latest')
+        dispatch({ columnKey: 'virtual:latest', type: 'enterColumn' })
         return void navigate(withFinderQuery('/knowledge-base/latest', search))
       case 'shared-with-me':
         knowledge.selectVirtual('shared-with-me')
+        dispatch({ columnKey: 'virtual:shared-with-me', type: 'enterColumn' })
         return void navigate(withFinderQuery('/knowledge-base/shared-with-me', search))
       // Tables is a page of its own beside the Finder, not a column in it.
       case 'tables':
@@ -76,6 +78,7 @@ export const useFinderRootNavigation = (input: {
         return
       case 'product-view':
         knowledge.selectProductView(row.view)
+        dispatch({ type: 'clear' })
         return void navigate(withFinderQuery(
           `/knowledge-base/views/${encodeURIComponent(row.view)}`,
           search,
@@ -93,12 +96,14 @@ export const useFinderRootNavigation = (input: {
 
   const backToRoot = useCallback(() => {
     knowledge.selectVirtual(null)
+    dispatch({ columnKey: 'root', type: 'enterColumn' })
     void navigate(withFinderQuery('/knowledge-base', search))
-  }, [knowledge, navigate, search])
+  }, [dispatch, knowledge, navigate, search])
   const backToAgents = useCallback(() => {
     knowledge.selectVirtual('agents')
+    dispatch({ columnKey: 'virtual:agents', type: 'enterColumn' })
     void navigate(withFinderQuery('/knowledge-base/agents', search))
-  }, [knowledge, navigate, search])
+  }, [dispatch, knowledge, navigate, search])
 
   return {
     agentsDirectoryOpen,

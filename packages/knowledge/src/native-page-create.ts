@@ -1,5 +1,6 @@
 import { documentSaveTime } from './draft-history.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
+import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
 import { admitCreationSpace } from './native-create-space.js'
 import { assertPackageContent } from './document-package.js'
 import { KnowledgeConflictError } from './errors.js'
@@ -82,6 +83,8 @@ export const createPageInTransaction = async (
   }
   await lockKnowledgeTreeMoves(tx, input.spaceId)
   const position = input.position ?? await nextKnowledgeSiblingPosition(tx, input.spaceId, input.parentPageId)
+  const teamId = input.teamId ?? space.teamId
+    ?? await resolveKnowledgeSpaceTeamId(tx, { organizationId: input.organizationId, spaceId: space.id })
   const page = await tx.knowledgePage.create({
     data: {
       ...(input.id ? { id: input.id } : {}),
@@ -98,7 +101,7 @@ export const createPageInTransaction = async (
       position,
       organizationId: input.organizationId,
       projectId: space.projectId,
-      teamId: input.teamId ?? space.teamId,
+      teamId,
       channelId: input.channelId ?? space.channelId,
       threadId: input.threadId ?? space.threadId,
       userId: input.userId ?? space.userId,

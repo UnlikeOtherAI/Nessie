@@ -126,8 +126,9 @@ export const ColumnDialog = ({ detail, mode, onClose, onShowRows }: ColumnDialog
       title={editing ? t('column.editTitle') : t('column.addTitle')}>
       <form className="grid gap-4" noValidate onSubmit={submit}>
         <FormField error={problems.includes('name') ? common('required') : undefined} label={t('column.name')} required>
-          <Input autoComplete="off" maxLength={200} onChange={(event) => change({ name: event.target.value })}
-            ref={nameRef} value={draft.name} />
+          <Input aria-label={t('column.name')} autoComplete="off" maxLength={200}
+            onChange={(event) => change({ name: event.target.value })}
+            ref={nameRef} required value={draft.name} />
         </FormField>
         <ColumnTypeList draft={draft} onChange={change} />
         <ColumnNumberFields draft={draft} onChange={change}
@@ -135,7 +136,8 @@ export const ColumnDialog = ({ detail, mode, onClose, onShowRows }: ColumnDialog
         <ColumnChoicesEditor choicesError={problems.includes('choices') ? t('column.problems.choices') : undefined}
           draft={draft} onChange={change} />
         <FormField label={t('column.description')}>
-          <Input autoComplete="off" maxLength={2_000} onChange={(event) => change({ description: event.target.value })}
+          <Input aria-label={t('column.description')} autoComplete="off" maxLength={2_000}
+            onChange={(event) => change({ description: event.target.value })}
             value={draft.description} />
         </FormField>
         <div className="grid gap-3">

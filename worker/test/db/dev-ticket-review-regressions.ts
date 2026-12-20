@@ -353,4 +353,29 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     assert.ok(current && !current.pendingTurn && !current.withdrawnAt)
     assert.equal(f.messages.size, 2)
   })
+
+  it('allows shared team-visible specialist own-agent docs and rejects private specialist docs on release', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'backend')
+    const architect = await f.assign('architect')
+    const delegation = await f.prisma.agentDelegation.findUniqueOrThrow({ where: { id: architect.item.delegationId! } })
+    await f.prisma.agentDelegation.update({ where: { id: delegation.id }, data: {
+      status: 'completed', resultText: 'Architecture using own published AGENTS.md',
+      resultDisclosureBasis: [{ scopeType: 'agent', scopeId: delegation.targetAgentId }],
+      resultPrivateSources: [],
+    } })
+    await f.release(architect.item.id)
+    await f.check()
+    assert.equal(f.messages.size, 1)
+    f.finish()
+    const tester = await f.assign('tester')
+    const testerDel = await f.prisma.agentDelegation.findUniqueOrThrow({ where: { id: tester.item.delegationId! } })
+    await f.prisma.agent.update({ where: { id: testerDel.targetAgentId }, data: { visibility: 'private' } })
+    await f.prisma.agentDelegation.update({ where: { id: testerDel.id }, data: {
+      status: 'completed', resultText: 'Private specialist notes',
+      resultDisclosureBasis: [{ scopeType: 'agent', scopeId: testerDel.targetAgentId }],
+      resultPrivateSources: [],
+    } })
+    await assert.rejects(f.release(tester.item.id), /cannot be shared/)
+  })
 }

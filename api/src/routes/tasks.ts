@@ -56,6 +56,7 @@ export const registerTaskRoutes = (
     prisma,
     requireActorContext,
     requireUserActor,
+    isProjectAccessibleToActor,
     listAccessibleProjectIds,
     taskVisibilityFor,
   } = deps
@@ -89,14 +90,27 @@ export const registerTaskRoutes = (
     return value === 'me' ? actorContext.actor.actorId : value
   }
 
-  const readVisibilityFor = async (actor: AuthorizedActionContext) => ({
+  const securityProjectScopeForTask = async (
+    actorContext: AuthorizedActionContext,
+    taskId: string,
+  ): Promise<string[]> => {
+    const row = await prisma.task.findUnique({
+      where: { id: taskId },
+      select: { projectId: true, project: { select: { isSecurityProject: true } } },
+    })
+    if (!row?.projectId || !row.project?.isSecurityProject) return []
+    return (await isProjectAccessibleToActor(actorContext, row.projectId)) ? [row.projectId] : []
+  }
+
+  const readVisibilityFor = async (actor: AuthorizedActionContext, taskId?: string) => ({
     ...await taskVisibilityFor(actor),
+    ...(taskId ? { securityProjectIds: await securityProjectScopeForTask(actor, taskId) } : {}),
     includePublicProjects: actor.actor.actorType === 'user',
   })
 
   const canAccessProject = async (
     actorContext: AuthorizedActionContext, projectId: string,
-  ): Promise<boolean> => (await listAccessibleProjectIds(actorContext)).includes(projectId)
+  ): Promise<boolean> => isProjectAccessibleToActor(actorContext, projectId)
 
   /** Whether the caller may read this ticket — also asked of an epic a write names. */
   const canReadTask = (actorContext: AuthorizedActionContext) => async (taskId: string): Promise<boolean> =>
@@ -104,7 +118,10 @@ export const registerTaskRoutes = (
       prisma,
       taskId,
       actorContext.tenant.organizationId,
-      await taskVisibilityFor(actorContext),
+      {
+        ...await taskVisibilityFor(actorContext),
+        securityProjectIds: await securityProjectScopeForTask(actorContext, taskId),
+      },
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
       deps.personDisplays,
@@ -325,7 +342,7 @@ export const registerTaskRoutes = (
       prisma,
       taskId,
       actorContext.tenant.organizationId,
-      await readVisibilityFor(actorContext),
+      await readVisibilityFor(actorContext, taskId),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
       deps.personDisplays,

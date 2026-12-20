@@ -13,7 +13,6 @@ import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
-import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.BufferedSink
 import org.json.JSONObject
@@ -42,6 +41,7 @@ class NessieChatModule : Module() {
     }
     private val renderer = ClientRenderer { sendEvent("onClientRender", it) }
     private val client by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
+    private val meetingClient by lazy { client.newBuilder().retryOnConnectionFailure(false).build() }
     private val streaming by lazy { client.newBuilder().dispatcher(okhttp3.Dispatcher()).readTimeout(0, TimeUnit.MILLISECONDS).build() }
     private val context get() = requireNotNull(appContext.reactContext)
 
@@ -67,15 +67,38 @@ class NessieChatModule : Module() {
                     "rejected" to (result.exceptionOrNull() is AndroidSessionStart.Rejected))
             }
         }
+        AsyncFunction("renewLaunch") { owner: String, revision: String ->
+            renewLaunch(owner, revision)
+        }
         Function("openLaunch") { path: String, section: String ->
             synchronized(grants) {
                 val session = launchSession ?: return@synchronized ""
                 if (!session.permits(path, section)) return@synchronized ""
                 val owner = UUID.randomUUID().toString()
                 admit(session.grant + mapOf("owner" to owner, "path" to path), session.origin)
-                session.owner?.let(::retire)
+                val previous = session.owner
+                val sheet = AndroidSessionStart.isSheet(path)
+                val retain = sheet && previous != null &&
+                    routes.value[previous]?.address?.let { !AndroidSessionStart.isSheet(it) } == true
+                if (retain) session.parentOwner = previous else previous?.let(::retire)
+                if (!sheet) {
+                    session.parentOwner?.let(::retire)
+                    session.parentOwner = null
+                }
                 session.owner = owner
                 owner
+            }
+        }
+        Function("dismissLaunchSheet") { child: String, parent: String ->
+            synchronized(grants) {
+                val session = launchSession ?: return@synchronized false
+                if (session.owner != child || session.parentOwner != parent || parent !in grants) {
+                    return@synchronized false
+                }
+                retire(child)
+                session.owner = parent
+                session.parentOwner = null
+                true
             }
         }
         Function("endLaunch") { synchronized(grants) { endLaunch() } }
@@ -92,11 +115,12 @@ class NessieChatModule : Module() {
             }
             if (owner.isEmpty()) {
                 OutboxOrder.clear()
+                OutboxEdits.clear()
                 (appContext.registry.getModule("NessieMailAttachment") as? NessieMailAttachmentModule)?.retireCache()
             }
         }
         Function("cancel") { owner: String, id: String -> synchronized(grants) { grants[owner]?.calls?.get(id)?.cancel() }; Unit }
-        OnDestroy { synchronized(grants) { endLaunch(); grants.keys.toList().forEach(::retire) } }
+        OnDestroy { synchronized(grants) { endLaunch(); grants.keys.toList().forEach(::retire); OutboxEdits.clear() } }
         AsyncFunction("perform") { owner: String, id: String, options: Map<String, String>, promise: Promise ->
             try {
                 perform(owner, id, options, { promise.resolve(it) }, { code, message, e, detail ->
@@ -115,12 +139,65 @@ class NessieChatModule : Module() {
     private val startup = AndroidSessionStart()
     private var launchSession: AndroidSessionStart.Session? = null
 
+    internal fun listLaunchAccounts(owner: String) {
+        val session = synchronized(grants) {
+            launchSession?.takeIf { it.owner == owner && routes.value[owner]?.address == "/account-menu" }
+        } ?: return
+        val accounts = runCatching { startup.accounts(client, session) }.getOrNull() ?: return
+        synchronized(grants) {
+            if (launchSession !== session || session.owner != owner) return
+            val current = routes.value[owner] ?: return
+            routes.value += owner to current.copy(accounts = accounts)
+        }
+    }
+
+    private fun renewLaunch(owner: String, revision: String): String {
+        val previous = synchronized(grants) {
+            val active = launchSession ?: return "stale"
+            if (!active.owns(owner) || routes.value[owner]?.revision?.toString() != revision) return "stale"
+            // A new credential immediately refused a second time needs account recovery.
+            if (active.renewedAt?.let { android.os.SystemClock.elapsedRealtime() - it < 10_000 } == true) {
+                return "unavailable"
+            }
+            active
+        }
+        // Keep network I/O outside the grant lock. A navigation can change which
+        // owners need the new credential while the request is in flight.
+        val fresh = try {
+            startup.restore(context, client, previous.origin, previous.grant.getValue("adminOrigin"), previous)
+        } catch (_: AndroidSessionStart.Rejected) {
+            return "rejected"
+        } catch (_: Exception) {
+            null
+        } ?: return "unavailable"
+        synchronized(grants) {
+            if (previous !== launchSession) return "stale"
+            val owners = listOfNotNull(previous.parentOwner, previous.owner)
+            val active = owners.map { routes.value[it] ?: return "unavailable" }
+            if (active.any { !fresh.permits(it.address) }) {
+                endLaunch()
+                return "restricted"
+            }
+            fresh.owner = previous.owner
+            fresh.parentOwner = previous.parentOwner
+            fresh.renewedAt = android.os.SystemClock.elapsedRealtime()
+            launchSession = fresh
+            // The owner and generation stay stable. Only reads restart on a new revision.
+            for (route in active) {
+                admit(fresh.grant + mapOf("owner" to route.owner, "path" to route.address), fresh.origin, renewed = true)
+            }
+            return "renewed"
+        }
+    }
+
     private fun endLaunch() {
+        if (launchSession != null) OutboxEdits.clear()
         launchSession?.owner?.let(::retire)
+        launchSession?.parentOwner?.let(::retire)
         launchSession = null
     }
 
-    private fun admit(data: Map<String, String>, origin: String) {
+    private fun admit(data: Map<String, String>, origin: String, renewed: Boolean = false) {
         val url = origin.toHttpUrl()
         require(url.encodedPath == "/" && url.query == null && url.fragment == null
             && url.username.isEmpty() && url.password.isEmpty()
@@ -136,7 +213,7 @@ class NessieChatModule : Module() {
                 require(existing.scope == scope && existing.origin == url)
             }
             val previous = routes.value[owner]
-            val revision = (previous?.revision ?: 0) + if (existing?.token == token) 0 else 1
+            val revision = (previous?.revision ?: 0) + if (!renewed && existing?.token == token) 0 else 1
             if (existing != null) existing.token = token
             val route = PageRoute(owner, data.getValue("path"), data.getValue("teamId"),
                 data.getValue("userId"), data.getValue("organizationId"), revision, data.getValue("generation"),
@@ -145,6 +222,7 @@ class NessieChatModule : Module() {
                 data["sections"]?.let { runCatching { JSONObject(it) }.getOrNull() }
                     ?.takeIf { it.id == data.getValue("path").substringBefore('?').substringBefore('#') }, previous?.accounts.orEmpty(),
                 data["adminOrigin"] ?: origin, data["teamGoogleReviewURL"], data["highlightMessageId"].orEmpty())
+            OutboxEdits.enter(route)
             ChannelsLaunchCache.enter(context, route)
             routes.value += owner to route
         }
@@ -230,9 +308,14 @@ class NessieChatModule : Module() {
             val body = when {
                 kind == "upload" -> uploadBody(options)
                 method == "GET" -> null
-                else -> (options["body"] ?: "").toRequestBody("application/json".toMediaType())
+                else -> pageJsonBody(method, target.encodedPath, options["body"].orEmpty())
             }
-            call = (if (kind == "stream") streaming else client).newCall(builder.method(method, body).build())
+            val transport = when {
+                kind == "stream" -> streaming
+                body?.isOneShot() == true -> meetingClient
+                else -> client
+            }
+            call = transport.newCall(builder.method(method, body).build())
             grant.calls[id] = call
         }
         call.enqueue(object : Callback {

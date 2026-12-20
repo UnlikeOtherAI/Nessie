@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Keep sessions signed in across rolling deploys",
+  "changes": [
+    "Drain old API and web containers gracefully with docker stop during rolling deploys instead of disconnecting them from the edge network first, preventing in-flight token refreshes from losing their rotated cookie.",
+    "Tighten Docker DNS resolver TTLs to 2s and bound upstream connect timeouts to 2s in web and admin nginx configs while keeping upstream retries restricted to idempotent requests.",
+    "Use bounded exponential backoff (2s, 5s, 15s, 30s) when retrying transient access-token renewal failures so brief deploy blips recover within seconds."
+  ]
+}

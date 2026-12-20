@@ -48,9 +48,9 @@ internal fun AccountPage(session: PageSession) {
     val actions = rememberActions()
     var logout by remember { mutableStateOf(false) }
     val state = readPage(session.route.owner, actions.version) { session.readAccount() }
-    LaunchedEffect(session.route.owner) { session.emit("accounts") }
     val failure = t("Could not complete this action. Try again.")
     val palette = LocalPagePalette.current
+    if (palette["restoring"] != "true") LaunchedEffect(session.route.owner) { session.emit("accounts") }
     fun write(path: String, method: String, body: JSONObject? = null) = actions.submit(path, failure) {
         session.exchange("/api/v1/identity/$path", method, body)
         actions.refresh()

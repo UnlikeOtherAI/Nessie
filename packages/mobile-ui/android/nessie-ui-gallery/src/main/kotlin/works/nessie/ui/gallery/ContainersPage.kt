@@ -85,7 +85,8 @@ internal fun ContainersPage() {
         }
     }
     Specimen("NessieHTMLPreview", "An authored document in a scrollable viewport.") {
-        NessieHTMLPreview("<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>", height = 160.dp)
+        NessieHTMLPreview("<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>",
+            height = 160.dp)
     }
     Specimen("NessieNotice", "Something the reader needs to know here, with what to do about it.") {
         NessieNotice("Your trial ends in 3 days.", tone = NessieTone.Info)

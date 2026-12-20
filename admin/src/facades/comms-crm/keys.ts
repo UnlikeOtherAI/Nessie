@@ -61,3 +61,27 @@ const RECORD_REVISION = 7
 export const sameRecordAtAnyRevision = (left: readonly unknown[], right: readonly unknown[]): boolean =>
   left.length === right.length && left[1] === 'record' && right[1] === 'record'
   && left.every((part, index) => index === RECORD_REVISION || part === right[index])
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Watch routes require DeepCRM and canonical UUID team/record ids (never legacy externalTeamId CUIDs). */
+export const isValidWatchTarget = (
+  scope: Pick<CrmObject, 'provider' | 'teamId'> | null,
+  recordId: string,
+): scope is Pick<CrmObject, 'provider' | 'teamId'> =>
+  Boolean(scope && scope.provider === 'deepcrm' && UUID_RE.test(scope.teamId) && UUID_RE.test(recordId))
+
+/** Active-only CRM subresource queries that 404 once a record is soft-deleted. */
+export const isDeletedRecordSubresourceQuery = (queryKey: readonly unknown[], recordId: string): boolean => {
+  if (!recordId) return false
+  if (queryKey[0] === 'comms-crm') {
+    if (queryKey[1] === 'journal' || queryKey[1] === 'person-affiliations') return queryKey[7] === recordId
+    if (queryKey[1] === 'relations') return queryKey[6] === recordId
+  }
+  if (queryKey[0] === 'comms-contacts' && queryKey[1] === 'record-assignments') {
+    const target = queryKey[3]
+    return Boolean(target && typeof target === 'object' && 'recordId' in target
+      && (target as { recordId?: unknown }).recordId === recordId)
+  }
+  return false
+}

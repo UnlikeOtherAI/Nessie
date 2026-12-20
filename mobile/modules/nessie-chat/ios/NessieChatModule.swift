@@ -57,24 +57,12 @@ public final class NessieChatModule: Module {
       guard let admin = URL(string: site), let api = URL(string: origin) else { return }
       await NativeSessionUpgrade.prepare(admin: admin, api: api)
     }
-    Function("hasCachedHome") { (origin: String) -> Bool in
-      ChannelsHomeCache.shared.hasLastActive(endpoint: origin)
-    }
-    Function("clearCachedHome") {
-      ChannelsHomeCache.shared.clearAll()
-    }
-    Function("readStartupTheme") { () -> String? in
-      ChannelsHomeCache.shared.readStartupTheme()
-    }
-    Function("saveStartupTheme") { (json: String) in
-      ChannelsHomeCache.shared.saveStartupTheme(json)
-    }
-    Function("readStartupTabs") { () -> String? in
-      ChannelsHomeCache.shared.readStartupTabs()
-    }
-    Function("saveStartupTabs") { (json: String) in
-      ChannelsHomeCache.shared.saveStartupTabs(json)
-    }
+    Function("hasCachedHome") { (origin: String) -> Bool in ChannelsHomeCache.shared.hasLastActive(endpoint: origin) }
+    Function("clearCachedHome") { ChannelsHomeCache.shared.clearAll() }
+    Function("readStartupTheme") { () -> String? in ChannelsHomeCache.shared.readStartupTheme() }
+    Function("saveStartupTheme") { (json: String) in ChannelsHomeCache.shared.saveStartupTheme(json) }
+    Function("readStartupTabs") { () -> String? in ChannelsHomeCache.shared.readStartupTabs() }
+    Function("saveStartupTabs") { (json: String) in ChannelsHomeCache.shared.saveStartupTabs(json) }
     Constant("sharedChannelsHomeVersion") { 1 }
     Constant("teamPickerVersion") { 1 }
     // One system navigation stack for every phone screen, web ones included (PhoneStack.swift).
@@ -174,7 +162,7 @@ public final class NessieChatModule: Module {
         }
       }
       Prop("palette") { (view: ChatSurfaceView, values: [String: String]) in
-        updateChatPalette(view.palette, values)
+        view.updatePalette(values)
       }
       Prop("owner") { (view: ChatSurfaceView, owner: String) in view.show(owner) }
     }
@@ -373,7 +361,7 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
 
 final class ChatSurfaceView: ExpoView {
   let onAction = EventDispatcher()
-  let palette = ChatPalette()
+  let palette = ChatPalette(values: ChannelsHomeCache.shared.readStartupPalette())
   let column = MenuColumnState()
   let teamPicker = TeamPickerState()
   let panel = ChannelPanelState()
@@ -415,6 +403,11 @@ final class ChatSurfaceView: ExpoView {
       return
     }
     if host.view.frame != bounds { host.view.frame = bounds }
+  }
+
+  func updatePalette(_ values: [String: String]) {
+    guard updateChatPalette(palette, values) else { return }
+    stack?.applyPalette()
   }
 
   func show(_ owner: String) {
@@ -468,14 +461,16 @@ let nativeStrings =
 private let localizedChat = OSAllocatedUnfairLock(
   initialState: ChatLocalization(language: "en-GB", resources: nativeStrings))
 
-private func updateChatPalette(_ palette: ChatPalette, _ values: [String: String]) {
-  guard palette.values != values else { return }
+@discardableResult
+private func updateChatPalette(_ palette: ChatPalette, _ values: [String: String]) -> Bool {
+  guard palette.values != values else { return false }
   localizedChat.withLock { copy in
     if let language = values["language"], language != copy.language {
       copy = ChatLocalization(language: language, resources: nativeStrings)
     }
   }
   palette.values = values
+  return true
 }
 
 func L(_ key: String) -> String {

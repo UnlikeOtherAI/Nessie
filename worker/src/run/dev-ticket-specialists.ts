@@ -8,6 +8,7 @@ import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { createDelegation, revalidateCompletedDelegationResult } from './delegation/dispatch.js'
 import { assertDelegationLineageReadable, DelegationReadDenied, delegationLineage, prepareDelegationViewer } from './delegation/records.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
+import { stripShareableTicketAgentScopes } from './dev-ticket-audience.js'
 import { readTicketSpecialistSources, type CoordinationRow, type SpecialistRole,
   type validateCoordinator } from './dev-ticket-coordination.js'
 
@@ -93,10 +94,18 @@ async function ownSpecialistResult(db: PrismaClient, item: CoordinationRow, work
     throw new DelegationReadDenied('The specialist assignment is outside this ticket.')
   }
   await revalidateCompletedDelegationResult(db, record, { humanAuthority })
-  const lineage = delegationLineage(record, true)
-  await assertDelegationLineageReadable(db, record, lineage, { humanAuthority })
-  if (forWriter && !isTicketAudienceLineage({ ...lineage, delegationIds: [record.id] }, item.projectId)) {
-    throw new DelegationReadDenied('The result cannot be shared with the coding session.')
+  const rawLineage = delegationLineage(record, true)
+  await assertDelegationLineageReadable(db, record, rawLineage, { humanAuthority })
+  let lineage = rawLineage
+  if (forWriter) {
+    const basis = await stripShareableTicketAgentScopes({
+      prisma: db, organizationId: item.organizationId, teamId: item.teamId,
+      projectId: item.projectId, selfAgentId: record.targetAgentId,
+    }, rawLineage.basis)
+    lineage = { ...rawLineage, basis }
+    if (!isTicketAudienceLineage({ ...lineage, delegationIds: [record.id] }, item.projectId)) {
+      throw new DelegationReadDenied('The result cannot be shared with the coding session.')
+    }
   }
   if (item.verdict === 'design' && record.status === 'completed') {
     const html = record.resultText?.trim().toLowerCase()

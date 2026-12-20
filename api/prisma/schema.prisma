@@ -2309,6 +2309,9 @@ model Project {
   // sees the full project; `protected` = non-members see only name, description
   // and members. Existing projects were backfilled to `public`.
   visibility               ProjectVisibility         @default(public) @map("visibility")
+  // Security projects (DeepTest) are strictly isolated to explicitly added,
+  // KYC-verified members and never appear in the regular projects list.
+  isSecurityProject        Boolean                   @default(false) @map("is_security_project")
   // Soft delete. `DELETE /api/projects/:projectId` stamps this (and its
   // channels' `deletedAt`) instead of removing rows, so the data stays intact
   // for a future restore. Every project read filters `deletedAt: null`.
@@ -2344,6 +2347,9 @@ model Project {
 
   taskLabels TaskLabel[]
   taskTypes  TaskType[]
+  securityProject        SecurityProject?
+  securityProjectReviews SecurityProjectReview[]
+  securityFindingTickets SecurityFindingTicket[]
 
   @@unique([id, organizationId])
   @@unique([id, organizationId, teamId])
@@ -8302,6 +8308,7 @@ model Task {
   documentLinks            TaskDocumentLink[]
   /// The Clients conversation this ticket was created from, if any.
   clientConversations      CommsConversationTicket[]
+  securityFindingTicket    SecurityFindingTicket?
 
   @@index([agentId, status])
   @@index([organizationId, status])
@@ -22028,4 +22035,63 @@ model FinanceTermsAcceptance {
   @@index([userId, acceptedAt])
   @@index([organizationId, acceptedAt])
   @@map("finance_terms_acceptances")
+}
+
+model SecurityProject {
+  projectId                  String   @id @map("project_id") @db.Uuid
+  organizationId             String   @map("organization_id") @db.Uuid
+  teamId                     String   @map("team_id") @db.Uuid
+  repositoryHost             String   @map("repository_host") @db.VarChar(24)
+  repositoryLabel            String   @map("repository_label") @db.VarChar(512)
+  repositoryUrl              String   @map("repository_url") @db.VarChar(2048)
+  branch                     String   @db.VarChar(255)
+  encryptedGitToken          String?  @map("encrypted_git_token")
+  permissionDeclaredByUserId String   @map("permission_declared_by_user_id") @db.Uuid
+  permissionDeclaredAt       DateTime @default(now()) @map("permission_declared_at")
+  latestInvestigationId      String?  @map("latest_investigation_id") @db.VarChar(64)
+  createdAt                  DateTime @default(now()) @map("created_at")
+  updatedAt                  DateTime @updatedAt @map("updated_at")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, teamId])
+  @@map("security_projects")
+}
+
+model SecurityProjectReview {
+  id              String    @id @default(uuid()) @db.Uuid
+  projectId       String    @map("project_id") @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  investigationId String    @map("investigation_id") @db.VarChar(64)
+  packName        String    @default("software-security") @map("pack_name") @db.VarChar(120)
+  branch          String    @db.VarChar(255)
+  commit          String?   @db.VarChar(64)
+  state           String    @default("preparing") @db.VarChar(32)
+  startedByUserId String    @map("started_by_user_id") @db.Uuid
+  startedAt       DateTime  @default(now()) @map("started_at")
+  finishedAt      DateTime? @map("finished_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, investigationId])
+  @@index([projectId, startedAt(sort: Desc)])
+  @@map("security_project_reviews")
+}
+
+model SecurityFindingTicket {
+  id              String   @id @default(uuid()) @db.Uuid
+  projectId       String   @map("project_id") @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  investigationId String   @map("investigation_id") @db.VarChar(64)
+  findingId       String   @map("finding_id") @db.VarChar(64)
+  taskId          String   @unique @map("task_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  task    Task    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, findingId])
+  @@map("security_finding_tickets")
 }

@@ -1,0 +1,65 @@
+{
+  "en-GB": {
+    "ClientsCalendar:schedule.unconfirmed": "We couldn’t confirm the meeting. It may already be on your calendar. Check before sending again.",
+    "ClientsCalendar:schedule.checkCalendar": "Check my calendar",
+    "ClientsCalendar:schedule.checkUnavailable": "Couldn’t load your calendar.",
+    "ClientsCalendar:schedule.checkTime": "Meeting time: {{time}}",
+    "ClientsCalendar:schedule.checkProvider": "Open your calendar provider and check this time before sending again.",
+    "ClientsCalendar:schedule.noEventsAtTime": "No events were returned for this time. Check your calendar provider before sending again.",
+    "ClientsCalendar:schedule.confirmAbsent": "I checked and the meeting is missing"
+  },
+  "en-US": {
+    "ClientsCalendar:schedule.unconfirmed": "We couldn’t confirm the meeting. It may already be on your calendar. Check before sending again.",
+    "ClientsCalendar:schedule.checkCalendar": "Check my calendar",
+    "ClientsCalendar:schedule.checkUnavailable": "Couldn’t load your calendar.",
+    "ClientsCalendar:schedule.checkTime": "Meeting time: {{time}}",
+    "ClientsCalendar:schedule.checkProvider": "Open your calendar provider and check this time before sending again.",
+    "ClientsCalendar:schedule.noEventsAtTime": "No events were returned for this time. Check your calendar provider before sending again.",
+    "ClientsCalendar:schedule.confirmAbsent": "I checked and the meeting is missing"
+  },
+  "cs": {
+    "ClientsCalendar:schedule.unconfirmed": "Schůzku se nepodařilo potvrdit. Možná už je ve vašem kalendáři. Před dalším odesláním kalendář zkontrolujte.",
+    "ClientsCalendar:schedule.checkCalendar": "Zkontrolovat můj kalendář",
+    "ClientsCalendar:schedule.checkUnavailable": "Kalendář se nepodařilo načíst.",
+    "ClientsCalendar:schedule.checkTime": "Čas schůzky: {{time}}",
+    "ClientsCalendar:schedule.checkProvider": "Před dalším odesláním otevřete kalendář u svého poskytovatele a zkontrolujte tento čas.",
+    "ClientsCalendar:schedule.noEventsAtTime": "Pro tento čas se nenačetly žádné události. Před dalším odesláním zkontrolujte kalendář u svého poskytovatele.",
+    "ClientsCalendar:schedule.confirmAbsent": "Zkontroloval(a) jsem kalendář a schůzka v něm chybí"
+  },
+  "de": {
+    "ClientsCalendar:schedule.unconfirmed": "Die Besprechung konnte nicht bestätigt werden. Sie steht möglicherweise bereits in Ihrem Kalender. Prüfen Sie das vor dem erneuten Senden.",
+    "ClientsCalendar:schedule.checkCalendar": "Meinen Kalender prüfen",
+    "ClientsCalendar:schedule.checkUnavailable": "Ihr Kalender konnte nicht geladen werden.",
+    "ClientsCalendar:schedule.checkTime": "Zeit der Besprechung: {{time}}",
+    "ClientsCalendar:schedule.checkProvider": "Öffnen Sie vor dem erneuten Senden den Kalender bei Ihrem Anbieter und prüfen Sie diesen Zeitpunkt.",
+    "ClientsCalendar:schedule.noEventsAtTime": "Für diesen Zeitpunkt wurden keine Termine angezeigt. Prüfen Sie vor dem erneuten Senden den Kalender bei Ihrem Anbieter.",
+    "ClientsCalendar:schedule.confirmAbsent": "Ich habe den Kalender geprüft. Die Besprechung fehlt"
+  },
+  "es": {
+    "ClientsCalendar:schedule.unconfirmed": "No se pudo confirmar la reunión. Puede que ya esté en tu calendario. Compruébalo antes de volver a enviarla.",
+    "ClientsCalendar:schedule.checkCalendar": "Consultar mi calendario",
+    "ClientsCalendar:schedule.checkUnavailable": "No se pudo cargar tu calendario.",
+    "ClientsCalendar:schedule.checkTime": "Hora de la reunión: {{time}}",
+    "ClientsCalendar:schedule.checkProvider": "Abre el calendario de tu proveedor y comprueba esta hora antes de volver a enviar la invitación.",
+    "ClientsCalendar:schedule.noEventsAtTime": "No se mostraron eventos para esta hora. Consulta el calendario de tu proveedor antes de volver a enviar la invitación.",
+    "ClientsCalendar:schedule.confirmAbsent": "He comprobado que la reunión no aparece"
+  },
+  "fr": {
+    "ClientsCalendar:schedule.unconfirmed": "La réunion n’a pas pu être confirmée. Elle figure peut-être déjà dans votre calendrier. Vérifiez avant de renvoyer l’invitation.",
+    "ClientsCalendar:schedule.checkCalendar": "Vérifier mon calendrier",
+    "ClientsCalendar:schedule.checkUnavailable": "Impossible de charger votre calendrier.",
+    "ClientsCalendar:schedule.checkTime": "Heure de la réunion : {{time}}",
+    "ClientsCalendar:schedule.checkProvider": "Ouvrez le calendrier de votre fournisseur et vérifiez ce créneau avant de renvoyer l’invitation.",
+    "ClientsCalendar:schedule.noEventsAtTime": "Aucun événement ne s’affiche pour ce créneau. Vérifiez le calendrier de votre fournisseur avant de renvoyer l’invitation.",
+    "ClientsCalendar:schedule.confirmAbsent": "J’ai vérifié et la réunion est absente"
+  },
+  "it": {
+    "ClientsCalendar:schedule.unconfirmed": "Non è stato possibile confermare la riunione. Potrebbe essere già nel tuo calendario. Controlla prima di inviare di nuovo.",
+    "ClientsCalendar:schedule.checkCalendar": "Controlla il mio calendario",
+    "ClientsCalendar:schedule.checkUnavailable": "Impossibile caricare il tuo calendario.",
+    "ClientsCalendar:schedule.checkTime": "Ora della riunione: {{time}}",
+    "ClientsCalendar:schedule.checkProvider": "Apri il calendario del tuo fornitore e controlla questo orario prima di inviare di nuovo.",
+    "ClientsCalendar:schedule.noEventsAtTime": "Non sono stati mostrati eventi per questo orario. Controlla il calendario del tuo fornitore prima di inviare di nuovo.",
+    "ClientsCalendar:schedule.confirmAbsent": "Ho controllato e la riunione non c’è"
+  }
+}

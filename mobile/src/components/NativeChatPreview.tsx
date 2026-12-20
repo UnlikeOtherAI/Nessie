@@ -13,7 +13,8 @@ import type { NativeShellPresentation } from './native-shell-presentation'
 import { nativeChatApiOrigin, nativeChatGrant } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
 import {
-  claimsNativeClientsStack, nativeChatShellCapabilities, readNativeClientsSections, type NativeShellInfo,
+  claimsNativeClientsStack, nativeChatShellCapabilities, readNativeClientsSections,
+  resolveChatPreviewEnabled, type NativeShellInfo,
 } from '../lib/native-shell'
 import { nativeChatPalette } from './native-chat-palette'
 import {
@@ -39,9 +40,13 @@ type Grant = {
 }
 export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
 const installedChat = APP_VARIANT.id === 'nessie' && chatApiOrigin ? getChatModule() : null
-export const chatPreviewEnabled = Boolean(installedChat && !hasAndroidPages
-  && (__DEV__ || process.env.EXPO_PUBLIC_RELEASE_CHANNEL === 'direct')
-  && process.env.EXPO_PUBLIC_NATIVE_CHAT_PREVIEW === '1')
+export const chatPreviewEnabled = resolveChatPreviewEnabled({
+  installed: Boolean(installedChat && !hasAndroidPages),
+  platform: Platform.OS,
+  dev: __DEV__,
+  releaseChannel: process.env.EXPO_PUBLIC_RELEASE_CHANNEL,
+  envValue: process.env.EXPO_PUBLIC_NATIVE_CHAT_PREVIEW,
+})
 /**
  * The app presents the page's screens, web ones included, in a system navigation
  * stack (modules/nessie-chat/ios/PhoneStack.swift): every screen on an iPhone, the
@@ -104,6 +109,7 @@ export function useNativeChatPreview(
   }) | undefined>(undefined)
   const queueHandoff = (pending?: AndroidHandoff) => { handoff.current = pending }
   const [painted, setPainted] = useState<string | null>(null)
+  const [editingOwner, setEditingOwner] = useState<string>()
   const sendAction = useCallback((event: NativeChatAction) => {
     runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(event)}}))`)
   }, [runScript])
@@ -178,11 +184,13 @@ export function useNativeChatPreview(
     setCreationOwner(null)
     sendNativeStack({ t: 'reset' })
     clientsStackGeneration.current = null
-    setStackTop(NATIVE_STACK_IDLE)
+    // The native stack decides whether `reset` clears a cached cold-start home
+    // or leaves it on screen while the WebView boots, and reports its own state.
+    if (!capabilities.nativeStack) setStackTop(NATIVE_STACK_IDLE)
     liveColumns.current = []
     liveAdmissions.current = []
     chatModule?.retire(''); setAdmissions([]); setColumnState([]); setDestination(null); setWebMenuOpen(false)
-  }, [])
+  }, [capabilities.nativeStack])
   const leaveClientsStack = useCallback(() => {
     if (clientsStackGeneration.current === null) return
     clientsStackGeneration.current = null
@@ -396,7 +404,7 @@ export function useNativeChatPreview(
     const palette = nativeChatPalette(theme, 0, locale)
     if (nativePages) {
       const sheet = sheets.at(-1)
-      return sheet && androidRoute.current.admits(sheet) ? <AndroidPage key={sheet.owner} owner={sheet.owner}
+      return sheet && androidRoute.current.admits(sheet) ? <AndroidPage key={sheet.owner} owner={sheet.owner} presented
         palette={{ ...palette, sheet: 'true' }} onAction={({ nativeEvent }) => {
           if (sheet.owner === nativeEvent.owner && androidRoute.current.admits(sheet)) sendAction(nativeEvent)
         }} /> : null
@@ -413,6 +421,7 @@ export function useNativeChatPreview(
   const homeAction = (nativeEvent: NativeChatAction, owner: string) => {
     if (nativeEvent.id === 'team-picker') runScript('window.__nessieToggleTeamMenu?.(16)')
     else if (nativeEvent.id === 'account') runScript('window.__nessieToggleAccountMenu?.()')
+    else if (nativeEvent.id === 'present-account-web') runScript('window.__nessieOpenWebAccountMenu?.()')
     else if (nativeEvent.id === 'create' && nativeEvent.value.startsWith('channel:')) {
       const projectId = nativeEvent.value.slice('channel:'.length)
       runScript(`window.__nessieCreateChannelForProject?.(${JSON.stringify(projectId)})`)
@@ -425,6 +434,12 @@ export function useNativeChatPreview(
     else sendAction(nativeEvent)
   }
   const send = ({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
+    if (nativePages && nativeEvent.id === 'defer-push') {
+      if (androidPage?.owner === nativeEvent.owner && androidRoute.current.admits(androidPage)) {
+        setEditingOwner(nativeEvent.value === 'true' ? nativeEvent.owner : undefined)
+      }
+      return
+    }
     if (webMenuOpen && !(nativePages && (nativeEvent.id === 'renew' || nativeEvent.id === 'present-web'))) return
     const column = liveColumns.current.find(item => nativeEvent.owner === item.kind + '/' + item.owner)
     if (column) {
@@ -545,6 +560,7 @@ export function useNativeChatPreview(
   return { queueHandoff, receiveColumn, documentReady, active, homeShowing, nativeChannelsRoot, nativeSheetOpen,
     stackActive, overlayOpen, renderHome, renderSheets, renderStack, stackTop, webOverlay,
     androidAddress: androidPage?.path,
+    deferPush: nativePages && (nativeSheetOpen || Boolean(androidPage && editingOwner === androidPage.owner)),
     stableFrame: Boolean(destination), coversWeb,
     receive, render, retire, setWebMenuOpen }
 }

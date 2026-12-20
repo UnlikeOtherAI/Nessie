@@ -97,6 +97,7 @@
   },
   "builds": {
     "dashboard": "V zasebnem računalniku Nessie Computer s krmilnikom se prijavite z ukazom bella login in dovolite Builderello med lokalnimi aplikacijami. V Dev › Builderella izberite skupino in se prijavite s svojim žetonom za Builderello. Ob zamenjavi skupine se odjavite.",
+    "adaptive": "V aplikaciji Builderella odprite Machines ter primerjajte povprečno porabo procesorja in začasne omejitve za nova opravila. Izberite računalnik, da vidite, zakaj se je omejitev znižala in kako poteka njena obnova.",
     "title": "Dev › Machines › Builds",
     "text": "Z dostopom do storitve Builderella v ekipi primerjajte rezervirano procesorsko moč in pomnilnik z dejansko porabo. Odprite gradnjo in preverite korake in čakanje. Dolgo trajanje ne dokazuje zastoja. Prosite pomočnika za pregled. Ustavitev zahteva dovoljenje in ločeno potrditev. Viri se sprostijo po čiščenju. Skupna gradnja se lahko nadaljuje brez vas. Če meritve manjkajo, prosite skrbnika, naj preveri povezavo ekipe in vaš dostop do projekta ter računalnika. V klepetu projekta vprašajte tehničnega direktorja o gradnjah projekta. Zasebne podatke v odgovoru vidite samo vi. Zasebni sprožilci uporabljajo dovoljenja lastnika. Sprožilci ekipe uporabljajo dovoljenja agenta in izpustijo zasebne računalnike. Delo na zahtevku ne omogoča dostopa do gradenj.",
     "revision": "Odprite opravilo v Dev › Work, da vidite povezane gradnje. Podrobnosti gradnje prikazujejo revizijo izvorne kode in rezultat neodvisnega preverjanja, če je na voljo. Ko pošljete novo revizijo, prejšnji rezultat ostane povezan s preizkušeno revizijo."
@@ -144,7 +145,7 @@
       "T3 Code odpre stran za prijavo, ki navaja Nessie. Odobrite ga s kodo za seznanjanje iz <strong>Nastavitve → Skupna raba in dostop</strong> ali iz brskalnika, ki je že prijavljen v T3 Code. Izberite <strong>Pod nadzorom</strong> ali način z več dostopa: <strong>Samo za branje</strong> Nessie ne dovoli zaganjati niti.",
       "Nazaj v <strong>Dev → Naprave</strong> razdelek T3 Code pove, da je vaš T3 Code povezan, vendar ga Dev še ne uporablja. Pritisnite <strong>Uporabi za Dev</strong>.",
       "Pod <strong>Teče na</strong> izberite računalnik, na katerem teče T3 Code. Ure, omejitev sej in začasna zaustavitev tega računalnika nato veljajo za niti, ki jih agenti zaženejo tam.",
-      "Izberite, kateri agenti ga smejo uporabljati: v <strong>Admin › Aplikacije in povezave</strong> odprite svoj T3 Code in vklopite agente pod <strong>Agenti z dostopom</strong>. Razdelek T3 Code na strani Naprave jih nato našteje."
+      "Vnaprej odobreni koordinatorji ekipe (kot je vaš CTO z dostopom operaterja projekta) samodejno prejmejo dostop takoj, ko pritisnete <strong>Uporabi za Dev</strong>. Če želite dovoliti ali odstraniti katerega koli agenta, odprite svoj T3 Code v <strong>Admin › Aplikacije in povezave</strong> pod <strong>Agenti z dostopom</strong>. Razdelek T3 Code na strani Naprave navaja vse dovoljene."
     ],
     "states": "Stolpec <strong>Povezava</strong> pove <strong>Povezano</strong>, <strong>Ne odgovarja</strong> (preverite, ali T3 Code teče na tej napravi) ali <strong>Odjavljeno</strong> (povežite ga znova). Prijava Nessie v T3 Code velja 30 dni; po tem ga povežite znova. Dostop Nessie lahko prekličete v T3 Code pod <strong>Nastavitve → Skupna raba in dostop</strong>.",
     "who": "Samo vi vidite projekte svojega T3 Code in lahko spremenite, kje teče. Drugi v ekipi vidijo, ali je povezan in kateri agenti ga smejo uporabljati.",
@@ -272,5 +273,10 @@
     "title": "Urejanje sej T3 Code",
     "text": "V Dev → Work → Vse seje programiranja odprite ⋯, da sejo pripnete, odložite, zaključite ali arhivirate. Skupine lahko združujejo seje iz več računalnikov. Arhivirano sejo lahko obnovite. Meni je tudi v seji, zahtevku in dnevniku. Glavna seja ostane odprta, dokler je zahtevek v delu ali v pregledu.",
     "availability": "V meniju opravila in dnevnika lahko sejo zaključite, znova odprete, združite v skupino, arhivirate ali obnovite. V T3 Code v Nastavitve → Labs vklopite Thread Groups."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Odprite <strong>Dev → DeepTest</strong>, preberite vzorčno poročilo ter z vzorčnimi podatki preizkusite preverjanje identitete in sporazum.",
+    "access": "Nato odprite <strong>Dostop</strong> in si oglejte vzorčni sporazum ter simulirano stanje preverjanja identitete. Seznam oseb se prikaže, ko je na tem zavihku varnostni projekt."
   }
 }

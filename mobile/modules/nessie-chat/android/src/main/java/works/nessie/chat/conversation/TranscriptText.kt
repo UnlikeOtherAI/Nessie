@@ -1,9 +1,16 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.semantics
@@ -24,9 +31,14 @@ internal data class TranscriptPart(
     val quote: Boolean = false,
     val rule: Boolean = false,
     val table: List<List<String>> = emptyList(),
+    val columns: List<TranscriptColumn> = emptyList(),
+    val indent: Int = 0,
+    val children: List<TranscriptPart> = emptyList(),
 )
 
-private val checkItem = Regex("""^ {0,3}[-*+] +\[( |x|X)]\s+(.+)$""")
+internal enum class TranscriptColumn { Start, Center, End }
+
+private val checkItem = Regex("""^ {0,12}[-*+] +\[( |x|X)]\s+(.+)$""")
 private val quoted = Regex("""^ {0,3}> ?(.*)$""")
 private val ruleLine = Regex("""^ {0,3}(-{3,}|\*{3,}|_{3,})\s*$""")
 private val alignment = Regex(""":?-{3,}:?""")
@@ -36,7 +48,7 @@ private fun cells(line: String): List<String> =
 
 private val fence = Regex("""^ {0,3}(`{3,}|~{3,})(.*)$""")
 private val heading = Regex("""^ {0,3}#{1,6}[ \t]+(.+)$""")
-private val listItem = Regex("""^ {0,3}([-+*]|[0-9]{1,9}[.)]) +(.+)$""")
+private val listItem = Regex("""^ {0,12}([-+*]|[0-9]{1,9}[.)]) +(.+)$""")
 private val inline = Regex(
     """\\[^\w\s]|(?<!`)(`+)([^\n]+?)\1(?!`)|\[([^\[\]\n]{1,500})\]\(([^()\s]{1,2048})\)""" +
         """|https?://[^\s<>`]+|\*\*\*[^\n]+?\*\*\*|___[^\n]+?___|\*\*[^\n]+?\*\*""" +
@@ -79,9 +91,17 @@ internal fun transcriptRuns(source: String): List<NessieRichRun> = buildList {
 }
 
 /** Code never emits links or mentions. An unfinished fence is common in a streaming reply. */
-internal fun transcriptParts(source: String): List<TranscriptPart> = buildList {
+internal fun transcriptParts(source: String, depth: Int = 0): List<TranscriptPart> = buildList {
     if (source.isEmpty()) return@buildList
     val lines = mutableListOf<String>()
+    val quotation = mutableListOf<String>()
+    fun flushQuote() {
+        if (quotation.isEmpty()) return
+        val body = quotation.joinToString("\n")
+        quotation.clear()
+        val inner = transcriptParts(body, depth + 1)
+        if (inner.isNotEmpty()) add(TranscriptPart(body, quote = true, children = inner))
+    }
     var marker = ""
     var language = ""
     fun flush() {
@@ -99,23 +119,37 @@ internal fun transcriptParts(source: String): List<TranscriptPart> = buildList {
         }
         val title = heading.matchEntire(text)?.groupValues?.get(1)
         val task = checkItem.matchEntire(text)
-        val quote = quoted.matchEntire(text)?.groupValues?.get(1)
         val item = listItem.matchEntire(text)
-        val body = title ?: task?.groupValues?.get(2) ?: quote ?: item?.groupValues?.get(2) ?: text
+        val body = title ?: task?.groupValues?.get(2) ?: item?.groupValues?.get(2) ?: text
         val runs = transcriptRuns(body)
         val rows = if ('|' in body) body.lines().map(::cells) else emptyList()
-        val table = if (rows.size >= 2 && rows.first().size > 1 && rows[1].all(alignment::matches) &&
+        val table = if (rows.size >= 2 && rows.first().size in 2..64 && rows[1].all(alignment::matches) &&
             rows.all { it.size == rows.first().size }) listOf(rows.first()) + rows.drop(2) else emptyList()
+        val columns = if (table.isEmpty()) emptyList() else rows[1].map {
+            when {
+                !it.endsWith(':') -> TranscriptColumn.Start
+                it.startsWith(':') -> TranscriptColumn.Center
+                else -> TranscriptColumn.End
+            }
+        }
         val listMarker = item?.groupValues?.get(1)
         add(TranscriptPart(
             runs.joinToString("") { it.text }, heading = title != null,
             strong = runs.singleOrNull()?.bold == true, runs = runs,
             checked = task?.groupValues?.get(1)?.equals("x", true),
             marker = listMarker?.let { if (it.length == 1) "•" else it },
-            quote = quote != null, table = table,
+            indent = (text.length - text.trimStart(' ').length).div(2).coerceAtMost(4),
+            table = table, columns = columns,
         ))
     }
     for (line in source.lineSequence()) {
+        val quote = if (marker.isEmpty() && depth < 6) quoted.matchEntire(line) else null
+        if (quote != null) {
+            flush()
+            quotation.add(quote.groupValues[1])
+            continue
+        }
+        flushQuote()
         val delimiter = fence.matchEntire(line)
         if (marker.isNotEmpty()) {
             if (delimiter != null && delimiter.groupValues[1].startsWith(marker) && delimiter.groupValues[2].isBlank()) {
@@ -128,7 +162,7 @@ internal fun transcriptParts(source: String): List<TranscriptPart> = buildList {
             language = delimiter.groupValues[2].trim().takeWhile { !it.isWhitespace() }
         } else if (line.isBlank()) {
             flush()
-        } else if (heading.matches(line) || listItem.matches(line) || quoted.matches(line) || ruleLine.matches(line)) {
+        } else if (heading.matches(line) || listItem.matches(line) || ruleLine.matches(line)) {
             flush()
             lines.add(line)
             flush()
@@ -137,6 +171,7 @@ internal fun transcriptParts(source: String): List<TranscriptPart> = buildList {
             lines.add(line)
         }
     }
+    flushQuote()
     flush()
 }
 
@@ -149,6 +184,11 @@ internal fun TranscriptText(session: PageSession, content: String) {
             if (url.startsWith("/")) session.open(url) else runCatching { handler.openUri(url) }
         }
     }
+    TranscriptBlocks(parts, openLink)
+}
+
+@Composable
+private fun TranscriptBlocks(parts: List<TranscriptPart>, openLink: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
         for (part in parts) {
             when {
@@ -157,10 +197,11 @@ internal fun TranscriptText(session: PageSession, content: String) {
                     NessieCodeBlock(part.text, wraps = false)
                 }
                 part.rule -> NessieDivider()
-                part.quote -> NessieInset {
-                    NessieRichText(part.runs, selectable = true, onLink = openLink)
-                }
-                part.marker != null -> Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
+                part.quote -> NessieInset { TranscriptBlocks(part.children, openLink) }
+                part.marker != null -> Row(
+                    Modifier.padding(start = NessieSpace.s12 * part.indent),
+                    horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6),
+                ) {
                     val checked = part.checked
                     if (checked == null) {
                         NessieText(part.marker)
@@ -172,7 +213,7 @@ internal fun TranscriptText(session: PageSession, content: String) {
                     }
                     NessieRichText(part.runs, Modifier.weight(1f), selectable = true, onLink = openLink)
                 }
-                part.table.isNotEmpty() -> TranscriptTable(part.table, openLink)
+                part.table.isNotEmpty() -> TranscriptTable(part, openLink)
                 else -> NessieRichText(
                     part.runs,
                     role = if (part.heading) NessieTextRole.Heading else NessieTextRole.Body,
@@ -186,17 +227,26 @@ internal fun TranscriptText(session: PageSession, content: String) {
 }
 
 @Composable
-private fun TranscriptTable(rows: List<List<String>>, openLink: (String) -> Unit) {
-    val cells = remember(rows) { rows.map { row -> row.map(::transcriptRuns) } }
-    NessieSection {
-        for ((index, row) in cells.withIndex()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
-                for (cell in row) {
-                    NessieRichText(
-                        cell, Modifier.weight(1f),
-                        role = if (index == 0) NessieTextRole.BodyStrong else NessieTextRole.Body,
-                        selectable = true, onLink = openLink,
-                    )
+private fun TranscriptTable(part: TranscriptPart, openLink: (String) -> Unit) {
+    val cells = remember(part.table) { part.table.map { row -> row.map(::transcriptRuns) } }
+    BoxWithConstraints {
+        val minimum = NessieSize.touchTarget * 2 * part.columns.size
+        val width = if (constraints.hasBoundedWidth) maxOf(maxWidth, minimum) else minimum
+        NessieSection(Modifier.horizontalScroll(rememberScrollState()).width(width)) {
+            for ((index, row) in cells.withIndex()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
+                    for ((column, cell) in row.withIndex()) {
+                        val alignment = when (part.columns[column]) {
+                            TranscriptColumn.Start -> Alignment.Start
+                            TranscriptColumn.Center -> Alignment.CenterHorizontally
+                            TranscriptColumn.End -> Alignment.End
+                        }
+                        NessieRichText(
+                            cell, Modifier.weight(1f).wrapContentWidth(alignment),
+                            role = if (index == 0) NessieTextRole.BodyStrong else NessieTextRole.Body,
+                            selectable = true, onLink = openLink,
+                        )
+                    }
                 }
             }
         }

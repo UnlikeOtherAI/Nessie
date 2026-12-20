@@ -4,7 +4,7 @@ import { isUoaGuestRole, type UoaSessionIdentity } from '@nessie/schemas'
 import { loadUoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import { assuranceReportedByOrgMe, UOA_DECISION_MAX_AGE_MS, validateUoaAssurance } from './uoa-assurance-validation.js'
 import { checkUoaCustody, type UoaAssuranceResolver } from './uoa-assurance-custody.js'
-import { UoaOrgRequestRejectedError } from './uoa-org-request.js'
+import { isUoaAuthorizationUnavailableRejection, UoaOrgRequestRejectedError } from './uoa-org-request.js'
 import { resolveLiveEntitlementDecision, type LiveEntitlements,
   type ResolveLiveEntitlementsDeps, type UoaLiveEntitlementsPrisma } from './uoa-live-entitlements.js'
 import { registerUoaLiveCache } from './uoa-live-cache.js'
@@ -215,7 +215,8 @@ export const createUoaHumanAdmission = (
           expiresAt = renewed.expiresAt
           proofDeadline = renewed.expiresAt
         } catch (error) {
-          if (error instanceof UoaOrgRequestRejectedError && error.statusCode < 500 && error.statusCode !== 408 && error.statusCode !== 429) return { status: 'denied', interactionRequired: true }
+          if (error instanceof UoaOrgRequestRejectedError && error.statusCode < 500
+            && !isUoaAuthorizationUnavailableRejection(error)) return { status: 'denied', interactionRequired: true }
           return { status: 'unavailable' }
         }
       } else {

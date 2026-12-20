@@ -40,6 +40,9 @@ import { NativeConnectionRecovery } from './src/components/NativeConnectionRecov
 import {
   nativeShellPresentationFor,
   reduceNativeShellPresentation,
+  shouldAcceptPresentationMessage,
+  shouldPersistStartupTheme,
+  startupThemeSnapshot,
 } from './src/components/native-shell-presentation'
 import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
 import { nativeTeamPickerAvailable, useNativeTeamPicker } from './src/components/NativeTeamPicker'
@@ -149,9 +152,8 @@ const Shell = (): React.JSX.Element => {
   const { duoLayout, insets, nativeFormFactor } = display
   const sideTabs = duoLayout !== null
   const [index, setIndex] = useState(() => tabIndexForSection(DEFAULT_LAST_KNOWN_SCREEN.section))
-  const [navigationTabs, setNavigationTabs] = useState(() => (
-    (nativeChannelsHomeEnabled ? readStartupNativeTabs() : null) ?? TABS
-  ))
+  const [initialStartupTabs] = useState(() => readStartupNativeTabs())
+  const [navigationTabs, setNavigationTabs] = useState(() => initialStartupTabs ?? TABS)
   // Bridge messages and native reorder events can arrive before React commits the next render.
   const tabsRef = useRef(navigationTabs)
   const applyNavigationTabs = (tabs: typeof TABS) => {
@@ -179,14 +181,19 @@ const Shell = (): React.JSX.Element => {
   // hardware Back consumption; a `nessie:back-state` kept around during the
   // admin's transition no longer overrides it (native-shell-message-handler.ts).
   const screenActiveRef = useRef(false)
+  const [initialStartupTheme] = useState(() => readStartupNativeTheme())
   const [presentation, dispatchPresentation] = useReducer(
     reduceNativeShellPresentation,
     APP_VARIANT.chrome,
     (chrome) => {
       const base = nativeShellPresentationFor(chrome)
-      const cached = nativeChannelsHomeEnabled ? readStartupNativeTheme() : null
-      return cached ? reduceNativeShellPresentation(base, cached) : base
+      return initialStartupTheme ? reduceNativeShellPresentation(base, initialStartupTheme) : base
     },
+  )
+  const presentationRef = useRef(presentation)
+  presentationRef.current = presentation
+  const lastSavedThemeJsonRef = useRef<string | null>(
+    initialStartupTheme ? JSON.stringify(initialStartupTheme) : null,
   )
   const [dismissCreationMenuVersion, dismissNativeMenus] = useReducer(
     (version: number) => version + 1,
@@ -245,21 +252,34 @@ const Shell = (): React.JSX.Element => {
   }, [currentPath, index, lastKnownScreen.section, nativeCopy, navigationTabs, padStack,
     presentation.attentionBadges, presentation.creationOffersTicket, presentation.creationOffersProject])
   useEffect(() => {
-    if (!nativeChannelsHomeEnabled && !androidLaunch) return
     let active = true
-    void recallNativeTheme().then(message => {
-      if (active && message && !currentPathRef.current) dispatchPresentation(message)
-    })
-    void recallNativeTabs().then(tabs => {
-      if (!active || !tabs || tabsRef.current !== TABS || currentPathRef.current) return
-      applyNavigationTabs(tabs)
-      if (androidLaunch) {
-        const next = launchTab(tabs, pendingTabKey.current ?? 'channels')
-        if (next >= 0) setIndex(next)
-      }
-    })
+    if (!initialStartupTheme) {
+      void recallNativeTheme().then(message => {
+        if (!active || !message || currentPathRef.current !== null) return
+        if (!shouldAcceptPresentationMessage(
+          presentationRef.current,
+          message,
+          { currentPath: currentPathRef.current },
+        )) return
+        const next = reduceNativeShellPresentation(presentationRef.current, message)
+        if (next !== presentationRef.current) {
+          presentationRef.current = next
+          dispatchPresentation(message)
+        }
+      })
+    }
+    if (!initialStartupTabs && (nativeChannelsHomeEnabled || androidLaunch)) {
+      void recallNativeTabs().then(tabs => {
+        if (!active || !tabs || tabsRef.current !== TABS || currentPathRef.current) return
+        applyNavigationTabs(tabs)
+        if (androidLaunch) {
+          const next = launchTab(tabs, pendingTabKey.current ?? 'channels')
+          if (next >= 0) setIndex(next)
+        }
+      })
+    }
     return () => { active = false }
-  }, [androidLaunch])
+  }, [androidLaunch, initialStartupTabs, initialStartupTheme])
   const kelpie = useNativeKelpie(ADMIN_URL, runScript)
   const fileExporter = useMemo(() => createNativeFileExporter(
     createNativeExportFile,
@@ -322,6 +342,7 @@ const Shell = (): React.JSX.Element => {
     replayPendingPushPath,
   } = useNativePushNavigation({
     cachePushPath,
+    defer: chatPreview.deferPush,
   })
 
   const directStart = androidLaunch && !webViewMounted
@@ -364,13 +385,13 @@ const Shell = (): React.JSX.Element => {
 
   // A broken native mount must relinquish the launch surface before falling back.
   useEffect(() => {
-    if (webViewMounted || (androidLaunch && menuPainted)) return undefined
+    if (webViewMounted || start.rotating || (androidLaunch && menuPainted)) return undefined
     const timer = setTimeout(() => {
       if (androidLaunch) { cancelAndroidLaunch(); setAndroidLaunch(false) }
       wakeWebView()
     }, androidLaunch ? 4000 : 700)
     return () => clearTimeout(timer)
-  }, [webViewMounted, wakeWebView, androidLaunch, menuPainted])
+  }, [webViewMounted, wakeWebView, androidLaunch, menuPainted, start.rotating])
 
   // Orientation changes keep the WebView mounted. Re-publish the shell shape
   // so the hosted admin switches between the phone stack and fixed two-column
@@ -626,9 +647,25 @@ const Shell = (): React.JSX.Element => {
       dismissNativeMenus,
       dismissNotifications: () => void dismissNativeNotificationCards().catch(() => undefined),
       dispatchPresentation: (message) => {
-        rememberNativeTheme(message)
-        saveStartupNativeTheme(message)
+        const current = presentationRef.current
+        const path = currentPathRef.current
+        if (!shouldAcceptPresentationMessage(current, message, { currentPath: path })) return
+        const next = reduceNativeShellPresentation(current, message)
+        if (next === current) return
+        presentationRef.current = next
         dispatchPresentation(message)
+        if (shouldPersistStartupTheme(current, next, message, {
+          authGate: path !== null && isAuthGateRoute(path),
+          currentPath: path,
+        })) {
+          const snapshot = startupThemeSnapshot(next)
+          const serialized = JSON.stringify(snapshot)
+          if (serialized !== lastSavedThemeJsonRef.current) {
+            lastSavedThemeJsonRef.current = serialized
+            rememberNativeTheme(snapshot)
+            saveStartupNativeTheme(snapshot)
+          }
+        }
       },
       ensureNativePushRegistration,
       flushExternalAuthDelivery,
@@ -678,6 +715,7 @@ const Shell = (): React.JSX.Element => {
         if (launchTarget) navigateTo(launchTarget)
         if (isAuthGateRoute(path)) {
           pendingTabKey.current = null
+          lastSavedThemeJsonRef.current = null
           chatPreview.queueHandoff()
           clearCachedNativeHome()
           clearNativeThemeMemory()
@@ -817,6 +855,7 @@ const Shell = (): React.JSX.Element => {
   return (
     <>
     <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}
+      cachedHomeExpected={hasInitialCachedHome && !pendingPushPath}
       hideHostedAccessibility={hasAndroidPages && chatPreview.coversWeb}
       nativeStack={nativeStack ? {
         top: chatPreview.stackTop,
@@ -837,22 +876,27 @@ const Shell = (): React.JSX.Element => {
           onAction={() => undefined} />
       ) : showAndroidLaunch ? theme => (
         <>
-          {start.page && <AndroidPage key={start.page.owner} owner={start.page.owner}
-            presented={start.visible}
-            pointerEvents={start.visible ? 'auto' : 'none'}
-            importantForAccessibility={start.visible ? 'auto' : 'no-hide-descendants'}
-            palette={{
-              ...nativeChatPalette(theme, display.androidKeyboardOpen ? 0
-                : androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale),
-              channelsWidth: String(androidPageColumns(start.page.address,
-                wideAndroid ? display.windowWidth : 0).channelsWidth),
-              waitForDirectory: String(start.page.address === '/channels'),
-              returningMenu: returningMenu(start.page.address) ?? '',
-              restoring: 'true',
-              menuTitle: nativeTabTitles(nativeCopy.tabs, navigationTabs)
-                .find(tab => tab.key === returningMenu(start.page?.address ?? ''))?.title ?? '',
-            }}
-            onAction={({ nativeEvent }) => start.receive(nativeEvent)} />}
+          {[start.page?.parent, start.page].map(entry => {
+            if (!entry) return null
+            const presented = start.visible && entry.owner === start.page?.owner
+            return <AndroidPage key={entry.owner} owner={entry.owner}
+              presented={presented}
+              pointerEvents={presented ? 'auto' : 'none'}
+              importantForAccessibility={presented ? 'auto' : 'no-hide-descendants'}
+              palette={{
+                ...nativeChatPalette(theme, display.androidKeyboardOpen ? 0
+                  : androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale),
+                channelsWidth: String(androidPageColumns(entry.address,
+                  wideAndroid ? display.windowWidth : 0).channelsWidth),
+                waitForDirectory: String(entry.address === '/channels'),
+                sheet: String(!!start.page?.parent && entry.owner === start.page.owner),
+                returningMenu: returningMenu(entry.address) ?? '',
+                restoring: 'true',
+                menuTitle: nativeTabTitles(nativeCopy.tabs, navigationTabs)
+                  .find(tab => tab.key === returningMenu(entry.address))?.title ?? '',
+              }}
+              onAction={({ nativeEvent }) => start.receive(nativeEvent)} />
+          })}
           {start.showCache && <AndroidPage key="android-cached-home" owner="" palette={nativeChatPalette(theme,
             androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale)}
             onAction={({ nativeEvent }) => {
@@ -893,7 +937,8 @@ const Shell = (): React.JSX.Element => {
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display}
-      index={androidPageTab(navigationTabs, index, start.page?.address ?? chatPreview.androidAddress)}
+      index={androidPageTab(navigationTabs, index,
+        start.page?.parent?.address ?? start.page?.address ?? chatPreview.androidAddress)}
       entryReady={bootRecovery.entryReady}
       initialLoadPending={bootRecovery.initialLoadPending}
       launchMenuPending={showAndroidLaunch && !menuPainted}

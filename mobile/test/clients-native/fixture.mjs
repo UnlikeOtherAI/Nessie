@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { androidChannels } from '../android-pages/channels.mjs'
 import { androidWork, proofAttachments } from '../android-pages/work.mjs'
 import { createFirstEmail } from './first-email.mjs'
-import { createClientJourneys } from './journeys.mjs'
+import { createClientJourneys, mailAccountIds } from './journeys.mjs'
 
 const timestamp = '2026-11-04T10:30:00.000Z'
-const form = {
+const sampleForm = {
   blocked: null, buttonLabel: 'Send', challenge: false, channel: true, counts: { total: 0, unread: 0 },
   createdAt: timestamp, description: 'Contact our studio', id: 'c0000000-0000-4000-8000-000000000001',
   fields: [{ help: '', kind: 'email', label: 'Email', options: [], propertyKey: 'email', required: true, tag: 'EMAIL' }],
@@ -15,6 +15,7 @@ const form = {
 }
 
 export function createNativeClientsFixture() {
+  const form = { ...sampleForm }
   let channels = process.env.ANDROID_CHANNELS_FIXTURE === '1' ? androidChannels() : null
   let work = channels && process.env.ANDROID_WORK_FIXTURE === '1' ? androidWork(form) : null
   let journeys = createClientJourneys()
@@ -22,6 +23,13 @@ export function createNativeClientsFixture() {
   let firstEmail = createFirstEmail(marker, journeys.base.ids)
   let sessionOrganization
   const grants = new Set()
+  const removedThreads = new Set()
+  let rsvp = 'needs_action'
+  let loseRsvp = false
+  let roomRole = 'member'
+  let loseMeetingReceipt = false
+  let researchCase = 'budget'
+  const researchRuns = new Map()
   const recordGrant = (grant, origin) => {
     const { ids } = journeys.base
     if (grant.fixtureToken === true && grant.apiOrigin === origin
@@ -42,6 +50,13 @@ export function createNativeClientsFixture() {
       marker = randomUUID()
       firstEmail = createFirstEmail(marker, journeys.base.ids)
       grants.clear()
+      removedThreads.clear()
+      rsvp = 'needs_action'
+      loseRsvp = false
+      roomRole = 'member'
+      loseMeetingReceipt = false
+      researchCase = 'budget'
+      researchRuns.clear()
       denied = false
       replies = 0
       dashboardQueueReads = 0
@@ -52,6 +67,18 @@ export function createNativeClientsFixture() {
       denied = action === 'deny-forms'
     } else if (method === 'POST' && action === 'advance-outbox') {
       journeys.advance()
+    } else if (method === 'POST' && action === 'lose-outbox-receipt') {
+      journeys.loseReceipt()
+    } else if (method === 'POST' && action === 'race-outbox-patch') {
+      journeys.raceEdit()
+    } else if (method === 'POST' && action === 'fail-rsvp') {
+      loseRsvp = true
+    } else if (method === 'POST' && ['room-member', 'room-team', 'room-org'].includes(action)) {
+      roomRole = action.slice(5)
+    } else if (method === 'POST' && action === 'lose-meeting-receipt') {
+      loseMeetingReceipt = true
+    } else if (method === 'POST' && ['research-budget', 'research-identity', 'research-readonly', 'research-finished'].includes(action)) {
+      researchCase = action.slice(9)
     } else if (method !== 'GET' && !(method === 'POST' && firstEmail.control(action))) return { status: 400, data: {} }
     return { status: 200, data: { marker, replies, denied, dashboardQueueReads, grants: [...grants],
       firstEmail: firstEmail.state(), ...journeys.state() } }
@@ -67,8 +94,35 @@ export function createNativeClientsFixture() {
     if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
     }
-    if (channels?.(route, request, ids)) return
-    if (work?.(route, request, ids)) return
+    if (channels?.(route, request, ids, roomRole)) return
+    const products = '/api/v1/integrations/products'
+    const runs = products + '/deep-water/research-runs'
+    if (work && method === 'GET' && pathname === products) {
+      return json([{ id: '90000000-0000-4000-8000-000000000001', slug: 'deep-water', name: 'DeepWater',
+        category: 'research', summary: 'Compare paper stocks.', capabilities: [], surfaces: [],
+        teamEnablement: { enabled: true, teamId: ids.team }, research: { state: 'ready', viewerCanChangeTeam: false } }])
+    }
+    if (work && method === 'POST' && pathname === runs) {
+      const { topic, actionId } = request.postDataJSON()
+      if (!topic || !actionId) return error(400, 'INVALID_BRIEF', 'Missing topic')
+      const id = randomUUID()
+      const editable = ['budget', 'identity'].includes(researchCase)
+      researchRuns.set(runs + '/' + id + '/brief', {
+        id, topic, revision: 3, status: researchCase === 'finished' ? 'completed' : 'drafting',
+        viewer: { canEdit: editable, canStart: editable }, pillars: ['Paper quality', 'Proofing costs'],
+        settings: { depth: 'standard', chapterDepth: 'detailed', languages: ['en'], outputLanguage: 'en' },
+        messages: [{ author: { kind: 'planner' }, content: 'Compare **two** paper stocks.\n\n- Matte\n- Gloss' }],
+        pendingAction: editable ? { kind: 'start', actionId,
+          error: { code: researchCase === 'budget' ? 'budget_exceeded' : 'identity_required' } } : null,
+      })
+      return json({ id })
+    }
+    if (work && method === 'GET' && researchRuns.has(pathname)) return json(researchRuns.get(pathname))
+    if (work?.(route, request, ids, () => {
+      const drop = loseMeetingReceipt
+      loseMeetingReceipt = false
+      return drop
+    })) return
     // Count the native team's projection separately from the embedded admin's fetches.
     if (method === 'GET' && pathname === '/api/v1/comms/overview/queue' && searchParams.get('teamId') === ids.team
       && !request.headers()['sec-fetch-mode'] && !request.headers().referer) {
@@ -85,10 +139,53 @@ export function createNativeClientsFixture() {
     if (pathname === '/api/v1/comms/email/conversations') return method === 'POST'
       ? firstEmail.post(request.postDataJSON(), json, error) : error(405, 'METHOD_NOT_ALLOWED', 'POST required')
     if (firstEmail.active() && pathname === '/api/v1/comms/endpoints' && method === 'GET') return shared(firstEmail.endpoints)
+    const inbox = '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads'
+    if (work && method === 'GET' && pathname === inbox) return shared(data => {
+      const subject = searchParams.get('subject')?.toLowerCase() ?? ''
+      const items = data.items.filter(row => !removedThreads.has(row.id) && row.subject.toLowerCase().includes(subject))
+        .map(row => ({ ...row, hasAttachments: row.id === 'thread-1', replied: row.id === 'thread-2' }))
+      return { ...data, items, estimate: items.length, nextCursor: null }
+    })
+    if (work && method === 'POST' && pathname.startsWith(inbox + '/')) {
+      const body = request.postDataJSON()
+      if (pathname === inbox + '/thread-1/calendar-rsvp') {
+        const status = { accept: 'accepted', tentative: 'tentative', decline: 'declined' }[body.response]
+        if (body.messageId !== 'message-1' || body.inviteUid !== 'print-review' || !status) {
+          return error(400, 'INVALID_RSVP', 'Check the invitation')
+        }
+        if (loseRsvp) {
+          loseRsvp = false
+          return error(503, 'CALENDAR_UNAVAILABLE', 'Calendar unavailable')
+        }
+        rsvp = status
+        return json({ status, conflicts: status === 'declined' ? [] : [{ title: 'Paper samples',
+          start: '2026-11-05T11:00:00.000Z', end: '2026-11-05T11:15:00.000Z' }] })
+      }
+      if (pathname === inbox + '/organise') {
+        if (['archive', 'move', 'trash'].includes(body.action)) {
+          for (const id of body.threadIds) removedThreads.add(id)
+        }
+        return json({ ok: true })
+      }
+      if (pathname === inbox + '/thread-1/create-ticket') return body.confirmSharedProject && body.projectId
+        ? json({ title: body.title }) : error(409, 'CONFIRM_SHARED_PROJECT_REQUIRED', 'Confirm ticket')
+      if (pathname === inbox + '/thread-1/send-to-finance') return body.confirmSharedFinance && body.messageId
+        ? json({}) : error(409, 'CONFIRM_SHARED_FINANCE_REQUIRED', 'Confirm attachment')
+      if (pathname === inbox + '/thread-1/share-channel') return body.channelId && (!body.includeExcerpt || body.confirmSharedChannel)
+        ? json({ path: '/channels/' + body.channelId }) : error(409, 'CONFIRM_SHARED_CHANNEL_REQUIRED', 'Confirm excerpt')
+    }
     if (channels && method === 'GET' && pathname.startsWith('/api/v1/comms/mail/accounts/')
         && /\/threads\/thread-[12]$/.test(pathname)) return shared(data => ({
       ...data, messages: data.messages.map(row => ({ ...row,
-        ...(work && pathname.endsWith('thread-1') ? { attachments: proofAttachments(pathname, row.id) } : {}),
+        ...(work && pathname === inbox + '/thread-1' ? { calendarInvite: {
+          uid: 'print-review', summary: 'Print review', startsAt: '2026-11-05T10:30:00.000Z',
+          endsAt: '2026-11-05T11:30:00.000Z', location: 'Studio 3', organizer: 'casey@example.invalid', status: rsvp,
+        } } : {}),
+        ...(work && pathname === inbox + '/thread-2' ? { deliveryReport: {
+          action: 'failed', status: '5.1.1', finalRecipient: 'proofs@example.invalid', diagnostic: 'Unknown mailbox',
+        } } : {}),
+        ...(work && pathname.endsWith('thread-1') ? { cc: ['studio@example.invalid'],
+          replyTo: 'proofs@example.invalid', attachments: proofAttachments(pathname, row.id) } : {}),
         body: row.body + (row.bodyFormat === 'html'
         ? '<p><a href="mailto:proof+print@studio.invalid?subject=Colour%20proof&amp;body=Hello%20Casey">Email the studio</a></p>'
         : '\r\n> Please check the print budget.') })),
@@ -97,8 +194,9 @@ export function createNativeClientsFixture() {
     if (pathname === '/api/auth/me') return shared(me => {
       const { teamId, organizationId, projectId } = me.context
       sessionOrganization = organizationId
+      const navigation = work ? ['comms', 'channels', 'dev', 'admin'] : ['comms', 'channels', 'admin']
       return { ...me, context: { ...me.context, teamInterface: 'work' },
-        user: { ...me.user, preferences: { navigationSections: { [teamId]: ['comms', 'channels', 'admin'] } } },
+        user: { ...me.user, preferences: { navigationSections: { [teamId]: navigation } } },
         memberships: [{ organizationId, organizationName: 'Example Studio', role: 'owner',
           projects: [{ projectId, projectName: 'Launch', teams: [
             { teamId, teamName: 'Support and Studio Operations', interface: 'work' },
@@ -131,6 +229,7 @@ export function createNativeClientsFixture() {
     })
     if (method === 'GET' && ['/api/v1/comms/newsletter/agents', '/api/v1/comms/newsletter/subscriber-alerts/agents'].includes(pathname)) return json({ agents: [] })
     if (method === 'GET' && pathname === '/api/v1/comms/newsletter/senders') return json({ senders: [] })
+    if (method === 'GET' && pathname === '/api/v1/comms/newsletter/forms/properties') return json({ properties: [] })
     if (method === 'GET' && pathname === '/api/v1/comms/newsletter/subscriber-alerts') return json({
       agentId: null, channel: 'off', cadence: 'daily', timezone: 'Europe/London', agentUnavailable: false, emailUnavailable: false,
     })

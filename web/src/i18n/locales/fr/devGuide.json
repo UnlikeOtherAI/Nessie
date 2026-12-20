@@ -97,6 +97,7 @@
   },
   "builds": {
     "dashboard": "Sur votre Nessie Computer privé qui héberge le contrôleur, utilisez bella login en HTTPS avec certificat épinglé et autorisez Builderella dans les applications locales. Dans Dev › Builderella, choisissez un parc et connectez-vous avec votre jeton Builderella. Changer de parc vous déconnecte. Les machines de travail seules ne figurent pas dans la liste.",
+    "adaptive": "Dans Builderella, ouvrez Machines pour comparer l’utilisation moyenne du processeur et les limites temporaires appliquées aux nouvelles tâches. Sélectionnez une machine pour voir pourquoi sa limite a baissé et où en est son rétablissement.",
     "title": "Dev › Machines › Builds",
     "text": "Avec accès à Builderella dans l’équipe, comparez les réservations de processeur et de mémoire à leur utilisation. Accédez aussi aux builds depuis la capacité ou le moniteur d’un ordinateur. Ouvrez un build pour voir les étapes et le temps d’attente. Sa durée ne prouve pas un blocage. Demandez une analyse à l’assistant. L’arrêt exige une autorisation et une confirmation distincte. Les ressources sont libérées après nettoyage. Un build partagé peut continuer sans vous. Si des mesures manquent, demandez à un administrateur de vérifier la connexion de l’équipe et votre accès au projet et à l’ordinateur. Dans la discussion du projet, interrogez le directeur technique sur les compilations du projet. Vous seul voyez les données privées de la réponse. Les déclencheurs privés utilisent les droits de leur propriétaire. Ceux de l’équipe utilisent les droits de l’agent et excluent les ordinateurs privés. Travailler sur un ticket ne donne pas accès aux compilations.",
     "revision": "Ouvrez un ticket dans Dev › Work pour voir les builds associés. Le détail du build affiche la révision du code source et, s’il est disponible, le résultat de la vérification indépendante. Après l’envoi d’une nouvelle révision, le résultat précédent reste associé à la révision testée."
@@ -144,7 +145,7 @@
       "T3 Code ouvre une page de connexion qui nomme Nessie. Approuvez-la avec un code d’appairage issu de <strong>Settings → Sharing & access</strong>, ou depuis un navigateur déjà connecté à T3 Code. Choisissez <strong>Supervised</strong> ou un mode avec plus d’accès : <strong>Read only</strong> ne permet pas à Nessie de démarrer des fils.",
       "De retour dans <strong>Dev → Machines</strong>, la section T3 Code indique que votre T3 Code est connecté mais que Dev ne l’utilise pas encore. Appuyez sur <strong>Utiliser pour Dev</strong>.",
       "Sous <strong>S’exécute sur</strong>, choisissez l’ordinateur sur lequel T3 Code s’exécute. Les horaires, la limite de sessions et la pause de cet ordinateur s’appliquent alors aux fils que les agents y démarrent.",
-      "Choisissez les agents autorisés à l’utiliser : dans <strong>Administration › Applications et connexions</strong>, ouvrez votre T3 Code et activez les agents sous <strong>Agents autorisés</strong>. La section T3 Code de Machines les liste ensuite."
+      "Les coordinateurs d’équipe préapprouvés (tels que votre CTO avec accès opérateur de projet) obtiennent l’accès automatiquement dès que vous appuyez sur <strong>Utiliser pour Dev</strong>. Pour autoriser ou supprimer un agent, ouvrez votre T3 Code dans <strong>Administration › Applications et connexions</strong> sous <strong>Agents autorisés</strong>. La section T3 Code de Machines les liste ensuite."
     ],
     "states": "La colonne <strong>Connexion</strong> indique <strong>Connecté</strong>, <strong>Ne répond pas</strong> (vérifiez que T3 Code tourne sur cette machine) ou <strong>Déconnecté</strong> (reconnectez-le). La connexion de Nessie à T3 Code dure 30 jours ; ensuite, reconnectez-le. Vous pouvez révoquer l’accès de Nessie dans T3 Code sous <strong>Settings → Sharing & access</strong>.",
     "who": "Vous seul voyez les projets de votre T3 Code et pouvez changer où il s’exécute. Les autres membres de l’équipe voient s’il est connecté et quels agents peuvent l’utiliser.",
@@ -272,5 +273,10 @@
     "title": "Organiser les sessions T3 Code",
     "text": "Dans Dev → Travail → Toutes les sessions de programmation, ouvrez ⋯ pour épingler, reporter, clore ou archiver une session. Un groupe peut réunir des sessions de plusieurs ordinateurs. Ouvrez les archives pour restaurer une session. Le menu est aussi accessible dans la session, le ticket et son journal. La session principale reste ouverte tant que le ticket est en cours ou en révision.",
     "availability": "Le menu du ticket et du journal permet de clore, rouvrir, regrouper, archiver ou restaurer une session. Activez les groupes de fils dans T3 Code, sous Paramètres → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Ouvrez <strong>Dev → DeepTest</strong> pour lire un exemple de rapport et essayer la vérification d’identité et l’accord avec des données fictives.",
+    "access": "Ouvrez ensuite <strong>Accès</strong> pour voir l’accord d’exemple et l’état simulé de votre vérification. La liste des personnes apparaît lorsqu’un projet de sécurité figure dans cet onglet."
   }
 }

@@ -23298,6 +23298,58 @@
         }
       }
     },
+    "DeepWater’s research planner is still answering. Try again once it has replied.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výzkumný plánovač DeepWater ještě odpovídá. Zkuste to znovu, až odpoví."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Rechercheplaner von DeepWater antwortet noch. Versuchen Sie es erneut, sobald er geantwortet hat."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepWater’s research planner is still answering. Try again once it has replied."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepWater’s research planner is still answering. Try again once it has replied."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepWater’s research planner is still answering. Try again once it has replied."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El planificador de investigación de DeepWater todavía está respondiendo. Vuelve a intentarlo cuando haya respondido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le planificateur de recherche de DeepWater répond encore. Réessayez lorsqu’il aura répondu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il pianificatore di ricerca di DeepWater sta ancora rispondendo. Riprova quando avrà risposto."
+          }
+        }
+      }
+    },
     "DeepWater’s status couldn’t be loaded": {
       "localizations": {
         "cs": {
@@ -26156,6 +26208,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Data di scadenza"
+          }
+        }
+      }
+    },
+    "Disable mandatory announcements and resolve announcements awaiting confirmation before protecting this channel.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Než tento kanál nastavíte jako chráněný, vypněte povinná oznámení a vyřešte oznámení čekající na potvrzení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deaktiviere verpflichtende Ankündigungen und kümmere dich um Ankündigungen mit ausstehender Bestätigung, bevor du diesen Kanal schützt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable mandatory announcements and resolve announcements awaiting confirmation before protecting this channel."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable mandatory announcements and resolve announcements awaiting confirmation before protecting this channel."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable mandatory announcements and resolve announcements awaiting confirmation before protecting this channel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva los anuncios obligatorios y resuelve los anuncios pendientes de confirmación antes de proteger este canal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivez les annonces obligatoires et traitez les annonces en attente de confirmation avant de protéger ce canal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva gli annunci obbligatori e gestisci gli annunci in attesa di conferma prima di proteggere questo canale."
           }
         }
       }
@@ -36431,6 +36536,59 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Mandatory announcements require a public channel.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povinná oznámení vyžadují veřejný kanál."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verpflichtende Ankündigungen erfordern einen öffentlichen Kanal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mandatory announcements require a public channel."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mandatory announcements require a public channel."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mandatory announcements require a public channel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los anuncios obligatorios requieren un canal público."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les annonces obligatoires nécessitent un canal public."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli annunci obbligatori richiedono un canale pubblico."
+          }
+        }
+      }
     },
     "Mandatory admin announcements": {
       "extractionState": "manual",
@@ -52424,6 +52582,59 @@
         }
       }
     },
+    "Remove agents, triggers and workflows from this channel before making it read-only.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Než tento kanál nastavíte jen pro čtení, odeberte z něj agenty, spouštěče a pracovní postupy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entferne Agenten, Trigger und Workflows aus diesem Kanal, bevor du ihn auf schreibgeschützt setzt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove agents, triggers and workflows from this channel before making it read-only."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove agents, triggers and workflows from this channel before making it read-only."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove agents, triggers and workflows from this channel before making it read-only."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quita los agentes, los disparadores y los flujos de trabajo de este canal antes de ponerlo en modo de solo lectura."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirez les agents, les déclencheurs et les flux de travail de ce canal avant de le mettre en lecture seule."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi agenti, trigger e flussi di lavoro da questo canale prima di impostarlo in sola lettura."
+          }
+        }
+      }
+    },
     "Remove attachment": {
       "localizations": {
         "cs": {
@@ -52582,6 +52793,59 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Remove my assistant": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odebrat mého asistenta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meinen Assistenten entfernen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove my assistant"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove my assistant"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove my assistant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar mi asistente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer mon assistant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi il mio assistente"
+          }
+        }
+      }
     },
     "Remove pillar %lld": {
       "extractionState": "manual",
@@ -69907,6 +70171,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questo brief non può più essere modificato."
+          }
+        }
+      }
+    },
+    "This brief has already been started or closed.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výzkum podle tohoto zadání už začal nebo bylo zadání uzavřeno."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Recherche zu diesem Briefing wurde bereits gestartet oder das Briefing wurde geschlossen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This brief has already been started or closed."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This brief has already been started or closed."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This brief has already been started or closed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La investigación de este encargo ya ha comenzado o el encargo se ha cerrado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La recherche liée à ce brief a déjà été lancée ou le brief a été fermé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ricerca per questo brief è già iniziata o il brief è stato chiuso."
           }
         }
       }

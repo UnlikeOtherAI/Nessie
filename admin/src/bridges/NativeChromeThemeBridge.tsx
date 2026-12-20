@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import {
   isIosPhoneShell,
   isIpadShell,
   isTransparentColour,
   NATIVE_CHROME_PALETTE_CLASS,
   NATIVE_CHROME_PALETTE_SELECTOR,
+  NATIVE_CONTENT_PALETTE_CLASS,
   NATIVE_LIST_SURFACE_EVENT,
   NATIVE_LIST_SURFACE_SELECTOR,
   readNativeBackdrop,
@@ -37,7 +38,7 @@ const postPalette = (
   theme: NativeChromeThemeMessage,
   backdrop: string,
 ): void => {
-  bridge.postMessage(JSON.stringify(theme))
+  bridge.postMessage(JSON.stringify(backdrop ? { ...theme, background: backdrop } : theme))
   if (backdrop) bridge.postMessage(JSON.stringify({ type: 'bg', color: backdrop }))
 }
 
@@ -62,7 +63,7 @@ const touchesOrganizationTheme = (records: MutationRecord[]): boolean =>
  * there.
  */
 export const NativeChromeThemeBridge = () => {
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isReactNativeWebView() && !isDesktopApp()) return undefined
     const target = window as NativeChromeWindow
     // Ownership, for both shells: the injected React Native script reads it to
@@ -72,6 +73,7 @@ export const NativeChromeThemeBridge = () => {
     const shellInfo = readNativeShellInfo()
     const iosPhone = isIosPhoneShell(shellInfo)
     const ipad = isIpadShell(shellInfo)
+    const androidPhone = shellInfo?.platform === 'android' && shellInfo.formFactor !== 'tablet'
 
     const post = (): void => {
       const probe = document.querySelector(NATIVE_CHROME_PALETTE_SELECTOR)
@@ -79,31 +81,49 @@ export const NativeChromeThemeBridge = () => {
       const palette = getComputedStyle(probe)
       const chrome = readNativeChromeTheme(palette)
       const frame = probe.parentElement
-      const shell = frame?.classList.contains('focus-mode')
-        ? frame.querySelector(':scope > .admin-shell')
+      const focusMode = frame?.classList.contains('focus-mode') ?? false
+      // Read focus work-surface tokens from a non-transitioning probe so the
+      // shell receives the complete final palette on frame 0 instead of a mix
+      // of settled header colours and mid-transition work/list colours.
+      const contentProbe = focusMode
+        ? frame?.querySelector(`:scope > .${NATIVE_CONTENT_PALETTE_CLASS}`)
+          ?? frame?.querySelector(':scope > .admin-shell')
         : null
-      const shellStyle = shell ? getComputedStyle(shell) : null
-      const content = shellStyle ?? getComputedStyle(document.documentElement)
-      publishDesktopChrome(chrome, palette, content, shellStyle ? 'light' : content.colorScheme)
+      const contentStyle = contentProbe ? getComputedStyle(contentProbe) : null
+      const content = contentStyle ?? getComputedStyle(document.documentElement)
+      publishDesktopChrome(chrome, palette, content, contentStyle ? 'light' : content.colorScheme)
       const bridge = target.ReactNativeWebView
       if (!bridge) return
-      const shellBackground = shellStyle?.backgroundColor ?? ''
-      const focusSurface = shell && !isTransparentColour(shellBackground) ? shellBackground : null
-      // Only the React Native shell floats a creation sheet over the list; a
-      // palette posted while no list is mounted leaves the last one in place.
+      const focusBackground = contentStyle
+        ? (contentStyle.getPropertyValue('--main').trim() || contentStyle.backgroundColor)
+        : ''
+      const focusSurface = focusMode && !isTransparentColour(focusBackground) ? focusBackground : null
+      // On a phone in focus mode the channels list uses the paper work surface;
+      // everywhere else it follows the navigation scope. Reading from the
+      // non-transitioning probes keeps header, list, and chat colours in lockstep.
       const list = document.querySelector(NATIVE_LIST_SURFACE_SELECTOR)
-      const listPalette = list ? readNativeListPalette(getComputedStyle(list))
-        : (iosPhone || ipad || shellInfo?.platform === 'android') && supportsNativeChat(shellInfo) ? {
-          listSurface: palette.getPropertyValue('--sb').trim(),
-          listText: chrome.text,
-          listTextMuted: chrome.textMuted,
-          ...(shellStyle ? readNativeListPalette(shellStyle) : null),
-        } : null
+      const phoneFocusList = focusMode && (
+        iosPhone || androidPhone
+        || Boolean(list?.closest?.('.phone-contextual-root, .phone-navigation-screen'))
+      )
+      const navigationScope = phoneFocusList ? content : palette
+      const probeListSurface = navigationScope.getPropertyValue('--sb').trim()
+      const wantsListPalette = Boolean(list)
+        || ((iosPhone || ipad || shellInfo?.platform === 'android') && supportsNativeChat(shellInfo))
+      const listPalette = wantsListPalette && probeListSurface && !isTransparentColour(probeListSurface)
+        ? {
+            listSurface: probeListSurface,
+            listText: navigationScope.getPropertyValue('--tx').trim() || chrome.text,
+            listTextMuted: navigationScope.getPropertyValue('--tx2').trim() || chrome.textMuted,
+          }
+        : list
+          ? readNativeListPalette(getComputedStyle(list))
+          : null
+      const backdrop = readNativeBackdrop({ focusSurface, ipad, iosPhone, palette })
       postPalette(
         bridge,
-        { ...chrome, ...listPalette, chatColors: readNativeChatColors(
-          content, list ? getComputedStyle(list) : palette) },
-        readNativeBackdrop({ focusSurface, ipad, iosPhone, palette }),
+        { ...chrome, ...listPalette, chatColors: readNativeChatColors(content, navigationScope) },
+        backdrop,
       )
     }
 
@@ -171,5 +191,10 @@ export const NativeChromeThemeBridge = () => {
     }
   }, [])
 
-  return <span aria-hidden="true" className={NATIVE_CHROME_PALETTE_CLASS} hidden />
+  return (
+    <>
+      <span aria-hidden="true" className={NATIVE_CHROME_PALETTE_CLASS} hidden />
+      <span aria-hidden="true" className={NATIVE_CONTENT_PALETTE_CLASS} hidden />
+    </>
+  )
 }

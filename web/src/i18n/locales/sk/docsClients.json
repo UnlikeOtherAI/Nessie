@@ -247,6 +247,7 @@
     "title": "Kde to nájdete",
     "items": [
       "Na počítači otvorte <strong>Clients</strong> a zobrazí sa <strong>Dashboard</strong>. Na iPhone klepnite na <strong>Clients</strong> na lište kariet alebo v ponuke <strong>More</strong> a potom z ponuky vyberte stránku. Ak v Androide chýba potvrdenie o odoslaní odpovede, znova otvorte konverzáciu a pred ďalším odoslaním overte doručenie.",
+      "V Androide Nessie automaticky obnoví vaše prihlásenie. Ak sa zobrazí možnosť zopakovať pokus, ťuknutím na ňu znova načítate stránku. Ak nedostanete potvrdenie o vytvorení schôdzky, pred opätovným odoslaním pozvánok skontrolujte kalendár.",
       "Otvorte sekciu <strong>Calendars</strong> priamo nad <strong>Outbox</strong>. Sekcia je predvolene zbalená a na tomto zariadení si pamätá vašu voľbu.",
       "Ponuka Clients má <strong>Schránku</strong> so <strong>Všetko</strong>, <strong>Moje</strong> a <strong>Nepriradené</strong>, potom jeden riadok pre každý kanál pod <strong>Účty</strong> a jeden pre každú fázu pod <strong>Životným cyklom</strong>. Osobné kanály sú označené <strong>Iba vy</strong> a znamienko + vedľa <strong>Schránky</strong> otvára <strong>Pridať kanál</strong>.",
       "<strong>Úlohy</strong> v hornej časti ponuky vypisuje nadväzujúce kroky, ktoré musí váš tím urobiť.",
@@ -344,7 +345,10 @@
   "email": {
     "title": "Napísať e-mail",
     "text": [
-      "Použite <strong>Vložiť</strong> v <strong>Clients</strong> › <strong>Nový e-mail</strong>, pri koncepte e-mailu v <strong>Odchádzajúce</strong>, pri e-maile otvorenom cez <strong>Napísať s AI</strong>, alebo pri písaní v <strong>Doručená pošta</strong> z pripojenej schránky."
+      "Použite <strong>Vložiť</strong> v <strong>Clients</strong> › <strong>Nový e-mail</strong>, pri koncepte e-mailu v <strong>Odchádzajúce</strong>, pri e-maile otvorenom cez <strong>Napísať s AI</strong>, alebo pri písaní v <strong>Doručená pošta</strong> z pripojenej schránky.",
+      "V pošte na Androide otvorte filtre vyhľadávania a vyhľadajte správy podľa odosielateľa, príjemcu, predmetu alebo dátumu. Môžete zadať celý predmet vrátane medzier.",
+      "V Androide vyberte text vo formátovanom e-maile a klepnite na tlačidlo formátovania. Klepnutím na prílohu zobrazíte ukážku PDF súboru, obrázka alebo textu dokumentu balíka Office. Na tablete so širokou obrazovkou sa správa otvorí vedľa zoznamu.",
+      "Vo vlákne e-mailov otvorte ponuku Viac. Môžete zdieľať odkaz v kanáli, opýtať sa agenta alebo vytvoriť tiket v projekte. Vhodnú prílohu môžete poslať do Financií. Overte si, kto uvidí obsah skopírovaný zo súkromnej schránky."
     ],
     "steps": [
       "Napíšte správu. Panel nástrojov pridá tučné písmo, kurzívu, nadpisy, zoznamy, citácie a odkazy.",

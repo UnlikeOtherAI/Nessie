@@ -4,9 +4,10 @@ import {
   AcceptFinanceTermsRequestSchema,
   AcceptFinanceTermsResponseSchema,
   FinanceTermsStatusSchema,
+  resolveFinanceTermsLanguage,
   type AcceptFinanceTermsRequest,
   type AcceptFinanceTermsResponse,
-  type FinanceTermsClientMetadata,
+  type FinanceTermsLanguage,
   type FinanceTermsStatus,
 } from '@nessie/schemas/finance-terms'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -17,39 +18,30 @@ export type {
   AcceptFinanceTermsResponse,
   FinanceTermsAcknowledgementsInput,
   FinanceTermsClientMetadata,
+  FinanceTermsLanguage,
   FinanceTermsStatus,
   FinanceTermsSurface,
 } from '@nessie/schemas/finance-terms'
 
 const TERMS_BASE = '/api/v1/finance/terms'
 
-export const financeTermsStatusKey = (userId: string | undefined, organizationId: string | undefined) =>
-  ['finance', 'terms', 'status', userId ?? 'anonymous', organizationId ?? 'none'] as const
+export const financeTermsStatusKey = (
+  userId: string | undefined,
+  organizationId: string | undefined,
+  language: FinanceTermsLanguage = 'en',
+) => ['finance', 'terms', 'status', userId ?? 'anonymous', organizationId ?? 'none', language] as const
 
-const toHex = (buffer: ArrayBuffer): string =>
-  Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, '0')).join('')
-
-const computeSha256Hex = async (payload: string): Promise<string | undefined> => {
-  try {
-    const subtle = typeof globalThis !== 'undefined' ? globalThis.crypto?.subtle : undefined
-    if (!subtle) return undefined
-    const encoded = new TextEncoder().encode(payload)
-    const digest = await subtle.digest('SHA-256', encoded)
-    return toHex(digest)
-  } catch {
-    return undefined
-  }
-}
-
-export type CollectedBrowserEvidence = {
+export type CollectedAcceptanceContext = {
   clientTimezone: string
-  pageUrl: string | null
-  clientMetadata: FinanceTermsClientMetadata
+  pagePath: string | null
 }
 
-export async function collectBrowserSignatureMetadata(): Promise<CollectedBrowserEvidence> {
-  const nav = typeof navigator !== 'undefined' ? navigator : undefined
-  const scr = typeof window !== 'undefined' ? window.screen : undefined
+/**
+ * Collect strictly minimal, non-fingerprinting context (timezone + pathname only).
+ * Does NOT read hardware concurrency, screen/viewport dimensions, colour depth,
+ * device pixel ratio, touch points, or cookie flags (UK PECR reg. 6 / CZ § 89(3)).
+ */
+export function collectAcceptanceContext(): CollectedAcceptanceContext {
   const win = typeof window !== 'undefined' ? window : undefined
 
   let clientTimezone = 'UTC'
@@ -60,58 +52,17 @@ export async function collectBrowserSignatureMetadata(): Promise<CollectedBrowse
     clientTimezone = 'UTC'
   }
 
-  const pageUrl = win?.location?.href ? win.location.href.slice(0, 512) : null
-  const languages = nav?.languages
-    ? Array.from(nav.languages)
-      .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
-      .slice(0, 16)
-      .map((item) => item.trim().slice(0, 64))
-    : undefined
-
-  const baseMetadata: FinanceTermsClientMetadata = {
-    ...(nav?.language ? { browserLanguage: nav.language.trim().slice(0, 64) } : {}),
-    ...(languages && languages.length > 0 ? { languages } : {}),
-    ...(nav?.platform ? { platform: nav.platform.trim().slice(0, 128) } : {}),
-    ...(typeof scr?.width === 'number' && Number.isFinite(scr.width)
-      ? { screenWidth: Math.max(0, Math.round(scr.width)) } : {}),
-    ...(typeof scr?.height === 'number' && Number.isFinite(scr.height)
-      ? { screenHeight: Math.max(0, Math.round(scr.height)) } : {}),
-    ...(typeof win?.innerWidth === 'number' && Number.isFinite(win.innerWidth)
-      ? { viewportWidth: Math.max(0, Math.round(win.innerWidth)) } : {}),
-    ...(typeof win?.innerHeight === 'number' && Number.isFinite(win.innerHeight)
-      ? { viewportHeight: Math.max(0, Math.round(win.innerHeight)) } : {}),
-    ...(typeof scr?.colorDepth === 'number' && Number.isFinite(scr.colorDepth)
-      ? { colorDepth: Math.max(0, Math.round(scr.colorDepth)) } : {}),
-    ...(typeof win?.devicePixelRatio === 'number' && Number.isFinite(win.devicePixelRatio)
-      ? { devicePixelRatio: Math.min(16, Math.max(0, Number(win.devicePixelRatio.toFixed(2)))) } : {}),
-    ...(typeof nav?.hardwareConcurrency === 'number' && Number.isFinite(nav.hardwareConcurrency)
-      ? { hardwareConcurrency: Math.max(0, Math.round(nav.hardwareConcurrency)) } : {}),
-    ...(typeof nav?.maxTouchPoints === 'number' && Number.isFinite(nav.maxTouchPoints)
-      ? { maxTouchPoints: Math.max(0, Math.round(nav.maxTouchPoints)) } : {}),
-    ...(typeof nav?.cookieEnabled === 'boolean' ? { cookiesEnabled: nav.cookieEnabled } : {}),
-  }
-
-  const previewHash = await computeSha256Hex(JSON.stringify({
-    ...baseMetadata,
-    clientTimezone,
-    userAgent: nav?.userAgent ?? '',
-  }))
-
-  return {
-    clientTimezone,
-    pageUrl,
-    clientMetadata: previewHash
-      ? { ...baseMetadata, clientSignaturePreviewSha256: previewHash }
-      : baseMetadata,
-  }
+  const pagePath = win?.location?.pathname ? win.location.pathname.slice(0, 512) : null
+  return { clientTimezone, pagePath }
 }
 
-export function useFinanceTermsStatus(enabled = true) {
+export function useFinanceTermsStatus(enabled = true, uiLocale?: string) {
   const api = useApiClient()
   const session = useOptionalAuthSession()
   const userId = session?.me?.user.id
   const organizationId = session?.me?.context.organizationId
-  const queryKey = financeTermsStatusKey(userId, organizationId)
+  const language = resolveFinanceTermsLanguage(uiLocale)
+  const queryKey = financeTermsStatusKey(userId, organizationId, language)
 
   return useQuery<FinanceTermsStatus>({
     queryKey,
@@ -120,7 +71,9 @@ export function useFinanceTermsStatus(enabled = true) {
     gcTime: 0,
     retry: false,
     refetchOnWindowFocus: false,
-    queryFn: async () => FinanceTermsStatusSchema.parse(await api.get(`${TERMS_BASE}/status`)),
+    queryFn: async () => FinanceTermsStatusSchema.parse(
+      await api.get(`${TERMS_BASE}/status?locale=${encodeURIComponent(language)}`),
+    ),
   })
 }
 
@@ -132,14 +85,15 @@ export async function acceptFinanceTerms(
   return AcceptFinanceTermsResponseSchema.parse(await api.post(`${TERMS_BASE}/accept`, parsed))
 }
 
-export function useMarkFinanceTermsAccepted() {
+export function useMarkFinanceTermsAccepted(uiLocale?: string) {
   const queryClient = useQueryClient()
   const session = useOptionalAuthSession()
   const userId = session?.me?.user.id
   const organizationId = session?.me?.context.organizationId
+  const language = resolveFinanceTermsLanguage(uiLocale)
 
   return (accepted: AcceptFinanceTermsResponse) => {
-    const queryKey = financeTermsStatusKey(userId, organizationId)
+    const queryKey = financeTermsStatusKey(userId, organizationId, language)
     queryClient.setQueryData<FinanceTermsStatus>(queryKey, (previous) => (
       previous
         ? {
@@ -152,6 +106,6 @@ export function useMarkFinanceTermsAccepted() {
         }
         : undefined
     ))
-    void queryClient.invalidateQueries({ queryKey })
+    void queryClient.invalidateQueries({ queryKey: ['finance', 'terms', 'status'] })
   }
 }

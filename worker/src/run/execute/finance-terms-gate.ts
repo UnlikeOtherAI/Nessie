@@ -3,16 +3,25 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   CURRENT_FINANCE_TERMS_VERSION,
-  FINANCE_TERMS_CANONICAL_PAYLOAD,
+  FINANCE_TERMS_CANONICAL_PAYLOADS,
+  type FinanceTermsLanguage,
 } from '@nessie/schemas/finance-terms'
 import { CFO_SLUG } from '@nessie/team-admin'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 
 export { CURRENT_FINANCE_TERMS_VERSION }
 
-export const CURRENT_FINANCE_TERMS_SHA256 = createHash('sha256')
-  .update(FINANCE_TERMS_CANONICAL_PAYLOAD, 'utf8')
-  .digest('hex')
+export const CURRENT_FINANCE_TERMS_SHA256_BY_LANGUAGE: Record<FinanceTermsLanguage, string> = {
+  en: createHash('sha256').update(FINANCE_TERMS_CANONICAL_PAYLOADS.en, 'utf8').digest('hex'),
+  cs: createHash('sha256').update(FINANCE_TERMS_CANONICAL_PAYLOADS.cs, 'utf8').digest('hex'),
+}
+
+export const CURRENT_FINANCE_TERMS_SHA256 = CURRENT_FINANCE_TERMS_SHA256_BY_LANGUAGE.en
+
+export const ACTIVE_FINANCE_TERMS_SHA256_LIST: readonly string[] = [
+  CURRENT_FINANCE_TERMS_SHA256_BY_LANGUAGE.en,
+  CURRENT_FINANCE_TERMS_SHA256_BY_LANGUAGE.cs,
+]
 
 type FinanceGateRunContext = {
   agent: { systemSlug?: string | null }
@@ -46,7 +55,7 @@ export const isFinanceGatedTool = (toolName: string): boolean => {
 
 /**
  * Fail-closed server-side check confirming a human user has explicitly accepted
- * the active version and exact canonical SHA-256 of the Finance & CFO Terms.
+ * the active version and exact canonical SHA-256 (EN or CS) of the Finance & CFO Terms.
  */
 export const checkUserFinanceTermsGate = async (
   prisma: Pick<PrismaClient, 'financeTermsAcceptance'>,
@@ -57,7 +66,7 @@ export const checkUserFinanceTermsGate = async (
       organizationId: input.organizationId,
       userId: input.userId,
       termsVersion: CURRENT_FINANCE_TERMS_VERSION,
-      termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
+      termsContentSha256: { in: [...ACTIVE_FINANCE_TERMS_SHA256_LIST] },
     },
     orderBy: { acceptedAt: 'desc' },
     select: { id: true, acceptedAt: true, termsVersion: true, termsContentSha256: true },
@@ -79,11 +88,6 @@ export const checkUserFinanceTermsGate = async (
   }
 }
 
-/**
- * Tool-dispatch refusal checked in `runToolConfinement`: blocks any `finance_*`
- * tool call (builtin or MCP) or any tool invoked by the CFO agent when acting
- * for a human user who has not accepted the current Finance & CFO Terms.
- */
 export const financeTermsToolRefusal = async (
   prisma: Pick<PrismaClient, 'financeTermsAcceptance'>,
   input: {
@@ -109,10 +113,6 @@ export const financeTermsToolRefusal = async (
   return gate.allowed ? null : gate.message
 }
 
-/**
- * Run-level refusal for direct CFO agent runs invoked by a human user who has
- * not yet accepted the active Finance & CFO Terms.
- */
 export const checkCfoRunFinanceTermsRefusal = async (
   prisma: Pick<PrismaClient, 'financeTermsAcceptance'>,
   input: {

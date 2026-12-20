@@ -1,7 +1,11 @@
 package works.nessie.chat
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
@@ -29,10 +33,11 @@ internal fun ClientsNativeScreen(
     failure: String,
     barActions: List<NessieBarAction> = emptyList(),
     subtitle: String? = null,
+    onBack: () -> Unit = { session.emit("back") },
     content: @Composable () -> Unit,
 ) {
     NessieScreen(topBar = {
-        NessieTopBar(title, subtitle = subtitle, actions = barActions, leading = NessieBarLeading.Back { session.emit("back") })
+        NessieTopBar(title, subtitle = subtitle, actions = barActions, leading = NessieBarLeading.Back(onBack))
     }) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         when {
@@ -66,6 +71,7 @@ internal fun MailPage(session: PageSession) {
         else -> parts.drop(3)
     }
     val account = AndroidMailAccount(tail.getOrElse(0) { "" }, tail.getOrElse(1) { "" })
+    HoldLaunchPush(session, tail.getOrNull(2) == "compose")
     val query = session.clientsQueryValues()
     val folder = query["folder"]
     val actions = rememberActions()
@@ -99,6 +105,49 @@ internal fun MailPage(session: PageSession) {
             if (latestSession.active()) actions.refresh()
         }
     }
+    val list = tail.size <= 2 && tail != listOf("compose")
+    var selection by remember(session.route.owner, accessEpoch, directory.accessLost) {
+        mutableStateOf<MailSelectionId?>(null)
+    }
+    val mailboxes = directory.value.orEmpty()
+    val permission = mailboxes.firstOrNull {
+        it.androidMailAccount() == selection?.account && it.optBoolean("canRead")
+    }
+    val reading = selection?.takeIf { permission != null && list }
+    LaunchedEffect(permission, selection) {
+        if (permission == null && directory.value != null) selection = null
+    }
+    BackHandler(enabled = LocalPagePresented.current && reading != null) { selection = null }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Even with a 40% navigation column, a 900 dp tablet has room
+        // for a 227 dp message list and 313 dp reader.
+        val split = list && maxWidth >= 540.dp
+        Row(Modifier.fillMaxSize()) {
+            if (split || reading == null) Box(Modifier.weight(if (reading == null) 1f else 0.42f)) {
+                MailDestination(session, actions, directory, tail, account, query, folder, reading,
+                    if (split) ({ selection = it }) else null)
+            }
+            if (reading != null && permission != null) key(reading) {
+                Box(Modifier.weight(0.58f)) {
+                    ClientsNativeScreen(session, mailAccountTitle(permission), actions, directory,
+                        session.mail("mail.accountsError"), onBack = { selection = null }) {
+                        MailThread(session, reading.account, permission, reading.thread, reading.folder, actions) {
+                            if (selection == reading) selection = null
+                            actions.refresh()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MailDestination(
+    session: PageSession, actions: PageActions, directory: Read<List<JSONObject>>, tail: List<String>,
+    account: AndroidMailAccount, query: Map<String, String?>, folder: String?,
+    reading: MailSelectionId?, onRead: ((MailSelectionId) -> Unit)?,
+) {
     ClientsNativeScreen(session, session.mail("mail.mail"), actions, directory, session.mail("mail.accountsError")) {
         val accounts = directory.value.orEmpty()
         val selected = accounts.firstOrNull { it.androidMailAccount() == account }
@@ -123,7 +172,7 @@ internal fun MailPage(session: PageSession) {
                 MailThread(session, account, selected, tail[3], folder, actions)
             selected != null && tail.size == 3 && segment(tail[2]).isNotEmpty() ->
                 MailThread(session, account, selected, tail[2], folder, actions)
-            else -> MailList(session, selected, accounts, folder, actions)
+            else -> MailList(session, selected, accounts, folder, actions, reading, onRead)
         }
         PageButton(session.mail("mail.refresh")) { actions.refresh() }
     }
@@ -134,6 +183,7 @@ private fun mailAccountTitle(row: JSONObject) = row.text("label").ifEmpty { row.
 @Composable
 private fun MailList(
     session: PageSession, selected: JSONObject?, accounts: List<JSONObject>, folder: String?, actions: PageActions,
+    reading: MailSelectionId?, onRead: ((MailSelectionId) -> Unit)?,
 ) {
     val account = selected?.androidMailAccount()
     val route = account?.path ?: "/channels/inbox/all"
@@ -145,7 +195,7 @@ private fun MailList(
     val filters = listOf("all" to session.mail("mail.all"), "unread" to session.mail("mail.unread"),
         "flagged" to session.copy("Flagged"), "files" to session.copy("Files"))
     val filter = query["filter"]?.takeIf { item -> filters.any { it.first == item } } ?: "all"
-    val searchArgs = mailSearchArgs(query["query"].orEmpty(), filter)
+    val searchArgs = mailSearchArgs(query, filter)
     val path = clientsQuery((account?.endpoint ?: "$MAIL_API/inbox") + "/threads", searchArgs + mapOf(
         "folder" to folder, "cursor" to cursor, "pageSize" to "25",
     ))
@@ -180,6 +230,11 @@ private fun MailList(
     }, session.mail("mail.search"), onSubmit = {
         session.open(clientsQuery(route, query + ("query" to search.trim().ifEmpty { null })))
     })
+    MailRefinements(session, query) { values ->
+        if (values == null) search = ""
+        val base = query - mailRefinements.keys - "query"
+        session.open(clientsQuery(route, if (values == null) base else base + values + ("query" to search.trim())))
+    }
     val label = filters.first { it.first == filter }.second
     NessieMenu(listOf(filters.map { (choice, title) ->
         NessieMenuItem(title, isSelected = choice == filter) {
@@ -195,7 +250,7 @@ private fun MailList(
             filter == "unread" -> "mail.emptyUnread"
             else -> "mail.emptyAll"
         }))
-        MailThreadRows(session, rows, accounts, account, folder, path, actions)
+        MailThreadRows(session, rows, accounts, account, folder, path, actions, reading, onRead)
         if (previous.isNotEmpty()) PageButton(session.mail("mail.previous")) {
             cursor = previous.last()
             previous = previous.dropLast(1)
@@ -220,7 +275,37 @@ internal fun MailFolders(session: PageSession, account: AndroidMailAccount, acti
     }
 }
 
-private fun mailSearchArgs(query: String, filter: String): Map<String, String?> {
+private val mailRefinements = linkedMapOf(
+    "from" to "From", "to" to "To", "subject" to "Subject", "since" to "Since (YYYY-MM-DD)",
+)
+
+@Composable
+private fun MailRefinements(
+    session: PageSession, query: Map<String, String?>, apply: (Map<String, String>?) -> Unit,
+) {
+    val t = session.copy
+    var fields by remember(query) {
+        mutableStateOf(mailRefinements.keys.associateWith { query[it].orEmpty() })
+    }
+    var expanded by remember(query) { mutableStateOf(fields.values.any(String::isNotBlank)) }
+    NessieDisclosure(t("Search filters"), expanded, { expanded = it }) {
+        for ((key, title) in mailRefinements) {
+            NessieFormField(t(title)) {
+                NessieTextField(fields[key].orEmpty(), { fields = fields + (key to it) }, t(title),
+                    maxLength = if (key == "since") 40 else 200)
+            }
+        }
+        PageButton(t("Apply filters")) { apply(fields.mapValues { it.value.trim() }) }
+        PageButton(t("Clear")) {
+            fields = emptyMap()
+            expanded = false
+            apply(null)
+        }
+    }
+}
+
+internal fun mailSearchArgs(params: Map<String, String?>, filter: String): Map<String, String?> {
+    val query = params["query"].orEmpty()
     val fields = mutableMapOf<String, String?>("filter" to filter.takeUnless { it == "all" })
     val terms = mutableListOf<String>()
     for (token in query.trim().split(Regex("\\s+")).filter(String::isNotBlank)) {
@@ -234,6 +319,10 @@ private fun mailSearchArgs(query: String, filter: String): Map<String, String?> 
             token.lowercase() in setOf("has:file", "has:attachment") -> fields["filter"] = "files"
             else -> terms.add(token)
         }
+    }
+    for (key in mailRefinements.keys) {
+        val value = params[key]?.trim().orEmpty()
+        if (value.isNotEmpty()) fields[key] = value.take(if (key == "since") 40 else 200)
     }
     fields["query"] = terms.joinToString(" ").take(500)
     return fields

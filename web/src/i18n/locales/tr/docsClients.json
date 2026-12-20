@@ -247,6 +247,7 @@
     "title": "Nerede bulunur",
     "items": [
       "Bilgisayarda <strong>Dashboard</strong> sayfasını görmek için <strong>Clients</strong> bölümünü açın. iPhone’da sekme çubuğunda veya <strong>More</strong> altında <strong>Clients</strong> seçeneğine dokunun, ardından menüden bir sayfa seçin. Android’de yanıtın gönderildiği doğrulanmadıysa konuşmayı yeniden açın ve yanıtı tekrar göndermeden önce teslim durumunu kontrol edin.",
+      "Android’de Nessie oturumunuzu otomatik olarak yeniler. Yeniden deneme seçeneği görünürse sayfayı tekrar yüklemek için bu seçeneğe dokunun. Toplantının oluşturulduğuna dair onay almazsanız davetleri yeniden göndermeden önce takviminizi kontrol edin.",
       "<strong>Outbox</strong> bölümünün hemen üzerindeki <strong>Calendars</strong> bölümünü açın. Bölüm varsayılan olarak kapalıdır ve bu cihazdaki seçiminizi hatırlar.",
       "Clients menüsünde <strong>Gelen kutusu</strong> altında <strong>Tümü</strong>, <strong>Benim</strong> ve <strong>Atanmamış</strong> bulunur; ardından <strong>Hesaplar</strong> altında her kanal için bir satır ve <strong>Yaşam döngüsü</strong> altında her aşama için bir satır. Kişisel kanallarınız <strong>Yalnızca siz</strong> olarak işaretlenir ve <strong>Gelen kutusu</strong>’nun yanındaki + simgesi <strong>Kanal ekle</strong>’yi açar.",
       "Menünün üstündeki <strong>Görevler</strong>, ekibinizin yapması gereken takipleri listeler.",
@@ -344,7 +345,10 @@
   "email": {
     "title": "E-posta yazma",
     "text": [
-      "<strong>Clients</strong> › <strong>Yeni e-posta</strong> bölümünde <strong>Ekle</strong>, <strong>Outbox</strong> içindeki bir e-posta taslağı, <strong>Yapay zekâ ile taslak yaz</strong> ile açılan bir e-posta ya da bağlı bir posta kutusundan <strong>Gelen Kutusu</strong> içinde yazarken kullanın."
+      "<strong>Clients</strong> › <strong>Yeni e-posta</strong> bölümünde <strong>Ekle</strong>, <strong>Outbox</strong> içindeki bir e-posta taslağı, <strong>Yapay zekâ ile taslak yaz</strong> ile açılan bir e-posta ya da bağlı bir posta kutusundan <strong>Gelen Kutusu</strong> içinde yazarken kullanın.",
+      "Android’de posta arama filtrelerini açarak iletileri gönderene, alıcıya, konuya veya tarihe göre bulabilirsiniz. Konunun tamamını boşluklarla birlikte girebilirsiniz.",
+      "Android’de biçimlendirilmiş bir e-postada metni seçip bir biçimlendirme düğmesine dokunun. PDF’yi, görseli veya Office belgesindeki metni önizlemek için eke dokunun. Geniş ekranlı tabletlerde ileti listenin yanında açılır.",
+      "E-posta yazışmasında Diğer'i açarak bir kanalda bağlantı paylaşabilir, bir temsilciye soru sorabilir veya projede kayıt oluşturabilirsiniz. Uygun bir eki Finans bölümüne de gönderebilirsiniz. Özel posta kutunuzdan kopyaladığınız içeriği kimlerin görebileceğini kontrol edin."
     ],
     "steps": [
       "Mesajı yazın. Araç çubuğu kalın, italik, başlık, liste, alıntı ve bağlantı ekler.",

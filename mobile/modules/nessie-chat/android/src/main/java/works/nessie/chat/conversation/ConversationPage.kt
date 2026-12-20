@@ -81,8 +81,9 @@ internal fun ConversationPage(session: PageSession) {
     val room = detail.value?.optJSONObject("channel")
     // The single-room endpoint projects the access record. Principal-bound
     // assistants are projected by the channel directory, as in ChatDirectory.
-    val needsPresences = room != null && room.id == address.channel && room.text("type") != "dm" &&
-        !room.has("personalAssistantPresences")
+    val needsPresences = room != null && room.id == address.channel &&
+        !room.has("personalAssistantPresences") && room.text("systemChannelType").isEmpty() &&
+        room.text("dashboardId").isEmpty() && !restricted
     val roomDirectory = readPageWithPolicy(address.channel to needsPresences, actions.version, clearOnAccessLoss = true) {
         if (!needsPresences) JSONObject() else session.page("/api/v1/messaging/channels").rows("data")
             .firstOrNull { it.id == address.channel } ?: JSONObject()
@@ -291,5 +292,9 @@ internal fun ConversationPage(session: PageSession) {
             }
         }
     }
-    if (research && canWrite) ConversationResearch(session, route, safeChatDraft(draft.text), { research = false }, actions)
+    // An existing brief supplies its own viewer permissions. Only starting
+    // a new brief requires the ability to post to this conversation.
+    if (research && (canWrite || session.uri.getQueryParameter("research") != "new")) {
+        ConversationResearch(session, route, safeChatDraft(draft.text), { research = false }, actions)
+    }
 }

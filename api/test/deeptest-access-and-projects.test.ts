@@ -1,0 +1,454 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { DeepTestClient, UoaDeepTestComplianceClient } from '@nessie/runtime'
+
+import {
+  getDeepTestAccess,
+  startDeepTestKyc,
+  type DeepTestServiceDeps,
+} from '../src/services/deeptest-access.js'
+import {
+  createSecurityProject,
+  getSecurityProjectDetail,
+  listSecurityProjects,
+} from '../src/services/deeptest-projects.js'
+import {
+  ensureSecurityFindingTicket,
+  getSecurityFindingDetail,
+} from '../src/services/deeptest-findings.js'
+import { createRequestHelpers } from '../src/lib/request-helpers.js'
+
+const ORG_ID = '00000000-0000-4000-8000-000000000001'
+const TEAM_ID = '00000000-0000-4000-8000-000000000002'
+const ALICE_ID = '00000000-0000-4000-8000-000000000011'
+const BOB_ID = '00000000-0000-4000-8000-000000000012'
+const CAROL_ID = '00000000-0000-4000-8000-000000000013'
+const PROJECT_ID = '00000000-0000-4000-8000-000000000021'
+const BOARD_ID = '00000000-0000-4000-8000-000000000031'
+const TASK_ID = '00000000-0000-4000-8000-000000000041'
+
+const actorFor = (userId: string, uoaSub: string): AuthorizedActionContext =>
+  ({
+    actor: { actorType: 'user', actorId: userId, role: 'owner' },
+    tenant: { organizationId: ORG_ID, teamId: TEAM_ID },
+    actionContext: {
+      teamId: TEAM_ID,
+      uoaIdentity: {
+        subject: uoaSub,
+        tokenVersion: 4,
+        organizationId: 'uoa-org-1',
+        teamId: 'uoa-team-1',
+      },
+    },
+  }) as unknown as AuthorizedActionContext
+
+test('DeepTest service enforces UOA KYC + org contract, isolates security projects, and links DeepTest2 findings to board tickets', async () => {
+  const kycBySub: Record<string, { state: 'none' | 'verified'; verified_at: string | null; verified_name: string | null }> = {
+    'uoa-alice': { state: 'none', verified_at: null, verified_name: null },
+    'uoa-bob': { state: 'none', verified_at: null, verified_name: null },
+    'uoa-carol': { state: 'verified', verified_at: '2026-12-20T10:00:00.000Z', verified_name: 'Carol' },
+  }
+  let signed = false
+
+  const compliance: UoaDeepTestComplianceClient = {
+    getKycStatus: async (identity, options) => {
+      const self = kycBySub[identity.subject] ?? { state: 'none', verified_at: null, verified_name: null }
+      const members: Record<string, { state: 'none' | 'verified'; verified_at: string | null }> = {}
+      for (const uid of options?.userIds ?? []) {
+        const entry = kycBySub[uid] ?? { state: 'none', verified_at: null }
+        members[uid] = { state: entry.state, verified_at: entry.verified_at }
+      }
+      return {
+        self: { user_id: identity.subject, ...self, refusal_reason: null },
+        members,
+      }
+    },
+    createKycSession: async () => ({
+      session_id: 'vs_live_1',
+      url: 'https://verify.stripe.com/start/vs_live_1',
+      status: 'checking',
+    }),
+    refreshKycStatus: async (identity) => ({
+      self: {
+        user_id: identity.subject,
+        ...(kycBySub[identity.subject] ?? { state: 'none', verified_at: null, verified_name: null }),
+        refusal_reason: null,
+      },
+    }),
+    getOrgContract: async (identity) => ({
+      organisation_id: 'uoa-org-1',
+      organisation_name: 'Northwind Ltd',
+      contract_key: 'deeptest_authorization',
+      document: {
+        version: '1.0',
+        revised_at: '2026-12-20',
+        draft: false,
+        sha256: 'abc123',
+        sections: [{ id: 'auth', title: 'Authorisation', paragraphs: ['Test authorised repos only.'] }],
+      },
+      agreement: signed
+        ? {
+            state: 'signed',
+            signed_at: '2026-12-20T11:00:00.000Z',
+            signed_by_user_id: 'uoa-alice',
+            signed_by_name: 'Alice',
+            signer_role: 'CTO',
+            version: '1.0',
+            verification_reference: 'UOA-DT-TEST',
+          }
+        : { state: 'unsigned' },
+      viewer_kyc: {
+        user_id: identity.subject,
+        ...(kycBySub[identity.subject] ?? { state: 'none', verified_at: null, verified_name: null }),
+        refusal_reason: null,
+      },
+    }),
+    signOrgContract: async () => {
+      signed = true
+      return compliance.getOrgContract(
+        { subject: 'uoa-alice', tokenVersion: 4, organizationId: 'uoa-org-1', teamId: 'uoa-team-1' },
+        'uoa-org-1',
+      )
+    },
+    askOrgContractSigner: async () =>
+      compliance.getOrgContract(
+        { subject: 'uoa-alice', tokenVersion: 4, organizationId: 'uoa-org-1', teamId: 'uoa-team-1' },
+        'uoa-org-1',
+      ),
+  }
+
+  let storedCredToken: string | null = null
+  const deepTestClient: DeepTestClient = {
+    storeSourceCredential: async (_ctx, token) => {
+      storedCredToken = token
+      return { credential_ref: 'sc_0123456789abcdef0123456789abcdef' }
+    },
+    createInvestigation: async () => ({
+      id: 'inv-1',
+      status: 'preparing',
+      source: { revision: 'deadbeef12345678', metadata: { ref: 'main' } },
+      started_at: '2026-12-20T12:00:00.000Z',
+    }),
+    startInvestigation: async () => ({
+      id: 'inv-1',
+      status: 'running',
+      source: { revision: 'deadbeef12345678', metadata: { ref: 'main' } },
+      started_at: '2026-12-20T12:00:00.000Z',
+    }),
+    getInvestigation: async () => ({
+      id: 'inv-1',
+      status: 'completed',
+      source: { revision: 'deadbeef12345678', metadata: { ref: 'main' } },
+      started_at: '2026-12-20T12:00:00.000Z',
+      completed_at: '2026-12-20T12:05:00.000Z',
+      progress: { obligations: { total: 4, terminal: 4 } },
+    }),
+    listFindings: async () => [
+      {
+        id: 'find-1',
+        investigation_id: 'inv-1',
+        title: 'Missing authorization check on webhook route',
+        statement: 'Webhook handler skips signature validation.',
+        severity: 'high',
+        status: 'validated',
+        impact: 'Arbitrary forged events can mutate tenant state.',
+        recommendation: 'Verify HMAC signature before parsing JSON.',
+        requirement_key: 'auth.webhook-signature',
+        created_at: '2026-12-20T12:04:00.000Z',
+        evidence: [
+          {
+            artifact_path: 'src/webhook.ts',
+            verification: 'verified',
+            locator: { path: 'src/webhook.ts', start_line: 12, end_line: 18 },
+            excerpt: 'app.post("/hook", (req) => handle(req.body))',
+          },
+        ],
+      },
+    ],
+    getFinding: async () => (await deepTestClient.listFindings({} as any, 'inv-1'))[0]!,
+    getCoverage: async () => ({
+      artifacts: { total: 10, in_scope: 8, context: 1, excluded: 1, accounted: 8 },
+      limitations: [],
+    }),
+    listRequirements: async () => [
+      {
+        id: 'req-1',
+        key: 'auth.webhook-signature',
+        title: 'Webhook signature verification',
+        obligations: { total: 2, by_status: { satisfied: 1, violated: 1 } },
+      },
+    ],
+    listPacks: async () => [{ name: 'software-security', version: '1.0.0', digest: 'sha256:1' }],
+  }
+
+  const users = new Map([
+    [ALICE_ID, { id: ALICE_ID, displayName: 'Alice', email: 'alice@northwind.test', uoaSub: 'uoa-alice' }],
+    [BOB_ID, { id: BOB_ID, displayName: 'Bob', email: 'bob@northwind.test', uoaSub: 'uoa-bob' }],
+    [CAROL_ID, { id: CAROL_ID, displayName: 'Carol', email: 'carol@northwind.test', uoaSub: 'uoa-carol' }],
+  ])
+
+  const state: {
+    project: any | null
+    securityProject: any | null
+    members: Array<{ userId: string; role: string; createdAt: Date }>
+    reviews: any[]
+    tickets: any[]
+  } = { project: null, securityProject: null, members: [], reviews: [], tickets: [] }
+
+  const fakePrisma: any = {
+    organization: {
+      findUnique: async () => ({ id: ORG_ID, name: 'Northwind Ltd', externalOrgId: 'uoa-org-1' }),
+    },
+    team: {
+      findUnique: async () => ({ id: TEAM_ID, externalTeamId: 'uoa-team-1' }),
+    },
+    user: {
+      findUnique: async ({ where }: any) => users.get(where.id) ?? null,
+    },
+    projectMember: {
+      findMany: async ({ where }: any) =>
+        state.project && state.members.some((m) => m.userId === where.userId)
+          ? [
+              {
+                createdAt: new Date('2026-12-20T11:30:00.000Z'),
+                project: {
+                  id: state.project.id,
+                  name: state.project.name,
+                  members: [{ user: users.get(ALICE_ID) }],
+                },
+              },
+            ]
+          : [],
+    },
+    project: {
+      create: async ({ data }: any) => {
+        state.project = {
+          id: PROJECT_ID,
+          name: data.name,
+          organizationId: data.organizationId,
+          teamId: data.teamId,
+          visibility: data.visibility,
+          isSecurityProject: data.isSecurityProject,
+          channelVisibility: data.channels?.create?.visibility,
+          deletedAt: null,
+          archivedAt: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          _count: { channels: 1, members: data.members.create.length },
+        }
+        state.members = data.members.create.map((m: any) => ({
+          userId: m.userId,
+          role: m.role,
+          createdAt: new Date(),
+        }))
+        return state.project
+      },
+      findMany: async ({ where }: any) => {
+        if (!state.project) return []
+        const uid = where.members?.some?.userId
+        if (uid && !state.members.some((m) => m.userId === uid)) return []
+        return [
+          {
+            ...state.project,
+            securityProject: state.securityProject,
+            securityProjectReviews: state.reviews,
+            members: state.members.map((m) => ({ ...m, user: users.get(m.userId) })),
+          },
+        ]
+      },
+      findFirst: async ({ where }: any) => {
+        if (!state.project || where.id !== state.project.id) return null
+        const uid = where.members?.some?.userId
+        if (uid && !state.members.some((m) => m.userId === uid)) return null
+        return {
+          ...state.project,
+          securityProject: state.securityProject,
+          securityProjectReviews: state.reviews,
+          securityFindingTickets: state.tickets,
+          members: state.members.map((m) => ({ ...m, user: users.get(m.userId) })),
+        }
+      },
+    },
+    board: {
+      count: async () => 0,
+      create: async () => ({ id: BOARD_ID, projectId: PROJECT_ID, organizationId: ORG_ID }),
+      findFirst: async () => ({ id: BOARD_ID }),
+    },
+    boardColumn: { createMany: async () => ({ count: 3 }) },
+    taskType: { createMany: async () => ({ count: 2 }), findMany: async () => [] },
+    securityProject: {
+      create: async ({ data }: any) => {
+        state.securityProject = { ...data }
+        return state.securityProject
+      },
+      update: async ({ data }: any) => {
+        state.securityProject = { ...state.securityProject, ...data }
+        return state.securityProject
+      },
+    },
+    securityProjectReview: {
+      create: async ({ data }: any) => {
+        state.reviews.unshift({ id: 'rev-1', ...data, finishedAt: null })
+        return state.reviews[0]
+      },
+    },
+    task: {
+      create: async ({ data }: any) => ({ id: TASK_ID, status: 'todo', ...data }),
+    },
+    securityFindingTicket: {
+      create: async ({ data }: any) => {
+        const row = { ...data, task: { id: TASK_ID, status: 'todo' } }
+        state.tickets.push(row)
+        return row
+      },
+    },
+    $transaction: async (fn: any) => fn(fakePrisma),
+  }
+
+  const deps: DeepTestServiceDeps = {
+    prisma: fakePrisma,
+    encryptionKeyRing: { activeVersion: 'v1', keys: { v1: 'test-encryption-key-material-32bytes!' } },
+    personDisplays: { resolve: async () => [] } as any,
+    uoaCompliance: compliance,
+    deepTestIdentity: null,
+    deepTestClient,
+  }
+
+  // 1. Unverified Alice cannot create a security project yet.
+  const initial = await getDeepTestAccess(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-1')
+  assert.equal(initial.access.identity.state, 'none')
+  assert.equal(initial.access.agreement.state, 'unsigned')
+  await assert.rejects(
+    () =>
+      createSecurityProject(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-2', {
+        name: 'Payments API',
+        host: 'git',
+        repository: 'https://git.northwind.test/payments.git',
+        branch: 'main',
+        token: 'pat_secret_123',
+        userIds: [BOB_ID],
+      }),
+    /Verify your identity/,
+  )
+
+  // 2. Start KYC returns Stripe Identity URL.
+  const session = await startDeepTestKyc(
+    deps,
+    actorFor(ALICE_ID, 'uoa-alice'),
+    'req-3',
+    'https://app.nessie.works/dev/deeptest?kyc=return',
+  )
+  assert.match(session.url, /verify\.stripe\.com/)
+
+  // 3. Alice completes KYC and signs the org contract -> creates security project inviting unverified Bob.
+  kycBySub['uoa-alice'] = {
+    state: 'verified',
+    verified_at: '2026-12-20T10:30:00.000Z',
+    verified_name: 'Alice',
+  }
+  signed = true
+  const created = await createSecurityProject(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-4', {
+    name: 'Payments API',
+    host: 'git',
+    repository: 'https://git.northwind.test/payments.git',
+    branch: 'main',
+    token: 'pat_secret_123',
+    userIds: [BOB_ID],
+  })
+  assert.equal(created.projectId, PROJECT_ID)
+  assert.equal(created.investigationId, 'inv-1')
+  assert.equal(storedCredToken, 'pat_secret_123')
+  assert.equal(state.project.isSecurityProject, true)
+  assert.equal(state.project.visibility, 'protected')
+  assert.equal(state.project.channelVisibility, 'protected')
+
+  // 4. Invited unverified Bob sees locked waiting stub and is refused project detail.
+  const bobList = await listSecurityProjects(deps, actorFor(BOB_ID, 'uoa-bob'), 'req-5')
+  assert.equal(bobList.locked, true)
+  assert.equal(bobList.projects.length, 0)
+  assert.equal(bobList.waiting.length, 1)
+  assert.equal(bobList.waiting[0]?.name, 'Payments API')
+  await assert.rejects(
+    () => getSecurityProjectDetail(deps, actorFor(BOB_ID, 'uoa-bob'), 'req-6', PROJECT_ID),
+    (err: any) => err.code === 'DEEPTEST_KYC_REQUIRED' && err.statusCode === 403,
+  )
+
+  // 5. Verified outsider Carol (not a member) gets 404 — zero vulnerability leakage.
+  await assert.rejects(
+    () => getSecurityProjectDetail(deps, actorFor(CAROL_ID, 'uoa-carol'), 'req-7', PROJECT_ID),
+    (err: any) => err.code === 'SECURITY_PROJECT_NOT_FOUND' && err.statusCode === 404,
+  )
+
+  // 6. Verified member Alice reads project detail, finding detail, and creates a real Board ticket.
+  const detail = await getSecurityProjectDetail(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-8', PROJECT_ID)
+  assert.equal(detail.findings.length, 1)
+  assert.equal(detail.project.open.high, 1)
+  assert.equal(detail.coverage?.files.checked, 8)
+  const findingDetail = await getSecurityFindingDetail(
+    deps,
+    actorFor(ALICE_ID, 'uoa-alice'),
+    'req-9',
+    PROJECT_ID,
+    'find-1',
+  )
+  assert.equal(findingDetail.finding.evidence[0]?.verified, true)
+  const ticket = await ensureSecurityFindingTicket(
+    deps,
+    actorFor(ALICE_ID, 'uoa-alice'),
+    'req-10',
+    PROJECT_ID,
+    'find-1',
+  )
+  assert.equal(ticket.taskId, TASK_ID)
+  assert.equal(ticket.boardPath, `/projects/${PROJECT_ID}/board`)
+})
+
+test('createRequestHelpers blocks org-admin non-members and unverified members from security project boards/tasks', async () => {
+  const kycBySub: Record<string, 'none' | 'verified'> = {
+    'uoa-alice': 'verified',
+    'uoa-bob': 'none',
+    'uoa-carol': 'verified',
+  }
+  const members = new Set([ALICE_ID, BOB_ID])
+  const mockPrisma = {
+    project: {
+      count: async ({ where }: any) => {
+        // Verify org-admin arm never bypasses membership for isSecurityProject: true.
+        if (where?.OR) {
+          const memberClause = where.OR.find((c: any) => c.members?.some?.userId)
+          const uid = memberClause?.members?.some?.userId
+          return uid && members.has(uid) ? 1 : 0
+        }
+        const uid = where?.members?.some?.userId
+        return uid && members.has(uid) ? 1 : 0
+      },
+      findUnique: async () => ({ isSecurityProject: true }),
+    },
+  } as any
+  const compliance: Pick<UoaDeepTestComplianceClient, 'getKycStatus'> = {
+    getKycStatus: async (identity) => ({
+      self: {
+        user_id: identity.subject,
+        state: kycBySub[identity.subject] ?? 'none',
+        verified_at: null,
+        verified_name: null,
+        refusal_reason: null,
+      },
+      members: {},
+    }),
+  }
+
+  const helpers = createRequestHelpers(mockPrisma, undefined, compliance as UoaDeepTestComplianceClient)
+
+  // Verified member Alice: allowed
+  assert.equal(await helpers.isProjectAccessibleToActor(actorFor(ALICE_ID, 'uoa-alice'), PROJECT_ID), true)
+  assert.equal(await helpers.canActorModifyProject(actorFor(ALICE_ID, 'uoa-alice'), PROJECT_ID), true)
+  // Unverified invited member Bob: denied even though he is a ProjectMember
+  assert.equal(await helpers.isProjectAccessibleToActor(actorFor(BOB_ID, 'uoa-bob'), PROJECT_ID), false)
+  assert.equal(await helpers.canActorModifyProject(actorFor(BOB_ID, 'uoa-bob'), PROJECT_ID), false)
+  // Verified org-owner Carol who is NOT a member: denied
+  assert.equal(await helpers.isProjectAccessibleToActor(actorFor(CAROL_ID, 'uoa-carol'), PROJECT_ID), false)
+  assert.equal(await helpers.canActorModifyProject(actorFor(CAROL_ID, 'uoa-carol'), PROJECT_ID), false)
+})

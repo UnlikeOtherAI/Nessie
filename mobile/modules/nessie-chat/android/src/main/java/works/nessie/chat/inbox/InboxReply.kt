@@ -92,9 +92,22 @@ private fun ReplyEditor(
     var localError by remember { mutableStateOf("") }
     val busy = actions.busy != null
     val editable = pending == null && !busy
-    val pick = rememberMailFilePicker(session, actions) { file -> if (files.size < 10) files = files + file }
+    HoldLaunchPush(session, draft.isNotEmpty() || files.isNotEmpty() || prepared != null || busy || pending != null)
+    // Enqueue before navigation can dispose this composition, even when switching
+    // between a private note and a reply. The ordered store also serializes send cleanup.
+    fun persistEdit() {
+        if (pending == null) store.enqueueEdit(JSONObject().put("body", draft).put("files", JSONArray(files))
+            .putOpt("review", prepared).put("template", fields.joinToString(" ") { "{{$it}}" }))
+    }
+    val pick = rememberMailFilePicker(session, actions) { file ->
+        if (files.size < 10) {
+            files = files + file
+            persistEdit()
+        }
+    }
     fun update(text: String) {
         draft = text
+        persistEdit()
         creditRefused = null
         delivery.editRequired = false
         delivery.status = ""
@@ -102,17 +115,6 @@ private fun ReplyEditor(
     }
     fun insert(text: String) = update(listOf(draft, text).filter(String::isNotBlank).joinToString(" "))
 
-    LaunchedEffect(draft, files, prepared, pending) {
-        if (pending == null) {
-            delay(250)
-            try {
-                if (draft.isEmpty() && files.isEmpty() && prepared == null) store.clear()
-                else store.save(JSONObject().put("body", draft).put("files", JSONArray(files)).putOpt("review", prepared)
-                    .put("template", fields.joinToString(" ") { "{{$it}}" }))
-            } catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { localError = session.inbox("reader.replyError") }
-        }
-    }
     val window = stream.obj("replyWindow")
     val typing = editable && !note && draft.isNotEmpty() && provider in setOf("facebook", "instagram") &&
         window.text("state") == "open" && !window.optBoolean("extended")
@@ -219,7 +221,7 @@ private fun ReplyEditor(
         enabled = editable)
     files.forEach { file ->
         NessieAttachmentPill(file.text("filename").ifBlank { file.text("name") },
-            onRemove = if (editable) ({ files = files - file; delivery.editRequired = false }) else null)
+            onRemove = if (editable) ({ files = files - file; persistEdit(); delivery.editRequired = false }) else null)
     }
     if (!note && provider == "sms") {
         PageNote(session.smsEstimate(draft))
@@ -255,6 +257,7 @@ private fun ReplyEditor(
     }
     if (pending != null && !busy) PageNote(session.inbox(if (delivery.outbox) "outbox.followup.unknown" else "reader.deliveryUnknown"))
     else if (delivery.status.isNotEmpty()) PageNote(session.inbox(delivery.status))
+    if (store.editFailed) NessieErrorState(session.inbox("reader.replyError"), layout = NessieStateLayout.Inline)
     if (localError.isNotEmpty()) NessieErrorState(localError, layout = NessieStateLayout.Inline)
     val button = when {
         delivery.outbox -> "outbox.followup.retry"

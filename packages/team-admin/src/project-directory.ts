@@ -27,6 +27,7 @@ const directoryWhere = (
   options: { includeProtected?: boolean; ids?: readonly string[] },
 ): Prisma.ProjectWhereInput => ({
   channelRoot: false,
+  isSecurityProject: false,
   deletedAt: null,
   organizationId: viewer.organizationId,
   ...(viewer.isOrganizationAdmin

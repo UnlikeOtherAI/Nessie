@@ -78,15 +78,37 @@ internal class PageCopy private constructor(val locale: Locale, private val data
         private val token = Regex("""%%|%(?:(\d+)\$)?(?:lld|@)""")
         @Volatile private var last: PageCopy? = null
         @Volatile private var lastLaunch: PageCopy? = null
+        private fun languageTag(language: String?) =
+            language?.takeIf { it in setOf("en-GB", "en-US", "cs", "de", "es", "fr", "it") } ?: "en-GB"
+
+        // The first composition of a newly mounted owner can reuse already parsed
+        // copy immediately. This lookup must never open the assets on the UI thread.
+        fun cached(language: String?, launch: Boolean): PageCopy? =
+            (if (launch) lastLaunch else last)?.takeIf { it.locale.toLanguageTag() == languageTag(language) }
+
         fun read(context: Context, language: String?, launch: Boolean): PageCopy {
-            val tag = language?.takeIf { it in setOf("en-GB", "en-US", "cs", "de", "es", "fr", "it") } ?: "en-GB"
+            cached(language, launch)?.let { return it }
+            val tag = languageTag(language)
             val file = if (launch) "launch-$tag" else tag
-            (if (launch) lastLaunch else last)?.takeIf { it.locale.toLanguageTag() == tag }?.let { return it }
             val data = context.assets.open("pages/$file.json").bufferedReader().use { JSONObject(it.readText()) }
             return PageCopy(Locale.forLanguageTag(tag), data, launch).also {
                 if (launch) lastLaunch = it else last = it
             }
         }
+    }
+}
+
+internal const val RENEWAL_TIMEOUT_MS = 12_000L
+
+/** Coalesce simultaneous 401s, but allow Retry after a lost bridge event. */
+internal class RenewalWindow {
+    private var requestedAt: Long? = null
+
+    @Synchronized fun acquire(nowNanos: Long): Boolean {
+        val previous = requestedAt
+        if (previous != null && nowNanos - previous < RENEWAL_TIMEOUT_MS * 1_000_000) return false
+        requestedAt = nowNanos
+        return true
     }
 }
 
@@ -98,7 +120,7 @@ internal class PageSession(
     private val action: (String, String) -> Unit,
 ) {
     val uri: Uri = Uri.parse(route.address)
-    private var renewing = false
+    private val renewal = RenewalWindow()
     fun emit(name: String, value: String = "") {
         if (active()) action(name, value)
     }
@@ -118,9 +140,8 @@ internal class PageSession(
             return result
         } catch (error: PageFailure) {
             if (!active()) throw CancellationException()
-            if (error.code == "HTTP_401" && !renewing) {
-                renewing = true
-                emit("renew")
+            if (error.code == "HTTP_401" && renewal.acquire(System.nanoTime())) {
+                emit("renew", route.revision.toString())
             }
             throw error
         }

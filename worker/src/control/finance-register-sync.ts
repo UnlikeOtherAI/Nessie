@@ -19,6 +19,12 @@ import {
   todayIsoInTimezone,
   type NationalRegisterAdapterRegistry,
 } from '@nessie/team-admin'
+import {
+  preloadComplianceTeamRoster,
+  resolveFinanceComplianceRecipientUserIds,
+  type ComplianceTeamRoster,
+  type ListUoaFinanceTeamMembersFn,
+} from './finance-compliance-recipients.js'
 
 export const FINANCE_REGISTER_SYNC_LOCK_NAME = 'finance-register-sync'
 export const FINANCE_REGISTER_SYNC_INTERVAL_MS = 30 * 60 * 1000
@@ -43,6 +49,7 @@ export interface ComplianceReminderDeliveryInput {
   }
   now: Date
   tx: Prisma.TransactionClient
+  roster?: ComplianceTeamRoster
 }
 
 export interface ComplianceReminderDeliveryResult {
@@ -61,6 +68,7 @@ export interface FinanceRegisterSweepOptions {
   companiesHouseApiKey?: string
   registry?: NationalRegisterAdapterRegistry
   deliverReminder?: DeliverComplianceReminderFn
+  listUoaTeamMembers?: ListUoaFinanceTeamMembersFn
 }
 
 const CLOSED_OBLIGATION_STATUSES = ['submitted', 'paid', 'waived', 'dismissed'] as const
@@ -107,14 +115,12 @@ async function deliverComplianceReminderViaUserAlerts(
   input: ComplianceReminderDeliveryInput,
 ): Promise<ComplianceReminderDeliveryResult> {
   const { obligation, now, tx } = input
-  const members = await tx.teamMember.findMany({
-    where: {
-      teamId: obligation.teamId,
-      user: { organizationMembers: { some: { organizationId: obligation.organizationId, deactivatedAt: null } } },
-    },
-    select: { userId: true },
-  })
-  const userIds = Array.from(new Set(members.map(m => m.userId)))
+  const roster: ComplianceTeamRoster = input.roster ?? { kind: 'local' }
+  const userIds = await resolveFinanceComplianceRecipientUserIds(
+    tx,
+    { organizationId: obligation.organizationId, teamId: obligation.teamId, obligationId: obligation.id },
+    roster,
+  )
   if (userIds.length === 0) return { deliveredCount: 0 }
   const scheduleKey = obligation.nextReminderAt?.toISOString() ?? now.toISOString().slice(0, 10)
   const eventKey = `finance-compliance-reminder:${obligation.id}:${obligation.dueDate}:${scheduleKey}`
@@ -422,8 +428,15 @@ export async function sweepDueFinanceRegisterMonitors(
     const obTodayIso = todayIsoInTimezone(now, timeZone)
     const days = normalizeReminderDays(ob.reminderDaysBefore)
     try {
+      const roster = opts.deliverReminder
+        ? undefined
+        : await preloadComplianceTeamRoster(
+            prisma,
+            { organizationId: ob.organizationId, teamId: ob.teamId },
+            opts.listUoaTeamMembers,
+          )
       const advanced = await prisma.$transaction(async (tx) => {
-        const delivery = await deliverReminder({ obligation: ob, now, tx })
+        const delivery = await deliverReminder({ obligation: ob, now, tx, roster })
         if (delivery.deliveredCount <= 0 && !delivery.receiptId) {
           return false
         }

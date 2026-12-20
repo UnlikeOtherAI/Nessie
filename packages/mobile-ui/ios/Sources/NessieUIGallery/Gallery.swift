@@ -70,6 +70,10 @@ public enum NessieGallery {
     NessieGalleryPage(
       "example-conversation", "Conversation", "Transcript, earlier messages, composer", kind: .example
     ) { ConversationExample() },
+    NessieGalleryPage(
+      "example-chat-actions", "Chat actions & threads",
+      "Inbox rows, message actions, reactions, replies, attachments, delivery states", kind: .example
+    ) { ChatActionsExample() },
     NessieGalleryPage("example-dashboard", "Dashboard", "Stats, progress, a short list", kind: .example) {
       DashboardExample()
     },
@@ -78,7 +82,11 @@ public enum NessieGallery {
     },
     NessieGalleryPage(
       "example-overlays", "Sheets and dialogs", "Sheet, select sheet, confirm, toast", kind: .example
-    ) { OverlaysExample() }
+    ) { OverlaysExample() },
+    NessieGalleryPage(
+      "example-overlay-states", "Open sheets & previews",
+      "Open form sheet, owner picker, paginated attachment preview, toast", kind: .example
+    ) { OverlayStatesExample() }
   ]
 }
 

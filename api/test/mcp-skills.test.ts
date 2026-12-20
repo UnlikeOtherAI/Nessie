@@ -193,3 +193,10 @@ test('D12: typed skill things use ObjectKind and generated links use declared En
     /projects\.ts links: ticket\.phantoms is not a declared EntityLinkType/,
   )
 })
+
+test('spreadsheets skill does not advertise unsupported merge actions', () => {
+  const sheets = section('spreadsheets')
+  const rendered = renderSkill(sheets.skill, registry)
+  assert.doesNotMatch(rendered, /\bmerge\b/i)
+  assert.doesNotMatch(rendered, /\bunmerge\b/i)
+})

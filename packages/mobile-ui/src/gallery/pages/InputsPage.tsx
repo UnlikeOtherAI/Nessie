@@ -58,7 +58,9 @@ export function InputsPage() {
         <NessieTextArea placeholder="Add a note" value={notes} onChangeText={setNotes} />
       </Specimen>
       <Specimen name="NessieRichTextEditor" note="Select text to format it or add a link.">
-        <NessieRichTextEditor label="Message" value={message} onChangeText={setMessage} labels={richTextExampleLabels} />
+        <NessieRichTextEditor
+          label="Message" value={message} onChangeText={setMessage} labels={richTextExampleLabels}
+        />
       </Specimen>
       <Specimen name="NessieSearchField" note="Filters the list under it as you type.">
         <NessieSearchField value={query} onChangeText={setQuery} placeholder="Search tickets" />

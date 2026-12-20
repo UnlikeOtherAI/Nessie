@@ -64,6 +64,7 @@
   },
   "createChannel": {
     "error": "Kanál se nepodařilo vytvořit.",
+    "alreadyExists": "Kanál s tímto názvem už existuje.",
     "title": "Vytvořit kanál",
     "name": "Název",
     "placeholder": "např. revize-návrhů",
@@ -185,6 +186,7 @@
     "startingCall": "Zahajování hovoru…",
     "startCall": "Zahájit hovor",
     "humanCallsOnly": "Zatím můžete volat pouze lidem",
+    "callNeedsMembers": "Přidejte dalšího člověka pro zahájení hovoru",
     "removeFavorite": "Odebrat z oblíbených",
     "addFavorite": "Přidat do oblíbených",
     "conversationInfo": "Informace o konverzaci",

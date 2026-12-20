@@ -65,7 +65,8 @@ internal fun ConversationFile(session: PageSession, file: JSONObject) {
     val copy = session.copy
     val name = file.text("filename").ifEmpty { file.conversationLabel().ifEmpty { copy("Files") } }
     val save = rememberMailFileSaver(session, actions)
-    PageAttachment(session, actions, name, "/api/attachments/$id", file.attachmentContentType(), save)
+    PageAttachment(session, actions, name, "/api/attachments/$id", file.attachmentContentType(), save,
+        sizeBytes = file.optLong("sizeBytes", -1))
     if (actions.busy != null) NessieSpinner(label = copy("Loading…"))
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
 }

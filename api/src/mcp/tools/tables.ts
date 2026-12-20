@@ -1,8 +1,8 @@
 import { isSelectedTeam } from '@nessie/db'
 import {
-  TABLE_COLUMN_KINDS, TABLE_IMPORT_FIRST_ROW_DESCRIPTION, TableCreateToolInputSchema, TableImportMappingEntrySchema,
-  TableImportFileRequestSchema, TableKeySchema, TableListToolInputSchema, TableQuerySchema,
-  TableViewSaveToolInputSchema, type TableAlterToolInput, type TableToolId, type TableWriteMode,
+  TABLE_COLUMN_KINDS, TABLE_IMPORT_FIRST_ROW_DESCRIPTION, TABLE_TEXT_FORMATS, TableCreateToolInputSchema,
+  TableImportMappingEntrySchema, TableImportFileRequestSchema, TableKeySchema, TableListToolInputSchema,
+  TableQuerySchema, TableViewSaveToolInputSchema, type TableAlterToolInput, type TableToolId, type TableWriteMode,
 } from '@nessie/schemas'
 import {
   TABLE_TOOL_TIME_ZONE, parseTableToolCall, runTableTool, tableToolRefusals,
@@ -125,9 +125,9 @@ export const tableTools = (): McpToolDefinition[] => [
     + 'unless "caseInsensitive" is true. Up to 1,000 rows a call; the answer gives "total" and a "cursor".',
     { query: TableQuerySchema }),
   tableTool('nessie_table_create', 'Create a table', 'table_create', 'write',
-    'Create a table with a name, one sentence saying what a row is, and typed columns (text, integer, decimal, '
-    + 'boolean, date, instant, enum). Everyone in the team can see and edit it unless you name a project. The '
-    + 'team\'s database is created if it has none.',
+    `Create a table with a name, one sentence saying what a row is, and typed columns (${TABLE_COLUMN_KINDS.join(', ')}; `
+    + `text columns support options.format: ${TABLE_TEXT_FORMATS.join(', ')}). Everyone in the team can see and edit it `
+    + 'unless you name a project. The team\'s database is created if it has none.',
     TableCreateToolInputSchema.shape),
   tableTool('nessie_table_alter', 'Change a table', 'table_alter', 'write',
     'Change a table\'s structure, one action a call: add_column, update_column, remove_column, restore_column, '

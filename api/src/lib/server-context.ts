@@ -1,7 +1,12 @@
 import { loadRootEnvFile } from './api-environment.js'
 import { requireSuperAdmin as requirePlatformSuperAdmin } from './super-admin.js'
 import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
-import { createDatabaseOperationObserver, createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
+import {
+  createDatabaseOperationObserver,
+  createUoaAssuranceResolver,
+  createUoaDeepTestComplianceClientFromEnv,
+  createUoaHumanAdmission,
+} from '@nessie/runtime'
 import { isAdminActor } from '@nessie/schemas'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 
@@ -356,7 +361,10 @@ export const createServerContext = (options: { prisma?: PrismaClient } = {}) => 
   // carries the limiter rather than a second, pre-bound closure over it.
   const rateLimiter = createRateLimiter(prisma)
 
-  const requestHelpers = createRequestHelpers(prisma, humanAuthority)
+  const uoaDeepTestCompliance = createUoaDeepTestComplianceClientFromEnv(process.env, {
+    assuranceResolver: uoaAssuranceResolver,
+  })
+  const requestHelpers = createRequestHelpers(prisma, humanAuthority, uoaDeepTestCompliance)
 
   /**
    * Guard for changing a project — its name and avatar, its members, its
@@ -388,6 +396,7 @@ export const createServerContext = (options: { prisma?: PrismaClient } = {}) => 
     authSecret,
     encryptionKeyRing,
     uoaAssuranceResolver,
+    uoaDeepTestCompliance,
     secretVault,
     authorizeUoa,
     uoaReadDeps,

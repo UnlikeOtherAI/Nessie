@@ -247,6 +247,7 @@
     "title": "Kde to najdete",
     "items": [
       "Na počítači otevřete sekci <strong>Klienti</strong>. Zobrazí se <strong>Přehled</strong>. Na iPhonu klepněte na <strong>Klienti</strong> na liště karet nebo v nabídce <strong>Více</strong> a pak vyberte stránku. Pokud na Androidu chybí potvrzení o odeslání odpovědi, otevřete konverzaci znovu a před dalším odesláním ověřte doručení.",
+      "Na Androidu Nessie automaticky obnoví vaše přihlášení. Pokud se objeví možnost opakovat pokus, klepnutím na ni stránku načtete znovu. Pokud se vytvoření schůzky nepotvrdí, před dalším odesláním pozvánek zkontrolujte kalendář.",
       "Otevřete <strong>Kalendáře</strong> přímo nad sekcí <strong>K odeslání</strong>. Sekce je ve výchozím stavu sbalená a na tomto zařízení si pamatuje vaši volbu.",
       "Menu Klientů má <strong>Doručené</strong> s <strong>Vše</strong>, <strong>Moje</strong> a <strong>Nepřiřazené</strong>, pak jeden řádek na kanál pod <strong>Účty</strong> a jeden na fázi v sekci <strong>Životní cyklus</strong>. Vaše osobní kanály jsou označené <strong>Jen vy</strong> a znaménko + vedle <strong>Doručené</strong> otevře <strong>Přidat kanál</strong>.",
       "<strong>Úkoly</strong> nahoře v menu vypisují navazující kroky, které má tým udělat.",
@@ -344,7 +345,10 @@
   "email": {
     "title": "Napsat e-mail",
     "text": [
-      "Použijte <strong>Vložit</strong> v <strong>Klienti</strong> › <strong>Nový e-mail</strong>, u konceptu e-mailu v <strong>K odeslání</strong>, u e-mailu otevřeného přes <strong>Navrhnout s AI</strong>, nebo při psaní v <strong>Doručená pošta</strong> z připojené schránky."
+      "Použijte <strong>Vložit</strong> v <strong>Klienti</strong> › <strong>Nový e-mail</strong>, u konceptu e-mailu v <strong>K odeslání</strong>, u e-mailu otevřeného přes <strong>Navrhnout s AI</strong>, nebo při psaní v <strong>Doručená pošta</strong> z připojené schránky.",
+      "V poště na Androidu otevřete filtry vyhledávání a vyhledejte zprávy podle odesílatele, příjemce, předmětu nebo data. Můžete zadat celý předmět včetně mezer.",
+      "Na Androidu vyberte ve formátovaném e-mailu text a klepněte na tlačítko formátování. Klepnutím na přílohu zobrazíte náhled PDF, obrázku nebo textu dokumentu Office. Na tabletu s širokou obrazovkou se zpráva otevře vedle seznamu.",
+      "V e-mailovém vlákně otevřete nabídku Další. Můžete sdílet odkaz v kanálu, zeptat se agenta nebo vytvořit tiket v projektu. Vhodnou přílohu můžete poslat do Financí. Ověřte si, kdo uvidí obsah, který kopírujete ze soukromé schránky."
     ],
     "steps": [
       "Napište zprávu. Panel nástrojů přidá tučné písmo, kurzívu, nadpisy, seznamy, citace a odkazy.",

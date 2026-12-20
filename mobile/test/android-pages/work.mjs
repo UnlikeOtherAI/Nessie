@@ -25,11 +25,22 @@ function proofFiles() {
   return [
     ['proof.pdf', 'application/pdf', proofPdf()],
     ['print-mark.png', 'image/png', readFileSync(new URL('../../assets/icon.png', import.meta.url))],
+    ['sample.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      readFileSync(new URL('proof.docx', import.meta.url))],
+    ['proof.txt', 'text/plain', Buffer.from('Compare the colour proof with the original.')],
+    ['proof.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      readFileSync(new URL('proof.pptx', import.meta.url))],
+    ['proof.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      readFileSync(new URL('proof.xlsx', import.meta.url))],
   ]
 }
 
 export function androidWork(form) {
+  form.counts = { total: 1, unread: 1 }
   const attachments = proofFiles()
+  const project = { id: randomUUID(), name: 'Studio' }
+  const done = { taskId: randomUUID(), title: 'Approve the colour proof', project, stage: 'done' }
+  const open = { taskId: randomUUID(), title: 'Check the print layout', project, stage: 'running' }
   const formPath = '/api/v1/comms/contact-forms/' + form.id
   const message = { id: randomUUID(), email: 'sofia@studio.invalid', values: {}, readAt: null,
     createdAt: new Date().toISOString() }
@@ -37,20 +48,46 @@ export function androidWork(form) {
   const me = 'Alex Example'
   const colleague = 'Sofia Rossi'
   const meetings = []
+  const statusId = randomUUID()
+  let manualState = null
+  let active = false
   let attempts = 0
   let reads = 0
-  return (route, request, ids) => {
+  return (route, request, ids, loseMeetingReceipt) => {
     const { pathname, searchParams } = new URL(request.url())
     const post = request.method() === 'POST'
     const reply = (data, status = 200) => {
       void route.fulfill({ status, json: status === 200 ? { data } : { error: { code: 'NOT_AVAILABLE' } } })
       return true
     }
-    if (pathname === '/api/v1/executors/dev/work') return reply({
-      items: searchParams.get('view') === 'done' ? [] : [
-        { taskId: ids.conversation, title: 'Check the print layout', project: { name: 'Studio' }, stage: 'running' },
-      ],
-    })
+    const identity = '/api/v1/identity/'
+    const presence = () => ({ userId: ids.user, state: manualState === 'away' ? 'away' : 'online',
+      manualState, since: null, statusId: active ? statusId : null, statusEmoji: active ? '🎨' : null,
+      statusLabel: active ? 'In the studio' : null })
+    if (pathname === identity + 'presence' && request.method() === 'GET') return reply({ users: [presence()] })
+    if (pathname === identity + 'presence/me' && request.method() === 'PUT') {
+      const { state } = request.postDataJSON()
+      if (![null, 'active', 'away'].includes(state)) return reply(null, 400)
+      manualState = state
+      return reply(presence())
+    }
+    if (pathname === identity + 'statuses' && request.method() === 'GET') {
+      return reply([{ id: statusId, emoji: '🎨', label: 'In the studio', activeNow: active }])
+    }
+    if (pathname === identity + 'statuses/' + statusId + '/activate' && post) {
+      active = true
+      return reply(presence())
+    }
+    if (pathname === identity + 'statuses/active' && request.method() === 'DELETE') {
+      active = false
+      return reply(presence())
+    }
+    if (pathname === '/api/v1/tasks/projects' && !post) return reply([project])
+    const dev = '/api/v1/executors/dev/work'
+    if (pathname === dev) return reply({ items: [searchParams.get('view') === 'done' ? done : open] })
+    for (const item of [open, done]) {
+      if (pathname === dev + '/' + item.taskId) return reply({ ...item, sessions: [] })
+    }
     if (pathname === '/api/v1/executors/dev/machines') return reply({ machines: [] })
     if (pathname === '/api/v1/comms/calendars') return reply({ accounts: [], calendars: [] })
     if (pathname === '/api/v1/identity/team/members' && searchParams.get('status') === 'ACTIVE') {
@@ -62,6 +99,7 @@ export function androidWork(form) {
         return reply(null, 400)
       }
       meetings.push({ ...input, id: randomUUID(), online: true, allDay: false })
+      if (loseMeetingReceipt?.()) return reply(null, 502)
       return reply({ id: meetings.at(-1).id, invited: input.guests.length })
     }
     if (pathname === '/api/v1/comms/calendar/team-week') {
@@ -88,12 +126,13 @@ export function androidWork(form) {
       if (!request.postDataJSON().read) return reply(null, 400)
       if (!attempts++) return reply(null, 503)
       message.readAt = new Date().toISOString()
+      form.counts.unread = 0
       return reply(message)
     }
     if (pathname.endsWith('/outbox/items/a0000000-0000-4000-8000-000000000001') &&
         request.method() === 'GET' && ++reads === 2) return reply(null, 503)
-    const match = /\/threads\/thread-1\/messages\/[^/]+\/attachments\/([01])$/.exec(pathname)
-    if (match) {
+    const match = /\/threads\/thread-1\/messages\/[^/]+\/attachments\/(\d+)$/.exec(pathname)
+    if (match && attachments[Number(match[1])]) {
       const [, contentType, body] = attachments[Number(match[1])]
       void route.fulfill({ contentType, body })
       return true

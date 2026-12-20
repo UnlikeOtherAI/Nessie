@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "DeepTest connects live to UnlikeOtherAI KYC, organisation agreements, and DeepTest2",
+  "changes": [
+    "Dev › DeepTest verifies each person's identity through Stripe Identity via UnlikeOtherAI Authenticator and records one organisation-wide authorisation agreement before security projects can be opened.",
+    "Security projects create isolated protected Nessie projects and run live DeepTest2 reviews over UOA delegated authentication, with findings linked directly to tickets on the security project's board."
+  ]
+}

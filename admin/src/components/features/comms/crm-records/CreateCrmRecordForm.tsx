@@ -101,8 +101,13 @@ export const CreateCrmRecordForm = ({
       typeof nameValue === 'string' ? nameValue : '')
   }, { recovered: showChallenge && !attempt?.reconcile ? attempt?.result : null,
     onRefused: (failure) => {
-      if (failure.details && typeof failure.details === 'object'
-        && 'createAttemptState' in failure.details && failure.details.createAttemptState === 'not_applied') {
+      const notApplied =
+        (failure.details && typeof failure.details === 'object'
+          && 'createAttemptState' in failure.details
+          && failure.details.createAttemptState === 'not_applied')
+        || failure.status === 400
+        || failure.status === 422
+      if (notApplied) {
         setDraft((current) => ({ ...current, attempt: null }))
         void flush()
       }
@@ -195,6 +200,15 @@ export const CreateCrmRecordForm = ({
     }
   }
 
+  const discardDraft = () => {
+    if (frozen) return
+    action.dismiss()
+    setStorageError(false)
+    setShowChallenge(true)
+    setInvalidKeys([])
+    draft.clear({ values: initialValues ?? {}, attempt: null })
+  }
+
   return (
     <form className="grid gap-5" id={formId} noValidate onSubmit={submit}>
       <CrmMutationFeedback action={feedback} onConfirm={() => void confirm()} onDismiss={() => {
@@ -202,7 +216,16 @@ export const CreateCrmRecordForm = ({
         setShowChallenge(false)
       }} />
       {storageError ? <Notice role="alert" tone="danger">{t('create.keepOpen')}</Notice> : null}
-      {attempt && !frozen ? <Notice role="status" tone="warning">{t('create.recovery')}</Notice> : null}
+      {attempt && !frozen ? (
+        <Notice role="status" tone="warning">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>{t('create.recovery')}</span>
+            {formId ? (
+              <Button compact disabled={frozen} onClick={discardDraft}>{t('create.discardDraft')}</Button>
+            ) : null}
+          </div>
+        </Notice>
+      ) : null}
       {invalidKeys.length > 0 ? (
         <Notice role="alert" tone="danger">{t('profiles.invalidValues')}</Notice>
       ) : null}
@@ -222,8 +245,11 @@ export const CreateCrmRecordForm = ({
         valueOf={valueOf}
       />
       {beforeActions}
-      {formId ? null : <div className="flex justify-end gap-2">
+      {formId ? null : <div className="flex flex-wrap justify-end gap-2">
         {onCancel ? <Button disabled={action.pending} onClick={onCancel}>{t('create.cancel')}</Button> : null}
+        {attempt && !frozen ? (
+          <Button disabled={frozen} onClick={discardDraft}>{t('create.discardDraft')}</Button>
+        ) : null}
         <Button disabled={frozen || Object.keys(changed).length === 0} type="submit" variant="primary">
           {attempt && !frozen ? common('retry') : !action.pending && submitLabel ? submitLabel : t(
             action.pending

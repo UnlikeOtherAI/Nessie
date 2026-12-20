@@ -30,6 +30,8 @@ macos/**/xcshareddata/
 !admin/public/nessie-computer-icon.png
 # The newsletter Social block's icons (scripts/generate-newsletter-social-icons.mjs).
 !admin/public/newsletter-social/**/*.png
+# Generated mobile design-system catalogue screenshots (validated by pnpm lint:mobile-ui).
+!docs/design-system/mobile-ui/screenshots/**/*.png
 tmp/
 coverage/
 .artifacts/

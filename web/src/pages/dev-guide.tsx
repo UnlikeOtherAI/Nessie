@@ -73,6 +73,7 @@ export const DevGuidePage = () => {
 
       <h2 id="builderella">{copy.builds.title}</h2>
       <p>{copy.builds.dashboard}</p>
+      <p>{copy.builds.adaptive}</p>
       <p>{copy.builds.text}</p>
       <p>{copy.builds.revision}</p>
 
@@ -102,6 +103,10 @@ export const DevGuidePage = () => {
       <Para text={modelPreferences.intro} />
       <Items items={modelPreferences.steps} ordered />
       <Para text={modelPreferences.rules} />
+
+      <h2 id="deeptest">{copy.deepTest.title}</h2>
+      <Para text={copy.deepTest.preview} />
+      <Para text={copy.deepTest.access} />
 
       <h2 id="in-the-apps">{apps.title}</h2>
       <Para text={apps.intro} />

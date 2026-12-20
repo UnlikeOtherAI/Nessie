@@ -1,8 +1,8 @@
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { signUoaSubjectAssertion, type UoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import { resolveUoaAssuranceReference } from './uoa-assurance-custody.js'
-import { requestUoaOrganization, UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError,
-  type UoaOrgRequestDeps } from './uoa-org-request.js'
+import { isUoaAuthorizationUnavailableRejection, requestUoaOrganization, UoaOrgRequestRejectedError,
+  UoaOrgRequestUnavailableError, type UoaOrgRequestDeps } from './uoa-org-request.js'
 
 /**
  * The longest a UOA answer about a person may be reused: UOA's own `recheck_by`
@@ -79,8 +79,11 @@ export const validateUoaAssurance = async (
     return row?.ok === true ? readAssuranceAnswer(row, Date.now()) : { status: 'denied', interactionRequired: false }
   } catch (error) {
     if (error instanceof UoaOrgRequestUnavailableError) return { status: 'unavailable' }
-    if (error instanceof UoaOrgRequestRejectedError) return { status: 'denied',
-      interactionRequired: error.upstreamCode === 'SSO_TEAM_REAUTH_REQUIRED' || error.statusCode === 401 }
+    if (error instanceof UoaOrgRequestRejectedError) {
+      if (isUoaAuthorizationUnavailableRejection(error)) return { status: 'unavailable' }
+      return { status: 'denied',
+        interactionRequired: error.upstreamCode === 'SSO_TEAM_REAUTH_REQUIRED' || error.statusCode === 401 }
+    }
     throw error
   }
 }

@@ -224,7 +224,7 @@ function matchesTestForComponent(componentId, rel, base) {
   }
   if (componentId === 'mcp-integrations') {
     return (/^mcp-/.test(base) && !/^mcp-finance-/.test(base))
-      || /^(app-connection-|app-locks-|apps-|integration-|mail-|mailbox-|connected-mail-|private-mailbox-|gmail-|email-)/.test(base)
+      || /^(app-connection-|app-locks-|apps-|deeptest-|integration-|mail-|mailbox-|connected-mail-|private-mailbox-|gmail-|email-)/.test(base)
   }
   if (componentId === 'comms') {
     return /^(comms-|customer-comms-|clients-|client-|crm-|deepcrm-|deep-crm-|hubspot-sync-|sales-|newsletter-|contact-form|outreach-|outbox-|website-chat-|apple-business-|sms-|support-triage-)/.test(base)
@@ -812,7 +812,7 @@ export const API_COMPONENTS = [
     description: 'MCP endpoint/discovery/OAuth/scopes/tools, apps catalog & connection requests/recovery, integrations, connected mail, Gmail, mailboxes, and email signatures/media.',
     testPatterns: [
       'test/mcp-*.test.ts (excluding mcp-finance-*)', 'test/app-*.test.ts', 'test/apps-*.test.ts',
-      'test/integration-*.test.ts', 'test/mail-*.test.ts', 'test/mailbox-*.test.ts',
+      'test/deeptest-*.test.ts', 'test/integration-*.test.ts', 'test/mail-*.test.ts', 'test/mailbox-*.test.ts',
       'test/connected-mail-*.test.ts', 'test/private-mailbox-*.test.ts',
       'test/gmail-*.test.ts', 'test/email-*.test.ts',
     ],
@@ -844,6 +844,7 @@ export const API_COMPONENTS = [
       'api/src/routes/email-*.ts',
       'api/src/routes/gmail-*.ts',
       'api/src/routes/integrations.ts',
+      'api/src/routes/integrations/deeptest.ts',
       'api/src/routes/integrations/external-agent.ts',
       'api/src/routes/integrations/handoff-builders.ts',
       'api/src/routes/integrations/handoffs.ts',
@@ -860,6 +861,7 @@ export const API_COMPONENTS = [
       'api/src/services/accounts/mail-*.ts',
       'api/src/services/app-*.ts',
       'api/src/services/apps-*.ts',
+      'api/src/services/deeptest-*.ts',
       'api/src/services/email-*.ts',
       'api/src/services/gmail-*.ts',
       'api/src/services/integration-*.ts',

@@ -57,11 +57,16 @@ export const FindingPage = ({
   const mark = useHeaderMark(<Icon name="shieldAlert" />)
   const words = useDeepTestWords()
   const help = useHelpRail('deep-test-finding', initialHelpOpen)
-  const actions: PageHeaderAction[] = example || !finding.ticket ? [] : [
+  const actions: PageHeaderAction[] = example ? [] : [
     // Not the bar's pinned action: a finding's title is long,
     // and on a phone it needs the row more than the button does.
-    { icon: 'squareCheck', id: 'open-ticket', label: t('finding.openTicket', { key: finding.ticket.key }),
-      onSelect: onOpenTicket, priority: 100 },
+    {
+      icon: 'squareCheck',
+      id: 'open-ticket',
+      label: finding.ticket ? t('finding.openTicket', { key: finding.ticket.key }) : t('finding.facts.ticket'),
+      onSelect: onOpenTicket,
+      priority: 100,
+    },
   ]
   const score = (value: number): string => t('finding.outOfFive', { value })
   const opinion = finding.secondOpinion

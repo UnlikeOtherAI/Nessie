@@ -1,6 +1,8 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -42,7 +44,11 @@ internal fun CalendarPage(session: PageSession) {
     val path = clientsQuery("/api/v1/comms/calendar/team-week", mapOf(
         "from" to wireTime(first.time), "to" to wireTime(first.shiftDays(count).time), "people" to query["people"],
     ))
-    val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
+    var draft by remember(session.route.address) { mutableStateOf<AndroidCalendarDraft?>(null) }
+    // A 401 starts same-owner credential renewal. Preserve the open editor while that
+    // happens. Only an authoritative 403/404 or retirement destroys an active draft.
+    val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = draft == null) { session.get(path) }
+    LaunchedEffect(read.accessLost) { if (read.accessLost) draft = null }
     val directory = readPage(CALENDARS, actions.version) { session.get(CALENDARS) }
     val hoursPath = "/api/v1/workflows/settings/scoped?scope=user&keys=person.workingHours"
     val hours = readPage(hoursPath, actions.version) {
@@ -50,9 +56,18 @@ internal fun CalendarPage(session: PageSession) {
     }
     val minutes = query["length"]?.toIntOrNull()?.takeIf { it in setOf(30, 60, 120) } ?: 60
     val people = read.value?.rows("people").orEmpty()
+    val now by produceState(Date()) {
+        while (true) {
+            value = Date()
+            delay(60_000L - value.time % 60_000L)
+        }
+    }
     val slots = calendarFreeTime(people, hours.value?.takeUnless { it.length() == 0 },
-        CalendarInterval(first.time, first.shiftDays(count).time), minutes)
-    var draft by remember(session.route.address, read.accessLost) { mutableStateOf<AndroidCalendarDraft?>(null) }
+        CalendarInterval(first.time, first.shiftDays(count).time), minutes, now)
+    HoldLaunchPush(session, draft != null)
+    RefreshVisiblePage(session, read.loading || directory.loading || hours.loading || actions.busy != null) {
+        actions.refresh()
+    }
     var consumed by remember(session.route.address) { mutableStateOf(false) }
     var invited by remember(session.route.address, read.accessLost) { mutableStateOf<Int?>(null) }
     fun schedule() {
@@ -98,10 +113,12 @@ internal fun CalendarPage(session: PageSession) {
                 else -> "nessie.event.new"
             })
             NessieSheet(title, true, ::dismiss, size = NessieSheetSize.Large) {
+                if (read.failed) NessieErrorState(session.copy("Something went wrong"),
+                    layout = NessieStateLayout.Inline, onRetry = actions::refresh)
                 actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
                 CalendarEditor(
                     session, edit, query["guest"].orEmpty(), read.value?.rows("roster").orEmpty(), minutes, actions,
-                    people, read.loading, read.value?.rows("calendars").orEmpty(),
+                    people, read.loading || read.failed, read.value?.rows("calendars").orEmpty(),
                 ) { count ->
                     draft = null
                     invited = count
@@ -167,7 +184,8 @@ internal fun CalendarPage(session: PageSession) {
                 NessieSection(title = java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL,
                     session.copy.locale).format(start)) {
                     CalendarDayTimeline(session, CalendarInterval(start, end), people, calendars,
-                        focus, query["account"], slots, minutes,
+                        focus, query["account"], slots, minutes, now,
+                        onPerson = { change("view" to "week", "people" to it, "account" to null, "calendar" to null) },
                         onFree = { draft = AndroidCalendarDraft(null, start, start = it) },
                         onEvent = { row, calendar, selection ->
                             if (calendar?.optBoolean("canChange") == true) draft = AndroidCalendarDraft(calendar, start, row)
@@ -230,6 +248,7 @@ private fun CalendarEditor(
         var notes by remember { mutableStateOf(event?.text("notes").orEmpty()) }
         var guestText by remember { mutableStateOf<String?>(null) }
         var refusal by remember { mutableStateOf<String?>(null) }
+        var unconfirmed by remember { mutableStateOf<CalendarInterval?>(null) }
         var allDay by remember { mutableStateOf(event?.optBoolean("allDay") == true) }
         var away by remember { mutableStateOf(event?.optBoolean("away") == true) }
         var deleting by remember { mutableStateOf(false) }
@@ -249,7 +268,7 @@ private fun CalendarEditor(
         val loadingGuests = meeting && (loadingPeople || ids.isNotEmpty() && addresses.loading)
         val suggested = ids.mapNotNull { addresses.value?.get(it) } + guest
         val guests = guestText ?: suggested.filter(String::isNotBlank).joinToString(", ")
-        val enabled = actions.busy == null
+        val enabled = actions.busy == null && !loadingPeople && unconfirmed == null
         if (!meeting && event == null) NessiePageMargin {
             val label = session.cal("nessie.event.calendar")
             NessieFormField(label) {
@@ -289,6 +308,9 @@ private fun CalendarEditor(
                     PageButton(session.cal("schedule.openAccounts")) { session.open("/settings/accounts?tab=mail") }
                 }
             }
+            if (actions.busy != "event") unconfirmed?.let { attempt ->
+                CalendarMeetingCheck(session, attempt, actions) { unconfirmed = null }
+            }
         } else {
             NessiePageMargin {
                 NessieTextArea(notes, { notes = it }, session.cal("nessie.event.notes"), enabled = enabled)
@@ -312,6 +334,7 @@ private fun CalendarEditor(
         val bounds = calendarBounds(from, until, allDay)
         PageButton(session.cal(if (meeting) "schedule.create" else "nessie.event.save"),
             enabled && (meeting || destination != null) && !loadingGuests && title.isNotBlank() && bounds.start < bounds.end) {
+            if (unconfirmed != null) return@PageButton
             actions.submit("event", session.cal("schedule.failed")) {
                 val startWire = wireTime(bounds.start)
                 val endWire = wireTime(bounds.end)
@@ -320,11 +343,21 @@ private fun CalendarEditor(
                 var invited: Int? = null
                 if (meeting) {
                     body.put("guests", JSONArray(guestAddresses(guests)))
+                    guestText = guests
                     refusal = null
+                    unconfirmed = bounds
                     try {
-                        invited = session.post("/api/v1/comms/calendar/meetings", body).optInt("invited")
+                        invited = meetingReceipt(session.post(CALENDAR_MEETINGS, body)) ?: return@submit
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
                     } catch (failure: PageFailure) {
-                        refusal = failure.calendarRefusal() ?: throw failure
+                        if (meetingWasRejected(failure.code, failure.detail?.text("code"))) {
+                            unconfirmed = null
+                            refusal = failure.calendarRefusal() ?: throw failure
+                        }
+                        return@submit
+                    } catch (_: Exception) {
+                        // A lost or malformed response can leave a meeting on the provider calendar.
                         return@submit
                     }
                 } else {
@@ -345,7 +378,7 @@ private fun CalendarEditor(
                 done(null)
             }
         }
-        PageButton(session.cal("nessie.cancel"), enabled) { done(null) }
+        PageButton(session.cal("nessie.cancel"), actions.busy == null) { done(null) }
     }
 }
 

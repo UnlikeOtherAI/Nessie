@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "title": "Keep working while Android reconnects",
+  "changes": [
+    "If your sign-in needs to refresh while you create a channel, you can keep typing its name. Create becomes available when your project list is ready.",
+    "Android now waits for sign-in to refresh before asking you to retry a page that needs access.",
+    "If Android cannot mark a contact form message as read, you can retry from the message.",
+    "Mail shows which account received a message, invitation details and scheduling conflicts. You can edit and resend a message after a delivery failure.",
+    "In a channel, you can add or remove your own Personal Assistant. People with permission can also manage agents and mandatory announcements.",
+    "You can review the plan and settings for a shared research report even when you cannot edit it.",
+    "Calendar shows when each person is busy or free and helps you check whether a meeting was created after a connection problem.",
+    "Mail can filter by sender, recipient, subject and date. The inbox shows conversation counts and reply or forward status.",
+    "You can stop retrying a direct copy after the message has posted to its channel.",
+    "Outbox checks that the saved message matches your edit before sending or scheduling it."
+  ]
+}

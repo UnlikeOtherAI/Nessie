@@ -35,6 +35,8 @@ export type NativeShellMessage = {
   accentStrong?: string
   active?: boolean
   authorizationUrl?: string
+  /** `theme`: atomic backdrop colour carried alongside the chrome palette. */
+  background?: string
   /** `nessie:external-auth`: the return the page asked the provider for; absent from older pages. */
   callbackUrl?: unknown
   badges?: Record<string, number>
@@ -45,6 +47,8 @@ export type NativeShellMessage = {
   color?: string
   /** `theme`: `'page'` when the admin resolved the chrome palette, focus mode included. */
   chromeSource?: string
+  /** `theme`: cached visual focus-mode state persisted for cold-start chrome. */
+  focusModeEnabled?: boolean
   headerSurface?: string
   headerText?: string
   /** `nessie:app-icon`'s chosen Home Screen icon — see native-app-icon.ts. */

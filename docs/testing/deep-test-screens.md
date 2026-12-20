@@ -78,9 +78,8 @@ The API and its MCP and WebMCP tools; the Stripe identity check and the
 agreement in UnlikeOtherAI's sign-in service; security projects as real
 projects with a board, documents and chat; hiding those from members who are
 not verified, in search results and notifications as well; writing findings as
-tickets; the legal text of the agreement (the wording shown is a placeholder);
-the guide on nessie.works/docs, which follows the first step that does
-something.
+tickets; the legal text of the agreement (the wording shown is a placeholder).
+The [Dev guide](https://nessie.works/docs/dev#deeptest) covers the preview.
 
 ## Verification
 
@@ -97,9 +96,11 @@ something.
 - `pnpm --filter @nessie/admin test:e2e:deep-test-shell` walks the routed
   pages signed in, in the real admin on a seeded team, at 1280 and 390 px: Dev's
   menu row, the example report and Back, verify, the agreement page, a new
-  project and a reload, the security rows among the team's own project in the
-  Projects menu, a finding, where the preview stops, the gate for a colleague
-  who is not verified, and no security project for somebody new. At every
+  project with an invitee and a reload, Access listing both people in the new
+  project and hiding the list when there are no projects, the security rows among the
+  team's own project in the Projects menu, a finding, where the preview stops,
+  the gate for a colleague who is not verified, and no security project for
+  somebody new. At every
   pictured state it also checks that nothing of DeepTest reaches past the
   screen's right edge, which is how a too-wide control cuts a phone page off.
   On the phone it checks that Back and the team switcher stay clear of a

@@ -1,5 +1,22 @@
 # Android Compose pages
 
+When a read returns 401, keep it in the loading state while the existing renewal
+request runs. Sensitive readers immediately withdraw the previous snapshot.
+A new grant revision restarts the read. If no revision arrives within 12 seconds
+and the same route is still active, offer retry. A 403 or 404 clears the snapshot
+immediately. This handling never resubmits a write.
+
+Inline Calendar and Mail editors defer direct-launch notifications until dismissal. Calendar
+refreshes on return to the foreground. Contacts refreshes every 15 seconds while visible and
+idle. During credential renewal, keep the Calendar editor mounted and block saves until the
+current account can read the event again. Drop the editor if that read confirms access loss.
+Outbox polls while visible and retains edits and the pending save identity per item and viewer in the active team
+session. Retire those entries on loss of access, a team change or session retirement.
+
+Mail keeps its thread list beside the reader from 540 dp of available content width. Removing
+a thread closes the reader and refreshes the list. Personal mailbox excerpts, project tickets,
+Finance files and questions to team agents require confirmation before sharing.
+
 Android renders native destinations inside the Expo shell with Kotlin and Jetpack Compose. Each
 destination has one entry point in the package `works.nessie.chat` under
 `mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/`. Keep each family in
@@ -87,6 +104,15 @@ open the live directory and native destinations. Keep the bearer in memory.
 
 On this path, resolve Channels, Clients and Dev dock actions in the native shell.
 Check the actual address against the section and the renewed section policy.
+Map Channels creation actions to the same destinations that Clients opens by
+address. A creation sheet owns a child grant. Only the child takes input while
+the parent stays mounted. Closing the matching child restores that parent.
+Navigating elsewhere retires both grants. The menu watchdog stays paused during
+cookie rotation, including while committing the response to the cookie store.
+On a 401, refresh once for both current owners. Validate the account slot,
+identity and section access again, keep the owner IDs and generation stable,
+and advance the credential revision. Never replay a write automatically.
+While a creation sheet is open, keep incoming pushes pending until dismissal.
 On tablets, keep the section menu beside its detail and preserve the chosen
 sidebar width. Opening a conversation's email trigger settings requires the
 new owner's published section model as well as a painted destination.
@@ -100,6 +126,10 @@ reuse an earlier selection after Back or a tab change.
 Start the Android page watchdog on the first grant. Keep the web route live
 until Compose reports ready. Renewing credentials must not restart the timer.
 Request notification permission after handoff and respect a previous refusal.
+While a native sheet or inline editor is active, keep the latest notification
+in the shell. Do not inject it, replay it or advertise it on document startup.
+Apply this rule to both returning launches and hosted sessions. A revalidation
+that hides a sensitive reader must not release a retained edit.
 
 Use the private draft store to record uncertain writes before sending. Scope
 each receipt to the origin, account, organisation, team and destination. Restore
@@ -110,6 +140,13 @@ For Dev steering, use the admitted link and the original client action ID
 for both the T3 operation and the silent notice in each launching thread.
 Preserve editable mail and provider creation keys in that same scoped store.
 Serialize edits with send receipts so late edits cannot replace a queued send.
+For Outbox, compare all message fields on the new revision before reporting
+a conflict. Keep later typing when the fetched message matches the submitted
+version. Only a different remote edit needs a choice between drafts.
+
+Meeting creation has no server receipt lookup. Send the request body once.
+If the response is inconclusive, keep the editor open and check the organiser’s
+calendar before allowing another submission. A calendar read can lag delivery.
 
 Only acknowledge a message when its Compose owner is presented, the activity
 is resumed and the window has focus. Opening More, the team picker or a sheet

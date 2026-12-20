@@ -23,6 +23,8 @@ const PRODUCT_ASSETS = [
   /^web\/public\/[^/]+$/,
   // Screenshots and demo videos the website publishes on its docs and articles.
   /^web\/public\/media\//,
+  // Generated mobile design-system catalogue screenshots (validated by pnpm lint:mobile-ui).
+  /^docs\/design-system\/mobile-ui\/screenshots\/(ios|compose|rn)\/(phone|tablet)\/[a-z0-9-]+-(light|dark)\.(webp|png)$/,
 ]
 
 const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })

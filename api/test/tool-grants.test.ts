@@ -263,9 +263,38 @@ test('createGrant refuses another owner’s private agent and composes the visib
     (error: unknown) => error instanceof ToolGrantError
       && error.code === TOOL_GRANT_ERROR_CODES.AGENT_NOT_FOUND,
   )
+  assert.equal(agentWhere?.deletedAt, null)
   assert.equal(agentWhere?.organizationId, ORG_A)
   assert.match(JSON.stringify(agentWhere), /"visibility":"private"/u)
   assert.match(JSON.stringify(agentWhere), /"ownerUserId"/u)
+})
+
+test('createGrant rejects soft-deleted (retired) agents even without an actor', async () => {
+  let agentWhere: Record<string, unknown> | undefined
+  const prisma = {
+    agent: {
+      findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+        agentWhere = where
+        return null
+      },
+    },
+    toolGrant: {},
+    toolRegistryEntry: {
+      findFirst: async () => ({ id: 'tool-orgA' }),
+    },
+  } as unknown as PrismaClient
+
+  await assert.rejects(
+    () => createGrant(prisma, {
+      agentId: PRIVATE_AGENT,
+      organizationId: ORG_A,
+      toolRegistryEntryId: 'tool-orgA',
+    }),
+    (error: unknown) => error instanceof ToolGrantError
+      && error.code === TOOL_GRANT_ERROR_CODES.AGENT_NOT_FOUND,
+  )
+  assert.equal(agentWhere?.deletedAt, null)
+  assert.equal(agentWhere?.organizationId, ORG_A)
 })
 
 test('deleteGrant refuses to delete a grant whose tool belongs to another org', async () => {

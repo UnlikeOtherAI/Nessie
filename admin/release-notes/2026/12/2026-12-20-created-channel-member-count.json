@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Show creator in newly created channel member list",
+  "changes": [
+    "Newly created and freshly joined channels now update the cached member list immediately so the channel header and Channel Details show the creator instead of 0 members."
+  ]
+}

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { ClientAddressSchema, ClientMoneySchema, ClientPersonalNameSchema } from './clients-composites.js'
 import { ClientCalendarDateSchema, ClientOpeningHoursSchema } from './clients-opening-hours.js'
 import { clientJsonForm, clientJsonValueValid } from './clients-json-form.js'
+import { normaliseDomain } from './email-domain.js'
 
 export type ClientFieldShape = {
   type: string; multiple: boolean; required: boolean;
@@ -39,6 +40,7 @@ export const clientFieldValueValid = (field: ClientFieldShape, value: unknown): 
     if (field.type === 'date') return ClientCalendarDateSchema.safeParse(item).success
     if (field.type === 'datetime') return z.string().datetime({ offset: true }).safeParse(item).success
     if (field.type === 'select') return field.options.some((option) => option.value === item)
+    if (field.type === 'text' && field.config?.nativeType === 'domain') return normaliseDomain(item).ok
     return ['text', 'textarea', 'phone'].includes(field.type)
   }
   return values.every(scalar)

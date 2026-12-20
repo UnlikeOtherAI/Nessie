@@ -1,8 +1,440 @@
+diff --git a/ios/RCTTabViewComponentView.mm b/ios/RCTTabViewComponentView.mm
+index bd8edce..579d54e 100644
+--- a/ios/RCTTabViewComponentView.mm
++++ b/ios/RCTTabViewComponentView.mm
+@@ -72,6 +72,10 @@ using namespace facebook::react;
+     static const auto defaultProps = std::make_shared<const RNCTabViewProps>();
+     _tabViewProvider = [[TabViewProvider alloc] initWithDelegate:self];
+     self.contentView = _tabViewProvider;
++#if !TARGET_OS_OSX
++    self.backgroundColor = [UIColor clearColor];
++    self.opaque = NO;
++#endif
+     _props = defaultProps;
+   }
+ 
+diff --git a/ios/RepresentableView.swift b/ios/RepresentableView.swift
+index 09adaca..56653ef 100644
+--- a/ios/RepresentableView.swift
++++ b/ios/RepresentableView.swift
+@@ -1,4 +1,7 @@
+ import SwiftUI
++#if !os(macOS)
++import UIKit
++#endif
+ 
+ /**
+  Helper used to render UIView inside of SwiftUI.
+@@ -20,8 +23,42 @@ struct RepresentableView: PlatformViewRepresentable {
+ 
+ #else
+ 
++  private final class WrapperView: UIView {
++    override func didMoveToSuperview() {
++      super.didMoveToSuperview()
++      clearTransparentAncestors()
++    }
++
++    override func didMoveToWindow() {
++      super.didMoveToWindow()
++      clearTransparentAncestors()
++    }
++
++    private func clearTransparentAncestors() {
++      var chain: [UIView] = []
++      var current: UIView? = self
++      var provider: TabViewProvider?
++      while let node = current {
++        if let found = node as? TabViewProvider {
++          provider = found
++          break
++        }
++        chain.append(node)
++        current = node.superview
++      }
++      guard let provider, provider.scrollEdgeAppearance as String? == "transparent" else { return }
++      for node in chain where !(node is UITabBar) && !(node is UIVisualEffectView) {
++        if node.backgroundColor != .clear { node.backgroundColor = .clear }
++        if node.isOpaque { node.isOpaque = false }
++      }
++      provider.syncTransparentTabController()
++    }
++  }
++
+   func makeUIView(context: Context) -> PlatformView {
+-    let wrapper = UIView()
++    let wrapper = WrapperView()
++    wrapper.backgroundColor = .clear
++    wrapper.isOpaque = false
+     wrapper.addSubview(view)
+     return wrapper
+   }
+diff --git a/ios/TabViewImpl.swift b/ios/TabViewImpl.swift
+index 14732fd..1e21882 100644
+--- a/ios/TabViewImpl.swift
++++ b/ios/TabViewImpl.swift
+@@ -63,8 +63,21 @@ struct TabViewImpl: View {
+       #endif
+       .introspectTabView { tabController in
+         #if !os(macOS)
++          if props.scrollEdgeAppearance == "transparent" {
++            let style = props.transparentInterfaceStyle
++            if tabController.overrideUserInterfaceStyle != style {
++              tabController.overrideUserInterfaceStyle = style
++            }
++            if tabController.tabBar.overrideUserInterfaceStyle != style {
++              tabController.tabBar.overrideUserInterfaceStyle = style
++            }
++          }
+           tabController.view.backgroundColor = .clear
+-          tabController.viewControllers?.forEach { $0.view.backgroundColor = .clear }
++          tabController.view.isOpaque = false
++          tabController.viewControllers?.forEach {
++            $0.view.backgroundColor = .clear
++            $0.view.isOpaque = false
++          }
+         #endif
+         #if os(macOS)
+           tabBar = tabController
+@@ -81,6 +94,7 @@ struct TabViewImpl: View {
+       }
+       #if !os(macOS)
+         .configureAppearance(props: props, tabBar: tabBar)
++        .applyTransparentColorScheme(props.transparentColorScheme)
+       #endif
+       .tintColor(props.selectedActiveTintColor)
+       .getSidebarAdaptable(enabled: props.sidebarAdaptable ?? false)
+@@ -129,7 +143,7 @@ struct TabViewImpl: View {
+     }
+   }
+ 
+-  private func updateTabBarAppearance(props: TabViewProps, tabBar: UITabBar?) {
++  func updateTabBarAppearance(props: TabViewProps, tabBar: UITabBar?) {
+     guard let tabBar else { return }
+ 
+     tabBar.isHidden = props.tabBarHidden
+@@ -503,6 +517,17 @@ extension View {
+     }
+   }
+ 
++  #if !os(macOS)
++  @ViewBuilder
++  func applyTransparentColorScheme(_ scheme: ColorScheme?) -> some View {
++    if let scheme {
++      self.environment(\.colorScheme, scheme)
++    } else {
++      self
++    }
++  }
++  #endif
++
+   @ViewBuilder
+   func tabBarMinimizeBehavior(_ behavior: MinimizeBehavior?) -> some View {
+     #if compiler(>=6.2)
+diff --git a/ios/TabViewProps.swift b/ios/TabViewProps.swift
+index 85e4d8d..ec4ea24 100644
+--- a/ios/TabViewProps.swift
++++ b/ios/TabViewProps.swift
+@@ -1,5 +1,8 @@
+ import Foundation
+ import SwiftUI
++#if !os(macOS)
++import UIKit
++#endif
+ 
+ internal enum MinimizeBehavior: String {
+   case automatic
+@@ -105,4 +108,36 @@ class TabViewProps: ObservableObject {
+       !$0.hidden || $0.key == selectedPage
+     }
+   }
++
++  #if !os(macOS)
++  var transparentInterfaceStyle: UIUserInterfaceStyle {
++    guard scrollEdgeAppearance == "transparent",
++      let ink = inactiveTintColor ?? selectedActiveTintColor
++    else { return .unspecified }
++    var red: CGFloat = 0
++    var green: CGFloat = 0
++    var blue: CGFloat = 0
++    var alpha: CGFloat = 0
++    if !ink.getRed(&red, green: &green, blue: &blue, alpha: &alpha) {
++      var white: CGFloat = 0
++      guard ink.getWhite(&white, alpha: &alpha) else { return .unspecified }
++      red = white
++      green = white
++      blue = white
++    }
++    func linear(_ c: CGFloat) -> CGFloat {
++      c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
++    }
++    let luminance = 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
++    return luminance > 0.179 ? .dark : .light
++  }
++
++  var transparentColorScheme: ColorScheme? {
++    switch transparentInterfaceStyle {
++    case .dark: return .dark
++    case .light: return .light
++    default: return nil
++    }
++  }
++  #endif
+ }
 diff --git a/ios/TabViewProvider.swift b/ios/TabViewProvider.swift
-index 799f3c0c324b90bf81eecb6548c734cb36b1209c..de7f4df16bbf0198d398c643769278adb9a4e585 100644
+index 799f3c0..86a0ac6 100644
 --- a/ios/TabViewProvider.swift
 +++ b/ios/TabViewProvider.swift
-@@ -273,7 +273,7 @@ public final class TabInfo: NSObject {
+@@ -1,6 +1,9 @@
+ import Foundation
+ import React
+ import SwiftUI
++#if !os(macOS)
++import UIKit
++#endif
+ 
+ @objcMembers
+ public final class TabInfo: NSObject {
+@@ -52,6 +55,9 @@ public final class TabInfo: NSObject {
+   private var hostingController: PlatformHostingController<TabViewImpl>?
+   private var coalescingKey: UInt16 = 0
+   private var iconSize = CGSize(width: 27, height: 27)
++  #if !os(macOS)
++  private var transparentSyncQueued = false
++  #endif
+ 
+   @objc var onPageSelected: RCTDirectEventBlock?
+ 
+@@ -86,6 +92,9 @@ public final class TabInfo: NSObject {
+   @objc public var selectedPage: NSString? {
+     didSet {
+       props.selectedPage = selectedPage as? String
++      #if !os(macOS)
++      scheduleTransparentSync()
++      #endif
+     }
+   }
+ 
+@@ -103,6 +112,9 @@ public final class TabInfo: NSObject {
+   @objc public var scrollEdgeAppearance: NSString? {
+     didSet {
+       props.scrollEdgeAppearance = scrollEdgeAppearance as? String
++      #if !os(macOS)
++      scheduleTransparentSync()
++      #endif
+     }
+   }
+ 
+@@ -115,24 +127,36 @@ public final class TabInfo: NSObject {
+   @objc public var translucent: Bool = true {
+     didSet {
+       props.translucent = translucent
++      #if !os(macOS)
++      scheduleTransparentSync()
++      #endif
+     }
+   }
+ 
+   @objc public var barTintColor: PlatformColor? {
+     didSet {
+       props.barTintColor = barTintColor
++      #if !os(macOS)
++      scheduleTransparentSync()
++      #endif
+     }
+   }
+ 
+   @objc public var activeTintColor: PlatformColor? {
+     didSet {
+       props.activeTintColor = activeTintColor
++      #if !os(macOS)
++      scheduleTransparentSync()
++      #endif
+     }
+   }
+ 
+   @objc public var inactiveTintColor: PlatformColor? {
+     didSet {
+       props.inactiveTintColor = inactiveTintColor
++      #if !os(macOS)
++      scheduleTransparentSync()
++      #endif
+     }
+   }
+ 
+@@ -163,12 +187,18 @@ public final class TabInfo: NSObject {
+   @objc public var tabBarHidden: Bool = false {
+     didSet {
+       props.tabBarHidden = tabBarHidden
++      #if !os(macOS)
++      scheduleTransparentSync()
++      #endif
+     }
+   }
+ 
+   @objc public var itemsData: [TabInfo] = [] {
+     didSet {
+       props.items = itemsData
++      #if !os(macOS)
++      scheduleTransparentSync()
++      #endif
+     }
+   }
+ 
+@@ -184,6 +214,9 @@ public final class TabInfo: NSObject {
+ 
+   override public func didUpdateReactSubviews() {
+     props.children = reactSubviews().map(IdentifiablePlatformView.init)
++    #if !os(macOS)
++    scheduleTransparentSync()
++    #endif
+   }
+ 
+ #if os(macOS)
+@@ -192,9 +225,15 @@ public final class TabInfo: NSObject {
+     setupView()
+   }
+ #else
++  override public func didMoveToWindow() {
++    super.didMoveToWindow()
++    syncTransparentTabController()
++  }
++
+   override public func layoutSubviews() {
+     super.layoutSubviews()
+     setupView()
++    syncTransparentTabController()
+   }
+ #endif
+ 
+@@ -205,6 +244,9 @@ public final class TabInfo: NSObject {
+ 
+     self.hostingController = PlatformHostingController(rootView: TabViewImpl(props: props) { key in
+       self.delegate?.onPageSelected(key: key, reactTag: self.reactTag)
++      #if !os(macOS)
++      self.scheduleTransparentSync()
++      #endif
+     } onLongPress: { key in
+       self.delegate?.onLongPress(key: key, reactTag: self.reactTag)
+     } onLayout: { size  in
+@@ -216,17 +258,116 @@ public final class TabInfo: NSObject {
+     if let hostingController = self.hostingController, let parentViewController = reactViewController() {
+       parentViewController.addChild(hostingController)
+ #if !os(macOS)
++      backgroundColor = .clear
++      isOpaque = false
+       hostingController.view.backgroundColor = .clear
++      hostingController.view.isOpaque = false
+ #endif
+       addSubview(hostingController.view)
+       hostingController.view.translatesAutoresizingMaskIntoConstraints = false
+       hostingController.view.pinEdges(to: self)
+ #if !os(macOS)
+       hostingController.didMove(toParent: parentViewController)
++      scheduleTransparentSync()
+ #endif
+     }
+   }
+ 
++#if !os(macOS)
++  private func scheduleTransparentSync() {
++    syncTransparentTabController()
++    guard !transparentSyncQueued else { return }
++    transparentSyncQueued = true
++    DispatchQueue.main.async { [weak self] in
++      guard let self else { return }
++      self.transparentSyncQueued = false
++      self.syncTransparentTabController()
++    }
++  }
++
++  func syncTransparentTabController() {
++    guard props.scrollEdgeAppearance == "transparent" else { return }
++    if backgroundColor != .clear { backgroundColor = .clear }
++    if isOpaque { isOpaque = false }
++    let style = props.transparentInterfaceStyle
++    if overrideUserInterfaceStyle != style {
++      overrideUserInterfaceStyle = style
++    }
++    guard let host = hostingController else { return }
++    if host.overrideUserInterfaceStyle != style {
++      host.overrideUserInterfaceStyle = style
++    }
++    let tabController = findTabBarController(in: host) ?? findTabBarController(in: host.view)
++    let tabBar = tabController?.tabBar ?? findTabBar(in: host.view)
++    clearViewHierarchy(host.view, skipping: tabBar)
++    if let tabController {
++      if tabController.overrideUserInterfaceStyle != style {
++        tabController.overrideUserInterfaceStyle = style
++      }
++      clearTabControllerSurfaces(tabController)
++    }
++    if let tabBar {
++      if tabBar.overrideUserInterfaceStyle != style {
++        tabBar.overrideUserInterfaceStyle = style
++      }
++      updateTabBarAppearance(props: props, tabBar: tabBar)
++    }
++  }
++
++  private func findTabBarController(in controller: UIViewController) -> UITabBarController? {
++    if let tabController = controller as? UITabBarController { return tabController }
++    for child in controller.children {
++      if let found = findTabBarController(in: child) { return found }
++    }
++    return nil
++  }
++
++  private func findTabBarController(in view: UIView) -> UITabBarController? {
++    if let tabController = view.next as? UITabBarController { return tabController }
++    for subview in view.subviews {
++      if let found = findTabBarController(in: subview) { return found }
++    }
++    return nil
++  }
++
++  private func findTabBar(in view: UIView) -> UITabBar? {
++    if let tabBar = view as? UITabBar { return tabBar }
++    for subview in view.subviews {
++      if let found = findTabBar(in: subview) { return found }
++    }
++    return nil
++  }
++
++  private func clearTabControllerSurfaces(_ tabController: UITabBarController) {
++    let tabBar = tabController.tabBar
++    clearViewHierarchy(tabController.view, skipping: tabBar)
++    var controllers: [UIViewController] = tabController.children
++    if let viewControllers = tabController.viewControllers {
++      controllers.append(contentsOf: viewControllers)
++    }
++    if let selected = tabController.selectedViewController {
++      controllers.append(selected)
++    }
++    for vc in controllers where vc.isViewLoaded {
++      clearViewHierarchy(vc.view, skipping: tabBar)
++    }
++  }
++
++  private func clearViewHierarchy(_ view: UIView, skipping excluded: UIView?) {
++    if view is UITabBar || view is UIVisualEffectView { return }
++    if let excluded, view === excluded || view.isDescendant(of: excluded) { return }
++    if view.backgroundColor != .clear {
++      view.backgroundColor = .clear
++    }
++    if view.isOpaque {
++      view.isOpaque = false
++    }
++    for subview in view.subviews {
++      clearViewHierarchy(subview, skipping: excluded)
++    }
++  }
++#endif
++
+   @objc(insertChild:atIndex:)
+   public func insertChild(_ child: PlatformView, at index: Int) {
+     guard index >= 0 && index <= props.children.count else {
+@@ -273,7 +414,7 @@ public final class TabInfo: NSObject {
                    props.icons[index] = icon?.withRenderingMode(.alwaysTemplate)
                    props.iconsRevision += 1
                  } else {
