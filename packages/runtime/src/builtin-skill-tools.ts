@@ -34,11 +34,11 @@ export const PLATFORM_SKILL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: 'correction_record', category: 'knowledge', label: 'Record correction', safe: false,
-    requiresExplicitGrant: true,
+    requiresExplicitGrant: true, requiresPersonalAssistantGrant: true,
     summary: 'Save a developer correction or lesson to project or team memory.',
     description: 'Store a concise procedural correction in project or selected-team memory so future runs, ticket work, '
       + 'and coding sessions retrieve it automatically at session start. Rejects project scope when no project is in '
-      + 'context, and attaches private-conversation disclosure lineage when recorded from a private DM.',
+      + 'context, and refuses private/DM/protected channels or runs that consumed restricted sources.',
     parameters: { type: 'object', properties: {
       rule: { type: 'string', description: 'One clear, positive sentence stating what to do or verify.' },
       reason: { type: 'string', description: 'Short context explaining what went wrong or why the rule matters.' },
@@ -56,7 +56,7 @@ export const PLATFORM_SKILL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: 'correction_verify', category: 'knowledge', label: 'Verify correction', safe: false,
-    requiresExplicitGrant: true,
+    requiresExplicitGrant: true, requiresPersonalAssistantGrant: true,
     summary: 'Record whether a remembered correction held or recurred during review or retro.',
     description: 'Mark an active project/team correction as kept (builds streak toward verified) or recurred '
       + '(marks regressed and prioritizes it at the top of future session starts).',
@@ -68,7 +68,7 @@ export const PLATFORM_SKILL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: 'correction_retire', category: 'knowledge', label: 'Retire correction', safe: false,
-    requiresExplicitGrant: true,
+    requiresExplicitGrant: true, requiresPersonalAssistantGrant: true,
     summary: 'Retire a stale, superseded, or lint-graduated correction from active memory.',
     description: 'Mark an active project/team correction as retired so obsolete rules stop loading at session start.',
     parameters: { type: 'object', properties: {
@@ -78,6 +78,7 @@ export const PLATFORM_SKILL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: 'retro_run_traces', category: 'knowledge', label: 'Inspect retro run traces', safe: true,
+    requiresExplicitGrant: true, requiresPersonalAssistantGrant: true,
     summary: 'Summarize recent run friction, failing tool calls, retries, and before/after deltas for retro.',
     description: 'Inspect deterministic trace metrics across recent eligible runs in this project/channel: '
       + 'run outcomes, step/tool-call counts, failing tool hotspots with exact runId/toolCallId previews, '

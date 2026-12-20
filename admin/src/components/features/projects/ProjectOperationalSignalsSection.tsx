@@ -62,6 +62,16 @@ const ActionCard = ({ items }: { items: readonly ProjectDashboardActionItem[] })
   )
 }
 
+const codingSessionStateKey = (state: string | undefined): string => {
+  if (state === 'starting') return 'operationalSignals.pulse.sessionStates.starting'
+  if (state === 'waiting' || state === 'approval' || state === 'input' || state === 'question' || state === 'secret'
+    || state === 'paused') {
+    return 'operationalSignals.pulse.sessionStates.waiting'
+  }
+  if (state === 'unknown') return 'operationalSignals.pulse.sessionStates.active'
+  return 'operationalSignals.pulse.kinds.coding_session'
+}
+
 const PulseCard = ({ items }: { items: readonly ProjectDashboardPulseItem[] }) => {
   const { t } = useTranslation('projects')
   return (
@@ -72,11 +82,16 @@ const PulseCard = ({ items }: { items: readonly ProjectDashboardPulseItem[] }) =
         data-operational-card="engineering-pulse"
       >
         {items.map((item) => {
+          const isWaitingSession = item.kind === 'coding_session'
+            && codingSessionStateKey(item.state) === 'operationalSignals.pulse.sessionStates.waiting'
           const tone = item.kind === 'failed_verification'
             ? 'danger'
-            : item.kind === 'coding_session'
+            : item.kind === 'coding_session' && !isWaitingSession
               ? 'active'
               : 'warning'
+          const label = item.kind === 'coding_session'
+            ? t(codingSessionStateKey(item.state))
+            : t(`operationalSignals.pulse.kinds.${item.kind}`)
           return (
             <li key={item.id}>
               <Link className={[dashboardRowClass, 'min-h-11 justify-between py-2 sm:min-h-0'].join(' ')} to={item.href}>
@@ -88,7 +103,7 @@ const PulseCard = ({ items }: { items: readonly ProjectDashboardPulseItem[] }) =
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-[color:var(--tx)]">{item.title}</span>
                     <span className="block text-xs text-[color:var(--tx2)]">
-                      {t(`operationalSignals.pulse.kinds.${item.kind}`)}
+                      {label}
                       {item.model ? ` · ${item.model}` : ''}
                     </span>
                   </span>
@@ -157,6 +172,11 @@ const RegressedCorrectionsCard = ({
 
   return (
     <DashboardSectionCard count={items.length} title={t('operationalSignals.corrections.title')}>
+      {resolveCorrection.isError ? (
+        <p className="px-3 pt-2 text-xs text-[color:var(--danger-text)]" role="alert">
+          {t('operationalSignals.corrections.actionError')}
+        </p>
+      ) : null}
       <ul
         aria-label={t('operationalSignals.corrections.title')}
         className="divide-y divide-[color:var(--sep)]"

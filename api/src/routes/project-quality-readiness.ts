@@ -7,7 +7,7 @@ import {
   ProjectQualityReadinessSchema,
   UpdateProjectQualityReadinessBodySchema,
 } from '@nessie/schemas'
-import { projectInTeamWhere } from '@nessie/team-admin'
+import { canModifyProject, projectInTeamWhere } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { routeParams } from '../lib/request-input.js'
@@ -68,6 +68,11 @@ export const registerProjectQualityReadinessRoutes = (
     }
 
     const effectiveTeamId = project.teamId ?? (isSelectedTeam(teamId) ? teamId : null)
+    const canManage = await canModifyProject(
+      prisma,
+      { isOrganizationAdmin: isOrgAdmin, organizationId, teamId, userId },
+      project.id,
+    )
     const readiness = await readProjectQualityReadiness(prisma, {
       actorContext,
       organizationId,
@@ -75,7 +80,7 @@ export const registerProjectQualityReadinessRoutes = (
       projectId: project.id,
       liveVerificationTarget: project.liveVerificationTarget,
       liveVerificationTargetRevision: project.liveVerificationTargetRevision,
-      canManage: isMember || isOrgAdmin,
+      canManage,
     })
     return createApiResponse(ProjectQualityReadinessSchema.parse(readiness))
   })
@@ -178,7 +183,7 @@ export const registerProjectQualityReadinessRoutes = (
       return reply
     }
 
-    const updated = await resolveProjectCorrection(prisma, {
+    const outcome = await resolveProjectCorrection(prisma, {
       action: body.action,
       actorUserId: actorContext.actor.actorId,
       notes: body.notes,
@@ -187,8 +192,12 @@ export const registerProjectQualityReadinessRoutes = (
       teamId: effectiveTeamId,
       thoughtId,
     })
-    if (!updated) {
+    if (outcome === 'not_found') {
       sendApiError(reply, 404, 'CORRECTION_NOT_FOUND', 'Active project correction not found')
+      return reply
+    }
+    if (outcome === 'stale') {
+      sendApiError(reply, 409, 'CORRECTION_ALREADY_RESOLVED', 'This correction was already resolved or retired')
       return reply
     }
 

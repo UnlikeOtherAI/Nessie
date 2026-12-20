@@ -7,6 +7,7 @@ import { HumanAuthorityDeferredError } from '../human-authority.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { buildExecutorToolset, type ExecutorToolset } from '../executor-toolset.js'
+import { resolveRunTeamId } from '../pa-tools/access.js'
 import { enrichCodingSessionStartTask } from './session-corrections.js'
 import { checkTicketDelivery } from '../ticket-work-merged-pr.js'
 import { publishedReviewerPolicy } from '../ticket-work-delivery.js'
@@ -38,7 +39,7 @@ export const prepareRunExecutorToolset = async (
     payload: RunExecuteJobPayload
     /** Whether a steer the run takes is waiting; a coding-session wait gives way to one. */
     steeringWaiting?: (() => Promise<boolean>) | undefined
-    ticketWork: { workId: string } | null
+    ticketWork: { projectId?: string | null; workId: string } | null
     toolPolicy: Record<string, boolean> | null
   },
 ): Promise<ExecutorToolset> => {
@@ -92,12 +93,13 @@ export const prepareRunExecutorToolset = async (
       {
         agentId: context.agent.id,
         channelId: context.channel.id,
+        includeTeamScope: !input.ticketWork,
         organizationId: context.channel.organizationId,
-        projectId: context.channel.projectId ?? null,
+        projectId: input.ticketWork?.projectId ?? context.channel.projectId ?? null,
         requesterUserId: payload.actorContext.actionContext.effectiveUserId ?? null,
         runId: context.run.id,
         sessionId: context.run.threadId,
-        teamId: context.channel.owningTeamId ?? payload.actorContext.tenant.teamId ?? context.channel.teamId ?? null,
+        teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
       },
       task,
       deps.prisma,

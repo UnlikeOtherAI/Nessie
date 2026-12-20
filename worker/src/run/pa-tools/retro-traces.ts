@@ -1,5 +1,5 @@
 import { isSelectedTeam } from '@nessie/db'
-import { listActiveCorrections } from '@nessie/memory'
+import { latestEligibleCorrectionCreatedAt } from '@nessie/memory'
 import type { AgenticToolResult } from '../tools.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
@@ -61,8 +61,9 @@ export type RetroRunTraceSummary = {
   wheelSpinningRuns: RetroWheelSpinningRun[]
 }
 
-const FAILED_RUN_STATUSES = new Set(['failed', 'error', 'cancelled', 'timed_out'])
-const WHEEL_SPIN_CALL_THRESHOLD = 20
+const FAILED_RUN_STATUSES = new Set(['failed'])
+const TERMINAL_RUN_STATUSES = ['completed', 'failed', 'cancelled'] as const
+const MAX_TOOL_CALLS_PER_RUN = 80
 
 const clamp = (value: string | null | undefined, max: number): string | null => {
   if (!value) return null
@@ -116,8 +117,9 @@ const computeWindowMetrics = (runs: readonly RetroTraceRun[]): RetroWindowMetric
 
 /**
  * Pure, deterministic trace summarizer for engineering retrospectives:
- * surfaces failing tool hotspots (with exact runId/toolCallId), consecutive
- * retry / wheel-spinning runs, and optional before/after inflection metrics.
+ * surfaces failing tool hotspots (with exact runId/toolCallId), repeated
+ * consecutive failure retries (wheel-spinning — never successful high-volume
+ * runs), and optional before/after inflection metrics.
  */
 export const summarizeRetroRunTraces = (
   runs: readonly RetroTraceRun[],
@@ -174,7 +176,7 @@ export const summarizeRetroRunTraces = (
       }
     }
 
-    if (runBestFailStreak >= 2 || run.toolCalls.length >= WHEEL_SPIN_CALL_THRESHOLD) {
+    if (runBestFailStreak >= 2) {
       wheelSpinningRuns.push({
         consecutiveFailCount: runBestFailStreak,
         consecutiveFailTool: runBestFailTool,
@@ -217,6 +219,73 @@ export const summarizeRetroRunTraces = (
   }
 }
 
+type BasisScopeRow = { scopeId: string; scopeType: string }
+
+/**
+ * Positive containment check: a prior run's trace is only admissible into the
+ * current room when EVERY basis scope on both the run and its trigger message
+ * is already implied by this exact destination channel (never `user`, `email`,
+ * `email_conversation`, `agent`, `team`, or any other channel/project), and
+ * the trigger message carried zero private-conversation disclosure sources.
+ */
+export const isRetroRunAdmissibleForChannel = (
+  run: {
+    basisScopes: readonly BasisScopeRow[]
+    triggerMessage?: {
+      basisScopes: readonly BasisScopeRow[]
+      disclosureSources: readonly { sourceChannelId: string }[]
+    } | null
+  },
+  destination: { channelId: string; isSharedProjectChannel: boolean; projectId: string | null },
+): boolean => {
+  if ((run.triggerMessage?.disclosureSources.length ?? 0) > 0) return false
+  const allScopes = [...run.basisScopes, ...(run.triggerMessage?.basisScopes ?? [])]
+  return allScopes.every((scope) => {
+    if (destination.isSharedProjectChannel) {
+      return destination.projectId !== null
+        && scope.scopeType === 'project'
+        && scope.scopeId === destination.projectId
+    }
+    if (scope.scopeType === 'channel' && scope.scopeId === destination.channelId) return true
+    if (
+      destination.projectId !== null
+      && scope.scopeType === 'project'
+      && scope.scopeId === destination.projectId
+    ) {
+      return true
+    }
+    return false
+  })
+}
+
+const RUN_TRACE_SELECT = {
+  basisScopes: { select: { scopeId: true, scopeType: true } },
+  createdAt: true,
+  id: true,
+  status: true,
+  ticketWorkId: true,
+  toolCalls: {
+    orderBy: { startedAt: 'asc' as const },
+    select: {
+      durationMs: true,
+      id: true,
+      inputSummary: true,
+      outputPreview: true,
+      startedAt: true,
+      success: true,
+      toolName: true,
+    },
+    take: MAX_TOOL_CALLS_PER_RUN + 1,
+    where: { parentToolCallId: null },
+  },
+  triggerMessage: {
+    select: {
+      basisScopes: { select: { scopeId: true, scopeType: true } },
+      disclosureSources: { select: { sourceChannelId: true } },
+    },
+  },
+} as const
+
 export const handleRetroRunTraces = async (
   context: BuiltinToolRuntimeContext,
   args: Record<string, unknown>,
@@ -252,82 +321,118 @@ export const handleRetroRunTraces = async (
     context.channel.projectId && !context.channel.dmKey && context.runContext?.channel.visibility === 'public',
   )
 
-  const runs = await context.prisma.run.findMany({
-    where: {
-      agentId: context.agentId,
-      createdAt: { gte: sinceDate },
-      id: { not: context.run.id },
-      thread: isSharedProjectChannel
-        ? {
-          channel: {
-            deletedAt: null,
-            dmKey: null,
-            organizationId: context.channel.organizationId,
-            projectId: context.channel.projectId!,
-            visibility: 'public',
-          },
-        }
-        : { channelId: context.channel.id },
-      ...(isSharedProjectChannel
-        ? {
-          basisScopes: {
-            none: {
-              scopeType: { in: ['user', 'channel', 'email_mailbox', 'email_conversation'] },
-            },
-          },
-        }
-        : {}),
-    },
-    select: {
-      createdAt: true,
-      id: true,
-      status: true,
-      ticketWorkId: true,
-      toolCalls: {
-        orderBy: { startedAt: 'asc' },
-        select: {
-          durationMs: true,
-          id: true,
-          inputSummary: true,
-          outputPreview: true,
-          startedAt: true,
-          success: true,
-          toolName: true,
+  const baseWhere = {
+    agentId: context.agentId,
+    id: { not: context.run.id },
+    status: { in: [...TERMINAL_RUN_STATUSES] },
+    thread: isSharedProjectChannel
+      ? {
+        channel: {
+          deletedAt: null,
+          dmKey: null,
+          organizationId: context.channel.organizationId,
+          project: { teamId },
+          projectId: context.channel.projectId!,
+          visibility: 'public' as const,
         },
-        take: 80,
+      }
+      : {
+        channel: {
+          deletedAt: null,
+          id: context.channel.id,
+          organizationId: context.channel.organizationId,
+        },
       },
-    },
-    orderBy: { createdAt: 'desc' },
-    take: limit,
-  })
-
-  if (isSharedProjectChannel && context.channel.projectId) {
-    context.consumedSources?.add({ scopeId: context.channel.projectId, scopeType: 'project' })
   }
 
   let sinceIso = typeof args.sinceIso === 'string' && args.sinceIso.trim() ? args.sinceIso.trim() : null
   if (!sinceIso && context.memoryCaptureConfig?.pool) {
-    const active = await listActiveCorrections(
+    sinceIso = await latestEligibleCorrectionCreatedAt(
       {
         agentId: context.agentId,
         channelId: context.channel.id,
-        limit: 1,
         organizationId: context.channel.organizationId,
         projectId: context.channel.projectId ?? null,
         teamId,
       },
       context.memoryCaptureConfig.pool,
     )
-    if (active[0]?.createdAt) sinceIso = new Date(active[0].createdAt).toISOString()
   }
 
-  const summary = summarizeRetroRunTraces(runs, sinceIso)
+  const cutoffMs = sinceIso ? Date.parse(sinceIso) : Number.NaN
+  const hasCutoffInWindow = Number.isFinite(cutoffMs) && cutoffMs > sinceDate.getTime()
+
+  const rawRuns = hasCutoffInWindow
+    ? await (async () => {
+      const half = Math.max(1, Math.ceil(limit / 2))
+      const cutoffDate = new Date(cutoffMs)
+      const [afterRows, beforeRows] = await Promise.all([
+        context.prisma.run.findMany({
+          where: { ...baseWhere, createdAt: { gte: cutoffDate } },
+          select: RUN_TRACE_SELECT,
+          orderBy: { createdAt: 'desc' },
+          take: half + 1,
+        }),
+        context.prisma.run.findMany({
+          where: { ...baseWhere, createdAt: { gte: sinceDate, lt: cutoffDate } },
+          select: RUN_TRACE_SELECT,
+          orderBy: { createdAt: 'desc' },
+          take: half + 1,
+        }),
+      ])
+      return [...afterRows.slice(0, half), ...beforeRows.slice(0, half)]
+    })()
+    : await context.prisma.run.findMany({
+      where: { ...baseWhere, createdAt: { gte: sinceDate } },
+      select: RUN_TRACE_SELECT,
+      orderBy: { createdAt: 'desc' },
+      take: limit + 1,
+    })
+
+  const truncatedRuns = !hasCutoffInWindow && rawRuns.length > limit
+  const boundedRuns = truncatedRuns ? rawRuns.slice(0, limit) : rawRuns
+  const destination = {
+    channelId: context.channel.id,
+    isSharedProjectChannel,
+    projectId: context.channel.projectId ?? null,
+  }
+  const admittedRuns = boundedRuns.filter((run) => isRetroRunAdmissibleForChannel(run, destination))
+
+  let truncatedToolCallRuns = 0
+  const traceRuns: RetroTraceRun[] = admittedRuns.map((run) => {
+    const truncatedCalls = run.toolCalls.length > MAX_TOOL_CALLS_PER_RUN
+    if (truncatedCalls) truncatedToolCallRuns += 1
+    for (const basis of run.basisScopes) {
+      context.consumedSources?.add({ scopeId: basis.scopeId, scopeType: basis.scopeType })
+    }
+    return {
+      createdAt: run.createdAt,
+      id: run.id,
+      status: run.status,
+      ticketWorkId: run.ticketWorkId,
+      toolCalls: truncatedCalls ? run.toolCalls.slice(0, MAX_TOOL_CALLS_PER_RUN) : run.toolCalls,
+    }
+  })
+
+  if (traceRuns.length > 0) {
+    if (isSharedProjectChannel && context.channel.projectId) {
+      context.consumedSources?.add({ scopeId: context.channel.projectId, scopeType: 'project' })
+    } else {
+      context.consumedSources?.add({ scopeId: context.channel.id, scopeType: 'channel' })
+    }
+  }
+
+  const summary = summarizeRetroRunTraces(traceRuns, sinceIso)
   return {
     inputSummary,
     output: JSON.stringify(
       {
+        agentScope: 'current_agent_only',
         days,
+        excludedRestrictedRuns: boundedRuns.length - admittedRuns.length,
         scope: isSharedProjectChannel ? 'project_public_runs' : 'current_channel_runs',
+        truncatedRuns,
+        truncatedToolCallRuns,
         ...summary,
       },
       null,

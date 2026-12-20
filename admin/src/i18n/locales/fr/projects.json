@@ -1363,6 +1363,11 @@
         "coding_session": "Session de code en cours",
         "failed_verification": "Échec de la vérification en direct",
         "awaiting_review": "En attente de revue"
+      },
+      "sessionStates": {
+        "starting": "Session de code en cours de démarrage",
+        "waiting": "Session de code en attente de réponse",
+        "active": "Session de code active"
       }
     },
     "pressure": {
@@ -1379,7 +1384,8 @@
       "recurred_many": "Répété {{count}} fois — transformer en contrôle",
       "recurred_other": "Répété {{count}} fois — transformer en contrôle",
       "markKept": "Respecté",
-      "retire": "Retirer"
+      "retire": "Retirer",
+      "actionError": "Impossible de mettre à jour cette règle. Actualisez et réessayez."
     }
   }
 }

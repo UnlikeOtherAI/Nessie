@@ -9,7 +9,7 @@ Turn recurring customer issues and feature requests into traceable engineering w
 
 ## 1. Respect the disclosure boundary (hard rule)
 
-- **Never copy or summarize raw Clients conversation contents into Project Docs or public project channels** — even "anonymized" summaries cross the disclosure boundary unless explicitly reviewed and shared by an authorized person.
+- **Never copy raw Clients conversation transcripts or customer personal data into Project Docs or public project channels.** Use Nessie's supported handoff path (`clients_support_report` / "Technical triage for Support") or an authorized person's customer-agnostic engineering summary when reporting product defects.
 - Keep customer-facing correspondence inside **Clients** and reference engineering work via Nessie's native ticket links (`CommsConversationTicket`), which automatically surface linked tickets on **Project Overview**.
 
 ## 2. Workflow when bridging Clients and Engineering

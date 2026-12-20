@@ -1363,6 +1363,11 @@
         "coding_session": "Sesión de código en curso",
         "failed_verification": "Verificación en vivo fallida",
         "awaiting_review": "En revisión"
+      },
+      "sessionStates": {
+        "starting": "Sesión de código iniciándose",
+        "waiting": "Sesión de código esperando respuesta",
+        "active": "Sesión de código activa"
       }
     },
     "pressure": {
@@ -1379,7 +1384,8 @@
       "recurred_many": "Repetido {{count}} veces — convertir en comprobación",
       "recurred_other": "Repetido {{count}} veces — convertir en comprobación",
       "markKept": "Cumplido",
-      "retire": "Retirar"
+      "retire": "Retirar",
+      "actionError": "No se pudo actualizar esta regla. Recarga e inténtalo de nuevo."
     }
   }
 }

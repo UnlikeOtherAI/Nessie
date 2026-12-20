@@ -10,11 +10,11 @@ Wire only the signals that genuinely help this project catch bugs, outages, and 
 ## 1. Audit what the project actually needs
 
 Check connected tools (`tool_catalog`) and read Project `development.md` (`kb_search` / `kb_page_read`) before recommending connectors:
-- **Bug tracking:** Native Nessie board Bug tickets, or a synced board source / project-scoped issue tracker (`Linear`, `Jira`, `GitHub`, `GitLab`, `Azure DevOps`) in **Project Settings → Boards**.
+- **Bug tracking:** Native Nessie board Bug tickets, a synced board source (`Jira`, `Linear`, `Trello`, `GitHub`) in **Project Settings → Boards**, or a project-scoped issue tracker (`GitLab`, `Azure DevOps`, etc.) in **Admin → Apps**.
 - **Crash reporting:** Sentry webhook triage (`connect-sentry`) or a project-scoped crash tracker (`Sentry`, `Bugsnag`, `Rollbar`, `Crashlytics`) in **Admin → Apps**.
 - **Server monitoring:** Project-scoped observability apps (`Datadog`, `Grafana`, `New Relic`, `PagerDuty`, `Prometheus`, `Better Stack`) in **Admin → Apps** — not raw cloud hosting providers alone.
 - **Analytics & user demand:** Project-scoped product analytics/support apps (`PostHog`, `Google Analytics`, `Mixpanel`, `Amplitude`, `Intercom`, `Zendesk`, `Freshdesk`) or linked Clients tickets (`connect-clients-to-product`).
-- **Live verification:** Configure a deployment verification target in **Project Settings → Verification** so tickets can verify against live builds.
+- **Live verification:** Configure a deployment verification target in **Project Settings → Live verification** so tickets can verify against live builds.
 
 ## 2. Scope connectors cleanly and record usage in `development.md`
 

@@ -273,15 +273,19 @@ export const prepareRunExecution = async (
   }
   // The checkpoint and approval reads are pure, so they wait beside recall.
   const runTeamId = resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel })
-  const hasExplicitEngSkill = await hasExplicitEngineeringSkillAssignment(deps.prisma, context.agent.id)
+  const allowEng = !admission.clientsReply && !admission.confined && !context.run.delegationInvocationId
+    && !context.emailTriggerReply && !input.isHandoffTurn
   const hasDevTools = hasDevTicketLaunchTool(resolvedToolIds)
-  const engineeringPlanning = executorToolset.handledNames.size > 0 || hasDevTools || hasExplicitEngSkill
+  const hasExecTools = executorToolset.handledNames.size > 0
+  const hasExplicitEngSkill = allowEng && !admission.ticketWorkRun && !hasDevTools && !hasExecTools
+    ? await hasExplicitEngineeringSkillAssignment(deps.prisma, context.agent.id) : false
+  const engineeringPlanning = hasExecTools || hasDevTools || hasExplicitEngSkill
   const devModelPreferencesPromise = shouldInjectDevModelPreferences({
     agentKind: context.agent.agentKind, ticketWorkRun: admission.ticketWorkRun, resolvedToolIds, engineeringPlanning,
     isHandoffTurn: input.isHandoffTurn, clientsReply: admission.clientsReply, confined: admission.confined,
     emailTriggerReply: Boolean(context.emailTriggerReply), sentryTriage: Boolean(context.sentryTriageScope),
   }) ? loadDevModelPreferencesAndFleet(deps.prisma, { organizationId: context.channel.organizationId,
-    teamId: runTeamId, includeFleetCatalog: engineeringPlanning && !admission.ticketWorkRun })
+    teamId: runTeamId, includeFleetCatalog: liveRequester && engineeringPlanning && !admission.ticketWorkRun })
     : Promise.resolve({ preferencesPrompt: null, fleetSummary: null })
   const [
     { learnedContext, memories, selected }, loadedCheckpoint, approvalInstruction, formOfAddress, finance,
@@ -300,15 +304,12 @@ export const prepareRunExecution = async (
     payload.actorContext.approval?.approvalId
       ? deps.prisma.approvalRequest.findFirst({
         where: {
-          action: APPROVAL_ACTIONS.toolInvoke,
-          id: payload.actorContext.approval.approvalId,
-          organizationId: context.channel.organizationId,
-          status: 'approved',
+          action: APPROVAL_ACTIONS.toolInvoke, id: payload.actorContext.approval.approvalId,
+          organizationId: context.channel.organizationId, status: 'approved',
         },
         select: { toolName: true },
       }).then((approval) => approval?.toolName
-        ? `A human approved your proposed ${approval.toolName} call. Re-issue it to proceed.`
-        : null)
+        ? `A human approved your proposed ${approval.toolName} call. Re-issue it to proceed.` : null)
       : Promise.resolve(null),
     // What the person this run works for asked to be called, read once here.
     loadFormOfAddress(deps.prisma, {
@@ -319,28 +320,27 @@ export const prepareRunExecution = async (
     }),
   )
   const { preferencesPrompt: devModelPreferences, fleetSummary: devFleetSummary } = await devModelPreferencesPromise
-  const allowEng = !admission.clientsReply && !admission.confined && !context.run.delegationInvocationId
-    && !context.emailTriggerReply && !input.isHandoffTurn
   const engScope = {
-    agentId: context.agent.id, channelId: context.channel.id, organizationId: context.channel.organizationId,
-    projectId: ticketWork?.projectId ?? context.channel.projectId ?? null, runId: context.run.id,
-    requesterUserId: payload.actorContext.actionContext.effectiveUserId ?? null,
-    sessionId: context.run.threadId, teamId: runTeamId,
+    agentId: context.agent.id, channelId: context.channel.id, includeTeamScope: !admission.ticketWorkRun,
+    organizationId: context.channel.organizationId,
+    projectId: ticketWork?.projectId ?? context.channel.projectId ?? null,
+    runId: context.run.id, requesterUserId: payload.actorContext.actionContext.effectiveUserId ?? null,
+    sessionId: context.run.threadId, teamId: runTeamId, viewer,
   }
-  const sessionEngineering = allowEng ? await loadSessionEngineeringContext({
-    consumedSources: context.consumedSources, hasDevTools, hasExplicitEngineeringSkill: hasExplicitEngSkill,
-    hasExecutorTools: executorToolset.handledNames.size > 0, isTicketWork: admission.ticketWorkRun,
-    pool: deps.searchConfig?.pool, prisma: deps.prisma, scope: engScope,
-  }) : { block: null, corrections: [], developmentDocs: [], memoryBlocks: [] }
+  const sessionEngineering = allowEng
+    ? await loadSessionEngineeringContext({
+      consumedSources: context.consumedSources, hasDevTools, hasExplicitEngineeringSkill: hasExplicitEngSkill,
+      hasExecutorTools: hasExecTools, isTicketWork: admission.ticketWorkRun,
+      pool: deps.searchConfig?.pool, prisma: deps.prisma, scope: engScope,
+    }) : { block: null, corrections: [], developmentDocs: [], memoryBlocks: [] }
   const memorySection = buildMemoryContext({ learned: learnedContext, memories, selected })
   const combinedMemoryText = [sessionEngineering.block, memorySection.text].filter(Boolean).join('\n\n') || null
   context.hasProcedureIndex = memorySection.hasProcedureIndex
   const memoryBlocks = context.run.contextStrategy === 'agent_managed'
     ? [...sessionEngineering.memoryBlocks, ...memorySection.blocks] : undefined
   if (memoryBlocks) context.memoryBlocks = new Map(memoryBlocks.map((block) => [block.text, block]))
-  if (sessionEngineering.corrections.length > 0 && (combinedMemoryText || memoryBlocks?.length)) {
+  if (sessionEngineering.corrections.length > 0 && (combinedMemoryText || memoryBlocks?.length))
     await recordSessionCorrectionsInjected(deps.searchConfig?.pool, engScope, sessionEngineering.corrections)
-  }
   // Timing measures the sections the budget touches by their exact bytes, so
   // the per-call split survives the working view relabelling the transcript.
   const measured = (messages: ProviderMessage[]): ProviderMessage[] => {

@@ -57,22 +57,28 @@ test('software projects surface only missing quality checks with exact doorways 
   const result = evaluateProjectQualityReadiness(
     emptySignals({
       hasDevelopmentDoc: true,
-      bugTaskCount: 2,
-      connectedApps: [{ name: 'sentry', label: 'Sentry', projectScoped: true }],
+      connectedApps: [
+        { name: 'nessie-github', label: 'GitHub', projectScoped: true },
+        { name: 'nessie-sentry', label: 'Sentry', projectScoped: true },
+        { name: 'nessie-datadog', label: 'Datadog', projectScoped: true },
+        { name: 'nessie-posthog', label: 'PostHog', projectScoped: true },
+      ],
     }),
     { hidden: false, enabled: false, dismissed: [] },
     true,
   )
   assert.equal(result.hasSoftwareSignals, true)
   assert.equal(result.isSoftwareProject, true)
-  assert.equal(result.missingCount, 3)
+  assert.equal(result.missingCount, 1)
 
   const byId = new Map(result.checks.map((item) => [item.id, item]))
   assert.equal(byId.get('bug_tracking')?.status, 'connected')
   assert.equal(byId.get('crash_reporting')?.status, 'connected')
+  assert.deepEqual(byId.get('crash_reporting')?.detectedSources, ['Sentry (read-only)'])
+  assert.equal(byId.get('crash_reporting')?.actionHref, '/admin/automations')
   assert.equal(byId.get('development_playbook')?.status, 'connected')
-  assert.equal(byId.get('server_monitoring')?.status, 'missing')
-  assert.equal(byId.get('analytics_demand')?.status, 'missing')
+  assert.equal(byId.get('server_monitoring')?.status, 'connected')
+  assert.equal(byId.get('analytics_demand')?.status, 'connected')
   assert.equal(byId.get('live_verification')?.status, 'missing')
   assert.equal(byId.get('live_verification')?.actionHref, `/projects/${PROJECT_ID}/settings?section=verification`)
 })
@@ -135,8 +141,28 @@ test('Sentry config and Task liveVerification proof predicates match canonical s
         },
       },
       5,
+      PROJECT_ID,
     ),
     true,
+  )
+  assert.equal(
+    isFailedTaskLiveVerification(
+      {
+        liveVerificationRevision: 2,
+        liveVerification: {
+          state: 'failed',
+          projectId: randomUUID(),
+          mergedSha: sha,
+          targetRevision: 5,
+          evalRevision: 2,
+          observedAt: '2026-12-19T12:00:00.000Z',
+          flows: [],
+        },
+      },
+      5,
+      PROJECT_ID,
+    ),
+    false,
   )
   assert.equal(
     isFailedTaskLiveVerification(
@@ -153,6 +179,7 @@ test('Sentry config and Task liveVerification proof predicates match canonical s
         },
       },
       5,
+      PROJECT_ID,
     ),
     false,
   )
@@ -190,7 +217,8 @@ test('buildProjectDashboardSignals builds all four operational sections with can
       { taskId: 'task-wait', taskTitle: 'Fix build pipeline' },
     ],
     pendingApprovals: [
-      { id: 'app-1', action: 'tool.invoke', toolName: 'publish_release', taskId: null },
+      { id: 'app-1', action: 'tool.invoke', channelId: 'ch-1', toolName: 'publish_release', taskId: null },
+      { id: 'app-2', action: 'tool.invoke', channelId: null, toolName: 'rotate_key', taskId: null },
     ],
     activeDevThreads: [
       { id: 'dev-1', taskId: 'task-live', title: 'Add dashboard checks', state: 'working', waitingKind: null, model: 'claude-sonnet-4-6' },
@@ -225,7 +253,8 @@ test('buildProjectDashboardSignals builds all four operational sections with can
   })
 
   assert.equal(active.needsAction[0]?.href, '/admin/automations/triggers/trig-1')
-  assert.equal(active.needsAction[2]?.href, '/approvals')
+  assert.equal(active.needsAction[2]?.href, '/channels/ch-1')
+  assert.equal(active.needsAction[3]?.href, '/alerts')
   assert.equal(active.engineeringPulse.length, 3)
   assert.equal(active.pressure.length, 2)
   assert.equal(active.regressedCorrections[0]?.lastNotes, 'Repeated in PR #102')
@@ -260,7 +289,14 @@ databaseTest('GET/PUT readiness and POST correction actions match real writer ro
     },
   })
   const agent = await prisma.agent.create({
-    data: { organizationId: org.id, name: 'Sentry Bot', role: 'engineering', ownerUserId: member.id },
+    data: {
+      organizationId: org.id,
+      teamId: team.id,
+      visibility: 'team',
+      name: 'Sentry Bot',
+      role: 'engineering',
+      ownerUserId: member.id,
+    },
   })
   const board = await prisma.board.create({
     data: {
@@ -443,7 +479,7 @@ databaseTest('GET/PUT readiness and POST correction actions match real writer ro
     assert.equal(body1.regressedCorrections.length, 1)
     assert.equal(body1.regressedCorrections[0].lastNotes, 'Missed in PR #166')
 
-    // Retire correction inline via POST endpoint -> clears regressedCorrections!
+    // Retire correction inline via POST endpoint -> clears regressedCorrections & soft-deletes!
     const resRetire = await app.inject({
       method: 'POST',
       url: `/api/v1/tasks/projects/${project.id}/corrections/${corr.id}`,
@@ -451,6 +487,16 @@ databaseTest('GET/PUT readiness and POST correction actions match real writer ro
     })
     assert.equal(resRetire.statusCode, 200)
     assert.equal(resRetire.json().data.regressedCorrections.length, 0)
+    const retiredThought = await prisma.thought.findUnique({ where: { id: corr.id }, select: { deletedAt: true } })
+    assert.ok(retiredThought?.deletedAt, 'Retired correction must set deletedAt to exit lexical recall')
+
+    // Stale/concurrent Keep after Retire is rejected with 409 Conflict (cannot resurrect retired rule!)
+    const resStale = await app.inject({
+      method: 'POST',
+      url: `/api/v1/tasks/projects/${project.id}/corrections/${corr.id}`,
+      payload: { action: 'kept' },
+    })
+    assert.equal(resStale.statusCode, 409)
   } finally {
     await app.close()
     await prisma.organization.delete({ where: { id: org.id } })

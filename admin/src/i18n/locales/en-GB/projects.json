@@ -1363,6 +1363,11 @@
         "coding_session": "Coding session running",
         "failed_verification": "Live verification failed",
         "awaiting_review": "Waiting in Review"
+      },
+      "sessionStates": {
+        "starting": "Coding session starting",
+        "waiting": "Coding session waiting for input",
+        "active": "Coding session active"
       }
     },
     "pressure": {
@@ -1378,7 +1383,8 @@
       "recurred_one": "Repeated {{count}} time — promote to a check",
       "recurred_other": "Repeated {{count}} times — promote to a check",
       "markKept": "Mark kept",
-      "retire": "Retire"
+      "retire": "Retire",
+      "actionError": "Could not update this rule. Refresh and try again."
     }
   }
 }

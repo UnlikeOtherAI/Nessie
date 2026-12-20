@@ -187,10 +187,12 @@ export const loadDevModelPreferencesAndFleet = async (
       }
     }
 
+    const storedCatalogSources = catalogSources
+    let fleetSources = catalogSources
     let t3EnvironmentCount: number | undefined
     if (input.includeFleetCatalog && Object.keys(catalogSources).length === 0) {
       const fallback = await loadFallbackFleetSources(prisma, input.organizationId, input.teamId)
-      catalogSources = fallback.sources
+      fleetSources = fallback.sources
       t3EnvironmentCount = fallback.t3EnvironmentCount
     } else if (input.includeFleetCatalog) {
       t3EnvironmentCount = await prisma.devEnvironment.count({
@@ -198,13 +200,15 @@ export const loadDevModelPreferencesAndFleet = async (
       })
     }
 
-    const { bySlug } = aggregateCatalogModels(catalogSources)
+    // Keep the cached system preference prompt strictly derived from stored
+    // DB rows so volatile fallback executor observations never mutate it.
+    const { bySlug } = aggregateCatalogModels(storedCatalogSources)
     const upgradedRows = stored ? applyDevModelDefaultsUpgrade(stored).state.rows : []
     const preferencesPrompt = stored
       ? compileDevModelPreferencesPrompt(upgradedRows, bySlug).prompt || null
       : null
     const fleetSummary = input.includeFleetCatalog
-      ? compileDevFleetCatalogSummary(catalogSources, upgradedRows, { t3EnvironmentCount })
+      ? compileDevFleetCatalogSummary(fleetSources, upgradedRows, { t3EnvironmentCount })
       : null
     return { preferencesPrompt, fleetSummary }
   } catch (error) {

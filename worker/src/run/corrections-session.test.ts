@@ -6,11 +6,12 @@ import { Pool } from 'pg'
 import {
   enrichCodingSessionStartTask,
   loadSessionCorrectionsBlock,
+  prepareEnrichedCodingSessionStartTask,
 } from './execute/session-corrections.js'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { dispatchCorrectionTool } from './pa-tools/corrections.js'
-import { summarizeRetroRunTraces } from './pa-tools/retro-traces.js'
+import { isRetroRunAdmissibleForChannel, summarizeRetroRunTraces } from './pa-tools/retro-traces.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -46,35 +47,46 @@ test('summarizeRetroRunTraces surfaces tool hotspots, wheel-spinning runs, and b
       {
         createdAt: '2026-12-16T10:00:00.000Z',
         id: 'run-new-1',
-        status: 'completed',
+        status: 'cancelled',
         ticketWorkId: 'tw-2',
-        toolCalls: [
-          {
-            durationMs: 90,
-            id: 'tc-3',
-            inputSummary: 'ticket_read',
-            outputPreview: 'ok',
-            startedAt: '2026-12-16T10:00:01.000Z',
-            success: true,
-            toolName: 'ticket_read',
-          },
-        ],
+        toolCalls: Array.from({ length: 22 }, (_, i) => ({
+          durationMs: 90,
+          id: `tc-ok-${i}`,
+          inputSummary: 'ticket_read',
+          outputPreview: 'ok',
+          startedAt: `2026-12-16T10:00:${String(i).padStart(2, '0')}.000Z`,
+          success: true,
+          toolName: 'ticket_read',
+        })),
       },
     ],
     '2026-12-15T00:00:00.000Z',
   )
 
   assert.equal(summary.metrics.runCount, 2)
-  assert.equal(summary.metrics.failedRunCount, 1)
+  assert.equal(summary.metrics.failedRunCount, 1, 'cancelled runs must not inflate failedRunCount')
   assert.equal(summary.toolErrorHotspots.length, 1)
   assert.equal(summary.toolErrorHotspots[0]?.toolName, 'dev_t3_readiness')
   assert.equal(summary.toolErrorHotspots[0]?.sampleRunId, 'run-old-1')
   assert.equal(summary.toolErrorHotspots[0]?.sampleToolCallId, 'tc-1')
-  assert.equal(summary.wheelSpinningRuns.length, 1)
+  assert.equal(summary.wheelSpinningRuns.length, 1, '22 successful calls must not be flagged as wheel-spinning')
   assert.equal(summary.wheelSpinningRuns[0]?.consecutiveFailCount, 2)
   assert.ok(summary.inflectionComparison)
   assert.equal(summary.inflectionComparison.before.toolErrorRate, 1)
   assert.equal(summary.inflectionComparison.after.toolErrorRate, 0)
+
+  // Positive containment check rejects email, user, team, other project, and DM-sourced trigger messages
+  const dest = { channelId: 'ch-1', isSharedProjectChannel: true, projectId: 'proj-1' }
+  assert.equal(isRetroRunAdmissibleForChannel({ basisScopes: [{ scopeId: 'proj-1', scopeType: 'project' }] }, dest), true)
+  assert.equal(isRetroRunAdmissibleForChannel({ basisScopes: [{ scopeId: 'mb-1', scopeType: 'email' }] }, dest), false)
+  assert.equal(isRetroRunAdmissibleForChannel({ basisScopes: [{ scopeId: 'team-1', scopeType: 'team' }] }, dest), false)
+  assert.equal(
+    isRetroRunAdmissibleForChannel(
+      { basisScopes: [], triggerMessage: { basisScopes: [], disclosureSources: [{ sourceChannelId: 'dm-1' }] } },
+      { channelId: 'ch-1', isSharedProjectChannel: false, projectId: null },
+    ),
+    false,
+  )
 })
 
 runDatabaseTest('correction tools enforce private-channel refusal, strict scope, injection, verify, and retire', async () => {
@@ -245,7 +257,38 @@ runDatabaseTest('correction tools enforce private-channel refusal, strict scope,
     )
     assert.equal(enrichedTwice, enriched)
 
-    // 4. Mark recurred -> flags [RECURRED 1x], then retire -> disappears
+    // 4. Private/DM verify and retire are refused; narrow consumed scopes (email) are refused too
+    const dmVerifyDenied = await dispatchCorrectionTool(
+      'correction_verify',
+      { notes: 'Private DM leak', thoughtId, verdict: 'recurred' },
+      makeCtx({ dmKey: `dm:${ids.user}`, visibility: 'private' }),
+    )
+    assert.equal(dmVerifyDenied?.success, false)
+    const dmRetireDenied = await dispatchCorrectionTool(
+      'correction_retire',
+      { reason: 'Private DM leak', thoughtId },
+      makeCtx({ dmKey: `dm:${ids.user}`, visibility: 'private' }),
+    )
+    assert.equal(dmRetireDenied?.success, false)
+
+    // Tight maxChars budget drops corrections without claiming them delivered
+    const tightPrepared = await prepareEnrichedCodingSessionStartTask(
+      pool,
+      {
+        agentId: ids.agent,
+        channelId: ids.channel,
+        organizationId: ids.org,
+        projectId: ids.project,
+        teamId: ids.team,
+      },
+      'x'.repeat(180),
+      undefined,
+      undefined,
+      200,
+    )
+    assert.equal(tightPrepared.deliveredCorrections.length, 0)
+
+    // Mark recurred -> flags [RECURRED 1x], then retire -> disappears
     const verified = await dispatchCorrectionTool(
       'correction_verify',
       { notes: 'Skipped mobile 390px screenshot in PR #88.', thoughtId, verdict: 'recurred' },

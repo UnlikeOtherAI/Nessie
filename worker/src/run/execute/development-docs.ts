@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { isSelectedTeam, knowledgeSpaceInTeamWhere } from '@nessie/db'
+import { canReadKnowledgePageVersion } from '@nessie/knowledge'
+import type { DisclosureViewer } from '@nessie/runtime'
 import type { ConsumedSourceSink } from './disclosure-basis.js'
 
 export const DEVELOPMENT_DOC_TITLES = ['development.md', 'developer.md'] as const
@@ -72,9 +74,11 @@ export type LoadedDevelopmentDoc = {
 
 export type DevelopmentDocsQueryScope = {
   consumedSources?: ConsumedSourceSink
+  includeTeamScope?: boolean
   organizationId: string
   projectId?: string | null
   teamId?: string | null
+  viewer?: DisclosureViewer | null
 }
 
 /**
@@ -99,7 +103,9 @@ type CandidateRow = {
   project: { channelRoot: boolean }
   projectId: string
   publishedVersion: {
+    basisScopes: Array<{ scopeId: string; scopeType: string }>
     body: string | null
+    disclosureSources: Array<{ sourceAuthorUserId: string | null; sourceChannelId: string }>
     id: string
     sourceContentHash: string | null
     versionNumber: number
@@ -108,6 +114,24 @@ type CandidateRow = {
   title: string
   updatedAt: Date
   visibility: string
+}
+
+const isVersionAdmissibleForDestination = (
+  version: NonNullable<CandidateRow['publishedVersion']>,
+  docScope: DevelopmentDocScope,
+  input: { includeTeamScope: boolean; projectId: string | null; teamId: string; viewer: DisclosureViewer | null },
+): boolean => {
+  if (!version.body?.trim()) return false
+  if (version.disclosureSources.length > 0) return false
+  if (!canReadKnowledgePageVersion(version, input.viewer)) return false
+  return version.basisScopes.every((scope) => {
+    if (docScope === 'team') {
+      return input.includeTeamScope && scope.scopeType === 'team' && scope.scopeId === input.teamId
+    }
+    if (scope.scopeType === 'project' && input.projectId && scope.scopeId === input.projectId) return true
+    if (input.includeTeamScope && scope.scopeType === 'team' && scope.scopeId === input.teamId) return true
+    return false
+  })
 }
 
 const titleRank = (title: string): number => {
@@ -148,22 +172,48 @@ const recordConsumedDoc = (
   })
   if (scope === 'project') {
     sink.add({ scopeId: doc.projectId, scopeType: 'project' })
-  } else if (doc.space.visibility === 'team') {
-    sink.add({ scopeId: doc.space.teamId ?? teamId, scopeType: 'team' })
   } else {
-    sink.addOrganizationWideRead(doc.space.teamId ?? teamId)
+    sink.add({ scopeId: doc.space.teamId ?? teamId, scopeType: 'team' })
+  }
+  for (const basis of version.basisScopes) {
+    sink.add({ scopeId: basis.scopeId, scopeType: basis.scopeType })
   }
 }
 
+const DEVELOPMENT_DOC_SELECT = {
+  id: true,
+  project: { select: { channelRoot: true } },
+  projectId: true,
+  publishedVersion: {
+    select: {
+      basisScopes: { select: { scopeId: true, scopeType: true } },
+      body: true,
+      disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+      id: true,
+      sourceContentHash: true,
+      versionNumber: true,
+    },
+  },
+  space: {
+    select: {
+      id: true,
+      name: true,
+      projectId: true,
+      teamId: true,
+      visibility: true,
+    },
+  },
+  title: true,
+  updatedAt: true,
+  visibility: true,
+} as const
+
 /**
  * Load the disclosure-safe, selected-team-bounded two-tier `development.md`
- * hierarchy:
- * 1. Team `development.md` (shared team/org space inside the selected team)
- * 2. Current project `development.md` (shared project space inside the team)
- *
- * Strictly enforces `knowledgeSpaceInTeamWhere`, excludes private spaces,
- * agent-private spaces, drafts, deleted docs, and any version carrying
- * private-DM `disclosureSources`.
+ * hierarchy using targeted project + team queries (never truncated by unrelated
+ * projects). Enforces page and space sensitivity, version `basisScopes`,
+ * viewer entitlement, and destination audience containment (`includeTeamScope:
+ * false` for project-only ticket writer launches).
  */
 export const loadDevelopmentDocs = async (
   prisma: PrismaClient,
@@ -171,94 +221,85 @@ export const loadDevelopmentDocs = async (
 ): Promise<LoadedDevelopmentDoc[]> => {
   if (!isSelectedTeam(scope.teamId)) return []
   const teamId = scope.teamId
+  const includeTeamScope = scope.includeTeamScope !== false
+  const viewer = scope.viewer ?? null
+  const projectId = scope.projectId ?? null
 
-  const candidates = await prisma.knowledgePage.findMany({
-    select: {
-      id: true,
-      project: { select: { channelRoot: true } },
-      projectId: true,
-      publishedVersion: {
-        select: {
-          body: true,
-          id: true,
-          sourceContentHash: true,
-          versionNumber: true,
-        },
+  const basePageWhere = {
+    deletedAt: null,
+    documentRole: 'knowledge' as const,
+    kind: 'document' as const,
+    organizationId: scope.organizationId,
+    privateToAgentId: null,
+    publishedVersion: {
+      is: {
+        body: { not: null },
+        disclosureSources: { none: {} },
       },
-      space: {
-        select: {
-          id: true,
-          name: true,
-          projectId: true,
-          teamId: true,
-          visibility: true,
-        },
-      },
-      title: true,
-      updatedAt: true,
-      visibility: true,
     },
-    where: {
-      deletedAt: null,
-      documentRole: 'knowledge',
-      kind: 'document',
-      organizationId: scope.organizationId,
-      privateToAgentId: null,
-      publishedVersion: {
-        is: {
-          body: { not: null },
-          disclosureSources: { none: {} },
+    sensitivityTier: { not: 'restricted' as const },
+    status: 'published' as const,
+    title: { in: [...DEVELOPMENT_DOC_TITLES], mode: 'insensitive' as const },
+    visibility: { not: 'private' as const },
+  }
+  const baseSpaceWhere = {
+    AND: [knowledgeSpaceInTeamWhere(teamId, null)],
+    deletedAt: null,
+    organizationId: scope.organizationId,
+    ownerAgentId: null,
+    privateToAgentId: null,
+    sensitivityTier: { not: 'restricted' as const },
+  }
+
+  const [rawProjectRows, rawTeamRows] = await Promise.all([
+    projectId
+      ? prisma.knowledgePage.findMany({
+        select: DEVELOPMENT_DOC_SELECT,
+        where: {
+          ...basePageWhere,
+          projectId,
+          space: { ...baseSpaceWhere, visibility: { in: ['organization', 'project'] } },
         },
-      },
-      space: {
-        AND: [knowledgeSpaceInTeamWhere(teamId, null)],
-        deletedAt: null,
-        organizationId: scope.organizationId,
-        ownerAgentId: null,
-        privateToAgentId: null,
-        sensitivityTier: { not: 'restricted' },
-        visibility: { in: ['organization', 'team', 'project'] },
-      },
-      status: 'published',
-      title: { in: [...DEVELOPMENT_DOC_TITLES], mode: 'insensitive' },
-      visibility: { not: 'private' },
-    },
-    orderBy: { updatedAt: 'desc' },
-    take: 24,
-  })
+        orderBy: { updatedAt: 'desc' },
+        take: 10,
+      })
+      : Promise.resolve([] as CandidateRow[]),
+    includeTeamScope
+      ? prisma.knowledgePage.findMany({
+        select: DEVELOPMENT_DOC_SELECT,
+        where: {
+          ...basePageWhere,
+          space: { ...baseSpaceWhere, teamId, visibility: 'team' },
+        },
+        orderBy: { updatedAt: 'desc' },
+        take: 10,
+      })
+      : Promise.resolve([] as CandidateRow[]),
+  ])
 
-  const withBody = candidates.filter((row) => Boolean(row.publishedVersion?.body?.trim()))
-  if (withBody.length === 0) return []
-
-  // Project development.md belongs to this exact project (project- or org-visible space).
-  const projectCandidates = scope.projectId
-    ? withBody.filter((row) => row.projectId === scope.projectId && row.space.visibility !== 'team')
-    : []
+  const projectCandidates = rawProjectRows.filter(
+    (row) => row.publishedVersion && isVersionAdmissibleForDestination(
+      row.publishedVersion,
+      'project',
+      { includeTeamScope, projectId, teamId, viewer },
+    ),
+  )
   const projectDoc = pickPreferred(projectCandidates)
 
-  // Team development.md lives in a team-visible space of the selected team
-  // (never borrowed from another project's own space).
-  const teamCandidates = withBody.filter((row) => {
-    if (projectDoc && row.id === projectDoc.id) return false
-    return row.space.visibility === 'team' && row.space.teamId === teamId
-  })
+  const teamCandidates = rawTeamRows.filter(
+    (row) => (!projectDoc || row.id !== projectDoc.id)
+      && row.publishedVersion
+      && isVersionAdmissibleForDestination(
+        row.publishedVersion,
+        'team',
+        { includeTeamScope, projectId, teamId, viewer },
+      ),
+  )
   const teamDoc = pickPreferred(teamCandidates)
 
+  // Project overrides team; list project first so the more specific handbook
+  // always claims budget ahead of broader team defaults under tight limits.
   const docs: LoadedDevelopmentDoc[] = []
-  if (teamDoc?.publishedVersion?.body) {
-    recordConsumedDoc(scope.consumedSources, teamDoc, 'team', teamId)
-    docs.push({
-      body: teamDoc.publishedVersion.body.trim(),
-      pageId: teamDoc.id,
-      projectId: teamDoc.projectId,
-      scope: 'team',
-      spaceId: teamDoc.space.id,
-      spaceName: teamDoc.space.name,
-      title: teamDoc.title,
-      versionId: teamDoc.publishedVersion.id,
-      versionNumber: teamDoc.publishedVersion.versionNumber,
-    })
-  }
   if (projectDoc?.publishedVersion?.body) {
     recordConsumedDoc(scope.consumedSources, projectDoc, 'project', teamId)
     docs.push({
@@ -271,6 +312,20 @@ export const loadDevelopmentDocs = async (
       title: projectDoc.title,
       versionId: projectDoc.publishedVersion.id,
       versionNumber: projectDoc.publishedVersion.versionNumber,
+    })
+  }
+  if (teamDoc?.publishedVersion?.body) {
+    recordConsumedDoc(scope.consumedSources, teamDoc, 'team', teamId)
+    docs.push({
+      body: teamDoc.publishedVersion.body.trim(),
+      pageId: teamDoc.id,
+      projectId: teamDoc.projectId,
+      scope: 'team',
+      spaceId: teamDoc.space.id,
+      spaceName: teamDoc.space.name,
+      title: teamDoc.title,
+      versionId: teamDoc.publishedVersion.id,
+      versionNumber: teamDoc.publishedVersion.versionNumber,
     })
   }
 
@@ -317,11 +372,12 @@ export const formatDevelopmentDocsBlock = (
 export const loadDevelopmentDocsBlock = async (
   prisma: PrismaClient | undefined,
   scope: DevelopmentDocsQueryScope,
+  options?: { singleMaxChars?: number; totalMaxChars?: number },
 ): Promise<{ block: string | null; docs: LoadedDevelopmentDoc[] }> => {
   if (!prisma) return { block: null, docs: [] }
   try {
     const docs = await loadDevelopmentDocs(prisma, scope)
-    return { block: formatDevelopmentDocsBlock(docs), docs }
+    return { block: formatDevelopmentDocsBlock(docs, options), docs }
   } catch (error) {
     console.warn('[development-docs] failed to load team/project development.md:', error)
     return { block: null, docs: [] }

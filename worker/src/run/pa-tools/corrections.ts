@@ -28,11 +28,54 @@ const resolveTeamId = (context: BuiltinToolRuntimeContext): string | null => {
   return isSelectedTeam(candidate) ? candidate : null
 }
 
-const isPrivateChannel = (context: BuiltinToolRuntimeContext): boolean =>
-  Boolean(context.channel.dmKey) || context.runContext?.channel.visibility === 'private'
+const isRestrictedChannel = (context: BuiltinToolRuntimeContext): boolean =>
+  Boolean(context.channel.dmKey)
+  || (context.runContext !== undefined && context.runContext.channel.visibility !== 'public')
 
 const isUntrustedConfinedRun = (context: BuiltinToolRuntimeContext): boolean =>
   Boolean(context.runContext?.emailTriggerReply || context.runContext?.sentryTriageScope)
+
+/**
+ * Shared destination-aware release guard for every correction mutation
+ * (`record`, `verify`, `retire`): prevents private/DM/protected turns or runs
+ * that consumed restricted sources (email, user, other channel/project/team)
+ * from writing free-text rules or notes into shared team/project memory.
+ */
+const checkSharedCorrectionWriteAllowed = (
+  context: BuiltinToolRuntimeContext,
+  teamId: string,
+  target: { projectId: string | null; scope: 'project' | 'team' | 'either' },
+): string | null => {
+  if (isUntrustedConfinedRun(context)) {
+    return 'Cannot mutate shared team or project corrections from an automated email or Sentry run.'
+  }
+  if (isRestrictedChannel(context)) {
+    return 'Shared team/project corrections cannot be modified from a private DM or restricted channel. '
+      + 'Confirm and run this in a shared public project or team channel so private context never leaks.'
+  }
+  const privateSources = context.consumedSources?.privateConversationSources() ?? []
+  if (privateSources.length > 0) {
+    return 'This run read private conversation material, so it cannot write to shared team/project corrections. '
+      + 'Run this in a clean shared channel turn.'
+  }
+  const consumed = context.consumedSources?.list() ?? []
+  for (const source of consumed) {
+    if (source.scopeType === 'agent') continue
+    if (source.scopeType === 'team' && source.scopeId === teamId) continue
+    if (source.scopeType === 'channel' && source.scopeId === context.channel.id) continue
+    if (
+      source.scopeType === 'project'
+      && target.projectId
+      && target.scope !== 'team'
+      && source.scopeId === target.projectId
+    ) {
+      continue
+    }
+    return `This run consumed a narrower or unrelated source (${source.scopeType}), `
+      + 'so it cannot write to shared team/project corrections.'
+  }
+  return null
+}
 
 const handleCorrectionRecord = async (
   context: BuiltinToolRuntimeContext,
@@ -41,24 +84,6 @@ const handleCorrectionRecord = async (
 ): Promise<AgenticToolResult> => {
   const pool = context.memoryCaptureConfig?.pool
   if (!pool) return fail(inputSummary, 'Memory database pool is unavailable in this run.')
-  if (isUntrustedConfinedRun(context)) {
-    return fail(inputSummary, 'Cannot save shared team or project corrections from an automated email or Sentry run.')
-  }
-  if (isPrivateChannel(context)) {
-    return fail(
-      inputSummary,
-      'Shared team/project corrections cannot be written from a private DM or private channel. '
-      + 'Confirm and record the rule in a shared project or team channel so private context never leaks.',
-    )
-  }
-  const privateSources = context.consumedSources?.privateConversationSources() ?? []
-  if (privateSources.length > 0) {
-    return fail(
-      inputSummary,
-      'This run read private conversation material, so it cannot write a shared team/project correction. '
-      + 'Confirm and record the rule in a clean shared channel turn.',
-    )
-  }
   const teamId = resolveTeamId(context)
   if (!teamId) return fail(inputSummary, 'Select a team before recording a team or project correction.')
 
@@ -74,6 +99,11 @@ const handleCorrectionRecord = async (
       + 'Run in a project channel or pass scope="team" for a team-wide rule.',
     )
   }
+  const refusal = checkSharedCorrectionWriteAllowed(context, teamId, {
+    projectId: requestedScope === 'project' ? projectId : null,
+    scope: requestedScope,
+  })
+  if (refusal) return fail(inputSummary, refusal)
 
   const reason = typeof args.reason === 'string' ? args.reason.trim() : undefined
 
@@ -133,6 +163,13 @@ const handleCorrectionList = async (
     },
     pool,
   )
+  for (const item of corrections) {
+    if (item.scope === 'project' && item.projectId) {
+      context.consumedSources?.add({ scopeId: item.projectId, scopeType: 'project' })
+    } else {
+      context.consumedSources?.add({ scopeId: item.teamId ?? teamId, scopeType: 'team' })
+    }
+  }
   return ok(inputSummary, { corrections, count: corrections.length })
 }
 
@@ -143,11 +180,13 @@ const handleCorrectionVerify = async (
 ): Promise<AgenticToolResult> => {
   const pool = context.memoryCaptureConfig?.pool
   if (!pool) return fail(inputSummary, 'Memory database pool is unavailable in this run.')
-  if (isUntrustedConfinedRun(context)) {
-    return fail(inputSummary, 'Cannot verify corrections from an automated email or Sentry run.')
-  }
   const teamId = resolveTeamId(context)
   if (!teamId) return fail(inputSummary, 'Select a team before verifying a correction.')
+  const refusal = checkSharedCorrectionWriteAllowed(context, teamId, {
+    projectId: context.channel.projectId ?? null,
+    scope: 'either',
+  })
+  if (refusal) return fail(inputSummary, refusal)
 
   const thoughtId = typeof args.thoughtId === 'string' ? args.thoughtId.trim() : ''
   const verdict = args.verdict === 'kept' || args.verdict === 'recurred' ? args.verdict : null
@@ -186,11 +225,13 @@ const handleCorrectionRetire = async (
 ): Promise<AgenticToolResult> => {
   const pool = context.memoryCaptureConfig?.pool
   if (!pool) return fail(inputSummary, 'Memory database pool is unavailable in this run.')
-  if (isUntrustedConfinedRun(context)) {
-    return fail(inputSummary, 'Cannot retire corrections from an automated email or Sentry run.')
-  }
   const teamId = resolveTeamId(context)
   if (!teamId) return fail(inputSummary, 'Select a team before retiring a correction.')
+  const refusal = checkSharedCorrectionWriteAllowed(context, teamId, {
+    projectId: context.channel.projectId ?? null,
+    scope: 'either',
+  })
+  if (refusal) return fail(inputSummary, refusal)
 
   const thoughtId = typeof args.thoughtId === 'string' ? args.thoughtId.trim() : ''
   if (!thoughtId) return fail(inputSummary, 'thoughtId is required.')

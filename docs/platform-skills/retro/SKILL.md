@@ -9,13 +9,13 @@ Run on a fresh context after rework, failed checks, human corrections, or a fini
 
 ## 1. Gather real evidence first
 
-- Call `retro_run_traces` to inspect recent deterministic run metrics: failing tool hotspots (exact `runId` and `toolCallId`), wheel-spinning consecutive retries, step spikes, and before/after inflection deltas since the last correction.
+- Call `retro_run_traces` (when explicitly granted) to inspect this agent's own recent eligible terminal runs: failing tool hotspots (exact `runId` and `toolCallId`), repeated consecutive failure retries, step counts, and before/after inflection deltas around the newest correction or an explicit `sinceIso`.
 - Call `correction_list` to read active and regressed project/team corrections alongside Team + Project `development.md`.
 - Inspect human PR review comments, ticket bounces, and CI/verification failures for the period.
 
 ## 2. Verify past corrections and prune first (subtraction before addition)
 
-- For every active correction that genuinely applied to recent work, record whether it held or recurred via `correction_verify` (when explicitly granted). If a correction recurred, escalate the remedy to a **ratcheted lint rule, test, or workflow fix** rather than repeating prose.
+- For every active correction that genuinely applied to recent work, record whether it held or recurred via `correction_verify` (when explicitly granted, in a clean public project/team channel — never from a private/restricted channel or a `ticket.work` run with machine output). If a correction recurred, escalate the remedy to a **ratcheted lint rule, test, or workflow fix** rather than repeating prose.
 - **Prune stale rules before adding new ones:** Check for obsolete, contradictory, or lint-graduated rules in `correction_list` and `development.md`. Retire graduated/stale corrections via `correction_retire` (when explicitly granted) and propose removing dead rules from `development.md`.
 
 ## 3. Synthesize briefly and get human confirmation

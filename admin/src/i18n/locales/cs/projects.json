@@ -1373,13 +1373,18 @@
         "coding_session": "Probíhá vývojová relace",
         "failed_verification": "Živé ověření selhalo",
         "awaiting_review": "Čeká v Review"
+      },
+      "sessionStates": {
+        "starting": "Programovací relace se spouští",
+        "waiting": "Programovací relace čeká na vstup",
+        "active": "Aktivní programovací relace"
       }
     },
     "pressure": {
       "title": "Tlak z produkce a od zákazníků",
       "kinds": {
         "sentry_crash": "Otevřený pád ze Sentry",
-        "customer_ticket": "Tiket propojený s Clients"
+        "customer_ticket": "Úkol propojený s Klienty"
       }
     },
     "corrections": {
@@ -1390,7 +1395,8 @@
       "recurred_many": "Opakováno {{count}}× — převeďte na automatickou kontrolu",
       "recurred_other": "Opakováno {{count}}× — převeďte na automatickou kontrolu",
       "markKept": "Dodrženo",
-      "retire": "Vyřadit"
+      "retire": "Vyřadit",
+      "actionError": "Pravidlo se nepodařilo aktualizovat. Obnovte stránku a zkuste to znovu."
     }
   }
 }

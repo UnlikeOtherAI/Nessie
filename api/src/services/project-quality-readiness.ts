@@ -34,6 +34,11 @@ const SOFTWARE_SIGNAL_APPS = new Set([
   'datadog', 'grafana', 'new-relic', 'pagerduty', 'posthog', 'vercel', 't3-code',
 ])
 
+const normalizeCatalogSlug = (name: string): string => {
+  const lower = name.trim().toLowerCase()
+  return lower.startsWith('nessie-') ? lower.slice('nessie-'.length) : lower
+}
+
 const uniq = (values: readonly string[]): string[] =>
   [...new Set(values.map((value) => value.trim()).filter(Boolean))].slice(0, 12)
 
@@ -77,13 +82,21 @@ export const evaluateProjectQualityReadiness = (
   if (signals.hasSentryTrigger) crashSources.push('Sentry Webhook')
   if (signals.hasLinkedClientsTickets) analyticsSources.push('Clients')
 
+  let hasSentryReadApp = false
   for (const app of signals.connectedApps) {
     if (!app.projectScoped) continue
-    const slug = app.name.trim().toLowerCase()
+    const slug = normalizeCatalogSlug(app.name)
     const label = app.label.trim() || app.name.trim()
     if (SOFTWARE_SIGNAL_APPS.has(slug)) hasSoftwareApp = true
     if (ISSUE_TRACKER_APPS.has(slug)) bugSources.push(label)
-    if (CRASH_APPS.has(slug)) crashSources.push(label)
+    if (CRASH_APPS.has(slug)) {
+      if (slug === 'sentry') {
+        hasSentryReadApp = true
+        crashSources.push(signals.hasSentryTrigger ? label : `${label} (read-only)`)
+      } else {
+        crashSources.push(label)
+      }
+    }
     if (MONITORING_APPS.has(slug)) monitoringSources.push(label)
     if (ANALYTICS_DEMAND_APPS.has(slug)) analyticsSources.push(label)
   }
@@ -109,7 +122,7 @@ export const evaluateProjectQualityReadiness = (
     development_playbook: signals.hasDevelopmentDoc ? ['development.md'] : [],
   }
 
-  const hasSentryAppOnly = crashSources.some((src) => src.toLowerCase() === 'sentry') && !signals.hasSentryTrigger
+  const hasSentryAppOnly = hasSentryReadApp && !signals.hasSentryTrigger
   const actionHrefById: Record<ProjectQualityCheckId, string> = {
     bug_tracking: `/projects/${signals.projectId}/settings?section=boards`,
     crash_reporting: hasSentryAppOnly ? '/admin/automations' : '/admin/apps',
@@ -202,9 +215,13 @@ export const readProjectQualityReadiness = async (
         enabled: true,
         retiredAt: null,
         agent: { organizationId, deletedAt: null },
+        OR: [
+          { scopeProjectId: projectId },
+          { config: { path: ['sentry', 'projectId'], equals: projectId } },
+        ],
       },
       select: { config: true, scopeProjectId: true },
-      take: 100,
+      take: 40,
     }),
     prisma.mcpServerInstance.findMany({
       where: {
@@ -227,14 +244,14 @@ export const readProjectQualityReadiness = async (
       ? prisma.devThreadLink.count({ where: { organizationId, teamId, projectId } })
       : Promise.resolve(0),
     hasTeam
-      ? prisma.knowledgePage.count({
+      ? prisma.knowledgePage.findMany({
         where: {
           organizationId,
-          projectId,
           deletedAt: null,
           documentRole: 'knowledge',
           kind: 'document',
           privateToAgentId: null,
+          sensitivityTier: { not: 'restricted' },
           status: 'published',
           visibility: { not: 'private' },
           title: { in: ['development.md', 'developer.md'], mode: 'insensitive' },
@@ -244,18 +261,46 @@ export const readProjectQualityReadiness = async (
               disclosureSources: { none: {} },
             },
           },
-          space: {
-            AND: [knowledgeSpaceInTeamWhere(teamId, null)],
-            deletedAt: null,
-            organizationId,
-            ownerAgentId: null,
-            privateToAgentId: null,
-            sensitivityTier: { not: 'restricted' },
-            visibility: { in: ['organization', 'team', 'project'] },
+          OR: [
+            {
+              projectId,
+              space: {
+                AND: [knowledgeSpaceInTeamWhere(teamId, null)],
+                deletedAt: null,
+                organizationId,
+                ownerAgentId: null,
+                privateToAgentId: null,
+                sensitivityTier: { not: 'restricted' },
+                visibility: { in: ['organization', 'project'] },
+              },
+            },
+            {
+              space: {
+                AND: [knowledgeSpaceInTeamWhere(teamId, null)],
+                deletedAt: null,
+                organizationId,
+                ownerAgentId: null,
+                privateToAgentId: null,
+                sensitivityTier: { not: 'restricted' },
+                teamId,
+                visibility: 'team',
+              },
+            },
+          ],
+        },
+        select: {
+          projectId: true,
+          space: { select: { visibility: true } },
+          publishedVersion: {
+            select: {
+              body: true,
+              basisScopes: { select: { scopeId: true, scopeType: true } },
+            },
           },
         },
+        take: 16,
       })
-      : Promise.resolve(0),
+      : Promise.resolve([]),
     prisma.commsConversationTicket.count({
       where: {
         organizationId,
@@ -290,6 +335,17 @@ export const readProjectQualityReadiness = async (
       || instance.audienceProjectIds.includes(projectId),
   }))
 
+  const hasDevelopmentDoc = hasTeam && devDocCount.some((doc) => {
+    const version = doc.publishedVersion
+    if (!version?.body?.trim()) return false
+    const isTeamDoc = doc.space.visibility === 'team'
+    return version.basisScopes.every((scope) => {
+      if (isTeamDoc) return scope.scopeType === 'team' && scope.scopeId === teamId
+      return (scope.scopeType === 'project' && scope.scopeId === projectId)
+        || (scope.scopeType === 'team' && scope.scopeId === teamId)
+    })
+  })
+
   return evaluateProjectQualityReadiness(
     {
       projectId,
@@ -300,7 +356,7 @@ export const readProjectQualityReadiness = async (
       hasVerifiedRepoTrigger,
       connectedApps,
       hasDevThread: devThreadCount > 0,
-      hasDevelopmentDoc: devDocCount > 0,
+      hasDevelopmentDoc,
       hasLinkedClientsTickets: linkedClientsTicketCount > 0,
     },
     parsePreferences(settingRow?.value),

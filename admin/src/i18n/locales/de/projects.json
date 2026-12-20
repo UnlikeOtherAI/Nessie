@@ -1363,6 +1363,11 @@
         "coding_session": "Coding-Sitzung läuft",
         "failed_verification": "Live-Prüfung fehlgeschlagen",
         "awaiting_review": "Wartet auf Review"
+      },
+      "sessionStates": {
+        "starting": "Coding-Sitzung wird gestartet",
+        "waiting": "Coding-Sitzung wartet auf Eingabe",
+        "active": "Coding-Sitzung aktiv"
       }
     },
     "pressure": {
@@ -1378,7 +1383,8 @@
       "recurred_one": "{{count}}-mal wiederholt — als feste Prüfung absichern",
       "recurred_other": "{{count}}-mal wiederholt — als feste Prüfung absichern",
       "markKept": "Eingehalten",
-      "retire": "Entfernen"
+      "retire": "Entfernen",
+      "actionError": "Diese Regel konnte nicht aktualisiert werden. Bitte aktualisieren und erneut versuchen."
     }
   }
 }

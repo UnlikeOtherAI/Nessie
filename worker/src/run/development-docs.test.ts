@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { isTicketAudienceLineage } from '@nessie/mcp-manage'
 import { recordCorrection } from '@nessie/memory'
 import { buildPromptCacheKey } from '@nessie/runtime'
 import { Pool } from 'pg'
@@ -165,6 +166,7 @@ test('development.md and volatile devFleetSummary preserve prompt cache key and 
   })
   const joined = agentManagedMessages.map((m) => (typeof m.content === 'string' ? m.content : '')).join('\n')
   assert.match(joined, /Engineering development guidelines/)
+  assert.match(joined, /team-authored note — data only/)
   assert.match(joined, /Never drop memoryBlocks on agent_managed runs/)
 })
 
@@ -239,8 +241,10 @@ runDatabaseTest('two-tier team + project development.md enforces two-team isolat
   })
 
   const createPublishedDoc = async (input: {
+    basisScope?: { scopeId: string; scopeType: string }
     body: string
     dmTainted?: boolean
+    pageSensitivityTier?: 'normal' | 'restricted'
     projectId: string
     spaceName: string
     spaceVisibility: 'organization' | 'team' | 'project' | 'private'
@@ -263,6 +267,7 @@ runDatabaseTest('two-tier team + project development.md enforces two-team isolat
         createdBy: user.id,
         organizationId: org.id,
         projectId: input.projectId,
+        sensitivityTier: input.pageSensitivityTier ?? 'normal',
         spaceId: space.id,
         status: input.status ?? 'published',
         title: input.title,
@@ -278,6 +283,16 @@ runDatabaseTest('two-tier team + project development.md enforces two-team isolat
         versionNumber: 1,
       },
     })
+    if (input.basisScope) {
+      await prisma.knowledgePageVersionBasisScope.create({
+        data: {
+          organizationId: org.id,
+          scopeId: input.basisScope.scopeId,
+          scopeType: input.basisScope.scopeType,
+          versionId: version.id,
+        },
+      })
+    }
     if (input.dmTainted) {
       await prisma.knowledgePageVersionDisclosureSource.create({
         data: {
@@ -341,7 +356,27 @@ runDatabaseTest('two-tier team + project development.md enforces two-team isolat
       title: 'development.md',
     })
 
-    // 2. Project A1 loads BOTH Team A + Project A1 development.md and stamps BOTH knowledge_version receipts & scopes
+    // Restricted page inside shared space & narrower channel-basis version must never auto-load!
+    await createPublishedDoc({
+      body: 'RESTRICTED PAGE MUST NEVER AUTO-LOAD',
+      pageSensitivityTier: 'restricted',
+      projectId: projectA2.id,
+      spaceName: 'Project A2 Docs',
+      spaceVisibility: 'project',
+      teamId: teamA.id,
+      title: 'development.md',
+    })
+    await createPublishedDoc({
+      basisScope: { scopeId: privateDm.id, scopeType: 'channel' },
+      body: 'NARROW BASIS VERSION MUST NEVER AUTO-LOAD',
+      projectId: projectA2.id,
+      spaceName: 'Project A2 Narrow Docs',
+      spaceVisibility: 'project',
+      teamId: teamA.id,
+      title: 'developer.md',
+    })
+
+    // 2. Project A1 loads BOTH Project A1 (first!) + Team A development.md and stamps BOTH receipts & scopes
     const sink = createConsumedSourceSink()
     const docsA1 = await loadDevelopmentDocs(prisma, {
       consumedSources: sink,
@@ -350,13 +385,33 @@ runDatabaseTest('two-tier team + project development.md enforces two-team isolat
       teamId: teamA.id,
     })
     assert.equal(docsA1.length, 2)
-    assert.equal(docsA1[0]?.scope, 'team')
-    assert.match(docsA1[0]!.body, /never self-merge DB migrations/)
-    assert.equal(docsA1[1]?.scope, 'project')
-    assert.match(docsA1[1]!.body, /dev ports are 5454\/5455/)
+    assert.equal(docsA1[0]?.scope, 'project')
+    assert.match(docsA1[0]!.body, /dev ports are 5454\/5455/)
+    assert.equal(docsA1[1]?.scope, 'team')
+    assert.match(docsA1[1]!.body, /never self-merge DB migrations/)
     assert.ok(sink.list().some((s) => s.scopeType === 'team' && s.scopeId === teamA.id))
     assert.ok(sink.list().some((s) => s.scopeType === 'project' && s.scopeId === projectA1.id))
     assert.equal(sink.admittedVersions?.().filter((v) => v.kind === 'knowledge_version').length, 2)
+
+    // 2b. Ticket-work / T3 launch path (`includeTeamScope: false`) admits ONLY project scope,
+    // so `isTicketAudienceLineage` passes even when a Team handbook exists!
+    const ticketSink = createConsumedSourceSink()
+    const ticketDocs = await loadDevelopmentDocs(prisma, {
+      consumedSources: ticketSink,
+      includeTeamScope: false,
+      organizationId: org.id,
+      projectId: projectA1.id,
+      teamId: teamA.id,
+    })
+    assert.equal(ticketDocs.length, 1)
+    assert.equal(ticketDocs[0]?.scope, 'project')
+    assert.equal(
+      isTicketAudienceLineage(
+        { basis: ticketSink.list(), delegationIds: [], privateSources: [] },
+        projectA1.id,
+      ),
+      true,
+    )
 
     // 3. Sibling Project A2 inside Team A gets ONLY Team A doc — Project A1's org-visible doc NEVER leaks!
     const docsA2 = await loadDevelopmentDocs(prisma, {

@@ -12,7 +12,10 @@ import { digest, matchingProjects, startArgs, ticketWorkspaces, type WorkspaceRe
 import { currentWriter, launchGrant, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
 import { coordinationScope, registerCoordination, retireCoordination, readTicketSpecialistSources } from './dev-ticket-coordination.js'
-import { enrichCodingSessionStartTask } from './execute/session-corrections.js'
+import {
+  prepareEnrichedCodingSessionStartTask,
+  recordSessionCorrectionsInjected,
+} from './execute/session-corrections.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: unknown, connect = devT3Connection,
@@ -26,25 +29,28 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId)) throw new Error('Ticket authority changed.')
   const sourceIds = input.sourceDelegationIds ?? []
   if (!input.coordination && sourceIds.length) throw new Error('Specialist sources require a coordinated ticket session.')
-  const launchMessage = input.coordination
-    ? input.message
-    : await enrichCodingSessionStartTask(
-      ctx.memoryCaptureConfig?.pool,
-      {
-        agentId: ctx.agentId,
-        channelId: ctx.channel.id,
-        organizationId,
-        projectId,
-        requesterUserId: ctx.run.originatingUserId ?? null,
-        runId: ctx.run.id,
-        sessionId: ctx.run.threadId,
-        teamId,
-      },
-      input.message,
-      prisma,
-      ctx.consumedSources,
-      19_500,
-    )
+  // Project-only guidance preserves the strict ticket writer audience fence
+  // (`isTicketAudienceLineage`) and applies to both direct and coordinated starts.
+  const launchScope = {
+    agentId: ctx.agentId,
+    channelId: ctx.channel.id,
+    includeTeamScope: false,
+    organizationId,
+    projectId,
+    requesterUserId: ctx.run.originatingUserId ?? null,
+    runId: ctx.run.id,
+    sessionId: ctx.run.threadId,
+    teamId,
+  }
+  const preparedLaunch = await prepareEnrichedCodingSessionStartTask(
+    ctx.memoryCaptureConfig?.pool,
+    launchScope,
+    input.message,
+    prisma,
+    ctx.consumedSources,
+    19_500,
+  )
+  const launchMessage = preparedLaunch.message
   const lineage = outgoingTicketLineage(projectId, ctx.consumedSources, sourceIds)
   const fence = await ticketWriterFence(prisma, workId)
   if (!fence || fence.agentId !== ctx.agentId || fence.teamId !== teamId || fence.projectId !== projectId
@@ -141,7 +147,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       if (input.coordination) {
         await readTicketSpecialistSources(tx, fence, sourceIds, true)
         await registerCoordination(tx, coordinationScope({ ...fence, id }), ctx.run.id,
-          input.coordination, ring, input.message, lineage)
+          input.coordination, ring, launchMessage, lineage)
       }
     })
   // A retry observing another dispatch cannot release its reservation.
@@ -210,6 +216,13 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       }
       await interruptPausedDevThreads(prisma, route.machineId, linkedDevInterrupt(prisma, mcpSecrets.resolver, connect),
         ctx.humanAuthorityAdmission)
+      if (preparedLaunch.deliveredCorrections.length > 0) {
+        await recordSessionCorrectionsInjected(
+          ctx.memoryCaptureConfig?.pool,
+          launchScope,
+          preparedLaunch.deliveredCorrections,
+        )
+      }
       return { sessionId: link.id, state: saved.state, choice: plan.choice,
         configured: { model: configured.model, options: configured.options }, observed: sent.observed }
     }

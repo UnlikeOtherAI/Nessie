@@ -10,50 +10,41 @@ import {
   type ProjectDashboardPulseItem,
   type ProjectDashboardPressureItem,
 } from '@nessie/schemas'
+import { mailRoutingTriggerVisibility } from '@nessie/team-admin'
 import { approvalDecisionRefusal } from './approval-eligibility.js'
 import { approvalVisibilityWhere } from './approval-visibility.js'
 import { filterReadableRunDerivedIds } from './run-derived-read.js'
+import { triggerIndexWhere } from './trigger-index.js'
 
 const CLOSED_TASK_STATUSES = ['done', 'cancelled'] as const
 
 const clamp = (value: string | null | undefined, max: number, fallback: string): string => {
   const trimmed = (value ?? '').replace(/\s+/g, ' ').trim()
-  if (!trimmed) return fallback
-  return trimmed.length <= max ? trimmed : `${trimmed.slice(0, max - 1)}…`
+  return !trimmed ? fallback : trimmed.length <= max ? trimmed : `${trimmed.slice(0, max - 1)}…`
 }
-
 const asRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
-
 const readInt = (record: Record<string, unknown>, key: string): number => {
   const value = record[key]
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0
 }
-
 const readNotes = (record: Record<string, unknown>, key: string): string | null => {
   const raw = record[key]
   if (typeof raw !== 'string') return null
   const trimmed = raw.replace(/\s+/g, ' ').trim()
   return trimmed ? (trimmed.length <= 280 ? trimmed : `${trimmed.slice(0, 279)}…`) : null
 }
-
 export const isFailedTaskLiveVerification = (
   task: { liveVerification: unknown; liveVerificationRevision: number },
   projectTargetRevision: number,
+  projectId: string,
 ): boolean => {
   const proof = LiveVerificationProofSchema.safeParse(task.liveVerification).data
-  if (!proof) return false
-  return proof.targetRevision === projectTargetRevision
-    && proof.evalRevision === task.liveVerificationRevision
-    && proof.state === 'failed'
+  return Boolean(proof && proof.projectId === projectId && proof.targetRevision === projectTargetRevision
+    && proof.evalRevision === task.liveVerificationRevision && proof.state === 'failed')
 }
-
 export const isProjectSentryWebhookTrigger = (config: unknown, projectId: string): boolean => {
-  try {
-    return readSentryWebhookSettings(config)?.projectId === projectId
-  } catch {
-    return false
-  }
+  try { return readSentryWebhookSettings(config)?.projectId === projectId } catch { return false }
 }
 
 export type ProjectDashboardSignalInputs = {
@@ -63,6 +54,7 @@ export type ProjectDashboardSignalInputs = {
   pendingApprovals: ReadonlyArray<{
     id: string
     action: string
+    channelId: string | null
     toolName: string | null
     taskId: string | null
   }>
@@ -131,7 +123,11 @@ export const buildProjectDashboardSignals = (
       kind: 'approval',
       tone: 'attention',
       title: clamp(label, 160, 'Pending approval'),
-      href: approval.taskId ? taskHref(approval.taskId) : '/approvals',
+      href: approval.taskId
+        ? taskHref(approval.taskId)
+        : approval.channelId
+          ? `/channels/${encodeURIComponent(approval.channelId)}`
+          : '/alerts',
     })
   }
 
@@ -195,7 +191,7 @@ export const buildProjectDashboardSignals = (
   const regressedCorrections: ProjectDashboardCorrectionItem[] = []
   for (const thought of input.regressedThoughts) {
     const meta = asRecord(thought.metadata)
-    if (meta.correction !== true || meta.status !== 'regressed') continue
+    if (meta.correction !== true || meta.status !== 'regressed' || meta.suppressed === true) continue
     regressedCorrections.push({
       id: thought.id,
       rule: clamp(thought.content, 240, 'Repeated agent mistake'),
@@ -227,39 +223,62 @@ export const readProjectDashboardSignals = async (
 ): Promise<ProjectDashboardSignalsResult> => {
   const { actorContext, liveVerificationTargetRevision, organizationId, teamId, projectId } = input
   const hasTeam = isSelectedTeam(teamId)
+  const triggerViewer = hasTeam
+    ? { organizationId, teamId, userId: actorContext.actor.actorId }
+    : null
+  const visibleTriggerBase = triggerViewer ? triggerIndexWhere(triggerViewer) : null
+  const visibleTriggerWhere: Prisma.AgentTriggerWhereInput | null = triggerViewer && visibleTriggerBase
+    ? {
+      AND: [
+        visibleTriggerBase,
+        await mailRoutingTriggerVisibility(prisma, triggerViewer, visibleTriggerBase, actorContext),
+      ],
+    }
+    : null
 
   const [
     scopedBrokenTriggers,
     webhookTriggers,
     waitingWork,
     candidateApprovals,
-    activeDevThreads,
+    activeDevThreadsRaw,
     candidateLiveVerifications,
     reviewTasks,
     customerLinks,
     regressedThoughts,
   ] = await Promise.all([
-    prisma.agentTrigger.findMany({
-      where: {
-        scopeProjectId: projectId,
-        retiredAt: null,
-        status: { in: ['error', 'needs_reauthorization'] },
-        agent: { organizationId, deletedAt: null },
-      },
-      select: { id: true, name: true, status: true, healthReason: true },
-      orderBy: { updatedAt: 'desc' },
-      take: 6,
-    }),
-    prisma.agentTrigger.findMany({
-      where: {
-        type: 'webhook',
-        retiredAt: null,
-        agent: { organizationId, deletedAt: null },
-      },
-      select: { id: true, name: true, status: true, healthReason: true, config: true },
-      orderBy: { updatedAt: 'desc' },
-      take: 100,
-    }),
+    visibleTriggerWhere
+      ? prisma.agentTrigger.findMany({
+        where: {
+          AND: [
+            visibleTriggerWhere,
+            {
+              scopeProjectId: projectId,
+              status: { in: ['error', 'needs_reauthorization'] },
+            },
+          ],
+        },
+        select: { id: true, name: true, status: true, healthReason: true },
+        orderBy: { updatedAt: 'desc' },
+        take: 6,
+      })
+      : Promise.resolve([]),
+    visibleTriggerWhere
+      ? prisma.agentTrigger.findMany({
+        where: {
+          AND: [
+            visibleTriggerWhere,
+            {
+              type: 'webhook',
+              config: { path: ['sentry', 'projectId'], equals: projectId },
+            },
+          ],
+        },
+        select: { id: true, name: true, status: true, healthReason: true, config: true },
+        orderBy: { updatedAt: 'desc' },
+        take: 24,
+      })
+      : Promise.resolve([]),
     prisma.agentTicketWork.findMany({
       where: { organizationId, projectId, status: 'waiting_machine' },
       select: { taskId: true, task: { select: { title: true, runId: true } } },
@@ -284,9 +303,9 @@ export const readProjectDashboardSignals = async (
           projectId,
           state: { in: [...liveDevThreadStates] },
         },
-        select: { id: true, taskId: true, title: true, state: true, waitingKind: true, model: true },
+        select: { id: true, taskId: true, runId: true, title: true, state: true, waitingKind: true, model: true },
         orderBy: { updatedAt: 'desc' },
-        take: 6,
+        take: 12,
       })
       : Promise.resolve([]),
     prisma.task.findMany({
@@ -318,27 +337,27 @@ export const readProjectDashboardSignals = async (
       take: 10,
     }),
     hasTeam
-      ? prisma.thought.findMany({
-        where: {
-          organizationId,
-          teamId,
-          audienceType: 'project',
-          audienceId: projectId,
-          deletedAt: null,
-          privateToAgentId: null,
-          visibility: { not: 'private' },
-          memoryType: 'procedural',
-          memoryCategory: 'constraint',
-          disclosureSources: { none: {} },
-          AND: [
-            { metadata: { path: ['correction'], equals: true } },
-            { metadata: { path: ['status'], equals: 'regressed' } },
-          ],
-        },
-        select: { id: true, content: true, metadata: true },
-        orderBy: { updatedAt: 'desc' },
-        take: 8,
-      })
+      ? prisma.$queryRaw<Array<{ id: string; content: string; metadata: unknown }>>`
+        SELECT th.id, th.content, th.metadata
+        FROM thoughts th
+        WHERE th.organization_id = ${organizationId}::uuid
+          AND th.team_id = ${teamId}::uuid
+          AND th.audience_type = 'project'::"ThoughtAudienceType"
+          AND th.audience_id = ${projectId}::uuid
+          AND th.deleted_at IS NULL
+          AND th.private_to_agent_id IS NULL
+          AND th.visibility <> 'private'::"ThoughtVisibility"
+          AND th.memory_type = 'procedural'::"ThoughtMemoryType"
+          AND th.memory_category = 'constraint'::"ThoughtMemoryCategory"
+          AND COALESCE(th.metadata->>'correction', 'false') = 'true'
+          AND COALESCE(th.metadata->>'status', 'active') = 'regressed'
+          AND COALESCE(th.metadata->>'suppressed', 'false') <> 'true'
+          AND NOT EXISTS (
+            SELECT 1 FROM thought_disclosure_sources tds WHERE tds.thought_id = th.id
+          )
+        ORDER BY th.updated_at DESC
+        LIMIT 8
+      `
       : Promise.resolve([]),
   ])
 
@@ -395,16 +414,27 @@ export const readProjectDashboardSignals = async (
     : []
 
   const failedVerificationCandidates = candidateLiveVerifications.filter((task) =>
-    isFailedTaskLiveVerification(task, liveVerificationTargetRevision),
+    isFailedTaskLiveVerification(task, liveVerificationTargetRevision, projectId),
   )
 
-  // Canonical viewer readability across all run-derived tasks shown on the dashboard.
+  const devThreadTaskIds = [...new Set(activeDevThreadsRaw.map((row) => row.taskId))]
+  const devThreadTasks = devThreadTaskIds.length > 0
+    ? await prisma.task.findMany({
+      where: { organizationId, projectId, id: { in: devThreadTaskIds }, archivedAt: null },
+      select: { id: true, runId: true },
+    })
+    : []
+  const devThreadTaskRunById = new Map(devThreadTasks.map((task) => [task.id, task.runId]))
+
+  // Canonical viewer readability across all run-derived tasks & coding sessions.
   const allRunIds = [...new Set([
     ...waitingWork.map((row) => row.task?.runId),
     ...failedVerificationCandidates.map((row) => row.runId),
     ...reviewTasks.map((row) => row.runId),
     ...customerLinks.map((row) => row.task?.runId),
     ...sentryOpenTasksRaw.map((row) => row.runId),
+    ...activeDevThreadsRaw.map((row) => row.runId),
+    ...devThreadTasks.map((row) => row.runId),
   ].filter((id): id is string => Boolean(id)))]
 
   const readableRunIds = allRunIds.length > 0
@@ -418,6 +448,11 @@ export const readProjectDashboardSignals = async (
     : new Set<string>()
   const canReadTask = (runId: string | null | undefined): boolean => !runId || readableRunIds.has(runId)
 
+  const activeDevThreads = activeDevThreadsRaw.filter((thread) => {
+    if (!devThreadTaskRunById.has(thread.taskId)) return false
+    return canReadTask(thread.runId) && canReadTask(devThreadTaskRunById.get(thread.taskId))
+  })
+
   // Canonical approval eligibility: only count/show approvals this viewer can decide.
   const actionableApprovals: ProjectDashboardSignalInputs['pendingApprovals'][number][] = []
   for (const approval of candidateApprovals) {
@@ -426,6 +461,7 @@ export const readProjectDashboardSignals = async (
       actionableApprovals.push({
         id: approval.id,
         action: approval.action,
+        channelId: approval.channelId ?? null,
         toolName: approval.toolName,
         taskId: approval.taskId,
       })

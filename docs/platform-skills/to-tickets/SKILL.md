@@ -7,7 +7,7 @@ description: Break an approved spec into small, independently verifiable vertica
 
 Turn an approved spec into small, independently testable slices that finish cleanly in one coding session each.
 
-1. **Inspect the board first:** Use `project_structure_read` to inspect boards, columns, types, and epics (and `ticket_board_read` / `ticket_list` when granted) so new tickets fit the existing structure and avoid duplicates.
+1. **Inspect the board first:** Use `ticket_board_read` and `ticket_search` (`isEpic: true`, plus `ticket_list` when granted) to inspect boards, columns, types, and existing epics so new tickets fit the board structure and avoid duplicates.
 2. **Order as reversible two-way doors:** For multi-ticket features, sequence slices so earlier PRs are safe, reversible foundations (shared types/refactor → additive backend/migration → flagged or isolated UI → final cutover) instead of one giant unreviewable PR.
 3. **Give every ticket a tight contract:**
    - One clear user-visible or architectural outcome
