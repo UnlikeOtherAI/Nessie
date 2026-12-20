@@ -50,8 +50,11 @@ type DocumentHelpPage = Extract<FinanceHelpPageId, 'issuer' | 'invoices' | 'invo
 export const documentHelp: Record<DocumentHelpPage, FinanceHelpPageContent> = {
   issuer: { title: summaryKey('issuer'), summary: own('issuer.summary'), groups: [
     group('here', [
+      entry('financeNativeIssuer:entityBar.title', 'issuer.entity'),
       entry('financeNativeIssuer:tabs.identity', 'issuer.identity'),
       entry('financeNativeIssuer:tabs.tax', 'issuer.tax'),
+      entry('financeNativeIssuer:tabs.appearance', 'issuer.appearance',
+        { download: 'financeNativeIssuer:appearance.downloadSamplePdf' }),
       entry('financeNativeIssuer:save', 'issuer.save'),
       entry('financeNativeIssuer:tabs.series', 'issuer.series', { create: 'financeNativeIssuer:createSeries' }),
       entry('financeNativeIssuer:check', 'issuer.recovery'),

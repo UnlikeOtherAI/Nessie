@@ -198,8 +198,10 @@
   },
   "issuer": {
     "summary": "L’entreprise qui émet factures et avoirs, et sa numérotation.",
+    "entity": "Si l’équipe gère plusieurs entreprises, choisissez celle que vous configurez. Chacune a ses propres informations, logo, mise en page, coordonnées bancaires et numérotation.",
     "identity": "Raison sociale et forme juridique, adresse et immatriculations.",
     "tax": "Pays d’émission, devise, statut TVA et règles des documents.",
+    "appearance": "Logo, modèle, couleur, langue de la facture et coordonnées bancaires, avec un aperçu en direct. « {{download}} » fournit un exemple filigrané. Les modifications enregistrées ne s’appliquent qu’aux factures émises ensuite.",
     "save": "Enregistre une version. Des informations incomplètes peuvent être enregistrées, sans jamais autoriser à elles seules l’émission.",
     "series": "Factures et avoirs exigent des séries distinctes. Utilisez « {{create}} » avec le premier numéro libre. Rien n’est émis.",
     "recovery": "Si une réponse est perdue, vérifie le sort de la demande d’origine avant un nouvel essai."

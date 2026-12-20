@@ -178,7 +178,7 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-6"
+      className="fixed inset-0 z-[var(--layer-modal)] flex items-center justify-center bg-black/60 p-3 sm:p-6"
       data-nessie-private
       data-testid="finance-terms-gate"
       onClick={(event) => {

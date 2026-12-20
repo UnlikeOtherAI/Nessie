@@ -198,8 +198,10 @@
   },
   "issuer": {
     "summary": "The business that issues invoices and credit notes, and its numbering.",
+    "entity": "When the team runs more than one company, choose the one you are setting up. Each keeps its own details, logo, layout, bank details and numbering.",
     "identity": "Legal name and form, address and registrations.",
     "tax": "Issuing country, currency, VAT status and document rules.",
+    "appearance": "Logo, template, color, invoice language and bank details, with a live preview. “{{download}}” gives a watermarked sample. Saved changes apply only to invoices issued afterward.",
     "save": "Saves a version. Incomplete details can be saved, but saving never permits issuing by itself.",
     "series": "Invoices and credit notes need separate series. Use “{{create}}” with the first unused number. It issues nothing.",
     "recovery": "If a response was lost, reads what happened to the original request before you try again."

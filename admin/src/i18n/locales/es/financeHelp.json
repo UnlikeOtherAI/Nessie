@@ -198,8 +198,10 @@
   },
   "issuer": {
     "summary": "La empresa que emite facturas y notas de abono, y su numeración.",
+    "entity": "Si el equipo lleva varias empresas, elija la que está configurando. Cada una tiene sus propios datos, logotipo, diseño, datos bancarios y numeración.",
     "identity": "Razón social y forma jurídica, dirección y registros.",
     "tax": "País de emisión, moneda, situación de IVA y reglas de los documentos.",
+    "appearance": "Logotipo, plantilla, color, idioma de la factura y datos bancarios, con vista previa en directo. «{{download}}» descarga una muestra con marca de agua. Los cambios guardados solo se aplican a las facturas emitidas después.",
     "save": "Guarda una versión. Se pueden guardar datos incompletos, pero guardar nunca autoriza por sí solo a emitir.",
     "series": "Facturas y abonos necesitan series separadas. Use «{{create}}» con el primer número libre. No se emite nada.",
     "recovery": "Si se perdió una respuesta, comprueba qué pasó con la solicitud original antes de reintentar."
