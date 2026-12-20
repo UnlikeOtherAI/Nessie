@@ -2,15 +2,9 @@ import { nativeBrowserContext } from '../../../lib/native-kelpie'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CHAT_MESSAGE_MAX_CHARS,
-  detectSecrets,
-} from '@nessie/schemas'
+import { CHAT_MESSAGE_MAX_CHARS, detectSecrets } from '@nessie/schemas'
 import type { AgentMention, MentionInputHandle } from '../../shared/MentionInput'
-import {
-  useSendMessage,
-  type SendMessageThreadExtras,
-} from '../../../facades/messages/hooks'
+import { useSendMessage, type SendMessageThreadExtras } from '../../../facades/messages/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import type { ChannelRecord, ThreadMessageRecord } from '../../../lib/api-client'
 import type { OptimisticMessage } from './channel-feed'
@@ -205,7 +199,8 @@ export const useChannelComposer = ({
       if (sendMessage.isPending) return
       if (!options.ownsSendLock) sendInFlightRef.current = true
       const attemptAttachmentIds = attachmentIds
-      const sendExtras = { ...nativeBrowserContext(subject), ...getSendExtras?.() }
+      const extras: SendMessageThreadExtras = getSendExtras?.() ?? {}
+      const sendExtras = extras.nativeBrowserClientId ? extras : { ...extras, ...nativeBrowserContext(subject) }
       const sendAttempt = currentDraft.sendAttempt ?? {
         agentMentions,
         clientMessageId: newClientMessageId(),
