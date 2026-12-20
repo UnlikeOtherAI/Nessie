@@ -28,6 +28,8 @@ export function createNativeClientsFixture() {
   let loseRsvp = false
   let roomRole = 'member'
   let loseMeetingReceipt = false
+  let researchCase = 'budget'
+  const researchRuns = new Map()
   const recordGrant = (grant, origin) => {
     const { ids } = journeys.base
     if (grant.fixtureToken === true && grant.apiOrigin === origin
@@ -53,6 +55,8 @@ export function createNativeClientsFixture() {
       loseRsvp = false
       roomRole = 'member'
       loseMeetingReceipt = false
+      researchCase = 'budget'
+      researchRuns.clear()
       denied = false
       replies = 0
       dashboardQueueReads = 0
@@ -71,6 +75,8 @@ export function createNativeClientsFixture() {
       roomRole = action.slice(5)
     } else if (method === 'POST' && action === 'lose-meeting-receipt') {
       loseMeetingReceipt = true
+    } else if (method === 'POST' && ['research-budget', 'research-identity', 'research-readonly', 'research-finished'].includes(action)) {
+      researchCase = action.slice(9)
     } else if (method !== 'GET' && !(method === 'POST' && firstEmail.control(action))) return { status: 400, data: {} }
     return { status: 200, data: { marker, replies, denied, dashboardQueueReads, grants: [...grants],
       firstEmail: firstEmail.state(), ...journeys.state() } }
@@ -87,6 +93,27 @@ export function createNativeClientsFixture() {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
     }
     if (channels?.(route, request, ids, roomRole)) return
+    const products = '/api/v1/integrations/products'
+    const runs = products + '/deep-water/research-runs'
+    if (work && method === 'GET' && pathname === products) {
+      return json([{ slug: 'deep-water', research: { state: 'ready' } }])
+    }
+    if (work && method === 'POST' && pathname === runs) {
+      const { topic, actionId } = request.postDataJSON()
+      if (!topic || !actionId) return error(400, 'INVALID_BRIEF', 'Missing topic')
+      const id = randomUUID()
+      const editable = ['budget', 'identity'].includes(researchCase)
+      researchRuns.set(runs + '/' + id + '/brief', {
+        id, topic, revision: 3, status: researchCase === 'finished' ? 'completed' : 'drafting',
+        viewer: { canEdit: editable, canStart: editable }, pillars: ['Paper quality', 'Proofing costs'],
+        settings: { depth: 'standard', chapterDepth: 'detailed', languages: ['en'], outputLanguage: 'en' },
+        messages: [{ author: { kind: 'planner' }, content: 'Compare **two** paper stocks.\n\n- Matte\n- Gloss' }],
+        pendingAction: editable ? { kind: 'start', actionId,
+          error: { code: researchCase === 'budget' ? 'budget_exceeded' : 'identity_required' } } : null,
+      })
+      return json({ id })
+    }
+    if (work && method === 'GET' && researchRuns.has(pathname)) return json(researchRuns.get(pathname))
     if (work?.(route, request, ids, () => {
       const drop = loseMeetingReceipt
       loseMeetingReceipt = false

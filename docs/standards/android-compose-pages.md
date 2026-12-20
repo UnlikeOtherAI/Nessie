@@ -126,6 +126,10 @@ reuse an earlier selection after Back or a tab change.
 Start the Android page watchdog on the first grant. Keep the web route live
 until Compose reports ready. Renewing credentials must not restart the timer.
 Request notification permission after handoff and respect a previous refusal.
+While a native sheet or inline editor is active, keep the latest notification
+in the shell. Do not inject it, replay it or advertise it on document startup.
+Apply this rule to both returning launches and hosted sessions. A revalidation
+that hides a sensitive reader must not release a retained edit.
 
 Use the private draft store to record uncertain writes before sending. Scope
 each receipt to the origin, account, organisation, team and destination. Restore
@@ -136,6 +140,13 @@ For Dev steering, use the admitted link and the original client action ID
 for both the T3 operation and the silent notice in each launching thread.
 Preserve editable mail and provider creation keys in that same scoped store.
 Serialize edits with send receipts so late edits cannot replace a queued send.
+For Outbox, compare all message fields on the new revision before reporting
+a conflict. Keep later typing when the fetched message matches the submitted
+version. Only a different remote edit needs a choice between drafts.
+
+Meeting creation has no server receipt lookup. Send the request body once.
+If the response is inconclusive, keep the editor open and check the organiser’s
+calendar before allowing another submission. A calendar read can lag delivery.
 
 Only acknowledge a message when its Compose owner is presented, the activity
 is resumed and the window has focus. Opening More, the team picker or a sheet

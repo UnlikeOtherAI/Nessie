@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalDensity
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -82,6 +83,8 @@ internal fun MailThreadRows(
             NessieMenu(listOf(entries), copy("More actions")) { PageNote(copy("More actions")) }
         }
     }
+    // In a 227 dp reader column the timestamp can take the entire title line.
+    val compact = reading != null || LocalDensity.current.fontScale > 1.15f
     for ((id, row) in items) {
         val chosen = editing && id in selection
         val ref = row.obj("accountRef")
@@ -90,20 +93,22 @@ internal fun MailThreadRows(
             ref.text("label").ifBlank { ref.text("address") }.takeIf { account == null }.orEmpty(),
             ref.text("scope"), attachments, copy("Only you"), copy("Attachments"),
         )
-        val subtitle = (context + row.text("from") + row.text("snippet")).filter(String::isNotBlank)
+        val date = copy.date(row.text("receivedAt"))
+        val subtitle = (context + row.text("from") + row.text("snippet")).filter(String::isNotBlank).joinToString(" · ")
         NessieListRow(
             title = row.text("subject").ifEmpty { session.mail("mail.noSubject") },
-            subtitle = subtitle.joinToString(" · "),
-            meta = copy.date(row.text("receivedAt")),
-            subtitleLines = if (context.isEmpty()) 2 else 3,
+            subtitle = if (compact) listOf(date, subtitle).filter(String::isNotBlank).joinToString("\n") else subtitle,
+            meta = date.takeUnless { compact },
+            titleLines = if (compact) 3 else 2,
+            subtitleLines = if (compact) 5 else if (context.isEmpty()) 2 else 3,
             leading = when {
                 row.optBoolean("flagged") -> NessieRowLeading.Icon(NessieIconName.Star)
-                attachments -> NessieRowLeading.Icon(NessieIconName.Paperclip)
+                attachments && !compact -> NessieRowLeading.Icon(NessieIconName.Paperclip)
                 else -> null
             },
             accessory = when {
                 chosen -> NessieRowAccessory.Check
-                editing -> null
+                editing || reading != null -> null
                 else -> NessieRowAccessory.Chevron
             },
             isSelected = chosen || !editing && id == reading,

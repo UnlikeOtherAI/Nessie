@@ -57,6 +57,23 @@ test('returning Account reads back manual availability and status changes', asyn
   assert.equal((await api('presence')).users[0].statusId, null)
 })
 
+test('research presents persisted refusals and retains plans for viewers', async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
+  const headers = { 'content-type': 'application/json' }
+  const base = origin + '/api/v1/integrations/products/deep-water/research-runs'
+  for (const [scenario, code] of [['budget', 'budget_exceeded'], ['identity', 'identity_required'],
+    ['readonly', undefined], ['finished', undefined]]) {
+    await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': 'research-' + scenario } })
+    const result = await fetch(base, { method: 'POST', headers, body: JSON.stringify({ topic: 'Paper', actionId: scenario }) })
+    const { id } = (await result.json()).data
+    const brief = (await (await fetch(base + '/' + id + '/brief')).json()).data
+    assert.equal(brief.pendingAction?.error.code, code)
+    assert.equal(brief.viewer.canEdit, Boolean(code))
+    assert.equal(brief.pillars[1], 'Proofing costs')
+    assert.equal(brief.settings.chapterDepth, 'detailed')
+  }
+})
+
 test('assistant ownership, binding and announcement permissions are independent', async t => {
   const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
   const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }

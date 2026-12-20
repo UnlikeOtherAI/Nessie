@@ -246,7 +246,7 @@
     "title": "Sådan finder du det",
     "items": [
       "Åbn <strong>Clients</strong> på computeren for at se <strong>Dashboard</strong>. På iPhone skal du trykke på <strong>Clients</strong> i fanelinjen eller under <strong>More</strong> og derefter vælge en side i menuen. Hvis et svar på Android ikke er bekræftet, skal du åbne samtalen igen og tjekke leveringen, før du sender det igen.",
-      "På Android fornyer Nessie automatisk dit login. Hvis du får mulighed for at prøve igen, skal du trykke på den for at genindlæse siden.",
+      "På Android fornyer Nessie automatisk dit login. Hvis du får mulighed for at prøve igen, skal du trykke på den for at genindlæse siden. Hvis du ikke får bekræftet, at mødet er oprettet, så tjek kalenderen, før du sender invitationerne igen.",
       "Åbn <strong>Calendars</strong> lige over <strong>Outbox</strong>. Afsnittet er som udgangspunkt foldet sammen og husker dit valg på denne enhed.",
       "Clients-menuen har <strong>Indbakke</strong> med <strong>Alle</strong>, <strong>Mine</strong> og <strong>Ikke tildelt</strong>, derefter én række pr. kanal under <strong>Konti</strong> og én pr. trin under <strong>Livscyklus</strong>. Dine personlige kanaler er markeret med <strong>Kun dig</strong>, og + ved siden af <strong>Indbakke</strong> åbner <strong>Tilføj kanal</strong>.",
       "<strong>Opgaver</strong>, øverst i menuen, lister de opfølgninger, dit team skal lave.",

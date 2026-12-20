@@ -246,7 +246,7 @@
     "title": "Unde îl găsiți",
     "items": [
       "Pe computer, deschideți <strong>Clients</strong> pentru a vedea <strong>Dashboard</strong>. Pe iPhone, atingeți <strong>Clients</strong> în bara de file sau în <strong>More</strong>, apoi alegeți o pagină din meniu. Dacă nu ai primit confirmarea unui răspuns pe Android, redeschide conversația și verifică livrarea înainte de a-l retrimite.",
-      "Pe Android, Nessie îți reînnoiește automat sesiunea. Dacă apare opțiunea de a încerca din nou, atinge-o pentru a reîncărca pagina.",
+      "Pe Android, Nessie îți reînnoiește automat sesiunea. Dacă apare opțiunea de a încerca din nou, atinge-o pentru a reîncărca pagina. Dacă nu primești confirmarea că întâlnirea a fost creată, verifică-ți calendarul înainte de a retrimite invitațiile.",
       "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv.",
       "Meniul Clienți are <strong>Căsuța de intrare</strong> cu <strong>Toate</strong>, <strong>Ale mele</strong> și <strong>Neatribuit</strong>, apoi câte un rând pentru fiecare canal sub <strong>Conturi</strong> și câte unul pentru fiecare etapă sub <strong>Ciclu de viață</strong>. Canalele dvs. personale sunt marcate cu <strong>Doar dvs.</strong>, iar semnul + de lângă <strong>Căsuța de intrare</strong> deschide <strong>Adăugați canal</strong>.",
       "<strong>Sarcini</strong>, în partea de sus a meniului, listează urmăririle pe care trebuie să le facă echipa dvs.",

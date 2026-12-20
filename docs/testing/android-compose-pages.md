@@ -240,3 +240,25 @@ Confirm that the draft survives renewal, then revoke access and check that it di
 Start editing an event, open a notification,
 and check that the event survives until dismissal. Reopen an edited Outbox item in the same
 team, then switch teams and ensure the previous draft is absent.
+
+## Recovery and permissions on the loopback service
+
+Use the same phone or tablet and the Android work fixture. Change one scenario at
+a time with a POST to `/__clients-fixture`. Set `x-clients-fixture` to the value in
+the first column. Use `reset` to restore the synthetic accounts between journeys.
+
+| Scenario | Check in the app |
+| --- | --- |
+| `lose-outbox-receipt` | Edit the Studio proofreader message and save. The server commits and returns 503. Check the fetched text against the local draft. No conflict or second PATCH should be required. Repeat with `advance-outbox` before Save to see a real conflict. |
+| `lose-meeting-receipt` | Schedule a meeting. The service records it but returns 502. Check the calendar from the retained editor. The meeting must appear once. |
+| `fail-rsvp` | Open Launch checklist. Check the time, room and organiser. Accept once to see a failure, then retry to see the conflict with Paper samples. Reopen to check the accepted response. |
+| `room-member` | In print-studio, add and remove your assistant. Alex’s assistant must remain present. Check that the agent placement actions are absent. |
+| `room-team` and `room-org` | Reopen channel info. Only the second role can change agent placement. Both roles can change mandatory announcements. |
+| `research-budget` and `research-identity` | Open Research with DeepWater and submit a topic. Check the explanation for each refused start, the planner’s formatted answer and editable settings. |
+| `research-readonly` and `research-finished` | Open a new fixture brief. Read Paper quality, Proofing costs and report detail without editing them. |
+
+Open Budget, inspect the failed recipient and diagnostic, then choose Edit & Resend.
+Check the recipient, subject and draft without sending. Use the 900 dp tablet with
+the sidebar at 40% and large text to check that the timestamp leaves room for
+the subject. In Mail, Calendar and Outbox, repeat a notification tap during an
+edit on both startup paths. The destination should open after the editor closes.
