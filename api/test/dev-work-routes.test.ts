@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after, before, describe, it } from 'node:test'
 import { DEV_T3_CATALOG_ID, DevWorkDetailSchema, DevWorkListSchema, TicketActivityPageSchema } from '@nessie/schemas'
-import { DEV_T3_GRANT, devThreadGrantees, projectMcpToolDescriptors, setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
+import {
+  DEV_T3_GRANT, devThreadGrantees, projectMcpToolDescriptors, setAgentToolPolicyForRegistryEntry,
+} from '@nessie/mcp-manage'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { registerDevEnvironmentRoutes } from '../src/routes/dev-environments.js'
@@ -327,8 +329,10 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       accountLabel: 'Preapproval ' + randomUUID(),
       transportConfig: { transport: 'http', url: 'https://preapprove.example.test/mcp' }, lifecycleState: 'active',
     } })
-    await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
-      descriptors: [DEV_T3_GRANT], classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
+    await prisma.$transaction(tx => projectMcpToolDescriptors(tx, {
+      organizationId, instance, descriptors: [DEV_T3_GRANT],
+      classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }),
+    }))
     const entry = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
     const mk = (name: string, extra: Record<string, unknown>) => prisma.agent.create({ data: {
       organizationId, teamId, projectId, ownerUserId: userId, name: name + ' ' + randomUUID().slice(0, 6),
