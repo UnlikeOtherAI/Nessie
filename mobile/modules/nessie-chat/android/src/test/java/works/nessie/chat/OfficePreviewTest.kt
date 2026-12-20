@@ -180,11 +180,67 @@ class OfficePreviewTest {
         assertTrue(html.contains("linear-gradient(180.0deg,#101010 0.0%,#FFAAEE 100.0%)"))
     }
 
+    @Test fun arrowsRoundedAndCustomGeometryKeepTheirFillBehindTheText() {
+        val arrow = inheritedSlides(geometry = """<prstGeom prst="rightArrow"/>""").html
+        assertTrue(arrow.contains("M0 25H50V0L100 50"))
+        assertTrue(arrow.contains("background-color:#FFAA00"))
+        val rounded = inheritedSlides(geometry = """<prstGeom prst="roundRect"/>""").html
+        assertTrue(rounded.contains("Q100 0 100 16"))
+        val custom = """<custGeom><pathLst><path w="200" h="20">
+            <moveTo><pt x="10" y="0"/></moveTo><lnTo><pt x="200" y="20"/></lnTo>
+            <lnTo><pt x="0" y="20"/></lnTo><close/></path></pathLst></custGeom>"""
+        assertTrue(inheritedSlides(geometry = custom).html.contains("M5.0 0.0 L100.0 100.0 L0.0 100.0 Z"))
+        val invalid = inheritedSlides(geometry = custom.replace("x=\"10\"", "x=\"bad-path\"")).html
+        assertFalse(invalid.contains("bad-path"))
+        assertTrue(invalid.contains("Master legend"))
+    }
+
+    @Test fun groupedShapesUseTheirLocalFrameAndSkipHiddenChildren() {
+        val diagram = """<grpSp>
+            <grpSpPr><xfrm rot="5400000" flipH="1"><off x="50" y="50"/><ext cx="400" cy="200"/>
+            <chOff x="300" y="500"/><chExt cx="800" cy="400"/></xfrm></grpSpPr>
+            <sp><spPr><xfrm><off x="500" y="700"/><ext cx="400" cy="200"/></xfrm>
+            <prstGeom prst="rightArrow"/><solidFill><srgbClr val="21ACFF"/></solidFill></spPr></sp>
+            <sp><spPr><xfrm><off x="300" y="500"/><ext cx="200" cy="100"/></xfrm>
+            <prstGeom prst="diamond"/><solidFill><srgbClr val="F29810"/></solidFill></spPr></sp>
+            <sp><nvSpPr><cNvPr hidden="1"/></nvSpPr><txBody><p><r><t>Secret child</t></r></p></txBody></sp>
+            </grpSp>"""
+        val html = inheritedSlides(diagram = diagram).html
+        assertTrue(html.contains("rotate(90.0deg) scale(-1,1)"))
+        assertTrue(html.contains("left:25.0%;top:80.0px;width:50.0%;"))
+        assertTrue(html.contains("M0 25H50V0L100 50"))
+        assertTrue(html.contains("M50 0L100 50L50 100L0 50Z"))
+        assertFalse(html.contains("Secret child"))
+    }
+
+    @Test fun customArcsSupportDimensionsAndCalculatedGuides() {
+        val geometry = """<custGeom><gdLst><gd name="radius" fmla="*/ w 1 2"/></gdLst><pathLst><path>
+            <moveTo><pt x="r" y="vc"/></moveTo><arcTo wR="radius" hR="hd2" stAng="0" swAng="cd2"/>
+            <lnTo><pt x="hc" y="t"/></lnTo><close/></path></pathLst></custGeom>"""
+        val html = inheritedSlides(geometry = geometry).html
+        assertTrue(html.contains("M100.0 50.0 A50.0 50.0 0 0 1 "))
+        assertTrue(html.contains("L50.0 0.0 Z"))
+    }
+
+    @Test fun rectangularAndShapeGradientsFollowTheirBoundariesAndInsets() {
+        val fill = """<gradFill><gsLst><gs pos="0"><srgbClr val="000000"/></gs>
+            <gs pos="100000"><srgbClr val="FFFFFF"/></gs></gsLst>
+            <path path="shape"><fillToRect l="10%" t="25%" r="30%" b="25%"/></path></gradFill>"""
+        val html = inheritedSlides(geometry = """<prstGeom prst="diamond"/>""", shapeFill = fill,
+            masterBg = "<bg><bgPr>" + fill.replace("shape", "rect") + "</bgPr></bg>").html
+        assertTrue(html.contains("id='outline1' d='M0 0H100V100H0Z'"))
+        assertTrue(html.contains("id='outline2' d='M50 0L100 50L50 100L0 50Z'"))
+        assertTrue(html.contains("translate(10.0 25.0) scale(0.6 0.5)"))
+        assertFalse(html.contains("radial-gradient"))
+    }
+
     private fun inheritedSlides(
         masterBg: String = "", layoutBg: String = "", slideBg: String = "",
         slideFlags: String = "",
         layoutFlags: String = "",
         layoutFields: String = "",
+        diagram: String = "",
+        geometry: String = """<prstGeom prst="rect"/>""",
         shapeFill: String = """<solidFill><srgbClr val="FFAA00"/></solidFill>""",
     ): OfficePreview {
         val relationship = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -194,10 +250,11 @@ class OfficePreviewTest {
         val body = """<ph type="body" idx="1"/>"""
         val footer = """<ph type="ftr" idx="4"/>"""
         val position = """<spPr><xfrm><off x="100" y="100"/><ext cx="200" cy="100"/></xfrm>
-            <prstGeom prst="rect"/>$shapeFill</spPr>"""
+            $geometry$shapeFill</spPr>"""
         return preview(PreviewKind.Slides,
             "ppt/presentation.xml" to """<presentation><sldSz cx="1000" cy="1000"/></presentation>""",
             "ppt/slides/slide1.xml" to """<sld $slideFlags><cSld>$slideBg<spTree>
+                $diagram
                 ${shape("Slide body", body)}
                 ${shape("Slide footer", footer)}
                 <pic><blip embed="logo"/></pic>

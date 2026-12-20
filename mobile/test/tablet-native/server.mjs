@@ -32,6 +32,7 @@ function recordLaunch(event) {
 }
 let rotation = 0
 let expireNextRead = null
+let refreshingReader = null
 let documents = 0
 const recentRequests = []
 const clientStates = []
@@ -81,8 +82,9 @@ const server = createServer(async (incoming, response) => {
     // Arm one native read after the directory is visible or the inbox is paged.
     const expiry = incoming.headers['x-android-fixture']
     if (resume === 'expire-sheet' && incoming.method === 'POST' && url.pathname === '/__android-expire'
-        && (expiry === 'expire-sheet' || expiry === 'expire-mail')) {
-      expireNextRead = expiry === 'expire-mail' ? '/api/v1/comms/mail/accounts' : '/api/v1/tasks/projects'
+        && ['expire-sheet', 'expire-mail', 'expire-inbox'].includes(expiry)) {
+      expireNextRead = expiry === 'expire-inbox' ? 'reader'
+        : expiry === 'expire-mail' ? '/api/v1/comms/mail/accounts' : '/api/v1/tasks/projects'
       response.writeHead(204).end()
       return
     }
@@ -150,12 +152,22 @@ const server = createServer(async (incoming, response) => {
         return
       }
       const native = androidChannels && !incoming.headers['sec-fetch-mode'] && !incoming.headers.referer
-      if (native && rotation && url.pathname === expireNextRead && incoming.method === 'GET') {
+      const reader = /^\/api\/v1\/comms\/conversations\/[^/]+$/.test(url.pathname)
+      if (native && rotation && incoming.method === 'GET'
+        && (url.pathname === expireNextRead || (expireNextRead === 'reader' && reader))) {
+        if (reader) refreshingReader = url.pathname
         expireNextRead = null
         recordLaunch('expired')
         response.writeHead(401, { 'content-type': 'application/json' })
         response.end(JSON.stringify({ error: { code: 'UNAUTHORIZED' } }))
         return
+      }
+      if (native && incoming.method === 'GET' && url.pathname === refreshingReader) {
+        refreshingReader = null
+        recordLaunch('reader-revalidating')
+        if (transcriptDelay) await new Promise(resolve => setTimeout(resolve, transcriptDelay))
+        if (response.destroyed) return
+        recordLaunch('reader-resumed')
       }
       if (native && url.pathname === '/api/v1/messaging/channels') recordLaunch('directory')
       if (native && /^\/api\/v1\/messaging\/threads\/[^/]+\/(?:messages|read)$/.test(url.pathname)) {

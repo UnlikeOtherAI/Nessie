@@ -173,10 +173,22 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   assert.equal(page.items[0].id, 'thread-1')
   const next = list + '?cursor=' + page.nextCursor
   assert.equal((await read(next)).items[0].id, 'thread-2')
-  await fetch(origin + list + '/organise', {
-    method: 'POST', headers, body: JSON.stringify({ action: 'flag', threadIds: ['thread-2'] }),
+  await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': 'partial-mail' } })
+  const flag = async threadIds => (await (await fetch(origin + list + '/organise', {
+    method: 'POST', headers, body: JSON.stringify({ action: 'flag', threadIds }),
+  })).json()).data
+  assert.deepEqual(await flag(['thread-1', 'thread-2']), {
+    updatedCount: 1, threadIds: ['thread-1'], failedThreadIds: ['thread-2'],
   })
+  assert.equal((await read(list)).items[0].flagged, true)
+  assert.equal(Boolean((await read(next)).items[0].flagged), false)
+  assert.deepEqual((await flag(['thread-2'])).threadIds, ['thread-2'])
   assert.equal((await read(next)).items[0].flagged, true)
+  const gmail = async () => (await read('/api/v1/comms/mail/accounts')).find(row => row.id === mailAccountIds.gmail)
+  for (const action of ['disable-mail', 'enable-mail']) {
+    await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': action } })
+    assert.equal((await gmail()).canRead, action === 'enable-mail')
+  }
   const mail = await read(path)
   const pdf = await fetch(origin + mail.messages[0].attachments[0].downloadPath, { headers })
   assert.equal(pdf.headers.get('content-type'), 'application/pdf')
@@ -286,11 +298,26 @@ test('a sheet and paged mailbox can renew refused credentials without booting an
   })).status, 204)
   assert.equal(await projects(), 200)
   assert.equal(await accounts(), 401)
-  assert.equal((await renew(renewed)).status, 200)
+  const afterMail = await renew(renewed)
+  assert.equal(afterMail.status, 200)
   assert.equal(await accounts(), 200)
+  const headers = { authorization: 'Bearer connected-mail-e2e-token' }
+  const inbox = origin + '/api/v1/comms/conversations'
+  const queue = await fetch(origin + '/api/v1/comms/overview/queue', { headers })
+  const target = (await queue.json()).data.rows[0]
+  assert.ok(target)
+  const reader = () => nativeStatus(inbox + '/' + target.id, headers)
+  assert.equal((await fetch(origin + '/__android-expire', {
+    method: 'POST', headers: { 'x-android-fixture': 'expire-inbox' },
+  })).status, 204)
+  assert.equal(await accounts(), 200)
+  assert.equal(await reader(), 401)
+  assert.equal((await renew(afterMail)).status, 200)
+  assert.equal(await reader(), 200)
   const state = await (await fetch(origin + '/__tablet-state')).json()
   assert.equal(state.documents, 1)
-  assert.equal(state.rotation, 3)
+  assert.equal(state.rotation, 4)
+  assert.deepEqual(state.launchEvents.slice(-2).map(row => row.event), ['reader-revalidating', 'reader-resumed'])
 })
 
 test('signed-in Clients fixture serves the real shell and API on one loopback origin', { timeout: 30000 }, async t => {

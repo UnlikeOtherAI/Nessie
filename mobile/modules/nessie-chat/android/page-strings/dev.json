@@ -34,7 +34,11 @@
     "dev.t3.status.limited": "Limit reached",
     "dev.t3.status.done": "Done",
     "dev.t3.status.ready": "Ready",
-    "dev.t3.status.woke": "Woke up"
+    "dev.t3.status.woke": "Woke up",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Failing CI",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Model preferences"
   },
   "en-US": {
     "dev.t3.title": "T3 Session",
@@ -71,7 +75,11 @@
     "dev.t3.status.limited": "Limit reached",
     "dev.t3.status.done": "Done",
     "dev.t3.status.ready": "Ready",
-    "dev.t3.status.woke": "Woke up"
+    "dev.t3.status.woke": "Woke up",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Failing CI",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Model preferences"
   },
   "cs": {
     "dev.t3.title": "Relace T3",
@@ -108,7 +116,11 @@
     "dev.t3.status.limited": "Dosažen limit",
     "dev.t3.status.done": "Hotovo",
     "dev.t3.status.ready": "Připraveno",
-    "dev.t3.status.woke": "Probuzeno"
+    "dev.t3.status.woke": "Probuzeno",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Neúspěšné kontroly CI",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Předvolby modelů"
   },
   "de": {
     "dev.t3.title": "T3-Sitzung",
@@ -145,7 +157,11 @@
     "dev.t3.status.limited": "Limit erreicht",
     "dev.t3.status.done": "Erledigt",
     "dev.t3.status.ready": "Bereit",
-    "dev.t3.status.woke": "Aufgewacht"
+    "dev.t3.status.woke": "Aufgewacht",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Fehlgeschlagene CI-Prüfungen",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Modellpräferenzen"
   },
   "es": {
     "dev.t3.title": "Sesión de T3",
@@ -182,7 +198,11 @@
     "dev.t3.status.limited": "Límite alcanzado",
     "dev.t3.status.done": "Terminado",
     "dev.t3.status.ready": "Listo",
-    "dev.t3.status.woke": "Reactivado"
+    "dev.t3.status.woke": "Reactivado",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Comprobaciones CI fallidas",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Preferencias de modelos"
   },
   "fr": {
     "dev.t3.title": "Session T3",
@@ -219,7 +239,11 @@
     "dev.t3.status.limited": "Limite atteinte",
     "dev.t3.status.done": "Terminé",
     "dev.t3.status.ready": "Prêt",
-    "dev.t3.status.woke": "Réactivé"
+    "dev.t3.status.woke": "Réactivé",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Échecs CI",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Préférences de modèles"
   },
   "it": {
     "dev.t3.title": "Sessione T3",
@@ -256,6 +280,10 @@
     "dev.t3.status.limited": "Limite raggiunto",
     "dev.t3.status.done": "Completato",
     "dev.t3.status.ready": "Pronto",
-    "dev.t3.status.woke": "Riattivato"
+    "dev.t3.status.woke": "Riattivato",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Controlli CI non riusciti",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Preferenze modelli"
   }
 }

@@ -3,8 +3,8 @@ package works.nessie.chat
 import androidx.compose.runtime.*
 import works.nessie.ui.*
 
-/** Only destinations with a Compose presenter are offered while the document is asleep.
- * Every read and mutation still goes through the freshly scoped page transport. */
+/** The restored menu uses the shared routes. Selecting a hosted destination
+ * wakes Admin through the same scoped handoff as other native page links. */
 @Composable
 internal fun ReturningMenu(
     session: PageSession, section: String, percent: Int? = null, minimum: Int = 0,
@@ -35,6 +35,10 @@ internal fun ReturningMenu(
                         current == "/dev" || current.startsWith("/dev/work"))
                     row(session.dev("machines.title"), "/dev/machines", NessieIconName.Computer,
                         current == "/dev/machines" || current.startsWith("/dev/computers/"))
+                    row(session.dev("builderella.title"), "/dev/builderella", NessieIconName.Terminal)
+                    row(session.dev("dashboard.ci"), "/dev/failing-ci", NessieIconName.List)
+                    row(session.dev("nav.deepTest"), "/dev/deeptest", NessieIconName.Checklist)
+                    row(session.dev("modelPreferences.title"), "/dev/model-preferences", NessieIconName.Settings)
                 }
             } else {
                 NessieSection {

@@ -172,6 +172,9 @@ private fun ClientsAccountDetail(session: PageSession, endpoint: JSONObject, act
         PageButton(label("templates.channelLine.open")) { session.open("/comms/outreach?tab=templates") }
     }
     if (manage) ClientsAccountAccess(session, endpoint, actions)
+    if (provider == "email" && live) PageButton(label("settings.pairedAgents.mailDoorway.title")) {
+        session.open(MAIL_PROGRAMS_PATH)
+    }
     if (endpoint.text("roomChannelId").isNotEmpty()) {
         PageButton(label("agents.openActivity")) { session.open("$clientsAccountsHome/$id/activity") }
     }

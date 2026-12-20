@@ -35,56 +35,140 @@ internal fun mailThreadStatus(
     if (!flagged && forwarded) add(forwardLabel)
 }
 
+internal data class MailFlags(val unread: Boolean, val flagged: Boolean)
+
+/** Belongs to the mailbox search, not one server cursor. */
+internal class MailBatch {
+    var editing by mutableStateOf(false)
+    var selected by mutableStateOf<Map<MailSelectionId, MailFlags>>(emptyMap())
+
+    private val pages = linkedMapOf<String?, Map<MailSelectionId, MailFlags>>()
+
+    fun loaded(cursor: String?, page: Map<MailSelectionId, MailFlags>) {
+        // Later observations win when live updates shift a thread between pages.
+        pages.remove(cursor)
+        pages[cursor] = page
+        if (editing) selected = refreshed(page)
+    }
+
+    fun selectAll() {
+        selected = buildMap {
+            putAll(selected)
+            for (page in pages.values) putAll(page)
+        }
+    }
+
+    fun forget(ids: Set<MailSelectionId>) {
+        selected = selected - ids
+        for (entry in pages.entries) entry.setValue(entry.value - ids)
+    }
+
+    fun confirmed(ids: Set<MailSelectionId>, action: String) {
+        if (action in setOf("archive", "trash", "move")) return forget(ids)
+        selected = selected - ids
+        for (entry in pages.entries) {
+            entry.setValue(entry.value.mapValues { (id, flags) ->
+                if (id !in ids) flags else when (action) {
+                    "flag", "unflag" -> flags.copy(flagged = action == "flag")
+                    "mark_unread", "mark_read" -> flags.copy(unread = action == "mark_unread")
+                    else -> flags
+                }
+            })
+        }
+    }
+
+    fun reset() {
+        pages.clear()
+        clear()
+    }
+
+    fun clear() {
+        selected = emptyMap()
+        editing = false
+    }
+
+    fun restrictTo(readable: Set<AndroidMailAccount>) = retain { it in readable }
+    fun remove(account: AndroidMailAccount) = retain { it != account }
+
+    private fun retain(allowed: (AndroidMailAccount) -> Boolean) {
+        selected = selected.filterKeys { allowed(it.account) }
+        for (entry in pages.entries) entry.setValue(entry.value.filterKeys { allowed(it.account) })
+    }
+
+    fun refreshed(page: Map<MailSelectionId, MailFlags>): Map<MailSelectionId, MailFlags> =
+        selected.mapValues { (id, flags) -> page[id] ?: flags }
+}
+
+internal fun mailBatches(ids: Set<MailSelectionId>) =
+    ids.groupBy { it.account to it.folder }.values.flatMap { it.chunked(100) }
+
+/** A 200 can cover only part of the request. A missing receipt never confirms delivery. */
+internal fun JSONObject.confirmedMailThreads(): Set<String> {
+    fun ids(key: String): Set<String> {
+        val values = optJSONArray(key) ?: return emptySet()
+        return (0 until values.length()).mapNotNull { values.opt(it) as? String }.toSet()
+    }
+    return ids("threadIds") - ids("failedThreadIds")
+}
+
 @Composable
 internal fun MailThreadRows(
     session: PageSession, rows: List<JSONObject>, accounts: List<JSONObject>, account: AndroidMailAccount?,
-    folder: String?, path: String, actions: PageActions,
+    folder: String?, cursor: String?, batch: MailBatch, actions: PageActions,
     reading: MailSelectionId?, onRead: ((MailSelectionId?) -> Unit)?,
 ) {
     val copy = session.copy
-    val items = rows.mapNotNull { item -> item.selectionId(account, folder)?.let { it to item } }.toMap()
-    var editing by remember(path) { mutableStateOf(false) }
-    var selection by remember(path) { mutableStateOf(setOf<MailSelectionId>()) }
-    var more by remember(path) { mutableStateOf(false) }
-    var moveTo by remember(path) { mutableStateOf<Map<AndroidMailAccount, String>?>(null) }
-    val targets = items.filterKeys { it in selection }
+    val readable = accounts.filter { it.optBoolean("canRead") }.map { it.androidMailAccount() }.toSet()
+    val items = rows.mapNotNull { item ->
+        item.selectionId(account, folder)?.takeIf { it.account in readable }?.let { it to item }
+    }.toMap()
+    val editing = batch.editing
+    var more by remember { mutableStateOf<MailSelectionId?>(null) }
+    var moveTo by remember { mutableStateOf<Map<AndroidMailAccount, String>?>(null) }
+    var movingSingle by remember { mutableStateOf<MailSelectionId?>(null) }
+    val page = items.mapValues { (_, row) -> MailFlags(row.optBoolean("unread"), row.optBoolean("flagged")) }
+    val refreshed = batch.refreshed(page)
+    LaunchedEffect(batch, cursor, rows, readable) { batch.loaded(cursor, page) }
+    val targets = if (editing) refreshed else page.filterKeys { it == (more ?: movingSingle) }
     val enabled = actions.busy == null
     fun organise(
         action: String, destinations: Map<AndroidMailAccount, String> = emptyMap(),
         ids: Set<MailSelectionId> = targets.keys,
     ) {
-        val groups = ids.groupBy { it.account to it.folder }
+        val groups = mailBatches(ids)
         if (groups.isEmpty() || !enabled) return
-        actions.submit("mail-batch", session.mail("mail.loadMailboxError")) {
+        actions.submit("mail-batch", copy("mail.organiseFailed")) {
             try {
-                for ((key, group) in groups) {
-                    val (mailbox, source) = key
+                for (group in groups) {
+                    val mailbox = group.first().account
+                    val source = group.first().folder
                     val destination = if (action == "move") destinations.getValue(mailbox) else null
                     val body = mailThreadBody(group.map { it.thread }, action, source, destination)
-                    session.page(mailbox.endpoint + "/threads/organise", body)
-                    if (reading != null && reading in group && action in setOf("archive", "trash", "move")) {
+                    val updated = session.post(mailbox.endpoint + "/threads/organise", body).confirmedMailThreads()
+                    val confirmed = group.filterTo(mutableSetOf()) { it.thread in updated }
+                    batch.confirmed(confirmed, action)
+                    if (reading != null && reading in confirmed && action in setOf("archive", "trash", "move")) {
                         onRead?.invoke(null)
                     }
-                    selection = selection - group.toSet()
+                    check(confirmed.size == group.size)
                 }
-                editing = false
+                batch.clear()
             } finally {
                 // Earlier mailboxes may have succeeded even when a later one failed.
                 actions.refresh()
             }
         }
     }
-    if (items.isNotEmpty()) PageButton(copy(if (editing) "Done" else "Select"), enabled) {
-        selection = emptySet()
-        editing = !editing
+    if (items.isNotEmpty() || editing) PageButton(copy(if (editing) "Done" else "Select"), enabled) {
+        if (editing) batch.clear() else batch.editing = true
     }
     if (editing) {
         NessieText(copy("%lld selected", targets.size), role = NessieTextRole.LabelStrong)
-        PageButton(copy("Select all"), enabled) { selection = items.keys.toSet() }
+        PageButton(copy("Select all"), enabled) { batch.selectAll() }
     }
-    if (targets.isNotEmpty() && (editing || more)) {
-        val allRead = targets.values.none { it.optBoolean("unread") }
-        val flagged = targets.values.all { it.optBoolean("flagged") }
+    if (targets.isNotEmpty() && (editing || more != null)) {
+        val allRead = targets.values.none { it.unread }
+        val flagged = targets.values.all { it.flagged }
         val entries = listOf(
             NessieMenuItem(copy(if (allRead) "Mark unread" else "Mark read"), enabled = enabled) {
                 organise(if (allRead) "mark_unread" else "mark_read")
@@ -92,17 +176,21 @@ internal fun MailThreadRows(
             NessieMenuItem(copy(if (flagged) "Unflag" else "Flag"), enabled = enabled) {
                 organise(if (flagged) "unflag" else "flag")
             },
-            NessieMenuItem(copy("Move"), enabled = enabled) { moveTo = emptyMap() },
+            NessieMenuItem(copy("Move"), enabled = enabled) {
+                movingSingle = if (editing) null else targets.keys.single()
+                more = null
+                moveTo = emptyMap()
+            },
             NessieMenuItem(copy("Archive"), enabled = enabled) { organise("archive") },
             NessieMenuItem(copy("Trash"), destructive = true, enabled = enabled) { organise("trash") },
         )
         if (editing) NessieMenu(listOf(entries), copy("More actions")) { PageNote(copy("More actions")) }
-        else NessieActions(copy("More actions"), true, { more = false }, entries)
+        else NessieActions(copy("More actions"), true, { more = null }, entries)
     }
     // In a 227 dp reader column the timestamp can take the entire title line.
     val compact = reading != null || LocalDensity.current.fontScale > 1.15f
     for ((id, row) in items) key(id) {
-        val chosen = editing && id in selection
+        val chosen = editing && id in refreshed
         val ref = row.obj("accountRef")
         val attachments = row.optBoolean("hasAttachments")
         val context = mailRowContext(
@@ -133,7 +221,7 @@ internal fun MailThreadRows(
                 isSelected = chosen || !editing && id == reading,
                 isEmphasized = row.optBoolean("unread"),
                 onClick = if (!enabled) null else ({
-                    if (editing) selection = if (chosen) selection - id else selection + id
+                    if (editing) batch.selected = if (chosen) refreshed - id else refreshed + (id to page.getValue(id))
                     else if (onRead != null) onRead(id)
                     else session.open(clientsQuery(id.account.path + "/threads/" + segment(id.thread), mapOf("folder" to id.folder)))
                 }),
@@ -150,8 +238,7 @@ internal fun MailThreadRows(
                 trailing = listOf(
                     NessieSwipeAction(copy("Archive"), NessieIconName.Archive) { organise("archive", ids = setOf(id)) },
                     NessieSwipeAction(copy("More actions"), NessieIconName.More) {
-                        selection = setOf(id)
-                        more = true
+                        more = id
                     },
                 ),
                 content = content,
@@ -162,12 +249,13 @@ internal fun MailThreadRows(
         val sources = targets.keys.map { it.account }.distinct()
         val next = sources.firstOrNull { it !in chosen } ?: return@let
         val mailbox = accounts.firstOrNull { it.androidMailAccount() == next }
-        NessieSheet(copy("Move to…"), true, { moveTo = null }, subtitle = mailbox?.conversationLabel()) {
+        NessieSheet(copy("Move to…"), true, { moveTo = null; movingSingle = null }, subtitle = mailbox?.conversationLabel()) {
             MailFolders(session, next, actions) { target ->
                 val updated = chosen + (next to target)
                 if (sources.all { it in updated }) {
                     moveTo = null
                     organise("move", updated)
+                    movingSingle = null
                 } else moveTo = updated
             }
         }

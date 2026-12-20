@@ -4,6 +4,25 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class InboxRecoveryTest {
+    @Test fun endpointRefusalEndsReplyRevalidationButTemporaryFailuresKeepTheDraft() {
+        val editor = InboxReplyState().apply { holding = true }
+        val expired = Read<Unit>(loading = false, failed = true, accessLost = true)
+        assertTrue(editor.awaitEndpoints(Read<Unit>(), canReply = true))
+        assertTrue(editor.awaitEndpoints(expired, canReply = true))
+        assertFalse(editor.awaitEndpoints(expired.copy(denied = true), canReply = true))
+        assertFalse(editor.awaitEndpoints(Read(Unit, loading = false), canReply = true))
+    }
+
+    @Test fun automaticNoteModeEndsWhenTheStreamReturnsAndExplicitChoiceRemains() {
+        val editor = InboxReplyState()
+        assertTrue(editor.writingNote(canNote = true, canRespond = false, pending = false))
+        assertFalse(editor.writingNote(canNote = true, canRespond = true, pending = false))
+        editor.note = true
+        assertTrue(editor.writingNote(canNote = true, canRespond = true, pending = false))
+        assertFalse(editor.writingNote(canNote = true, canRespond = true, pending = true))
+        assertFalse(editor.writingNote(canNote = false, canRespond = false, pending = false))
+    }
+
     @Test fun smsEstimatesRespectExtensionAndSurrogatePairs() {
         assertEquals(0 to "GSM-7", smsSegments(""))
         assertEquals(1 to "GSM-7", smsSegments("^".repeat(80)))
