@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { View } from 'react-native'
+import { NessieHTMLPreview } from '../../containers/NessieHTMLPreview'
 import { NessieButton, NessieButtonRow } from '../../actions/NessieButton'
 import {
   NessieAttachmentPill,
@@ -52,6 +53,18 @@ export function ContainersPage() {
             <NessieButton title="Decline" size="compact" onPress={noop} />
           </NessieButtonRow>
         </NessieCard>
+      </Specimen>
+      <Specimen name="NessieHTMLPreview" note="An authored document in a scrollable viewport.">
+        <NessieHTMLPreview
+          html="<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>"
+          height={160}
+          renderDocument={() => (
+            <View>
+              <NessieText variant="title">Renewal reminder</NessieText>
+              <NessieText>Your plan renews on Friday.</NessieText>
+            </View>
+          )}
+        />
       </Specimen>
       <Specimen name="NessieNotice" note="Something the reader needs to know here, with what to do about it.">
         <NessieNotice message="Your trial ends in 3 days." tone="info" />

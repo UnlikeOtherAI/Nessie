@@ -1,3 +1,4 @@
+import { NessieHTMLPreview } from '@nessie/mobile-ui'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useMemo, useState } from 'react'
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
@@ -48,7 +49,7 @@ export function AndroidMailMessageWebView({
 
   const handleRequest = (request: ShouldStartLoadRequest): boolean => {
     const url = request.url || ''
-    if (url === 'about:blank' || url.startsWith('data:text/html')) return true
+    if (url === 'about:blank') return true
     if (url.toLowerCase().startsWith('mailto:')) {
       const target = url.slice(7).split('?')[0]?.trim()
       if (target && onComposeMailto) onComposeMailto(target)
@@ -115,24 +116,22 @@ export function AndroidMailMessageWebView({
         </Pressable>
       </View>
 
-      <View style={[styles.webBox, { height, borderColor: theme.divider }]}>
-        <WebView
-          source={{ html }}
-          javaScriptEnabled={false}
-          allowFileAccess={false}
-          allowFileAccessFromFileURLs={false}
-          allowUniversalAccessFromFileURLs={false}
-          domStorageEnabled={false}
-          thirdPartyCookiesEnabled={false}
-          sharedCookiesEnabled={false}
-          cacheEnabled={false}
-          mixedContentMode="never"
-          originWhitelist={['about:blank', 'data:*']}
-          nestedScrollEnabled
-          onShouldStartLoadWithRequest={handleRequest}
-          style={[styles.webview, { backgroundColor: darkPaper ? '#141923' : '#ffffff' }]}
-        />
-      </View>
+      <NessieHTMLPreview
+        html={html}
+        height={height}
+        allowRemoteImages={loadRemoteImages}
+        style={[styles.webBox, { borderColor: theme.divider }]}
+        renderDocument={({ html: document, ...security }) => (
+          <WebView
+            {...security}
+            source={{ html: document }}
+            originWhitelist={['*']}
+            nestedScrollEnabled
+            onShouldStartLoadWithRequest={handleRequest}
+            style={[styles.webview, { backgroundColor: darkPaper ? '#141923' : '#ffffff' }]}
+          />
+        )}
+      />
     </View>
   )
 }

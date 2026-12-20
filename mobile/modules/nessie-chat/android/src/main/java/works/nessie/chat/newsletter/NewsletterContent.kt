@@ -1,12 +1,9 @@
 package works.nessie.chat
 
 import android.text.Html
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -89,11 +86,13 @@ internal fun NewsletterContent(
             if (done) session.open("$newsletterHome/campaigns/$id")
         }
     }
-    val assets = if (!readOnly) NewsletterContentAssets(session, actions) else emptyList()
+    val assets = if (!readOnly || campaign.optJSONObject("sendContext") == null && preview) {
+        NewsletterContentAssets(session, actions, allowUpload = !readOnly)
+    } else emptyList()
     if (!readOnly && NewsletterDesigner(session, draft(), assets, actions.busy == null, ::replace)) return
     if (!readOnly) NessieSwitchRow(label("actions.preview"), preview, { preview = it })
     if (preview) {
-        NewsletterPreview(session, campaign, document, subject, intro, actions)
+        NewsletterPreview(session, campaign, document, subject, intro, assets, actions)
     }
     if (readOnly) return
     if (!preview) {
@@ -229,7 +228,8 @@ private fun newsletterCopyBlock(block: JSONObject): JSONObject {
 
 @Composable
 private fun NewsletterPreview(
-    session: PageSession, campaign: JSONObject, document: JSONObject, subject: String, intro: String, actions: PageActions,
+    session: PageSession, campaign: JSONObject, document: JSONObject, subject: String, intro: String,
+    assets: List<JSONObject>, actions: PageActions,
 ) {
     val sender = listOf(campaign.text("fromName"), campaign.obj("sender").text("address"))
         .filter(String::isNotBlank).joinToString(" ")
@@ -238,12 +238,15 @@ private fun NewsletterPreview(
     val sent = campaign.optJSONObject("sendContext")
     val language = sent?.text("language") ?: newsletterCopy(session, "native.languageCode")
     val team = session.route.teams.firstOrNull { it.id == session.route.team }
-    val preview = readPage(listOf(document, subject, intro, sent, language), actions.version) {
+    val preview = readPage(listOf(document, subject, intro, sent, language, assets), actions.version) {
         val postal = sent?.text("postalAddress") ?: session.get("$newsletterApi/settings").text("postalAddress")
-        val context = JSONObject().put("language", language).put("subject", subject).put("previewText", intro)
-            .put("logoUrl", JSONObject.NULL).put("teamName", sent?.text("teamName") ?: team?.conversationLabel().orEmpty())
-            .put("postalAddress", postal).put("pictures", JSONObject()).put("stock", JSONObject())
-        (session.render("email", document, context) as String).also { require(it.isNotBlank()) }
+        val context = newsletterPreviewAssets(session, document, assets, sent)
+            .put("language", language).put("subject", subject).put("previewText", intro)
+            .put("teamName", sent?.text("teamName") ?: team?.conversationLabel().orEmpty())
+            .put("postalAddress", postal)
+        val html = session.render("email", document, context) as String
+        require(html.isNotBlank())
+        newsletterPreviewArtwork(html, document.obj("root").obj("props"), session.route.adminOrigin)
     }
     val html = preview.value
     when {
@@ -259,11 +262,7 @@ private fun NewsletterPreview(
                 NessieSegmentedControl(newsletterCopy(session, "preview.widthLabel"), narrow, { phone = it },
                     listOf(NessieOption(true, newsletterCopy(session, "preview.width.phone")),
                         NessieOption(false, newsletterCopy(session, "preview.width.desktop"))))
-                key(narrow) {
-                    Column(Modifier.horizontalScroll(rememberScrollState()).width(if (narrow) 360.dp else 640.dp)) {
-                        MailReading(session, html, allowNavigation = false)
-                    }
-                }
+                NessieHTMLPreview(html, viewportWidth = if (narrow) 360 else 640)
             }
         }
     }

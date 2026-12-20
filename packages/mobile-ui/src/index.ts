@@ -46,6 +46,8 @@ export * from './lists/NessieSwipeRow'
 
 // Containers
 export * from './containers/NessieCard'
+export { NessieHTMLPreview } from './containers/NessieHTMLPreview'
+export type { NessieHTMLDocument } from './containers/NessieHTMLPreview'
 
 // States
 export {

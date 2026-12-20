@@ -150,7 +150,6 @@ private fun ApprovalMail(
     decide: (Boolean, Int?, String) -> Unit,
 ) {
     val actions = rememberActions()
-    var reviewed by remember { mutableStateOf(false) }
     CardRead(card, path, actions, requireCurrent = true) { wire ->
         val draft = wire.obj("data")
         val valid = draft.text("approvalId").equals(id, ignoreCase = true) &&
@@ -161,15 +160,17 @@ private fun ApprovalMail(
             return@CardRead
         }
         val formatted = rendersHtml && draft.text("html").isNotBlank()
-        FrozenMail(card.session, draft, formatted)
-        if (formatted) {
-            NessieSwitchRow(card.t("Show the details"), reviewed, onChange = { reviewed = it })
-            if (reviewed) NessieText(draft.text("html"), selectable = true)
-            NessieNotice(card.t("The complete email can no longer be read. It cannot be approved."),
-                tone = NessieTone.Warning)
+        val revision = wire.toString()
+        var reachedEnd by remember(id, revision) { mutableStateOf(false) }
+        key(id, revision) {
+            FrozenMail(card.session, draft, formatted, onReachedEnd = { reachedEnd = true })
+        }
+        if (formatted && !reachedEnd) {
+            NessieNotice(card.session.mail("mail.reviewToEnd"))
             NessieLink(card.t("Open in web"), { card.session.emit("present-web") })
         }
-        ApprovalButtons(card, enabled, draft.text("text").isNotBlank() && !formatted, decide, send = true)
+        val canSend = if (formatted) reachedEnd else draft.text("text").isNotBlank()
+        ApprovalButtons(card, enabled, canSend, decide, send = true)
     }
 }
 
