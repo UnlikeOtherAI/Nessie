@@ -358,7 +358,7 @@
   "statusItems_one": "{{count}} elemento",
   "statusItems_few": "{{count}} elementi",
   "statusItems_other": "{{count}} elementi",
-  "statusShowingMore": "Visualizzati {{items}}; ce ne sono altri",
+  "statusShowingMore": "Primi {{items}} visualizzati",
   "statusSelected": "{{count}} selezionati",
   "statusMoreFolders": "altre cartelle non sono mostrate",
   "andMoreMembers": "e altri {{count}}",

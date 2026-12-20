@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Fix table checkboxes, document history authors, and Docs status",
+  "changes": [
+    "Click a Yes/No checkbox in Tables once to toggle it, with accessible checkbox semantics for assistive technology.",
+    "Show the author's display name in document Version History instead of a generic role label.",
+    "Show Saving… only on the triggered Save as draft or Publish button, clear stale row selection when switching Docs views, and tighten the footer count when more items exist."
+  ]
+}

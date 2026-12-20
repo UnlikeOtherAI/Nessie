@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { actorKindWord, type ResolveActor } from '../../shared/ActorName'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import type {
   KnowledgePageRecord,
@@ -7,8 +8,19 @@ import type {
 } from '../../../facades/knowledge/hooks'
 import { buildVersionDiff, type VersionDiffOperation } from './version-history-diff'
 
+export type VersionAuthor = Pick<KnowledgeVersionRecord, 'authorId' | 'authorType'>
+
+export const formatVersionAuthor = (
+  version: VersionAuthor,
+  resolveActor: ResolveActor,
+  fallbackLabel: (authorType: KnowledgeVersionRecord['authorType']) => string,
+): string => {
+  const resolved = resolveActor(version.authorType, version.authorId)
+  return resolved.named ? resolved.name : fallbackLabel(version.authorType)
+}
+
 type VersionHistoryProps = {
-  authorLabel?: (authorType: KnowledgeVersionRecord['authorType']) => string
+  authorLabel?: (version: VersionAuthor) => string
   canRestore: boolean
   onDownload: (versionId: string) => void
   onRestore: (versionId: string) => void
@@ -70,6 +82,7 @@ export const VersionHistory = ({
   versions,
 }: VersionHistoryProps) => {
   const { t, i18n } = useTranslation('knowledgeContent')
+  const { t: tCommon } = useTranslation('common')
   const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null)
   const selectedVersion =
     versions.find((version) => version.id === selectedVersionId) ?? versions[0] ?? null
@@ -101,7 +114,7 @@ export const VersionHistory = ({
             <div className="font-semibold text-[var(--tx)]">v{selectedVersion.versionNumber}</div>
             <div className="mt-1">
               {t('versionCreatedBy', { date: new Date(selectedVersion.createdAt).toLocaleString(i18n.language),
-                author: authorLabel?.(selectedVersion.authorType) ?? selectedVersion.authorType })}
+                author: authorLabel?.(selectedVersion) ?? actorKindWord(selectedVersion.authorType, tCommon) })}
             </div>
             {selectedVersion.changeComment ? (
               <div className="mt-2">{selectedVersion.changeComment}</div>
