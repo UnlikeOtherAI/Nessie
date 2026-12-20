@@ -135,3 +135,9 @@ test('a create is made whether or not the caller listens for it', () => {
   assert.doesNotMatch(create, /\?\.\(\s*await\b/)
   assert.match(create, /created = await createTask\.mutateAsync\(create\)\n\s+input\.onCreated\?\.\(created\)/)
 })
+
+test('create-mode empty-title validation uses create copy rather than edit-mode held-title copy', () => {
+  const dialog = read('components/features/projects/kanban/TaskDialog.tsx')
+  assert.match(dialog, /isEdit && autosave\.titleHeld \? t\('taskDialog\.titleRequired'\)/)
+  assert.match(dialog, /!isEdit && attemptedCreate && !title\.trim\(\) \? t\('taskDialog\.titleRequiredCreate'\)/)
+})

@@ -26,6 +26,7 @@
     "title": "Crear un proyecto",
     "name": "Nombre",
     "namePlaceholder": "p. ej., lanzamiento-producto",
+    "nameRequired": "Un proyecto necesita un nombre.",
     "visibility": "Visibilidad",
     "public": "Público",
     "protected": "Protegido",
@@ -369,6 +370,7 @@
     "typeLeavesSprint": "Saldrá de su sprint",
     "assigneeNotLinked": "No se pudo confirmar la asignación: esta cuenta no está vinculada a la fuente. Comprueba la persona asignada y elige una persona vinculada o pide al propietario de la conexión que revise Configuración → Fuentes → Personas.",
     "titleRequired": "Una tarea necesita un título. Hasta entonces conserva el anterior.",
+    "titleRequiredCreate": "Una tarea necesita un título.",
     "fromConversation": "Creado a partir de una conversación de Clientes",
     "openConversation": "Abrir conversación",
     "openInDev": "Abrir en Dev"

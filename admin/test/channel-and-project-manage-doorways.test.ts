@@ -90,6 +90,8 @@ test('a project is created in the session’s active team, with no team picker',
 test('the create-project dialog and Settings › People render the server’s refusal', () => {
   const create = source('components/shared/CreateProjectDialog.tsx')
   assert.match(create, /catch \{[\s\S]*setFormError\(t\('createDialog\.error'\)\)/)
+  assert.match(create, /setNameError\(t\('createDialog\.nameRequired'\)\)/)
+  assert.match(create, /nameInputRef\.current\?\.focus\(\)/)
   assert.match(create, /role="alert"/)
   const people = source('pages/project/settings/ProjectPeopleSection.tsx')
   // Every add and remove reads its own refusal, in the page's words, and

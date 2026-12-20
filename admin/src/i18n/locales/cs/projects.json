@@ -26,6 +26,7 @@
     "title": "Vytvořit projekt",
     "name": "Název",
     "namePlaceholder": "např. uvedeni-produktu",
+    "nameRequired": "Projekt potřebuje název.",
     "visibility": "Viditelnost",
     "public": "Veřejný",
     "protected": "Chráněný",
@@ -371,6 +372,7 @@
     "typeLeavesSprint": "Opustí svůj sprint",
     "assigneeNotLinked": "Přiřazení se nepodařilo potvrdit: tento účet není propojený se zdrojem. Zkontrolujte aktuálního řešitele a vyberte propojenou osobu nebo požádejte vlastníka připojení, aby zkontroloval Nastavení → Zdroje → Lidé.",
     "titleRequired": "Úkol potřebuje název. Do té doby si ponechá ten původní.",
+    "titleRequiredCreate": "Úkol potřebuje název.",
     "fromConversation": "Vytvořeno z konverzace v sekci Klienti",
     "openConversation": "Otevřít konverzaci",
     "openInDev": "Otevřít ve Vývoji"

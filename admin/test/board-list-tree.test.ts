@@ -185,6 +185,31 @@ test('an archived epic still heads its live tickets, muted, as a context row', (
   assert.deepEqual(shape(build(tasks, [summary('epic')], { showArchived: true }).nodes), ['!epic(child)'])
 })
 
+test('cancelled and failed tickets stay hidden until Show archived is enabled, then sort last as archived', () => {
+  const tasks = [
+    ticket('cancelled', { columnId: null, status: 'cancelled' }),
+    ticket('failed', { columnId: null, status: 'failed' }),
+    ticket('epic', { columnId: DOING, type: EPIC, status: 'in_progress' }),
+    ticket('child-cancelled', { columnId: null, status: 'cancelled', parentTaskId: 'epic' }),
+    ticket('child-live', { columnId: DONE, status: 'done', parentTaskId: 'epic' }),
+    ticket('cancelled-epic', { columnId: null, status: 'cancelled', type: EPIC }),
+    ticket('live-under-cancelled', { columnId: TODO, status: 'inbox', parentTaskId: 'cancelled-epic' }),
+    ticket('live', { status: 'inbox' }),
+  ]
+  const epics = [
+    summary('epic', { status: 'in_progress' }),
+    summary('cancelled-epic', { columnId: null, status: 'cancelled' }),
+  ]
+  assert.deepEqual(
+    shape(build(tasks, epics).nodes),
+    ['live', 'epic(child-live)', '~!cancelled-epic(live-under-cancelled)'],
+  )
+  assert.deepEqual(
+    shape(build(tasks, epics, { showArchived: true }).nodes),
+    ['live', 'epic(!child-cancelled child-live)', '!cancelled', '!failed', '!cancelled-epic(live-under-cancelled)'],
+  )
+})
+
 test('a collapsed epic keeps its tickets in the tree but says they are folded', () => {
   const tree = build([
     ticket('epic', { type: EPIC }),
