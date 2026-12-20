@@ -31,3 +31,8 @@ Keep financial statements, accounting books, vouchers, inventories and chart of 
 ## Employment and payroll
 
 For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)
+
+## Tax guides
+
+- [Commercial and corporate tax](commercial-tax.md)
+- [Personal tax and sole traders](personal-tax.md)

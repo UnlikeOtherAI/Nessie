@@ -267,7 +267,7 @@ async function checkCashWritePolicyFence(db: PrismaClient, actor: Parameters<typ
   await deny
   await refused
   const book = await db.financeCashBook.findUniqueOrThrow({
-    where: { organizationId_teamId: { organizationId, teamId } },
+    where: { organizationId_teamId_entityKey: { organizationId, teamId, entityKey: 'default' } },
   })
   assert.equal(await db.financeCashMutation.count({ where: { bookId: book.id, key } }), 1)
 }

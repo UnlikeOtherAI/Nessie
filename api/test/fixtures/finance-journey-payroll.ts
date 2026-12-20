@@ -26,7 +26,7 @@ export async function seedJourneyPayroll(f: Fixture, employee: Awaited<ReturnTyp
       frequency: 'monthly', payDay: 28, monthOffset: 0, weekend: 'previous' },
   })
   const book = await f.prisma.payrollBook.findUniqueOrThrow({
-    where: { organizationId_teamId: { organizationId: f.org.id, teamId: f.team.id } },
+    where: { organizationId_teamId_entityKey: { organizationId: f.org.id, teamId: f.team.id, entityKey: 'default' } },
   })
   return f.prisma.$transaction(async tx => {
     const write = (command: PayrollCommand) => applyPayrollCommand(tx, book.id, operator.actor.actorId, command)

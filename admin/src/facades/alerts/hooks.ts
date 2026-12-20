@@ -201,7 +201,14 @@ export const getAlertLink = (
   if (alert.kind === 'task_set_health' && alert.taskSetId) {
     return { to: `/admin/automations/batch-jobs/${encodeURIComponent(alert.taskSetId)}` }
   }
-  if (alert.kind === 'task_due') return { to: alert.taskId ? `/comms/tasks/${encodeURIComponent(alert.taskId)}` : '/comms/tasks' }
+  if (alert.kind === 'task_due') {
+    if (!alert.taskId && alert.financeCompliance) {
+      return {
+        to: `/finance/live/compliance?entityId=${encodeURIComponent(alert.financeCompliance.entityId)}`,
+      }
+    }
+    return { to: alert.taskId ? `/comms/tasks/${encodeURIComponent(alert.taskId)}` : '/comms/tasks' }
+  }
   if ((alert.kind === 'task_assigned' || alert.kind === 'board_ticket_changed') && alert.projectId) {
     // The row says only that a watched ticket changed; opening it is how the
     // person learns which. A sweep's row may name no ticket: the board then.

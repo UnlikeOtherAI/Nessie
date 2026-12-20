@@ -12,7 +12,10 @@ always-present system prompt. They import no scripts or executable assets.
 | Browser | [browser/SKILL.md](browser/SKILL.md) |
 | Navigate Nessie | [navigate-nessie/SKILL.md](navigate-nessie/SKILL.md) |
 | Clients | [clients/SKILL.md](clients/SKILL.md) |
+| CFO onboarding & multi-entity `finance.md` | [cfo-onboarding/SKILL.md](cfo-onboarding/SKILL.md) |
 | Monthly accountant handoff | [Month-end skill](finance-month-end/SKILL.md) and [country guides for EU and UK registrations](../finance-research/accountant-handoffs.md) |
+| Commercial & corporate tax (EU27 + UK) | [finance-commercial-tax/SKILL.md](finance-commercial-tax/SKILL.md) and `commercial-tax.md` in each country's accounting skill |
+| Personal tax, payroll & sole traders (EU27 + UK) | [finance-personal-tax/SKILL.md](finance-personal-tax/SKILL.md) and `personal-tax.md` in each country's accounting skill |
 | Employment and payroll | [Research index](../finance-research/employment/README.md) and the employment reference in each country’s accounting skill |
 | Set up Clients | [setup-clients/SKILL.md](setup-clients/SKILL.md) |
 | Wireframe authoring | [wireframe-authoring/SKILL.md](wireframe-authoring/SKILL.md) |

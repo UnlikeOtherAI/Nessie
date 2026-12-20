@@ -8,11 +8,17 @@ import { isFinanceNativePermissionRefusal, prepareFinanceNativeAccess } from '..
 import { FinanceCashError, cashDate } from '../finance-cash/values.js'
 import { recordCashMutation } from '../finance-cash/mutation-record.js'
 import { exchangeRateRecord, financeRateBook, loadFinanceRateBook } from './exchange.js'
+import {
+  FinanceEntityError,
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceEntityRef,
+} from '../finance-entities/scope.js'
 
 const resourceType = 'finance_cash'
 
 export async function readFinanceReporting(db: PrismaClient, actor: AuthorizedActionContext,
-  query: FinanceReportingQuery, rateId?: string) {
+  query: FinanceReportingQuery, rateId?: string, entityRef?: FinanceEntityRef) {
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'view' })
   const { organizationId, teamId } = access
   const mayEdit = async () => {
@@ -29,7 +35,14 @@ export async function readFinanceReporting(db: PrismaClient, actor: AuthorizedAc
   try {
     const canEdit = await mayEdit()
     return await db.$transaction(async tx => {
-      const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } } })
+      const resolved = await resolveFinanceEntityKey(
+        tx,
+        { organizationId, teamId },
+        entityRef?.entityId ?? entityRef?.entityKey,
+      )
+      const book = await tx.financeCashBook.findUnique({
+        where: financeBookKeyWhere({ organizationId, teamId, entityKey: resolved.entityKey }),
+      })
       const where = { bookId: book?.id, id: rateId, fromCurrency: query.from, toCurrency: query.to,
         effectiveOn: query.date ? cashDate(query.date) : undefined }
       const [total, rows] = book ? await Promise.all([tx.financeExchangeRate.count({ where }),
@@ -48,13 +61,20 @@ export async function readFinanceReporting(db: PrismaClient, actor: AuthorizedAc
 }
 
 export async function previewFinanceConversion(db: PrismaClient, actor: AuthorizedActionContext,
-  input: FinanceConversionRequest) {
+  input: FinanceConversionRequest, entityRef?: FinanceEntityRef) {
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'view' })
   const { organizationId, teamId } = access
   try {
     return await db.$transaction(async tx => {
-      const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } },
-        select: { id: true } })
+      const resolved = await resolveFinanceEntityKey(
+        tx,
+        { organizationId, teamId },
+        entityRef?.entityId ?? entityRef?.entityKey,
+      )
+      const book = await tx.financeCashBook.findUnique({
+        where: financeBookKeyWhere({ organizationId, teamId, entityKey: resolved.entityKey }),
+        select: { id: true },
+      })
       const rates = book && input.money.currency !== input.to
         ? await loadFinanceRateBook(tx, book.id, input.date, input.date)
         : financeRateBook([])
@@ -63,13 +83,60 @@ export async function previewFinanceConversion(db: PrismaClient, actor: Authoriz
   } finally { await access.recheckDelivery(db) }
 }
 
-async function applyReportingCommand(tx: Prisma.TransactionClient,
-  book: { id: string; preferencesRevision: number }, command: FinanceReportingCommand) {
+async function applyReportingCommand(
+  tx: Prisma.TransactionClient,
+  scope: { organizationId: string; teamId: string; entityKey: string; entityId: string | null },
+  book: { id: string; preferencesRevision: number; currency: string | null },
+  command: FinanceReportingCommand,
+) {
   if (command.action === 'settings') {
     if (book.preferencesRevision !== command.expectedRevision) throw new FinanceCashError('conflict')
     const { currency, timezone, yearStartMonth, yearStartDay } = command.settings
-    await tx.financeCashBook.update({ where: { id: book.id }, data: { currency, reportingTimezone: timezone,
-      financialYearMonth: yearStartMonth, financialYearDay: yearStartDay, preferencesRevision: { increment: 1 } } })
+    const currentCurrency = book.currency?.toUpperCase() ?? null
+    const nextCurrency = currency?.toUpperCase() ?? null
+    if (currentCurrency !== nextCurrency) {
+      const glBook = await tx.financeGeneralLedgerBook.findUnique({
+        where: financeBookKeyWhere({
+          organizationId: scope.organizationId,
+          teamId: scope.teamId,
+          entityKey: scope.entityKey,
+        }),
+        select: { id: true },
+      })
+      const [cashAccounts, cashEntries, cashReceipts, glOperations] = await Promise.all([
+        tx.financeCashAccount.count({ where: { bookId: book.id } }),
+        tx.financeCashEntry.count({ where: { bookId: book.id } }),
+        tx.financeCashReceipt.count({ where: { bookId: book.id } }),
+        glBook ? tx.financeGeneralLedgerOperation.count({ where: { bookId: glBook.id } }) : 0,
+      ])
+      if (cashAccounts > 0 || cashEntries > 0 || cashReceipts > 0 || glOperations > 0) {
+        throw new FinanceEntityError('currency_locked')
+      }
+      if (scope.entityId && currency === null) {
+        throw new FinanceEntityError('currency_locked')
+      }
+    }
+    await tx.financeCashBook.update({
+      where: { id: book.id },
+      data: {
+        currency,
+        reportingTimezone: timezone,
+        financialYearMonth: yearStartMonth,
+        financialYearDay: yearStartDay,
+        preferencesRevision: { increment: 1 },
+      },
+    })
+    if (scope.entityId) {
+      await tx.financeEntity.update({
+        where: { id: scope.entityId },
+        data: {
+          ...(currency !== null ? { currency } : {}),
+          reportingTimezone: timezone,
+          fiscalYearStartMonth: yearStartMonth,
+          fiscalYearStartDay: yearStartDay,
+        },
+      })
+    }
     return book.id
   }
   const pair = { bookId: book.id, fromCurrency: command.from, toCurrency: command.to,
@@ -83,7 +150,7 @@ async function applyReportingCommand(tx: Prisma.TransactionClient,
 }
 
 export async function saveFinanceReporting(db: PrismaClient, actor: AuthorizedActionContext,
-  key: string, command: FinanceReportingCommand) {
+  key: string, command: FinanceReportingCommand, entityRef?: FinanceEntityRef) {
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'create' },
     undefined, { pairedPreparation: true })
   const { organizationId, teamId, sponsorUserId: actorId } = access
@@ -93,11 +160,30 @@ export async function saveFinanceReporting(db: PrismaClient, actor: AuthorizedAc
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-cash:' + organizationId + ':' + teamId},0))`
       await access.lockForCommit(tx)
       await access.consume(tx)
-      const book = await tx.financeCashBook.upsert({ where: { organizationId_teamId: { organizationId, teamId } },
-        update: {}, create: { organizationId, teamId }, select: { id: true, preferencesRevision: true } })
+      const resolved = await resolveFinanceEntityKey(
+        tx,
+        { organizationId, teamId },
+        entityRef?.entityId ?? entityRef?.entityKey,
+      )
+      const book = await tx.financeCashBook.upsert({
+        where: financeBookKeyWhere({ organizationId, teamId, entityKey: resolved.entityKey }),
+        update: {},
+        create: {
+          organizationId,
+          teamId,
+          entityKey: resolved.entityKey,
+          entityId: resolved.entityId,
+        },
+        select: { id: true, preferencesRevision: true, currency: true },
+      })
       const receipt = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId: book.id, key } } })
       if (receipt && (receipt.inputHash !== inputHash || receipt.actorId !== actorId)) throw new FinanceCashError('conflict')
-      const resultId = receipt?.resultId ?? await applyReportingCommand(tx, book, command)
+      const resultId = receipt?.resultId ?? await applyReportingCommand(
+        tx,
+        { organizationId, teamId, entityKey: resolved.entityKey, entityId: resolved.entityId },
+        book,
+        command,
+      )
       if (!receipt) {
         await recordCashMutation(tx, { bookId: book.id, key, actorId, inputHash, resultId },
           'reporting.' + command.action, { kind: command.action === 'settings' ? 'settings' : 'rate', id: resultId })

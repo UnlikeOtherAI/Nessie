@@ -255,7 +255,7 @@ const UNIT_RUNTIME_SRC_RUN_RE = prefixRe(
 )
 const UNIT_TOOLS_SRC_RUN_RE = prefixRe(
   'advertising-', 'browser-control-', 'channel-', 'clients-',
-  'coding-session-', 'deepcrm-', 'deepwater-', 'dev-build-tools$', 'dev-machine-report$', 'executor-', 'finance-native-',
+  'coding-session-', 'deepcrm-', 'deepwater-', 'dev-build-tools$', 'dev-machine-report$', 'executor-', 'finance-docs$', 'finance-native-', 'finance-register-sync$',
   'history-lookup$', 'kelpie-result$', 'local-program-catalog$', 'mail-tool-',
   'mcp-', 'mention-people$', 'message-attachments', 'nessie-',
   'platform-skill-', 'project-operator-', 'retained-import-',
@@ -992,6 +992,7 @@ export const WORKER_COMPONENTS = [
       'worker/src/control/message-embed*.ts',
       'worker/src/control/program-document-access.ts',
       'worker/src/control/retired-agent-documents.ts',
+      'worker/src/control/finance-register-sync.ts',
       'worker/src/control/spreadsheet-*.ts',
       'worker/src/control/team-data-*.ts',
       'worker/src/run/content-tools.ts',
@@ -1010,6 +1011,7 @@ export const WORKER_COMPONENTS = [
       'worker/src/run/web-*.ts',
       'worker/src/run/execute/agent-documents.ts',
       'worker/src/run/execute/development-docs.ts',
+      'worker/src/run/execute/finance-docs.ts',
       'worker/src/run/execute/document-session-claim.ts',
       'worker/src/run/execute/document-stream*.ts',
       'worker/src/run/execute/learned-recall.ts',

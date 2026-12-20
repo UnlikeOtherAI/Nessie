@@ -5,6 +5,7 @@ import { renderAccountantPart } from './part.js'
 import type { PeriodOriginal } from './period-evidence.js'
 import type { DocumentOriginal } from './document-files.js'
 import type { Gap, Original, PackageEvidence } from './evidence.js'
+import type { CountryFinanceHandler } from '../finance-country/types.js'
 
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 const suffix: Record<string, string> = { 'application/pdf': 'pdf', 'image/png': 'png', 'image/jpeg': 'jpg',
@@ -28,7 +29,8 @@ export function accountantOriginalIndex(add: AddMember) {
 }
 
 export async function renderAccountantPackage(model: AccountantPackageModel, data: PackageEvidence,
-  readOriginal: ReadOriginal, add: AddMember, originals: IndexEntry[] = [], includePayroll = false) {
+  readOriginal: ReadOriginal, add: AddMember, originals: IndexEntry[] = [], includePayroll = false,
+  countryHandler?: CountryFinanceHandler) {
   const used = new Set<AccountantSource>(model.parts.map(p => p.source))
   const gaps: Gap[] = data.gaps.filter(g => g.source === 'period' || used.has(g.source))
   for (const { id: requirement, source, field } of model.requirements) {
@@ -39,7 +41,10 @@ export async function renderAccountantPackage(model: AccountantPackageModel, dat
   }
   const parts = []
   for (const p of model.parts) {
-    const records = data.rows[p.source]
+    const rawRecords = data.rows[p.source]
+    const records = countryHandler
+      ? rawRecords.map(row => countryHandler.transformExportRow(p.source, row))
+      : rawRecords
     const bytes = renderAccountantPart(p, records)
     await add(p.filename, bytes)
     const omitted = gaps.some(g => g.source === p.source && (!g.field && !g.id
@@ -68,6 +73,7 @@ export async function renderAccountantPackage(model: AccountantPackageModel, dat
     originalCoverage: model.originals ? 'listed_receipts_statements_and_authorized_document_sources' : 'not_requested',
     payroll: includePayroll ? { status: 'included', manifest: 'payroll/manifest.json' }
       : { status: 'prepared_separately' },
+    ...(countryHandler ? { countryHandler: countryHandler.handlerClassName } : {}),
     statutoryFiling: false }
   await add('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
 }

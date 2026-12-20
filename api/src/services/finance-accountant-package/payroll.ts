@@ -14,6 +14,7 @@ import { payrollPaymentState } from '../finance-payroll/payments.js'
 import { readPayslip, recheckPayrollLimit } from '../finance-payroll/read.js'
 import { readablePayslip } from '../finance-payroll/payslip-view.js'
 import { digest, missing, periodRecord } from '../finance-payroll/records.js'
+import { resolveFinanceEntityKey, type FinanceEntityRef } from '../finance-entities/scope.js'
 import type { AddMember } from './spool.js'
 
 export type PayrollSelection = { month: string } | { runId: string }
@@ -27,11 +28,17 @@ const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex
 
 /** The route holds payroll view and export. Whole-run papers also require unrestricted payroll visibility. */
 export async function stagePayrollPapers(db: PrismaClient, actor: AuthorizedActionContext, selection: PayrollSelection,
-  prepareOwn: () => Promise<EmployeeAccess>, add?: AddMember) {
+  prepareOwn: () => Promise<EmployeeAccess>, add?: AddMember, entityRef?: FinanceEntityRef) {
   const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
   await recheckPayrollLimit(db, actor, null, true)
+  const resolved = await resolveFinanceEntityKey(db, scope, entityRef?.entityId ?? entityRef?.entityKey)
+  const bookScope = { ...scope, entityKey: resolved.entityKey }
+  const resolvedRef: FinanceEntityRef = {
+    ...(resolved.entityId ? { entityId: resolved.entityId } : {}),
+    entityKey: resolved.entityKey,
+  }
   const period = 'month' in selection ? accountantPeriod(selection.month) : undefined
-  const runs = await db.payrollPeriod.findMany({ where: { book: scope, status: 'finalized',
+  const runs = await db.payrollPeriod.findMany({ where: { book: bookScope, status: 'finalized',
     ...('runId' in selection ? { id: selection.runId }
       : { endOn: { gte: new Date(period!.since), lte: new Date(period!.until) } }) },
     orderBy: [{ endOn: 'asc' }, { id: 'asc' }], include: {
@@ -55,14 +62,15 @@ export async function stagePayrollPapers(db: PrismaClient, actor: AuthorizedActi
   const includesOwn = async (client: Prisma.TransactionClient) => {
     if (!subject || !runIds.length) return false
     const employee = { uoaSubject: subject }
-    const matches = await client.payrollEntry.findMany({ where: { periodId: { in: runIds }, period: { book: scope },
-      OR: [{ recipient: employee }, { term: { employee } }] },
+    const matches = await client.payrollEntry.findMany({
+      where: { periodId: { in: runIds }, period: { book: bookScope },
+        OR: [{ recipient: employee }, { term: { employee } }] },
       select: { recipient: { select: { uoaSubject: true } },
         term: { select: { employee: { select: { uoaSubject: true } } } } } })
     // Check every sealed/current pair before offering confirmation for any of them.
     for (const row of matches) isOwnPayslip(subject, row)
     return matches.length > 0 || exclusions.size > 0 && !!await client.payrollEmployee.findFirst({
-      where: { book: scope, id: { in: [...exclusions] }, uoaSubject: subject }, select: { id: true } })
+      where: { book: bookScope, id: { in: [...exclusions] }, uoaSubject: subject }, select: { id: true } })
   }
   if (await includesOwn(db)) {
     own = await prepareOwn()
@@ -85,7 +93,7 @@ export async function stagePayrollPapers(db: PrismaClient, actor: AuthorizedActi
     const totals = new Map<string, { kind: string; label: string; units: bigint }>()
     const scale = PAYROLL_PRECISION[PayrollCurrencySchema.parse(run.currency)]
     for (const { id, term } of run.entries) {
-      const slip = await readPayslip(db, actor, id, Boolean(add), { own, receipts })
+      const slip = await readPayslip(db, actor, id, Boolean(add), { own, receipts }, resolvedRef)
       payments.push({ employeeNumber: slip.employeeNumber, entryId: id, gross: slip.entry.gross,
         net: slip.entry.net, employerLiability: slip.entry.employerLiability,
         sourceReference: slip.entry.sourceReference })

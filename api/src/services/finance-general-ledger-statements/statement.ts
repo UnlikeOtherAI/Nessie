@@ -7,8 +7,9 @@ import { cashAmount, cashDate, dayString, FinanceCashError } from '../finance-ca
 import { GeneralLedgerError } from '../finance-general-ledger/errors.js'
 import { readGeneralLedgerReport } from '../finance-general-ledger/report.js'
 import { decimalUnits, getFinanceCurrencyPrecision } from '../finance-money/exact.js'
+import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
 
-export type LedgerStatementScope = { organizationId: string; teamId: string }
+export type LedgerStatementScope = FinanceTenantScope
 
 export async function readFinanceLedgerActivity(tx: Prisma.TransactionClient, scope: LedgerStatementScope,
   accountId: string, query: FinanceLedgerActivityQuery) {
@@ -28,7 +29,8 @@ export async function readFinanceLedgerActivity(tx: Prisma.TransactionClient, sc
       operation: { select: { id: true, memo: true, sequence: true, effectiveOn: true, reversesId: true } } },
   })
   return FinanceLedgerActivitySchema.parse({
-    ...scope, bookId, throughSequence, from, until, currency: report.currency, account, mode, page,
+    organizationId: scope.organizationId, teamId: scope.teamId,
+    bookId, throughSequence, from, until, currency: report.currency, account, mode, page,
     hasNext: lines.length > pageSize,
     entries: lines.slice(0, pageSize).map(({ position, side, amount, operation }) => ({
       id: operation.id + ':' + position, side, amount: cashAmount(report.currency, amount),
@@ -50,7 +52,7 @@ function fixed(units: bigint, scale: number) {
 export async function readFinanceLedgerStatement(tx: Prisma.TransactionClient, scope: LedgerStatementScope,
   input: FinanceLedgerStatementQuery) {
   if (input.bookId && !await tx.financeGeneralLedgerBook.findUnique({
-    where: { id: input.bookId, organizationId_teamId: scope }, select: { id: true },
+    where: { id: input.bookId, ...financeBookKeyWhere(scope) }, select: { id: true },
   })) throw new FinanceCashError('not_found')
   const report = await readGeneralLedgerReport(tx, scope, input).catch(error => {
     if (error instanceof GeneralLedgerError && error.reason === 'invalid') throw new FinanceCashError('not_found')

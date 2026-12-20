@@ -17,6 +17,11 @@ import { checkPayConflicts, validateRunDates } from './deferred.js'
 import { entryTerm, saveEntry } from './entries.js'
 import { validatePayment, normalizePaymentCommand } from './payments.js'
 import { createPayrollCorrection, prepareTermCorrection, saveTerms } from './terms.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceEntityRef,
+} from '../finance-entities/scope.js'
 
 export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   bookId: string, actorId: string, command: PayrollCommand) {
@@ -112,6 +117,8 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
 type Tx = Prisma.TransactionClient
 
 type Write = { key: string; action: PayrollCommand['action'] | 'calculate' | 'import' | 'undoImport' | 'importPeople' | 'undoPeople' | 'time_import' | 'time_undoImport'; intent: Prisma.InputJsonObject;
+  entityId?: string | null;
+  entityKey?: string | null;
   prepare?: () => Promise<void>;
   run: (tx: Tx, bookId: string, actorId: string) => Promise<{ id: string; audit: Prisma.InputJsonObject }> }
 
@@ -145,8 +152,22 @@ export async function writePayroll(db: PrismaClient, actor: AuthorizedActionCont
       await checkDepartments(tx)
       for (const admission of accesses) await admission.lockForCommit(tx)
       for (const admission of accesses) await admission.consume(tx)
-      const book = await tx.payrollBook.upsert({ where: { organizationId_teamId: { organizationId, teamId } },
-        create: { organizationId, teamId }, update: {}, select: { id: true } })
+      const resolvedEntity = await resolveFinanceEntityKey(
+        tx,
+        { organizationId, teamId },
+        write.entityId ?? write.entityKey,
+      )
+      const book = await tx.payrollBook.upsert({
+        where: financeBookKeyWhere({ organizationId, teamId, entityKey: resolvedEntity.entityKey }),
+        create: {
+          organizationId,
+          teamId,
+          entityKey: resolvedEntity.entityKey,
+          entityId: resolvedEntity.entityId,
+        },
+        update: {},
+        select: { id: true },
+      })
       const where = { bookId: book.id, key }
       const existing = await tx.payrollMutation.findUnique({ where: { bookId_key: where } })
       if (existing && (existing.actorId !== actorId || existing.inputHash !== inputHash)) return conflict()
@@ -170,12 +191,18 @@ export async function writePayroll(db: PrismaClient, actor: AuthorizedActionCont
 }
 
 export async function savePayroll(db: PrismaClient, actor: AuthorizedActionContext, input: unknown,
-  assuranceResolver?: UoaAssuranceResolver) {
+  assuranceResolver?: UoaAssuranceResolver, entityRef?: FinanceEntityRef) {
   const parsed = PayrollRequestSchema.safeParse(input)
   if (!parsed.success) return invalid()
   const { key } = parsed.data
   const command = normalizePaymentCommand(parsed.data.command)
-  return writePayroll(db, actor, { key, action: command.action, intent: command, prepare: async () => {
+  return writePayroll(db, actor, {
+    key,
+    action: command.action,
+    intent: command,
+    entityId: entityRef?.entityId,
+    entityKey: entityRef?.entityKey,
+    prepare: async () => {
     if ((command.action === 'employee' || command.action === 'member') && command.uoaSubject) {
       await requirePayrollTeamSubjects(db, actor, [command.uoaSubject], assuranceResolver)
     }
@@ -192,9 +219,15 @@ type Calculated = { lines: PayrollLine[]; sourceReference: string; rulesVersion:
 /** Trusted engine adapter. Resolve/pin its exact facts on the supplied transaction under the payroll book lock. */
 export async function saveCalculatedPayrollEntry(db: PrismaClient, actor: AuthorizedActionContext,
   request: CalculationRequest,
-  calculate: (tx: Tx, period: PayrollPeriod, term: PayrollTerm) => Promise<Calculated>) {
+  calculate: (tx: Tx, period: PayrollPeriod, term: PayrollTerm) => Promise<Calculated>,
+  entityRef?: FinanceEntityRef) {
   const { key, periodId, employeeId, version, intent } = request
-  return writePayroll(db, actor, { key, action: 'calculate', intent: { periodId, employeeId, version, intent },
+  return writePayroll(db, actor, {
+    key,
+    action: 'calculate',
+    intent: { periodId, employeeId, version, intent },
+    entityId: entityRef?.entityId,
+    entityKey: entityRef?.entityKey,
     run: async (tx, bookId) => {
       const period = await tx.payrollPeriod.findFirst({ where: { id: periodId, bookId } })
       if (!period) return missing()

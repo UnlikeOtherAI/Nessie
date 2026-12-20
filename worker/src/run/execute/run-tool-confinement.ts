@@ -23,6 +23,7 @@ import type { McpToolEntry } from '../mcp-toolset.js'
 import { emailReplyReadRefusal } from './email-trigger-reply-confinement.js'
 import { isPersonalGuestBookingPurpose, personalGuestBookingKind, personalGuestBookingToolAllowed }
   from '@nessie/team-admin/personal-guest'
+import { financeTermsToolRefusal } from './finance-terms-gate.js'
 
 const sectionOfCategory: Partial<Record<ToolCategoryId, ConfigurableTeamSection>> = {
   'email-calendar': 'comms', 'agent-mailbox': 'comms', clients: 'comms', social: 'comms',
@@ -103,8 +104,18 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
   if (supervised) return { message: supervised, source: 'supervised_member_gate', reason: 'tool_not_granted' as const }
   const triage = await boardIssueTriageRefusal(prisma, { context, actorContext, toolName, args })
   if (triage) return { message: triage, source: 'board_issue_triage', reason: 'internal_event_confined' as const }
+  const mcpTool = input.mcpEntries?.find((entry) => entry.exposedName === toolName) ?? null
+  const financeTerms = await financeTermsToolRefusal(prisma, {
+    context,
+    actorContext,
+    toolName,
+    mcpOriginalToolName: mcpTool?.originalToolName ?? null,
+  })
+  if (financeTerms) {
+    return { message: financeTerms, source: 'finance_terms_gate', reason: 'finance_terms_required' as const }
+  }
   const service = await clientsServiceRunRefusal(prisma, { context, actorContext, toolName, args,
-    mcpTool: input.mcpEntries?.find((entry) => entry.exposedName === toolName) ?? null,
+    mcpTool,
     effectiveUserId: actorContext.actionContext.effectiveUserId ?? null })
   if (service) return { message: service, source: 'clients_service_gate', reason: 'clients_service_confined' as const }
   if (isClientsServiceRun(actorContext) && await revalidateUnattendedTriggerRunAdmission(

@@ -41,8 +41,8 @@ test('cash effects retain exact human approval and readback over MCP', {
     assert.ok(first?.type === 'text')
     return { failed: answer.isError === true, data: JSON.parse(first.text) }
   }
-  const cashBook = await fixture.prisma.financeCashBook.findUniqueOrThrow({ where: { organizationId_teamId: {
-    organizationId: fixture.organizationId, teamId: fixture.teamId,
+  const cashBook = await fixture.prisma.financeCashBook.findUniqueOrThrow({ where: { organizationId_teamId_entityKey: {
+    organizationId: fixture.organizationId, teamId: fixture.teamId, entityKey: 'default',
   } } })
   const bookId = cashBook.id
   const open = async (command: FinanceCashEffectCommand, key = randomUUID()) => {

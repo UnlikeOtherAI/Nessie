@@ -8,6 +8,7 @@ import { cashOriginalSha256, readCashOriginal } from '../finance-cash/original.j
 import { receiptDetails, receiptFileSha256 } from '../finance-cash/receipts.js'
 import { FinanceCashError, receiptBytes } from '../finance-cash/values.js'
 import type { EmployeeAccess } from './access.js'
+import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere } from '../finance-entities/scope.js'
 
 type Db = PrismaClient | Prisma.TransactionClient
 type Scope = EmployeeAccess['scope']
@@ -76,8 +77,8 @@ export async function submitEmployeeReceipt(db: PrismaClient, files: FileService
         const tx = client as Prisma.TransactionClient
         await lockFinanceCashBook(tx, access.scope)
         if (await lookup(tx)) throw new AlreadySubmitted()
-        const book = await tx.financeCashBook.upsert({ where: { organizationId_teamId: access.scope },
-          update: {}, create: access.scope, select: { id: true } })
+        const book = await tx.financeCashBook.upsert({ where: financeBookKeyWhere(access.scope),
+          update: {}, create: { ...access.scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY }, select: { id: true } })
         await receiptDetails(tx, book.id, { ...source, ...facts, action: 'receipt', supplierId: null })
         const row = await tx.financeEmployeeReceipt.create({ data: { bookId: book.id, uoaSubject: access.uoaSubject,
           requestKey: key, requestHash, facts, originalSha256, storedSha256: written.contentDigest!,

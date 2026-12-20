@@ -204,6 +204,21 @@ export const AgentStoreAlertSummarySchema = z.object({
 })
 export type AgentStoreAlertSummary = z.infer<typeof AgentStoreAlertSummarySchema>
 
+export const FinanceComplianceAlertSummarySchema = z.object({
+  source: z.literal('finance_compliance'),
+  obligationId: z.string().uuid(),
+  entityId: z.string().uuid(),
+  teamId: z.string().uuid(),
+  countryCode: z.string().regex(/^[A-Z]{2}$/),
+  obligationCode: z.string().min(1),
+  title: z.string().min(1),
+  authority: z.string().min(1),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  daysRemaining: z.number().int(),
+  route: z.string().startsWith('/finance/'),
+})
+export type FinanceComplianceAlertSummary = z.infer<typeof FinanceComplianceAlertSummarySchema>
+
 export const TeamInvitationAlertMetadataSchema = z.object({
   inviteId: z.string().min(1),
   // The invitation's OWN organisation, which is not necessarily the alert
@@ -288,6 +303,9 @@ export const UserAlertRecordSchema = z.object({
   // Present only on a `connection_health` row: which of the person's own
   // accounts stopped working and why. Optional so the previous build's rows still parse.
   connectionHealth: ConnectionHealthAlertMetadataSchema.nullable().optional(),
+  // Present on a `task_due` row written by finance compliance reminder sweeps
+  // (where `taskId` is null). Routes to the entity's compliance dashboard.
+  financeCompliance: FinanceComplianceAlertSummarySchema.nullable().optional(),
   metadata: TeamInvitationAlertMetadataSchema.nullable(),
   actorUserId: z.string().uuid().nullable(),
   actorAgentId: z.string().uuid().nullable(),

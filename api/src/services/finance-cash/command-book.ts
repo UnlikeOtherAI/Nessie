@@ -6,6 +6,11 @@ import { prepareFinanceNativeAccess, type FinanceNativeRequirement,
   type PreparedFinanceNativeAccess } from '../finance-native-access.js'
 import { cashMutationTarget, recordCashMutation } from './mutation-record.js'
 import { FinanceCashError } from './values.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceEntityRef,
+} from '../finance-entities/scope.js'
 
 export const cashCommandHash = (command: FinanceCashCommand) =>
   createHash('sha256').update(JSON.stringify(command)).digest('hex')
@@ -27,15 +32,29 @@ export async function lockFinanceCashBook(tx: Prisma.TransactionClient, { organi
  * Inside the writing transaction: serialise the team's cash writes, admit the
  * person under that lock and find what this retry key already produced.
  */
-export async function openCashCommand(tx: Prisma.TransactionClient, accesses: readonly PreparedFinanceNativeAccess[],
-  key: string, inputHash: string): Promise<OpenCashCommand> {
+export async function openCashCommand(
+  tx: Prisma.TransactionClient,
+  accesses: readonly PreparedFinanceNativeAccess[],
+  key: string,
+  inputHash: string,
+  entityRef?: FinanceEntityRef,
+): Promise<OpenCashCommand> {
   const { organizationId, teamId, sponsorUserId: actorId } = accesses[0]!
   // Also serializes the first write to an empty team's book.
   await lockFinanceCashBook(tx, { organizationId, teamId })
   for (const access of accesses) await access.lockForCommit(tx)
   for (const access of accesses) await access.consume(tx)
-  const book = await tx.financeCashBook.upsert({ where: { organizationId_teamId: { organizationId, teamId } },
-    update: {}, create: { organizationId, teamId }, select: { id: true } })
+  const resolved = await resolveFinanceEntityKey(
+    tx,
+    { organizationId, teamId },
+    entityRef?.entityId ?? entityRef?.entityKey,
+  )
+  const book = await tx.financeCashBook.upsert({
+    where: financeBookKeyWhere({ organizationId, teamId, entityKey: resolved.entityKey }),
+    update: {},
+    create: { organizationId, teamId, entityKey: resolved.entityKey, entityId: resolved.entityId },
+    select: { id: true },
+  })
   const existing = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId: book.id, key } } })
   if (existing && (existing.inputHash !== inputHash || existing.actorId !== actorId)) throw new FinanceCashError('conflict')
   return { bookId: book.id, replayed: existing?.resultId }

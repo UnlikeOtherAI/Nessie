@@ -8,6 +8,7 @@ import { publishTaskUpdated, taskTeamScope } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { saveFinanceCash } from '../../services/finance-cash/service.js'
+import { financeBookKeyWhere } from '../../services/finance-entities/scope.js'
 import { FinanceCashError } from '../../services/finance-cash/values.js'
 import { FinanceNativeAccessError } from '../../services/finance-native-access.js'
 import { createHumanTask } from '../../services/tasks.js'
@@ -213,12 +214,10 @@ export const mailBridgeTools = (): McpToolDefinition[] => [
           return { code: 'FINANCE_ATTACHMENT_TOO_LARGE', error: 'Receipt files must be 10 MiB or smaller.' }
         }
         const book = await context.prisma.financeCashBook.findUnique({
-          where: {
-            organizationId_teamId: {
-              organizationId: context.actorContext.tenant.organizationId,
-              teamId: mail.teamId,
-            },
-          },
+          where: financeBookKeyWhere({
+            organizationId: context.actorContext.tenant.organizationId,
+            teamId: mail.teamId,
+          }),
           select: { currency: true },
         })
         const noteText = typeof input.note === 'string' ? input.note : undefined
