@@ -43,7 +43,7 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
       teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
-    }, query.channelId)
+    }, query.channelId, deps.personDisplays)
     return createApiResponse(UnreadMessagesResponseSchema.parse({ items }))
   })
 
@@ -75,7 +75,7 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
       teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
-    })
+    }, deps.personDisplays)
     return createApiResponse(UnreadDirectMessagesResponseSchema.parse({ items }))
   })
 

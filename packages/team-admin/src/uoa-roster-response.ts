@@ -1,4 +1,4 @@
-import type { MemberRosterPermissions, TeamInvitationRecord, TeamMemberRecord, PaginationMeta } from '@nessie/schemas'
+import { isUoaGuestRole, type MemberRosterPermissions, type TeamInvitationRecord, type TeamMemberRecord, type PaginationMeta } from '@nessie/schemas'
 import { UoaRosterUnavailableError } from './uoa-org-request.js'
 
 const trimString = (value: unknown): string | undefined => {
@@ -55,14 +55,17 @@ export const parseUoaRosterPermissions = (payload: unknown): MemberRosterPermiss
       : {}),
     ...(Array.isArray(permissions?.teamRoleOptions)
       ? {
+          // A full member is never turned into a guest; remove and re-invite instead.
           teamRoleOptions: permissions.teamRoleOptions.flatMap((role) =>
-            typeof role === 'string' && role.trim() ? [role.trim()] : []),
+            typeof role === 'string' && role.trim() && !isUoaGuestRole(role) ? [role.trim()] : []),
         }
       : {}),
     ...(Array.isArray(permissions?.orgRoleOptions)
       ? {
           orgRoleOptions: permissions.orgRoleOptions.flatMap((role) =>
-            typeof role === 'string' && role.trim() && role.trim() !== 'owner' ? [role.trim()] : []),
+            typeof role === 'string' && role.trim() && role.trim() !== 'owner' && !isUoaGuestRole(role)
+              ? [role.trim()]
+              : []),
         }
       : {}),
   }

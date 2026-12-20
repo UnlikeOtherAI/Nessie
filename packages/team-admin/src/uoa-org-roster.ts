@@ -116,6 +116,23 @@ export type UoaRosterListQuery = {
 export const keepRosterRow = (role: string | null | undefined, query: Pick<UoaRosterListQuery, 'includeGuests'>): boolean =>
   query.includeGuests === true || role === undefined || role === null || isFullUoaRole(role)
 
+/**
+ * Reconcile UOA's reported total when non-member rows (project guests) are
+ * filtered out locally. On a single complete page the kept count is exact; on
+ * a multi-page response subtract the rows dropped from this page while keeping
+ * `total` defined for callers that require a count (`team-directory.ts`).
+ */
+export const adjustFilteredRosterMeta = (
+  meta: PaginationMeta,
+  rawCount: number,
+  keptCount: number,
+): PaginationMeta => {
+  const dropped = rawCount - keptCount
+  if (dropped <= 0 || meta.total === undefined) return meta
+  if (!meta.hasMore && !meta.prevCursor) return { ...meta, total: keptCount }
+  return { ...meta, total: Math.max(keptCount, meta.total - dropped) }
+}
+
 /** UOA's paging details stay at the relay boundary; the API writes them into its own envelope. */
 export type UoaRosterPage<T, TPermissions> = {
   items: T[]
