@@ -81,7 +81,9 @@ export const CrmRecordDetail = ({ below, kind }: {
     : null
   const query = useCrmRecordDetail(scope, recordId ?? '', true)
   const detail = query.isSuccess ? query.data : null
-  const fallbackWatchScope = provider === 'deepcrm' && teamId ? { provider, teamId } : null
+  const fallbackWatchScope = provider === 'deepcrm' && teamId
+    ? { provider: 'deepcrm' as const, teamId }
+    : null
   const watchScope = authorityScope
     ?? (isValidWatchTarget(fallbackWatchScope, recordId ?? '') ? fallbackWatchScope : null)
   const watchSource = useCrmRecordWatch(watchScope, recordId ?? '', detail?.schema ?? null)
