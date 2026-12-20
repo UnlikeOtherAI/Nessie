@@ -23298,6 +23298,58 @@
         }
       }
     },
+    "DeepWater’s research planner is still answering. Try again once it has replied.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výzkumný plánovač DeepWater ještě odpovídá. Zkuste to znovu, až odpoví."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Rechercheplaner von DeepWater antwortet noch. Versuchen Sie es erneut, sobald er geantwortet hat."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepWater’s research planner is still answering. Try again once it has replied."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepWater’s research planner is still answering. Try again once it has replied."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DeepWater’s research planner is still answering. Try again once it has replied."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El planificador de investigación de DeepWater todavía está respondiendo. Vuelve a intentarlo cuando haya respondido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le planificateur de recherche de DeepWater répond encore. Réessayez lorsqu’il aura répondu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il pianificatore di ricerca di DeepWater sta ancora rispondendo. Riprova quando avrà risposto."
+          }
+        }
+      }
+    },
     "DeepWater’s status couldn’t be loaded": {
       "localizations": {
         "cs": {
@@ -69907,6 +69959,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questo brief non può più essere modificato."
+          }
+        }
+      }
+    },
+    "This brief has already been started or closed.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výzkum podle tohoto zadání už začal nebo bylo zadání uzavřeno."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Recherche zu diesem Briefing wurde bereits gestartet oder das Briefing wurde geschlossen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This brief has already been started or closed."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This brief has already been started or closed."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This brief has already been started or closed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La investigación de este encargo ya ha comenzado o el encargo se ha cerrado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La recherche liée à ce brief a déjà été lancée ou le brief a été fermé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ricerca per questo brief è già iniziata o il brief è stato chiuso."
           }
         }
       }
