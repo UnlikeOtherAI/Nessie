@@ -63,7 +63,7 @@ test('isMirroredUoaTeamMember enforces non-guest selected-team and non-security 
   // Guest on the mirrored team is NOT a member without an explicit ProjectMember row.
   assert.equal(
     isMirroredUoaTeamMember(
-      { isSecurityProject: false, teams: [{ id: TEAM_ID, externalTeamId: 'uoa-team-1', guestSetups: [{ id: 'g1' }] }] },
+      { isSecurityProject: false, teams: [{ id: TEAM_ID, externalTeamId: 'uoa-team-1', guestSetups: [{ userId: USER_ID }] }] },
       memberViewer,
     ),
     false,
