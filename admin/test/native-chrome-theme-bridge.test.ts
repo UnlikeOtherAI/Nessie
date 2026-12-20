@@ -110,10 +110,13 @@ test('the shell publishes the chrome palette, re-posts past the legacy settle, a
     const { frame, root } = await mountFrame()
 
     assert.equal(shellWindow.__nessieChromeThemePublisher, true)
+    assert.ok(frame.querySelector(':scope > .native-chrome-palette'))
+    assert.ok(frame.querySelector(':scope > .native-content-palette'))
     assert.equal(themes().at(-1)?.chromeSource, 'page')
     assert.equal(themes().at(-1)?.headerSurface, '#0b172a')
     assert.equal(themes().at(-1)?.headerText, '#ffffff')
-    // An iPhone backdrop is the chrome's --main.
+    // An iPhone backdrop is the chrome's --main, carried atomically on `theme` and as `bg`.
+    assert.equal(themes().at(-1)?.background, '#13223b')
     assert.equal(backdrops().at(-1)?.color, '#13223b')
 
     // An installed shell re-posts the root palette for 600ms after a change;

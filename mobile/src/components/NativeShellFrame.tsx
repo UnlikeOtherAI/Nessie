@@ -1,4 +1,4 @@
-import { useEffect, type PropsWithChildren, type RefObject } from 'react'
+import { useEffect, useRef, type PropsWithChildren, type RefObject } from 'react'
 import { AppState, Platform, StyleSheet, View } from 'react-native'
 import { BlurTargetView } from 'expo-blur'
 import { setStatusBarStyle, StatusBar } from 'expo-status-bar'
@@ -57,6 +57,7 @@ export type NativeStackFrame = {
 }
 
 type Props = PropsWithChildren<{
+  cachedHomeExpected?: boolean
   nativeStack?: NativeStackFrame
   /** Drawn over the stack: the connection recovery screen. */
   recovery?: React.ReactNode
@@ -98,6 +99,7 @@ type Props = PropsWithChildren<{
 
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
+  cachedHomeExpected = false,
   nativeStack, recovery,
   nativeChatActive, hideHostedAccessibility, stableChatFrame, renderNativeChat, renderNativeHome, renderNativeSheets,
   nativeChannelsRoot, creationOverlayOpen,
@@ -111,11 +113,19 @@ export const NativeShellFrame = ({
   const { androidKeyboardOpen, androidLandscape, duoLayout, insets, keyboardOpen, keyboardOverlap,
     largePhoneLandscape, screenDimensions, windowHeight, tablet, windowWidth } = display
   const tabsOnSide = duoLayout !== null
-  // Focus mode is monochrome, and the native header and tab bar are chrome the
-  // page no longer draws, so they take that palette here rather than reading
-  // it back out of the document -- travelling to it on the page's own 300ms
-  // curve instead of snapping ahead of the surface behind them.
-  const focusedPresentation = useNativeFocusChrome(presentation)
+  // Hide the tab bar until we know the user is past the login/bootstrap gate,
+  // or while the cached native Channels home is already presenting on cold start.
+  const nativeHome = Boolean(renderNativeHome)
+  const hostedHidden = nativeHome || Boolean(hideHostedAccessibility)
+  // The stack shows its bar from the first screen the signed-in page names,
+  // or immediately when the cached native Channels home opens on cold launch.
+  const stackShowing = nativeStack?.top.bar === true && !connectionRecoveryVisible
+  const cachedHomeBoot = Boolean(cachedHomeExpected && !connectionRecoveryVisible && currentPath === null)
+  const launchPending = initialLoadPending && !entryReady && !stackShowing
+    && (!nativeHome || Boolean(launchMenuPending))
+  // Focus mode and theme switches travel on the page's own 300ms curve once
+  // visible; while the splash covers cold launch, colours snap immediately.
+  const focusedPresentation = useNativeFocusChrome(presentation, { animate: !launchPending })
   const {
     accent,
     attentionBadges,
@@ -142,14 +152,7 @@ export const NativeShellFrame = ({
     runScript(nativePhoneTabBarClearanceScript(insets.bottom, keyboardOpen, tabsOnSide))
   }, [insets.bottom, keyboardOpen, runScript, tabsOnSide])
 
-  // Hide the tab bar until we know the user is past the login/bootstrap gate,
-  // or while the cached native Channels home is already presenting on cold start.
-  const nativeHome = Boolean(renderNativeHome)
-  const hostedHidden = nativeHome || Boolean(hideHostedAccessibility)
-  // The stack shows its bar from the first screen the signed-in page names,
-  // or immediately when the cached native Channels home opens on cold launch.
-  const stackShowing = nativeStack?.top.bar === true && !connectionRecoveryVisible
-  const stackCachedHome = nativeStack?.top.kind === 'home' && stackShowing
+  const stackCachedHome = (nativeStack?.top.kind === 'home' && stackShowing) || cachedHomeBoot
   const pastAuthGate = nativeHome || stackCachedHome
     || (!connectionRecoveryVisible && currentPath != null && !isAuthGateRoute(currentPath))
   const showBar = pastAuthGate && (nativeHome || stackCachedHome
@@ -162,7 +165,7 @@ export const NativeShellFrame = ({
   const isTabRoot = lastKnownScreen.type === 'root'
   const dockOverList = nativeStack && nativeStack.top.kind !== 'none'
     ? nativeStackTopIsList(nativeStack.top)
-    : nativeHome || isTabRoot
+    : nativeHome || cachedHomeBoot || isTabRoot
   const showNativeScreenBar = !nativeStack && !nativeChatActive && !nativeHome
     && shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
   // The web owns layout: its shell descriptor is the authoritative split row.
@@ -246,24 +249,26 @@ export const NativeShellFrame = ({
     createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs, navigationTabs),
     presentation.projectShortcuts,
   )
-  const hasNativeStatusBackdrop = stackShowing || Boolean(nativeChatActive) || nativeHome || showNativeScreenBar
-    || (tablet && showBar)
-  const nativeStatusBackdropIsDark = stackShowing || nativeChatActive || nativeHome || showNativeScreenBar
+  const hasNativeStatusBackdrop = stackShowing || cachedHomeBoot || Boolean(nativeChatActive) || nativeHome
+    || showNativeScreenBar || (tablet && showBar)
+  const nativeStatusBackdropIsDark = stackShowing || cachedHomeBoot || nativeChatActive || nativeHome
+    || showNativeScreenBar
     ? isDark(phoneHeaderSurface)
     : isDark(bg)
 
   const barStyle = statusBarStyleForNativeBackdrop(nativeStatusBackdropIsDark)
-  const launchPending = initialLoadPending && !entryReady && !stackShowing
-    && (!nativeHome || Boolean(launchMenuPending))
+  const lastBarStyleRef = useRef(barStyle)
   const hasStack = Boolean(nativeStack)
   useEffect(() => {
+    const styleChanged = lastBarStyleRef.current !== barStyle
+    lastBarStyleRef.current = barStyle
     if ((!chatPreviewEnabled && !hasStack) || launchPending || !hasNativeStatusBackdrop) return
     // UIKit can restore its default ink when a sheet or navigation controller leaves.
     // RN deduplicates identical StatusBar props, even across that handoff.
-    const restore = () => setStatusBarStyle(barStyle, false)
-    const frame = requestAnimationFrame(restore)
+    const restore = (animated: boolean) => setStatusBarStyle(barStyle, animated)
+    const frame = requestAnimationFrame(() => restore(styleChanged))
     const subscription = AppState.addEventListener('change', state => {
-      if (state === 'active') restore()
+      if (state === 'active') restore(false)
     })
     return () => {
       cancelAnimationFrame(frame)

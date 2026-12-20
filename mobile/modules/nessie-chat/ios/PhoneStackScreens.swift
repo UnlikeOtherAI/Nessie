@@ -2,6 +2,34 @@ import Combine
 import SwiftUI
 import UIKit
 
+/// Pins a rail-coloured strip behind the status bar and navigation bar so iOS 26
+/// translucent bars never expose bare system background before or after paint.
+@MainActor
+final class StackTopBackdrop {
+  private let view = UIView()
+
+  func attach(to parent: UIView, rail: UIColor) {
+    view.backgroundColor = rail
+    view.isUserInteractionEnabled = false
+    view.translatesAutoresizingMaskIntoConstraints = false
+    parent.insertSubview(view, at: 0)
+    NSLayoutConstraint.activate([
+      view.topAnchor.constraint(equalTo: parent.topAnchor),
+      view.leadingAnchor.constraint(equalTo: parent.leadingAnchor),
+      view.trailingAnchor.constraint(equalTo: parent.trailingAnchor),
+      view.bottomAnchor.constraint(equalTo: parent.safeAreaLayoutGuide.topAnchor),
+    ])
+  }
+
+  func sendToBack(in parent: UIView) {
+    if view.superview === parent { parent.sendSubviewToBack(view) }
+  }
+
+  func update(_ rail: UIColor) {
+    if view.backgroundColor != rail { view.backgroundColor = rail }
+  }
+}
+
 /// The room every native screen leaves for the tab bar that floats over the stack.
 struct StackBottomClearance: View {
   @EnvironmentObject private var palette: ChatPalette
@@ -30,6 +58,7 @@ final class HomeScreenController: UIHostingController<AnyView> {
   let store: ChannelsHomeStore
   let homeNavigation = ChannelsHomeNavigation()
   private let palette: ChatPalette
+  private let topBackdrop = StackTopBackdrop()
   private var actionHandler: (String, String) -> Void
   private var starting: Task<Void, Never>?
 
@@ -91,10 +120,17 @@ final class HomeScreenController: UIHostingController<AnyView> {
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = UIColor(palette.list)
+    topBackdrop.attach(to: view, rail: UIColor(palette.rail))
   }
 
-  func updateSurface(_ color: UIColor) {
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    topBackdrop.sendToBack(in: view)
+  }
+
+  func updateSurface(_ color: UIColor, rail: UIColor) {
     viewIfLoaded?.backgroundColor = color
+    topBackdrop.update(rail)
   }
 
   override func viewDidAppear(_ animated: Bool) {
@@ -123,6 +159,7 @@ final class MenuScreenController: UIHostingController<AnyView> {
   /// The row the person pressed last: the name of the screen it opens, before that screen says so.
   private(set) var pressedTitle: String?
   private let palette: ChatPalette
+  private let topBackdrop = StackTopBackdrop()
 
   init(
     routeKey: String, address: String, palette: ChatPalette,
@@ -155,10 +192,17 @@ final class MenuScreenController: UIHostingController<AnyView> {
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = UIColor(palette.list)
+    topBackdrop.attach(to: view, rail: UIColor(palette.rail))
   }
 
-  func updateSurface(_ color: UIColor) {
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    topBackdrop.sendToBack(in: view)
+  }
+
+  func updateSurface(_ color: UIColor, rail: UIColor) {
     viewIfLoaded?.backgroundColor = color
+    topBackdrop.update(rail)
   }
 
   override func viewDidAppear(_ animated: Bool) {
@@ -173,7 +217,7 @@ private struct StackMenuSurface: View {
 
   var body: some View {
     ZStack {
-      palette.list.ignoresSafeArea()
+      palette.list.ignoresSafeArea(edges: .bottom)
       list
     }
     .accessibilityIdentifier("nessie.interface.navigation")
@@ -296,31 +340,22 @@ final class ChatScreenController: UIHostingController<AnyView> {
     }
   }
 
-  private let topBackdrop = UIView()
+  private let topBackdrop = StackTopBackdrop()
 
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = UIColor(palette.surface)
-    topBackdrop.backgroundColor = UIColor(palette.rail)
-    topBackdrop.isUserInteractionEnabled = false
-    topBackdrop.translatesAutoresizingMaskIntoConstraints = false
-    view.insertSubview(topBackdrop, at: 0)
-    NSLayoutConstraint.activate([
-      topBackdrop.topAnchor.constraint(equalTo: view.topAnchor),
-      topBackdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-      topBackdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-      topBackdrop.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-    ])
+    topBackdrop.attach(to: view, rail: UIColor(palette.rail))
   }
 
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
-    if topBackdrop.superview === view { view.sendSubviewToBack(topBackdrop) }
+    topBackdrop.sendToBack(in: view)
   }
 
   func updateSurface(_ color: UIColor, rail: UIColor) {
     viewIfLoaded?.backgroundColor = color
-    topBackdrop.backgroundColor = rail
+    topBackdrop.update(rail)
   }
 
   func setUncovered(_ value: Bool) {
@@ -351,7 +386,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
 /// Placeholder shown on the iPad Channels detail floor before a conversation opens or when empty.
 final class ChannelsEmptyFloorController: UIHostingController<AnyView> {
   private let palette: ChatPalette
-  private let topBackdrop = UIView()
+  private let topBackdrop = StackTopBackdrop()
 
   init(palette: ChatPalette, loading: Bool) {
     self.palette = palette
@@ -375,25 +410,16 @@ final class ChannelsEmptyFloorController: UIHostingController<AnyView> {
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = UIColor(palette.surface)
-    topBackdrop.backgroundColor = UIColor(palette.rail)
-    topBackdrop.isUserInteractionEnabled = false
-    topBackdrop.translatesAutoresizingMaskIntoConstraints = false
-    view.insertSubview(topBackdrop, at: 0)
-    NSLayoutConstraint.activate([
-      topBackdrop.topAnchor.constraint(equalTo: view.topAnchor),
-      topBackdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-      topBackdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-      topBackdrop.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-    ])
+    topBackdrop.attach(to: view, rail: UIColor(palette.rail))
   }
 
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
-    if topBackdrop.superview === view { view.sendSubviewToBack(topBackdrop) }
+    topBackdrop.sendToBack(in: view)
   }
 
   func updateSurface(_ color: UIColor, rail: UIColor) {
     viewIfLoaded?.backgroundColor = color
-    topBackdrop.backgroundColor = rail
+    topBackdrop.update(rail)
   }
 }

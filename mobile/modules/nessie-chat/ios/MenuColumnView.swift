@@ -466,7 +466,7 @@ struct MenuColumnView: View {
       .listStyle(.plain).scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, 38)
         .listRowSpacing(2)
-        .foregroundStyle(palette.ink).background(palette.list)
+        .foregroundStyle(palette.ink).background(palette.list.ignoresSafeArea(edges: .bottom))
         .accessibilityLabel(snapshot.model.label)
         .accessibilityIdentifier("nessie.interface.menu." + snapshot.model.id)
         .task(id: (snapshot.owner ?? "") + "#" + String(snapshot.revision)) {

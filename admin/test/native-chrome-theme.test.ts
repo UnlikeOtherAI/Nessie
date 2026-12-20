@@ -8,6 +8,7 @@ import {
   isIpadShell,
   isTransparentColour,
   NATIVE_CHROME_PALETTE_SELECTOR,
+  NATIVE_CONTENT_PALETTE_SELECTOR,
   NATIVE_LIST_SURFACE_EVENT,
   NATIVE_LIST_SURFACE_SELECTOR,
   readNativeBackdrop,
@@ -154,12 +155,24 @@ test('every rule that re-scopes chrome tokens also reaches the native palette el
   assert.ok(focusChrome, 'the focus-mode chrome rule was not found')
   assert.match(focusChrome, /\.focus-mode > \.native-chrome-palette/)
 
+  const focusWorkSurface = ruleSelectorsContaining('--main: #ffffff;')
+    .find((selectors) => selectors.includes('.focus-mode > .admin-shell'))
+  assert.ok(focusWorkSurface, 'the focus-mode work-surface rule was not found')
+  assert.match(focusWorkSurface, /\.focus-mode > \.native-content-palette/)
+
+  const transitionBlock = ruleSelectorsContaining('--rail 300ms var(--easing-standard)')
+    .find((selectors) => selectors.includes('.admin-frame > .admin-shell'))
+  assert.ok(transitionBlock, 'the palette transition block was not found')
+  assert.doesNotMatch(transitionBlock, /native-chrome-palette/)
+  assert.doesNotMatch(transitionBlock, /native-content-palette/)
+
   // Focus is excluded from the navigation palette and declared after it.
   assert.ok(styles.indexOf(nessieChrome) < styles.indexOf(focusChrome))
 })
 
-test('the bridge reads the element exactly where styles.css addresses it', () => {
+test('the bridge reads the elements exactly where styles.css addresses them', () => {
   assert.equal(NATIVE_CHROME_PALETTE_SELECTOR, '.admin-frame > .native-chrome-palette')
+  assert.equal(NATIVE_CONTENT_PALETTE_SELECTOR, '.admin-frame > .native-content-palette')
 })
 
 test('the creation sheet takes the colours of the list itself, not the chrome probe', () => {

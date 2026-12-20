@@ -4,7 +4,10 @@ import test from 'node:test'
 import { FOCUS_CHROME_DURATION_MS, easeStandard, mixColor } from './chrome-transition'
 import {
   NATIVE_CHROME_KEYS,
+  blendNativeAnimatedPalette,
   blendNativeChrome,
+  nativeAnimatedPaletteKey,
+  pickNativeAnimatedPalette,
   pickNativeChrome,
 } from '../components/native-focus-chrome'
 import { DEFAULT_NATIVE_SHELL_PRESENTATION } from '../components/native-shell-presentation'
@@ -87,4 +90,38 @@ test('every chrome colour moves together, and only chrome colours move', () => {
   assert.equal('background' in midway, false)
   assert.deepEqual(blendNativeChrome(themed, focused, 1), focused)
   assert.deepEqual(blendNativeChrome(themed, focused, 0), themed)
+})
+
+test('synchronized animated palette blends chrome, background, and chat colours together and normalizes colour formats', () => {
+  const nebula = pickNativeAnimatedPalette({
+    ...DEFAULT_NATIVE_SHELL_PRESENTATION,
+    background: '#562d57',
+    phoneHeaderSurface: '#3d123e',
+    listSurface: '#562d57',
+    chatColors: { surface: '#ffffff', text: '#1d1d1d' },
+  })
+  const nebulaRgb = pickNativeAnimatedPalette({
+    ...DEFAULT_NATIVE_SHELL_PRESENTATION,
+    background: 'rgb(86, 45, 87)',
+    phoneHeaderSurface: 'rgb(61, 18, 62)',
+    listSurface: 'rgb(86, 45, 87)',
+    chatColors: { surface: 'rgb(255, 255, 255)', text: 'rgb(29, 29, 29)' },
+  })
+  assert.equal(nativeAnimatedPaletteKey(nebula), nativeAnimatedPaletteKey(nebulaRgb))
+
+  const focus = pickNativeAnimatedPalette({
+    ...DEFAULT_NATIVE_SHELL_PRESENTATION,
+    background: '#ffffff',
+    phoneHeaderSurface: '#242424',
+    listSurface: '#ffffff',
+    chatColors: { surface: '#111111', text: '#eeeeee' },
+  })
+  const half = blendNativeAnimatedPalette(nebula, focus, 0.5)
+  assert.notEqual(half.background, nebula.background)
+  assert.notEqual(half.background, focus.background)
+  assert.notEqual(half.chrome.phoneHeaderSurface, nebula.chrome.phoneHeaderSurface)
+  assert.notEqual(half.chatColors?.surface, nebula.chatColors?.surface)
+  assert.notEqual(half.chatColors?.surface, focus.chatColors?.surface)
+  assert.deepEqual(blendNativeAnimatedPalette(nebula, focus, 0), nebula)
+  assert.deepEqual(blendNativeAnimatedPalette(nebula, focus, 1), focus)
 })

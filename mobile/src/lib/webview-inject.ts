@@ -134,12 +134,26 @@ export const INJECTED = `
   // A page that publishes its own chrome palette (NativeChromeThemeBridge,
   // docs/navigation/native-shell.md "theme and bg") owns both messages: the
   // document root describes its work surface, not the chrome this shell draws.
+  // While boot-theme.js still holds data-appearance="pending", :root carries a
+  // neutral placeholder palette that must never overwrite the shell's cached theme.
+  function appearanceAttr() {
+    try {
+      var root = document.documentElement;
+      return root && root.getAttribute ? root.getAttribute('data-appearance') : null;
+    } catch (e) { return null }
+  }
+  function appearancePending() {
+    return appearanceAttr() === 'pending';
+  }
   function pagePublishesChrome() {
-    return window.__nessieChromeThemePublisher === true;
+    if (window.__nessieChromeThemePublisher === true) return true;
+    try {
+      return !!(document.querySelector && document.querySelector('.native-chrome-palette'));
+    } catch (e) { return false }
   }
   var lastBg = '';
   function post() {
-    if (pagePublishesChrome()) return;
+    if (pagePublishesChrome() || appearancePending()) return;
     var c = pick();
     if (c && c !== lastBg) {
       lastBg = c;
@@ -153,7 +167,7 @@ export const INJECTED = `
   }
   var lastTheme = '';
   function postTheme() {
-    if (pagePublishesChrome()) return;
+    if (pagePublishesChrome() || appearancePending()) return;
     var accent = cssVar('--accent');
     var accentStrong = cssVar('--accent-strong');
     var inactive = cssVar('--tx3');
@@ -240,11 +254,27 @@ export const INJECTED = `
     frameObserver.observe(f, { attributes: true, attributeFilter: ['class'] });
     syncUntilSettled();
   }
+  var rootSyncTimer = null;
+  function syncRootChange() {
+    // When boot-theme.js manages data-appearance, ThemeProvider marks the root
+    // ready inside the same React commit that mounts NativeChromeThemeBridge.
+    // Yielding one macrotask lets the page's layout effect claim ownership
+    // before this fallback reads :root's work-surface tokens.
+    if (appearanceAttr() !== null && window.setTimeout) {
+      if (rootSyncTimer) return;
+      rootSyncTimer = window.setTimeout(function () {
+        rootSyncTimer = null;
+        sync();
+      }, 0);
+      return;
+    }
+    sync();
+  }
   sync();
   bindFrameObserver();
 
-  new MutationObserver(sync).observe(document.documentElement, {
-    attributes: true, attributeFilter: ['data-theme', 'class', 'style'],
+  new MutationObserver(syncRootChange).observe(document.documentElement, {
+    attributes: true, attributeFilter: ['data-theme', 'data-appearance', 'class', 'style'],
   });
   if (document.body) {
     new MutationObserver(post).observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });

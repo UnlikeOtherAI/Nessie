@@ -6,7 +6,8 @@ import { parseNavigationTabs } from '../lib/navigation-tabs'
 import type { TabDef } from '../lib/tabs'
 import { chatApiOrigin, chatPreviewEnabled } from './NativeChatPreview'
 
-const homeModule = chatPreviewEnabled && process.env.EXPO_PUBLIC_NATIVE_CHANNELS_HOME !== '0' ? getChatModule() : null
+const startupStorageModule = getChatModule()
+const homeModule = chatPreviewEnabled && process.env.EXPO_PUBLIC_NATIVE_CHANNELS_HOME !== '0' ? startupStorageModule : null
 export const nativeChannelsHomeEnabled = homeModule?.sharedChannelsHomeVersion === 1 && Boolean(chatApiOrigin)
 
 export const hasCachedNativeHome = (): boolean => Boolean(
@@ -14,12 +15,11 @@ export const hasCachedNativeHome = (): boolean => Boolean(
 )
 
 export const clearCachedNativeHome = (): void => {
-  homeModule?.clearCachedHome?.()
+  startupStorageModule?.clearCachedHome?.()
 }
 
 export const readStartupNativeTheme = (): NativeShellMessage | null => {
-  if (!nativeChannelsHomeEnabled) return null
-  const raw = homeModule?.readStartupTheme?.()
+  const raw = startupStorageModule?.readStartupTheme?.()
   if (!raw) return null
   try {
     const parsed = JSON.parse(raw) as NativeShellMessage | null
@@ -30,13 +30,12 @@ export const readStartupNativeTheme = (): NativeShellMessage | null => {
 }
 
 export const saveStartupNativeTheme = (message: NativeShellMessage): void => {
-  if (!nativeChannelsHomeEnabled || message.type !== 'theme') return
-  homeModule?.saveStartupTheme?.(JSON.stringify(message))
+  if (message.type !== 'theme') return
+  startupStorageModule?.saveStartupTheme?.(JSON.stringify(message))
 }
 
 export const readStartupNativeTabs = (): TabDef[] | null => {
-  if (!nativeChannelsHomeEnabled) return null
-  const raw = homeModule?.readStartupTabs?.()
+  const raw = startupStorageModule?.readStartupTabs?.()
   if (!raw) return null
   try {
     return parseNavigationTabs(JSON.parse(raw))
@@ -46,9 +45,8 @@ export const readStartupNativeTabs = (): TabDef[] | null => {
 }
 
 export const saveStartupNativeTabs = (tabs: TabDef[]): void => {
-  if (!nativeChannelsHomeEnabled) return
   const published = tabs.map(tab => ({ id: tab.key, path: tab.path, title: tab.title }))
-  homeModule?.saveStartupTabs?.(JSON.stringify(published))
+  startupStorageModule?.saveStartupTabs?.(JSON.stringify(published))
 }
 
 export function useSharedSessionReady() {

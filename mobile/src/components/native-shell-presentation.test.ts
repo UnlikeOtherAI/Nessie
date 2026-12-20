@@ -8,6 +8,9 @@ import {
   isNativeShellPresentationMessage,
   nativeAttentionTotal,
   reduceNativeShellPresentation,
+  shouldAcceptPresentationMessage,
+  shouldPersistStartupTheme,
+  startupThemeSnapshot,
 } from './native-shell-presentation'
 
 test('a theme switch replaces the open chat palette', () => {
@@ -232,4 +235,107 @@ test('a list column that claims a section still has to report a real rect', () =
       `expected ${JSON.stringify(malformed)} to be refused`,
     )
   }
+})
+
+test('atomic theme applies background and focus mode and avoids redundant updates', () => {
+  const first = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
+    type: 'theme',
+    chromeSource: 'page',
+    background: '#562d57',
+    focusModeEnabled: true,
+    headerSurface: '#3d123e',
+    headerText: '#fbf0fd',
+    listSurface: '#562d57',
+    chatColors: { surface: '#ffffff', text: '#1d1d1d' },
+  })
+  assert.equal(first.background, '#562d57')
+  assert.equal(first.nativeAccount.focusModeEnabled, true)
+  assert.equal(first.phoneHeaderSurface, '#3d123e')
+
+  const duplicateTheme = reduceNativeShellPresentation(first, {
+    type: 'theme',
+    chromeSource: 'page',
+    background: '#562d57',
+    focusModeEnabled: true,
+    headerSurface: '#3d123e',
+    headerText: '#fbf0fd',
+    listSurface: '#562d57',
+    chatColors: { surface: '#ffffff', text: '#1d1d1d' },
+  })
+  assert.equal(duplicateTheme, first)
+  assert.equal(reduceNativeShellPresentation(first, { type: 'bg', color: '#562d57' }), first)
+})
+
+test('blocks provisional root theme/bg during cold launch and snapshots pure visual tokens', () => {
+  const cached = reduceNativeShellPresentation(
+    reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
+      type: 'nessie:team',
+      name: 'UnlikeOtherAI',
+      teamAvatarUrl: 'https://example.com/team.png',
+    }),
+    {
+      type: 'theme',
+      chromeSource: 'page',
+      background: '#562d57',
+      headerSurface: '#3d123e',
+      headerText: '#fbf0fd',
+      listSurface: '#562d57',
+      listText: '#fbf0fd',
+      listTextMuted: '#e7d6ee',
+      chatColors: { surface: '#ffffff', text: '#1d1d1d' },
+    },
+  )
+
+  assert.equal(
+    shouldAcceptPresentationMessage(cached, { type: 'theme', headerSurface: '#f4f5f7' }, { currentPath: null }),
+    false,
+  )
+  assert.equal(
+    shouldAcceptPresentationMessage(cached, { type: 'bg', color: '#ffffff' }, { currentPath: null }),
+    false,
+  )
+  assert.equal(
+    shouldAcceptPresentationMessage(
+      cached,
+      { type: 'theme', chromeSource: 'page', headerSurface: '#0b172a' },
+      { currentPath: null },
+    ),
+    true,
+  )
+  assert.equal(
+    shouldAcceptPresentationMessage(cached, { type: 'theme', headerSurface: '#ffffff' }, { currentPath: '/login' }),
+    true,
+  )
+
+  const snapshot = startupThemeSnapshot(cached)
+  assert.equal(snapshot.type, 'theme')
+  assert.equal(snapshot.chromeSource, 'page')
+  assert.equal(snapshot.background, '#562d57')
+  assert.equal(snapshot.headerSurface, '#3d123e')
+  assert.equal(snapshot.listSurface, '#562d57')
+  assert.equal('name' in snapshot, false)
+  assert.equal('userName' in snapshot, false)
+  assert.equal('teamAvatarUrl' in snapshot, false)
+
+  assert.equal(
+    shouldPersistStartupTheme(cached, cached, { type: 'theme', chromeSource: 'page' }, {
+      authGate: true,
+      currentPath: '/login',
+    }),
+    false,
+  )
+  assert.equal(
+    shouldPersistStartupTheme(cached, cached, { type: 'theme', headerSurface: '#f4f5f7' }, {
+      authGate: false,
+      currentPath: '/channels',
+    }),
+    false,
+  )
+  assert.equal(
+    shouldPersistStartupTheme(cached, cached, { type: 'theme', chromeSource: 'page' }, {
+      authGate: false,
+      currentPath: '/channels',
+    }),
+    true,
+  )
 })

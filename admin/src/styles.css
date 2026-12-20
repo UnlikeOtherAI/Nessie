@@ -821,6 +821,7 @@ a.announcement-strip-link:hover { text-decoration: underline; }
    focus mode stays monochrome with the surface it came from rather than
    reverting to the theme's accents. */
 .focus-mode > .admin-shell,
+.focus-mode > .native-content-palette,
 body.overlays-focus-mode > .admin-overlay-root {
   --rail: #ffffff;
   --sb: #ffffff;

@@ -196,7 +196,8 @@ struct ChannelsHomeView: View {
   @ViewBuilder private var home: some View {
     if offline && store.menu == nil {
       ContentUnavailableView(L("Offline"), systemImage: "wifi.slash")
-        .frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(palette.list.ignoresSafeArea(edges: .bottom))
     } else {
       sessionContent
     }
@@ -209,7 +210,8 @@ struct ChannelsHomeView: View {
           context: menu.context) { _, id, value in press(id, value: value, in: menu) }
           .environment(\.menuDisclosureInline, true)
           .tint(palette.accent)
-          .frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .background(palette.list.ignoresSafeArea(edges: .bottom))
           .refreshable {
             await store.reload()
             await store.readLive()
@@ -219,9 +221,11 @@ struct ChannelsHomeView: View {
           Label(L("Channels could not load"), systemImage: "wifi.exclamationmark")
         } description: { Text(problem) } actions: {
           Button(L("Try again")) { Task { await store.reload() } }.buttonStyle(.borderedProminent)
-        }.frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity)
+          .background(palette.list.ignoresSafeArea(edges: .bottom))
       } else {
-        ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
+        ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+          .background(palette.list.ignoresSafeArea(edges: .bottom))
       }
   }
 

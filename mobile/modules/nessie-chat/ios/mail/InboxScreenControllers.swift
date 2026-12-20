@@ -39,6 +39,7 @@ final class InboxScreenController: UIHostingController<AnyView> {
   var ledgerKey: String?
   var selectedThreadID: String?
   private let palette: ChatPalette
+  private let topBackdrop = StackTopBackdrop()
   private let action: (InboxScreenController, String, String) -> Void
 
   var homeOwned: Bool { ledgerKey == nil }
@@ -84,13 +85,20 @@ final class InboxScreenController: UIHostingController<AnyView> {
     if changed { render() }
   }
 
-  func updateSurface(_ color: UIColor) {
+  func updateSurface(_ color: UIColor, rail: UIColor) {
     viewIfLoaded?.backgroundColor = color
+    topBackdrop.update(rail)
   }
 
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = UIColor(palette.surface)
+    topBackdrop.attach(to: view, rail: UIColor(palette.rail))
+  }
+
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    topBackdrop.sendToBack(in: view)
   }
 
   override func viewDidAppear(_ animated: Bool) {
@@ -180,6 +188,7 @@ final class InboxScreenController: UIHostingController<AnyView> {
 /// Floor detail screen for iPad Column 3 when Column 2 shows an inbox/triage list and no item is selected yet.
 final class PadInboxPlaceholderController: UIHostingController<AnyView> {
   private let palette: ChatPalette
+  private let topBackdrop = StackTopBackdrop()
 
   init(palette: ChatPalette) {
     self.palette = palette
@@ -187,7 +196,7 @@ final class PadInboxPlaceholderController: UIHostingController<AnyView> {
     navigationItem.backButtonDisplayMode = .minimal
     let placeholder = ContentUnavailableView(L("Select a conversation"), systemImage: "envelope.open")
       .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .background(palette.surface)
+      .background(palette.surface.ignoresSafeArea(edges: .bottom))
     rootView = AnyView(LocalizedChatRoot(palette: palette, content: placeholder))
   }
 
@@ -198,9 +207,16 @@ final class PadInboxPlaceholderController: UIHostingController<AnyView> {
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = UIColor(palette.surface)
+    topBackdrop.attach(to: view, rail: UIColor(palette.rail))
   }
 
-  func updateSurface(_ color: UIColor) {
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    topBackdrop.sendToBack(in: view)
+  }
+
+  func updateSurface(_ color: UIColor, rail: UIColor) {
     viewIfLoaded?.backgroundColor = color
+    topBackdrop.update(rail)
   }
 }

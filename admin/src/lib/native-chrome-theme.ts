@@ -18,6 +18,8 @@ import type { NativeShellInfo } from './native-shell'
 
 export const NATIVE_CHROME_PALETTE_CLASS = 'native-chrome-palette'
 export const NATIVE_CHROME_PALETTE_SELECTOR = `.admin-frame > .${NATIVE_CHROME_PALETTE_CLASS}`
+export const NATIVE_CONTENT_PALETTE_CLASS = 'native-content-palette'
+export const NATIVE_CONTENT_PALETTE_SELECTOR = `.admin-frame > .${NATIVE_CONTENT_PALETTE_CLASS}`
 
 type PaletteStyle = {
   colorScheme?: string
@@ -30,6 +32,7 @@ type PaletteStyle = {
  * resolved focus mode, so the shell must not apply its own focus palette.
  */
 export type NativeChromeThemeMessage = {
+  background?: string
   chatColors?: Record<string, string>
   accent: string
   accentStrong: string

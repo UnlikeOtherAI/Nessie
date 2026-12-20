@@ -126,6 +126,23 @@ export const nativeShellPresentationFor = (chrome: VariantChrome | null): Native
 const optionalText = (value: unknown): string | null =>
   typeof value === 'string' && value.trim() ? value : null
 
+const validBackground = (value: unknown): string | null => {
+  if (typeof value !== 'string') return null
+  const rgb = parseRgb(value)
+  return rgb && rgb[3] !== 0 ? value : null
+}
+
+const sameRecord = (
+  left: Record<string, string> | undefined,
+  right: Record<string, string> | undefined,
+): boolean => {
+  if (left === right) return true
+  if (!left || !right) return false
+  const leftKeys = Object.keys(left)
+  if (leftKeys.length !== Object.keys(right).length) return false
+  return leftKeys.every((key) => left[key] === right[key])
+}
+
 const badgeCount = (value: unknown): number =>
   typeof value === 'number' && value > 0 ? Math.floor(value) : 0
 
@@ -154,35 +171,152 @@ export const isNativeShellPresentationMessage = (message: NativeShellMessage): b
   || message.type === 'nessie:team'
 
 
+/**
+ * While a cached page-owned startup palette is on screen and the WebView has
+ * not yet reported a route, provisional root-token `theme` and `bg` reads from
+ * a loading or pending document must not overwrite the cached colours.
+ */
+export const shouldAcceptPresentationMessage = (
+  current: NativeShellPresentation,
+  message: NativeShellMessage,
+  context: { currentPath: string | null },
+): boolean => {
+  if (context.currentPath !== null || !current.pageOwnsChrome) return true
+  if (message.type === 'bg') return false
+  if (message.type === 'theme' && message.chromeSource !== 'page') return false
+  return true
+}
+
+/**
+ * Pure visual startup snapshot persisted for cold-start native chrome.
+ * Carries colours, colour scheme and focus mode only — never identity, routes
+ * or credentials.
+ */
+export const startupThemeSnapshot = (
+  presentation: NativeShellPresentation,
+): NativeShellMessage => ({
+  type: 'theme',
+  accent: presentation.accent,
+  accentStrong: presentation.strongAccent,
+  background: presentation.background,
+  chatColors: presentation.chatColors,
+  chromeSource: presentation.pageOwnsChrome ? 'page' : undefined,
+  focusModeEnabled: presentation.nativeAccount.focusModeEnabled,
+  headerSurface: presentation.phoneHeaderSurface,
+  headerText: presentation.phoneHeaderText,
+  inactive: presentation.inactive,
+  listSurface: presentation.listSurface ?? undefined,
+  listText: presentation.listText ?? undefined,
+  listTextMuted: presentation.listTextMuted ?? undefined,
+  onAccent: presentation.phoneOnAccent,
+  scheme: presentation.statusBarStyle === 'dark' ? 'light' : 'dark',
+  surface: presentation.chromeSurface,
+  text: presentation.phoneText,
+  textMuted: presentation.phoneTextMuted,
+})
+
+/**
+ * Only settled signed-in palettes belong in startup cache; auth-gate pages and
+ * provisional non-page reads must never clobber a cached page-owned palette.
+ */
+export const shouldPersistStartupTheme = (
+  previous: NativeShellPresentation,
+  next: NativeShellPresentation,
+  message: NativeShellMessage,
+  context: { authGate: boolean; currentPath: string | null },
+): boolean => {
+  if (context.authGate) return false
+  if (message.type === 'theme') {
+    if (message.chromeSource === 'page') return true
+    if (previous.pageOwnsChrome) return false
+    return context.currentPath !== null
+  }
+  if (message.type === 'bg') {
+    return next.background !== previous.background
+      && (next.pageOwnsChrome || context.currentPath !== null)
+  }
+  if (message.type === 'nessie:account') {
+    return next.nativeAccount.focusModeEnabled !== previous.nativeAccount.focusModeEnabled
+      && (next.pageOwnsChrome || context.currentPath !== null)
+  }
+  return false
+}
+
 export const reduceNativeShellPresentation = (
   current: NativeShellPresentation,
   message: NativeShellMessage,
 ): NativeShellPresentation => {
   if (message.type === 'nessie:project-shortcuts') return { ...current, projectShortcuts: parseProjectShortcuts(message.shortcuts) }
-  if (message.type === 'bg' && typeof message.color === 'string') {
-    const rgb = parseRgb(message.color)
-    return rgb && rgb[3] !== 0 ? { ...current, background: message.color } : current
+  if (message.type === 'bg') {
+    const nextBackground = validBackground(message.color)
+    return nextBackground && nextBackground !== current.background
+      ? { ...current, background: nextBackground }
+      : current
   }
   if (message.type === 'theme') {
+    const accent = optionalText(message.accent) ?? current.accent
+    const background = validBackground(message.background) ?? current.background
+    const chatColors = message.chatColors
+    const chromeSurface = optionalText(message.surface) ?? current.chromeSurface
+    const focusModeEnabled = typeof message.focusModeEnabled === 'boolean'
+      ? message.focusModeEnabled
+      : current.nativeAccount.focusModeEnabled
+    const inactive = optionalText(message.inactive) ?? current.inactive
+    // Posted only while the list is mounted: a palette read without it keeps
+    // the last list the sheet was drawn over.
+    const listSurface = optionalText(message.listSurface) ?? current.listSurface
+    const listText = optionalText(message.listText) ?? current.listText
+    const listTextMuted = optionalText(message.listTextMuted) ?? current.listTextMuted
+    const pageOwnsChrome = message.chromeSource === 'page'
+    const phoneHeaderSurface = optionalText(message.headerSurface) ?? current.phoneHeaderSurface
+    const phoneHeaderText = optionalText(message.headerText) ?? current.phoneHeaderText
+    const phoneOnAccent = optionalText(message.onAccent) ?? current.phoneOnAccent
+    const phoneText = optionalText(message.text) ?? current.phoneText
+    const phoneTextMuted = optionalText(message.textMuted) ?? current.phoneTextMuted
+    const statusBarStyle = statusBarStyleForScheme(message.scheme) ?? current.statusBarStyle
+    const strongAccent = optionalText(message.accentStrong) ?? current.strongAccent
+    if (
+      accent === current.accent
+      && background === current.background
+      && sameRecord(chatColors, current.chatColors)
+      && chromeSurface === current.chromeSurface
+      && focusModeEnabled === current.nativeAccount.focusModeEnabled
+      && inactive === current.inactive
+      && listSurface === current.listSurface
+      && listText === current.listText
+      && listTextMuted === current.listTextMuted
+      && pageOwnsChrome === current.pageOwnsChrome
+      && phoneHeaderSurface === current.phoneHeaderSurface
+      && phoneHeaderText === current.phoneHeaderText
+      && phoneOnAccent === current.phoneOnAccent
+      && phoneText === current.phoneText
+      && phoneTextMuted === current.phoneTextMuted
+      && statusBarStyle === current.statusBarStyle
+      && strongAccent === current.strongAccent
+    ) {
+      return current
+    }
     return {
       ...current,
-      accent: optionalText(message.accent) ?? current.accent,
-      chatColors: message.chatColors,
-      chromeSurface: optionalText(message.surface) ?? current.chromeSurface,
-      inactive: optionalText(message.inactive) ?? current.inactive,
-      // Posted only while the list is mounted: a palette read without it keeps
-      // the last list the sheet was drawn over.
-      listSurface: optionalText(message.listSurface) ?? current.listSurface,
-      listText: optionalText(message.listText) ?? current.listText,
-      listTextMuted: optionalText(message.listTextMuted) ?? current.listTextMuted,
-      pageOwnsChrome: message.chromeSource === 'page',
-      phoneHeaderSurface: optionalText(message.headerSurface) ?? current.phoneHeaderSurface,
-      phoneHeaderText: optionalText(message.headerText) ?? current.phoneHeaderText,
-      phoneOnAccent: optionalText(message.onAccent) ?? current.phoneOnAccent,
-      phoneText: optionalText(message.text) ?? current.phoneText,
-      phoneTextMuted: optionalText(message.textMuted) ?? current.phoneTextMuted,
-      statusBarStyle: statusBarStyleForScheme(message.scheme) ?? current.statusBarStyle,
-      strongAccent: optionalText(message.accentStrong) ?? current.strongAccent,
+      accent,
+      background,
+      chatColors,
+      chromeSurface,
+      inactive,
+      listSurface,
+      listText,
+      listTextMuted,
+      nativeAccount: focusModeEnabled === current.nativeAccount.focusModeEnabled
+        ? current.nativeAccount
+        : { ...current.nativeAccount, focusModeEnabled },
+      pageOwnsChrome,
+      phoneHeaderSurface,
+      phoneHeaderText,
+      phoneOnAccent,
+      phoneText,
+      phoneTextMuted,
+      statusBarStyle,
+      strongAccent,
     }
   }
   if (message.type === 'nessie:account') {
