@@ -118,8 +118,17 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   const beforeRestrictedStart = calls.length
   await assert.rejects(runDevThread('dev_thread_start', { ...args, message: 'Restricted brief without coordination' },
     restricted, connect, routes), /cannot be shared/)
+  const privateAgent = await prisma.agent.create({ data: { organizationId: seed.organizationId, teamId: seed.teamId,
+    projectId: seed.projectId, ownerUserId: seed.editorId, name: 'Private ' + randomUUID().slice(0, 6),
+    agentKind: 'shared', visibility: 'private' } })
+  const privateAgentSources = { ...ctx, consumedSources: createConsumedSourceSink() }
+  privateAgentSources.consumedSources.add({ scopeType: 'agent', scopeId: privateAgent.id })
+  await assert.rejects(runDevThread('dev_thread_start', { ...args, message: 'Brief with private agent docs' },
+    privateAgentSources, connect, routes), /cannot be shared/)
   assert.equal(calls.length, beforeRestrictedStart)
   assert.equal(await prisma.devThreadLink.count({ where: { taskId } }), 0)
+  // Real runs admit the running shared agent's own published AGENTS.md / personality.md on turn 0.
+  ctx.consumedSources.add({ scopeType: 'agent', scopeId: seed.agentId })
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, model: 'missing' } }), /model_unconfirmed/)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, effort: 'low' } }), /effort_unconfirmed/)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, options: [{ id: 'effort', value: 'high' }] } }),

@@ -56,6 +56,34 @@ export const createSessionReadClient = (
   return { get: client.get }
 }
 
+export type SessionClientAuth = {
+  admission: AdmissionRecovery
+  refreshAccessToken: (expected?: { mode: 'imported' | 'renewable'; token: string | null }) => Promise<string | null>
+  sessionMode: 'imported' | 'renewable'
+}
+
+/**
+ * A session-scoped client for tenant host/address lookups and handoff minting
+ * that is not bound to a team-content generation. Wires pre-flight expired-JWT
+ * renewal, single 401 refresh-and-retry, and request-admission recovery so
+ * handoff callers never fail permanently on a cached snapshot JWT that expired
+ * during a deploy or tab sleep.
+ */
+export const createSessionAuthClient = (
+  token: string | null,
+  auth: SessionClientAuth,
+): Pick<ApiClient, 'get' | 'post'> => {
+  const renew = () => auth.refreshAccessToken({ mode: auth.sessionMode, token })
+  const client = createCoreApiClient({
+    admission: auth.admission,
+    baseUrl: getBaseUrl(),
+    onUnauthorized: renew,
+    renewBeforeRequest: renewExpiredBearer(auth.sessionMode, renew),
+    token,
+  })
+  return { get: client.get, post: client.post }
+}
+
 /**
  * The pre-flight renewal every product request makes (`renewBeforeRequest`):
  * a renewable bearer whose own `exp` has passed waits for the session

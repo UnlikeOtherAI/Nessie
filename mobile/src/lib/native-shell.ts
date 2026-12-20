@@ -68,6 +68,21 @@ export const readNativeClientsSections = (value: unknown): string[] => Array.isA
     .slice(0, 32)
   : []
 
+/**
+ * iOS builds ship native Channels, Clients and the unified system navigation stack
+ * by default unless explicitly opted out (`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=0`).
+ * Android keeps the legacy RN preview opt-in while Compose pages roll out separately.
+ */
+export const resolveChatPreviewEnabled = ({
+  installed, platform, dev, releaseChannel, envValue,
+}: {
+  installed: boolean; platform: string; dev: boolean; releaseChannel?: string; envValue?: string
+}): boolean => {
+  if (!installed) return false
+  if (platform === 'ios') return envValue !== '0'
+  return (dev || releaseChannel === 'direct') && envValue === '1'
+}
+
 /** Both the initial document and later display updates advertise the same capabilities. */
 export const nativeChatShellCapabilities = ({
   formFactor, chatPreview, hasNativeStack, hasClientsLandscape, nativeClients, nativeDev = [], chatApiOrigin,

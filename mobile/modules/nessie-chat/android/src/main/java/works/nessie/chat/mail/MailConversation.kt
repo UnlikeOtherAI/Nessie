@@ -14,6 +14,7 @@ import works.nessie.ui.*
 internal fun MailThread(
     session: PageSession, account: AndroidMailAccount, grant: JSONObject,
     thread: String, folder: String?, actions: PageActions,
+    onRemoved: () -> Unit = { session.emit("back") },
 ) {
     val context = LocalContext.current.applicationContext
     val endpoint = account.endpoint + "/threads/" + segment(thread)
@@ -52,13 +53,14 @@ internal fun MailThread(
         NessieSpinner(label = session.copy("Loading…"))
         return
     }
-    PageNote(messages.firstOrNull()?.text("subject").orEmpty().ifBlank {
-        data.text("subject").ifBlank { session.mail("mail.noSubject") }
-    })
+    val subject = messages.firstOrNull()?.text("subject").orEmpty().ifBlank { data.text("subject") }
+    PageNote(subject.ifBlank { session.mail("mail.noSubject") })
+    MailThreadActions(session, account, thread, folder, subject, messages, grant.text("scope") == "personal")
     messages.forEach { message ->
         NessieSection {
             PageNote(message.text("from"))
             PageNote(session.copy.date(message.text("receivedAt")))
+            MailEnvelope(session, message)
             val raw = message.text("body")
             if (message.text("bodyFormat") == "html") {
                 MailReading(
@@ -93,7 +95,8 @@ internal fun MailThread(
                     val base = "$endpoint/messages/$id/attachments/$index"
                     val url = clientsQuery(base, mapOf("folder" to folder))
                     key(message.id, url) {
-                        PageAttachment(session, actions, name, url, file.attachmentContentType(), saveFile)
+                        PageAttachment(session, actions, name, url, file.attachmentContentType(), saveFile,
+                            sizeBytes = file.optLong("sizeBytes", -1))
                     }
                     PageButton(session.copy("Save to Nessie Documents"), actions.busy == null) {
                         saveDocument = MailFileSource(base, name, folder, grant.text("scope") == "personal")
@@ -129,7 +132,7 @@ internal fun MailThread(
     fun organise(action: String, target: String? = null) {
         actions.submit(action, session.mail("mail.loadConversationError")) {
             session.post(account.endpoint + "/threads/organise", mailThreadBody(thread, action, folder, target))
-            if (action in setOf("archive", "trash", "move")) session.emit("back") else actions.refresh()
+            if (action in setOf("archive", "trash", "move")) onRemoved() else actions.refresh()
         }
     }
     if (grant.text("status") != "revoked") {
@@ -380,7 +383,9 @@ internal fun MailCompose(
         NessieTextField(subject, { subject = it }, session.mail("compose.subject"), enabled = enabled, maxLength = 500)
     }
     NessiePageMargin {
-        NessieTextArea(body, { body = it }, session.mail("compose.message"), enabled = enabled)
+        val label = session.mail("compose.message")
+        if (rich && enabled) EmailBodyEditor(session, label, body) { body = it }
+        else NessieTextArea(body, { body = it }, label, enabled = enabled)
     }
     val call by AgentCalls.current.collectAsState()
     if (enabled) {
@@ -388,12 +393,6 @@ internal fun MailCompose(
         NessieChipStrip {
             NessieChip(session.copy(if (rich) "Rich" else "Plain"), isSelected = rich, onClick = { rich = !rich })
             NessieChip(session.copy("Signature"), isSelected = signature, onClick = { signature = !signature })
-            for ((label, token) in listOf("Bold" to "**", "Italic" to "*", "List" to "- ", "Quote" to "> ")) {
-                NessieChip(session.copy(label), onClick = {
-                    rich = true
-                    body += if (token.endsWith(' ')) "\n$token" else " $token${session.copy("text")}$token"
-                })
-            }
         }
     }
     if (savedSnapshot == snapshot) PageNote(session.copy("Draft saved"))

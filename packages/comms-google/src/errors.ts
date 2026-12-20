@@ -27,6 +27,14 @@ export class GmailApiError extends Error {
    */
   readonly scopeMissing: boolean
 
+  /**
+   * The call failed because Gmail is not enabled on this Google account
+   * (HTTP 400 `failedPrecondition` / `FAILED_PRECONDITION`). Retrying will
+   * never succeed; sync workers disable `gmail.read` on the connection instead
+   * of dead-lettering every sweep.
+   */
+  readonly mailServiceUnavailable: boolean
+
   constructor(params: {
     status: number
     retryable: boolean
@@ -34,6 +42,7 @@ export class GmailApiError extends Error {
     reason?: string
     code?: string
     scopeMissing?: boolean
+    mailServiceUnavailable?: boolean
   }) {
     super(
       `[comms-google] ${params.operation} failed with status ${params.status}`
@@ -45,6 +54,7 @@ export class GmailApiError extends Error {
     this.reason = params.reason
     this.code = params.code
     this.scopeMissing = params.scopeMissing ?? false
+    this.mailServiceUnavailable = params.mailServiceUnavailable ?? false
   }
 }
 

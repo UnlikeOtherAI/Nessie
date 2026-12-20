@@ -87,6 +87,8 @@ type ToolDeniedOutputReason =
   | 'clients_service_confined'
   // The agent's Browser grant was switched off after its run started.
   | 'browser_grant_revoked'
+  // The human user has not accepted the current Finance & CFO Terms & Disclaimer.
+  | 'finance_terms_required'
 
 export const buildToolActorContext = (
   actorContext: AuthorizedActionContext,

@@ -97,6 +97,7 @@
   },
   "builds": {
     "dashboard": "Na prywatnym komputerze z Nessie Computer i kontrolerem zaloguj się poleceniem bella login i zezwól na Builderella w aplikacjach lokalnych. W Dev › Builderella wybierz grupę i zaloguj się własnym tokenem Builderella. Zmiana grupy powoduje wylogowanie.",
+    "adaptive": "W Builderella otwórz Machines, aby porównać średnie użycie procesora i tymczasowe limity dla nowych zadań. Wybierz komputer, aby sprawdzić, dlaczego obniżono limit i jak przebiega jego przywracanie.",
     "title": "Dev › Machines › Builds",
     "text": "Mając dostęp do usługi Builderella zespołu, porównaj rezerwacje procesora i pamięci z użyciem. Otwórz zadanie i sprawdź kroki oraz czas oczekiwania. Długi czas nie dowodzi zastoju. Poproś asystenta o sprawdzenie. Zatrzymanie wymaga uprawnień i osobnego potwierdzenia. Zasoby wrócą po sprzątaniu. Wspólne zadanie może działać dalej bez Ciebie. Jeśli brakuje pomiarów, poproś administratora o sprawdzenie połączenia zespołu i Twojego dostępu do projektu oraz komputera. Na czacie projektu zapytaj dyrektora technicznego o kompilacje tego projektu. Tylko Ty widzisz prywatne informacje w odpowiedzi. Prywatne wyzwalacze używają uprawnień właściciela. Wyzwalacze zespołu używają uprawnień agenta i pomijają prywatne komputery. Praca nad zgłoszeniem nie daje dostępu do kompilacji.",
     "revision": "Otwórz zgłoszenie w Dev › Work, aby zobaczyć powiązane kompilacje. Szczegóły kompilacji pokazują wersję kodu źródłowego i wynik niezależnej weryfikacji, jeśli jest dostępny. Po wypchnięciu nowej wersji wcześniejszy wynik pozostaje przypisany do wersji przetestowanej."
@@ -144,7 +145,7 @@
       "T3 Code otwiera stronę logowania, która wymienia Nessie. Zatwierdź ją kodem parowania z <strong>Settings → Sharing & access</strong> albo z przeglądarki już zalogowanej do T3 Code. Wybierz <strong>Supervised</strong> lub tryb z większym dostępem: <strong>Read only</strong> nie pozwala Nessie uruchamiać wątków.",
       "Po powrocie do <strong>Dev → Machines</strong> sekcja T3 Code informuje, że twój T3 Code jest połączony, ale Dev jeszcze go nie używa. Naciśnij <strong>Use for Dev</strong> (Używaj w Dev).",
       "W <strong>Runs on</strong> wybierz komputer, na którym działa T3 Code. Godziny, limit sesji i wstrzymanie tego komputera obejmują wtedy wątki, które agenci tam uruchamiają.",
-      "Wybierz, którzy agenci mogą z niego korzystać: w <strong>Admin › Apps and connections</strong> otwórz swój T3 Code i włącz agentów w <strong>Agents with access</strong> (Agenci z dostępem). Sekcja T3 Code w Machines będzie ich wymieniać."
+      "Wstępnie zatwierdzeni koordynatorzy zespołu (takich jak Twój CTO z uprawnieniami operatora projektu) otrzymują dostęp automatycznie po kliknięciu <strong>Use for Dev</strong>. Aby zezwolić na działanie lub usunąć dowolnego agenta, otwórz swój T3 Code w sekcji <strong>Admin › Apps and connections</strong> w zakładce <strong>Agents with access</strong>. Sekcja T3 Code w Machines wyświetla listę wszystkich uprawnionych."
     ],
     "states": "Kolumna <strong>Connection</strong> (Połączenie) pokazuje <strong>Connected</strong>, <strong>Not answering</strong> (Nie odpowiada; sprawdź, czy T3 Code działa na tej maszynie) albo <strong>Signed out</strong> (Wylogowano; połącz ponownie). Logowanie Nessie do T3 Code jest ważne 30 dni; potem połącz ponownie. Dostęp Nessie możesz cofnąć w T3 Code w <strong>Settings → Sharing & access</strong>.",
     "who": "Tylko ty widzisz projekty swojego T3 Code i możesz zmienić, gdzie działa. Inni w zespole widzą, czy jest połączony i którzy agenci mogą z niego korzystać.",
@@ -272,5 +273,10 @@
     "title": "Porządkowanie sesji T3 Code",
     "text": "W Dev → Work → Wszystkie sesje programowania otwórz ⋯, aby przypiąć, odłożyć, zakończyć lub zarchiwizować sesję. Grupy mogą łączyć sesje z kilku komputerów. Przywróć sesję z archiwum. To menu znajdziesz również w sesji, zgłoszeniu i dzienniku. Główna sesja pozostaje otwarta, dopóki zgłoszenie jest w toku lub w przeglądzie.",
     "availability": "W menu zgłoszenia i dziennika możesz zakończyć, ponownie otworzyć, pogrupować, zarchiwizować lub przywrócić sesję. Włącz Thread Groups w T3 Code w sekcji Ustawienia → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Otwórz <strong>Dev → DeepTest</strong>, aby przeczytać przykładowy raport i wypróbować weryfikację tożsamości oraz zawarcie umowy na przykładowych danych.",
+    "access": "Następnie otwórz <strong>Dostęp</strong>, aby zobaczyć przykładową umowę i symulowany stan weryfikacji tożsamości. Lista osób pojawia się, gdy w tej karcie jest projekt bezpieczeństwa."
   }
 }

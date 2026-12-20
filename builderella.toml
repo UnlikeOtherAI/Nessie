@@ -2504,3 +2504,86 @@ name = "workflow-designer"
 needs = ["browser"]
 kind = "test"
 run = "pnpm --filter @nessie/admin test:e2e:workflow-designer"
+
+[recipes.dev-t3-db]
+description = "Build API and worker, typecheck API, and run Dev T3 environment & ticket-writer DB suites on disposable Postgres"
+timeout = "45m"
+requires = ["docker", "node>=22", "pnpm"]
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "eslint.config.js",
+  "admin/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src",
+  "packages",
+  "docs/platform-skills",
+  "docs/plans/2026-11-17-supported-apps",
+  "scripts/dev-t3-db.mjs",
+  "scripts/agent-permissions/suite-database.mjs",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "api/src",
+  "api/test",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/scripts",
+  "worker",
+]
+
+[recipes.dev-t3-db.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.dev-t3-db.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.dev-t3-db.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.dev-t3-db.steps]]
+name = "build"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api... --filter=@nessie/worker... --concurrency=2"
+
+[[recipes.dev-t3-db.steps]]
+name = "typecheck"
+needs = ["build"]
+run = "pnpm --filter @nessie/api typecheck"
+
+[[recipes.dev-t3-db.steps]]
+name = "eslint"
+needs = ["prisma"]
+run = "pnpm exec eslint api/src/routes/dev-environments.ts api/src/services/dev-environments.ts api/test/dev-work-routes.test.ts worker/src/run/dev-ticket-audience.ts worker/src/run/dev-ticket-writer.ts worker/src/run/dev-ticket-launch.ts worker/src/run/dev-thread-tools.ts worker/src/run/dev-ticket-coordination-tools.ts worker/src/run/dev-ticket-specialists.ts worker/test/db/dev-ticket-writer.ts worker/test/db/dev-ticket-review-regressions.ts"
+
+[[recipes.dev-t3-db.steps]]
+name = "test"
+kind = "test"
+needs = ["build"]
+run = "node scripts/dev-t3-db.mjs"

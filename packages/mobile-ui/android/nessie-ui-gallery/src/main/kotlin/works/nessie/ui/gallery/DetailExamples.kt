@@ -121,7 +121,8 @@ internal fun DetailExample(onBack: () -> Unit) {
                 )
             }
         }
-        NessieHTMLPreview("<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>", height = 160.dp)
+        NessieHTMLPreview("<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>",
+            height = 160.dp)
         NessieSection(title = "Details") {
             NessieValueRow("Customer", "Brightwater Ltd")
             NessieValueRow("Due", "12 Dec 2026", tone = NessieTone.Danger)

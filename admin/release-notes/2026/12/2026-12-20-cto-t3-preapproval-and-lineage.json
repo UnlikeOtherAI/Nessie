@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Pre-approve CTO access on T3 Code registration and fix ticket writer launch lineage",
+  "changes": [
+    "Registering a T3 Code connection with Use for Dev now pre-approves reachable shared team CTO / project-operator agents in the selected team automatically, while keeping access revocable in Admin → Apps and connections.",
+    "Shared team-visible coordinator and specialist agents can now start and message linked T3 Code ticket threads when their own published AGENTS.md and personality documents are admitted into the run, while private agents, cross-team agents, channels and host output remain blocked."
+  ]
+}

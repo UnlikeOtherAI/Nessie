@@ -97,6 +97,7 @@
   },
   "builds": {
     "dashboard": "On your private Nessie Computer running the controller, use bella login with pinned HTTPS and allow Builderella in local apps. In Dev › Builderella, choose a fleet and sign in with your own Builderella token. Switching fleets signs you out. Workers alone do not appear.",
+    "adaptive": "In Builderella, open Machines to compare average CPU use and any temporary limits on new jobs. Choose a machine to see why its limit dropped and how close it is to recovering.",
     "title": "Dev › Machines › Builds",
     "text": "With access to the team’s Builderella connection, compare CPU and memory reservations with actual use. You can also open Builds from Capacity or a computer’s Monitor. Open a build to check its steps and waiting time. A long run alone doesn’t mean it has stalled. Ask your assistant to investigate without stopping it. If you have control, review and confirm Stop build separately. Resources stay reserved until cleanup. Leaving a shared build may let it keep running. If readings are missing, ask an administrator to check the team connection and your access to the project and computer. In project chat, ask the CTO about that project’s builds. Only you can see the private details in the reply. Private triggers use their owner’s access. Team triggers use the agent’s access and exclude private computers. Working on a ticket doesn’t grant access to builds.",
     "revision": "Open a ticket in Dev › Work to see its linked builds. Build details show the source revision and the result of an independent check when available. After a new push, the earlier result stays linked to the revision that was tested."
@@ -144,7 +145,7 @@
       "T3 Code opens a sign-in page that names Nessie. Approve it with a pairing code from <strong>Settings → Sharing & access</strong>, or from a browser already signed in to T3 Code. Choose <strong>Supervised</strong> or a mode with more access: <strong>Read only</strong> does not let Nessie start threads.",
       "Back in <strong>Dev → Machines</strong>, the T3 Code section says your T3 Code is connected but Dev does not use it yet. Press <strong>Use for Dev</strong>.",
       "Under <strong>Runs on</strong>, choose the computer T3 Code runs on. That computer's hours, session limit and pause then apply to the threads agents start there.",
-      "Choose which agents may use it: in <strong>Admin › Apps and connections</strong>, open your T3 Code and switch the agents on under <strong>Agents with access</strong>. The T3 Code section on Machines then lists them."
+      "Pre-approved team coordinators (such as your CTO with Project operator access) receive access automatically as soon as you press <strong>Use for Dev</strong>. To allow or remove any agent, open your T3 Code in <strong>Admin › Apps and connections</strong> under <strong>Agents with access</strong>. The T3 Code section on Machines lists everyone allowed."
     ],
     "states": "The <strong>Connection</strong> column says <strong>Connected</strong>, <strong>Not answering</strong> (check that T3 Code is running on that machine) or <strong>Signed out</strong> (connect it again). T3 Code's sign-in for Nessie lasts 30 days; after that, connect it again. You can revoke Nessie's access in T3 Code under <strong>Settings → Sharing & access</strong>.",
     "who": "Only you see your T3 Code's projects and can change where it runs. Others in the team see whether it is connected and which agents may use it.",
@@ -272,5 +273,10 @@
     "title": "Organize T3 Code sessions",
     "text": "In Dev → Work → All coding sessions, open ⋯ to pin, snooze, settle or archive a session. Use Group to collect sessions from several computers. Open Archived and choose Restore to bring a session back. The menu is also on the session, its ticket and its log. The main session stays open while its ticket is in progress or in review.",
     "availability": "The ticket and log menus offer Settle, Move back to active, Group, Archive and Restore. To use groups, turn on Thread Groups in T3 Code under Settings → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Open <strong>Dev → DeepTest</strong> to read an example report and try the identity check and agreement using sample data.",
+    "access": "After those steps, open <strong>Access</strong> to see the example agreement and your simulated identity status. The people list appears when there is a security project in this tab."
   }
 }

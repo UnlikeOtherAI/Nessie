@@ -1,4 +1,5 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { appDocumentPath } from '../../lib/team-path'
 import { useRef, useState } from 'react'
 import { ApiClientError } from '@nessie/client-core'
 import { useTranslation } from 'react-i18next'
@@ -243,7 +244,8 @@ const PlatformSkillsWorkspace = () => {
       <div className="mt-6"><DocumentBody canWrite={false} page={skillDocument(page)} renderLink={({ children,
         href }) => {
         const target = referencePage(href, page, pages)
-        return target ? <a href={`${skillHome}/pages/${target.id}`} onClick={(event) => {
+        return target ? <a href={appDocumentPath(`${skillHome}/pages/${target.id}`)} onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
           event.preventDefault(); navigate(`${skillHome}/pages/${target.id}`)
         }}>{children}</a> : href && (/^[a-z][a-z0-9+.-]*:/iu.test(href) || href.startsWith('//')
           || href.startsWith('#'))

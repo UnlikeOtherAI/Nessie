@@ -7,10 +7,17 @@ import { canUseFinanceCashAction } from '../finance-cash/service.js'
 import { GeneralLedgerError } from './errors.js'
 import type { GeneralLedgerScope } from './report.js'
 import { canReadGeneralLedgerCloseSources, readGeneralLedgerCloseCoverage } from './sources.js'
+import { financeBookKeyWhere, resolveFinanceEntityKey } from '../finance-entities/scope.js'
 
 const historyPage = 50
-const scopedBook = (tx: Prisma.TransactionClient, scope: GeneralLedgerScope) =>
-  tx.financeGeneralLedgerBook.findUnique({ where: { organizationId_teamId: scope } })
+const scopedBook = async (tx: Prisma.TransactionClient, scope: GeneralLedgerScope) => {
+  const resolved = await resolveFinanceEntityKey(tx, scope, scope.entityId ?? scope.entityKey)
+  return tx.financeGeneralLedgerBook.findUnique({
+    where: financeBookKeyWhere({
+      organizationId: scope.organizationId, teamId: scope.teamId, entityKey: resolved.entityKey,
+    }),
+  })
+}
 const accountSelect = { id: true, code: true, name: true, kind: true } as const
 const latestOperation = (tx: Prisma.TransactionClient, bookId: string) => tx.financeGeneralLedgerOperation.findFirst({
   where: { bookId }, orderBy: { sequence: 'desc' }, select: { sequence: true },
@@ -25,7 +32,10 @@ export async function readGeneralLedgerWorkspace(
   ])
   return db.$transaction(async tx => {
     const book = await scopedBook(tx, scope)
-    const page = { ...scope, canWrite, canClose, today: cashBusinessDate(new Date(), 'UTC') }
+    const page = {
+      organizationId: scope.organizationId, teamId: scope.teamId,
+      canWrite, canClose, today: cashBusinessDate(new Date(), 'UTC'),
+    }
     if (!book) return GeneralLedgerWorkspaceSchema.parse({ ...page, book: null, accounts: [] })
     const [latest, close, accounts] = await Promise.all([
       latestOperation(tx, book.id),
@@ -55,7 +65,10 @@ export async function readGeneralLedgerCloseReview(tx: Prisma.TransactionClient,
   until: string) {
   const book = await scopedBook(tx, scope)
   if (!book) throw new GeneralLedgerError('not_found')
-  return GeneralLedgerCloseReviewSchema.parse({ ...scope, ...await readGeneralLedgerCloseCoverage(tx, book, until) })
+  return GeneralLedgerCloseReviewSchema.parse({
+    organizationId: scope.organizationId, teamId: scope.teamId,
+    ...await readGeneralLedgerCloseCoverage(tx, book, until),
+  })
 }
 
 export async function readGeneralLedgerHistory(tx: Prisma.TransactionClient, scope: GeneralLedgerScope,
@@ -77,7 +90,8 @@ export async function readGeneralLedgerHistory(tx: Prisma.TransactionClient, sco
   const rows = await tx.financeGeneralLedgerOperation.findMany({ where, orderBy: { sequence: 'desc' },
     include: { account: { select: accountSelect } }, take: historyPage + 1 })
   const result = rows.slice(0, historyPage)
-  return GeneralLedgerHistorySchema.parse({ ...scope, throughSequence: sequence.toString(),
+  return GeneralLedgerHistorySchema.parse({
+    organizationId: scope.organizationId, teamId: scope.teamId, throughSequence: sequence.toString(),
     rows: result.map(row => ({ ...auditEntry(row, includeCloseCoverage), account: row.account })),
     next: rows.length > historyPage ? result.at(-1)!.sequence.toString() : null,
   })
@@ -103,7 +117,8 @@ export async function readGeneralLedgerJournal(tx: Prisma.TransactionClient, sco
   const priorPeriodSource = firstSource && typeof firstSource === 'object' && !Array.isArray(firstSource)
     && firstSource.priorPeriodReason
     ? { sourceDate: firstSource.sourceDate, reason: firstSource.priorPeriodReason } : null
-  return GeneralLedgerJournalSchema.parse({ ...scope, currency: book.currency, journal: {
+  return GeneralLedgerJournalSchema.parse({
+    organizationId: scope.organizationId, teamId: scope.teamId, currency: book.currency, journal: {
     ...auditEntry(row), reversedById: reversalIncluded ? row.reversal!.id : null,
     lines: row.lines.map(({ accountId, account, side, amount, position }) =>
       ({ accountId, account, side, amount: amount.toFixed(), position })),

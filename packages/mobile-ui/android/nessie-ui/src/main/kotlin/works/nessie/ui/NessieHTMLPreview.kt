@@ -30,11 +30,12 @@ fun NessieHTMLPreview(
     allowRemoteImages: Boolean = false,
     viewportWidth: Int? = null,
     onLink: ((String) -> Unit)? = null,
-    onReachedEnd: (() -> Unit)? = null,
+    onRendered: (() -> Unit)? = null,
+    darkPaper: Boolean = false,
 ) {
     val link = rememberUpdatedState(onLink)
-    val end = rememberUpdatedState(onReachedEnd)
-    key(html, allowRemoteImages, viewportWidth) {
+    val rendered = rememberUpdatedState(onRendered)
+    key(html, allowRemoteImages, viewportWidth, darkPaper) {
         AndroidView(
             modifier = modifier.fillMaxWidth().height(height).clipToBounds(),
             factory = { context ->
@@ -42,18 +43,16 @@ fun NessieHTMLPreview(
                     var ready = false
                     var reported = false
 
-                    fun reportEnd() {
-                        if (ready && !reported && this.height > 0 && contentHeight > 0 &&
-                            !canScrollVertically(1) && !canScrollHorizontally(1)
-                        ) {
+                    fun reportVisibleContent() {
+                        if (ready && !reported && this.height > 0 && contentHeight > 0) {
                             reported = true
-                            end.value?.invoke()
+                            rendered.value?.invoke()
                         }
                     }
 
-                    override fun onScrollChanged(x: Int, y: Int, oldX: Int, oldY: Int) {
-                        super.onScrollChanged(x, y, oldX, oldY)
-                        reportEnd()
+                    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+                        super.onSizeChanged(w, h, oldw, oldh)
+                        reportVisibleContent()
                     }
 
                     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -63,7 +62,7 @@ fun NessieHTMLPreview(
                         return super.onTouchEvent(event)
                     }
                 }.apply {
-                    setBackgroundColor(Color.WHITE)
+                    setBackgroundColor(if (darkPaper) Color.BLACK else Color.WHITE)
                     CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
                     settings.apply {
                         javaScriptEnabled = false
@@ -97,12 +96,12 @@ fun NessieHTMLPreview(
                             view.postVisualStateCallback(0, object : WebView.VisualStateCallback() {
                                 override fun onComplete(requestId: Long) {
                                     ready = !failed
-                                    reportEnd()
+                                    reportVisibleContent()
                                 }
                             })
                         }
                     }
-                    val document = nessiePreviewDocument(html, allowRemoteImages, viewportWidth)
+                    val document = nessiePreviewDocument(html, allowRemoteImages, viewportWidth, darkPaper)
                     loadDataWithBaseURL(null, document, "text/html", "utf-8", null)
                 }
             },
@@ -116,13 +115,19 @@ fun NessieHTMLPreview(
 
 private val authoredViewport = Regex("""<meta\s+name=["']viewport["'][^>]*>""", RegexOption.IGNORE_CASE)
 
-internal fun nessiePreviewDocument(html: String, remoteImages: Boolean, viewportWidth: Int? = null): String {
+internal fun nessiePreviewDocument(
+    html: String, remoteImages: Boolean, viewportWidth: Int? = null, darkPaper: Boolean = false,
+): String {
     val images = if (remoteImages) "data: https: http:" else "data:"
     val width = viewportWidth?.toString() ?: "device-width, initial-scale=1"
     val document = if (viewportWidth == null) html else authoredViewport.replace(html, "")
+    // Invert the authored page as a unit so explicit foreground/background pairs
+    // stay legible. Invert pictures again to preserve their original colours.
+    val paper = if (!darkPaper) "" else "<style>html{background:white;color:black;color-scheme:light}" +
+        "html,img,video{filter:invert(1) hue-rotate(180deg)}</style>"
     return "<!doctype html><meta http-equiv=\"Content-Security-Policy\" content=\"" +
         "default-src 'none'; img-src $images; style-src 'unsafe-inline'; font-src data:; " +
         "base-uri 'none'; form-action 'none'\">" +
         "<meta name=\"referrer\" content=\"no-referrer\">" +
-        "<meta name=\"viewport\" content=\"width=$width\">" + document
+        "<meta name=\"viewport\" content=\"width=$width\">" + paper + document
 }

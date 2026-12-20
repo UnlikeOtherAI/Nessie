@@ -18,6 +18,8 @@ export class GmailSearchFilterError extends Error {
 export type GmailMailSearchFilters = {
   query?: string
   unreadOnly?: boolean
+  flaggedOnly?: boolean
+  hasAttachments?: boolean
   /** Gmail `from:` — matches the sender's address or name as Gmail tokenizes them. */
   from?: string
   /** Gmail `subject:` — a phrase match on Gmail's tokenized subject. */
@@ -112,6 +114,9 @@ export const gmailMailSearchQuery = (
     instant('since', filters.since),
     instant('before', filters.before),
     filters.unreadOnly && filters.filter !== 'unread' ? 'is:unread' : undefined,
+    filters.flaggedOnly && filters.filter !== 'flagged' ? 'is:starred' : undefined,
+    filters.hasAttachments && filters.filter !== 'files' && filters.filter !== 'attachments'
+      ? 'has:attachment' : undefined,
     filters.filter ? FILTER_TERMS[filters.filter] : undefined,
     ...(filters.folder?.toLowerCase() === 'archive' ? ARCHIVE_TERMS : []),
     ...(corpus === 'external' ? EXTERNAL_EXCLUSIONS : []),

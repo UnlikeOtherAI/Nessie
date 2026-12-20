@@ -2,7 +2,7 @@ import { mergeInvestigationCitations } from './investigation-receipts.js'
 import { investigationsForRun } from './context-investigations.js'
 import { admitNarrativeInvestigations } from './narrative-investigation.js'
 import { sentryTriagePrompt } from './sentry-triage-scope.js'
-import { WIREFRAME_DESIGNER_SLUG } from '@nessie/team-admin'
+import { CFO_SLUG, WIREFRAME_DESIGNER_SLUG } from '@nessie/team-admin'
 import { readContextView } from './context-state-store.js'
 import { authorizeContextSources } from './context-source-authority.js'
 import { createWorkerPersonReader } from '../person-displays.js'
@@ -17,11 +17,8 @@ export { runArmToolIds, type RunExecutionSetup } from './run-setup-contract.js'
 import { isSelectedTeam } from '@nessie/db'
 import { markRecallsInjected } from '@nessie/memory'
 import {
-  AGENT_CONVERSATIONS_LIST_TOOL_ID,
-  AGENT_CONVERSATION_START_TOOL_ID,
-  AGENT_HANDOFF_TOOL_ID,
-  CAPABILITY_USE_TOOL_ID,
-  CONVERSATION_REFERENCE_TOOL_ID,
+  AGENT_CONVERSATIONS_LIST_TOOL_ID, AGENT_CONVERSATION_START_TOOL_ID, AGENT_HANDOFF_TOOL_ID,
+  CAPABILITY_USE_TOOL_ID, CONVERSATION_REFERENCE_TOOL_ID,
 } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, type RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
@@ -29,11 +26,7 @@ import { resolveRunLiveEntitlements, RunAuthorityUnavailableError } from '../run
 import { DelegationReadDenied } from '../delegation/records.js'
 import { deepCrmRoutingFacts } from './deepcrm-routing.js'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
-import {
-  admitRunCheckpoint,
-  buildCheckpointInjection,
-  loadClaimedNarrativeCheckpoint,
-} from './checkpoint.js'
+import { admitRunCheckpoint, buildCheckpointInjection, loadClaimedNarrativeCheckpoint } from './checkpoint.js'
 import {
   buildMemoryContext,
   readsRoomHistoryAsRoom,
@@ -70,10 +63,8 @@ import { loadRunTimeZone } from './run-clock.js'
 import { runConversationFacts } from './run-conversation-facts.js'
 import { loadFinanceRoutingFacts } from './finance-routing.js'
 import { triggerWordsDigestOf } from './trigger-words.js'
-import {
-  loadDevModelPreferencesAndFleet,
-  shouldInjectDevModelPreferences,
-} from './dev-model-preferences.js'
+import { loadDevModelPreferencesAndFleet, shouldInjectDevModelPreferences } from './dev-model-preferences.js'
+import { loadRunFinanceDocsContext } from './finance-docs.js'
 
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
 // conversation window, recalled memories, any checkpoint left by an earlier
@@ -327,17 +318,23 @@ export const prepareRunExecution = async (
     runId: context.run.id, requesterUserId: payload.actorContext.actionContext.effectiveUserId ?? null,
     sessionId: context.run.threadId, teamId: runTeamId, viewer,
   }
-  const sessionEngineering = allowEng
-    ? await loadSessionEngineeringContext({
+  const allowFin = allowEng && !admission.ticketWorkRun
+  const [sessionEngineering, sessionFinance] = await Promise.all([
+    allowEng ? loadSessionEngineeringContext({
       consumedSources: context.consumedSources, hasDevTools, hasExplicitEngineeringSkill: hasExplicitEngSkill,
       hasExecutorTools: hasExecTools, isTicketWork: admission.ticketWorkRun,
       pool: deps.searchConfig?.pool, prisma: deps.prisma, scope: engScope,
-    }) : { block: null, corrections: [], developmentDocs: [], memoryBlocks: [] }
+    }) : { block: null, corrections: [], developmentDocs: [], memoryBlocks: [] },
+    loadRunFinanceDocsContext({
+      agentId: context.agent.id, allow: allowFin, consumedSources: context.consumedSources,
+      isCfoAgent: context.agent.systemSlug === CFO_SLUG, prisma: deps.prisma, resolvedToolIds, scope: engScope,
+    }),
+  ])
   const memorySection = buildMemoryContext({ learned: learnedContext, memories, selected })
-  const combinedMemoryText = [sessionEngineering.block, memorySection.text].filter(Boolean).join('\n\n') || null
+  const combinedMemoryText = [sessionEngineering.block, sessionFinance.block, memorySection.text].filter(Boolean).join('\n\n') || null
   context.hasProcedureIndex = memorySection.hasProcedureIndex
   const memoryBlocks = context.run.contextStrategy === 'agent_managed'
-    ? [...sessionEngineering.memoryBlocks, ...memorySection.blocks] : undefined
+    ? [...sessionEngineering.memoryBlocks, ...sessionFinance.memoryBlocks, ...memorySection.blocks] : undefined
   if (memoryBlocks) context.memoryBlocks = new Map(memoryBlocks.map((block) => [block.text, block]))
   if (sessionEngineering.corrections.length > 0 && (combinedMemoryText || memoryBlocks?.length))
     await recordSessionCorrectionsInjected(deps.searchConfig?.pool, engScope, sessionEngineering.corrections)

@@ -3,16 +3,18 @@ import { useKnowledgePage, useKnowledgeVersions } from '../../../facades/knowled
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
 import { downloadAuthedPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { actorKindWord, useActorNames } from '../../shared/ActorName'
 import { Dialog } from '../../shared/Dialog'
 import { Icon } from '../../primitives/icons/Icon'
 import { useSiteAgentDrawer } from '../../../providers/site-agent-context'
 import { useKnowledge } from './KnowledgeProvider'
-import { VersionHistory } from './VersionHistory'
+import { formatVersionAuthor, VersionHistory } from './VersionHistory'
 
 /** One history consumer, mounted in the owning document's overlay layer. */
 export const KnowledgeHistoryDialog = () => {
   const { t: tKnowledge } = useTranslation('knowledgeContent')
   const { t: tCommon } = useTranslation('common')
+  const resolveActor = useActorNames()
   const siteAgent = useSiteAgentDrawer()
   const { token } = useAuthSession()
   const {
@@ -39,6 +41,7 @@ export const KnowledgeHistoryDialog = () => {
       ) : undefined}
     >
       <VersionHistory
+        authorLabel={(version) => formatVersionAuthor(version, resolveActor, (type) => actorKindWord(type, tCommon))}
         canRestore={selectedSpace?.canWrite === true && revision !== undefined}
         onDownload={(version) => void downloadAuthedPath(
           versionDownloadPath(page.id, version.id, version.draftRevision), page.title, token)}

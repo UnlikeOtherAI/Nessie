@@ -97,6 +97,7 @@
   },
   "builds": {
     "dashboard": "En tu Nessie Computer privado que ejecuta el controlador, usa bella login con el certificado HTTPS fijado y permite Builderella en las aplicaciones locales. En Dev › Builderella elige un grupo e inicia sesión con tu token de Builderella. Cambiar de grupo cierra la sesión. Los equipos que solo ejecutan trabajos no aparecen.",
+    "adaptive": "En Builderella, abre Machines para comparar el uso medio de CPU y los límites temporales para nuevos trabajos. Selecciona un equipo para ver por qué se redujo su límite y cómo avanza la recuperación.",
     "title": "Dev › Máquinas › Compilaciones",
     "text": "Con acceso a Builderella en tu equipo, compara la CPU y memoria reservadas con el uso real. También puedes entrar desde Capacidad o el monitor del ordenador. Abre una compilación para revisar pasos y espera. Una duración larga no demuestra un bloqueo. Pide al asistente que investigue. Detenerla requiere permiso y confirmación aparte. Los recursos se liberan tras la limpieza. Una compilación compartida puede seguir sin ti. Si faltan mediciones, pide a un administrador que compruebe la conexión del equipo y tu acceso al proyecto y al ordenador. En el chat del proyecto, pregunta al director técnico por las compilaciones del proyecto. Solo tú ves los datos privados de la respuesta. Los disparadores privados usan los permisos de su propietario. Los del equipo usan los del agente y excluyen los ordenadores privados. Trabajar en un ticket no da acceso a las compilaciones.",
     "revision": "Abre una tarea en Dev › Work para ver sus compilaciones vinculadas. Los detalles muestran la revisión del código fuente y el resultado de la comprobación independiente cuando está disponible. Al subir una nueva revisión, el resultado anterior sigue vinculado a la revisión comprobada."
@@ -144,7 +145,7 @@
       "T3 Code abre una página de inicio de sesión que nombra a Nessie. Apruébala con un código de emparejamiento de <strong>Settings → Sharing & access</strong> o desde un navegador que ya tenga la sesión de T3 Code iniciada. Elige <strong>Supervised</strong> o un modo con más acceso: <strong>Read only</strong> no permite a Nessie iniciar hilos.",
       "De vuelta en <strong>Dev → Máquinas</strong>, la sección T3 Code indica que tu T3 Code está conectado pero Dev aún no lo usa. Pulsa <strong>Usar para Dev</strong>.",
       "En <strong>Se ejecuta en</strong>, elige el ordenador en el que se ejecuta T3 Code. El horario, el límite de sesiones y la pausa de ese ordenador se aplican entonces a los hilos que los agentes inicien allí.",
-      "Elige qué agentes pueden usarlo: en <strong>Administración › Aplicaciones y conexiones</strong>, abre tu T3 Code y activa los agentes en <strong>Agentes con acceso</strong>. La sección T3 Code de Máquinas los lista entonces."
+      "Los coordinadores de equipo preaprobados (como tu CTO con acceso de operador de proyecto) reciben acceso automáticamente en cuanto pulsas <strong>Usar para Dev</strong>. Para permitir o eliminar cualquier agente, abre tu T3 Code en <strong>Administración › Aplicaciones y conexiones</strong> bajo <strong>Agentes con acceso</strong>. La sección T3 Code de Máquinas lista a todos los permitidos."
     ],
     "states": "La columna <strong>Conexión</strong> indica <strong>Conectado</strong>, <strong>No responde</strong> (comprueba que T3 Code se esté ejecutando en esa máquina) o <strong>Sesión cerrada</strong> (vuelve a conectarlo). El inicio de sesión de Nessie en T3 Code dura 30 días; después, vuelve a conectarlo. Puedes revocar el acceso de Nessie en T3 Code en <strong>Settings → Sharing & access</strong>.",
     "who": "Solo tú ves los proyectos de tu T3 Code y puedes cambiar dónde se ejecuta. Los demás del equipo ven si está conectado y qué agentes pueden usarlo.",
@@ -272,5 +273,10 @@
     "title": "Organizar sesiones de T3 Code",
     "text": "En Dev → Trabajo → Todas las sesiones de programación, abre ⋯ para fijar, posponer, dar por terminada o archivar una sesión. Los grupos reúnen sesiones de varios ordenadores. Abre Archivadas para restaurar una sesión. El menú también está en la sesión, el ticket y su registro. La sesión principal permanece abierta mientras el ticket sigue en curso o en revisión.",
     "availability": "En los menús del ticket y del registro puedes dar por terminada una sesión, reabrirla, agruparla, archivarla o restaurarla. Activa los grupos de hilos en T3 Code, en Ajustes → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Abre <strong>Dev → DeepTest</strong> para leer un informe de ejemplo y probar la verificación de identidad y el acuerdo con datos de muestra.",
+    "access": "Después, abre <strong>Acceso</strong> para ver el acuerdo de ejemplo y el estado simulado de tu verificación. La lista de personas aparece cuando hay un proyecto de seguridad en esta pestaña."
   }
 }

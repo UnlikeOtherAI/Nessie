@@ -31,3 +31,15 @@ export const needsReauthorization = (err: unknown): boolean =>
   typeof err === 'object'
   && err !== null
   && (err as { needsReauthorization?: unknown }).needsReauthorization === true
+
+/**
+ * Duck-typed predicate for "the provider's mail service is not enabled on this
+ * account" (e.g. a Google Workspace / Cloud Identity account without Gmail
+ * returning HTTP 400 `failedPrecondition` / `FAILED_PRECONDITION`). Retrying
+ * will never succeed; the worker disables mail sync on the connection instead
+ * of dead-lettering every sweep.
+ */
+export const isMailServiceUnavailable = (err: unknown): boolean =>
+  typeof err === 'object'
+  && err !== null
+  && (err as { mailServiceUnavailable?: unknown }).mailServiceUnavailable === true

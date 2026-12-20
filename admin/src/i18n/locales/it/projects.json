@@ -26,6 +26,7 @@
     "title": "Crea un progetto",
     "name": "Nome",
     "namePlaceholder": "es. lancio-prodotto",
+    "nameRequired": "Un progetto ha bisogno di un nome.",
     "visibility": "Visibilità",
     "public": "Pubblico",
     "protected": "Protetto",
@@ -369,6 +370,7 @@
     "typeLeavesSprint": "Lascerà il suo sprint",
     "assigneeNotLinked": "Impossibile confermare l’assegnazione: questo account non è collegato alla fonte. Controlla l’assegnatario attuale, poi scegli una persona collegata oppure chiedi al proprietario della connessione di controllare Impostazioni → Fonti → Persone.",
     "titleRequired": "Un ticket ha bisogno di un titolo. Fino ad allora mantiene quello precedente.",
+    "titleRequiredCreate": "Un ticket ha bisogno di un titolo.",
     "fromConversation": "Creato da una conversazione in Clienti",
     "openConversation": "Apri conversazione",
     "openInDev": "Apri in Dev"

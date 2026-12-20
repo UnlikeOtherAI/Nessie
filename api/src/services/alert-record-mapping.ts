@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   AgentStoreAlertReasonSchema, ScheduledTriggerFailureSchema, ClientsAttentionSummarySchema,
   ConnectionHealthAlertMetadataSchema, ExecutorFolderSyncAlertSummarySchema, ExecutorSessionAlertMetadataSchema,
-  SmsApplicationDecisionSummarySchema,
+  FinanceComplianceAlertSummarySchema, SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { BillingAttentionKindSchema, TeamInvitationAlertMetadataSchema, type UserAlertRecord } from '../contracts/alerts.js'
@@ -238,6 +238,10 @@ export const mapAlertRecord = (
   // Which of the person's own accounts stopped working and why, for its owner alone.
   ...(alert.kind === 'connection_health'
     ? { connectionHealth: ConnectionHealthAlertMetadataSchema.safeParse(alert.metadata).data ?? null }
+    : {}),
+  // Finance compliance deadline reminders (written as `task_due` with no client task).
+  ...(alert.kind === 'task_due' && !alert.taskId
+    ? { financeCompliance: FinanceComplianceAlertSummarySchema.safeParse(alert.metadata).data ?? null }
     : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,

@@ -6,6 +6,11 @@ import { EmployerDetailsSchema, PayrollSettingsSchema, defaultPayrollSettings, P
 import { prepareFinanceNativeAccess, protectFinanceNativeAction, isFinanceNativePermissionRefusal } from '../finance-native-access.js'
 import { conflict, missing, digest } from '../finance-payroll/records.js'
 import { lockPayrollBook } from '../finance-payroll/book-lock.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceEntityRef,
+} from '../finance-entities/scope.js'
 
 type Tx = Prisma.TransactionClient
 const view = { resourceType: 'finance_payroll_setup', action: 'view' } as const
@@ -25,7 +30,9 @@ export const effectiveEmployer = async (tx: Tx, bookId: string, id: string, on: 
   return EmployerDetailsSchema.parse(version.details)
 }
 
-export async function readPayrollSetup(db: PrismaClient, actor: AuthorizedActionContext) {
+export async function readPayrollSetup(
+  db: PrismaClient, actor: AuthorizedActionContext, entityRef?: FinanceEntityRef,
+) {
   let canEdit = true
   try { await prepareFinanceNativeAccess(db, actor, admin) } catch (error) {
     if (!isFinanceNativePermissionRefusal(error)) throw error
@@ -33,8 +40,11 @@ export async function readPayrollSetup(db: PrismaClient, actor: AuthorizedAction
   }
   return protectFinanceNativeAction(db, actor, [view], () => db.$transaction(async tx => {
     const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
+    const { entityKey } = await resolveFinanceEntityKey(
+      tx, scope, entityRef?.entityId ?? entityRef?.entityKey,
+    )
     const today = dateString(new Date())
-    const book = await tx.payrollBook.findUnique({ where: { organizationId_teamId: scope }, include: {
+    const book = await tx.payrollBook.findUnique({ where: financeBookKeyWhere({ ...scope, entityKey }), include: {
       settings: { orderBy: { revision: 'desc' } },
       employers: { include: { _count: { select: { employees: true } }, versions: { orderBy: { revision: 'desc' } },
         departments: { where: { archived: false }, orderBy: { name: 'asc' } } } },
@@ -111,7 +121,7 @@ async function apply(tx: Tx, bookId: string, actorId: string, input: PayrollSetu
   return employerId
 }
 export async function savePayrollSetup(db: PrismaClient, actor: AuthorizedActionContext,
-  key: string, command: PayrollSetupCommand) {
+  key: string, command: PayrollSetupCommand, entityRef?: FinanceEntityRef) {
   const access = await prepareFinanceNativeAccess(db, actor, admin)
   const { organizationId, teamId, sponsorUserId: actorId } = access
   try {
@@ -119,8 +129,20 @@ export async function savePayrollSetup(db: PrismaClient, actor: AuthorizedAction
       await lockPayrollBook(tx, { organizationId, teamId })
       await access.lockForCommit(tx)
       await access.consume(tx)
-      const { id: bookId } = await tx.payrollBook.upsert({ where: { organizationId_teamId: { organizationId, teamId } },
-        create: { organizationId, teamId }, update: {}, select: { id: true } })
+      const resolved = await resolveFinanceEntityKey(
+        tx, { organizationId, teamId }, entityRef?.entityId ?? entityRef?.entityKey,
+      )
+      const { id: bookId } = await tx.payrollBook.upsert({
+        where: financeBookKeyWhere({ organizationId, teamId, entityKey: resolved.entityKey }),
+        create: {
+          organizationId,
+          teamId,
+          entityKey: resolved.entityKey,
+          entityId: resolved.entityId,
+        },
+        update: {},
+        select: { id: true },
+      })
       const action = 'setup.' + command.action
       const inputHash = digest({ action, command })
       const receipt = await tx.payrollMutation.findUnique({ where: { bookId_key: { bookId, key } } })

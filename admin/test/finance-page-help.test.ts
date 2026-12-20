@@ -86,6 +86,7 @@ const addresses: [path: string, search: string, page: FinanceHelpPageId][] = [
   ['/finance/live/payroll/payslips/sample-record', '', 'staffPayslip'],
   ['/finance/live/payroll/time', '', 'payTime'],
   ['/finance/live/month-end', '', 'monthEnd'],
+  ['/finance/live/compliance', '', 'compliance'],
   ['/finance/live/nonsense', '', 'unknown'], ['/finance/live/cash/nonsense', '', 'unknown'],
 ]
 

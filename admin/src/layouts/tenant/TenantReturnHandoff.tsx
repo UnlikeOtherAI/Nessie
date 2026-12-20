@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PropsWithChildren } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import { createApiClient } from '@nessie/client-core'
-import { getBaseUrl, createApiClient as createSessionClient } from '../../lib/api-client'
+import { createSessionAuthClient, getBaseUrl } from '../../lib/api-client'
 import { useTheme } from '../../providers/ThemeProvider'
 import { TeamEntryFailure } from '../../components/primitives/TeamEntryFailure'
 import { EntryHold, useEntryDeparture } from '../../providers/EntryStageProvider'
@@ -61,8 +61,8 @@ import { hasInvitationReturn } from '../../lib/invitation-return'
 export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const location = useLocation()
   const { signInTheme } = useTheme()
-  const { incomingEntry, me, readCurrentAccountSlot, readCurrentUserId,
-    readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
+  const { admission, incomingEntry, me, readCurrentAccountSlot, readCurrentUserId,
+    readCurrentToken, refreshAccessToken, sessionMode, sessionState, switchUoaTeam } = useAuthSession()
   // The provider noted the entry at its mount; the address is cleaned by now.
   const arrivingWithSession = Boolean(incomingEntry)
   const [validatedReturn, setValidatedReturn] = useState(readTenantReturn)
@@ -152,11 +152,12 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
     const sourceSlot = readCurrentAccountSlot()
     const isCurrent = () => currentNavigation.current === navigationKey && readCurrentAccountSlot() === sourceSlot
       && readCurrentUserId() === me?.user.id
+    const sessionAuth = { admission, refreshAccessToken, sessionMode }
     void (async () => {
       // Resolve membership and enter the target on the registered OAuth
       // origin. A tenant cannot complete an interactive UOA callback itself.
       const address = new URL(target)
-      const { team } = await createSessionClient(readCurrentToken()).get<{ team: TenantTeam | null }>(
+      const { team } = await createSessionAuthClient(readCurrentToken(), sessionAuth).get<{ team: TenantTeam | null }>(
         tenantTeamQuery(address.hostname, teamPathSegment(address.pathname)),
       )
       if (!isCurrent()) return null
@@ -217,7 +218,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
         }
       }
       if (!isCurrent()) return null
-      const destination = await prepareTenantDocumentNavigation(target, readCurrentToken())
+      const destination = await prepareTenantDocumentNavigation(target, readCurrentToken(), sessionAuth)
       if (!isCurrent()) return null
       forgetTenantReturn()
       return destination
@@ -228,8 +229,8 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
         // leave the shared entry waiting indefinitely after a refused handoff.
         if (isCurrent()) setFailed(true)
       })
-  }, [depart, location.search, me, readCurrentAccountSlot, readCurrentUserId, readCurrentToken,
-    sessionState, signInTheme, switchUoaTeam, validatedReturn,
+  }, [admission, depart, location.search, me, readCurrentAccountSlot, readCurrentUserId, readCurrentToken,
+    refreshAccessToken, sessionMode, sessionState, signInTheme, switchUoaTeam, validatedReturn,
     checkingReturn, navigationKey, arrivingWithSession, candidate, choosingTeam])
 
   // A signed-out visitor keeps the form: nothing has to leave yet, and a

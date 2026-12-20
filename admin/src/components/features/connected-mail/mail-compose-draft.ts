@@ -170,6 +170,41 @@ export const validateMailComposeRecipients = (draft: MailComposeDraft): Recipien
 
 const isValidDate = (value: string): boolean => Number.isFinite(Date.parse(value))
 export const isFutureDate = (value: string): boolean => isValidDate(value) && Date.parse(value) > Date.now()
+
+/** Whether the composer holds unsaved user edits that navigating away would drop. */
+export const hasUnsavedMailComposeDraft = ({
+  autosaveStatus,
+  current,
+  existingProviderDraft,
+  hasActiveHold,
+  hasEditedProviderDraft,
+  initial,
+  sentConfirmed,
+  stagedFileCount,
+}: {
+  autosaveStatus: 'idle' | 'saving' | 'saved'
+  current: MailComposeDraft
+  existingProviderDraft: boolean
+  hasActiveHold: boolean
+  hasEditedProviderDraft: boolean
+  initial: MailComposeDraft
+  sentConfirmed: boolean
+  stagedFileCount: number
+}): boolean => {
+  if (sentConfirmed || hasActiveHold) return false
+  if (autosaveStatus === 'saved') return false
+  if (existingProviderDraft && !hasEditedProviderDraft) return false
+  const hasFieldChanges =
+    current.to.trim() !== initial.to.trim()
+    || current.cc.trim() !== initial.cc.trim()
+    || current.bcc.trim() !== initial.bcc.trim()
+    || current.subject.trim() !== initial.subject.trim()
+    || current.body.trim() !== initial.body.trim()
+  const hasAttachmentChanges =
+    stagedFileCount > 0
+    || (current.attachedDocuments?.length ?? 0) > (initial.attachedDocuments?.length ?? 0)
+  return hasFieldChanges || hasAttachmentChanges
+}
 /** Only editable outbound fields are serializable. Reply history deliberately
  * stays in the live conversation beside this Flow, never in localStorage. */
 export const reviveMailComposeDraft = (stored: unknown): MailComposeDraft | null => {

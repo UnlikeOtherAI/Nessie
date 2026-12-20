@@ -20,10 +20,28 @@ import { FinanceNativeAccessError, prepareFinanceNativeAccess,
 import { commandRules, draftReader, payrollPermissions, payrollRules } from './access.js'
 import { digest, entryRecord, missing, PayrollError, payslip, periodRecord,
   termRecord } from './records.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceEntityRef,
+} from '../finance-entities/scope.js'
 
 const view = payrollRules.runView
 const bookScope = (actor: AuthorizedActionContext) => ({ organizationId: actor.tenant.organizationId,
   teamId: actor.tenant.teamId! })
+
+async function resolvePayrollBook(
+  db: PrismaClient | Prisma.TransactionClient,
+  scope: { organizationId: string; teamId: string },
+  entityRef?: FinanceEntityRef,
+) {
+  const resolved = await resolveFinanceEntityKey(db, scope, entityRef?.entityId ?? entityRef?.entityKey)
+  const book = await db.payrollBook.findUnique({
+    where: financeBookKeyWhere({ ...scope, entityKey: resolved.entityKey }),
+    select: { id: true },
+  })
+  return { entityKey: resolved.entityKey, bookId: book?.id ?? null }
+}
 export async function recheckPayrollLimit(db: Prisma.TransactionClient, actor: AuthorizedActionContext,
   previous: string[] | null, accountant = false) {
   const limit = await payrollVisibilityLimit(db, bookScope(actor), actor.actor.actorId, accountant)
@@ -40,14 +58,17 @@ function accessRecord(actor: AuthorizedActionContext,
     actions: [...grants].map(k => payrollRules[k]).filter(rule => rule.resourceType === view.resourceType && (!restricted || ['view','approve','export'].includes(rule.action))).map(rule =>
       rule.action) })
 }
-export async function payrollAccess(db: PrismaClient, actor: AuthorizedActionContext) {
+export async function payrollAccess(db: PrismaClient, actor: AuthorizedActionContext,
+  entityRef?: FinanceEntityRef) {
   const grants = await payrollPermissions(db, actor)
   const scope = bookScope(actor), userId = actor.actor.actorId
+  await resolveFinanceEntityKey(db, scope, entityRef?.entityId ?? entityRef?.entityKey)
   const limit = await payrollVisibilityLimit(db, scope, userId)
   const peopleRestricted = limit !== null && await payrollVisibilityLimit(db, scope, userId, true) !== null
   return accessRecord(actor, grants, limit !== null, peopleRestricted)
 }
-export async function payrollHome(db: PrismaClient, actor: AuthorizedActionContext) {
+export async function payrollHome(db: PrismaClient, actor: AuthorizedActionContext,
+  entityRef?: FinanceEntityRef) {
   const grants = await payrollPermissions(db, actor)
   const peopleVisible = grants.has('peopleView'), runsVisible = grants.has('runView')
   if (!peopleVisible && !runsVisible) throw new FinanceNativeAccessError('policy_denied')
@@ -59,25 +80,29 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
     const limit = await payrollVisibilityLimit(db, book, actor.actor.actorId)
     const finalLimit = await payrollVisibilityLimit(db, book, actor.actor.actorId, true)
     const snapshot = await db.$transaction(async tx => {
+      const { bookId } = await resolvePayrollBook(tx, book, entityRef)
       const restricted = limit !== null
-      const employees = peopleVisible && finalLimit === null ? await tx.payrollEmployee.findMany({ where: { book },
+      const employees = bookId && peopleVisible && finalLimit === null ? await tx.payrollEmployee.findMany({
+        where: { bookId },
         orderBy: { employeeNumber: 'asc' }, include: { terms: { orderBy: [{ effectiveOn: 'desc' },
           { supersededAt: { sort: 'desc', nulls: 'first' } }],
           include: { department: { select: { name: true } } } } } }) : []
-      const periods = runsVisible ? await tx.payrollPeriod.findMany({ where: { book, ...(!readDraft && { status: 'finalized' }),
-        ...(restricted && { OR: [...(finalLimit === null ? [{ status: 'finalized' as const }] : []),
-          { id: { in: await departmentPeriods(tx, book, limit) } }] }) },
+      const periods = bookId && runsVisible ? await tx.payrollPeriod.findMany({
+        where: { bookId, ...(!readDraft && { status: 'finalized' }),
+          ...(restricted && { OR: [...(finalLimit === null ? [{ status: 'finalized' as const }] : []),
+            { id: { in: await departmentPeriods(tx, book, limit) } }] }) },
         orderBy: [{ endOn: 'desc' }, { id: 'asc' }] }) : []
       const approvalRuns = await approvalAttention(tx, periods, actor.actor.actorId, limit, grants.has('runApprove'))
       const employerIds = [...employees, ...periods].flatMap(record => record.employerId ? [record.employerId] : [])
       const choose = !restricted && (grants.has('peopleCreate') || grants.has('peopleEdit') || grants.has('runCreate'))
-      const choices = await tx.payrollEmployer.findMany({ where: { book, ...(!choose && { id: { in: employerIds } }) },
+      const choices = bookId ? await tx.payrollEmployer.findMany({
+        where: { bookId, ...(!choose && { id: { in: employerIds } }) },
         include: { versions: { orderBy: [{ effectiveOn: 'desc' }, { revision: 'desc' }] },
           departments: { where: { archived: false, ...(restricted && { id: { in: limit } }) },
-            select: { id: true, name: true }, orderBy: { name: 'asc' } } } })
+            select: { id: true, name: true }, orderBy: { name: 'asc' } } } }) : []
       const today = new Date()
-      const deferredPeople = choose && grants.has('runCreate') && grants.has('peopleView') && periods[0]
-        ? await deferredPayroll(tx, periods[0].bookId) : []
+      const deferredPeople = bookId && choose && grants.has('runCreate') && grants.has('peopleView') && periods[0]
+        ? await deferredPayroll(tx, bookId) : []
       return { deferredPeople, employees: employees.map(employee => ({ id: employee.id, employerId: employee.employerId,
         employeeNumber: employee.employeeNumber, uoaSubject: employee.uoaSubject, payslipName: employee.payslipName,
         terms: employee.terms.map(term => ({ ...termRecord(term),
@@ -103,17 +128,26 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
 }
 
 export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionContext, id: string,
-  personDisplays?: LivePersonDisplayResolver, includeReportingTimezone = false) {
+  personDisplays?: LivePersonDisplayResolver, includeReportingTimezone = false,
+  entityRef?: FinanceEntityRef) {
   const grants = await payrollPermissions(db, actor)
   const readDraft = draftReader(grants)
   return protectFinanceNativeAction(db, actor, readDraft ? [view, payrollRules[readDraft]] : [view], async () => {
     const scope = bookScope(actor)
-    const finalized = !!await db.payrollPeriod.findFirst({ where: { id, book: scope, status: 'finalized' }, select: { id: true } })
+    const preResolved = await resolvePayrollBook(db, scope, entityRef)
+    const finalized = preResolved.bookId
+      ? !!await db.payrollPeriod.findFirst({
+          where: { id, bookId: preResolved.bookId, status: 'finalized' },
+          select: { id: true },
+        })
+      : false
     const limit = await payrollVisibilityLimit(db, scope, actor.actor.actorId, finalized)
     const visible = limit === null ? {} : { term: { departmentId: { in: limit } } }
     const result = await db.$transaction(async tx => {
-      if (limit !== null && !(await departmentPeriods(tx, bookScope(actor), limit, id)).length) return missing()
-      const period = await tx.payrollPeriod.findFirst({ where: { id, book: bookScope(actor),
+      const { bookId } = await resolvePayrollBook(tx, scope, entityRef)
+      if (!bookId) return missing()
+      if (limit !== null && !(await departmentPeriods(tx, scope, limit, id)).length) return missing()
+      const period = await tx.payrollPeriod.findFirst({ where: { id, bookId,
         ...(!readDraft && { status: 'finalized' }) },
         include: { entries: { where: visible, orderBy: { id: 'asc' }, include: { slipName: true, term: { include: {
           employee: { select: { employeeNumber: true, payslipName: true } }, department: { select: { name: true } },
@@ -161,7 +195,9 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
     const payments = await displayPayrollPaymentState(db, result.payments, {
       ...bookScope(actor), identity: actor.actionContext.uoaIdentity,
     }, personDisplays)
-    const reportingTimezone = includeReportingTimezone ? await paymentTimezone(db, bookScope(actor)) : undefined
+    const reportingTimezone = includeReportingTimezone
+      ? await paymentTimezone(db, { ...scope, entityKey: preResolved.entityKey })
+      : undefined
     await recheckPayrollLimit(db, actor, limit, finalized)
     return PayrollDetailSchema.parse({ ...result,
       payments: { ...payments, ...(reportingTimezone && { reportingTimezone }) },
@@ -169,18 +205,28 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
   })
 }
 export async function readPayslip(db: PrismaClient, actor: AuthorizedActionContext, id: string, download = false,
-  workingPapers?: { own: EmployeeAccess | null; receipts: Prisma.PayrollMutationCreateManyInput[] }) {
+  workingPapers?: { own: EmployeeAccess | null; receipts: Prisma.PayrollMutationCreateManyInput[] },
+  entityRef?: FinanceEntityRef) {
   const requirements = download || workingPapers ? [view, payrollRules.runExport] : [view]
   const admissions = await Promise.all(requirements.map(rule => prepareFinanceNativeAccess(db, actor, rule)))
   const recheck = async () => { for (const access of admissions) await access.recheckDelivery(db) }
   try {
-    const limit = await payrollVisibilityLimit(db, bookScope(actor), actor.actor.actorId, true)
+    const scope = bookScope(actor)
+    const limit = await payrollVisibilityLimit(db, scope, actor.actor.actorId, true)
     const result = await db.$transaction(async tx => {
       for (const access of admissions) {
         if (download) await access.lockForCommit(tx)
         await access.consume(tx)
       }
-      const entry = await tx.payrollEntry.findFirst({ where: { id, ...(limit !== null && { term: { departmentId: { in: limit } } }), period: { status: 'finalized', book: bookScope(actor) } },
+      const { bookId } = await resolvePayrollBook(tx, scope, entityRef)
+      if (!bookId) return missing()
+      const entry = await tx.payrollEntry.findFirst({
+        where: {
+          id,
+          bookId,
+          ...(limit !== null && { term: { departmentId: { in: limit } } }),
+          period: { status: 'finalized', bookId },
+        },
         include: { period: true, recipient: { select: { uoaSubject: true } },
           term: { include: { employee: { select: { employeeNumber: true, uoaSubject: true } } } } } })
       if (!entry) return missing()

@@ -54,6 +54,11 @@ export const useChannelMessageActions = (threadId?: string) => {
       if (!next) {
         return
       }
+      if (next === editingBaseline.trim()) {
+        editDraft.clear()
+        setEditingMessageId(null)
+        return
+      }
 
       try {
         await updateMessage({ content: next, messageId })
@@ -63,7 +68,7 @@ export const useChannelMessageActions = (threadId?: string) => {
         setEditingMessageId(null)
       }
     },
-    [editDraft, editingContent, updateMessage],
+    [editDraft, editingBaseline, editingContent, updateMessage],
   )
 
   // Asking is all this does now. `window.confirm` blocked here and returned the

@@ -3,10 +3,11 @@ import { useCallback, useMemo } from 'react'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import type { Agreement, DeepTestAccess, IdentityCheck, SecurityProject } from '../deep-test-model'
 import {
-  accessPeople, ORGANISATION, projects as exampleProjects, runningReview, SIGNER, startedReview, USERS, VIEWER,
+  ORGANISATION, projects as exampleProjects, runningReview, SIGNER, startedReview, USERS, VIEWER,
   VIEWER_VERIFIED_AT, waitingProjects,
 } from '../example/example-data'
 import type { NewSecurityProject } from '../NewSecurityProjectDialog'
+import { previewPeople } from './preview-people'
 import { updateDeepTestPreview, useDeepTestPreviewState, type DeepTestPreviewState } from './preview-store'
 
 /** The states a reader can jump the preview to, in the order a person meets them. */
@@ -97,6 +98,7 @@ export const useDeepTestPreview = () => {
     const id = `preview-${Date.now().toString(36)}`
     updateDeepTestPreview((current) => ({
       ...current,
+      invitedUserIdsByProject: { ...current.invitedUserIdsByProject, [id]: created.userIds },
       projects: [...current.projects, {
         id, name: created.name, open: { critical: 0, high: 1, low: 0, medium: 1 },
         repository: { branch: created.branch, host: created.host, label: created.repository },
@@ -116,11 +118,8 @@ export const useDeepTestPreview = () => {
 
   return {
     access, ask, createProject, projects, scene: sceneOf(state), showScene, sign, startReview, verify,
-    /** Who may use DeepTest in the example organisation, the reader under their own name. */
-    people: useMemo(
-      () => accessPeople.map((person) => person.id === VIEWER.id ? { ...person, name: viewerName } : person),
-      [viewerName],
-    ),
+    /** Who is in the tab's security projects, the reader under their own name. */
+    people: useMemo(() => previewPeople(state, viewerName), [state, viewerName]),
     /** The example colleagues the reader can ask or add; the reader is not among them. */
     colleagues: useMemo(() => USERS.filter((user) => user.id !== VIEWER.id), []),
   }

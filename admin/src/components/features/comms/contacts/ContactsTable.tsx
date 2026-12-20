@@ -26,16 +26,19 @@ export const contactRowRecordId = (row: Row): string | null =>
   row.kind === 'record' ? row.record.key.recordId
     : row.kind === 'missing' ? row.key.recordId : row.recordLink?.key.recordId ?? null
 
-const personPath = ({ provider, recordId, teamId }: CommsCustomerKey) =>
-  `/comms/customers/${provider}/${encodeURIComponent(teamId)}/${encodeURIComponent(recordId)}`
+const personPath = ({ provider, recordId, teamId }: CommsCustomerKey, teams: ContactsTableTeam[] = []) => {
+  const resolvedTeamId = teams.find((team) => team.id === teamId || team.externalTeamId === teamId)?.id ?? teamId
+  return `/comms/customers/${provider}/${encodeURIComponent(resolvedTeamId)}/${encodeURIComponent(recordId)}`
+}
 
 /**
  * Where a row's name opens: the person's page whenever there is a person to
  * open (plan §4), the contact's own page for a contact with none.
  */
-const rowPath = (row: Exclude<Row, { kind: 'missing' }>): string =>
-  row.kind === 'record' ? personPath(row.record.key)
-    : row.recordLink?.status === 'ready' ? personPath(row.recordLink.key) : contactPath(row.id)
+const rowPath = (row: Exclude<Row, { kind: 'missing' }>, teams: ContactsTableTeam[] = []): string =>
+  row.kind === 'record' ? personPath(row.record.key, teams)
+    : row.recordLink?.status === 'ready' ? personPath({ ...row.recordLink.key, teamId: row.teamId }, teams)
+      : contactPath(row.id)
 
 /** One thing a row offers beyond opening it: joining a list, or leaving the one on screen. */
 export type ContactRowAction = {
@@ -128,7 +131,7 @@ export const ContactsTable = ({ actions = [], empty, label, lifecycleColumn = tr
           ) : (
             <Link
               className="block truncate font-medium text-[color:var(--tx)] hover:underline"
-              to={rowPath(row)}
+              to={rowPath(row, teams)}
             >
               {label}
             </Link>

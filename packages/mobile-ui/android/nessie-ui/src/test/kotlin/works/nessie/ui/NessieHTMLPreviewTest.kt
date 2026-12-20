@@ -29,4 +29,11 @@ class NessieHTMLPreviewTest {
         assertTrue(policy.contains("default-src 'none'; img-src data: https: http:;"))
         assertTrue(policy.contains("style-src 'unsafe-inline'"))
     }
+
+    @Test fun darkPaperKeepsPicturesInColourAndCannotGrantRemoteImageConsent() {
+        val paper = nessiePreviewDocument(authored, remoteImages = false, darkPaper = true).removeSuffix(authored)
+        assertTrue(paper.contains("html,img,video{filter:invert"))
+        assertTrue(paper.contains("img-src data:;"))
+        assertFalse(paper.contains("https:"))
+    }
 }

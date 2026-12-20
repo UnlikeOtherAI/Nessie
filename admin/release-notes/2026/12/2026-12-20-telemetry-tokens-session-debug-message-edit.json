@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Fix Telemetry token totals, Session debug closed state, and unmodified message edits",
+  "changes": [
+    "Derived missing or zero total token counts from input and output tokens when writing inference ledger rows and aggregating Telemetry, run outcome, and local usage summaries.",
+    "Updated Super users > Session debug to label its header button Create code instead of repeating the page title, and to display an explanation and Create code button when the dialog is closed.",
+    "Skipped sending an edit request or updating editedAt when saving a channel message without changing its text."
+  ]
+}

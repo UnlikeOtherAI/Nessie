@@ -60,6 +60,8 @@ export const listMailboxMailThreads = async (
     pageSize: number
     query?: string
     unreadOnly?: boolean
+    flaggedOnly?: boolean
+    hasAttachments?: boolean
     /** RFC 3501 FROM: a server-defined substring match on the From header. */
     from?: string
     /** RFC 3501 SUBJECT: a server-defined substring match on the Subject header. */
@@ -81,11 +83,11 @@ export const listMailboxMailThreads = async (
   const selected = await session.selectFolder(folder)
   const { cursor, window, lowerBound } = mailboxMailWindow({ ...input, ...selected, folder })
   if (!window) return { items: [] }
-  const filesOnly = input.filter === 'files' || input.filter === 'attachments'
+  const filesOnly = Boolean(input.hasAttachments || input.filter === 'files' || input.filter === 'attachments')
   const criteria = buildCriteria({
     admittedOnly: options.externalReader === true,
     before: input.before,
-    flaggedOnly: input.filter === 'flagged',
+    flaggedOnly: Boolean(input.flaggedOnly || input.filter === 'flagged'),
     to: input.to,
     from: input.from,
     limit: HEADER_WINDOW_LIMIT,

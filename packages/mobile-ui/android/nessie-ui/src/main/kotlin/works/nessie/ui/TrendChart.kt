@@ -57,6 +57,7 @@ fun NessieTrendChart(
             if (points.size > 1) NessieText(points.last().label, role = NessieTextRole.Caption,
                 modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
         }
-        for (item in series) NessieText(item.label, role = NessieTextRole.CaptionStrong, tint = palette.toneFill(item.tone))
+        for (item in series) NessieText(item.label, role = NessieTextRole.CaptionStrong,
+            tint = palette.toneFill(item.tone))
     }
 }

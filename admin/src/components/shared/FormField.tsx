@@ -21,6 +21,7 @@ type FormFieldContextValue = {
   describedBy: string | undefined
   id: string
   invalid: boolean
+  required: boolean
 }
 
 const FormFieldContext = createContext<FormFieldContextValue | null>(null)
@@ -81,7 +82,7 @@ export const FormField = ({
       </FieldLabel>
 
       <FormFieldContext.Provider
-        value={{ describedBy: describedBy || undefined, id, invalid: Boolean(error) }}
+        value={{ describedBy: describedBy || undefined, id, invalid: Boolean(error), required }}
       >
         {children}
       </FormFieldContext.Provider>

@@ -7,6 +7,11 @@ import { prepareReceivableExport } from '../finance-cash-reports/sections.js'
 import { readBankStatementOriginal } from '../finance-cash/statement-read.js'
 import { readCashReceiptOriginal } from '../finance-cash/receipts.js'
 import { cashOriginalSha256 } from '../finance-cash/original.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceEntityRef,
+} from '../finance-entities/scope.js'
 import type { ArtifactSourceDeps } from '../finance-native-artifacts/source.js'
 import { collectDocumentFiles } from './document-files.js'
 import { collectPeriodFiles } from './period-evidence.js'
@@ -22,15 +27,21 @@ import { accountantOriginalIndex, renderAccountantPackage } from './archive.js'
 export async function downloadAccountantPackage(db: PrismaClient, actor: AuthorizedActionContext,
   files: FileService | null | undefined,
   model: AccountantPackageModel, month: string, clients: () => ArtifactSourceDeps['clients'], add: AddMember,
-  prepareOwn?: () => Promise<EmployeeAccess>) {
-  const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
+  prepareOwn?: () => Promise<EmployeeAccess>, entityRef?: FinanceEntityRef) {
+  const baseScope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
+  const resolved = await resolveFinanceEntityKey(db, baseScope, entityRef?.entityId ?? entityRef?.entityKey)
+  const scope = { ...baseScope, entityKey: resolved.entityKey, entityId: resolved.entityId }
+  const resolvedRef: FinanceEntityRef = {
+    ...(resolved.entityId ? { entityId: resolved.entityId } : {}),
+    entityKey: resolved.entityKey,
+  }
   const period = accountantPeriod(month)
   const included = new Set(model.parts.map(part => part.source))
   const documentsIncluded = included.has('invoices') || included.has('credits')
   const native = documentsIncluded ? await prepareReceivableExport(db, actor) : null
   try {
-    const data = await db.$transaction(async tx => {
-      const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: scope },
+    const { data, cashBookId } = await db.$transaction(async tx => {
+      const book = await tx.financeCashBook.findUnique({ where: financeBookKeyWhere(scope),
         select: { id: true, currency: true, reportingTimezone: true } })
       const now = new Date()
       const result = emptyEvidence(scope, period, now, book?.reportingTimezone ?? 'UTC')
@@ -41,13 +52,15 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
       if (included.has('journal') || included.has('trialBalance')) await collectJournal(tx, result, included)
       for (const access of native ?? []) await access.consume(tx)
       if (documentsIncluded) await collectNativeDocuments(tx, result, Boolean(native), included)
-      return result
+      return { data: result, cashBookId: book?.id ?? null }
     }, { isolationLevel: 'RepeatableRead', timeout: 30000 })
     const originals = accountantOriginalIndex(add)
     const documents = await collectDocumentFiles(db, actor, model, data, clients, originals.stage)
-    const linked = model.originals ? await collectPeriodFiles(db, actor, month, originals.stage) : undefined
+    const linked = model.originals
+      ? await collectPeriodFiles(db, actor, month, originals.stage, { bookId: cashBookId, entityRef: resolvedRef })
+      : undefined
     if (linked?.unavailable) data.gaps.push({ source: 'period', reason: 'period_evidence_unavailable' })
-    const payroll = prepareOwn ? await stagePayrollPapers(db, actor, { month }, prepareOwn, add) : null
+    const payroll = prepareOwn ? await stagePayrollPapers(db, actor, { month }, prepareOwn, add, resolvedRef) : null
     await renderAccountantPackage(model, data, async original => {
       try {
         if (original.source === 'statements') {

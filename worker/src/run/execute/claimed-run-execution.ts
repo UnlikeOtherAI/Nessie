@@ -26,6 +26,7 @@ import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.
 import { organisationModelTeamId } from './organisation-model.js'
 import { resolveUtilityModel } from './utility-model.js'
 import { resumedTriggerWords } from './trigger-words.js'
+import { checkCfoRunFinanceTermsRefusal } from './finance-terms-gate.js'
 
 /** Execute a claimed run through the sole setup, inference, loop and outcome path. */
 export const executeClaimedRun = async (
@@ -128,6 +129,45 @@ export const executeClaimedRun = async (
 
   onSetupDone()
   let reacted = false
+  const financeTermsRefusal = await checkCfoRunFinanceTermsRefusal(deps.prisma, {
+    actorContext: payload.actorContext,
+    context,
+  })
+  if (financeTermsRefusal) {
+    const blockedResult: LoopResult = {
+      finalText: financeTermsRefusal,
+      iterations: 0,
+      messages: initialMessages,
+      toolCallsUsed: 0,
+      toolMs: 0,
+      totalCostCents: 0,
+      wallclockMs: 0,
+      totalTokensUsed: 0,
+      effectiveTokensUsed: 0,
+      cacheReadTokens: 0,
+      exhaustedBudget: null,
+      cancelled: false,
+      woundDown: false,
+      invocations: [],
+    }
+    onLoopResult(blockedResult)
+    await thinkingRecorder.close()
+    await documentStream.close()
+    await presence.leaveAll()
+    deepWaterHandoffGuard.assertCompletion()
+    return handleRunLoopOutcome(deps, payload, context, {
+      documentStream,
+      handoffLocator,
+      inference,
+      invocations,
+      loopResult: blockedResult,
+      planContext,
+      prompt,
+      reacted,
+      setup,
+      streamStarted,
+    })
+  }
   // Everything that can throw is settled before the watch starts polling.
   const crashCheckpoint = createCrashCheckpointWriter(
     deps.prisma,

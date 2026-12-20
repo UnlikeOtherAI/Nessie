@@ -36,7 +36,7 @@ private data class TimelineEntry(
 internal fun CalendarDayTimeline(
     session: PageSession, day: CalendarInterval, people: List<JSONObject>, calendars: List<JSONObject>,
     focus: String?, account: String?, slots: List<CalendarInterval>, minutes: Int,
-    onFree: (Date) -> Unit, onEvent: (JSONObject, JSONObject?, CalendarSelection) -> Unit,
+    onPerson: (String) -> Unit, onFree: (Date) -> Unit, onEvent: (JSONObject, JSONObject?, CalendarSelection) -> Unit,
 ) {
     val entries = mutableListOf<TimelineEntry>()
     val lanes = mutableListOf<NessieCalendarLane>()
@@ -53,11 +53,12 @@ internal fun CalendarDayTimeline(
         if (event == null) onFree(entry.interval.start)
         else entry.selection?.let { onEvent(event, entry.calendar, it) }
     }
-    fun lane(label: String, start: Int, detail: String = "", working: List<CalendarInterval> = emptyList()) {
+    fun lane(label: String, start: Int, detail: String = "", working: List<CalendarInterval> = emptyList(),
+        onLabel: (() -> Unit)? = null) {
         lanes.add(NessieCalendarLane(label, detail, working.map(::span), entries.drop(start).map { entry ->
             NessieCalendarBlock(span(entry.interval), listOf(label, entry.label, time(entry))
                 .filter(String::isNotBlank).distinct().joinToString(" · "), entry.tone) { select(entry) }
-        }))
+        }, onLabelClick = onLabel))
     }
     if (focus == null) {
         val connected = people.count { it.text("calendar") == "connected" }
@@ -103,7 +104,8 @@ internal fun CalendarDayTimeline(
                     JSONObject(event.toString()).put("title", session.cal("away")), detail = name,
                     selection = CalendarSelection("people", user, eventKey(event), away = true)))
             }
-            lane(name.ifEmpty { session.copy("Member") }, first, details.joinToString(" · "), working)
+            lane(name.ifEmpty { session.copy("Member") }, first, details.joinToString(" · "), working,
+                if (user.isNotBlank()) ({ onPerson(user) }) else null)
         }
     }
     for (calendar in calendars) {

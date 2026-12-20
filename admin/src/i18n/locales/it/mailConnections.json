@@ -263,7 +263,7 @@
     "unknownSender": "Mittente sconosciuto",
     "to": "A",
     "you": "te",
-    "cc": "cc",
+    "cc": "Cc",
     "reply": "Rispondi",
     "replyAll": "Rispondi a tutti",
     "restore": "Ripristina",
@@ -324,7 +324,11 @@
     "selectDocument": "Seleziona documento",
     "sendingCountdown": "Invio tra {{seconds}} s…",
     "showAllRecipients": "Mostra tutti",
-    "untitledDocument": "Documento senza titolo"
+    "untitledDocument": "Documento senza titolo",
+    "leaveTitle": "Eliminare questa bozza?",
+    "leaveBody": "L’e-mail non inviata andrà persa se lasci questa pagina.",
+    "leaveStay": "Continua a modificare",
+    "leaveDiscard": "Elimina bozza"
   },
   "mailErrors": {
     "chooseMailbox": "Seleziona prima una casella di posta.",

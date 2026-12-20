@@ -100,6 +100,8 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
         }
         ContactDirectoryData(session.get(path), lists, endpoints, stages, authority)
     }
+    if (!read.accessLost) RefreshVisiblePage(session, busy = read.loading || actions.busy != null || draft != query,
+        interval = 15_000L, refresh = actions::refresh)
     fun filter(key: String, value: String) =
         session.clientsUpdate(key to value, "page" to "", "cursor" to "", "direction" to "")
     ClientsRead(session, read, actions, session.contacts("contacts.unavailable")) { data ->

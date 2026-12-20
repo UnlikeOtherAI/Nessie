@@ -5,9 +5,14 @@ import {
 } from '@nessie/schemas/finance-cash'
 import { latestClosedCashPeriod } from './bank-period.js'
 import { dayString } from './values.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceTenantScope,
+} from '../finance-entities/scope.js'
 
 type Tx = Prisma.TransactionClient
-type Scope = { organizationId: string; teamId: string }
+type Scope = FinanceTenantScope
 type Source = FinanceCashReceiptMatchPage['source']
 type Candidate = FinanceCashReceiptMatchPage['candidates'][number]
 type MatchingPair = {
@@ -92,8 +97,12 @@ export async function readCashReceiptMatches(
   db: PrismaClient, scope: Scope, source: Source, sourceId: string, page: number,
 ) {
   return db.$transaction(async tx => {
+    const resolved = await resolveFinanceEntityKey(tx, scope, scope.entityId ?? scope.entityKey)
     const book = await tx.financeCashBook.findUnique({
-      where: { organizationId_teamId: scope }, select: { id: true },
+      where: financeBookKeyWhere({
+        organizationId: scope.organizationId, teamId: scope.teamId, entityKey: resolved.entityKey,
+      }),
+      select: { id: true },
     })
     const fromReceipt = source === 'receipt'
     const anchor = fromReceipt ? Prisma.sql`receipt.id = ${sourceId}::uuid` : Prisma.sql`entry.id = ${sourceId}::uuid`
@@ -105,7 +114,9 @@ export async function readCashReceiptMatches(
       supplier: fromReceipt ? pair.entrySupplier : pair.receiptSupplier,
       receiptRevision: pair.receiptRevision,
     }))
-    return FinanceCashReceiptMatchPageSchema.parse({ ...scope, source, sourceId, page,
-      hasNext: pairs.length > limit, candidates })
+    return FinanceCashReceiptMatchPageSchema.parse({
+      organizationId: scope.organizationId, teamId: scope.teamId, source, sourceId, page,
+      hasNext: pairs.length > limit, candidates,
+    })
   }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
 }

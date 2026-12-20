@@ -68,7 +68,7 @@ test('paired supplier saves keep existing references and distinguish vendors wit
   assert.match(JSON.stringify(ambiguous.body), /FINANCE_CASH_DUPLICATE_SUPPLIER/)
   assert.ok(!JSON.stringify(ambiguous.body).includes(resultId))
   const supplierBook = await fixture.prisma.financeCashBook.findUniqueOrThrow({
-    where: { organizationId_teamId: { organizationId: fixture.organizationId, teamId: fixture.teamId } },
+    where: { organizationId_teamId_entityKey: { organizationId: fixture.organizationId, teamId: fixture.teamId, entityKey: 'default' } },
   })
   assert.equal(await fixture.prisma.financeCashSupplier.count({
     where: { bookId: supplierBook.id, name: input.name },

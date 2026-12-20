@@ -60,6 +60,17 @@ export const usePopoverOutsidePress = (options: OutsidePress): void => {
     if (!active || !panel) return undefined
     const doc = panel.ownerDocument
     const registration = { active, anchorRef, layer, onClose, panelRef, document: doc }
+    // Sibling popovers on the same layer are mutually exclusive; keep parent/child
+    // submenus open when the new popover's anchor lives inside an existing panel.
+    const anchor = anchorRef.current
+    for (const entry of [...popovers]) {
+      if (entry.document !== doc || entry.layer !== layer) continue
+      const existingPanel = entry.panelRef.current
+      const existingAnchor = entry.anchorRef.current
+      if ((existingPanel && anchor && existingPanel.contains(anchor))
+        || (existingAnchor && panel.contains(existingAnchor))) continue
+      entry.onClose()
+    }
     popovers.add(registration)
     const onPress = (event: PointerEvent) => {
       const top = [...popovers].filter((entry) => entry.document === doc)

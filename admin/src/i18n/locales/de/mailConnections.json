@@ -324,7 +324,11 @@
     "selectDocument": "Dokument auswählen",
     "sendingCountdown": "Wird in {{seconds}} s gesendet…",
     "showAllRecipients": "Alle anzeigen",
-    "untitledDocument": "Unbenanntes Dokument"
+    "untitledDocument": "Unbenanntes Dokument",
+    "leaveTitle": "Entwurf verwerfen?",
+    "leaveBody": "Deine nicht gesendete E-Mail geht verloren, wenn du diese Seite verlässt.",
+    "leaveStay": "Weiter bearbeiten",
+    "leaveDiscard": "Entwurf verwerfen"
   },
   "mailErrors": {
     "chooseMailbox": "Wählen Sie zuerst ein Postfach aus.",

@@ -22,7 +22,14 @@ web presentation keep their existing presenter.
    Check the user, organisation and team against the new response. Never open a cached address
    on a different team. A room selection waits for live directory membership. A push takes
    priority. A session without a cookie goes through Admin. Sign-out clears the marker and slot.
-   If the menu cannot mount within four seconds the shell starts the document.
+   The four-second menu fallback pauses during cookie rotation. Delay both the
+   menu and the refresh and check that the document never overlaps rotation.
+   On a returning launch, use the Channels menu to start a channel, message,
+   project and ticket. Also try Add contacts from Clients. Check that no Admin
+   document starts, and that dismissing a sheet restores the same list and filter.
+   Open Account from the Channels overflow, switch availability to Away and
+   activate In the studio. Reopen Account to check both settings, then switch
+   availability to Auto and clear the status. The document count must stay fixed.
 4. Exercise retry after a failed document load. Rotate the phone and check that no stale page
    occludes the web screen. Check the same steps in dark mode and with large text.
 5. When recording launch performance, distinguish the first frame, an actionable menu, and
@@ -30,6 +37,22 @@ web presentation keep their existing presenter.
    The fixture below does not measure the hybrid host.
 
 ## Page checks
+
+- In a connected mailbox, select a word in the middle of a rich draft and format it.
+  Reopen the draft and check the selection, surrounding words and links. On a wide
+  tablet, open two threads in succession with the list still visible. Remove mailbox
+  access and verify the reader closes. Try Back after rotating to a narrow display.
+- Open a PDF twice, page through it, then preview a DOCX and a plain text attachment.
+  Check Word heading and run formatting, tables and embedded PNG or JPEG pictures.
+  In a spreadsheet, compare separated columns, cached values and sheet order. Open a
+  chart-only slide and compare the shared chart against its visible category table.
+  The Launch checklist email has 12, 8 and 17 proofs for March through May.
+  The workbook has a blank column between Blue and 42 on the November sheet.
+  Verify that no external images load and formulas are never run. Complex Office
+  layout, themes, embedded objects and unsupported pictures can differ from the original.
+  Check the byte count and separate Save and Share actions. In an approval, verify
+  that each ticket screenshot opens without cropping and that changing a formatted
+  mail draft invalidates its render acknowledgement. The draft must render before Send.
 
 - Channels → Alerts. Force the first list request to fail, retry, filter unread alerts,
   open a reminder, accept an invitation and mark all read. Check that a restricted alert
@@ -109,12 +132,45 @@ With `ANDROID_RESUME_FIXTURE=1`, sign in once and record `documents` at `/__tabl
 Force-stop and reopen twice. Each launch should increment `rotation`, with no further
 document request during Channels → room → Back. Open Clients → All, Mail, Calendar
 and Dev → Work on phone and tablet. These should also leave the count unchanged.
-Remove Dev from the refreshed policy and confirm a cached tab cannot load Dev.
+Set `ANDROID_RESUME_FIXTURE=no-dev` to remove Dev from the refreshed policy.
+Confirm a cached tab cannot load Dev.
 Opening a hosted section should add
 one document. During a delayed load check that the tab title and loading indicator
 stay visible. Choose a second tab and check that it wins when the document starts.
 The Android cookie store may initialize WebViewFactory after first paint.
 The server's document count distinguishes that initialization from loading Admin.
+
+Enable `ANDROID_WORK_FIXTURE=1` and `ANDROID_WAITING_FIXTURE=1` on the same server
+for these checks. Use the synthetic account, never a customer account.
+
+- In print-studio, open the waiting card above the composer, close it and jump
+  to its original message. Answer once and confirm the prompt disappears.
+- In Alex work → Launch checklist, open the PDF, change to the second page and
+  close it. Reopen the message and inspect the PNG, Word and plain text files.
+  The Word document includes “Table value 42”. None should launch a file chooser.
+  Verify Save separately.
+- In Dev → Work, select Done, open Approve the colour proof and press Back.
+  The completed item should still be visible. Open shows Check the print layout.
+- Set `ANDROID_REFRESH_DELAY_MS=5500` and tap a native destination while the
+  cached directory is visible. Check the first frame of the destination, including
+  on the first read of the full language catalogue. A visible loading state or
+  the destination should replace the menu. Repeat a tap while the
+  refresh is pending. Check for refresh, rotated and native content with no
+  intervening document. Repeat at 12000 to exercise the ten-second timeout.
+- With `ANDROID_RESUME_FIXTURE=expire-sheet`, reopen the signed-in app. After
+  Channels loads, POST to the fixture's `/__android-expire` with the header
+  `x-android-fixture: expire-sheet`, then choose New channel. Both views
+  request projects, so arm the refusal only after the first one has loaded.
+  Type a name during the second refresh. The name and
+  parent directory must survive the 401. Dismiss the sheet and check that
+  the document count has stayed constant through both refreshes.
+- In Calendar, find Sofia Rossi by name. Compare the overlapping meetings and
+  the busy-only interval. Open an event and go Back without leaving Calendar.
+  Select a free interval, invite Sofia and check the invitation count.
+- In Clients → Contact forms, open Studio enquiries. The first read receipt
+  fails. Retry in place, then check the unread count. In Outbox, edit a draft
+  through a failed refresh and check that a repeated word can be formatted
+  independently of its other occurrences.
 Compare the fixture's `launchEvents` with `transcriptEvents` for the first authenticated
 directory request and room response. Record the visible screen separately. A response
 timestamp alone cannot establish the time at which a person could use the screen.
@@ -166,3 +222,18 @@ and the deep link. Check Back and reopen each item after a change.
   again after switching teams. On tablets repeat with the column visible and collapsed.
 - Verify accessibility labels, large text, light and dark appearance and a translated
   build. Keep the isolated test results separate from those for the full app.
+
+## Personal mailbox and foreground checks
+
+Use the Android work fixture. Open Alex work → Launch checklist. Expand Details to check Cc
+and Reply-To. Open More and try a channel excerpt, project ticket, Finance attachment and
+team agent question. Cancel each confirmation before accepting it. A channel link without an
+excerpt should work without confirmation. At 900 dp with the sidebar at 40%, archive the
+thread and check that Budget remains visible in the inbox. Reset the fixture to restore the row.
+
+Open Calendar, tap Sofia Rossi and check that her week opens. Return from background and
+check the request log for a fresh calendar read. Repeat with a draft and an expired token.
+Confirm that the draft survives renewal, then revoke access and check that it disappears.
+Start editing an event, open a notification,
+and check that the event survives until dismissal. Reopen an edited Outbox item in the same
+team, then switch teams and ensure the previous draft is absent.

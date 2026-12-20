@@ -58,7 +58,7 @@ const restoreAfterImport = installDom()
 const React = await import('react')
 const { act, createElement: h } = React
 const { createRoot } = await import('react-dom/client')
-const { MemoryRouter } = await import('react-router-dom')
+const { createMemoryRouter, MemoryRouter, RouterProvider } = await import('react-router-dom')
 const { OutboxReader } = await import('../src/components/features/comms/outbox/OutboxReader.js')
 const { EmailMediaNotice } = await import('../src/components/shared/email-composer/EmailMediaNotice.js')
 const { EmailComposer } = await import('../src/components/shared/email-composer/EmailComposer.js')
@@ -175,11 +175,14 @@ test('the real compose surfaces offer Insert only when their channel supports ri
     return h(CommsEmailDraftDialog, { attachments: null, draft, open: true,
       pending: false, error: null, onClose: noop, onSend: noop })
   }
-  const render = (surface: React.ReactNode) => act(async () => root.render(
-    h(QueryClientProvider, { client: queries },
-      h(AuthSessionContext.Provider, { value: session },
-        h(ApiClientProvider, { client: api }, h(MemoryRouter, null, h(LocalBackProvider, null, surface))))),
-  ))
+  const render = (surface: React.ReactNode) => {
+    const router = createMemoryRouter([{ path: '*', element: h(LocalBackProvider, null, surface) }])
+    return act(async () => root.render(
+      h(QueryClientProvider, { client: queries },
+        h(AuthSessionContext.Provider, { value: session },
+          h(ApiClientProvider, { client: api }, h(RouterProvider, { router })))),
+    ))
+  }
   const showsInsert = () => Boolean(dom.window.document.body.querySelector('[role="group"][aria-label="Insert"]'))
   try {
     await render(h(NewCommsConversation, { senders: [endpoint] }))

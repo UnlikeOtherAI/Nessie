@@ -1,4 +1,4 @@
-import type { ChannelRecord } from '../../lib/api-client'
+import type { ChannelRecord, UserRecord } from '../../lib/api-client'
 
 export const upsertChannel = (
   current: ChannelRecord[] | undefined,
@@ -14,4 +14,20 @@ export const upsertChannel = (
   }
 
   return current.map((entry) => (entry.id === channel.id ? channel : entry))
+}
+
+export const addUserChannelMembership = (
+  current: UserRecord[] | undefined,
+  userId: string | undefined,
+  channelId: ChannelRecord['id'],
+): UserRecord[] | undefined => {
+  if (!current || !userId) {
+    return current
+  }
+
+  return current.map((user) => (
+    user.id === userId && !user.channelIds.includes(channelId)
+      ? { ...user, channelIds: [...user.channelIds, channelId] }
+      : user
+  ))
 }

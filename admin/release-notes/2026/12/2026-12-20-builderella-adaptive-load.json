@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "See when Builderella limits CPU for new jobs",
+  "changes": [
+    "In Dev → Builderella → Machines, compare average CPU use and temporary scheduling limits across your fleet. Open a machine to see why its limit dropped and how many clean runs count towards recovery."
+  ]
+}

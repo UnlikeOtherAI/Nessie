@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Return to parent list after deleting an agent, status, or detail record",
+  "changes": [
+    "Fixed deleting an agent from its detail page so it navigates back to the Agents list instead of staying on the deleted URL showing a not-found state.",
+    "Updated shared delete confirmation dialogs to use `mutateAsync` and parent-owned navigation callbacks so post-delete redirects still fire when query invalidation unmounts the detail view (covering Agent, Status, Site agent, and Account detail pages)."
+  ]
+}

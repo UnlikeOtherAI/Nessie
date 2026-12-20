@@ -10,6 +10,13 @@ import { checkDirectory, checkFirstEmail, checkMailbox, checkOutbox } from './jo
 import { checkActivity, checkNewsletterDraft, checkRecordTask } from './families.check.mjs'
 import { CUSTOMER_PICTURE_URL } from '../../../admin/e2e/comms/customer-pictures.mjs'
 
+const nativeStatus = (url, headers) => new Promise((resolve, reject) => {
+  get(url, { headers }, response => {
+    response.resume()
+    resolve(response.statusCode)
+  }).on('error', reject)
+})
+
 async function startFixture(t, flags = {}) {
   const assets = createServer((request, response) => {
     assert.equal(request.url, '/')
@@ -33,6 +40,49 @@ async function startFixture(t, flags = {}) {
   return origin
 }
 
+test('returning Account reads back manual availability and status changes', async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
+  const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
+  const api = async (path, method = 'GET', body) => {
+    const response = await fetch(origin + '/api/v1/identity/' + path, { method, headers, body: JSON.stringify(body) })
+    assert.equal(response.status, 200)
+    return (await response.json()).data
+  }
+  await api('presence/me', 'PUT', { state: 'away' })
+  assert.equal((await api('presence')).users[0].state, 'away')
+  const [item] = await api('statuses')
+  await api('statuses/' + item.id + '/activate', 'POST', {})
+  assert.equal((await api('statuses'))[0].activeNow, true)
+  await api('statuses/active', 'DELETE')
+  assert.equal((await api('presence')).users[0].statusId, null)
+})
+
+test('Android personal mail requires confirmation for disclosures and preserves the mailbox after archive', async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
+  const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
+  const read = async path => (await (await fetch(origin + path, { headers })).json()).data
+  const post = (path, body) => fetch(origin + path, { method: 'POST', headers, body: JSON.stringify(body) })
+  const list = '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads'
+  const path = list + '/thread-1'
+  const message = (await read(path)).messages[0]
+  assert.deepEqual(message.cc, ['studio@example.invalid'])
+  const [channel] = await read('/api/v1/messaging/channels')
+  const [agent] = await read('/api/v1/agents')
+  assert.equal(agent.channelIds[0], channel.id)
+  const [project] = await read('/api/v1/tasks/projects')
+  for (const [endpoint, body, confirmation] of [
+    ['share-channel', { channelId: channel.id, includeExcerpt: true }, 'confirmSharedChannel'],
+    ['send-to-finance', { messageId: message.id, attachmentIndex: 0 }, 'confirmSharedFinance'],
+    ['create-ticket', { projectId: project.id, title: 'Proof' }, 'confirmSharedProject'],
+  ]) {
+    assert.equal((await post(path + '/' + endpoint, body)).status, 409)
+    assert.equal((await post(path + '/' + endpoint, { ...body, [confirmation]: true })).status, 200)
+  }
+  assert.equal((await post(path + '/share-channel', { channelId: channel.id, includeExcerpt: false })).status, 200)
+  assert.equal((await post(list + '/organise', { threadIds: ['thread-1'], action: 'archive' })).status, 200)
+  assert.deepEqual((await read(list)).items.map(row => row.id), ['thread-2'])
+})
+
 test('Android work fixture serves both PDF pages, calendar guests and a retryable receipt', async t => {
   const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
   const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
@@ -42,6 +92,17 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   const pdf = await fetch(origin + mail.messages[0].attachments[0].downloadPath, { headers })
   assert.equal(pdf.headers.get('content-type'), 'application/pdf')
   assert.match(await pdf.text(), /\/Count 2/)
+  const [, , word, plain, slides, book] = mail.messages[0].attachments
+  for (const attachment of [word, slides, book]) {
+    const doc = await fetch(origin + attachment.downloadPath, { headers })
+    assert.equal(doc.headers.get('content-type'), attachment.contentType)
+    assert.equal((await doc.arrayBuffer()).byteLength, attachment.sizeBytes)
+  }
+  assert.match(await (await fetch(origin + plain.downloadPath, { headers })).text(), /colour proof/)
+  const dev = '/api/v1/executors/dev/work'
+  const completed = (await read(dev + '?view=done')).items[0]
+  assert.equal((await read(dev + '/' + completed.taskId)).title, completed.title)
+  assert.notEqual((await read(dev + '?view=open')).items[0].taskId, completed.taskId)
   const week = await read('/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09')
   assert.equal(week.people.length, 2)
   assert.ok(week.people[1].userId)
@@ -49,16 +110,34 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   assert.equal(week.people[1].displayName, week.roster[1].displayName)
   assert.equal(week.people[1].events[0].title, undefined)
   const form = (await read('/api/v1/comms/contact-forms')).forms[0]
+  assert.equal(form.counts.unread, 1)
   const submissions = '/api/v1/comms/contact-forms/' + form.id + '/submissions'
   const receipt = origin + submissions + '/' + (await read(submissions)).submissions[0].id
   const mark = () => fetch(receipt, { method: 'PATCH', headers, body: JSON.stringify({ read: true }) })
   assert.equal((await mark()).status, 503)
+  assert.equal((await read('/api/v1/comms/contact-forms')).forms[0].counts.unread, 1)
   assert.equal((await mark()).status, 200)
+  assert.equal((await read('/api/v1/comms/contact-forms')).forms[0].counts.unread, 0)
   assert.ok((await read(submissions)).submissions[0].readAt)
 })
 
+test('a visible Dev shortcut can lose access at native refresh', { timeout: 30000 }, async t => {
+  const origin = await startFixture(t, {
+    ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1', ANDROID_RESUME_FIXTURE: 'no-dev',
+  })
+  const first = await fetch(origin, { headers: { 'sec-fetch-dest': 'document' } })
+  const cookie = first.headers.get('set-cookie')?.split(';')[0]
+  const response = await fetch(origin + '/api/auth/refresh', {
+    method: 'POST', headers: { 'x-nessie-session-client': 'native-android', cookie }, body: '{}',
+  })
+  const { me } = (await response.json()).data
+  assert.ok(me.user.preferences.navigationSections[me.context.teamId].includes('dev'))
+  assert.ok(!me.context.allowedSections.includes('dev'))
+})
+
 test('Android rotates a session twice without requesting another document', { timeout: 30000 }, async t => {
-  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_RESUME_FIXTURE: '1' })
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_RESUME_FIXTURE: '1',
+    ANDROID_REFRESH_DELAY_MS: '60' })
   const first = await fetch(origin, { headers: { 'sec-fetch-dest': 'document' } })
   const cookie = response => response.headers.get('set-cookie')?.split(';')[0]
   const renew = value => fetch(origin + '/api/auth/refresh', {
@@ -75,9 +154,36 @@ test('Android rotates a session twice without requesting another document', { ti
   const state = await (await fetch(origin + '/__tablet-state')).json()
   assert.equal(state.documents, 1)
   assert.equal(state.rotation, 2)
+  assert.deepEqual(state.launchEvents.map(row => row.event),
+    ['document', 'refresh', 'rotated', 'refresh', 'refresh', 'rotated'])
   const mail = await fetch(origin + '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads/thread-1',
     { headers: { authorization: 'Bearer connected-mail-e2e-token' } })
   assert.match((await mail.json()).data.messages[0].body, /mailto:proof\+print@studio.invalid/)
+})
+
+test('a sheet can renew a refused credential without booting another document', async t => {
+  const origin = await startFixture(t, {
+    ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1', ANDROID_RESUME_FIXTURE: 'expire-sheet',
+  })
+  const cookie = response => response.headers.get('set-cookie')?.split(';')[0]
+  const first = await fetch(origin, { headers: { 'sec-fetch-dest': 'document' } })
+  const renew = previous => fetch(origin + '/api/auth/refresh', {
+    method: 'POST', headers: { 'x-nessie-session-client': 'native-android', cookie: cookie(previous) }, body: '{}',
+  })
+  const session = await renew(first)
+  const projects = () => nativeStatus(origin + '/api/v1/tasks/projects', {
+    authorization: 'Bearer connected-mail-e2e-token',
+  })
+  assert.equal(await projects(), 200)
+  assert.equal((await fetch(origin + '/__android-expire', {
+    method: 'POST', headers: { 'x-android-fixture': 'expire-sheet' },
+  })).status, 204)
+  assert.equal(await projects(), 401)
+  assert.equal((await renew(session)).status, 200)
+  assert.equal(await projects(), 200)
+  const state = await (await fetch(origin + '/__tablet-state')).json()
+  assert.equal(state.documents, 1)
+  assert.equal(state.rotation, 2)
 })
 
 test('signed-in Clients fixture serves the real shell and API on one loopback origin', { timeout: 30000 }, async t => {
@@ -122,17 +228,11 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   assert.deepEqual(await reportGrant(grant), ['/comms/dashboard'])
   await t.test('a Dashboard retry recovers exactly one team-scoped native queue failure', async () => {
     const queue = origin + '/api/v1/comms/overview/queue?tab=open&teamId=' + me.context.teamId
-    const status = (url, headers) => new Promise((resolve, reject) => {
-      get(url, { headers }, response => {
-        response.resume()
-        resolve(response.statusCode)
-      }).on('error', reject)
-    })
     assert.equal((await control('fail-next-dashboard-queue')).dashboardQueueReads, 0)
-    assert.equal(await status(queue, {}), 401)
-    assert.equal(await status(queue, { authorization, referer: origin + '/comms/dashboard' }), 200)
-    assert.equal(await status(queue, { authorization }), 503)
-    assert.equal(await status(queue, { authorization }), 200)
+    assert.equal(await nativeStatus(queue, {}), 401)
+    assert.equal(await nativeStatus(queue, { authorization, referer: origin + '/comms/dashboard' }), 200)
+    assert.equal(await nativeStatus(queue, { authorization }), 503)
+    assert.equal(await nativeStatus(queue, { authorization }), 200)
     const state = await (await fetch(origin + '/__clients-fixture')).json()
     assert.equal(state.dashboardQueueReads, 2)
   })

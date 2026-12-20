@@ -37,12 +37,14 @@ public struct NessieCalendarLane {
   let detail: String
   let working: [NessieCalendarSpan]
   let blocks: [NessieCalendarBlock]
+  let onLabel: (() -> Void)?
   public init(_ label: String, detail: String = "", working: [NessieCalendarSpan] = [],
-              blocks: [NessieCalendarBlock] = []) {
+              blocks: [NessieCalendarBlock] = [], onLabel: (() -> Void)? = nil) {
     self.label = label
     self.detail = detail
     self.working = working
     self.blocks = blocks
+    self.onLabel = onLabel
   }
 }
 
@@ -94,7 +96,10 @@ public struct NessieCalendarGrid: View {
   private func lane(_ lane: NessieCalendarLane) -> some View {
     let tracks = calendarTracks(lane.blocks)
     return VStack(alignment: .leading, spacing: NessieSpace.s4) {
-      if !lane.label.isEmpty { Text(lane.label).nessieText(.captionStrong) }
+      if !lane.label.isEmpty {
+        if let action = lane.onLabel { NessieLink(lane.label, action: action) }
+        else { Text(lane.label).nessieText(.captionStrong) }
+      }
       if !lane.detail.isEmpty { Text(lane.detail).nessieText(.caption) }
       VStack(spacing: 0) {
         ForEach(0..<max(1, tracks.count), id: \.self) { index in

@@ -1836,6 +1836,7 @@
   },
   "bankSettings": {
     "tabs": {
+      "entities": "Entités",
       "banks": "Connexions bancaires",
       "reporting": "Rapports",
       "labels": "Catégories et étiquettes",
@@ -1966,5 +1967,272 @@
     "accountant": "Comptable (lecture seule)",
     "all": "Tous les services, y compris les personnes sans service",
     "help": "Adressez-vous à un administrateur d’équipe autorisé à attribuer les rôles de paie ou à un administrateur de la plateforme."
+  },
+  "entities": {
+    "title": "Entités commerciales",
+    "intro": "Gérez les sociétés, entrepreneurs individuels, partenariats et comptes personnels suivis par cette équipe.",
+    "addTitle": "Ajouter une entité",
+    "empty": "Aucune entité n’a encore été ajoutée.",
+    "defaultBadge": "Par défaut",
+    "vatLabel": "TVA {{number}}",
+    "kinds": {
+      "company": "Société",
+      "sole_trader": "Entrepreneur individuel",
+      "partnership": "Partenariat",
+      "personal": "Personnel",
+      "branch": "Succursale"
+    },
+    "fields": {
+      "name": "Nom de l’entité",
+      "country": "Pays",
+      "kind": "Type d’entité",
+      "currency": "Devise",
+      "legalForm": "Forme juridique (facultatif)",
+      "vatRegistered": "Assujetti à la TVA",
+      "vatNumber": "Numéro de TVA",
+      "companyRegistrationNumber": "Numéro d’immatriculation",
+      "taxId": "Numéro fiscal personnel (NIF)",
+      "isDefault": "Définir comme entité par défaut"
+    },
+    "actions": {
+      "add": "Ajouter une entité",
+      "save": "Enregistrer l’entité",
+      "manage": "Gérer les entités",
+      "setDefault": "Définir par défaut",
+      "archive": "Archiver"
+    },
+    "validation": {
+      "nameRequired": "Saisissez un nom d’entité.",
+      "currencyInvalid": "Saisissez un code devise ISO à 3 lettres."
+    },
+    "status": {
+      "created": "Entité ajoutée.",
+      "defaultUpdated": "Entité par défaut mise à jour.",
+      "archived": "Entité archivée."
+    },
+    "errors": {
+      "conflict": "Une entité portant ce nom ou cet identifiant existe déjà dans cette équipe.",
+      "notFound": "Cette entité est introuvable.",
+      "denied": "Vous n’avez pas l’autorisation de gérer les entités.",
+      "invalid": "Vérifiez les informations saisies et réessayez.",
+      "unavailable": "Impossible de charger les entités. Réessayez."
+    }
+  },
+  "compliance": {
+    "title": "Conformité et registres",
+    "subtitle": "Suivez les échéances légales, les changements de registres et les formats d’export de 28 pays.",
+    "navLabel": "Conformité et registres",
+    "allEntities": "Toutes les entités",
+    "kpis": {
+      "overdue": "Échéances dépassées",
+      "dueSoon": "Sous 30 jours",
+      "changes": "Changements à revoir",
+      "monitors": "Suivis actifs"
+    },
+    "tabs": {
+      "deadlines": "Échéances",
+      "registers": "Registres nationaux",
+      "catalogue": "Exports 28 pays"
+    },
+    "actions": {
+      "openCompliance": "Conformité et registres",
+      "entityCalendar": "Calendrier",
+      "seedYear": "Générer le calendrier {{year}}",
+      "addDeadline": "Ajouter un rappel / échéance",
+      "saveDeadline": "Enregistrer l’échéance",
+      "markSubmitted": "Marquer déposé",
+      "adjust": "Ajuster date et rappels",
+      "saveAdjustment": "Enregistrer",
+      "addMonitor": "Surveiller un registre",
+      "saveMonitor": "Enregistrer le suivi",
+      "openPortal": "Ouvrir le portail",
+      "checkNow": "Vérifier maintenant",
+      "recordCheck": "Saisir une vérification",
+      "saveCheck": "Enregistrer",
+      "acknowledge": "Valider",
+      "seedSelectEntityHint": "Sélectionnez une entité précise avant de générer son calendrier réglementaire."
+    },
+    "fields": {
+      "entityFilter": "Filtrer par entité",
+      "entity": "Entité juridique",
+      "title": "Titre",
+      "authority": "Autorité",
+      "dueDate": "Échéance",
+      "category": "Catégorie",
+      "exportFormat": "Format d’export",
+      "cadence": "Périodicité",
+      "exportDialect": "Dialecte d’export (facultatif)",
+      "reminders": "Jours de rappel avant (séparés par virgules)",
+      "notes": "Notes (facultatif)",
+      "adjustmentReason": "Motif de l’ajustement",
+      "externalCompanyId": "Identifiant externe",
+      "monitorMode": "Mode de suivi",
+      "legalName": "Raison sociale",
+      "companyStatus": "Statut de la société",
+      "vatStatus": "Statut TVA",
+      "accountsNextDue": "Prochain dépôt des comptes",
+      "confirmationNextDue": "Prochaine confirmation",
+      "publishedDate": "Date de publication",
+      "taxYear": "Année fiscale"
+    },
+    "status": {
+      "submitted": "Déposé",
+      "dismissed": "Ignoré",
+      "seeded": "{{count}} échéances générées pour {{year}}.",
+      "deadlineCreated": "Échéance ajoutée.",
+      "deadlineUpdated": "Échéance mise à jour.",
+      "monitorSaved": "Suivi de registre enregistré.",
+      "checkChanged": "Vérification enregistrée ({{count}} changements détectés).",
+      "checkUnchanged": "Registre vérifié. Aucun changement.",
+      "changeAcknowledged": "Changement validé."
+    },
+    "countdown": {
+      "overdue": "{{count}} jours de retard",
+      "today": "Aujourd’hui",
+      "daysLeft": "{{count}} jours restants"
+    },
+    "adjustedBy": {
+      "manual": "Ajusté manuellement",
+      "agent": "Ajusté par l’agent",
+      "register_sync": "Synchronisé du registre"
+    },
+    "cadences": {
+      "real_time": "Temps réel",
+      "monthly": "Mensuel",
+      "quarterly": "Trimestriel",
+      "annual": "Annuel",
+      "one_off": "Ponctuel",
+      "event_driven": "Sur événement",
+      "bi_monthly": "Bimestriel",
+      "event_triggered": "Sur événement"
+    },
+    "monitorModes": {
+      "auto_api": "API auto",
+      "manual_portal": "Portail manuel",
+      "agent_check": "Contrôle agent"
+    },
+    "monitorStatuses": {
+      "pending": "En attente",
+      "ok": "À jour",
+      "changed": "Modifié",
+      "error": "Erreur"
+    },
+    "deadlines": {
+      "intro": "Échéances légales générées selon la juridiction de chaque entité et rappels personnalisés.",
+      "addTitle": "Ajouter une échéance personnalisée",
+      "empty": "Aucune échéance. Sélectionnez une entité et générez le calendrier légal.",
+      "dueOn": "Échéance {{due}}",
+      "adjustedFrom": "Échéance {{due}} (légale {{statutory}} · {{by}})",
+      "remindersList": "Rappels : {{days}}",
+      "noReminders": "aucun"
+    },
+    "registers": {
+      "intro": "Surveillez les registres officiels UE et UK pour tout changement de statut, TVA ou échéance.",
+      "monitorsHeading": "Registres surveillés",
+      "addTitle": "Surveiller un registre national",
+      "autoDetectMode": "Automatique par pays",
+      "empty": "Aucun suivi de registre configuré.",
+      "neverChecked": "jamais",
+      "lastChecked": "Dernière vérification : {{when}}",
+      "changesHeading": "Changements récents",
+      "noChanges": "Aucun changement enregistré.",
+      "acknowledged": "Validé",
+      "needsReview": "À vérifier",
+      "manualOnlyHint": "La vérification par API en direct n’est pas disponible pour ce pays ; utilisez Portail manuel ou Vérification par agent."
+    },
+    "catalogue": {
+      "countryFilter": "Pays",
+      "allCountries": "Les {{count}} pays (UE27 + UK)",
+      "showingCount": "{{count}} juridictions affichées",
+      "exportsHeading": "Exports et déclarations légales",
+      "registersHeading": "Registres nationaux officiels",
+      "publicApi": "API ouverte",
+      "keyedApi": "API avec clé",
+      "manualPortal": "Portail manuel",
+      "signals": "Signaux : {{signals}}"
+    },
+    "validation": {
+      "requiredFields": "Choisissez une entité et renseignez titre, autorité et date (AAAA-MM-JJ).",
+      "requiredRegisterFields": "Choisissez une entité et saisissez son identifiant externe.",
+      "invalidReminders": "Saisissez jusqu’à 12 entiers entre 0 et 365 séparés par des virgules.",
+      "invalidDate": "Saisissez des dates valides au format AAAA-MM-JJ."
+    },
+    "errors": {
+      "notFound": "Cet enregistrement de conformité est introuvable.",
+      "conflict": "Un enregistrement similaire existe déjà.",
+      "denied": "Vous n’avez pas l’autorisation d’accéder à la conformité.",
+      "invalid": "Vérifiez les valeurs saisies et réessayez.",
+      "adapterUnavailable": "L’API directe n’est pas disponible pour ce registre. Saisissez une vérification manuelle.",
+      "fetchFailed": "Le registre national est inaccessible. Réessayez ou saisissez manuellement.",
+      "unavailable": "Impossible de charger les données de conformité. Réessayez."
+    },
+    "formats": {
+      "xml": "XML",
+      "csv": "CSV",
+      "json": "JSON",
+      "xbrl": "XBRL",
+      "portal": "Portail",
+      "pdf": "PDF",
+      "txt": "TXT",
+      "sie4": "SIE4",
+      "none": "Aucun"
+    },
+    "apiKinds": {
+      "public_open_api": "API ouverte",
+      "keyed_api": "API avec clé",
+      "manual_or_agent": "Manuel / agent"
+    },
+    "signals": {
+      "legal_name": "Dénomination sociale",
+      "status": "Statut de la société",
+      "registered_address": "Siège social",
+      "annual_accounts": "Comptes annuels",
+      "accounts_next_due": "Prochaine échéance des comptes",
+      "confirmation_next_due": "Prochaine déclaration de confirmation",
+      "officers": "Dirigeants",
+      "annual_return_due": "Échéance de la déclaration annuelle",
+      "accounts_filed": "Comptes déposés",
+      "naf_code": "Code d’activité NAF",
+      "vat_status": "Statut TVA",
+      "vat_number": "Numéro de TVA"
+    },
+    "categories": {
+      "vat": "Déclaration de TVA",
+      "vat_ledger": "Registre de TVA",
+      "ec_sales": "DES / DEB UE",
+      "intrastat": "Intrastat",
+      "einvoice": "Facturation électronique",
+      "cit": "Impôt sur les sociétés",
+      "cit_advance": "Acompte d’IS",
+      "annual_accounts": "Comptes annuels",
+      "confirmation_statement": "Déclaration de confirmation",
+      "beneficial_owner": "Bénéficiaire effectif",
+      "payroll": "Paie",
+      "payroll_annual": "Déclaration annuelle de paie",
+      "saft_export": "Export SAF-T",
+      "dac8": "DAC8",
+      "other": "Autre"
+    }
+  },
+  "terms": {
+    "screenTitle": "Conditions Finance et CFO",
+    "heading": "Conditions d’utilisation et mentions légales Finance et agent CFO",
+    "versionBadge": "Version {{version}}",
+    "scrollRegionLabel": "Conditions générales complètes Finance et CFO",
+    "fullTermsHeading": "Conditions complètes applicables",
+    "scrollToBottomHint": "Faites défiler jusqu’à la fin des conditions ci-dessus pour activer l’acceptation.",
+    "acknowledgementsHeading": "Confirmez les quatre déclarations pour continuer",
+    "checks": {
+      "notFinancialService": "Je comprends que Nessie / UnlikeOtherAI s.r.o. est uniquement un outil logiciel et d’IA — ni une société agréée par la FCA, ni un conseiller fiscal (daňový poradce), ni un auditeur, ni un cabinet comptable.",
+      "userResponsibleForVerificationAndFiling": "Je comprends que mon entreprise ou moi-même restons responsables de la vérification de chaque chiffre ainsi que des déclarations et paiements auprès de HMRC, Companies House, Finanční správa ČR et des autres autorités.",
+      "aiMakesMistakesHumanReviewRequired": "Je comprends que les systèmes d’IA, les calculs intégrés et les données de tiers commettent des erreurs et qu’une personne compétente doit vérifier chaque résultat avant toute utilisation ou déclaration.",
+      "liabilityLimitsAccepted": "J’accepte expressément la limitation de responsabilité et les exceptions légales prévues à la Clause 1."
+    },
+    "acceptAndContinue": "Accepter et continuer",
+    "accepting": "Enregistrement de l’acceptation…",
+    "declineAndLeave": "Refuser et quitter",
+    "loadError": "Impossible de vérifier le statut des conditions Finance et CFO. Réessayez.",
+    "submitError": "Impossible d’enregistrer votre acceptation. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer"
   }
 }

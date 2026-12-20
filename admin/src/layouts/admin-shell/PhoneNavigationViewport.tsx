@@ -153,6 +153,7 @@ export const PhoneNavigationViewport = ({
   // own transition suppressed. Stages get the same marker by id.
   const suppressNextRouteAnimation = useRef<string | null>(null)
   const suppressNextStageAnimation = useRef<string | null>(null)
+  const wasFrozenRef = useRef(frozen)
 
   const commitStack = useCallback((next: Stack): void => {
     stackRef.current = next
@@ -242,6 +243,8 @@ export const PhoneNavigationViewport = ({
   // a retained lower layer can therefore never receive the incoming route's
   // children for a frame.
   useLayoutEffect(() => {
+    const wasFrozen = wasFrozenRef.current
+    wasFrozenRef.current = frozen
     if (frozen) return
     const current = stackRef.current
     const committed = committedPhoneNavigationRoute(current)
@@ -262,7 +265,10 @@ export const PhoneNavigationViewport = ({
     const base = stackRef.current
     const direction = getPhoneNavigationDirection(committed.pathname, pathname, layout)
     let next = advancePhoneNavigationStack(base, pathname, payload, layout, seedEntries, menuReturnTo ?? undefined)
-    const suppressed = suppressNextRouteAnimation.current === pathname
+    // Unfreezing onto a different web route means a native screen covered this
+    // viewport in between, so comparing the buried web layer would emit a stale
+    // transition (or a bogus Back pop) against a screen no longer on top.
+    const suppressed = wasFrozen || suppressNextRouteAnimation.current === pathname
     suppressNextRouteAnimation.current = null
 
     if (!direction || suppressed) {

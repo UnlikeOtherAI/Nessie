@@ -50,15 +50,26 @@ export const loadStoredTokenMode = (): StoredTokenMode => {
   return 'imported'
 }
 
-export const storeToken = (token: string, mode: StoredTokenMode = 'renewable'): void => {
-  // Write a token-bound marker first. If the second write is interrupted, the
-  // old bearer no longer matches and therefore reloads in fail-closed imported
-  // mode; a legacy token with no marker remains renewable for upgrades.
+export const storeToken = (
+  token: string,
+  mode: StoredTokenMode = 'renewable',
+  accountSlot?: string | null,
+): void => {
+  // Write token-bound markers before TOKEN_KEY. TOKEN_KEY is the cross-tab
+  // storage-event signal, so peer tabs reading localStorage on that event must
+  // already see the matching mode and account slot. If the final write is
+  // interrupted, the old bearer no longer matches and therefore reloads in
+  // fail-closed imported mode; a legacy token with no marker remains renewable
+  // for upgrades.
   writeTokenHint(TOKEN_MODE_KEY, JSON.stringify({ mode, token }))
+  if (accountSlot !== undefined) storeAccountSlot(token, accountSlot)
   writeTokenHint(TOKEN_KEY, token)
 }
 
-export const clearStoredToken = (): void => {
+export const clearStoredToken = (accountSlot?: string | null): void => {
+  // Persist the ended sign-in's slot before removing TOKEN_KEY so peer tabs
+  // notified via `storage` already see the slot bound to "no token".
+  if (accountSlot !== undefined) storeAccountSlot(null, accountSlot)
   for (const key of [TOKEN_KEY, TOKEN_MODE_KEY]) {
     // A denied or silently ignored removal must not revive a stale stored bearer.
     tokenMemory.set(key, null)
@@ -115,19 +126,29 @@ export const removeStoredJson = (key: string): void => {
  * retries that same sign-in — and fails — rather than quietly waking another
  * account through the original cookie. `null` is the original cookie.
  */
-export const loadStoredAccountSlot = (): string | null => {
+/**
+ * Like `loadStoredAccountSlot`, but distinguishes an explicit slot record
+ * bound to the current token (including `null` for the original cookie) from a
+ * missing or stale record whose token does not match the current bearer.
+ */
+export const readStoredAccountSlot = (): { matched: boolean; slot: string | null } => {
   const stored = getStoredJson(ACCOUNT_SLOT_KEY)
-  if (!stored || typeof stored !== 'object') return null
+  if (!stored || typeof stored !== 'object') return { matched: false, slot: null }
   const { slot, token } = stored as { slot?: unknown; token?: unknown }
   let current: string | null
   try {
     current = loadStoredToken()
   } catch {
-    return null
+    return { matched: false, slot: null }
   }
-  if ((token ?? null) !== current) return null
-  return AccountSlotSchema.safeParse(slot).success ? slot as string : null
+  if ((token ?? null) !== current) return { matched: false, slot: null }
+  return {
+    matched: true,
+    slot: AccountSlotSchema.safeParse(slot).success ? slot as string : null,
+  }
 }
+
+export const loadStoredAccountSlot = (): string | null => readStoredAccountSlot().slot
 
 export const storeAccountSlot = (token: string | null, slot: string | null): void => {
   setStoredJson(ACCOUNT_SLOT_KEY, { slot, token })

@@ -97,6 +97,7 @@
   },
   "builds": {
     "dashboard": "Logga in med bella login på din privata Nessie Computer som kör styrenheten och tillåt Builderella i lokala appar. Välj en maskingrupp under Dev › Builderella och logga in med din egen Builderella-token. Du loggas ut när du byter grupp.",
+    "adaptive": "Öppna Machines i Builderella för att jämföra genomsnittlig CPU-användning och tillfälliga gränser för nya jobb. Välj en dator för att se varför gränsen sänktes och hur långt återställningen har kommit.",
     "title": "Dev › Machines › Builds",
     "text": "Med tillgång till teamets Builderella kan du jämföra reserverad CPU och minne med faktisk användning. Öppna ett bygge och kontrollera steg och väntetid. Lång tid bevisar inte att det fastnat. Be assistenten undersöka saken. Stopp kräver behörighet och separat bekräftelse. Resurser frigörs efter städning. Ett delat bygge kan fortsätta utan dig. Om mätvärden saknas kan du be en administratör kontrollera teamets anslutning och din åtkomst till projektet och datorn. Fråga teknikchefen om projektets byggen i projektchatten. Bara du ser de privata uppgifterna i svaret. Privata utlösare använder ägarens behörigheter. Teamets utlösare använder agentens behörigheter och utesluter privata datorer. Arbete med ett ärende ger inte åtkomst till byggen.",
     "revision": "Öppna ett ärende i Dev › Work för att se länkade byggen. Byggdetaljerna visar källkodsrevisionen och resultatet från en oberoende kontroll när det finns. Efter en ny push ligger det tidigare resultatet kvar på revisionen som testades."
@@ -144,7 +145,7 @@
       "T3 Code öppnar en inloggningssida som nämner Nessie. Godkänn den med en parkopplingskod från <strong>Inställningar → Delning och åtkomst</strong> eller från en webbläsare som redan är inloggad i T3 Code. Välj <strong>Övervakat</strong> eller ett läge med mer åtkomst: <strong>Endast läsning</strong> låter inte Nessie starta trådar.",
       "Tillbaka i <strong>Dev → Maskiner</strong> säger avsnittet T3 Code att din T3 Code är ansluten men att Dev inte använder den än. Tryck på <strong>Använd för Dev</strong>.",
       "Under <strong>Körs på</strong> väljer du datorn som T3 Code körs på. Den datorns timmar, sessionsgräns och paus gäller sedan för trådarna som agenter startar där.",
-      "Välj vilka agenter som får använda den: i <strong>Admin › Appar och anslutningar</strong> öppnar du din T3 Code och slår på agenterna under <strong>Agenter med åtkomst</strong>. Avsnittet T3 Code under Maskiner listar dem sedan."
+      "Förhandsgodkända teamkoordinatorer (såsom din CTO med projektoperatörsåtkomst) får åtkomst automatiskt så snart du trycker på <strong>Använd för Dev</strong>. För att tillåta eller ta bort en agent öppnar du din T3 Code under <strong>Admin › Appar och anslutningar</strong> i <strong>Agenter med åtkomst</strong>. Avsnittet T3 Code under Maskiner listar alla tillåtna."
     ],
     "states": "Kolumnen <strong>Anslutning</strong> säger <strong>Ansluten</strong>, <strong>Svarar inte</strong> (kontrollera att T3 Code körs på den maskinen) eller <strong>Utloggad</strong> (anslut den igen). T3 Codes inloggning för Nessie gäller i 30 dagar; därefter ansluter du den igen. Du kan återkalla Nessies åtkomst i T3 Code under <strong>Inställningar → Delning och åtkomst</strong>.",
     "who": "Bara du ser projekten i din T3 Code och kan ändra var den körs. Andra i teamet ser om den är ansluten och vilka agenter som får använda den.",
@@ -272,5 +273,10 @@
     "title": "Ordna T3 Code-sessioner",
     "text": "Öppna ⋯ under Dev → Work → Alla kodningssessioner för att fästa, skjuta upp, avsluta eller arkivera en session. Grupper kan samla sessioner från flera datorer. Återställ en session från arkivet. Menyn finns också i sessionen, ärendet och loggen. Huvudsessionen förblir öppen medan ärendet pågår eller granskas.",
     "availability": "På ärendet och i loggen kan du avsluta, öppna igen, gruppera, arkivera och återställa sessionen. Slå på Thread Groups i T3 Code under Inställningar → Labs."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Öppna <strong>Dev → DeepTest</strong> för att läsa en exempelrapport och prova identitetskontrollen och avtalet med exempeldata.",
+    "access": "Öppna sedan <strong>Åtkomst</strong> för att se exempelavtalet och den simulerade statusen för din identitetskontroll. Personlistan visas när det finns ett säkerhetsprojekt på den här fliken."
   }
 }

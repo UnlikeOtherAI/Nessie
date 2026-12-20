@@ -203,6 +203,16 @@ public struct NessieRichTextEditor: View {
     view.becomeFirstResponder()
   }
 
+  private func blockStyle(_ kind: String) -> (pattern: String, prefix: (Int) -> String) {
+    switch kind {
+    case "h2": return ("^## ", { _ in "## " })
+    case "h3": return ("^### ", { _ in "### " })
+    case "quote": return ("^> ", { _ in "> " })
+    case "numberedList": return (#"^\d+\. "#, { "\($0 + 1). " })
+    default: return (#"^[-*+] "#, { _ in "- " })
+    }
+  }
+
   private func applyBlock(_ kind: String, range: NSRange) {
     let block = model.source.lineRange(for: range)
     let text = model.source.substring(with: block)
@@ -214,27 +224,11 @@ public struct NessieRichTextEditor: View {
       result = fence + "\n" + content + "\n" + fence
     } else {
       let lines = content.components(separatedBy: "\n")
-      let pattern: String
-      switch kind {
-      case "h2": pattern = "^## "
-      case "h3": pattern = "^### "
-      case "quote": pattern = "^> "
-      case "numberedList": pattern = #"^\d+\. "#
-      default: pattern = #"^[-*+] "#
-      }
-      let remove = lines.allSatisfy { $0.range(of: pattern, options: .regularExpression) != nil }
+      let style = blockStyle(kind)
+      let remove = lines.allSatisfy { $0.range(of: style.pattern, options: .regularExpression) != nil }
       result = lines.enumerated().map { index, line in
         let bare = line.replacingOccurrences(of: #"^(#{1,6}|>|[-*+]|\d+\.) "#, with: "", options: .regularExpression)
-        if remove { return bare }
-        let prefix: String
-        switch kind {
-        case "h2": prefix = "## "
-        case "h3": prefix = "### "
-        case "quote": prefix = "> "
-        case "numberedList": prefix = "\(index + 1). "
-        default: prefix = "- "
-        }
-        return prefix + bare
+        return remove ? bare : style.prefix(index) + bare
       }.joined(separator: "\n")
     }
     let caret = block.location + (kind == "codeBlock" ? 4 + content.utf16.count : result.utf16.count)

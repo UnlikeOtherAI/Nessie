@@ -172,3 +172,39 @@ test('thread lookup uses the selected source and folder, includes a human doorwa
   await reader.run(context, { ...args, mailboxId: 'grant-work' })
   assert.equal(reads, 2)
 })
+
+test('nessie_mail_search passes flaggedOnly and hasAttachments independently and together, and binds cursors to both', async () => {
+  const seen: Array<{ flaggedOnly?: boolean; hasAttachments?: boolean; filter?: string }> = []
+  const context = fixture({
+    page: async (_grant, input) => {
+      seen.push({
+        flaggedOnly: input.flaggedOnly,
+        hasAttachments: input.hasAttachments,
+        filter: input.filter,
+      })
+      return { items: [hit], nextCursor: 'provider-next' }
+    },
+  })
+  const search = findTool('nessie_mail_search')
+  const target = { mailboxId: 'grant-work' }
+
+  await search.run(context, { mailboxes: [target], flaggedOnly: true })
+  await search.run(context, { mailboxes: [target], hasAttachments: true })
+  const both = await search.run(context, { mailboxes: [target], flaggedOnly: true, hasAttachments: true }) as {
+    mailboxes: Array<{ cursor?: string }>
+  }
+
+  assert.deepEqual(seen, [
+    { flaggedOnly: true, hasAttachments: undefined, filter: undefined },
+    { flaggedOnly: undefined, hasAttachments: true, filter: undefined },
+    { flaggedOnly: true, hasAttachments: true, filter: undefined },
+  ])
+
+  const cursor = both.mailboxes[0]?.cursor
+  assert.ok(cursor)
+  const mismatched = await search.run(context, {
+    mailboxes: [{ mailboxId: 'grant-work', cursor }],
+    flaggedOnly: true,
+  })
+  assert.match(JSON.stringify(mismatched), /search_again/)
+})

@@ -551,3 +551,31 @@ test('a read-only viewer keeps the readable actions and loses the writing ones',
   assert.ok(ids.includes('export'))
   assert.ok(ids.includes('find'))
 })
+
+test('formula bar accessibility labels both initial and dynamically mounted IronCalc textareas', async () => {
+  const { syncFormulaBarAccessibility } = await import(
+    '../src/components/features/knowledge/spreadsheet/formula-bar-a11y'
+  )
+  const host = window.document.createElement('div')
+  const existingWrapper = window.document.createElement('div')
+  existingWrapper.className = 'ic-formula-bar-editor-wrapper'
+  const existingTextarea = window.document.createElement('textarea')
+  existingWrapper.append(existingTextarea)
+  host.append(existingWrapper)
+
+  const stop = syncFormulaBarAccessibility(host, 'Formula bar')
+  try {
+    assert.equal(existingTextarea.getAttribute('aria-label'), 'Formula bar')
+
+    const remountedWrapper = window.document.createElement('div')
+    remountedWrapper.className = 'ic-formula-bar-editor-wrapper'
+    const remountedTextarea = window.document.createElement('textarea')
+    remountedWrapper.append(remountedTextarea)
+    host.replaceChildren(remountedWrapper)
+
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    assert.equal(remountedTextarea.getAttribute('aria-label'), 'Formula bar')
+  } finally {
+    stop()
+  }
+})

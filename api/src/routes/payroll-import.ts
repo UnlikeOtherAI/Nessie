@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { applySchema, checkSchema, choicesSchema, importTarget, inspectSchema, sourceSchema, hoursPeriod } from '@nessie/schemas/payroll-import'
 import { requireUnrestrictedPayroll } from '../services/payroll-setup/approvals.js'
+import { financeBookKeyWhere } from '../services/finance-entities/scope.js'
 import { payrollRules } from '../services/finance-payroll/access.js'
 import { digest, missing } from '../services/finance-payroll/records.js'
 import { importContext } from '../services/payroll-import/context.js'
@@ -52,8 +53,10 @@ export function registerPayrollImport(app:FastifyInstance,deps:RouteDeps) {
           deps.uoaAssuranceResolver, deps.payrollRosterTransport)
         const table = await readTable(input.source)
         return deps.prisma.$transaction(async tx => {
-          const book = await tx.payrollBook.findUnique({where:{organizationId_teamId:{
-            organizationId:actor.tenant.organizationId,teamId:actor.tenant.teamId!}},select:{id:true}})
+          const book = await tx.payrollBook.findUnique({
+            where: financeBookKeyWhere({ organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }),
+            select: { id: true },
+          })
           const employerId = choices ? choices.employerId : inspectInput.parse(input).employerId
           const ctx = await importContext(tx,book?.id,target,employerId)
           if (choices) return planImport(table,choices,ctx).preview
@@ -72,8 +75,10 @@ export function registerPayrollImport(app:FastifyInstance,deps:RouteDeps) {
       query = parse(z.object({id:uuid.optional()}).strict(),req.query,reply)
     if (!target || !query) return
     return protect(rules(target),() => unrestricted(deps.prisma,actor,async() => {
-      const book = await deps.prisma.payrollBook.findUnique({where:{organizationId_teamId:{
-        organizationId:actor.tenant.organizationId,teamId:actor.tenant.teamId!}},select:{id:true}})
+      const book = await deps.prisma.payrollBook.findUnique({
+        where: financeBookKeyWhere({ organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }),
+        select: { id: true },
+      })
       if (!book) return query.id ? missing() : []
       if (!query.id) return history(deps.prisma,book.id,target)
       const source = z.object({source:sourceSchema}).parse(await evidence(deps.prisma,book.id,target,query.id)).source

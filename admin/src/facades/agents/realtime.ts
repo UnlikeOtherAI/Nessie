@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AgentStatusResponse } from '@nessie/schemas'
-import type { AgentRecord, PersonalAssistantStateResponse } from '../../lib/api-client'
+import type { AgentRecord, PersonalAssistantStateResponse, ThreadMessageRecord } from '../../lib/api-client'
 import { specialistTeamKeys } from '../specialist-teams/keys'
 import { outcomeJobKeys } from '../outcome-jobs/keys'
 import { agentCardKeys } from '../agent-cards/keys'
@@ -19,6 +19,11 @@ import { taskKeys } from '../tasks/keys'
 import { invalidateTicketRuleReads } from '../ticket-work/realtime'
 import { iterationKeys } from '../iterations/keys'
 import { deletedMessageKeys, threadKeys } from '../threads/keys'
+import {
+  patchRootMessageReplyMeta,
+  patchThreadMessageReplyMeta,
+  type ThreadMessagePages,
+} from '../threads/queries'
 import { triggerKeys } from '../triggers/keys'
 import { agentKeys } from './keys'
 import { refreshAgentRecord } from './record-realtime'
@@ -374,6 +379,17 @@ export const useAgentRealtime = (input: {
       // preference. A muted user still needs their sidebar/app badge to move.
       if (message.event === 'message.reply') {
         void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+      } else {
+        queryClient.setQueryData<ThreadMessagePages>(
+          threadKeys.messages(message.data.threadId),
+          (pages) => patchThreadMessageReplyMeta(pages, message.data),
+        )
+        queryClient.setQueryData<{ message: ThreadMessageRecord }>(
+          threadKeys.message(message.data.threadId, message.data.rootMessageId),
+          (detail) => (detail
+            ? { ...detail, message: patchRootMessageReplyMeta(detail.message, message.data) }
+            : detail),
+        )
       }
       void queryClient.invalidateQueries({
         queryKey: threadKeys.messages(message.data.threadId),

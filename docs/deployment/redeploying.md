@@ -394,9 +394,10 @@ compatible build and replay retirement offline before reopening.
 built from the just-built image, polls the new container's Docker healthcheck
 (`start_interval: 3s` during startup, so readiness is detected within seconds
 of the API actually serving), and only after it reports **healthy** retires the
-old replica — first disconnecting it from the `edge` network so its Docker DNS
-record disappears and Caddy dials only the new one, then stopping and removing
-it. Caddy targets the pinned network aliases `nessie-api` / `nessie-admin` /
+old replica — sending `docker stop` first so the old container closes its
+listening socket, drains in-flight requests cleanly over the `edge` network,
+and drops out of Docker DNS on exit before `docker rm` removes it. Caddy targets
+the pinned network aliases `nessie-api` / `nessie-admin` /
 `nessie-web` (declared in `docker-compose.prod.yml`), which every replica
 carries, so the edge proxy config never changes across deploys.
 

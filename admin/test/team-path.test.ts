@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { appDocumentPath, appRoutePath, configureTeamPath, teamPathSegment,
   tenantTeamQuery } from '../src/lib/team-path.js'
 import { teamSwitchDestination } from '../src/lib/tenant-navigation.js'
@@ -52,4 +54,20 @@ test('same-organisation switches change the document basename and preserve the d
   assert.deepEqual(teamSwitchDestination({ ...facts, currentHostServesApp: false, currentTeamPrefix: '' }), {
     kind: 'document', href: 'https://acme.nessie.test/sales/admin/billing?tab=credits',
   })
+})
+
+test('in-app anchor links in headers and feature cards prefix the active team path', () => {
+  const srcRoot = fileURLToPath(new URL('../src', import.meta.url))
+  const read = (relative: string) => readFileSync(`${srcRoot}/${relative}`, 'utf8')
+  assert.match(read('components/shared/ResponsivePageHeader.tsx'), /href=\{appDocumentPath\(action\.href\)\}/)
+  assert.match(read('components/features/projects/kanban/TaskFieldsSection.tsx'), /href=\{appDocumentPath\(manageHref\)\}/)
+  assert.match(read('components/features/channels/WorkflowPreviewCard.tsx'), /appDocumentPath\(`\/admin\/automations\/workflows\/designer\//)
+  assert.match(read('components/features/channels/AgentActivityTimeline.tsx'), /appDocumentPath\(link\.href\)/)
+  assert.match(read('pages/admin/PlatformSkillsPage.tsx'), /appDocumentPath\(`\$\{skillHome\}\/pages\//)
+  configureTeamPath('/fullsend')
+  try {
+    assert.equal(appDocumentPath('/comms/fields/businesses?team=t1'), '/fullsend/comms/fields/businesses?team=t1')
+    assert.equal(appDocumentPath('/comms/outreach?list=l1'), '/fullsend/comms/outreach?list=l1')
+    assert.equal(appDocumentPath('/comms/customers?state=deleted'), '/fullsend/comms/customers?state=deleted')
+  } finally { configureTeamPath('/') }
 })

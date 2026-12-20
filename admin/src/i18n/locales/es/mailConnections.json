@@ -263,7 +263,7 @@
     "unknownSender": "Remitente desconocido",
     "to": "Para",
     "you": "ti",
-    "cc": "cc",
+    "cc": "Cc",
     "reply": "Responder",
     "replyAll": "Responder a todos",
     "restore": "Restaurar",
@@ -324,7 +324,11 @@
     "selectDocument": "Seleccionar documento",
     "sendingCountdown": "Enviando en {{seconds}} s…",
     "showAllRecipients": "Ver todos",
-    "untitledDocument": "Documento sin título"
+    "untitledDocument": "Documento sin título",
+    "leaveTitle": "¿Descartar este borrador?",
+    "leaveBody": "Tu correo sin enviar se perderá si sales de esta página.",
+    "leaveStay": "Seguir editando",
+    "leaveDiscard": "Descartar borrador"
   },
   "mailErrors": {
     "chooseMailbox": "Selecciona primero un buzón.",

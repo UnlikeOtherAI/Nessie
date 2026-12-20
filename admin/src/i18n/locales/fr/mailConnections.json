@@ -263,7 +263,7 @@
     "unknownSender": "Expéditeur inconnu",
     "to": "À",
     "you": "vous",
-    "cc": "cc",
+    "cc": "Cc",
     "reply": "Répondre",
     "replyAll": "Répondre à tous",
     "restore": "Restaurer",
@@ -324,7 +324,11 @@
     "selectDocument": "Choisir un document",
     "sendingCountdown": "Envoi dans {{seconds}} s…",
     "showAllRecipients": "Tout afficher",
-    "untitledDocument": "Document sans titre"
+    "untitledDocument": "Document sans titre",
+    "leaveTitle": "Supprimer ce brouillon ?",
+    "leaveBody": "Votre e-mail non envoyé sera perdu si vous quittez cette page.",
+    "leaveStay": "Continuer la rédaction",
+    "leaveDiscard": "Supprimer le brouillon"
   },
   "mailErrors": {
     "chooseMailbox": "Sélectionnez d’abord une boîte mail.",

@@ -343,7 +343,9 @@
   "email": {
     "title": "Escribir un correo",
     "text": [
-      "<strong>Insertar</strong> está disponible en <strong>Clientes</strong> › <strong>Nuevo correo</strong>, en un borrador de correo de la <strong>Bandeja de salida</strong>, en un correo abierto con <strong>Redactar con IA</strong> o al redactar en <strong>Bandeja de entrada</strong> desde un buzón conectado."
+      "<strong>Insertar</strong> está disponible en <strong>Clientes</strong> › <strong>Nuevo correo</strong>, en un borrador de correo de la <strong>Bandeja de salida</strong>, en un correo abierto con <strong>Redactar con IA</strong> o al redactar en <strong>Bandeja de entrada</strong> desde un buzón conectado.",
+      "En Android, selecciona texto en un correo con formato y toca un botón de formato. Toca un archivo adjunto para ver una vista previa de un PDF, una imagen o el texto de un documento de Office. En una tableta de pantalla ancha, el mensaje se abre junto a la lista.",
+      "En un hilo de correo, abre Más para compartir un enlace en un canal, preguntar a un agente o crear un ticket de proyecto. Si hay un archivo adjunto compatible, puedes enviarlo a Finanzas. Comprueba quién podrá ver lo que copies de tu buzón privado."
     ],
     "steps": [
       "Escribe el mensaje. La barra de herramientas añade negrita, cursiva, títulos, listas, citas y enlaces.",

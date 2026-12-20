@@ -107,9 +107,14 @@ export const createCrmCreateAttempts = (deps: Callbacks) => async (
             : { state: 'awaiting_human', pendingToken: null, pendingTokenExpiresAt: null } })
       return result
     } catch (error) {
-      // Only a new attempt that never reached its native dispatch can be released.
-      // A known pending attempt remains uncertain even if this recovery lost access.
-      if (!dispatched && !knownAttempt) {
+      // Only a fresh attempt that never reached its native dispatch, or was
+      // deterministically rejected by validation (400/422), can be released.
+      // A known pending attempt or an uncertain transport/5xx failure remains locked.
+      const provedNotApplied = !knownAttempt && (
+        !dispatched
+        || (error instanceof CrmRecordError && (error.status === 400 || error.status === 422))
+      )
+      if (provedNotApplied) {
         if (receipt) await deps.prisma.commsCrmCreateAttempt.update({ where: { id: receipt.id },
           data: { state: 'not_applied', finishedAt: new Date() } })
         if (error instanceof CrmRecordError) throw new CrmRecordError(error.status, error.code, 'not_applied')

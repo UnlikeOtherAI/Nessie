@@ -11,7 +11,7 @@ internal fun formattedMailTool(tool: String) =
  * less common Bcc, covered messages and material from outside the mailbox. */
 @Composable
 internal fun FrozenMail(
-    session: PageSession, draft: JSONObject, formatted: Boolean, onReachedEnd: (() -> Unit)? = null,
+    session: PageSession, draft: JSONObject, formatted: Boolean, onRendered: (() -> Unit)? = null,
 ) {
     val t = session.copy
     val covered = draft.rows("coveredEmails")
@@ -33,7 +33,7 @@ internal fun FrozenMail(
     }
     FrozenMailField(t("Subject"), draft.text("subject"))
     NessieDivider()
-    if (formatted) NessieHTMLPreview(draft.text("html"), onReachedEnd = onReachedEnd)
+    if (formatted) NessieHTMLPreview(draft.text("html"), onRendered = onRendered)
     else NessieText(draft.text("text"), selectable = true)
     draft.rows("attachments").forEach { file ->
         val name = file.text("filename").ifBlank { file.text("name") }

@@ -62,7 +62,9 @@ export function FormExample(props: ExampleProps) {
               hasError={titleError !== null}
             />
           </NessieFormField>
-          <NessieRichTextEditor label="Details" value={details} onChangeText={setDetails} labels={richTextExampleLabels} />
+          <NessieRichTextEditor
+            label="Details" value={details} onChangeText={setDetails} labels={richTextExampleLabels}
+          />
           <NessieFormField label="Priority">
             <NessieSelect
               placeholder="Priority"

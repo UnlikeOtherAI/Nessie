@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { androidChannels } from '../android-pages/channels.mjs'
 import { androidWork, proofAttachments } from '../android-pages/work.mjs'
 import { createFirstEmail } from './first-email.mjs'
-import { createClientJourneys } from './journeys.mjs'
+import { createClientJourneys, mailAccountIds } from './journeys.mjs'
 
 const timestamp = '2026-11-04T10:30:00.000Z'
-const form = {
+const sampleForm = {
   blocked: null, buttonLabel: 'Send', challenge: false, channel: true, counts: { total: 0, unread: 0 },
   createdAt: timestamp, description: 'Contact our studio', id: 'c0000000-0000-4000-8000-000000000001',
   fields: [{ help: '', kind: 'email', label: 'Email', options: [], propertyKey: 'email', required: true, tag: 'EMAIL' }],
@@ -15,6 +15,7 @@ const form = {
 }
 
 export function createNativeClientsFixture() {
+  const form = { ...sampleForm }
   let channels = process.env.ANDROID_CHANNELS_FIXTURE === '1' ? androidChannels() : null
   let work = channels && process.env.ANDROID_WORK_FIXTURE === '1' ? androidWork(form) : null
   let journeys = createClientJourneys()
@@ -22,6 +23,7 @@ export function createNativeClientsFixture() {
   let firstEmail = createFirstEmail(marker, journeys.base.ids)
   let sessionOrganization
   const grants = new Set()
+  const removedThreads = new Set()
   const recordGrant = (grant, origin) => {
     const { ids } = journeys.base
     if (grant.fixtureToken === true && grant.apiOrigin === origin
@@ -42,6 +44,7 @@ export function createNativeClientsFixture() {
       marker = randomUUID()
       firstEmail = createFirstEmail(marker, journeys.base.ids)
       grants.clear()
+      removedThreads.clear()
       denied = false
       replies = 0
       dashboardQueueReads = 0
@@ -85,10 +88,31 @@ export function createNativeClientsFixture() {
     if (pathname === '/api/v1/comms/email/conversations') return method === 'POST'
       ? firstEmail.post(request.postDataJSON(), json, error) : error(405, 'METHOD_NOT_ALLOWED', 'POST required')
     if (firstEmail.active() && pathname === '/api/v1/comms/endpoints' && method === 'GET') return shared(firstEmail.endpoints)
+    const inbox = '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads'
+    if (work && method === 'GET' && pathname === inbox) return shared(data => {
+      const items = data.items.filter(row => !removedThreads.has(row.id))
+      return { ...data, items, estimate: items.length, nextCursor: null }
+    })
+    if (work && method === 'POST' && pathname.startsWith(inbox + '/')) {
+      const body = request.postDataJSON()
+      if (pathname === inbox + '/organise') {
+        if (['archive', 'move', 'trash'].includes(body.action)) {
+          for (const id of body.threadIds) removedThreads.add(id)
+        }
+        return json({ ok: true })
+      }
+      if (pathname === inbox + '/thread-1/create-ticket') return body.confirmSharedProject && body.projectId
+        ? json({ title: body.title }) : error(409, 'CONFIRM_SHARED_PROJECT_REQUIRED', 'Confirm ticket')
+      if (pathname === inbox + '/thread-1/send-to-finance') return body.confirmSharedFinance && body.messageId
+        ? json({}) : error(409, 'CONFIRM_SHARED_FINANCE_REQUIRED', 'Confirm attachment')
+      if (pathname === inbox + '/thread-1/share-channel') return body.channelId && (!body.includeExcerpt || body.confirmSharedChannel)
+        ? json({ path: '/channels/' + body.channelId }) : error(409, 'CONFIRM_SHARED_CHANNEL_REQUIRED', 'Confirm excerpt')
+    }
     if (channels && method === 'GET' && pathname.startsWith('/api/v1/comms/mail/accounts/')
         && /\/threads\/thread-[12]$/.test(pathname)) return shared(data => ({
       ...data, messages: data.messages.map(row => ({ ...row,
-        ...(work && pathname.endsWith('thread-1') ? { attachments: proofAttachments(pathname, row.id) } : {}),
+        ...(work && pathname.endsWith('thread-1') ? { cc: ['studio@example.invalid'],
+          replyTo: 'proofs@example.invalid', attachments: proofAttachments(pathname, row.id) } : {}),
         body: row.body + (row.bodyFormat === 'html'
         ? '<p><a href="mailto:proof+print@studio.invalid?subject=Colour%20proof&amp;body=Hello%20Casey">Email the studio</a></p>'
         : '\r\n> Please check the print budget.') })),
@@ -97,8 +121,9 @@ export function createNativeClientsFixture() {
     if (pathname === '/api/auth/me') return shared(me => {
       const { teamId, organizationId, projectId } = me.context
       sessionOrganization = organizationId
+      const navigation = work ? ['comms', 'channels', 'dev', 'admin'] : ['comms', 'channels', 'admin']
       return { ...me, context: { ...me.context, teamInterface: 'work' },
-        user: { ...me.user, preferences: { navigationSections: { [teamId]: ['comms', 'channels', 'admin'] } } },
+        user: { ...me.user, preferences: { navigationSections: { [teamId]: navigation } } },
         memberships: [{ organizationId, organizationName: 'Example Studio', role: 'owner',
           projects: [{ projectId, projectName: 'Launch', teams: [
             { teamId, teamName: 'Support and Studio Operations', interface: 'work' },
