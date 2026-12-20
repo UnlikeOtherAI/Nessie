@@ -5,12 +5,15 @@ import android.net.Uri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.trySendBlocking
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.io.IOException
 import java.text.DateFormat
 import java.text.SimpleDateFormat
@@ -105,10 +108,12 @@ internal class PageSession(
         }
     }
 
-    private suspend fun perform(options: Map<String, String>, receive: ((PageEvent) -> Unit)? = null): String {
+    private suspend fun perform(
+        options: Map<String, String>, received: ((String) -> Unit)? = null, receive: ((PageEvent) -> Unit)? = null,
+    ): String {
         try {
             if (!active()) throw CancellationException()
-            val result = withContext(Dispatchers.IO) { request(options, receive) }
+            val result = withContext(Dispatchers.IO) { request(options, receive).also { received?.invoke(it) } }
             if (!active()) throw CancellationException()
             return result
         } catch (error: PageFailure) {
@@ -142,6 +147,21 @@ internal class PageSession(
     }
     suspend fun download(path: String, name: String, maxBytes: Long = Long.MAX_VALUE) =
         perform(mapOf("kind" to "download", "path" to path, "method" to "GET", "name" to name, "maxBytes" to maxBytes.toString()))
+    suspend fun <T> previewAttachment(
+        path: String, cache: File, maxBytes: Long, useFile: suspend (File) -> T,
+    ): T {
+        var file: File? = null
+        try {
+            perform(mapOf("kind" to "attachmentPreview", "path" to path, "method" to "GET",
+                "maxBytes" to maxBytes.toString()), received = { file = pageCacheFile(it, cache) })
+            val result = useFile(checkNotNull(file))
+            currentCoroutineContext().ensureActive()
+            if (!active()) throw CancellationException()
+            return result
+        } finally {
+            file?.delete()
+        }
+    }
     suspend fun avatar(path: String) =
         perform(mapOf("kind" to "avatar", "path" to path, "method" to "GET"))
 
@@ -166,4 +186,10 @@ internal class PageSession(
             if (active()) trySendBlocking(it)
         }
     }.takeWhile { active() }
+}
+
+internal fun pageCacheFile(value: String, cache: File): File {
+    val uri = Uri.parse(value)
+    require(uri.scheme == "file")
+    return File(requireNotNull(uri.path)).canonicalFile.also { require(it.parentFile == cache.canonicalFile) }
 }

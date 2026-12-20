@@ -72,6 +72,7 @@ export type {
 export * from './screens/NessieScreen'
 export * from './screens/NessieBars'
 export * from './screens/NessieSheet'
+export { NessieAttachmentPreview } from './screens/NessieAttachmentPreview'
 
 // Conversation
 export type { NessieConversationRowProps } from './conversation/conversationRow'

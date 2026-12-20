@@ -85,15 +85,14 @@ internal fun MailThread(
             }
             message.rows("attachments").forEachIndexed { index, file ->
                 val name = file.text("filename").ifEmpty { file.text("name") }
-                val url = file.text("downloadPath").ifEmpty {
-                    val id = segment(message.id)
-                    if (id.isEmpty()) "" else clientsQuery("$endpoint/messages/$id/attachments/$index",
-                        mapOf("folder" to folder))
-                }
-                if (url.startsWith("$endpoint/messages/") && name.isNotEmpty()) {
-                    NessieAttachmentPill(name, onClick = if (actions.busy == null) ({ saveFile(url, name) }) else null)
+                val id = segment(message.id)
+                if (id.isNotEmpty() && name.isNotEmpty()) {
+                    val base = "$endpoint/messages/$id/attachments/$index"
+                    val url = clientsQuery(base, mapOf("folder" to folder))
+                    key(message.id, url) {
+                        PageAttachment(session, actions, name, url, file.attachmentContentType(), saveFile)
+                    }
                     PageButton(session.copy("Save to Nessie Documents"), actions.busy == null) {
-                        val base = "$endpoint/messages/${segment(message.id)}/attachments/$index"
                         saveDocument = MailFileSource(base, name, folder, grant.text("scope") == "personal")
                     }
                 }

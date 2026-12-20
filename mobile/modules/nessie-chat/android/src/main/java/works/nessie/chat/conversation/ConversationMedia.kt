@@ -1,13 +1,8 @@
 package works.nessie.chat
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.FileProvider
 import kotlinx.coroutines.delay
 import org.json.JSONObject
-import java.io.File
 import works.nessie.ui.*
 
 @Composable
@@ -64,29 +59,13 @@ internal fun conversationNext(page: JSONObject?): String {
 
 @Composable
 internal fun ConversationFile(session: PageSession, file: JSONObject) {
-    val context = LocalContext.current
+    val id = segment(file.id)
+    if (id.isEmpty()) return
     val actions = rememberActions()
     val copy = session.copy
     val name = file.text("filename").ifEmpty { file.conversationLabel().ifEmpty { copy("Files") } }
-    val path = "/api/attachments/${segment(file.id)}"
-    val mime = file.text("mime").ifEmpty { file.text("mimeType") }
-    val thumbnail = if (segment(file.id).isNotEmpty() &&
-        mime.lowercase() in setOf("image/png", "image/jpeg", "image/gif", "image/webp") &&
-        file.optLong("size") <= 5L * 1024 * 1024) {
-        val picture = readPage(path, 0) { session.avatar(path) }
-        menuPicture(picture.value.orEmpty())?.let { NessieRowLeading.Avatar(name, image = it, shape = NessieAvatarShape.Tile) }
-    } else null
-    NessieListRow(name, leading = thumbnail, accessory = NessieRowAccessory.Chevron, onClick = {
-        actions.submit(file.id, copy("Could not read the selected file.")) {
-            val local = Uri.parse(session.download(path, name))
-            val source = File(requireNotNull(local.path)).canonicalFile
-            require(local.scheme == "file" && source.parentFile == context.cacheDir.canonicalFile)
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.FileSystemFileProvider", source)
-            val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime.ifEmpty { "application/octet-stream" })
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            context.startActivity(Intent.createChooser(view, name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
-    })
+    val save = rememberMailFileSaver(session, actions)
+    PageAttachment(session, actions, name, "/api/attachments/$id", file.attachmentContentType(), save)
     if (actions.busy != null) NessieSpinner(label = copy("Loading…"))
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
 }

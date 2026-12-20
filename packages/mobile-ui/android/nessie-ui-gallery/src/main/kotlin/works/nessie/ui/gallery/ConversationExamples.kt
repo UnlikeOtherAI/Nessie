@@ -42,6 +42,7 @@ import works.nessie.ui.NessieScreen
 import works.nessie.ui.NessieScreenSurface
 import works.nessie.ui.NessieScreenWidth
 import works.nessie.ui.NessieSection
+import works.nessie.ui.NessieSheetSize
 import works.nessie.ui.NessieSelectSheet
 import works.nessie.ui.NessieSheet
 import works.nessie.ui.NessieSheetAction
@@ -193,10 +194,12 @@ internal fun ConversationExample(onBack: () -> Unit) {
  * - `NessieSelectSheet`: picking from a long list.
  * - `NessieConfirm`: before something that cannot be taken back. The button names the act.
  * - `NessieActions`: a few ways to go on from one tap.
+ * - `NessieAttachmentPreview`: a local attachment shown in a large sheet.
  * - `toast` on `NessieScreen`: a passing confirmation, with one action to take it back.
  */
 @Composable
 internal fun OverlaysExample(onBack: () -> Unit) {
+    var showPreview by remember { mutableStateOf(false) }
     var showRename by remember { mutableStateOf(false) }
     var showOwner by remember { mutableStateOf(false) }
     var showActions by remember { mutableStateOf(false) }
@@ -212,6 +215,12 @@ internal fun OverlaysExample(onBack: () -> Unit) {
         onDismissToast = { toast = null },
     ) {
         NessieSection(title = "Sheets", footer = "A sheet is for a task that ends where it started.") {
+            NessieListRow(
+                "Proof.pdf",
+                leading = NessieRowLeading.Icon(NessieIconName.FileText),
+                accessory = NessieRowAccessory.Chevron,
+                onClick = { showPreview = true },
+            )
             NessieListRow(
                 "Rename",
                 leading = NessieRowLeading.Icon(NessieIconName.Pencil),
@@ -246,6 +255,9 @@ internal fun OverlaysExample(onBack: () -> Unit) {
                 onClick = { toast = NessieToast("Client archived", actionTitle = "Undo") },
             )
         }
+    }
+    NessieSheet("Proof.pdf", showPreview, { showPreview = false }, size = NessieSheetSize.Large, scrolls = false) {
+        AttachmentExample(Modifier.weight(1f))
     }
     NessieSheet(
         "Rename client",

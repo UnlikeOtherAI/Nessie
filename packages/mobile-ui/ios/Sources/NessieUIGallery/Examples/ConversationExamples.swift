@@ -88,8 +88,10 @@ struct ConversationExample: View {
 /// - `nessieSelectSheet`: picking from a long list.
 /// - `nessieConfirm`: before something that cannot be taken back. The button names the act.
 /// - `nessieActions`: a few ways to go on from one tap.
+/// - `NessieAttachmentPreview`: a local attachment shown in a large sheet.
 /// - `nessieToast`: a passing confirmation, with one action to take it back.
 struct OverlaysExample: View {
+  @State private var showPreview = false
   @State private var showRename = false
   @State private var showOwner = false
   @State private var confirmDelete = false
@@ -101,6 +103,7 @@ struct OverlaysExample: View {
   var body: some View {
     NessieScreen(surface: .grouped) {
       NessieSection("Sheets", footer: "A sheet is for a task that ends where it started.") {
+        NessieListRow("Proof.pdf", leading: .icon(.fileText), accessory: .chevron) { showPreview = true }
         NessieListRow("Rename", leading: .icon(.pencil), accessory: .value(name)) { showRename = true }
         NessieListRow("Owner", leading: .icon(.person), accessory: .value(owner ?? "No one")) { showOwner = true }
       }
@@ -117,6 +120,9 @@ struct OverlaysExample: View {
       }
     }
     .nessieTopBar("Client")
+    .nessieSheet("Proof.pdf", isPresented: $showPreview, size: .large, scrolls: false) {
+      AttachmentExample()
+    }
     .nessieSheet(
       "Rename client", isPresented: $showRename,
       confirm: NessieSheetAction("Save", disabled: name.isEmpty) { showRename = false }

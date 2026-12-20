@@ -1,0 +1,205 @@
+package works.nessie.chat
+
+import android.content.ClipData
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.ImageDecoder
+import android.graphics.pdf.PdfRenderer
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.util.Locale
+import works.nessie.ui.*
+
+internal enum class PreviewKind { Image, Pdf }
+
+private val imageTypes = setOf("image/png", "image/jpeg", "image/jpg", "image/gif", "image/webp", "image/bmp")
+
+internal fun attachmentPreviewKind(mime: String, name: String): PreviewKind? {
+    val type = mime.substringBefore(';').trim().lowercase(Locale.ROOT)
+    return when {
+        type == "application/pdf" -> PreviewKind.Pdf
+        type in imageTypes -> PreviewKind.Image
+        type.isNotEmpty() && type != "application/octet-stream" -> null
+        else -> when (name.substringAfterLast('.', "").lowercase(Locale.ROOT)) {
+            "pdf" -> PreviewKind.Pdf
+            "png", "jpg", "jpeg", "gif", "webp", "bmp" -> PreviewKind.Image
+            else -> null
+        }
+    }
+}
+
+internal fun JSONObject.attachmentContentType(): String =
+    text("contentType").ifEmpty { text("mimeType").ifEmpty { text("mime") } }
+
+private const val previewByteLimit = 32L * 1024 * 1024
+private const val previewPixelLimit = 8L * 1024 * 1024
+private const val pdfEdge = 2048
+private val previewDecoding = Mutex()
+
+internal fun attachmentSampling(width: Int, height: Int): Int {
+    require(width > 0 && height > 0)
+    var sampling = 1
+    while (((width.toLong() + sampling - 1) / sampling) *
+        ((height.toLong() + sampling - 1) / sampling) > previewPixelLimit) {
+        sampling *= 2
+    }
+    return sampling
+}
+
+private fun decodeAttachment(file: File, fullResolution: Boolean): Bitmap {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        return ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+            val sample = attachmentSampling(info.size.width, info.size.height)
+            check(!fullResolution || sample == 1 && !info.isAnimated)
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            decoder.setTargetSampleSize(sample)
+        }
+    }
+    // Older decoders cannot guarantee that a partially decoded image is rejected.
+    check(!fullResolution)
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(file.path, bounds)
+    val options = BitmapFactory.Options().apply {
+        inSampleSize = attachmentSampling(bounds.outWidth, bounds.outHeight)
+    }
+    return checkNotNull(BitmapFactory.decodeFile(file.path, options))
+}
+
+private data class RenderedAttachment(val bitmap: Bitmap, val pages: Int = 1)
+
+private fun renderPdfPage(file: File, number: Int): RenderedAttachment {
+    val input = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+    val renderer = try { PdfRenderer(input) } catch (error: Exception) { input.close(); throw error }
+    renderer.use { pdf ->
+        pdf.openPage(number - 1).use { page ->
+            val largest = maxOf(page.width, page.height)
+            require(largest > 0)
+            val width = (page.width.toLong() * pdfEdge / largest).toInt().coerceAtLeast(1)
+            val height = (page.height.toLong() * pdfEdge / largest).toInt().coerceAtLeast(1)
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            bitmap.eraseColor(Color.WHITE)
+            page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            return RenderedAttachment(bitmap, pdf.pageCount)
+        }
+    }
+}
+
+@Composable
+internal fun ScopedAttachmentPreview(
+    session: PageSession, name: String, path: String, kind: PreviewKind, onClose: () -> Unit,
+    fullResolution: Boolean = false, onDisplayed: (() -> Unit)? = null, onFailure: (() -> Unit)? = null,
+) {
+    val cache = LocalContext.current.cacheDir
+    val copy = session.copy
+    val displayed by rememberUpdatedState(onDisplayed)
+    val failed by rememberUpdatedState(onFailure)
+    key(session.route.owner, LocalGrantRevision.current, path, kind) {
+        var retry by remember { mutableIntStateOf(0) }
+        var page by remember { mutableIntStateOf(1) }
+        var count by remember(retry) { mutableIntStateOf(1) }
+        var pdf by remember(retry) { mutableStateOf<File?>(null) }
+        var failure by remember(retry, page) { mutableStateOf(false) }
+        var rendered by remember(retry, page) { mutableStateOf<RenderedAttachment?>(null) }
+        LaunchedEffect(retry) {
+            try {
+                val result = session.previewAttachment(path, cache, previewByteLimit) { file ->
+                    if (kind == PreviewKind.Pdf) {
+                        pdf = file
+                        awaitCancellation()
+                    }
+                    previewDecoding.withLock {
+                        withContext(Dispatchers.IO) { RenderedAttachment(decodeAttachment(file, fullResolution)) }
+                    }
+                }
+                rendered = result
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                failure = true
+                failed?.invoke()
+            }
+        }
+        val source = pdf
+        LaunchedEffect(source, page) {
+            if (source == null) return@LaunchedEffect
+            try {
+                val result = previewDecoding.withLock {
+                    withContext(Dispatchers.IO) { renderPdfPage(source, page) }
+                }
+                if (!session.active()) throw CancellationException()
+                rendered = result
+                count = result.pages
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                failure = true
+                failed?.invoke()
+            }
+        }
+        NessieSheet(name, true, onClose, size = NessieSheetSize.Large, scrolls = false) {
+            val current = rendered
+            if (current != null && displayed != null) {
+                LaunchedEffect(current) {
+                    withFrameNanos { }
+                    if (session.active()) displayed?.invoke()
+                }
+            }
+            NessieAttachmentPreview(
+                name, current?.let { remember(it) { it.bitmap.asImageBitmap() } }, copy("Loading…"),
+                Modifier.weight(1f),
+                error = copy("Could not read the selected file.").takeIf { failure },
+                onRetry = { page = 1; retry++ },
+                page = page, pageCount = count, onPageChange = { page = it },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun PageAttachment(
+    session: PageSession, actions: PageActions, name: String, path: String, mime: String,
+    save: (String, String) -> Unit, fullResolution: Boolean = false,
+    onDisplayed: (() -> Unit)? = null, onFailure: (() -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    val kind = attachmentPreviewKind(mime, name)
+    val copy = session.copy
+    var open by remember(session.route.owner, LocalGrantRevision.current, name, path, kind) { mutableStateOf(false) }
+    val ready = actions.busy == null
+    NessieAttachmentPill(name, onClick = if (ready && kind != null) ({ open = true }) else null)
+    NessieButtonRow {
+        NessieButton(copy("Save"), { save(path, name) }, enabled = ready, size = NessieButtonSize.Compact)
+        NessieButton(copy("Share"), onClick = {
+            actions.submit("share-file", copy("Could not read the selected file.")) {
+                val file = pageCacheFile(session.download(path, name), context.cacheDir)
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.FileSystemFileProvider", file)
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = mime.substringBefore(';').trim().ifEmpty { "application/octet-stream" }
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    clipData = ClipData.newRawUri(name, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                if (session.active()) context.startActivity(Intent.createChooser(intent, name)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }, enabled = ready, size = NessieButtonSize.Compact)
+    }
+    if (open && kind != null) {
+        ScopedAttachmentPreview(session, name, path, kind, { open = false }, fullResolution, onDisplayed, onFailure)
+    }
+}
