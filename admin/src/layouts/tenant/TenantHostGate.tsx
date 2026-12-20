@@ -54,6 +54,8 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
     : <ActiveTenantHostGate>{children}</ActiveTenantHostGate>
 }
 
+const isTabActive = (): boolean => document.visibilityState === 'visible' && document.hasFocus()
+
 const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
   const { data, isLoading, isError: hostFailed } = useTenantHost()
   const { me, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam, token }
@@ -62,6 +64,7 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
   const switched = useRef<string | null>(null)
   const [switchState, setSwitchState] = useState<'idle' | 'switching' | 'failed'>('idle')
   const [waitExpired, setWaitExpired] = useState(false)
+  const [tabActive, setTabActive] = useState(isTabActive)
   const [focusGeneration, setFocusGeneration] = useState(0)
   const [addressFailed, setAddressFailed] = useState(false)
   const depart = useEntryDeparture()
@@ -69,15 +72,22 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
   const teamPrefix = currentTeamPath()
 
   useEffect(() => {
+    const syncBlur = () => setTabActive(isTabActive())
     const reclaim = () => {
+      const active = isTabActive()
+      setTabActive(active)
       if (document.visibilityState !== 'visible') return
       switched.current = null
+      if (active) setWaitExpired(false)
       setFocusGeneration((generation) => generation + 1)
     }
+    setTabActive(isTabActive())
     window.addEventListener('focus', reclaim)
+    window.addEventListener('blur', syncBlur)
     document.addEventListener('visibilitychange', reclaim)
     return () => {
       window.removeEventListener('focus', reclaim)
+      window.removeEventListener('blur', syncBlur)
       document.removeEventListener('visibilitychange', reclaim)
     }
   }, [])
@@ -121,7 +131,7 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
     // session back onto this address's team.
     if (departing) return
     if (recoveryHref || !team) return
-    if (tenantTeamSwitchNeeded(me, team) && (document.visibilityState !== 'visible' || !document.hasFocus())) return
+    if (tenantTeamSwitchNeeded(me, team) && !isTabActive()) return
     const key = `${team.externalOrgId}:${team.externalTeamId}`
     // Once per team per page load: a failed switch must leave the person where
     // they are rather than retrying forever against a team they cannot open.
@@ -169,6 +179,8 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
   // Holding on `switchState` alone would show a frame of the team the session
   // came from.
   const switchNeeded = team !== null && me !== null && tenantTeamSwitchNeeded(me, team)
+  const switchDeferredForFocus = Boolean(token) && !departing && !recoveryHref
+    && switchNeeded && switchState === 'idle' && !tabActive
 
   const render = tenantHostRender({
     hostKind: data?.kind === 'organisation' && teamPrefix ? 'team' : data?.kind ?? null,
@@ -215,10 +227,11 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
     : null
   const waiting = render === 'resolving' || render === 'waiting'
   useEffect(() => {
-    if (!waiting) { setWaitExpired(false); return }
+    if (!waiting || switchDeferredForFocus) { setWaitExpired(false); return }
+    setWaitExpired(false)
     const timer = window.setTimeout(() => setWaitExpired(true), 12_000)
     return () => window.clearTimeout(timer)
-  }, [waiting])
+  }, [waiting, switchDeferredForFocus, focusGeneration])
 
   if (waiting && waitExpired) return (
     <HostResolutionUnavailable
@@ -247,12 +260,12 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
     }
     // The app mounts only once the session is on this address's team; until
     // then nothing of the team the session came from is drawn.
-    if (render === 'waiting') return <EntryHold identity={opening} hasDeadline />
+    if (render === 'waiting') return <EntryHold identity={opening} hasDeadline={!switchDeferredForFocus} />
     return <>{children}</>
   }
 
   // Off a tenant host there is nothing that would render the wrong team underneath.
-  if (render === 'waiting') return <EntryHold hasDeadline />
+  if (render === 'waiting') return <EntryHold hasDeadline={!switchDeferredForFocus} />
   return <>{children}</>
 }
 
