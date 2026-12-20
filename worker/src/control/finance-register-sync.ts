@@ -1,7 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 import { safeFetch } from '@nessie/runtime'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import {
   RegisterSnapshotSchema,
   type RegisterSnapshot,
@@ -9,7 +8,6 @@ import {
 import {
   DEFAULT_REMINDER_DAYS,
   LIVE_REGISTER_CODES,
-  checkPolicy,
   computeDaysRemaining,
   computeNextReminderAt,
   createDefaultRegisterAdapterRegistry,
@@ -21,6 +19,12 @@ import {
   todayIsoInTimezone,
   type NationalRegisterAdapterRegistry,
 } from '@nessie/team-admin'
+import {
+  preloadComplianceTeamRoster,
+  resolveFinanceComplianceRecipientUserIds,
+  type ComplianceTeamRoster,
+  type ListUoaFinanceTeamMembersFn,
+} from './finance-compliance-recipients.js'
 
 export const FINANCE_REGISTER_SYNC_LOCK_NAME = 'finance-register-sync'
 export const FINANCE_REGISTER_SYNC_INTERVAL_MS = 30 * 60 * 1000
@@ -45,6 +49,7 @@ export interface ComplianceReminderDeliveryInput {
   }
   now: Date
   tx: Prisma.TransactionClient
+  roster?: ComplianceTeamRoster
 }
 
 export interface ComplianceReminderDeliveryResult {
@@ -63,6 +68,7 @@ export interface FinanceRegisterSweepOptions {
   companiesHouseApiKey?: string
   registry?: NationalRegisterAdapterRegistry
   deliverReminder?: DeliverComplianceReminderFn
+  listUoaTeamMembers?: ListUoaFinanceTeamMembersFn
 }
 
 const CLOSED_OBLIGATION_STATUSES = ['submitted', 'paid', 'waived', 'dismissed'] as const
@@ -109,34 +115,12 @@ async function deliverComplianceReminderViaUserAlerts(
   input: ComplianceReminderDeliveryInput,
 ): Promise<ComplianceReminderDeliveryResult> {
   const { obligation, now, tx } = input
-  const members = await tx.teamMember.findMany({
-    where: {
-      teamId: obligation.teamId,
-      user: { organizationMembers: { some: { organizationId: obligation.organizationId, deactivatedAt: null } } },
-    },
-    select: {
-      userId: true,
-      role: true,
-      user: { select: { organizationMembers: {
-        where: { organizationId: obligation.organizationId, deactivatedAt: null }, select: { role: true },
-      } } },
-    },
-  })
-  const seen = new Set<string>()
-  const userIds: string[] = []
-  for (const m of members) {
-    if (seen.has(m.userId)) continue
-    seen.add(m.userId)
-    const roleList = Array.from(new Set([
-      ...(m.role ? [m.role] : []), ...((m.user?.organizationMembers ?? []).map(om => om.role)),
-    ]))
-    const actorContext = AuthorizedActionContextSchema.parse({
-      actor: { actorType: 'user', actorId: m.userId, roles: roleList.length > 0 ? roleList : ['member'] },
-      tenant: { organizationId: obligation.organizationId, teamId: obligation.teamId },
-      actionContext: { requestId: `finance-compliance-reminder:${obligation.id}` },
-    })
-    if ((await checkPolicy(tx, actorContext, 'finance_cash', 'view')).allowed) userIds.push(m.userId)
-  }
+  const roster: ComplianceTeamRoster = input.roster ?? { kind: 'local' }
+  const userIds = await resolveFinanceComplianceRecipientUserIds(
+    tx,
+    { organizationId: obligation.organizationId, teamId: obligation.teamId, obligationId: obligation.id },
+    roster,
+  )
   if (userIds.length === 0) return { deliveredCount: 0 }
   const scheduleKey = obligation.nextReminderAt?.toISOString() ?? now.toISOString().slice(0, 10)
   const eventKey = `finance-compliance-reminder:${obligation.id}:${obligation.dueDate}:${scheduleKey}`
@@ -444,8 +428,15 @@ export async function sweepDueFinanceRegisterMonitors(
     const obTodayIso = todayIsoInTimezone(now, timeZone)
     const days = normalizeReminderDays(ob.reminderDaysBefore)
     try {
+      const roster = opts.deliverReminder
+        ? undefined
+        : await preloadComplianceTeamRoster(
+            prisma,
+            { organizationId: ob.organizationId, teamId: ob.teamId },
+            opts.listUoaTeamMembers,
+          )
       const advanced = await prisma.$transaction(async (tx) => {
-        const delivery = await deliverReminder({ obligation: ob, now, tx })
+        const delivery = await deliverReminder({ obligation: ob, now, tx, roster })
         if (delivery.deliveredCount <= 0 && !delivery.receiptId) {
           return false
         }

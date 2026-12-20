@@ -166,10 +166,12 @@ describe('worker finance-register-sync sweep & reminders', () => {
       },
       teamMember: {
         findMany: async () => [
-          { userId: entitledUserId, role: 'admin', user: { organizationMembers: [{ role: 'admin' }] } },
-          { userId: nonFinanceUserId, role: 'member', user: { organizationMembers: [{ role: 'member' }] } },
+          { userId: entitledUserId, role: 'member', user: { organizationMembers: [{ role: 'admin' }] } },
+          { userId: nonFinanceUserId, role: 'admin', user: { organizationMembers: [{ role: 'member' }] } },
         ],
       },
+      teamSectionRule: { findMany: async () => [] },
+      guestSetup: { count: async () => 0 },
       $queryRaw: async () => [{
         id: 'rule-finance-view',
         scope: 'team',
@@ -280,6 +282,8 @@ describe('worker finance-register-sync sweep & reminders', () => {
     let obligationUpdated = false
     const fakeTx = {
       teamMember: { findMany: async () => [] },
+      teamSectionRule: { findMany: async () => [] },
+      guestSetup: { count: async () => 0 },
       userAlert: { createMany: async () => ({ count: 0 }) },
       financeComplianceObligation: {
         updateMany: async () => {
