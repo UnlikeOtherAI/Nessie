@@ -73,9 +73,28 @@ class NessieChatModule : Module() {
                 if (!session.permits(path, section)) return@synchronized ""
                 val owner = UUID.randomUUID().toString()
                 admit(session.grant + mapOf("owner" to owner, "path" to path), session.origin)
-                session.owner?.let(::retire)
+                val previous = session.owner
+                val retain = path.startsWith("/compose/") && previous != null &&
+                    routes.value[previous]?.address?.startsWith("/compose/") == false
+                if (retain) session.parentOwner = previous else previous?.let(::retire)
+                if (!path.startsWith("/compose/")) {
+                    session.parentOwner?.let(::retire)
+                    session.parentOwner = null
+                }
                 session.owner = owner
                 owner
+            }
+        }
+        Function("dismissLaunchSheet") { child: String, parent: String ->
+            synchronized(grants) {
+                val session = launchSession ?: return@synchronized false
+                if (session.owner != child || session.parentOwner != parent || parent !in grants) {
+                    return@synchronized false
+                }
+                retire(child)
+                session.owner = parent
+                session.parentOwner = null
+                true
             }
         }
         Function("endLaunch") { synchronized(grants) { endLaunch() } }
@@ -117,6 +136,7 @@ class NessieChatModule : Module() {
 
     private fun endLaunch() {
         launchSession?.owner?.let(::retire)
+        launchSession?.parentOwner?.let(::retire)
         launchSession = null
     }
 

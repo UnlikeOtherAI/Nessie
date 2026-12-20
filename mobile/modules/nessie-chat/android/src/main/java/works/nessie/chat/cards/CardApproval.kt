@@ -161,15 +161,15 @@ private fun ApprovalMail(
         }
         val formatted = rendersHtml && draft.text("html").isNotBlank()
         val revision = wire.toString()
-        var reachedEnd by remember(id, revision) { mutableStateOf(false) }
+        var rendered by remember(id, revision) { mutableStateOf(false) }
         key(id, revision) {
-            FrozenMail(card.session, draft, formatted, onReachedEnd = { reachedEnd = true })
+            FrozenMail(card.session, draft, formatted, onRendered = { rendered = true })
         }
-        if (formatted && !reachedEnd) {
-            NessieNotice(card.session.mail("mail.reviewToEnd"))
+        if (formatted && !rendered) {
+            NessieSpinner(label = card.t("Loading…"))
             NessieLink(card.t("Open in web"), { card.session.emit("present-web") })
         }
-        val canSend = if (formatted) reachedEnd else draft.text("text").isNotBlank()
+        val canSend = if (formatted) rendered else draft.text("text").isNotBlank()
         ApprovalButtons(card, enabled, canSend, decide, send = true)
     }
 }

@@ -2,7 +2,10 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import org.json.JSONObject
+import java.text.DateFormat
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Locale
 import java.util.TimeZone
 import works.nessie.ui.*
 
@@ -197,17 +200,22 @@ private fun WorkOverview(session: PageSession, actions: PageActions) {
                     meta = listOfNotNull(number.format(current), difference).joinToString(" · "))
             }
             val days = data.rows("days")
+            val wireDay = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false }
+            val date = DateFormat.getDateInstance(DateFormat.MEDIUM, session.copy.locale)
+            fun dayLabel(day: JSONObject): String {
+                val raw = day.text("date")
+                return runCatching { date.format(checkNotNull(wireDay.parse(raw))) }.getOrDefault(raw)
+            }
             val kinds = listOf("opened", "closed")
             NessieTrendChart(
                 session.work("dashboard.conversations.chartLabel"),
                 kinds.map { kind -> NessieTrendSeries(session.work("dashboard.conversations.$kind"),
                     if (kind == "opened") NessieTone.Info else NessieTone.Success) },
-                days.map { day -> NessieTrendPoint(day.text("date"), kinds.map { day.optInt(it).toDouble() }) },
+                days.map { day -> NessieTrendPoint(dayLabel(day), kinds.map { day.optInt(it).toDouble() }) },
             )
             var showDays by remember(range) { mutableStateOf(false) }
-            PageButton(session.work("dashboard.conversations.chartLabel")) { showDays = !showDays }
-            if (showDays) {
-                for (day in days) NessieSection(title = day.text("date")) {
+            NessieDisclosure(session.work("dashboard.conversations.chartLabel"), showDays, { showDays = it }) {
+                for (day in days) NessieSection(title = dayLabel(day)) {
                     for (kind in kinds) {
                         NessieValueRow(session.work("dashboard.conversations.$kind"), number.format(day.optInt(kind)))
                     }

@@ -93,7 +93,8 @@ internal fun MailThread(
                     val base = "$endpoint/messages/$id/attachments/$index"
                     val url = clientsQuery(base, mapOf("folder" to folder))
                     key(message.id, url) {
-                        PageAttachment(session, actions, name, url, file.attachmentContentType(), saveFile)
+                        PageAttachment(session, actions, name, url, file.attachmentContentType(), saveFile,
+                            sizeBytes = file.optLong("sizeBytes", -1))
                     }
                     PageButton(session.copy("Save to Nessie Documents"), actions.busy == null) {
                         saveDocument = MailFileSource(base, name, folder, grant.text("scope") == "personal")
@@ -380,7 +381,9 @@ internal fun MailCompose(
         NessieTextField(subject, { subject = it }, session.mail("compose.subject"), enabled = enabled, maxLength = 500)
     }
     NessiePageMargin {
-        NessieTextArea(body, { body = it }, session.mail("compose.message"), enabled = enabled)
+        val label = session.mail("compose.message")
+        if (rich && enabled) EmailBodyEditor(session, label, body) { body = it }
+        else NessieTextArea(body, { body = it }, label, enabled = enabled)
     }
     val call by AgentCalls.current.collectAsState()
     if (enabled) {
@@ -388,12 +391,6 @@ internal fun MailCompose(
         NessieChipStrip {
             NessieChip(session.copy(if (rich) "Rich" else "Plain"), isSelected = rich, onClick = { rich = !rich })
             NessieChip(session.copy("Signature"), isSelected = signature, onClick = { signature = !signature })
-            for ((label, token) in listOf("Bold" to "**", "Italic" to "*", "List" to "- ", "Quote" to "> ")) {
-                NessieChip(session.copy(label), onClick = {
-                    rich = true
-                    body += if (token.endsWith(' ')) "\n$token" else " $token${session.copy("text")}$token"
-                })
-            }
         }
     }
     if (savedSnapshot == snapshot) PageNote(session.copy("Draft saved"))

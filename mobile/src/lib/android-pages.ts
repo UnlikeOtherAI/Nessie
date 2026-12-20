@@ -18,11 +18,15 @@ export function returningMenu(address: string) {
 
 export function returningSection(address: string, tablet: boolean) {
   if (address === '/comms' || address === '/dev') return returningMenu(address)
-  if (!isComposePage(address, tablet) || isComposeSheet(address)) return undefined
+  if (!isComposePage(address, tablet)) return undefined
   const [path, query] = address.split('?', 2)
   const params = new URLSearchParams(query)
   if (params.has('team') || params.has('teamId') || params.has('organizationId')) return undefined
   const area = path?.split('/')[1] ?? ''
+  if (isComposeSheet(address)) {
+    if (area !== 'compose') return undefined
+    return path?.startsWith('/compose/clients-') ? 'comms' : 'channels'
+  }
   if (['channels', 'alerts', 'threads', 'unread-messages'].includes(area)) return 'channels'
   return returningMenu(address)
 }

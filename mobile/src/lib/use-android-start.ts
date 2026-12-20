@@ -1,7 +1,7 @@
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BackHandler, Platform } from 'react-native'
-import { ANDROID_PAGE_HANDOFF_MS } from '@nessie/screen-bar'
+import { ANDROID_PAGE_HANDOFF_MS, isComposeSheet } from '@nessie/screen-bar'
 import type { NativeChatAction } from '../../modules/nessie-chat'
 import { ADMIN_URL } from '../app-variant'
 import { recordNativeDestination, returningSection } from './android-pages'
@@ -9,9 +9,11 @@ import { recordNativeDestination, returningSection } from './android-pages'
 type Transport = {
   restoreLaunch(origin: string, admin: string): Promise<{ scope: string[]; rejected: boolean }>
   openLaunch(address: string, section: string): string
+  dismissLaunchSheet(child: string, parent: string): boolean
   endLaunch(): void
 }
-type Page = { owner: string; address: string }
+type Entry = { owner: string; address: string }
+type Page = Entry & { parent?: Entry }
 export type AndroidHandoff = {
   scope: string[]
   path: string
@@ -57,8 +59,12 @@ export function useAndroidStart(input: {
     const section = returningSection(address, config.tablet)
     const owner = section && transport?.openLaunch(address, section)
     if (!owner) { hosted(address); return }
-    recordNativeDestination(history.current, address)
-    current.current = { owner, address }
+    const previous = current.current
+    const parent = isComposeSheet(address) && previous
+      ? previous.parent ?? (isComposeSheet(previous.address) ? undefined : previous)
+      : undefined
+    if (!parent) recordNativeDestination(history.current, address)
+    current.current = { owner, address, parent }
     setPage(current.current)
   }, [hosted])
 
@@ -82,7 +88,17 @@ export function useAndroidStart(input: {
 
   const back = useCallback(() => {
     const previous = history.current.at(-2)
-    if (!current.current || !previous || latest.current.covered) return false
+    const active = current.current
+    if (!active || latest.current.covered) return false
+    if (active.parent) {
+      if (transport?.dismissLaunchSheet(active.owner, active.parent.owner)) {
+        current.current = active.parent
+        setPage(active.parent)
+        setPainted(active.parent.owner)
+      } else open(active.parent.address)
+      return true
+    }
+    if (!previous) return false
     open(previous)
     return true
   }, [open])
@@ -111,7 +127,12 @@ export function useAndroidStart(input: {
   const receive = (event: NativeChatAction) => {
     const config = latest.current
     const route = current.current
-    if (!config.enabled || !route || route.owner !== event.owner) return
+    if (!config.enabled || !route) return
+    if (route.parent && route.parent.owner === event.owner && event.id === 'renew') {
+      hosted(route.address)
+      return
+    }
+    if (route.owner !== event.owner) return
     if (event.id === 'ready') {
       setPainted(route.owner)
       config.acknowledge(route.address)

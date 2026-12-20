@@ -28,7 +28,13 @@ test('a refreshed session can open a native address without assuming a different
     assert.equal(returningTab('admin'), undefined)
     assert.equal(returningMenu('/channels/inbox/all'), undefined)
   }
-  for (const path of ['/channels?team=other', '/comms/inbox?teamId=other', '/compose/project',
+  for (const path of ['/compose/channel?projectId=p', '/compose/project', '/compose/ticket']) {
+    assert.equal(returningSection(path, false), 'channels')
+  }
+  for (const path of ['/compose/clients-list', '/compose/clients-contacts', '/compose/clients-channel']) {
+    assert.equal(returningSection(path, true), 'comms')
+  }
+  for (const path of ['/channels?team=other', '/comms/inbox?teamId=other', '/compose/project?team=other',
     '/admin/agents', '//channels', '/account-menu', '/channels/../admin']) {
     assert.equal(returningSection(path, false), undefined)
   }

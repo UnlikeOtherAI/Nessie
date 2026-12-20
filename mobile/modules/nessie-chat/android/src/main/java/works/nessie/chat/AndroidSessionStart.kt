@@ -50,6 +50,8 @@ internal class AndroidSessionStart {
             .post("{}".toRequestBody("application/json".toMediaType())).build()
         val transport = client.newBuilder().retryOnConnectionFailure(false).callTimeout(10, TimeUnit.SECONDS).build()
         val data = transport.newCall(request).execute().use { response ->
+            if (settings.all != saved || cookies.getCookie(endpoint)?.split(';')?.map(String::trim)
+                    ?.singleOrNull { it.startsWith("$name=") } != cookie) return null
             val updates = response.headers("Set-Cookie").filter { it.startsWith("$name=") }
             if (updates.isNotEmpty()) {
                 for (update in updates) cookies.setCookie(endpoint, update)
@@ -87,10 +89,17 @@ internal class AndroidSessionStart {
 
     class Session(val origin: String, val grant: Map<String, String>, val sections: Set<String>?) {
         var owner: String? = null
+        var parentOwner: String? = null
         // App shortcuts and push URLs are hints. Use the freshly issued policy and
         // require that the address actually belongs to the requested section.
         fun permits(address: String, section: String): Boolean {
             val root = address.substringBefore('?').removePrefix("/").substringBefore('/')
+            if (root == "compose") return when (address.substringBefore('?')) {
+                "/compose/channel", "/compose/project", "/compose/ticket" -> section == "channels"
+                "/compose/clients-list", "/compose/clients-contacts", "/compose/clients-channel",
+                "/compose/clients-intro" -> section == "comms" && sections?.contains(section) != false
+                else -> false
+            }
             return when (section) {
                 "channels" -> root in setOf("channels", "threads", "unread-messages", "alerts")
                 "comms" -> root in setOf("comms", "mail", "calendar") && sections?.contains(section) != false

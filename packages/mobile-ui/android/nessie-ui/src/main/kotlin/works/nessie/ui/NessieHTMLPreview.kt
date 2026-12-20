@@ -29,10 +29,10 @@ fun NessieHTMLPreview(
     allowRemoteImages: Boolean = false,
     viewportWidth: Int? = null,
     onLink: ((String) -> Unit)? = null,
-    onReachedEnd: (() -> Unit)? = null,
+    onRendered: (() -> Unit)? = null,
 ) {
     val link = rememberUpdatedState(onLink)
-    val end = rememberUpdatedState(onReachedEnd)
+    val rendered = rememberUpdatedState(onRendered)
     key(html, allowRemoteImages, viewportWidth) {
         AndroidView(
             modifier = modifier.fillMaxWidth().height(height),
@@ -41,18 +41,16 @@ fun NessieHTMLPreview(
                     var ready = false
                     var reported = false
 
-                    fun reportEnd() {
-                        if (ready && !reported && this.height > 0 && contentHeight > 0 &&
-                            !canScrollVertically(1) && !canScrollHorizontally(1)
-                        ) {
+                    fun reportVisibleContent() {
+                        if (ready && !reported && this.height > 0 && contentHeight > 0) {
                             reported = true
-                            end.value?.invoke()
+                            rendered.value?.invoke()
                         }
                     }
 
-                    override fun onScrollChanged(x: Int, y: Int, oldX: Int, oldY: Int) {
-                        super.onScrollChanged(x, y, oldX, oldY)
-                        reportEnd()
+                    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+                        super.onSizeChanged(w, h, oldw, oldh)
+                        reportVisibleContent()
                     }
 
                     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -96,7 +94,7 @@ fun NessieHTMLPreview(
                             view.postVisualStateCallback(0, object : WebView.VisualStateCallback() {
                                 override fun onComplete(requestId: Long) {
                                     ready = !failed
-                                    reportEnd()
+                                    reportVisibleContent()
                                 }
                             })
                         }

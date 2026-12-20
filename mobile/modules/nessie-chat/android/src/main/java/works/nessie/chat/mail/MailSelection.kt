@@ -20,6 +20,7 @@ private fun JSONObject.selectionId(account: AndroidMailAccount?, folder: String?
 internal fun MailThreadRows(
     session: PageSession, rows: List<JSONObject>, accounts: List<JSONObject>, account: AndroidMailAccount?,
     folder: String?, path: String, actions: PageActions,
+    reading: MailSelectionId?, onRead: ((MailSelectionId) -> Unit)?,
 ) {
     val copy = session.copy
     val items = rows.mapNotNull { item -> item.selectionId(account, folder)?.let { it to item } }.toMap()
@@ -83,10 +84,11 @@ internal fun MailThreadRows(
                 editing -> null
                 else -> NessieRowAccessory.Chevron
             },
-            isSelected = chosen,
+            isSelected = chosen || !editing && id == reading,
             isEmphasized = row.optBoolean("unread"),
             onClick = if (!enabled) null else ({
                 if (editing) selection = if (chosen) selection - id else selection + id
+                else if (onRead != null) onRead(id)
                 else session.open(clientsQuery(id.account.path + "/threads/" + segment(id.thread), mapOf("folder" to id.folder)))
             }),
         )

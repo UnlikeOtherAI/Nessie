@@ -304,7 +304,8 @@ internal fun InboxMessage(
             val path = file.text("downloadUrl").ifEmpty { file.text("url").ifEmpty { file.text("downloadPath") } }
             if (path.startsWith("/api/attachments/") || path.startsWith("$base/")) {
                 key(path) {
-                    PageAttachment(session, actions, name, path, file.attachmentContentType(), saveFile)
+                    PageAttachment(session, actions, name, path, file.attachmentContentType(), saveFile,
+                        sizeBytes = file.optLong("sizeBytes", -1))
                 }
             } else PageNote(name)
         }

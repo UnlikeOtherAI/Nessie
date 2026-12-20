@@ -25,7 +25,7 @@ import java.io.File
 import java.util.Locale
 import works.nessie.ui.*
 
-internal enum class PreviewKind { Image, Pdf }
+internal enum class PreviewKind { Image, Pdf, Text, Word, Slides, Workbook }
 
 private val imageTypes = setOf("image/png", "image/jpeg", "image/jpg", "image/gif", "image/webp", "image/bmp")
 
@@ -34,9 +34,17 @@ internal fun attachmentPreviewKind(mime: String, name: String): PreviewKind? {
     return when {
         type == "application/pdf" -> PreviewKind.Pdf
         type in imageTypes -> PreviewKind.Image
+        type in setOf("text/plain", "text/csv", "text/markdown", "text/tab-separated-values") -> PreviewKind.Text
+        type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" -> PreviewKind.Word
+        type == "application/vnd.openxmlformats-officedocument.presentationml.presentation" -> PreviewKind.Slides
+        type == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" -> PreviewKind.Workbook
         type.isNotEmpty() && type != "application/octet-stream" -> null
         else -> when (name.substringAfterLast('.', "").lowercase(Locale.ROOT)) {
             "pdf" -> PreviewKind.Pdf
+            "txt", "md", "csv", "tsv" -> PreviewKind.Text
+            "docx" -> PreviewKind.Word
+            "pptx" -> PreviewKind.Slides
+            "xlsx" -> PreviewKind.Workbook
             "png", "jpg", "jpeg", "gif", "webp", "bmp" -> PreviewKind.Image
             else -> null
         }
@@ -61,11 +69,17 @@ internal fun attachmentSampling(width: Int, height: Int): Int {
     return sampling
 }
 
+internal fun reviewableImage(width: Int, height: Int, heapBytes: Long): Boolean =
+    width > 0 && height > 0 && width.toLong() * height <= minOf(24L * 1024 * 1024, heapBytes / 12)
+
 private fun decodeAttachment(file: File, fullResolution: Boolean): Bitmap {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         return ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
-            val sample = attachmentSampling(info.size.width, info.size.height)
-            check(!fullResolution || sample == 1 && !info.isAnimated)
+            val size = info.size
+            val sample = if (fullResolution) {
+                check(reviewableImage(size.width, size.height, Runtime.getRuntime().maxMemory()))
+                1
+            } else attachmentSampling(size.width, size.height)
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             decoder.setTargetSampleSize(sample)
         }
@@ -109,6 +123,10 @@ internal fun ScopedAttachmentPreview(
     val displayed by rememberUpdatedState(onDisplayed)
     val failed by rememberUpdatedState(onFailure)
     key(session.route.owner, LocalGrantRevision.current, path, kind) {
+        if (kind != PreviewKind.Pdf && kind != PreviewKind.Image) {
+            DocumentTextPreview(session, name, path, cache, kind, onClose)
+            return@key
+        }
         var retry by remember { mutableIntStateOf(0) }
         var page by remember { mutableIntStateOf(1) }
         var count by remember(retry) { mutableIntStateOf(1) }
@@ -175,29 +193,40 @@ internal fun PageAttachment(
     session: PageSession, actions: PageActions, name: String, path: String, mime: String,
     save: (String, String) -> Unit, fullResolution: Boolean = false,
     onDisplayed: (() -> Unit)? = null, onFailure: (() -> Unit)? = null,
+    sizeBytes: Long = -1,
 ) {
     val context = LocalContext.current
     val kind = attachmentPreviewKind(mime, name)
     val copy = session.copy
     var open by remember(session.route.owner, LocalGrantRevision.current, name, path, kind) { mutableStateOf(false) }
     val ready = actions.busy == null
-    NessieAttachmentPill(name, onClick = if (ready && kind != null) ({ open = true }) else null)
+    val size = remember(context, copy.locale, sizeBytes) {
+        if (sizeBytes < 0) null else {
+            val config = android.content.res.Configuration(context.resources.configuration).apply { setLocale(copy.locale) }
+            android.text.format.Formatter.formatFileSize(context.createConfigurationContext(config), sizeBytes)
+        }
+    }
+    fun openFile(share: Boolean) {
+        actions.submit("open-file", copy("Could not read the selected file.")) {
+            val file = pageCacheFile(session.download(path, name), context.cacheDir)
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.FileSystemFileProvider", file)
+            val contentType = mime.substringBefore(';').trim().ifEmpty { "application/octet-stream" }
+            val intent = if (share) Intent(Intent.ACTION_SEND).apply {
+                type = contentType
+                putExtra(Intent.EXTRA_STREAM, uri)
+            } else Intent(Intent.ACTION_VIEW).setDataAndType(uri, contentType)
+            intent.clipData = ClipData.newRawUri(name, uri)
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (session.active()) context.startActivity(Intent.createChooser(intent, name)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+    NessieAttachmentPill(name, detail = size, onClick = if (ready) ({
+        if (kind != null) open = true else openFile(false)
+    }) else null)
     NessieButtonRow {
         NessieButton(copy("Save"), { save(path, name) }, enabled = ready, size = NessieButtonSize.Compact)
-        NessieButton(copy("Share"), onClick = {
-            actions.submit("share-file", copy("Could not read the selected file.")) {
-                val file = pageCacheFile(session.download(path, name), context.cacheDir)
-                val uri = FileProvider.getUriForFile(context, "${context.packageName}.FileSystemFileProvider", file)
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = mime.substringBefore(';').trim().ifEmpty { "application/octet-stream" }
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    clipData = ClipData.newRawUri(name, uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
-                if (session.active()) context.startActivity(Intent.createChooser(intent, name)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }
-        }, enabled = ready, size = NessieButtonSize.Compact)
+        NessieButton(copy("Share"), { openFile(true) }, enabled = ready, size = NessieButtonSize.Compact)
     }
     if (open && kind != null) {
         ScopedAttachmentPreview(session, name, path, kind, { open = false }, fullResolution, onDisplayed, onFailure)
