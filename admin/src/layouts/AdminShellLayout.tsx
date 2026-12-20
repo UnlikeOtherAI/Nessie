@@ -50,7 +50,6 @@ import { LocalBackProvider } from '../navigation/LocalBackContext';
 import { signInContinuationState } from '../lib/sign-in-continuation';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
 const HelpPageTools = lazy(() => import('./admin-shell/HelpPageTools').then((m) => ({ default: m.HelpPageTools })));
-const ClientsIntroGate = lazy(() => import('./admin-shell/ClientsIntroGate').then((m) => ({ default: m.ClientsIntroGate })));
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
 import { useAppViewport } from '../navigation/app-viewport';
 import { SeededRoute, useShellRoutes } from '../navigation/SeededRoute';
@@ -553,10 +552,6 @@ const AuthenticatedAdminShellLayout = () => {
                 </div>
 
                 {showWebTabBar && <MobileTabBar />}
-                {/* Clients is behind its introduction until the trial is started
-                    (ClientsIntroGate): one gate for every /comms route. Mail is a
-                    person's own connected mailbox and stays open to them. */}
-                {shell.isCommsRoute && shell.pathname.startsWith('/comms') ? <Suspense fallback={null}><ClientsIntroGate /></Suspense> : null}
                 {(tabletToolbar || (!tabletSidebar && (nativeIPadApp || nativePhoneApp))) && <TeamSwitcher variant="native-bridge" />}
                 {(tabletToolbar || (!tabletSidebar && (nativeIPadApp || nativePhoneApp))) ? (
                   <UserMenuTrigger

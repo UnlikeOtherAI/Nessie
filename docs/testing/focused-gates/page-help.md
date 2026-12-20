@@ -14,9 +14,9 @@ are controlled; this does not establish live model inference or native builds.
 Run `node admin/e2e/help-header/drawer.mjs` locally and headless with
 `HELP_HEADER_EVIDENCE_DIR` outside the checkout and a free `NAV_E2E_ADMIN_PORT`.
 It checks shared, help-only and chat-only header toggles, Help and Assistant
-modes, draft retention, close/reopen and Escape at 1280 and 390 px. The real Clients trial
-dialog must cover an open assistant, retain focus, and restore the rail after
-Start or Escape. `HELP_HEADER_PHASE=before` captures matching base evidence.
+modes, draft retention, close/reopen and Escape at 1280 and 390 px. A blocking
+dialog covers an open assistant, retains focus and restores the rail after
+Continue or Escape. `HELP_HEADER_PHASE=before` captures matching base evidence.
 
 `test:ui:page-assistants` through Turbo on `@nessie/admin`, with `DATABASE_URL`
 exported, checks the specialist tab contract, portal provider/state retention

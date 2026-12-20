@@ -41,7 +41,6 @@
   "start": {
     "title": "웹사이트 채팅으로 시작하세요",
     "steps": [
-      "<strong>Clients</strong>를 열고 <strong>한 달 동안 Clients 무료 체험</strong>을 누르세요.",
       "답변할 내용을 <strong>문서</strong>의 폴더 하나에 넣으세요.",
       "<channels>웹사이트 채팅</channels>을 추가하고, 에이전트와 그 폴더를 고른 뒤, 코드 한 줄을 사이트에 붙여 넣으세요.",
       "<strong>승인용 초안</strong>으로 시작해 에이전트가 쓰는 내용을 읽어 보세요. 믿을 수 있게 되면 <strong>자동 답장</strong>으로 바꾸세요."

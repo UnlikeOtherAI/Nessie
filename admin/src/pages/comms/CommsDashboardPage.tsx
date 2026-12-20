@@ -11,7 +11,6 @@ import { MergeSuggestionsCard } from '../../components/features/comms/dashboard/
 import { TeamMembersCard } from '../../components/features/comms/dashboard/TeamMembersCard'
 import { ClientsHelpRail } from '../../components/features/comms/setup/ClientsHelpRail'
 import { ClientsSetupGuide } from '../../components/features/comms/setup/ClientsSetupGuide'
-import { isFirstTime } from '../../facades/comms/clients-setup-state'
 import { Button } from '../../components/primitives/Button'
 import { Icon } from '../../components/primitives/icons'
 import { useSearchParamPatch } from '../../hooks/useUrlParams'
@@ -36,7 +35,7 @@ const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 /**
  * The Clients home (docs/plans/2026-09-28-comms/dashboard.md §4 and §7). A
  * team with no channel yet reads the two setup steps where the cards will
- * be, behind an introduction the first time; a team at work reads lifecycle
+ * be. A team at work reads lifecycle
  * stages, the merge suggestions waiting for an answer, the open queue beside
  * the people working it, and how many conversations opened and closed. Every
  * choice on it lives in the URL.
@@ -52,17 +51,9 @@ export const CommsDashboardPage = () => {
   const help = useHelpRail('clients-home')
   const [addingChannel, setAddingChannel] = useState(false)
 
-  // Set-up is read from structural facts: a channel the reader can see, and
-  // the active team's chosen CRM; the introduction in front of a first-time
-  // section is the shell's (ClientsIntroGate).
   const activeTeamId = me?.context.teamId ?? ''
-  const activeAuthority = authorities.data?.authorities.find((row) => row.teamId === activeTeamId)
-  const setup = {
-    channels: endpoints,
-    loaded: !teamsLoading && endpointsQuery.isSuccess,
-    recordsProvider: activeAuthority?.provider ?? null,
-  }
-  const firstTime = isFirstTime(setup)
+  const channelsLoaded = !teamsLoading && endpointsQuery.isSuccess
+  const hasChannels = endpoints.length > 0
 
   // A linked team is trusted until the team list arrives (the server refuses
   // one the reader cannot see); after that an unknown team reads as All teams.
@@ -76,7 +67,7 @@ export const CommsDashboardPage = () => {
   const memberStatus = readMemberStatus(params.get('memberStatus'))
   const memberPage = readPage(params.get('memberPage'))
   const suggestionPage = readPage(params.get('suggestionPage'))
-  const showCards = setup.loaded && !firstTime
+  const showCards = channelsLoaded && hasChannels
   const lifecycle = useCommsOverviewLifecycle(teamId, showCards)
   const queue = useCommsOverviewQueue(tab, inboxPage, teamId, showCards)
   const team = useCommsOverviewTeam(teamId || memberTeamId, showCards)
@@ -179,7 +170,7 @@ export const CommsDashboardPage = () => {
           title={t('dashboard.title')}
         />
         <div className="comms-dashboard-surface admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
-          {!setup.loaded ? null : firstTime ? (
+          {!channelsLoaded ? null : !hasChannels ? (
             <ClientsSetupGuide
               canAddChannel={Boolean(activeTeamId)}
               channels={endpoints}

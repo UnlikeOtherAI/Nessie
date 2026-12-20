@@ -41,7 +41,6 @@
   "start": {
     "title": "Začněte chatem na webu",
     "steps": [
-      "Otevřete <strong>Klienty</strong> a stiskněte <strong>Vyzkoušet Klienty zdarma na měsíc</strong>.",
       "Své odpovědi dejte do jedné složky v <strong>Dokumentech</strong>.",
       "Přidejte <channels>chat na webu</channels>, vyberte agenta a tuto složku a vložte jeden řádek kódu do svého webu.",
       "Začněte volbou <strong>Koncepty ke schválení</strong> a čtěte, co agent píše. Až mu budete důvěřovat, přepněte na <strong>Odpovídá automaticky</strong>."

@@ -265,7 +265,6 @@
   "before": {
     "title": "Avant de commencer",
     "items": [
-      "La première fois que vous ouvrez Clients, il propose <strong>Essayer Clients gratuitement pendant un mois</strong>. Rien n’est facturé tant que vous ne choisissez pas une offre.",
       "Les conversations arrivent dès qu’un canal est connecté. Tout membre de l’équipe peut en connecter un, pour lui-même ou pour l’équipe ; voir <channels>Canaux clients</channels>."
     ]
   },

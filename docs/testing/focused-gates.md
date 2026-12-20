@@ -719,7 +719,7 @@ The focused Turbo gates and desktop/phone journeys are in [document agent gates]
 ## Page Help and chat
 
 See [Page Help and chat gates](focused-gates/page-help.md) for the header, drawer
-and Clients trial popup journeys.
+and blocking dialog journeys.
 
 Organisation-scoped tenant sign-in uses `test:tenant-organization` through Turbo
 for `@nessie/api`, `@nessie/admin` and `@nessie/client-core`, with `DATABASE_URL`

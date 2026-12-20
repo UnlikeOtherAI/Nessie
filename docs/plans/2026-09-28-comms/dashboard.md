@@ -481,35 +481,18 @@ the customer panel and Contacts through the contact once one exists. The
 Contacts page title reads **Contacts** to match the menu. The accessible label
 stays the customer's name.
 
-## 7. First visit: introduction, setup steps and help rail
+## 7. First visit: setup steps and help rail
 
 Added by the first-run review of 2026-10-10
 ([review](../2026-10-10-clients-first-run-review.md)). The Dashboard is the
-section's home, so it is where a team that has set nothing up is met.
+section's home. A team with no connected channels opens the setup guide
+directly. Links to other Clients pages open their own screens.
 
 **What "first time" means.** A structural fact, never a guess from content:
 the reader can see no Clients channel at all (`useCommsEndpoints` answers an
 empty list). A chosen CRM alone does not end it, because without a channel
-the Inbox is still empty and the steps are still the page. The decision lives
-in `facades/comms/clients-setup-state.ts`.
-
-**The introduction** (`ClientsIntroDialog`, mounted by the shell as
-`ClientsIntroGate` over every `/comms` route, so a deep link meets it as the
-home does; Mail, a person's own connected mailbox, stays open to them) is the shared `Dialog` in front of a
-first-time section until the trial is started in this browser: the three
-things Clients does — one inbox across email, Facebook, Instagram, SMS and
-WhatsApp; agents that answer from the team's documents and saved replies
-within the role set per channel; the people and businesses behind the
-conversations, kept in Nessie or HubSpot — a line that the first month is
-free and nothing is charged until a plan is chosen, and one choice: **Try
-Clients free for a month** or **Go back**. Only starting the trial opens the
-section, remembered under `nessie.admin.clients.trial-started`; Go back,
-Escape and the close button all return to the screen the person came from
-(the shared Back resolver, else the home), and the introduction stands again
-next time. The second pass changed this from a dismissable "Not now": a
-person who declined was let into the section anyway, which made the choice
-meaningless. The trial is still wording — no entitlement, billing or
-server-side gating exists — and the review records that.
+the Inbox is still empty and the steps are still the page. The Dashboard
+makes this decision after the channel query has succeeded.
 
 **The setup steps** (`ClientsSetupGuide`, on the shared `SetupStep` the
 Computers page also uses) stand where the cards will be while the section is

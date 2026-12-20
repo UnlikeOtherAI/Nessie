@@ -265,7 +265,6 @@
   "before": {
     "title": "Başlamadan önce",
     "items": [
-      "Clients’ı ilk açtığınızda <strong>Clients’ı bir ay ücretsiz deneyin</strong> seçeneğini sunar. Bir plan seçene kadar hiçbir ücret alınmaz.",
       "Bir kanal bağlandığında konuşmalar gelmeye başlar. Ekipteki herkes kendisi ya da ekip için bir kanal bağlayabilir; bkz. <channels>Müşteri kanalları</channels>."
     ]
   },

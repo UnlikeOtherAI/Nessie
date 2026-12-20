@@ -79,38 +79,37 @@ try {
       if (!before && (shared || width === 390)) await rail.waitFor({ state: 'hidden' })
       receipts.push({ width, variant, headerToggle: width === 1280 && !before })
     }
-    await page.goto(ADMIN_URL + '/e2e/help-header/index.html?simple=1&assistantFixture=1&helpOpen=1&intro=1')
-    const intro = page.getByTestId('clients-intro')
-    await intro.waitFor()
+    await page.goto(ADMIN_URL + '/e2e/help-header/index.html?simple=1&assistantFixture=1&helpOpen=1&blocking=1')
+    const dialog = page.getByRole('dialog', { name: 'Make a decision' })
+    await dialog.waitFor()
     const rail = page.locator('[data-testid="help-rail"]:visible:not([inert] *):not([hidden] *)')
     await rail.waitFor()
-    await shot('clients-intro')
+    await shot('blocking-dialog')
     if (!before) {
       const coversRail = await rail.evaluate((node) => {
         const box = node.getBoundingClientRect()
-        const dialog = document.querySelector('[data-testid="clients-intro"]').closest('[role="dialog"]')
+        const dialog = document.querySelector('[role="dialog"]')
         const scrim = dialog.parentElement
         return scrim.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
       })
-      assert.ok(coversRail, 'Clients introduction and its scrim cover the assistant')
+      assert.ok(coversRail, 'The blocking dialog and its scrim cover the assistant')
       for (let index = 0; index < 6; index += 1) {
         await page.keyboard.press('Tab')
-        assert.ok(await intro.evaluate((node) => node.closest('[role="dialog"]').contains(document.activeElement)),
-          'Focus stays in the Clients decision')
+        assert.ok(await dialog.evaluate((node) => node.contains(document.activeElement)), 'Focus stays in the dialog')
       }
-      await page.getByTestId('clients-intro-start').click()
-      await intro.waitFor({ state: 'hidden' })
+      await dialog.getByRole('button', { name: 'Continue', exact: true }).click()
+      await dialog.waitFor({ state: 'hidden' })
       await rail.waitFor()
       await page.reload()
-      await intro.waitFor()
+      await dialog.waitFor()
       await page.keyboard.press('Escape')
-      await intro.waitFor({ state: 'hidden' })
+      await dialog.waitFor({ state: 'hidden' })
       await rail.waitFor()
     }
     assert.deepEqual(errors, [])
-    receipts.push({ width, clientsIntro: !before, errors })
+    receipts.push({ width, blockingDialog: !before, errors })
     await context.close()
-    console.log((before ? 'Captured' : 'Passed') + ' help drawer and Clients popup at ' + width + 'px')
+    console.log((before ? 'Captured' : 'Passed') + ' help drawer and blocking dialog at ' + width + 'px')
   }
   await writeFile(resolve(output, (before ? 'before' : 'after') + '-receipt.json'), JSON.stringify(receipts, null, 2))
 } finally { await browser?.close(); await server.close() }

@@ -56,7 +56,6 @@
   "start": {
     "title": "Empieza en una tarde",
     "steps": [
-      "Abre <strong>Clientes</strong> y pulsa <strong>Prueba Clientes gratis durante un mes</strong>.",
       "En <strong>Admin</strong> › <strong>Clientes</strong> › <strong>Canales</strong>, añade un <channels>chat de la web o tu página de Facebook</channels>.",
       "Pon un agente en el canal y elige <strong>Borradores para aprobar</strong>, para que veas cada respuesta antes de que salga.",
       "<crm>Importa tus contactos</crm> desde un spreadsheet y mete a los clientes habituales en una lista.",
