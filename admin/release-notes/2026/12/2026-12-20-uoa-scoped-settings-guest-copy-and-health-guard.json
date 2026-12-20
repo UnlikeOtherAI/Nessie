@@ -1,9 +1,0 @@
-{
-  "schema": 1,
-  "title": "Fix UOA member scoped settings, guest invite conflict copy, and System health access guard",
-  "changes": [
-    "Newly joined UnlikeOtherAI members can now read and save their own scoped personal settings (such as time zone and appearance) without local membership rows, while team and organisation scopes continue to require live administrator standing.",
-    "Inviting an existing team member as a project guest now shows a clear localised explanation telling you to add them from the project's People settings instead of a generic error.",
-    "Non-super-admin visitors opening System health directly now see a single access-denied view with the System health heading instead of a duplicated Super users refusal."
-  ]
-}

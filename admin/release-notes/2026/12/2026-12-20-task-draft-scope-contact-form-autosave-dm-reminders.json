@@ -1,9 +1,0 @@
-{
-  "schema": 1,
-  "title": "Scoped task drafts, reliable contact form autosave, and clean new agent DM reminders",
-  "changes": [
-    "Scope new-task drafts by project and board (with a separate global slot for the Create menu) so unsubmitted drafts no longer bleed across projects or boards.",
-    "Serialize and coalesce public contact form and signup form autosave writes against the latest local field state so rapid edits such as toggling Required and immediately adding a field never overwrite each other.",
-    "Allow live DM participants to read pending reminders on default DM threads and skip polling reminders on unstarted agent DM home screens so new agent DMs no longer trigger 404 requests."
-  ]
-}
