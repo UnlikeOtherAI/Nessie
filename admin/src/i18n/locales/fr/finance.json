@@ -2017,5 +2017,149 @@
       "invalid": "Vérifiez les informations saisies et réessayez.",
       "unavailable": "Impossible de charger les entités. Réessayez."
     }
+  },
+  "compliance": {
+    "title": "Conformité et registres",
+    "subtitle": "Suivez les échéances légales, les changements de registres et les formats d’export de 28 pays.",
+    "navLabel": "Conformité et registres",
+    "allEntities": "Toutes les entités",
+    "kpis": {
+      "overdue": "Échéances dépassées",
+      "dueSoon": "Sous 30 jours",
+      "changes": "Changements à revoir",
+      "monitors": "Suivis actifs"
+    },
+    "tabs": {
+      "deadlines": "Échéances",
+      "registers": "Registres nationaux",
+      "catalogue": "Exports 28 pays"
+    },
+    "actions": {
+      "openCompliance": "Conformité et registres",
+      "entityCalendar": "Calendrier",
+      "seedYear": "Générer le calendrier {{year}}",
+      "addDeadline": "Ajouter un rappel / échéance",
+      "saveDeadline": "Enregistrer l’échéance",
+      "markSubmitted": "Marquer déposé",
+      "adjust": "Ajuster date et rappels",
+      "saveAdjustment": "Enregistrer",
+      "addMonitor": "Surveiller un registre",
+      "saveMonitor": "Enregistrer le suivi",
+      "openPortal": "Ouvrir le portail",
+      "checkNow": "Vérifier maintenant",
+      "recordCheck": "Saisir une vérification",
+      "saveCheck": "Enregistrer",
+      "acknowledge": "Valider"
+    },
+    "fields": {
+      "entityFilter": "Filtrer par entité",
+      "entity": "Entité juridique",
+      "title": "Titre",
+      "authority": "Autorité",
+      "dueDate": "Échéance",
+      "category": "Catégorie",
+      "exportFormat": "Format d’export",
+      "cadence": "Périodicité",
+      "exportDialect": "Dialecte d’export (facultatif)",
+      "reminders": "Jours de rappel avant (séparés par virgules)",
+      "notes": "Notes (facultatif)",
+      "adjustmentReason": "Motif de l’ajustement",
+      "externalCompanyId": "Identifiant externe",
+      "monitorMode": "Mode de suivi",
+      "legalName": "Raison sociale",
+      "companyStatus": "Statut de la société",
+      "vatStatus": "Statut TVA",
+      "accountsNextDue": "Prochain dépôt des comptes",
+      "confirmationNextDue": "Prochaine confirmation",
+      "publishedDate": "Date de publication"
+    },
+    "status": {
+      "submitted": "Déposé",
+      "dismissed": "Ignoré",
+      "seeded": "{{count}} échéances générées pour {{year}}.",
+      "deadlineCreated": "Échéance ajoutée.",
+      "deadlineUpdated": "Échéance mise à jour.",
+      "monitorSaved": "Suivi de registre enregistré.",
+      "checkChanged": "Vérification enregistrée ({{count}} changements détectés).",
+      "checkUnchanged": "Registre vérifié. Aucun changement.",
+      "changeAcknowledged": "Changement validé."
+    },
+    "countdown": {
+      "overdue": "{{count}} jours de retard",
+      "today": "Aujourd’hui",
+      "daysLeft": "{{count}} jours restants"
+    },
+    "adjustedBy": {
+      "manual": "Ajusté manuellement",
+      "agent": "Ajusté par l’agent",
+      "register_sync": "Synchronisé du registre"
+    },
+    "cadences": {
+      "real_time": "Temps réel",
+      "monthly": "Mensuel",
+      "quarterly": "Trimestriel",
+      "annual": "Annuel",
+      "one_off": "Ponctuel",
+      "event_driven": "Sur événement"
+    },
+    "monitorModes": {
+      "auto_api": "API auto",
+      "manual_portal": "Portail manuel",
+      "agent_check": "Contrôle agent"
+    },
+    "monitorStatuses": {
+      "pending": "En attente",
+      "ok": "À jour",
+      "changed": "Modifié",
+      "error": "Erreur"
+    },
+    "deadlines": {
+      "intro": "Échéances légales générées selon la juridiction de chaque entité et rappels personnalisés.",
+      "addTitle": "Ajouter une échéance personnalisée",
+      "empty": "Aucune échéance. Sélectionnez une entité et générez le calendrier légal.",
+      "dueOn": "Échéance {{due}}",
+      "adjustedFrom": "Échéance {{due}} (légale {{statutory}} · {{by}})",
+      "remindersList": "Rappels : {{days}}",
+      "noReminders": "aucun"
+    },
+    "registers": {
+      "intro": "Surveillez les registres officiels UE et UK pour tout changement de statut, TVA ou échéance.",
+      "monitorsHeading": "Registres surveillés",
+      "addTitle": "Surveiller un registre national",
+      "autoDetectMode": "Automatique par pays",
+      "empty": "Aucun suivi de registre configuré.",
+      "neverChecked": "jamais",
+      "lastChecked": "Dernière vérification : {{when}}",
+      "changesHeading": "Changements récents",
+      "noChanges": "Aucun changement enregistré.",
+      "acknowledged": "Validé",
+      "needsReview": "À vérifier"
+    },
+    "catalogue": {
+      "countryFilter": "Pays",
+      "allCountries": "Les {{count}} pays (UE27 + UK)",
+      "showingCount": "{{count}} juridictions affichées",
+      "exportsHeading": "Exports et déclarations légales",
+      "registersHeading": "Registres nationaux officiels",
+      "publicApi": "API ouverte",
+      "keyedApi": "API avec clé",
+      "manualPortal": "Portail manuel",
+      "signals": "Signaux : {{signals}}"
+    },
+    "validation": {
+      "requiredFields": "Choisissez une entité et renseignez titre, autorité et date (AAAA-MM-JJ).",
+      "requiredRegisterFields": "Choisissez une entité et saisissez son identifiant externe.",
+      "invalidReminders": "Saisissez jusqu’à 12 entiers entre 0 et 365 séparés par des virgules.",
+      "invalidDate": "Saisissez des dates valides au format AAAA-MM-JJ."
+    },
+    "errors": {
+      "notFound": "Cet enregistrement de conformité est introuvable.",
+      "conflict": "Un enregistrement similaire existe déjà.",
+      "denied": "Vous n’avez pas l’autorisation d’accéder à la conformité.",
+      "invalid": "Vérifiez les valeurs saisies et réessayez.",
+      "adapterUnavailable": "L’API directe n’est pas disponible pour ce registre. Saisissez une vérification manuelle.",
+      "fetchFailed": "Le registre national est inaccessible. Réessayez ou saisissez manuellement.",
+      "unavailable": "Impossible de charger les données de conformité. Réessayez."
+    }
   }
 }

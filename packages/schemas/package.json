@@ -224,6 +224,14 @@
       "types": "./src/finance-country-tax.ts",
       "default": "./dist/finance-country-tax.js"
     },
+    "./finance-compliance": {
+      "types": "./src/finance-compliance.ts",
+      "default": "./dist/finance-compliance.js"
+    },
+    "./finance-cfo-sandbox": {
+      "types": "./src/finance-cfo-sandbox.ts",
+      "default": "./dist/finance-cfo-sandbox.js"
+    },
     "./dev-model-preferences": {
       "types": "./src/dev-model-preferences.ts",
       "default": "./dist/dev-model-preferences.js"

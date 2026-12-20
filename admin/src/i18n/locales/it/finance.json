@@ -2017,5 +2017,149 @@
       "invalid": "Controlla i dati dell’entità e riprova.",
       "unavailable": "Impossibile caricare le entità aziendali. Riprova."
     }
+  },
+  "compliance": {
+    "title": "Conformità e registri",
+    "subtitle": "Monitora scadenze legali, variazioni nei registri nazionali e formati export di 28 paesi.",
+    "navLabel": "Conformità e registri",
+    "allEntities": "Tutte le entità",
+    "kpis": {
+      "overdue": "Scadenze scadute",
+      "dueSoon": "In scadenza (30 gg)",
+      "changes": "Variazioni da verificare",
+      "monitors": "Monitoraggi attivi"
+    },
+    "tabs": {
+      "deadlines": "Scadenze",
+      "registers": "Registri nazionali",
+      "catalogue": "Export 28 paesi"
+    },
+    "actions": {
+      "openCompliance": "Conformità e registri",
+      "entityCalendar": "Calendario",
+      "seedYear": "Genera calendario {{year}}",
+      "addDeadline": "Aggiungi promemoria / scadenza",
+      "saveDeadline": "Salva scadenza",
+      "markSubmitted": "Segna come inviato",
+      "adjust": "Modifica data e promemoria",
+      "saveAdjustment": "Salva modifiche",
+      "addMonitor": "Monitora registro",
+      "saveMonitor": "Salva monitoraggio",
+      "openPortal": "Apri portale",
+      "checkNow": "Verifica ora",
+      "recordCheck": "Registra verifica",
+      "saveCheck": "Salva verifica",
+      "acknowledge": "Conferma"
+    },
+    "fields": {
+      "entityFilter": "Filtra per entità",
+      "entity": "Entità aziendale",
+      "title": "Titolo",
+      "authority": "Autorità",
+      "dueDate": "Scadenza",
+      "category": "Categoria",
+      "exportFormat": "Formato export",
+      "cadence": "Cadenza",
+      "exportDialect": "Dialetto export (opzionale)",
+      "reminders": "Giorni di preavviso (separati da virgola)",
+      "notes": "Note (opzionale)",
+      "adjustmentReason": "Motivo della modifica",
+      "externalCompanyId": "ID esterno società",
+      "monitorMode": "Modalità monitoraggio",
+      "legalName": "Ragione sociale",
+      "companyStatus": "Stato società",
+      "vatStatus": "Stato IVA",
+      "accountsNextDue": "Prossimo bilancio",
+      "confirmationNextDue": "Prossima conferma",
+      "publishedDate": "Data pubblicazione"
+    },
+    "status": {
+      "submitted": "Inviato",
+      "dismissed": "Ignorato",
+      "seeded": "Generate {{count}} scadenze per il {{year}}.",
+      "deadlineCreated": "Scadenza aggiunta.",
+      "deadlineUpdated": "Scadenza aggiornata.",
+      "monitorSaved": "Monitoraggio registro salvato.",
+      "checkChanged": "Verifica salvata ({{count}} variazioni rilevate).",
+      "checkUnchanged": "Registro verificato. Nessuna variazione.",
+      "changeAcknowledged": "Variazione confermata."
+    },
+    "countdown": {
+      "overdue": "{{count}} giorni di ritardo",
+      "today": "Scade oggi",
+      "daysLeft": "{{count}} giorni rimanenti"
+    },
+    "adjustedBy": {
+      "manual": "Modificato manualmente",
+      "agent": "Modificato dall’agente",
+      "register_sync": "Sincronizzato dal registro"
+    },
+    "cadences": {
+      "real_time": "Tempo reale",
+      "monthly": "Mensile",
+      "quarterly": "Trimestrale",
+      "annual": "Annuale",
+      "one_off": "Una tantum",
+      "event_driven": "Su evento"
+    },
+    "monitorModes": {
+      "auto_api": "API auto",
+      "manual_portal": "Portale manuale",
+      "agent_check": "Verifica agente"
+    },
+    "monitorStatuses": {
+      "pending": "In attesa",
+      "ok": "Aggiornato",
+      "changed": "Variato",
+      "error": "Errore"
+    },
+    "deadlines": {
+      "intro": "Scadenze legali generate dalla giurisdizione di ciascuna entità e promemoria personalizzati.",
+      "addTitle": "Aggiungi scadenza personalizzata",
+      "empty": "Nessuna scadenza. Seleziona un’entità e genera il calendario legale.",
+      "dueOn": "Scadenza {{due}}",
+      "adjustedFrom": "Scadenza {{due}} (legale {{statutory}} · {{by}})",
+      "remindersList": "Promemoria: {{days}}",
+      "noReminders": "nessuno"
+    },
+    "registers": {
+      "intro": "Monitora i registri ufficiali UE e UK per variazioni di stato, IVA, organi e scadenze.",
+      "monitorsHeading": "Registri monitorati",
+      "addTitle": "Monitora un registro nazionale",
+      "autoDetectMode": "Automatico per paese",
+      "empty": "Nessun monitoraggio configurato.",
+      "neverChecked": "mai",
+      "lastChecked": "Ultima verifica: {{when}}",
+      "changesHeading": "Variazioni recenti nei registri",
+      "noChanges": "Nessuna variazione registrata.",
+      "acknowledged": "Confermata",
+      "needsReview": "Da verificare"
+    },
+    "catalogue": {
+      "countryFilter": "Paese",
+      "allCountries": "Tutti i {{count}} paesi (UE27 + UK)",
+      "showingCount": "{{count}} giurisdizioni visualizzate",
+      "exportsHeading": "Export e adempimenti legali",
+      "registersHeading": "Registri nazionali ufficiali",
+      "publicApi": "API aperta",
+      "keyedApi": "API con chiave",
+      "manualPortal": "Portale manuale",
+      "signals": "Segnali: {{signals}}"
+    },
+    "validation": {
+      "requiredFields": "Seleziona un’entità e inserisci titolo, autorità e scadenza (AAAA-MM-GG).",
+      "requiredRegisterFields": "Seleziona un’entità e inserisci l’ID esterno.",
+      "invalidReminders": "Inserisci fino a 12 numeri interi tra 0 e 365 separati da virgola.",
+      "invalidDate": "Inserisci date valide nel formato AAAA-MM-GG."
+    },
+    "errors": {
+      "notFound": "Elemento di conformità non trovato.",
+      "conflict": "Esiste già un elemento equivalente.",
+      "denied": "Non hai i permessi per visualizzare o modificare i dati di conformità.",
+      "invalid": "Controlla i valori inseriti e riprova.",
+      "adapterUnavailable": "API in tempo reale non disponibile per questo registro. Registra una verifica manuale.",
+      "fetchFailed": "Impossibile raggiungere il registro nazionale. Riprova o registra manualmente.",
+      "unavailable": "Impossibile caricare i dati di conformità. Riprova."
+    }
   }
 }

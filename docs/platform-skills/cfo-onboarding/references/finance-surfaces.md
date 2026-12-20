@@ -14,6 +14,7 @@ Use this map when guiding a teammate to the owning screen or selecting the right
 | Issued invoices & credit notes | `/finance/live/invoices`, `/finance/live/drafts` | Native invoice drafts, issued documents, and settlements |
 | General ledger & trial balance | `/finance/live/general-ledger` | Accounts, journals, source review, and period close |
 | Cash reports & accountant export | `/finance/live/cash/reports`, `/finance/live/month-end` | Frozen CSV/JSON exports and monthly accountant packages |
+| Compliance calendar & national registers | `/finance/live/compliance` | 28-country statutory export deadlines, countdowns, adjustable reminders, and same-day national register monitor diffs |
 | Finance settings | `/admin/finance` | Tabs: `entities`, `banks`, `reporting`, `labels`, `issuer`, `ledger`, `access`, `employers`, `payroll` |
 | Employee own desk & payslips | `/finance/live/me` | Employee-scoped receipts and payslips |
 
@@ -28,6 +29,14 @@ Use this map when guiding a teammate to the owning screen or selecting the right
 | `POST /api/v1/finance/tax-engine/calculate` | Stateless 28-country VAT, CIT, local trade tax, payroll, PIT, dividend, CGT, and sole-trader calculation + identifier validation |
 | `POST /api/v1/finance/entities/:entityId/tax-calculate` | Run the entity's country tax suite using its registered jurisdiction and IDs |
 | `POST /api/v1/finance/entities/:entityId/tax-export` | Generate the entity's country-specific statutory export file (DATEV EXTF, FEC, SIE4, SAF-T, JPK, FatturaPA, SII, MTD JSON, etc.) |
+| `GET /api/v1/finance/compliance/dashboard` | Compliance calendar obligations with day countdowns, national register monitors, and recent register change diffs |
+| `GET /api/v1/finance/compliance/catalogue` | Full 28-country (EU27 + UK) statutory export & official national register catalogue |
+| `POST /api/v1/finance/compliance/entities/:entityId/obligations/seed` | Generate a calendar year of statutory obligations (with weekend rolling) and register monitor for an entity |
+| `POST /api/v1/finance/compliance/obligations` / `PATCH .../:obligationId` | Create custom deadlines or manually / agent-adjust due dates, reminder days, and submission status |
+| `PUT /api/v1/finance/compliance/monitors` / `POST .../:monitorId/check` | Configure and run same-day national register checks (live API or manual/agent portal snapshot) and apply diffs |
+| `POST /api/v1/finance/entities/:entityId/import-data` / `export-data` | Safe CSV/JSON import (500-row cap, schema validation) and formula-injection-neutralized CSV/JSON/statutory export |
+| `POST /api/v1/finance/entities/:entityId/verify-script` | Zero-Docker declarative input→output transformation assertion checker (`assert count/sum/round/abs/min/max`) |
+| `POST /api/v1/finance/entities/:entityId/adversarial-review` | Cross-model peer-weight adversarial finance review (`APPROVED` / `NEEDS_CORRECTION` + discrepancy report) |
 
 ## Boundaries to remember
 

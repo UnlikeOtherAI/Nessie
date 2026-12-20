@@ -2017,5 +2017,149 @@
       "invalid": "Revise los datos de la entidad e inténtelo de nuevo.",
       "unavailable": "No se pudieron cargar las entidades. Inténtelo de nuevo."
     }
+  },
+  "compliance": {
+    "title": "Cumplimiento y registros",
+    "subtitle": "Sigue plazos legales, cambios en registros nacionales y formatos de exportación de 28 países.",
+    "navLabel": "Cumplimiento y registros",
+    "allEntities": "Todas las entidades",
+    "kpis": {
+      "overdue": "Plazos vencidos",
+      "dueSoon": "Vencen en 30 días",
+      "changes": "Cambios sin revisar",
+      "monitors": "Monitores activos"
+    },
+    "tabs": {
+      "deadlines": "Plazos",
+      "registers": "Registros nacionales",
+      "catalogue": "Exportaciones (28 países)"
+    },
+    "actions": {
+      "openCompliance": "Cumplimiento y registros",
+      "entityCalendar": "Calendario",
+      "seedYear": "Generar calendario {{year}}",
+      "addDeadline": "Añadir recordatorio / plazo",
+      "saveDeadline": "Guardar plazo",
+      "markSubmitted": "Marcar como presentado",
+      "adjust": "Ajustar fecha y recordatorios",
+      "saveAdjustment": "Guardar cambios",
+      "addMonitor": "Vigilar registro",
+      "saveMonitor": "Guardar monitor",
+      "openPortal": "Abrir portal",
+      "checkNow": "Comprobar ahora",
+      "recordCheck": "Registrar comprobación",
+      "saveCheck": "Guardar comprobación",
+      "acknowledge": "Confirmar"
+    },
+    "fields": {
+      "entityFilter": "Filtrar por entidad",
+      "entity": "Entidad empresarial",
+      "title": "Título",
+      "authority": "Autoridad",
+      "dueDate": "Fecha de vencimiento",
+      "category": "Categoría",
+      "exportFormat": "Formato de exportación",
+      "cadence": "Periodicidad",
+      "exportDialect": "Dialecto de exportación (opcional)",
+      "reminders": "Días de recordatorio previos (por comas)",
+      "notes": "Notas (opcional)",
+      "adjustmentReason": "Motivo del ajuste",
+      "externalCompanyId": "ID externo de empresa",
+      "monitorMode": "Modo de vigilancia",
+      "legalName": "Razón social",
+      "companyStatus": "Estado de la empresa",
+      "vatStatus": "Estado de IVA",
+      "accountsNextDue": "Próximas cuentas anuales",
+      "confirmationNextDue": "Próxima confirmación",
+      "publishedDate": "Fecha de publicación"
+    },
+    "status": {
+      "submitted": "Presentado",
+      "dismissed": "Descartado",
+      "seeded": "Se generaron {{count}} plazos para {{year}}.",
+      "deadlineCreated": "Plazo añadido.",
+      "deadlineUpdated": "Plazo actualizado.",
+      "monitorSaved": "Monitor de registro guardado.",
+      "checkChanged": "Comprobación registrada ({{count}} cambios detectados).",
+      "checkUnchanged": "Registro comprobado. Sin cambios.",
+      "changeAcknowledged": "Cambio confirmado."
+    },
+    "countdown": {
+      "overdue": "{{count}} días de retraso",
+      "today": "Vence hoy",
+      "daysLeft": "quedan {{count}} días"
+    },
+    "adjustedBy": {
+      "manual": "Ajustado manualmente",
+      "agent": "Ajustado por agente",
+      "register_sync": "Sincronizado del registro"
+    },
+    "cadences": {
+      "real_time": "Tiempo real",
+      "monthly": "Mensual",
+      "quarterly": "Trimestral",
+      "annual": "Anual",
+      "one_off": "Puntual",
+      "event_driven": "Por evento"
+    },
+    "monitorModes": {
+      "auto_api": "API automática",
+      "manual_portal": "Portal manual",
+      "agent_check": "Revisión por agente"
+    },
+    "monitorStatuses": {
+      "pending": "Pendiente",
+      "ok": "Actualizado",
+      "changed": "Modificado",
+      "error": "Error"
+    },
+    "deadlines": {
+      "intro": "Plazos legales generados según la jurisdicción de cada entidad y recordatorios propios.",
+      "addTitle": "Añadir plazo personalizado",
+      "empty": "Aún no hay plazos. Selecciona una entidad y genera el calendario legal.",
+      "dueOn": "Vence el {{due}}",
+      "adjustedFrom": "Vence {{due}} (legal {{statutory}} · {{by}})",
+      "remindersList": "Recordatorios: {{days}}",
+      "noReminders": "ninguno"
+    },
+    "registers": {
+      "intro": "Vigila registros mercantiles oficiales de la UE y Reino Unido ante cambios de estado, IVA o plazos.",
+      "monitorsHeading": "Registros vigilados",
+      "addTitle": "Vigilar un registro nacional",
+      "autoDetectMode": "Automático según país",
+      "empty": "Aún no hay monitores configurados.",
+      "neverChecked": "nunca",
+      "lastChecked": "Última comprobación: {{when}}",
+      "changesHeading": "Cambios recientes en registros",
+      "noChanges": "Aún no se han registrado cambios.",
+      "acknowledged": "Confirmado",
+      "needsReview": "Requiere revisión"
+    },
+    "catalogue": {
+      "countryFilter": "País",
+      "allCountries": "Los {{count}} países (UE27 + Reino Unido)",
+      "showingCount": "Mostrando {{count}} jurisdicciones",
+      "exportsHeading": "Exportaciones y declaraciones legales",
+      "registersHeading": "Registros nacionales oficiales",
+      "publicApi": "API abierta",
+      "keyedApi": "API con clave",
+      "manualPortal": "Portal manual",
+      "signals": "Señales: {{signals}}"
+    },
+    "validation": {
+      "requiredFields": "Selecciona entidad e introduce título, autoridad y vencimiento (AAAA-MM-DD).",
+      "requiredRegisterFields": "Selecciona entidad e introduce su ID externo.",
+      "invalidReminders": "Introduce hasta 12 números enteros entre 0 y 365 separados por comas.",
+      "invalidDate": "Introduce fechas válidas con formato AAAA-MM-DD."
+    },
+    "errors": {
+      "notFound": "No se encontró este registro de cumplimiento.",
+      "conflict": "Ya existe un registro equivalente.",
+      "denied": "No tienes permiso para ver o modificar datos de cumplimiento.",
+      "invalid": "Revisa los valores introducidos e inténtalo de nuevo.",
+      "adapterUnavailable": "La API en vivo no está disponible para este registro. Registra una comprobación manual.",
+      "fetchFailed": "No se pudo conectar con el registro nacional. Inténtalo más tarde o regístralo manualmente.",
+      "unavailable": "No se pudieron cargar los datos de cumplimiento. Inténtalo de nuevo."
+    }
   }
 }

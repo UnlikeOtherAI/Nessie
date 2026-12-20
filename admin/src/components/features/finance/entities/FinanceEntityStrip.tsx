@@ -57,9 +57,18 @@ export function FinanceEntityStrip() {
           )
         })}
       </div>
-      <Button className="min-h-11 shrink-0" onClick={openEntities} variant="secondary">
-        {t('entities.actions.manage')}
-      </Button>
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <Button
+          className="min-h-11 shrink-0"
+          onClick={() => { void open('/finance/live/compliance') }}
+          variant="secondary"
+        >
+          {t('compliance.actions.openCompliance')}
+        </Button>
+        <Button className="min-h-11 shrink-0" onClick={openEntities} variant="secondary">
+          {t('entities.actions.manage')}
+        </Button>
+      </div>
     </section>
   )
 }

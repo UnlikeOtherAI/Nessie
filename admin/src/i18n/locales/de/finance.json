@@ -2017,5 +2017,149 @@
       "invalid": "Prüfen Sie die Angaben und versuchen Sie es erneut.",
       "unavailable": "Die Geschäftseinheiten konnten nicht geladen werden. Versuchen Sie es erneut."
     }
+  },
+  "compliance": {
+    "title": "Compliance & Register",
+    "subtitle": "Gesetzliche Fristen, Änderungen in Handelsregistern und Exportformate für 28 Länder verfolgen.",
+    "navLabel": "Compliance & Register",
+    "allEntities": "Alle Geschäftseinheiten",
+    "kpis": {
+      "overdue": "Überfällige Fristen",
+      "dueSoon": "Fällig in 30 Tagen",
+      "changes": "Offene Änderungen",
+      "monitors": "Aktive Überwachungen"
+    },
+    "tabs": {
+      "deadlines": "Fristen",
+      "registers": "Nationale Register",
+      "catalogue": "28-Länder-Exporte"
+    },
+    "actions": {
+      "openCompliance": "Compliance & Register",
+      "entityCalendar": "Kalender",
+      "seedYear": "Kalender {{year}} erstellen",
+      "addDeadline": "Erinnerung / Frist hinzufügen",
+      "saveDeadline": "Frist speichern",
+      "markSubmitted": "Als eingereicht markieren",
+      "adjust": "Datum & Erinnerungen anpassen",
+      "saveAdjustment": "Änderungen speichern",
+      "addMonitor": "Register überwachen",
+      "saveMonitor": "Überwachung speichern",
+      "openPortal": "Portal öffnen",
+      "checkNow": "Jetzt prüfen",
+      "recordCheck": "Registerprüfung erfassen",
+      "saveCheck": "Prüfung speichern",
+      "acknowledge": "Bestätigen"
+    },
+    "fields": {
+      "entityFilter": "Nach Einheit filtern",
+      "entity": "Geschäftseinheit",
+      "title": "Titel",
+      "authority": "Behörde",
+      "dueDate": "Fälligkeitsdatum",
+      "category": "Kategorie",
+      "exportFormat": "Exportformat",
+      "cadence": "Turnus",
+      "exportDialect": "Exportdialekt (optional)",
+      "reminders": "Erinnerungstage vorher (kommagetrennt)",
+      "notes": "Notizen (optional)",
+      "adjustmentReason": "Grund der Anpassung",
+      "externalCompanyId": "Externe Register-ID",
+      "monitorMode": "Überwachungsmodus",
+      "legalName": "Rechtlicher Name",
+      "companyStatus": "Unternehmensstatus",
+      "vatStatus": "USt-Status",
+      "accountsNextDue": "Nächster Jahresabschluss",
+      "confirmationNextDue": "Nächste Bestätigung",
+      "publishedDate": "Veröffentlichungsdatum"
+    },
+    "status": {
+      "submitted": "Eingereicht",
+      "dismissed": "Verworfen",
+      "seeded": "{{count}} Fristen für {{year}} erstellt.",
+      "deadlineCreated": "Frist hinzugefügt.",
+      "deadlineUpdated": "Frist aktualisiert.",
+      "monitorSaved": "Registerüberwachung gespeichert.",
+      "checkChanged": "Prüfung erfasst ({{count}} Änderungen erkannt).",
+      "checkUnchanged": "Register geprüft. Keine Änderungen erkannt.",
+      "changeAcknowledged": "Änderung bestätigt."
+    },
+    "countdown": {
+      "overdue": "{{count}} Tage überfällig",
+      "today": "Heute fällig",
+      "daysLeft": "noch {{count}} Tage"
+    },
+    "adjustedBy": {
+      "manual": "Manuell angepasst",
+      "agent": "Vom Agenten angepasst",
+      "register_sync": "Aus Register synchronisiert"
+    },
+    "cadences": {
+      "real_time": "Echtzeit",
+      "monthly": "Monatlich",
+      "quarterly": "Vierteljährlich",
+      "annual": "Jährlich",
+      "one_off": "Einmalig",
+      "event_driven": "Ereignisgesteuert"
+    },
+    "monitorModes": {
+      "auto_api": "Auto-API",
+      "manual_portal": "Manuelles Portal",
+      "agent_check": "Agentenprüfung"
+    },
+    "monitorStatuses": {
+      "pending": "Ausstehend",
+      "ok": "Aktuell",
+      "changed": "Geändert",
+      "error": "Fehler"
+    },
+    "deadlines": {
+      "intro": "Gesetzliche Fristen aus der jeweiligen Rechtsordnung sowie eigene Erinnerungen.",
+      "addTitle": "Eigene Frist hinzufügen",
+      "empty": "Noch keine Fristen. Wählen Sie eine Einheit und erstellen Sie den Kalender.",
+      "dueOn": "Fällig am {{due}}",
+      "adjustedFrom": "Fällig {{due}} (gesetzlich {{statutory}} · {{by}})",
+      "remindersList": "Erinnerungen: {{days}}",
+      "noReminders": "keine"
+    },
+    "registers": {
+      "intro": "Offizielle EU- und UK-Register auf Status-, Organ-, USt- und Friständerungen überwachen.",
+      "monitorsHeading": "Überwachte Register",
+      "addTitle": "Nationales Register überwachen",
+      "autoDetectMode": "Automatisch nach Land",
+      "empty": "Noch keine Registerüberwachungen eingerichtet.",
+      "neverChecked": "nie",
+      "lastChecked": "Zuletzt geprüft: {{when}}",
+      "changesHeading": "Letzte Registeränderungen",
+      "noChanges": "Noch keine Registeränderungen erfasst.",
+      "acknowledged": "Bestätigt",
+      "needsReview": "Prüfung erforderlich"
+    },
+    "catalogue": {
+      "countryFilter": "Land",
+      "allCountries": "Alle {{count}} Länder (EU27 + UK)",
+      "showingCount": "{{count}} Rechtsordnungen angezeigt",
+      "exportsHeading": "Gesetzliche Exporte & Meldungen",
+      "registersHeading": "Offizielle nationale Register",
+      "publicApi": "Offene API",
+      "keyedApi": "API mit Schlüssel",
+      "manualPortal": "Manuelles Portal",
+      "signals": "Signale: {{signals}}"
+    },
+    "validation": {
+      "requiredFields": "Einheit wählen und Titel, Behörde sowie Fälligkeitsdatum (JJJJ-MM-TT) eingeben.",
+      "requiredRegisterFields": "Einheit wählen und externe Unternehmens-ID eingeben.",
+      "invalidReminders": "Bis zu 12 ganze Zahlen zwischen 0 und 365, kommagetrennt.",
+      "invalidDate": "Gültige Daten im Format JJJJ-MM-TT eingeben."
+    },
+    "errors": {
+      "notFound": "Dieser Compliance-Eintrag wurde nicht gefunden.",
+      "conflict": "Ein passender Eintrag existiert bereits.",
+      "denied": "Keine Berechtigung zum Anzeigen oder Ändern von Compliance-Daten.",
+      "invalid": "Eingaben prüfen und erneut versuchen.",
+      "adapterUnavailable": "Live-API für dieses Register nicht verfügbar. Bitte manuell erfassen.",
+      "fetchFailed": "Register konnte nicht erreicht werden. Später erneut versuchen oder manuell erfassen.",
+      "unavailable": "Compliance-Daten konnten nicht geladen werden. Erneut versuchen."
+    }
   }
 }

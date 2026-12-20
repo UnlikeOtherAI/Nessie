@@ -29,6 +29,9 @@ const UnpaidBills = lazy(() =>
   import('../components/features/finance/payables/UnpaidBills').then((m) => ({ default: m.UnpaidBills })))
 const MonthlyAccountantPackage = lazy(() =>
   import('../components/features/finance/cash/MonthlyAccountantPackage').then((m) => ({ default: m.MonthlyAccountantPackage })))
+const FinanceComplianceDashboard = lazy(() =>
+  import('../components/features/finance/compliance/FinanceComplianceDashboard')
+    .then((m) => ({ default: m.FinanceComplianceDashboard })))
 const CashListEditor = lazy(() =>
   import('../components/features/finance/cash/CashListEditor').then((m) => ({ default: m.CashListEditor })))
 const CashWorkspace = lazy(() =>
@@ -73,6 +76,7 @@ const FinancePageContent = () => {
   if (pathname === generalLedgerPath + '/accounts/new') return <FinanceSettingsRedirect section="ledger" add="account" />
   if (pathname === '/finance' || pathname === '/finance/live') return <FinanceNativeHome key={admission.identity} />
   if (pathname === '/finance/live/month-end') return <MonthlyAccountantPackage key={admission.identity} />
+  if (pathname === '/finance/live/compliance') return <FinanceComplianceDashboard key={admission.identity} />
   if (pathname === generalLedgerPath || ['accounts', 'history', 'sources', 'close'].includes(params.ledgerArea ?? '') || params.journalId)
     return <GeneralLedgerWorkspace key={admission.identity + (params.journalId ?? 'ledger-views')} />
   if (pathname === unpaidBillsPath) return <UnpaidBills key={admission.identity} />

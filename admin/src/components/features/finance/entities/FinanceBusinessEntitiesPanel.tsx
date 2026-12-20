@@ -9,6 +9,7 @@ import {
   type FinanceEntityCreateInput,
   type FinanceEntityErrorKey,
 } from '../../../../facades/finance-entities/api'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { Button } from '../../../primitives/Button'
 import { Pill } from '../../../primitives/Pill'
@@ -24,6 +25,7 @@ type Notice =
 export function FinanceBusinessEntitiesPanel() {
   const { t } = useTranslation('finance')
   const api = useApiClient()
+  const open = useOpenRoute()
   const query = useFinanceEntities()
   const [showForm, setShowForm] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -164,6 +166,16 @@ export function FinanceBusinessEntitiesPanel() {
                 }
                 trailing={
                   <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      compact
+                      disabled={busy}
+                      onClick={() => {
+                        void open(`/finance/live/compliance?entityId=${encodeURIComponent(entity.id)}`)
+                      }}
+                      variant="secondary"
+                    >
+                      {t('compliance.actions.entityCalendar')}
+                    </Button>
                     {!isDefault && (
                       <Button
                         compact

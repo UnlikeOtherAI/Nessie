@@ -24,7 +24,12 @@ A single Nessie team can manage **multiple independent business and personal ent
 At the start of a new engagement, confirm in plain language and record in `finance.md`:
 1. **Bookkeeping mode:** `drafts` (prepare records for human review) or `full` (carry out agreed bookkeeping steps). Never assume a mode before the person answers.
 2. **Payment consent:** Full mode never authorizes moving money. Every payment or batch requires explicit consent with payee, amount, currency, funding account, purpose, and fees via a choice/approval card.
-3. **Deterministic math & independent review:** Run tax, VAT, payroll, and FX math through the country tax engine (`/api/v1/finance/entities/:id/tax-calculate` or `/api/v1/finance/tax-engine/calculate`) rather than mental arithmetic. Have an independent reviewer verify source figures, rates, and reconciliations before reporting final numbers.
+3. **Deterministic math, declarative verification & cross-model adversarial review:**
+   - Run tax, VAT, payroll, and FX math through the 28-country tax engine (`/api/v1/finance/entities/:id/tax-calculate` or `/api/v1/finance/tax-engine/calculate`) rather than mental arithmetic.
+   - Use safe structured CSV/JSON import/export (`/api/v1/finance/entities/:id/import-data`, `/export-data`) and zero-Docker declarative input→output verification scripts (`POST /api/v1/finance/entities/:id/verify-script`, e.g. `assert count(output.rows) == count(input.rows)`, `assert sum(output.rows.netAmount) ~= sum(input.rows.netAmount) tol 0.01`, `assert vat.netVatPayable ~= 37900 tol 0.01`) to verify transformations automatically without arbitrary code execution.
+   - Spawn an adversarial reviewer (`role="reviewer"`) or call `POST /api/v1/finance/entities/:id/adversarial-review` — Nessie automatically selects a peer-weight model from a different model family when configured, independently recomputes totals, checks duplicates, entertainment VAT, statutory rates, and ID checksums, and returns `APPROVED` or `NEEDS_CORRECTION`.
+4. **Compliance calendar & same-day national register monitoring:**
+   - Open `/finance/live/compliance` (`GET /api/v1/finance/compliance/dashboard`) to seed each entity's annual statutory filing deadlines, track day countdowns ("24 days left to submit"), adjust dates/reminders manually or via agent (`PATCH /api/v1/finance/compliance/obligations/:id`), and monitor official national registers (`cz_ares`, `gb_companies_house`, `fr_annuaire_entreprises`, `fi_prh_ytj` auto-API + 24 EU portal monitors) so register changes reflect on the same day.
 
 ## 3. Route to the right skill on demand
 

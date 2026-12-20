@@ -32,6 +32,8 @@ Open the matching country skill for exact 2026/2027 rates, thresholds, deadlines
 - **South:** `finance-accounting-es` (Spain), `finance-accounting-pt` (Portugal), `finance-accounting-it` (Italy), `finance-accounting-gr` (Greece), `finance-accounting-cy` (Cyprus), `finance-accounting-mt` (Malta)
 - **East:** `finance-accounting-ro` (Romania), `finance-accounting-bg` (Bulgaria), `finance-accounting-hr` (Croatia), `finance-accounting-si` (Slovenia)
 
-## 4. Verification before delivery
+## 4. Verification, compliance calendar & cross-model review
 
-Always reconcile calculated totals through the country tax engine, verify no draft is described as filed, and attach an independent reviewer check on every final tax computation or return pack.
+- **Compliance calendar & national registers:** Track every entity's statutory exports, day countdowns, adjusted due dates, and same-day national register changes (`gb_companies_house`, `cz_ares`, `fr_annuaire_entreprises`, `fi_prh_ytj`, and 24 EU portals) on `/finance/live/compliance` (reference: `docs/finance-research/country-exports-and-registers.md`).
+- **Declarative transformation checks:** Run safe, zero-Docker input→output assertion scripts (`POST /api/v1/finance/entities/:id/verify-script`) to verify row counts, net/VAT/gross totals, and statutory outputs automatically.
+- **Adversarial peer-weight review:** Reconcile totals through the country tax engine, never describe a draft as filed, and obtain an independent cross-model adversarial review (`role="reviewer"` or `POST /api/v1/finance/entities/:id/adversarial-review`) before finalizing any return pack.

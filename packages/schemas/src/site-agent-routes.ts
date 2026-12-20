@@ -92,6 +92,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/finance/live/payroll/payslips/:payslipId",
   "/finance/live/payroll/time",
   "/finance/live/month-end",
+  "/finance/live/compliance",
   "/finance/live/clients",
   "/finance/live/clients/:provider/:teamId/:bindingId/:objectId/:recordId",
   "/finance/live/drafts",

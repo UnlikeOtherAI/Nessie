@@ -2017,5 +2017,149 @@
       "invalid": "Check the entity details and try again.",
       "unavailable": "Business entities could not be loaded. Try again."
     }
+  },
+  "compliance": {
+    "title": "Compliance & registers",
+    "subtitle": "Track statutory filing deadlines, national register changes and 28-country export formats.",
+    "navLabel": "Compliance & registers",
+    "allEntities": "All business entities",
+    "kpis": {
+      "overdue": "Overdue deadlines",
+      "dueSoon": "Due within 30 days",
+      "changes": "Unreviewed changes",
+      "monitors": "Active monitors"
+    },
+    "tabs": {
+      "deadlines": "Deadlines",
+      "registers": "National registers",
+      "catalogue": "28-country exports"
+    },
+    "actions": {
+      "openCompliance": "Compliance & registers",
+      "entityCalendar": "Calendar",
+      "seedYear": "Generate {{year}} calendar",
+      "addDeadline": "Add reminder / deadline",
+      "saveDeadline": "Save deadline",
+      "markSubmitted": "Mark submitted",
+      "adjust": "Adjust date & reminders",
+      "saveAdjustment": "Save changes",
+      "addMonitor": "Monitor register",
+      "saveMonitor": "Save monitor",
+      "openPortal": "Open portal",
+      "checkNow": "Check now",
+      "recordCheck": "Record register check",
+      "saveCheck": "Save check",
+      "acknowledge": "Acknowledge"
+    },
+    "fields": {
+      "entityFilter": "Filter by entity",
+      "entity": "Business entity",
+      "title": "Title",
+      "authority": "Authority",
+      "dueDate": "Due date",
+      "category": "Category",
+      "exportFormat": "Export format",
+      "cadence": "Cadence",
+      "exportDialect": "Export dialect (optional)",
+      "reminders": "Reminder days before (comma-separated)",
+      "notes": "Notes (optional)",
+      "adjustmentReason": "Reason for adjustment",
+      "externalCompanyId": "External company ID",
+      "monitorMode": "Monitor mode",
+      "legalName": "Legal name",
+      "companyStatus": "Company status",
+      "vatStatus": "VAT status",
+      "accountsNextDue": "Accounts next due",
+      "confirmationNextDue": "Confirmation next due",
+      "publishedDate": "Published date"
+    },
+    "status": {
+      "submitted": "Submitted",
+      "dismissed": "Dismissed",
+      "seeded": "Generated {{count}} deadlines for {{year}}.",
+      "deadlineCreated": "Deadline added.",
+      "deadlineUpdated": "Deadline updated.",
+      "monitorSaved": "Register monitor saved.",
+      "checkChanged": "Register check recorded ({{count}} changes detected).",
+      "checkUnchanged": "Register checked. No changes detected.",
+      "changeAcknowledged": "Change acknowledged."
+    },
+    "countdown": {
+      "overdue": "{{count}} days overdue",
+      "today": "Due today",
+      "daysLeft": "{{count}} days left"
+    },
+    "adjustedBy": {
+      "manual": "Adjusted manually",
+      "agent": "Adjusted by agent",
+      "register_sync": "Synced from register"
+    },
+    "cadences": {
+      "real_time": "Real time",
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "annual": "Annual",
+      "one_off": "One-off",
+      "event_driven": "Event driven"
+    },
+    "monitorModes": {
+      "auto_api": "Auto API",
+      "manual_portal": "Manual portal",
+      "agent_check": "Agent check"
+    },
+    "monitorStatuses": {
+      "pending": "Pending",
+      "ok": "Up to date",
+      "changed": "Changed",
+      "error": "Error"
+    },
+    "deadlines": {
+      "intro": "Statutory deadlines generated from each entity’s jurisdiction, plus custom reminders.",
+      "addTitle": "Add custom deadline",
+      "empty": "No deadlines yet. Select an entity and generate the statutory calendar.",
+      "dueOn": "Due {{due}}",
+      "adjustedFrom": "Due {{due}} (statutory {{statutory}} · {{by}})",
+      "remindersList": "Reminders: {{days}}",
+      "noReminders": "none"
+    },
+    "registers": {
+      "intro": "Watch official EU and UK business registers for status, officer, VAT and filing date changes.",
+      "monitorsHeading": "Monitored registers",
+      "addTitle": "Monitor a national register",
+      "autoDetectMode": "Automatic for country",
+      "empty": "No register monitors configured yet.",
+      "neverChecked": "never",
+      "lastChecked": "Last checked: {{when}}",
+      "changesHeading": "Recent register changes",
+      "noChanges": "No register changes recorded yet.",
+      "acknowledged": "Acknowledged",
+      "needsReview": "Needs review"
+    },
+    "catalogue": {
+      "countryFilter": "Country",
+      "allCountries": "All {{count}} countries (EU27 + UK)",
+      "showingCount": "Showing {{count}} jurisdictions",
+      "exportsHeading": "Statutory exports & filings",
+      "registersHeading": "Official national registers",
+      "publicApi": "Open API",
+      "keyedApi": "Keyed API",
+      "manualPortal": "Manual portal",
+      "signals": "Signals: {{signals}}"
+    },
+    "validation": {
+      "requiredFields": "Select an entity and enter title, authority and due date (YYYY-MM-DD).",
+      "requiredRegisterFields": "Select an entity and enter its external company ID.",
+      "invalidReminders": "Enter up to 12 whole numbers between 0 and 365, separated by commas.",
+      "invalidDate": "Enter valid dates in YYYY-MM-DD format."
+    },
+    "errors": {
+      "notFound": "This compliance record could not be found.",
+      "conflict": "A matching record already exists.",
+      "denied": "You do not have permission to view or update compliance data.",
+      "invalid": "Check the entered values and try again.",
+      "adapterUnavailable": "Live API checks are unavailable for this register. Record a manual check instead.",
+      "fetchFailed": "The national register could not be reached. Try again later or record a manual check.",
+      "unavailable": "Compliance data could not be loaded. Try again."
+    }
   }
 }

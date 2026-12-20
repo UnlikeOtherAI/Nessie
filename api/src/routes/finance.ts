@@ -9,10 +9,14 @@ import { registerGeneralLedgerRoutes } from './finance-general-ledger.js'
 
 import { registerFinanceTeamAccessRoutes } from './finance-team-access.js'
 import { registerFinanceEntityRoutes } from './finance-entities.js'
+import { registerFinanceComplianceRoutes } from './finance-compliance.js'
+import { registerFinanceCfoSandboxRoutes } from './finance-cfo-sandbox.js'
 
 export function registerFinanceRoutes(app: FastifyInstance, deps: RouteDeps) {
   registerFinanceTeamAccessRoutes(app, deps)
   registerFinanceEntityRoutes(app, deps)
+  registerFinanceComplianceRoutes(app, deps)
+  registerFinanceCfoSandboxRoutes(app, deps)
   registerFinanceClientRoutes(app, deps)
   registerFinanceDraftRoutes(app, deps)
   registerFinanceBooksRoutes(app, deps)

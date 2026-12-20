@@ -529,3 +529,4 @@ export * from './workflow-v2-recovery.js'
 
 export * from './workflow-v2-models.js'
 export * from './uoa-feature-flags.js'
+export * from './finance-adversarial-review.js'

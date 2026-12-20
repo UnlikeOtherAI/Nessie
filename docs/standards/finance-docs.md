@@ -60,3 +60,21 @@ Deterministic jurisdiction logic lives in `api/src/services/finance-country/`:
 - **`CountryFinanceHandler` (`types.ts`) & `BaseCountryFinanceHandler` (`base-handler.ts`):** Define statutory `spec`, identifier validation (`validateIdentifiers`), VAT (`calculateVat`), corporate tax (`calculateCorporateTax`), payroll/social security (`calculatePayroll`), personal/distribution tax (`calculatePersonalAndDistribution`), export row formatting/dialects (`transformExportRow`, `formatDate`, `formatDecimal`, `renderCustomCsv`, `generateCountryExports`), and `calculateTaxSuite`.
 - **Regional variant subclasses (`variants/`):** 28 EU27 + UK concrete handlers grouped under `west.ts` (`BE`, `FR`, `GB`, `IE`, `LU`, `NL`), `central.ts` (`AT`, `CZ`, `DE`, `HU`, `PL`, `SK`), `north.ts` (`DK`, `EE`, `FI`, `LT`, `LV`, `SE`), `south.ts` (`CY`, `ES`, `GR`, `IT`, `MT`, `PT`), and `east.ts` (`BG`, `HR`, `RO`, `SI`).
 - **Dependency injection (`registry.ts`, `index.ts`):** `createDefaultCountryFinanceRegistry(deps)` populates a fresh `CountryFinanceRegistry` with injected clock/rounding dependencies (`CountryFinanceDeps`). Callers can `override(countryCode, handler)`, `registerFactory(factory)`, or `fork(depsOverride)` for per-request, regional, tenant, or test overrides without mutating global state.
+
+---
+
+## 5. Compliance Calendar, Statutory Exports & Same-Day National Register Monitoring
+
+Implemented in `api/src/services/finance-compliance/`, `api/src/routes/finance-compliance.ts`, `worker/src/control/finance-register-sync.ts`, and `admin/src/components/features/finance/compliance/` (`/finance/live/compliance`):
+- **28-country catalogue (`catalogue*.ts`):** Every EU27 + UK country defines its statutory export obligations (VAT returns, VAT ledgers/SAF-T/JPK/KSeF/SII/myDATA, CIT, annual accounts, payroll, EC Sales, confirmation statements) with format/dialect, cadence, weekend-rolling due-date rules, and official national register metadata.
+- **Same-day national register sync:** Live `safeFetch` adapters for `cz_ares`, `gb_companies_house`, `fr_annuaire_entreprises`, and `fi_prh_ytj` plus manual/agent portal snapshots for all 24 other EU member states. Snapshot diffs log `FinanceRegisterChangeEvent` rows and immediately update `FinanceEntity` (`legalName`, `vatNumber`, `vatRegistered`) and matching `FinanceComplianceObligation` due dates/reminders on the same day.
+- **Adjustable due dates & reminders:** Users and agents can create custom deadlines, override statutory due dates with an audit reason (`adjustedBy: 'manual' | 'agent' | 'register_sync'`), customize `reminderDaysBefore`, and mark filings submitted. The worker sweep (`startFinanceRegisterSyncSweep`, guarded by `withSweepLock`) polls due live monitors and advances obligation reminder schedules.
+
+---
+
+## 6. Safe CFO Import/Export, Zero-Docker Verification Scripts & Cross-Model Adversarial Review
+
+Implemented in `packages/schemas/src/finance-cfo-sandbox.ts`, `packages/team-admin/src/finance-adversarial-review.ts`, `api/src/services/finance-cfo-sandbox/`, `api/src/routes/finance-cfo-sandbox.ts`, and `worker/src/run/subtask-tools.ts`:
+- **Safe import/export:** Structured CSV/JSON import (strict Zod validation, 500-row cap) and formula-injection-neutralized CSV (`neutralizeCsvCell`), JSON, and country-dialect statutory exports.
+- **Zero-Docker input→output verification scripts:** Pure recursive-descent AST expression and line-script evaluator (`assert <lhs> <op> <rhs> [tol <n>]`) with zero `eval`, `new Function`, `vm`, `child_process`, `fs`, or network access, depth cap 24, 16 KB / 100-assertion caps, explicit prototype/global blocklist, and whitelisted aggregators (`sum`, `count`, `round`, `abs`, `min`, `max`) over `input.*`, `output.*`, `input.rows`, `output.rows`, and tax-suite sections.
+- **Cross-model peer-weight adversarial reviewer:** `selectAdversarialReviewModel` prioritizes a **different model family/provider at the same weight tier** (e.g. Anthropic ↔ OpenAI ↔ Google ↔ xAI) and reports honestly when no cross-family peer is configured. Both `POST /api/v1/finance/entities/:id/adversarial-review` and worker `spawn_subtask(role="reviewer")` for cloud CFO runs enforce residency-compliant peer-weight cross-family routing and apply `CFO_ADVERSARIAL_REVIEWER_PROMPT`.
