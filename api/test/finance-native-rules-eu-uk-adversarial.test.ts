@@ -45,6 +45,7 @@ type Opts = {
   ukVatFxMethod?: 'market_selling' | 'hmrc_period'
   regime?: FinanceNativeIssueRuleInput['facts']['regime']
   localTaxFx?: FinanceNativeIssueRuleInput['facts']['localTaxFx']
+  taxRegistrations?: { scheme: string; value: string }[]
   vatPeriodEnd?: string | null
 }
 
@@ -126,7 +127,7 @@ function buildFixture(country: EuUkCountryCode, opts: Opts = {}): FinanceNativeI
         legalName: `UnlikeOtherAI ${country} Ltd`,
         postalAddress: { lines: ['1 Business Way'], locality: 'Capital', postalCode: '10001', countryCode: country },
         registrations: [{ scheme: spec.companyRegister.registrationScheme, value: spec.companyRegister.registrationExample }],
-        taxRegistrations: vat ? [{ scheme: spec.vat.vatScheme, value: spec.vat.vatExample }] : [],
+        taxRegistrations: opts.taxRegistrations ?? (vat ? [{ scheme: spec.vat.vatScheme, value: spec.vat.vatExample }] : []),
       },
       issuingCountryCode: country,
       defaultCurrencyCode: spec.currency,
@@ -243,13 +244,20 @@ test('L1: Belgium small-business VAT exemption and France cross-border e-reporti
     taxTreatment: 'out_of_scope', currency: 'USD', vatPeriodEnd: null,
     supplyDate: '2026-09-01', issueDate: '2026-09-01', dueDate: '2026-09-15',
   })).status, 'refused')
-  // Germany Kleinunternehmer (§ 34a UStDV) & Slovakia non-VAT businesses remain exempt from 2027 e-invoicing issuance.
-  for (const cc of ['DE', 'SK'] as const) {
-    assert.equal(evaluateFinanceNativeIssueRules(buildFixture(cc, {
-      vat: false, vatStatus: 'non_registered', taxTreatment: 'non_registered_domestic', vatPeriodEnd: null,
-      supplyDate: '2027-02-01', issueDate: '2027-02-01', dueDate: '2027-02-15',
-    })).status, 'accepted')
-  }
+  // Germany Kleinunternehmer (§ 34a UStDV) requires a Steuernummer/USt-IdNr. (no 2027 e-invoice block); SK non-VAT stays allowed.
+  assert.equal(evaluateFinanceNativeIssueRules(buildFixture('DE', {
+    vat: false, vatStatus: 'non_registered', taxTreatment: 'non_registered_domestic', vatPeriodEnd: null,
+    supplyDate: '2027-02-01', issueDate: '2027-02-01', dueDate: '2027-02-15',
+  })).status, 'refused')
+  assert.equal(evaluateFinanceNativeIssueRules(buildFixture('DE', {
+    vat: false, vatStatus: 'non_registered', taxTreatment: 'non_registered_domestic', vatPeriodEnd: null,
+    taxRegistrations: [{ scheme: 'DE_STEUERNUMMER', value: '12345678901' }],
+    supplyDate: '2027-02-01', issueDate: '2027-02-01', dueDate: '2027-02-15',
+  })).status, 'accepted')
+  assert.equal(evaluateFinanceNativeIssueRules(buildFixture('SK', {
+    vat: false, vatStatus: 'non_registered', taxTreatment: 'non_registered_domestic', vatPeriodEnd: null,
+    supplyDate: '2027-02-01', issueDate: '2027-02-01', dueDate: '2027-02-15',
+  })).status, 'accepted')
 })
 
 test('L2: Goods movement requires explicit destination, EU->NI Windsor Framework requires BT postcode, and all 28 VAT IDs verify checksums', () => {
@@ -467,28 +475,20 @@ test('L6: Country-specific correction windows, CZ eventDate cutoff into Jan year
     debtorCountry: 'DE', placeOfSupply: 'DE', supplyKind: 'services',
     taxTreatment: 'reverse_charge', currency: 'EUR', recipientVatId: 'DE129274202', vatPeriodEnd: '2026-06-30',
   })
-  const czRcCreditMissingPeriod = evaluateFinanceNativeCorrectionRules({
-    contractVersion: 1, context: czRcOrig.context, original: czRcOrig,
-    originalDocument: { id: id(42), revision: 1, number: 'CZ-RC-1', issueDate: '2026-06-15' },
-    correctionCase: 'agreed_price_reduction', reason: 'Price adjustment on intra-EU service',
+  const czRcBase = {
+    contractVersion: 1 as const, context: czRcOrig.context, original: czRcOrig,
+    originalDocument: { id: id(42), revision: 1 as const, number: 'CZ-RC-1', issueDate: '2026-06-15' },
+    correctionCase: 'agreed_price_reduction' as const, reason: 'Price adjustment on intra-EU service',
     eventDate: '2026-06-20', issueDate: '2026-06-22', vatStatusUnchanged: true, refundOrOffsetDate: null,
-    accountingPeriodEnd: '2026-12-31', vatPeriodEnd: null, retentionExtensionThrough: null, legalHold: false,
+    accountingPeriodEnd: '2026-12-31', retentionExtensionThrough: null, legalHold: false,
     priorCredits: [{ lineId: 'line-1', netAmount: '0.00', taxComponents: [] }],
     lines: [{ lineId: 'line-1', netAmount: '25.00', quantity: '1' }],
     numbering: { seriesId: id(8), issuerId: id(6), policy: FINANCE_NATIVE_NUMBERING_POLICY },
-  })
-  assert.equal(czRcCreditMissingPeriod.status, 'refused')
-
-  const czRcCreditWithPeriod = FinanceNativeCorrectionRuleResultSchema.parse(evaluateFinanceNativeCorrectionRules({
-    contractVersion: 1, context: czRcOrig.context, original: czRcOrig,
-    originalDocument: { id: id(42), revision: 1, number: 'CZ-RC-1', issueDate: '2026-06-15' },
-    correctionCase: 'agreed_price_reduction', reason: 'Price adjustment on intra-EU service',
-    eventDate: '2026-06-20', issueDate: '2026-06-22', vatStatusUnchanged: true, refundOrOffsetDate: null,
-    accountingPeriodEnd: '2026-12-31', vatPeriodEnd: '2026-06-30', retentionExtensionThrough: null, legalHold: false,
-    priorCredits: [{ lineId: 'line-1', netAmount: '0.00', taxComponents: [] }],
-    lines: [{ lineId: 'line-1', netAmount: '25.00', quantity: '1' }],
-    numbering: { seriesId: id(8), issuerId: id(6), policy: FINANCE_NATIVE_NUMBERING_POLICY },
-  }))
+  }
+  assert.equal(evaluateFinanceNativeCorrectionRules({ ...czRcBase, vatPeriodEnd: null }).status, 'refused')
+  const czRcCreditWithPeriod = FinanceNativeCorrectionRuleResultSchema.parse(
+    evaluateFinanceNativeCorrectionRules({ ...czRcBase, vatPeriodEnd: '2026-06-30' }),
+  )
   assert.equal(czRcCreditWithPeriod.status, 'accepted')
   if (czRcCreditWithPeriod.status === 'accepted') {
     assert.equal(czRcCreditWithPeriod.recognition, 'requires_recipient_availability_efforts')

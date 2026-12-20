@@ -3,6 +3,7 @@ import { getFinanceInvoicingJurisdiction } from '@nessie/schemas/finance-invoici
 import { Pill } from '../../../primitives/Pill'
 import { CountryFlag } from '../../../shared/CountryFlag'
 import { FinanceKeyValueList } from '../FinanceProposalSection'
+import { humanVatLabel } from './preview-locales'
 
 export function IssuerJurisdictionCard({ countryCode }: { countryCode: string }) {
   const { t } = useTranslation('financeNativeIssuer')
@@ -47,7 +48,7 @@ export function IssuerJurisdictionCard({ countryCode }: { countryCode: string })
           { label: t('jurisdiction.currency'), value: spec.currency },
           { label: t('jurisdiction.standardVat'), value: `${spec.vat.standardRatePercent}%` },
           { label: t('jurisdiction.reducedVat'), value: reduced },
-          { label: t('jurisdiction.vatIdentifier'), value: `${spec.vat.vatLabel} (e.g. ${spec.vat.vatExample})` },
+          { label: t('jurisdiction.vatIdentifier'), value: `${humanVatLabel(spec.countryCode)} (e.g. ${spec.vat.vatExample})` },
           { label: t('jurisdiction.register'), value: `${spec.companyRegister.registrationLabel} (e.g. ${spec.companyRegister.registrationExample})` },
           {
             label: t('jurisdiction.retention'),

@@ -177,9 +177,11 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
   const domesticTaxRegs = spec.vat.domesticTaxIdScheme
     ? issuer.business.taxRegistrations.filter(item => item.scheme === spec.vat.domesticTaxIdScheme)
     : []
-  const deDomesticTaxOk = country === 'DE' && isDomestic && chargesVat
+  const deDomesticTaxOk = country === 'DE' && isDomestic && (chargesVat || treatment === 'non_registered_domestic')
     && domesticTaxRegs.length === 1 && verifyDomesticTaxId('DE', domesticTaxRegs[0]!.value)
-  if (requiresVatReg && euVatRegs.length !== 1 && !deDomesticTaxOk) {
+  // German § 34a Abs. 1 Nr. 2 UStDV mandates an issuer tax identifier (Steuernummer or USt-IdNr.) on Kleinunternehmer invoices.
+  const requiresDeKleinunternehmerTaxId = country === 'DE' && treatment === 'non_registered_domestic'
+  if ((requiresVatReg || requiresDeKleinunternehmerTaxId) && euVatRegs.length !== 1 && !deDomesticTaxOk) {
     fail(['issuer', 'business', 'taxRegistrations'], 'registration_invalid')
   }
   if (euVatRegs.length > 1 || (euVatRegs.length === 1

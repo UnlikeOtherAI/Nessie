@@ -225,3 +225,15 @@ export const PREVIEW_LOCALE_WORDS: Record<FinanceInvoiceLocale, PreviewLocaleWor
 
 export const previewLocaleWords = (locale: string): PreviewLocaleWords =>
   PREVIEW_LOCALE_WORDS[locale as FinanceInvoiceLocale] ?? PREVIEW_LOCALE_WORDS['en-GB']
+
+const HUMAN_VAT_LABELS: Record<string, string> = {
+  AT: 'UID-Nr.', BE: 'BTW / TVA', BG: 'ДДС №', CY: 'VAT / ΦΠΑ', CZ: 'DIČ',
+  DE: 'USt-IdNr.', DK: 'CVR / Momsnr.', EE: 'KMKR', ES: 'NIF-IVA', FI: 'ALV-numero',
+  FR: 'N° TVA', GB: 'VAT number', GR: 'ΑΦΜ / ΦΠΑ', HR: 'OIB / PDV', HU: 'Adószám (EU)',
+  IE: 'VAT number', IT: 'Partita IVA', LT: 'PVM kodas', LU: 'N° TVA', LV: 'PVN numurs',
+  MT: 'VAT number', NL: 'BTW-nr.', PL: 'NIP (EU VAT)', PT: 'NIF', RO: 'CIF / TVA',
+  SE: 'Momsreg.nr.', SI: 'ID za DDV', SK: 'IČ DPH',
+}
+
+export const humanVatLabel = (countryCode: string): string =>
+  HUMAN_VAT_LABELS[countryCode] ?? 'VAT number'

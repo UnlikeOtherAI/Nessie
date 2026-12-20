@@ -58,10 +58,7 @@ const IssuerEditorPage = ({
   const form = issuerFormPresentation(buffer.form, editor.errors, Boolean(editor.canConfigure),
     Boolean(buffer.base?.commercialProfile?.ukTaxPointBasis?.evidenceReference), t, lockedCountry)
   const { readNotice, intro, status, pending, retryStorage, rebase, current } = model
-  const canPrefill = Boolean(
-    editor.canConfigure && !buffer.base && !buffer.attempt
-    && !buffer.touched.length && !buffer.form.legalName.trim(),
-  )
+  const canPrefill = Boolean(editor.canConfigure && !buffer.base && !buffer.attempt && !buffer.form.legalName.trim())
   const refresh = <button type="button" className={secondary} onClick={editor.refresh}>{model.refresh.label}</button>
   const content = <div className="grid min-w-0 gap-6" data-nessie-private data-finance-native-issuer>
         <IssuerEntityBar canPrefill={canPrefill} onPrefill={editor.prefillFromEntity} />
