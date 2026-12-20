@@ -330,8 +330,9 @@ test('reading a sibling tab transient localStorage marker never latches ref.curr
   assert.equal(tabA.gate.isBlocked(), true)
   assert.equal(tabA.gate.ref.current, false)
 
-  // Tab B signs back in and clears localStorage; Tab A is immediately unblocked.
-  await tabB.login()
+  // Tab B signs back in (new session provider after logout) and clears localStorage; Tab A is immediately unblocked.
+  const tabBSignedIn = createMountedProvider()
+  await tabBSignedIn.login()
   assert.equal(isAmbientRefreshBlocked(), false)
   assert.equal(tabA.gate.isBlocked(), false)
   assert.equal(await tabA.coordinator.refresh(), 'renewed-token')

@@ -404,10 +404,11 @@ test('repeated retry cancels stalled canonical lookup headers and bodies without
           }
           return result
         })
+        let restore: ReturnType<typeof createIncomingSessionRestoration> | null = null
         try {
           const state = fixture()
           const cleanPath = '/design/channels?thread=two#message-three'
-          const restore = createIncomingSessionRestoration({ kind: 'handoff', proof: 'short-proof', cleanPath })
+          restore = createIncomingSessionRestoration({ kind: 'handoff', proof: 'short-proof', cleanPath })
           await assert.rejects(restore.restore(state.host), { status: 429 })
           await assert.rejects(restore.retry(state.host), { status: 429 })
           assert.equal(lookupCount, 0, 'manual retry cannot bypass the cooldown')
@@ -436,7 +437,7 @@ test('repeated retry cancels stalled canonical lookup headers and bodies without
           assert.deepEqual(state.applied, [])
           assert.deepEqual(state.seeded, [])
         } finally {
-          restore.dispose()
+          restore?.dispose()
           mockedFetch.mock.restore()
           server.closeAllConnections()
           await new Promise<void>(resolve => server.close(() => resolve()))
