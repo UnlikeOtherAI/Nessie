@@ -114,6 +114,86 @@ class OfficePreviewTest {
     }
 
     @Test
+    fun slidesKeepInheritedContentInLayerOrderWithPartScopedRelationships() {
+        val html = inheritedSlides().html
+        assertTrue(html.indexOf("Master legend") in 0 until html.indexOf("Layout legend"))
+        assertTrue(html.indexOf("Layout legend") in 0 until html.indexOf("Slide body"))
+        assertTrue(html.contains("Master footer"))
+        assertTrue(html.contains("Slide footer"))
+        assertTrue(html.contains("left:10.0%;top:80.0px;width:20.0%;'><p"))
+        assertTrue(html.contains("background-color:#FFAA00"))
+        assertTrue(html.contains("<img src='data:image/png;base64,dGVzdA=='>"))
+        assertFalse(html.contains("Master body prompt"))
+        assertFalse(html.contains("Layout body prompt"))
+        assertFalse(html.contains("Layout footer"))
+        assertFalse(html.contains("Hidden classification"))
+    }
+
+    @Test
+    fun slidesHonorMasterVisibilityAndFieldFlags() {
+        for (html in listOf(
+            inheritedSlides(slideFlags = "showMasterSp=\"0\"").html,
+            inheritedSlides(layoutFlags = "showMasterSp=\"false\"").html,
+        )) {
+            assertFalse(html.contains("Master legend"))
+            assertFalse(html.contains("Master footer"))
+            assertTrue(html.contains("Layout legend"))
+            assertTrue(html.contains("Slide body"))
+        }
+        val html = inheritedSlides(layoutFields = """<hf hdr="0"/>""").html
+        assertFalse(html.contains("Master footer"))
+        assertTrue(html.contains("Slide footer"))
+    }
+
+    private fun inheritedSlides(
+        slideFlags: String = "",
+        layoutFlags: String = "",
+        layoutFields: String = "",
+    ): OfficePreview {
+        val relationship = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+        fun shape(label: String, ph: String = "", hidden: String = "", geometry: String = "") =
+            """<sp><nvSpPr><cNvPr $hidden/><nvPr>$ph</nvPr></nvSpPr>
+                $geometry<txBody><p><r><t>$label</t></r></p></txBody></sp>"""
+        val body = """<ph type="body" idx="1"/>"""
+        val footer = """<ph type="ftr" idx="4"/>"""
+        val position = """<spPr><xfrm><off x="100" y="100"/><ext cx="200" cy="100"/></xfrm>
+            <prstGeom prst="rect"/><solidFill><srgbClr val="FFAA00"/></solidFill></spPr>"""
+        return preview(PreviewKind.Slides,
+            "ppt/presentation.xml" to """<presentation><sldSz cx="1000" cy="1000"/></presentation>""",
+            "ppt/slides/slide1.xml" to """<sld $slideFlags><cSld><spTree>
+                ${shape("Slide body", body)}
+                ${shape("Slide footer", footer)}
+                <pic><blip embed="logo"/></pic>
+                </spTree></cSld></sld>""",
+            "ppt/slides/slide2.xml" to """<sld show="0"><cSld><spTree>
+                ${shape("Hidden classification")}</spTree></cSld></sld>""",
+            "ppt/slides/_rels/slide1.xml.rels" to """<Relationships>
+                <Relationship Id="layout" Type="$relationship/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+                <Relationship Id="logo" Target="../media/blocked.png" TargetMode="External"/>
+                </Relationships>""",
+            "ppt/slideLayouts/slideLayout1.xml" to """<sldLayout $layoutFlags><cSld><spTree>
+                ${shape("Layout legend")}
+                ${shape("Layout body prompt", body, geometry = position)}
+                ${shape("Layout footer", footer)}
+                <pic><blip embed="logo"/></pic>
+                ${shape("Hidden classification", hidden = "hidden=\"1\"")}
+                </spTree></cSld>$layoutFields</sldLayout>""",
+            "ppt/slideLayouts/_rels/slideLayout1.xml.rels" to """<Relationships>
+                <Relationship Id="master" Type="$relationship/slideMaster" Target="../slideMasters/slideMaster1.xml"/>
+                <Relationship Id="logo" Target="../media/logo.png"/>
+                </Relationships>""",
+            "ppt/slideMasters/slideMaster1.xml" to """<sldMaster><cSld><spTree>
+                ${shape("Master legend")}
+                ${shape("", geometry = position)}
+                ${shape("Master body prompt", body)}
+                ${shape("Master footer", """<ph type="hdr" idx="5"/>""")}
+                </spTree></cSld></sldMaster>""",
+            "ppt/media/logo.png" to "picture",
+            "ppt/media/blocked.png" to "blocked",
+        )
+    }
+
+    @Test
     fun rejectsDocumentTypeDeclarationsAndOverBudgetPartsBeforeParsing() {
         val path = "word/document.xml"
         assertThrows(IllegalArgumentException::class.java) {

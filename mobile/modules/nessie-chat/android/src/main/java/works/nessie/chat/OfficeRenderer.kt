@@ -15,6 +15,7 @@ internal class OfficeRenderer(
     private var visible = false
     private var relations = emptyMap<String, String>()
     private val colors = Regex("[0-9A-Fa-f]{6}")
+    private val slideTemplates = mutableMapOf<String, SlideLayer>()
 
     private fun emit(value: String) {
         require(html.length + value.length <= 6_000_000)
@@ -61,6 +62,7 @@ internal class OfficeRenderer(
     }
 
     private fun blocks(node: OfficeNode) {
+        if (node.name in setOf("sp", "pic", "graphicFrame", "grpSp", "cxnSp") && shapeHidden(node)) return
         when (node.name) {
             "del", "moveFrom", "fallback", "Fallback", "instrText", "object", "pPr", "rPr" -> return
             "tbl", "tr", "tc" -> {
@@ -142,27 +144,126 @@ internal class OfficeRenderer(
         val width = size?.get("cx")?.toLongOrNull()?.takeIf { it > 0 } ?: 12192000L
         val height = size?.get("cy")?.toLongOrNull()?.takeIf { it > 0 } ?: 6858000L
         val slides = archive.ordered(manifest, "sldIdLst", "ppt/presentation.xml", "ppt/slides/slide")
+        val slideHeight = (800.0 * height / width).toInt().coerceIn(380, 1400)
         for ((path, _) in slides) part(path) { root ->
-            val slideHeight = (800.0 * height / width).toInt().coerceIn(380, 1400)
+            if (root["show"].isOff()) return@part
+            val slide = SlideLayer(root, relations)
+            val layout = template(slide, "slideLayouts", "sldLayout")
+            val master = layout?.let { template(it, "slideMasters", "sldMaster") }
+            val slidePlaceholders = slide.shapes.mapNotNull { placeholder(it)?.index }.toSet()
+            val layoutByIndex = layout?.shapes.orEmpty().mapNotNull { shape ->
+                placeholder(shape)?.let { it.index to shape }
+            }.toMap()
+            val layoutTypes = layout?.shapes.orEmpty().mapNotNull { placeholder(it)?.masterType }.toSet()
+            val slideTypes = slide.shapes.mapNotNull { shape ->
+                val slot = placeholder(shape) ?: return@mapNotNull null
+                (layoutByIndex[slot.index]?.let(::placeholder) ?: slot).masterType
+            }.toSet()
+            val masterByType = master?.shapes.orEmpty().mapNotNull { shape ->
+                placeholder(shape)?.let { it.masterType to shape }
+            }.toMap()
+
+            val showMaster = !root["showMasterSp"].isOff() && !layout?.root?.get("showMasterSp").isOff()
             emit("<div class='slide' style='min-height:" + slideHeight + "px'>")
-            for (shape in root.child("cSld")?.child("spTree")?.children.orEmpty()) {
-                val transform = shape.child("spPr")?.child("xfrm") ?: shape.child("xfrm")
-                val offset = transform?.child("off")
-                val extent = transform?.child("ext")
-                val x = offset?.get("x")?.toLongOrNull()
-                val y = offset?.get("y")?.toLongOrNull()
-                val w = extent?.get("cx")?.toLongOrNull()
-                if (x != null && y != null && w != null && w > 0) {
-                    val left = (100.0 * x / width).coerceIn(0.0, 98.0)
-                    val top = (slideHeight.toDouble() * y / height).coerceIn(0.0, slideHeight.toDouble())
-                    val span = (100.0 * w / width).coerceIn(2.0, 100.0 - left)
-                    emit("<div style='position:absolute;left:$left%;top:" + top + "px;width:$span%'>")
-                    blocks(shape)
-                    emit("</div>")
-                } else blocks(shape)
+            for (layer in listOfNotNull(master, layout, slide)) {
+                if (layer === master && !showMaster) continue
+                relations = layer.assets
+                for (shape in layer.shapes) {
+                    val slot = placeholder(shape)
+                    if (layer !== slide) {
+                        if (slot != null) {
+                            if (slot.type !in slideFields) continue
+                            if (layer === layout && slot.index in slidePlaceholders) continue
+                            if (layer === master && (slot.masterType in layoutTypes || slot.masterType in slideTypes)) {
+                                continue
+                            }
+                            val flag = layout?.root?.child("hf")?.get(slot.type)
+                                ?: master?.root?.child("hf")?.get(slot.type)
+                            if (flag.isOff()) continue
+                        }
+                    }
+                    if (shapeHidden(shape)) continue
+                    val layoutShape = if (layer === slide && slot != null) layoutByIndex[slot.index] else null
+                    val masterSlot = layoutShape?.let(::placeholder) ?: slot
+                    val masterShape = if (layer !== master && masterSlot != null) {
+                        masterByType[masterSlot.masterType]
+                    } else null
+                    // Template placeholders supply geometry. Their editing prompts are never slide content.
+                    val transform = transform(shape) ?: layoutShape?.let(::transform) ?: masterShape?.let(::transform)
+                    slideShape(shape, transform, width, height, slideHeight)
+                }
             }
             emit("</div>")
         }
+    }
+
+    private class SlideLayer(val root: OfficeNode, val assets: Map<String, String>) {
+        val shapes = root.child("cSld")?.child("spTree")?.children.orEmpty()
+            .filter { it.name in setOf("sp", "pic", "graphicFrame", "grpSp", "cxnSp") }
+    }
+
+    private data class Placeholder(val index: Long, val type: String) {
+        val masterType = when (type) {
+            "ctrTitle" -> "title"
+            "obj" -> "body"
+            else -> type
+        }
+    }
+
+    private val slideFields = setOf("dt", "ftr", "hdr", "sldNum")
+
+    private fun String?.isOff() = this == "0" || this == "false"
+
+    private fun template(owner: SlideLayer, directory: String, name: String): SlideLayer? {
+        val path = owner.assets.values.distinct().singleOrNull { it.startsWith("ppt/$directory/") } ?: return null
+        return slideTemplates.getOrPut(path) {
+            val root = requireNotNull(archive.xml(path))
+            require(root.name == name)
+            SlideLayer(root, archive.assets(path))
+        }
+    }
+
+    private fun nonVisual(shape: OfficeNode) = shape.children.firstOrNull { it.name.startsWith("nv") }
+
+    private fun placeholder(shape: OfficeNode): Placeholder? {
+        val node = nonVisual(shape)?.child("nvPr")?.child("ph") ?: return null
+        return Placeholder(node["idx"]?.toLongOrNull() ?: 0, node["type"] ?: "obj")
+    }
+
+    private fun shapeHidden(shape: OfficeNode): Boolean =
+        nonVisual(shape)?.child("cNvPr")?.get("hidden") in setOf("1", "true")
+
+    private fun transform(shape: OfficeNode): OfficeNode? =
+        shape.child("spPr")?.child("xfrm") ?: shape.child("grpSpPr")?.child("xfrm") ?: shape.child("xfrm")
+
+    private fun slideShape(shape: OfficeNode, transform: OfficeNode?, width: Long, height: Long, slideHeight: Int) {
+        val offset = transform?.child("off")
+        val extent = transform?.child("ext")
+        val x = offset?.get("x")?.toLongOrNull()
+        val y = offset?.get("y")?.toLongOrNull()
+        val w = extent?.get("cx")?.toLongOrNull()
+        if (x == null || y == null || w == null || w <= 0) {
+            blocks(shape)
+            return
+        }
+        val left = (100.0 * x / width).coerceIn(0.0, 98.0)
+        val top = (slideHeight.toDouble() * y / height).coerceIn(0.0, slideHeight.toDouble())
+        val span = (100.0 * w / width).coerceIn(2.0, 100.0 - left)
+        val props = shape.child("spPr")
+        val geometry = props?.child("prstGeom")?.get("prst")
+        val fill = props?.child("solidFill")?.child("srgbClr")?.get("val")?.takeIf(colors::matches)
+        val boxHeight = extent?.get("cy")?.toLongOrNull()?.let {
+            (slideHeight.toDouble() * it / height).coerceIn(0.0, slideHeight.toDouble())
+        }
+        val decoration = if (fill != null && boxHeight != null && boxHeight > 0 &&
+            (geometry == "rect" || geometry == "ellipse")) {
+            visible = true
+            val radius = if (geometry == "ellipse") "border-radius:50%;" else ""
+            "min-height:${boxHeight}px;background-color:#$fill;$radius"
+        } else ""
+        emit("<div style='position:absolute;left:$left%;top:${top}px;width:$span%;$decoration'>")
+        blocks(shape)
+        emit("</div>")
     }
 
     private fun workbook() {
