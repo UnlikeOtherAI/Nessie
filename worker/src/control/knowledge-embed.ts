@@ -1,4 +1,4 @@
-import { admitKnowledgeEmbeddingSourceInTransaction } from '@nessie/db'
+import { admitKnowledgeEmbeddingSourceInTransaction, resolveKnowledgeSpaceTeamId } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { LedgerAttribution, ModelClient } from '@nessie/runtime'
 import {
@@ -164,6 +164,7 @@ export const executeKnowledgeEmbedJob = async (
     select: {
       id: true,
       projectId: true,
+      spaceId: true,
       teamId: true,
       channelId: true,
       threadId: true,
@@ -174,7 +175,13 @@ export const executeKnowledgeEmbedJob = async (
   if (!page) {
     return
   }
-  if (page.teamId !== origin.teamId) {
+  const pageTeamId = page.teamId ?? (page.spaceId
+    ? await resolveKnowledgeSpaceTeamId(deps.prisma, {
+      organizationId: payload.organizationId,
+      spaceId: page.spaceId,
+    })
+    : null)
+  if (pageTeamId !== origin.teamId) {
     throw new Error('Knowledge embedding origin does not match the saved page team')
   }
 
@@ -204,7 +211,7 @@ export const executeKnowledgeEmbedJob = async (
       organizationId: payload.organizationId,
       userId: origin.userId,
       projectId: page.projectId,
-      teamId: page.teamId ?? origin.teamId,
+      teamId: pageTeamId,
       channelId: page.channelId,
       threadId: page.threadId,
       runId: origin.runId,

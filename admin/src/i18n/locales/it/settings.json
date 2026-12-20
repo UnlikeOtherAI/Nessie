@@ -1753,6 +1753,7 @@
     "original": "Accedi al team su {{url}}. Puoi sempre usare direttamente questo indirizzo.",
     "invalid": "Inserisci un dominio pubblico senza protocollo, porta o percorso.",
     "inUse": "Questo dominio è già collegato a un team.",
+    "unavailable": "I domini personalizzati non sono configurati per questa installazione.",
     "retry": "Impossibile completare la richiesta. Riprova."
   }
 }

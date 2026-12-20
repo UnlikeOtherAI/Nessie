@@ -15,6 +15,7 @@ type CapturedCall = { sql: string; values: unknown[] }
 type PageRow = {
   id: string
   projectId: string
+  spaceId?: string
   teamId: string | null
   channelId: string | null
   threadId: string | null
@@ -23,6 +24,7 @@ type PageRow = {
 const PAGE: PageRow = {
   id: '11111111-1111-1111-1111-111111111111',
   projectId: '22222222-2222-2222-2222-222222222222',
+  spaceId: '66666666-6666-6666-6666-666666666666',
   teamId: '33333333-3333-3333-3333-333333333333',
   channelId: null,
   threadId: null,
@@ -49,6 +51,7 @@ const buildPrismaStub = (opts: {
   pendingChunks: Array<{ id: string; content: string }>
   executeRawCalls: CapturedCall[]
   queryRawCalls: CapturedCall[]
+  spaceTeamId?: string | null
 }): PrismaClient =>
   ({
     $transaction: async (run: (tx: Prisma.TransactionClient) => Promise<unknown>) => run({
@@ -58,6 +61,20 @@ const buildPrismaStub = (opts: {
     } as unknown as Prisma.TransactionClient),
     knowledgePage: {
       findFirst: async () => opts.page,
+    },
+    knowledgeSpace: {
+      findFirst: async () => opts.spaceTeamId === undefined
+        ? null
+        : {
+          ownerAgent: null,
+          project: { channelRoot: false },
+          projectId: opts.page?.projectId ?? PAGE.projectId,
+        },
+    },
+    project: {
+      findUnique: async () => opts.spaceTeamId === undefined
+        ? null
+        : { teamId: opts.spaceTeamId, teams: [] },
     },
     $executeRaw: async (query: SqlLike) => {
       opts.executeRawCalls.push({ sql: query.sql, values: query.values })
@@ -347,4 +364,58 @@ test('retained private knowledge version never reads chunks or deployment client
   const modelClient = new Proxy({}, { get() { throw new Error('Private deployment client reached') } }) as ModelClient
   await executeKnowledgeEmbedJob({ prisma, modelClient }, PAYLOAD)
   assert.equal(metadata, 2)
+})
+
+test('executeKnowledgeEmbedJob resolves owning team from the page space when page.teamId is null', async () => {
+  const executeRawCalls: CapturedCall[] = []
+  const prisma = buildPrismaStub({
+    page: { ...PAGE, teamId: null },
+    pendingChunks: [{ id: 'chunk-1', content: 'personal doc text' }],
+    executeRawCalls,
+    queryRawCalls: [],
+    spaceTeamId: PAYLOAD.origin.teamId,
+  })
+  const usages: Array<Record<string, unknown>> = []
+  const modelClient = {
+    embedMany: async (texts: string[], options: { usage: Record<string, unknown> }) => {
+      usages.push(options.usage)
+      return texts.map(() => Array<number>(EMBEDDING_DIMENSIONS).fill(0.1))
+    },
+    embeddingModel: EMBEDDING_MODEL,
+  } as unknown as ModelClient
+
+  await executeKnowledgeEmbedJob({ modelClient, prisma }, PAYLOAD)
+
+  assert.equal(usages.length, 1)
+  assert.equal(usages[0]!['teamId'], PAYLOAD.origin.teamId)
+})
+
+test('executeKnowledgeEmbedJob rejects cross-team and unbound spaces without calling the model', async () => {
+  for (const [pageTeamId, spaceTeamId] of [
+    ['aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', undefined],
+    [null, 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'],
+    [null, null],
+  ] as const) {
+    let embedManyCalls = 0
+    const prisma = buildPrismaStub({
+      page: { ...PAGE, teamId: pageTeamId },
+      pendingChunks: [{ id: 'chunk-1', content: 'content' }],
+      executeRawCalls: [],
+      queryRawCalls: [],
+      spaceTeamId,
+    })
+    const modelClient = {
+      embedMany: async () => {
+        embedManyCalls += 1
+        return []
+      },
+      embeddingModel: EMBEDDING_MODEL,
+    } as unknown as ModelClient
+
+    await assert.rejects(
+      executeKnowledgeEmbedJob({ modelClient, prisma }, PAYLOAD),
+      /Knowledge embedding origin does not match the saved page team/,
+    )
+    assert.equal(embedManyCalls, 0)
+  }
 })

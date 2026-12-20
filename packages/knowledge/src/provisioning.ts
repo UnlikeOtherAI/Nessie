@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { knowledgeSpaceInTeamWhere, teamContentProjectWhere } from '@nessie/db'
+import { knowledgeSpaceInTeamWhere, projectOwningTeamId, teamContentProjectWhere } from '@nessie/db'
 import { recordKnowledgeChange } from './change-journal.js'
 import { ProjectDocumentsUnavailableError } from './errors.js'
 
@@ -131,6 +131,7 @@ export const ensureMyDocsSpace = async (
         name: MY_DOCS_SPACE_NAME,
         organizationId: input.organizationId,
         projectId,
+        teamId: input.teamId,
         userId: input.userId,
         visibility: 'private',
         metadata: { personal: true },
@@ -188,11 +189,13 @@ export const ensureProjectDocumentsSpaceInTransaction = async (
   if (existing) return { spaceId: existing.id, created: false }
 
   await input.consumeAuthority?.(tx)
+  const teamId = await projectOwningTeamId(tx, input.projectId)
   const space = await tx.knowledgeSpace.create({
     data: {
       name: input.name ?? PROJECT_DOCS_SPACE_NAME,
       organizationId: input.organizationId,
       projectId: input.projectId,
+      teamId,
       visibility: 'project',
       metadata: { projectDocuments: true },
       createdBy: input.actorId,
