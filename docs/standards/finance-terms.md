@@ -1,115 +1,34 @@
-# Finance & CFO Terms & Legal Disclaimer Gate
+# Finance & CFO Terms, Legal Disclaimer & Acceptance Audit Record
 
-Every human user who opens the Finance section (`/finance/*`, `/admin/finance`), calls Finance
-entity/compliance HTTP endpoints, or invokes the CFO agent or `finance_*` tools must explicitly
-review and accept the active versioned **Finance & CFO Agent Terms and Legal Disclaimer** before
-proceeding.
+Every user accessing the Finance section (`/finance*`, `/admin/finance*`, Finance entity/compliance/sandbox APIs) or invoking the CFO agent / Finance tools must explicitly review and accept the active **Finance & CFO Terms and Legal Disclaimer** (`CURRENT_FINANCE_TERMS_VERSION = 2026-12-20.v2`).
 
-## Legal basis (United Kingdom & Czech Republic)
+## Authoritative Legal Scope (UK & Czech Republic + EU27)
 
-1. **Software & AI tool only (non-regulated status).**
-   - Nessie / UnlikeOtherAI is a software and AI workflow tool only — never a financial services
-     firm, financial advisor, accounting/audit firm, or tax advisor.
-   - **United Kingdom:** Not authorised or regulated by the **Financial Conduct Authority (FCA)**
-     under the **Financial Services and Markets Act 2000 (FSMA 2000, s.19)**.
-   - **Czech Republic:** Not a registered tax advisor (*daňový poradce* under **Act No. 523/1992 Sb.**
-     / KDP ČR), not a statutory auditor (*auditor* under **Act No. 93/2009 Sb.**), not an accounting
-     firm under the Trade Licensing Act (*živnostenský zákon*, **Act No. 455/1991 Sb.**), and not
-     supervised by the **Czech National Bank (ČNB)**.
-2. **Sole final user responsibility.**
-   - The user — together with their business, statutory body (*statutární orgán*), or appointed
-     qualified accountant/tax advisor — remains solely and finally responsible for verifying every
-     figure, ledger entry, invoice, receipt, payroll calculation, and tax return, and for submitting
-     filings and payments to **HMRC**, **Companies House**, **Finanční správa ČR**, **ČSSZ**, health
-     insurers, or any other authority.
-3. **Prominent AI mistake & competent-human review warning.**
-   - Displayed in an un-dismissible warning banner before acceptance: AI agents can and do make
-     mistakes; every output, number, and draft must be verified by a competent human before reliance
-     or filing.
-4. **Limitation of liability with mandatory statutory carve-outs.**
-   - Excludes liability to the fullest extent permitted by law while preserving non-excludable
-     statutory liabilities so the clause remains enforceable in both jurisdictions:
-     - **UK:** Fraud, fraudulent misrepresentation, and death or personal injury caused by
-       negligence under the **Unfair Contract Terms Act 1977 (UCTA 1977, s.2)**, subject to the
-       requirement of reasonableness under **UCTA 1977 s.2(2)** and without affecting mandatory
-       statutory rights under the **Consumer Rights Act 2015 (including s.57)** or applicable
-       **Scots law**.
-     - **CZ:** Harm caused intentionally, by gross negligence, or to natural rights, and any
-       non-waivable protection afforded to a **weaker party (*slabší strana*)**, under
-       **Section 2898 of the Czech Civil Code (Act No. 89/2012 Sb.)**.
-   - Explicit opt-out: *"If you do not agree with these terms, do not use Finance or the CFO agent."*
-5. **Privacy & audit log notice (GDPR / UK GDPR Art. 5, 7, 13).**
-   - Discloses purpose, lawful basis (**Art. 6(1)(c)** legal obligation and **Art. 6(1)(f)**
-     legitimate interest in evidencing contractual disclaimers and establishing, exercising, or
-     defending legal claims), minimal recorded browser/device metadata scope, and statutory
-     limitation/audit retention in an append-only store.
+Authoritative bilingual canonical texts (`en` and `cs`) live in [finance-terms.ts](../../packages/schemas/src/finance-terms.ts). Both API and Worker compute identical SHA-256 digests directly from `FINANCE_TERMS_CANONICAL_PAYLOADS` (`en` and `cs`).
 
-## Immutable evidentiary audit log
+1. **Clause 1 — Limitation of liability and mandatory statutory carve-outs (prominent, first clause):**
+   - Preserves liability for fraud, fraudulent misrepresentation, death/personal injury caused by negligence, intentional/gross-negligence harm, harm to natural rights, and any liability that cannot lawfully be excluded.
+   - Explicitly disapplies liability limits for consumers (UK Consumer Rights Act 2015 ss.47, 49, 57, 62, 65, 68; Czech Civil Code §§ 419, 1814(1)(a), 1815) and Czech weaker parties (*slabší strana*, §§ 433, 2898).
+   - Caps B2B (non-weaker-party) aggregate liability in any 12-month period at the fees paid for Nessie in the preceding 12 months (subject to reasonableness under UCTA 1977 ss.2, 3, 11 and Part II ss.16, 17, 24 for Scotland, and Misrepresentation Act 1967 s.3), with severability (Civil Code § 576).
+2. **Clause 2 — AI disclosure (EU AI Act Art. 50(1)) & human review:** Discloses interaction with an AI system, warns that AI systems, built-in tax calculations, statutory rates, deadlines, and document extraction make mistakes, requires competent human verification before reliance or filing, and forbids individual creditworthiness scoring.
+3. **Clause 3 — Software tool only across all supported jurisdictions:** Disclaims financial/investment/tax/accounting/audit firm status.
+4. **Clause 4 — United Kingdom regulatory scope:** Not an authorised person under FSMA 2000 Part 4A, no s.22 regulated activity, outputs are not personal recommendations or s.21 financial promotions, not an HMRC agent, not an external accountant or tax adviser under MLR 2017 regs. 8(2)(c) and 11(c)–(d); supplied strictly as software under Finance Act 2026 Part 7 & Schedule 20 para 1(1)(a).
+5. **Clause 5 — Czech Republic regulatory scope:** Not a *daňový poradce* or *daňově poradenská společnost* (Act No. 523/1992 Sb.), not an *auditor* or *auditorská společnost* (Act No. 93/2009 Sb.), does not carry out the bound bookkeeping trade (Act No. 455/1991 Sb. Annex 2), no investment services (Act No. 256/2004 Sb. § 4) or payment services (Act No. 370/2017 Sb. § 3). Accounting unit (*účetní jednotka*) retains statutory responsibility under Act No. 563/1991 Sb. § 5(2), and taxpayer (*daňový subjekt*) under Act No. 280/2009 Sb. (acceptance does not appoint a *zástupce*).
+6. **Clause 6 — Third-party data & no professional privilege:** Disclaims third-party register/bank/accounting feeds (ARES, *obchodní rejstřík*, Companies House, HMRC, Finanční správa, Xero, bank providers), changing laws, and legal/professional secrecy (*mlčenlivost*).
+7. **Clause 7 — Precedence, governing law, language, authority, and opt-out:** Supplements Nessie Terms (prevails for Finance/CFO), Czech law for B2B preserving mandatory consumer/statutory protections (Rome I Art. 6), Czech text prevails for Czech customers/residents and English otherwise.
+8. **Clause 8 — Acceptance record & privacy notice (GDPR / UK GDPR Arts. 5, 6, 13, 17, 21):**
+   - Controller: UnlikeOtherAI s.r.o. (full particulars published at `/privacy`).
+   - Lawful basis: **Art. 6(1)(f)** legitimate interest (evidencing agreed terms & handling legal claims) and **Art. 6(1)(b)** where contracting personally. Explicitly NOT Art. 6(1)(c) and NOT bundled consent.
+   - **No device fingerprinting:** Terminal-equipment fingerprinting attributes (CPU cores, screen/viewport dimensions, colour depth, pixel ratio, touch points, cookie state) are NOT collected (UK PECR reg. 6 / Sch. A1, Czech Act No. 127/2005 Sb. § 89(3), GDPR Art. 5(1)(c)).
+   - Stores minimal acceptance metadata (user ID, email, display name, UOA sub, org/team IDs, role snapshot, server UTC time, terms version/language/SHA-256, UI locale, timezone, pathname only without query params, acknowledgements, tamper-evident digest) plus standard HTTP security headers (`ipAddress`, `userAgent`, `acceptLanguage` — redacted from non-super-admin org acceptance listings).
+   - Retention: 6 years after Finance use ends (Limitation Act 1980 s.5), extended only while a specific claim is pending; security headers retained for 12 months. Rights under Arts. 15–21 including Art. 21 right to object; complaints to ICO (`ico.org.uk`) and ÚOOÚ (`uoou.gov.cz`).
 
-Acceptances are stored in the PostgreSQL table `finance_terms_acceptances`
-(`FinanceTermsAcceptance` in `api/prisma/schema.prisma`), protected at the database storage layer by
-the `BEFORE UPDATE OR DELETE` trigger `finance_terms_acceptances_no_update_delete` calling
-`finance_terms_acceptances_immutable()` (migration `20261220160000_finance_terms_append_only`),
-which raises an exception on any `UPDATE` or `DELETE`:
+## Modal Clickwrap UX
 
-- **Who:** `organization_id`, nullable `team_id`, `user_id`, authoritative server-read `user_email`,
-  `user_display_name`, and `uoa_sub`.
-- **What:** `terms_version`, `terms_content_sha256` (SHA-256 of canonical clauses), and all four
-  required boolean acknowledgements in `acknowledgements_json`.
-- **When:** `accepted_at` — **server UTC timestamp only** (never client-supplied).
-- **Network & client evidence:** `ip_address` (from `request.ip`), `forwarded_for`, `user_agent`,
-  `accept_language`, `ui_locale`, `client_timezone`, `surface` (`web_admin | cfo_agent | api`),
-  `page_url`, `client_metadata_json`, and server-computed `browser_signature_hash`.
-- **Tamper-evident full-field digest:** `acceptance_digest_sha256` computed server-side as SHA-256
-  over a canonical sorted-key JSON payload containing all 20 recorded evidentiary fields (`userId`,
-  `userEmail`, `userDisplayName`, `uoaSub`, `organizationId`, `teamId`, `termsVersion`,
-  `termsContentSha256`, `acceptedAt` ISO, `ipAddress`, `forwardedFor`, `userAgent`,
-  `acceptLanguage`, `uiLocale`, `clientTimezone`, `surface`, `pageUrl`, `browserSignatureHash`,
-  `clientMetadataJson`, and `acknowledgementsJson`). Any persisted row or receipt can be
-  independently verified with `verifyFinanceTermsAcceptanceDigest(record)`.
+[FinanceTermsGate.tsx](../../admin/src/components/features/finance/terms/FinanceTermsGate.tsx) renders an accessible modal (`role="dialog"`, `aria-modal="true"`):
+- Fixed top header + prominent **first summary paragraph** stating the AI/software boundary and Clause 1 liability cap.
+- Keyboard-focusable, labelled **scrolling T&Cs container** (`text-sm`, all 8 clauses in the user's locale starting with Clause 1).
+- Four explicit unticked checkboxes (unbundled from privacy notice).
+- Equal-weight **Decline & leave** (also triggered by Escape / backdrop click) and **Accept & continue** (enabled only after scrolling to the end and ticking all four checkboxes).
 
-Org owners, admins, and platform super-admins can inspect acceptance records for their organisation
-via `GET /api/v1/finance/terms/acceptances`.
-
-## Shared contract & enforcement surfaces
-
-- **Single canonical contract (`packages/schemas/src/finance-terms.ts`):**
-  - Defines `CURRENT_FINANCE_TERMS_VERSION`, `CURRENT_FINANCE_TERMS_EFFECTIVE_DATE`,
-    `FINANCE_TERMS_CLAUSES`, `FINANCE_TERMS_DOCUMENT`, and `FINANCE_TERMS_CANONICAL_PAYLOAD`.
-  - Both `api/src/services/finance-terms/content.ts` and
-    `worker/src/run/execute/finance-terms-gate.ts` hash `FINANCE_TERMS_CANONICAL_PAYLOAD` via
-    `node:crypto` SHA-256 to derive the exact same `CURRENT_FINANCE_TERMS_SHA256`.
-- **API (`api/src/routes/finance-terms.ts`, `finance-entities.ts`, `finance-compliance.ts`):**
-  - `GET /api/v1/finance/terms/status` — authenticated human user; returns acceptance status and the
-    server-authoritative `document: { version, effectiveDate, contentSha256, clauses }`.
-  - `POST /api/v1/finance/terms/accept` — validates version and all four checkboxes, records the
-    immutable row, and returns HTTP `201 { data }`.
-  - `GET /api/v1/finance/terms/acceptances` — org admin/owner/super-admin audit listing.
-  - `requireFinanceTermsAccepted(prisma, { organizationId, userId })` enforces acceptance of both
-    `CURRENT_FINANCE_TERMS_VERSION` and `CURRENT_FINANCE_TERMS_SHA256` on human requests to
-    `/api/v1/finance/entities*`, `/api/v1/finance/jurisdictions`, `/api/v1/finance/tax-engine/*`,
-    `/api/v1/finance/compliance/*`, and `/api/v1/finance/registers/*`, returning HTTP `403` with
-    `{ error: { code: 'FINANCE_TERMS_REQUIRED', message } }` when unaccepted.
-- **Worker (`worker/src/run/execute/finance-terms-gate.ts`):**
-  - `checkUserFinanceTermsGate(prisma, { organizationId, userId })` fails closed unless a record
-    exists matching BOTH `CURRENT_FINANCE_TERMS_VERSION` AND `CURRENT_FINANCE_TERMS_SHA256`.
-  - Wired into `claimed-run-execution.ts` (blocks direct CFO agent runs before inference) and
-    `run-tool-confinement.ts` (blocks any `finance_*` / `mcp_finance_*` tool call or CFO tool call
-    acting for an unaccepted human user).
-- **Admin UI (`admin/src/components/features/finance/terms/FinanceTermsGate.tsx`):**
-  - Wraps `FinancePage`, `FinanceSettingsPage`, `StaffPayrollPage`, `PayrollTimePage`, and
-    `PayrollImportPage`, preventing Finance data from flashing or fetching until accepted.
-  - Renders the localized summary, the four mandatory checkboxes, AND the exact server-authoritative
-    clauses from `GET /api/v1/finance/terms/status` verbatim inside the visible/collapsible
-    **"Authoritative legal terms (exact accepted text)"** block regardless of UI locale.
-
-## Bumping the terms version
-
-When legal wording changes materially:
-
-1. Update `CURRENT_FINANCE_TERMS_VERSION`, `CURRENT_FINANCE_TERMS_EFFECTIVE_DATE`, and
-   `FINANCE_TERMS_CLAUSES` in `packages/schemas/src/finance-terms.ts` (this automatically updates
-   `CURRENT_FINANCE_TERMS_SHA256` in both API and Worker).
-2. Update all seven locale files in `admin/src/i18n/locales/*/finance.json`.
-3. Existing rows remain preserved untouched (append-only); every user is prompted once to accept
-   the new version.
+> **Note:** External UK solicitor and Czech *advokát* sign-off on the final legal wording, contracting entity particulars, and insured B2B liability cap remains required prior to production launch.

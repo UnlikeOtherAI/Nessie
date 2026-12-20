@@ -313,16 +313,18 @@ dbTest('HTTP transport enforces 201 { data } envelopes, authoritative entity tax
     headers,
     payload: {
       termsVersion: CURRENT_FINANCE_TERMS_VERSION,
+      termsLanguage: 'en',
       termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
       uiLocale: 'en-GB',
       clientTimezone: 'Europe/London',
       surface: 'web_admin',
-      clientMetadata: { browserLanguage: 'en-GB', platform: 'MacIntel' },
+      scrolledToEnd: true,
+      clientMetadata: { scrolledToEnd: true, termsLanguage: 'en' },
       acknowledgements: {
         notFinancialService: true,
         userResponsibleForVerificationAndFiling: true,
         aiMakesMistakesHumanReviewRequired: true,
-        liabilityLimitsAndAuditLogConsent: true,
+        liabilityLimitsAccepted: true,
       },
     },
   })

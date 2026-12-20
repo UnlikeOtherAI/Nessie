@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   acceptFinanceTerms,
-  collectBrowserSignatureMetadata,
+  collectAcceptanceContext,
   useFinanceTermsStatus,
   useMarkFinanceTermsAccepted,
   type FinanceTermsSurface,
@@ -27,30 +27,63 @@ type AcknowledgementState = {
   notFinancialService: boolean
   userResponsibleForVerificationAndFiling: boolean
   aiMakesMistakesHumanReviewRequired: boolean
-  liabilityLimitsAndAuditLogConsent: boolean
+  liabilityLimitsAccepted: boolean
 }
 
 const INITIAL_ACKNOWLEDGEMENTS: AcknowledgementState = {
   notFinancialService: false,
   userResponsibleForVerificationAndFiling: false,
   aiMakesMistakesHumanReviewRequired: false,
-  liabilityLimitsAndAuditLogConsent: false,
+  liabilityLimitsAccepted: false,
 }
+
+const SCROLL_BOTTOM_TOLERANCE_PX = 24
 
 export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTermsGateProps) {
   const { t, i18n } = useTranslation('finance')
   const api = useApiClient()
   const open = useOpenRoute()
-  const status = useFinanceTermsStatus(true)
-  const markAccepted = useMarkFinanceTermsAccepted()
+  const activeLocale = i18n.resolvedLanguage || i18n.language || 'en-GB'
+  const status = useFinanceTermsStatus(true, activeLocale)
+  const markAccepted = useMarkFinanceTermsAccepted(activeLocale)
 
   const [acks, setAcks] = useState<AcknowledgementState>(INITIAL_ACKNOWLEDGEMENTS)
+  const [scrolledToEnd, setScrolledToEnd] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const scrollRef = useRef<HTMLDivElement | null>(null)
 
-  const leaveFinance = () => {
+  const leaveFinance = useCallback(() => {
     void open('/channels', { replace: true })
-  }
+  }, [open])
+
+  const checkScrollCompletion = useCallback(() => {
+    const el = scrollRef.current
+    if (!el) return
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - SCROLL_BOTTOM_TOLERANCE_PX) {
+      setScrolledToEnd(true)
+    }
+  }, [])
+
+  const showModal = Boolean(!status.isPending && !status.isError && status.data && !status.data.accepted)
+
+  useEffect(() => {
+    if (!showModal) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !submitting) {
+        event.preventDefault()
+        leaveFinance()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showModal, submitting, leaveFinance])
+
+  useEffect(() => {
+    if (!showModal) return
+    const raf = window.requestAnimationFrame(checkScrollCompletion)
+    return () => window.cancelAnimationFrame(raf)
+  }, [showModal, status.data?.document.contentSha256, checkScrollCompletion])
 
   if (status.isPending || (!status.data && !status.isError)) {
     return (
@@ -99,33 +132,40 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
 
   const currentVersion = status.data.currentVersion
   const authoritativeDoc = status.data.document
-  const shortDigest = status.data.termsContentSha256.slice(0, 12)
+  const shortDigest = authoritativeDoc.contentSha256.slice(0, 12)
 
   const allChecked =
     acks.notFinancialService
     && acks.userResponsibleForVerificationAndFiling
     && acks.aiMakesMistakesHumanReviewRequired
-    && acks.liabilityLimitsAndAuditLogConsent
+    && acks.liabilityLimitsAccepted
+
+  const canAccept = scrolledToEnd && allChecked && !submitting
 
   const handleAccept = async () => {
-    if (!allChecked || submitting) return
+    if (!canAccept) return
     setSubmitting(true)
     setSubmitError(null)
     try {
-      const evidence = await collectBrowserSignatureMetadata()
+      const ctx = collectAcceptanceContext()
       const response = await acceptFinanceTerms(api, {
         termsVersion: currentVersion,
+        termsLanguage: authoritativeDoc.language,
         termsContentSha256: authoritativeDoc.contentSha256,
-        uiLocale: (i18n.resolvedLanguage || i18n.language || 'en-GB').slice(0, 32),
-        clientTimezone: evidence.clientTimezone,
+        uiLocale: activeLocale.slice(0, 32),
+        clientTimezone: ctx.clientTimezone,
         surface,
-        pageUrl: evidence.pageUrl,
-        clientMetadata: evidence.clientMetadata,
+        pageUrl: ctx.pagePath,
+        scrolledToEnd,
+        clientMetadata: {
+          scrolledToEnd,
+          termsLanguage: authoritativeDoc.language,
+        },
         acknowledgements: {
           notFinancialService: true,
           userResponsibleForVerificationAndFiling: true,
           aiMakesMistakesHumanReviewRequired: true,
-          liabilityLimitsAndAuditLogConsent: true,
+          liabilityLimitsAccepted: true,
         },
       })
       markAccepted(response)
@@ -138,153 +178,110 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
 
   return (
     <div
-      className="flex h-full min-h-0 min-w-0 flex-col"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-6"
       data-nessie-private
       data-testid="finance-terms-gate"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !submitting) {
+          leaveFinance()
+        }
+      }}
     >
-      <ScreenHeader
-        title={t('terms.screenTitle')}
-        leading={<Icon name="shieldAlert" size="lg" />}
-      />
-      <PageBody>
-        <article className="mx-auto grid w-full max-w-3xl gap-5 py-2">
-          <header className="grid gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-semibold text-[color:var(--tx)]">
+      <div
+        aria-describedby="finance-terms-top-summary"
+        aria-labelledby="finance-terms-modal-title"
+        aria-modal="true"
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[color:var(--sep)] bg-[color:var(--bg)] shadow-2xl"
+        data-testid="finance-terms-modal"
+        role="dialog"
+      >
+        {/* Fixed Top Header + First Summary Paragraph above scrolling T&Cs */}
+        <header className="grid shrink-0 gap-3 border-b border-[color:var(--sep)] bg-[color:var(--surface)] px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <Icon name="shieldAlert" size="md" />
+              <h1
+                className="text-lg font-semibold text-[color:var(--tx)]"
+                id="finance-terms-modal-title"
+              >
                 {t('terms.heading')}
               </h1>
+            </div>
+            <div className="flex items-center gap-2">
               <Pill radius="capsule" size="sm" tone="info">
                 {t('terms.versionBadge', { version: currentVersion })}
               </Pill>
+              <span className="font-mono text-xs text-[color:var(--tx3)]">
+                {authoritativeDoc.language.toUpperCase()} · {shortDigest}…
+              </span>
             </div>
-            <p className="text-sm text-[color:var(--tx2)]">
-              {t('terms.intro')}
-            </p>
-          </header>
+          </div>
 
           <Notice
-            data-testid="finance-terms-ai-warning"
-            padding="lg"
+            data-testid="finance-terms-top-summary"
+            id="finance-terms-top-summary"
+            padding="md"
             radius="lg"
-            role="alert"
+            role="note"
             tone="warning"
           >
-            <div className="flex items-start gap-3">
-              <Icon className="mt-0.5 shrink-0" name="shieldAlert" size="md" />
-              <div className="grid gap-1">
-                <strong className="font-semibold">
-                  {t('terms.aiWarningTitle')}
-                </strong>
-                <p className="leading-relaxed">
-                  {t('terms.aiWarningBody')}
-                </p>
-              </div>
-            </div>
+            <p className="text-sm leading-relaxed text-[color:var(--tx)]">
+              {authoritativeDoc.topSummary}
+            </p>
           </Notice>
+        </header>
 
-          <section className="grid gap-4 rounded-xl border border-[color:var(--sep)] bg-[color:var(--surface)] p-5">
-            <div className="grid gap-1.5">
-              <h2 className="text-sm font-semibold text-[color:var(--tx)]">
-                {t('terms.sections.notFinancialServiceTitle')}
-              </h2>
-              <p className="text-sm leading-relaxed text-[color:var(--tx2)]">
-                {t('terms.sections.notFinancialServiceBody')}
-              </p>
-            </div>
-
-            <div className="grid gap-3 border-t border-[color:var(--sep)] pt-4 md:grid-cols-2">
-              <div className="grid gap-1.5 rounded-lg border border-[color:var(--sep)] bg-[color:var(--bg)] p-3.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-[color:var(--tx)]">
-                  {t('terms.sections.ukTitle')}
-                </h3>
-                <p className="text-xs leading-relaxed text-[color:var(--tx2)]">
-                  {t('terms.sections.ukBody')}
-                </p>
-              </div>
-              <div className="grid gap-1.5 rounded-lg border border-[color:var(--sep)] bg-[color:var(--bg)] p-3.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-[color:var(--tx)]">
-                  {t('terms.sections.czTitle')}
-                </h3>
-                <p className="text-xs leading-relaxed text-[color:var(--tx2)]">
-                  {t('terms.sections.czBody')}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid gap-1.5 border-t border-[color:var(--sep)] pt-4">
-              <h2 className="text-sm font-semibold text-[color:var(--tx)]">
-                {t('terms.sections.responsibilityTitle')}
-              </h2>
-              <p className="text-sm leading-relaxed text-[color:var(--tx2)]">
-                {t('terms.sections.responsibilityBody')}
-              </p>
-            </div>
-
-            <div className="grid gap-1.5 border-t border-[color:var(--sep)] pt-4">
-              <h2 className="text-sm font-semibold text-[color:var(--tx)]">
-                {t('terms.sections.liabilityTitle')}
-              </h2>
-              <p className="text-sm leading-relaxed text-[color:var(--tx2)]">
-                {t('terms.sections.liabilityBody')}
-              </p>
-              <p className="text-xs leading-relaxed text-[color:var(--tx3)]">
-                {t('terms.sections.statutoryCarveOut')}
-              </p>
-              <p className="text-sm font-medium text-[color:var(--tx)]">
-                {t('terms.sections.optOutNotice')}
-              </p>
-            </div>
-          </section>
-
-          <details
-            className="rounded-xl border border-[color:var(--sep)] bg-[color:var(--surface)] p-4"
-            data-testid="finance-terms-authoritative-document"
-            open
-          >
-            <summary className="cursor-pointer select-none text-sm font-semibold text-[color:var(--tx)]">
-              Authoritative legal terms (exact accepted text)
-              <span className="ml-2 font-mono text-xs font-normal text-[color:var(--tx3)]">
-                {authoritativeDoc.version} · SHA-256 {shortDigest}…
+        {/* Keyboard-focusable, labelled Scrolling T&Cs Container (normal body text size) */}
+        <div
+          aria-label={t('terms.scrollRegionLabel')}
+          className="min-h-0 flex-1 overflow-y-auto px-5 py-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)]"
+          data-testid="finance-terms-scroll-container"
+          lang={authoritativeDoc.language}
+          onScroll={checkScrollCompletion}
+          ref={scrollRef}
+          role="region"
+          tabIndex={0}
+        >
+          <div className="grid gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--sep)] pb-2 text-xs text-[color:var(--tx3)]">
+              <span className="font-medium text-[color:var(--tx2)]">
+                {t('terms.fullTermsHeading')}
               </span>
-            </summary>
-            <div
-              className="mt-3 grid gap-3 border-t border-[color:var(--sep)] pt-3"
-              lang="en"
+              <span className="break-all font-mono">
+                {authoritativeDoc.effectiveDate} · SHA-256: {authoritativeDoc.contentSha256}
+              </span>
+            </div>
+
+            {authoritativeDoc.clauses.map((clause) => (
+              <section
+                className="grid gap-1.5 rounded-xl border border-[color:var(--sep)] bg-[color:var(--surface)] p-4"
+                data-clause-id={clause.id}
+                key={clause.id}
+              >
+                <h2 className="text-sm font-semibold text-[color:var(--tx)]">
+                  {clause.heading}
+                </h2>
+                <p className="text-sm leading-relaxed text-[color:var(--tx2)]">
+                  {clause.body}
+                </p>
+              </section>
+            ))}
+          </div>
+        </div>
+
+        {/* Fixed Footer: Scroll status, 4 unbundled checkboxes, equal-weight Decline & Accept */}
+        <footer className="grid shrink-0 gap-3 border-t border-[color:var(--sep)] bg-[color:var(--surface)] px-5 py-4">
+          {!scrolledToEnd ? (
+            <p
+              className="text-xs font-medium text-[color:var(--tx2)]"
+              data-testid="finance-terms-scroll-hint"
             >
-              <p className="break-all font-mono text-xs text-[color:var(--tx3)]">
-                Effective {authoritativeDoc.effectiveDate} · SHA-256: {authoritativeDoc.contentSha256}
-              </p>
-              {authoritativeDoc.clauses.map((clause) => (
-                <div
-                  className="grid gap-1 rounded-lg border border-[color:var(--sep)] bg-[color:var(--bg)] p-3"
-                  data-clause-id={clause.id}
-                  key={clause.id}
-                >
-                  <h3 className="text-xs font-semibold text-[color:var(--tx)]">
-                    {clause.heading}
-                  </h3>
-                  <p className="text-xs leading-relaxed text-[color:var(--tx2)]">
-                    {clause.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </details>
+              {t('terms.scrollToBottomHint')}
+            </p>
+          ) : null}
 
-          <Notice padding="lg" radius="lg" size="sm" tone="info">
-            <div className="grid gap-1">
-              <strong className="font-semibold">{t('terms.auditNoticeTitle')}</strong>
-              <p className="leading-relaxed">
-                {t('terms.auditNoticeBody', {
-                  version: currentVersion,
-                  digest: shortDigest,
-                })}
-              </p>
-            </div>
-          </Notice>
-
-          <fieldset className="grid gap-2.5">
-            <legend className="mb-1 text-sm font-semibold text-[color:var(--tx)]">
+          <fieldset className="grid gap-2">
+            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-[color:var(--tx2)]">
               {t('terms.acknowledgementsHeading')}
             </legend>
             <Checkbox
@@ -318,13 +315,13 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
               target="row"
             />
             <Checkbox
-              checked={acks.liabilityLimitsAndAuditLogConsent}
+              checked={acks.liabilityLimitsAccepted}
               disabled={submitting}
-              id="finance-terms-ack-liability-audit"
-              label={t('terms.checks.liabilityLimitsAndAuditLogConsent')}
+              id="finance-terms-ack-liability"
+              label={t('terms.checks.liabilityLimitsAccepted')}
               onChange={(checked) => setAcks((prev) => ({
                 ...prev,
-                liabilityLimitsAndAuditLogConsent: checked,
+                liabilityLimitsAccepted: checked,
               }))}
               target="row"
             />
@@ -336,9 +333,9 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
             </Notice>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[color:var(--sep)] pt-4">
+          <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
             <Button
-              className="min-h-11"
+              className="min-h-11 w-full"
               data-testid="finance-terms-decline"
               disabled={submitting}
               onClick={leaveFinance}
@@ -347,9 +344,9 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
               {t('terms.declineAndLeave')}
             </Button>
             <Button
-              className="min-h-11"
+              className="min-h-11 w-full"
               data-testid="finance-terms-accept"
-              disabled={!allChecked || submitting}
+              disabled={!canAccept}
               loading={submitting}
               onClick={() => { void handleAccept() }}
               variant="primary"
@@ -357,8 +354,8 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
               {submitting ? t('terms.accepting') : t('terms.acceptAndContinue')}
             </Button>
           </div>
-        </article>
-      </PageBody>
+        </footer>
+      </div>
     </div>
   )
 }

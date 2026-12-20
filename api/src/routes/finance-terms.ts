@@ -14,6 +14,10 @@ import type { RouteDeps } from './types.js'
 
 const TERMS_BASE = '/api/v1/finance/terms'
 
+const StatusQuerySchema = z.object({
+  locale: z.string().trim().min(2).max(32).optional(),
+}).strict()
+
 const AcceptancesQuerySchema = z.object({
   userId: z.string().uuid().optional(),
   limit: z.coerce.number().int().min(1).max(200).optional(),
@@ -44,9 +48,12 @@ export function registerFinanceTermsRoutes(app: FastifyInstance, deps: RouteDeps
   app.get(`${TERMS_BASE}/status`, async (request, reply) => {
     const actor = requireAuthenticatedHuman(deps, request, reply)
     if (!actor) return reply
+    const query = parseInput(StatusQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
     const status = await getFinanceTermsStatus(deps.prisma, {
       organizationId: actor.tenant.organizationId,
       userId: actor.actor.actorId,
+      locale: query.locale ?? headerString(request.headers['accept-language']),
     })
     return createApiResponse(status)
   })
@@ -63,14 +70,16 @@ export function registerFinanceTermsRoutes(app: FastifyInstance, deps: RouteDeps
         organizationId: actor.tenant.organizationId,
         teamId: actor.tenant.teamId ?? null,
         userId: actor.actor.actorId,
+        actorRole: actor.actor.roles?.[0] ?? null,
         termsVersion: body.termsVersion,
+        termsLanguage: body.termsLanguage,
         termsContentSha256: body.termsContentSha256,
         uiLocale: body.uiLocale,
         clientTimezone: body.clientTimezone,
         surface: body.surface,
         pageUrl: body.pageUrl ?? null,
+        scrolledToEnd: body.scrolledToEnd,
         ipAddress: request.ip || 'unknown',
-        forwardedFor: headerString(request.headers['x-forwarded-for']) ?? null,
         userAgent: headerString(request.headers['user-agent']) ?? 'unknown',
         acceptLanguage: headerString(request.headers['accept-language']) ?? null,
         clientMetadata: body.clientMetadata,
@@ -99,14 +108,12 @@ export function registerFinanceTermsRoutes(app: FastifyInstance, deps: RouteDeps
   app.get(`${TERMS_BASE}/acceptances`, async (request, reply) => {
     const actor = requireAuthenticatedHuman(deps, request, reply)
     if (!actor) return reply
-    let allowed = isAdminActor(actor)
-    if (!allowed) {
-      const user = await deps.prisma.user.findUnique({
-        where: { id: actor.actor.actorId },
-        select: { superAdmin: true },
-      })
-      allowed = Boolean(user?.superAdmin)
-    }
+    const user = await deps.prisma.user.findUnique({
+      where: { id: actor.actor.actorId },
+      select: { superAdmin: true },
+    })
+    const isSuperAdmin = Boolean(user?.superAdmin)
+    const allowed = isAdminActor(actor) || isSuperAdmin
     if (!allowed) {
       return sendApiError(reply, 403, 'FORBIDDEN', 'Owner, admin, or super-admin access required')
     }
@@ -116,6 +123,7 @@ export function registerFinanceTermsRoutes(app: FastifyInstance, deps: RouteDeps
       organizationId: actor.tenant.organizationId,
       ...(query.userId ? { userId: query.userId } : {}),
       ...(query.limit ? { limit: query.limit } : {}),
+      includeSecurityHeaders: isSuperAdmin,
     })
     return createApiResponse(list)
   })

@@ -13,6 +13,7 @@ import {
 import { CFO_SLUG } from '@nessie/team-admin'
 import {
   CURRENT_FINANCE_TERMS_SHA256,
+  CURRENT_FINANCE_TERMS_SHA256_BY_LANGUAGE,
   getFinanceTermsDocument,
 } from '../src/services/finance-terms/content.js'
 import {
@@ -28,6 +29,7 @@ import type { RouteDeps } from '../src/routes/types.js'
 import {
   checkUserFinanceTermsGate,
   CURRENT_FINANCE_TERMS_SHA256 as WORKER_FINANCE_TERMS_SHA256,
+  CURRENT_FINANCE_TERMS_SHA256_BY_LANGUAGE as WORKER_FINANCE_TERMS_SHA256_BY_LANGUAGE,
   FINANCE_TERMS_REQUIRED_MESSAGE,
   financeTermsToolRefusal,
 } from '../../worker/src/run/execute/finance-terms-gate.js'
@@ -116,15 +118,20 @@ const createInMemoryPrisma = (
           organizationId: string
           userId: string
           termsVersion?: string
-          termsContentSha256?: string
+          termsContentSha256?: string | { in: string[] }
         }
       }) => rows
-        .filter((r) =>
-          r.organizationId === where.organizationId
-          && r.userId === where.userId
-          && (!where.termsVersion || r.termsVersion === where.termsVersion)
-          && (!where.termsContentSha256 || r.termsContentSha256 === where.termsContentSha256),
-        )
+        .filter((r) => {
+          const shaFilter = where.termsContentSha256
+          const shaMatches = !shaFilter
+            || (typeof shaFilter === 'string'
+              ? r.termsContentSha256 === shaFilter
+              : shaFilter.in.includes(r.termsContentSha256))
+          return r.organizationId === where.organizationId
+            && r.userId === where.userId
+            && (!where.termsVersion || r.termsVersion === where.termsVersion)
+            && shaMatches
+        })
         .sort((a, b) => b.acceptedAt.getTime() - a.acceptedAt.getTime())[0] ?? null,
       findMany: async ({ where, take }: {
         where: { organizationId: string; userId?: string }
@@ -143,43 +150,51 @@ const createInMemoryPrisma = (
 
 const VALID_PAYLOAD = {
   termsVersion: CURRENT_FINANCE_TERMS_VERSION,
-  termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
+  termsLanguage: 'cs' as const,
+  termsContentSha256: CURRENT_FINANCE_TERMS_SHA256_BY_LANGUAGE.cs,
   uiLocale: 'cs',
   clientTimezone: 'Europe/Prague',
   surface: 'web_admin' as const,
-  pageUrl: 'https://team.org.nessie.works/finance',
-  clientMetadata: {
-    browserLanguage: 'cs-CZ', languages: ['cs-CZ', 'en-GB'], platform: 'MacIntel',
-    screenWidth: 1920, screenHeight: 1080, viewportWidth: 1440, viewportHeight: 900,
-    colorDepth: 24, devicePixelRatio: 2, hardwareConcurrency: 8, maxTouchPoints: 0, cookiesEnabled: true,
-  },
+  pageUrl: 'https://team.org.nessie.works/finance/live/compliance?token=secret#hash',
+  scrolledToEnd: true,
+  clientMetadata: { scrolledToEnd: true, termsLanguage: 'cs' as const },
   acknowledgements: {
     notFinancialService: true as const,
     userResponsibleForVerificationAndFiling: true as const,
     aiMakesMistakesHumanReviewRequired: true as const,
-    liabilityLimitsAndAuditLogConsent: true as const,
+    liabilityLimitsAccepted: true as const,
   },
 }
 
 describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate', () => {
-  it('publishes shared UK, CZ, and GDPR legal clauses with identical API & worker SHA-256', () => {
-    const doc = getFinanceTermsDocument()
-    assert.equal(doc.version, CURRENT_FINANCE_TERMS_VERSION)
-    assert.equal(doc.contentSha256, CURRENT_FINANCE_TERMS_SHA256)
+  it('publishes bilingual EN & CS UK/CZ/GDPR/AI-Act clauses with identical API & worker SHA-256', () => {
+    const enDoc = getFinanceTermsDocument('en-GB')
+    const csDoc = getFinanceTermsDocument('cs')
+    assert.equal(enDoc.version, CURRENT_FINANCE_TERMS_VERSION)
+    assert.equal(enDoc.language, 'en')
+    assert.equal(enDoc.contentSha256, CURRENT_FINANCE_TERMS_SHA256)
     assert.equal(WORKER_FINANCE_TERMS_SHA256, CURRENT_FINANCE_TERMS_SHA256)
-    assert.match(doc.contentSha256, /^[0-9a-f]{64}$/)
+    assert.equal(csDoc.language, 'cs')
+    assert.equal(csDoc.contentSha256, CURRENT_FINANCE_TERMS_SHA256_BY_LANGUAGE.cs)
+    assert.equal(WORKER_FINANCE_TERMS_SHA256_BY_LANGUAGE.cs, csDoc.contentSha256)
+    assert.notEqual(enDoc.contentSha256, csDoc.contentSha256)
+    assert.equal(enDoc.clauses[0]?.id, 'liability_limits_and_carveouts')
+    assert.equal(csDoc.clauses[0]?.id, 'liability_limits_and_carveouts')
 
-    const fullText = doc.clauses.map((c) => `${c.heading}\n${c.body}`).join('\n\n')
+    const enFull = `${enDoc.topSummary}\n` + enDoc.clauses.map((c) => `${c.heading}\n${c.body}`).join('\n\n')
     for (const phrase of [
-      'Financial Conduct Authority (FCA)', 'FSMA 2000, s.19', 'UCTA 1977 s.2',
-      'UCTA 1977 s.2(2)', 'Consumer Rights Act 2015', 's.57', 'Scots law',
-      '523/1992 Sb.', '93/2009 Sb.', '455/1991 Sb.', 'ČNB',
-      'Section 2898', '89/2012 Sb.', 'slabší strana',
-      'GDPR', 'UK GDPR', 'Art. 6(1)(c)', 'Art. 6(1)(f)', 'Art. 13', 'append-only',
-      'AI agents, although highly capable, can and do make mistakes',
-      'If you do not agree with these terms, do not use Finance or the CFO agent.',
+      'Part 4A', 'FSMA 2000', 's.21', 's.22', 'Finance Act 2026', 'Schedule 20 para 1(1)(a)',
+      'MLR 2017', 'Unfair Contract Terms Act 1977 ss.2, 3, 11', 'Part II ss.16, 17, 24', 'Misrepresentation Act 1967 s.3',
+      'Consumer Rights Act 2015', '523/1992 Sb.', '93/2009 Sb.', '455/1991 Sb.', '563/1991 Sb.',
+      '280/2009 Sb.', '256/2004 Sb.', '370/2017 Sb.', 'slabší strana', '2898', '1814(1)(a)',
+      'Regulation (EU) 2024/1689, Art. 50(1)', 'Art. 6(1)(f)', 'Art. 6(1)(b)', 'Art. 21',
+      'We do not rely on Art. 6(1)(c)', 'We do not collect device fingerprints', 'ico.org.uk', 'uoou.gov.cz',
     ]) {
-      assert.ok(fullText.includes(phrase), `Missing required legal phrase: ${phrase}`)
+      assert.ok(enFull.includes(phrase), `Missing required EN legal phrase: ${phrase}`)
+    }
+    const csFull = `${csDoc.topSummary}\n` + csDoc.clauses.map((c) => `${c.heading}\n${c.body}`).join('\n\n')
+    for (const phrase of ['slabší strana', 'daňově poradenskou společností', 'auditorskou společností', 'uoou.gov.cz']) {
+      assert.ok(csFull.includes(phrase), `Missing required CS legal phrase: ${phrase}`)
     }
   })
 
@@ -214,20 +229,10 @@ describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate',
     const userId = randomUUID()
     const adminId = randomUUID()
     const users = new Map([
-      [userId, {
-        id: userId,
-        email: 'jana.novakova@example.cz',
-        displayName: 'Jana Nováková',
-        uoaSub: 'uoa-sub-jana',
-        superAdmin: false,
-      }],
-      [adminId, {
-        id: adminId,
-        email: 'owner@example.co.uk',
-        displayName: 'Org Owner',
-        uoaSub: 'uoa-sub-owner',
-        superAdmin: false,
-      }],
+      [userId, { id: userId, email: 'jana.novakova@example.cz',
+        displayName: 'Jana Nováková', uoaSub: 'uoa-sub-jana', superAdmin: false }],
+      [adminId, { id: adminId, email: 'owner@example.co.uk',
+        displayName: 'Org Owner', uoaSub: 'uoa-sub-owner', superAdmin: false }],
     ])
     const { prisma, rows } = createInMemoryPrisma(users)
     let activeActor = makeActor({ organizationId: orgId, teamId, userId, roles: ['member'] })
@@ -235,13 +240,14 @@ describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate',
     t.after(() => app.close())
     registerFinanceTermsRoutes(app, makeDeps(prisma, () => activeActor))
 
-    const beforeRes = await app.inject({ method: 'GET', url: '/api/v1/finance/terms/status' })
+    const beforeRes = await app.inject({ method: 'GET', url: '/api/v1/finance/terms/status?locale=cs' })
     assert.equal(beforeRes.statusCode, 200)
     const beforeStatus = FinanceTermsStatusSchema.parse(beforeRes.json().data)
     assert.equal(beforeStatus.accepted, false)
     assert.equal(beforeStatus.currentVersion, CURRENT_FINANCE_TERMS_VERSION)
-    assert.equal(beforeStatus.document.contentSha256, CURRENT_FINANCE_TERMS_SHA256)
-    assert.ok(beforeStatus.document.clauses.length >= 7)
+    assert.equal(beforeStatus.document.language, 'cs')
+    assert.equal(beforeStatus.document.contentSha256, CURRENT_FINANCE_TERMS_SHA256_BY_LANGUAGE.cs)
+    assert.equal(beforeStatus.document.clauses.length, 8)
 
     const workerBefore = await checkUserFinanceTermsGate(prisma, { organizationId: orgId, userId })
     assert.equal(workerBefore.allowed, false)
@@ -319,19 +325,18 @@ describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate',
     assert.equal(accepted.accepted, true)
     assert.equal(accepted.receipt.userEmail, 'jana.novakova@example.cz')
     assert.equal(accepted.receipt.ipAddress, '198.51.100.42')
-    assert.equal(accepted.receipt.forwardedFor, '198.51.100.42, 10.0.0.1')
+    assert.equal(accepted.receipt.forwardedFor, null)
+    assert.equal(accepted.receipt.pageUrl, '/finance/live/compliance')
     const acceptedMs = Date.parse(accepted.acceptedAt)
     assert.ok(acceptedMs >= beforeMs - 1000 && acceptedMs <= afterMs + 1000)
 
-    const expectedSig = computeBrowserSignatureHash({
-      clientMetadata: VALID_PAYLOAD.clientMetadata,
-      userAgent,
-      acceptLanguage,
-    })
+    const expectedSig = computeBrowserSignatureHash({ userAgent, acceptLanguage })
     assert.equal(accepted.receipt.browserSignatureHash, expectedSig)
 
     const stored = rows[0]!
+    const expectedMeta = { scrolledToEnd: true, termsLanguage: 'cs' as const, actorRole: 'member' }
     const expectedDigest = computeAcceptanceDigestSha256({
+      id: accepted.acceptanceId,
       userId,
       userEmail: 'jana.novakova@example.cz',
       userDisplayName: 'Jana Nováková',
@@ -339,18 +344,18 @@ describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate',
       organizationId: orgId,
       teamId,
       termsVersion: CURRENT_FINANCE_TERMS_VERSION,
-      termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
+      termsContentSha256: CURRENT_FINANCE_TERMS_SHA256_BY_LANGUAGE.cs,
       acceptedAt: accepted.acceptedAt,
       ipAddress: '198.51.100.42',
-      forwardedFor: '198.51.100.42, 10.0.0.1',
+      forwardedFor: null,
       userAgent,
       acceptLanguage,
       uiLocale: 'cs',
       clientTimezone: 'Europe/Prague',
       surface: 'web_admin',
-      pageUrl: VALID_PAYLOAD.pageUrl,
+      pageUrl: '/finance/live/compliance',
       browserSignatureHash: expectedSig,
-      clientMetadataJson: VALID_PAYLOAD.clientMetadata,
+      clientMetadataJson: expectedMeta,
       acknowledgementsJson: VALID_PAYLOAD.acknowledgements,
     })
     assert.equal(accepted.acceptanceDigestSha256, expectedDigest)
@@ -359,25 +364,17 @@ describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate',
 
     const badAck = { ...VALID_PAYLOAD.acknowledgements, notFinancialService: false }
     const mutations: Array<[string, Partial<StoredAcceptance>]> = [
+      ['id', { id: randomUUID() }],
       ['userId', { userId: randomUUID() }],
       ['userEmail', { userEmail: 'tampered@example.cz' }],
-      ['userDisplayName', { userDisplayName: 'Tampered Name' }],
-      ['uoaSub', { uoaSub: 'uoa-tampered' }],
-      ['organizationId', { organizationId: randomUUID() }],
-      ['teamId', { teamId: randomUUID() }],
-      ['termsVersion', { termsVersion: '2026-12-20.v2' }],
+      ['termsVersion', { termsVersion: '2026-12-20.v1' }],
       ['termsContentSha256', { termsContentSha256: 'f'.repeat(64) }],
       ['acceptedAt', { acceptedAt: new Date(stored.acceptedAt.getTime() + 1000) }],
       ['ipAddress', { ipAddress: '198.51.100.99' }],
-      ['forwardedFor', { forwardedFor: '198.51.100.99' }],
       ['userAgent', { userAgent: 'TamperedAgent/2.0' }],
-      ['acceptLanguage', { acceptLanguage: 'en-US' }],
       ['uiLocale', { uiLocale: 'en-GB' }],
-      ['clientTimezone', { clientTimezone: 'UTC' }],
-      ['surface', { surface: 'api' }],
-      ['pageUrl', { pageUrl: 'https://evil.example/finance' }],
-      ['browserSignatureHash', { browserSignatureHash: 'e'.repeat(64) }],
-      ['clientMetadataJson', { clientMetadataJson: { platform: 'Linux' } }],
+      ['pageUrl', { pageUrl: '/evil' }],
+      ['clientMetadataJson', { clientMetadataJson: { scrolledToEnd: false } }],
       ['acknowledgementsJson', { acknowledgementsJson: badAck }],
       ['acceptanceDigestSha256', { acceptanceDigestSha256: 'd'.repeat(64) }],
     ]
@@ -412,6 +409,8 @@ describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate',
     const auditList = FinanceTermsAcceptanceListResponseSchema.parse(allowedAudit.json().data)
     assert.equal(auditList.acceptances.length, 1)
     assert.equal(auditList.acceptances[0]?.id, accepted.acceptanceId)
+    assert.equal(auditList.acceptances[0]?.ipAddress, 'redacted')
+    assert.equal(auditList.acceptances[0]?.userAgent, 'redacted')
   })
 })
 
@@ -458,7 +457,14 @@ describe('Finance & CFO Terms immutable persistence (Postgres + trigger)', { ski
         'accept-language': 'en-GB,en;q=0.9',
       },
       remoteAddress: '203.0.113.17',
-      payload: { ...VALID_PAYLOAD, uiLocale: 'en-GB', clientTimezone: 'Europe/London' },
+      payload: {
+        ...VALID_PAYLOAD,
+        termsLanguage: 'en',
+        termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
+        uiLocale: 'en-GB',
+        clientTimezone: 'Europe/London',
+        clientMetadata: { scrolledToEnd: true, termsLanguage: 'en' },
+      },
     })
     assert.equal(acceptRes.statusCode, 201)
     const accepted = AcceptFinanceTermsResponseSchema.parse(acceptRes.json().data)

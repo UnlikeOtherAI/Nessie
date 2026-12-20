@@ -2215,40 +2215,24 @@
     }
   },
   "terms": {
-    "screenTitle": "Termini Finanza e CFO",
-    "heading": "Termini e Avviso Legale per Finanza e Agente CFO",
+    "screenTitle": "Condizioni Finanza e CFO",
+    "heading": "Condizioni d’uso e avviso legale per Finanza e agente CFO",
     "versionBadge": "Versione {{version}}",
-    "intro": "Prima di aprire Finanza o utilizzare l'agente CFO, leggi e conferma questi termini.",
-    "aiWarningTitle": "Gli agenti IA commettono errori — verifica sempre con una persona competente",
-    "aiWarningBody": "Sebbene molto capaci, gli agenti IA possono commettere e commettono errori (inclusi errori di calcolo, classificazioni errate, norme obsolete o errori di estrazione). Ogni output, numero e bozza DEVE essere sempre rivisto e verificato da una persona competente prima di farvi affidamento o inviarlo a qualsiasi autorità.",
-    "sections": {
-      "notFinancialServiceTitle": "Solo strumento software e workflow IA — non un servizio finanziario, fiscale, contabile o di revisione",
-      "notFinancialServiceBody": "Nessie (gestito da UnlikeOtherAI) è esclusivamente uno strumento software e di workflow IA. Non è una società di servizi finanziari, né un consulente finanziario, uno studio contabile o di revisione, né un consulente fiscale, e non fornisce consulenza finanziaria, di investimento, legale, contabile o fiscale regolamentata.",
-      "ukTitle": "Regno Unito (FCA / FSMA 2000)",
-      "ukBody": "UnlikeOtherAI / Nessie non è autorizzato né regolamentato dalla Financial Conduct Authority (FCA) ai sensi del Financial Services and Markets Act 2000 (FSMA 2000, s.19) e non fornisce consulenza finanziaria o di investimento regolamentata, revisione legale o rappresentanza fiscale o contabile regolamentata.",
-      "czTitle": "Repubblica Ceca (KDP ČR / ČNB)",
-      "czBody": "UnlikeOtherAI / Nessie non è un consulente fiscale registrato (daňový poradce ai sensi della Legge n. 523/1992 Sb. / KDP ČR), non è revisore legale (auditor ai sensi della Legge n. 93/2009 Sb.), non è una società contabile ai sensi del Trade Licensing Act (živnostenský zákon, n. 455/1991 Sb.) e non è vigilato dalla Banca Nazionale Ceca (ČNB).",
-      "responsibilityTitle": "La tua responsabilità esclusiva e finale",
-      "responsibilityBody": "Tu — insieme alla tua azienda, al suo organo statutario (statutární orgán) o al commercialista o consulente fiscale qualificato incaricato — detieni la responsabilità legale esclusiva e finale per verificare ogni calcolo, cifra, scrittura contabile, fattura, ricevuta, dato paga e dichiarazione fiscale, e per inviare dichiarazioni e pagamenti a HMRC, Companies House, Finanční správa ČR, ČSSZ, enti assicurativi sanitari o qualsiasi altra autorità.",
-      "liabilityTitle": "Limitazione di responsabilità ed eccezioni legali inderogabili",
-      "liabilityBody": "Nella misura massima consentita dalla legge applicabile, UnlikeOtherAI / Nessie non si assume alcuna responsabilità per perdite, sanzioni fiscali, interessi, scadenze mancate o errori derivanti dall'affidamento sugli strumenti Finanza o sull'agente CFO.",
-      "statutoryCarveOut": "Nulla in questi termini limita o esclude alcuna responsabilità che non possa essere legalmente limitata o esclusa ai sensi della legge applicabile, inclusa la responsabilità per frode, dichiarazione fraudolenta, morte o lesioni personali causate da negligenza ai sensi dell'Unfair Contract Terms Act 1977 del Regno Unito (UCTA 1977 s.2), o per danni causati intenzionalmente, per colpa grave o ai diritti naturali ai sensi dell'art. 2898 del Codice Civile ceco (Legge n. 89/2012 Sb.).",
-      "optOutNotice": "Se non accetti questi termini, non devi accedere alla sezione Finanza né utilizzare l'agente CFO."
-    },
-    "auditNoticeTitle": "Registro immutabile di accettazione",
-    "auditNoticeBody": "La tua accettazione della versione {{version}} (SHA-256 {{digest}}…) viene registrata in un log di audit immutabile contenente account, e-mail, timestamp UTC del server, indirizzo IP, lingua dell'interfaccia, fuso orario e firma del browser come prova legale dell'accordo.",
+    "scrollRegionLabel": "Termini e condizioni completi di Finanza e CFO",
+    "fullTermsHeading": "Termini e condizioni vincolanti completi",
+    "scrollToBottomHint": "Scorri fino alla fine delle condizioni qui sopra per abilitare l’accettazione.",
     "acknowledgementsHeading": "Conferma tutte e quattro le dichiarazioni per continuare",
     "checks": {
-      "notFinancialService": "Comprendo che Nessie / UnlikeOtherAI è solo uno strumento software e IA — non un soggetto regolamentato FCA, né un consulente fiscale (daňový poradce), revisore legale o studio contabile.",
-      "userResponsibleForVerificationAndFiling": "Accetto la responsabilità esclusiva e finale (insieme al mio organo statutario o commercialista/consulente fiscale incaricato) di verificare ogni cifra e inviare dichiarazioni e pagamenti a HMRC, Companies House, Finanční správa ČR, ČSSZ, enti sanitari o altre autorità.",
-      "aiMakesMistakesHumanReviewRequired": "Comprendo che gli agenti IA possono commettere e commettono errori, e che ogni output, calcolo e bozza deve essere rivisto e verificato da una persona competente prima dell'uso o dell'invio.",
-      "liabilityLimitsAndAuditLogConsent": "Accetto la limitazione di responsabilità (fatte salve le eccezioni legali inderogabili del Regno Unito e della Repubblica Ceca) e prendo atto che la mia accettazione viene registrata in modo permanente con timestamp, indirizzo IP, lingua, fuso orario e firma del browser."
+      "notFinancialService": "Comprendo che Nessie / UnlikeOtherAI s.r.o. è esclusivamente uno strumento software e di IA — non un soggetto autorizzato dalla FCA, né un consulente fiscale (daňový poradce), né un revisore o studio contabile.",
+      "userResponsibleForVerificationAndFiling": "Comprendo che la mia azienda o io restiamo responsabili della verifica di ogni importo nonché degli invii e dei pagamenti verso HMRC, Companies House, Finanční správa ČR e le altre autorità competenti.",
+      "aiMakesMistakesHumanReviewRequired": "Comprendo che i sistemi di IA, i calcoli integrati e i dati di terze parti possono contenere errori e che una persona competente deve verificare ogni risultato prima dell’uso o dell’invio.",
+      "liabilityLimitsAccepted": "Accetto espressamente la limitazione di responsabilità e le eccezioni di legge di cui alla Clausola 1."
     },
     "acceptAndContinue": "Accetta e continua",
-    "accepting": "Registrazione accettazione…",
+    "accepting": "Registrazione dell’accettazione…",
     "declineAndLeave": "Rifiuta ed esci",
-    "loadError": "Impossibile verificare lo stato dei termini Finanza e CFO. Riprova prima di accedere a Finanza.",
-    "submitError": "Impossibile registrare la tua accettazione. Controlla la connessione e riprova.",
+    "loadError": "Impossibile verificare lo stato delle condizioni Finanza e CFO. Riprova.",
+    "submitError": "Impossibile registrare l’accettazione. Controlla la connessione e riprova.",
     "retry": "Riprova"
   }
 }

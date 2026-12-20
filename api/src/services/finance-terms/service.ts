@@ -1,4 +1,4 @@
-import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   AcceptFinanceTermsResponseSchema,
@@ -12,16 +12,36 @@ import {
   type FinanceTermsAcceptanceListResponse,
   type FinanceTermsAcceptanceRecord,
   type FinanceTermsAcknowledgementsInput,
-  type FinanceTermsAcknowledgementsRecord,
   type FinanceTermsClientMetadata,
+  type FinanceTermsLanguage,
   type FinanceTermsStatus,
   type FinanceTermsSurface,
 } from '@nessie/schemas/finance-terms'
 import {
+  ACTIVE_FINANCE_TERMS_SHA256_LIST,
   CURRENT_FINANCE_TERMS_SHA256,
+  CURRENT_FINANCE_TERMS_SHA256_BY_LANGUAGE,
   CURRENT_FINANCE_TERMS_VERSION,
   getFinanceTermsDocument,
+  resolveFinanceTermsLanguage,
 } from './content.js'
+import {
+  computeAcceptanceDigestSha256,
+  computeBrowserSignatureHash,
+  sanitizePagePath,
+  verifyFinanceTermsAcceptanceDigest,
+  type FinanceTermsAcceptanceDigestInput,
+  type VerifiableFinanceTermsRecord,
+} from './digest.js'
+
+export {
+  computeAcceptanceDigestSha256,
+  computeBrowserSignatureHash,
+  sanitizePagePath,
+  verifyFinanceTermsAcceptanceDigest,
+  type FinanceTermsAcceptanceDigestInput,
+  type VerifiableFinanceTermsRecord,
+}
 
 export type FinanceTermsErrorCode =
   | 'version_mismatch'
@@ -67,140 +87,6 @@ const requireTruncated = (
   fallback: string,
 ): string => truncate(value, max) ?? fallback
 
-const canonicalStringify = (value: unknown): string => {
-  if (value === null || typeof value !== 'object') return JSON.stringify(value)
-  if (Array.isArray(value)) return `[${value.map(canonicalStringify).join(',')}]`
-  const entries = Object.entries(value as Record<string, unknown>)
-    .filter(([, entryValue]) => entryValue !== undefined)
-    .sort(([left], [right]) => left.localeCompare(right))
-  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalStringify(v)}`).join(',')}}`
-}
-
-export const computeBrowserSignatureHash = (input: {
-  clientMetadata: FinanceTermsClientMetadata
-  userAgent: string
-  acceptLanguage: string | null
-}): string => {
-  const attributes: FinanceTermsClientMetadata = { ...input.clientMetadata }
-  delete attributes.clientSignaturePreviewSha256
-  const canonical = canonicalStringify({
-    attributes,
-    userAgent: input.userAgent,
-    acceptLanguage: input.acceptLanguage ?? '',
-  })
-  return createHash('sha256').update(canonical, 'utf8').digest('hex')
-}
-
-export type FinanceTermsAcceptanceDigestInput = {
-  userId: string
-  userEmail: string
-  userDisplayName: string | null
-  uoaSub: string | null
-  organizationId: string
-  teamId: string | null
-  termsVersion: string
-  termsContentSha256: string
-  acceptedAt: Date | string
-  ipAddress: string
-  forwardedFor: string | null
-  userAgent: string
-  acceptLanguage: string | null
-  uiLocale: string
-  clientTimezone: string
-  surface: string
-  pageUrl: string | null
-  browserSignatureHash: string
-  clientMetadataJson: unknown
-  acknowledgementsJson: unknown
-}
-
-export const computeAcceptanceDigestSha256 = (
-  input: FinanceTermsAcceptanceDigestInput,
-): string => {
-  const acceptedAtIso = input.acceptedAt instanceof Date
-    ? input.acceptedAt.toISOString()
-    : input.acceptedAt
-  const payload = canonicalStringify({
-    userId: input.userId,
-    userEmail: input.userEmail,
-    userDisplayName: input.userDisplayName ?? null,
-    uoaSub: input.uoaSub ?? null,
-    organizationId: input.organizationId,
-    teamId: input.teamId ?? null,
-    termsVersion: input.termsVersion,
-    termsContentSha256: input.termsContentSha256,
-    acceptedAt: acceptedAtIso,
-    ipAddress: input.ipAddress,
-    forwardedFor: input.forwardedFor ?? null,
-    userAgent: input.userAgent,
-    acceptLanguage: input.acceptLanguage ?? null,
-    uiLocale: input.uiLocale,
-    clientTimezone: input.clientTimezone,
-    surface: input.surface,
-    pageUrl: input.pageUrl ?? null,
-    browserSignatureHash: input.browserSignatureHash,
-    clientMetadataJson: input.clientMetadataJson === undefined ? null : input.clientMetadataJson,
-    acknowledgementsJson: input.acknowledgementsJson === undefined ? null : input.acknowledgementsJson,
-  })
-  return createHash('sha256').update(payload, 'utf8').digest('hex')
-}
-
-export type VerifiableFinanceTermsRecord = Omit<
-  FinanceTermsAcceptanceDigestInput,
-  'clientMetadataJson' | 'acknowledgementsJson'
-> & {
-  acceptanceDigestSha256: string
-  clientMetadataJson?: unknown
-  clientMetadata?: FinanceTermsClientMetadata
-  acknowledgementsJson?: unknown
-  acknowledgements?: FinanceTermsAcknowledgementsRecord
-}
-
-export const verifyFinanceTermsAcceptanceDigest = (
-  record: VerifiableFinanceTermsRecord,
-): boolean => {
-  if (
-    typeof record.acceptanceDigestSha256 !== 'string'
-    || !/^[0-9a-f]{64}$/.test(record.acceptanceDigestSha256)
-  ) {
-    return false
-  }
-  const clientMetadataJson =
-    record.clientMetadataJson !== undefined
-      ? record.clientMetadataJson
-      : (record.clientMetadata ?? {})
-  const acknowledgementsJson =
-    record.acknowledgementsJson !== undefined
-      ? record.acknowledgementsJson
-      : (record.acknowledgements ?? {})
-  const expected = computeAcceptanceDigestSha256({
-    userId: record.userId,
-    userEmail: record.userEmail,
-    userDisplayName: record.userDisplayName,
-    uoaSub: record.uoaSub,
-    organizationId: record.organizationId,
-    teamId: record.teamId,
-    termsVersion: record.termsVersion,
-    termsContentSha256: record.termsContentSha256,
-    acceptedAt: record.acceptedAt,
-    ipAddress: record.ipAddress,
-    forwardedFor: record.forwardedFor,
-    userAgent: record.userAgent,
-    acceptLanguage: record.acceptLanguage,
-    uiLocale: record.uiLocale,
-    clientTimezone: record.clientTimezone,
-    surface: record.surface,
-    pageUrl: record.pageUrl,
-    browserSignatureHash: record.browserSignatureHash,
-    clientMetadataJson,
-    acknowledgementsJson,
-  })
-  return timingSafeEqual(
-    Buffer.from(expected, 'hex'),
-    Buffer.from(record.acceptanceDigestSha256, 'hex'),
-  )
-}
-
 type AcceptanceRow = {
   id: string
   organizationId: string
@@ -226,8 +112,12 @@ type AcceptanceRow = {
   acceptanceDigestSha256: string
 }
 
-const serializeAcceptance = (row: AcceptanceRow): FinanceTermsAcceptanceRecord =>
-  FinanceTermsAcceptanceRecordSchema.parse({
+const serializeAcceptance = (
+  row: AcceptanceRow,
+  redactSecurityHeaders = false,
+): FinanceTermsAcceptanceRecord => {
+  const safeMeta = FinanceTermsClientMetadataSchema.safeParse(row.clientMetadataJson ?? {})
+  return FinanceTermsAcceptanceRecordSchema.parse({
     id: row.id,
     organizationId: row.organizationId,
     teamId: row.teamId,
@@ -238,19 +128,20 @@ const serializeAcceptance = (row: AcceptanceRow): FinanceTermsAcceptanceRecord =
     termsVersion: row.termsVersion,
     termsContentSha256: row.termsContentSha256,
     acceptedAt: row.acceptedAt.toISOString(),
-    ipAddress: row.ipAddress,
-    forwardedFor: row.forwardedFor,
-    userAgent: row.userAgent,
-    acceptLanguage: row.acceptLanguage,
+    ipAddress: redactSecurityHeaders ? 'redacted' : row.ipAddress,
+    forwardedFor: redactSecurityHeaders ? null : row.forwardedFor,
+    userAgent: redactSecurityHeaders ? 'redacted' : row.userAgent,
+    acceptLanguage: redactSecurityHeaders ? null : row.acceptLanguage,
     uiLocale: row.uiLocale,
     clientTimezone: row.clientTimezone,
     surface: FinanceTermsSurfaceSchema.parse(row.surface),
     pageUrl: row.pageUrl,
     browserSignatureHash: row.browserSignatureHash,
-    clientMetadata: FinanceTermsClientMetadataSchema.parse(row.clientMetadataJson ?? {}),
+    clientMetadata: safeMeta.success ? safeMeta.data : {},
     acknowledgements: FinanceTermsAcknowledgementsRecordSchema.parse(row.acknowledgementsJson),
     acceptanceDigestSha256: row.acceptanceDigestSha256,
   })
+}
 
 export async function requireFinanceTermsAccepted(
   prisma: Pick<PrismaClient, 'financeTermsAcceptance'>,
@@ -261,7 +152,7 @@ export async function requireFinanceTermsAccepted(
       organizationId: input.organizationId,
       userId: input.userId,
       termsVersion: CURRENT_FINANCE_TERMS_VERSION,
-      termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
+      termsContentSha256: { in: [...ACTIVE_FINANCE_TERMS_SHA256_LIST] },
     },
     orderBy: { acceptedAt: 'desc' },
     select: {
@@ -279,14 +170,15 @@ export async function requireFinanceTermsAccepted(
 
 export async function getFinanceTermsStatus(
   prisma: Pick<PrismaClient, 'financeTermsAcceptance'>,
-  input: { organizationId: string; userId: string },
+  input: { organizationId: string; userId: string; locale?: string | null },
 ): Promise<FinanceTermsStatus> {
+  const document = getFinanceTermsDocument(input.locale)
   const currentAcceptance = await prisma.financeTermsAcceptance.findFirst({
     where: {
       organizationId: input.organizationId,
       userId: input.userId,
       termsVersion: CURRENT_FINANCE_TERMS_VERSION,
-      termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
+      termsContentSha256: { in: [...ACTIVE_FINANCE_TERMS_SHA256_LIST] },
     },
     orderBy: { acceptedAt: 'desc' },
     select: {
@@ -312,12 +204,12 @@ export async function getFinanceTermsStatus(
   return FinanceTermsStatusSchema.parse({
     accepted: Boolean(currentAcceptance),
     currentVersion: CURRENT_FINANCE_TERMS_VERSION,
-    termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
+    termsContentSha256: document.contentSha256,
     acceptedVersion: latest?.termsVersion ?? null,
     acceptedAt: latest ? latest.acceptedAt.toISOString() : null,
     acceptanceId: latest?.id ?? null,
     acceptanceDigestSha256: latest?.acceptanceDigestSha256 ?? null,
-    document: getFinanceTermsDocument(),
+    document,
   })
 }
 
@@ -325,17 +217,19 @@ export type AcceptFinanceTermsServiceInput = {
   organizationId: string
   teamId?: string | null
   userId: string
+  actorRole?: string | null
   termsVersion: string
+  termsLanguage?: FinanceTermsLanguage
   termsContentSha256: string
   uiLocale: string
   clientTimezone: string
   surface: FinanceTermsSurface
   pageUrl?: string | null
+  scrolledToEnd?: boolean
   ipAddress: string
-  forwardedFor?: string | null
   userAgent: string
   acceptLanguage?: string | null
-  clientMetadata: FinanceTermsClientMetadata
+  clientMetadata?: FinanceTermsClientMetadata
   acknowledgements: FinanceTermsAcknowledgementsInput
   now?: Date
 }
@@ -350,7 +244,9 @@ export async function acceptFinanceTerms(
       `Finance terms version must be "${CURRENT_FINANCE_TERMS_VERSION}".`,
     )
   }
-  if (input.termsContentSha256 !== CURRENT_FINANCE_TERMS_SHA256) {
+  const language: FinanceTermsLanguage = input.termsLanguage ?? resolveFinanceTermsLanguage(input.uiLocale)
+  const expectedSha256 = CURRENT_FINANCE_TERMS_SHA256_BY_LANGUAGE[language]
+  if (input.termsContentSha256 !== expectedSha256) {
     throw new FinanceTermsError(
       'content_hash_mismatch',
       'Displayed Finance terms digest does not match the active legal text. Reload and review the latest terms.',
@@ -361,7 +257,7 @@ export async function acceptFinanceTerms(
     ack.notFinancialService !== true
     || ack.userResponsibleForVerificationAndFiling !== true
     || ack.aiMakesMistakesHumanReviewRequired !== true
-    || ack.liabilityLimitsAndAuditLogConsent !== true
+    || ack.liabilityLimitsAccepted !== true
   ) {
     throw new FinanceTermsError(
       'acknowledgements_incomplete',
@@ -377,27 +273,27 @@ export async function acceptFinanceTerms(
     throw new FinanceTermsError('user_not_found', 'Authenticated user record was not found.')
   }
 
-  // Server UTC timestamp ONLY — never trusted from the client.
+  const id = randomUUID()
   const acceptedAt = input.now ?? new Date()
   const acceptedAtIso = acceptedAt.toISOString()
   const userEmail = requireTruncated(user.email ?? user.uoaSub, 320, user.id)
   const userDisplayName = truncate(user.displayName, 256)
   const uoaSub = truncate(user.uoaSub, 256)
   const ipAddress = requireTruncated(input.ipAddress, 64, 'unknown')
-  const forwardedFor = truncate(input.forwardedFor, 256)
   const userAgent = requireTruncated(input.userAgent, 512, 'unknown')
   const acceptLanguage = truncate(input.acceptLanguage, 256)
   const uiLocale = requireTruncated(input.uiLocale, 32, 'en-GB')
   const clientTimezone = requireTruncated(input.clientTimezone, 64, 'UTC')
-  const pageUrl = truncate(input.pageUrl, 512)
-  const sanitizedMetadata = FinanceTermsClientMetadataSchema.parse(input.clientMetadata)
-  const browserSignatureHash = computeBrowserSignatureHash({
-    clientMetadata: sanitizedMetadata,
-    userAgent,
-    acceptLanguage,
+  const pageUrl = sanitizePagePath(input.pageUrl)
+  const sanitizedMetadata = FinanceTermsClientMetadataSchema.parse({
+    scrolledToEnd: input.scrolledToEnd ?? input.clientMetadata?.scrolledToEnd ?? true,
+    termsLanguage: language,
+    ...(input.actorRole ? { actorRole: input.actorRole.slice(0, 32) } : {}),
   })
+  const browserSignatureHash = computeBrowserSignatureHash({ userAgent, acceptLanguage })
   const teamId = input.teamId ?? null
   const acceptanceDigestSha256 = computeAcceptanceDigestSha256({
+    id,
     userId: user.id,
     userEmail,
     userDisplayName,
@@ -405,10 +301,10 @@ export async function acceptFinanceTerms(
     organizationId: input.organizationId,
     teamId,
     termsVersion: CURRENT_FINANCE_TERMS_VERSION,
-    termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
+    termsContentSha256: expectedSha256,
     acceptedAt: acceptedAtIso,
     ipAddress,
-    forwardedFor,
+    forwardedFor: null,
     userAgent,
     acceptLanguage,
     uiLocale,
@@ -422,7 +318,7 @@ export async function acceptFinanceTerms(
 
   const created = await prisma.financeTermsAcceptance.create({
     data: {
-      id: randomUUID(),
+      id,
       organizationId: input.organizationId,
       teamId,
       userId: user.id,
@@ -430,10 +326,10 @@ export async function acceptFinanceTerms(
       userDisplayName,
       uoaSub,
       termsVersion: CURRENT_FINANCE_TERMS_VERSION,
-      termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
+      termsContentSha256: expectedSha256,
       acceptedAt,
       ipAddress,
-      forwardedFor,
+      forwardedFor: null,
       userAgent,
       acceptLanguage,
       uiLocale,
@@ -447,11 +343,11 @@ export async function acceptFinanceTerms(
     },
   })
 
-  const receipt = serializeAcceptance(created)
+  const receipt = serializeAcceptance(created, false)
   return AcceptFinanceTermsResponseSchema.parse({
     accepted: true,
     currentVersion: CURRENT_FINANCE_TERMS_VERSION,
-    termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
+    termsContentSha256: expectedSha256,
     acceptedVersion: receipt.termsVersion,
     acceptedAt: receipt.acceptedAt,
     acceptanceId: receipt.id,
@@ -462,7 +358,12 @@ export async function acceptFinanceTerms(
 
 export async function listFinanceTermsAcceptances(
   prisma: Pick<PrismaClient, 'financeTermsAcceptance'>,
-  input: { organizationId: string; userId?: string; limit?: number },
+  input: {
+    organizationId: string
+    userId?: string
+    limit?: number
+    includeSecurityHeaders?: boolean
+  },
 ): Promise<FinanceTermsAcceptanceListResponse> {
   const take = Math.max(1, Math.min(200, input.limit ?? 100))
   const rows = await prisma.financeTermsAcceptance.findMany({
@@ -473,9 +374,10 @@ export async function listFinanceTermsAcceptances(
     orderBy: { acceptedAt: 'desc' },
     take,
   })
+  const redact = input.includeSecurityHeaders !== true
   return FinanceTermsAcceptanceListResponseSchema.parse({
     currentVersion: CURRENT_FINANCE_TERMS_VERSION,
     termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
-    acceptances: rows.map(serializeAcceptance),
+    acceptances: rows.map((row) => serializeAcceptance(row, redact)),
   })
 }
