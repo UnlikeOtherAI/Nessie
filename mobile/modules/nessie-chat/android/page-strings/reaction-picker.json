@@ -1,0 +1,9 @@
+{
+  "en-GB": { "conversation.noMatchingEmoji": "No matching emoji" },
+  "en-US": { "conversation.noMatchingEmoji": "No matching emoji" },
+  "cs": { "conversation.noMatchingEmoji": "Žádné odpovídající emoji" },
+  "de": { "conversation.noMatchingEmoji": "Keine passenden Emojis" },
+  "es": { "conversation.noMatchingEmoji": "No se encontraron emojis" },
+  "fr": { "conversation.noMatchingEmoji": "Aucun emoji correspondant" },
+  "it": { "conversation.noMatchingEmoji": "Nessuna emoji corrispondente" }
+}

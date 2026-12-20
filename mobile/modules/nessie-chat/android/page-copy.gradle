@@ -7,13 +7,19 @@ def source = new File(buildscript.sourceFile.parentFile, '../ios')
 def additional = new File(buildscript.sourceFile.parentFile, 'page-strings.json')
 def features = fileTree(new File(buildscript.sourceFile.parentFile, 'page-strings')) { include '*.json' }
 def tables = fileTree(source) { include '**/*.xcstrings' }
+def emojiCatalogue = new File(source, 'Emoji.json')
 def output = layout.buildDirectory.dir('generated/pageCopy')
 def generatePageCopy = tasks.register('generatePageCopy') {
     inputs.files(tables)
     inputs.file(additional)
     inputs.files(features)
+    inputs.file(emojiCatalogue)
     outputs.dir(output)
     doLast {
+        project.copy {
+            from emojiCatalogue
+            into new File(output.get().asFile, 'nessie-chat')
+        }
         def dir = new File(output.get().asFile, 'pages')
         dir.mkdirs()
         def languages = ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']
