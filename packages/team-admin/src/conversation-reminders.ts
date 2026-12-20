@@ -34,7 +34,7 @@ const canReadOrigin = async (
   userId: viewer.userId,
 })
 
-/** A live participant in the selected team; a private DM stays with its author. */
+/** A live participant in the selected team; an authored DM thread stays with its author. */
 const canControlThread = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   scope: ReminderScope,
@@ -47,7 +47,11 @@ const canControlThread = async (
     },
     select: { startedByUserId: true, channel: { select: { type: true } } },
   })
-  return Boolean(thread && (thread.channel.type !== 'dm' || thread.startedByUserId === scope.userId))
+  return Boolean(thread && (
+    thread.channel.type !== 'dm'
+    || thread.startedByUserId === null
+    || thread.startedByUserId === scope.userId
+  ))
 }
 
 export const listPendingConversationReminders = async (

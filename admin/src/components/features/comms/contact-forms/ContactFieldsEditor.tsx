@@ -11,6 +11,7 @@ import {
 import { Switch } from '../../../primitives/Switch'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { FieldOrderActions } from '../public-forms/PublicFormGroups'
+import type { PublicFormFieldsUpdater } from '../public-forms/public-form-autosave'
 import { moveListItem } from '../public-forms/public-form-model'
 import { ADDABLE_KINDS, contactDefaultWords, contactTagFor, isChoiceKind, optionsFromLines } from './contact-form-model'
 
@@ -26,44 +27,57 @@ const KEPT = ''
  * marketing tick box can never be required, and is added once. Labels and
  * options save when the person leaves them; everything else as it changes.
  */
-export const ContactFieldsEditor = ({ disabled = false, fields, language, onChange, properties }: {
+export const ContactFieldsEditor = ({ disabled = false, fields, language, onMutate, properties }: {
   disabled?: boolean
   fields: readonly ContactFormField[]
   language: UiLanguage
-  /** Writes the whole list; rejects with the server's refusal. */
-  onChange: (fields: ContactFormField[]) => void
+  /** Applies a functional edit against the latest local fields list and queues a save. */
+  onMutate: (updater: PublicFormFieldsUpdater<ContactFormField>) => void
   properties: readonly NewsletterSignupProperty[]
 }) => {
   const { t } = useTranslation('contactForms')
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const words = contactDefaultWords(language)
-  const taken = new Set(fields.map((field) => field.tag))
   const writable = properties.filter((property) => property.identity !== 'email')
-  const replace = (index: number, patch: Partial<ContactFormField>) =>
-    onChange(fields.map((field, at) => (at === index ? { ...field, ...patch } : field)))
-  const move = (index: number, by: -1 | 1) => {
-    const next = moveListItem(fields, index, by)
-    if (next) onChange(next)
-  }
-  const add = (kind: ContactFormFieldKind) => {
-    if (fields.length >= CONTACT_FORM_LIMITS.fieldsPerForm) return
-    const label = kind === 'consent' ? words.defaults.consent : t(`fields.kinds.${kind}`)
-    onChange([...fields, {
-      help: '', kind, label,
-      options: isChoiceKind(kind) ? optionsFromLines(t('fields.sampleOptions')) : [],
-      propertyKey: null, required: false, tag: contactTagFor(kind, taken),
-    }])
-  }
+  const replace = (tag: string, patch: Partial<ContactFormField>) =>
+    onMutate((current) => current.map((field) => (field.tag === tag ? { ...field, ...patch } : field)))
+  const changeKind = (tag: string, kind: ContactFormFieldKind) =>
+    onMutate((current) => current.map((field) => (field.tag === tag ? {
+      ...field,
+      kind,
+      options: isChoiceKind(kind)
+        ? (field.options.length > 0 ? field.options : optionsFromLines(t('fields.sampleOptions')))
+        : [],
+    } : field)))
+  const move = (tag: string, by: -1 | 1) =>
+    onMutate((current) => {
+      const index = current.findIndex((field) => field.tag === tag)
+      return index < 0 ? null : moveListItem(current, index, by)
+    })
+  const remove = (tag: string) =>
+    onMutate((current) => current.filter((field) => field.tag !== tag))
+  const add = (kind: ContactFormFieldKind) =>
+    onMutate((current) => {
+      if (current.length >= CONTACT_FORM_LIMITS.fieldsPerForm) return null
+      if (kind === 'consent' && current.some((field) => field.kind === 'consent')) return null
+      const taken = new Set(current.map((field) => field.tag))
+      const label = kind === 'consent' ? words.defaults.consent : t(`fields.kinds.${kind}`)
+      return [...current, {
+        help: '', kind, label,
+        options: isChoiceKind(kind) ? optionsFromLines(t('fields.sampleOptions')) : [],
+        propertyKey: null, required: false, tag: contactTagFor(kind, taken),
+      }]
+    })
   const draftKey = (tag: string, part: 'label' | 'options') => `${tag}:${part}`
-  const commit = (index: number, field: ContactFormField, part: 'label' | 'options') => {
+  const commit = (field: ContactFormField, part: 'label' | 'options') => {
     const key = draftKey(field.tag, part)
     const text = drafts[key]
     setDrafts(({ [key]: _own, ...rest }) => rest)
     if (text === undefined) return
-    if (part === 'label' && text.trim() && text.trim() !== field.label) replace(index, { label: text.trim() })
+    if (part === 'label' && text.trim() && text.trim() !== field.label) replace(field.tag, { label: text.trim() })
     if (part === 'options') {
       const options = optionsFromLines(text)
-      if (options.length > 0) replace(index, { options })
+      if (options.length > 0) replace(field.tag, { options })
     }
   }
   const addable = ADDABLE_KINDS.filter((kind) => kind !== 'consent' || !fields.some((field) => field.kind === 'consent'))
@@ -82,9 +96,9 @@ export const ContactFieldsEditor = ({ disabled = false, fields, language, onChan
                 <label className="grid gap-1 text-xs text-[color:var(--tx3)]">
                   {consent ? t('fields.sentence') : t('fields.label')}
                   <Input disabled={disabled} maxLength={CONTACT_FORM_LIMITS.fieldLabelCharacters}
-                    onBlur={() => commit(index, field, 'label')}
+                    onBlur={() => commit(field, 'label')}
                     onChange={(event) => setDrafts((current) => ({ ...current, [draftKey(field.tag, 'label')]: event.target.value }))}
-                    onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); commit(index, field, 'label') } }}
+                    onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); commit(field, 'label') } }}
                     size="compact" value={label} />
                 </label>
                 <label className="grid gap-1 text-xs text-[color:var(--tx3)]">
@@ -95,14 +109,7 @@ export const ContactFieldsEditor = ({ disabled = false, fields, language, onChan
                     </span>
                   ) : (
                     <Select disabled={disabled} size="compact" value={field.kind}
-                      onChange={(event) => {
-                        const kind = event.target.value as ContactFormFieldKind
-                        replace(index, {
-                          kind,
-                          options: isChoiceKind(kind)
-                            ? (field.options.length > 0 ? field.options : optionsFromLines(t('fields.sampleOptions'))) : [],
-                        })
-                      }}>
+                      onChange={(event) => changeKind(field.tag, event.target.value as ContactFormFieldKind)}>
                       {ADDABLE_KINDS.filter((kind) => kind !== 'consent').map((kind) => (
                         <option key={kind} value={kind}>{t(`fields.kinds.${kind}`)}</option>
                       ))}
@@ -117,7 +124,7 @@ export const ContactFieldsEditor = ({ disabled = false, fields, language, onChan
                     </span>
                   ) : (
                     <Select disabled={disabled} size="compact" value={field.propertyKey ?? KEPT}
-                      onChange={(event) => replace(index, { propertyKey: event.target.value || null })}>
+                      onChange={(event) => replace(field.tag, { propertyKey: event.target.value || null })}>
                       <option value={KEPT}>{t('fields.keptOnly')}</option>
                       {field.propertyKey && !writable.some((property) => property.key === field.propertyKey)
                         ? <option value={field.propertyKey}>{field.propertyKey}</option> : null}
@@ -131,7 +138,7 @@ export const ContactFieldsEditor = ({ disabled = false, fields, language, onChan
               {isChoiceKind(field.kind) ? (
                 <label className="grid gap-1 text-xs text-[color:var(--tx3)]">
                   {t('fields.options')}
-                  <Textarea disabled={disabled} onBlur={() => commit(index, field, 'options')} rows={Math.min(6, Math.max(2, field.options.length))}
+                  <Textarea disabled={disabled} onBlur={() => commit(field, 'options')} rows={Math.min(6, Math.max(2, field.options.length))}
                     onChange={(event) => setDrafts((current) => ({ ...current, [draftKey(field.tag, 'options')]: event.target.value }))}
                     value={options} />
                   <span>{t('fields.optionsHelp')}</span>
@@ -144,7 +151,7 @@ export const ContactFieldsEditor = ({ disabled = false, fields, language, onChan
                       {t('fields.required')}
                       <Switch checked={field.required} disabled={disabled || email}
                         label={t('fields.requiredFor', { label: field.label })}
-                        onChange={(checked) => replace(index, { required: checked })} />
+                        onChange={(checked) => replace(field.tag, { required: checked })} />
                     </>
                   )}
                 </span>
@@ -158,9 +165,9 @@ export const ContactFieldsEditor = ({ disabled = false, fields, language, onChan
                     moveUp: t('fields.moveUp', { label: field.label }),
                     remove: t('fields.remove', { label: field.label }),
                   }}
-                  onMoveDown={() => move(index, 1)}
-                  onMoveUp={() => move(index, -1)}
-                  onRemove={() => onChange(fields.filter((_field, at) => at !== index))}
+                  onMoveDown={() => move(field.tag, 1)}
+                  onMoveUp={() => move(field.tag, -1)}
+                  onRemove={() => remove(field.tag)}
                 />
               </div>
             </li>

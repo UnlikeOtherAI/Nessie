@@ -4,6 +4,8 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { threadKeys } from './keys'
 
+export { shouldPollConversationReminders } from './reminder-scope'
+
 export const useConversationReminders = (threadId: string | null, enabled = true) => {
   const apiClient = useApiClient()
   return useInfiniteQuery({

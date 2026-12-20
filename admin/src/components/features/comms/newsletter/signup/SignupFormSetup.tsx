@@ -15,6 +15,7 @@ import {
 import { useNewsletterSettings } from '../../../../../facades/comms-newsletter/hooks'
 import { useUpdateSignupForm } from '../../../../../facades/comms-newsletter/signup-hooks'
 import { PublicFormSetupLayout } from '../../public-forms/PublicFormGroups'
+import { usePublicFormAutosave, type PublicFormFieldsUpdater } from '../../public-forms/public-form-autosave'
 import { publicFormOrigins } from '../../public-forms/public-form-model'
 import { useNewsletterRefusal } from '../newsletter-errors'
 import { EMAIL_ADDRESSES_PATH } from '../newsletter-model'
@@ -34,14 +35,22 @@ export const SignupFormSetup = ({ form, lists, properties, senders }: {
   const provider = useNewsletterSettings().data?.challenge ?? null
   const words = signupDefaultWords(form.language)
   const [fieldsError, setFieldsError] = useState('')
-  const save = (patch: NewsletterSignupFormUpdate) => update.mutateAsync({ id: form.id, patch })
-  const saveFields = (fields: NewsletterSignupField[]) => {
+  const autosave = usePublicFormAutosave<NewsletterSignupForm, NewsletterSignupField, NewsletterSignupFormUpdate>({
+    fields: form.fields,
+    onFieldsError: (failure) => setFieldsError(refusal(failure, t('errors.notSaved'))),
+    send: (patch, hasQueuedFollowUp) => update.mutateAsync({ hasQueuedFollowUp, id: form.id, patch }),
+  })
+  const save = (patch: NewsletterSignupFormUpdate) => autosave.save(patch)
+  const mutateFields = (updater: PublicFormFieldsUpdater<NewsletterSignupField>) => {
     setFieldsError('')
-    save({ fields }).catch((failure: unknown) => setFieldsError(refusal(failure, t('errors.notSaved'))))
+    autosave.mutateFields(updater)?.catch(() => undefined)
   }
   const html = useMemo(
-    () => renderNewsletterSignupPreviewDocument(publicFormView(form, provider), publicFormOrigins()),
-    [form, provider],
+    () => renderNewsletterSignupPreviewDocument(
+      publicFormView({ ...form, fields: autosave.fields }, provider),
+      publicFormOrigins(),
+    ),
+    [autosave.fields, form, provider],
   )
 
   return (
@@ -58,7 +67,7 @@ export const SignupFormSetup = ({ form, lists, properties, senders }: {
       )}
       defaults={{ button: words.button, successPlaceholder: words.almostFinished, title: words.title }}
       fieldsEditor={(
-        <SignupFieldsEditor disabled={update.isPending} fields={form.fields} onChange={saveFields}
+        <SignupFieldsEditor fields={autosave.fields} onMutate={mutateFields}
           properties={properties} />
       )}
       fieldsError={fieldsError}
@@ -74,7 +83,7 @@ export const SignupFormSetup = ({ form, lists, properties, senders }: {
       onSaveChannel={(channel) => save({ channel })}
       onSaveCommon={(patch) => save(patch)}
       onSaveSender={(senderConnectionId) => save({ senderConnectionId })}
-      pending={update.isPending}
+      pending={autosave.saving}
       previewHtml={html}
       senderConnectionId={form.sender?.connectionId ?? null}
       senders={senders}

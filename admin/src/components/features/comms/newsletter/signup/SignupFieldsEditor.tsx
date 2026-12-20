@@ -10,6 +10,7 @@ import {
 import { Switch } from '../../../../primitives/Switch'
 import { Input, Select } from '../../../../shared/FormControls'
 import { FieldOrderActions } from '../../public-forms/PublicFormGroups'
+import type { PublicFormFieldsUpdater } from '../../public-forms/public-form-autosave'
 import { moveListItem } from '../../public-forms/public-form-model'
 import { signupTagFor } from './signup-model'
 
@@ -24,44 +25,49 @@ const ADD = '__add__'
  * with its cross, and added by choosing a property under the list. Labels
  * save when the person leaves them; everything else as it changes.
  */
-export const SignupFieldsEditor = ({ disabled = false, fields, onChange, properties }: {
+export const SignupFieldsEditor = ({ disabled = false, fields, onMutate, properties }: {
   disabled?: boolean
   fields: readonly NewsletterSignupField[]
-  /** Writes the whole list; rejects with the server's refusal. */
-  onChange: (fields: NewsletterSignupField[]) => void
+  /** Applies a functional edit against the latest local fields list and queues a save. */
+  onMutate: (updater: PublicFormFieldsUpdater<NewsletterSignupField>) => void
   properties: readonly NewsletterSignupProperty[]
 }) => {
   const { t } = useTranslation('commsNewsletter')
   const [labels, setLabels] = useState<Record<string, string>>({})
   const propertyOf = (key: string) => properties.find((property) => property.key === key) ?? null
-  const taken = new Set(fields.map((field) => field.tag))
   // Only a name is offered, and twice at most: a given and a family name.
   const names = properties.filter((property) => property.isName && property.identity !== 'email')
   const offered = fields.filter((field) => names.some((name) => name.key === field.propertyKey)).length < 2 ? names : []
-  const write = (next: NewsletterSignupField[]) => onChange(next)
-  const replace = (index: number, patch: Partial<NewsletterSignupField>) =>
-    write(fields.map((field, at) => (at === index ? { ...field, ...patch } : field)))
-  const move = (index: number, by: -1 | 1) => {
-    const next = moveListItem(fields, index, by)
-    if (next) write(next)
-  }
+  const replace = (tag: string, patch: Partial<NewsletterSignupField>) =>
+    onMutate((current) => current.map((field) => (field.tag === tag ? { ...field, ...patch } : field)))
+  const move = (tag: string, by: -1 | 1) =>
+    onMutate((current) => {
+      const index = current.findIndex((field) => field.tag === tag)
+      return index < 0 ? null : moveListItem(current, index, by)
+    })
+  const remove = (tag: string) =>
+    onMutate((current) => current.filter((field) => field.tag !== tag))
   const add = (key: string) => {
     const property = propertyOf(key)
-    if (!property || fields.length >= NEWSLETTER_SIGNUP_LIMITS.fieldsPerForm) return
-    write([...fields, {
-      help: '',
-      kind: newsletterSignupFieldKindFor(property),
-      label: property.label.slice(0, NEWSLETTER_SIGNUP_LIMITS.fieldLabelCharacters),
-      options: property.type === 'enum' ? property.options : [],
-      propertyKey: property.key,
-      required: false,
-      tag: signupTagFor(property.key, taken),
-    }])
+    if (!property) return
+    onMutate((current) => {
+      if (current.length >= NEWSLETTER_SIGNUP_LIMITS.fieldsPerForm) return null
+      const taken = new Set(current.map((field) => field.tag))
+      return [...current, {
+        help: '',
+        kind: newsletterSignupFieldKindFor(property),
+        label: property.label.slice(0, NEWSLETTER_SIGNUP_LIMITS.fieldLabelCharacters),
+        options: property.type === 'enum' ? property.options : [],
+        propertyKey: property.key,
+        required: false,
+        tag: signupTagFor(property.key, taken),
+      }]
+    })
   }
-  const retarget = (index: number, key: string) => {
+  const retarget = (tag: string, key: string) => {
     const property = propertyOf(key)
     if (!property) return
-    replace(index, {
+    replace(tag, {
       kind: newsletterSignupFieldKindFor(property),
       options: property.type === 'enum' ? property.options : [],
       propertyKey: property.key,
@@ -77,7 +83,7 @@ export const SignupFieldsEditor = ({ disabled = false, fields, onChange, propert
           const commitLabel = () => {
             const next = label.trim()
             setLabels(({ [field.tag]: _own, ...rest }) => rest)
-            if (next && next !== field.label) replace(index, { label: next })
+            if (next && next !== field.label) replace(field.tag, { label: next })
           }
           return (
             <li className="grid gap-2 rounded-md border border-[color:var(--sep)] p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
@@ -101,8 +107,12 @@ export const SignupFieldsEditor = ({ disabled = false, fields, onChange, propert
                     {propertyOf(field.propertyKey)?.label ?? field.propertyKey} · {t('forms.fields.emailFixed')}
                   </span>
                 ) : (
-                  <Select disabled={disabled} onChange={(event) => retarget(index, event.target.value)} size="compact"
-                    value={field.propertyKey}>
+                  <Select
+                    disabled={disabled}
+                    onChange={(event) => retarget(field.tag, event.target.value)}
+                    size="compact"
+                    value={field.propertyKey}
+                  >
                     {!propertyOf(field.propertyKey)
                       ? <option value={field.propertyKey}>{field.propertyKey}</option> : null}
                     {names.map((property) => (
@@ -118,7 +128,7 @@ export const SignupFieldsEditor = ({ disabled = false, fields, onChange, propert
                     checked={field.required}
                     disabled={disabled || email}
                     label={t('forms.fields.requiredFor', { label: field.label })}
-                    onChange={(checked) => replace(index, { required: checked })}
+                    onChange={(checked) => replace(field.tag, { required: checked })}
                   />
                 </span>
                 <FieldOrderActions
@@ -132,9 +142,9 @@ export const SignupFieldsEditor = ({ disabled = false, fields, onChange, propert
                     moveUp: t('forms.fields.moveUp', { label: field.label }),
                     remove: t('forms.fields.remove', { label: field.label }),
                   }}
-                  onMoveDown={() => move(index, 1)}
-                  onMoveUp={() => move(index, -1)}
-                  onRemove={() => write(fields.filter((_field, at) => at !== index))}
+                  onMoveDown={() => move(field.tag, 1)}
+                  onMoveUp={() => move(field.tag, -1)}
+                  onRemove={() => remove(field.tag)}
                 />
               </div>
             </li>

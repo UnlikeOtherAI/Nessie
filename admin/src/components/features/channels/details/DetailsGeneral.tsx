@@ -5,6 +5,7 @@ import { IdentityTile } from '../../../primitives/IdentityTile'
 import { channelRoomControls } from '../channel-room-controls'
 import type { ChatTool, ChatToolId } from '../tool-rail/chat-tools'
 import { DetailsDoorways } from './DetailsDoorways'
+import { shouldPollConversationReminders } from '../../../../facades/threads/reminders'
 import { ConversationReminders } from './ConversationReminders'
 import { DetailsRoomForm } from './DetailsRoomForm'
 import { DetailsRoomLifecycle } from './DetailsRoomLifecycle'
@@ -97,7 +98,9 @@ export const DetailsGeneral = ({
       </div>
 
       <DetailsDoorways onOpenFiles={onOpenFiles} onOpenTool={onOpenTool} threadId={threadId} tools={agentTools} />
-      {threadId && !channel.systemChannelType ? <ConversationReminders threadId={threadId} /> : null}
+      {threadId && shouldPollConversationReminders({ activeChannel: channel, activeThreadId: threadId })
+        ? <ConversationReminders threadId={threadId} />
+        : null}
 
       {room ? (
         <div className="grid gap-5 border-t border-[color:var(--sep)] pt-5">

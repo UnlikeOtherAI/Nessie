@@ -1,5 +1,5 @@
 import { ChannelHeader } from '../ChannelHeader'
-import { useConversationReminders } from '../../../../facades/threads/reminders'
+import { shouldPollConversationReminders, useConversationReminders } from '../../../../facades/threads/reminders'
 import type { ConversationMoveDoorway } from '../move-conversation-updates'
 import type { ChannelConversationSurfaceProps } from './ChannelConversationSurface'
 
@@ -12,8 +12,14 @@ export const ConversationSurfaceHeader = ({ conversationMove, surface }: {
   conversationMove: ConversationMoveDoorway | null
   surface: ChannelConversationSurfaceProps
 }) => {
-  const reminders = useConversationReminders(surface.activeThreadId,
-    Boolean(surface.activeChannel && !surface.activeChannel.systemChannelType))
+  const reminders = useConversationReminders(
+    surface.activeThreadId,
+    shouldPollConversationReminders({
+      activeChannel: surface.activeChannel,
+      activeThreadId: surface.activeThreadId,
+      inSessionHome: Boolean(surface.sessionHome),
+    }),
+  )
   return <ChannelHeader
     activeCall={Boolean(surface.activeCall)}
     activeChannel={surface.activeChannel}
