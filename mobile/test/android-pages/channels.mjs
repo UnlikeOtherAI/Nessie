@@ -26,7 +26,7 @@ export function androidChannels() {
     { id: randomUUID(), rootMessageId: parent, role: 'user', author, content: 'Ready to print.',
       createdAt: new Date().toISOString(), threadId: thread, channelId: room, attachmentCount: 0 },
   ]
-  return function respond(route, request, { user, team }, role = 'member') {
+  return function respond(route, request, { user, team }, role = 'member', direct) {
     const { pathname, searchParams } = new URL(request.url())
     const result = data => { void route.fulfill({ json: { data } }); return true }
     const denied = () => {
@@ -34,6 +34,29 @@ export function androidChannels() {
       return true
     }
     const roomPath = api + '/channels/' + room
+    if (direct) {
+      if (pathname === '/api/v1/identity/users') return result([author, direct.outsider, { id: user, displayName: 'Jamie' }])
+      if (pathname === roomPath + '/mention-audience') {
+        const selected = searchParams.get('userIds')?.split(',').includes(direct.outsider.id)
+        return result({ outsiderUserIds: selected ? [direct.outsider.id] : [], viewerCanAddMembers: false })
+      }
+      if (pathname === api + '/dm/' + direct.outsider.id && request.method() === 'POST') {
+        return result({ defaultThreadId: direct.thread })
+      }
+      if (pathname === api + '/threads/' + direct.thread + '/messages' && request.method() === 'POST') {
+        const body = request.postDataJSON()
+        if (!body.clientMessageId || !body.content) return denied()
+        const saved = direct.copies.get(body.clientMessageId)
+        if (saved && saved.content !== body.content) return denied()
+        direct.requests++
+        if (!saved) {
+          direct.copies.set(body.clientMessageId, { id: body.clientMessageId, content: body.content })
+          void route.fulfill({ status: 502, json: { error: { code: 'RECEIPT_LOST' } } })
+          return true
+        }
+        return result({ message: saved })
+      }
+    }
     const projected = () => ({ ...channel, teamId: team, viewerCanManage: true,
       viewerCanManageAgents: role === 'org', viewerCanConfigureAnnouncements: role !== 'member' })
     if (pathname === api + '/channels') return result([{ ...projected(), personalAssistantPresences: presences }])
@@ -110,6 +133,7 @@ export function androidChannels() {
       const message = { ...body, id: body.clientMessageId, author: { id: user, displayName: 'Jamie' },
         role: 'user', channelId: room, threadId: thread, createdAt: new Date().toISOString(), attachmentCount: 0 }
       messages.push(message)
+      if (direct) direct.posts++
       if (message.rootMessageId === parent) messages[0].replyCount++
       return result({ message })
     }

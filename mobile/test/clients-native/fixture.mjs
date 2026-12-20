@@ -30,6 +30,7 @@ export function createNativeClientsFixture() {
   let pagedMail = false
   let rsvp = 'needs_action'
   let loseRsvp = false
+  let direct
   let roomRole = 'member'
   let loseMeetingReceipt = false
   let researchCase = 'budget'
@@ -61,6 +62,7 @@ export function createNativeClientsFixture() {
       pagedMail = false
       rsvp = 'needs_action'
       loseRsvp = false
+      direct = undefined
       roomRole = 'member'
       loseMeetingReceipt = false
       researchCase = 'budget'
@@ -79,6 +81,8 @@ export function createNativeClientsFixture() {
       journeys.loseReceipt()
     } else if (method === 'POST' && action === 'race-outbox-patch') {
       journeys.raceEdit()
+    } else if (method === 'POST' && action === 'lose-direct-receipt') {
+      direct = { outsider: { id: randomUUID(), displayName: 'Taylor' }, thread: randomUUID(), copies: new Map(), requests: 0, posts: 0 }
     } else if (method === 'POST' && action === 'lose-note-receipt') {
       loseNoteReceipt = true
     } else if (method === 'POST' && action === 'page-mail') {
@@ -93,6 +97,7 @@ export function createNativeClientsFixture() {
       researchCase = action.slice(9)
     } else if (method !== 'GET' && !(method === 'POST' && firstEmail.control(action))) return { status: 400, data: {} }
     return { status: 200, data: { marker, replies, notes: notes.size, denied, dashboardQueueReads, grants: [...grants],
+      direct: direct && { copies: direct.copies.size, requests: direct.requests, posts: direct.posts },
       firstEmail: firstEmail.state(), ...journeys.state() } }
   }
   const respond = async (route, request) => {
@@ -106,7 +111,7 @@ export function createNativeClientsFixture() {
     if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
     }
-    if (channels?.(route, request, ids, roomRole)) return
+    if (channels?.(route, request, ids, roomRole, direct)) return
     const products = '/api/v1/integrations/products'
     const runs = products + '/deep-water/research-runs'
     if (work && method === 'GET' && pathname === products) {

@@ -90,6 +90,21 @@ test('assistant ownership, binding and announcement permissions are independent'
   const first = await room()
   const path = 'messaging/channels/' + first.id
   const presence = path + '/personal-assistant'
+  await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': 'lose-direct-receipt' } })
+  const directory = (await (await api('identity/users')).json()).data
+  const recipient = directory.find(person => person.displayName === 'Taylor')
+  const audience = (await (await api(path + '/mention-audience?userIds=' + recipient.id)).json()).data
+  assert.deepEqual(audience.outsiderUserIds, [recipient.id])
+  const dm = (await (await api('messaging/dm/' + recipient.id, 'POST', {})).json()).data
+  const send = (target, payload) => api('messaging/threads/' + target.defaultThreadId + '/messages', 'POST', payload)
+  const source = { clientMessageId: crypto.randomUUID(), content: '@Taylor print' }
+  const copy = { ...source, clientMessageId: crypto.randomUUID() }
+  assert.equal((await send(first, source)).status, 200)
+  assert.equal((await send(dm, copy)).status, 502)
+  assert.equal((await send(first, source)).status, 200)
+  assert.equal((await send(dm, copy)).status, 200)
+  const delivered = (await (await fetch(origin + '/__clients-fixture')).json()).direct
+  assert.deepEqual(delivered, { copies: 1, requests: 2, posts: 1 })
   assert.equal(first.viewerCanManage, true)
   assert.equal(first.viewerCanManageAgents, false)
   assert.equal((await api(presence, 'POST', {})).status, 200)

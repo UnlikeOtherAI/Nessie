@@ -286,9 +286,11 @@ succeeds, stop retrying and verify that composing again does not repost it.
   the unchanged draft. Check one note and one revision advance. Editing the text starts
   a separate request. Switch between note and reply while a notification is waiting.
   The notification must stay queued until the replacement draft has loaded and is empty.
-- Fail direct delivery after a successful channel post. Reopen the draft and check the
-  partial-success notice. Retry should send only the unconfirmed copies, and stopping
-  should leave the original channel post in place.
+- Set `lose-direct-receipt`, mention `@Taylor` in print-studio and choose **Post and send
+  a direct message**. Reopen the draft and check the partial-success notice. Retry should
+  revalidate the original post and finish the unconfirmed copies with their existing IDs.
+  Check `direct` in `/__clients-fixture` for one post, one copy and two requests. Stopping
+  instead should leave the original channel post in place.
 - Open a presentation with two inherited gradient stops at 10%. Check the sharp transition
   at one tenth of the slide. In the Outbox, paste a subject surrounded by U+FEFF, edit
   the body and save. An unchanged server-normalized result must not trigger a conflict.
