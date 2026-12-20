@@ -6,7 +6,7 @@ import { FinanceDraftMutationResultSchema, FinanceDraftReceiptReadbackSchema,
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { draftKey, useDraft } from '../../hooks/useDraft'
 import { readTeamContentContext, isCurrentTeamContent, runInTeamContent } from '../../lib/team-content-context'
-import { readStored, writeStored } from '../../lib/draft-storage'
+import { readStored, removeStored, writeStored } from '../../lib/draft-storage'
 import { useActiveFinanceEntity } from '../finance-entities/active-entity'
 import { useFinancePageAdmission } from '../finance-page-read'
 import { useFinanceDraftCapabilities, useFinanceDraftRecord, draftFailure } from './reads'
@@ -16,27 +16,60 @@ export const financeDraftStorageKey = (id: string, entityId?: string | null) =>
   draftKey('finance-document', `${entityId || 'default'}:${id}`)
 const financeDraftPreviousStorageKey = (id: string, entityId?: string | null) =>
   draftKey('finance-document-previous', `${entityId || 'default'}:${id}`)
+
+const migrateLegacyDefaultKey = (
+  targetKey: string | null,
+  legacyKey: string | null,
+  validate: (stored: unknown) => boolean,
+): void => {
+  if (!targetKey || !legacyKey || targetKey === legacyKey) return
+  if (readStored(targetKey) !== null) return
+  const legacy = readStored(legacyKey)
+  if (legacy === null || !validate(legacy)) return
+  if (writeStored(targetKey, legacy)) removeStored(legacyKey)
+}
+
 export const useDraftEditor = (id: string) => {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
-  const { activeEntityId, isLoading: entityLoading } = useActiveFinanceEntity()
+  const { activeEntityId, defaultEntityId, isLoading: entityLoading } = useActiveFinanceEntity()
   const entityScope = activeEntityId ?? 'default'
+  const isDefaultEntity = !activeEntityId || activeEntityId === defaultEntityId
   const entityQuery = activeEntityId ? '?' + new URLSearchParams({ entityId: activeEntityId }).toString() : ''
   const capabilities = useFinanceDraftCapabilities()
-  const draft = useDraft<DraftBuffer>(financeDraftStorageKey(id, activeEntityId), { initial: emptyBuffer(id),
+  const storageKey = entityLoading ? null : financeDraftStorageKey(id, activeEntityId)
+  const previousStorageKey = entityLoading ? null : financeDraftPreviousStorageKey(id, activeEntityId)
+  // Run strictly before useDraft's own effects so legacy pre-multi-entity default drafts/attempts migrate seamlessly.
+  useEffect(() => {
+    if (entityLoading || !isDefaultEntity) return
+    migrateLegacyDefaultKey(
+      storageKey,
+      draftKey('finance-document', id),
+      stored => reviveBuffer(stored, id, admission.organizationId, admission.teamId) !== null,
+    )
+    migrateLegacyDefaultKey(
+      previousStorageKey,
+      draftKey('finance-document-previous', id),
+      stored => z.array(DraftBufferSchema).max(100).safeParse(stored).success,
+    )
+  }, [admission.organizationId, admission.teamId, entityLoading, id, isDefaultEntity, previousStorageKey, storageKey])
+  const draft = useDraft<DraftBuffer>(storageKey, { initial: emptyBuffer(id),
     isEmpty: value => !value.base && !value.isNew && !value.attempt,
     revive: value => reviveBuffer(value, id, admission.organizationId, admission.teamId) })
   const record = useFinanceDraftRecord(id, Boolean(capabilities.data) && !entityLoading)
   const [state, setState] = useState('')
   const [storageFailure, setStorageFailure] = useState<'buffer' | 'continue' | null>(null)
   const [busy, setBusy] = useState(false)
-  const [previousWords, setPreviousWords] = useState<DraftBuffer[]>(() => {
-    const saved = z.array(DraftBufferSchema).max(100).safeParse(readStored(financeDraftPreviousStorageKey(id, activeEntityId) ?? ''))
+  const readPrevious = useCallback((key: string | null): DraftBuffer[] => {
+    if (!key) return []
+    const saved = z.array(DraftBufferSchema).max(100).safeParse(readStored(key))
     return saved.success ? saved.data.flatMap(value => {
       const valid = reviveBuffer(value, id, admission.organizationId, admission.teamId)
       return valid ? [valid] : []
     }) : []
-  })
+  }, [admission.organizationId, admission.teamId, id])
+  const [previousWords, setPreviousWords] = useState<DraftBuffer[]>(() => readPrevious(previousStorageKey))
+  useEffect(() => { setPreviousWords(readPrevious(previousStorageKey)) }, [previousStorageKey, readPrevious])
   const [latest, setLatest] = useState<FinanceDraftRecord | null>(null)
   const lock = useRef(false)
   const autoSignature = useRef('')

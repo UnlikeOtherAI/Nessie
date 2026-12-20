@@ -10,7 +10,7 @@ import { FINANCE_NATIVE_RENDER_VERSION, FinanceNativeRenderError, loadVerifiedIn
 import { FinanceNativeRenderInputSchema } from '../finance-native-render/contract.js'
 import { financeNativeRenderLayout } from '../finance-native-render/source.js'
 import { findArtifact, findOutput, freezeArtifact, lockArtifact, persistOutput, recordRenderFailure,
-  findCurrentArtifact } from './persistence.js'
+  findCurrentArtifact, findRetainedIssuedArtifact, resolveDocumentAuthoritativeLocale } from './persistence.js'
 import { loadArtifactInput, recheckArtifactSources, fenceArtifactTicketSources, artifactInputHash, type ArtifactSourceDeps } from './source.js'
 import { FinanceNativeArtifactPrepareSchema, FinanceNativeArtifactReadSchema, FinanceNativeArtifactStoredInputSchema,
   FinanceNativeArtifactReceiptSchema, FinanceNativeArtifactError, parseArtifact, refuseArtifact,
@@ -61,7 +61,17 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
         const scope = await db.financeNativeLedger.findFirst({ where: { id: query.ledgerId,
           organizationId: access.organizationId, teamId: access.teamId }, select: { id: true, entityKey: true } })
         if (!scope) return refuseArtifact('not_found')
-        artifact = await findCurrentArtifact(db, query)
+        // Prefer the exact retained artifact recorded at legal finalization so issued documents never drift in locale.
+        const retained = await findRetainedIssuedArtifact(db, query.ledgerId, query.documentId)
+        const docLocale = await resolveDocumentAuthoritativeLocale(db, query.ledgerId, query.documentId)
+        if (retained && (!query.locale || query.locale === retained.locale || Boolean(docLocale?.appearanceLocale))) {
+          artifact = retained
+        } else {
+          const effectiveLocale = docLocale?.appearanceLocale ?? query.locale ?? docLocale?.fallbackLocale
+          artifact = effectiveLocale
+            ? await findCurrentArtifact(db, { ledgerId: query.ledgerId, documentId: query.documentId, locale: effectiveLocale })
+            : null
+        }
         if (!artifact) {
           const input = await loadArtifactInput(deps, actor, query)
           financeNativeRenderLayout(input.render)

@@ -32,7 +32,7 @@ export const CENTRAL_EASTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJ
       intraEuFollowMonthDay: 15,
       ruleSummary: '§ 28(4) Act No. 235/2004 Sb. (ZDPH): within 15 days of DUZP/taxable supply; intra-EU by 15th of following month.',
     },
-    retention: { accountingYears: 5, vatYears: 10, vatAnchor: 'vat_period_end', statutoryBasis: 'Act No. 235/2004 Sb. § 35(2) (10 years from end of tax period for all VAT tax documents) & Act No. 563/1991 Sb. § 31 (5 years accounting documents).' },
+    retention: { accountingYears: 5, vatYears: 10, vatAnchor: 'vat_period_end', vatCorrectionWindowYears: 7, statutoryBasis: 'Act No. 235/2004 Sb. § 35(2) (10 years from end of tax period for all VAT tax documents; § 42(9) 7-calendar-year correction event window) & Act No. 563/1991 Sb. § 31 (5 years accounting documents).' },
     eInvoicing2026: {
       domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'PDF / ISDOC 6.0.2 (recipient consent per § 26(3) ZDPH)',
       effectiveNote: 'PDF invoices are legally permitted for Czech domestic B2B with recipient consent (§ 26(3) ZDPH); VAT payers also file monthly Kontrolní hlášení (KH1). Civil Code § 435 register/IČO disclosures apply to both companies and sole traders (OSVČ).',
@@ -61,7 +61,7 @@ export const CENTRAL_EASTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJ
     vat: {
       euVatPrefix: 'SK', vatScheme: 'SK_ICDPH', domesticTaxIdScheme: 'SK_DIC',
       standardRatePercent: '23', reducedRatePercents: ['19', '5'], zeroRatePermitted: false,
-      vatPattern: '^SK\\d{10}$', vatExample: 'SK2020123456',
+      vatPattern: '^SK\\d{10}$', vatExample: 'SK2022749619',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference exchange rate',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
@@ -233,13 +233,13 @@ export const CENTRAL_EASTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJ
     vat: {
       euVatPrefix: 'BG', vatScheme: 'BG_DDS', domesticTaxIdScheme: null,
       standardRatePercent: '20', reducedRatePercents: ['9'], zeroRatePermitted: true,
-      vatPattern: '^BG\\d{9,10}$', vatExample: 'BG123456789',
+      vatPattern: '^BG\\d{9,10}$', vatExample: 'BG123456786',
       fxMethod: 'ecb', fxSourceLabel: 'ECB reference rate (Bulgaria adopted EUR on 2026-01-01)',
       requireLocalCurrencyVatOnForeignInvoice: true,
     },
     companyRegister: {
       registrationScheme: 'BG_EIK', registrationLabel: 'ЕИК / БУЛСТАТ (UIC)',
-      registrationPattern: '^\\d{9}(\\d{4})?$', registrationExample: '123456789',
+      registrationPattern: '^\\d{9}(\\d{4})?$', registrationExample: '123456786',
       registrationRequiredForCorporate: true,
       requiredCorporateStatutoryFields: [],
       recommendedStatutoryFields: ['register_entry'],
@@ -298,7 +298,7 @@ export const CENTRAL_EASTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJ
       domesticB2bStatus: 'mandatory_clearance_gateway', systemName: 'Fiskalizacija 2.0 (structured e-Račun & e-reporting)',
       effectiveNote: 'Fiscalization Act Arts. 38–39 & 80 mandate Fiskalizacija 2.0 structured B2B e-invoicing from 1 Jan 2026 for VAT-registered businesses (non-VAT issuers join 1 Jan 2027). Domestic 0% applies only to qualifying supplies (e.g. eligible solar installations).',
       statutoryNotice: 'Croatia mandates Fiskalizacija 2.0 structured B2B e-invoicing for VAT-registered domestic B2B from 2026-01-01 (non-VAT issuers from 2027-01-01); standalone PDF domestic VAT issuance is gated until Fiskalizacija 2.0 is connected.',
-      pdfIssuePermitted: { domesticB2bVat: false, domesticB2bNonVat: true, crossBorderB2b: true, phasedMandateFrom: '2027-01-01' },
+      pdfIssuePermitted: { domesticB2bVat: false, domesticB2bNonVat: true, crossBorderB2b: true, nonVatPhasedMandateFrom: '2027-01-01' },
     },
     mandatoryMentions: {
       reverseChargeEuB2b: 'Prijenos porezne obveze — Reverse charge (čl. 79 Zakon o PDV-u / Art. 196 Directive 2006/112/EC)',

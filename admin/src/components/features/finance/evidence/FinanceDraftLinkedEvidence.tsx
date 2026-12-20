@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
+import { useActiveFinanceEntity, withFinanceEntityParam } from '../../../../facades/finance-entities/active-entity'
 import { readFinanceEvidenceTicket, readLinkedFinanceEvidence } from '../../../../facades/finance-drafts/evidence'
 import { downloadAuthedPath } from '../../../../lib/uploads'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -16,9 +17,10 @@ export const FinanceDraftLinkedEvidence = ({ draftId, attachmentId }: { draftId:
   const { t } = useTranslation('finance'); const { t: common } = useTranslation('common')
   const api = useApiClient(); const session = useOptionalAuthSession(); const actor = useFinancePageAdmission()
   const navigate = useOpenRoute()
-  const path = '/api/v1/finance/drafts/' + draftId + '/files/' + attachmentId
-  const metadata = useFinancePageRead(['draft-file', draftId, attachmentId], () =>
-    readLinkedFinanceEvidence(api, draftId, attachmentId), true)
+  const { activeEntityId, isLoading: entityLoading } = useActiveFinanceEntity()
+  const path = withFinanceEntityParam('/api/v1/finance/drafts/' + draftId + '/files/' + attachmentId, activeEntityId)
+  const metadata = useFinancePageRead(['draft-file', activeEntityId, draftId, attachmentId], () =>
+    readLinkedFinanceEvidence(api, draftId, attachmentId, activeEntityId), !entityLoading)
   const holder = metadata.data?.source
   const source = useFinancePageRead(['linked-evidence-ticket', holder], () =>
     readFinanceEvidenceTicket(api, holder!.id, actor.organizationId!), holder?.kind === 'ticket')

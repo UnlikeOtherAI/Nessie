@@ -48,7 +48,7 @@ export const finalizePreparation = async (api: ApiClient, command: FinanceNative
   parseNativeMutation(await api.post(base + '/legal/finalize', command))
 
 export const createArtifact = async (api: ApiClient, input: { ledgerId: string; documentId: string;
-  kind: NativeActionKind; locale: FinanceInvoiceLocale; format: 'pdf' | 'html' }) => {
+  kind: NativeActionKind; locale?: FinanceInvoiceLocale; format: 'pdf' | 'html' }) => {
   const artifact = NativePreparationArtifactSchema.parse(await api.post(base + '/artifacts/prepare', input))
   if (artifact.documentId !== input.documentId || artifact.format !== input.format)
     throw new Error('Artifact scope mismatch')

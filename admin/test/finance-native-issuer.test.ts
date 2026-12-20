@@ -201,7 +201,8 @@ test('issuer shows loading until the configured record arrives and offers refres
 test('multi-entity team prefill configures UK and Czech companies independently with v2 EU/UK rulesets and appearance', () => {
   const ukEntity: FinanceEntity = {
     id: randomUUID(), organizationId: issuerIds.organizationId, teamId: issuerIds.teamId,
-    slug: 'unlikeotherai-uk', name: 'UnlikeOtherAI Ltd', entityKind: 'company',
+    slug: 'unlikeotherai-uk', bookKey: 'default', name: 'UnlikeOtherAI Ltd', legalName: 'UnlikeOtherAI Ltd',
+    entityKind: 'company',
     countryCode: 'GB', currency: 'GBP', legalForm: 'Private Limited Company',
     vatRegistered: true, vatNumber: 'GB123456789', companyRegistrationNumber: '12345678',
     taxId: null, fiscalYearStartMonth: 1, fiscalYearStartDay: 1, reportingTimezone: 'Europe/London',
@@ -209,7 +210,8 @@ test('multi-entity team prefill configures UK and Czech companies independently 
   }
   const czEntity: FinanceEntity = {
     id: randomUUID(), organizationId: issuerIds.organizationId, teamId: issuerIds.teamId,
-    slug: 'unlikeotherai-cz', name: 'UnlikeOtherAI s.r.o.', entityKind: 'company',
+    slug: 'unlikeotherai-cz', bookKey: 'entity:unlikeotherai-cz', name: 'UnlikeOtherAI s.r.o.',
+    legalName: 'UnlikeOtherAI s.r.o.', entityKind: 'company',
     countryCode: 'CZ', currency: 'CZK', legalForm: 's.r.o.',
     vatRegistered: true, vatNumber: 'CZ12345678', companyRegistrationNumber: '12345678',
     taxId: null, fiscalYearStartMonth: 1, fiscalYearStartDay: 1, reportingTimezone: 'Europe/Prague',

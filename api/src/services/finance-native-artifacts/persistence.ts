@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { FinanceInvoiceLocaleSchema, type FinanceInvoiceLocale } from '@nessie/schemas/finance-invoice-appearance'
+import { defaultInvoiceLocaleForCountry } from '@nessie/schemas/finance-invoicing-jurisdictions'
 import { FINANCE_NATIVE_RENDER_VERSION } from '../finance-native-render/contract.js'
 import { artifactInputHash } from './source.js'
 import { refuseArtifact, type ArtifactRow, type ArtifactOutputRow, type FinanceNativeArtifactInput,
@@ -63,4 +65,42 @@ export async function findCurrentArtifact(db: Db, query: { ledgerId: string; doc
     AND document_id=${query.documentId}::uuid AND document_version=1
     AND render_version=${FINANCE_NATIVE_RENDER_VERSION} AND locale=${query.locale}`)
   return rows[0] ?? null
+}
+
+/** Look up the exact retained artifact recorded on legal finalization so issued documents never drift in locale or version. */
+export async function findRetainedIssuedArtifact(
+  db: Db,
+  ledgerId: string,
+  documentId: string,
+): Promise<ArtifactRow | null> {
+  const rows = await db.$queryRaw<ArtifactRow[]>(Prisma.sql`SELECT a.id, a.ledger_id AS "ledgerId",
+    a.document_id AS "documentId", a.document_version AS "documentVersion", a.render_version AS "renderVersion",
+    a.locale, a.input_hash AS "inputHash", a.input
+    FROM finance_native_legal_finalizations f
+    JOIN finance_native_artifacts a
+      ON a.ledger_id = f.ledger_id AND a.document_id = f.document_id AND a.id = (f.artifact->>'id')::uuid
+    WHERE f.ledger_id = ${ledgerId}::uuid AND f.document_id = ${documentId}::uuid`)
+  return rows[0] ?? null
+}
+
+/** Resolve the authoritative issue-time locale from the document's pinned issuer version (independent of caller permissions). */
+export async function resolveDocumentAuthoritativeLocale(
+  db: Db,
+  ledgerId: string,
+  documentId: string,
+): Promise<{ appearanceLocale: FinanceInvoiceLocale | null; fallbackLocale: FinanceInvoiceLocale } | null> {
+  const rows = await db.$queryRaw<Array<{ appearanceLocale: string | null; issuingCountryCode: string | null }>>(Prisma.sql`
+    SELECT v.appearance->>'documentLocale' AS "appearanceLocale",
+           v.configuration->>'issuingCountryCode' AS "issuingCountryCode"
+    FROM finance_native_documents d
+    JOIN finance_native_issuer_versions v
+      ON v.ledger_id = d.ledger_id AND v.issuer_id = d.issuer_id AND v.version = d.issuer_version
+    WHERE d.ledger_id = ${ledgerId}::uuid AND d.id = ${documentId}::uuid`)
+  const row = rows[0]
+  if (!row) return null
+  const parsedAppearance = row.appearanceLocale ? FinanceInvoiceLocaleSchema.safeParse(row.appearanceLocale) : null
+  return {
+    appearanceLocale: parsedAppearance?.success ? parsedAppearance.data : null,
+    fallbackLocale: defaultInvoiceLocaleForCountry(row.issuingCountryCode),
+  }
 }

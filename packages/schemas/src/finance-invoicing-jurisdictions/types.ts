@@ -65,6 +65,7 @@ export type FinanceStatutorySource = {
 }
 
 export type FinanceDomesticIssueDeadline =
+  | { readonly kind: 'immediate' }
   | { readonly kind: 'calendar_days'; readonly days: number; readonly anchor: 'supply_date' | 'tax_point' }
   | { readonly kind: 'working_days'; readonly days: number; readonly anchor: 'supply_date' }
   | { readonly kind: 'calendar_months'; readonly months: number; readonly anchor: 'supply_date' }
@@ -74,6 +75,7 @@ export type FinanceDomesticIssueDeadline =
 export type FinanceDatedReducedRate = {
   readonly ratePercent: string
   readonly effectiveFrom: string
+  readonly supplyKinds?: readonly ('goods' | 'services')[]
   readonly note: string
 }
 
@@ -122,8 +124,10 @@ export type FinanceInvoicingJurisdictionSpec = {
   readonly retention: {
     readonly accountingYears: number
     readonly privateCompanyAccountingYears?: number
+    readonly accountingAnchor?: 'accounting_period_end' | 'issue_date'
     readonly vatYears: number
     readonly vatAnchor?: 'vat_period_end' | 'issue_date' | 'calendar_year_end'
+    readonly vatCorrectionWindowYears?: number
     readonly statutoryBasis: string
   }
   readonly eInvoicing2026: {
@@ -141,6 +145,10 @@ export type FinanceInvoicingJurisdictionSpec = {
       readonly crossBorderB2b: boolean
       /** Optional ISO date on or after which domesticB2bVat requires a structured PA/gateway unless exempted. */
       readonly phasedMandateFrom?: string
+      /** Optional ISO date on or after which domesticB2bNonVat requires a structured PA/gateway. */
+      readonly nonVatPhasedMandateFrom?: string
+      /** Optional ISO date on or after which cross-border B2B requires phased e-reporting / structured gateway. */
+      readonly crossBorderPhasedMandateFrom?: string
     }
     /** Bulgaria VAT Act Art. 114(1) requires strictly 10-digit sequential numeric invoice numbers. */
     readonly requiresTenDigitNumericNumber?: boolean

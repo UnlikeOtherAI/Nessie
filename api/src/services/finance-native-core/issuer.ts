@@ -82,10 +82,17 @@ export async function reviewFinanceNativeSeriesSetup(context: IssuerContext,
   select: { id: true } })) return refuse('series_conflict')
   if (financeNativeHash(command.numberingPolicy) !== financeNativeHash(FINANCE_NATIVE_NUMBERING_POLICY))
     return refuse('unsupported_numbering')
-  // Bulgaria VAT Act Art. 114(1) mandates strictly 10-digit sequential numeric invoice numbers (no prefix).
+  // Bulgaria VAT Act Art. 114(1) & PPZDDS Art. 78 mandate strictly 10-digit sequential numeric
+  // document numbers for both invoices and debit/credit notices (leading zeros allowed, e.g. 0000000001).
   const parsedConfig = FinanceIssuerConfigurationSchema.safeParse(issuer.configuration)
-  if (parsedConfig.success && parsedConfig.data.issuingCountryCode === 'BG' && command.kind === 'invoice') {
-    if (command.prefix !== '' || !/^[1-9][0-9]{9}$/.test(command.firstNumber)) {
+  if (parsedConfig.success && parsedConfig.data.issuingCountryCode === 'BG') {
+    if (!/^[0-9]{0,9}$/.test(command.prefix)) {
+      return refuse('unsupported_numbering')
+    }
+    const suffixDigits = 10 - command.prefix.length
+    const first = BigInt(command.firstNumber)
+    const maxFirst = (10n ** BigInt(suffixDigits)) - 1n
+    if (first < 1n || first > maxFirst) {
       return refuse('unsupported_numbering')
     }
   }

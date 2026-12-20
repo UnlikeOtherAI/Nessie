@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import type { FinanceDraftRecord } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useDraftEditor } from '../../../../facades/finance-drafts/useDraftEditor'
-import { useActiveFinanceEntity } from '../../../../facades/finance-entities/active-entity'
+import { useActiveFinanceEntity, withFinanceEntityParam } from '../../../../facades/finance-entities/active-entity'
 import { replaceParty, type DraftBuffer } from '../../../../facades/finance-drafts/model'
 import { draftFailure } from '../../../../facades/finance-drafts/reads'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -33,6 +33,7 @@ const FinanceDraftEditorInner = ({ id, renderIssueAction }: { id: string;
   const [deleting, setDeleting] = useState(false)
   const [localError, setLocalError] = useState(false)
   const open = useOpenRoute()
+  const { activeEntityId } = useActiveFinanceEntity()
   const accepted = editor.record.data ?? editor.latest
   const model = draftEditorPresentation({
     buffer, tab, active: editor.active, canEdit: editor.canEdit,
@@ -72,7 +73,7 @@ const FinanceDraftEditorInner = ({ id, renderIssueAction }: { id: string;
   const document = draftDocumentFields(fields, t)
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-draft-editor>
     <ScreenHeader title={model.title} wrapTitle leading={<Icon name="fileText" size="lg" />}
-      onBack={() => { void open(model.back.path) }} actions={remove ? [{ id: 'draft-actions', kind: 'menu',
+      onBack={() => { void open(withFinanceEntityParam(model.back.path, activeEntityId)) }} actions={remove ? [{ id: 'draft-actions', kind: 'menu',
         label: remove.menuLabel, priority: 10, items: [{ id: remove.action.id, label: remove.action.label,
           onSelect: () => { void cover().then(() => setDeleting(true)).catch(() => setLocalError(true)) } }],
       }] : []} />

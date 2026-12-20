@@ -50,14 +50,18 @@ export function supportedInvoiceLocalesForCountry(countryCode: string | null | u
   return getFinanceInvoicingJurisdiction(countryCode)?.supportedLocales ?? ['en-GB']
 }
 
-/** Return all statutory reduced rates active on the given supply/issue date (including dated mid-year changes such as AT 4.9% from 2026-07-01). */
+/** Return all statutory reduced rates active on the given supply/issue date (scoping dated goods-only rates such as AT 4.9% food from 2026-07-01). */
 export function activeReducedVatRatesForJurisdiction(
   spec: FinanceInvoicingJurisdictionSpec,
   effectiveDate: string,
+  supplyKind?: 'goods' | 'services',
 ): readonly string[] {
   const rates = new Set<string>(spec.vat.reducedRatePercents)
   for (const dated of spec.vat.datedReducedRates ?? []) {
-    if (effectiveDate >= dated.effectiveFrom) rates.add(dated.ratePercent)
+    if (effectiveDate >= dated.effectiveFrom
+      && (!dated.supplyKinds || (supplyKind !== undefined && dated.supplyKinds.includes(supplyKind)))) {
+      rates.add(dated.ratePercent)
+    }
   }
   return [...rates]
 }

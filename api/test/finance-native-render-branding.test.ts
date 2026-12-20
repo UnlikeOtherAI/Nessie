@@ -384,3 +384,62 @@ test('PDF renderer supports Greek, Bulgarian Cyrillic, and Czech diacritics whil
     (err: unknown) => err instanceof FinanceNativeRenderError && err.code === 'unsupported_glyph',
   )
 })
+
+test('mixed-rate French invoice renders per-rate taxable subtotals and VAT amounts (BOI-TVA-DED-40-10-10)', async () => {
+  const base = sampleLayout({
+    country: 'FR',
+    locale: 'fr-FR',
+    currency: 'EUR',
+    legalName: 'Société Exemple SAS',
+    description: 'Conseil standard 1',
+  })
+  const mixedLayout: FinanceNativeRenderLayout = {
+    ...base,
+    content: {
+      ...base.content,
+      lines: [
+        {
+          lineId: 'fr-1',
+          description: entered('Conseil standard A'),
+          quantity: entered('1'),
+          unitPrice: entered('100.00'),
+          discountPercent: entered('0'),
+          tax: entered({ mode: 'exclusive', components: [{ componentId: 'vat', ratePercent: '20' }] }),
+        },
+        {
+          lineId: 'fr-2',
+          description: entered('Conseil standard B'),
+          quantity: entered('2'),
+          unitPrice: entered('100.00'),
+          discountPercent: entered('0'),
+          tax: entered({ mode: 'exclusive', components: [{ componentId: 'vat', ratePercent: '20' }] }),
+        },
+        {
+          lineId: 'fr-3',
+          description: entered('Fourniture taux réduit'),
+          quantity: entered('1'),
+          unitPrice: entered('50.00'),
+          discountPercent: entered('0'),
+          tax: entered({ mode: 'exclusive', components: [{ componentId: 'vat', ratePercent: '5.5' }] }),
+        },
+      ],
+    },
+    accepted: {
+      ...base.accepted,
+      netAmount: '350.00',
+      taxAmount: '62.75',
+      grossAmount: '412.75',
+      lines: [
+        { lineId: 'fr-1', netAmount: '100.00', taxAmount: '20.00', grossAmount: '120.00', taxComponents: [{ componentId: 'vat', amount: '20.00' }] },
+        { lineId: 'fr-2', netAmount: '200.00', taxAmount: '40.00', grossAmount: '240.00', taxComponents: [{ componentId: 'vat', amount: '40.00' }] },
+        { lineId: 'fr-3', netAmount: '50.00', taxAmount: '2.75', grossAmount: '52.75', taxComponents: [{ componentId: 'vat', amount: '2.75' }] },
+      ],
+    },
+  }
+  const rendered = await renderFinanceInvoiceSamplePreview(mixedLayout, { sampleWatermark: false })
+  const html = rendered.printable.bytes.toString('utf8')
+  assert.ok(html.includes('<th>Taux</th><th>Total HT</th><th>TVA</th>'), 'Mixed-rate summary table headers missing')
+  assert.ok(html.includes('<td>20%</td><td>300.00 EUR</td><td>60.00 EUR</td>'), '20% rate taxable base subtotal missing')
+  assert.ok(html.includes('<td>5.5%</td><td>50.00 EUR</td><td>2.75 EUR</td>'), '5.5% rate taxable base subtotal missing')
+  assert.ok(rendered.pdf.bytes.toString('latin1').startsWith('%PDF-'))
+})

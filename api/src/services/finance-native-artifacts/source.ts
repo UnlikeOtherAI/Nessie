@@ -12,6 +12,7 @@ import { financeDraftFields, financeDraftParties } from '../finance-drafts/conte
 import { requireFinanceDraftFile } from '../finance-drafts/files.js'
 import type { createFinanceClientService } from '../finance-clients/service.js'
 import { FinanceInvoiceAppearanceSchema } from '@nessie/schemas/finance-invoice-appearance'
+import { defaultInvoiceLocaleForCountry } from '@nessie/schemas/finance-invoicing-jurisdictions'
 import { FINANCE_NATIVE_RENDER_VERSION } from '../finance-native-render/contract.js'
 import { readFinanceNativeArtifactSourceFiles } from './original-files.js'
 import { FinanceNativeArtifactInputSchema, refuseArtifact, type FinanceNativeArtifactInput,
@@ -37,11 +38,15 @@ export async function loadArtifactInput(deps: ArtifactSourceDeps, actor: Authori
   const appearance = issuerVersion?.appearance !== null && issuerVersion?.appearance !== undefined
     ? FinanceInvoiceAppearanceSchema.parse(issuerVersion.appearance)
     : undefined
+  // Issue-time historical issuer appearance locale is authoritative; caller locale only applies to legacy v1 versions without appearance.
+  const effectiveLocale = appearance?.documentLocale
+    ?? query.locale
+    ?? defaultInvoiceLocaleForCountry(original.document.issuerConfiguration.issuingCountryCode)
   const files = await readFinanceNativeArtifactSourceFiles(deps.prisma, query.ledgerId, query.documentId)
   return FinanceNativeArtifactInputSchema.parse({
     render: {
       renderVersion: FINANCE_NATIVE_RENDER_VERSION,
-      locale: query.locale,
+      locale: effectiveLocale,
       legalSource: {
         ...legalSource,
         ...(appearance !== undefined ? { appearance } : {}),

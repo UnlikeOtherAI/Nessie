@@ -187,9 +187,15 @@ export function validateV2Particulars(
   if (facts.taxPointDate !== expectedPoint) fail(['facts', 'taxPointDate'], 'tax_point_mismatch')
 
   const isDomestic = facts.debtorEstablishedCountryCode === country && facts.placeOfSupplyCountryCode === country
-  const isIntraEu = (spec.isEuMember || (country === 'GB' && facts.territory === 'northern_ireland' && facts.supplyKind === 'goods'))
+  const isEuToNiGoods = spec.isEuMember && facts.supplyKind === 'goods'
+    && facts.debtorEstablishedCountryCode === 'GB'
+    && facts.recipientTaxIdentifier.status === 'allocated'
+    && normalizeTaxIdentifier(facts.recipientTaxIdentifier.value).startsWith('XI')
+  const isIntraEu = (
+    (spec.isEuMember || (country === 'GB' && facts.territory === 'northern_ireland' && facts.supplyKind === 'goods'))
     && isEuMemberCountry(facts.debtorEstablishedCountryCode)
     && facts.debtorEstablishedCountryCode !== country
+  ) || isEuToNiGoods
   if (isIntraEu && spec.issueDeadline.intraEuFollowMonthDay) {
     if (issueDate > followMonthDay(facts.supplyDate, spec.issueDeadline.intraEuFollowMonthDay)) {
       fail(['draft', 'issueDate'], 'issue_deadline_unsupported')

@@ -31,6 +31,7 @@ type FixtureOpts = {
   unitPrice?: string
   debtorCountry?: string
   placeOfSupply?: string
+  serviceLocationCountry?: string
   supplyKind?: 'goods' | 'services'
   territory?: FinanceNativeIssueRuleInput['facts']['territory']
   supplyDate?: string
@@ -84,7 +85,9 @@ function euUkFixture(country: EuUkCountryCode, options: FixtureOpts = {}): Finan
         ...(options.recipientVatId ? { taxIdentifier: entered(options.recipientVatId) } : {}),
       },
     },
-    serviceLocation: null, deliveryContact: null, payer: null, issuerIntent: {},
+    serviceLocation: options.serviceLocationCountry ? {
+      address: { lines: [entered('Delivery Warehouse 1')], locality: entered('Destination City'), postalCode: entered('20000'), countryCode: entered(options.serviceLocationCountry) },
+    } : null, deliveryContact: null, payer: null, issuerIntent: {},
     currency: entered(currency),
     issueDate: entered(issueDate),
     dueDate: entered(dueDate),
@@ -255,32 +258,36 @@ test('2026 standalone PDF jurisdictions pass domestic standard VAT while mandato
 
 test('Austria dated 4.9% rate, 6-calendar-month deadline, and >10,000 EUR domestic buyer UID enforcement', () => {
   const beforeJuly = evaluateFinanceNativeIssueRules(euUkFixture('AT', {
-    taxTreatment: 'reduced', ratePercent: '4.9', supplyDate: '2026-06-30', issueDate: '2026-06-30', dueDate: '2026-07-15',
+    supplyKind: 'goods', taxTreatment: 'reduced', ratePercent: '4.9',
+    supplyDate: '2026-06-30', issueDate: '2026-06-30', dueDate: '2026-07-15',
   }))
   assert.equal(beforeJuly.status, 'refused')
 
-  const fromJuly = evaluateFinanceNativeIssueRules(euUkFixture('AT', {
-    taxTreatment: 'reduced', ratePercent: '4.9', supplyDate: '2026-07-01', issueDate: '2026-07-01', dueDate: '2026-07-15', vatPeriodEnd: '2026-09-30',
+  const fromJulyGoods = evaluateFinanceNativeIssueRules(euUkFixture('AT', {
+    supplyKind: 'goods', taxTreatment: 'reduced', ratePercent: '4.9',
+    supplyDate: '2026-07-01', issueDate: '2026-07-01', dueDate: '2026-07-15', vatPeriodEnd: '2026-09-30',
   }))
-  assert.equal(fromJuly.status, 'accepted')
+  assert.equal(fromJulyGoods.status, 'accepted')
+
+  // Austria 4.9% rate applies only to specified essential foods (goods), never ordinary services.
+  const fromJulyServices = evaluateFinanceNativeIssueRules(euUkFixture('AT', {
+    supplyKind: 'services', taxTreatment: 'reduced', ratePercent: '4.9', supplyDate: '2026-07-01', issueDate: '2026-07-01', dueDate: '2026-07-15', vatPeriodEnd: '2026-09-30',
+  }))
+  assert.equal(fromJulyServices.status, 'refused')
 
   // Exact 6 calendar months: 2026-01-31 -> 2026-07-31 accepted; 2026-08-01 refused.
-  const sixMonthsOk = evaluateFinanceNativeIssueRules(euUkFixture('AT', {
-    supplyDate: '2026-01-31', issueDate: '2026-07-31', dueDate: '2026-08-15', vatPeriodEnd: '2026-03-31',
-  }))
+  const sixMonthsOk = evaluateFinanceNativeIssueRules(euUkFixture('AT', { supplyDate: '2026-01-31', issueDate: '2026-07-31', dueDate: '2026-08-15', vatPeriodEnd: '2026-03-31' }))
   assert.equal(sixMonthsOk.status, 'accepted')
-  const sixMonthsLate = evaluateFinanceNativeIssueRules(euUkFixture('AT', {
-    supplyDate: '2026-01-31', issueDate: '2026-08-01', dueDate: '2026-08-15', vatPeriodEnd: '2026-03-31',
-  }))
+  const sixMonthsLate = evaluateFinanceNativeIssueRules(euUkFixture('AT', { supplyDate: '2026-01-31', issueDate: '2026-08-01', dueDate: '2026-08-15', vatPeriodEnd: '2026-03-31' }))
   assert.equal(sixMonthsLate.status, 'refused')
-  if (sixMonthsLate.status === 'refused') {
-    assert.ok(sixMonthsLate.failures.some(f => f.code === 'issue_deadline_unsupported'))
-  }
+  if (sixMonthsLate.status === 'refused') assert.ok(sixMonthsLate.failures.some(f => f.code === 'issue_deadline_unsupported'))
 
-  // > €10,000 gross (10 * 1000 = 10,000 net + 20% = 12,000 gross) requires buyer ATU UID.
+  // > €10,000 gross (10 * 1000 = 10,000 net + 20% = 12,000 gross) requires checksum-valid buyer ATU UID.
   const highValueNoUid = evaluateFinanceNativeIssueRules(euUkFixture('AT', { unitPrice: '1000.00', recipientVatId: null }))
   assert.equal(highValueNoUid.status, 'refused')
-  const highValueWithUid = evaluateFinanceNativeIssueRules(euUkFixture('AT', { unitPrice: '1000.00', recipientVatId: 'ATU12345678' }))
+  const highValueBadChecksum = evaluateFinanceNativeIssueRules(euUkFixture('AT', { unitPrice: '1000.00', recipientVatId: 'ATU12345678' }))
+  assert.equal(highValueBadChecksum.status, 'refused')
+  const highValueWithUid = evaluateFinanceNativeIssueRules(euUkFixture('AT', { unitPrice: '1000.00', recipientVatId: 'ATU12345675' }))
   assert.equal(highValueWithUid.status, 'accepted')
 })
 
@@ -306,10 +313,10 @@ test('UK Windsor Framework (GB vs XI), private 3-year vs public 6-year retention
   }))
   assert.equal(gbWithXi.status, 'refused')
 
-  // NI-EU goods requires XI VAT ID + EU buyer VAT ID and emits Art. 138 wording
+  // NI-EU goods requires XI VAT ID + EU buyer VAT ID + dispatch destination in EU and emits Art. 138 wording
   const niEuGoods = evaluateFinanceNativeIssueRules(euUkFixture('GB', {
     territory: 'northern_ireland', issuerVatId: 'XI999999973',
-    supplyKind: 'goods', debtorCountry: 'IE', placeOfSupply: 'IE',
+    supplyKind: 'goods', debtorCountry: 'IE', placeOfSupply: 'IE', serviceLocationCountry: 'IE',
     taxTreatment: 'zero', recipientVatId: 'IE6388047V',
   }))
   assert.equal(niEuGoods.status, 'accepted')
@@ -317,20 +324,20 @@ test('UK Windsor Framework (GB vs XI), private 3-year vs public 6-year retention
     assert.ok(niEuGoods.evidence.mandatoryStatements?.some(s => s.includes('138')))
   }
 
-  // Non-VAT UK private company gets 3y accounting floor (Companies Act §388); PLC gets 6y
+  // Companies Act 2006 s.388(4): private company 3y / PLC 6y from the date records are made (issueDate)
   const ukPrivateNonVat = evaluateFinanceNativeIssueRules(euUkFixture('GB', {
-    vat: false, legalForm: 'uk_private_limited', accountingPeriodEnd: '2026-12-31',
+    vat: false, legalForm: 'uk_private_limited', supplyDate: '2026-06-15', issueDate: '2026-06-15', accountingPeriodEnd: '2026-12-31',
   }))
   assert.equal(ukPrivateNonVat.status, 'accepted')
   if (ukPrivateNonVat.status === 'accepted') {
-    assert.equal(ukPrivateNonVat.evidence.minimumRetainThrough, '2029-12-31')
+    assert.equal(ukPrivateNonVat.evidence.minimumRetainThrough, '2029-06-15')
   }
   const ukPlcNonVat = evaluateFinanceNativeIssueRules(euUkFixture('GB', {
-    vat: false, legalForm: 'uk_plc', accountingPeriodEnd: '2026-12-31',
+    vat: false, legalForm: 'uk_plc', supplyDate: '2026-06-15', issueDate: '2026-06-15', accountingPeriodEnd: '2026-12-31',
   }))
   assert.equal(ukPlcNonVat.status, 'accepted')
   if (ukPlcNonVat.status === 'accepted') {
-    assert.equal(ukPlcNonVat.evidence.minimumRetainThrough, '2032-12-31')
+    assert.equal(ukPlcNonVat.evidence.minimumRetainThrough, '2032-06-15')
   }
 
   // Czech OSVC without §435 register entry is refused
@@ -365,7 +372,7 @@ test('strict VAT treatment scoping, non-EU export wording, and 10-year Czech VAT
 
   // CZ -> US goods export emits Art. 146 export wording, NEVER Art. 138 intra-EU wording!
   const czExport = evaluateFinanceNativeIssueRules(euUkFixture('CZ', {
-    debtorCountry: 'US', placeOfSupply: 'US', supplyKind: 'goods',
+    debtorCountry: 'US', placeOfSupply: 'US', serviceLocationCountry: 'US', supplyKind: 'goods',
     taxTreatment: 'zero', currency: 'USD',
   }))
   assert.equal(czExport.status, 'accepted')

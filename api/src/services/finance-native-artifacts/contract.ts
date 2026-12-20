@@ -4,7 +4,7 @@ import { FinanceInvoiceLocaleSchema, type FinanceInvoiceLocale } from '@nessie/s
 import { FinanceNativeRenderInputSchema } from '../finance-native-render/contract.js'
 
 export const FinanceNativeArtifactPrepareSchema = z.object({ ledgerId: FinanceNativeIdSchema,
-  documentId: FinanceNativeIdSchema, kind: z.enum(['invoice', 'credit']), locale: FinanceInvoiceLocaleSchema,
+  documentId: FinanceNativeIdSchema, kind: z.enum(['invoice', 'credit']), locale: FinanceInvoiceLocaleSchema.optional(),
   format: z.enum(['pdf', 'html']) }).strict()
 export const FinanceNativeArtifactReadSchema = z.object({ ledgerId: FinanceNativeIdSchema,
   documentId: FinanceNativeIdSchema, artifactId: FinanceNativeIdSchema,
@@ -21,7 +21,7 @@ export const FinanceNativeArtifactStoredInputSchema = FinanceNativeArtifactInput
 }).strict()
 export type FinanceNativeArtifactStoredInput = z.infer<typeof FinanceNativeArtifactStoredInputSchema>
 export type FinanceNativeArtifactInput = z.infer<typeof FinanceNativeArtifactInputSchema>
-export type FinanceNativeArtifactPrepare = z.infer<typeof FinanceNativeArtifactPrepareSchema>
+export type FinanceNativeArtifactPrepare = z.input<typeof FinanceNativeArtifactPrepareSchema>
 export type FinanceNativeArtifactRead = z.input<typeof FinanceNativeArtifactReadSchema>
 export type FinanceNativeArtifactFormat = 'pdf' | 'html'
 export type FinanceNativeArtifactFailure = 'invalid_request' | 'not_found' | 'source_unavailable'

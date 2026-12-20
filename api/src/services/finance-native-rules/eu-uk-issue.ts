@@ -25,6 +25,7 @@ import {
   computeStatutoryRetentionFloor,
   convertExactLocalAmount,
   isStandalonePdfIssuePermitted,
+  normalizeTaxIdentifier,
   validateLocalTaxFxProvenance,
   verifyCountryVatId,
   verifyDomesticTaxId,
@@ -69,8 +70,13 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
   const isDomestic = facts.debtorEstablishedCountryCode === country && facts.placeOfSupplyCountryCode === country
   const isIntraEu = spec.isEuMember && isEuMemberCountry(facts.debtorEstablishedCountryCode)
     && facts.debtorEstablishedCountryCode !== country
-  const isNiEuGoods = country === 'GB' && facts.territory === 'northern_ireland'
+  const isNiToEuGoods = country === 'GB' && facts.territory === 'northern_ireland'
     && facts.supplyKind === 'goods' && isEuMemberCountry(facts.debtorEstablishedCountryCode)
+  const isEuToNiGoods = spec.isEuMember && facts.supplyKind === 'goods'
+    && facts.debtorEstablishedCountryCode === 'GB'
+    && facts.recipientTaxIdentifier.status === 'allocated'
+    && normalizeTaxIdentifier(facts.recipientTaxIdentifier.value).startsWith('XI')
+  const goodsDestinationCountry = draft.serviceLocation?.address.countryCode.value ?? null
   const chargesVat = treatment === 'domestic_standard' || treatment === 'reduced'
 
   // Mandatory 2026+ national e-invoicing / fiscal clearance gate (L1).
@@ -111,15 +117,32 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
       fail(['facts', 'placeOfSupplyCountryCode'], 'scenario_unsupported')
     }
   } else if (treatment === 'zero') {
-    if ((isIntraEu || isNiEuGoods) && facts.supplyKind === 'goods') {
+    if ((isIntraEu || isNiToEuGoods || isEuToNiGoods) && facts.supplyKind === 'goods') {
       supplyContext = 'intra_eu_goods'
+      // Art. 138 / Windsor Framework requires recorded cross-border dispatch/delivery destination outside issuer territory.
+      const destMatchesIntraEu = goodsDestinationCountry !== null
+        && goodsDestinationCountry !== country
+        && goodsDestinationCountry === facts.debtorEstablishedCountryCode
+        && (isEuToNiGoods ? goodsDestinationCountry === 'GB' : isEuMemberCountry(goodsDestinationCountry))
+      if (!destMatchesIntraEu) {
+        fail(['draft', 'serviceLocation'], 'scenario_unsupported')
+      }
       if (facts.recipientTaxIdentifier.status !== 'allocated') {
         fail(['facts', 'recipientTaxIdentifier'], 'recipient_tax_identifier_missing')
-      } else if (!verifyCountryVatId(facts.debtorEstablishedCountryCode, facts.recipientTaxIdentifier.value)) {
+      } else if (!verifyCountryVatId(facts.debtorEstablishedCountryCode, facts.recipientTaxIdentifier.value, {
+        requireXiPrefix: isEuToNiGoods,
+      })) {
         fail(['facts', 'recipientTaxIdentifier'], 'registration_invalid')
       }
-    } else if (!isDomestic && facts.supplyKind === 'goods' && !isIntraEu && !isNiEuGoods) {
+    } else if (!isDomestic && facts.supplyKind === 'goods' && !isIntraEu && !isNiToEuGoods && !isEuToNiGoods) {
       supplyContext = 'export_goods'
+      const destMatchesExport = goodsDestinationCountry !== null
+        && goodsDestinationCountry !== country
+        && goodsDestinationCountry === facts.debtorEstablishedCountryCode
+        && (!spec.isEuMember || !isEuMemberCountry(goodsDestinationCountry))
+      if (!destMatchesExport) {
+        fail(['draft', 'serviceLocation'], 'scenario_unsupported')
+      }
       if (facts.placeOfSupplyCountryCode !== facts.debtorEstablishedCountryCode
         && facts.placeOfSupplyCountryCode !== country) {
         fail(['facts', 'placeOfSupplyCountryCode'], 'scenario_unsupported')
@@ -155,7 +178,7 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
   if (euVatRegs.length > 1 || (euVatRegs.length === 1
     && !verifyCountryVatId(country, euVatRegs[0]!.value, {
       territory: facts.territory,
-      requireXiPrefix: isNiEuGoods,
+      requireXiPrefix: isNiToEuGoods,
     }))) {
     fail(['issuer', 'business', 'taxRegistrations'], 'registration_invalid')
   }
@@ -172,7 +195,7 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
     fail(['facts', 'discountTreatment'], 'scenario_unsupported')
   }
 
-  const activeReducedRates = activeReducedVatRatesForJurisdiction(spec, facts.supplyDate)
+  const activeReducedRates = activeReducedVatRatesForJurisdiction(spec, facts.supplyDate, facts.supplyKind)
   const allowedRates = treatment === 'domestic_standard'
     ? [spec.vat.standardRatePercent]
     : treatment === 'reduced'

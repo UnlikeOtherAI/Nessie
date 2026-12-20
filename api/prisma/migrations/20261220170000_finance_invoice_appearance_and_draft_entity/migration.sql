@@ -26,17 +26,71 @@ CREATE INDEX IF NOT EXISTS "finance_drafts_org_team_entity_idx"
     ON "finance_drafts"("organization_id", "team_id", "entity_key", "id");
 
 -- Reconcile any preexisting legacy drafts onto their team's matching or default active FinanceEntity.
+-- Suspend user write/receipt triggers on finance_drafts during this schema backfill so existing
+-- revisions (including soft-deleted drafts) are preserved without triggering revision-increment guards.
+ALTER TABLE "finance_drafts" DISABLE TRIGGER USER;
+
 UPDATE "finance_drafts" AS d
-SET "entity_id" = e."id",
-    "entity_key" = e."book_key"
-FROM "finance_entities" AS e
-WHERE d."entity_id" IS NULL
-  AND e."organization_id" = d."organization_id"
-  AND e."team_id" = d."team_id"
-  AND (
-    e."book_key" = d."entity_key"
-    OR (d."entity_key" = 'default' AND e."is_default" = true AND e."archived_at" IS NULL)
-  );
+SET "entity_id" = matched."id",
+    "entity_key" = matched."book_key"
+FROM (
+    SELECT d2."id" AS draft_id, e."id", e."book_key"
+    FROM "finance_drafts" AS d2
+    CROSS JOIN LATERAL (
+        SELECT fe."id", fe."book_key"
+        FROM "finance_entities" AS fe
+        WHERE fe."organization_id" = d2."organization_id"
+          AND fe."team_id" = d2."team_id"
+          AND (
+            fe."book_key" = d2."entity_key"
+            OR (d2."entity_key" = 'default' AND fe."is_default" = true AND fe."archived_at" IS NULL)
+          )
+        ORDER BY (fe."book_key" = d2."entity_key") DESC, fe."is_default" DESC, fe."created_at" ASC
+        LIMIT 1
+    ) AS e
+    WHERE d2."entity_id" IS NULL
+) AS matched
+WHERE d."id" = matched.draft_id;
+
+ALTER TABLE "finance_drafts" ENABLE TRIGGER USER;
+
+-- Enforce Bulgarian VAT Act Art. 114(1) / PPZDDS Art. 78 strictly 10-digit sequential numeric numbering
+-- (supporting leading zeros 0000000001-9999999999 for both invoices and debit/credit notices) at issue time.
+CREATE OR REPLACE FUNCTION public.finance_native_document_guard() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE series finance_native_series; scope finance_native_ledgers; issuer_country text; BEGIN
+  IF TG_OP <> 'INSERT' THEN RAISE EXCEPTION 'immutable numbered document'; END IF;
+  SELECT * INTO STRICT scope FROM finance_native_ledgers WHERE id = NEW.ledger_id;
+  IF NEW.kind = 'invoice' AND NOT pg_try_advisory_xact_lock(hashtextextended(
+    'finance-drafts:' || scope.organization_id || ':' || scope.team_id, 0)) THEN
+    RAISE EXCEPTION 'issue must acquire draft lock before ledger lock' USING ERRCODE = '55P03'; END IF;
+  PERFORM finance_native_lock(NEW.ledger_id);
+  SELECT * INTO STRICT series FROM finance_native_series WHERE id = NEW.series_id AND ledger_id = NEW.ledger_id FOR UPDATE;
+  IF NOT EXISTS (SELECT 1 FROM finance_native_operations o WHERE o.id = NEW.operation_id
+    AND o.ledger_id = NEW.ledger_id AND o.action = NEW.kind || '.prepare' AND o.result_id = NEW.id)
+    OR NEW.issuer_version <> (SELECT max(version) FROM finance_native_issuer_versions WHERE issuer_id=NEW.issuer_id)
+    OR NEW.policies->'numbering' IS DISTINCT FROM series.numbering_policy
+    OR series.kind <> NEW.kind OR series.issuer_id <> NEW.issuer_id OR EXISTS
+    (SELECT 1 FROM finance_native_events WHERE operation_id = NEW.operation_id) THEN
+    RAISE EXCEPTION 'document series/effect mismatch' USING ERRCODE = '23514'; END IF;
+  SELECT configuration->>'issuingCountryCode' INTO issuer_country
+    FROM finance_native_issuer_versions
+    WHERE ledger_id = NEW.ledger_id AND issuer_id = NEW.issuer_id AND version = NEW.issuer_version;
+  NEW.series_number := series.next_number;
+  IF issuer_country = 'BG' THEN
+    IF series.prefix !~ '^[0-9]{0,9}$'
+      OR series.next_number < 1
+      OR length(series.next_number::text) > (10 - length(series.prefix)) THEN
+      RAISE EXCEPTION 'Bulgaria requires 10-digit sequential numeric document numbers (0000000001-9999999999)' USING ERRCODE = '23514';
+    END IF;
+    NEW.number := series.prefix || lpad(series.next_number::text, 10 - length(series.prefix), '0');
+  ELSE
+    NEW.number := series.prefix || series.next_number::text;
+  END IF;
+  UPDATE finance_native_series SET next_number = next_number + 1 WHERE id = series.id;
+  RETURN NEW;
+END $$;
 
 -- Enforce tenant, entity_id, and entity_key (book_key) consistency in PostgreSQL whenever entity_id is set.
 CREATE OR REPLACE FUNCTION public.finance_drafts_entity_consistency() RETURNS trigger

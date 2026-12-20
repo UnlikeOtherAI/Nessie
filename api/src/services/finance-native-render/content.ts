@@ -1,5 +1,5 @@
 import type { FinanceDraftContent } from '@nessie/schemas'
-import { decimalUnits } from '../finance-money/exact.js'
+import { amountString, decimalUnits, minorAmount } from '../finance-money/exact.js'
 import { FinanceNativeRenderError, type FinanceNativeRenderLayout } from './contract.js'
 import { formatInvoiceLocaleDate, INVOICE_LOCALE_WORDS } from './locales.js'
 
@@ -126,6 +126,41 @@ export function financeRenderBlocks(
     text('heading', w.taxes)
     blocks.push({ kind: 'table', widths: [110, 170, 235],
       headers: [w.line, w.rate, input.correction ? w.creditTax : w.tax], rows: taxRows })
+    // Statutory VAT rate summary (taxable base + VAT per rate; EU VAT Directive Art. 226(8)-(10) & FR BOI-TVA-DED-40-10-10).
+    const rateGroups = new Map<string, { sortKey: bigint; label: string; net: bigint; tax: bigint }>()
+    for (const line of input.content.lines) {
+      const accepted = acceptedLines.get(line.lineId)!
+      const lineNet = minorAmount(input.accepted.currency, accepted.netAmount)
+      const rates = line.tax.value.mode === 'none' ? [] : line.tax.value.components
+      if (accepted.taxComponents.length === 0) {
+        const existing = rateGroups.get('none') ?? { sortKey: -1n, label: w.none, net: 0n, tax: 0n }
+        existing.net += lineNet
+        rateGroups.set('none', existing)
+      } else {
+        for (const tax of accepted.taxComponents) {
+          const rateStr = rates.find(rate => rate.componentId === tax.componentId)!.ratePercent
+          const sortKey = decimalUnits(rateStr, 6)
+          const key = sortKey.toString()
+          const existing = rateGroups.get(key) ?? { sortKey, label: rateStr + '%', net: 0n, tax: 0n }
+          existing.net += lineNet
+          existing.tax += minorAmount(input.accepted.currency, tax.amount)
+          rateGroups.set(key, existing)
+        }
+      }
+    }
+    const summaryRows = [...rateGroups.values()]
+      .sort((a, b) => (b.sortKey > a.sortKey ? 1 : b.sortKey < a.sortKey ? -1 : 0))
+      .map(group => [
+        group.label,
+        amount(amountString(input.accepted.currency, group.net)),
+        amount(amountString(input.accepted.currency, group.tax)),
+      ])
+    blocks.push({
+      kind: 'table',
+      widths: [145, 185, 185],
+      headers: [w.rate, input.correction ? w.creditNet : w.net, input.correction ? w.creditTax : w.tax],
+      rows: summaryRows,
+    })
   }
 
   text('heading', w.totals)

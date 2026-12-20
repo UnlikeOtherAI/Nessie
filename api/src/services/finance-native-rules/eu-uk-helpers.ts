@@ -7,6 +7,7 @@ import type { FinanceCurrency } from '@nessie/schemas/finance-money'
 import { createDefaultCountryFinanceRegistry } from '../finance-country/index.js'
 import { amountString, decimalUnits, getFinanceCurrencyPrecision, minorAmount, roundHalfUp } from '../finance-money/exact.js'
 import { addYears, day } from './common.js'
+import { verifySupplementalEuVatChecksum } from './eu-vat-checksums.js'
 
 const countryRegistry = createDefaultCountryFinanceRegistry()
 
@@ -30,14 +31,71 @@ export function addCalendarMonths(isoDate: string, months: number): string {
   return formatIsoDate(new Date(Date.UTC(targetYear, targetMonth, clampedDay)))
 }
 
-/** Add Mon-Fri working days (used for Portugal CIVA Art. 36 five working-day deadline). */
-export function addWorkingDays(isoDate: string, workingDays: number): string {
+/** Compute Easter Sunday (Gregorian) in UTC for statutory movable holiday calendars (e.g. Portugal CIVA Art. 36). */
+function easterSundayUtc(year: number): Date {
+  const a = year % 19
+  const b = Math.floor(year / 100)
+  const c = year % 100
+  const d = Math.floor(b / 4)
+  const e = b % 4
+  const f = Math.floor((b + 8) / 25)
+  const g = Math.floor((b - f + 1) / 3)
+  const h = (19 * a + b - d - g + 15) % 30
+  const i = Math.floor(c / 4)
+  const k = c % 4
+  const l = (32 + 2 * e + 2 * i - h - k) % 7
+  const m = Math.floor((a + 11 * h + 22 * l) / 451)
+  const month = Math.floor((h + l - 7 * m + 114) / 31)
+  const dayOfMonth = ((h + l - 7 * m + 114) % 31) + 1
+  return new Date(Date.UTC(year, month - 1, dayOfMonth))
+}
+
+const shiftUtcDate = (base: Date, days: number): string => {
+  const next = new Date(base.getTime())
+  next.setUTCDate(next.getUTCDate() + days)
+  return formatIsoDate(next)
+}
+
+/** 13 mandatory Portuguese national public holidays (Código do Trabalho Art. 234; excludes optional Carnival). */
+function portugueseNationalHolidays(year: number): ReadonlySet<string> {
+  const easter = easterSundayUtc(year)
+  const y = String(year).padStart(4, '0')
+  return new Set([
+    `${y}-01-01`, // Ano Novo
+    shiftUtcDate(easter, -2), // Sexta-feira Santa
+    formatIsoDate(easter), // Páscoa
+    `${y}-04-25`, // Dia da Liberdade
+    `${y}-05-01`, // Dia do Trabalhador
+    shiftUtcDate(easter, 60), // Corpo de Deus
+    `${y}-06-10`, // Dia de Portugal
+    `${y}-08-15`, // Assunção de Nossa Senhora
+    `${y}-10-05`, // Implantação da República
+    `${y}-11-01`, // Todos os Santos
+    `${y}-12-01`, // Restauração da Independência
+    `${y}-12-08`, // Imaculada Conceição
+    `${y}-12-25`, // Natal
+  ])
+}
+
+/** Add working days skipping weekends and statutory national public holidays (e.g. Portugal CIVA Art. 36). */
+export function addWorkingDays(isoDate: string, workingDays: number, countryCode?: string): string {
   const cursor = new Date(isoDate + 'T00:00:00.000Z')
+  const holidayCache = new Map<number, ReadonlySet<string>>()
+  const isHoliday = (date: Date): boolean => {
+    if (countryCode !== 'PT') return false
+    const y = date.getUTCFullYear()
+    let set = holidayCache.get(y)
+    if (!set) {
+      set = portugueseNationalHolidays(y)
+      holidayCache.set(y, set)
+    }
+    return set.has(formatIsoDate(date))
+  }
   let remaining = workingDays
   while (remaining > 0) {
     cursor.setUTCDate(cursor.getUTCDate() + 1)
     const dow = cursor.getUTCDay()
-    if (dow !== 0 && dow !== 6) remaining -= 1
+    if (dow !== 0 && dow !== 6 && !isHoliday(cursor)) remaining -= 1
   }
   return formatIsoDate(cursor)
 }
@@ -70,12 +128,14 @@ export function computeDomesticIssueDeadline(
 ): string {
   const rule = spec.issueDeadline.domesticB2b
   switch (rule.kind) {
+    case 'immediate':
+      return supplyDate
     case 'calendar_days': {
       const anchor = rule.anchor === 'tax_point' ? (taxPointDate ?? supplyDate) : supplyDate
       return addCalendarDays(anchor, rule.days)
     }
     case 'working_days':
-      return addWorkingDays(supplyDate, rule.days)
+      return addWorkingDays(supplyDate, rule.days, spec.countryCode)
     case 'calendar_months':
       return addCalendarMonths(supplyDate, rule.months)
     case 'follow_month_day':
@@ -88,22 +148,25 @@ export function computeDomesticIssueDeadline(
 /**
  * Gate standalone PDF legal issuance against 2026+ mandatory national e-invoicing and
  * fiscal clearance/reporting mandates so Nessie never finalizes an un-cleared PDF
- * where statutory clearance or structured exchange (Peppol/KSeF/SdI/e-Factura/NAV/myDATA/PA) is mandatory.
+ * where statutory clearance, structured exchange, or phased e-reporting is mandatory.
  */
 export function isStandalonePdfIssuePermitted(
   spec: FinanceInvoicingJurisdictionSpec,
   params: { isDomestic: boolean; isVatRegistered: boolean; issueDate: string },
 ): boolean {
   const gate = spec.eInvoicing2026.pdfIssuePermitted
-  if (!params.isDomestic) return gate.crossBorderB2b
+  if (!params.isDomestic) {
+    if (!gate.crossBorderB2b) return false
+    if (gate.crossBorderPhasedMandateFrom && params.issueDate >= gate.crossBorderPhasedMandateFrom) return false
+    return true
+  }
   if (params.isVatRegistered) {
     if (!gate.domesticB2bVat) return false
     if (gate.phasedMandateFrom && params.issueDate >= gate.phasedMandateFrom) return false
     return true
   }
   if (!gate.domesticB2bNonVat) return false
-  // Croatia Fiskalizacija 2.0 extends issuance mandate to non-VAT businesses from 1 Jan 2027.
-  if (spec.countryCode === 'HR' && params.issueDate >= '2027-01-01') return false
+  if (gate.nonVatPhasedMandateFrom && params.issueDate >= gate.nonVatPhasedMandateFrom) return false
   return true
 }
 
@@ -131,11 +194,26 @@ const allowedFxMethodsForCountry = (spec: FinanceInvoicingJurisdictionSpec): rea
   return ['ecb', 'national_central_bank']
 }
 
+const weekdaysStrictlyBetween = (fromIso: string, toIso: string): number => {
+  const cursor = new Date(fromIso + 'T00:00:00.000Z')
+  const end = new Date(toIso + 'T00:00:00.000Z')
+  let count = 0
+  while (cursor < end) {
+    cursor.setUTCDate(cursor.getUTCDate() + 1)
+    const dow = cursor.getUTCDay()
+    if (dow !== 0 && dow !== 6) count += 1
+  }
+  return count
+}
+
 /**
- * Verify FX rate provenance and recency for statutory VAT reporting:
+ * Verify FX rate provenance and in-force applicability on the statutory tax point:
  * - Method must be statutorily accepted for the issuing jurisdiction (e.g. no HMRC rate for CZ).
- * - Effective date must not post-date issue date or reference tax point, and must not be stale
- *   (<= 31 days for monthly HMRC period rates; <= 7 calendar days for daily ECB / central bank rates).
+ * - HMRC period rates must belong to the tax point's calendar month (HMRC tertiary valuation rules).
+ * - UK market selling rates must be effective on the exact tax point date.
+ * - Daily central bank rates (ECB / ČNB / NBP / MNB / BNR / Riksbank / Nationalbank) must be
+ *   published on a weekday on or immediately preceding the tax point (at most 2 elapsed weekdays
+ *   to cover weekend/holiday publishing gaps, rejecting stale rates).
  */
 export function validateLocalTaxFxProvenance(
   spec: FinanceInvoicingJurisdictionSpec,
@@ -148,12 +226,20 @@ export function validateLocalTaxFxProvenance(
   if (fx.sourceCurrency !== sourceCurrency || fx.targetCurrency !== localCurrency) return false
   if (!allowedFxMethodsForCountry(spec).includes(fx.method)) return false
   if (fx.effectiveDate > issueDate || fx.effectiveDate > referenceDate) return false
+  if (fx.method === 'hmrc_period') {
+    return fx.effectiveDate.slice(0, 7) === referenceDate.slice(0, 7)
+  }
+  if (fx.method === 'market_selling') {
+    return fx.effectiveDate === referenceDate
+  }
+  const effectiveDow = new Date(fx.effectiveDate + 'T00:00:00.000Z').getUTCDay()
+  if (effectiveDow === 0 || effectiveDow === 6) return false
   const ageDays = day(referenceDate) - day(fx.effectiveDate)
-  const maxAgeDays = fx.method === 'hmrc_period' ? 31 : 7
-  return ageDays >= 0 && ageDays <= maxAgeDays
+  if (ageDays < 0 || ageDays > 5) return false
+  return weekdaysStrictlyBetween(fx.effectiveDate, referenceDate) <= 2
 }
 
-/** Normalize VAT identifier once before shape, prefix/territory, and country checksum verification. */
+/** Normalize VAT identifier once before shape, prefix/territory, and mandatory check-digit verification. */
 export function verifyCountryVatId(
   countryCode: string,
   rawValue: string,
@@ -172,7 +258,9 @@ export function verifyCountryVatId(
   if (!new RegExp(spec.vat.vatPattern).test(value)) return false
   const handler = countryRegistry.get(spec.countryCode)
   const checks = handler.validateIdentifiers({ vatNumber: value })
-  return checks.every(check => check.valid)
+  if (checks.length === 0 || !checks.every(check => check.valid)) return false
+  if (checks.every(check => check.verificationLevel === 'checksum_verified')) return true
+  return verifySupplementalEuVatChecksum(spec.countryCode, value) === true
 }
 
 /** Validate domestic non-VAT tax identifiers (e.g. German Steuernummer under UStG §14(4)(2)). */
@@ -215,7 +303,10 @@ export function computeStatutoryRetentionFloor(
     params.legalForm === 'uk_private_limited' && spec.retention.privateCompanyAccountingYears !== undefined
       ? spec.retention.privateCompanyAccountingYears
       : spec.retention.accountingYears
-  const floors = [addYears(params.accountingPeriodEnd, accountingYears)]
+  const accountingAnchorDate = spec.retention.accountingAnchor === 'issue_date'
+    ? params.issueDate
+    : params.accountingPeriodEnd
+  const floors = [addYears(accountingAnchorDate, accountingYears)]
   const hasVatRetention = params.vatStatus === 'registered' || params.vatStatus === 'identified_person'
   if (hasVatRetention) {
     const anchor = spec.retention.vatAnchor ?? 'vat_period_end'

@@ -1,6 +1,5 @@
 import { settlementSelectors } from '../native-settlements/SettlementSelectors'
 import { useMemo, type ReactNode } from 'react'
-import { defaultInvoiceLocaleForCountry } from '@nessie/schemas/finance-invoicing-jurisdictions'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { ActiveFinanceEntityProvider, useActiveFinanceEntity } from '../../../../facades/finance-entities/active-entity'
 import { createConnectedFinanceNativeActionGateway } from '../../../../facades/finance-native-actions/gateway'
@@ -54,14 +53,8 @@ function ConnectedFinanceNativeInner({ children }: { children: ReactNode }) {
         if (!canUse() || document.id !== documentId || document.kind !== kind
           || document.evidenceHash !== input.evidenceHash)
           throw new Error('Issued document changed')
-        // Resolve issue-time historical issuer configuration so older documents retain their original locale.
-        const issuerState = await runInTeamContent(
-          context,
-          () => gateway.issuer(ledgerId, document.authority.issuer.configurationVersion),
-        ).catch(() => null)
-        const locale = issuerState?.appearance?.documentLocale
-          ?? defaultInvoiceLocaleForCountry(document.issuerConfiguration.issuingCountryCode)
-        const artifact = await runInTeamContent(context, () => createArtifact(api, { ledgerId, documentId, kind, format, locale }))
+        // Server resolves the retained issued artifact and its historical issuer-version locale without needing issuer:view access.
+        const artifact = await runInTeamContent(context, () => createArtifact(api, { ledgerId, documentId, kind, format }))
         if (canUse()) await downloadArtifact({ ledgerId, kind, artifact, filename: document.number + '.' + format,
           token: readToken?.() ?? null, context, canUse })
       } },

@@ -34,9 +34,11 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
     retention: {
       accountingYears: 6,
       privateCompanyAccountingYears: 3,
+      accountingAnchor: 'issue_date',
       vatYears: 6,
       vatAnchor: 'vat_period_end',
-      statutoryBasis: 'Companies Act 2006 s.388 (3 years private / 6 years public accounting records) & HMRC VAT Notice 700/21 (6 years VAT records).',
+      vatCorrectionWindowYears: 4,
+      statutoryBasis: 'Companies Act 2006 s.388 (3 years private / 6 years public from date records are made) & HMRC VAT Notice 700/21 (6 years VAT records; VATA 1994 s.80 4-year adjustment cap).',
     },
     eInvoicing2026: {
       domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'UK Voluntary Electronic Invoicing (Notice 700/63)',
@@ -122,16 +124,23 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
       recommendedStatutoryFields: [],
     },
     issueDeadline: {
-      domesticB2b: { kind: 'prompt_or_follow_month_15' },
+      domesticB2b: { kind: 'immediate' },
       intraEuFollowMonthDay: 15,
-      ruleSummary: 'Art. 289 CGI: upon delivery/completion (summary invoice by end of month); intra-EU by 15th of following month.',
+      ruleSummary: 'Art. 289 CGI: immediate issuance upon delivery/completion (summary invoice by end of month); intra-EU by 15th of following month.',
     },
     retention: { accountingYears: 10, vatYears: 6, vatAnchor: 'vat_period_end', statutoryBasis: 'Code de commerce Art. L123-22 (10 years accounting) & LPF Art. L102 B (6 years tax).' },
     eInvoicing2026: {
       domesticB2bStatus: 'phased_2026_mandatory', systemName: 'Factur-X / UBL / CII via PA (PDP)',
-      effectiveNote: 'From 1 September 2026, all French VAT businesses must receive e-invoices and large/ETI enterprises must issue via accredited PA/PDP (SME issuance 1 September 2027). Reform also requires buyer SIREN, transaction category, delivery address, and VAT-on-debits option.',
-      statutoryNotice: 'France mandates accredited PA/PDP e-invoice issuance from 2026-09-01 for large/ETI companies (SMEs 2027-09-01); Nessie gates domestic French VAT B2B PDF issuance from 2026-09-01 until PA/PDP submission is connected.',
-      pdfIssuePermitted: { domesticB2bVat: true, domesticB2bNonVat: true, crossBorderB2b: true, phasedMandateFrom: '2026-09-01' },
+      effectiveNote: 'From 1 September 2026, all French VAT businesses must receive e-invoices and large/ETI enterprises must issue via accredited PA/PDP and submit cross-border e-reporting (BOI-TVA-DECLA-20-30-50-10; SME issuance/e-reporting 1 September 2027).',
+      statutoryNotice: 'France mandates accredited PA/PDP e-invoice issuance and cross-border e-reporting from 2026-09-01 for large/ETI companies (SMEs 2027-09-01); Nessie gates French VAT domestic and cross-border PDF issuance from 2026-09-01 (non-VAT micro from 2027-09-01) until PA/PDP is connected.',
+      pdfIssuePermitted: {
+        domesticB2bVat: true,
+        domesticB2bNonVat: true,
+        crossBorderB2b: true,
+        phasedMandateFrom: '2026-09-01',
+        nonVatPhasedMandateFrom: '2027-09-01',
+        crossBorderPhasedMandateFrom: '2026-09-01',
+      },
     },
     mandatoryMentions: {
       reverseChargeEuB2b: 'Autoliquidation — Reverse charge (Art. 283-2 CGI / Art. 196 Directive 2006/112/EC)',
@@ -173,9 +182,9 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
     retention: { accountingYears: 7, vatYears: 7, vatAnchor: 'calendar_year_end', statutoryBasis: 'Code TVA Art. 60 § 3 (7 years from issue-year end, Law of 18 Dec 2025) & CDE Art. III.86 (7 years).' },
     eInvoicing2026: {
       domesticB2bStatus: 'mandatory_structured_network', systemName: 'Peppol BIS Billing 3.0 / mutually agreed EN 16931',
-      effectiveNote: 'Mandatory from 1 January 2026 for domestic B2B transactions between Belgian VAT-registered businesses via Peppol (or mutually agreed EN 16931 exchange). Domestic 0% applies to qualifying RD No. 20 Table C supplies (e.g. periodicals).',
-      statutoryNotice: 'Belgium mandates structured EN 16931 e-invoicing via Peppol (or mutually agreed EN 16931) for domestic VAT-registered B2B supplies from 2026-01-01; standalone PDF legal issuance is gated until Peppol transmission is connected.',
-      pdfIssuePermitted: { domesticB2bVat: false, domesticB2bNonVat: true, crossBorderB2b: true },
+      effectiveNote: 'Mandatory from 1 January 2026 for domestic B2B transactions between Belgian VAT-established businesses (including small-business VAT exemption regime under Art. 56bis) via Peppol or mutually agreed EN 16931 exchange. Domestic 0% applies to qualifying RD No. 20 Table C supplies.',
+      statutoryNotice: 'Belgium mandates structured EN 16931 e-invoicing via Peppol (or mutually agreed EN 16931) for domestic B2B supplies (including Art. 56bis small businesses) from 2026-01-01; standalone PDF domestic legal issuance is gated until Peppol transmission is connected.',
+      pdfIssuePermitted: { domesticB2bVat: false, domesticB2bNonVat: false, crossBorderB2b: true },
     },
     mandatoryMentions: {
       reverseChargeEuB2b: 'Btw verlegd / Autoliquidation — Reverse charge (Art. 196 Directive 2006/112/EC)',
