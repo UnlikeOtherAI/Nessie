@@ -165,10 +165,10 @@
     "text": "U postavkama projekta odaberite objavljenu HTTPS adresu i po potrebi testnu ploču tima. Zadatak ostaje otvoren dok provjere ne prođu."
   },
   "qualityReadiness": {
-    "title": "Nedostaci praćenja kvalitete softvera",
+    "title": "Nedostaci praćenja kvalitete softvera i inženjerski signali",
     "text": [
-      "Na softverskim projektima <strong>Pregled</strong> ističe signale kvalitete i sljedivosti koji nedostaju — praćenje grešaka, izvješća o rušenju (poput Sentryja), nadzor poslužitelja, analitiku proizvoda ili povratne informacije korisnika, cilj za provjeru uživo i <code>development.md</code>. Svaki redak vodi izravno na postavljanje.",
-      "Odaberite <strong>Nije potrebno</strong> za stavku koja ne vrijedi ili <strong>Nije softverski projekt</strong> za skrivanje kartice. Stavke možete vratiti ili uključiti provjere u <strong>Postavke</strong> → <strong>Općenito</strong>."
+      "Na softverskim projektima <strong>Pregled</strong> prikazuje četiri mirne operativne kartice kada nešto treba pozornost — <strong>Zahtijeva vašu radnju</strong>, <strong>Inženjerski puls uživo</strong>, <strong>Pritisak korisnika i produkcije</strong> i <strong>Ponovljene pogreške agenata</strong> (s radnjama jednim klikom <strong>Označi održanim</strong> i <strong>Umirovi</strong>) — uz provjere sljedivosti koje nedostaju za praćenje grešaka, izvješća o rušenju (poput Sentryja), nadzor poslužitelja, analitiku proizvoda ili povratne informacije korisnika, cilj za provjeru uživo i <code>development.md</code>. Svaki redak vodi izravno na postavljanje.",
+      "Odaberite <strong>Nije potrebno</strong> za stavku koja ne vrijedi ili sakrijte provjere za projekte koji nisu softverski. Odbačene stavke možete vratiti ili uključiti provjere za novi projekt u <strong>Postavke</strong> → <strong>Općenito</strong>. Za cjeloviti vodič za priručnike, retrospektive i MCP pogledajte <cto>CTO i inženjerstvo</cto>."
     ]
   }
 }

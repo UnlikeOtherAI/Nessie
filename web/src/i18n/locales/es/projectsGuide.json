@@ -165,10 +165,10 @@
     "text": "En la configuración del proyecto, elige el sitio HTTPS desplegado y, si hace falta, un tablero de pruebas del equipo. El ticket sigue abierto hasta que pasan las verificaciones."
   },
   "qualityReadiness": {
-    "title": "Seguimiento de calidad de software incompleto",
+    "title": "Seguimiento de calidad de software incompleto y señales de ingeniería",
     "text": [
-      "En los proyectos de software, <strong>Resumen</strong> señala qué señales de calidad y trazabilidad faltan: seguimiento de errores, reportes de fallos (como Sentry), monitorización de servidores, analítica de producto o comentarios de clientes, objetivo de verificación en vivo y <code>development.md</code>. Cada fila abre directamente la pantalla de configuración.",
-      "Elige <strong>No es necesario</strong> en cualquier elemento que no aplique, o <strong>No es un proyecto de software</strong> para ocultar la tarjeta. Restaura elementos o activa las comprobaciones en <strong>Configuración</strong> → <strong>General</strong>."
+      "En los proyectos de software, <strong>Resumen</strong> muestra cuatro tarjetas operativas tranquilas cuando algo necesita atención —<strong>Requiere tu acción</strong>, <strong>Pulso de ingeniería en vivo</strong>, <strong>Presión de clientes y producción</strong> y <strong>Errores repetidos del agente</strong> (con acciones de un clic <strong>Marcar cumplida</strong> y <strong>Retirar</strong>)— además de las comprobaciones de trazabilidad faltantes de seguimiento de errores, reportes de fallos (como Sentry), monitorización de servidores, analítica de producto o comentarios de clientes, un objetivo de verificación en vivo y <code>development.md</code>. Cada fila abre directamente la pantalla de configuración.",
+      "Elige <strong>No es necesario</strong> en cualquier elemento que no aplique u oculta las comprobaciones en proyectos que no sean de software. Restaura elementos descartados o activa las comprobaciones en un nuevo proyecto en <strong>Configuración</strong> → <strong>General</strong>. Consulta <cto>CTO e ingeniería</cto> para la guía completa de manuales, retrospectivas y MCP."
     ]
   }
 }

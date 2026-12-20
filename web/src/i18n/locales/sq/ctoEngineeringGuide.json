@@ -1,0 +1,270 @@
+{
+  "purpose": {
+    "title": "Çfarë mbulon ky udhëzues",
+    "text": [
+      "Jepini një agjenti inxhinierik ose CTO një mënyrë të përsëritshme për të formësuar idetë, shkruar kod, kryer rishikime me shumë modele, kontrolluar publikimet live dhe mësuar nga gabimet — pa u përsëritur çdo javë.",
+      "Gjithçka në këtë faqe funksionon në dy vende: brenda Nessie në ueb dhe celular, si dhe nga mjetet tuaja AI të çiftuara (Claude Code, Codex, ChatGPT ose çdo klient MCP) përmes <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Ku ndodhet secila pjesë",
+    "items": [
+      "<strong>Agjenti → Aftësitë</strong>: aktivizoni ose çaktivizoni 13 aftësitë e integruara inxhinierike për çdo agjent.",
+      "<strong>Dokumentet</strong> dhe <strong>Projekti → Dokumentet</strong>: publikoni udhëzuesit tuaj inxhinierikë <code>development.md</code> në nivel ekipi dhe projekti.",
+      "<strong>Zhvillimi → Preferencat e modeleve</strong>: zgjidhni modelet e parazgjedhura të kodimit dhe rishikimit si dhe nivelet e përpjekjes për ekipin tuaj.",
+      "<strong>Projekti → Përmbledhja</strong>: ndiqni çfarë kërkon veprimin tuaj, punën aktive të kodimit, presionin nga klientët dhe rëniet, gabimet e përsëritura të agjentëve dhe mjetet që mungojnë për gjurmueshmëri.",
+      "<strong>Projekti → Cilësimet → Të përgjithshme</strong>: aktivizoni, fshihni ose riktheni kontrollet e cilësisë së softuerit për një projekt.",
+      "<strong>Cilësimet tuaja → Siguria → Nessie MCP</strong>: lidhni Claude Code, Codex ose ChatGPT që të lexoni dhe kontrolloni të gjitha sa më sipër nga rrjedha juaj e punës."
+    ]
+  },
+  "lifecycle": {
+    "title": "Si kalon puna nga ideja në një publikim të verifikuar",
+    "text": [
+      "Një agjent CTO punon më së miri kur ndjek një cikël të qartë në vend që të kalojë direkt te ndryshimet. Ju mbani drejtimin e produktit, bashkimet me rrezik dhe rregullat afatgjata; agjenti merret me hulumtimin, zbatimin, kontrollet dhe përgatitjen e rishikimit."
+    ],
+    "legend": [
+      "<strong>Ideja dhe verifikimi</strong>: vini në provë një kërkesë të përafërt me pyetje të shkurtra e të fokusuara përpara se dikush të shkruajë kod.",
+      "<strong>Specifikimi dhe biletat</strong>: ktheni vendimet e dakorduara në një specifikim të përmbledhur produkti dhe bileta të vogla e të testueshme në <boards>tabelën e projektit</boards>.",
+      "<strong>Ndërtimi dhe testet</strong>: shkruani fillimisht teste që dështojnë, zbatoni pastër në një <computers>Nessie Computer</computers> të çiftuar dhe ekzekutoni kontrollet e projektit.",
+      "<strong>Rishikimi i ekipit</strong>: kërkoni një modeli të dytë ose rishikuesi të kontrollojë ndryshimin për gabime, boshllëqe sigurie dhe raste kufitare që mungojnë përpara se ta shihni ju.",
+      "<strong>Kontrolli live</strong>: verifikoni versionin e publikuar në <projects>mjedisin e verifikimit live</projects> të projektit që rrjedhat reale të përdoruesve të kalojnë.",
+      "<strong>Retrospektiva dhe rregullat</strong>: shqyrtoni ekzekutimet e fundit për fërkime, ruani rregulla të qëndrueshme që gabimet të mos përsëriten dhe mbajeni <code>development.md</code> të përditësuar."
+    ]
+  },
+  "skills": {
+    "title": "Zgjidhni aftësitë inxhinierike për agjentin tuaj",
+    "text": [
+      "Nessie përfshin 13 aftësi të integruara inxhinierike. Hapni një agjent, shkoni te <strong>Aftësitë</strong> dhe zgjidhni si ngarkohet secila aftësi: <strong>E disponueshme</strong> (agjenti e ngarkon kur e kërkon detyra), <strong>Gjithmonë</strong> (ngarkohet në çdo ekzekutim) ose <strong>E përjashtuar</strong> (e çaktivizuar).",
+      "Për një agjent të dedikuar CTO ose udhëheqës inxhinierik, vendosni <strong>Rishikimi i kodit</strong> (<code>code-review</code>) dhe <strong>Retrospektiva inxhinierike</strong> (<code>retro</code>) në <strong>Gjithmonë</strong> nëse i doni aktive si parazgjedhje, dhe lërini të tjerat <strong>Të disponueshme</strong> që bisedat të mbeten të fokusuara."
+    ],
+    "headers": {
+      "skill": "Aftësia",
+      "stage": "Faza",
+      "useWhen": "Përdoreni kur doni që agjenti të"
+    },
+    "rows": [
+      [
+        "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
+        "Konfigurimi",
+        "Eksplorojë depot, tabelat dhe dokumentet e një projekti, të bëjë vetëm pyetjet që mungojnë dhe të hartojë ose përditësojë udhëzuesit <code>development.md</code> të ekipit dhe projektit."
+      ],
+      [
+        "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
+        "Planifikimi",
+        "Ju intervistojë me kujdes për të zgjidhur paqartësitë e dizajnit përpara kodimit, duke u bazuar në dokumentet dhe kodin ekzistues."
+      ],
+      [
+        "<strong>To spec</strong><br/><code>to-spec</code>",
+        "Planifikimi",
+        "Kthejë një diskutim të dakorduar në një specifikim produkti të përmbledhur dhe të testueshëm me kufij dhe shembuj të qartë."
+      ],
+      [
+        "<strong>To tickets</strong><br/><code>to-tickets</code>",
+        "Planifikimi",
+        "Ndajë një specifikim të miratuar në bileta të vogla e të verifikueshme në mënyrë të pavarur në tabelën e projektit."
+      ],
+      [
+        "<strong>Codebase design</strong><br/><code>codebase-design</code>",
+        "Arkitektura",
+        "Dizajnojë kufij të pastër modulesh dhe të ripërdorë ekranet dhe ndihmësit ekzistues përpara se të shkruajë kod të ri."
+      ],
+      [
+        "<strong>Implement</strong><br/><code>implement</code>",
+        "Ndërtimi",
+        "Ndërtojë një biletë të dakorduar nga fillimi në fund me zhvillim të udhëhequr nga testet, verifikim real dhe një pull request të pastër në Nessie Computer ose T3 Code."
+      ],
+      [
+        "<strong>Diagnosing bugs</strong><br/><code>diagnosing-bugs</code>",
+        "Korrigjimi",
+        "Riprodhojë fillimisht një rënie ose regresion me një test që dështon, të izolojë shkakun rrënjësor dhe ta rregullojë përgjithmonë."
+      ],
+      [
+        "<strong>Code review</strong><br/><code>code-review</code>",
+        "Rishikimi",
+        "Kryejë një rishikim kundërshtar me sinjal të lartë duke përdorur rishikuesit e konfiguruar, modele të familjeve të ndryshme dhe rregullat e ruajtura përpara bashkimit."
+      ],
+      [
+        "<strong>Engineering retro</strong><br/><code>retro</code>",
+        "Të mësuarit",
+        "Shqyrtojë gjurmët e ekzekutimeve të fundit, reagimet në PR dhe rregullat e ruajtura për të hequr fërkimet, verifikuar mësimet e kaluara dhe hequr rregullat e vjetruara."
+      ],
+      [
+        "<strong>Connect Sentry</strong><br/><code>connect-sentry</code>",
+        "Vëzhgueshmëria",
+        "Ju udhëzojë të lidhni webhook-et e rënieve të Sentry dhe kontrollet vetëm-për-lexim të çështjeve direkt në një projekt."
+      ],
+      [
+        "<strong>Connect Clients to product</strong><br/><code>connect-clients-to-product</code>",
+        "Reagimet",
+        "Lidhë bisedat e klientëve nga Nessie Clients në backlog-un inxhinierik duke ruajtur kufijtë e privatësisë së klientëve."
+      ],
+      [
+        "<strong>Connect signals</strong><br/><code>connect-signals</code>",
+        "Vëzhgueshmëria",
+        "Lidhë gjurmimin e gabimeve, raportimin e rënieve, monitorimin e serverëve, analitikën e produktit dhe verifikimin live për të mbyllur boshllëqet në Përmbledhje."
+      ],
+      [
+        "<strong>Promise keeper</strong><br/><code>promise-keeper</code>",
+        "Cilësia",
+        "Përcaktojë premtime të matshme besueshmërie, shpejtësie ose kostoje me kontrolle objektive dhe të konfigurojë kontrolle të përsëritshme për t'i mbajtur."
+      ]
+    ]
+  },
+  "playbooks": {
+    "title": "Udhëzoni çdo ekzekutim me udhëzuesit e ekipit dhe projektit",
+    "text": [
+      "Në vend që të përsërisni rregullat në bisedë, publikoni një dokument të shkurtër të quajtur <code>development.md</code>. Nessie mbështet dy shtresa që punojnë pastër së bashku:",
+      "Publikoni një <strong>udhëzues ekipi</strong> në <documents>Dokumentet</documents> e përbashkëta të ekipit për standardet që vlejnë në çdo depo (emërtimi i degëve, praktikat e PR, rregullat e sigurisë, stili i komunikimit). Publikoni një <strong>udhëzues projekti</strong> në <strong>Projekti → Dokumentet</strong> për atë bazë kodi specifike (komandat e testimit, hapat e publikimit, rregullat shtesë të rishikimit dhe premtimet e produktit)."
+    ],
+    "legend": [
+      "<strong>Udhëzuesi i ekipit</strong>: standardet inxhinierike për të gjithë ekipin në <strong>Dokumentet</strong> e përbashkëta.",
+      "<strong>Udhëzuesi i projektit</strong>: rregulla specifike të depos, komanda testimi dhe premtime publikimi në <strong>Projekti → Dokumentet</strong>.",
+      "<strong>Rregullat e ruajtura</strong>: korrigjime të qëndrueshme të regjistruara nga rishikimet dhe retrospektivat tuaja.",
+      "<strong>Biseda e ekipit</strong>: bisedat interaktive me agjentin tuaj CTO kombinojnë udhëzuesin e ekipit, udhëzuesin e projektit dhe rregullat e ruajtura.",
+      "<strong>Puna me bileta</strong>: seancat e fokusuara në sfond mbeten të kufizuara rreptësisht te udhëzuesi dhe rregullat e vetë projektit, duke i mbajtur projektet e aksesueshme për mysafirë të ndara pastër nga shënimet e ekipit.",
+      "<strong>Përmbledhja e projektit</strong>: nxjerr në pah çdo rregull të ruajtur që kthehet si gabim, që ta verifikoni, ta hiqni ose ta ktheni në kontroll automatik."
+    ],
+    "stepsTitle": "Shkruani një development.md të dobishëm në pesë minuta",
+    "steps": [
+      "Hapni <strong>Projekti → Dokumentet</strong> (ose <strong>Dokumentet</strong> e ekipit për standardet e përbashkëta) dhe krijoni një dokument me titull <code>development.md</code>.",
+      "Mbajeni nën një faqe. Drejtoni te skedarët ekzistues në depo në vend që të kopjoni manuale të gjata.",
+      "Tregoni cilat depo i përkasin projektit, si ekzekutohen testet dhe ndërtimet, dhe çfarë duhet të kalojë përpara se një pull request të jetë gati.",
+      "Listoni kur doni rishikime shtesë ose aftësi specifike — për shembull, duke kërkuar një rishikim kundërshtar me model të dytë për ndryshimet e autentifikimit, faturimit ose bazës së të dhënave.",
+      "Shkruani premtimet e panegociueshme (si rregullat e privatësisë, platformat e mbështetura ose kufizimet e dizajnit), pastaj publikoni dokumentin që çdo seancë të lexojë versionin e miratuar."
+    ],
+    "after": [
+      "Nëse diskutoni detaje të ndjeshme në një mesazh privat, Nessie nuk i kopjon kurrë në heshtje në një udhëzues të përbashkët — publikoni standardet e përbashkëta direkt në <strong>Dokumentet</strong> ose miratoni një draft kur një agjent propozon një përditësim."
+    ]
+  },
+  "models": {
+    "title": "Vendosni parazgjedhjet e kodimit dhe rishikimit me shumë modele",
+    "text": [
+      "Hapni <dev>Zhvillimi → Preferencat e modeleve</dev> për të vendosur cilat modele dhe nivele përpjekjeje merren me planifikimin, zbatimin, rregullimet e shpejta dhe rishikimet e pavarura në kompjuterët tuaj të lidhur.",
+      "Kombinimi i një familjeje modelesh për shkrimin e kodit me një familje tjetër për rishikim kundërshtar kap pikat e verbëra që një model i vetëm i humbet. Përditësoni preferencat sa herë shfaqen modele të reja në kompjuterët tuaj — ose rregullojini direkt nga MCP."
+    ]
+  },
+  "learning": {
+    "title": "Mbani mend gabimet dhe verifikoni që mbeten të rregulluara",
+    "text": [
+      "Kur korrigjoni një agjent gjatë një rishikimi kodi, ose kur një retrospektivë inxhinierike zbulon një gabim të përsëritur, ruajeni atë si një <strong>korrigjim të mbajtur mend</strong> — të kufizuar ose për një projekt ose për të gjithë ekipin.",
+      "Çdo rregull gjurmon nëse vërtet qëndron në punën e mëvonshme:"
+    ],
+    "items": [
+      "<strong>Aktiv</strong>: u shfaqet agjentëve tuaj përpara fillimit të seancave të kodimit dhe biletave.",
+      "<strong>I verifikuar</strong>: pas tre kontrolleve të pastra radhazi, rregulli shënohet i verifikuar që ta dini se zakoni u vendos.",
+      "<strong>I rikthyer</strong>: nëse i njëjti gabim kthehet, rregulli ngjitet në krye të seancave të ardhshme dhe shfaqet në kartën <strong>Gabimet e përsëritura të agjentëve</strong> në <strong>Projekti → Përmbledhja</strong>.",
+      "<strong>Promovoni ose hiqni</strong>: kur një rregull rikthehet dy herë, kthejeni në rregull të përhershëm linteri ose test automatik, pastaj zgjidhni <strong>Hiq</strong> që lista e rregullave të agjentit të mbetet e shkurtër."
+    ],
+    "retroTitle": "Kryeni retrospektiva të mbështetura në gjurmë ekzekutimesh",
+    "retroText": [
+      "Kërkojini agjentit tuaj CTO të kryejë një retrospektivë inxhinierike pas një sprinti, epiku ose jave të vështirë. Në vend që të hamendësojë nga kujtesa, agjenti shqyrton ekzekutimet e fundit të përfunduara dhe të dështuara në kanalet publike të projektit për të nxjerrë në pah cilat mjete dështuan më shpesh, cilat ekzekutime mbetën duke përsëritur të njëjtin hap të prishur dhe nëse gabimet ranë pas rregullit tuaj të fundit."
+    ]
+  },
+  "overview": {
+    "title": "Zbuloni problemet herët në Përmbledhjen e projektit",
+    "text": [
+      "Projektet e softuerit shfaqin një përmbledhje të qetë operacionale pa zhurmë direkt në <strong>Projekti → Përmbledhja</strong>. Kur gjithçka është në rregull, asgjë e tepërt nuk e mbush ekranin. Kartat shfaqen vetëm kur diçka kërkon vëmendjen ose vendimin tuaj:"
+    ],
+    "items": [
+      "<strong>Kërkon veprimin tuaj</strong>: automatizime të ndaluara ose të prishura, bileta që presin një kompjuter offline dhe miratime në pritje.",
+      "<strong>Pulsi live i inxhinierisë</strong>: seanca aktive kodimi me modelin e përdorur, bileta në pritje të rishikimit dhe kontrolle të dështuara të verifikimit live.",
+      "<strong>Presioni nga klientët dhe prodhimi</strong>: bileta të hapura rëniesh nga Sentry dhe probleme të raportuara nga klientët të lidhura nga Clients.",
+      "<strong>Gabimet e përsëritura të agjentëve</strong>: rregulla të rikthyera me veprime me një klikim <strong>Shëno si të mbajtur</strong> dhe <strong>Hiq</strong> direkt në kartë.",
+      "<strong>Mungesa në gjurmimin e cilësisë së softuerit</strong>: kontrollon gjashtë baza — gjurmimin e gabimeve, raportimin e rënieve (si Sentry), monitorimin e serverëve, analitikën e produktit ose kërkesën e klientëve, objektivin e verifikimit live dhe <code>development.md</code>. Çdo element që mungon lidhet direkt me ekranin ku e konfiguroni."
+    ],
+    "manageTitle": "Qetësoni kontrollet që nuk vlejnë",
+    "manageText": [
+      "Zgjidhni <strong>Nuk nevojitet</strong> në çdo rresht gjurmueshmërie që nuk i përshtatet një projekti, ose fshihni kontrollet plotësisht për projektet jo-softuerike. Mund t'i aktivizoni kontrollet për një projekt të ri ose t'i riktheni rreshtat e hequr kurdo në <strong>Projekti → Cilësimet → Të përgjithshme</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Kontrolloni gjithçka përmes Nessie MCP",
+    "text": [
+      "Gjithçka në këtë udhëzues mund të shqyrtohet dhe kontrollohet nga Claude Code, Codex, ChatGPT ose çdo klient tjetër i çiftuar me <mcp>Nessie MCP</mcp>. Lidhuni një herë te <strong>Cilësimet tuaja → Siguria → Nessie MCP</strong>, zgjidhni lejet që doni të jepni dhe drejtoni rrjedhën inxhinierike nga terminali ose asistenti juaj.",
+      "Çdo thirrje MCP respekton anëtarësinë tuaj aktuale në ekip, aksesin në projekt dhe rregullat e miratimit: publikimi i një drafti <code>development.md</code> kërkon ende miratimin tuaj në Nessie, dhe ndryshimi i rregullave të ekipit ose preferencave të modeleve në Zhvillim kërkon leje administratori."
+    ],
+    "headers": {
+      "area": "Çfarë kontrolloni",
+      "tools": "Mjetet MCP",
+      "access": "Efekti dhe leja"
+    },
+    "rows": [
+      [
+        "<strong>Aftësitë e agjentit</strong><br/>Shfletoni katalogun dhe vendosni E disponueshme, Gjithmonë ose E përjashtuar për secilën aftësi",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Lexim / Shkrim<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Udhëzuesit inxhinierikë</strong><br/>Lexoni, hartoni dhe kërkoni publikimin e <code>development.md</code> të ekipit ose projektit",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Lexim / Shkrim<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Preferencat e modeleve në Zhvillim</strong><br/>Lexoni modelet e zbuluara dhe përditësoni modelet e parazgjedhura të kodimit dhe rishikimit",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Lexim / Shkrim<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Shëndeti dhe kontrollet e Përmbledhjes së projektit</strong><br/>Lexoni të 4 kartat e sinjaleve operacionale, boshllëqet e gjurmueshmërisë, hiqni/riktheni kontrollet dhe zgjidhni rregullat e rikthyera",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Lexim / Shkrim<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Rregullat inxhinierike të mbajtura mend</strong><br/>Listoni, regjistroni, verifikoni (të mbajtura ose të përsëritura) dhe hiqni rregullat e projektit ose ekipit",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Lexim / Shkrim / Fshirje<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Diagnostika retrospektive nga gjurmët</strong><br/>Shqyrtoni pikat e nxehta të gabimeve të mjeteve, ciklet e përsëritura të provave dhe ndikimin para/pas të rregullave",
+        "<code>nessie_retro_run_traces</code>",
+        "Lexim<br/><code>coding_sessions_read</code>"
+      ]
+    ],
+    "recipeTitle": "Shembull: auditoni dhe rregulloni një projekt nga Claude Code ose Codex",
+    "recipeSteps": [
+      "Thirrni <code>nessie_project_list</code> për të marrë ID-në e projektit, pastaj <code>nessie_project_quality_readiness_get</code> për të parë mjetet që mungojnë, seancat aktive, rëniet dhe gabimet e përsëritura.",
+      "Thirrni <code>nessie_agent_list</code> dhe <code>nessie_agent_config_get</code> me <code>aspect: \"skills\"</code>, pastaj aktivizoni aftësitë inxhinierike me <code>nessie_agent_skills_set</code>.",
+      "Rishikoni ose përditësoni modelet e parazgjedhura të rishikimit dhe kodimit me <code>nessie_dev_model_preferences_get</code> dhe <code>nessie_dev_model_preferences_set</code>.",
+      "Hartoni ose përmirësoni <code>development.md</code> e projektit përmes <code>nessie_doc_create</code> ose <code>nessie_doc_update</code>, pastaj kërkoni miratim me <code>nessie_doc_publish</code>.",
+      "Ekzekutoni <code>nessie_retro_run_traces</code> për të gjetur fërkimet e fundit, regjistroni mësime të qëndrueshme me <code>nessie_correction_record</code> dhe verifikoni ose hiqni rregullat e vjetra me <code>nessie_correction_verify</code> dhe <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Mirë ta dini",
+    "items": [
+      "<strong>Kufijtë e ekipit vlejnë gjithmonë</strong>: projektet, udhëzuesit, rregullat e mbajtura mend dhe gjurmët e retrospektivave nuk kalojnë kurrë nga një ekip në tjetrin brenda një organizate.",
+      "<strong>Bisedat private mbeten private</strong>: retrospektivat me gjurmë shqyrtojnë vetëm kanalet publike të projektit (ose dhomën ku jeni tashmë), kurrë mesazhet private ose ekzekutimet me email.",
+      "<strong>Miratimi njerëzor mbetet juaji</strong>: publikimi i udhëzuesve, miratimi i veprimeve të ndjeshme dhe bashkimi i ndryshimeve me rrezik të lartë ruajnë gjithmonë një hap të qartë njerëzor."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Diagram i ciklit gjashtë-hapësh të dorëzimit inxhinierik: 1 Ideja dhe verifikimi, 2 Specifikimi dhe biletat, 3 Ndërtimi dhe testet, 4 Rishikimi i ekipit, 5 Kontrolli live dhe 6 Retrospektiva dhe rregullat që kthehen te hapi 1.",
+      "caption": "Cikli gjashtë-hapësh inxhinierik nga ideja e parë te publikimi i verifikuar dhe mësimet e retrospektivës."
+    },
+    "playbooks": {
+      "alt": "Diagram rrjedhe që tregon 1 Udhëzuesi i ekipit, 2 Udhëzuesi i projektit dhe 3 Rregullat e ruajtura që ushqejnë 4 Bisedën e ekipit, ndërsa 5 Puna me bileta mbetet e kufizuar te Udhëzuesi i projektit dhe Rregullat e ruajtura, duke kaluar te 6 Përmbledhja e projektit dhe kthyer te Rregullat e ruajtura.",
+      "caption": "Si udhëzuesit e ekipit, udhëzuesit e projektit dhe rregullat e ruajtura udhëheqin bisedën e ekipit dhe punën e fokusuar me bileta."
+    },
+    "models": {
+      "alt": "Ekrani Preferencat e modeleve në Zhvillim që tregon zgjedhjet e modeleve dhe niveleve të përpjekjes për kodim, planifikim dhe rishikim në kompjuterët e lidhur.",
+      "caption": "Zhvillimi → Preferencat e modeleve: zgjidhni modelet e parazgjedhura dhe nivelet e përpjekjes për kodim dhe rishikime të pavarura."
+    },
+    "overviewHub": {
+      "alt": "Diagram me tre kolona që tregon 1 Rëniet dhe mbështetja, 2 Rishikimet dhe seancat dhe 3 Gabimet e përsëritura që ushqejnë 4 Përmbledhjen e projektit, kontrolluar si nga 5 Nessie Web dhe Mobile ashtu edhe nga 6 AI i çiftuar përmes MCP.",
+      "caption": "Sinjalet live të projektit bashkohen në Përmbledhjen e projektit — dhe mund të lexohen ose kontrollohen nga Nessie ose çdo klient MCP i çiftuar."
+    },
+    "overviewDesktop": {
+      "alt": "Përmbledhja e projektit në desktop që shfaq Kërkon veprimin tuaj, Pulsin live të inxhinierisë, Presionin nga klientët dhe prodhimi, Gabimet e përsëritura të agjentëve me butonat Shëno si të mbajtur dhe Hiq, si dhe Mungesat në gjurmimin e cilësisë së softuerit me veprime direkte.",
+      "caption": "Projekti → Përmbledhja me sinjale operacionale aktive, zgjidhje direkte të gabimeve dhe boshllëqe gjurmueshmërie."
+    },
+    "overviewPhone": {
+      "alt": "Përmbledhja e projektit në ekranin e telefonit duke renditur pastër kartelat e projektit dhe kartën Kërkon veprimin tuaj për triazhë celulare.",
+      "caption": "Të njëjtat sinjale operacionale renditen pastër në celular që të rishikoni miratimet ose sinjalizimet kudo."
+    },
+    "settingsChecks": {
+      "alt": "Skeda Të përgjithshme në Cilësimet e projektit që tregon çelësin Kontrollet e cilësisë dhe gjurmueshmërisë së softuerit.",
+      "caption": "Projekti → Cilësimet → Të përgjithshme: aktivizoni ose çaktivizoni kontrollet e cilësisë së softuerit dhe riktheni rreshtat e hequr."
+    }
+  }
+}

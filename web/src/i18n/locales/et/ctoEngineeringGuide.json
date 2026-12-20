@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Mida see juhend katab",
+    "text": [
+      "Anna arendus- või CTO-agendile korduv viis ideid kujundada, koodi kirjutada, mitme mudeliga ülevaatusi teha, avaldatud versioone kontrollida ja vigadest õppida — ilma et peaksid end igal nädalal kordama.",
+      "Kõik sellel lehel kirjeldatu töötab kahes kohas: Nessies veebis ja mobiilis ning sinu seotud tehisintellekti tööriistadest (Claude Code, Codex, ChatGPT või mõni muu MCP-klient) üle <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Kus iga osa asub",
+    "items": [
+      "<strong>Agent → Oskused</strong>: lülita 13 sisseehitatud arendusoskust mis tahes agendi jaoks sisse või välja.",
+      "<strong>Dokumendid</strong> ja <strong>Projekt → Dokumendid</strong>: avalda kogu meeskonna ja projektipõhised <code>development.md</code> arendusjuhendid.",
+      "<strong>Dev → Mudeli eelistused</strong>: vali oma meeskonnale vaikimisi koodikirjutamise ja ülevaatuse mudelid ning pingutustasemed.",
+      "<strong>Projekt → Ülevaade</strong>: jälgi, mis vajab sinu sekkumist, aktiivset kooditööd, klientide ja krahhide survet, korduvaid agendi vigu ning puuduvaid jälgitavustööriistu.",
+      "<strong>Projekt → Seaded → Üldine</strong>: luba, peida või taasta projekti tarkvarakvaliteedi kontrollid.",
+      "<strong>Sinu seaded → Turvalisus → Nessie MCP</strong>: ühenda Claude Code, Codex või ChatGPT, et lugeda ja juhtida kõike ülaltoodut oma töövoost."
+    ]
+  },
+  "lifecycle": {
+    "title": "Kuidas töö liigub ideest kontrollitud väljalaskeni",
+    "text": [
+      "CTO-agent töötab kõige paremini siis, kui järgib üht selget tsüklit, mitte ei hüppa kohe koodi muutma. Sina juhid tootesuunda, riskantseid ühendamisi ja pikaajalisi reegleid; agent tegeleb uurimise, teostuse, kontrollide ja ülevaatuse ettevalmistamisega."
+    ],
+    "legend": [
+      "<strong>Idee ja läbiküsitlemine</strong>: testi esialgset soovi lühikeste ja täpsete küsimustega enne, kui keegi koodi kirjutab.",
+      "<strong>Spetsifikatsioon ja piletid</strong>: muuda kokkulepitud otsused lühikeseks ja testitavaks spetsifikatsiooniks ning väikesteks piletiteks <boards>projektitahvlil</boards>.",
+      "<strong>Ehitamine ja testid</strong>: kirjuta esmalt läbikukkuvad testid, teosta lahendus puhtalt seotud <computers>Nessie Computer</computers> arvutis ja käivita projekti kontrollid.",
+      "<strong>Meeskonna ülevaatus</strong>: palu teisel mudelil või ülevaatajal kontrollida muudatusi vigade, turvalünkade ja puuduvate äärejuhtude suhtes enne, kui need sinuni jõuavad.",
+      "<strong>Reaalajas kontroll</strong>: kontrolli avaldatud versiooni projekti <projects>reaalajas kontrolli keskkonnas</projects>, et päris kasutajavood töötaksid.",
+      "<strong>Retrospektiiv ja reeglid</strong>: uuri hiljutisi käivitusi hõõrdumiste leidmiseks, salvesta püsivad reeglid vigade kordumise vältimiseks ja hoia <code>development.md</code> ajakohane."
+    ]
+  },
+  "skills": {
+    "title": "Vali agendile arendusoskused",
+    "text": [
+      "Nessie sisaldab 13 sisseehitatud arendusoskust. Ava agent, mine jaotisse <strong>Oskused</strong> ja vali, kuidas iga oskus laaditakse: <strong>Saadaval</strong> (agent laadib selle siis, kui ülesanne seda nõuab), <strong>Alati</strong> (laaditakse igal käivitusel) või <strong>Välistatud</strong> (välja lülitatud).",
+      "Pühendatud CTO- või juhtivarendusagendi puhul määra <strong>Koodi ülevaatus</strong> (<code>code-review</code>) ja <strong>Arenduse retrospektiiv</strong> (<code>retro</code>) olekusse <strong>Alati</strong>, kui soovid, et need oleksid vaikimisi aktiivsed, ja hoia ülejäänud olekus <strong>Saadaval</strong>, et vestlused püsiksid keskendunud."
+    ],
+    "headers": {
+      "skill": "Oskus",
+      "stage": "Etapp",
+      "useWhen": "Kasuta, kui soovid, et agent"
+    },
+    "rows": [
+      ["<strong>CTO sissejuhatus</strong><br/><code>cto-onboarding</code>", "Seadistamine", "Uuriks projekti hoidlaid, tahvleid ja dokumente, küsiks ainult puuduvaid küsimusi ning koostaks või uuendaks meeskonna ja projekti <code>development.md</code> juhendeid."],
+      ["<strong>Läbiküsitlemine dokumentidega</strong><br/><code>grill-with-docs</code>", "Planeerimine", "Küsitleks sind põhjalikult, et lahendada disainiebaselgused enne kodeerimist, tuginedes olemasolevatele dokumentidele ja koodibaasile."],
+      ["<strong>Spetsifikatsiooniks</strong><br/><code>to-spec</code>", "Planeerimine", "Muudaks läbi arutatud otsused lühikeseks ja testitavaks tootespetsifikatsiooniks selgete piiride ja näidetega."],
+      ["<strong>Piletiteks</strong><br/><code>to-tickets</code>", "Planeerimine", "Jaotaks kinnitatud spetsifikatsiooni väikesteks, eraldi kontrollitavateks vertikaallõigu piletiteks projektitahvlil."],
+      ["<strong>Koodibaasi disain</strong><br/><code>codebase-design</code>", "Arhitektuur", "Kujundaks puhtad moodulipiirid ning taaskasutaks olemasolevaid vaateid ja abifunktsioone enne uue koodi kirjutamist."],
+      ["<strong>Teosta</strong><br/><code>implement</code>", "Ehitamine", "Teostaks kokkulepitud pileti algusest lõpuni testipõhise arenduse, päris kontrollimise ja puhta tõmbataotlusega Nessie Computeris või T3 Code'is."],
+      ["<strong>Vigade diagnoosimine</strong><br/><code>diagnosing-bugs</code>", "Silumine", "Taastoodaks krahhi või regressiooni esmalt läbikukkuva testiga, isoleeriks algpõhjuse ja parandaks selle jäädavalt."],
+      ["<strong>Koodi ülevaatus</strong><br/><code>code-review</code>", "Ülevaatus", "Teeks enne ühendamist kvaliteetse kriitilise ülevaatuse seadistatud ülevaatajate, erinevate mudeliperekondade ja salvestatud reeglite abil."],
+      ["<strong>Arenduse retrospektiiv</strong><br/><code>retro</code>", "Õppimine", "Uuriks hiljutiste käivituste jälgi, tõmbataotluste tagasisidet ja salvestatud reegleid, et eemaldada hõõrdumist, kinnitada varasemaid õppetunde ja pensionile saata vananenud reeglid."],
+      ["<strong>Ühenda Sentry</strong><br/><code>connect-sentry</code>", "Jälgitavus", "Juhendaks sind Sentry krahhide webhookide ja kirjutuskaitstud veapäringute ühendamisel otse projektiga."],
+      ["<strong>Ühenda kliendid tootega</strong><br/><code>connect-clients-to-product</code>", "Tagasiside", "Seoks klientide vestlused Nessie Clientsist arenduse tööjärjekorraga, hoides klientide privaatsuspiirid puutumatuna."],
+      ["<strong>Ühenda signaalid</strong><br/><code>connect-signals</code>", "Jälgitavus", "Ühendaks vigade jälgimise, krahhiaruanded, serverite seire, tooteanalüütika ja reaalajas kontrolli, et kõrvaldada Ülevaate jälgitavuse puudujäägid."],
+      ["<strong>Lubaduste hoidja</strong><br/><code>promise-keeper</code>", "Kvaliteet", "Defineeriks mõõdetavad töökindluse, kiiruse või kululubadused objektiivsete kontrollidega ja seaks üles korduvad kontrollid nende täitmiseks."]
+    ]
+  },
+  "playbooks": {
+    "title": "Suuna igat käivitust meeskonna ja projekti juhenditega",
+    "text": [
+      "Selle asemel et reegleid vestluses korrata, avalda lühike dokument nimega <code>development.md</code>. Nessie toetab kahte kihti, mis töötavad puhtalt koos:",
+      "Avalda <strong>meeskonnajuhend</strong> meeskonna jagatud <documents>Dokumentides</documents> standardite jaoks, mis kehtivad kõigis hoidlates (harude nimetamine, PR-tavad, turvareeglid, suhtlusstiil). Avalda <strong>projektijuhend</strong> jaotises <strong>Projekt → Dokumendid</strong> just selle koodibaasi jaoks (testimiskäsud, juurutussammud, lisaülevaatuse reeglid ja tootelubadused)."
+    ],
+    "legend": [
+      "<strong>Meeskonnajuhend</strong>: kogu meeskonna arendusstandardid jagatud <strong>Dokumentides</strong>.",
+      "<strong>Projektijuhend</strong>: hoidlapõhised reeglid, testimiskäsud ja väljalaskelubadused jaotises <strong>Projekt → Dokumendid</strong>.",
+      "<strong>Salvestatud reeglid</strong>: ülevaatustest ja retrospektiividest talletatud püsivad parandused.",
+      "<strong>Meeskonnavestlus</strong>: interaktiivsed vestlused CTO-agendiga ühendavad meeskonnajuhendi, projektijuhendi ja salvestatud reeglid.",
+      "<strong>Piletitöö</strong>: keskendunud taustal töötavad piletiseansid piirduvad rangelt projekti enda juhendi ja reeglitega, hoides külalistele ligipääsetavad projektid meeskonna märkmetest eraldi.",
+      "<strong>Projekti ülevaade</strong>: toob esile iga salvestatud reegli, mis uuesti ebaõnnestub, et saaksid seda kontrollida, pensionile saata või automaatseks kontrolliks muuta."
+    ],
+    "stepsTitle": "Kirjuta kasulik development.md viie minutiga",
+    "steps": [
+      "Ava <strong>Projekt → Dokumendid</strong> (või meeskonna <strong>Dokumendid</strong> jagatud standardite jaoks) ja loo dokument pealkirjaga <code>development.md</code>.",
+      "Hoia see lühem kui üks lehekülg. Viita olemasolevatele failidele hoidlas, selle asemel et kopeerida pikki käsiraamatuid.",
+      "Kirjuta, millised hoidlad projekti kuuluvad, kuidas testid ja ehitused käivitatakse ning mis peab enne tõmbataotluse valmimist läbi minema.",
+      "Märgi, millal soovid lisaülevaatusi või kindlaid oskusi — näiteks teise mudeli kriitiline ülevaatus autentimise, arvelduse või andmebaasi muudatustel.",
+      "Pane kirja tingimusteta lubadused (näiteks privaatsusreeglid, toetatud platvormid või disainipiirangud) ja avalda dokument, et iga seanss loeks kinnitatud versiooni."
+    ],
+    "after": [
+      "Kui arutad tundlikke detaile privaatses otsevestluses, ei kopeeri Nessie neid kunagi vaikselt jagatud juhendisse — avalda jagatud standardid otse <strong>Dokumentides</strong> või kinnita mustand, kui agent uuendust pakub."
+    ]
+  },
+  "models": {
+    "title": "Määra koodikirjutamise ja mitme mudeliga ülevaatuse vaikesätted",
+    "text": [
+      "Ava <dev>Dev → Mudeli eelistused</dev>, et otsustada, millised mudelid ja pingutustasemed tegelevad planeerimise, teostuse, kiirete paranduste ja sõltumatute ülevaatustega sinu ühendatud arvutites.",
+      "Ühe mudeliperekonna sidumine koodi kirjutamiseks ja teise kriitiliseks ülevaatuseks aitab leida pimedaid nurki, mida üks mudel ei märka. Uuenda eelistusi alati, kui sinu arvutitesse lisandub uusi mudeleid — või muuda neid otse MCP kaudu."
+    ]
+  },
+  "learning": {
+    "title": "Jäta vead meelde ja kontrolli, et need jäävad parandatuks",
+    "text": [
+      "Kui parandad agenti koodi ülevaatuse ajal või kui arenduse retrospektiiv paljastab korduva eksimuse, salvesta see <strong>meelde jäetud parandusena</strong> — kas ühe projekti või kogu meeskonna ulatuses.",
+      "Iga reegel jälgib, kas see hilisemas töös tegelikult peab:"
+    ],
+    "items": [
+      "<strong>Aktiivne</strong>: näidatakse sinu agentidele enne kodeerimis- ja piletiseansside algust.",
+      "<strong>Kontrollitud</strong>: pärast kolme järjestikust puhast kontrolli märgitakse reegel kontrollituks, et teaksid, et harjumus juurdus.",
+      "<strong>Taasilmunud</strong>: kui sama viga kordub, tõstetakse reegel tulevaste seansside etteotsa ja kuvatakse kaardil <strong>Korduvad agendi vead</strong> jaotises <strong>Projekt → Ülevaade</strong>.",
+      "<strong>Muuda kontrolliks või saada pensionile</strong>: kui reegel ebaõnnestub kaks korda, tee sellest püsiv linteri reegel või automaattest ning vali siis <strong>Saada pensionile</strong>, et agendi reeglite loend püsiks lühike."
+    ],
+    "retroTitle": "Tee jäljepõhiseid retrospektiive",
+    "retroText": [
+      "Palu CTO-agendil pärast sprinti, eepikut või rasket nädalat teha arenduse retrospektiiv. Mälu järgi oletamise asemel uurib agent hiljutisi lõpetatud ja ebaõnnestunud käivitusi projekti avalikes kanalites, et tuua esile, millised tööriistad ebaõnnestusid kõige sagedamini, millised käivitused jäid sama katkist sammu uuesti proovima ning kas veamäär langes pärast viimast salvestatud reeglit."
+    ]
+  },
+  "overview": {
+    "title": "Märka probleeme varakult projekti ülevaates",
+    "text": [
+      "Tarkvaraprojektid näitavad rahulikku, müravaba tööülevaadet otse jaotises <strong>Projekt → Ülevaade</strong>. Kui kõik on korras, ei koorma ekraani miski üleliigne. Kaardid ilmuvad ainult siis, kui miski vajab sinu tähelepanu või otsust:"
+    ],
+    "items": [
+      "<strong>Vajab sinu tegevust</strong>: peatatud või katkised automatiseerimised, võrgust väljas arvutit ootavad piletid ja sinu kinnitust ootavad otsused.",
+      "<strong>Reaalajas arenduspulss</strong>: aktiivsed kodeerimisseansid koos kasutatava mudeliga, ülevaatust ootavad piletid ja ebaõnnestunud reaalajas kontrollid.",
+      "<strong>Klientide ja tootmise surve</strong>: avatud Sentry krahhide piletid ja Clientsist seotud kliendiprobleemid.",
+      "<strong>Korduvad agendi vead</strong>: uuesti esinenud arendusreeglid ühe klõpsuga toimingutega <strong>Märgi täidetuks</strong> ja <strong>Saada pensionile</strong> otse kaardil.",
+      "<strong>Tarkvara jälgitavuse puudujäägid</strong>: kontrollib kuut põhiasja — vigade jälgimine, krahhiaruanded (nt Sentry), serverite seire, tooteanalüütika või kliendinõudlus, reaalajas kontrolli sihtmärk ja <code>development.md</code>. Iga puuduv rida viib otse seadistusekraanile."
+    ],
+    "manageTitle": "Vaigista kontrollid, mis ei kehti",
+    "manageText": [
+      "Vali <strong>Pole vajalik</strong> mis tahes jälgitavuse real, mis projektile ei sobi, või peida kontrollid mittetarkvaraprojektide jaoks täielikult. Uue projekti jaoks saad kontrollid sisse lülitada või peidetud read igal ajal taastada jaotises <strong>Projekt → Seaded → Üldine</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Juhi kõike Nessie MCP kaudu",
+    "text": [
+      "Kõike selles juhendis kirjeldatut saab vaadata ja juhtida Claude Code'ist, Codex'ist, ChatGPT'st või mis tahes muust seotud kliendist, mis on ühendatud <mcp>Nessie MCP-ga</mcp>. Ühenda üks kord jaotises <strong>Sinu seaded → Turvalisus → Nessie MCP</strong>, märgi soovitud õigused ja juhi oma arendustöövoogu terminalist või assistendist.",
+      "Iga MCP-päring järgib sinu tegelikku meeskonnaliikmelisust, projekti ligipääsu ja kinnitusreegleid: <code>development.md</code> mustandi avaldamine küsib endiselt sinu kinnitust Nessies ning meeskonnaüleste reeglite või Dev mudeli eelistuste muutmine nõuab administraatoriõigusi."
+    ],
+    "headers": {
+      "area": "Mida juhid",
+      "tools": "MCP-tööriistad",
+      "access": "Mõju ja õigus"
+    },
+    "rows": [
+      ["<strong>Agendi oskused</strong><br/>Sirvi kataloogi ja määra iga oskuse jaoks Saadaval, Alati või Välistatud", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Lugemine / Kirjutamine<br/><code>agents_read</code>, <code>agents_write</code>"],
+      ["<strong>Arendusjuhendid</strong><br/>Loe, koosta ja taotle meeskonna või projekti <code>development.md</code> avaldamist", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Lugemine / Kirjutamine<br/><code>documents_read</code>, <code>documents_write</code>"],
+      ["<strong>Dev mudeli eelistused</strong><br/>Loe leitud mudeleid ja uuenda vaikimisi koodikirjutamise ja ülevaatuse mudeleid", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Lugemine / Kirjutamine<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
+      ["<strong>Projekti ülevaate seis ja kontrollid</strong><br/>Loe kõiki 4 töösignaalikaarti, jälgitavuse puudujääke, peida/taasta kontrolle ja lahenda korduvaid vigu", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Lugemine / Kirjutamine<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Meelde jäetud arendusreeglid</strong><br/>Loetle, salvesta, kinnita (täidetud või kordunud) ja saada pensionile projekti- või meeskonnareeglid", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Lugemine / Kirjutamine / Kustutamine<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Jäljepõhise retrospektiivi diagnostika</strong><br/>Uuri hiljutisi tööriistavigade kohti, korduvaid uuestiproovimise tsükleid ja reegli mõju enne/pärast", "<code>nessie_retro_run_traces</code>", "Lugemine<br/><code>coding_sessions_read</code>"]
+    ],
+    "recipeTitle": "Näide: auditeeri ja häälesta projekti Claude Code'ist või Codex'ist",
+    "recipeSteps": [
+      "Kutsu <code>nessie_project_list</code>, et saada projekti ID, ja seejärel <code>nessie_project_quality_readiness_get</code>, et vaadata puuduvaid jälgitavustööriistu, aktiivseid seansse, krahhe ja korduvaid vigu.",
+      "Kutsu <code>nessie_agent_list</code> ja <code>nessie_agent_config_get</code> parameetriga <code>aspect: \"skills\"</code> ning lülita soovitud arendusoskused sisse käsuga <code>nessie_agent_skills_set</code>.",
+      "Vaata üle või uuenda vaikimisi ülevaatuse ja koodikirjutamise mudeleid käskudega <code>nessie_dev_model_preferences_get</code> ja <code>nessie_dev_model_preferences_set</code>.",
+      "Koosta või täienda projekti <code>development.md</code> faili käskudega <code>nessie_doc_create</code> või <code>nessie_doc_update</code> ning taotle kinnitamist käsuga <code>nessie_doc_publish</code>.",
+      "Käivita <code>nessie_retro_run_traces</code>, et leida hiljutistest käivitustest hõõrdumist, salvesta püsivad õppetunnid käsuga <code>nessie_correction_record</code> ning kinnita või saada pensionile vanemad reeglid käskudega <code>nessie_correction_verify</code> ja <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "<strong>Meeskonna piirid peavad alati</strong>: projektid, juhendid, meelde jäetud reeglid ja retrospektiivi jäljed ei liigu organisatsioonis kunagi ühest meeskonnast teise.",
+      "<strong>Privaatvestlused jäävad privaatseks</strong>: jäljepõhised retrospektiivid vaatavad ainult avalikke projektikanaleid (või ruumi, kus sa juba oled), mitte kunagi privaatseid otsesõnumeid ega e-kirjadega seotud käivitusi.",
+      "<strong>Inimese kinnitus jääb sinu kätte</strong>: juhendite avaldamine, tundlike toimingute kinnitamine ja kõrge riskiga muudatuste ühendamine sisaldavad alati selget inimsammu."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Kuuesammuline arenduse tarnetsükli diagramm: 1 Idee ja läbiküsitlemine, 2 Spetsifikatsioon ja piletid, 3 Ehitamine ja testid, 4 Meeskonna ülevaatus, 5 Reaalajas kontroll ning 6 Retrospektiiv ja reeglid ringiga tagasi sammu 1 juurde.",
+      "caption": "Kuuesammuline arendustsükkel esimesest ideest kontrollitud väljalaske ja retrospektiivi õppimiseni."
+    },
+    "playbooks": {
+      "alt": "Voodiagramm, mis näitab, kuidas 1 Meeskonnajuhend, 2 Projektijuhend ja 3 Salvestatud reeglid toidavad 4 Meeskonnavestlust, samas kui 5 Piletitöö piirdub Projektijuhendi ja Salvestatud reeglitega, suundudes 6 Projekti ülevaatesse ja ringiga tagasi Salvestatud reeglite juurde.",
+      "caption": "Kuidas meeskonnajuhendid, projektijuhendid ja salvestatud reeglid suunavad meeskonnavestlust ja keskendunud piletitööd."
+    },
+    "models": {
+      "alt": "Dev mudeli eelistuste ekraan, mis näitab mudeli ja pingutustaseme valikuid kodeerimis-, planeerimis- ja ülevaatusülesannete jaoks ühendatud arvutites.",
+      "caption": "Dev → Mudeli eelistused: vali vaikimisi mudelid ja pingutustasemed koodikirjutamiseks ja sõltumatuteks ülevaatusteks."
+    },
+    "overviewHub": {
+      "alt": "Kolmeveeruline diagramm, kus 1 Krahhiaruanded ja tugi, 2 Ülevaatused ja seansid ning 3 Korduvad vead suunduvad 4 Projekti ülevaatesse, mida juhitakse nii 5 Nessie veebist ja mobiilist kui ka 6 seotud tehisintellektist MCP kaudu.",
+      "caption": "Projekti reaalajas signaalid kohtuvad projekti ülevaates — ning neid saab lugeda või juhtida Nessiest või mis tahes seotud MCP-kliendist."
+    },
+    "overviewDesktop": {
+      "alt": "Projekti ülevaade töölaual, kuvades Vajab sinu tegevust, Reaalajas arenduspulss, Klientide ja tootmise surve, Korduvad agendi vead nuppudega Märgi täidetuks ja Saada pensionile ning Tarkvara jälgitavuse puudujäägid otseste seadistustoimingutega.",
+      "caption": "Projekt → Ülevaade aktiivsete töösignaalide, vigade kohapealse lahendamise ja jälgitavuse puudujääkidega."
+    },
+    "overviewPhone": {
+      "alt": "Projekti ülevaade telefoni ekraanil, virnastades projekti paanid ja kaardi Vajab sinu tegevust puhtalt mobiilseks ülevaatamiseks.",
+      "caption": "Samad töösignaalid joonduvad mobiilis puhtalt üksteise alla, et saaksid kinnitusi või teavitusi kõikjal üle vaadata."
+    },
+    "settingsChecks": {
+      "alt": "Projekti seadete vahekaart Üldine, mis näitab tarkvarakvaliteedi ja jälgitavuse kontrollide lülitit.",
+      "caption": "Projekt → Seaded → Üldine: lülita tarkvarakvaliteedi kontrollid sisse või välja ja taasta peidetud read."
+    }
+  }
+}

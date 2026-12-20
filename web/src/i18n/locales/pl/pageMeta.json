@@ -291,6 +291,11 @@
       "navLabel": "Skrzynka odbiorcza",
       "title": "Poczta i nieprzeczytane w Skrzynce odbiorczej",
       "summary": "Podłącz skrzynki, porządkuj i obsługuj pocztę, nadrabiaj odpowiedzi i zamieniaj wiadomości w zadania."
+    },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO i inżynieria",
+      "title": "Umiejętności CTO, podręczniki, retrospekcje i sterowanie MCP",
+      "summary": "Włącz umiejętności inżynierskie, twórz zespołowe i projektowe podręczniki development.md, śledź sygnały w Przeglądzie projektu, zapamiętuj poprawki i steruj wszystkim przez Nessie MCP."
     }
   }
 }

@@ -1,0 +1,270 @@
+{
+  "purpose": {
+    "title": "O que este guia abrange",
+    "text": [
+      "Dê a um agente de engenharia ou CTO uma forma repetível de moldar ideias, escrever código, fazer revisões com vários modelos, verificar lançamentos ao vivo e aprender com erros — sem se repetir todas as semanas.",
+      "Tudo nesta página funciona em dois lugares: dentro do Nessie na web e no telemóvel, e a partir das suas ferramentas de IA emparelhadas (Claude Code, Codex, ChatGPT ou qualquer cliente MCP) através do <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Onde fica cada parte",
+    "items": [
+      "<strong>Agente → Competências</strong>: ative ou desative as 13 competências de engenharia integradas para qualquer agente.",
+      "<strong>Documentos</strong> e <strong>Projeto → Documentos</strong>: publique os seus guias de engenharia <code>development.md</code> da equipa e do projeto.",
+      "<strong>Dev → Preferências de modelos</strong>: escolha modelos e níveis de esforço predefinidos para codificação e revisão na sua equipa.",
+      "<strong>Projeto → Visão geral</strong>: acompanhe o que precisa da sua ação, trabalho de codificação ativo, pressão de clientes e falhas, erros repetidos dos agentes e ferramentas de rastreabilidade em falta.",
+      "<strong>Projeto → Definições → Geral</strong>: ative, oculte ou restaure as verificações de qualidade de software de um projeto.",
+      "<strong>As suas definições → Segurança → Nessie MCP</strong>: ligue o Claude Code, Codex ou ChatGPT para ler e controlar tudo o que está acima a partir do seu próprio fluxo de trabalho."
+    ]
+  },
+  "lifecycle": {
+    "title": "Como o trabalho avança da ideia até ao lançamento verificado",
+    "text": [
+      "Um agente CTO trabalha melhor quando segue um ciclo claro em vez de saltar logo para edições. Você mantém a direção do produto, os merges de risco e as regras de longo prazo; o agente trata da descoberta, implementação, verificações e preparação da revisão."
+    ],
+    "legend": [
+      "<strong>Ideia e Questionamento</strong>: teste um pedido inicial com perguntas curtas e focadas antes de alguém escrever código.",
+      "<strong>Especificação e Tickets</strong>: transforme as decisões acordadas numa especificação concisa e em tickets pequenos e testáveis no <boards>quadro do projeto</boards>.",
+      "<strong>Construção e Testes</strong>: escreva primeiro testes que falham, implemente de forma limpa num <computers>Nessie Computer</computers> emparelhado e execute as verificações do projeto.",
+      "<strong>Revisão da Equipa</strong>: peça a um segundo modelo ou revisor para inspecionar o diff à procura de bugs, falhas de segurança e casos limite antes de chegar até si.",
+      "<strong>Verificação ao Vivo</strong>: confirme a versão publicada no <projects>ambiente de verificação ao vivo</projects> do projeto para garantir que os fluxos reais passam.",
+      "<strong>Retro e Regras</strong>: inspecione execuções recentes à procura de atrito, guarde regras duradouras para que os erros não se repitam e mantenha o <code>development.md</code> atualizado."
+    ]
+  },
+  "skills": {
+    "title": "Escolha competências de engenharia para o seu agente",
+    "text": [
+      "O Nessie inclui 13 competências de engenharia integradas. Abra um agente, vá a <strong>Competências</strong> e escolha como cada uma é carregada: <strong>Disponível</strong> (o agente carrega-a quando a tarefa pede), <strong>Sempre</strong> (carregada em todas as execuções) ou <strong>Excluída</strong> (desativada).",
+      "Para um agente CTO ou líder de engenharia dedicado, defina <strong>Code review</strong> (<code>code-review</code>) e <strong>Engineering retro</strong> (<code>retro</code>) como <strong>Sempre</strong> se quiser que estejam ativas por predefinição, e mantenha as restantes como <strong>Disponível</strong> para manter as conversas focadas."
+    ],
+    "headers": {
+      "skill": "Competência",
+      "stage": "Fase",
+      "useWhen": "Use quando quiser que o agente"
+    },
+    "rows": [
+      [
+        "<strong>Onboarding de CTO</strong><br/><code>cto-onboarding</code>",
+        "Configuração",
+        "Explore os repositórios, quadros e documentos do projeto, faça apenas as perguntas em falta e crie ou atualize os guias <code>development.md</code> da equipa e do projeto."
+      ],
+      [
+        "<strong>Questionar com documentos</strong><br/><code>grill-with-docs</code>",
+        "Planeamento",
+        "O entreviste a fundo para resolver ambiguidades de design antes de programar, com base nos documentos e no código existentes."
+      ],
+      [
+        "<strong>Para especificação</strong><br/><code>to-spec</code>",
+        "Planeamento",
+        "Transforme uma discussão alinhada numa especificação de produto concisa e testável com limites claros e exemplos."
+      ],
+      [
+        "<strong>Para tickets</strong><br/><code>to-tickets</code>",
+        "Planeamento",
+        "Divida uma especificação aprovada em pequenos tickets verticais verificáveis de forma independente num quadro de projeto."
+      ],
+      [
+        "<strong>Arquitetura de código</strong><br/><code>codebase-design</code>",
+        "Arquitetura",
+        "Desenhe fronteiras limpas entre módulos e reutilize ecrãs e utilitários existentes antes de escrever novo código."
+      ],
+      [
+        "<strong>Implementar</strong><br/><code>implement</code>",
+        "Construção",
+        "Construa um ticket acordado de ponta a ponta com TDD, verificação real e um pull request limpo num Nessie Computer ou T3 Code."
+      ],
+      [
+        "<strong>Diagnosticar bugs</strong><br/><code>diagnosing-bugs</code>",
+        "Depuração",
+        "Reproduza uma falha ou regressão primeiro com um teste a falhar, isole a causa raiz e corrija-a de forma permanente."
+      ],
+      [
+        "<strong>Revisão de código</strong><br/><code>code-review</code>",
+        "Revisão",
+        "Execute uma revisão crítica de alto sinal com os revisores configurados, diferentes famílias de modelos e regras guardadas antes do merge."
+      ],
+      [
+        "<strong>Retro de engenharia</strong><br/><code>retro</code>",
+        "Aprendizagem",
+        "Analise rastros de execuções recentes, feedback de PR e regras guardadas para eliminar atrito, verificar lições passadas e retirar regras obsoletas."
+      ],
+      [
+        "<strong>Ligar Sentry</strong><br/><code>connect-sentry</code>",
+        "Observabilidade",
+        "O guie na ligação de webhooks de falhas do Sentry e consultas de problemas só de leitura diretamente num projeto."
+      ],
+      [
+        "<strong>Ligar Clientes ao produto</strong><br/><code>connect-clients-to-product</code>",
+        "Feedback",
+        "Ligue conversas de clientes do Nessie Clients ao seu backlog de engenharia mantendo intactos os limites de privacidade."
+      ],
+      [
+        "<strong>Ligar sinais</strong><br/><code>connect-signals</code>",
+        "Observabilidade",
+        "Ligue rastreamento de bugs, relatórios de falhas, monitorização de servidores, analítica de produto e verificação ao vivo para fechar lacunas na Visão geral."
+      ],
+      [
+        "<strong>Guardião de promessas</strong><br/><code>promise-keeper</code>",
+        "Qualidade",
+        "Defina promessas mensuráveis de fiabilidade, rapidez ou custo com verificações objetivas e configure revisões recorrentes."
+      ]
+    ]
+  },
+  "playbooks": {
+    "title": "Oriente cada execução com guias de equipa e de projeto",
+    "text": [
+      "Em vez de repetir as suas regras no chat, publique um documento curto chamado <code>development.md</code>. O Nessie suporta duas camadas que funcionam em conjunto:",
+      "Publique um <strong>guia de equipa</strong> nos <documents>Documentos</documents> partilhados da equipa para padrões aplicáveis a todos os repositórios (nomes de branches, hábitos de PR, regras de segurança, estilo de comunicação). Publique um <strong>guia de projeto</strong> em <strong>Projeto → Documentos</strong> para essa base de código específica (comandos de teste, passos de deploy, regras extra de revisão e promessas de produto)."
+    ],
+    "legend": [
+      "<strong>Guia de Equipa</strong>: padrões de engenharia transversais em <strong>Documentos</strong> partilhados.",
+      "<strong>Guia de Projeto</strong>: regras específicas do repositório, comandos de teste e promessas de lançamento em <strong>Projeto → Documentos</strong>.",
+      "<strong>Regras Guardadas</strong>: correções duradouras registadas a partir de revisões e retrospetivas.",
+      "<strong>Chat da Equipa</strong>: conversas interativas com o agente CTO combinam o guia de equipa, o guia de projeto e as regras guardadas.",
+      "<strong>Trabalho em Tickets</strong>: sessões focadas em segundo plano ficam estritamente limitadas ao guia e às regras do próprio projeto, mantendo projetos com convidados separados das notas da equipa.",
+      "<strong>Visão geral do Projeto</strong>: destaca qualquer regra guardada que tenha regredido para que a possa verificar, retirar ou promover a verificação automática."
+    ],
+    "stepsTitle": "Escreva um development.md útil em cinco minutos",
+    "steps": [
+      "Abra <strong>Projeto → Documentos</strong> (ou <strong>Documentos</strong> da equipa para padrões partilhados) e crie um documento com o título <code>development.md</code>.",
+      "Mantenha-o com menos de uma página. Aponte para ficheiros existentes no repositório em vez de copiar manuais extensos.",
+      "Indique que repositórios pertencem ao projeto, como correr testes e builds, e o que tem de passar antes de um pull request estar pronto.",
+      "Liste quando quer revisões extra ou competências específicas — por exemplo, exigir revisão crítica por um segundo modelo em alterações de autenticação, faturação ou base de dados.",
+      "Escreva as promessas inegociáveis (como regras de privacidade, plataformas suportadas ou restrições de design) e publique o documento para que cada sessão leia a versão aprovada."
+    ],
+    "after": [
+      "Se discutir detalhes sensíveis numa mensagem direta privada, o Nessie nunca os copia silenciosamente para um guia partilhado — publique padrões partilhados diretamente em <strong>Documentos</strong> ou aprove um rascunho quando um agente propuser uma atualização."
+    ]
+  },
+  "models": {
+    "title": "Defina modelos predefinidos para codificação e revisão multimodelo",
+    "text": [
+      "Abra <dev>Dev → Preferências de modelos</dev> para decidir que modelos e níveis de esforço tratam do planeamento, implementação, correções rápidas e revisões independentes nos computadores ligados.",
+      "Emparelhar uma família de modelos para escrever código com outra família para revisão crítica deteta pontos cegos que um único modelo deixa passar. Atualize as preferências sempre que surgirem novos modelos — ou ajuste-as diretamente a partir do MCP."
+    ]
+  },
+  "learning": {
+    "title": "Memorize erros e verifique se permanecem corrigidos",
+    "text": [
+      "Quando corrige um agente durante uma revisão de código, ou quando uma retrospetiva deteta um deslize recorrente, guarde-o como uma <strong>correção memorizada</strong> — limitada a um projeto ou a toda a equipa.",
+      "Cada regra acompanha se realmente se mantém no trabalho seguinte:"
+    ],
+    "items": [
+      "<strong>Ativa</strong>: mostrada aos agentes antes de iniciarem sessões de codificação e de tickets.",
+      "<strong>Verificada</strong>: após três verificações limpas seguidas, a regra é marcada como verificada para saber que o hábito pegou.",
+      "<strong>Com regressão</strong>: se o mesmo erro voltar, a regra sobe para o topo das futuras sessões e aparece no cartão <strong>Erros repetidos dos agentes</strong> em <strong>Projeto → Visão geral</strong>.",
+      "<strong>Promover ou retirar</strong>: quando uma regra regride duas vezes, transforme-a numa regra permanente de linter ou teste automático e escolha <strong>Retirar</strong> para manter a lista enxuta."
+    ],
+    "retroTitle": "Execute retrospetivas baseadas em rastros",
+    "retroText": [
+      "Peça ao agente CTO para fazer uma retrospetiva de engenharia após um sprint, epic ou semana difícil. Em vez de adivinhar de memória, o agente inspeciona as execuções recentes concluídas e falhadas nos canais públicos do projeto para destacar as ferramentas que mais falharam, ciclos de repetição bloqueados e se a taxa de erro desceu após a última regra guardada."
+    ]
+  },
+  "overview": {
+    "title": "Detete problemas cedo na Visão geral do projeto",
+    "text": [
+      "Os projetos de software mostram um resumo operacional tranquilo e sem ruído diretamente em <strong>Projeto → Visão geral</strong>. Quando tudo está verde, nada extra sobrecarrega o ecrã. Os cartões aparecem apenas quando algo requer atenção ou decisão:"
+    ],
+    "items": [
+      "<strong>Requer a sua ação</strong>: automações em pausa ou com erro, tickets à espera de um computador offline e aprovações pendentes.",
+      "<strong>Pulso de engenharia ao vivo</strong>: sessões de codificação ativas com o modelo em uso, tickets a aguardar revisão e verificações ao vivo falhadas.",
+      "<strong>Pressão de clientes e produção</strong>: tickets abertos de falhas do Sentry e problemas reportados por clientes ligados a partir de Clients.",
+      "<strong>Erros repetidos dos agentes</strong>: regras de engenharia com regressão e ações de um clique <strong>Marcar como cumprida</strong> e <strong>Retirar</strong> diretamente no cartão.",
+      "<strong>Lacunas de rastreabilidade de software</strong>: verifica seis pilares — rastreamento de bugs, relatórios de falhas (como Sentry), monitorização de servidores, analítica de produto ou procura de clientes, alvo de verificação ao vivo e <code>development.md</code>. Cada item em falta abre diretamente a configuração."
+    ],
+    "manageTitle": "Silencie verificações que não se aplicam",
+    "manageText": [
+      "Escolha <strong>Não necessário</strong> em qualquer linha de rastreabilidade que não se adeque ao projeto, ou oculte totalmente as verificações para projetos que não sejam de software. Pode ativar verificações num projeto novo ou restaurar linhas dispensadas a qualquer momento em <strong>Projeto → Definições → Geral</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Controle tudo através do Nessie MCP",
+    "text": [
+      "Tudo neste guia pode ser inspecionado e controlado a partir do Claude Code, Codex, ChatGPT ou qualquer outro cliente ligado ao <mcp>Nessie MCP</mcp>. Ligue uma vez em <strong>As suas definições → Segurança → Nessie MCP</strong>, marque as permissões que deseja conceder e conduza o seu fluxo de engenharia a partir do terminal ou assistente.",
+      "Cada chamada MCP respeita a sua filiação atual na equipa, o acesso ao projeto e as regras de aprovação: publicar um rascunho de <code>development.md</code> continua a pedir aprovação no Nessie, e alterar regras de equipa ou preferências de modelos em Dev exige permissão de administrador."
+    ],
+    "headers": {
+      "area": "O que controla",
+      "tools": "Ferramentas MCP",
+      "access": "Efeito e escopo"
+    },
+    "rows": [
+      [
+        "<strong>Competências dos agentes</strong><br/>Explore o catálogo e defina Disponível, Sempre ou Excluída por competência",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Leitura / Escrita<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Guias de engenharia</strong><br/>Leia, redija e peça a publicação de <code>development.md</code> da equipa ou do projeto",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Leitura / Escrita<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Preferências de modelos em Dev</strong><br/>Leia modelos detetados e atualize modelos predefinidos de codificação e revisão",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Leitura / Escrita<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Saúde e verificações na Visão geral</strong><br/>Leia os 4 cartões operacionais e lacunas, dispense/restaure verificações e resolva regressões",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Leitura / Escrita<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Regras de engenharia memorizadas</strong><br/>Liste, registe, verifique (cumprida ou repetida) e retire regras de projeto ou de equipa",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Leitura / Escrita / Eliminação<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Diagnóstico de retro por rastros</strong><br/>Inspecione focos recentes de erros em ferramentas, ciclos de retry e impacto antes/depois das regras",
+        "<code>nessie_retro_run_traces</code>",
+        "Leitura<br/><code>coding_sessions_read</code>"
+      ]
+    ],
+    "recipeTitle": "Exemplo: audite e ajuste um projeto a partir do Claude Code ou Codex",
+    "recipeSteps": [
+      "Chame <code>nessie_project_list</code> para obter o ID do projeto e depois <code>nessie_project_quality_readiness_get</code> para ver ferramentas em falta, sessões ativas, falhas e erros repetidos.",
+      "Chame <code>nessie_agent_list</code> e <code>nessie_agent_config_get</code> com <code>aspect: \"skills\"</code> e ative as competências pretendidas com <code>nessie_agent_skills_set</code>.",
+      "Reveja ou atualize os modelos predefinidos de revisão e codificação com <code>nessie_dev_model_preferences_get</code> e <code>nessie_dev_model_preferences_set</code>.",
+      "Redija ou melhore o <code>development.md</code> do projeto via <code>nessie_doc_create</code> ou <code>nessie_doc_update</code> e peça aprovação com <code>nessie_doc_publish</code>.",
+      "Execute <code>nessie_retro_run_traces</code> para detetar atrito nas execuções recentes, registe lições duradouras com <code>nessie_correction_record</code> e verifique ou retire regras antigas com <code>nessie_correction_verify</code> e <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "<strong>Os limites de equipa mantêm-se sempre</strong>: projetos, guias, regras memorizadas e rastros de retrospetivas nunca atravessam de uma equipa para outra dentro da organização.",
+      "<strong>Os chats privados continuam privados</strong>: retrospetivas baseadas em rastros analisam apenas canais públicos do projeto (ou a sala onde já está), nunca mensagens diretas privadas ou execuções ligadas a email.",
+      "<strong>A aprovação humana continua a ser sua</strong>: publicar guias, aprovar ações sensíveis e fazer merge de alterações de alto risco mantêm sempre um passo humano claro."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Diagrama do ciclo de entrega de engenharia em seis passos: 1 Ideia e Questionamento, 2 Especificação e Tickets, 3 Construção e Testes, 4 Revisão da Equipa, 5 Verificação ao Vivo e 6 Retro e Regras a voltar ao passo 1.",
+      "caption": "O ciclo de engenharia em seis passos da primeira ideia ao lançamento verificado e aprendizagem em retrospetiva."
+    },
+    "playbooks": {
+      "alt": "Fluxograma que mostra 1 Guia de Equipa, 2 Guia de Projeto e 3 Regras Guardadas a alimentar 4 Chat da Equipa, enquanto 5 Trabalho em Tickets fica limitado ao Guia de Projeto e Regras Guardadas, seguindo para 6 Visão geral do Projeto e de volta a Regras Guardadas.",
+      "caption": "Como guias de equipa, guias de projeto e regras guardadas orientam o chat da equipa e o trabalho focado em tickets."
+    },
+    "models": {
+      "alt": "Ecrã Preferências de modelos em Dev mostrando opções de modelos e esforço para codificação, planeamento e revisão nos computadores ligados.",
+      "caption": "Dev → Preferências de modelos: escolha modelos e níveis de esforço predefinidos para codificação e revisões independentes."
+    },
+    "overviewHub": {
+      "alt": "Diagrama em três colunas mostrando 1 Falhas e Suporte, 2 Revisões e Sessões e 3 Erros Repetidos a convergirem em 4 Visão geral do Projeto, controlado por 5 Nessie Web e Mobile e 6 IA emparelhada via MCP.",
+      "caption": "Os sinais ao vivo do projeto reúnem-se na Visão geral — e podem ser lidos ou controlados a partir do Nessie ou de qualquer cliente MCP."
+    },
+    "overviewDesktop": {
+      "alt": "Visão geral do Projeto no computador com Requer a sua ação, Pulso de engenharia ao vivo, Pressão de clientes e produção, Erros repetidos dos agentes com botões Marcar como cumprida e Retirar, e Lacunas de rastreabilidade de software.",
+      "caption": "Projeto → Visão geral com sinais operacionais ativos, resolução direta de erros e lacunas de rastreabilidade."
+    },
+    "overviewPhone": {
+      "alt": "Visão geral do Projeto no ecrã de um telemóvel empilhando os blocos do projeto e o cartão Requer a sua ação para triagem móvel.",
+      "caption": "Os mesmos sinais operacionais organizam-se de forma limpa no telemóvel para rever aprovações ou alertas em qualquer lugar."
+    },
+    "settingsChecks": {
+      "alt": "Separador Geral das Definições do projeto mostrando o seletor de verificações de qualidade e rastreabilidade de software.",
+      "caption": "Projeto → Definições → Geral: ative ou desative as verificações de qualidade de software e restaure linhas dispensadas."
+    }
+  }
+}

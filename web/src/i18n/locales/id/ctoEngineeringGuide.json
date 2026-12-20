@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Apa yang dicakup panduan ini",
+    "text": [
+      "Berikan agen rekayasa atau CTO cara yang dapat diulang untuk membentuk ide, menulis kode, menjalankan tinjauan multi-model, memeriksa rilis langsung, dan belajar dari kesalahan — tanpa mengulang penjelasan setiap minggu.",
+      "Semua yang ada di halaman ini bekerja di dua tempat: di dalam Nessie di web dan seluler, serta dari alat AI terpasang Anda (Claude Code, Codex, ChatGPT, atau klien MCP apa pun) melalui <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Di mana setiap bagian berada",
+    "items": [
+      "<strong>Agen → Keterampilan</strong>: aktifkan atau nonaktifkan 13 keterampilan rekayasa bawaan untuk agen mana pun.",
+      "<strong>Dokumen</strong> dan <strong>Proyek → Dokumen</strong>: terbitkan buku panduan rekayasa <code>development.md</code> tingkat tim dan khusus proyek.",
+      "<strong>Dev → Preferensi model</strong>: pilih model pengkodean dan tinjauan default beserta tingkat upaya untuk tim Anda.",
+      "<strong>Proyek → Ringkasan</strong>: pantau hal yang memerlukan tindakan Anda, pekerjaan pengkodean aktif, tekanan pelanggan dan crash, kesalahan agen yang berulang, serta alat pelacakan yang belum terhubung.",
+      "<strong>Proyek → Pengaturan → Umum</strong>: aktifkan, sembunyikan, atau pulihkan pemeriksaan kualitas perangkat lunak untuk sebuah proyek.",
+      "<strong>Pengaturan Anda → Keamanan → Nessie MCP</strong>: hubungkan Claude Code, Codex, atau ChatGPT agar Anda dapat membaca dan mengendalikan semua hal di atas dari alur kerja Anda sendiri."
+    ]
+  },
+  "lifecycle": {
+    "title": "Bagaimana pekerjaan bergerak dari ide ke rilis terverifikasi",
+    "text": [
+      "Agen CTO bekerja paling baik ketika mengikuti satu siklus yang jelas alih-alih langsung menyunting kode. Anda tetap memegang kendali atas arah produk, penggabungan berisiko, dan aturan jangka panjang; agen menangani penemuan, implementasi, pemeriksaan, dan persiapan tinjauan."
+    ],
+    "legend": [
+      "<strong>Ide & Tanya Mendalam</strong>: uji permintaan awal dengan pertanyaan singkat dan terfokus sebelum siapa pun menulis kode.",
+      "<strong>Spesifikasi & Tiket</strong>: ubah keputusan yang disepakati menjadi spesifikasi produk ringkas dan tiket kecil yang dapat diuji di <boards>papan proyek</boards>.",
+      "<strong>Bangun & Uji</strong>: tulis pengujian yang gagal terlebih dahulu, implementasikan secara bersih di <computers>Nessie Computer</computers> yang terpasang, dan jalankan pemeriksaan proyek.",
+      "<strong>Tinjauan Tim</strong>: minta model kedua atau peninjau independen memeriksa diff untuk bug, celah keamanan, dan kasus tepi yang terlewat sebelum Anda melihatnya.",
+      "<strong>Pemeriksaan Langsung</strong>: verifikasi build yang diterapkan pada <projects>lingkungan verifikasi langsung</projects> proyek Anda agar alur pengguna nyata berjalan lancar.",
+      "<strong>Retrospektif & Aturan</strong>: periksa proses terbaru untuk menemukan hambatan, simpan aturan permanen agar kesalahan tidak terulang, dan jaga agar <code>development.md</code> tetap mutakhir."
+    ]
+  },
+  "skills": {
+    "title": "Pilih keterampilan rekayasa untuk agen Anda",
+    "text": [
+      "Nessie menyertakan 13 keterampilan rekayasa bawaan. Buka sebuah agen, masuk ke <strong>Keterampilan</strong>, dan pilih cara setiap keterampilan dimuat: <strong>Tersedia</strong> (agen memuatnya kapan pun tugas membutuhkannya), <strong>Selalu</strong> (dimuat di setiap proses), atau <strong>Dikecualikan</strong> (dimatikan).",
+      "Untuk agen CTO atau rekayasa utama khusus, atur <strong>Tinjauan kode</strong> (<code>code-review</code>) dan <strong>Retrospektif rekayasa</strong> (<code>retro</code>) ke <strong>Selalu</strong> jika Anda ingin keduanya aktif secara default, dan biarkan sisanya <strong>Tersedia</strong> agar percakapan tetap terfokus."
+    ],
+    "headers": {
+      "skill": "Keterampilan",
+      "stage": "Tahap",
+      "useWhen": "Gunakan saat Anda ingin agen"
+    },
+    "rows": [
+      ["<strong>Pengenalan CTO</strong><br/><code>cto-onboarding</code>", "Penyiapan", "Menjelajahi repositori, papan, dan dokumen proyek, hanya menanyakan hal yang belum jelas, lalu menyusun atau memperbarui buku panduan <code>development.md</code> tim dan proyek Anda."],
+      ["<strong>Tanya mendalam dengan dokumen</strong><br/><code>grill-with-docs</code>", "Perencanaan", "Mewawancarai Anda secara menyeluruh untuk menyelesaikan ambiguitas desain sebelum pengkodean, berdasarkan dokumen dan basis kode yang ada."],
+      ["<strong>Ke spesifikasi</strong><br/><code>to-spec</code>", "Perencanaan", "Mengubah diskusi yang sudah selaras menjadi spesifikasi produk yang ringkas dan dapat diuji dengan batasan serta contoh yang jelas."],
+      ["<strong>Ke tiket</strong><br/><code>to-tickets</code>", "Perencanaan", "Memecah spesifikasi yang disetujui menjadi tiket irisan vertikal kecil yang dapat diverifikasi secara mandiri di papan proyek."],
+      ["<strong>Desain basis kode</strong><br/><code>codebase-design</code>", "Arsitektur", "Merancang batas modul yang bersih dan menggunakan ulang layar serta helper yang ada sebelum menulis kode baru."],
+      ["<strong>Implementasi</strong><br/><code>implement</code>", "Pembangunan", "Membangun tiket yang disepakati dari awal hingga akhir dengan pengembangan berbasis pengujian, verifikasi nyata, dan pull request bersih di Nessie Computer atau T3 Code."],
+      ["<strong>Diagnosis bug</strong><br/><code>diagnosing-bugs</code>", "Debugging", "Mereproduksi crash atau regresi dengan pengujian yang gagal terlebih dahulu, mengisolasi akar masalah, dan memperbaikinya secara permanen."],
+      ["<strong>Tinjauan kode</strong><br/><code>code-review</code>", "Tinjauan", "Menjalankan tinjauan adversarial bernilai tinggi menggunakan kursi peninjau yang dikonfigurasi, model lintas keluarga, dan aturan tersimpan sebelum penggabungan."],
+      ["<strong>Retrospektif rekayasa</strong><br/><code>retro</code>", "Pembelajaran", "Memeriksa jejak proses terbaru, umpan balik PR, dan aturan tersimpan untuk menghilangkan hambatan, memverifikasi pelajaran lalu, dan memensiunkan aturan usang."],
+      ["<strong>Hubungkan Sentry</strong><br/><code>connect-sentry</code>", "Observabilitas", "Memandu Anda menyambungkan webhook crash Sentry dan pencarian isu baca-saja langsung ke dalam proyek."],
+      ["<strong>Hubungkan Klien ke produk</strong><br/><code>connect-clients-to-product</code>", "Umpan balik", "Menautkan percakapan pelanggan dari Nessie Clients ke backlog rekayasa sambil tetap menjaga batas privasi pelanggan."],
+      ["<strong>Hubungkan sinyal</strong><br/><code>connect-signals</code>", "Observabilitas", "Menghubungkan pelacakan bug, laporan crash, pemantauan server, analitik produk, dan verifikasi langsung untuk menutup celah pelacakan di Ringkasan."],
+      ["<strong>Penjaga janji</strong><br/><code>promise-keeper</code>", "Kualitas", "Menetapkan janji keandalan, kecepatan, atau biaya yang terukur dengan pemeriksaan objektif serta menyambungkan pemeriksaan berkala untuk menjaganya."]
+    ]
+  },
+  "playbooks": {
+    "title": "Pandu setiap proses dengan buku panduan tim dan proyek",
+    "text": [
+      "Alih-alih mengulang aturan Anda di obrolan, terbitkan dokumen singkat bernama <code>development.md</code>. Nessie mendukung dua lapisan yang bekerja sama dengan rapi:",
+      "Terbitkan <strong>buku panduan tim</strong> di <documents>Dokumen</documents> bersama tim Anda untuk standar yang berlaku di setiap repositori (penamaan cabang, kebiasaan PR, aturan keamanan, gaya komunikasi). Terbitkan <strong>buku panduan proyek</strong> di <strong>Proyek → Dokumen</strong> untuk basis kode tertentu (perintah pengujian, langkah penerapan, aturan tinjauan tambahan, dan janji produk)."
+    ],
+    "legend": [
+      "<strong>Buku Panduan Tim</strong>: standar rekayasa tingkat tim di <strong>Dokumen</strong> bersama.",
+      "<strong>Buku Panduan Proyek</strong>: aturan khusus repositori, perintah pengujian, dan janji rilis di <strong>Proyek → Dokumen</strong>.",
+      "<strong>Aturan Tersimpan</strong>: koreksi permanen yang dicatat dari tinjauan dan retrospektif Anda.",
+      "<strong>Obrolan Tim</strong>: percakapan interaktif dengan agen CTO menggabungkan buku panduan tim, buku panduan proyek, dan aturan tersimpan.",
+      "<strong>Pekerjaan Tiket</strong>: sesi tiket latar belakang yang terfokus tetap dibatasi secara ketat pada buku panduan dan aturan proyeknya sendiri, menjaga proyek yang dapat diakses tamu tetap terpisah dari catatan tim.",
+      "<strong>Ringkasan Proyek</strong>: menampilkan setiap aturan tersimpan yang mengalami regresi agar Anda dapat memverifikasi, memensiunkan, atau menjadikannya pemeriksaan otomatis."
+    ],
+    "stepsTitle": "Tulis development.md yang berguna dalam lima menit",
+    "steps": [
+      "Buka <strong>Proyek → Dokumen</strong> (atau <strong>Dokumen</strong> tim untuk standar bersama) dan buat dokumen berjudul <code>development.md</code>.",
+      "Buat tetap di bawah satu halaman. Tunjuk file yang sudah ada di repositori Anda alih-alih menyalin panduan referensi panjang.",
+      "Sebutkan repositori mana saja yang termasuk dalam proyek, cara pengujian dan build dijalankan, serta apa yang harus lulus sebelum pull request siap.",
+      "Cantumkan kapan Anda menginginkan tinjauan tambahan atau keterampilan khusus — misalnya, mewajibkan tinjauan adversarial model kedua pada perubahan autentikasi, penagihan, atau basis data.",
+      "Tuliskan janji yang tidak bisa ditawar (seperti aturan privasi, platform yang didukung, atau batasan desain), lalu terbitkan dokumen agar setiap sesi membaca versi yang disetujui."
+    ],
+    "after": [
+      "Jika Anda membahas detail sensitif dalam pesan langsung pribadi, Nessie tidak pernah menyalinnya diam-diam ke buku panduan bersama — terbitkan standar bersama langsung di <strong>Dokumen</strong> atau setujui draf saat agen mengusulkan pembaruan."
+    ]
+  },
+  "models": {
+    "title": "Atur default pengkodean dan tinjauan multi-model",
+    "text": [
+      "Buka <dev>Dev → Preferensi model</dev> untuk menentukan model dan tingkat upaya mana yang menangani perencanaan, implementasi, perbaikan cepat, dan tinjauan independen di seluruh komputer yang terhubung.",
+      "Memasangkan satu keluarga model untuk menulis kode dengan keluarga model lain untuk tinjauan adversarial membantu menangkap titik buta yang terlewat oleh satu model saja. Perbarui preferensi kapan pun model baru muncul di komputer Anda — atau sesuaikan langsung melalui MCP."
+    ]
+  },
+  "learning": {
+    "title": "Ingat kesalahan dan verifikasi agar tetap teratasi",
+    "text": [
+      "Saat Anda mengoreksi agen selama tinjauan kode, atau saat retrospektif rekayasa menemukan kesalahan berulang, simpan sebagai <strong>koreksi yang diingat</strong> — baik khusus untuk satu proyek maupun untuk seluruh tim.",
+      "Setiap aturan melacak apakah benar-benar dipatuhi dalam pekerjaan berikutnya:"
+    ],
+    "items": [
+      "<strong>Aktif</strong>: ditampilkan kepada agen sebelum sesi pengkodean dan tiket dimulai.",
+      "<strong>Terverifikasi</strong>: setelah tiga pemeriksaan bersih berturut-turut, aturan ditandai terverifikasi sehingga Anda tahu kebiasaan tersebut sudah melekat.",
+      "<strong>Regresi</strong>: jika kesalahan yang sama terulang kembali, aturan dinaikkan ke bagian atas sesi berikutnya dan muncul di kartu <strong>Kesalahan agen berulang</strong> di <strong>Proyek → Ringkasan</strong>.",
+      "<strong>Promosikan atau pensiunkan</strong>: jika aturan mengalami regresi dua kali, ubah menjadi aturan linter permanen atau pengujian otomatis, lalu pilih <strong>Pensiunkan</strong> agar daftar aturan agen tetap ringkas."
+    ],
+    "retroTitle": "Jalankan retrospektif berbasis jejak",
+    "retroText": [
+      "Minta agen CTO Anda menjalankan retrospektif rekayasa setelah sprint, epic, atau minggu yang berat. Alih-alih menebak dari ingatan, agen memeriksa proses selesai dan gagal terbaru di saluran publik proyek untuk menyoroti alat mana yang paling sering gagal, proses mana yang terjebak mencoba ulang langkah rusak yang sama, dan apakah tingkat kesalahan menurun setelah aturan tersimpan terbaru Anda."
+    ]
+  },
+  "overview": {
+    "title": "Kenali masalah lebih awal di Ringkasan Proyek",
+    "text": [
+      "Proyek perangkat lunak menampilkan ringkasan operasional yang tenang dan bebas kebisingan langsung di <strong>Proyek → Ringkasan</strong>. Saat semuanya hijau, tidak ada tambahan yang memenuhi layar. Kartu hanya muncul saat sesuatu memerlukan perhatian atau keputusan Anda:"
+    ],
+    "items": [
+      "<strong>Memerlukan tindakan Anda</strong>: otomatisasi yang dijeda atau rusak, tiket yang menunggu komputer offline, dan persetujuan tertunda yang menunggu keputusan Anda.",
+      "<strong>Denyut rekayasa langsung</strong>: sesi pengkodean aktif dengan model yang digunakan, tiket yang menunggu tinjauan, dan pemeriksaan verifikasi langsung yang gagal.",
+      "<strong>Tekanan pelanggan dan produksi</strong>: tiket crash Sentry yang terbuka dan masalah yang dilaporkan pelanggan yang ditautkan dari Klien.",
+      "<strong>Kesalahan agen berulang</strong>: aturan rekayasa yang mengalami regresi dengan tindakan sekali klik <strong>Tandai dipatuhi</strong> dan <strong>Pensiunkan</strong> langsung di kartu.",
+      "<strong>Celah pelacakan kualitas perangkat lunak</strong>: memeriksa enam hal penting — pelacakan bug, laporan crash (seperti Sentry), pemantauan server, analitik produk atau permintaan pelanggan, target verifikasi langsung, dan <code>development.md</code>. Setiap item yang hilang langsung menautkan ke layar tempat Anda menghubungkannya."
+    ],
+    "manageTitle": "Sembunyikan pemeriksaan yang tidak berlaku",
+    "manageText": [
+      "Pilih <strong>Tidak diperlukan</strong> pada baris pelacakan mana pun yang tidak sesuai dengan proyek, atau sembunyikan seluruh pemeriksaan untuk proyek non-perangkat lunak. Anda dapat mengaktifkan pemeriksaan untuk proyek baru atau memulihkan baris yang ditutup kapan saja di <strong>Proyek → Pengaturan → Umum</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Kendalikan semuanya melalui Nessie MCP",
+    "text": [
+      "Semua yang ada dalam panduan ini dapat diperiksa dan dikendalikan dari Claude Code, Codex, ChatGPT, atau klien terpasang lainnya yang terhubung ke <mcp>Nessie MCP</mcp>. Hubungkan sekali di <strong>Pengaturan Anda → Keamanan → Nessie MCP</strong>, centang cakupan yang ingin Anda pinjamkan, lalu jalankan alur kerja rekayasa Anda dari terminal atau asisten Anda.",
+      "Setiap panggilan MCP menghormati keanggotaan tim langsung, akses proyek, dan aturan persetujuan Anda: menerbitkan draf <code>development.md</code> tetap meminta persetujuan Anda di Nessie, dan mengubah aturan tingkat tim atau preferensi model Dev memerlukan izin admin."
+    ],
+    "headers": {
+      "area": "Yang Anda kendalikan",
+      "tools": "Alat MCP",
+      "access": "Efek & cakupan"
+    },
+    "rows": [
+      ["<strong>Keterampilan agen</strong><br/>Telusuri katalog dan atur Tersedia, Selalu, atau Dikecualikan per keterampilan", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Baca / Tulis<br/><code>agents_read</code>, <code>agents_write</code>"],
+      ["<strong>Buku panduan rekayasa</strong><br/>Baca, susun draf, dan ajukan publikasi <code>development.md</code> tim atau proyek", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Baca / Tulis<br/><code>documents_read</code>, <code>documents_write</code>"],
+      ["<strong>Preferensi model Dev</strong><br/>Baca model yang terdeteksi dan perbarui model pengkodean & tinjauan default", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Baca / Tulis<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
+      ["<strong>Kesehatan & pemeriksaan Ringkasan Proyek</strong><br/>Baca semua 4 kartu sinyal operasional, celah pelacakan, tutup/pulihkan pemeriksaan, selesaikan aturan yang regresi", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Baca / Tulis<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Aturan rekayasa yang diingat</strong><br/>Daftar, catat, verifikasi (dipatuhi atau terulang), dan pensiunkan aturan proyek atau tim", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Baca / Tulis / Hapus<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Diagnostik retro berbasis jejak</strong><br/>Periksa titik panas kesalahan alat terbaru, siklus percobaan ulang berulang, dan dampak aturan sebelum/sesudah", "<code>nessie_retro_run_traces</code>", "Baca<br/><code>coding_sessions_read</code>"]
+    ],
+    "recipeTitle": "Contoh: audit dan sesuaikan proyek dari Claude Code atau Codex",
+    "recipeSteps": [
+      "Panggil <code>nessie_project_list</code> untuk mendapatkan ID proyek Anda, lalu panggil <code>nessie_project_quality_readiness_get</code> untuk memeriksa alat pelacakan yang hilang, sesi aktif, crash, dan kesalahan berulang.",
+      "Panggil <code>nessie_agent_list</code> dan <code>nessie_agent_config_get</code> dengan <code>aspect: \"skills\"</code>, lalu aktifkan keterampilan rekayasa yang Anda inginkan dengan <code>nessie_agent_skills_set</code>.",
+      "Tinjau atau perbarui model tinjauan dan pengkodean default Anda dengan <code>nessie_dev_model_preferences_get</code> dan <code>nessie_dev_model_preferences_set</code>.",
+      "Susun draf atau sempurnakan <code>development.md</code> proyek Anda melalui <code>nessie_doc_create</code> atau <code>nessie_doc_update</code>, lalu minta persetujuan dengan <code>nessie_doc_publish</code>.",
+      "Jalankan <code>nessie_retro_run_traces</code> untuk menemukan hambatan dari proses terbaru, catat pelajaran permanen dengan <code>nessie_correction_record</code>, lalu verifikasi atau pensiunkan aturan lama dengan <code>nessie_correction_verify</code> dan <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "<strong>Batas tim selalu berlaku</strong>: proyek, buku panduan, aturan yang diingat, dan jejak retro tidak pernah melintas dari satu tim ke tim lain dalam satu organisasi.",
+      "<strong>Obrolan pribadi tetap pribadi</strong>: retrospektif berbasis jejak hanya melihat saluran proyek publik (atau ruang tempat Anda berada), tidak pernah pesan langsung pribadi atau proses yang melibatkan email.",
+      "<strong>Persetujuan manusia tetap di tangan Anda</strong>: menerbitkan buku panduan, menyetujui tindakan sensitif, dan menggabungkan perubahan berisiko tinggi selalu menyertakan langkah manusia yang jelas."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Diagram siklus pengiriman rekayasa enam langkah: 1 Ide dan Tanya Mendalam, 2 Spesifikasi dan Tiket, 3 Bangun dan Uji, 4 Tinjauan Tim, 5 Pemeriksaan Langsung, dan 6 Retrospektif dan Aturan yang kembali ke langkah 1.",
+      "caption": "Siklus rekayasa enam langkah dari ide pertama hingga rilis terverifikasi dan pembelajaran retrospektif."
+    },
+    "playbooks": {
+      "alt": "Diagram alur yang menunjukkan 1 Buku Panduan Tim, 2 Buku Panduan Proyek, dan 3 Aturan Tersimpan masuk ke 4 Obrolan Tim, sementara 5 Pekerjaan Tiket tetap dibatasi pada Buku Panduan Proyek dan Aturan Tersimpan, mengalir ke 6 Ringkasan Proyek dan kembali ke Aturan Tersimpan.",
+      "caption": "Bagaimana buku panduan tim, buku panduan proyek, dan aturan tersimpan memandu obrolan tim dan pekerjaan tiket terfokus."
+    },
+    "models": {
+      "alt": "Layar Preferensi model Dev yang menampilkan pilihan model dan tingkat upaya untuk tugas pengkodean, perencanaan, dan tinjauan di komputer yang terhubung.",
+      "caption": "Dev → Preferensi model: pilih model default dan tingkat upaya untuk pengkodean serta tinjauan independen."
+    },
+    "overviewHub": {
+      "alt": "Diagram tiga kolom yang menunjukkan 1 Crash dan Dukungan, 2 Tinjauan dan Sesi, serta 3 Kesalahan Berulang masuk ke 4 Ringkasan Proyek, yang dikendalikan baik dari 5 Nessie Web dan Seluler maupun 6 AI Terpasang melalui MCP.",
+      "caption": "Sinyal proyek langsung bertemu di Ringkasan Proyek — dan dapat dibaca atau dikendalikan dari Nessie atau klien MCP terpasang mana pun."
+    },
+    "overviewDesktop": {
+      "alt": "Ringkasan Proyek di desktop yang menampilkan Memerlukan tindakan Anda, Denyut rekayasa langsung, Tekanan pelanggan dan produksi, Kesalahan agen berulang dengan tombol Tandai dipatuhi dan Pensiunkan, serta Celah pelacakan kualitas perangkat lunak dengan tindakan penyiapan langsung.",
+      "caption": "Proyek → Ringkasan dengan sinyal operasional aktif, penyelesaian kesalahan langsung, dan celah pelacakan."
+    },
+    "overviewPhone": {
+      "alt": "Ringkasan Proyek di layar ponsel yang menumpuk ubin proyek dan kartu Memerlukan tindakan Anda secara rapi untuk triase seluler.",
+      "caption": "Sinyal operasional yang sama tertata rapi di ponsel agar Anda dapat meninjau persetujuan atau peringatan di mana saja."
+    },
+    "settingsChecks": {
+      "alt": "Tab Umum Pengaturan Proyek yang menampilkan tombol aktif/nonaktif pemeriksaan kualitas dan pelacakan perangkat lunak.",
+      "caption": "Proyek → Pengaturan → Umum: aktifkan atau nonaktifkan pemeriksaan kualitas perangkat lunak dan pulihkan baris yang ditutup."
+    }
+  }
+}

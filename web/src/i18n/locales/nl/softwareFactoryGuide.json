@@ -17,7 +17,7 @@
     "title": "Waarvoor het dient",
     "text": [
       "Een softwarefabriek is een project dat zo is opgezet dat een ticket van idee naar een gecontroleerde release gaat zonder dat iemand het hoeft door te geven. Een workflow start het werk, codesessies op je computers schrijven, reviewen en testen het, en jij beslist op de momenten die je hebt gekozen.",
-      "Deze gids zet er vanaf het begin één op. Elk onderdeel heeft ook een eigen gids, met een link op de plek waar je die nodig hebt. Voor wat het voor je team doet en een uitgewerkt voorbeeld, lees <article>Softwarefabriek</article>."
+      "Deze gids zet er vanaf het begin één op. Elk onderdeel heeft ook een eigen gids, met een link op de plek waar je die nodig hebt. Voor wat het voor je team doet en een uitgewerkt voorbeeld, lees <article>Softwarefabriek</article>; voor CTO-vaardigheden, <code>development.md</code>-draaiboeken, onthouden fouten, retro’s en volledige MCP-bediening lees je <cto>CTO & engineering</cto>."
     ]
   },
   "where": {

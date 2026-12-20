@@ -291,6 +291,11 @@
       "navLabel": "Kaxxa tad-dħul",
       "title": "Email u mhux moqrija fil-Kaxxa tad-dħul",
       "summary": "Qabbad il-kaxex, irranġa u wieġeb l-email, ilħaq it-tweġibiet u ibdel messaġġi f’xogħol."
+    },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO u inġinerija",
+      "title": "Ħiliet tas-CTO, playbooks, retros u kontroll MCP",
+      "summary": "Ixgħel ħiliet tal-inġinerija, ikteb playbooks development.md għat-tim u l-proġett, irvedi s-sinjali tas-saħħa f’Ħarsa ġenerali tal-proġett, ftakar korrezzjonijiet u kkontrolla kollox permezz ta’ Nessie MCP."
     }
   }
 }

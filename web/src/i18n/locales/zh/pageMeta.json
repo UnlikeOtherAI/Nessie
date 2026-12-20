@@ -291,6 +291,11 @@
       "navLabel": "收件箱",
       "title": "在收件箱中处理邮件和未读对话",
       "summary": "连接邮箱，整理并回复邮件，跟进回复，把消息变成工作。"
+    },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO 与工程",
+      "title": "CTO 技能、手册、复盘与 MCP 控制",
+      "summary": "启用工程技能，编写团队和项目 development.md 手册，查看项目概览健康信号，记住纠正规则并通过 Nessie MCP 控制一切。"
     }
   }
 }

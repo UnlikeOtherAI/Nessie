@@ -227,6 +227,11 @@
       "title": "Dev: užduotys, kodavimo seansai ir mašinos",
       "summary": "Sekite agentų kuriamas užduotis, skaitykite, ką padarė kiekvienas kodavimo seansas, ir spręskite, kur vyksta darbas ir kiek jo priima kiekviena mašina."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO ir inžinerija",
+      "title": "CTO įgūdžiai, vadovai, retrospektyvos ir MCP valdymas",
+      "summary": "Įjunkite inžinerijos įgūdžius, rašykite komandos ir projekto development.md vadovus, peržiūrėkite Projekto apžvalgos būsenos signalus, įsiminkite pataisymus ir valdykite viską per Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Jūsų DI modeliai",
       "title": "Paleiskite agentus su jau turimu DI",

@@ -291,6 +291,11 @@
       "navLabel": "Prejeto",
       "title": "E-pošta in neprebrano v Prejetem",
       "summary": "Povežite predale, uredite in odgovorite na pošto, nadoknadite odgovore in sporočila spremenite v delo."
+    },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO in razvoj",
+      "title": "Veščine CTO, priročniki, retrospektive in nadzor prek MCP",
+      "summary": "Vklopite razvojne veščine, pišite ekipne in projektne priročnike development.md, pregledujte signale zdravja v Pregledu projekta, zapomnite si popravke in upravljajte vse prek Nessie MCP."
     }
   }
 }

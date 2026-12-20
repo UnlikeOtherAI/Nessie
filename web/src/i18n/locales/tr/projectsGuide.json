@@ -165,10 +165,10 @@
     "text": "Proje Ayarları’nda yayındaki HTTPS sitesini ve gerekiyorsa ekibin test panosunu seçin. Canlı kontroller geçilene kadar iş kaydı açık kalır."
   },
   "qualityReadiness": {
-    "title": "Yazılım izlenebilirlik eksikleri",
+    "title": "Yazılım izlenebilirlik eksikleri ve mühendislik sinyalleri",
     "text": [
-      "Yazılım projelerinde <strong>Genel Bakış</strong>; hata takibi, çökme raporlama (Sentry gibi), sunucu izleme, ürün analitiği veya müşteri geri bildirimi, canlı doğrulama hedefi ve <code>development.md</code> gibi eksik kalite sinyallerini gösterir. Her satır doğrudan kurulum ekranına gider.",
-      "Geçerli olmayan öğeler için <strong>Gerekli değil</strong> seçeneğini, kartı gizlemek için <strong>Yazılım projesi değil</strong> seçeneğini kullanın. Öğeleri geri getirmek veya kontrolleri açmak için <strong>Ayarlar</strong> → <strong>Genel</strong> yolunu izleyin."
+      "Yazılım projelerinde <strong>Genel Bakış</strong>, bir şey dikkat gerektirdiğinde dört sakin operasyonel kart gösterir — <strong>İşleminizi bekliyor</strong>, <strong>Canlı mühendislik nabzı</strong>, <strong>Müşteri ve üretim baskısı</strong> ve <strong>Tekrarlanan ajan hataları</strong> (tek tıklamayla <strong>Korundu olarak işaretle</strong> ve <strong>Kaldır</strong> eylemleriyle) — ayrıca hata takibi, çökme raporlama (Sentry gibi), sunucu izleme, ürün analitiği veya müşteri geri bildirimi, canlı doğrulama hedefi ve <code>development.md</code> için eksik izlenebilirlik kontrollerini listeler. Her satır doğrudan kurulum ekranına gider.",
+      "Geçerli olmayan öğeler için <strong>Gerekli değil</strong> seçeneğini kullanın veya yazılım dışı projeler için kontrolleri gizleyin. Gizlenen öğeleri geri yüklemek veya yeni bir proje için kontrolleri açmak üzere <strong>Ayarlar</strong> → <strong>Genel</strong> yolunu izleyin. Rehberler, retrolar ve MCP hakkında tam kılavuz için <cto>CTO & mühendislik</cto> sayfasına bakın."
     ]
   }
 }

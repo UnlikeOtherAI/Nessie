@@ -165,10 +165,10 @@
     "text": "Veldu útgefinn HTTPS-vef og, ef þarf, prófunarborð teymisins í verkefnisstillingum. Beiðnin helst opin þar til athuganir standast."
   },
   "qualityReadiness": {
-    "title": "Skortur á rakjanleika hugbúnaðar",
+    "title": "Skortur á rakjanleika hugbúnaðar og verkfræðimerki",
     "text": [
-      "Í hugbúnaðarverkefnum merkir <strong>Yfirlit</strong> gæða- og rakningarmerki sem vantar — villurakningu, hrunskýrslur (svo sem Sentry), netþjónavöktun, vörugreiningu eða endurgjöf viðskiptavina, lifandi sannprófunarmarkmið og <code>development.md</code>. Hver lína opnar uppsetninguna beint.",
-      "Veldu <strong>Ekki þörf</strong> við atriði sem eiga ekki við, eða <strong>Ekki hugbúnaðarverkefni</strong> til að fela kortið. Endurheimtu atriði eða kveiktu á athugunum í <strong>Stillingar</strong> → <strong>Almennt</strong>."
+      "Í hugbúnaðarverkefnum sýnir <strong>Yfirlit</strong> fjögur róleg rekstrarkort þegar eitthvað krefst athygli — <strong>Krefst aðgerða þinna</strong>, <strong>Lifandi verkfræðipúls</strong>, <strong>Álag frá viðskiptavinum og framleiðslu</strong> og <strong>Endurtekin mistök umboðsmanna</strong> (með eins-smells aðgerðum <strong>Merkja virka</strong> og <strong>Leggja niður</strong>) — auk rakningarathugana sem vantar fyrir villurakningu, hrunskýrslur (svo sem Sentry), netþjónavöktun, vörugreiningu eða endurgjöf viðskiptavina, lifandi sannprófunarmarkmið og <code>development.md</code>. Hver lína opnar uppsetninguna beint.",
+      "Veldu <strong>Ekki þörf</strong> við atriði sem eiga ekki við, eða feldu athuganirnar fyrir verkefni sem eru ekki hugbúnaður. Endurheimtu atriði eða kveiktu á athugunum fyrir nýtt verkefni í <strong>Stillingar</strong> → <strong>Almennt</strong>. Sjá <cto>CTO og verkfræði</cto> fyrir allan handbókar-, endurlits- og MCP-leiðarvísinn."
     ]
   }
 }

@@ -227,6 +227,11 @@
       "title": "Dev: ticket, sessioni di programmazione e macchine",
       "summary": "Segui i ticket che gli agenti sviluppano, leggi cosa ha fatto ogni sessione di programmazione e decidi dove gira il lavoro e quanto ne accetta ogni macchina."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO e ingegneria",
+      "title": "Competenze CTO, playbook, retrospettive e controllo MCP",
+      "summary": "Abilita le competenze di ingegneria, scrivi i playbook development.md di team e progetto, consulta i segnali di stato nella Panoramica progetto, ricorda le correzioni e controlla tutto tramite Nessie MCP."
+    },
     "localAi": {
       "navLabel": "I tuoi modelli di IA",
       "title": "Esegui i tuoi agenti sull’IA che hai già",

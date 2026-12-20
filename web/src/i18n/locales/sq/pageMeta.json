@@ -291,6 +291,11 @@
       "navLabel": "Kutia hyrëse",
       "title": "Email-i dhe të palexuarat në Kutinë hyrëse",
       "summary": "Lidhni kutitë, rregulloni dhe përgjigjuni email-eve dhe ktheni mesazhet në punë."
+    },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO dhe inxhinieria",
+      "title": "Aftësitë CTO, udhëzuesit, retrospektivat dhe kontrolli MCP",
+      "summary": "Aktivizoni aftësitë inxhinierike, shkruani udhëzuesit development.md të ekipit dhe projektit, shqyrtoni sinjalet e shëndetit në Përmbledhjen e projektit, mbani mend korrigjimet dhe kontrolloni gjithçka përmes Nessie MCP."
     }
   }
 }

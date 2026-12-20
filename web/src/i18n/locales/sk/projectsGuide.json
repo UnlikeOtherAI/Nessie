@@ -165,10 +165,10 @@
     "text": "V nastaveniach projektu vyberte nasadenú stránku HTTPS a prípadne testovaciu nástenku tímu. Úloha zostane otvorená, kým kontroly neprejdú."
   },
   "qualityReadiness": {
-    "title": "Chýbajúce sledovanie kvality softvéru",
+    "title": "Chýbajúce sledovanie kvality softvéru a vývojárske signály",
     "text": [
-      "Pri softvérových projektoch zobrazuje <strong>Prehľad</strong> chýbajúce signály kvality a sledovateľnosti — sledovanie chýb, hlásenie pádov (napr. Sentry), monitoring serverov, produktovú analytiku alebo spätnú väzbu zákazníkov, cieľ živého overenia a <code>development.md</code>. Každý riadok vedie priamo na nastavenie.",
-      "Pri neaktuálnej položke zvoľte <strong>Netreba</strong> alebo <strong>Nie je softvérový projekt</strong> na skrytie karty. Položky obnovíte alebo kontroly zapnete v <strong>Nastavenia</strong> → <strong>Všeobecné</strong>."
+      "Pri softvérových projektoch zobrazuje <strong>Prehľad</strong> štyri pokojné prevádzkové karty, keď si niečo vyžaduje pozornosť — <strong>Vyžaduje vašu akciu</strong>, <strong>Živý vývojársky pulz</strong>, <strong>Tlak od zákazníkov a z produkcie</strong> a <strong>Opakované chyby agentov</strong> (s jednoklikovými akciami <strong>Označiť ako dodržané</strong> a <strong>Vyradiť</strong>) — plus chýbajúce kontroly sledovateľnosti pre sledovanie chýb, hlásenie pádov (napr. Sentry), monitoring serverov, produktovú analytiku alebo spätnú väzbu zákazníkov, cieľ živého overenia a <code>development.md</code>. Každý riadok vedie priamo na obrazovku nastavenia.",
+      "Pri neaktuálnej položke zvoľte <strong>Netreba</strong> alebo skryte kontroly pre neprogramové projekty. Zamietnuté položky obnovíte alebo kontroly pre nový projekt zapnete v <strong>Nastavenia</strong> → <strong>Všeobecné</strong>. Úplného sprievodcu príručkami, retrospektívami a MCP nájdete na stránke <cto>CTO a vývoj</cto>."
     ]
   }
 }

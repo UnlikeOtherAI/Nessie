@@ -222,6 +222,11 @@
       "title": "Dev: 티켓, 코딩 세션, 머신",
       "summary": "에이전트가 개발 중인 티켓을 확인하고, 각 코딩 세션이 한 일을 읽고, 작업을 어디에서 실행하고 각 머신이 얼마나 받을지 정하세요."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO 및 엔지니어링",
+      "title": "CTO 스킬, 플레이북, 회고 및 MCP 제어",
+      "summary": "엔지니어링 스킬을 활성화하고, 팀 및 프로젝트 development.md 플레이북을 작성하며, 프로젝트 개요의 상태 신호를 확인하고, 수정 사항을 기억해 Nessie MCP로 모든 작업을 제어하세요."
+    },
     "localAi": {
       "navLabel": "나만의 AI 모델",
       "title": "보유한 AI로 에이전트 실행",

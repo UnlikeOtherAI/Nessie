@@ -11,6 +11,7 @@ import { GuideFigure, GuideSection } from './guide-section'
 const media = '/media/projects'
 const tags = linkTags({
   boards: '/docs/boards',
+  cto: '/docs/cto-engineering',
   dashboards: '/docs/dashboards',
   development: '/docs/development',
   documents: '/docs/documents',

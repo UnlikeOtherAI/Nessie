@@ -25,14 +25,11 @@ export const agentsSkill: SectionSkill = {
     'Find AGENTS.md and personality.md with nessie_agent_get. Read with nessie_doc_source_read. '
       + 'nessie_doc_source_update saves a draft. The agent still uses the published version. '
       + 'For pendingDrafts, use the Approvals section to review and choose a version with the person.',
-    'Use nessie_trigger_list and nessie_trigger_get to read scheduled failure counts and the reason a trigger paused.',
+    'Use nessie_trigger_list and nessie_trigger_get for scheduled failures, nessie_agent_triggers_list for signed '
+      + 'GitHub or Forgejo delivery proof, and nessie_repository_feedback_history for repair links. '
+      + 'nessie_agent_trigger_write (`action` delete) refuses a trigger that has fired; disable it with `action` update.',
     'No tool here deletes or transfers an agent, sets its portrait or hires a Nessie recruit: the person does '
       + 'that in Nessie.',
-    'Connect, repair or rotate a GitHub or Forgejo sender in a live project conversation with the CTO. '
-      + 'Use nessie_agent_triggers_list to check signed delivery proof before enabling it. '
-      + 'Use nessie_repository_feedback_history for feedback status and the repair link. '
-      + 'nessie_agent_trigger_write (`action` delete) refuses a trigger that has fired. Turn it off with `action` update. '
-      + 'Template tools are for platform super users.',
   ],
   elsewhere: [
     { section: 'documents', for: 'An agent’s instruction files' },

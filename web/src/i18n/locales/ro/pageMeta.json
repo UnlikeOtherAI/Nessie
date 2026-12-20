@@ -291,6 +291,11 @@
       "navLabel": "Mesaje primite",
       "title": "E-mail și necitite în Mesaje primite",
       "summary": "Conectați căsuțele, ordonați și răspundeți la e-mail, recuperați răspunsurile și transformați mesajele în muncă."
+    },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO și inginerie",
+      "title": "Abilități CTO, ghiduri, retrospective și control MCP",
+      "summary": "Activează abilități de inginerie, scrie ghiduri development.md pentru echipă și proiect, urmărește semnalele în Prezentarea generală a proiectului, memorează corecții și controlează totul prin Nessie MCP."
     }
   }
 }

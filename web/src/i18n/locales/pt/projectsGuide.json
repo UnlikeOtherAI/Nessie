@@ -165,10 +165,10 @@
     "text": "Nas definições do projeto, escolha o site HTTPS publicado e, se necessário, um quadro de testes da equipa. O ticket permanece aberto até as verificações passarem."
   },
   "qualityReadiness": {
-    "title": "Lacunas de rastreabilidade de software",
+    "title": "Lacunas de rastreabilidade de software e sinais de engenharia",
     "text": [
-      "Em projetos de software, a <strong>Visão geral</strong> destaca sinais de qualidade e rastreabilidade em falta — rastreamento de bugs, relatórios de falhas (como Sentry), monitorização de servidores, analítica de produto ou feedback de clientes, alvo de verificação ao vivo e <code>development.md</code>. Cada linha abre diretamente a configuração.",
-      "Escolha <strong>Não necessário</strong> em qualquer item que não se aplique, ou <strong>Não é um projeto de software</strong> para ocultar o cartão. Restaure itens ou ative verificações em <strong>Definições</strong> → <strong>Geral</strong>."
+      "Em projetos de software, a <strong>Visão geral</strong> mostra quatro cartões operacionais tranquilos quando algo precisa de atenção — <strong>Requer a sua ação</strong>, <strong>Pulso de engenharia ao vivo</strong>, <strong>Pressão de clientes e produção</strong> e <strong>Erros repetidos dos agentes</strong> (com ações de um clique <strong>Marcar como cumprida</strong> e <strong>Retirar</strong>) — além das verificações em falta para rastreamento de bugs, relatórios de falhas (como Sentry), monitorização de servidores, analítica de produto ou feedback de clientes, alvo de verificação ao vivo e <code>development.md</code>. Cada linha abre diretamente o ecrã de configuração.",
+      "Escolha <strong>Não necessário</strong> em qualquer item que não se aplique, ou oculte as verificações para projetos que não sejam de software. Restaure itens dispensados ou ative verificações para um novo projeto em <strong>Definições</strong> → <strong>Geral</strong>. Consulte <cto>CTO e engenharia</cto> para o guia completo de playbooks, retrospetivas e MCP."
     ]
   }
 }

@@ -165,10 +165,10 @@
     "text": "在项目设置中选择已部署的 HTTPS 站点，并按需选择团队内的测试看板。在实时检查通过前，工单保持未完成。"
   },
   "qualityReadiness": {
-    "title": "软件质量与可追踪性缺口",
+    "title": "软件质量与可追踪性缺口及工程信号",
     "text": [
-      "在软件项目中，<strong>概览</strong>会提示尚未接入的质量与可追踪性信号——缺陷追踪、崩溃报告（如 Sentry）、服务器监控、产品分析或客户反馈、实时验证目标以及 <code>development.md</code>。每一行都会直接跳转到对应配置页面。",
-      "对不适用的项目点击<strong>不需要</strong>，或点击<strong>不是软件项目</strong>隐藏该卡片。你随时可以在<strong>设置</strong> → <strong>常规</strong>中恢复已忽略项或开启检查。"
+      "在软件项目中，当有事项需要关注时，<strong>概览</strong>会展示四张安静的运维卡片——<strong>需要你处理</strong>、<strong>实时工程脉搏</strong>、<strong>客户与生产压力</strong>以及<strong>重复出现的智能体错误</strong>（提供一键<strong>标记为已遵守</strong>和<strong>退役</strong>操作）——并列出缺失的可追踪性检查：缺陷追踪、崩溃报告（如 Sentry）、服务器监控、产品分析或客户反馈、实时验证目标以及 <code>development.md</code>。每一行都会直接跳转到对应配置页面。",
+      "对不适用的项目点击<strong>不需要</strong>，或为非软件项目隐藏这些检查。你随时可以在<strong>设置</strong> → <strong>常规</strong>中恢复已忽略项或为新项目开启检查。完整手册、复盘与 MCP 指南请参阅<cto>CTO 与工程</cto>。"
     ]
   }
 }

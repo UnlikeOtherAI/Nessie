@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Mitä tämä opas kattaa",
+    "text": [
+      "Anna kehitys- tai CTO-agentille toistettava tapa muotoilla ideoita, kirjoittaa koodia, ajaa monimallisia katselmuksia, tarkistaa julkaistut versiot ja oppia virheistä — ilman että sinun tarvitsee toistaa samoja ohjeita joka viikko.",
+      "Kaikki tällä sivulla toimii kahdessa paikassa: Nessiessä verkossa ja mobiilissa sekä yhdistetyistä tekoälytyökaluistasi (Claude Code, Codex, ChatGPT tai mikä tahansa MCP-asiakas) <mcp>Nessie MCP:n</mcp> kautta."
+    ]
+  },
+  "where": {
+    "title": "Mistä kukin osa löytyy",
+    "items": [
+      "<strong>Agentti → Taidot</strong>: ota 13 sisäänrakennettua kehitystaitoa käyttöön tai poista ne käytöstä mille tahansa agentille.",
+      "<strong>Dokumentit</strong> ja <strong>Projekti → Dokumentit</strong>: julkaise koko tiimin ja projektikohtaiset <code>development.md</code>-kehityskirjat.",
+      "<strong>Dev → Malliasetukset</strong>: valitse tiimillesi oletusmallit ja vaikeustasot koodaukseen ja katselmuksiin.",
+      "<strong>Projekti → Yleiskatsaus</strong>: seuraa toimiasi vaativia asioita, aktiivista koodaustyötä, asiakas- ja kaatumispainetta, agenttien toistuvia virheitä sekä puuttuvia seurantatyökaluja.",
+      "<strong>Projekti → Asetukset → Yleiset</strong>: ota projektin ohjelmiston laatutarkistukset käyttöön, piilota ne tai palauta ne.",
+      "<strong>Omat asetukset → Turvallisuus → Nessie MCP</strong>: yhdistä Claude Code, Codex tai ChatGPT, jotta voit lukea ja hallita kaikkea edellä mainittua omasta työnkulustasi."
+    ]
+  },
+  "lifecycle": {
+    "title": "Miten työ etenee ideasta varmistettuun julkaisuun",
+    "text": [
+      "CTO-agentti toimii parhaiten, kun se noudattaa yhtä selkeää kehää sen sijaan, että se hyppäisi suoraan muokkaamaan koodia. Sinä pidät vastuun tuotesuunnasta, riskialttiista yhdistämisistä ja pitkän aikavälin säännöistä; agentti hoitaa selvityksen, toteutuksen, tarkistukset ja katselmuksen valmistelun."
+    ],
+    "legend": [
+      "<strong>Idea ja haastaminen</strong>: testaa alustavaa pyyntöä lyhyillä ja kohdennetuilla kysymyksillä ennen kuin kukaan kirjoittaa koodia.",
+      "<strong>Määrittely ja tiketit</strong>: muuta sovitut päätökset tiiviiksi, testattavaksi tuotemäärittelyksi ja pieniksi tiketeiksi <boards>projektitaululle</boards>.",
+      "<strong>Toteutus ja testit</strong>: kirjoita ensin epäonnistuvat testit, toteuta muutos siististi yhdistetyllä <computers>Nessie Computerilla</computers> ja aja projektin tarkistukset.",
+      "<strong>Tiimikatselmus</strong>: pyydä toista mallia tai katselmoijaa tarkistamaan diff virheiden, tietoturva-aukkojen ja puuttuvien reunatapausten varalta ennen kuin näet sen.",
+      "<strong>Live-tarkistus</strong>: varmista julkaistu versio projektin <projects>live-tarkistusympäristössä</projects>, jotta oikeat käyttäjäpolut menevät läpi.",
+      "<strong>Retro ja säännöt</strong>: tutki viimeaikaisia ajoja kitkakohtien varalta, tallenna kestävät säännöt virheiden toistumisen estämiseksi ja pidä <code>development.md</code> ajan tasalla."
+    ]
+  },
+  "skills": {
+    "title": "Valitse agentillesi kehitystaidot",
+    "text": [
+      "Nessie sisältää 13 sisäänrakennettua kehitystaitoa. Avaa agentti, siirry kohtaan <strong>Taidot</strong> ja valitse, miten kukin taito ladataan: <strong>Saatavilla</strong> (agentti lataa sen aina kun tehtävä vaatii sitä), <strong>Aina</strong> (ladataan jokaisella ajolla) tai <strong>Poissuljettu</strong> (pois päältä).",
+      "Omistetulle CTO- tai pääkehitysagentille voit asettaa taidot <strong>Koodikatselmus</strong> (<code>code-review</code>) ja <strong>Kehitysretro</strong> (<code>retro</code>) tilaan <strong>Aina</strong>, jos haluat niiden olevan oletuksena aktiivisia, ja pitää muut tilassa <strong>Saatavilla</strong>, jotta keskustelut pysyvät selkeinä."
+    ],
+    "headers": {
+      "skill": "Taito",
+      "stage": "Vaihe",
+      "useWhen": "Käytä, kun haluat agentin"
+    },
+    "rows": [
+      ["<strong>CTO-perehdytys</strong><br/><code>cto-onboarding</code>", "Käyttöönotto", "Tutkivan projektin arkistot, taulut ja dokumentit, kysyvän vain puuttuvat kysymykset ja laativan tai päivittävän tiimin ja projektin <code>development.md</code>-käsikirjat."],
+      ["<strong>Haasta dokumenttien kanssa</strong><br/><code>grill-with-docs</code>", "Suunnittelu", "Haastattelevan sinua perusteellisesti suunnittelun epäselvyyksien ratkaisemiseksi ennen koodausta olemassa oleviin dokumentteihin ja koodikantaan tukeutuen."],
+      ["<strong>Määrittelyksi</strong><br/><code>to-spec</code>", "Suunnittelu", "Muuttavan yhtenäisen keskustelun tiiviiksi, testattavaksi tuotemäärittelyksi selkeine rajoineen ja esimerkkeineen."],
+      ["<strong>Tiketeiksi</strong><br/><code>to-tickets</code>", "Suunnittelu", "Pilkkovan hyväksytyn määrittelyn pieniksi, erikseen varmennettaviksi pystysuuntaisiksi tiketeiksi projektitaululle."],
+      ["<strong>Koodikannan suunnittelu</strong><br/><code>codebase-design</code>", "Arkkitehtuuri", "Suunnittelevan selkeät moduulirajat ja käyttävän olemassa olevia näkymiä ja apufunktioita uudelleen ennen uuden koodin kirjoittamista."],
+      ["<strong>Toteuta</strong><br/><code>implement</code>", "Rakentaminen", "Rakentavan sovitun tiketin alusta loppuun testivetoisella kehityksellä, oikealla varmennuksella ja siistillä pull requestilla Nessie Computerissa tai T3 Codessa."],
+      ["<strong>Bugien diagnosointi</strong><br/><code>diagnosing-bugs</code>", "Virheenjäljitys", "Toistavan kaatumisen tai regression ensin epäonnistuvalla testillä, eristävän juurisyyn ja korjaavan sen pysyvästi."],
+      ["<strong>Koodikatselmus</strong><br/><code>code-review</code>", "Katselmus", "Ajavan korkean signaalin kriittisen katselmuksen määritetyillä katselmoijilla, eri malliperheillä ja tallennetuilla säännöillä ennen yhdistämistä."],
+      ["<strong>Kehitysretro</strong><br/><code>retro</code>", "Oppiminen", "Tutkivan viimeaikaisten ajojen jälkiä, PR-palautetta ja tallennettuja sääntöjä kitkan vähentämiseksi, aiempien oppien varmistamiseksi ja vanhentuneiden sääntöjen poistamiseksi."],
+      ["<strong>Yhdistä Sentry</strong><br/><code>connect-sentry</code>", "Havaittavuus", "Opastavan sinua Sentryn kaatumiswebhookien ja vain luku -tyyppisten ongelmahakujen kytkemisessä suoraan projektiin."],
+      ["<strong>Yhdistä Clients tuotteeseen</strong><br/><code>connect-clients-to-product</code>", "Palaute", "Linkittävän asiakaskeskusteluja Nessie Clientsista kehitysjonoon säilyttäen asiakkaiden yksityisyysrajat ehjinä."],
+      ["<strong>Yhdistä signaalit</strong><br/><code>connect-signals</code>", "Havaittavuus", "Yhdistävän virheenseurannan, kaatumisraportit, palvelinvalvonnan, tuoteanalytiikan ja live-tarkistuksen Yleiskatsauksen seurantapuutteiden korjaamiseksi."],
+      ["<strong>Lupausten vartija</strong><br/><code>promise-keeper</code>", "Laatu", "Määrittelevän mitattavia luotettavuus-, nopeus- tai kustannuslupauksia objektiivisine tarkistuksineen ja kytkevän toistuvia tarkistuskierroksia niiden ylläpitämiseksi."]
+    ]
+  },
+  "playbooks": {
+    "title": "Ohjaa jokaista ajoa tiimin ja projektin käsikirjoilla",
+    "text": [
+      "Sen sijaan että toistaisit sääntöjäsi keskustelussa, julkaise lyhyt dokumentti nimeltä <code>development.md</code>. Nessie tukee kahta kerrosta, jotka toimivat saumattomasti yhdessä:",
+      "Julkaise <strong>tiimin käsikirja</strong> tiimin jaetuissa <documents>Dokumenteissa</documents> standardeille, jotka koskevat jokaista arkistoa (haarojen nimeäminen, PR-käytännöt, tietoturvasäännöt, viestintätyyli). Julkaise <strong>projektin käsikirja</strong> kohdassa <strong>Projekti → Dokumentit</strong> kyseistä koodikantaa varten (testikomennot, julkaisuvaiheet, lisäkatselmussäännöt ja tuotelupaukset)."
+    ],
+    "legend": [
+      "<strong>Tiimin käsikirja</strong>: koko tiimin kehitysstandardit jaetuissa <strong>Dokumenteissa</strong>.",
+      "<strong>Projektin käsikirja</strong>: arkistokohtaiset säännöt, testikomennot ja julkaisulupaukset kohdassa <strong>Projekti → Dokumentit</strong>.",
+      "<strong>Tallennetut säännöt</strong>: katselmuksista ja retrospektiiveistä kirjatut kestävät korjaukset.",
+      "<strong>Tiimikeskustelu</strong>: vuorovaikutteiset keskustelut CTO-agentin kanssa yhdistävät tiimin käsikirjan, projektin käsikirjan ja tallennetut säännöt.",
+      "<strong>Tikettityö</strong>: taustalla ajettavat tiketti-istunnot rajautuvat tiukasti projektin omaan käsikirjaan ja sääntöihin, jolloin vieraille näkyvät projektit pysyvät erillään tiimin sisäisistä muistiinpanoista.",
+      "<strong>Projektin yleiskatsaus</strong>: nostaa esiin kaikki tallennetut säännöt, joissa tapahtuu regressio, jotta voit varmistaa, poistaa tai muuntaa ne automaattiseksi tarkistukseksi."
+    ],
+    "stepsTitle": "Kirjoita hyödyllinen development.md viidessä minuutissa",
+    "steps": [
+      "Avaa <strong>Projekti → Dokumentit</strong> (tai tiimin <strong>Dokumentit</strong> jaetuille standardeille) ja luo dokumentti nimeltä <code>development.md</code>.",
+      "Pidä se alle sivun mittaisena. Viittaa arkiston olemassa oleviin tiedostoihin sen sijaan, että kopioisit pitkiä käsikirjoja.",
+      "Kerro, mitkä arkistot kuuluvat projektiin, miten testit ja käännökset ajetaan ja minkä on mentävä läpi ennen kuin pull request on valmis.",
+      "Listaa, milloin haluat lisäkatselmuksia tai tiettyjä taitoja — esimerkiksi toisen mallin kriittisen katselmuksen todennus-, laskutus- tai tietokantamuutoksiin.",
+      "Kirjoita ylös ehdottomat lupaukset (kuten tietosuojasäännöt, tuetut alustat tai suunnittelurajoitukset) ja julkaise dokumentti, jotta jokainen istunto lukee hyväksytyn version."
+    ],
+    "after": [
+      "Jos käsittelet arkaluonteisia tietoja yksityisessä suoraviestissä, Nessie ei koskaan kopioi niitä hiljaisesti jaettuun käsikirjaan — julkaise jaetut standardit suoraan <strong>Dokumenteissa</strong> tai hyväksy luonnos, kun agentti ehdottaa päivitystä."
+    ]
+  },
+  "models": {
+    "title": "Aseta koodauksen ja monimallisen katselmuksen oletukset",
+    "text": [
+      "Avaa <dev>Dev → Malliasetukset</dev> päättääksesi, mitkä mallit ja vaikeustasot hoitavat suunnittelun, toteutuksen, nopeat korjaukset ja riippumattomat katselmukset yhdistetyillä koneillasi.",
+      "Yhden malliperheen käyttäminen koodin kirjoittamiseen ja toisen kriittiseen katselmukseen paljastaa sokeita pisteitä, joita yksi malli ei huomaa. Päivitä asetuksia aina kun koneillesi tulee uusia malleja — tai säädä niitä suoraan MCP:stä."
+    ]
+  },
+  "learning": {
+    "title": "Muista virheet ja varmista, että ne pysyvät korjattuina",
+    "text": [
+      "Kun korjaat agenttia koodikatselmuksen aikana tai kun kehitysretro paljastaa toistuvan virheen, tallenna se <strong>muistettuna korjauksena</strong> — joko yhden projektin tai koko tiimin tasolle.",
+      "Jokainen sääntö seuraa, pitääkö se todella myöhemmässä työssä:"
+    ],
+    "items": [
+      "<strong>Aktiivinen</strong>: näytetään agenteillesi ennen koodaus- ja tiketti-istuntojen alkua.",
+      "<strong>Varmennettu</strong>: kolmen peräkkäisen puhtaan tarkistuksen jälkeen sääntö merkitään varmennetuksi, jotta tiedät tavan juurtuneen.",
+      "<strong>Taantunut</strong>: jos sama virhe palaa, sääntö nostetaan tulevien istuntojen kärkeen ja se näkyy kortissa <strong>Agentin toistuvat virheet</strong> kohdassa <strong>Projekti → Yleiskatsaus</strong>.",
+      "<strong>Muunna tarkistukseksi tai poista käytöstä</strong>: kun sääntö taantuu kahdesti, tee siitä pysyvä linter-sääntö tai automaattitesti ja valitse sitten <strong>Poista käytöstä</strong>, jotta agentin sääntölista pysyy kevyenä."
+    ],
+    "retroTitle": "Aja jälkipohjaisia retrospektiivejä",
+    "retroText": [
+      "Pyydä CTO-agenttia ajamaan kehitysretro sprintin, eepoksen tai raskaan viikon jälkeen. Muistinvaraisen arvailun sijaan agentti tutkii viimeaikaiset valmiit ja epäonnistuneet ajot projektin julkisilla kanavilla nostaakseen esiin, mitkä työkalut epäonnistuivat useimmin, mitkä ajot jäivät jumiin yrittämään samaa rikkinäistä vaihetta uudelleen ja laskivatko virhemäärät uusimman tallennetun säännön jälkeen."
+    ]
+  },
+  "overview": {
+    "title": "Huomaa ongelmat ajoissa Projektin yleiskatsauksessa",
+    "text": [
+      "Ohjelmistoprojektit näyttävät rauhallisen, kohinattoman tilannekuvan suoraan kohdassa <strong>Projekti → Yleiskatsaus</strong>. Kun kaikki on vihreää, mikään ylimääräinen ei täytä näyttöä. Kortit ilmestyvät vain, kun jokin vaatii huomiotasi tai päätöksesi:"
+    ],
+    "items": [
+      "<strong>Vaatii toimiasi</strong>: keskeytetyt tai rikkinäiset automaatiot, offline-konetta odottavat tiketit sekä hyväksyntääsi odottavat pyynnöt.",
+      "<strong>Reaaliaikainen kehityspulssi</strong>: aktiiviset koodausistunnot ja niissä käytettävä malli, katselmusta odottavat tiketit ja epäonnistuneet live-tarkistukset.",
+      "<strong>Asiakas- ja tuotantopaine</strong>: avoimet Sentry-kaatumistiketit ja Clientsista linkitetyt asiakkaiden ilmoittamat ongelmat.",
+      "<strong>Agentin toistuvat virheet</strong>: taantuneet kehityssäännöt, joissa on yhden napsautuksen toiminnot <strong>Merkitse pidetyksi</strong> ja <strong>Poista käytöstä</strong> suoraan kortissa.",
+      "<strong>Ohjelmiston seurattavuuden puutteet</strong>: tarkistaa kuusi olennaista asiaa — virheenseuranta, kaatumisraportit (kuten Sentry), palvelinvalvonta, tuoteanalytiikka tai asiakaskysyntä, live-tarkistuskohde ja <code>development.md</code>. Jokainen puuttuva kohde linkittää suoraan sen määritysnäkymään."
+    ],
+    "manageTitle": "Hiljennä tarkistukset, jotka eivät koske projektia",
+    "manageText": [
+      "Valitse <strong>Ei tarvita</strong> mille tahansa seurattavuusriville, joka ei sovi projektiin, tai piilota tarkistukset kokonaan muissa kuin ohjelmistoprojekteissa. Voit ottaa tarkistukset käyttöön uudessa projektissa tai palauttaa piilotetut rivit milloin tahansa kohdassa <strong>Projekti → Asetukset → Yleiset</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Hallitse kaikkea Nessie MCP:n kautta",
+    "text": [
+      "Kaikkea tässä oppaassa voi tarkastella ja hallita Claude Codesta, Codexista, ChatGPT:stä tai mistä tahansa muusta <mcp>Nessie MCP:hen</mcp> yhdistetystä asiakkaasta. Yhdistä kerran kohdassa <strong>Omat asetukset → Turvallisuus → Nessie MCP</strong>, valitse lainattavat käyttöoikeudet ja aja kehitystyönkulkuasi terminaalista tai assistentista.",
+      "Jokainen MCP-kutsu noudattaa ajantasaista tiimijäsenyyttäsi, projektin käyttöoikeuksia ja hyväksyntäsääntöjä: <code>development.md</code>-luonnoksen julkaiseminen pyytää yhä hyväksyntäsi Nessiessä, ja tiimitason sääntöjen tai Dev-malliasetusten muuttaminen vaatii ylläpitäjän oikeudet."
+    ],
+    "headers": {
+      "area": "Mitä hallitset",
+      "tools": "MCP-työkalut",
+      "access": "Vaikutus ja oikeus"
+    },
+    "rows": [
+      ["<strong>Agentin taidot</strong><br/>Selaa valikoimaa ja aseta kunkin taidon tilaksi Saatavilla, Aina tai Poissuljettu", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Luku / Kirjoitus<br/><code>agents_read</code>, <code>agents_write</code>"],
+      ["<strong>Kehityskäsikirjat</strong><br/>Lue, luonnostele ja pyydä julkaisemaan tiimin tai projektin <code>development.md</code>", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Luku / Kirjoitus<br/><code>documents_read</code>, <code>documents_write</code>"],
+      ["<strong>Dev-malliasetukset</strong><br/>Lue havaitut mallit ja päivitä oletusarvoiset koodaus- ja katselmusmallit", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Luku / Kirjoitus<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
+      ["<strong>Projektin yleiskatsauksen tila ja tarkistukset</strong><br/>Lue kaikki 4 toiminnallista signaalikorttia ja seurantapuutteet, piilota/palauta tarkistuksia ja ratkaise taantuneita sääntöjä", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Luku / Kirjoitus<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Muistetut kehityssäännöt</strong><br/>Listaa, kirjaa, varmenna (pidetty tai toistunut) ja poista käytöstä projekti- tai tiimisääntöjä", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Luku / Kirjoitus / Poisto<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Jäljepohjainen retrodiagnostiikka</strong><br/>Tutki viimeaikaisia työkaluvirheiden keskittymiä, toistuvia uudelleenyrityssilmukoita ja säännön vaikutusta ennen/jälkeen", "<code>nessie_retro_run_traces</code>", "Luku<br/><code>coding_sessions_read</code>"]
+    ],
+    "recipeTitle": "Esimerkki: tarkista ja viritä projekti Claude Codesta tai Codexista",
+    "recipeSteps": [
+      "Kutsu <code>nessie_project_list</code> saadaksesi projektisi tunnuksen ja kutsu sitten <code>nessie_project_quality_readiness_get</code> nähdäksesi puuttuvat seurantatyökalut, aktiiviset istunnot, kaatumiset ja toistuvat virheet.",
+      "Kutsu <code>nessie_agent_list</code> ja <code>nessie_agent_config_get</code> parametrilla <code>aspect: \"skills\"</code>, ja ota haluamasi kehitystaidot käyttöön työkalulla <code>nessie_agent_skills_set</code>.",
+      "Tarkista tai päivitä oletusarvoiset katselmus- ja koodausmallisi työkaluilla <code>nessie_dev_model_preferences_get</code> ja <code>nessie_dev_model_preferences_set</code>.",
+      "Luonnostele tai hio projektisi <code>development.md</code> työkaluilla <code>nessie_doc_create</code> tai <code>nessie_doc_update</code> ja pyydä sitten hyväksyntää työkalulla <code>nessie_doc_publish</code>.",
+      "Aja <code>nessie_retro_run_traces</code> löytääksesi kitkaa viimeaikaisista ajoista, kirjaa kestävät opit työkalulla <code>nessie_correction_record</code> ja varmenna tai poista vanhoja sääntöjä työkaluilla <code>nessie_correction_verify</code> ja <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "<strong>Tiimirajat pitävät aina</strong>: projektit, käsikirjat, muistetut säännöt ja retrojäljet eivät koskaan siirry tiimistä toiseen organisaation sisällä.",
+      "<strong>Yksityiset keskustelut pysyvät yksityisinä</strong>: jälkipohjaiset retrospektiivit tutkivat vain projektin julkisia kanavia (tai huonetta, jossa jo olet), eivät koskaan yksityisiä suoraviestejä tai sähköpostiin kytkeytyviä ajoja.",
+      "<strong>Ihmisen hyväksyntä pysyy sinulla</strong>: käsikirjojen julkaisu, arkaluonteisten toimien hyväksyntä ja suuren riskin muutosten yhdistäminen säilyttävät aina selkeän ihmisvaiheen."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Kuusivaiheinen kehityksen toimituskaavio: 1 Idea ja haastaminen, 2 Määrittely ja tiketit, 3 Toteutus ja testit, 4 Tiimikatselmus, 5 Live-tarkistus sekä 6 Retro ja säännöt takaisin vaiheeseen 1.",
+      "caption": "Kuusivaiheinen kehityskehä ensimmäisestä ideasta varmistettuun julkaisuun ja retrospektiiviseen oppimiseen."
+    },
+    "playbooks": {
+      "alt": "Vuokaavio, jossa 1 Tiimin käsikirja, 2 Projektin käsikirja ja 3 Tallennetut säännöt ruokkivat 4 Tiimikeskustelua, kun taas 5 Tikettityö rajautuu Projektin käsikirjaan ja Tallennettuihin sääntöihin ja virtaa 6 Projektin yleiskatsaukseen palaten Tallennettuihin sääntöihin.",
+      "caption": "Miten tiimin käsikirjat, projektin käsikirjat ja tallennetut säännöt ohjaavat tiimikeskustelua ja kohdennettua tikettityötä."
+    },
+    "models": {
+      "alt": "Dev Malliasetukset -näkymä, joka näyttää malli- ja vaikeustasovalinnat koodaus-, suunnittelu- ja katselmustehtäviin yhdistetyillä koneilla.",
+      "caption": "Dev → Malliasetukset: valitse oletusmallit ja vaikeustasot koodaukseen ja riippumattomiin katselmuksiin."
+    },
+    "overviewHub": {
+      "alt": "Kolmisarakkeinen kaavio, jossa 1 Kaatumiset ja tuki, 2 Katselmukset ja istunnot sekä 3 Toistuvat virheet syöttävät tietoja 4 Projektin yleiskatsaukseen, jota hallitaan sekä 5 Nessie-verkosta ja mobiilista että 6 yhdistetystä tekoälystä MCP:n kautta.",
+      "caption": "Projektin live-signaalit kohtaavat Projektin yleiskatsauksessa — ja niitä voi lukea tai hallita Nessiessä tai missä tahansa yhdistetyssä MCP-asiakkaassa."
+    },
+    "overviewDesktop": {
+      "alt": "Projektin yleiskatsaus työpöydällä näyttäen Vaatii toimiasi, Reaaliaikainen kehityspulssi, Asiakas- ja tuotantopaine, Agentin toistuvat virheet painikkeilla Merkitse pidetyksi ja Poista käytöstä sekä Ohjelmiston seurattavuuden puutteet suorin määritystoiminnoin.",
+      "caption": "Projekti → Yleiskatsaus aktiivisilla toiminnallisilla signaaleilla, virheiden pikaratkaisulla ja seurantapuutteilla."
+    },
+    "overviewPhone": {
+      "alt": "Projektin yleiskatsaus puhelimen näytöllä pinoten projektiruudut ja Vaatii toimiasi -kortin siististi mobiililuokittelua varten.",
+      "caption": "Samat toiminnalliset signaalit pinoontuvat siististi mobiilissa, jotta voit käsitellä hyväksyntöjä tai hälytyksiä missä tahansa."
+    },
+    "settingsChecks": {
+      "alt": "Projektin asetusten Yleiset-välilehti, jossa näkyy ohjelmiston laatu- ja seurattavuustarkistusten kytkin.",
+      "caption": "Projekti → Asetukset → Yleiset: ota ohjelmiston laatutarkistukset käyttöön tai pois päältä ja palauta piilotetut rivit."
+    }
+  }
+}

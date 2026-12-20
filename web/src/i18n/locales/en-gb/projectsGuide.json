@@ -165,10 +165,10 @@
     "text": "In Project Settings, enter the deployed API address, such as https://api.nessie.works, and select an optional test board in your team. For a manual Forgejo merge record, also set that project’s Forgejo repository URL. A ticket that requires live verification stays open until its live Evals pass. If a person needs to finish a step, complete it and select Check again."
   },
   "qualityReadiness": {
-    "title": "Software trackability gaps",
+    "title": "Software trackability gaps and engineering signals",
     "text": [
-      "On software projects, <strong>Overview</strong> flags missing quality and trackability signals — bug tracking, crash reporting (such as Sentry), server monitoring, product analytics or customer feedback, a live verification target, and <code>development.md</code>. Each row links straight to the setup screen.",
-      "Choose <strong>Not needed</strong> on any item that does not apply, or <strong>Not a software project</strong> to hide the card. Restore dismissed items or turn checks on for a new project in <strong>Settings</strong> → <strong>General</strong>."
+      "On software projects, <strong>Overview</strong> shows four calm operational cards when something needs attention — <strong>Needs your action</strong>, <strong>Live engineering pulse</strong>, <strong>Customer and production pressure</strong>, and <strong>Repeated agent mistakes</strong> (with one-click <strong>Mark kept</strong> and <strong>Retire</strong> actions) — plus missing trackability checks for bug tracking, crash reporting (such as Sentry), server monitoring, product analytics or customer feedback, a live verification target, and <code>development.md</code>. Each row links straight to the setup screen.",
+      "Choose <strong>Not needed</strong> on any item that does not apply, or hide checks for non-software projects. Restore dismissed items or turn checks on for a new project in <strong>Settings</strong> → <strong>General</strong>. See <cto>CTO & engineering</cto> for the full playbook, retro and MCP guide."
     ]
   }
 }

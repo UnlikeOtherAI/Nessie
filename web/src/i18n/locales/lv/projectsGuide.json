@@ -165,10 +165,10 @@
     "text": "Projekta iestatījumos izvēlieties izvietoto HTTPS vietni un, ja vajadzīgs, komandas testa dēli. Uzdevums paliek atvērts, līdz pārbaudes ir sekmīgas."
   },
   "qualityReadiness": {
-    "title": "Programmatūras izsekojamības trūkumi",
+    "title": "Programmatūras izsekojamības trūkumi un inženierijas signāli",
     "text": [
-      "Programmatūras projektos sadaļa <strong>Pārskats</strong> norāda trūkstošos kvalitātes un izsekojamības signālus — kļūdu izsekošanu, avāriju ziņojumus (piem., Sentry), serveru uzraudzību, produkta analītiku vai klientu atsauksmes, tiešās pārbaudes mērķi un <code>development.md</code>. Katra rinda ved tieši uz iestatīšanu.",
-      "Nevajadzīgam vienumam izvēlieties <strong>Nav nepieciešams</strong> vai <strong>Nav programmatūras projekts</strong>, lai paslēptu kartīti. Atjaunojiet vienumus vai ieslēdziet pārbaudes sadaļā <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>."
+      "Programmatūras projektos sadaļa <strong>Pārskats</strong> parāda četras mierīgas darbības kartītes, kad kaut kam nepieciešama uzmanība — <strong>Nepieciešama jūsu rīcība</strong>, <strong>Tiešais inženierijas pulss</strong>, <strong>Klientu un ražošanas spiediens</strong> un <strong>Atkārtotas aģenta kļūdas</strong> (ar viena klikšķa darbībām <strong>Atzīmēt kā ievērotu</strong> un <strong>Atcelt</strong>) — kā arī trūkstošās izsekojamības pārbaudes kļūdu izsekošanai, avāriju ziņojumiem (piem., Sentry), serveru uzraudzībai, produkta analītikai vai klientu atsauksmēm, tiešās pārbaudes mērķim un <code>development.md</code>. Katra rinda ved tieši uz iestatīšanu.",
+      "Nevajadzīgam vienumam izvēlieties <strong>Nav nepieciešams</strong> vai paslēpiet pārbaudes projektiem, kas nav programmatūras projekti. Atjaunojiet vienumus vai ieslēdziet pārbaudes jaunam projektam sadaļā <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>. Pilnu rokasgrāmatu, retrospektīvu un MCP ceļvedi skatiet sadaļā <cto>CTO un inženierija</cto>."
     ]
   }
 }

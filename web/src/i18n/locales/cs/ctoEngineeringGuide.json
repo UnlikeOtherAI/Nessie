@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Co tento průvodce pokrývá",
+    "text": [
+      "Dejte inženýrskému nebo CTO agentovi opakovatelný postup, jak formovat nápady, psát kód, spouštět revize pomocí více modelů, kontrolovat živá vydání a učit se z chyb — aniž byste se museli každý týden opakovat.",
+      "Vše na této stránce funguje na dvou místech: přímo v Nessie na webu i mobilu a z vašich spárovaných nástrojů AI (Claude Code, Codex, ChatGPT nebo jakýkoli klient MCP) přes <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Kde co najdete",
+    "items": [
+      "<strong>Agent → Dovednosti</strong>: zapněte nebo vypněte 13 vestavěných inženýrských dovedností pro libovolného agenta.",
+      "<strong>Dokumenty</strong> a <strong>Projekt → Dokumenty</strong>: publikujte týmové a projektové inženýrské příručky <code>development.md</code>.",
+      "<strong>Vývoj → Předvolby modelů</strong>: vyberte výchozí modely a úroveň úsilí pro programování a revize v týmu.",
+      "<strong>Projekt → Přehled</strong>: sledujte, co vyžaduje vaši akci, aktivní práci na kódu, tlak od zákazníků a pádů, opakované chyby agentů a chybějící nástroje sledovatelnosti.",
+      "<strong>Projekt → Nastavení → Obecné</strong>: zapněte, skryjte nebo obnovte kontroly kvality softwaru pro projekt.",
+      "<strong>Vaše nastavení → Zabezpečení → Nessie MCP</strong>: připojte Claude Code, Codex nebo ChatGPT, abyste vše výše mohli číst a řídit ze svého vlastního workflow."
+    ]
+  },
+  "lifecycle": {
+    "title": "Jak práce postupuje od nápadu k ověřenému vydání",
+    "text": [
+      "CTO agent funguje nejlépe, když dodržuje jednu jasnou smyčku místo toho, aby se rovnou vrhl do úprav. Vy držíte směr produktu, riziková sloučení a dlouhodobá pravidla; agent zvládá průzkum, implementaci, kontroly a přípravu revize."
+    ],
+    "legend": [
+      "<strong>Nápad a vyptávání</strong>: prověřte hrubý požadavek krátkými cílenými otázkami dříve, než kdokoli napíše kód.",
+      "<strong>Specifikace a úkoly</strong>: převeďte dohodnutá rozhodnutí do stručné produktové specifikace a malých, testovatelných tiketů na <boards>nástěnce projektu</boards>.",
+      "<strong>Vývoj a testy</strong>: nejprve napište padající testy, pak čistě implementujte na spárovaném počítači <computers>Nessie Computer</computers> a spusťte projektové kontroly.",
+      "<strong>Týmová revize</strong>: nechte druhý model nebo recenzenta zkontrolovat změny kvůli chybám, bezpečnostním mezerám a okrajovým případům dříve, než je uvidíte vy.",
+      "<strong>Živá kontrola</strong>: ověřte nasazenou verzi proti <projects>prostředí pro živé ověření</projects> projektu, aby prošly skutečné uživatelské toky.",
+      "<strong>Retro a pravidla</strong>: projděte nedávná spuštění kvůli tření, uložte trvalá pravidla, aby se chyby neopakovaly, a udržujte <code>development.md</code> aktuální."
+    ]
+  },
+  "skills": {
+    "title": "Vyberte inženýrské dovednosti pro svého agenta",
+    "text": [
+      "Nessie obsahuje 13 vestavěných inženýrských dovedností. Otevřete agenta, přejděte do <strong>Dovedností</strong> a vyberte, jak se každá dovednost načítá: <strong>K dispozici</strong> (agent ji načte, když si ji úkol vyžádá), <strong>Vždy</strong> (načítá se při každém spuštění) nebo <strong>Vyloučeno</strong> (vypnuto).",
+      "Pro vyhrazeného CTO nebo vedoucího inženýrského agenta nastavte <strong>Revize kódu</strong> (<code>code-review</code>) a <strong>Inženýrské retro</strong> (<code>retro</code>) na <strong>Vždy</strong>, pokud mají být aktivní ve výchozím nastavení, a ostatní ponechte <strong>K dispozici</strong>, aby konverzace zůstaly soustředěné."
+    ],
+    "headers": {
+      "skill": "Dovednost",
+      "stage": "Fáze",
+      "useWhen": "Použijte, když chcete, aby agent"
+    },
+    "rows": [
+      ["<strong>Zaškolení CTO</strong><br/><code>cto-onboarding</code>", "Nastavení", "Prozkoumal repozitáře, nástěnky a dokumenty projektu, položil jen chybějící otázky a navrhl nebo aktualizoval týmovou i projektovou příručku <code>development.md</code>."],
+      ["<strong>Vyptávání s dokumenty</strong><br/><code>grill-with-docs</code>", "Plánování", "Důkladně vás vyzpovídal, aby odstranil nejasnosti v návrhu ještě před psaním kódu na základě existujících dokumentů a kódu."],
+      ["<strong>Do specifikace</strong><br/><code>to-spec</code>", "Plánování", "Převedl sladěnou diskusi do stručné, testovatelné produktové specifikace s jasnými hranicemi a příklady."],
+      ["<strong>Do tiketů</strong><br/><code>to-tickets</code>", "Plánování", "Rozdělil schválenou specifikaci na malé, nezávisle ověřitelné vertikální tikety na nástěnce projektu."],
+      ["<strong>Návrh kódu</strong><br/><code>codebase-design</code>", "Architektura", "Navrhl čisté hranice modulů a před psaním nového kódu znovu využil existující obrazovky a pomocníky."],
+      ["<strong>Implementace</strong><br/><code>implement</code>", "Vývoj", "Dokončil dohodnutý tiket od začátku do konce pomocí TDD, reálného ověření a čistého pull requestu na Nessie Computeru nebo v T3 Code."],
+      ["<strong>Diagnostika chyb</strong><br/><code>diagnosing-bugs</code>", "Ladění", "Reprodukoval pád nebo regresi nejdříve padajícím testem, určil kořenovou příčinu a trvale ji opravil."],
+      ["<strong>Revize kódu</strong><br/><code>code-review</code>", "Revize", "Provedl důkladnou kritickou revizi s využitím nastavených recenzentů, modelů z různých rodin a uložených pravidel před sloučením."],
+      ["<strong>Inženýrské retro</strong><br/><code>retro</code>", "Učení", "Prozkoumal stopy nedávných běhů, připomínky k PR a uložená pravidla, aby odstranil tření, ověřil lekce a vyřadil zastaralá pravidla."],
+      ["<strong>Připojit Sentry</strong><br/><code>connect-sentry</code>", "Observabilita", "Provedl vás napojením Sentry webhooků pro pády a dotazů na problémy pouze ke čtení přímo do projektu."],
+      ["<strong>Propojit Clients s produktem</strong><br/><code>connect-clients-to-product</code>", "Zpětná vazba", "Propojil zákaznické konverzace z Nessie Clients do inženýrského backlogu při zachování hranic soukromí zákazníků."],
+      ["<strong>Připojit signály</strong><br/><code>connect-signals</code>", "Observabilita", "Propojil sledování chyb, hlášení pádů, monitoring serverů, produktovou analytiku a živé ověření, aby zaplnil mezery v Přehledu."],
+      ["<strong>Strážce slibů</strong><br/><code>promise-keeper</code>", "Kvalita", "Definoval měřitelné sliby spolehlivosti, rychlosti nebo nákladů s objektivními kontrolami a nastavil pravidelné kontroly jejich plnění."]
+    ]
+  },
+  "playbooks": {
+    "title": "Veďte každé spuštění týmovou a projektovou příručkou",
+    "text": [
+      "Místo opakování pravidel v chatu publikujte krátký dokument s názvem <code>development.md</code>. Nessie podporuje dvě vrstvy, které spolu čistě spolupracují:",
+      "Publikujte <strong>týmovou příručku</strong> ve sdílených <documents>Dokumentech</documents> týmu pro standardy platné pro všechny repozitáře (pojmenování větví, návyky pro PR, bezpečnostní pravidla, styl komunikace). Publikujte <strong>projektovou příručku</strong> v <strong>Projekt → Dokumenty</strong> pro konkrétní kódovou základnu (příkazy pro testy, kroky nasazení, extra pravidla revize a produktové sliby)."
+    ],
+    "legend": [
+      "<strong>Týmová příručka</strong>: celotýmové inženýrské standardy ve sdílených <strong>Dokumentech</strong>.",
+      "<strong>Projektová příručka</strong>: pravidla specifická pro repozitář, příkazy pro testy a sliby vydání v <strong>Projekt → Dokumenty</strong>.",
+      "<strong>Uložená pravidla</strong>: trvalé opravy zaznamenané z vašich revizí a retrospektiv.",
+      "<strong>Týmový chat</strong>: interaktivní konverzace s CTO agentem kombinují týmovou příručku, projektovou příručku i uložená pravidla.",
+      "<strong>Práce na tiketech</strong>: soustředěné běhy na pozadí zůstávají striktně omezeny na příručku a pravidla samotného projektu, takže projekty přístupné hostům zůstávají čistě oddělené od týmových poznámek.",
+      "<strong>Přehled projektu</strong>: upozorní na každé uložené pravidlo, které znovu selhalo, abyste jej mohli ověřit, vyřadit nebo povýšit na automatickou kontrolu."
+    ],
+    "stepsTitle": "Napište užitečný development.md za pět minut",
+    "steps": [
+      "Otevřete <strong>Projekt → Dokumenty</strong> (nebo týmové <strong>Dokumenty</strong> pro sdílené standardy) a vytvořte dokument s názvem <code>development.md</code>.",
+      "Udržujte ho pod jednu stránku. Odkazujte na existující soubory v repozitáři místo kopírování dlouhých příruček.",
+      "Uveďte, které repozitáře k projektu patří, jak se spouští testy a buildy a co musí projít, než je pull request připraven.",
+      "Napište, kdy chcete dodatečné revize nebo konkrétní dovednosti — například vyžadovat kritickou revizi druhým modelem u změn přihlašování, fakturace nebo databáze.",
+      "Sepište nevyjednatelné sliby (např. pravidla soukromí, podporované platformy nebo designová omezení) a dokument publikujte, aby každá relace četla schválenou verzi."
+    ],
+    "after": [
+      "Pokud probíráte citlivé podrobnosti v soukromé přímé zprávě, Nessie je nikdy tiše nezkopíruje do sdílené příručky — sdílené standardy publikujte přímo v <strong>Dokumentech</strong> nebo schvalte návrh, když agent navrhne úpravu."
+    ]
+  },
+  "models": {
+    "title": "Nastavte výchozí modely pro kódování a revize",
+    "text": [
+      "Otevřete <dev>Vývoj → Předvolby modelů</dev> a určete, které modely a úrovně úsilí řeší plánování, implementaci, rychlé opravy a nezávislé revize na připojených počítačích.",
+      "Spojení jedné rodiny modelů pro psaní kódu s jinou rodinou pro kritickou revizi odhalí slepá místa, která jeden model přehlédne. Předvolby aktualizujte, kdykoli se na počítačích objeví nové modely — nebo je upravte přímo přes MCP."
+    ]
+  },
+  "learning": {
+    "title": "Pamatujte si chyby a ověřujte, že zůstávají opravené",
+    "text": [
+      "Když opravíte agenta během revize kódu nebo když inženýrské retro odhalí opakující se přešlap, uložte jej jako <strong>zapamatovanou opravu</strong> — pro jeden projekt nebo pro celý tým.",
+      "U každého pravidla se sleduje, zda se skutečně dodržuje i v další práci:"
+    ],
+    "items": [
+      "<strong>Aktivní</strong>: zobrazuje se agentům před začátkem relací kódování a tiketů.",
+      "<strong>Ověřené</strong>: po třech čistých kontrolách v řadě se pravidlo označí jako ověřené, takže víte, že se návyk usadil.",
+      "<strong>Znovu porušené</strong>: pokud se stejná chyba vrátí, pravidlo se posune na začátek budoucích relací a objeví se v kartě <strong>Opakované chyby agentů</strong> v <strong>Projekt → Přehled</strong>.",
+      "<strong>Povýšit nebo vyřadit</strong>: když pravidlo selže dvakrát, převeďte ho na trvalé pravidlo linteru nebo automatický test a pak zvolte <strong>Vyřadit</strong>, aby seznam zůstal stručný."
+    ],
+    "retroTitle": "Spouštějte retrospektivy podložené stopami běhů",
+    "retroText": [
+      "Požádejte CTO agenta o inženýrské retro po sprintu, epiku nebo náročném týdnu. Místo hádání z paměti agent projde nedávné dokončené i neúspěšné běhy ve veřejných kanálech projektu, aby ukázal, které nástroje selhávaly nejčastěji, které běhy uvízly při opakování stejného kroku a zda po posledním uloženém pravidle klesla chybovost."
+    ]
+  },
+  "overview": {
+    "title": "Odhalte problémy včas v Přehledu projektu",
+    "text": [
+      "Softwarové projekty zobrazují klidný provozní souhrn bez šumu přímo v <strong>Projekt → Přehled</strong>. Když je vše v pořádku, nic zbytečného obrazovku nezahlcuje. Karty se objeví jen tehdy, když něco vyžaduje vaši pozornost nebo rozhodnutí:"
+    ],
+    "items": [
+      "<strong>Vyžaduje vaši akci</strong>: pozastavené nebo rozbité automatizace, tikety čekající na offline počítač a nevyřízená schválení.",
+      "<strong>Živý inženýrský puls</strong>: aktivní relace kódování s použitým modelem, tikety čekající na revizi a neúspěšné živé kontroly.",
+      "<strong>Tlak od zákazníků a produkce</strong>: otevřené tikety pádů ze Sentry a chyby nahlášené zákazníky propojené z Clients.",
+      "<strong>Opakované chyby agentů</strong>: porušená inženýrská pravidla s tlačítky <strong>Označit jako dodržené</strong> a <strong>Vyřadit</strong> přímo na kartě.",
+      "<strong>Chybějící sledování softwaru</strong>: kontroluje šest základů — sledování chyb, hlášení pádů (např. Sentry), monitoring serverů, produktovou analytiku nebo požadavky zákazníků, cíl živého ověření a <code>development.md</code>. Každá chybějící položka vede přímo na obrazovku nastavení."
+    ],
+    "manageTitle": "Skryjte kontroly, které se nehodí",
+    "manageText": [
+      "Na jakémkoli řádku sledovatelnosti, který se projektu netýká, zvolte <strong>Není potřeba</strong>, nebo kontroly u nesoftwarových projektů úplně skryjte. Kontroly můžete pro nový projekt zapnout nebo skryté řádky obnovit kdykoli v <strong>Projekt → Nastavení → Obecné</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Ovládejte vše přes Nessie MCP",
+    "text": [
+      "Vše v tomto průvodci lze kontrolovat a ovládat z Claude Code, Codexu, ChatGPT nebo jakéhokoli jiného spárovaného klienta připojeného k <mcp>Nessie MCP</mcp>. Připojte se jednou v <strong>Vaše nastavení → Zabezpečení → Nessie MCP</strong>, zaškrtněte rozsahy, které chcete poskytnout, a řiďte své inženýrské workflow z terminálu nebo asistenta.",
+      "Každé volání MCP respektuje vaše aktuální členství v týmu, přístup k projektu a pravidla schvalování: publikování návrhu <code>development.md</code> stále vyžaduje vaše schválení v Nessie a změna týmových pravidel nebo předvoleb modelů vyžaduje oprávnění správce."
+    ],
+    "headers": {
+      "area": "Co ovládáte",
+      "tools": "Nástroje MCP",
+      "access": "Účinek a rozsah"
+    },
+    "rows": [
+      ["<strong>Dovednosti agenta</strong><br/>Procházejte katalog a nastavujte K dispozici, Vždy nebo Vyloučeno pro každou dovednost", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Čtení / Zápis<br/><code>agents_read</code>, <code>agents_write</code>"],
+      ["<strong>Inženýrské příručky</strong><br/>Čtěte, připravujte návrhy a žádejte publikaci týmového nebo projektového <code>development.md</code>", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Čtení / Zápis<br/><code>documents_read</code>, <code>documents_write</code>"],
+      ["<strong>Předvolby modelů pro Vývoj</strong><br/>Čtěte zjištěné modely a aktualizujte výchozí modely pro kódování a revize", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Čtení / Zápis<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
+      ["<strong>Zdraví a kontroly Přehledu projektu</strong><br/>Čtěte všechny 4 karty signálů a mezery sledovatelnosti, skrývejte/obnovujte kontroly a řešte porušená pravidla", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Čtení / Zápis<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Zapamatovaná inženýrská pravidla</strong><br/>Vypisujte, zaznamenávejte, ověřujte (dodržené nebo opakované) a vyřazujte projektová či týmová pravidla", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Čtení / Zápis / Mazání<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Diagnostika retra podle stop běhů</strong><br/>Prozkoumejte nejčastější chyby nástrojů, smyčky opakování a dopad pravidel před/po", "<code>nessie_retro_run_traces</code>", "Čtení<br/><code>coding_sessions_read</code>"]
+    ],
+    "recipeTitle": "Příklad: audit a doladění projektu z Claude Code nebo Codexu",
+    "recipeSteps": [
+      "Zavolejte <code>nessie_project_list</code> pro zjištění ID projektu a pak <code>nessie_project_quality_readiness_get</code> pro kontrolu chybějících nástrojů, aktivních relací, pádů a opakovaných chyb.",
+      "Zavolejte <code>nessie_agent_list</code> a <code>nessie_agent_config_get</code> s <code>aspect: \"skills\"</code>, pak zapněte požadované dovednosti přes <code>nessie_agent_skills_set</code>.",
+      "Zkontrolujte nebo upravte výchozí modely pro revizi a kódování pomocí <code>nessie_dev_model_preferences_get</code> a <code>nessie_dev_model_preferences_set</code>.",
+      "Navrhněte nebo upravte projektový <code>development.md</code> přes <code>nessie_doc_create</code> nebo <code>nessie_doc_update</code> a požádejte o schválení přes <code>nessie_doc_publish</code>.",
+      "Spusťte <code>nessie_retro_run_traces</code> pro odhalení tření z nedávných běhů, uložte trvalé lekce pomocí <code>nessie_correction_record</code> a ověřte či vyřaďte starší pravidla přes <code>nessie_correction_verify</code> a <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "<strong>Hranice týmu vždy platí</strong>: projekty, příručky, zapamatovaná pravidla ani stopy retrospektiv nikdy nepřecházejí mezi týmy v jedné organizaci.",
+      "<strong>Soukromé chaty zůstávají soukromé</strong>: retrospektivy podložené stopami čtou pouze veřejné kanály projektu (nebo místnost, ve které už jste), nikdy soukromé zprávy ani běhy ovlivněné e-mailem.",
+      "<strong>Lidské schválení zůstává vaše</strong>: publikování příruček, schvalování citlivých akcí a slučování rizikových změn si vždy zachovávají jasný lidský krok."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Diagram šestikrokové inženýrské smyčky dodávky: 1 Nápad a vyptávání, 2 Specifikace a úkoly, 3 Vývoj a testy, 4 Týmová revize, 5 Živá kontrola a 6 Retro a pravidla s návratem ke kroku 1.",
+      "caption": "Šestikroková inženýrská smyčka od prvního nápadu po ověřené vydání a poučení z retrospektivy."
+    },
+    "playbooks": {
+      "alt": "Vývojový diagram ukazující, jak 1 Týmová příručka, 2 Projektová příručka a 3 Uložená pravidla napájejí 4 Týmový chat, zatímco 5 Práce na tiketech zůstává omezena na Projektovou příručku a Uložená pravidla, směřující do 6 Přehledu projektu a zpět k Uloženým pravidlům.",
+      "caption": "Jak týmové příručky, projektové příručky a uložená pravidla vedou týmový chat i soustředěnou práci na tiketech."
+    },
+    "models": {
+      "alt": "Obrazovka Předvolby modelů ve Vývoji zobrazující volby modelů a úrovně úsilí pro kódování, plánování a revize na připojených počítačích.",
+      "caption": "Vývoj → Předvolby modelů: vyberte výchozí modely a úrovně úsilí pro kódování a nezávislé revize."
+    },
+    "overviewHub": {
+      "alt": "Třísloupcový diagram ukazující 1 Pády a podpora, 2 Revize a relace a 3 Opakované chyby napájející 4 Přehled projektu, ovládaný jak z 5 Nessie webu a mobilu, tak ze 6 Spárované AI přes MCP.",
+      "caption": "Živé projektové signály se potkávají v Přehledu projektu — a lze je číst i ovládat z Nessie nebo libovolného spárovaného klienta MCP."
+    },
+    "overviewDesktop": {
+      "alt": "Přehled projektu na počítači s kartami Vyžaduje vaši akci, Živý inženýrský puls, Tlak od zákazníků a produkce, Opakované chyby agentů s tlačítky Označit jako dodržené a Vyřadit a Chybějící sledování softwaru s přímými odkazy k nastavení.",
+      "caption": "Projekt → Přehled s aktivními provozními signály, přímým řešením chyb a mezerami ve sledovatelnosti."
+    },
+    "overviewPhone": {
+      "alt": "Přehled projektu na telefonu přehledně skládající dlaždice projektu a kartu Vyžaduje vaši akci pro rychlé třídění na cestách.",
+      "caption": "Stejné provozní signály se přehledně skládají na mobilu, takže můžete schválení nebo upozornění řešit kdekoli."
+    },
+    "settingsChecks": {
+      "alt": "Záložka Obecné v nastavení projektu zobrazující přepínač kontrol kvality a sledovatelnosti softwaru.",
+      "caption": "Projekt → Nastavení → Obecné: zapněte nebo vypněte kontroly kvality softwaru a obnovte skryté řádky."
+    }
+  }
+}

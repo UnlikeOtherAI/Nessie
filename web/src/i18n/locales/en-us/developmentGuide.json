@@ -37,7 +37,7 @@
       "On the computer’s page, open <strong>Agents</strong> and switch the CTO on. To let it also pause and resume all work on that computer, switch on <strong>May pause all work</strong> beside it. Changes save at once.",
       "Ask it for a plan in its conversation or the project channel. It can create tickets, write their descriptions and checklists, label them and put them in the right column."
     ],
-    "operator": "To let the CTO also set up projects, boards, columns, labels and ticket workflows for you, an organization owner or admin can give it the <strong>project operator</strong> grant — ask the Agent Designer or your personal assistant. It then acts with exactly the rights of the person talking to it, only in a project channel it is in, and never on its own schedule or ticket work. It cannot change who is in a project or who may use a computer."
+    "operator": "To let the CTO also set up projects, boards, columns, labels and ticket workflows for you, an organization owner or admin can give it the <strong>project operator</strong> grant — ask the Agent Designer or your personal assistant. It then acts with exactly the rights of the person talking to it, only in a project channel it is in, and never on its own schedule or ticket work. It cannot change who is in a project or who may use a computer. For engineering skills, team and project <code>development.md</code> playbooks, remembered mistakes, trace-backed retros and MCP control, read <cto>CTO & engineering</cto>."
   },
   "tickets": {
     "title": "Send tickets to a computer",

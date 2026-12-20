@@ -227,6 +227,11 @@
       "title": "Vývoj: tikety, programovací relace a stroje",
       "summary": "Sledujte tikety, které agenti vyvíjejí, čtěte, co udělala každá programovací relace, a rozhodujte, kde práce běží a kolik jí každý stroj přijme."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO a vývoj",
+      "title": "Dovednosti CTO, příručky, retrospektivy a ovládání přes MCP",
+      "summary": "Zapněte inženýrské dovednosti, pište týmové a projektové příručky development.md, kontrolujte signály zdraví v Přehledu projektu, pamatujte si opravy a ovládejte vše přes Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Vaše vlastní modely AI",
       "title": "Spouštějte agenty na AI, kterou už máte",

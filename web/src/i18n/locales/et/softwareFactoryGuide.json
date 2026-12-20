@@ -17,7 +17,7 @@
     "title": "Milleks see on",
     "text": [
       "Tarkvaratehas on projekt, mis on seadistatud nii, et pilet saab minna ideest kontrollitud väljalaskeni ilma, et keegi peaks seda käsitsi edasi andma. Töövoog käivitab töö, kodeerimisseansid sinu arvutitel kirjutavad, vaatavad üle ja testivad seda ning sina otsustad valitud kohtades.",
-      "See juhend seadistab tehase algusest peale. Igal osal on oma juhend, mis on lingitud sinna, kus seda vaja läheb. Mida see sinu meeskonna heaks teeb ja näite algusest lõpuni leiad lehelt <article>Tarkvaratehas</article>."
+      "See juhend seadistab tehase algusest peale. Igal osal on oma juhend, mis on lingitud sinna, kus seda vaja läheb. Mida see sinu meeskonna heaks teeb ja näite algusest lõpuni leiad lehelt <article>Tarkvaratehas</article>; CTO oskuste, <code>development.md</code> juhendite, meelde jäetud vigade, retrospektiivide ja täieliku MCP juhtimise kohta loe jaotisest <cto>CTO ja arendus</cto>."
     ]
   },
   "where": {

@@ -222,6 +222,11 @@
       "title": "Dev: tickets, kodesessioner og maskiner",
       "summary": "Følg de tickets, agenter udvikler, læs, hvad hver kodesession gjorde, og bestem, hvor arbejdet kører, og hvor meget hver maskine tager."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO og udvikling",
+      "title": "CTO-færdigheder, håndbøger, retrospektiver og MCP-styring",
+      "summary": "Aktivér udviklingsfærdigheder, skriv team- og projekt-development.md-håndbøger, gennemgå sundhedssignaler på Projektoversigt, husk rettelser og styr alt via Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Dine egne AI-modeller",
       "title": "Kør agenter på AI, du allerede har",

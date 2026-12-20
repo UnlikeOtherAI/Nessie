@@ -165,10 +165,10 @@
     "text": "W ustawieniach projektu wybierz wdrożoną witrynę HTTPS i opcjonalną tablicę testową zespołu. Zgłoszenie pozostaje otwarte do pomyślnego zakończenia kontroli."
   },
   "qualityReadiness": {
-    "title": "Braki w śledzeniu jakości oprogramowania",
+    "title": "Braki w śledzeniu jakości oprogramowania i sygnały inżynierskie",
     "text": [
-      "W projektach programistycznych <strong>Przegląd</strong> wskazuje brakujące sygnały jakości i śledzenia — zgłaszanie błędów, raporty awarii (np. Sentry), monitoring serwerów, analitykę produktu lub opinie klientów, cel weryfikacji na żywo oraz <code>development.md</code>. Każdy wiersz prowadzi bezpośrednio do konfiguracji.",
-      "Wybierz <strong>Niepotrzebne</strong> przy pozycji, która nie dotyczy projektu, albo <strong>To nie projekt programistyczny</strong>, aby ukryć kartę. Ukryte pozycje przywrócisz lub włączysz kontrole w <strong>Ustawienia</strong> → <strong>Ogólne</strong>."
+      "W projektach programistycznych <strong>Przegląd</strong> pokazuje cztery spokojne karty operacyjne, gdy coś wymaga uwagi — <strong>Wymaga twojej akcji</strong>, <strong>Puls inżynierii na żywo</strong>, <strong>Presja klientów i produkcji</strong> oraz <strong>Powtarzające się błędy agentów</strong> (z akcjami jednym kliknięciem <strong>Oznacz jako przestrzegane</strong> i <strong>Wycofaj</strong>) — a także brakujące kontrole zgłaszania błędów, raportów awarii (np. Sentry), monitoringu serwerów, analityki produktu lub opinii klientów, celu weryfikacji na żywo oraz <code>development.md</code>. Każdy wiersz prowadzi bezpośrednio do ekranu konfiguracji.",
+      "Wybierz <strong>Niepotrzebne</strong> przy pozycji, która nie dotyczy projektu, albo ukryj kontrole dla projektów nieprogramistycznych. Ukryte pozycje przywrócisz lub włączysz kontrole dla nowego projektu w <strong>Ustawienia</strong> → <strong>Ogólne</strong>. Pełny przewodnik po podręcznikach, retrospekcjach i MCP znajdziesz w <cto>CTO i inżynieria</cto>."
     ]
   }
 }

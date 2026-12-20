@@ -37,7 +37,7 @@
       "Datora lapā atveriet <strong>Aģenti</strong> un ieslēdziet CTO. Lai tas varētu arī pauzēt un atsākt visu darbu šajā datorā, blakus ieslēdziet <strong>May pause all work</strong> (Drīkst pauzēt visu darbu). Izmaiņas saglabājas uzreiz.",
       "Lūdziet plānu tā sarunā vai projekta kanālā. Tas var izveidot uzdevumus, uzrakstīt to aprakstus un kontrolsarakstus, uzlikt etiķetes un ievietot tos pareizajā kolonnā."
     ],
-    "operator": "Lai CTO varētu arī jums iestatīt projektus, dēļus, kolonnas, etiķetes un uzdevumu darbplūsmas, organizācijas īpašnieks vai administrators tam var piešķirt <strong>projekta operatora</strong> tiesības — pajautājiet Aģentu dizaineram vai savam Personīgajam asistentam. Tad tas darbojas tieši ar tām tiesībām, kas ir persona, ar kuru runā, tikai projekta kanālā, kurā tas atrodas, un nekad savā grafikā vai uzdevumu darbā. Tas nevar mainīt, kas ir projektā vai kas drīkst izmantot datoru."
+    "operator": "Lai CTO varētu arī jums iestatīt projektus, dēļus, kolonnas, etiķetes un uzdevumu darbplūsmas, organizācijas īpašnieks vai administrators tam var piešķirt <strong>projekta operatora</strong> tiesības — pajautājiet Aģentu dizaineram vai savam Personīgajam asistentam. Tad tas darbojas tieši ar tām tiesībām, kas ir persona, ar kuru runā, tikai projekta kanālā, kurā tas atrodas, un nekad savā grafikā vai uzdevumu darbā. Tas nevar mainīt, kas ir projektā vai kas drīkst izmantot datoru. Par inženierijas prasmēm, komandas un projekta <code>development.md</code> rokasgrāmatām, atcerētajām kļūdām, ierakstos balstītām retrospektīvām un MCP kontroli lasiet <cto>CTO un inženierija</cto>."
   },
   "tickets": {
     "title": "Nosūtiet uzdevumus uz datoru",

@@ -291,6 +291,11 @@
       "navLabel": "Caixa de entrada",
       "title": "Correio e não lidas na Caixa de entrada",
       "summary": "Ligue as caixas, organize e responda ao correio, ponha as respostas em dia e transforme mensagens em trabalho."
+    },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO e engenharia",
+      "title": "Competências de CTO, guias práticos, retrospetivas e controlo MCP",
+      "summary": "Ative competências de engenharia, escreva guias development.md de equipa e de projeto, acompanhe sinais de saúde na Visão geral do projeto, memorize correções e controle tudo através do Nessie MCP."
     }
   }
 }

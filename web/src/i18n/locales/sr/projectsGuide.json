@@ -165,10 +165,10 @@
     "text": "У подешавањима пројекта изаберите објављену HTTPS адресу и по потреби тест таблу тима. Задатак остаје отворен док провере не прођу."
   },
   "qualityReadiness": {
-    "title": "Nedostaci u praćenju kvaliteta softvera",
+    "title": "Nedostaci u praćenju kvaliteta softvera i inženjerski signali",
     "text": [
-      "На софтверским пројектима <strong>Преглед</strong> истиче сигнале квалитета и следљивости који недостају — праћење грешака, извештаје о падовима (као што је Sentry), надзор сервера, аналитику производа или повратне информације корисника, циљ за проверу уживо и <code>development.md</code>. Сваки ред води директно на подешавање.",
-      "Изаберите <strong>Није потребно</strong> за ставку која не важи или <strong>Није софтверски пројекат</strong> да сакријете картицу. Ставке можете вратити или укључити провере у <strong>Подешавања</strong> → <strong>Опште</strong>."
+      "Na softverskim projektima <strong>Pregled</strong> prikazuje četiri mirne operativne kartice kada nešto zahteva pažnju — <strong>Zahteva vašu akciju</strong>, <strong>Inženjerski puls uživo</strong>, <strong>Pritisak korisnika i produkcije</strong> i <strong>Ponovljene greške agenata</strong> (sa akcijama jednim klikom <strong>Označi kao održano</strong> i <strong>Povuci</strong>) — plus nedostajuće provere za praćenje grešaka, izveštaje o padovima (npr. Sentry), nadzor servera, analitiku proizvoda ili povratne informacije korisnika, cilj za proveru uživo i <code>development.md</code>. Svaki red vodi direktno na ekran za podešavanje.",
+      "Izaberite <strong>Nije potrebno</strong> za stavku koja ne važi ili sakrijte provere za nesoftverske projekte. Odbačene stavke možete vratiti ili uključiti provere za novi projekat u <strong>Podešavanja</strong> → <strong>Opšte</strong>. Pogledajte <cto>CTO i inženjering</cto> za ceo vodič o priručnicima, retrospektivama i MCP-u."
     ]
   }
 }

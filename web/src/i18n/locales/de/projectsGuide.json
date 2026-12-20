@@ -165,10 +165,10 @@
     "text": "Wähle in den Projekteinstellungen die bereitgestellte HTTPS-Website und bei Bedarf ein Testboard im Team. Das Ticket bleibt offen, bis die Prüfungen bestanden sind."
   },
   "qualityReadiness": {
-    "title": "Fehlende Software-Nachverfolgbarkeit",
+    "title": "Fehlende Software-Nachverfolgbarkeit und Engineering-Signale",
     "text": [
-      "Bei Softwareprojekten zeigt die <strong>Übersicht</strong> fehlende Qualitäts- und Nachverfolgbarkeitssignale an — Fehlerverfolgung, Absturzberichte (z. B. Sentry), Server-Monitoring, Produktanalytik oder Kundenfeedback, ein Live-Prüfziel und <code>development.md</code>. Jede Zeile führt direkt zur Einrichtung.",
-      "Wählen Sie <strong>Nicht nötig</strong> für unzutreffende Punkte oder <strong>Kein Softwareprojekt</strong>, um die Karte auszublenden. Ausgeblendete Punkte lassen sich unter <strong>Einstellungen</strong> → <strong>Allgemein</strong> wiederherstellen oder aktivieren."
+      "Bei Softwareprojekten zeigt die <strong>Übersicht</strong> vier ruhige Betriebskarten, sobald etwas Aufmerksamkeit erfordert — <strong>Erfordert Ihr Handeln</strong>, <strong>Live-Engineering-Puls</strong>, <strong>Kunden- und Produktionsdruck</strong> und <strong>Wiederholte Agentenfehler</strong> (mit Ein-Klick-Aktionen <strong>Als eingehalten markieren</strong> und <strong>Ausmustern</strong>) — plus fehlende Nachverfolgbarkeitsprüfungen für Fehlerverfolgung, Absturzberichte (z. B. Sentry), Server-Monitoring, Produktanalytik oder Kundenfeedback, ein Live-Prüfziel und <code>development.md</code>. Jede Zeile führt direkt zur Einrichtung.",
+      "Wählen Sie <strong>Nicht nötig</strong> für unzutreffende Punkte oder blenden Sie die Prüfungen für Nicht-Softwareprojekte aus. Ausgeblendete Punkte wiederherstellen oder Prüfungen für ein neues Projekt aktivieren Sie unter <strong>Einstellungen</strong> → <strong>Allgemein</strong>. Den vollständigen Leitfaden zu Playbooks, Retros und MCP finden Sie unter <cto>CTO & Engineering</cto>."
     ]
   }
 }

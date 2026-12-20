@@ -165,10 +165,10 @@
     "text": "Kies in de projectinstellingen de uitgerolde HTTPS-site en eventueel een testbord in het team. Het ticket blijft open totdat de controles slagen."
   },
   "qualityReadiness": {
-    "title": "Ontbrekende software-traceerbaarheid",
+    "title": "Ontbrekende software-traceerbaarheid en engineeringsignalen",
     "text": [
-      "Bij softwareprojecten toont <strong>Overzicht</strong> ontbrekende kwaliteits- en traceerbaarheidssignalen: bugtracking, crashrapportage (zoals Sentry), servermonitoring, productanalyse of klantfeedback, een live-verificatiedoel en <code>development.md</code>. Elke rij opent direct het instelscherm.",
-      "Kies <strong>Niet nodig</strong> bij onderdelen die niet gelden, of <strong>Geen softwareproject</strong> om de kaart te verbergen. Herstel onderdelen of schakel controles in via <strong>Instellingen</strong> → <strong>Algemeen</strong>."
+      "Bij softwareprojecten toont <strong>Overzicht</strong> vier rustige operationele kaarten wanneer iets aandacht vraagt — <strong>Actie vereist</strong>, <strong>Live engineeringpuls</strong>, <strong>Klant- en productiedruk</strong> en <strong>Herhaalde agentfouten</strong> (met directe acties <strong>Markeer als nageleefd</strong> en <strong>Intrekken</strong>) — plus ontbrekende controles voor bugtracking, crashrapportage (zoals Sentry), servermonitoring, productanalyse of klantfeedback, een live-verificatiedoel en <code>development.md</code>. Elke rij linkt direct naar het instelscherm.",
+      "Kies <strong>Niet nodig</strong> bij onderdelen die niet gelden, of verberg de controles voor niet-softwareprojecten. Herstel genegeerde onderdelen of schakel controles in voor een nieuw project via <strong>Instellingen</strong> → <strong>Algemeen</strong>. Zie <cto>CTO & engineering</cto> voor de volledige gids voor draaiboeken, retro’s en MCP."
     ]
   }
 }

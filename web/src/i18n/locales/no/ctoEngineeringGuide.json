@@ -1,0 +1,270 @@
+{
+  "purpose": {
+    "title": "Hva denne veiledningen dekker",
+    "text": [
+      "Gi en utviklings- eller CTO-agent en gjentakbar måte å forme ideer, skrive kode, kjøre gjennomganger med flere modeller, sjekke live-utgivelser og lære av feil — uten at du må gjenta deg hver uke.",
+      "Alt på denne siden fungerer to steder: inne i Nessie på nett og mobil, og fra dine tilkoblede AI-verktøy (Claude Code, Codex, ChatGPT eller en hvilken som helst MCP-klient) over <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Hvor hver del hører hjemme",
+    "items": [
+      "<strong>Agent → Ferdigheter</strong>: slå de 13 innebygde utviklingsferdighetene av eller på for en agent.",
+      "<strong>Dokumenter</strong> og <strong>Prosjekt → Dokumenter</strong>: publiser teamets og prosjektets egne <code>development.md</code>-håndbøker.",
+      "<strong>Utvikling → Modellvalg</strong>: velg standardmodeller og innsatsnivåer for koding og gjennomgang for teamet.",
+      "<strong>Prosjekt → Oversikt</strong>: følg med på hva som trenger handling, aktivt kodingsarbeid, kunde- og krasjpress, gjentatte agentfeil og manglende sporbarhetsverktøy.",
+      "<strong>Prosjekt → Innstillinger → Generelt</strong>: slå på, skjul eller gjenopprett kvalitetssjekker for programvare på et prosjekt.",
+      "<strong>Dine innstillinger → Sikkerhet → Nessie MCP</strong>: koble til Claude Code, Codex eller ChatGPT så du kan lese og styre alt ovenfor fra din egen arbeidsflyt."
+    ]
+  },
+  "lifecycle": {
+    "title": "Slik går arbeid fra idé til verifisert utgivelse",
+    "text": [
+      "En CTO-agent fungerer best når den følger én tydelig sløyfe i stedet for å hoppe rett inn i endringer. Du beholder ansvaret for produktretning, risikable sammenslåinger og langsiktige regler; agenten tar seg av kartlegging, implementering, sjekker og klargjøring for gjennomgang."
+    ],
+    "legend": [
+      "<strong>Idé og utforskning</strong>: trykktest et grovt ønske med korte, målrettede spørsmål før noen skriver kode.",
+      "<strong>Spesifikasjon og saker</strong>: gjør de avtalte beslutningene om til en konsis produktspesifikasjon og små, testbare saker på <boards>prosjekttavlen</boards>.",
+      "<strong>Bygg og tester</strong>: skriv feilende tester først, implementer rent på en tilkoblet <computers>Nessie Computer</computers> og kjør prosjektsjekkene.",
+      "<strong>Teamgjennomgang</strong>: la en annen modell eller gjennomgåer sjekke diffen for feil, sikkerhetshull og manglende kanttilfeller før du ser den.",
+      "<strong>Live-sjekk</strong>: verifiser den publiserte bygget mot prosjektets <projects>miljø for live-verifisering</projects> slik at ekte brukerflyter fungerer.",
+      "<strong>Retro og regler</strong>: se gjennom nylige kjøringer for friksjon, lagre varige regler så feil ikke gjentar seg og hold <code>development.md</code> oppdatert."
+    ]
+  },
+  "skills": {
+    "title": "Velg utviklingsferdigheter for agenten",
+    "text": [
+      "Nessie har 13 innebygde utviklingsferdigheter. Åpne en agent, gå til <strong>Ferdigheter</strong> og velg hvordan hver ferdighet lastes: <strong>Tilgjengelig</strong> (agenten laster den når en oppgave krever det), <strong>Alltid</strong> (lastes ved hver kjøring) eller <strong>Utelatt</strong> (slått av).",
+      "For en dedikert CTO- eller hovedutvikleragent kan du sette <strong>Code review</strong> (<code>code-review</code>) og <strong>Engineering retro</strong> (<code>retro</code>) til <strong>Alltid</strong> hvis de skal være aktive som standard, og beholde resten som <strong>Tilgjengelig</strong> så samtalene holder seg fokuserte."
+    ],
+    "headers": {
+      "skill": "Ferdighet",
+      "stage": "Fase",
+      "useWhen": "Bruk når du vil at agenten skal"
+    },
+    "rows": [
+      [
+        "<strong>CTO-oppstart</strong><br/><code>cto-onboarding</code>",
+        "Oppsett",
+        "Utforske prosjektets repoer, tavler og dokumenter, bare stille de manglende spørsmålene og utarbeide eller oppdatere teamets og prosjektets <code>development.md</code>-håndbøker."
+      ],
+      [
+        "<strong>Utfordre med dokumenter</strong><br/><code>grill-with-docs</code>",
+        "Planlegging",
+        "Intervjue deg grundig for å fjerne uklarheter i designet før koding, forankret i eksisterende dokumenter og kodebase."
+      ],
+      [
+        "<strong>Til spesifikasjon</strong><br/><code>to-spec</code>",
+        "Planlegging",
+        "Gjøre en omforent diskusjon om til en konsis, testbar produktspesifikasjon med tydelige grenser og eksempler."
+      ],
+      [
+        "<strong>Til saker</strong><br/><code>to-tickets</code>",
+        "Planlegging",
+        "Dele en godkjent spesifikasjon opp i små, uavhengig verifiserbare saker på en prosjekttavle."
+      ],
+      [
+        "<strong>Kodebasedesign</strong><br/><code>codebase-design</code>",
+        "Arkitektur",
+        "Utforme rene modul-grenser og gjenbruke eksisterende visninger og hjelpefunksjoner før ny kode skrives."
+      ],
+      [
+        "<strong>Implementer</strong><br/><code>implement</code>",
+        "Bygging",
+        "Bygge en avtalt sak fra ende til annen med testdrevet utvikling, ekte verifisering og en ryddig pull request på en Nessie Computer eller T3 Code."
+      ],
+      [
+        "<strong>Feilsøking</strong><br/><code>diagnosing-bugs</code>",
+        "Feilsøking",
+        "Reprodusere en krasj eller regresjon med en feilende test først, isolere rotårsaken og fikse den varig."
+      ],
+      [
+        "<strong>Kodegjennomgang</strong><br/><code>code-review</code>",
+        "Gjennomgang",
+        "Kjøre en kritisk gjennomgang med høy treffsikkerhet ved bruk av konfigurerte gjennomgåere, ulike modellfamilier og lagrede regler før sammenslåing."
+      ],
+      [
+        "<strong>Utviklingsretro</strong><br/><code>retro</code>",
+        "Læring",
+        "Undersøke nylige kjørespor, PR-tilbakemeldinger og lagrede regler for å fjerne friksjon, verifisere tidligere lærdommer og avslutte utdaterte regler."
+      ],
+      [
+        "<strong>Koble til Sentry</strong><br/><code>connect-sentry</code>",
+        "Observerbarhet",
+        "Veilede deg gjennom å koble Sentry-webhooks for krasj og skrivebeskyttet problemoppslag direkte til et prosjekt."
+      ],
+      [
+        "<strong>Koble Kunder til produkt</strong><br/><code>connect-clients-to-product</code>",
+        "Tilbakemelding",
+        "Knytte kundesamtaler fra Nessie Kunder til utviklingskøen samtidig som personverngrensene beholdes."
+      ],
+      [
+        "<strong>Koble til signaler</strong><br/><code>connect-signals</code>",
+        "Observerbarhet",
+        "Koble til feilsporing, krasjrapportering, serverovervåking, produktanalyse og live-verifisering for å lukke sporbarhetshull i Oversikt."
+      ],
+      [
+        "<strong>Løfteholder</strong><br/><code>promise-keeper</code>",
+        "Kvalitet",
+        "Definere målbare løfter for stabilitet, hastighet eller kostnad med objektive sjekker og sette opp faste kontroller for å holde dem."
+      ]
+    ]
+  },
+  "playbooks": {
+    "title": "Styr hver kjøring med team- og prosjekthåndbøker",
+    "text": [
+      "I stedet for å gjenta reglene i chatten, publiser et kort dokument kalt <code>development.md</code>. Nessie støtter to lag som fungerer ryddig sammen:",
+      "Publiser en <strong>teamhåndbok</strong> i teamets delte <documents>Dokumenter</documents> for standarder som gjelder hvert repo (branchnavn, PR-vaner, sikkerhetsregler, kommunikasjonsstil). Publiser en <strong>prosjekthåndbok</strong> i <strong>Prosjekt → Dokumenter</strong> for den konkrete kodebasen (testkommandoer, utrullingstrinn, ekstra gjennomgangsregler og produktløfter)."
+    ],
+    "legend": [
+      "<strong>Teamhåndbok</strong>: teamdekkende utviklingsstandarder i delte <strong>Dokumenter</strong>.",
+      "<strong>Prosjekthåndbok</strong>: repo-spesifikke regler, testkommandoer og utgivelsesløfter i <strong>Prosjekt → Dokumenter</strong>.",
+      "<strong>Lagrede regler</strong>: varige korrigeringer hentet fra gjennomganger og retrospektiver.",
+      "<strong>Teamchat</strong>: interaktive samtaler med CTO-agenten kombinerer teamhåndbok, prosjekthåndbok og lagrede regler.",
+      "<strong>Saksarbeid</strong>: fokuserte bakgrunnsøkter på saker holder seg strengt til prosjektets egen håndbok og prosjektregler, slik at prosjekter med gjester holdes adskilt fra teamnotater.",
+      "<strong>Prosjektoversikt</strong>: løfter frem lagrede regler som har fått tilbakefall slik at du kan verifisere, avslutte eller gjøre dem om til automatiske sjekker."
+    ],
+    "stepsTitle": "Skriv en nyttig development.md på fem minutter",
+    "steps": [
+      "Åpne <strong>Prosjekt → Dokumenter</strong> (eller teamets <strong>Dokumenter</strong> for felles standarder) og opprett et dokument med tittelen <code>development.md</code>.",
+      "Hold det under én side. Pek til eksisterende filer i repoet i stedet for å kopiere lange håndbøker.",
+      "Oppgi hvilke repoer som tilhører prosjektet, hvordan tester og bygg kjøres, og hva som må bestås før en pull request er klar.",
+      "Skriv ned når du vil ha ekstra gjennomganger eller spesielle ferdigheter — for eksempel krav om kritisk gjennomgang med en annen modell for autentisering, fakturering eller databaseendringer.",
+      "Noter ufravikelige løfter (som personvernregler, støttede plattformer eller designkrav) og publiser dokumentet slik at alle økter leser den godkjente versjonen."
+    ],
+    "after": [
+      "Hvis du diskuterer sensitive detaljer i en privat direktemelding, kopierer Nessie det aldri stille inn i en delt håndbok — publiser felles standarder direkte i <strong>Dokumenter</strong> eller godkjenn et utkast når en agent foreslår en oppdatering."
+    ]
+  },
+  "models": {
+    "title": "Velg standardmodeller for koding og gjennomgang med flere modeller",
+    "text": [
+      "Åpne <dev>Utvikling → Modellvalg</dev> for å bestemme hvilke modeller og innsatsnivåer som håndterer planlegging, implementering, raske rettelser og uavhengige gjennomganger på de tilkoblede maskinene dine.",
+      "Å bruke én modellfamilie til å skrive kode og en annen til kritisk gjennomgang fanger opp blindsoner som én modell alene overser. Oppdater valgene når nye modeller dukker opp på maskinene — eller juster dem direkte fra MCP."
+    ]
+  },
+  "learning": {
+    "title": "Husk feil og bekreft at de holder seg rettet",
+    "text": [
+      "Når du retter på en agent under en kodegjennomgang, eller når en retro avdekker en gjentatt feil, lagre den som en <strong>husket korrigering</strong> — enten for ett prosjekt eller for hele teamet.",
+      "Hver regel sporer om den faktisk holder i senere arbeid:"
+    ],
+    "items": [
+      "<strong>Aktiv</strong>: vises til agentene dine før kode- og saksøkter starter.",
+      "<strong>Verifisert</strong>: etter tre rene sjekker på rad markeres regelen som verifisert slik at du vet at vanen sitter.",
+      "<strong>Tilbakefall</strong>: hvis samme feil dukker opp igjen, løftes regelen øverst i fremtidige økter og vises i kortet <strong>Gjentatte agentfeil</strong> under <strong>Prosjekt → Oversikt</strong>.",
+      "<strong>Gjør fast eller avslutt</strong>: hvis en regel får tilbakefall to ganger, gjør den om til en permanent linterregel eller automatisk test, og velg <strong>Avslutt</strong> for å holde regellisten slank."
+    ],
+    "retroTitle": "Kjør sporingsbaserte retrospektiver",
+    "retroText": [
+      "Be CTO-agenten kjøre en utviklingsretro etter en sprint, en epic eller en krevende uke. I stedet for å gjette ut fra hukommelsen undersøker agenten nylige fullførte og feilede kjøringer i prosjektets offentlige kanaler for å vise hvilke verktøy som feilet oftest, hvilke kjøringer som hang fast i samme steg, og om feilraten sank etter den siste lagrede regelen."
+    ]
+  },
+  "overview": {
+    "title": "Oppdag problemer tidlig i Prosjektoversikt",
+    "text": [
+      "Programvareprosjekter viser et rolig, støyfritt driftssammendrag rett på <strong>Prosjekt → Oversikt</strong>. Når alt er grønt, er det ingenting ekstra som roter til skjermen. Kort dukker bare opp når noe trenger oppmerksomhet eller en beslutning:"
+    ],
+    "items": [
+      "<strong>Trenger din handling</strong>: pausede eller ødelagte automatiseringer, saker som venter på en frakoblet maskin og godkjenninger som venter på deg.",
+      "<strong>Live utviklingspuls</strong>: aktive kodeøkter med modellen som brukes, saker som venter på gjennomgang og feilede live-verifiseringer.",
+      "<strong>Kunde- og produksjonspress</strong>: åpne Sentry-krasjsaker og kunderapporterte problemer koblet fra Clients.",
+      "<strong>Gjentatte agentfeil</strong>: utviklingsregler med tilbakefall og ettklikks-handlinger for <strong>Merk som fulgt</strong> og <strong>Avslutt</strong> rett på kortet.",
+      "<strong>Manglende programvare-sporbarhet</strong>: sjekker seks grunnpilarer — feilsporing, krasjrapportering (som Sentry), serverovervåking, produktanalyse eller kundeetterspørsel, et mål for live-verifisering og <code>development.md</code>. Hvert manglende punkt lenker direkte til oppsettet."
+    ],
+    "manageTitle": "Skjul sjekker som ikke gjelder",
+    "manageText": [
+      "Velg <strong>Ikke nødvendig</strong> på en sporbarhetsrad som ikke passer prosjektet, eller skjul sjekkene helt for prosjekter som ikke er programvare. Du kan slå på sjekker for et nytt prosjekt eller gjenopprette skjulte rader når som helst under <strong>Prosjekt → Innstillinger → Generelt</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Styr alt gjennom Nessie MCP",
+    "text": [
+      "Alt i denne veiledningen kan leses og styres fra Claude Code, Codex, ChatGPT eller en hvilken som helst annen tilkoblet klient via <mcp>Nessie MCP</mcp>. Koble til én gang under <strong>Dine innstillinger → Sikkerhet → Nessie MCP</strong>, huk av tilgangsområdene du vil låne ut og styr utviklingsflyten fra terminalen eller assistenten din.",
+      "Hvert MCP-kall respekterer ditt gjeldende teammedlemskap, prosjekttilgang og godkjenningsregler: publisering av et <code>development.md</code>-utkast ber fortsatt om godkjenning i Nessie, og endring av teamregler eller modellvalg i Utvikling krever administratortilgang."
+    ],
+    "headers": {
+      "area": "Hva du styrer",
+      "tools": "MCP-verktøy",
+      "access": "Effekt og tilgang"
+    },
+    "rows": [
+      [
+        "<strong>Agentferdigheter</strong><br/>Bla gjennom katalogen og velg Tilgjengelig, Alltid eller Utelatt per ferdighet",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Lese / Skrive<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Utviklingshåndbøker</strong><br/>Les, utarbeid og be om publisering av teamets eller prosjektets <code>development.md</code>",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Lese / Skrive<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Modellvalg i Utvikling</strong><br/>Les oppdagede modeller og oppdater standardmodeller for koding og gjennomgang",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Lese / Skrive<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Helse og sjekker i Prosjektoversikt</strong><br/>Les alle 4 signalkortene, sporbarhetshull, skjul/gjenopprett sjekker og løs regler med tilbakefall",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Lese / Skrive<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Huskede utviklingsregler</strong><br/>List opp, registrer, verifiser (fulgt eller gjentatt) og avslutt prosjekt- eller teamregler",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Lese / Skrive / Slette<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Sporingsbasert retrodiagnostikk</strong><br/>Se nylige feilpunkter i verktøy, gjentatte retry-løkker og effekt før/etter regler",
+        "<code>nessie_retro_run_traces</code>",
+        "Lese<br/><code>coding_sessions_read</code>"
+      ]
+    ],
+    "recipeTitle": "Eksempel: revider og juster et prosjekt fra Claude Code eller Codex",
+    "recipeSteps": [
+      "Kall <code>nessie_project_list</code> for å hente prosjekt-ID, og kall deretter <code>nessie_project_quality_readiness_get</code> for å sjekke manglende sporbarhetsverktøy, aktive økter, krasj og gjentatte feil.",
+      "Kall <code>nessie_agent_list</code> og <code>nessie_agent_config_get</code> med <code>aspect: \"skills\"</code>, og slå deretter på ønskede utviklingsferdigheter med <code>nessie_agent_skills_set</code>.",
+      "Se over eller oppdater standardmodellene for gjennomgang og koding med <code>nessie_dev_model_preferences_get</code> og <code>nessie_dev_model_preferences_set</code>.",
+      "Utarbeid eller finpuss prosjektets <code>development.md</code> via <code>nessie_doc_create</code> eller <code>nessie_doc_update</code>, og be deretter om godkjenning med <code>nessie_doc_publish</code>.",
+      "Kjør <code>nessie_retro_run_traces</code> for å finne friksjon i nylige kjøringer, registrer varig lærdom med <code>nessie_correction_record</code> og verifiser eller avslutt eldre regler med <code>nessie_correction_verify</code> og <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Kjekt å vite",
+    "items": [
+      "<strong>Teamgrenser gjelder alltid</strong>: prosjekter, håndbøker, huskede regler og retrospor krysser aldri fra ett team til et annet i en organisasjon.",
+      "<strong>Private chatter forblir private</strong>: sporingsbaserte retrospektiver ser bare på offentlige prosjektkanaler (eller rommet du allerede er i), aldri private direktemeldinger eller e-postpåvirkede kjøringer.",
+      "<strong>Menneskelig godkjenning er fortsatt din</strong>: publisering av håndbøker, godkjenning av sensitive handlinger og sammenslåing av risikable endringer har alltid et tydelig menneskelig steg."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Diagram over utviklingssløyfen i seks trinn: 1 Idé og utforskning, 2 Spesifikasjon og saker, 3 Bygg og tester, 4 Teamgjennomgang, 5 Live-sjekk og 6 Retro og regler som går tilbake til trinn 1.",
+      "caption": "Utviklingssløyfen i seks trinn fra første idé til verifisert utgivelse og læring fra retrospektiv."
+    },
+    "playbooks": {
+      "alt": "Flytdiagram som viser 1 Teamhåndbok, 2 Prosjekthåndbok og 3 Lagrede regler som går inn i 4 Teamchat, mens 5 Saksarbeid holder seg til Prosjekthåndbok og Lagrede regler, videre til 6 Prosjektoversikt og tilbake til Lagrede regler.",
+      "caption": "Slik styrer teamhåndbøker, prosjekthåndbøker og lagrede regler både teamchat og fokusert saksarbeid."
+    },
+    "models": {
+      "alt": "Skjermbildet Modellvalg i Utvikling som viser valg av modeller og innsatsnivå for koding, planlegging og gjennomgang på tilkoblede maskiner.",
+      "caption": "Utvikling → Modellvalg: velg standardmodeller og innsatsnivåer for koding og uavhengige gjennomganger."
+    },
+    "overviewHub": {
+      "alt": "Trekolonners diagram som viser 1 Krasj og kundestøtte, 2 Gjennomganger og økter og 3 Gjentatte feil som møtes i 4 Prosjektoversikt, styrt fra både 5 Nessie nett og mobil og 6 Tilkoblet AI via MCP.",
+      "caption": "Live prosjektsignaler møtes i Prosjektoversikt — og kan leses eller styres fra Nessie eller en hvilken som helst tilkoblet MCP-klient."
+    },
+    "overviewDesktop": {
+      "alt": "Prosjektoversikt på skrivebord med Trenger din handling, Live utviklingspuls, Kunde- og produksjonspress, Gjentatte agentfeil med knappene Merk som fulgt og Avslutt, og Manglende programvare-sporbarhet med direkte oppsettslenker.",
+      "caption": "Prosjekt → Oversikt med aktive driftssignaler, direkte feilhåndtering og sporbarhetshull."
+    },
+    "overviewPhone": {
+      "alt": "Prosjektoversikt på en telefonskjerm der prosjektflisene og kortet Trenger din handling stables ryddig for mobil.",
+      "caption": "De samme driftssignalene stables ryddig på mobil så du kan håndtere godkjenninger og varsler hvor som helst."
+    },
+    "settingsChecks": {
+      "alt": "Fanen Generelt i prosjektinnstillingene med bryteren for kvalitetssjekker og sporbarhet for programvare.",
+      "caption": "Prosjekt → Innstillinger → Generelt: slå på eller av kvalitetssjekker for programvare og gjenopprett skjulte rader."
+    }
+  }
+}

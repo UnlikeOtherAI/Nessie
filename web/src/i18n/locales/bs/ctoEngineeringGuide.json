@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Šta pokriva ovaj vodič",
+    "text": [
+      "Dajte inženjerskom ili CTO agentu ponovljiv način da oblikuje ideje, piše kod, provodi preglede s više modela, provjerava izdanja uživo i uči iz grešaka — bez da se ponavljate svake sedmice.",
+      "Sve na ovoj stranici radi na dva mjesta: u Nessieu na webu i mobitelu, te iz vaših uparenih AI alata (Claude Code, Codex, ChatGPT ili bilo koji MCP klijent) putem <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Gdje se koji dio nalazi",
+    "items": [
+      "<strong>Agent → Vještine</strong>: uključite ili isključite 13 ugrađenih inženjerskih vještina za bilo kojeg agenta.",
+      "<strong>Dokumenti</strong> i <strong>Projekat → Dokumenti</strong>: objavite timske i projektne <code>development.md</code> inženjerske priručnike.",
+      "<strong>Dev → Postavke modela</strong>: odaberite zadane modele i nivoe truda za kodiranje i pregled za vaš tim.",
+      "<strong>Projekat → Pregled</strong>: pratite šta traži vašu akciju, aktivni rad na kodu, pritisak korisnika i padova, ponovljene greške agenata i nedostatke u praćenju.",
+      "<strong>Projekat → Postavke → Općenito</strong>: uključite, sakrijte ili vratite provjere kvaliteta softvera za projekat.",
+      "<strong>Vaše postavke → Sigurnost → Nessie MCP</strong>: povežite Claude Code, Codex ili ChatGPT da biste sve navedeno čitali i kontrolisali iz vlastitog toka rada."
+    ]
+  },
+  "lifecycle": {
+    "title": "Kako rad ide od ideje do provjerenog izdanja",
+    "text": [
+      "CTO agent najbolje radi kada prati jednu jasnu petlju umjesto da odmah uskače u izmjene. Vi ostajete zaduženi za smjer proizvoda, rizična spajanja i dugoročna pravila; agent preuzima istraživanje, implementaciju, provjere i pripremu pregleda."
+    ],
+    "legend": [
+      "<strong>Ideja i propitivanje</strong>: testirajte grub zahtjev kratkim, fokusiranim pitanjima prije nego što iko napiše kod.",
+      "<strong>Specifikacija i tiketi</strong>: pretvorite dogovorene odluke u sažetu specifikaciju proizvoda i male, testabilne tikete na <boards>tabli projekta</boards>.",
+      "<strong>Izrada i testovi</strong>: prvo napišite testove koji padaju, zatim čisto implementirajte na uparenom <computers>Nessie Computer</computers> računaru i pokrenite provjere projekta.",
+      "<strong>Timski pregled</strong>: zamolite drugi model ili recenzenta da provjeri razlike za bugove, sigurnosne propuste i rubne slučajeve prije nego što ih vi vidite.",
+      "<strong>Provjera uživo</strong>: provjerite objavljenu verziju prema <projects>okruženju za provjeru uživo</projects> vašeg projekta kako bi stvarni korisnički tokovi prošli.",
+      "<strong>Retro i pravila</strong>: pregledajte nedavna pokretanja zbog prepreka, sačuvajte trajna pravila da se greške ne ponavljaju i održavajte <code>development.md</code> ažurnim."
+    ]
+  },
+  "skills": {
+    "title": "Odaberite inženjerske vještine za svog agenta",
+    "text": [
+      "Nessie uključuje 13 ugrađenih inženjerskih vještina. Otvorite agenta, idite na <strong>Vještine</strong> i odaberite kako se svaka vještina učitava: <strong>Dostupno</strong> (agent je učitava kad zadatak to zahtijeva), <strong>Uvijek</strong> (učitava se pri svakom pokretanju) ili <strong>Isključeno</strong> (deaktivirano).",
+      "Za namjenskog CTO ili vodećeg inženjerskog agenta postavite <strong>Pregled koda</strong> (<code>code-review</code>) i <strong>Inženjerski retro</strong> (<code>retro</code>) na <strong>Uvijek</strong> ako želite da budu aktivni po zadanom, a ostale ostavite kao <strong>Dostupno</strong> kako bi razgovori ostali fokusirani."
+    ],
+    "headers": {
+      "skill": "Vještina",
+      "stage": "Faza",
+      "useWhen": "Koristite kada želite da agent"
+    },
+    "rows": [
+      ["<strong>CTO uvođenje</strong><br/><code>cto-onboarding</code>", "Postavljanje", "Istraži repozitorije, table i dokumente projekta, postavi samo pitanja koja nedostaju i napiše ili ažurira timske i projektne <code>development.md</code> priručnike."],
+      ["<strong>Propitivanje uz dokumente</strong><br/><code>grill-with-docs</code>", "Planiranje", "Detaljno vas intervjuiše kako bi razjasnio nejasnoće u dizajnu prije kodiranja, oslanjajući se na postojeće dokumente i kod."],
+      ["<strong>U specifikaciju</strong><br/><code>to-spec</code>", "Planiranje", "Pretvori usaglašenu raspravu u sažetu, testabilnu specifikaciju proizvoda s jasnim granicama i primjerima."],
+      ["<strong>U tikete</strong><br/><code>to-tickets</code>", "Planiranje", "Podijeli odobrenu specifikaciju na male, nezavisno provjerljive vertikalne tikete na tabli projekta."],
+      ["<strong>Dizajn koda</strong><br/><code>codebase-design</code>", "Arhitektura", "Osmisli čiste granice modula i ponovo iskoristi postojeće ekrane i pomoćnike prije pisanja novog koda."],
+      ["<strong>Implementacija</strong><br/><code>implement</code>", "Izrada", "Izradi dogovoreni tiket od početka do kraja uz razvoj vođen testovima, stvarnu provjeru i čist pull request na Nessie Computeru ili T3 Codeu."],
+      ["<strong>Dijagnosticiranje grešaka</strong><br/><code>diagnosing-bugs</code>", "Otklanjanje grešaka", "Reprodukuje pad ili regresiju prvo s testom koji pada, izoluje osnovni uzrok i trajno ga popravi."],
+      ["<strong>Pregled koda</strong><br/><code>code-review</code>", "Pregled", "Provede precizan kritički pregled koristeći podešene recenzente, modele različitih porodica i sačuvana pravila prije spajanja."],
+      ["<strong>Inženjerski retro</strong><br/><code>retro</code>", "Učenje", "Pregleda tragove nedavnih pokretanja, komentare na PR-ovima i sačuvana pravila kako bi uklonio prepreke, provjerio lekcije i povukao zastarjela pravila."],
+      ["<strong>Poveži Sentry</strong><br/><code>connect-sentry</code>", "Nadzor", "Provede vas kroz povezivanje Sentry webhookova za padove i provjera problema samo za čitanje direktno u projekat."],
+      ["<strong>Poveži Clients s proizvodom</strong><br/><code>connect-clients-to-product</code>", "Povratne informacije", "Poveže razgovore s kupcima iz Nessie Clients u inženjerski backlog uz očuvanje privatnosti kupaca."],
+      ["<strong>Poveži signale</strong><br/><code>connect-signals</code>", "Nadzor", "Poveže praćenje grešaka, izvještaje o padovima, nadzor servera, analitiku proizvoda i provjeru uživo kako bi popunio praznine u Pregledu."],
+      ["<strong>Čuvar obećanja</strong><br/><code>promise-keeper</code>", "Kvalitet", "Definiše mjerljiva obećanja za pouzdanost, brzinu ili troškove uz objektivne provjere i postavi periodične kontrole za njihovo očuvanje."]
+    ]
+  },
+  "playbooks": {
+    "title": "Vodite svako pokretanje timskim i projektnim priručnicima",
+    "text": [
+      "Umjesto da ponavljate pravila u chatu, objavite kratak dokument pod nazivom <code>development.md</code>. Nessie podržava dva sloja koji čisto rade zajedno:",
+      "Objavite <strong>timski priručnik</strong> u zajedničkim <documents>Dokumentima</documents> tima za standarde koji važe za svaki repozitorij (imenovanje grana, navike za PR, sigurnosna pravila, stil komunikacije). Objavite <strong>projektni priručnik</strong> u <strong>Projekat → Dokumenti</strong> za tu konkretnu bazu koda (komande za testove, koraci objave, dodatna pravila pregleda i obećanja proizvoda)."
+    ],
+    "legend": [
+      "<strong>Timski priručnik</strong>: inženjerski standardi na nivou tima u zajedničkim <strong>Dokumentima</strong>.",
+      "<strong>Projektni priručnik</strong>: pravila specifična za repozitorij, komande za testove i obećanja izdanja u <strong>Projekat → Dokumenti</strong>.",
+      "<strong>Sačuvana pravila</strong>: trajne ispravke zabilježene iz vaših pregleda i retrospektiva.",
+      "<strong>Timski chat</strong>: interaktivni razgovori s vašim CTO agentom kombinuju timski priručnik, projektni priručnik i sačuvana pravila.",
+      "<strong>Rad na tiketima</strong>: fokusirane pozadinske sesije za tikete ostaju strogo ograničene na vlastiti priručnik i pravila projekta, pa su projekti dostupni gostima čisto odvojeni od timskih bilješki.",
+      "<strong>Pregled projekta</strong>: prikazuje svako sačuvano pravilo koje se ponovo prekrši kako biste ga mogli provjeriti, povući ili pretvoriti u automatsku provjeru."
+    ],
+    "stepsTitle": "Napišite koristan development.md za pet minuta",
+    "steps": [
+      "Otvorite <strong>Projekat → Dokumenti</strong> (ili timske <strong>Dokumente</strong> za zajedničke standarde) i kreirajte dokument pod nazivom <code>development.md</code>.",
+      "Zadržite ga ispod jedne stranice. Upućujte na postojeće datoteke u repozitoriju umjesto da kopirate duge priručnike.",
+      "Navedite koji repozitoriji pripadaju projektu, kako se pokreću testovi i buildovi te šta mora proći prije nego što je pull request spreman.",
+      "Zapišite kada želite dodatne preglede ili specifične vještine — naprimjer, obavezni kritički pregled drugim modelom za autentifikaciju, naplatu ili izmjene baze podataka.",
+      "Zapišite neoboriva obećanja (kao što su pravila privatnosti, podržane platforme ili ograničenja dizajna), a zatim objavite dokument kako bi svaka sesija čitala odobrenu verziju."
+    ],
+    "after": [
+      "Ako o osjetljivim detaljima razgovarate u privatnoj direktnoj poruci, Nessie ih nikada tiho ne kopira u zajednički priručnik — objavite zajedničke standarde direktno u <strong>Dokumentima</strong> ili odobrite nacrt kada agent predloži izmjenu."
+    ]
+  },
+  "models": {
+    "title": "Postavite zadane opcije kodiranja i pregleda s više modela",
+    "text": [
+      "Otvorite <dev>Dev → Postavke modela</dev> da odredite koji modeli i nivoi truda vode planiranje, implementaciju, brze ispravke i nezavisne preglede na povezanim računarima.",
+      "Uparivanje jedne porodice modela za pisanje koda s drugom porodicom za kritički pregled otkriva slijepe tačke koje jedan model propusti. Ažurirajte postavke kad god se novi modeli pojave na vašim računarima — ili ih prilagodite direktno iz MCP-a."
+    ]
+  },
+  "learning": {
+    "title": "Zapamtite greške i provjerite da ostaju popravljene",
+    "text": [
+      "Kada ispravite agenta tokom pregleda koda ili kada inženjerski retro otkrije ponavljajući propust, sačuvajte to kao <strong>zapamćenu ispravku</strong> — za jedan projekat ili za cijeli tim.",
+      "Svako pravilo prati da li se zaista poštuje u kasnijem radu:"
+    ],
+    "items": [
+      "<strong>Aktivno</strong>: prikazuje se agentima prije početka sesija kodiranja i tiketa.",
+      "<strong>Provjereno</strong>: nakon tri uzastopne čiste provjere pravilo se označava kao provjereno kako biste znali da se navika ustalila.",
+      "<strong>Ponovo prekršeno</strong>: ako se ista greška vrati, pravilo se podiže na vrh budućih sesija i pojavljuje na kartici <strong>Ponovljene greške agenata</strong> na <strong>Projekat → Pregled</strong>.",
+      "<strong>Unaprijedite ili povucite</strong>: kada se pravilo dvaput ponovo prekrši, pretvorite ga u trajno linter pravilo ili automatski test, a zatim odaberite <strong>Povuci</strong> kako bi lista pravila ostala kratka."
+    ],
+    "retroTitle": "Pokrećite retrospektive zasnovane na tragovima rada",
+    "retroText": [
+      "Zamolite svog CTO agenta da provede inženjerski retro nakon sprinta, epika ili naporne sedmice. Umjesto nagađanja po sjećanju, agent pregleda nedavna završena i neuspjela pokretanja u javnim kanalima projekta da istakne koji su alati najčešće zakazivali, koja su pokretanja zaglavila ponavljajući isti korak i da li su stope grešaka pale nakon posljednjeg sačuvanog pravila."
+    ]
+  },
+  "overview": {
+    "title": "Uočite probleme na vrijeme na Pregledu projekta",
+    "text": [
+      "Softverski projekti prikazuju miran operativni sažetak bez buke direktno na <strong>Projekat → Pregled</strong>. Kad je sve u redu, ništa suvišno ne zatrpava ekran. Kartice se pojavljuju samo kada nešto traži vašu pažnju ili odluku:"
+    ],
+    "items": [
+      "<strong>Traži vašu akciju</strong>: pauzirane ili neispravne automatizacije, tiketi koji čekaju računar koji nije na mreži i odobrenja na čekanju.",
+      "<strong>Inženjerski puls uživo</strong>: aktivne sesije kodiranja s modelom koji se koristi, tiketi koji čekaju pregled i neuspjele provjere uživo.",
+      "<strong>Pritisak korisnika i produkcije</strong>: otvoreni Sentry tiketi za padove i problemi koje su prijavili korisnici povezani iz Clients.",
+      "<strong>Ponovljene greške agenata</strong>: ponovo prekršena inženjerska pravila s akcijama <strong>Označi kao održano</strong> i <strong>Povuci</strong> jednim klikom na kartici.",
+      "<strong>Nedostaci u praćenju softvera</strong>: provjerava šest osnova — praćenje grešaka, izvještaje o padovima (kao Sentry), nadzor servera, analitiku proizvoda ili zahtjeve kupaca, cilj za provjeru uživo i <code>development.md</code>. Svaka stavka koja nedostaje vodi direktno na ekran za postavljanje."
+    ],
+    "manageTitle": "Sakrijte provjere koje se ne primjenjuju",
+    "manageText": [
+      "Odaberite <strong>Nije potrebno</strong> na bilo kojem redu praćenja koji ne odgovara projektu ili potpuno sakrijte provjere za ne-softverske projekte. Provjere za novi projekat možete uključiti ili vratiti sakrivene stavke u bilo kojem trenutku u <strong>Projekat → Postavke → Općenito</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Kontrolišite sve putem Nessie MCP",
+    "text": [
+      "Sve u ovom vodiču može se pregledati i kontrolisati iz Claude Codea, Codexa, ChatGPT-a ili bilo kojeg drugog uparenog klijenta povezanog na <mcp>Nessie MCP</mcp>. Povežite se jednom u <strong>Vaše postavke → Sigurnost → Nessie MCP</strong>, označite opsege koje želite ustupiti i vodite inženjerski tok iz terminala ili svog asistenta.",
+      "Svaki MCP poziv poštuje vaše aktivno članstvo u timu, pristup projektu i pravila odobravanja: objavljivanje nacrta <code>development.md</code> i dalje traži vaše odobrenje u Nessieu, a mijenjanje timskih pravila ili Dev postavki modela zahtijeva administratorska prava."
+    ],
+    "headers": {
+      "area": "Šta kontrolišete",
+      "tools": "MCP alati",
+      "access": "Efekat i opseg"
+    },
+    "rows": [
+      ["<strong>Vještine agenta</strong><br/>Pregledajte katalog i postavite Dostupno, Uvijek ili Isključeno po vještini", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Čitanje / Pisanje<br/><code>agents_read</code>, <code>agents_write</code>"],
+      ["<strong>Inženjerski priručnici</strong><br/>Čitajte, pišite nacrte i zatražite objavu timskog ili projektnog <code>development.md</code>", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Čitanje / Pisanje<br/><code>documents_read</code>, <code>documents_write</code>"],
+      ["<strong>Dev postavke modela</strong><br/>Čitajte otkrivene modele i ažurirajte zadane modele kodiranja i pregleda", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Čitanje / Pisanje<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
+      ["<strong>Zdravlje i provjere Pregleda projekta</strong><br/>Čitajte sve 4 kartice signala i praznine praćenja, sakrijte/vratite provjere, rješavajte prekršena pravila", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Čitanje / Pisanje<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Zapamćena inženjerska pravila</strong><br/>Izlistajte, zabilježite, provjerite (održano ili ponovljeno) i povucite projektna ili timska pravila", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Čitanje / Pisanje / Brisanje<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Dijagnostika za retro zasnovana na tragovima</strong><br/>Pregledajte nedavne greške alata, petlje ponovnih pokušaja i učinak pravila prije/poslije", "<code>nessie_retro_run_traces</code>", "Čitanje<br/><code>coding_sessions_read</code>"]
+    ],
+    "recipeTitle": "Primjer: pregledajte i podesite projekat iz Claude Codea ili Codexa",
+    "recipeSteps": [
+      "Pozovite <code>nessie_project_list</code> da dobijete ID projekta, zatim <code>nessie_project_quality_readiness_get</code> da pregledate alate koji nedostaju, aktivne sesije, padove i ponovljene greške.",
+      "Pozovite <code>nessie_agent_list</code> i <code>nessie_agent_config_get</code> s <code>aspect: \"skills\"</code>, zatim uključite željene vještine putem <code>nessie_agent_skills_set</code>.",
+      "Pregledajte ili ažurirajte zadane modele za pregled i kodiranje putem <code>nessie_dev_model_preferences_get</code> i <code>nessie_dev_model_preferences_set</code>.",
+      "Napišite ili poboljšajte <code>development.md</code> projekta putem <code>nessie_doc_create</code> ili <code>nessie_doc_update</code>, zatim zatražite odobrenje s <code>nessie_doc_publish</code>.",
+      "Pokrenite <code>nessie_retro_run_traces</code> da pronađete prepreke iz nedavnih pokretanja, zabilježite trajne lekcije putem <code>nessie_correction_record</code> te provjerite ili povucite starija pravila putem <code>nessie_correction_verify</code> i <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "<strong>Granice tima uvijek važe</strong>: projekti, priručnici, zapamćena pravila i tragovi retrospektiva nikada ne prelaze iz jednog tima u drugi unutar organizacije.",
+      "<strong>Privatni razgovori ostaju privatni</strong>: retrospektive na osnovu tragova gledaju samo javne kanale projekta (ili sobu u kojoj ste već), nikad privatne poruke ni pokretanja s podacima iz e-pošte.",
+      "<strong>Ljudsko odobrenje ostaje vaše</strong>: objavljivanje priručnika, odobravanje osjetljivih radnji i spajanje rizičnih izmjena uvijek zadržavaju jasan ljudski korak."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Dijagram petlje isporuke softvera u šest koraka: 1 Ideja i propitivanje, 2 Specifikacija i tiketi, 3 Izrada i testovi, 4 Timski pregled, 5 Provjera uživo i 6 Retro i pravila s povratkom na korak 1.",
+      "caption": "Inženjerska petlja u šest koraka od prve ideje do provjerenog izdanja i učenja iz retrospektive."
+    },
+    "playbooks": {
+      "alt": "Dijagram toka koji pokazuje kako 1 Timski priručnik, 2 Projektni priručnik i 3 Sačuvana pravila napajaju 4 Timski chat, dok 5 Rad na tiketima ostaje ograničen na Projektni priručnik i Sačuvana pravila, vodeći do 6 Pregleda projekta i nazad na Sačuvana pravila.",
+      "caption": "Kako timski priručnici, projektni priručnici i sačuvana pravila usmjeravaju timski chat i fokusirani rad na tiketima."
+    },
+    "models": {
+      "alt": "Ekran Postavke modela u Devu prikazuje izbore modela i nivoa truda za kodiranje, planiranje i pregled na povezanim računarima.",
+      "caption": "Dev → Postavke modela: odaberite zadane modele i nivoe truda za kodiranje i nezavisne preglede."
+    },
+    "overviewHub": {
+      "alt": "Dijagram u tri kolone koji pokazuje 1 Padove i podršku, 2 Preglede i sesije i 3 Ponovljene greške kako hrane 4 Pregled projekta, kontrolisan iz 5 Nessie weba i mobitela i 6 Uparenog AI putem MCP-a.",
+      "caption": "Signali projekta uživo spajaju se na Pregledu projekta — i mogu se čitati ili kontrolisati iz Nessiea ili bilo kojeg uparenog MCP klijenta."
+    },
+    "overviewDesktop": {
+      "alt": "Pregled projekta na desktopu koji prikazuje kartice Traži vašu akciju, Inženjerski puls uživo, Pritisak korisnika i produkcije, Ponovljene greške agenata s dugmadima Označi kao održano i Povuci te Nedostaci u praćenju softvera s direktnim radnjama.",
+      "caption": "Projekat → Pregled s aktivnim operativnim signalima, direktnim rješavanjem grešaka i prazninama u praćenju."
+    },
+    "overviewPhone": {
+      "alt": "Pregled projekta na ekranu telefona koji uredno slaže pločice projekta i karticu Traži vašu akciju za mobilni rad.",
+      "caption": "Isti operativni signali uredno se slažu na mobitelu kako biste pregledali odobrenja ili upozorenja bilo gdje."
+    },
+    "settingsChecks": {
+      "alt": "Kartica Općenito u postavkama projekta s prekidačem za provjere kvaliteta i praćenja softvera.",
+      "caption": "Projekat → Postavke → Općenito: uključite ili isključite provjere kvaliteta softvera i vratite sakrivene redove."
+    }
+  }
+}

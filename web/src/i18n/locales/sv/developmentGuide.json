@@ -37,7 +37,7 @@
       "På datorns sida öppnar du <strong>Agenter</strong> och slår på CTO:n. Vill du att den också ska få pausa och återuppta allt arbete på datorn slår du på <strong>Får pausa allt arbete</strong> bredvid den. Ändringar sparas direkt.",
       "Be den om en plan i dess konversation eller i projektkanalen. Den kan skapa ärenden, skriva deras beskrivningar och checklistor, sätta etiketter på dem och placera dem i rätt kolumn."
     ],
-    "operator": "För att låta CTO:n också sätta upp projekt, tavlor, kolumner, etiketter och ärendearbetsflöden åt dig kan en ägare eller administratör i organisationen ge den behörigheten <strong>projektoperatör</strong> — fråga Agent Designer eller din personliga assistent. Den agerar då med exakt rättigheterna hos personen som talar med den, bara i en projektkanal där den finns, och aldrig på eget schema eller i eget ärendearbete. Den kan inte ändra vem som finns i ett projekt eller vem som får använda en dator."
+    "operator": "För att låta CTO:n också sätta upp projekt, tavlor, kolumner, etiketter och ärendearbetsflöden åt dig kan en ägare eller administratör i organisationen ge den behörigheten <strong>projektoperatör</strong> — fråga Agent Designer eller din personliga assistent. Den agerar då med exakt rättigheterna hos personen som talar med den, bara i en projektkanal där den finns, och aldrig på eget schema eller i eget ärendearbete. Den kan inte ändra vem som finns i ett projekt eller vem som får använda en dator. För utvecklingsfärdigheter, team- och projekt-<code>development.md</code>-handböcker, ihågkomna misstag, spårbaserade retrospektiv och MCP-styrning, läs <cto>CTO & utveckling</cto>."
   },
   "tickets": {
     "title": "Skicka ärenden till en dator",

@@ -37,7 +37,7 @@
       "Na stranici računara otvorite <strong>Agenti</strong> i uključite CTO-a. Da mu dozvolite i pauziranje i nastavljanje cijelog rada na tom računaru, pored njega uključite <strong>Smije pauzirati sav rad</strong>. Promjene se odmah čuvaju.",
       "Zamolite ga za plan u njegovom razgovoru ili na kanalu projekta. Može kreirati tikete, napisati njihove opise i spiskove zadataka, označiti ih i staviti u pravu kolonu."
     ],
-    "operator": "Da CTO-u omogućite i da za vas podešava projekte, table, kolone, oznake i tokove rada tiketa, vlasnik ili administrator organizacije može mu dodijeliti odobrenje <strong>projektni operater</strong> — pitajte Dizajnera agenata ili svog Personalnog asistenta. Tada djeluje s tačno onim pravima koja ima osoba koja razgovara s njim, samo u kanalu projekta u kojem se nalazi, i nikad po vlastitom rasporedu ili u radu na tiketima. Ne može mijenjati ko je u projektu niti ko smije koristiti računar."
+    "operator": "Da CTO-u omogućite i da za vas podešava projekte, table, kolone, oznake i tokove rada tiketa, vlasnik ili administrator organizacije može mu dodijeliti odobrenje <strong>projektni operater</strong> — pitajte Dizajnera agenata ili svog Personalnog asistenta. Tada djeluje s tačno onim pravima koja ima osoba koja razgovara s njim, samo u kanalu projekta u kojem se nalazi, i nikad po vlastitom rasporedu ili u radu na tiketima. Ne može mijenjati ko je u projektu niti ko smije koristiti računar. Za inženjerske vještine, timske i projektne <code>development.md</code> priručnike, zapamćene greške, retrospektive na osnovu tragova i MCP kontrolu pročitajte <cto>CTO i inženjering</cto>."
   },
   "tickets": {
     "title": "Pošaljite tikete na računar",

@@ -165,10 +165,10 @@
     "text": "Velg det utrullede HTTPS-nettstedet og eventuelt en testtavle i teamet i prosjektinnstillingene. Saken forblir åpen til kontrollene er bestått."
   },
   "qualityReadiness": {
-    "title": "Manglende programvare-sporbarhet",
+    "title": "Manglende programvare-sporbarhet og utviklingssignaler",
     "text": [
-      "På programvareprosjekter viser <strong>Oversikt</strong> manglende kvalitets- og sporbarhetssignaler — feilsporing, krasjrapportering (som Sentry), serverovervåking, produktanalyse eller kundetilbakemeldinger, et mål for live-verifisering og <code>development.md</code>. Hver rad går rett til oppsettet.",
-      "Velg <strong>Ikke nødvendig</strong> på punkter som ikke gjelder, eller <strong>Ikke et programvareprosjekt</strong> for å skjule kortet. Gjenopprett punkter eller slå på sjekker under <strong>Innstillinger</strong> → <strong>Generelt</strong>."
+      "På programvareprosjekter viser <strong>Oversikt</strong> fire rolige driftskort når noe trenger oppmerksomhet — <strong>Trenger din handling</strong>, <strong>Live utviklingspuls</strong>, <strong>Kunde- og produksjonspress</strong> og <strong>Gjentatte agentfeil</strong> (med ettklikks-handlingene <strong>Merk som fulgt</strong> og <strong>Avslutt</strong>) — i tillegg til manglende sjekker for feilsporing, krasjrapportering (som Sentry), serverovervåking, produktanalyse eller kundetilbakemeldinger, et mål for live-verifisering og <code>development.md</code>. Hver rad lenker rett til oppsettet.",
+      "Velg <strong>Ikke nødvendig</strong> på punkter som ikke gjelder, eller skjul sjekkene for prosjekter som ikke er programvare. Gjenopprett skjulte punkter eller slå på sjekker for et nytt prosjekt under <strong>Innstillinger</strong> → <strong>Generelt</strong>. Se <cto>CTO og utvikling</cto> for hele veiledningen om håndbøker, retrospektiver og MCP."
     ]
   }
 }
