@@ -27,6 +27,9 @@ web presentation keep their existing presenter.
    On a returning launch, use the Channels menu to start a channel, message,
    project and ticket. Also try Add contacts from Clients. Check that no Admin
    document starts, and that dismissing a sheet restores the same list and filter.
+   Open Account from the Channels overflow, switch availability to Away and
+   activate In the studio. Reopen Account to check both settings, then switch
+   availability to Auto and clear the status. The document count must stay fixed.
 4. Exercise retry after a failed document load. Rotate the phone and check that no stale page
    occludes the web screen. Check the same steps in dark mode and with large text.
 5. When recording launch performance, distinguish the first frame, an actionable menu, and
@@ -43,6 +46,8 @@ web presentation keep their existing presenter.
   Check Word heading and run formatting, tables and embedded PNG or JPEG pictures.
   In a spreadsheet, compare separated columns, cached values and sheet order. Open a
   chart-only slide and compare the shared chart against its visible category table.
+  The Launch checklist email has 12, 8 and 17 proofs for March through May.
+  The workbook has a blank column between Blue and 42 on the November sheet.
   Verify that no external images load and formulas are never run. Complex Office
   layout, themes, embedded objects and unsupported pictures can differ from the original.
   Check the byte count and separate Save and Share actions. In an approval, verify

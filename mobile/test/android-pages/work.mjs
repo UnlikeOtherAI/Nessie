@@ -28,6 +28,10 @@ function proofFiles() {
     ['sample.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       readFileSync(new URL('proof.docx', import.meta.url))],
     ['proof.txt', 'text/plain', Buffer.from('Compare the colour proof with the original.')],
+    ['proof.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      readFileSync(new URL('proof.pptx', import.meta.url))],
+    ['proof.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      readFileSync(new URL('proof.xlsx', import.meta.url))],
   ]
 }
 
@@ -44,6 +48,9 @@ export function androidWork(form) {
   const me = 'Alex Example'
   const colleague = 'Sofia Rossi'
   const meetings = []
+  const statusId = randomUUID()
+  let manualState = null
+  let active = false
   let attempts = 0
   let reads = 0
   return (route, request, ids) => {
@@ -52,6 +59,28 @@ export function androidWork(form) {
     const reply = (data, status = 200) => {
       void route.fulfill({ status, json: status === 200 ? { data } : { error: { code: 'NOT_AVAILABLE' } } })
       return true
+    }
+    const identity = '/api/v1/identity/'
+    const presence = () => ({ userId: ids.user, state: manualState === 'away' ? 'away' : 'online',
+      manualState, since: null, statusId: active ? statusId : null, statusEmoji: active ? '🎨' : null,
+      statusLabel: active ? 'In the studio' : null })
+    if (pathname === identity + 'presence' && request.method() === 'GET') return reply({ users: [presence()] })
+    if (pathname === identity + 'presence/me' && request.method() === 'PUT') {
+      const { state } = request.postDataJSON()
+      if (![null, 'active', 'away'].includes(state)) return reply(null, 400)
+      manualState = state
+      return reply(presence())
+    }
+    if (pathname === identity + 'statuses' && request.method() === 'GET') {
+      return reply([{ id: statusId, emoji: '🎨', label: 'In the studio', activeNow: active }])
+    }
+    if (pathname === identity + 'statuses/' + statusId + '/activate' && post) {
+      active = true
+      return reply(presence())
+    }
+    if (pathname === identity + 'statuses/active' && request.method() === 'DELETE') {
+      active = false
+      return reply(presence())
     }
     if (pathname === '/api/v1/tasks/projects' && !post) return reply([project])
     const dev = '/api/v1/executors/dev/work'
@@ -101,8 +130,8 @@ export function androidWork(form) {
     }
     if (pathname.endsWith('/outbox/items/a0000000-0000-4000-8000-000000000001') &&
         request.method() === 'GET' && ++reads === 2) return reply(null, 503)
-    const match = /\/threads\/thread-1\/messages\/[^/]+\/attachments\/([0-3])$/.exec(pathname)
-    if (match) {
+    const match = /\/threads\/thread-1\/messages\/[^/]+\/attachments\/(\d+)$/.exec(pathname)
+    if (match && attachments[Number(match[1])]) {
       const [, contentType, body] = attachments[Number(match[1])]
       void route.fulfill({ contentType, body })
       return true

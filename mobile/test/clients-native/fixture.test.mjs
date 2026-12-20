@@ -40,6 +40,23 @@ async function startFixture(t, flags = {}) {
   return origin
 }
 
+test('returning Account reads back manual availability and status changes', async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
+  const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
+  const api = async (path, method = 'GET', body) => {
+    const response = await fetch(origin + '/api/v1/identity/' + path, { method, headers, body: JSON.stringify(body) })
+    assert.equal(response.status, 200)
+    return (await response.json()).data
+  }
+  await api('presence/me', 'PUT', { state: 'away' })
+  assert.equal((await api('presence')).users[0].state, 'away')
+  const [item] = await api('statuses')
+  await api('statuses/' + item.id + '/activate', 'POST', {})
+  assert.equal((await api('statuses'))[0].activeNow, true)
+  await api('statuses/active', 'DELETE')
+  assert.equal((await api('presence')).users[0].statusId, null)
+})
+
 test('Android work fixture serves both PDF pages, calendar guests and a retryable receipt', async t => {
   const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
   const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
@@ -49,10 +66,12 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   const pdf = await fetch(origin + mail.messages[0].attachments[0].downloadPath, { headers })
   assert.equal(pdf.headers.get('content-type'), 'application/pdf')
   assert.match(await pdf.text(), /\/Count 2/)
-  const [, , word, plain] = mail.messages[0].attachments
-  const doc = await fetch(origin + word.downloadPath, { headers })
-  assert.equal(doc.headers.get('content-type'), word.contentType)
-  assert.equal((await doc.arrayBuffer()).byteLength, word.sizeBytes)
+  const [, , word, plain, slides, book] = mail.messages[0].attachments
+  for (const attachment of [word, slides, book]) {
+    const doc = await fetch(origin + attachment.downloadPath, { headers })
+    assert.equal(doc.headers.get('content-type'), attachment.contentType)
+    assert.equal((await doc.arrayBuffer()).byteLength, attachment.sizeBytes)
+  }
   assert.match(await (await fetch(origin + plain.downloadPath, { headers })).text(), /colour proof/)
   const dev = '/api/v1/executors/dev/work'
   const completed = (await read(dev + '?view=done')).items[0]
