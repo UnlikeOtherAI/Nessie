@@ -260,27 +260,29 @@ extension PhoneStackHost {
     } else {
       poppedToWeb = nil
     }
-    if removed.count == 1, removed[0] is WebScreenController || removed[0] is MenuScreenController {
-      if removed[0] is MenuScreenController {
-        if top is HomeScreenController
-          || (top as? ChatScreenController)?.homeOwned == true
-          || (top as? InboxScreenController)?.homeOwned == true {
-          keeper.call("__nessieNavigate", ["/channels"])
-        } else if let address = (top as? WebScreenController)?.address
-          ?? (top as? ChatScreenController)?.path
-          ?? (top as? InboxScreenController)?.path
-          ?? (top as? MenuScreenController)?.address {
-          keeper.call("__nessieNavigate", [address])
-        } else {
-          keeper.call("__nessieNativeBack", [])
-        }
+    syncPageAfterPop(removed: removed, top: top)
+    // A conversation or inbox flow may have starred or marked items read; the home shows it on return.
+    if let home, removed.contains(where: {
+      ($0 as? ChatScreenController)?.homeOwned == true || ($0 as? InboxScreenController)?.homeOwned == true
+    }) {
+      home.store.scheduleReload(after: .zero)
+    }
+  }
+
+  private func syncPageAfterPop(removed: [UIViewController], top: UIViewController?) {
+    if removed.count == 1, removed[0] is MenuScreenController {
+      if top is HomeScreenController
+        || (top as? ChatScreenController)?.homeOwned == true
+        || (top as? InboxScreenController)?.homeOwned == true {
+        keeper.call("__nessieNavigate", ["/channels"])
+      } else if let address = screenAddress(top) {
+        keeper.call("__nessieNavigate", [address])
       } else {
-        if let web = removed[0] as? WebScreenController,
-          web.ledgerKey != (top as? WebScreenController)?.ledgerKey {
-          pendingBackKey = web.ledgerKey
-        }
         keeper.call("__nessieNativeBack", [])
       }
+    } else if removed.count == 1, let web = removed[0] as? WebScreenController {
+      if web.ledgerKey != (top as? WebScreenController)?.ledgerKey { pendingBackKey = web.ledgerKey }
+      keeper.call("__nessieNativeBack", [])
     } else if removed.count == 1, let chat = removed[0] as? ChatScreenController, let key = chat.ledgerKey {
       pendingBackKey = key
       send(chat.api.owner, "back", "", nil)
@@ -288,20 +290,20 @@ extension PhoneStackHost {
       pendingBackKey = key
       send(inbox.api.owner, "back", "", nil)
     } else if removed.contains(where: {
-      $0 is WebScreenController || $0 is MenuScreenController || ($0 as? ChatScreenController)?.homeOwned == false
+      $0 is WebScreenController || $0 is MenuScreenController
+        || ($0 as? ChatScreenController)?.homeOwned == false
         || ($0 as? InboxScreenController)?.homeOwned == false
     }) {
       // Several screens at once: the page goes to where the person now stands.
-      let address = (top as? WebScreenController)?.address ?? (top as? ChatScreenController)?.path
-        ?? (top as? InboxScreenController)?.path ?? (top as? MenuScreenController)?.address ?? "/channels"
-      keeper.call("__nessieNavigate", [address])
+      keeper.call("__nessieNavigate", [screenAddress(top) ?? "/channels"])
     }
-    // A conversation or inbox flow may have starred or marked items read; the home shows it on return.
-    if let home, removed.contains(where: {
-      ($0 as? ChatScreenController)?.homeOwned == true || ($0 as? InboxScreenController)?.homeOwned == true
-    }) {
-      home.store.scheduleReload(after: .zero)
-    }
+  }
+
+  private func screenAddress(_ screen: UIViewController?) -> String? {
+    (screen as? WebScreenController)?.address
+      ?? (screen as? ChatScreenController)?.path
+      ?? (screen as? InboxScreenController)?.path
+      ?? (screen as? MenuScreenController)?.address
   }
 
   func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
