@@ -1,0 +1,203 @@
+import { safeFetch, type PinnedFetch } from './url-safety.js'
+import type { DeepTestHumanCall, DeepTestIdentityService } from './deeptest-identity.js'
+
+const DEFAULT_TIMEOUT_MS = 25_000
+
+export class DeepTestApiError extends Error {
+  constructor(
+    public readonly statusCode: number,
+    public readonly upstreamCode: string,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'DeepTestApiError'
+  }
+}
+
+export type DeepTestInvestigation = {
+  id: string
+  status: string
+  source?: {
+    kind?: string
+    display_name?: string
+    revision?: string | null
+    metadata?: { ref?: string | null } | null
+  } | null
+  pack?: { name?: string; version?: string } | null
+  created_at?: string
+  started_at?: string | null
+  completed_at?: string | null
+  coverage?: DeepTestCoverageSummary | null
+  progress?: DeepTestProgressSummary | null
+}
+
+export type DeepTestCoverageSummary = {
+  artifacts?: {
+    total?: number
+    in_scope?: number
+    context?: number
+    excluded?: number
+    accounted?: number
+  }
+  obligations?: {
+    total?: number
+    terminal?: number
+    by_status?: Record<string, number>
+  }
+  by_requirement?: Array<{
+    key: string
+    title?: string
+    total?: number
+    by_status?: Record<string, number>
+  }>
+  limitations?: string[]
+  gaps?: Array<{ reason?: string; message?: string }>
+}
+
+export type DeepTestProgressSummary = {
+  obligations?: { total?: number; terminal?: number; by_status?: Record<string, number> }
+  work_items?: { total?: number; by_status?: Record<string, number> }
+}
+
+export type DeepTestFindingRow = {
+  id: string
+  investigation_id: string
+  title: string
+  statement?: string | null
+  severity?: string | null
+  classification?: string | null
+  status?: string | null
+  category?: string | null
+  impact?: string | null
+  recommendation?: string | null
+  requirement_key?: string | null
+  created_at?: string
+  evidence?: Array<{
+    id?: string
+    role?: string
+    verification?: string
+    artifact_path?: string | null
+    path?: string | null
+    locator?: {
+      path?: string
+      start_line?: number
+      end_line?: number
+      lines?: [number, number]
+    } | null
+    excerpt?: string | null
+    content?: string | null
+  }>
+  review?: {
+    verdict?: string | null
+    decision?: string | null
+    rationale?: string | null
+    notes?: string | null
+    original_severity?: string | null
+  } | null
+  metadata?: Record<string, unknown> | null
+}
+
+export type DeepTestRequirementRow = {
+  id: string
+  key: string
+  title?: string | null
+  description?: string | null
+  obligations?: { total: number; by_status: Record<string, number> }
+}
+
+export type DeepTestClientCallContext = Omit<DeepTestHumanCall, 'audience'>
+
+export type DeepTestClient = {
+  storeSourceCredential: (ctx: DeepTestClientCallContext, token: string) => Promise<{ credential_ref: string }>
+  createInvestigation: (
+    ctx: DeepTestClientCallContext,
+    body: {
+      pack: { kind: 'installed'; name: string } | { kind: 'topic'; requirement: string }
+      source: { kind: 'git'; url: string; ref?: string; credential_ref?: string }
+      mode?: 'complete' | 'bounded'
+      title?: string
+    },
+  ) => Promise<DeepTestInvestigation>
+  startInvestigation: (ctx: DeepTestClientCallContext, investigationId: string) => Promise<DeepTestInvestigation>
+  getInvestigation: (ctx: DeepTestClientCallContext, investigationId: string) => Promise<DeepTestInvestigation>
+  listFindings: (ctx: DeepTestClientCallContext, investigationId: string) => Promise<DeepTestFindingRow[]>
+  getFinding: (ctx: DeepTestClientCallContext, findingId: string) => Promise<DeepTestFindingRow>
+  getCoverage: (ctx: DeepTestClientCallContext, investigationId: string) => Promise<DeepTestCoverageSummary>
+  listRequirements: (ctx: DeepTestClientCallContext, investigationId: string) => Promise<DeepTestRequirementRow[]>
+  listPacks: (ctx: DeepTestClientCallContext) => Promise<Array<{ name: string; version: string; digest: string }>>
+}
+
+export const createDeepTestClient = (
+  identity: DeepTestIdentityService,
+  deps: { fetchImpl?: PinnedFetch } = {},
+): DeepTestClient => {
+  const baseUrl = identity.apiBaseUrl.replace(/\/+$/, '')
+
+  const request = async <T>(
+    ctx: DeepTestClientCallContext,
+    method: 'GET' | 'POST' | 'DELETE',
+    path: string,
+    body?: unknown,
+  ): Promise<T> => {
+    const headers = await identity.humanRequestHeaders({ ...ctx, audience: baseUrl })
+    const signal = AbortSignal.timeout(DEFAULT_TIMEOUT_MS)
+    const response = await safeFetch(
+      new URL(`${baseUrl}${path}`),
+      {
+        method,
+        headers: {
+          Accept: 'application/json',
+          ...headers,
+          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+        signal,
+      },
+      {
+        ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
+        maxRedirects: 0,
+      },
+    )
+    const text = await response.text()
+    if (!response.ok) {
+      let code = 'upstream_error'
+      let message = `DeepTest API returned HTTP ${response.status}`
+      try {
+        const parsed = JSON.parse(text) as { error?: { code?: string; message?: string } }
+        if (parsed?.error?.code) code = parsed.error.code
+        if (parsed?.error?.message) message = parsed.error.message
+      } catch {
+        // Keep generic message when body is non-JSON.
+      }
+      throw new DeepTestApiError(response.status, code, message)
+    }
+    if (!text.trim()) return undefined as T
+    return JSON.parse(text) as T
+  }
+
+  return {
+    storeSourceCredential: (ctx, token) =>
+      request(ctx, 'POST', '/v1/source-credentials', { token }),
+    createInvestigation: (ctx, body) =>
+      request(ctx, 'POST', '/v1/investigations', body),
+    startInvestigation: (ctx, investigationId) =>
+      request(ctx, 'POST', `/v1/investigations/${encodeURIComponent(investigationId)}/start`, {}),
+    getInvestigation: (ctx, investigationId) =>
+      request(ctx, 'GET', `/v1/investigations/${encodeURIComponent(investigationId)}`),
+    listFindings: async (ctx, investigationId) => {
+      const page = await request<{ items: DeepTestFindingRow[] }>(
+        ctx,
+        'GET',
+        `/v1/investigations/${encodeURIComponent(investigationId)}/findings?limit=200`,
+      )
+      return Array.isArray(page?.items) ? page.items : []
+    },
+    getFinding: (ctx, findingId) =>
+      request(ctx, 'GET', `/v1/findings/${encodeURIComponent(findingId)}`),
+    getCoverage: (ctx, investigationId) =>
+      request(ctx, 'GET', `/v1/investigations/${encodeURIComponent(investigationId)}/coverage`),
+    listRequirements: (ctx, investigationId) =>
+      request(ctx, 'GET', `/v1/investigations/${encodeURIComponent(investigationId)}/requirements`),
+    listPacks: (ctx) => request(ctx, 'GET', '/v1/packs'),
+  }
+}

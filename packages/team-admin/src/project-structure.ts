@@ -131,6 +131,7 @@ export const listAccessibleProjectIds = async (
   const projects = await prisma.project.findMany({
     where: {
       channelRoot: false,
+      isSecurityProject: false,
       ...projectInViewerTeamWhere(viewer),
       ...(viewer.isOrganizationAdmin ? {} : { members: { some: { userId: viewer.userId } } }),
     },
@@ -157,7 +158,9 @@ export const isProjectAccessibleToUser = async (
       organizationId: viewer.organizationId,
       deletedAt: null,
       ...(options.activeOnly ? { archivedAt: null } : {}),
-      ...(viewer.isOrganizationAdmin ? {} : { members: { some: { userId: viewer.userId } } }),
+      ...(viewer.isOrganizationAdmin
+        ? { OR: [{ isSecurityProject: false }, { members: { some: { userId: viewer.userId } } }] }
+        : { members: { some: { userId: viewer.userId } } }),
       AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
     },
   })
@@ -203,13 +206,19 @@ export const resolveProjectAccess = async (
       AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
     },
     select: {
+      isSecurityProject: true,
       visibility: true,
       members: { where: { userId: viewer.userId }, select: { id: true }, take: 1 },
     },
   })
   if (!project) return 'none'
-  return projectContentReadLevel({ visibility: project.visibility,
-    isMember: project.members.length > 0, isOrganizationAdmin: viewer.isOrganizationAdmin })
+  const isMember = project.members.length > 0
+  if (project.isSecurityProject && !isMember) return 'none'
+  return projectContentReadLevel({
+    visibility: project.visibility,
+    isMember,
+    isOrganizationAdmin: project.isSecurityProject ? false : viewer.isOrganizationAdmin,
+  })
 }
 
 /** The list `GET /api/v1/tasks/projects` returns, scoped by the entitlement above. */
@@ -220,6 +229,7 @@ export const listProjectsForUser = async (
   const projects = await prisma.project.findMany({
     where: {
       channelRoot: false,
+      isSecurityProject: false,
       ...projectInViewerTeamWhere(viewer),
       ...(viewer.isOrganizationAdmin
         ? {}
@@ -350,6 +360,7 @@ export const createProjectInTransaction = async (
     organizationId: string
     teamId: string
     visibility: 'public' | 'protected'
+    isSecurityProject?: boolean
     memberUserIds: readonly string[]
     /** Every project gets its own `#general` unless its creator says otherwise. */
     withGeneralChannel?: boolean
@@ -361,6 +372,7 @@ export const createProjectInTransaction = async (
       organizationId: input.organizationId,
       teamId: input.teamId,
       visibility: input.visibility,
+      ...(input.isSecurityProject ? { isSecurityProject: true } : {}),
       members: { create: input.memberUserIds.map((userId, index) => ({
         userId, role: index === 0 ? 'owner' as const : 'member' as const,
       })) },
@@ -374,7 +386,10 @@ export const createProjectInTransaction = async (
             slug: PROJECT_DEFAULT_CHANNEL_NAME,
             organizationId: input.organizationId,
             teamId: input.teamId,
-            visibility: 'public' as const,
+            visibility: input.isSecurityProject ? ('protected' as const) : ('public' as const),
+            ...(input.isSecurityProject && input.memberUserIds[0]
+              ? { members: { create: [{ userId: input.memberUserIds[0], role: 'owner' as const }] } }
+              : {}),
           },
         },
       }),

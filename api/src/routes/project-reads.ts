@@ -154,10 +154,15 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
+    const isMember = project.members.some((member) => member.userId === viewer.userId)
+    if (project.isSecurityProject && !isMember) {
+      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
+      return reply
+    }
     const access = projectContentReadLevel({
       visibility: project.visibility,
-      isMember: project.members.some((member) => member.userId === viewer.userId),
-      isOrganizationAdmin: viewer.isOrganizationAdmin,
+      isMember,
+      isOrganizationAdmin: project.isSecurityProject ? false : viewer.isOrganizationAdmin,
     })
 
     const people = await deps.personDisplays.resolve(prisma,{organizationId:actorContext.tenant.organizationId,

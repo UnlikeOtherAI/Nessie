@@ -68,6 +68,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     const project = await prisma.project.findFirst({
       where: {
         id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null, channelRoot: false,
+        isSecurityProject: false,
         visibility: 'public', AND: [projectInTeamWhere(selectedTeamIdOf(actorContext.tenant), teamViewerOf(actorContext))],
       },
       select: { id: true, organizationId: true },
