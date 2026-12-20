@@ -403,11 +403,11 @@ export function verifyDomesticTaxId(countryCode: string, rawValue: string): bool
   return cleaned.length >= 5 && cleaned.length <= 24
 }
 
-/** Validate German Kleinunternehmer-Identifikationsnummer (KU-IdNr., § 19a UStG / § 34a UStDV: DE + 9 digits + -EX). */
+/** Validate German Kleinunternehmer-Identifikationsnummer (KU-IdNr., § 19a UStG / § 34a UStDV: DE + 9 digits + optional -EX). */
 export function verifyGermanKleinunternehmerId(rawValue: string): boolean {
-  const cleaned = normalizeDomesticIdentifier(rawValue)
-  if (!/^DE[0-9]{9}EX$/.test(cleaned)) return false
-  return verifyCountryVatId('DE', cleaned.slice(0, 11))
+  const normalized = rawValue.trim().toUpperCase()
+  if (!/^DE[0-9]{9}-?EX$/.test(normalized)) return false
+  return verifyCountryVatId('DE', normalized.slice(0, 11))
 }
 
 export function verifyCompanyRegistrationId(

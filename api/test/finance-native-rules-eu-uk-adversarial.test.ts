@@ -246,10 +246,10 @@ test('L1: Belgium small-business VAT exemption and France cross-border e-reporti
   })).status, 'refused')
   // Germany Kleinunternehmer (§ 34a UStDV) accepts Steuernummer, USt-IdNr., or KU-IdNr. (DE...-EX); refuses missing/corrupt ID.
   for (const [regs, expected] of [
-    [[], 'refused'],
-    [[{ scheme: 'DE_STEUERNUMMER', value: '12345678901' }], 'accepted'],
+    [[], 'refused'], [[{ scheme: 'DE_STEUERNUMMER', value: '12345678901' }], 'accepted'],
     [[{ scheme: 'DE_KU_IDNR', value: 'DE129274202-EX' }], 'accepted'],
     [[{ scheme: 'DE_KU_IDNR', value: 'DE129274203-EX' }], 'refused'],
+    [[{ scheme: 'DE_KU_IDNR', value: 'DE129274202/EX' }], 'refused'],
   ] as const) {
     assert.equal(evaluateFinanceNativeIssueRules(buildFixture('DE', {
       vat: false, vatStatus: 'non_registered', taxTreatment: 'non_registered_domestic', vatPeriodEnd: null,
