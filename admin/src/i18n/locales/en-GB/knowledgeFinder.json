@@ -359,7 +359,7 @@
   "statusItems_one": "{{count}} item",
   "statusItems_few": "{{count}} items",
   "statusItems_other": "{{count}} items",
-  "statusShowingMore": "Showing {{items}} of more",
+  "statusShowingMore": "Showing first {{items}}",
   "statusSelected": "{{count}} selected",
   "statusMoreFolders": "more folders than shown",
   "andMoreMembers": "and {{count}} more",

@@ -1,4 +1,4 @@
-import { memberCanUseTeamSection, selectedTeamIdOf } from '@nessie/db'
+import { agentRealtimeScopes, memberCanUseTeamSection, selectedTeamIdOf } from '@nessie/db'
 import { getExecutorForManagement } from '@nessie/executor-manage'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
@@ -7,7 +7,8 @@ import { DevEnvironmentCreateSchema, DevEnvironmentUpdateSchema, DevEnvironmentS
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { createApiResponse, sendApiError } from '../lib/api.js'
-import { changeEnvironment, devEnvironments, presentEnvironment, DevAccessError } from '../services/dev-environments.js'
+import { changeEnvironment, devEnvironments, grantPreapprovedDevEnvironmentAgents, presentEnvironment,
+  DevAccessError } from '../services/dev-environments.js'
 import type { RouteDeps } from './types.js'
 
 export function registerDevEnvironmentRoutes(app: FastifyInstance, deps: RouteDeps) {
@@ -57,6 +58,15 @@ export function registerDevEnvironmentRoutes(app: FastifyInstance, deps: RouteDe
     try {
       const row = await prisma.$transaction(tx => changeEnvironment(tx, viewer, change))
       if (!row) return reply.code(204).send()
+      if (change.action === 'create' && row.instanceId) {
+        const granted = await grantPreapprovedDevEnvironmentAgents(prisma, viewer, row.instanceId)
+        for (const agentId of granted) {
+          await deps.realtimeHub?.publishWs(
+            await agentRealtimeScopes(prisma, { agentId, organizationId: viewer.organizationId }),
+            { data: { agentId }, event: 'agent.updated' },
+          )
+        }
+      }
       return createApiResponse(DevEnvironmentSchema.parse(await presentEnvironment(prisma, resolver, row, viewer)))
     } catch (error) {
       if (!(error instanceof DevAccessError)) throw error

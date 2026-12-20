@@ -46,5 +46,9 @@ android.buildTypes {
     }
 }
 `)
-run((win ? 'gradlew.bat' : 'sh ./gradlew') +
-  ' --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=x86_64 :nessie-chat:testDebugUnitTest :app:assembleEmulator')
+// Keep the release graph out of a failed page compile. Gradle otherwise waits for
+// the browser and native dependencies to finish even after Kotlin reports errors.
+const gradle = (win ? 'gradlew.bat' : 'sh ./gradlew') +
+  ' --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=x86_64'
+run(gradle + ' :nessie-chat:testDebugUnitTest')
+run(gradle + ' :app:assembleEmulator')

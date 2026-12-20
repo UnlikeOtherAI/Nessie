@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Fix personal document indexing, agent deletion dialog, and Enterprise domain status",
+  "changes": [
+    "My Documents pages now inherit their team cleanly so background indexing no longer dead-letters newly saved personal documents.",
+    "Deleting an agent now closes the confirmation dialog reliably even if background cache refetches stall or return 404.",
+    "Admin Enterprise now shows a clear informational notice when custom domains are not configured for the deployment instead of a generic retry error."
+  ]
+}

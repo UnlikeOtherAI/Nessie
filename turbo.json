@@ -1146,6 +1146,11 @@
         "packages/mobile-ui/src/**/*.ts",
         "packages/mobile-ui/src/**/*.tsx",
         "packages/mobile-ui/ios/Sources/**/*.swift",
+        "packages/mobile-ui/android/nessie-ui/src/main/**/*.kt",
+        "packages/mobile-ui/android/nessie-ui-gallery/src/main/**/*.kt",
+        "docs/design-system/mobile-ui/catalogue-data.json",
+        "docs/design-system/mobile-ui/index.html",
+        "docs/design-system/mobile-ui/screenshots/**",
         "packages/screen-bar/src/icons.ts",
         "mobile/src/lib/native-stack-symbols.ts",
         "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"

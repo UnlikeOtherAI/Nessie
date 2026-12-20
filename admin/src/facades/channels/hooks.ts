@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import {
   ChannelRecordSchema,
@@ -10,13 +10,14 @@ import {
   type SetChannelMuteRequest,
   type SetConversationStartBody,
 } from '@nessie/schemas'
-import type { ChannelRecord } from '../../lib/api-client'
+import type { ChannelRecord, UserRecord } from '../../lib/api-client'
 import { agentKeys } from '../agents/keys'
 import { userKeys } from '../users/keys'
 import { channelKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
-import { upsertChannel } from './channel-cache'
+import { addUserChannelMembership, upsertChannel } from './channel-cache'
 import { cacheDirectoryChannel, refreshDirectoryRecord } from '../navigation-directory/refresh'
 
 export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) =>
@@ -74,6 +75,18 @@ export const useStartChannelConversation = () =>
     },
   })
 
+const recordCurrentUserChannelMembership = (
+  queryClient: QueryClient,
+  userId: string | undefined,
+  channelId: ChannelRecord['id'],
+) => {
+  queryClient.setQueryData<UserRecord[]>(
+    userKeys.all,
+    (current) => addUserChannelMembership(current, userId, channelId),
+  )
+  void queryClient.invalidateQueries({ queryKey: userKeys.all })
+}
+
 const useChannelDirectoryMutation = <TInput>(
   mutationFn: (api: ReturnType<typeof useApiClient>, input: TInput) => Promise<ChannelRecord>,
 ) => {
@@ -85,14 +98,23 @@ const useChannelDirectoryMutation = <TInput>(
   })
 }
 
-export const useCreateChannel = () =>
-  useChannelDirectoryMutation<{
+export const useCreateChannel = () => {
+  const apiClient = useApiClient()
+  const currentUserId = useOptionalAuthSession()?.me?.user.id
+  return useApiMutation<ChannelRecord, {
     label: string
     projectId?: string
     scope?: 'standalone'
     teamId?: string
     visibility?: ChannelRecord['visibility']
-  }>((api, input) => api.post('/api/v1/messaging/channels', input, undefined, ChannelRecordSchema))
+  }>({
+    mutationFn: (api, input) => api.post('/api/v1/messaging/channels', input, undefined, ChannelRecordSchema),
+    onSuccess: (channel, _vars, { queryClient }) => {
+      recordCurrentUserChannelMembership(queryClient, currentUserId, channel.id)
+      return refreshDirectoryRecord(queryClient, apiClient, { kind: 'channel', id: channel.id }).catch(() => undefined)
+    },
+  })
+}
 
 export const useAddChannelMember = () =>
   useApiMutation<void, { channelId: string; userId: string }>({
@@ -146,14 +168,17 @@ export const useDeleteChannel = () =>
     mutationFn: (api, channelId) => api.delete<void>(`/api/v1/messaging/channels/${channelId}`),
   })
 
-export const useJoinChannel = () =>
-  useApiMutation<ChannelRecord, { channelId: string }>({
+export const useJoinChannel = () => {
+  const currentUserId = useOptionalAuthSession()?.me?.user.id
+  return useApiMutation<ChannelRecord, { channelId: string }>({
     invalidate: [channelKeys.all],
     mutationFn: (api, input) => api.post(`/api/v1/messaging/channels/${input.channelId}/join`, undefined, undefined, ChannelRecordSchema),
     onSuccess: (channel, _vars, { queryClient }) => {
       cacheDirectoryChannel(queryClient, channel.id, channel)
+      recordCurrentUserChannelMembership(queryClient, currentUserId, channel.id)
     },
   })
+}
 
 export const useSetChannelMute = () =>
   useApiMutation<{ muted: boolean }, SetChannelMuteRequest & { channelId: string }>({

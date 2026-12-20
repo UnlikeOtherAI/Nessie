@@ -22,7 +22,7 @@ const SURFACE_DESCRIPTIONS: Record<AgentAdvancedSurface, string> = {
   memories: 'advanced.memoriesDescription',
 }
 
-const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
+const DeleteAgent = ({ agent, onDeleted }: { agent: AgentRecord; onDeleted?: () => void }) => {
   const { t } = useTranslation('agentPage')
   const navigate = useOpenRoute()
   const [open, setOpen] = useState(false)
@@ -39,7 +39,7 @@ const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
         </button>
       </div>
       {open ? <AgentDeleteDialog agent={agent} onClose={() => setOpen(false)}
-        onDeleted={() => void navigate('/admin/agents', { replace: true })} /> : null}
+        onDeleted={onDeleted ?? (() => void navigate('/admin/agents', { replace: true }))} /> : null}
     </>
   )
 }
@@ -48,6 +48,7 @@ type AgentAdvancedTabProps = {
   agent: AgentRecord
   builtIn: boolean
   canEdit: boolean
+  onDeleted?: () => void
   surfaces: readonly AgentAdvancedSurface[]
 }
 
@@ -58,7 +59,7 @@ type AgentAdvancedTabProps = {
  * tab. Under them, the two settings nobody changes twice: to-dos on or off,
  * and deleting the agent.
  */
-export const AgentAdvancedTab = ({ agent, builtIn, canEdit, surfaces }: AgentAdvancedTabProps) => {
+export const AgentAdvancedTab = ({ agent, builtIn, canEdit, onDeleted, surfaces }: AgentAdvancedTabProps) => {
   const { t } = useTranslation('agentPage')
   const isOrganizationAdmin = useIsOrganizationAdmin()
   return (
@@ -86,7 +87,7 @@ export const AgentAdvancedTab = ({ agent, builtIn, canEdit, surfaces }: AgentAdv
                 layout="compact-action"
                 title={t('settings.deleteThisAgent')}
               >
-                <DeleteAgent agent={agent} />
+                <DeleteAgent agent={agent} onDeleted={onDeleted} />
               </SettingsRow>
             ) : null}
           </SettingsGroup>

@@ -133,3 +133,24 @@ test('an icon-only strip still writes the label of an item that has no picture',
   const html = render({ iconOnly: true, items: [{ label: 'Prospects', value: 'prospects' }], value: 'prospects' })
   assert.match(html, />Prospects</)
 })
+
+test('the task priority strip marks the active priority with aria-checked in a radio group', () => {
+  const priorityField = readSource('../src/components/features/projects/kanban/TaskPriorityField.tsx')
+  assert.match(priorityField, /role="radiogroup"/)
+  const html = render({
+    ariaLabel: 'Priority',
+    items: [
+      { label: 'Low', value: 'low' },
+      { label: 'Medium', value: 'medium' },
+      { label: 'High', value: 'high' },
+      { label: 'Urgent', value: 'urgent' },
+    ],
+    role: 'radiogroup',
+    value: 'high',
+  })
+  assert.match(html, /role="radiogroup"/)
+  assert.match(html, /aria-checked="true"[^>]*>High/)
+  assert.match(html, /aria-checked="false"[^>]*>Low/)
+  assert.match(html, /aria-checked="false"[^>]*>Medium/)
+  assert.match(html, /aria-checked="false"[^>]*>Urgent/)
+})

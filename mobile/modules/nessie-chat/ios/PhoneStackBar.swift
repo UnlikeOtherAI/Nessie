@@ -52,9 +52,10 @@ private final class HostedBarItem: UIBarButtonItem {
 enum StackBarBuilder {
   /// Draw `bar` in `screen`'s navigation item. `root` is the bottom of the stack, where the
   /// system offers no Back of its own; `rootBack` is false where that screen has no Back at all.
+  /// `pushedBack` keeps the system Back button visible on a pushed menu whose own descriptor has no leading control.
   static func apply(
-    _ bar: StackBar?, to screen: UIViewController, root: Bool, rootBack: Bool = true, palette: ChatPalette,
-    actions: StackBarActions
+    _ bar: StackBar?, to screen: UIViewController, root: Bool, rootBack: Bool = true,
+    pushedBack: Bool = false, palette: ChatPalette, actions: StackBarActions
   ) {
     let item = screen.navigationItem
     item.backButtonDisplayMode = .minimal
@@ -63,14 +64,12 @@ enum StackBarBuilder {
       item.titleView = nil
       item.leftBarButtonItem = nil
       item.rightBarButtonItems = nil
-      item.backAction = nil
       item.hidesBackButton = root
       return
     }
     let team = bar.leading == "team"
     // A team leading owns the title lane; the page keeps the screen's accessible heading.
     title(team ? "" : bar.title, subtitle: team ? nil : bar.subtitle, on: item, palette: palette)
-    item.backAction = nil
     item.leftBarButtonItem = nil
     item.hidesBackButton = true
     if team {
@@ -85,10 +84,11 @@ enum StackBarBuilder {
         back.accessibilityLabel = bar.leadingLabel
         item.leftBarButtonItem = back
       } else {
-        // The system's own Back control, running the page's Back rather than a blind pop.
+        // UIKit reads `backAction` from the previous controller in the stack; `refreshBars()` binds it there.
         item.hidesBackButton = false
-        item.backAction = UIAction { _ in actions.back() }
       }
+    } else if !root, pushedBack {
+      item.hidesBackButton = false
     }
     var trailing = bar.items.filter { $0.kind != "account" && $0.kind != "focus" }.map { control($0, palette, actions) }
     if !bar.overflow.isEmpty { trailing.append(more(bar.overflow, actions)) }

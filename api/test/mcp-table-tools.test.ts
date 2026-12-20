@@ -8,8 +8,8 @@ import { PrismaClient, type AgentAccessScope } from '@prisma/client'
 import { DEFAULT_TEAM_DATA_CONFIG } from '@nessie/config'
 import { TABLE_TOOL_DEFINITIONS } from '@nessie/runtime'
 import {
-  TABLE_CHANGED_EVENT, TABLE_TOOL_IDS, TableAlterToolInputSchema, TableWriteRowsRequestSchema,
-  type AuthorizedActionContext, type WsScope,
+  TABLE_CHANGED_EVENT, TABLE_COLUMN_KINDS, TABLE_TEXT_FORMATS, TABLE_TOOL_IDS, TableAlterToolInputSchema,
+  TableWriteRowsRequestSchema, type AuthorizedActionContext, type WsScope,
 } from '@nessie/schemas'
 import { createTeamDataConnections, dropTeamDatabase, resolveTeamDataSettings } from '@nessie/team-data'
 
@@ -306,5 +306,15 @@ test('the nine builtins and the nine mirrors are one set of tools, with the same
       .filter((key) => !(surfaceOnly[definition.id] ?? []).includes(key)).sort()
     assert.deepEqual(Object.keys(mirror.inputSchema).sort(), offered, `${definition.id} takes what its mirror takes`)
     assert.equal(mirror.effect === 'read', definition.safe, `${definition.id} reads on both surfaces, or on neither`)
+  }
+})
+
+test('nessie_table_create description names every column kind and text format', () => {
+  const create = tool('nessie_table_create')
+  for (const kind of TABLE_COLUMN_KINDS) {
+    assert.match(create.description, new RegExp(`\\b${kind}\\b`), `missing column kind ${kind}`)
+  }
+  for (const format of TABLE_TEXT_FORMATS) {
+    assert.match(create.description, new RegExp(`\\b${format}\\b`), `missing text format ${format}`)
   }
 })

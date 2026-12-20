@@ -184,10 +184,11 @@ internal fun rememberConversationTranscript(
 ): ConversationTranscriptState {
     val state = remember(session.route.owner, route.thread, route.root) { ConversationTranscriptState() }
     val revision = LocalGrantRevision.current
+    val observing = enabled && pageCanAcknowledge()
     // Renewals and navigation cancel the old reader. Notifications within
     // the same grant queue one more read without interrupting a slow response.
-    LaunchedEffect(enabled, state, revision, actions) {
-        if (!enabled) return@LaunchedEffect
+    LaunchedEffect(observing, state, revision, actions) {
+        if (!observing) return@LaunchedEffect
         snapshotFlow { state.refresh to actions.version }.conflate().collect {
             if (state.ready) delay(160)
             try {
@@ -197,8 +198,8 @@ internal fun rememberConversationTranscript(
             catch (error: Exception) { if (error.accessLost) state.withdraw() else state.failed = true }
         }
     }
-    LaunchedEffect(enabled, state, revision, state.withdrawn) {
-        if (!enabled || state.withdrawn) return@LaunchedEffect
+    LaunchedEffect(observing, state, revision, state.withdrawn) {
+        if (!observing || state.withdrawn) return@LaunchedEffect
         coroutineScope {
             launch {
                 // A reconnect queues at most one follow-up. An older snapshot cannot overwrite a newer event.

@@ -364,13 +364,13 @@ const Shell = (): React.JSX.Element => {
 
   // A broken native mount must relinquish the launch surface before falling back.
   useEffect(() => {
-    if (webViewMounted || (androidLaunch && menuPainted)) return undefined
+    if (webViewMounted || start.rotating || (androidLaunch && menuPainted)) return undefined
     const timer = setTimeout(() => {
       if (androidLaunch) { cancelAndroidLaunch(); setAndroidLaunch(false) }
       wakeWebView()
     }, androidLaunch ? 4000 : 700)
     return () => clearTimeout(timer)
-  }, [webViewMounted, wakeWebView, androidLaunch, menuPainted])
+  }, [webViewMounted, wakeWebView, androidLaunch, menuPainted, start.rotating])
 
   // Orientation changes keep the WebView mounted. Re-publish the shell shape
   // so the hosted admin switches between the phone stack and fixed two-column
@@ -837,22 +837,27 @@ const Shell = (): React.JSX.Element => {
           onAction={() => undefined} />
       ) : showAndroidLaunch ? theme => (
         <>
-          {start.page && <AndroidPage key={start.page.owner} owner={start.page.owner}
-            presented={start.visible}
-            pointerEvents={start.visible ? 'auto' : 'none'}
-            importantForAccessibility={start.visible ? 'auto' : 'no-hide-descendants'}
-            palette={{
-              ...nativeChatPalette(theme, display.androidKeyboardOpen ? 0
-                : androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale),
-              channelsWidth: String(androidPageColumns(start.page.address,
-                wideAndroid ? display.windowWidth : 0).channelsWidth),
-              waitForDirectory: String(start.page.address === '/channels'),
-              returningMenu: returningMenu(start.page.address) ?? '',
-              restoring: 'true',
-              menuTitle: nativeTabTitles(nativeCopy.tabs, navigationTabs)
-                .find(tab => tab.key === returningMenu(start.page?.address ?? ''))?.title ?? '',
-            }}
-            onAction={({ nativeEvent }) => start.receive(nativeEvent)} />}
+          {[start.page?.parent, start.page].map(entry => {
+            if (!entry) return null
+            const presented = start.visible && entry.owner === start.page?.owner
+            return <AndroidPage key={entry.owner} owner={entry.owner}
+              presented={presented}
+              pointerEvents={presented ? 'auto' : 'none'}
+              importantForAccessibility={presented ? 'auto' : 'no-hide-descendants'}
+              palette={{
+                ...nativeChatPalette(theme, display.androidKeyboardOpen ? 0
+                  : androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale),
+                channelsWidth: String(androidPageColumns(entry.address,
+                  wideAndroid ? display.windowWidth : 0).channelsWidth),
+                waitForDirectory: String(entry.address === '/channels'),
+                sheet: String(!!start.page?.parent && entry.owner === start.page.owner),
+                returningMenu: returningMenu(entry.address) ?? '',
+                restoring: 'true',
+                menuTitle: nativeTabTitles(nativeCopy.tabs, navigationTabs)
+                  .find(tab => tab.key === returningMenu(entry.address))?.title ?? '',
+              }}
+              onAction={({ nativeEvent }) => start.receive(nativeEvent)} />
+          })}
           {start.showCache && <AndroidPage key="android-cached-home" owner="" palette={nativeChatPalette(theme,
             androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale)}
             onAction={({ nativeEvent }) => {
@@ -893,7 +898,8 @@ const Shell = (): React.JSX.Element => {
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display}
-      index={androidPageTab(navigationTabs, index, start.page?.address ?? chatPreview.androidAddress)}
+      index={androidPageTab(navigationTabs, index,
+        start.page?.parent?.address ?? start.page?.address ?? chatPreview.androidAddress)}
       entryReady={bootRecovery.entryReady}
       initialLoadPending={bootRecovery.initialLoadPending}
       launchMenuPending={showAndroidLaunch && !menuPainted}

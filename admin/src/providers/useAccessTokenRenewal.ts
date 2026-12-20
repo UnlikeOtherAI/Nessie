@@ -7,14 +7,158 @@ import { ACCESS_TOKEN_RENEWAL_LEEWAY_MS } from '../lib/access-token-timing'
 import type { SessionCredentialSnapshot } from '../lib/imported-session-policy'
 import type { StoredTokenMode } from '../lib/storage'
 
-const ACCESS_TOKEN_RENEWAL_RETRY_MS = 30_000
+/**
+ * Bounded retry backoff after transient renewal failures (e.g. a brief
+ * network blip or 502/503/504 during a rolling deploy). Recovers within
+ * seconds on short blips without hammering an unavailable server.
+ */
+export const ACCESS_TOKEN_RENEWAL_RETRY_BACKOFF_MS: readonly number[] = [
+  2_000,
+  5_000,
+  15_000,
+  30_000,
+]
+
+export const getAccessTokenRenewalRetryDelayMs = (failureCount: number): number => {
+  const index = Math.min(
+    Math.max(0, Math.floor(failureCount) - 1),
+    ACCESS_TOKEN_RENEWAL_RETRY_BACKOFF_MS.length - 1,
+  )
+  return ACCESS_TOKEN_RENEWAL_RETRY_BACKOFF_MS[index]!
+}
+
 const MAX_TIMEOUT_DELAY_MS = 2_147_483_647
 // The moments a document comes back after its timers may have been held:
 // shown again, focused, revived from the back/forward cache, back online.
-const RETURN_EVENTS: ReadonlyArray<readonly [() => EventTarget, string]> = [
+const DEFAULT_RETURN_EVENTS: ReadonlyArray<readonly [() => EventTarget, string]> = [
   [() => window, 'focus'], [() => window, 'pageshow'], [() => window, 'online'],
   [() => document, 'visibilitychange'],
 ]
+
+export type AccessTokenRenewalOptions = {
+  clearImportedSession: (expectedToken: string) => Promise<void>
+  refreshAccessToken: (expected?: SessionCredentialSnapshot) => Promise<string | null>
+  sessionMode: StoredTokenMode
+  token: string
+  now?: () => number
+  scheduleTimeout?: (callback: () => void, delayMs: number) => ReturnType<typeof setTimeout>
+  clearScheduledTimeout?: (timer: ReturnType<typeof setTimeout>) => void
+  returnEvents?: ReadonlyArray<readonly [() => EventTarget, string]>
+  isDocumentVisible?: () => boolean
+}
+
+export const startAccessTokenRenewal = ({
+  clearImportedSession,
+  refreshAccessToken,
+  sessionMode,
+  token,
+  now = () => Date.now(),
+  scheduleTimeout = (callback, delayMs) => setTimeout(callback, delayMs),
+  clearScheduledTimeout = (timer) => clearTimeout(timer),
+  returnEvents = DEFAULT_RETURN_EVENTS,
+  isDocumentVisible = () => document.visibilityState === 'visible',
+}: AccessTokenRenewalOptions): (() => void) => {
+  const expected = { mode: sessionMode, token }
+  let cancelled = false
+  let inFlight = false
+  let consecutiveFailures = 0
+  let renewalTimer: ReturnType<typeof setTimeout> | null = null
+
+  const clearRenewalTimer = (): void => {
+    if (renewalTimer !== null) {
+      clearScheduledTimeout(renewalTimer)
+      renewalTimer = null
+    }
+  }
+
+  if (sessionMode === 'imported') {
+    const clearImportedWhenExpired = (): void => {
+      clearRenewalTimer()
+      const expiresAt = getAccessTokenExpiresAtMs(token)
+      if (expiresAt === null) return
+      const delay = expiresAt - now()
+      if (delay <= 0) {
+        void clearImportedSession(token)
+        return
+      }
+      renewalTimer = scheduleTimeout(
+        clearImportedWhenExpired,
+        Math.min(delay, MAX_TIMEOUT_DELAY_MS),
+      )
+    }
+    const clearImportedOnReturn = (): void => {
+      if (isDocumentVisible()) clearImportedWhenExpired()
+    }
+
+    clearImportedWhenExpired()
+    for (const [target, type] of returnEvents) target().addEventListener(type, clearImportedOnReturn)
+    return () => {
+      clearRenewalTimer()
+      for (const [target, type] of returnEvents) target().removeEventListener(type, clearImportedOnReturn)
+    }
+  }
+
+  const scheduleRenewal = (delayMs: number): void => {
+    clearRenewalTimer()
+    renewalTimer = scheduleTimeout(() => {
+      renewalTimer = null
+      const remainingDelay = getAccessTokenRenewalDelayMs(
+        token,
+        now(),
+        ACCESS_TOKEN_RENEWAL_LEEWAY_MS,
+      )
+      if (remainingDelay === null) return
+      if (remainingDelay > 0) {
+        scheduleRenewal(remainingDelay)
+        return
+      }
+      void renewAccessToken()
+    }, Math.min(delayMs, MAX_TIMEOUT_DELAY_MS))
+  }
+
+  const renewAccessToken = async (): Promise<void> => {
+    if (cancelled || inFlight) return
+    inFlight = true
+    try {
+      await refreshAccessToken(expected)
+      consecutiveFailures = 0
+    } catch {
+      if (!cancelled) {
+        consecutiveFailures += 1
+        scheduleRenewal(getAccessTokenRenewalRetryDelayMs(consecutiveFailures))
+      }
+    } finally {
+      inFlight = false
+    }
+  }
+
+  const renewWhenDue = (): void => {
+    if (!isDocumentVisible()) return
+    const delay = getAccessTokenRenewalDelayMs(
+      token,
+      now(),
+      ACCESS_TOKEN_RENEWAL_LEEWAY_MS,
+    )
+    if (delay === 0) {
+      clearRenewalTimer()
+      void renewAccessToken()
+    }
+  }
+
+  const delay = getAccessTokenRenewalDelayMs(
+    token,
+    now(),
+    ACCESS_TOKEN_RENEWAL_LEEWAY_MS,
+  )
+  if (delay !== null) scheduleRenewal(delay)
+  for (const [target, type] of returnEvents) target().addEventListener(type, renewWhenDue)
+
+  return () => {
+    cancelled = true
+    clearRenewalTimer()
+    for (const [target, type] of returnEvents) target().removeEventListener(type, renewWhenDue)
+  }
+}
 
 /**
  * Imported bearers expire in place; renewable sessions rotate before expiry.
@@ -45,97 +189,12 @@ export const useAccessTokenRenewal = ({
 }): void => {
   useEffect(() => {
     if (!sessionToken) return
-    const token = sessionToken
-    const expected = { mode: sessionMode, token }
-    let cancelled = false
-    let renewalTimer: ReturnType<typeof setTimeout> | null = null
-
-    const clearRenewalTimer = (): void => {
-      if (renewalTimer) {
-        clearTimeout(renewalTimer)
-        renewalTimer = null
-      }
-    }
-
-    if (sessionMode === 'imported') {
-      const clearImportedWhenExpired = (): void => {
-        clearRenewalTimer()
-        const expiresAt = getAccessTokenExpiresAtMs(token)
-        if (expiresAt === null) return
-        const delay = expiresAt - Date.now()
-        if (delay <= 0) {
-          void clearImportedSession(token)
-          return
-        }
-        renewalTimer = setTimeout(
-          clearImportedWhenExpired,
-          Math.min(delay, MAX_TIMEOUT_DELAY_MS),
-        )
-      }
-      const clearImportedOnReturn = (): void => {
-        if (document.visibilityState === 'visible') clearImportedWhenExpired()
-      }
-
-      clearImportedWhenExpired()
-      for (const [target, type] of RETURN_EVENTS) target().addEventListener(type, clearImportedOnReturn)
-      return () => {
-        clearRenewalTimer()
-        for (const [target, type] of RETURN_EVENTS) target().removeEventListener(type, clearImportedOnReturn)
-      }
-    }
-
-    const scheduleRenewal = (delayMs: number): void => {
-      clearRenewalTimer()
-      renewalTimer = setTimeout(() => {
-        const remainingDelay = getAccessTokenRenewalDelayMs(
-          token,
-          Date.now(),
-          ACCESS_TOKEN_RENEWAL_LEEWAY_MS,
-        )
-        if (remainingDelay === null) return
-        if (remainingDelay > 0) {
-          scheduleRenewal(remainingDelay)
-          return
-        }
-        void renewAccessToken()
-      }, Math.min(delayMs, MAX_TIMEOUT_DELAY_MS))
-    }
-
-    const renewAccessToken = async (): Promise<void> => {
-      if (cancelled) return
-      try {
-        await refreshAccessToken(expected)
-      } catch {
-        if (!cancelled) scheduleRenewal(ACCESS_TOKEN_RENEWAL_RETRY_MS)
-      }
-    }
-
-    const renewWhenDue = (): void => {
-      if (document.visibilityState !== 'visible') return
-      const delay = getAccessTokenRenewalDelayMs(
-        token,
-        Date.now(),
-        ACCESS_TOKEN_RENEWAL_LEEWAY_MS,
-      )
-      if (delay === 0) {
-        clearRenewalTimer()
-        void renewAccessToken()
-      }
-    }
-
-    const delay = getAccessTokenRenewalDelayMs(
-      token,
-      Date.now(),
-      ACCESS_TOKEN_RENEWAL_LEEWAY_MS,
-    )
-    if (delay !== null) scheduleRenewal(delay)
-    for (const [target, type] of RETURN_EVENTS) target().addEventListener(type, renewWhenDue)
-
-    return () => {
-      cancelled = true
-      clearRenewalTimer()
-      for (const [target, type] of RETURN_EVENTS) target().removeEventListener(type, renewWhenDue)
-    }
+    return startAccessTokenRenewal({
+      clearImportedSession,
+      refreshAccessToken,
+      sessionMode,
+      token: sessionToken,
+    })
   }, [
     clearImportedSession,
     refreshAccessToken,

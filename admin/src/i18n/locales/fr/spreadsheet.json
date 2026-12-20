@@ -153,5 +153,6 @@
   "columnNamed": "Colonne {{column}}",
   "liveStructuralConflictUnparseable": "Le spreadsheet a changé d’une manière que cette page ne peut pas suivre.",
   "liveBatchRefused": "Cette modification du spreadsheet n’a pas pu être appliquée.",
-  "importedSpreadsheet": "Spreadsheet importé"
+  "importedSpreadsheet": "Spreadsheet importé",
+  "formulaBar": "Barre de formule"
 }

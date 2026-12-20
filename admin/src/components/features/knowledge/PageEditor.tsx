@@ -100,6 +100,7 @@ const PageEditorSession = ({
   const formId = useId()
   const [titleError, setTitleError] = useState<string | undefined>()
   const [formError, setFormError] = useState<string | undefined>()
+  const [pendingAction, setPendingAction] = useState<'draft' | 'publish' | null>(null)
   const publishOnCreate = useRef(true)
   const submitting = useRef(false)
   const mounted = useRef(true)
@@ -157,6 +158,7 @@ const PageEditorSession = ({
     setTitleError(undefined)
     setFormError(undefined)
     submitting.current = true
+    setPendingAction(shouldPublish ? 'publish' : 'draft')
     const submitted = authoredDraftSignature(pageDraft.readDraft())
     let ownsEditor = () => true
     const ownsCurrentDraft = () => mounted.current && !coveredRef.current && ownsEditor()
@@ -191,8 +193,14 @@ const PageEditorSession = ({
       setFormError(errorMessage?.(error) ?? toFormErrors(error).formError ?? t('saveError'))
     } finally {
       submitting.current = false
+      if (mounted.current) setPendingAction(null)
     }
   }
+
+  const isCreatePublish = mode === 'create' && createAction === 'publish'
+  const isSaving = Boolean(pending || pendingAction !== null)
+  const isDraftSaving = isSaving && pendingAction === 'draft'
+  const isPrimarySaving = isCreatePublish ? (isSaving && pendingAction !== 'draft') : isSaving
 
   const actions: PageHeaderAction[] = [
     {
@@ -202,12 +210,12 @@ const PageEditorSession = ({
       priority: 50,
     },
     {
-      disabled: pending,
+      disabled: isSaving,
       form: formId,
       id: 'save-page',
-      label: pending
+      label: isPrimarySaving
         ? t('saving')
-        : mode === 'create' && createAction === 'publish'
+        : isCreatePublish
           ? t('publish')
           : t(page?.kind === 'folder' ? 'save' : 'saveVersion'),
       onSelect: () => { publishOnCreate.current = true },
@@ -217,12 +225,12 @@ const PageEditorSession = ({
     },
   ]
 
-  if (mode === 'create' && createAction === 'publish') {
+  if (isCreatePublish) {
     actions.splice(1, 0, {
-      disabled: pending,
+      disabled: isSaving,
       form: formId,
       id: 'save-page-draft',
-      label: pending ? t('saving') : t('saveDraft'),
+      label: isDraftSaving ? t('saving') : t('saveDraft'),
       onSelect: () => {
         publishOnCreate.current = false
         const form = document.getElementById(formId)

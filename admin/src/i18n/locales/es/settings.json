@@ -1345,6 +1345,7 @@
     "teamSection": {
       "invitedBy": "invitado por {{name}}",
       "expires": "caduca el {{date}}",
+      "expired": "caducó el {{date}}",
       "needsApproval": "Requiere aprobación",
       "approveFailed": "No se pudo aprobar la invitación. Inténtalo de nuevo.",
       "approve": "Aprobar",
@@ -1780,6 +1781,7 @@
     "original": "El inicio de sesión y el equipo se abren en {{url}}. Siempre puedes usar esta dirección directamente.",
     "invalid": "Introduce un dominio público sin protocolo, puerto ni ruta.",
     "inUse": "Este dominio ya está conectado a un equipo.",
+    "unavailable": "Los dominios personalizados no están configurados para esta implementación.",
     "retry": "No se pudo completar la solicitud. Inténtalo de nuevo."
   }
 }

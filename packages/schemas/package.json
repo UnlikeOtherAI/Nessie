@@ -216,6 +216,26 @@
       "types": "./src/finance-payroll-setup.ts",
       "default": "./dist/finance-payroll-setup.js"
     },
+    "./finance-entities": {
+      "types": "./src/finance-entities.ts",
+      "default": "./dist/finance-entities.js"
+    },
+    "./finance-country-tax": {
+      "types": "./src/finance-country-tax.ts",
+      "default": "./dist/finance-country-tax.js"
+    },
+    "./finance-compliance": {
+      "types": "./src/finance-compliance.ts",
+      "default": "./dist/finance-compliance.js"
+    },
+    "./finance-cfo-sandbox": {
+      "types": "./src/finance-cfo-sandbox.ts",
+      "default": "./dist/finance-cfo-sandbox.js"
+    },
+    "./finance-terms": {
+      "types": "./src/finance-terms.ts",
+      "default": "./dist/finance-terms.js"
+    },
     "./dev-model-preferences": {
       "types": "./src/dev-model-preferences.ts",
       "default": "./dist/dev-model-preferences.js"

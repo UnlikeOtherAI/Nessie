@@ -9,6 +9,7 @@ import {
 import type { z } from 'zod'
 
 import type { CreateAgentBodySchema } from '../contracts/agents.js'
+import { captureApiFault } from '../lib/api-faults.js'
 import type { KnowledgeAccess } from './knowledge-reader.js'
 import type { RouteDeps } from '../routes/types.js'
 import { migrateLegacyAgentCoreDocuments } from './agent-core-documents.js'
@@ -35,6 +36,7 @@ export const createAgentForPerson = async (
   actorContext: AuthorizedActionContext,
   body: CreateAgentBody,
   onAvatarFailure?: (error: unknown) => void,
+  onCoreDocumentsFailure?: (error: unknown, agentId: string) => void,
 ) => {
   const { prisma } = deps
   // Validate before a missing avatar triggers billed prompt/image calls.
@@ -136,19 +138,34 @@ export const createAgentForPerson = async (
 
   // New agents cross the same boundary immediately. Their creation fields
   // seed the first Markdown versions; no later Designer save is allowed to
-  // revive a second writable prompt column.
-  await coreKnowledge.buildViewer(actorContext)
-  await migrateLegacyAgentCoreDocuments(
-    prisma,
-    coreKnowledge.provider,
-    deps.fileService,
-    {
-      agentId: agent.id,
-      attribution: attributionFromActorContext(actorContext),
-      organizationId: actorContext.tenant.organizationId,
-      userId: actorContext.actor.actorId,
-    },
-  )
+  // revive a second writable prompt column. Provisioning is idempotent and
+  // self-repairing on the next read, Finder load, or run admission, so a
+  // post-commit failure here must not turn an already-committed agent into a
+  // 500 (which prompts the caller to retry and create duplicate agents).
+  try {
+    await coreKnowledge.buildViewer(actorContext)
+    await migrateLegacyAgentCoreDocuments(
+      prisma,
+      coreKnowledge.provider,
+      deps.fileService,
+      {
+        agentId: agent.id,
+        attribution: attributionFromActorContext(actorContext),
+        organizationId: actorContext.tenant.organizationId,
+        userId: actorContext.actor.actorId,
+      },
+    )
+  } catch (error) {
+    captureApiFault(error, 'agent_creation', 'agent_core_documents_provision_failed')
+    if (onCoreDocumentsFailure) {
+      onCoreDocumentsFailure(error, agent.id)
+    } else {
+      console.warn(
+        '[agent-creation] agent core document provisioning failed after commit; next read or run will repair',
+        { agentId: agent.id, error },
+      )
+    }
+  }
 
   // Provenance: a column transfer overwrites the current steward, so who
   // originally created an agent survives only in the tamper-evident chain.

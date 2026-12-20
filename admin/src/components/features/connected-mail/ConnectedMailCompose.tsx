@@ -9,8 +9,10 @@ import type {
 
 import { Button } from '../../primitives/Button'
 import { Skeleton } from '../../primitives/Skeleton'
+import { ConfirmDialog } from '../../shared/ConfirmDialog'
 
 import { draftKey, useDraft } from '../../../hooks/useDraft'
+import { useLeaveGuard } from '../../../hooks/useLeaveGuard'
 import { useEmailMediaCheck } from '../../shared/email-composer/use-email-media-check'
 import { useEmailComposerMedia } from '../comms/useEmailComposerMedia'
 import { ConnectedMailComposerFields } from './ConnectedMailComposerFields'
@@ -36,6 +38,7 @@ import {
 
 import {
   emptyDraft,
+  hasUnsavedMailComposeDraft,
   initialMailForwardDraft,
   initialMailReplyDraft,
   isFutureDate,
@@ -47,6 +50,7 @@ import {
 } from './mail-compose-draft'
 
 export {
+  hasUnsavedMailComposeDraft,
   reviveMailComposeDraft,
   validateMailComposeRecipients,
   type MailComposeDraft,
@@ -77,6 +81,7 @@ export const ConnectedMailCompose = ({
   onNewComposeReady, onOpenSettings, onSent, onStartNewEmail, onSwitchAccount,
   replyTo, replyMode = 'sender', replyReference,
 }: ConnectedMailComposeProps) => {
+  const { t } = useTranslation('mailConnections')
   const composerMedia = useEmailComposerMedia()
   const media = address.source === 'mailbox' ? composerMedia : undefined
   const { me } = useAuthSession()
@@ -90,6 +95,7 @@ export const ConnectedMailCompose = ({
   const [recipientErrors, setRecipientErrors] = useState<RecipientErrors>({})
   const consumedNewComposeRef = useRef(false)
   const [recreateGmailDraft, setRecreateGmailDraft] = useState(false)
+  const [editedProviderDraft, setEditedProviderDraft] = useState(false)
 
   const identity = activeGmailDraftId
     ? `gmail-draft:${activeGmailDraftId}`
@@ -188,6 +194,7 @@ export const ConnectedMailCompose = ({
     providerDraftRef.current = null
     hydratedDraftRef.current = null
     editedProviderDraftRef.current = false
+    setEditedProviderDraft(false)
     lastAutosavedRef.current = ''
     setRecreateGmailDraft(false)
     setSent(null)
@@ -206,6 +213,7 @@ export const ConnectedMailCompose = ({
 
   const updateComposeDraft = (next: MailComposeDraft | ((current: MailComposeDraft) => MailComposeDraft)) => {
     editedProviderDraftRef.current = true
+    setEditedProviderDraft(true)
     setAutosaveStatus('idle')
     setComposeDraft((current) => {
       const updated = typeof next === 'function' ? next(current) : next
@@ -250,6 +258,17 @@ export const ConnectedMailCompose = ({
     && universalSendAction.data?.state !== 'sent'
     && universalSendAction.data?.state !== 'cancelled',
   )
+  const hasUnsavedDraft = hasUnsavedMailComposeDraft({
+    autosaveStatus,
+    current: draft.draft,
+    existingProviderDraft,
+    hasActiveHold,
+    hasEditedProviderDraft: editedProviderDraft,
+    initial,
+    sentConfirmed: Boolean(sentConfirmation),
+    stagedFileCount: files.staged.length,
+  })
+  const leaveBlocker = useLeaveGuard(hasUnsavedDraft)
   const showUndoToast = hasActiveHold
     && !undoToastDismissed
     && !(sentConfirmation && address.source === 'gmail')
@@ -333,62 +352,80 @@ export const ConnectedMailCompose = ({
   const existingDocIds = new Set(attachedDocuments.map((doc) => doc.id))
 
   return (
-    <form
-      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-[var(--page-gutter)] py-4"
-      noValidate
-      onSubmit={(event) => { event.preventDefault(); void submit() }}
-    >
-      <ConnectedMailComposerFields
-        accountAddress={account.address}
-        accounts={accounts}
-        address={address}
-        attachments={(
-          <ConnectedMailComposeAttachments
-            attachedDocuments={attachedDocuments}
-            composerLocked={composerLocked}
-            files={files}
-            forwardedFiles={forwardedFiles}
-            onUpdateDraft={updateComposeDraft}
-          />
-        )}
-        disabled={composerLocked}
-        draft={draft.draft}
-        errors={recipientErrors}
-        media={media}
-        mediaReview={mediaReview}
-        onRecipient={updateRecipient}
-        onSubmitShortcut={() => void submit()}
-        onSwitchAccount={!replyTo && !forwardMessage && !activeGmailDraftId ? onSwitchAccount : undefined}
-        onUpdate={(patch) => updateComposeDraft((value) => ({ ...value, ...patch }))}
+    <>
+      <form
+        className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-[var(--page-gutter)] py-4"
+        noValidate
+        onSubmit={(event) => { event.preventDefault(); void submit() }}
+      >
+        <ConnectedMailComposerFields
+          accountAddress={account.address}
+          accounts={accounts}
+          address={address}
+          attachments={(
+            <ConnectedMailComposeAttachments
+              attachedDocuments={attachedDocuments}
+              composerLocked={composerLocked}
+              files={files}
+              forwardedFiles={forwardedFiles}
+              onUpdateDraft={updateComposeDraft}
+            />
+          )}
+          disabled={composerLocked}
+          draft={draft.draft}
+          errors={recipientErrors}
+          media={media}
+          mediaReview={mediaReview}
+          onRecipient={updateRecipient}
+          onSubmitShortcut={() => void submit()}
+          onSwitchAccount={!replyTo && !forwardMessage && !activeGmailDraftId ? onSwitchAccount : undefined}
+          onUpdate={(patch) => updateComposeDraft((value) => ({ ...value, ...patch }))}
+        />
+        <ConnectedMailComposeFooter
+          attachDocsOpen={attachDocsOpen}
+          autosaveStatus={autosaveStatus}
+          canSend={account.canSend}
+          composerLocked={composerLocked}
+          error={error}
+          existingDocIds={existingDocIds}
+          files={files}
+          gmailActionStatusIsError={gmailActionStatus.isError}
+          mailboxDeliveryUnknown={mailboxAction.data?.state === 'delivery_unknown'}
+          mediaBlocked={mediaReview.blocked}
+          onAttachDocument={(doc) =>
+            updateComposeDraft((current) => ({
+              ...current,
+              attachedDocuments: [...(current.attachedDocuments ?? []), doc],
+            }))
+          }
+          onCloseAttachDocs={() => setAttachDocsOpen(false)}
+          onOpenAttachDocs={() => setAttachDocsOpen(true)}
+          onOpenSettings={onOpenSettings}
+          onRefetchGmailAction={() => void refetchGmailAction()}
+          onStartNewGmailDraft={startNewGmailDraft}
+          recreateGmailDraft={recreateGmailDraft}
+          replyTo={replyTo}
+          sendPending={send.isPending}
+          toastPortal={toastPortal}
+        />
+      </form>
+      <ConfirmDialog
+        blocking
+        body={t('compose.leaveBody')}
+        cancelLabel={t('compose.leaveStay')}
+        confirmLabel={t('compose.leaveDiscard')}
+        destructive
+        onCancel={() => leaveBlocker.reset?.()}
+        onConfirm={() => {
+          setEditedProviderDraft(false)
+          clearDraft()
+          files.clearStaged()
+          leaveBlocker.proceed?.()
+        }}
+        open={leaveBlocker.state === 'blocked' && hasUnsavedDraft}
+        title={t('compose.leaveTitle')}
       />
-      <ConnectedMailComposeFooter
-        attachDocsOpen={attachDocsOpen}
-        autosaveStatus={autosaveStatus}
-        canSend={account.canSend}
-        composerLocked={composerLocked}
-        error={error}
-        existingDocIds={existingDocIds}
-        files={files}
-        gmailActionStatusIsError={gmailActionStatus.isError}
-        mailboxDeliveryUnknown={mailboxAction.data?.state === 'delivery_unknown'}
-        mediaBlocked={mediaReview.blocked}
-        onAttachDocument={(doc) =>
-          updateComposeDraft((current) => ({
-            ...current,
-            attachedDocuments: [...(current.attachedDocuments ?? []), doc],
-          }))
-        }
-        onCloseAttachDocs={() => setAttachDocsOpen(false)}
-        onOpenAttachDocs={() => setAttachDocsOpen(true)}
-        onOpenSettings={onOpenSettings}
-        onRefetchGmailAction={() => void refetchGmailAction()}
-        onStartNewGmailDraft={startNewGmailDraft}
-        recreateGmailDraft={recreateGmailDraft}
-        replyTo={replyTo}
-        sendPending={send.isPending}
-        toastPortal={toastPortal}
-      />
-    </form>
+    </>
   )
 }
 

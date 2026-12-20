@@ -187,6 +187,48 @@ test('a frozen stack keeps its screen while a native conversation covers it', as
   }
 })
 
+test('unfreezing onto a different web route emits no stale stack-change against the buried web layer', async () => {
+  const { act, createElement } = await import('react')
+  const { createRoot } = await import('react-dom/client')
+  const { MemoryRouter } = await import('react-router-dom')
+  const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
+  const { PhoneNavigationViewport } = await import('../src/layouts/admin-shell/PhoneNavigationViewport')
+  const harness = await mount('/projects')
+  const posted = await adoptStack(harness)
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  const client = new QueryClient()
+  const draw = (pathname: string, frozen: boolean, label: string) => act(async () => {
+    root.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(
+      PhoneNavigationViewport, { frozen, pathname }, createElement('p', { 'data-label': label }, label),
+    ))))
+  })
+  try {
+    await draw('/projects/p1', false, 'project-1')
+    await draw('/projects/p1/boards/b1/settings', false, 'board-settings')
+    const push = changes(posted).at(-1)
+    assert.equal(push?.direction, 'forward')
+    await act(async () => { (window as ShellWindow).__nessieStackCommit?.(push?.id ?? 0) })
+    const beforeFreeze = changes(posted).length
+
+    // Native screen covers the buried depth-2 web screen, then navigates to a shallower web route.
+    await draw('/channels/c1', true, 'native-chat')
+    await draw('/projects/p1', false, 'project-1-again')
+    assert.equal(changes(posted).length, beforeFreeze,
+      'unfreezing onto a shallower route must not emit a bogus Back transition')
+    assert.equal(
+      container.querySelector('[data-phone-navigation-layer="current"]')?.getAttribute('data-phone-navigation-pathname'),
+      '/projects/p1')
+  } finally {
+    await act(async () => root.unmount())
+    client.clear()
+    container.remove()
+    release()
+    await harness.unmount()
+  }
+})
+
 // An iPad draws the section's list in a column of its own. The page keeps its
 // two columns, and its detail column is the stack the shell presents.
 const drawSplit = async (formFactor: string) => {

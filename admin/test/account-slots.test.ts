@@ -10,6 +10,7 @@ import {
 import {
   clearStoredToken,
   loadStoredAccountSlot,
+  readStoredAccountSlot,
   storeAccountSlot,
   storeToken,
 } from '../src/lib/storage.js'
@@ -67,6 +68,63 @@ test('the stored slot belongs to the token it was stored with, and survives a si
     storeAccountSlot(null, 'fedcba9876543210')
     assert.equal(loadStoredAccountSlot(), 'fedcba9876543210')
   })
+})
+
+test('storeToken and clearStoredToken persist account-slot before touching the token key', () => {
+  const values = new Map<string, string>()
+  const events: { op: 'set' | 'remove'; key: string; slotAtSignal?: string | null; matchedAtSignal?: boolean }[] = []
+  const storage = {
+    clear: () => values.clear(),
+    getItem: (key: string) => values.get(key) ?? null,
+    key: (index: number) => [...values.keys()][index] ?? null,
+    get length() { return values.size },
+    removeItem: (key: string) => {
+      values.delete(key)
+      if (key === 'nessie.admin.token') {
+        const current = readStoredAccountSlot()
+        events.push({ op: 'remove', key, slotAtSignal: current.slot, matchedAtSignal: current.matched })
+      } else {
+        events.push({ op: 'remove', key })
+      }
+    },
+    setItem: (key: string, value: string) => {
+      values.set(key, value)
+      if (key === 'nessie.admin.token') {
+        const current = readStoredAccountSlot()
+        events.push({ op: 'set', key, slotAtSignal: current.slot, matchedAtSignal: current.matched })
+      } else {
+        events.push({ op: 'set', key })
+      }
+    },
+  } satisfies Storage
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage })
+  try {
+    storeToken('token-1', 'renewable', '0123456789abcdef')
+    const setTokenIdx = events.findIndex((e) => e.op === 'set' && e.key === 'nessie.admin.token')
+    const setSlotIdx = events.findIndex((e) => e.op === 'set' && e.key === 'nessie.admin.account-slot')
+    assert.ok(setSlotIdx >= 0 && setTokenIdx > setSlotIdx, 'account-slot must be written before token')
+    assert.equal(events[setTokenIdx]?.slotAtSignal, '0123456789abcdef')
+    assert.equal(events[setTokenIdx]?.matchedAtSignal, true)
+
+    events.length = 0
+    clearStoredToken('0123456789abcdef')
+    const removeTokenIdx = events.findIndex((e) => e.op === 'remove' && e.key === 'nessie.admin.token')
+    const clearSlotIdx = events.findIndex((e) => e.op === 'set' && e.key === 'nessie.admin.account-slot')
+    assert.ok(clearSlotIdx >= 0 && removeTokenIdx > clearSlotIdx, 'account-slot must be bound to null before removing token')
+    assert.equal(events[removeTokenIdx]?.slotAtSignal, '0123456789abcdef')
+    assert.equal(events[removeTokenIdx]?.matchedAtSignal, true)
+
+    // Explicit null slot bound to current token reports matched: true, while
+    // a mismatched token reports matched: false.
+    storeToken('token-2', 'renewable', null)
+    assert.deepEqual(readStoredAccountSlot(), { matched: true, slot: null })
+    values.set('nessie.admin.token', 'token-3')
+    assert.deepEqual(readStoredAccountSlot(), { matched: false, slot: null })
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous)
+    else Reflect.deleteProperty(globalThis, 'localStorage')
+  }
 })
 
 test('a tampered slot marker reads as the original cookie', () => {

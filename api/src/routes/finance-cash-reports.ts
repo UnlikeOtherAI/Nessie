@@ -19,6 +19,12 @@ import { sendAccountantArchive } from './finance-accountant-archive.js'
 import { payrollRules } from '../services/finance-payroll/access.js'
 import { prepareEmployeeAccess } from '../services/finance-employee/access.js'
 import { downloadAccountantPackage } from '../services/finance-accountant-package/service.js'
+import { sendApiError } from '../lib/api.js'
+import {
+  extractFinanceEntityQuery,
+  FinanceEntityError,
+  readFinanceEntityRef,
+} from '../services/finance-entities/scope.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import type { RouteDeps } from './types.js'
 
@@ -48,13 +54,26 @@ export function registerFinanceCashReportRoutes(
       readCashReport(deps.prisma, actor, scope(actor.tenant), period, { page, flow, sourceCurrency }))
   }))
   app.get(path + '/month-end/:month', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    if (!parse(empty, request.query, reply)) return
+    const { entityRef: queryEntityRef, rest: rawQuery } = extractFinanceEntityQuery(request.query)
+    const entityRef = queryEntityRef ?? readFinanceEntityRef(request)
+    if (!parse(empty, rawQuery, reply)) return
     const params = parse(z.object({ month: accountantMonth }).strict(), request.params, reply)
     if (!params) return
-    return protect(view, () => readMonthEndChecklist(deps.prisma, actor, params.month))
+    try {
+      return await protect(view, () => readMonthEndChecklist(
+        deps.prisma, actor, params.month, entityRef ? { entityId: entityRef } : undefined,
+      ))
+    } catch (error) {
+      if (error instanceof FinanceEntityError && error.code === 'not_found') {
+        return sendApiError(reply, 404, 'FINANCE_ENTITY_NOT_FOUND', 'Finance entity not found')
+      }
+      throw error
+    }
   }))
   app.post(path + '/month-end/:month/evidence', (request, reply) => run(request, reply, true, async (actor, protect) => {
-    if (!parse(empty, request.query, reply)) return
+    const { entityRef: queryEntityRef, rest: rawQuery } = extractFinanceEntityQuery(request.query)
+    const entityRef = queryEntityRef ?? readFinanceEntityRef(request)
+    if (!parse(empty, rawQuery, reply)) return
     const params = parse(z.object({ month: accountantMonth }).strict(), request.params, reply)
     if (!params) return
     const body = parse(z.object({ attachmentId: z.string().uuid(), ticketId: z.string().uuid() }).strict(),
@@ -62,11 +81,23 @@ export function registerFinanceCashReportRoutes(
     if (!body) return
     const files = deps.fileService
     if (!files) throw new FinanceCashError('not_found')
-    return protect([...view, { resourceType: 'finance_cash', action: 'create' }], () =>
-      linkPeriodEvidence(deps.prisma, files, actor, params.month, body.attachmentId, body.ticketId))
+    try {
+      return await protect([...view, { resourceType: 'finance_cash', action: 'create' }], () =>
+        linkPeriodEvidence(
+          deps.prisma, files, actor, params.month, body.attachmentId, body.ticketId,
+          entityRef ? { entityId: entityRef } : undefined,
+        ))
+    } catch (error) {
+      if (error instanceof FinanceEntityError && error.code === 'not_found') {
+        return sendApiError(reply, 404, 'FINANCE_ENTITY_NOT_FOUND', 'Finance entity not found')
+      }
+      throw error
+    }
   }))
   app.get(path + '/accountant-packages/:model/:month', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    const query = parse(z.object({ payroll: z.literal('include').optional() }).strict(), request.query, reply)
+    const { entityRef: queryEntityRef, rest: rawQuery } = extractFinanceEntityQuery(request.query)
+    const entityRef = queryEntityRef ?? readFinanceEntityRef(request)
+    const query = parse(z.object({ payroll: z.literal('include').optional() }).strict(), rawQuery, reply)
     if (!query) return
     const params = parse(z.object({ model: z.string().max(80), month: accountantMonth }).strict(),
       request.params, reply)
@@ -76,10 +107,19 @@ export function registerFinanceCashReportRoutes(
     const payroll = query.payroll === 'include'
     const requirements = [...view, { resourceType: 'finance_cash', action: 'create' } as const,
       ...(payroll ? [payrollRules.runView, payrollRules.runExport] : [])]
-    return sendAccountantArchive(reply, request.signal, accountantPackageFilename(model, params.month),
-      work => protect(requirements, work), add =>
-        downloadAccountantPackage(deps.prisma, actor, deps.fileService, model, params.month,
-          () => financeClientServiceFor(deps), add, payroll ? () => prepareEmployeeAccess(request, actor) : undefined))
+    try {
+      return await sendAccountantArchive(reply, request.signal, accountantPackageFilename(model, params.month),
+        work => protect(requirements, work), add =>
+          downloadAccountantPackage(deps.prisma, actor, deps.fileService, model, params.month,
+            () => financeClientServiceFor(deps), add,
+            payroll ? () => prepareEmployeeAccess(request, actor) : undefined,
+            entityRef ? { entityId: entityRef } : undefined))
+    } catch (error) {
+      if (error instanceof FinanceEntityError && error.code === 'not_found') {
+        return sendApiError(reply, 404, 'FINANCE_ENTITY_NOT_FOUND', 'Finance entity not found')
+      }
+      throw error
+    }
   }))
   app.post(path + '/exports', (request, reply) => run(request, reply, true, async actor => {
     if (!parse(empty, request.query, reply)) return

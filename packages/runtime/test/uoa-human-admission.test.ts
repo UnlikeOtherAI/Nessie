@@ -324,3 +324,44 @@ test('queued work admits a standing grant for its exact target without extending
   f.revoke()
   assert.equal((await admission.consume(f.prisma, scope, run.receipt)).status, 'denied')
 })
+
+test('transient assurance and standing-grant rejections stay unavailable while revocations stay denied', async () => {
+  for (const standing of [false, true]) {
+    const targetPath = standing ? '/auth/agent-grants/test-handle/renew' : '/org/assurance/validate'
+    for (const [status, body] of [
+      [400, { code: 'CONFIG_FETCH_FAILED' }],
+      [408, {}],
+      [429, {}],
+    ] as const) {
+      const f = fixture(standing)
+      const admit = createUoaHumanAdmission(f.prisma, {
+        ...f.deps,
+        fetchImpl: async (url: URL, init?: RequestInit) =>
+          url.pathname === targetPath
+            ? new Response(JSON.stringify(body), { status })
+            : f.deps.fetchImpl(url, init),
+      }, f.now)
+      assert.deepEqual(
+        await admit(scope),
+        { status: 'unavailable' },
+        `standing=${standing} ${status} ${JSON.stringify(body)} must stay unavailable`,
+      )
+    }
+    for (const [status, body] of [
+      [401, { code: 'INVALID_TOKEN' }],
+      [403, { code: 'SUBJECT_REVOKED' }],
+      [400, { code: 'SUBJECT_REVOKED' }],
+    ] as const) {
+      const f = fixture(standing)
+      const admit = createUoaHumanAdmission(f.prisma, {
+        ...f.deps,
+        fetchImpl: async (url: URL, init?: RequestInit) =>
+          url.pathname === targetPath
+            ? new Response(JSON.stringify(body), { status })
+            : f.deps.fetchImpl(url, init),
+      }, f.now)
+      const decision = await admit(scope)
+      assert.equal(decision.status, 'denied', `standing=${standing} ${status} ${JSON.stringify(body)} must stay denied`)
+    }
+  }
+})

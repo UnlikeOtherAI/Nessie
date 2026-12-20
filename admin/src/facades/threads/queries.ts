@@ -132,3 +132,85 @@ export const upsertNewestThreadMessage = (
     ],
   }
 }
+
+export type ThreadReplyMetaPatch = {
+  rootMessageId: string
+  replyCount: number
+  lastReplyAt?: string | null
+  replyParticipantIds?: string[]
+}
+
+/** Whether a message id is already present in any cached history page. */
+export const hasThreadMessage = (
+  pages: ThreadMessagePages | undefined,
+  messageId: string,
+): boolean => Boolean(pages?.pages.some((page) => page.data.some((entry) => entry.id === messageId)))
+
+const updateRootMessageInPages = (
+  pages: ThreadMessagePages | undefined,
+  rootMessageId: string,
+  updater: (root: ThreadMessageRecord) => ThreadMessageRecord,
+): ThreadMessagePages | undefined => {
+  if (!pages) return pages
+  let changed = false
+  const nextPages = pages.pages.map((page) => {
+    let pageChanged = false
+    const nextData = page.data.map((entry) => {
+      if (entry.id !== rootMessageId) return entry
+      const updated = updater(entry)
+      if (updated === entry) return entry
+      pageChanged = true
+      changed = true
+      return updated
+    })
+    return pageChanged ? { ...page, data: nextData } : page
+  })
+  return changed ? { ...pages, pages: nextPages } : pages
+}
+
+/** Increment a cached parent message's reply summary from an acknowledged reply. */
+export const applyReplyToRootMessage = (
+  root: ThreadMessageRecord,
+  reply: ThreadMessageRecord,
+): ThreadMessageRecord => {
+  const authorId = reply.agentId ?? reply.userId ?? null
+  const existingParticipants = root.replyParticipantIds ?? []
+  const replyParticipantIds = authorId && !existingParticipants.includes(authorId)
+    ? [...existingParticipants, authorId]
+    : existingParticipants
+  // If `message.reply.meta` or a fresher snapshot already advanced `lastReplyAt`
+  // to or past this reply's timestamp, the count already includes it.
+  const alreadyCovered = Boolean(root.lastReplyAt && reply.createdAt <= root.lastReplyAt)
+  return {
+    ...root,
+    replyCount: alreadyCovered ? (root.replyCount ?? 0) : (root.replyCount ?? 0) + 1,
+    lastReplyAt: alreadyCovered ? root.lastReplyAt : reply.createdAt,
+    replyParticipantIds,
+  }
+}
+
+export const applyReplyToParentMessage = (
+  pages: ThreadMessagePages | undefined,
+  reply: ThreadMessageRecord,
+): ThreadMessagePages | undefined => (
+  reply.rootMessageId
+    ? updateRootMessageInPages(pages, reply.rootMessageId, (root) => applyReplyToRootMessage(root, reply))
+    : pages
+)
+
+/** Apply authoritative reply summary metadata (e.g. `message.reply.meta`) to a root message. */
+export const patchRootMessageReplyMeta = (
+  root: ThreadMessageRecord,
+  meta: ThreadReplyMetaPatch,
+): ThreadMessageRecord => ({
+  ...root,
+  replyCount: meta.replyCount,
+  ...(meta.lastReplyAt !== undefined ? { lastReplyAt: meta.lastReplyAt } : {}),
+  ...(meta.replyParticipantIds !== undefined ? { replyParticipantIds: meta.replyParticipantIds } : {}),
+})
+
+export const patchThreadMessageReplyMeta = (
+  pages: ThreadMessagePages | undefined,
+  meta: ThreadReplyMetaPatch,
+): ThreadMessagePages | undefined =>
+  updateRootMessageInPages(pages, meta.rootMessageId, (root) => patchRootMessageReplyMeta(root, meta))

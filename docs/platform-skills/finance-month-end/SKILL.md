@@ -5,7 +5,7 @@ description: Prepare an accountant's monthly working papers for an EU or UK busi
 
 # Prepare a monthly accountant handoff
 
-Establish which business, set of books and month the accountant needs. A team can trade in several tax territories. Use the entity's actual registrations, the transaction type and the period to select country guidance. Language, display currency and the accountant's address cannot establish registration. For each applicable registration, look up the country by name in the skill catalogue and use its published accounting guide if available.
+Establish which business entity, set of books and month the accountant needs. A team can operate multiple independent business or personal entities (`Finance Settings → Business entities` at `/admin/finance?section=entities`) and trade in several tax territories. Use the entity's actual registrations, the transaction type and the period to select country guidance. Language, display currency and the accountant's address cannot establish registration. For each applicable registration, open `finance-accounting-{cc}` (which includes monthly accounting, `employment.md`, `commercial-tax.md` and `personal-tax.md`). For CFO setup and `finance.md` rules, read `cfo-onboarding`; for corporate/VAT or personal/payroll workflows across EU27 + UK, read `finance-commercial-tax` or `finance-personal-tax`.
 
 ## Establish the period
 

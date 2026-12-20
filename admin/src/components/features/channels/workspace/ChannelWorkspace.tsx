@@ -25,6 +25,7 @@ import type { ConversationRenameDoorway } from '../rename-conversation'
 import { useConversationTitleEdit } from '../useConversationTitleEdit'
 import { chatToolHeaderActions, isSelfConversation } from '../tool-rail/chat-tools'
 import { agentPageHeaderActions } from '../agent-page-doorway'
+import { resolveUserDmLabel } from '../channel-header-presentation'
 import { ResearchBriefHost } from '../../deep-water/ResearchBriefHost'
 import { conversationDisplayTitle, conversationRoomEyebrow } from '../../../../facades/agents/conversations/conversation-presentation'
 import { ChannelOverlays } from './ChannelOverlays'
@@ -276,12 +277,13 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
   // In a conversation the message reaches exactly one agent — that is what a
   // conversation is — so the placeholder names it rather than the room. While a
   // run works the surface says what a message does to it (`useFeedSteering`).
+  const dmDisplayName = resolveUserDmLabel(activeChannel, allUsers, me?.user)
   const composePlaceholder = scope?.placeholder ?? (inConversation && conversationThreadAgent
     ? t('channels.messageRecipient', { recipient: conversationThreadAgent.name })
     : isPersonalAssistantConversation
       ? t('channels.messagePersonalAssistant')
       : activeChannel?.type === 'dm'
-        ? t('channels.messageRecipient', { recipient: activeChannel.label })
+        ? t('channels.messageRecipient', { recipient: dmDisplayName ?? activeChannel.label })
         : t('channels.messageRoom', { channel: activeChannel?.label ?? t('channels.channelFallback') }))
 
   // A conversation's Details: the pushed screen on `single`, a sheet on

@@ -19,6 +19,7 @@ import { StepHeading } from '../../components/shared/StepHeading'
 import { Select, Input, Textarea } from '../../components/shared/FormControls'
 import { ImportCheck } from './ImportCheck'
 import { importPath, PayrollImportHistory } from '../../components/features/finance/payroll/PayrollImportHistory'
+import { FinanceTermsGate } from '../../components/features/finance/terms/FinanceTermsGate'
 
 const fieldLabels = {
   date:'f_date', normalHours:'f_normalHours', extraHours:'f_extraHours',
@@ -51,8 +52,10 @@ async function readSource(file:File | null,paste:string):Promise<ImportSource> {
 export function PayrollImportPage() {
   const {runId}=useParams(), [query]=useSearchParams(), {me}=useAuthSession()
   const selected=query.get('import') ?? undefined
-  return <Flow key={[runId,selected,me?.user.id,me?.context.organizationId,me?.context.teamId,query.get('kind')].join('/')}
-    runId={runId} selected={selected} history={!runId && !selected && query.get('view') === 'history'} hours={!!runId && query.get('kind') === 'hours'}/>
+  return <FinanceTermsGate>
+    <Flow key={[runId,selected,me?.user.id,me?.context.organizationId,me?.context.teamId,query.get('kind')].join('/')}
+      runId={runId} selected={selected} history={!runId && !selected && query.get('view') === 'history'} hours={!!runId && query.get('kind') === 'hours'}/>
+  </FinanceTermsGate>
 }
 function Flow({runId,selected,hours,history}:{runId?:string;selected?:string;hours:boolean;history:boolean}) {
   const {t}=useTranslation('payrollImport'), api=useApiClient(), open=useOpenRoute()

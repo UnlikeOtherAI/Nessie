@@ -18,6 +18,7 @@ test('inventories the entire runtime and public files; regenerates the exact sam
       'admin-assets/worker.js': 'self.onmessage = () => {}', 'admin-assets/font.woff2': 'font',
       'admin-assets/grid.wasm': 'wasm', 'sw.js': 'worker', 'native-admin-cache-worker.js': 'cache worker',
       'html-prototype-preview.html': 'sandboxed preview served by nginx',
+      'builderella.html': 'isolated Builderella dashboard served by nginx',
       'e2e/fixture.html': 'preview only', 'admin-assets/unvisited.js.map': 'source map',
       'admin-assets/unvisited.br.js': 'compressed copy',
     })) await writeFile(join(root, path), body)

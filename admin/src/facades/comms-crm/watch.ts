@@ -3,9 +3,11 @@ import { z } from 'zod'
 import { CrmRecordWatchResponseSchema, type CrmObject, type CrmWatchConfig } from '@nessie/schemas'
 import { claimError } from '../../lib/claimed-errors'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
-import { commsCrmKeys } from './keys'
+import { commsCrmKeys, isValidWatchTarget } from './keys'
 import { crmProfilesBase } from './profiles'
 import { useCrmIdentity } from './records'
+
+export { isValidWatchTarget }
 
 type Scope = Pick<CrmObject, 'provider' | 'teamId'>
 const path = (scope: Scope, recordId: string) =>
@@ -15,7 +17,7 @@ export const useCrmRecordWatch = (scope: Scope | null, recordId: string, schema:
   const identity = useCrmIdentity()
   const client = useQueryClient()
   const key = commsCrmKeys.watch(identity, scope, recordId)
-  const enabled = Boolean(scope && recordId && scope.provider === 'deepcrm')
+  const enabled = isValidWatchTarget(scope, recordId)
   const query = useApiQuery({
     enabled,
     queryFn: async (api) => CrmRecordWatchResponseSchema.parse(await api.get(path(scope!, recordId))),

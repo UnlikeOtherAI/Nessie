@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Fix iOS native navigation Back actions, duplicate pop animations, and default native Channels",
+  "changes": [
+    "Bind UIKit backAction on the preceding navigation controller for web screens so depth-2+ web screens and native screens over web screens always return to the exact previous screen.",
+    "Prevent duplicate pop animations on interactive swipe Back, NestedStage swipes, presenter handoffs, and when unfreezing the phone navigation viewport onto a different web route.",
+    "Enable native Channels and the unified iOS navigation stack by default across iOS builds, and route Clients and Dev links from Channels Home natively instead of falling back to WebView."
+  ]
+}

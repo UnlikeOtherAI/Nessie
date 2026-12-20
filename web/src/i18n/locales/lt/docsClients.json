@@ -343,7 +343,9 @@
   "email": {
     "title": "Parašyti el. laišką",
     "text": [
-      "Naudokite <strong>Įterpti</strong> skiltyse <strong>Klientai</strong> › <strong>Naujas laiškas</strong>, laiško juodraštyje <strong>Siuntimo dėžutė</strong>, laiške, atidarytame su <strong>Rašyti su DI</strong>, arba rašydami <strong>Gautuosiuose</strong> iš prijungtos pašto dėžutės."
+      "Naudokite <strong>Įterpti</strong> skiltyse <strong>Klientai</strong> › <strong>Naujas laiškas</strong>, laiško juodraštyje <strong>Siuntimo dėžutė</strong>, laiške, atidarytame su <strong>Rašyti su DI</strong>, arba rašydami <strong>Gautuosiuose</strong> iš prijungtos pašto dėžutės.",
+      "„Android“ įrenginyje pažymėkite tekstą formatuotame el. laiške ir palieskite formatavimo mygtuką. Palietę priedą galite peržiūrėti PDF failą, vaizdą arba „Office“ dokumento tekstą. Plačiaekraniame planšetiniame kompiuteryje laiškas atidaromas šalia sąrašo.",
+      "El. laiškų gijoje atverkite „Daugiau“, jei norite bendrinti nuorodą kanale, paklausti agento arba sukurti projekto bilietą. Tinkamą priedą galite siųsti ir į Finansus. Patikrinkite, kas matys iš privačios pašto dėžutės nukopijuotą turinį."
     ],
     "steps": [
       "Parašykite žinutę. Įrankių juosta prideda paryškinimą, kursyvą, antraštes, sąrašus, citatas ir nuorodas.",

@@ -128,10 +128,14 @@ const mountProvider = async (respond: Respond) => {
   }
 }
 
-const storeSession = (token: string, mode: 'imported' | 'renewable' = 'renewable'): void => {
+const storeSession = (
+  token: string,
+  mode: 'imported' | 'renewable' = 'renewable',
+  slot: string | null = null,
+): void => {
   dom.window.localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode, token }))
+  dom.window.localStorage.setItem('nessie.admin.account-slot', JSON.stringify({ slot, token }))
   dom.window.localStorage.setItem(TOKEN_KEY, token)
-  dom.window.localStorage.setItem('nessie.admin.account-slot', JSON.stringify({ slot: null, token }))
 }
 
 const storeSnapshotFor = async (token: string, snapshot: MeResponse): Promise<void> => {
@@ -352,6 +356,108 @@ test('a tab that comes back with a bearer gone due renews on its return, before 
       assert.equal(mount.session().token, renewed)
     } finally {
       Date.now = realNow
+      await mount.unmount()
+    }
+  })
+})
+
+test('cross-tab token refresh preserves a named account slot when storage fires on token write', async () => {
+  await withDom(async () => {
+    const slot = '0123456789abcdef'
+    const oldToken = bearer(3_600, 'ada')
+    const newToken = bearer(7_200, 'ada')
+    storeSession(oldToken, 'renewable', slot)
+    const { storeToken } = await import('../src/lib/storage.js')
+
+    const mount = await mountProvider((path) => {
+      if (path === '/api/auth/me') return json(me('Ada'))
+      return new Response('unexpected request', { status: 500 })
+    })
+    const originalSetItem = dom.window.Storage.prototype.setItem
+    try {
+      assert.equal(mount.state(), 'authenticated')
+      assert.equal(mount.session().readCurrentAccountSlot(), slot)
+
+      // Simulate Tab A persisting a refreshed token + slot, dispatching the
+      // cross-tab `storage` event synchronously on the `nessie.admin.token` write.
+      await mount.act(async () => {
+        dom.window.Storage.prototype.setItem = function (this: Storage, key: string, value: string) {
+          originalSetItem.call(this, key, value)
+          if (this === dom.window.localStorage && key === TOKEN_KEY) {
+            dom.window.dispatchEvent(new dom.window.StorageEvent('storage', {
+              key: TOKEN_KEY, newValue: value, storageArea: dom.window.localStorage,
+            }))
+          }
+        }
+        try {
+          storeToken(newToken, 'renewable', slot)
+        } finally {
+          dom.window.Storage.prototype.setItem = originalSetItem
+        }
+      })
+      await settle(mount.act)
+
+      assert.equal(mount.state(), 'authenticated')
+      assert.equal(mount.session().token, newToken)
+      assert.equal(mount.session().readCurrentAccountSlot(), slot)
+      assert.deepEqual(
+        JSON.parse(dom.window.localStorage.getItem('nessie.admin.account-slot') ?? 'null'),
+        { slot, token: newToken },
+      )
+    } finally {
+      dom.window.Storage.prototype.setItem = originalSetItem
+      await mount.unmount()
+    }
+  })
+})
+
+test('a racing storage event with a stale account-slot never downgrades a known slot to null', async () => {
+  await withDom(async () => {
+    const slot = 'fedcba9876543210'
+    const oldToken = bearer(3_600, 'ada')
+    const racingToken = bearer(7_200, 'ada')
+    const refreshedToken = bearer(10_800, 'ada')
+    storeSession(oldToken, 'renewable', slot)
+
+    const refreshSlotHeaders: (string | null)[] = []
+    const mount = await mountProvider((path, init) => {
+      const headers = new Headers(init?.headers)
+      if (path === '/api/auth/me') {
+        if (headers.get('authorization') === `Bearer ${racingToken}`) {
+          return json({ error: { code: 'UNAUTHORIZED', message: 'Expired' } }, 401)
+        }
+        return json(me('Ada'))
+      }
+      if (path === '/api/auth/refresh') {
+        refreshSlotHeaders.push(headers.get('x-nessie-account-slot'))
+        return json({ me: me('Ada'), token: refreshedToken })
+      }
+      return new Response('unexpected request', { status: 500 })
+    })
+    try {
+      assert.equal(mount.state(), 'authenticated')
+      assert.equal(mount.session().readCurrentAccountSlot(), slot)
+
+      // Simulate an older Tab A writing TOKEN_KEY before updating account-slot
+      // (account-slot still holds { slot, token: oldToken }).
+      dom.window.localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'renewable', token: racingToken }))
+      dom.window.localStorage.setItem(TOKEN_KEY, racingToken)
+      await mount.act(async () => {
+        dom.window.dispatchEvent(new dom.window.StorageEvent('storage', {
+          key: TOKEN_KEY, newValue: racingToken, storageArea: dom.window.localStorage,
+        }))
+      })
+      await settle(mount.act)
+
+      assert.equal(mount.state(), 'authenticated')
+      assert.deepEqual(refreshSlotHeaders, [slot], 'cross-tab refresh must keep sending the known slot header')
+      assert.equal(mount.session().token, refreshedToken)
+      assert.equal(mount.session().readCurrentAccountSlot(), slot)
+      assert.deepEqual(
+        JSON.parse(dom.window.localStorage.getItem('nessie.admin.account-slot') ?? 'null'),
+        { slot, token: refreshedToken },
+      )
+    } finally {
       await mount.unmount()
     }
   })

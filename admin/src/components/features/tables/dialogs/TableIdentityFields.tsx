@@ -52,6 +52,7 @@ export const TableIdentityFields = ({
           onKeyDown={onNameEnter ? (event) => { if (event.key === 'Enter') onNameEnter() } : undefined}
           placeholder={t('newTable.namePlaceholder')}
           ref={nameRef}
+          required
           value={name}
         />
       </FormField>

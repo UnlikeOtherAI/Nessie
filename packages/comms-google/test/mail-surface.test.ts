@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { gmailMailSearchQuery } from '../src/gmail/mail-search-query.js'
 import { listGmailMailThreads, readGmailMailThread, readGmailMessageThreadId } from '../src/gmail/mail-surface.js'
 
 const b64 = (value: string): string => Buffer.from(value).toString('base64url')
@@ -256,4 +257,17 @@ test('readGmailMessageThreadId resolves threadId from minimal message metadata',
   }, 'token', 'gmail-msg-1')
   assert.equal(threadId, 'gmail-thread-99')
   assert.match(requestedUrl, /\/messages\/gmail-msg-1\?format=minimal$/)
+})
+
+test('gmailMailSearchQuery applies flaggedOnly and hasAttachments alone and together', () => {
+  assert.equal(gmailMailSearchQuery({ flaggedOnly: true }, 'personal'), 'is:starred')
+  assert.equal(gmailMailSearchQuery({ hasAttachments: true }, 'personal'), 'has:attachment')
+  assert.equal(
+    gmailMailSearchQuery({ flaggedOnly: true, hasAttachments: true }, 'personal'),
+    'is:starred has:attachment',
+  )
+  assert.equal(
+    gmailMailSearchQuery({ flaggedOnly: true, hasAttachments: true, filter: 'flagged' }, 'personal'),
+    'has:attachment is:starred',
+  )
 })

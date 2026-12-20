@@ -334,7 +334,7 @@ const TaskDialogEditor = ({
         <div className="task-dialog-head">
           <FormField
             error={isEdit && autosave.titleHeld ? t('taskDialog.titleRequired')
-              : !isEdit && attemptedCreate && !title.trim() ? t('taskDialog.titleRequired') : undefined}
+              : !isEdit && attemptedCreate && !title.trim() ? t('taskDialog.titleRequiredCreate') : undefined}
             label={t('taskDialog.title')}
             required
           >

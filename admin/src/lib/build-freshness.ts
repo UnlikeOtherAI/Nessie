@@ -27,9 +27,59 @@ export const isStaleBuildError = (error: unknown): boolean => {
 }
 
 let staleBuildReloadPending = false
+let deferredReloadLeases = 0
+let onDeferralDrained: (() => void) | null = null
 
 /** True once a missing chunk has sent this page to the current build. */
 export const isStaleBuildReloadPending = (): boolean => staleBuildReloadPending
+
+/**
+ * True when the current URL carries an OAuth callback code or incoming tenant
+ * handoff/entry fragment that a proactive reload would replay or discard.
+ */
+export const isAuthTransitionLocation = (
+  location: Pick<Location, 'search' | 'hash'> = window.location,
+): boolean => {
+  if (new URLSearchParams(location.search).has('code')) return true
+  const hash = new URLSearchParams(location.hash.slice(1))
+  return hash.has('nessie-handoff') || hash.has('nessie-entry')
+}
+
+/**
+ * True while proactive build-freshness reloads must wait for an auth callback,
+ * incoming handoff, or active session mutation to settle.
+ */
+export const isBuildFreshnessReloadDeferred = (
+  location?: Pick<Location, 'search' | 'hash'>,
+): boolean => {
+  if (deferredReloadLeases > 0) return true
+  const target = location ?? (typeof window !== 'undefined' ? window.location : undefined)
+  return target ? isAuthTransitionLocation(target) : false
+}
+
+/**
+ * Hold off proactive build-freshness reloads until the returned release
+ * callback runs. Idempotent and ref-counted so overlapping mutations compose.
+ */
+export const deferBuildFreshnessReload = (): (() => void) => {
+  deferredReloadLeases += 1
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    deferredReloadLeases = Math.max(0, deferredReloadLeases - 1)
+    if (deferredReloadLeases === 0) onDeferralDrained?.()
+  }
+}
+
+export const withDeferredBuildFreshnessReload = async <T>(work: () => Promise<T>): Promise<T> => {
+  const release = deferBuildFreshnessReload()
+  try {
+    return await work()
+  } finally {
+    release()
+  }
+}
 
 /** The page's own session storage and reload, unless a caller supplies them. */
 export type StaleBuildPage = {
@@ -134,6 +184,81 @@ const fetchLatestAssetSignature = async (): Promise<string | null> => {
   return assetSignatureFromDocument(parsed, window.location.origin)
 }
 
+export type BuildFreshnessControllerOptions = {
+  currentSignature: string
+  fetchLatestSignature: () => Promise<string | null>
+  isDeferred?: () => boolean
+  reload: () => void
+  storage: () => Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+}
+
+export const createBuildFreshnessController = ({
+  currentSignature,
+  fetchLatestSignature,
+  isDeferred = () => isBuildFreshnessReloadDeferred(),
+  reload,
+  storage,
+}: BuildFreshnessControllerOptions) => {
+  let checking = false
+  let pendingSignature: string | null = null
+
+  const applyReload = (signature: string): boolean => {
+    try {
+      const store = storage()
+      if (store.getItem(RELOAD_MARKER) === signature) return false
+      store.setItem(RELOAD_MARKER, signature)
+    } catch {
+      return false
+    }
+    reload()
+    return true
+  }
+
+  const flushDeferredReload = (): boolean => {
+    if (!pendingSignature || isDeferred()) return false
+    const signature = pendingSignature
+    pendingSignature = null
+    return applyReload(signature)
+  }
+
+  const checkForFreshBuild = async (): Promise<boolean> => {
+    if (checking) return false
+    checking = true
+
+    try {
+      const latestSignature = await fetchLatestSignature()
+      if (!latestSignature || latestSignature === currentSignature) {
+        pendingSignature = null
+        try {
+          storage().removeItem(RELOAD_MARKER)
+        } catch {
+          // Storage unavailable; nothing to clear.
+        }
+        return false
+      }
+
+      if (isDeferred()) {
+        pendingSignature = latestSignature
+        return false
+      }
+
+      pendingSignature = null
+      return applyReload(latestSignature)
+    } catch {
+      // Network failures should never interrupt the current app session.
+      return false
+    } finally {
+      checking = false
+    }
+  }
+
+  return {
+    checkForFreshBuild,
+    flushDeferredReload,
+    hasPendingReload: (): boolean => pendingSignature !== null,
+  }
+}
+
 export const installBuildFreshnessCheck = () => {
   if (!import.meta.env.PROD || typeof window === 'undefined' || typeof document === 'undefined') {
     return
@@ -147,6 +272,16 @@ export const installBuildFreshnessCheck = () => {
   if (!currentSignature) return
   freshnessWindow.__nessieBuildFreshnessInstalled = true
 
+  const controller = createBuildFreshnessController({
+    currentSignature,
+    fetchLatestSignature: fetchLatestAssetSignature,
+    reload: () => window.location.reload(),
+    storage: () => sessionStorage,
+  })
+  onDeferralDrained = () => {
+    controller.flushDeferredReload()
+  }
+
   // Vite's preload helper raises this for every lazy import that fails,
   // including the import itself and every load started ahead of a press. The
   // event is left uncancelled so the error still reaches the route's error
@@ -154,35 +289,15 @@ export const installBuildFreshnessCheck = () => {
   window.addEventListener('vite:preloadError', (event) => {
     const error = (event as Event & { payload?: unknown }).payload
     if (!isStaleBuildError(error)) return
+    if (isBuildFreshnessReloadDeferred()) {
+      void controller.checkForFreshBuild()
+      return
+    }
     void reloadIfBuildChanged(currentSignature, fetchLatestAssetSignature)
   })
 
-  let checking = false
-
-  const checkForFreshBuild = async () => {
-    if (checking) return
-    checking = true
-
-    try {
-      const latestSignature = await fetchLatestAssetSignature()
-      if (!latestSignature || latestSignature === currentSignature) {
-        sessionStorage.removeItem(RELOAD_MARKER)
-        return
-      }
-
-      if (sessionStorage.getItem(RELOAD_MARKER) === latestSignature) return
-
-      sessionStorage.setItem(RELOAD_MARKER, latestSignature)
-      window.location.reload()
-    } catch {
-      // Network failures should never interrupt the current app session.
-    } finally {
-      checking = false
-    }
-  }
-
   const checkWhenVisible = () => {
-    if (document.visibilityState === 'visible') void checkForFreshBuild()
+    if (document.visibilityState === 'visible') void controller.checkForFreshBuild()
   }
 
   window.addEventListener('focus', checkWhenVisible)

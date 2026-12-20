@@ -1,4 +1,5 @@
 import type { SessionMutationCoordinator, SessionPayload } from '@nessie/client-core'
+import { withDeferredBuildFreshnessReload } from '../lib/build-freshness'
 import {
   blockAmbientRefresh,
   isAmbientRefreshBlocked,
@@ -13,6 +14,13 @@ import {
 export type AmbientRefreshGateHost = {
   /** Synchronous in-memory gate, exact even before a React commit. */
   ref: { current: boolean }
+  /**
+   * Tab-local in-memory fence for incoming handoff/entry/sign-in restoration.
+   * Blocks ambient refreshes in this tab without persisting the origin-wide
+   * localStorage marker, so a mid-flight reload or sibling tab is never
+   * trapped behind a terminal fence.
+   */
+  blockLocal: () => void
   /**
    * Coordinator `onTerminalStart`: persists the marker and sets the ref the
    * instant a logout or foreign fence BEGINS — before any awaited DELETE or
@@ -65,18 +73,19 @@ export const createAmbientRefreshGateHost = (): AmbientRefreshGateHost => {
   const ref = { current: isAmbientRefreshBlocked() }
   return {
     ref,
+    blockLocal: () => {
+      ref.current = true
+    },
     onTerminalStart: () => {
       // Fail closed in memory even when browser storage is denied.
       ref.current = true
       blockAmbientRefresh()
     },
     onTerminal: () => undefined,
-    isBlocked: () => {
-      if (ref.current) return true
-      const persisted = isAmbientRefreshBlocked()
-      if (persisted) ref.current = true
-      return persisted
-    },
+    // Read the persisted marker dynamically without latching `ref.current`:
+    // a sibling tab's transient marker must not lock this tab out after
+    // localStorage is cleared.
+    isBlocked: () => ref.current || isAmbientRefreshBlocked(),
     reopen: () => {
       ref.current = false
       unblockAmbientRefresh()
@@ -86,3 +95,21 @@ export const createAmbientRefreshGateHost = (): AmbientRefreshGateHost => {
     },
   }
 }
+
+/**
+ * Defers proactive build-freshness reloads while any session mutation
+ * (refresh, reconcile, login, switch, or logout) is in flight, so a focus or
+ * visibility event cannot abort a Set-Cookie response mid-flight.
+ */
+export const deferBuildFreshnessDuringSessionMutations = (
+  coordinator: SessionMutationCoordinator,
+): SessionMutationCoordinator => ({
+  invalidate: coordinator.invalidate,
+  refresh: () => withDeferredBuildFreshnessReload(() => coordinator.refresh()),
+  reconcile: () => withDeferredBuildFreshnessReload(() => coordinator.reconcile()),
+  run: (mutation) => withDeferredBuildFreshnessReload(() => coordinator.run(mutation)),
+  runGuarded: (mutation, guard) =>
+    withDeferredBuildFreshnessReload(() => coordinator.runGuarded(mutation, guard)),
+  terminate: (finalize) =>
+    withDeferredBuildFreshnessReload(() => coordinator.terminate(finalize)),
+})

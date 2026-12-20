@@ -430,23 +430,25 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,userId: actorContext.actor.actorId,
     })
-    await realtimeHub.publishWs(
-      buildChannelRealtimeScopes({
-        channelId: thread.channel.id,
-        organizationId: actorContext.tenant.organizationId,
-        systemChannelType: thread.channel.systemChannelType,
-        visibility: thread.channel.visibility,
-      }),
-      {
-        data: {
-          contentPreview: notificationPreview(record.content, 200),
-          editedAt: record.editedAt ?? new Date().toISOString(),
-          messageId: record.id,
-          threadId: parseThreadId(thread.id),
+    if (!result.unchanged) {
+      await realtimeHub.publishWs(
+        buildChannelRealtimeScopes({
+          channelId: thread.channel.id,
+          organizationId: actorContext.tenant.organizationId,
+          systemChannelType: thread.channel.systemChannelType,
+          visibility: thread.channel.visibility,
+        }),
+        {
+          data: {
+            contentPreview: notificationPreview(record.content, 200),
+            editedAt: record.editedAt ?? new Date().toISOString(),
+            messageId: record.id,
+            threadId: parseThreadId(thread.id),
+          },
+          event: 'message.updated',
         },
-        event: 'message.updated',
-      },
-    )
+      )
+    }
 
     return createApiResponse(ThreadMessageRecordSchema.parse(record))
   })

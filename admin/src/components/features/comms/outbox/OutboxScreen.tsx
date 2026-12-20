@@ -81,8 +81,8 @@ export const OutboxScreen = ({
         {showQueue ? (
           <OutboxQueue
             criteria={criteria}
-            firstTime={!loading && !criteria.lifecycle && !criteria.unsent && !criteria.request
-              && (totalCount ?? items.length) === 0}
+            firstTime={criteria.view === 'to_review' && !loading && !criteria.lifecycle && !criteria.unsent
+              && !criteria.request && (totalCount ?? items.length) === 0}
             items={items}
             loading={loading}
             nextPage={nextPage}

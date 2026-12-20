@@ -1345,6 +1345,7 @@
     "teamSection": {
       "invitedBy": "invité par {{name}}",
       "expires": "expire le {{date}}",
+      "expired": "expirée le {{date}}",
       "needsApproval": "Approbation requise",
       "approveFailed": "Impossible d’approuver cette invitation. Réessayez.",
       "approve": "Approuver",
@@ -1780,6 +1781,7 @@
     "original": "La connexion et votre équipe restent accessibles directement à cette adresse : {{url}}.",
     "invalid": "Saisissez un nom de domaine public sans protocole, port ni chemin.",
     "inUse": "Ce domaine est déjà connecté à une équipe.",
+    "unavailable": "Les domaines personnalisés ne sont pas configurés pour ce déploiement.",
     "retry": "La demande a échoué. Veuillez réessayer."
   }
 }

@@ -97,6 +97,7 @@
   },
   "builds": {
     "dashboard": "在运行控制器的个人 Nessie Computer 上使用 bella login 登录，并在本地应用中允许 Builderella。在 Dev › Builderella 中选择机器组，使用自己的 Builderella 令牌登录。切换机器组时会退出登录。",
+    "adaptive": "在 Builderella 中打开 Machines，比较各台计算机的平均 CPU 使用率和新任务的临时上限。选择一台计算机，查看上限降低的原因和恢复进度。",
     "title": "Dev › Machines › Builds",
     "text": "获得团队 Builderella 的访问权限后，可对比预留和实际使用的 CPU 与内存。打开构建查看步骤和等待时间。仅凭耗时长不能判断构建卡住。可以请助手调查。停止操作需要权限和单独确认。清理完成后才会释放资源。退出共享构建后，它可能继续运行。 如果缺少读数，请让管理员检查团队连接以及你对项目和计算机的访问权限。在项目聊天中，可以向 CTO 询问该项目的构建情况。回复中的私密信息仅你可见。私有触发器使用所有者的权限。团队触发器使用智能体的权限，并排除私有计算机。处理工单不会授予构建访问权限。",
     "revision": "在 Dev › Work 中打开工单，即可查看关联的构建。构建详情会显示源代码修订版本，并在有结果时显示独立检查结果。推送新版本后，之前的结果仍与接受过检查的修订版本关联。"
@@ -144,7 +145,7 @@
       "T3 Code 会打开一个写有 Nessie 的登录页面。用 <strong>Settings → Sharing & access</strong> 中的配对码，或在已登录 T3 Code 的浏览器中批准。选择 <strong>Supervised</strong>（受监督）或访问权限更高的模式：<strong>Read only</strong>（只读）不允许 Nessie 启动线程。",
       "回到 <strong>Dev → Machines</strong>，T3 Code 部分会显示你的 T3 Code 已连接但 Dev 尚未使用它。按 <strong>Use for Dev</strong>（用于 Dev）。",
       "在 <strong>Runs on</strong> 下选择运行 T3 Code 的电脑。此后该电脑的时段、会话上限和暂停就适用于智能体在那里启动的线程。",
-      "选择哪些智能体可以使用它：在 <strong>Admin › Apps and connections</strong> 中打开你的 T3 Code，在 <strong>Agents with access</strong>（有访问权限的智能体）下开启智能体。之后 Machines 上的 T3 Code 部分会列出它们。"
+      "预批准的团队协调员（例如具有项目操作员访问权限的 CTO）在你点击 <strong>Use for Dev</strong> 后将自动获得访问权限。要允许或移除任何智能体，请在 <strong>Admin › Apps and connections</strong> 的 <strong>Agents with access</strong> 下打开你的 T3 Code。Machines 上的 T3 Code 部分会列出所有允许的人员。"
     ],
     "states": "<strong>Connection</strong>（连接）列显示 <strong>Connected</strong>、<strong>Not answering</strong>（无响应：请检查该机器上 T3 Code 是否在运行）或 <strong>Signed out</strong>（已登出：请重新连接）。T3 Code 为 Nessie 保留的登录有效期为 30 天，之后需重新连接。你可以在 T3 Code 的 <strong>Settings → Sharing & access</strong> 中撤销 Nessie 的访问权限。",
     "who": "只有你能看到自己 T3 Code 的项目并更改它在哪里运行。团队中的其他人能看到它是否已连接，以及哪些智能体可以使用它。",

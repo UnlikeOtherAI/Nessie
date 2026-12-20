@@ -1819,6 +1819,10 @@ model Organization {
   projectSetupReferences ProjectSetupReference[]
   boardCreationReceipts BoardCreationReceipt[]
   inboundEmailSendClaims InboundEmailSendClaim[]
+  financeEntities FinanceEntity[]
+  financeComplianceObligations FinanceComplianceObligation[]
+  financeRegisterMonitors FinanceRegisterMonitor[]
+  financeRegisterChangeEvents FinanceRegisterChangeEvent[]
   financeCashBooks FinanceCashBook[]
   payrollBooks PayrollBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
@@ -3264,6 +3268,10 @@ model Team {
   customDomain TeamCustomDomain?
   namedEmailSignatures NamedEmailSignature[]
   emailSignatureChoices EmailSignatureChoice[]
+  financeEntities FinanceEntity[]
+  financeComplianceObligations FinanceComplianceObligation[]
+  financeRegisterMonitors FinanceRegisterMonitor[]
+  financeRegisterChangeEvents FinanceRegisterChangeEvent[]
   financeCashBooks FinanceCashBook[]
   payrollBooks PayrollBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
@@ -19908,18 +19916,165 @@ model FinanceBooksPreparation {
 }
 
 
+/// Business entity account within a selected team. Allows one team to maintain
+/// separate legal/personal entities (company, sole trader, personal, branch),
+/// each with its own currency, country jurisdiction, tax registrations, cash
+/// book, general ledger, native invoice ledger, and payroll book.
+model FinanceEntity {
+  id                        String    @id @default(uuid()) @db.Uuid
+  organizationId            String    @map("organization_id") @db.Uuid
+  teamId                    String    @map("team_id") @db.Uuid
+  slug                      String    @db.VarChar(80)
+  bookKey                   String    @map("book_key") @db.VarChar(64)
+  name                      String    @db.VarChar(160)
+  legalName                 String    @map("legal_name") @db.VarChar(240)
+  entityKind                String    @default("company") @map("entity_kind") @db.VarChar(24)
+  countryCode               String    @map("country_code") @db.VarChar(2)
+  currency                  String    @db.VarChar(3)
+  legalForm                 String?   @map("legal_form") @db.VarChar(80)
+  companyRegistrationNumber String?   @map("company_registration_number") @db.VarChar(80)
+  taxId                     String?   @map("tax_id") @db.VarChar(80)
+  vatNumber                 String?   @map("vat_number") @db.VarChar(80)
+  vatRegistered             Boolean   @default(false) @map("vat_registered")
+  fiscalYearStartMonth      Int       @default(1) @map("fiscal_year_start_month")
+  fiscalYearStartDay        Int       @default(1) @map("fiscal_year_start_day")
+  reportingTimezone         String    @default("UTC") @map("reporting_timezone") @db.VarChar(30)
+  isDefault                 Boolean   @default(false) @map("is_default")
+  archivedAt                DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  organization              Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  team                      Team         @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  cashBooks                 FinanceCashBook[]
+  generalLedgerBooks        FinanceGeneralLedgerBook[]
+  nativeLedgers             FinanceNativeLedger[]
+  payrollBooks              PayrollBook[]
+  complianceObligations     FinanceComplianceObligation[]
+  registerMonitors          FinanceRegisterMonitor[]
+  registerChangeEvents      FinanceRegisterChangeEvent[]
+
+  @@unique([organizationId, teamId, slug])
+  @@unique([organizationId, teamId, bookKey])
+  @@index([organizationId, teamId])
+  @@map("finance_entities")
+}
+
+/// Statutory filing, data-export, and custom compliance deadline with adjustable reminders per entity.
+model FinanceComplianceObligation {
+  id                  String    @id @default(uuid()) @db.Uuid
+  organizationId      String    @map("organization_id") @db.Uuid
+  teamId              String    @map("team_id") @db.Uuid
+  entityId            String    @map("entity_id") @db.Uuid
+  obligationCode      String    @map("obligation_code") @db.VarChar(80)
+  periodKey           String    @default("general") @map("period_key") @db.VarChar(40)
+  title               String    @db.VarChar(160)
+  category            String    @default("other") @db.VarChar(32)
+  exportFormat        String    @default("portal") @map("export_format") @db.VarChar(24)
+  exportDialect       String?   @map("export_dialect") @db.VarChar(160)
+  authority           String    @db.VarChar(120)
+  cadence             String    @default("annual") @db.VarChar(24)
+  periodStart         String?   @map("period_start") @db.VarChar(10)
+  periodEnd           String?   @map("period_end") @db.VarChar(10)
+  statutoryDueDate    String    @map("statutory_due_date") @db.VarChar(10)
+  dueDate             String    @map("due_date") @db.VarChar(10)
+  adjustedBy          String?   @map("adjusted_by") @db.VarChar(24)
+  adjustmentReason    String?   @map("adjustment_reason") @db.VarChar(400)
+  reminderDaysBefore  Json      @default("[30,14,7,3,1]") @map("reminder_days_before")
+  nextReminderAt      DateTime? @map("next_reminder_at") @db.Timestamptz(3)
+  lastRemindedAt      DateTime? @map("last_reminded_at") @db.Timestamptz(3)
+  status              String    @default("upcoming") @db.VarChar(24)
+  submittedAt         DateTime? @map("submitted_at") @db.Timestamptz(3)
+  submissionReference String?   @map("submission_reference") @db.VarChar(160)
+  notes               String?   @db.Text
+  source              String    @default("statutory_seed") @db.VarChar(24)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  organization        Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  team                Team          @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  entity              FinanceEntity @relation(fields: [entityId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([entityId, obligationCode, periodKey])
+  @@index([organizationId, teamId, dueDate])
+  @@index([entityId, status, dueDate])
+  @@map("finance_compliance_obligations")
+}
+
+/// National business/tax register monitor per entity (automatic open API, keyed API, or manual/agent portal watch).
+model FinanceRegisterMonitor {
+  id                String    @id @default(uuid()) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  teamId            String    @map("team_id") @db.Uuid
+  entityId          String    @map("entity_id") @db.Uuid
+  registerCode      String    @map("register_code") @db.VarChar(80)
+  registerName      String    @map("register_name") @db.VarChar(160)
+  countryCode       String    @map("country_code") @db.VarChar(2)
+  externalCompanyId String    @map("external_company_id") @db.VarChar(80)
+  monitorMode       String    @default("manual_portal") @map("monitor_mode") @db.VarChar(24)
+  portalUrl         String    @map("portal_url") @db.VarChar(500)
+  pollIntervalHours Int       @default(6) @map("poll_interval_hours")
+  lastCheckedAt     DateTime? @map("last_checked_at") @db.Timestamptz(3)
+  lastChangedAt     DateTime? @map("last_changed_at") @db.Timestamptz(3)
+  lastStatus        String    @default("pending") @map("last_status") @db.VarChar(24)
+  lastError         String?   @map("last_error") @db.VarChar(500)
+  lastSnapshotJson     Json?     @map("last_snapshot_json")
+  observedSnapshotJson Json?     @map("observed_snapshot_json")
+  configVersion        Int       @default(1) @map("config_version")
+  nextCheckAt          DateTime? @map("next_check_at") @db.Timestamptz(3)
+  enabled              Boolean   @default(true)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  organization         Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  team                 Team          @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  entity               FinanceEntity @relation(fields: [entityId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  changeEvents         FinanceRegisterChangeEvent[]
+
+  @@unique([entityId, registerCode])
+  @@index([organizationId, teamId, enabled])
+  @@index([enabled, monitorMode, lastCheckedAt])
+  @@index([enabled, monitorMode, nextCheckAt])
+  @@map("finance_register_monitors")
+}
+
+/// Immutable audit log of changes published in a national register (automatic sync or manual/agent observation).
+model FinanceRegisterChangeEvent {
+  id              String    @id @default(uuid()) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  teamId          String    @map("team_id") @db.Uuid
+  entityId        String    @map("entity_id") @db.Uuid
+  monitorId       String    @map("monitor_id") @db.Uuid
+  registerCode    String    @map("register_code") @db.VarChar(80)
+  detectedAt      DateTime  @default(now()) @map("detected_at") @db.Timestamptz(3)
+  publishedDate   String?   @map("published_date") @db.VarChar(10)
+  changeType      String    @map("change_type") @db.VarChar(32)
+  summary         String    @db.VarChar(400)
+  diffJson        Json      @map("diff_json")
+  appliedToEntity Boolean   @default(false) @map("applied_to_entity")
+  acknowledgedAt  DateTime? @map("acknowledged_at") @db.Timestamptz(3)
+  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  team            Team                   @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  entity          FinanceEntity          @relation(fields: [entityId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  monitor         FinanceRegisterMonitor @relation(fields: [monitorId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@index([organizationId, teamId, detectedAt])
+  @@index([entityId, acknowledgedAt])
+  @@map("finance_register_change_events")
+}
+
 /// Cash accounts and associated expense evidence belong to the selected team.
 model FinanceGeneralLedgerBook {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId         String @map("team_id") @db.Uuid
+  entityKey      String @default("default") @map("entity_key") @db.VarChar(64)
+  entityId       String? @map("entity_id") @db.Uuid
   currency       String @db.VarChar(3)
   opensOn        DateTime @map("opens_on") @db.Date
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   team Team @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  entity FinanceEntity? @relation(fields: [entityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   operations FinanceGeneralLedgerOperation[]
 
-  @@unique([organizationId, teamId])
+  @@unique([organizationId, teamId, entityKey])
   @@map("finance_gl_books")
 }
 
@@ -19999,9 +20154,12 @@ model FinanceCashBook {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId         String @map("team_id") @db.Uuid
+  entityKey      String @default("default") @map("entity_key") @db.VarChar(64)
+  entityId       String? @map("entity_id") @db.Uuid
   currency       String? @db.VarChar(3)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   team           Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  entity         FinanceEntity? @relation(fields: [entityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   templates      FinanceCashTemplate[]
   accounts       FinanceCashAccount[]
   suppliers      FinanceCashSupplier[]
@@ -20017,7 +20175,7 @@ model FinanceCashBook {
   reportExports  FinanceCashReportExport[]
   bankConnections FinanceBankConnection[]
   labels         FinanceCashLabel[]
-  @@unique([organizationId, teamId])
+  @@unique([organizationId, teamId, entityKey])
   @@map("finance_cash_books")
 }
 
@@ -20493,14 +20651,17 @@ model FinanceNativeLedger {
   id String @id @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId String @map("team_id") @db.Uuid
+  entityKey String @default("default") @map("entity_key") @db.VarChar(64)
+  entityId String? @map("entity_id") @db.Uuid
   lastSequence BigInt @default(0) @map("last_sequence")
   createdAt DateTime @default(now()) @map("created_at")
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   team Team @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  entity FinanceEntity? @relation(fields: [entityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   issuer FinanceNativeIssuer?
   operations FinanceNativeOperation[]
   events FinanceNativeEvent[]
-  @@unique([organizationId, teamId])
+  @@unique([organizationId, teamId, entityKey])
   @@map("finance_native_ledgers")
 }
 
@@ -21109,15 +21270,18 @@ model PayrollBook {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId         String @map("team_id") @db.Uuid
+  entityKey      String @default("default") @map("entity_key") @db.VarChar(64)
+  entityId       String? @map("entity_id") @db.Uuid
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   team           Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  entity         FinanceEntity? @relation(fields: [entityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   approverLimits PayrollApproverLimit[]
   employers      PayrollEmployer[]
   settings       PayrollSetupVersion[]
   employees      PayrollEmployee[]
   periods        PayrollPeriod[]
   mutations      PayrollMutation[]
-  @@unique([organizationId, teamId])
+  @@unique([organizationId, teamId, entityKey])
   @@map("payroll_books")
 }
 
@@ -21814,6 +21978,38 @@ model LiveVerificationChallenge {
 
   @@index([expiresAt])
   @@map("live_verification_challenges")
+}
+
+/// Immutable, append-only evidentiary audit record of a human user's explicit
+/// acceptance of the versioned Finance & CFO Terms & Legal Disclaimer (UK & CZ).
+model FinanceTermsAcceptance {
+  id                     String   @id @default(uuid()) @db.Uuid
+  organizationId         String   @map("organization_id") @db.Uuid
+  teamId                 String?  @map("team_id") @db.Uuid
+  userId                 String   @map("user_id") @db.Uuid
+  userEmail              String   @map("user_email") @db.VarChar(320)
+  userDisplayName        String?  @map("user_display_name") @db.VarChar(256)
+  uoaSub                 String?  @map("uoa_sub") @db.VarChar(256)
+  termsVersion           String   @map("terms_version") @db.VarChar(64)
+  termsContentSha256     String   @map("terms_content_sha256") @db.Char(64)
+  acceptedAt             DateTime @default(now()) @map("accepted_at")
+  ipAddress              String   @map("ip_address") @db.VarChar(64)
+  forwardedFor           String?  @map("forwarded_for") @db.VarChar(256)
+  userAgent              String   @map("user_agent") @db.VarChar(512)
+  acceptLanguage         String?  @map("accept_language") @db.VarChar(256)
+  uiLocale               String   @map("ui_locale") @db.VarChar(32)
+  clientTimezone         String   @map("client_timezone") @db.VarChar(64)
+  surface                String   @db.VarChar(32)
+  pageUrl                String?  @map("page_url") @db.VarChar(512)
+  browserSignatureHash   String   @map("browser_signature_hash") @db.Char(64)
+  clientMetadataJson     Json     @map("client_metadata_json")
+  acknowledgementsJson   Json     @map("acknowledgements_json")
+  acceptanceDigestSha256 String   @map("acceptance_digest_sha256") @db.Char(64)
+
+  @@index([organizationId, userId, termsVersion])
+  @@index([userId, acceptedAt])
+  @@index([organizationId, acceptedAt])
+  @@map("finance_terms_acceptances")
 }
 
 model SecurityProject {

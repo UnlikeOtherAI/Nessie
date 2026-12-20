@@ -118,6 +118,11 @@ export const TableGrid = ({
       latest.current.controller.select(cell, extend)
     },
     doubleClick: (cell) => latest.current.controller.startEdit(cell),
+    toggle: (cell) => {
+      scrollRef.current?.focus({ preventScroll: true })
+      latest.current.controller.select(cell, false)
+      latest.current.controller.toggle(cell)
+    },
     check: (row: TableRow) => setSelection((current) =>
       toggleRow(current, row.id, latest.current.rows.map((entry) => entry.id))),
     commit: (commit) => {

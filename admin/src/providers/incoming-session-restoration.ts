@@ -5,6 +5,7 @@ import type { QueryClient } from '@tanstack/react-query'
 
 import { tenantHostKeys } from '../facades/team/keys'
 import { readRedeemedTenantTeam } from '../lib/browser-handoff'
+import { deferBuildFreshnessReload } from '../lib/build-freshness'
 import { clearPendingExternalAuthMatching } from '../lib/pkce'
 import { clearPortableSignIn } from '../lib/portable-sign-in'
 import {
@@ -55,14 +56,32 @@ const seedRedeemedTeam = (host: RestoreHost, payload: SessionPayload, cleanPath:
   return payload
 }
 
+const isTransientRestorationFailure = (error: unknown): boolean => {
+  if (error instanceof AuthSessionApiError) return error.status >= 500
+  if (typeof DOMException !== 'undefined' && error instanceof DOMException && error.name === 'AbortError') return false
+  if (error instanceof Error && error.name === 'AbortError') return false
+  return true
+}
+
 /** One explicit entry owns restoration until it applies or definitively fails. */
 export const createIncomingSessionRestoration = (incoming: IncomingTenantSession) => {
   let inFlight: Promise<void> | null = null
   let controller: AbortController | null = null
   let retryAt = 0
-  let throttled = false
+  let needsRenewal = false
+  let hadTransientFailure = false
   let pending = true
   let automatic = true
+  let releaseBuildFreshness: (() => void) | null = null
+  const holdBuildFreshness = (): void => {
+    if (!releaseBuildFreshness) releaseBuildFreshness = deferBuildFreshnessReload()
+  }
+  const finishPending = (): void => {
+    pending = false
+    const release = releaseBuildFreshness
+    releaseBuildFreshness = null
+    release?.()
+  }
   const restore = (host: RestoreHost): Promise<void> => {
     if (!pending) return Promise.resolve()
     if (inFlight) return inFlight
@@ -72,11 +91,14 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
     }
     const attempt = new AbortController()
     controller = attempt
+    holdBuildFreshness()
     inFlight = (async () => {
-      // Fragment cleanup must never permit another saved account to take over.
-      host.ambientRefreshGate.onTerminalStart()
+      // Fragment cleanup must never permit another saved account to take over,
+      // but stay tab-local so a mid-flight reload never traps the origin behind
+      // a persisted terminal marker.
+      host.ambientRefreshGate.blockLocal()
       try {
-        if (throttled && incoming.kind === 'handoff') {
+        if (needsRenewal && incoming.kind === 'handoff') {
           await renewTenantHandoff(incoming.cleanPath, attempt.signal)
           // Navigation may take time or be blocked. Only an explicit retry may replace it.
           automatic = false
@@ -99,15 +121,30 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
           attempt.signal.throwIfAborted()
           return seedRedeemedTeam(host, payload, incoming.cleanPath)
         })
-        pending = false
+        finishPending()
       } catch (error) {
         if (error instanceof AuthSessionApiError && error.status === 429) {
-          throttled = true
+          needsRenewal = true
           retryAt = Date.now() + (error.retryAfterSeconds ?? 600) * 1_000
+        }
+        if (
+          incoming.kind === 'handoff'
+          && hadTransientFailure
+          && error instanceof AuthSessionApiError
+          && error.status === 401
+          && error.code === 'HANDOFF_INVALID'
+        ) {
+          needsRenewal = true
+          await renewTenantHandoff(incoming.cleanPath, attempt.signal)
+          automatic = false
+          return
+        }
+        if (isTransientRestorationFailure(error)) {
+          hadTransientFailure = true
         }
         if (error instanceof AuthSessionApiError && [400, 401, 403].includes(error.status)) {
           await host.clearSession()
-          pending = false
+          finishPending()
           return
         }
         throw error
@@ -123,6 +160,11 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
     kind: incoming.kind,
     isPending: (): boolean => pending,
     canRestoreAutomatically: (): boolean => automatic,
+    dispose: (): void => {
+      const release = releaseBuildFreshness
+      releaseBuildFreshness = null
+      release?.()
+    },
     restore: (host: RestoreHost): Promise<void> => automatic ? restore(host) : Promise.resolve(),
     /** Cancel only this transport; drain its coordinator operation before retrying the same entry. */
     retry: async (host: RestoreHost): Promise<void> => {

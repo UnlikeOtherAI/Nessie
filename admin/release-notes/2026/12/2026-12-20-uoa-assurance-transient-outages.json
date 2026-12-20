@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep sessions signed in during transient UOA outages",
+  "changes": [
+    "Treat temporary UnlikeOtherAI verification errors (400 CONFIG_FETCH_FAILED, 408 timeout, and 429 rate limit) as unavailable instead of revoked access so signed-in people are not logged out during brief outages or deployments."
+  ]
+}

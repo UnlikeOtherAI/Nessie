@@ -28,3 +28,7 @@ Use `nl-icp-customer-invoice-evidence.json` and `nl-icp-customer-credit-evidence
 ## Employment and payroll
 
 For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)
+
+## Tax guides
+
+For 2026 rates, filings and thresholds, see [Commercial and corporate tax](commercial-tax.md) and [Personal tax and sole traders](personal-tax.md).

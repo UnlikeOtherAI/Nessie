@@ -167,7 +167,11 @@ import SwiftUI
       return setID.isEmpty ? "/admin/automations" : "/admin/automations/batch-jobs/" + setID
     case "task_due":
       let tid = alert["taskId"].text
-      return tid.isEmpty ? "/comms/tasks" : "/comms/tasks/" + tid
+      if tid.isEmpty {
+        let entityID = alert["financeCompliance"]["entityId"].text
+        return entityID.isEmpty ? "/comms/tasks" : "/finance/live/compliance?entityId=" + entityID
+      }
+      return "/comms/tasks/" + tid
     case "task_assigned", "board_ticket_changed":
       let pid = alert["projectId"].text
       guard !pid.isEmpty else { return nil }
@@ -373,6 +377,13 @@ import SwiftUI
         ? L("An agent needs your approval")
         : String(format: L("%@ needs your approval"), actor)
     case "task_due":
+      if alert["taskId"].text.isEmpty {
+        let title = alert["financeCompliance"]["title"].text
+        if !title.isEmpty {
+          let due = alert["financeCompliance"]["dueDate"].text
+          return due.isEmpty ? title : "\(title) (\(due))"
+        }
+      }
       return L("A task reminder is due")
     case "task_assigned":
       return String(format: L("%@ assigned work to you"), actor)

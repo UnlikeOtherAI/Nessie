@@ -1837,6 +1837,7 @@
   },
   "bankSettings": {
     "tabs": {
+      "entities": "Podnikatelské subjekty",
       "banks": "Bankovní připojení",
       "reporting": "Výkaznictví",
       "labels": "Kategorie a štítky",
@@ -1967,5 +1968,272 @@
     "accountant": "Účetní (pouze čtení)",
     "all": "Všechna oddělení včetně lidí bez oddělení",
     "help": "Obraťte se na správce týmu, který smí přidělovat mzdové role, nebo na správce platformy."
+  },
+  "entities": {
+    "title": "Podnikatelské subjekty",
+    "intro": "Spravujte firmy, OSVČ, sdružení a osobní účty vedené tímto týmem.",
+    "addTitle": "Přidat podnikatelský subjekt",
+    "empty": "Zatím nejsou přidány žádné subjekty.",
+    "defaultBadge": "Výchozí",
+    "vatLabel": "DIČ {{number}}",
+    "kinds": {
+      "company": "Firma",
+      "sole_trader": "OSVČ",
+      "partnership": "Sdružení / v.o.s.",
+      "personal": "Osobní",
+      "branch": "Pobočka"
+    },
+    "fields": {
+      "name": "Název subjektu",
+      "country": "Země",
+      "kind": "Typ subjektu",
+      "currency": "Měna",
+      "legalForm": "Právní forma (volitelné)",
+      "vatRegistered": "Plátce DPH",
+      "vatNumber": "DIČ / DPH číslo",
+      "companyRegistrationNumber": "IČO / registrační číslo",
+      "taxId": "Osobní daňové ID (TIN)",
+      "isDefault": "Nastavit jako výchozí subjekt"
+    },
+    "actions": {
+      "add": "Přidat podnikatelský subjekt",
+      "save": "Uložit subjekt",
+      "manage": "Spravovat subjekty",
+      "setDefault": "Nastavit jako výchozí",
+      "archive": "Archivovat"
+    },
+    "validation": {
+      "nameRequired": "Zadejte název subjektu.",
+      "currencyInvalid": "Zadejte 3písmenný kód měny ISO."
+    },
+    "status": {
+      "created": "Podnikatelský subjekt přidán.",
+      "defaultUpdated": "Výchozí subjekt aktualizován.",
+      "archived": "Podnikatelský subjekt archivován."
+    },
+    "errors": {
+      "conflict": "Subjekt s tímto názvem nebo identifikátorem již v týmu existuje.",
+      "notFound": "Tento subjekt nebyl nalezen.",
+      "denied": "Nemáte oprávnění spravovat podnikatelské subjekty.",
+      "invalid": "Zkontrolujte údaje subjektu a zkuste to znovu.",
+      "unavailable": "Podnikatelské subjekty se nepodařilo načíst. Zkuste to znovu."
+    }
+  },
+  "compliance": {
+    "title": "Soulad a rejstříky",
+    "subtitle": "Sledujte zákonné termíny podání, změny ve veřejných rejstřících a exportní formáty 28 zemí.",
+    "navLabel": "Soulad a rejstříky",
+    "allEntities": "Všechny podnikatelské subjekty",
+    "kpis": {
+      "overdue": "Po termínu",
+      "dueSoon": "Splatné do 30 dnů",
+      "changes": "Nepotvrzené změny",
+      "monitors": "Aktivní monitoringy"
+    },
+    "tabs": {
+      "deadlines": "Termíny",
+      "registers": "Veřejné rejstříky",
+      "catalogue": "Exporty 28 zemí"
+    },
+    "actions": {
+      "openCompliance": "Soulad a rejstříky",
+      "entityCalendar": "Kalendář",
+      "seedYear": "Vygenerovat kalendář {{year}}",
+      "addDeadline": "Přidat připomínku / termín",
+      "saveDeadline": "Uložit termín",
+      "markSubmitted": "Označit jako podané",
+      "adjust": "Upravit datum a připomínky",
+      "saveAdjustment": "Uložit změny",
+      "addMonitor": "Sledovat rejstřík",
+      "saveMonitor": "Uložit monitoring",
+      "openPortal": "Otevřít portál",
+      "checkNow": "Zkontrolovat nyní",
+      "recordCheck": "Zapsat kontrolu rejstříku",
+      "saveCheck": "Uložit kontrolu",
+      "acknowledge": "Potvrdit",
+      "seedSelectEntityHint": "Před vygenerováním zákonného kalendáře vyberte konkrétní entitu."
+    },
+    "fields": {
+      "entityFilter": "Filtrovat podle subjektu",
+      "entity": "Podnikatelský subjekt",
+      "title": "Název",
+      "authority": "Úřad",
+      "dueDate": "Datum splatnosti",
+      "category": "Kategorie",
+      "exportFormat": "Formát exportu",
+      "cadence": "Periodicita",
+      "exportDialect": "Dialekt exportu (volitelné)",
+      "reminders": "Dny připomínek předem (oddělené čárkou)",
+      "notes": "Poznámky (volitelné)",
+      "adjustmentReason": "Důvod úpravy",
+      "externalCompanyId": "Externí IČO / ID firmy",
+      "monitorMode": "Režim sledování",
+      "legalName": "Obchodní firma",
+      "companyStatus": "Stav společnosti",
+      "vatStatus": "Stav DPH",
+      "accountsNextDue": "Další termín závěrky",
+      "confirmationNextDue": "Další potvrzení údajů",
+      "publishedDate": "Datum zveřejnění",
+      "taxYear": "Zdaňovací rok"
+    },
+    "status": {
+      "submitted": "Podáno",
+      "dismissed": "Zamítnuto",
+      "seeded": "Vygenerováno {{count}} termínů pro rok {{year}}.",
+      "deadlineCreated": "Termín přidán.",
+      "deadlineUpdated": "Termín aktualizován.",
+      "monitorSaved": "Monitoring rejstříku uložen.",
+      "checkChanged": "Kontrola uložena (zjištěno změn: {{count}}).",
+      "checkUnchanged": "Rejstřík zkontrolován. Žádné změny.",
+      "changeAcknowledged": "Změna potvrzena."
+    },
+    "countdown": {
+      "overdue": "{{count}} dnů po termínu",
+      "today": "Splatné dnes",
+      "daysLeft": "zbývá {{count}} dnů"
+    },
+    "adjustedBy": {
+      "manual": "Upraveno ručně",
+      "agent": "Upraveno agentem",
+      "register_sync": "Synchronizováno z rejstříku"
+    },
+    "cadences": {
+      "real_time": "V reálném čase",
+      "monthly": "Měsíčně",
+      "quarterly": "Čtvrtletně",
+      "annual": "Ročně",
+      "one_off": "Jednorázově",
+      "event_driven": "Dle události",
+      "bi_monthly": "Dvouměsíčně",
+      "event_triggered": "Podle události"
+    },
+    "monitorModes": {
+      "auto_api": "Automatické API",
+      "manual_portal": "Ruční portál",
+      "agent_check": "Kontrola agentem"
+    },
+    "monitorStatuses": {
+      "pending": "Čeká",
+      "ok": "Aktuální",
+      "changed": "Změněno",
+      "error": "Chyba"
+    },
+    "deadlines": {
+      "intro": "Zákonné termíny vygenerované podle jurisdikce subjektu a vlastní připomínky.",
+      "addTitle": "Přidat vlastní termín",
+      "empty": "Zatím žádné termíny. Vyberte subjekt a vygenerujte zákonný kalendář.",
+      "dueOn": "Termín {{due}}",
+      "adjustedFrom": "Termín {{due}} (zákonný {{statutory}} · {{by}})",
+      "remindersList": "Připomínky: {{days}}",
+      "noReminders": "žádné"
+    },
+    "registers": {
+      "intro": "Sledujte změny stavu, statutárů, DPH a termínů podání v oficiálních rejstřících EU a UK.",
+      "monitorsHeading": "Sledované rejstříky",
+      "addTitle": "Sledovat veřejný rejstřík",
+      "autoDetectMode": "Automaticky podle země",
+      "empty": "Zatím nejsou nastaveny žádné monitoringy rejstříků.",
+      "neverChecked": "nikdy",
+      "lastChecked": "Naposledy zkontrolováno: {{when}}",
+      "changesHeading": "Nedávné změny v rejstřících",
+      "noChanges": "Zatím nebyly zaznamenány žádné změny.",
+      "acknowledged": "Potvrzeno",
+      "needsReview": "Vyžaduje kontrolu",
+      "manualOnlyHint": "Živá kontrola přes API není pro tuto zemi dostupná; použijte Ruční portál nebo Kontrolu agentem."
+    },
+    "catalogue": {
+      "countryFilter": "Země",
+      "allCountries": "Všech {{count}} zemí (EU27 + UK)",
+      "showingCount": "Zobrazeno jurisdikcí: {{count}}",
+      "exportsHeading": "Zákonné exporty a podání",
+      "registersHeading": "Oficiální veřejné rejstříky",
+      "publicApi": "Veřejné API",
+      "keyedApi": "API s klíčem",
+      "manualPortal": "Ruční portál",
+      "signals": "Signály: {{signals}}"
+    },
+    "validation": {
+      "requiredFields": "Vyberte subjekt a zadejte název, úřad a datum splatnosti (RRRR-MM-DD).",
+      "requiredRegisterFields": "Vyberte subjekt a zadejte externí ID společnosti.",
+      "invalidReminders": "Zadejte až 12 celých čísel od 0 do 365 oddělených čárkami.",
+      "invalidDate": "Zadejte platná data ve formátu RRRR-MM-DD."
+    },
+    "errors": {
+      "notFound": "Tento záznam souladu nebyl nalezen.",
+      "conflict": "Stejný záznam již existuje.",
+      "denied": "Nemáte oprávnění zobrazit nebo upravit údaje souladu.",
+      "invalid": "Zkontrolujte zadané hodnoty a zkuste to znovu.",
+      "adapterUnavailable": "Přímé API není pro tento rejstřík dostupné. Zapište kontrolu ručně.",
+      "fetchFailed": "Veřejný rejstřík se nepodařilo načíst. Zkuste to později nebo zapište kontrolu ručně.",
+      "unavailable": "Údaje souladu se nepodařilo načíst. Zkuste to znovu."
+    },
+    "formats": {
+      "xml": "XML",
+      "csv": "CSV",
+      "json": "JSON",
+      "xbrl": "XBRL",
+      "portal": "Portál",
+      "pdf": "PDF",
+      "txt": "TXT",
+      "sie4": "SIE4",
+      "none": "Žádný"
+    },
+    "apiKinds": {
+      "public_open_api": "Veřejné API",
+      "keyed_api": "API s klíčem",
+      "manual_or_agent": "Ručně / agent"
+    },
+    "signals": {
+      "legal_name": "Obchodní firma",
+      "status": "Stav společnosti",
+      "registered_address": "Sídlo",
+      "annual_accounts": "Účetní závěrka",
+      "accounts_next_due": "Příští termín závěrky",
+      "confirmation_next_due": "Příští potvrzovací prohlášení",
+      "officers": "Statutární orgány",
+      "annual_return_due": "Termín ročního výkazu",
+      "accounts_filed": "Podaná závěrka",
+      "naf_code": "Kód činnosti NAF",
+      "vat_status": "Stav DPH",
+      "vat_number": "DIČ (DPH)"
+    },
+    "categories": {
+      "vat": "Přiznání k DPH",
+      "vat_ledger": "Kontrolní hlášení DPH",
+      "ec_sales": "Souhrnné hlášení",
+      "intrastat": "Intrastat",
+      "einvoice": "E-fakturace",
+      "cit": "Daň z příjmů právnických osob",
+      "cit_advance": "Záloha na daň z příjmů PO",
+      "annual_accounts": "Účetní závěrka",
+      "confirmation_statement": "Potvrzovací prohlášení",
+      "beneficial_owner": "Skutečný majitel",
+      "payroll": "Mzdy",
+      "payroll_annual": "Roční mzdové hlášení",
+      "saft_export": "Export SAF-T",
+      "dac8": "DAC8",
+      "other": "Ostatní"
+    }
+  },
+  "terms": {
+    "screenTitle": "Podmínky sekce Finance a CFO",
+    "heading": "Podmínky sekce Finance a CFO agenta a právní upozornění",
+    "versionBadge": "Verze {{version}}",
+    "scrollRegionLabel": "Úplné znění podmínek sekce Finance a CFO",
+    "fullTermsHeading": "Úplné závazné znění podmínek",
+    "scrollToBottomHint": "Pro zpřístupnění přijetí sjeďte na konec podmínek výše.",
+    "acknowledgementsHeading": "Pro pokračování potvrďte všechna čtyři prohlášení",
+    "checks": {
+      "notFinancialService": "Beru na vědomí, že Nessie / UnlikeOtherAI s.r.o. je pouze softwarový a AI nástroj — nikoli daňový poradce (zák. č. 523/1992 Sb.), auditor podle zákona č. 93/2009 Sb., účetní firma ani subjekt regulovaný FCA.",
+      "userResponsibleForVerificationAndFiling": "Beru na vědomí, že za kontrolu a ověření všech údajů a za podání a platby vůči Finanční správě ČR, ČSSZ, zdravotním pojišťovnám, HMRC, Companies House a dalším úřadům zůstává odpovědná účetní jednotka / daňový subjekt nebo já.",
+      "aiMakesMistakesHumanReviewRequired": "Beru na vědomí, že AI systémy, vestavěné výpočty i data třetích stran dělají chyby a že každý výstup musí před použitím nebo podáním zkontrolovat a ověřit odborně způsobilá osoba.",
+      "liabilityLimitsAccepted": "Výslovně přijímám omezení odpovědnosti a zákonné výjimky podle článku 1."
+    },
+    "acceptAndContinue": "Přijímám podmínky a pokračuji",
+    "accepting": "Ukládám přijetí podmínek…",
+    "declineAndLeave": "Odmítnout a odejít",
+    "loadError": "Nepodařilo se ověřit stav přijetí podmínek Finance a CFO. Zkuste to znovu.",
+    "submitError": "Přijetí podmínek se nepodařilo uložit. Zkontrolujte připojení a zkuste to znovu.",
+    "retry": "Zkusit znovu"
   }
 }

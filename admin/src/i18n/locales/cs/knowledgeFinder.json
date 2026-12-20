@@ -358,7 +358,7 @@
   "statusItems_one": "{{count}} položka",
   "statusItems_few": "{{count}} položky",
   "statusItems_other": "{{count}} položek",
-  "statusShowingMore": "Zobrazeno {{items}}; další položky jsou k dispozici",
+  "statusShowingMore": "Zobrazeno prvních {{items}}",
   "statusSelected": "Vybráno: {{count}}",
   "statusMoreFolders": "další složky nejsou zobrazené",
   "andMoreMembers": "a {{count}} další",

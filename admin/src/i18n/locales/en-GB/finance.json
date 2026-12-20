@@ -1836,6 +1836,7 @@
   },
   "bankSettings": {
     "tabs": {
+      "entities": "Business entities",
       "banks": "Bank connections",
       "reporting": "Reporting",
       "labels": "Categories and tags",
@@ -1966,5 +1967,272 @@
     "accountant": "Accountant (read only)",
     "all": "All departments, including people without a department",
     "help": "Ask a team administrator with permission to assign payroll roles, or a platform administrator."
+  },
+  "entities": {
+    "title": "Business entities",
+    "intro": "Manage the companies, sole traders, partnerships and personal accounts tracked by this team.",
+    "addTitle": "Add business entity",
+    "empty": "No business entities added yet.",
+    "defaultBadge": "Default",
+    "vatLabel": "VAT {{number}}",
+    "kinds": {
+      "company": "Company",
+      "sole_trader": "Sole trader",
+      "partnership": "Partnership",
+      "personal": "Personal",
+      "branch": "Branch"
+    },
+    "fields": {
+      "name": "Entity name",
+      "country": "Country",
+      "kind": "Entity type",
+      "currency": "Currency",
+      "legalForm": "Legal form (optional)",
+      "vatRegistered": "VAT registered",
+      "vatNumber": "VAT number",
+      "companyRegistrationNumber": "Company registration number",
+      "taxId": "Personal TIN / tax ID",
+      "isDefault": "Set as default entity"
+    },
+    "actions": {
+      "add": "Add business entity",
+      "save": "Save entity",
+      "manage": "Manage entities",
+      "setDefault": "Set as default",
+      "archive": "Archive"
+    },
+    "validation": {
+      "nameRequired": "Enter an entity name.",
+      "currencyInvalid": "Enter a 3-letter ISO currency code."
+    },
+    "status": {
+      "created": "Business entity added.",
+      "defaultUpdated": "Default entity updated.",
+      "archived": "Business entity archived."
+    },
+    "errors": {
+      "conflict": "An entity with this name or slug already exists in this team.",
+      "notFound": "This entity could not be found.",
+      "denied": "You do not have permission to manage business entities.",
+      "invalid": "Check the entity details and try again.",
+      "unavailable": "Business entities could not be loaded. Try again."
+    }
+  },
+  "compliance": {
+    "title": "Compliance & registers",
+    "subtitle": "Track statutory filing deadlines, national register changes and 28-country export formats.",
+    "navLabel": "Compliance & registers",
+    "allEntities": "All business entities",
+    "kpis": {
+      "overdue": "Overdue deadlines",
+      "dueSoon": "Due within 30 days",
+      "changes": "Unreviewed changes",
+      "monitors": "Active monitors"
+    },
+    "tabs": {
+      "deadlines": "Deadlines",
+      "registers": "National registers",
+      "catalogue": "28-country exports"
+    },
+    "actions": {
+      "openCompliance": "Compliance & registers",
+      "entityCalendar": "Calendar",
+      "seedYear": "Generate {{year}} calendar",
+      "addDeadline": "Add reminder / deadline",
+      "saveDeadline": "Save deadline",
+      "markSubmitted": "Mark submitted",
+      "adjust": "Adjust date & reminders",
+      "saveAdjustment": "Save changes",
+      "addMonitor": "Monitor register",
+      "saveMonitor": "Save monitor",
+      "openPortal": "Open portal",
+      "checkNow": "Check now",
+      "recordCheck": "Record register check",
+      "saveCheck": "Save check",
+      "acknowledge": "Acknowledge",
+      "seedSelectEntityHint": "Select a specific business entity before generating its statutory calendar."
+    },
+    "fields": {
+      "entityFilter": "Filter by entity",
+      "entity": "Business entity",
+      "title": "Title",
+      "authority": "Authority",
+      "dueDate": "Due date",
+      "category": "Category",
+      "exportFormat": "Export format",
+      "cadence": "Cadence",
+      "exportDialect": "Export dialect (optional)",
+      "reminders": "Reminder days before (comma-separated)",
+      "notes": "Notes (optional)",
+      "adjustmentReason": "Reason for adjustment",
+      "externalCompanyId": "External company ID",
+      "monitorMode": "Monitor mode",
+      "legalName": "Legal name",
+      "companyStatus": "Company status",
+      "vatStatus": "VAT status",
+      "accountsNextDue": "Accounts next due",
+      "confirmationNextDue": "Confirmation next due",
+      "publishedDate": "Published date",
+      "taxYear": "Tax year"
+    },
+    "status": {
+      "submitted": "Submitted",
+      "dismissed": "Dismissed",
+      "seeded": "Generated {{count}} deadlines for {{year}}.",
+      "deadlineCreated": "Deadline added.",
+      "deadlineUpdated": "Deadline updated.",
+      "monitorSaved": "Register monitor saved.",
+      "checkChanged": "Register check recorded ({{count}} changes detected).",
+      "checkUnchanged": "Register checked. No changes detected.",
+      "changeAcknowledged": "Change acknowledged."
+    },
+    "countdown": {
+      "overdue": "{{count}} days overdue",
+      "today": "Due today",
+      "daysLeft": "{{count}} days left"
+    },
+    "adjustedBy": {
+      "manual": "Adjusted manually",
+      "agent": "Adjusted by agent",
+      "register_sync": "Synced from register"
+    },
+    "cadences": {
+      "real_time": "Real time",
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "annual": "Annual",
+      "one_off": "One-off",
+      "event_driven": "Event driven",
+      "bi_monthly": "Bi-monthly",
+      "event_triggered": "Event triggered"
+    },
+    "monitorModes": {
+      "auto_api": "Auto API",
+      "manual_portal": "Manual portal",
+      "agent_check": "Agent check"
+    },
+    "monitorStatuses": {
+      "pending": "Pending",
+      "ok": "Up to date",
+      "changed": "Changed",
+      "error": "Error"
+    },
+    "deadlines": {
+      "intro": "Statutory deadlines generated from each entity’s jurisdiction, plus custom reminders.",
+      "addTitle": "Add custom deadline",
+      "empty": "No deadlines yet. Select an entity and generate the statutory calendar.",
+      "dueOn": "Due {{due}}",
+      "adjustedFrom": "Due {{due}} (statutory {{statutory}} · {{by}})",
+      "remindersList": "Reminders: {{days}}",
+      "noReminders": "none"
+    },
+    "registers": {
+      "intro": "Watch official EU and UK business registers for status, officer, VAT and filing date changes.",
+      "monitorsHeading": "Monitored registers",
+      "addTitle": "Monitor a national register",
+      "autoDetectMode": "Automatic for country",
+      "empty": "No register monitors configured yet.",
+      "neverChecked": "never",
+      "lastChecked": "Last checked: {{when}}",
+      "changesHeading": "Recent register changes",
+      "noChanges": "No register changes recorded yet.",
+      "acknowledged": "Acknowledged",
+      "needsReview": "Needs review",
+      "manualOnlyHint": "Live API checks are unavailable for this country; use Manual portal or Agent check."
+    },
+    "catalogue": {
+      "countryFilter": "Country",
+      "allCountries": "All {{count}} countries (EU27 + UK)",
+      "showingCount": "Showing {{count}} jurisdictions",
+      "exportsHeading": "Statutory exports & filings",
+      "registersHeading": "Official national registers",
+      "publicApi": "Open API",
+      "keyedApi": "Keyed API",
+      "manualPortal": "Manual portal",
+      "signals": "Signals: {{signals}}"
+    },
+    "validation": {
+      "requiredFields": "Select an entity and enter title, authority and due date (YYYY-MM-DD).",
+      "requiredRegisterFields": "Select an entity and enter its external company ID.",
+      "invalidReminders": "Enter up to 12 whole numbers between 0 and 365, separated by commas.",
+      "invalidDate": "Enter valid dates in YYYY-MM-DD format."
+    },
+    "errors": {
+      "notFound": "This compliance record could not be found.",
+      "conflict": "A matching record already exists.",
+      "denied": "You do not have permission to view or update compliance data.",
+      "invalid": "Check the entered values and try again.",
+      "adapterUnavailable": "Live API checks are unavailable for this register. Record a manual check instead.",
+      "fetchFailed": "The national register could not be reached. Try again later or record a manual check.",
+      "unavailable": "Compliance data could not be loaded. Try again."
+    },
+    "formats": {
+      "xml": "XML",
+      "csv": "CSV",
+      "json": "JSON",
+      "xbrl": "XBRL",
+      "portal": "Portal",
+      "pdf": "PDF",
+      "txt": "TXT",
+      "sie4": "SIE4",
+      "none": "None"
+    },
+    "apiKinds": {
+      "public_open_api": "Open API",
+      "keyed_api": "Keyed API",
+      "manual_or_agent": "Manual / agent"
+    },
+    "signals": {
+      "legal_name": "Legal name",
+      "status": "Company status",
+      "registered_address": "Registered address",
+      "annual_accounts": "Annual accounts",
+      "accounts_next_due": "Accounts next due",
+      "confirmation_next_due": "Confirmation next due",
+      "officers": "Officers",
+      "annual_return_due": "Annual return due",
+      "accounts_filed": "Accounts filed",
+      "naf_code": "NAF activity code",
+      "vat_status": "VAT status",
+      "vat_number": "VAT number"
+    },
+    "categories": {
+      "vat": "VAT return",
+      "vat_ledger": "VAT ledger",
+      "ec_sales": "EC sales list",
+      "intrastat": "Intrastat",
+      "einvoice": "E-invoicing",
+      "cit": "Corporate tax",
+      "cit_advance": "Corporate tax advance",
+      "annual_accounts": "Annual accounts",
+      "confirmation_statement": "Confirmation statement",
+      "beneficial_owner": "Beneficial owner",
+      "payroll": "Payroll",
+      "payroll_annual": "Annual payroll",
+      "saft_export": "SAF-T export",
+      "dac8": "DAC8",
+      "other": "Other"
+    }
+  },
+  "terms": {
+    "screenTitle": "Finance & CFO terms",
+    "heading": "Finance & CFO Agent Terms and Legal Disclaimer",
+    "versionBadge": "Version {{version}}",
+    "scrollRegionLabel": "Full Finance and CFO terms and conditions",
+    "fullTermsHeading": "Full binding terms and conditions",
+    "scrollToBottomHint": "Scroll to the bottom of the terms above to enable acceptance.",
+    "acknowledgementsHeading": "Confirm all four statements to continue",
+    "checks": {
+      "notFinancialService": "I understand that Nessie / UnlikeOtherAI s.r.o. is a software and AI tool only — not an FCA-authorised firm, tax adviser (daňový poradce), auditor, or licensed accounting firm.",
+      "userResponsibleForVerificationAndFiling": "I understand that my business or I remain responsible for reviewing and verifying every figure and for submitting filings and payments to HMRC, Companies House, Finanční správa ČR, ČSSZ, health insurers, or other authorities.",
+      "aiMakesMistakesHumanReviewRequired": "I understand that AI systems, built-in calculations, and third-party data make mistakes, and that a competent human must review and verify every output before use or filing.",
+      "liabilityLimitsAccepted": "I explicitly accept the limitation of liability and statutory carve-outs in Clause 1."
+    },
+    "acceptAndContinue": "Accept & continue",
+    "accepting": "Recording acceptance…",
+    "declineAndLeave": "Decline & leave",
+    "loadError": "Could not verify your Finance & CFO terms status. Try again before opening Finance.",
+    "submitError": "Could not record your acceptance. Check your connection and try again.",
+    "retry": "Try again"
   }
 }

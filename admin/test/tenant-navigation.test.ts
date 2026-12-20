@@ -276,7 +276,7 @@ test('TenantReturnHandoff never follows a tenant return in a native shell', () =
   const handoff = readSource('../src/layouts/tenant/TenantReturnHandoff.tsx')
   assert.match(handoff, /tenantReturnDestination\(\{\s*inNativeShell: isNativeShell\(\)/)
   assert.match(handoff, /if \(!target\) \{ forgetTenantReturn\(\); return \}/)
-  assert.match(handoff, /prepareTenantDocumentNavigation\(target, readCurrentToken\(\)\)/)
+  assert.match(handoff, /prepareTenantDocumentNavigation\(target, readCurrentToken\(\), sessionAuth\)/)
   assert.equal(handoff.match(/\bdepart\(/g)?.length, 1)
   assert.match(handoff, /if \(target && isCurrent\(\)\) depart\(target\)/)
   assert.doesNotMatch(handoff, /window\.location\.(?:assign|replace)\(/)

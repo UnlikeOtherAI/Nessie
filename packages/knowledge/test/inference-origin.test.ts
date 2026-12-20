@@ -60,3 +60,35 @@ test('persisted knowledge origin fails closed when no team can be assigned', asy
       && error.code === 'KNOWLEDGE_INFERENCE_ORIGIN_REQUIRED',
   )
 })
+
+test('persisted knowledge origin resolves space owning team when page.teamId is null', async () => {
+  const prisma = {
+    knowledgePageVersion: {
+      findFirst: async () => ({
+        authorId: '44444444-4444-4444-8444-444444444444',
+        authorType: 'user',
+        page: {
+          spaceId: '66666666-6666-4666-8666-666666666666',
+          teamId: null,
+          userId: '44444444-4444-4444-8444-444444444444',
+        },
+      }),
+    },
+    knowledgeSpace: {
+      findFirst: async () => ({
+        ownerAgent: null,
+        project: { channelRoot: false },
+        projectId: '77777777-7777-4777-8777-777777777777',
+      }),
+    },
+    project: {
+      findUnique: async () => ({
+        teamId: '55555555-5555-4555-8555-555555555555',
+        teams: [],
+      }),
+    },
+  } as unknown as PrismaClient
+
+  const origin = await requirePersistedKnowledgeOrigin(prisma, INPUT)
+  assert.equal(origin.teamId, '55555555-5555-4555-8555-555555555555')
+})

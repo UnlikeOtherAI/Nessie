@@ -89,3 +89,50 @@ test('content mutations retain their identity, generation fence and refresh timi
     }
   }
 })
+
+test('useApiMutation with waitForInvalidation settles when invalidation rejects or stalls', async (t) => {
+  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'https://app.example', pretendToBeVisual: true })
+  const globals = { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement,
+    IS_REACT_ACT_ENVIRONMENT: true }
+  const previous = new Map<string, PropertyDescriptor | undefined>()
+  for (const [key, value] of Object.entries(globals)) {
+    previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
+    Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
+  }
+  const client = new QueryClient({ defaultOptions: {
+    queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity },
+  } })
+  const root = createRoot(dom.window.document.getElementById('root')!)
+  const api = createApiClient({ baseUrl: 'https://api.example', token: null })
+  let runBounded: (() => Promise<string>) | undefined
+  const Harness = () => {
+    runBounded = useApiMutation<string, void>({
+      invalidate: [['rejected'], ['stalled']],
+      invalidationTimeoutMs: 25,
+      mutationFn: async () => 'deleted',
+      waitForInvalidation: true,
+    }).mutateAsync
+    return h('p', null, 'ready')
+  }
+  try {
+    activateTeamContent({ apiOrigin: 'https://api.example', userId: 'person', organizationId: 'org', teamId: 'team' })
+    await act(async () => root.render(h(QueryClientProvider, { client },
+      h(ApiClientProvider, { client: api }, h(Harness)))))
+    t.mock.method(client, 'invalidateQueries', (filters?: { queryKey?: readonly unknown[] }) => {
+      if (filters?.queryKey?.[0] === 'rejected') return Promise.reject(new Error('404 Not Found'))
+      return new Promise<void>(() => {})
+    })
+    let result: string | undefined
+    await act(async () => {
+      result = await runBounded!()
+    })
+    assert.equal(result, 'deleted')
+  } finally {
+    await act(async () => root.unmount())
+    client.clear(); retireTeamContent(); dom.window.close()
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else Reflect.deleteProperty(globalThis, key)
+    }
+  }
+})

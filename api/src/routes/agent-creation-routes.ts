@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, CreateAgentBodySchema } from '../contracts/agents.js'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { captureApiFault } from '../lib/api-faults.js'
 import { createAgentForPerson } from '../services/agent-creation.js'
 import { readAgentCoreForPerson } from '../services/agent-core-read.js'
 import { cloneAgentRecord } from '../services/agents.js'
@@ -64,12 +65,24 @@ export const registerAgentCreationRoutes = (
 
     let agent
     try {
-      agent = await createAgentForPerson(deps, coreKnowledge, actorContext, body, (error) => {
-        request.log.warn(
-          { err: error },
-          'agent avatar generation failed; creating the agent without one',
-        )
-      })
+      agent = await createAgentForPerson(
+        deps,
+        coreKnowledge,
+        actorContext,
+        body,
+        (error) => {
+          request.log.warn(
+            { err: error },
+            'agent avatar generation failed; creating the agent without one',
+          )
+        },
+        (error, agentId) => {
+          request.log.warn(
+            { agentId, err: error },
+            'agent core document provisioning failed after commit; next read or run will repair',
+          )
+        },
+      )
     } catch (error) {
       if (error instanceof LocalInferenceBindingError) {
         sendApiError(reply, error.code === 'NOT_FOUND' ? 404 : 403, error.code, error.message)
@@ -123,28 +136,36 @@ export const registerAgentCloneRoutes = (
       return reply
     }
 
-    await migrateLegacyAgentCoreDocuments(
-      prisma,
-      coreKnowledge.provider,
-      deps.fileService,
-      {
-        agentId: cloned.id,
-        attribution: attributionFromActorContext(actorContext),
-        organizationId: actorContext.tenant.organizationId,
-        ...(sourceCore
-          ? {
-              sourceDisclosure: Object.fromEntries(sourceCore.documents.map((document) => [
-                document.role,
-                {
-                  basisScopes: document.basisScopes,
-                  disclosureSources: document.disclosureSources,
-                },
-              ])),
-            }
-          : {}),
-        userId: actorContext.actor.actorId,
-      },
-    )
+    try {
+      await migrateLegacyAgentCoreDocuments(
+        prisma,
+        coreKnowledge.provider,
+        deps.fileService,
+        {
+          agentId: cloned.id,
+          attribution: attributionFromActorContext(actorContext),
+          organizationId: actorContext.tenant.organizationId,
+          ...(sourceCore
+            ? {
+                sourceDisclosure: Object.fromEntries(sourceCore.documents.map((document) => [
+                  document.role,
+                  {
+                    basisScopes: document.basisScopes,
+                    disclosureSources: document.disclosureSources,
+                  },
+                ])),
+              }
+            : {}),
+          userId: actorContext.actor.actorId,
+        },
+      )
+    } catch (error) {
+      captureApiFault(error, 'agent_clone', 'agent_core_documents_provision_failed', request)
+      request.log.warn(
+        { agentId: cloned.id, err: error },
+        'cloned agent core document provisioning failed after commit; next read or run will repair',
+      )
+    }
 
     return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(cloned)))
   })

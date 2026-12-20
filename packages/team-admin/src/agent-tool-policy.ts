@@ -45,6 +45,7 @@ export const listAgentToolPolicyTargets = async (
   const agents = await prisma.agent.findMany({
     where: {
       AND: [buildAgentVisibilityWhere({ organizationId, userId })],
+      deletedAt: null,
       organizationId,
       OR: [
         {
@@ -107,6 +108,7 @@ export const mutateAgentToolPolicyInTransaction = async (
     const agent = await tx.agent.findFirst({
       where: {
         id: input.agentId,
+        deletedAt: null,
         organizationId: input.organizationId,
         ...(input.actorUserId
           ? {

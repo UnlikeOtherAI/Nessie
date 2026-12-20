@@ -63,7 +63,7 @@ const itemLine = (
   const items = finderText('statusItems',
     itemCount === 1 ? '{{count}} item' : '{{count}} items', { count: itemCount })
   const parts = [more
-    ? finderText('statusShowingMore', 'Showing {{items}} of more', { items }) : items]
+    ? finderText('statusShowingMore', 'Showing first {{items}}', { items }) : items]
   if (selectedCount > 0) {
     parts.push(finderText('statusSelected', '{{count}} selected', { count: selectedCount }))
   }

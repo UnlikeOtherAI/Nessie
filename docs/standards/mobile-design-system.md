@@ -16,10 +16,15 @@ by another app as it is.
 
 ## The four rules
 
-1. **Look in the library first.** Before you add or change anything a person sees in a native
-   screen, read the [catalogue](../../packages/mobile-ui/catalogue/components.json) and the example
-   screen closest to what you are building. Build the screen from library components and copy the
+1. **Always use the design system — no exceptions without extreme cause.** Every UI change on iOS
+   and Android **must** use `packages/mobile-ui` to keep the app consistent. Read the
+   [screenshot catalogue](../design-system/mobile-ui/index.html), the
+   [JSON catalogue](../../packages/mobile-ui/catalogue/components.json), and the example screen
+   closest to what you are building. Build the screen only from library components and copy the
    example's structure. A screen holds no colour, font size, spacing or radius of its own.
+   Bypassing the design system is forbidden unless extreme, justified circumstances apply (for
+   example, an explicitly excluded specialist canvas or editor) and the developer explicitly
+   approves the exception.
 2. **If nothing fits, ask the developer.** Say what the screen needs, which components you tried
    and why they fall short, and what you propose. The developer decides between three outcomes:
    compose it from what exists, keep a one-off view inside that screen, or add a component to the
@@ -28,10 +33,14 @@ by another app as it is.
    for Android too, in Compose and in React Native, and the other way round: the same name, the
    same variants and states, a specimen on the same gallery page, one catalogue entry.
    `pnpm lint:mobile-ui` fails otherwise.
-4. **The developer approves from pictures.** A new or changed component enters the catalogue as
-   `"status": "proposed"`. Its pull request shows the gallery pictures of it on iOS and Android,
-   light and dark. Only the developer changes it to `"approved"`. A screen that needs a proposed
-   component waits for that approval, or ships in the same pull request as the component.
+4. **Every change is tracked and approved from screenshots.** A new or changed component enters the
+   catalogue as `"status": "proposed"`. Update the always-up-to-date HTML screenshot catalogue
+   (`docs/design-system/mobile-ui/index.html`) with `pnpm mobile-ui:catalogue`, capturing phone and
+   tablet views in light and dark on iOS and Android — including complex uses and interactions such
+   as chat actions and open overlays. Every source change is tracked in
+   `docs/design-system/mobile-ui/catalogue-data.json` so the developer can review and approve from
+   the catalogue. Only the developer changes `"status"` to `"approved"`. A screen that needs a
+   proposed component waits for that approval, or ships in the same pull request as the component.
 
 ## Where things are
 
@@ -42,6 +51,7 @@ by another app as it is.
 | Compose components | `packages/mobile-ui/android/nessie-ui/src/main/kotlin/works/nessie/ui/` |
 | React Native components | `packages/mobile-ui/src/<family>/` |
 | Catalogue: every component, where it is shown, its status | `packages/mobile-ui/catalogue/components.json` |
+| Always-up-to-date HTML screenshot catalogue & change history | [`docs/design-system/mobile-ui/index.html`](../design-system/mobile-ui/index.html) |
 | SwiftUI gallery and examples | `packages/mobile-ui/ios/Sources/NessieUIGallery/` |
 | Compose gallery and examples | `packages/mobile-ui/android/nessie-ui-gallery/` |
 | React Native gallery and examples | `packages/mobile-ui/src/gallery/` |
@@ -62,9 +72,11 @@ how it is put together. They have the same ids in all three halves.
 | Making something new | `example-form` | labelled fields, validation under the field, one primary action |
 | Changing saved settings | `example-settings` | grouped rows that save as they change, the saved line, a confirmed destructive action |
 | A channel, a thread, a chat | `example-conversation` | transcript, Earlier messages, dividers, sending and failed messages, the composer |
+| Chat actions, threads and conversation list | `example-chat-actions` | conversation rows, message actions, reactions, reply summary, highlighted attachment, failed/retry, staged composer |
 | The front page of a section | `example-dashboard` | stat tiles, a card for work in progress, a short list that links out |
 | One step of a setup | `example-setup` | progress, one decision, the step list, Continue and Back |
 | Anything that opens over a screen | `example-overlays` | sheet, select sheet, confirm, actions, toast |
+| Open sheets, pickers and attachment previews | `example-overlay-states` | open form sheet, open searchable select sheet, paginated attachment preview, toast |
 
 SwiftUI examples are in `ios/Sources/NessieUIGallery/Examples/`, Compose ones in
 `android/nessie-ui-gallery/src/main/kotlin/works/nessie/ui/gallery/` (the `*Examples.kt` files) and
@@ -127,23 +139,37 @@ NessieTheme(theme = theme, strings = strings) { content() }
   to the same gallery page in each, add or update the catalogue entry as `proposed`, and take the
   pictures.
 - **Checks:** `pnpm lint:mobile-ui` (generated sources are current; the catalogue, the three
-  libraries and the three galleries agree; the icons the app's bars use are in the vocabulary).
+  libraries and the three galleries agree; the tracked HTML screenshot catalogue under
+  `docs/design-system/mobile-ui/` matches the current component sources; the icons the app's bars
+  use are in the vocabulary). Run `pnpm mobile-ui:catalogue` after any component or screenshot
+  update to regenerate `docs/design-system/mobile-ui/index.html` and track the change.
   Through Bella, from the repository root, `mobile-ui` runs ESLint, the workspace typecheck and
   the unit tests of the React Native half. From `packages/mobile-ui`, `ios` runs SwiftLint, the
-  Swift unit tests on a simulator and writes a picture of every gallery page in both themes,
-  `compose` runs the Kotlin unit tests, compiles the Compose half with warnings as errors and
-  builds the gallery app, `rn` checks the React Native half with nothing but its own folder, and
-  `android-bundle` bundles the React Native gallery.
+  Swift unit tests on a simulator and writes phone and tablet pictures of every gallery page in
+  both themes, `compose` runs the Kotlin unit tests, compiles the Compose half with warnings as
+  errors and builds the gallery app, `rn` checks the React Native half with nothing but its own
+  folder, and `android-bundle` bundles the React Native gallery.
 
-## What is not in it
+## Documents, editing and time-based data
+
+Use the proposed `NessieRichText` on Foundations for labelled inline links. The host validates
+destinations and opens them. The Inputs gallery shows `NessieRichTextEditor` working with
+Markdown selections. Keep the original draft, merge fields and media in the owning form.
+
+The Containers gallery shows `NessieHTMLPreview`. Instantiate the document renderer only
+when the person opens the content. Keep scripts, form submission and external resources off.
+Mail can offer a per-message choice to load remote images. The Screens gallery and overlay
+example show `NessieAttachmentPreview`. The host reads the authorized file and supplies the
+current image or PDF page. Keep Save and Share separate from preview.
 
 The proposed calendar grid and trend chart live on the Lists gallery page. Calendar lanes share
 an elapsed-time scale and expose labelled events alongside an agenda. Trend charts use a shared
 numeric scale and require a readable data alternative.
 
-Rich-text and code editors, boards with drag and drop, the terminal, the workflow canvas and
+## What is not in it
+
+Code editors, boards with drag and drop, the terminal, the workflow canvas and
 spreadsheets keep their existing renderer or stay on the web. Raise gaps under rule 2.
 
-The app's existing native screens (`mobile/modules/nessie-chat/ios` and `android-ui`) were written
-before the library and do not use it yet. New native screens use it from the start: SwiftUI on
-iOS, Compose on Android. Moving an existing screen onto it is its own change, one screen at a time.
+New native screens use the shared SwiftUI and Compose components from the start. The hybrid
+shell can still present older React Native screens. Reuse the same components there.

@@ -6,6 +6,7 @@ import { FINANCE_CASH_LABEL_LIMIT, FinanceCashClassificationSnapshotSchema, fina
 import { prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { cashAmount, cashCurrency, FinanceCashError } from './values.js'
 import { recordCashMutation } from './mutation-record.js'
+import { financeBookKeyWhere, resolveFinanceEntityKey, type FinanceEntityRef } from '../finance-entities/scope.js'
 
 type Db = Prisma.TransactionClient
 type Change = { label: FinanceCashLabelCommand } | { entryId: string; classification: FinanceCashClassificationCommand }
@@ -87,7 +88,7 @@ export async function saveClassification(
 }
 
 export async function saveCashClassificationChange(db: PrismaClient, actor: AuthorizedActionContext,
-  key: string, change: Change) {
+  key: string, change: Change, entityRef?: FinanceEntityRef) {
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'create' },
     undefined, { pairedPreparation: true })
   const { organizationId, teamId, sponsorUserId: actorId } = access
@@ -98,10 +99,13 @@ export async function saveCashClassificationChange(db: PrismaClient, actor: Auth
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-cash:' + organizationId + ':' + teamId}, 0))`
       await access.lockForCommit(tx)
       await access.consume(tx)
+      const resolved = await resolveFinanceEntityKey(tx, identity, entityRef?.entityId ?? entityRef?.entityKey)
+      const bookWhere = financeBookKeyWhere({ ...identity, entityKey: resolved.entityKey })
       const book = 'label' in change && change.label.action === 'create'
-        ? await tx.financeCashBook.upsert({ where: { organizationId_teamId: identity },
-          create: identity, update: {}, select: { id: true } })
-        : await tx.financeCashBook.findUnique({ where: { organizationId_teamId: identity }, select: { id: true } })
+        ? await tx.financeCashBook.upsert({ where: bookWhere,
+          create: { ...identity, entityKey: resolved.entityKey, entityId: resolved.entityId },
+          update: {}, select: { id: true } })
+        : await tx.financeCashBook.findUnique({ where: bookWhere, select: { id: true } })
       if (!book) throw new FinanceCashError('not_found')
       const bookId = book.id
       const existing = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId, key } } })

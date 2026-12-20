@@ -262,14 +262,16 @@ export const runMailSendToFinanceTool = async (
   const originalSha256 = createHash('sha256').update(loaded.content).digest('hex')
   const book = await context.prisma.financeCashBook.upsert({
     where: {
-      organizationId_teamId: {
+      organizationId_teamId_entityKey: {
         organizationId: member.organizationId,
         teamId: member.teamId,
+        entityKey: 'default',
       },
     },
     create: {
       organizationId: member.organizationId,
       teamId: member.teamId,
+      entityKey: 'default',
     },
     update: {},
     select: { id: true, currency: true },

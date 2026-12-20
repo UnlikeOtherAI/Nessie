@@ -64,6 +64,7 @@
   },
   "createChannel": {
     "error": "Impossibile creare il canale.",
+    "alreadyExists": "Esiste già un canale con questo nome.",
     "title": "Crea un canale",
     "name": "Nome",
     "placeholder": "es. revisioni-design",
@@ -185,6 +186,7 @@
     "startingCall": "Avvio della chiamata…",
     "startCall": "Avvia una chiamata",
     "humanCallsOnly": "Per ora puoi chiamare solo le persone",
+    "callNeedsMembers": "Aggiungi un'altra persona per avviare una chiamata",
     "removeFavorite": "Rimuovi dai preferiti",
     "addFavorite": "Aggiungi ai preferiti",
     "conversationInfo": "Informazioni sulla conversazione",
