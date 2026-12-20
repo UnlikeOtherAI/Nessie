@@ -69,6 +69,8 @@ export function createNativeClientsFixture() {
       journeys.advance()
     } else if (method === 'POST' && action === 'lose-outbox-receipt') {
       journeys.loseReceipt()
+    } else if (method === 'POST' && action === 'race-outbox-patch') {
+      journeys.raceEdit()
     } else if (method === 'POST' && action === 'fail-rsvp') {
       loseRsvp = true
     } else if (method === 'POST' && ['room-member', 'room-team', 'room-org'].includes(action)) {
@@ -96,7 +98,9 @@ export function createNativeClientsFixture() {
     const products = '/api/v1/integrations/products'
     const runs = products + '/deep-water/research-runs'
     if (work && method === 'GET' && pathname === products) {
-      return json([{ slug: 'deep-water', research: { state: 'ready' } }])
+      return json([{ id: '90000000-0000-4000-8000-000000000001', slug: 'deep-water', name: 'DeepWater',
+        category: 'research', summary: 'Compare paper stocks.', capabilities: [], surfaces: [],
+        teamEnablement: { enabled: true, teamId: ids.team }, research: { state: 'ready', viewerCanChangeTeam: false } }])
     }
     if (work && method === 'POST' && pathname === runs) {
       const { topic, actionId } = request.postDataJSON()
@@ -137,8 +141,9 @@ export function createNativeClientsFixture() {
     if (firstEmail.active() && pathname === '/api/v1/comms/endpoints' && method === 'GET') return shared(firstEmail.endpoints)
     const inbox = '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads'
     if (work && method === 'GET' && pathname === inbox) return shared(data => {
-      const items = data.items.filter(row => !removedThreads.has(row.id))
-        .map(row => ({ ...row, hasAttachments: row.id === 'thread-1' }))
+      const subject = searchParams.get('subject')?.toLowerCase() ?? ''
+      const items = data.items.filter(row => !removedThreads.has(row.id) && row.subject.toLowerCase().includes(subject))
+        .map(row => ({ ...row, hasAttachments: row.id === 'thread-1', replied: row.id === 'thread-2' }))
       return { ...data, items, estimate: items.length, nextCursor: null }
     })
     if (work && method === 'POST' && pathname.startsWith(inbox + '/')) {

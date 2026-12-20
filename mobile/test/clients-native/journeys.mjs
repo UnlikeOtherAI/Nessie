@@ -30,6 +30,7 @@ export function createClientJourneys() {
   let previews = 0
   let staleWrites = 0
   let loseEditReceipt = false
+  let concurrentEdit = false
   let item = { id: draftID, requestId: null, requestTitle: null, endpointId: base.ids.endpoint, channel: 'sms',
     status: 'to_review', revision: 1, recipient: { name: 'Studio proofreader', address: '+447700900123', seed: draftID },
     agent: null, from: '+447700900120', preparedAt: dated, reason: '', findings: [], evidence: [],
@@ -128,6 +129,10 @@ export function createClientJourneys() {
       }
       if (typeof input.message?.body !== 'string' || !input.editSession || !input.idempotencyKey) return error(400, 'INVALID_EDIT')
       item = { ...item, revision: item.revision + 1, message: { body: input.message.body } }
+      if (concurrentEdit) {
+        concurrentEdit = false
+        advance()
+      }
       if (loseEditReceipt) {
         loseEditReceipt = false
         return error(503, 'RESPONSE_LOST')
@@ -137,6 +142,6 @@ export function createClientJourneys() {
     if (pathname.startsWith(outbox + '/' + draftID + '/')) return error(403, 'FIXTURE_ACTION_DISABLED')
     return false
   }
-  return { base, advance, loseReceipt: () => { loseEditReceipt = true },
+  return { base, advance, raceEdit: () => { concurrentEdit = true }, loseReceipt: () => { loseEditReceipt = true },
     state: () => ({ markedRead, previews, staleWrites, outboxBody: item.message.body }), handle }
 }

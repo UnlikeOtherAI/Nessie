@@ -9,6 +9,8 @@
     "In a channel, you can add or remove your own Personal Assistant. People with permission can also manage agents and mandatory announcements.",
     "You can review the plan and settings for a shared research report even when you cannot edit it.",
     "Calendar shows when each person is busy or free and helps you check whether a meeting was created after a connection problem.",
-    "Outbox checks the saved message before reporting a conflicting edit."
+    "Mail can filter by sender, recipient, subject and date. The inbox shows conversation counts and reply or forward status.",
+    "You can stop retrying a direct copy after the message has posted to its channel.",
+    "Outbox checks that the saved message matches your edit before sending or scheduling it."
   ]
 }

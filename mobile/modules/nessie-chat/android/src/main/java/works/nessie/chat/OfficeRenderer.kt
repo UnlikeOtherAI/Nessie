@@ -164,7 +164,8 @@ internal class OfficeRenderer(
             }.toMap()
 
             val showMaster = !root["showMasterSp"].isOff() && !layout?.root?.get("showMasterSp").isOff()
-            emit("<div class='slide' style='min-height:" + slideHeight + "px'>")
+            val background = slideBackground(slide, layout, master)
+            emit("<div class='slide' style='min-height:${slideHeight}px;$background'>")
             for (layer in listOfNotNull(master, layout, slide)) {
                 if (layer === master && !showMaster) continue
                 relations = layer.assets
@@ -200,6 +201,51 @@ internal class OfficeRenderer(
     private class SlideLayer(val root: OfficeNode, val assets: Map<String, String>) {
         val shapes = root.child("cSld")?.child("spTree")?.children.orEmpty()
             .filter { it.name in setOf("sp", "pic", "graphicFrame", "grpSp", "cxnSp") }
+    }
+
+    // Backgrounds are inherited separately from the master shape tree. A local
+    // noFill is an explicit override and images belong to the defining part.
+    private fun slideBackground(slide: SlideLayer, layout: SlideLayer?, master: SlideLayer?): String {
+        val layers = listOfNotNull(slide, layout, master)
+        val owner = layers.firstOrNull { it.root.child("cSld")?.child("bg") != null } ?: return ""
+        val bg = owner.root.child("cSld")?.child("bg") ?: return ""
+        val properties = bg.child("bgPr")
+        val reference = bg.child("bgRef")
+        val theme by lazy { master?.let { template(it, "theme", "theme") } }
+        val style = reference?.get("idx")?.toIntOrNull()?.takeIf { it in 1001..2000 }?.let {
+            theme?.root?.nested("bgFillStyleLst")?.firstOrNull()?.children?.getOrNull(it - 1001)
+        }
+        val fill = properties?.children?.firstOrNull { it.name.endsWith("Fill") } ?: style ?: reference ?: return ""
+        if (fill.name == "blipFill") {
+            val assets = if (properties == null) theme?.assets else owner.assets
+            val path = assets?.get(fill.child("blip")?.get("embed")) ?: return ""
+            if (!path.startsWith("ppt/media/")) return ""
+            val data = archive.media(path)?.let(image) ?: return ""
+            visible = true
+            return "background:url(\"$data\") center/100% 100% no-repeat;"
+        }
+        fun rgb(node: OfficeNode?): String? {
+            val direct = node?.child("srgbClr")?.get("val")
+            if (direct != null) return direct.takeIf(colors::matches)
+            val scheme = node?.child("schemeClr")?.get("val") ?: return null
+            if (scheme == "phClr") return if (node === reference) null else rgb(reference)
+            val mapped = slide.root.child("clrMapOvr")?.child("overrideClrMapping")?.get(scheme)
+                ?: layout?.root?.child("clrMapOvr")?.child("overrideClrMapping")?.get(scheme)
+                ?: master?.root?.child("clrMap")?.get(scheme) ?: scheme
+            val token = theme?.root?.nested("clrScheme")?.firstOrNull()?.child(mapped)
+            return (token?.child("srgbClr")?.get("val") ?: token?.child("sysClr")?.get("lastClr"))
+                ?.takeIf(colors::matches)
+        }
+        if (fill.name == "gradFill") {
+            val stops = fill.nested("gs").mapNotNull { rgb(it) }.map { "#$it" }.take(32).toList()
+            if (stops.size < 2) return ""
+            val angle = (fill.child("lin")?.get("ang")?.toLongOrNull() ?: 0L) / 60000.0
+            return "background:linear-gradient(${90 + angle}deg,${stops.joinToString(",")});"
+        }
+        val color = rgb(fill) ?: return ""
+        val light = 299 * color.take(2).toInt(16) + 587 * color.substring(2, 4).toInt(16) +
+            114 * color.takeLast(2).toInt(16) > 128000
+        return "background-color:#$color;color:" + (if (light) "#000;" else "#fff;")
     }
 
     private data class Placeholder(val index: Long, val type: String) {

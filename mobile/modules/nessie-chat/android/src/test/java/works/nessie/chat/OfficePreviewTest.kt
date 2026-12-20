@@ -145,7 +145,21 @@ class OfficePreviewTest {
         assertTrue(html.contains("Slide footer"))
     }
 
+    @Test fun slideBackgroundInheritsOnlyUntilTheNearestOverride() {
+        val solid = """<bg><bgPr><solidFill><srgbClr val="113355"/></solidFill></bgPr></bg>"""
+        val picture = """<bg><bgPr><blipFill><blip embed="logo"/></blipFill></bgPr></bg>"""
+        val clear = "<bg><bgPr><noFill/></bgPr></bg>"
+        assertTrue(inheritedSlides(masterBg = solid).html.contains("background-color:#113355"))
+        val inherited = inheritedSlides(masterBg = solid, layoutBg = picture).html
+        assertTrue(inherited.contains("background:url(\"data:image/png"))
+        assertFalse(inherited.contains("#113355"))
+        assertFalse(inheritedSlides(masterBg = solid, slideBg = clear).html.contains("#113355"))
+        assertFalse(inheritedSlides(slideBg = picture).html.contains("background:url"))
+        assertFalse(inheritedSlides(slideBg = solid.replace("113355", "a;bad!")).html.contains("bad!"))
+    }
+
     private fun inheritedSlides(
+        masterBg: String = "", layoutBg: String = "", slideBg: String = "",
         slideFlags: String = "",
         layoutFlags: String = "",
         layoutFields: String = "",
@@ -160,7 +174,7 @@ class OfficePreviewTest {
             <prstGeom prst="rect"/><solidFill><srgbClr val="FFAA00"/></solidFill></spPr>"""
         return preview(PreviewKind.Slides,
             "ppt/presentation.xml" to """<presentation><sldSz cx="1000" cy="1000"/></presentation>""",
-            "ppt/slides/slide1.xml" to """<sld $slideFlags><cSld><spTree>
+            "ppt/slides/slide1.xml" to """<sld $slideFlags><cSld>$slideBg<spTree>
                 ${shape("Slide body", body)}
                 ${shape("Slide footer", footer)}
                 <pic><blip embed="logo"/></pic>
@@ -171,7 +185,7 @@ class OfficePreviewTest {
                 <Relationship Id="layout" Type="$relationship/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
                 <Relationship Id="logo" Target="../media/blocked.png" TargetMode="External"/>
                 </Relationships>""",
-            "ppt/slideLayouts/slideLayout1.xml" to """<sldLayout $layoutFlags><cSld><spTree>
+            "ppt/slideLayouts/slideLayout1.xml" to """<sldLayout $layoutFlags><cSld>$layoutBg<spTree>
                 ${shape("Layout legend")}
                 ${shape("Layout body prompt", body, geometry = position)}
                 ${shape("Layout footer", footer)}
@@ -182,7 +196,7 @@ class OfficePreviewTest {
                 <Relationship Id="master" Type="$relationship/slideMaster" Target="../slideMasters/slideMaster1.xml"/>
                 <Relationship Id="logo" Target="../media/logo.png"/>
                 </Relationships>""",
-            "ppt/slideMasters/slideMaster1.xml" to """<sldMaster><cSld><spTree>
+            "ppt/slideMasters/slideMaster1.xml" to """<sldMaster><cSld>$masterBg<spTree>
                 ${shape("Master legend")}
                 ${shape("", geometry = position)}
                 ${shape("Master body prompt", body)}

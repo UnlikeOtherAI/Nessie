@@ -142,10 +142,16 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     val words = draft.outboxFields()
     val dirty = words != original
     val server = message.outboxFields()
-    val submittedWords = remember(pending) { pending?.let { JSONObject(it.content).outboxFields() } }
-    val update = outboxRefresh(baseRevision, revision, original, words, server, submittedWords)
+    val endpoint = item.text("endpointId")
+    val submittedWords = remember(pending, original, email, endpoint) {
+        pending?.let { expectedOutboxFields(original, JSONObject(it.content).outboxFields(), email, endpoint) }
+    }
+    val normalized = expectedOutboxFields(original, words, email, endpoint)
+    val update = outboxRefresh(baseRevision, revision, original, normalized, server, submittedWords)
+    val latest by rememberUpdatedState(item)
     val conflict = update == OutboxRefresh.Conflict
-    LaunchedEffect(revision, editable, update) {
+    LaunchedEffect(revision, editable, update, actions.busy) {
+        if (actions.busy != null) return@LaunchedEffect
         if (update == OutboxRefresh.Adopt || update == OutboxRefresh.Rebase) {
             if (pending != null && server == submittedWords) actions.clearError()
             if (update == OutboxRefresh.Adopt) draft = message
@@ -239,6 +245,7 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     fun submit(kind: String) {
         val submitted = JSONObject(draft.toString())
         val initialRevision = baseRevision
+        val expected = expectedOutboxFields(original, submitted.outboxFields(), email, endpoint)
         actions.submitRecovering(kind, { error ->
             if (pending != null && (error !is PageFailure || error.code != "HTTP_409")) label("b.problem.checkSave")
             else label("b.problem.conflict")
@@ -258,8 +265,19 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
                         "expectedRevision" to initialRevision, "message" to submitted,
                         "editSession" to editSession, "idempotencyKey" to write.idempotencyKey,
                     )).getJSONObject("data")
-                    require(current.id == item.id && current.optBoolean("canChange") &&
-                        current.optInt("revision") > initialRevision)
+                    // PATCH reads after committing. A concurrent writer may already have
+                    // replaced these words. Never forward that revision to Send or Schedule.
+                    val remote = current.getJSONObject("message").outboxFields()
+                    if (current.id != item.id || !current.optBoolean("canChange") ||
+                        current.text("status") != "to_review" ||
+                        !matchesOutboxWrite(initialRevision, current.getInt("revision"),
+                            latest.optInt("revision"), expected, remote) ||
+                        latest.optInt("revision") == initialRevision + 1 && latest.obj("message").outboxFields() != remote
+                    ) {
+                        action = ""
+                        confirmed = false
+                        throw PageFailure("HTTP_409")
+                    }
                     baseRevision = current.getInt("revision")
                     draft = current.obj("message")
                     original = draft.outboxFields()
@@ -285,7 +303,7 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
             }
         }
     }
-    if (item.optBoolean("canChange") && !conflict) {
+    if (item.optBoolean("canChange") && !conflict && revision == baseRevision) {
         val idle = actions.busy == null
         if (editable) {
             if (dirty) PageButton(label("t.variant.save"), idle) { submit("save") }

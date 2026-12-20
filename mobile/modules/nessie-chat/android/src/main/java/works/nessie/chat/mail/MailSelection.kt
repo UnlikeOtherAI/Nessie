@@ -27,6 +27,14 @@ internal fun mailRowContext(
     if (hasAttachments) add(attachmentsLabel)
 }
 
+internal fun mailThreadStatus(
+    count: Int, flagged: Boolean, replied: Boolean, forwarded: Boolean, replyLabel: String, forwardLabel: String,
+): List<String> = buildList {
+    if (count > 1) add("($count)")
+    if (!flagged && replied) add(replyLabel)
+    if (!flagged && forwarded) add(forwardLabel)
+}
+
 @Composable
 internal fun MailThreadRows(
     session: PageSession, rows: List<JSONObject>, accounts: List<JSONObject>, account: AndroidMailAccount?,
@@ -94,7 +102,9 @@ internal fun MailThreadRows(
             ref.text("scope"), attachments, copy("Only you"), copy("Attachments"),
         )
         val date = copy.date(row.text("receivedAt"))
-        val subtitle = (context + row.text("from") + row.text("snippet")).filter(String::isNotBlank).joinToString(" · ")
+        val status = mailThreadStatus(row.optInt("messageCount", 1), row.optBoolean("flagged"),
+            row.optBoolean("replied"), row.optBoolean("forwarded"), copy("Replied"), copy("Forwarded"))
+        val subtitle = (status + context + row.text("from") + row.text("snippet")).filter(String::isNotBlank).joinToString(" · ")
         NessieListRow(
             title = row.text("subject").ifEmpty { session.mail("mail.noSubject") },
             subtitle = if (compact) listOf(date, subtitle).filter(String::isNotBlank).joinToString("\n") else subtitle,

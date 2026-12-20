@@ -61,6 +61,9 @@ test('research presents persisted refusals and retains plans for viewers', async
   const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
   const headers = { 'content-type': 'application/json' }
   const base = origin + '/api/v1/integrations/products/deep-water/research-runs'
+  const products = (await (await fetch(origin + '/api/v1/integrations/products')).json()).data
+  assert.deepEqual(products[0].surfaces, [])
+  assert.equal(products[0].research.state, 'ready')
   for (const [scenario, code] of [['budget', 'budget_exceeded'], ['identity', 'identity_required'],
     ['readonly', undefined], ['finished', undefined]]) {
     await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': 'research-' + scenario } })

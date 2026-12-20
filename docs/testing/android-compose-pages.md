@@ -250,6 +250,7 @@ the first column. Use `reset` to restore the synthetic accounts between journeys
 | Scenario | Check in the app |
 | --- | --- |
 | `lose-outbox-receipt` | Edit the Studio proofreader message and save. The server commits and returns 503. Check the fetched text against the local draft. No conflict or second PATCH should be required. Repeat with `advance-outbox` before Save to see a real conflict. |
+| `race-outbox-patch` | Change the message and confirm Send. A second editor changes it between PATCH and its response. Keep the local words available to reapply and verify no send request follows the conflict. |
 | `lose-meeting-receipt` | Schedule a meeting. The service records it but returns 502. Check the calendar from the retained editor. The meeting must appear once. |
 | `fail-rsvp` | Open Launch checklist. Check the time, room and organiser. Accept once to see a failure, then retry to see the conflict with Paper samples. Reopen to check the accepted response. |
 | `room-member` | In print-studio, add and remove your assistant. Alex’s assistant must remain present. Check that the agent placement actions are absent. |
@@ -262,3 +263,11 @@ Check the recipient, subject and draft without sending. Use the 900 dp tablet wi
 the sidebar at 40% and large text to check that the timestamp leaves room for
 the subject. In Mail, Calendar and Outbox, repeat a notification tap during an
 edit on both startup paths. The destination should open after the editor closes.
+
+In All Mail, expand Search filters and enter a multiword subject. Check the
+request contains the entire subject, then return from a thread and clear the
+filters. Repeat from a single account with a folder and unread filter selected.
+Check that a draft note and a customer reply both survive switching between
+them and a notification tap. In an announcement channel, mention a nonmember
+and check the team warning. Interrupt a direct copy after the channel post
+succeeds, stop retrying and verify that composing again does not repost it.

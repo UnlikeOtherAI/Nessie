@@ -119,6 +119,7 @@ internal class OfficePackage(private val zip: ZipFile) {
         return when (type.substringAfterLast('/')) {
             "slideLayout" -> layoutPath.matches(path)
             "slideMaster" -> masterPath.matches(path)
+            "theme" -> themePath.matches(path)
             else -> false
         }
     }
@@ -128,6 +129,7 @@ internal class OfficePackage(private val zip: ZipFile) {
             """(?:media/[A-Za-z0-9_. -]+|(?:header|footer|charts/chart|drawings/drawing|slides/slide|worksheets/sheet)[0-9]+\.xml)""",
         )
         val layoutPath = Regex("""slideLayouts/slideLayout[0-9]+\.xml""")
+        val themePath = Regex("""theme/theme[0-9]+\.xml""")
         val masterPath = Regex("""slideMasters/slideMaster[0-9]+\.xml""")
     }
 }

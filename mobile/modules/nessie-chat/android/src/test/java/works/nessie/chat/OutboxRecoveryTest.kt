@@ -14,6 +14,17 @@ class OutboxRecoveryTest {
         assertEquals(OutboxRefresh.Rebase, outboxRefresh(4, 5, before, newer, persisted, sent))
     }
 
+    @Test fun sendingRequiresTheExactNormalizedWriteAndNoLaterRevision() {
+        val words = mapOf("subject" to "  Budget\r\nreview ", "senderEndpointId" to "primary", "body" to "A\r\nB")
+        val expected = expectedOutboxFields(mapOf("trackOpens" to true), words, true, "primary")
+        assertEquals(mapOf("trackOpens" to true, "subject" to "Budget review", "body" to "A\nB"), expected)
+        assertEquals(true, matchesOutboxWrite(4, 5, 4, expected, expected))
+        assertEquals(false, matchesOutboxWrite(4, 5, 4, expected, expected + ("body" to "Other edit")))
+        assertEquals(false, matchesOutboxWrite(4, 6, 4, expected, expected))
+        assertEquals(false, matchesOutboxWrite(4, 5, 6, expected, expected))
+        assertEquals(OutboxRefresh.Adopt, outboxRefresh(4, 5, before, expected, expected, expected))
+    }
+
     @Test fun olderReadsKeepTheRetryKeyAndOtherEditorsRequireADecision() {
         for (revision in listOf(3, 4)) {
             assertEquals(OutboxRefresh.Keep, outboxRefresh(4, revision, before, sent, before, sent))

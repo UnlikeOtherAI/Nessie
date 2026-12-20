@@ -44,7 +44,7 @@ internal fun JSONObject.cardScalar(name: String) = when (val value = opt(name)) 
 internal fun cardJson(vararg fields: Pair<String, Any?>) =
     JSONObject().apply { fields.forEach { (name, value) -> put(name, value ?: JSONObject.NULL) } }
 
-private val cardUuid = Regex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
+internal val cardUuid = Regex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 internal fun JSONObject.hasCardId(name: String) = cardUuid.matches(text(name))
 private fun JSONObject.cardVersionOne() = opt("schemaVersion") is Number && optDouble("schemaVersion") == 1.0
 

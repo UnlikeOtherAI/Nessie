@@ -11,6 +11,21 @@ internal data class OutboxWrite(val revision: Int, val content: String, val idem
 // OutboxMessage contains only scalar fields. JSONObject order can change after a server round trip.
 internal fun JSONObject.outboxFields(): Map<String, Any> = keys().asSequence().associateWith { get(it) }
 
+// Mirror the write contract, including the implicit sender for the default endpoint.
+internal fun expectedOutboxFields(
+    original: Map<String, Any>, submitted: Map<String, Any>, email: Boolean, endpoint: String,
+): Map<String, Any> = (original + submitted).toMutableMap().apply {
+    this["body"] = (get("body") as? String).orEmpty().replace("\r\n", "\n")
+    if (email) {
+        this["subject"] = (get("subject") as? String).orEmpty().replace(Regex("[\\r\\n]+"), " ").trim()
+        if (get("senderEndpointId") == endpoint) remove("senderEndpointId")
+    }
+}
+
+internal fun matchesOutboxWrite(
+    base: Int, returned: Int, latest: Int, expected: Map<String, Any>, actual: Map<String, Any>,
+): Boolean = returned == base + 1 && latest <= returned && actual == expected
+
 internal enum class OutboxRefresh { Keep, Adopt, Rebase, Conflict }
 
 internal fun outboxRefresh(
