@@ -60,19 +60,42 @@ const lifecycleOptions = (schema: JsonObject): Array<{ id: string; label: string
 
 type ContactAttributes = { emailAttribute?: string | undefined; phoneAttribute?: string | undefined }
 
+const PHONE_ATTRIBUTE_FALLBACKS = ['phones', 'phone', 'phone_numbers', 'mobilephone'] as const
+
 /**
  * The strings an attribute holds, whatever its shape: a scalar, a list, or
- * DeepCRM's `{ value }` / `{ email }` / `{ number }` element objects.
+ * DeepCRM's `{ value }` / `{ email }` / `{ phone_number }` / `{ number }` element objects.
  */
 const attributeStrings = (value: unknown): string[] => {
   const values = Array.isArray(value) ? value : [value]
   return values.flatMap((entry) => {
     if (typeof entry === 'string') return [entry]
     const element = object(entry)
-    const text = string(element?.value) ?? string(element?.email) ?? string(element?.number)
+    const text = string(element?.value) ?? string(element?.email) ?? string(element?.phone_number)
+      ?? string(element?.phone) ?? string(element?.e164) ?? string(element?.number)
       ?? string(element?.original_phone_number)
     return text ? [text] : []
   })
+}
+
+const redactedAttributes = (record: JsonObject | null): ReadonlySet<string> =>
+  new Set(Array.isArray(record?.redacted_attributes)
+    ? record.redacted_attributes.filter((item): item is string => typeof item === 'string')
+    : [])
+
+const extractPhones = (data: JsonObject | null, redacted: ReadonlySet<string>, mapped?: string): string[] => {
+  if (!data) return []
+  if (mapped) {
+    if (redacted.has(mapped)) return []
+    const values = normaliseCrmPhones(attributeStrings(data[mapped]))
+    if (values.length > 0) return values
+  }
+  for (const slug of PHONE_ATTRIBUTE_FALLBACKS) {
+    if (slug === mapped || redacted.has(slug)) continue
+    const values = normaliseCrmPhones(attributeStrings(data[slug]))
+    if (values.length > 0) return values
+  }
+  return []
 }
 
 const recordSummary = (
@@ -88,6 +111,7 @@ const recordSummary = (
     throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned an invalid customer record.')
   }
   const data = object(record?.data)
+  const redacted = redactedAttributes(record)
   return {
     key: { ...key, recordId: id },
     displayName,
@@ -95,8 +119,9 @@ const recordSummary = (
     ...(string(data?.lifecycle) ? { lifecycle: string(data?.lifecycle) } : {}),
     ...(typeof record?.version === 'number' ? { sourceVersion: String(record.version) } : {}),
     fetchedAt,
-    emails: attributes.emailAttribute ? normaliseCrmEmails(attributeStrings(data?.[attributes.emailAttribute])) : [],
-    phones: attributes.phoneAttribute ? normaliseCrmPhones(attributeStrings(data?.[attributes.phoneAttribute])) : [],
+    emails: attributes.emailAttribute && !redacted.has(attributes.emailAttribute)
+      ? normaliseCrmEmails(attributeStrings(data?.[attributes.emailAttribute])) : [],
+    phones: extractPhones(data, redacted, attributes.phoneAttribute),
   }
 }
 

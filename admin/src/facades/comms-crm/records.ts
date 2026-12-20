@@ -6,6 +6,7 @@ import {
   CrmMutationResultSchema,
   CrmObjectSchema,
   CrmRecordDetailSchema,
+  type CrmCatalog,
   type CrmMutationResult,
   type CrmRecordKind,
 } from '@nessie/schemas'
@@ -29,6 +30,38 @@ export type CrmScope = {
 }
 export const crmScopeBase = (scope: CrmScope) =>
   `/api/v1/comms/crm-records/${scope.kind}/${scope.provider}/${encodeURIComponent(scope.teamId)}${scope.objectId ? `/objects/${encodeURIComponent(scope.objectId)}` : ''}`
+export const resolveCrmRecordDetailScope = (input: {
+  authority: Pick<CrmScope, 'provider' | 'teamId'> | undefined
+  kind: CrmRecordKind
+  objectId?: string
+  catalog: {
+    data?: Pick<CrmCatalog, 'authorityId' | 'authorityVersion' | 'mapping'>
+    isError: boolean
+  }
+}): { scope: CrmScope | null; waitingForCatalog: boolean } => {
+  const { authority, kind, objectId, catalog } = input
+  if (!authority) return { scope: null, waitingForCatalog: false }
+  const actualObject =
+    objectId ?? catalog.data?.mapping?.objects[kind === 'contacts' ? 'person' : 'business']
+  if (authority.provider === 'deepcrm' && !actualObject && !catalog.data && !catalog.isError) {
+    return { scope: null, waitingForCatalog: true }
+  }
+  return {
+    waitingForCatalog: false,
+    scope: {
+      kind,
+      provider: authority.provider,
+      teamId: authority.teamId,
+      ...(actualObject ? { objectId: actualObject } : {}),
+      ...(catalog.data
+        ? {
+            authorityId: catalog.data.authorityId,
+            authorityVersion: catalog.data.authorityVersion,
+          }
+        : {}),
+    },
+  }
+}
 export { crmRecordPath } from './paths'
 export const crmFieldsPath = (kind: CrmRecordKind, teamId = '', objectId = '') =>
   withQueryParams(`/comms/fields/${kind}`, { team: teamId, object: objectId })

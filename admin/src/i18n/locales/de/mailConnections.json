@@ -434,6 +434,7 @@
     "includeExcerpt": "E-Mail-Auszug einbeziehen",
     "note": "Notiz (optional)",
     "notePlaceholder": "Kontext für das Team hinzufügen…",
+    "noWritableProjects": "Sie haben keinen Schreibzugriff auf ein aktives Projekt.",
     "openChannel": "Kanal öffnen",
     "openFinance": "Finanzen öffnen",
     "openProject": "Projekt öffnen",

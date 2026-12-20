@@ -7,6 +7,7 @@ import {
   reviveMailComposeDraft,
   validateMailComposeRecipients,
 } from '../src/components/features/connected-mail/ConnectedMailCompose.js'
+import { isWritableProject } from '../src/components/features/connected-mail/MailBridgeDialogs.js'
 import { mailPath } from '../src/facades/mail/hooks.js'
 import { matchSurface } from '../src/navigation/surfaces.js'
 import { readMailSurfaceDoorway } from '../src/components/features/channels/mail-surface-doorway.js'
@@ -254,4 +255,15 @@ test('a mailbox that cannot be read offers its fix, never New email beside it', 
   assert.match(page, /account && state\.threadQuery\.isError \?/)
   assert.match(page, /account\?\.canCompose && address && !problemPanel/)
   assert.match(page, /const reader = problemPanel \?\?/)
+})
+
+test('MARATHON-BUG-059: mail ticket bridge filters out archived and non-writable projects', () => {
+  assert.equal(isWritableProject({ archivedAt: null, viewerCanWrite: true }), true)
+  assert.equal(isWritableProject({ archivedAt: undefined }), true)
+  assert.equal(isWritableProject({ archivedAt: null, viewerCanWrite: false }), false)
+  assert.equal(isWritableProject({ archivedAt: '2026-12-01T00:00:00.000Z', viewerCanWrite: true }), false)
+  assert.equal(isWritableProject({ archivedAt: '2026-12-01T00:00:00.000Z', viewerCanWrite: false }), false)
+
+  const bridgeDialogs = source('../src/components/features/connected-mail/MailBridgeDialogs.tsx')
+  assertTranslationCall(bridgeDialogs, 'mailConnections', 'bridges.noWritableProjects', /write access/i)
 })

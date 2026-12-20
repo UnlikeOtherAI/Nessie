@@ -23,7 +23,7 @@ export const ListChooser = ({ allowNone = true, disabled = false, lists, nameErr
 }) => {
   const { t } = useTranslation('commsCrm')
   const selected = value.kind === 'none' ? '' : value.kind === 'new' ? NEW : value.id
-  const taken = value.kind === 'new' && newListNameTaken(lists, value.name)
+  const taken = !disabled && value.kind === 'new' && newListNameTaken(lists, value.name)
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <FormField label={t('add.list.label')}>

@@ -133,15 +133,19 @@ export const SaveTemplateDialog = ({ content, onClose, open }: {
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [attempted, setAttempted] = useState(false)
+  const [savedName, setSavedName] = useState<string | null>(null)
   const wanted = name.trim().toLocaleLowerCase()
-  const taken = (templates.data ?? []).some((existing) => existing.name.trim().toLocaleLowerCase() === wanted)
+  const taken = Boolean(wanted) && !save.isPending && savedName !== wanted
+    && (templates.data ?? []).some((existing) => existing.name.trim().toLocaleLowerCase() === wanted)
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    if (save.isPending) return
     setAttempted(true)
     if (!name.trim() || taken) return
     setError('')
+    const submitted = wanted
     save.mutateAsync({ content, name: name.trim() })
-      .then(() => { setName(''); onClose() })
+      .then(() => { setSavedName(submitted); setName(''); setAttempted(false); onClose() })
       .catch((failure: unknown) => setError(refusal(failure, t('template.saveFailed'))))
   }
   return (
@@ -149,7 +153,7 @@ export const SaveTemplateDialog = ({ content, onClose, open }: {
       cancelLabel={t('actions.cancel')}
       description={t('template.lead')}
       error={error || null}
-      onClose={onClose}
+      onClose={() => { setSavedName(null); onClose() }}
       onSubmit={submit}
       open={open}
       pending={save.isPending}
@@ -159,8 +163,8 @@ export const SaveTemplateDialog = ({ content, onClose, open }: {
     >
       <FormField error={taken ? t('template.taken', { name: name.trim() })
         : attempted && !name.trim() ? commonT('required') : undefined} label={t('template.name')} required>
-        <Input autoFocus maxLength={NEWSLETTER_LIMITS.templateNameCharacters}
-          onChange={(event) => setName(event.target.value)} placeholder={t('template.placeholder')} value={name} />
+        <Input autoFocus disabled={save.isPending} maxLength={NEWSLETTER_LIMITS.templateNameCharacters}
+          onChange={(event) => { setName(event.target.value); setSavedName(null) }} placeholder={t('template.placeholder')} value={name} />
       </FormField>
     </FormDialog>
   )

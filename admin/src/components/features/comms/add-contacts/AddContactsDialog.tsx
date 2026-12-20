@@ -114,7 +114,8 @@ const AddContactsFlow = ({
     if (peopleError && importContextLost(peopleError)) forget(peopleError)
   }, [forget, peopleError])
 
-  const nameTaken = list.kind === 'new' && newListNameTaken(lists, list.name)
+  const listBusy = listPending || createList.isPending || addMembers.isPending
+  const nameTaken = !listBusy && list.kind === 'new' && newListNameTaken(lists, list.name)
   const listName = list.kind === 'existing' ? lists.find((row) => row.id === list.id)?.name ?? null
     : list.kind === 'new' ? list.name.trim() || null : null
   const ticked = tickedOrdinals(found.people, unticked)
@@ -187,7 +188,7 @@ const AddContactsFlow = ({
 
   const waiting = phase === 'choose' && (authorities.isLoading || sourceOptions.isLoading)
   const listChooser = (
-    <ListChooser lists={lists} onChange={(next) => { setList(next); setLocalError(null) }} value={list} />
+    <ListChooser disabled={listBusy} lists={lists} onChange={(next) => { setList(next); setLocalError(null) }} value={list} />
   )
   const fileSource = way === 'import' && (choice.source === 'file' || choice.source === 'linkedin')
   const doneList = batch?.listId ? lists.find((row) => row.id === batch.listId) ?? null : null

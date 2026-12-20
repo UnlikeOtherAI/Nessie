@@ -11,6 +11,7 @@ import { encodeCompositeEntityId, type ClientRelationRole, type CrmRecordKind } 
 import { useCustomer, useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
 import {
   crmFieldsPath,
+  resolveCrmRecordDetailScope,
   useCrmIdentity,
   useCrmRecordDetail,
 } from '../../../../facades/comms-crm/records'
@@ -63,22 +64,12 @@ export const CrmRecordDetail = ({ below, kind }: {
     ? { provider: authority.provider, teamId: authority.teamId }
     : null
   const catalog = useCrmCatalog(authorityScope)
-  const actualObject =
-    objectId ?? catalog.data?.mapping?.objects[kind === 'contacts' ? 'person' : 'business']
-  const scope = authority
-    ? {
-        kind,
-        provider: authority.provider,
-        teamId: authority.teamId,
-        ...(catalog.data
-          ? {
-              objectId: actualObject,
-              authorityId: catalog.data.authorityId,
-              authorityVersion: catalog.data.authorityVersion,
-            }
-          : {}),
-      }
-    : null
+  const { scope, waitingForCatalog } = resolveCrmRecordDetailScope({
+    authority,
+    kind,
+    objectId,
+    catalog,
+  })
   const query = useCrmRecordDetail(scope, recordId ?? '', true)
   const detail = query.isSuccess ? query.data : null
   const fallbackWatchScope = provider === 'deepcrm' && teamId
@@ -177,7 +168,7 @@ export const CrmRecordDetail = ({ below, kind }: {
           : detail?.record.displayName ?? summary?.displayName ?? t('detail.title')}
       />
       {watchOpen && watchScope ? <CrmRecordWatchDialog key={`${identity}:${watchScope.teamId}:${recordId}`}
-        recordLoading={authorities.isLoading || query.isLoading}
+        recordLoading={authorities.isLoading || waitingForCatalog || query.isLoading}
         source={watchSource} onClose={() => setWatchOpen(false)} /> : null}
       <PageBody>
         {financeSection.notice ? <p role="status">{finance('live.unavailable')}</p> : null}
@@ -187,7 +178,7 @@ export const CrmRecordDetail = ({ below, kind }: {
           query={authorities}
         >
           {() =>
-            scope ? (
+            scope || waitingForCatalog ? (
               <div className="grid gap-4">
                 {summary ? (
                   <div className="text-sm text-[color:var(--tx3)]">
@@ -203,10 +194,20 @@ export const CrmRecordDetail = ({ below, kind }: {
                 <QueryState
                   errorLabel={t('fields.loadFailed')}
                   loadingLabel={t('loading')}
-                  query={query}
+                  loadingVariant="detail"
+                  query={waitingForCatalog
+                    ? { isError: false, isLoading: true, refetch: catalog.refetch }
+                    : {
+                        isError: query.isError,
+                        isLoading: query.isLoading,
+                        refetch: () => {
+                          if (catalog.isError) void catalog.refetch()
+                          return query.refetch()
+                        },
+                      }}
                 >
                   {() =>
-                    detail ? (
+                    detail && scope ? (
                       <>
                         <CrmRecordLifecycle key={`${identity}:${detail.schema.authorityId}:${detail.schema.authorityBinding}:${detail.schema.objectId}:${detail.record.id}`}
                           schema={detail.schema} record={detail.record} open={lifecycleOpen}
