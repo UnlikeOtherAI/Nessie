@@ -364,12 +364,14 @@ rollout() {
     echo "    new $service replica healthy — retiring old replica(s)"
     local id
     for id in $old_ids; do
-      # Drop the old replica out of edge DNS *before* stopping it, so Caddy
-      # never dials a dying container: from this instant new requests resolve
-      # only to the new replica. (Established streams to the old one break
-      # here, exactly as they would at stop; the admin SPA reconnects.)
-      docker network disconnect edge "$id" >/dev/null 2>&1 || true
-      sleep 1
+      # Stop the old replica gracefully BEFORE it leaves the `edge` network.
+      # Disconnecting `edge` first severs established TCP sockets immediately,
+      # cutting off in-flight responses (such as POST /api/auth/refresh after
+      # rotating the refresh token in Postgres). `docker stop` sends SIGTERM
+      # (API) or SIGQUIT (nginx), which closes the listening socket so new
+      # dials immediately hit the healthy new replica while in-flight requests
+      # finish writing their responses cleanly before the container exits and
+      # drops out of Docker DNS.
       docker stop "$id" >/dev/null
       docker rm "$id" >/dev/null
     done
@@ -394,8 +396,7 @@ for legacy in api admin web; do
   if [ -n "$legacy_ids" ]; then
     echo "==> Retiring pre-rename '$legacy' replica(s) now that nessie-$legacy serves"
     for legacy_id in $legacy_ids; do
-      docker network disconnect edge "$legacy_id" >/dev/null 2>&1 || true
-      sleep 1
+      docker stop "$legacy_id" >/dev/null 2>&1 || true
       docker rm -f "$legacy_id" >/dev/null
     done
   fi
