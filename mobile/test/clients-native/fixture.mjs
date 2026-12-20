@@ -28,6 +28,7 @@ export function createNativeClientsFixture() {
   const notes = new Map()
   let loseNoteReceipt = false
   let pagedMail = false
+  let disabledMail = false
   let rsvp = 'needs_action'
   let loseRsvp = false
   let direct
@@ -60,6 +61,7 @@ export function createNativeClientsFixture() {
       notes.clear()
       loseNoteReceipt = false
       pagedMail = false
+      disabledMail = false
       rsvp = 'needs_action'
       loseRsvp = false
       direct = undefined
@@ -87,6 +89,8 @@ export function createNativeClientsFixture() {
       loseNoteReceipt = true
     } else if (method === 'POST' && action === 'page-mail') {
       pagedMail = true
+    } else if (method === 'POST' && ['disable-mail', 'enable-mail'].includes(action)) {
+      disabledMail = action === 'disable-mail'
     } else if (method === 'POST' && action === 'fail-rsvp') {
       loseRsvp = true
     } else if (method === 'POST' && ['room-member', 'room-team', 'room-org'].includes(action)) {
@@ -156,6 +160,10 @@ export function createNativeClientsFixture() {
     if (pathname === '/api/v1/comms/email/conversations') return method === 'POST'
       ? firstEmail.post(request.postDataJSON(), json, error) : error(405, 'METHOD_NOT_ALLOWED', 'POST required')
     if (firstEmail.active() && pathname === '/api/v1/comms/endpoints' && method === 'GET') return shared(firstEmail.endpoints)
+    if (disabledMail && method === 'GET' && pathname === '/api/v1/comms/mail/accounts') {
+      return shared(rows => rows.map(row => row.id === mailAccountIds.gmail
+        ? { ...row, canRead: false, canCompose: false, status: 'disabled' } : row))
+    }
     const inbox = '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads'
     if (work && method === 'GET' && pathname === inbox) return shared(data => {
       const subject = searchParams.get('subject')?.toLowerCase() ?? ''
