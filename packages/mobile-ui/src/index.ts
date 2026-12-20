@@ -34,6 +34,8 @@ export type { NessieMenuItem } from './actions/NessieMenu'
 export * from './marks/NessiePill'
 
 // Inputs
+export { NessieRichTextEditor } from './inputs/NessieRichTextEditor'
+export type { NessieRichTextCommand, NessieRichTextLabels } from './inputs/NessieRichTextEditor'
 export { NessieFormField, NessieSearchField, NessieTextArea, NessieTextField } from './inputs/NessieTextField'
 export * from './inputs/NessieSelect'
 export { NessieDateField } from './inputs/NessieDateField'

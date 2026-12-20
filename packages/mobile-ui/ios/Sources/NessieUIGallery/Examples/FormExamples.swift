@@ -31,9 +31,7 @@ struct FormExample: View {
         NessieFormField("Title", isRequired: true, error: titleError) {
           NessieTextField("What needs doing?", text: $title, hasError: titleError != nil)
         }
-        NessieFormField("Details", help: "Anything the owner needs to start.") {
-          NessieTextArea("Add details", text: $details)
-        }
+        NessieRichTextEditor("Details", text: $details, labels: richTextExampleLabels)
         NessieFormField("Priority") {
           NessieSelect(
             "Priority", selection: $priority,

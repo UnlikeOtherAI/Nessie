@@ -132,7 +132,10 @@ private fun OutreachVariantEditor(
         }
         if (kind == "edit") {
             if (channel == "email") ClientMarketingField(label("t.variant.subject"), subject, { subject = it })
-            ClientMarketingField(label("t.variant.body"), body, { body = it }, true)
+            OutreachBodyEditor(session, label("t.variant.body"), body, channel == "email") { body = it }
+            if (channel == "email") OutreachEmailMedia(session, actions) { markup ->
+                body = listOf(body.trimEnd(), markup).filter(String::isNotEmpty).joinToString("\n\n")
+            }
         }
     }
     val valid = when (kind) {
