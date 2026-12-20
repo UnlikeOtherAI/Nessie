@@ -33,6 +33,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // A font-scale or rotation change recreates the activity with its latest deep link.
+        setIntent(intent)
         request = read(intent)
     }
 

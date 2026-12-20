@@ -850,6 +850,7 @@ const Shell = (): React.JSX.Element => {
                 channelsWidth: String(androidPageColumns(entry.address,
                   wideAndroid ? display.windowWidth : 0).channelsWidth),
                 waitForDirectory: String(entry.address === '/channels'),
+                sheet: String(!!start.page?.parent && entry.owner === start.page.owner),
                 returningMenu: returningMenu(entry.address) ?? '',
                 restoring: 'true',
                 menuTitle: nativeTabTitles(nativeCopy.tabs, navigationTabs)

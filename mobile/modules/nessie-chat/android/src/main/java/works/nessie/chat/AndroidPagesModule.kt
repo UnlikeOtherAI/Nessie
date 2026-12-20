@@ -117,7 +117,9 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                 // The dock is removed for the keyboard. Consume the complete
                 // keyboard inset before the shell's navigation-bar allowance.
                 val keyboard = if (column == null) Modifier.imePadding() else Modifier
-                Box(Modifier.fillMaxSize().background(NessieTheme.palette.surface)
+                // ModalBottomSheet owns the scrim. An opaque host behind it hides the retained page.
+                val surface = if (palette["sheet"] == "true") Modifier else Modifier.background(NessieTheme.palette.surface)
+                Box(Modifier.fillMaxSize().then(surface)
                     .then(keyboard).consumeWindowInsets(WindowInsets.systemBars)
                     .padding(bottom = (if (column == null) palette["clearance"]?.toFloatOrNull() ?: 0f else 0f).dp)) {
                     val snapshot = remember(column) { column?.let { runCatching { JSONObject(it) }.getOrNull() } }
