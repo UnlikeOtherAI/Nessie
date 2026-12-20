@@ -433,7 +433,7 @@ test('mixed-rate French invoice renders per-rate taxable subtotals and VAT amoun
   }
   const rendered = await renderFinanceInvoiceSamplePreview(mixedLayout, { sampleWatermark: false })
   const html = rendered.printable.bytes.toString('utf8')
-  assert.ok(html.includes('<th>Taux</th><th>Total HT</th><th>TVA</th>'), 'Mixed-rate summary table headers missing')
+  assert.ok(html.includes('<th scope="col">Taux</th><th scope="col">Total HT</th><th scope="col">TVA</th>'), 'Mixed-rate summary table headers missing')
   assert.ok(html.includes('<td>20%</td><td>300.00 EUR</td><td>60.00 EUR</td>'), '20% rate taxable base subtotal missing')
   assert.ok(html.includes('<td>5.5%</td><td>50.00 EUR</td><td>2.75 EUR</td>'), '5.5% rate taxable base subtotal missing')
   assert.ok(rendered.pdf.bytes.toString('latin1').startsWith('%PDF-'))
