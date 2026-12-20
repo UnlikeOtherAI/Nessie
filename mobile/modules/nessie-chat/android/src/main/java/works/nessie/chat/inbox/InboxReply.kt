@@ -11,25 +11,51 @@ import java.util.Date
 import java.util.UUID
 import works.nessie.ui.*
 
+internal class InboxReplyState {
+    var selected by mutableStateOf("")
+    var note by mutableStateOf(false)
+    var holding by mutableStateOf(false)
+
+    fun awaitEndpoints(read: Read<*>, canReply: Boolean) = read.value == null && !read.denied &&
+        (read.loading || (holding && !note && canReply))
+
+    fun writingNote(canNote: Boolean, canRespond: Boolean, pending: Boolean) =
+        !pending && canNote && (note || !canRespond)
+}
+
 @Composable
 internal fun InboxReply(
     session: PageSession, base: String, detail: JSONObject, messages: List<JSONObject>, actions: PageActions,
+    editor: InboxReplyState,
 ) {
+    val holding = inboxEditor(session, base, detail, messages, actions, editor)
+    // A null result means we are still restoring the editor. Keep the last
+    // confirmed state until the active lane and its draft are known.
+    SideEffect { if (holding != null) editor.holding = holding }
+}
+
+@Composable
+private fun inboxEditor(
+    session: PageSession, base: String, detail: JSONObject, messages: List<JSONObject>, actions: PageActions,
+    editor: InboxReplyState,
+): Boolean? {
     val conversation = detail.obj("conversation")
     val permissions = conversation.obj("permissions")
     val canReply = permissions.optBoolean("canReply")
     val canNote = permissions.optBoolean("canNote")
-    if (!canReply && !canNote) return
+    if (!canReply && !canNote) return false
     val store = rememberClientDraftStore(session, "reply/$base")
     val recovery = readPage(store, 0) { store.read() }
     if (recovery.failed) {
         NessieErrorState(session.inbox("reader.deliveryUnknown"))
-        return
+        return null
     }
-    val record = recovery.value ?: return
+    val record = recovery.value ?: return null
     val delivery = remember(store) { InboxDelivery(store, record) }
     val pending = delivery.request
-    val accounts = readPage(CLIENT_ENDPOINTS, actions.version) { session.get(CLIENT_ENDPOINTS).rows("endpoints") }
+    val accounts = readPageWithPolicy(CLIENT_ENDPOINTS, actions.version, clearOnAccessLoss = true) {
+        session.get(CLIENT_ENDPOINTS).rows("endpoints")
+    }
     val senders = accounts.value.orEmpty().filter { it.optBoolean("canReply") }.associateBy { it.id }
     val streams = conversation.rows("streams")
     fun latest(id: String) = messages.lastOrNull { it.text("kind") == "inbound" && it.text("streamId") == id }
@@ -39,36 +65,37 @@ internal fun InboxReply(
         canReply && stream.text("endpointId") in senders && window.text("state") != "closed" && (close == null || close > Date())
     }.sortedByDescending { latest(it.id)?.text("occurredAt") }
     if (accounts.failed) NessieErrorState(session.inbox("reader.replyUnavailable"), onRetry = actions::refresh)
-    if (accounts.loading && accounts.value == null) return
-    var selected by remember(base) { mutableStateOf(pending?.text("streamId").orEmpty()) }
-    var note by remember(base) { mutableStateOf(false) }
+    if (editor.awaitEndpoints(accounts, canReply)) return null
     val stream = if (pending != null) streams.firstOrNull { it.id == pending.text("streamId") }
-        else targets.firstOrNull { it.id == selected } ?: targets.firstOrNull()
-    val writingNote = pending == null && canNote && (note || stream == null || !canReply)
+        else targets.firstOrNull { it.id == editor.selected } ?: targets.firstOrNull()
+    val writingNote = editor.writingNote(canNote, canReply && stream != null, pending != null)
+    SideEffect {
+        // Automatic note mode ends when a reply stream becomes available again.
+        if (!writingNote && stream != null) editor.selected = stream.id
+    }
     val editable = pending == null && actions.busy == null
     if (targets.isEmpty() && canReply && streams.any { it.obj("replyWindow").text("state") == "closed" })
         PageNote(session.inbox("reader.windowClosed"))
     if (editable && canNote && canReply && stream != null) {
-        NessieSwitchRow(session.inbox("reader.internalNote"), writingNote, { note = it })
+        NessieSwitchRow(session.inbox("reader.internalNote"), writingNote, { editor.note = it })
     }
     if (editable && !writingNote && targets.size > 1) {
         InboxChoice(session.inbox("reader.replyAccount"), targets.map { target ->
-            senders[target.text("endpointId")]?.text("label").orEmpty() to { selected = target.id }
+            senders[target.text("endpointId")]?.text("label").orEmpty() to { editor.selected = target.id }
         })
     }
     if (!writingNote && (stream == null || !canReply || stream.text("endpointId") !in senders)) {
         if (pending != null) PageNote(session.inbox("reader.deliveryUnknown"))
-        return
+        return if (accounts.failed && !accounts.denied) null else false
     }
     val target = stream ?: JSONObject()
     val anchor = latest(target.id)?.id.orEmpty()
-    if (!writingNote && pending == null && anchor.isEmpty()) return
+    if (!writingNote && pending == null && anchor.isEmpty()) return false
     val lane = if (writingNote) "note" else "reply/" + target.id
     // Keep a single hold across lane changes, including the incoming draft read.
-    val hold = key(base, lane) {
+    return key(base, lane) {
         ReplyEditor(session, base, detail, target, senders[target.text("endpointId")], anchor, writingNote, messages, delivery, actions)
     }
-    HoldLaunchPush(session, hold)
 }
 
 @Composable
@@ -76,14 +103,14 @@ private fun ReplyEditor(
     session: PageSession, base: String, detail: JSONObject, stream: JSONObject, endpoint: JSONObject?,
     anchor: String, note: Boolean,
     messages: List<JSONObject>, delivery: InboxDelivery, actions: PageActions,
-): Boolean {
+): Boolean? {
     val pending = delivery.request
     val provider = stream.text("provider")
     val conversation = detail.obj("conversation")
     val target = if (note) "note" else stream.id
     val store = rememberClientDraftStore(session, "writing/$base/$target")
     val saved = readPage(store, 0) { store.read() }
-    if (saved.failed) { NessieErrorState(session.inbox("reader.replyError")); return false }
+    if (saved.failed) { NessieErrorState(session.inbox("reader.replyError")); return null }
     val initial = saved.value ?: return true
     var draft by remember { mutableStateOf(if (pending != null) delivery.recoveredBody else initial.text("body")) }
     var noteKey by remember { mutableStateOf(initial.text("idempotencyKey").ifBlank { null }) }

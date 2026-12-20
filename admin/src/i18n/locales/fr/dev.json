@@ -1028,7 +1028,9 @@
     "chooseProvider": "Choisir le fournisseur",
     "availableProviders": "Fournisseurs disponibles",
     "askAnything": "Demandez n’importe quoi",
-    "readOnlyPlaceholder": "Lecture seule — liez un environnement Dev pour piloter",
+    "steerPlaceholder": "Guidez la tâche en cours…",
+    "ticketPlaceholder": "Continuer depuis le ticket",
+    "readOnlyPlaceholder": "En attente de Nessie Computer…",
     "composerLabel": "Piloter ou envoyer un message à la session",
     "shelves": {
       "working": "En cours",
@@ -1055,14 +1057,19 @@
       "inspectDiffInT3": "Voir le diff dans T3",
       "localWorkspace": "Espace T3 local",
       "onMachine": "sur {{machine}}",
-      "openFilesInT3": "Ouvrir les fichiers dans T3"
+      "openFilesInT3": "Ouvrir les fichiers dans T3",
+      "loadDiff": "Charger le diff",
+      "emptyDiff": "Aucune modification signalée pour cette session.",
+      "loadFailed": "Impossible de charger les détails depuis T3 Code.",
+      "listFiles": "Parcourir les fichiers",
+      "noFiles": "Aucun fichier listé."
     },
     "steering": {
       "managedBy": "Géré par {{agent}} · Piloter ici met à jour le contexte de {{agent}} silencieusement sans déclencher de réponse.",
       "connected": "Connecté à {{machine}}. Saisissez ci-dessous pour piloter cette session.",
       "connectedWithAgent": "Connecté à {{machine}}. Saisissez ci-dessous pour piloter cette session ({{agent}} verra l’avis au prochain réveil).",
-      "readOnlyInfo": "Session T3 locale sur {{machine}}. Liez cet ordinateur en tant qu’environnement Dev pour suivre l’historique et piloter depuis Nessie, ou ouvrez-le dans T3 Code.",
-      "steerTag": "↪ Piloter ·",
+      "readOnlyInfo": "En attente de la connexion de Nessie Computer sur {{machine}} à T3 Code. Démarrez ou mettez à jour Nessie Computer pour afficher l’historique et piloter cette session ici.",
+      "steerTag": "Envoyé en cours d’exécution",
       "notified": "· {{agent}} informé"
     },
     "status": {
@@ -1077,6 +1084,40 @@
       "limited": "Limitée",
       "done": "Terminé",
       "woke": "Réactivée"
+    },
+    "stop": "Arrêter",
+    "items": {
+      "plan": "Plan proposé",
+      "thinking": "Réflexion",
+      "exitCode": "Code de sortie {{code}}",
+      "command": "Commande",
+      "fileChange": "Modification de fichier",
+      "tool": "Appel d’outil",
+      "steps": "Étapes du plan",
+      "subagent": "Sous-agent",
+      "errorFallback": "La session a signalé une erreur.",
+      "compaction": "Résumé du contexte",
+      "checkpoint": "Point de contrôle",
+      "checkpointFiles": "Point de contrôle · {{count}} fichiers"
+    },
+    "requests": {
+      "approvalTitle": "Approbation requise",
+      "questionTitle": "Question de la session",
+      "secretTitle": "Secret demandé",
+      "resolved": "Résolu",
+      "feedbackPlaceholder": "Note ou consigne facultative…",
+      "answerPlaceholder": "Saisissez votre réponse…",
+      "approve": "Approuver",
+      "approveSession": "Approuver pour la session",
+      "decline": "Refuser",
+      "submit": "Envoyer",
+      "dismiss": "Ignorer",
+      "failed": "Impossible d’envoyer la réponse à T3 Code."
+    },
+    "errors": {
+      "sendUndelivered": "Le message n’a pas pu être remis à la session T3. Votre brouillon a été conservé.",
+      "sendFailed": "Impossible d’envoyer le message. Votre brouillon a été conservé.",
+      "interruptFailed": "Impossible d’arrêter le tour en cours."
     }
   },
   "modelPreferences": {

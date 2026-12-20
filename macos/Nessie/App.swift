@@ -130,6 +130,7 @@ final class AppState: ObservableObject {
         self.isBackendReachable = false
       }
 
+      guard !Task.isCancelled else { return }
       // Start WebSocket event stream
       for await event in client.connectWebSocket() {
         await self.handleEvent(event)
@@ -137,8 +138,8 @@ final class AppState: ObservableObject {
 
       // WS disconnected — retry after delay
       if !Task.isCancelled {
-        try? await Task.sleep(for: .seconds(3))
-        await self.connect()
+        do { try await Task.sleep(for: .seconds(3)) } catch { return }
+        self.connect()
       }
     }
   }

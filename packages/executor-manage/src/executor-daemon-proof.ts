@@ -118,6 +118,8 @@ export const requireDaemonExecutor = async (
       id: true,
       lastSeenAt: true,
       builderellaObservedAt: true,
+      t3LocalBridgeObservedAt: true,
+      t3LocalBridgeEnvironmentId: true,
       t3ConnectObservedAt: true,
       t3ConnectHost: true,
       t3SessionFeed: includeSessionFeed && {

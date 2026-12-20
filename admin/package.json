@@ -21,7 +21,7 @@
     "test:trigger-visibility": "node --test --import tsx test/trigger-visibility.test.ts test/trigger-timing-edit.test.ts",
     "test:crm-recovery": "node --test --test-concurrency=1 --import tsx test/crm-record-autosave.test.ts test/crm-relationship-choices.test.ts test/comms-person-page.test.ts test/deep-crm-approval-view.test.ts",
     "test:session-detail": "node scripts/run-tests.mjs unit test/session-detail-drafts.test.ts test/session-detail-connection.test.ts test/session-detail-producer.test.ts test/session-detail-thread-port.test.ts",
-    "test:e2e:session-detail": "node e2e/t3-session-surface/run.mjs",
+    "test:e2e:session-detail": "node e2e/t3-session-surface/run.mjs && node e2e/t3-session-surface/run-local.mjs",
     "test:coding-session-mcp": "node scripts/run-tests.mjs unit test/coding-session-consent.test.ts test/t3-finite-read-transport.test.ts",
     "test:e2e:coding-session-consent": "node --max-old-space-size=512 e2e/your-guy/coding-consent.mjs",
     "test:e2e:mail-programs": "node --max-old-space-size=1024 e2e/mail-programs/run.mjs",

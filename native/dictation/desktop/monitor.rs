@@ -41,6 +41,16 @@ pub fn start(app: AppHandle) {
             if tick != 0 {
                 continue;
             }
+            if let Ok(model) = state.model.try_lock() {
+                if let Some(dictation) = model.as_ref() {
+                    dictation.unload_if_idle(Duration::from_secs(180));
+                }
+            }
+            if app.get_webview_window("dictation").is_none()
+                && app.get_webview_window("dictation-bar").is_none()
+            {
+                continue;
+            }
             // A single native observer serves both windows, downloads, HTTP clients and iCloud.
             // SQLite's change counters avoid repeatedly copying transcript text into notifications.
             let changed = (|| -> Result<String, String> {

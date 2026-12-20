@@ -18,6 +18,7 @@ export const verifyPdfScroll = async (page, preview) => {
     assert.ok(Math.abs(frame.height - frame.expected) < 1,
       `PDF page shrank from ${frame.expected} to ${frame.height}`)
   }
+  const firstCanvas = await scroller.locator('[data-pdf-page="1"] canvas').elementHandle()
   for (const number of [10, 20, 5, 1]) {
     const target = scroller.locator(`[data-pdf-page="${number}"]`)
     await target.evaluate((frame) => {
@@ -33,7 +34,12 @@ export const verifyPdfScroll = async (page, preview) => {
       const pixel = canvas.getContext('2d').getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data
       return pixel[2] > pixel[0] + 50 && pixel[3] === 255
     }, number)
-    if (number === 20) await scroller.locator('[data-pdf-page="1"] canvas').waitFor({ state: 'detached' })
+    if (number === 20) {
+      await scroller.locator('[data-pdf-page="1"] canvas').waitFor({ state: 'detached' })
+      // A detached canvas can still retain its entire backing store.
+      await page.waitForFunction((canvas) => canvas.width === 0 && canvas.height === 0, firstCanvas)
+      await firstCanvas.dispose()
+    }
     const samples = await scroller.evaluate(async (element) => {
       const samples = []
       for (let i = 0; i < 30; i += 1) {

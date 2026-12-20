@@ -126,8 +126,9 @@ internal fun MailThread(
     }
 
     fun organise(action: String, target: String? = null) {
-        actions.submit(action, session.mail("mail.loadConversationError")) {
-            session.post(account.endpoint + "/threads/organise", mailThreadBody(thread, action, folder, target))
+        actions.submit(action, session.copy("mail.organiseFailed")) {
+            val result = session.post(account.endpoint + "/threads/organise", mailThreadBody(thread, action, folder, target))
+            check(thread in result.confirmedMailThreads())
             if (action in setOf("archive", "trash", "move")) onRemoved() else actions.refresh()
         }
     }

@@ -69,6 +69,26 @@ type NativeShellWindow = Window & {
 
 export const NATIVE_SHELL_INFO_EVENT = 'nessie:native-shell-info'
 
+// Single shared window listener for all hooks that observe shell info changes,
+// avoiding O(N) duplicate window listeners across mounted overlays and rows.
+const shellInfoListeners = new Set<() => void>()
+const dispatchShellInfo = () => {
+  for (const listener of shellInfoListeners) listener()
+}
+export const subscribeNativeShellInfo = (listener: () => void): (() => void) => {
+  if (typeof window === 'undefined') return () => undefined
+  if (shellInfoListeners.size === 0) {
+    window.addEventListener(NATIVE_SHELL_INFO_EVENT, dispatchShellInfo)
+  }
+  shellInfoListeners.add(listener)
+  return () => {
+    shellInfoListeners.delete(listener)
+    if (shellInfoListeners.size === 0) {
+      window.removeEventListener(NATIVE_SHELL_INFO_EVENT, dispatchShellInfo)
+    }
+  }
+}
+
 // True inside the React Native WebView shell (the mobile app). The shell injects
 // a `ReactNativeWebView` global that backs the postMessage bridge. Mirrors the
 // desktop `isDesktopApp()` check in ./desktop.ts.

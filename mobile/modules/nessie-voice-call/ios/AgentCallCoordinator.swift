@@ -177,6 +177,11 @@ final class AgentCallCoordinator: NSObject {
         publish(.idle)
     }
 
+    func invalidate() {
+        provider.setDelegate(nil, queue: nil)
+        provider.invalidate()
+    }
+
     private func publish(_ next: CallState) {
         state = next
         onChange?()

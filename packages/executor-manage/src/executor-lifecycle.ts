@@ -104,7 +104,12 @@ export const transitionExecutorLifecycleInTransaction = async (
       // A daemon with an existing VM must stop it before it can reconnect.
       activeConnectionEpoch: { increment: 1 },
       ...(input.action === 'remove' ? { removedAt: new Date() } : {}),
-      ...(input.action !== 'resume' ? { t3ConnectHost: null, t3ConnectObservedAt: null } : {}),
+      ...(input.action !== 'resume' ? {
+        t3ConnectHost: null,
+        t3ConnectObservedAt: null,
+        t3LocalBridgeObservedAt: null,
+        t3LocalBridgeEnvironmentId: null,
+      } : {}),
     },
     select: { authorizationRevision: true, status: true },
   })

@@ -8648,6 +8648,9 @@ model Executor {
   builderellaHost        Json?                           @map("builderella_host")
   builderellaObservedAt  DateTime?                       @map("builderella_observed_at")
   builderellaExchanges   BuilderellaExchange[]
+  t3LocalBridgeObservedAt DateTime?                      @map("t3_local_bridge_observed_at")
+  t3LocalBridgeEnvironmentId String?                     @map("t3_local_bridge_environment_id")
+  t3LocalBridgeExchanges ExecutorT3LocalBridgeExchange[]
   t3ConnectHost          String?                         @map("t3_connect_host")
   t3ConnectObservedAt    DateTime?                       @map("t3_connect_observed_at")
   localMcp               Json?                           @map("local_mcp")
@@ -8735,6 +8738,21 @@ model BuilderellaExchange {
   @@index([executorId, expiresAt])
   @@index([expiresAt])
   @@map("builderella_exchanges")
+}
+
+model ExecutorT3LocalBridgeExchange {
+  id                 String   @id @db.Uuid
+  executorId         String   @map("executor_id") @db.Uuid
+  executor           Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+  epoch              BigInt
+  expiresAt          DateTime @map("expires_at")
+  requestCiphertext  String   @map("request_ciphertext") @db.Text
+  delivered          Boolean  @default(false)
+  responseCiphertext String?  @map("response_ciphertext") @db.Text
+
+  @@index([executorId, expiresAt])
+  @@index([expiresAt])
+  @@map("executor_t3_local_bridge_exchanges")
 }
 
 /// The pairing owner's opt-in. The encrypted list is never part of computer inventory.

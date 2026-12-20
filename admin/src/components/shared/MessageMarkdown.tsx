@@ -108,7 +108,7 @@ const MarkdownImage = ({ node: _node, ...props }: ComponentProps<'img'> & ExtraP
   if (resolveAttachmentImages && isInlineAttachmentSrc(props.src)) {
     return <AuthedAttachmentImage alt={props.alt} src={props.src} />
   }
-  return allowRemoteImages ? <img {...props} /> : <ImagePlaceholder alt={props.alt} />
+  return allowRemoteImages ? <img decoding="async" loading="lazy" {...props} /> : <ImagePlaceholder alt={props.alt} />
 }
 
 const MarkdownAnchor = ({ children, node: _node, ...props }: ComponentProps<'a'> & ExtraProps) => {

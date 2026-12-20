@@ -11,6 +11,8 @@ MAILBOX = "/api/v1/comms/mail/accounts/mailbox/10000000-0000-4000-8000-000000000
 THREADS = MAILBOX + "/threads?folder=Studio%2BReview"
 SEND = MAILBOX + "/send"
 QUEUE = "/api/v1/comms/overview/queue"
+DOWNLOAD = "/api/attachments/file"
+UPLOAD = "/api/v1/knowledge/uploads"
 EXPECTED = [
     ("GET", THREADS, "Bearer expired-read", None, None),
     ("GET", THREADS, "Bearer renewed-read", None, None),
@@ -18,6 +20,10 @@ EXPECTED = [
     ("GET", "/api/v1/comms/mail/accounts", "Bearer renewed-write", None, None),
     ("GET", QUEUE, "Bearer renewed-write", None, None),
     ("GET", QUEUE, "Bearer still-rejected", None, None),
+    ("GET", DOWNLOAD, "Bearer still-rejected", None, None),
+    ("GET", DOWNLOAD, "Bearer renewed-download", None, None),
+    ("POST", UPLOAD, "Bearer renewed-download", "loopback", 256),
+    ("POST", UPLOAD, "Bearer renewed-download", "loopback", 1024 * 1024),
 ]
 SOURCES = [
     "ChatAPI", "ChatWire", "Catalogue.generated", "ChatDrafts", "ChatDraftStore", "ChatSecretScan",
@@ -29,13 +35,31 @@ class Fixture(BaseHTTPRequestHandler):
         bearer = self.headers.get("Authorization")
         origin = self.headers.get("Origin")
         body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+        if self.path == UPLOAD:
+            boundary = self.headers.get_boundary().encode()
+            head = (b'--' + boundary + b'\r\nContent-Disposition: form-data; name="file"; filename="sample.bin"'
+                    b'\r\nContent-Type: application/octet-stream\r\n\r\n')
+            tail = b'\r\n--' + boundary + b'--\r\n'
+            size = len(body) - len(head) - len(tail)
+            if body != head + b'x' * size + tail:
+                raise AssertionError("Unexpected multipart file contents")
+            parsed = size
+        else:
+            parsed = json.loads(body) if body else None
         self.server.requests.append((
             self.command, self.path, bearer,
             "loopback" if origin == self.server.origin else origin,
-            json.loads(body) if body else None,
+            parsed,
         ))
+        if self.path == DOWNLOAD and bearer == "Bearer renewed-download":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.end_headers()
+            self.wfile.write(b"x" * (1024 * 1024))
+            return
         proof = {
             ("GET", THREADS, "Bearer renewed-read"): "renewed-read",
+            ("POST", UPLOAD, "Bearer renewed-download"): "uploaded",
             ("GET", "/api/v1/comms/mail/accounts", "Bearer renewed-write"): "renewed-write",
             # A replay would succeed here, so both Swift and the request trace reject one.
             ("POST", SEND, "Bearer renewed-write"): "unexpected-write",
@@ -79,7 +103,7 @@ def main():
                 worker.join()
             if server.requests != EXPECTED:
                 raise AssertionError(f"Unexpected loopback requests: {server.requests!r}")
-    print("ChatAPI renewed the same-team GET once, rejected a second 401, and never replayed the POST.")
+    print("ChatAPI passed renewal, download, small and large multipart upload, and POST replay checks.")
 
 
 if __name__ == "__main__":

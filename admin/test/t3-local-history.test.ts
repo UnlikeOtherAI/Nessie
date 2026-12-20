@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { addWorkPage, deferredWork, expandWork, prependPage, refreshTimeline } from '../src/components/features/dev/t3-local-history'
+
+const row = (ordinal: number, sourceThreadId = 'local') => ({
+  position: ordinal % 2, sourceThreadId, sourceItemId: String(ordinal), item: { ordinal },
+})
+
+test('pages preserve T3 order and live text across overlapping refreshes and ignore stale responses', () => {
+  const latest = { environmentId: 'e', bridgeReady: true, items: [row(3), row(4)],
+    historyCursor: 'older', hasMoreHistory: true }
+  const page = { items: [row(1), row(2), row(3)], nextCursor: null, hasMoreHistory: false }
+  const all = prependPage(latest, 'older', page)
+  assert.deepEqual(all.items.map(item => item.item.ordinal), [1, 2, 3, 4])
+  assert.equal(prependPage(all, 'older', page), all)
+  const moved = { ...latest, items: [row(4), row(5)], historyCursor: 'new' }
+  const refreshed = refreshTimeline(all, moved)
+  assert.deepEqual(refreshed.items.map(item => item.item.ordinal), [1, 2, 3, 4, 5])
+  assert.equal(refreshed.historyCursor, null)
+  assert.equal(refreshTimeline({ ...all, environmentId: 'other' }, moved), moved)
+  assert.equal(refreshTimeline(all, { ...moved, bridgeReady: false }).items.length, 2)
+})
+
+test('work expands in its own range and follows its own cursor after conversation exhaustion', () => {
+  const anchor = { ...row(2), item: { ordinal: 2, deferredWork: { cursor: 'work', lastOrdinal: 5 } } }
+  const items = [row(1), anchor, row(6)]
+  const first = addWorkPage({}, anchor, 'work', {
+    items: [row(5), row(4), row(8), row(3, 'other')], nextCursor: 'again', hasMoreHistory: true,
+  })
+  const partial = expandWork(items, first)
+  assert.equal(deferredWork(partial[1]!)?.cursor, 'again')
+  const last = addWorkPage(first, anchor, 'again', {
+    items: [row(2), row(3), row(4)], nextCursor: null, hasMoreHistory: false,
+  })
+  const expanded = expandWork(items, last)
+  assert.deepEqual(expanded.map(item => item.item.ordinal), [1, 2, 3, 4, 5, 6])
+  assert.equal(deferredWork(expanded[1]!), null)
+})

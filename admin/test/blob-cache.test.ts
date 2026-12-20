@@ -3,9 +3,13 @@ import test from 'node:test'
 
 import {
   BLOB_CACHE_CAPACITY,
+  BLOB_CACHE_MAX_BYTES,
+  BLOB_CACHE_SINGLE_MAX_BYTES,
+  blobCacheBytes,
   blobCacheKey,
   blobCacheSize,
   clearBlobCache,
+  evictUnreferencedBlobs,
   peekBlobUrl,
   pendingBlobReadCount,
   readBlobOnce,
@@ -150,4 +154,46 @@ test('a failed read is shared, then forgotten so the next miss retries', async (
   assert.equal(pendingBlobReadCount(), 0)
   await readBlobOnce(key, read).catch(() => undefined)
   assert.equal(reads, 2)
+})
+
+test('evicts unreferenced entries when byte budget is exceeded', () => {
+  withRevokeLog((revoked) => {
+    const chunk = BLOB_CACHE_SINGLE_MAX_BYTES
+    const count = Math.floor(BLOB_CACHE_MAX_BYTES / chunk) + 1
+    const keys = Array.from({ length: count }, (_, i) => blobCacheKey('/api/attachments/byte-' + i))
+    for (let i = 0; i < keys.length; i += 1) {
+      storeBlobUrl(keys[i], `blob:byte-${i}`, chunk)
+      releaseBlobUrl(keys[i])
+    }
+    assert.deepEqual(revoked, ['blob:byte-0'])
+    assert.equal(blobCacheSize(), count - 1)
+    assert.ok(blobCacheBytes() <= BLOB_CACHE_MAX_BYTES)
+  })
+})
+
+test('revokes oversized blobs immediately on release', () => {
+  withRevokeLog((revoked) => {
+    const key = blobCacheKey('/api/attachments/big-pdf')
+    storeBlobUrl(key, 'blob:big-pdf', BLOB_CACHE_SINGLE_MAX_BYTES + 1024)
+    assert.equal(peekBlobUrl(key), 'blob:big-pdf')
+    releaseBlobUrl(key)
+    assert.deepEqual(revoked, ['blob:big-pdf'])
+    assert.equal(blobCacheSize(), 0)
+    assert.equal(blobCacheBytes(), 0)
+  })
+})
+
+test('evictUnreferencedBlobs frees idle entries while keeping mounted refs alive', () => {
+  withRevokeLog((revoked) => {
+    const held = blobCacheKey('/api/attachments/held-pressure')
+    const idle = blobCacheKey('/api/attachments/idle-pressure')
+    storeBlobUrl(held, 'blob:held-pressure', 1024)
+    storeBlobUrl(idle, 'blob:idle-pressure', 2048)
+    releaseBlobUrl(idle)
+    evictUnreferencedBlobs()
+    assert.deepEqual(revoked, ['blob:idle-pressure'])
+    assert.equal(peekBlobUrl(held), 'blob:held-pressure')
+    assert.equal(peekBlobUrl(idle), null)
+    assert.equal(blobCacheBytes(), 1024)
+  })
 })

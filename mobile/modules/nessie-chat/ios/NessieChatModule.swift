@@ -30,6 +30,7 @@ final class ChatSessions: ObservableObject {
       drafts = nil
       // What a sign-in or team had read does not outlive it.
       ChatSeeds.shared.clear()
+      Task { @MainActor in ChatAvatarStore.shared.clear(); ChatAvatarImages.clearCache() }
     }
   }
 

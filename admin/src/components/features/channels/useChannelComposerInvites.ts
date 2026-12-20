@@ -86,7 +86,8 @@ export const useChannelComposerInvites = (
             .map((agent) => ({
               ...agent,
               channelLabel: channel.label,
-              canBind: channel.viewerCanManageAgents,
+              // Only a viewer the API says may manage agents can bind one here.
+              canBind: channel.viewerCanManageAgents === true,
             })),
         ]
       })

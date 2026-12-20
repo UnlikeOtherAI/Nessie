@@ -19,7 +19,7 @@
     "dev.t3.openFiles": "Open files in T3",
     "dev.t3.managed": "Managed by %1$@. Steering updates %2$@’s context without asking for a reply.",
     "dev.t3.emptyWritable": "Connected to %@. Type below to steer this session.",
-    "dev.t3.emptyReadOnly": "Viewing a local T3 session on %@. Link this computer as a Dev environment to steer it.",
+    "dev.t3.emptyReadOnly": "Waiting for Nessie Computer on %@ to connect to T3 Code.",
     "dev.t3.steer": "Steered",
     "dev.t3.notified": "%@ notified",
     "dev.t3.loadError": "T3 sessions couldn’t be loaded.",
@@ -34,7 +34,11 @@
     "dev.t3.status.limited": "Limit reached",
     "dev.t3.status.done": "Done",
     "dev.t3.status.ready": "Ready",
-    "dev.t3.status.woke": "Woke up"
+    "dev.t3.status.woke": "Woke up",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Failing CI",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Model preferences"
   },
   "en-US": {
     "dev.t3.title": "T3 Session",
@@ -56,7 +60,7 @@
     "dev.t3.openFiles": "Open files in T3",
     "dev.t3.managed": "Managed by %1$@. Steering updates %2$@’s context without asking for a reply.",
     "dev.t3.emptyWritable": "Connected to %@. Type below to steer this session.",
-    "dev.t3.emptyReadOnly": "Viewing a local T3 session on %@. Link this computer as a Dev environment to steer it.",
+    "dev.t3.emptyReadOnly": "Waiting for Nessie Computer on %@ to connect to T3 Code.",
     "dev.t3.steer": "Steered",
     "dev.t3.notified": "%@ notified",
     "dev.t3.loadError": "T3 sessions couldn’t be loaded.",
@@ -71,7 +75,11 @@
     "dev.t3.status.limited": "Limit reached",
     "dev.t3.status.done": "Done",
     "dev.t3.status.ready": "Ready",
-    "dev.t3.status.woke": "Woke up"
+    "dev.t3.status.woke": "Woke up",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Failing CI",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Model preferences"
   },
   "cs": {
     "dev.t3.title": "Relace T3",
@@ -93,7 +101,7 @@
     "dev.t3.openFiles": "Otevřít soubory v T3",
     "dev.t3.managed": "Spravuje %1$@. Pokyn aktualizuje kontext, který má %2$@, bez požadavku na odpověď.",
     "dev.t3.emptyWritable": "Připojeno k %@. Níže můžete zadat pokyn pro tuto relaci.",
-    "dev.t3.emptyReadOnly": "Prohlížíte místní relaci T3 na %@. Chcete-li zadat pokyn, připojte počítač jako vývojové prostředí.",
+    "dev.t3.emptyReadOnly": "Čeká se na připojení Nessie Computer na %@ k T3 Code.",
     "dev.t3.steer": "Pokyn",
     "dev.t3.notified": "Příjemce oznámení: %@",
     "dev.t3.loadError": "Relace T3 se nepodařilo načíst.",
@@ -108,7 +116,11 @@
     "dev.t3.status.limited": "Dosažen limit",
     "dev.t3.status.done": "Hotovo",
     "dev.t3.status.ready": "Připraveno",
-    "dev.t3.status.woke": "Probuzeno"
+    "dev.t3.status.woke": "Probuzeno",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Neúspěšné kontroly CI",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Předvolby modelů"
   },
   "de": {
     "dev.t3.title": "T3-Sitzung",
@@ -130,7 +142,7 @@
     "dev.t3.openFiles": "Dateien in T3 öffnen",
     "dev.t3.managed": "Verwaltet von %1$@. Hinweise ergänzen den Kontext von %2$@, ohne eine Antwort anzufordern.",
     "dev.t3.emptyWritable": "Mit %@ verbunden. Unten können Sie die Sitzung steuern.",
-    "dev.t3.emptyReadOnly": "Lokale T3-Sitzung auf %@. Verbinden Sie den Computer als Entwicklungsumgebung, um die Sitzung zu steuern.",
+    "dev.t3.emptyReadOnly": "Warte auf die Verbindung von Nessie Computer auf %@ mit T3 Code.",
     "dev.t3.steer": "Hinweis gesendet",
     "dev.t3.notified": "%@ benachrichtigt",
     "dev.t3.loadError": "Die T3-Sitzungen konnten nicht geladen werden.",
@@ -145,7 +157,11 @@
     "dev.t3.status.limited": "Limit erreicht",
     "dev.t3.status.done": "Erledigt",
     "dev.t3.status.ready": "Bereit",
-    "dev.t3.status.woke": "Aufgewacht"
+    "dev.t3.status.woke": "Aufgewacht",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Fehlgeschlagene CI-Prüfungen",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Modellpräferenzen"
   },
   "es": {
     "dev.t3.title": "Sesión de T3",
@@ -167,7 +183,7 @@
     "dev.t3.openFiles": "Abrir archivos en T3",
     "dev.t3.managed": "Gestionada por %1$@. Las indicaciones actualizan el contexto de %2$@ sin pedir una respuesta.",
     "dev.t3.emptyWritable": "Conexión con %@. Escribe abajo para orientar esta sesión.",
-    "dev.t3.emptyReadOnly": "Sesión local de T3 en %@. Vincula este equipo como entorno de desarrollo para orientarla.",
+    "dev.t3.emptyReadOnly": "Esperando a que Nessie Computer en %@ se conecte a T3 Code.",
     "dev.t3.steer": "Indicación enviada",
     "dev.t3.notified": "Se avisó a %@",
     "dev.t3.loadError": "No se han podido cargar las sesiones de T3.",
@@ -182,7 +198,11 @@
     "dev.t3.status.limited": "Límite alcanzado",
     "dev.t3.status.done": "Terminado",
     "dev.t3.status.ready": "Listo",
-    "dev.t3.status.woke": "Reactivado"
+    "dev.t3.status.woke": "Reactivado",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Comprobaciones CI fallidas",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Preferencias de modelos"
   },
   "fr": {
     "dev.t3.title": "Session T3",
@@ -204,7 +224,7 @@
     "dev.t3.openFiles": "Ouvrir les fichiers dans T3",
     "dev.t3.managed": "Gérée par %1$@. Les instructions actualisent le contexte de %2$@ sans demander de réponse.",
     "dev.t3.emptyWritable": "Connexion à %@. Saisissez une instruction ci-dessous pour orienter la session.",
-    "dev.t3.emptyReadOnly": "Session T3 locale sur %@. Associez cet ordinateur comme environnement de développement pour orienter la session.",
+    "dev.t3.emptyReadOnly": "En attente de la connexion de Nessie Computer sur %@ à T3 Code.",
     "dev.t3.steer": "Instruction envoyée",
     "dev.t3.notified": "%@ a reçu une notification",
     "dev.t3.loadError": "Impossible de charger les sessions T3.",
@@ -219,7 +239,11 @@
     "dev.t3.status.limited": "Limite atteinte",
     "dev.t3.status.done": "Terminé",
     "dev.t3.status.ready": "Prêt",
-    "dev.t3.status.woke": "Réactivé"
+    "dev.t3.status.woke": "Réactivé",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Échecs CI",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Préférences de modèles"
   },
   "it": {
     "dev.t3.title": "Sessione T3",
@@ -241,7 +265,7 @@
     "dev.t3.openFiles": "Apri i file in T3",
     "dev.t3.managed": "Gestita da %1$@. Le istruzioni aggiornano il contesto di %2$@ senza richiedere una risposta.",
     "dev.t3.emptyWritable": "Connessione a %@. Scrivi qui sotto per orientare la sessione.",
-    "dev.t3.emptyReadOnly": "Sessione T3 locale su %@. Collega il computer come ambiente di sviluppo per orientarla.",
+    "dev.t3.emptyReadOnly": "In attesa che Nessie Computer su %@ si connetta a T3 Code.",
     "dev.t3.steer": "Istruzione inviata",
     "dev.t3.notified": "Notifica inviata a %@",
     "dev.t3.loadError": "Impossibile caricare le sessioni T3.",
@@ -256,6 +280,10 @@
     "dev.t3.status.limited": "Limite raggiunto",
     "dev.t3.status.done": "Completato",
     "dev.t3.status.ready": "Pronto",
-    "dev.t3.status.woke": "Riattivato"
+    "dev.t3.status.woke": "Riattivato",
+    "Dev:builderella.title": "Builderella",
+    "Dev:dashboard.ci": "Controlli CI non riusciti",
+    "Dev:nav.deepTest": "DeepTest",
+    "Dev:modelPreferences.title": "Preferenze modelli"
   }
 }

@@ -128,6 +128,10 @@ export const useBrowserCanvas = (
     socketRef.current = socket
     let retryTimer: number | null = null
     const retire = (): void => {
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer)
+        retryTimer = null
+      }
       if (socketRef.current === socket) socketRef.current = null
       socket.close()
     }

@@ -278,6 +278,35 @@ succeeds, stop retrying and verify that composing again does not repost it.
 
 ## Interrupted delivery and live Mail updates
 
+- With `page-mail`, choose Select, check a thread, tap Next and check Budget.
+  Expect two selected. Flag both, return to the first page and check both flags.
+  Change the folder and confirm the selection clears. Set the Clients action
+  to `disable-mail` and refresh. Check that the disabled mailbox's rows cannot
+  be included in a later action. Open Settings should lead to that connection.
+  Use `enable-mail` to restore the fixture.
+- On page two choose Select and Select all. Both visited pages should count.
+  Set `partial-mail` before flagging. Only Budget should remain selected.
+  Retry and check that the first thread did not receive another request.
+  If the reader is open on Budget during a partial archive, it must stay open.
+- From the account list check Connect your own and AI apps. Open the More
+  actions menu of a readable mailbox and verify both account settings and
+  AI apps. Check the same programs destination from a live email endpoint.
+- In Calendar, choose two people, focus a Nessie calendar and use Show all.
+  Both people should still be selected. Leaving a connected account instead
+  clears its implicit personal week and people filter.
+- In a restored Dev menu, open Builderella, Failing CI, DeepTest and Model
+  preferences in turn. Each should open its own hosted page in the selected team.
+- Use `ANDROID_RESUME_FIXTURE=expire-sheet` and `ANDROID_TRANSCRIPT_DELAY_MS=5000`.
+  Write part of an internal note in Casey Morgan's conversation and tap a
+  notification for Calendar. POST to `/__android-expire` with `x-android-fixture`
+  set to `expire-inbox` and refresh the reader. Between `reader-revalidating`
+  and `reader-resumed` the old transcript should disappear and Calendar should
+  stay queued. The note should return with its text intact. Clear it and check
+  that Calendar opens only once.
+- In an attached presentation, check a filled arrow, a rounded rectangle,
+  a custom polygon and a diamond with an inset gradient. The shape fill
+  should follow the outline without clipping the text. Repeat with a grouped
+  arrow and diamond using a non-zero child origin and with a custom arc.
 - Set the Clients fixture action to `page-mail`. Open Alex's mailbox, tap Next and open
   Budget. Reconnect or change its flag. The list should still show Budget and Previous.
   With `ANDROID_RESUME_FIXTURE=expire-sheet`, POST to `/__android-expire` with the header

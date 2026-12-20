@@ -3,6 +3,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View }
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
 import { withOpacity } from '../../../../src/lib/ipad-native-chrome'
+import { definitiveChatRefusal } from '../chat-http-error'
 import { useChatForeground } from '../foreground'
 import type { ChatSession } from '../session'
 import { WorkspaceFrame, type Choice } from '../WorkspaceFrame'
@@ -25,6 +26,7 @@ type IconName = React.ComponentProps<typeof MaterialIcons>['name']
  */
 export function useDevRead(
   api: ChatSession, path: string | null, every: (value: unknown) => number | null = () => 10_000,
+  clearOnAccessLoss = false,
 ) {
   const [state, setState] = useState<{ path: string; value?: unknown; problem?: unknown }>()
   const [revision, setRevision] = useState(0)
@@ -44,13 +46,14 @@ export function useDevRead(
         next = wait.current(value)
       } catch (problem) {
         if (!live) return
-        setState(current => current?.path === path && current.value !== undefined ? current : { path, problem })
+        setState(current => current?.path === path && current.value !== undefined
+          && !(clearOnAccessLoss && definitiveChatRefusal(problem)) ? current : { path, problem })
       }
       if (live && next !== null) timer = setTimeout(() => { void read() }, next)
     }
     void read()
     return () => { live = false; clearTimeout(timer) }
-  }, [api, path, foreground, revision])
+  }, [api, path, foreground, revision, clearOnAccessLoss])
   const current = state?.path === path ? state : undefined
   return {
     value: current?.value, problem: current?.problem, loaded: current !== undefined,

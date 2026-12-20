@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Lower memory use on iPhone, iPad and Mac",
+  "changes": [
+    "Local dictation loads the speech model when you use it and releases it after a period of inactivity.",
+    "The iOS app uses smaller images for previews and downloads large chat attachments directly to disk.",
+    "PDF previews and spreadsheets release memory when you move on to other work."
+  ]
+}

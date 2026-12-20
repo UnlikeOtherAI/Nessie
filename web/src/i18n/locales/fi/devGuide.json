@@ -29,7 +29,7 @@
       "<strong>Jokainen kehittäjä asentaa sen ja kirjautuu itse.</strong> Nessie ei asenna T3 Codea, ei sisällä mitään siitä eikä korvaa sitä.",
       "<strong>Nessie yhdistää siihen ulkopuolelta, sovelluksen tavoin</strong>, ja vain kun kehittäjä niin valitsee. Kehittäjä hyväksyy yhteyden T3 Codessa ja voi perua sen siellä.",
       "<strong>Nessien tikettiä varten aloittama säie on tavallinen T3 Code -säie.</strong> Se näkyy T3 Coden omissa sovelluksissa kehittäjän muiden säikeiden rinnalla.",
-      "<strong>Vastaat säikeisiin ja ohjaat niitä T3 Codessa.</strong> Dev näyttää vain luku -tilassa, mitä säie teki, ja avaa sen T3 Codessa painikkeella <strong>Avaa T3 Codessa</strong>.",
+      "Avaa paikallinen T3 Code -istunto Dev-osiossa. Voit lukea aiempia viestejä, lähettää ohjeita tai pysäyttää suorituksen kirjautumatta uudelleen.",
       "<strong>Nessie lukee vain ne säikeet, jotka se on aloittanut tikettejä varten.</strong> Kehittäjän muita T3 Code -säikeitä ei koskaan luetella eikä lueta Nessiessä. Tehtävässä näkyvät työhaara ja viimeisimmässä ajossa käytetty malli. Jos yhteys katkeaa, jatka samaa istuntoa. Jokainen lähetetty muutos vaatii uuden tarkistuksen. Tietokoneen omistaja hyväksyy kunkin asetuspyynnön erikseen. Dev-näkymässä tikettien viestiketjuja voi vain lukea."
     ],
     "native": "Nessie Computerin itse ajamat koodausistunnot toimivat kuten ennenkin: ne näkyvät samoissa luetteloissa, ja niiden omistaja vastaa niihin istunnon omalla sivulla Devissä."

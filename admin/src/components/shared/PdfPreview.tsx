@@ -1,4 +1,5 @@
 import { reportAdminFault } from '../../lib/error-reporting-client'
+import { isReactNativeWebView } from '../../lib/native-shell'
 import { SkeletonBlock } from '../primitives/Skeleton'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -57,7 +58,7 @@ const PdfPage = ({ document, onError, onBaseWidth, pageNumber, publicRead, scrol
     if (!frame || !scroller) return
     const observer = new IntersectionObserver(
       (entries) => setNear(entries.some((entry) => entry.isIntersecting)),
-      { root: scroller, rootMargin: '150% 0px' },
+      { root: scroller, rootMargin: isReactNativeWebView() ? '50% 0px' : '75% 0px' },
     )
     observer.observe(frame)
     return () => observer.disconnect()
@@ -76,7 +77,11 @@ const PdfPage = ({ document, onError, onBaseWidth, pageNumber, publicRead, scrol
     void (async () => {
       try {
         const viewport = page.getViewport({ scale })
-        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+        // Keep normal pages sharp and bound bitmap allocation on oversized
+        // pages and at high zoom. CSS dimensions and scroll positions stay exact.
+        const maxPixels = (isReactNativeWebView() ? 4 : 8) * 1024 * 1024
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2,
+          Math.sqrt(maxPixels / (viewport.width * viewport.height)))
         canvas.width = Math.ceil(viewport.width * pixelRatio)
         canvas.height = Math.ceil(viewport.height * pixelRatio)
         const context = canvas.getContext('2d')
@@ -96,6 +101,9 @@ const PdfPage = ({ document, onError, onBaseWidth, pageNumber, publicRead, scrol
     return () => {
       cancelled = true
       task?.cancel()
+      canvas.width = 0
+      canvas.height = 0
+      page.cleanup()
     }
   }, [fail, near, page, publicRead, scale, width])
 

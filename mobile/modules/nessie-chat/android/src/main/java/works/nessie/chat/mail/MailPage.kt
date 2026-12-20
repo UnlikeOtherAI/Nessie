@@ -50,6 +50,7 @@ internal fun ClientsNativeScreen(
     }
 }
 
+internal const val MAIL_PROGRAMS_PATH = "/settings/security?tab=programs"
 internal const val MAIL_API = "/api/v1/comms/mail"
 internal fun PageSession.mail(key: String) = copy.text("ClientsMail", key)
 
@@ -61,9 +62,9 @@ internal data class AndroidMailAccount(val source: String, val id: String) {
 
 internal fun JSONObject.androidMailAccount() = AndroidMailAccount(text("source"), id)
 
-// Keep only route-scoped cursors while a grant is renewed or the reader
-// takes the whole pane. Message data still follows the directory access policy.
+// Keep navigation and batch identities, never message bodies, during renewal or resize.
 private class MailPagination {
+    val batch = MailBatch()
     var cursor by mutableStateOf<String?>(null)
     var previous by mutableStateOf<List<String?>>(emptyList())
 }
@@ -83,10 +84,13 @@ internal fun MailPage(session: PageSession) {
     val actions = rememberActions()
     val grantRevision = LocalGrantRevision.current
     var accessEpoch by remember(session.route.owner) { mutableIntStateOf(0) }
-    val pagination = remember(session.route.owner, session.route.address, accessEpoch) { MailPagination() }
     val directory = readPageWithPolicy(session.route.owner to accessEpoch, actions.version, clearOnAccessLoss = true) {
         session.page("$MAIL_API/accounts").rows("data")
     }
+    val pagination = remember(session.route.owner, session.route.address, directory.denied) { MailPagination() }
+    val readable = directory.value?.filter { it.optBoolean("canRead") }?.map { it.androidMailAccount() }?.toSet()
+    val latestPagination by rememberUpdatedState(pagination)
+    LaunchedEffect(pagination, readable) { readable?.let { pagination.batch.restrictTo(it) } }
     val latestSession by rememberUpdatedState(session)
     LaunchedEffect(session.route.owner, grantRevision, account) {
         var cursor = ""
@@ -98,7 +102,11 @@ internal fun MailPage(session: PageSession) {
                         val change = runCatching { JSONObject(event.data) }.getOrNull()
                         if (change != null && (!account.valid ||
                                 change.text("accountId") == account.id && change.text("source") == account.source)) {
-                            if (change.optBoolean("accessEnded")) accessEpoch++
+                            if (change.optBoolean("accessEnded")) {
+                                val lost = AndroidMailAccount(change.text("source"), change.text("accountId"))
+                                latestPagination.batch.remove(lost)
+                                accessEpoch++
+                            }
                             actions.refresh()
                         }
                     }
@@ -113,7 +121,7 @@ internal fun MailPage(session: PageSession) {
         }
     }
     val list = tail.size <= 2 && tail != listOf("compose")
-    var selection by remember(session.route.owner, accessEpoch, directory.accessLost) {
+    var selection by remember(session.route.owner, accessEpoch, directory.denied) {
         mutableStateOf<MailSelectionId?>(null)
     }
     val mailboxes = directory.value.orEmpty()
@@ -139,6 +147,7 @@ internal fun MailPage(session: PageSession) {
                     ClientsNativeScreen(session, mailAccountTitle(permission), actions, directory,
                         session.mail("mail.accountsError"), onBack = { selection = null }) {
                         MailThread(session, reading.account, permission, reading.thread, reading.folder, actions) {
+                            pagination.batch.forget(setOf(reading))
                             if (selection == reading) selection = null
                             actions.refresh()
                         }
@@ -172,9 +181,9 @@ private fun MailDestination(
             }
             selected != null && tail.getOrNull(2) == "compose" -> {
                 if (selected.optBoolean("canCompose")) MailCompose(session, account, selected, folder, actions)
-                else PageNote(session.mail("mail.accessOff"))
+                else MailAccessProblem(session, selected, composing = true)
             }
-            selected != null && !selected.optBoolean("canRead") -> PageNote(session.mail("mail.accessOff"))
+            selected != null && !selected.optBoolean("canRead") -> MailAccessProblem(session, selected)
             selected != null && tail.size == 4 && tail[2] == "threads" && segment(tail[3]).isNotEmpty() ->
                 MailThread(session, account, selected, tail[3], folder, actions)
             selected != null && tail.size == 3 && segment(tail[2]).isNotEmpty() ->
@@ -182,6 +191,27 @@ private fun MailDestination(
             else -> MailList(session, selected, accounts, folder, actions, pagination, reading, onRead)
         }
         PageButton(session.mail("mail.refresh")) { actions.refresh() }
+    }
+}
+
+internal fun AndroidMailAccount.settingsPath(shared: Boolean): String {
+    val mailbox = source == "mailbox"
+    val root = if (mailbox && shared) "/admin/connections/" else "/settings/accounts/"
+    return root + (if (mailbox) "mailbox:" else "comms:") + segment(id)
+}
+
+private fun JSONObject.mailAccessReason() = when (text("status")) {
+    "needs_reauthorization" -> "mail.needReconnect"
+    "disabled" -> "mail.accessOff"
+    else -> "mail.unavailable"
+}
+
+@Composable
+private fun MailAccessProblem(session: PageSession, row: JSONObject, composing: Boolean = false) {
+    PageNote(session.mail(if (composing) "mail.draftUnavailable" else row.mailAccessReason()))
+    val account = row.androidMailAccount()
+    if (account.valid) PageButton(session.mail("mail.openSettings")) {
+        session.open(account.settingsPath(row.text("scope") == "shared"))
     }
 }
 
@@ -207,15 +237,35 @@ private fun MailList(
         "folder" to folder, "cursor" to cursor, "pageSize" to "25",
     ))
     val result = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
+    if (result.denied) SideEffect { pagination.batch.reset() }
     if (account != null) PageButton(session.mail("mail.all")) { session.open("/channels/inbox/all") }
     accounts.forEach { row ->
-        if (row.androidMailAccount() != account) NessieListRow(mailAccountTitle(row), onClick = {
-            session.open(row.androidMailAccount().path)
-        })
+        val ref = row.androidMailAccount()
+        if (ref == account || !ref.valid) continue
+        val readable = row.optBoolean("canRead")
+        val shared = row.text("scope") == "shared"
+        val context = listOfNotNull(
+            row.text("address").takeIf { it.isNotEmpty() && it != mailAccountTitle(row) },
+            session.mail(if (shared) "mail.scopeShared" else "mail.scopePersonal"),
+            if (readable) null else session.mail(row.mailAccessReason()),
+        )
+        NessieListRow(mailAccountTitle(row), subtitle = context.joinToString(" · "), subtitleLines = 4,
+            onClick = { session.open(if (readable) ref.path else ref.settingsPath(shared)) })
     }
-    if (accounts.isEmpty()) {
-        PageNote(session.mail("mail.noAccounts"))
-        PageButton(session.mail("mail.connectOwn")) { session.open("/settings/accounts?tab=mail") }
+    if (accounts.isEmpty()) PageNote(session.mail("mail.noAccounts"))
+    if (account == null) {
+        NessieMenu(listOf(listOf(
+            NessieMenuItem(session.mail("mail.provider.gmail")) { session.open("/settings/google") },
+            NessieMenuItem(session.mail("connect.other")) { session.open("/settings/accounts?tab=mail") },
+        )), session.mail("connect.question")) { PageNote(session.mail("mail.connectOwn")) }
+        if (accounts.isNotEmpty()) PageButton(session.mail("mail.aiApps")) { session.open(MAIL_PROGRAMS_PATH) }
+    } else {
+        val settings = account.settingsPath(selected?.text("scope") == "shared")
+        NessieMenu(listOf(listOf(
+            NessieMenuItem(session.mail("mail.refresh")) { actions.refresh() },
+            NessieMenuItem(session.mail("mail.openSettings")) { session.open(settings) },
+            NessieMenuItem(session.mail("mail.aiApps")) { session.open(MAIL_PROGRAMS_PATH) },
+        )), session.copy("More actions")) { PageNote(session.copy("More actions")) }
     }
     if (selected?.optBoolean("canCompose") ?: accounts.any { it.optBoolean("canCompose") }) {
         PageButton(session.mail("mail.newEmail")) {
@@ -257,13 +307,13 @@ private fun MailList(
             filter == "unread" -> "mail.emptyUnread"
             else -> "mail.emptyAll"
         }))
-        MailThreadRows(session, rows, accounts, account, folder, path, actions, reading, onRead)
-        if (previous.isNotEmpty()) PageButton(session.mail("mail.previous")) {
+        MailThreadRows(session, rows, accounts, account, folder, cursor, pagination.batch, actions, reading, onRead)
+        if (previous.isNotEmpty()) PageButton(session.mail("mail.previous"), actions.busy == null) {
             pagination.cursor = previous.last()
             pagination.previous = previous.dropLast(1)
         }
         data.text("nextCursor").takeIf { it.isNotEmpty() && it != cursor }?.let { next ->
-            PageButton(session.mail("mail.next")) {
+            PageButton(session.mail("mail.next"), actions.busy == null) {
                 pagination.previous = previous + cursor
                 pagination.cursor = next
             }

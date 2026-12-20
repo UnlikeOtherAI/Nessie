@@ -47,6 +47,15 @@ export type BuiltWorkbook = {
  */
 export const buildWorkbook = (bootstrap: SpreadsheetBootstrap): BuiltWorkbook => {
   const model = Model.from_bytes(decodeBase64(bootstrap.snapshot.bytes), 'en')
+  try {
+    return applyBootstrap(model, bootstrap)
+  } catch (error) {
+    model.free()
+    throw error
+  }
+}
+
+const applyBootstrap = (model: Model, bootstrap: SpreadsheetBootstrap): BuiltWorkbook => {
   // The snapshot's own load queues nothing worth sending, but drain it anyway
   // so the first local edit is not shipped with the whole workbook behind it.
   model.flushSendQueue()

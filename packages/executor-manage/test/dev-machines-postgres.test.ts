@@ -74,15 +74,15 @@ dbTest('machine administrators can edit and pause only inside the pairing team',
   } finally { await world.cleanup(); await db.$disconnect() }
 })
 
-dbTest('local T3 sessions respect the pairing owner’s opt-out after discovery', async () => {
+dbTest('local T3 sessions auto-enable on online computers and respect the pairing owner’s opt-out', async () => {
   const db = leaseTestPrisma()
   const world = await seedLeaseWorld(db, { scope: 'private' })
   try {
     const { adminContext: owner, executorId, holderContext: shared } = world
     await db.teamMember.create({ data: { teamId: owner.tenant.teamId!, userId: world.adminId, role: 'owner' } })
     const outside = { ...owner, tenant: { ...owner.tenant, teamId: randomUUID() } }
-    assert.equal((await readT3SessionLists(db, secret, owner, executorId))[0]?.enabled, false)
-    assert.equal(await setT3SessionList(db, owner, executorId, true), true)
+    // Online private computers auto-enable local T3 session visibility without requiring a T3 Connect host.
+    assert.equal((await readT3SessionLists(db, secret, owner, executorId))[0]?.enabled, true)
     const first = await db.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId } })
     for (const reader of [shared, outside]) {
       assert.deepEqual(await readT3SessionLists(db, secret, reader, executorId), [])

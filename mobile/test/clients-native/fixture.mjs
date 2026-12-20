@@ -28,6 +28,8 @@ export function createNativeClientsFixture() {
   const notes = new Map()
   let loseNoteReceipt = false
   let pagedMail = false
+  let disabledMail = false
+  let partialMail = false
   let rsvp = 'needs_action'
   let loseRsvp = false
   let direct
@@ -60,6 +62,8 @@ export function createNativeClientsFixture() {
       notes.clear()
       loseNoteReceipt = false
       pagedMail = false
+      disabledMail = false
+      partialMail = false
       rsvp = 'needs_action'
       loseRsvp = false
       direct = undefined
@@ -85,8 +89,12 @@ export function createNativeClientsFixture() {
       direct = { outsider: { id: randomUUID(), displayName: 'Taylor' }, thread: randomUUID(), copies: new Map(), requests: 0, posts: 0 }
     } else if (method === 'POST' && action === 'lose-note-receipt') {
       loseNoteReceipt = true
+    } else if (method === 'POST' && action === 'partial-mail') {
+      partialMail = true
     } else if (method === 'POST' && action === 'page-mail') {
       pagedMail = true
+    } else if (method === 'POST' && ['disable-mail', 'enable-mail'].includes(action)) {
+      disabledMail = action === 'disable-mail'
     } else if (method === 'POST' && action === 'fail-rsvp') {
       loseRsvp = true
     } else if (method === 'POST' && ['room-member', 'room-team', 'room-org'].includes(action)) {
@@ -156,6 +164,10 @@ export function createNativeClientsFixture() {
     if (pathname === '/api/v1/comms/email/conversations') return method === 'POST'
       ? firstEmail.post(request.postDataJSON(), json, error) : error(405, 'METHOD_NOT_ALLOWED', 'POST required')
     if (firstEmail.active() && pathname === '/api/v1/comms/endpoints' && method === 'GET') return shared(firstEmail.endpoints)
+    if (disabledMail && method === 'GET' && pathname === '/api/v1/comms/mail/accounts') {
+      return shared(rows => rows.map(row => row.id === mailAccountIds.gmail
+        ? { ...row, canRead: false, canCompose: false, status: 'disabled' } : row))
+    }
     const inbox = '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads'
     if (work && method === 'GET' && pathname === inbox) return shared(data => {
       const subject = searchParams.get('subject')?.toLowerCase() ?? ''
@@ -181,15 +193,18 @@ export function createNativeClientsFixture() {
           start: '2026-11-05T11:00:00.000Z', end: '2026-11-05T11:15:00.000Z' }] })
       }
       if (pathname === inbox + '/organise') {
+        const failedThreadIds = partialMail && body.threadIds.includes('thread-2') ? ['thread-2'] : []
+        const threadIds = body.threadIds.filter(id => !failedThreadIds.includes(id))
+        if (failedThreadIds.length) partialMail = false
         if (['archive', 'move', 'trash'].includes(body.action)) {
-          for (const id of body.threadIds) removedThreads.add(id)
+          for (const id of threadIds) removedThreads.add(id)
         } else {
-          for (const id of body.threadIds) {
+          for (const id of threadIds) {
             const change = body.action.startsWith('mark_') ? { unread: body.action === 'mark_unread' } : { flagged: body.action === 'flag' }
             mailFlags.set(id, { ...mailFlags.get(id), ...change })
           }
         }
-        return json({ ok: true })
+        return json({ updatedCount: threadIds.length, threadIds, failedThreadIds })
       }
       if (pathname === inbox + '/thread-1/create-ticket') return body.confirmSharedProject && body.projectId
         ? json({ title: body.title }) : error(409, 'CONFIRM_SHARED_PROJECT_REQUIRED', 'Confirm ticket')

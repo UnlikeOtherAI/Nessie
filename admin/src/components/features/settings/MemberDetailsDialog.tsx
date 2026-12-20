@@ -96,7 +96,9 @@ export const MemberDetailsDialog = ({
       ? permissions?.teamRoleOptions ?? []
       : organizationRoleOptions ?? []
     // A full member is never turned into a guest (docs/standards/project-guests.md).
-    const options = rawOptions.filter((option) => !isUoaGuestRole(option))
+    // The return type is spelled out: inferred otherwise, the predicate narrows
+    // the kept role to `never` and the options stop being strings.
+    const options = rawOptions.filter((option): boolean => !isUoaGuestRole(option))
     const currentRole = scope === 'team' ? member?.teamRole : member?.orgRole
     return scope === 'team' && currentRole && !options.includes(currentRole)
       ? [currentRole, ...options]

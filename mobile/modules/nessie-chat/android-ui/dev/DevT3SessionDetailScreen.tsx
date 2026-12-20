@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { NessieButton, NessieLoadMore } from '@nessie/mobile-ui'
+import { chatText } from '../strings'
+import { devText } from './devStrings'
 import type { ChatSession } from '../session'
 import { colors } from '../WorkspacePrimitives'
 import { useDevRead, type DevAction, type Palette } from './DevPrimitives'
@@ -32,7 +35,7 @@ export function AndroidDevT3SessionDetail({
 }) {
   const theme = colors(palette)
   const detailPath = `/api/v1/executors/${encodeURIComponent(executorId)}/t3-sessions/${encodeURIComponent(threadId)}`
-  const read = useDevRead(api, detailPath, () => 5_000)
+  const read = useDevRead(api, detailPath, () => 5_000, true)
   const [drawer, setDrawer] = useState<DrawerKind>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [draft, setDraft] = useState('')
@@ -40,6 +43,12 @@ export function AndroidDevT3SessionDetail({
   const [sendError, setSendError] = useState<string | null>(null)
   const [selected, setSelected] = useState<{ provider: string; model?: string } | null>(null)
   const [localSteers, setLocalSteers] = useState<LocalSteer[]>([])
+  const [olderMessages, setOlderMessages] = useState<ChatRecord[]>([])
+  const [pagedCursor, setPagedCursor] = useState<{ cursor: string | null; hasMore: boolean } | null>(null)
+  const [loadingEarlier, setLoadingEarlier] = useState(false)
+  const [interrupting, setInterrupting] = useState(false)
+  const generation = useRef(0)
+  const previous = useRef<ChatRecord[]>([])
   const pendingActionRef = useRef<{ text: string; id: string } | null>(null)
 
   useEffect(() => {
@@ -49,8 +58,13 @@ export function AndroidDevT3SessionDetail({
     setSendError(null)
     setSelected(null)
     setLocalSteers([])
+    setOlderMessages([])
+    setPagedCursor(null)
+    setLoadingEarlier(false)
     pendingActionRef.current = null
-  }, [executorId, threadId])
+    previous.current = []
+    return () => { generation.current++ }
+  }, [api, executorId, threadId])
 
   const data = record(read.value)
   const session = record(data.session)
@@ -67,13 +81,70 @@ export function AndroidDevT3SessionDetail({
     provider: text(entry.provider),
     models: Array.isArray(entry.models) ? entry.models.map(item => String(item)).filter(Boolean) : [],
   })).filter(entry => entry.provider)
-  const activeProvider = (selected?.provider ?? text(session.provider)) || providers[0]?.provider || 'antigravity'
+  const activeProvider = (selected?.provider ?? text(session.provider)) || providers[0]?.provider || ''
   const activeModel = selected !== null ? selected.model : (text(session.model) || providers[0]?.models[0])
+  useEffect(() => {
+    const detail = record(read.value)
+    const current = records(detail.messages)
+    const old = previous.current
+    const start = old.findIndex(row => row.id === current[0]?.id)
+    if (!detail.hasMoreHistory || (old.length && start < 0)) {
+      setOlderMessages([])
+      setPagedCursor(null)
+    } else if (start > 0) {
+      setOlderMessages(older => [...older, ...old.slice(0, start)])
+    }
+    previous.current = current
+  }, [read.value])
   const serverMessages = records(data.messages)
+  const seenIds = new Set(serverMessages.map((m: ChatRecord) => text(m.id)).filter(Boolean))
+  const combinedMessages = [
+    ...olderMessages.filter((m: ChatRecord) => !seenIds.has(text(m.id))),
+    ...serverMessages,
+  ]
+  const historyCursor = pagedCursor ? pagedCursor.cursor : (text(data.historyCursor) || null)
+  const hasMoreHistory = pagedCursor ? pagedCursor.hasMore : data.hasMoreHistory === true
+  const runs = records(data.runs)
+  const activeRunId = [...runs].reverse().find(r => ['preparing', 'running', 'starting', 'waiting'].includes(text(r.status)))
   const serverUserTexts = new Set(
-    serverMessages.filter((m: ChatRecord) => text(m.kind) === 'user').map((m: ChatRecord) => text(m.text).trim()),
+    combinedMessages.filter((m: ChatRecord) => text(m.kind) === 'user').map((m: ChatRecord) => text(m.text).trim()),
   )
-  const pendingSteers = localSteers.filter(item => !serverUserTexts.has(item.text.trim()))
+  const pendingSteers = read.value ? localSteers.filter(item => !serverUserTexts.has(item.text.trim())) : []
+
+  const loadEarlier = async () => {
+    if (!historyCursor || loadingEarlier) return
+    const id = generation.current
+    setSendError(null)
+    setLoadingEarlier(true)
+    try {
+      const page = record(await api.request(`${detailPath}/history?cursor=${encodeURIComponent(historyCursor)}`, 'GET'))
+      if (id !== generation.current) return
+      const pageMessages = records(page.messages)
+      setOlderMessages(prev => [...new Map([...pageMessages, ...prev].map(row => [text(row.id), row])).values()])
+      setPagedCursor({ cursor: text(page.nextCursor) || null, hasMore: page.hasMoreHistory === true })
+    } catch {
+      if (id === generation.current) setSendError(devText(palette, 'log.loadError'))
+    } finally {
+      if (id === generation.current) setLoadingEarlier(false)
+    }
+  }
+
+  const handleInterrupt = async () => {
+    if (!canSend || interrupting || !activeRunId) return
+    setInterrupting(true)
+    try {
+      await api.request(
+        `${detailPath}/interrupt`,
+        'POST',
+        { runId: text(activeRunId.id) },
+      )
+      read.reload()
+    } catch (error) {
+      setSendError(error instanceof Error ? error.message : devText(palette, 'log.loadError'))
+    } finally {
+      setInterrupting(false)
+    }
+  }
 
   const openExternal = () => {
     if (externalUrl) void Linking.openURL(externalUrl).catch(() => undefined)
@@ -96,9 +167,9 @@ export function AndroidDevT3SessionDetail({
     try {
       const result = record(await api.request(`${detailPath}/send`, 'POST', {
         message: trimmed,
-        provider: activeProvider,
-        ...(activeModel ? { model: activeModel } : {}),
-        steer: true,
+        ...selected,
+        steer: Boolean(activeRunId),
+        ...(activeRunId ? { targetRunId: text(activeRunId.id) } : {}),
         clientActionId,
       }))
       if (result.delivered === true) {
@@ -106,6 +177,7 @@ export function AndroidDevT3SessionDetail({
         const notified = number(result.notifiedAgents) > 0 ? (launchingAgent ?? 'Agent') : null
         setLocalSteers(prev => [...prev, { id: clientActionId, text: trimmed, at: text(result.steeredAt), notified }])
         setDraft('')
+        read.reload()
       } else {
         setSendError('Message could not be delivered. Your draft was kept.')
       }
@@ -214,15 +286,20 @@ export function AndroidDevT3SessionDetail({
         </View>
       ) : null}
 
-      <ScrollView style={styles.timeline} contentContainerStyle={styles.timelineContent}>
-        {serverMessages.length === 0 && pendingSteers.length === 0 ? (
+      <ScrollView style={styles.timeline} contentContainerStyle={styles.timelineContent}
+        maintainVisibleContentPosition={{ minIndexForVisible: 1 }}>
+        {hasMoreHistory && historyCursor ? (
+          <NessieLoadMore title={chatText(palette, 'Earlier messages')}
+            state={{ status: loadingEarlier ? 'loading' : 'more' }} onPress={() => void loadEarlier()} />
+        ) : null}
+        {combinedMessages.length === 0 && pendingSteers.length === 0 ? (
           <Text style={{ color: theme.muted, fontSize: 14 }}>
             {canSend
               ? `Connected to ${machineLabel}. Type below to steer this session.`
-              : `Viewing local T3 session on ${machineLabel}. Link this computer as a Dev environment to stream history and steer from Nessie.`}
+              : chatText(palette, 'Loading…')}
           </Text>
         ) : null}
-        {serverMessages.map((msg: ChatRecord, idx: number) => (
+        {combinedMessages.map((msg: ChatRecord, idx: number) => (
           <View key={text(msg.id) || String(idx)} style={text(msg.kind) === 'user' ? styles.userRow : styles.assistantRow}>
             <View style={text(msg.kind) === 'user' ? styles.userBubble : null}>
               <Text style={{ color: theme.ink, fontSize: 14, lineHeight: 20 }}>{text(msg.text)}</Text>
@@ -282,7 +359,7 @@ export function AndroidDevT3SessionDetail({
           }}
           editable={canSend}
           multiline
-          placeholder={canSend ? 'Ask anything' : 'Read-only — link Dev environment'}
+          placeholder={canSend ? 'Ask anything' : chatText(palette, 'Loading…')}
           placeholderTextColor={theme.muted}
           style={[styles.input, { color: theme.ink }]}
         />
@@ -299,15 +376,20 @@ export function AndroidDevT3SessionDetail({
             {activeProvider.slice(0, 3).toUpperCase()} ▾
           </Text>
         </Pressable>
-        <Pressable
-          onPress={() => void handleSend()}
-          disabled={!canSend || !draft.trim() || sending}
-          accessibilityRole="button"
-          accessibilityLabel="Send"
-          style={[styles.sendBtn, canSend && draft.trim() && !sending ? styles.sendBtnReady : null]}
-        >
-          <Text style={{ color: canSend && draft.trim() ? '#09090b' : theme.muted, fontWeight: '700' }}>↑</Text>
-        </Pressable>
+        {canSend && activeRunId && !draft.trim() ? (
+          <NessieButton title={chatText(palette, 'Stop')} size="compact"
+            disabled={interrupting} onPress={() => void handleInterrupt()} />
+        ) : (
+          <Pressable
+            onPress={() => void handleSend()}
+            disabled={!canSend || !draft.trim() || sending}
+            accessibilityRole="button"
+            accessibilityLabel="Send"
+            style={[styles.sendBtn, canSend && draft.trim() && !sending ? styles.sendBtnReady : null]}
+          >
+            <Text style={{ color: canSend && draft.trim() ? '#09090b' : theme.muted, fontWeight: '700' }}>↑</Text>
+          </Pressable>
+        )}
       </View>
     </View>
   )

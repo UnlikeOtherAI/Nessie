@@ -7,6 +7,14 @@ use std::{
     time::{Duration, Instant},
 };
 
+fn report_resident(stage: &str) {
+    let pid = sysinfo::get_current_pid().expect("process id");
+    let mut system = sysinfo::System::new();
+    system.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[pid]), true);
+    let bytes = system.process(pid).expect("recognizer process").memory();
+    println!("{stage}: {} KiB resident", bytes / 1024);
+}
+
 fn main() {
     let directory = PathBuf::from(std::env::args().nth(1).expect("isolated model directory"));
     println!("Opening isolated dictation runtime");
@@ -47,6 +55,7 @@ fn main() {
         offset += 8 + size + size % 2;
     }
     let audio = STANDARD.encode(pcm.expect("wave data"));
+    report_resident("ready");
     let started = Instant::now();
     let text = model.transcribe(&audio).expect("transcription");
     assert!(
@@ -57,6 +66,11 @@ fn main() {
         "Recognized public sample in {:?}: {text}",
         started.elapsed()
     );
+    report_resident("after first transcription");
+    model.unload_if_idle(Duration::ZERO);
+    report_resident("after idle release");
+    assert_eq!(model.transcribe_segment(&audio).expect("cold continuous segment"), text);
+    report_resident("after continuous segment");
     let service = model.set_local_api(true).expect("enable service");
     let client = reqwest::blocking::Client::new();
     let endpoint = service.service_url.unwrap();
@@ -100,6 +114,7 @@ fn main() {
     assert_eq!(client.post(&endpoint).bearer_auth(&token).send().unwrap().status(), 401);
     model.set_local_api(false).unwrap();
     model.set_enabled(false).unwrap();
+    report_resident("after disable");
     assert!(model.transcribe(&audio).is_err());
     model.set_enabled(true).unwrap();
     println!("Local API: transcription, authorization, origin/host checks, PCM/body limits and key renewal and disabled-model refusal passed.");

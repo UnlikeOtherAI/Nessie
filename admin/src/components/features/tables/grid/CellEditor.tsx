@@ -37,9 +37,12 @@ export const CellEditor = ({ column, error, initialText, label, onCancel, onComm
     const element: HTMLElement | null = field.current
     if (!element) return
     element.focus()
-    if (element instanceof HTMLInputElement && element.type === 'text') {
-      element.setSelectionRange(element.value.length, element.value.length)
-    }
+    // A text field or a long-text box may open holding the key that started
+    // editing. The caret goes after what is there, so the next key is not put
+    // in front of it.
+    const takesFreeText = element instanceof HTMLTextAreaElement
+      || (element instanceof HTMLInputElement && element.type === 'text')
+    if (takesFreeText) element.setSelectionRange(element.value.length, element.value.length)
   }, [])
 
   // Set once the person has saved or abandoned with a key, so the blur that follows does not save a second time.

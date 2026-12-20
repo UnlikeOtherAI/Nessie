@@ -108,7 +108,7 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
 
   app.post(
     '/api/executor-daemon/heartbeat',
-    { config: { public: true } },
+    { config: { public: true }, bodyLimit: 4 * 1024 * 1024 },
     async (request, reply) => {
       const body = parseInput(ExecutorDaemonHeartbeatBodySchema, request.body, reply)
       if (!body) return reply

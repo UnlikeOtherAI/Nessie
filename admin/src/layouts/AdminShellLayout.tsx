@@ -221,7 +221,8 @@ const AuthenticatedAdminShellLayout = () => {
   // A phone on a section's list renders no lazy screen, so the router's own
   // idle preload of the conversation screen never runs there.
   useEffect(() => {
-    preloadWhenIdle(AgentDetailDrawer, KnowledgeProviderDoorway, { preload: preloadConversationScreenCode });
+    const rest = supportsNativeChat() ? [] : [{ preload: preloadConversationScreenCode }];
+    preloadWhenIdle(AgentDetailDrawer, KnowledgeProviderDoorway, ...rest);
   }, []);
   useRecordRecentChannelVisits();
   useAppViewport();

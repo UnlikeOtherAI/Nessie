@@ -63,6 +63,22 @@ overwrite this one. Large files use multipart S3 upload with short-lived
 credentials restricted to this prefix, derived from the existing downloads
 publisher; credentials never enter the app or repository.
 
+## Decoder lifetime
+
+On iOS, a verified installation can report ready before the ONNX decoder loads.
+The first transcription or keyboard activation loads it. Check a second recording
+within 90 seconds, then try another after 90 seconds of inactivity. Backgrounding
+the app releases an idle decoder unless a keyboard session needs it. A memory
+warning during recognition defers cleanup until the current request finishes.
+Check that returning from the keyboard still delivers the complete transcript.
+
+On desktop, the model selection stays on disk. The first transcription loads
+the model and the monitor releases it after three idle minutes. An active note
+keeps the decoder between segments. Run the native dictation `verify` example
+in release mode on macOS to exercise transcription, forced idle eviction,
+reloading and disabling. Compare the process's resident memory after each
+step. The size of the model download does not measure resident memory.
+
 ## Ownership and eligibility
 
 The browser fixture exercises the shared native-settings doorway and window-open

@@ -13,6 +13,7 @@ internal class OfficeRenderer(
     private val html = StringBuilder()
     private val charts = mutableListOf<OfficeChart>()
     private var visible = false
+    private var drawingId = 0
     private var relations = emptyMap<String, String>()
     private val colors = Regex("[0-9A-Fa-f]{6}")
     private val slideTemplates = mutableMapOf<String, SlideLayer>()
@@ -166,7 +167,8 @@ internal class OfficeRenderer(
             val showMaster = !root["showMasterSp"].isOff() && !layout?.root?.get("showMasterSp").isOff()
             val palette = SlidePalette(slide, layout, master)
             val background = slideBackground(slide, layout, master, palette)
-            emit("<div class='slide' style='min-height:${slideHeight}px;$background'>")
+            emit("<div class='slide' style='isolation:isolate;min-height:${slideHeight}px;${background.css}'>")
+            if (background.contours != null) emit(slidePaint(++drawingId, null, null, background))
             for (layer in listOfNotNull(master, layout, slide)) {
                 if (layer === master && !showMaster) continue
                 relations = layer.assets
@@ -192,43 +194,42 @@ internal class OfficeRenderer(
                     } else null
                     // Template placeholders supply geometry. Their editing prompts are never slide content.
                     val transform = transform(shape) ?: layoutShape?.let(::transform) ?: masterShape?.let(::transform)
-                    slideShape(shape, transform, width, height, slideHeight, palette)
+                    slideShape(shape, transform, width, height, slideHeight.toDouble(), palette)
                 }
             }
             emit("</div>")
         }
     }
 
-    private class SlideLayer(val root: OfficeNode, val assets: Map<String, String>) {
-        val shapes = root.child("cSld")?.child("spTree")?.children.orEmpty()
-            .filter { it.name in setOf("sp", "pic", "graphicFrame", "grpSp", "cxnSp") }
+    private inner class SlideLayer(val root: OfficeNode, val assets: Map<String, String>) {
+        val shapes = root.child("cSld")?.child("spTree")?.slideChildren().orEmpty()
     }
 
     // Backgrounds are inherited separately from the master shape tree. A local
     // noFill is an explicit override and images belong to the defining part.
-    private fun slideBackground(slide: SlideLayer, layout: SlideLayer?, master: SlideLayer?, palette: SlidePalette): String {
+    private fun slideBackground(slide: SlideLayer, layout: SlideLayer?, master: SlideLayer?, palette: SlidePalette): SlideFill {
         val layers = listOfNotNull(slide, layout, master)
-        val owner = layers.firstOrNull { it.root.child("cSld")?.child("bg") != null } ?: return ""
-        val bg = owner.root.child("cSld")?.child("bg") ?: return ""
+        val owner = layers.firstOrNull { it.root.child("cSld")?.child("bg") != null } ?: return SlideFill()
+        val bg = owner.root.child("cSld")?.child("bg") ?: return SlideFill()
         val properties = bg.child("bgPr")
         val reference = bg.child("bgRef")
         val style = reference?.get("idx")?.toIntOrNull()?.takeIf { it in 1001..2000 }?.let {
             palette.theme?.root?.nested("bgFillStyleLst")?.firstOrNull()?.children?.getOrNull(it - 1001)
         }
-        val fill = properties?.children?.firstOrNull { it.name.endsWith("Fill") } ?: style ?: reference ?: return ""
+        val fill = properties?.children?.firstOrNull { it.name.endsWith("Fill") } ?: style ?: reference ?: return SlideFill()
         if (fill.name == "blipFill") {
             val assets = if (properties == null) palette.theme?.assets else owner.assets
-            val path = assets?.get(fill.child("blip")?.get("embed")) ?: return ""
-            if (!path.startsWith("ppt/media/")) return ""
-            val data = archive.media(path)?.let(image) ?: return ""
+            val path = assets?.get(fill.child("blip")?.get("embed")) ?: return SlideFill()
+            if (!path.startsWith("ppt/media/")) return SlideFill()
+            val data = archive.media(path)?.let(image) ?: return SlideFill()
             visible = true
-            return "background:url(\"$data\") center/100% 100% no-repeat;"
+            return SlideFill("background:url(\"$data\") center/100% 100% no-repeat;")
         }
         if (fill.name == "gradFill") return palette.gradient(fill, reference)
-        val color = palette.rgb(fill, reference) ?: return ""
+        val color = palette.rgb(fill, reference) ?: return SlideFill()
         val light = 299 * color.take(2).toInt(16) + 587 * color.substring(2, 4).toInt(16) +
             114 * color.takeLast(2).toInt(16) > 128000
-        return "background-color:#$color;color:" + (if (light) "#000;" else "#fff;")
+        return SlideFill("background-color:#$color;color:" + (if (light) "#000;" else "#fff;"))
     }
 
     private inner class SlidePalette(
@@ -255,26 +256,29 @@ internal class OfficeRenderer(
                 else value.toIntOrNull()?.div(1000.0))?.takeIf { it in 0.0..100.0 }
         }
 
-        fun gradient(fill: OfficeNode, reference: OfficeNode? = null): String {
+        fun gradient(fill: OfficeNode, reference: OfficeNode? = null): SlideFill {
             val stops = fill.nested("gs").mapNotNull { stop ->
                 val color = rgb(stop, reference) ?: return@mapNotNull null
-                val percent = percentage(stop["pos"])
-                // Adjacent stops at the same position produce a hard boundary.
-                if (percent != null) "#$color $percent%" else "#$color"
+                SlideStop(color, percentage(stop["pos"]))
             }.take(32).toList()
-            if (stops.size < 2) return ""
+            if (stops.size < 2) return SlideFill()
+            val css = stops.joinToString(",") { stop ->
+                "#" + stop.rgb + (stop.position?.let { " $it%" } ?: "")
+            }
             val path = fill.child("path")
             if (path != null) {
-                // DrawingML insets are measured from each of the four edges.
                 val rect = path.child("fillToRect")
-                fun center(start: String, end: String): Double =
-                    (100.0 + (percentage(rect?.get(start)) ?: 0.0) - (percentage(rect?.get(end)) ?: 0.0)) / 2
+                fun inset(edge: String) = percentage(rect?.get(edge)) ?: 0.0
+                if (path["path"] in setOf("rect", "shape")) {
+                    return SlideFill(contours = SlideContours(path["path"] == "shape",
+                        inset("l"), inset("t"), inset("r"), inset("b"), stops))
+                }
+                fun center(start: String, end: String) = (100.0 + inset(start) - inset(end)) / 2
                 val at = "${center("l", "r")}% ${center("t", "b")}%"
-                val shape = if (path["path"] == "circle") "circle" else "ellipse"
-                return "background:radial-gradient($shape at $at,${stops.joinToString(",")});"
+                return SlideFill("background:radial-gradient(circle at $at,$css);")
             }
             val angle = (fill.child("lin")?.get("ang")?.toLongOrNull() ?: 0L) / 60000.0
-            return "background:linear-gradient(${90 + angle}deg,${stops.joinToString(",")});"
+            return SlideFill("background:linear-gradient(${90 + angle}deg,$css);")
         }
     }
 
@@ -299,6 +303,10 @@ internal class OfficeRenderer(
         }
     }
 
+    private fun OfficeNode.slideChildren() = children.filter {
+        it.name in setOf("sp", "pic", "graphicFrame", "grpSp", "cxnSp")
+    }
+
     private fun nonVisual(shape: OfficeNode) = shape.children.firstOrNull { it.name.startsWith("nv") }
 
     private fun placeholder(shape: OfficeNode): Placeholder? {
@@ -313,35 +321,56 @@ internal class OfficeRenderer(
         shape.child("spPr")?.child("xfrm") ?: shape.child("grpSpPr")?.child("xfrm") ?: shape.child("xfrm")
 
     private fun slideShape(
-        shape: OfficeNode, transform: OfficeNode?, width: Long, height: Long, slideHeight: Int, palette: SlidePalette,
+        shape: OfficeNode, transform: OfficeNode?, width: Long, height: Long, slideHeight: Double, palette: SlidePalette,
+        originX: Long = 0, originY: Long = 0,
     ) {
         val offset = transform?.child("off")
         val extent = transform?.child("ext")
         val x = offset?.get("x")?.toLongOrNull()
         val y = offset?.get("y")?.toLongOrNull()
         val w = extent?.get("cx")?.toLongOrNull()
-        if (x == null || y == null || w == null || w <= 0) {
-            blocks(shape)
+        val h = extent?.get("cy")?.toLongOrNull()
+        val group = shape.name == "grpSp"
+        if (x == null || y == null || w == null || w <= 0 || group && (h == null || h <= 0)) {
+            if (!group) blocks(shape)
+            else for (child in shape.slideChildren()) if (!shapeHidden(child)) {
+                slideShape(child, this.transform(child), width, height, slideHeight, palette, originX, originY)
+            }
             return
         }
-        val left = (100.0 * x / width).coerceIn(0.0, 98.0)
-        val top = (slideHeight.toDouble() * y / height).coerceIn(0.0, slideHeight.toDouble())
-        val span = (100.0 * w / width).coerceIn(2.0, 100.0 - left)
+        val left = (100.0 * (x.toDouble() - originX) / width).coerceIn(-100.0, 100.0)
+        val top = (slideHeight * (y.toDouble() - originY) / height).coerceIn(-slideHeight, slideHeight)
+        val span = (100.0 * w / width).coerceIn(0.0, 100.0)
+        val boxHeight = h?.let { (slideHeight * it / height).coerceIn(0.0, slideHeight) }
+        if (group && h != null && boxHeight != null) {
+            // Group children use chOff/chExt coordinates, including nested groups.
+            val start = transform?.child("chOff")
+            val size = transform?.child("chExt")
+            val childX = start?.get("x")?.toLongOrNull() ?: 0L
+            val childY = start?.get("y")?.toLongOrNull() ?: 0L
+            val childW = size?.get("cx")?.toLongOrNull()?.takeIf { it > 0 } ?: w
+            val childH = size?.get("cy")?.toLongOrNull()?.takeIf { it > 0 } ?: h
+            emit("<div style='position:absolute;left:$left%;top:${top}px;width:$span%;height:${boxHeight}px;" +
+                "transform:${slideTransform(transform)};'>")
+            for (child in shape.slideChildren()) if (!shapeHidden(child)) {
+                slideShape(child, this.transform(child), childW, childH, boxHeight, palette, childX, childY)
+            }
+            emit("</div>")
+            return
+        }
         val props = shape.child("spPr")
-        val geometry = props?.child("prstGeom")?.get("prst")
         val reference = shape.child("style")?.child("fillRef")
         val fill = props?.child("gradFill")?.let { palette.gradient(it, reference) }
-            ?: palette.rgb(props?.child("solidFill"), reference)?.let { "background-color:#$it;" }
-        val boxHeight = extent?.get("cy")?.toLongOrNull()?.let {
-            (slideHeight.toDouble() * it / height).coerceIn(0.0, slideHeight.toDouble())
-        }
-        val decoration = if (fill != null && boxHeight != null && boxHeight > 0 &&
-            (geometry == "rect" || geometry == "ellipse")) {
-            visible = true
-            val radius = if (geometry == "ellipse") "border-radius:50%;" else ""
-            "min-height:${boxHeight}px;$fill$radius"
+            ?: palette.rgb(props?.child("solidFill"), reference)?.let { SlideFill("background-color:#$it;") }
+        val paint = if (fill != null && boxHeight != null && boxHeight > 0) {
+            slidePaint(++drawingId, props, transform, fill)
         } else ""
+        val decoration = if (paint.isNotEmpty()) "isolation:isolate;height:${boxHeight}px;" else ""
         emit("<div style='position:absolute;left:$left%;top:${top}px;width:$span%;$decoration'>")
+        if (paint.isNotEmpty()) {
+            visible = true
+            emit(paint)
+        }
         blocks(shape)
         emit("</div>")
     }

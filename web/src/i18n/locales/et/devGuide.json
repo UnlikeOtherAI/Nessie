@@ -29,7 +29,7 @@
       "<strong>Iga arendaja paigaldab selle ja logib sisse ise.</strong> Nessie ei paigalda T3 Code'i, ei sisalda sellest midagi ega asenda seda.",
       "<strong>Nessie ühendub sellega väljastpoolt, rakendusena</strong>, ja ainult siis, kui arendaja seda soovib. Arendaja kinnitab ühenduse T3 Code'is ja saab selle seal tühistada.",
       "<strong>Lõim, mille Nessie pileti jaoks alustab, on tavaline T3 Code'i lõim.</strong> See kuvatakse T3 Code'i enda rakendustes arendaja teiste lõimede kõrval.",
-      "<strong>Lõimedele vastad ja neid juhid T3 Code'is.</strong> Dev näitab ainult lugemiseks, mida lõim tegi, ja avab selle T3 Code'is nupuga <strong>Open in T3 Code</strong> (Ava T3 Code'is).",
+      "Ava jaotises Dev kohalik T3 Code’i seanss, et lugeda varasemaid sõnumeid, saata juhiseid või peatada töö. Uuesti sisse logida pole vaja.",
       "<strong>Nessie loeb ainult lõimi, mida ta ise piletite jaoks alustas.</strong> Arendaja teisi T3 Code'i lõimi Nessie kunagi ei loetle ega loe. Ülesandel näete tööharu ja viimati kasutatud mudelit. Pärast ühenduse katkemist jätkake sama seanssi. Pärast iga muudatuste saatmist on vaja uut ülevaatust. Arvuti omanik kinnitab iga seadistustaotluse eraldi. Dev-vaates saab piletite vestlusi ainult lugeda."
     ],
     "native": "Kodeerimisseansid, mida Nessie Computer ise käitab, töötavad nagu enne: need on samades loendites ja omanik vastab neile seansi lehel Devis."
