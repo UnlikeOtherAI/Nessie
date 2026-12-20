@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Steady iOS launch colours and translucent bottom tab bar",
+  "changes": [
+    "The iPhone tab bar stays transparent over the menu and page behind it instead of showing a solid white strip underneath, and matches the dark or light backdrop so the active tab stays readable on iOS 26.",
+    "The iOS app caches the team palette synchronously for launch and ignores temporary loading styles until the page is ready, stopping the top navigation bar and status bar from appearing uncoloured and popping into place.",
+    "Theme and Focus mode switches now deliver one atomic palette and animate the navigation bar, status bar, list, tab bar, chat surface, and background together on a single 300ms curve."
+  ]
+}

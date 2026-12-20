@@ -482,19 +482,27 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   organisation theme changes refresh the catalogue for the affected scope.
   Clients read the saved settings again on reconnect and foreground.
 - **`theme` and `bg` — the page publishes the chrome palette.**
-  `NativeChromeThemeBridge` (`admin/src/bridges/`) renders an empty
-  `.native-chrome-palette` element as a direct child of `.admin-frame` and
-  posts `theme` (with `chromeSource: 'page'`) and `bg` read from it: on mount,
-  on a `data-theme` change, on an organisation-palette change and on a focus
-  toggle. `admin/src/styles.css` lists that element in every rule that gives
-  the chrome its own palette — a theme's chrome scope (Nessie's navy) and focus
-  mode — so a theme whose chrome differs from its work surface reaches the
-  native header, the iPad chrome and the status bar **by CSS alone, with no
-  native release**. The shell used to read `--rail`/`--tx` off the document
-  root, which under such a theme is the white work surface: that is how the
-  iPhone and iPad top bars stayed white under Nessie.
-  `admin/test/native-chrome-theme.test.ts` fails a chrome rule that forgets
-  the element.
+  `NativeChromeThemeBridge` (`admin/src/bridges/`) renders two empty,
+  non-transitioning probes (`.native-chrome-palette` and `.native-content-palette`)
+  as direct children of `.admin-frame` and posts `theme` (with `chromeSource: 'page'`
+  and `background` carried atomically alongside the chrome, list, and chat colours)
+  plus `bg` for legacy shells: on mount (`useLayoutEffect`), on a `data-theme`
+  change, on an organisation-palette change and on a focus toggle.
+  `admin/src/styles.css` lists those probes in every chrome and focus work-surface
+  rule (outside the 300ms transition block), so a theme or focus toggle delivers
+  the complete final target palette in one message and the native shell animates
+  header, status bar, list, tab bar, chat palette, and backdrop together on one
+  300ms curve. While `boot-theme.js` still holds `data-appearance="pending"`, the
+  injected script (`mobile/src/lib/webview-inject.ts`) suppresses `theme`/`bg` and
+  the shell keeps its synchronously cached pure-colour startup snapshot
+  (`ChannelsHomeCache.readStartupTheme` / `readStartupPalette`, cleared on sign-out)
+  so cold launch never flashes unstyled white chrome. `admin/src/styles.css` lists
+  that element in every rule that gives the chrome its own palette — a theme's
+  chrome scope (Nessie's navy) and focus mode — so a theme whose chrome differs
+  from its work surface reaches the native header, the iPad chrome and the status
+  bar **by CSS alone, with no native release**.
+  `admin/test/native-chrome-theme.test.ts` fails a chrome or focus rule that forgets
+  either probe.
 
   `theme` also carries `listSurface`, `listText` and `listTextMuted`: the
   background, `--tx` and `--tx2` of the navigation list the creation control

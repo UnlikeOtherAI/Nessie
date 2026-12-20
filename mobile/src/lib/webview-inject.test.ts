@@ -436,3 +436,55 @@ test('Android tablet sidebar reserves no dock or phone creation clearance on fir
   assert.match(css, /--nessie-native-bottom-overlay: 0px/)
   assert.doesNotMatch(css, /--nessie-native-creation-clearance/)
 })
+
+test('suppresses theme and backdrop posts while boot-theme marks appearance pending or chrome probe exists', () => {
+  const runWith = ({
+    appearance,
+    hasChromeProbe,
+  }: {
+    appearance?: string
+    hasChromeProbe?: boolean
+  }): Record<string, unknown>[] => {
+    const messages: Record<string, unknown>[] = []
+    const document = {
+      body: {},
+      documentElement: {
+        getAttribute: (name: string): string | null => (name === 'data-appearance' ? appearance ?? null : null),
+      },
+      head: { appendChild: (): void => undefined },
+      addEventListener: (): void => undefined,
+      createElement: (): FakeElement => ({}),
+      getElementById: (): null => null,
+      querySelector: (selector: string): FakeElement | null =>
+        hasChromeProbe && selector === '.native-chrome-palette' ? {} : null,
+    }
+    const window = {
+      __nessieNativeShell: { formFactor: 'phone', platform: 'ios' },
+      addEventListener: (): void => undefined,
+      location: { protocol: 'file:' },
+      ReactNativeWebView: {
+        postMessage: (message: string): void => {
+          messages.push(JSON.parse(message) as Record<string, unknown>)
+        },
+      },
+    }
+    class FakeMutationObserver {
+      constructor(_callback: () => void) {}
+      observe(): void {}
+    }
+    const getComputedStyle = () => ({
+      backgroundColor: 'rgb(255, 255, 255)',
+      colorScheme: 'light',
+      getPropertyValue: (name: string) => (name === '--rail' ? '#f4f5f7' : '#ffffff'),
+    })
+    const runInjectedScript = new Function('window', 'document', 'MutationObserver', 'getComputedStyle', INJECTED)
+    runInjectedScript(window, document, FakeMutationObserver, getComputedStyle)
+    return messages
+  }
+
+  assert.deepEqual(runWith({ appearance: 'pending' }), [])
+  assert.deepEqual(runWith({ hasChromeProbe: true }), [])
+  const readyTypes = runWith({ appearance: 'ready' }).map((message) => message.type)
+  assert.ok(readyTypes.includes('theme'))
+  assert.ok(readyTypes.includes('bg'))
+})

@@ -183,11 +183,13 @@ export function useNativeChatPreview(
     setCreationOwner(null)
     sendNativeStack({ t: 'reset' })
     clientsStackGeneration.current = null
-    setStackTop(NATIVE_STACK_IDLE)
+    // The native stack decides whether `reset` clears a cached cold-start home
+    // or leaves it on screen while the WebView boots, and reports its own state.
+    if (!capabilities.nativeStack) setStackTop(NATIVE_STACK_IDLE)
     liveColumns.current = []
     liveAdmissions.current = []
     chatModule?.retire(''); setAdmissions([]); setColumnState([]); setDestination(null); setWebMenuOpen(false)
-  }, [])
+  }, [capabilities.nativeStack])
   const leaveClientsStack = useCallback(() => {
     if (clientsStackGeneration.current === null) return
     clientsStackGeneration.current = null

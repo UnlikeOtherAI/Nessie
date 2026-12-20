@@ -179,6 +179,24 @@ final class ChannelsHomeCache: @unchecked Sendable {
     let teamID: String
   }
 
+  private struct StartupThemePayload: Decodable {
+    let type: String?
+    let accent: String?
+    let accentStrong: String?
+    let background: String?
+    let chatColors: [String: String]?
+    let focusModeEnabled: Bool?
+    let headerSurface: String?
+    let headerText: String?
+    let listSurface: String?
+    let listText: String?
+    let listTextMuted: String?
+    let onAccent: String?
+    let surface: String?
+    let text: String?
+    let textMuted: String?
+  }
+
   static let shared = ChannelsHomeCache()
   private static let maxScopeFiles = 8
   private static let themeDefaultsKey = "nessie.startup.theme.v1"
@@ -285,6 +303,50 @@ final class ChannelsHomeCache: @unchecked Sendable {
 
   func readStartupTheme() -> String? {
     defaults.string(forKey: Self.themeDefaultsKey)
+  }
+
+  /// Pure colour tokens derived from the persisted startup theme so native
+  /// stacks paint with the cached team palette before React delivers props.
+  func readStartupPalette() -> [String: String] {
+    guard let raw = readStartupTheme(),
+      let data = raw.data(using: .utf8),
+      let payload = try? JSONDecoder().decode(StartupThemePayload.self, from: data),
+      payload.type == "theme"
+    else { return [:] }
+    func nonEmpty(_ value: String?) -> String? {
+      guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else {
+        return nil
+      }
+      return trimmed
+    }
+    var values: [String: String] = [:]
+    if let chatColors = payload.chatColors {
+      for (key, value) in chatColors {
+        if let clean = nonEmpty(value) { values[key] = clean }
+      }
+    }
+    let list = nonEmpty(payload.listSurface) ?? nonEmpty(payload.surface)
+    let surface = nonEmpty(payload.chatColors?["surface"]) ?? nonEmpty(payload.background) ?? nonEmpty(payload.surface)
+    let rail = nonEmpty(payload.headerSurface) ?? list
+    let text = nonEmpty(payload.chatColors?["text"]) ?? nonEmpty(payload.text) ?? nonEmpty(payload.headerText)
+    let textMuted = nonEmpty(payload.chatColors?["textMuted"]) ?? nonEmpty(payload.textMuted)
+    let ink = nonEmpty(payload.listText) ?? text
+    let muted = nonEmpty(payload.listTextMuted) ?? textMuted
+    let railInk = nonEmpty(payload.headerText) ?? text
+    let link = nonEmpty(payload.chatColors?["link"]) ?? nonEmpty(payload.accentStrong)
+    if let surface { values["surface"] = surface }
+    if let text { values["text"] = text }
+    if let textMuted { values["textMuted"] = textMuted }
+    if let link { values["link"] = link }
+    if let list { values["list"] = list }
+    if let ink { values["ink"] = ink }
+    if let muted { values["muted"] = muted }
+    if let rail { values["rail"] = rail }
+    if let railInk { values["railInk"] = railInk }
+    if let accent = nonEmpty(payload.accent) { values["accent"] = accent }
+    if let onAccent = nonEmpty(payload.onAccent) { values["onAccent"] = onAccent }
+    if let focused = payload.focusModeEnabled { values["focus"] = focused ? "true" : "false" }
+    return values
   }
 
   func saveStartupTabs(_ json: String) {

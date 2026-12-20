@@ -67,11 +67,15 @@ export const IphoneNativeTabBar = ({
 
 const styles = StyleSheet.create({
   host: {
+    backgroundColor: 'transparent',
     bottom: 0,
     left: 0,
     position: 'absolute',
     right: 0,
     zIndex: 20,
   },
-  scene: { flex: 1 },
+  scene: {
+    backgroundColor: 'transparent',
+    flex: 1,
+  },
 })

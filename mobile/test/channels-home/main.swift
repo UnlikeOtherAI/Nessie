@@ -225,13 +225,26 @@ precondition(cache.load(endpoint: apiOrigin, userID: me, organizationID: "org-1"
 let afterExpiry = now.addingTimeInterval(CachedChannelsHome.maxAge + 10)
 precondition(cache.loadLastActive(endpoint: apiOrigin, now: afterExpiry) == nil)
 
-// Startup chrome helpers persist synchronously and clear on sign-out.
+// Startup chrome helpers persist synchronously, decode colour tokens for Swift boot, and clear on sign-out.
 cache.saveSync(snapshotA)
-cache.saveStartupTheme(##"{"type":"theme","accent":"#0266fa"}"##)
+cache.saveStartupTheme(##"{"type":"theme","accent":"#853a8c","accentStrong":"#d9a7df","background":"#562d57","focusModeEnabled":false,"headerSurface":"#3d123e","headerText":"#fbf0fd","listSurface":"#562d57","listText":"#fbf0fd","listTextMuted":"#e7d6ee","onAccent":"#ffffff","surface":"#633b65","text":"#fbf0fd","textMuted":"#e7d6ee","chatColors":{"surface":"#ffffff","text":"#1d1d1d","link":"#0266fa"}}"##)
 cache.saveStartupTabs(#"[{"id":"channels","path":"/channels","title":"Channels"}]"#)
 precondition(cache.readStartupTheme() != nil && cache.readStartupTabs() != nil)
+let startupPalette = cache.readStartupPalette()
+precondition(startupPalette["rail"] == "#3d123e")
+precondition(startupPalette["railInk"] == "#fbf0fd")
+precondition(startupPalette["list"] == "#562d57")
+precondition(startupPalette["ink"] == "#fbf0fd")
+precondition(startupPalette["muted"] == "#e7d6ee")
+precondition(startupPalette["surface"] == "#ffffff")
+precondition(startupPalette["text"] == "#1d1d1d")
+precondition(startupPalette["link"] == "#0266fa")
+precondition(startupPalette["accent"] == "#853a8c")
+precondition(startupPalette["focus"] == "false")
+precondition(startupPalette["teamName"] == nil && startupPalette["userName"] == nil)
 cache.clearAll()
 precondition(!cache.hasLastActive(endpoint: apiOrigin, now: now))
 precondition(cache.readStartupTheme() == nil && cache.readStartupTabs() == nil)
+precondition(cache.readStartupPalette().isEmpty)
 
 print("channels home checks passed")

@@ -222,7 +222,10 @@ struct ChatAccountMenu: View {
 }
 
 final class ChatPalette: ObservableObject {
-  @Published var values: [String: String] = [:]
+  @Published var values: [String: String]
+  init(values: [String: String] = [:]) {
+    self.values = values
+  }
   func color(_ key: String, default fallback: Color) -> Color {
     Self.css(values[key], default: fallback)
   }
