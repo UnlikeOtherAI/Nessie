@@ -63,7 +63,9 @@ export const NewTableDialog = ({
     <FormDialog
       cancelLabel={common('cancel')}
       error={error}
+      initialFocusRef={nameRef}
       largeClose={false}
+      noValidate
       onClose={close}
       onSubmit={submit}
       open={open}
