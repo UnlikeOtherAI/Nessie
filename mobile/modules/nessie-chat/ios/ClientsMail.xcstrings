@@ -4363,6 +4363,12 @@
             "value": "Die Antwort auf die Einladung konnte nicht gesendet werden."
           }
         },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not send your response to the invitation."
+          }
+        },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
