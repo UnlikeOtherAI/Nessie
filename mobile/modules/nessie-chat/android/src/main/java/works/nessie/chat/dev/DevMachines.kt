@@ -288,7 +288,7 @@ private fun DevUseSettings(
                 if (it == "any") write(payload(true))
             }
             if (mode != "any") {
-                NessieTextField(zone, { zone = it }, session.dev("availability.zone"), enabled = enabled)
+                DevAvailabilityZone(session, zone, enabled) { zone = it }
                 val names = java.text.DateFormatSymbols(session.copy.locale).weekdays
                 devDays.forEachIndexed { index, day ->
                     val label = names[(index + 1) % 7 + 1]
@@ -311,3 +311,22 @@ private fun DevUseSettings(
         }
     }
 }
+
+@Composable
+private fun DevAvailabilityZone(session: PageSession, zone: String, enabled: Boolean, choose: (String) -> Unit) {
+    val title = session.dev("availability.zone")
+    var choosing by remember { mutableStateOf(false) }
+    val open: (() -> Unit)? = if (enabled) {
+        { choosing = true }
+    } else null
+    NessieListRow(title, subtitle = zone.replace('_', ' '), accessory = NessieRowAccessory.Chevron, onClick = open)
+    if (choosing && enabled) {
+        val options = remember(zone) { devAvailabilityZoneOptions(zone) }
+        NessieSelectSheet(title, true, { choosing = false }, options, title, zone, choose)
+    }
+}
+
+internal fun devAvailabilityZoneOptions(current: String): List<NessieOption<String>> =
+    TimeZone.getAvailableIDs().filter { '/' in it || it == "UTC" || it == current }.sorted().map {
+        NessieOption(it, it.replace('_', ' '))
+    }
