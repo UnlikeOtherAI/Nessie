@@ -35187,3 +35187,4 @@ var ClientsRenderer = (function (exports) {
     return exports;
 
 })({});
+if (typeof module !== "undefined" && module.exports) module.exports = ClientsRenderer;

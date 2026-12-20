@@ -82,9 +82,9 @@ test('the native sheet reaches the same handler and hears whether to offer Ticke
   const bridge = read('layouts/admin-shell/NativeCreationBridge.tsx')
   assert.match(bridge, /\} else if \(action === 'ticket'\) \{\n\s+onCreateTicket\?\.\(\)/)
   assert.match(bridge, /NATIVE_CREATION_OPTIONS_MESSAGE_TYPE = 'nessie:creation-options'/)
-  assert.match(bridge, /postCreationOptions\(window as NativeCreationWindow, \{ suspended, ticket: offersTicket \}\)/)
+  assert.match(bridge, /postCreationOptions\(window as NativeCreationWindow, \{ project: offersProject, suspended, ticket: offersTicket \}\)/)
   // Sign-out takes the row away with the shell.
-  assert.match(bridge, /postCreationOptions\(window as NativeCreationWindow, \{ suspended: false, ticket: false \}\)/)
+  assert.match(bridge, /postCreationOptions\(window as NativeCreationWindow, \{ project: false, suspended: false, ticket: false \}\)/)
   // An open dialog stands the control down: the same modal count the iPad's column uses.
   assert.match(bridge, /useEffect\(\(\) => subscribeNativeChromeSuspended\(setSuspended\), \[\]\)/)
 })

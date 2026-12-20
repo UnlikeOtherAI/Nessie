@@ -160,7 +160,7 @@
       "Një makinë: te <strong>Disponueshmëria</strong>, caktoni çfarë është makina, orët për seancat e kodimit dhe build-et, <strong>Seanca njëherësh</strong> dhe <strong>Huazo ekipit</strong>, ose shtypni <strong>Pauzo gjithë punën</strong> ose <strong>Vazhdo punën</strong>. Çdo zgjedhje ruhet kur e bëni. Orët përdorin zonën kohore që shfaqet nën ditët."
     ],
     "pages": "Skedat <strong>Monitorimi</strong> dhe <strong>Seancat</strong> të një makine, <strong>Ngarkesa drejtpërdrejt</strong> te <strong>Makinat</strong>, <strong>CI që dështon</strong> dhe një seancë që Nessie Computer e ekzekuton vetë hapen brenda aplikacionit si të njëjtat faqe që shfaq shfletuesi. Mbrapa ju kthen aty ku ishit. Një telefon i mbajtur anash e shfaq gjithë Dev si faqe. Biletat, makinat dhe ata që mund t’i ndryshojnë janë të njëjtë si në shfletues.",
-    "android": "Në Android, aplikacioni e shfaq Dev si të njëjtat faqe me shfletuesin."
+    "android": "Në Android, hapni Më shumë dhe zgjidhni Dev për të parë kërkesat, për të lexuar regjistrat e sesioneve ose për të ndryshuar disponueshmërinë e një kompjuteri."
   },
   "words": {
     "title": "Çfarë do të thonë fjalët",

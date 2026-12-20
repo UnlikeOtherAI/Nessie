@@ -160,7 +160,7 @@
       "Mašīna: sadaļā <strong>Availability</strong> iestatiet, kas ir mašīna, stundas kodēšanas sesijām un būvējumiem, <strong>Sessions at once</strong> un <strong>Lend to the team</strong> vai nospiediet <strong>Pause all work</strong> vai <strong>Resume work</strong>. Katra izvēle tiek saglabāta uzreiz. Stundām tiek izmantota laika josla, kas parādīta zem dienām."
     ],
     "pages": "Mašīnas cilnes <strong>Monitor</strong> un <strong>Sessions</strong>, <strong>Live load</strong> lapā <strong>Machines</strong>, <strong>Failing CI</strong> un sesija, ko Nessie Computer palaiž pats, lietotnē atveras kā tās pašas lapas, ko rāda pārlūks. Atpakaļ aizved jūs uz vietu, kur bijāt. Sāniski turēts tālrunis visu Dev rāda kā lapas. Uzdevumi, mašīnas un tas, kas tos drīkst mainīt, ir tādi paši kā pārlūkā.",
-    "android": "Android lietotne rāda Dev kā tās pašas lapas, ko pārlūks."
+    "android": "Android ierīcē atveriet sadaļu Vairāk un izvēlieties Dev, lai skatītu pieteikumus, lasītu sesiju žurnālus vai mainītu datora pieejamību."
   },
   "words": {
     "title": "Ko nozīmē vārdi",

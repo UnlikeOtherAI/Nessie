@@ -12,7 +12,7 @@ export type NativeShellInfo = {
   teamPicker?: boolean
   channelsHome?: boolean
   chatPreview?: boolean
-  androidPages?: boolean
+  androidPages?: boolean | 2
   /**
    * This build presents the page's screens in a system navigation stack: all
    * of them on a phone, the detail beside its own list column on an iPad.
@@ -121,8 +121,10 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
     && info.chatPreview && info.chatApiOrigin
   const dev = ((clients && info.formFactor !== 'large-phone-landscape') || previewPages) && devSections.length > 0
   const chatCapabilities = {
-    ...(info.androidPages && info.platform === 'android' && info.app === 'nessie' &&
-      info.formFactor === 'phone' && info.chatApiOrigin ? { androidPages: 1, chatApiOrigin: info.chatApiOrigin } : {}),
+    ...(info.androidPages && info.platform === 'android' && info.app === 'nessie' && info.chatApiOrigin
+      && (info.formFactor === 'phone' || (info.androidPages === 2 && info.formFactor !== 'ipad'))
+      ? { androidPages: info.androidPages === 2 ? 2 : 1, chatApiOrigin: info.chatApiOrigin,
+        ...(info.androidPages === 2 ? { menuColumns: 1, channelPanels: 1, conversationSections: 1 } : {}) } : {}),
     ...(info.nativeStack ? { nativeStack: 1 } : {}),
     ...(info.chatPreview ? { chatPreview: 2, menuColumns: 1, channelPanels: 1, conversationSections: 1 } : {}),
     ...(info.chatPreview || clients ? { chatApiOrigin: info.chatApiOrigin } : {}),

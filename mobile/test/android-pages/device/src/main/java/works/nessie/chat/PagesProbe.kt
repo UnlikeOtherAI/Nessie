@@ -7,39 +7,72 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.awaitCancellation
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** No network permission, Expo runtime or sign-in. Only the route grant and its responses are fixtures. */
 class PagesProbe : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        checkMentionDelivery()
         val language = intent.getStringExtra("language")
         val launch = PageCopy.read(this, language, true)
-        val words = PageCopy.read(this, language, false)
-        val responses = ExampleTeam()
+        getSharedPreferences("nessie-launch", MODE_PRIVATE).edit().putString("origin", "https://example.invalid").apply()
+        if (intent.getBooleanExtra("clearMenu", false)) ChannelsLaunchCache.clear(this)
+        val direct = intent.getStringExtra("direct")
+        val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE), intent.getStringExtra("fault")),
+            intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
+            intent.getBooleanExtra("guest", false), direct)
         setContent {
-            var history by remember { mutableStateOf(listOf("/channels")) }
+            var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: "/launch")) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }
             BackHandler(history.size > 1) { back() }
-            PagesTheme(words, emptyMap()) {
+            val path = history.last()
+            val words by produceState<PageCopy?>(null, path == "/launch") {
+                value = if (path == "/launch") launch else withContext(Dispatchers.IO) {
+                    PageCopy.read(this@PagesProbe, language, false)
+                }
+            }
+            val copy = words?.takeIf { it.launch == (path == "/launch") } ?: return@setContent
+            PagesTheme(copy, emptyMap()) {
                 Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-                    val path = history.last()
                     key(path) {
-                        if (path == "/channels") {
-                            ChannelsLaunch(launch) { if (it != path) history += it }
+                        if (path == "/launch") {
+                            ReturningHome(launch) { event, target ->
+                                if (event == "navigate") history += target
+                                if (event == "wake-web") history += "/channels"
+                            }
                         } else {
-                            val session = remember {
-                                PageSession(PageRoute("test", path, "team", "me", "org", 1),
-                                    words, { true }, responses::request) { id, target ->
-                                    if (id == "navigate" && target.startsWith("/comms/tasks")) {
+                            var revision by remember { mutableIntStateOf(1) }
+                            val session = remember(revision) {
+                                PageSession(PageRoute("test", path, "team", "me", "org", revision,
+                                    generation = "test", origin = "https://example.invalid",
+                                    sections = direct?.let {
+                                        JSONObject("""{"id":"/channels/room/threads/proof","layout":"picker","controls":[
+                                            {"id":"messages","label":"Messages","role":"choice"},
+                                            {"id":"triggers","label":"Triggers","role":"choice","disabled":${it == "disabled"}},
+                                            {"id":"files","label":"Files","role":"choice"}]}""")
+                                    },
+                                    teams = listOf(JSONObject().put("id", "team").put("name", "Maple Studio"))).also {
+                                        ChannelsLaunchCache.enter(this@PagesProbe, it)
+                                    },
+                                    copy, { history.last() == path }, responses::request) { id, target ->
+                                    if (id == "navigate") {
                                         history = if (path.substringBefore('?') == target.substringBefore('?'))
                                             history.dropLast(1) + target else history + target
-                                    }
-                                    else back()
+                                    } else if (id == "renew") revision++
+                                    else if (id in setOf("back", "close", "confirm", "present-web")) back()
                                 }
                             }
-                            AndroidDestination(session)
+                            LaunchedEffect(path) {
+                                val renew = intent.getIntExtra("renewAfterMs", 0)
+                                if (renew > 0) { delay(renew.toLong()); revision++ }
+                            }
+                            CompositionLocalProvider(LocalGrantRevision provides revision) { AndroidDestination(session) }
                         }
                     }
                 }
@@ -48,7 +81,38 @@ class PagesProbe : ComponentActivity() {
     }
 }
 
-private class ExampleTeam {
+private class ExampleTeam(
+    private val clients: ExampleClients, private val ticketGate: String, private val approval: String?,
+    private val guest: Boolean, private val direct: String?,
+) {
+    private val approvalId = "aa403853-483b-4bac-89db-c6a804cac8cc"
+    private val gate = "/api/v1/workflows/approvals/$approvalId"
+    private var decision = "pending"
+    private var savedToVault = false
+    private val publication = JSONObject("""{"id":"action","role":"assistant","content":"Post the proof?",
+        "createdAt":"2026-12-18T09:30:00Z","author":{"id":"agent","displayName":"Studio"},
+        "metadata":{"approvalGate":{"approvalId":"$approvalId","toolName":"ticket_comment_add","status":"pending"}}}""")
+    private val room = if (direct != null) """{"id":"room","type":"dm","defaultThreadId":"general",
+        "viewerIsMember":true,"viewerCanPost":true}""" else """{"id":"room","name":"print-studio","scope":"${if (guest) "project" else "standalone"}",
+        "projectId":${if (guest) "\"press\"" else "null"},"type":"public",
+        "defaultThreadId":"proof","viewerIsMember":true,"viewerCanPost":true}"""
+    private val parent = JSONObject("""{"id":"one","role":"user","content":"Are the proofs ready?",
+        "createdAt":"2026-12-18T09:30:00Z","replyCount":1,"unreadReplyCount":1,"attachmentCount":0,
+        "replyParticipantIds":["sam"],"reactions":[{"emoji":"👍","userId":"alex"}],
+        "author":{"id":"alex","displayName":"Alex Morgan"}}""")
+    private var stopped = false
+    private var paused = false
+    private var ran = false
+    private val messages = mutableListOf(when (approval) {
+        "activity" -> JSONObject("""{"id":"answer","role":"assistant","content":"rate_limit","attachmentCount":0,
+            "createdAt":"2026-12-18T09:30:00Z","author":{"displayName":"Studio"},
+            "metadata":{"postedByRunId":"run","agentFailureNotice":{"key":"rate_limit"}}}""")
+        null -> parent
+        else -> publication
+    })
+    private val replies = mutableListOf(JSONObject("""{"id":"two","role":"user","content":"Ready to print.\n~~~\nA4\n~~~\n[See tasks](/comms/tasks)",
+        "createdAt":"2026-12-18T10:20:00Z","attachmentCount":0,"rootMessageId":"one",
+        "author":{"id":"sam","displayName":"Sam Lee"}}"""))
     private var unread = true
     private var fail = true
     private var active = true
@@ -59,9 +123,151 @@ private class ExampleTeam {
         "status":"$status","dueDate":"$due","assigneeName":"Alex","clientReference":{
         "teamId":"team","provider":"deepcrm","objectId":"people","recordId":"rowan"}}}"""
 
-    suspend fun request(path: String, body: JSONObject?): String {
+    suspend fun request(options: Map<String, String>, receive: ((PageEvent) -> Unit)?): String {
+        if (receive != null) {
+            if (options["kind"] == "inboxActivity" && clients.fault == "activityInbox") {
+                kotlinx.coroutines.delay(5_000)
+                receive(PageEvent("event", "", ""))
+                awaitCancellation()
+            }
+            if (clients.fault != "reconnect") awaitCancellation()
+            receive(PageEvent("connected", "", "{}"))
+            return ""
+        }
+        if (options["kind"] == "render") return when (options["action"]) {
+            "contact" -> {
+                val preview = """<body><div class="nessie-signup nessie-contact nessie-signup--classic">
+                    <form><h2 class="nessie-title">Request a proof</h2>
+                    <p class="nessie-description">Tell us about your print job</p>
+                    <div class="indicates-required"><span>*</span> indicates required</div>
+                    <div data-nessie-field="EMAIL"></div><div data-nessie-field="CHOICE"></div>
+                    <div data-nessie-field="TICK"></div><div class="nessie-challenge cf-turnstile"></div>
+                    <input type="submit" name="send" value="Request proof"></form></div></body>"""
+                JSONObject().put("value", JSONObject().put("preview", preview)).toString()
+            }
+            "email" -> """{"value":"<h2>Print studio</h2><p>Come and see the new press at the studio this weekend.</p>"}"""
+            else -> throw PageFailure("RENDER_FAILED")
+        }
+        val path = options.getValue("path")
+        val body = options["body"]?.let { JSONObject(it) }
         delay(150)
         val data = when (path.substringBefore('?')) {
+            gate -> """{"id":"$approvalId","toolName":"ticket_comment_add","status":"$decision",
+                "canResolve":true,"context":{"publicationPreview":true}}"""
+            "$gate/ticket-comment" -> {
+                val files = if (approval == "broken") "[null]" else "[]"
+                """{"approvalId":"$approvalId","body":"Can we publish the proof?","awaitsAnswer":true,
+                  "state":"$decision","files":$files,"destination":{"provider":"linear","ticketTitle":"Studio proof",
+                  "externalKey":"PROOF-1"}}"""
+            }
+            "$gate/resolve" -> {
+                check(approval == "ready" || body?.text("resolution") == "rejected")
+                decision = requireNotNull(body).getString("resolution")
+                """{"id":"$approvalId","toolName":"ticket_comment_add","status":"$decision"}"""
+            }
+            "/api/auth/me" -> if (direct != null) {
+                """{"context":{"teamId":"team","allowedSections":["channels"]},"user":{"id":"me","displayName":"Jamie"}}"""
+            } else if (guest) {
+                """{"context":{"teamId":"team","standing":"guest"},"user":{"id":"me","displayName":"Jamie"}}"""
+            } else """{"context":{"teamId":"team"},"user":{"id":"me","displayName":"Jamie","roleIds":["admin"]}}"""
+            "/api/v1/workflows" -> """[{"id":"template","name":"Send proofs"}]"""
+            "/api/v1/workflows/workflow-installations" ->
+                """[{"id":"flow","workflowTemplateId":"template","status":"${if (paused) "paused" else "active"}"}]"""
+            "/api/v1/workflows/workflow-installations/flow/runs" -> if (ran)
+                """[{"status":"running","createdAt":"2026-12-18T09:30:00Z"}]""" else "[]"
+            "/api/v1/workflows/workflow-installations/flow/run" -> {
+                check(!paused && options["method"] == "POST")
+                ran = true
+                "{}"
+            }
+            "/api/v1/workflows/workflow-installations/flow" -> {
+                check(options["method"] == "PATCH")
+                paused = body?.getString("status") == "paused"
+                "{}"
+            }
+            "/api/v1/messaging/channels" -> if (direct != null) "[$room]" else {
+                val assistant = JSONObject("""{"agentId":"bb33ab88-5820-40c4-af80-feec2dcb94a8",
+                    "principalUserId":"a3fe7b07-6d82-4343-8b54-95a68a4b9f9b",
+                    "displayName":"Morgan’s assistant","mentionName":"Morgan PA"}""")
+                JSONArray().put(JSONObject(room).put("personalAssistantPresences", JSONArray().put(assistant))).toString()
+            }
+            "/api/v1/messaging/channels/room" -> """{"channel":$room,"viewerIsMember":true}"""
+            "/api/v1/agents" -> """[{"id":"studio","displayName":"Studio agent","channelIds":["room"]}]"""
+            "/api/v1/executors/executor-availability" -> {
+                val check = requireNotNull(body)
+                val operations = check.getJSONArray("operationKeys")
+                """{"candidates":[{"scopeKind":"project","handle":"test-machine","operationKeys":$operations}]}"""
+            }
+            "/api/v1/executors/threads/proof/executor-runs" -> {
+                val request = requireNotNull(body)
+                check(request.getString("agentId") == "studio" && request.getString("candidateHandle") == "test-machine")
+                check(request.cardStrings("operationKeys") == listOf("file.list"))
+                messages.add(JSONObject("""{"id":"run","role":"assistant","content":"Computer run received",
+                    "createdAt":"2026-12-18T12:00:00Z","author":{"displayName":"Studio agent"}}"""))
+                "{}"
+            }
+            "/api/v1/integrations/kelpie/devices" ->
+                """[{"id":"desk","label":"Studio Mac","status":"ready","platform":"macos"}]"""
+            "/api/v1/integrations/kelpie/jobs" -> """[{"id":"activity","deviceId":"desk","operation":"open",
+                "state":"${if (stopped) "cancelled" else "progress"}"}]"""
+            "/api/v1/integrations/kelpie/jobs/activity" -> {
+                check(options["method"] == "DELETE")
+                stopped = true
+                "{}"
+            }
+            "/api/v1/tasks/projects" -> if (guest) """[{"id":"press","name":"Press"}]""" else "[]"
+            "/api/v1/messaging/favorites",
+            "/api/v1/messaging/channels/locked" -> "[]"
+            "/api/v1/identity/users", "/api/v1/messaging/channels/room/members" ->
+                """[{"id":"me","displayName":"Jamie"},{"id":"alex","displayName":"Alex Morgan","guest":true}]"""
+            "/api/v1/agents/threads/proof/conversation" -> if (direct == null) throw PageFailure("HTTP_404")
+            else """{"id":"proof","channel":{"id":"${if (direct == "other") "elsewhere" else "room"}"},
+                "title":"Press updates","agentId":"studio","isGeneral":false,"source":null}"""
+            "/api/v1/agents/threads/proof/sources" -> "[]"
+            "/api/v1/workflows/agents/studio/triggers" -> """[
+                {"id":"job","targetThreadId":"proof","name":"Press check","status":"active","type":"scheduled"},
+                {"id":"elsewhere","targetThreadId":"other","name":"Other meeting","status":"active"}]"""
+            "/api/v1/workflows/agents/studio/triggers/done" -> """[
+                {"trigger":{"id":"previous","targetThreadId":"proof","name":"First proof","done":true}}]"""
+            "/api/v1/tasks/threads/proof/ticket-work" -> when {
+                android.net.Uri.parse(path).getQueryParameter("channelId") != "room" || ticketGate == "mismatch" -> throw PageFailure("HTTP_404")
+                ticketGate == "unavailable" -> throw PageFailure("HTTP_503")
+                ticketGate == "readOnly" -> """{"taskId":"print","projectId":"studio","taskTitle":"Final proof","viewerCanPost":false,"messageOutcome":"wakes"}"""
+                else -> "null"
+            }
+            "/api/v1/messaging/personal-assistant",
+            "/api/v1/messaging/threads/proof/thinking", "/api/v1/messaging/threads/proof/document-streams" -> "{}"
+            "/api/v1/messaging/threads/proof/runs/run/thinking" -> """{"run":{"status":"failed"},"entries":[
+                {"id":"first","kind":"status","content":"Checked the print queue."},
+                {"id":"second","kind":"tool","content":"Opened the approved proof."}]}"""
+            "/api/v1/workflows/secrets" -> {
+                val request = requireNotNull(body)
+                check(request.text("name") == "SERVICE_SECRET" && request.text("scopeType") == "personal")
+                check(request.text("value") == "fixture".repeat(3))
+                savedToVault = true
+                JSONObject().put("name", request.text("name")).toString()
+            }
+            "/api/v1/messaging/threads/proof/messages/one" -> JSONObject().put("message", parent).toString()
+            "/api/v1/messaging/threads/proof/messages" -> if (body == null) {
+                if (clients.fault == "reconnect") delay(4600)
+                JSONArray(if (path.contains("rootMessageId=one")) replies else messages).toString()
+            } else {
+                check(!body.toString().contains("fixture".repeat(3)))
+                if (body.text("content").contains("saved as SERVICE_SECRET")) check(savedToVault)
+                if (body.text("content").startsWith("@Morgan PA")) {
+                    val addressed = body.getJSONArray("agentMentions").getJSONObject(0)
+                    check(addressed.getString("agentId") == "bb33ab88-5820-40c4-af80-feec2dcb94a8")
+                    check(addressed.getString("principalUserId") == "a3fe7b07-6d82-4343-8b54-95a68a4b9f9b")
+                }
+                val message = JSONObject(body.toString()).put("id", body.getString("clientMessageId"))
+                    .put("userId", "me").put("role", "user").put("attachmentCount", 0)
+                    .put("author", JSONObject().put("id", "me").put("displayName", "Jamie"))
+                    .put("createdAt", wireTime(java.util.Date()))
+                val destination = if (body.text("rootMessageId") == "one") replies else messages
+                if (destination.none { it.id == message.id }) destination.add(message)
+                parent.put("replyCount", replies.size)
+                JSONObject().put("message", message).toString()
+            }
             "/api/v1/messaging/alerts/summary" -> """{"unreadCount":${if (unread) 1 else 0}}"""
             "/api/v1/messaging/alerts/read" -> { unread = false; "{}" }
             "/api/v1/messaging/alerts" -> {
@@ -89,7 +295,7 @@ private class ExampleTeam {
                 }
                 task()
             }
-            else -> error("No such fixture response")
+            else -> clients.response(path.substringBefore('?'), body)
         }
         return """{"data":$data}"""
     }

@@ -10,7 +10,7 @@ import { checkDirectory, checkFirstEmail, checkMailbox, checkOutbox } from './jo
 import { checkActivity, checkNewsletterDraft, checkRecordTask } from './families.check.mjs'
 import { CUSTOMER_PICTURE_URL } from '../../../admin/e2e/comms/customer-pictures.mjs'
 
-test('signed-in Clients fixture serves the real shell and API on one loopback origin', { timeout: 30000 }, async t => {
+async function startFixture(t, flags = {}) {
   const assets = createServer((request, response) => {
     assert.equal(request.url, '/')
     response.writeHead(200, { 'content-type': 'text/html' }).end('<html><head></head></html>')
@@ -20,7 +20,7 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   t.after(() => assets.close())
   const child = spawn(process.execPath, [fileURLToPath(new URL('../tablet-native/server.mjs', import.meta.url))], {
     env: { ...process.env, CLIENTS_NATIVE_FIXTURE: '1', TABLET_NATIVE_PORT: '0', TABLET_NATIVE_ADMIN_DIST: '',
-      TABLET_NATIVE_VITE_URL: 'http://127.0.0.1:' + assets.address().port },
+      TABLET_NATIVE_VITE_URL: 'http://127.0.0.1:' + assets.address().port, ...flags },
     stdio: ['ignore', 'pipe', 'inherit'],
   })
   t.after(() => child.kill())
@@ -30,6 +30,34 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   })])
   const origin = /^Native tablet fixture: (http:\/\/127\.0\.0\.1:\d+)$/.exec(line)?.[1]
   assert.ok(origin)
+  return origin
+}
+
+test('Android rotates a session twice without requesting another document', { timeout: 30000 }, async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_RESUME_FIXTURE: '1' })
+  const first = await fetch(origin, { headers: { 'sec-fetch-dest': 'document' } })
+  const cookie = response => response.headers.get('set-cookie')?.split(';')[0]
+  const renew = value => fetch(origin + '/api/auth/refresh', {
+    method: 'POST', headers: { 'x-nessie-session-client': 'native-android', cookie: value }, body: '{}',
+  })
+  const second = await renew(cookie(first))
+  assert.equal(second.status, 200)
+  const viewer = (await second.json()).data.me
+  assert.equal(viewer.context.teamInterface, 'work')
+  assert.equal((await renew(cookie(first))).status, 401)
+  const third = await renew(cookie(second))
+  assert.equal(third.status, 200)
+  assert.equal((await third.json()).data.me.context.teamId, viewer.context.teamId)
+  const state = await (await fetch(origin + '/__tablet-state')).json()
+  assert.equal(state.documents, 1)
+  assert.equal(state.rotation, 2)
+  const mail = await fetch(origin + '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads/thread-1',
+    { headers: { authorization: 'Bearer connected-mail-e2e-token' } })
+  assert.match((await mail.json()).data.messages[0].body, /mailto:proof\+print@studio.invalid/)
+})
+
+test('signed-in Clients fixture serves the real shell and API on one loopback origin', { timeout: 30000 }, async t => {
+  const origin = await startFixture(t)
   const shell = await (await fetch(origin)).text()
   assert.match(shell, /nessie\.admin\.token/)
   assert.match(shell, /replaceState\(null,"","\/comms"\)/)
@@ -115,6 +143,22 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
     request: (path, method = 'GET', body) => fetch(origin + path, {
       method, headers: { authorization, 'content-type': 'application/json' }, body: JSON.stringify(body),
     }) }
+  await t.test('a directory record uses its team CRM and keeps consent separate from a bounced address', async () => {
+    const { key } = (await read('/api/v1/comms/contacts')).rows[0].record
+    const authority = (await read('/api/v1/comms/crm-authorities')).authorities[0]
+    assert.equal(key.teamId, authority.externalTeamId)
+    assert.equal(key.provider, authority.provider)
+    const path = '/api/v1/comms/newsletter/records/' + key.recordId
+    const before = await read(path)
+    assert.equal(before.consent.state, 'not_confirmed')
+    assert.equal((await http.request(path + '/consent', 'PUT', { state: 'confirmed' })).status, 400)
+    assert.equal((await http.request(path + '/consent', 'PUT', { state: 'confirmed', reason: 'Signup card' })).status, 200)
+    assert.equal((await read(path)).consent.state, 'confirmed')
+    assert.deepEqual((await read(path)).skipped, before.skipped)
+    const removal = '/api/v1/comms/newsletter/suppressions/' + before.skipped[0].id
+    assert.equal((await http.request(removal, 'DELETE', { delete: true })).status, 204)
+    assert.deepEqual((await read(path)).skipped, [])
+  })
   await t.test('folder-scoped read receipt, reply address and attachment bytes', () => checkMailbox(http))
   await t.test('CRM search cursor and related contact stay scoped to the chosen location', () => checkDirectory(http, me.context.teamId))
   await t.test('stale Outbox edit requires reapplying against the new revision', () => checkOutbox(http))

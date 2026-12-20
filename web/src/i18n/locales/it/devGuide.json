@@ -160,7 +160,7 @@
       "Una macchina: in <strong>Disponibilità</strong> imposta cos'è la macchina, gli orari per le sessioni di programmazione e le build, le <strong>Sessioni contemporanee</strong> e <strong>Presta al team</strong>, oppure premi <strong>Metti in pausa tutto il lavoro</strong> o <strong>Riprendi lavoro</strong>. Ogni scelta si salva appena la fai. Gli orari usano il fuso orario mostrato sotto i giorni."
     ],
     "pages": "Le schede <strong>Monitoraggio</strong> e <strong>Sessioni</strong> di una macchina, il <strong>Carico in tempo reale</strong> in <strong>Macchine</strong>, i <strong>Controlli CI non riusciti</strong> e una sessione che Nessie Computer esegue da sé si aprono nell'app come le stesse pagine che mostra il browser. Indietro ti riporta dove eri. Un telefono tenuto in orizzontale mostra tutto Dev come pagine. I ticket, le macchine e chi può modificarli sono gli stessi del browser.",
-    "android": "Su Android l'app mostra Dev come le stesse pagine del browser."
+    "android": "Su Android, apri Altro e scegli Dev per consultare i ticket, leggere i registri delle sessioni o modificare la disponibilità di una macchina."
   },
   "words": {
     "title": "Cosa significano le parole",

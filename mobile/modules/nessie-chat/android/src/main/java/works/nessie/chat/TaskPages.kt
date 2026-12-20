@@ -9,7 +9,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import org.json.JSONObject
 import works.nessie.ui.*
-import java.util.Calendar
 import java.util.Date
 import java.util.TimeZone
 
@@ -219,9 +218,10 @@ private fun TaskForm(
         People(session, assignee, false) { assignee = it }
     }
     if (creating || action == "reschedule") {
-        LocalDateTimeRow(t("tasks.newDate"), t, due) { due = it }
+        LocalDateTimeRow(t, t("tasks.newDate"), due, { due = it }, NessieDateMode.DateTime)
         NessieSwitchRow(title = t("tasks.remindOnDate"), value = remind, onChange = { remind = it })
-        if (remind) LocalDateTimeRow(t("tasks.reminderTime"), t, reminder ?: due) { reminder = it }
+        if (remind) LocalDateTimeRow(t, t("tasks.reminderTime"), reminder ?: due, { reminder = it },
+            NessieDateMode.DateTime)
     }
     if (!creating && action in setOf("cancel", "reschedule")) {
         NessieFormField(modifier = Modifier.padding(horizontal = NessieSpace.s16), label = t("tasks.reason")) {
@@ -241,11 +241,4 @@ private fun TaskForm(
         }
     }
     if (!creating && action in setOf("cancel", "reschedule")) PageButton(t("common.back"), enabled) { edit("", task) }
-}
-
-@Composable
-private fun LocalDateTimeRow(label: String, copy: PageCopy, value: Date, update: (Date) -> Unit) {
-    NessieDateField(label, value, update, mode = NessieDateMode.DateTime, locale = copy.locale,
-        weekStartsOn = Calendar.getInstance(copy.locale).firstDayOfWeek - Calendar.SUNDAY,
-        hourLabel = copy("hour"), minuteLabel = copy("minute"))
 }

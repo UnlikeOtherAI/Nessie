@@ -160,7 +160,7 @@
       "Ein Rechner: Legen Sie unter <strong>Verfügbarkeit</strong> fest, was der Rechner ist, die Zeiten für Coding-Sitzungen und Builds, <strong>Gleichzeitige Sitzungen</strong> und <strong>An das Team verleihen</strong>, oder drücken Sie <strong>Alle Arbeit pausieren</strong> oder <strong>Arbeit fortsetzen</strong>. Jede Auswahl wird sofort gespeichert. Die Zeiten gelten in der Zeitzone, die unter den Tagen steht."
     ],
     "pages": "Die Tabs <strong>Überwachung</strong> und <strong>Sitzungen</strong> eines Rechners, <strong>Live-Last</strong> unter <strong>Rechner</strong>, <strong>Fehlgeschlagene CI-Prüfungen</strong> und eine Sitzung, die Nessie Computer selbst ausführt, öffnen sich in der App als dieselben Seiten, die der Browser zeigt. Zurück bringt Sie dorthin, wo Sie waren. Ein quer gehaltenes Telefon zeigt ganz Dev als Seiten. Die Tickets, die Rechner und wer sie ändern darf, sind dieselben wie im Browser.",
-    "android": "Unter Android zeigt die App Dev als dieselben Seiten wie der Browser."
+    "android": "Öffnen Sie unter Android „Mehr“ und wählen Sie „Dev“, um Tickets und Sitzungsprotokolle zu lesen oder die Verfügbarkeit eines Rechners zu ändern."
   },
   "words": {
     "title": "Was die Wörter bedeuten",

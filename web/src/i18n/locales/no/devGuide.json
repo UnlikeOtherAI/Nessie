@@ -160,7 +160,7 @@
       "En maskin: under <strong>Tilgjengelighet</strong> setter du hva maskinen er, timene for kodeøkter og bygg, <strong>Økter samtidig</strong> og <strong>Lån ut til teamet</strong>, eller du trykker på <strong>Sett alt arbeid på pause</strong> eller <strong>Gjenoppta arbeidet</strong>. Hvert valg lagres når du gjør det. Timene bruker tidssonen som vises under dagene."
     ],
     "pages": "Fanene <strong>Overvåking</strong> og <strong>Økter</strong> på en maskin, <strong>Belastning direkte</strong> under <strong>Maskiner</strong>, <strong>Feilende CI</strong> og en økt som Nessie Computer kjører selv, åpnes i appen som de samme sidene nettleseren viser. Tilbake tar deg tilbake dit du var. En telefon som holdes på tvers, viser hele Dev som sider. Sakene, maskinene og hvem som kan endre dem er de samme som i nettleseren.",
-    "android": "På Android viser appen Dev som de samme sidene som nettleseren."
+    "android": "På Android åpner du Mer og velger Dev for å se saker, lese øktlogger eller endre når en maskin er tilgjengelig."
   },
   "words": {
     "title": "Hva ordene betyr",

@@ -160,7 +160,7 @@
       "Sebuah mesin: di <strong>Ketersediaan</strong>, atur jenis mesin, jam untuk sesi coding dan build, <strong>Sesi sekaligus</strong>, dan <strong>Pinjamkan ke tim</strong>, atau tekan <strong>Jeda semua pekerjaan</strong> atau <strong>Lanjutkan pekerjaan</strong>. Setiap pilihan tersimpan saat Anda membuatnya. Jam mengikuti zona waktu yang ditampilkan di bawah hari."
     ],
     "pages": "Tab <strong>Monitor</strong> dan <strong>Sesi</strong> sebuah mesin, <strong>Beban langsung</strong> di <strong>Mesin</strong>, <strong>CI gagal</strong>, dan sesi yang dijalankan Nessie Computer sendiri terbuka di dalam aplikasi sebagai halaman yang sama dengan yang ditampilkan browser. Kembali membawa Anda ke tempat sebelumnya. Ponsel yang dipegang menyamping menampilkan seluruh Dev sebagai halaman. Tiket, mesin, dan siapa yang boleh mengubahnya sama seperti di browser.",
-    "android": "Di Android, aplikasi menampilkan Dev sebagai halaman yang sama dengan browser."
+    "android": "Di Android, buka Lainnya dan pilih Dev untuk memeriksa tiket, membaca log sesi, atau mengubah ketersediaan komputer."
   },
   "words": {
     "title": "Arti kata-katanya",

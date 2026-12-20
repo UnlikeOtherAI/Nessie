@@ -9,6 +9,7 @@ export type SteeringNoticeInput = {
   steeredByUserId: string
   message: string
   admittedLinkId?: string | null
+  requestKey?: string
   provider?: string | null
   model?: string | null
 }
@@ -91,24 +92,31 @@ export const recordAgentSteeringNotice = async (
   for (const [threadId, target] of targetThreads) {
     const label = target.sessionTitle ? `"${target.sessionTitle}" (${input.sessionId})` : input.sessionId
     const content = `[Steering notice — do not reply] The user steered coding session ${label}${modelNote}:\n\n${excerpt}`
-    await prisma.message.create({
-      data: {
-        threadId,
-        role: 'system',
-        content,
-        metadata: {
-          kind: 'coding_session_steered',
-          silent: true,
-          source: input.source,
-          executorId: input.executorId,
-          sessionId: input.sessionId,
-          agentId: target.agentId,
-          steeredByUserId: input.steeredByUserId,
-          ...(input.provider ? { provider: input.provider } : {}),
-          ...(input.model ? { model: input.model } : {}),
-        },
+    const data = {
+      threadId,
+      role: 'system' as const,
+      content,
+      metadata: {
+        kind: 'coding_session_steered',
+        silent: true,
+        source: input.source,
+        executorId: input.executorId,
+        sessionId: input.sessionId,
+        agentId: target.agentId,
+        steeredByUserId: input.steeredByUserId,
+        ...(input.provider ? { provider: input.provider } : {}),
+        ...(input.model ? { model: input.model } : {}),
       },
-    })
+    }
+    if (input.requestKey) {
+      // T3 reuses its receipt on retry. Use the same operation identity for each silent notice.
+      // The unique (threadId, clientMessageId) index also covers concurrent deliveries and
+      // retries after some, but not all, of the destination threads have been written.
+      const clientMessageId = 'dev-steer:' + input.requestKey
+      await prisma.message.createMany({ data: [{ ...data, clientMessageId }], skipDuplicates: true })
+    } else {
+      await prisma.message.create({ data })
+    }
     notifiedThreads += 1
   }
 

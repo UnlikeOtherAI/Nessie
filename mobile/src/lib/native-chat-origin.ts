@@ -26,6 +26,9 @@ export function nativeChatGrant(
   for (const key of ['teams', 'messageLinkEntry', 'sections', 'highlightMessageId']) {
     if (typeof payload[key] === 'string') grant[key] = payload[key]
   }
+  if (typeof payload.resumeSlot === 'string' && /^(?:[a-f0-9]{16})?$/.test(payload.resumeSlot)) {
+    grant.resumeSlot = payload.resumeSlot
+  }
   try { grant.adminOrigin = new URL(adminUrl).origin } catch { return undefined }
   const review = nativeTeamGoogleReviewURL(
     payload.teamGoogleReviewURL, payload.routeBase, source, adminUrl, grant.path ?? '',

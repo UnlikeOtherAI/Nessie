@@ -21,6 +21,12 @@ test('the Expo grant contains only the admitted Swift string fields', () => {
   assert.deepEqual(nativeChatGrant(grant, admin, api, source), { ...fields, adminOrigin: 'https://admin.test' })
   assert.equal(nativeChatGrant({ ...grant, generation: 1 }, admin, api, source), undefined)
   assert.equal(nativeChatGrant({ ...grant, apiOrigin: 'https://external.test' }, admin, api, source), undefined)
+  for (const slot of ['', '0123456789abcdef']) {
+    assert.equal(nativeChatGrant({ ...grant, resumeSlot: slot }, admin, api, source)?.resumeSlot, slot)
+  }
+  for (const slot of [undefined, 'invalid', 12, '0'.repeat(17)]) {
+    assert.equal(nativeChatGrant({ ...grant, resumeSlot: slot }, admin, api, source)?.resumeSlot, undefined)
+  }
   const review = 'https://admin.test/team/settings/google?reviewChannel=team'
   const reviewGrant = nativeChatGrant({ ...grant, teamGoogleReviewURL: review }, admin, api, source)
   assert.equal(reviewGrant?.teamGoogleReviewURL, review)

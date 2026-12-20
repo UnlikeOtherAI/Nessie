@@ -160,7 +160,7 @@
       "मशीन: <strong>Availability</strong> में तय करें कि मशीन क्या है, कोडिंग सेशन और बिल्ड के घंटे, <strong>Sessions at once</strong> और <strong>Lend to the team</strong>, या <strong>Pause all work</strong> अथवा <strong>Resume work</strong> दबाएँ। हर चुनाव करते ही सेव हो जाता है। घंटे दिनों के नीचे दिखाए गए टाइम ज़ोन में हैं।"
     ],
     "pages": "मशीन के <strong>Monitor</strong> और <strong>Sessions</strong> टैब, <strong>Machines</strong> पर <strong>Live load</strong>, <strong>Failing CI</strong> और वह सेशन जिसे Nessie Computer खुद चलाता है, ऐप के अंदर वैसे ही पेजों के रूप में खुलते हैं जैसे ब्राउज़र दिखाता है। Back दबाने पर आप वहीं लौटते हैं जहाँ थे। आड़ा पकड़ा फ़ोन पूरा Dev पेजों के रूप में दिखाता है। टिकट, मशीनें और उन्हें बदलने का अधिकार ब्राउज़र जैसे ही हैं।",
-    "android": "Android पर ऐप Dev को ब्राउज़र जैसे ही पेजों के रूप में दिखाता है।"
+    "android": "Android पर ज़्यादा खोलें और Dev चुनें। यहाँ आप टिकट देख सकते हैं, सत्र के लॉग पढ़ सकते हैं और मशीन की उपलब्धता बदल सकते हैं।"
   },
   "words": {
     "title": "शब्दों का मतलब",

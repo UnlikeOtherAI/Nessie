@@ -20,7 +20,7 @@ import { DeepWaterResearchView } from '../src/components/features/knowledge/Deep
  * over itself — a conversation, one of its threads, a reply thread, the
  * Threads inbox and the Knowledge views — so a reload, Back and a shared link
  * land on the same brief; each of those routes mounts the one brief host; and
- * every composer a person posts from carries the Research button. The browser
+ * each eligible composer carries the Research button. The browser
  * suite (`e2e/research-brief/run.mjs`) walks the same addresses; this pins the
  * declarations and the wiring it cannot reach without the whole app.
  */
@@ -115,7 +115,7 @@ test('every composer a person posts from carries the Research button, coming bac
     // A brief comes back to a conversation, so the agent home's box — whose
     // send is what opens one — carries none, like the package editor's.
     if (file.endsWith('/ConversationSurfaceComposer.tsx')) {
-      assert.match(text, /const conversationTools = !packageEditor && !home && !plain\n/)
+      assert.match(text, /const conversationTools = !packageEditor && !home && !plain && me\.context\.standing !== 'guest'\n/)
     }
     const button = file.endsWith('/ConversationSurfaceComposer.tsx')
       ? /<ChannelComposer[\s\S]*?researchButton=\{conversationTools \? researchButton : undefined\}/

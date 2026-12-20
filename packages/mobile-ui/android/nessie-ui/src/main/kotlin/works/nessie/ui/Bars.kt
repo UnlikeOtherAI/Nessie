@@ -3,6 +3,7 @@ package works.nessie.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,7 +20,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.rememberTextMeasurer
 
 /** One action in a bar. */
 class NessieBarAction(
@@ -114,36 +117,50 @@ fun <Value> NessieTabBar(
 ) {
     NessieScope(NessieScopeKind.Bar) {
         val palette = LocalNessiePalette.current
+        val measure = rememberTextMeasurer()
         Column(modifier.fillMaxWidth().background(palette.surface).windowInsetsPadding(WindowInsets.navigationBars)) {
             NessieDivider()
-            Row(Modifier.fillMaxWidth().padding(horizontal = NessieSpace.s4).selectableGroup()) {
-                for (item in items) {
-                    val selected = item.value == value
-                    val tint = if (selected) palette.link else palette.inkMuted
-                    NessiePressable(
-                        { onChange(item.value) },
-                        Modifier.weight(1f).height(NessieSize.bottomBarHeight),
-                        feedback = NessieFeedback.Fade,
-                        role = Role.Tab,
-                        label = item.title,
-                        isSelected = selected,
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(NessieSpace.s2),
-                            horizontalAlignment = Alignment.CenterHorizontally,
+            BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = NessieSpace.s4)) {
+                // Adapt to the actual translated titles, split-screen width and system font scale.
+                // The pressable keeps the full accessible name even if only its icon fits.
+                val width = constraints.maxWidth / items.size.coerceAtLeast(1)
+                val height = with(LocalDensity.current) {
+                    (NessieSize.bottomBarHeight - NessieSize.iconLg - NessieSpace.s2).roundToPx()
+                }
+                val style = NessieTextRole.Micro.style
+                val showTitles = items.all {
+                    val bounds = measure.measure(it.title, style, maxLines = 1).size
+                    bounds.width <= width && bounds.height <= height
+                }
+                Row(Modifier.fillMaxWidth().selectableGroup()) {
+                    for (item in items) {
+                        val selected = item.value == value
+                        val tint = if (selected) palette.link else palette.inkMuted
+                        NessiePressable(
+                            { onChange(item.value) },
+                            Modifier.weight(1f).height(NessieSize.bottomBarHeight),
+                            feedback = NessieFeedback.Fade,
+                            role = Role.Tab,
+                            label = item.title,
+                            isSelected = selected,
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Box {
-                                NessieIcon(item.icon, size = NessieIconSize.Lg, tint = tint)
-                                if (item.badge > 0) {
-                                    NessieBadge(
-                                        item.badge,
-                                        Modifier.align(Alignment.TopStart).offset(NessieSpace.s12, -NessieSpace.s4),
-                                        tone = NessieTone.Danger,
-                                    )
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(NessieSpace.s2),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Box {
+                                    NessieIcon(item.icon, size = NessieIconSize.Lg, tint = tint)
+                                    if (item.badge > 0) {
+                                        NessieBadge(
+                                            item.badge,
+                                            Modifier.align(Alignment.TopStart).offset(NessieSpace.s12, -NessieSpace.s4),
+                                            tone = NessieTone.Danger,
+                                        )
+                                    }
                                 }
+                                if (showTitles) NessieText(item.title, role = NessieTextRole.Micro, tint = tint, maxLines = 1)
                             }
-                            NessieText(item.title, role = NessieTextRole.Micro, tint = tint, maxLines = 1)
                         }
                     }
                 }

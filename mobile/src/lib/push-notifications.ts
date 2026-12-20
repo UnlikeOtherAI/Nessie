@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as Application from 'expo-application'
 import Constants from 'expo-constants'
 import * as Notifications from 'expo-notifications'
@@ -80,6 +81,11 @@ const registrationFromDeviceToken = async (
   }
 }
 
+// Don't prompt on the next launch after a refusal. Android settings can still
+// enable notifications, in which case registration always proceeds.
+const ANDROID_PUSH_DECLINED = 'nessie.android.push.declined.v1'
+let androidPromptShown = false
+
 /**
  * Requests notification permission and returns the raw APNs/FCM device token.
  * Nessie sends directly to APNs/FCM, so this deliberately never requests an
@@ -96,8 +102,15 @@ export const getNativePushRegistration = async (): Promise<NativePushRegistratio
 
   try {
     let permissions = await Notifications.getPermissionsAsync()
-    if (!permissions.granted && permissions.canAskAgain) {
+    if (!permissions.granted && permissions.canAskAgain && !androidPromptShown) {
+      if (platform === 'android') {
+        androidPromptShown = true
+        if (await AsyncStorage.getItem(ANDROID_PUSH_DECLINED) === '1') return null
+      }
       permissions = await Notifications.requestPermissionsAsync()
+      if (platform === 'android' && !permissions.granted && permissions.status === 'denied') {
+        await AsyncStorage.setItem(ANDROID_PUSH_DECLINED, '1')
+      }
     }
     if (!permissions.granted) return null
   } catch (error) {

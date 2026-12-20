@@ -1,0 +1,249 @@
+package works.nessie.chat
+
+import android.net.Uri
+import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
+import org.json.JSONArray
+import org.json.JSONObject
+import works.nessie.ui.*
+
+internal fun clientsQuery(path: String, values: Map<String, String?>): String {
+    val builder = Uri.parse(path).buildUpon()
+    values.forEach { (key, value) ->
+        if (!value.isNullOrEmpty()) builder.appendQueryParameter(key, value)
+    }
+    return builder.build().toString()
+}
+
+internal fun PageSession.clientsQueryValues() =
+    uri.queryParameterNames.associateWith { uri.getQueryParameter(it) }
+
+@Composable
+internal fun ClientsNativeScreen(
+    session: PageSession,
+    title: String,
+    actions: PageActions,
+    read: Read<*>,
+    failure: String,
+    barActions: List<NessieBarAction> = emptyList(),
+    subtitle: String? = null,
+    content: @Composable () -> Unit,
+) {
+    NessieScreen(topBar = {
+        NessieTopBar(title, subtitle = subtitle, actions = barActions, leading = NessieBarLeading.Back { session.emit("back") })
+    }) {
+        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+        when {
+            read.failed && read.value == null -> NessieErrorState(failure, onRetry = actions::refresh)
+            read.loading && read.value == null -> NessieSpinner(label = session.copy("Loading…"))
+            else -> {
+                if (read.failed) NessieErrorState(failure, layout = NessieStateLayout.Inline, onRetry = actions::refresh)
+                content()
+            }
+        }
+    }
+}
+
+internal const val MAIL_API = "/api/v1/comms/mail"
+internal fun PageSession.mail(key: String) = copy.text("ClientsMail", key)
+
+internal data class AndroidMailAccount(val source: String, val id: String) {
+    val valid get() = source in setOf("gmail", "microsoft", "mailbox") && segment(id).isNotEmpty()
+    val endpoint get() = "$MAIL_API/accounts/$source/${segment(id)}"
+    val path get() = "/channels/inbox/mail/$source/${segment(id)}"
+}
+
+internal fun JSONObject.androidMailAccount() = AndroidMailAccount(text("source"), id)
+
+@Composable
+internal fun MailPage(session: PageSession) {
+    val parts = session.uri.pathSegments
+    val tail = when {
+        parts.firstOrNull() == "mail" -> parts.drop(1)
+        parts == listOf("channels", "inbox", "compose") -> listOf("compose")
+        else -> parts.drop(3)
+    }
+    val account = AndroidMailAccount(tail.getOrElse(0) { "" }, tail.getOrElse(1) { "" })
+    val query = session.clientsQueryValues()
+    val folder = query["folder"]
+    val actions = rememberActions()
+    val grantRevision = LocalGrantRevision.current
+    var accessEpoch by remember(session.route.owner) { mutableIntStateOf(0) }
+    val directory = readPageWithPolicy(session.route.owner to accessEpoch, actions.version, clearOnAccessLoss = true) {
+        session.page("$MAIL_API/accounts").rows("data")
+    }
+    val latestSession by rememberUpdatedState(session)
+    LaunchedEffect(session.route.owner, grantRevision, account) {
+        var cursor = ""
+        while (latestSession.active()) {
+            try {
+                latestSession.events("/api/v1/messaging/events/stream", cursor).collect { event ->
+                    if (event.cursor.isNotEmpty()) cursor = event.cursor
+                    if (event.name == "mail.changed") {
+                        val change = runCatching { JSONObject(event.data) }.getOrNull()
+                        if (change != null && (!account.valid ||
+                                change.text("accountId") == account.id && change.text("source") == account.source)) {
+                            if (change.optBoolean("accessEnded")) accessEpoch++
+                            actions.refresh()
+                        }
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Authoritative reads remain available during stream interruptions.
+            }
+            delay(3_000)
+            if (latestSession.active()) actions.refresh()
+        }
+    }
+    ClientsNativeScreen(session, session.mail("mail.mail"), actions, directory, session.mail("mail.accountsError")) {
+        val accounts = directory.value.orEmpty()
+        val selected = accounts.firstOrNull { it.androidMailAccount() == account }
+        when {
+            tail == listOf("compose") -> {
+                accounts.filter { it.optBoolean("canCompose") }.forEach { row ->
+                    NessieListRow(mailAccountTitle(row), onClick = {
+                        session.open(clientsQuery(row.androidMailAccount().path + "/compose", query))
+                    })
+                }
+            }
+            tail.size >= 2 && selected == null -> {
+                PageNote(session.mail("mail.accountMissing"))
+                PageButton(session.mail("mail.chooseAccount")) { session.open("/channels/inbox/all") }
+            }
+            selected != null && tail.getOrNull(2) == "compose" -> {
+                if (selected.optBoolean("canCompose")) MailCompose(session, account, selected, folder, actions)
+                else PageNote(session.mail("mail.accessOff"))
+            }
+            selected != null && !selected.optBoolean("canRead") -> PageNote(session.mail("mail.accessOff"))
+            selected != null && tail.size == 4 && tail[2] == "threads" && segment(tail[3]).isNotEmpty() ->
+                MailThread(session, account, selected, tail[3], folder, actions)
+            selected != null && tail.size == 3 && segment(tail[2]).isNotEmpty() ->
+                MailThread(session, account, selected, tail[2], folder, actions)
+            else -> MailList(session, selected, accounts, folder, actions)
+        }
+        PageButton(session.mail("mail.refresh")) { actions.refresh() }
+    }
+}
+
+private fun mailAccountTitle(row: JSONObject) = row.text("label").ifEmpty { row.text("address") }
+
+@Composable
+private fun MailList(
+    session: PageSession, selected: JSONObject?, accounts: List<JSONObject>, folder: String?, actions: PageActions,
+) {
+    val account = selected?.androidMailAccount()
+    val route = account?.path ?: "/channels/inbox/all"
+    val query = session.clientsQueryValues()
+    var search by remember(route, folder, query["query"]) { mutableStateOf(query["query"].orEmpty()) }
+    var cursor by remember(route, folder, query, actions.version) { mutableStateOf<String?>(null) }
+    var previous by remember(route, folder, query, actions.version) { mutableStateOf<List<String?>>(emptyList()) }
+    var showFolders by remember(route) { mutableStateOf(false) }
+    val filters = listOf("all" to session.mail("mail.all"), "unread" to session.mail("mail.unread"),
+        "flagged" to session.copy("Flagged"), "files" to session.copy("Files"))
+    val filter = query["filter"]?.takeIf { item -> filters.any { it.first == item } } ?: "all"
+    val searchArgs = mailSearchArgs(query["query"].orEmpty(), filter)
+    val path = clientsQuery((account?.endpoint ?: "$MAIL_API/inbox") + "/threads", searchArgs + mapOf(
+        "folder" to folder, "cursor" to cursor, "pageSize" to "25",
+    ))
+    val result = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
+    if (account != null) PageButton(session.mail("mail.all")) { session.open("/channels/inbox/all") }
+    accounts.forEach { row ->
+        if (row.androidMailAccount() != account) NessieListRow(mailAccountTitle(row), onClick = {
+            session.open(row.androidMailAccount().path)
+        })
+    }
+    if (accounts.isEmpty()) {
+        PageNote(session.mail("mail.noAccounts"))
+        PageButton(session.mail("mail.connectOwn")) { session.open("/settings/accounts?tab=mail") }
+    }
+    if (selected?.optBoolean("canCompose") ?: accounts.any { it.optBoolean("canCompose") }) {
+        PageButton(session.mail("mail.newEmail")) {
+            session.open(clientsQuery((account?.path ?: "/channels/inbox/mail") + "/compose",
+                mapOf("folder" to folder)))
+        }
+    }
+    if (account != null) {
+        PageButton(folder ?: session.mail("inbox")) { showFolders = !showFolders }
+        if (showFolders) MailFolders(session, account, actions) { id ->
+            session.open(clientsQuery(route, query + ("folder" to id)))
+        }
+    }
+    NessieTextField(search, {
+        search = it
+        if (it.isEmpty() && !query["query"].isNullOrEmpty()) {
+            session.open(clientsQuery(route, query - "query"))
+        }
+    }, session.mail("mail.search"), onSubmit = {
+        session.open(clientsQuery(route, query + ("query" to search.trim().ifEmpty { null })))
+    })
+    val label = filters.first { it.first == filter }.second
+    NessieMenu(listOf(filters.map { (choice, title) ->
+        NessieMenuItem(title, isSelected = choice == filter) {
+            session.open(clientsQuery(route, query + ("filter" to choice.takeUnless { it == "all" })))
+        }
+    }), session.mail("mail.filter")) { PageNote(label) }
+    if (result.failed) NessieErrorState(session.mail("mail.loadMailboxError"), onRetry = actions::refresh)
+    if (result.loading && result.value == null) NessieSpinner(label = session.copy("Loading…"))
+    result.value?.let { data ->
+        val rows = data.rows("items")
+        if (rows.isEmpty()) PageNote(session.mail(when {
+            query["query"] != null -> "mail.emptySearch"
+            filter == "unread" -> "mail.emptyUnread"
+            else -> "mail.emptyAll"
+        }))
+        MailThreadRows(session, rows, accounts, account, folder, path, actions)
+        if (previous.isNotEmpty()) PageButton(session.mail("mail.previous")) {
+            cursor = previous.last()
+            previous = previous.dropLast(1)
+        }
+        data.text("nextCursor").takeIf { it.isNotEmpty() && it != cursor }?.let { next ->
+            PageButton(session.mail("mail.next")) {
+                previous = previous + cursor
+                cursor = next
+            }
+        }
+    }
+}
+
+@Composable
+internal fun MailFolders(session: PageSession, account: AndroidMailAccount, actions: PageActions, pick: (String) -> Unit) {
+    val route = account.endpoint + "/folders"
+    val result = readPageWithPolicy(route, actions.version, clearOnAccessLoss = true) { session.get(route) }
+    if (result.failed) NessieErrorState(session.mail("mail.loadMailboxError"), onRetry = actions::refresh)
+    result.value?.rows("folders")?.filter { it.optBoolean("selectable", true) }?.forEach { row ->
+        val id = row.id.ifEmpty { row.text("folderId") }
+        if (id.isNotBlank()) NessieListRow(row.text("name").ifEmpty { row.text("label") }, onClick = { pick(id) })
+    }
+}
+
+private fun mailSearchArgs(query: String, filter: String): Map<String, String?> {
+    val fields = mutableMapOf<String, String?>("filter" to filter.takeUnless { it == "all" })
+    val terms = mutableListOf<String>()
+    for (token in query.trim().split(Regex("\\s+")).filter(String::isNotBlank)) {
+        val key = token.substringBefore(':').lowercase()
+        val value = token.substringAfter(':', "")
+        when {
+            value.isNotEmpty() && key in setOf("from", "to", "subject", "since", "before") && key !in fields ->
+                fields[key] = value.take(if (key == "since" || key == "before") 40 else 200)
+            token.equals("is:unread", true) -> fields["filter"] = "unread"
+            token.lowercase() in setOf("is:flagged", "is:starred") -> fields["filter"] = "flagged"
+            token.lowercase() in setOf("has:file", "has:attachment") -> fields["filter"] = "files"
+            else -> terms.add(token)
+        }
+    }
+    fields["query"] = terms.joinToString(" ").take(500)
+    return fields
+}
+
+internal fun mailThreadBody(thread: String, action: String, folder: String?, target: String? = null) =
+    mailThreadBody(listOf(thread), action, folder, target)
+
+internal fun mailThreadBody(threads: List<String>, action: String, folder: String?, target: String? = null) =
+    JSONObject().put("threadIds", JSONArray(threads)).put("action", action).apply {
+        folder?.let { put("folder", it) }
+        target?.let { put("targetFolder", it) }
+    }

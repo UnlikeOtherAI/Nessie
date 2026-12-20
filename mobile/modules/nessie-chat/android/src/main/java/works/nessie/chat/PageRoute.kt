@@ -4,6 +4,10 @@ import android.content.Context
 import android.net.Uri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.trySendBlocking
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,8 +19,15 @@ import java.util.Date
 import java.util.Locale
 
 internal data class PageRoute(val owner: String, val address: String, val team: String, val user: String,
-                              val organization: String, val revision: Int)
-internal class PageFailure(val code: String) : IOException(code)
+    val organization: String, val revision: Int, val generation: String = "", val origin: String = "",
+    val messageLinkEntry: String = "", val teams: List<JSONObject> = emptyList(),
+    val sections: JSONObject? = null, val accounts: List<JSONObject> = emptyList(),
+    val adminOrigin: String = origin, val teamGoogleReviewURL: String? = null, val highlightMessageId: String = "")
+internal class PageFailure(val code: String, val detail: JSONObject? = null) : IOException(code) {
+    val details get() = detail?.optJSONObject("details")
+}
+internal data class PageEvent(val name: String, val cursor: String, val data: String)
+internal typealias PageRequest = suspend (Map<String, String>, ((PageEvent) -> Unit)?) -> String
 
 internal fun JSONObject.text(name: String) = opt(name) as? String ?: ""
 internal fun JSONObject.obj(name: String) = optJSONObject(name) ?: JSONObject()
@@ -34,7 +45,14 @@ internal fun parseTime(raw: String): Date? = runCatching {
 internal fun wireTime(date: Date): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT)
     .apply { timeZone = TimeZone.getTimeZone("UTC") }.format(date)
 
-internal class PageCopy private constructor(val locale: Locale, private val data: JSONObject) {
+internal class PageCopy private constructor(val locale: Locale, private val data: JSONObject, val launch: Boolean) {
+    fun text(table: String, key: String, vararg values: Pair<String, Any?>): String {
+        val label = data.text(if (table == "NativeChat") key else "$table:$key").ifEmpty { key }
+        if (values.isEmpty()) return label
+        val bindings = values.toMap()
+        return substitution.replace(label) { bindings[it.groupValues[1]]?.toString() ?: it.value }
+    }
+
     operator fun invoke(key: String, vararg values: Any): String {
         val text = data.text(key).ifEmpty { key }
         if (values.isEmpty()) return text
@@ -53,12 +71,18 @@ internal class PageCopy private constructor(val locale: Locale, private val data
     }.getOrDefault("")
 
     companion object {
+        private val substitution = Regex("""\{\{\s*([\w.-]+)\s*(?:,\s*number\s*)?\}\}""")
         private val token = Regex("""%%|%(?:(\d+)\$)?(?:lld|@)""")
+        @Volatile private var last: PageCopy? = null
+        @Volatile private var lastLaunch: PageCopy? = null
         fun read(context: Context, language: String?, launch: Boolean): PageCopy {
             val tag = language?.takeIf { it in setOf("en-GB", "en-US", "cs", "de", "es", "fr", "it") } ?: "en-GB"
             val file = if (launch) "launch-$tag" else tag
+            (if (launch) lastLaunch else last)?.takeIf { it.locale.toLanguageTag() == tag }?.let { return it }
             val data = context.assets.open("pages/$file.json").bufferedReader().use { JSONObject(it.readText()) }
-            return PageCopy(Locale.forLanguageTag(tag), data)
+            return PageCopy(Locale.forLanguageTag(tag), data, launch).also {
+                if (launch) lastLaunch = it else last = it
+            }
         }
     }
 }
@@ -67,7 +91,7 @@ internal class PageSession(
     val route: PageRoute,
     val copy: PageCopy,
     val active: () -> Boolean,
-    private val request: suspend (String, JSONObject?) -> String,
+    private val request: PageRequest,
     private val action: (String, String) -> Unit,
 ) {
     val uri: Uri = Uri.parse(route.address)
@@ -81,15 +105,14 @@ internal class PageSession(
         }
     }
 
-    suspend fun page(path: String, body: JSONObject? = null): JSONObject {
+    private suspend fun perform(options: Map<String, String>, receive: ((PageEvent) -> Unit)? = null): String {
         try {
-            val result = withContext(Dispatchers.IO) {
-                val wire = request(path, body)
-                if (wire.isBlank() && body != null) JSONObject() else JSONObject(wire)
-            }
+            if (!active()) throw CancellationException()
+            val result = withContext(Dispatchers.IO) { request(options, receive) }
             if (!active()) throw CancellationException()
             return result
         } catch (error: PageFailure) {
+            if (!active()) throw CancellationException()
             if (error.code == "HTTP_401" && !renewing) {
                 renewing = true
                 emit("renew")
@@ -97,6 +120,50 @@ internal class PageSession(
             throw error
         }
     }
+
+    suspend fun exchange(path: String, method: String = "GET", body: Any? = null): JSONObject {
+        require(method in setOf("GET", "POST", "PATCH", "PUT", "DELETE"))
+        val options = mutableMapOf("kind" to "json", "path" to path, "method" to method)
+        if (body != null) options["body"] = body.toString()
+        val wire = perform(options)
+        return withContext(Dispatchers.Default) { if (wire.isBlank()) JSONObject() else JSONObject(wire) }
+    }
+
+    suspend fun page(path: String, body: JSONObject? = null) =
+        exchange(path, if (body == null) "GET" else "POST", body)
     suspend fun get(path: String) = page(path).getJSONObject("data")
     suspend fun post(path: String, body: JSONObject) = page(path, body).obj("data")
+    suspend fun upload(
+        uri: String, name: String, mimeType: String, path: String = "/api/v1/knowledge/uploads", maxBytes: Long = Long.MAX_VALUE,
+    ): JSONObject {
+        val wire = perform(mapOf("kind" to "upload", "path" to path, "method" to "POST", "uri" to uri,
+            "name" to name, "mimeType" to mimeType, "maxBytes" to maxBytes.toString()))
+        return JSONObject(wire).getJSONObject("data")
+    }
+    suspend fun download(path: String, name: String, maxBytes: Long = Long.MAX_VALUE) =
+        perform(mapOf("kind" to "download", "path" to path, "method" to "GET", "name" to name, "maxBytes" to maxBytes.toString()))
+    suspend fun avatar(path: String) =
+        perform(mapOf("kind" to "avatar", "path" to path, "method" to "GET"))
+
+    suspend fun render(action: String, vararg args: Any): Any = withContext(Dispatchers.Default) {
+        val result = perform(mapOf("kind" to "render", "action" to action, "args" to JSONArray(args.toList()).toString()))
+        JSONObject(result).opt("value") ?: throw PageFailure("RENDER_FAILED")
+    }
+
+    suspend fun inboxActivity(signal: (String) -> Unit) {
+        perform(mapOf("kind" to "inboxActivity", "path" to "/api/v1/messaging/activity", "method" to "GET")) {
+            if (active()) signal(it.name)
+        }
+    }
+
+    fun events(path: String, after: String = "", body: JSONObject? = null): Flow<PageEvent> = channelFlow {
+        val options = mutableMapOf("kind" to "stream", "path" to path, "method" to "GET", "after" to after)
+        if (body != null) {
+            options["method"] = "POST"
+            options["body"] = body.toString()
+        }
+        perform(options) {
+            if (active()) trySendBlocking(it)
+        }
+    }.takeWhile { active() }
 }

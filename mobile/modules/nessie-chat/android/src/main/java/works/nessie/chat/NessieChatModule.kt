@@ -16,8 +16,8 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.BufferedSink
-import okio.source
 import org.json.JSONObject
+import org.json.JSONArray
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -31,38 +31,60 @@ import kotlin.coroutines.resumeWithException
 class NessieChatModule : Module() {
     private class Grant(val origin: HttpUrl, val scope: List<String>, var token: String) {
         val calls = mutableMapOf<String, Call>()
+        val activity = mutableSetOf<okhttp3.WebSocket>()
         val files = mutableListOf<File>()
     }
     private val grants = mutableMapOf<String, Grant>()
     // Only a route identity is observable. The credential never becomes Compose state.
     internal val routes = MutableStateFlow<Map<String, PageRoute>>(emptyMap())
+    internal val dictation = PageDictation { id, command ->
+        sendEvent("onDictation", mapOf("id" to id, "command" to command))
+    }
+    private val renderer = ClientRenderer { sendEvent("onClientRender", it) }
     private val client by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
-    private val streaming by lazy { client.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build() }
+    private val streaming by lazy { client.newBuilder().dispatcher(okhttp3.Dispatcher()).readTimeout(0, TimeUnit.MILLISECONDS).build() }
     private val context get() = requireNotNull(appContext.reactContext)
 
     override fun definition() = ModuleDefinition {
         Name("NessieAndroidChat")
-        Events("onChatStream")
+        Events("onChatStream", "onDictation", "onClientRender")
+        Function("clientBlockId") { UUID.randomUUID().toString() }
+        Function("clientRenderReply") { id: String, json: String -> renderer.reply(id, json) }
+        Constant("dictationVersion") { 1 }
+        Function("dictationConnected") { connected: Boolean -> dictation.connect(connected) }
+        Function("dictationReply") { id: String, json: String -> dictation.reply(id, json) }
+        Function("dictationEvent") { json: String -> dictation.event(json) }
         Function("admit") { data: Map<String, String>, origin: String ->
-            val url = origin.toHttpUrl()
-            require(url.encodedPath == "/" && url.query == null && url.fragment == null
-                && url.username.isEmpty() && url.password.isEmpty()
-                && (url.isHttps || url.host in setOf("localhost", "127.0.0.1", "::1")))
-            val owner = data.getValue("owner")
-            UUID.fromString(owner)
-            val scope = listOf("generation", "userId", "teamId", "organizationId", "path").map { data.getValue(it) }
+            admit(data, origin)
+            if (data["path"] == "/channels") startup.remember(context, data, origin)
+        }
+        AsyncFunction("restoreLaunch") { origin: String, admin: String ->
+            val result = runCatching { startup.restore(context, client, origin, admin) }
             synchronized(grants) {
-                val existing = grants[owner]
-                val token = data.getValue("token")
-                if (existing == null) grants[owner] = Grant(url, scope, token)
-                else {
-                    require(existing.scope == scope && existing.origin == url)
-                    if (existing.token == token) return@synchronized
-                    existing.token = token
-                }
-                val revision = (routes.value[owner]?.revision ?: 0) + 1
-                routes.value += owner to PageRoute(owner, data.getValue("path"), data.getValue("teamId"),
-                    data.getValue("userId"), data.getValue("organizationId"), revision)
+                endLaunch()
+                launchSession = result.getOrNull()
+                mapOf("scope" to launchSession?.scope.orEmpty(),
+                    "rejected" to (result.exceptionOrNull() is AndroidSessionStart.Rejected))
+            }
+        }
+        Function("openLaunch") { path: String, section: String ->
+            synchronized(grants) {
+                val session = launchSession ?: return@synchronized ""
+                if (section != "channels" && (section != "comms" || session.sections?.contains(section) == false))
+                    return@synchronized ""
+                val owner = UUID.randomUUID().toString()
+                admit(session.grant + mapOf("owner" to owner, "path" to path), session.origin)
+                session.owner?.let(::retire)
+                session.owner = owner
+                owner
+            }
+        }
+        Function("endLaunch") { synchronized(grants) { endLaunch() } }
+        Function("accounts") { owner: String, wire: String ->
+            synchronized(grants) {
+                val current = routes.value[owner] ?: return@synchronized
+                val accounts = runCatching { JSONArray(wire).rows() }.getOrDefault(emptyList())
+                routes.value += owner to current.copy(accounts = accounts)
             }
         }
         Function("retire") { owner: String ->
@@ -70,11 +92,12 @@ class NessieChatModule : Module() {
                 if (owner.isEmpty()) grants.keys.toList().forEach(::retire) else retire(owner)
             }
             if (owner.isEmpty()) {
+                OutboxOrder.clear()
                 (appContext.registry.getModule("NessieMailAttachment") as? NessieMailAttachmentModule)?.retireCache()
             }
         }
         Function("cancel") { owner: String, id: String -> synchronized(grants) { grants[owner]?.calls?.get(id)?.cancel() }; Unit }
-        OnDestroy { synchronized(grants) { grants.keys.toList().forEach(::retire) } }
+        OnDestroy { synchronized(grants) { endLaunch(); grants.keys.toList().forEach(::retire) } }
         AsyncFunction("perform") { owner: String, id: String, options: Map<String, String>, promise: Promise ->
             try {
                 perform(owner, id, options, { promise.resolve(it) }, { code, message, e, detail ->
@@ -90,24 +113,83 @@ class NessieChatModule : Module() {
         }
     }
 
+    private val startup = AndroidSessionStart()
+    private var launchSession: AndroidSessionStart.Session? = null
+
+    private fun endLaunch() {
+        launchSession?.owner?.let(::retire)
+        launchSession = null
+    }
+
+    private fun admit(data: Map<String, String>, origin: String) {
+        val url = origin.toHttpUrl()
+        require(url.encodedPath == "/" && url.query == null && url.fragment == null
+            && url.username.isEmpty() && url.password.isEmpty()
+            && (url.isHttps || url.host in setOf("localhost", "127.0.0.1", "::1")))
+        val owner = data.getValue("owner")
+        UUID.fromString(owner)
+        val scope = listOf("generation", "userId", "teamId", "organizationId", "path").map { data.getValue(it) }
+        synchronized(grants) {
+            val existing = grants[owner]
+            val token = data.getValue("token")
+            if (existing == null) grants[owner] = Grant(url, scope, token)
+            else {
+                require(existing.scope == scope && existing.origin == url)
+            }
+            val previous = routes.value[owner]
+            val revision = (previous?.revision ?: 0) + if (existing?.token == token) 0 else 1
+            if (existing != null) existing.token = token
+            val route = PageRoute(owner, data.getValue("path"), data.getValue("teamId"),
+                data.getValue("userId"), data.getValue("organizationId"), revision, data.getValue("generation"),
+                origin, data["messageLinkEntry"].orEmpty(),
+                runCatching { JSONArray(data["teams"] ?: "[]").rows() }.getOrDefault(emptyList()),
+                data["sections"]?.let { runCatching { JSONObject(it) }.getOrNull() }
+                    ?.takeIf { it.id == data.getValue("path").substringBefore('?').substringBefore('#') }, previous?.accounts.orEmpty(),
+                data["adminOrigin"] ?: origin, data["teamGoogleReviewURL"], data["highlightMessageId"].orEmpty())
+            ChannelsLaunchCache.enter(context, route)
+            routes.value += owner to route
+        }
+    }
+
     private fun retire(owner: String) {
         val grant = grants.remove(owner) ?: return
+        renderer.retire(owner)
+        dictation.retire(owner)
+        PageConsent.retire(owner)
         routes.value -= owner
         grant.token = ""
         grant.calls.values.forEach(Call::cancel)
+        grant.activity.forEach { it.cancel() }
         grant.files.forEach(File::delete)
     }
 
-    internal suspend fun request(route: PageRoute, path: String, body: JSONObject?): String =
-        suspendCancellableCoroutine { continuation ->
+    internal suspend fun request(route: PageRoute, options: Map<String, String>, receive: ((PageEvent) -> Unit)?): String =
+        if (options["kind"] == "render") renderer.render(route.owner, options) { route.owner in routes.value }
+        else if (options["kind"] == "inboxActivity") {
+            val request = synchronized(grants) {
+                val grant = grants[route.owner] ?: throw kotlinx.coroutines.CancellationException()
+                Request.Builder().url(requireNotNull(grant.origin.resolve("/api/v1/messaging/activity")))
+                    .header("Authorization", "Bearer ${grant.token}").build()
+            }
+            listenForInboxActivity(streaming, request, route, register = { socket, open ->
+                synchronized(grants) {
+                    val grant = grants[route.owner]
+                    if (!open) grant?.activity?.remove(socket)
+                    else if (grant == null || routes.value[route.owner]?.revision != route.revision) socket.cancel()
+                    else grant.activity.add(socket)
+                }
+            }, receive = requireNotNull(receive))
+            ""
+        } else suspendCancellableCoroutine { continuation ->
             val id = "page-" + UUID.randomUUID()
-            val options = mutableMapOf("kind" to "json", "path" to path, "method" to if (body == null) "GET" else "POST")
-            if (body != null) options["body"] = body.toString()
             synchronized(grants) {
-                check(routes.value.containsKey(route.owner))
-                perform(route.owner, id, options, { continuation.resume(it) }, { code, _, _, _ ->
-                    continuation.resumeWithException(PageFailure(code))
-                })
+                if (!routes.value.containsKey(route.owner)) {
+                    continuation.cancel()
+                    return@suspendCancellableCoroutine
+                }
+                perform(route.owner, id, options, { continuation.resume(it) }, { code, _, _, detail ->
+                    continuation.resumeWithException(PageFailure(code, detail))
+                }, receive)
             }
             continuation.invokeOnCancellation {
                 synchronized(grants) { grants[route.owner]?.calls?.get(id)?.cancel() }
@@ -115,7 +197,8 @@ class NessieChatModule : Module() {
         }
 
     private fun perform(owner: String, id: String, options: Map<String, String>, resolve: (String) -> Unit,
-                        reject: (String, String?, Throwable?, JSONObject?) -> Unit) {
+                        reject: (String, String?, Throwable?, JSONObject?) -> Unit,
+                        receive: ((PageEvent) -> Unit)? = null) {
         val kind = options.getValue("kind")
         val path = options.getValue("path")
         val method = options.getValue("method")
@@ -184,9 +267,13 @@ class NessieChatModule : Module() {
                         val body = requireNotNull(result.body)
                         val value = when (kind) {
                             "stream" -> {
+                                fun publish(name: String, cursor: String, data: String) {
+                                    if (receive != null) receive(PageEvent(name, cursor, data))
+                                    else sendEvent("onChatStream", mapOf("owner" to owner, "id" to id,
+                                        "event" to name, "cursor" to cursor, "data" to data))
+                                }
                                 if (path == "/api/v1/messaging/events/stream") {
-                                    sendEvent("onChatStream", mapOf("owner" to owner, "id" to id, "event" to "connected",
-                                        "cursor" to "", "data" to "{}"))
+                                    publish("connected", "", "{}")
                                 }
                                 var name = ""
                                 var eventId = ""
@@ -197,8 +284,7 @@ class NessieChatModule : Module() {
                                         "event" -> name = line.substringAfter(':').trim()
                                         "id" -> eventId = line.substringAfter(':').trim()
                                         "data" -> {
-                                            sendEvent("onChatStream", mapOf("owner" to owner, "id" to id, "event" to name,
-                                                "cursor" to eventId, "data" to line.substringAfter(':')))
+                                            publish(name, eventId, line.substringAfter(':'))
                                             name = ""
                                             eventId = ""
                                         }
@@ -234,7 +320,20 @@ class NessieChatModule : Module() {
                                 val suffix = options["name"]?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[A-Za-z0-9]{1,12}")) }
                                 val file = File.createTempFile("chat-", suffix?.let { ".$it" } ?: ".bin", context.cacheDir)
                                 try {
-                                    file.outputStream().use { body.byteStream().copyTo(it) }
+                                    val limit = options["maxBytes"]?.toLongOrNull() ?: Long.MAX_VALUE
+                                    check(body.contentLength() <= limit)
+                                    file.outputStream().use { output ->
+                                        val input = body.byteStream()
+                                        val buffer = ByteArray(16_384)
+                                        var remaining = limit
+                                        while (true) {
+                                            val count = input.read(buffer)
+                                            if (count == -1) break
+                                            check(count <= remaining)
+                                            remaining -= count
+                                            output.write(buffer, 0, count)
+                                        }
+                                    }
                                     synchronized(grants) { check(grants[owner] === grant); grant.files.add(file) }
                                 } catch (error: Exception) { file.delete(); throw error }
                                 Uri.fromFile(file).toString()
@@ -258,7 +357,18 @@ class NessieChatModule : Module() {
         val part = object : RequestBody() {
             override fun contentType() = options.getValue("mimeType").toMediaType()
             override fun writeTo(sink: BufferedSink) {
-                requireNotNull(context.contentResolver.openInputStream(uri)).source().use { sink.writeAll(it) }
+                val limit = options["maxBytes"]?.toLongOrNull() ?: Long.MAX_VALUE
+                requireNotNull(context.contentResolver.openInputStream(uri)).use { input ->
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    var total = 0L
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        check(total <= limit) { "Attachment too large" }
+                        sink.write(buffer, 0, count)
+                    }
+                }
             }
         }
         return MultipartBody.Builder().setType(MultipartBody.FORM)

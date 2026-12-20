@@ -198,6 +198,7 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
       source: 't3',
       steeredByUserId: actor.actor.actorId,
       admittedLinkId: authorized.link.id,
+      requestKey,
       message: body.message,
       provider: body.provider,
       model: body.model,

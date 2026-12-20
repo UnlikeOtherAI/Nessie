@@ -160,7 +160,7 @@
       "Stroj: pod <strong>Dostupnost</strong> postavite što je stroj, sate za programske sesije i buildove, <strong>Sesija odjednom</strong> i <strong>Posudi timu</strong> ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki se odabir sprema čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana."
     ],
     "pages": "Kartice <strong>Nadzor</strong> i <strong>Sesije</strong> stroja, <strong>Opterećenje uživo</strong> na stranici <strong>Strojevi</strong>, <strong>CI koji ne prolazi</strong> i sesija koju Nessie Computer pokreće sam otvaraju se unutar aplikacije kao iste stranice koje prikazuje preglednik. Natrag vas vraća ondje gdje ste bili. Telefon okrenut vodoravno prikazuje cijeli Dev kao stranice. Zadaci, strojevi i tko ih smije mijenjati isti su kao u pregledniku.",
-    "android": "Na Androidu aplikacija prikazuje Dev kao iste stranice kao preglednik."
+    "android": "Na Androidu otvorite Više i odaberite Dev da biste pregledali tikete, pročitali zapisnike sesija ili promijenili dostupnost računala."
   },
   "words": {
     "title": "Što riječi znače",

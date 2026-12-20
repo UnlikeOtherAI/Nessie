@@ -160,7 +160,7 @@
       "Een machine: stel onder <strong>Availability</strong> in wat de machine is, de uren voor codesessies en builds, <strong>Sessions at once</strong> en <strong>Lend to the team</strong>, of druk op <strong>Pause all work</strong> of <strong>Resume work</strong>. Elke keuze wordt direct opgeslagen. De uren gebruiken de tijdzone onder de dagen."
     ],
     "pages": "De tabbladen <strong>Monitor</strong> en <strong>Sessions</strong> van een machine, <strong>Live load</strong> bij <strong>Machines</strong>, <strong>Failing CI</strong> en een sessie die Nessie Computer zelf uitvoert openen in de app als dezelfde pagina’s als in de browser. Terug brengt je naar waar je was. Een telefoon die je horizontaal houdt toont heel Dev als pagina’s. De tickets, de machines en wie ze mag wijzigen zijn hetzelfde als in de browser.",
-    "android": "Op Android toont de app Dev als dezelfde pagina’s als de browser."
+    "android": "Open op Android Meer en kies Dev om tickets te bekijken, sessielogboeken te lezen of de beschikbaarheid van een computer te wijzigen."
   },
   "words": {
     "title": "Wat de woorden betekenen",

@@ -1,0 +1,23 @@
+{
+  "en-GB": {
+    "conversation.ticketReadOnly": "Only people who can edit this ticket’s board can write in its work thread."
+  },
+  "en-US": {
+    "conversation.ticketReadOnly": "Only people who can edit this ticket’s board can write in its work thread."
+  },
+  "cs": {
+    "conversation.ticketReadOnly": "Do pracovního vlákna tohoto úkolu mohou psát jen lidé, kteří mohou upravovat jeho nástěnku."
+  },
+  "de": {
+    "conversation.ticketReadOnly": "Nur wer das Board dieses Tickets bearbeiten kann, kann in dessen Arbeitsthread schreiben."
+  },
+  "es": {
+    "conversation.ticketReadOnly": "Solo quienes pueden editar el tablero de este ticket pueden escribir en su hilo de trabajo."
+  },
+  "fr": {
+    "conversation.ticketReadOnly": "Seules les personnes qui peuvent modifier le tableau de ce ticket peuvent écrire dans son fil de travail."
+  },
+  "it": {
+    "conversation.ticketReadOnly": "Solo chi può modificare la bacheca di questo ticket può scrivere nella relativa discussione di lavoro."
+  }
+}

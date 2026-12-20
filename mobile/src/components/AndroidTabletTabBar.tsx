@@ -5,11 +5,12 @@ import { Image, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View
 
 import { compactNativeTabNavigationState, NATIVE_MORE_TAB_INDEX } from '../lib/compact-native-tab-navigation'
 import type { NativeTabNavigationState } from '../lib/native-shell-layout'
-import { androidDockGeometry } from '../lib/android-tablet-dock'
+import { ANDROID_COMPOSE_DOCK_HEIGHT, androidDockGeometry } from '../lib/android-tablet-dock'
 import { withOpacity } from '../lib/ipad-native-chrome'
 import type { NativeAttentionBadges } from '../lib/native-shell-layout'
 import { nativeTabTitles, TABS, type TabDef } from '../lib/tabs'
 import { useNativeCopy } from '../i18n/native'
+import { AndroidPage, hasAndroidPages } from './AndroidPages'
 
 type AndroidTabletTabBarProps = {
   tabs?: TabDef[]
@@ -55,7 +56,7 @@ export const AndroidTabletTabBar = ({
   const dockWidth = Math.min(width * 0.96, 700)
   const iconsOnly = dockWidth < (landscape ? 700 : 600) * fontScale
   const baseTabs = nativeTabTitles(copy.tabs, destinations)
-  const compact = navigationState && navigationState.routes.length > 6
+  const compact = navigationState && navigationState.routes.length > (hasAndroidPages ? 5 : 6)
     ? compactNativeTabNavigationState(navigationState, copy.tabs.more) : null
   const tabs = compact ? compact.routes.map(route => ({ ...route,
     materialIcon: baseTabs.find(tab => tab.key === route.key)?.materialIcon ?? (route.key === 'more' ? 'more-horiz' : 'folder-open'),
@@ -63,6 +64,16 @@ export const AndroidTabletTabBar = ({
   const select = (index: number) => {
     if (compact && index === NATIVE_MORE_TAB_INDEX) onMore?.()
     else onIndexChange(index)
+  }
+  if (hasAndroidPages && navigationState) {
+    const model = compact ?? navigationState
+    return <AndroidPage owner="dock" column={JSON.stringify({ model })}
+      palette={{ rail: surfaceColor, railInk: inactiveTintColor, accent: activeTintColor, onAccent: onAccentColor }}
+      style={{ position: 'absolute', left: 0, right: 0, bottom, height: ANDROID_COMPOSE_DOCK_HEIGHT }}
+      onAction={({ nativeEvent }) => {
+        const next = model.routes.findIndex(route => route.key === nativeEvent.value)
+        if (nativeEvent.id === 'select' && next >= 0) select(next)
+      }} />
   }
   return (
   <View pointerEvents="box-none" style={[styles.layer, { bottom }]}>
