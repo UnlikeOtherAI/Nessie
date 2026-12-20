@@ -6,6 +6,20 @@ import java.util.TimeZone
 import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
 
+internal const val CALENDAR_MEETINGS = "/api/v1/comms/calendar/meetings"
+
+internal fun meetingWasRejected(status: String, code: String?): Boolean =
+    status in setOf("HTTP_401", "HTTP_403") ||
+        status == "HTTP_400" && code == "VALIDATION_ERROR" ||
+        status == "HTTP_409" && code in setOf("TEAM_REQUIRED", "CALENDAR_NOT_WRITABLE")
+
+internal fun meetingReceipt(response: JSONObject): Int? {
+    val count = response.opt("invited") as? Int ?: return null
+    return count.takeIf {
+        it >= 0 && response.id.isNotBlank() && response.text("provider") in setOf("google", "microsoft")
+    }
+}
+
 internal fun calendarSelection(roster: Set<String>, selected: Set<String>, toggle: String): String? {
     val current = if (selected.isEmpty()) roster else selected.intersect(roster)
     val next = if (toggle in current) current - toggle else current + toggle
