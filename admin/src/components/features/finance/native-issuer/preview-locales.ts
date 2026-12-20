@@ -237,3 +237,11 @@ const HUMAN_VAT_LABELS: Record<string, string> = {
 
 export const humanVatLabel = (countryCode: string): string =>
   HUMAN_VAT_LABELS[countryCode] ?? 'VAT number'
+
+export const humanTaxRegistrationLabel = (scheme: string, vatScheme: string, countryCode: string): string => {
+  if (scheme === vatScheme) return humanVatLabel(countryCode)
+  if (scheme === 'DE_STEUERNUMMER') return 'Steuernummer'
+  if (scheme === 'DE_KU_IDNR') return 'KU-IdNr.'
+  if (scheme === 'tax_id') return 'Tax ID'
+  return scheme
+}

@@ -396,11 +396,18 @@ export function verifyCountryVatId(
   return verifySupplementalEuVatChecksum(spec.countryCode, value) === true
 }
 
-/** Validate domestic non-VAT tax identifiers (e.g. German Steuernummer under UStG §14(4)(2)). */
+/** Validate domestic non-VAT tax identifiers (e.g. German Steuernummer under UStG §14(4)(2) / UStDV §34a). */
 export function verifyDomesticTaxId(countryCode: string, rawValue: string): boolean {
   const cleaned = normalizeDomesticIdentifier(rawValue)
   if (countryCode === 'DE') return /^[0-9]{10,13}$/.test(cleaned)
   return cleaned.length >= 5 && cleaned.length <= 24
+}
+
+/** Validate German Kleinunternehmer-Identifikationsnummer (KU-IdNr., § 19a UStG / § 34a UStDV: DE + 9 digits + -EX). */
+export function verifyGermanKleinunternehmerId(rawValue: string): boolean {
+  const cleaned = normalizeDomesticIdentifier(rawValue)
+  if (!/^DE[0-9]{9}EX$/.test(cleaned)) return false
+  return verifyCountryVatId('DE', cleaned.slice(0, 11))
 }
 
 export function verifyCompanyRegistrationId(

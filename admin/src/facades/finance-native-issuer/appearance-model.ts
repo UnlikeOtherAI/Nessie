@@ -240,7 +240,10 @@ export function entityPrefillPatch(entity: FinanceEntity) {
     })
   }
   if (entity.taxId) {
-    taxRegistrations.push({ scheme: 'tax_id', value: entity.taxId })
+    taxRegistrations.push({
+      scheme: spec?.vat.domesticTaxIdScheme ?? 'tax_id',
+      value: entity.taxId,
+    })
   }
   return {
     legalName: entity.name,

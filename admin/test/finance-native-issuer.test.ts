@@ -275,4 +275,13 @@ test('multi-entity team prefill configures UK and Czech companies independently 
   assert.equal(issuerSetup(issuerIds, null, ukFxForm, key).commercialProfile?.ukVatFxMethod, 'market_selling')
   const ukTax = issuerFormPresentation(ukFxForm, {}, true, false, k => k, 'GB').tax.flatMap(s => s.fields)
   assert.deepEqual(ukTax.find(f => f.id === 'ukVatFxMethod')?.options.map(o => o.id).filter(Boolean), ['market_selling', 'hmrc_period'])
+
+  // Prefill preserves already-edited values and maps German taxId to DE_STEUERNUMMER.
+  const deEntity = { ...czEntity, id: '00000000-0000-4000-8000-0000000000de', name: 'Muster GmbH', countryCode: 'DE', currency: 'EUR', vatRegistered: false, vatNumber: null, taxId: '12345678901' }
+  const preEdited = { ...issuerForm(null), documentLocale: 'en-GB', taxRegistrations: [{ scheme: 'DE_KU_IDNR', value: 'DE129274202-EX' }] }
+  const mergedDe = prefillIssuerFormFromEntity(preEdited, deEntity, ['documentLocale'])
+  assert.equal(mergedDe.legalName, 'Muster GmbH')
+  assert.equal(mergedDe.documentLocale, 'en-GB')
+  assert.deepEqual(mergedDe.taxRegistrations, [{ scheme: 'DE_KU_IDNR', value: 'DE129274202-EX' }])
+  assert.deepEqual(prefillIssuerFormFromEntity(issuerForm(null), deEntity).taxRegistrations, [{ scheme: 'DE_STEUERNUMMER', value: '12345678901' }])
 })

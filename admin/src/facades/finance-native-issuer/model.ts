@@ -100,14 +100,28 @@ export const issuerForm = (state: FinanceNativeIssuerState | null): IssuerForm =
   }
 }
 
-export const prefillIssuerFormFromEntity = (form: IssuerForm, entity: FinanceEntity): IssuerForm => {
+export const prefillIssuerFormFromEntity = (
+  form: IssuerForm,
+  entity: FinanceEntity,
+  touched: readonly IssuerField[] = [],
+): IssuerForm => {
   const patch = entityPrefillPatch(entity)
-  return {
-    ...form,
-    ...patch,
-    registrations: patch.registrations.length > 0 ? patch.registrations : form.registrations,
-    taxRegistrations: patch.taxRegistrations.length > 0 ? patch.taxRegistrations : form.taxRegistrations,
+  const touchedSet = new Set(touched)
+  const next: IssuerForm = { ...form }
+  for (const [key, value] of Object.entries(patch) as Array<[keyof typeof patch, unknown]>) {
+    if (key === 'registrations' || key === 'taxRegistrations') continue
+    const fieldKey = key as IssuerField
+    const existing = form[fieldKey]
+    if (touchedSet.has(fieldKey) || (typeof existing === 'string' && existing.trim() !== '')) continue
+    ;(next as Record<string, unknown>)[fieldKey] = value
   }
+  if (!touchedSet.has('registrations') && form.registrations.length === 0 && patch.registrations.length > 0) {
+    next.registrations = patch.registrations
+  }
+  if (!touchedSet.has('taxRegistrations') && form.taxRegistrations.length === 0 && patch.taxRegistrations.length > 0) {
+    next.taxRegistrations = patch.taxRegistrations
+  }
+  return next
 }
 
 export type IssuerScope = { organizationId: string; teamId: string; ledgerId: string; issuerId: string }

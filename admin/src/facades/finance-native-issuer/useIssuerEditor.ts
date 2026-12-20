@@ -273,7 +273,7 @@ export const useIssuerEditor = (
     prefillFromEntity: (entity: FinanceEntity) => {
       if (!canConfigure) return
       const buffer = readDraft()
-      const nextForm = prefillIssuerFormFromEntity(buffer.form, entity)
+      const nextForm = prefillIssuerFormFromEntity(buffer.form, entity, buffer.touched as IssuerField[])
       const changedKeys = (Object.keys(nextForm) as IssuerField[]).filter(
         key => JSON.stringify(nextForm[key]) !== JSON.stringify(buffer.form[key]),
       )

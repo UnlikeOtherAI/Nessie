@@ -14,7 +14,7 @@ import { downloadSampleInvoicePdf } from '../../../../facades/finance-native-iss
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { readTeamContentContext } from '../../../../lib/team-content-context'
 import { Button } from '../../../primitives/Button'
-import { humanVatLabel, previewLocaleWords } from './preview-locales'
+import { humanTaxRegistrationLabel, previewLocaleWords } from './preview-locales'
 
 type Props = {
   form: IssuerForm
@@ -75,7 +75,9 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
   ].filter(Boolean)
   const issuerIds = [
     ...form.registrations.filter(r => r.value.trim()).map(r => `${spec.companyRegister.registrationLabel}: ${r.value.trim()}`),
-    ...form.taxRegistrations.filter(r => r.value.trim()).map(r => `${humanVatLabel(spec.countryCode)}: ${r.value.trim()}`),
+    ...form.taxRegistrations.filter(r => r.value.trim()).map(
+      r => `${humanTaxRegistrationLabel(r.scheme, spec.vat.vatScheme, spec.countryCode)}: ${r.value.trim()}`,
+    ),
   ]
 
   const handleDownloadSample = async () => {

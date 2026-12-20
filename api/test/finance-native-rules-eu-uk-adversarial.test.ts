@@ -244,16 +244,18 @@ test('L1: Belgium small-business VAT exemption and France cross-border e-reporti
     taxTreatment: 'out_of_scope', currency: 'USD', vatPeriodEnd: null,
     supplyDate: '2026-09-01', issueDate: '2026-09-01', dueDate: '2026-09-15',
   })).status, 'refused')
-  // Germany Kleinunternehmer (§ 34a UStDV) requires a Steuernummer/USt-IdNr. (no 2027 e-invoice block); SK non-VAT stays allowed.
-  assert.equal(evaluateFinanceNativeIssueRules(buildFixture('DE', {
-    vat: false, vatStatus: 'non_registered', taxTreatment: 'non_registered_domestic', vatPeriodEnd: null,
-    supplyDate: '2027-02-01', issueDate: '2027-02-01', dueDate: '2027-02-15',
-  })).status, 'refused')
-  assert.equal(evaluateFinanceNativeIssueRules(buildFixture('DE', {
-    vat: false, vatStatus: 'non_registered', taxTreatment: 'non_registered_domestic', vatPeriodEnd: null,
-    taxRegistrations: [{ scheme: 'DE_STEUERNUMMER', value: '12345678901' }],
-    supplyDate: '2027-02-01', issueDate: '2027-02-01', dueDate: '2027-02-15',
-  })).status, 'accepted')
+  // Germany Kleinunternehmer (§ 34a UStDV) accepts Steuernummer, USt-IdNr., or KU-IdNr. (DE...-EX); refuses missing/corrupt ID.
+  for (const [regs, expected] of [
+    [[], 'refused'],
+    [[{ scheme: 'DE_STEUERNUMMER', value: '12345678901' }], 'accepted'],
+    [[{ scheme: 'DE_KU_IDNR', value: 'DE129274202-EX' }], 'accepted'],
+    [[{ scheme: 'DE_KU_IDNR', value: 'DE129274203-EX' }], 'refused'],
+  ] as const) {
+    assert.equal(evaluateFinanceNativeIssueRules(buildFixture('DE', {
+      vat: false, vatStatus: 'non_registered', taxTreatment: 'non_registered_domestic', vatPeriodEnd: null,
+      taxRegistrations: [...regs], supplyDate: '2027-02-01', issueDate: '2027-02-01', dueDate: '2027-02-15',
+    })).status, expected)
+  }
   assert.equal(evaluateFinanceNativeIssueRules(buildFixture('SK', {
     vat: false, vatStatus: 'non_registered', taxTreatment: 'non_registered_domestic', vatPeriodEnd: null,
     supplyDate: '2027-02-01', issueDate: '2027-02-01', dueDate: '2027-02-15',
