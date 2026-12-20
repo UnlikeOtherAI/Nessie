@@ -1,14 +1,18 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { ApiClient } from '../../lib/api-client'
-import { refreshKnowledgeDirectory } from './directory-realtime'
+import { refreshKnowledgeDirectory, retireArchivedKnowledgePage } from './directory-realtime'
 import { knowledgeKeys } from './keys'
 
-type PageReference = { id: string; spaceId: string }
+type PageReference = { id: string; spaceId: string; status?: string }
 
 /** A committed write stays successful even if its display revalidation is temporarily unavailable. */
 export const refreshWrittenKnowledgePage = async (
   cache: QueryClient, api: ApiClient, page: PageReference, contentChanged = false,
 ): Promise<void> => {
+  if (page.status === 'archived') {
+    await retireArchivedKnowledgePage(cache, page)
+    return
+  }
   try {
     await refreshKnowledgeDirectory(cache, api, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
   } catch { /* The activity/recovery lane can retry the metadata read. */ }

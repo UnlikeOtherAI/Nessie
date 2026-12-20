@@ -7,6 +7,15 @@ import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter } from 'react-router-dom'
 
 import { WorkflowDesignerHeader } from '../src/components/features/workflow-designer/WorkflowDesignerHeader.js'
+import { WorkflowTemplateDetail } from '../src/components/features/workflows/WorkflowTemplateDetail.js'
+import { workflowKeys } from '../src/facades/workflows/keys.js'
+import { WorkflowCanvasStructureError } from '../src/lib/workflow-designer/graph-serialization.js'
+import {
+  buildValidatedWorkflowPayload,
+  extractWorkflowSaveError,
+  validateWorkflowCanvasNodes,
+} from '../src/lib/workflow-designer/validate-nodes.js'
+import type { WorkflowCanvasNode } from '../src/lib/workflow-designer/types.js'
 import { initializeTestLocalization } from './support/localization-assertions.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -95,4 +104,107 @@ test('WorkflowDesignerHeader renders saveError in a visible role="alert" notice 
   assert.doesNotMatch(savedHtml, /data-testid="workflow-designer-error"/)
   assert.doesNotMatch(savedHtml, /Create workflow/)
   assert.match(savedHtml, /Saved workflow/)
+})
+
+const sampleNode = (
+  id: string,
+  type: WorkflowCanvasNode['type'],
+  extra: Partial<WorkflowCanvasNode> = {},
+): WorkflowCanvasNode => ({
+  config: {},
+  id,
+  label: id,
+  sourceId: id,
+  type,
+  x: 0,
+  y: 0,
+  ...extra,
+})
+
+test('workflow designer validation surfaces missing transform expression and disconnected steps with owning nodeId', async () => {
+  await initializeTestLocalization()
+  const { default: i18n } = await import('../src/i18n/i18n.js')
+  await i18n.changeLanguage('en-US')
+  await i18n.loadNamespaces(['workflows'])
+
+  const missingExpr = validateWorkflowCanvasNodes({
+    nodes: [
+      sampleNode('trigger-1', 'trigger', { label: 'Manual trigger', sourceId: 'manual' }),
+      sampleNode('transform-1', 'transform', { label: 'Reshape payload', sourceId: 'transform' }),
+    ],
+  })
+  assert.ok(missingExpr)
+  assert.equal(missingExpr.nodeId, 'transform-1')
+  assert.match(missingExpr.message, /Reshape payload/)
+  assert.match(missingExpr.message, /Expression/)
+
+  const triggerOnly = validateWorkflowCanvasNodes({
+    nodes: [sampleNode('trigger-1', 'trigger', { sourceId: 'manual' })],
+  })
+  assert.ok(triggerOnly)
+  assert.equal(triggerOnly.nodeId, undefined)
+
+  let caughtDisconnected: unknown
+  try {
+    buildValidatedWorkflowPayload({
+      connections: [],
+      loadedStepOrder: [],
+      nodes: [
+        sampleNode('step-a', 'tool', { config: { toolName: 'state_get' }, label: 'Step A', sourceId: 'state_get' }),
+        sampleNode('step-b', 'tool', { config: { toolName: 'state_put' }, label: 'Step B', sourceId: 'state_put' }),
+      ],
+      preservedSteps: [],
+      workflowName: 'Disconnected workflow',
+    })
+  } catch (error) {
+    caughtDisconnected = error
+  }
+  assert.ok(caughtDisconnected instanceof WorkflowCanvasStructureError)
+  assert.equal(caughtDisconnected.nodeId, 'step-a')
+
+  const invalidServerError = Object.assign(new Error('Transform step "Reshape" is missing expression.'), {
+    code: 'WORKFLOW_TEMPLATE_INVALID',
+  })
+  assert.equal(
+    extractWorkflowSaveError(invalidServerError, 'Fallback'),
+    'Transform step "Reshape" is missing expression.',
+  )
+})
+
+test('WorkflowTemplateDetail does not duplicate the column workflow title and step-samples key is isolated from template invalidation', async () => {
+  await initializeTestLocalization()
+  const { default: i18n } = await import('../src/i18n/i18n.js')
+  await i18n.changeLanguage('en-US')
+  await i18n.loadNamespaces(['workflows', 'common'])
+
+  const html = renderToStaticMarkup(
+    createElement(
+      I18nextProvider,
+      { i18n },
+      createElement(WorkflowTemplateDetail, {
+        canEdit: true,
+        installations: [],
+        isInstalling: false,
+        onEdit: () => undefined,
+        onInstall: () => undefined,
+        onSelectInstallation: () => undefined,
+        template: {
+          createdAt: '2026-12-20T10:00:00.000Z',
+          graph: { steps: [{ id: 's1', title: 'Fetch', type: 'tool' }] },
+          id: 'wf-1',
+          name: 'Daily Digest',
+          organizationId: 'org-1',
+          updatedAt: '2026-12-20T10:00:00.000Z',
+          version: 1,
+        },
+      }),
+    ),
+  )
+
+  assert.doesNotMatch(html, /<h2[^>]*>[\s\S]*Daily Digest/)
+  assert.match(html, /v1 · 1 step · updated/)
+
+  const samplesKey = workflowKeys.templateStepSamples('wf-1')
+  assert.notEqual(samplesKey[0], workflowKeys.templates[0])
+  assert.notEqual(samplesKey[0], workflowKeys.template('wf-1')[0])
 })

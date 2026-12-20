@@ -60,16 +60,13 @@ export const WorkflowTemplateDetail = ({
       <div>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="truncate text-lg font-semibold text-[var(--tx)]">
-                {template.name}
-              </h2>
+            <div className="flex flex-wrap items-center gap-2">
               <Pill tone={installations.length > 0 ? 'accent' : 'muted'}>
                 {installations.length > 0 ? t('installed') : t('draft')}
               </Pill>
-            </div>
-            <div className="mt-0.5 text-xs text-[color:var(--tx3)]">
-              {t('templateSummary', { version: template.version, count: steps.length, date: formatRelativeTime(template.updatedAt) ?? formatTimestamp(template.updatedAt) })}
+              <span className="text-xs text-[color:var(--tx3)]">
+                {t('templateSummary', { version: template.version, count: steps.length, date: formatRelativeTime(template.updatedAt) ?? formatTimestamp(template.updatedAt) })}
+              </span>
             </div>
           </div>
           <div className="flex flex-shrink-0 items-center gap-2">

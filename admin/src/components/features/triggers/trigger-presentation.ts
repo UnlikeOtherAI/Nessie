@@ -275,20 +275,21 @@ export const formatTriggerChannel = (channel: ChannelRecord): string => {
 export const formatTriggerTarget = (
   trigger: Pick<
     AgentTriggerRecord,
-    'agentId' | 'targetChannelId' | 'workflowInstallationId'
+    'agentId' | 'agentName' | 'targetChannelId' | 'workflowInstallationId'
   >,
   input: TriggerRegistryMaps,
 ): string => {
   if (trigger.agentId) {
     const agent = input.agentsById.get(trigger.agentId)
+    const agentName = agent?.name ?? trigger.agentName
     const channel = trigger.targetChannelId
       ? input.channelsById.get(trigger.targetChannelId)
       : undefined
-    if (agent && channel) {
-      return triggerText('target.agentInChannel', { agent: agent.name, channel: formatTriggerChannel(channel) })
+    if (agentName && channel) {
+      return triggerText('target.agentInChannel', { agent: agentName, channel: formatTriggerChannel(channel) })
     }
-    if (agent) {
-      return agent.name
+    if (agentName) {
+      return agentName
     }
     return triggerText('target.agent', { id: trigger.agentId.slice(0, 8) })
   }

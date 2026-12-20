@@ -4,6 +4,7 @@ import {
 } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { agentTriggerScopeWhere, type AgentTriggerScope } from '@nessie/team-admin'
+import { ownManualStartDeliveryWhere } from './manual-start-visibility.js'
 
 export type TriggerWriteOperationScope = AgentTriggerScope & { includeRetiredMailbox?: never } & (
   | { teamId?: never }
@@ -49,7 +50,11 @@ export const triggerRevisionWhere = (revision: TriggerRevision): Prisma.AgentTri
   healthRevision: revision.healthRevision,
 })
 
-const triggerInTeamWhere = (teamId: string, viewer: TeamViewer): Prisma.AgentTriggerWhereInput => ({
+const triggerInTeamWhere = (
+  organizationId: string,
+  teamId: string,
+  viewer: TeamViewer,
+): Prisma.AgentTriggerWhereInput => ({
   OR: [
     { agent: agentInTeamWhere(teamId, viewer) },
     // System and legacy unplaced agents are scoped through their trigger's room.
@@ -58,6 +63,12 @@ const triggerInTeamWhere = (teamId: string, viewer: TeamViewer): Prisma.AgentTri
       { targetChannelId: null, targetThread: { is: { channel: channelInTeamWhere(teamId, viewer) } } },
     ] },
     { workflowInstallation: workflowInstallationInTeamWhere(teamId) },
+    // A private manual start receipt for a system/global agent carries no room
+    // on the trigger row itself; its team boundary is the caller's own receipt.
+    ...(viewer ? [{
+      type: 'manual' as const,
+      deliveries: { some: ownManualStartDeliveryWhere({ organizationId, teamId, userId: viewer }) },
+    }] : []),
   ],
 })
 
@@ -77,8 +88,11 @@ export const triggerOperationWhere = (
   ...predicates: Prisma.AgentTriggerWhereInput[]
 ): Prisma.AgentTriggerWhereInput => ({
   id: scope.triggerId,
-  AND: [triggerViewerWhere(scope), ...(scope.teamId ? [triggerInTeamWhere(scope.teamId, scope.viewerUserId)] : []),
-    ...predicates],
+  AND: [
+    triggerViewerWhere(scope),
+    ...(scope.teamId ? [triggerInTeamWhere(scope.organizationId, scope.teamId, scope.viewerUserId)] : []),
+    ...predicates,
+  ],
 })
 
 /** Abort the transaction when the admitted definition changed before the write. */

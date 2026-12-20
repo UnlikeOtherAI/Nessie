@@ -50,9 +50,12 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
       receipt?: Prisma.AgentTriggerDeliveryWhereInput
     } = {}) => {
       const readScope = options.scope ?? scope
-      const current = await deps.prisma.agentTrigger.findFirst({ where: triggerOperationWhere(readScope,
-        triggerRevisionWhere(row), { updatedAt: row.updatedAt }, options.receipt
-          ? { deliveries: { some: options.receipt } } : withoutManualStarts) })
+      const current = await deps.prisma.agentTrigger.findFirst({
+        where: triggerOperationWhere(readScope,
+          triggerRevisionWhere(row), { updatedAt: row.updatedAt }, options.receipt
+            ? { deliveries: { some: options.receipt } } : withoutManualStarts),
+        include: { agent: { select: { name: true } } },
+      })
       return current ? { record: { ...mapTriggerRecord(current, options.audience),
         ...(options.receipt ? { privateManualStart: true } : {}) }, scope: readScope } : null
     }

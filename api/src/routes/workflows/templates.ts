@@ -244,12 +244,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
       selectedTeamIdOf(actorContext.tenant),
       workflowTemplateId,
     )
-    if (!samples) {
-      sendApiError(reply, 404, 'WORKFLOW_STEP_SAMPLES_NOT_FOUND', 'No step samples for this template')
-      return reply
-    }
-
-    return createApiResponse(WorkflowStepSamplesRecordSchema.parse(samples))
+    return createApiResponse(samples ? WorkflowStepSamplesRecordSchema.parse(samples) : null)
   })
 
   app.post('/api/v1/workflows/:workflowTemplateId/step-samples', async (request, reply) => {

@@ -125,6 +125,8 @@ const SequentialDesigner = () => {
     setConnections: state.setConnections,
     nodes: state.nodes,
     setNodes: state.setNodes,
+    selectedNodeConfigError: state.selectedNodeConfigError,
+    selectedNodeId: state.selectedNodeId,
     setSelectedNodeId,
     workflowName: state.workflowName,
     setWorkflowName: state.setWorkflowName,
@@ -132,6 +134,7 @@ const SequentialDesigner = () => {
 
   const testRun = useWorkflowTestRun({
     persistWorkflow: graphIo.persistWorkflow,
+    workflowSignature: graphIo.workflowSignature,
     workflowTemplateId: graphIo.workflowTemplateId,
   })
 

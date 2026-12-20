@@ -31,11 +31,13 @@ export type WorkflowTestRunState =
 
 type UseWorkflowTestRunInput = {
   persistWorkflow: (mode: 'auto' | 'manual') => Promise<WorkflowTemplateRecord | null>
+  workflowSignature?: string
   workflowTemplateId?: string
 }
 
 export const useWorkflowTestRun = ({
   persistWorkflow,
+  workflowSignature,
   workflowTemplateId,
 }: UseWorkflowTestRunInput) => {
   const { t } = useTranslation('workflows')
@@ -47,6 +49,10 @@ export const useWorkflowTestRun = ({
   const [runId, setRunId] = useState<string | undefined>()
   const [isStarting, setIsStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    setError(null)
+  }, [workflowSignature])
 
   const runQuery = useWorkflowRun(runId, true, true)
   const run = runQuery.data?.run
@@ -98,7 +104,13 @@ export const useWorkflowTestRun = ({
     setRunId(undefined)
 
     try {
-      const saved = await persistWorkflow('manual')
+      let saved: WorkflowTemplateRecord | null
+      try {
+        saved = await persistWorkflow('manual')
+      } catch {
+        // `persistWorkflow` already surfaced the validation or save error in `saveError`.
+        return
+      }
       const templateId = saved?.id ?? workflowTemplateId
       if (!templateId) {
         setError(t('testRunNeedsStep'))

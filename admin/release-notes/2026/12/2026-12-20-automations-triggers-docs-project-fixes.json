@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Automations triggers, workflow designer validation, Docs archive, and project creation fixes",
+  "changes": [
+    "Show real agent names instead of truncated UUIDs on Automations triggers and allow opening Private manual start receipts for system agents without 404 errors.",
+    "Validate workflow designer steps before saving or running a test, show clear alert messages, and select the first invalid step automatically.",
+    "Remove the duplicate title heading in the Workflows detail pane and prevent workflow autosaves from triggering 404 step-samples refetches.",
+    "Retire archived documents directly from the client cache so archiving an open document no longer triggers 404 directory lookups.",
+    "Navigate directly to a newly created project after creating it, and flag both required fields inline when submitting an empty Site Agent product visitor authorization form."
+  ]
+}
