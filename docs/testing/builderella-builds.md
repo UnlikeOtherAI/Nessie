@@ -24,6 +24,11 @@ rounding down basis points, as Builderella does. Below 100%, the Load card
 also shows clean attempts towards the next recovery step and the last reported
 cause when present. Omit adaptive readings for controllers without this field.
 
+Nginx serves `/builderella.html` with its own same-origin framing policy.
+The native admin bundle keeps the dashboard assets but excludes the frame
+document, just as it excludes the HTML prototype preview. Only `index.html`
+is a cacheable app entry.
+
 Apply the builderella_dashboard migration and deploy the API before updating
 Computers. The envelope carries a fresh browser P-256 public key, request ID,
 expiry and AES-GCM ciphertext. The request and response authenticate separate

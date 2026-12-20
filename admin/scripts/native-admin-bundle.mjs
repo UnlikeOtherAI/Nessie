@@ -7,8 +7,8 @@ import { compileReleaseNotes, readReleaseNotes, writeReleaseNotes } from './rele
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const RELEASE_META = /\s*<meta name="nessie-admin-release" content="[a-f0-9]{64}">/g
 const excluded = (path) => path === 'sw.js' || path.startsWith('native-admin-cache-') && path.endsWith('.js')
-  // Nginx serves this document with its own sandbox policy.
-  || path === 'html-prototype-preview.html'
+  // Nginx serves these frames with their own content security policies.
+  || path === 'html-prototype-preview.html' || path === 'builderella.html'
   || path === '.nessie-native-admin-version.json' || path.startsWith('native-admin-bundles/') || path.startsWith('e2e/')
   || path.startsWith('.nessie-native-admin/')
   || path.endsWith('.map') || /\.(?:br|gz)\.[^.]+$/.test(path)
