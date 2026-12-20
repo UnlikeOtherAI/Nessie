@@ -386,7 +386,10 @@ export const createProjectInTransaction = async (
             slug: PROJECT_DEFAULT_CHANNEL_NAME,
             organizationId: input.organizationId,
             teamId: input.teamId,
-            visibility: 'public' as const,
+            visibility: input.isSecurityProject ? ('protected' as const) : ('public' as const),
+            ...(input.isSecurityProject && input.memberUserIds[0]
+              ? { members: { create: [{ userId: input.memberUserIds[0], role: 'owner' as const }] } }
+              : {}),
           },
         },
       }),

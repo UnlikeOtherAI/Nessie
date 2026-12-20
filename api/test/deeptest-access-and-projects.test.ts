@@ -231,6 +231,7 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
           teamId: data.teamId,
           visibility: data.visibility,
           isSecurityProject: data.isSecurityProject,
+          channelVisibility: data.channels?.create?.visibility,
           deletedAt: null,
           archivedAt: null,
           createdAt: new Date(),
@@ -271,7 +272,8 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
       },
     },
     board: {
-      create: async () => ({ id: BOARD_ID, projectId: PROJECT_ID }),
+      count: async () => 0,
+      create: async () => ({ id: BOARD_ID, projectId: PROJECT_ID, organizationId: ORG_ID }),
       findFirst: async () => ({ id: BOARD_ID }),
     },
     boardColumn: { createMany: async () => ({ count: 3 }) },
@@ -360,6 +362,7 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
   assert.equal(storedCredToken, 'pat_secret_123')
   assert.equal(state.project.isSecurityProject, true)
   assert.equal(state.project.visibility, 'protected')
+  assert.equal(state.project.channelVisibility, 'protected')
 
   // 4. Invited unverified Bob sees locked waiting stub and is refused project detail.
   const bobList = await listSecurityProjects(deps, actorFor(BOB_ID, 'uoa-bob'), 'req-5')
