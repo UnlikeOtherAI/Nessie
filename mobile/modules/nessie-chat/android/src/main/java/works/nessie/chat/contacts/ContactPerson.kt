@@ -60,7 +60,7 @@ internal fun ContactPerson(session: PageSession, actions: PageActions, id: Strin
             else -> null
         }
         if (destination != null) {
-            LaunchedEffect(destination) { session.open(clientsQuery(destination, "section" to session.clientsParam("section"))) }
+            PageRedirect(session, clientsQuery(destination, "section" to session.clientsParam("section")))
         } else if (contact.id.isNotEmpty()) {
             ContactDetails(session, actions, contact)
         } else PageNote(session.contacts("contacts.unavailable"))

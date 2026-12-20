@@ -25,7 +25,9 @@ type Destination = {
   generation: string; key: string; address: string; parent: string | null; kind: 'chat' | 'menu' | 'web'
   depth?: number; clientsStack?: boolean; apiOrigin?: string
 }
-type Admission = { owner: string; path: string; generation: string; routeKey?: string; sheetFor?: string }
+type Admission = {
+  owner: string; path: string; generation: string; routeKey?: string; sheetFor?: string; hasSections?: boolean
+}
 type Column = {
   generation?: string; routeKey?: string; kind: 'panel' | 'menu'; owner: string; epoch: number
   revision: number; json: string; bounds: ColumnBounds
@@ -33,7 +35,7 @@ type Column = {
 
 type Grant = {
   owner: string; path: string; generation: string; userId: string; token: string
-  teamId: string; organizationId: string; apiOrigin: string; teamGoogleReviewURL?: string
+  teamId: string; organizationId: string; apiOrigin: string; teamGoogleReviewURL?: string; sections?: string
 }
 export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
 const installedChat = APP_VARIANT.id === 'nessie' && chatApiOrigin ? getChatModule() : null
@@ -97,7 +99,9 @@ export function useNativeChatPreview(
   const capabilities = nativeChatCapabilities(formFactor)
   const nativePages = capabilities.androidPages && !chatPreviewEnabled
   const androidRoute = useRef(new AndroidAdmissions())
-  const handoff = useRef<(AndroidHandoff & { owner?: string; generation?: string }) | undefined>(undefined)
+  const handoff = useRef<(AndroidHandoff & {
+    owner?: string; generation?: string; awaitingSections?: boolean
+  }) | undefined>(undefined)
   const queueHandoff = (pending?: AndroidHandoff) => { handoff.current = pending }
   const [painted, setPainted] = useState<string | null>(null)
   const sendAction = useCallback((event: NativeChatAction) => {
@@ -318,6 +322,7 @@ export function useNativeChatPreview(
     }
     if (data.retire) {
       if (nativePages) {
+        if (handoff.current?.owner === data.owner) queueHandoff()
         androidRoute.current.retire(data.owner)
         setPainted(owner => owner === data.owner ? null : owner)
       }
@@ -338,7 +343,12 @@ export function useNativeChatPreview(
         if (pending && !data.sheetFor) {
           const scope = [grant.userId, grant.organizationId, grant.teamId]
           if (scope.some((value, index) => pending.scope[index] !== value)
-            || (pending.generation && pending.generation !== grant.generation)) queueHandoff()
+            || (pending.generation && pending.generation !== grant.generation)
+            || (pending.owner && pending.owner !== data.owner)) queueHandoff()
+          else if (pending.awaitingSections && grant.sections && pending.action && grant.path === pending.path) {
+            queueHandoff()
+            sendAction({ ...pending.action, owner: data.owner })
+          }
           else {
             pending.owner = data.owner
             pending.generation = data.generation
@@ -359,7 +369,7 @@ export function useNativeChatPreview(
         }
       }
       const screen = { owner: data.owner, path: data.path, routeKey: data.routeKey, generation: data.generation,
-        sheetFor: data.sheetFor }
+        sheetFor: data.sheetFor, hasSections: Boolean(data.sections) }
       setScreens(prev => [...prev.filter(item => item.owner !== data.owner), screen])
     }
   }
@@ -472,6 +482,12 @@ export function useNativeChatPreview(
     if (!pending || pending.owner !== event.owner || !androidPage || androidPage.owner !== event.owner) return
     queueHandoff()
     if (androidPage.path === pending.path) {
+      // A section intent also needs the route's current panel model for Admin to validate it.
+      if (pending.action?.id === 'present-web' && pending.action.value.endsWith('?tab=triggers')
+        && !androidPage.hasSections) {
+        handoff.current = { ...pending, awaitingSections: true }
+        return
+      }
       if (pending.action) homeAction({ ...pending.action, owner: event.owner }, event.owner)
     } else if (androidPage.path === '/channels') {
       if (pending.action) handoff.current = { ...pending, owner: undefined }

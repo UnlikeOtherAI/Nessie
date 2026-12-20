@@ -19,20 +19,43 @@ class TranscriptTextTest {
         assertTrue(parts.first().heading)
         assertTrue(parts[1].code)
         assertEquals("```\n[hidden](/staff)", parts[1].text)
-        assertTrue(parts[1].links.isEmpty())
+        assertTrue(parts[1].runs.isEmpty())
         assertTrue(parts.last().strong)
     }
 
     @Test fun streamingAndInlineCodeNeverCreateNavigation() {
         val parts = transcriptParts("`https://example.invalid`\n~~~\nhttps://example.invalid\n")
         assertTrue(parts.last().code)
-        assertTrue(parts.all { it.links.isEmpty() })
+        assertTrue(parts.flatMap { it.runs }.none { it.target != null })
     }
 
     @Test fun displayTargetsStaySeparateFromUntrustedLabels() {
         val item = transcriptParts("[Proof](/channels/one) and [site](https://example.invalid) [x](//invalid) [no](data:text/html)").single()
-        assertEquals(listOf("/channels/one", "https://example.invalid"), item.links)
+        assertEquals(listOf("/channels/one", "https://example.invalid"), item.runs.mapNotNull { it.target })
+        assertEquals(listOf("Proof", "site"), item.runs.filter { it.target != null }.map { it.text })
         assertTrue(item.text.contains("[x](//invalid)"))
         assertTrue(item.text.contains("[no](data:text/html)"))
+    }
+
+    @Test fun preservesRepeatedInlineLabelsAndTheirLocations() {
+        val runs = transcriptRuns("قبل [فتح](/channels/one) ثم [فتح](/channels/two).")
+        assertEquals(listOf("قبل ", "فتح", " ثم ", "فتح", "."), runs.map { it.text })
+        assertEquals(listOf(null, "/channels/one", null, "/channels/two", null), runs.map { it.target })
+    }
+
+    @Test fun stylesInlineTextAndKeepsCodeLiteral() {
+        val runs = transcriptRuns("A **bold** and _italic_ with ~~old~~, then `[code](/channels/one)`.")
+        assertEquals("bold", runs.single { it.bold }.text)
+        assertEquals("italic", runs.single { it.italic }.text)
+        assertEquals("old", runs.single { it.strike }.text)
+        assertEquals("[code](/channels/one)", runs.single { it.code }.text)
+        assertTrue(runs.none { it.target != null })
+    }
+
+    @Test fun preservesInlineDestinationsInListItemsAndTableCells() {
+        val parts = transcriptParts("4. [First](/channels/one)\n| [Header](/channels/two) | Value |\n| --- | --- |")
+        assertEquals("4.", parts.first().marker)
+        assertEquals("/channels/one", parts.first().runs.single().target)
+        assertEquals("/channels/two", transcriptRuns(parts.last().table.first().first()).single().target)
     }
 }

@@ -88,6 +88,12 @@ type ActiveTransition = {
 // Closes the lane if the animation's finish never arrives (a discarded
 // animation, a hidden tab): the scripted duration plus slack.
 const TRANSITION_FALLBACK_SLACK_MS = 100
+// Advances out of `preparing` if the two pre-paint frames never arrive
+// (a throttled or backgrounded tab whose rAF callbacks are suspended).
+const PREPARING_FALLBACK_MS = 150
+
+const isDocumentHidden = (): boolean =>
+  typeof document !== 'undefined' && document.visibilityState === 'hidden'
 
 // The navigation stack. Route screens and nested stages are one retained DOM
 // stack: lower layers stay mounted and inert under the current one,
@@ -191,6 +197,7 @@ export const PhoneNavigationViewport = ({
       })
       return
     }
+    const hidden = isDocumentHidden()
     // Announced as the transition starts, from this layout effect — ahead of
     // the bridge's passive effect, and well ahead of the incoming layer
     // mounting and publishing its own descriptor. Only `single` announces: a
@@ -198,7 +205,7 @@ export const PhoneNavigationViewport = ({
     if (layout === 'single') {
       publishScreenTransition({
         direction,
-        durationMs: reducedMotion ? 0 : NAV_MOTION.durationMs,
+        durationMs: reducedMotion || hidden ? 0 : NAV_MOTION.durationMs,
         from: fromLayerKey,
         to: toLayerKey,
       })
@@ -211,8 +218,9 @@ export const PhoneNavigationViewport = ({
       outgoingHadFocus,
       // Back already has two painted, retained screens. A forward push has
       // just mounted its destination, so hold it offscreen until the browser
-      // has painted that DOM once before starting either transform.
-      phase: direction === 'forward' && !reducedMotion ? 'preparing' : 'running',
+      // has painted that DOM once before starting either transform. A hidden
+      // document never paints or runs rAF, so skip preparing and commit at once.
+      phase: direction === 'forward' && !reducedMotion && !hidden ? 'preparing' : 'running',
       toLayerKey,
     })
   }, [commitTransition, layout, nativeStack, reducedMotion])
@@ -372,22 +380,38 @@ export const PhoneNavigationViewport = ({
       || transition.phase !== 'preparing'
     ) return undefined
 
+    const id = transition.id
+    if (isDocumentHidden()) {
+      finishTransition(id)
+      return undefined
+    }
+
+    const advanceToRunning = () => {
+      if (transitionRef.current?.id !== id) return
+      commitTransition({ ...transition, phase: 'running' })
+    }
+
+    const onVisibilityChange = () => {
+      if (isDocumentHidden()) finishTransition(id)
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+
     // rAF callbacks run before paint. The first boundary lets the prepared
     // offscreen layer reach the compositor; changing classes in the second
     // starts motion only after that prepared state has actually been painted.
     let secondFrame = 0
     const firstFrame = requestAnimationFrame(() => {
-      secondFrame = requestAnimationFrame(() => {
-        if (transitionRef.current?.id !== transition.id) return
-        commitTransition({ ...transition, phase: 'running' })
-      })
+      secondFrame = requestAnimationFrame(advanceToRunning)
     })
+    const timer = window.setTimeout(advanceToRunning, PREPARING_FALLBACK_MS)
 
     return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.clearTimeout(timer)
       cancelAnimationFrame(firstFrame)
       if (secondFrame !== 0) cancelAnimationFrame(secondFrame)
     }
-  }, [commitTransition, transition])
+  }, [commitTransition, finishTransition, transition])
 
   // The running phase is the one scripted motion: both layers animate on the
   // Web Animations API from their static poses to the end poses that the

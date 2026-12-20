@@ -33,7 +33,7 @@ internal fun RecordsPage(session: PageSession) {
         if (!session.clientsTeamMatches() || (fixed && family != "customers" && parts[3] != session.route.team)) {
             PageNote(session.records("detail.unavailable"))
         } else if (family == "profile-model") {
-            LaunchedEffect(session.route.owner) { session.open("/comms/customers") }
+            PageRedirect(session, "/comms/customers")
         } else {
             val read = readPage(session.route.owner to session.route.address, actions.version) {
                 val authorities = session.get("$CLIENTS_API/crm-authorities")

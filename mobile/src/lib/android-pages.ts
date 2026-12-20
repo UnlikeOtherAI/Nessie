@@ -1,17 +1,42 @@
 import { ANDROID_PAGE_HANDOFF_MS, isComposePage, isComposeSheet } from '@nessie/screen-bar'
 export { isAndroidPage, isComposePage } from '@nessie/screen-bar'
 
-/** During native restoration the shell only opens addresses with a complete local presenter.
- * Team switching, sheets and section roots with hosted menus stay with Admin. */
+/** Native menu roots are local to restoration. Admin owns its normal menu once mounted. */
+export function returningTab(key: string | undefined) {
+  switch (key) {
+    case 'channels': return '/channels'
+    case 'comms': return '/comms'
+    case 'dev': return '/dev'
+    default: return undefined
+  }
+}
+
+export function returningMenu(address: string) {
+  const root = address.split(/[/?]/, 2)[1]
+  return root === 'dev' ? 'dev' : ['comms', 'calendar', 'mail'].includes(root ?? '') ? 'comms' : undefined
+}
+
 export function returningSection(address: string, tablet: boolean) {
+  if (address === '/comms' || address === '/dev') return returningMenu(address)
   if (!isComposePage(address, tablet) || isComposeSheet(address)) return undefined
   const [path, query] = address.split('?', 2)
   const params = new URLSearchParams(query)
   if (params.has('team') || params.has('teamId') || params.has('organizationId')) return undefined
   const area = path?.split('/')[1] ?? ''
   if (['channels', 'alerts', 'threads', 'unread-messages'].includes(area)) return 'channels'
-  if (!tablet && ['comms', 'mail', 'calendar'].includes(area)) return 'comms'
-  return undefined
+  return returningMenu(address)
+}
+
+/** Follow the same replacement rules as the mounted Clients and Dev presenters.
+ * Query changes update a list in place. Returning to an existing entry unwinds to it. */
+export function recordNativeDestination(stack: string[], address: string) {
+  const current = stack.at(-1)
+  const path = address.split('?', 1)[0]
+  if (current && returningMenu(address) && current.split('?', 1)[0] === path) stack.pop()
+  const at = stack.lastIndexOf(address)
+  if (at >= 0) stack.splice(at)
+  stack.push(address)
+  if (stack.length > 40) stack.splice(1, 1)
 }
 
 export const launchPaths = ['/channels', '/threads', '/unread-messages', '/alerts', '/comms/tasks'] as const

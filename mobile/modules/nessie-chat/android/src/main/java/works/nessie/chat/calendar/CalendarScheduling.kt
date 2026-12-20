@@ -32,7 +32,7 @@ internal fun guestAddresses(text: String) = text.split(Regex("""[,;\s]+""")).fil
     .distinctBy(String::lowercase)
 
 internal fun PageSession.calendarPerson(person: JSONObject) = if (person.optBoolean("self")) cal("you")
-    else person.text("label").ifBlank { person.text("name") }.ifBlank { cal("unknownUser") }
+    else person.text("displayName").trim().ifBlank { cal("unknownUser") }
 
 internal suspend fun PageSession.calendarGuests(ids: Set<String>): Map<String, String> {
     if (ids.isEmpty()) return emptyMap()

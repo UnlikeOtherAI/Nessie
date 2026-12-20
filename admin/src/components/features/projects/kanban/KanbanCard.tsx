@@ -1,7 +1,7 @@
 import { LiveVerificationPill } from '../../ticket-work/LiveVerificationPill'
 import type { InactiveAssignmentRule } from '@nessie/schemas'
 import { InactiveAssignmentRules } from '../../ticket-work/InactiveAssignmentRules'
-import { useMemo, useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useMemo, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -59,9 +59,11 @@ export const KanbanCardContent = ({
   archived,
   work,
   inactiveAssignmentRules,
+  onOpen,
 }: Pick<KanbanCardProps, 'task' | 'showProject' | 'projectName' | 'work' | 'inactiveAssignmentRules'>
-  & { archived?: boolean }) => {
+  & { archived?: boolean; onOpen?: (event: MouseEvent<HTMLButtonElement>) => void }) => {
   const { t } = useTranslation('projects')
+  const title = task.title ?? task.purpose ?? t('task.untitled')
   const excerpt = buildCardExcerpt(task.title ? task.purpose : null)
     ?? buildCardExcerpt(task.detail)
   const { data: fieldDefinitions = [] } = useTaskFields(task.projectId ?? undefined)
@@ -98,9 +100,23 @@ export const KanbanCardContent = ({
         </div>
       ) : origin}
 
-      <div className="break-words text-sm font-semibold leading-snug text-[color:var(--tx)] line-clamp-3">
-        {task.title ?? task.purpose ?? t('task.untitled')}
-      </div>
+      {onOpen ? (
+        <button
+          aria-label={t('task.openNamed', { name: title })}
+          className="min-w-0 cursor-pointer rounded-sm text-left text-[color:var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]"
+          data-kanban-card-open
+          onClick={onOpen}
+          type="button"
+        >
+          <span className="block break-words text-sm font-semibold leading-snug line-clamp-3">
+            {title}
+          </span>
+        </button>
+      ) : (
+        <div className="break-words text-sm font-semibold leading-snug text-[color:var(--tx)] line-clamp-3">
+          {title}
+        </div>
+      )}
       <LiveVerificationPill state={task.liveVerificationState} />
       {excerpt ? (
         <div className="break-words text-xs font-normal leading-snug text-[color:var(--tx2)] line-clamp-4">
@@ -155,20 +171,35 @@ export const KanbanCardContent = ({
 // The `lines` view: the priority signal, the type's mark and the title,
 // nothing else — the mark is one glyph that says what the ticket is. The full
 // title stays reachable as a tooltip because one line truncates it.
-export const KanbanLineContent = ({ task, work, inactiveAssignmentRules }: Pick<KanbanCardProps,
-  'task' | 'work' | 'inactiveAssignmentRules'>) => {
+export const KanbanLineContent = ({ task, work, inactiveAssignmentRules, onOpen }: Pick<KanbanCardProps,
+  'task' | 'work' | 'inactiveAssignmentRules'> & { onOpen?: (event: MouseEvent<HTMLButtonElement>) => void }) => {
   const { t } = useTranslation('projects')
   const title = task.title ?? task.purpose ?? t('task.untitled')
   return (
     <>
       <TicketPriorityGlyph evals={task.evalProgress} priority={task.priority} />
       {task.type ? <TaskTypeMark type={task.type} /> : null}
-      <span
-        className="min-w-0 flex-1 truncate text-sm font-semibold text-[color:var(--tx)]"
-        title={title}
-      >
-        {title}
-      </span>
+      {onOpen ? (
+        <button
+          aria-label={t('task.openNamed', { name: title })}
+          className="min-w-0 flex-1 cursor-pointer rounded-sm text-left text-[color:var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]"
+          data-kanban-card-open
+          onClick={onOpen}
+          title={title}
+          type="button"
+        >
+          <span className="block truncate text-sm font-semibold">
+            {title}
+          </span>
+        </button>
+      ) : (
+        <span
+          className="min-w-0 flex-1 truncate text-sm font-semibold text-[color:var(--tx)]"
+          title={title}
+        >
+          {title}
+        </span>
+      )}
       <LiveVerificationPill state={task.liveVerificationState} />
       {work ? <TicketWorkCardDot work={work} /> : null}
       <InactiveAssignmentRules rules={inactiveAssignmentRules} />
@@ -242,10 +273,20 @@ export const KanbanCard = ({
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     downAt.current = { x: event.clientX, y: event.clientY }
   }
-  const handleClick = (event: { clientX: number; clientY: number; stopPropagation: () => void }) => {
-    event.stopPropagation()
+  const isPointerDrag = (event: { clientX: number; clientY: number; detail?: number }) => {
     const start = downAt.current
-    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return
+    downAt.current = null
+    if (event.detail === 0 || !start) return false
+    return Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6
+  }
+  const handleClick = (event: MouseEvent<HTMLDivElement>) => {
+    event.stopPropagation()
+    if (isPointerDrag(event)) return
+    onOpen(task)
+  }
+  const handleOpenClick = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation()
+    if (isPointerDrag(event)) return
     onOpen(task)
   }
 
@@ -283,23 +324,36 @@ export const KanbanCard = ({
       onPointerDown={handlePointerDown}
       style={style}
     >
-      {/* A card's body is an ordinary tap target and scroll surface. The drag
-          activator is deliberately separate: `touch-action: none` on the old
+      {/* A card's body is an ordinary tap target and scroll surface. The title
+          owns the semantic open button (so keyboard and screen-reader users
+          can Tab to and activate it without nesting controls), while the drag
+          activator stays a sibling button: `touch-action: none` on the old
           full-card activator prevented both horizontal board paging and the
           column's vertical native scroll before dnd-kit could even decide
           whether a long press was a drag. */}
+      {view === 'lines' || nested ? (
+        <KanbanLineContent
+          inactiveAssignmentRules={inactiveAssignmentRules}
+          onOpen={handleOpenClick}
+          task={task}
+          work={work}
+        />
+      ) : (
+        <KanbanCardContent
+          inactiveAssignmentRules={inactiveAssignmentRules}
+          onOpen={handleOpenClick}
+          projectName={projectName}
+          showProject={showProject}
+          task={task}
+          work={work}
+        />
+      )}
       {!readOnly ? <KanbanDragHandle
         attributes={attributes} listeners={listeners} setActivatorNodeRef={setActivatorNodeRef}
         label={t('board.reorderNamed', { name: taskLabel })}
         centered={view === 'lines' || nested}
         title={t('board.dragTask')}
       /> : null}
-        {view === 'lines' || nested ? (
-          <KanbanLineContent task={task} work={work} inactiveAssignmentRules={inactiveAssignmentRules} />
-        ) : (
-          <KanbanCardContent projectName={projectName} showProject={showProject}
-            task={task} work={work} inactiveAssignmentRules={inactiveAssignmentRules} />
-        )}
     </div>
   )
 }

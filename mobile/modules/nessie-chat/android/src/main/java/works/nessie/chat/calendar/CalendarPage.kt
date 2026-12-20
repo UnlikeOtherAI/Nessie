@@ -52,8 +52,19 @@ internal fun CalendarPage(session: PageSession) {
     val people = read.value?.rows("people").orEmpty()
     val slots = calendarFreeTime(people, hours.value?.takeUnless { it.length() == 0 },
         CalendarInterval(first.time, first.shiftDays(count).time), minutes)
-    var draft by remember(session.route.address, read.accessLost) {
-        mutableStateOf<AndroidCalendarDraft?>(if (query["schedule"] == "1") AndroidCalendarDraft(null, day.time) else null)
+    var draft by remember(session.route.address, read.accessLost) { mutableStateOf<AndroidCalendarDraft?>(null) }
+    var consumed by remember(session.route.address) { mutableStateOf(false) }
+    var invited by remember(session.route.address, read.accessLost) { mutableStateOf<Int?>(null) }
+    fun schedule() {
+        val start = slots.firstOrNull()?.start ?: Date((System.currentTimeMillis() + 3_599_999) / 3_600_000 * 3_600_000)
+        draft = AndroidCalendarDraft(null, day.time, start = start)
+    }
+    val prepared = read.value != null && !read.loading && !hours.loading && !directory.loading
+    LaunchedEffect(prepared, session.route.address) {
+        if (prepared && !consumed && query["schedule"] == "1") {
+            consumed = true
+            schedule()
+        }
     }
     // Guest and availability disclosure can change on the next authoritative read.
     var detail by remember(path, read.accessLost) { mutableStateOf<CalendarSelection?>(null) }
@@ -73,98 +84,125 @@ internal fun CalendarPage(session: PageSession) {
             LaunchedEffect(edit) { draft = null }
             return@ClientsNativeScreen
         }
-        when {
-            edit != null -> CalendarEditor(
-                session, edit, query["guest"].orEmpty(), read.value?.rows("roster").orEmpty(), minutes, actions,
-                people, read.loading, read.value?.rows("calendars").orEmpty(),
-            ) {
-                draft = null
-                if (query["schedule"] == "1") change("schedule" to null, "guest" to null)
+        fun dismiss() {
+            if (actions.busy != null) return
+            draft = null
+            detail = null
+            invited = null
+            if (consumed) change("schedule" to null, "guest" to null)
+        }
+        if (edit != null) {
+            val title = session.cal(when {
+                edit.calendar == null -> "schedule.title"
+                edit.event != null -> "nessie.event.edit"
+                else -> "nessie.event.new"
+            })
+            NessieSheet(title, true, ::dismiss, size = NessieSheetSize.Large) {
+                actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+                CalendarEditor(
+                    session, edit, query["guest"].orEmpty(), read.value?.rows("roster").orEmpty(), minutes, actions,
+                    people, read.loading, read.value?.rows("calendars").orEmpty(),
+                ) { count ->
+                    draft = null
+                    invited = count
+                    if (count == null && consumed) change("schedule" to null, "guest" to null)
+                }
             }
-            event != null -> {
+        } else if (event != null) {
+            NessieSheet(session.eventTitle(event), true, ::dismiss, size = NessieSheetSize.Large) {
                 CalendarEventDetails(session, event, read.value?.rows("roster").orEmpty(), people)
-                PageButton(session.cal("nessie.cancel")) { detail = null }
             }
-            else -> {
-                NessiePageMargin {
-                    NessieSegmentedControl(session.cal("view.label"), week,
-                        { selected -> change("view" to if (selected) "week" else null) },
-                        listOf(NessieOption(false, session.cal("view.day")), NessieOption(true, session.cal("view.week"))))
-                }
-                NessiePageMargin {
-                    LocalDateTimeRow(session.copy, session.copy("Date"), day.time, {
-                        change("day" to dayFormat().format(it))
-                    })
-                }
-                NessieChipStrip {
-                    NessieChip(session.cal(if (week) "previousWeek" else "previousDay"),
-                        onClick = { change("day" to dayFormat().format(day.shiftDays(-count).time)) })
-                    NessieChip(session.cal("today"), onClick = { change("day" to null) })
-                    NessieChip(session.cal(if (week) "nextWeek" else "nextDay"),
-                        onClick = { change("day" to dayFormat().format(day.shiftDays(count).time)) })
-                }
-                NessiePageMargin {
-                    val length = session.cal("freeTime.length")
-                    NessieFormField(length) {
-                        NessieSelect(length, minutes, { selected ->
-                            change("length" to selected.toString().takeUnless { selected == 60 })
-                        }, listOf(30, 60, 120).map { NessieOption(it, session.cal("freeTime.minutes.$it")) })
-                    }
-                }
-                PageButton(session.cal("schedule.open")) {
-                    draft = AndroidCalendarDraft(null, day.time, start = slots.firstOrNull()?.start)
-                }
-                val data = read.value ?: return@ClientsNativeScreen
-                val calendars = data.rows("calendars")
-                val focus = query["calendar"]
-                if (focus != null || query["account"] != null || query["people"] != null) {
-                    PageButton(session.cal("nessie.showAll")) {
-                        change("calendar" to null, "account" to null, "people" to null)
-                    }
-                }
-                for (offset in 0 until count) {
-                    val start = first.shiftDays(offset).time
-                    val end = first.shiftDays(offset + 1).time
-                    NessieSection(title = java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL,
-                        session.copy.locale).format(start)) {
-                        CalendarDayTimeline(session, CalendarInterval(start, end), people, calendars,
-                            focus, query["account"], slots, minutes,
-                            onFree = { draft = AndroidCalendarDraft(null, start, start = it) },
-                            onEvent = { row, calendar, selection ->
-                                if (calendar?.optBoolean("canChange") == true) draft = AndroidCalendarDraft(calendar, start, row)
-                                else detail = selection
-                            })
-                        calendars.filter { (focus == null || it.id == focus) && it.optBoolean("canChange") }.forEach { calendar ->
-                            NessieListRow(session.cal("nessie.addEvent"), subtitle = calendar.text("name"),
-                                onClick = { draft = AndroidCalendarDraft(calendar, start) })
-                        }
-                    }
-                }
-                val roster = data.rows("roster").filter { it.text("userId").isNotEmpty() }
-                val ids = roster.map { it.text("userId") }.toSet()
-                val selected = query["people"].orEmpty().split(',').filter(String::isNotBlank).toSet()
-                if (selected.isNotEmpty()) PageButton(session.cal("people.showEveryone")) { change("people" to null) }
-                roster.forEach { person ->
-                    val id = person.text("userId")
-                    val included = selected.isEmpty() || id in selected
-                    NessieListRow(session.calendarPerson(person), isSelected = included,
-                        accessory = if (included) NessieRowAccessory.Check else null,
-                        onClick = { change("people" to calendarSelection(ids, selected, id)) })
-                }
-                val connections = people.firstOrNull { it.optBoolean("self") }?.rows("connections").orEmpty()
-                val accounts = directory.value?.rows("accounts").orEmpty().map { account ->
-                    connections.firstOrNull { it.id == account.id } ?: account
-                }
-                CalendarConnections(session, accounts, actions) { account ->
-                    change("account" to account, "people" to session.route.user, "view" to "week", "calendar" to null)
-                }
-                PageButton(session.cal("schedule.openAccounts")) { session.open("/settings/accounts?tab=mail") }
-                CalendarAvailability(session, actions)
-                CalendarManagement(session, calendars, directory.value?.rows("accounts").orEmpty().isNotEmpty(), actions) {
-                    change("calendar" to it, "view" to "week")
-                }
-                if (!read.failed) PageButton(session.copy("Refresh"), !read.loading) { actions.refresh() }
+        } else invited?.let { count ->
+            NessieSheet(session.cal("schedule.title"), true, ::dismiss) {
+                val category = android.icu.text.PluralRules.forLocale(session.copy.locale).select(count.toDouble())
+                val key = "ClientsCalendar:The meeting is on your calendar and %lld guests were invited."
+                val label = session.copy("$key:$category", count)
+                PageNote(when {
+                    count == 0 -> session.cal("schedule.createdAlone")
+                    label == "$key:$category" -> session.copy("$key:other", count)
+                    else -> label
+                })
+                PageButton(session.copy("Done"), actions.busy == null, ::dismiss)
             }
+        }
+        read.value?.let { data ->
+            NessiePageMargin {
+                NessieSegmentedControl(session.cal("view.label"), week,
+                    { selected -> change("view" to if (selected) "week" else null) },
+                    listOf(NessieOption(false, session.cal("view.day")), NessieOption(true, session.cal("view.week"))))
+            }
+            NessiePageMargin {
+                LocalDateTimeRow(session.copy, session.copy("Date"), day.time, {
+                    change("day" to dayFormat().format(it))
+                })
+            }
+            NessieChipStrip {
+                NessieChip(session.cal(if (week) "previousWeek" else "previousDay"),
+                    onClick = { change("day" to dayFormat().format(day.shiftDays(-count).time)) })
+                NessieChip(session.cal("today"), onClick = { change("day" to null) })
+                NessieChip(session.cal(if (week) "nextWeek" else "nextDay"),
+                    onClick = { change("day" to dayFormat().format(day.shiftDays(count).time)) })
+            }
+            NessiePageMargin {
+                val length = session.cal("freeTime.length")
+                NessieFormField(length) {
+                    NessieSelect(length, minutes, { selected ->
+                        change("length" to selected.toString().takeUnless { selected == 60 })
+                    }, listOf(30, 60, 120).map { NessieOption(it, session.cal("freeTime.minutes.$it")) })
+                }
+            }
+            PageButton(session.cal("schedule.open")) {
+                schedule()
+            }
+            val calendars = data.rows("calendars")
+            val focus = query["calendar"]
+            if (focus != null || query["account"] != null || query["people"] != null) {
+                PageButton(session.cal("nessie.showAll")) {
+                    change("calendar" to null, "account" to null, "people" to null)
+                }
+            }
+            for (offset in 0 until count) {
+                val start = first.shiftDays(offset).time
+                val end = first.shiftDays(offset + 1).time
+                NessieSection(title = java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL,
+                    session.copy.locale).format(start)) {
+                    CalendarDayTimeline(session, CalendarInterval(start, end), people, calendars,
+                        focus, query["account"], slots, minutes,
+                        onFree = { draft = AndroidCalendarDraft(null, start, start = it) },
+                        onEvent = { row, calendar, selection ->
+                            if (calendar?.optBoolean("canChange") == true) draft = AndroidCalendarDraft(calendar, start, row)
+                            else detail = selection
+                        })
+                    calendars.filter { (focus == null || it.id == focus) && it.optBoolean("canChange") }.forEach { calendar ->
+                        NessieListRow(session.cal("nessie.addEvent"), subtitle = calendar.text("name"),
+                            onClick = { draft = AndroidCalendarDraft(calendar, start) })
+                    }
+                }
+            }
+            val roster = data.rows("roster").filter { it.text("userId").isNotEmpty() }
+            val ids = roster.map { it.text("userId") }.toSet()
+            val selected = query["people"].orEmpty().split(',').filter(String::isNotBlank).toSet()
+            if (selected.isNotEmpty()) PageButton(session.cal("people.showEveryone")) { change("people" to null) }
+            roster.forEach { person ->
+                val id = person.text("userId")
+                val included = selected.isEmpty() || id in selected
+                NessieListRow(session.calendarPerson(person), isSelected = included,
+                    accessory = if (included) NessieRowAccessory.Check else null,
+                    onClick = { change("people" to calendarSelection(ids, selected, id)) })
+            }
+            val connections = people.firstOrNull { it.optBoolean("self") }?.rows("connections").orEmpty()
+            val accounts = directory.value?.rows("accounts").orEmpty().map { account ->
+                connections.firstOrNull { it.id == account.id } ?: account
+            }
+            CalendarConnections(session, accounts, actions) { account ->
+                change("account" to account, "people" to session.route.user, "view" to "week", "calendar" to null)
+            }
+            PageButton(session.cal("schedule.openAccounts")) { session.open("/settings/accounts?tab=mail") }
+            CalendarAvailability(session, actions)
+            CalendarManagement(session, calendars, directory.value?.rows("accounts").orEmpty().isNotEmpty(), actions) {
+                change("calendar" to it, "view" to "week")
+            }
+            if (!read.failed) PageButton(session.copy("Refresh"), !read.loading) { actions.refresh() }
         }
     }
 }
@@ -173,7 +211,7 @@ internal fun CalendarPage(session: PageSession) {
 private fun CalendarEditor(
     session: PageSession, draft: AndroidCalendarDraft, guest: String, roster: List<JSONObject>,
     minutes: Int, actions: PageActions, people: List<JSONObject>, loadingPeople: Boolean,
-    calendars: List<JSONObject>, done: () -> Unit,
+    calendars: List<JSONObject>, done: (Int?) -> Unit,
 ) {
     key(draft) {
         val event = draft.event
@@ -265,8 +303,7 @@ private fun CalendarEditor(
                 })
                 if (!everyone) roster.forEach { person ->
                     val user = person.text("userId")
-                    val name = person.text("label").ifEmpty { person.text("name") }
-                    if (user.isNotEmpty() && name.isNotEmpty()) NessieListRow(name, isSelected = user in attendees, onClick = {
+                    if (user.isNotEmpty()) NessieListRow(session.calendarPerson(person), isSelected = user in attendees, onClick = {
                         if (enabled) attendees = if (user in attendees) attendees - user else attendees + user
                     })
                 }
@@ -280,11 +317,12 @@ private fun CalendarEditor(
                 val endWire = wireTime(bounds.end)
                 val body = JSONObject().put("title", title.trim()).put("start", startWire).put("end", endWire)
                 if (location.isNotBlank()) body.put("location", location.trim())
+                var invited: Int? = null
                 if (meeting) {
                     body.put("guests", JSONArray(guestAddresses(guests)))
                     refusal = null
                     try {
-                        session.post("/api/v1/comms/calendar/meetings", body)
+                        invited = session.post("/api/v1/comms/calendar/meetings", body).optInt("invited")
                     } catch (failure: PageFailure) {
                         refusal = failure.calendarRefusal() ?: throw failure
                         return@submit
@@ -297,17 +335,17 @@ private fun CalendarEditor(
                     else session.post("$CALENDARS/${segment(calendarId)}/events", body)
                 }
                 actions.refresh()
-                done()
+                done(invited)
             }
         }
         if (event != null && destination != null) PageButton(session.cal(if (deleting) "nessie.event.removeAsk" else "nessie.event.remove"), enabled) {
             if (!deleting) deleting = true else actions.submit("delete", session.cal("tryAgain")) {
                 session.exchange("$CALENDARS/events/${segment(event.id)}", "DELETE")
                 actions.refresh()
-                done()
+                done(null)
             }
         }
-        PageButton(session.cal("nessie.cancel"), enabled, done)
+        PageButton(session.cal("nessie.cancel"), enabled) { done(null) }
     }
 }
 

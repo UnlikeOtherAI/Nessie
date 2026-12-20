@@ -46,6 +46,10 @@ def generatePageCopy = tasks.register('generatePageCopy') {
             strings.each { key, translations ->
                 def text = translations?.get(language)?.stringUnit?.value
                 if (text) copy[key] = text
+                translations?.get(language)?.variations?.plural?.each { category, variant ->
+                    def plural = variant?.stringUnit?.value
+                    if (plural) copy[key + ':' + category] = plural
+                }
             }
             new File(dir, "${language}.json").setText(JsonOutput.toJson(copy), 'UTF-8')
             def launch = copy.subMap(['Channels', 'Unread messages', 'Threads', 'Alerts', 'tasks.title', 'Clients', 'Loading…',

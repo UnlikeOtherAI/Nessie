@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import works.nessie.ui.NessieAvatarShape
+import works.nessie.ui.NessieCalendarGrid
+import works.nessie.ui.NessieTrendChart
 import works.nessie.ui.NessieChoiceKind
 import works.nessie.ui.NessieChoiceRow
 import works.nessie.ui.NessieDataCell
@@ -39,6 +41,15 @@ internal fun ListsPage() {
     var plan by remember { mutableStateOf("team") }
     var chosen by remember { mutableStateOf(listOf("Mon", "Wed")) }
     var expanded by remember { mutableStateOf(true) }
+    var event by remember { mutableStateOf("") }
+    Specimen("NessieCalendarGrid", "Shared hours, selectable overlapping events and availability.") {
+        NessieCalendarGrid(calendarTicks, calendarLanes { event = it })
+        if (event.isNotEmpty()) NessieText(event)
+    }
+    Specimen("NessieTrendChart", "A shared numeric scale with readable values.") {
+        NessieTrendChart("Closed tickets", trendSeries, trendPoints)
+        trendValues.forEach { (day, value) -> NessieValueRow(day, value.toString()) }
+    }
     Specimen("NessieSection · Grouped", "Rows on a card. For settings, forms and details.", bleeds = true) {
         NessieSection(title = "Account", footer = "A footer explains what the group does, in a sentence.") {
             NessieListRow(

@@ -87,6 +87,18 @@ internal class AndroidSessionStart {
 
     class Session(val origin: String, val grant: Map<String, String>, val sections: Set<String>?) {
         var owner: String? = null
+        // App shortcuts and push URLs are hints. Use the freshly issued policy and
+        // require that the address actually belongs to the requested section.
+        fun permits(address: String, section: String): Boolean {
+            val root = address.substringBefore('?').removePrefix("/").substringBefore('/')
+            return when (section) {
+                "channels" -> root in setOf("channels", "threads", "unread-messages", "alerts")
+                "comms" -> root in setOf("comms", "mail", "calendar") && sections?.contains(section) != false
+                "dev" -> root == "dev" && sections?.contains(section) != false
+                else -> false
+            }
+        }
+
         val scope get() = listOf("userId", "organizationId", "teamId").map { grant.getValue(it) }
     }
 

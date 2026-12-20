@@ -38,6 +38,7 @@ internal fun ClientMarketingScreen(
     failure: String,
     actions: PageActions,
     read: Read<*>,
+    keepDuringRefreshFailure: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     NessieScreen(
@@ -47,7 +48,7 @@ internal fun ClientMarketingScreen(
         if (read.failed) NessieErrorState(failure, onRetry = actions::refresh)
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         if (read.loading && read.value == null) NessieSpinner(label = session.copy("Loading…"))
-        if (read.value != null && !read.failed) content()
+        if (read.value != null && (!read.failed || keepDuringRefreshFailure && !read.accessLost)) content()
     }
 }
 

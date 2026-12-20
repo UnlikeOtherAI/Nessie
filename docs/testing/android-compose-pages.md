@@ -107,7 +107,10 @@ Check that both the messages and the actions disappear.
 
 With `ANDROID_RESUME_FIXTURE=1`, sign in once and record `documents` at `/__tablet-state`.
 Force-stop and reopen twice. Each launch should increment `rotation`, with no further
-document request during Channels → room → Back. Opening a hosted section should add
+document request during Channels → room → Back. Open Clients → All, Mail, Calendar
+and Dev → Work on phone and tablet. These should also leave the count unchanged.
+Remove Dev from the refreshed policy and confirm a cached tab cannot load Dev.
+Opening a hosted section should add
 one document. During a delayed load check that the tab title and loading indicator
 stay visible. Choose a second tab and check that it wins when the document starts.
 The Android cookie store may initialize WebViewFactory after first paint.
@@ -122,6 +125,10 @@ For a session without native refresh, set `ANDROID_DOCUMENT_DELAY_MS=16000` and 
 room before the first API read. The loading row must stay visible through the delay.
 The live directory should open that room once. Repeat offline and verify that the
 connection recovery page replaces the menu and allows a retry without a stale tap.
+
+Enable `ANDROID_WAITING_FIXTURE=1` with the Channels fixture. Open print-studio and
+check that Go to message lands on the question. Open Answer here, dismiss it and
+answer again. Ready for print should dismiss the form and remove Waiting on you.
 
 To check read receipts, set `ANDROID_TRANSCRIPT_DELAY_MS=6500` on the same
 fixture. Open the room and cover it with More before the messages arrive.

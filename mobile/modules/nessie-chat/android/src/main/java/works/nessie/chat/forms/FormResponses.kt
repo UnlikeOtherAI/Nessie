@@ -18,6 +18,21 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
     var search by remember { mutableStateOf("") }
     var query by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf<JSONObject?>(null) }
+    var failedReceipt by remember(base) { mutableStateOf<String?>(null) }
+    fun markRead(id: String) {
+        if (actions.busy != null) {
+            failedReceipt = id
+            return
+        }
+        failedReceipt = null
+        actions.submitRecovering("read", {
+            failedReceipt = id
+            failure
+        }) {
+            session.exchange("$base/${segment(id)}", "PATCH", clientMarketingBody("read" to true))
+            actions.refresh()
+        }
+    }
     var remove by remember { mutableStateOf<JSONObject?>(null) }
     var cursor by remember(path, filter, query, actions.version) { mutableStateOf("") }
     var previous by remember(path, filter, query, actions.version) { mutableStateOf(emptyList<JSONObject>()) }
@@ -40,10 +55,7 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
     NessieSection {
         for (row in rows) ClientMarketingLink(row.clientMarketingLabel(), row.text("email")) {
             selected = row
-            if (!signup && row.isNull("readAt")) actions.submit("read", failure) {
-                session.exchange("$base/${segment(row.id)}", "PATCH", clientMarketingBody("read" to true))
-                actions.refresh()
-            }
+            if (!signup && row.isNull("readAt")) markRead(row.id)
         }
     }
     val next = data?.obj("meta")?.text("nextCursor").orEmpty()
@@ -57,6 +69,9 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
         val rowPath = "$base/${segment(row.id)}"
         NessiePageHeader(row.clientMarketingLabel(), subtitle = row.text("email"))
         PageNote(session.copy.date(row.text("createdAt")))
+        if (!signup && failedReceipt == row.id) {
+            PageButton(session.copy("Retry"), actions.busy == null) { markRead(row.id) }
+        }
         if (signup) {
             PageNote(label("states." + row.text("state")))
             if (row.text("state") == "pending") PageButton(label("resend"), actions.busy == null) {

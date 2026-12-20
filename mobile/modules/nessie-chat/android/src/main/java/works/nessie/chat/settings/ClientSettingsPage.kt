@@ -36,7 +36,7 @@ internal fun ClientSettingsPage(session: PageSession) {
             "/comms/translation-settings" -> ClientTranslationSettings(session, actions)
             "/comms/crm-settings" -> {
                 if (session.clientsParam("provider").isNotEmpty()) {
-                    LaunchedEffect(session.route.owner) { session.open("/admin/apps/deep-crm") }
+                    PageRedirect(session, "/admin/apps/deep-crm")
                 }
                 ClientsLink(session.clientSettings("shell.adminNav.adminNavigation.items.clientSalesLifecycle")) {
                     session.open("/comms/sales-lifecycle")

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
-import { useBlocker } from 'react-router-dom'
+import { useLeaveGuard } from '../../../../hooks/useLeaveGuard'
 import {
   useIndexingRefresh,
   useStorageUsage,
@@ -248,14 +248,7 @@ export const UploadQueueTray = ({
  */
 export const UploadLeaveGuard = ({ queue }: { queue: UploadQueueApi }) => {
   const { t } = useTranslation('knowledgeFinder')
-  const blocker = useBlocker(queue.busy)
-
-  useEffect(() => {
-    if (!queue.busy) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [queue.busy])
+  const blocker = useLeaveGuard(queue.busy)
 
   return (
     <ConfirmDialog

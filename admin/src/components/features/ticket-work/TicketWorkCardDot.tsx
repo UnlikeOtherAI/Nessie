@@ -18,7 +18,13 @@ import {
  * (docs/standards/ticket-work.md → "What the project sees"). The words are its
  * accessible name and tooltip; the ticket dialog's chip says the rest.
  */
-export const TicketWorkCardDot = ({ work }: { work: TicketWorkCardRecord | DelegatedTicketCard }) => {
+export const TicketWorkCardDot = ({
+  interactive = true,
+  work,
+}: {
+  interactive?: boolean
+  work: TicketWorkCardRecord | DelegatedTicketCard
+}) => {
   const { token } = useAuthSession()
   const { t } = useTranslation('triggers')
   const delegated = 'owner' in work
@@ -35,9 +41,13 @@ export const TicketWorkCardDot = ({ work }: { work: TicketWorkCardRecord | Deleg
       className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-[color:var(--panel)]"
       style={{ background: TICKET_WORK_STATUS_DOT[work.status] }} />
   </>
-  if (delegated) return <span data-testid="ticket-work-card-dot" data-work-status={work.status}>
-    <DelegatedTicketIdentity owner={work.owner} label={label}>{content}</DelegatedTicketIdentity>
-  </span>
+  if (delegated) return (
+    <span data-testid="ticket-work-card-dot" data-work-status={work.status}>
+      <DelegatedTicketIdentity interactive={interactive} label={label} owner={work.owner}>
+        {content}
+      </DelegatedTicketIdentity>
+    </span>
+  )
   return (
     <span
       aria-label={label}

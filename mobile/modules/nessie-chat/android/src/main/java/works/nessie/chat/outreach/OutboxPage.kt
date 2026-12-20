@@ -31,7 +31,7 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     val queuePath = clientMarketingQuery(outboxHome, *filters.toTypedArray())
     if (id.isNotEmpty()) {
         val path = "$outboxApi/items/$id"
-        val read = readPage(path, actions.version) { session.get(path) }
+        val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
         LaunchedEffect(queuePath) {
             if (!OutboxOrder.matches(session.route, queuePath)) {
                 try {
@@ -47,8 +47,11 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                 if (actions.busy == null) actions.refresh()
             }
         }
-        ClientMarketingScreen(session, label("b.reader.title"), label("b.problem.conflict"), actions, read) {
-            if (!read.failed) read.value?.let { OutboxReader(session, path, it, queuePath, actions) }
+        ClientMarketingScreen(session, label("b.reader.title"), label("b.problem.conflict"), actions, read,
+            keepDuringRefreshFailure = true) {
+            // An offline poll keeps the editor, selection and idempotency key mounted.
+            // A revoked grant removes the snapshot and disposes the entire editing session.
+            read.value?.let { key(path) { OutboxReader(session, path, it, queuePath, actions) } }
         }
         return
     }
@@ -196,7 +199,7 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     }
     if (editable && !conflict) {
         if (email) ClientMarketingField(label("b.message.subject"), draft.text("subject"), { change("subject", it) })
-        ClientMarketingField(label("b.message.body"), draft.text("body"), { change("body", it) }, true)
+        OutreachBodyEditor(session, label("b.message.body"), draft.text("body"), email) { change("body", it) }
         if (email) senders.value?.find { it.id == from }?.let { OutreachSignature(session, it) }
         if (email) OutreachEmailMedia(session, actions) { markup ->
             draft = JSONObject(draft.toString()).put("body",

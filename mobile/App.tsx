@@ -33,6 +33,7 @@ import {
 import { AndroidPage, cancelAndroidLaunch, hasAndroidPages, rememberAndroidLaunch, returningToAndroid } from './src/components/AndroidPages'
 import {
   androidLaunchTimeout, androidPageColumns, androidPageTab, isComposePage, launchDestination, launchTab,
+  returningMenu, returningTab,
 } from './src/lib/android-pages'
 import { belongsToPageConsent } from './src/lib/android-consent'
 import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'
@@ -729,9 +730,11 @@ const Shell = (): React.JSX.Element => {
 
   const onIndexChange = (next: number): void => {
     chatPreview.queueHandoff()
-    if (directStart && tabsRef.current[next]?.key === 'channels') {
+    const destination = returningTab(tabsRef.current[next]?.key)
+    if (directStart && destination) {
       cancelAndroidLaunch()
-      start.open('/channels')
+      launchChoice.current = undefined
+      start.open(destination)
       setIndex(next)
       return
     }
@@ -844,6 +847,10 @@ const Shell = (): React.JSX.Element => {
               channelsWidth: String(androidPageColumns(start.page.address,
                 wideAndroid ? display.windowWidth : 0).channelsWidth),
               waitForDirectory: String(start.page.address === '/channels'),
+              returningMenu: returningMenu(start.page.address) ?? '',
+              restoring: 'true',
+              menuTitle: nativeTabTitles(nativeCopy.tabs, navigationTabs)
+                .find(tab => tab.key === returningMenu(start.page?.address ?? ''))?.title ?? '',
             }}
             onAction={({ nativeEvent }) => start.receive(nativeEvent)} />}
           {start.showCache && <AndroidPage key="android-cached-home" owner="" palette={nativeChatPalette(theme,

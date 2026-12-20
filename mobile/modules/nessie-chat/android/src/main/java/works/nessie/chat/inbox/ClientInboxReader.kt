@@ -299,11 +299,12 @@ internal fun InboxMessage(
             } else PageNote(session.inbox("reader.delivery.failed"))
         }
         message.rows("attachments").forEach { file ->
-            val name = file.text("filename").ifEmpty { session.inbox("attachments." + file.text("kind")) }
+            val name = file.text("name").ifEmpty { file.text("filename") }
+                .ifEmpty { session.inbox("attachments." + file.text("kind")) }
             val path = file.text("downloadUrl").ifEmpty { file.text("url").ifEmpty { file.text("downloadPath") } }
             if (path.startsWith("/api/attachments/") || path.startsWith("$base/")) {
-                PageButton(name, actions.busy == null) {
-                    saveFile(path, name)
+                key(path) {
+                    PageAttachment(session, actions, name, path, file.attachmentContentType(), saveFile)
                 }
             } else PageNote(name)
         }

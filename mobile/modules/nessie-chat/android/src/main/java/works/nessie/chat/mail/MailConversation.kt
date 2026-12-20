@@ -59,25 +59,28 @@ internal fun MailThread(
         NessieSection {
             PageNote(message.text("from"))
             PageNote(session.copy.date(message.text("receivedAt")))
-            if (message.optBoolean("blockedRemoteContent")) {
-                PageNote(session.copy("Remote images were blocked to protect your privacy."))
-            }
             val raw = message.text("body")
             if (message.text("bodyFormat") == "html") {
-                MailReading(session, raw, onCompose = if (!grant.optBoolean("canCompose")) null else { link ->
-                    actions.submit("mailto", session.mail("mail.draftUnavailable")) {
-                        // Use a stable local address so a second tap cannot overwrite a draft or a held send.
-                        val key = UUID.nameUUIDFromBytes(JSONArray(listOf(thread, message.id, link.to,
-                            link.subject, link.body)).toString().toByteArray())
-                        val address = account.path + "/compose?compose=$key"
-                        val store = ClientDraftStore(context, session.route.preferenceKey(mailDraftName(account, address)))
-                        if (store.read().length() == 0) {
-                            val form = JSONObject().put("toText", link.to).put("subject", link.subject).put("body", link.body)
-                            store.save(JSONObject().put("form", form).put("createKey", UUID.randomUUID().toString()))
+                MailReading(
+                    session, raw, message.id, message.optBoolean("blockedRemoteContent"),
+                    onCompose = if (!grant.optBoolean("canCompose")) null else { link ->
+                        actions.submit("mailto", session.mail("mail.draftUnavailable")) {
+                            // A second tap must preserve the existing draft or held send.
+                            val seed = JSONArray(listOf(thread, message.id, link.to, link.subject, link.body))
+                            val key = UUID.nameUUIDFromBytes(seed.toString().toByteArray())
+                            val address = account.path + "/compose?compose=$key"
+                            val store = ClientDraftStore(
+                                context, session.route.preferenceKey(mailDraftName(account, address)),
+                            )
+                            if (store.read().length() == 0) {
+                                val form = JSONObject().put("toText", link.to)
+                                    .put("subject", link.subject).put("body", link.body)
+                                store.save(JSONObject().put("form", form).put("createKey", UUID.randomUUID().toString()))
+                            }
+                            session.open(address)
                         }
-                        session.open(address)
-                    }
-                })
+                    },
+                )
             } else PlainMailReading(session, raw)
             val zip = message.text("downloadZipPath")
             if (zip.startsWith("$endpoint/messages/")) PageButton(session.copy("Download All (.zip)"), actions.busy == null) {
@@ -85,15 +88,14 @@ internal fun MailThread(
             }
             message.rows("attachments").forEachIndexed { index, file ->
                 val name = file.text("filename").ifEmpty { file.text("name") }
-                val url = file.text("downloadPath").ifEmpty {
-                    val id = segment(message.id)
-                    if (id.isEmpty()) "" else clientsQuery("$endpoint/messages/$id/attachments/$index",
-                        mapOf("folder" to folder))
-                }
-                if (url.startsWith("$endpoint/messages/") && name.isNotEmpty()) {
-                    NessieAttachmentPill(name, onClick = if (actions.busy == null) ({ saveFile(url, name) }) else null)
+                val id = segment(message.id)
+                if (id.isNotEmpty() && name.isNotEmpty()) {
+                    val base = "$endpoint/messages/$id/attachments/$index"
+                    val url = clientsQuery(base, mapOf("folder" to folder))
+                    key(message.id, url) {
+                        PageAttachment(session, actions, name, url, file.attachmentContentType(), saveFile)
+                    }
                     PageButton(session.copy("Save to Nessie Documents"), actions.busy == null) {
-                        val base = "$endpoint/messages/${segment(message.id)}/attachments/$index"
                         saveDocument = MailFileSource(base, name, folder, grant.text("scope") == "personal")
                     }
                 }

@@ -95,11 +95,14 @@ private fun CardDashboardWidget(card: ConversationCard, id: String) {
         val projection = embed.obj("projection")
         val dashboard = segment(projection.text("dashboardId"))
         val project = segment(projection.text("projectId"))
-        val title = projection.obj("definition").text("title").ifBlank { card.t("Dashboard widget") }
+        val definition = projection.obj("definition")
+        val title = definition.obj("presentation").text("title").ifBlank { card.t("Dashboard widget") }
         NessieCard {
             NessieCardHeader(title)
             if (projection.text("state") in setOf("fresh", "stale")) {
-                projection.obj("dataset").rows("rows").take(10).forEach { row ->
+                val rows = projection.obj("dataset").rows("rows").take(10)
+                CardDashboardTrend(title, definition, rows)
+                rows.forEach { row ->
                     row.keys().forEach { field ->
                         val value = row.cardScalar(field)
                         if (value.isNotBlank()) NessieListRow(field, subtitle = value)
@@ -111,6 +114,27 @@ private fun CardDashboardWidget(card: ConversationCard, id: String) {
             }
         }
     }
+}
+
+@Composable
+private fun CardDashboardTrend(title: String, definition: JSONObject, rows: List<JSONObject>) {
+    val binding = definition.obj("binding")
+    val category = when (definition.text("kind")) {
+        "timeseries" -> binding.text("x")
+        "bar" -> binding.text("category")
+        else -> return
+    }
+    if (category.isBlank()) return
+    val metrics = binding.rows("series").filter { it.text("key").isNotBlank() }
+    val tones = listOf(NessieTone.Accent, NessieTone.Success, NessieTone.Warning, NessieTone.Info, NessieTone.Danger)
+    val series = metrics.mapIndexed { index, metric ->
+        NessieTrendSeries(metric.text("label").ifBlank { metric.text("key") }, tones[index % tones.size])
+    }
+    val points = rows.mapNotNull { row ->
+        val label = row.cardScalar(category).takeIf(String::isNotBlank) ?: return@mapNotNull null
+        NessieTrendPoint(label, metrics.map { metric -> (row.opt(metric.text("key")) as? Number)?.toDouble() })
+    }
+    NessieTrendChart(title, series, points)
 }
 
 internal fun cardChannelLink(value: JSONObject): String {

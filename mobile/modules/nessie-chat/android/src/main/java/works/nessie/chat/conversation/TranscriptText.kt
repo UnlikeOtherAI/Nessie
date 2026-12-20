@@ -1,5 +1,8 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -14,7 +17,9 @@ internal data class TranscriptPart(
     val code: Boolean = false,
     val heading: Boolean = false,
     val strong: Boolean = false,
-    val links: List<String> = emptyList(),
+    val runs: List<NessieRichRun> = emptyList(),
+    val marker: String? = null,
+    val language: String = "",
     val checked: Boolean? = null,
     val quote: Boolean = false,
     val rule: Boolean = false,
@@ -31,19 +36,60 @@ private fun cells(line: String): List<String> =
 
 private val fence = Regex("""^ {0,3}(`{3,}|~{3,})(.*)$""")
 private val heading = Regex("""^ {0,3}#{1,6}[ \t]+(.+)$""")
-private val inline = Regex("""`[^`\n]*`|\[([^\[\]\n]{1,500})\]\(([^()\s]{1,2048})\)|https?://[^\s<>`]+""")
+private val listItem = Regex("""^ {0,3}([-+*]|[0-9]{1,9}[.)]) +(.+)$""")
+private val inline = Regex(
+    """\\[^\w\s]|(?<!`)(`+)([^\n]+?)\1(?!`)|\[([^\[\]\n]{1,500})\]\(([^()\s]{1,2048})\)""" +
+        """|https?://[^\s<>`]+|\*\*\*[^\n]+?\*\*\*|___[^\n]+?___|\*\*[^\n]+?\*\*""" +
+        """|__[^\n]+?__|(?<!\w)_[^\n]+?_(?!\w)|\*[^\n]+?\*|~~[^\n]+?~~""",
+)
+
+internal fun transcriptRuns(source: String): List<NessieRichRun> = buildList {
+    var cursor = 0
+    for (match in inline.findAll(source)) {
+        if (match.range.first > cursor) add(NessieRichRun(source.substring(cursor, match.range.first)))
+        val token = match.value
+        val label = match.groupValues[3]
+        val target = match.groupValues[4].ifEmpty { token.trimEnd('.', ',', '!', ';', ')') }
+        when {
+            token.startsWith('\\') -> add(NessieRichRun(token.drop(1)))
+            match.groupValues[1].isNotEmpty() -> add(NessieRichRun(match.groupValues[2], code = true))
+            label.isNotEmpty() || token.startsWith("http") -> {
+                if (cardAppPath(target) != null || cardExternalUrl(target) != null) {
+                    add(NessieRichRun(label.ifEmpty { target }, target = target))
+                    if (label.isEmpty() && target.length < token.length) {
+                        add(NessieRichRun(token.substring(target.length)))
+                    }
+                } else {
+                    add(NessieRichRun(token))
+                }
+            }
+            else -> {
+                val width = token.takeWhile { it == token.first() }.length
+                add(NessieRichRun(
+                    token.drop(width).dropLast(width),
+                    bold = width >= 2 && token.first() != '~',
+                    italic = width % 2 == 1,
+                    strike = token.first() == '~',
+                ))
+            }
+        }
+        cursor = match.range.last + 1
+    }
+    if (cursor < source.length) add(NessieRichRun(source.substring(cursor)))
+}
 
 /** Code never emits links or mentions. An unfinished fence is common in a streaming reply. */
 internal fun transcriptParts(source: String): List<TranscriptPart> = buildList {
     if (source.isEmpty()) return@buildList
     val lines = mutableListOf<String>()
     var marker = ""
+    var language = ""
     fun flush() {
-        if (lines.isEmpty()) return
+        if (lines.isEmpty() && marker.isEmpty()) return
         val text = lines.joinToString("\n")
         lines.clear()
         if (marker.isNotEmpty()) {
-            add(TranscriptPart(text, code = true))
+            add(TranscriptPart(text, code = true, language = language))
             return
         }
         if (text.isBlank()) return
@@ -54,25 +100,20 @@ internal fun transcriptParts(source: String): List<TranscriptPart> = buildList {
         val title = heading.matchEntire(text)?.groupValues?.get(1)
         val task = checkItem.matchEntire(text)
         val quote = quoted.matchEntire(text)?.groupValues?.get(1)
-        val strong = text.length > 4 && text.startsWith("**") && text.endsWith("**") &&
-            text.indexOf("**", 2) == text.length - 2
-        val body = title ?: task?.groupValues?.get(2) ?: quote ?: if (strong) text.drop(2).dropLast(2) else text
-        val links = linkedSetOf<String>()
-        val display = inline.replace(body) { match ->
-            val token = match.value
-            if (token.startsWith('`')) return@replace token
-            val target = if (token.startsWith('[')) match.groupValues[2] else token.trimEnd('.', ',', '!', ';', ')')
-            if (cardAppPath(target) != null || cardExternalUrl(target) != null) {
-                links.add(target)
-                if (token.startsWith('[')) return@replace match.groupValues[1].ifBlank { target }
-            }
-            token
-        }
-        val rows = if ('|' in display) display.lines().map(::cells) else emptyList()
-        val table = if (rows.size >= 3 && rows.first().size > 1 && rows[1].all(alignment::matches) &&
+        val item = listItem.matchEntire(text)
+        val body = title ?: task?.groupValues?.get(2) ?: quote ?: item?.groupValues?.get(2) ?: text
+        val runs = transcriptRuns(body)
+        val rows = if ('|' in body) body.lines().map(::cells) else emptyList()
+        val table = if (rows.size >= 2 && rows.first().size > 1 && rows[1].all(alignment::matches) &&
             rows.all { it.size == rows.first().size }) listOf(rows.first()) + rows.drop(2) else emptyList()
-        add(TranscriptPart(display, heading = title != null, strong = strong, links = links.toList(),
-            checked = task?.groupValues?.get(1)?.equals("x", true), quote = quote != null, table = table))
+        val listMarker = item?.groupValues?.get(1)
+        add(TranscriptPart(
+            runs.joinToString("") { it.text }, heading = title != null,
+            strong = runs.singleOrNull()?.bold == true, runs = runs,
+            checked = task?.groupValues?.get(1)?.equals("x", true),
+            marker = listMarker?.let { if (it.length == 1) "•" else it },
+            quote = quote != null, table = table,
+        ))
     }
     for (line in source.lineSequence()) {
         val delimiter = fence.matchEntire(line)
@@ -84,9 +125,10 @@ internal fun transcriptParts(source: String): List<TranscriptPart> = buildList {
         } else if (delimiter != null) {
             flush()
             marker = delimiter.groupValues[1]
+            language = delimiter.groupValues[2].trim().takeWhile { !it.isWhitespace() }
         } else if (line.isBlank()) {
             flush()
-        } else if (heading.matches(line) || checkItem.matches(line) || quoted.matches(line) || ruleLine.matches(line)) {
+        } else if (heading.matches(line) || listItem.matches(line) || quoted.matches(line) || ruleLine.matches(line)) {
             flush()
             lines.add(line)
             flush()
@@ -102,34 +144,61 @@ internal fun transcriptParts(source: String): List<TranscriptPart> = buildList {
 internal fun TranscriptText(session: PageSession, content: String) {
     val handler = LocalUriHandler.current
     val parts = remember(content) { transcriptParts(content) }
-    for (part in parts) {
-        when {
-            part.code -> NessieCodeBlock(part.text, wraps = false)
-            part.rule -> NessieDivider()
-            part.quote -> NessieInset { NessieText(part.text, selectable = true) }
-            part.checked != null -> NessieListRow(part.text, titleLines = Int.MAX_VALUE,
-                modifier = Modifier.semantics { toggleableState = ToggleableState(part.checked) },
-                leading = NessieRowLeading.Icon(if (part.checked) NessieIconName.CheckboxOn else NessieIconName.CheckboxOff))
-            part.table.isNotEmpty() -> NessieSection {
-                val header = part.table.first()
-                for (row in part.table.drop(1)) {
-                    NessieDataRow(row.first(), subtitle = header.first(),
-                        cells = header.drop(1).zip(row.drop(1)) { label, value -> NessieDataCell(label, value) })
+    val openLink: (String) -> Unit = { url ->
+        if (session.active()) {
+            if (url.startsWith("/")) session.open(url) else runCatching { handler.openUri(url) }
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
+        for (part in parts) {
+            when {
+                part.code -> {
+                    if (part.language.isNotEmpty()) NessieText(part.language, role = NessieTextRole.Caption)
+                    NessieCodeBlock(part.text, wraps = false)
+                }
+                part.rule -> NessieDivider()
+                part.quote -> NessieInset {
+                    NessieRichText(part.runs, selectable = true, onLink = openLink)
+                }
+                part.marker != null -> Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
+                    val checked = part.checked
+                    if (checked == null) {
+                        NessieText(part.marker)
+                    } else {
+                        NessieIcon(
+                            if (checked) NessieIconName.CheckboxOn else NessieIconName.CheckboxOff,
+                            modifier = Modifier.semantics { toggleableState = ToggleableState(checked) },
+                        )
+                    }
+                    NessieRichText(part.runs, Modifier.weight(1f), selectable = true, onLink = openLink)
+                }
+                part.table.isNotEmpty() -> TranscriptTable(part.table, openLink)
+                else -> NessieRichText(
+                    part.runs,
+                    role = if (part.heading) NessieTextRole.Heading else NessieTextRole.Body,
+                    isHeading = part.heading,
+                    selectable = true,
+                    onLink = openLink,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TranscriptTable(rows: List<List<String>>, openLink: (String) -> Unit) {
+    val cells = remember(rows) { rows.map { row -> row.map(::transcriptRuns) } }
+    NessieSection {
+        for ((index, row) in cells.withIndex()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
+                for (cell in row) {
+                    NessieRichText(
+                        cell, Modifier.weight(1f),
+                        role = if (index == 0) NessieTextRole.BodyStrong else NessieTextRole.Body,
+                        selectable = true, onLink = openLink,
+                    )
                 }
             }
-            else -> NessieText(part.text, role = when {
-                part.heading -> NessieTextRole.Heading
-                part.strong -> NessieTextRole.BodyStrong
-                else -> NessieTextRole.Body
-            }, isHeading = part.heading, selectable = true)
-        }
-        for (url in part.links) {
-            // Show the destination even when a message supplied a different link label.
-            NessieLink(url, onClick = {
-                if (session.active()) {
-                    if (url.startsWith("/")) session.open(url) else runCatching { handler.openUri(url) }
-                }
-            })
         }
     }
 }
@@ -147,7 +216,7 @@ internal fun TranscriptMentions(
     val content = message.text("content")
     val prose = remember(content) {
         transcriptParts(content).filterNot { it.code }.joinToString("\n") {
-            inline.replace(it.text, " ")
+            it.runs.joinToString("") { run -> if (run.code) " " else run.text }
         }
     }
     val targets = peopleIds.mapNotNull { people[it] }.map { it to false } +

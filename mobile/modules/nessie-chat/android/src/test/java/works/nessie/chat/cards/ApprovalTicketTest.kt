@@ -5,6 +5,14 @@ import org.junit.Test
 
 class ApprovalTicketTest {
     @Test
+    fun malformedOrIncompletePreviewNeverEnablesApproval() {
+        assertFalse(ticketPreviewReviewed(null, setOf("first", "second")))
+        assertFalse(ticketPreviewReviewed(listOf("first", "second"), setOf("first", "other")))
+        assertTrue(ticketPreviewReviewed(listOf("first", "second"), setOf("first", "second")))
+        assertTrue(ticketPreviewReviewed(emptyList(), emptySet()))
+    }
+
+    @Test
     fun previewMustBelongToThisApprovalAndFile() {
         val path = "/api/v1/workflows/approvals/A/ticket-comment/files/b"
         assertTrue(ticketFileMatches("a", "B", "image/png", path))

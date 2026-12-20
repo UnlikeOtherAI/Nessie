@@ -13,9 +13,12 @@ import { NessieActions, NessieSelectSheet, NessieSheet, nessieConfirm } from '..
 import { NessieLoadMore } from '../../states/NessieStates'
 import type { NessiePagingState, NessieToast } from '../../states/NessieStates'
 import { space } from '../../theme/tokens.generated'
-import { noop } from '../furniture'
+import { Frame, noop } from '../furniture'
 import type { ExampleProps } from '../furniture'
+import { AttachmentExample } from './AttachmentExample'
 import { owners, wait } from './data'
+
+import { RichTextSample } from '../pages/FoundationsPage'
 
 type ExampleMessage = {
   id: number
@@ -85,12 +88,15 @@ export function ConversationExample(props: ExampleProps) {
           shape={message.isAgent ? 'tile' : 'circle'}
         />
       }
-      text={message.text}
+      text={message.id === 3 ? undefined : message.text}
       tag={message.isAgent ? 'Agent' : undefined}
       state={state}
       reactions={message.reactions}
       menu={messageMenu}
-    />
+    >
+      {/* NessieRichText uses the message content slot so links stay in the paragraph. */}
+      {message.id === 3 && <RichTextSample />}
+    </NessieMessageRow>
   )
 
   return (
@@ -150,9 +156,11 @@ export function ConversationExample(props: ExampleProps) {
  * - `NessieSelectSheet`: picking from a long list.
  * - `nessieConfirm`: before something that cannot be taken back. The button names the act.
  * - `NessieActions`: a few ways to go on from one tap.
+ * - `NessieAttachmentPreview`: a local attachment shown in a large sheet.
  * - `toast` on `NessieScreen`: a passing confirmation, with one action to take it back.
  */
 export function OverlaysExample(props: ExampleProps) {
+  const [showPreview, setShowPreview] = useState(false)
   const [showRename, setShowRename] = useState(false)
   const [showOwner, setShowOwner] = useState(false)
   const [showActions, setShowActions] = useState(false)
@@ -178,6 +186,12 @@ export function OverlaysExample(props: ExampleProps) {
         onDismissToast={() => setToast(null)}
       >
         <NessieSection title="Sheets" footer="A sheet is for a task that ends where it started.">
+          <NessieListRow
+            title="Proof.pdf"
+            leading={{ kind: 'icon', name: 'fileText' }}
+            accessory={{ kind: 'chevron' }}
+            onPress={() => setShowPreview(true)}
+          />
           <NessieListRow
             title="Rename"
             leading={{ kind: 'icon', name: 'pencil' }}
@@ -213,6 +227,11 @@ export function OverlaysExample(props: ExampleProps) {
           />
         </NessieSection>
       </NessieScreen>
+      <NessieSheet title="Proof.pdf" isPresented={showPreview} onClose={() => setShowPreview(false)} scrolls={false}>
+        <Frame height={300}>
+          <AttachmentExample />
+        </Frame>
+      </NessieSheet>
       <NessieSheet
         title="Rename client"
         isPresented={showRename}
