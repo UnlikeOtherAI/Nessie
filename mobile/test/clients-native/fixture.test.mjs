@@ -2,6 +2,7 @@ import { mailAccountIds } from './journeys.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
+import { readFile } from 'node:fs/promises'
 import { createServer, get } from 'node:http'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
@@ -213,13 +214,23 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   const week = await read('/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09')
   const directory = await read('/api/v1/comms/calendars')
   assert.equal(directory.accounts[0].account, 'alex@studio.invalid')
-  assert.deepEqual(week.calendars, directory.calendars)
-  assert.equal(week.calendars.find(calendar => !calendar.canChange).name, 'Studio holidays')
+  assert.deepEqual(week.calendars.map(calendar => ({ ...calendar, events: [] })), directory.calendars)
+  const holidays = week.calendars.find(calendar => calendar.name === 'Studio holidays')
+  assert.equal(holidays.canChange, false)
+  assert.deepEqual(holidays.events, [])
+  const personal = week.calendars.find(calendar => calendar.kind === 'person')
+  assert.equal(personal.mine, true)
   assert.equal(week.people.length, 2)
   assert.ok(week.people[1].userId)
   assert.equal(week.roster[1].displayName, 'Sofia Rossi')
   assert.equal(week.people[1].displayName, week.roster[1].displayName)
   assert.equal(week.people[1].events[0].title, undefined)
+  const [self, colleague] = week.people
+  const filteredWeek = await read('/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09&people=' + self.userId)
+  assert.deepEqual(filteredWeek.people.map(person => person.userId), [self.userId])
+  const review = filteredWeek.calendars.find(calendar => calendar.name === 'Studio reviews').events[0]
+  assert.deepEqual(review.attendees, [colleague.userId])
+  assert.equal(week.people.find(person => person.self).userId, self.userId)
   await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': 'lose-meeting-receipt' } })
   const meeting = { title: 'Review paper', start: '2026-11-05T12:00:00Z', end: '2026-11-05T13:00:00Z', guests: [] }
   assert.equal((await fetch(origin + '/api/v1/comms/calendar/meetings', {
@@ -237,6 +248,20 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   assert.equal((await mark()).status, 200)
   assert.equal((await read('/api/v1/comms/contact-forms')).forms[0].counts.unread, 0)
   assert.ok((await read(submissions)).submissions[0].readAt)
+})
+
+test('Android calendar focus reads eligible lanes independently of the saved people filter', async () => {
+  const calendarSource = new URL(
+    '../../modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/', import.meta.url,
+  )
+  const page = await readFile(new URL('CalendarPage.kt', calendarSource), 'utf8')
+  const timeline = await readFile(new URL('CalendarDayTimeline.kt', calendarSource), 'utf8')
+  assert.ok(page.includes('query["people"].takeIf { query["calendar"] == null || query["account"] != null }'))
+  assert.ok(page.includes('if (query["account"] == null) change("calendar" to null)'))
+  assert.ok(timeline.includes('if (text("kind") == "person") return person.optBoolean("self")'))
+  assert.ok(timeline.includes('rows("events").any { it.optBoolean("everyone") || userId in it.cardStrings("attendees") }'))
+  assert.ok(timeline.includes('people.filter { focused?.includesPerson(it) == true }'))
+  assert.ok(timeline.includes('for (person in visiblePeople)'))
 })
 
 test('a visible Dev shortcut can lose access at native refresh', { timeout: 30000 }, async t => {

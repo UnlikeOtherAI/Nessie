@@ -22,6 +22,12 @@ internal data class CalendarSelection(val collection: String, val owner: String,
 
 private fun eventKey(event: JSONObject) = event.id.ifEmpty { event.text("start") + "/" + event.text("end") }
 
+private fun JSONObject.includesPerson(person: JSONObject): Boolean {
+    if (text("kind") == "person") return person.optBoolean("self")
+    val userId = person.text("userId")
+    return rows("events").any { it.optBoolean("everyone") || userId in it.cardStrings("attendees") }
+}
+
 private data class TimelineEntry(
     val interval: CalendarInterval,
     val label: String,
@@ -71,46 +77,57 @@ internal fun CalendarDayTimeline(
                 entries.add(TimelineEntry(available, session.cal("freeTime.title"), NessieTone.Success))
         }
         if (entries.isNotEmpty()) lane(session.cal("freeTime.title"), 0)
-        for (person in people) {
-            val first = entries.size
-            val name = session.calendarPerson(person)
-            val user = person.text("userId")
-            val working = person.optJSONObject("workingHours")?.let { calendarWorkingHours(it, day) }.orEmpty()
-            val details = buildList {
-                if (now >= day.start && now < day.end) session.calendarAvailabilityLabel(person, now)?.let(::add)
-                when (person.text("calendar")) {
-                    "hidden" -> add(session.cal("row.hidden"))
-                    "not_connected" -> add(session.cal("row.notConnected"))
-                    "unavailable" -> add(session.cal("row.unavailable"))
-                    "needs_permission" -> add(session.cal("row.needsPermission"))
-                    else -> Unit
-                }
-                person.optJSONObject("workingHours")?.let { hours ->
-                    if (working.isEmpty() && session.cal("notWorking") !in this) add(session.cal("notWorking"))
-                    for (interval in working) add(clock.format(interval.start) + " – " + clock.format(interval.end))
-                    val zone = hours.text("timeZone")
-                    if (zone.isNotBlank() && zone != java.util.TimeZone.getDefault().id) add(zone.replace('_', ' '))
-                }
+    }
+    val focused = calendars.firstOrNull { it.id == focus }
+    val personal = focused?.takeIf { it.text("kind") == "person" }
+    val personalEvents = personal?.rows("events").orEmpty().associateBy { it.id }
+    val visiblePeople = if (focus == null) people else people.filter { focused?.includesPerson(it) == true }
+    for (person in visiblePeople) {
+        val first = entries.size
+        val name = session.calendarPerson(person)
+        val user = person.text("userId")
+        val working = person.optJSONObject("workingHours")?.let { calendarWorkingHours(it, day) }.orEmpty()
+        val details = buildList {
+            if (now >= day.start && now < day.end) session.calendarAvailabilityLabel(person, now)?.let(::add)
+            when (person.text("calendar")) {
+                "hidden" -> add(session.cal("row.hidden"))
+                "not_connected" -> add(session.cal("row.notConnected"))
+                "unavailable" -> add(session.cal("row.unavailable"))
+                "needs_permission" -> add(session.cal("row.needsPermission"))
+                else -> Unit
             }
-            for (event in person.rows("events")) {
-                if (account != null && event.text("connectionId") != account) continue
-                val interval = calendarEventInterval(event)?.intersect(day) ?: continue
-                entries.add(TimelineEntry(interval, session.eventTitle(event),
-                    if (event.optBoolean("free")) NessieTone.Neutral else NessieTone.Info, event, detail = name,
-                    selection = CalendarSelection("people", user, eventKey(event))))
+            person.optJSONObject("workingHours")?.let { hours ->
+                if (working.isEmpty() && session.cal("notWorking") !in this) add(session.cal("notWorking"))
+                for (interval in working) add(clock.format(interval.start) + " – " + clock.format(interval.end))
+                val zone = hours.text("timeZone")
+                if (zone.isNotBlank() && zone != java.util.TimeZone.getDefault().id) add(zone.replace('_', ' '))
             }
-            for (event in person.rows("timeOff")) {
-                val interval = calendarEventInterval(event)?.intersect(day) ?: continue
-                entries.add(TimelineEntry(interval, session.cal("away"), NessieTone.Warning,
-                    JSONObject(event.toString()).put("title", session.cal("away")), detail = name,
-                    selection = CalendarSelection("people", user, eventKey(event), away = true)))
-            }
-            lane(name.ifEmpty { session.copy("Member") }, first, details.joinToString(" · "), working,
-                if (user.isNotBlank()) ({ onPerson(user) }) else null)
         }
+        for (event in person.rows("events")) {
+            if (account != null && event.text("connectionId") != account) continue
+            val interval = calendarEventInterval(event)?.intersect(day) ?: continue
+            val personalEvent = personalEvents[event.id]
+            if (personal != null && personalEvent != null) {
+                entries.add(TimelineEntry(interval, session.eventTitle(personalEvent), NessieTone.Accent,
+                    personalEvent, personal, name, CalendarSelection("calendars", personal.id, eventKey(personalEvent))))
+                continue
+            }
+            entries.add(TimelineEntry(interval, session.eventTitle(event),
+                if (event.optBoolean("free")) NessieTone.Neutral else NessieTone.Info, event, detail = name,
+                selection = CalendarSelection("people", user, eventKey(event))))
+        }
+        for (event in person.rows("timeOff")) {
+            val interval = calendarEventInterval(event)?.intersect(day) ?: continue
+            entries.add(TimelineEntry(interval, session.cal("away"), NessieTone.Warning,
+                JSONObject(event.toString()).put("title", session.cal("away")), detail = name,
+                selection = CalendarSelection("people", user, eventKey(event), away = true)))
+        }
+        lane(name.ifEmpty { session.copy("Member") }, first, details.joinToString(" · "), working,
+            if (user.isNotBlank()) ({ onPerson(user) }) else null)
     }
     for (calendar in calendars) {
         if (focus != null && calendar.id != focus) continue
+        if (calendar == personal) continue
         val first = entries.size
         for (event in calendar.rows("events")) {
             val interval = calendarEventInterval(event)?.intersect(day) ?: continue
