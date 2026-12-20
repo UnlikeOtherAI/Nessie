@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Restore the Android Mail build",
+  "changes": [
+    "Fixed a build error in the Android mailbox list. Mail still skips the current mailbox and entries without a usable address."
+  ]
+}

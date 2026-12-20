@@ -239,7 +239,7 @@ private fun MailList(
     val result = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
     if (result.denied) SideEffect { pagination.batch.reset() }
     if (account != null) PageButton(session.mail("mail.all")) { session.open("/channels/inbox/all") }
-    accounts.forEach { row ->
+    for (row in accounts) {
         val ref = row.androidMailAccount()
         if (ref == account || !ref.valid) continue
         val readable = row.optBoolean("canRead")
