@@ -61,7 +61,8 @@ internal fun FormPublication(
     }
     val hosted = result.text("pageURL")
     val uriHandler = LocalUriHandler.current
-    val clipboard = LocalContext.current.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    val context = LocalContext.current
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     var copied by remember(hosted) { mutableStateOf("") }
     fun copy(key: String, value: String) {
         clipboard.setPrimaryClip(ClipData.newPlainText(formsCopy(session, key), value))
@@ -73,6 +74,7 @@ internal fun FormPublication(
         }
         PageNote(hosted)
         PageButton(formsCopy(session, if (copied == "copy") "embed.copied" else "copy")) { copy("copy", hosted) }
+        if (signup) PageButton(session.copy("Share")) { if (session.active()) context.sharePageText(hosted) }
     }
     val embed = result.text("embedCode")
     NessieSection(title = formsCopy(session, "embed.code.title")) {

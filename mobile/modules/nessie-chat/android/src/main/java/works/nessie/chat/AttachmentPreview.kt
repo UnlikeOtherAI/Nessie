@@ -228,8 +228,7 @@ internal fun PageAttachment(
             } else Intent(Intent.ACTION_VIEW).setDataAndType(uri, contentType)
             intent.clipData = ClipData.newRawUri(name, uri)
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            if (session.active()) context.startActivity(Intent.createChooser(intent, name)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            if (session.active()) context.openSystemChooser(intent, name)
         }
     }
     val preview: () -> Unit = { if (kind != null) open = true else openFile(false) }

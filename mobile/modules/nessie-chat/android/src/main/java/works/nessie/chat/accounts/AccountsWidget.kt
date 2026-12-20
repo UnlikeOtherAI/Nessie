@@ -143,9 +143,11 @@ internal fun ClientsAccountWidget(session: PageSession, endpoint: JSONObject, ac
         val script = widget.text("scriptUrl")
         if (key.isNotEmpty() && script.isNotEmpty()) {
             val snippet = "<script src=\"$script\" data-key=\"$key\" async></script>"
-            val clipboard = LocalContext.current.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val context = LocalContext.current
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             PageNote(snippet)
             PageButton(session.copy("Copy")) { clipboard.setPrimaryClip(ClipData.newPlainText(label("web.install.title"), snippet)) }
+            PageButton(session.copy("Share")) { if (session.active()) context.sharePageText(snippet) }
         }
         PageButton(label("web.install.rotate"), actions.busy == null) { confirmation = "rotate" }
         PageButton(label("web.remove.action"), actions.busy == null) { confirmation = "remove" }
