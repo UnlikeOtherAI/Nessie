@@ -24,8 +24,13 @@ export function createNativeClientsFixture() {
   let sessionOrganization
   const grants = new Set()
   const removedThreads = new Set()
+  const mailFlags = new Map()
+  const notes = new Map()
+  let loseNoteReceipt = false
+  let pagedMail = false
   let rsvp = 'needs_action'
   let loseRsvp = false
+  let direct
   let roomRole = 'member'
   let loseMeetingReceipt = false
   let researchCase = 'budget'
@@ -51,8 +56,13 @@ export function createNativeClientsFixture() {
       firstEmail = createFirstEmail(marker, journeys.base.ids)
       grants.clear()
       removedThreads.clear()
+      mailFlags.clear()
+      notes.clear()
+      loseNoteReceipt = false
+      pagedMail = false
       rsvp = 'needs_action'
       loseRsvp = false
+      direct = undefined
       roomRole = 'member'
       loseMeetingReceipt = false
       researchCase = 'budget'
@@ -71,6 +81,12 @@ export function createNativeClientsFixture() {
       journeys.loseReceipt()
     } else if (method === 'POST' && action === 'race-outbox-patch') {
       journeys.raceEdit()
+    } else if (method === 'POST' && action === 'lose-direct-receipt') {
+      direct = { outsider: { id: randomUUID(), displayName: 'Taylor' }, thread: randomUUID(), copies: new Map(), requests: 0, posts: 0 }
+    } else if (method === 'POST' && action === 'lose-note-receipt') {
+      loseNoteReceipt = true
+    } else if (method === 'POST' && action === 'page-mail') {
+      pagedMail = true
     } else if (method === 'POST' && action === 'fail-rsvp') {
       loseRsvp = true
     } else if (method === 'POST' && ['room-member', 'room-team', 'room-org'].includes(action)) {
@@ -80,7 +96,8 @@ export function createNativeClientsFixture() {
     } else if (method === 'POST' && ['research-budget', 'research-identity', 'research-readonly', 'research-finished'].includes(action)) {
       researchCase = action.slice(9)
     } else if (method !== 'GET' && !(method === 'POST' && firstEmail.control(action))) return { status: 400, data: {} }
-    return { status: 200, data: { marker, replies, denied, dashboardQueueReads, grants: [...grants],
+    return { status: 200, data: { marker, replies, notes: notes.size, denied, dashboardQueueReads, grants: [...grants],
+      direct: direct && { copies: direct.copies.size, requests: direct.requests, posts: direct.posts },
       firstEmail: firstEmail.state(), ...journeys.state() } }
   }
   const respond = async (route, request) => {
@@ -94,7 +111,7 @@ export function createNativeClientsFixture() {
     if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
     }
-    if (channels?.(route, request, ids, roomRole)) return
+    if (channels?.(route, request, ids, roomRole, direct)) return
     const products = '/api/v1/integrations/products'
     const runs = products + '/deep-water/research-runs'
     if (work && method === 'GET' && pathname === products) {
@@ -143,8 +160,10 @@ export function createNativeClientsFixture() {
     if (work && method === 'GET' && pathname === inbox) return shared(data => {
       const subject = searchParams.get('subject')?.toLowerCase() ?? ''
       const items = data.items.filter(row => !removedThreads.has(row.id) && row.subject.toLowerCase().includes(subject))
-        .map(row => ({ ...row, hasAttachments: row.id === 'thread-1', replied: row.id === 'thread-2' }))
-      return { ...data, items, estimate: items.length, nextCursor: null }
+        .map(row => ({ ...row, ...mailFlags.get(row.id), hasAttachments: row.id === 'thread-1', replied: row.id === 'thread-2' }))
+      const second = searchParams.get('cursor') === 'budget'
+      const page = pagedMail ? items.filter(row => row.id === (second ? 'thread-2' : 'thread-1')) : items
+      return { ...data, items: page, estimate: items.length, nextCursor: pagedMail && !second ? 'budget' : null }
     })
     if (work && method === 'POST' && pathname.startsWith(inbox + '/')) {
       const body = request.postDataJSON()
@@ -164,6 +183,11 @@ export function createNativeClientsFixture() {
       if (pathname === inbox + '/organise') {
         if (['archive', 'move', 'trash'].includes(body.action)) {
           for (const id of body.threadIds) removedThreads.add(id)
+        } else {
+          for (const id of body.threadIds) {
+            const change = body.action.startsWith('mark_') ? { unread: body.action === 'mark_unread' } : { flagged: body.action === 'flag' }
+            mailFlags.set(id, { ...mailFlags.get(id), ...change })
+          }
         }
         return json({ ok: true })
       }
@@ -235,9 +259,22 @@ export function createNativeClientsFixture() {
     })
     const reader = '/api/v1/comms/conversations/' + ids.conversation
     if (pathname === reader && method === 'GET') return shared(data => ({
-      ...data, messages: data.messages.map(row => row.id === ids.inbound
-        ? { ...row, body: 'Fixture receipt ' + marker } : row),
+      ...data, messages: [...data.messages.map(row => row.id === ids.inbound
+        ? { ...row, body: 'Fixture receipt ' + marker } : row), ...notes.values()],
     }))
+    if (pathname === reader + '/notes' && method === 'POST') {
+      const { body, idempotencyKey } = request.postDataJSON()
+      if (!body || !idempotencyKey) return error(400, 'INVALID_NOTE', 'Missing note or key')
+      const existing = notes.get(idempotencyKey)
+      if (existing && existing.body !== body) return error(409, 'NOTE_KEY_REUSED', 'Note changed')
+      const note = existing ?? { id: randomUUID(), body, kind: 'note', occurredAt: new Date().toISOString() }
+      notes.set(idempotencyKey, note)
+      if (loseNoteReceipt) {
+        loseNoteReceipt = false
+        return error(502, 'UNKNOWN', 'Missing receipt')
+      }
+      return json({ id: note.id })
+    }
     if (pathname === reader + '/replies' && method === 'POST') {
       const body = request.postDataJSON()
       if (body.streamId !== ids.stream || body.inReplyToMessageId !== ids.inbound

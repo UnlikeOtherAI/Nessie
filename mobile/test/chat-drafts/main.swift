@@ -11,18 +11,40 @@ func store(team: String) -> ChatDraftStore {
 let first = ChatComposerDraft()
 first.restore(from: store(team: "product"), destination: "agent")
 first.text = "Review the agenda"
-let firstKey = first.beginConversation()
-precondition(first.beginConversation() == firstKey)
+let firstKey = try first.beginSubmission()
+let retried = try first.beginSubmission()
+precondition(retried == firstKey)
 precondition(store(team: "finance").read("agent") == nil)
 precondition(store(team: "product").read("other-agent") == nil)
 
 let reopened = ChatComposerDraft()
 reopened.restore(from: store(team: "product"), destination: "agent")
-precondition(reopened.text == first.text && reopened.beginConversation() == firstKey)
+let restored = try reopened.beginSubmission()
+precondition(reopened.text == first.text && restored == firstKey)
 reopened.text += " for Friday"
-precondition(reopened.beginConversation() != firstKey)
+let edited = try reopened.beginSubmission()
+precondition(edited != firstKey)
 reopened.clear()
 precondition(store(team: "product").read("agent") == nil)
+
+// An existing file in place of the store folder simulates an unwritable disk.
+let blocked = directory.appendingPathComponent("blocked")
+try Data().write(to: blocked)
+let note = ChatComposerDraft()
+let scope = ChatDraftScope(endpoint: endpoint, generation: "session", user: "sam", organization: "org", team: "product")
+let noteStore = ChatDraftStore(scope: scope, directory: blocked)
+note.restore(from: noteStore, destination: "note")
+note.text = "Call on Friday"
+for _ in 0..<2 {
+  do {
+    _ = try note.beginSubmission()
+    preconditionFailure("Must not post before the key reaches disk")
+  } catch is CocoaError {}
+}
+let retained = note.conversationKey
+try FileManager.default.removeItem(at: blocked)
+let recovered = try note.beginSubmission()
+precondition(retained == recovered && noteStore.read("note")?.conversationKey == recovered)
 
 // A draft saved before the conversation key was added can still be opened.
 let older = Data(#"{"text":"old draft","alsoSend":false,"attachments":[],"agents":{},"people":{}}"#.utf8)

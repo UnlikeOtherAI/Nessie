@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import type { NativeShellMessage } from '../lib/native-shell-message'
 import { parseNavigationTabs } from '../lib/navigation-tabs'
 import type { TabDef } from '../lib/tabs'
+import { readAndroidAppearance, saveAndroidAppearance } from './AndroidPages'
 import { chatApiOrigin, chatPreviewEnabled } from './NativeChatPreview'
 
 const startupStorageModule = getChatModule()
@@ -19,7 +20,7 @@ export const clearCachedNativeHome = (): void => {
 }
 
 export const readStartupNativeTheme = (): NativeShellMessage | null => {
-  const raw = startupStorageModule?.readStartupTheme?.()
+  const raw = startupStorageModule?.readStartupTheme?.() ?? readAndroidAppearance('theme')
   if (!raw) return null
   try {
     const parsed = JSON.parse(raw) as NativeShellMessage | null
@@ -31,11 +32,13 @@ export const readStartupNativeTheme = (): NativeShellMessage | null => {
 
 export const saveStartupNativeTheme = (message: NativeShellMessage): void => {
   if (message.type !== 'theme') return
-  startupStorageModule?.saveStartupTheme?.(JSON.stringify(message))
+  const json = JSON.stringify(message)
+  startupStorageModule?.saveStartupTheme?.(json)
+  saveAndroidAppearance('theme', json)
 }
 
 export const readStartupNativeTabs = (): TabDef[] | null => {
-  const raw = startupStorageModule?.readStartupTabs?.()
+  const raw = startupStorageModule?.readStartupTabs?.() ?? readAndroidAppearance('tabs')
   if (!raw) return null
   try {
     return parseNavigationTabs(JSON.parse(raw))
@@ -46,7 +49,9 @@ export const readStartupNativeTabs = (): TabDef[] | null => {
 
 export const saveStartupNativeTabs = (tabs: TabDef[]): void => {
   const published = tabs.map(tab => ({ id: tab.key, path: tab.path, title: tab.title }))
-  startupStorageModule?.saveStartupTabs?.(JSON.stringify(published))
+  const json = JSON.stringify(published)
+  startupStorageModule?.saveStartupTabs?.(json)
+  saveAndroidAppearance('tabs', json)
 }
 
 export function useSharedSessionReady() {

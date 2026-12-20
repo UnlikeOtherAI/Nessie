@@ -10,6 +10,10 @@ web presentation keep their existing presenter.
 
 ## Launch
 
+On a returning launch, compare the first frame with the last published theme and tab order.
+Restart after signing out and after changing teams. Neither case should reuse the previous
+team's launch appearance. The display snapshot cannot authorize a section or an API request.
+
 1. Start with no app state. Check that sign-in opens normally. Visit Channels and close the app.
 2. Cold start the same installation. The Compose shortcuts should be usable before WebView
    startup. The launch marker records the API origin and time of a Channels visit.
@@ -271,3 +275,28 @@ Check that a draft note and a customer reply both survive switching between
 them and a notification tap. In an announcement channel, mention a nonmember
 and check the team warning. Interrupt a direct copy after the channel post
 succeeds, stop retrying and verify that composing again does not repost it.
+
+## Interrupted delivery and live Mail updates
+
+- Set the Clients fixture action to `page-mail`. Open Alex's mailbox, tap Next and open
+  Budget. Reconnect or change its flag. The list should still show Budget and Previous.
+  With `ANDROID_RESUME_FIXTURE=expire-sheet`, POST to `/__android-expire` with the header
+  `x-android-fixture` set to `expire-mail`. Refresh Mail and wait for renewal after the
+  accounts read returns 401. Resize the Mail surface below
+  540 dp while reading, then go Back. Budget and Previous must remain visible.
+  Swipe in either direction, check the available actions with TalkBack, then archive
+  Budget from the tablet list. The reader should close and Previous should still work.
+- Set `lose-note-receipt` and add an internal note. Reopen the conversation and retry
+  the unchanged draft. Check one note and one revision advance. Editing the text starts
+  a separate request. Switch between note and reply while a notification is waiting.
+  The notification must stay queued until the replacement draft has loaded and is empty.
+- Set `lose-direct-receipt`, mention `@Taylor` in print-studio and choose **Post and send
+  a direct message**. Reopen the draft and check the partial-success notice. Retry should
+  revalidate the original post and finish the unconfirmed copies with their existing IDs.
+  A missing or mismatched `directTextRecipientId` must be rejected, including on retry.
+  Check `direct` in `/__clients-fixture` for one post, one copy and two requests. Stopping
+  instead should leave the original channel post in place.
+- Open a presentation with two inherited gradient stops at 10%. Check the sharp transition
+  at one tenth of the slide. Check a radial master with an off-centre focus and a
+  rectangle with a separate linear fill. In the Outbox, paste a subject surrounded by U+FEFF, edit
+  the body and save. An unchanged server-normalized result must not trigger a conflict.

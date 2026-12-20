@@ -33,17 +33,31 @@ class AndroidPagesModule : Module() {
     private val preferences get() = requireNotNull(appContext.reactContext)
         .getSharedPreferences("nessie-launch", Context.MODE_PRIVATE)
 
+    private fun returning(origin: String) = preferences.getString("origin", null) == origin &&
+        System.currentTimeMillis() - preferences.getLong("visited", 0) in 0L until 7 * 86_400_000L
+
     override fun definition() = ModuleDefinition {
         Name("NessieAndroidPages")
         Constant("version") { 2 }
-        Function("returning") { origin: String ->
-            preferences.getString("origin", null) == origin &&
-                System.currentTimeMillis() - preferences.getLong("visited", 0) in 0L until 7 * 86_400_000L
+        Function("returning") { origin: String -> returning(origin) }
+        // Same private preference file as the launch marker, for the first frame only.
+        // Only the shell's reduced theme and published tab labels/paths go here.
+        Function("readAppearance") { origin: String, key: String ->
+            if (returning(origin) && (key == "theme" || key == "tabs") &&
+                preferences.getString("appearanceOrigin", null) == origin) preferences.getString(key, null) else null
+        }
+        Function("saveAppearance") { origin: String, key: String, value: String ->
+            if ((key == "theme" || key == "tabs") && value.length <= 32768) {
+                val update = preferences.edit()
+                if (preferences.getString("appearanceOrigin", null) != origin) update.remove("theme").remove("tabs")
+                update.putString("appearanceOrigin", origin).putString(key, value).apply()
+            }
         }
         Function("remember") { origin: String, signedIn: Boolean ->
-            val update = preferences.edit().clear()
+            val update = preferences.edit()
             if (signedIn) update.putString("origin", origin).putLong("visited", System.currentTimeMillis())
             else {
+                update.clear()
                 AndroidSessionStart.clear(requireNotNull(appContext.reactContext))
                 ConversationMoves.retire()
                 AgentCalls.retire()
@@ -51,11 +65,13 @@ class AndroidPagesModule : Module() {
             }
             update.apply()
         }
+        Function("consumePageBack") { owner: String -> PageBackActions.consume(owner) }
         Function("cancelLaunch") { ChannelsLaunchCache.cancel() }
         Function("finishConsent") { owner: String, state: String, kind: String, url: String ->
             PageConsent.finish(owner, state, kind, url)
         }
         Function("retireScope") { generation: String ->
+            preferences.edit().remove("theme").remove("tabs").remove("appearanceOrigin").apply()
             AndroidSessionStart.clear(requireNotNull(appContext.reactContext), generation)
             ConversationMoves.retire(generation)
             AgentCalls.retire(generation)
