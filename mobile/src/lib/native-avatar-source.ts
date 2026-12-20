@@ -121,6 +121,11 @@ export const loadNativeAvatar = async (
   const fetchImpl = options.fetchImpl ?? (fetch as unknown as AvatarFetch)
   const generation = cacheGeneration
   const previous = loaded.get(url)
+  // Recency follows the lookup, independent of when revalidation finishes.
+  if (previous) {
+    loaded.delete(url)
+    loaded.set(url, previous)
+  }
   const canDeduplicate = !options.fetchImpl && !options.signal
   if (canDeduplicate) {
     const existing = inflight.get(url)
@@ -131,10 +136,7 @@ export const loadNativeAvatar = async (
       headers: { 'If-None-Match': previous?.etag ?? UNKNOWN_ETAG },
       ...(options.signal ? { signal: options.signal } : {}),
     })
-    if (response.status === 304 && previous) {
-      if (generation === cacheGeneration && loaded.get(url) === previous) rememberAvatar(url, previous)
-      return previous.source
-    }
+    if (response.status === 304 && previous) return previous.source
     if (!response.ok) throw new Error(`Avatar request failed: ${response.status}`)
 
     const type = contentType(response.headers)

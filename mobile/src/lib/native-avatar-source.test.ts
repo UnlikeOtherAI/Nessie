@@ -145,3 +145,18 @@ test('a memory warning prevents in-flight photos from refilling the cache', asyn
   assert.equal((await pending).kind, 'raster')
   assert.equal(lastLoadedNativeAvatar(URL), null)
 })
+
+test('an unchanged avatar is retained when a less recent one can be evicted', async () => {
+  resetNativeAvatarCache()
+  const picture = { body: new Uint8Array([1]), etag: '"one"' }
+  const { fetchImpl } = fakeFetch([...Array.from({ length: 16 }, () => picture),
+    { body: '', status: 304 }, picture])
+  for (let i = 0; i < 16; i++) await loadNativeAvatar(URL + i, { fetchImpl })
+  const previous = lastLoadedNativeAvatar(URL + 0)
+  const unchanged = loadNativeAvatar(URL + 0, { fetchImpl })
+  await loadNativeAvatar(URL + 16, { fetchImpl })
+  assert.equal(await unchanged, previous)
+  assert.equal(lastLoadedNativeAvatar(URL + 0), previous)
+  assert.equal(lastLoadedNativeAvatar(URL + 1), null)
+  resetNativeAvatarCache()
+})
