@@ -326,6 +326,7 @@
       "location": "Un luogo di un’azienda: un negozio, un ufficio, una sede."
     },
     "recovery": "Questa richiesta di creazione è in attesa di un risultato. Riprova verifica la stessa richiesta. I dettagli restano bloccati finché l’esito non è noto.",
+    "discardDraft": "Scarta bozza",
     "keepOpen": "Non è stato possibile salvare i dati. Tieni aperta questa finestra e riprova."
   },
   "businesses": {

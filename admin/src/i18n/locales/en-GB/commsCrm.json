@@ -326,6 +326,7 @@
       "location": "A place a business has: a shop, an office, a site."
     },
     "recovery": "This create request is awaiting a result. Retry checks the same request. Its details stay locked until the outcome is known.",
+    "discardDraft": "Discard draft",
     "keepOpen": "Your details could not be saved. Keep this window open and try again."
   },
   "businesses": {

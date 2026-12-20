@@ -17,7 +17,7 @@ import { commsContactKeys } from '../comms-contacts/keys'
 import { customerCommsKeys } from '../comms/keys'
 import { usePagedList } from '../pagination/usePagedList'
 import { useApiQuery } from '../shared/api-hooks'
-import { commsCrmKeys, sameRecordAtAnyRevision } from './keys'
+import { commsCrmKeys, isDeletedRecordSubresourceQuery, sameRecordAtAnyRevision } from './keys'
 
 export type CrmScope = {
   kind: CrmRecordKind
@@ -142,7 +142,7 @@ export const useCrmAction = (
   scope: CrmScope,
   onDone: (result: Extract<CrmMutationResult, { state: 'done' }>) => void,
   options?: { basePath?: string; continuationPath?: string; recovered?: CrmMutationResult | null;
-    onRefused?: (failure: ApiClientError) => void },
+    onRefused?: (failure: ApiClientError) => void; skipRefetchRecordId?: string },
 ) => {
   const api = useApiClient()
   const queryClient = useQueryClient()
@@ -173,11 +173,28 @@ export const useCrmAction = (
         ),
       ),
   })
-  const refresh = () => Promise.all([
-    queryClient.invalidateQueries({ queryKey: commsCrmKeys.all }),
-    queryClient.invalidateQueries({ queryKey: commsContactKeys.all }),
-    queryClient.invalidateQueries({ queryKey: customerCommsKeys.all }),
-  ])
+  const refresh = async () => {
+    const skipRecordId = options?.skipRefetchRecordId
+    if (!skipRecordId) {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: commsCrmKeys.all }),
+        queryClient.invalidateQueries({ queryKey: commsContactKeys.all }),
+        queryClient.invalidateQueries({ queryKey: customerCommsKeys.all }),
+      ])
+      return
+    }
+    const isSkipped = (query: { queryKey: readonly unknown[] }) =>
+      isDeletedRecordSubresourceQuery(query.queryKey, skipRecordId)
+    await Promise.all([
+      queryClient.cancelQueries({ predicate: isSkipped }),
+      queryClient.invalidateQueries({ predicate: isSkipped, refetchType: 'none' }),
+    ])
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: commsCrmKeys.all, predicate: (query) => !isSkipped(query) }),
+      queryClient.invalidateQueries({ queryKey: commsContactKeys.all, predicate: (query) => !isSkipped(query) }),
+      queryClient.invalidateQueries({ queryKey: customerCommsKeys.all }),
+    ])
+  }
   /** The outcome, or null when the write was refused, skipped, or landed after its surface left. */
   const run = async (input: Parameters<typeof mutation.mutateAsync>[0]): Promise<CrmMutationResult | null> => {
     if (running.current) return null

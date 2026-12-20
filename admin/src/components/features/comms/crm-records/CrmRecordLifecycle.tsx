@@ -36,15 +36,16 @@ export const CrmRecordLifecycle = ({ schema, record, open, onClose }: {
     } catch { setNotice('storageFailed'); return false }
   }
   const close = () => { setResuming(false); onClose() }
+  const operation = pending?.operation ?? (record.deletedAt ? 'restore' : 'delete')
   const action = useCrmAction(schema, () => { save(null); close() }, {
     recovered: pending?.result,
+    skipRefetchRecordId: operation === 'delete' ? record.id : undefined,
     onRefused: failure => {
       if (['CRM_UNAUTHORIZED', 'CRM_RECORD_CHANGED', 'CRM_AUTHORITY_CHANGED', 'CRM_SCHEMA_CHANGED',
         'CRM_DELETE_RESTRICTED', 'CRM_RESTORE_CONFLICT', 'CRM_DUPLICATE_FOUND', 'CRM_RECORD_NOT_FOUND',
         'CRM_CONFIRMATION_INVALID'].includes(failure.code ?? '')) save(null)
     },
   })
-  const operation = pending?.operation ?? (record.deletedAt ? 'restore' : 'delete')
   const dispatch = async (confirm = false) => {
     if (!schema.authorityBinding) { setNotice('readFailed'); return }
     const continuation = action.result?.state === 'confirmation' ? action.result.continuation : null

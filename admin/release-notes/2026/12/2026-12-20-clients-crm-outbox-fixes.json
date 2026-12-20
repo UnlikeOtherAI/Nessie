@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Fix Clients CRM watch, delete, business draft, and Outbox empty states",
+  "changes": [
+    "Wait for canonical team resolution before loading DeepCRM record watch settings on legacy People URLs so opening a person no longer triggers 400 errors.",
+    "Skip active-only journal, relationship, and contact-assignment refetches when soft-deleting a CRM record so deleting a person produces no 404 errors.",
+    "Add a Discard draft action alongside Retry and Cancel when a pending CRM record creation draft is stuck in local storage.",
+    "Show view-specific Outbox empty states for Scheduled, With the agent, Sent, and Skipped instead of repeating the To review first-time message."
+  ]
+}
