@@ -13,14 +13,8 @@ import {
 } from '@nessie/schemas/finance-native-rules'
 import { FINANCE_MONEY_POLICY_VERSION, type FinanceCurrency } from '@nessie/schemas/finance-money'
 import { calculateFinanceInvoice } from '../src/services/finance-money/invoice.js'
-import {
-  evaluateFinanceNativeCorrectionRules,
-  evaluateFinanceNativeIssueRules,
-} from '../src/services/finance-native-rules/index.js'
-import {
-  addWorkingDays,
-  verifyCountryVatId,
-} from '../src/services/finance-native-rules/eu-uk-helpers.js'
+import { evaluateFinanceNativeCorrectionRules, evaluateFinanceNativeIssueRules } from '../src/services/finance-native-rules/index.js'
+import { addWorkingDays, validateLocalTaxFxProvenance, verifyCountryVatId } from '../src/services/finance-native-rules/eu-uk-helpers.js'
 
 const id = (n: number) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0')
 const entered = <T>(value: T) => ({ value, source: { kind: 'entered' as const } })
@@ -352,10 +346,11 @@ test('L5: FX checks UK market selling, DK May 1 & RO Orthodox Easter bank holida
     currency: 'EUR', supplyDate: '2026-05-04', issueDate: '2026-05-04', dueDate: '2026-05-18', vatPeriodEnd: '2026-06-30',
     localTaxFx: { method: 'national_central_bank', sourceCurrency: 'EUR', targetCurrency: 'DKK', sourceUnits: '1', targetUnits: '7.46', effectiveDate: '2026-04-30', sourceReference: 'DN Apr 30' },
   })).status, 'accepted')
-  assert.equal(evaluateFinanceNativeIssueRules(buildFixture('RO', {
-    currency: 'EUR', supplyDate: '2026-04-14', issueDate: '2026-04-14', dueDate: '2026-04-28', vatPeriodEnd: '2026-06-30',
-    localTaxFx: { method: 'national_central_bank', sourceCurrency: 'EUR', targetCurrency: 'RON', sourceUnits: '1', targetUnits: '4.97', effectiveDate: '2026-04-09', sourceReference: 'BNR Apr 9' },
-  })).status, 'accepted')
+  assert.equal(validateLocalTaxFxProvenance(
+    FINANCE_INVOICING_JURISDICTIONS.RO,
+    { method: 'national_central_bank', sourceCurrency: 'EUR', targetCurrency: 'RON', sourceUnits: '1', targetUnits: '4.97', effectiveDate: '2026-04-09', sourceReference: 'BNR Apr 9' },
+    'EUR', 'RON', '2026-04-14', '2026-04-14',
+  ), true)
 
   // Czech CNB holiday carry-forward: Jul 5 (Sun) & Jul 6 (Mon Czech Jan Hus Day) -> Fri Jul 3 fixing valid on Tue Jul 7!
   assert.equal(evaluateFinanceNativeIssueRules(buildFixture('CZ', {

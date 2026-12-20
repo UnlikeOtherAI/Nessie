@@ -247,7 +247,7 @@ test('2026 standalone PDF jurisdictions pass domestic standard VAT while mandato
     }
   }
   // France phased mandate: permitted before 2026-09-01, refused on/after 2026-09-01.
-  const frAug = evaluateFinanceNativeIssueRules(euUkFixture('FR', { supplyDate: '2026-08-31', issueDate: '2026-08-31', dueDate: '2026-09-15' }))
+  const frAug = evaluateFinanceNativeIssueRules(euUkFixture('FR', { supplyDate: '2026-08-31', issueDate: '2026-08-31', dueDate: '2026-09-15', vatPeriodEnd: '2026-09-30' }))
   assert.equal(frAug.status, 'accepted')
   const frSep = evaluateFinanceNativeIssueRules(euUkFixture('FR', { supplyDate: '2026-09-01', issueDate: '2026-09-01', dueDate: '2026-09-15', vatPeriodEnd: '2026-09-30' }))
   assert.equal(frSep.status, 'refused')

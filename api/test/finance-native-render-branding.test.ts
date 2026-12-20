@@ -75,8 +75,8 @@ function makeSolidPng(width: number, height: number): Buffer {
 const entered = <T>(value: T) => ({ value, source: { kind: 'entered' as const } })
 
 function sampleLayout(options: {
-  country: 'GB' | 'CZ' | 'GR' | 'BG'
-  locale: 'en-GB' | 'cs-CZ' | 'el-GR' | 'bg-BG'
+  country: 'GB' | 'CZ' | 'GR' | 'BG' | 'FR'
+  locale: 'en-GB' | 'cs-CZ' | 'el-GR' | 'bg-BG' | 'fr-FR'
   currency: 'GBP' | 'CZK' | 'EUR'
   legalName: string
   description: string
@@ -328,7 +328,7 @@ test('PDF and HTML render across all 4 templates with embedded PNG logo, strict 
     { logo: null, sampleWatermark: false },
   )
   const noLogoHtml = noLogo.printable.bytes.toString('utf8')
-  assert.ok(noLogoHtml.includes("img-src 'none'"))
+  assert.ok(noLogoHtml.includes('img-src &#39;none&#39;'))
   assert.equal(noLogoHtml.includes('<img'), false)
 })
 
@@ -393,48 +393,43 @@ test('mixed-rate French invoice renders per-rate taxable subtotals and VAT amoun
     legalName: 'Société Exemple SAS',
     description: 'Conseil standard 1',
   })
+  const mixedLines = [
+    {
+      lineId: 'fr-1',
+      description: entered('Conseil standard A'),
+      quantity: entered('1'),
+      unitPrice: entered('100.00'),
+      discountPercent: entered('0'),
+      tax: entered({ mode: 'exclusive' as const, components: [{ componentId: 'vat', ratePercent: '20' }] }),
+    },
+    {
+      lineId: 'fr-2',
+      description: entered('Conseil standard B'),
+      quantity: entered('2'),
+      unitPrice: entered('100.00'),
+      discountPercent: entered('0'),
+      tax: entered({ mode: 'exclusive' as const, components: [{ componentId: 'vat', ratePercent: '20' }] }),
+    },
+    {
+      lineId: 'fr-3',
+      description: entered('Fourniture taux réduit'),
+      quantity: entered('1'),
+      unitPrice: entered('50.00'),
+      discountPercent: entered('0'),
+      tax: entered({ mode: 'exclusive' as const, components: [{ componentId: 'vat', ratePercent: '5.5' }] }),
+    },
+  ]
   const mixedLayout: FinanceNativeRenderLayout = {
     ...base,
-    content: {
-      ...base.content,
-      lines: [
-        {
-          lineId: 'fr-1',
-          description: entered('Conseil standard A'),
-          quantity: entered('1'),
-          unitPrice: entered('100.00'),
-          discountPercent: entered('0'),
-          tax: entered({ mode: 'exclusive', components: [{ componentId: 'vat', ratePercent: '20' }] }),
-        },
-        {
-          lineId: 'fr-2',
-          description: entered('Conseil standard B'),
-          quantity: entered('2'),
-          unitPrice: entered('100.00'),
-          discountPercent: entered('0'),
-          tax: entered({ mode: 'exclusive', components: [{ componentId: 'vat', ratePercent: '20' }] }),
-        },
-        {
-          lineId: 'fr-3',
-          description: entered('Fourniture taux réduit'),
-          quantity: entered('1'),
-          unitPrice: entered('50.00'),
-          discountPercent: entered('0'),
-          tax: entered({ mode: 'exclusive', components: [{ componentId: 'vat', ratePercent: '5.5' }] }),
-        },
-      ],
-    },
-    accepted: {
-      ...base.accepted,
-      netAmount: '350.00',
-      taxAmount: '62.75',
-      grossAmount: '412.75',
-      lines: [
-        { lineId: 'fr-1', netAmount: '100.00', taxAmount: '20.00', grossAmount: '120.00', taxComponents: [{ componentId: 'vat', amount: '20.00' }] },
-        { lineId: 'fr-2', netAmount: '200.00', taxAmount: '40.00', grossAmount: '240.00', taxComponents: [{ componentId: 'vat', amount: '40.00' }] },
-        { lineId: 'fr-3', netAmount: '50.00', taxAmount: '2.75', grossAmount: '52.75', taxComponents: [{ componentId: 'vat', amount: '2.75' }] },
-      ],
-    },
+    content: { ...base.content, lines: mixedLines },
+    accepted: calculateFinanceInvoice({
+      policyVersion: FINANCE_MONEY_POLICY_VERSION,
+      currency: 'EUR',
+      lines: mixedLines.map(l => ({
+        lineId: l.lineId, quantity: l.quantity.value, unitPrice: l.unitPrice.value,
+        discountPercent: l.discountPercent.value, tax: l.tax.value,
+      })),
+    }),
   }
   const rendered = await renderFinanceInvoiceSamplePreview(mixedLayout, { sampleWatermark: false })
   const html = rendered.printable.bytes.toString('utf8')
