@@ -18,7 +18,8 @@ import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { tenantHostRender } from './tenant-host-render'
 import { tenantTeamSwitchNeeded } from '../../lib/tenant-team-switch'
 import { EntryRefusal } from '../../components/primitives/EntryCard'
-import { createApiClient } from '../../lib/api-client'
+import { createSessionAuthClient } from '../../lib/api-client'
+import { isTransientTeamSwitchError, TENANT_HOST_MAX_RETRIES, tenantHostRetryDelay } from '../../lib/tenant-host-retry'
 import { openingTeamIdentity } from '../../lib/opening-team'
 import { currentTeamPath, teamAddressPath } from '../../lib/team-path'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
@@ -58,18 +59,30 @@ const isTabActive = (): boolean => document.visibilityState === 'visible' && doc
 
 const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
   const { data, isLoading, isError: hostFailed } = useTenantHost()
-  const { me, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam, token }
-    = useAuthSession()
+  const {
+    admission, me, readCurrentAccountSlot, readCurrentToken, readCurrentUserId,
+    refreshAccessToken, sessionMode, sessionState, switchUoaTeam, token,
+  } = useAuthSession()
   const { signInTheme } = useTheme()
   const switched = useRef<string | null>(null)
+  const switchRetries = useRef<{ key: string; count: number }>({ key: '', count: 0 })
+  const switchRetryTimer = useRef<number | null>(null)
   const [switchState, setSwitchState] = useState<'idle' | 'switching' | 'failed'>('idle')
   const [waitExpired, setWaitExpired] = useState(false)
   const [tabActive, setTabActive] = useState(isTabActive)
   const [focusGeneration, setFocusGeneration] = useState(0)
+  const [switchRetryGeneration, setSwitchRetryGeneration] = useState(0)
   const [addressFailed, setAddressFailed] = useState(false)
   const depart = useEntryDeparture()
   const departing = useEntryDeparting()
   const teamPrefix = currentTeamPath()
+
+  useEffect(() => () => {
+    if (switchRetryTimer.current !== null) {
+      window.clearTimeout(switchRetryTimer.current)
+      switchRetryTimer.current = null
+    }
+  }, [])
 
   useEffect(() => {
     const syncBlur = () => setTabActive(isTabActive())
@@ -79,6 +92,7 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
       if (document.visibilityState !== 'visible') return
       switched.current = null
       if (active) setWaitExpired(false)
+      switchRetries.current = { key: '', count: 0 }
       setFocusGeneration((generation) => generation + 1)
     }
     setTabActive(isTabActive())
@@ -144,6 +158,10 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
     // team; switching again only races the page-load refresh into a 409.
     if (!tenantTeamSwitchNeeded(me, team)) return
 
+    if (switchRetryTimer.current !== null) {
+      window.clearTimeout(switchRetryTimer.current)
+      switchRetryTimer.current = null
+    }
     setSwitchState('switching')
     const sourceSlot = readCurrentAccountSlot()
     const isCurrent = () => readCurrentUserId() === me.user.id && readCurrentAccountSlot() === sourceSlot
@@ -151,9 +169,13 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
       organizationId: team.externalOrgId,
       teamId: team.externalTeamId,
     }).then(
-      () => setSwitchState('idle'),
+      () => {
+        switchRetries.current = { key, count: 0 }
+        setSwitchState('idle')
+      },
       // Interactive authorization belongs on the registered canonical origin.
-      // Other refusals keep this host closed to the previous team's content.
+      // Transient 5xx/transport failures unlock `switched` for bounded retry
+      // and later recovery; definitive refusals keep this host closed.
       async (error) => {
         if (!isCurrent()) return
         if (data?.kind && me.auth.providerId && classifyTeamSwitchFailure(error) === 'reauthorize') {
@@ -168,11 +190,23 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
           } catch { setSwitchState('failed') }
           return
         }
+        if (isTransientTeamSwitchError(error)) {
+          switched.current = null
+          const prior = switchRetries.current.key === key ? switchRetries.current.count : 0
+          if (prior < TENANT_HOST_MAX_RETRIES) {
+            switchRetries.current = { key, count: prior + 1 }
+            switchRetryTimer.current = window.setTimeout(() => {
+              switchRetryTimer.current = null
+              if (isCurrent()) setSwitchRetryGeneration((generation) => generation + 1)
+            }, tenantHostRetryDelay(prior))
+            return
+          }
+        }
         setSwitchState('failed')
       },
     )
   }, [data, departing, me, readCurrentAccountSlot, readCurrentUserId, recoveryHref,
-    team, switchUoaTeam, token, focusGeneration, signInTheme])
+    team, switchUoaTeam, token, focusGeneration, switchRetryGeneration, signInTheme])
 
   // Not the same question as `switchState`: the effect above runs after this
   // render, so on the first paint the switch is needed and has not started.
@@ -205,20 +239,23 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (!needsTeamPath || !team || !token) return
     let abandoned = false
-    void fetchTeamHostUrl(createApiClient(token), team.externalTeamId, { throwOnError: true })
+    const sessionAuth = { admission, refreshAccessToken, sessionMode }
+    void fetchTeamHostUrl(createSessionAuthClient(token, sessionAuth), team.externalTeamId, { throwOnError: true })
       .then(async (address) => {
         if (!address) throw new Error('Team address unavailable')
         const target = new URL(address)
         const route = data?.kind === 'team' && window.location.pathname !== '/'
           ? `${window.location.pathname}${window.location.search}${window.location.hash}` : TEAM_LANDING_PATH
         const href = await prepareTenantDocumentNavigation(
-          new URL(teamAddressPath(target, route), target.origin).href, token,
+          new URL(teamAddressPath(target, route), target.origin).href,
+          readCurrentToken() ?? token,
+          sessionAuth,
         )
         if (!abandoned) depart(href, { replace: true })
       })
       .catch(() => { if (!abandoned) setAddressFailed(true) })
     return () => { abandoned = true }
-  }, [data?.kind, depart, needsTeamPath, team, token])
+  }, [admission, data?.kind, depart, needsTeamPath, readCurrentToken, refreshAccessToken, sessionMode, team, token])
 
   // The team this address opens, as this person's own directory names it;
   // nothing when it does not hold that team.
