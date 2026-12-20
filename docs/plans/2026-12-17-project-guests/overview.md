@@ -9,6 +9,18 @@ every page and agent closed until it was opened. On 2026-12-18 the owner asked f
 something simpler: a guest is a regular user with fewer sections, and agents answer
 them. That is what is described below.
 
+## Table of Contents
+
+- [What was asked for](#what-was-asked-for)
+- [The rule](#the-rule)
+- [What a guest sees](#what-a-guest-sees)
+- [What a guest can do](#what-a-guest-can-do)
+- [Agents](#agents)
+- [Where the owner finds it](#where-the-owner-finds-it)
+- [Decisions](#decisions)
+- [Done means](#done-means)
+- [Technical design](technical-design.md)
+
 ## What was asked for
 
 Invite people from outside to a team, limited to specific projects. They see

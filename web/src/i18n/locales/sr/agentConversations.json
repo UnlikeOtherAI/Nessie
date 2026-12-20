@@ -110,14 +110,14 @@
     "intro": "Kada ste samo vi i agent, sve što se samo redovno javlja dobija sopstveni razgovor pod <strong>U toku</strong>. Njegove novosti ostaju na jednom mestu, a vaši četovi ostaju slobodni za ono što pitate.",
     "items": [
       "Rutina dobija svoj razgovor kad se postavi: ponavljajući raspored, interval, događaj, webhook ili okidač e-pošte koji objavljuje vama. Svaka novost koju objavi ide tu.",
+      "Ako pomerite sastanak u kalendaru, zakazane provere ostaju nepromenjene.",
       "Neke rutine rade kao i pre: webhook podešen na <strong>Nepouzdan unos</strong>, događaj koji otvara nit za svaku objavu, zadatak ili drugi predmet i raspored koji objavljuje samo kad njegov razgovor ima nešto novo.",
       "Razgovor se pojavljuje pod <strong>U toku</strong> čim rutina prvi put nešto kaže. Pokretanje koje ništa ne objavi ne dodaje ga i ne pomera ga naviše.",
       "Pod <strong>U toku</strong> prikazano je pet razgovora sa najskorijom aktivnošću, svaki sa oznakom onoga što u njega piše, a razgovor koji ste otvorili ostaje na vidiku. <strong>Prikaži još</strong> prikazuje starije.",
       "Ako ste rutinu postavili sami, razgovor nosi njen naziv. Inače je nazvan po vrsti novosti, na primer <strong>Novosti po rasporedu</strong>; tako je i sa okidačem e-pošte na bilo kom agentu osim vašeg ličnog asistenta, kao i sa pravilom postavljenim u podešavanjima e-pošte poštanskog sandučeta. Možete ga preimenovati.",
       "Recite „piši ovde” da bi rutina ostala u četu u kome ste je zatražili; taj čet je tada naveden pod <strong>U toku</strong>. Ako to kažete u glavnom razgovoru agenta, rutina ostaje tamo, a glavni razgovor nije naveden pod <strong>U toku</strong>. Jednokratni podsetnik vraća se u čet u kome ste ga zatražili.",
       "Tokovi rada, praćeni CRM zapisi i obaveštenja o pretplatnicima biltena rade isto: jedan razgovor za svaki tok rada, jedan za sve praćene zapise i jedan za pretplatnike biltena.",
-      "Otvorite bilo koji razgovor sa agentom osim glavnog i izaberite <strong>Okidači</strong> da vidite šta u njega piše. Možete da čitate okidače koje ste postavili; na toj kartici može da ih menja samo vlasnik ili administrator organizacije. Da biste raspored koji ste tražili od agenta promenili ili zaustavili, zamolite agenta. Sve ostalo što tu piše navedeno je pod <strong>Ovde piše i</strong>, samo po vrsti kad to ne smete da čitate.",
-      "U aplikacijama za telefon ti razgovori su navedeni uz vaše četove, najnoviji prvi, a kartica <strong>Okidači</strong> je za vlasnike i administratore organizacije."
+      "Otvorite bilo koji razgovor sa agentom osim glavnog i izaberite <strong>Okidači</strong> da vidite šta u njega piše. Možete da čitate okidače koje ste postavili; na toj kartici može da ih menja samo vlasnik ili administrator organizacije. Da biste raspored koji ste tražili od agenta promenili ili zaustavili, zamolite agenta. Sve ostalo što tu piše navedeno je pod <strong>Ovde piše i</strong>, samo po vrsti kad to ne smete da čitate."
     ]
   },
   "moveUpdates": {

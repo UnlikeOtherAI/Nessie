@@ -413,6 +413,8 @@ export const prepareRunExecution = async (
   const prompt = context.emailTriggerReply ? `${input.prompt}\n\n${emailReplyConfinementPrompt(context.emailTriggerReply)}`
     : context.sentryTriageScope ? `${input.prompt}\n\n${sentryTriagePrompt(context.sentryTriageScope)}` : input.prompt
 
+  const hasOperation = (id: string) => resolvedToolIds.has(id)
+    && (!admission.selectedOperationIds || admission.selectedOperationIds.has(id))
   return {
     allowedToolIds: admission.allowedToolIds,
     explicitGoalIntent,
@@ -478,6 +480,9 @@ export const prepareRunExecution = async (
       canGrantBrowserTools: resolvedToolIds.has('agent_tool_access_set'),
       ownToolsetFixed: Boolean(context.agent.systemSlug),
       hasAccountConnectionsTool: resolvedToolIds.has('account_connections_list'),
+      hasScheduleTask: liveRequester && !admission.clientsReply && hasOperation('schedule_task'),
+      hasCalendarUpdate: hasOperation('calendar_event_update'),
+      hasCalendarSearch: hasOperation('calendar_events_list'),
       hasIntegrationGuide: true,
       hasPlatformSkills,
       hasCapabilityWorkers: resolvedToolIds.has(CAPABILITY_USE_TOOL_ID),

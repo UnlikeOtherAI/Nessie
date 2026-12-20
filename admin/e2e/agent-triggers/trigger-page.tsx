@@ -7,18 +7,20 @@ import { requestUrl } from '../support/request-url'
  * `owner` (an organisation owner who did not set it up: every control, and
  * the editor that warns before a save pauses machine access) or `author` (a
  * member who set it up: the page read-only, its Machine access section
- * working as usual). Only the session read goes through `fetch`; the fixture's
- * stubbed client answers everything else.
+ * working as usual), or that same author with Admin closed (`reader`).
+ * Only the session read goes through `fetch`. The fixture's stubbed client
+ * answers everything else.
  */
 
 const USER = { owner: '60000000-0000-4000-8000-000000000630', author: '60000000-0000-4000-8000-000000000620' }
 
 export const installTriggerPageSession = (viewer: string) => {
-  const owner = viewer !== 'author'
+  const owner = viewer === 'owner'
   const me = {
     auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' as const },
     context: {
       bootstrapMode: false,
+      ...(viewer === 'reader' ? { allowedSections: ['projects', 'search'] } : {}),
       organizationId: '60000000-0000-4000-8000-000000000010',
       projectId: '60000000-0000-4000-8000-000000000011',
       teamId: '60000000-0000-4000-8000-000000000010',

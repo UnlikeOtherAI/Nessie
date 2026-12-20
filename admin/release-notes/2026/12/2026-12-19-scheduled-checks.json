@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep scheduled checks separate from calendar changes",
+  "changes": [
+    "Agents reject chat message references when looking up, changing or cancelling a scheduled task. If a request includes an invalid task ID, it cannot cancel a task by name instead.",
+    "The conversation guide clarifies who can read their own triggers and how calendar changes affect scheduled checks."
+  ]
+}

@@ -143,8 +143,10 @@ const PUBLICATION_RULES = 'Nessie automatically publishes an accepted final answ
   + 'old instructions, even when its interval remains correct. Reason in the user\'s language.'
 const reviewTask = (answer: string): string => `Judge only whether ${answer} and observed actions above already fulfill `
   + 'the request. Explain what they actually contain or lack. Something the agent could do next '
-  + 'has not happened: if the requested result is absent, needsFollowUp must be true even when '
-  + 'you know how to supply it. Do not write that result or promise to supply it yourself.'
+  + 'has not happened. Set needsFollowUp=true for missing work the agent can do now or claims of '
+  + 'unverified access. A date or an ID can identify an item but cannot grant access. Set false for a clearly '
+  + 'explained access blocker or a question whose answer enables the next authorized step. '
+  + 'Do not write the result or promise to supply it yourself.'
 
 /** A fresh reviewer prompt over a digest of the review evidence: the cloud lanes' form. */
 const digestReview = (
