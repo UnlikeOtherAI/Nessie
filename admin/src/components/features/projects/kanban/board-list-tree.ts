@@ -1,4 +1,4 @@
-import { compareEpicChildren, type BoardEpicDisplayRecord } from '@nessie/schemas'
+import { compareEpicChildren, isArchivedStatus, type BoardEpicDisplayRecord } from '@nessie/schemas'
 
 /**
  * The board's List view as data (docs/standards/ticket-types-and-epics.md →
@@ -24,6 +24,7 @@ export type BoardListTicket = {
   parentTaskId: string | null
   parentPosition?: number | null
   archivedAt: string | null
+  status?: string | null
   type: { role: string } | null
 }
 
@@ -66,9 +67,12 @@ type Sortable = { columnId: string | null; archived: boolean; index: number }
 
 const isEpicTicket = (task: BoardListTicket): boolean => task.type?.role === 'epic'
 
+const isArchivedEntry = (entry: { archivedAt: string | null; status?: string | null }): boolean =>
+  Boolean(entry.archivedAt) || (entry.status != null && isArchivedStatus(entry.status))
+
 export const buildBoardListTree = <T extends BoardListTicket>(input: BoardListInput<T>): BoardListTree<T> => {
   const position = new Map(input.columns.map((column) => [column.id, column.position]))
-  const drawn = input.tasks.filter((task) => input.showArchived || !task.archivedAt)
+  const drawn = input.tasks.filter((task) => input.showArchived || !isArchivedEntry(task))
   const summaries = new Map<string, BoardEpicDisplayRecord>(input.epics.map((epic) => [epic.id, epic]))
   const order = new Map<string, Sortable>()
   const compare = (a: string, b: string): number => {
@@ -83,7 +87,7 @@ export const buildBoardListTree = <T extends BoardListTicket>(input: BoardListIn
   }
 
   drawn.forEach((task, index) => {
-    order.set(task.id, { columnId: task.columnId, archived: Boolean(task.archivedAt), index })
+    order.set(task.id, { columnId: task.columnId, archived: isArchivedEntry(task), index })
   })
   const epicRows = new Set(drawn.filter(isEpicTicket).map((task) => task.id))
   const children = new Map<string, T[]>()
@@ -103,7 +107,7 @@ export const buildBoardListTree = <T extends BoardListTicket>(input: BoardListIn
     return summary ? [summary] : []
   })
   contextEpics.forEach((epic, offset) => {
-    order.set(epic.id, { columnId: epic.columnId, archived: Boolean(epic.archivedAt), index: drawn.length + offset })
+    order.set(epic.id, { columnId: epic.columnId, archived: isArchivedEntry(epic), index: drawn.length + offset })
   })
 
   const node = (row: BoardListRow<T>, id: string, archived: boolean): BoardListNode<T> => {
@@ -114,13 +118,13 @@ export const buildBoardListTree = <T extends BoardListTicket>(input: BoardListIn
       row,
       epic: isEpic ? summaries.get(id) ?? null : null,
       archived,
-      children: kids.map((task) => node({ kind: 'ticket', task }, task.id, Boolean(task.archivedAt))),
+      children: kids.map((task) => node({ kind: 'ticket', task }, task.id, isArchivedEntry(task))),
       expanded: !input.collapsed.has(id),
     }
   }
   const nodes = [
-    ...topLevel.map((task) => node({ kind: 'ticket', task }, task.id, Boolean(task.archivedAt))),
-    ...contextEpics.map((epic) => node({ kind: 'context', epic }, epic.id, Boolean(epic.archivedAt))),
+    ...topLevel.map((task) => node({ kind: 'ticket', task }, task.id, isArchivedEntry(task))),
+    ...contextEpics.map((epic) => node({ kind: 'context', epic }, epic.id, isArchivedEntry(epic))),
   ].sort((a, b) => compare(a.id, b.id))
   return { nodes, hasEpicWithTickets: nodes.some((entry) => entry.children.length > 0) }
 }
