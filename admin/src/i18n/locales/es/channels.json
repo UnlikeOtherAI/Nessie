@@ -184,6 +184,7 @@
     "startingCall": "Iniciando llamada…",
     "startCall": "Iniciar llamada",
     "humanCallsOnly": "Por ahora solo puedes llamar a personas",
+    "callNeedsMembers": "Agrega a otra persona para iniciar una llamada",
     "removeFavorite": "Quitar de favoritos",
     "addFavorite": "Añadir a favoritos",
     "conversationInfo": "Información de la conversación",

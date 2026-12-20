@@ -8,6 +8,10 @@ import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { agentPageHeaderActions } from './agent-page-doorway'
+import {
+  channelCallHeaderAction,
+  resolveChannelRoomTitle,
+} from './channel-header-presentation'
 import type { ChannelTitleFavorite } from './ChannelFavoriteButton'
 import { renameConversationHeaderActions, type ConversationRenameDoorway } from './rename-conversation'
 import { chatToolHeaderActions, type ChatToolId } from './tool-rail/chat-tools'
@@ -71,6 +75,8 @@ interface ChannelHeaderProps {
   onToggleSearch: () => void
   searchOpen: boolean
   titleFavorite: ChannelTitleFavorite | null
+  /** Signed-in viewer identity, used for self-DM detection and live DM title resolution. */
+  viewerUser?: Pick<UserRecord, 'displayName' | 'id'> | null
   /** A live voice call is up in this conversation. */
   voiceCallActive: boolean
   /**
@@ -114,14 +120,19 @@ export const ChannelHeader = ({
   voiceCallActive,
   voiceCallSupported,
   titleFavorite,
+  viewerUser = null,
 }: ChannelHeaderProps) => {
   const { t } = useTranslation('channels')
   const single = usePhoneLayout()
-  const roomTitle = isPersonalAssistantConversation
-    ? t('header.personalAssistant')
-    : isExternalAgentConversation
-      ? externalAgentIdentity?.name ?? activeChannel?.label ?? t('header.channels')
-      : activeChannel?.label ?? t('header.channels')
+  const roomTitle = resolveChannelRoomTitle({
+    activeChannel,
+    channelUsers,
+    externalAgentIdentity,
+    isExternalAgentConversation,
+    isPersonalAssistantConversation,
+    t,
+    viewerUser,
+  })
   const title = conversation?.title ?? roomTitle
   // The agent whose availability stands beside the title: the thread's own
   // inside a conversation, else the one agent this room offers.
@@ -130,20 +141,22 @@ export const ChannelHeader = ({
     activeChannel,
     isPersonalAssistantConversation,
   })
-  // One call button for every conversation; what it starts is decided by the
-  // kind of conversation, not by a second control. An agent conversation opens
-  // a live voice call; a shared room starts a provider-linked meeting.
-  const callLabel = voiceCallSupported
-    ? voiceCallActive
-      ? t('header.callInProgress')
-      : t('header.callAssistant')
-    : callStarting
-      ? t('header.startingCall')
-      : callEligible
-        ? activeCall
-          ? t('incomingCall.join')
-          : t('header.startCall')
-        : t('header.humanCallsOnly')
+  // One call button for every conversation where calling applies; what it
+  // starts is decided by the kind of conversation, not by a second control.
+  const callAction = channelCallHeaderAction({
+    activeCall,
+    activeChannel,
+    callEligible,
+    callMeetingUri,
+    callStarting,
+    isExternalAgentConversation,
+    isPersonalAssistantConversation,
+    onCallButton,
+    t,
+    viewerUserId: viewerUser?.id ?? null,
+    voiceCallActive,
+    voiceCallSupported,
+  })
   const participantCount = channelUsers.length + boundAgents.length + personalAssistantPresenceCount
   const actions: PageHeaderAction[] = [
     ...(titleFavorite ? [{
@@ -211,31 +224,7 @@ export const ChannelHeader = ({
       onSelect: onOpenDetails,
       priority: 60,
     } satisfies PageHeaderAction] : []),
-    activeCall && callMeetingUri && !voiceCallSupported
-      ? {
-          compact: true,
-          href: callMeetingUri,
-          icon: 'phone',
-          id: 'call',
-          kind: 'link',
-          label: callLabel,
-          priority: 50,
-          rel: 'noopener noreferrer',
-          selected: true,
-          target: '_blank',
-        } satisfies PageHeaderAction
-      : {
-          compact: true,
-          disabled: voiceCallSupported
-            ? false
-            : !callEligible || activeCall || callStarting,
-          icon: 'phone',
-          id: 'call',
-          label: callLabel,
-          onSelect: onCallButton,
-          priority: 50,
-          selected: voiceCallSupported ? voiceCallActive : activeCall,
-        } satisfies PageHeaderAction,
+    ...(callAction ? [callAction] : []),
     {
       compact: true,
       icon: 'search',

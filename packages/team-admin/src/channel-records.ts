@@ -249,6 +249,7 @@ export const mapChannelRecord = async (
   viewer: {
     isOrganizationAdmin?: boolean
     actorContext?: AuthorizedActionContext
+    label?: string | null
     teamName?: string | null
     prefetched?: {
       defaultThreadId?: string
@@ -357,7 +358,7 @@ export const mapChannelRecord = async (
     defaultThreadId: parseThreadId(defaultThreadId),
     id: parseChannelId(channel.id),
     dashboardId: channel.dashboardId,
-    label: channel.label,
+    label: viewer.label?.trim() || channel.label,
     slug: channel.slug,
     type: channel.type,
     systemChannelType: channel.systemChannelType ?? undefined,

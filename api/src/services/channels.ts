@@ -190,6 +190,13 @@ export const listChannelsForUser = async (
   )
   const allThreadIds = channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
   const teamIds = [...new Set(channels.map((channel) => channel.teamId))]
+  const dmUserIdByChannelId = new Map<string, ReturnType<typeof resolveDmUserId>>()
+  const dmUserIds: string[] = []
+  for (const channel of channels) {
+    const dmUserId = resolveDmUserId(channel, userId)
+    dmUserIdByChannelId.set(channel.id, dmUserId)
+    if (dmUserId) dmUserIds.push(dmUserId)
+  }
   const principalUserIds = [...new Set(
     channels.flatMap((channel) =>
       (channel.agentBindings ?? []).flatMap((binding) =>
@@ -198,6 +205,7 @@ export const listChannelsForUser = async (
   if (principalUserIds.length && !viewer.personDisplays) {
     throw new UoaRosterIdentityError('The application identity display reader is unavailable.')
   }
+  const personDisplayUserIds = [...new Set([...principalUserIds, ...dmUserIds])]
 
   // Every post-list enrichment read depends only on `channels` and the caller's
   // verified claims, so they share a single round trip instead of five in series.
@@ -227,11 +235,11 @@ export const listChannelsForUser = async (
         where: { userId, teamId: { in: teamIds } },
         select: { role: true, teamId: true },
       }),
-    principalUserIds.length > 0 && viewer.personDisplays
+    personDisplayUserIds.length > 0 && viewer.personDisplays
       ? viewer.personDisplays.resolve(prisma, {
         organizationId,
         teamId: scope.selectedTeamId,
-        userIds: principalUserIds,
+        userIds: personDisplayUserIds,
         identity: viewer.actorContext?.actionContext.uoaIdentity,
       })
       : Promise.resolve([]),
@@ -324,13 +332,16 @@ export const listChannelsForUser = async (
         }]
       })
 
+    const dmUserId = dmUserIdByChannelId.get(channel.id) ?? null
+    const dmLabel = dmUserId ? principalNames.get(dmUserId)?.trim() : null
+
     return {
     id: parseChannelId(channel.id),
-    label: channel.label,
+    label: dmLabel || channel.label,
     slug: channel.slug,
     type: channel.type,
     systemChannelType: channel.systemChannelType ?? undefined,
-    dmUserId: resolveDmUserId(channel, userId),
+    dmUserId,
     visibility: channel.visibility,
     adminOnlyPosting: channel.adminOnlyPosting,
     mandatoryAnnouncements: channel.mandatoryAnnouncements,
