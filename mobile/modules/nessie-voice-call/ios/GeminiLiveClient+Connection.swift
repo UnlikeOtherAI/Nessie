@@ -136,12 +136,9 @@ extension GeminiLiveClient {
                 case .string(let text):
                     self.handleMessage(text)
                 case .data(let data):
-                    // Gemini answers in binary frames. `URLSessionWebSocketTask`
-                    // hands them over as `.data`, so decoding here is what the
-                    // browser client needs `binaryType = 'arraybuffer'` for.
-                    if let text = String(data: data, encoding: .utf8) {
-                        self.handleMessage(text)
-                    }
+                    // Gemini answers in binary frames. Decode JSON directly from raw bytes
+                    // to avoid an extra UTF-8 Data -> String -> Data copy on every audio frame.
+                    self.handleMessageData(data)
                 @unknown default:
                     break
                 }

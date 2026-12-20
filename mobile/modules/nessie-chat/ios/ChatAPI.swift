@@ -161,6 +161,8 @@ final class ChatAPI: ObservableObject {
     return try await task.value
   }
 
+  deinit { session.invalidateAndCancel() }
+
   func retire() {
     preparation?.cancel()
     for page in children.allObjects { page.retire() }
@@ -232,23 +234,42 @@ final class ChatAPI: ObservableObject {
     }
   }
 
-  private func responseData(for request: URLRequest, path: String) async throws -> Data {
-    let (data, response) = try await session.data(for: request)
+  private func withRenewal<T>(
+    _ request: URLRequest, path: String, read: (URLRequest, Bool) async throws -> T
+  ) async throws -> T {
     do {
-      try check(response, for: request, data)
-      return data
+      return try await read(request, true)
     } catch let failure as ChatFailure where failure.status == 401 && request.httpMethod == "GET" {
-      // The signed-in shell may renew the exact same route grant. A write may
-      // request renewal for the next action, but is never dispatched here again.
+      // Only replay a read after the shell renewed this route's grant.
       let replaced = await waitForReplacement(of: request)
       try Task.checkCancellation()
       guard replaced else { throw failure }
       let retry = try self.request(path, "GET")
       guard retry.value(forHTTPHeaderField: "Authorization") != request.value(forHTTPHeaderField: "Authorization")
       else { throw failure }
-      let (replacement, response) = try await session.data(for: retry)
-      try check(response, for: retry, replacement, notifyRenewal: false)
-      return replacement
+      return try await read(retry, false)
+    }
+  }
+
+  private func responseData(for request: URLRequest, path: String) async throws -> Data {
+    try await withRenewal(request, path: path) { req, notify in
+      let (data, response) = try await session.data(for: req)
+      try check(response, for: req, data, notifyRenewal: notify)
+      return data
+    }
+  }
+
+  func download(_ path: String, to destination: URL) async throws {
+    try await withRenewal(request(path, "GET"), path: path) { req, notify in
+      let (temporary, response) = try await session.download(for: req)
+      defer { try? FileManager.default.removeItem(at: temporary) }
+      try check(response, for: req, notifyRenewal: notify)
+      try Task.checkCancellation()
+      guard isActive else { throw CancellationError() }
+      #if os(iOS)
+      try FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: temporary.path)
+      #endif
+      try FileManager.default.moveItem(at: temporary, to: destination)
     }
   }
 
@@ -316,12 +337,35 @@ final class ChatAPI: ObservableObject {
       separator: "_")
     var req = try request(path, "POST")
     req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-    var data = Data(
+    let head = Data(
       "--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"\(name)\"\r\nContent-Type: \(mime)\r\n\r\n"
         .utf8)
-    data.append(bytes)
-    data.append(Data("\r\n--\(boundary)--\r\n".utf8))
-    let (result, response) = try await session.upload(for: req, from: data)
+    let tail = Data("\r\n--\(boundary)--\r\n".utf8)
+    let result: Data
+    let response: URLResponse
+    if bytes.count > 256 * 1024 {
+      let bodyURL = FileManager.default.temporaryDirectory.appendingPathComponent("upload-\(boundary).tmp")
+      defer { try? FileManager.default.removeItem(at: bodyURL) }
+      var options: Data.WritingOptions = .withoutOverwriting
+      #if os(iOS)
+      options.insert(.completeFileProtection)
+      #endif
+      try head.write(to: bodyURL, options: options)
+      do {
+        let handle = try FileHandle(forWritingTo: bodyURL)
+        defer { try? handle.close() }
+        try handle.seekToEnd()
+        try handle.write(contentsOf: bytes)
+        try handle.write(contentsOf: tail)
+      }
+      (result, response) = try await session.upload(for: req, fromFile: bodyURL)
+    } else {
+      var data = Data(capacity: head.count + bytes.count + tail.count)
+      data.append(head)
+      data.append(bytes)
+      data.append(tail)
+      (result, response) = try await session.upload(for: req, from: data)
+    }
     try check(response, for: req, result)
     return try JSONDecoder().decode(ChatValue.self, from: result)["data"]
   }

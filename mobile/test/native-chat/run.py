@@ -1,5 +1,6 @@
 """Run the iPhone chat model checks and type-check the decision views against the simulator SDK."""
 from pathlib import Path
+import platform
 import subprocess
 import sys
 import tempfile
@@ -27,6 +28,16 @@ def main():
         "companion-actions": ["ChatWire", "NativeCompanionPlans"],
     }
     with tempfile.TemporaryDirectory() as temporary:
+        # Exercise UIKit's actual image decoder without launching a simulator.
+        sdk = Path(subprocess.check_output(["xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True).strip())
+        support = sdk / "System/iOSSupport"
+        avatar = Path(temporary) / "avatar-check"
+        subprocess.run(["xcrun", "swiftc", "-target", f"{platform.machine()}-apple-ios17.0-macabi", "-sdk", sdk,
+                        "-Fsystem", support / "System/Library/Frameworks", "-I", support / "usr/include",
+                        "-L", support / "usr/lib", sources / "ChatAvatarImages.swift",
+                        tests / "native-chat/AvatarMemoryCheck.swift", "-o", avatar], check=True)
+        subprocess.run([avatar], check=True, timeout=60)
+
         for name, files in suites.items():
             binary = Path(temporary) / name
             subprocess.run(["xcrun", "swiftc", "-swift-version", "5", "-o", binary,

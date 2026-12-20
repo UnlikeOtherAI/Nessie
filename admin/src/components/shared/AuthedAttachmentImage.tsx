@@ -64,7 +64,7 @@ export const useAuthedImage = (
         }
         const blob = await response.blob()
         if (!isCurrentTeamContent(context)) return
-        const shared = storeBlobUrl(cacheKey, URL.createObjectURL(blob))
+        const shared = storeBlobUrl(cacheKey, URL.createObjectURL(blob), blob.size)
         if (cancelled) {
           releaseBlobUrl(cacheKey)
           return
@@ -110,6 +110,7 @@ export const AuthedAttachmentImage = ({ alt, className, src }: AuthedAttachmentI
         alt={alt ?? ''}
         className={['admin-attachment-image', className].filter(Boolean).join(' ')}
         data-attachment-src={src}
+        decoding="async"
         loading="lazy"
         src={url}
       />

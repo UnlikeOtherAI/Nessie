@@ -90,6 +90,7 @@ import {
 } from './src/lib/native-file-export'
 import { createNativeExportFile, isNativeFileExportAvailable } from './src/lib/native-file-storage'
 import { requestNativeAvatarRefresh } from './src/lib/native-avatar-source'
+import { useNativeMemoryWarning } from './src/lib/native-memory-warning'
 import { shouldInstallNativeBackHandler } from './src/lib/native-phone-navigation'
 import { useNativePushNavigation } from './src/lib/native-push-navigation'
 import {
@@ -521,6 +522,7 @@ const Shell = (): React.JSX.Element => {
     })
     return () => subscription.remove()
   }, [flushExternalAuthDelivery, runScript])
+  useNativeMemoryWarning(runScript)
 
   const nativeActions = useMemo(() => createNativeWebviewActions(runScript), [runScript])
   const onScreenBarTransitionEnd = useCallback(() => dispatchScreenBar({ kind: 'transition-end' }), [])

@@ -14,7 +14,7 @@
 import { useCallback, useContext, useEffect, useSyncExternalStore } from 'react'
 import { UNSAFE_LocationContext } from 'react-router-dom'
 import {
-  NATIVE_SHELL_INFO_EVENT, nativeClientsSections, nativeStackForm, type NativeStackScope,
+  nativeClientsSections, nativeStackForm, subscribeNativeShellInfo, type NativeStackScope,
 } from '../lib/native-shell'
 import { matchSurface } from './surfaces'
 import { isNativeClientsRoute } from './native-clients-routes'
@@ -90,10 +90,6 @@ export const publishNativeStackState = (state: { layerKey: string; swipeBack: bo
   post({ type: 'nessie:stack-state', ...state })
 }
 
-const subscribeShellInfo = (listener: () => void): (() => void) => {
-  window.addEventListener(NATIVE_SHELL_INFO_EVENT, listener)
-  return () => window.removeEventListener(NATIVE_SHELL_INFO_EVENT, listener)
-}
 export const isClientsStackRoute = (pathname: string, sections = nativeClientsSections()): boolean =>
   matchSurface(pathname)?.surface.section === 'comms' || isNativeClientsRoute(pathname, sections)
 
@@ -114,7 +110,7 @@ const useNativeStackForm = (): ReturnType<typeof nativeStackForm> => {
   const snapshot = useCallback(
     () => nativeStackForm(undefined, pathname ? nativeStackScopeOf(pathname) : false), [pathname],
   )
-  return useSyncExternalStore(subscribeShellInfo, snapshot, () => null)
+  return useSyncExternalStore(subscribeNativeShellInfo, snapshot, () => null)
 }
 
 /** True while the installed shell presents this page's screens in its own stack. */

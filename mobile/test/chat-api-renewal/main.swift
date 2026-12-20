@@ -23,7 +23,7 @@ struct ChatAPIRenewalCheck {
       let foreign = grant.merging(["teamId": "other-team", "token": "foreign-token"]) { _, next in next }
       api.renew(foreign, origin)
       precondition(api.credentialRevision == 0, "A foreign team's token must not replace the selected team's bearer")
-      Task { @MainActor in
+      _ = Task { @MainActor in
         try await Task.sleep(for: .milliseconds(25))
         api.renew(grant.merging(["token": "renewed-read"]) { _, next in next }, origin)
       }
@@ -57,6 +57,20 @@ struct ChatAPIRenewalCheck {
       preconditionFailure("A second 401 must remain a failure")
     } catch let failure as ChatFailure {
       precondition(failure.status == 401 && api.credentialRevision == 3)
+    }
+    api.authorizationFailed = {
+      api.renew(grant.merging(["token": "renewed-download"]) { _, next in next }, origin)
+    }
+    let destination = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: destination) }
+    try await api.download("/api/attachments/file", to: destination)
+    let downloaded = try Data(contentsOf: destination)
+    precondition(downloaded == Data(repeating: 120, count: 1024 * 1024))
+    precondition(api.credentialRevision == 4)
+    for size in [256, 1024 * 1024] {
+      let response = try await api.upload(
+        Data(repeating: 120, count: size), name: "sample.bin", mime: "application/octet-stream")
+      precondition(response["proof"].text == "uploaded")
     }
   }
 }

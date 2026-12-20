@@ -93,7 +93,7 @@ export const useOverlay = ({
   // mounted (its state and draft survive) but is dormant — no Back, no focus
   // trap, no Escape, no native-chrome hold — until its screen is on top again.
   // OverlayPortal hides it through the same hook.
-  const covered = useOverlayLayerCovered()
+  const covered = useOverlayLayerCovered(open || closing)
   const live = open && !covered
   useTranscriptRowRetention(open || closing)
 

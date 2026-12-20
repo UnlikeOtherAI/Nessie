@@ -25,13 +25,14 @@ mod service;
 pub mod sharing;
 pub use continuous::{join as join_transcripts, DICTATION_SECONDS};
 
-use base64::{engine::general_purpose::STANDARD, Engine};
-use engine::Engine as SpeechEngine;
+use base64::{engine::general_purpose::STANDARD, Engine as _};
+use engine::{Engine, Slot};
 use serde::Serialize;
 use std::{
     path::PathBuf,
     sync::{Arc, Mutex},
     thread,
+    time::Duration,
 };
 
 #[derive(Clone, Serialize)]
@@ -65,7 +66,7 @@ pub struct Dictation {
     note_active: Arc<std::sync::atomic::AtomicBool>,
     inner: Arc<Mutex<Inner>>,
     sharing: Arc<Mutex<sharing::Sharing>>,
-    engine: Arc<Mutex<Option<SpeechEngine>>>,
+    engine: Arc<Mutex<Slot<Engine>>>,
     core: Arc<Mutex<Result<core::Core, String>>>,
 }
 impl Dictation {
@@ -87,10 +88,8 @@ impl Dictation {
         let manifest = catalog::resolve(&catalogue, &selected);
         let reselected = manifest.id != selected;
         let selected = manifest.id.clone();
-        let mut system = sysinfo::System::new();
-        system.refresh_memory();
         let eligible = cfg!(any(target_arch = "aarch64", target_arch = "x86_64"))
-            && catalog::fits_memory(system.total_memory(), manifest.minimum_memory_bytes);
+            && catalog::fits_memory(catalog::total_memory_bytes(), manifest.minimum_memory_bytes);
         let this = Self {
             core: Arc::new(Mutex::new(core)),
             #[cfg(target_os = "macos")]
@@ -98,7 +97,7 @@ impl Dictation {
             catalog: catalogue,
             directory,
             note_active: Arc::new(std::sync::atomic::AtomicBool::new(false)),
-            engine: Arc::new(Mutex::new(None)),
+            engine: Arc::new(Mutex::new(Slot::default())),
             sharing: Arc::default(),
             inner: Arc::new(Mutex::new(Inner {
                 status: Status {
@@ -177,13 +176,26 @@ impl Dictation {
         self.note_active
             .store(false, std::sync::atomic::Ordering::SeqCst);
     }
+    /// The model selection survives eviction. An active decoder owns the slot
+    /// until it has finished, and a recording note keeps it across segments.
+    pub fn unload_if_idle(&self, max_idle: Duration) {
+        if let Ok(mut slot) = self.engine.try_lock() {
+            if !self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
+                slot.evict_if_idle(max_idle);
+            }
+        }
+    }
+    fn decode_pcm(&self, slot: &mut Slot<Engine>, pcm: &[u8]) -> Result<String, String> {
+        let engine = slot.acquire(engine::load).inspect_err(|reason| self.fail(reason))?;
+        engine::transcribe(engine, pcm)
+    }
     pub fn transcribe_note(&self, pcm: &[u8], id: u64) -> Result<String, String> {
         // Wait out a request that took the slot just before the note started.
         let mut engine = self.engine.lock().map_err(|_| "runtime")?;
         if !self.status().enabled {
             return Err("not_ready".into());
         }
-        let text = engine::transcribe(engine.as_mut().ok_or("not_ready")?, pcm)?;
+        let text = self.decode_pcm(&mut engine, pcm)?;
         let value = self.library(
             "noteAppend",
             &serde_json::json!({
@@ -229,7 +241,12 @@ impl Dictation {
         // The local API keeps listening and answers "not_ready" while off.
         self.with_core(|core| core.enable(enabled))?;
         inner.status.enabled = enabled;
-        Ok(inner.snapshot())
+        let status = inner.snapshot();
+        drop(inner);
+        if !enabled {
+            self.unload_if_idle(Duration::ZERO);
+        }
+        Ok(status)
     }
     pub fn begin_transcription(&self, count: usize) -> Result<u64, String> {
         self.with_core(|core| core.begin(count))
@@ -260,13 +277,13 @@ impl Dictation {
     }
     fn recognize(
         &self,
-        mut engine: std::sync::MutexGuard<'_, Option<SpeechEngine>>,
+        mut engine: std::sync::MutexGuard<'_, Slot<Engine>>,
         pcm: Result<Vec<u8>, String>,
         admitted: Option<u64>,
         prefix: Option<&str>,
     ) -> Result<String, String> {
         let checked = pcm.and_then(|pcm| {
-            if !self.inner.lock().unwrap().status.enabled || engine.is_none() {
+            if !self.inner.lock().unwrap().status.enabled || !engine.selected() {
                 return Err("not_ready".to_owned());
             }
             if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
@@ -287,9 +304,8 @@ impl Dictation {
                 return Err(reason);
             }
         };
-        let recognizer = engine.as_mut().ok_or("not_ready")?;
         let session = match admitted { Some(session) => session, None => self.begin_transcription(pcm.len() / 2)? };
-        let tail = if pcm.is_empty() { Ok(String::new()) } else { engine::transcribe(recognizer, &pcm) };
+        let tail = if pcm.is_empty() { Ok(String::new()) } else { self.decode_pcm(&mut engine, &pcm) };
         let outcome = tail.and_then(|text| {
             let whole = continuous::join([prefix.unwrap_or_default(), text.as_str()]);
             self.with_core(|core| core.complete(session, &whole))

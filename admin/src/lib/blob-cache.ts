@@ -26,9 +26,12 @@ import { readTeamContentContext } from './team-content-context'
  */
 
 export const BLOB_CACHE_CAPACITY = 96
+export const BLOB_CACHE_MAX_BYTES = 24 * 1024 * 1024
+export const BLOB_CACHE_SINGLE_MAX_BYTES = 4 * 1024 * 1024
 
 type BlobCacheEntry = {
   refs: number
+  sizeBytes: number
   url: string
 }
 
@@ -52,19 +55,25 @@ export const setBlobCacheRevoke = (next: RevokeFn): RevokeFn => {
 // Insertion order is recency order: a hit deletes and re-sets its key, so the
 // oldest live entry is always the first one the iterator yields.
 const entries = new Map<string, BlobCacheEntry>()
+let totalBytes = 0
 
 export const blobCacheKey = (path: string, mime?: string): string =>
   JSON.stringify([readTeamContentContext().key, path, mime ?? null])
 
+const deleteEntry = (key: string, entry: BlobCacheEntry) => {
+  entries.delete(key)
+  totalBytes = Math.max(0, totalBytes - entry.sizeBytes)
+  revoke(entry.url)
+}
+
 const evictIfOverCapacity = () => {
-  if (entries.size <= BLOB_CACHE_CAPACITY) return
+  if (entries.size <= BLOB_CACHE_CAPACITY && totalBytes <= BLOB_CACHE_MAX_BYTES) return
   for (const [key, entry] of entries) {
-    if (entries.size <= BLOB_CACHE_CAPACITY) return
+    if (entries.size <= BLOB_CACHE_CAPACITY && totalBytes <= BLOB_CACHE_MAX_BYTES) return
     // An entry a mounted component still points at is skipped rather than
     // revoked; it becomes evictable as soon as that component unmounts.
     if (entry.refs > 0) continue
-    entries.delete(key)
-    revoke(entry.url)
+    deleteEntry(key, entry)
   }
 }
 
@@ -94,26 +103,44 @@ export const peekBlobUrl = (key: string): string | null => entries.get(key)?.url
  * is already cached and revokes the loser's URL, so the DOM only ever sees one
  * live URL per key.
  */
-export const storeBlobUrl = (key: string, url: string): string => {
+export const storeBlobUrl = (key: string, url: string, sizeBytes = 0): string => {
+  const normalizedSize = Number.isFinite(sizeBytes) && sizeBytes > 0 ? sizeBytes : 0
   const existing = entries.get(key)
   if (existing) {
     if (existing.url !== url) revoke(url)
+    if (existing.sizeBytes === 0 && normalizedSize > 0) {
+      existing.sizeBytes = normalizedSize
+      totalBytes += normalizedSize
+    }
     existing.refs += 1
     entries.delete(key)
     entries.set(key, existing)
     return existing.url
   }
-  entries.set(key, { refs: 1, url })
+  entries.set(key, { refs: 1, sizeBytes: normalizedSize, url })
+  totalBytes += normalizedSize
   evictIfOverCapacity()
   return url
 }
 
-/** Drop one reference. The entry stays cached until it is evicted. */
+/** Drop one reference. Oversized blobs (e.g. PDFs, videos) are revoked immediately when unreferenced. */
 export const releaseBlobUrl = (key: string): void => {
   const entry = entries.get(key)
   if (!entry) return
   entry.refs = Math.max(0, entry.refs - 1)
+  if (entry.refs === 0 && entry.sizeBytes > BLOB_CACHE_SINGLE_MAX_BYTES) {
+    deleteEntry(key, entry)
+    return
+  }
   evictIfOverCapacity()
+}
+
+/** Evict every unreferenced blob immediately (called on a native memory warning). */
+export const evictUnreferencedBlobs = (): void => {
+  for (const [key, entry] of entries) {
+    if (entry.refs > 0) continue
+    deleteEntry(key, entry)
+  }
 }
 
 // One network read per key at a time. Without it, a face that mounts in three
@@ -148,8 +175,10 @@ export const pendingBlobReadCount = (): number => pending.size
 export const clearBlobCache = (): void => {
   for (const entry of entries.values()) revoke(entry.url)
   entries.clear()
+  totalBytes = 0
   pending.clear()
 }
 
 /** Test-only view of the cache's contents. */
 export const blobCacheSize = (): number => entries.size
+export const blobCacheBytes = (): number => totalBytes

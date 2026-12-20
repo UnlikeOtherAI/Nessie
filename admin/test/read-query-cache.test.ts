@@ -5,7 +5,10 @@ import type { MeResponse } from '@nessie/schemas'
 import {
   createReadQueryCache, READ_CACHE_KEY, READ_CACHE_MAX_AGE, READ_CACHE_MAX_CHARS,
 } from '../src/lib/read-query-cache.js'
-import { deniedReadFamilies, projectCachedRead, readCacheScope, retainCachedRead } from '../src/providers/read-cache-policy.js'
+import {
+  deniedReadFamilies, projectCachedRead, readCacheScope, retainCachedRead,
+} from '../src/providers/read-cache-policy.js'
+import { releaseIdleQueries } from '../src/providers/native-memory-warning.js'
 import { executorKeys } from '../src/facades/executors/keys.js'
 import { projectKeys } from '../src/facades/projects/keys.js'
 import { threadKeys } from '../src/facades/threads/keys.js'
@@ -23,6 +26,32 @@ const createStore = () => {
   }
 }
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+
+test('memory pressure releases only unused reads and preserves a pending optimistic update', async () => {
+  const queries = new QueryClient({ defaultOptions: { queries: { gcTime: 60_000 } } })
+  queries.setQueryDefaults(['pinned'], { gcTime: Infinity })
+  for (const key of ['idle', 'pinned', 'visible']) queries.setQueryData([key], key)
+  const observer = new QueryObserver(queries, { queryKey: ['visible'], enabled: false })
+  const unsubscribe = observer.subscribe(() => undefined)
+  const reading = queries.fetchQuery({ queryKey: ['fetching'], queryFn: async () => 'result' })
+  const mutation = queries.getMutationCache().build(queries, { mutationFn: async () => 'written' })
+  try {
+    const writing = mutation.execute(undefined)
+    releaseIdleQueries(queries)
+    assert.equal(queries.getQueryData(['idle']), 'idle')
+    await Promise.all([writing, reading])
+    const refetch = queries.fetchQuery({ queryKey: ['fetching'], queryFn: async () => 'fresh' })
+    releaseIdleQueries(queries)
+    assert.equal(queries.getQueryState(['idle']), undefined)
+    assert.equal(queries.getQueryData(['visible']), 'visible')
+    assert.equal(queries.getQueryData(['pinned']), 'pinned')
+    assert.equal(await refetch, 'fresh')
+    assert.equal(queries.getQueryData(['fetching']), 'fresh')
+  } finally {
+    unsubscribe()
+    queries.clear()
+  }
+})
 const NOW = 1_800_000_000_000
 const project = {
   id: '11111111-1111-4111-8111-111111111111',

@@ -3,7 +3,7 @@
 //! session or history; Stop admits one session for the whole dictation and
 //! completes it once with every segment's text, so history and the dictionary
 //! see one transcript. The engine still sees at most 55 seconds per call.
-use crate::{decode, engine, Dictation};
+use crate::{decode, Dictation};
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
@@ -41,7 +41,7 @@ impl Dictation {
         if self.note_active.load(Ordering::SeqCst) {
             return Err("note_active".into());
         }
-        engine::transcribe(engine.as_mut().ok_or("not_ready")?, pcm)
+        self.decode_pcm(&mut engine, pcm)
     }
     /// Stop: admit one core session for every recorded sample, recognize the
     /// tail and complete with `prefix` and the tail joined.

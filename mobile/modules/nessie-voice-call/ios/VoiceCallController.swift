@@ -182,6 +182,7 @@ public final class VoiceCallController: ObservableObject {
         setLiveSnapshot(.idle)
         session?.onChange = nil
         coordinator?.onChange = nil
+        coordinator?.invalidate()
         ownerKey = nil
         session = nil
         coordinator = nil

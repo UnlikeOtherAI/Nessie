@@ -5,6 +5,8 @@ import { formErrorMessage } from '../facades/forms/form-errors'
 import i18n from '../i18n/i18n'
 import { errorClaimed } from '../lib/claimed-errors'
 import { notifyMutationError } from './ToastProvider'
+import { useMemoryWarning } from './native-memory-warning'
+import { isReactNativeWebView } from '../lib/native-shell'
 import { recoverNativeAdminApiFailure } from '../lib/native-admin-api-recovery'
 
 /**
@@ -33,7 +35,7 @@ export const createAdminQueryClient = (canNotify: () => boolean = () => true) =>
   // Keep visited screens available independently of their refresh policy.
   client.setDefaultOptions({
     ...client.getDefaultOptions(),
-    queries: { ...client.getDefaultOptions().queries, gcTime: 30 * 60 * 1000 },
+    queries: { ...client.getDefaultOptions().queries, gcTime: (isReactNativeWebView() ? 3 : 30) * 60 * 1000 },
   })
   client.getQueryCache().subscribe((event) => {
     if (event.type === 'updated' && event.action.type === 'error' && canNotify()) {
@@ -47,6 +49,7 @@ export const createAdminQueryClient = (canNotify: () => boolean = () => true) =>
 
 export const adminQueryClient = createAdminQueryClient()
 
-export const QueryProvider = ({ children }: PropsWithChildren) => (
-  <BaseQueryProvider client={adminQueryClient}>{children}</BaseQueryProvider>
-)
+export const QueryProvider = ({ children }: PropsWithChildren) => {
+  useMemoryWarning(adminQueryClient)
+  return <BaseQueryProvider client={adminQueryClient}>{children}</BaseQueryProvider>
+}

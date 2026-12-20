@@ -55,8 +55,12 @@ extension GeminiLiveClient {
     }
 
     func handleMessage(_ text: String) {
-        guard let data = text.data(using: .utf8),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        guard let data = text.data(using: .utf8) else { return }
+        handleMessageData(data)
+    }
+
+    func handleMessageData(_ data: Data) {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return
         }
 

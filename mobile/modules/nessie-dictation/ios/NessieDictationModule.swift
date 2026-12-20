@@ -221,7 +221,8 @@ public class NessieDictationModule: Module {
             throw NSError(domain: "dictation.audio", code: 1)
         }
         lock.lock(); resetCapture(collecting: !keyboard); lock.unlock()
-        input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
+        input.installTap(onBus: 0, bufferSize: 4096, format: format) { [weak self] buffer, _ in
+            guard let self else { return }
             let capacity = AVAudioFrameCount(Double(buffer.frameLength) * 16000 / format.sampleRate + 32)
             guard let output = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
             var supplied = false
@@ -237,11 +238,19 @@ public class NessieDictationModule: Module {
             var emit = false
             if self.collecting { if keyboard { self.pcm.append(audio) } else { emit = self.record(audio) } }
             self.lock.unlock()
-            if emit { DispatchQueue.main.async { self.flush() } }
+            if emit { DispatchQueue.main.async { [weak self] in self?.flush() } }
         }
         interrupted = false
         self.engine = engine
-        try engine.start()
+        do {
+            try engine.start()
+        } catch {
+            input.removeTap(onBus: 0)
+            engine.stop()
+            self.engine = nil
+            try? session.setActive(false, options: .notifyOthersOnDeactivation)
+            throw error
+        }
     }
     private func startKeyboardOwner() throws {
         guard let store = KeyboardHandoff.shared() else { throw NSError(domain: "dictation.app-group", code: 1) }

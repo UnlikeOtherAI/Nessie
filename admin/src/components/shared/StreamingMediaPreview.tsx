@@ -70,6 +70,8 @@ export const StreamingMediaPreview = ({ path, token, kind, filename, fallback }:
       if (!disposed && isCurrentTeamContent(context)) setSource(url)
     }).catch(() => {
       if (!disposed && isCurrentTeamContent(context)) setFailed(true)
+    }).finally(() => {
+      window.clearTimeout(timeout)
     })
     return () => {
       disposed = true

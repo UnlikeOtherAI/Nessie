@@ -92,6 +92,8 @@ export const IdentityTile = ({
         key={imageUrl}
         alt={label}
         className="peer invisible absolute inset-0 h-full w-full data-[loaded]:visible"
+        decoding="async"
+        loading="lazy"
         onLoad={({ currentTarget }) => {
           currentTarget.toggleAttribute('data-loaded', currentTarget.naturalWidth > 0)
           if (currentTarget.naturalWidth > 0) onImageLoad?.(currentTarget.currentSrc)

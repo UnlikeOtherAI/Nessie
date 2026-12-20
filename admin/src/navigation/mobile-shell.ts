@@ -1,26 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import { registerViewportMediaQuery, useViewport } from '../hooks/useViewport'
 import {
   isReactNativeWebView,
-  NATIVE_SHELL_INFO_EVENT,
   readNativeShellInfo,
+  subscribeNativeShellInfo,
   type NativeShellInfo,
 } from '../lib/native-shell'
 import { deriveNavigationLayout, type NavigationLayout } from './layout'
 import { useNativePadStack, useNativeSplitStack } from './native-stack'
 
-export const useNativeShellInfo = (): NativeShellInfo | null => {
-  const [info, setInfo] = useState<NativeShellInfo | null>(() => readNativeShellInfo())
-
-  useEffect(() => {
-    const sync = () => setInfo(readNativeShellInfo())
-    window.addEventListener(NATIVE_SHELL_INFO_EVENT, sync)
-    sync()
-    return () => window.removeEventListener(NATIVE_SHELL_INFO_EVENT, sync)
-  }, [])
-
-  return info
-}
+export const useNativeShellInfo = (): NativeShellInfo | null =>
+  useSyncExternalStore(subscribeNativeShellInfo, readNativeShellInfo, () => null)
 
 export const useNativeTabletToolbarApp = (): boolean => {
   const info = useNativeShellInfo()

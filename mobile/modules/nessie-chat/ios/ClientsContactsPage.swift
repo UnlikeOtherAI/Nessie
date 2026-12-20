@@ -402,7 +402,7 @@ private struct ContactsPhoto: View {
     .task(id:path) {
       photo = nil
       guard path.hasPrefix("/api/"), let bytes = try? await api.bytes(path), !Task.isCancelled else { return }
-      photo = UIImage(data:bytes)
+      photo = ChatAvatarImages.downsample(bytes, maxPixelSize: 360)
     }
   }
 }

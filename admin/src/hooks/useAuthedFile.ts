@@ -81,7 +81,7 @@ export const useAuthedObjectUrlStateFromPath = (
         // and the store's own reference is released immediately below so the
         // entry is evictable.
         if (!isCurrentTeamContent(context)) return
-        const shared = storeBlobUrl(cacheKey, URL.createObjectURL(typed))
+        const shared = storeBlobUrl(cacheKey, URL.createObjectURL(typed), typed.size)
         if (cancelled) {
           releaseBlobUrl(cacheKey)
           return
