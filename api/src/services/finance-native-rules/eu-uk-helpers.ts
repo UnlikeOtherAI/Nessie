@@ -6,7 +6,7 @@ import {
 import type { FinanceCurrency } from '@nessie/schemas/finance-money'
 import { createDefaultCountryFinanceRegistry } from '../finance-country/index.js'
 import { amountString, decimalUnits, getFinanceCurrencyPrecision, minorAmount, roundHalfUp } from '../finance-money/exact.js'
-import { addYears, day } from './common.js'
+import { addYears } from './common.js'
 import { verifySupplementalEuVatChecksum } from './eu-vat-checksums.js'
 
 const countryRegistry = createDefaultCountryFinanceRegistry()

@@ -54,12 +54,12 @@ export function supportedInvoiceLocalesForCountry(countryCode: string | null | u
 export function activeReducedVatRatesForJurisdiction(
   spec: FinanceInvoicingJurisdictionSpec,
   effectiveDate: string,
-  supplyKind?: 'goods' | 'services',
+  supplyKind?: 'goods' | 'services' | 'other',
 ): readonly string[] {
   const rates = new Set<string>(spec.vat.reducedRatePercents)
   for (const dated of spec.vat.datedReducedRates ?? []) {
     if (effectiveDate >= dated.effectiveFrom
-      && (!dated.supplyKinds || (supplyKind !== undefined && dated.supplyKinds.includes(supplyKind)))) {
+      && (!dated.supplyKinds || (supplyKind !== undefined && supplyKind !== 'other' && dated.supplyKinds.includes(supplyKind)))) {
       rates.add(dated.ratePercent)
     }
   }
