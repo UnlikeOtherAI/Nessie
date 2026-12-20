@@ -147,6 +147,20 @@ const toPrismaOperationType = (operationType: string): PrismaOperationType => {
     : 'other'
 }
 
+export const resolveLedgerTotalTokens = (usage: LedgerInvocation['usage']): number | null => {
+  const inputTokens = usage.inputTokens ?? null
+  const outputTokens = usage.outputTokens ?? null
+  const derivedTotal = inputTokens !== null || outputTokens !== null
+    ? (inputTokens ?? 0) + (outputTokens ?? 0)
+    : null
+  if (usage.totalTokens !== undefined && usage.totalTokens !== null) {
+    if (usage.totalTokens > 0) return usage.totalTokens
+    if (derivedTotal !== null && derivedTotal > 0) return derivedTotal
+    return usage.totalTokens
+  }
+  return derivedTotal
+}
+
 // Resolve the inference-catalog ids for the denormalized provider/model strings.
 // Returns nulls for providers/models not in the org catalog (e.g. the shared
 // model client's global config) — the strings remain the durable record.
@@ -336,7 +350,7 @@ export const recordInferenceUsage = async (
         cachedOutputTokens: invocation.usage.cachedOutputTokens ?? null,
         cacheReadTokens: invocation.usage.cacheReadTokens ?? null,
         cacheWriteTokens: invocation.usage.cacheWriteTokens ?? null,
-        totalTokens: invocation.usage.totalTokens ?? null,
+        totalTokens: resolveLedgerTotalTokens(invocation.usage),
         providerCostAmount: unpriced ? null : invocation.providerReportedCost?.amount ?? null,
         providerCostCurrency: unpriced ? null : invocation.providerReportedCost?.currency ?? null,
         pricingProfileId: unpriced ? null : pricing?.id ?? null,
