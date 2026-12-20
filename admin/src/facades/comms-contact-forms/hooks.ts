@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CONTACT_FORM_ROUTES,
   ContactFormSchema,
@@ -12,6 +12,7 @@ import {
 } from '@nessie/schemas'
 import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useMutation } from '../../providers/useContentMutation'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { contactFormKeys } from './keys'
 
@@ -78,12 +79,32 @@ export const useCreateContactForm = () =>
     { keepForm: true },
   )
 
-export const useUpdateContactForm = () =>
-  useContactFormMutation<ContactForm, { id: string; patch: ContactFormUpdate }>(
-    async (api, { id, patch }) =>
-      ContactFormSchema.parse(await api.patch(CONTACT_FORM_ROUTES.form(encodeURIComponent(id)), patch)),
-    { keepForm: true, scope: { id: 'contact-form-update' } },
-  )
+const UPDATE_CONTACT_FORM_KEY = ['comms-contact-forms', 'update'] as const
+
+export const useUpdateContactForm = () => {
+  const api = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation<ContactForm, Error, { id: string; patch: ContactFormUpdate; hasQueuedFollowUp?: () => boolean }>({
+    mutationKey: UPDATE_CONTACT_FORM_KEY,
+    mutationFn: async ({ id, patch }) => {
+      await queryClient.cancelQueries({ queryKey: contactFormKeys.form(id) })
+      return ContactFormSchema.parse(await api.patch(CONTACT_FORM_ROUTES.form(encodeURIComponent(id)), patch))
+    },
+    onError: quiet,
+    onSuccess: (record, vars) => {
+      // Never clobber newer unsaved local edits with an earlier PATCH response.
+      if (vars.hasQueuedFollowUp?.()) return
+      queryClient.setQueryData(contactFormKeys.form(record.id), record)
+    },
+    onSettled: (_data, error, vars) => {
+      if (vars.hasQueuedFollowUp?.()) return
+      if (queryClient.isMutating({ mutationKey: UPDATE_CONTACT_FORM_KEY }) > 1) return
+      void queryClient.invalidateQueries({ queryKey: contactFormKeys.forms() })
+      if (error) void queryClient.invalidateQueries({ queryKey: contactFormKeys.form(vars.id) })
+    },
+    scope: { id: 'contact-form-update' },
+  })
+}
 
 export const useDeleteContactForm = () =>
   useContactFormMutation<unknown, string>(

@@ -26,6 +26,32 @@ export type TaskDraft = {
 
 export type PatchTaskDraft = (patch: Partial<TaskDraft>) => void
 
+/**
+ * Storage entity for an unsent new-task draft.
+ *
+ * Scoped by project (and board when opened on a board) so an unsubmitted draft
+ * started in Project A never bleeds into Project B or carries incompatible
+ * board labels/types across boards. Epic sub-tickets stay scoped to their epic,
+ * external sources keep their own scope, and `+ Create new -> Ticket` without a
+ * fixed project uses its own `new:global` slot.
+ */
+export const taskCreateDraftScope = ({
+  boardId,
+  parentTaskId,
+  projectId,
+  sourceDraftScope,
+}: {
+  boardId?: string | null
+  parentTaskId?: string | null
+  projectId?: string | null
+  sourceDraftScope?: string | null
+}): string => {
+  if (sourceDraftScope) return sourceDraftScope
+  if (parentTaskId) return `new-in:${parentTaskId}`
+  if (projectId) return boardId ? `new:${projectId}:${boardId}` : `new:${projectId}`
+  return 'new:global'
+}
+
 /** Old restored drafts cannot turn a private presentation into an implicit handoff. */
 export const displayedTaskAssignee = (
   delegated: boolean, baseline: AssigneeValue, draft: Pick<TaskDraft, 'assignee' | 'assigneeTouched'>,

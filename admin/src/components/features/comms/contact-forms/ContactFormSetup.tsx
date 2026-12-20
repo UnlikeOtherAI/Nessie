@@ -14,6 +14,7 @@ import {
 import { useUpdateContactForm } from '../../../../facades/comms-contact-forms/hooks'
 import { useNewsletterSettings } from '../../../../facades/comms-newsletter/hooks'
 import { PublicFormSetupLayout } from '../public-forms/PublicFormGroups'
+import { usePublicFormAutosave, type PublicFormFieldsUpdater } from '../public-forms/public-form-autosave'
 import { publicFormOrigins } from '../public-forms/public-form-model'
 import { ContactFieldsEditor } from './ContactFieldsEditor'
 import { useContactFormRefusal } from './contact-form-errors'
@@ -32,22 +33,30 @@ export const ContactFormSetup = ({ form, lists, properties, senders }: {
   const provider = useNewsletterSettings().data?.challenge ?? null
   const words = contactDefaultWords(form.language)
   const [fieldsError, setFieldsError] = useState('')
-  const save = (patch: ContactFormUpdate) => update.mutateAsync({ id: form.id, patch })
-  const saveFields = (fields: ContactFormField[]) => {
+  const autosave = usePublicFormAutosave<ContactForm, ContactFormField, ContactFormUpdate>({
+    fields: form.fields,
+    onFieldsError: (failure) => setFieldsError(refusal(failure, t('errors.notSaved'))),
+    send: (patch, hasQueuedFollowUp) => update.mutateAsync({ hasQueuedFollowUp, id: form.id, patch }),
+  })
+  const save = (patch: ContactFormUpdate) => autosave.save(patch)
+  const mutateFields = (updater: PublicFormFieldsUpdater<ContactFormField>) => {
     setFieldsError('')
-    save({ fields }).catch((failure: unknown) => setFieldsError(refusal(failure, t('errors.notSaved'))))
+    autosave.mutateFields(updater)?.catch(() => undefined)
   }
   const html = useMemo(
-    () => renderContactFormPreviewDocument(publicContactView(form, provider), publicFormOrigins()),
-    [form, provider],
+    () => renderContactFormPreviewDocument(
+      publicContactView({ ...form, fields: autosave.fields }, provider),
+      publicFormOrigins(),
+    ),
+    [autosave.fields, form, provider],
   )
 
   return (
     <PublicFormSetupLayout
       defaults={{ button: words.button, successPlaceholder: words.thanks, title: words.title }}
       fieldsEditor={(
-        <ContactFieldsEditor disabled={update.isPending} fields={form.fields} language={form.language}
-          onChange={saveFields} properties={properties} />
+        <ContactFieldsEditor fields={autosave.fields} language={form.language}
+          onMutate={mutateFields} properties={properties} />
       )}
       fieldsError={fieldsError}
       form={form}
@@ -62,7 +71,7 @@ export const ContactFormSetup = ({ form, lists, properties, senders }: {
       onSaveChannel={(channel) => save({ channel })}
       onSaveCommon={(patch) => save(patch)}
       onSaveSender={(notifyConnectionId) => save({ notifyConnectionId })}
-      pending={update.isPending}
+      pending={autosave.saving}
       previewHtml={html}
       senderConnectionId={form.notify?.connectionId ?? null}
       senders={senders}

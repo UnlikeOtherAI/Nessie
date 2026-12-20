@@ -77,15 +77,32 @@ export const useCreateSignupForm = () =>
     onSuccess: (form, _v, { queryClient }) => queryClient.setQueryData(commsNewsletterKeys.form(form.id), form),
   })
 
+const UPDATE_SIGNUP_FORM_KEY = ['comms-newsletter', 'forms', 'update'] as const
+
 export const useUpdateSignupForm = () => {
   const api = useApiClient()
   const client = useQueryClient()
-  return useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: NewsletterSignupFormUpdate }) =>
-      NewsletterSignupFormSchema.parse(await api.patch(formPath(id), patch)),
+  return useMutation<
+    NewsletterSignupForm,
+    Error,
+    { id: string; patch: NewsletterSignupFormUpdate; hasQueuedFollowUp?: () => boolean }
+  >({
+    mutationKey: UPDATE_SIGNUP_FORM_KEY,
+    mutationFn: async ({ id, patch }) => {
+      await client.cancelQueries({ queryKey: commsNewsletterKeys.form(id) })
+      return NewsletterSignupFormSchema.parse(await api.patch(formPath(id), patch))
+    },
     onError: quiet,
-    onSettled: () => client.invalidateQueries({ queryKey: commsNewsletterKeys.formsRoot() }),
-    onSuccess: (form) => client.setQueryData(commsNewsletterKeys.form(form.id), form),
+    onSettled: (_data, error, vars) => {
+      if (vars.hasQueuedFollowUp?.()) return
+      if (client.isMutating({ mutationKey: UPDATE_SIGNUP_FORM_KEY }) > 1) return
+      void client.invalidateQueries({ queryKey: commsNewsletterKeys.forms() })
+      if (error) void client.invalidateQueries({ queryKey: commsNewsletterKeys.form(vars.id) })
+    },
+    onSuccess: (form, vars) => {
+      if (vars.hasQueuedFollowUp?.()) return
+      client.setQueryData(commsNewsletterKeys.form(form.id), form)
+    },
     scope: { id: 'newsletter-signup-form-update' },
   })
 }
