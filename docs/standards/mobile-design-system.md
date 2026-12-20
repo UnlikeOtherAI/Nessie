@@ -70,6 +70,10 @@ SwiftUI examples are in `ios/Sources/NessieUIGallery/Examples/`, Compose ones in
 `android/nessie-ui-gallery/src/main/kotlin/works/nessie/ui/gallery/` (the `*Examples.kt` files) and
 React Native ones in `src/gallery/examples/`.
 
+Use `NessieRichText` in the message row’s content slot for formatted text. Pass styled runs and
+validated link destinations from the host. Compose and React Native dispatch links to the host’s
+callback. SwiftUI uses the `openURL` environment and also accepts an attributed string.
+
 ## How lists page
 
 Three patterns, and a screen picks one:

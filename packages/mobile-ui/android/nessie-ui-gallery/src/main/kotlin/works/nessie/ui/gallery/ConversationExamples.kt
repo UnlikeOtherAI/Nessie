@@ -133,7 +133,10 @@ internal fun ConversationExample(onBack: () -> Unit) {
                     )
                 },
                 text = message.text.takeUnless { message.id == 3 },
-                content = if (message.id == 3) ({ RichTextSample() }) else null,
+                // NessieRichText uses the message content slot so links stay in the paragraph.
+                content = {
+                    if (message.id == 3) RichTextSample()
+                },
                 tag = if (message.isAgent) "Agent" else null,
                 state = state,
                 reactions = message.reactions,

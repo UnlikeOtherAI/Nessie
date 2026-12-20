@@ -93,6 +93,7 @@ export function ConversationExample(props: ExampleProps) {
       reactions={message.reactions}
       menu={messageMenu}
     >
+      {/* NessieRichText uses the message content slot so links stay in the paragraph. */}
       {message.id === 3 && <RichTextSample />}
     </NessieMessageRow>
   )

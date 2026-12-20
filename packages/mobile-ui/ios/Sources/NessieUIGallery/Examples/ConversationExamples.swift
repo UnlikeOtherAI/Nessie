@@ -52,6 +52,7 @@ struct ConversationExample: View {
       tag: message.isAgent ? "Agent" : nil, state: state, reactions: message.reactions,
       menu: [[NessieMenuItem("Reply in thread", icon: .reply) {}, NessieMenuItem("Copy text", icon: .copy) {}]]
     ) {
+      // NessieRichText uses the message content slot so links stay in the paragraph.
       if message.id == 3 {
         RichTextSample()
       } else {
