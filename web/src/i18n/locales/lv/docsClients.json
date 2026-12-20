@@ -247,7 +247,7 @@
     "title": "Kur to atrast",
     "items": [
       "Datorā atveriet <strong>Clients</strong>, lai skatītu <strong>Dashboard</strong>. iPhone tālrunī pieskarieties <strong>Clients</strong> ciļņu joslā vai izvēlnē <strong>More</strong>, pēc tam izvēlnē atlasiet lapu. Ja Android ierīcē nav apstiprināta atbildes nosūtīšana, vēlreiz atveriet sarunu un pirms atkārtotas sūtīšanas pārbaudiet piegādi.",
-      "Android ierīcē Nessie automātiski atjauno jūsu sesiju. Ja tiek parādīta iespēja mēģināt vēlreiz, pieskarieties tai, lai atkārtoti ielādētu lapu. Ja nesaņemat apstiprinājumu, ka sapulce ir izveidota, pirms atkārtotas uzaicinājumu sūtīšanas pārbaudiet kalendāru.",
+      "Android ierīcē Nessie automātiski atjauno jūsu sesiju. Ja tiek parādīta iespēja mēģināt vēlreiz, pieskarieties tai, lai atkārtoti ielādētu lapu. Ja nesaņemat apstiprinājumu, ka sapulce ir izveidota, pirms atkārtotas uzaicinājumu sūtīšanas pārbaudiet kalendāru. Android iestatījumos varat mainīt fonta lielumu, neaizverot melnrakstu.",
       "Atveriet <strong>Calendars</strong> tieši virs <strong>Outbox</strong>. Pēc noklusējuma sadaļa ir sakļauta un šajā ierīcē atceras jūsu izvēli. Android ierīcē izvēlētā kalendāra vai konta nosaukums ir redzams virs pogas, kas parāda visus kalendārus.",
       "Klientu izvēlnē <strong>Iesūtne</strong> ir <strong>Visi</strong>, <strong>Mani</strong> un <strong>Nepiešķirtie</strong>; pēc tam viena rinda katram kanālam zem <strong>Konti</strong> un viena katram posmam zem <strong>Dzīves cikls</strong>. Jūsu personīgie kanāli ir atzīmēti ar <strong>Tikai jums</strong>, un + blakus <strong>Iesūtne</strong> atver <strong>Pievienot kanālu</strong>.",
       "<strong>Uzdevumi</strong> izvēlnes augšdaļā uzskaita turpmākos soļus, kas jāveic jūsu komandai.",

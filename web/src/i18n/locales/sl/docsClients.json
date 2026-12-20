@@ -247,7 +247,7 @@
     "title": "Kje ga najdete",
     "items": [
       "V računalniku odprite <strong>Clients</strong>, da se prikaže <strong>Dashboard</strong>. V iPhonu tapnite <strong>Clients</strong> v vrstici z zavihki ali v meniju <strong>More</strong>, nato v meniju izberite stran. Če odgovor v Androidu ni potrjen, znova odprite pogovor in pred ponovnim pošiljanjem preverite dostavo.",
-      "V Androidu Nessie samodejno obnovi vašo sejo. Če se prikaže možnost za ponovni poskus, se je dotaknite, da znova naložite stran. Če ne prejmete potrditve, da je sestanek ustvarjen, pred ponovnim pošiljanjem vabil preverite koledar.",
+      "V Androidu Nessie samodejno obnovi vašo sejo. Če se prikaže možnost za ponovni poskus, se je dotaknite, da znova naložite stran. Če ne prejmete potrditve, da je sestanek ustvarjen, pred ponovnim pošiljanjem vabil preverite koledar. V nastavitvah Androida lahko spremenite velikost pisave, ne da bi zaprli osnutek.",
       "Odprite <strong>Calendars</strong> tik nad <strong>Outbox</strong>. Razdelek je privzeto strnjen in si na tej napravi zapomni vašo izbiro. V Androidu je ime izbranega koledarja ali računa prikazano nad gumbom za prikaz vseh koledarjev.",
       "Meni Clients ima <strong>Nabiralnik</strong> z <strong>Vsi</strong>, <strong>Moji</strong> in <strong>Nedodeljeni</strong>, nato po eno vrstico za vsak kanal pod <strong>Računi</strong> in po eno za vsako stopnjo pod <strong>Življenjski cikel</strong>. Osebni kanali so označeni z <strong>Samo vi</strong>, gumb + ob <strong>Nabiralniku</strong> pa odpre <strong>Dodaj kanal</strong>.",
       "<strong>Naloge</strong> na vrhu menija našteva naknadna opravila, ki jih mora ekipa opraviti.",

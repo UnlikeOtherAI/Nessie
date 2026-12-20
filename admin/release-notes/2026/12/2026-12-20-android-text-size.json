@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep your place when changing Android text size",
+  "changes": [
+    "Changing the system font size no longer takes you back to Channels while you’re reading Mail or drafting a reply."
+  ]
+}
