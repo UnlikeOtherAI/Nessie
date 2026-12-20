@@ -64,6 +64,7 @@
   },
   "createChannel": {
     "error": "Impossible de créer le canal.",
+    "alreadyExists": "Un canal portant ce nom existe déjà.",
     "title": "Créer un canal",
     "name": "Nom",
     "placeholder": "ex. revues-design",

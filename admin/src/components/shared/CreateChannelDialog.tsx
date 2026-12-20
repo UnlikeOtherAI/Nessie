@@ -1,10 +1,14 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { toChannelNameInput, toChannelSlug } from '@nessie/schemas'
+import { toChannelNameInput } from '@nessie/schemas'
 import { useRef, useState, type FormEvent } from 'react'
 
 import { useTranslation } from 'react-i18next'
 import { useCreateChannel } from '../../facades/channels/hooks'
 import type { ChannelRecord } from '../../lib/api-client'
+import {
+  createChannelErrorMessage,
+  normalizeChannelNameForSubmit,
+} from './create-channel-form'
 import { Dialog } from './Dialog'
 import { fieldErrorAria, renderFieldError } from './FormFieldError'
 
@@ -47,8 +51,9 @@ export const CreateChannelDialog = (
     event: FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault()
-    const label = toChannelSlug(name)
+    const label = normalizeChannelNameForSubmit(name)
     if (!label || projectTeamIsMissing) return
+    setName(label)
 
     try {
       const created = await createChannel.mutateAsync({
@@ -61,8 +66,11 @@ export const CreateChannelDialog = (
       onCreated?.(created)
       handleClose()
       void navigate(`/channels/${created.id}`)
-    } catch {
-      setFormError(t('createChannel.error'))
+    } catch (error) {
+      setFormError(createChannelErrorMessage(error, {
+        alreadyExists: t('createChannel.alreadyExists'),
+        fallback: t('createChannel.error'),
+      }))
     }
   }
 
@@ -96,7 +104,7 @@ export const CreateChannelDialog = (
               setName(toChannelNameInput(e.target.value))
               setFormError(null)
             }}
-            onBlur={() => setName(toChannelSlug(name))}
+            onBlur={() => setName(normalizeChannelNameForSubmit(name))}
             placeholder={t('createChannel.placeholder')}
             required
             value={name}
@@ -152,7 +160,7 @@ export const CreateChannelDialog = (
           </button>
           <button
             className="admin-button admin-button-primary"
-            disabled={!toChannelSlug(name) || projectTeamIsMissing}
+            disabled={!normalizeChannelNameForSubmit(name) || projectTeamIsMissing || createChannel.isPending}
             type="submit"
           >
             {t('createChannel.submit')}

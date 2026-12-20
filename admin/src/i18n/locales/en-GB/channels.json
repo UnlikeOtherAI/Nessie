@@ -64,6 +64,7 @@
   },
   "createChannel": {
     "error": "Unable to create channel.",
+    "alreadyExists": "A channel with that name already exists.",
     "title": "Create a channel",
     "name": "Name",
     "placeholder": "e.g. design-reviews",
