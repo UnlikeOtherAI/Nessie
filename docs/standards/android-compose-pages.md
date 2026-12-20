@@ -1,5 +1,11 @@
 # Android Compose pages
 
+When a read returns 401, keep it in the loading state while the existing renewal
+request runs. Sensitive readers immediately withdraw the previous snapshot.
+A new grant revision restarts the read. If no revision arrives within 12 seconds
+and the same route is still active, offer retry. A 403 or 404 clears the snapshot
+immediately. This handling never resubmits a write.
+
 Inline Calendar and Mail editors defer direct-launch notifications until dismissal. Calendar
 refreshes on return to the foreground. Contacts refreshes every 15 seconds while visible and
 idle. During credential renewal, keep the Calendar editor mounted and block saves until the

@@ -246,6 +246,7 @@
     "title": "Gdje ga pronaći",
     "items": [
       "Na računalu otvorite <strong>Clients</strong> da biste vidjeli <strong>Dashboard</strong>. Na iPhoneu dodirnite <strong>Clients</strong> na traci s karticama ili pod <strong>More</strong>, a zatim odaberite stranicu iz izbornika. Ako odgovor na Androidu nije potvrđen, ponovno otvorite razgovor i provjerite isporuku prije ponovnog slanja.",
+      "Na Androidu Nessie automatski obnavlja vašu sesiju. Ako se prikaže mogućnost ponovnog pokušaja, dodirnite je za ponovno učitavanje stranice.",
       "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je prema zadanim postavkama sklopljen i pamti vaš odabir na ovom uređaju.",
       "Izbornik Clients ima <strong>Sandučić</strong> s <strong>Sve</strong>, <strong>Moji</strong> i <strong>Nedodijeljeno</strong>, zatim po jedan redak za svaki kanal pod <strong>Računi</strong> i po jedan za svaku fazu pod <strong>Životni ciklus</strong>. Vaši osobni kanali označeni su s <strong>Samo vi</strong>, a gumb + pored <strong>Sandučić</strong> otvara <strong>Dodaj kanal</strong>.",
       "<strong>Zadaci</strong>, na vrhu izbornika, popisuje naknadne radnje koje vaš tim treba obaviti.",

@@ -161,7 +161,8 @@ for these checks. Use the synthetic account, never a customer account.
   Channels loads, POST to the fixture's `/__android-expire` with the header
   `x-android-fixture: expire-sheet`, then choose New channel. Both views
   request projects, so arm the refusal only after the first one has loaded.
-  Type a name during the second refresh. The name and
+  Type a name during the second refresh. Keep Create busy until the projects load.
+  There should be no error or retry button during renewal. The name and
   parent directory must survive the 401. Dismiss the sheet and check that
   the document count has stayed constant through both refreshes.
 - In Calendar, find Sofia Rossi by name. Compare the overlapping meetings and

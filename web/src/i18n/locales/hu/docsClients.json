@@ -246,6 +246,7 @@
     "title": "Hol találja",
     "items": [
       "Számítógépen a <strong>Clients</strong> megnyitásakor a <strong>Dashboard</strong> jelenik meg. iPhone-on koppintson a <strong>Clients</strong> lehetőségre a lapsávban vagy a <strong>More</strong> menüben, majd válasszon egy oldalt. Ha Androidon nem kapott visszaigazolást a válaszról, nyissa meg újra a beszélgetést, és az újraküldés előtt ellenőrizze a kézbesítést.",
+      "Androidon a Nessie automatikusan megújítja a munkamenetedet. Ha megjelenik az újrapróbálkozás lehetősége, koppints rá az oldal újratöltéséhez.",
       "Nyissa meg a <strong>Calendars</strong> részt közvetlenül az <strong>Outbox</strong> felett. A rész alapból össze van csukva, és ezen az eszközön megjegyzi a választását.",
       "A Clients menüben a <strong>Postafiók</strong> alatt az <strong>Összes</strong>, a <strong>Saját</strong> és a <strong>Hozzárendelés nélküli</strong> lehetőség van; utána a <strong>Fiókok</strong> alatt csatornánként egy sor, az <strong>Életciklus</strong> alatt pedig szakaszonként egy. A személyes csatornák <strong>Csak Ön</strong> jelzéssel vannak megjelölve, a <strong>Postafiók</strong> melletti + gombbal pedig megnyílik a <strong>Csatorna hozzáadása</strong>.",
       "A <strong>Feladatok</strong>, a menü tetején, a csapat által elvégzendő utánkövetéseket sorolja fel.",

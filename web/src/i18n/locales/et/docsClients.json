@@ -246,6 +246,7 @@
     "title": "Kust seda leida",
     "items": [
       "Arvutis valige <strong>Clients</strong>, et avada <strong>Dashboard</strong>. iPhone’is puudutage vahekaardiribal või menüüs <strong>More</strong> valikut <strong>Clients</strong> ja valige menüüst leht. Kui Androidis puudub vastuse kinnitus, ava vestlus uuesti ja kontrolli enne uuesti saatmist kohaletoimetamist.",
+      "Androidis uuendab Nessie su seanssi automaatselt. Kui ilmub võimalus uuesti proovida, puuduta seda lehe uuesti laadimiseks.",
       "Ava <strong>Calendars</strong> otse jaotise <strong>Outbox</strong> kohal. Jaotis on vaikimisi suletud ja jätab sinu valiku selles seadmes meelde.",
       "Klientide menüüs on <strong>Postkast</strong> koos valikutega <strong>Kõik</strong>, <strong>Minu</strong> ja <strong>Määramata</strong>, seejärel iga kanali kohta üks rida jaotises <strong>Kontod</strong> ning iga etapi kohta üks rida jaotises <strong>Elutsükkel</strong>. Sinu isiklikud kanalid on märgitud sõnadega <strong>Ainult sina</strong> ja nupp + <strong>Postkasti</strong> kõrval avab <strong>Lisa kanal</strong>.",
       "<strong>Ülesanded</strong> menüü ülaosas loetleb järelkontaktid, mida sinu meeskond peab tegema.",

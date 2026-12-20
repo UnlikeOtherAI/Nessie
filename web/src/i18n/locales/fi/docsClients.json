@@ -246,6 +246,7 @@
     "title": "Mistä sen löytää",
     "items": [
       "Avaa tietokoneella <strong>Clients</strong>, niin näet näkymän <strong>Dashboard</strong>. Napauta iPhonessa välilehtipalkin tai <strong>More</strong>-valikon kohtaa <strong>Clients</strong> ja valitse sitten valikosta sivu. Jos vastauksen lähetyksestä ei tullut vahvistusta Androidissa, avaa keskustelu uudelleen ja tarkista toimitus ennen kuin lähetät vastauksen uudelleen.",
+      "Androidissa Nessie uusii istuntosi automaattisesti. Jos näet vaihtoehdon yrittää uudelleen, napauta sitä ladataksesi sivun uudelleen.",
       "Avaa <strong>Calendars</strong> heti <strong>Outbox</strong>-osion yläpuolelta. Osio on oletuksena supistettu ja muistaa valintasi tällä laitteella.",
       "Clients-valikossa on <strong>Postilaatikko</strong>, jossa ovat <strong>Kaikki</strong>, <strong>Minun</strong> ja <strong>Kohdistamattomat</strong>, sitten yksi rivi kullekin kanavalle kohdassa <strong>Tilit</strong> ja yksi kullekin vaiheelle kohdassa <strong>Elinkaari</strong>. Henkilökohtaiset kanavasi on merkitty <strong>Vain sinä</strong>, ja <strong>Postilaatikko</strong>-kohdan vieressä oleva + avaa kohdan <strong>Lisää kanava</strong>.",
       "<strong>Tehtävät</strong>, valikon yläreunassa, listaa tiimisi seurantatehtävät.",

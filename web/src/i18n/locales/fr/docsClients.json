@@ -246,6 +246,7 @@
     "title": "Où le trouver",
     "items": [
       "Sur ordinateur, ouvrez <strong>Clients</strong> pour afficher le <strong>Tableau de bord</strong>. Sur iPhone, touchez <strong>Clients</strong> dans la barre d’onglets ou sous <strong>Plus</strong>, puis choisissez une page dans le menu. Si vous n’avez pas reçu de confirmation sur Android, rouvrez la conversation et vérifiez la remise de la réponse avant de la renvoyer.",
+      "Sur Android, Nessie renouvelle automatiquement votre session. Si l’option de réessayer apparaît, touchez-la pour recharger la page.",
       "Ouvrez <strong>Calendriers</strong>, juste au-dessus de <strong>Boîte d’envoi</strong>. La section est repliée par défaut et mémorise votre choix sur cet appareil.",
       "Le menu Clients comporte <strong>Boîte de réception</strong> avec <strong>Tous</strong>, <strong>Les miens</strong> et <strong>Non attribués</strong>, puis une ligne par canal sous <strong>Comptes</strong>, et une par étape sous <strong>Cycle de vie</strong>. Vos canaux personnels sont marqués <strong>Vous uniquement</strong>, et le + à côté de <strong>Boîte de réception</strong> ouvre <strong>Ajouter un canal</strong>.",
       "<strong>Tâches</strong>, en haut du menu, liste les relances que votre équipe doit effectuer.",

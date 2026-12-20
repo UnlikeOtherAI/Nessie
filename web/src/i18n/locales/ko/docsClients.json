@@ -246,6 +246,7 @@
     "title": "찾는 곳",
     "items": [
       "컴퓨터에서 <strong>Clients</strong>를 열면 <strong>Dashboard</strong>가 표시됩니다. iPhone에서는 탭 막대 또는 <strong>More</strong>에서 <strong>Clients</strong>를 탭한 다음 메뉴에서 페이지를 선택하세요. Android에서 답장 전송이 확인되지 않으면 대화를 다시 열어 전송 상태를 확인한 후 다시 보내세요.",
+      "Android에서는 Nessie가 로그인 세션을 자동으로 갱신합니다. 다시 시도하는 옵션이 표시되면 탭하여 페이지를 다시 불러오세요.",
       "<strong>Outbox</strong> 바로 위에 있는 <strong>Calendars</strong>를 여세요. 이 섹션은 기본적으로 접혀 있으며 이 기기에서 선택한 상태를 기억합니다.",
       "Clients 메뉴에는 <strong>받은편지함</strong>이 있으며, 그 아래에 <strong>전체</strong>, <strong>내 것</strong>, <strong>담당자 없음</strong>이 있습니다. 그다음 <strong>계정</strong> 아래에 채널마다 한 행씩, <strong>라이프사이클</strong> 아래에 단계마다 한 행씩 있습니다. 개인 채널에는 <strong>나만</strong> 표시가 붙으며, <strong>받은편지함</strong> 옆의 +는 <strong>채널 추가</strong>를 엽니다.",
       "메뉴 맨 위의 <strong>작업</strong>에는 팀이 처리해야 할 후속 조치가 나열됩니다.",

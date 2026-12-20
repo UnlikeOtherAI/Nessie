@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep working while Android reconnects",
+  "changes": [
+    "If your sign-in needs to refresh while you create a channel, you can keep typing its name. Create becomes available when your project list is ready.",
+    "Android now waits for sign-in to refresh before asking you to retry a page that needs access."
+  ]
+}
