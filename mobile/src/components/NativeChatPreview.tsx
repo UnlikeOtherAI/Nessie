@@ -565,7 +565,8 @@ export function useNativeChatPreview(
     deferPush: nativePages
       ? nativeSheetOpen || Boolean(androidPage && editingOwner === androidPage.owner)
       : Boolean(editingOwner && destination?.kind === 'chat' && screens.some(screen =>
-        screen.owner === editingOwner && screen.routeKey === destination.key && screen.generation === destination.generation)),
+        screen.owner === editingOwner && screen.routeKey === destination.key
+        && screen.generation === destination.generation)),
     stableFrame: Boolean(destination), coversWeb,
     receive, render, retire, setWebMenuOpen }
 }

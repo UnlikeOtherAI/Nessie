@@ -32,8 +32,8 @@ import {
 } from './modules/nessie-voice-call'
 import { AndroidPage, cancelAndroidLaunch, hasAndroidPages, rememberAndroidLaunch, returningToAndroid } from './src/components/AndroidPages'
 import {
-  androidLaunchFallback, androidLaunchTimeout, androidPageColumns, androidPageTab, isComposePage, launchDestination, launchTab,
-  returningMenu, returningTab,
+  androidLaunchFallback, androidLaunchTimeout, androidPageColumns, androidPageTab, isComposePage,
+  launchDestination, launchTab, returningMenu, returningTab,
 } from './src/lib/android-pages'
 import { belongsToPageConsent } from './src/lib/android-consent'
 import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'

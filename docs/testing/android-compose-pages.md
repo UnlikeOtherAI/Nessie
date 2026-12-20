@@ -280,7 +280,9 @@ succeeds, stop retrying and verify that composing again does not repost it.
 
 - Set the Clients fixture action to `page-mail`. Open Alex's mailbox, tap Next and open
   Budget. Reconnect or change its flag. The list should still show Budget and Previous.
-  Force a 401 on the accounts read and wait for renewal. Resize the Mail surface below
+  With `ANDROID_RESUME_FIXTURE=expire-sheet`, POST to `/__android-expire` with the header
+  `x-android-fixture` set to `expire-mail`. Refresh Mail and wait for renewal after the
+  accounts read returns 401. Resize the Mail surface below
   540 dp while reading, then go Back. Budget and Previous must remain visible.
   Swipe in either direction, check the available actions with TalkBack, then archive
   Budget from the tablet list. The reader should close and Previous should still work.

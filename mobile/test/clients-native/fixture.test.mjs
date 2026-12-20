@@ -257,7 +257,7 @@ test('Android rotates a session twice without requesting another document', { ti
   assert.match((await mail.json()).data.messages[0].body, /mailto:proof\+print@studio.invalid/)
 })
 
-test('a sheet can renew a refused credential without booting another document', async t => {
+test('a sheet and paged mailbox can renew refused credentials without booting another document', async t => {
   const origin = await startFixture(t, {
     ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1', ANDROID_RESUME_FIXTURE: 'expire-sheet',
   })
@@ -275,11 +275,22 @@ test('a sheet can renew a refused credential without booting another document', 
     method: 'POST', headers: { 'x-android-fixture': 'expire-sheet' },
   })).status, 204)
   assert.equal(await projects(), 401)
-  assert.equal((await renew(session)).status, 200)
+  const renewed = await renew(session)
+  assert.equal(renewed.status, 200)
   assert.equal(await projects(), 200)
+  const accounts = () => nativeStatus(origin + '/api/v1/comms/mail/accounts', {
+    authorization: 'Bearer connected-mail-e2e-token',
+  })
+  assert.equal((await fetch(origin + '/__android-expire', {
+    method: 'POST', headers: { 'x-android-fixture': 'expire-mail' },
+  })).status, 204)
+  assert.equal(await projects(), 200)
+  assert.equal(await accounts(), 401)
+  assert.equal((await renew(renewed)).status, 200)
+  assert.equal(await accounts(), 200)
   const state = await (await fetch(origin + '/__tablet-state')).json()
   assert.equal(state.documents, 1)
-  assert.equal(state.rotation, 2)
+  assert.equal(state.rotation, 3)
 })
 
 test('signed-in Clients fixture serves the real shell and API on one loopback origin', { timeout: 30000 }, async t => {
