@@ -2049,7 +2049,8 @@
       "checkNow": "Comprobar ahora",
       "recordCheck": "Registrar comprobación",
       "saveCheck": "Guardar comprobación",
-      "acknowledge": "Confirmar"
+      "acknowledge": "Confirmar",
+      "seedSelectEntityHint": "Selecciona una entidad concreta antes de generar su calendario fiscal."
     },
     "fields": {
       "entityFilter": "Filtrar por entidad",
@@ -2071,7 +2072,8 @@
       "vatStatus": "Estado de IVA",
       "accountsNextDue": "Próximas cuentas anuales",
       "confirmationNextDue": "Próxima confirmación",
-      "publishedDate": "Fecha de publicación"
+      "publishedDate": "Fecha de publicación",
+      "taxYear": "Ejercicio fiscal"
     },
     "status": {
       "submitted": "Presentado",
@@ -2100,7 +2102,9 @@
       "quarterly": "Trimestral",
       "annual": "Anual",
       "one_off": "Puntual",
-      "event_driven": "Por evento"
+      "event_driven": "Por evento",
+      "bi_monthly": "Bimestral",
+      "event_triggered": "Según evento"
     },
     "monitorModes": {
       "auto_api": "API automática",
@@ -2133,7 +2137,8 @@
       "changesHeading": "Cambios recientes en registros",
       "noChanges": "Aún no se han registrado cambios.",
       "acknowledged": "Confirmado",
-      "needsReview": "Requiere revisión"
+      "needsReview": "Requiere revisión",
+      "manualOnlyHint": "Las comprobaciones por API en directo no están disponibles para este país; usa Portal manual o Comprobación por agente."
     },
     "catalogue": {
       "countryFilter": "País",
@@ -2160,6 +2165,53 @@
       "adapterUnavailable": "La API en vivo no está disponible para este registro. Registra una comprobación manual.",
       "fetchFailed": "No se pudo conectar con el registro nacional. Inténtalo más tarde o regístralo manualmente.",
       "unavailable": "No se pudieron cargar los datos de cumplimiento. Inténtalo de nuevo."
+    },
+    "formats": {
+      "xml": "XML",
+      "csv": "CSV",
+      "json": "JSON",
+      "xbrl": "XBRL",
+      "portal": "Portal",
+      "pdf": "PDF",
+      "txt": "TXT",
+      "sie4": "SIE4",
+      "none": "Ninguno"
+    },
+    "apiKinds": {
+      "public_open_api": "API abierta",
+      "keyed_api": "API con clave",
+      "manual_or_agent": "Manual / agente"
+    },
+    "signals": {
+      "legal_name": "Razón social",
+      "status": "Estado societario",
+      "registered_address": "Domicilio social",
+      "annual_accounts": "Cuentas anuales",
+      "accounts_next_due": "Próximo vencimiento de cuentas",
+      "confirmation_next_due": "Próxima declaración de confirmación",
+      "officers": "Administradores",
+      "annual_return_due": "Vencimiento de la declaración anual",
+      "accounts_filed": "Cuentas presentadas",
+      "naf_code": "Código de actividad NAF",
+      "vat_status": "Estado de IVA",
+      "vat_number": "Número de IVA"
+    },
+    "categories": {
+      "vat": "Declaración de IVA",
+      "vat_ledger": "Libro registro de IVA",
+      "ec_sales": "Operaciones intracomunitarias",
+      "intrastat": "Intrastat",
+      "einvoice": "Facturación electrónica",
+      "cit": "Impuesto sobre sociedades",
+      "cit_advance": "Pago fraccionado IS",
+      "annual_accounts": "Cuentas anuales",
+      "confirmation_statement": "Declaración de confirmación",
+      "beneficial_owner": "Titular real",
+      "payroll": "Nóminas",
+      "payroll_annual": "Resumen anual de nóminas",
+      "saft_export": "Exportación SAF-T",
+      "dac8": "DAC8",
+      "other": "Otros"
     }
   }
 }

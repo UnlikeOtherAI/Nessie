@@ -13,7 +13,7 @@ import { readCashClassification } from './classification-read.js'
 import { readCashReceipt } from './receipts.js'
 import { readFinanceCash } from './service.js'
 import { FinanceCashError } from './values.js'
-import { financeBookKeyWhere } from '../finance-entities/scope.js'
+import { financeBookKeyWhere, resolveFinanceEntityKey } from '../finance-entities/scope.js'
 
 type Target = FinanceCashRecoveryReference['target']
 type Scope = { organizationId: string; teamId: string }
@@ -96,7 +96,13 @@ export async function readFinanceCashSuccessorOperation(db: PrismaClient, actor:
   key: string, beforeRelease?: Register) {
   try {
     const { scope, check } = await prepareRecovery(db, actor)
-    const book = await db.financeCashBook.findUnique({ where: financeBookKeyWhere(scope), select: { id: true } })
+    const resolved = await resolveFinanceEntityKey(db, scope)
+    const book = await db.financeCashBook.findUnique({
+      where: financeBookKeyWhere({
+        organizationId: scope.organizationId, teamId: scope.teamId, entityKey: resolved.entityKey,
+      }),
+      select: { id: true },
+    })
     if (!book) return missing()
     const [mutation, exports] = await Promise.all([
       db.financeCashMutation.findUnique({ where: { bookId_key: { bookId: book.id, key } },

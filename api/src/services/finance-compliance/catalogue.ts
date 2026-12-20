@@ -73,17 +73,26 @@ const CORPORATE_ONLY_CATEGORIES: ReadonlySet<ComplianceObligationCategory> = new
   'confirmation_statement',
 ])
 
+type CustomQuarterDue = { month: number; day: number | 'last'; nextYear?: boolean }
+
 type PeriodDueRule =
   | { kind: 'after_period'; months: number; day: number | 'last'; extraDays?: number }
-  | { kind: 'fixed_next_year'; month: number; day: number }
+  | { kind: 'fixed_next_year'; month: number; day: number; nonCalMonths?: number; nonCalExtraDays?: number }
   | { kind: 'after_fy_end'; months: number; extraDays?: number }
+  | { kind: 'after_fy_end_day'; months: number; day: number | 'last' }
+  | {
+      kind: 'quarterly_custom'
+      quarters: readonly [CustomQuarterDue, CustomQuarterDue, CustomQuarterDue, CustomQuarterDue]
+    }
 
 const m = (months: number, day: number | 'last', extraDays?: number): PeriodDueRule =>
   ({ kind: 'after_period', months, day, extraDays })
-const f = (month: number, day: number): PeriodDueRule =>
-  ({ kind: 'fixed_next_year', month, day })
+const f = (month: number, day: number, nonCalMonths?: number, nonCalExtraDays?: number): PeriodDueRule =>
+  ({ kind: 'fixed_next_year', month, day, nonCalMonths, nonCalExtraDays })
 const fy = (months: number, extraDays?: number): PeriodDueRule =>
   ({ kind: 'after_fy_end', months, extraDays })
+const fyd = (months: number, day: number | 'last'): PeriodDueRule =>
+  ({ kind: 'after_fy_end_day', months, day })
 
 const DUE_RULES: Record<string, PeriodDueRule> = {
   // GB
@@ -91,7 +100,7 @@ const DUE_RULES: Record<string, PeriodDueRule> = {
   gb_confirmation_stmt: fy(0, 14), gb_payroll_fps: m(0, 'last'),
   gb_payroll_annual: f(4, 19), gb_ec_sales_ni: m(1, 21),
   // IE
-  ie_vat3: m(1, 23), ie_vat_rtd: fy(1, 23), ie_cit_ct1: fy(9, 23),
+  ie_vat3: m(1, 23), ie_vat_rtd: fyd(1, 23), ie_cit_ct1: fyd(9, 23),
   ie_annual_return: fy(9, 56), ie_annual_accounts: fy(9, 56),
   ie_payroll_modern: m(0, 'last'), ie_vies: m(1, 23),
   // FR
@@ -143,7 +152,16 @@ const DUE_RULES: Record<string, PeriodDueRule> = {
   es_mod111: m(1, 20), es_mod349: m(1, 20),
   pt_iva: m(2, 20), pt_saft_faturacao: m(1, 5), pt_irc_m22: f(5, 31),
   pt_ies: f(7, 15), pt_dmr: m(1, 10), pt_recap: m(1, 20),
-  it_lipe: m(2, 'last'), it_iva_annuale: f(4, 30), it_ires_sc: f(10, 31),
+  it_lipe: {
+    kind: 'quarterly_custom',
+    quarters: [
+      { month: 5, day: 31 },
+      { month: 9, day: 30 },
+      { month: 11, day: 30 },
+      { month: 2, day: 'last', nextYear: true },
+    ],
+  },
+  it_iva_annuale: f(4, 30), it_ires_sc: f(10, 31),
   it_annual_accounts: fy(5), it_uniemens_f24: m(1, 16), it_intrastat: m(1, 25),
   // GR, CY, MT
   gr_f2_vat: m(1, 'last'), gr_cit_n: f(7, 15), gr_annual_accounts: fy(9),
@@ -238,21 +256,48 @@ function resolvePeriodDue(endYear: number, endMonth1: number, rule: PeriodDueRul
   return `${endYear}-${pad2(endMonth1)}-${pad2(lastDayOfMonth(endYear, endMonth1))}`
 }
 
-function resolveAnnualDue(taxYear: number, fyEnd: string, rule: PeriodDueRule): string {
+function resolveAnnualDue(
+  fyEnd: string,
+  rule: PeriodDueRule,
+  category: ComplianceObligationCategory,
+): string {
+  const fyEndYear = Number(fyEnd.slice(0, 4))
+  const isCalendarFy = fyEnd.endsWith('-12-31')
+  let resolved: string
   if (rule.kind === 'fixed_next_year') {
-    const y = taxYear + 1
-    return `${y}-${pad2(rule.month)}-${pad2(Math.min(rule.day, lastDayOfMonth(y, rule.month)))}`
-  }
-  if (rule.kind === 'after_fy_end') {
+    if (isCalendarFy) {
+      const y = fyEndYear + 1
+      resolved = `${y}-${pad2(rule.month)}-${pad2(Math.min(rule.day, lastDayOfMonth(y, rule.month)))}`
+    } else if (category === 'payroll_annual') {
+      const dayInFyEndYear = Math.min(rule.day, lastDayOfMonth(fyEndYear, rule.month))
+      const candidate = `${fyEndYear}-${pad2(rule.month)}-${pad2(dayInFyEndYear)}`
+      const y = candidate > fyEnd ? fyEndYear : fyEndYear + 1
+      resolved = `${y}-${pad2(rule.month)}-${pad2(Math.min(rule.day, lastDayOfMonth(y, rule.month)))}`
+    } else {
+      const monthsAfter = rule.nonCalMonths ?? rule.month
+      const shifted = addMonthsUtc(fyEnd, monthsAfter)
+      resolved = rule.nonCalExtraDays ? addDaysUtc(shifted, rule.nonCalExtraDays) : shifted
+    }
+  } else if (rule.kind === 'after_fy_end_day') {
+    const [ey, em] = fyEnd.split('-').map(Number)
+    const [ty, tm] = addMonthsToYm(ey!, em!, rule.months)
+    const day = rule.day === 'last' ? lastDayOfMonth(ty, tm) : Math.min(rule.day, lastDayOfMonth(ty, tm))
+    resolved = `${ty}-${pad2(tm)}-${pad2(day)}`
+  } else if (rule.kind === 'after_fy_end') {
     const shifted = addMonthsUtc(fyEnd, rule.months)
-    return rule.extraDays ? addDaysUtc(shifted, rule.extraDays) : shifted
+    resolved = rule.extraDays ? addDaysUtc(shifted, rule.extraDays) : shifted
+  } else {
+    const [y, mo] = fyEnd.split('-').map(Number)
+    resolved = resolvePeriodDue(y!, mo!, rule)
   }
-  const [y, m] = fyEnd.split('-').map(Number)
-  return resolvePeriodDue(y!, m!, rule)
+  if (resolved <= fyEnd) {
+    resolved = addMonthsUtc(fyEnd, 1)
+  }
+  return resolved
 }
 
 function defaultRuleFor(spec: CountryExportObligationSpec): PeriodDueRule {
-  if (spec.cadence === 'monthly' || spec.cadence === 'quarterly') {
+  if (spec.cadence === 'monthly' || spec.cadence === 'bi_monthly' || spec.cadence === 'quarterly') {
     return { kind: 'after_period', months: 1, day: 20 }
   }
   if (spec.category === 'annual_accounts') return { kind: 'after_fy_end', months: 9 }
@@ -285,11 +330,23 @@ export function generateStatutoryObligationsForYear(
 
   for (const spec of entry.exports) {
     if (!input.vatRegistered && VAT_CATEGORIES.has(spec.category)) continue
-    if (input.entityKind === 'personal' && CORPORATE_ONLY_CATEGORIES.has(spec.category)) continue
+    if (
+      (input.entityKind === 'personal' || input.entityKind === 'sole_trader')
+      && CORPORATE_ONLY_CATEGORIES.has(spec.category)
+    ) {
+      continue
+    }
     if (
       spec.category === 'confirmation_statement'
       && input.entityKind !== 'company'
       && input.entityKind !== 'branch'
+    ) {
+      continue
+    }
+    if (
+      spec.cadence === 'real_time'
+      || spec.cadence === 'event_triggered'
+      || spec.cadence === 'event_driven'
     ) {
       continue
     }
@@ -301,7 +358,18 @@ export function generateStatutoryObligationsForYear(
         const key = `${input.taxYear}-${pad2(month)}`
         const start = `${key}-01`
         const end = `${key}-${pad2(lastDayOfMonth(input.taxYear, month))}`
-        seeds.push(makeSeed(spec, key, `${spec.title} (${key})`, start, end, resolvePeriodDue(input.taxYear, month, rule)))
+        const due = resolvePeriodDue(input.taxYear, month, rule)
+        seeds.push(makeSeed(spec, key, `${spec.title} (${key})`, start, end, due))
+      }
+    } else if (spec.cadence === 'bi_monthly') {
+      for (let p = 0; p < 6; p += 1) {
+        const startMonth = p * 2 + 1
+        const endMonth = startMonth + 1
+        const key = `${input.taxYear}-${pad2(startMonth)}-${pad2(endMonth)}`
+        const start = `${input.taxYear}-${pad2(startMonth)}-01`
+        const end = `${input.taxYear}-${pad2(endMonth)}-${pad2(lastDayOfMonth(input.taxYear, endMonth))}`
+        const due = resolvePeriodDue(input.taxYear, endMonth, rule)
+        seeds.push(makeSeed(spec, key, `${spec.title} (${key})`, start, end, due))
       }
     } else if (spec.cadence === 'quarterly') {
       for (let q = 1; q <= 4; q += 1) {
@@ -310,16 +378,22 @@ export function generateStatutoryObligationsForYear(
         const key = `${input.taxYear}-Q${q}`
         const start = `${input.taxYear}-${pad2(startMonth)}-01`
         const end = `${input.taxYear}-${pad2(endMonth)}-${pad2(lastDayOfMonth(input.taxYear, endMonth))}`
-        seeds.push(makeSeed(spec, key, `${spec.title} (${key})`, start, end, resolvePeriodDue(input.taxYear, endMonth, rule)))
+        const due = rule.kind === 'quarterly_custom'
+          ? (() => {
+              const cfg = rule.quarters[q - 1]!
+              const y = cfg.nextYear ? input.taxYear + 1 : input.taxYear
+              const day = cfg.day === 'last'
+                ? lastDayOfMonth(y, cfg.month)
+                : Math.min(cfg.day, lastDayOfMonth(y, cfg.month))
+              return `${y}-${pad2(cfg.month)}-${pad2(day)}`
+            })()
+          : resolvePeriodDue(input.taxYear, endMonth, rule)
+        seeds.push(makeSeed(spec, key, `${spec.title} (${key})`, start, end, due))
       }
     } else if (spec.cadence === 'annual') {
       const key = String(input.taxYear)
-      seeds.push(makeSeed(spec, key, `${spec.title} (${key})`, fyStart, fyEnd, resolveAnnualDue(input.taxYear, fyEnd, rule)))
-    } else if (spec.cadence === 'real_time') {
-      const key = String(input.taxYear)
-      const start = `${input.taxYear}-01-01`
-      const end = `${input.taxYear}-12-31`
-      seeds.push(makeSeed(spec, key, `${spec.title} (${key})`, start, end, `${input.taxYear}-01-31`))
+      const due = resolveAnnualDue(fyEnd, rule, spec.category)
+      seeds.push(makeSeed(spec, key, `${spec.title} (${key})`, fyStart, fyEnd, due))
     }
   }
 

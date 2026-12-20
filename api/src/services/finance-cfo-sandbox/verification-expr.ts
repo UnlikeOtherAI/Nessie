@@ -82,14 +82,25 @@ function tokenize(source: string): Token[] {
       i += 1
       continue
     }
-    if (isDigit(ch) || (ch === '.' && i + 1 < source.length && isDigit(source[i + 1]!))) {
+    const prev = tokens[tokens.length - 1]
+    const afterDot = prev?.kind === 'dot'
+    const afterPathToken = prev?.kind === 'ident' || prev?.kind === 'number'
+    if (afterDot && isDigit(ch)) {
+      let end = i
+      while (end < source.length && isDigit(source[end]!)) end += 1
+      const value = Number(source.slice(i, end))
+      tokens.push({ kind: 'number', value })
+      i = end
+      continue
+    }
+    if (isDigit(ch) || (!afterPathToken && ch === '.' && i + 1 < source.length && isDigit(source[i + 1]!))) {
       let end = i
       let hasDot = false
       while (end < source.length) {
         const cur = source[end]!
         if (isDigit(cur)) {
           end += 1
-        } else if (cur === '.' && !hasDot) {
+        } else if (cur === '.' && !hasDot && end + 1 < source.length && isDigit(source[end + 1]!)) {
           hasDot = true
           end += 1
         } else {
@@ -299,8 +310,19 @@ function resolvePath(root: Record<string, unknown>, segments: readonly string[])
 }
 
 function roundHalfUp(value: number, digits: number): number {
+  if (!Number.isFinite(value) || value === 0) return 0
+  const sign = value < 0 ? -1 : 1
+  const abs = Math.abs(value)
+  const str = String(abs)
+  if (!str.includes('e') && !str.includes('E')) {
+    const scaled = Number(`${str}e${digits}`)
+    if (Number.isFinite(scaled)) {
+      const rounded = Math.floor(scaled + 0.5)
+      return sign * Number(`${rounded}e-${digits}`)
+    }
+  }
   const factor = 10 ** digits
-  return Math.sign(value) * (Math.floor(Math.abs(value) * factor + 0.5 + Number.EPSILON) / factor)
+  return sign * (Math.floor(abs * factor + 0.5) / factor)
 }
 
 function evaluateSumPath(root: Record<string, unknown>, segments: readonly string[]): number {

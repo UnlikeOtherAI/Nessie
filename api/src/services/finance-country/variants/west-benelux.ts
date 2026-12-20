@@ -2,7 +2,9 @@ import type {
   CountryTaxCalculationRequest,
   CountryTaxCalculationResult,
 } from '@nessie/schemas/finance-country-tax'
-import { BaseCountryFinanceHandler, escapeXml } from '../base-handler.js'
+import { BaseCountryFinanceHandler } from '../base-handler.js'
+import { renderLuFaiaExport } from '../custom-exports.js'
+import { verifyBeMod97, verifyNlBtwMod97 } from '../tax-id-validators.js'
 import type { CountryExportArtifact, CountryFinanceDeps } from '../types.js'
 
 /** Belgium (BE) 2026 — ISoc 20%/25%, Mandatory B2B Peppol 1 Jan 2026, 10% CGT €10k exemption, VVPRbis 18%. */
@@ -50,7 +52,7 @@ export class BeCountryFinanceHandler extends BaseCountryFinanceHandler {
         selfEmployedRatePercent: 20.5,
         contributionLabels: {
           employee: 'RSZ / ONSS Employee (13.07%)',
-          employer: 'RSZ / ONSS Employer (25% private-sector white-collar base; employerCap €86,700/qtr = €346,800/yr)',
+          employer: 'RSZ / ONSS Employer (25% white-collar base; cap €86,700/qtr = €346,800/yr)',
         },
       },
       retention: { accountingYears: 7, vatYears: 7, payrollYears: 7 },
@@ -58,7 +60,7 @@ export class BeCountryFinanceHandler extends BaseCountryFinanceHandler {
         vatRegex: /^BE[01]\d{9}$/,
         companyRegRegex: /^[01]\d{3}\.?\d{3}\.?\d{3}$/,
         personalTinRegex: /^\d{11}$/,
-        vatExample: 'BE0123456789',
+        vatExample: 'BE0403199702',
       },
       primaryExportDialect: {
         id: 'be-peppol-ubl',
@@ -72,17 +74,20 @@ export class BeCountryFinanceHandler extends BaseCountryFinanceHandler {
       },
       statutoryNotes: [
         'Mandatory structured B2B e-invoicing via Peppol BIS 3.0 live from 1 January 2026.',
-        '2026 Arizona coalition reforms: 10% CGT on financial assets & crypto (€10k exemption), VVPRbis 18% from 1 Jul 2026, retention reverted to 7 yrs.',
-        'AY 2027 SME director minimum remuneration €51,000 (Law 15 Jul 2026); 25% private-sector white-collar employer base (employerCap €86,700/qtr = €346,800/yr).',
+        '2026 Arizona coalition reforms: 10% CGT on financial assets & crypto (€10k exemption),'
+          + ' VVPRbis 18% from 1 Jul 2026, retention reverted to 7 yrs.',
+        'AY 2027 SME director minimum remuneration €51,000 (Law 15 Jul 2026);'
+          + ' 25% white-collar employer base (employerCap €86,700/qtr = €346,800/yr).',
       ],
     }, deps)
   }
 
   protected override checkVatChecksum(vatNumber: string): boolean {
-    const digits = vatNumber.slice(2)
-    const num = Number(digits.slice(0, 8))
-    const check = Number(digits.slice(8, 10))
-    return 97 - (num % 97) === check
+    return verifyBeMod97(vatNumber)
+  }
+
+  protected override checkCompanyRegChecksum(value: string): boolean {
+    return verifyBeMod97(value)
   }
 }
 
@@ -118,9 +123,8 @@ export class NlCountryFinanceHandler extends BaseCountryFinanceHandler {
           { from: 38_883, upTo: 78_426, ratePercent: 37.56, label: 'NL Box 1 Band 2 (37.56%)' },
           { from: 78_426, upTo: null, ratePercent: 49.5, label: 'NL Box 1 Band 3 (49.50%)' },
         ],
-        dividendTaxRate: 24.5,
+        dividendTaxRate: 15,
         capitalGainsRate: 36,
-        capitalGainsAllowance: 59_357,
         cryptoTaxRate: 36,
       },
       social: {
@@ -152,9 +156,14 @@ export class NlCountryFinanceHandler extends BaseCountryFinanceHandler {
       },
       statutoryNotes: [
         'Hotel/lodging VAT rose from 9% to 21% on 1 Jan 2026; camping remains 9%.',
-        'Box 2 substantial interest dividends: 24.5% up to €68,843, 31% above (enacted 2027 cut: 23.5%/29%).',
+        'Dividendbelasting statutory withholding is 15% (credited against Box 2: 24.5% ≤€68,843 / 31% excess).',
+        'Box 3 €59,357 is a net-wealth allowance, not a realized capital gains exemption.',
       ],
     }, deps)
+  }
+
+  protected override checkVatChecksum(vatNumber: string): boolean {
+    return verifyNlBtwMod97(vatNumber)
   }
 
   override calculatePersonalAndDistribution(
@@ -162,14 +171,26 @@ export class NlCountryFinanceHandler extends BaseCountryFinanceHandler {
     corporateTax: CountryTaxCalculationResult['corporateTax'],
   ): CountryTaxCalculationResult['personalAndDistribution'] {
     const res = super.calculatePersonalAndDistribution(request, corporateTax)
-    if (request.dividendDistribution && request.dividendDistribution.grossAmount > 68_843
+    if (request.dividendDistribution && request.dividendDistribution.grossAmount > 0
       && request.dividendDistribution.recipientKind === 'resident_individual') {
       const gross = request.dividendDistribution.grossAmount
-      const tax = this.round(68_843 * 0.245 + (gross - 68_843) * 0.31)
+      const box2Gross = this.round(
+        Math.min(gross, 68_843) * 0.245 + Math.max(0, gross - 68_843) * 0.31,
+      )
+      const box2BalanceDue = Math.max(0, this.round(box2Gross - res.dividendTaxWithheld))
       return {
         ...res,
-        dividendTaxWithheld: tax,
-        dividendNetCash: this.round(gross - tax),
+        breakdown: [
+          ...res.breakdown,
+          {
+            code: 'nl_box2_reference',
+            label: `NL Box 2 reference liability €${box2Gross.toFixed(2)}`
+              + ` (balance after 15% WHT credit: €${box2BalanceDue.toFixed(2)})`,
+            base: gross,
+            ratePercent: null,
+            amount: 0,
+          },
+        ],
       }
     }
     return res
@@ -200,7 +221,6 @@ export class LuCountryFinanceHandler extends BaseCountryFinanceHandler {
         surtaxPercentOfCit: 7,
         localTradeTaxLabel: 'ICC Municipal Business Tax (Lux City 6.75%)',
         localTradeTaxRate: 6.75,
-        minimumTax: 535,
         distributionModel: 'accrual',
       },
       pit: {
@@ -249,10 +269,40 @@ export class LuCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        '2026 combined Lux City CIT: 16% IRC + 7% solidarity = 17.12% + 6.75% ICC = 23.87% (Bill 8800 cuts IRC 1pp in 2027).',
-        '2026 CCSS pension rose to 8.50% EE / 8.50% ER; >6-month crypto/share gains tax-free in 2026 (extends to 12m in 2027).',
+        '2026 combined Lux City CIT: 16% IRC + 7% solidarity = 17.12% + 6.75% ICC = 23.87%'
+          + ' (Bill 8800 cuts IRC 1pp in 2027).',
+        'Minimum Net Wealth Tax (NWT / €535–€4,815 by balance sheet) is separate from IRC+ICC income tax.',
+        '2026 CCSS pension rose to 8.50% EE / 8.50% ER;'
+          + ' >6-month crypto/share gains tax-free in 2026 (extends to 12m in 2027).',
       ],
     }, deps)
+  }
+
+  protected override collectCalculationNotes(
+    request: CountryTaxCalculationRequest,
+    corporateTax: CountryTaxCalculationResult['corporateTax'],
+    payroll: CountryTaxCalculationResult['payroll'],
+  ): string[] {
+    const notes = super.collectCalculationNotes(request, corporateTax, payroll)
+    if (request.entityKind === 'company') {
+      if (request.balanceSheetTotal !== undefined) {
+        const nwt = request.balanceSheetTotal <= 350_000
+          ? 535
+          : request.balanceSheetTotal <= 2_000_000
+            ? 1_605
+            : 4_815
+        notes.push(
+          `LU minimum NWT estimate: €${nwt} (balance sheet €${request.balanceSheetTotal.toFixed(2)};`
+          + ' not applied as a floor on IRC+ICC).',
+        )
+      } else {
+        notes.push(
+          'Luxembourg minimum NWT (€535 ≤€350k, €1,605 ≤€2M, €4,815 >€2M) requires balanceSheetTotal'
+          + ' and is assessed separately from IRC+ICC.',
+        )
+      }
+    }
+    return notes
   }
 
   protected override checkVatChecksum(vatNumber: string): boolean {
@@ -265,29 +315,10 @@ export class LuCountryFinanceHandler extends BaseCountryFinanceHandler {
     request: CountryTaxCalculationRequest,
     summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
   ): CountryExportArtifact[] {
-    const xml = [
-      '<?xml version="1.0" encoding="UTF-8"?>',
-      '<AuditFile xmlns="urn:OECD:StandardAuditFile-Taxation/2.00" country="LU" version="FAIA-2.01">',
-      '  <Header>',
-      `    <CompanyName>${escapeXml(request.entityName)}</CompanyName>`,
-      `    <FiscalYear>${request.taxYear}</FiscalYear>`,
-      '    <DefaultCurrencyCode>EUR</DefaultCurrencyCode>',
-      '    <TaxAccountingBasis>PCN-2020</TaxAccountingBasis>',
-      '  </Header>',
-      '  <SourceDocuments>',
-      `    <SalesInvoices count="${request.invoices.length}" totalNet="${this.formatDecimal(summary.vat.totalTaxableSalesNet)}" totalVat="${this.formatDecimal(summary.vat.outputVat)}" />`,
-      `    <PurchaseInvoices count="${request.receipts.length}" totalNet="${this.formatDecimal(summary.vat.totalPurchasesNet)}" totalVat="${this.formatDecimal(summary.vat.deductibleInputVat)}" />`,
-      '  </SourceDocuments>',
-      '</AuditFile>',
-      '',
-    ].join('\n')
-    return [{
-      id: this.spec.primaryExportDialect.id,
-      filename: `lu-faia-${request.taxYear}.xml`,
-      format: 'xml',
-      mimeType: 'application/xml',
-      dialect: this.spec.primaryExportDialect.dialectName,
-      content: Buffer.from(xml, 'utf8'),
-    }]
+    const normalized = this.getNormalizedTransactions(request)
+    const normalizedReq = { ...request, invoices: normalized.invoices, receipts: normalized.receipts }
+    return [
+      renderLuFaiaExport(normalizedReq, summary, this.spec, v => this.formatDecimal(v), (v, d) => this.round(v, d)),
+    ]
   }
 }

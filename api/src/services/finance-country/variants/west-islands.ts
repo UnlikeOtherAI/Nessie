@@ -4,7 +4,14 @@ import type {
   CountryTaxLineItem,
 } from '@nessie/schemas/finance-country-tax'
 import { BaseCountryFinanceHandler, computeProgressiveBrackets } from '../base-handler.js'
-import type { CountryExportArtifact, CountryFinanceDeps } from '../types.js'
+import { renderFrFecExport } from '../custom-exports.js'
+import {
+  verifyFrSirenOrSiret,
+  verifyFrVatMod97,
+  verifyGbVatMod97,
+  verifyIeVatMod23,
+} from '../tax-id-validators.js'
+import type { CountryExportArtifact, CountryFinanceDeps, CountryIdentifierInput } from '../types.js'
 
 /**
  * United Kingdom (GB) 2026/27 — HMRC CT marginal relief, MTD 9-box VAT, rUK & Scottish PIT, Class 1 NICs +
@@ -78,10 +85,16 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
       },
       statutoryNotes: [
         'UK CT marginal relief 3/200 applies between £50,000 and £250,000 (26.5% effective marginal rate).',
-        '2026/27 UK dividend rates rose +2pp from 6 Apr 2026: 10.75% basic / 35.75% higher / 39.35% additional (£500 allowance).',
-        'Employer Class 1 NIC is 15% above £5,000 Secondary Threshold; £10,500 Employment Allowance applies when >1 employee/director.',
+        '2026/27 UK dividend rates rose +2pp from 6 Apr 2026:'
+          + ' 10.75% basic / 35.75% higher / 39.35% additional (£500 allowance).',
+        'Employer Class 1 NIC is 15% above £5,000 Secondary Threshold;'
+          + ' £10,500 Employment Allowance applies when claimed and eligible.',
       ],
     }, deps)
+  }
+
+  protected override checkVatChecksum(vatNumber: string): boolean | null {
+    return verifyGbVatMod97(vatNumber)
   }
 
   protected override isEmployeeSocialDeductibleForPit(): boolean {
@@ -103,7 +116,8 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
     const paReduction = grossIncome > 100_000 ? Math.min(12_570, (grossIncome - 100_000) / 2) : 0
     const effectivePa = this.round(12_570 - paReduction)
     const taxable = Math.max(0, this.round(grossIncome - effectivePa))
-    const isScotland = options.regionCode?.toUpperCase() === 'SCOTLAND' || options.regionCode?.toUpperCase() === 'GB-SCT'
+    const regionUpper = options.regionCode?.toUpperCase()
+    const isScotland = regionUpper === 'SCOTLAND' || regionUpper === 'GB-SCT'
     const brackets = isScotland
       ? [
           { from: 0, upTo: 3_967, ratePercent: 19, label: 'Scottish Starter (19%)' },
@@ -118,6 +132,41 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
     return { total, breakdown: slices }
   }
 
+  override calculatePayroll(request: CountryTaxCalculationRequest): CountryTaxCalculationResult['payroll'] {
+    const base = super.calculatePayroll(request)
+    const isSoleDirectorOnly = request.employees.length === 1 && request.employees[0]!.isDirector
+    const isEligible = request.employees.length > 0
+      && !isSoleDirectorOnly
+      && (request.employees.some(e => !e.isDirector) || request.employees.length >= 2)
+    if (request.claimEmploymentAllowance === true && isEligible) {
+      const allowance = this.spec.social.employerAllowance ?? 10_500
+      const applied = this.round(Math.min(base.totalEmployerSocialContributions, allowance))
+      const totalEmployerSocialContributions = this.round(base.totalEmployerSocialContributions - applied)
+      return {
+        ...base,
+        totalEmployerSocialContributions,
+        employmentAllowanceApplied: applied,
+        totalEmployerCost: this.round(base.totalGrossPayroll + totalEmployerSocialContributions),
+      }
+    }
+    return { ...base, employmentAllowanceApplied: 0 }
+  }
+
+  protected override collectCalculationNotes(
+    request: CountryTaxCalculationRequest,
+    corporateTax: CountryTaxCalculationResult['corporateTax'],
+    payroll: CountryTaxCalculationResult['payroll'],
+  ): string[] {
+    const notes = super.collectCalculationNotes(request, corporateTax, payroll)
+    const isSoleDirectorOnly = request.employees.length === 1 && request.employees[0]!.isDirector
+    if (request.claimEmploymentAllowance === true && isSoleDirectorOnly) {
+      notes.push(
+        'Employment Allowance claim disallowed: sole-director companies are ineligible under HMRC rules.',
+      )
+    }
+    return notes
+  }
+
   override calculateCorporateTax(
     request: CountryTaxCalculationRequest,
     employerPayrollCost: number,
@@ -125,21 +174,44 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
     const base = super.calculateCorporateTax(request, employerPayrollCost)
     if (request.entityKind !== 'company' || base.taxableProfit <= 0) return base
     const profit = base.taxableProfit
+    const assocCount = request.associatedCompaniesCount ?? 0
+    const periodDays = request.accountingPeriodDays ?? 365
+    const scale = (periodDays / 365) / (assocCount + 1)
+    const lowerLimit = this.round(50_000 * scale)
+    const upperLimit = this.round(250_000 * scale)
     let nationalCit: number
     const breakdown: CountryTaxLineItem[] = []
-    if (profit <= 50_000) {
+    if (profit <= lowerLimit) {
       nationalCit = this.round(profit * 0.19)
-      breakdown.push({ code: 'uk_ct_small', label: 'UK Small Profits CT (19%)', base: profit, ratePercent: 19, amount: nationalCit })
-    } else if (profit >= 250_000) {
+      breakdown.push({
+        code: 'uk_ct_small',
+        label: `UK Small Profits CT (19%, limit £${lowerLimit.toFixed(2)})`,
+        base: profit,
+        ratePercent: 19,
+        amount: nationalCit,
+      })
+    } else if (profit >= upperLimit) {
       nationalCit = this.round(profit * 0.25)
-      breakdown.push({ code: 'uk_ct_main', label: 'UK Main Rate CT (25%)', base: profit, ratePercent: 25, amount: nationalCit })
+      breakdown.push({
+        code: 'uk_ct_main',
+        label: `UK Main Rate CT (25%, upper limit £${upperLimit.toFixed(2)})`,
+        base: profit,
+        ratePercent: 25,
+        amount: nationalCit,
+      })
     } else {
       const mainTax = this.round(profit * 0.25)
-      const marginalRelief = this.round((250_000 - profit) * (3 / 200))
+      const marginalRelief = this.round((upperLimit - profit) * (3 / 200))
       nationalCit = this.round(mainTax - marginalRelief)
       breakdown.push(
         { code: 'uk_ct_main', label: 'UK Main Rate CT (25%)', base: profit, ratePercent: 25, amount: mainTax },
-        { code: 'uk_ct_marginal_relief', label: 'UK Marginal Relief (3/200)', base: 250_000 - profit, ratePercent: 1.5, amount: -marginalRelief },
+        {
+          code: 'uk_ct_marginal_relief',
+          label: `UK Marginal Relief (3/200, upper limit £${upperLimit.toFixed(2)})`,
+          base: this.round(upperLimit - profit),
+          ratePercent: 1.5,
+          amount: -marginalRelief,
+        },
       )
     }
     return {
@@ -155,7 +227,8 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
 
   protected override buildVatReturnBoxes(t: {
     outputVat: number; reverseChargeOutputVat: number; deductibleInputVat: number; netVatPayable: number
-    totalTaxableSalesNet: number; totalPurchasesNet: number; intraEuSalesNet: number; exportsNet: number
+    totalTaxableSalesNet: number; totalPurchasesNet: number; reverseChargePurchasesNet: number
+    intraEuSalesNet: number; exportsNet: number
   }): Record<string, number> {
     const box1 = this.round(t.outputVat + t.reverseChargeOutputVat)
     const box2 = 0
@@ -168,7 +241,7 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
       box3_total_vat_due: box3,
       box4_vat_reclaimed: box4,
       box5_net_vat: box5,
-      box6_total_sales_ex_vat: Math.trunc(t.totalTaxableSalesNet),
+      box6_total_sales_ex_vat: Math.trunc(t.totalTaxableSalesNet + t.reverseChargePurchasesNet),
       box7_total_purchases_ex_vat: Math.trunc(t.totalPurchasesNet),
       box8_eu_supplies_xi: Math.trunc(t.intraEuSalesNet),
       box9_eu_acquisitions_xi: 0,
@@ -236,9 +309,14 @@ export class IeCountryFinanceHandler extends BaseCountryFinanceHandler {
       },
       statutoryNotes: [
         'Ireland 12.5% trading CT; 35% R&D credit from 2026; CGT cut 33% → 31% from 7 Oct 2026.',
-        'PRSI rose +0.15pp on 1 Oct 2026 (blended 4.2375% EE / 11.2875% ER); MyFutureFund 1.5% EE + 1.5% ER launched 1 Jan 2026.',
+        'PRSI rose +0.15pp on 1 Oct 2026 (blended 4.2375% EE / 11.2875% ER);'
+          + ' MyFutureFund 1.5% EE + 1.5% ER launched 1 Jan 2026.',
       ],
     }, deps)
+  }
+
+  protected override checkVatChecksum(vatNumber: string): boolean | null {
+    return verifyIeVatMod23(vatNumber)
   }
 
   protected override isEmployeeSocialDeductibleForPit(): boolean {
@@ -259,9 +337,42 @@ export class IeCountryFinanceHandler extends BaseCountryFinanceHandler {
     return this.round(prsi + usc + mff)
   }
 
+  override calculatePersonalAndDistribution(
+    request: CountryTaxCalculationRequest,
+    corporateTax: CountryTaxCalculationResult['corporateTax'],
+  ): CountryTaxCalculationResult['personalAndDistribution'] {
+    const res = super.calculatePersonalAndDistribution(request, corporateTax)
+    if (request.personalCapitalGain && request.personalCapitalGain.amount > 0) {
+      const gain = request.personalCapitalGain
+      const isPostCutoff = gain.disposalDate
+        ? gain.disposalDate >= '2026-10-07'
+        : request.taxYear >= 2027
+      const rate = isPostCutoff ? 31 : 33
+      const taxableGain = Math.max(0, gain.amount - 1_270)
+      const cgt = this.round((taxableGain * rate) / 100)
+      const isCrypto = gain.assetClass === 'crypto'
+      const code = isCrypto ? 'crypto_cgt' : 'capital_gains_tax'
+      const breakdown = res.breakdown.map(item =>
+        item.code === code
+          ? {
+              ...item,
+              label: `IE ${isCrypto ? 'Crypto-asset' : 'Capital gains'} tax (${rate}%`
+                + `, ${isPostCutoff ? 'on/after' : 'before'} 2026-10-07)`,
+              base: taxableGain,
+              ratePercent: rate,
+              amount: cgt,
+            }
+          : item,
+      )
+      return { ...res, capitalGainTax: cgt, breakdown }
+    }
+    return res
+  }
+
   protected override buildVatReturnBoxes(t: {
     outputVat: number; reverseChargeOutputVat: number; deductibleInputVat: number; netVatPayable: number
-    totalTaxableSalesNet: number; totalPurchasesNet: number; intraEuSalesNet: number; exportsNet: number
+    totalTaxableSalesNet: number; totalPurchasesNet: number; reverseChargePurchasesNet: number
+    intraEuSalesNet: number; exportsNet: number
   }): Record<string, number> {
     const t1 = this.round(t.outputVat + t.reverseChargeOutputVat)
     const t2 = t.deductibleInputVat
@@ -276,7 +387,7 @@ export class IeCountryFinanceHandler extends BaseCountryFinanceHandler {
   }
 }
 
-/** France (FR) 2026 — IS 15%/25%, PFU 31.4% (LFSS 2026), URSSAF/RGDU, mandatory 18-column pipe-delimited FEC export. */
+/** France (FR) 2026 — IS 15%/25%, PFU 31.4% (LFSS 2026), URSSAF/RGDU, 18-col FEC export. */
 export class FrCountryFinanceHandler extends BaseCountryFinanceHandler {
   constructor(deps: CountryFinanceDeps = {}) {
     super({
@@ -346,61 +457,40 @@ export class FrCountryFinanceHandler extends BaseCountryFinanceHandler {
         encoding: 'utf-8',
       },
       statutoryNotes: [
-        'LFSS 2026 raised PFU on dividends/shares/crypto from 30% to 31.4% (12.8% IR + 18.6% social levies); real estate stays 17.2%.',
+        'LFSS 2026 raised PFU on dividends/shares/crypto from 30% to 31.4%'
+          + ' (12.8% IR + 18.6% social levies); real estate stays 17.2%.',
         'Mandatory B2B e-invoice receipt via Plateforme Agréée (PA) live 1 Sept 2026; SME issuance 1 Sept 2027.',
-        'FEC export conforms to Art. A. 47 A-1 LPF: 18 columns, pipe delimiter, YYYYMMDD dates, comma decimals.',
+        'FEC draft follows Art. A. 47 A-1 LPF 18-column layout (pipe delimiter, YYYYMMDD, comma decimals).',
+        'CFE (Cotisation Fonciere des Entreprises) requires local cadastral rental value and municipal rate;'
+          + ' it is not approximated as a percentage of profit.',
       ],
     }, deps)
   }
 
+  protected override checkVatChecksum(vatNumber: string): boolean | null {
+    return verifyFrVatMod97(vatNumber)
+  }
+
+  protected override checkCompanyRegChecksum(value: string): boolean | null {
+    return verifyFrSirenOrSiret(value)
+  }
+
   override generateCountryExports(
     request: CountryTaxCalculationRequest,
-    summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
+    _summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
+    identifiers?: CountryIdentifierInput,
   ): CountryExportArtifact[] {
-    const columns = [
-      'JournalCode', 'JournalLib', 'EcritureNum', 'EcritureDate', 'CompteNum', 'CompteLib',
-      'CompAuxNum', 'CompAuxLib', 'PieceRef', 'PieceDate', 'EcritureLib', 'Debit', 'Credit',
-      'EcritureLet', 'DateLet', 'ValidDate', 'Montantdevise', 'Idevise',
+    const normalized = this.getNormalizedTransactions(request)
+    const normalizedReq = { ...request, invoices: normalized.invoices, receipts: normalized.receipts }
+    return [
+      renderFrFecExport(
+        normalizedReq,
+        this.spec,
+        d => this.formatDate(d),
+        (fields, rows) => this.renderCustomCsv(fields, rows),
+        (v, d) => this.round(v, d),
+        identifiers,
+      ),
     ]
-    const rows: Record<string, unknown>[] = []
-    let seq = 1
-    for (const inv of request.invoices) {
-      const dt = this.formatDate(inv.date)
-      const vatAmt = this.round((inv.netAmount * inv.vatRatePercent) / 100)
-      const gross = this.round(inv.netAmount + vatAmt)
-      const num = `VT${request.taxYear}${String(seq++).padStart(5, '0')}`
-      rows.push(
-        {
-          JournalCode: 'VT', JournalLib: 'Ventes', EcritureNum: num, EcritureDate: dt,
-          CompteNum: '411000', CompteLib: 'Clients', CompAuxNum: inv.id, CompAuxLib: inv.customerName,
-          PieceRef: inv.number, PieceDate: dt, EcritureLib: `Facture ${inv.number}`,
-          Debit: gross, Credit: 0, EcritureLet: '', DateLet: '', ValidDate: dt,
-          Montantdevise: gross, Idevise: inv.currency ?? 'EUR',
-        },
-        {
-          JournalCode: 'VT', JournalLib: 'Ventes', EcritureNum: num, EcritureDate: dt,
-          CompteNum: '706000', CompteLib: 'Prestations de services', CompAuxNum: '', CompAuxLib: '',
-          PieceRef: inv.number, PieceDate: dt, EcritureLib: `Facture ${inv.number}`,
-          Debit: 0, Credit: inv.netAmount, EcritureLet: '', DateLet: '', ValidDate: dt,
-          Montantdevise: inv.netAmount, Idevise: inv.currency ?? 'EUR',
-        },
-        {
-          JournalCode: 'VT', JournalLib: 'Ventes', EcritureNum: num, EcritureDate: dt,
-          CompteNum: '445710', CompteLib: 'TVA collectee', CompAuxNum: '', CompAuxLib: '',
-          PieceRef: inv.number, PieceDate: dt, EcritureLib: `TVA ${inv.number}`,
-          Debit: 0, Credit: vatAmt, EcritureLet: '', DateLet: '', ValidDate: dt,
-          Montantdevise: vatAmt, Idevise: inv.currency ?? 'EUR',
-        },
-      )
-    }
-    const content = this.renderCustomCsv(columns, rows)
-    return [{
-      id: this.spec.primaryExportDialect.id,
-      filename: `fr-fec-${request.taxYear}1231.txt`,
-      format: 'txt',
-      mimeType: 'text/plain; charset=utf-8',
-      dialect: this.spec.primaryExportDialect.dialectName,
-      content,
-    }, ...super.generateCountryExports(request, summary).filter(a => a.id !== this.spec.primaryExportDialect.id)]
   }
 }

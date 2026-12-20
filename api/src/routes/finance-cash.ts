@@ -37,14 +37,38 @@ import type { AssociationProposalPort } from '../services/finance-native-proposa
 import { registerFinanceReceiptCategoryRoutes } from './finance-cash-receipt-category.js'
 import { registerFinanceBankProposalRoutes } from './finance-bank-proposals.js'
 import { registerFinanceBankConnections } from './finance-bank-connections.js'
+import {
+  FinanceEntityError,
+  extractFinanceEntityQuery,
+  readFinanceEntityRef,
+} from '../services/finance-entities/scope.js'
 
 const base = '/api/v1/finance/cash'
 const empty = z.object({}).strict()
 const receiptParams = z.object({ id: z.string().uuid() }).strict()
 const historyQuery = z.object({ page: z.coerce.number().int().min(1).max(1000000).default(1) }).strict()
 const receiptReadAccess = [{ resourceType: 'finance_cash', action: 'view' }] as const
-const bookScope = (tenant: { organizationId: string; teamId?: string | null }) =>
-  ({ organizationId: tenant.organizationId, teamId: tenant.teamId! })
+const bookScope = (
+  tenant: { organizationId: string; teamId?: string | null },
+  entityRef?: string,
+) => ({
+  organizationId: tenant.organizationId,
+  teamId: tenant.teamId!,
+  ...(entityRef ? { entityId: entityRef } : {}),
+})
+const entityNotFound = (reply: Parameters<typeof sendApiError>[0], error: unknown) => {
+  if (error instanceof FinanceEntityError && error.code === 'not_found') {
+    return sendApiError(reply, 404, 'FINANCE_ENTITY_NOT_FOUND', 'Finance entity not found')
+  }
+  throw error
+}
+const readQueryAndEntity = (request: {
+  query?: unknown
+  headers: Record<string, string | string[] | undefined>
+}) => {
+  const { entityRef, rest } = extractFinanceEntityQuery(request.query)
+  return { entityRef: entityRef ?? readFinanceEntityRef(request), query: rest }
+}
 export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
   settlement?: () => SettlementProposalPort, lifecycle?: () => DocumentProposalPort, mail?: () => MailProposalPort,
   association?: () => AssociationProposalPort) {
@@ -65,18 +89,37 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
   registerFinanceBankConnections(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)
   app.get(base, (request, reply) => run(request, reply, false, async actor => {
-    const query = parse(FinanceCashQuerySchema, request.query, reply)
-    if (query) return readFinanceCash(deps.prisma, actor, query)
+    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const query = parse(FinanceCashQuerySchema, rawQuery, reply)
+    if (!query) return
+    try {
+      return await readFinanceCash(deps.prisma, actor, query, entityRef ? { entityId: entityRef } : undefined)
+    } catch (error) {
+      return entityNotFound(reply, error)
+    }
   }))
   app.post(base, { bodyLimit: 14 * 1024 * 1024 }, (request, reply) =>
     run(request, reply, true, async (actor, protect) => {
-      if (!parse(empty, request.query, reply)) return
+      const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+      if (!parse(empty, rawQuery, reply)) return
       const input = parse(FinanceCashRequestSchema, request.body, reply)
       if (!input) return
       try {
         return FinanceCashResultSchema.parse(
-          await saveFinanceCash(deps.prisma, actor, input.key, input.command, deps.fileService))
+          await saveFinanceCash(
+            deps.prisma,
+            actor,
+            input.key,
+            input.command,
+            deps.fileService,
+            undefined,
+            entityRef ? { entityId: entityRef } : undefined,
+          ),
+        )
       } catch (error) {
+        if (error instanceof FinanceEntityError && error.code === 'not_found') {
+          return sendApiError(reply, 404, 'FINANCE_ENTITY_NOT_FOUND', 'Finance entity not found')
+        }
         if (error instanceof FinanceCashError && error.code === 'storage_quota') {
           return sendApiError(reply, 507, 'STORAGE_QUOTA_EXCEEDED', 'STORAGE_QUOTA_EXCEEDED')
         }
@@ -99,17 +142,29 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
     }))
   app.post(base + '/statements/review', { bodyLimit: 1024 * 1024 }, (request, reply) =>
     run(request, reply, true, async (actor, protect) => {
-      if (!parse(empty, request.query, reply)) return
+      const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+      if (!parse(empty, rawQuery, reply)) return
       const input = parse(FinanceCashStatementInputSchema, request.body, reply)
       if (!input) return
-      return protect(receiptReadAccess, () => reviewBankStatement(deps.prisma, bookScope(actor.tenant), input))
+      try {
+        return await protect(receiptReadAccess, () =>
+          reviewBankStatement(deps.prisma, bookScope(actor.tenant, entityRef), input))
+      } catch (error) {
+        return entityNotFound(reply, error)
+      }
     }))
   app.get(base + '/statements/:id/original', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    if (!parse(empty, request.query, reply)) return
+    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    if (!parse(empty, rawQuery, reply)) return
     const params = parse(z.object({ id: z.string().uuid() }).strict(), request.params, reply)
     if (!params) return
-    const file = await protect([{ resourceType: 'finance_cash', action: 'view' }],
-      () => readBankStatementOriginal(deps.prisma, bookScope(actor.tenant), params.id, deps.fileService))
+    let file: Awaited<ReturnType<typeof readBankStatementOriginal>>
+    try {
+      file = await protect([{ resourceType: 'finance_cash', action: 'view' }],
+        () => readBankStatementOriginal(deps.prisma, bookScope(actor.tenant, entityRef), params.id, deps.fileService))
+    } catch (error) {
+      return entityNotFound(reply, error)
+    }
     reply.type('text/csv; charset=utf-8').header('Content-Disposition', "attachment; filename*=UTF-8''" +
       encodeURIComponent(file.filename).replace(/['()*]/g, c => '%' + c.charCodeAt(0).toString(16)))
     return reply.send(Buffer.from(file.original))
@@ -117,53 +172,75 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
   app.get(base + '/receipt-matches/:source/:id', (request, reply) => run(request, reply, false, async (actor, protect) => {
     const params = parse(receiptParams.extend({ source: z.enum(['receipt', 'entry']) }), request.params, reply)
     if (!params) return
-    const query = parse(historyQuery, request.query, reply)
+    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const query = parse(historyQuery, rawQuery, reply)
     if (!query) return
-    return protect(receiptReadAccess, async () =>
-      readCashReceiptMatches(deps.prisma, bookScope(actor.tenant), params.source, params.id, query.page))
+    try {
+      return await protect(receiptReadAccess, async () =>
+        readCashReceiptMatches(deps.prisma, bookScope(actor.tenant, entityRef), params.source, params.id, query.page))
+    } catch (error) {
+      return entityNotFound(reply, error)
+    }
   }))
   app.get(base + '/receipts/:id', (request, reply) => run(request, reply, false, async (actor, protect) => {
     const params = parse(receiptParams, request.params, reply)
     if (!params) return
-    const query = parse(historyQuery, request.query, reply)
+    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    const query = parse(historyQuery, rawQuery, reply)
     if (!query) return
     const version = request.headers[FINANCE_CASH_RECEIPT_DETAIL_HEADER]
     if (version !== undefined && version !== '2' && version !== FINANCE_CASH_RECEIPT_DETAIL_VERSION) {
       return sendApiError(reply, 400, 'FINANCE_CASH_RECEIPT_CONTRACT_INVALID', 'FINANCE_CASH_RECEIPT_CONTRACT_INVALID')
     }
-    return protect(receiptReadAccess, async () => {
-      const scope = bookScope(actor.tenant)
-      const [write, post, revoke, link] = await Promise.all([
-        canUseFinanceCashAction(deps.prisma, actor, 'edit'), canUseFinanceCashAction(deps.prisma, actor, 'create'),
-        canUseFinanceCashAction(deps.prisma, actor, 'revoke'), canUseFinanceCashAction(deps.prisma, actor, 'link'),
-      ])
-      const detail = await readCashReceipt(deps.prisma, scope, params.id, query.page, {
-        write, post, void: revoke, link,
+    try {
+      return await protect(receiptReadAccess, async () => {
+        const scope = bookScope(actor.tenant, entityRef)
+        const [write, post, revoke, link] = await Promise.all([
+          canUseFinanceCashAction(deps.prisma, actor, 'edit'), canUseFinanceCashAction(deps.prisma, actor, 'create'),
+          canUseFinanceCashAction(deps.prisma, actor, 'revoke'), canUseFinanceCashAction(deps.prisma, actor, 'link'),
+        ])
+        const detail = await readCashReceipt(deps.prisma, scope, params.id, query.page, {
+          write, post, void: revoke, link,
+        })
+        if (version === undefined) return legacyReceiptDetail(omitPrintedDetails(detail))
+        const current = version === '2' ? { ...omitPrintedDetails(detail), contractVersion: 2 as const }
+          : { ...detail, contractVersion: 3 as const }
+        if (!deps.personDisplays) return current
+        const actorIds = [...new Set(detail.history.flatMap(event => event.actorId ? [event.actorId] : []))]
+        try {
+          const names = await organizationPersonNames(deps.prisma,
+            {
+              organizationId: scope.organizationId,
+              teamId: scope.teamId,
+              uoaIdentity: actor.actionContext.uoaIdentity,
+            }, deps.personDisplays)(actorIds)
+          return { ...current, history: current.history.map(event => {
+            const actorName = event.actorId && names.get(event.actorId)
+            return actorName ? { ...event, actorName } : event
+          }) }
+        } catch (error) {
+          if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterUnavailableError) return current
+          throw error
+        }
       })
-      if (version === undefined) return legacyReceiptDetail(omitPrintedDetails(detail))
-      const current = version === '2' ? { ...omitPrintedDetails(detail), contractVersion: 2 as const }
-        : { ...detail, contractVersion: 3 as const }
-      if (!deps.personDisplays) return current
-      const actorIds = [...new Set(detail.history.flatMap(event => event.actorId ? [event.actorId] : []))]
-      try {
-        const names = await organizationPersonNames(deps.prisma,
-          { ...scope, uoaIdentity: actor.actionContext.uoaIdentity }, deps.personDisplays)(actorIds)
-        return { ...current, history: current.history.map(event => {
-          const actorName = event.actorId && names.get(event.actorId)
-          return actorName ? { ...event, actorName } : event
-        }) }
-      } catch (error) {
-        if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterUnavailableError) return current
-        throw error
-      }
-    })
+    } catch (error) {
+      return entityNotFound(reply, error)
+    }
   }))
   app.get(base + '/receipts/:id/original', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    if (!parse(empty, request.query, reply)) return
+    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    if (!parse(empty, rawQuery, reply)) return
     const params = parse(receiptParams, request.params, reply)
     if (!params) return
-    const file = await protect(receiptReadAccess,
-      async () => readCashReceiptOriginal(deps.prisma, bookScope(actor.tenant), params.id, deps.fileService))
+    let file: Awaited<ReturnType<typeof readCashReceiptOriginal>>
+    try {
+      file = await protect(receiptReadAccess,
+        async () => readCashReceiptOriginal(
+          deps.prisma, bookScope(actor.tenant, entityRef), params.id, deps.fileService,
+        ))
+    } catch (error) {
+      return entityNotFound(reply, error)
+    }
     const filename = Buffer.from(file.filename, 'utf8').toString('utf8')
     reply.type(file.mime).header('Content-Disposition', fileContentDisposition('attachment', filename))
       .header('Content-Security-Policy', "default-src 'none'; sandbox").header('Referrer-Policy', 'no-referrer')

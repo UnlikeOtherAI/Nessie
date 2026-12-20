@@ -7,7 +7,7 @@ import {
   CreateRegisterMonitorInputSchema,
   UpdateComplianceObligationInputSchema,
 } from '@nessie/schemas/finance-compliance'
-import { sendApiError } from '../lib/api.js'
+import { createApiResponse, sendApiError } from '../lib/api.js'
 import {
   createFinanceNativeRouteBoundary,
   parseFinanceNativeTransport as parse,
@@ -130,7 +130,7 @@ export function registerFinanceComplianceRoutes(app: FastifyInstance, deps: Rout
         const obligation = await protect(writeAccess, () =>
           createComplianceObligation(deps.prisma, tenantScope(actor.tenant), body),
         )
-        return reply.status(201).send(obligation)
+        return reply.status(201).send(createApiResponse(obligation))
       } catch (error) {
         return sendComplianceError(reply, error)
       }
@@ -161,7 +161,7 @@ export function registerFinanceComplianceRoutes(app: FastifyInstance, deps: Rout
         const monitor = await protect(writeAccess, () =>
           upsertRegisterMonitor(deps.prisma, tenantScope(actor.tenant), body),
         )
-        return reply.status(201).send(monitor)
+        return reply.status(201).send(createApiResponse(monitor))
       } catch (error) {
         return sendComplianceError(reply, error)
       }

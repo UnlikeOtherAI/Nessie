@@ -125,7 +125,11 @@ describe('worker finance-register-sync sweep & reminders', () => {
     const obligationUpdates: unknown[] = []
 
     const fakeTx = {
-      financeRegisterMonitor: { update: async () => ({}) },
+      financeRegisterMonitor: {
+        findUnique: async () => ({ configVersion: 1, lastCheckedAt: null, lastSnapshotJson: { legalName: 'Old Name s.r.o.', vatStatus: 'not_registered' } }),
+        updateMany: async () => ({ count: 1 }),
+        update: async () => ({}),
+      },
       financeRegisterChangeEvent: {
         create: async ({ data }: { data: unknown }) => {
           createdEvents.push(data)
@@ -163,8 +167,10 @@ describe('worker finance-register-sync sweep & reminders', () => {
           countryCode: 'CZ',
           externalCompanyId: '27082440',
           pollIntervalHours: 12,
+          configVersion: 1,
           lastCheckedAt: null,
           lastSnapshotJson: { legalName: 'Old Name s.r.o.', vatStatus: 'not_registered' },
+          entity: { id: 'ent-1', countryCode: 'CZ', reportingTimezone: 'Europe/Prague' },
         }],
         update: async () => ({}),
       },
@@ -174,6 +180,7 @@ describe('worker finance-register-sync sweep & reminders', () => {
           dueDate: '2026-08-07',
           status: 'upcoming',
           reminderDaysBefore: [30, 14, 7, 1],
+          entity: { reportingTimezone: 'Europe/Prague' },
         }],
         update: async ({ data }: { data: unknown }) => {
           obligationUpdates.push(data)
@@ -204,5 +211,6 @@ describe('worker finance-register-sync sweep & reminders', () => {
       vatRegistered: true,
     })
     assert.equal(obligationUpdates.length, 1)
+    assert.ok((obligationUpdates[0] as { lastRemindedAt?: Date }).lastRemindedAt instanceof Date)
   })
 })

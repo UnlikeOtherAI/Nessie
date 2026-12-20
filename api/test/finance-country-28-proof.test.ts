@@ -36,17 +36,17 @@ const DEMO_FIXTURES: Record<EuUkCountryCode, CountryDemoFixture> = {
   BG: { entityName: 'SofiaDev EOOD', currency: 'EUR', vatRate: 20, scale: 1, identifiers: { vatNumber: 'BG123456789', companyRegistrationNumber: '123456789', personalTin: '8501011234' }, invalidVat: 'BG1234', expectedExportContains: 'NessieCountryTaxExport' },
   CY: { entityName: 'LimassolCloud Ltd', currency: 'EUR', vatRate: 19, scale: 1, identifiers: { vatNumber: 'CY12345678A', companyRegistrationNumber: 'HE123456', personalTin: '12345678A' }, invalidVat: 'CY123', expectedExportContains: 'NessieCountryTaxExport' },
   CZ: { entityName: 'PrahaSoft s.r.o.', currency: 'CZK', vatRate: 21, scale: 25, identifiers: { vatNumber: 'CZ27082440', companyRegistrationNumber: '27082440', personalTin: '8501011234' }, invalidVat: 'CZ123', expectedExportContains: '<DPHKH1 verzePis="01.02">' },
-  DE: { entityName: 'BerlinCloud GmbH', currency: 'EUR', vatRate: 19, scale: 1, identifiers: { vatNumber: 'DE123456789', companyRegistrationNumber: 'HRB 123456B', personalTin: '12345678901' }, invalidVat: 'DE1234', expectedExportContains: '"EXTF";700;21;"Buchungsstapel";13;' },
+  DE: { entityName: 'BerlinCloud GmbH', currency: 'EUR', vatRate: 19, scale: 1, identifiers: { vatNumber: 'DE129274202', companyRegistrationNumber: 'HRB 123456B', personalTin: '12345678901' }, invalidVat: 'DE1234', expectedExportContains: '"EXTF";700;21;"Buchungsstapel";13;' },
   DK: { entityName: 'NordicByte ApS', currency: 'DKK', vatRate: 25, scale: 7.5, identifiers: { vatNumber: 'DK12345678', companyRegistrationNumber: '12345678', personalTin: '010185-1234' }, invalidVat: 'DK123', expectedExportContains: 'NessieCountryTaxExport' },
   EE: { entityName: 'DemoTech OÜ', currency: 'EUR', vatRate: 24, scale: 1, identifiers: { vatNumber: 'EE100000007', companyRegistrationNumber: '12345678', personalTin: '37605030299' }, invalidVat: 'EE123', expectedExportContains: 'NessieCountryTaxExport', expectDistributedModel: 'distributed_profit' },
   ES: { entityName: 'MadridSoft S.L.', currency: 'EUR', vatRate: 21, scale: 1, identifiers: { vatNumber: 'ESB12345674', companyRegistrationNumber: 'B12345674', personalTin: '12345678Z' }, invalidVat: 'ES123', expectedExportContains: '15-03-2026' },
-  FI: { entityName: 'HelsinkiApps Oy', currency: 'EUR', vatRate: 25.5, scale: 1, identifiers: { vatNumber: 'FI20774740', companyRegistrationNumber: '1234567-8', personalTin: '010185-123A' }, invalidVat: 'FI123', expectedExportContains: 'NessieCountryTaxExport' },
-  FR: { entityName: 'Atelier Numérique SAS', currency: 'EUR', vatRate: 20, scale: 1, identifiers: { vatNumber: 'FR12345678901', companyRegistrationNumber: '123456789', personalTin: '1234567890123' }, invalidVat: 'FR123', expectedExportContains: 'JournalCode|JournalLib|EcritureNum|EcritureDate|' },
-  GB: { entityName: 'Acme Digital Ltd', currency: 'GBP', vatRate: 20, scale: 1, identifiers: { vatNumber: 'GB123456789', companyRegistrationNumber: '12345678', personalTin: 'AB123456C' }, invalidVat: 'GB12', expectedExportContains: '"box1_vat_due_sales"' },
+  FI: { entityName: 'HelsinkiApps Oy', currency: 'EUR', vatRate: 25.5, scale: 1, identifiers: { vatNumber: 'FI20774740', companyRegistrationNumber: '0112038-9', personalTin: '010185-123A' }, invalidVat: 'FI123', expectedExportContains: 'NessieCountryTaxExport' },
+  FR: { entityName: 'Atelier Numérique SAS', currency: 'EUR', vatRate: 20, scale: 1, identifiers: { vatNumber: 'FR27552032534', companyRegistrationNumber: '552032534', personalTin: '1234567890123' }, invalidVat: 'FR123', expectedExportContains: 'JournalCode|JournalLib|EcritureNum|EcritureDate|' },
+  GB: { entityName: 'Acme Digital Ltd', currency: 'GBP', vatRate: 20, scale: 1, identifiers: { vatNumber: 'GB999999973', companyRegistrationNumber: '12345678', personalTin: 'AB123456C' }, invalidVat: 'GB12', expectedExportContains: '"box1_vat_due_sales"' },
   GR: { entityName: 'AegeanCloud IKE', currency: 'EUR', vatRate: 24, scale: 1, identifiers: { vatNumber: 'EL094014201', companyRegistrationNumber: '123456789012', personalTin: '123456789' }, invalidVat: 'GR123456789', expectedExportContains: 'NessieCountryTaxExport' },
   HR: { entityName: 'ZagrebCode d.o.o.', currency: 'EUR', vatRate: 25, scale: 1, identifiers: { vatNumber: 'HR12345678903', companyRegistrationNumber: '080123453', personalTin: '12345678903' }, invalidVat: 'HR123', expectedExportContains: 'NessieCountryTaxExport' },
   HU: { entityName: 'BudapestTech Kft.', currency: 'HUF', vatRate: 27, scale: 400, identifiers: { vatNumber: 'HU12345678', companyRegistrationNumber: '01-09-123456', personalTin: '8123456789' }, invalidVat: 'HU123', expectedExportContains: 'NessieCountryTaxExport' },
-  IE: { entityName: 'DublinCloud Ltd', currency: 'EUR', vatRate: 23, scale: 1, identifiers: { vatNumber: 'IE1234567FA', companyRegistrationNumber: '654321', personalTin: '1234567FA' }, invalidVat: 'IE123', expectedExportContains: 'NessieCountryTaxExport' },
+  IE: { entityName: 'DublinCloud Ltd', currency: 'EUR', vatRate: 23, scale: 1, identifiers: { vatNumber: 'IE1234567T', companyRegistrationNumber: '654321', personalTin: '1234567FA' }, invalidVat: 'IE123', expectedExportContains: 'NessieCountryTaxExport' },
   IT: { entityName: 'MilanoTech S.r.l.', currency: 'EUR', vatRate: 22, scale: 1, identifiers: { vatNumber: 'IT01234567897', companyRegistrationNumber: '01234567897', personalTin: 'RSSMRA85M01H501Z' }, invalidVat: 'IT123', expectedExportContains: 'NessieCountryTaxExport' },
   LT: { entityName: 'VilniusStack UAB', currency: 'EUR', vatRate: 21, scale: 1, identifiers: { vatNumber: 'LT100001234512', companyRegistrationNumber: '301234567', personalTin: '38501010012' }, invalidVat: 'LT123', expectedExportContains: 'NessieCountryTaxExport' },
   LU: { entityName: 'LuxFinTech S.à r.l.', currency: 'EUR', vatRate: 17, scale: 1, identifiers: { vatNumber: 'LU26375245', companyRegistrationNumber: 'B123456', personalTin: '1985010112345' }, invalidVat: 'LU123', expectedExportContains: 'version="FAIA-2.01"' },
@@ -121,11 +121,14 @@ for (const cc of EU_UK_COUNTRY_CODES) {
     // VAT proof: domestic output + reverse charge output - deductible input (entertainment 0% deductible)
     const expectedOutputVat = Math.round(Math.round(180_000 * fx.scale) * fx.vatRate) / 100
     const expectedRcVat = Math.round(Math.round(10_000 * fx.scale) * fx.vatRate) / 100
-    const expectedInputVat = Math.round((Math.round(30_000 * fx.scale) + Math.round(10_000 * fx.scale)) * fx.vatRate) / 100
+    const expectedInputVat = Math.round(
+      (Math.round(30_000 * fx.scale) + Math.round(10_000 * fx.scale)) * fx.vatRate,
+    ) / 100
     assert.equal(parsed.vat.outputVat, expectedOutputVat)
     assert.equal(parsed.vat.reverseChargeOutputVat, expectedRcVat)
     assert.equal(parsed.vat.deductibleInputVat, expectedInputVat)
-    assert.equal(parsed.vat.netVatPayable, Math.round((expectedOutputVat + expectedRcVat - expectedInputVat) * 100) / 100)
+    const expectedNetVat = Math.round((expectedOutputVat + expectedRcVat - expectedInputVat) * 100) / 100
+    assert.equal(parsed.vat.netVatPayable, expectedNetVat)
 
     // Payroll proof: exact net pay identity & positive employer cost
     assert.equal(parsed.payroll.employees.length, 1)
@@ -147,11 +150,13 @@ for (const cc of EU_UK_COUNTRY_CODES) {
       parsed.corporateTax.netProfitAfterTax,
     )
 
-    // Personal dividend, CGT/crypto, sole trader proof
-    assert.equal(
-      Math.round((parsed.personalAndDistribution.dividendGross - parsed.personalAndDistribution.dividendTaxWithheld) * 100) / 100,
-      parsed.personalAndDistribution.dividendNetCash,
-    )
+    // Personal dividend, CGT/crypto, sole trader proof (distributed-profit CIT deducts from gross allocation)
+    const distCit = fx.expectDistributedModel === 'distributed_profit' ? parsed.corporateTax.totalCorporateTax : 0
+    const expectedDivNet = Math.round(
+      (parsed.personalAndDistribution.dividendGross - distCit - parsed.personalAndDistribution.dividendTaxWithheld)
+      * 100,
+    ) / 100
+    assert.equal(expectedDivNet, parsed.personalAndDistribution.dividendNetCash)
     assert.ok(parsed.personalAndDistribution.soleTraderNetTakeHome > 0, `${cc} sole trader take-home > 0`)
 
     // Statutory export artifact proof
@@ -191,7 +196,7 @@ test('country-specific statutory edge cases: GB marginal relief, DE DATEV field 
   const dkOut = registry.get('DK').calculateTaxSuite(buildDemoRequest('DK', DEMO_FIXTURES.DK))
   assert.equal(dkOut.result.payroll.totalEmployerSocialContributions, 4_924)
 
-  // MT: 35% headline with 6/7ths shareholder imputation refund = 5% net effective rate
+  // MT (P0.3): Company CIT stays 35% (€35,000) when no dividend is declared; 6/7ths refund is separate
   const mtReq = CountryTaxCalculationRequestSchema.parse({
     countryCode: 'MT', taxYear: 2026, entityKind: 'company', entityName: 'Harbourline Tech Ltd',
     vatRegistered: true, isSme: true,
@@ -199,7 +204,91 @@ test('country-specific statutory edge cases: GB marginal relief, DE DATEV field 
     receipts: [], employees: [],
   })
   const mtOut = registry.get('MT').calculateTaxSuite(mtReq)
-  assert.equal(mtOut.result.corporateTax.totalCorporateTax, 5_000)
+  assert.equal(mtOut.result.corporateTax.totalCorporateTax, 35_000)
+  assert.equal(mtOut.result.corporateTax.shareholderRefundEstimate, 0)
+
+  // Astra statutory regression vectors (P1.1-P1.18):
+  // FI 2027 18% CIT
+  const fi2027 = registry.get('FI').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'FI', taxYear: 2027, entityKind: 'company', entityName: 'Suomi Oy',
+    vatRegistered: true, isSme: true,
+    invoices: [{ id: '1', date: '2027-06-01', number: 'FI-1', customerName: 'C', customerCountry: 'FI', netAmount: 100_000, vatRatePercent: 25.5, vatTreatment: 'domestic_standard' }],
+    receipts: [], employees: [],
+  }))
+  assert.equal(fi2027.result.corporateTax.totalCorporateTax, 18_000)
+
+  // IE pre-7-Oct-2026 CGT 33% -> (11270 - 1270) * 33% = 3300
+  const ieCgt = registry.get('IE').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'IE', taxYear: 2026, entityKind: 'personal', entityName: 'Irish Individual',
+    vatRegistered: false, isSme: true, invoices: [], receipts: [], employees: [],
+    personalCapitalGain: { amount: 11_270, assetClass: 'listed_shares', disposalDate: '2026-05-01' },
+  }))
+  assert.equal(ieCgt.result.personalAndDistribution.capitalGainTax, 3_300)
+
+  // UK marginal relief with 3 associated companies -> £25,000 on £100k; sole director disallowed EA
+  const ukAssoc = registry.get('GB').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'GB', taxYear: 2026, entityKind: 'company', entityName: 'Assoc UK Ltd',
+    vatRegistered: true, isSme: true, associatedCompaniesCount: 3, claimEmploymentAllowance: true,
+    invoices: [{ id: '1', date: '2026-06-01', number: 'UK-A', customerName: 'C', customerCountry: 'GB', netAmount: 156_750, vatRatePercent: 20, vatTreatment: 'domestic_standard' }],
+    receipts: [],
+    employees: [{ id: 'd1', name: 'Sole Director', annualGrossSalary: 50_000, isDirector: true }],
+  }))
+  assert.equal(ukAssoc.result.payroll.employmentAllowanceApplied, 0)
+  assert.equal(ukAssoc.result.corporateTax.totalCorporateTax, 25_000)
+
+  // SK 5-tier minimum tax (€6m rev, €1k profit -> €11,520)
+  const skMin = registry.get('SK').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'SK', taxYear: 2026, entityKind: 'company', entityName: 'SK Big s.r.o.',
+    vatRegistered: true, isSme: false, annualTurnoverOverride: 6_000_000,
+    invoices: [{ id: '1', date: '2026-06-01', number: 'SK-1', customerName: 'C', customerCountry: 'SK', netAmount: 1_000, vatRatePercent: 23, vatTreatment: 'domestic_standard' }],
+    receipts: [], employees: [],
+  }))
+  assert.equal(skMin.result.corporateTax.totalCorporateTax, 11_520)
+
+  // ES €2m ERD SME (23% -> €23,000) & FR €11m turnover (25% -> €25,000)
+  const esSme = registry.get('ES').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'ES', taxYear: 2026, entityKind: 'company', entityName: 'ES S.L.',
+    vatRegistered: true, isSme: true, annualTurnoverOverride: 2_000_000,
+    invoices: [{ id: '1', date: '2026-06-01', number: 'ES-1', customerName: 'C', customerCountry: 'ES', netAmount: 100_000, vatRatePercent: 21, vatTreatment: 'domestic_standard' }],
+    receipts: [], employees: [],
+  }))
+  assert.equal(esSme.result.corporateTax.totalCorporateTax, 23_000)
+
+  const frBig = registry.get('FR').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'FR', taxYear: 2026, entityKind: 'company', entityName: 'FR SAS',
+    vatRegistered: true, isSme: true, annualTurnoverOverride: 11_000_000,
+    invoices: [{ id: '1', date: '2026-06-01', number: 'FR-1', customerName: 'C', customerCountry: 'FR', netAmount: 100_000, vatRatePercent: 20, vatTreatment: 'domestic_standard' }],
+    receipts: [], employees: [],
+  }))
+  assert.equal(frBig.result.corporateTax.totalCorporateTax, 25_000)
+
+  // DE Munich 490% Hebesatz -> €17,150 GewSt & CY €100k salary -> €8,713.55 employee social
+  const deMunich = registry.get('DE').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'DE', taxYear: 2026, entityKind: 'company', entityName: 'Munich GmbH',
+    vatRegistered: true, isSme: true, localMultiplier: 490,
+    invoices: [{ id: '1', date: '2026-06-01', number: 'DE-M', customerName: 'C', customerCountry: 'DE', netAmount: 100_000, vatRatePercent: 19, vatTreatment: 'domestic_standard' }],
+    receipts: [], employees: [],
+  }))
+  assert.equal(
+    deMunich.result.corporateTax.breakdown.find(item => item.code === 'local_trade_tax')?.amount,
+    17_150,
+  )
+  assert.equal(deMunich.result.corporateTax.surchargesAndLocalTradeTax, 17_975)
+
+  const cyPay = registry.get('CY').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'CY', taxYear: 2026, entityKind: 'company', entityName: 'CY Ltd',
+    vatRegistered: true, isSme: true, invoices: [], receipts: [],
+    employees: [{ id: 'e1', name: 'Exec', annualGrossSalary: 100_000 }],
+  }))
+  assert.equal(cyPay.result.payroll.totalEmployeeSocialContributions, 8_713.55)
+
+  // NL 15% dividend WHT (€15,000 on €100k)
+  const nlDiv = registry.get('NL').calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+    countryCode: 'NL', taxYear: 2026, entityKind: 'company', entityName: 'NL BV',
+    vatRegistered: true, isSme: true, invoices: [], receipts: [], employees: [],
+    dividendDistribution: { grossAmount: 100_000, recipientKind: 'resident_individual' },
+  }))
+  assert.equal(nlDiv.result.personalAndDistribution.dividendTaxWithheld, 15_000)
 })
 
 test('injectable DI override via registry.fork().override() customises tax & export without mutating default registry', async () => {
@@ -209,7 +298,7 @@ test('injectable DI override via registry.fork().override() customises tax & exp
       employerPayrollCost: number,
     ) {
       // Munich Hebesatz 490% -> GewSt = 3.5% * 4.9 = 17.15% (vs Berlin 410% = 14.35%)
-      const base = super.calculateCorporateTax({ ...request, localMultiplier: 490 / 4.1 }, employerPayrollCost)
+      const base = super.calculateCorporateTax({ ...request, localMultiplier: 490 }, employerPayrollCost)
       return base
     }
 
@@ -225,7 +314,7 @@ test('injectable DI override via registry.fork().override() customises tax & exp
       return base.map(art => ({
         ...art,
         dialect: 'DATEV EXTF v700 (Munich Override)',
-        content: Buffer.from(art.content.toString('utf8').replace('"Nessie Export"', '"Munich Override"'), 'utf8'),
+        content: Buffer.from(art.content.toString('utf8').replace('"Nessie"', '"Munich Override"'), 'utf8'),
       }))
     }
   }

@@ -87,10 +87,15 @@ export async function getFinanceEntity(
   return serializeEntity(row)
 }
 
+export type CreateFinanceEntityOptions = {
+  adoptLegacyDefaultBook?: boolean
+}
+
 export async function createFinanceEntity(
   db: PrismaClient,
   scope: Scope,
   rawInput: FinanceEntityCreateInput,
+  options: CreateFinanceEntityOptions = {},
 ): Promise<FinanceEntity> {
   const input = FinanceEntityCreateInputSchema.parse(rawInput)
   return db.$transaction(async tx => {
@@ -116,7 +121,72 @@ export async function createFinanceEntity(
       where: { organizationId_teamId_bookKey: { ...scope, bookKey: DEFAULT_FINANCE_ENTITY_KEY } },
       select: { id: true },
     })
-    const bookKey = existingCount === 0 && !defaultBookTaken ? DEFAULT_FINANCE_ENTITY_KEY : id
+
+    let bookKey: string = id
+    if (existingCount === 0 && !defaultBookTaken) {
+      const [legacyCashBook, legacyGlBook] = await Promise.all([
+        tx.financeCashBook.findUnique({
+          where: { organizationId_teamId_entityKey: { ...scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY } },
+          select: { id: true, entityId: true, currency: true },
+        }),
+        tx.financeGeneralLedgerBook.findUnique({
+          where: { organizationId_teamId_entityKey: { ...scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY } },
+          select: { id: true, entityId: true, currency: true },
+        }),
+      ])
+      const requestedCurrency = input.currency.toUpperCase()
+      const glMismatch = legacyGlBook !== null
+        && legacyGlBook.entityId === null
+        && legacyGlBook.currency.toUpperCase() !== requestedCurrency
+
+      if (!legacyCashBook && !glMismatch) {
+        bookKey = DEFAULT_FINANCE_ENTITY_KEY
+      } else if (legacyCashBook && legacyCashBook.entityId === null && !glMismatch) {
+        const [accountCurrencies, receiptCurrencies] = await Promise.all([
+          tx.financeCashAccount.findMany({
+            where: { bookId: legacyCashBook.id },
+            select: { currency: true },
+            distinct: ['currency'],
+          }),
+          tx.financeCashReceipt.findMany({
+            where: { bookId: legacyCashBook.id },
+            select: { currency: true },
+            distinct: ['currency'],
+          }),
+        ])
+        const hasActivity = accountCurrencies.length > 0 || receiptCurrencies.length > 0
+        const hasBookCurrencyMismatch = legacyCashBook.currency !== null
+          && legacyCashBook.currency.toUpperCase() !== requestedCurrency
+        const hasItemCurrencyMismatch = accountCurrencies.some(
+          row => row.currency.toUpperCase() !== requestedCurrency,
+        ) || receiptCurrencies.some(row => row.currency.toUpperCase() !== requestedCurrency)
+        const matchesCurrency = !hasBookCurrencyMismatch && !hasItemCurrencyMismatch
+        const canAdoptLegacy = matchesCurrency && (
+          options.adoptLegacyDefaultBook === true
+          || (options.adoptLegacyDefaultBook !== false && (!hasActivity || matchesCurrency))
+        )
+        if (canAdoptLegacy) {
+          bookKey = DEFAULT_FINANCE_ENTITY_KEY
+        }
+      }
+
+      if (bookKey !== DEFAULT_FINANCE_ENTITY_KEY) {
+        const candidate = slug.slice(0, 64)
+        const [slugBookTaken, cashBookTaken] = await Promise.all([
+          tx.financeEntity.findUnique({
+            where: { organizationId_teamId_bookKey: { ...scope, bookKey: candidate } },
+            select: { id: true },
+          }),
+          tx.financeCashBook.findUnique({
+            where: { organizationId_teamId_entityKey: { ...scope, entityKey: candidate } },
+            select: { id: true },
+          }),
+        ])
+        bookKey = candidate !== DEFAULT_FINANCE_ENTITY_KEY && !slugBookTaken && !cashBookTaken
+          ? candidate
+          : id
+      }
+    }
 
     const created = await tx.financeEntity.create({
       data: {
@@ -176,12 +246,44 @@ export async function updateFinanceEntity(
     })
     if (!existing) throw new FinanceEntityError('not_found')
 
-    if (input.isDefault === true) {
+    if (input.isDefault === true && existing.archivedAt !== null && input.archived !== false) {
+      throw new FinanceEntityError('invalid')
+    }
+
+    if (input.currency !== undefined && input.currency.toUpperCase() !== existing.currency.toUpperCase()) {
+      const [cashBook, glBook] = await Promise.all([
+        tx.financeCashBook.findUnique({
+          where: { organizationId_teamId_entityKey: { ...scope, entityKey: existing.bookKey } },
+          select: { id: true },
+        }),
+        tx.financeGeneralLedgerBook.findUnique({
+          where: { organizationId_teamId_entityKey: { ...scope, entityKey: existing.bookKey } },
+          select: { id: true },
+        }),
+      ])
+      const [cashAccounts, cashReceipts, glOperations] = await Promise.all([
+        cashBook ? tx.financeCashAccount.count({ where: { bookId: cashBook.id } }) : 0,
+        cashBook ? tx.financeCashReceipt.count({ where: { bookId: cashBook.id } }) : 0,
+        glBook ? tx.financeGeneralLedgerOperation.count({ where: { bookId: glBook.id } }) : 0,
+      ])
+      if (cashAccounts > 0 || cashReceipts > 0 || glOperations > 0) {
+        throw new FinanceEntityError('currency_locked')
+      }
+    }
+
+    const promotingDefault = input.isDefault === true && input.archived !== true
+    if (promotingDefault) {
       await tx.financeEntity.updateMany({
         where: { organizationId: scope.organizationId, teamId: scope.teamId, isDefault: true, id: { not: entityId } },
         data: { isDefault: false },
       })
     }
+
+    const nextIsDefault = input.archived === true
+      ? false
+      : input.isDefault !== undefined
+        ? input.isDefault
+        : existing.isDefault
 
     const updated = await tx.financeEntity.update({
       where: { id: entityId },
@@ -201,10 +303,61 @@ export async function updateFinanceEntity(
         ...(input.fiscalYearStartMonth !== undefined ? { fiscalYearStartMonth: input.fiscalYearStartMonth } : {}),
         ...(input.fiscalYearStartDay !== undefined ? { fiscalYearStartDay: input.fiscalYearStartDay } : {}),
         ...(input.reportingTimezone !== undefined ? { reportingTimezone: input.reportingTimezone } : {}),
-        ...(input.isDefault !== undefined ? { isDefault: input.isDefault } : {}),
+        isDefault: nextIsDefault,
         ...(input.archived !== undefined ? { archivedAt: input.archived ? new Date() : null } : {}),
       },
     })
+
+    if (input.archived === true) {
+      await tx.financeRegisterMonitor.updateMany({
+        where: { organizationId: scope.organizationId, teamId: scope.teamId, entityId },
+        data: { enabled: false },
+      })
+      const activeDefault = await tx.financeEntity.findFirst({
+        where: {
+          organizationId: scope.organizationId,
+          teamId: scope.teamId,
+          archivedAt: null,
+          isDefault: true,
+        },
+        select: { id: true },
+      })
+      if (!activeDefault) {
+        const oldestActive = await tx.financeEntity.findFirst({
+          where: {
+            organizationId: scope.organizationId,
+            teamId: scope.teamId,
+            archivedAt: null,
+            id: { not: entityId },
+          },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          select: { id: true },
+        })
+        if (oldestActive) {
+          await tx.financeEntity.update({
+            where: { id: oldestActive.id },
+            data: { isDefault: true },
+          })
+        }
+      }
+    }
+
+    const bookSync: {
+      currency?: string
+      reportingTimezone?: string
+      financialYearMonth?: number
+      financialYearDay?: number
+    } = {}
+    if (input.currency !== undefined) bookSync.currency = input.currency
+    if (input.reportingTimezone !== undefined) bookSync.reportingTimezone = input.reportingTimezone
+    if (input.fiscalYearStartMonth !== undefined) bookSync.financialYearMonth = input.fiscalYearStartMonth
+    if (input.fiscalYearStartDay !== undefined) bookSync.financialYearDay = input.fiscalYearStartDay
+    if (Object.keys(bookSync).length > 0) {
+      await tx.financeCashBook.updateMany({
+        where: { organizationId: scope.organizationId, teamId: scope.teamId, entityKey: existing.bookKey },
+        data: bookSync,
+      })
+    }
 
     return serializeEntity(updated)
   })

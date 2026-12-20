@@ -5,7 +5,11 @@ import {
 } from '@nessie/schemas/finance-cash'
 import { latestClosedCashPeriod } from './bank-period.js'
 import { dayString } from './values.js'
-import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceTenantScope,
+} from '../finance-entities/scope.js'
 
 type Tx = Prisma.TransactionClient
 type Scope = FinanceTenantScope
@@ -93,8 +97,12 @@ export async function readCashReceiptMatches(
   db: PrismaClient, scope: Scope, source: Source, sourceId: string, page: number,
 ) {
   return db.$transaction(async tx => {
+    const resolved = await resolveFinanceEntityKey(tx, scope, scope.entityId ?? scope.entityKey)
     const book = await tx.financeCashBook.findUnique({
-      where: financeBookKeyWhere(scope), select: { id: true },
+      where: financeBookKeyWhere({
+        organizationId: scope.organizationId, teamId: scope.teamId, entityKey: resolved.entityKey,
+      }),
+      select: { id: true },
     })
     const fromReceipt = source === 'receipt'
     const anchor = fromReceipt ? Prisma.sql`receipt.id = ${sourceId}::uuid` : Prisma.sql`entry.id = ${sourceId}::uuid`

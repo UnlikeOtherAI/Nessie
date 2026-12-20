@@ -15,18 +15,20 @@ export function CountryExportsCataloguePanel() {
   const [countryFilter, setCountryFilter] = useState('')
   const catalogue = useComplianceCatalogue(countryFilter || undefined)
 
-  const countryOptions = useMemo(() => {
-    let displayNames: Intl.DisplayNames | undefined
+  const displayNames = useMemo(() => {
     try {
-      displayNames = new Intl.DisplayNames([i18n.language], { type: 'region' })
+      return new Intl.DisplayNames([i18n.language], { type: 'region' })
     } catch {
-      displayNames = undefined
+      return undefined
     }
-    return EU_UK_COUNTRY_CODES.map((code) => ({
+  }, [i18n.language])
+
+  const countryOptions = useMemo(() => (
+    EU_UK_COUNTRY_CODES.map((code) => ({
       code,
       label: `${displayNames?.of(code) ?? code} (${code})`,
     })).sort((a, b) => a.label.localeCompare(b.label, i18n.language))
-  }, [i18n.language])
+  ), [displayNames, i18n.language])
 
   const countries = catalogue.data?.countries ?? []
 
@@ -52,7 +54,9 @@ export function CountryExportsCataloguePanel() {
         <FinanceReadState />
       ) : (
         <div className="grid min-w-0 gap-5">
-          {countries.map((entry) => (
+          {countries.map((entry) => {
+            const countryLabel = displayNames?.of(entry.countryCode) ?? entry.countryName
+            return (
             <section
               key={entry.countryCode}
               className="grid min-w-0 gap-3"
@@ -61,7 +65,7 @@ export function CountryExportsCataloguePanel() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <CountryFlag country={entry.countryCode} />
-                  <h3 className="text-sm font-semibold text-[color:var(--tx)]">{entry.countryName}</h3>
+                  <h3 className="text-sm font-semibold text-[color:var(--tx)]">{countryLabel}</h3>
                   <Pill radius="chip" size="sm" tone="outline">{entry.countryCode}</Pill>
                   <Pill radius="chip" size="sm" tone="muted">{entry.currency}</Pill>
                 </div>
@@ -72,7 +76,7 @@ export function CountryExportsCataloguePanel() {
                 <h4 className="text-xs font-semibold uppercase tracking-[0.04em] text-[color:var(--tx3)]">
                   {t('compliance.catalogue.exportsHeading')}
                 </h4>
-                <RowList label={`${entry.countryName} ${t('compliance.catalogue.exportsHeading')}`}>
+                <RowList label={`${countryLabel} ${t('compliance.catalogue.exportsHeading')}`}>
                   {entry.exports.map((spec) => (
                     <Row
                       key={spec.obligationCode}
@@ -83,7 +87,11 @@ export function CountryExportsCataloguePanel() {
                           <Pill radius="chip" size="sm" tone="info" uppercase={false}>
                             {spec.exportDialect}
                           </Pill>
-                          <Pill radius="chip" size="sm" tone="muted">{spec.exportFormat.toUpperCase()}</Pill>
+                          <Pill radius="chip" size="sm" tone="muted" uppercase={false}>
+                            {t(`compliance.formats.${spec.exportFormat}`, {
+                              defaultValue: spec.exportFormat.toUpperCase(),
+                            })}
+                          </Pill>
                           <Pill radius="chip" size="sm" tone="outline" uppercase={false}>
                             {t(`compliance.cadences.${spec.cadence}`)}
                           </Pill>
@@ -99,14 +107,15 @@ export function CountryExportsCataloguePanel() {
                 <h4 className="text-xs font-semibold uppercase tracking-[0.04em] text-[color:var(--tx3)]">
                   {t('compliance.catalogue.registersHeading')}
                 </h4>
-                <RowList label={`${entry.countryName} ${t('compliance.catalogue.registersHeading')}`}>
+                <RowList label={`${countryLabel} ${t('compliance.catalogue.registersHeading')}`}>
                   {entry.registers.map((reg) => {
                     const apiTone = reg.supportsAutoApi ? 'success' : 'muted'
-                    const apiLabel = reg.apiKind === 'public_open_api'
-                      ? t('compliance.catalogue.publicApi')
-                      : reg.apiKind === 'keyed_api'
-                        ? t('compliance.catalogue.keyedApi')
-                        : t('compliance.catalogue.manualPortal')
+                    const apiLabel = t(`compliance.apiKinds.${reg.apiKind}`)
+                    const signalText = reg.publishedSignals
+                      .map((sig) => t(`compliance.signals.${sig}`, {
+                        defaultValue: sig.replace(/_/g, ' '),
+                      }))
+                      .join(', ')
                     return (
                       <Row
                         key={reg.registerCode}
@@ -114,7 +123,7 @@ export function CountryExportsCataloguePanel() {
                           <span>
                             {reg.lookupHelp}
                             {' · '}
-                            {t('compliance.catalogue.signals', { signals: reg.publishedSignals.join(', ') })}
+                            {t('compliance.catalogue.signals', { signals: signalText })}
                           </span>
                         }
                         title={
@@ -141,7 +150,8 @@ export function CountryExportsCataloguePanel() {
                 </RowList>
               </div>
             </section>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>

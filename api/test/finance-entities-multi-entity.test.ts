@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
+import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import {
   createFinanceEntity,
@@ -8,7 +9,18 @@ import {
   listFinanceEntities,
   updateFinanceEntity,
 } from '../src/services/finance-entities/service.js'
+import { resolveFinanceEntityKey } from '../src/services/finance-entities/scope.js'
 import { createDefaultCountryFinanceRegistry } from '../src/services/finance-country/index.js'
+import { issueSessionToken } from '../src/auth/session.js'
+import { isAuthSessionRevoked, recordAuthSession } from '../src/services/auth-session-registry.js'
+import { createPolicyRule } from '../src/services/policy-rules.js'
+import { issueRefreshToken } from '../src/services/refresh-token-issuance.js'
+import { createRequestAdmission, getAuthorizationToken } from '../src/services/request-admission.js'
+import { createUoaHumanAdmission } from '@nessie/runtime'
+import { registerFinanceEntityRoutes } from '../src/routes/finance-entities.js'
+import { registerFinanceComplianceRoutes } from '../src/routes/finance-compliance.js'
+import { registerFinanceCashRoutes } from '../src/routes/finance-cash.js'
+import type { RouteDeps } from '../src/routes/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -113,11 +125,24 @@ dbTest('one team can create, isolate, and calculate taxes for multiple business 
     'cross-team entity lookup must fail closed with finance_entity_not_found',
   )
 
-  // Switching default entity inside Team A demotes previous default atomically
+  // Switching default entity demotes previous default atomically and updates default book resolution (P0.2)
   const promoted = await updateFinanceEntity(prisma, scopeA, deGmbh.id, { isDefault: true })
   assert.equal(promoted?.isDefault, true)
   const reloadedUk = await getFinanceEntity(prisma, scopeA, ukLtd.id)
   assert.equal(reloadedUk?.isDefault, false)
+  const defaultResolved = await resolveFinanceEntityKey(prisma, scopeA)
+  assert.equal(defaultResolved.entityId, deGmbh.id)
+  assert.equal(defaultResolved.entityKey, deGmbh.bookKey)
+  const explicitUkResolved = await resolveFinanceEntityKey(prisma, scopeA, ukLtd.id)
+  assert.equal(explicitUkResolved.entityId, ukLtd.id)
+  assert.equal(explicitUkResolved.entityKey, ukLtd.bookKey)
+
+  // Archiving the default entity demotes it and promotes another active entity (P2.4)
+  const archivedDe = await updateFinanceEntity(prisma, scopeA, deGmbh.id, { archived: true })
+  assert.equal(archivedDe?.isDefault, false)
+  const afterArchiveDefault = await resolveFinanceEntityKey(prisma, scopeA)
+  assert.notEqual(afterArchiveDefault.entityId, deGmbh.id)
+  await updateFinanceEntity(prisma, scopeA, deGmbh.id, { archived: false })
 
   // Run distinct country tax calculations & statutory exports for each entity in Team A
   const registry = createDefaultCountryFinanceRegistry()
@@ -126,14 +151,14 @@ dbTest('one team can create, isolate, and calculate taxes for multiple business 
     vatRegistered: true, isSme: true, priorLossesBroughtForward: 0,
     invoices: [{ id: 'i1', date: '2026-06-01', number: 'UK-1', customerName: 'Client', customerCountry: 'GB', netAmount: 120_000, vatRatePercent: 20, vatTreatment: 'domestic_standard' }],
     receipts: [], employees: [],
-  }, { vatNumber: ukLtd.vatNumber, companyRegistrationNumber: ukLtd.companyRegistrationNumber })
+  }, { vatNumber: 'GB999999973', companyRegistrationNumber: ukLtd.companyRegistrationNumber })
 
   const deCalc = registry.get(deGmbh.countryCode).calculateTaxSuite({
     countryCode: 'DE', taxYear: 2026, entityKind: 'company', entityName: deGmbh.name,
     vatRegistered: true, isSme: true, priorLossesBroughtForward: 0,
     invoices: [{ id: 'i2', date: '2026-06-01', number: 'DE-1', customerName: 'Kunde GmbH', customerCountry: 'DE', netAmount: 100_000, vatRatePercent: 19, vatTreatment: 'domestic_standard' }],
     receipts: [], employees: [],
-  }, { vatNumber: deGmbh.vatNumber, companyRegistrationNumber: deGmbh.companyRegistrationNumber })
+  }, { vatNumber: 'DE129274202', companyRegistrationNumber: deGmbh.companyRegistrationNumber })
 
   assert.equal(ukCalc.result.currency, 'GBP')
   assert.equal(ukCalc.result.corporateTax.totalCorporateTax, 28_050)
@@ -143,4 +168,213 @@ dbTest('one team can create, isolate, and calculate taxes for multiple business 
   assert.equal(deCalc.result.corporateTax.totalCorporateTax, 30_175)
   assert.equal(deCalc.artifacts[0]!.format, 'csv')
   assert.ok(deCalc.artifacts[0]!.content.toString('utf8').startsWith('\ufeff"EXTF";700;21;'))
+})
+
+dbTest('HTTP transport enforces 201 { data } envelopes, authoritative entity tax, and two-entity cash isolation', async (t) => {
+  const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
+
+  const suffix = randomUUID().slice(0, 8)
+  const userId = randomUUID()
+  const secret = randomBytes(32).toString('hex')
+  const org = await prisma.organization.create({ data: { name: `http-entity-org-${suffix}` } })
+  const proj = await prisma.project.create({ data: { organizationId: org.id, name: `Proj ${suffix}`, channelRoot: true } })
+  const team = await prisma.team.create({ data: { name: `Team ${suffix}`, projectId: proj.id } })
+  const user = await prisma.user.create({
+    data: { id: userId, email: `cfo-${suffix}@example.com`, displayName: 'CFO Tester', passwordHash: 'x' },
+  })
+  await prisma.organizationMember.create({ data: { organizationId: org.id, userId, role: 'owner' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId, role: 'owner' } })
+  for (const action of ['view', 'create', 'edit'] as const) {
+    await createPolicyRule(prisma, {
+      organizationId: org.id,
+      scope: 'team',
+      scopeId: team.id,
+      resourceType: 'finance_cash',
+      action,
+      effect: 'allow',
+      createdBy: userId,
+      bindings: [{ actorType: 'user', actorId: userId }],
+    })
+  }
+  const session = await issueSessionToken({
+    sub: userId,
+    org: org.id,
+    proj: proj.id,
+    team: team.id,
+    providerId: 'local-bootstrap',
+    providerType: 'local-bootstrap',
+    roles: ['owner'],
+    tv: user.tokenVersion,
+  }, secret, 3600)
+  await recordAuthSession(prisma, { sessionId: session.sessionId, userId })
+  await issueRefreshToken(prisma, {
+    userId,
+    organizationId: org.id,
+    providerId: 'local-bootstrap',
+    providerType: 'local-bootstrap',
+    sessionId: session.sessionId,
+    ttlSeconds: 3600,
+  })
+  const authenticate = createRequestAdmission({
+    authSecret: secret,
+    prisma,
+    getAuthorizationToken,
+    isSessionRevokedById: id => isAuthSessionRevoked(prisma, id),
+    humanAuthority: createUoaHumanAdmission(prisma, {}),
+  })
+  t.after(async () => {
+    await prisma.refreshToken.deleteMany({ where: { userId } })
+    await prisma.authSession.deleteMany({ where: { userId } })
+    await prisma.financeRegisterChangeEvent.deleteMany({ where: { organizationId: org.id } })
+    await prisma.financeRegisterMonitor.deleteMany({ where: { organizationId: org.id } })
+    await prisma.financeComplianceObligation.deleteMany({ where: { organizationId: org.id } })
+    await prisma.financeCashMutation.deleteMany({ where: { book: { organizationId: org.id } } })
+    await prisma.financeCashAccount.deleteMany({ where: { book: { organizationId: org.id } } })
+    await prisma.financeCashBook.deleteMany({ where: { organizationId: org.id } })
+    await prisma.financeEntity.deleteMany({ where: { organizationId: org.id } })
+    await prisma.policyRule.deleteMany({ where: { organizationId: org.id } })
+    await prisma.teamMember.deleteMany({ where: { teamId: team.id } })
+    await prisma.organizationMember.deleteMany({ where: { organizationId: org.id } })
+    await prisma.user.deleteMany({ where: { id: userId } })
+    await prisma.team.deleteMany({ where: { id: team.id } })
+    await prisma.project.deleteMany({ where: { organizationId: org.id } })
+    await prisma.organization.delete({ where: { id: org.id } })
+  })
+
+  const app = Fastify()
+  t.after(() => app.close())
+  app.addHook('preHandler', async (request, reply) => { await authenticate(request, reply) })
+  const deps = {
+    prisma,
+    requireActorContext: (request: { actorContext?: unknown }) => request.actorContext,
+    requireUserActor: (actor: { actor: { actorType: string } }) => actor.actor.actorType === 'user',
+    allowedCorsOrigins: new Set(['https://nessie.test']),
+    config: { mode: 'local' },
+    parseHeaderValue: (v: unknown) => (typeof v === 'string' ? v : null),
+    isJsonContentType: () => true,
+  } as unknown as RouteDeps
+  registerFinanceEntityRoutes(app, deps)
+  registerFinanceComplianceRoutes(app, deps)
+  registerFinanceCashRoutes(app, deps)
+
+  const headers = {
+    authorization: `Bearer ${session.token}`,
+    origin: 'https://nessie.test',
+    'content-type': 'application/json',
+  }
+
+  // 1) POST /api/v1/finance/entities -> 201 { data } for GB and CZ entities
+  const gbRes = await app.inject({
+    method: 'POST', url: '/api/v1/finance/entities', headers,
+    payload: {
+      name: 'UnlikeOtherAI UK Ltd', countryCode: 'GB', currency: 'GBP', entityKind: 'company',
+      companyRegistrationNumber: '12345678', vatNumber: 'GB999999973', isDefault: true,
+    },
+  })
+  assert.equal(gbRes.statusCode, 201, gbRes.body)
+  const gbEntity = gbRes.json().data
+  assert.equal(gbEntity.countryCode, 'GB')
+
+  const czRes = await app.inject({
+    method: 'POST', url: '/api/v1/finance/entities', headers,
+    payload: {
+      name: 'UnlikeOtherAI CZ s.r.o.', countryCode: 'CZ', currency: 'CZK', entityKind: 'company',
+      companyRegistrationNumber: '27082440', vatNumber: 'CZ27082440', isDefault: false,
+    },
+  })
+  assert.equal(czRes.statusCode, 201, czRes.body)
+  const czEntity = czRes.json().data
+  assert.equal(czEntity.countryCode, 'CZ')
+
+  // 2) POST /api/v1/finance/compliance/obligations -> 201 { data }
+  const obRes = await app.inject({
+    method: 'POST', url: '/api/v1/finance/compliance/obligations', headers,
+    payload: {
+      entityId: gbEntity.id, obligationCode: 'custom_hmrc',
+      title: 'Custom HMRC Check', authority: 'HMRC', category: 'vat',
+      cadence: 'quarterly', dueDate: '2026-08-07',
+    },
+  })
+  assert.equal(obRes.statusCode, 201, obRes.body)
+  assert.equal(obRes.json().data.obligationCode, 'custom_hmrc')
+
+  // 3) POST /api/v1/finance/registers/monitors -> 201 { data } + rejects auto_api on manual register
+  const monRes = await app.inject({
+    method: 'POST', url: '/api/v1/finance/registers/monitors', headers,
+    payload: {
+      entityId: czEntity.id, registerCode: 'cz_ares',
+      externalCompanyId: '27082440', monitorMode: 'auto_api',
+    },
+  })
+  assert.equal(monRes.statusCode, 201, monRes.body)
+  assert.equal(monRes.json().data.registerCode, 'cz_ares')
+
+  const deRes = await app.inject({
+    method: 'POST', url: '/api/v1/finance/entities', headers,
+    payload: {
+      name: 'BerlinTest GmbH', countryCode: 'DE', currency: 'EUR', entityKind: 'company',
+      companyRegistrationNumber: 'HRB 123456', isDefault: false,
+    },
+  })
+  assert.equal(deRes.statusCode, 201, deRes.body)
+  const deEntity = deRes.json().data
+  const badMonRes = await app.inject({
+    method: 'POST', url: '/api/v1/finance/registers/monitors', headers,
+    payload: {
+      entityId: deEntity.id, registerCode: 'de_handelsregister',
+      externalCompanyId: 'HRB 123456', monitorMode: 'auto_api',
+    },
+  })
+  assert.equal(badMonRes.statusCode, 400, badMonRes.body)
+
+  // 4) POST /api/v1/finance/entities/:id/tax-calculate enforces authoritative entity countryCode (P1.28)
+  const calcRes = await app.inject({
+    method: 'POST', url: `/api/v1/finance/entities/${gbEntity.id}/tax-calculate`, headers,
+    payload: {
+      countryCode: 'MT', taxYear: 2026, entityKind: 'personal', entityName: 'Spoofed Name',
+      invoices: [{
+        id: 'i1', date: '2026-06-01', number: 'UK-1', customerName: 'Client',
+        customerCountry: 'GB', netAmount: 120_000, vatRatePercent: 20, vatTreatment: 'domestic_standard',
+      }],
+    },
+  })
+  assert.equal(calcRes.statusCode, 200, calcRes.body)
+  const calc = calcRes.json().data
+  assert.equal(calc.countryCode, 'GB')
+  assert.equal(calc.corporateTax.totalCorporateTax, 28_050)
+
+  // 5) Two-entity cash-book isolation over real HTTP (P0.2)
+  const addGbAcc = await app.inject({
+    method: 'POST', url: `/api/v1/finance/cash?entityId=${gbEntity.id}`, headers,
+    payload: {
+      key: randomUUID(),
+      command: { action: 'account', name: 'UK Barclays GBP', date: '2026-01-01', opening: { amount: '10000.00', currency: 'GBP' } },
+    },
+  })
+  assert.equal(addGbAcc.statusCode, 200, addGbAcc.body)
+
+  const addCzAcc = await app.inject({
+    method: 'POST', url: `/api/v1/finance/cash?entityId=${czEntity.id}`, headers,
+    payload: {
+      key: randomUUID(),
+      command: { action: 'account', name: 'CZ Fio Banka CZK', date: '2026-01-01', opening: { amount: '250000.00', currency: 'CZK' } },
+    },
+  })
+  assert.equal(addCzAcc.statusCode, 200, addCzAcc.body)
+
+  const gbAccounts = await app.inject({
+    method: 'GET',
+    url: `/api/v1/finance/cash?area=accounts&entityId=${gbEntity.id}`,
+    headers: { authorization: `Bearer ${session.token}` },
+  })
+  const czAccounts = await app.inject({
+    method: 'GET',
+    url: `/api/v1/finance/cash?area=accounts&entityId=${czEntity.id}`,
+    headers: { authorization: `Bearer ${session.token}` },
+  })
+  assert.equal(gbAccounts.statusCode, 200, gbAccounts.body)
+  assert.equal(czAccounts.statusCode, 200, czAccounts.body)
+  assert.deepEqual(gbAccounts.json().data.rows.map((r: { title: string }) => r.title), ['UK Barclays GBP'])
+  assert.deepEqual(czAccounts.json().data.rows.map((r: { title: string }) => r.title), ['CZ Fio Banka CZK'])
 })

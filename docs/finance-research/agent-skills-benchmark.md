@@ -1,6 +1,16 @@
 # Benchmark: Financial Agent Skills, CFO/Bookkeeping Agents & Skill Repositories
 
-> **Status:** Research benchmark & architectural synthesis (original analysis; no third-party skill prose copied — FSL-1.1-ALv2 clean).
+> **Status:** **Pre-implementation research benchmark** (baseline prior to PR #173; original analysis — no third-party skill prose copied, FSL-1.1-ALv2 clean).
+>
+> **Post-baseline update:** This benchmark reflects the repository **before** PR #173 landed. `packages/team-admin/src/cfo-prompt.ts` has since grown from the 113-line prompt analysed below to 129 lines and now includes the skill bridge pointing CFO runs to `cfo-onboarding`, `finance-month-end`, `finance-commercial-tax`, `finance-personal-tax`, and the 28 `finance-accounting-{cc}` country bundles. Likewise, two-tier `finance.md` auto-loading, multi-entity models, the 28-country handler registry, compliance calendar, register monitors, declarative verification runner, and adversarial-review brief have been added since this baseline; **external repository comparisons below do not establish statutory tax compliance**, and unvalidated country exports remain accountant working papers until validated against official authority schemas.
+>
+> | Area | Status vs. this benchmark |
+> | --- | --- |
+> | CFO prompt skill bridge (`cfo-prompt.ts`) | **Delivered (post-baseline)** — 129 lines referencing onboarding & tax skills |
+> | Two-tier `finance.md` auto-loading | **Delivered (post-baseline)** — team + project/entity handbooks |
+> | Multi-entity model, 28-country handlers & compliance UI | **Delivered (post-baseline; undergoing statutory & isolation hardening)** |
+> | Authority-schema-validated statutory filings & live cross-family model execution | **Remaining recommendation** — treat unvalidated exports as working papers and deterministic checks as `PENDING_INDEPENDENT_REVIEW` until an independent peer-weight model runs |
+>
 > **Date:** 20 December 2026
 > **Scope:** 22 high-signal public specifications, official skill packs, curated skill catalogs, and open-source financial/CFO/accounting/bookkeeping agent & MCP repositories, synthesized into a concrete **Design Blueprint for Nessie CFO Skills**.
 > **Evidence note:** External metrics (stars, licenses, repo status) reflect public search data retrieved on 20 December 2026 and are flagged as approximate where third-party trackers vary. Nessie architecture claims are verified directly against this worktree (`docs/standards/platform-skills.md`, `docs/standards/development-docs.md`, `docs/platform-skills/README.md`, `docs/platform-skills/sales-director/SKILL.md`, `docs/platform-skills/finance-month-end/SKILL.md`, `docs/platform-skills/finance-accounting-cz/SKILL.md`, `docs/finance-research/accountant-handoffs.md`, `docs/finance-research/design/overview.md`, and `packages/team-admin/src/cfo-prompt.ts`).

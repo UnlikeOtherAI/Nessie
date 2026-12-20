@@ -1,9 +1,12 @@
 import type {
   CountryTaxCalculationRequest,
   CountryTaxCalculationResult,
+  CountryTaxLineItem,
 } from '@nessie/schemas/finance-country-tax'
-import { BaseCountryFinanceHandler, escapeXml } from '../base-handler.js'
-import type { CountryExportArtifact, CountryFinanceDeps } from '../types.js'
+import { BaseCountryFinanceHandler } from '../base-handler.js'
+import { renderCzDphkh1Export, renderDeDatevExport } from '../custom-exports.js'
+import { verifyCzIco, verifyDeUstIdNr } from '../tax-id-validators.js'
+import type { CountryExportArtifact, CountryFinanceDeps, CountryIdentifierInput } from '../types.js'
 
 /** Germany (DE) 2026 — KSt 15% + SolZ 5.5% + GewSt Hebesatz, §32a EStG, DATEV EXTF v700 CSV dialect. */
 export class DeCountryFinanceHandler extends BaseCountryFinanceHandler {
@@ -25,8 +28,9 @@ export class DeCountryFinanceHandler extends BaseCountryFinanceHandler {
       cit: {
         standardRate: 15,
         surtaxPercentOfCit: 5.5,
-        localTradeTaxLabel: 'Gewerbesteuer (3.5% × Hebesatz, Berlin 410% = 14.35%)',
-        localTradeTaxRate: 14.35,
+        localTradeTaxLabel: 'Gewerbesteuer (3.5% × Hebesatz, default Berlin 410%)',
+        localTradeTaxRate: 3.5,
+        localTradeTaxDefaultMultiplier: 410,
         distributionModel: 'accrual',
       },
       pit: {
@@ -77,31 +81,64 @@ export class DeCountryFinanceHandler extends BaseCountryFinanceHandler {
       },
       statutoryNotes: [
         'Combined Berlin GmbH rate: 15.825% KSt+SolZ + 14.35% GewSt (410% Hebesatz) = 30.175% (Munich 490% = 32.975%).',
-        'BEG IV reduced invoice/voucher retention to 8 years (books remain 10 years); mandatory B2B e-invoice receipt live since 2025.',
+        'BEG IV reduced invoice/voucher retention to 8 years (books remain 10 years);'
+          + ' mandatory B2B e-invoice receipt live since 2025.',
       ],
     }, deps)
+  }
+
+  protected override checkVatChecksum(vatNumber: string): boolean {
+    return verifyDeUstIdNr(vatNumber)
+  }
+
+  protected override computePersonalIncomeTax(
+    grossIncome: number,
+    deductibleEmployeeSocial: number,
+    _options: { isEmployed: boolean; churchTaxOptIn?: boolean; regionCode?: string },
+  ): { total: number; breakdown: CountryTaxLineItem[] } {
+    const zvE = Math.floor(Math.max(0, grossIncome - deductibleEmployeeSocial))
+    let tax = 0
+    if (zvE <= 12_348) {
+      tax = 0
+    } else if (zvE <= 17_799) {
+      const y = (zvE - 12_348) / 10_000
+      tax = Math.floor((914.51 * y + 1_400) * y)
+    } else if (zvE <= 69_878) {
+      const z = (zvE - 17_799) / 10_000
+      tax = Math.floor((173.1 * z + 2_397) * z + 1_034.87)
+    } else if (zvE <= 277_825) {
+      tax = Math.floor(0.42 * zvE - 11_135.63)
+    } else {
+      tax = Math.floor(0.45 * zvE - 19_470.38)
+    }
+    return {
+      total: tax,
+      breakdown: [{
+        code: 'de_estg_32a',
+        label: 'DE §32a EStG 2026 Income Tax',
+        base: zvE,
+        ratePercent: zvE > 0 ? this.round((tax / zvE) * 100, 2) : 0,
+        amount: tax,
+        statutoryRef: '§32a EStG 2026',
+      }],
+    }
   }
 
   override generateCountryExports(
     request: CountryTaxCalculationRequest,
     _summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
   ): CountryExportArtifact[] {
-    const extfHeader = `"EXTF";700;21;"Buchungsstapel";13;${request.taxYear}1231000000000;;"RE";"Nessie";"";10001;10001;${request.taxYear}0101;4;${request.taxYear}0101;${request.taxYear}1231;"Nessie Export";"";1;0;0;"EUR"`
-    const colHeader = 'Umsatz (ohne Soll/Haben-Kz);Soll/Haben-Kennzeichen;WKZ Umsatz;Konto;Gegenkonto (ohne BU-Schlüssel);BU-Schlüssel;Belegdatum;Belegfeld 1;Buchungstext'
-    const lines = request.invoices.map(inv => {
-      const gross = this.formatDecimal(inv.netAmount * (1 + inv.vatRatePercent / 100))
-      const ddmm = inv.date.slice(8, 10) + inv.date.slice(5, 7)
-      const bu = inv.vatRatePercent === 19 ? '3' : inv.vatRatePercent === 7 ? '2' : ''
-      return `${gross};"S";"${inv.currency ?? 'EUR'}";10000;8400;${bu};${ddmm};"${inv.number}";"${inv.customerName}"`
-    })
-    return [{
-      id: this.spec.primaryExportDialect.id,
-      filename: `EXTF_Buchungsstapel_${request.taxYear}.csv`,
-      format: 'csv',
-      mimeType: 'text/csv; charset=utf-8',
-      dialect: this.spec.primaryExportDialect.dialectName,
-      content: Buffer.from('\ufeff' + [extfHeader, colHeader, ...lines].join('\r\n') + '\r\n', 'utf8'),
-    }]
+    const normalized = this.getNormalizedTransactions(request)
+    const normalizedReq = { ...request, invoices: normalized.invoices, receipts: normalized.receipts }
+    return [
+      renderDeDatevExport(
+        normalizedReq,
+        this.spec,
+        v => this.formatDecimal(v),
+        (v, d) => this.round(v, d),
+        this.deps.now(),
+      ),
+    ]
   }
 }
 
@@ -172,7 +209,8 @@ export class AtCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: ',',
       },
       statutoryNotes: [
-        'Permanent 4.9% basic foodstuffs VAT rate enacted effective 1 Jul 2026; Kleinunternehmer threshold €55,000 gross.',
+        'Permanent 4.9% basic foodstuffs VAT rate enacted effective 1 Jul 2026;'
+          + ' Kleinunternehmer threshold €55,000 gross.',
         '13th/14th month Sonderzahlungen benefit from 6% preferential tax; employer pays 3% Kommunalsteuer + 3.7% DB.',
       ],
     }, deps)
@@ -248,40 +286,30 @@ export class CzCountryFinanceHandler extends BaseCountryFinanceHandler {
     }, deps)
   }
 
+  protected override checkCompanyRegChecksum(value: string): boolean {
+    return verifyCzIco(value)
+  }
+
   protected override isEmployeeSocialDeductibleForPit(): boolean {
     return false
   }
 
   override generateCountryExports(
     request: CountryTaxCalculationRequest,
-    summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
+    _summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
+    identifiers?: CountryIdentifierInput,
   ): CountryExportArtifact[] {
-    const a4 = request.invoices.filter(i => i.netAmount * (1 + i.vatRatePercent / 100) > 10_000)
-    const a5Net = request.invoices
-      .filter(i => i.netAmount * (1 + i.vatRatePercent / 100) <= 10_000)
-      .reduce((s, i) => this.round(s + i.netAmount), 0)
-    const a4Xml = a4.map((inv, idx) =>
-      `    <VetaA4 c_radku="${idx + 1}" dic_odb="${escapeXml(inv.customerVatNumber ?? '')}" c_evid_dd="${escapeXml(inv.number)}" dppd="${this.formatDate(inv.date)}" zakl_dane1="${this.formatDecimal(inv.netAmount)}" dan1="${this.formatDecimal((inv.netAmount * inv.vatRatePercent) / 100)}" />`,
-    ).join('\n')
-    const xml = [
-      '<?xml version="1.0" encoding="UTF-8"?>',
-      '<Pisemnost nazevSW="NessieFinance" verzeSW="2026.1">',
-      '  <DPHKH1 verzePis="01.02">',
-      `    <VetaD rok="${request.taxYear}" khdph_forma="B" />`,
-      a4Xml,
-      `    <VetaA5 zakl_dane1="${this.formatDecimal(a5Net)}" dan1="${this.formatDecimal(a5Net * 0.21)}" />`,
-      `    <VetaC obrat23="${this.formatDecimal(summary.vat.totalTaxableSalesNet)}" pln23="${this.formatDecimal(summary.vat.outputVat)}" />`,
-      '  </DPHKH1>',
-      '</Pisemnost>',
-      '',
-    ].join('\n')
-    return [{
-      id: this.spec.primaryExportDialect.id,
-      filename: `cz-dphkh1-${request.taxYear}.xml`,
-      format: 'xml',
-      mimeType: 'application/xml',
-      dialect: this.spec.primaryExportDialect.dialectName,
-      content: Buffer.from(xml, 'utf8'),
-    }]
+    const normalized = this.getNormalizedTransactions(request)
+    const normalizedReq = { ...request, invoices: normalized.invoices, receipts: normalized.receipts }
+    return [
+      renderCzDphkh1Export(
+        normalizedReq,
+        this.spec,
+        d => this.formatDate(d),
+        v => this.formatDecimal(v),
+        (v, d) => this.round(v, d),
+        identifiers,
+      ),
+    ]
   }
 }

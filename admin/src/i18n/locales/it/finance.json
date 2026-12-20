@@ -2049,7 +2049,8 @@
       "checkNow": "Verifica ora",
       "recordCheck": "Registra verifica",
       "saveCheck": "Salva verifica",
-      "acknowledge": "Conferma"
+      "acknowledge": "Conferma",
+      "seedSelectEntityHint": "Seleziona un’entità specifica prima di generare il calendario degli adempimenti."
     },
     "fields": {
       "entityFilter": "Filtra per entità",
@@ -2071,7 +2072,8 @@
       "vatStatus": "Stato IVA",
       "accountsNextDue": "Prossimo bilancio",
       "confirmationNextDue": "Prossima conferma",
-      "publishedDate": "Data pubblicazione"
+      "publishedDate": "Data pubblicazione",
+      "taxYear": "Anno fiscale"
     },
     "status": {
       "submitted": "Inviato",
@@ -2100,7 +2102,9 @@
       "quarterly": "Trimestrale",
       "annual": "Annuale",
       "one_off": "Una tantum",
-      "event_driven": "Su evento"
+      "event_driven": "Su evento",
+      "bi_monthly": "Bimestrale",
+      "event_triggered": "Su evento"
     },
     "monitorModes": {
       "auto_api": "API auto",
@@ -2133,7 +2137,8 @@
       "changesHeading": "Variazioni recenti nei registri",
       "noChanges": "Nessuna variazione registrata.",
       "acknowledged": "Confermata",
-      "needsReview": "Da verificare"
+      "needsReview": "Da verificare",
+      "manualOnlyHint": "I controlli API in tempo reale non sono disponibili per questo paese; usa Portale manuale o Verifica agente."
     },
     "catalogue": {
       "countryFilter": "Paese",
@@ -2160,6 +2165,53 @@
       "adapterUnavailable": "API in tempo reale non disponibile per questo registro. Registra una verifica manuale.",
       "fetchFailed": "Impossibile raggiungere il registro nazionale. Riprova o registra manualmente.",
       "unavailable": "Impossibile caricare i dati di conformità. Riprova."
+    },
+    "formats": {
+      "xml": "XML",
+      "csv": "CSV",
+      "json": "JSON",
+      "xbrl": "XBRL",
+      "portal": "Portale",
+      "pdf": "PDF",
+      "txt": "TXT",
+      "sie4": "SIE4",
+      "none": "Nessuno"
+    },
+    "apiKinds": {
+      "public_open_api": "API aperta",
+      "keyed_api": "API con chiave",
+      "manual_or_agent": "Manuale / agente"
+    },
+    "signals": {
+      "legal_name": "Ragione sociale",
+      "status": "Stato societario",
+      "registered_address": "Sede legale",
+      "annual_accounts": "Bilancio d’esercizio",
+      "accounts_next_due": "Prossima scadenza bilancio",
+      "confirmation_next_due": "Prossima dichiarazione di conferma",
+      "officers": "Amministratori",
+      "annual_return_due": "Scadenza dichiarazione annuale",
+      "accounts_filed": "Bilancio depositato",
+      "naf_code": "Codice attività NAF",
+      "vat_status": "Stato IVA",
+      "vat_number": "Partita IVA"
+    },
+    "categories": {
+      "vat": "Dichiarazione IVA",
+      "vat_ledger": "Registro IVA",
+      "ec_sales": "Elenchi Intrastat vendite",
+      "intrastat": "Intrastat",
+      "einvoice": "Fatturazione elettronica",
+      "cit": "Imposta sulle società",
+      "cit_advance": "Acconto IRES",
+      "annual_accounts": "Bilancio d’esercizio",
+      "confirmation_statement": "Dichiarazione di conferma",
+      "beneficial_owner": "Titolare effettivo",
+      "payroll": "Cedolini",
+      "payroll_annual": "Dichiarazione annuale paghe",
+      "saft_export": "Esportazione SAF-T",
+      "dac8": "DAC8",
+      "other": "Altro"
     }
   }
 }

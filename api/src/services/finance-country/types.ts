@@ -1,5 +1,7 @@
 import type {
+  CountryExportConformanceLevel,
   CountryExportFormat,
+  CountryIdentifierVerificationLevel,
   CountryTaxCalculationRequest,
   CountryTaxCalculationResult,
   CountryTaxLineItem,
@@ -27,7 +29,8 @@ export type CountryExportDialect = {
   delimiter?: ',' | ';' | '|' | '\t'
   decimalSeparator?: '.' | ','
   dateFormat?: 'YYYY-MM-DD' | 'YYYYMMDD' | 'DD.MM.YYYY' | 'DD/MM/YYYY' | 'DD-MM-YYYY'
-  encoding?: 'utf-8' | 'utf-8-bom' | 'latin1'
+  encoding?: 'utf-8' | 'utf-8-bom' | 'latin1' | 'cp437'
+  conformanceLevel?: CountryExportConformanceLevel
 }
 
 export type CountryJurisdictionSpec = {
@@ -52,6 +55,7 @@ export type CountryJurisdictionSpec = {
     surtaxPercentOfCit?: number
     localTradeTaxLabel?: string
     localTradeTaxRate?: number
+    localTradeTaxDefaultMultiplier?: number
     distributionModel: 'accrual' | 'distributed_profit' | 'full_imputation'
     imputationRefundFraction?: number
     minimumTax?: number
@@ -112,6 +116,7 @@ export type CountryExportArtifact = {
   format: CountryExportFormat
   mimeType: string
   dialect: string
+  conformanceLevel: CountryExportConformanceLevel
   content: Buffer
 }
 
@@ -126,6 +131,7 @@ export type CountryIdentifierCheck = {
   kind: string
   value: string
   valid: boolean
+  verificationLevel: CountryIdentifierVerificationLevel
   reason?: string
 }
 
@@ -158,6 +164,7 @@ export interface CountryFinanceHandler {
   generateCountryExports(
     request: CountryTaxCalculationRequest,
     summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
+    identifiers?: CountryIdentifierInput,
   ): CountryExportArtifact[]
   calculateTaxSuite(
     request: CountryTaxCalculationRequest,

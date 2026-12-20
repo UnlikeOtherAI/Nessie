@@ -10,6 +10,29 @@ export const CountryExportFormatSchema = z.enum([
 ])
 export type CountryExportFormat = z.infer<typeof CountryExportFormatSchema>
 
+export const CountryExportConformanceLevelSchema = z.enum([
+  'working_paper',
+  'structured_draft',
+])
+export type CountryExportConformanceLevel = z.infer<typeof CountryExportConformanceLevelSchema>
+
+export const CountryExportArtifactSchema = z.object({
+  id: z.string(),
+  filename: z.string(),
+  format: CountryExportFormatSchema,
+  mimeType: z.string(),
+  dialect: z.string(),
+  conformanceLevel: CountryExportConformanceLevelSchema.default('working_paper'),
+  byteLength: z.number().int().nonnegative(),
+}).strict()
+export type CountryExportArtifactSummary = z.infer<typeof CountryExportArtifactSchema>
+
+export const CountryIdentifierVerificationLevelSchema = z.enum([
+  'checksum_verified',
+  'format_only',
+])
+export type CountryIdentifierVerificationLevel = z.infer<typeof CountryIdentifierVerificationLevelSchema>
+
 export const CountryTaxInvoiceInputSchema = z.object({
   id: z.string().min(1),
   number: z.string().min(1),
@@ -29,6 +52,8 @@ export const CountryTaxInvoiceInputSchema = z.object({
     'reverse_charge',
   ]).default('domestic_standard'),
   currency: z.string().length(3).optional(),
+  fxRateToFunctional: z.number().positive().optional(),
+  fxRateDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 }).strict()
 export type CountryTaxInvoiceInput = z.infer<typeof CountryTaxInvoiceInputSchema>
 
@@ -53,6 +78,8 @@ export const CountryTaxReceiptInputSchema = z.object({
   vatDeductiblePercent: z.number().min(0).max(100).default(100),
   reverseCharge: z.boolean().default(false),
   currency: z.string().length(3).optional(),
+  fxRateToFunctional: z.number().positive().optional(),
+  fxRateDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 }).strict()
 export type CountryTaxReceiptInput = z.infer<typeof CountryTaxReceiptInputSchema>
 
@@ -70,7 +97,9 @@ export type CountryTaxEmployeeInput = z.infer<typeof CountryTaxEmployeeInputSche
 
 export const CountryTaxDividendInputSchema = z.object({
   grossAmount: z.number().min(0),
-  recipientKind: z.enum(['resident_individual', 'eu_parent_company', 'non_resident_individual']).default('resident_individual'),
+  recipientKind: z
+    .enum(['resident_individual', 'eu_parent_company', 'non_resident_individual'])
+    .default('resident_individual'),
   nonDom: z.boolean().default(false),
 }).strict()
 export type CountryTaxDividendInput = z.infer<typeof CountryTaxDividendInputSchema>
@@ -78,12 +107,18 @@ export type CountryTaxDividendInput = z.infer<typeof CountryTaxDividendInputSche
 export const CountryTaxCalculationRequestSchema = z.object({
   countryCode: EuUkCountryCodeSchema,
   taxYear: z.number().int().min(2025).max(2027).default(2026),
+  periodStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  periodEnd: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   entityName: z.string().min(1),
   entityKind: z.enum(['company', 'sole_trader', 'personal']).default('company'),
   regionCode: z.string().optional(),
   localMultiplier: z.number().positive().optional(),
   vatRegistered: z.boolean().default(true),
   isSme: z.boolean().default(true),
+  associatedCompaniesCount: z.number().int().min(0).optional(),
+  accountingPeriodDays: z.number().int().min(1).max(366).optional(),
+  claimEmploymentAllowance: z.boolean().optional(),
+  balanceSheetTotal: z.number().min(0).optional(),
   annualTurnoverOverride: z.number().min(0).optional(),
   priorLossesBroughtForward: z.number().min(0).default(0),
   invoices: z.array(CountryTaxInvoiceInputSchema).default([]),
@@ -94,6 +129,9 @@ export const CountryTaxCalculationRequestSchema = z.object({
     amount: z.number().min(0),
     assetClass: z.enum(['listed_shares', 'crypto', 'real_estate']).default('listed_shares'),
     holdingMonths: z.number().int().min(0).default(6),
+    holdingPeriodMonths: z.number().int().min(0).optional(),
+    disposalDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    localIntermediary: z.boolean().optional(),
   }).optional(),
   soleTraderAnnualProfit: z.number().min(0).optional(),
 }).strict()
@@ -136,6 +174,7 @@ export const CountryTaxCalculationResultSchema = z.object({
     effectiveRatePercent: z.number(),
     netProfitAfterTax: z.number(),
     distributionModel: z.enum(['accrual', 'distributed_profit', 'full_imputation']),
+    shareholderRefundEstimate: z.number().min(0).optional(),
     breakdown: z.array(CountryTaxLineItemSchema),
   }).strict(),
   payroll: z.object({
@@ -144,6 +183,7 @@ export const CountryTaxCalculationResultSchema = z.object({
     totalEmployeeSocialContributions: z.number(),
     totalEmployeeNetPay: z.number(),
     totalEmployerSocialContributions: z.number(),
+    employmentAllowanceApplied: z.number().min(0).optional(),
     totalEmployerCost: z.number(),
     employees: z.array(z.object({
       id: z.string(),
@@ -169,18 +209,12 @@ export const CountryTaxCalculationResultSchema = z.object({
     soleTraderNetTakeHome: z.number(),
     breakdown: z.array(CountryTaxLineItemSchema),
   }).strict(),
-  exports: z.array(z.object({
-    id: z.string(),
-    filename: z.string(),
-    format: CountryExportFormatSchema,
-    mimeType: z.string(),
-    dialect: z.string(),
-    byteLength: z.number().int().nonnegative(),
-  }).strict()),
+  exports: z.array(CountryExportArtifactSchema),
   identifierChecks: z.array(z.object({
     kind: z.string(),
     value: z.string(),
     valid: z.boolean(),
+    verificationLevel: CountryIdentifierVerificationLevelSchema.default('format_only'),
     reason: z.string().optional(),
   }).strict()),
   statutoryNotes: z.array(z.string()),

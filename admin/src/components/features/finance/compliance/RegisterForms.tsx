@@ -1,24 +1,26 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type {
-  CreateRegisterMonitorInput,
-  FinanceRegisterMonitor,
-  RegisterMonitorMode,
-  RegisterSnapshot,
+import {
+  useComplianceCatalogue,
+  type CreateRegisterMonitorInput,
+  type FinanceRegisterMonitor,
+  type RegisterMonitorMode,
+  type RegisterSnapshot,
 } from '../../../../facades/finance-compliance/api'
 import type { FinanceEntity } from '../../../../facades/finance-entities/api'
 import { Button } from '../../../primitives/Button'
 import { Input, Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 
-const MONITOR_MODES: readonly RegisterMonitorMode[] = ['auto_api', 'manual_portal', 'agent_check']
+const AUTO_MODES: readonly RegisterMonitorMode[] = ['auto_api', 'manual_portal', 'agent_check']
+const MANUAL_MODES: readonly RegisterMonitorMode[] = ['manual_portal', 'agent_check']
 
 type MonitorRegisterFormProps = {
   busy: boolean
   defaultEntityId: string
   entities: readonly FinanceEntity[]
   onCancel: () => void
-  onSubmit: (input: CreateRegisterMonitorInput) => Promise<void>
+  onSubmit: (input: CreateRegisterMonitorInput) => Promise<boolean>
 }
 
 export function MonitorRegisterForm({
@@ -30,10 +32,34 @@ export function MonitorRegisterForm({
 }: MonitorRegisterFormProps) {
   const { t } = useTranslation('finance')
   const { t: common } = useTranslation('common')
+  const catalogue = useComplianceCatalogue()
   const [entityId, setEntityId] = useState(defaultEntityId || entities[0]?.id || '')
   const [externalCompanyId, setExternalCompanyId] = useState('')
   const [monitorMode, setMonitorMode] = useState<RegisterMonitorMode | ''>('')
   const [error, setError] = useState<string | undefined>()
+
+  const selectedEntity = entities.find((entity) => entity.id === entityId)
+  const countryEntry = catalogue.data?.countries.find(
+    (entry) => entry.countryCode === selectedEntity?.countryCode,
+  )
+  const supportsAutoApi = countryEntry?.registers.some((reg) => reg.supportsAutoApi) ?? false
+  const allowedModes = supportsAutoApi ? AUTO_MODES : MANUAL_MODES
+  const effectiveMode: RegisterMonitorMode | '' =
+    !supportsAutoApi && (monitorMode === '' || monitorMode === 'auto_api')
+      ? 'manual_portal'
+      : monitorMode
+
+  const handleEntityChange = (nextId: string) => {
+    setEntityId(nextId)
+    const nextEntity = entities.find((entity) => entity.id === nextId)
+    const nextCountry = catalogue.data?.countries.find(
+      (entry) => entry.countryCode === nextEntity?.countryCode,
+    )
+    const nextSupportsAuto = nextCountry?.registers.some((reg) => reg.supportsAutoApi) ?? false
+    if (!nextSupportsAuto && (monitorMode === '' || monitorMode === 'auto_api')) {
+      setMonitorMode('manual_portal')
+    }
+  }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -45,7 +71,7 @@ export function MonitorRegisterForm({
     await onSubmit({
       entityId,
       externalCompanyId: externalCompanyId.trim(),
-      monitorMode: monitorMode || undefined,
+      monitorMode: effectiveMode || undefined,
       pollIntervalHours: 6,
       enabled: true,
     })
@@ -61,7 +87,7 @@ export function MonitorRegisterForm({
       <h3 className="text-sm font-semibold text-[color:var(--tx)]">{t('compliance.registers.addTitle')}</h3>
       <div className="finance-field-row">
         <FormField className="finance-field" label={t('compliance.fields.entity')} required>
-          <Select disabled={busy} value={entityId} onChange={(e) => setEntityId(e.target.value)}>
+          <Select disabled={busy} value={entityId} onChange={(e) => handleEntityChange(e.target.value)}>
             {entities.map((entity) => (
               <option key={entity.id} value={entity.id}>{entity.name} ({entity.countryCode})</option>
             ))}
@@ -79,16 +105,21 @@ export function MonitorRegisterForm({
         <FormField className="finance-field" label={t('compliance.fields.monitorMode')}>
           <Select
             disabled={busy}
-            value={monitorMode}
+            value={effectiveMode}
             onChange={(e) => setMonitorMode(e.target.value as RegisterMonitorMode | '')}
           >
-            <option value="">{t('compliance.registers.autoDetectMode')}</option>
-            {MONITOR_MODES.map((mode) => (
+            {supportsAutoApi && (
+              <option value="">{t('compliance.registers.autoDetectMode')}</option>
+            )}
+            {allowedModes.map((mode) => (
               <option key={mode} value={mode}>{t(`compliance.monitorModes.${mode}`)}</option>
             ))}
           </Select>
         </FormField>
       </div>
+      {countryEntry && !supportsAutoApi && (
+        <p className="text-xs text-[color:var(--tx3)]">{t('compliance.registers.manualOnlyHint')}</p>
+      )}
       {error && <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <Button loading={busy} type="submit" variant="primary">{t('compliance.actions.saveMonitor')}</Button>
@@ -102,7 +133,7 @@ type RecordRegisterCheckFormProps = {
   busy: boolean
   monitor: FinanceRegisterMonitor
   onCancel: () => void
-  onSubmit: (snapshot: RegisterSnapshot) => Promise<void>
+  onSubmit: (snapshot: RegisterSnapshot) => Promise<boolean>
 }
 
 export function RecordRegisterCheckForm({
@@ -162,7 +193,12 @@ export function RecordRegisterCheckForm({
       </div>
       <div className="finance-field-row">
         <FormField className="finance-field" label={t('compliance.fields.accountsNextDue')}>
-          <Input disabled={busy} type="date" value={accountsNextDue} onChange={(e) => setAccountsNextDue(e.target.value)} />
+          <Input
+            disabled={busy}
+            type="date"
+            value={accountsNextDue}
+            onChange={(e) => setAccountsNextDue(e.target.value)}
+          />
         </FormField>
         <FormField className="finance-field" label={t('compliance.fields.confirmationNextDue')}>
           <Input
@@ -173,7 +209,12 @@ export function RecordRegisterCheckForm({
           />
         </FormField>
         <FormField className="finance-field" label={t('compliance.fields.publishedDate')}>
-          <Input disabled={busy} type="date" value={publishedDate} onChange={(e) => setPublishedDate(e.target.value)} />
+          <Input
+            disabled={busy}
+            type="date"
+            value={publishedDate}
+            onChange={(e) => setPublishedDate(e.target.value)}
+          />
         </FormField>
       </div>
       {error && <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p>}

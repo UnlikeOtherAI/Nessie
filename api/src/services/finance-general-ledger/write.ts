@@ -13,7 +13,7 @@ import { GeneralLedgerError } from './errors.js'
 import { generalLedgerCloseSourceAccess, lockGeneralLedgerSources, preparePostingSources, postingSourcePermissions,
   readGeneralLedgerCloseCoverage } from './sources.js'
 import type { GeneralLedgerScope } from './report.js'
-import { DEFAULT_FINANCE_ENTITY_KEY, financeBookKeyWhere } from '../finance-entities/scope.js'
+import { financeBookKeyWhere, resolveFinanceEntityKey } from '../finance-entities/scope.js'
 
 type Book = { id: string; currency: string; opensOn: Date; organizationId: string; teamId: string }
 type Posting = Extract<GeneralLedgerCommand, { action: 'post' }>
@@ -76,7 +76,12 @@ async function reversedLines(tx: Prisma.TransactionClient, book: Book,
 
 export async function saveGeneralLedger(
   db: PrismaClient, actor: AuthorizedActionContext, input: unknown,
-  { now = new Date(), approval }: { now?: Date; approval?: ApprovalCommit } = {},
+  {
+    now = new Date(),
+    approval,
+    entityId,
+    entityKey,
+  }: { now?: Date; approval?: ApprovalCommit; entityId?: string | null; entityKey?: string | null } = {},
 ) {
   const { key, command } = GeneralLedgerRequestSchema.parse(input)
   const requirements = generalLedgerRequirements(command)
@@ -88,7 +93,11 @@ export async function saveGeneralLedger(
   try {
     return await db.$transaction(async tx => {
       await lockGeneralLedger(tx, scope)
-      if (command.action === 'close' || command.action === 'post' && command.source) await lockGeneralLedgerSources(tx, scope)
+      const resolvedEntity = await resolveFinanceEntityKey(tx, scope, entityId ?? entityKey)
+      const bookScope = { ...scope, entityKey: resolvedEntity.entityKey, entityId: resolvedEntity.entityId }
+      if (command.action === 'close' || command.action === 'post' && command.source) {
+        await lockGeneralLedgerSources(tx, bookScope)
+      }
       for (const access of accesses) await access.lockForCommit(tx)
       for (const access of accesses) await access.consume(tx)
       const finish = async (receipt: GeneralLedgerReceipt, replaying = false) => {
@@ -96,7 +105,7 @@ export async function saveGeneralLedger(
         for (const access of accesses) await access.consume(tx)
         return receipt
       }
-      let book = await tx.financeGeneralLedgerBook.findUnique({ where: financeBookKeyWhere(scope) })
+      let book = await tx.financeGeneralLedgerBook.findUnique({ where: financeBookKeyWhere(bookScope) })
       if (book) await lockBook(tx, book.id)
       const existing = book && await tx.financeGeneralLedgerOperation.findUnique({
         where: { bookId_key: { bookId: book.id, key } },
@@ -110,7 +119,11 @@ export async function saveGeneralLedger(
       if (!book) {
         if (command.action !== 'setup') throw new GeneralLedgerError('not_found')
         book = await tx.financeGeneralLedgerBook.create({ data: {
-          ...scope, entityKey: DEFAULT_FINANCE_ENTITY_KEY, currency: command.currency, opensOn: cashDate(command.opensOn),
+          ...scope,
+          entityKey: resolvedEntity.entityKey,
+          entityId: resolvedEntity.entityId,
+          currency: command.currency,
+          opensOn: cashDate(command.opensOn),
         } })
         await lockBook(tx, book.id)
       }

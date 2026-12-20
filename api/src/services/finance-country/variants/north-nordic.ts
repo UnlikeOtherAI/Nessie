@@ -3,6 +3,8 @@ import type {
   CountryTaxCalculationResult,
 } from '@nessie/schemas/finance-country-tax'
 import { BaseCountryFinanceHandler } from '../base-handler.js'
+import { renderSeSie4Export } from '../custom-exports.js'
+import { verifyFiYtunnus, verifySeOrgNrLuhn } from '../tax-id-validators.js'
 import type { CountryExportArtifact, CountryFinanceDeps } from '../types.js'
 
 /**
@@ -69,9 +71,12 @@ export class DkCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        '2026 Danish Personal Tax Reform live 1 Jan 2026: Mellemskat 7.5% >DKK 641,200, Topskat 7.5% >DKK 777,900, Toptopskat 5% >DKK 2,592,700.',
-        'AUB 1st-employee deduction (DKK 2,821/yr) reduces fixed employer levies from DKK 7,745 to DKK 4,924 for the 1st employee (and every 50th).',
-        'Aktieindkomst dividends: 27% up to DKK 79,400, 42% above; Bogføringsloven digital bookkeeping live for >DKK 300k businesses.',
+        '2026 Danish Personal Tax Reform live 1 Jan 2026: Mellemskat 7.5% >DKK 641,200,'
+          + ' Topskat 7.5% >DKK 777,900, Toptopskat 5% >DKK 2,592,700.',
+        'AUB 1st-employee deduction (DKK 2,821/yr) reduces fixed employer levies from'
+          + ' DKK 7,745 to DKK 4,924 for the 1st employee (and every 50th).',
+        'Aktieindkomst dividends: 27% up to DKK 79,400, 42% above;'
+          + ' Bogføringsloven digital bookkeeping live for >DKK 300k businesses.',
       ],
     }, deps)
   }
@@ -160,56 +165,40 @@ export class SeCountryFinanceHandler extends BaseCountryFinanceHandler {
         filenamePrefix: 'se-sie4-verifikationer',
         extension: 'se',
         format: 'sie4',
-        mimeType: 'text/plain; charset=utf-8',
+        mimeType: 'text/plain; charset=cp437',
         dialectName: 'SIE4 Standard Swedish Accounting Exchange File (.se)',
         dateFormat: 'YYYYMMDD',
         decimalSeparator: '.',
+        encoding: 'cp437',
+        conformanceLevel: 'structured_draft',
       },
       statutoryNotes: [
-        '2026 unified 3:12 reform (1 Jan 2026): 20% dividend tax up to SEK 322,400 grundbelopp (4× IBB 2025) + salary space.',
+        '2026 unified 3:12 reform (1 Jan 2026): 20% dividend tax up to'
+          + ' SEK 322,400 grundbelopp (4× IBB 2025) + salary space.',
         'ISK tax-free floor raised to SEK 300,000 in 2026; temporary 6% grocery VAT runs 1 Apr 2026 – 31 Dec 2027.',
       ],
     }, deps)
+  }
+
+  protected override checkVatChecksum(vatNumber: string): boolean {
+    return verifySeOrgNrLuhn(vatNumber)
+  }
+
+  protected override checkCompanyRegChecksum(value: string): boolean {
+    return verifySeOrgNrLuhn(value)
   }
 
   override generateCountryExports(
     request: CountryTaxCalculationRequest,
     _summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
   ): CountryExportArtifact[] {
-    const lines = [
-      '#FLAGGA 0',
-      '#FORMAT PC8',
-      '#SIETYP 4',
-      '#PROGRAM "Nessie Finance" "2026.1"',
-      `#GEN ${this.formatDate(this.deps.now().toISOString())}`,
-      `#FNAMN "${request.entityName}"`,
-      `#RAR 0 ${request.taxYear}0101 ${request.taxYear}1231`,
-      '#KPTYP BAS2026',
-      '#KONTO 1510 "Kundfordringar"',
-      '#KONTO 2611 "Utgående moms 25%"',
-      '#KONTO 3011 "Försäljning tjänster 25%"',
+    const normalized = this.getNormalizedTransactions(request)
+    const normalizedReq = { ...request, invoices: normalized.invoices, receipts: normalized.receipts }
+    return [
+      renderSeSie4Export(
+        normalizedReq, this.spec, d => this.formatDate(d), (v, d) => this.round(v, d), this.deps.now(),
+      ),
     ]
-    request.invoices.forEach((inv, idx) => {
-      const dt = this.formatDate(inv.date)
-      const vat = this.round((inv.netAmount * inv.vatRatePercent) / 100)
-      const gross = this.round(inv.netAmount + vat)
-      lines.push(
-        `#VER A ${idx + 1} ${dt} "Faktura ${inv.number}"`,
-        '{',
-        `   #TRANS 1510 {} ${gross.toFixed(2)} ${dt} "${inv.customerName}"`,
-        `   #TRANS 3011 {} ${(-inv.netAmount).toFixed(2)} ${dt} "Netto"`,
-        `   #TRANS 2611 {} ${(-vat).toFixed(2)} ${dt} "Moms ${inv.vatRatePercent}%"`,
-        '}',
-      )
-    })
-    return [{
-      id: this.spec.primaryExportDialect.id,
-      filename: `se-sie4-${request.taxYear}.se`,
-      format: 'sie4',
-      mimeType: 'text/plain; charset=utf-8',
-      dialect: this.spec.primaryExportDialect.dialectName,
-      content: Buffer.from(lines.join('\r\n') + '\r\n', 'utf8'),
-    }]
   }
 }
 
@@ -278,17 +267,46 @@ export class FiCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        'ALV reduced rate cut 14% → 13.5% effective 1 Jan 2026; standard rate is 25.5%; Åland is outside EU VAT territory.',
-        'HE 151/2026 cuts Finnish CIT 20% → 18% from 1 Jan 2027; loss carryforward extended 10 → 25 years from 2026 losses.',
+        'ALV reduced rate cut 14% → 13.5% effective 1 Jan 2026;'
+          + ' standard rate is 25.5%; Åland is outside EU VAT territory.',
+        'HE 151/2026 cuts Finnish CIT 20% → 18% from 1 Jan 2027;'
+          + ' loss carryforward extended 10 → 25 years from 2026 losses.',
       ],
     }, deps)
   }
 
+  override calculateCorporateTax(
+    request: CountryTaxCalculationRequest,
+    employerPayrollCost: number,
+  ): CountryTaxCalculationResult['corporateTax'] {
+    const res = super.calculateCorporateTax(request, employerPayrollCost)
+    if (request.entityKind !== 'company') return res
+    const periodEnd = request.periodEnd ?? `${request.taxYear}-12-31`
+    const rate = periodEnd >= '2027-01-01' ? 18 : 20
+    const cit = this.round((res.taxableProfit * rate) / 100)
+    const effectiveRatePercent = res.taxableProfit > 0 ? this.round((cit / res.taxableProfit) * 100, 2) : 0
+    return {
+      ...res,
+      nationalCit: cit,
+      surchargesAndLocalTradeTax: 0,
+      totalCorporateTax: cit,
+      effectiveRatePercent,
+      netProfitAfterTax: this.round(res.accountingProfitBeforeTax - cit),
+      breakdown: [{
+        code: 'fi_cit',
+        label: `FI Yhteisövero (${rate}%, period ending ${periodEnd})`,
+        base: res.taxableProfit,
+        ratePercent: rate,
+        amount: cit,
+      }],
+    }
+  }
+
   protected override checkVatChecksum(vatNumber: string): boolean {
-    const d = vatNumber.slice(2).split('').map(Number)
-    const w = [7, 9, 10, 5, 8, 4, 2]
-    const rem = w.reduce((acc, weight, i) => acc + weight * d[i]!, 0) % 11
-    const check = rem === 0 ? 0 : 11 - rem
-    return check < 10 && check === d[7]
+    return verifyFiYtunnus(vatNumber)
+  }
+
+  protected override checkCompanyRegChecksum(value: string): boolean {
+    return verifyFiYtunnus(value)
   }
 }

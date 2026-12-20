@@ -7,11 +7,17 @@ import { canUseFinanceCashAction } from '../finance-cash/service.js'
 import { GeneralLedgerError } from './errors.js'
 import type { GeneralLedgerScope } from './report.js'
 import { canReadGeneralLedgerCloseSources, readGeneralLedgerCloseCoverage } from './sources.js'
-import { financeBookKeyWhere } from '../finance-entities/scope.js'
+import { financeBookKeyWhere, resolveFinanceEntityKey } from '../finance-entities/scope.js'
 
 const historyPage = 50
-const scopedBook = (tx: Prisma.TransactionClient, scope: GeneralLedgerScope) =>
-  tx.financeGeneralLedgerBook.findUnique({ where: financeBookKeyWhere(scope) })
+const scopedBook = async (tx: Prisma.TransactionClient, scope: GeneralLedgerScope) => {
+  const resolved = await resolveFinanceEntityKey(tx, scope, scope.entityId ?? scope.entityKey)
+  return tx.financeGeneralLedgerBook.findUnique({
+    where: financeBookKeyWhere({
+      organizationId: scope.organizationId, teamId: scope.teamId, entityKey: resolved.entityKey,
+    }),
+  })
+}
 const accountSelect = { id: true, code: true, name: true, kind: true } as const
 const latestOperation = (tx: Prisma.TransactionClient, bookId: string) => tx.financeGeneralLedgerOperation.findFirst({
   where: { bookId }, orderBy: { sequence: 'desc' }, select: { sequence: true },

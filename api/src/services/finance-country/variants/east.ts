@@ -1,3 +1,7 @@
+import type {
+  CountryTaxCalculationRequest,
+  CountryTaxCalculationResult,
+} from '@nessie/schemas/finance-country-tax'
 import { BaseCountryFinanceHandler } from '../base-handler.js'
 import type { CountryFinanceDeps } from '../types.js'
 
@@ -60,10 +64,38 @@ export class RoCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        'Law 141/2025 & 239/2025 (2026): TVA 21%/11% (RON 395k cap), Dividend WHT 16%, Crypto 16%, Micro capped at €100k @ 1%.',
+        'Law 141/2025 & 239/2025 (2026): TVA 21%/11% (RON 395k cap),'
+          + ' Dividend WHT 16%, Crypto 16%, Micro capped at €100k @ 1%.',
+        'Securities CGT: 3% (local intermediary, ≥12m), 6% (local intermediary, <12m), 16% (non-local/direct).',
         'RO e-Factura UBL 2.1 mandatory B2G/B2B/B2C within 5 working days; D406 SAF-T XML live for all taxpayers.',
       ],
     }, deps)
+  }
+
+  override calculatePersonalAndDistribution(
+    request: CountryTaxCalculationRequest,
+    corporateTax: CountryTaxCalculationResult['corporateTax'],
+  ): CountryTaxCalculationResult['personalAndDistribution'] {
+    const res = super.calculatePersonalAndDistribution(request, corporateTax)
+    if (request.personalCapitalGain && request.personalCapitalGain.amount > 0) {
+      const gain = request.personalCapitalGain
+      const isCrypto = gain.assetClass === 'crypto'
+      const holding = gain.holdingPeriodMonths ?? gain.holdingMonths
+      const viaLocal = gain.localIntermediary !== false
+      const rate = isCrypto ? 16 : viaLocal ? (holding >= 12 ? 3 : 6) : 16
+      const tax = this.round((gain.amount * rate) / 100)
+      const code = isCrypto ? 'crypto_cgt' : 'capital_gains_tax'
+      const label = isCrypto
+        ? 'RO Crypto-asset tax (16%)'
+        : viaLocal
+          ? `RO Securities CGT (${rate}%, local intermediary, ${holding >= 12 ? '≥12m' : '<12m'})`
+          : 'RO Securities CGT (16%, non-local/direct)'
+      const breakdown = res.breakdown.map(item =>
+        item.code === code ? { ...item, label, base: gain.amount, ratePercent: rate, amount: tax } : item,
+      )
+      return { ...res, capitalGainTax: tax, breakdown }
+    }
+    return res
   }
 }
 
@@ -196,7 +228,8 @@ export class HrCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        'Fiskalizacija 2.0 mandatory B2B e-invoicing live 1 Jan 2026 for VAT businesses (NN 89/2025); PDV deadline moved to month-end.',
+        'Fiskalizacija 2.0 mandatory B2B e-invoicing live 1 Jan 2026 for VAT businesses'
+          + ' (NN 89/2025); PDV deadline moved to month-end.',
         'CIT 10% ≤€1M revenue / 18% above; 12% dividends/CGT/crypto (>2 yr holding tax-free).',
       ],
     }, deps)
@@ -279,9 +312,11 @@ export class SiCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        'DDPO temporarily 22% (2024–2028), payment due 30 April; ZDDPO-2U repealed 4:1 thin cap (ATAD 30% EBITDA / €3M rule applies).',
+        'DDPO temporarily 22% (2024–2028), payment due 30 April;'
+          + ' ZDDPO-2U repealed 4:1 thin cap (ATAD 30% EBITDA / €3M rule applies).',
         'Mandatory monthly KIR & KPR electronic VAT ledgers live since July 2025; B2B e-invoicing 1 Jan 2028.',
-        '2026 payroll adds 1% Long-Term Care (EE 23.1% + OZP / ER 17.1%) and mandatory Zimski regres (€740.94); Normiranci ZPZR governs after Dec 2026 referendum.',
+        '2026 payroll adds 1% Long-Term Care (EE 23.1% + OZP / ER 17.1%) and mandatory Zimski regres'
+          + ' (€740.94); Normiranci ZPZR governs after Dec 2026 referendum.',
       ],
     }, deps)
   }

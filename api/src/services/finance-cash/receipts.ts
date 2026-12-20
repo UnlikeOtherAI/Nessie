@@ -16,7 +16,11 @@ import { assertCashPeriodOpen } from './bank-period.js'
 import { carryReceiptCategory, decideReceiptCategory, setExpenseCategory } from './receipt-category.js'
 import { planCashEntryReversal, reverseCashEntry } from './reversal.js'
 import { cashAmount, cashCurrency, cashDate, dayString, entryAmount, FinanceCashError } from './values.js'
-import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceTenantScope,
+} from '../finance-entities/scope.js'
 
 type Tx = Prisma.TransactionClient
 type ReceiptAction = Extract<FinanceCashCommand, { action: 'editReceipt' | 'postReceipt' | 'voidReceipt'
@@ -214,8 +218,12 @@ type CashBookScope = FinanceTenantScope
 export async function readCashReceipt(db: PrismaClient, scope: CashBookScope,
   receiptId: string, historyPage: number, access: Pick<FinanceCashReceiptDetail, 'write' | 'post' | 'void' | 'link'>) {
   return db.$transaction(async tx => {
+    const resolved = await resolveFinanceEntityKey(tx, scope, scope.entityId ?? scope.entityKey)
     const book = await tx.financeCashBook.findUnique({
-      where: financeBookKeyWhere(scope), select: { id: true },
+      where: financeBookKeyWhere({
+        organizationId: scope.organizationId, teamId: scope.teamId, entityKey: resolved.entityKey,
+      }),
+      select: { id: true },
     })
     if (!book) throw new FinanceCashError('not_found')
     const receipt = await currentReceipt(tx, book.id, receiptId)
@@ -257,9 +265,19 @@ export async function readCashReceipt(db: PrismaClient, scope: CashBookScope,
 /** The saved original: from FileService, or the retained bytes of a receipt saved before that. */
 export async function readCashReceiptOriginal(db: PrismaClient, scope: CashBookScope, receiptId: string,
   files: FileService | null | undefined) {
-  const receipt = await db.financeCashReceipt.findFirst({ where: { id: receiptId, book: scope }, select: {
-    filename: true, mime: true, original: true, originalSha256: true,
-    originalAttachmentId: true, storedSha256: true } })
+  const resolved = await resolveFinanceEntityKey(db, scope, scope.entityId ?? scope.entityKey)
+  const bookScope = {
+    organizationId: scope.organizationId,
+    teamId: scope.teamId,
+    entityKey: resolved.entityKey,
+  }
+  const receipt = await db.financeCashReceipt.findFirst({
+    where: { id: receiptId, book: bookScope },
+    select: {
+      filename: true, mime: true, original: true, originalSha256: true,
+      originalAttachmentId: true, storedSha256: true,
+    },
+  })
   if (!receipt) throw new FinanceCashError('not_found')
   const original = await readCashOriginal(files, scope.organizationId, receipt, receiptFileSha256(receipt))
   return { filename: receipt.filename, mime: receipt.mime, original }

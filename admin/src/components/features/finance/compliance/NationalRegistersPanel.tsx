@@ -22,9 +22,9 @@ type NationalRegistersPanelProps = {
   monitors: readonly FinanceRegisterMonitor[]
   recentChanges: readonly FinanceRegisterChangeEvent[]
   selectedEntityId: string
-  onUpsertMonitor: (input: CreateRegisterMonitorInput) => Promise<void>
-  onCheckMonitor: (monitorId: string, input: CheckRegisterMonitorInput) => Promise<void>
-  onAcknowledgeChange: (eventId: string) => Promise<void>
+  onUpsertMonitor: (input: CreateRegisterMonitorInput) => Promise<boolean>
+  onCheckMonitor: (monitorId: string, input: CheckRegisterMonitorInput) => Promise<boolean>
+  onAcknowledgeChange: (eventId: string) => Promise<boolean>
 }
 
 const STATUS_TONE: Record<RegisterMonitorStatus, PillTone> = {
@@ -78,8 +78,9 @@ export function NationalRegistersPanel({
             entities={entities}
             onCancel={() => setShowAdd(false)}
             onSubmit={async (input) => {
-              await onUpsertMonitor(input)
-              setShowAdd(false)
+              const ok = await onUpsertMonitor(input)
+              if (ok) setShowAdd(false)
+              return ok
             }}
           />
         )}
@@ -159,12 +160,13 @@ export function NationalRegistersPanel({
                       monitor={monitor}
                       onCancel={() => setRecordingId(null)}
                       onSubmit={async (snapshot) => {
-                        await onCheckMonitor(monitor.id, {
+                        const ok = await onCheckMonitor(monitor.id, {
                           manualSnapshot: snapshot,
                           recordedBy: 'manual',
                           applyChanges: true,
                         })
-                        setRecordingId(null)
+                        if (ok) setRecordingId(null)
+                        return ok
                       }}
                     />
                   )}

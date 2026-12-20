@@ -19988,18 +19988,22 @@ model FinanceRegisterMonitor {
   lastChangedAt     DateTime? @map("last_changed_at") @db.Timestamptz(3)
   lastStatus        String    @default("pending") @map("last_status") @db.VarChar(24)
   lastError         String?   @map("last_error") @db.VarChar(500)
-  lastSnapshotJson  Json?     @map("last_snapshot_json")
-  enabled           Boolean   @default(true)
-  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  organization      Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  team              Team          @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  entity            FinanceEntity @relation(fields: [entityId], references: [id], onDelete: Cascade, onUpdate: Restrict)
-  changeEvents      FinanceRegisterChangeEvent[]
+  lastSnapshotJson     Json?     @map("last_snapshot_json")
+  observedSnapshotJson Json?     @map("observed_snapshot_json")
+  configVersion        Int       @default(1) @map("config_version")
+  nextCheckAt          DateTime? @map("next_check_at") @db.Timestamptz(3)
+  enabled              Boolean   @default(true)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  organization         Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  team                 Team          @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  entity               FinanceEntity @relation(fields: [entityId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  changeEvents         FinanceRegisterChangeEvent[]
 
   @@unique([entityId, registerCode])
   @@index([organizationId, teamId, enabled])
   @@index([enabled, monitorMode, lastCheckedAt])
+  @@index([enabled, monitorMode, nextCheckAt])
   @@map("finance_register_monitors")
 }
 

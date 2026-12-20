@@ -1,8 +1,10 @@
 import type {
   CountryTaxCalculationRequest,
   CountryTaxCalculationResult,
+  CountryTaxLineItem,
 } from '@nessie/schemas/finance-country-tax'
 import { BaseCountryFinanceHandler } from '../base-handler.js'
+import { verifyPlNip, verifyPlPesel, verifyPlRegon } from '../tax-id-validators.js'
 import type { CountryFinanceDeps } from '../types.js'
 
 /** Slovakia (SK) 2026 — Cliff CIT 10%/21%/24% + min tax, DPH 23%, 4-tier PIT 19/25/30/35%, 5% EE/11% ER health. */
@@ -73,8 +75,10 @@ export class SkCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        '2026 cliff CIT: 10% (rev ≤€100k), 21% (€100k–€5M), 24% (>€5M); 5-tier minimum tax €340–€11,520.',
-        'Financial Transaction Tax 0.4% (cap €40) applies to corporates through 2027 (repealed 1 Jan 2028; SZČO exempt from 2026).',
+        '2026 cliff CIT: 10% (rev ≤€100k), 21% (€100k–€5M), 24% (>€5M);'
+          + ' 5-tier minimum tax €340–€11,520.',
+        'Financial Transaction Tax 0.4% (cap €40) applies to corporates through 2027'
+          + ' (repealed 1 Jan 2028; SZČO exempt from 2026).',
       ],
     }, deps)
   }
@@ -84,18 +88,51 @@ export class SkCountryFinanceHandler extends BaseCountryFinanceHandler {
     employerPayrollCost: number,
   ): CountryTaxCalculationResult['corporateTax'] {
     const res = super.calculateCorporateTax(request, employerPayrollCost)
-    const rev = request.annualTurnoverOverride ?? request.invoices.reduce((s, i) => s + i.netAmount, 0)
-    if (request.entityKind === 'company' && rev > 5_000_000 && res.taxableProfit > 0) {
-      const cit = this.round(res.taxableProfit * 0.24)
-      return {
-        ...res,
-        nationalCit: cit,
-        totalCorporateTax: cit,
-        effectiveRatePercent: 24,
-        netProfitAfterTax: this.round(res.accountingProfitBeforeTax - cit),
-      }
+    if (request.entityKind !== 'company') return res
+    const { invoices } = this.getNormalizedTransactions(request)
+    const rev = request.annualTurnoverOverride ?? invoices.reduce((s, i) => this.round(s + i.netAmount), 0)
+    const citRate = rev <= 100_000 ? 10 : rev <= 5_000_000 ? 21 : 24
+    const rawCit = res.taxableProfit > 0 ? this.round((res.taxableProfit * citRate) / 100) : 0
+    const minTax = rev <= 50_000
+      ? 340
+      : rev <= 250_000
+        ? 960
+        : rev <= 500_000
+          ? 1_920
+          : rev <= 5_000_000
+            ? 3_840
+            : 11_520
+    const breakdown: CountryTaxLineItem[] = [{
+      code: 'sk_cit_tier',
+      label: `SK Corporate Income Tax (${citRate}%, revenue tier)`,
+      base: res.taxableProfit,
+      ratePercent: citRate,
+      amount: rawCit,
+    }]
+    let nationalCit = rawCit
+    if (rawCit < minTax) {
+      const topUp = this.round(minTax - rawCit)
+      nationalCit = minTax
+      breakdown.push({
+        code: 'sk_cit_minimum_topup',
+        label: `SK 5-tier minimum corporate tax top-up (€${minTax})`,
+        base: minTax,
+        ratePercent: null,
+        amount: topUp,
+      })
     }
-    return res
+    const effectiveRatePercent = res.taxableProfit > 0
+      ? this.round((nationalCit / res.taxableProfit) * 100, 2)
+      : 0
+    return {
+      ...res,
+      nationalCit,
+      surchargesAndLocalTradeTax: 0,
+      totalCorporateTax: nationalCit,
+      effectiveRatePercent,
+      netProfitAfterTax: this.round(res.accountingProfitBeforeTax - nationalCit),
+      breakdown,
+    }
   }
 }
 
@@ -174,10 +211,15 @@ export class PlCountryFinanceHandler extends BaseCountryFinanceHandler {
   }
 
   protected override checkVatChecksum(vatNumber: string): boolean {
-    const d = vatNumber.slice(2).split('').map(Number)
-    const w = [6, 5, 7, 2, 3, 4, 5, 6, 7]
-    const sum = w.reduce((acc, weight, i) => acc + weight * d[i]!, 0)
-    return sum % 11 === d[9]
+    return verifyPlNip(vatNumber)
+  }
+
+  protected override checkCompanyRegChecksum(value: string): boolean | null {
+    return /^\d{9}$|^\d{14}$/.test(value) ? verifyPlRegon(value) : null
+  }
+
+  protected override checkPersonalTinChecksum(value: string): boolean {
+    return verifyPlPesel(value)
   }
 }
 
@@ -203,8 +245,7 @@ export class HuCountryFinanceHandler extends BaseCountryFinanceHandler {
       },
       cit: {
         standardRate: 9,
-        localTradeTaxLabel: 'HIPA Local Business Tax (2% Budapest)',
-        localTradeTaxRate: 2,
+        localTradeTaxLabel: 'HIPA Local Business Tax (adjusted revenue - COGS, max 2%)',
         distributionModel: 'accrual',
       },
       pit: {
@@ -251,5 +292,43 @@ export class HuCountryFinanceHandler extends BaseCountryFinanceHandler {
 
   protected override isEmployeeSocialDeductibleForPit(): boolean {
     return false
+  }
+
+  override calculateCorporateTax(
+    request: CountryTaxCalculationRequest,
+    employerPayrollCost: number,
+  ): CountryTaxCalculationResult['corporateTax'] {
+    const res = super.calculateCorporateTax(request, employerPayrollCost)
+    if (request.entityKind !== 'company') return res
+    const { invoices, receipts } = this.getNormalizedTransactions(request)
+    const revenue = request.annualTurnoverOverride ?? invoices.reduce((s, i) => this.round(s + i.netAmount), 0)
+    const cogs = receipts
+      .filter(r => r.category === 'cost_of_sales')
+      .reduce((s, r) => this.round(s + r.netAmount), 0)
+    const hipaBase = Math.max(0, this.round(revenue - cogs))
+    const hipaRate = Math.min(2, Math.max(0, request.localMultiplier ?? 2))
+    const hipaTax = this.round((hipaBase * hipaRate) / 100)
+    const surchargesAndLocalTradeTax = this.round(res.surchargesAndLocalTradeTax + hipaTax)
+    const totalCorporateTax = this.round(res.nationalCit + surchargesAndLocalTradeTax)
+    const effectiveRatePercent = res.taxableProfit > 0
+      ? this.round((totalCorporateTax / res.taxableProfit) * 100, 2)
+      : 0
+    return {
+      ...res,
+      surchargesAndLocalTradeTax,
+      totalCorporateTax,
+      effectiveRatePercent,
+      netProfitAfterTax: this.round(res.accountingProfitBeforeTax - totalCorporateTax),
+      breakdown: [
+        ...res.breakdown,
+        {
+          code: 'hu_hipa',
+          label: `HU HIPA Local Business Tax (${hipaRate}% of revenue minus COGS)`,
+          base: hipaBase,
+          ratePercent: hipaRate,
+          amount: hipaTax,
+        },
+      ],
+    }
   }
 }

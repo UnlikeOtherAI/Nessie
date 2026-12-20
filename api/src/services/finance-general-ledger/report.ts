@@ -4,7 +4,11 @@ import {
   GeneralLedgerReportSchema, type GeneralLedgerReport, type GeneralLedgerReportQuery,
 } from '@nessie/schemas/finance-general-ledger'
 import { GeneralLedgerError } from './errors.js'
-import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceTenantScope,
+} from '../finance-entities/scope.js'
 
 export type GeneralLedgerScope = FinanceTenantScope
 const add = (values: bigint[]) => values.reduce((sum, value) => sum + value, 0n)
@@ -12,7 +16,12 @@ const add = (values: bigint[]) => values.reduce((sum, value) => sum + value, 0n)
 /** Run inside the caller's authorized, selected-team repeatable-read transaction. */
 export async function readGeneralLedgerReport(tx: Prisma.TransactionClient, scope: GeneralLedgerScope,
   { from, until, throughSequence }: GeneralLedgerReportQuery): Promise<GeneralLedgerReport | null> {
-  const book = await tx.financeGeneralLedgerBook.findUnique({ where: financeBookKeyWhere(scope) })
+  const resolved = await resolveFinanceEntityKey(tx, scope, scope.entityId ?? scope.entityKey)
+  const book = await tx.financeGeneralLedgerBook.findUnique({
+    where: financeBookKeyWhere({
+      organizationId: scope.organizationId, teamId: scope.teamId, entityKey: resolved.entityKey,
+    }),
+  })
   if (!book) return null
   const latest = await tx.financeGeneralLedgerOperation.findFirst({
     where: { bookId: book.id }, orderBy: { sequence: 'desc' }, select: { sequence: true },

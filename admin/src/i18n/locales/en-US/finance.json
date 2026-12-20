@@ -2049,7 +2049,8 @@
       "checkNow": "Check now",
       "recordCheck": "Record register check",
       "saveCheck": "Save check",
-      "acknowledge": "Acknowledge"
+      "acknowledge": "Acknowledge",
+      "seedSelectEntityHint": "Select a specific business entity before generating its statutory calendar."
     },
     "fields": {
       "entityFilter": "Filter by entity",
@@ -2071,7 +2072,8 @@
       "vatStatus": "VAT status",
       "accountsNextDue": "Accounts next due",
       "confirmationNextDue": "Confirmation next due",
-      "publishedDate": "Published date"
+      "publishedDate": "Published date",
+      "taxYear": "Tax year"
     },
     "status": {
       "submitted": "Submitted",
@@ -2100,7 +2102,9 @@
       "quarterly": "Quarterly",
       "annual": "Annual",
       "one_off": "One-off",
-      "event_driven": "Event driven"
+      "event_driven": "Event driven",
+      "bi_monthly": "Bi-monthly",
+      "event_triggered": "Event triggered"
     },
     "monitorModes": {
       "auto_api": "Auto API",
@@ -2133,7 +2137,8 @@
       "changesHeading": "Recent register changes",
       "noChanges": "No register changes recorded yet.",
       "acknowledged": "Acknowledged",
-      "needsReview": "Needs review"
+      "needsReview": "Needs review",
+      "manualOnlyHint": "Live API checks are unavailable for this country; use Manual portal or Agent check."
     },
     "catalogue": {
       "countryFilter": "Country",
@@ -2160,6 +2165,53 @@
       "adapterUnavailable": "Live API checks are unavailable for this register. Record a manual check instead.",
       "fetchFailed": "The national register could not be reached. Try again later or record a manual check.",
       "unavailable": "Compliance data could not be loaded. Try again."
+    },
+    "formats": {
+      "xml": "XML",
+      "csv": "CSV",
+      "json": "JSON",
+      "xbrl": "XBRL",
+      "portal": "Portal",
+      "pdf": "PDF",
+      "txt": "TXT",
+      "sie4": "SIE4",
+      "none": "None"
+    },
+    "apiKinds": {
+      "public_open_api": "Open API",
+      "keyed_api": "Keyed API",
+      "manual_or_agent": "Manual / agent"
+    },
+    "signals": {
+      "legal_name": "Legal name",
+      "status": "Company status",
+      "registered_address": "Registered address",
+      "annual_accounts": "Annual accounts",
+      "accounts_next_due": "Accounts next due",
+      "confirmation_next_due": "Confirmation next due",
+      "officers": "Officers",
+      "annual_return_due": "Annual return due",
+      "accounts_filed": "Accounts filed",
+      "naf_code": "NAF activity code",
+      "vat_status": "VAT status",
+      "vat_number": "VAT number"
+    },
+    "categories": {
+      "vat": "VAT return",
+      "vat_ledger": "VAT ledger",
+      "ec_sales": "EC sales list",
+      "intrastat": "Intrastat",
+      "einvoice": "E-invoicing",
+      "cit": "Corporate tax",
+      "cit_advance": "Corporate tax advance",
+      "annual_accounts": "Annual accounts",
+      "confirmation_statement": "Confirmation statement",
+      "beneficial_owner": "Beneficial owner",
+      "payroll": "Payroll",
+      "payroll_annual": "Annual payroll",
+      "saft_export": "SAF-T export",
+      "dac8": "DAC8",
+      "other": "Other"
     }
   }
 }

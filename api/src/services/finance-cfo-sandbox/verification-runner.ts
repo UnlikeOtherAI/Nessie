@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import {
   FINANCE_SCRIPT_MAX_ASSERTIONS,
   FINANCE_SCRIPT_MAX_BYTES,
@@ -158,12 +159,30 @@ function compareValues(
   return actual > expected
 }
 
+function canonicalizeValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalizeValue)
+  if (value && typeof value === 'object') {
+    const sorted: Record<string, unknown> = {}
+    const record = value as Record<string, unknown>
+    for (const key of Object.keys(record).sort()) {
+      if (record[key] !== undefined) sorted[key] = canonicalizeValue(record[key])
+    }
+    return sorted
+  }
+  return value
+}
+
+export function computeCanonicalDigest(value: unknown): string {
+  const canonical = JSON.stringify(canonicalizeValue(value))
+  return createHash('sha256').update(canonical, 'utf8').digest('hex')
+}
+
 function buildEvaluationContext(
   request: FinanceVerificationScriptRequest,
   result: CountryTaxCalculationResult,
 ): Record<string, unknown> {
   const inputRows = request.inputRows ?? request.dataset.invoices
-  const outputRows = request.transformedRows ?? request.dataset.invoices
+  const outputRows = request.transformedRows
   return {
     input: {
       ...request.dataset,
@@ -171,7 +190,7 @@ function buildEvaluationContext(
     },
     output: {
       ...result,
-      rows: outputRows,
+      ...(outputRows !== undefined ? { rows: outputRows } : {}),
     },
     vat: result.vat,
     corporateTax: result.corporateTax,
@@ -181,8 +200,16 @@ function buildEvaluationContext(
     receipts: request.dataset.receipts,
     employees: request.dataset.employees,
     exports: result.exports,
-    rows: outputRows,
+    ...(outputRows !== undefined ? { rows: outputRows } : {}),
   }
+}
+
+function formatAssertionError(err: unknown, hasTransformedRows: boolean): string {
+  const msg = err instanceof Error ? err.message : 'Expression evaluation failed'
+  if (!hasTransformedRows && /^Path "(?:output\.rows|rows)(?:\.|")/.test(msg)) {
+    return 'Path "output.rows" requires transformedRows to be supplied'
+  }
+  return msg
 }
 
 export function buildVerificationSummary(
@@ -221,6 +248,18 @@ export function evaluateVerificationAssertions(
     }
   }
 
+  if (assertions.length === 0 && results.length === 0) {
+    return [{
+      id: 'empty_assertions',
+      label: 'Assertions required',
+      passed: false,
+      actual: null,
+      expected: null,
+      delta: null,
+      error: 'At least one assertion is required.',
+    }]
+  }
+
   if (assertions.length > FINANCE_SCRIPT_MAX_ASSERTIONS) {
     return [
       ...results,
@@ -236,6 +275,7 @@ export function evaluateVerificationAssertions(
     ]
   }
 
+  const hasTransformedRows = request.transformedRows !== undefined
   for (const assertion of assertions) {
     const label = assertion.label ?? assertion.id
     let actual: number | null = null
@@ -253,7 +293,7 @@ export function evaluateVerificationAssertions(
       const passed = compareValues(actual, expected, assertion.op, assertion.tolerance)
       results.push({ id: assertion.id, label, passed, actual, expected, delta })
     } catch (err) {
-      const error = err instanceof Error ? err.message : 'Expression evaluation failed'
+      const error = formatAssertionError(err, hasTransformedRows)
       results.push({ id: assertion.id, label, passed: false, actual, expected, delta: null, error })
     }
   }
@@ -276,17 +316,30 @@ export function runFinanceVerificationScript(
   const passedCount = results.filter(r => r.passed).length
   const failedCount = results.length - passedCount
   const durationMs = Number((performance.now() - start).toFixed(3))
+  const summary = buildVerificationSummary(result)
+  const inputDigest = computeCanonicalDigest({
+    countryCode: request.countryCode,
+    taxYear: request.taxYear,
+    dataset: request.dataset,
+    inputRows: request.inputRows ?? request.dataset.invoices,
+  })
+  const outputDigest = computeCanonicalDigest({
+    summary,
+    transformedRows: request.transformedRows ?? null,
+  })
 
   return {
     name: request.name,
     countryCode: request.countryCode,
     taxYear: request.taxYear,
-    passed: failedCount === 0,
+    passed: failedCount === 0 && passedCount > 0,
     passedCount,
     failedCount,
     totalCount: results.length,
     durationMs,
     results,
-    summary: buildVerificationSummary(result),
+    summary,
+    inputDigest,
+    outputDigest,
   }
 }

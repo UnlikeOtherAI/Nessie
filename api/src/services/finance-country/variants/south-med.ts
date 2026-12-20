@@ -72,7 +72,8 @@ export class GrCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        'Greek EU VAT prefix is EL (not GR); Mount Athos excluded; eligible Aegean islands get 30% reduced VAT (17%/9%/4%).',
+        'Greek EU VAT prefix is EL (not GR); Mount Athos excluded;'
+          + ' eligible Aegean islands get 30% reduced VAT (17%/9%/4%).',
         'myDATA v2.0.2 real-time e-Books + mandatory B2B e-invoicing Phases 1 & 2 live in 2026; 5% dividend WHT.',
       ],
     }, deps)
@@ -122,13 +123,11 @@ export class CyCountryFinanceHandler extends BaseCountryFinanceHandler {
       },
       social: {
         employeeRatePercent: 11.45,
-        employeeCap: 68_904,
         employerRatePercent: 15.4,
-        employerCap: 68_904,
         selfEmployedRatePercent: 21.1,
         contributionLabels: {
-          employee: 'Cyprus SI (8.8%) + GeSY (2.65%) = 11.45%',
-          employer: 'Cyprus SI (8.8%) + GeSY (2.9%) + Redundancy/HRDA/Cohesion (3.7%) = 15.4%',
+          employee: 'Cyprus SI (8.8% cap €68,904) + GeSY (2.65% cap €180,000)',
+          employer: 'Cyprus SI (8.8%) + Funds (3.7%) cap €68,904 + GeSY (2.9% cap €180,000)',
         },
       },
       retention: { accountingYears: 6, vatYears: 6, payrollYears: 6 },
@@ -149,7 +148,8 @@ export class CyCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        '2026 Cyprus Tax Reform (eff. 1 Jan 2026): CIT 12.5% → 15%, DDD abolished, actual dividend SDC 17% → 5% (0% Non-Dom) + 2.65% GeSY, Stamp Duty repealed.',
+        '2026 Cyprus Tax Reform (eff. 1 Jan 2026): CIT 12.5% → 15%, DDD abolished,'
+          + ' actual dividend SDC 17% → 5% (0% Non-Dom) + 2.65% GeSY, Stamp Duty repealed.',
         '0% CGT on shares; 8% flat tax on MiCA crypto disposals (Art. 20E); €22,000 PIT tax-free threshold.',
       ],
     }, deps)
@@ -157,6 +157,18 @@ export class CyCountryFinanceHandler extends BaseCountryFinanceHandler {
 
   protected override supportsNonDomZeroDividendTax(): boolean {
     return true
+  }
+
+  protected override computeEmployeeSocial(grossSalary: number): number {
+    const si = this.round(Math.min(grossSalary, 68_904) * 0.088)
+    const gesy = this.round(Math.min(grossSalary, 180_000) * 0.0265)
+    return this.round(si + gesy)
+  }
+
+  protected override computeEmployerSocial(grossSalary: number): number {
+    const siAndFunds = this.round(Math.min(grossSalary, 68_904) * (0.088 + 0.037))
+    const gesy = this.round(Math.min(grossSalary, 180_000) * 0.029)
+    return this.round(siAndFunds + gesy)
   }
 
   override calculatePersonalAndDistribution(
@@ -242,8 +254,10 @@ export class MtCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        'Full imputation 35% CIT with 6/7ths shareholder refund yields 5% effective tax (optional 15% FITWI enacted via LN 188/2025).',
-        '0% outbound WHT on dividends/interest/royalties; €512.52/yr statutory bonuses are PIT-taxable and SSC-exempt.',
+        'Statutory Malta company CIT is 35% of taxable profit; 6/7ths shareholder refund is claimed'
+          + ' separately by shareholders after dividend distribution and never reduces company CIT.',
+        '0% outbound WHT on dividends/interest/royalties;'
+          + ' €512.52/yr statutory bonuses are PIT-taxable and SSC-exempt.',
       ],
     }, deps)
   }

@@ -20,7 +20,12 @@ import { applyCashReceipt, postLegacyReceipt } from './receipts.js'
 import { uploadCashReceipt, type CashReceiptUpload } from './receipt-upload.js'
 import { cashCommandHash, closeCashCommand, openCashCommand, prepareCashActions, type CashAction } from './command-book.js'
 import { cashDate, FinanceCashError } from './values.js'
-import { financeBookKeyWhere, type FinanceTenantScope } from '../finance-entities/scope.js'
+import {
+  financeBookKeyWhere,
+  resolveFinanceEntityKey,
+  type FinanceEntityRef,
+  type FinanceTenantScope,
+} from '../finance-entities/scope.js'
 
 type LedgerCommand = Exclude<FinanceCashCommand, CashReceiptUpload | { action: 'statementImport' }>
 
@@ -81,6 +86,7 @@ export async function saveFinanceCash(
     check: (tx: Prisma.TransactionClient, bookId: string, replaying: boolean) => Promise<void>
     complete: (tx: Prisma.TransactionClient, bookId: string, resultId: string) => Promise<void>
   },
+  entity?: FinanceEntityRef,
 ) {
   const draftVoid = command.action === 'voidReceipt' && !command.date
   if (pairedFinanceCredentialId(actor) && !isFinanceProgramCashAction(command.action) && !draftVoid && command.action !== 'matchGroup')
@@ -89,11 +95,11 @@ export async function saveFinanceCash(
   try {
     if (command.action === 'receipt') {
       if (!files) throw new Error('Receipt file storage is unavailable')
-      return await uploadCashReceipt(db, files, actor, key, command, accesses)
+      return await uploadCashReceipt(db, files, actor, key, command, accesses, entity)
     }
     const inputHash = cashCommandHash(command)
     const commit = async (tx: Prisma.TransactionClient, applyCommand: (bookId: string) => Promise<string>) => {
-      const book = await openCashCommand(tx, accesses, key, inputHash)
+      const book = await openCashCommand(tx, accesses, key, inputHash, entity)
       await approval?.check(tx, book.bookId, Boolean(book.replayed))
       const resultId = book.replayed ?? await applyCommand(book.bookId)
       await closeCashCommand(tx, accesses, book, key, inputHash, resultId, command.action, approval?.complete)
@@ -110,7 +116,7 @@ export async function saveFinanceCash(
 }
 
 export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionContext, query: FinanceCashQuery,
-  entity?: Pick<FinanceTenantScope, 'entityKey'>) {
+  entity?: Pick<FinanceTenantScope, 'entityKey' | 'entityId'>) {
   const resourceType = 'finance_cash'
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType, action: 'view' })
   const { organizationId, teamId } = access
@@ -120,8 +126,13 @@ export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionC
       canUseFinanceCashAction(db, actor, 'link'),
     ])
     return await db.$transaction(async tx => {
+      const resolved = await resolveFinanceEntityKey(
+        tx,
+        { organizationId, teamId },
+        entity?.entityId ?? entity?.entityKey,
+      )
       const book = await tx.financeCashBook.findUnique({
-        where: financeBookKeyWhere({ organizationId, teamId, entityKey: entity?.entityKey }),
+        where: financeBookKeyWhere({ organizationId, teamId, entityKey: resolved.entityKey }),
       })
       if (!book && (query.templateId || query.entryId ||
         (query.area === 'transactions' || query.area === 'reconciliation') && query.accountId)) {

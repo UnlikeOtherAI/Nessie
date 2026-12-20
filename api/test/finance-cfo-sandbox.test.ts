@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import type { CountryTaxCalculationRequest } from '@nessie/schemas/finance-country-tax'
 import {
+  DEFAULT_PEER_MODEL_CATALOGUE,
   inferModelFamily,
   selectAdversarialReviewModel,
 } from '@nessie/team-admin'
@@ -83,7 +84,7 @@ describe('safe CFO CSV/JSON import & formula-neutralized export', () => {
     assert.equal(neutralizeCsvCell('Normal Supplier Ltd'), 'Normal Supplier Ltd')
   })
 
-  it('imports quoted CSV and JSON datasets and rejects > 500 rows', () => {
+  it('imports quoted CSV/JSON, round-trips reminder arrays, rejects duplicate headers, excess cols & >500 rows', () => {
     const csv = [
       'id,number,date,customerName,customerCountry,netAmount,vatRatePercent,vatTreatment',
       '"i1","INV-1","2026-04-01","Client One","GB",1000,20,"domestic_standard"',
@@ -93,6 +94,41 @@ describe('safe CFO CSV/JSON import & formula-neutralized export', () => {
     assert.equal(imported.validCount, 2, JSON.stringify(imported.errors))
     assert.equal(imported.errorCount, 0)
     assert.equal((imported.rows[0] as { netAmount: number }).netAmount, 1000)
+
+    // P2.1: reminder array round-trips via pipe serialization
+    const obCsv = exportFinanceDataToCsv(
+      ['obligationCode', 'periodKey', 'title', 'category', 'dueDate', 'authority', 'reminderDaysBefore'],
+      [{
+        obligationCode: 'gb_vat_mtd',
+        periodKey: '2026-Q2',
+        title: 'UK VAT Q2',
+        category: 'vat',
+        dueDate: '2026-08-07',
+        authority: 'HMRC',
+        reminderDaysBefore: [30, 14, 7, 1],
+      }],
+    ).toString('utf8')
+    assert.ok(obCsv.includes('30|14|7|1'))
+    const obImported = importFinanceData({ format: 'csv', kind: 'obligations', content: obCsv })
+    assert.equal(obImported.validCount, 1, JSON.stringify(obImported.errors))
+
+    // P2.1: duplicate headers and excess row columns are rejected
+    const dupHeader = importFinanceData({
+      format: 'csv',
+      kind: 'invoices',
+      content: 'id,id,number\n1,2,INV-1',
+    })
+    assert.equal(dupHeader.validCount, 0)
+    assert.ok(dupHeader.errors.length > 0)
+
+    const excessCol = importFinanceData({
+      format: 'csv',
+      kind: 'invoices',
+      content: 'id,number,date,customerName,customerCountry,netAmount,vatRatePercent,vatTreatment\n'
+        + 'i1,INV-1,2026-04-01,Client,GB,100,20,domestic_standard,EXTRA',
+    })
+    assert.equal(excessCol.validCount, 0)
+    assert.equal(excessCol.errorCount, 1)
 
     const tooMany = Array.from({ length: 501 }, (_, i) => ({
       id: `i-${i}`,
@@ -132,7 +168,7 @@ describe('safe CFO CSV/JSON import & formula-neutralized export', () => {
 })
 
 describe('zero-Docker declarative input->output verification scripts', () => {
-  it('verifies input->output row transformations and tax suite outputs with zero eval', () => {
+  it('verifies input->output transforms, decimal half-up rounding, indexed paths & SHA-256 digests', () => {
     const inputRows = [
       { id: '1', netAmount: 1000, vatAmount: 200, grossAmount: 1200 },
       { id: '2', netAmount: 2500, vatAmount: 500, grossAmount: 3000 },
@@ -142,10 +178,12 @@ describe('zero-Docker declarative input->output verification scripts', () => {
       { id: '2', netAmount: 2500, vatAmount: 500, grossAmount: 3000, vatCode: 'STD20' },
     ]
     const scriptText = [
-      '# Verify input -> output transformation invariants',
+      '# Verify input -> output transformation invariants & P2.2 rounding/indexing',
       'assert count(output.rows) == count(input.rows)',
       'assert sum(output.rows.netAmount) ~= sum(input.rows.netAmount) tol 0.01',
       'assert sum(output.rows.grossAmount) ~= sum(input.rows.netAmount) + sum(input.rows.vatAmount) tol 0.01',
+      'assert round(1.005, 2) == 1.01',
+      'assert invoices.0.netAmount == 200000',
       'assert vat.netVatPayable ~= 37900 tol 0.01',
       'assert corporateTax.totalCorporateTax > 0',
     ].join('\n')
@@ -160,11 +198,34 @@ describe('zero-Docker declarative input->output verification scripts', () => {
       transformedRows,
     })
     assert.equal(result.passed, true, JSON.stringify(result.results))
-    assert.equal(result.passedCount, 5)
+    assert.equal(result.passedCount, 7)
     assert.equal(result.failedCount, 0)
+    assert.equal(result.inputDigest.length, 64)
+    assert.equal(result.outputDigest.length, 64)
+    assert.notEqual(result.inputDigest, result.outputDigest)
   })
 
-  it('catches transformation drift and rejects unsafe/forbidden constructs safely', () => {
+  it('rejects empty assertions, missing transformedRows, drift & unsafe constructs (P1.29)', () => {
+    const emptyRes = runFinanceVerificationScript({
+      name: 'Empty script',
+      countryCode: 'GB',
+      taxYear: 2026,
+      dataset: SAMPLE_UK_DATASET,
+      assertions: [],
+    })
+    assert.equal(emptyRes.passed, false)
+    assert.equal(emptyRes.results[0]?.id, 'empty_assertions')
+
+    const missingTransform = runFinanceVerificationScript({
+      name: 'Missing transformedRows',
+      countryCode: 'GB',
+      taxYear: 2026,
+      dataset: SAMPLE_UK_DATASET,
+      scriptText: 'assert sum(output.rows.netAmount) ~= sum(input.rows.netAmount) tol 0.01',
+    })
+    assert.equal(missingTransform.passed, false)
+    assert.match(missingTransform.results[0]?.error ?? '', /transformedRows/i)
+
     const drifted = runFinanceVerificationScript({
       name: 'Drift check',
       countryCode: 'GB',
@@ -199,30 +260,32 @@ describe('zero-Docker declarative input->output verification scripts', () => {
   })
 })
 
-describe('cross-model peer-weight adversarial reviewer', () => {
-  it('selects a peer-weight model from a different model family across all providers', () => {
+describe('cross-model peer-weight adversarial reviewer (P0.4, P1.30, P2.3)', () => {
+  it('separates canonical model family from hosting provider and refuses silent default fallback on []', () => {
     assert.equal(inferModelFamily('anthropic', 'claude-opus-4-6'), 'anthropic')
-    assert.equal(inferModelFamily('openai', 'gpt-5'), 'openai')
+    assert.equal(inferModelFamily('vertex', 'claude-opus-4-6'), 'anthropic')
+    assert.equal(inferModelFamily('bedrock', 'us.anthropic.claude-sonnet-4-6-v1:0'), 'anthropic')
+    assert.equal(inferModelFamily('ledger-openai', 'gpt-5'), 'openai')
     assert.equal(inferModelFamily('google', 'gemini-2.5-pro'), 'google')
-    assert.equal(inferModelFamily('xai', 'grok-4'), 'xai')
+    assert.equal(inferModelFamily('xai', 'grok-4.7'), 'xai')
 
-    const fromAnthropic = selectAdversarialReviewModel({
-      provider: 'anthropic',
-      model: 'claude-opus-4-6',
-      tier: 'high',
-    })
+    // Explicit empty availableModels MUST report unavailable (never invent an OpenAI reviewer!)
+    const emptyPool = selectAdversarialReviewModel(
+      { provider: 'anthropic', model: 'claude-opus-4-6', tier: 'high' },
+      [],
+    )
+    assert.equal(emptyPool.reviewerAvailable, false)
+    assert.equal(emptyPool.crossFamily, false)
+
+    // Explicit catalogue selects cross-family peer at matching weight tier
+    const fromAnthropic = selectAdversarialReviewModel(
+      { provider: 'anthropic', model: 'claude-opus-4-6', tier: 'high' },
+      DEFAULT_PEER_MODEL_CATALOGUE,
+    )
+    assert.equal(fromAnthropic.reviewerAvailable, true)
     assert.equal(fromAnthropic.crossFamily, true)
     assert.equal(fromAnthropic.sameWeightTier, true)
     assert.notEqual(fromAnthropic.reviewerFamily, 'anthropic')
-
-    const fromOpenAi = selectAdversarialReviewModel({
-      provider: 'openai',
-      model: 'gpt-5-pro',
-      tier: 'max',
-    })
-    assert.equal(fromOpenAi.crossFamily, true)
-    assert.equal(fromOpenAi.sameWeightTier, true)
-    assert.notEqual(fromOpenAi.reviewerFamily, 'openai')
 
     const closestFallback = selectAdversarialReviewModel(
       { provider: 'anthropic', model: 'claude-opus-4-6', tier: 'max' },
@@ -234,29 +297,59 @@ describe('cross-model peer-weight adversarial reviewer', () => {
     assert.equal(closestFallback.crossFamily, true)
     assert.equal(closestFallback.sameWeightTier, false)
     assert.equal(closestFallback.reviewerModel.model, 'gpt-5')
-
-    const singleFallback = selectAdversarialReviewModel(
-      { provider: 'anthropic', model: 'claude-opus-4-6', tier: 'high' },
-      [{ provider: 'anthropic', model: 'claude-opus-4-6', tier: 'high' }],
-    )
-    assert.equal(singleFallback.crossFamily, false)
-    assert.match(singleFallback.reason, /NOT active/i)
   })
 
-  it('approves a clean UK tax pack and catches duplicates, entertainment VAT, bad rates, and total drift', () => {
+  it('returns PENDING_INDEPENDENT_REVIEW (never APPROVED without execution), scopes receipts by supplier & catches anomalies', () => {
+    // Two different suppliers issuing receipt #001 are NOT duplicates (P2.3)
     const clean = runAdversarialFinanceReview({
       countryCode: 'GB',
       taxYear: 2026,
       primaryModel: { provider: 'anthropic', model: 'claude-opus-4-6', tier: 'high' },
-      dataset: SAMPLE_UK_DATASET,
-      identifiers: { vatNumber: 'GB123456789', companyRegistrationNumber: '12345678' },
-      claimedTotals: { netVatPayable: 37_900 },
-      scriptText: 'assert vat.netVatPayable ~= 37900 tol 0.01',
+      availableModels: [
+        { provider: 'anthropic', model: 'claude-opus-4-6', tier: 'high' },
+        { provider: 'openai', model: 'gpt-5', tier: 'high' },
+      ],
+      dataset: {
+        ...SAMPLE_UK_DATASET,
+        receipts: [
+          ...SAMPLE_UK_DATASET.receipts,
+          {
+            id: 'rcp-sup-2',
+            number: 'RCP-2026-001',
+            date: '2026-05-14',
+            supplierName: 'Different Supplier Ltd',
+            supplierCountry: 'GB',
+            category: 'operating_expense',
+            netAmount: 1_000,
+            vatRatePercent: 20,
+            vatDeductiblePercent: 100,
+            reverseCharge: false,
+          },
+        ],
+      },
+      identifiers: { vatNumber: 'GB999999973', companyRegistrationNumber: '12345678' },
+      claimedTotals: { netVatPayable: 37_700 },
+      scriptText: 'assert vat.netVatPayable ~= 37700 tol 0.01',
     })
-    assert.equal(clean.verdict, 'APPROVED', JSON.stringify(clean.findings))
+    assert.equal(clean.verdict, 'PENDING_INDEPENDENT_REVIEW', JSON.stringify(clean.findings))
+    assert.equal(clean.deterministicChecksPassed, true)
+    assert.equal(clean.independentReviewExecuted, false)
+    assert.equal(clean.reviewerAvailable, true)
     assert.equal(clean.crossFamily, true)
-    assert.equal(clean.sameWeightTier, true)
-    assert.ok(clean.reviewerBrief.includes('APPROVED'))
+    assert.equal(clean.inputDigest.length, 64)
+    assert.ok(!clean.findings.some(f => f.code === 'DUPLICATE_RECEIPT_NUMBER'))
+
+    // Omitted availableModels reports reviewerAvailable: false & crossFamily: false
+    const noPool = runAdversarialFinanceReview({
+      countryCode: 'GB',
+      taxYear: 2026,
+      primaryModel: { provider: 'anthropic', model: 'claude-opus-4-6', tier: 'high' },
+      dataset: SAMPLE_UK_DATASET,
+      claimedTotals: { netVatPayable: 37_900 },
+    })
+    assert.equal(noPool.verdict, 'PENDING_INDEPENDENT_REVIEW')
+    assert.equal(noPool.reviewerAvailable, false)
+    assert.equal(noPool.crossFamily, false)
 
     const tampered = runAdversarialFinanceReview({
       countryCode: 'GB',
@@ -281,7 +374,7 @@ describe('cross-model peer-weight adversarial reviewer', () => {
         receipts: [
           ...SAMPLE_UK_DATASET.receipts,
           {
-            id: 'rcp-2',
+            id: 'rcp-ent',
             number: 'RCP-ENT-1',
             date: '2026-05-15',
             supplierName: 'Steakhouse Ltd',
@@ -298,13 +391,10 @@ describe('cross-model peer-weight adversarial reviewer', () => {
     })
     assert.equal(tampered.verdict, 'NEEDS_CORRECTION')
     const codes = tampered.findings.map(d => d.code)
-    assert.ok(codes.includes('DUPLICATE_INVOICE_NUMBER'), `Missing DUPLICATE_INVOICE_NUMBER in ${codes.join(',')}`)
-    assert.ok(codes.includes('ENTERTAINMENT_VAT_DEDUCTED'), `Missing ENTERTAINMENT_VAT_DEDUCTED in ${codes.join(',')}`)
-    assert.ok(codes.includes('NON_STATUTORY_VAT_RATE'), `Missing NON_STATUTORY_VAT_RATE in ${codes.join(',')}`)
-    assert.ok(codes.includes('CLAIMED_TOTAL_MISMATCH'), `Missing CLAIMED_TOTAL_MISMATCH in ${codes.join(',')}`)
-    assert.ok(
-      codes.includes('INVALID_STATUTORY_IDENTIFIER'),
-      `Missing INVALID_STATUTORY_IDENTIFIER in ${codes.join(',')}`,
-    )
+    assert.ok(codes.includes('DUPLICATE_INVOICE_NUMBER'))
+    assert.ok(codes.includes('ENTERTAINMENT_VAT_DEDUCTED'))
+    assert.ok(codes.includes('NON_STATUTORY_VAT_RATE'))
+    assert.ok(codes.includes('CLAIMED_TOTAL_MISMATCH'))
+    assert.ok(codes.includes('INVALID_STATUTORY_IDENTIFIER'))
   })
 })

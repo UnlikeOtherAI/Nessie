@@ -7,13 +7,25 @@ const SIGNED_DECIMAL_RE = /^-\d+(?:[.,]\d+)?$/
  * Prefixes `'` when a string starts with `=`, `+`, `@`, `\t`, `\r`, or `-`
  * followed by non-numeric text (preserving pure signed numeric literals).
  */
+function stringifyCsvValue(value: unknown): string {
+  if (Array.isArray(value)) {
+    return value
+      .map(item => {
+        if (item === null || item === undefined) return ''
+        return typeof item === 'object' ? JSON.stringify(item) : String(item)
+      })
+      .join('|')
+  }
+  return typeof value === 'string' ? value : JSON.stringify(value)
+}
+
 export function neutralizeCsvCell(value: unknown): string {
   if (value === null || value === undefined) return ''
   if (typeof value === 'number') {
     return Number.isFinite(value) ? String(value) : ''
   }
   if (typeof value === 'boolean') return value ? 'true' : 'false'
-  const raw = typeof value === 'string' ? value : JSON.stringify(value)
+  const raw = stringifyCsvValue(value)
   if (raw.length === 0) return ''
   const first = raw[0]
   if (first === '\t' || first === '\r' || first === '=' || first === '+' || first === '@') {

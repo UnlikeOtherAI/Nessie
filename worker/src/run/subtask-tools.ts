@@ -122,9 +122,14 @@ export const runSpawnSubtaskTool = async (
   )
   if (!snapshot.success) throw new Error('Worker admission requires the resolved parent model snapshot.')
   if ((parent.localInferenceBindingId || parent.provider === 'local/ollama') && snapshot.data.lane !== 'local') {
-    throw new Error('Local consent requires the actual admitted local model snapshot; no cloud substitution is allowed.')
+    throw new Error(
+      'Local consent requires the actual admitted local model snapshot; no cloud substitution is allowed.',
+    )
   }
-  if ((parent.modelSubscriptionId || parent.provider?.startsWith('subscription/')) && snapshot.data.lane !== 'subscription') {
+  if (
+    (parent.modelSubscriptionId || parent.provider?.startsWith('subscription/'))
+    && snapshot.data.lane !== 'subscription'
+  ) {
     throw new Error('A personal AI connection requires its actual admitted subscription snapshot.')
   }
   const policy = parent.toolPolicy
@@ -160,7 +165,8 @@ export const runSpawnSubtaskTool = async (
       'connected-apps', 'local-computers', 'deep-crm']
     const assignment = GenericWorkerAssignmentSchema.parse({
       version: 1, task, capabilityIds,
-      expectedOutput: input.expectedOutput ?? 'Return the outcome, exact evidence references and unresolved requirements.',
+      expectedOutput: input.expectedOutput
+        ?? 'Return the outcome, exact evidence references and unresolved requirements.',
       model, authorityAgentId: parent.id,
       executionIdentity: samePrincipal ? 'same_principal' : 'temporary_agent',
     })
@@ -184,6 +190,10 @@ export const runSpawnSubtaskTool = async (
         'Complete the assigned work and return evidence and source references. Your result returns automatically.',
         ...(isCfoAdversarialReviewer ? [
           CFO_ADVERSARIAL_REVIEWER_PROMPT,
+          ...(!cfoReviewResolution.selection || !cfoReviewResolution.selection.crossFamily ? [
+            'WARNING: No cross-family peer-weight model was configured in this team\'s residency; '
+              + 'independent cross-family verification is NOT active.',
+          ] : []),
           ...(cfoReviewResolution.selection ? [`Model diversity note: ${cfoReviewResolution.selection.reason}`] : []),
         ] : []),
         'You may use the offered temporary-worker tools within this job’s shared bounds.',
@@ -201,7 +211,8 @@ export const runSpawnSubtaskTool = async (
   return {
     toolName: 'spawn_subtask', inputSummary: `temporary ${role}`,
     outputPreview: `Temporary worker queued. agentId=${record.targetAgentId} invocationId=${record.id}. `
-      + 'Finish this turn when you need its result; your coordinator turn resumes automatically when all assignments settle. '
+      + 'Finish this turn when you need its result; '
+      + 'your coordinator turn resumes automatically when all assignments settle. '
       + `Inspect this exact worker job: /admin/agents/${context.agentId}?tab=sub-agents&job=${record.rootRunId}. `
       + 'This worker is job history and does not change your configured specialist team.',
   }

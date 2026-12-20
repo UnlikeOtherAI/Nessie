@@ -61,9 +61,11 @@ export class EeCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        'Distributed-profit CIT: 0% on retained profits, 22/78 (22% of gross) on distributions; 0% extra PIT for resident individuals.',
-        '2% corporate security tax & 24% PIT hike were repealed; 24% VAT & uniform €700/mo (€8,400/yr) PIT exemption active in 2026.',
-        'Data-based TSD XBRL GL XML reporting effective 1 Oct 2026; medium entity size band €25M balance sheet / €50M net turnover.',
+        'Distributed-profit CIT: 0% retained, 22% of gross allocation (22/78 of net); net + CIT === gross.',
+        '2% corporate security tax & 24% PIT hike were repealed;'
+          + ' 24% VAT & uniform €700/mo (€8,400/yr) PIT exemption active in 2026.',
+        'Data-based TSD XBRL GL XML reporting effective 1 Oct 2026;'
+          + ' medium entity size band €25M balance sheet / €50M net turnover.',
       ],
     }, deps)
   }
@@ -145,7 +147,7 @@ export class LvCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        'Distributed-profit UIN: 0% retained, 20/80 distributed (0% PIT), or 2026 alternative 15% UIN + 6% PIT for natural-person SIAs.',
+        'Distributed-profit UIN: 0% retained, 20% of gross allocation (20/80 of net); net + CIT === gross.',
         '2026 uniform non-taxable minimum raised to €550/mo (€6,600/yr); CGT/crypto 25.5%.',
       ],
     }, deps)
@@ -222,8 +224,10 @@ export class LtCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        'June 2025 reform eff. 1 Jan 2026: CIT 17% (SME 7% ≤€300k), reduced VAT 9% → 12% (+5% books), unified GPM 20%/25%/32% at 36/60 VDU.',
-        'Employee Sodra is 19.50% (not deductible for GPM); 60 VDU cap (€138,729) applies to both EE & ER VSD; dividends remain 15% flat GPM.',
+        'June 2025 reform eff. 1 Jan 2026: CIT 17% (SME 7% ≤€300k), reduced VAT 9% → 12% (+5% books),'
+          + ' unified GPM 20%/25%/32% at 36/60 VDU.',
+        'Employee Sodra is 19.50% (not deductible for GPM);'
+          + ' 60 VDU cap (€138,729) applies to both EE & ER VSD; dividends remain 15% flat GPM.',
       ],
     }, deps)
   }

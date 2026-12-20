@@ -134,6 +134,7 @@ const formatZodIssues = (error: z.ZodError): string =>
 
 export function importFinanceData(input: FinanceImportRequest): FinanceImportResult {
   const errors: FinanceImportRowError[] = []
+  const extraColumnErrors = new Map<number, string>()
   let rawObjects: unknown[]
   const fromCsv = input.format === 'csv'
 
@@ -144,7 +145,37 @@ export function importFinanceData(input: FinanceImportRequest): FinanceImportRes
         return { kind: input.kind, totalRows: 0, validCount: 0, errorCount: 0, rows: [], errors: [] }
       }
       const headers = matrix[0]!.map(h => h.trim())
-      rawObjects = matrix.slice(1).map(cells => {
+      const seenHeaders = new Set<string>()
+      const duplicateHeaders: string[] = []
+      for (const header of headers) {
+        if (!header) continue
+        if (seenHeaders.has(header)) {
+          if (!duplicateHeaders.includes(header)) duplicateHeaders.push(header)
+        } else {
+          seenHeaders.add(header)
+        }
+      }
+      if (duplicateHeaders.length > 0) {
+        return {
+          kind: input.kind,
+          totalRows: 0,
+          validCount: 0,
+          errorCount: 1,
+          rows: [],
+          errors: [{
+            row: 1,
+            message: `Duplicate CSV header(s): ${duplicateHeaders.join(', ')}`,
+          }],
+        }
+      }
+      rawObjects = matrix.slice(1).map((cells, idx) => {
+        const rowNumber = idx + 1
+        if (cells.length > headers.length) {
+          extraColumnErrors.set(
+            rowNumber,
+            `Row has ${cells.length} columns but header defines ${headers.length}`,
+          )
+        }
         const record: Record<string, unknown> = {}
         for (let col = 0; col < headers.length; col += 1) {
           const key = headers[col]
@@ -186,6 +217,11 @@ export function importFinanceData(input: FinanceImportRequest): FinanceImportRes
 
   for (let idx = 0; idx < rawObjects.length; idx += 1) {
     const rowNumber = idx + 1
+    const extraColError = extraColumnErrors.get(rowNumber)
+    if (extraColError) {
+      errors.push({ row: rowNumber, message: extraColError })
+      continue
+    }
     const rawItem = rawObjects[idx]
     if (!rawItem || typeof rawItem !== 'object' || Array.isArray(rawItem)) {
       errors.push({ row: rowNumber, message: 'Row must be an object' })

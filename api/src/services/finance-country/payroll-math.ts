@@ -143,11 +143,6 @@ export function calculatePayrollResult(
     totalEmployerSocialContributions = round(totalEmployerSocialContributions + employerSocial)
   }
 
-  if (spec.social.employerAllowance && request.employees.length > 0) {
-    const relief = Math.min(totalEmployerSocialContributions, spec.social.employerAllowance)
-    totalEmployerSocialContributions = round(totalEmployerSocialContributions - relief)
-  }
-
   return {
     totalGrossPayroll,
     totalEmployeeIncomeTax,
@@ -178,8 +173,19 @@ export function calculatePersonalAndDistributionResult(
 
   let dividendGross = 0
   let dividendTaxWithheld = 0
+  let distributedCorporateTax = 0
   if (request.dividendDistribution && request.dividendDistribution.grossAmount > 0) {
     dividendGross = request.dividendDistribution.grossAmount
+    if (spec.cit.distributionModel === 'distributed_profit') {
+      distributedCorporateTax = round((dividendGross * spec.cit.standardRate) / 100)
+      breakdown.push({
+        code: 'cit_distributed_profit_deduction',
+        label: `${countryCode} Distributed-profit CIT allocated from gross (${spec.cit.standardRate}%)`,
+        base: dividendGross,
+        ratePercent: spec.cit.standardRate,
+        amount: distributedCorporateTax,
+      })
+    }
     if (request.dividendDistribution.recipientKind === 'eu_parent_company') {
       dividendTaxWithheld = 0
     } else if (request.dividendDistribution.nonDom && hooks.supportsNonDomZeroDividendTax()) {
@@ -188,24 +194,27 @@ export function calculatePersonalAndDistributionResult(
       const taxableDividend = Math.max(0, dividendGross - (pit.dividendAllowance ?? 0))
       dividendTaxWithheld = round((taxableDividend * pit.dividendTaxRate) / 100)
     }
-    breakdown.push({
-      code: 'dividend_tax',
-      label: `${countryCode} Dividend taxation (${pit.dividendTaxRate}%)`,
-      base: dividendGross,
-      ratePercent: dividendGross > 0 ? round((dividendTaxWithheld / dividendGross) * 100, 2) : 0,
-      amount: dividendTaxWithheld,
-    })
+    if (spec.cit.distributionModel !== 'distributed_profit' || dividendTaxWithheld > 0) {
+      breakdown.push({
+        code: 'dividend_tax',
+        label: `${countryCode} Dividend withholding tax (${pit.dividendTaxRate}%)`,
+        base: dividendGross,
+        ratePercent: dividendGross > 0 ? round((dividendTaxWithheld / dividendGross) * 100, 2) : 0,
+        amount: dividendTaxWithheld,
+      })
+    }
   }
-  const dividendNetCash = round(dividendGross - dividendTaxWithheld)
+  const dividendNetCash = round(dividendGross - distributedCorporateTax - dividendTaxWithheld)
 
   let capitalGainAmount = 0
   let capitalGainTax = 0
   if (request.personalCapitalGain && request.personalCapitalGain.amount > 0) {
     capitalGainAmount = request.personalCapitalGain.amount
     const isCrypto = request.personalCapitalGain.assetClass === 'crypto'
+    const holding = request.personalCapitalGain.holdingPeriodMonths ?? request.personalCapitalGain.holdingMonths
     const exemptByHolding = isCrypto
       && pit.cryptoExemptAfterMonths !== undefined
-      && request.personalCapitalGain.holdingMonths >= pit.cryptoExemptAfterMonths
+      && holding >= pit.cryptoExemptAfterMonths
     const rate = exemptByHolding ? 0 : (isCrypto ? pit.cryptoTaxRate : pit.capitalGainsRate)
     const taxableGain = Math.max(0, capitalGainAmount - (pit.capitalGainsAllowance ?? 0))
     capitalGainTax = round((taxableGain * rate) / 100)

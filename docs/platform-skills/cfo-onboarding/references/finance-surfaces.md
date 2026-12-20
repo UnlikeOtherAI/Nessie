@@ -22,21 +22,27 @@ Use this map when guiding a teammate to the owning screen or selecting the right
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /api/v1/finance/entities` | List all business and personal entities in the selected team |
+| `GET /api/v1/finance/entities` | List all business and personal entities in the selected team (`?includeArchived=true\|false`) |
+| `GET /api/v1/finance/entities/:id` | Read one business or personal entity in the selected team |
 | `POST /api/v1/finance/entities` | Create a new entity (provisions isolated cash, GL, native ledger, and payroll books) |
-| `PATCH /api/v1/finance/entities/:entityId` | Update entity metadata, tax IDs, VAT registration, or default status |
-| `GET /api/v1/finance/tax-engine/countries` | List all 28 supported EU27 + UK country handlers and their export dialects |
+| `PATCH /api/v1/finance/entities/:id` | Update entity metadata, tax IDs, VAT registration, or default status |
+| `GET /api/v1/finance/jurisdictions` | List all 28 supported EU27 + UK country handlers and their export dialects |
 | `POST /api/v1/finance/tax-engine/calculate` | Stateless 28-country VAT, CIT, local trade tax, payroll, PIT, dividend, CGT, and sole-trader calculation + identifier validation |
-| `POST /api/v1/finance/entities/:entityId/tax-calculate` | Run the entity's country tax suite using its registered jurisdiction and IDs |
-| `POST /api/v1/finance/entities/:entityId/tax-export` | Generate the entity's country-specific statutory export file (DATEV EXTF, FEC, SIE4, SAF-T, JPK, FatturaPA, SII, MTD JSON, etc.) |
-| `GET /api/v1/finance/compliance/dashboard` | Compliance calendar obligations with day countdowns, national register monitors, and recent register change diffs |
-| `GET /api/v1/finance/compliance/catalogue` | Full 28-country (EU27 + UK) statutory export & official national register catalogue |
-| `POST /api/v1/finance/compliance/entities/:entityId/obligations/seed` | Generate a calendar year of statutory obligations (with weekend rolling) and register monitor for an entity |
-| `POST /api/v1/finance/compliance/obligations` / `PATCH .../:obligationId` | Create custom deadlines or manually / agent-adjust due dates, reminder days, and submission status |
-| `PUT /api/v1/finance/compliance/monitors` / `POST .../:monitorId/check` | Configure and run same-day national register checks (live API or manual/agent portal snapshot) and apply diffs |
-| `POST /api/v1/finance/entities/:entityId/import-data` / `export-data` | Safe CSV/JSON import (500-row cap, schema validation) and formula-injection-neutralized CSV/JSON/statutory export |
-| `POST /api/v1/finance/entities/:entityId/verify-script` | Zero-Docker declarative input→output transformation assertion checker (`assert count/sum/round/abs/min/max`) |
-| `POST /api/v1/finance/entities/:entityId/adversarial-review` | Cross-model peer-weight adversarial finance review (`APPROVED` / `NEEDS_CORRECTION` + discrepancy report) |
+| `POST /api/v1/finance/entities/:id/tax-calculate` | Run the entity's country tax suite using its registered jurisdiction and IDs |
+| `GET /api/v1/finance/compliance/catalogue` | Full 28-country (EU27 + UK) statutory export & official national register catalogue (`?countryCode=...`) |
+| `GET /api/v1/finance/compliance/dashboard` | Compliance calendar obligations with day countdowns, national register monitors, and recent register change diffs (`?entityId=...&countryCode=...`) |
+| `POST /api/v1/finance/entities/:entityId/obligations/seed` | Generate a calendar year of statutory obligations (with weekend rolling) and register monitor for an entity |
+| `POST /api/v1/finance/compliance/obligations` | Create a custom compliance deadline or reminder |
+| `PATCH /api/v1/finance/compliance/obligations/:obligationId` | Manually or agent-adjust due dates, reminder days, and submission status |
+| `POST /api/v1/finance/registers/monitors` | Create or update a national register monitor for an entity |
+| `POST /api/v1/finance/registers/monitors/:monitorId/check` | Run a same-day national register check (live API or manual/agent portal snapshot) and optionally apply diffs |
+| `POST /api/v1/finance/registers/changes/:eventId/acknowledge` | Acknowledge a recorded national register change event |
+| `POST /api/v1/finance/entities/:entityId/import-data` | Safe CSV/JSON import (500-row cap, strict schema validation) |
+| `POST /api/v1/finance/entities/:entityId/export-data` | Formula-injection-neutralized CSV/JSON and country-dialect **working-paper** exports (unvalidated dialects are accountant working papers, not authority-validated statutory filings) |
+| `POST /api/v1/finance/entities/:entityId/verify-script` | Zero-Docker declarative input→output transformation assertion checker for an entity (`assert count/sum/round/abs/min/max`) |
+| `POST /api/v1/finance/tax-engine/verify-script` | Stateless declarative input→output transformation assertion checker |
+| `POST /api/v1/finance/entities/:entityId/adversarial-review` | Deterministic cross-check and peer-weight reviewer brief for an entity; returns `PENDING_INDEPENDENT_REVIEW` or `NEEDS_CORRECTION` until an independent peer-weight reviewer model actually runs |
+| `POST /api/v1/finance/tax-engine/adversarial-review` | Stateless deterministic cross-check and peer-weight reviewer brief (`PENDING_INDEPENDENT_REVIEW` / `NEEDS_CORRECTION` until an independent reviewer model runs) |
 
 ## Boundaries to remember
 

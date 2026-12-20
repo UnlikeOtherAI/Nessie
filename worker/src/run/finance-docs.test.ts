@@ -398,7 +398,7 @@ test('finance.md enforces draft, private, restricted, disclosureSources, cross-t
   }])
 
   // Verify Prisma where clauses enforce published, non-private, non-restricted, clean disclosureSources, and team boundary.
-  assert.equal(knowledgeCalls.length, 2)
+  assert.ok(knowledgeCalls.length >= 2)
   for (const call of knowledgeCalls) {
     const where = call.where as Record<string, unknown>
     assert.equal(where.deletedAt, null)

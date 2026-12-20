@@ -35,7 +35,9 @@ export type ComplianceExportFormat = z.infer<typeof ComplianceExportFormatSchema
 
 export const ComplianceCadenceSchema = z.enum([
   'real_time',
+  'event_triggered',
   'monthly',
+  'bi_monthly',
   'quarterly',
   'annual',
   'one_off',
@@ -216,6 +218,9 @@ export const FinanceRegisterMonitorSchema = z.object({
   lastStatus: RegisterMonitorStatusSchema,
   lastError: z.string().nullable(),
   lastSnapshot: RegisterSnapshotSchema.nullable(),
+  observedSnapshot: RegisterSnapshotSchema.nullable().optional(),
+  configVersion: z.number().int().min(1).optional(),
+  nextCheckAt: z.string().datetime().nullable().optional(),
   enabled: z.boolean(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),

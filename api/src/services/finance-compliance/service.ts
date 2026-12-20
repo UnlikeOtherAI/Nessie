@@ -36,7 +36,9 @@ import {
   type ComplianceScope,
 } from './serializers.js'
 
-const obligationEntitySelect = { entity: { select: { name: true, countryCode: true, currency: true } } }
+const obligationEntitySelect = {
+  entity: { select: { name: true, countryCode: true, currency: true, reportingTimezone: true } },
+}
 const monitorEntitySelect = { entity: { select: { name: true, countryCode: true } } }
 
 const isPrismaUniqueError = (error: unknown): boolean =>
@@ -56,10 +58,12 @@ export async function getComplianceDashboard(
   filters: { entityId?: string; countryCode?: EuUkCountryCode } = {},
   now: Date = new Date(),
 ): Promise<FinanceComplianceDashboardResponse> {
+  let dashboardTz: string | undefined
   if (filters.entityId) {
-    await requireEntityInScope(prisma, scope, filters.entityId)
+    const entity = await requireEntityInScope(prisma, scope, filters.entityId)
+    dashboardTz = entity.reportingTimezone
   }
-  const asOfDate = toIsoDateString(now)
+  const asOfDate = toIsoDateString(now, dashboardTz)
   const entityFilter = filters.countryCode ? { entity: { countryCode: filters.countryCode } } : {}
   const baseWhere = {
     organizationId: scope.organizationId,
@@ -90,7 +94,9 @@ export async function getComplianceDashboard(
     }),
   ])
 
-  const obligations = obligationRows.map(row => serializeObligation(row, asOfDate))
+  const obligations = obligationRows.map(row =>
+    serializeObligation(row, toIsoDateString(now, row.entity.reportingTimezone)),
+  )
   const monitors = monitorRows.map(serializeMonitor)
   const recentChanges = changeRows.map(serializeChangeEvent)
 
@@ -137,7 +143,8 @@ export async function seedEntityStatutoryObligations(
 }> {
   const entity = await requireEntityInScope(prisma, scope, entityId)
   const countryCode = EuUkCountryCodeSchema.parse(entity.countryCode)
-  const asOfDate = toIsoDateString(now)
+  const tz = entity.reportingTimezone
+  const asOfDate = toIsoDateString(now, tz)
   const seeds = generateStatutoryObligationsForYear({
     countryCode,
     taxYear,
@@ -159,18 +166,20 @@ export async function seedEntityStatutoryObligations(
     const meta = {
       title: seed.title, category: seed.category, exportFormat: seed.exportFormat,
       exportDialect: seed.exportDialect, authority: seed.authority, cadence: seed.cadence,
-      periodStart: seed.periodStart, periodEnd: seed.periodEnd, statutoryDueDate: seed.statutoryDueDate,
+      periodStart: seed.periodStart, periodEnd: seed.periodEnd,
     }
     let saved
     if (existing) {
       const closed = existing.status === 'submitted' || existing.status === 'dismissed'
       const days = normalizeReminderDays(existing.reminderDaysBefore)
-      const data = existing.adjustedBy
+      const preserveDates = existing.source === 'national_register' || existing.adjustedBy !== null
+      const data = preserveDates
         ? meta
         : {
             ...meta,
+            statutoryDueDate: seed.statutoryDueDate,
             dueDate: seed.statutoryDueDate,
-            nextReminderAt: closed ? null : computeNextReminderAt(seed.statutoryDueDate, days, now),
+            nextReminderAt: closed ? null : computeNextReminderAt(seed.statutoryDueDate, days, now, tz),
             status: deriveObligationStatus(existing.status, seed.statutoryDueDate, asOfDate),
           }
       saved = await prisma.financeComplianceObligation.update({
@@ -181,9 +190,10 @@ export async function seedEntityStatutoryObligations(
         data: {
           organizationId: scope.organizationId, teamId: scope.teamId, entityId: entity.id,
           obligationCode: seed.obligationCode, periodKey: seed.periodKey, ...meta,
+          statutoryDueDate: seed.statutoryDueDate,
           dueDate: seed.statutoryDueDate,
           reminderDaysBefore: seed.defaultReminderDays as Prisma.InputJsonValue,
-          nextReminderAt: computeNextReminderAt(seed.statutoryDueDate, seed.defaultReminderDays, now),
+          nextReminderAt: computeNextReminderAt(seed.statutoryDueDate, seed.defaultReminderDays, now, tz),
           status: deriveObligationStatus('upcoming', seed.statutoryDueDate, asOfDate),
           source: 'statutory_seed',
         },
@@ -208,7 +218,9 @@ export async function seedEntityStatutoryObligations(
         externalCompanyId,
         monitorMode: regNum && primary.supportsAutoApi ? 'auto_api' : 'manual_portal',
         portalUrl: buildRegisterPortalUrl(primary, externalCompanyId),
-        pollIntervalHours: 6, enabled: true,
+        pollIntervalHours: 6,
+        nextCheckAt: now,
+        enabled: true,
       },
       include: monitorEntitySelect,
     }))
@@ -223,8 +235,9 @@ export async function createComplianceObligation(
   now: Date = new Date(),
 ): Promise<FinanceComplianceObligation> {
   const input = CreateComplianceObligationInputSchema.parse(rawInput)
-  await requireEntityInScope(prisma, scope, input.entityId)
-  const asOfDate = toIsoDateString(now)
+  const entity = await requireEntityInScope(prisma, scope, input.entityId)
+  const tz = entity.reportingTimezone
+  const asOfDate = toIsoDateString(now, tz)
   const obligationCode = input.obligationCode ?? `custom_${randomUUID().slice(0, 8)}`
   const statutoryDueDate = input.statutoryDueDate ?? input.dueDate
   try {
@@ -246,7 +259,7 @@ export async function createComplianceObligation(
         statutoryDueDate,
         dueDate: input.dueDate,
         reminderDaysBefore: input.reminderDaysBefore as Prisma.InputJsonValue,
-        nextReminderAt: computeNextReminderAt(input.dueDate, input.reminderDaysBefore, now),
+        nextReminderAt: computeNextReminderAt(input.dueDate, input.reminderDaysBefore, now, tz),
         status: deriveObligationStatus('upcoming', input.dueDate, asOfDate),
         notes: input.notes ?? null,
         source: input.source,
@@ -272,10 +285,12 @@ export async function updateComplianceObligation(
   const input = UpdateComplianceObligationInputSchema.parse(rawInput)
   const existing = await prisma.financeComplianceObligation.findFirst({
     where: { id: obligationId, organizationId: scope.organizationId, teamId: scope.teamId },
+    include: { entity: { select: { reportingTimezone: true } } },
   })
   if (!existing) throw new FinanceComplianceError('not_found', 'obligation_not_found')
 
-  const asOfDate = toIsoDateString(now)
+  const tz = existing.entity.reportingTimezone
+  const asOfDate = toIsoDateString(now, tz)
   const nextDueDate = input.dueDate ?? existing.dueDate
   const nextReminderDays = input.reminderDaysBefore ?? normalizeReminderDays(existing.reminderDaysBefore)
   const nextStatus = input.status
@@ -296,7 +311,7 @@ export async function updateComplianceObligation(
       ...(nextAdjustedBy !== undefined ? { adjustedBy: nextAdjustedBy } : {}),
       ...(input.adjustmentReason !== undefined ? { adjustmentReason: input.adjustmentReason } : {}),
       ...reminderPatch,
-      nextReminderAt: isClosed ? null : computeNextReminderAt(nextDueDate, nextReminderDays, now),
+      nextReminderAt: isClosed ? null : computeNextReminderAt(nextDueDate, nextReminderDays, now, tz),
       status: nextStatus,
       ...(input.status === 'submitted' ? { submittedAt: existing.submittedAt ?? now } : {}),
       ...(input.submissionReference !== undefined ? { submissionReference: input.submissionReference } : {}),
@@ -311,6 +326,7 @@ export async function upsertRegisterMonitor(
   prisma: PrismaClient,
   scope: ComplianceScope,
   rawInput: CreateRegisterMonitorInput,
+  now: Date = new Date(),
 ): Promise<FinanceRegisterMonitor> {
   const input = CreateRegisterMonitorInputSchema.parse(rawInput)
   const entity = await requireEntityInScope(prisma, scope, input.entityId)
@@ -325,33 +341,49 @@ export async function upsertRegisterMonitor(
   const cleanId = input.externalCompanyId.trim()
   const monitorMode = input.monitorMode
     ?? (spec.supportsAutoApi && cleanId !== 'pending-registration' ? 'auto_api' : 'manual_portal')
+  if (monitorMode === 'auto_api' && !spec.supportsAutoApi) {
+    throw new FinanceComplianceError('invalid', 'auto_api_not_supported')
+  }
   const portalUrl = buildRegisterPortalUrl(spec, cleanId)
 
-  const row = await prisma.financeRegisterMonitor.upsert({
+  const existing = await prisma.financeRegisterMonitor.findUnique({
     where: { entityId_registerCode: { entityId: entity.id, registerCode: spec.registerCode } },
-    update: {
-      registerName: spec.registerName,
-      externalCompanyId: cleanId,
-      monitorMode,
-      portalUrl,
-      pollIntervalHours: input.pollIntervalHours,
-      enabled: input.enabled,
-    },
-    create: {
-      organizationId: scope.organizationId,
-      teamId: scope.teamId,
-      entityId: entity.id,
-      registerCode: spec.registerCode,
-      registerName: spec.registerName,
-      countryCode,
-      externalCompanyId: cleanId,
-      monitorMode,
-      portalUrl,
-      pollIntervalHours: input.pollIntervalHours,
-      enabled: input.enabled,
-    },
-    include: monitorEntitySelect,
   })
+  const identityChanged = Boolean(
+    existing && (existing.externalCompanyId !== cleanId || existing.registerCode !== spec.registerCode),
+  )
+  const row = existing
+    ? await prisma.financeRegisterMonitor.update({
+        where: { id: existing.id },
+        data: {
+          registerName: spec.registerName,
+          externalCompanyId: cleanId,
+          monitorMode,
+          portalUrl,
+          pollIntervalHours: input.pollIntervalHours,
+          enabled: input.enabled,
+          ...(identityChanged ? { configVersion: { increment: 1 }, nextCheckAt: now } : {}),
+          ...(!existing.enabled && input.enabled ? { nextCheckAt: now } : {}),
+        },
+        include: monitorEntitySelect,
+      })
+    : await prisma.financeRegisterMonitor.create({
+        data: {
+          organizationId: scope.organizationId,
+          teamId: scope.teamId,
+          entityId: entity.id,
+          registerCode: spec.registerCode,
+          registerName: spec.registerName,
+          countryCode,
+          externalCompanyId: cleanId,
+          monitorMode,
+          portalUrl,
+          pollIntervalHours: input.pollIntervalHours,
+          nextCheckAt: now,
+          enabled: input.enabled,
+        },
+        include: monitorEntitySelect,
+      })
   return serializeMonitor(row)
 }
 
@@ -376,14 +408,17 @@ export async function acknowledgeRegisterChangeEvent(
 export async function pollDueRegisterMonitors(
   prisma: PrismaClient,
   deps: SyncRegisterMonitorDeps = {},
+  limit = 25,
 ): Promise<{ checked: number; changed: number; errors: Array<{ monitorId: string; error: string }> }> {
   const now = deps.now ?? new Date()
-  const monitors = await prisma.financeRegisterMonitor.findMany({
-    where: { enabled: true, monitorMode: 'auto_api' },
-  })
-  const due = monitors.filter(m => {
-    if (!m.lastCheckedAt) return true
-    return now.getTime() - m.lastCheckedAt.getTime() >= m.pollIntervalHours * 3_600_000
+  const due = await prisma.financeRegisterMonitor.findMany({
+    where: {
+      enabled: true,
+      monitorMode: 'auto_api',
+      OR: [{ nextCheckAt: null }, { nextCheckAt: { lte: now } }],
+    },
+    orderBy: [{ nextCheckAt: { sort: 'asc', nulls: 'first' } }, { createdAt: 'asc' }],
+    take: limit,
   })
 
   let checked = 0

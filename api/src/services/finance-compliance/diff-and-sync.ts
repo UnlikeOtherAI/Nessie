@@ -1,4 +1,5 @@
 import type { FinanceEntity as PrismaEntity, Prisma, PrismaClient } from '@prisma/client'
+import { EuUkCountryCodeSchema } from '@nessie/schemas/finance-entities'
 import {
   CheckRegisterMonitorInputSchema,
   RegisterSnapshotSchema,
@@ -6,32 +7,34 @@ import {
   type FinanceComplianceObligation,
   type FinanceRegisterChangeEvent,
   type FinanceRegisterMonitor,
-  type RegisterChangeType,
   type RegisterDiffEntry,
   type RegisterSnapshot,
 } from '@nessie/schemas/finance-compliance'
-import { getCountryComplianceCatalogue } from './catalogue.js'
-import {
-  createDefaultRegisterAdapterRegistry,
-  type NationalRegisterAdapterRegistry,
-  type RegisterFetchFn,
-} from './register-adapters.js'
 import {
   DEFAULT_REMINDER_DAYS,
-  FinanceComplianceError,
   computeDaysRemaining,
   computeNextReminderAt,
+  createDefaultRegisterAdapterRegistry,
   deriveObligationStatus,
+  diffRegisterSnapshots,
+  mergeRegisterSnapshots,
   normalizeReminderDays,
+  resolveRegisterObligationSpec,
+  todayIsoInTimezone,
+  type NationalRegisterAdapterRegistry,
+  type RegisterFetchFn,
+} from '@nessie/team-admin'
+import { getCountryComplianceCatalogue } from './catalogue.js'
+import {
+  FinanceComplianceError,
   parseSnapshot,
   serializeChangeEvent,
   serializeMonitor,
   serializeObligation,
-  toIsoDateString,
   type ComplianceScope,
 } from './serializers.js'
 
-export { computeDaysRemaining, computeNextReminderAt, deriveObligationStatus }
+export { computeDaysRemaining, computeNextReminderAt, deriveObligationStatus, diffRegisterSnapshots }
 
 export interface SyncRegisterMonitorDeps {
   registry?: NationalRegisterAdapterRegistry
@@ -46,67 +49,20 @@ export interface SyncRegisterMonitorResult {
   updatedObligations: FinanceComplianceObligation[]
 }
 
-const DIFF_FIELDS: ReadonlyArray<{ key: keyof RegisterSnapshot; label: string }> = [
-  { key: 'legalName', label: 'Legal name' },
-  { key: 'companyStatus', label: 'Company status' },
-  { key: 'registeredAddress', label: 'Registered address' },
-  { key: 'vatNumber', label: 'VAT number' },
-  { key: 'vatStatus', label: 'VAT status' },
-  { key: 'accountsNextDue', label: 'Accounts due date' },
-  { key: 'confirmationNextDue', label: 'Confirmation statement due date' },
-  { key: 'officersSummary', label: 'Officers' },
-]
-
-function normalizeValue(value: string | null | undefined): string | null {
-  if (value === undefined || value === null) return null
-  const trimmed = value.trim()
-  return trimmed.length > 0 ? trimmed : null
+const obligationEntitySelect = {
+  entity: { select: { name: true, countryCode: true, currency: true, reportingTimezone: true } },
 }
+const monitorEntitySelect = { entity: { select: { name: true, countryCode: true } } }
 
-function inferChangeType(diffs: readonly RegisterDiffEntry[]): RegisterChangeType {
-  const fields = new Set(diffs.map(d => d.field))
-  if (fields.has('accountsNextDue') || fields.has('confirmationNextDue')) return 'due_date_changed'
-  if (fields.has('vatNumber') || fields.has('vatStatus')) return 'vat_status_change'
-  if (fields.has('companyStatus')) return 'status_change'
-  if (fields.has('officersSummary')) return 'officer_change'
-  if (fields.has('legalName') || fields.has('registeredAddress')) return 'profile_update'
-  return 'manual_observation'
-}
-
-function buildDiffSummary(diffs: readonly RegisterDiffEntry[]): string {
-  if (diffs.length === 0) return 'No register changes detected.'
-  const parts = diffs.map(entry => {
-    const label = DIFF_FIELDS.find(f => f.key === entry.field)?.label ?? entry.field
-    if (entry.before === null) return `${label} set to ${entry.after}`
-    if (entry.after === null) return `${label} cleared (was ${entry.before})`
-    return `${label}: ${entry.before} -> ${entry.after}`
-  })
-  const joined = parts.join('; ')
-  return joined.length <= 400 ? joined : `${joined.slice(0, 397)}...`
-}
-
-export function diffRegisterSnapshots(
-  before: RegisterSnapshot | null,
-  after: RegisterSnapshot,
-): { diffs: RegisterDiffEntry[]; changeType: RegisterChangeType; summary: string } {
-  const diffs: RegisterDiffEntry[] = []
-  for (const { key } of DIFF_FIELDS) {
-    if (after[key] === undefined) continue
-    const prevVal = normalizeValue(before?.[key])
-    const nextVal = normalizeValue(after[key])
-    if (prevVal !== nextVal) {
-      diffs.push({ field: key, before: prevVal, after: nextVal })
-    }
+function buildMonitorCasWhere(monitorId: string, capturedConfigVersion: number, capturedLastCheckedAt: Date | null) {
+  return {
+    id: monitorId,
+    configVersion: capturedConfigVersion,
+    OR: [
+      { lastCheckedAt: null },
+      ...(capturedLastCheckedAt ? [{ lastCheckedAt: { lte: capturedLastCheckedAt } }] : []),
+    ],
   }
-  return { diffs, changeType: inferChangeType(diffs), summary: buildDiffSummary(diffs) }
-}
-
-function mergeSnapshots(before: RegisterSnapshot | null, after: RegisterSnapshot): RegisterSnapshot {
-  const merged: RegisterSnapshot = { ...(before ?? {}) }
-  for (const key of Object.keys(after) as Array<keyof RegisterSnapshot>) {
-    if (after[key] !== undefined) merged[key] = after[key]
-  }
-  return RegisterSnapshotSchema.parse(merged)
 }
 
 async function applyRegisterDueDate(
@@ -117,22 +73,71 @@ async function applyRegisterDueDate(
   dueDate: string,
   todayIso: string,
   now: Date,
-): Promise<FinanceComplianceObligation> {
-  const existing = await tx.financeComplianceObligation.findFirst({
+): Promise<FinanceComplianceObligation | null> {
+  const dueYear = dueDate.slice(0, 4)
+  const prevYear = String(Number(dueYear) - 1)
+  const exact = await tx.financeComplianceObligation.findUnique({
     where: {
-      organizationId: scope.organizationId,
-      teamId: scope.teamId,
-      entityId: entity.id,
-      OR: [{ obligationCode: spec.obligationCode }, { category: spec.category }],
-      status: { notIn: ['submitted', 'dismissed'] },
+      entityId_obligationCode_periodKey: {
+        entityId: entity.id,
+        obligationCode: spec.obligationCode,
+        periodKey: dueYear,
+      },
     },
-    orderBy: { dueDate: 'desc' },
+    include: obligationEntitySelect,
   })
-  const reminderDays = existing
-    ? normalizeReminderDays(existing.reminderDaysBefore)
-    : [...DEFAULT_REMINDER_DAYS]
-  const nextReminderAt = computeNextReminderAt(dueDate, reminderDays, now)
-  const status = deriveObligationStatus(existing?.status ?? 'upcoming', dueDate, todayIso)
+  const isClosed = (status: string) => status === 'submitted' || status === 'dismissed'
+  let targetId: string | null = null
+  let targetPeriodKey = dueYear
+  let targetReminderDays: number[] = [...DEFAULT_REMINDER_DAYS]
+  let targetStatus = 'upcoming'
+
+  if (exact) {
+    if (!isClosed(exact.status)) {
+      targetId = exact.id
+      targetReminderDays = normalizeReminderDays(exact.reminderDaysBefore)
+      targetStatus = exact.status
+    } else if (exact.dueDate === dueDate) {
+      return null
+    } else {
+      targetPeriodKey = `${dueYear}-register`
+      const fallback = await tx.financeComplianceObligation.findUnique({
+        where: {
+          entityId_obligationCode_periodKey: {
+            entityId: entity.id,
+            obligationCode: spec.obligationCode,
+            periodKey: targetPeriodKey,
+          },
+        },
+      })
+      if (fallback && isClosed(fallback.status)) return null
+      if (fallback) {
+        targetId = fallback.id
+        targetReminderDays = normalizeReminderDays(fallback.reminderDaysBefore)
+        targetStatus = fallback.status
+      }
+    }
+  } else {
+    const periodMatch = await tx.financeComplianceObligation.findFirst({
+      where: {
+        organizationId: scope.organizationId,
+        teamId: scope.teamId,
+        entityId: entity.id,
+        obligationCode: spec.obligationCode,
+        status: { notIn: ['submitted', 'dismissed'] },
+        OR: [{ periodKey: dueYear }, { periodKey: prevYear }, { dueDate: { startsWith: `${dueYear}-` } }],
+      },
+      orderBy: { dueDate: 'asc' },
+    })
+    if (periodMatch) {
+      targetId = periodMatch.id
+      targetReminderDays = normalizeReminderDays(periodMatch.reminderDaysBefore)
+      targetStatus = periodMatch.status
+    }
+  }
+
+  const nextReminderAt = computeNextReminderAt(dueDate, targetReminderDays, now, entity.reportingTimezone)
+  const status = deriveObligationStatus(targetStatus, dueDate, todayIso)
   const syncPatch = {
     dueDate,
     statutoryDueDate: dueDate,
@@ -142,38 +147,29 @@ async function applyRegisterDueDate(
     nextReminderAt,
     status,
   }
-  const entitySelect = { entity: { select: { name: true, countryCode: true, currency: true } } }
-  const saved = existing
+  const saved = targetId
     ? await tx.financeComplianceObligation.update({
-        where: { id: existing.id },
+        where: { id: targetId },
         data: syncPatch,
-        include: entitySelect,
+        include: obligationEntitySelect,
       })
-    : await tx.financeComplianceObligation.upsert({
-        where: {
-          entityId_obligationCode_periodKey: {
-            entityId: entity.id,
-            obligationCode: spec.obligationCode,
-            periodKey: dueDate.slice(0, 4),
-          },
-        },
-        update: syncPatch,
-        create: {
+    : await tx.financeComplianceObligation.create({
+        data: {
           organizationId: scope.organizationId,
           teamId: scope.teamId,
           entityId: entity.id,
           obligationCode: spec.obligationCode,
-          periodKey: dueDate.slice(0, 4),
+          periodKey: targetPeriodKey,
           title: spec.title,
           category: spec.category,
           exportFormat: 'portal',
           authority: spec.authority,
           cadence: 'annual',
-          reminderDaysBefore: reminderDays,
+          reminderDaysBefore: targetReminderDays as Prisma.InputJsonValue,
           ...syncPatch,
           adjustmentReason: 'Synced from national register',
         },
-        include: entitySelect,
+        include: obligationEntitySelect,
       })
   return serializeObligation(saved, todayIso)
 }
@@ -190,7 +186,7 @@ async function applySnapshotChanges(
   const changed = new Set(diffs.map(d => d.field))
   const entityPatch: Prisma.FinanceEntityUpdateInput = {}
   if (changed.has('legalName') && snapshot.legalName) entityPatch.legalName = snapshot.legalName
-  if (changed.has('vatNumber')) entityPatch.vatNumber = snapshot.vatNumber ?? null
+  if (changed.has('vatNumber') && snapshot.vatNumber !== undefined) entityPatch.vatNumber = snapshot.vatNumber ?? null
   if (changed.has('vatStatus')) {
     if (snapshot.vatStatus === 'registered') entityPatch.vatRegistered = true
     if (snapshot.vatStatus === 'not_registered') entityPatch.vatRegistered = false
@@ -200,41 +196,34 @@ async function applySnapshotChanges(
   }
 
   const updated: FinanceComplianceObligation[] = []
-  const cc = monitor.entity.countryCode.toLowerCase()
-  const upper = monitor.entity.countryCode.toUpperCase()
-  const catalogue = getCountryComplianceCatalogue(upper)
-  const findSpec = (
-    category: 'annual_accounts' | 'confirmation_statement',
-    fallbackCode: string,
-    fallbackTitle: string,
-  ) => {
+  const parsedCountry = EuUkCountryCodeSchema.safeParse(monitor.entity.countryCode.toUpperCase())
+  const catalogue = parsedCountry.success ? getCountryComplianceCatalogue(parsedCountry.data) : null
+  const lookupSpec = (category: 'annual_accounts' | 'confirmation_statement') => {
     const match = catalogue?.exports.find(e => e.category === category)
-    return {
-      obligationCode: match?.code ?? fallbackCode,
-      title: match?.name ?? fallbackTitle,
+    return resolveRegisterObligationSpec(
+      monitor.entity.countryCode,
       category,
-      authority: match?.authority ?? monitor.registerName,
-    }
+      monitor.registerName,
+      match ? { obligationCode: match.obligationCode, title: match.title, authority: match.authority } : null,
+    )
   }
   if (changed.has('accountsNextDue') && snapshot.accountsNextDue) {
-    const spec = findSpec('annual_accounts', `${cc}_annual_accounts`, `${upper} Annual Accounts`)
-    updated.push(
-      await applyRegisterDueDate(tx, scope, monitor.entity, spec, snapshot.accountsNextDue, todayIso, now),
-    )
+    const spec = lookupSpec('annual_accounts')
+    const saved = await applyRegisterDueDate(tx, scope, monitor.entity, spec, snapshot.accountsNextDue, todayIso, now)
+    if (saved) updated.push(saved)
   }
   if (changed.has('confirmationNextDue') && snapshot.confirmationNextDue) {
-    const spec = findSpec('confirmation_statement', `${cc}_confirmation_statement`, `${upper} Confirmation Statement`)
-    updated.push(
-      await applyRegisterDueDate(
-        tx,
-        scope,
-        monitor.entity,
-        spec,
-        snapshot.confirmationNextDue,
-        todayIso,
-        now,
-      ),
+    const spec = lookupSpec('confirmation_statement')
+    const saved = await applyRegisterDueDate(
+      tx,
+      scope,
+      monitor.entity,
+      spec,
+      snapshot.confirmationNextDue,
+      todayIso,
+      now,
     )
+    if (saved) updated.push(saved)
   }
   return updated
 }
@@ -248,13 +237,17 @@ export async function syncRegisterMonitor(
 ): Promise<SyncRegisterMonitorResult> {
   const input = CheckRegisterMonitorInputSchema.parse(rawInput)
   const now = deps.now ?? new Date()
-  const todayIso = toIsoDateString(now)
 
   const monitor = await prisma.financeRegisterMonitor.findFirst({
     where: { id: monitorId, organizationId: scope.organizationId, teamId: scope.teamId },
     include: { entity: true },
   })
   if (!monitor) throw new FinanceComplianceError('not_found', 'register_monitor_not_found')
+
+  const capturedConfigVersion = monitor.configVersion
+  const capturedLastCheckedAt = monitor.lastCheckedAt
+  const nextCheckAt = new Date(now.getTime() + monitor.pollIntervalHours * 3_600_000)
+  const todayIso = todayIsoInTimezone(now, monitor.entity.reportingTimezone)
 
   let nextSnapshot: RegisterSnapshot
   if (input.manualSnapshot !== undefined) {
@@ -263,9 +256,9 @@ export async function syncRegisterMonitor(
     const registry = deps.registry ?? createDefaultRegisterAdapterRegistry()
     const adapter = registry.get(monitor.registerCode)
     if (!adapter || !adapter.supportsLiveFetch) {
-      await prisma.financeRegisterMonitor.update({
-        where: { id: monitor.id },
-        data: { lastCheckedAt: now, lastStatus: 'error', lastError: 'adapter_unavailable' },
+      await prisma.financeRegisterMonitor.updateMany({
+        where: buildMonitorCasWhere(monitor.id, capturedConfigVersion, capturedLastCheckedAt),
+        data: { lastCheckedAt: now, nextCheckAt, lastStatus: 'error', lastError: 'adapter_unavailable' },
       })
       throw new FinanceComplianceError('adapter_unavailable', `no_live_adapter:${monitor.registerCode}`)
     }
@@ -276,30 +269,51 @@ export async function syncRegisterMonitor(
       })
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'register_fetch_failed'
-      await prisma.financeRegisterMonitor.update({
-        where: { id: monitor.id },
-        data: { lastCheckedAt: now, lastStatus: 'error', lastError: msg.slice(0, 500) },
+      await prisma.financeRegisterMonitor.updateMany({
+        where: buildMonitorCasWhere(monitor.id, capturedConfigVersion, capturedLastCheckedAt),
+        data: { lastCheckedAt: now, nextCheckAt, lastStatus: 'error', lastError: msg.slice(0, 500) },
       })
       throw new FinanceComplianceError('fetch_failed', msg)
     }
   }
 
-  const prevSnapshot = parseSnapshot(monitor.lastSnapshotJson)
-  const { diffs, changeType, summary } = diffRegisterSnapshots(prevSnapshot, nextSnapshot)
-  const mergedSnapshot = mergeSnapshots(prevSnapshot, nextSnapshot)
   const applyChanges = input.applyChanges !== false
 
   return prisma.$transaction(async tx => {
-    const updatedMonitor = await tx.financeRegisterMonitor.update({
-      where: { id: monitor.id },
+    const current = await tx.financeRegisterMonitor.findUnique({ where: { id: monitor.id } })
+    if (
+      !current
+      || current.configVersion !== capturedConfigVersion
+      || (current.lastCheckedAt?.getTime() ?? 0) > (capturedLastCheckedAt?.getTime() ?? 0)
+    ) {
+      throw new FinanceComplianceError('conflict', 'register_monitor_stale_observation')
+    }
+
+    const appliedBaseline = parseSnapshot(current.lastSnapshotJson)
+    const observedBaseline = parseSnapshot(current.observedSnapshotJson) ?? appliedBaseline
+    const { diffs, changeType, summary } = diffRegisterSnapshots(appliedBaseline, nextSnapshot)
+    const mergedObserved = mergeRegisterSnapshots(observedBaseline, nextSnapshot)
+    const mergedApplied = applyChanges ? mergeRegisterSnapshots(appliedBaseline, nextSnapshot) : null
+
+    const casResult = await tx.financeRegisterMonitor.updateMany({
+      where: buildMonitorCasWhere(monitor.id, capturedConfigVersion, capturedLastCheckedAt),
       data: {
         lastCheckedAt: now,
+        nextCheckAt,
         lastStatus: diffs.length > 0 ? 'changed' : 'ok',
-        lastChangedAt: diffs.length > 0 ? now : monitor.lastChangedAt,
-        lastSnapshotJson: mergedSnapshot as Prisma.InputJsonValue,
+        lastChangedAt: diffs.length > 0 ? now : current.lastChangedAt,
+        observedSnapshotJson: mergedObserved as Prisma.InputJsonValue,
+        ...(mergedApplied ? { lastSnapshotJson: mergedApplied as Prisma.InputJsonValue } : {}),
         lastError: null,
       },
-      include: { entity: { select: { name: true, countryCode: true } } },
+    })
+    if (casResult.count === 0) {
+      throw new FinanceComplianceError('conflict', 'register_monitor_stale_observation')
+    }
+
+    const updatedMonitor = await tx.financeRegisterMonitor.findUniqueOrThrow({
+      where: { id: monitor.id },
+      include: monitorEntitySelect,
     })
 
     if (diffs.length === 0) {
@@ -320,7 +334,7 @@ export async function syncRegisterMonitor(
         diffJson: diffs as unknown as Prisma.InputJsonValue,
         appliedToEntity: applyChanges,
       },
-      include: { entity: { select: { name: true, countryCode: true } } },
+      include: monitorEntitySelect,
     })
 
     const updatedObligations = applyChanges

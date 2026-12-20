@@ -1,8 +1,10 @@
 import type {
   CountryTaxCalculationRequest,
   CountryTaxCalculationResult,
+  CountryTaxLineItem,
 } from '@nessie/schemas/finance-country-tax'
 import { BaseCountryFinanceHandler } from '../base-handler.js'
+import { verifyEsNifCif, verifyItPartitaIva } from '../tax-id-validators.js'
 import type { CountryFinanceDeps } from '../types.js'
 
 /**
@@ -78,9 +80,22 @@ export class EsCountryFinanceHandler extends BaseCountryFinanceHandler {
       },
       statutoryNotes: [
         '2026 Micro IS (<€1M INCN): 19% first €50k + 21% excess; ERD (€1M–€10M): 23%; General: 25%.',
-        'Base del Ahorro (dividends/CGT/crypto): 19% (≤€6k) / 21% (€6k–€50k) / 23% (€50k–€200k) / 27% (€200k–€300k) / 30% (>€300k).',
+        'Base del Ahorro (dividends/CGT/crypto): 19% (≤€6k) / 21% (€6k–€50k)'
+          + ' / 23% (€50k–€200k) / 27% (€200k–€300k) / 30% (>€300k).',
       ],
     }, deps)
+  }
+
+  protected override checkVatChecksum(vatNumber: string): boolean {
+    return verifyEsNifCif(vatNumber)
+  }
+
+  protected override checkCompanyRegChecksum(value: string): boolean {
+    return verifyEsNifCif(value)
+  }
+
+  protected override checkPersonalTinChecksum(value: string): boolean {
+    return verifyEsNifCif(value)
   }
 
   override calculateCorporateTax(
@@ -88,24 +103,62 @@ export class EsCountryFinanceHandler extends BaseCountryFinanceHandler {
     employerPayrollCost: number,
   ): CountryTaxCalculationResult['corporateTax'] {
     const res = super.calculateCorporateTax(request, employerPayrollCost)
-    const rev = request.annualTurnoverOverride ?? request.invoices.reduce((s, i) => s + i.netAmount, 0)
-    if (request.entityKind === 'company' && request.isSme && rev < 1_000_000 && res.taxableProfit > 0) {
-      const low = Math.min(res.taxableProfit, 50_000)
-      const high = Math.max(0, res.taxableProfit - 50_000)
-      const cit = this.round(low * 0.19 + high * 0.21)
-      return {
-        ...res,
-        nationalCit: cit,
-        totalCorporateTax: cit,
-        effectiveRatePercent: this.round((cit / res.taxableProfit) * 100, 2),
-        netProfitAfterTax: this.round(res.accountingProfitBeforeTax - cit),
-        breakdown: [
-          { code: 'es_is_micro_19', label: 'ES Micro IS 19% (≤€50k)', base: low, ratePercent: 19, amount: this.round(low * 0.19) },
-          ...(high > 0 ? [{ code: 'es_is_micro_21', label: 'ES Micro IS 21% (>€50k)', base: high, ratePercent: 21, amount: this.round(high * 0.21) }] : []),
-        ],
-      }
+    if (request.entityKind !== 'company' || res.taxableProfit <= 0) return res
+    const { invoices } = this.getNormalizedTransactions(request)
+    const rev = request.annualTurnoverOverride ?? invoices.reduce((s, i) => this.round(s + i.netAmount), 0)
+    const profit = res.taxableProfit
+    let cit: number
+    let breakdown: CountryTaxLineItem[]
+    if (rev < 1_000_000) {
+      const low = Math.min(profit, 50_000)
+      const high = Math.max(0, profit - 50_000)
+      const lowTax = this.round(low * 0.19)
+      const highTax = this.round(high * 0.21)
+      cit = this.round(lowTax + highTax)
+      breakdown = [
+        { code: 'es_is_micro_19', label: 'ES Micro IS 19% (≤€50k)', base: low, ratePercent: 19, amount: lowTax },
+        ...(high > 0
+          ? [{
+              code: 'es_is_micro_21',
+              label: 'ES Micro IS 21% (>€50k)',
+              base: high,
+              ratePercent: 21,
+              amount: highTax,
+            }]
+          : []),
+      ]
+    } else if (rev < 10_000_000) {
+      cit = this.round(profit * 0.23)
+      breakdown = [
+        {
+          code: 'es_is_erd_23',
+          label: 'ES ERD SME IS 23% (€1M–€10M turnover)',
+          base: profit,
+          ratePercent: 23,
+          amount: cit,
+        },
+      ]
+    } else {
+      cit = this.round(profit * 0.25)
+      breakdown = [
+        {
+          code: 'es_is_general_25',
+          label: 'ES General IS 25% (≥€10M turnover)',
+          base: profit,
+          ratePercent: 25,
+          amount: cit,
+        },
+      ]
     }
-    return res
+    return {
+      ...res,
+      nationalCit: cit,
+      surchargesAndLocalTradeTax: 0,
+      totalCorporateTax: cit,
+      effectiveRatePercent: this.round((cit / profit) * 100, 2),
+      netProfitAfterTax: this.round(res.accountingProfitBeforeTax - cit),
+      breakdown,
+    }
   }
 
   override calculatePersonalAndDistribution(
@@ -153,8 +206,7 @@ export class PtCountryFinanceHandler extends BaseCountryFinanceHandler {
         standardRate: 19,
         smeRate: 15,
         smeProfitThreshold: 50_000,
-        localTradeTaxLabel: 'Derrama Municipal (up to 1.5%)',
-        localTradeTaxRate: 1.5,
+        localTradeTaxLabel: 'Derrama Municipal (0% default; max 1.5%)',
         distributionModel: 'accrual',
       },
       pit: {
@@ -212,6 +264,74 @@ export class PtCountryFinanceHandler extends BaseCountryFinanceHandler {
     }, deps)
   }
 
+  override calculateCorporateTax(
+    request: CountryTaxCalculationRequest,
+    employerPayrollCost: number,
+  ): CountryTaxCalculationResult['corporateTax'] {
+    const res = super.calculateCorporateTax(request, employerPayrollCost)
+    if (request.entityKind !== 'company' || res.taxableProfit <= 0) return res
+    const profit = res.taxableProfit
+    const extraLines: CountryTaxLineItem[] = []
+    let surcharges = res.surchargesAndLocalTradeTax
+    const municipalRate = Math.min(1.5, Math.max(0, request.localMultiplier ?? 0))
+    if (municipalRate > 0) {
+      const municipalTax = this.round((profit * municipalRate) / 100)
+      surcharges = this.round(surcharges + municipalTax)
+      extraLines.push({
+        code: 'pt_derrama_municipal',
+        label: `PT Derrama Municipal (${municipalRate}%)`,
+        base: profit,
+        ratePercent: municipalRate,
+        amount: municipalTax,
+      })
+    }
+    const est1 = Math.max(0, Math.min(profit, 7_500_000) - 1_500_000)
+    const est2 = Math.max(0, Math.min(profit, 35_000_000) - 7_500_000)
+    const est3 = Math.max(0, profit - 35_000_000)
+    if (est1 > 0) {
+      const amt = this.round(est1 * 0.03)
+      surcharges = this.round(surcharges + amt)
+      extraLines.push({
+        code: 'pt_derrama_estadual_3',
+        label: 'PT Derrama Estadual (3% on €1.5M–€7.5M)',
+        base: est1,
+        ratePercent: 3,
+        amount: amt,
+      })
+    }
+    if (est2 > 0) {
+      const amt = this.round(est2 * 0.05)
+      surcharges = this.round(surcharges + amt)
+      extraLines.push({
+        code: 'pt_derrama_estadual_5',
+        label: 'PT Derrama Estadual (5% on €7.5M–€35M)',
+        base: est2,
+        ratePercent: 5,
+        amount: amt,
+      })
+    }
+    if (est3 > 0) {
+      const amt = this.round(est3 * 0.09)
+      surcharges = this.round(surcharges + amt)
+      extraLines.push({
+        code: 'pt_derrama_estadual_9',
+        label: 'PT Derrama Estadual (9% above €35M)',
+        base: est3,
+        ratePercent: 9,
+        amount: amt,
+      })
+    }
+    const totalCorporateTax = this.round(res.nationalCit + surcharges)
+    return {
+      ...res,
+      surchargesAndLocalTradeTax: surcharges,
+      totalCorporateTax,
+      effectiveRatePercent: this.round((totalCorporateTax / profit) * 100, 2),
+      netProfitAfterTax: this.round(res.accountingProfitBeforeTax - totalCorporateTax),
+      breakdown: [...res.breakdown, ...extraLines],
+    }
+  }
+
   protected override checkVatChecksum(vatNumber: string): boolean {
     const d = vatNumber.slice(2).split('').map(Number)
     const sum = d.slice(0, 8).reduce((acc, digit, i) => acc + digit * (9 - i), 0)
@@ -243,8 +363,7 @@ export class ItCountryFinanceHandler extends BaseCountryFinanceHandler {
       },
       cit: {
         standardRate: 24,
-        localTradeTaxLabel: 'IRAP Regional Production Tax (3.9% Lombardy)',
-        localTradeTaxRate: 3.9,
+        localTradeTaxLabel: 'IRAP Regional Production Tax (3.9% net production value excl. payroll)',
         distributionModel: 'accrual',
       },
       pit: {
@@ -288,9 +407,57 @@ export class ItCountryFinanceHandler extends BaseCountryFinanceHandler {
         decimalSeparator: '.',
       },
       statutoryNotes: [
-        'L. 199/2025 cut 2nd IRPEF bracket 35% → 33%, raised Crypto CGT 26% → 33% from 1 Jan 2026, and doubled Tobin Tax.',
-        'Universal FatturaPA v1.2.3 XML (eff. 1 Apr 2025; v1.2.4 from 11 Jan 2027) via SdI mandatory for all B2G/B2B/B2C invoices; Neo-Residenti flat tax €300,000/yr from 2026.',
+        'L. 199/2025 cut 2nd IRPEF bracket 35% → 33%, raised Crypto CGT 26% → 33%'
+          + ' from 1 Jan 2026, and doubled Tobin Tax.',
+        'Universal FatturaPA v1.2.3 XML (eff. 1 Apr 2025; v1.2.4 from 11 Jan 2027) via SdI'
+          + ' mandatory for all B2G/B2B/B2C invoices; Neo-Residenti flat tax €300,000/yr from 2026.',
       ],
     }, deps)
+  }
+
+  protected override checkVatChecksum(vatNumber: string): boolean {
+    return verifyItPartitaIva(vatNumber)
+  }
+
+  protected override checkCompanyRegChecksum(value: string): boolean {
+    return verifyItPartitaIva(value)
+  }
+
+  override calculateCorporateTax(
+    request: CountryTaxCalculationRequest,
+    employerPayrollCost: number,
+  ): CountryTaxCalculationResult['corporateTax'] {
+    const res = super.calculateCorporateTax(request, employerPayrollCost)
+    if (request.entityKind !== 'company') return res
+    const { invoices, receipts } = this.getNormalizedTransactions(request)
+    const sales = request.annualTurnoverOverride ?? invoices.reduce((s, i) => this.round(s + i.netAmount), 0)
+    const nonPayrollCosts = receipts
+      .filter(r => r.category !== 'entertainment_non_deductible')
+      .reduce((s, r) => this.round(s + r.netAmount), 0)
+    const irapBase = Math.max(0, this.round(sales - nonPayrollCosts))
+    const irapRate = request.localMultiplier ?? 3.9
+    const irapTax = this.round((irapBase * irapRate) / 100)
+    const surcharges = this.round(res.surchargesAndLocalTradeTax + irapTax)
+    const totalCorporateTax = this.round(res.nationalCit + surcharges)
+    const effectiveRatePercent = res.taxableProfit > 0
+      ? this.round((totalCorporateTax / res.taxableProfit) * 100, 2)
+      : 0
+    return {
+      ...res,
+      surchargesAndLocalTradeTax: surcharges,
+      totalCorporateTax,
+      effectiveRatePercent,
+      netProfitAfterTax: this.round(res.accountingProfitBeforeTax - totalCorporateTax),
+      breakdown: [
+        ...res.breakdown,
+        {
+          code: 'it_irap',
+          label: `IT IRAP Regional Production Tax (${irapRate}% net production value excl. payroll)`,
+          base: irapBase,
+          ratePercent: irapRate,
+          amount: irapTax,
+        },
+      ],
+    }
   }
 }

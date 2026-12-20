@@ -28,7 +28,7 @@ type AddDeadlineFormProps = {
   defaultEntityId: string
   entities: readonly FinanceEntity[]
   onCancel: () => void
-  onSubmit: (input: CreateComplianceObligationInput) => Promise<void>
+  onSubmit: (input: CreateComplianceObligationInput) => Promise<boolean>
 }
 
 export function AddDeadlineForm({
@@ -116,7 +116,7 @@ export function AddDeadlineForm({
             onChange={(e) => setCategory(e.target.value as (typeof CATEGORIES)[number])}
           >
             {CATEGORIES.map((item) => (
-              <option key={item} value={item}>{item.replace(/_/g, ' ')}</option>
+              <option key={item} value={item}>{t(`compliance.categories.${item}`)}</option>
             ))}
           </Select>
         </FormField>
@@ -126,7 +126,9 @@ export function AddDeadlineForm({
             value={exportFormat}
             onChange={(e) => setExportFormat(e.target.value as (typeof FORMATS)[number])}
           >
-            {FORMATS.map((item) => <option key={item} value={item}>{item.toUpperCase()}</option>)}
+            {FORMATS.map((item) => (
+              <option key={item} value={item}>{t(`compliance.formats.${item}`)}</option>
+            ))}
           </Select>
         </FormField>
         <FormField className="finance-field" label={t('compliance.fields.cadence')}>

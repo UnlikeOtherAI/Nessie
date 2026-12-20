@@ -10,6 +10,7 @@ export type AdversarialModelSelection = {
   reviewerFamily: string
   crossFamily: boolean
   sameWeightTier: boolean
+  reviewerAvailable: boolean
   reason: string
 }
 
@@ -54,29 +55,78 @@ const FAMILY_PREFIX_RULES: readonly { family: string; tokens: readonly string[] 
   { family: 'mistral', tokens: ['mistral', 'codestral', 'pixtral', 'mixtral'] },
 ]
 
+const MODEL_ROUTING_PREFIXES: readonly string[] = [
+  'us.',
+  'eu.',
+  'apac.',
+  'ap.',
+  'ca.',
+  'global.',
+  'anthropic.',
+  'openai.',
+  'google.',
+  'xai.',
+  'x-ai.',
+  'meta.',
+  'mistral.',
+  'deepseek.',
+  'ledger-',
+  'vertex-',
+  'bedrock-',
+  'azure-',
+]
+
 function normalizeSegment(value: string): string {
   const trimmed = value.trim().toLowerCase()
   const slash = trimmed.lastIndexOf('/')
   return slash >= 0 ? trimmed.slice(slash + 1) : trimmed
 }
 
+function stripRoutingPrefixes(value: string): string {
+  let current = normalizeSegment(value)
+  let changed = true
+  while (changed) {
+    changed = false
+    for (const prefix of MODEL_ROUTING_PREFIXES) {
+      if (current.startsWith(prefix) && current.length > prefix.length) {
+        current = current.slice(prefix.length)
+        changed = true
+        break
+      }
+    }
+  }
+  return current
+}
+
+function matchFamily(value: string): string | null {
+  for (const rule of FAMILY_PREFIX_RULES) {
+    if (rule.tokens.some(prefix => value.startsWith(prefix))) {
+      return rule.family
+    }
+  }
+  return null
+}
+
 /**
  * Map a provider and model identifier into a canonical model family using
- * structural prefix checks.
+ * structural prefix checks. Inspects the model identifier before the hosting
+ * provider so cross-hosted models (e.g. Vertex/Bedrock Claude) classify by
+ * canonical model family rather than host.
  */
 export function inferModelFamily(provider: string, model: string): string {
-  const normProvider = normalizeSegment(provider)
   const normModel = normalizeSegment(model)
-  for (const rule of FAMILY_PREFIX_RULES) {
-    if (rule.tokens.some(prefix => normProvider.startsWith(prefix))) {
-      return rule.family
-    }
-  }
-  for (const rule of FAMILY_PREFIX_RULES) {
-    if (rule.tokens.some(prefix => normModel.startsWith(prefix))) {
-      return rule.family
-    }
-  }
+  const strippedModel = stripRoutingPrefixes(model)
+  const byStrippedModel = matchFamily(strippedModel)
+  if (byStrippedModel) return byStrippedModel
+  const byModel = matchFamily(normModel)
+  if (byModel) return byModel
+
+  const normProvider = normalizeSegment(provider)
+  const strippedProvider = stripRoutingPrefixes(provider)
+  const byStrippedProvider = matchFamily(strippedProvider)
+  if (byStrippedProvider) return byStrippedProvider
+  const byProvider = matchFamily(normProvider)
+  if (byProvider) return byProvider
   return 'other'
 }
 
@@ -106,8 +156,20 @@ export function selectAdversarialReviewModel(
   primary: AdversarialModelCandidate,
   available?: readonly AdversarialModelCandidate[],
 ): AdversarialModelSelection {
-  const pool = available && available.length > 0 ? available : DEFAULT_PEER_MODEL_CATALOGUE
   const primaryFamily = inferModelFamily(primary.provider, primary.model)
+  if (available !== undefined && available.length === 0) {
+    return {
+      primaryModel: primary,
+      reviewerModel: primary,
+      primaryFamily,
+      reviewerFamily: primaryFamily,
+      crossFamily: false,
+      sameWeightTier: false,
+      reviewerAvailable: false,
+      reason: 'No configured models were provided; independent cross-family review is unavailable.',
+    }
+  }
+  const pool = available ?? DEFAULT_PEER_MODEL_CATALOGUE
 
   const others = pool.filter(c => !isSameModel(c, primary))
   const diffFamily = others.filter(c => inferModelFamily(c.provider, c.model) !== primaryFamily)
@@ -122,6 +184,7 @@ export function selectAdversarialReviewModel(
       reviewerFamily,
       crossFamily: true,
       sameWeightTier: true,
+      reviewerAvailable: true,
       reason: `Selected cross-family peer ${crossExact.provider}/${crossExact.model} `
         + `(${reviewerFamily}) at matching ${crossExact.tier} tier against ${primaryFamily}.`,
     }
@@ -137,6 +200,7 @@ export function selectAdversarialReviewModel(
       reviewerFamily,
       crossFamily: true,
       sameWeightTier: false,
+      reviewerAvailable: true,
       reason: `No cross-family peer at ${primary.tier} tier; selected closest cross-family model `
         + `${crossClosest.provider}/${crossClosest.model} (${reviewerFamily}, ${crossClosest.tier} tier).`,
     }
@@ -153,6 +217,7 @@ export function selectAdversarialReviewModel(
       reviewerFamily,
       crossFamily: false,
       sameWeightTier,
+      reviewerAvailable: true,
       reason: `No cross-family model available; fell back to distinct same-family model `
         + `${sameFamilyOther.provider}/${sameFamilyOther.model} (${sameFamilyOther.tier} tier).`,
     }
@@ -164,7 +229,8 @@ export function selectAdversarialReviewModel(
     primaryFamily,
     reviewerFamily: primaryFamily,
     crossFamily: false,
-    sameWeightTier: true,
+    sameWeightTier: false,
+    reviewerAvailable: false,
     reason: `No alternative model available; fell back to primary model `
       + `${primary.provider}/${primary.model}. Independent cross-family verification is NOT active.`,
   }

@@ -71,13 +71,17 @@ export function renderStandardTaxXml(
     `        <VatAmount>${formatDecimal((inv.netAmount * inv.vatRatePercent) / 100)}</VatAmount>`,
     '      </Invoice>',
   ].join('\n')).join('\n')
+  const dialectAttr = escapeXml(spec.primaryExportDialect.dialectName)
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    `<NessieCountryTaxExport country="${spec.countryCode}" dialect="${escapeXml(spec.primaryExportDialect.dialectName)}" taxYear="${request.taxYear}">`,
+    `<NessieCountryTaxExport country="${spec.countryCode}" dialect="${dialectAttr}"`
+      + ` taxYear="${request.taxYear}" conformanceLevel="working_paper">`,
     '  <Header>',
     `    <EntityName>${escapeXml(request.entityName)}</EntityName>`,
     `    <Currency>${spec.currency}</Currency>`,
     `    <TaxAuthority>${escapeXml(spec.taxAuthority)}</TaxAuthority>`,
+    '    <ConformanceLevel>working_paper</ConformanceLevel>',
+    '    <Notice>Accountant working paper only — not authority-validated for direct filing.</Notice>',
     `    <GeneratedAt>${now().toISOString()}</GeneratedAt>`,
     '  </Header>',
     '  <Summary>',
@@ -114,6 +118,7 @@ export function buildStandardCountryExports(
       format: 'xml',
       mimeType: dialect.mimeType,
       dialect: dialect.dialectName,
+      conformanceLevel: 'working_paper',
       content: Buffer.from(hooks.renderXml(), 'utf8'),
     }]
   }
@@ -128,19 +133,25 @@ export function buildStandardCountryExports(
       VatAmount: round((inv.netAmount * inv.vatRatePercent) / 100),
       Currency: inv.currency ?? spec.currency,
     }))
-    const fields = ['DocumentDate', 'DocumentNumber', 'Counterparty', 'Country', 'NetAmount', 'VatRate', 'VatAmount', 'Currency']
+    const fields = [
+      'DocumentDate', 'DocumentNumber', 'Counterparty', 'Country',
+      'NetAmount', 'VatRate', 'VatAmount', 'Currency',
+    ]
     return [{
       id: dialect.id,
       filename,
       format: dialect.format,
       mimeType: dialect.mimeType,
       dialect: dialect.dialectName,
+      conformanceLevel: 'working_paper',
       content: hooks.renderCustomCsv(fields, rows),
     }]
   }
   const jsonPayload = JSON.stringify({
     countryCode: spec.countryCode,
     dialect: dialect.dialectName,
+    conformanceLevel: 'working_paper',
+    notice: 'Accountant working paper only — not authority-validated for direct filing.',
     taxYear: request.taxYear,
     entityName: request.entityName,
     currency: spec.currency,
@@ -159,6 +170,7 @@ export function buildStandardCountryExports(
     format: 'json',
     mimeType: dialect.mimeType,
     dialect: dialect.dialectName,
+    conformanceLevel: 'working_paper',
     content: Buffer.from(jsonPayload, 'utf8'),
   }]
 }

@@ -10,12 +10,28 @@ import {
   FinanceRegisterChangeEventSchema,
   FinanceRegisterMonitorSchema,
   RegisterSnapshotSchema,
-  type ComplianceObligationStatus,
   type FinanceComplianceObligation,
   type FinanceRegisterChangeEvent,
   type FinanceRegisterMonitor,
   type RegisterSnapshot,
 } from '@nessie/schemas/finance-compliance'
+import {
+  DEFAULT_REMINDER_DAYS,
+  computeDaysRemaining,
+  computeNextReminderAt,
+  deriveObligationStatus,
+  normalizeReminderDays,
+  todayIsoInTimezone,
+} from '@nessie/team-admin'
+
+export {
+  DEFAULT_REMINDER_DAYS,
+  computeDaysRemaining,
+  computeNextReminderAt,
+  deriveObligationStatus,
+  normalizeReminderDays,
+  todayIsoInTimezone,
+}
 
 export type ComplianceScope = {
   organizationId: string
@@ -38,62 +54,8 @@ export class FinanceComplianceError extends Error {
   }
 }
 
-export const DEFAULT_REMINDER_DAYS = [30, 14, 7, 3, 1] as const
-const MS_PER_DAY = 86_400_000
-
-export const toIsoDateString = (date: Date): string => date.toISOString().slice(0, 10)
-
-function parseIsoUtcMs(isoDate: string): number {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate)
-  if (!match) {
-    throw new FinanceComplianceError('invalid', `invalid_iso_date:${isoDate}`)
-  }
-  return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
-}
-
-export function computeDaysRemaining(dueDateIso: string, asOfDateIso: string): number {
-  return Math.round((parseIsoUtcMs(dueDateIso) - parseIsoUtcMs(asOfDateIso)) / MS_PER_DAY)
-}
-
-export function deriveObligationStatus(
-  storedStatus: string,
-  dueDateIso: string,
-  asOfDateIso: string,
-): ComplianceObligationStatus {
-  if (storedStatus === 'submitted' || storedStatus === 'dismissed') {
-    return storedStatus
-  }
-  const daysRemaining = computeDaysRemaining(dueDateIso, asOfDateIso)
-  if (daysRemaining < 0) return 'overdue'
-  if (daysRemaining <= 30) return 'due_soon'
-  return 'upcoming'
-}
-
-export function normalizeReminderDays(raw: unknown): number[] {
-  if (!Array.isArray(raw)) return [...DEFAULT_REMINDER_DAYS]
-  const unique = new Set<number>()
-  for (const item of raw) {
-    if (typeof item === 'number' && Number.isInteger(item) && item >= 0 && item <= 365) {
-      unique.add(item)
-    }
-  }
-  return Array.from(unique).sort((a, b) => b - a)
-}
-
-export function computeNextReminderAt(
-  dueDateIso: string,
-  reminderDaysBefore: readonly number[],
-  now: Date,
-): Date | null {
-  const dueMs = parseIsoUtcMs(dueDateIso)
-  const todayMs = parseIsoUtcMs(toIsoDateString(now))
-  const candidates = reminderDaysBefore
-    .filter(days => Number.isInteger(days) && days >= 0 && days <= 365)
-    .map(days => dueMs - days * MS_PER_DAY)
-    .filter(dayMs => dayMs >= todayMs)
-    .sort((a, b) => a - b)
-  return candidates.length === 0 ? null : new Date(candidates[0]! + 9 * 3_600_000)
-}
+export const toIsoDateString = (date: Date, timeZone?: string | null): string =>
+  todayIsoInTimezone(date, timeZone)
 
 export function parseSnapshot(raw: unknown): RegisterSnapshot | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
@@ -102,7 +64,9 @@ export function parseSnapshot(raw: unknown): RegisterSnapshot | null {
 }
 
 export function serializeObligation(
-  row: PrismaObligation & { entity: Pick<PrismaEntity, 'name' | 'countryCode' | 'currency'> },
+  row: PrismaObligation & {
+    entity: Pick<PrismaEntity, 'name' | 'countryCode' | 'currency'> & { reportingTimezone?: string }
+  },
   asOfDateIso: string,
 ): FinanceComplianceObligation {
   const status = deriveObligationStatus(row.status, row.dueDate, asOfDateIso)
@@ -163,6 +127,9 @@ export function serializeMonitor(
     lastStatus: row.lastStatus,
     lastError: row.lastError,
     lastSnapshot: parseSnapshot(row.lastSnapshotJson),
+    observedSnapshot: parseSnapshot(row.observedSnapshotJson),
+    configVersion: row.configVersion,
+    nextCheckAt: row.nextCheckAt ? row.nextCheckAt.toISOString() : null,
     enabled: row.enabled,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

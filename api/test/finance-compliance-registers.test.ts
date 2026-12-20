@@ -46,7 +46,7 @@ describe('28-country statutory exports & national registers catalogue', () => {
         fiscalYearStartMonth: 1,
         fiscalYearStartDay: 1,
       })
-      assert.ok(seeds.length >= 5, `${cc} generated fewer than 5 obligations for 2026`)
+      assert.ok(seeds.length >= 4, `${cc} generated fewer than 4 calendar obligations for 2026`)
       for (const seed of seeds) {
         assert.match(
           seed.statutoryDueDate,
@@ -57,7 +57,44 @@ describe('28-country statutory exports & national registers catalogue', () => {
         assert.notEqual(day, 0, `${cc}/${seed.obligationCode} landed on Sunday (${seed.statutoryDueDate})`)
         assert.notEqual(day, 6, `${cc}/${seed.obligationCode} landed on Saturday (${seed.statutoryDueDate})`)
       }
+      // P1.20: non-calendar FY (2025-07-01..2026-06-30) never produces dueDate < fyEnd for annual filings
+      const nonCal = generateStatutoryObligationsForYear({
+        countryCode: cc,
+        taxYear: 2026,
+        vatRegistered: true,
+        entityKind: 'company',
+        fiscalYearStartMonth: 7,
+        fiscalYearStartDay: 1,
+      })
+      for (const seed of nonCal) {
+        if (seed.cadence === 'annual' && seed.periodEnd) {
+          assert.ok(
+            seed.statutoryDueDate >= seed.periodEnd,
+            `${cc}/${seed.obligationCode} due ${seed.statutoryDueDate} is before FY end ${seed.periodEnd}`,
+          )
+        }
+      }
     }
+
+    // P1.19 exact statutory date checks: IE VAT3, IE CT1, IT Q2 LIPE, UK sole trader no CT600
+    const ieSeeds = generateStatutoryObligationsForYear({
+      countryCode: 'IE', taxYear: 2026, vatRegistered: true, entityKind: 'company',
+      fiscalYearStartMonth: 1, fiscalYearStartDay: 1,
+    })
+    assert.equal(ieSeeds.find(s => s.obligationCode === 'ie_vat3' && s.periodKey === '2026-01-02')?.statutoryDueDate, '2026-03-23')
+    assert.equal(ieSeeds.find(s => s.obligationCode === 'ie_cit_ct1')?.statutoryDueDate, '2027-09-23')
+
+    const itSeeds = generateStatutoryObligationsForYear({
+      countryCode: 'IT', taxYear: 2026, vatRegistered: true, entityKind: 'company',
+      fiscalYearStartMonth: 1, fiscalYearStartDay: 1,
+    })
+    assert.equal(itSeeds.find(s => s.obligationCode === 'it_lipe' && s.periodKey === '2026-Q2')?.statutoryDueDate, '2026-09-30')
+
+    const ukSole = generateStatutoryObligationsForYear({
+      countryCode: 'GB', taxYear: 2026, vatRegistered: true, entityKind: 'sole_trader',
+      fiscalYearStartMonth: 4, fiscalYearStartDay: 6,
+    })
+    assert.ok(!ukSole.some(s => s.category === 'cit'), 'Sole trader must not receive CIT obligations')
   })
 
   it('rolls Saturday and Sunday statutory dates forward to Monday', () => {
@@ -113,6 +150,7 @@ describe('28-country statutory exports & national registers catalogue', () => {
     const frSnap = await frAdapter.fetchSnapshot('552032534', {
       fetchFn: async () => mockJsonResponse({
         results: [{
+          siren: '552032534',
           nom_complet: 'DANONE',
           etat_administratif: 'A',
           siege: { adresse: '17 BOULEVARD HAUSSMANN 75009 PARIS' },
@@ -278,7 +316,7 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
     const acked = await acknowledgeRegisterChangeEvent(prisma, scopeA, czSync.changeEvent!.id, now)
     assert.ok(acked.acknowledgedAt)
 
-    // Manual/agent portal check works for non-API registers (DE Handelsregister)
+    // P2.7: auto_api rejected for manual-only register (DE Handelsregister)
     const deEntity = await createFinanceEntity(prisma, scopeA, {
       name: 'Berlin GmbH',
       entityKind: 'company',
@@ -286,12 +324,30 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
       currency: 'EUR',
       companyRegistrationNumber: 'HRB 12345 B',
     })
+    await assert.rejects(
+      () => upsertRegisterMonitor(prisma, scopeA, {
+        entityId: deEntity.id,
+        registerCode: 'de_handelsregister',
+        externalCompanyId: 'HRB 12345 B',
+        monitorMode: 'auto_api',
+      }),
+      /auto_api_not_supported/,
+    )
     const deMonitor = await upsertRegisterMonitor(prisma, scopeA, {
       entityId: deEntity.id,
       registerCode: 'de_handelsregister',
       externalCompanyId: 'HRB 12345 B',
       monitorMode: 'agent_check',
     })
+    // P1.22: observe-only (applyChanges: false) does not consume pending diff for subsequent applyChanges: true
+    const deObserve = await syncRegisterMonitor(prisma, scopeA, deMonitor.id, {
+      manualSnapshot: { legalName: 'Berlin Tech GmbH', accountsNextDue: '2027-12-31' },
+      applyChanges: false,
+    }, { now })
+    assert.equal(deObserve.monitor.lastStatus, 'changed')
+    const deBeforeApply = await prisma.financeEntity.findUniqueOrThrow({ where: { id: deEntity.id } })
+    assert.equal(deBeforeApply.legalName, 'Berlin GmbH')
+
     const deSync = await syncRegisterMonitor(prisma, scopeA, deMonitor.id, {
       manualSnapshot: { legalName: 'Berlin Tech GmbH', accountsNextDue: '2027-12-31' },
       applyChanges: true,

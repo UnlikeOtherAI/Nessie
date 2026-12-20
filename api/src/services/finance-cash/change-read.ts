@@ -3,7 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { readFrozenCashReport } from '../finance-cash-reports/service.js'
 import { protectFinanceNativeAction } from '../finance-native-access.js'
 import { FinanceCashError } from './values.js'
-import { financeBookKeyWhere } from '../finance-entities/scope.js'
+import { financeBookKeyWhere, resolveFinanceEntityKey, type FinanceEntityRef } from '../finance-entities/scope.js'
 
 /**
  * The recovery read of an idempotent cash change: the caller's own receipt for a
@@ -11,13 +11,15 @@ import { financeBookKeyWhere } from '../finance-entities/scope.js'
  * change. Another person's key reads as uncommitted.
  */
 export const readFinanceCashChange = (db: PrismaClient, actor: AuthorizedActionContext, key: string,
-  beforeRelease?: (check: () => Promise<void>) => void) =>
+  beforeRelease?: (check: () => Promise<void>) => void, entityRef?: FinanceEntityRef) =>
   protectFinanceNativeAction(db, actor, [{ resourceType: 'finance_cash', action: 'view' }], async () => {
     const organizationId = actor.tenant.organizationId
     const teamId = actor.tenant.teamId!
     const actorId = actor.actor.actorId
+    const resolved = await resolveFinanceEntityKey(db, { organizationId, teamId },
+      entityRef?.entityId ?? entityRef?.entityKey)
     const book = await db.financeCashBook.findUnique({
-      where: financeBookKeyWhere({ organizationId, teamId }), select: { id: true },
+      where: financeBookKeyWhere({ organizationId, teamId, entityKey: resolved.entityKey }), select: { id: true },
     })
     if (!book) return { key, committed: false as const }
     const saved = await db.financeCashMutation.findUnique({ where: { bookId_key: { bookId: book.id, key } },

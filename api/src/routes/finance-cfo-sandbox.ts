@@ -9,6 +9,7 @@ import {
   FinanceVerificationScriptRequestSchema,
   FinanceVerificationScriptResultSchema,
 } from '@nessie/schemas/finance-cfo-sandbox'
+import type { CountryTaxCalculationRequest } from '@nessie/schemas/finance-country-tax'
 import type { EuUkCountryCode } from '@nessie/schemas/finance-entities'
 import { sendApiError } from '../lib/api.js'
 import {
@@ -44,6 +45,37 @@ const tenantScope = (tenant: { organizationId: string; teamId?: string | null })
 
 const safeAttachmentName = (name: string): string =>
   name.replace(/[^a-zA-Z0-9._-]/g, '_')
+
+class UnsupportedEntityKindError extends Error {
+  constructor(readonly entityKind: string) {
+    super(`Entity kind "${entityKind}" is not supported by the country tax engine.`)
+    this.name = 'UnsupportedEntityKindError'
+  }
+}
+
+function applyEntityTaxClassification(
+  dataset: CountryTaxCalculationRequest,
+  entity: { legalName: string; entityKind: string; vatRegistered: boolean },
+  countryCode: EuUkCountryCode,
+): CountryTaxCalculationRequest {
+  let entityKind: CountryTaxCalculationRequest['entityKind']
+  if (entity.entityKind === 'company' || entity.entityKind === 'branch') {
+    entityKind = 'company'
+  } else if (entity.entityKind === 'sole_trader') {
+    entityKind = 'sole_trader'
+  } else if (entity.entityKind === 'personal') {
+    entityKind = 'personal'
+  } else {
+    throw new UnsupportedEntityKindError(entity.entityKind)
+  }
+  return {
+    ...dataset,
+    countryCode,
+    entityName: entity.legalName,
+    entityKind,
+    vatRegistered: entity.vatRegistered,
+  }
+}
 
 export function registerFinanceCfoSandboxRoutes(
   app: FastifyInstance,
@@ -86,9 +118,14 @@ export function registerFinanceCfoSandboxRoutes(
             params.entityId,
           )
           const handler = registry.get(entity.countryCode)
+          const dataset = applyEntityTaxClassification(
+            body.dataset,
+            entity,
+            handler.countryCode as EuUkCountryCode,
+          )
           return exportEntityDataset(
             handler,
-            { ...body.dataset, countryCode: handler.countryCode, entityName: entity.legalName },
+            dataset,
             body.kind,
             body.format,
             {
@@ -103,6 +140,9 @@ export function registerFinanceCfoSandboxRoutes(
       } catch (error) {
         if (error instanceof FinanceEntityError && error.code === 'not_found') {
           return sendApiError(reply, 404, 'FINANCE_ENTITY_NOT_FOUND', 'Finance entity not found')
+        }
+        if (error instanceof UnsupportedEntityKindError) {
+          return sendApiError(reply, 400, 'UNSUPPORTED_ENTITY_KIND', error.message)
         }
         throw error
       }
@@ -123,15 +163,16 @@ export function registerFinanceCfoSandboxRoutes(
             params.entityId,
           )
           const handler = registry.get(entity.countryCode)
+          const dataset = applyEntityTaxClassification(
+            body.dataset,
+            entity,
+            handler.countryCode as EuUkCountryCode,
+          )
           const result = runFinanceVerificationScript(
             {
               ...body,
               countryCode: handler.countryCode as EuUkCountryCode,
-              dataset: {
-                ...body.dataset,
-                countryCode: handler.countryCode as EuUkCountryCode,
-                entityName: entity.legalName,
-              },
+              dataset,
             },
             registry,
           )
@@ -140,6 +181,9 @@ export function registerFinanceCfoSandboxRoutes(
       } catch (error) {
         if (error instanceof FinanceEntityError && error.code === 'not_found') {
           return sendApiError(reply, 404, 'FINANCE_ENTITY_NOT_FOUND', 'Finance entity not found')
+        }
+        if (error instanceof UnsupportedEntityKindError) {
+          return sendApiError(reply, 400, 'UNSUPPORTED_ENTITY_KIND', error.message)
         }
         throw error
       }
@@ -170,6 +214,11 @@ export function registerFinanceCfoSandboxRoutes(
             params.entityId,
           )
           const handler = registry.get(entity.countryCode)
+          const dataset = applyEntityTaxClassification(
+            body.dataset,
+            entity,
+            handler.countryCode as EuUkCountryCode,
+          )
           const identifiers = {
             ...(entity.vatNumber ? { vatNumber: entity.vatNumber } : {}),
             ...(entity.companyRegistrationNumber
@@ -182,11 +231,7 @@ export function registerFinanceCfoSandboxRoutes(
             {
               ...body,
               countryCode: handler.countryCode as EuUkCountryCode,
-              dataset: {
-                ...body.dataset,
-                countryCode: handler.countryCode as EuUkCountryCode,
-                entityName: entity.legalName,
-              },
+              dataset,
               identifiers,
             },
             registry,
@@ -196,6 +241,9 @@ export function registerFinanceCfoSandboxRoutes(
       } catch (error) {
         if (error instanceof FinanceEntityError && error.code === 'not_found') {
           return sendApiError(reply, 404, 'FINANCE_ENTITY_NOT_FOUND', 'Finance entity not found')
+        }
+        if (error instanceof UnsupportedEntityKindError) {
+          return sendApiError(reply, 400, 'UNSUPPORTED_ENTITY_KIND', error.message)
         }
         throw error
       }

@@ -34,6 +34,7 @@ import { NationalRegistersPanel } from './NationalRegistersPanel'
 
 const COMPLIANCE_TABS = ['deadlines', 'registers', 'catalogue'] as const
 const DEFAULT_TAX_YEAR = 2026
+const TAX_YEARS = [2025, 2026, 2027] as const
 
 type NoticeState = { kind: 'status'; text: string } | { kind: 'error'; key: ComplianceErrorKey }
 
@@ -47,22 +48,25 @@ export function FinanceComplianceDashboard() {
   const entitiesQuery = useFinanceEntities()
   const dashboard = useComplianceDashboard(selectedEntityId ? { entityId: selectedEntityId } : undefined)
   const [busy, setBusy] = useState(false)
+  const [taxYear, setTaxYear] = useState<number>(DEFAULT_TAX_YEAR)
   const [notice, setNotice] = useState<NoticeState | undefined>()
   const pending = useRef(false)
 
   const entities = (entitiesQuery.data?.entities ?? []).filter((e) => !e.archivedAt)
-  const targetEntityId = selectedEntityId || entities[0]?.id || ''
+  const targetEntityId = selectedEntityId
 
-  const runAction = async (work: () => Promise<string>) => {
-    if (!dashboard.canUse() || pending.current) return
+  const runAction = async (work: () => Promise<string>): Promise<boolean> => {
+    if (!dashboard.canUse() || pending.current) return false
     pending.current = true
     setBusy(true)
     setNotice(undefined)
     try {
       setNotice({ kind: 'status', text: await work() })
       dashboard.refetch()
+      return true
     } catch (error) {
       setNotice({ kind: 'error', key: complianceErrorKey(error) })
+      return false
     } finally {
       pending.current = false
       setBusy(false)
@@ -79,7 +83,7 @@ export function FinanceComplianceDashboard() {
   const handleSeed = () => {
     if (!targetEntityId) return
     void runAction(async () => {
-      const res = await seedEntityObligations(api, targetEntityId, DEFAULT_TAX_YEAR, dashboard.canUse)
+      const res = await seedEntityObligations(api, targetEntityId, taxYear, dashboard.canUse)
       return t('compliance.status.seeded', { count: res.obligations.length, year: res.taxYear })
     })
   }
@@ -155,10 +159,32 @@ export function FinanceComplianceDashboard() {
                 ))}
               </Select>
             </FormField>
-            <Button disabled={busy || !targetEntityId} loading={busy} onClick={handleSeed} variant="primary">
-              {t('compliance.actions.seedYear', { year: DEFAULT_TAX_YEAR })}
-            </Button>
+            <div className="flex flex-wrap items-end gap-2">
+              <FormField className="finance-field min-w-[110px]" label={t('compliance.fields.taxYear')}>
+                <Select
+                  disabled={busy}
+                  value={String(taxYear)}
+                  onChange={(event) => setTaxYear(Number(event.target.value))}
+                >
+                  {TAX_YEARS.map((year) => (
+                    <option key={year} value={String(year)}>{year}</option>
+                  ))}
+                </Select>
+              </FormField>
+              <Button
+                disabled={busy || !targetEntityId}
+                loading={busy}
+                onClick={handleSeed}
+                title={!targetEntityId ? t('compliance.actions.seedSelectEntityHint') : undefined}
+                variant="primary"
+              >
+                {t('compliance.actions.seedYear', { year: taxYear })}
+              </Button>
+            </div>
           </div>
+          {!targetEntityId && (
+            <p className="text-xs text-[color:var(--tx3)]">{t('compliance.actions.seedSelectEntityHint')}</p>
+          )}
 
           {notice?.kind === 'status' && (
             <p className="text-sm text-[color:var(--tx)]" role="status">{notice.text}</p>

@@ -2049,7 +2049,8 @@
       "checkNow": "Jetzt prüfen",
       "recordCheck": "Registerprüfung erfassen",
       "saveCheck": "Prüfung speichern",
-      "acknowledge": "Bestätigen"
+      "acknowledge": "Bestätigen",
+      "seedSelectEntityHint": "Wählen Sie eine bestimmte Gesellschaft aus, bevor Sie den gesetzlichen Kalender erstellen."
     },
     "fields": {
       "entityFilter": "Nach Einheit filtern",
@@ -2071,7 +2072,8 @@
       "vatStatus": "USt-Status",
       "accountsNextDue": "Nächster Jahresabschluss",
       "confirmationNextDue": "Nächste Bestätigung",
-      "publishedDate": "Veröffentlichungsdatum"
+      "publishedDate": "Veröffentlichungsdatum",
+      "taxYear": "Steuerjahr"
     },
     "status": {
       "submitted": "Eingereicht",
@@ -2100,7 +2102,9 @@
       "quarterly": "Vierteljährlich",
       "annual": "Jährlich",
       "one_off": "Einmalig",
-      "event_driven": "Ereignisgesteuert"
+      "event_driven": "Ereignisgesteuert",
+      "bi_monthly": "Zweimonatlich",
+      "event_triggered": "Ereignisgesteuert"
     },
     "monitorModes": {
       "auto_api": "Auto-API",
@@ -2133,7 +2137,8 @@
       "changesHeading": "Letzte Registeränderungen",
       "noChanges": "Noch keine Registeränderungen erfasst.",
       "acknowledged": "Bestätigt",
-      "needsReview": "Prüfung erforderlich"
+      "needsReview": "Prüfung erforderlich",
+      "manualOnlyHint": "Für dieses Land sind keine Live-API-Prüfungen verfügbar; wählen Sie Manuelles Portal oder Agentenprüfung."
     },
     "catalogue": {
       "countryFilter": "Land",
@@ -2160,6 +2165,53 @@
       "adapterUnavailable": "Live-API für dieses Register nicht verfügbar. Bitte manuell erfassen.",
       "fetchFailed": "Register konnte nicht erreicht werden. Später erneut versuchen oder manuell erfassen.",
       "unavailable": "Compliance-Daten konnten nicht geladen werden. Erneut versuchen."
+    },
+    "formats": {
+      "xml": "XML",
+      "csv": "CSV",
+      "json": "JSON",
+      "xbrl": "XBRL",
+      "portal": "Portal",
+      "pdf": "PDF",
+      "txt": "TXT",
+      "sie4": "SIE4",
+      "none": "Keins"
+    },
+    "apiKinds": {
+      "public_open_api": "Offene API",
+      "keyed_api": "API mit Schlüssel",
+      "manual_or_agent": "Manuell / Agent"
+    },
+    "signals": {
+      "legal_name": "Firmenname",
+      "status": "Unternehmensstatus",
+      "registered_address": "Geschäftsanschrift",
+      "annual_accounts": "Jahresabschluss",
+      "accounts_next_due": "Nächste Abschlussfrist",
+      "confirmation_next_due": "Nächste Bestätigungserklärung",
+      "officers": "Vertretungsorgane",
+      "annual_return_due": "Frist Jahresmeldung",
+      "accounts_filed": "Eingereichter Abschluss",
+      "naf_code": "NAF-Tätigkeitscode",
+      "vat_status": "USt-Status",
+      "vat_number": "USt-IdNr."
+    },
+    "categories": {
+      "vat": "USt-Voranmeldung",
+      "vat_ledger": "USt-Register",
+      "ec_sales": "Zusammenfassende Meldung",
+      "intrastat": "Intrastat",
+      "einvoice": "E-Rechnung",
+      "cit": "Körperschaftsteuer",
+      "cit_advance": "KSt-Vorauszahlung",
+      "annual_accounts": "Jahresabschluss",
+      "confirmation_statement": "Bestätigungserklärung",
+      "beneficial_owner": "Wirtschaftlich Berechtigter",
+      "payroll": "Lohnabrechnung",
+      "payroll_annual": "Jahreslohnmeldung",
+      "saft_export": "SAF-T-Export",
+      "dac8": "DAC8",
+      "other": "Sonstiges"
     }
   }
 }

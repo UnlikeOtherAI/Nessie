@@ -16,6 +16,7 @@ export type CountryFinanceHandlerFactory = (deps: CountryFinanceDeps) => Country
  */
 export class CountryFinanceRegistry {
   private readonly handlers = new Map<EuUkCountryCode, CountryFinanceHandler>()
+  private readonly factories = new Map<EuUkCountryCode, CountryFinanceHandlerFactory>()
   private readonly deps: CountryFinanceDeps
 
   constructor(deps: CountryFinanceDeps = {}) {
@@ -23,12 +24,16 @@ export class CountryFinanceRegistry {
   }
 
   register(handler: CountryFinanceHandler): this {
+    this.factories.delete(handler.countryCode)
     this.handlers.set(handler.countryCode, handler)
     return this
   }
 
   registerFactory(factory: CountryFinanceHandlerFactory): this {
-    return this.register(factory(this.deps))
+    const handler = factory(this.deps)
+    this.factories.set(handler.countryCode, factory)
+    this.handlers.set(handler.countryCode, handler)
+    return this
   }
 
   /**
@@ -42,6 +47,7 @@ export class CountryFinanceRegistry {
         `Country handler mismatch: expected ${countryCode}, received ${handler.countryCode}`,
       )
     }
+    this.factories.delete(countryCode)
     this.handlers.set(countryCode, handler)
     return this
   }
@@ -74,12 +80,19 @@ export class CountryFinanceRegistry {
 
   /**
    * Create a child registry inheriting all current handlers so per-request or
-   * per-entity overrides never mutate the shared parent registry.
+   * per-entity overrides never mutate the shared parent registry. Factory-backed
+   * handlers are freshly constructed with the merged depsOverride.
    */
   fork(depsOverride?: CountryFinanceDeps): CountryFinanceRegistry {
-    const child = new CountryFinanceRegistry(depsOverride ? { ...this.deps, ...depsOverride } : this.deps)
-    for (const handler of this.handlers.values()) {
-      child.register(handler)
+    const mergedDeps = depsOverride ? { ...this.deps, ...depsOverride } : this.deps
+    const child = new CountryFinanceRegistry(mergedDeps)
+    for (const [code, handler] of this.handlers.entries()) {
+      const factory = this.factories.get(code)
+      if (factory) {
+        child.registerFactory(factory)
+      } else {
+        child.register(handler)
+      }
     }
     return child
   }

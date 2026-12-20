@@ -8,7 +8,7 @@ import {
   CountryTaxCalculationRequestSchema,
   CountryTaxCalculationResultSchema,
 } from '@nessie/schemas/finance-country-tax'
-import { sendApiError } from '../lib/api.js'
+import { createApiResponse, sendApiError } from '../lib/api.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import {
   createFinanceEntity,
@@ -76,7 +76,7 @@ export function registerFinanceEntityRoutes(
       const entity = await protect(writeAccess, () =>
         createFinanceEntity(deps.prisma, tenantScope(actor.tenant), body),
       )
-      return reply.status(201).send(entity)
+      return reply.status(201).send(createApiResponse(entity))
     } catch (error) {
       if (error instanceof FinanceEntityError && error.code === 'conflict') {
         return sendApiError(reply, 409, 'FINANCE_ENTITY_CONFLICT', 'A business entity with that slug already exists in this team')
@@ -97,6 +97,17 @@ export function registerFinanceEntityRoutes(
     } catch (error) {
       if (error instanceof FinanceEntityError && error.code === 'not_found') {
         return sendApiError(reply, 404, 'FINANCE_ENTITY_NOT_FOUND', 'Finance entity not found')
+      }
+      if (error instanceof FinanceEntityError && error.code === 'currency_locked') {
+        return sendApiError(
+          reply,
+          409,
+          'FINANCE_ENTITY_CURRENCY_LOCKED',
+          'entity_currency_locked: currency cannot be changed after transactions or journal entries are recorded',
+        )
+      }
+      if (error instanceof FinanceEntityError && error.code === 'invalid') {
+        return sendApiError(reply, 400, 'FINANCE_ENTITY_INVALID', 'Invalid finance entity update')
       }
       throw error
     }
@@ -136,9 +147,19 @@ export function registerFinanceEntityRoutes(
     try {
       return await protect(viewAccess, async () => {
         const entity = await getFinanceEntity(deps.prisma, tenantScope(actor.tenant), params.id)
+        if (entity.entityKind === 'partnership') {
+          throw new FinanceEntityError('unsupported_entity_kind')
+        }
+        const authoritativeKind = entity.entityKind === 'branch' ? 'company' : entity.entityKind
         const handler = registry.get(entity.countryCode)
         const { result } = handler.calculateTaxSuite(
-          { ...body, countryCode: handler.countryCode, entityName: entity.legalName },
+          {
+            ...body,
+            countryCode: handler.countryCode,
+            entityName: entity.legalName,
+            entityKind: authoritativeKind,
+            vatRegistered: entity.vatRegistered,
+          },
           {
             vatNumber: entity.vatNumber,
             companyRegistrationNumber: entity.companyRegistrationNumber,
@@ -150,6 +171,14 @@ export function registerFinanceEntityRoutes(
     } catch (error) {
       if (error instanceof FinanceEntityError && error.code === 'not_found') {
         return sendApiError(reply, 404, 'FINANCE_ENTITY_NOT_FOUND', 'Finance entity not found')
+      }
+      if (error instanceof FinanceEntityError && error.code === 'unsupported_entity_kind') {
+        return sendApiError(
+          reply,
+          400,
+          'FINANCE_ENTITY_UNSUPPORTED_KIND',
+          'unsupported_entity_kind: partnership entities are not yet supported',
+        )
       }
       throw error
     }

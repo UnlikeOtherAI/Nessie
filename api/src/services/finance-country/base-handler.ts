@@ -18,11 +18,13 @@ import {
   calculateSocialContribution,
 } from './payroll-math.js'
 import {
+  assertSupportedTaxPeriod,
   calculateCorporateTaxResult,
   calculateVatTotals,
   computeProgressiveBrackets,
   defaultVatReturnBoxes,
   escapeXml,
+  normalizeTransactionsToFunctional,
   roundHalfUpMoney,
   type VatReturnBoxTotals,
 } from './tax-math.js'
@@ -35,7 +37,7 @@ import type {
   CountryJurisdictionSpec,
 } from './types.js'
 
-export { computeProgressiveBrackets, escapeXml, roundHalfUpMoney }
+export { computeProgressiveBrackets, escapeXml, normalizeTransactionsToFunctional, roundHalfUpMoney }
 
 /**
  * Injectable base class for EU27 + UK country finance handlers.
@@ -64,8 +66,47 @@ export class BaseCountryFinanceHandler implements CountryFinanceHandler {
     return this.deps.roundMoney(value, decimals)
   }
 
-  protected checkVatChecksum(_vatNumber: string): boolean {
-    return true
+  protected checkVatChecksum(_vatNumber: string): boolean | null {
+    return null
+  }
+
+  protected checkCompanyRegChecksum(_value: string): boolean | null {
+    return null
+  }
+
+  protected checkPersonalTinChecksum(_value: string): boolean | null {
+    return null
+  }
+
+  protected checkTaxIdChecksum(_value: string): boolean | null {
+    return null
+  }
+
+  private buildCheckEntry(
+    kind: string,
+    value: string,
+    matchesRegex: boolean,
+    checksum: boolean | null,
+    regexFailReason: string,
+    checksumFailReason: string,
+  ): CountryIdentifierCheck {
+    if (checksum === null) {
+      return {
+        kind,
+        value,
+        valid: matchesRegex,
+        verificationLevel: 'format_only',
+        ...(matchesRegex ? {} : { reason: regexFailReason }),
+      }
+    }
+    const valid = matchesRegex && checksum
+    return {
+      kind,
+      value,
+      valid,
+      verificationLevel: 'checksum_verified',
+      ...(valid ? {} : { reason: matchesRegex ? checksumFailReason : regexFailReason }),
+    }
   }
 
   validateIdentifiers(input: CountryIdentifierInput): CountryIdentifierCheck[] {
@@ -73,39 +114,60 @@ export class BaseCountryFinanceHandler implements CountryFinanceHandler {
     if (input.vatNumber) {
       const value = input.vatNumber.trim().toUpperCase()
       const matchesRegex = this.spec.identifiers.vatRegex.test(value)
-      const checksumOk = matchesRegex && this.checkVatChecksum(value)
-      checks.push({
-        kind: 'vat_number',
+      const checksum = matchesRegex ? this.checkVatChecksum(value) : null
+      checks.push(this.buildCheckEntry(
+        'vat_number',
         value,
-        valid: checksumOk,
-        ...(checksumOk ? {} : {
-          reason: matchesRegex
-            ? `Failed ${this.countryCode} VAT check-digit validation`
-            : `Expected format matching ${this.spec.identifiers.vatExample}`,
-        }),
-      })
+        matchesRegex,
+        checksum,
+        `Expected format matching ${this.spec.identifiers.vatExample}`,
+        `Failed ${this.countryCode} VAT check-digit validation`,
+      ))
     }
     if (input.companyRegistrationNumber) {
       const value = input.companyRegistrationNumber.trim()
-      const valid = this.spec.identifiers.companyRegRegex.test(value)
-      checks.push({
-        kind: 'company_registration',
+      const matchesRegex = this.spec.identifiers.companyRegRegex.test(value)
+      const checksum = matchesRegex ? this.checkCompanyRegChecksum(value) : null
+      checks.push(this.buildCheckEntry(
+        'company_registration',
         value,
-        valid,
-        ...(valid ? {} : { reason: `Does not match ${this.countryCode} company registration pattern` }),
-      })
+        matchesRegex,
+        checksum,
+        `Does not match ${this.countryCode} company registration pattern`,
+        `Failed ${this.countryCode} company registration check-digit validation`,
+      ))
     }
     if (input.personalTin) {
       const value = input.personalTin.trim()
-      const valid = this.spec.identifiers.personalTinRegex.test(value)
-      checks.push({
-        kind: 'personal_tin',
+      const matchesRegex = this.spec.identifiers.personalTinRegex.test(value)
+      const checksum = matchesRegex ? this.checkPersonalTinChecksum(value) : null
+      checks.push(this.buildCheckEntry(
+        'personal_tin',
         value,
-        valid,
-        ...(valid ? {} : { reason: `Does not match ${this.countryCode} personal tax ID pattern` }),
-      })
+        matchesRegex,
+        checksum,
+        `Does not match ${this.countryCode} personal tax ID pattern`,
+        `Failed ${this.countryCode} personal tax ID check-digit validation`,
+      ))
+    }
+    if (input.taxId) {
+      const value = input.taxId.trim().toUpperCase()
+      const matchesFormat = value.length >= 4 && /^[A-Z0-9.\-/\s]+$/.test(value)
+      const checksum = matchesFormat ? this.checkTaxIdChecksum(value) : null
+      checks.push(this.buildCheckEntry(
+        'tax_id',
+        value,
+        matchesFormat,
+        checksum,
+        `Does not match valid ${this.countryCode} tax identifier format`,
+        `Failed ${this.countryCode} tax identifier check-digit validation`,
+      ))
     }
     return checks
+  }
+
+  protected getNormalizedTransactions(request: CountryTaxCalculationRequest) {
+    return normalizeTransactionsToFunctional(request, this.spec, (v, d) => this.round(v, d))
   }
 
   calculateVat(request: CountryTaxCalculationRequest): CountryTaxCalculationResult['vat'] {
@@ -166,6 +228,7 @@ export class BaseCountryFinanceHandler implements CountryFinanceHandler {
     request: CountryTaxCalculationRequest,
     _corporateTax: CountryTaxCalculationResult['corporateTax'],
   ): CountryTaxCalculationResult['personalAndDistribution'] {
+    assertSupportedTaxPeriod(request)
     return calculatePersonalAndDistributionResult(request, this.spec, (v, d) => this.round(v, d), {
       supportsNonDomZeroDividendTax: () => this.supportsNonDomZeroDividendTax(),
       isEmployeeSocialDeductibleForPit: () => this.isEmployeeSocialDeductibleForPit(),
@@ -175,6 +238,20 @@ export class BaseCountryFinanceHandler implements CountryFinanceHandler {
 
   protected supportsNonDomZeroDividendTax(): boolean {
     return false
+  }
+
+  protected collectCalculationNotes(
+    request: CountryTaxCalculationRequest,
+    _corporateTax: CountryTaxCalculationResult['corporateTax'],
+    _payroll: CountryTaxCalculationResult['payroll'],
+  ): string[] {
+    const notes: string[] = []
+    if (request.receipts.some(r => r.category === 'entertainment_non_deductible')) {
+      notes.push(
+        'Input VAT on entertainment_non_deductible receipts was statutorily forced to 0% deductible.',
+      )
+    }
+    return notes
   }
 
   transformExportRow(_source: string, row: Record<string, unknown>): Record<string, unknown> {
@@ -196,6 +273,7 @@ export class BaseCountryFinanceHandler implements CountryFinanceHandler {
   generateCountryExports(
     request: CountryTaxCalculationRequest,
     summary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'>,
+    _identifiers?: CountryIdentifierInput,
   ): CountryExportArtifact[] {
     return buildStandardCountryExports(request, summary, this.spec, (v, d) => this.round(v, d), {
       formatDate: d => this.formatDate(d),
@@ -218,11 +296,13 @@ export class BaseCountryFinanceHandler implements CountryFinanceHandler {
     request: CountryTaxCalculationRequest,
     identifiers: CountryIdentifierInput = {},
   ): { result: CountryTaxCalculationResult; artifacts: CountryExportArtifact[] } {
+    assertSupportedTaxPeriod(request)
     const vat = this.calculateVat(request)
     const payroll = this.calculatePayroll(request)
     const corporateTax = this.calculateCorporateTax(request, payroll.totalEmployerCost)
     const personalAndDistribution = this.calculatePersonalAndDistribution(request, corporateTax)
     const identifierChecks = this.validateIdentifiers(identifiers)
+    const dynamicNotes = this.collectCalculationNotes(request, corporateTax, payroll)
 
     const baseSummary: Omit<CountryTaxCalculationResult, 'exports' | 'identifierChecks'> = {
       countryCode: this.countryCode,
@@ -235,10 +315,10 @@ export class BaseCountryFinanceHandler implements CountryFinanceHandler {
       corporateTax,
       payroll,
       personalAndDistribution,
-      statutoryNotes: [...this.spec.statutoryNotes],
+      statutoryNotes: [...this.spec.statutoryNotes, ...dynamicNotes],
     }
 
-    const artifacts = this.generateCountryExports(request, baseSummary)
+    const artifacts = this.generateCountryExports(request, baseSummary, identifiers)
     const result: CountryTaxCalculationResult = {
       ...baseSummary,
       exports: artifacts.map(a => ({
@@ -247,6 +327,7 @@ export class BaseCountryFinanceHandler implements CountryFinanceHandler {
         format: a.format,
         mimeType: a.mimeType,
         dialect: a.dialect,
+        conformanceLevel: a.conformanceLevel,
         byteLength: a.content.byteLength,
       })),
       identifierChecks,

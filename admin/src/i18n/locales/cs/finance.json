@@ -2050,7 +2050,8 @@
       "checkNow": "Zkontrolovat nyní",
       "recordCheck": "Zapsat kontrolu rejstříku",
       "saveCheck": "Uložit kontrolu",
-      "acknowledge": "Potvrdit"
+      "acknowledge": "Potvrdit",
+      "seedSelectEntityHint": "Před vygenerováním zákonného kalendáře vyberte konkrétní entitu."
     },
     "fields": {
       "entityFilter": "Filtrovat podle subjektu",
@@ -2072,7 +2073,8 @@
       "vatStatus": "Stav DPH",
       "accountsNextDue": "Další termín závěrky",
       "confirmationNextDue": "Další potvrzení údajů",
-      "publishedDate": "Datum zveřejnění"
+      "publishedDate": "Datum zveřejnění",
+      "taxYear": "Zdaňovací rok"
     },
     "status": {
       "submitted": "Podáno",
@@ -2101,7 +2103,9 @@
       "quarterly": "Čtvrtletně",
       "annual": "Ročně",
       "one_off": "Jednorázově",
-      "event_driven": "Dle události"
+      "event_driven": "Dle události",
+      "bi_monthly": "Dvouměsíčně",
+      "event_triggered": "Podle události"
     },
     "monitorModes": {
       "auto_api": "Automatické API",
@@ -2134,7 +2138,8 @@
       "changesHeading": "Nedávné změny v rejstřících",
       "noChanges": "Zatím nebyly zaznamenány žádné změny.",
       "acknowledged": "Potvrzeno",
-      "needsReview": "Vyžaduje kontrolu"
+      "needsReview": "Vyžaduje kontrolu",
+      "manualOnlyHint": "Živá kontrola přes API není pro tuto zemi dostupná; použijte Ruční portál nebo Kontrolu agentem."
     },
     "catalogue": {
       "countryFilter": "Země",
@@ -2161,6 +2166,53 @@
       "adapterUnavailable": "Přímé API není pro tento rejstřík dostupné. Zapište kontrolu ručně.",
       "fetchFailed": "Veřejný rejstřík se nepodařilo načíst. Zkuste to později nebo zapište kontrolu ručně.",
       "unavailable": "Údaje souladu se nepodařilo načíst. Zkuste to znovu."
+    },
+    "formats": {
+      "xml": "XML",
+      "csv": "CSV",
+      "json": "JSON",
+      "xbrl": "XBRL",
+      "portal": "Portál",
+      "pdf": "PDF",
+      "txt": "TXT",
+      "sie4": "SIE4",
+      "none": "Žádný"
+    },
+    "apiKinds": {
+      "public_open_api": "Veřejné API",
+      "keyed_api": "API s klíčem",
+      "manual_or_agent": "Ručně / agent"
+    },
+    "signals": {
+      "legal_name": "Obchodní firma",
+      "status": "Stav společnosti",
+      "registered_address": "Sídlo",
+      "annual_accounts": "Účetní závěrka",
+      "accounts_next_due": "Příští termín závěrky",
+      "confirmation_next_due": "Příští potvrzovací prohlášení",
+      "officers": "Statutární orgány",
+      "annual_return_due": "Termín ročního výkazu",
+      "accounts_filed": "Podaná závěrka",
+      "naf_code": "Kód činnosti NAF",
+      "vat_status": "Stav DPH",
+      "vat_number": "DIČ (DPH)"
+    },
+    "categories": {
+      "vat": "Přiznání k DPH",
+      "vat_ledger": "Kontrolní hlášení DPH",
+      "ec_sales": "Souhrnné hlášení",
+      "intrastat": "Intrastat",
+      "einvoice": "E-fakturace",
+      "cit": "Daň z příjmů právnických osob",
+      "cit_advance": "Záloha na daň z příjmů PO",
+      "annual_accounts": "Účetní závěrka",
+      "confirmation_statement": "Potvrzovací prohlášení",
+      "beneficial_owner": "Skutečný majitel",
+      "payroll": "Mzdy",
+      "payroll_annual": "Roční mzdové hlášení",
+      "saft_export": "Export SAF-T",
+      "dac8": "DAC8",
+      "other": "Ostatní"
     }
   }
 }

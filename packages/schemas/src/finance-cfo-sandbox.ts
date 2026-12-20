@@ -132,6 +132,8 @@ export const FinanceVerificationScriptResultSchema = z.object({
   durationMs: z.number().nonnegative(),
   results: z.array(FinanceVerificationAssertionResultSchema),
   summary: FinanceVerificationSummarySchema,
+  inputDigest: z.string(),
+  outputDigest: z.string(),
 }).strict()
 export type FinanceVerificationScriptResult = z.infer<typeof FinanceVerificationScriptResultSchema>
 
@@ -198,7 +200,12 @@ export const AdversarialIndependentSummarySchema = z.object({
 export type AdversarialIndependentSummary = z.infer<typeof AdversarialIndependentSummarySchema>
 
 export const AdversarialReviewReportSchema = z.object({
-  verdict: z.enum(['APPROVED', 'NEEDS_CORRECTION']),
+  verdict: z.enum(['PENDING_INDEPENDENT_REVIEW', 'NEEDS_CORRECTION']),
+  deterministicChecksPassed: z.boolean(),
+  independentReviewExecuted: z.boolean(),
+  reviewerAvailable: z.boolean(),
+  inputDigest: z.string(),
+  engineVersion: z.string(),
   primaryModel: AdversarialModelCandidateSchema,
   reviewerModel: AdversarialModelCandidateSchema,
   crossFamily: z.boolean(),
