@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { AuthSessionApi, ExternalLoginInput, SessionPayload } from '@nessie/client-core'
 
 import { isLanguage } from '../i18n/languages'
@@ -45,6 +45,7 @@ export const useTenantHandoffRestoration = ({
     await restoration?.retry(host)
     if (!restoration?.isPending()) onSettled()
   }, [host, onSettled, restoration])
+  useEffect(() => () => restoration?.dispose(), [restoration])
   return useMemo(() => restoration ? { kind: restoration.kind, restore, retry, isPending: restoration.isPending,
     canRestoreAutomatically: restoration.canRestoreAutomatically } : undefined,
     [restoration, restore, retry])

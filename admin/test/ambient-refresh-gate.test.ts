@@ -31,9 +31,12 @@ const {
   isAmbientRefreshBlocked,
   unblockAmbientRefresh,
 } = await import('../src/providers/ambient-refresh-gate')
-const { applyExplicitSignIn, createAmbientRefreshGateHost } = await import(
-  '../src/providers/ambient-refresh-gate-host'
-)
+const {
+  applyExplicitSignIn,
+  createAmbientRefreshGateHost,
+  deferBuildFreshnessDuringSessionMutations,
+} = await import('../src/providers/ambient-refresh-gate-host')
+const { isBuildFreshnessReloadDeferred } = await import('../src/lib/build-freshness')
 
 const sessionPayload = (token: string): SessionPayload => ({
   me: {} as SessionPayload['me'],
@@ -313,4 +316,63 @@ test('denied storage never defeats the in-memory terminal gate', () => {
   assert.equal(host.ref.current, false)
   throwOnRead = true
   assert.equal(host.isBlocked(), false)
+})
+
+test('reading a sibling tab transient localStorage marker never latches ref.current permanently', async () => {
+  const tabA = createMountedProvider()
+  const tabB = createMountedProvider()
+
+  // Tab B temporarily sets the persisted marker (e.g., logout before signing back in).
+  await tabB.coordinator.terminate(async () => undefined)
+  assert.equal(isAmbientRefreshBlocked(), true)
+
+  // Tab A observes the marker while it is present, without latching its own ref.
+  assert.equal(tabA.gate.isBlocked(), true)
+  assert.equal(tabA.gate.ref.current, false)
+
+  // Tab B signs back in and clears localStorage; Tab A is immediately unblocked.
+  await tabB.login()
+  assert.equal(isAmbientRefreshBlocked(), false)
+  assert.equal(tabA.gate.isBlocked(), false)
+  assert.equal(await tabA.coordinator.refresh(), 'renewed-token')
+  assert.equal(tabA.refreshCalls, 1)
+})
+
+test('blockLocal fences only the current tab without persisting to localStorage', async () => {
+  const tabA = createMountedProvider()
+  const tabB = createMountedProvider()
+
+  tabA.gate.blockLocal()
+  assert.equal(tabA.gate.isBlocked(), true)
+  assert.equal(isAmbientRefreshBlocked(), false)
+  assert.equal(tabB.gate.isBlocked(), false)
+
+  // A remount starts unblocked because nothing was persisted.
+  const remounted = createMountedProvider()
+  assert.equal(remounted.gate.isBlocked(), false)
+  assert.equal(await remounted.coordinator.refresh(), 'renewed-token')
+})
+
+test('deferBuildFreshnessDuringSessionMutations holds deferral across refresh and releases on settle', async () => {
+  let releaseRefresh!: () => void
+  const waiting = new Promise<void>((resolve) => {
+    releaseRefresh = resolve
+  })
+  const base = createSessionMutationCoordinator({
+    applySession: () => undefined,
+    clearSession: () => undefined,
+    refresh: async () => {
+      await waiting
+      return sessionPayload('fresh-token')
+    },
+  })
+  const wrapped = deferBuildFreshnessDuringSessionMutations(base)
+  assert.equal(isBuildFreshnessReloadDeferred({ search: '', hash: '' }), false)
+
+  const inFlight = wrapped.refresh()
+  assert.equal(isBuildFreshnessReloadDeferred({ search: '', hash: '' }), true)
+
+  releaseRefresh()
+  assert.equal(await inFlight, 'fresh-token')
+  assert.equal(isBuildFreshnessReloadDeferred({ search: '', hash: '' }), false)
 })

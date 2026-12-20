@@ -142,7 +142,15 @@ const redeemIncomingSession = async (
   })
   if (!response.ok) {
     const retryAfter = Number(response.headers.get('retry-after'))
-    throw new AuthSessionApiError('The team address could not restore this sign-in.', 'HANDOFF_FAILED', response.status,
+    let code = 'HANDOFF_FAILED'
+    try {
+      const parsed = await response.json() as { error?: { code?: unknown } }
+      signal?.throwIfAborted()
+      if (typeof parsed?.error?.code === 'string' && parsed.error.code) code = parsed.error.code
+    } catch (error) {
+      if (signal?.aborted) throw error
+    }
+    throw new AuthSessionApiError('The team address could not restore this sign-in.', code, response.status,
       response.status === 429 && Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined)
   }
   const payload = await response.json() as { data: SessionPayload }
