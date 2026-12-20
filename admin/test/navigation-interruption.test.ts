@@ -52,23 +52,64 @@ test('a navigation arriving mid-slide settles the running slide before starting 
   await harness.unmount()
 })
 
-test('a slide started while the document is hidden commits at once', async () => {
+test('a forward push started while the document is hidden commits at once without animation frames', async () => {
   const harness = await mountPhoneNavigationViewport('/channels')
   const descriptor = Object.getOwnPropertyDescriptor(document, 'visibilityState')
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' })
   try {
+    // Hidden documents never fire requestAnimationFrame, so do not paint frames.
     await harness.goTo('/channels/channel_a', false)
-    await harness.paintFrame()
-    await harness.paintFrame()
     await harness.flush(20)
     const viewport = harness.container.querySelector('[data-phone-navigation-viewport]')
-    assert.equal(viewport?.getAttribute('data-phone-navigation-phase'), null, 'no slide is left running')
-    assert.equal(harness.layer('current')?.getAttribute('data-phone-navigation-route'), 'channels:channel')
+    assert.equal(viewport?.getAttribute('data-phone-navigation-phase'), null, 'no slide is left preparing or running')
+    const current = harness.layer('current')
+    assert.equal(current?.getAttribute('data-phone-navigation-route'), 'channels:channel')
+    assert.equal(current?.hasAttribute('inert'), false)
+    assert.equal(current?.getAttribute('aria-hidden'), null)
   } finally {
     if (descriptor) Object.defineProperty(document, 'visibilityState', descriptor)
     else delete (document as { visibilityState?: unknown }).visibilityState
   }
   await harness.unmount()
+})
+
+test('hiding the document while preparing a forward push finishes it without animation frames', async () => {
+  const harness = await mountPhoneNavigationViewport('/channels')
+  await harness.goTo('/channels/channel_a', false)
+  const viewport = harness.container.querySelector('[data-phone-navigation-viewport]')
+  assert.equal(viewport?.getAttribute('data-phone-navigation-phase'), 'preparing')
+  const descriptor = Object.getOwnPropertyDescriptor(document, 'visibilityState')
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' })
+  try {
+    await harness.render(() => { document.dispatchEvent(new window.Event('visibilitychange')) })
+    assert.equal(viewport?.getAttribute('data-phone-navigation-phase'), null)
+    const current = harness.layer('current')
+    assert.equal(current?.getAttribute('data-phone-navigation-route'), 'channels:channel')
+    assert.equal(current?.hasAttribute('inert'), false)
+    assert.equal(current?.getAttribute('aria-hidden'), null)
+  } finally {
+    if (descriptor) Object.defineProperty(document, 'visibilityState', descriptor)
+    else delete (document as { visibilityState?: unknown }).visibilityState
+  }
+  await harness.unmount()
+})
+
+test('a forward push recovers from preparing if animation frames never fire', async () => {
+  const harness = await mountPhoneNavigationViewport('/channels')
+  try {
+    await harness.goTo('/channels/channel_a', false)
+    const viewport = harness.container.querySelector('[data-phone-navigation-viewport]')
+    assert.equal(viewport?.getAttribute('data-phone-navigation-phase'), 'preparing')
+    await harness.flush(200)
+    assert.equal(viewport?.getAttribute('data-phone-navigation-phase'), 'running')
+    await harness.flush(450)
+    assert.equal(viewport?.getAttribute('data-phone-navigation-phase'), null)
+    const current = harness.layer('current')
+    assert.equal(current?.getAttribute('data-phone-navigation-route'), 'channels:channel')
+    assert.equal(current?.hasAttribute('inert'), false)
+  } finally {
+    await harness.unmount()
+  }
 })
 
 test('hiding the document mid-slide finishes it', async () => {
