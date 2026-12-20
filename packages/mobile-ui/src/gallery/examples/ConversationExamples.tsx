@@ -17,6 +17,8 @@ import { noop } from '../furniture'
 import type { ExampleProps } from '../furniture'
 import { owners, wait } from './data'
 
+import { RichTextSample } from '../pages/FoundationsPage'
+
 type ExampleMessage = {
   id: number
   author: string
@@ -85,12 +87,14 @@ export function ConversationExample(props: ExampleProps) {
           shape={message.isAgent ? 'tile' : 'circle'}
         />
       }
-      text={message.text}
+      text={message.id === 3 ? undefined : message.text}
       tag={message.isAgent ? 'Agent' : undefined}
       state={state}
       reactions={message.reactions}
       menu={messageMenu}
-    />
+    >
+      {message.id === 3 && <RichTextSample />}
+    </NessieMessageRow>
   )
 
   return (

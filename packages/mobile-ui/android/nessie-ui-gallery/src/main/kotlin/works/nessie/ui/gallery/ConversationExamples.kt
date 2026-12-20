@@ -132,7 +132,8 @@ internal fun ConversationExample(onBack: () -> Unit) {
                         shape = if (message.isAgent) NessieAvatarShape.Tile else NessieAvatarShape.Circle,
                     )
                 },
-                text = message.text,
+                text = message.text.takeUnless { message.id == 3 },
+                content = if (message.id == 3) ({ RichTextSample() }) else null,
                 tag = if (message.isAgent) "Agent" else null,
                 state = state,
                 reactions = message.reactions,

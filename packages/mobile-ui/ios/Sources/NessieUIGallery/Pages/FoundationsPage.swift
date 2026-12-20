@@ -48,6 +48,7 @@ struct FoundationsPage: View {
         Text("\(style.rawValue) · The quick brown fox").nessieText(style, .ink)
       }
     }
+    Specimen("NessieRichText") { RichTextSample() }
     Specimen("NessieSpace", "Padding and gaps.") {
       ForEach(spacing, id: \.0) { name, value in
         HStack(spacing: NessieSpace.s12) {
@@ -120,5 +121,20 @@ private struct ScopeSample: View {
     .overlay {
       RoundedRectangle.nessie(NessieRadius.md).strokeBorder(palette.border, lineWidth: NessieSize.borderWidth)
     }
+  }
+}
+
+struct RichTextSample: View {
+  var body: some View {
+    NessieRichText([
+      NessieRichRun("Open the "),
+      NessieRichRun("example site", target: URL(string: "https://example.com")),
+      NessieRichRun(" and review the "),
+      NessieRichRun("draft", bold: true),
+      NessieRichRun(" before running "),
+      NessieRichRun("preview", code: true),
+      NessieRichRun(".")
+    ])
+    .nessieText(.body, .ink)
   }
 }

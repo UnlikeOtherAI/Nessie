@@ -1,4 +1,5 @@
-import { View } from 'react-native'
+import { Linking, View } from 'react-native'
+import { NessieRichText } from '../../theme/NessieRichText'
 import { icons } from '../../theme/icons.generated'
 import type { IconName } from '../../theme/icons.generated'
 import { NessiePill } from '../../marks/NessiePill'
@@ -85,6 +86,9 @@ export function FoundationsPage() {
             {`${style} · The quick brown fox`}
           </NessieText>
         ))}
+      </Specimen>
+      <Specimen name="NessieRichText">
+        <RichTextSample />
       </Specimen>
       <Specimen name="space" note="Padding and gaps.">
         {spacing.map(([name, value]) => (
@@ -173,5 +177,22 @@ export function FoundationsPage() {
         </View>
       </Specimen>
     </>
+  )
+}
+
+export function RichTextSample() {
+  return (
+    <NessieRichText
+      runs={[
+        { text: 'Open the ' },
+        { text: 'example site', target: 'https://example.com' },
+        { text: ' and review the ' },
+        { text: 'draft', bold: true },
+        { text: ' before running ' },
+        { text: 'preview', code: true },
+        { text: '.' },
+      ]}
+      onLink={(target) => { void Linking.openURL(target) }}
+    />
   )
 }
