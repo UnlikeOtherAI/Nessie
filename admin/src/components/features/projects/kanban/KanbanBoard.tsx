@@ -148,6 +148,11 @@ export const KanbanBoard = ({
     tasks, columns: columns.map((column, position) => ({ id: column.id, position })),
     epics: [...epics.values()], showArchived, collapsed: new Set<string>(),
   }), [tasks, columns, epics, showArchived])
+  const visibleChildrenByEpicId = useMemo(
+    () => new Map(tree.nodes.map((node) => [node.id, node.children.length])),
+    [tree.nodes],
+  )
+  const filtered = Boolean(filterKey)
   const byColumn = useMemo(() => Object.fromEntries(drawnColumns.map((column) => [column.id,
     projectKanbanGroups(tree.nodes, column.archived ? null : column.id, ARCHIVED_COLUMN_ID, orderedTasks),
   ])), [drawnColumns, tree, orderedTasks])
@@ -279,8 +284,9 @@ export const KanbanBoard = ({
     const ids = node.children.map((child) => child.id)
     return (
       <KanbanEpicGroup
-        disabled={readOnly || drag.busy || archived} epic={epic} ids={ids}
+        disabled={readOnly || drag.busy || archived} epic={epic} filtered={filtered} ids={ids}
         instanceId={node.instanceId} key={node.instanceId}
+        visibleAcrossBoard={visibleChildrenByEpicId.get(epic.id) ?? ids.length}
         expanded={!collapsed.has(node.instanceId)} onToggle={() => toggle(node.instanceId)}
         onOpen={node.row.kind === 'ticket' ? () => {
           if (node.row.kind === 'ticket') onOpenTask(node.row.task)
@@ -427,6 +433,12 @@ export const KanbanBoard = ({
         <KanbanDragPreview
           task={drag.activeId ? taskById.get(drag.activeId) : undefined}
           group={drag.activeId?.startsWith('group:') ? nodeById.get(drag.activeId) : undefined}
+          filtered={filtered}
+          visibleAcrossBoard={
+            drag.activeId?.startsWith('group:')
+              ? visibleChildrenByEpicId.get(nodeById.get(drag.activeId)?.id ?? '')
+              : undefined
+          }
           expanded={Boolean(drag.activeId && !collapsed.has(drag.activeId))}
           appearance={cardProps}
         />

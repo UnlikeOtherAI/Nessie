@@ -93,6 +93,7 @@ export const ThreadInboxCard = ({
     currentUserId: currentUser.id,
     draftKey: replyComposerDraftKey(activity.rootMessageId),
     getSendExtras,
+    loadedMessages: repliesQuery.isPlaceholderData ? undefined : repliesQuery.data,
   })
   // Research started from this card's composer comes back under its reply thread.
   const researchButton = useResearchComposerButton(composer.message, {

@@ -1220,6 +1220,16 @@
     "ticketCount": "{{count}} Tickets enthalten",
     "ticketCount_few": "{{count}} Tickets enthalten",
     "ticketCount_many": "{{count}} Tickets enthalten",
+    "hiddenByFilter_one": "{{count}} Ticket durch Filter ausgeblendet",
+    "hiddenByFilter_other": "{{count}} Tickets durch Filter ausgeblendet",
+    "hiddenByFilter": "{{count}} Tickets durch Filter ausgeblendet",
+    "hiddenByFilter_few": "{{count}} Tickets durch Filter ausgeblendet",
+    "hiddenByFilter_many": "{{count}} Tickets durch Filter ausgeblendet",
+    "matchingTicketCount_one": "{{count}} passendes Ticket",
+    "matchingTicketCount_other": "{{count}} passende Tickets",
+    "matchingTicketCount": "{{count}} passende Tickets",
+    "matchingTicketCount_few": "{{count}} passende Tickets",
+    "matchingTicketCount_many": "{{count}} passende Tickets",
     "reorderNamed": "{{title}} in dieser Spalte neu anordnen"
   },
   "columnIcon": {

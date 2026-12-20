@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Fix task label Enter shortcut, filtered epic counts, and stale send-retry banners",
+  "changes": [
+    "Pressing Enter in the task Labels combobox adds or creates the label without submitting or reloading the dialog.",
+    "Filtered epic cards on project boards now report hidden tickets instead of showing 0 tickets inside below a non-zero progress count.",
+    "Channel and thread composers automatically clear stale unconfirmed-send retry banners after reload when the sent message is already in the thread."
+  ]
+}

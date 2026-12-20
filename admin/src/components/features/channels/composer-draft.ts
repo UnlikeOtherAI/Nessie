@@ -35,6 +35,8 @@ export type ComposerDraft = {
     directCopies?: Array<{ userId: string; clientMessageId: string }>
     extras: SendMessageThreadExtras
     requiresConfirmation?: true
+    /** ISO timestamp when this send attempt was first dispatched. */
+    startedAt?: string
     /**
      * The conversation a first message opened for this attempt
      * (`ComposerDelivery.rememberThread`), so a retry says it there instead of
@@ -177,6 +179,8 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
       extras,
       ...(rawAttempt.requiresConfirmation === true ? { requiresConfirmation: true as const } : {}),
       ...(rawAttempt.explicitGoalIntent === true ? { explicitGoalIntent: true as const } : {}),
+      ...(typeof rawAttempt.startedAt === 'string' && !Number.isNaN(Date.parse(rawAttempt.startedAt))
+        ? { startedAt: rawAttempt.startedAt } : {}),
       ...(z.string().uuid().safeParse(rawAttempt.threadId).success
         ? { threadId: rawAttempt.threadId as string } : {}),
     }
