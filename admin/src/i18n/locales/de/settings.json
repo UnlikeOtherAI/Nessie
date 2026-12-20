@@ -1779,6 +1779,7 @@
     "original": "Anmeldung und Team öffnen sich unter {{url}}. Diese Adresse funktioniert auch direkt.",
     "invalid": "Gib einen öffentlichen Domainnamen ohne Protokoll, Port oder Pfad ein.",
     "inUse": "Diese Domain ist bereits mit einem Team verbunden.",
+    "unavailable": "Eigene Domains sind für diese Bereitstellung nicht eingerichtet.",
     "retry": "Die Anfrage ist fehlgeschlagen. Bitte erneut versuchen."
   }
 }

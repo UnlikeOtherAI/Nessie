@@ -1779,6 +1779,7 @@
     "original": "Sign-in and the team open at {{url}}. You can always use this address directly.",
     "invalid": "Enter a public domain name without a protocol, port or path.",
     "inUse": "This domain is already connected to a team.",
+    "unavailable": "Custom domains are not configured for this deployment.",
     "retry": "Could not complete the request. Please try again."
   }
 }

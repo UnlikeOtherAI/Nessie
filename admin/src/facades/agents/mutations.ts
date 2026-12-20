@@ -176,6 +176,11 @@ export const useCloneAgent = () =>
 export const useDeleteAgent = () =>
   useApiMutation<void, string>({
     waitForInvalidation: true,
-    invalidate: [agentKeys.all, channelKeys.all, knowledgeKeys.spaces, knowledgeKeys.rootNavigation],
+    invalidate: [agentKeys.all],
+    onSuccess: (_data, _agentId, { queryClient }) => {
+      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.spaces })
+      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.rootNavigation })
+    },
     mutationFn: (api, agentId) => api.delete<void>(`/api/v1/agents/${agentId}?deleteDocuments=true`),
   })
