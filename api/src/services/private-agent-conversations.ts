@@ -144,3 +144,42 @@ export const resolveHomeAgentConversation = async (
   const system = await resolveSystemAgentConversation(prisma, input)
   return system.kind === 'none' ? resolvePrivateAgentConversation(prisma, input) : system
 }
+
+/**
+ * Whether a non-admin member is starting a 1:1 DM with a shared (`team`) agent
+ * they personally own in the selected team. Creating a shared agent is
+ * member-level and assigns the creator as steward (`ownerUserId`), so opening
+ * a 1:1 conversation with their own agent is permitted at member level using
+ * the same live-entitlement check `resolvePrivateAgentConversation` applies.
+ */
+export const isOwnSharedAgentSingleDm = async (
+  prisma: PrismaClient,
+  input: Parameters<typeof resolvePrivateAgentConversation>[1],
+): Promise<boolean> => {
+  const agentIds = Array.from(new Set(input.agentIds))
+  const otherUserIds = input.userIds.filter((userId) => userId !== input.userId)
+  if (agentIds.length !== 1 || otherUserIds.length > 0) return false
+  const scope = await prepareAgentEntitlementScope(prisma, {
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+    userId: input.userId,
+    includeUnbound: false,
+    sourceActor: input.sourceActor,
+  })
+  if (!scope) return false
+  const owned = await prisma.agent.findFirst({
+    where: {
+      AND: [buildAgentEntitlementWhere(scope)],
+      agentKind: 'shared',
+      id: agentIds[0]!,
+      organizationId: input.organizationId,
+      ownerUserId: input.userId,
+      parentAgentId: null,
+      surfacePolicy: 'shared',
+      systemManaged: false,
+      visibility: 'team',
+    },
+    select: { id: true },
+  })
+  return owned !== null
+}

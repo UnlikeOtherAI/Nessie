@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import { useAddChannelMember, useRemoveChannelMember } from '../../../../facades/channels/hooks'
+import { useProjectMembers } from '../../../../facades/projects/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type {
   ChannelRecord,
@@ -11,6 +12,7 @@ import { AvailableUserRow, CurrentUserRow } from '../../../shared/channel-member
 import { useUserMemberFilters } from '../../../shared/channel-members/useMemberFilters'
 import { ChannelPersonalAssistantPresences } from '../panels/ChannelPersonalAssistantPresences'
 import { DetailsRosterFrame } from './DetailsRosterFrame'
+import { filterChannelAddCandidates } from './channel-add-candidates'
 import { isRoom } from './details-sections'
 
 /**
@@ -103,9 +105,15 @@ export const DetailsAddPeople = ({ allUsers, channel, channelUsers, currentUserI
   const { t } = useTranslation('channels')
   const addMember = useAddChannelMember()
   const [search, setSearch] = useState('')
+  const isProjectChannel = channel.scope === 'project' && Boolean(channel.projectId)
+  const { data: projectMembers } = useProjectMembers(isProjectChannel ? channel.projectId : null)
+  const projectMemberIds = useMemo(
+    () => (projectMembers ? new Set(projectMembers.map((member) => member.userId)) : null),
+    [projectMembers],
+  )
   const others = useMemo(
-    () => allUsers.filter((person) => person.id !== currentUserId),
-    [allUsers, currentUserId],
+    () => filterChannelAddCandidates(allUsers, { channel, currentUserId, projectMemberIds }),
+    [allUsers, channel, currentUserId, projectMemberIds],
   )
   const { availableUsers } = useUserMemberFilters({ allUsers: others, members: channelUsers, search })
 

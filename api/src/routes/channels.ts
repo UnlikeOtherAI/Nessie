@@ -28,7 +28,10 @@ import {
 } from '../services/channels.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { ChannelDecisionPolicyError, ChannelTeamAccessError } from '@nessie/team-admin'
-import { resolveHomeAgentConversation } from '../services/private-agent-conversations.js'
+import {
+  isOwnSharedAgentSingleDm,
+  resolveHomeAgentConversation,
+} from '../services/private-agent-conversations.js'
 import { registerChannelDirectoryRoutes } from './channel-directory.js'
 import { registerChannelFileRoutes } from './channel-files.js'
 import { registerChannelMemberRoutes } from './channel-members.js'
@@ -423,9 +426,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const body = parseInput(StartChannelConversationBodySchema, request.body, reply)
-    if (!body) {
-      return reply
-    }
+    if (!body) return reply
 
     const agentIds = body.agentIds ?? []
     const userIds = body.userIds ?? []
@@ -436,62 +437,47 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
     if (await refuseAgentsNotAllowedForMember(prisma, reply, actorContext, agentIds)) return reply
 
-    // Addressing an agent that already has a home DM with this person — the
-    // Personal Assistant, a global agent such as the Agent Designer, or their
-    // own private agent — opens that home rather than binding the agent into a
-    // new conversation, which the binding chokepoint (and, for a private
-    // agent, the database) refuses by design. Member-level for that reason: it
-    // is not placement, it is the conversation they already have.
+    // Open an existing per-person home DM (PA, global agent, or own private agent) at member level.
+    const agentConversationInput = {
+      sourceActor: actorContext,
+      agentIds,
+      organizationId: actorContext.tenant.organizationId,
+      teamId,
+      userId: actorContext.actor.actorId,
+      userIds,
+    }
     const outcome = agentIds.length > 0 && actorContext.actor.actorType === 'user'
-      ? await resolveHomeAgentConversation(prisma, {
-        sourceActor: actorContext,
-        agentIds,
-        organizationId: actorContext.tenant.organizationId,
-        teamId,
-        userId: actorContext.actor.actorId,
-        userIds,
-      })
+      ? await resolveHomeAgentConversation(prisma, agentConversationInput)
       : ({ kind: 'none' } as const)
     if (outcome.kind === 'exclusive') {
       sendApiError(
-        reply,
-        400,
-        'SYSTEM_AGENT_CONVERSATION_EXCLUSIVE',
+        reply, 400, 'SYSTEM_AGENT_CONVERSATION_EXCLUSIVE',
         `${outcome.agentName} works with you one to one, so it cannot join a `
-        + 'conversation with other people or agents. Message it on its own, or '
-        + 'leave it out of this one.',
+        + 'conversation with other people or agents. Message it on its own, or leave it out of this one.',
       )
       return reply
     }
     if (outcome.kind === 'channel') {
-      return reply
-        .code(201)
-        .send(createApiResponse(ChannelRecordSchema.parse(outcome.channel)))
+      return reply.code(201).send(createApiResponse(ChannelRecordSchema.parse(outcome.channel)))
     }
 
-    // Owner or admin, matching `selectAddressableAgents` in
-    // `admin/src/lib/channel-compose-recipients.ts` exactly. The two must
-    // change together: when the picker offered agents this route then refused,
-    // an admin starting a direct message got a control that 403s — the defect
-    // the whole visibility change was opened for.
-    if (agentIds.length > 0 && !requireOrgAdmin(actorContext, reply)) {
-      return reply
-    }
+    // Owner, admin, or the live owner starting a 1:1 DM with their own shared agent
+    // (matching `selectAddressableAgents` in `admin/src/lib/channel-compose-recipients.ts`).
+    const ownSharedAgentDm = agentIds.length > 0
+      && !isAdminActor(actorContext)
+      && actorContext.actor.actorType === 'user'
+      && await isOwnSharedAgentSingleDm(prisma, agentConversationInput)
+    if (agentIds.length > 0 && !ownSharedAgentDm && !requireOrgAdmin(actorContext, reply)) return reply
 
     const channel = await findOrCreatePrivateConversationChannel(prisma, {
-      actorContext,identityDirectory:deps.uoaIdentityDirectory,
-      agentIds,
-      currentUserId: actorContext.actor.actorId,
-      organizationId: actorContext.tenant.organizationId,
-      teamId,
-      userIds,
+      actorContext, identityDirectory: deps.uoaIdentityDirectory,
+      agentIds, currentUserId: actorContext.actor.actorId,
+      organizationId: actorContext.tenant.organizationId, teamId, userIds,
     })
-
     if (!channel) {
       sendApiError(reply, 403, 'INVALID_CONVERSATION_RECIPIENTS', 'One or more recipients are not available')
       return reply
     }
-
     return reply.code(201).send(createApiResponse(ChannelRecordSchema.parse(channel)))
   })
 }

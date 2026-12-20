@@ -1,8 +1,14 @@
 import type { PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
+import { channelInTeamWhere, projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { actorHumanAssuranceResolver } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { canModifyChannel, isGroupDm, listLiveTeamPeople, loadTeamProjectScope } from '@nessie/team-admin'
+import {
+  canModifyChannel,
+  isGroupDm,
+  listLiveTeamPeople,
+  loadTeamProjectScope,
+  type LiveTeamPerson,
+} from '@nessie/team-admin'
 
 import { emitAuditEvent } from './audit.js'
 import { admitChannelMember, pendingRequestWhere } from './channel-access-requests.js'
@@ -120,10 +126,47 @@ const refuseUnlessManager = async (
     : { kind: 'channel_not_found' }
 }
 
+/**
+ * Whether `target` may join `channelId` inside `teamId` (docs/standards/project-guests.md).
+ *
+ * A live UOA guest (`target.isGuest`) has no `GuestSetup` row before their first
+ * sign-in, so relying on `channelInTeamWhere` alone would treat them as a full
+ * member and let them into standalone channels or projects they were not given.
+ * Requiring explicit membership in a non-root project enforces guest isolation
+ * even before first sign-in; non-UOA / local DB guest setups keep the existing
+ * `channelInTeamWhere` check.
+ */
+export const isTargetAllowedInChannel = async (
+  prisma: PrismaClient,
+  input: { channelId: string; teamId: string; target: LiveTeamPerson },
+): Promise<boolean> => {
+  if (input.target.isGuest) {
+    return (await prisma.channel.count({
+      where: {
+        id: input.channelId,
+        project: {
+          is: {
+            channelRoot: false,
+            ...projectInTeamWhere(input.teamId, null),
+            members: { some: { userId: input.target.userId } },
+          },
+        },
+      },
+    })) > 0
+  }
+  return (await prisma.channel.count({
+    where: {
+      id: input.channelId,
+      AND: [channelInTeamWhere(input.teamId, input.target.userId)],
+    },
+  })) > 0
+}
+
 export const addMemberToChannel = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   input: { channelId: string; userId: string },
+  deps: { readPeople?: typeof listLiveTeamPeople } = {},
 ): Promise<ChannelMemberChange> => {
   const resolved = await resolveChannelForMemberChange(prisma, actorContext, input.channelId)
   if ('refusal' in resolved) return resolved.refusal
@@ -136,14 +179,15 @@ export const addMemberToChannel = async (
   )
   if (refusal) return refusal
 
-  const people = await listLiveTeamPeople(prisma, {
+  const teamId = selectedTeamIdOf(actorContext.tenant)
+  const people = await (deps.readPeople ?? listLiveTeamPeople)(prisma, {
     organizationId: actorContext.tenant.organizationId,
-    teamId: selectedTeamIdOf(actorContext.tenant),
+    teamId,
     uoaIdentity: actorContext.actionContext.uoaIdentity,
   }, { assuranceResolver: actorHumanAssuranceResolver(actorContext) })
-  if (!people.some(person => person.userId === input.userId)) return { kind: 'target_not_in_organization' }
-  if (!await prisma.channel.count({ where: { id: input.channelId,
-    AND: [channelInTeamWhere(selectedTeamIdOf(actorContext.tenant), input.userId)] } })) {
+  const target = people.find(person => person.userId === input.userId)
+  if (!target) return { kind: 'target_not_in_organization' }
+  if (!await isTargetAllowedInChannel(prisma, { channelId: input.channelId, teamId, target })) {
     return { kind: 'guest_outside_project' }
   }
 

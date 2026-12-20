@@ -235,6 +235,7 @@ export const ConnectedMailCompose = ({
   }
 
   const sentConfirmation = deriveMailSendOutcome({
+    activeHeldSend,
     gmailAction: gmailActionStatus.data,
     heldSend: heldGmailSend,
     mailboxAction: mailboxAction.data,
@@ -252,17 +253,22 @@ export const ConnectedMailCompose = ({
   const gmailActionLocked = Boolean(address.source === 'gmail' && gmailActionId && (
     gmailActionStatus.isPending || gmailActionStatus.isError || gmailActionStatus.data?.state !== 'draft'
   ))
-  const hasActiveHold = Boolean(
+  const hasPendingHeldSend = Boolean(
     activeHeldSend
+    && universalSendAction.data?.state !== 'cancelled'
+    && universalSendAction.data?.state !== 'ready',
+  )
+  const hasActiveHold = Boolean(
+    hasPendingHeldSend
+    && activeHeldSend
     && isFutureDate(activeHeldSend.sendAfter)
-    && universalSendAction.data?.state !== 'sent'
-    && universalSendAction.data?.state !== 'cancelled',
+    && universalSendAction.data?.state !== 'sent',
   )
   const hasUnsavedDraft = hasUnsavedMailComposeDraft({
     autosaveStatus,
     current: draft.draft,
     existingProviderDraft,
-    hasActiveHold,
+    hasActiveHold: hasPendingHeldSend,
     hasEditedProviderDraft: editedProviderDraft,
     initial,
     sentConfirmed: Boolean(sentConfirmation),
@@ -272,7 +278,7 @@ export const ConnectedMailCompose = ({
   const showUndoToast = hasActiveHold
     && !undoToastDismissed
     && !(sentConfirmation && address.source === 'gmail')
-  const composerLocked = !account.canSend || gmailActionLocked || mailboxSendLocked || hasActiveHold
+  const composerLocked = !account.canSend || gmailActionLocked || mailboxSendLocked || hasPendingHeldSend
     || send.isPending || createDraft.isPending || updateDraft.isPending
   const mediaReview = useEmailMediaCheck(!sentConfirmation && account.canSend ? media?.check : undefined,
     draft.draft.body, send.error)

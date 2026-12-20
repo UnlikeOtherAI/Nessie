@@ -2,7 +2,9 @@
   "channelAccess": {
     "private": "Dies ist ein privater Kanal",
     "request": "Zugriff anfragen",
+    "requesting": "Zugriff wird angefragt…",
     "pending": "Zugriff angefragt",
+    "pendingDescription": "Deine Anfrage wurde gesendet. Jedes Kanalmitglied kann den Zugriff gewähren.",
     "grant": "Zugriff gewähren",
     "requested": "{{actor}} hat Zugriff auf diesen Kanal angefragt.",
     "requestOpen": "{{actor}} hat Zugriff auf diesen Kanal angefragt. Jedes Kanalmitglied kann den Zugriff gewähren.",

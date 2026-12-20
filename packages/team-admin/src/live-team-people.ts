@@ -1,10 +1,10 @@
 import { ensureUoaPrincipalReference } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { isAdminRole, type TeamMemberRecord, type UoaSessionIdentity } from '@nessie/schemas'
-import { guestsOutsideProject, listActiveTeamPeople } from './guest-roster.js'
+import { guestsOutsideProject, isGuestRosterRow, listActiveTeamPeople } from './guest-roster.js'
 import { UoaRosterIdentityError, type UoaRosterDeps } from './uoa-org-roster.js'
 
-export type LiveTeamPerson = { userId: string }
+export type LiveTeamPerson = { userId: string; isGuest?: boolean }
 
 type TeamPeopleInput = { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity }
 
@@ -102,7 +102,10 @@ export const listLiveTeamPeople = async (
   if (!roster) return []
   return roster.kind === 'local'
     ? roster.people.map((person) => ({ userId: person.userId }))
-    : roster.people.map((person) => ({ userId: person.localUserId }))
+    : roster.people.map((person) => ({
+        userId: person.localUserId,
+        ...(isGuestRosterRow(person) ? { isGuest: true } : {}),
+      }))
 }
 
 /**
