@@ -1368,8 +1368,8 @@
     "pressure": {
       "title": "Presión de clientes y producción",
       "kinds": {
-        "sentry_crash": "Fallo de Sentry sin clasificar",
-        "customer_ticket": "Cliente esperando (Clientes)"
+        "sentry_crash": "Error de Sentry abierto",
+        "customer_ticket": "Ticket vinculado a Clients"
       }
     },
     "corrections": {
@@ -1377,7 +1377,9 @@
       "review": "Ver documentos",
       "recurred_one": "Repetido {{count}} vez — convertir en comprobación",
       "recurred_many": "Repetido {{count}} veces — convertir en comprobación",
-      "recurred_other": "Repetido {{count}} veces — convertir en comprobación"
+      "recurred_other": "Repetido {{count}} veces — convertir en comprobación",
+      "markKept": "Cumplido",
+      "retire": "Retirar"
     }
   }
 }

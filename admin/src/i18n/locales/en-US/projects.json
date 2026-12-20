@@ -1368,15 +1368,17 @@
     "pressure": {
       "title": "Customer and production pressure",
       "kinds": {
-        "sentry_crash": "Untriaged Sentry crash",
-        "customer_ticket": "Customer waiting (Clients)"
+        "sentry_crash": "Open Sentry crash",
+        "customer_ticket": "Clients-linked ticket"
       }
     },
     "corrections": {
       "title": "Repeated agent mistakes",
       "review": "Review docs",
       "recurred_one": "Repeated {{count}} time — promote to a check",
-      "recurred_other": "Repeated {{count}} times — promote to a check"
+      "recurred_other": "Repeated {{count}} times — promote to a check",
+      "markKept": "Mark kept",
+      "retire": "Retire"
     }
   }
 }

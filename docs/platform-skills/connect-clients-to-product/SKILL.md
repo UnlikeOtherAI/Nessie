@@ -1,22 +1,20 @@
 ---
 name: connect-clients-to-product
-description: Connect customer conversations in Clients and CRM signals into product tickets and weekly demand synthesis without exposing private customer transcripts to board readers. Use when linking Clients support/sales to Engineering.
+description: Link customer conversations in Nessie Clients to engineering project tickets while strictly respecting Nessie's Clients disclosure boundary. Use when connecting customer demand or support reports to a product backlog.
 ---
 
-# Connect Clients and customer demand to Engineering
+# Connect Clients demand to product tickets safely
 
-Turn real customer pain, bug reports, and feature demand from Clients and CRM into engineering tickets while keeping private customer conversations strictly inside their disclosure boundary.
+Turn recurring customer issues and feature requests into traceable engineering work **without violating Nessie's Clients disclosure boundary**.
 
-## 1. Two clean paths (never copy raw private transcripts)
+## 1. Respect the disclosure boundary (hard rule)
 
-- **Immediate bugs (real-time):** Support or a human uses **Create ticket** / **Create ticket from this message** on a Clients conversation. That creates a bi-directionally linked ticket on the project board while keeping the customer thread visible only to authorized Clients viewers.
-- **Feature demand & recurring friction (weekly synthesis):** On a weekly schedule (or on request), aggregate anonymized themes across Clients conversations, contact forms, and connected CRM/helpdesk tools (DeepCRM, HubSpot, Intercom, Zendesk, Freshdesk) into a short **Demand Brief** in Project Docs (`kb_draft_write` + `kb_publish_request`).
+- **Never copy or summarize raw Clients conversation contents into Project Docs or public project channels** — even "anonymized" summaries cross the disclosure boundary unless explicitly reviewed and shared by an authorized person.
+- Keep customer-facing correspondence inside **Clients** and reference engineering work via Nessie's native ticket links (`CommsConversationTicket`), which automatically surface linked tickets on **Project Overview**.
 
-## 2. Route Brownfield vs Greenfield cleanly
+## 2. Workflow when bridging Clients and Engineering
 
-- **Brownfield (existing behaviour broken, slow, confusing, or unsafe):** Create or link a board ticket with clear reproduction steps, frequency/impact count, and an objective verification oracle (test, metric, or screenshot) — never raw customer PII.
-- **Greenfield (new capability or workflow):** Do **not** drop straight into coding tickets. Open a short discovery thread or spec candidate (`grill-with-docs` → `to-spec`) so a person confirms whether this fits the product direction first.
-
-## 3. Close the loop
-
-When a ticket linked to a Clients conversation ships to Done, post a concise plain-language summary on the ticket so the Clients team knows the fix is live and can reply to the waiting customer. Record the project's customer-to-ticket intake rules and weekly synthesis cadence in Project `development.md`.
+1. **Inspect existing project tickets first:** Use `ticket_list` / `ticket_search` (when granted) to see if an open Bug or Feature ticket already covers the engineering problem.
+2. **Link, do not copy:** Have the authorized Clients workflow or human operator link the conversation to the existing (or newly created) project ticket so engineering sees the ticket priority and Clients-linked count without exposing private customer transcripts.
+3. **Clarify engineering specs separately:** Turn the underlying product need into concrete, customer-agnostic engineering requirements via `grill-with-docs` and `to-spec` before coding.
+4. **Close the loop cleanly:** Once the ticket ships and is verified, notify the Clients-side owner/channel according to `development.md` so the customer gets an accurate update.

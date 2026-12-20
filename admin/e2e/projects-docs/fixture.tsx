@@ -92,7 +92,8 @@ const qualityState = {
   regressedCorrections: qualityMode === 'active'
     ? [
       { id: 'corr-1', rule: 'Run pnpm lint:component-partitions before pushing worker test files',
-        recurrenceCount: 2, href: `/projects/${PROJECT}/docs` },
+        recurrenceCount: 2, checkedCount: 3, cleanStreak: 0, lastNotes: 'Missed on last worker test PR',
+        href: `/projects/${PROJECT}/docs` },
     ]
     : [],
 }
@@ -199,6 +200,11 @@ const write = async (path: string, body?: unknown) => {
     qualityState.missingCount = qualityState.isSoftwareProject
       ? qualityState.checks.filter((item) => item.status === 'missing').length
       : 0
+    return structuredClone(qualityState)
+  }
+  const corrMatch = /^\/api\/v1\/tasks\/projects\/[^/]+\/corrections\/([^/]+)$/.exec(path)
+  if (corrMatch) {
+    qualityState.regressedCorrections = qualityState.regressedCorrections.filter((item) => item.id !== corrMatch[1])
     return structuredClone(qualityState)
   }
   return { ok: true, ...(body as object | undefined) }

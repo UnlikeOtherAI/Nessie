@@ -1,5 +1,6 @@
 import {
   ProjectQualityReadinessSchema,
+  type ProjectCorrectionActionBody,
   type ProjectQualityReadiness,
   type UpdateProjectQualityReadinessBody,
 } from '@nessie/schemas'
@@ -18,6 +19,20 @@ export const useUpdateProjectQualityReadiness = (projectId: string) =>
   useApiMutation<ProjectQualityReadiness, UpdateProjectQualityReadinessBody>({
     mutationFn: (api, patch) =>
       api.put(`/api/v1/tasks/projects/${projectId}/quality-readiness`, patch, undefined, ProjectQualityReadinessSchema),
+    onSuccess: (updated, _vars, { queryClient }) => {
+      queryClient.setQueryData(projectKeys.qualityReadiness(projectId), updated)
+    },
+  })
+
+export const useResolveProjectCorrection = (projectId: string) =>
+  useApiMutation<ProjectQualityReadiness, ProjectCorrectionActionBody & { thoughtId: string }>({
+    mutationFn: (api, { thoughtId, ...body }) =>
+      api.post(
+        `/api/v1/tasks/projects/${projectId}/corrections/${encodeURIComponent(thoughtId)}`,
+        body,
+        undefined,
+        ProjectQualityReadinessSchema,
+      ),
     onSuccess: (updated, _vars, { queryClient }) => {
       queryClient.setQueryData(projectKeys.qualityReadiness(projectId), updated)
     },

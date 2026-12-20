@@ -244,6 +244,8 @@ export const buildModelPrompt = (
     creditCap?: string | null
     /** Compiled team Dev model & effort preference table for CTO/Dev coding runs. */
     devModelPreferences?: string | null
+    /** Volatile cached fleet model summary for interactive engineering planning (rides behind clock). */
+    devFleetSummary?: string | null
     /** Clock for the volatile time message. Injectable so tests can prove the
      * stable anchor carries no time at all. */
     now?: Date
@@ -429,6 +431,9 @@ export const buildModelPrompt = (
   const executorReach = buildExecutorReachBlock(options.executorReach ?? null)
   if (executorReach) {
     messages.push(runFactsMessage(executorReach))
+  }
+  if (options.devFleetSummary) {
+    messages.push(runFactsMessage(options.devFleetSummary))
   }
   // Where this conversation sits among the DM's routines: this run's own, so never in the person's turn.
   if (options.conversationPlace) messages.push(runFactsMessage(options.conversationPlace))

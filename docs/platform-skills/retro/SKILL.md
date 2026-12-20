@@ -1,17 +1,32 @@
 ---
 name: retro
-description: Run a concise, evidence-led engineering retrospective over recent tickets, failures, or developer corrections, verifying past lessons and proposing up to three Agree/Edit/Reject updates.
+description: Run an evidence-backed engineering retrospective over real run traces, PR review comments, and active corrections to fix friction, verify past lessons, and prune stale rules. Use after friction, rework, or a completed batch of tickets.
 ---
 
-# Retrospective and lessons learned
+# Evidence-backed retrospective and rule pruning
 
-Run on a fresh context after friction, rework, failed checks, human corrections, or a batch of finished tickets.
+Run on a fresh context after rework, failed checks, human corrections, or a finished batch of tickets. Treat agent self-reports as testimony, never proof.
 
-1. **Gather real evidence first:** Inspect the ticket history, PR/check outcomes, human corrections, team + project `development.md`, and active corrections (`correction_list`). Treat self-reports as testimony, not proof.
-2. **Verify past corrections:** For every active correction that applied to the work, check whether it was kept or repeated and record the outcome via `correction_verify`. If a correction recurred, escalate the proposed remedy (such as a repo lint/test check or workflow change) instead of repeating the same prose.
-3. **Synthesize briefly:** Present a compact brief (chat or `card_post`) with:
-   - **Went well** (1–2 verified facts)
-   - **Went wrong** (1–2 root causes with concrete links)
-   - **Proposed lessons** (at most 3 — each positive, actionable, and stating whether it belongs as a repo check, a team/project `development.md` edit, or a remembered correction) with **Agree / Edit / Reject**.
-4. **Persist only what is agreed:** Once the developer agrees (or directly corrects you), save the lesson via `correction_record` (`project` or `organization` scope) and update team or project `development.md` if engineering practice changed. If nothing actionable happened, say nothing.
-5. **Prune monthly:** On monthly reviews, retire stale rules and workarounds from `development.md` and remembered corrections, and graduate repeated prose rules into mechanical repo checks.
+## 1. Gather real evidence first
+
+- Call `retro_run_traces` to inspect recent deterministic run metrics: failing tool hotspots (exact `runId` and `toolCallId`), wheel-spinning consecutive retries, step spikes, and before/after inflection deltas since the last correction.
+- Call `correction_list` to read active and regressed project/team corrections alongside Team + Project `development.md`.
+- Inspect human PR review comments, ticket bounces, and CI/verification failures for the period.
+
+## 2. Verify past corrections and prune first (subtraction before addition)
+
+- For every active correction that genuinely applied to recent work, record whether it held or recurred via `correction_verify` (when explicitly granted). If a correction recurred, escalate the remedy to a **ratcheted lint rule, test, or workflow fix** rather than repeating prose.
+- **Prune stale rules before adding new ones:** Check for obsolete, contradictory, or lint-graduated rules in `correction_list` and `development.md`. Retire graduated/stale corrections via `correction_retire` (when explicitly granted) and propose removing dead rules from `development.md`.
+
+## 3. Synthesize briefly and get human confirmation
+
+Present a tight brief (plain chat, or `card_post` on interactive turns only — never on `ticket.work`):
+- **Went well** (1–2 verified facts or improved metrics)
+- **Top friction / root causes** (1–2 concrete items citing `runId`/`toolCallId`, PR comment, or ticket)
+- **Proposed changes** (at most 3 — preferring a ratcheted repo check or setup fix over a prose rule, plus any rules to retire) with **Agree / Edit / Reject**.
+
+## 4. Persist only what is agreed
+
+- Shared corrections require an explicit grant (`correction_record`) and a **shared project or team channel** (never write shared corrections from a private DM). Specify `scope: "project"` or `scope: "team"` explicitly.
+- Update Team or Project `development.md` only in a shared channel (HTML `kb_draft_write` + human `kb_publish_request`) or hand the clean draft to the developer to publish.
+- If nothing actionable occurred, say nothing. Note: writing "weekly retro" in a doc does not schedule anything — create an actual Schedule trigger or `schedule_task` (when granted) if the team wants a recurring retro.

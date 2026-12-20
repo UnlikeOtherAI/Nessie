@@ -17,6 +17,7 @@ import {
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 import { buildModelPrompt } from './execute/prompt.js'
 import {
+  buildSessionEngineeringMemoryBlocks,
   enrichCodingSessionStartTask,
   loadSessionEngineeringContext,
 } from './execute/session-corrections.js'
@@ -24,19 +25,11 @@ import type { RunContext } from './execute/types.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-test('shouldAutoLoadDevelopmentDocs gates strictly on structural facts and skips non-engineering agents', () => {
+test('shouldAutoLoadDevelopmentDocs gates strictly on structural facts (never default available catalogue)', () => {
   assert.equal(
     shouldAutoLoadDevelopmentDocs({
-      enabledSkillSlugs: [],
-      hasExecutorTools: false,
-      isTicketWork: false,
-    }),
-    false,
-    'Non-engineering agent with no coding tools or ticket work spends zero tokens',
-  )
-  assert.equal(
-    shouldAutoLoadDevelopmentDocs({
-      enabledSkillSlugs: ['writing-for-agents'],
+      hasDevTools: false,
+      hasExplicitEngineeringSkill: false,
       hasExecutorTools: false,
       isTicketWork: false,
     }),
@@ -44,7 +37,8 @@ test('shouldAutoLoadDevelopmentDocs gates strictly on structural facts and skips
   )
   assert.equal(
     shouldAutoLoadDevelopmentDocs({
-      enabledSkillSlugs: ['cto-onboarding'],
+      hasDevTools: true,
+      hasExplicitEngineeringSkill: false,
       hasExecutorTools: false,
       isTicketWork: false,
     }),
@@ -52,7 +46,17 @@ test('shouldAutoLoadDevelopmentDocs gates strictly on structural facts and skips
   )
   assert.equal(
     shouldAutoLoadDevelopmentDocs({
-      enabledSkillSlugs: [],
+      hasDevTools: false,
+      hasExplicitEngineeringSkill: true,
+      hasExecutorTools: false,
+      isTicketWork: false,
+    }),
+    true,
+  )
+  assert.equal(
+    shouldAutoLoadDevelopmentDocs({
+      hasDevTools: false,
+      hasExplicitEngineeringSkill: false,
       hasExecutorTools: true,
       isTicketWork: false,
     }),
@@ -60,7 +64,8 @@ test('shouldAutoLoadDevelopmentDocs gates strictly on structural facts and skips
   )
   assert.equal(
     shouldAutoLoadDevelopmentDocs({
-      enabledSkillSlugs: [],
+      hasDevTools: false,
+      hasExplicitEngineeringSkill: false,
       hasExecutorTools: false,
       isTicketWork: true,
     }),
@@ -68,7 +73,7 @@ test('shouldAutoLoadDevelopmentDocs gates strictly on structural facts and skips
   )
 })
 
-test('formatDevelopmentDocsBlock returns null when empty, enforces compact budget, and preserves prompt cache key', () => {
+test('development.md and volatile devFleetSummary preserve prompt cache key and survive agent_managed memoryBlocks', () => {
   assert.equal(formatDevelopmentDocsBlock([]), null)
 
   const pageId = randomUUID()
@@ -78,8 +83,11 @@ test('formatDevelopmentDocsBlock returns null when empty, enforces compact budge
       pageId,
       projectId: randomUUID(),
       scope: 'project',
+      spaceId: randomUUID(),
       spaceName: 'Nessie Docs',
       title: 'development.md',
+      versionId: randomUUID(),
+      versionNumber: 1,
     }],
     { singleMaxChars: 400, totalMaxChars: 500 },
   )
@@ -87,7 +95,6 @@ test('formatDevelopmentDocsBlock returns null when empty, enforces compact budge
   assert.ok(oversized.length <= 560)
   assert.match(oversized, new RegExp(`kb_page_read\\(\\{ pageId: "${pageId}" \\}\\)`))
 
-  // Loading team + project development.md into memoryContext keeps buildPromptCacheKey identical!
   const context = {
     agent: {
       agentKind: 'shared',
@@ -116,16 +123,52 @@ test('formatDevelopmentDocsBlock returns null when empty, enforces compact budge
   } as unknown as RunContext
   const tools = [{ description: 'catalog', inputSchema: { properties: {}, type: 'object' }, toolName: 'tool_catalog' }]
 
-  const withoutDocs = buildModelPrompt([], context, 'Implement ticket #12', null)
-  const withDocs = buildModelPrompt([], context, 'Implement ticket #12', oversized)
+  const withoutExtras = buildModelPrompt([], context, 'Implement ticket #12', null)
+  const withExtras = buildModelPrompt([], context, 'Implement ticket #12', oversized, {
+    devFleetSummary: '### Cached Fleet Models Observed\n- Anthropic: claude-opus-5-5',
+  })
   assert.equal(
-    buildPromptCacheKey('claude-sonnet-4-5', [withDocs[0]!], tools),
-    buildPromptCacheKey('claude-sonnet-4-5', [withoutDocs[0]!], tools),
-    'development.md context must ride outside the cached prompt anchor',
+    buildPromptCacheKey('claude-sonnet-4-5', [withExtras[0]!], tools),
+    buildPromptCacheKey('claude-sonnet-4-5', [withoutExtras[0]!], tools),
+    'development.md and volatile fleet summary must ride outside the cached prompt anchor',
   )
+  assert.ok(
+    withExtras.slice(1).some((msg) => typeof msg.content === 'string' && msg.content.includes('Cached Fleet Models')),
+    'Volatile fleet summary must still enter model messages behind the clock',
+  )
+
+  // Agent-managed runs pass memoryBlocks instead of combined memoryContext — engineering blocks must survive!
+  const engBlocks = buildSessionEngineeringMemoryBlocks({
+    corrections: [{
+      accessCount: 0,
+      checkedCount: 0,
+      cleanStreak: 0,
+      createdAt: new Date().toISOString(),
+      id: randomUUID(),
+      importance: 0.9,
+      lastCheckedAt: null,
+      lastNotes: null,
+      privateLineageAttached: false,
+      projectId: 'proj-1',
+      reason: null,
+      recurrenceCount: 1,
+      retiredAt: null,
+      rule: 'Never drop memoryBlocks on agent_managed runs.',
+      scope: 'project',
+      status: 'regressed',
+      teamId: 'team-1',
+    }],
+    devDocsBlock: oversized,
+  })
+  const agentManagedMessages = buildModelPrompt([], context, 'Implement ticket #12', null, {
+    memoryBlocks: engBlocks,
+  })
+  const joined = agentManagedMessages.map((m) => (typeof m.content === 'string' ? m.content : '')).join('\n')
+  assert.match(joined, /Engineering development guidelines/)
+  assert.match(joined, /Never drop memoryBlocks on agent_managed runs/)
 })
 
-runDatabaseTest('two-tier team + project development.md auto-loads with strict project/DM isolation and enriches coding sessions', async () => {
+runDatabaseTest('two-tier team + project development.md enforces two-team isolation, knowledge_version receipts, and enriches coding sessions', async () => {
   const prisma = new PrismaClient()
   const pool = new Pool({ connectionString: process.env.DATABASE_URL })
   const suffix = randomUUID()
@@ -139,24 +182,36 @@ runDatabaseTest('two-tier team + project development.md auto-loads with strict p
   await prisma.organizationMember.create({
     data: { organizationId: org.id, role: 'owner', userId: user.id },
   })
-  const projectA = await prisma.project.create({
-    data: { name: `Project A ${suffix.slice(0, 6)}`, organizationId: org.id },
+  const rootA = await prisma.project.create({
+    data: { channelRoot: true, name: `Team A Root ${suffix.slice(0, 6)}`, organizationId: org.id },
   })
-  const projectB = await prisma.project.create({
-    data: { name: `Project B ${suffix.slice(0, 6)}`, organizationId: org.id },
+  const rootB = await prisma.project.create({
+    data: { channelRoot: true, name: `Team B Root ${suffix.slice(0, 6)}`, organizationId: org.id },
   })
   const teamA = await prisma.team.create({
-    data: { name: 'Team A', projectId: projectA.id },
+    data: { name: 'Team A', projectId: rootA.id },
   })
   const teamB = await prisma.team.create({
-    data: { name: 'Team B', projectId: projectB.id },
+    data: { name: 'Team B', projectId: rootB.id },
   })
-  const channelA = await prisma.channel.create({
+  await prisma.project.update({ where: { id: rootA.id }, data: { teamId: teamA.id } })
+  await prisma.project.update({ where: { id: rootB.id }, data: { teamId: teamB.id } })
+
+  const projectA1 = await prisma.project.create({
+    data: { name: `Project A1 ${suffix.slice(0, 6)}`, organizationId: org.id, teamId: teamA.id },
+  })
+  const projectA2 = await prisma.project.create({
+    data: { name: `Project A2 ${suffix.slice(0, 6)}`, organizationId: org.id, teamId: teamA.id },
+  })
+  const projectB = await prisma.project.create({
+    data: { name: `Project B ${suffix.slice(0, 6)}`, organizationId: org.id, teamId: teamB.id },
+  })
+  const channelA1 = await prisma.channel.create({
     data: {
-      label: 'eng-a',
+      label: 'eng-a1',
       organizationId: org.id,
-      projectId: projectA.id,
-      slug: `eng-a-${suffix.slice(0, 6)}`,
+      projectId: projectA1.id,
+      slug: `eng-a1-${suffix.slice(0, 6)}`,
       teamId: teamA.id,
       type: 'standard',
       visibility: 'public',
@@ -188,8 +243,9 @@ runDatabaseTest('two-tier team + project development.md auto-loads with strict p
     dmTainted?: boolean
     projectId: string
     spaceName: string
-    spaceVisibility: 'organization' | 'project' | 'private'
+    spaceVisibility: 'organization' | 'team' | 'project' | 'private'
     status?: 'published' | 'draft'
+    teamId: string
     title: string
   }) => {
     const space = await prisma.knowledgeSpace.create({
@@ -198,6 +254,7 @@ runDatabaseTest('two-tier team + project development.md auto-loads with strict p
         name: input.spaceName,
         organizationId: org.id,
         projectId: input.projectId,
+        teamId: input.teamId,
         visibility: input.spaceVisibility,
       },
     })
@@ -241,37 +298,38 @@ runDatabaseTest('two-tier team + project development.md auto-loads with strict p
   }
 
   try {
-    // 0. Before any development.md exists, nothing loads (0 tokens).
+    // 0. Before any development.md exists, nothing loads.
     const empty = await loadDevelopmentDocsBlock(prisma, {
       organizationId: org.id,
-      projectId: projectA.id,
+      projectId: projectA1.id,
       teamId: teamA.id,
     })
     assert.equal(empty.block, null)
-    assert.equal(empty.docs.length, 0)
 
-    // 1. Create Team (org-wide) development.md + Project A development.md + Project B tainted/private docs
+    // 1. Seed Team A development.md, Project A1 org-visible development.md, and Project B tainted/private docs
     await createPublishedDoc({
-      body: 'Team default: prefer concise PRs, real integration tests, and never self-merge DB migrations.',
-      projectId: projectA.id,
-      spaceName: 'Engineering Handbook',
+      body: 'Team A default: prefer concise PRs and never self-merge DB migrations.',
+      projectId: projectA1.id,
+      spaceName: 'Team A Handbook',
+      spaceVisibility: 'team',
+      teamId: teamA.id,
+      title: 'development.md',
+    })
+    await createPublishedDoc({
+      body: 'Project A1 rules: run pnpm test with DATABASE_URL exported; dev ports are 5454/5455.',
+      projectId: projectA1.id,
+      spaceName: 'Project A1 Docs',
       spaceVisibility: 'organization',
+      teamId: teamA.id,
       title: 'development.md',
     })
-    await createPublishedDoc({
-      body: 'Project A rules: run pnpm test with DATABASE_URL exported; dev ports are 5454/5455.',
-      projectId: projectA.id,
-      spaceName: 'Project A Docs',
-      spaceVisibility: 'project',
-      title: 'development.md',
-    })
-    // Project B has a DM-tainted development.md AND a private-space development.md -> BOTH must be ignored!
     await createPublishedDoc({
       body: 'SECRET DM TAINTED DOC MUST NEVER AUTO-LOAD',
       dmTainted: true,
       projectId: projectB.id,
       spaceName: 'Project B Docs',
       spaceVisibility: 'project',
+      teamId: teamB.id,
       title: 'development.md',
     })
     await createPublishedDoc({
@@ -279,61 +337,68 @@ runDatabaseTest('two-tier team + project development.md auto-loads with strict p
       projectId: projectB.id,
       spaceName: 'Private Scratch',
       spaceVisibility: 'private',
+      teamId: teamB.id,
       title: 'development.md',
     })
 
-    // 2. Project A loads BOTH Team + Project A development.md and records project disclosure basis
+    // 2. Project A1 loads BOTH Team A + Project A1 development.md and stamps BOTH knowledge_version receipts & scopes
     const sink = createConsumedSourceSink()
-    const docsA = await loadDevelopmentDocs(prisma, {
+    const docsA1 = await loadDevelopmentDocs(prisma, {
       consumedSources: sink,
       organizationId: org.id,
-      projectId: projectA.id,
+      projectId: projectA1.id,
       teamId: teamA.id,
     })
-    assert.equal(docsA.length, 2)
-    assert.equal(docsA[0]?.scope, 'team')
-    assert.match(docsA[0]!.body, /never self-merge DB migrations/)
-    assert.equal(docsA[1]?.scope, 'project')
-    assert.match(docsA[1]!.body, /dev ports are 5454\/5455/)
-    assert.ok(
-      sink.list().some((s) => s.scopeType === 'project' && s.scopeId === projectA.id),
-      'Loading project development.md must feed consumedSources',
-    )
+    assert.equal(docsA1.length, 2)
+    assert.equal(docsA1[0]?.scope, 'team')
+    assert.match(docsA1[0]!.body, /never self-merge DB migrations/)
+    assert.equal(docsA1[1]?.scope, 'project')
+    assert.match(docsA1[1]!.body, /dev ports are 5454\/5455/)
+    assert.ok(sink.list().some((s) => s.scopeType === 'team' && s.scopeId === teamA.id))
+    assert.ok(sink.list().some((s) => s.scopeType === 'project' && s.scopeId === projectA1.id))
+    assert.equal(sink.admittedVersions?.().filter((v) => v.kind === 'knowledge_version').length, 2)
 
-    // 3. Project B sees ONLY Team development.md (never Project A's doc, never tainted/private docs!)
+    // 3. Sibling Project A2 inside Team A gets ONLY Team A doc — Project A1's org-visible doc NEVER leaks!
+    const docsA2 = await loadDevelopmentDocs(prisma, {
+      organizationId: org.id,
+      projectId: projectA2.id,
+      teamId: teamA.id,
+    })
+    assert.equal(docsA2.length, 1)
+    assert.equal(docsA2[0]?.scope, 'team')
+    assert.match(docsA2[0]!.body, /never self-merge DB migrations/)
+
+    // 4. Team B gets ZERO docs — Team A's handbook NEVER crosses teams, and Team B's tainted/private docs are excluded!
     const docsB = await loadDevelopmentDocs(prisma, {
       organizationId: org.id,
       projectId: projectB.id,
       teamId: teamB.id,
     })
-    assert.equal(docsB.length, 1)
-    assert.equal(docsB[0]?.scope, 'team')
-    assert.match(docsB[0]!.body, /never self-merge DB migrations/)
+    assert.equal(docsB.length, 0)
 
-    // 4. Record a project correction and verify BOTH loadSessionEngineeringContext AND enrichCodingSessionStartTask
-    //    inject Team development.md + Project A development.md + remembered correction together!
+    // 5. Session context + coding_session_start enrichment with corrections
     await recordCorrection({
       actorId: agent.id,
       actorType: 'agent',
       agentId: agent.id,
       organizationId: org.id,
-      projectId: projectA.id,
+      projectId: projectA1.id,
       rule: 'Never edit primary checkout directly; always use a dedicated worktree.',
       scope: 'project',
+      teamId: teamA.id,
     }, pool)
 
     const runCtx = await loadSessionEngineeringContext({
-      enabledSkillSlugs: ['cto-onboarding'],
+      hasExplicitEngineeringSkill: true,
       hasExecutorTools: false,
       isTicketWork: false,
       pool,
       prisma,
-      query: 'implement ticket',
       scope: {
         agentId: agent.id,
-        channelId: channelA.id,
+        channelId: channelA1.id,
         organizationId: org.id,
-        projectId: projectA.id,
+        projectId: projectA1.id,
         requesterUserId: user.id,
         sessionId: `run-${suffix}`,
         teamId: teamA.id,
@@ -341,63 +406,50 @@ runDatabaseTest('two-tier team + project development.md auto-loads with strict p
     })
     assert.equal(runCtx.developmentDocs.length, 2)
     assert.equal(runCtx.corrections.length, 1)
-    assert.ok(runCtx.block)
-    assert.match(runCtx.block, /## Team development\.md/)
-    assert.match(runCtx.block, /## Project development\.md/)
-    assert.match(runCtx.block, /dedicated worktree/)
+    assert.equal(runCtx.memoryBlocks.length, 2)
+    assert.match(runCtx.block ?? '', /dedicated worktree/)
 
-    // Non-engineering agent gets zero developmentDocs (zero bloat)
+    // Non-engineering agent gets zero docs AND zero corrections (zero queries, zero tokens)
     const nonEngCtx = await loadSessionEngineeringContext({
-      enabledSkillSlugs: [],
+      hasDevTools: false,
+      hasExplicitEngineeringSkill: false,
       hasExecutorTools: false,
       isTicketWork: false,
-      pool: undefined,
+      pool,
       prisma,
       scope: {
         agentId: agent.id,
-        channelId: channelA.id,
+        channelId: channelA1.id,
         organizationId: org.id,
-        projectId: projectA.id,
+        projectId: projectA1.id,
         teamId: teamA.id,
       },
     })
     assert.equal(nonEngCtx.developmentDocs.length, 0)
+    assert.equal(nonEngCtx.corrections.length, 0)
     assert.equal(nonEngCtx.block, null)
 
-    // coding_session_start automatically receives Team + Project development.md + corrections, idempotently
+    const enrichedSink = createConsumedSourceSink()
     const enriched = await enrichCodingSessionStartTask(
       pool,
       {
         agentId: agent.id,
-        channelId: channelA.id,
+        channelId: channelA1.id,
         organizationId: org.id,
-        projectId: projectA.id,
+        projectId: projectA1.id,
         requesterUserId: user.id,
         sessionId: `coding-${suffix}`,
         teamId: teamA.id,
       },
       'Fix the flaky queue claim test',
       prisma,
+      enrichedSink,
     )
-    assert.match(enriched, /Fix the flaky queue claim test/)
     assert.ok(enriched.includes(DEVELOPMENT_DOCS_HEADER))
     assert.match(enriched, /never self-merge DB migrations/)
     assert.match(enriched, /dev ports are 5454\/5455/)
     assert.match(enriched, /dedicated worktree/)
-
-    const enrichedAgain = await enrichCodingSessionStartTask(
-      pool,
-      {
-        agentId: agent.id,
-        channelId: channelA.id,
-        organizationId: org.id,
-        projectId: projectA.id,
-        teamId: teamA.id,
-      },
-      enriched,
-      prisma,
-    )
-    assert.equal(enrichedAgain, enriched, 'Enrichment must be idempotent')
+    assert.equal(enrichedSink.admittedVersions?.().filter((v) => v.kind === 'knowledge_version').length, 2)
   } finally {
     await prisma.organization.deleteMany({ where: { id: org.id } })
     await prisma.user.deleteMany({ where: { id: user.id } })

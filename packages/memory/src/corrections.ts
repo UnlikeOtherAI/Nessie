@@ -1,121 +1,72 @@
 import type { ThoughtAudienceType } from '@nessie/schemas'
 import type { Pool } from 'pg'
+import {
+  asCorrectionRecord,
+  DEFAULT_SESSION_CORRECTIONS_LIMIT,
+  DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+  formatCorrectionsBlock,
+  mapCorrectionRow,
+  readCorrectionInt,
+  readCorrectionStatus,
+  type CorrectionRecord,
+  type CorrectionRow,
+  type CorrectionScope,
+  type CorrectionStatus,
+  type ListActiveCorrectionsInput,
+  type LogCorrectionRecallsInput,
+  type RecordCorrectionInput,
+  type RecordCorrectionVerificationInput,
+  type RetireCorrectionInput,
+} from './correction-format.js'
+import {
+  insertThoughtDisclosureSources,
+  uniquePrivateConversationSources,
+} from './disclosure-sources.js'
 import { computeFingerprint } from './fingerprint.js'
 import { logRecalls, markRecallsInjected } from './recalls.js'
+import { THOUGHT_TEAM_JOINS_SQL, thoughtInTeamSql } from './scopes.js'
 import { withTransaction } from './transaction.js'
+
+export {
+  DEFAULT_SESSION_CORRECTIONS_LIMIT,
+  DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+  formatCorrectionsBlock,
+  type CorrectionRecord,
+  type CorrectionScope,
+  type CorrectionStatus,
+  type ListActiveCorrectionsInput,
+  type LogCorrectionRecallsInput,
+  type RecordCorrectionInput,
+  type RecordCorrectionVerificationInput,
+  type RetireCorrectionInput,
+}
 
 type Queryable = Pick<Pool, 'query'>
 
-export const DEFAULT_SESSION_CORRECTIONS_LIMIT = 5
-export const DEFAULT_SESSION_CORRECTIONS_MAX_CHARS = 1_200
-
-export type CorrectionStatus = 'active' | 'verified' | 'regressed' | 'retired'
-
-export type CorrectionRecord = {
-  checkedCount: number
-  cleanStreak: number
-  createdAt: string
-  id: string
-  importance: number
-  lastNotes: string | null
-  reason: string | null
-  recurrenceCount: number
-  rule: string
-  scope: 'project' | 'organization'
-  status: CorrectionStatus
-}
-
-export type RecordCorrectionInput = {
-  actorId: string
-  actorType: 'user' | 'agent' | 'service' | 'system'
-  agentId?: string | null
-  channelId?: string | null
-  organizationId: string
-  privateToAgentId?: string | null
-  projectId?: string | null
-  reason?: string
-  rule: string
-  scope?: 'project' | 'organization'
-  threadId?: string | null
-  userId?: string | null
-}
-
-export type ListActiveCorrectionsInput = {
-  agentId?: string | null
-  channelId?: string | null
-  limit?: number
-  logRecall?: {
-    outputAudienceId: string
-    outputAudienceType: ThoughtAudienceType
-    requesterUserId?: string
-    runId?: string | null
-    sessionId?: string
-  }
-  organizationId: string
-  projectId?: string | null
-  query?: string
-}
-
-export type RecordCorrectionVerificationInput = {
-  actorId: string
-  actorType: 'user' | 'agent' | 'service' | 'system'
-  notes?: string
-  organizationId: string
-  thoughtId: string
-  verdict: 'kept' | 'recurred'
-}
-
-type CorrectionRow = {
-  audience_type: string | null
-  content: string
-  created_at: Date | string
-  id: string
-  importance: number
-  metadata: unknown
-  reasoning: string | null
-}
-
-const asRecord = (value: unknown): Record<string, unknown> =>
-  value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {}
-
-const readInt = (record: Record<string, unknown>, key: string): number => {
-  const value = record[key]
-  return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0
-}
-
-const readStatus = (record: Record<string, unknown>): CorrectionStatus => {
-  const raw = record['status']
-  if (raw === 'verified' || raw === 'regressed' || raw === 'retired') return raw
-  return 'active'
-}
-
-const mapCorrectionRow = (row: CorrectionRow): CorrectionRecord => {
-  const meta = asRecord(row.metadata)
-  const reason = typeof meta['reason'] === 'string'
-    ? meta['reason']
-    : typeof row.reasoning === 'string' ? row.reasoning : null
-  const lastNotes = typeof meta['lastNotes'] === 'string' ? meta['lastNotes'] : null
-  return {
-    checkedCount: readInt(meta, 'checkedCount'),
-    cleanStreak: readInt(meta, 'cleanStreak'),
-    createdAt: String(row.created_at),
-    id: row.id,
-    importance: row.importance,
-    lastNotes,
-    reason,
-    recurrenceCount: readInt(meta, 'recurrenceCount'),
-    rule: row.content,
-    scope: row.audience_type === 'project' ? 'project' : 'organization',
-    status: readStatus(meta),
-  }
-}
+/**
+ * Shared eligibility predicate for team/project corrections so deduplication,
+ * retrieval, verification, and retirement enforce one identical contract.
+ */
+const ELIGIBLE_CORRECTION_PREDICATE_SQL = `
+  th.organization_id = $1::uuid
+  AND ${thoughtInTeamSql(2)}
+  AND th.deleted_at IS NULL
+  AND th.memory_type = 'procedural'::"ThoughtMemoryType"
+  AND th.memory_category = 'constraint'::"ThoughtMemoryCategory"
+  AND COALESCE(th.metadata->>'correction', 'false') = 'true'
+  AND COALESCE(th.metadata->>'suppressed', 'false') <> 'true'
+  AND COALESCE(th.metadata->>'status', 'active') <> 'retired'
+  AND th.visibility <> 'private'::"ThoughtVisibility"
+  AND NOT EXISTS (
+    SELECT 1 FROM thought_disclosure_sources tds WHERE tds.thought_id = th.id
+  )
+`
 
 /**
- * Store a durable, disclosure-safe correction in Nessie's existing `thoughts`
- * and `thought_reasonings` tables so it survives across sessions and is
- * retrieved automatically when starting future coding or ticket runs.
+ * Store a durable, team-scoped correction in Nessie's `thoughts` and
+ * `thought_reasonings` tables. Never silently widens a project request to team
+ * scope, and always carries private-conversation disclosure lineage when
+ * present so private DMs cannot launder secrets into shared sessions.
  */
 export const recordCorrection = async (
   input: RecordCorrectionInput,
@@ -123,41 +74,49 @@ export const recordCorrection = async (
 ): Promise<{ correction: CorrectionRecord; isDuplicate: boolean }> => {
   const rule = input.rule.trim()
   if (!rule) throw new Error('Correction rule cannot be empty')
+  if (!input.teamId) throw new Error('Correction requires a selected team')
   const reason = input.reason?.trim() || 'Recorded from developer correction or retrospective.'
-  const scope = input.scope ?? (input.projectId ? 'project' : 'organization')
+  const scope: CorrectionScope = input.scope ?? (input.projectId ? 'project' : 'team')
   if (scope === 'project' && !input.projectId) {
     throw new Error('Project-scoped correction requires projectId')
   }
-  const audienceType: ThoughtAudienceType = scope === 'project' ? 'project' : 'organization'
-  const audienceId = scope === 'project' ? input.projectId! : input.organizationId
-  const visibility = scope === 'project' ? 'project' : 'organization'
+
+  const audienceType: ThoughtAudienceType = scope === 'project' ? 'project' : 'team'
+  const audienceId = scope === 'project' ? input.projectId! : input.teamId
+  const visibility = scope === 'project' ? 'project' : 'team'
   const contentHash = computeFingerprint(rule)
+  const privateSources = uniquePrivateConversationSources(input.privateSources ?? [])
 
   return withTransaction(pool, async (client) => {
-    const existing = await client.query<CorrectionRow>(
-      `SELECT t.id, t.content, t.importance, t.audience_type, t.metadata, t.created_at,
-              (SELECT tr.reasoning FROM thought_reasonings tr
-               WHERE tr.thought_id = t.id ORDER BY tr.created_at DESC LIMIT 1) AS reasoning
-       FROM thoughts t
-       WHERE t.organization_id = $1::uuid
-         AND t.content_hash = $2
-         AND t.audience_type = $3::"ThoughtAudienceType"
-         AND t.audience_id = $4::uuid
-         AND t.deleted_at IS NULL
-       LIMIT 1`,
-      [input.organizationId, contentHash, audienceType, audienceId],
-    )
-    if (existing.rows[0]) {
-      return { correction: mapCorrectionRow(existing.rows[0]), isDuplicate: true }
+    if (privateSources.length === 0) {
+      const existing = await client.query<CorrectionRow>(
+        `SELECT th.id, th.content, th.importance, th.audience_type, th.metadata,
+                th.created_at, th.access_count, th.team_id, th.project_id,
+                (SELECT tr.reasoning FROM thought_reasonings tr
+                 WHERE tr.thought_id = th.id ORDER BY tr.created_at DESC LIMIT 1) AS reasoning
+         FROM thoughts th
+         ${THOUGHT_TEAM_JOINS_SQL}
+         WHERE ${ELIGIBLE_CORRECTION_PREDICATE_SQL}
+           AND th.content_hash = $3
+           AND th.audience_type = $4::"ThoughtAudienceType"
+           AND th.audience_id = $5::uuid
+         LIMIT 1`,
+        [input.organizationId, input.teamId, contentHash, audienceType, audienceId],
+      )
+      if (existing.rows[0]) {
+        return { correction: mapCorrectionRow(existing.rows[0]), isDuplicate: true }
+      }
     }
 
     const metadata = {
       checkedCount: 0,
       cleanStreak: 0,
       correction: true,
+      lastCheckedAt: null,
       lastNotes: null,
       reason,
       recurrenceCount: 0,
+      retiredAt: null,
       status: 'active' as CorrectionStatus,
     }
 
@@ -165,19 +124,20 @@ export const recordCorrection = async (
       `INSERT INTO thoughts (
          id, content, content_hash, owner_id, owner_type,
          audience_type, audience_id, private_to_agent_id,
-         organization_id, project_id, channel_id, thread_id, user_id,
+         organization_id, team_id, project_id, channel_id, thread_id, user_id,
          visibility, sensitivity_tier, memory_type, memory_category,
          importance, metadata, created_at, updated_at
        )
        VALUES (
          gen_random_uuid(), $1, $2, $3, $4::"ThoughtOwnerType",
          $5::"ThoughtAudienceType", $6::uuid, $7::uuid,
-         $8::uuid, $9::uuid, $10::uuid, $11::uuid, $12::uuid,
-         $13::"ThoughtVisibility", 'normal'::"SensitivityTier",
+         $8::uuid, $9::uuid, $10::uuid, $11::uuid, $12::uuid, $13::uuid,
+         $14::"ThoughtVisibility", 'normal'::"SensitivityTier",
          'procedural'::"ThoughtMemoryType", 'constraint'::"ThoughtMemoryCategory",
-         0.9, $14::jsonb, now(), now()
+         0.9, $15::jsonb, now(), now()
        )
-       RETURNING id, content, importance, audience_type, metadata, created_at, NULL::text AS reasoning`,
+       RETURNING id, content, importance, audience_type, metadata, created_at,
+                 access_count, team_id, project_id, NULL::text AS reasoning`,
       [
         rule,
         contentHash,
@@ -187,7 +147,8 @@ export const recordCorrection = async (
         audienceId,
         input.privateToAgentId ?? null,
         input.organizationId,
-        input.projectId ?? null,
+        input.teamId,
+        scope === 'project' ? input.projectId! : null,
         input.channelId ?? null,
         input.threadId ?? null,
         input.userId ?? null,
@@ -196,6 +157,14 @@ export const recordCorrection = async (
       ],
     )
     const row = inserted.rows[0]!
+
+    if (privateSources.length > 0) {
+      await insertThoughtDisclosureSources(client, {
+        organizationId: input.organizationId,
+        sources: privateSources,
+        thoughtId: row.id,
+      })
+    }
 
     await client.query(
       `INSERT INTO thought_reasonings (
@@ -212,154 +181,155 @@ export const recordCorrection = async (
     await client.query(
       `INSERT INTO thought_audit_logs (id, thought_id, action, actor_type, actor_id, diff, created_at)
        VALUES (gen_random_uuid(), $1::uuid, 'correction_recorded', $2, $3, $4::jsonb, now())`,
-      [row.id, input.actorType, input.actorId, JSON.stringify({ rule, scope })],
+      [
+        row.id,
+        input.actorType,
+        input.actorId,
+        JSON.stringify({
+          privateLineageAttached: privateSources.length > 0,
+          projectId: scope === 'project' ? input.projectId : null,
+          rule,
+          scope,
+          teamId: input.teamId,
+        }),
+      ],
     )
 
     return {
-      correction: mapCorrectionRow({ ...row, reasoning: reason }),
+      correction: mapCorrectionRow({
+        ...row,
+        has_private_sources: privateSources.length > 0,
+        reasoning: reason,
+      }),
       isDuplicate: false,
     }
   })
 }
 
-const scoreQueryOverlap = (query: string, text: string): number => {
-  const tokens = query
-    .toLowerCase()
-    .split(/[^a-z0-9\p{L}]+/u)
-    .filter((token) => token.length >= 3)
-  if (tokens.length === 0) return 0
-  const haystack = text.toLowerCase()
-  let hits = 0
-  for (const token of new Set(tokens)) {
-    if (haystack.includes(token)) hits += 1
-  }
-  return hits / Math.min(tokens.length, 8)
-}
-
 /**
- * Retrieve active, project/org disclosure-safe corrections for starting a run
- * or coding session. Never reads private-DM-tainted memories. Optionally logs
- * ThoughtRecall rows so session retrieval is auditable.
+ * Retrieve active, disclosure-safe project and team corrections inside the
+ * selected team. Ordering is purely structural (regressed first, then project
+ * over team, then importance and recency) — never substring-matched.
  */
 export const listActiveCorrections = async (
   input: ListActiveCorrectionsInput,
   db: Queryable,
 ): Promise<CorrectionRecord[]> => {
+  if (!input.teamId) return []
   const limit = Math.max(1, Math.min(input.limit ?? DEFAULT_SESSION_CORRECTIONS_LIMIT, 20))
-  const fetchLimit = Math.min(limit * 3, 40)
 
   const result = await db.query<CorrectionRow>(
-    `SELECT t.id, t.content, t.importance, t.audience_type, t.metadata, t.created_at,
+    `SELECT th.id, th.content, th.importance, th.audience_type, th.metadata,
+            th.created_at, th.access_count, th.team_id, th.project_id,
             (SELECT tr.reasoning FROM thought_reasonings tr
-             WHERE tr.thought_id = t.id ORDER BY tr.created_at DESC LIMIT 1) AS reasoning
-     FROM thoughts t
-     WHERE t.organization_id = $1::uuid
-       AND t.deleted_at IS NULL
-       AND t.memory_type = 'procedural'::"ThoughtMemoryType"
-       AND t.memory_category = 'constraint'::"ThoughtMemoryCategory"
-       AND COALESCE(t.metadata->>'correction', 'false') = 'true'
-       AND COALESCE(t.metadata->>'suppressed', 'false') <> 'true'
-       AND COALESCE(t.metadata->>'status', 'active') <> 'retired'
-       AND (t.private_to_agent_id IS NULL OR t.private_to_agent_id = $2::uuid)
+             WHERE tr.thought_id = th.id ORDER BY tr.created_at DESC LIMIT 1) AS reasoning
+     FROM thoughts th
+     ${THOUGHT_TEAM_JOINS_SQL}
+     WHERE ${ELIGIBLE_CORRECTION_PREDICATE_SQL}
+       AND (th.private_to_agent_id IS NULL OR th.private_to_agent_id = $3::uuid)
        AND (
-         (t.audience_type = 'organization'::"ThoughtAudienceType" AND t.audience_id = $1::uuid)
-         OR ($3::uuid IS NOT NULL
-             AND t.audience_type = 'project'::"ThoughtAudienceType"
-             AND t.audience_id = $3::uuid)
-       )
-       AND NOT EXISTS (
-         SELECT 1 FROM thought_disclosure_sources tds WHERE tds.thought_id = t.id
+         (th.audience_type = 'team'::"ThoughtAudienceType" AND th.audience_id = $2::uuid)
+         OR ($4::uuid IS NOT NULL
+             AND th.audience_type = 'project'::"ThoughtAudienceType"
+             AND th.audience_id = $4::uuid)
        )
      ORDER BY
-       CASE WHEN COALESCE(t.metadata->>'status', 'active') = 'regressed' THEN 0 ELSE 1 END,
-       t.importance DESC,
-       t.updated_at DESC
-     LIMIT $4`,
-    [input.organizationId, input.agentId ?? null, input.projectId ?? null, fetchLimit],
+       CASE WHEN COALESCE(th.metadata->>'status', 'active') = 'regressed' THEN 0 ELSE 1 END,
+       CASE WHEN th.audience_type = 'project'::"ThoughtAudienceType" THEN 0 ELSE 1 END,
+       th.importance DESC,
+       th.updated_at DESC
+     LIMIT $5`,
+    [input.organizationId, input.teamId, input.agentId ?? null, input.projectId ?? null, limit],
   )
 
-  const mapped = result.rows.map(mapCorrectionRow)
-  const ranked = input.query && input.query.trim().length > 0
-    ? [...mapped].sort((a, b) => {
-        const regressedDelta = (b.status === 'regressed' ? 1 : 0) - (a.status === 'regressed' ? 1 : 0)
-        if (regressedDelta !== 0) return regressedDelta
-        const scoreA = a.importance + scoreQueryOverlap(input.query!, `${a.rule} ${a.reason ?? ''}`) * 0.5
-        const scoreB = b.importance + scoreQueryOverlap(input.query!, `${b.rule} ${b.reason ?? ''}`) * 0.5
-        return scoreB - scoreA
-      })
-    : mapped
+  return result.rows.map(mapCorrectionRow)
+}
 
-  const selected = ranked.slice(0, limit)
-
-  if (selected.length > 0 && input.logRecall) {
-    const logged = await logRecalls(
-      selected.map((item, idx) => ({
-        channelId: input.channelId ?? undefined,
-        outputAudienceId: input.logRecall!.outputAudienceId,
-        outputAudienceType: input.logRecall!.outputAudienceType,
-        queryEmbedding: null,
-        queryText: input.query?.trim() || 'session-start-corrections',
-        rankPosition: idx + 1,
-        requesterUserId: input.logRecall!.requesterUserId ?? null,
-        retrievalMode: 'lexical' as const,
-        runId: input.logRecall!.runId ?? null,
-        sessionId: input.logRecall!.sessionId,
-        similarity: item.importance,
-        thoughtId: item.id,
-      })),
-      db as Pool,
-    )
-    if (logged.length > 0) {
-      await markRecallsInjected(
-        logged.map((entry) => entry.id),
-        input.logRecall.runId ?? null,
-        db as Pool,
-      )
-    }
-    await db.query(
-      `UPDATE thoughts
-       SET last_accessed_at = now(), access_count = access_count + 1, updated_at = now()
-       WHERE id = ANY($1::uuid[])`,
-      [selected.map((item) => item.id)],
+/**
+ * Record recall & injection marks only after prompt assembly actually includes
+ * these corrections in the model input.
+ */
+export const logCorrectionRecallsInjected = async (
+  input: LogCorrectionRecallsInput,
+  pool: Pool,
+): Promise<void> => {
+  if (input.corrections.length === 0) return
+  const logged = await logRecalls(
+    input.corrections.map((item, idx) => ({
+      channelId: input.channelId ?? undefined,
+      outputAudienceId: input.outputAudienceId,
+      outputAudienceType: input.outputAudienceType,
+      queryEmbedding: null,
+      queryText: 'session-start-corrections',
+      rankPosition: idx + 1,
+      requesterUserId: input.requesterUserId ?? null,
+      retrievalMode: 'lexical' as const,
+      runId: input.runId ?? null,
+      sessionId: input.sessionId,
+      similarity: item.importance,
+      thoughtId: item.id,
+    })),
+    pool,
+  )
+  if (logged.length > 0) {
+    await markRecallsInjected(
+      logged.map((entry) => entry.id),
+      input.runId ?? null,
+      pool,
     )
   }
-
-  return selected
+  await pool.query(
+    `UPDATE thoughts
+     SET last_accessed_at = now(), access_count = access_count + 1, updated_at = now()
+     WHERE id = ANY($1::uuid[])`,
+    [input.corrections.map((item) => item.id)],
+  )
 }
 
 /**
  * Record whether a previously learned correction was kept or recurred in a
- * subsequent run/review. Keeps history auditable and raises priority on repeat.
+ * subsequent run/review. Enforces the same team/project eligibility contract
+ * as retrieval before mutating status.
  */
 export const recordCorrectionVerification = async (
   input: RecordCorrectionVerificationInput,
   pool: Pool,
 ): Promise<CorrectionRecord> => {
+  if (!input.teamId) throw new Error('Verifying a correction requires a selected team')
   return withTransaction(pool, async (client) => {
     const found = await client.query<CorrectionRow>(
-      `SELECT t.id, t.content, t.importance, t.audience_type, t.metadata, t.created_at,
+      `SELECT th.id, th.content, th.importance, th.audience_type, th.metadata,
+              th.created_at, th.access_count, th.team_id, th.project_id,
               (SELECT tr.reasoning FROM thought_reasonings tr
-               WHERE tr.thought_id = t.id ORDER BY tr.created_at DESC LIMIT 1) AS reasoning
-       FROM thoughts t
-       WHERE t.id = $1::uuid
-         AND t.organization_id = $2::uuid
-         AND t.deleted_at IS NULL
-       FOR UPDATE`,
-      [input.thoughtId, input.organizationId],
+               WHERE tr.thought_id = th.id ORDER BY tr.created_at DESC LIMIT 1) AS reasoning
+       FROM thoughts th
+       ${THOUGHT_TEAM_JOINS_SQL}
+       WHERE ${ELIGIBLE_CORRECTION_PREDICATE_SQL}
+         AND th.id = $3::uuid
+         AND (th.private_to_agent_id IS NULL OR ($5::uuid IS NOT NULL AND th.private_to_agent_id = $5::uuid))
+         AND (
+           th.audience_type = 'team'::"ThoughtAudienceType"
+           OR ($4::uuid IS NOT NULL
+               AND th.audience_type = 'project'::"ThoughtAudienceType"
+               AND th.audience_id = $4::uuid)
+         )
+       FOR UPDATE OF th`,
+      [input.organizationId, input.teamId, input.thoughtId, input.projectId ?? null, input.agentId ?? null],
     )
     const row = found.rows[0]
-    if (!row) throw new Error('Correction not found in this organisation')
+    if (!row) throw new Error('Active correction not found in this team/project scope')
 
-    const meta = { ...asRecord(row.metadata) }
-    const checkedCount = readInt(meta, 'checkedCount') + 1
-    let cleanStreak = readInt(meta, 'cleanStreak')
-    let recurrenceCount = readInt(meta, 'recurrenceCount')
-    let status = readStatus(meta)
+    const meta = { ...asCorrectionRecord(row.metadata) }
+    const checkedCount = readCorrectionInt(meta, 'checkedCount') + 1
+    let cleanStreak = readCorrectionInt(meta, 'cleanStreak')
+    let recurrenceCount = readCorrectionInt(meta, 'recurrenceCount')
+    let status = readCorrectionStatus(meta)
     let nextImportance = row.importance
 
     if (input.verdict === 'kept') {
       cleanStreak += 1
-      if (cleanStreak >= 3 && status !== 'retired') status = 'verified'
+      if (cleanStreak >= 3) status = 'verified'
+      else if (status === 'regressed') status = 'active'
     } else {
       recurrenceCount += 1
       cleanStreak = 0
@@ -382,7 +352,8 @@ export const recordCorrectionVerification = async (
       `UPDATE thoughts
        SET metadata = $1::jsonb, importance = $2, updated_at = now()
        WHERE id = $3::uuid
-       RETURNING id, content, importance, audience_type, metadata, created_at, NULL::text AS reasoning`,
+       RETURNING id, content, importance, audience_type, metadata, created_at,
+                 access_count, team_id, project_id, NULL::text AS reasoning`,
       [JSON.stringify(nextMeta), nextImportance, row.id],
     )
 
@@ -394,7 +365,9 @@ export const recordCorrectionVerification = async (
       await client.query(
         `UPDATE thought_reasonings
          SET outcome = $1::"OutcomeStatus", outcome_notes = $2, outcome_at = now(), updated_at = now()
-         WHERE thought_id = $3::uuid AND organization_id = $4::uuid`,
+         WHERE thought_id = $3::uuid
+           AND organization_id = $4::uuid
+           AND reasoning_type = 'correction'::"ReasoningType"`,
         [nextOutcome, input.notes?.trim() ?? null, row.id, input.organizationId],
       )
     }
@@ -422,35 +395,71 @@ export const recordCorrectionVerification = async (
 }
 
 /**
- * Format retrieved corrections into a compact, bounded prompt block so session
- * starts remember past mistakes without bloating context.
+ * Retire an obsolete or graduated correction so stale rules do not accumulate
+ * in team/project memory.
  */
-export const formatCorrectionsBlock = (
-  corrections: readonly CorrectionRecord[],
-  maxChars = DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
-): string | null => {
-  if (corrections.length === 0) return null
-  const header = 'Past corrections to remember (verified from team memory):'
-  const lines: string[] = [header]
-  let total = header.length
+export const retireCorrection = async (
+  input: RetireCorrectionInput,
+  pool: Pool,
+): Promise<CorrectionRecord> => {
+  if (!input.teamId) throw new Error('Retiring a correction requires a selected team')
+  return withTransaction(pool, async (client) => {
+    const found = await client.query<CorrectionRow>(
+      `SELECT th.id, th.content, th.importance, th.audience_type, th.metadata,
+              th.created_at, th.access_count, th.team_id, th.project_id,
+              (SELECT tr.reasoning FROM thought_reasonings tr
+               WHERE tr.thought_id = th.id ORDER BY tr.created_at DESC LIMIT 1) AS reasoning
+       FROM thoughts th
+       ${THOUGHT_TEAM_JOINS_SQL}
+       WHERE ${ELIGIBLE_CORRECTION_PREDICATE_SQL}
+         AND th.id = $3::uuid
+         AND (th.private_to_agent_id IS NULL OR ($5::uuid IS NOT NULL AND th.private_to_agent_id = $5::uuid))
+         AND (
+           th.audience_type = 'team'::"ThoughtAudienceType"
+           OR ($4::uuid IS NOT NULL
+               AND th.audience_type = 'project'::"ThoughtAudienceType"
+               AND th.audience_id = $4::uuid)
+         )
+       FOR UPDATE OF th`,
+      [input.organizationId, input.teamId, input.thoughtId, input.projectId ?? null, input.agentId ?? null],
+    )
+    const row = found.rows[0]
+    if (!row) throw new Error('Active correction not found in this team/project scope')
 
-  for (const item of corrections) {
-    const tag = item.status === 'regressed'
-      ? `[RECURRED ${item.recurrenceCount}x] `
-      : item.checkedCount > 0
-        ? `[kept ${item.cleanStreak}/${item.checkedCount}] `
-        : ''
-    const line = `- ${tag}${item.rule.trim()}`
-    if (total + line.length + 1 > maxChars) {
-      if (lines.length === 1) {
-        const room = Math.max(40, maxChars - total - 4)
-        lines.push(`${line.slice(0, room)}...`)
-      }
-      break
+    const retiredAt = new Date().toISOString()
+    const note = input.reason?.trim() || 'Retired during retrospective or review.'
+    const nextMeta = {
+      ...asCorrectionRecord(row.metadata),
+      correction: true,
+      lastNotes: note,
+      retiredAt,
+      status: 'retired' as CorrectionStatus,
     }
-    lines.push(line)
-    total += line.length + 1
-  }
 
-  return lines.join('\n')
+    const updated = await client.query<CorrectionRow>(
+      `UPDATE thoughts
+       SET metadata = $1::jsonb, updated_at = now()
+       WHERE id = $2::uuid
+       RETURNING id, content, importance, audience_type, metadata, created_at,
+                 access_count, team_id, project_id, NULL::text AS reasoning`,
+      [JSON.stringify(nextMeta), row.id],
+    )
+
+    await client.query(
+      `UPDATE thought_reasonings
+       SET outcome = 'superseded'::"OutcomeStatus", outcome_notes = $1, outcome_at = now(), updated_at = now()
+       WHERE thought_id = $2::uuid
+         AND organization_id = $3::uuid
+         AND reasoning_type = 'correction'::"ReasoningType"`,
+      [note, row.id, input.organizationId],
+    )
+
+    await client.query(
+      `INSERT INTO thought_audit_logs (id, thought_id, action, actor_type, actor_id, diff, created_at)
+       VALUES (gen_random_uuid(), $1::uuid, 'correction_retired', $2, $3, $4::jsonb, now())`,
+      [row.id, input.actorType, input.actorId, JSON.stringify({ reason: note, retiredAt })],
+    )
+
+    return mapCorrectionRow({ ...updated.rows[0]!, reasoning: row.reasoning })
+  })
 }

@@ -66,15 +66,9 @@ const loadFallbackFleetSources = async (
   teamId: string,
 ): Promise<{ sources: Record<string, DevModelDiscoverySource>; t3EnvironmentCount: number }> => {
   const sources: Record<string, DevModelDiscoverySource> = {}
-  let t3EnvironmentCount = 0
-  if (typeof prisma.devEnvironment?.count === 'function') {
-    t3EnvironmentCount = await prisma.devEnvironment.count({
-      where: { organizationId, teamId, instanceId: { not: null } },
-    })
-  }
-  if (typeof prisma.executor?.findMany !== 'function' || typeof prisma.team?.findFirst !== 'function') {
-    return { sources, t3EnvironmentCount }
-  }
+  const t3EnvironmentCount = await prisma.devEnvironment.count({
+    where: { organizationId, teamId, instanceId: { not: null } },
+  })
   const teamScope = await executorInSelectedTeamWhere(prisma, { organizationId, teamId })
   const executors = await prisma.executor.findMany({
     where: {
@@ -133,16 +127,13 @@ const loadFallbackFleetSources = async (
 }
 
 /**
- * Loads and compiles the selected team's Dev model & effort preference prompt
- * from the exact persisted rows + persisted catalog evidence.
- * - Strictly team-scoped: missing/non-selected teamId returns null.
- * - Corrupt stored preferences NEVER silently fall back to defaults: logs and skips injection.
- * - DB / read errors NEVER fail a run: logs and returns null.
- * - When `includeFleetCatalog` is true, appends a compact summary of models & providers
- *   actually observed across this company's fleet (falling back to indexed team executor
- *   catalogs when `dev.modelPreferences.catalog` has not been populated yet).
+ * Loads the selected team's stable Dev model & effort preference prompt (for
+ * the cached system anchor) separately from the volatile observed fleet summary
+ * (which rides behind the prompt clock on interactive planning turns only).
+ * Corrupt stored preferences skip the preference table without dropping the
+ * volatile fleet summary.
  */
-export const loadDevModelPreferencesPrompt = async (
+export const loadDevModelPreferencesAndFleet = async (
   prisma: PrismaClient,
   input: {
     organizationId: string
@@ -150,11 +141,11 @@ export const loadDevModelPreferencesPrompt = async (
     includeFleetCatalog?: boolean
     onError?: (message: string, details?: unknown) => void
   },
-): Promise<string | null> => {
+): Promise<{ preferencesPrompt: string | null; fleetSummary: string | null }> => {
   const logWarn = input.onError ?? ((message, details) => {
     console.warn(`[dev-model-preferences] ${message}`, details)
   })
-  if (!isSelectedTeam(input.teamId)) return null
+  if (!isSelectedTeam(input.teamId)) return { preferencesPrompt: null, fleetSummary: null }
   try {
     const rows = await prisma.scopedSetting.findMany({
       where: {
@@ -168,17 +159,19 @@ export const loadDevModelPreferencesPrompt = async (
     const prefsRow = rows.find((r) => r.key === DEV_MODEL_PREFERENCES_SETTING_KEY)
     const catalogRow = rows.find((r) => r.key === DEV_MODEL_CATALOG_SETTING_KEY)
 
-    let stored = createDefaultStoredDevModelPreferences()
+    let stored: ReturnType<typeof createDefaultStoredDevModelPreferences> | null =
+      createDefaultStoredDevModelPreferences()
     if (prefsRow) {
       const parsed = StoredDevModelPreferencesSchema.safeParse(prefsRow.value)
       if (!parsed.success) {
-        logWarn('Stored Dev model preferences failed validation; skipping prompt injection.', {
+        logWarn('Stored Dev model preferences failed validation; skipping preferences table.', {
           organizationId: input.organizationId,
           teamId: input.teamId,
         })
-        return null
+        stored = null
+      } else {
+        stored = parsed.data
       }
-      stored = parsed.data
     }
 
     let catalogSources: Record<string, DevModelDiscoverySource> = {}
@@ -199,25 +192,41 @@ export const loadDevModelPreferencesPrompt = async (
       const fallback = await loadFallbackFleetSources(prisma, input.organizationId, input.teamId)
       catalogSources = fallback.sources
       t3EnvironmentCount = fallback.t3EnvironmentCount
-    } else if (input.includeFleetCatalog && typeof prisma.devEnvironment?.count === 'function') {
+    } else if (input.includeFleetCatalog) {
       t3EnvironmentCount = await prisma.devEnvironment.count({
         where: { organizationId: input.organizationId, teamId: input.teamId, instanceId: { not: null } },
       })
     }
 
-    const { state } = applyDevModelDefaultsUpgrade(stored)
     const { bySlug } = aggregateCatalogModels(catalogSources)
-    const compiled = compileDevModelPreferencesPrompt(state.rows, bySlug)
-    if (!input.includeFleetCatalog) return compiled.prompt || null
-
-    const fleetSummary = compileDevFleetCatalogSummary(catalogSources, state.rows, { t3EnvironmentCount })
-    return [compiled.prompt.trim(), fleetSummary].filter(Boolean).join('\n\n') || null
+    const upgradedRows = stored ? applyDevModelDefaultsUpgrade(stored).state.rows : []
+    const preferencesPrompt = stored
+      ? compileDevModelPreferencesPrompt(upgradedRows, bySlug).prompt || null
+      : null
+    const fleetSummary = input.includeFleetCatalog
+      ? compileDevFleetCatalogSummary(catalogSources, upgradedRows, { t3EnvironmentCount })
+      : null
+    return { preferencesPrompt, fleetSummary }
   } catch (error) {
     logWarn('Failed to load Dev model preferences; continuing run without preference injection.', {
       organizationId: input.organizationId,
       teamId: input.teamId,
       error: error instanceof Error ? error.message : String(error),
     })
-    return null
+    return { preferencesPrompt: null, fleetSummary: null }
   }
+}
+
+export const loadDevModelPreferencesPrompt = async (
+  prisma: PrismaClient,
+  input: {
+    organizationId: string
+    teamId: string | null | undefined
+    includeFleetCatalog?: boolean
+    onError?: (message: string, details?: unknown) => void
+  },
+): Promise<string | null> => {
+  const { preferencesPrompt, fleetSummary } = await loadDevModelPreferencesAndFleet(prisma, input)
+  if (!fleetSummary) return preferencesPrompt
+  return preferencesPrompt ? `${preferencesPrompt.trimEnd()}\n\n${fleetSummary}` : fleetSummary
 }

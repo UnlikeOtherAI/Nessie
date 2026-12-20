@@ -3,6 +3,7 @@ import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import { projectContentReadLevel } from '@nessie/runtime'
 import {
   isAdminActor,
+  ProjectCorrectionActionBodySchema,
   ProjectQualityReadinessSchema,
   UpdateProjectQualityReadinessBodySchema,
 } from '@nessie/schemas'
@@ -10,6 +11,7 @@ import { projectInTeamWhere } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { routeParams } from '../lib/request-input.js'
+import { resolveProjectCorrection } from '../services/project-correction-actions.js'
 import {
   readProjectQualityReadiness,
   updateProjectQualityPreferences,
@@ -45,6 +47,7 @@ export const registerProjectQualityReadinessRoutes = (
         teamId: true,
         visibility: true,
         liveVerificationTarget: true,
+        liveVerificationTargetRevision: true,
         members: { where: { userId }, select: { userId: true }, take: 1 },
       },
     })
@@ -64,13 +67,14 @@ export const registerProjectQualityReadinessRoutes = (
       return reply
     }
 
-    const effectiveTeamId = isSelectedTeam(teamId) ? teamId : project.teamId
+    const effectiveTeamId = project.teamId ?? (isSelectedTeam(teamId) ? teamId : null)
     const readiness = await readProjectQualityReadiness(prisma, {
+      actorContext,
       organizationId,
       teamId: effectiveTeamId,
       projectId: project.id,
-      userId,
       liveVerificationTarget: project.liveVerificationTarget,
+      liveVerificationTargetRevision: project.liveVerificationTargetRevision,
       canManage: isMember || isOrgAdmin,
     })
     return createApiResponse(ProjectQualityReadinessSchema.parse(readiness))
@@ -97,14 +101,19 @@ export const registerProjectQualityReadinessRoutes = (
         organizationId,
         AND: [projectInTeamWhere(teamId, actorContext.actor.actorId)],
       },
-      select: { id: true, teamId: true, liveVerificationTarget: true },
+      select: {
+        id: true,
+        teamId: true,
+        liveVerificationTarget: true,
+        liveVerificationTargetRevision: true,
+      },
     })
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
 
-    const effectiveTeamId = isSelectedTeam(teamId) ? teamId : project.teamId
+    const effectiveTeamId = project.teamId ?? (isSelectedTeam(teamId) ? teamId : null)
     if (!isSelectedTeam(effectiveTeamId)) {
       sendApiError(reply, 400, 'TEAM_REQUIRED', 'Select a team before changing project quality checks.')
       return reply
@@ -119,11 +128,77 @@ export const registerProjectQualityReadinessRoutes = (
     })
 
     const readiness = await readProjectQualityReadiness(prisma, {
+      actorContext,
       organizationId,
       teamId: effectiveTeamId,
       projectId: project.id,
-      userId: actorContext.actor.actorId,
       liveVerificationTarget: project.liveVerificationTarget,
+      liveVerificationTargetRevision: project.liveVerificationTargetRevision,
+      canManage: true,
+    })
+    return createApiResponse(ProjectQualityReadinessSchema.parse(readiness))
+  })
+
+  app.post('/api/v1/tasks/projects/:projectId/corrections/:thoughtId', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+
+    const { projectId, thoughtId } = routeParams(request.params, 'projectId', 'thoughtId')
+    const body = parseInput(ProjectCorrectionActionBodySchema, request.body ?? {}, reply)
+    if (!body) return reply
+
+    const allowed = await requireProjectModifier(actorContext, projectId, reply)
+    if (!allowed) return reply
+
+    const teamId = selectedTeamIdOf(actorContext.tenant)
+    const organizationId = actorContext.tenant.organizationId
+    const project = await prisma.project.findFirst({
+      where: {
+        channelRoot: false,
+        deletedAt: null,
+        id: projectId,
+        organizationId,
+        AND: [projectInTeamWhere(teamId, actorContext.actor.actorId)],
+      },
+      select: {
+        id: true,
+        teamId: true,
+        liveVerificationTarget: true,
+        liveVerificationTargetRevision: true,
+      },
+    })
+    if (!project) {
+      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
+      return reply
+    }
+
+    const effectiveTeamId = project.teamId ?? (isSelectedTeam(teamId) ? teamId : null)
+    if (!isSelectedTeam(effectiveTeamId)) {
+      sendApiError(reply, 400, 'TEAM_REQUIRED', 'Select a team before updating project corrections.')
+      return reply
+    }
+
+    const updated = await resolveProjectCorrection(prisma, {
+      action: body.action,
+      actorUserId: actorContext.actor.actorId,
+      notes: body.notes,
+      organizationId,
+      projectId: project.id,
+      teamId: effectiveTeamId,
+      thoughtId,
+    })
+    if (!updated) {
+      sendApiError(reply, 404, 'CORRECTION_NOT_FOUND', 'Active project correction not found')
+      return reply
+    }
+
+    const readiness = await readProjectQualityReadiness(prisma, {
+      actorContext,
+      organizationId,
+      teamId: effectiveTeamId,
+      projectId: project.id,
+      liveVerificationTarget: project.liveVerificationTarget,
+      liveVerificationTargetRevision: project.liveVerificationTargetRevision,
       canManage: true,
     })
     return createApiResponse(ProjectQualityReadinessSchema.parse(readiness))

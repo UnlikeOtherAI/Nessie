@@ -1368,8 +1368,8 @@
     "pressure": {
       "title": "Pression clients et production",
       "kinds": {
-        "sentry_crash": "Plantage Sentry non trié",
-        "customer_ticket": "Client en attente (Clients)"
+        "sentry_crash": "Incident Sentry ouvert",
+        "customer_ticket": "Ticket lié à Clients"
       }
     },
     "corrections": {
@@ -1377,7 +1377,9 @@
       "review": "Voir les docs",
       "recurred_one": "Répété {{count}} fois — transformer en contrôle",
       "recurred_many": "Répété {{count}} fois — transformer en contrôle",
-      "recurred_other": "Répété {{count}} fois — transformer en contrôle"
+      "recurred_other": "Répété {{count}} fois — transformer en contrôle",
+      "markKept": "Respecté",
+      "retire": "Retirer"
     }
   }
 }

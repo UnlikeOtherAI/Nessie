@@ -62,15 +62,16 @@ import {
 import { resolveRunTeamId } from '../pa-tools/access.js'
 import { admitRunToolset, joinInOrder } from './run-setup-toolset.js'
 import { loadEmailReplyConfinement, emailReplyConfinementPrompt } from './email-trigger-reply-confinement.js'
-import { hasEngineeringSkill } from './development-docs.js'
-import { loadSessionEngineeringContext } from './session-corrections.js'
+import { hasExplicitEngineeringSkillAssignment } from './development-docs.js'
+import { loadSessionEngineeringContext, recordSessionCorrectionsInjected } from './session-corrections.js'
+import { hasDevTicketLaunchTool } from '../dev-thread-authority.js'
 import { loadFormOfAddress } from './form-of-address.js'
 import { loadRunTimeZone } from './run-clock.js'
 import { runConversationFacts } from './run-conversation-facts.js'
 import { loadFinanceRoutingFacts } from './finance-routing.js'
 import { triggerWordsDigestOf } from './trigger-words.js'
 import {
-  loadDevModelPreferencesPrompt,
+  loadDevModelPreferencesAndFleet,
   shouldInjectDevModelPreferences,
 } from './dev-model-preferences.js'
 
@@ -272,20 +273,16 @@ export const prepareRunExecution = async (
   }
   // The checkpoint and approval reads are pure, so they wait beside recall.
   const runTeamId = resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel })
-  const enabledSkillSlugs = context.publishedSkillIndex?.data.map((row) => row.slug) ?? []
-  const engineeringPlanning = executorToolset.handledNames.size > 0 || hasEngineeringSkill(enabledSkillSlugs)
-  const injectDevModelPreferences = shouldInjectDevModelPreferences({
-    agentKind: context.agent.agentKind,
-    ticketWorkRun: admission.ticketWorkRun,
-    resolvedToolIds, engineeringPlanning,
+  const hasExplicitEngSkill = await hasExplicitEngineeringSkillAssignment(deps.prisma, context.agent.id)
+  const hasDevTools = hasDevTicketLaunchTool(resolvedToolIds)
+  const engineeringPlanning = executorToolset.handledNames.size > 0 || hasDevTools || hasExplicitEngSkill
+  const devModelPreferencesPromise = shouldInjectDevModelPreferences({
+    agentKind: context.agent.agentKind, ticketWorkRun: admission.ticketWorkRun, resolvedToolIds, engineeringPlanning,
     isHandoffTurn: input.isHandoffTurn, clientsReply: admission.clientsReply, confined: admission.confined,
     emailTriggerReply: Boolean(context.emailTriggerReply), sentryTriage: Boolean(context.sentryTriageScope),
-  })
-  const devModelPreferencesPromise = injectDevModelPreferences
-    ? loadDevModelPreferencesPrompt(deps.prisma, {
-      organizationId: context.channel.organizationId, teamId: runTeamId, includeFleetCatalog: true,
-    })
-    : Promise.resolve(null)
+  }) ? loadDevModelPreferencesAndFleet(deps.prisma, { organizationId: context.channel.organizationId,
+    teamId: runTeamId, includeFleetCatalog: engineeringPlanning && !admission.ticketWorkRun })
+    : Promise.resolve({ preferencesPrompt: null, fleetSummary: null })
   const [
     { learnedContext, memories, selected }, loadedCheckpoint, approvalInstruction, formOfAddress, finance,
   ] = await joinInOrder(
@@ -321,27 +318,29 @@ export const prepareRunExecution = async (
       actorContext: payload.actorContext, agentId: context.agent.id, toolIds: resolvedToolIds,
     }),
   )
-  const devModelPreferences = await devModelPreferencesPromise
+  const { preferencesPrompt: devModelPreferences, fleetSummary: devFleetSummary } = await devModelPreferencesPromise
   const allowEng = !admission.clientsReply && !admission.confined && !context.run.delegationInvocationId
     && !context.emailTriggerReply && !input.isHandoffTurn
+  const engScope = {
+    agentId: context.agent.id, channelId: context.channel.id, organizationId: context.channel.organizationId,
+    projectId: ticketWork?.projectId ?? context.channel.projectId ?? null, runId: context.run.id,
+    requesterUserId: payload.actorContext.actionContext.effectiveUserId ?? null,
+    sessionId: context.run.threadId, teamId: runTeamId,
+  }
   const sessionEngineering = allowEng ? await loadSessionEngineeringContext({
-    consumedSources: context.consumedSources, enabledSkillSlugs,
+    consumedSources: context.consumedSources, hasDevTools, hasExplicitEngineeringSkill: hasExplicitEngSkill,
     hasExecutorTools: executorToolset.handledNames.size > 0, isTicketWork: admission.ticketWorkRun,
-    pool: deps.searchConfig?.pool, prisma: deps.prisma, query: input.prompt,
-    scope: {
-      agentId: context.agent.id, channelId: context.channel.id, organizationId: context.channel.organizationId,
-      projectId: context.channel.projectId ?? null, sessionId: context.run.threadId, teamId: runTeamId,
-      requesterUserId: payload.actorContext.actionContext.effectiveUserId ?? null,
-    },
-  }) : { block: null, corrections: [], developmentDocs: [] }
-  // Recall already fitted both halves to the memory budget (`retrieveRunRecall`).
+    pool: deps.searchConfig?.pool, prisma: deps.prisma, scope: engScope,
+  }) : { block: null, corrections: [], developmentDocs: [], memoryBlocks: [] }
   const memorySection = buildMemoryContext({ learned: learnedContext, memories, selected })
   const combinedMemoryText = [sessionEngineering.block, memorySection.text].filter(Boolean).join('\n\n') || null
   context.hasProcedureIndex = memorySection.hasProcedureIndex
-  // An agent that edits its own working view gets one block per memory, so its
-  // keep-list names memories one by one (`context-memory-blocks.ts`).
-  const memoryBlocks = context.run.contextStrategy === 'agent_managed' ? memorySection.blocks : undefined
+  const memoryBlocks = context.run.contextStrategy === 'agent_managed'
+    ? [...sessionEngineering.memoryBlocks, ...memorySection.blocks] : undefined
   if (memoryBlocks) context.memoryBlocks = new Map(memoryBlocks.map((block) => [block.text, block]))
+  if (sessionEngineering.corrections.length > 0 && (combinedMemoryText || memoryBlocks?.length)) {
+    await recordSessionCorrectionsInjected(deps.searchConfig?.pool, engScope, sessionEngineering.corrections)
+  }
   // Timing measures the sections the budget touches by their exact bytes, so
   // the per-call split survives the working view relabelling the transcript.
   const measured = (messages: ProviderMessage[]): ProviderMessage[] => {
@@ -429,6 +428,7 @@ export const prepareRunExecution = async (
       memoryBlocks,
       formOfAddress,
       devModelPreferences,
+      devFleetSummary,
       now: preparedAt,
       timeZone,
       creditCap: payload.creditBudgetIntent?.limitCredits ?? null,

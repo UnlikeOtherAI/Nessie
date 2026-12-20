@@ -1,13 +1,18 @@
 ---
 name: to-tickets
-description: Break an approved engineering spec into small vertical tracer-bullet tickets on the project board, each sized for one fresh coding session with clear acceptance checklists.
+description: Break an approved spec into small, independently verifiable vertical-slice tickets ordered as reversible two-way doors on a Nessie project board. Use when turning a spec into executable work.
 ---
 
-# Slice spec into tickets
+# Slice a spec into verifiable tickets
 
-- Slice **vertically** (end-to-end tracer bullets), not horizontally (all DB then all API then all UI).
-- Size each ticket to finish cleanly inside one fresh coding session.
-- Check the team's observed fleet models & providers (`dev_t3_readiness` / `dev_machines` if live quotas or providers are unclear) before naming specific model or cross-vendor review assignments — never assume a hardcoded stack.
-- For wide refactors, sequence expand-and-contract steps explicitly.
-- Create native board tickets (`ticket_create`) under the spec epic with concrete acceptance criteria, evals, and negative cases — never substitute Task Sets for board tickets.
-- Note execution order and any blockers clearly so the developer can approve and drag the frontier into pickup.
+Turn an approved spec into small, independently testable slices that finish cleanly in one coding session each.
+
+1. **Inspect the board first:** Use `project_structure_read` to inspect boards, columns, types, and epics (and `ticket_board_read` / `ticket_list` when granted) so new tickets fit the existing structure and avoid duplicates.
+2. **Order as reversible two-way doors:** For multi-ticket features, sequence slices so earlier PRs are safe, reversible foundations (shared types/refactor → additive backend/migration → flagged or isolated UI → final cutover) instead of one giant unreviewable PR.
+3. **Give every ticket a tight contract:**
+   - One clear user-visible or architectural outcome
+   - Concrete examples or edge cases from the spec
+   - Explicit dependencies (`blocked by`) and out-of-scope boundaries
+   - Exact verification proof (unit/DB test + live UI/API check)
+4. **Respect tool grants:** Only call `ticket_create` on a live interactive person turn where your tool policy explicitly grants `ticket_create` (it is never available inside `ticket.work`). If you lack `ticket_create`, present the structured slice table and ask the developer to confirm or grant it.
+5. **Confirm the slice plan** before starting autonomous implementation on multi-ticket epics.

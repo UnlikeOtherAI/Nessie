@@ -57,9 +57,18 @@ export const ProjectDashboardCorrectionItemSchema = z.object({
   id: z.string().min(1).max(120),
   rule: z.string().trim().min(1).max(280),
   recurrenceCount: z.number().int().min(0),
+  checkedCount: z.number().int().min(0).default(0),
+  cleanStreak: z.number().int().min(0).default(0),
+  lastNotes: z.string().trim().max(300).nullable().optional(),
   href: z.string().trim().min(1).max(240),
 }).strict()
 export type ProjectDashboardCorrectionItem = z.infer<typeof ProjectDashboardCorrectionItemSchema>
+
+export const ProjectCorrectionActionBodySchema = z.object({
+  action: z.enum(['kept', 'retire']),
+  notes: z.string().trim().max(400).optional(),
+}).strict()
+export type ProjectCorrectionActionBody = z.infer<typeof ProjectCorrectionActionBodySchema>
 
 export const ProjectQualityReadinessSchema = z.object({
   projectId: z.string().uuid(),

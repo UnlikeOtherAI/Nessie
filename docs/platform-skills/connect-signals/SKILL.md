@@ -1,28 +1,23 @@
 ---
 name: connect-signals
-description: Audit and connect external engineering signal sources (monitoring, analytics, CI, helpdesks, issue trackers) for whatever stack this company uses, wiring webhooks or schedules without hardcoding tools.
+description: Connect project-scoped bug tracking, crash reporting, server monitoring, product analytics, and live verification signals to a Nessie project without false noise. Use when setting up engineering observability or clearing Project Overview readiness gaps.
 ---
 
-# Connect monitoring, analytics, and operational signals
+# Connect engineering signals to a project
 
-Every company runs a different stack. Never assume specific vendors — inspect what this team already connected and wire only the signals that drive real engineering decisions.
+Wire only the signals that genuinely help this project catch bugs, outages, and user friction — and mark irrelevant ones **Not needed** on the Project Overview card rather than connecting noise.
 
-## 1. Inventory what this team actually has
+## 1. Audit what the project actually needs
 
-- Call `tool_catalog` and check existing project triggers, board sources (`ticket_board_read`), and Project `development.md`.
-- Map coverage across five software-quality categories:
-  1. **Bug & issue tracking:** Native Nessie board, Linear, Jira, GitHub/GitLab/Forgejo Issues, Azure DevOps, ClickUp, or Asana.
-  2. **Crash & error reporting:** Sentry (load `connect-sentry` for detailed wiring) or equivalent error tracker.
-  3. **Server, infra & uptime monitoring:** Datadog, Grafana, New Relic, PagerDuty, Cloudflare, AWS, Google Cloud, Azure, or webhook alerts.
-  4. **Product analytics & customer feedback:** PostHog, Google Analytics, Intercom, Zendesk, Freshdesk, DeepCRM, HubSpot, or Clients.
-  5. **Build, CI & live verification:** Paired Nessie Computers, Git host CI, Builderella, and the project's live verification target.
+Check connected tools (`tool_catalog`) and read Project `development.md` (`kb_search` / `kb_page_read`) before recommending connectors:
+- **Bug tracking:** Native Nessie board Bug tickets, or a synced board source / project-scoped issue tracker (`Linear`, `Jira`, `GitHub`, `GitLab`, `Azure DevOps`) in **Project Settings → Boards**.
+- **Crash reporting:** Sentry webhook triage (`connect-sentry`) or a project-scoped crash tracker (`Sentry`, `Bugsnag`, `Rollbar`, `Crashlytics`) in **Admin → Apps**.
+- **Server monitoring:** Project-scoped observability apps (`Datadog`, `Grafana`, `New Relic`, `PagerDuty`, `Prometheus`, `Better Stack`) in **Admin → Apps** — not raw cloud hosting providers alone.
+- **Analytics & user demand:** Project-scoped product analytics/support apps (`PostHog`, `Google Analytics`, `Mixpanel`, `Amplitude`, `Intercom`, `Zendesk`, `Freshdesk`) or linked Clients tickets (`connect-clients-to-product`).
+- **Live verification:** Configure a deployment verification target in **Project Settings → Verification** so tickets can verify against live builds.
 
-## 2. Choose the right cadence per signal
+## 2. Scope connectors cleanly and record usage in `development.md`
 
-- **Real-time webhooks:** Production crashes, P1/uptime outages, CI breakages on main, security alerts → deduplicate and route to the Bugs/Ops epic immediately.
-- **Daily sweep (lightweight):** Failed scheduled runs, stuck PRs/merge queue items, error-rate spikes, or slow-query regressions → one concise morning digest or ticket bump if actionable; silence if clean.
-- **Weekly synthesis:** Product analytics funnels, customer demand trends, latency/cost drift, and dependency/security updates → one prioritized shortlist for human triage.
-
-## 3. Record wiring in Project `development.md`
-
-Document only active connections, their cadence, who owns each threshold, and any signal category the team explicitly marked **Not needed** so nobody re-pitches it. Remind the human that adding a new connector pauses confirmed standing machine access until re-confirmed.
+- Connect apps with **project scope** (or explicit project audience) and least-privilege read-only credentials so signals stay isolated to this project.
+- For checks that do not apply (e.g., a CLI library with no server monitoring), let a project member click **Not needed** on the Project Overview card.
+- Document which dashboards/queries the CTO should check during debugging or `promise-keeper` sweeps inside Project `development.md` (shared channel HTML `kb_draft_write` + human `kb_publish_request`).

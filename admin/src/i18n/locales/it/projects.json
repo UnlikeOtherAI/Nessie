@@ -1368,8 +1368,8 @@
     "pressure": {
       "title": "Urgenze clienti e produzione",
       "kinds": {
-        "sentry_crash": "Crash Sentry da esaminare",
-        "customer_ticket": "Cliente in attesa (Clienti)"
+        "sentry_crash": "Errore Sentry aperto",
+        "customer_ticket": "Ticket collegato a Clients"
       }
     },
     "corrections": {
@@ -1377,7 +1377,9 @@
       "review": "Apri documenti",
       "recurred_one": "Ripetuto {{count}} volta — trasformalo in un controllo",
       "recurred_many": "Ripetuto {{count}} volte — trasformalo in un controllo",
-      "recurred_other": "Ripetuto {{count}} volte — trasformalo in un controllo"
+      "recurred_other": "Ripetuto {{count}} volte — trasformalo in un controllo",
+      "markKept": "Rispettato",
+      "retire": "Ritira"
     }
   }
 }

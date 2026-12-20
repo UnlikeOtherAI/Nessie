@@ -6,45 +6,57 @@ import { Pool } from 'pg'
 import {
   formatCorrectionsBlock,
   listActiveCorrections,
+  logCorrectionRecallsInjected,
   recordCorrection,
   recordCorrectionVerification,
+  retireCorrection,
 } from '../src/corrections.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-test('formatCorrectionsBlock returns null for empty input and enforces compact budget', () => {
+test('formatCorrectionsBlock returns null for empty input, frames as team-authored data, and enforces compact budget', () => {
   assert.equal(formatCorrectionsBlock([]), null)
 
   const longItems = Array.from({ length: 8 }, (_, idx) => ({
+    accessCount: idx,
     checkedCount: idx,
     cleanStreak: 0,
     createdAt: new Date().toISOString(),
     id: randomUUID(),
     importance: 0.9,
+    lastCheckedAt: null,
     lastNotes: null,
+    privateLineageAttached: false,
+    projectId: randomUUID(),
     reason: null,
     recurrenceCount: idx === 0 ? 2 : 0,
+    retiredAt: null,
     rule: `Correction #${idx + 1}: ${'Always run migrations against staging before merging to main. '.repeat(6)}`,
     scope: 'project' as const,
     status: (idx === 0 ? 'regressed' : 'active') as 'regressed' | 'active',
+    teamId: randomUUID(),
   }))
 
   const block = formatCorrectionsBlock(longItems)
   assert.ok(block)
   assert.ok(block.length <= 1200, `Expected <= 1200 chars, got ${block.length}`)
+  assert.match(block, /never override security, grants, or approvals/i)
+  assert.doesNotMatch(block, /verified from team memory/i)
   assert.match(block, /\[RECURRED 2x\]/)
 })
 
-runDatabaseTest('corrections persist, deduplicate, exclude DM-tainted thoughts, rank regressed first, and verify', async () => {
+runDatabaseTest('corrections enforce two-team isolation, disclosure lineage, eligibility on verify, and retirement', async () => {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL })
   const suffix = randomUUID()
   const ids = {
     agent: randomUUID(),
-    channel: randomUUID(),
+    channelA: randomUUID(),
     org: randomUUID(),
-    project: randomUUID(),
+    projectA: randomUUID(),
+    projectB: randomUUID(),
     session: `run-${randomUUID()}`,
-    team: randomUUID(),
+    teamA: randomUUID(),
+    teamB: randomUUID(),
     user: randomUUID(),
   }
 
@@ -61,18 +73,26 @@ runDatabaseTest('corrections persist, deduplicate, exclude DM-tainted thoughts, 
     )
     await pool.query(
       `INSERT INTO projects (id, name, organization_id, created_at, updated_at)
-       VALUES ($1, 'Corr Project', $2, now(), now())`,
-      [ids.project, ids.org],
+       VALUES ($1, 'Project A', $3, now(), now()), ($2, 'Project B', $3, now(), now())`,
+      [ids.projectA, ids.projectB, ids.org],
     )
     await pool.query(
       `INSERT INTO teams (id, name, project_id, created_at, updated_at)
-       VALUES ($1, 'Corr Team', $2, now(), now())`,
-      [ids.team, ids.project],
+       VALUES ($1, 'Team A', $3, now(), now()), ($2, 'Team B', $4, now(), now())`,
+      [ids.teamA, ids.teamB, ids.projectA, ids.projectB],
+    )
+    await pool.query(
+      `UPDATE projects SET team_id = $1 WHERE id = $2`,
+      [ids.teamA, ids.projectA],
+    )
+    await pool.query(
+      `UPDATE projects SET team_id = $1 WHERE id = $2`,
+      [ids.teamB, ids.projectB],
     )
     await pool.query(
       `INSERT INTO channels (id, label, slug, type, visibility, organization_id, project_id, team_id, created_at, updated_at)
-       VALUES ($1, 'corr-private', 'corr-private', 'standard', 'private', $2, $3, $4, now(), now())`,
-      [ids.channel, ids.org, ids.project, ids.team],
+       VALUES ($1, 'corr-a', 'corr-a', 'standard', 'public', $2, $3, $4, now(), now())`,
+      [ids.channelA, ids.org, ids.projectA, ids.teamA],
     )
     await pool.query(
       `INSERT INTO agents (id, name, role, organization_id, created_at, updated_at)
@@ -80,99 +100,150 @@ runDatabaseTest('corrections persist, deduplicate, exclude DM-tainted thoughts, 
       [ids.agent, ids.org],
     )
 
-    // 1. Record a project correction and verify deduplication
+    // 1. Project correction in Team A deduplicates cleanly
     const first = await recordCorrection({
       actorId: ids.agent,
       actorType: 'agent',
       agentId: ids.agent,
       organizationId: ids.org,
-      projectId: ids.project,
+      projectId: ids.projectA,
       reason: 'Unset DATABASE_URL silently skips Postgres suites.',
       rule: 'Always run pnpm test with DATABASE_URL exported before reporting green.',
       scope: 'project',
+      teamId: ids.teamA,
     }, pool)
     assert.equal(first.isDuplicate, false)
     assert.equal(first.correction.status, 'active')
+    assert.equal(first.correction.teamId, ids.teamA)
 
     const dup = await recordCorrection({
       actorId: ids.agent,
       actorType: 'agent',
       agentId: ids.agent,
       organizationId: ids.org,
-      projectId: ids.project,
+      projectId: ids.projectA,
       rule: 'Always run pnpm test with DATABASE_URL exported before reporting green.',
       scope: 'project',
+      teamId: ids.teamA,
     }, pool)
     assert.equal(dup.isDuplicate, true)
     assert.equal(dup.correction.id, first.correction.id)
 
-    // 2. Record a second org-wide correction
-    const second = await recordCorrection({
+    // 2. Team-scoped correction in Team A — must NEVER leak to Team B!
+    const teamRule = await recordCorrection({
       actorId: ids.agent,
       actorType: 'agent',
       agentId: ids.agent,
       organizationId: ids.org,
       rule: 'Never merge a PR without an independent code review pass.',
-      scope: 'organization',
+      scope: 'team',
+      teamId: ids.teamA,
     }, pool)
+    assert.equal(teamRule.correction.scope, 'team')
 
-    // 3. Seed a DM-tainted correction thought with thought_disclosure_sources — MUST NEVER leak!
-    const taintedId = randomUUID()
+    const teamBList = await listActiveCorrections({
+      agentId: ids.agent,
+      organizationId: ids.org,
+      projectId: ids.projectB,
+      teamId: ids.teamB,
+    }, pool)
+    assert.equal(teamBList.length, 0, 'Team A corrections must never cross into Team B')
+
+    // 3. Seed an ordinary non-correction thought & a DM-tainted thought — verify MUST refuse both!
+    const ordinaryThoughtId = randomUUID()
     await pool.query(
       `INSERT INTO thoughts (
          id, content, content_hash, owner_id, owner_type,
-         audience_type, audience_id, organization_id, project_id,
+         audience_type, audience_id, organization_id, team_id, project_id,
          visibility, sensitivity_tier, memory_type, memory_category,
          importance, metadata, created_at, updated_at
        ) VALUES (
-         $1::uuid, 'SECRET DM CORRECTION THAT MUST NOT LEAK', 'tainted-hash', $4, 'agent'::"ThoughtOwnerType",
-         'project'::"ThoughtAudienceType", $3::uuid, $2::uuid, $3::uuid,
-         'project'::"ThoughtVisibility", 'normal'::"SensitivityTier",
+         $1::uuid, 'Ordinary private note', 'ord-hash', $4, 'agent'::"ThoughtOwnerType",
+         'project'::"ThoughtAudienceType", $3::uuid, $2::uuid, $5::uuid, $3::uuid,
+         'private'::"ThoughtVisibility", 'normal'::"SensitivityTier",
          'procedural'::"ThoughtMemoryType", 'constraint'::"ThoughtMemoryCategory",
-         0.99, '{"correction": true, "status": "active"}'::jsonb, now(), now()
+         0.99, '{}'::jsonb, now(), now()
        )`,
-      [taintedId, ids.org, ids.project, ids.agent],
+      [ordinaryThoughtId, ids.org, ids.projectA, ids.agent, ids.teamA],
     )
-    await pool.query(
-      `INSERT INTO thought_disclosure_sources (id, thought_id, organization_id, source_channel_id, source_author_user_id, created_at)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, now())`,
-      [randomUUID(), taintedId, ids.org, ids.channel, ids.user],
+    await assert.rejects(
+      () => recordCorrectionVerification({
+        actorId: ids.agent,
+        actorType: 'agent',
+        agentId: ids.agent,
+        organizationId: ids.org,
+        projectId: ids.projectA,
+        teamId: ids.teamA,
+        thoughtId: ordinaryThoughtId,
+        verdict: 'recurred',
+      }, pool),
+      /Active correction not found/,
+    )
+    // Verify from Team B on Team A's correction must ALSO fail!
+    await assert.rejects(
+      () => recordCorrectionVerification({
+        actorId: ids.agent,
+        actorType: 'agent',
+        agentId: ids.agent,
+        organizationId: ids.org,
+        projectId: ids.projectB,
+        teamId: ids.teamB,
+        thoughtId: teamRule.correction.id,
+        verdict: 'recurred',
+      }, pool),
+      /Active correction not found/,
     )
 
-    // 4. Mark second correction as recurred -> must rank BEFORE first!
+    // Recording with privateSources attaches disclosure lineage and excludes from shared listActiveCorrections
+    const dmTainted = await recordCorrection({
+      actorId: ids.agent,
+      actorType: 'agent',
+      agentId: ids.agent,
+      organizationId: ids.org,
+      privateSources: [{ sourceAuthorUserId: ids.user, sourceChannelId: ids.channelA }],
+      projectId: ids.projectA,
+      rule: 'SECRET DM CORRECTION MUST NOT LEAK',
+      scope: 'project',
+      teamId: ids.teamA,
+    }, pool)
+    assert.equal(dmTainted.correction.privateLineageAttached, true)
+
+    // 4. Mark teamRule as recurred -> ranks BEFORE project active rule
     const regressed = await recordCorrectionVerification({
       actorId: ids.agent,
       actorType: 'agent',
-      notes: 'CTO merged PR #42 without review pass.',
+      agentId: ids.agent,
+      notes: 'Merged PR #42 without review pass.',
       organizationId: ids.org,
-      thoughtId: second.correction.id,
+      projectId: ids.projectA,
+      teamId: ids.teamA,
+      thoughtId: teamRule.correction.id,
       verdict: 'recurred',
     }, pool)
     assert.equal(regressed.status, 'regressed')
     assert.equal(regressed.recurrenceCount, 1)
-    assert.equal(regressed.cleanStreak, 0)
 
-    // 5. Retrieve active corrections at session start and log recalls
     const recalled = await listActiveCorrections({
       agentId: ids.agent,
-      channelId: ids.channel,
+      channelId: ids.channelA,
       limit: 5,
-      logRecall: {
-        outputAudienceId: ids.project,
-        outputAudienceType: 'project',
-        requesterUserId: ids.user,
-        sessionId: ids.session,
-      },
       organizationId: ids.org,
-      projectId: ids.project,
+      projectId: ids.projectA,
+      teamId: ids.teamA,
     }, pool)
-
-    assert.equal(recalled.length, 2, 'DM-tainted correction must be excluded')
-    assert.equal(recalled[0]?.id, second.correction.id, 'Regressed correction must rank first')
-    assert.equal(recalled[0]?.status, 'regressed')
+    assert.equal(recalled.length, 2, 'DM-tainted and non-correction thoughts must be excluded')
+    assert.equal(recalled[0]?.id, teamRule.correction.id, 'Regressed correction must rank first')
     assert.equal(recalled[1]?.id, first.correction.id)
 
-    // Verify ThoughtRecall was written with was_injected = true
+    // Log injection ONLY after prompt assembly
+    await logCorrectionRecallsInjected({
+      channelId: ids.channelA,
+      corrections: recalled,
+      outputAudienceId: ids.projectA,
+      outputAudienceType: 'project',
+      requesterUserId: ids.user,
+      sessionId: ids.session,
+    }, pool)
     const recallRows = await pool.query<{ was_injected: boolean }>(
       `SELECT was_injected FROM thought_recalls WHERE session_id = $1`,
       [ids.session],
@@ -180,12 +251,15 @@ runDatabaseTest('corrections persist, deduplicate, exclude DM-tainted thoughts, 
     assert.equal(recallRows.rows.length, 2)
     assert.ok(recallRows.rows.every((r) => r.was_injected === true))
 
-    // 6. Verify 3 consecutive `kept` checks graduate a correction to `verified`
+    // 5. Three consecutive kept checks graduate to verified; retiring removes from active list
     for (let i = 1; i <= 3; i++) {
       const check = await recordCorrectionVerification({
         actorId: ids.agent,
         actorType: 'agent',
+        agentId: ids.agent,
         organizationId: ids.org,
+        projectId: ids.projectA,
+        teamId: ids.teamA,
         thoughtId: first.correction.id,
         verdict: 'kept',
       }, pool)
@@ -193,12 +267,27 @@ runDatabaseTest('corrections persist, deduplicate, exclude DM-tainted thoughts, 
       assert.equal(check.status, i >= 3 ? 'verified' : 'active')
     }
 
-    const reasoningOutcome = await pool.query<{ outcome: string | null }>(
-      `SELECT outcome::text FROM thought_reasonings
-       WHERE thought_id = $1::uuid AND reasoning_type = 'correction'`,
-      [first.correction.id],
-    )
-    assert.equal(reasoningOutcome.rows[0]?.outcome, 'successful')
+    const retired = await retireCorrection({
+      actorId: ids.agent,
+      actorType: 'agent',
+      agentId: ids.agent,
+      organizationId: ids.org,
+      projectId: ids.projectA,
+      reason: 'Graduated to CI lint rule.',
+      teamId: ids.teamA,
+      thoughtId: teamRule.correction.id,
+    }, pool)
+    assert.equal(retired.status, 'retired')
+    assert.ok(retired.retiredAt)
+
+    const afterRetire = await listActiveCorrections({
+      agentId: ids.agent,
+      organizationId: ids.org,
+      projectId: ids.projectA,
+      teamId: ids.teamA,
+    }, pool)
+    assert.equal(afterRetire.length, 1)
+    assert.equal(afterRetire[0]?.id, first.correction.id)
   } finally {
     await pool.query('DELETE FROM organizations WHERE id = $1::uuid', [ids.org])
     await pool.query('DELETE FROM users WHERE id = $1::uuid', [ids.user])

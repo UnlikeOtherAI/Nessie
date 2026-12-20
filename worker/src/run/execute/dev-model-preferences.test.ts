@@ -309,7 +309,7 @@ test('loadDevModelPreferencesPrompt appends observed fleet models & flags unveri
   const withFleet = await loadDevModelPreferencesPrompt(fakePrisma, {
     organizationId: orgId, teamId: teamA, includeFleetCatalog: true,
   })
-  assert.ok(withFleet?.includes("### Available Models & Providers Across This Team's Fleet"))
+  assert.ok(withFleet?.includes("### Cached Fleet Models Observed on This Team's Computers"))
   assert.ok(withFleet?.includes('2 T3 environments'))
   assert.ok(withFleet?.includes('`Claude Sonnet 4.6` (`claude-sonnet-4-6`)'))
   assert.ok(withFleet?.includes('`GPT-5.4` (`gpt-5.4`) [medium/high]'))

@@ -6,7 +6,10 @@ import type {
   ProjectDashboardPressureItem,
   ProjectDashboardPulseItem,
 } from '@nessie/schemas'
-import { useProjectQualityReadiness } from '../../../facades/projects/quality-readiness'
+import {
+  useProjectQualityReadiness,
+  useResolveProjectCorrection,
+} from '../../../facades/projects/quality-readiness'
 import { DashboardSectionCard, dashboardRowClass } from './DashboardSectionCard'
 
 type ProjectOperationalSignalsSectionProps = {
@@ -35,12 +38,16 @@ const ActionCard = ({ items }: { items: readonly ProjectDashboardActionItem[] })
               <span className="flex min-w-0 flex-1 items-start gap-2.5">
                 <span
                   aria-hidden="true"
-                  className={['mt-1.5 block h-2 w-2 shrink-0 rounded-full', dotClass(item.tone === 'stopped' ? 'danger' : 'warning')].join(' ')}
+                  className={[
+                    'mt-1.5 block h-2 w-2 shrink-0 rounded-full',
+                    dotClass(item.tone === 'stopped' ? 'danger' : 'warning'),
+                  ].join(' ')}
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-[color:var(--tx)]">{item.title}</span>
-                  <span className="block text-xs text-[color:var(--tx2)]">
+                  <span className="block truncate text-xs text-[color:var(--tx2)]">
                     {t(`operationalSignals.needsAction.kinds.${item.kind}`)}
+                    {item.detail ? ` · ${item.detail}` : ''}
                   </span>
                 </span>
               </span>
@@ -136,8 +143,18 @@ const PressureCard = ({ items }: { items: readonly ProjectDashboardPressureItem[
   )
 }
 
-const RegressedCorrectionsCard = ({ items }: { items: readonly ProjectDashboardCorrectionItem[] }) => {
+const RegressedCorrectionsCard = ({
+  canManage,
+  items,
+  projectId,
+}: {
+  canManage: boolean
+  items: readonly ProjectDashboardCorrectionItem[]
+  projectId: string
+}) => {
   const { t } = useTranslation('projects')
+  const resolveCorrection = useResolveProjectCorrection(projectId)
+
   return (
     <DashboardSectionCard count={items.length} title={t('operationalSignals.corrections.title')}>
       <ul
@@ -146,24 +163,54 @@ const RegressedCorrectionsCard = ({ items }: { items: readonly ProjectDashboardC
         data-operational-card="regressed-corrections"
       >
         {items.map((item) => (
-          <li key={item.id}>
-            <Link className={[dashboardRowClass, 'min-h-11 justify-between py-2 sm:min-h-0'].join(' ')} to={item.href}>
-              <span className="flex min-w-0 flex-1 items-start gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className={['mt-1.5 block h-2 w-2 shrink-0 rounded-full', dotClass('danger')].join(' ')}
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-[color:var(--tx)]">{item.rule}</span>
-                  <span className="block text-xs text-[color:var(--tx2)]">
-                    {t('operationalSignals.corrections.recurred', { count: item.recurrenceCount })}
-                  </span>
-                </span>
-              </span>
-              <span className="shrink-0 text-xs font-medium text-[color:var(--lnk)]">
-                {t('operationalSignals.corrections.review')}
-              </span>
-            </Link>
+          <li
+            className="flex flex-wrap items-start justify-between gap-2 px-3 py-2.5"
+            key={item.id}
+          >
+            <div className="flex min-w-0 flex-1 items-start gap-2.5">
+              <span
+                aria-hidden="true"
+                className={['mt-1.5 block h-2 w-2 shrink-0 rounded-full', dotClass('danger')].join(' ')}
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-[color:var(--tx)]">{item.rule}</p>
+                <p className="text-xs text-[color:var(--tx2)]">
+                  {t('operationalSignals.corrections.recurred', { count: item.recurrenceCount })}
+                  {item.lastNotes ? ` · ${item.lastNotes}` : ''}
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {canManage ? (
+                <>
+                  <button
+                    className="min-h-11 rounded px-2 py-1 text-xs font-medium text-[color:var(--lnk)] hover:bg-[color:var(--bg-hover)] disabled:opacity-50 sm:min-h-0"
+                    data-correction-action="kept"
+                    disabled={resolveCorrection.isPending}
+                    onClick={() => resolveCorrection.mutate({ thoughtId: item.id, action: 'kept' })}
+                    type="button"
+                  >
+                    {t('operationalSignals.corrections.markKept')}
+                  </button>
+                  <button
+                    className="min-h-11 rounded px-2 py-1 text-xs font-medium text-[color:var(--tx2)] hover:bg-[color:var(--bg-hover)] hover:text-[color:var(--tx)] disabled:opacity-50 sm:min-h-0"
+                    data-correction-action="retire"
+                    disabled={resolveCorrection.isPending}
+                    onClick={() => resolveCorrection.mutate({ thoughtId: item.id, action: 'retire' })}
+                    type="button"
+                  >
+                    {t('operationalSignals.corrections.retire')}
+                  </button>
+                </>
+              ) : (
+                <Link
+                  className="text-xs font-medium text-[color:var(--lnk)] hover:underline"
+                  to={item.href}
+                >
+                  {t('operationalSignals.corrections.review')}
+                </Link>
+              )}
+            </div>
           </li>
         ))}
       </ul>
@@ -173,10 +220,10 @@ const RegressedCorrectionsCard = ({ items }: { items: readonly ProjectDashboardC
 
 /**
  * Live operational signals on a project Overview:
- * - Needs your action (broken triggers, offline-computer holds, pending approvals)
- * - Live engineering pulse (active coding sessions, failed live verifications, Review)
- * - Customer & production pressure (unclaimed Sentry crashes, open Clients tickets)
- * - Repeated agent mistakes (regressed project corrections)
+ * - Needs your action (broken triggers, offline-computer holds, actionable approvals)
+ * - Live engineering pulse (live coding sessions, failed live verifications, Review)
+ * - Customer & production pressure (open Sentry crashes, Clients-linked tickets)
+ * - Repeated agent mistakes (regressed project corrections with inline Kept/Retire)
  *
  * Each card appears only when it carries live items and disappears completely when healthy.
  */
@@ -192,7 +239,14 @@ export const ProjectOperationalSignalsSection = ({
     data.engineeringPulse.length > 0 ? <PulseCard items={data.engineeringPulse} key="pulse" /> : null,
     data.pressure.length > 0 ? <PressureCard items={data.pressure} key="pressure" /> : null,
     data.regressedCorrections.length > 0
-      ? <RegressedCorrectionsCard items={data.regressedCorrections} key="corrections" />
+      ? (
+        <RegressedCorrectionsCard
+          canManage={data.canManage}
+          items={data.regressedCorrections}
+          key="corrections"
+          projectId={projectId}
+        />
+      )
       : null,
   ].filter(Boolean)
 

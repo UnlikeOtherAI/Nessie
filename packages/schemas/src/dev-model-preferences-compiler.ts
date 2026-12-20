@@ -416,12 +416,18 @@ export const compileDevFleetCatalogSummary = (
     byVendor.set(model.vendor, list)
   }
 
+  const latestObservedAt = sourceList.reduce<string | null>(
+    (latest, src) => (!latest || src.checkedAt > latest ? src.checkedAt : latest),
+    null,
+  )
+  const observedStamp = latestObservedAt ? ` (last cached ${latestObservedAt.slice(0, 16)}Z)` : ''
   const header = [
-    "### Available Models & Providers Across This Team's Fleet",
-    `Observed ${models.length} model${models.length === 1 ? '' : 's'} across ${computerIds.size} `
-      + `fleet source${computerIds.size === 1 ? '' : 's'}`
+    "### Cached Fleet Models Observed on This Team's Computers",
+    `Cached observations of ${models.length} model${models.length === 1 ? '' : 's'} across ${computerIds.size} `
+      + `source${computerIds.size === 1 ? '' : 's'}${observedStamp}`
       + (t3Count > 0 ? ` (${t3Count} T3 environment${t3Count === 1 ? '' : 's'})` : '')
-      + '. Call `dev_t3_readiness` when you need live provider status, options, or quota checks during planning.',
+      + '. Cached entries may include offline computers; run `dev_t3_readiness` (or `dev_machines`) '
+      + 'for live provider availability, efforts, and quotas before choosing models or reviewers.',
   ]
   const lines: string[] = [...header]
   let omitted = 0

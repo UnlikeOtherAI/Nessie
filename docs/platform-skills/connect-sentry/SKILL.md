@@ -1,27 +1,27 @@
 ---
 name: connect-sentry
-description: Wire Sentry crash reporting and error triage into a Nessie project board with webhook intake, project-to-epic routing, read-only Sentry MCP access, and bug-triage rules. Use when setting up Sentry or fixing broken Sentry triage.
+description: Guide a developer through connecting Sentry issue webhooks and read-only Sentry MCP access to a Nessie project using Nessie's exact signed-webhook contract. Use when wiring crash reporting or Sentry triage.
 ---
 
-# Connect Sentry to a project
+# Connect Sentry crash triage to a Nessie project
 
-Wire production errors straight from Sentry into structured, deduplicated board tickets without leaking personal tokens or flooding the board.
+Follow Nessie's exact Sentry intake contract — routing is structural (Sentry org + project slug → Nessie project, native board, Bug type, and epic), never based on error-message text or severity keyword rules.
 
-## 1. Inspect what is already wired
+## 1. Check what is already connected
 
-- Check existing triggers on this project for an active Sentry `Webhook` trigger (`Sentry` source), project-slug-to-epic routing, and any paused/broken trigger health.
-- Check `tool_catalog` for an active project-shared Sentry connection (`Sentry-Bearer`, read-only scope) — personal OAuth tokens cannot write into shared project tickets.
-- Check the target board (`ticket_board_read`) for a `Bugs` or `Sentry` epic and the intake column.
+- Inspect connected tools via `tool_catalog` to see if Sentry MCP read tools are already available, and check the project's board, Bug type, and epics via `project_structure_read` (when granted).
+- Ask the developer which Sentry organisation slug, Sentry project slug(s), and destination Nessie board + epic(s) should receive Bug tickets. (You cannot list existing triggers programmatically — ask if a Sentry webhook trigger already exists.)
 
-## 2. Walk the human through setup
+## 2. Walk the developer through the exact setup order
 
-Keep setup to concrete steps the human takes once:
-1. **Webhook trigger:** Create a `Webhook` trigger scoped to this project with source **Sentry**, copy the generated webhook URL and signing secret into Sentry's internal integration/webhook settings, and map each Sentry project slug to its board epic.
-2. **Read-only Sentry access:** Connect the Sentry app at project/team scope with a read-only bearer token (`Sentry-Bearer`) so the triage run can read stack traces, releases, and breadcrumbs without write privileges.
-3. **Intake rules in Project `development.md`:** Record severity thresholds (for example: create immediately on new unhandled exceptions or >N affected users; link/bump existing tickets on repeats; ignore known noise fingerprints).
+1. **Create the Sentry internal integration first:** In **Sentry → Settings → Developer Settings → Custom Integrations**, create an internal integration and copy its **Client Secret**.
+2. **Create the Nessie webhook trigger:** In **Agent → Schedule** or **Admin → Automations → Schedules and triggers**, create a **Webhook trigger** for the triage agent, choose **Webhook source: Sentry**, paste Sentry's **Client Secret** into Nessie's password field, and choose the **Nessie project, native board, Bug type, and one epic per Sentry project slug**. Place the trigger in a channel of that destination project.
+   - Default mode is **New and regressed issues** (`new_issues`, at most one follow-up per issue per UTC day). **Every error event** (`every_event`) also requires subscribing to `error` webhooks and a Sentry Business or Enterprise plan.
+3. **Copy Nessie's Webhook URL back into Sentry:** After creating the trigger, copy Nessie's generated **Webhook URL** into the Sentry custom integration and subscribe to `issue` webhooks.
+4. **Grant read-only investigation access:**
+   - Connect Sentry in **Admin → Apps** using a project-shared read-only integration token (for Sentry's remote MCP server, explicit-token auth uses `Sentry-Bearer`, not personal OAuth) and grant the triage agent only the read tools it needs.
+   - On the agent's **Access** tab, enable **Read Ticket** and **Update Ticket** so the unattended triage run can inspect the routed Bug and append findings without changing epic, type, or assignment.
 
-## 3. Operating cadence & recovery
+## 3. Verify with a real signed event
 
-- **Real-time (webhook):** Every incoming Sentry alert runs deduplicated triage (UUIDv5 per Sentry issue) — either creating one clean ticket with stack trace, release, and repro clues, or appending new occurrences to the existing ticket.
-- **Weekly review:** Group recurring low-severity noise and propose either a root-cause fix ticket or an explicit ignore rule.
-- **Recovery:** If the webhook secret expires or Sentry auth breaks, surface the exact trigger/app doorway (**Resume**, **Reauthorize**, or **Save client secret**) instead of retrying blindly.
+Remember `Run now` is unavailable for Sentry webhook triggers — verify by triggering or sending a real signed Sentry issue event and confirming one Bug ticket is created on the target board and epic.

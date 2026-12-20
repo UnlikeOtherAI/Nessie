@@ -1,26 +1,25 @@
 ---
 name: promise-keeper
-description: Define and run objective brownfield engineering promises (faster, cheaper, safer) with measurable oracles, clear cadences, and strict separation from greenfield discovery. Use when setting quality/SLO targets or running continuous improvement sweeps.
+description: Define measurable brownfield engineering promises (faster, cheaper, safer) with objective oracles and wire real scheduled sweeps without blurring into greenfield product changes. Use when setting SLO/quality targets or running brownfield improvement passes.
 ---
 
 # Keep brownfield engineering promises
 
-Separate **brownfield promises** (existing systems that must stay fast, reliable, cheap, and safe) from **greenfield discovery** (new product features that require human taste and grilling).
+Separate **brownfield promises** (existing systems staying fast, cheap, and safe under objective oracles) from **greenfield discovery** (new UX or contracts that require human taste and `grill-with-docs`).
 
-## 1. Write measurable promises in Project `development.md`
+## 1. Record measurable promises in Project `development.md`
 
-Keep a short **Promises** section (3–6 lines) where every promise names:
-- **Outcome:** Faster (latency, build time, bundle size), Cheaper (token/infra spend, query cost), or Safer (zero unhandled crashes, test coverage, auth/tenancy invariants).
-- **Objective oracle:** The exact command, metric, query, or monitoring view that proves pass vs breach (no vague adjectives like "fast" or "clean").
-- **Autonomy boundary:** What the CTO may fix and open a PR for automatically (two-way doors with deterministic verification) vs what must stop for human approval (one-way doors: schema, auth, billing, UX changes).
+Keep a short **Promises** block (3–6 lines) where each promise states:
+- **Outcome:** Faster (latency, build time, bundle size), Cheaper (token/infra spend, query count), or Safer (zero unhandled crashes, test/lint pass, auth/tenancy invariants).
+- **Objective oracle:** The exact command, metric, query, or `retro_run_traces` threshold that proves pass vs breach (never vague adjectives).
+- **Autonomy boundary:** Reversible two-way-door fixes the CTO may draft a PR for vs one-way doors (schema, auth, billing, UX) that stop for human decision.
 
-## 2. Operating cadence
+## 2. Wire real schedules — prose never schedules itself
 
-- **Continuous / per-PR:** Guard promises with deterministic repo checks (tests, lint, bundle budgets, typecheck) before review.
-- **Daily brownfield check:** Inspect connected monitoring, crash reports, and failed CI/evals against the project's promises. Open or update a ticket only on an actual breach — post nothing when every promise holds.
-- **Weekly improvement pass:** Pick at most 1–2 highest-leverage brownfield improvements (flaky test, hot slow query, recurring Sentry error, dead code, or bundle bloat) that improve an objective oracle, slice as one small ticket, and prove the before/after delta.
-- **Monthly rule pruning:** Review Team + Project `development.md` and remembered corrections (`correction_list`). Retire obsolete workarounds, merge overlapping rules, and graduate repeated prose rules into mechanical repo checks.
+Writing "check daily" in a doc runs nothing. To run recurring checks, ask a human to create a **Schedule trigger** in **Admin → Automations → Schedules and triggers** (or use `schedule_task` on an interactive turn if explicitly granted):
+- **Breach check:** Inspect connected monitoring/crash tickets, failed verifications, and `retro_run_traces` against the project's oracles. Open or update a ticket only on an actual breach — stay silent when every promise holds.
+- **Improvement & pruning pass:** Pick at most 1–2 concrete brownfield improvements with a measurable before/after delta, and run `retro` to retire stale rules (`correction_retire`) or graduate repeated rules into repo lints.
 
 ## 3. Never blur brownfield into greenfield
 
-If fixing a breach requires changing user-facing workflows, product semantics, or external contracts, stop the autonomous loop and route it through `grill-with-docs` and `to-spec` for human decision first.
+If fixing a breach changes user-facing workflows, product semantics, or external contracts, stop autonomous execution and route through `grill-with-docs` and `to-spec` first.

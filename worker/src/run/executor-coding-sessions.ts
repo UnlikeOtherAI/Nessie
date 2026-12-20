@@ -161,12 +161,12 @@ export const createExecutorCodingSessions = (input: {
   descriptors?: ToolSchemaDescriptor[]
   facts: ExecutorCodingSessionsFacts
   liveModelCatalog?: boolean
+  /** Appends team/project development.md and remembered corrections to coding_session_start tasks. */
+  enrichStartTask?: (task: string) => Promise<string>
   /**
    * The machine the coding sessions run on: each answer names its session's
    * viewer path. Absent for a `ticket.work` run, whose thread is a project room.
    */
-  /** Appends team/project development.md and remembered corrections to coding_session_start tasks. */
-  enrichStartTask?: (task: string) => Promise<string>
   executorId?: string
   /**
    * Every answer the bridge gives, before it is presented: a `ticket.work`

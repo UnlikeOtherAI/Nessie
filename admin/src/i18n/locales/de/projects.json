@@ -1368,15 +1368,17 @@
     "pressure": {
       "title": "Kunden- und Produktionsdruck",
       "kinds": {
-        "sentry_crash": "Ungeprüfter Sentry-Absturz",
-        "customer_ticket": "Kunde wartet (Kunden)"
+        "sentry_crash": "Offener Sentry-Absturz",
+        "customer_ticket": "Mit Clients verknüpftes Ticket"
       }
     },
     "corrections": {
       "title": "Wiederholte Agentenfehler",
       "review": "Dokumente prüfen",
       "recurred_one": "{{count}}-mal wiederholt — als feste Prüfung absichern",
-      "recurred_other": "{{count}}-mal wiederholt — als feste Prüfung absichern"
+      "recurred_other": "{{count}}-mal wiederholt — als feste Prüfung absichern",
+      "markKept": "Eingehalten",
+      "retire": "Entfernen"
     }
   }
 }

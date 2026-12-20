@@ -1378,8 +1378,8 @@
     "pressure": {
       "title": "Tlak z produkce a od zákazníků",
       "kinds": {
-        "sentry_crash": "Nezpracovaný pád ze Sentry",
-        "customer_ticket": "Čeká zákazník (Klienti)"
+        "sentry_crash": "Otevřený pád ze Sentry",
+        "customer_ticket": "Tiket propojený s Clients"
       }
     },
     "corrections": {
@@ -1388,7 +1388,9 @@
       "recurred_one": "Opakováno {{count}}× — převeďte na automatickou kontrolu",
       "recurred_few": "Opakováno {{count}}× — převeďte na automatickou kontrolu",
       "recurred_many": "Opakováno {{count}}× — převeďte na automatickou kontrolu",
-      "recurred_other": "Opakováno {{count}}× — převeďte na automatickou kontrolu"
+      "recurred_other": "Opakováno {{count}}× — převeďte na automatickou kontrolu",
+      "markKept": "Dodrženo",
+      "retire": "Vyřadit"
     }
   }
 }

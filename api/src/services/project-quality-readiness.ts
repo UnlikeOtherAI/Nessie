@@ -1,9 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import {
-  readProjectDashboardSignals,
-  type ProjectDashboardSignalsResult,
-} from './project-dashboard-signals.js'
-import { isSelectedTeam } from '@nessie/db'
+import { isSelectedTeam, knowledgeSpaceInTeamWhere } from '@nessie/db'
 import {
   PROJECT_QUALITY_CHECK_IDS,
   ProjectQualityReadinessSchema,
@@ -11,43 +7,32 @@ import {
   readRepositorySource,
   repositoryVerified,
   StoredProjectQualityPreferencesSchema,
+  type AuthorizedActionContext,
   type ProjectQualityCheckId,
   type ProjectQualityCheckItem,
   type ProjectQualityReadiness,
   type StoredProjectQualityPreferences,
   type UpdateProjectQualityReadinessBody,
 } from '@nessie/schemas'
+import {
+  isProjectSentryWebhookTrigger,
+  readProjectDashboardSignals,
+  type ProjectDashboardSignalsResult,
+} from './project-dashboard-signals.js'
 
 const SOFTWARE_BOARD_PROVIDERS = new Set(['github', 'gitlab', 'linear', 'jira', 'azure_devops'])
 const ISSUE_TRACKER_APPS = new Set([
   'linear', 'jira', 'github', 'gitlab', 'azure-devops', 'clickup', 'asana', 'bitbucket', 'trello',
 ])
-const CRASH_APPS = new Set(['sentry'])
-const MONITORING_APPS = new Set([
-  'datadog', 'grafana', 'new-relic', 'pagerduty', 'cloudflare',
-  'amazon-web-services', 'google-cloud', 'microsoft-azure',
-])
+const CRASH_APPS = new Set(['sentry', 'bugsnag', 'rollbar', 'crashlytics'])
+const MONITORING_APPS = new Set(['datadog', 'grafana', 'new-relic', 'pagerduty', 'prometheus', 'betterstack'])
 const ANALYTICS_DEMAND_APPS = new Set([
-  'posthog', 'google-analytics', 'intercom', 'zendesk', 'freshdesk', 'deep-crm', 'hubspot', 'salesforce', 'attio',
+  'posthog', 'google-analytics', 'mixpanel', 'amplitude', 'intercom', 'zendesk', 'freshdesk',
 ])
 const SOFTWARE_SIGNAL_APPS = new Set([
   'sentry', 'github', 'gitlab', 'bitbucket', 'linear', 'jira', 'azure-devops',
-  'datadog', 'grafana', 'new-relic', 'pagerduty', 'posthog', 'vercel', 'cloudflare', 't3-code',
+  'datadog', 'grafana', 'new-relic', 'pagerduty', 'posthog', 'vercel', 't3-code',
 ])
-
-const matchesCustomKeyword = (text: string, words: readonly string[]): boolean => {
-  const lower = text.trim().toLowerCase()
-  return words.some((word) => lower.includes(word))
-}
-
-const isSentryWebhookConfig = (config: unknown): boolean => {
-  if (!config || typeof config !== 'object' || Array.isArray(config)) return false
-  const rec = config as Record<string, unknown>
-  if (typeof rec.source === 'string' && rec.source.trim().toLowerCase() === 'sentry') return true
-  if (typeof rec.webhookSource === 'string' && rec.webhookSource.trim().toLowerCase() === 'sentry') return true
-  if (rec.sentry && typeof rec.sentry === 'object') return true
-  return false
-}
 
 const uniq = (values: readonly string[]): string[] =>
   [...new Set(values.map((value) => value.trim()).filter(Boolean))].slice(0, 12)
@@ -61,15 +46,13 @@ export type ProjectQualitySignals = {
   projectId: string
   hasLiveVerificationTarget: boolean
   boardSourceProviders: readonly string[]
-  activeTaskCount: number
-  hasBugTaskType: boolean
+  bugTaskCount: number
   hasSentryTrigger: boolean
   hasVerifiedRepoTrigger: boolean
   connectedApps: ReadonlyArray<{ name: string; label: string; projectScoped: boolean }>
-  hasProjectComputer: boolean
   hasDevThread: boolean
   hasDevelopmentDoc: boolean
-  hasActiveClientsEndpoint: boolean
+  hasLinkedClientsTickets: boolean
 }
 
 /**
@@ -90,36 +73,23 @@ export const evaluateProjectQualityReadiness = (
   let hasSoftwareApp = false
 
   for (const provider of signals.boardSourceProviders) bugSources.push(provider)
-  if (signals.hasBugTaskType || signals.activeTaskCount > 0) bugSources.push('Nessie Board')
+  if (signals.bugTaskCount > 0) bugSources.push('Nessie Board')
   if (signals.hasSentryTrigger) crashSources.push('Sentry Webhook')
-  if (signals.hasActiveClientsEndpoint) analyticsSources.push('Clients')
+  if (signals.hasLinkedClientsTickets) analyticsSources.push('Clients')
 
   for (const app of signals.connectedApps) {
+    if (!app.projectScoped) continue
     const slug = app.name.trim().toLowerCase()
     const label = app.label.trim() || app.name.trim()
-    const combined = `${slug} ${label}`
-    if (app.projectScoped && SOFTWARE_SIGNAL_APPS.has(slug)) hasSoftwareApp = true
+    if (SOFTWARE_SIGNAL_APPS.has(slug)) hasSoftwareApp = true
     if (ISSUE_TRACKER_APPS.has(slug)) bugSources.push(label)
-    if (CRASH_APPS.has(slug) || matchesCustomKeyword(combined, ['sentry', 'bugsnag', 'rollbar', 'crashlytics'])) {
-      crashSources.push(label)
-    }
-    if (
-      MONITORING_APPS.has(slug)
-      || matchesCustomKeyword(combined, ['datadog', 'grafana', 'new relic', 'pagerduty', 'uptime', 'prometheus'])
-    ) {
-      monitoringSources.push(label)
-    }
-    if (
-      ANALYTICS_DEMAND_APPS.has(slug)
-      || matchesCustomKeyword(combined, ['posthog', 'analytics', 'intercom', 'zendesk', 'freshdesk'])
-    ) {
-      analyticsSources.push(label)
-    }
+    if (CRASH_APPS.has(slug)) crashSources.push(label)
+    if (MONITORING_APPS.has(slug)) monitoringSources.push(label)
+    if (ANALYTICS_DEMAND_APPS.has(slug)) analyticsSources.push(label)
   }
 
   const hasSoftwareSignals = Boolean(
-    signals.hasProjectComputer
-    || signals.hasDevThread
+    signals.hasDevThread
     || signals.hasVerifiedRepoTrigger
     || signals.hasSentryTrigger
     || signals.hasLiveVerificationTarget
@@ -183,29 +153,28 @@ export const evaluateProjectQualityReadiness = (
 export const readProjectQualityReadiness = async (
   prisma: PrismaClient,
   input: {
-    organizationId: string
-    teamId: string | null | undefined
-    projectId: string
-    userId?: string | null
-    liveVerificationTarget: unknown
+    actorContext: AuthorizedActionContext
     canManage: boolean
+    liveVerificationTarget: unknown
+    liveVerificationTargetRevision: number
+    organizationId: string
+    projectId: string
+    teamId: string | null | undefined
   },
 ): Promise<ProjectQualityReadiness> => {
-  const { organizationId, teamId, projectId, canManage } = input
+  const { actorContext, organizationId, teamId, projectId, canManage } = input
   const settingKey = projectQualitySettingKey(projectId)
   const hasTeam = isSelectedTeam(teamId)
 
   const [
     settingRow,
     boardSources,
-    activeTaskCount,
-    bugTaskType,
+    bugTaskCount,
     webhookTriggers,
     mcpInstances,
-    projectComputerCount,
     devThreadCount,
     devDocCount,
-    activeClientsCount,
+    linkedClientsTicketCount,
     dashboardSignals,
   ] = await Promise.all([
     hasTeam
@@ -220,26 +189,22 @@ export const readProjectQualityReadiness = async (
       take: 20,
     }),
     prisma.task.count({
-      where: { organizationId, projectId, archivedAt: null },
-    }),
-    prisma.taskType.findFirst({
       where: {
         organizationId,
         projectId,
-        OR: [{ systemNameKey: 'bug' }, { normalizedName: 'bug' }],
+        archivedAt: null,
+        type: { OR: [{ systemNameKey: 'bug' }, { normalizedName: 'bug' }] },
       },
-      select: { id: true },
     }),
     prisma.agentTrigger.findMany({
       where: {
         type: 'webhook',
-        scopeProjectId: projectId,
         enabled: true,
         retiredAt: null,
         agent: { organizationId, deletedAt: null },
       },
-      select: { config: true },
-      take: 50,
+      select: { config: true, scopeProjectId: true },
+      take: 100,
     }),
     prisma.mcpServerInstance.findMany({
       where: {
@@ -248,12 +213,6 @@ export const readProjectQualityReadiness = async (
         OR: [
           { scopeType: 'project', scopeId: projectId },
           { audienceProjectIds: { has: projectId } },
-          ...(hasTeam
-            ? [
-              { scopeType: 'team' as const, scopeId: teamId },
-              { audienceTeamId: teamId, audienceAllProjects: true },
-            ]
-            : []),
         ],
       },
       select: {
@@ -262,51 +221,65 @@ export const readProjectQualityReadiness = async (
         audienceProjectIds: true,
         catalogEntry: { select: { name: true, label: true } },
       },
-      take: 80,
-    }),
-    prisma.executorProjectAccess.count({
-      where: {
-        projectId,
-        executor: {
-          organizationId,
-          removedAt: null,
-          status: { notIn: ['revoked', 'pending_pairing'] },
-        },
-      },
+      take: 60,
     }),
     hasTeam
       ? prisma.devThreadLink.count({ where: { organizationId, teamId, projectId } })
       : Promise.resolve(0),
-    prisma.knowledgePage.count({
-      where: {
-        organizationId,
-        projectId,
-        deletedAt: null,
-        publishedVersionId: { not: null },
-        visibility: { not: 'private' },
-        title: { in: ['development.md', 'developer.md'], mode: 'insensitive' },
-        space: { visibility: { not: 'private' } },
-      },
-    }),
     hasTeam
-      ? prisma.commsEndpoint.count({
-        where: { organizationId, teamId, status: { not: 'disconnected' } },
+      ? prisma.knowledgePage.count({
+        where: {
+          organizationId,
+          projectId,
+          deletedAt: null,
+          documentRole: 'knowledge',
+          kind: 'document',
+          privateToAgentId: null,
+          status: 'published',
+          visibility: { not: 'private' },
+          title: { in: ['development.md', 'developer.md'], mode: 'insensitive' },
+          publishedVersion: {
+            is: {
+              body: { not: null },
+              disclosureSources: { none: {} },
+            },
+          },
+          space: {
+            AND: [knowledgeSpaceInTeamWhere(teamId, null)],
+            deletedAt: null,
+            organizationId,
+            ownerAgentId: null,
+            privateToAgentId: null,
+            sensitivityTier: { not: 'restricted' },
+            visibility: { in: ['organization', 'team', 'project'] },
+          },
+        },
       })
       : Promise.resolve(0),
+    prisma.commsConversationTicket.count({
+      where: {
+        organizationId,
+        taskId: { not: null },
+        task: { projectId, archivedAt: null },
+      },
+    }),
     readProjectDashboardSignals(prisma, {
+      actorContext,
+      liveVerificationTargetRevision: input.liveVerificationTargetRevision,
       organizationId,
       teamId,
       projectId,
-      userId: input.userId,
     }),
   ])
 
   let hasSentryTrigger = false
   let hasVerifiedRepoTrigger = false
   for (const trigger of webhookTriggers) {
-    if (isSentryWebhookConfig(trigger.config)) hasSentryTrigger = true
-    const repo = readRepositorySource(trigger.config)
-    if (repo && repositoryVerified(repo)) hasVerifiedRepoTrigger = true
+    if (isProjectSentryWebhookTrigger(trigger.config, projectId)) hasSentryTrigger = true
+    if (trigger.scopeProjectId === projectId) {
+      const repo = readRepositorySource(trigger.config)
+      if (repo && repositoryVerified(repo)) hasVerifiedRepoTrigger = true
+    }
   }
 
   const connectedApps = mcpInstances.map((instance) => ({
@@ -322,15 +295,13 @@ export const readProjectQualityReadiness = async (
       projectId,
       hasLiveVerificationTarget: Boolean(input.liveVerificationTarget),
       boardSourceProviders: boardSources.map((source) => source.provider),
-      activeTaskCount,
-      hasBugTaskType: Boolean(bugTaskType),
+      bugTaskCount,
       hasSentryTrigger,
       hasVerifiedRepoTrigger,
       connectedApps,
-      hasProjectComputer: projectComputerCount > 0,
       hasDevThread: devThreadCount > 0,
       hasDevelopmentDoc: devDocCount > 0,
-      hasActiveClientsEndpoint: activeClientsCount > 0,
+      hasLinkedClientsTickets: linkedClientsTicketCount > 0,
     },
     parsePreferences(settingRow?.value),
     canManage,
@@ -349,45 +320,47 @@ export const updateProjectQualityPreferences = async (
   },
 ): Promise<StoredProjectQualityPreferences> => {
   const key = projectQualitySettingKey(input.projectId)
-  const existing = await prisma.scopedSetting.findFirst({
-    where: { organizationId: input.organizationId, scope: 'team', teamId: input.teamId, key },
-    select: { id: true, value: true },
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.scopedSetting.findFirst({
+      where: { organizationId: input.organizationId, scope: 'team', teamId: input.teamId, key },
+      select: { id: true, value: true },
+    })
+    const current = parsePreferences(existing?.value)
+    const dismissed = new Set<ProjectQualityCheckId>(current.dismissed)
+    if (input.patch.dismissCheckId) dismissed.add(input.patch.dismissCheckId)
+    if (input.patch.restoreCheckId) dismissed.delete(input.patch.restoreCheckId)
+
+    const next: StoredProjectQualityPreferences = {
+      hidden: input.patch.hidden !== undefined
+        ? input.patch.hidden
+        : input.patch.enabled === true
+          ? false
+          : current.hidden,
+      enabled: input.patch.enabled !== undefined
+        ? input.patch.enabled
+        : input.patch.hidden === true
+          ? false
+          : current.enabled,
+      dismissed: PROJECT_QUALITY_CHECK_IDS.filter((id) => dismissed.has(id)),
+    }
+
+    if (existing) {
+      await tx.scopedSetting.update({
+        where: { id: existing.id },
+        data: { value: next, updatedByUserId: input.updatedByUserId },
+      })
+    } else {
+      await tx.scopedSetting.create({
+        data: {
+          organizationId: input.organizationId,
+          scope: 'team',
+          teamId: input.teamId,
+          key,
+          value: next,
+          updatedByUserId: input.updatedByUserId,
+        },
+      })
+    }
+    return next
   })
-  const current = parsePreferences(existing?.value)
-  const dismissed = new Set<ProjectQualityCheckId>(current.dismissed)
-  if (input.patch.dismissCheckId) dismissed.add(input.patch.dismissCheckId)
-  if (input.patch.restoreCheckId) dismissed.delete(input.patch.restoreCheckId)
-
-  const next: StoredProjectQualityPreferences = {
-    hidden: input.patch.hidden !== undefined
-      ? input.patch.hidden
-      : input.patch.enabled === true
-        ? false
-        : current.hidden,
-    enabled: input.patch.enabled !== undefined
-      ? input.patch.enabled
-      : input.patch.hidden === true
-        ? false
-        : current.enabled,
-    dismissed: PROJECT_QUALITY_CHECK_IDS.filter((id) => dismissed.has(id)),
-  }
-
-  if (existing) {
-    await prisma.scopedSetting.update({
-      where: { id: existing.id },
-      data: { value: next, updatedByUserId: input.updatedByUserId },
-    })
-  } else {
-    await prisma.scopedSetting.create({
-      data: {
-        organizationId: input.organizationId,
-        scope: 'team',
-        teamId: input.teamId,
-        key,
-        value: next,
-        updatedByUserId: input.updatedByUserId,
-      },
-    })
-  }
-  return next
 }

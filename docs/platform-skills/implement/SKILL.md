@@ -1,12 +1,27 @@
 ---
 name: implement
-description: Supervise a single ticket implementation in a fresh coding session using auto-loaded team and project development.md guidelines plus remembered corrections, TDD, and verification before review.
+description: Implement an agreed ticket or spec end-to-end using dedicated worktrees, targeted TDD, real verification, and clean PRs via Nessie Computers or T3 Code sessions. Use when executing coding work.
 ---
 
-# Implement a ticket
+# Implement cleanly and verify end-to-end
 
-1. **Ground first:** Read the ticket, its linked spec, the auto-loaded team + project `development.md` guidelines (project overrides team), any retrieved past corrections, and the team's observed fleet models/providers (call `dev_t3_readiness` or `dev_machines` if live provider/quota details are needed).
-2. **Brief one fresh coding session (`coding_session_start`):** Include the goal, acceptance criteria, agreed seams, and required checks (team/project `development.md` and remembered corrections attach automatically). When briefing TDD or PR structure, read [TDD inside coding sessions](references/tdd.md) or [Pull request brief](references/pr.md).
-3. **Stay focused:** Let the coding session edit, run focused tests, and iterate inside its worktree; post a brief ticket update and wait for session wake.
-4. **Verify before handoff:** Call `coding_session_review` after the final change. Never claim a session started, tests passed, or a PR merged without tool evidence.
-5. **Respect merge danger:** Follow the team's review and merge rules in `development.md`; park one-way doors (migrations, auth, billing, policy) in Review for a person.
+Execute the agreed scope without drift, silent shortcuts, or unverified claims.
+
+## 1. Check context and choose the right execution path
+
+- Team + Project `development.md` and active corrections auto-load at session start and into both `coding_session_start` and `dev_thread_start`. Read the ticket (`ticket_read`) and any linked spec before starting.
+- **Interactive planning turn (not `ticket.work`):** Call `dev_t3_readiness` if you need live T3 environment/provider/quota preflight before launching work.
+- **`ticket.work` run:** Never call `dev_t3_readiness` (it returns `ticket_run_unsupported`). Use the ticket's admitted T3 tools (`dev_thread_start`, `dev_thread_send`, `dev_thread_review`, `dev_thread_publish`) or paired computer sessions (`coding_session_start`, `coding_session_wait`, `coding_session_review`) following **Dev → Model Preferences** and `development.md`.
+- If a required tool or machine grant is missing, stop and report the exact blocker — never fabricate progress.
+
+## 2. Build in small, verified slices
+
+- Follow `references/tdd.md` for business logic, state machines, and bugfixes (skip heavy TDD ceremony for trivial copy/CSS tweaks).
+- Never copy throwaway prototype hacks verbatim into production PRs — reimplement cleanly against repo conventions.
+- Keep diffs focused on the ticket scope; fix root causes instead of adding speculative fallbacks or workaround comments.
+
+## 3. Verify and prepare the PR
+
+- Follow `references/pr.md` for verification, stacked two-way-door PRs, and anti-slop PR hygiene.
+- Verify UI changes against the critical user flows in `development.md` (desktop + mobile) and backend changes against real tests/lints before opening or marking a PR ready.
+- Run `code-review` (using the team's configured `Review` seats) before handoff.

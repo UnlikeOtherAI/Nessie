@@ -12,6 +12,7 @@ import { digest, matchingProjects, startArgs, ticketWorkspaces, type WorkspaceRe
 import { currentWriter, launchGrant, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
 import { coordinationScope, registerCoordination, retireCoordination, readTicketSpecialistSources } from './dev-ticket-coordination.js'
+import { enrichCodingSessionStartTask } from './execute/session-corrections.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: unknown, connect = devT3Connection,
@@ -25,6 +26,25 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId)) throw new Error('Ticket authority changed.')
   const sourceIds = input.sourceDelegationIds ?? []
   if (!input.coordination && sourceIds.length) throw new Error('Specialist sources require a coordinated ticket session.')
+  const launchMessage = input.coordination
+    ? input.message
+    : await enrichCodingSessionStartTask(
+      ctx.memoryCaptureConfig?.pool,
+      {
+        agentId: ctx.agentId,
+        channelId: ctx.channel.id,
+        organizationId,
+        projectId,
+        requesterUserId: ctx.run.originatingUserId ?? null,
+        runId: ctx.run.id,
+        sessionId: ctx.run.threadId,
+        teamId,
+      },
+      input.message,
+      prisma,
+      ctx.consumedSources,
+      19_500,
+    )
   const lineage = outgoingTicketLineage(projectId, ctx.consumedSources, sourceIds)
   const fence = await ticketWriterFence(prisma, workId)
   if (!fence || fence.agentId !== ctx.agentId || fence.teamId !== teamId || fence.projectId !== projectId
@@ -88,17 +108,25 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       SELECT choices FROM workflow_writer_requests WHERE work_unit_id = ${unit.id}::uuid
         AND request_key = ${requestKey}::uuid`
     const supplied = [input.modelSelection, ...input.alternatives]
-    const index = supplied.findIndex(choice => choice.choiceId === plan.choice.choiceId && choice.model === plan.choice.model)
+    const index = supplied.findIndex(
+      (choice) => choice.choiceId === plan.choice.choiceId && choice.model === plan.choice.model,
+    )
     const expected = request?.choices[index]
-    if (!request || !expected || !original && (
-      index !== plan.exhausted.length || supplied.length !== request.choices.length ||
-      supplied.some((choice, i) => request.choices[i]?.model !== 'inherit' && choice.model !== request.choices[i]?.model) ||
-      expected.effort !== 'inherit' && expected.effort !== plan.checked.effort))
+      if (
+        !request || !expected || !original && (
+          index !== plan.exhausted.length || supplied.length !== request.choices.length ||
+          supplied.some((choice, i) =>
+            request.choices[i]?.model !== 'inherit' && choice.model !== request.choices[i]?.model) ||
+          expected.effort !== 'inherit' && expected.effort !== plan.checked.effort
+        )
+      )
       throw new Error('Workflow writer choice or quota receipt changed.')
     branch = unit.branch
   }
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
-  const intent: LaunchIntent = { family: monitorProvider(plan.checked.driver), sealedStart, transfer, grant, policy: digest(route), launchLineage: lineage,
+  const intent: LaunchIntent = {
+    family: monitorProvider(plan.checked.driver), sealedStart, transfer, grant,
+    policy: digest(route), launchLineage: lineage,
     instanceId: env.instanceId, environmentId,
     t3ProjectId: input.t3ProjectId, repository: route.repository, choice: plan.choice, exhausted: plan.exhausted,
     checkedAt: plan.checked.checkedAt, reason: input.selectionReason, effort: plan.checked.effort,
@@ -142,7 +170,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         throw new Error('Ticket authority changed.')
       }
       const sent = await plan.client.launch({ clientRequestId: link.id,
-        ...(input.coordination ? {} : { message: input.message }),
+        ...(input.coordination ? {} : { message: launchMessage }),
         title: input.title.slice(0, 135) + ' [' + link.id + ']',
         projectId: input.t3ProjectId, runtimeMode: 'approval-required', modelSelection: plan.checked.modelSelection,
         workspaceStrategy: { type: 'worktree', baseRef: transfer?.head ?? 'origin/' + route.repository.base,

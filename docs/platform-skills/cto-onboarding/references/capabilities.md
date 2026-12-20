@@ -1,17 +1,10 @@
-# Optional engineering capabilities
+# Optional Nessie Engineering Capabilities
 
-Everything here is optional. Suggest a row only when the developer asks what you can use or recommend, or when a concrete gap blocks work. Record every "no" in team or project `development.md` so you never re-pitch it.
+Load this reference only when the developer asks what tools or integrations Nessie supports, or when a concrete blocker requires setting one up.
 
-| Need | Options | How the team wires it in Nessie |
-| --- | --- | --- |
-| Coding & repo edits | Paired Nessie Computer (Claude Code or Codex sessions), GitHub / Forgejo / GitLab MCP | Pair a computer in Admin → Computers and share with the agent, or add a Git MCP connector |
-| Local dev / multi-agent harness | T3 Code or local CLI sessions on a paired computer | Runs alongside paired computer roots; optional |
-| Heavy / multi-OS builds & tests | Builderella (when the repo has a recipe) or existing CI | Connect Builderella MCP or run via CLI on a paired computer |
-| Work tracking | Nessie Boards (native or mirrored), Linear, GitHub / Forgejo Issues, Jira | Connect a board source in Project → Board settings, or grant an MCP connector |
-| Hands-off ticket pickup | `ticket_changed` trigger + Standing Machine Access | Configure from a board column menu; computer owner confirms once |
-| UI & native verification | Headless Playwright, Browser, Xcode Simulator / Android Emulator | Run via coding session / CI on a paired computer, or grant Browser access in Agent → Access |
-| Crash & error reporting | Sentry (or equivalent error tracker) | Load `connect-sentry` to wire a Sentry webhook trigger + project-shared read-only token |
-| Server monitoring & analytics | Datadog, Grafana, New Relic, PagerDuty, PostHog, Google Analytics | Load `connect-signals` to connect monitoring/analytics apps and choose cadences |
-| Customer demand & support bugs | Nessie Clients, DeepCRM, HubSpot, Intercom, Zendesk, Freshdesk | Load `connect-clients-to-product` to link bug tickets and run weekly demand synthesis |
-| Spec-edit wakeups | Project `document_changed` trigger | Watch specs and playbooks in Project Docs so edits reach active work |
-| Other systems | Any MCP connector | Add via Personal Assistant or Admin → Apps (warn: pauses live standing access until re-confirmed) |
+- **Paired Nessie Computers:** Local machines with repo checkouts, local MCPs, and Claude Code / Codex coding sessions.
+- **T3 Code Environments:** Hosted or local coding-agent worktrees with model/effort selection configured in **Dev → Model Preferences** (including multi-seat `Review` rows).
+- **Per-Agent Skill Selection:** Enable or disable individual published skills per agent on **Agent → Skills** (platform defaults live in **Admin → Advanced → Skills**).
+- **Verification & Preview:** Headless Playwright, local simulators, and **Project Settings → Verification** for live deployment checks.
+- **Signal Connectors:** Sentry issue webhooks (`connect-sentry`), issue trackers/boards, monitoring/analytics apps (`connect-signals`), and Clients ticket links (`connect-clients-to-product`).
+- **Automations:** Event-driven `ticket_changed` triggers, webhooks, and scheduled triggers in **Admin → Automations → Schedules and triggers** (or `schedule_task` on interactive turns when granted).

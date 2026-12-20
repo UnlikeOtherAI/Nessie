@@ -4,13 +4,18 @@ export {
   DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
   formatCorrectionsBlock,
   listActiveCorrections,
+  logCorrectionRecallsInjected,
   recordCorrection,
   recordCorrectionVerification,
+  retireCorrection,
   type CorrectionRecord,
+  type CorrectionScope,
   type CorrectionStatus,
   type ListActiveCorrectionsInput,
+  type LogCorrectionRecallsInput,
   type RecordCorrectionInput,
   type RecordCorrectionVerificationInput,
+  type RetireCorrectionInput,
 } from './corrections.js'
 export { sourceNames as consolidationSourceNames } from './consolidation-writes.js'
 export { embedForCapture, getEmbedding } from './embed.js'

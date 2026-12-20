@@ -1,18 +1,17 @@
 ---
 name: to-spec
-description: Turn aligned engineering design decisions into a concise Project Docs specification with user stories, agreed test seams, and out-of-scope boundaries before slicing tickets.
+description: Turn an aligned design or grilling conversation into a concise, testable specification with concrete examples, clear boundaries, and verification proof. Use after alignment and before slicing tickets or coding.
 ---
 
-# Write a specification
+# Turn alignment into a concise spec
 
-Synthesize decisions already agreed in grilling — do not re-interview settled questions.
+Write the shortest spec that leaves zero ambiguity on what matters. Do not pad reversible details into a wall of prose.
 
-Before finalizing technical execution assumptions, check the team's observed fleet models, providers, and connected tools (`dev_t3_readiness`, `dev_machines`, `tool_catalog`) so the spec fits what this company actually runs.
-
-Draft a Project Knowledge Document (`kb_draft_write` + `kb_publish_request`) containing:
-1. **Problem & outcome:** Why this matters, whether it is greenfield discovery or brownfield promise improvement, and what a person can reach when done.
-2. **User stories & behavior:** Observable flows, edge cases, and explicit **Out of scope**.
-3. **Key decisions & module seams:** Interfaces, boundaries, and highest-leverage test seams (avoid brittle file paths or code snippets).
-4. **Risk & verification:** One-way vs two-way doors and what proof closes the work.
-
-Confirm the test seams with the developer before slicing tickets.
+1. **Size to risk:** Small two-way doors need a 5-line brief; schemas, auth/tenancy changes, and multi-ticket features get a full spec in Knowledge Docs (authored in a shared channel via HTML `kb_draft_write` + human `kb_publish_request` if shared) or the ticket/epic description.
+2. **Use concrete examples over prose:** For business logic, permissions, state transitions, or edge cases, write a compact **input → expected outcome** table (Example Mapping) instead of paragraphs of acceptance criteria.
+3. **Name the boundaries explicitly:**
+   - **Data & auth/tenancy:** Team/project scope, disclosure rules, and irreversible schema/API doors.
+   - **Out of scope:** Explicitly list what this change will NOT touch.
+   - **Verification proof:** Exact tests, lints, and live UI/API flows (desktop + mobile if UI changed) that prove completion.
+4. **Check live planning fleet only when needed:** On an interactive planning turn (never inside `ticket.work`, where `dev_t3_readiness` is unsupported), call `dev_t3_readiness` if model/machine capacity affects how the work will be executed.
+5. **Get one explicit sign-off** on irreversible doors before calling `to-tickets` or starting implementation.
