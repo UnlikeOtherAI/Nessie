@@ -49,8 +49,16 @@ struct ConversationExample: View {
       author: message.author, time: message.time,
       avatar: NessieAvatar(
         name: message.author, icon: message.isAgent ? .bot : nil, shape: message.isAgent ? .tile : .circle),
-      text: message.text, tag: message.isAgent ? "Agent" : nil, state: state, reactions: message.reactions,
-      menu: [[NessieMenuItem("Reply in thread", icon: .reply) {}, NessieMenuItem("Copy text", icon: .copy) {}]])
+      tag: message.isAgent ? "Agent" : nil, state: state, reactions: message.reactions,
+      menu: [[NessieMenuItem("Reply in thread", icon: .reply) {}, NessieMenuItem("Copy text", icon: .copy) {}]]
+    ) {
+      // NessieRichText uses the message content slot so links stay in the paragraph.
+      if message.id == 3 {
+        RichTextSample()
+      } else {
+        Text(message.text).nessieText(.body, .ink)
+      }
+    }
   }
 
   var body: some View {

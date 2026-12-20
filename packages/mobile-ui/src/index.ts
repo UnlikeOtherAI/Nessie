@@ -76,3 +76,5 @@ export * from './screens/NessieSheet'
 // Conversation
 export type { NessieConversationRowProps } from './conversation/conversationRow'
 export * from './conversation/NessieMessage'
+export { NessieRichText } from './theme/NessieRichText'
+export type { NessieRichRun } from './theme/NessieRichText'

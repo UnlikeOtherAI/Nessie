@@ -132,7 +132,11 @@ internal fun ConversationExample(onBack: () -> Unit) {
                         shape = if (message.isAgent) NessieAvatarShape.Tile else NessieAvatarShape.Circle,
                     )
                 },
-                text = message.text,
+                text = message.text.takeUnless { message.id == 3 },
+                // NessieRichText uses the message content slot so links stay in the paragraph.
+                content = {
+                    if (message.id == 3) RichTextSample()
+                },
                 tag = if (message.isAgent) "Agent" else null,
                 state = state,
                 reactions = message.reactions,
