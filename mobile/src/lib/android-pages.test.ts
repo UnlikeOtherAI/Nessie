@@ -3,11 +3,20 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
-  AndroidAdmissions, androidLaunchTimeout, androidPageColumns, androidPageTab,
+  AndroidAdmissions, androidLaunchFallback, androidLaunchTimeout, androidPageColumns, androidPageTab,
   isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab,
   recordNativeDestination, returningCreation, returningMenu, returningSection, returningTab,
 } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
+
+test('a late cached menu starts one native restore while a live page keeps its presentation deadline', () => {
+  assert.deepEqual(androidLaunchFallback(false, true, false, false, false), { native: true, delay: 4000 })
+  assert.equal(androidLaunchFallback(false, true, false, true, false), null)
+  assert.equal(androidLaunchFallback(false, true, false, false, true), null)
+  assert.equal(androidLaunchFallback(false, true, true, false, false), null)
+  assert.equal(androidLaunchFallback(true, false, false, false, false), null)
+  assert.deepEqual(androidLaunchFallback(false, false, false, false, false), { native: false, delay: 700 })
+})
 
 test('Channels creation menu actions reach the native forms before Admin starts', () => {
   for (const action of ['project', 'ticket', 'channel', 'message', 'channel:p-1']) {

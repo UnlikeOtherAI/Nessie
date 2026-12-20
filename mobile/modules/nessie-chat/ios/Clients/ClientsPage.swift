@@ -20,7 +20,16 @@ private struct ClientsPageVisibility: EnvironmentKey {
   static let defaultValue = false
 }
 
+private struct InboxDraftActivity: EnvironmentKey {
+  static let defaultValue: (Bool) -> Void = { _ in }
+}
+
 extension EnvironmentValues {
+  var inboxDraftActivity: (Bool) -> Void {
+    get { self[InboxDraftActivity.self] }
+    set { self[InboxDraftActivity.self] = newValue }
+  }
+
   var nativeClientsPageVisible: Bool {
     get { self[ClientsPageVisibility.self] }
     set { self[ClientsPageVisibility.self] = newValue }
@@ -77,7 +86,9 @@ struct ClientsPage: View {
     case .dashboard: ClientsWorkPage(api: api, route: path, navigate: navigate)
     case .contacts: ClientsContactsPage(api: api, route: path, navigate: navigate)
     case .records, .businesses: ClientsRecordsPage(api: api, route: path, navigate: navigate)
-    case .inbox: ClientsInboxPage(api: api, route: path, navigate: navigate)
+    case .inbox:
+      ClientsInboxPage(api: api, route: path, navigate: navigate)
+        .environment(\.inboxDraftActivity, { action("defer-push", $0 ? "true" : "false") })
     case .outreach, .outbox: ClientsOutreachPage(api: api, route: path, navigate: navigate)
     case .newsletter, .newsletterContent: ClientsNewsletterPage(api: api, route: path, navigate: navigate)
     case .accounts, .connect: ClientsAccountsPage(api: api, route: path, navigate: navigate)

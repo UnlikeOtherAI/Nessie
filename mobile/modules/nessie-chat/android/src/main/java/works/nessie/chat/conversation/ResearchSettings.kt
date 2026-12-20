@@ -44,7 +44,8 @@ internal class BriefEdits {
 @Composable
 internal fun ResearchChapters(t: PageCopy, brief: JSONObject, edits: BriefEdits, enabled: Boolean) {
     val values = edits.chapters(brief)
-    NessieSection(title = t("Pillars"), footer = t("Each pillar becomes a chapter.")) {
+    NessieSection(title = t("Pillars")) {
+        NessieText(t("Each pillar becomes a chapter."), role = NessieTextRole.Caption)
         if (values.isEmpty()) NessieListRow(t("No pillars yet."))
         values.forEachIndexed { index, value ->
             if (enabled) {
@@ -64,7 +65,7 @@ internal fun ResearchChapters(t: PageCopy, brief: JSONObject, edits: BriefEdits,
                     NessieChip(t("Remove pillar %lld", index + 1), icon = NessieIconName.Trash,
                         onClick = { edits.pillars = values.toMutableList().apply { removeAt(index) } })
                 }
-            } else NessieListRow(value, titleLines = Int.MAX_VALUE)
+            } else NessieListRow("${index + 1}. $value", titleLines = Int.MAX_VALUE)
         }
         if (enabled && values.size < 60) NessieButton(t("Add pillar"), { edits.pillars = values + "" })
         if (enabled && edits.pillars != null) NessieButton(t("Undo"), { edits.pillars = null })

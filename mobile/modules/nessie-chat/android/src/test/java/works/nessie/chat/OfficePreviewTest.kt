@@ -169,11 +169,23 @@ class OfficePreviewTest {
         assertTrue(html.contains("#111111 0.0%,#112233 10.0%,#445566 10.0%,#FFFFFF 100.0%"))
     }
 
+    @Test fun radialBackgroundAndShapeKeepTheirOwnGeometryAndStops() {
+        val colors = """<gsLst><gs pos="0"><srgbClr val="101010"/></gs>
+            <gs pos="100000"><srgbClr val="FFAAEE"/></gs></gsLst>"""
+        val focus = """<path path="circle"><fillToRect l="25000" t="75%" r="75000" b="25%"/></path>"""
+        val fill = "<bg><bgPr><gradFill>$colors$focus</gradFill></bgPr></bg>"
+        val shape = """<gradFill>$colors<lin ang="5400000"/></gradFill>"""
+        val html = inheritedSlides(masterBg = fill, shapeFill = shape).html
+        assertTrue(html.contains("radial-gradient(circle at 25.0% 75.0%,#101010 0.0%,#FFAAEE 100.0%)"))
+        assertTrue(html.contains("linear-gradient(180.0deg,#101010 0.0%,#FFAAEE 100.0%)"))
+    }
+
     private fun inheritedSlides(
         masterBg: String = "", layoutBg: String = "", slideBg: String = "",
         slideFlags: String = "",
         layoutFlags: String = "",
         layoutFields: String = "",
+        shapeFill: String = """<solidFill><srgbClr val="FFAA00"/></solidFill>""",
     ): OfficePreview {
         val relationship = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
         fun shape(label: String, ph: String = "", hidden: String = "", geometry: String = "") =
@@ -182,7 +194,7 @@ class OfficePreviewTest {
         val body = """<ph type="body" idx="1"/>"""
         val footer = """<ph type="ftr" idx="4"/>"""
         val position = """<spPr><xfrm><off x="100" y="100"/><ext cx="200" cy="100"/></xfrm>
-            <prstGeom prst="rect"/><solidFill><srgbClr val="FFAA00"/></solidFill></spPr>"""
+            <prstGeom prst="rect"/>$shapeFill</spPr>"""
         return preview(PreviewKind.Slides,
             "ppt/presentation.xml" to """<presentation><sldSz cx="1000" cy="1000"/></presentation>""",
             "ppt/slides/slide1.xml" to """<sld $slideFlags><cSld>$slideBg<spTree>

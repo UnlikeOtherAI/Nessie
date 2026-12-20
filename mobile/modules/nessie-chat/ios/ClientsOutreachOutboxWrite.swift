@@ -18,7 +18,10 @@ struct ReachOutboxWrite {
     words["body"] = .string((words["body"]?.text ?? "").replacingOccurrences(of: "\r\n", with: "\n"))
     if original["channel"].text == "email" {
       let subject = (words["subject"]?.text ?? "").replacingOccurrences(of: #"[\r\n]+"#, with: " ", options: .regularExpression)
-      words["subject"] = .string(subject.trimmingCharacters(in: .whitespacesAndNewlines))
+      // The API uses ECMAScript trim, including BOM and excluding NEXT LINE.
+      let trim = CharacterSet.whitespacesAndNewlines
+        .union(CharacterSet(charactersIn: "\u{FEFF}")).subtracting(CharacterSet(charactersIn: "\u{0085}\u{200B}"))
+      words["subject"] = .string(subject.trimmingCharacters(in: trim))
       if words["senderEndpointId"] == original["endpointId"] { words.removeValue(forKey: "senderEndpointId") }
     }
     return words

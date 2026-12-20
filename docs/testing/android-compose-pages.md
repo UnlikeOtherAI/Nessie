@@ -280,6 +280,8 @@ succeeds, stop retrying and verify that composing again does not repost it.
 
 - Set the Clients fixture action to `page-mail`. Open Alex's mailbox, tap Next and open
   Budget. Reconnect or change its flag. The list should still show Budget and Previous.
+  Force a 401 on the accounts read and wait for renewal. Resize the Mail surface below
+  540 dp while reading, then go Back. Budget and Previous must remain visible.
   Swipe in either direction, check the available actions with TalkBack, then archive
   Budget from the tablet list. The reader should close and Previous should still work.
 - Set `lose-note-receipt` and add an internal note. Reopen the conversation and retry
@@ -289,8 +291,10 @@ succeeds, stop retrying and verify that composing again does not repost it.
 - Set `lose-direct-receipt`, mention `@Taylor` in print-studio and choose **Post and send
   a direct message**. Reopen the draft and check the partial-success notice. Retry should
   revalidate the original post and finish the unconfirmed copies with their existing IDs.
+  A missing or mismatched `directTextRecipientId` must be rejected, including on retry.
   Check `direct` in `/__clients-fixture` for one post, one copy and two requests. Stopping
   instead should leave the original channel post in place.
 - Open a presentation with two inherited gradient stops at 10%. Check the sharp transition
-  at one tenth of the slide. In the Outbox, paste a subject surrounded by U+FEFF, edit
+  at one tenth of the slide. Check a radial master with an off-centre focus and a
+  rectangle with a separate linear fill. In the Outbox, paste a subject surrounded by U+FEFF, edit
   the body and save. An unchanged server-normalized result must not trigger a conflict.

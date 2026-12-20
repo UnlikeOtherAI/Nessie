@@ -92,22 +92,25 @@ final class ChatDraftStore {
   }
 
   /// Writes the draft, or removes the file when there is nothing to keep. Returns once it is on disk.
-  func write(_ destination: String, _ draft: ChatStoredDraft) {
+  @discardableResult
+  func write(_ destination: String, _ draft: ChatStoredDraft) -> Bool {
     queue.sync {
       let target = file(destination)
-      guard !draft.isEmpty, let data = try? JSONEncoder().encode(draft) else {
-        try? FileManager.default.removeItem(at: target)
-        return
-      }
       do {
+        if draft.isEmpty {
+          if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
+          return true
+        }
+        let data = try JSONEncoder().encode(draft)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var parent = folder.deletingLastPathComponent()
         var excluded = URLResourceValues()
         excluded.isExcludedFromBackup = true
         try? parent.setResourceValues(excluded)
         try data.write(to: target, options: [.atomic, .completeFileProtection])
+        return true
       } catch {
-        // A draft that cannot be stored stays in memory for this session, as the web does.
+        return false
       }
     }
   }

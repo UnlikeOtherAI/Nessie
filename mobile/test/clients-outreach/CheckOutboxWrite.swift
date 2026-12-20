@@ -44,7 +44,7 @@ import Foundation
     let reapplied = ReachOutboxWrite(original: superseded.item, submitted: superseded.conflict!)
     let fresh = try reapplied.reconcile(row(10, submitted), current: later, draft: submitted, conflict: nil)
     precondition(fresh.item["revision"].count == 10 && fresh.draft == submitted && fresh.conflict == nil)
-    let pasted: Words = ["body": .string("one\r\ntwo"), "subject": .string(" Subject\nline "), "senderEndpointId": .string("default")]
+    let pasted: Words = ["body": .string("one\r\ntwo"), "subject": .string("\u{FEFF} Subject\nline \u{FEFF}"), "senderEndpointId": .string("default")]
     let canonical: Words = ["body": .string("one\ntwo"), "subject": .string("Subject line"), "trackOpens": .flag(true)]
     let cleaned = try ReachOutboxWrite(original: opened, submitted: pasted).reconcile(
       row(8, canonical), current: opened, draft: pasted, conflict: nil)

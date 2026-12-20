@@ -45,7 +45,7 @@ export function androidChannels() {
       }
       if (pathname === api + '/threads/' + direct.thread + '/messages' && request.method() === 'POST') {
         const body = request.postDataJSON()
-        if (!body.clientMessageId || !body.content) return denied()
+        if (!body.clientMessageId || !body.content || body.directTextRecipientId !== direct.outsider.id) return denied()
         const saved = direct.copies.get(body.clientMessageId)
         if (saved && saved.content !== body.content) return denied()
         direct.requests++

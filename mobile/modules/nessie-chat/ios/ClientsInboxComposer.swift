@@ -28,6 +28,7 @@ import UniformTypeIdentifiers
   let messages: [ChatValue]
   let navigate: (String) -> Void
   let refresh: () async -> Void
+  @Environment(\.inboxDraftActivity) private var holdPush
   @State private var note = false
   @State private var choice = ""
   @State private var importing = false
@@ -166,6 +167,9 @@ import UniformTypeIdentifiers
     }
     .padding().background(.regularMaterial)
     .onAppear { restore() }
+    .onChange(of: writing.hasContent || delivery.sending || busy || reviewing, initial: true) { _, editing in
+      holdPush(editing)
+    }
     .task(id: [stream.id, isNote ? "note" : "reply"]) { await readReview() }
     .onChange(of: writing.text) { _, _ in editedReview() }
     .onChange(of: writing.attachments) { _, _ in editedReview() }
@@ -175,7 +179,10 @@ import UniformTypeIdentifiers
     .task(id: [writing.text, stream.id, isNote ? "note" : "reply"]) {
       await plainMedia.load(api: api, body: !isNote && stream["provider"].text == "email" ? writing.text : "")
     }
-    .onDisappear { signalTyping(stop: true) }
+    .onDisappear {
+      holdPush(false)
+      signalTyping(stop: true)
+    }
     .sheet(isPresented: $reviewing) {
       NavigationStack {
         Form {
@@ -373,7 +380,7 @@ import UniformTypeIdentifiers
     do {
       if isNote && pending == nil && !prepared {
         guard !body.isEmpty else { return }
-        let key = writing.beginSubmission()
+        let key = try writing.beginSubmission()
         try await api.get(base + "/notes", "POST", ["body": body, "idempotencyKey": key.uuidString])
         writing.clear()
       } else {

@@ -98,8 +98,10 @@ test('assistant ownership, binding and announcement permissions are independent'
   const dm = (await (await api('messaging/dm/' + recipient.id, 'POST', {})).json()).data
   const send = (target, payload) => api('messaging/threads/' + target.defaultThreadId + '/messages', 'POST', payload)
   const source = { clientMessageId: crypto.randomUUID(), content: '@Taylor print' }
-  const copy = { ...source, clientMessageId: crypto.randomUUID() }
+  const copy = { ...source, clientMessageId: crypto.randomUUID(), directTextRecipientId: recipient.id }
   assert.equal((await send(first, source)).status, 200)
+  assert.equal((await send(dm, { ...copy, directTextRecipientId: undefined })).status, 403)
+  assert.equal((await send(dm, { ...copy, directTextRecipientId: crypto.randomUUID() })).status, 403)
   assert.equal((await send(dm, copy)).status, 502)
   assert.equal((await send(first, source)).status, 200)
   assert.equal((await send(dm, copy)).status, 200)
