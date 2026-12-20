@@ -15,6 +15,8 @@ import {
   usePersistedGlobalSearchMode,
 } from '../../facades/search/hooks'
 import { isStaleBuildError, reloadForStaleBuild } from '../../lib/build-freshness'
+import { activeTeam } from '../../lib/teams'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 const SearchGlyph = () => (
   <svg fill="none" height="16" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="16">
@@ -77,7 +79,9 @@ export const TopBarSearch = ({
 }: TopBarSearchProps) => {
   const { t: shellT } = useTranslation('shell')
   const navigate = useOpenRoute()
+  const { me } = useAuthSession()
   const { data: organization } = useCurrentOrganization()
+  const searchScopeName = activeTeam(me)?.label.trim() || organization?.name?.trim() || ''
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -194,8 +198,8 @@ export const TopBarSearch = ({
             setOpen(true)
           }}
           onKeyDown={onKeyDown}
-          placeholder={organization?.name
-            ? shellT('search.placeholderNamed', { name: organization.name })
+          placeholder={searchScopeName
+            ? shellT('search.placeholderNamed', { name: searchScopeName })
             : shellT('navigation.search')}
           ref={inputRef}
           role="combobox"
