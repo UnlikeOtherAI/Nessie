@@ -223,5 +223,13 @@
   "other": "Sonstige",
   "stat_trend": "Verlauf im Zeitraum",
   "change_up": "Anstieg um {{change}}",
-  "change_down": "Rückgang um {{change}}"
+  "change_down": "Rückgang um {{change}}",
+  "noSourcesTitle": "Noch keine Datenquellen verbunden",
+  "noSourcesBody": "Widgets lesen aus einer Team-Datenquelle. Bitte den Dashboard-Designer, eine zu erstellen, oder verbinde zuerst eine App.",
+  "openDesigner": "Dashboard-Designer öffnen",
+  "openAppsAndConnections": "Apps & Verbindungen öffnen",
+  "rename": {
+    "label": "Dashboard umbenennen",
+    "failed": "Das Dashboard konnte nicht umbenannt werden. Versuche es erneut."
+  }
 }

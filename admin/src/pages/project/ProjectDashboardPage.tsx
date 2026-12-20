@@ -27,7 +27,9 @@ import type { DashboardWidgetKind } from '@nessie/schemas'
 import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { Skeleton } from '../../components/primitives/Skeleton'
 import { DashboardCanvas } from '../../components/features/dashboards/DashboardCanvas'
-import { useDashboard, useDeleteDashboard } from '../../facades/dashboards/hooks'
+import { useDashboard, useDeleteDashboard, useRenameDashboard } from '../../facades/dashboards/hooks'
+import { formErrorMessage } from '../../facades/forms/form-errors'
+import { useToasts } from '../../providers/ToastProvider'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
@@ -143,6 +145,8 @@ export const ProjectDashboardPage = () => {
   const arrangement = useDashboardLayoutAutosave(dashboard)
   const editing = arrangement.editing && !archived
   const deletion = useDeleteDashboard()
+  const renameDashboard = useRenameDashboard(dashboardId ?? '')
+  const { pushToast } = useToasts()
   const [deleteOpen, setDeleteOpen] = useState(false)
   const queryClient = useQueryClient()
 
@@ -266,6 +270,19 @@ export const ProjectDashboardPage = () => {
               ) : null}
             </div>
           ) : null}
+          rename={!archived ? {
+            label: dashboardText('rename.label'),
+            maxLength: 120,
+            onRename: (title) => renameDashboard.mutate(
+              { title, revision: dashboard.revision },
+              {
+                onError: (error) => pushToast({
+                  body: '',
+                  title: formErrorMessage(error, dashboardText('rename.failed')),
+                }),
+              },
+            ),
+          } : undefined}
           title={dashboard.title}
         />
 
@@ -334,6 +351,10 @@ export const ProjectDashboardPage = () => {
             dashboardId={dashboard.id}
             onAdded={() => queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(dashboard.id) })}
             onClose={() => setShowAddWidget(false)}
+            onOpenDesigner={!archived ? () => {
+              setShowAddWidget(false)
+              void navigate(`${dashboardPath}/designer`)
+            } : undefined}
           />
         ) : null}
       </NestedStage>

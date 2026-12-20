@@ -6,11 +6,13 @@ import {
   type DashboardTone,
   type DashboardWidgetKind,
 } from '@nessie/schemas'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useDashboardSources, type DashboardSourceRecord } from '../../../facades/dashboards/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAsyncAction } from '../../../hooks/useAsyncAction'
 import { Button } from '../../primitives/Button'
+import { Notice } from '../../primitives/Notice'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { SidePanel } from '../../shared/SidePanel'
 import { DASHBOARD_METRIC_ICON_LABEL_KEYS } from './DashboardMetricIcon'
@@ -151,14 +153,18 @@ export const AddWidgetPanel = ({
   dashboardId,
   onAdded,
   onClose,
+  onOpenDesigner,
 }: {
   dashboardId: string
   onAdded: () => void
   onClose: () => void
+  onOpenDesigner?: () => void
 }) => {
   const { t } = useTranslation('dashboards')
+  const navigate = useOpenRoute()
   const client = useApiClient()
-  const { data: sources } = useDashboardSources()
+  const { data: sources, isLoading: sourcesLoading } = useDashboardSources()
+  const hasNoSources = !sourcesLoading && (sources?.length ?? 0) === 0
 
   const [kind, setKind] = useState<DashboardWidgetKind | null>(null)
   const [sourceId, setSourceId] = useState('')
@@ -197,6 +203,33 @@ export const AddWidgetPanel = ({
   return (
     <SidePanel className="shrink-0" onClose={onClose} title={t('addWidget')}>
       <div className="flex flex-col gap-3" data-testid="add-widget-panel">
+        {hasNoSources ? (
+          <Notice data-testid="add-widget-no-sources" size="sm" tone="neutral">
+            <p className="font-medium text-[color:var(--tx)]">{t('noSourcesTitle')}</p>
+            <p className="mt-1">{t('noSourcesBody')}</p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {onOpenDesigner ? (
+                <button
+                  className="admin-button admin-button-primary"
+                  onClick={onOpenDesigner}
+                  type="button"
+                >
+                  {t('openDesigner')}
+                </button>
+              ) : null}
+              <button
+                className="admin-button admin-button-secondary"
+                onClick={() => {
+                  onClose()
+                  void navigate('/admin/apps')
+                }}
+                type="button"
+              >
+                {t('openAppsAndConnections')}
+              </button>
+            </div>
+          </Notice>
+        ) : null}
         {!kind || !spec ? (
           <ul className="flex flex-col gap-1.5">
             {CATALOGUE_KINDS.map((entryKind) => {
@@ -238,6 +271,7 @@ export const AddWidgetPanel = ({
             <Field label={t('dataSource')}>
               <select
                 className="admin-input"
+                disabled={hasNoSources}
                 onChange={(event) => {
                   setSourceId(event.target.value)
                   setPrimary('')

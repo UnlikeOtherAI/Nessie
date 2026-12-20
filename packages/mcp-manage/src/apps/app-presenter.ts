@@ -189,6 +189,19 @@ export type AppPresentationContext = {
 export const appIconUrl = (row: StoreCatalogRow): string | null =>
   (row.appSource === 'nessie' && row.nessieAppKind) || appIconIsResolvable(row) ? `/api/v1/integrations/apps/${row.id}/icon` : null
 
+/**
+ * Icon path only when bytes are already ready to serve locally (built-in
+ * Nessie app artwork or a cached icon attachment). Global Search uses this so
+ * uncached registry apps render their monogram immediately instead of firing
+ * 404 icon probes.
+ */
+export const readyAppIconUrl = (
+  row: Pick<StoreCatalogRow, 'id' | 'appSource' | 'nessieAppKind' | 'iconAttachmentId'>,
+): string | null =>
+  (row.appSource === 'nessie' && row.nessieAppKind) || row.iconAttachmentId !== null
+    ? `/api/v1/integrations/apps/${row.id}/icon`
+    : null
+
 const connectionFieldsOf = (transport: unknown): Pick<AppSummaryRecord, 'connectionFields' | 'fieldsBeforeConnect'> => {
   const { fields, remoteAddress } = connectionFieldSetOfTransport(transport)
   return fields.length ? { connectionFields: [...fields], ...(remoteAddress ? { fieldsBeforeConnect: true } : {}) } : {}

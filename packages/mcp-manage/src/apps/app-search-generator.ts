@@ -3,7 +3,7 @@ import { parseExactReferences, searchTerms, type EntitySearchGenerator, type Sea
 import { buildEntityPath, type AuthorizedActionContext, type SearchPassage } from '@nessie/schemas'
 
 import { loadNessieDuplicateFilter } from '../nessie-apps/listing.js'
-import { appIconUrl, STORE_CATALOG_SELECT, type StoreCatalogRow } from './app-presenter.js'
+import { readyAppIconUrl, STORE_CATALOG_SELECT, type StoreCatalogRow } from './app-presenter.js'
 import { searchStoreApps } from './app-search.js'
 import { storeCatalogWhere } from './app-store-visibility.js'
 
@@ -79,7 +79,7 @@ export const createAppSearchGenerator = (
             state: null,
             updatedAt: null,
             destination: buildEntityPath('app', { id: row.id, slug: row.slug }),
-            visual: { type: 'app', iconUrl: appIconUrl(row) },
+            visual: { type: 'app', iconUrl: readyAppIconUrl(row) },
           },
           passage: appPassage(row, terms),
           exact: exactSet.has(row.id),

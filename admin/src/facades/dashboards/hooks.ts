@@ -150,6 +150,19 @@ export const useDeleteDashboard = () =>
     mutationFn: (api, dashboardId: string) => api.delete(`/api/v1/integrations/dashboards/${dashboardId}`),
   })
 
+export const useRenameDashboard = (dashboardId: string) =>
+  useApiMutation({
+    waitForInvalidation: true,
+    invalidate: [dashboardKeys.all],
+    mutationFn: (api, { title, revision }: { title: string; revision: number }) =>
+      api.post<{ dashboard: DashboardRecord }>(`/api/v1/integrations/dashboards/${dashboardId}/deltas`, {
+        schemaVersion: 1,
+        mutationId: crypto.randomUUID(),
+        baseRevision: revision,
+        operations: [{ type: 'set_metadata', title }],
+      }),
+  })
+
 export const useSaveLayout = (dashboardId: string) =>
   useApiMutation({
     invalidate: [dashboardKeys.detail(dashboardId), dashboardKeys.versions(dashboardId)],

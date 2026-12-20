@@ -2,6 +2,7 @@ import type { EntitySearchHit } from '@nessie/schemas'
 
 import { HighlightedText } from './HighlightedText'
 import { EntityCardTile } from './EntityCardTile'
+import { shouldShowSearchPassage } from './search-passage'
 
 type EntityCardRowProps = {
   hit: EntitySearchHit
@@ -20,6 +21,7 @@ export const EntityCardRow = ({
   size = 32,
 }: EntityCardRowProps) => {
   const { card, passage } = hit
+  const showPassage = passage !== null && shouldShowSearchPassage(card.title, passage.text)
   const body = (
     <>
       <EntityCardTile id={card.ref.id} kind={card.ref.kind} size={size} title={card.title} visual={card.visual} />
@@ -27,7 +29,7 @@ export const EntityCardRow = ({
         <span className="block truncate text-sm font-medium text-[color:var(--tx)]">
           <HighlightedText query={query} text={card.title} />
         </span>
-        {passage ? (
+        {showPassage ? (
           <span className="block truncate text-xs text-[color:var(--tx2)]">
             <HighlightedText query={query} text={passage.text} />
           </span>

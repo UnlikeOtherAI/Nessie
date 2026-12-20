@@ -10,6 +10,7 @@ import {
   readMemberSupervision,
   readSupervisedInvitations,
   recordSupervisedInvitation,
+  UoaRosterUnavailableError,
 } from '@nessie/team-admin'
 
 import { sendTeamInvitation, SupervisedInvitationRefusedError } from '../src/services/supervised-team-invitation.js'
@@ -210,5 +211,80 @@ databaseTest('a supervised invitation marks its person when they join, once', as
     assert.equal(await prisma.projectMember.count({ where: { projectId: parents.id, userId: grownUp } }), 0)
     assert.deepEqual((grownUpMarks[0]?.metadata as { removedFromProtectedProjectIds?: string[] })
       .removedFromProtectedProjectIds, [parents.id])
+  })
+
+  await t.test('wrapped { data } and { invitation } payloads apply supervision, while unparseable 200 fails closed and preserves markers', async () => {
+    const childWrappedData = await person('child-wrapped-data', 'member')
+    const childWrappedInvite = await person('child-wrapped-invite', 'member')
+    const childHistoryFallback = await person('child-history-fallback', 'member')
+    t.after(async () => {
+      await prisma.user.deleteMany({ where: { id: { in: [childWrappedData, childWrappedInvite, childHistoryFallback] } } })
+    })
+
+    await prisma.$transaction(async (tx) => {
+      await recordSupervisedInvitation(tx, { ...scope, inviteId: 'inv_fail_closed', ageBand: '8-9', invitedByUserId: parent })
+    })
+
+    await withUoaEnv(async () => {
+      for (const badPayload of [
+        {},
+        { ok: true },
+        { data: { id: 'inv_fail_closed', status: 'accepted' } },
+        { data: { id: 'inv_fail_closed', status: 'unexpected_status' } },
+      ]) {
+        await assert.rejects(
+          applySupervisedInvitationsOnEntry(
+            prisma,
+            { ...scope, userId: childWrappedData, uoaSub: 'usr_wrapped_data', uoaTeam },
+            plainDeps([], () => json(badPayload)),
+          ),
+          UoaRosterUnavailableError,
+        )
+        assert.equal(await readMemberSupervision(prisma, { ...scope, userId: childWrappedData }), null)
+        assert.equal((await readSupervisedInvitations(prisma, team.id)).has('inv_fail_closed'), true)
+      }
+
+      // Wrapped { data: { ... } } marks the joining person supervised and consumes the marker.
+      const appliedData = await applySupervisedInvitationsOnEntry(
+        prisma,
+        { ...scope, userId: childWrappedData, uoaSub: 'usr_wrapped_data', uoaTeam },
+        plainDeps([], () => json({
+          data: { id: 'inv_fail_closed', status: 'accepted', acceptedUserId: 'usr_wrapped_data' },
+        })),
+      )
+      assert.equal(appliedData.applied, 'inv_fail_closed')
+      assert.deepEqual(await readMemberSupervision(prisma, { ...scope, userId: childWrappedData }), { ageBand: '8-9' })
+      assert.equal((await readSupervisedInvitations(prisma, team.id)).size, 0)
+
+      // Wrapped { invitation: { ... } } with snake_case subject marks the joining person supervised.
+      await prisma.$transaction((tx) => recordSupervisedInvitation(tx, {
+        ...scope, inviteId: 'inv_wrapped_obj', ageBand: '13-15', invitedByUserId: parent,
+      }))
+      const appliedInvite = await applySupervisedInvitationsOnEntry(
+        prisma,
+        { ...scope, userId: childWrappedInvite, uoaSub: 'usr_wrapped_invite', uoaTeam },
+        plainDeps([], () => json({
+          invitation: { inviteId: 'inv_wrapped_obj', status: 'ACCEPTED', accepted_user_id: 'usr_wrapped_invite' },
+        })),
+      )
+      assert.equal(appliedInvite.applied, 'inv_wrapped_obj')
+      assert.deepEqual(await readMemberSupervision(prisma, { ...scope, userId: childWrappedInvite }), { ageBand: '13-15' })
+
+      // 404 on single-item GET falls back to complete team history rather than deleting the marker.
+      await prisma.$transaction((tx) => recordSupervisedInvitation(tx, {
+        ...scope, inviteId: 'inv_history_fallback', ageBand: '10-12', invitedByUserId: parent,
+      }))
+      const appliedHistory = await applySupervisedInvitationsOnEntry(
+        prisma,
+        { ...scope, userId: childHistoryFallback, uoaSub: 'usr_history_child', uoaTeam },
+        plainDeps([], (call) => call.url.includes('/invitations/inv_history_fallback')
+          ? json({ code: 'NOT_FOUND' }, 404)
+          : json({
+              data: [{ id: 'inv_history_fallback', acceptedAt: '2026-12-20T12:00:00.000Z', acceptedUserId: 'usr_history_child' }],
+            })),
+      )
+      assert.equal(appliedHistory.applied, 'inv_history_fallback')
+      assert.deepEqual(await readMemberSupervision(prisma, { ...scope, userId: childHistoryFallback }), { ageBand: '10-12' })
+    })
   })
 })

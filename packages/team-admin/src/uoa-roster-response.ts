@@ -125,24 +125,48 @@ export const parseTeamRosterMembers = (payload: unknown): TeamMemberRecord[] =>
     }]
   })
 
+const acceptedSubjectOf = (row: Record<string, unknown>, normalizedStatus?: string): string | undefined => {
+  const acceptedBy = asRecord(row.acceptedBy) ?? asRecord(row.accepted_by)
+  return trimString(row.acceptedUserId)
+    ?? trimString(row.acceptedUoaSub)
+    ?? trimString(row.acceptedSub)
+    ?? trimString(row.accepted_user_id)
+    ?? trimString(row.accepted_uoa_sub)
+    ?? trimString(row.acceptedByUserId)
+    ?? trimString(row.acceptedBySubject)
+    ?? trimString(acceptedBy?.subject)
+    ?? trimString(acceptedBy?.userId)
+    ?? trimString(acceptedBy?.id)
+    ?? (normalizedStatus === 'accepted'
+      ? (trimString(row.subject) ?? trimString(row.userId))
+      : undefined)
+}
+
 export const parseUoaInvitations = (payload: unknown, key = 'data'): TeamInvitationRecord[] =>
   rowsAt(payload, key).flatMap((row) => {
-    const inviteId = trimString(row.inviteId) ?? trimString(row.id)
+    const inviteId = trimString(row.inviteId)
+      ?? trimString(row.id)
+      ?? trimString(row.invitationId)
+      ?? trimString(row.invite_id)
     if (!inviteId) return []
     const team = asRecord(row.team)
     const teamId = trimString(team?.id)
+    const normalizedStatus = trimString(row.status)?.toLowerCase()
+    const acceptedUoaSub = acceptedSubjectOf(row, normalizedStatus)
+    const status = normalizedStatus
+      ?? (trimString(row.acceptedAt) && acceptedUoaSub ? 'accepted' : undefined)
     return [{
       inviteId,
       ...optional([
         ['email', trimString(row.email)],
         ['name', trimString(row.inviteName) ?? trimString(row.name)],
         ['teamRole', trimString(row.teamRole)],
-        ['status', trimString(row.status)],
+        ['status', status],
         ['approvalStatus', trimString(row.approvalStatus)],
         ['invitedByName', trimString(row.invitedByName)],
         ['lastSentAt', trimString(row.lastSentAt)],
         ['expiresAt', trimString(row.expiresAt)],
-        ['acceptedUoaSub', trimString(row.acceptedUserId)],
+        ['acceptedUoaSub', acceptedUoaSub],
         ['clientReference', trimString(row.clientReference)],
       ]),
       ...(teamId
