@@ -196,18 +196,20 @@ private fun WorkOverview(session: PageSession, actions: PageActions) {
                 NessieListRow(title = session.work("dashboard.conversations.$kind"),
                     meta = listOfNotNull(number.format(current), difference).joinToString(" · "))
             }
+            val days = data.rows("days")
+            val kinds = listOf("opened", "closed")
+            NessieTrendChart(
+                session.work("dashboard.conversations.chartLabel"),
+                kinds.map { kind -> NessieTrendSeries(session.work("dashboard.conversations.$kind"),
+                    if (kind == "opened") NessieTone.Info else NessieTone.Success) },
+                days.map { day -> NessieTrendPoint(day.text("date"), kinds.map { day.optInt(it).toDouble() }) },
+            )
             var showDays by remember(range) { mutableStateOf(false) }
             PageButton(session.work("dashboard.conversations.chartLabel")) { showDays = !showDays }
             if (showDays) {
-                val days = data.rows("days")
-                val peak = days.maxOfOrNull { maxOf(it.optInt("opened"), it.optInt("closed"), 1) } ?: 1
                 for (day in days) NessieSection(title = day.text("date")) {
-                    for (kind in listOf("opened", "closed")) {
-                        val value = day.optInt(kind)
-                        val label = session.work("dashboard.conversations.$kind")
-                        NessieValueRow(label, number.format(value))
-                        NessieProgressBar(value.toFloat() / peak, "$label ${number.format(value)}",
-                            tone = if (kind == "opened") NessieTone.Info else NessieTone.Success)
+                    for (kind in kinds) {
+                        NessieValueRow(session.work("dashboard.conversations.$kind"), number.format(day.optInt(kind)))
                     }
                 }
             }

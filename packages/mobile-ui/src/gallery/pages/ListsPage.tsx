@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { NessieCalendarGrid } from '../../lists/NessieCalendarGrid'
+import { NessieTrendChart } from '../../lists/NessieTrendChart'
 import { NessieLink } from '../../actions/NessieButton'
 import {
   NessieChoiceRow,
@@ -14,6 +16,7 @@ import { NessieSwipeRow } from '../../lists/NessieSwipeRow'
 import { NessieAvatar, NessiePill } from '../../marks/NessiePill'
 import { NessieText } from '../../theme/primitives'
 import { Specimen, noop } from '../furniture'
+import { calendarLanes, calendarTicks, trendPoints, trendSeries } from '../examples/calendarAndTrendData'
 
 const days = ['Mon', 'Tue', 'Wed']
 
@@ -24,8 +27,17 @@ export function ListsPage() {
   const [plan, setPlan] = useState('team')
   const [chosen, setChosen] = useState(['Mon', 'Wed'])
   const [expanded, setExpanded] = useState(true)
+  const [event, setEvent] = useState('')
   return (
     <>
+      <Specimen name="NessieCalendarGrid" note="Shared hours, selectable overlapping events and availability.">
+        <NessieCalendarGrid ticks={calendarTicks} lanes={calendarLanes(setEvent)} />
+        {event ? <NessieText accessibilityLiveRegion="polite">{event}</NessieText> : null}
+      </Specimen>
+      <Specimen name="NessieTrendChart" note="A shared numeric scale with readable values.">
+        <NessieTrendChart label="Closed tickets" series={trendSeries} points={trendPoints} />
+        {trendPoints.map((point) => <NessieValueRow key={point.label} label={point.label} value={String(point.values[0])} />)}
+      </Specimen>
       <Specimen name="NessieSection · grouped" note="Rows on a card. For settings, forms and details." bleeds>
         <NessieSection title="Account" footer="A footer explains what the group does, in a sentence.">
           <NessieListRow

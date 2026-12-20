@@ -21,7 +21,7 @@ struct ClientsCalendarDay: View {
           Text(calendarText("freeTime.title")).font(.headline)
           Text(calendarText(count == 0 ? "freeTime.nobody" : "freeTime.checked",
                             ["checked": String(count), "total": String(people.count)])).font(.caption)
-          ClientsCalendarTimeline(day: day, events: [], free: slots, unknown: count == 0)
+          ClientsCalendarTimeline(day: day, events: [], free: slots, meeting: meeting)
           ForEach(slots.filter { range.contains($0.lowerBound) }, id: \.lowerBound) { slot in
             Button(ClientsCalendarClock.times(slot)) { meeting(slot.lowerBound) }
               .buttonStyle(.borderless)
@@ -41,7 +41,8 @@ struct ClientsCalendarDay: View {
                 .accessibilityLabel(calendarText("nessie.addEventTo", ["name": calendarName(calendar)]))
             }
           }
-          ClientsCalendarTimeline(day: day, events: calendar["events"].items)
+          ClientsCalendarTimeline(day: day, events: calendar["events"].items,
+            openEvent: { openEvent($0, calendar) })
           eventRows(calendar["events"].items, calendar: calendar)
         }.buttonStyle(.borderless)
       }
@@ -56,7 +57,7 @@ struct ClientsCalendarDay: View {
             Text(calendarText(state)).font(.caption).foregroundStyle(.secondary)
           }
           ClientsCalendarTimeline(day: day, events: person["events"].items, away: person["timeOff"].items,
-            hours: person["workingHours"], unknown: person["calendar"].text != "connected")
+            hours: person["workingHours"], openEvent: { openEvent($0, nil) })
           if person["workingHours"] != .null {
             let hours = ClientsCalendarClock.working(person["workingHours"], within: range)
             if hours.isEmpty { Text(calendarText("notWorking")).font(.caption) }
@@ -91,10 +92,7 @@ struct ClientsCalendarDay: View {
   private func eventRows(_ events: [ChatValue], calendar: ChatValue?) -> some View {
     ForEach(events.filter(onDay).sorted { $0["start"].text < $1["start"].text }, id: \.self) { event in
       Button {
-        if let own = calendars.first(where: { $0["mine"].yes }),
-          let original = own["events"].items.first(where: { $0.id == event.id }) {
-          openEvent(original, own)
-        } else { openEvent(event, calendar) }
+        openEvent(event, calendar)
       } label: {
         HStack {
           Capsule().fill(event["away"].yes ? Color.orange : event["free"].yes ? .green : .accentColor).frame(width: 4)

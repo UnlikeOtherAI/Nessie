@@ -76,3 +76,9 @@ export * from './screens/NessieSheet'
 // Conversation
 export type { NessieConversationRowProps } from './conversation/conversationRow'
 export * from './conversation/NessieMessage'
+export { NessieCalendarGrid } from './lists/NessieCalendarGrid'
+export type {
+  NessieCalendarBlock, NessieCalendarLane, NessieCalendarSpan, NessieCalendarTick,
+} from './lists/NessieCalendarGrid'
+export { NessieTrendChart } from './lists/NessieTrendChart'
+export type { NessieTrendPoint, NessieTrendSeries } from './lists/NessieTrendChart'

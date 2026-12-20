@@ -1,4 +1,4 @@
-import Charts
+import NessieUI
 import SwiftUI
 
 struct WorkDashboard: View {
@@ -110,14 +110,22 @@ private struct WorkDashboardCards: View {
           let change = previous > 0 ? (Double(current - previous) / Double(previous)).formatted(.percent.precision(.fractionLength(1)).sign(strategy: .always())) : "—"
           LabeledContent(workText("dashboard.conversations." + key), value: "\(current)  (\(change))")
         }
-        Chart(data["days"].items, id: \.self) { day in
-          ForEach(["opened","closed"], id: \.self) { key in
-            BarMark(x: .value(workText("dashboard.conversations.rangeLabel"), day["date"].text),
-              y: .value(workText("dashboard.conversations.title"), day[key].count))
-              .foregroundStyle(by: .value(workText("dashboard.members.statusLabel"), workText("dashboard.conversations." + key)))
-              .position(by: .value(workText("dashboard.members.statusLabel"), key))
+        let kinds = ["opened", "closed"]
+        let days = data["days"].items
+        let label = workText("dashboard.conversations.chartLabel")
+        NessieTrendChart(label, series: kinds.map { kind in
+          NessieTrendSeries(workText("dashboard.conversations." + kind), tone: kind == "opened" ? .info : .success)
+        }, points: days.map { day in
+          NessieTrendPoint(day["date"].text, values: kinds.map { Double(day[$0].count) })
+        })
+        DisclosureGroup(label) {
+          ForEach(days, id: \.self) { day in
+            Text(day["date"].text).nessieText(.captionStrong)
+            ForEach(kinds, id: \.self) { kind in
+              LabeledContent(workText("dashboard.conversations." + kind), value: day[kind].count.formatted())
+            }
           }
-        }.chartXAxis(.hidden).frame(height: 180).accessibilityLabel(workText("dashboard.conversations.chartLabel"))
+        }
       }
     }
   }

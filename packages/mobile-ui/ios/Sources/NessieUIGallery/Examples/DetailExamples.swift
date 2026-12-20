@@ -85,6 +85,15 @@ struct DashboardExample: View {
       }
       .nessiePageMargin()
       NessieSectionHeader("Needs you", count: 3) { NessieLink("Show all") {} }
+      NessieCard {
+        NessieCardHeader("Today’s schedule")
+        NessieCalendarGrid(ticks: calendarTicks, lanes: calendarLanes { _ in })
+        NessieCardHeader("Tickets this week")
+        NessieTrendChart("Closed tickets", series: trendSeries, points: trendPoints)
+        ForEach(trendValues.indices, id: \.self) { index in
+          NessieValueRow(trendValues[index].0, value: trendValues[index].1.formatted())
+        }
+      }.nessiePageMargin()
       NessieSection {
         NessieListRow(
           "Send the renewal reminder?", subtitle: "Billing agent · 14 customers",

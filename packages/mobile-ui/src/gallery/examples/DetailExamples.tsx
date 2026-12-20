@@ -145,6 +145,17 @@ export function DashboardExample(props: ExampleProps) {
         </NessieCard>
       </NessiePageMargin>
       <NessieSectionHeader title="Needs you" count={3} trailing={<NessieLink title="Show all" onPress={noop} />} />
+      <NessiePageMargin>
+        <NessieCard>
+          <NessieCardHeader title="Today’s schedule" />
+          <NessieCalendarGrid ticks={calendarTicks} lanes={calendarLanes(noop)} />
+          <NessieCardHeader title="Tickets this week" />
+          <NessieTrendChart label="Closed tickets" series={trendSeries} points={trendPoints} />
+          {trendPoints.map((point) => (
+            <NessieListRow key={point.label} title={point.label} meta={String(point.values[0])} />
+          ))}
+        </NessieCard>
+      </NessiePageMargin>
       <NessieSection>
         <NessieListRow
           title="Send the renewal reminder?"
@@ -171,3 +182,6 @@ export function DashboardExample(props: ExampleProps) {
     </NessieScreen>
   )
 }
+import { NessieCalendarGrid } from '../../lists/NessieCalendarGrid'
+import { NessieTrendChart } from '../../lists/NessieTrendChart'
+import { calendarLanes, calendarTicks, trendPoints, trendSeries } from './calendarAndTrendData'
