@@ -1,3 +1,4 @@
+export { readBuilderellaComputers, dispatchBuilderella } from './builderella-dashboard.js'
 export * from './executor-status-realtime.js'
 export { executorAccessVerificationBinding } from './executor-access-verification.js'
 export * from './executor-session-views.js'
